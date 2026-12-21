@@ -40,7 +40,7 @@ it("opens display settings and keeps the selected quota through a loading cycle"
   expect(screen.getByText("0% left")).toBeTruthy();
 });
 
-it("edits and exports the landscape, keeps changes across examples and resets the picture", async () => {
+it("keeps the landscape, download and copyable code in sync while other examples are in use", async () => {
   const user = userEvent.setup();
   render(<ComponentPreview />);
   const picture = screen.getByRole("img", { name: /sailboat/ });
@@ -58,23 +58,34 @@ it("edits and exports the landscape, keeps changes across examples and resets th
   const download = () => screen.getByRole("link", { name: "Download SVG" });
   expect(download().getAttribute("href")).toBe(edited);
   expect(download().getAttribute("download")).toBe("lake-dusk.svg");
-  await user.click(screen.getByRole("button", { name: "Console" }));
-  await user.click(screen.getByRole("button", { name: "Controls" }));
+  const code = screen.getByText("Landscape.tsx").closest("figure")!;
+  expect(code.textContent).toContain("defaultValue={0}");
+  expect(code.textContent).toContain("defaultChecked={false}");
+  await user.click(screen.getByRole("button", { name: "7d" }));
   expect(download().getAttribute("href")).toBe(edited);
   await user.click(screen.getByRole("button", { name: "Reset" }));
   expect(download().getAttribute("href")).toBe(original);
 });
 
-it("switches between reporting windows and agent activity", async () => {
+it("answers questions using the selected reporting period", async () => {
   const user = userEvent.setup();
   render(<ComponentPreview />);
-  await user.click(screen.getByRole("button", { name: "Console" }));
-  expect(screen.getByText("Usage telemetry")).toBeTruthy();
-  await user.click(screen.getByRole("button", { name: "30d" }));
-  expect(screen.getByText("86%")).toBeTruthy();
+  expect(screen.getByText(/Jun 27 was the busiest day/)).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Daily average?" }));
+  expect(screen.getByText(/333 views a day over the last 14 days/)).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "7d" }));
+  expect(screen.getByRole("table", { name: /views by device over 7 days/ })).toBeTruthy();
+  expect(screen.getByText(/349 views a day over the last 7 days/)).toBeTruthy();
+});
 
-  await user.click(screen.getByRole("button", { name: "Agent" }));
-  expect(screen.getByText("@fabrials/ai-ui runtime")).toBeTruthy();
-  await user.click(screen.getByRole("switch", { name: "Agent working" }));
-  expect(screen.getByText(/Completed analysis/)).toBeTruthy();
+it("updates the selected exhibition dates and checklist independently", async () => {
+  const user = userEvent.setup();
+  render(<ComponentPreview />);
+  await user.click(screen.getByRole("button", { name: /June 18, 2026/ }));
+  expect(screen.getByText("Choose an end date")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: /June 24, 2026/ }));
+  await user.click(screen.getByRole("checkbox", { name: "Write image descriptions" }));
+  await user.click(screen.getByRole("checkbox", { name: "Publish collection" }));
+  expect(screen.getByText("Complete")).toBeTruthy();
+  expect(screen.getByText("Jun 18, 2026 – Jun 24, 2026")).toBeTruthy();
 });

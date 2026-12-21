@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+  <rect width="720" height="480" fill="#ff6543"/>
+  <circle cx="480" cy="240" r="217" fill="#171626"/>
+  <g stroke="#484056" fill="none" stroke-width="2">
+    <circle cx="480" cy="240" r="205"/>
+    <circle cx="480" cy="240" r="190"/>
+    <circle cx="480" cy="240" r="175"/>
+    <circle cx="480" cy="240" r="160"/>
+    <circle cx="480" cy="240" r="145"/>
+    <circle cx="480" cy="240" r="130"/>
+    <circle cx="480" cy="240" r="115"/>
+    <circle cx="480" cy="240" r="100"/>
+  </g>
+  <circle cx="480" cy="240" r="76" fill="#ffd974"/>
+  <circle cx="480" cy="240" r="9" fill="#171626"/>
+  <path fill="#ffeac5" d="M0 0H420V480H0z"/>
+  <path fill="#4141ae" d="M0 0H420V104A420 420 0 0 0 44 480H0Z"/>
+  <path fill="#ff6543" d="M0 420A420 420 0 0 1 420 0V94A326 326 0 0 0 94 420Z"/>
+  <path fill="#171626" d="M94 420A326 326 0 0 1 420 94V188A232 232 0 0 0 188 420Z"/>
+  <path fill="#4141ae" d="M188 420A232 232 0 0 1 420 188V282A138 138 0 0 0 282 420Z"/>
+  <circle cx="351" cy="351" r="52" fill="#ff6543"/>
+  <path fill="#171626" d="M0 420H420V480H0Z"/>
+</svg>

@@ -6,15 +6,9 @@ export default function Home() {
   return (
     <main id="main-content" className="landing-main">
       <header className="landing-intro">
-        <h1>
-          React components <br />
-          for apps and agents.
-        </h1>
+        <h1>React components for apps and agents.</h1>
         <div className="landing-start">
-          <p>
-            Build accessible interfaces, from a simple slider to a streaming chat. Install with npm or use the shadcn
-            registry.
-          </p>
+          <p>Built on Base UI with keyboard support and two themes. Install with npm or the shadcn registry.</p>
           <nav aria-label="Library">
             <Link href="/docs/installation" className={buttonVariants({ size: "lg" })}>
               Get started
