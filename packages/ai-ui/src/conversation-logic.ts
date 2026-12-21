@@ -147,10 +147,11 @@ export function conversationStep(state: LockState, event: LockEvent): LockStep {
       const distance = distanceToEnd(event.metrics);
       const within = distance <= state.threshold;
       const next = { ...state, top, height: event.metrics.scrollHeight, expected: null };
-      // At the very end the view follows again, however it got there.
-      if (distance <= EXACT) {
+      // The first frame of a jump can move just one pixel. Reading that same position
+      // again on the browser's scroll event is not a return to the end by the reader.
+      if (distance === 0 || (distance <= EXACT && delta !== 0)) {
         const locked = state.locked || mayLock(state);
-        return { state: count({ ...next, locked, atEnd: true }), scroll: null, user: !own };
+        return { state: count({ ...next, locked, atEnd: true }), scroll: null, user: !own && delta !== 0 };
       }
       if (own) return { state: count({ ...next, atEnd: state.locked || within }), scroll: null, user: false };
       // A pixel of rounding in the layout is not a hand on the wheel.

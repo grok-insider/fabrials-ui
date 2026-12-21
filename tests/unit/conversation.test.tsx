@@ -150,6 +150,19 @@ test("our own scroll is never taken for the reader's: the position it went to is
   assert.equal(conversationStep(still.state, { type: "scroll", metrics: metrics(560) }).user, true);
 });
 
+test("the browser echo of a one-pixel first frame does not cancel a marker jump", () => {
+  const away = conversationStep(start(), { type: "leave" }).state;
+  const top = chaseStep(600, 0, 0);
+  const moved = conversationStep(away, { type: "moved", top, changed: true });
+  const frame = conversationStep(moved.state, { type: "scroll", metrics: metrics(top) });
+  const echo = conversationStep(frame.state, { type: "scroll", metrics: metrics(top) });
+  assert.equal(echo.user, false);
+  assert.equal(echo.state.locked, false);
+  const back = conversationStep(echo.state, { type: "scroll", metrics: metrics(600) });
+  assert.equal(back.state.locked, true);
+  assert.equal(back.user, true);
+});
+
 test("a pixel of rounding in the layout is not the reader pulling away", () => {
   const half = { ...start(), top: 500 };
   const rounding = conversationStep(half, { type: "scroll", metrics: metrics(499) });
