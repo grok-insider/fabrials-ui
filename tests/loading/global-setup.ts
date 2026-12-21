@@ -15,7 +15,7 @@ export default async function globalSetup(config: FullConfig) {
     const page = await browser.newPage();
     await page.goto(`${baseURL}/components`, { waitUntil: "domcontentloaded" });
     // The index entries, not the header's guide links.
-    const hrefs = await page.$$eval('.docs-main .docs-index-grid a[href^="/docs/"]', (links) =>
+    const hrefs = await page.$$eval('.docs-main a.docs-gallery-link[href^="/docs/"]', (links) =>
       links.map((link) => link.getAttribute("href")!.slice("/docs/".length).split(/[?#]/)[0]!),
     );
     const slugs = [...new Set(hrefs)].sort();
