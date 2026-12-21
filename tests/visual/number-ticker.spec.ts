@@ -55,6 +55,35 @@ const visibleNumber = (selector: string) =>
 
 const read = (page: Page, selector: string) => page.evaluate(visibleNumber, selector);
 
+// Sample the actual CSS transitions at a known time. A round trip to the runner
+// can otherwise take longer than the entire roll on a busy machine.
+async function pauseRoll(page: Page, button: string, milliseconds: number) {
+  const ticker = page.locator("#ticker-live .fui-ticker");
+  await ticker.evaluate((node, at) => {
+    node.addEventListener("transitionrun", function sample(event) {
+      if (!(event instanceof TransitionEvent) || event.propertyName !== "transform") return;
+      node.removeEventListener("transitionrun", sample);
+      for (const column of node.querySelectorAll(".fui-ticker-column")) {
+        for (const animation of column.getAnimations()) {
+          if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "transform") continue;
+          animation.pause();
+          animation.currentTime = at;
+        }
+      }
+    });
+  }, milliseconds);
+  await page.getByRole("button", { name: button }).click();
+  await expect.poll(() => ticker.evaluate((node) =>
+    node.getAnimations({ subtree: true }).some((animation) => animation.playState === "paused" && animation instanceof CSSTransition),
+  )).toBe(true);
+}
+
+async function resumeRoll(page: Page) {
+  await page.locator("#ticker-live .fui-ticker").evaluate((node) => {
+    for (const animation of node.getAnimations({ subtree: true })) if (animation.playState === "paused") animation.play();
+  });
+}
+
 test.describe("the roll", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
@@ -64,7 +93,7 @@ test.describe("the roll", () => {
     expect(await spoken.textContent()).toBe("48,210");
     await expect.poll(() => read(page, "#ticker-live")).toBe("48,210");
 
-    await page.getByRole("button", { name: "Set 12,840" }).click();
+    await pauseRoll(page, "Set 12,840", 0);
     // In the same beat the value is announced whole, and what moves has not got there.
     expect(await spoken.textContent()).toBe("12,840");
     const moving = await read(page, "#ticker-live");
@@ -72,6 +101,7 @@ test.describe("the roll", () => {
     expect(moving).not.toBe("12,840");
 
     // It arrives and stops: the transition ends, leaves nothing running and no further frame changes it.
+    await resumeRoll(page);
     await expect.poll(() => read(page, "#ticker-live"), { timeout: 5000 }).toBe("12,840");
     const running = () =>
       page.evaluate(() => [...document.querySelectorAll("#ticker-live .fui-ticker-column")].reduce((total, node) => total + node.getAnimations().length, 0));
@@ -107,18 +137,19 @@ test.describe("the roll", () => {
   test("a change in the middle of a roll starts from where the digits are, and ends on the last value", async ({ page }) => {
     await open(page);
     await expect.poll(() => read(page, "#ticker-live")).toBe("48,210");
-    await page.getByRole("button", { name: "Set 12,840" }).click();
     // A third of the way through a roll of 240 ms.
-    await page.waitForTimeout(80);
+    await pauseRoll(page, "Set 12,840", 80);
     const before = await read(page, "#ticker-live");
+    expect(before).not.toBe("48,210");
     expect(before).not.toBe("12,840");
-    await page.getByRole("button", { name: "Set 48,210" }).click();
+    await pauseRoll(page, "Set 48,210", 0);
     const after = await read(page, "#ticker-live");
     for (const [index, digit] of [...after].entries()) {
       if (digit === ",") continue;
       const from = Number(before[index]);
-      expect(Math.abs(Number(digit) - from), `${digit} did not jump back from ${before} to ${after}`).toBeLessThanOrEqual(3);
+      expect(Math.abs(Number(digit) - from), `${digit} did not jump back from ${before} to ${after}`).toBeLessThanOrEqual(1);
     }
+    await resumeRoll(page);
     await expect.poll(() => read(page, "#ticker-live"), { timeout: 5000 }).toBe("48,210");
   });
 

@@ -208,11 +208,11 @@ test("command rows: the active row has the 2 px bar and the fill, a disabled row
   expect(box.height).toBeGreaterThanOrEqual(44);
 });
 
-test("the command dialog: 10 px corners, and its top and maximum height share one variable", async ({ page }) => {
+test("the command dialog: 6 px corners, and its top and maximum height share one variable", async ({ page }) => {
   await open(page, "tests-commands--palette-dialog", 1440, 700);
   const dialog = page.getByRole("dialog");
   const style = await dialog.evaluate((element) => ({ radius: getComputedStyle(element).borderTopLeftRadius, top: element.getBoundingClientRect().top, max: getComputedStyle(element).maxHeight }));
-  expect(style.radius).toBe("10px");
+  expect(style.radius).toBe("6px");
   expect(style.top).toBeCloseTo(98, 0); // min(14dvh, 9rem) of 700
   expect(parseFloat(style.max)).toBeCloseTo(700 - 98 - 24, 0);
 });
