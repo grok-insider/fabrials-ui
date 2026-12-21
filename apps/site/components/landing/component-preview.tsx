@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Bot, ChartColumn, Download, RotateCcw, SlidersHorizontal } from "lucide-react";
 import {
   Badge,
-  Checkbox,
+  Button,
   Label,
   NumberTicker,
   Slider,
@@ -15,7 +18,9 @@ import {
   ToggleGroupItem,
   WorkingLight,
 } from "@fabrials/ui";
+import { buttonVariants } from "@fabrials/ui/button-variants";
 import { AgentThinking, SourceTally, ToolCall } from "@fabrials/ai-ui";
+import { landscape, lights, type Light } from "./landscape";
 
 type SurfaceTab = "console" | "agent" | "controls";
 type Period = "7d" | "14d" | "30d";
@@ -76,178 +81,218 @@ export function ComponentPreview() {
   const [surface, setSurface] = useState<SurfaceTab>("controls");
   const [period, setPeriod] = useState<Period>("14d");
   const [agentLive, setAgentLive] = useState(true);
-  const [ceiling, setCeiling] = useState(120);
-  const [perKey, setPerKey] = useState(true);
-  const [auditLog, setAuditLog] = useState(true);
+  const [light, setLight] = useState<Light>("Dawn");
+  const [height, setHeight] = useState(78);
+  const [birds, setBirds] = useState(true);
 
   const data = PERIOD_DATA[period];
+  const picture = surface === "controls" ? landscape(light, height, birds) : "";
 
   return (
-    <div className="landing-specimen-wrap">
-      <section className="landing-specimen" aria-label="Interactive Fabrials UI specimen">
-        <div className="landing-specimen-bar">
-          <div className="landing-specimen-brand">
-            <span>Component preview</span>
-            <span className="landing-specimen-sub">Sample relay</span>
-          </div>
-          <ToggleGroup
-            aria-label="Specimen surface"
-            size="sm"
-            value={[surface]}
-            onValueChange={(next) => {
-              if (next[0]) setSurface(next[0] as SurfaceTab);
-            }}
-          >
-            <ToggleGroupItem value="controls">Controls</ToggleGroupItem>
-            <ToggleGroupItem value="console">Console</ToggleGroupItem>
-            <ToggleGroupItem value="agent">Agent</ToggleGroupItem>
-          </ToggleGroup>
-        </div>
+    <section className="landing-specimen" aria-label="Interactive examples">
+      <div className="landing-specimen-bar">
+        <ToggleGroup
+          aria-label="Example"
+          size="sm"
+          value={[surface]}
+          onValueChange={(next) => {
+            if (next[0]) setSurface(next[0] as SurfaceTab);
+          }}
+        >
+          <ToggleGroupItem value="controls">
+            <SlidersHorizontal aria-hidden />
+            Controls
+          </ToggleGroupItem>
+          <ToggleGroupItem value="console">
+            <ChartColumn aria-hidden />
+            Console
+          </ToggleGroupItem>
+          <ToggleGroupItem value="agent">
+            <Bot aria-hidden />
+            Agent
+          </ToggleGroupItem>
+        </ToggleGroup>
+        <Link className="landing-playground-link" href="/playground">
+          Open playground
+        </Link>
+      </div>
 
-        <div className="landing-specimen-body">
-          {surface === "console" && (
-            <>
+      <div className="landing-specimen-body">
+        {surface === "console" && (
+          <>
+            <div className="landing-specimen-head">
+              <div className="landing-specimen-caption-line">
+                <strong>Usage telemetry</strong>
+                <span>Compare sample usage across reporting periods.</span>
+              </div>
+              <ToggleGroup
+                aria-label="Reporting period"
+                size="sm"
+                value={[period]}
+                onValueChange={(next) => {
+                  if (next[0]) setPeriod(next[0] as Period);
+                }}
+              >
+                <ToggleGroupItem value="7d">7d</ToggleGroupItem>
+                <ToggleGroupItem value="14d">14d</ToggleGroupItem>
+                <ToggleGroupItem value="30d">30d</ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+
+            <StatGroup>
+              <Stat
+                label="Requests"
+                value={<NumberTicker value={data.requests} locale="en" />}
+                delta={data.delta}
+                trend="up"
+              />
+              <Stat label="P95 latency" value={<NumberTicker value={data.latency} locale="en" />} unit="ms" />
+              <Stat
+                label="Quota used"
+                value={`${data.quota}%`}
+                meter={{ value: data.quota, max: 100, label: `${data.quota}% of monthly quota` }}
+              />
+            </StatGroup>
+
+            <div className="min-w-0 overflow-x-auto">
+              <table className="landing-specimen-table" aria-label="Active relay keys">
+                <thead>
+                  <tr>
+                    <th>Key</th>
+                    <th className="landing-specimen-col-model">Model</th>
+                    <th>Requests</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.rows.map((row) => (
+                    <tr key={row.key}>
+                      <td className="landing-specimen-mono">{row.key}</td>
+                      <td className="landing-specimen-col-model landing-specimen-mono text-muted-foreground">
+                        {row.model}
+                      </td>
+                      <td>{row.count}</td>
+                      <td>
+                        {row.status === "active" ? (
+                          <Badge tone="success" dot size="sm">
+                            Active
+                          </Badge>
+                        ) : (
+                          <Badge tone="warning" dot size="sm">
+                            Rate limited
+                          </Badge>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+
+        {surface === "agent" && (
+          <>
+            <div className="landing-specimen-head">
+              <div className="landing-specimen-caption-line">
+                <strong>@fabrials/ai-ui runtime</strong>
+                <span>Working light turns only while work is active</span>
+              </div>
+              <Label className="fui-choice">
+                <Switch checked={agentLive} onCheckedChange={setAgentLive} />
+                <span>Agent working</span>
+              </Label>
+            </div>
+
+            <div className="landing-specimen-agent-stage">
+              {agentLive ? (
+                <AgentThinking activity="searching" label="Inspecting token spend spike on day 13" timer={false} />
+              ) : (
+                <StatusDot tone="success" label="Completed analysis in 1.4 s" />
+              )}
+              <ToolCall
+                name="query_usage_logs"
+                state={agentLive ? "running" : "done"}
+                duration={agentLive ? undefined : 380}
+                input={{ key: "station-relay", window: "14d" }}
+                output={agentLive ? undefined : { matched: 4, peakRequests: 144_000 }}
+              />
+              <SourceTally sources={AGENT_SOURCES} label={agentLive ? "Reviewing sources" : "Read"} />
+              {agentLive && <WorkingLight />}
+            </div>
+          </>
+        )}
+
+        {surface === "controls" && (
+          <div className="landing-landscape">
+            <Image
+              src={picture}
+              alt={`A sailboat on a mountain lake ${light === "Day" ? "in daylight" : `at ${light.toLowerCase()}`}${birds ? ", with birds overhead" : ""}`}
+              width={1200}
+              height={540}
+              unoptimized
+              loading="eager"
+            />
+            <div className="landing-adjustments">
               <div className="landing-specimen-head">
-                <div className="landing-specimen-caption-line">
-                  <strong>Usage telemetry</strong>
-                  <span>Compare sample usage across reporting periods.</span>
-                </div>
-                <ToggleGroup
-                  aria-label="Reporting period"
+                <h2>Landscape editor</h2>
+                <Button
+                  variant="ghost"
                   size="sm"
-                  value={[period]}
-                  onValueChange={(next) => {
-                    if (next[0]) setPeriod(next[0] as Period);
+                  onClick={() => {
+                    setLight("Dawn");
+                    setHeight(78);
+                    setBirds(true);
                   }}
                 >
-                  <ToggleGroupItem value="7d">7d</ToggleGroupItem>
-                  <ToggleGroupItem value="14d">14d</ToggleGroupItem>
-                  <ToggleGroupItem value="30d">30d</ToggleGroupItem>
+                  <RotateCcw aria-hidden />
+                  Reset
+                </Button>
+              </div>
+              <div className="landing-specimen-head">
+                <span id="landing-light">Light</span>
+                <ToggleGroup
+                  aria-labelledby="landing-light"
+                  size="sm"
+                  value={[light]}
+                  onValueChange={([next]) => {
+                    if (next) setLight(next as Light);
+                  }}
+                >
+                  {lights.map((name) => (
+                    <ToggleGroupItem key={name} value={name}>
+                      {name}
+                    </ToggleGroupItem>
+                  ))}
                 </ToggleGroup>
               </div>
-
-              <StatGroup>
-                <Stat
-                  label="Requests"
-                  value={<NumberTicker value={data.requests} locale="en" />}
-                  delta={data.delta}
-                  trend="up"
-                />
-                <Stat label="P95 latency" value={<NumberTicker value={data.latency} locale="en" />} unit="ms" />
-                <Stat
-                  label="Quota used"
-                  value={`${data.quota}%`}
-                  meter={{ value: data.quota, max: 100, label: `${data.quota}% of monthly quota` }}
-                />
-              </StatGroup>
-
-              <div className="min-w-0 overflow-x-auto">
-                <table className="landing-specimen-table" aria-label="Active relay keys">
-                  <thead>
-                    <tr>
-                      <th>Key</th>
-                      <th className="landing-specimen-col-model">Model</th>
-                      <th>Requests</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.rows.map((row) => (
-                      <tr key={row.key}>
-                        <td className="landing-specimen-mono">{row.key}</td>
-                        <td className="landing-specimen-col-model landing-specimen-mono text-muted-foreground">
-                          {row.model}
-                        </td>
-                        <td>{row.count}</td>
-                        <td>
-                          {row.status === "active" ? (
-                            <Badge tone="success" dot size="sm">
-                              Active
-                            </Badge>
-                          ) : (
-                            <Badge tone="warning" dot size="sm">
-                              Rate limited
-                            </Badge>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
-
-          {surface === "agent" && (
-            <>
-              <div className="landing-specimen-head">
-                <div className="landing-specimen-caption-line">
-                  <strong>@fabrials/ai-ui runtime</strong>
-                  <span>Working light turns only while work is active</span>
-                </div>
-                <Label className="fui-choice">
-                  <Switch checked={agentLive} onCheckedChange={setAgentLive} />
-                  <span>Agent working</span>
-                </Label>
-              </div>
-
-              <div className="landing-specimen-agent-stage">
-                {agentLive ? (
-                  <AgentThinking activity="searching" label="Inspecting token spend spike on day 13" timer={false} />
-                ) : (
-                  <StatusDot tone="success" label="Completed analysis in 1.4 s" />
-                )}
-                <ToolCall
-                  name="query_usage_logs"
-                  state={agentLive ? "running" : "done"}
-                  duration={agentLive ? undefined : 380}
-                  input={{ key: "station-relay", window: "14d" }}
-                  output={agentLive ? undefined : { matched: 4, peakRequests: 144_000 }}
-                />
-                <SourceTally sources={AGENT_SOURCES} label={agentLive ? "Reviewing sources" : "Read"} />
-                {agentLive && <WorkingLight />}
-              </div>
-            </>
-          )}
-
-          {surface === "controls" && (
-            <div className="landing-specimen-controls">
-              <div className="landing-specimen-head">
-                <div className="landing-specimen-caption-line">
-                  <strong>Rate limits</strong>
-                  <span>Set the maximum number of requests per second.</span>
-                </div>
-              </div>
-
-              <div className="landing-specimen-divider">
-                <Slider
-                  label="Rate ceiling"
-                  unit="req/s"
-                  min={20}
-                  max={300}
-                  step={10}
-                  value={ceiling}
-                  onValueChange={(value) => {
-                    if (typeof value === "number") setCeiling(value);
-                  }}
-                  showValue
-                />
-              </div>
-
-              <div className="landing-specimen-row landing-specimen-divider">
-                <Label className="fui-choice">
-                  <Checkbox checked={perKey} onCheckedChange={(value) => setPerKey(Boolean(value))} />
-                  <span>Enforce per-key limits</span>
-                </Label>
-                <Label className="fui-choice">
-                  <Switch checked={auditLog} onCheckedChange={setAuditLog} />
-                  <span>Stream audit trail</span>
-                </Label>
-              </div>
+              <Slider
+                label="Sun height"
+                unit="%"
+                min={0}
+                max={100}
+                value={height}
+                onValueChange={(value) => {
+                  if (typeof value === "number") setHeight(value);
+                }}
+                showValue
+              />
+              <Label className="fui-choice landing-birds">
+                <span>Show birds</span>
+                <Switch checked={birds} onCheckedChange={setBirds} />
+              </Label>
+              <a
+                className={buttonVariants({ variant: "secondary" })}
+                href={picture}
+                download={`lake-${light.toLowerCase()}.svg`}
+              >
+                <Download aria-hidden />
+                Download SVG
+              </a>
             </div>
-          )}
-        </div>
-      </section>
-    </div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

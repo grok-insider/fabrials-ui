@@ -1,6 +1,7 @@
-/* Home demo: one panel. A title row with the mode, then the store and a side
+/* Interactive guide: one panel. A title row with the mode, then the store and a side
    column split by a hairline; the narrated tour adds a transport row. */
 .demo {
+  container-type: inline-size;
   overflow: clip;
   border: 0;
   border-block: 1px solid var(--fui-separator);
@@ -286,7 +287,7 @@
   cursor: pointer;
 }
 
-@media (max-width: 1100px) {
+@container (max-width: 1100px) {
   .demo-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -295,7 +296,7 @@
     border-left: 0;
   }
 }
-@media (max-width: 639px) {
+@container (max-width: 639px) {
   .demo-stage {
     padding: var(--fui-space-4);
   }

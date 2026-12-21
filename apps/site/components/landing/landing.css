@@ -1,7 +1,6 @@
 /* Full-canvas landing & shell composition: 100% viewport width with disciplined edge gutters. */
 :root {
   --site-gutter: clamp(1.25rem, 2.5vw, 3rem);
-  --landing-gutter: var(--site-gutter);
 }
 
 .fui-site-header[data-site-header] .fui-site-header-inner {
@@ -12,90 +11,44 @@
 }
 
 .landing-main {
-  width: 100%;
+  --landing-columns: minmax(0, 1.65fr) minmax(21rem, 1fr);
+  --landing-gap: clamp(2rem, 5vw, 6rem);
+  padding-inline: var(--site-gutter);
+  padding-block-end: clamp(3rem, 5vw, 6rem);
 }
 
-/* Library directory and interactive preview */
-.landing-intro {
-  display: flex;
-  flex-wrap: wrap;
+.landing-intro,
+.landing-landscape {
+  display: grid;
+  grid-template-columns: var(--landing-columns);
+  gap: var(--landing-gap);
   align-items: center;
-  justify-content: space-between;
-  gap: var(--fui-space-4);
-  padding: var(--fui-space-8) var(--site-gutter);
 }
+
+.landing-intro {
+  padding-block: clamp(3rem, 5vw, 6rem);
+}
+
 .landing-intro h1 {
   margin: 0;
-  font: var(--fui-weight-semibold) clamp(2rem, 3vw, 3.75rem)/1.1 var(--fui-font-display);
+  font: var(--fui-weight-semibold) clamp(3rem, 6.5vw, 6rem)/0.98 var(--fui-font-display);
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
+
+.landing-start p {
+  margin: 0 0 var(--fui-space-6);
+  max-inline-size: 45ch;
+  color: var(--muted-foreground);
+  font-size: clamp(var(--fui-text-md), 1.4vw, var(--fui-text-xl));
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
 .landing-intro nav {
   display: flex;
   flex-wrap: wrap;
   gap: var(--fui-space-2);
-}
-.landing-preview,
-.landing-setup {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: var(--fui-space-8);
-}
-.landing-preview {
-  padding: 0 var(--site-gutter) var(--fui-space-8);
-}
-.landing-setup {
-  align-items: center;
-}
-.landing-setup > *,
-.landing-preview > * {
-  min-inline-size: 0;
-}
-.landing-guides {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.landing-guides li + li {
-  border-block-start: 1px solid var(--fui-separator);
-}
-.landing-guides a {
-  display: grid;
-  gap: var(--fui-space-1);
-  padding-block: var(--fui-space-4);
-  color: var(--foreground);
-  text-decoration: none;
-}
-.landing-guides span {
-  color: var(--muted-foreground);
-}
-.landing-setup a,
-.landing-guides a:focus-visible strong {
-  color: var(--brand-ink);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-@media (hover: hover) {
-  .landing-guides a:hover strong {
-    color: var(--brand-ink);
-    text-decoration: underline;
-  }
-}
-@media (max-width: 1080px) {
-  .landing-setup,
-  .landing-preview {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.landing-specimen-wrap {
-  min-width: 0;
-  padding-block-start: var(--fui-space-1);
-}
-
-.landing-specimen {
-  position: relative;
-  overflow: hidden;
-  background: var(--background);
 }
 
 .landing-specimen-bar {
@@ -104,33 +57,27 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--fui-space-2) var(--fui-space-3);
-  padding: var(--fui-space-3) var(--fui-space-4);
-  border-block-end: 1px solid var(--fui-separator);
-  background: var(--card);
+  padding-block-end: var(--fui-space-5);
 }
 
-.landing-specimen-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--fui-space-2);
-  min-width: 0;
-  color: var(--foreground);
+.landing-playground-link {
+  color: var(--brand-ink);
   font-size: var(--fui-text-sm);
-  font-weight: var(--fui-weight-semibold);
+  text-underline-offset: 0.2em;
 }
 
-.landing-specimen-sub {
-  color: var(--muted-foreground);
-  font-family: var(--fui-font-label);
-  font-size: var(--fui-text-label);
-  font-weight: var(--fui-weight-regular);
+@media (hover: hover) {
+  .landing-playground-link:hover {
+    text-decoration: underline;
+  }
 }
 
 .landing-specimen-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--fui-space-4);
-  padding: var(--fui-space-4);
-  min-width: 0;
+  min-block-size: clamp(19rem, 25vw, 40rem);
+  align-content: center;
 }
 
 .landing-specimen-head {
@@ -201,63 +148,51 @@
   background: transparent;
 }
 
-.landing-specimen-controls {
+.landing-landscape img {
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--fui-radius-plate);
+}
+
+.landing-adjustments {
   display: grid;
-  gap: var(--fui-space-4);
+  align-content: center;
+  gap: clamp(1rem, 1.75vw, 2rem);
+  min-inline-size: 0;
+  font-size: var(--fui-text-sm);
 }
 
-.landing-specimen-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--fui-space-2);
-}
-
-.landing-specimen-divider {
-  border-block-start: 1px solid var(--fui-separator);
-  padding-block-start: var(--fui-space-3);
-}
-
-/* --------------------------------------------------------------- sections */
-.landing-section {
-  width: 100%;
-  border-block-start: 1px solid var(--fui-separator);
-  padding-inline: var(--site-gutter);
-  padding-block: clamp(3rem, 5.2vw, 4.5rem);
-}
-
-.landing-section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--fui-space-4);
-  margin-block-end: var(--fui-space-8);
-}
-
-.landing-section-title-group {
-  display: grid;
-  gap: var(--fui-space-2);
-  min-width: 0;
-}
-
-.landing-section-title {
+.landing-adjustments h2 {
   margin: 0;
-  font-family: var(--fui-font-display);
-  font-size: clamp(1.75rem, 2.8vw, 2.375rem);
+  font-size: var(--fui-text-lg);
   font-weight: var(--fui-weight-semibold);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-  color: var(--foreground);
 }
 
-.landing-section-lead {
-  margin: 0;
-  max-inline-size: 68ch;
-  color: var(--muted-foreground);
-  font-size: var(--fui-text-md);
-  line-height: 1.6;
+.landing-birds {
+  justify-content: space-between;
+  min-block-size: var(--fui-control-height);
+}
+
+@media (max-width: 60rem) {
+  .landing-main {
+    --landing-columns: minmax(0, 1fr);
+    --landing-gap: var(--fui-space-5);
+  }
+  .landing-intro {
+    padding-block: var(--fui-space-10);
+  }
+  .landing-intro h1 {
+    font-size: clamp(2.125rem, 10.4vw, 4.5rem);
+  }
+  .landing-start p {
+    margin-block-end: var(--fui-space-4);
+  }
+}
+
+@media (max-width: 32rem) {
+  .landing-playground-link {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------- site footer */

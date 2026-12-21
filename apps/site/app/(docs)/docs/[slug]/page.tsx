@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "@fabrials/ui";
 import { WebMCPSetup } from "@/components/webmcp-setup";
+import { HomeDemo } from "@/components/demo/home-demo";
 import { catalog, guides } from "@/lib/catalog";
 import { uiCatalog, uiCatalogItem } from "@/lib/ui-catalog";
 import { docsPages } from "@/lib/docs-nav";
@@ -353,6 +354,7 @@ export default async function Docs({
           </Section>
         </>
       )}
+      {slug === "interactive-demo" && <HomeDemo />}
       {mdx && (
         <div className="docs-prose">
           <MDXRemote

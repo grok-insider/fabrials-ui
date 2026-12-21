@@ -23,7 +23,9 @@ it("opens display settings and keeps the selected quota through a loading cycle"
   render(
     <PlaygroundGallery>
       <section id="agent-workbench" />
-      <section id="instrument-lab"><InstrumentLabDemo /></section>
+      <section id="instrument-lab">
+        <InstrumentLabDemo />
+      </section>
     </PlaygroundGallery>,
   );
   await user.click(screen.getByRole("link", { name: /Display settings/ }));
@@ -38,11 +40,34 @@ it("opens display settings and keeps the selected quota through a loading cycle"
   expect(screen.getByText("0% left")).toBeTruthy();
 });
 
-it("opens on controls and switches between reporting windows and agent activity", async () => {
+it("edits and exports the landscape, keeps changes across examples and resets the picture", async () => {
   const user = userEvent.setup();
   render(<ComponentPreview />);
-  expect(screen.getByText("Rate limits")).toBeTruthy();
+  const picture = screen.getByRole("img", { name: /sailboat/ });
+  const original = picture.getAttribute("src");
+  await user.click(screen.getByRole("button", { name: "Dusk" }));
+  const dusk = picture.getAttribute("src");
+  expect(dusk).not.toBe(original);
+  screen.getByRole("slider", { name: "Sun height" }).focus();
+  await user.keyboard("{Home}");
+  const sunset = picture.getAttribute("src");
+  expect(sunset).not.toBe(dusk);
+  await user.click(screen.getByRole("switch", { name: "Show birds" }));
+  const edited = picture.getAttribute("src");
+  expect(edited).not.toBe(sunset);
+  const download = () => screen.getByRole("link", { name: "Download SVG" });
+  expect(download().getAttribute("href")).toBe(edited);
+  expect(download().getAttribute("download")).toBe("lake-dusk.svg");
+  await user.click(screen.getByRole("button", { name: "Console" }));
+  await user.click(screen.getByRole("button", { name: "Controls" }));
+  expect(download().getAttribute("href")).toBe(edited);
+  await user.click(screen.getByRole("button", { name: "Reset" }));
+  expect(download().getAttribute("href")).toBe(original);
+});
 
+it("switches between reporting windows and agent activity", async () => {
+  const user = userEvent.setup();
+  render(<ComponentPreview />);
   await user.click(screen.getByRole("button", { name: "Console" }));
   expect(screen.getByText("Usage telemetry")).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "30d" }));
@@ -52,10 +77,4 @@ it("opens on controls and switches between reporting windows and agent activity"
   expect(screen.getByText("@fabrials/ai-ui runtime")).toBeTruthy();
   await user.click(screen.getByRole("switch", { name: "Agent working" }));
   expect(screen.getByText(/Completed analysis/)).toBeTruthy();
-
-  await user.click(screen.getByRole("button", { name: "Controls" }));
-  expect(screen.getByText("Rate limits")).toBeTruthy();
-  const audit = screen.getByRole("switch", { name: "Stream audit trail" });
-  await user.click(audit);
-  expect(audit.getAttribute("aria-checked")).toBe("false");
 });

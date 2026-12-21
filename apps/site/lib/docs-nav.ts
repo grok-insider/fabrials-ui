@@ -20,7 +20,7 @@ const guideDescriptions: Record<string, string> = {
   shims: "shadcn primitives backed by Fabrials controls.",
   "loading-states": "Skeletons from the real components, with no layout shift.",
   webmcp: "Expose page actions to browser agents with WebMCP.",
-  "interactive-demo": "Try tools on a live page and a real MCP server.",
+  "interactive-demo": "Follow a narrated shopping tour or try the same WebMCP tools yourself.",
   authentication: "Connect remote MCP servers with OAuth.",
   server: "Run the optional Node connector on your backend.",
   compatibility: "Browsers, protocol versions and fallbacks.",

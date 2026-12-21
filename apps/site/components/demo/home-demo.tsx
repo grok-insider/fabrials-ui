@@ -36,7 +36,7 @@ const TOUR_NEEDS = { width: 32, fitting: "58 mm" };
 const money = new Intl.NumberFormat("en", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 /**
- * The home page demo: the same fictional store, either narrated (a 53 s tour
+ * The interactive guide: the same fictional store, either narrated (a 53 s tour
  * with the agent's tool calls beside it) or free, with its WebMCP tools
  * registered for the visitor's own agent.
  */
