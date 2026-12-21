@@ -7,6 +7,8 @@ import { PlaygroundGallery } from "@/components/playground-gallery";
 import { InstrumentLabDemo } from "@/components/playground/showcase-demos";
 
 beforeAll(() => {
+  // jsdom has no scrolling for the viewer to reset when changing pictures.
+  HTMLElement.prototype.scrollTo ??= () => {};
   if (typeof globalThis.ResizeObserver === "undefined") {
     globalThis.ResizeObserver = class ResizeObserver {
       observe() {}
@@ -48,6 +50,9 @@ it("keeps the landscape, download and copyable code in sync while other examples
   await user.click(screen.getByRole("button", { name: "Dusk" }));
   const dusk = picture.getAttribute("src");
   expect(dusk).not.toBe(original);
+  expect(screen.getByText("Dusk palette")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Accept" }));
+  expect(screen.getByText("A sailboat crosses a mountain lake at dusk.")).toBeTruthy();
   screen.getByRole("slider", { name: "Sun height" }).focus();
   await user.keyboard("{Home}");
   const sunset = picture.getAttribute("src");
@@ -65,6 +70,33 @@ it("keeps the landscape, download and copyable code in sync while other examples
   expect(download().getAttribute("href")).toBe(edited);
   await user.click(screen.getByRole("button", { name: "Reset" }));
   expect(download().getAttribute("href")).toBe(original);
+});
+
+it("updates each poster with a literal title and preserves it when changing palettes", async () => {
+  const user = userEvent.setup();
+  render(<ComponentPreview />);
+  await user.type(screen.getByRole("textbox", { name: "Poster title" }), "Air & <Sea>{Enter}");
+  const prints = () => screen.getAllByRole("button", { name: /Air & <Sea> poster/ });
+  expect(prints()).toHaveLength(3);
+  const source = () => decodeURIComponent(prints()[0].querySelector("img")!.getAttribute("src")!);
+  const initial = source();
+  expect(initial).toContain("Air &amp; &lt;Sea&gt;");
+  await user.click(screen.getByRole("button", { name: "Next palette" }));
+  expect(source()).not.toBe(initial);
+  expect(source()).toContain("Air &amp; &lt;Sea&gt;");
+  await user.click(prints()[0]);
+  expect(await screen.findByRole("dialog", { name: "Posters, 1 of 3" })).toBeTruthy();
+  await user.keyboard("{ArrowRight}");
+  expect(screen.getByRole("dialog", { name: "Posters, 2 of 3" })).toBeTruthy();
+});
+
+it("shows the selected model's context usage", async () => {
+  const user = userEvent.setup();
+  render(<ComponentPreview />);
+  const meter = screen.getByRole("meter", { name: "Context window" });
+  expect(meter.getAttribute("aria-valuenow")).toBe("62000");
+  await user.click(screen.getByRole("radio", { name: "Grok" }));
+  expect(meter.getAttribute("aria-valuenow")).toBe("41000");
 });
 
 it("answers questions using the selected reporting period", async () => {

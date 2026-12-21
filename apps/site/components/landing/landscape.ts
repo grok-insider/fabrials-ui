@@ -1,5 +1,5 @@
 // Flat inks for the downloadable illustration, independent of the site's theme.
-const inks = {
+export const inks = {
   Dawn: ["#ffd3ab", "#fff4d6", "#f79a76", "#bc7077", "#625578", "#353c62", "#172940", "#eea88c"],
   Day: ["#a9d8ed", "#fffbe9", "#dceef2", "#91b5c8", "#487e98", "#23586c", "#122f3a", "#78b8cf"],
   Dusk: ["#8989be", "#ffe4ab", "#efa88f", "#bf7a89", "#684d7c", "#38375e", "#161c37", "#766d9d"],

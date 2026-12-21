@@ -2,32 +2,103 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Bot, Download, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { useSearchContext } from "fumadocs-ui/contexts/search";
+import { Bot, ChartColumn, Check, Download, Gauge, Images, MessageSquare, RotateCcw } from "lucide-react";
 import {
   AudioPlayer,
   Avatar,
   AvatarFallback,
   AvatarImage,
   Badge,
+  Button,
   Calendar,
   Checkbox,
   CodePanel,
+  CommandTrigger,
   IconButton,
   Label,
   NativeSelect,
   NumberTicker,
   Progress,
+  RadioGroup,
+  RadioGroupItem,
   SeriesChart,
   Slider,
+  Sparkline,
   Switch,
+  TextDiff,
   ToggleGroup,
   ToggleGroupItem,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
   type DateRange,
+  useCopy,
 } from "@fabrials/ui";
 import { buttonVariants } from "@fabrials/ui/button-variants";
-import { ChatMessage, CopyMessageAction, MessageActions, SuggestionChips, ToolCall } from "@fabrials/ai-ui";
+import {
+  ChatMessage,
+  ContextMeter,
+  CopyMessageAction,
+  MessageActions,
+  ProviderIcon,
+  SuggestionChips,
+  ToolCall,
+} from "@fabrials/ai-ui";
 import { PORTRAITS } from "@/components/examples/fixtures";
-import { landscape, lights, type Light } from "./landscape";
+import { inks, landscape, lights, type Light } from "./landscape";
+import { PosterStudio } from "./poster-studio";
+
+function Palette({ light }: { light: Light }) {
+  const [picked, setPicked] = useState("");
+  const { copy, status } = useCopy();
+  const [sky, , haze, far, rock, shade, ink] = inks[light];
+  return (
+    <section className="landing-pad landing-palette">
+      <div className="landing-row">
+        <h2>{light} palette</h2>
+        <span className="landing-copy" role="status">
+          {status === "copied" ? `Copied ${picked}` : status === "failed" ? `Copy manually: ${picked}` : "Copy a color"}
+        </span>
+      </div>
+      <div className="landing-swatches">
+        {[sky, haze, far, rock, shade, ink].map((color) => (
+          <Tooltip key={color}>
+            <TooltipTrigger
+              render={<Button variant="ghost" />}
+              style={{ backgroundColor: color }}
+              aria-label={`Copy ${color}`}
+              onClick={() => {
+                setPicked(color);
+                void copy(color);
+              }}
+            />
+            <TooltipContent>{color}</TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function CaptionReview({ time }: { time: string }) {
+  const [accepted, setAccepted] = useState(false);
+  const before = "A boat crosses a lake.";
+  const after = `A sailboat crosses a mountain lake ${time}.`;
+  return (
+    <section className="landing-pad">
+      <div className="landing-row">
+        <h2>Caption review</h2>
+        <Button size="sm" variant="secondary" onClick={() => setAccepted(!accepted)}>
+          {accepted ? <RotateCcw aria-hidden /> : <Check aria-hidden />}
+          {accepted ? "Undo" : "Accept"}
+        </Button>
+      </div>
+      {accepted ? <span>{after}</span> : <TextDiff before={before} after={after} locale="en" />}
+    </section>
+  );
+}
 
 function LandscapeEditor() {
   const [light, setLight] = useState<Light>("Dawn");
@@ -100,6 +171,7 @@ function LandscapeEditor() {
           </div>
         </div>
       </section>
+      <Palette key={light} light={light} />
       <CodePanel
         title="Landscape.tsx"
         language="tsx"
@@ -116,6 +188,7 @@ function LandscapeEditor() {
   </Label>
 </>`}
       />
+      <CaptionReview time={time} />
     </div>
   );
 }
@@ -193,7 +266,9 @@ function GalleryTraffic() {
         </div>
         <div className="landing-reading">
           <NumberTicker className="landing-total" value={total} locale="en-US" />
-          <span>{data[0].date} – {data[days - 1].day}</span>
+          <span>
+            {data[0].date} – {data[days - 1].day}
+          </span>
         </div>
         <SeriesChart
           caption={`Gallery views by device over ${days} days in June`}
@@ -235,6 +310,7 @@ function GalleryTraffic() {
         </div>
         <SuggestionChips items={questions} onSelect={setQuestion} />
       </section>
+      <Sharing />
     </div>
   );
 }
@@ -246,35 +322,120 @@ const team = [
 ];
 
 function Sharing() {
+  return (
+    <section className="landing-pad">
+      <h2>Collection access</h2>
+      {team.map(({ name, face, role }) => (
+        <div className="landing-person" key={name}>
+          <Avatar size="lg">
+            <AvatarImage src={face} alt="" />
+            <AvatarFallback>{name[0]}</AvatarFallback>
+          </Avatar>
+          <span>{name}</span>
+          <NativeSelect aria-label={`Access for ${name}`} defaultValue={role}>
+            <option>Viewer</option>
+            <option>Editor</option>
+            <option>No access</option>
+          </NativeSelect>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+const sessions = [
+  {
+    name: "Claude",
+    color: "var(--chart-4)",
+    history: [24, 28, 22, 38, 42, 33, 45, 37, 46, 52, 48],
+    files: 32,
+    messages: 22,
+  },
+  {
+    name: "OpenAI",
+    color: "var(--chart-2)",
+    history: [18, 19, 28, 24, 30, 35, 29, 48, 43, 52, 61],
+    files: 22,
+    messages: 28,
+  },
+  {
+    name: "Grok",
+    color: "var(--chart-5)",
+    history: [9, 15, 11, 24, 19, 20, 15, 28, 36, 27, 38],
+    files: 19,
+    messages: 14,
+  },
+].map(({ name, color, history, files, messages }) => {
+  const parts = [
+    { label: "Tools", value: 8000 },
+    { label: "Files", value: files * 1000 },
+    { label: "Messages", value: messages * 1000 },
+  ];
+  const total = parts.reduce((sum, part) => sum + part.value, 0) / 1000;
+  return { name, color, parts, total, usage: [...history, total] };
+});
+
+function ModelSessions() {
+  const [name, setName] = useState(sessions[0].name);
+  const selected = sessions.find((session) => session.name === name)!;
+  return (
+    <section className="landing-pad">
+      <h2>Model sessions</h2>
+      <RadioGroup aria-label="Model session" value={name} onValueChange={(next) => setName(String(next))}>
+        {sessions.map((session) => (
+          <Label className="landing-model" key={session.name}>
+            <ProviderIcon provider={session.name} size={22} />
+            {session.name}
+            <Sparkline color={session.color} data={session.usage} />
+            <span className="landing-tokens">{session.total}k</span>
+            <RadioGroupItem value={session.name} aria-label={session.name} />
+          </Label>
+        ))}
+      </RadioGroup>
+      <ContextMeter limit={80000} parts={selected.parts} />
+    </section>
+  );
+}
+
+function GalleryDocs() {
+  const { enabled, setOpenSearch } = useSearchContext();
+  return (
+    <section className="landing-pad">
+      <h2>Build this gallery</h2>
+      {enabled && <CommandTrigger label="Search docs" keys={["mod", "K"]} onClick={() => setOpenSearch(true)} />}
+      <nav className="landing-docs" aria-label="Featured components">
+        <Link href="/docs/media-grid">
+          <Images aria-hidden />
+          Media grid
+        </Link>
+        <Link href="/docs/chat-composer">
+          <MessageSquare aria-hidden />
+          Chat composer
+        </Link>
+        <Link href="/docs/context-meter">
+          <Gauge aria-hidden />
+          Context meter
+        </Link>
+        <Link href="/docs/series-chart">
+          <ChartColumn aria-hidden />
+          Series chart
+        </Link>
+      </nav>
+    </section>
+  );
+}
+
+function ExhibitionDates() {
   const [range, setRange] = useState<DateRange | undefined>({ from: new Date(2026, 5, 15), to: new Date(2026, 5, 21) });
   const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
   return (
-    <div className="landing-stack">
-      <section className="landing-pad">
-        <h2>Collection access</h2>
-        {team.map(({ name, face, role }) => (
-          <div className="landing-person" key={name}>
-            <Avatar size="lg">
-              <AvatarImage src={face} alt="" />
-              <AvatarFallback>{name[0]}</AvatarFallback>
-            </Avatar>
-            <span>{name}</span>
-            <NativeSelect aria-label={`Access for ${name}`} defaultValue={role}>
-              <option>Viewer</option>
-              <option>Editor</option>
-              <option>No access</option>
-            </NativeSelect>
-          </div>
-        ))}
-      </section>
-      <section className="landing-calendar">
-        <h2>Exhibition dates</h2>
-        <Calendar mode="range" locale="en-US" today={new Date(2026, 5, 9)} selected={range} onSelect={setRange} />
-        <output>
-          {range?.from && range.to ? `${date.format(range.from)} – ${date.format(range.to)}` : "Choose an end date"}
-        </output>
-      </section>
-    </div>
+    <section className="landing-calendar">
+      <h2>Exhibition dates</h2>
+      <Calendar mode="range" locale="en-US" today={new Date(2026, 5, 9)} selected={range} onSelect={setRange} />
+      <output>
+        {range?.from && range.to ? `${date.format(range.from)} – ${date.format(range.to)}` : "Choose an end date"}
+      </output>
+    </section>
   );
 }
 
@@ -290,6 +451,7 @@ function Release() {
         <Image src="/media/chime.svg" alt="" width={720} height={480} unoptimized loading="eager" />
         <AudioPlayer src="/media/chime.webm" label="Exhibition chime" title="Exhibition chime" />
       </section>
+      <ExhibitionDates />
       <section className="landing-pad">
         <div className="landing-row">
           <h2>Launch checklist</h2>
@@ -323,7 +485,11 @@ export function ComponentPreview() {
     <section className="landing-showcase" aria-label="Interactive examples">
       <LandscapeEditor />
       <GalleryTraffic />
-      <Sharing />
+      <div className="landing-stack">
+        <ModelSessions />
+        <PosterStudio />
+        <GalleryDocs />
+      </div>
       <Release />
     </section>
   );
