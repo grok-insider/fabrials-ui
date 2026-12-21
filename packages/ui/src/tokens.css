@@ -58,7 +58,7 @@
   --fui-space-20: 5rem;
   --fui-space-24: 6rem;
 
-  /* Architectural sharp geometry (x.ai × opencode.ai): keys 2 px, tags/plates 4 px, controls/menus 6 px, dialogs 8 px. */
+  /* Shared geometry: keys 2 px, tags/plates 4 px, controls/menus 6 px, dialogs 8 px. */
   --fui-radius-xs: 0.125rem;
   --fui-radius-sm: 0.25rem;
   --fui-radius-md: 0.375rem;
@@ -106,18 +106,9 @@
   --fui-z-toast: 70;
   --fui-z-tooltip: 80;
 
-  --gem-stormlight: oklch(0.62 0.15 240);
-  --gem-sapphire: oklch(0.5 0.17 262);
-  --gem-smokestone: oklch(0.45 0.012 85);
-  --gem-ruby: oklch(0.56 0.2 22);
-  --gem-diamond: oklch(0.58 0.024 240);
-  --gem-emerald: oklch(0.52 0.11 162);
-  --gem-garnet: oklch(0.47 0.15 16);
-  --gem-zircon: oklch(0.66 0.11 205);
-  --gem-amethyst: oklch(0.55 0.15 305);
-  --gem-topaz: oklch(0.63 0.14 66);
-  --gem-heliodor: oklch(0.74 0.15 78);
-  --gem: var(--gem-stormlight);
+  --fui-light-1: oklch(0.62 0.15 240);
+  --fui-light-2: oklch(0.66 0.11 205);
+  --fui-light-3: oklch(0.55 0.15 305);
 
   color-scheme: light;
   --background: oklch(0.988 0 0);
@@ -203,7 +194,7 @@
   --fui-focus-halo: 0 0 0 1px var(--fui-focus), 0 0 0 4px color-mix(in oklab, var(--fui-focus) 22%, transparent);
   --fui-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Syntax: muted gem inks, never Stormlight (that stays the interaction colour). */
+  /* Syntax: muted inks, never Stormlight (that stays the interaction colour). */
   --fui-syntax-keyword: oklch(0.46 0.17 305);
   --fui-syntax-string: oklch(0.45 0.11 150);
   --fui-syntax-number: oklch(0.49 0.13 55);
@@ -223,17 +214,9 @@
 
 .dark,
 [data-theme="dark"] {
-  --gem-stormlight: oklch(0.76 0.12 238);
-  --gem-sapphire: oklch(0.7 0.13 262);
-  --gem-smokestone: oklch(0.72 0.01 85);
-  --gem-ruby: oklch(0.7 0.16 22);
-  --gem-diamond: oklch(0.84 0.022 240);
-  --gem-emerald: oklch(0.74 0.12 162);
-  --gem-garnet: oklch(0.65 0.15 16);
-  --gem-zircon: oklch(0.8 0.1 205);
-  --gem-amethyst: oklch(0.72 0.12 305);
-  --gem-topaz: oklch(0.78 0.13 68);
-  --gem-heliodor: oklch(0.82 0.13 82);
+  --fui-light-1: oklch(0.76 0.12 238);
+  --fui-light-2: oklch(0.8 0.1 205);
+  --fui-light-3: oklch(0.72 0.12 305);
 
   color-scheme: dark;
   --background: oklch(0.115 0 0);
@@ -280,7 +263,7 @@
   --fui-switch-thumb: color-mix(in oklab, var(--foreground) 66%, var(--muted));
 
   --info: var(--brand);
-  --fui-control-border: oklch(0.46 0 0);
+  --fui-control-border: oklch(0.50 0 0);
   --fui-separator: oklch(1 0 0 / 8%);
   --fui-focus: var(--brand-ink);
   --fui-info-ink: var(--brand-ink);
@@ -322,17 +305,9 @@
    right theme (L6). Kept identical to the dark block above; tests/unit/instrument.test.tsx compares them. */
 @media (prefers-color-scheme: dark) {
   [data-theme="system"] {
-    --gem-stormlight: oklch(0.76 0.12 238);
-    --gem-sapphire: oklch(0.7 0.13 262);
-    --gem-smokestone: oklch(0.72 0.01 85);
-    --gem-ruby: oklch(0.7 0.16 22);
-    --gem-diamond: oklch(0.84 0.022 240);
-    --gem-emerald: oklch(0.74 0.12 162);
-    --gem-garnet: oklch(0.65 0.15 16);
-    --gem-zircon: oklch(0.8 0.1 205);
-    --gem-amethyst: oklch(0.72 0.12 305);
-    --gem-topaz: oklch(0.78 0.13 68);
-    --gem-heliodor: oklch(0.82 0.13 82);
+    --fui-light-1: oklch(0.76 0.12 238);
+    --fui-light-2: oklch(0.8 0.1 205);
+    --fui-light-3: oklch(0.72 0.12 305);
 
     color-scheme: dark;
     --background: oklch(0.115 0 0);
@@ -378,7 +353,7 @@
     --fui-switch-thumb: color-mix(in oklab, var(--foreground) 66%, var(--muted));
 
     --info: var(--brand);
-    --fui-control-border: oklch(0.46 0 0);
+    --fui-control-border: oklch(0.50 0 0);
     --fui-separator: oklch(1 0 0 / 8%);
     --fui-focus: var(--brand-ink);
     --fui-info-ink: var(--brand-ink);
@@ -422,7 +397,6 @@
    - inset: a band inside a plate (a table head, a code bar, a segmented track);
    - hover: the fill under a pointer;
    - separator: the soft line between rows of one plate (the plate's own edge stays --border);
-   - light: the three gems of the working light, which only an agent at work or a load in progress may show;
    - overlay (0.12): the surface, edge, shadow and backdrop-filter of everything that floats (menus, popovers, hover cards, the
      lists of selects and comboboxes, the command palette, the navigation menu, chart tips). Dialogs and sheets read
      --fui-dialog-surface, -border, -shadow and -filter, toasts --fui-toast-surface, -border, -shadow and -filter, and the chart
@@ -435,47 +409,10 @@
 [data-theme="system"] {
   --fui-surface-inset: color-mix(in oklab, var(--foreground) 3.5%, var(--card));
   --fui-surface-hover: color-mix(in oklab, var(--foreground) 4.5%, var(--card));
-  --fui-light-1: var(--gem-stormlight);
-  --fui-light-2: var(--gem-zircon);
-  --fui-light-3: var(--gem-amethyst);
   --fui-overlay-surface: var(--popover);
   --fui-overlay-border: var(--border);
   --fui-overlay-shadow: var(--fui-shadow-md), var(--fui-highlight);
   --fui-overlay-filter: none;
-}
-
-[data-gem="stormlight"] {
-  --gem: var(--gem-stormlight);
-}
-[data-gem="sapphire"] {
-  --gem: var(--gem-sapphire);
-}
-[data-gem="smokestone"] {
-  --gem: var(--gem-smokestone);
-}
-[data-gem="ruby"] {
-  --gem: var(--gem-ruby);
-}
-[data-gem="diamond"] {
-  --gem: var(--gem-diamond);
-}
-[data-gem="emerald"] {
-  --gem: var(--gem-emerald);
-}
-[data-gem="garnet"] {
-  --gem: var(--gem-garnet);
-}
-[data-gem="zircon"] {
-  --gem: var(--gem-zircon);
-}
-[data-gem="amethyst"] {
-  --gem: var(--gem-amethyst);
-}
-[data-gem="topaz"] {
-  --gem: var(--gem-topaz);
-}
-[data-gem="heliodor"] {
-  --gem: var(--gem-heliodor);
 }
 
 [data-density="compact"] {

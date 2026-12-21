@@ -126,6 +126,19 @@ test("the switcher opens on the current link and Escape returns focus to its tri
   await expect(trigger).toBeFocused();
 });
 
+test("a narrow text-only brand keeps a visible name and a keyboard target", async ({ page }) => {
+  await open(page, "tests-structure--full-width-header", 360);
+  const brand = page.getByRole("link", { name: "Open Email" });
+  await brand.focus();
+  await expect(brand).toBeFocused();
+  const name = brand.locator(".fui-lockup-product");
+  expect(await name.evaluate((node) => {
+    const text = node.getBoundingClientRect();
+    const parent = node.parentElement!.getBoundingClientRect();
+    return Math.min(text.width, parent.width);
+  })).toBeGreaterThan(16);
+});
+
 test("a header that spans the window grows its command slot to 18rem at 90rem and 22rem at 120rem", async ({ page }) => {
   for (const [width, expected] of [[1200, 224], [1440, 288], [2560, 352]] as const) {
     await open(page, "tests-structure--full-width-header", width);

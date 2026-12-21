@@ -31,7 +31,7 @@ const PALETTE = [
 ];
 
 /**
- * The 0.10 series material. Bars are 2 px ordered dither: the first series dense in Stormlight, the second and third
+ * Optional pattern for print. Bars are 2 px ordered dither: the first series dense in Stormlight, the second and third
  * in ink at half and a quarter, so the chart reads in greyscale and print; from the fourth on, the chart hues. Lines
  * follow the same order (Stormlight, ink, dashed ink). A series with its own `color` is always solid.
  */
@@ -82,7 +82,7 @@ export type SeriesChartProps = {
   titleKey?: string;
   caption: string;
   height?: number;
-  /** `dither` (default) draws the Fabrials series material; `solid` fills with the chart hues. */
+  /** `solid` (default) uses chart hues. Opt into `dither` to distinguish series by pattern in greyscale. */
   texture?: "dither" | "solid";
   /** The words of the legend, the tooltip and the table. A `LabelsProvider` sets them for every chart (scope `chart`). */
   labels?: Partial<SeriesChartLabels>;
@@ -102,7 +102,7 @@ export function SeriesChart({
   titleKey,
   caption,
   height = 288,
-  texture = "dither",
+  texture = "solid",
   labels: ownLabels,
   locale: ownLocale,
   className,
@@ -213,7 +213,7 @@ export function SeriesChart({
                 aria-label={caption}
               >
                 {axes}
-                <DitherPatterns uid={uid} />
+                {texture === "dither" && <DitherPatterns uid={uid} />}
                 {visible.map((item) => (
                   <Bar
                     key={item.key}

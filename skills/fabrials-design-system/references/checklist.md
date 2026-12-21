@@ -5,13 +5,13 @@ Run this before saying UI work is done. Report each item as checked, not applica
 ## 1. Rules
 
 - [ ] Full-canvas layout: page shells, headers, footers, landings, playgrounds, docs and dashboards fill 100 % of the viewport width with disciplined edge gutters (`clamp(1.25rem, 2.5vw, 3rem)` or `--fui-page-padding`), no narrow `1200–1520px` centred wrappers, prose measure capped at `65ch`–`72ch` only on text blocks.
-- [ ] Borderless neutral carbon & zero nested boxes: dark `#0a0a0a` / light `#fbfbfb` neutral monochrome surfaces (zero blue chrome tint); structural containers separate by space, whisper-quiet `--fui-separator` hairlines (single-axis or flush `1px` hairline grids with `border-radius: 0` cells) and neutral carbon contrast (`--card` vs `--background`) — no 4-sided `border: 1px solid` boxes, resting card drop shadows, or nested dark boxes inside cards; enclosed 1 px edges only on floating overlays, `outline` buttons, focus rings and `forced-colors: active`.
-- [ ] The screen follows its recipe in `layout.md` (landing, index, docs, workspace, settings, sign-in, states).
+- [ ] Neutral surfaces, no perimeter or resting shadow on structural groups. Check control boundaries against the real surface (3:1 where needed to identify the control).
+- [ ] The main action is reachable in the right order on a phone. Compare with a different layout from `layout.md` if the opening feels interchangeable.
 - [ ] Components come from `@fabrials/ui` / `@fabrials/ai-ui` (or registry shims and blocks); no re-implemented control, no edited `vendor/` copy.
 - [ ] The anti-slop checks in `style-rules.md` pass; run the `rg` scan on the changed files and review every hit.
 - [ ] Only tokens: no literal colours, radii, shadows or font stacks in product code.
-- [ ] Instrument details (0.11): figures end in a `CardCaption` with a real reading; shares and levels have a named ruler; labels and readings use the label voice; charts are dithered unless a colour means something; plates have sharp 4 px architectural corners (`--fui-radius-plate`) and stay borderless/unshadowed at rest, and what belongs together shares one plate with whisper-quiet dividers; states are tints with the tone's ink, never side bars; `CornerMarks` only in a brand moment.
-- [ ] Life: what arrives after first paint rises (`.fui-rise`, staggered); nothing animates on the first paint of a screen people revisit; the working light (`WorkingLight`, `ShimmerText tone="light"`, agent indicators) shows only while something works and the state is also said in words; reduced motion stops all of it.
+- [ ] The first useful object and next action are easy to find. Remove any generic hero, metric strip, caption, repeated badge or decorative dither that adds nothing. Verify the page is specific to its task even without its title.
+- [ ] No gratuitous entrance animation. Motion signals an action or a change; working light stops when the work does. Reduced motion keeps only overlay fades.
 - [ ] Copy is sentence case, names destinations, and errors say what happened and what to do.
 - [ ] Words are props (0.12): every string a shared component says comes from its `labels` prop or from `LabelsProvider`, and a product that is not in English sets the provider once. Check: no English sentence of the product's where a key exists, and no count glued together by hand (`plural`).
 - [ ] English is the default language (0.12): numbers, dates, times and case-changed words are English unless the host passes `locale` or sets `LabelsProvider locale` once, the same value on the server and in the browser; nothing reads the runtime's locale during render, and a zone is the reader's unless a `timeZone` is given.
@@ -69,7 +69,7 @@ Check each changed screen:
 - [ ] 768 and 1440 px: layout switches where `layout.md` says.
 - [ ] 2560 x 1440 / 2560 x 1315 at DPR 1 (the owner's screen): full-canvas edge-to-edge rhythm with disciplined gutters and zero empty horizontal side wings; grids, heroes, tables, playgrounds and showcases expand proportionally while prose keeps its `65ch`–`72ch` measure.
 - [ ] No horizontal page scroll at any size (`scrollWidth <= innerWidth`); wide tables scroll inside their labelled region.
-- [ ] Dither: text on the calm side or a solid surface; the canvas fades into the surface behind it in both themes; at most one `DitherBand`.
+- [ ] If an illustration is explicitly requested, verify text contrast on both themes and reduced motion. Do not stack decorative effects.
 - [ ] 200 % text size: nothing overlaps or clips.
 
 ## 3. Behaviour

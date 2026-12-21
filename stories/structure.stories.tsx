@@ -319,7 +319,6 @@ function Header({ name = "Open Email", logo, current = "mail", withCommand = tru
         <AppHeaderBrand href="#main">
           <ProductLockup
             product={<bdi dir="auto">{name}</bdi>}
-            gem="emerald"
             mark={logo ? <AppHeaderLogo src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='48'%3E%3Crect width='160' height='48' fill='%23888'/%3E%3C/svg%3E" width={160} height={48} /> : undefined}
           />
         </AppHeaderBrand>
@@ -384,7 +383,7 @@ function AppHeaderPage() {
           <Header name="Correo interno de la Dirección General de Sistemas y Comunicaciones" logo />
         </Frame>
       </Block>
-      <Block title="Very narrow boxes" description="At 24rem the name goes; at 19rem the row wraps in two (only very large text gets there).">
+      <Block title="Very narrow boxes" description="At 24rem a logo can stand in for the name. A text-only name stays visible. At 19rem the row wraps.">
         <Frame flush width={360}>
           <Header name="Open Email" />
         </Frame>
@@ -397,7 +396,7 @@ function AppHeaderPage() {
           <AppHeader
             brand={
               <AppHeaderBrand href="#main">
-                <ProductLockup product="Open Email" gem="emerald" />
+                <ProductLockup product="Open Email" />
               </AppHeaderBrand>
             }
             actions={
@@ -412,7 +411,7 @@ function AppHeaderPage() {
           <AppHeader
             brand={
               <AppHeaderBrand href="#main">
-                <ProductLockup product="Open Email" gem="emerald" />
+                <ProductLockup product="Open Email" />
               </AppHeaderBrand>
             }
             actions={

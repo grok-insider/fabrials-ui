@@ -36,23 +36,18 @@
 
 .ins-hero {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--fui-space-6);
   padding: var(--fui-space-20) var(--fui-page-padding);
   border-bottom: 1px solid var(--border);
 }
 .ins-hero-copy {
-  position: relative;
-  z-index: 1;
-  grid-column: 1 / span 6;
   display: grid;
   align-content: start;
-  gap: var(--fui-space-6);
+  gap: var(--fui-space-4);
+  justify-items: start;
 }
 .ins-hero h1 {
   margin: 0;
-  max-width: 11ch;
+  max-inline-size: 24ch;
   font: var(--fui-weight-semibold) clamp(2.75rem, 6.6vw, 6rem) / 0.94 var(--fui-font-display);
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -73,23 +68,6 @@
 .ins-actions a {
   color: var(--foreground);
 }
-.ins-hero-plate {
-  position: relative;
-  z-index: 1;
-  grid-column: 8 / span 5;
-  align-self: start;
-  max-width: 46rem;
-}
-.ins-hero-plate .fui-card {
-  --fui-dither-bg: var(--card);
-}
-.ins-scene {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 4 / 3.4;
-  overflow: hidden;
-}
-
 .ins-section {
   padding: var(--fui-space-16) var(--fui-page-padding);
   border-bottom: 1px solid var(--border);
@@ -105,7 +83,7 @@
 .ins-index li {
   position: relative;
   display: grid;
-  grid-template-columns: 28px minmax(9rem, 2.5fr) minmax(0, 6fr) minmax(8rem, 2fr) minmax(4rem, 1fr) minmax(9rem, 2fr);
+  grid-template-columns: minmax(9rem, 2.5fr) minmax(0, 6fr) minmax(8rem, 2fr) minmax(4rem, 1fr) minmax(9rem, 2fr);
   gap: var(--fui-space-6);
   align-items: center;
   padding-block: var(--fui-space-4);
@@ -234,17 +212,13 @@
     padding-block: var(--fui-space-12);
     row-gap: var(--fui-space-10);
   }
-  .ins-hero-copy,
-  .ins-hero-plate {
-    grid-column: 1 / -1;
-  }
   .ins-index li {
-    grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--fui-space-1) var(--fui-space-4);
   }
   .ins-index li > p,
   .ins-index li > a {
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
     justify-self: start;
   }
   .ins-index li > .ins-runs {
@@ -252,7 +226,7 @@
   }
   .ins-index li > .ins-release {
     grid-row: 1;
-    grid-column: 3;
+    grid-column: 2;
   }
   .ins-week,
   .ins-row {

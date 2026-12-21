@@ -93,7 +93,7 @@ const RING = [
   [0, 8],
   [0, 4],
 ] as const;
-// A 4x4 grid of 2 px cells on a 3 px pitch, in reading order, banded by diagonal for the working light's gems.
+// A 4x4 grid of 2 px cells on a 3 px pitch, in reading order, banded by diagonal for the working light's colours.
 const QUAD = [0, 1, 2, 3].flatMap((row) =>
   [0, 1, 2, 3].map((col) => ({ col, row, index: row * 4 + col, band: col + row < 3 ? 1 : col + row < 5 ? 2 : 3 })),
 );
@@ -122,7 +122,7 @@ export type AgentMarkProps = Omit<ComponentProps<"svg">, "children"> & {
    * bright band (rendering). `fill`: rows fill up from the bottom (uploading).
    */
   variant?: AgentMarkVariant;
-  /** `light`: the cells take the working light's gems. `ink`: the current text colour. */
+  /** `light`: the cells take the working light's colours. `ink`: the current text colour. */
   tone?: AgentTone;
   /** The work has ended: the cells hold a tick (`done`) or a cross (`failed`) in the success or danger ink, still. */
   outcome?: AgentOutcome;
@@ -624,7 +624,7 @@ export type GenerationFrameProps = Omit<ComponentProps<"figure">, "children"> & 
    */
   kind?: "image" | "document" | "video";
   /**
-   * How a picture being made looks: `ripple` (default), light rippling through a field of square dots; `refine`, square
+   * Optional field behind the status. By default the surface is plain. `ripple`: light through square dots; `refine`: square
    * cells that grow finer, pass after pass, behind a band moving down; `scan`, a band of light sweeping down the field.
    */
   effect?: "ripple" | "refine" | "scan";
@@ -711,16 +711,16 @@ const GENERATION_LABELS: GenerationLabels = {
 };
 
 /**
- * A picture (or a document, or a video) being made. While it works, the field inside the frame moves (`effect`: light
+ * A picture (or a document, or a video) being made. While it works, an optional field inside the frame moves (`effect`: light
  * ripples through square dots, cells grow finer behind a band, or a band sweeps down; a document's rows are written from
  * the top) and the working light turns along its edge; a polite status says what it is doing and how far it got. The
- * finished image arrives through the dither. Under reduced motion the field and the edge hold still and the image appears
+ * finished image fades in if it arrives late. Under reduced motion the field and the edge hold still and the image appears
  * at once. A finished picture can offer actions over it, open as a button, and a video plays in place with its controls.
  */
 export function GenerationFrame({
   status,
   kind = "image",
-  effect = "ripple",
+  effect,
   children,
   progress,
   src,
@@ -754,7 +754,7 @@ export function GenerationFrame({
   const page = kind === "document";
   const motion = kind === "video";
   const elapsed = useWorkTime(startedAt, working);
-  // An image still on its way when it mounts waits hidden and arrives through the dither; one that is already there (cached,
+  // An image still on its way when it mounts waits hidden and fades in; one that is already there (cached,
   // or loaded before hydration) just shows. Set on the element, not rendered, so the server's markup never hides it.
   const watchImage = useCallback((node: HTMLImageElement | null) => {
     if (node && !node.complete) node.dataset.fuiReveal = "pending";
@@ -818,7 +818,7 @@ export function GenerationFrame({
   return (
     <figure
       className={join("fui-generation", className)}
-      data-effect={page || effect === "ripple" ? undefined : effect}
+      data-effect={page ? undefined : effect}
       data-kind={page ? "document" : motion ? "video" : undefined}
       data-status={status}
       style={{ "--fui-generation-ratio": String(aspectRatio), ...style } as CSSProperties}
@@ -876,12 +876,12 @@ export function GenerationFrame({
                 <span aria-hidden="true" className="fui-generation-field" />
                 <span aria-hidden="true" className="fui-generation-scan" data-progress={share !== undefined || undefined} style={field} />
               </>
-            ) : (
+            ) : effect === "ripple" ? (
               <>
                 <span aria-hidden="true" className="fui-generation-field" />
                 <span aria-hidden="true" className="fui-generation-ripple" />
               </>
-            )}
+            ) : null}
             <WorkingLight />
           </>
         ) : null}

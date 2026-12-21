@@ -13,6 +13,7 @@ import {
   Check,
   ChevronDown,
   ChevronsUpDown,
+  PanelsTopLeft,
   PanelLeft,
   Search,
   TextAlignStart,
@@ -26,7 +27,6 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-  DitherGem,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -56,8 +56,7 @@ function slugForPreview(page: DocsNavPage, section: "Guides" | "Components" | "A
 }
 
 function RootMark({ root }: { root: DocsRoot }) {
-  if (root.kind === "fabrials") return <DitherGem gem="zircon" size={18} />;
-  const Icon = root.kind === "guides" ? BookOpen : Bot;
+  const Icon = root.kind === "guides" ? BookOpen : root.kind === "fabrials" ? PanelsTopLeft : Bot;
   return (
     <span className="docs-root-mark" aria-hidden="true">
       <Icon size={14} />

@@ -1,10 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { DitherBand, DitherGem, DitherScene } from "../../packages/ui/src";
+import { DitherBand, DitherScene } from "../../packages/ui/src";
 import {
-  gemField,
-  gemRamp,
   hexToRgb,
   paintRampField,
   STORM_RAMP,
@@ -46,20 +44,11 @@ test("the storm front stays in range, calm on the left and mostly off before its
   assert.ok(band(0.9, 0.5) >= 0);
 });
 
-test("the gem is empty outside its octagon and lit inside", () => {
-  const gem = gemField(40, 40);
-  assert.equal(gem(0.02, 0.02), 0);
-  assert.ok(gem(0.5, 0.5) > 0.3);
-  const dark = gemField(40, 40, 0);
-  assert.ok(dark(0.5, 0.5) <= 0.16);
-});
-
 test("brand ramps start from the surface behind the canvas", () => {
-  for (const ramp of [STORM_RAMP, gemRamp("ruby")]) {
-    assert.equal(ramp.dark[0], "background");
-    assert.equal(ramp.light[0], "background");
-    assert.ok(ramp.dark.length >= 5 && ramp.light.length >= 5);
-  }
+  const ramp = STORM_RAMP;
+  assert.equal(ramp.dark[0], "background");
+  assert.equal(ramp.light[0], "background");
+  assert.ok(ramp.dark.length >= 5 && ramp.light.length >= 5);
 });
 
 test("brand pieces are decorative and hidden from assistive technology", () => {
@@ -67,11 +56,9 @@ test("brand pieces are decorative and hidden from assistive technology", () => {
     <div>
       <DitherScene />
       <DitherBand />
-      <DitherGem gem="ruby" size={28} />
     </div>,
   );
   assert.match(html, /data-slot="dither-scene"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*data-slot="dither-scene"/);
   assert.match(html, /data-slot="dither-band"/);
-  assert.match(html, /data-gem="ruby"[^>]*style="width:28px;height:28px"/);
-  assert.equal((html.match(/<canvas/g) ?? []).length, 3);
+  assert.equal((html.match(/<canvas/g) ?? []).length, 2);
 });

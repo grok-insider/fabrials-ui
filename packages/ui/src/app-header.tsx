@@ -31,7 +31,7 @@ export type AppHeaderProps = Omit<ComponentProps<"header">, "children"> & {
  *
  * Presentational, no hooks. The modes are container queries in rem on the header's own width, so text zoom collapses
  * the header instead of overflowing it: compact below 48rem (labels become screen-reader text, controls are square),
- * medium to 72rem, wide from there (the command slot grows to 14, 18 and 22rem), the brand name gives way at 24rem
+ * medium to 72rem, wide from there (the command slot grows to 14, 18 and 22rem), the name gives way to a logo at 24rem
  * and the row wraps in two at 19rem. The command slot is definite in width, never only a `flex-basis`: Firefox and
  * WebKit size the actions cluster from its content, so a slot that only has a basis makes the cluster too narrow and
  * the header overflows.

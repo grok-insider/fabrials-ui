@@ -192,7 +192,7 @@ function SiteHeaderPage() {
       {/* Full width, like the header of a site: it must stay one row from 390 px to 2560 px. */}
       <SiteHeader
         sticky={false}
-        brand={<ProductLockup product="Fabrials" gem="heliodor" />}
+        brand={<ProductLockup product="Fabrials" />}
         navigation={
           <nav aria-label="Primary" className="catalogue-site-nav">
             <a href="#launcher-header" aria-current="page">

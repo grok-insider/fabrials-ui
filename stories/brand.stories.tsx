@@ -1,12 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  FabrialsGem,
   PageHeader,
   ProductLockup,
-  RADIANT_ORDERS,
-  RadiantGlyph,
   SectionHeader,
-  type GemName,
 } from "@fabrials/ui";
 
 const meta = {
@@ -40,15 +36,12 @@ const inks = [
 
 const charts = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
 
-const products: Array<{ product: string; tagline: string; gem: GemName }> = [
-  { product: "Fabrials", tagline: "fabrials.com", gem: "heliodor" },
-  { product: "ai-relay", tagline: "Operator console", gem: "sapphire" },
-  { product: "Spanreed", tagline: "Usage on this machine", gem: "ruby" },
-  { product: "Open Email", tagline: "by Fabrials", gem: "emerald" },
-  { product: "Fabrials UI", tagline: "ui.fabrials.com", gem: "zircon" },
-  { product: "Grok Insider", tagline: "Puck's workshop", gem: "smokestone" },
-  { product: "Radiant", tagline: "Default family light", gem: "stormlight" },
-  { product: "Reserved", tagline: "Future product", gem: "amethyst" },
+const products: Array<{ product: string; tagline: string }> = [
+  { product: "Fabrials", tagline: "fabrials.com" },
+  { product: "ai-relay", tagline: "Operator console" },
+  { product: "Spanreed", tagline: "Usage on this machine" },
+  { product: "Open Email", tagline: "by Fabrials" },
+  { product: "Fabrials UI", tagline: "ui.fabrials.com" },
 ];
 
 const typeScale = [
@@ -78,7 +71,7 @@ function TokensDemo() {
     <main className="catalogue">
       <PageHeader
         title="Tokens"
-        description="Stone and graphite carry the screen; Stormlight marks interaction; each product's gem signs its mark. Switch the toolbar theme to compare."
+        description="Paper and carbon carry the screen. Blue marks interaction. Switch the toolbar theme to compare."
       />
       <section aria-labelledby="tokens-surfaces" className="catalogue-stack">
         <SectionHeader title={<span id="tokens-surfaces">Surfaces</span>} />
@@ -176,53 +169,12 @@ function LockupsDemo() {
     <main className="catalogue">
       <PageHeader
         title="Product lockups"
-        description="One frame, one light, a gem per product. The gem colors only the mark, never status or interaction."
+        description="A name is enough. Add a tagline only when it helps distinguish products."
       />
       <section aria-label="Lockups" className="catalogue-lockups">
         {products.map((item) => (
           <div key={item.product} className="catalogue-lockup">
-            <ProductLockup product={item.product} tagline={item.tagline} gem={item.gem} size="lg" />
-            <span className="catalogue-table-meta">
-              {item.gem} · <code>data-gem="{item.gem}"</code>
-            </span>
-          </div>
-        ))}
-      </section>
-      <section aria-label="Gem sizes" className="catalogue-row catalogue-panel">
-        {[16, 20, 24, 32, 48].map((size) => (
-          <FabrialsGem key={size} size={size} gem="stormlight" title={`Stormlight gem at ${size} pixels`} />
-        ))}
-      </section>
-    </main>
-  );
-}
-
-function RadiantOrdersDemo() {
-  return (
-    <main className="catalogue">
-      <PageHeader
-        title="Ten Orders of the Knights Radiant"
-        description="Canonical bilaterally symmetrical order glyphs paired with the ten polestones, crisp from 16 px icons to plate scale."
-      />
-      <section aria-label="Radiant order glyphs" className="catalogue-lockups">
-        {RADIANT_ORDERS.map((item) => (
-          <div key={item.order} className="catalogue-lockup">
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-              <RadiantGlyph order={item.order} size={40} colored title={`${item.name} glyph`} />
-              <div>
-                <strong>
-                  {String(item.number).padStart(2, "0")} {item.plural}
-                </strong>
-                <div className="catalogue-table-meta">
-                  {item.gem} · {item.surges.join(" / ")}
-                </div>
-              </div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              {[16, 20, 28].map((size) => (
-                <RadiantGlyph key={size} order={item.order} size={size} />
-              ))}
-            </div>
+            <ProductLockup product={item.product} tagline={item.tagline} size="lg" />
           </div>
         ))}
       </section>
@@ -232,4 +184,3 @@ function RadiantOrdersDemo() {
 
 export const Tokens: Story = { render: () => <TokensDemo /> };
 export const Lockups: Story = { render: () => <LockupsDemo /> };
-export const RadiantOrders: Story = { render: () => <RadiantOrdersDemo /> };

@@ -1,7 +1,7 @@
 /*
  * Sonner injects unlayered styles, so these overrides stay outside the
  * components layer. State tints use success, warning and danger ink — never
- * the product gem. The close control stays inside the card so it cannot clip
+ * a decorative colour. The close control stays inside the card so it cannot clip
  * the leading edge, and height stays auto so a short measurement cannot crop
  * the title or let the next notice show through.
  */

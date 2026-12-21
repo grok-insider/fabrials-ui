@@ -10,10 +10,10 @@ type ScenarioGroup = {
 
 const scenarioGroups: readonly ScenarioGroup[] = [
   {
-    label: "0.12 Instrument & AI",
+    label: "Components",
     items: [
       ["agent-workbench", "Agent & AI runtime", "Working light, tasks & tool calls"],
-      ["instrument-lab", "Stormlight & Dither lab", "Polestones, Bayer canvas & rulers"],
+      ["instrument-lab", "Display settings", "Density and loading states"],
     ],
   },
   {

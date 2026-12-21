@@ -12,7 +12,7 @@ import uiPackage from "../../../../packages/ui/package.json";
 export const metadata = {
   title: "Playground",
   description:
-    "Interactive 0.12 workbenches for live AI agent telemetry, Stormlight dithering, Radiant glyphs and shared WebMCP flows.",
+    "Try agent workflows, display settings and shared WebMCP tools.",
 };
 
 export default function Playground() {
@@ -22,7 +22,7 @@ export default function Playground() {
         <PageHeader
           eyebrow={`Interactive lab · @fabrials/ui ${uiPackage.version}`}
           title="Playground"
-          description="Explore live @fabrials/ai-ui agent runs, interactive Bayer dither & polestone controls, first-load skeletons, and shared WebMCP workflows. Every sandbox runs locally with synthetic data."
+          description="Explore live @fabrials/ai-ui agent runs, display settings, first-load skeletons, and shared WebMCP workflows. Every sandbox runs locally with synthetic data."
           actions={<Badge tone="info" dot>9 interactive scenarios</Badge>}
         />
       </div>
@@ -50,15 +50,13 @@ export default function Playground() {
 
         <section id="instrument-lab" className="scroll-mt-28">
           <SectionHeader
-            title="Stormlight, Polestones & Dither lab"
-            description="Switch across all ten Knights Radiant orders and polestone ramps, tune 8×8 Bayer dot resolution, test compact density, and toggle zero-layout-shift Loading skeletons live."
+            title="Display settings"
+            description="Compare control sizes and see how a loading state fits the same space as the result."
           />
           <ComponentLinks
             slugs={[
-              ["dither-canvas", "DitherCanvas"],
-              ["radiant-glyph", "RadiantGlyph"],
               ["loading", "Loading"],
-              ["stat-group", "StatGroup"],
+              ["stat", "Stat"],
               ["progress", "Progress"],
               ["readout", "Readout"],
             ]}

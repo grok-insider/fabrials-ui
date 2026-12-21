@@ -92,15 +92,15 @@ test("corner marks and the ruler keep a form in forced colors, and the guides st
   assert.match(forced, /\.fui-grid-guides \{\s*display: none;/);
 });
 
-test("chart series default to dither: Stormlight first, then ink, and solid hues on request", async () => {
+test("chart series default to solid hues and use patterns only on request, preserving explicit colours", async () => {
   const { SeriesChart } = await import("../../packages/ui/src");
   const data = [{ day: "Mon", a: 1, b: 2, c: 3 }];
   const series = [{ key: "a" }, { key: "b" }, { key: "c", color: "var(--chart-4)" }];
-  const html = renderToStaticMarkup(<SeriesChart data={data} xKey="day" series={series} caption="Test" />);
+  const html = renderToStaticMarkup(<SeriesChart data={data} xKey="day" series={series} caption="Test" texture="dither" />);
   assert.match(html, /<svg aria-hidden="true" focusable="false" class="fui-chart-swatch"[^>]*><rect width="10" height="10" fill="url\(#fui-dither-[\w-]+-a\)"/);
   assert.match(html, /fill="url\(#fui-dither-[\w-]+-b\)"/);
   assert.match(html, /<span aria-hidden="true" class="fui-chart-swatch" style="background:var\(--chart-4\)"/);
-  const solid = renderToStaticMarkup(<SeriesChart data={data} xKey="day" series={series} caption="Test" texture="solid" />);
+  const solid = renderToStaticMarkup(<SeriesChart data={data} xKey="day" series={series} caption="Test" />);
   assert.doesNotMatch(solid, /fui-dither-/);
   assert.match(solid, /background:var\(--chart-1\)/);
 });
@@ -158,12 +158,12 @@ test("the working light is the only light: painted from the three light tokens, 
   }
   // Progress's light is the working light unless a tone that says an outcome paints it in its own colour.
   const progress = styles.slice(styles.indexOf("  .fui-progress {"), styles.indexOf("}", styles.indexOf("  .fui-progress {")));
+  for (const n of [1, 2, 3]) assert.equal(tokens.match(new RegExp(`--fui-light-${n}: oklch`, "g"))?.length, 3);
   for (const n of [1, 2, 3]) assert.match(progress, new RegExp(`--fui-progress-light-${n}: var\\(--fui-light-${n}\\);`));
   assert.equal((styles.match(/--fui-progress-light-1: /g) ?? []).length, 2);
   assert.match(life, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.fui-working-light::before,\n    \.fui-working-light-bloom::before \{\n      animation: fui-light-turn/);
   assert.match(life, /@media \(forced-colors: active\) \{\s*\.fui-working-light \{\s*display: none;/);
   for (const scope of [":root", ".dark", '[data-theme="system"]']) assert.ok(tokens.includes(scope));
-  assert.match(tokens, /--fui-light-1: var\(--gem-stormlight\);/);
 });
 
 test("an off switch keeps a light thumb on its dark track in the dark themes, and stays white on light", () => {

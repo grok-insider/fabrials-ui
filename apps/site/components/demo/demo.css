@@ -6,7 +6,6 @@
   border-block: 1px solid var(--fui-separator);
   border-radius: 0;
   background: var(--background);
-  --fui-dither-bg: var(--background);
 }
 .demo-bar {
   display: flex;

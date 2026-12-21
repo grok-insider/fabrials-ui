@@ -822,9 +822,6 @@
     .fui-generation-page[data-progress] {
       transition: --fui-page-t var(--fui-duration-slow) var(--fui-ease-out);
     }
-    .fui-generation-image[data-fui-reveal="in"] {
-      animation-duration: 480ms;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .fui-generation-ripple {

@@ -33,7 +33,7 @@ npx shadcn@latest add https://ui.fabrials.com/r/init.json
 - **Icons, images and charts** become blocks of the same size. Canvases are hidden.
 - **Coloured controls** (buttons, badges, chips, toggles, avatars, switches) become neutral solid shapes. Fields keep their frame and show a short bar.
 - **Structure stays**: borders, tables, cards and dividers paint as usual, so the view is recognisable.
-- **No colour**: tones and gems are removed, so a loading view never signals a state it does not have yet.
+- **No colour**: status colours are removed, so a loading view never signals a state it does not have yet.
 - **Nothing moves**: only paint changes. The wrappers use `display: contents`, so `Loading` does not add a box to your layout either.
 
 While loading, the content is `inert`: it cannot be focused or clicked, and assistive technology hears the `label` instead of the placeholder copy. The pulse runs only when the person allows motion.

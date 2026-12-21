@@ -217,7 +217,7 @@ test("the command dialog: 10 px corners, and its top and maximum height share on
   expect(parseFloat(style.max)).toBeCloseTo(700 - 98 - 24, 0);
 });
 
-test("AuthLayout: beside the storm the card anchors to the start of its column, the corner action sits at the top end, the sign-in action is the first stop", async ({ page }) => {
+test("AuthLayout: beside help the card anchors to the start of its column, the corner action sits at the top end, the email field is the first stop", async ({ page }) => {
   await open(page, "patterns-sign-in--aside-auto");
   const geometry = async () =>
     page.evaluate(() => {

@@ -50,7 +50,7 @@ for (const [file, notice] of [["components/ui/button.tsx", "Fabrials UI shim"]])
 await writeFile(
   join(app, "app/page.tsx"),
   `"use client";
-import { DitherGem } from "@fabrials/ui";
+import { ProductLockup } from "@fabrials/ui";
 import { Button } from "@/components/ui/button";
 import { Comparison } from "@/components/webmcp/comparison";
 import { MCPDashboard } from "@/components/webmcp/mcp-dashboard";
@@ -58,7 +58,7 @@ import { MCPDashboard } from "@/components/webmcp/mcp-dashboard";
 export default function Page() {
   return (
     <main className="grid gap-8 p-8">
-      <h1 className="font-display text-4xl font-semibold"><DitherGem gem="zircon" size={28} /> Registry smoke</h1>
+      <h1 className="font-display text-4xl font-semibold"><ProductLockup product="Registry smoke" /></h1>
       <Button>Primary</Button>
       <Comparison columns={[{ id: "a", title: "A" }]} rows={[]} caption="Compare" />
       <MCPDashboard />

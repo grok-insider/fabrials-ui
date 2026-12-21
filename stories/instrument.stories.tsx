@@ -16,8 +16,6 @@ import {
   CardHeader,
   CardTitle,
   CornerMarks,
-  DitherGem,
-  DitherScene,
   GridGuides,
   Kbd,
   Meter,
@@ -53,7 +51,6 @@ import {
   TableRow,
   ToggleGroup,
   ToggleGroupItem,
-  type GemName,
 } from "@fabrials/ui";
 import "./instrument.css";
 
@@ -66,11 +63,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const products: { name: string; gem: GemName; line: string; runs: string; release: string; link: string }[] = [
-  { name: "Spanreed", gem: "ruby", line: "What your AI coding subscriptions use and cost, from the terminal or the tray.", runs: "macOS, Linux, Windows", release: "0.7.2", link: "Install Spanreed" },
-  { name: "Syl", gem: "sapphire", line: "Lets your agents drive and test desktop, browser and Android apps.", runs: "Linux, Windows", release: "0.1.0", link: "Read the Syl docs" },
-  { name: "ai.fabrials.com", gem: "amethyst", line: "A hosted relay for Grok, Cursor and Nous, with limits per key.", runs: "Hosted", release: "Online", link: "Open the relay" },
-  { name: "Usage AI", gem: "heliodor", line: "Weekly numbers from Spanreed users who choose to share them.", runs: "Open data", release: "Week 45", link: "See this week" },
+const products: { name: string; line: string; runs: string; release: string; link: string }[] = [
+  { name: "Spanreed", line: "What your AI coding subscriptions use and cost, from the terminal or the tray.", runs: "macOS, Linux, Windows", release: "0.7.2", link: "Install Spanreed" },
+  { name: "Syl", line: "Lets your agents drive and test desktop, browser and Android apps.", runs: "Linux, Windows", release: "0.1.0", link: "Read the Syl docs" },
+  { name: "ai.fabrials.com", line: "A hosted relay for Grok, Cursor and Nous, with limits per key.", runs: "Hosted", release: "Online", link: "Open the relay" },
+  { name: "Usage AI", line: "Weekly numbers from Spanreed users who choose to share them.", runs: "Open data", release: "Week 45", link: "See this week" },
 ];
 
 const week = [
@@ -104,7 +101,6 @@ function Landing() {
         sticky={false}
         brand={
           <a className="ins-wordmark" href="#top">
-            <DitherGem gem="stormlight" size={20} />
             Fabrials
           </a>
         }
@@ -128,27 +124,14 @@ function Landing() {
         }
       />
       <section className="ins-hero" id="top" aria-labelledby="ins-title">
-        <GridGuides />
         <div className="ins-hero-copy">
-          <h1 id="ins-title">Tools for people who work beside AI agents.</h1>
-          <p>Spanreed shows what your coding subscriptions cost. Syl lets your agents drive and test real apps. Both run on your own machine.</p>
+          <h1 id="ins-title">Install Spanreed</h1>
+          <p>Check the cost of your coding subscriptions from the terminal or the system tray.</p>
           <Snippet>curl -fsSL https://fabrials.com/install/spanreed.sh | sh</Snippet>
           <div className="ins-actions">
-            <Button>Install Spanreed</Button>
             <a href="#tools">Browse all tools</a>
           </div>
         </div>
-        <CornerMarks className="ins-hero-plate">
-          <Card>
-            <div className="ins-scene">
-              <DitherScene variant="full" seed={7} />
-            </div>
-            <CardCaption>
-              <span>Fig. 1. A storm front, ordered dither, 3 px dots.</span>
-              <span>8×8 Bayer</span>
-            </CardCaption>
-          </Card>
-        </CornerMarks>
       </section>
 
       <section className="ins-section" id="tools" aria-labelledby="ins-tools">
@@ -156,7 +139,6 @@ function Landing() {
         <ul className="ins-index">
           {products.map((p) => (
             <li key={p.name}>
-              <DitherGem gem={p.gem} size={28} />
               <h3>{p.name}</h3>
               <p>{p.line}</p>
               <span className="ins-label ins-runs">{p.runs}</span>
@@ -189,7 +171,6 @@ function Landing() {
 
       <footer className="ins-foot">
         <span>Fabrials. Tools for agents and coding CLIs.</span>
-        <span className="ins-label">Set in IBM Plex. Light dithered at 3 px.</span>
       </footer>
     </div>
   );
@@ -203,10 +184,10 @@ const nav = [
 
 function Workspace() {
   return (
-    <SidebarProvider data-gem="smokestone">
+    <SidebarProvider>
       <Sidebar collapsible="icon">
         <SidebarHeader>
-          <ProductLockup product="Palanaeum" tagline="Mail steward" gem="smokestone" />
+          <ProductLockup product="Palanaeum" tagline="Mail steward" />
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
@@ -427,6 +408,7 @@ function Pieces() {
       <section aria-labelledby="ins-p4">
         <h2 id="ins-p4">Series in dither</h2>
         <SeriesChart
+          texture="dither"
           data={daily.slice(0, 7)}
           xKey="day"
           series={[

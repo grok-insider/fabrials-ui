@@ -16,7 +16,7 @@ export interface DocsNavGroup {
 const guideDescriptions: Record<string, string> = {
   introduction: "Fabrials components, and shims for shadcn primitives.",
   installation: "Set an app up, then add components by name.",
-  design: "Palette, type, density, dithering and motion.",
+  design: "Layout, colour, type, density and motion.",
   shims: "shadcn primitives backed by Fabrials controls.",
   "loading-states": "Skeletons from the real components, with no layout shift.",
   webmcp: "Expose page actions to browser agents with WebMCP.",

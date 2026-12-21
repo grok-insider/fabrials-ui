@@ -137,6 +137,9 @@ test("the context meter is one meter that reads in full and turns at its thresho
 
 test("a picture being made is a status while it works, an alert when it fails, and an image when done", () => {
   const working = renderToStaticMarkup(<GenerationFrame alt="Harbour" progress={0.42} status="generating" />);
+  assert.doesNotMatch(working, /fui-generation-field|data-variant="dither"/);
+  const ripple = renderToStaticMarkup(<GenerationFrame alt="Harbour" effect="ripple" status="generating" />);
+  assert.match(ripple, /fui-generation-ripple/);
   assert.match(working, /class="fui-generation-status" role="status"/);
   assert.match(working, /Making the image/);
   assert.match(working, /<span class="fui-sr-only">42%<\/span>/);

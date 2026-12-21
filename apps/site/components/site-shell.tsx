@@ -68,7 +68,7 @@ export function SiteHeader() {
       brand={
         <div className="flex items-center gap-2.5">
           <Link href="/" className="text-foreground no-underline">
-            <ProductLockup product="Fabrials UI" gem="zircon" size="sm" />
+            <ProductLockup product="Fabrials UI" size="sm" />
           </Link>
           <Badge size="sm" className="hidden font-mono sm:inline-flex">
             v{uiPackage.version}
@@ -117,7 +117,7 @@ export function SiteFooter() {
       <div className="site-footer-inner">
         <div className="site-footer-columns">
           <div className="site-footer-brand">
-            <ProductLockup product="Fabrials UI" gem="zircon" size="sm" />
+            <ProductLockup product="Fabrials UI" size="sm" />
             <p>
               The Fabrials design system and shadcn registry. Built on React 19, Base UI and IBM Plex for product
               interfaces and AI workflows.

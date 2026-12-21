@@ -98,7 +98,7 @@ export function Picture({
       id: "progress",
       title: "Known progress",
       description:
-        "While `status` is `generating`, light ripples across a field of square dots and the working light turns along the edge. With `progress` (0 to 1) the status counts the percentage and fills a line; it is read out as a polite status.",
+        "While `status` is `generating`, the working light turns along the edge. With `progress` (0 to 1) the status counts the percentage and fills a line; it is read out as a polite status.",
       code: `<GenerationFrame status="generating" progress={job.progress} alt={prompt} />`,
       render: () => (
         <div style={{ width: "min(100%, 18rem)" }}>
@@ -124,7 +124,7 @@ export function Picture({
       id: "effects",
       title: "Three ways to make a picture",
       description:
-        "`effect` sets how the field moves while it works. `ripple` (the default): light ripples through square dots. `refine`: square cells in the working light grow finer, pass after pass, behind a band moving down, as a picture resolves. `scan`: a band of light sweeps down the dots. With a `progress`, the band and the passes follow it instead of running on their own. All three hold still under reduced motion.",
+        "`effect` sets how the field moves while it works. Without it, the background stays plain. `ripple`: light ripples through square dots. `refine`: square cells in the working light grow finer, pass after pass, behind a band moving down, as a picture resolves. `scan`: a band of light sweeps down the dots. With a `progress`, the band and the passes follow it instead of running on their own. All three hold still under reduced motion.",
       code: `<GenerationFrame status="generating" effect="ripple" alt={prompt} />
 <GenerationFrame status="generating" effect="refine" alt={prompt} />
 <GenerationFrame status="generating" effect="scan" alt={prompt} />`,
@@ -150,7 +150,7 @@ export function Picture({
       id: "done",
       title: "The picture arrives",
       description:
-        "With `status=\"done\"` and a `src`, the image arrives through the dither once it has loaded, and \"Image ready\" is announced (`doneLabel`). `aspectRatio` keeps the frame's shape before and after; `caption` sits under it in the label voice.",
+        "With `status=\"done\"` and a `src`, the image appears once it has loaded, and \"Image ready\" is announced (`doneLabel`). `aspectRatio` keeps the frame's shape before and after; `caption` sits under it in the label voice.",
       code: `<GenerationFrame
   status="done"
   src={image.url}

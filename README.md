@@ -1,6 +1,6 @@
 # Fabrials UI
 
-The Fabrials design system, "Instrument with life" (the line that began with 0.11): the interface every Fabrials product shares, and the shadcn registry at [ui.fabrials.com](https://ui.fabrials.com) that lets any React app use it.
+The Fabrials design system, 0.13: the interface every Fabrials product shares, and the shadcn registry at [ui.fabrials.com](https://ui.fabrials.com) that lets any React app use it.
 
 Read [DESIGN.md](DESIGN.md) before changing anything visible.
 
@@ -8,7 +8,7 @@ Read [DESIGN.md](DESIGN.md) before changing anything visible.
 
 | Path | What it is |
 | --- | --- |
-| `packages/ui` | `@fabrials/ui`: tokens, IBM Plex, controls, patterns, charts and the dithered brand pieces |
+| `packages/ui` | `@fabrials/ui`: tokens, IBM Plex, controls, patterns, charts and optional illustration tools |
 | `packages/ai-ui` | `@fabrials/ai-ui`: provider, quota, history and chat presentation |
 | `apps/site` | ui.fabrials.com: the documentation, the playground and the registry |
 | `apps/site/registry` | Registry sources: Fabrials blocks and shims |
@@ -69,7 +69,7 @@ Read on 2026-11-10 from each product's deployed branch. Nobody is on 0.10 or lat
 | Ditox | 0.8.2 | vendored copy |
 | Spanreed desktop | 0.8.2 on `dev`; the last release (`master`) still carries 0.4.0 | vendored copy |
 
-Upgrading a product is that product's decision. Read the migration notes from its version up: [0.9](docs/migration-0.9.md) (lists the hosts that must change a line), [0.10](docs/migration-0.10.md), [0.11](docs/migration-0.11.md) and [0.12](docs/migration-0.12.md); 0.12 is additive. What products have asked of the library, and what they can delete once they upgrade, is in [docs/requests.md](docs/requests.md).
+Upgrading a product is that product's decision. Read the migration notes from its version up: [0.9](docs/migration-0.9.md) (lists the hosts that must change a line), [0.10](docs/migration-0.10.md), [0.11](docs/migration-0.11.md), [0.12](docs/migration-0.12.md) and [0.13](docs/migration-0.13.md). **0.13 removes the placeholder identity API**; see the [design audit](docs/design-audit-0.13.md). What products have asked of the library, and what they can delete once they upgrade, is in [docs/requests.md](docs/requests.md).
 
 ## Licenses
 

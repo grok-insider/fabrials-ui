@@ -87,10 +87,6 @@
   color: var(--muted-foreground);
   font: var(--fui-weight-semibold) 0.6875rem/1 var(--fui-font-display);
 }
-.docs-root-trigger .fui-dither-gem,
-.docs-root-item .fui-dither-gem {
-  margin: 0 5px;
-}
 .docs-root-text {
   display: grid;
   flex: 1;

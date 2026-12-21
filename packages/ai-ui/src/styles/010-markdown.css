@@ -256,7 +256,7 @@
     overflow-wrap: normal;
   }
 
-  /* A code block is a plate with 12 px corners, its bar on the card. */
+  /* A code block uses the plate radius, its bar on the card. */
   :is(.fui-code-block, .fui-markdown [data-streamdown="code-block"]) {
     position: relative;
     display: flex;

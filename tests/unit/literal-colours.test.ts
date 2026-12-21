@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { uiStyles, aiStyles } from "./read-styles";
 
-// Components paint with tokens so a theme, a gem or a host's retint reaches every pixel. tokens.css is out of scope on purpose:
+// Components paint with tokens so a theme or a host's retint reaches every pixel. tokens.css is out of scope on purpose:
 // the oklch literals there ARE the palette. A data-URI icon is a literal too (a `url()` cannot read a custom property), which is
 // how NativeSelect got a fixed warm grey chevron that ignored dark mode.
 

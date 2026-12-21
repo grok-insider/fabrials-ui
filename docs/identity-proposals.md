@@ -1,5 +1,9 @@
 # Identity proposals (0.10)
 
+Historical record only. The experimental stories referenced below were retired
+in 0.13; see `9df1da3:stories/identity/` for the originals. Current guidance is
+in [DESIGN.md](../DESIGN.md).
+
 **Decision (5 November 2026):** the owner chose **A. Instrument** with the **Deep Stormwall** palette. It ships as 0.10 "Instrument"; see `docs/migration-0.10.md`. The rest of this note is the record of how it was chosen.
 
 Highstorm (0.7 to 0.9) fixed sober rules: one interaction colour, light only as dither, small radii, indexes instead of card grids, nothing centred. The rules removed the slop. They did not add a voice: a page built with Fabrials UI today reads as a tidy, neutral dashboard that could belong to anyone. This note records the diagnosis, the references studied and three directions, each with a mock in Storybook under **Identity proposals**. Nothing here ships until the owner picks a direction.

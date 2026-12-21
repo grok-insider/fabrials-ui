@@ -2,12 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AtSign, Eye, Trash2, UserPlus } from "lucide-react";
 import {
   ActivityStrip,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  DitherCanvas,
   NavTab,
   NavTabs,
   PageHeader,
@@ -38,18 +32,6 @@ const hours = Array.from({ length: 24 }, (_, h) => ({
   value: Math.round(8 * Math.exp(-(((h - 15) / 4) ** 2)) + (h > 20 ? 2 : 0)),
 }));
 
-/** A radar-like field: faint rings from the top-right corner and a glow along the bottom. */
-const telemetry = () => (u: number, v: number) => {
-  const d = Math.hypot(u - 1.05, (v + 0.1) * 0.6);
-  const rings = 0.5 + 0.5 * Math.cos(d * 60);
-  return Math.min(1, 0.08 + 0.35 * Math.pow(v, 3) + 0.18 * rings * Math.exp(-d * 2.2));
-};
-
-const RAMP = {
-  dark: ["#070b0a", "#0b1311", "#10201b", "#173027", "#214236"],
-  light: ["#dfe8e4", "#e8efec", "#f0f5f3", "#f6f9f8", "#fbfdfc"],
-};
-
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 
 function MonitoringGallery() {
@@ -57,20 +39,8 @@ function MonitoringGallery() {
     <main className="catalogue">
       <PageHeader
         title="Monitoring"
-        description="Pieces for live dashboards: a static dithered backdrop, activity strips, an event timeline, relative times and link tabs."
+        description="Pieces for live dashboards: activity strips, an event timeline, relative times and link tabs."
       />
-      <section className="catalogue-stack" aria-label="Dither canvas">
-        <SectionHeader title="Dither canvas" />
-        <div style={{ position: "relative", isolation: "isolate", minHeight: 220, borderRadius: 16, overflow: "hidden", padding: 24 }}>
-          <DitherCanvas ramp={RAMP} field={telemetry} stars={{ density: 1.2, reach: 0.7 }} />
-          <Card style={{ maxWidth: 360 }}>
-            <CardHeader>
-              <CardTitle>Painted once</CardTitle>
-              <CardDescription>Repainted only on resize or theme change. Content sits on a panel above it.</CardDescription>
-            </CardHeader>
-          </Card>
-        </div>
-      </section>
       <section className="catalogue-stack" aria-label="Stats and activity">
         <SectionHeader title="Activity strip" />
         <StatGroup>
@@ -114,12 +84,10 @@ function MonitoringGallery() {
           <NavTab href="#live">Live</NavTab>
           <NavTab href="#costs">Costs</NavTab>
         </NavTabs>
-        <CardContent style={{ padding: 0 }}>
-          <p style={{ fontSize: 14 }}>
-            Relative times: <RelativeTime date={ago(3)} /> · <RelativeTime date={ago(60 * 26)} locale="es" /> ·{" "}
-            <RelativeTime date="2026-08-01T12:00:00Z" />
-          </p>
-        </CardContent>
+        <p style={{ fontSize: "var(--fui-text-sm)" }}>
+          Relative times: <RelativeTime date={ago(3)} /> · <RelativeTime date={ago(60 * 26)} locale="es" /> ·{" "}
+          <RelativeTime date="2026-08-01T12:00:00Z" />
+        </p>
       </section>
     </main>
   );

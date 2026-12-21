@@ -1901,7 +1901,7 @@
   }
 
   /* -------------------------------------------------------- badge, status */
-  /* Architectural micro-tags (x.ai × opencode.ai): crisp mono voice, 2 px corners, zero box border on soft tags.
+  /* Compact tags: crisp mono voice, 2 px corners, zero box border on soft tags.
      Status badges with a dot render open on the canvas with a 6 px square pixel mark beside colored mono text. */
   .fui-badge {
     --fui-badge-ink: var(--muted-foreground);
@@ -2050,6 +2050,10 @@
     text-decoration: none;
     cursor: pointer;
     transition: background-color var(--fui-duration) var(--fui-ease);
+  }
+  /* The selected tint can come from data. Muted text loses contrast on it. */
+  :is(a, button).fui-badge:is(:not([data-tone]), [data-tone="neutral"]):not([data-variant="solid"]) {
+    --fui-badge-ink: var(--foreground);
   }
   @media (hover: hover) and (pointer: fine) {
     :is(a, button).fui-badge:not([data-variant="solid"]):hover {
@@ -2402,7 +2406,7 @@
     );
   }
   /* A scan (0.11): square cells as wide as the track is tall, 2 px apart. A head of the working light hops across them with a
-     trail of two, shifting from Stormlight on the left to amethyst on the right; still, it rests a third of the way. */
+     trail of two, shifting from blue to violet; still, it rests a third of the way. */
   .fui-progress[data-variant="scan"] .fui-progress-track {
     overflow: visible;
     border-radius: 0;
@@ -3637,44 +3641,6 @@
   }
 
   /* ------------------------------------------------------ brand and lockup */
-  .fui-gem {
-    display: block;
-    flex-shrink: 0;
-    overflow: visible;
-  }
-  .fui-gem-table {
-    fill: color-mix(in oklab, var(--gem) 55%, white);
-  }
-  .fui-gem-crown-left {
-    fill: color-mix(in oklab, var(--gem) 78%, white);
-  }
-  .fui-gem-crown-right {
-    fill: var(--gem);
-  }
-  .fui-gem-pavilion-left {
-    fill: color-mix(in oklab, var(--gem) 90%, white);
-  }
-  .fui-gem-pavilion {
-    fill: color-mix(in oklab, var(--gem) 84%, black);
-  }
-  .fui-gem-pavilion-right {
-    fill: color-mix(in oklab, var(--gem) 64%, black);
-  }
-  .fui-gem-edge {
-    stroke: color-mix(in oklab, var(--gem) 50%, black);
-    stroke-width: 1;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-  }
-  .fui-radiant-glyph {
-    display: inline-block;
-    flex-shrink: 0;
-    vertical-align: middle;
-    shape-rendering: geometricPrecision;
-  }
-  .fui-radiant-glyph[data-colored] {
-    color: var(--gem);
-  }
   .fui-lockup {
     display: inline-flex;
     align-items: center;
@@ -4549,9 +4515,9 @@
       max-width: 4.5rem;
     }
   }
-  /* Narrow boxes: the name gives way first, then the row wraps in two (only reached by very large text). */
+  /* A name can collapse only if a real mark remains visible. */
   @container app-header (max-width: 24rem) {
-    .fui-app-header-brand .fui-lockup-text {
+    .fui-app-header-brand .fui-lockup-mark:not(:empty) + .fui-lockup-text {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -6355,7 +6321,7 @@
      nothing may alter a box — so the view does not move when loading ends.
      !important beats host utilities and inline colours; it never touches layout.
      Text: a bar per line, as long as the text (a thick underline raised onto it).
-     Media: blocks. Colour: none (luminosity blend), so no tone or gem leaks through.
+     Media: blocks. Colour: none (luminosity blend), so no tone leaks through.
      Coloured controls: neutral solid shapes. Borders and surfaces: structure.
      A part marked data-skeleton="keep" is left out of every rule below, and
      so are the boxes that contain it: their colour is what the kept part

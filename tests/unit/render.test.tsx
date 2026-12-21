@@ -69,16 +69,19 @@ test("shell renders supplied navigation without manufacturing routes or platform
 });
 
 test("lockup, stat and snippet keep their names and copy text", () => {
+  const name = renderToStaticMarkup(<ProductLockup product="Spanreed" tagline="by Fabrials" />);
+  assert.doesNotMatch(name, /fui-lockup-mark|<svg|<canvas/);
+  assert.match(name, /Spanreed/);
+  assert.match(name, /by Fabrials/);
+  const branded = renderToStaticMarkup(<ProductLockup product="Spanreed" mark={<img src="/logo.svg" alt="" />} />);
+  assert.match(branded, /fui-lockup-mark/);
+  assert.match(branded, /src="\/logo.svg"/);
   const html = renderToStaticMarkup(
     <>
-      <ProductLockup product="Spanreed" tagline="by Fabrials" gem="ruby" />
       <Stat label="Requests" value="12" />
       <Snippet label="Install">curl example</Snippet>
     </>,
   );
-  assert.match(html, /data-gem="ruby"/);
-  assert.match(html, /Spanreed/);
-  assert.match(html, /by Fabrials/);
   assert.match(html, /Requests/);
   assert.match(html, />12</);
   assert.match(html, /aria-label="Install"/);

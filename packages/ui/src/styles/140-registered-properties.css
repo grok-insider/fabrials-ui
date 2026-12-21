@@ -3,8 +3,8 @@
      by giving each one --fui-stagger (its index); the delay stops growing after the eighth, so a long list never keeps anyone
      waiting. Under reduced motion everything is simply there.
    - The working light is the only light in the system. It shows while an agent works or something loads and at no other
-     time, it is painted from three gems (--fui-light-1, -2 and -3), and it is gone under reduced motion (a still edge in the
-     first gem says the same) and in forced colors. A surface carries it with <WorkingLight> as its last child; the surface
+     time, it is painted from three colours (--fui-light-1, -2 and -3), and it is gone under reduced motion (a still edge in the
+     first colour says the same) and in forced colors. A surface carries it with <WorkingLight> as its last child; the surface
      must be positioned (and must not clip its overflow, or the bloom is cut), and the light takes its corners. */
 /* Where the light of a letter-by-letter ShimmerText is, from 0 to 1 across the text; -1 lights nothing. */
 @property --fui-shimmer-p {

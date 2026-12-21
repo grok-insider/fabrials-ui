@@ -380,7 +380,7 @@ function AccountsDemo() {
       navigation={
         <aside className="catalogue-nav">
           <div className="catalogue-brand">
-            <ProductLockup product="ai-relay" tagline="Operator console" gem="sapphire" />
+            <ProductLockup product="ai-relay" tagline="Operator console" />
           </div>
           <nav aria-label="Main navigation">{navigation}</nav>
         </aside>
@@ -653,7 +653,7 @@ function ThemeIslandsDemo() {
       }}
     >
       <strong>{label}</strong>
-      <ProductLockup product="Open Email" gem="emerald" size="sm" />
+      <ProductLockup product="Open Email" size="sm" />
       <div style={{ display: "flex", gap: "var(--fui-space-2)", flexWrap: "wrap" }}>
         <Button>Primary</Button>
         <Button variant="outline">Outline</Button>

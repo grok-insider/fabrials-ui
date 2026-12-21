@@ -39,9 +39,6 @@
 
   /* Forced-colors: borderless tonal containers recover a crisp 1px CanvasText boundary in Windows high contrast. */
   @media (forced-colors: active) {
-    .fui-radiant-glyph[data-colored] {
-      color: CanvasText;
-    }
     .fui-site-nav [aria-current="page"]::after {
       background: Highlight;
     }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Languages } from "lucide-react";
-import { AuthLayout, Button, DitherScene, Field, Input, ProductLockup } from "@fabrials/ui";
+import { AuthLayout, Button, Field, Input, ProductLockup } from "@fabrials/ui";
 
 const meta = {
   title: "Patterns/Sign in",
@@ -15,7 +15,7 @@ function Form({ children }: { children?: ReactNode }) {
     <form className="catalogue-stack" onSubmit={(event) => event.preventDefault()}>
       <Field label="Email address">{(props) => <Input {...props} type="email" autoComplete="username" placeholder="you@example.com" />}</Field>
       <Button type="submit" size="lg">
-        Sign in
+        Send sign-in link
       </Button>
       {children}
     </form>
@@ -29,17 +29,17 @@ const corner = (
   </Button>
 );
 
-const brand = <ProductLockup product="Open Email" tagline="by Fabrials" gem="emerald" size="lg" />;
+const brand = <ProductLockup product="Open Email" tagline="by Fabrials" size="lg" />;
 
-/** With an aside the card anchors to the inline start of its column, next to the storm (DESIGN.md). The corner control follows the card in the DOM. */
+/** With an aside the card anchors to the inline start of its column, next to optional help. The corner control follows the card in the DOM. */
 function Aside({ align }: { align?: "start" | "center" }) {
   return (
     <AuthLayout
       brand={brand}
       title="Sign in to your mailbox"
-      description="Use your mailbox password. Your administrator can reset it."
-      footer="Your password is used only by this server and is never shared with AI providers."
-      aside={<DitherScene variant="full" />}
+      description="We’ll send a link to your recovery address."
+      footer="The link expires in 15 minutes."
+      aside={<p style={{ padding: "var(--fui-page-padding)" }}>Lost access to your recovery address? Ask your mailbox administrator to update it.</p>}
       actions={corner}
       align={align}
     >
@@ -53,8 +53,8 @@ function Plain({ align }: { align?: "start" | "center" }) {
     <AuthLayout
       brand={brand}
       title="Sign in to your mailbox"
-      description="Use your mailbox password. Your administrator can reset it."
-      footer="Your password is used only by this server and is never shared with AI providers."
+      description="We’ll send a link to your recovery address."
+      footer="The link expires in 15 minutes."
       actions={corner}
       align={align}
     >
@@ -63,7 +63,7 @@ function Plain({ align }: { align?: "start" | "center" }) {
   );
 }
 
-export const AsideAuto: Story = { name: "Beside the storm", render: () => <Aside /> };
-export const AsideCentred: Story = { name: "Beside the storm, centred", render: () => <Aside align="center" /> };
+export const AsideAuto: Story = { name: "Beside help", render: () => <Aside /> };
+export const AsideCentred: Story = { name: "Beside help, centred", render: () => <Aside align="center" /> };
 export const Centred: Story = { name: "No aside", render: () => <Plain /> };
 export const Start: Story = { name: "Anchored to the start", render: () => <Plain align="start" /> };

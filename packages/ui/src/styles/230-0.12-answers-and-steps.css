@@ -668,7 +668,7 @@
     color: var(--muted-foreground);
   }
 
-  /* TextDiff: a removal struck through on a garnet tint, an addition underlined on a verdigris one. */
+  /* TextDiff: a removal struck through on a danger tint, an addition underlined on a success tint. */
   .fui-text-diff {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

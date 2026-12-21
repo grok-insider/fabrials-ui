@@ -11,10 +11,10 @@ export const metadata: Metadata = {
     template: "%s · Fabrials UI",
   },
   description:
-    "The Fabrials design system and shadcn registry: calibrated React 19 + Base UI components, agent UI primitives, shims and canonical Stormlight marks.",
+    "The Fabrials design system and shadcn registry: React 19 components built on Base UI, chat interfaces and examples.",
   openGraph: {
     title: "Fabrials UI",
-    description: "Calibrated interfaces for products and agents — @fabrials/ui, @fabrials/ai-ui and shadcn registry.",
+    description: "React components for products and agents: @fabrials/ui, @fabrials/ai-ui and shadcn registry.",
   },
 };
 export default function RootLayout({
@@ -23,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-gem="zircon" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body>
         <a
           href="#main-content"

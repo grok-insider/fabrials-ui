@@ -4,9 +4,8 @@ import { classes } from "./shared";
 const corners = ["top-start", "top-end", "bottom-start", "bottom-end"] as const;
 
 /**
- * Draws a small cross on each corner of what it wraps, like the registration marks of a technical drawing. Wrap a plate
- * (a Card, a StatGroup, a Table, a chart) that carries the brand on a page; not every box. Decorative: the marks are
- * hidden from assistive technology and never take focus.
+ * Draws a small cross on each corner of a figure styled as a technical drawing.
+ * Decorative: the marks are hidden from assistive technology and never take focus.
  */
 export function CornerMarks({ className, children, ...props }: ComponentProps<"div">) {
   return (
@@ -20,7 +19,7 @@ export function CornerMarks({ className, children, ...props }: ComponentProps<"d
 }
 
 /**
- * The layout grid drawn on the page: dashed column guides across a positioned section (a landing hero). They follow
+ * An illustration of the layout grid: dashed column guides across a positioned section. They follow
  * `--fui-page-padding` and hide under 768 px, in forced colors and in print. Decorative.
  */
 export function GridGuides({

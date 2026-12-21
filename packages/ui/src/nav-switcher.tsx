@@ -52,7 +52,7 @@ export function NavSwitcher({ layout = "block", contain = true, ...props }: NavS
 
 export type NavSwitcherTriggerProps = Omit<ComponentProps<typeof PopoverTrigger>, "children" | "className"> & {
   className?: string;
-  /** The current entity's mark: an avatar, a gem, an icon. Hidden from assistive technology. */
+  /** The current entity's mark: an avatar or an icon. Hidden from assistive technology. */
   mark?: ReactNode;
   /** The current entity's name. Ellipsized; user text, so it carries `dir="auto"`. */
   title: ReactNode;

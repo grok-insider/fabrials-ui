@@ -1,36 +1,31 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowUpRight } from "lucide-react";
-import { Badge, DitherGem, ShimmerText, WorkingLight } from "@fabrials/ui";
+import { Badge, ShimmerText, WorkingLight } from "@fabrials/ui";
 import { AgentThinking, ContextMeter, TaskList } from "@fabrials/ai-ui";
 import "./overview.css";
 
 const sections = [
   {
-    gem: "zircon",
     name: "Foundations",
-    line: "The palette, the type, the dither and the motion every piece is built from.",
+    line: "Shared colour, type and motion.",
     href: "/?path=/story/foundations-motion--vocabulary",
   },
   {
-    gem: "stormlight",
     name: "Components",
     line: "Each control on its own page: in context, every way of using it with the code, and a playground of its props.",
     href: "/?path=/docs/components-button--docs",
   },
   {
-    gem: "amethyst",
     name: "Agents",
     line: "An agent at work: thinking, its plan, its research, the files it is given, the picture it is making.",
     href: "/?path=/story/agents-agent-thinking--overview",
   },
   {
-    gem: "heliodor",
     name: "Patterns",
     line: "Whole pages: the instrument workspace, product consoles, settings, landings and sign-in.",
     href: "/?path=/story/patterns-instrument--workspace-page",
   },
   {
-    gem: "smokestone",
     name: "Tests",
     line: "The benches the visual suite photographs: edge cases, narrow panes, right to left, forced colors.",
     href: "/?path=/story/tests-controls--icon-buttons",
@@ -41,7 +36,7 @@ const principles = [
   ["Calm surfaces, grouped by space", "What belongs together shares one plate; space and a tint separate before a line does."],
   ["A state is a tint", "Alerts, selections and tags take their tone into the card and its ink for their words."],
   ["Motion answers", "What you press goes down, what arrives rises into place, what you choose slides there."],
-  ["Light is dithered, or it is work", "The brand's light is an ordered dither; the only other light is an agent at work."],
+  ["Start with the task", "Show the document, the tools or the decision first. Only include a summary if it changes what happens next."],
 ] as const;
 
 function WelcomePage() {
@@ -49,13 +44,10 @@ function WelcomePage() {
     <main className="ov">
       <section className="ov-hero" aria-labelledby="ov-title">
         <div className="ov-copy">
-          <p className="ov-eyebrow">
-            <DitherGem gem="zircon" size={20} /> Fabrials UI 0.11
-          </p>
-          <h1 id="ov-title">An instrument, with life.</h1>
+          <p className="ov-eyebrow">Fabrials UI 0.13</p>
+          <h1 id="ov-title">Component library</h1>
           <p className="ov-lead">
-            The shared interface of the Fabrials products: calm slate surfaces grouped by space, states as tints, a mono voice for readings, data drawn in
-            dither, and motion that answers what people and agents do.
+            Explore the controls, compare states and try the keyboard paths in each example.
           </p>
           <p className="ov-links">
             <a href="/?path=/docs/components-button--docs" target="_top">
@@ -100,7 +92,6 @@ function WelcomePage() {
         <ul className="ov-index">
           {sections.map((section) => (
             <li key={section.name}>
-              <DitherGem gem={section.gem} size={28} />
               <h3>{section.name}</h3>
               <p>{section.line}</p>
               <a href={section.href} target="_top">

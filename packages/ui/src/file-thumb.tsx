@@ -32,7 +32,7 @@ export function FileThumb({
   const checkLoaded = useCallback(
     (img: HTMLImageElement | null) => {
       if (img && src && img.complete && img.naturalWidth === 0) setFailedSrc(src);
-      // An image still on its way when it mounts appears through the dither once it arrives; a cached one just shows.
+      // Only a late image fades in. A cached one just shows.
       if (img && src && !img.complete) img.dataset.fuiReveal = "pending";
     },
     [src],

@@ -105,5 +105,5 @@ subset for it; those scripts fall back to Plex Sans.
 
 | File | Origin | Requested by |
 | --- | --- | --- |
-| `dither-presets.ts` | Fabrials: the Highstorm style study (storm front, cloud band, octagonal gem) | fabrials.com and every product landing and sign-in |
-| `dither-brand.tsx` (`DitherScene`, `DitherBand`, `DitherGem`) | Fabrials, on top of `DitherCanvas` | Same |
+| `dither-presets.ts` | Fabrials: the Highstorm style study (storm front, cloud band) | Optional illustration studies |
+| `dither-brand.tsx` (`DitherScene`, `DitherBand`) | Fabrials, on top of `DitherCanvas` | Same |

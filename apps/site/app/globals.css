@@ -165,18 +165,3 @@ html {
   overflow: hidden;
   padding-inline: 3rem;
 }
-
-/* Home hero: the Highstorm front fills the right of the hero and fades into the page. */
-.home-storm.fui-dither-scene {
-  left: 40%;
-}
-@media (max-width: 767px) {
-  .home-storm.fui-dither-scene {
-    left: 0;
-    top: auto;
-    height: 12rem;
-  }
-  .home-hero {
-    padding-bottom: 14rem;
-  }
-}

@@ -41,7 +41,7 @@ export type ImageProps = Omit<ComponentProps<"img">, "className" | "style" | "ch
 };
 
 /**
- * An image in a frame that keeps its shape while it loads, appears through the 2 px dither when it arrives late (never
+ * An image in a frame that keeps its shape while it loads, fades in when it arrives late (never
  * when it is cached), and says what it was when it fails. Always give `alt`; `alt=""` only for decoration. With `onPress`
  * the frame is a button, and nothing is drawn when the picture itself failed.
  */

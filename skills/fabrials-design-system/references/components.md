@@ -7,7 +7,6 @@ Everything below is exported by `@fabrials/ui` (`packages/ui/src/index.ts`), `@f
 ```ts
 import { Button, PageHeader, Table } from "@fabrials/ui";           // components ("use client" module)
 import { buttonVariants } from "@fabrials/ui/button-variants";       // class names only, safe in server components
-import { STORM_RAMP, gemRamp, stormField } from "@fabrials/ui/dither"; // pure dither helpers
 import { lunarPhase } from "@fabrials/ui/moon";                       // pure moon helpers for server code
 import { downloadFile, svgToPng } from "@fabrials/ui/export";         // downloading and copying, no DOM until called
 import { ChatMessage, ChatComposer } from "@fabrials/ai-ui";         // needs @fabrials/ai-ui/styles.css
@@ -34,9 +33,7 @@ import { textDirection, calloutOf } from "@fabrials/ai-ui/markdown"; // pure mar
 | A number and its change | `Stat` in a `StatGroup` | A big number in a card with a gradient |
 | A quota or budget | `Meter` (`variant="ruler"` under a figure) | `Progress` (that is for a task that finishes) |
 | A figure or chart on a plate | `Card` with `CardCaption` as its last row | A caption in body text, a coloured border, a plate inside a plate |
-| The hero figure of a landing or sign-in (a brand moment) | `CornerMarks` around its plate | Corner marks on product screens or on every box |
 | Something an agent is doing right now | `WorkingLight` on the surface it works on, `ShimmerText tone="light"` for its label, and the `@fabrials/ai-ui` agent pieces | A spinner with no words, a glow that stays after the work ends, a gradient border at rest |
-| The grid behind a landing hero | `GridGuides` | A background image of lines, a gradient grid |
 | A settings row | `SettingsSection` | A `Card` per setting |
 | A choice that applies now | `Switch` | A checkbox that saves immediately |
 | A view or range switch next to what it changes | `ToggleGroup` | Tabs, a select |
@@ -90,7 +87,7 @@ import { textDirection, calloutOf } from "@fabrials/ai-ui/markdown"; // pure mar
 | A word or a line in another language | `ForeignText` (a `<bdi lang dir>`), `Bdi` for text whose language nobody knows | Arabic or Hebrew loose in a sentence, `dir` on a wrapper |
 | Something that must not take the page down | `ErrorBoundary` (`resetKey`, `fallback`) | A try/catch around render, an empty box |
 | A shell command | `Snippet`, or `PackageInstall` for package managers | A `pre` with a hand-made copy button |
-| The product's mark | `ProductLockup`, `DitherGem` | A logo tinted with the gem everywhere |
+| A product name | `ProductLockup`, with optional host logo | A placeholder mark |
 
 ## Controls
 
@@ -180,9 +177,9 @@ Triggers take `render` to become a Fabrials button: `<DialogTrigger render={<But
 | `Spreadsheet` (`workbook`, `sheet`, `height`, `locale`); `readSpreadsheet`, `readXlsx`, `csvToSheet`, `SpreadsheetError` from `@fabrials/ui/spreadsheet` | A read-only workbook: sticky letters and row numbers, frozen panes, merged cells, the address bar, sheet tabs, only the visible cells drawn; files read in the browser with no dependency |
 | `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`) | Peer panels on one page; not steps. `orientation="vertical"` is a rail (sidebar surface, 2 px Stormlight bar); `TabsList scrollable` (`true`, or `"narrow"` below 48rem) is one line that scrolls, snaps and keeps the selected tab in view |
 | `ItemGroup`, `Item` (`stretch`, `current`, `selected`, `unread`), `ItemLink`, `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemControl`, `ItemCheck`, `ItemUnread`, `ItemHeader`, `ItemFooter`, `ItemSeparator` | Records as rows: one stretched target, controls above it, a soft Stormlight fill and 2 px bar for the open record, the focus ring inside the row, the actions wrapping under the text in a narrow list |
-| `Badge` | A short status or fact as a soft 6 px tag tinted by its tone, with a round dot: `tone` `neutral`, `info`, `success`, `warning`, `danger`; `variant` `soft`, `outline` (facts such as a license or version), `solid`; `size` `sm`, `default`, `lg` (18, 20, 24 px); `dot` (`"hollow"` for an archived item) with `pulse` while live, `dotColor`, `truncate`; an icon child is 12 px, a number on its own a centred count; `render` for a tag that is a link or a button (`aria-pressed` for a label filter); `--fui-badge-solid` (tint, hairline, dot) and `--fui-badge-ink` (text) are public properties for a tag coloured by data, set on the badge itself (a class or `style`) |
+| `Badge` | A short status or fact as a 2 px tag with an optional square marker: `tone` `neutral`, `info`, `success`, `warning`, `danger`; `variant` `soft`, `outline` (facts such as a license or version), `solid`; `size` `sm`, `default`, `lg` (18, 20, 24 px); `dot` (`"hollow"` for an archived item) with `pulse` while live, `dotColor`, `truncate`; an icon child is 12 px, a number on its own a centred count; `render` for a tag that is a link or a button (`aria-pressed` for a label filter); `--fui-badge-solid` (tint, hairline, dot) and `--fui-badge-ink` (text) are public properties for a tag coloured by data, set on the badge itself (a class or `style`) |
 | `Alert` (`AlertTitle`, `AlertDescription`, `AlertAction`) | A status that stays on the page: `variant` `default`, `info`, `success`, `warning`, `destructive`, or `tone` (`neutral`, `info`, `success`, `warning`, `danger`, the name the rest of 0.12 uses, and it wins when both are given); `layout="inline"` for a one-line notice from 48rem of its own width (fills its container; not for status that refreshes). `onRetry` draws "Try again" and waits on a promise (`retrying` when the host owns it) while keeping focus where it was; `revealOnMount` scrolls an alert that appeared after the first paint into view, clear of a sticky header and an `ActionBar`. Do not pass `onRetry` when asking again cannot help |
-| `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`, `CardCaption`) | A plate: one bounded summary, a panel around a chart (12 px corners, a hairline edge, the soft resting shadow). `CardCaption` is the mono caption strip at its foot. Not for lists of peers, not nested |
+| `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`, `CardCaption`) | A plate: one bounded summary, a panel around a chart (4 px corners, no perimeter edge or resting shadow). `CardCaption` is the mono caption strip at its foot. Not for lists of peers, not nested |
 | `DescriptionList` (`DescriptionItem`, `DescriptionTerm`, `DescriptionDetails`) | A record's properties; `layout="auto"` stacks under 30rem of its own width |
 | `Disclosure`, `DisclosureSummary` (`count`, `chevron`, `size`), `DisclosurePanel` | A native `details`: 44 px summary, count in its name, panel always mounted, opens itself on an invalid field, no JavaScript |
 | `Accordion`, `Collapsible` | Short answers in place; reasoning, sources or long detail behind a named trigger. `Accordion variant="rows"` with `AccordionTrigger` `icon`, `aside` (tags outside the trigger), `headingLevel`, `headingRef` is a stack of independent tools whose bodies stay mounted |
@@ -239,7 +236,7 @@ Triggers take `render` to become a Fabrials button: `<DialogTrigger render={<But
 | Component | Use for |
 | --- | --- |
 | `Stat`, `StatGroup` | A figure (40 px condensed, label in mono) with `unit`, `delta`, `trend`, `deltaTone`, `hint`, optional `sparkline`, `meter={{ value, max, label }}` (a ruler under it), `loading` |
-| `SeriesChart` | Bar or line charts over one series contract, with a legend and an accessible table (`caption` required, and the plot's accessible name); the plot is a tab stop with a visible 2 px ring and the arrows move the tooltip. Bars are dithered by default (Stormlight, then ink at half and a quarter); `color` on a series or `texture="solid"` keeps hues. `labels` (`chart`) and `locale` write its words and numbers; the legend it draws is `ChartLegend` with one `LegendItem` per series, and `Swatch` paints a key (a solid square, a dashed rule, the 2 px dither) for a legend of your own |
+| `SeriesChart` | Bar or line charts with a legend and an accessible table. `caption` names the plot. Tab to it and move the tooltip with arrows. Solid by default; opt into `texture="dither"` for greyscale. An explicit series `color` stays solid. `labels` (`chart`) and `locale` write words and numbers. Use `ChartLegend`, `LegendItem` and `Swatch` for a custom legend |
 | `ChartLegend`, `LegendItem`, `Swatch`, `ColorRamp` | The legend of a chart you draw yourself, static or working: `LegendItem` takes `label`, `color`, `pattern` and, when you want it, `onToggle` and `onOnly` (a button with `aria-pressed`). `ColorRamp` is a continuous key (`min`, `max`, `stops`, `steps`, `marks`): it is painted in cells sampled across the stops, never as a smooth gradient, because a ramp that encodes a value is data |
 | `Sparkline` | Shape only, next to its number |
 | `Meter` | A level that stays (quota, budget); warns at 75 % and 90 % by default. `variant="ruler"`: a scale of ticks inked to the value with a Stormlight mark (`ticks`, 40) |
@@ -368,18 +365,15 @@ Screens that ask something, walk through it or make a sound. The host supplies t
 
 | Component | Where | Rules |
 | --- | --- | --- |
-| `DitherScene` | Landing hero (`variant="full"` inside a captioned plate with `CornerMarks`, or `variant="hero"` across the section), sign-in (`variant="full"` or inside `AuthLayout` `aside`) | Absolute: the parent is positioned. Text on the calm side or a solid surface. `reveal` once (default 1200 ms), `reveal={0}` turns it off. `seed`, `cell` |
-| `CornerMarks` | Brand moments only: the hero figure of a landing, a figure on a sign-in or public stats page | Wraps one child; decorative crosses on its corners, never focusable |
+| `DitherScene` | Optional illustration | Static by default. `variant="hero"` or `"full"`, `seed`, `cell`, `reveal` (ms). Position the parent |
+| `CornerMarks` | A figure explicitly styled as a technical drawing | Wraps one child; decorative crosses on its corners, never focusable |
 | `WorkingLight` | The light of work: a band that turns along the edge of the surface an agent works on, with a soft bloom outside | Render it only while something works, as the last child of a positioned surface; decorative (say the state in words too); a still edge under reduced motion, hidden in forced colors |
-| `GridGuides` | Behind a landing hero | First child of a positioned section; 12 dashed column guides on `--fui-page-padding`; hidden under 768 px, in forced colors and print |
-| `DitherBand` | Above one heading that carries the brand | One per view; height from `--fui-band-height` (4.5rem); on a card set `--fui-dither-bg: var(--card)` |
-| `DitherGem` | Product mark in navigation, index rows, empty states; large beside a hero | `gem`, `size` 16, 20, 28 or 40; decorative, always next to the product name |
-| `ProductLockup` | Product name with its gem in headers, sidebars, sign-in | `product`, `tagline`, `gem`, `size` `sm`, `md`, `lg`, `mark` |
-| `FabrialsGem` | The faceted SVG gem (what `ProductLockup` draws) | `title` gives it a name; without it it is decorative |
-| `RadiantGlyph`, `RADIANT_ORDERS`, `RADIANT_ORDER_MAP` | Canonical bilaterally symmetrical glyphs for the ten Orders of the Knights Radiant (`windrunner`, `skybreaker`, `dustbringer`, `edgedancer`, `truthwatcher`, `lightweaver`, `elsecaller`, `willshaper`, `stoneward`, `bondsmith`) | `order`, `size` (16 px up to plate scale), `colored` (paints in the order's polestone `--gem-*`), `title` for a non-decorative name; server-safe |
-| `DitherCanvas` | The engine for a product's own field (X Tracker's telemetry, Radiant's night sky), a scene you draw or a picture | `ramp`, `field`, `order="ramp"`, `cell`, `reveal`, `paintKey`; also `paint` (`(context, size, theme)`: gradients and shapes at the canvas's working resolution, which must stay stable or be keyed by `paintKey`) and `source` (a picture, dithered onto the same ramp: `fit`, `tone`, `mode` `ramp` or `channels`, `levels`, `after` for crisp pixels, `onError` for a picture that cannot be read). `source` wins over `paint`, `paint` over `field`; with a picture the canvas stays invisible until it arrives. Paints once, never loops, and `reveal` animates a field only |
+| `GridGuides` | An illustration of the grid | First child of a positioned section; 12 dashed column guides on `--fui-page-padding`; hidden under 768 px, in forced colors and print |
+| `DitherBand` | Optional narrow illustration | At most one per view; height from `--fui-band-height` (4.5rem); on a card set `--fui-dither-bg: var(--card)` |
+| `ProductLockup` | Product name, text only by default | `product`, `tagline`, `size` `sm`, `md`, `lg`, optional `mark` |
+| `DitherCanvas` | The engine for a product's own field (telemetry, a night sky), a scene you draw or a picture | `ramp`, `field`, `order="ramp"`, `cell`, `reveal`, `paintKey`; also `paint` (`(context, size, theme)`: gradients and shapes at the canvas's working resolution, which must stay stable or be keyed by `paintKey`) and `source` (a picture, dithered onto the same ramp: `fit`, `tone`, `mode` `ramp` or `channels`, `levels`, `after` for crisp pixels, `onError` for a picture that cannot be read). `source` wins over `paint`, `paint` over `field`; with a picture the canvas stays invisible until it arrives. Paints once, never loops, and `reveal` animates a field only |
 
-Pure helpers in `@fabrials/ui/dither`: `paintRampField`, `STORM_RAMP`, `gemRamp`, `GEM_HEX`, `stormField`, `stormBandField`, `gemField`, `fbm`, `valueNoise`, `DITHER_BACKGROUND`. Gem names: `stormlight`, `heliodor`, `sapphire`, `ruby`, `emerald`, `zircon`, `smokestone`, `amethyst`.
+Pure helpers in `@fabrials/ui/dither`: `paintRampField`, `STORM_RAMP`, `stormField`, `stormBandField`, `fbm`, `valueNoise`, `DITHER_BACKGROUND`.
 
 `MoonPhase` and `Starfield` are the only sanctioned glow and continuous motion outside work, for sign-in and landing surfaces only; they stop under reduced motion. The working light is the other one, and only while something works.
 

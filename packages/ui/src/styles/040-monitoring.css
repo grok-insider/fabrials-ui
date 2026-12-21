@@ -34,13 +34,6 @@
     height: var(--fui-band-height, 4.5rem);
     pointer-events: none;
   }
-  .fui-dither-gem {
-    position: relative;
-    isolation: isolate;
-    display: inline-block;
-    flex-shrink: 0;
-    vertical-align: middle;
-  }
 
   .fui-activity-strip {
     display: grid;

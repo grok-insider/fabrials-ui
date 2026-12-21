@@ -508,7 +508,7 @@ function StatePageDemo() {
             </>
           }
           as="div"
-          brand={<ProductLockup gem="zircon" product="Fabrials" size="sm" />}
+          brand={<ProductLockup product="Fabrials" size="sm" />}
           code="404"
           description="The link may be old, or the page may have moved."
           style={{ "--fui-state-page-size": "19rem" } as CSSProperties}

@@ -1,17 +1,17 @@
-# Layout recipes
+# Layout choices
 
-Page anatomy for the surfaces Fabrials builds. Each recipe names the components, the structure and the classes or tokens that hold it together. `DESIGN.md` › "Layout and composition" is the rule; this file is how to apply it. Tailwind snippets assume the `@fabrials/ui/tailwind.css` bridge; without Tailwind, use the same tokens in CSS.
+Keep the frame and interaction consistent. Choose the content order from the task. These are examples, not mandatory stacks. See `DESIGN.md` › Layout and composition.
 
 ## The frame every page shares
 
 - **Full-canvas width, disciplined gutters.** Every page shell, header, footer, landing, playground, documentation frame and dashboard fills **100 % of the available viewport width** with disciplined edge gutters: `clamp(1.25rem, 2.5vw, 3rem)` for public sites, landings and playgrounds, or `--fui-page-padding` (`24 px`, `16 px` below `768 px`) in compact app workspaces. Headers, sections and footers share the same gutter so their edges line up across the full canvas.
-- **Borderless by default.** Never wrap divs, cards, stat strips, tables, code panels, banners, filter bars or state panels in 4-sided borders (`border: 1px solid`) or resting drop-shadow boxes. Separate structure with **space first**, **subtle tonal surface shifts second** (`--card` vs `--background`), and **whisper-quiet single-axis hairlines (`--fui-separator`) third** (e.g. between table rows, sidebar seam or section splits). Reserve enclosed 1 px edges strictly for floating overlays (`Dialog`, `Popover`, `DropdownMenu`, `Command`, `Tooltip`), explicit `outline` buttons, active focus rings (`--fui-focus`) and `forced-colors: active`.
+- **Borderless by default.** Use space first. Separate peers with a single `--fui-separator` divider or group a region by tone. Avoid perimeter boxes and resting shadows on structural surfaces. Controls, overlays, focus and forced colours retain their boundaries.
 - **Never clamp or centre the page shell.** Never wrap a page container, header, hero, section, playground or dashboard in a narrow centred box (`max-width: 1200px / 1440px / 1520px`, `max-w-7xl`, `mx-auto`, `margin-inline: auto`, `justify-content: center` or `text-center` on a page column). Empty 500 px side wings on `2560×1440` and ultrawide screens are a defect.
 - **Constrain prose measure, not the container.** Limit line length **only** on individual long-form prose blocks (`max-inline-size: 65ch` to `72ch`) or intentionally small modal/auth cards. `--fui-content` (`80rem`) is an optional cap for a single form stack (such as settings), never a centred page wrapper.
-- **Wide screens (`>= 1600px` / `2560px`) expand proportionally.** Let multi-column grids, hero showcases, interactive consoles, component catalogues, API reference tables, playgrounds and order showcases use the full viewport width while prose paragraphs stay at `65ch`–`72ch`.
-- **Sections** are separated by a hairline and vertical space (`border-t py-14` on the site home), not by boxes.
-- **Headings.** Hero: display face 44 to 96 px, `leading-[0.94]`. Page title: `PageHeader` (display, 32 px, with a mono `eyebrow` for the period or source). Marketing section title: display 28 to 30 px (`font-display text-[1.875rem] leading-tight font-semibold`). Subsections: 16 px semibold (`SectionHeader`).
-- **Instrument details (0.11).** Figures end in a `CardCaption`; labels and readings use the label voice (`font-label text-[11px]`, `--fui-text-label`). `CornerMarks` and `GridGuides` belong to brand moments only (a landing hero, a sign-in figure). See `DESIGN.md` › "Instrument details".
+- Let wide collections and previews expand. Leave space where a wider form or an unrelated summary would make the task harder.
+- **Sections** need enough space to distinguish groups. A hairline is useful when that space is tight.
+- Use one descriptive `h1`. A short title can stand alone. `PageHeader` groups a title with page-level controls; `SectionHeader` is for sections with their own hierarchy.
+- Omit ornament by default. Use the label voice for short technical readings. A heading does not need a label above it or a caption below it.
 - **Phones.** Single column, 16 px gutter, 44 px targets, nothing scrolls sideways except a labelled table region.
 
 Breakpoints that already exist in the code:
@@ -32,7 +32,7 @@ import { Button, ProductLockup, Sheet, SheetContent, SheetHeader, SheetTitle, Sh
 import { Menu } from "lucide-react";
 
 <SiteHeader
-  brand={<a href="/" aria-label="Spanreed home"><ProductLockup product="Spanreed" gem="ruby" size="sm" /></a>}
+  brand={<a href="/" aria-label="Spanreed home"><ProductLockup product="Spanreed" size="sm" /></a>}
   navigation={<nav aria-label="Main navigation">{links}</nav>}
   actions={<><ThemeSwitcher value={theme} onValueChange={setTheme} /><Button size="sm">Sign in</Button></>}
   mobileMenu={
@@ -48,90 +48,28 @@ import { Menu } from "lucide-react";
 ```
 
 - Links are plain anchors; mark the current one with `aria-current="page"` (it turns to full ink). Do not add pills, underlines or blue to the active link.
-- Navigation that will grow groups its items in a `NavigationMenu` panel (fabrials.com's Products menu groups tools by how people use them, each with its gem).
+- Group a growing navigation by task. Use text first. Keep logos optional.
 - Actions: theme switcher, one sign-in or primary action, optionally a repository link. No icon rows.
 - Reference: `apps/site/components/site-shell.tsx`.
 
-## Landing hero
+## Choosing the first screen
 
-Left-aligned and asymmetric on the drawn grid: `GridGuides` behind the section, the headline, one lead, one command or primary action and one quiet link in columns 1 to 6; the storm as a captioned figure plate with corner marks in columns 8 to 12. The hero is never centred.
+Start with the item a visitor came for. For a new page try two sketches that differ in order or interaction. Ask which one gives a useful first action at 390 px. Preserve familiar tasks when extending a product.
 
-```tsx
-import { Button, Card, CardCaption, CornerMarks, DitherScene, GridGuides, Snippet } from "@fabrials/ui";
+| Intent | Lead with | Leave out unless needed |
+| --- | --- | --- |
+| Find a tool | Search, categories or a short directory | A marketing introduction before the list |
+| Install | Platform choice and a copyable command | A second button doing the same thing |
+| Understand a component | A working specimen with direct links to its API | A screenshot of controls that look operable |
+| Read a report | Finding, source, time range and the relevant evidence | A row of unrelated totals |
+| Clear a queue | The next unresolved item and the action that resolves it | A full history above the work |
+| Edit | Document and local tools | A dashboard above the editor |
 
-<section className="hero relative grid grid-cols-12 gap-x-6 border-b px-(--fui-page-padding) py-20" aria-labelledby="hero-title">
-  <GridGuides />
-  <div className="relative z-10 col-span-12 grid content-start gap-6 md:col-span-6">
-    <h1 id="hero-title" className="max-w-[11ch] font-display text-[clamp(2.75rem,6.6vw,6rem)] leading-[0.94] font-semibold tracking-[-0.02em] text-balance">
-      See what your coding subscriptions cost.
-    </h1>
-    <p className="max-w-[42ch] text-lg leading-7 text-muted-foreground">One sentence that says who it is for and what it does.</p>
-    <Snippet>curl -fsSL https://fabrials.com/install/spanreed.sh | sh</Snippet>
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-      <Button size="lg">Install Spanreed</Button>
-      <a href="/docs" className="text-sm underline underline-offset-4">Read the docs</a>
-    </div>
-  </div>
-  <CornerMarks className="relative z-10 col-span-12 max-w-[46rem] self-start md:col-span-5 md:col-start-8">
-    <Card className="[--fui-dither-bg:var(--card)]">
-      <div className="relative isolate aspect-[4/3.4] overflow-hidden">
-        <DitherScene variant="full" />
-      </div>
-      <CardCaption>
-        <span>Fig. 1. A storm front, ordered dither, 3 px dots.</span>
-        <span>8×8 Bayer</span>
-      </CardCaption>
-    </Card>
-  </CornerMarks>
-</section>
-```
+Use a hero only when an introduction helps. Do not automatically split it into headline and artwork. Do not add a decorative canvas, numbered figures, a grid overlay or registration marks to complete a template. See `stories/highstorm.stories.tsx` (directory), `stories/instrument.stories.tsx` (install), and `apps/site/app/page.tsx` (library).
 
-- `GridGuides` is the section's first child; the section must be positioned. It follows `--fui-page-padding` and hides under 768 px.
-- The scene inside the plate is absolute: its box needs `position: relative; isolation: isolate`. `variant="hero"` across the whole section (the front entering from the right, `left: 40%`) is still allowed where a plate does not fit; text stays on the calm side.
-- The scene's `reveal` (1200 ms by default, skipped under reduced motion) is the page's one orchestrated moment. Nothing else on the page animates on load.
-- On phones the plate moves below the text, full width. On wide screens (`>= 1600px` / `2560px`) the hero split and specimen plate expand proportionally across the full canvas while the lead paragraph keeps its reading measure (`<= 68ch`).
-- A command can replace the button (`PackageInstall` or `Snippet`), as on ui.fabrials.com.
-- References: `stories/instrument.stories.tsx` › Landing with `stories/instrument.css`; the 0.7 composition in `stories/highstorm.stories.tsx`.
+## Indexes
 
-## Product or feature index
-
-Rows, not a grid of identical cards. Each row: mark, name, one line, one link, separated by hairlines.
-
-```tsx
-import { DitherGem } from "@fabrials/ui";
-
-<ul className="border-t">
-  {products.map((p) => (
-    <li key={p.name} className="grid grid-cols-[28px_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1 border-b py-4 md:grid-cols-[28px_minmax(0,3fr)_minmax(0,6fr)_minmax(0,3fr)] md:gap-x-5">
-      <DitherGem gem={p.gem} size={28} className="self-center" />
-      <h3 className="font-display text-[1.375rem] leading-tight font-semibold">{p.name}</h3>
-      <p className="col-start-2 text-muted-foreground md:col-start-auto">{p.summary}</p>
-      <a href={p.href} className="col-start-2 text-sm text-brand-ink underline underline-offset-4 md:col-start-auto md:justify-self-end">{p.linkLabel}</a>
-    </li>
-  ))}
-</ul>
-```
-
-- The link names its destination ("Install Spanreed", "Read the Syl docs"), without an arrow.
-- Numbers in a leading column only when they are real counts (the site home shows component counts); numbered markers only for real sequences.
-- A catalogue of dozens of peer entries with search and filters (ui.fabrials.com `/components`) uses a flush `opencode.ai`-style architectural hairline grid (`gap: 1px; background: var(--fui-separator)`, `border-radius: 0` cells sitting directly on `--background` and gently lifting to `--card` on hover) where each live miniature specimen floats directly on the open canvas with zero nested inner boxes.
-- `SuggestionGrid` is for empty-state prompts in a chat or workspace, not for listing products.
-
-## Brand panel on a public page
-
-A public stats page or product overview may carry one `DitherBand` above the heading it signs, inside a panel:
-
-```tsx
-<section className="overflow-hidden rounded-lg border bg-card [--fui-dither-bg:var(--card)]" aria-labelledby="usage-title">
-  <DitherBand />
-  <div className="grid gap-3 px-5 pt-4 pb-5">
-    <h2 id="usage-title" className="font-display text-[1.75rem] leading-tight font-semibold">Usage AI</h2>
-    <p className="text-muted-foreground">Anonymous weekly totals from people who share a snapshot.</p>
-  </div>
-</section>
-```
-
-At most one band per view. Set `--fui-dither-bg` to the surface the canvas sits on so the ramp fades into it.
+Scan a short list by name. Add a description only to distinguish adjacent choices. For comparable attributes use a table. For previews where appearance drives selection a flush grid is useful. Make each link name its destination. Avoid placeholder marks, repeated “Learn more” links and numbered rows without a sequence.
 
 ## Documentation
 
@@ -139,9 +77,9 @@ The ui.fabrials.com docs are the reference (`apps/site/components/docs/docs-shel
 
 - **Frame.** `SiteHeader` spans 100 % on top; below it a full-canvas three-column grid: `var(--docs-sidebar) minmax(0, 1fr) var(--docs-toc)` (`17.5rem` / `1fr` / `15.5rem`, widening to `19rem` / `1fr` / `17.5rem` from `1800 px`). The sidebar anchors to the left viewport edge, the page index anchors to the right viewport edge, and the main column fills the full remaining canvas with zero dead side wings. The frame (`DocsFrame`) stays mounted between pages so the sidebar keeps its scroll and open groups.
 - **Sidebar panel.** Its `--sidebar` background and right hairline sit flush at the window's left edge. Contents, top to bottom: search button (`Search` + `Kbd` Ctrl K), the library switcher, collapsible groups, a `RepoInfo` link.
-- **Library switcher.** A `DropdownMenu` whose trigger shows the root's mark (`DitherGem` for Fabrials UI, a lucide icon or initials for others), title and one-line description, with a check on the current root. Roots: guides, Fabrials UI, WebMCP & MCP, all libraries, each library.
+- **Library switcher.** A `DropdownMenu` with a descriptive title and a check on the current root. Add a functional icon only if it helps distinguish destinations.
 - **Navigation groups.** `Collapsible` per group; pages hang off a 1 px hairline rail; the current page has `aria-current="page"`, an `--accent` background and a 2 px Stormlight bar on the rail.
-- **Article.** `PageHeader` with `eyebrow` as sentence-case context (a breadcrumb such as "Components / Controls"), title, description and the page's actions; then content filling the full main column where prose paragraphs and lists keep a `68ch`–`72ch` measure while code panels, API tables, live previews and component index grids take the full column width; then a previous/next pager.
+- **Article.** Start with the title. Add context or page actions if needed. Prose and lists keep a `68ch`–`72ch` measure; code panels, API tables, previews and component grids use the full column. Use previous/next links for a sequence.
 - **Page index.** "On this page" as a thread anchored to the right edge: an SVG line that steps in for subsections with a short diagonal; the stretch covering the sections on screen is Stormlight and ends in a dot; a "Back to top" link. Below 1280 px it becomes an inline collapsible above the content.
 - **Phones.** Below 1024 px the sidebar becomes a start-side dialog opened from a sticky phone bar ("Browse docs" + search); the pager stacks below 640 px.
 - **Large screens.** From 1800 px the sidebar (`19rem`) and page index (`17.5rem`) widen slightly, reading type grows to 16 px, and the centre column continues expanding across the full viewport while prose paragraphs keep their `68ch`–`72ch` measure.
@@ -167,7 +105,7 @@ import { Users } from "lucide-react";
 
 <SidebarProvider>
   <Sidebar collapsible="icon">
-    <SidebarHeader><ProductLockup product="X Tracker" gem="emerald" /></SidebarHeader>
+    <SidebarHeader><ProductLockup product="Projects" /></SidebarHeader>
     <SidebarContent>
       <SidebarGroup>
         <SidebarGroupLabel>Monitor</SidebarGroupLabel>
@@ -203,11 +141,11 @@ import { Users } from "lucide-react";
 ```
 
 - **Header row.** 56 px (`--fui-header-height`), hairline bottom: sidebar trigger, breadcrumb, a spacer, a search button with `Kbd`, the theme switcher. The content column fills the width; do not centre it.
-- **Page header.** One `PageHeader` per page: title, one-line description, the primary action. Status of the whole page goes in `actions` as a `StatusDot` with a word.
+- **Page header.** Use `PageHeader` for a title with context or actions. Avoid repeating a breadcrumb in an eyebrow. Put a local action with its subject.
 - **Collection.** `CollectionToolbar` directly above the collection: search on the left, filters (`ToggleGroup` for views and ranges, `Select`/`MultiSelect`/`NativeSelect` for fields, `FilterChip` for active filters) and collection actions on the right. `BulkActions` appears above the table only once rows are selected.
-- **Records are rows.** `Table` with `numeric` columns right-aligned in tabular figures; the table scrolls inside its own labelled region. Row actions: a `DropdownMenu` from a button that names the record. Do not render records as cards.
-- **Summary numbers.** One `StatGroup` of `Stat` above the collection when the page has totals (one plate, the figures divided by soft lines); a `Stat` that is a share or a level carries `meter={{ value, max, label }}` (a ruler). `SeriesChart` (dithered by default) or `Sparkline` for trends; `Meter variant="ruler"` for quotas.
-- **Plates.** A chart or a secondary table is one `Card` (12 px corners, a hairline edge, the resting shadow) with a `CardHeader` title row, soft dividers inside and a `CardCaption` saying what it shows and one reading ("Last 14 days, local time." / "Peak 244 on Nov 4"). No corner marks on product screens. Never a card inside a card.
+- **Comparable records.** For shared attributes use a `Table` with `numeric` columns right-aligned in tabular figures. Let it scroll inside its own labelled region. For a queue use a list and a detail pane; for images use a gallery. Row actions can use a `DropdownMenu` from a button that names the record.
+- **Summary numbers.** Only if they change the next decision. Show a trend for a time question, a named meter for a real limit, and a table for detailed comparison. Do not stack them by default.
+- **Plates.** A `Card` has 4 px corners, no perimeter border and no resting shadow. Do not add one around every section. A `CardCaption` can supply missing source or period information.
 - **Readings.** Sync state, time zone, units and identifiers are set in the label voice (mono 11 px, muted): "Synced 14:32 UTC", an address under a name, an id in a cell.
 - **Actions on one record.** A `Toolbar variant="bar" sticky` under the title: one tab stop, `ToolbarGroup`s named for what they hold, a `ToolbarSeparator` between them. The primary action is `variant="secondary"` with `reveal="early"` so its label appears once there is room; low-priority actions are `tier="low"` and reappear as items of a `DropdownMenu` whose trigger is a `tier="overflow"` `ToolbarButton`. The toolbar measures its own width, so it works in a 358 px pane and a 62 rem column alike.
 - **Detail.** A record opens on its own URL with `NavTabs` for its sections, or in a `Sheet` (`side="right"`) for a quick look. Properties use `DescriptionList`; history uses `Timeline`.
@@ -287,19 +225,16 @@ import { Badge, Button, Field, Input, PageHeader, SettingsSection, Switch } from
 
 ## Sign-in
 
-The storm lives on sign-in. Two layouts:
-
-- **`AuthLayout` with an aside** (product sign-in). The form card, brand and footer note in the main column; from 1024 px the `aside` shows beside it on the `--sidebar` surface, positioned so a `DitherScene` inside it fades into that surface. The ui.fabrials.com demo is `apps/site/components/ui-demos-more.tsx` › `auth-layout`.
+Start with the form. `AuthLayout` can show secondary help in `aside` from 1024 px; essential instructions belong in the form. Use the actual authentication method of the host.
 
 ```tsx
-import { AuthLayout, Button, DitherScene, Field, Input, ProductLockup } from "@fabrials/ui";
+import { AuthLayout, Button, Field, Input, ProductLockup } from "@fabrials/ui";
 
 <AuthLayout
-  brand={<ProductLockup product="Open Email" gem="emerald" size="lg" />}
+  brand={<ProductLockup product="Open Email" size="lg" />}
   title="Sign in to your mailbox"
   description="Use your mailbox password. Your administrator can reset it."
   footer="Your password is used only by this server."
-  aside={<DitherScene variant="full" />}
   actions={<PublicPreferences />}
 >
   <form className="grid gap-4">
@@ -310,8 +245,7 @@ import { AuthLayout, Button, DitherScene, Field, Input, ProductLockup } from "@f
 </AuthLayout>
 ```
 
-- **Full storm** (house sign-in, `stories/highstorm.stories.tsx` › Sign in): a positioned page with `DitherScene variant="full"` behind it and a small solid card (`bg-card`, hairline, 12 px corners, about 22.5rem) anchored at the left gutter and vertically centred. Text never sits on the dither.
-- One primary action; say what the provider can read ("We read your X handle and avatar, nothing else").
+- One primary action. Explain what data is shared when a provider is involved.
 - `AuthLayout` is the page's `<main>` since 0.9 (the card, the footer note and the `actions` corner are inside it; the `aside` sits beside it): do not wrap it in another `<main>`. Where the host already has one around it, pass `as="div"`. `id`, `aria-label` and the other props go to that landmark (`id="main"` for a skip link).
 - `AuthLayout` places its own card: beside an `aside` it anchors to the inline start of its column from 1024 px (`align="auto"`), without one it centres; `align="start"` or `"center"` override. Do not add more centring around it. The appearance and language menu goes in `actions` (a corner control that follows the card in the DOM), not in an absolutely positioned wrapper of your own.
 - `MoonPhase` and `Starfield` are allowed only on sign-in and landing surfaces and stop under reduced motion.
@@ -356,7 +290,7 @@ Every collection and panel has these states. Put them where the content would be
 
 ## Responsive checks
 
-- 390 px: one column, 16 px gutter, no sideways scroll, 44 px targets (segmented toggles and tabs keep their look and get a 44 px hit area there), the storm below the hero text, menus in sheets.
+- 390 px: one column, 16 px gutter, no sideways scroll, 44 px targets (segmented toggles and tabs keep their look and get a 44 px hit area there), menus in sheets.
 - 768 px: gutter 24 px, sidebar visible, settings in two columns.
 - 1440 px: the everyday desktop; the visual suite's widest size.
 - 2560 x 1440 / 2560 x 1315: the owner's screen. Full-canvas width with disciplined edge gutters (`clamp(1.25rem, 2.5vw, 3rem)`) and ZERO empty horizontal side wings; heroes, tables, grids, playgrounds and showcases expand proportionally across the viewport; prose paragraphs keep their `65ch`–`72ch` measure; no clamped `1200–1520px` centred island.

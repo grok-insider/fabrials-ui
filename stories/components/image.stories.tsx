@@ -5,7 +5,7 @@ import { imageExamples } from "../../apps/site/components/examples/image";
 import { HARBOUR } from "../../apps/site/components/examples/fixtures";
 
 const description =
-  "A picture in a frame that keeps its shape while it loads, comes in through the dither when it arrives late, and says what it was when it fails.";
+  "A picture in a frame that keeps its shape while it loads, fades in when it arrives late, and says what it was when it fails.";
 
 const meta = {
   title: "Components/Image",

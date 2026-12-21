@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { generationExamples } from "../../apps/site/components/examples/generation-frame";
 
 const description =
-  "A picture being made: light ripples across a field of square dots inside the frame while the working light turns along its edge, a status counts, and the finished image arrives through the dither.";
+  "A picture being made: the frame holds its shape, a status reports progress and the working light stops when the picture is ready.";
 
 const meta = {
   title: "Agents/Generation frame",

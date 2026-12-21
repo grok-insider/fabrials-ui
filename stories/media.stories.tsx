@@ -108,7 +108,7 @@ function ImagesPage() {
     setOpen(index);
   };
   return (
-    <Page title="Images" description="Frames that keep their shape while an image loads, a dither when it arrives late, the alt text when it fails, and the mosaic a post shows. Any tile opens the viewer.">
+    <Page title="Images" description="Frames that keep their shape while an image loads, a short fade for late arrivals, the alt text when it fails, and the mosaic a post shows. Any tile opens the viewer.">
       <Block title="Frames">
         <div className="catalogue-grid">
           <Image src={PHOTOS[0]!.src} alt={PHOTOS[0]!.alt} ratio="16 / 9" caption="Cover: fills the frame and crops." />

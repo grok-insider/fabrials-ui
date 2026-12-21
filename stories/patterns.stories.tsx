@@ -116,10 +116,10 @@ const operate = [
 function ConsoleDemo() {
   const [theme, setTheme] = useState<ThemePreference>("system");
   return (
-    <SidebarProvider data-gem="sapphire">
+    <SidebarProvider>
       <Sidebar collapsible="icon">
         <SidebarHeader>
-          <ProductLockup product="ai-relay" tagline="Operator console" gem="sapphire" />
+          <ProductLockup product="ai-relay" tagline="Operator console" />
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
@@ -272,19 +272,19 @@ function ConsoleDemo() {
 }
 
 const productCards = [
-  { product: "Spanreed", gem: "ruby" as const, text: "Track AI coding subscription usage from the terminal, the status bar or the desktop." },
-  { product: "ai-relay", gem: "sapphire" as const, text: "A self-hosted relay that routes Grok and other providers across your accounts." },
-  { product: "Open Email", gem: "emerald" as const, text: "A calm JMAP mail client with an assistant that only acts when you ask." },
+  { product: "Spanreed", text: "Track AI coding subscription usage from the terminal, the status bar or the desktop." },
+  { product: "ai-relay", text: "A self-hosted relay that routes Grok and other providers across your accounts." },
+  { product: "Open Email", text: "A calm JMAP mail client with an assistant that only acts when you ask." },
 ];
 
 function PublicSiteDemo() {
   const [theme, setTheme] = useState<ThemePreference>("system");
   return (
-    <div className="catalogue-site" data-gem="heliodor">
+    <div className="catalogue-site">
       <SiteHeader
         brand={
           <a href="#site-main" className="catalogue-home-link" aria-label="Fabrials home">
-            <ProductLockup product="Fabrials" gem="heliodor" />
+            <ProductLockup product="Fabrials" />
           </a>
         }
         navigation={
@@ -324,11 +324,11 @@ function PublicSiteDemo() {
         </section>
         <section id="site-products" aria-labelledby="site-products-title" className="catalogue-stack">
           <SectionHeader title={<span id="site-products-title">Products</span>} />
-          {/* Products are an index: rows with the mark, one line and a link, not a grid of cards. */}
+          {/* Products are an index: name, description and link. */}
           <ul className="catalogue-index">
             {productCards.map((item) => (
               <li key={item.product}>
-                <ProductLockup product={item.product} gem={item.gem} />
+                <ProductLockup product={item.product} />
                 <p className="fui-description">{item.text}</p>
                 <a className="fui-link" href="#site-products">
                   Go to {item.product}
@@ -343,7 +343,7 @@ function PublicSiteDemo() {
         </section>
       </main>
       <footer className="catalogue-site-footer">
-        <ProductLockup product="Fabrials" tagline="Tools for agents and coding CLIs" gem="heliodor" size="sm" />
+        <ProductLockup product="Fabrials" tagline="Tools for agents and coding CLIs" size="sm" />
         <span className="catalogue-table-meta">Spanreed and Syl are independent projects.</span>
       </footer>
     </div>
@@ -353,13 +353,13 @@ function PublicSiteDemo() {
 function SignInDemo() {
   return (
     <AuthLayout
-      brand={<ProductLockup product="Open Email" tagline="by Fabrials" gem="emerald" size="lg" />}
+      brand={<ProductLockup product="Open Email" tagline="by Fabrials" size="lg" />}
       title="Sign in to your mailbox"
       description="Use your mailbox password. Your administrator can reset it."
       footer="Your password is used only by this server and is never shared with AI providers."
       aside={
         <>
-          <ProductLockup product="Open Email" gem="emerald" />
+          <ProductLockup product="Open Email" />
           <div className="catalogue-aside-copy">
             <p className="catalogue-serif">Your mail. A clearer mind.</p>
             <p className="fui-description">Read with focus, write with intention, and keep your inbox your own.</p>

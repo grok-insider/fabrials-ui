@@ -185,7 +185,7 @@ test("every part excused as documented through its parent still exists", () => {
 
 const baseline = JSON.parse(read("tests/unit/__baselines__/exports-0.11.json")) as { version: string; valueExports: string[] };
 
-test("the migration note names every value this release adds", () => {
+test("the 0.12 migration note covers additions since 0.11 that are still exported", () => {
   const note = read("docs/migration-0.12.md");
   const before = new Set(baseline.valueExports);
   const added = [...exportsNow].filter((name) => !before.has(name)).sort();
@@ -194,6 +194,12 @@ test("the migration note names every value this release adds", () => {
   assert.deepEqual(missing, [], `docs/migration-0.12.md never names: ${missing.join(", ")}`);
 });
 
-test("the 0.11 baseline is still a subset of what the packages export", () => {
-  for (const name of baseline.valueExports) assert.ok(exportsNow.has(name), `${name} was exported at 0.11.0 and is gone`);
+test("only the documented identity exports are retired in 0.13", () => {
+  const removed = ["DitherGem", "FabrialsGem", "RadiantGlyph", "RADIANT_ORDERS", "RADIANT_ORDER_MAP"];
+  const note = read("docs/migration-0.13.md");
+  for (const name of removed) {
+    assert.ok(!exportsNow.has(name), `${name} is still exported`);
+    assert.ok(mentions(note, name), `missing migration for ${name}`);
+  }
+  assert.deepEqual(baseline.valueExports.filter((name) => !exportsNow.has(name)), removed.slice(0, 2));
 });

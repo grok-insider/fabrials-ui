@@ -118,7 +118,7 @@ it("filters the visual component gallery by category and search query", () => {
   const brandChip = screen.getByRole("button", { name: /Brand/ });
   fireEvent.click(brandChip);
   expect(brandChip.getAttribute("aria-pressed")).toBe("true");
-  expect(screen.getByRole("link", { name: "Radiant glyph" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Product lockup" })).toBeTruthy();
   expect(screen.queryByRole("link", { name: "Button" })).toBeNull();
 
   const search = screen.getByRole("searchbox", { name: "Search components" });

@@ -1,70 +1,53 @@
 # Fabrials design system
 
-Fabrials UI 0.12 "Instrument with life" (the look that began with 0.11) is the shared interface of the Fabrials products and the registry at ui.fabrials.com. This document is the brief: what the system looks like, why, and the rules a screen follows. Code is the source of truth for values (`packages/ui/src/tokens.css`); this file explains them. Explicit product decisions, recorded in that product's own `DESIGN.md`, win over it.
+Fabrials UI 0.13 is the shared interface of the Fabrials products and the registry at ui.fabrials.com. Share visual roles, interaction and accessibility; choose the composition for the job. Code is the source of truth for values (`packages/ui/src/tokens.css`). Explicit product decisions in a product’s `DESIGN.md` win.
 
 ## Principles
 
-1. **One interaction light.** Stormlight blue marks what you can act on and where you are: focus, links, checked controls, the active navigation item, the first data series. Nothing else is blue, apart from the working light while something works (principle 2).
-2. **Light is dithered, or it is work.** Fabrials are gems that hold stormlight. On screen, brand light is an ordered dither on canvas. The one other light is the working light: while an agent works or something loads, a band of light turns along an edge or crosses a label, and it goes out when the work ends. Nothing else glows.
-3. **Borderless surfaces, architectural hairlines, zero nested boxes.** Screens breathe directly on a pure monochrome carbon canvas (`#0a0a0a` dark / `#fbfbfb` light, following the restraint of x.ai and opencode.ai): zero blue-grey tint on neutral chrome, sharp architectural geometry (2/4/6/8 px), and borderless tonal plates. Separate structure with **space first**, **whisper-quiet single-axis or flush grid hairlines (`--fui-separator`) second**, and **calm neutral carbon tonal shifts (`--card` vs `--background`) third**. Never wrap divs, cards, stat strips, tables, code panels, banners, filter bars or state panels in 4-sided `border: 1px solid` boxes or resting drop-shadow frames, and never nest a dark rounded box inside a floating rounded card; multi-item catalogues and matrices sit in flush `opencode.ai`-style hairline grids (`gap: 1px; background: var(--fui-separator)`, `border-radius: 0` cells on `--background` lifting to `--card` on hover). Reserve enclosed 1 px edges strictly for floating overlays (`Dialog`, `Popover`, `DropdownMenu`, `Command`, `Tooltip`), explicit `outline` buttons, active focus rings (`--fui-focus`) and `forced-colors: active`. A state is a tint, not a bordered box.
+1. **One interaction colour.** Stormlight blue marks what you can act on and where you are: focus, links, checked controls and the active navigation item. The data palette and the working light have their own roles.
+2. **Feedback has a cause.** Use the working light only during real work. Decorative artwork is optional and never substitutes for the product.
+3. **Group without boxes.** Use space first. Use a single `--fui-separator` hairline to separate peers, or a tonal surface to group a region. Never nest panels just to fill space.
 4. **Say what happened.** A stale value is not a fresh one; a configured connection is not a reachable one. Errors say what went wrong and what to do; empty states invite the next action.
 5. **Accessible by default.** Every control has a name, a visible focus and a keyboard path. Colour always travels with text or a symbol.
 6. **Small pieces, owned by the host.** Shared components present; products own routing, requests, authentication and storage. Compose small components instead of adding a universal one with dozens of flags.
-7. **Built like an instrument, alive like one.** A screen reads like a calibrated device: a scale under a figure, captions that say what a figure shows, readings in the label voice. And it responds like one: what arrives rises into place, what you press goes down, what works carries light. Registration marks and the drawn grid are kept for brand moments.
+7. **Lead with the subject.** A user should recognise what this page is for before reading the brand. Start with the piece of work they came to see or change.
 8. **Synthetic data in public.** Stories, docs and previews never show real mail, credentials or account records.
 
 ## Colour
 
-Monochrome Carbon Obsidian (dark) and Crisp Paper (light): true neutral achromatic surfaces (`chroma 0`) with zero blue-grey tint on chrome, so content and Stormlight carry the contrast cleanly like x.ai and opencode.ai. The palette is the same in every product. Values below are the references; the tokens hold them in oklch.
+Carbon and paper are neutral surfaces. The values below are approximate sRGB renderings of the web tokens, rounded to the nearest byte. Use the tokens, not the hex samples. Inspect a real foreground/background pair, including its selected and hover states.
 
 | Role | Token | Light | Dark |
 | --- | --- | --- | --- |
-| Page | `--background` | Crisp paper `#fbfbfb` | Carbon obsidian `#0a0a0a` |
-| Sidebar | `--sidebar` | `#f7f7f7` | `#070707` |
-| Surface (borderless plates, panels) | `--card` | `#ffffff` | `#111111` |
-| Overlay (menus, dialogs) | `--popover` | `#ffffff` | `#151515` |
-| Sunken (code, wells) | `--muted`, `--fui-code` | `#efefef`, `#f2f2f2` | `#151515`, `#0d0d0d` |
-| Hover | `--accent` | `#eaeaea` | `#1c1c1c` |
-| Hairline (overlays, inputs) | `--border` | `#dedede` | `#242424` (`oklch(0.24 0 0)`) |
-| Control boundary | `--fui-control-border` | `#878787` | `#5a5a5a` |
+| Page | `--background` | Crisp paper `#fbfbfb` | Carbon obsidian `#050505` |
+| Sidebar | `--sidebar` | `#f7f7f7` | `#030303` |
+| Surface (borderless plates, panels) | `--card` | `#ffffff` | `#0a0a0a` |
+| Overlay (menus, dialogs) | `--popover` | `#ffffff` | `#0e0e0e` |
+| Sunken (code, wells) | `--muted`, `--fui-code` | `#eeeeee`, `#f2f2f2` | `#0e0e0e`, `#070707` |
+| Hover | `--accent` | `#e9e9e9` | `#151515` |
+| Hairline (overlays, inputs) | `--border` | `#dbdbdb` | `#1f1f1f` (`oklch(0.24 0 0)`) |
+| Control boundary | `--fui-control-border` | `#868686` | `#636363` |
 | Thumb of an off switch | `--fui-switch-thumb` | the surface | ink at 66 % on the sunken track, so the state reads at about 6:1 |
 | Architectural hairline (rows, flush grids, splits) | `--fui-separator` | `oklch(0 0 0 / 9%)` | `oklch(1 0 0 / 8%)` |
 | Inset band (a table head, a well) | `--fui-surface-inset` | ink at 3.5 % on the surface | the same |
 | Hover fill | `--fui-surface-hover` | ink at 4.5 % on the surface | the same |
 | Marks and guides | `--fui-mark`, `--fui-guide` | ink at half, hairline at 75 % | the same |
-| Ink | `--foreground`, `--primary` | `#161616` | Crisp bone `#f2f2f2` |
-| Secondary ink | `--muted-foreground` | `#5c5c5c` | `#8e8e8e` |
-| Stormlight ink (text, focus) | `--brand-ink`, `--ring` | `#2459b3` | `#9cc4ff` |
-| Stormlight fill | `--brand` | `#2a63c4` | `#8fb8f5` |
+| Ink | `--foreground`, `--primary` | `#090909` | Crisp bone `#f0f0f0` |
+| Secondary ink | `--muted-foreground` | `#585858` | `#8c8c8c` |
+| Stormlight ink (text, focus) | `--brand-ink`, `--ring` | `#2359b3` | `#98c7ff` |
+| Stormlight fill | `--brand` | `#2963c4` | `#8fb8f5` |
 
 - **Primary actions are ink**: ink on paper in light mode, paper on ink in dark. Stormlight fills a button only when one action must stand out (`variant="accent"`).
-- **60, 30, 10.** About 60 % of a screen is the neutral carbon/paper canvas (`#0a0a0a` / `#fbfbfb`); about 30 % is the achromatic neutral stepping (plates, sidebar, hover, hairlines, secondary ink) with zero blue tint; at most 10 % is colour that means something: Stormlight for interaction and the status inks. A screen that is mostly accent, or where status colours outnumber Stormlight, is wrong.
-- **Status inks come from the gems, not the stock palette**: verdigris for success (oxidised emerald, hue 168), heliodor brass for warning (hue 70 to 82), garnet for danger (ruby, hue 24), each at a similar lightness and a restrained chroma, and each with a word or icon beside it (`--fui-success-ink`, `--fui-warning-ink`, `--fui-danger-ink`; fills `--success`, `--warning`, `--destructive`). No Tailwind green, amber or red. Chart hues follow the same family: Stormlight, verdigris, brass, garnet, amethyst, steel.
-- **A state is a tint.** A tinted surface mixes its tone into the card: an alert, a selected row and an error panel at `--fui-tint-strength` (8 % light, 12 % dark), a tag at `--fui-tint-strong` (13 %, 18 %), the edge at `--fui-tint-edge` (22 %, 28 %). The text on it is the tone's ink, so it keeps AA.
-- **The working light** is three gems, `--fui-light-1` to `-3` (Stormlight, zircon, amethyst). It paints only `WorkingLight`, `ShimmerText tone="light"` and the agent pieces of `@fabrials/ai-ui` while they work.
+- **Colour follows meaning.** There is no percentage quota. Leave unused roles out. A warning-heavy incident list is allowed; do not turn healthy records blue or add a chart for visual balance.
+- Use `--fui-success-ink`, `--fui-warning-ink` and `--fui-danger-ink` for status text with a word or icon. `--success`, `--warning` and `--destructive` are fills. `--chart-1` through `--chart-6` distinguish series; keep the labels.
+- A state may use a tint. `--fui-tint-strength` (8% light, 12% dark), `--fui-tint-strong` (13%, 18%) and `--fui-tint-edge` (22%, 28%) are available for emphasis. Check the final ink against the composite.
+- `--fui-light-1` to `-3` (blue, cyan, violet) belong to work in progress: `WorkingLight`, `ShimmerText tone="light"` and agent indicators. They do not identify products.
 - **Other people's marks are theirs.** An AI provider's mark (`ProviderIcon`) and a programming language's logo (`LanguageIcon`, at the start of a code bar) are third-party marks, drawn small beside their name: they say whose or which and never decorate. A language's logo keeps its owner's colour; a logo too dark for the dark theme takes the text's ink there.
-- **Crem** `#5a5247`, a warm stone, exists only inside the storm's dither ramp.
 - Contrast is checked on the real surfaces: body and control text meet WCAG AA in both themes.
 
-### Gems and the Ten Orders
+### Product identity
 
-Each product signs its mark with a gem, set as `data-gem` on the document root and drawn by `DitherGem`, `FabrialsGem` or `RadiantGlyph`. The gem colours the mark and nothing else: never a status, a button or a link. All ten canonical polestones from the Ten Essences plus `stormlight` are defined in `tokens.css` (`--gem-*`) and `GEM_HEX`, and `RadiantGlyph` (`RADIANT_ORDERS`) provides the ten bilaterally symmetrical Knights Radiant order glyphs in a 64×64 vector grid crisp from 16 px icons up to plate scale.
-
-| Gem | Order | Signs |
-| --- | --- | --- |
-| Stormlight | — | The Fabrials house mark, Radiant, admin.fabrials.com |
-| Sapphire | Windrunners | Syl |
-| Smokestone | Skybreakers | News, guides |
-| Ruby | Dustbringers | Spanreed (spanreeds are ruby fabrials) |
-| Diamond | Edgedancers | Wyndle |
-| Emerald | Truthwatchers | X Tracker |
-| Garnet | Lightweavers | Lightweave |
-| Zircon | Elsecallers | Fabrials UI, Urithiru |
-| Amethyst | Willshapers | ai.fabrials.com |
-| Topaz | Stonewards | Foundation / system tooling |
-| Heliodor | Bondsmiths | fabrials.com, Usage AI |
-
-Two products with the same gem never share a screen.
+Use the product name. `ProductLockup` renders text alone by default. Supply `mark` only for an existing product logo or meaningful artwork; avoid a repeated symbol in lists or a badge standing in for a logo.
 
 ## Typography
 
@@ -74,7 +57,7 @@ The IBM Plex superfamily, served locally by `fonts.css` in Latin, Latin Extended
 | --- | --- | --- |
 | Display | Plex Sans Condensed 600 (`--fui-font-display`) | Hero headlines (40 to 96 px, line height 0.94 to 0.98), page titles (32 px in apps, `--fui-text-page`; 36 px, 44 px from 1800 px, for documentation articles), marketing section titles (28 to 30 px), figures (40 px, `--fui-text-figure`), the wordmark |
 | Interface | Plex Sans | Body and controls 14 px, metadata 12 px, subsections 16 px |
-| Label (readings) | Plex Mono 11 px (`--fui-font-label`, `--fui-text-label`) | The second voice: labels of figures, table heads, numeric cells, description terms, eyebrows, sidebar group labels, axes, legends, captions, units, identifiers and readings ("Synced 14:32 UTC"). Sentence case, never tracked uppercase |
+| Label (readings) | Plex Mono 11 px (`--fui-font-label`, `--fui-text-label`) | Short technical readings, units, identifiers, axes and numeric columns. Use ordinary interface text for prose, form labels and navigation. Do not add a label above a title for texture. |
 | Code | Plex Mono | Code, commands and keys |
 | Editorial | Plex Serif | Quotations only |
 
@@ -84,10 +67,10 @@ Numbers use tabular figures. Headings wrap with `text-wrap: balance`. Copy is se
 
 - Spacing follows a 4 px grid (`--fui-space-*`).
 - Controls are 40 px (`--fui-control-height`); small 32, extra small 28, large 44. `data-density="compact"` tightens controls to 32 px and collection rows, as a composition choice, not a stored preference. Narrow screens and coarse pointers keep 44 px targets.
-- **Sharp architectural geometry, one scale.** 2 px for keys, kbd and small marks (`--fui-radius-xs`); 4 px for tags, chips, small controls and structural plates (`--fui-radius-sm`, `--fui-radius-plate`); 6 px for controls, menus, popovers and the command palette (`--fui-radius-md`, `--fui-radius-lg`, `--radius`); 8 px for dialogs and sheets (`--fui-radius-2xl`). Dots, avatars, switches and meter tracks are round. Nothing rounder than 8 px except those.
-- **Borderless plates and flush architectural grids.** A plate is a calm neutral carbon surface (`--card` over `--background`) with sharp 4 px corners (`--fui-radius-plate`) and **no 4-sided perimeter border or resting drop shadow**. What belongs together shares one tonal plate: a `StatGroup` is one borderless plate whose figures are divided by whisper-quiet single-axis lines (`--fui-separator`) that stop short of its edges; a table's head is an inset band inside its borderless plate with quiet row dividers; a card's footer and caption sit on the plate with no box around them; interactive cards answer hover with a smooth tonal surface lift (`--accent`) rather than a glowing or thickened border. Multi-item catalogues and matrices use flush `opencode.ai`-style architectural hairline grids (`gap: 1px; background: var(--fui-separator)`, `border-radius: 0` cells on `--background` lifting to `--card` on hover) with zero nested dark boxes inside cells. Under `forced-colors: active`, structural plates recover a 1 px `CanvasText` edge so boundaries remain legible.
-- **Tags.** Badges are sharp borderless tags: 4 px corners, a tint of their tone and the tone's ink, a round dot, and no inner box outline on neutral or tinted variants. The `outline` variant is the only one with an edge; `solid` is for the rare tag that must shout. Three sizes (18, 20 and 24 px); an icon is a 12 px glyph in the tag's ink before the word; a number on its own is a count, centred in a tag at least as wide as it is tall. A tag that is a link or a button deepens its tint under the pointer, and a pressed one keeps that tint with an edge in its colour.
-- Separate with space first, whisper-quiet architectural hairlines (`--fui-separator`) second, and pure neutral tonal contrast (`--card` vs `--background`) third. Never wrap divs, cards, stat strips, tables, code panels, banners, filter bars or state panels in 4-sided borders, and never put a box inside a box (no nested dark stages inside floating cards).
+- **Geometry.** Keys and badges 2 px (`--fui-radius-xs`); chips and plates 4 px (`--fui-radius-sm`, `--fui-radius-plate`); controls and menus 6 px (`--fui-radius-md`, `--fui-radius-lg`); dialogs and sheets 8 px (`--fui-radius-2xl`). Avatars, switches and meter tracks can be round.
+- **Plates.** A `Card` is a tonal group (`--card` over `--background`), with no perimeter border or resting shadow. An interactive card changes fill on hover. Use flush hairline grids for parallel specimens, a single divider for a split, or plain space for unrelated sections. In forced colors structural plates regain a `CanvasText` edge.
+- **Tags.** `Badge` is for a short fact or status. Its marker is a small square with 1 px corners. A passive soft status with a marker sits directly on the surface. The outline variant has an edge; the solid variant draws attention. Sizes: 18, 20 and 24 px. A link or button deepens its tint on hover and keeps the tint and an edge when current or pressed.
+- Enclosed edges belong on controls that need a boundary, floating overlays, explicit outlines, focus rings and forced-colour equivalents. Avoid resting shadows on structural surfaces.
 
 ## Material
 
@@ -108,33 +91,32 @@ Components are not flat: they read as physical parts of an instrument. Depth com
 
 ## Instrument details
 
-The small marks that make a screen look built rather than generated. Each has one job; none is decoration for its own sake.
+These are optional tools. Start without them. A caption adds a source, time range or finding the title does not already say; a scale needs a meaningful maximum. Registration marks and guides are for an explicit art direction, not a way to fill an empty column.
 
 | Piece | Where | Rules |
 | --- | --- | --- |
-| `CornerMarks` | Brand moments only: the hero figure of a landing, a figure on a sign-in page or a public stats page | A 9 px cross on each corner in `--fui-mark`, like registration marks around a print. Never on product screens, at most two per page |
-| `GridGuides` | Behind a landing hero | The 12-column grid as dashed guides in `--fui-guide`, aligned to `--fui-page-padding`. Off under 768 px, in forced colors and in print. Text and controls sit above them |
+| `CornerMarks` | A figure explicitly styled as a technical drawing | A 9 px cross on each corner in `--fui-mark`, like registration marks around a print. Never on product screens, at most two per page |
+| `GridGuides` | An illustration of the underlying grid | The 12-column grid as dashed guides in `--fui-guide`, aligned to `--fui-page-padding`. Off under 768 px, in forced colors and in print. Text and controls sit above them |
 | `CardCaption` | The last row of a plate that shows a figure or a chart | What the figure shows on the start side ("Last 14 days, local time."), a reading on the end side ("Peak 244 on Nov 4"). "Fig. 1." numbering only where a page shows several figures |
 | `Meter variant="ruler"` and `Stat meter` | Under a figure that is a share or a level (unread of total, quota, disk) | Ticks every unit, taller every 5 and 10; inked up to the value; one Stormlight mark at the value; warning and danger tones colour the mark |
-| The label voice | Everywhere a value is labelled or read | Plex Mono 11 px, muted ink. A value and its label never share a face |
+| The label voice | Technical readings | Plex Mono 11 px for short values; avoid turning prose into metadata |
 
-## Dithering is the brand
+## Optional illustration and data patterns
 
-Brand light is an 8×8 Bayer dither painted on a canvas (`@fabrials/ui/dither`). Each dot takes one colour of a short ramp that runs from the surface behind the canvas to the brightest light, so the dither fades into whatever it sits on. In the light theme the ramp runs toward dark slate with Stormlight at its core.
+The 8×8 Bayer engine (`@fabrials/ui/dither`) paints a canvas from a short colour ramp. Use it for an explicit illustration request or a data encoding, not as the default background of a header, sign-in or empty state.
 
-Three pieces use it, and every product uses them in these places:
+Prefer no decorative canvas. If one is justified, use one static treatment without stacking guides, corner marks and a reveal.
 
 | Piece | Where | Rules |
 | --- | --- | --- |
-| `DitherScene` | Landing hero: `variant="full"` inside a captioned plate with `CornerMarks` on the right (or `variant="hero"`, the front entering from the right); sign-in (`variant="full"`, or inside the `AuthLayout` aside) | Text sits on the calm side or on a solid surface, never on dense dither |
-| `DitherBand` | Above a page or section heading that carries the brand (a public stats page, a product overview) | At most one per view |
-| `DitherGem` | Product marks in navigation, index rows, empty states; large beside a hero | Sized 16, 20, 28 or 40 px; the gem is the product's |
+| `DitherScene` | Optional illustration | Absolute inside a positioned parent. Keep text on solid ground. Static by default |
+| `DitherBand` | Optional narrow illustration | At most one per view |
 
 - The ramp's first stop is `"background"`: `DitherCanvas` reads it from `--fui-dither-bg` (set it to `var(--card)` when the canvas sits on a card), else `--background`.
-- `STORM_RAMP`, `gemRamp`, `stormField`, `stormBandField` and `gemField` are the official ramps and fields. A product may add its own field (X Tracker's telemetry, Radiant's night sky) on the same engine.
+- `STORM_RAMP`, `stormField` and `stormBandField` are available presets. A product can provide a field or image of its own.
 - A canvas paints once and repaints only on resize, theme change or new data. It never loops.
 - Dots are 2 to 4 CSS pixels. Dithering stays off controls and body text.
-- **Data is dithered too.** `SeriesChart` paints bars in 2 px ordered patterns: the first series dense in Stormlight, the second and third in ink at half and a quarter. A chart reads in greyscale and in print, and the data carries the same material as the brand. Series whose colour means something pass `color` and stay solid.
+- **Data patterns.** `SeriesChart` uses solid series by default. Choose `texture="dither"` when a chart needs distinct patterns in greyscale or print. Use a legend and a descriptive caption in either case. An explicit series `color` stays solid.
 
 ## Motion
 
@@ -149,7 +131,7 @@ How often a thing is seen decides whether it moves at all:
 | A hundred times a day, or by a key | Nothing | A menu opened with Enter, the row the arrow keys are on, a key of the on-screen keyboard, folding the sidebar with Ctrl+B, the second tooltip of a toolbar |
 | Tens of times a day | 100 to 150 ms | A tooltip (100), a menu, a select or a popover under the pointer (150), the command palette (a fade of 100 ms, with no travel) |
 | Now and then | 240 ms | A dialog, a sheet, an accordion |
-| Once | May take longer | The one orchestrated moment of a page |
+| An illustration explicitly requested in the brief | May take longer | An opt-in reveal, once |
 
 A group that arrives together is done inside 300 ms, the last of its items included. What a finger holds follows it exactly, with no transition until it is let go.
 
@@ -168,7 +150,7 @@ The vocabulary ("instrument with life", since 0.11; the rows 0.12 adds are at th
 | A number changes | The digits roll like an odometer, in 240 ms. A number that is there at first render does not count up to itself (`rollIn` is the exception, for a page's one moment) | `NumberTicker` |
 | A reading changes | The characters cycle for 240 ms and settle left to right | `Readout` |
 | Something arrives after the view is shown | It rises 4 px out of a slight blur; a list staggers its items by 30 ms (`--fui-stagger-step`), up to the eighth, so the last one starts 240 ms in | `.fui-rise` with `--fui-stagger`; an agent's steps, search results, attachment tiles |
-| Media or data arrives after the view is shown | It appears through a 2 px dither in four steps | `FileThumb`; any host element with `data-fui-reveal="in"` |
+| An image loads after mount | A 100 ms fade in place. Cached images appear immediately | `Image`, `FileThumb`, `GenerationFrame`, `data-fui-reveal="in"` |
 | Busy | A ring of square cells lights in turn; dots, bars, a grid or a line of cells where a ring would not fit | `Spinner` (`variant`), `Button loading`, `StatePanel` loading, loading toasts |
 | An agent works | The working light turns along the edge of what it works on, a band of light crosses its label, its indicator ripples, and the time it has taken counts up | `WorkingLight`, `ShimmerText tone="light"`, the agent pieces of `@fabrials/ai-ui` |
 | Each kind of work | Its mark moves its own way, so the states read apart without colour: thinking stays in place, searching sweeps sideways, reading runs down the lines, writing fills in reading order, a tool runs round, rendering resolves from the top, an upload fills up. When the work ends the mark holds a tick or a cross and the light goes out | `AgentThinking activity`, `TaskList`, `AgentMark` |
@@ -176,9 +158,9 @@ The vocabulary ("instrument with life", since 0.11; the rows 0.12 adds are at th
 | Reading, indexing | The light steps along the words a letter at a time, like a cursor reading | `ShimmerText variant="letters"` |
 | A search runs | A head of the working light hops across a strip of cells; each source found rises in as a tile and the count settles | `Progress variant="scan"`, `SourceTally` |
 | An answer arrives | A block caret of the working light ends the text; it blinks only while the stream waits | `ChatMessage streaming` |
-| A picture or a page is made | Light ripples through the dots, cells grow finer behind a band moving down, or a band scans down; a page's rows are written from the top, the row being written in the light | `GenerationFrame` (`effect`, `kind`) |
+| A picture or a page is made | Show status and progress on a plain surface. Picture effects are opt-in. A document writes its rows from the top | `GenerationFrame` (`effect`, `kind`) |
 | Opening and closing | Overlays fade, scale and slide 4 px from their trigger's side (menus and popovers in 150 ms, tooltips in 100) and leave faster (100 ms); one opened by a key, and the tooltip after the first of a row, are there at once (`data-instant`); dialogs grow from 96 % and their veil leaves with them; the command palette only fades; an accordion's body rises out of a slight blur as its panel grows | Menus, popovers, tooltips, dialogs, sheets, accordions |
-| A pointer over a card that is a link | The card lifts 1 px and its shadow deepens | `Card` with `interactive` |
+| A pointer over a card that is a link | The surface changes tone | `Card` with `interactive` |
 | Holding a switch | The thumb stretches while held and slides across | `Switch` |
 | A tick | The check or dot pops in from 60 % when it is chosen, not when the page loads | `Checkbox`, `Radio` |
 | An answer arrives in a chat | The log follows it: one placement in view per frame, never a smooth scroll per token, and it lets go the moment the reader scrolls or selects; under reduced motion every placement of ours is instant | `Conversation`, `ConversationContent` |
@@ -189,9 +171,9 @@ The vocabulary ("instrument with life", since 0.11; the rows 0.12 adds are at th
 | A notice appears after the first paint | It brings itself into view smoothly, keeping a sticky header and an `ActionBar` clear; instantly under reduced motion | `Alert revealOnMount` |
 
 - Continuous motion is reserved for genuine loading indicators, an agent at work, a `Progress` whose total is not known yet, and a `StatusDot` or `Badge` dot with `pulse` while something is live or in progress. Each stops when the work does.
-- A page may have one orchestrated moment: `DitherScene` and a large `DitherGem` accept `reveal`, so the storm rolls in or the gem fills with light once on first paint. Never again, and not under reduced motion.
+- The default is no entrance sequence. `DitherScene` accepts an explicit `reveal` duration in milliseconds; use at most one reveal per page, skipped under reduced motion.
 - A `TimelineItem` marked `fresh` highlights once when a live item arrives.
-- `MoonPhase` and `Starfield` are the sign-in exception inherited from Radiant; they stop under reduced motion.
+- `MoonPhase` and `Starfield` are exceptions for a product that explicitly requests a night sky on sign-in or landing. They stop under reduced motion.
 - Nothing moves on its own and nothing reacts to scroll. Arrivals rise only when they arrive after the view is shown: the first paint of a screen people revisit all day, a cached image and a value present at first render show at once, with no cascade.
 - Effects from animation libraries (React Bits and the like) are ideas, not code: their licences rarely allow redistribution in a library, and their defaults (perpetual motion, glow, stagger on load) break these rules.
 
@@ -209,14 +191,13 @@ A loading view is the finished view painted as its own skeleton. Wrap the real c
 ## Layout and composition
 
 - **Full-canvas layout (never clamp the page shell).** Every page fills **100 % of the available viewport width** with disciplined edge gutters (`clamp(1.25rem, 2.5vw, 3rem)` for public sites, landings and playgrounds; `--fui-page-padding` in compact app workspaces). **Never** wrap page shells, headers, footers, landings, playgrounds, documentation frames or dashboards in narrow centred containers (`max-width: 1200px / 1440px / 1520px` with `margin-inline: auto`) that leave empty side wings of dead void on `2560×1440` and ultrawide monitors.
-- **Borderless by default (open-canvas surfaces).** Never wrap divs, cards, stat strips, tables, code panels, banners, filter bars or state panels in 4-sided `border: 1px solid` boxes or resting drop-shadow frames. Separate structure with **space first**, **subtle tonal surface shifts second** (`--card` vs `--background`), and **whisper-quiet single-axis hairlines (`--fui-separator`) third** (e.g. between table rows, sidebar seam or section splits). Reserve enclosed 1 px edges strictly for floating overlays (`Dialog`, `Popover`, `DropdownMenu`, `Command`, `Tooltip`), explicit `outline` buttons, active focus rings (`--fui-focus`) and `forced-colors: active`.
 - **Constrain prose measure, never the page container.** Apply a reading cap (`max-inline-size: 65ch` to `72ch`) only to individual long-form prose paragraphs, lists and descriptions — or to intentionally small modal/auth cards — never by shrinking the page shell or floating a narrow island in the middle of the screen.
-- **Scale proportionally on wide screens (`>= 1600px` / `2560px`).** Let multi-column grids, hero showcases, interactive consoles, component catalogues, API reference tables, playgrounds and order showcases expand across the full viewport canvas.
-- **Product screens** read as an instrument panel: a `PageHeader` with a mono eyebrow (the period or source), then the totals as one `StatGroup` with rulers, the main chart and the main table as plates, captions on figures. No corner marks or guides on product screens. They use `WorkspaceShell` with navigation and header slots when they need a shell; hosts own routing, active state, authentication, theme storage and native window chrome. Mail keeps its resizable panes; desktop keeps native window behaviour.
-- **Page patterns** come first: `PageHeader`, `SectionHeader`, `CollectionToolbar`, `Table`, `BulkActions`, `StatePanel`. Bulk actions appear once selection begins. Filters live next to their collection; primary actions next to their task.
-- **Nothing is centred on the page.** Headers, footers and sections span the full window; content anchors to the edge gutter with no `margin-inline: auto` on page columns. Centring is for small things inside a component (an empty state, a toast on a phone), never for a page column. Documentation uses a full-canvas three-column grid where the sidebar anchors to the left edge, the page index anchors to the right edge and the main column expands across the remaining viewport (prose stops at `68ch`–`72ch`, while previews, tables, code panels and component index grids use the full column). Only two narrow frames centre their inner card or column: an `AuthLayout` without an aside centres its intentionally small sign-in card (with the storm aside, the card anchors left), and a chat column may be centred by its host through `ConversationContent align="center"` (off by default).
-- **Landings** are left-aligned, full-canvas and asymmetric: `GridGuides` span the viewport inside the edge gutter behind the hero, the headline and one command or action sit on the start side, and the storm or live interactive specimen expands proportionally on the end side. This hero is the brand moment; the sections below it span the full width with plain plates and full-width index rows. Lists of products or features are indexes (rows with a mark, a name, one line and a link), not grids of identical cards. Numbered markers only for real sequences. Marketing compositions stay in the host and may use tokens and controls; they never become a `WorkspaceShell`.
-- **Navigation** that will grow groups its items: fabrials.com's Products menu groups tools by how people use them (install, hosted, developers, open data), each with its gem.
+- **Use space for the task.** On wide screens expand tables, canvases and previews where useful. Do not inflate a short form, repeat a summary or invent a second column to use the space.
+- **Choose the opening from the work.** For a new page compare two genuinely different structures before picking one. Change the information order or interaction, not merely the accent. If swapping the title could turn this into an unrelated product, revisit the first screen.
+- **Workspaces.** A queue can open on the first unresolved item beside its list; a comparison on aligned columns; an editor on the document with local actions. A `PageHeader` is useful when there are page-wide actions or context. Use a direct heading otherwise. Totals, rulers, charts and captions need separate reasons. Keep filters with the collection and show bulk actions only during selection.
+- **Nothing is centred on the page.** Headers, footers and sections span the full window; content anchors to the edge gutter with no `margin-inline: auto` on page columns. Centring is for small things inside a component (an empty state, a toast on a phone), never for a page column. Documentation uses a full-canvas three-column grid where the sidebar anchors to the left edge, the page index anchors to the right edge and the main column expands across the remaining viewport (prose stops at `68ch`–`72ch`, while previews, tables, code panels and component index grids use the full column). Only two narrow frames centre their inner card or column: an `AuthLayout` without an aside centres its intentionally small sign-in card (with an aside, the card anchors left), and a chat column may be centred by its host through `ConversationContent align="center"` (off by default).
+- **Public pages.** An index can start at search or a directory, a tool at its input or output, an installation guide at the command, an article at the title and first paragraph. A hero is an option for a real introduction, never a required split with an illustration. Marketing composition belongs to the host.
+- **Navigation.** Group by task when a list grows. Keep the current destination clear. Use timelines for meaningful chronology, avatars for people and media grids for a collection of media.
 
 ## Content and voice
 
@@ -233,7 +214,7 @@ The catalogue lives in Storybook (`bun run storybook`, port 6041) and at ui.fabr
 - **Answers and steps:** ChoiceGroup with ChoiceOption, ChoiceFeedback, RevealCard with RatingBar, StepControls, MarkedText with AnnotationList and TextDiff, ClipButton with `useClipPlayer` and SpeedToggle, RecorderPanel with `useRecorder`, `useSpeech`.
 - **Docs pieces:** CodePanel, CodeTabs, PackageInstall, Files/Folder/File and RepoInfo. Syntax uses the muted `--fui-syntax-*` inks, never Stormlight.
 - **Media:** Image, AspectRatio, MediaGrid (a gallery of up to eight), ImageViewer (with `ImageViewerProvider` and `ZoomableImage`), VideoPlayer, AudioPlayer, AnimatedImage (a GIF or a silent loop that moves only on screen and can always be paused); Avatar sizes `xs` to `xl` with initials on a tint of one of the five data hues, AvatarGroup with a count and faces cut out of the surface under them, AvatarBadge.
-- **Brand and chrome:** CornerMarks, GridGuides, CardCaption, DitherScene, DitherBand, DitherGem, DitherCanvas (a field, a scene you paint or a picture), ProductLockup, FabrialsGem, RadiantGlyph (with `RADIANT_ORDERS` and `RADIANT_ORDER_MAP` for the ten Knights Radiant orders), Avatar, Snippet, CopyButton, SiteHeader (with an active-page Stormlight indicator), AuthLayout, MoonPhase, Starfield.
+- **Brand and chrome:** ProductLockup, CornerMarks, GridGuides, CardCaption, DitherScene, DitherBand, DitherCanvas (a field, a scene you paint or a picture), Avatar, Snippet, CopyButton, SiteHeader, AuthLayout, MoonPhase, Starfield.
 - **Patterns:** WorkspaceShell, AppHeader, Sidebar (menu rows work without a shell; `SidebarAccount` and the inset's header for a phone), SidePanel (a docked detail pane, a sheet on a phone), NavSwitcher, ResizablePanelGroup, PageHeader, SectionHeader, CollectionToolbar, BulkActions, StatePanel, StatePage with ErrorState and BackButton (a page that is only a state), ActionBar (the bar of a step), InlineConfirm (a question in place, for "End the session early?"), Countdown, SettingsSection, FilterChip, FileThumb, SuggestionCard, TruncatedText, EditableText (a title renamed in place), DropOverlay, ShimmerText (`tone="light"` for an agent at work), WorkingLight.
 - **Loading:** `Loading` with `placeholderText`, `placeholderList` and `useLoading` (see Loading states).
 - **Foundations:** `LocalTime`, `useHydrated`, `useHotkeys`, `useElementSize`, `useMediaQuery`, `ErrorBoundary`, `Announcer` with `useAnnounce`, `LabelsProvider` with `useLabels`, `useLocale` and `plural`, `ThemeProvider` with `useTheme` and `themeInitScript`, `ForeignText`, `useResolvedTokens`, and the `@fabrials/ui/export` helpers. The pure ones run on the server.
@@ -257,7 +238,7 @@ Focus is a visible 2 px outline with an offset, in Stormlight. Base UI keeps key
 
 ## Using the system in a product
 
-Import once, in this order, and set the theme and gem on the root element:
+Import once, in this order, and set the theme on the root element:
 
 ```css
 @import "@fabrials/ui/layers.css"; /* Tailwind 4 products, first: @layer theme, base, components, utilities */
@@ -269,7 +250,7 @@ Import once, in this order, and set the theme and gem on the root element:
 ```
 
 ```html
-<html class="dark" data-gem="ruby">
+<html class="dark">
 ```
 
 `layers.css` declares the layer order the styles assume, so a bundler that emits these imports in another order cannot put `base` above `components` and leave the reset winning over a control. `--fui-font-fallback` is the slot inside `--fui-font-sans`, `-display`, `-mono` and `-label` for a script Plex lacks: set it on the root where the stacks are computed (`:root { --fui-font-fallback: "IBM Plex Sans Arabic"; }`), not per component.

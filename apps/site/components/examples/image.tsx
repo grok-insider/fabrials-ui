@@ -98,7 +98,7 @@ export function Post({
       id: "late",
       title: "When it arrives late",
       description:
-        "Until the picture arrives the frame holds its place on a quiet plate. One that arrives after the view is shown comes in through a 2 px dither in four steps; a picture already in the cache just shows, and under reduced motion every picture just shows.",
+        "Until the picture arrives the frame holds its place on a quiet plate. One that arrives after the view is shown fades in briefly; a picture already in the cache just shows, and under reduced motion every picture just shows.",
       code: `<Image src={photo} alt="Orchard terraces at first light" ratio="16 / 10" />`,
       render: () => <LateArrival />,
       align: "start",

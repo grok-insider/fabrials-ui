@@ -9,7 +9,6 @@ import {
   Label,
   Meter,
   NativeSelect,
-  RadiantGlyph,
   Slider,
   StatusDot,
   ToggleGroup,
@@ -907,9 +906,6 @@ function WorkspaceSetup() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-[var(--fui-radius-md)] border border-[var(--fui-separator)] bg-[var(--fui-surface-inset)]">
-              <RadiantGlyph order="elsecaller" size={24} colored />
-            </div>
             <div className="min-w-0">
               <p className="m-0 truncate text-sm font-semibold text-foreground">
                 {name.trim() || "Untitled workspace"}

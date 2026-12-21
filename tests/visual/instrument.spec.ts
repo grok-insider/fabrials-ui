@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("corner marks and grid guides never take focus: Tab goes from control to control across the plates", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 960 });
-  await page.goto("/iframe.html?id=patterns-instrument--landing-page&viewMode=story&globals=theme:light");
+  await page.goto("/iframe.html?id=patterns-instrument--pieces-page&viewMode=story&globals=theme:light");
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
   expect(await page.locator(".fui-corner-mark").count()).toBeGreaterThan(0);
   expect(await page.locator(".fui-grid-guides").getAttribute("aria-hidden")).toBe("true");
@@ -94,18 +94,18 @@ test("the busy mark is one status with a name, eight cells and a stepped animati
   await expect(page.getByRole("button", { name: "Saving" })).toHaveAttribute("aria-busy", "true");
 });
 
-test("data-theme=system follows the operating system with no class: tokens and the dither canvas", async ({ page }) => {
+test("data-theme=system follows the operating system with no class: page background", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/iframe.html?id=patterns-instrument--landing-page&viewMode=story&globals=theme:light");
+  await page.goto("/iframe.html?id=patterns-instrument--pieces-page&viewMode=story&globals=theme:light");
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
   await page.evaluate(() => {
     document.documentElement.classList.remove("dark");
     document.documentElement.dataset.theme = "system";
   });
   const background = () => page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--background").trim());
-  expect(await background()).toBe("oklch(0.139 0.006 262)");
+  expect(await background()).toBe("oklch(0.115 0 0)");
   await page.emulateMedia({ colorScheme: "light" });
-  expect(await background()).toBe("oklch(0.975 0.004 250)");
+  expect(await background()).toBe("oklch(0.988 0 0)");
 });
 
 test("a non-modal sheet says so on its popup, and a modal one does not", async ({ page }) => {

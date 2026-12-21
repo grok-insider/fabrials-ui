@@ -1,36 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Pause, Play, RefreshCw, SkipForward, Sparkles } from "lucide-react";
 import {
   Badge,
   Button,
-  CardCaption,
-  Checkbox,
-  DitherCanvas,
-  DitherGem,
-  FabrialsGem,
   Label,
   Loading,
   NumberTicker,
   Progress,
-  RADIANT_ORDERS,
-  RADIANT_ORDER_MAP,
-  RadiantGlyph,
   Readout,
-  ScrambleText,
   Slider,
   Stat,
-  StatGroup,
   StatusDot,
   Switch,
   ToggleGroup,
   ToggleGroupItem,
   WorkingLight,
-  type DitherFieldFactory,
-  type RadiantOrder,
 } from "@fabrials/ui";
-import { gemField, gemRamp, STORM_RAMP, stormBandField, stormField } from "@fabrials/ui/dither";
+import { ORCHARD } from "@/components/examples/fixtures";
 import {
   AgentThinking,
   ChatMessage,
@@ -89,7 +77,7 @@ const WORKFLOWS: Record<
         toolOutput: { baselineMs: 284, spikeMs: 642, affectedRoute: "/v1/responses" },
         durationMs: 180,
         addedTokens: 14_200,
-        source: "https://ui.fabrials.com/docs/stat-group",
+        source: "https://ui.fabrials.com/docs/stat",
         streamChunk: "P95 latency jumped from 284 ms to 642 ms at 14:12 UTC on `/v1/responses`. ",
       },
       {
@@ -145,7 +133,7 @@ const WORKFLOWS: Record<
     ],
   },
   migration: {
-    name: "0.12 token migration",
+    name: "0.13 token migration",
     prompt: "Check our surface tokens for legacy #161a21 literals and prepare a clean OKLCH migration patch.",
     steps: [
       {
@@ -165,17 +153,17 @@ const WORKFLOWS: Record<
       },
       {
         id: "m2",
-        title: "Map tokens to Deep Stormwall",
+        title: "Match colours to surface roles",
         detail: "Matching surface, inset and separator roles",
         meta: "190 ms",
         activity: "thinking",
-        thinkingLabel: "Mapping surfaces to 0.12 semantic tokens",
+        thinkingLabel: "Mapping surfaces to 0.13 semantic tokens",
         toolName: "resolve_token_map",
-        toolInput: { targetVersion: "0.12.0" },
+        toolInput: { targetVersion: "0.13.0" },
         toolOutput: { mapped: 6, contrastVerified: "WCAG AA (light + dark)" },
         durationMs: 190,
         addedTokens: 21_500,
-        source: "https://ui.fabrials.com/docs/tokens",
+        source: "https://ui.fabrials.com/docs/design#colour",
         streamChunk: "All 6 map cleanly to `--background`, `--card`, and `--fui-surface-inset` with AA contrast in both themes. ",
       },
       {
@@ -248,19 +236,14 @@ export function AgentWorkbenchDemo() {
   const [stepIndex, setStepIndex] = useState(1);
   const [autoRun, setAutoRun] = useState(true);
   const [extraContext, setExtraContext] = useState(0);
-  const [genEffect, setGenEffect] = useState<"ripple" | "refine" | "scan">("refine");
-  const [genStatus, setGenStatus] = useState<"generating" | "done">("generating");
+  const [genEffect, setGenEffect] = useState<"plain" | "ripple" | "refine" | "scan">("plain");
+  const [genStatus, setGenStatus] = useState<"generating" | "done">("done");
   const [pickedFollowUp, setPickedFollowUp] = useState<string | null>(null);
 
   const workflow = WORKFLOWS[workflowKey];
   const totalSteps = workflow.steps.length;
   const finished = stepIndex >= totalSteps;
   const activeStep = workflow.steps[Math.min(stepIndex, totalSteps - 1)]!;
-  const previewField = useCallback<DitherFieldFactory>(
-    (_theme, size) => stormField(size.width / Math.max(1, size.height), 1, { front: [0.05, 0.55] }),
-    [],
-  );
-
   useEffect(() => {
     if (!autoRun || finished) return;
     const timer = window.setTimeout(() => {
@@ -450,7 +433,7 @@ export function AgentWorkbenchDemo() {
 
           <div className="pg-well">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="pg-section-label">GenerationFrame · working-light material</span>
+              <span className="pg-section-label">Image generation</span>
               <div className="flex items-center gap-2">
                 <ToggleGroup
                   aria-label="Generation effect"
@@ -458,11 +441,12 @@ export function AgentWorkbenchDemo() {
                   value={[genEffect]}
                   onValueChange={(next) => {
                     if (next[0]) {
-                      setGenEffect(next[0] as "ripple" | "refine" | "scan");
+                      setGenEffect(next[0] as typeof genEffect);
                       setGenStatus("generating");
                     }
                   }}
                 >
+                  <ToggleGroupItem value="plain">Plain</ToggleGroupItem>
                   <ToggleGroupItem value="ripple">Ripple</ToggleGroupItem>
                   <ToggleGroupItem value="refine">Refine</ToggleGroupItem>
                   <ToggleGroupItem value="scan">Scan</ToggleGroupItem>
@@ -479,24 +463,11 @@ export function AgentWorkbenchDemo() {
             </div>
             <GenerationFrame
               status={genStatus}
-              effect={genEffect}
-              kind="image"
-              aspectRatio="16 / 9"
-              alt="Synthetic Highstorm architectural render"
-              label={genStatus === "generating" ? `Rendering ${genEffect} pass` : "Render complete"}
-              caption="Ordered 8×8 Bayer stormlight study · working light settles on completion"
-            >
-              <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-background p-4">
-                <DitherCanvas ramp={STORM_RAMP} order="ramp" cell={3} field={previewField} />
-                <div className="relative z-10 flex items-center gap-3 rounded-lg border bg-card/90 px-4 py-2.5 shadow-xs">
-                  <RadiantGlyph order="elsecaller" size={28} colored />
-                  <div className="grid gap-0.5">
-                    <span className="text-sm font-medium text-foreground">Render complete</span>
-                    <span className="font-mono text-[11px] text-muted-foreground">8×8 Bayer · Deep Stormwall</span>
-                  </div>
-                </div>
-              </div>
-            </GenerationFrame>
+              effect={genEffect === "plain" ? undefined : genEffect}
+              aspectRatio="16 / 10"
+              alt="Orchard terraces at sunset"
+              src={genStatus === "done" ? ORCHARD : undefined}
+            />
           </div>
         </div>
       </div>
@@ -504,244 +475,45 @@ export function AgentWorkbenchDemo() {
   );
 }
 
-type FieldKind = "storm" | "gem" | "band";
-
 export function InstrumentLabDemo() {
-  const [order, setOrder] = useState<RadiantOrder>("elsecaller");
-  const [fieldKind, setFieldKind] = useState<FieldKind>("storm");
-  const [cell, setCell] = useState(3);
-  const [stars, setStars] = useState(true);
-  const [useStormRamp, setUseStormRamp] = useState(false);
-  const [revealKey, setRevealKey] = useState(0);
-  const [skeletonMode, setSkeletonMode] = useState(false);
-  const [compactDensity, setCompactDensity] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [quota, setQuota] = useState(68);
-  const [readoutStep, setReadoutStep] = useState(0);
-  const [strictMotion, setStrictMotion] = useState(true);
-
-  const meta = RADIANT_ORDER_MAP[order];
-  const ramp = useMemo(() => (useStormRamp ? STORM_RAMP : gemRamp(meta.gem)), [meta.gem, useStormRamp]);
-
-  const field = useCallback<DitherFieldFactory>(
-    (_theme, size, progress) => {
-      const aspect = size.width / Math.max(1, size.height);
-      if (fieldKind === "gem") return gemField(size.width, size.height, progress, 0.44);
-      if (fieldKind === "band") return stormBandField(aspect, meta.number * 11);
-      return stormField(aspect, progress, { front: [0.06, 0.58], seed: meta.number * 7 });
-    },
-    [fieldKind, meta.number],
-  );
-
-  const readouts = [
-    `SYNC 14:32:08 UTC · ${meta.gem.toUpperCase()}`,
-    `BAYER 8×8 · CELL ${cell}PX · ORDER 0${meta.number}`,
-    `QUOTA ${quota}% · ${meta.surges[0].toUpperCase()}`,
-  ];
+  const nearLimit = quota > 85;
 
   return (
-    <div className="grid gap-5" data-density={compactDensity ? "compact" : undefined}>
-      <div className="pg-toolbar">
-        <div className="pg-toolbar-group">
-          <Label className="fui-choice">
-            <Switch checked={skeletonMode} onCheckedChange={setSkeletonMode} />
-            <span>First-load skeleton mode</span>
-          </Label>
-          <Label className="fui-choice">
-            <Switch checked={compactDensity} onCheckedChange={setCompactDensity} />
-            <span>Compact density (32 px)</span>
-          </Label>
-        </div>
-
-        <div className="pg-toolbar-group">
-          <Button size="sm" variant="outline" onClick={() => setReadoutStep((n) => (n + 1) % readouts.length)}>
-            Cycle readout
-          </Button>
-          <Button size="sm" variant="accent" onClick={() => setRevealKey((k) => k + 1)}>
-            <RefreshCw />
-            Replay dither reveal
-          </Button>
-        </div>
+    <div className="pg-split pg-display-settings" data-density={compact ? "compact" : undefined}>
+      <div className="pg-column">
+        <Label className="fui-choice">
+          <Switch checked={loading} onCheckedChange={setLoading} />
+          <span>Show loading state</span>
+        </Label>
+        <Label className="fui-choice">
+          <Switch checked={compact} onCheckedChange={setCompact} />
+          <span>Compact controls</span>
+        </Label>
+        <Slider
+          label="Monthly quota used"
+          unit="%"
+          min={0}
+          max={100}
+          value={quota}
+          onValueChange={(value) => {
+            if (typeof value === "number") setQuota(value);
+          }}
+          showValue
+        />
       </div>
-
-      <div className="pg-split">
-        <div className="pg-column">
-          <div className="pg-dither-stage">
-            <DitherCanvas
-              key={`${order}-${fieldKind}-${revealKey}`}
-              ramp={ramp}
-              order="ramp"
-              cell={cell}
-              reveal={700}
-              field={field}
-              stars={stars ? { density: 1.8, reach: 0.72, seed: meta.number * 13 } : undefined}
-              paintKey={`${order}-${fieldKind}-${cell}-${useStormRamp}-${stars}`}
-            />
-
-            <div className="pg-dither-overlay">
-              <RadiantGlyph order={order} size={40} colored title={`${meta.name} glyph`} />
-              <div className="grid gap-0.5">
-                <div className="flex items-center gap-2">
-                  <strong className="text-sm text-foreground">{meta.plural}</strong>
-                  <Badge size="sm">{meta.gem}</Badge>
-                </div>
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  <ScrambleText>{`${meta.surges[0]} & ${meta.surges[1]} · Herald ${meta.herald}`}</ScrambleText>
-                </span>
-              </div>
-              <div className="flex items-center gap-2 border-s pl-3">
-                <DitherGem gem={meta.gem} size={24} />
-                <FabrialsGem gem={meta.gem} size={22} />
-              </div>
-            </div>
+      <Loading when={loading} label="Loading quota">
+        <div className="pg-well">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <StatusDot tone={nearLimit ? "warning" : "success"} label={quota === 100 ? "Limit reached" : nearLimit ? "Approaching limit" : "Within limits"} />
+            <Readout value={`${100 - quota}% left`} />
           </div>
-
-          <div className="pg-well">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="pg-section-label">Choose a Knights Radiant order &amp; polestone</span>
-              <Readout value={readouts[readoutStep]!} />
-            </div>
-
-            <div className="pg-polestone-grid" role="group" aria-label="Knights Radiant orders">
-              {RADIANT_ORDERS.map((item) => (
-                <button
-                  key={item.order}
-                  type="button"
-                  className="pg-polestone-btn"
-                  aria-pressed={item.order === order}
-                  onClick={() => setOrder(item.order)}
-                >
-                  <RadiantGlyph order={item.order} size={18} colored />
-                  <span>{item.name}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="grid gap-4 border-t pt-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <span className="pg-section-label">Dither field</span>
-                <ToggleGroup
-                  aria-label="Dither field mode"
-                  size="sm"
-                  value={[fieldKind]}
-                  onValueChange={(next) => {
-                    if (next[0]) setFieldKind(next[0] as FieldKind);
-                  }}
-                >
-                  <ToggleGroupItem value="storm">Highstorm</ToggleGroupItem>
-                  <ToggleGroupItem value="gem">Cut gem</ToggleGroupItem>
-                  <ToggleGroupItem value="band">Cloud band</ToggleGroupItem>
-                </ToggleGroup>
-              </div>
-
-              <div className="grid gap-2">
-                <Slider
-                  label="Dot cell"
-                  unit="px"
-                  min={2}
-                  max={5}
-                  step={1}
-                  value={cell}
-                  onValueChange={(v) => {
-                    if (typeof v === "number") setCell(v);
-                  }}
-                  showValue
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <Label className="fui-choice">
-                <Checkbox checked={stars} onCheckedChange={(v) => setStars(Boolean(v))} />
-                <span>Dark-mode starfield</span>
-              </Label>
-              <Label className="fui-choice">
-                <Checkbox checked={useStormRamp} onCheckedChange={(v) => setUseStormRamp(Boolean(v))} />
-                <span>Use STORM_RAMP instead of polestone ramp</span>
-              </Label>
-            </div>
-          </div>
+          <Stat label="Requests used" value={<NumberTicker value={quota * 1000} locale="en" />} hint="of 100,000 this month" />
+          <Progress label="Quota used" value={quota} tone={nearLimit ? "warning" : "info"} showValue />
         </div>
-
-        <div className="pg-column">
-          <Loading when={skeletonMode} label="Loading instrument telemetry">
-            <div className="pg-column">
-              <StatGroup>
-                <Stat
-                  label="Throughput"
-                  value={<NumberTicker value={184_200 + quota * 1_420} locale="en" />}
-                  delta={`+${(quota / 8).toFixed(1)}%`}
-                  trend="up"
-                />
-                <Stat
-                  label="Buffer headroom"
-                  value={`${quota}%`}
-                  meter={{ value: quota, max: 100, label: `${quota}% of rate ceiling` }}
-                />
-              </StatGroup>
-
-              <div className="pg-well">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <StatusDot tone={quota > 85 ? "warning" : "success"} pulse label={quota > 85 ? "Approaching ceiling" : "Calibrated & live"} />
-                  <Badge tone="info" dot size="sm">
-                    Stormlight interaction
-                  </Badge>
-                </div>
-
-                <Slider
-                  label="Instrument load"
-                  unit="%"
-                  min={15}
-                  max={98}
-                  step={1}
-                  value={quota}
-                  onValueChange={(v) => {
-                    if (typeof v === "number") setQuota(v);
-                  }}
-                  showValue
-                />
-
-                <Progress
-                  label="Pipeline stages"
-                  value={quota}
-                  steps={6}
-                  tone={quota > 85 ? "warning" : "info"}
-                  hint="Segmented progress inks discrete cells in order"
-                />
-
-                <div className="flex flex-wrap items-center gap-4 pt-1">
-                  <Progress variant="ring" size="lg" value={quota} label="Sync ring" showValue tone="info" />
-                  <div className="min-w-0 flex-1">
-                    <Progress variant="scan" label="Live index scan" hint="Working light sweeps until a total arrives" />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-                  <Button size="sm">Primary ink</Button>
-                  <Button size="sm" variant="accent">
-                    Stormlight accent
-                  </Button>
-                  <Button size="sm" variant="outline">
-                    Outline plate
-                  </Button>
-                  <Button size="sm" variant="destructive">
-                    Revoke
-                  </Button>
-                </div>
-
-                <Label className="fui-choice">
-                  <Checkbox checked={strictMotion} onCheckedChange={(v) => setStrictMotion(Boolean(v))} />
-                  <span>Respect prefers-reduced-motion</span>
-                </Label>
-              </div>
-            </div>
-          </Loading>
-
-          <CardCaption>
-            <span>Flip “First-load skeleton mode” above to verify zero layout shift</span>
-            <span>@fabrials/ui 0.12</span>
-          </CardCaption>
-        </div>
-      </div>
+      </Loading>
     </div>
   );
 }

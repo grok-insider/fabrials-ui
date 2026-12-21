@@ -25,7 +25,6 @@ import {
   CornerMarks,
   DitherBand,
   DitherCanvas,
-  DitherGem,
   DitherScene,
   FilterChip,
   GridGuides,
@@ -33,7 +32,6 @@ import {
   Kbd,
   PasswordInput,
   ProductLockup,
-  RadiantGlyph,
   SearchInput,
   Slider,
   Switch,
@@ -42,7 +40,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@fabrials/ui";
-import { STORM_RAMP, gemField } from "@fabrials/ui/dither";
+import { STORM_RAMP } from "@fabrials/ui/dither";
 
 const NOOP = () => {};
 
@@ -54,15 +52,6 @@ export const brandAndControlsSpecimens: Record<string, () => ReactNode> = {
         Fig. 01 · Plate
       </div>
     </CornerMarks>
-  ),
-
-  "dither-gem": () => (
-    <div className="flex items-center gap-4">
-      <DitherGem gem="stormlight" size={28} />
-      <DitherGem gem="zircon" size={34} />
-      <DitherGem gem="ruby" size={28} />
-      <DitherGem gem="emerald" size={24} />
-    </div>
   ),
 
   "dither-band": () => (
@@ -82,19 +71,10 @@ export const brandAndControlsSpecimens: Record<string, () => ReactNode> = {
     <div className="relative isolate h-24 w-full max-w-[14rem] overflow-hidden rounded-lg bg-card [--fui-dither-bg:var(--card)]">
       <DitherCanvas
         ramp={STORM_RAMP}
-        field={(_theme, { width, height }) => gemField(width, height)}
+        field={() => (x, y) => (x + y) / 2}
         cell={3}
         paintKey={1}
       />
-    </div>
-  ),
-
-  "radiant-glyph": () => (
-    <div className="flex items-center gap-3.5">
-      <RadiantGlyph order="windrunner" size={32} colored />
-      <RadiantGlyph order="elsecaller" size={36} colored />
-      <RadiantGlyph order="lightweaver" size={32} colored />
-      <RadiantGlyph order="bondsmith" size={28} colored />
     </div>
   ),
 
@@ -102,12 +82,12 @@ export const brandAndControlsSpecimens: Record<string, () => ReactNode> = {
     <div className="relative h-24 w-full max-w-[14rem] overflow-hidden rounded-lg bg-card">
       <GridGuides columns={6} />
       <div className="relative z-10 flex h-full items-end p-2.5 font-mono text-[11px] text-muted-foreground">
-        12-column canvas
+        6-column canvas
       </div>
     </div>
   ),
 
-  "product-lockup": () => <ProductLockup product="Spanreed" gem="ruby" size="sm" />,
+  "product-lockup": () => <ProductLockup product="Spanreed" size="sm" />,
 
   /* ------------------------------------------------------------- Controls */
   button: () => (

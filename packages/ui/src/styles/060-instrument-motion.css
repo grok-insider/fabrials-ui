@@ -89,25 +89,6 @@
     }
   }
 
-  /* Data and images arriving: the dither as a dissolve, in four 2 px steps (TR, then the checkerboard, then three quarters). */
-  @keyframes fui-dither-in {
-    0% {
-      mask-image: linear-gradient(transparent, transparent);
-    }
-    25% {
-      mask-image: conic-gradient(var(--foreground) 0 25%, transparent 0);
-    }
-    50% {
-      mask-image: conic-gradient(var(--foreground) 0 25%, transparent 0 50%, var(--foreground) 0 75%, transparent 0);
-    }
-    75% {
-      mask-image: conic-gradient(var(--foreground) 0 75%, transparent 0);
-    }
-    100% {
-      mask-image: linear-gradient(var(--foreground), var(--foreground));
-    }
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     @keyframes fui-pixel {
       0%,
@@ -264,9 +245,13 @@
       transition: transform var(--fui-duration-slow) var(--fui-ease);
     }
 
+    @keyframes fui-media-in {
+      from {
+        opacity: 0;
+      }
+    }
     [data-fui-reveal="in"] {
-      mask-size: 4px 4px;
-      animation: fui-dither-in var(--fui-duration-slow) steps(1, end) both;
+      animation: fui-media-in var(--fui-duration-fast) var(--fui-ease-out);
     }
   }
 }

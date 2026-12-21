@@ -87,7 +87,6 @@ import {
   DitherCanvas,
   CornerMarks,
   Readout,
-  DitherGem,
   DitherScene,
   GridGuides,
   File,
@@ -113,8 +112,6 @@ import {
   placeholderList,
   placeholderText,
   ProductLockup,
-  RADIANT_ORDERS,
-  RadiantGlyph,
   RadioGroup,
   RadioGroupItem,
   RelativeTime,
@@ -130,7 +127,6 @@ import {
   TimelineItem,
   ToggleGroup,
   ToggleGroupItem,
-  type GemName,
   type ThemePreference,
 } from "@fabrials/ui";
 import { fbm } from "@fabrials/ui/dither";
@@ -141,20 +137,6 @@ import { Frame } from "@/components/demo-frame";
  * their own width, so a lone trigger or group is not stretched across the stage.
  */
 
-const GEMS: [GemName, string][] = [
-  ["sapphire", "Windrunner · Syl"],
-  ["smokestone", "Skybreaker · News"],
-  ["ruby", "Dustbringer · Spanreed"],
-  ["diamond", "Edgedancer · Wyndle"],
-  ["emerald", "Truthwatcher · X Tracker"],
-  ["garnet", "Lightweaver · Lightweave"],
-  ["zircon", "Elsecaller · Fabrials UI"],
-  ["amethyst", "Willshaper · ai.fabrials.com"],
-  ["topaz", "Stoneward · Foundation"],
-  ["heliodor", "Bondsmith · fabrials.com"],
-];
-
-// Fixed "now" so server and client render the same relative times.
 const NOW = Date.UTC(2026, 8, 27, 12, 0, 0);
 const ago = (minutes: number) => new Date(NOW - minutes * 60_000);
 
@@ -461,7 +443,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
     </div>
   ),
   "dither-band": () => (
-    <div className="w-full overflow-hidden rounded-(--fui-radius-lg) border bg-card [--fui-dither-bg:var(--card)]">
+    <div className="w-full overflow-hidden rounded-(--fui-radius-plate) bg-card [--fui-dither-bg:var(--card)]">
       <DitherBand />
       <div className="grid gap-1 p-4">
         <p className="font-display text-2xl font-semibold">Usage AI</p>
@@ -489,40 +471,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
       </div>
     </div>
   ),
-  "dither-gem": () => (
-    <Frame>
-      <div className="flex flex-wrap items-center gap-8">
-        <DitherGem gem="zircon" size={96} reveal={1200} />
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 md:grid-cols-5">
-          {GEMS.map(([gem, product]) => (
-            <li key={gem} className="flex items-center gap-2.5">
-              <DitherGem gem={gem} size={20} />
-              <span>
-                {product}
-                <span className="block text-xs text-muted-foreground capitalize">{gem}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Frame>
-  ),
-  "radiant-glyph": () => (
-    <Frame width="wide">
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {RADIANT_ORDERS.map((item) => (
-          <li
-            key={item.order}
-            className="flex flex-col items-center gap-2 rounded-(--fui-radius-md) border bg-card p-3 text-center"
-          >
-            <RadiantGlyph order={item.order} size={36} colored title={`${item.name} glyph`} />
-            <span className="text-xs font-medium text-foreground">{item.name}</span>
-            <span className="font-mono text-[11px] capitalize text-muted-foreground">{item.gem}</span>
-          </li>
-        ))}
-      </ul>
-    </Frame>
-  ),
   "dither-canvas": () => (
     <div className="relative isolate h-56 w-full overflow-hidden rounded-(--fui-radius-lg) border bg-background">
       <DitherCanvas
@@ -544,9 +492,9 @@ export const moreDemos: Record<string, () => ReactNode> = {
   "product-lockup": () => (
     <Frame width="fit">
       <div className="flex flex-wrap items-center gap-8">
-        <ProductLockup product="Spanreed" gem="ruby" size="lg" tagline="Usage and cost" />
-        <ProductLockup product="Syl" gem="sapphire" />
-        <ProductLockup product="Fabrials UI" gem="zircon" size="sm" />
+        <ProductLockup product="Spanreed" size="lg" tagline="Usage and cost" />
+        <ProductLockup product="Syl" />
+        <ProductLockup product="Fabrials UI" size="sm" />
       </div>
     </Frame>
   ),
@@ -650,7 +598,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
         <AppHeader
           brand={
             <AppHeaderBrand href="#app-header">
-              <ProductLockup product="Open Email" gem="emerald" />
+              <ProductLockup product="Open Email" />
             </AppHeaderBrand>
           }
           navigation={
@@ -980,7 +928,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
     <div className="w-full overflow-hidden rounded-(--fui-radius-lg) border">
       <SiteHeader
         sticky={false}
-        brand={<ProductLockup product="Fabrials" gem="heliodor" size="sm" />}
+        brand={<ProductLockup product="Fabrials" size="sm" />}
         navigation={
           <>
             <a href="#preview">Products</a>
@@ -995,12 +943,11 @@ export const moreDemos: Record<string, () => ReactNode> = {
     </div>
   ),
   "auth-layout": () => (
-    <div className="w-full overflow-hidden rounded-(--fui-radius-lg) border [&_.fui-auth]:min-h-[30rem]">
+    <div className="w-full overflow-hidden [&_.fui-auth]:min-h-[30rem]">
       <AuthLayout
-        brand={<ProductLockup product="Fabrials" gem="stormlight" />}
+        brand={<ProductLockup product="Fabrials" />}
         title="Sign in"
         description="One account for fabrials.com, ai.fabrials.com and the admin console."
-        aside={<DitherScene variant="full" reveal={0} />}
         footer="We read your X handle and avatar, nothing else."
         actions={<Button variant="ghost" size="sm">English</Button>}
         headingLevel={2}

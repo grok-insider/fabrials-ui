@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, expect, it } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { HeroInstrument } from "@/components/landing/hero-instrument";
-import { OrdersShowcase } from "@/components/landing/orders-showcase";
+import { ComponentPreview } from "@/components/landing/component-preview";
+import { PlaygroundGallery } from "@/components/playground-gallery";
+import { InstrumentLabDemo } from "@/components/playground/showcase-demos";
 
 beforeAll(() => {
   if (typeof globalThis.ResizeObserver === "undefined") {
@@ -17,10 +18,32 @@ beforeAll(() => {
 
 afterEach(cleanup);
 
-it("switches surfaces and reporting windows in the hero specimen", async () => {
+it("opens display settings and keeps the selected quota through a loading cycle", async () => {
   const user = userEvent.setup();
-  render(<HeroInstrument />);
+  render(
+    <PlaygroundGallery>
+      <section id="agent-workbench" />
+      <section id="instrument-lab"><InstrumentLabDemo /></section>
+    </PlaygroundGallery>,
+  );
+  await user.click(screen.getByRole("link", { name: /Display settings/ }));
+  const quota = screen.getByRole("slider", { name: "Monthly quota used" });
+  quota.focus();
+  await user.keyboard("{End}");
+  expect(screen.getByText("Limit reached")).toBeTruthy();
+  const loading = screen.getByRole("switch", { name: "Show loading state" });
+  await user.click(loading);
+  expect(screen.getByText("Loading quota")).toBeTruthy();
+  await user.click(loading);
+  expect(screen.getByText("0% left")).toBeTruthy();
+});
 
+it("opens on controls and switches between reporting windows and agent activity", async () => {
+  const user = userEvent.setup();
+  render(<ComponentPreview />);
+  expect(screen.getByText("Rate limits")).toBeTruthy();
+
+  await user.click(screen.getByRole("button", { name: "Console" }));
   expect(screen.getByText("Usage telemetry")).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "30d" }));
   expect(screen.getByText("86%")).toBeTruthy();
@@ -31,20 +54,8 @@ it("switches surfaces and reporting windows in the hero specimen", async () => {
   expect(screen.getByText(/Completed analysis/)).toBeTruthy();
 
   await user.click(screen.getByRole("button", { name: "Controls" }));
-  expect(screen.getByText("Material & tactile controls")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Deploy" })).toBeTruthy();
-});
-
-it("lists all ten canonical Knights Radiant orders and updates the specimen plate", async () => {
-  const user = userEvent.setup();
-  render(<OrdersShowcase />);
-
-  const list = screen.getByRole("list", { name: "Ten Orders of the Knights Radiant" });
-  expect(within(list).getAllByRole("button")).toHaveLength(10);
-  expect(screen.getByRole("heading", { name: "Windrunners" })).toBeTruthy();
-
-  await user.click(within(list).getByRole("button", { name: /Bondsmiths/ }));
-  expect(screen.getByRole("heading", { name: "Bondsmiths" })).toBeTruthy();
-  expect(screen.getByText('<RadiantGlyph order="bondsmith" size={24} colored />')).toBeTruthy();
-  expect(screen.getByRole("img", { name: "Bondsmith order glyph" })).toBeTruthy();
+  expect(screen.getByText("Rate limits")).toBeTruthy();
+  const audit = screen.getByRole("switch", { name: "Stream audit trail" });
+  await user.click(audit);
+  expect(audit.getAttribute("aria-checked")).toBe("false");
 });

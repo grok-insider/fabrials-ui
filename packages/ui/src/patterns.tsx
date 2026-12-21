@@ -479,7 +479,7 @@ export function AuthLayout({
   actions?: ReactNode;
   /**
    * Where the card sits in its column. `auto` (default) follows DESIGN.md: with an `aside` the card anchors to the inline start
-   * of its column, next to the storm (from 1024 px; below it the aside is gone and the card centres), without one it centres.
+   * of its column, next to the supporting content (from 1024 px; below it the aside is gone and the card centres), without one it centres.
    * `start` anchors it at every width, `center` centres it even beside an aside.
    */
   align?: "auto" | "start" | "center";

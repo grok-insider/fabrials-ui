@@ -471,8 +471,8 @@ const labelTones = [
   { name: "Receipts", tone: "var(--chart-1)" },
   { name: "Travel", tone: "var(--chart-2)" },
   { name: "Family", tone: "var(--chart-3)" },
-  { name: "Ruby", tone: "var(--gem-ruby)" },
-  { name: "Amethyst", tone: "var(--gem-amethyst)" },
+  { name: "Red", tone: "var(--chart-4)" },
+  { name: "Purple", tone: "var(--chart-5)" },
 ] as const;
 
 function TagsPage() {
@@ -528,7 +528,7 @@ function TagsPage() {
           <Badge render={<button type="button" />} variant="solid" tone="info">New</Badge>
         </div>
       </Block>
-      <Block title="--fui-badge-solid on a neutral tag" description="The tint, the hairline and the round dot follow the property; the ink stays neutral so the name reads on any colour.">
+      <Block title="--fui-badge-solid on a neutral tag" description="The marker follows the data colour. The text stays neutral.">
         <div className="catalogue-row">
           {labelTones.map(({ name, tone }) => (
             <Badge key={name} dot style={{ "--fui-badge-solid": tone } as React.CSSProperties}>{name}</Badge>
