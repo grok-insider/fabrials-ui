@@ -111,7 +111,7 @@ test("a Stat says how many digits wide its figure is, so a group can fit it to i
 });
 
 test("a tile has one face for the figure and its unit, and three sizes", () => {
-  assert.deepEqual(declared(styles, ".fui-stat-unit"), { "font-size": "0.5em" });
+  assert.deepEqual(declared(styles, ".fui-stat-unit"), { "font-size": "max(0.5em, var(--fui-text-xs))" });
   assert.equal(declared(styles, ".fui-stat-label")["font-size"], "var(--fui-text-label)");
   assert.equal(declared(styles, ".fui-stat-meta")["font-size"], "var(--fui-text-xs)");
   assert.equal(root["--fui-text-label"], root["--fui-text-xs"]);

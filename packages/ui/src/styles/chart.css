@@ -221,8 +221,9 @@
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
+  /* Half the figure, and no smaller than the other words of the tile. */
   .fui-stat-unit {
-    font-size: 0.5em;
+    font-size: max(0.5em, var(--fui-text-xs));
   }
   .fui-stat-skeleton {
     width: min(100%, 4em);
