@@ -22,7 +22,7 @@ for (const [kind, line] of [["page", 36], ["section", 24]] as const) {
       expect(end.cy, name).toBeCloseTo(title.cy, 0);
       expect(end.right, name).toBeCloseTo((await box(header)).right, 0);
       // A header of one line is as high as that line, whatever stands at its end.
-      if (!(await header.locator(".fui-description, .fui-page-breadcrumb").count())) expect((await box(header)).height, name).toBe(line);
+      if (!(await header.locator(".fui-description, .fui-page-breadcrumb, .fui-eyebrow").count())) expect((await box(header)).height, name).toBe(line);
     }
   });
 }

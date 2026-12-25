@@ -226,10 +226,10 @@ test("PageHeader: the way back is a slot of its own over the title, and a header
     renderToStaticMarkup(<PageHeader breadcrumb={<nav>Machines</nav>} title="studio-01" description="d" actions={<i>a</i>} />),
     '<header class="fui-page-header"><div class="fui-page-breadcrumb"><nav>Machines</nav></div><div class="fui-page-heading"><h1 class="fui-page-title">studio-01</h1><p class="fui-description">d</p></div><div class="fui-actions"><i>a</i></div></header>',
   );
-  // eyebrow is on its way out, and until then it draws what it drew.
+  // eyebrow is on its way out. Until then it is over the title like the way back, so the actions are on the title's line with it too.
   assert.equal(
     renderToStaticMarkup(<PageHeader eyebrow="September" title="Usage" />),
-    '<header class="fui-page-header"><div class="fui-page-heading"><div class="fui-eyebrow">September</div><h1 class="fui-page-title">Usage</h1></div></header>',
+    '<header class="fui-page-header"><div class="fui-eyebrow">September</div><div class="fui-page-heading"><h1 class="fui-page-title">Usage</h1></div></header>',
   );
 });
 

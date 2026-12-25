@@ -143,7 +143,8 @@
     min-block-size: var(--fui-header-control);
     margin-block: calc(-1 * var(--fui-header-lift));
   }
-  .fui-page-breadcrumb {
+  .fui-page-breadcrumb,
+  .fui-page-header > .fui-eyebrow {
     flex: 1 0 100%;
     min-inline-size: 0;
     margin-block-end: calc(var(--fui-space-1) - var(--fui-space-4) - var(--fui-header-lift));

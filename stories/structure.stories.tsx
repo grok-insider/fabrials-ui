@@ -708,6 +708,7 @@ function PageHeaders() {
       <PageHeader title="Machines" actions={<Button size="sm" variant="outline">Add machine</Button>} headingLevel={3} />
       <PageHeader title="Monthly report for the whole procurement group" description="Every account that spent something this month, with what each model cost." headingLevel={3} />
       <PageHeader title="Usage" actions={<span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>Updated at 09:41</span>} headingLevel={3} />
+      <PageHeader eyebrow="Archive" title="Reports of 2025" actions={<Button size="sm" variant="outline">Download</Button>} headingLevel={3} />
     </>
   );
 }

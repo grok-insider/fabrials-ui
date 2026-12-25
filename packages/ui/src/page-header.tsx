@@ -40,8 +40,8 @@ export function PageHeader({
   return (
     <header className={classes("fui-page-header", className)}>
       {breadcrumb ? <div className="fui-page-breadcrumb">{breadcrumb}</div> : null}
+      {eyebrow && <div className="fui-eyebrow">{eyebrow}</div>}
       <div className="fui-page-heading">
-        {eyebrow && <div className="fui-eyebrow">{eyebrow}</div>}
         <Heading {...headingProps} ref={headingRef} className="fui-page-title">
           {title}
         </Heading>
