@@ -192,6 +192,8 @@ On a phone Enter writes a line in both from now on, and the arrow sends. `submit
   | Sources | `useCitation`, the type `CitationHandlers` | Nobody outside `citations.tsx` |
   | Code | `codeFilename`, which is *code*'s | Unit tests (`ai-chat-content`, `server-safe`, `client-boundaries`), the catalogue |
 
+  Only the index would lose them. The package itself reads them from their own modules, `formatPercent` for the context meter and the history of an account too, and `sourcePath` for the steps of a search.
+
   These stay: `AttachmentsError`, `hostnameFromUrl`, `sourceLabel`, `SourceFavicon`, `useLinkPreview`, `insertDictation`, `searchPhase` and every type of labels.
 - **`Toggle variant="plain"`** has no user left in the library: `ComposerToggle` was the one. An example (`apps/site/components/examples/controls-012.tsx`) and a line of `tests/unit/controls-012.test.tsx` draw it.
 - **`CodeBlock` still has its edge**, beside tables and callouts that have none. It is *code*'s.
