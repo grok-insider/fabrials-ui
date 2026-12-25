@@ -480,7 +480,7 @@ export type ColorRampProps = Omit<ComponentProps<"div">, "children"> & {
 
 /**
  * The colours of a map or a heat map, read from one end to the other: the lowest value, a bar painted in steps sampled from
- * `stops`, the highest, and any ticks between. The bar itself is decoration to a screen reader, which hears "from 0 to 100".
+ * `stops`, the highest, and any ticks between. In their place a screen reader hears "from 0 to 100".
  */
 export function ColorRamp({ min, max, stops, steps = 10, marks, label, format, labels: ownLabels, locale: ownLocale, className, ...props }: ColorRampProps) {
   const labels = useLabels("colorRamp", COLOR_RAMP_LABELS, ownLabels);
@@ -491,16 +491,16 @@ export function ColorRamp({ min, max, stops, steps = 10, marks, label, format, l
   return (
     <div className={classes("fui-color-ramp", className)} data-slot="color-ramp" {...props}>
       {label ? <span className="fui-color-ramp-label">{label}</span> : null}
-      <div className="fui-color-ramp-scale">
+      <div aria-hidden="true" className="fui-color-ramp-scale">
         <span className="fui-color-ramp-end">{write(min)}</span>
-        <span aria-hidden="true" className="fui-color-ramp-bar" data-cells={cells.length}>
+        <span className="fui-color-ramp-bar" data-cells={cells.length}>
           {cells.map((paint, index) => (
             <span key={index} style={{ background: paint }} />
           ))}
         </span>
         <span className="fui-color-ramp-end">{write(max)}</span>
         {marks?.length ? (
-          <span aria-hidden="true" className="fui-color-ramp-marks">
+          <span className="fui-color-ramp-marks">
             {marks.map((mark) => (
               <span
                 className="fui-color-ramp-mark"

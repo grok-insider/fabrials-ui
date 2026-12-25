@@ -22,7 +22,7 @@ What changes for a product in `SeriesChart` and its legend, `Calendar` and its t
 - **With the keyboard**, Left and Right go from point to point as before; Home and End go to the first and the last, and Escape puts the tip away.
 - **With no rows** the chart says so, in `labels.empty` ("No data to show."); it drew an empty frame. `headingLevel` is the level of that line, which is a heading. A `StatePanel` of yours in its place can go.
 - **Every prop of a `div`** goes to the root (`id`, `style`, `data-*`), and to the element of `Swatch` and `LegendItem`.
-- A bar is 28 px wide at most (it was 48), and the smallest part of a stack is still a line of 1 px. A `ColorRamp` has no line round its colours.
+- A bar is 28 px wide at most (it was 48), and the smallest part of a stack is still a line of 1 px. A `ColorRamp` has no line round its colours, and a screen reader hears its range once.
 
 `formatCount` writes three figures of a number under a thousandth, "0.000014", where it wrote "0".
 

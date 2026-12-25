@@ -303,11 +303,10 @@ test("a ramp is painted in cells sampled from its stops, not in a gradient", () 
   const ramp = renderToStaticMarkup(
     <ColorRamp label="Rate" marks={[{ label: "half", value: 50 }]} max={100} min={0} steps={4} stops={["var(--chart-1)", "var(--chart-2)"]} />,
   );
-  assert.match(ramp, /<span class="fui-color-ramp-label">Rate<\/span>/);
-  assert.match(ramp, /<span aria-hidden="true" class="fui-color-ramp-bar" data-cells="4">/);
+  assert.match(ramp, /<span class="fui-color-ramp-bar" data-cells="4">/);
   assert.match(ramp, /<span class="fui-color-ramp-mark" style="--fui-ramp-mark:50%"><span class="fui-color-ramp-mark-label">half<\/span><\/span>/);
-  // The bar is decoration; the words say what it stands for.
-  assert.match(ramp, /<span class="fui-sr-only">from 0 to 100<\/span>/);
+  // The range is said in words, once: its ends are not read as well.
+  assert.match(ramp, /<span class="fui-color-ramp-label">Rate<\/span><div aria-hidden="true" class="fui-color-ramp-scale">.*<\/div><span class="fui-sr-only">from 0 to 100<\/span><\/div>$/);
   const rtl = renderToStaticMarkup(
     <ColorRamp aria-hidden={undefined} labels={{ range: (min, max) => `من ${min} إلى ${max}` }} max={1} min={0} stops={["var(--brand)"]} />,
   );

@@ -3697,7 +3697,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["ColorRamp.locale", "LocalesArgument", "The locale the ends are written in when there is no `format`: this prop, else a LabelsProvider's, else English."],
       ["rampColors(stops, steps)", "(string[], number) => string[]", "The cells ColorRamp paints: colours sampled across the stops, with no gradient between them."],
     ],
-    "A legend beside a visual of the host's own matches the chart's, which is made of these same parts. The ramp is stepped on purpose, since data is painted in steps in this house, and a screen reader hears the range in words instead of the bar, which is decoration.",
+    "A legend beside a visual of the host's own matches the chart's, which is made of these same parts. The ramp is stepped on purpose, since data is painted in steps in this house, and a screen reader hears its range in words.",
   ),
   ui(
     "field-parts",
