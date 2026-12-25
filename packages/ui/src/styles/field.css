@@ -644,7 +644,7 @@
     color: var(--fui-danger-ink);
   }
   .fui-field-optional {
-    margin-inline-start: var(--fui-space-1-5);
+    margin-inline-start: var(--fui-space-0-5);
     color: var(--muted-foreground);
     font-weight: var(--fui-weight-regular);
   }
