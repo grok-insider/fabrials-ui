@@ -493,7 +493,15 @@ test("forced colors: what is off is grey in every piece, and what is wrong has a
   await open(page, "wrong");
   for (const part of [".fui-input", ".fui-input-group", ".fui-number-field-group", ".fui-input-otp-slot", ".fui-checkbox", ".fui-radio", ".fui-switch", ".fui-file-input-button"])
     expect(await page.locator(part).first().evaluate((node) => getComputedStyle(node).borderTopStyle), part).toBe("dashed");
-  expect(await page.locator(".fui-toggle-group").first().evaluate((node) => getComputedStyle(node).outlineStyle)).toBe("dashed");
+  for (const part of [".fui-toggle-group", ".fui-native-checkbox", ".fui-dropzone"]) expect(await page.locator(part).first().evaluate((node) => getComputedStyle(node).outlineStyle), part).toBe("dashed");
+  // On a mark that is on, it is not lost in the fill.
+  for (const part of [".fui-checkbox[data-checked]", ".fui-switch[data-checked]"]) {
+    const { borderTopColor, backgroundColor, backgroundClip } = await page.locator(part).first().evaluate((node) => ({ ...getComputedStyle(node) }));
+    expect(borderTopColor, part).not.toBe(backgroundColor);
+    expect(backgroundClip, part).toBe("padding-box");
+  }
+  await page.locator(".fui-native-checkbox").first().focus();
+  expect(await page.locator(".fui-native-checkbox").first().evaluate((node) => getComputedStyle(node).outlineStyle)).toBe("solid");
 });
 
 // --------------------------------------------------------------- a list with something under it

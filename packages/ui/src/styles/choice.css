@@ -260,11 +260,18 @@
     .fui-switch[data-checked] .fui-switch-thumb {
       background: HighlightText;
     }
+    /* The fill of a mark that is on stops short of the broken edge, which it would hide. */
     .fui-checkbox[aria-invalid="true"],
     .fui-radio[aria-invalid="true"],
     .fui-radio-group[aria-invalid="true"] .fui-radio,
     .fui-switch[aria-invalid="true"] {
-      border-style: dashed;
+      border: 1px dashed CanvasText;
+      background-clip: padding-box;
+    }
+    .fui-native-checkbox[aria-invalid="true"]:not(:focus-visible),
+    .fui-native-radio[aria-invalid="true"]:not(:focus-visible) {
+      outline: 1px dashed;
+      outline-offset: 2px;
     }
     .fui-checkbox[data-disabled],
     .fui-radio[data-disabled],
