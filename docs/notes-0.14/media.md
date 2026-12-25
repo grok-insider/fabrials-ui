@@ -59,7 +59,7 @@ Pictures and their viewer, the players, clips and the voice that reads, `ZoomPan
 - From `@fabrials/ui/dither`: `paintRampField` for `paintField`, and `ditherLumaToRamp` for `ditherToRamp`, both with the ramp in order.
 - `DitherScene` and `DitherBand` draw the same dots as before. A canvas fades in 100 ms, as a picture does, instead of 600; `reveal` keeps the time you give it.
 - `CornerMarks`: the lines cross on the outermost pixel of the plate in the four corners. At the end and at the foot they stood one pixel outside.
-- `ProductLockup`: the name is 16 px in the default size, where it was 15. Every size is a whole number of pixels high: 18 and 32 with a tagline in the default one, as before, and about 1 px less in `sm` and 2 in `lg`. The end of a long name is cut, never its accents.
+- `ProductLockup`: the name is 16 px in the default size, where it was 15. Every size is a whole number of pixels high: 18 and 32 with a tagline in the default one, as before, and about 1 px less in `sm` and 2 in `lg`. In a header nothing beside it moves up or down. After the default size the links begin 2 to 4 px farther on, and with `lg` and a tagline the header of a sidebar is 58 px high where it was 60. The end of a long name is cut, never its accents.
 - `FileThumb` stands on the neutral fill, and under 36 px it is its icon alone: the word did not fit.
 - In an `AspectRatio` an `iframe` has no border, and nothing leaves a gap under it.
 
