@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Countdown, formatCountdown, InlineConfirm, useCountdown } from "@fabrials/ui";
+import { Button, Countdown, formatDuration, InlineConfirm, useCountdown } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 
 const column = { display: "grid", gap: "var(--fui-space-3)", inlineSize: "min(100%, 28rem)" } as const;
@@ -180,7 +180,7 @@ function Section() {
             size="sm"
             variant="outline"
           >
-            {formatCountdown(seconds * 1000)} left
+            {formatDuration(seconds * 1000)} left
           </Button>
         ))}
       </div>
@@ -244,7 +244,7 @@ export function Sections({ closes }: { closes: number[] }) {
       id: "press",
       title: "A clock that starts from a press",
       description:
-        "A real countdown reads the clock on every tick, so it is right after the tab slept. `formatCountdown` writes the same digits as a label: here the buttons start a section with that much time left.",
+        "A real countdown reads the clock on every tick, so it is right after the tab slept. `formatDuration` writes the same digits as a label: here the buttons start a section with that much time left.",
       code: `const [deadline, setDeadline] = useState(() => Date.now() + 5 * 60_000 + 8_000);
 
 <Countdown deadline={deadline} label="Section 5" onDone={closeSection} />

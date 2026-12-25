@@ -17,8 +17,10 @@ import {
 } from "react";
 import { Captions, Gauge, Maximize2, Minimize2, Pause, PictureInPicture2, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "./menu";
+import { formatDuration } from "./format";
 import { IconKey } from "./icon-key";
-import { bufferedEnd, clamp, formatClock, keyAction, mayAnimate, playbackProblem, SPEEDS, spokenClock, stepSpeed, type PlayerAction } from "./media-logic";
+import { useLocale } from "./labels";
+import { bufferedEnd, clamp, keyAction, mayAnimate, playbackProblem, SPEEDS, stepSpeed, type PlayerAction } from "./media-logic";
 import { Spinner } from "./spinner";
 import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "./reduced-motion";
 import { classes } from "./shared";
@@ -221,6 +223,8 @@ function Transport({
   text: PlayerLabels;
   idPrefix: string;
 }) {
+  const locale = useLocale();
+  const time = (seconds: number, style?: "spoken") => formatDuration(seconds * 1000, { locale, style });
   const progress = state.duration ? (state.buffered / state.duration) * 100 : 0;
   return (
     <>
@@ -233,7 +237,7 @@ function Transport({
           largeStep={10}
           value={Math.min(state.time, state.duration || 0)}
           disabled={!state.duration}
-          getAriaValueText={(_, value) => `${spokenClock(value)} / ${spokenClock(state.duration)}`}
+          getAriaValueText={(_, value) => `${time(value, "spoken")} / ${time(state.duration, "spoken")}`}
           onValueChange={(value) => {
             const element = media.current;
             if (element && typeof value === "number") element.currentTime = value;
@@ -241,7 +245,7 @@ function Transport({
         />
       </span>
       <span className="fui-player-clock" id={`${idPrefix}-clock`}>
-        {formatClock(state.time)} / {formatClock(state.duration)}
+        {time(state.time)} / {time(state.duration)}
       </span>
       <IconKey
         size="icon-sm"

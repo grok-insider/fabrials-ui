@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { ShimmerText, WorkingLight, copyImage, formatCount, plural, prefersReducedMotion, subscribeTick, useAnnounce, useLabels, useLocale, useScramble } from "@fabrials/ui";
+import { ShimmerText, WorkingLight, copyImage, formatCount, formatDuration, plural, prefersReducedMotion, subscribeTick, useAnnounce, useLabels, useLocale, useScramble } from "@fabrials/ui";
 import { CopyIcon, DownloadIcon } from "./chat-icons";
 import { formatPercent, formatTokens } from "./format";
 
@@ -10,16 +10,6 @@ function join(...values: Array<string | false | null | undefined>) {
 }
 
 /* ------------------------------------------------------------------ time */
-
-/** "0.4s", "2.8s", "12s", "1m 04s", "1h 02m": the time an agent has been at it, short enough to sit beside a label. */
-export function formatWorkTime(ms: number): string {
-  const total = Math.max(0, ms) / 1000;
-  if (total < 10) return `${(Math.floor(total * 10) / 10).toFixed(1)}s`;
-  if (total < 60) return `${Math.floor(total)}s`;
-  const minutes = Math.floor(total / 60);
-  if (minutes < 60) return `${minutes}m ${String(Math.floor(total % 60)).padStart(2, "0")}s`;
-  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
-}
 
 function toTime(value: number | Date | undefined) {
   return value instanceof Date ? value.getTime() : value;
@@ -258,6 +248,7 @@ export function AgentThinking({
   const worked = useRef(working);
   if (working) worked.current = true;
   const elapsed = useWorkTime(startedAt, timer && working);
+  const locale = useLocale();
   const start = toTime(startedAt);
   const end = toTime(endedAt);
   const time = !working && start !== undefined && end !== undefined ? Math.max(0, end - start) : working || worked.current || start !== undefined ? elapsed : null;
@@ -271,7 +262,7 @@ export function AgentThinking({
       </WorkLabel>
       {timer ? (
         <span aria-hidden="true" className="fui-agent-thinking-time">
-          {time === null ? "" : formatWorkTime(time)}
+          {time === null ? "" : formatDuration(time, { style: "short", locale })}
         </span>
       ) : null}
     </div>
@@ -781,7 +772,7 @@ export function GenerationFrame({
       : page
         ? ({ "--fui-page-t": share * PAGE_ROWS.length } as CSSProperties)
         : ({ "--fui-refine-pass": pass, "--fui-refine-band": `${(share * 3 - pass!) * 100}%`, "--fui-scan-band": `${share * 100}%` } as CSSProperties);
-  const reading = working ? (percent !== undefined ? formatPercent(percent, locale) : elapsed === null ? "" : formatWorkTime(elapsed)) : "";
+  const reading = working ? (percent !== undefined ? formatPercent(percent, locale) : elapsed === null ? "" : formatDuration(elapsed, { style: "short", locale })) : "";
   const done = status === "done" && (src !== undefined || children != null);
   const builtIn = Array.isArray(actions) ? actions : undefined;
   const copyPicture = async () => {

@@ -5,8 +5,6 @@ import { FileText } from "lucide-react";
 import { fileTypeLabel } from "./format";
 import { classes } from "./shared";
 
-export { fileTypeLabel } from "./format";
-
 export type FileThumbProps = {
   src?: string | null;
   mime?: string | null;

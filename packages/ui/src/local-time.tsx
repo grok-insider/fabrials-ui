@@ -1,10 +1,9 @@
 "use client";
-// Origin: Fabrials, 0.12 (from Radiant's local-time).
 
 import type { ComponentProps, ReactNode } from "react";
+import { formatDate, localTimeIso, type LocalTimeFormat, type LocalTimeValue } from "./format";
 import { useLocale } from "./labels";
 import { classes } from "./shared";
-import { formatLocalTime, localTimeIso, type LocalTimeFormat, type LocalTimeValue } from "./time-format";
 import { useHydrated } from "./use-hydrated";
 
 const FULL: Intl.DateTimeFormatOptions = { dateStyle: "full", timeStyle: "long" };
@@ -52,10 +51,10 @@ export function LocalTime({ value, format = "dateTime", locale: ownLocale, timeZ
       style={shown ? style : { ...style, visibility: "hidden" }}
       // `message` and `shortDate` read the clock, and the server's is a moment behind the browser's: at midnight they differ.
       suppressHydrationWarning={(now === undefined && (format === "message" || format === "shortDate")) || undefined}
-      title={title === false ? undefined : (title ?? (shown ? formatLocalTime(value, titleFormat, options) : undefined))}
+      title={title === false ? undefined : (title ?? (shown ? formatDate(value, { ...options, format: titleFormat }) : undefined))}
     >
       {prefix}
-      {formatLocalTime(value, format, options)}
+      {formatDate(value, { ...options, format })}
     </time>
   );
 }

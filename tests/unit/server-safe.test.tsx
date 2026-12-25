@@ -65,15 +65,16 @@ test("the modules of the pure helpers and the hook-free components carry no dire
 // Intl separates a number from its unit with a no-break space in some locales.
 const spaced = (text: string) => text.replace(/\s/g, " ");
 
-test("formatBytes steps by 1024 with the locale's digits and unit labels, and refuses a count that is not one", () => {
-  assert.equal(formatBytes("en", 0), "0 B");
-  assert.equal(formatBytes("en", 812), "812 B");
-  assert.equal(formatBytes("en", 1536), "1.5 kB");
-  assert.equal(formatBytes("en", 26_214_400), "25 MB");
-  assert.equal(spaced(formatBytes("es", 2_516_582)), "2,4 MB");
-  assert.equal(spaced(formatBytes("en", 1024 ** 5)), "1,024 TB");
-  assert.throws(() => formatBytes("en", -1), RangeError);
-  assert.throws(() => formatBytes("en", Number.NaN), RangeError);
+test("formatBytes steps by 1024 with the locale's digits and unit labels, and says nothing of a count that is not one", () => {
+  assert.equal(formatBytes(0), "0 B");
+  assert.equal(formatBytes(812), "812 B");
+  assert.equal(formatBytes(1536), "1.5 kB");
+  assert.equal(formatBytes(26_214_400), "25 MB");
+  assert.equal(spaced(formatBytes(2_516_582, { locale: "es" })), "2,4 MB");
+  assert.equal(spaced(formatBytes(1024 ** 5)), "1,024 TB");
+  for (const unknown of [-1, Number.NaN, Number.POSITIVE_INFINITY, undefined]) assert.equal(formatBytes(unknown), "", String(unknown));
+  // The locale first is the spelling of 0.13, kept until 0.15.
+  assert.equal(formatBytes("en", 1536), formatBytes(1536, { locale: "en" }));
 });
 
 test("formatRelativeTime reads the clock it is given, in the locale, and turns into a date when far", () => {
@@ -175,19 +176,12 @@ test("placeholder data and recency groups are plain functions", () => {
 });
 
 test("each helper is still exported from the module it used to live in and from the index, as the same function", async () => {
-  const [fileSize, relativeTime, fileThumb, avatar, calendar, dropzone, loading] = await Promise.all([
-    import("../../packages/ui/src/file-size"),
-    import("../../packages/ui/src/relative-time"),
-    import("../../packages/ui/src/file-thumb"),
+  const [avatar, calendar, dropzone, loading] = await Promise.all([
     import("../../packages/ui/src/avatar"),
     import("../../packages/ui/src/calendar"),
     import("../../packages/ui/src/dropzone"),
     import("../../packages/ui/src/loading"),
   ]);
-  assert.equal(fileSize.formatBytes, formatBytes);
-  assert.equal(relativeTime.formatRelativeTime, formatRelativeTime);
-  assert.equal(relativeTime.formatAbsoluteTime, formatAbsoluteTime);
-  assert.equal(fileThumb.fileTypeLabel, fileTypeLabel);
   assert.equal(avatar.avatarInitials, avatarInitials);
   assert.equal(avatar.avatarTint, avatarTint);
   assert.equal(calendar.toISODate, toISODate);
@@ -226,23 +220,13 @@ test("the chat helpers are plain functions, still exported from where they were"
   assert.equal(agent.formatTokens, chat.formatTokens);
   assert.equal(codeBlock.codeFilename, chat.codeFilename);
   assert.equal(attachments.attachmentCategory, chat.attachmentCategory);
-  assert.equal(attachments.formatBytes, chat.formatBytes);
-  for (const name of ["hostnameFromUrl", "sourcePath", "formatTokens", "codeFilename", "attachmentCategory", "formatBytes"] as const)
+  for (const name of ["hostnameFromUrl", "sourcePath", "formatTokens", "codeFilename", "attachmentCategory"] as const)
     assert.equal(ai[name], chat[name], `index lost ${name}`);
 });
 
-test("the chat formatBytes keeps its English text without a locale and is the generic one with a locale", () => {
-  assert.equal(chat.formatBytes(undefined), "");
-  assert.equal(chat.formatBytes(-1), "");
-  assert.equal(chat.formatBytes(812), "812 B");
-  assert.equal(chat.formatBytes(1536), "1.5 KB");
-  assert.equal(chat.formatBytes(15_872), "16 KB");
-  assert.equal(chat.formatBytes(26_214_400), "25 MB");
-  assert.equal(chat.formatBytes(1536, "en"), formatBytes("en", 1536));
-  assert.equal(chat.formatBytes(1536, "es"), formatBytes("es", 1536));
-  assert.equal(chat.formatBytes(undefined, "es"), "");
-  assert.equal(chat.formatBytes(Number.POSITIVE_INFINITY, "es"), "");
-  assert.equal(ai.attachmentDetail({ id: "a", name: "report.pdf", mediaType: "application/pdf", size: 15_872 }), "PDF · 16 KB");
+test("an attachment writes its size as every other file does, and its type before it", () => {
+  assert.equal(ai.attachmentDetail({ id: "a", name: "report.pdf", mediaType: "application/pdf", size: 15_872 }), `PDF · ${formatBytes(15_872)}`);
+  assert.equal(formatBytes(15_872), "15.5 kB");
 });
 
 test("the hook-free components render from modules without the directive", () => {

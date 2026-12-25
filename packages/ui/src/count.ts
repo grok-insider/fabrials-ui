@@ -2,7 +2,7 @@
 // counts UTF-16 units, like `maxLength` and like the engines that measure a text; words and graphemes follow the language.
 
 import { segmenter } from "./intl";
-import { formatCount, plural } from "./plural";
+import { formatCount, plural } from "./format";
 
 /** What a count counts. `characters` is UTF-16 units, the measure of `maxLength` and of a text engine's limit. */
 export type CountUnit = "characters" | "words" | "graphemes";

@@ -137,7 +137,8 @@ test("the clock's arithmetic and the theme script are modules a server can call:
   for (const name of ["countdown-logic.ts", "theme-script.ts"]) {
     const source = readFileSync(new URL(`../../packages/ui/src/${name}`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /["']use client["']/, name);
-    for (const line of source.split("\n").filter((text) => /^import\b/.test(text))) assert.match(line, /^import type |from "\.\/intl";$/, `${name}: ${line}`);
+    // The digits come from the one format module, which a server calls too.
+    for (const line of source.split("\n").filter((text) => /^import\b/.test(text))) assert.match(line, /^import type |from "\.\/format";$/, `${name}: ${line}`);
     // Nothing in them reaches for the browser on its own: every clock, window and document is an argument.
     assert.doesNotMatch(source.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""), /(?<![.\w])(?:window|document|localStorage|navigator)\.|Date\.now\(/, name);
   }

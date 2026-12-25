@@ -1,15 +1,23 @@
 "use client";
-// One clock for the page (0.12). Timers sleep in a hidden tab; whoever listens reads the time again as the page shows,
-// takes focus or comes back from the back-forward cache, because a tick is not a count of the time that passed.
+// One clock for the page. Timers sleep in a hidden tab; whoever listens reads the time again as the page shows, takes
+// focus or comes back from the back-forward cache, because a tick is not a count of the time that passed.
 
-const MIN_TICK = 50;
+import { useCallback, useSyncExternalStore } from "react";
 
-type Period = { listeners: Set<() => void>; timer: ReturnType<typeof setInterval> | undefined };
+const periodOf = (intervalMs: number) => Math.max(50, Math.round(intervalMs));
+
+type Period = {
+  listeners: Set<() => void>;
+  timer: ReturnType<typeof setInterval> | undefined;
+  /** What the clock said at the last tick: everyone who follows this period shows the same moment. */
+  now: number;
+};
 
 const periods = new Map<number, Period>();
 let watching = false;
 
 function wake(period: Period) {
+  period.now = Date.now();
   for (const listener of [...period.listeners]) listener();
 }
 
@@ -61,9 +69,9 @@ function watch(on: boolean) {
  */
 export function subscribeTick(intervalMs: number, listener: () => void): () => void {
   if (typeof window === "undefined") return () => {};
-  const period = Math.max(MIN_TICK, Math.round(intervalMs));
+  const period = periodOf(intervalMs);
   const known = periods.get(period);
-  const group = known ?? { listeners: new Set<() => void>(), timer: undefined };
+  const group: Period = known ?? { listeners: new Set(), timer: undefined, now: Date.now() };
   if (!known) periods.set(period, group);
   group.listeners.add(listener);
   watch(true);
@@ -76,4 +84,18 @@ export function subscribeTick(intervalMs: number, listener: () => void): () => v
     }
     if (periods.size === 0) watch(false);
   };
+}
+
+/**
+ * The time, read again every `intervalMs` (a minute by default) while the page is visible. It is `null` on the server and
+ * in the first render, which cannot agree on the time: write `useClock() ?? Date.now()` where that is no matter.
+ */
+export function useClock(intervalMs = 60_000): number | null {
+  const period = periodOf(intervalMs);
+  const subscribe = useCallback((listener: () => void) => subscribeTick(period, listener), [period]);
+  return useSyncExternalStore(
+    subscribe,
+    () => periods.get(period)?.now ?? null,
+    () => null,
+  );
 }

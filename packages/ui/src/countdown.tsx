@@ -1,13 +1,12 @@
 "use client";
-// Origin: Radiant's exam timer (the behaviour only). 0.12.
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { AlarmClock, Clock3, Hourglass, TimerOff } from "lucide-react";
 import {
+  COUNTDOWN_CLOCKS,
   COUNTDOWN_MARKS,
   crossedMark,
   deadlineTime,
-  formatCountdown,
   remainingMs,
   toneOf,
   wholeSeconds,
@@ -16,10 +15,11 @@ import {
   type CountdownThresholds,
   type CountdownTone,
 } from "./countdown-logic";
+import { formatDuration } from "./format";
+import { pluralRules } from "./intl";
 import { useLocale } from "./labels";
 import { classes } from "./shared";
 import { subscribeTick } from "./ticker";
-import { pluralRules } from "./intl";
 
 const subscribeToNothing = () => () => {};
 
@@ -181,7 +181,11 @@ export function Countdown({
   }, [done, closes]);
 
   const clock =
-    seconds === null ? placeholder : typeof format === "function" ? format(seconds, locale) : formatCountdown(seconds * 1000, locale, { format });
+    seconds === null
+      ? placeholder
+      : typeof format === "function"
+        ? format(seconds, locale)
+        : formatDuration(seconds * 1000, { locale, ...COUNTDOWN_CLOCKS[format] });
   const spoken = seconds === null ? "" : done ? text.done : text.left(seconds, locale);
   const message = crossed === null ? "" : crossed === 0 ? text.done : text.left(crossed, locale);
   const Icon = done ? TimerOff : toneIcons[tone];

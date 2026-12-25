@@ -21,6 +21,7 @@ import {
   KbdGroup,
   RelativeTime,
   StatePanel,
+  useClock,
   useConfirm,
   useModifierKey,
   type ConfirmFunction,
@@ -257,8 +258,17 @@ describe("RelativeTime deterministic mode", () => {
   const date = "2026-09-29T23:41:00Z";
   const format = { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" } as const;
 
-  /** Server-render in one zone, hydrate in another; returns every hydration problem React reported (console.error and reportError). */
-  function hydrateAcrossZones(tree: ReactNode, serverZone: string, clientZone: string) {
+  /**
+   * Server-render in one zone, hydrate in another; returns every hydration problem React reported (console.error and
+   * reportError). Each side has a copy of the package of its own, as two processes have: a formatter that is kept also
+   * keeps the zone it was made in.
+   */
+  async function hydrateAcrossZones(tree: (Time: typeof RelativeTime) => ReactNode, serverZone: string, clientZone: string) {
+    const ownCopy = async () => {
+      vi.resetModules();
+      return (await import("@fabrials/ui")).RelativeTime;
+    };
+    const [server, client] = [await ownCopy(), await ownCopy()];
     const problems: string[] = [];
     vi.spyOn(console, "error").mockImplementation((...args) => void problems.push(String(args[0])));
     const onError = (event: ErrorEvent) => {
@@ -269,11 +279,11 @@ describe("RelativeTime deterministic mode", () => {
     const original = process.env.TZ;
     try {
       process.env.TZ = serverZone;
-      const html = renderToString(tree);
+      const html = renderToString(tree(server));
       process.env.TZ = clientZone;
       const container = document.body.appendChild(document.createElement("div"));
       container.innerHTML = html;
-      render(tree, { container, hydrate: true });
+      render(tree(client), { container, hydrate: true });
     } finally {
       window.removeEventListener("error", onError);
       if (original === undefined) delete process.env.TZ;
@@ -282,9 +292,9 @@ describe("RelativeTime deterministic mode", () => {
     return problems;
   }
 
-  it("hydrates a fixed zone without a warning, even when the browser's zone differs from the server's", () => {
-    const problems = hydrateAcrossZones(
-      <RelativeTime date={date} timeZone="Europe/Madrid" absoluteFormat={format} />,
+  it("hydrates a fixed zone without a warning, even when the browser's zone differs from the server's", async () => {
+    const problems = await hydrateAcrossZones(
+      (Time) => <Time date={date} timeZone="Europe/Madrid" absoluteFormat={format} />,
       "Asia/Tokyo",
       "America/Los_Angeles",
     );
@@ -293,25 +303,29 @@ describe("RelativeTime deterministic mode", () => {
     expect(document.querySelector("time")?.getAttribute("title")).toMatch(/1:41:00 AM (GMT\+2|CEST)/);
   });
 
-  it("control: without a timeZone the same hydration does differ between zones (why the prop exists)", () => {
-    const problems = hydrateAcrossZones(<RelativeTime date={date} absoluteFormat={format} />, "Asia/Tokyo", "America/Los_Angeles");
+  it("control: without a timeZone the same hydration does differ between zones (why the prop exists)", async () => {
+    const problems = await hydrateAcrossZones((Time) => <Time date={date} absoluteFormat={format} />, "Asia/Tokyo", "America/Los_Angeles");
     expect(problems.join("\n")).toMatch(/[Hh]ydration/);
   });
 
   it("runs no timer when the format is absolute or the clock is a fixed number, and ticks a live one", () => {
     vi.useFakeTimers();
-    const timers = vi.spyOn(window, "setTimeout");
+    const timers = vi.spyOn(window, "setInterval");
     render(
       <>
         <RelativeTime date={date} timeZone="UTC" absoluteFormat={format} />
         <RelativeTime date={date} now={Date.parse("2026-09-30T00:41:00Z")} />
       </>,
     );
-    const during = timers.mock.calls.filter(([, delay]) => typeof delay === "number" && delay >= 5000);
-    expect(during).toHaveLength(0);
+    expect(timers).not.toHaveBeenCalled();
     cleanup();
-    render(<RelativeTime date={date} />);
-    expect(timers.mock.calls.some(([, delay]) => typeof delay === "number" && delay >= 5000)).toBe(true);
+    render(
+      <>
+        <RelativeTime date={date} />
+        <RelativeTime date={date} />
+      </>,
+    );
+    expect(timers).toHaveBeenCalledTimes(1); // one interval for everyone who follows the same period
   });
 
   it("reads a clock function at every tick without restarting when its identity changes", () => {
@@ -326,6 +340,60 @@ describe("RelativeTime deterministic mode", () => {
       vi.advanceTimersByTime(30_000);
     });
     expect(screen.getByText("11 minutes ago")).toBeTruthy();
+  });
+});
+
+describe("useClock", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("has no time on the server or in the first render, and then one moment for everyone who follows the period", () => {
+    vi.useFakeTimers({ now: Date.parse("2026-09-30T00:00:00Z") });
+    const seen: (number | null)[][] = [[], []];
+    function Clock({ reader }: { reader: number }) {
+      const now = useClock(10_000);
+      seen[reader].push(now);
+      return <span>{now === null ? "none" : new Date(now).toISOString().slice(11, 19)}</span>;
+    }
+    expect(renderToString(<Clock reader={0} />)).toContain("none");
+    seen[0].length = 0;
+    const timers = vi.spyOn(window, "setInterval");
+    render(
+      <>
+        <Clock reader={0} />
+        <Clock reader={1} />
+      </>,
+    );
+    expect(timers).toHaveBeenCalledTimes(1);
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(screen.getAllByText("00:00:10")).toHaveLength(2);
+    expect(seen[0].at(-1)).toBe(seen[1].at(-1));
+  });
+
+  it("sleeps while the page is hidden and reads the time again as it shows", () => {
+    vi.useFakeTimers({ now: Date.parse("2026-09-30T00:00:00Z") });
+    const state = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    function Clock() {
+      const now = useClock(10_000);
+      return <output>{now === null ? "none" : new Date(now).toISOString().slice(11, 19)}</output>;
+    }
+    render(<Clock />);
+    state.mockReturnValue("hidden");
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(vi.getTimerCount()).toBe(0);
+    expect(screen.queryByText("00:01:00")).toBeNull();
+    state.mockReturnValue("visible");
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(screen.getByText("00:01:00")).toBeTruthy();
   });
 });
 

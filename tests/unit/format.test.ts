@@ -1,0 +1,152 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  fileTypeLabel,
+  formatAbsoluteTime,
+  formatBytes,
+  formatClock,
+  formatCount,
+  formatCountdown,
+  formatDate,
+  formatDuration,
+  formatLocalTime,
+  formatMoney,
+  formatRelativeTime,
+} from "@fabrials/ui";
+
+/** Intl writes a no-break space between a number and its unit in some languages. */
+const spaced = (text: string) => text.replace(/\s/g, " ");
+const now = Date.UTC(2026, 10, 10, 12);
+
+test("a count is grouped by the locale, in full or short", () => {
+  assert.equal(formatCount(12_840), "12,840");
+  assert.equal(formatCount(12_840, "es"), "12.840");
+  assert.equal(formatCount(12_840, new Intl.Locale("de")), "12.840");
+  assert.equal(formatCount(12_840, ["ja", "en"]), "12,840");
+  assert.equal(formatCount(12_840, { compact: true }), "12.8K");
+  assert.equal(spaced(formatCount(12_840, { compact: true, locale: "es" })), "12,8 mil");
+  assert.equal(formatCount(12_840, {}), "12,840");
+});
+
+test("money has its currency, and as many decimals as it is asked for", () => {
+  assert.equal(formatMoney(12.5), "$12.50");
+  assert.equal(spaced(formatMoney(12.5, { currency: "EUR", locale: "es" })), "12,50 €");
+  assert.equal(formatMoney(1284.4, { digits: 0 }), "$1,284");
+  assert.equal(formatMoney(0.0042, { digits: 4 }), "$0.0042");
+  assert.equal(formatMoney(500, { currency: "JPY", locale: "en" }), "¥500");
+});
+
+test("a size steps by 1024 with the locale's digits and units", () => {
+  assert.equal(formatBytes(0), "0 B");
+  assert.equal(formatBytes(812), "812 B");
+  assert.equal(formatBytes(1536), "1.5 kB");
+  assert.equal(formatBytes(26_214_400), "25 MB");
+  assert.equal(spaced(formatBytes(2_516_582, { locale: "es" })), "2,4 MB");
+  assert.equal(spaced(formatBytes(1024 ** 5)), "1,024 TB");
+});
+
+test("a size nobody knows is what the caller says, and never throws", () => {
+  for (const size of [undefined, null, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.equal(formatBytes(size), "");
+    assert.equal(formatBytes(size, { unknown: "Unknown size" }), "Unknown size");
+  }
+});
+
+test("a clock counts what has passed down and what is left up", () => {
+  assert.equal(formatDuration(0), "0:00");
+  assert.equal(formatDuration(65_900), "1:05");
+  assert.equal(formatDuration(1, { round: "up" }), "0:01");
+  assert.equal(formatDuration(59_001, { round: "up" }), "1:00");
+  assert.equal(formatDuration(3_600_000), "1:00:00");
+  assert.equal(formatDuration(3_725_000), "1:02:05");
+  assert.equal(formatDuration(3_725_000, { hours: "never" }), "62:05");
+  assert.equal(formatDuration(65_000, { hours: "always" }), "0:01:05");
+  assert.equal(formatDuration(65_000, { padMinutes: true }), "01:05");
+  assert.equal(formatDuration(100_000 * 60_000, { hours: "never" }), "100000:00");
+  assert.equal(formatDuration(65_000, { locale: "ar-EG" }), "١:٠٥");
+  assert.equal(formatDuration(3_725_000, { locale: "fa" }), "۱:۰۲:۰۵");
+});
+
+test("a length that is not one is zero", () => {
+  for (const ms of [-5, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.equal(formatDuration(ms), "0:00");
+    assert.equal(formatDuration(ms, { style: "short" }), "0.0s");
+    assert.equal(formatDuration(ms, { style: "spoken" }), "0 seconds");
+  }
+});
+
+test("a short length keeps two units, and tenths while they say something", () => {
+  const short = (ms: number, locale?: string) => spaced(formatDuration(ms, { style: "short", locale }));
+  assert.equal(short(400), "0.4s");
+  assert.equal(short(2_849), "2.8s");
+  assert.equal(short(9_999), "9.9s");
+  assert.equal(short(12_400), "12s");
+  assert.equal(short(64_000), "1m 04s");
+  assert.equal(short(3_720_000), "1h 02m");
+  assert.equal(short(100 * 3_600_000), "100h 00m");
+  assert.equal(short(64_000, "es"), "1min 04s");
+});
+
+test("a spoken length is whole words, without the units that are zero", () => {
+  const spoken = (ms: number, locale?: string) => spaced(formatDuration(ms, { style: "spoken", locale }));
+  assert.equal(spoken(1_000), "1 second");
+  assert.equal(spoken(65_000), "1 minute 5 seconds");
+  assert.equal(spoken(3_600_000), "1 hour");
+  assert.equal(spoken(3_605_000), "1 hour 5 seconds");
+  assert.equal(spoken(65_000, "es"), "1 minuto 5 segundos");
+});
+
+test("a date is written in the zone, the language and the format it is given", () => {
+  const sent = "2026-09-27T07:31:00Z";
+  const at = { now: Date.UTC(2026, 8, 27, 12), timeZone: "UTC" };
+  assert.equal(spaced(formatDate(sent, at)), "Sep 27, 2026, 7:31 AM");
+  assert.equal(formatDate(sent, { ...at, format: "date" }), "Sep 27, 2026");
+  assert.equal(formatDate(sent, { ...at, format: "shortDate" }), "Sep 27");
+  assert.equal(formatDate(sent, { ...at, format: "message", locale: "en-GB" }), "07:31");
+  assert.equal(formatDate(sent, { ...at, format: "message", locale: "en-GB", timeZone: "Europe/Madrid" }), "09:31");
+  assert.equal(formatDate(sent, { ...at, format: { month: "long", year: "numeric" }, locale: "es" }), "septiembre de 2026");
+  assert.equal(formatDate(sent, { ...at, format: { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tokyo" }, locale: "en-GB" }), "16:31");
+  assert.equal(formatDate(sent, { ...at, format: (date, clock) => (clock > date.getTime() ? { year: "numeric" } : { month: "long" }) }), "2026");
+  for (const nothing of [null, undefined, "", "not a date", Number.NaN]) assert.equal(formatDate(nothing), "");
+});
+
+test("a relative time reads the clock it is given, and is a date when it is far away", () => {
+  const from = (away: number, options = {}) => spaced(formatRelativeTime(now + away, { now, timeZone: "UTC", ...options }));
+  assert.equal(from(-10_000), "now");
+  assert.equal(from(-180_000), "3 minutes ago");
+  assert.equal(from(-180_000, { locale: "es" }), "hace 3 minutos");
+  assert.equal(from(-180_000, { style: "short" }), "3 min. ago");
+  assert.equal(from(-86_400_000), "yesterday");
+  assert.equal(from(2 * 3_600_000), "in 2 hours");
+  assert.equal(from(-40 * 86_400_000), "Oct 1, 2026");
+  assert.equal(from(-3 * 86_400_000, { absoluteAfterDays: 2 }), "Nov 7, 2026");
+  assert.equal(formatRelativeTime("not a date", { now }), "");
+  assert.equal(formatRelativeTime(Date.now()), "now");
+});
+
+test("the 0.13 signatures still answer the same", () => {
+  assert.equal(formatBytes("en", 1536), formatBytes(1536));
+  assert.equal(formatBytes(undefined, 1536), "1.5 kB");
+  assert.equal(formatRelativeTime(now - 180_000, now, "es"), "hace 3 minutos");
+  assert.equal(formatRelativeTime(now - 3 * 86_400_000, now, "en", { absoluteAfterDays: 2, timeZone: "UTC" }), "Nov 7, 2026");
+  assert.equal(formatLocalTime(now, "date", { timeZone: "UTC" }), "Nov 10, 2026");
+  assert.equal(spaced(formatLocalTime(now, undefined, { timeZone: "UTC" })), "Nov 10, 2026, 12:00 PM");
+  assert.equal(formatAbsoluteTime(now, "en-GB", { day: "numeric", month: "short" }, { timeZone: "UTC" }), "10 Nov");
+  assert.equal(formatClock(3725), "1:02:05");
+  assert.equal(formatClock(Number.NaN), "0:00");
+  assert.equal(formatCountdown(299_000), "4:59");
+  assert.equal(formatCountdown(299_000, "en", { format: "mm:ss" }), "04:59");
+  assert.equal(formatCountdown(299_000, "en", { format: "h:mm:ss" }), "0:04:59");
+  assert.equal(formatCountdown(1_999), "0:02");
+  assert.equal(formatCountdown(1_999, "en", { round: "down" }), "0:01");
+});
+
+test("a file is labelled by its extension, or by its type in words people know", () => {
+  assert.equal(fileTypeLabel("report.pdf", "application/octet-stream"), "PDF");
+  assert.equal(fileTypeLabel(null, "application/json"), "JSON");
+  assert.equal(fileTypeLabel(null, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), "XLSX");
+  assert.equal(fileTypeLabel(null, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"), "DOCX");
+  assert.equal(fileTypeLabel(null, "application/msword"), "DOC");
+  assert.equal(fileTypeLabel(null, "application/vnd.oasis.opendocument.graphics"), "FILE");
+  assert.equal(fileTypeLabel("notes", null), "FILE");
+});

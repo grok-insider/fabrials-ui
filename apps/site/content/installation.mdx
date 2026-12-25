@@ -158,8 +158,8 @@ In Next.js, render interactive components under a client boundary. Helpers do no
 
 From 0.12 a module is a client module only when its source says `"use client"`, so a Server Component can call the pure ones and render the components that have no hook. These come from a module without the directive:
 
-- Formatting and counting: `formatBytes`, `formatRelativeTime`, `formatAbsoluteTime`, `fileTypeLabel`, `plural`, `formatCount`, `localeTag`, `countText`, `countLevel`, `countLimit`.
-- Dates: `toISODate`, `parseISODate`, `isSameDay`, `matchesDate`, `firstDayOfWeek`, `formatLocalTime`.
+- Formatting and counting: `formatCount`, `formatMoney`, `formatBytes`, `formatDuration`, `formatDate`, `formatRelativeTime`, `plural`, `fileTypeLabel`, `localeTag`, `countText`, `countLevel`, `countLimit`.
+- Dates: `toISODate`, `parseISODate`, `isSameDay`, `matchesDate`, `firstDayOfWeek`.
 - Words and direction: `dirOf`, `scriptDirection`, `isolate`, `interpolate`, `speakableText`, `speechChunks`, `fileStem`, `hostnameFromUrl`.
 - Keys and files: `matchHotkey`, `ariaKeyshortcuts`, `acceptsFile`, `sortFiles`, `carriesFiles`, `draggedFilesRefused`.
 - The class hooks: `buttonVariants`, `badgeVariants`, `tabsListVariants`, `toggleVariants`, `languageMark`.

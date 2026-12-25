@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger, Readout, ShimmerText, formatCount, plural, useLabels, useLocale, useScramble } from "@fabrials/ui";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger, Readout, ShimmerText, formatCount, formatDuration, plural, useLabels, useLocale, useScramble } from "@fabrials/ui";
 import {
   BrainIcon,
   ChevronDownIcon,
@@ -11,7 +11,7 @@ import {
   SearchIcon,
 } from "./chat-icons";
 import { SourceFavicon, hostnameFromUrl, sourcePath, type FaviconResolver } from "./citations";
-import { WorkLabel, formatWorkTime, useArrivals, useWorkTime } from "./agent";
+import { WorkLabel, useArrivals, useWorkTime } from "./agent";
 
 function join(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -54,9 +54,10 @@ export type ActivityDisclosureProps = {
 
 function WorkTime({ startedAt }: { startedAt?: number | Date }) {
   const elapsed = useWorkTime(startedAt);
+  const locale = useLocale();
   return (
     <span aria-hidden="true" className="fui-activity-time">
-      {elapsed === null ? "" : formatWorkTime(elapsed)}
+      {elapsed === null ? "" : formatDuration(elapsed, { style: "short", locale })}
     </span>
   );
 }

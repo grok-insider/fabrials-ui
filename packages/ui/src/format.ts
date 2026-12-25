@@ -1,26 +1,89 @@
-// Pure formatters: no hooks, no browser APIs, no directive, so a Server Component can call them. Each is still exported
-// from the module of the component it belongs to (file-size, relative-time, file-thumb).
+// What people read: counts, money, sizes, durations and dates. No hooks, no browser APIs and no directive, so a Server
+// Component can call them. The value always comes first and the options after it. Without a `locale` the text is English,
+// so a server and a browser write the same.
 
-import { dateFormat, numberFormat, relativeFormat } from "./intl";
+import { dateFormat, listFormat, numberFormat, pluralRules, relativeFormat } from "./intl";
+
+/** A locale argument as one BCP 47 tag ("en" when there is none), for the APIs that take a single string. */
+export function localeTag(locale?: Intl.LocalesArgument): string {
+  const first = Array.isArray(locale) ? locale[0] : locale;
+  return first ? String(first) : "en";
+}
+
+/* Counts and money */
+
+export type CountOptions = {
+  locale?: Intl.LocalesArgument;
+  /** "12.8K" where there is no room for "12,840". */
+  compact?: boolean;
+};
+
+const isLocale = (value: Intl.LocalesArgument | object): value is Intl.LocalesArgument =>
+  value === undefined || typeof value === "string" || Array.isArray(value) || value instanceof Intl.Locale;
+
+/** A count in the locale's digits and grouping: "1,204", "1.204", "١٬٢٠٤". The second argument is a locale, or options. */
+export function formatCount(count: number, options?: Intl.LocalesArgument | CountOptions): string {
+  const { locale, compact }: CountOptions = isLocale(options) ? { locale: options } : options;
+  return numberFormat(locale, compact ? { notation: "compact", maximumFractionDigits: 1 } : undefined).format(count);
+}
+
+/** An amount of money: "$12.50", "12,50 €". `digits` fixes the decimals ("$13", "$0.0042"). */
+export function formatMoney(
+  value: number,
+  { currency = "USD", locale, digits }: { currency?: string; locale?: Intl.LocalesArgument; digits?: number } = {},
+): string {
+  return numberFormat(locale, { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+}
+
+/** The forms a count can take. English uses `one` and `other`; Arabic uses all six. A missing form falls back to `other`. */
+export type PluralForms = {
+  zero?: string;
+  one?: string;
+  two?: string;
+  few?: string;
+  many?: string;
+  other: string;
+};
+
+/**
+ * The form of a phrase for a count, chosen by the locale's plural rules, with `{count}` replaced by the number in the
+ * locale's digits: `plural(3, { one: "{count} source", other: "{count} sources" })` is "3 sources".
+ */
+export function plural(count: number, forms: PluralForms, locale?: Intl.LocalesArgument): string {
+  const form = forms[pluralRules(locale).select(count)] ?? forms.other;
+  return form.replaceAll("{count}", formatCount(count, locale));
+}
+
+/* Sizes */
 
 const BYTE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
 
-function isEnglish(locale: string) {
+function isEnglish(locale: Intl.LocalesArgument) {
   try {
-    return new Intl.Locale(locale).language === "en";
+    return new Intl.Locale(localeTag(locale)).language === "en";
   } catch {
     return false;
   }
 }
 
+export type BytesOptions = {
+  locale?: Intl.LocalesArgument;
+  /** What to write when the size is not known: missing, negative or not a number. Nothing by default. */
+  unknown?: string;
+};
+
 /**
- * A size as people read it: 1024 steps and short unit labels in the given locale ("25 MB", "2,4 MB"); a whole number
- * for bytes and from 100 up, one decimal otherwise. English when `locale` is not given, so a server and a browser write
- * the same. Throws a `RangeError` for a negative or non-finite count: use `FileSize` when the value may be unknown.
+ * A size as people read it: steps of 1024 and short unit labels ("812 B", "1.5 kB", "2,4 MB"), a whole number for bytes
+ * and from 100 up, one decimal otherwise.
  */
-export function formatBytes(locale: string | undefined = "en", bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes < 0) throw new RangeError("Invalid byte count");
-  let value = bytes;
+export function formatBytes(bytes: number | null | undefined, options?: BytesOptions): string;
+/** @deprecated 0.14: the size comes first, `formatBytes(bytes, { locale })`. */
+export function formatBytes(locale: string | undefined, bytes: number): string;
+export function formatBytes(first: number | string | null | undefined, second?: BytesOptions | number): string {
+  if (typeof second === "number") return formatBytes(second, { locale: (first as string | undefined) ?? undefined });
+  const { locale, unknown = "" } = second ?? {};
+  if (typeof first !== "number" || !Number.isFinite(first) || first < 0) return unknown;
+  let value = first;
   let index = 0;
   while (value >= 1024 && index < BYTE_UNITS.length - 1) {
     value /= 1024;
@@ -36,6 +99,141 @@ export function formatBytes(locale: string | undefined = "en", bytes: number): s
   }).format(value);
 }
 
+/* Durations */
+
+export type DurationOptions = {
+  /** `clock` is "1:04:59", `short` is "0.4s", "1m 04s" and "1h 02m", `spoken` is "1 minute 5 seconds". */
+  style?: "clock" | "short" | "spoken";
+  locale?: Intl.LocalesArgument;
+  /** Time that has passed rounds down; what is left rounds up, or a countdown would say 0:00 a second early. */
+  round?: "down" | "up";
+  /** Whether a clock shows hours: from an hour up (`auto`), always, or never ("90:00"). */
+  hours?: "auto" | "always" | "never";
+  /** "04:59" instead of "4:59". */
+  padMinutes?: boolean;
+};
+
+/**
+ * How long something takes, took or has left, from milliseconds, in the digits and units of the locale. A clock's
+ * separator is a colon in every language: pin its element to `dir="ltr"`. A length that is not a number is zero.
+ */
+export function formatDuration(
+  ms: number,
+  { style = "clock", locale, round = "down", hours: showHours = "auto", padMinutes = false }: DurationOptions = {},
+): string {
+  const exact = Number.isFinite(ms) ? Math.max(0, ms) / 1000 : 0;
+  const total = round === "up" ? Math.ceil(exact) : Math.floor(exact);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+
+  if (style === "clock") {
+    const plain = numberFormat(locale, { useGrouping: false });
+    const padded = numberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
+    const minute = padMinutes ? padded : plain;
+    if (showHours === "never" || (showHours === "auto" && hours === 0)) return `${minute.format(Math.floor(total / 60))}:${padded.format(seconds)}`;
+    return `${plain.format(hours)}:${padded.format(minutes)}:${padded.format(seconds)}`;
+  }
+
+  const unit = (value: number, name: "hour" | "minute" | "second", options?: Intl.NumberFormatOptions) =>
+    numberFormat(locale, { style: "unit", unit: name, unitDisplay: style === "short" ? "narrow" : "long", ...options }).format(value);
+
+  if (style === "short") {
+    // Under ten seconds the tenths still say something; from an hour up the seconds no longer do.
+    if (exact < 10) return unit(Math.floor(exact * 10) / 10, "second", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    if (total < 60) return unit(total, "second");
+    if (hours === 0) return `${unit(minutes, "minute")} ${unit(seconds, "second", { minimumIntegerDigits: 2 })}`;
+    return `${unit(hours, "hour", { useGrouping: false })} ${unit(minutes, "minute", { minimumIntegerDigits: 2 })}`;
+  }
+
+  const parts: string[] = [];
+  if (hours) parts.push(unit(hours, "hour"));
+  if (minutes) parts.push(unit(minutes, "minute"));
+  if (seconds || parts.length === 0) parts.push(unit(seconds, "second"));
+  return listFormat(locale, { type: "unit", style: "narrow" }).format(parts);
+}
+
+/* Dates */
+
+/** A moment: a `Date`, milliseconds since the epoch or an ISO string. Nothing, or a text that is not a date, is no moment. */
+export type LocalTimeValue = Date | string | number | null | undefined;
+
+export type LocalTimeFormatName =
+  /** "09:31" ("9:31 AM" in a 12-hour locale). */
+  | "time"
+  /** "09:31" today, "Sep 26, 09:31" another day, "Sep 26, 2025, 09:31" another year: the stamp of a message. */
+  | "message"
+  /** "Sep 27, 2026, 9:31 AM": tables and tooltips. */
+  | "dateTime"
+  /** "Sep 27, 2026". */
+  | "date"
+  /** "Sep 27", with the year only when it is not this year. */
+  | "shortDate";
+
+/** `Intl` options, or a function that picks them for each date when they depend on the clock. */
+export type AbsoluteTimeFormat = Intl.DateTimeFormatOptions | ((date: Date, now: number) => Intl.DateTimeFormatOptions);
+
+export type LocalTimeFormat = LocalTimeFormatName | Intl.DateTimeFormatOptions;
+
+export type LocalTimeOptions = {
+  locale?: Intl.LocalesArgument;
+  /** An IANA zone ("Europe/Madrid"). Default: the runtime's own, which on a server is not the reader's. */
+  timeZone?: string;
+  /** The clock that decides what is "today" and "this year". Default: the current time. */
+  now?: Date | number;
+};
+
+export type DateOptions = LocalTimeOptions & {
+  /** A named format, `Intl` options (whose own `timeZone` wins) or a function that picks them. */
+  format?: LocalTimeFormatName | AbsoluteTimeFormat;
+};
+
+function toDate(value: LocalTimeValue): Date | null {
+  if (value === null || value === undefined || value === "") return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** The calendar day of `date` in `timeZone`, as "2026-09-27". */
+function dayKey(date: Date, timeZone: string | undefined): string {
+  return dateFormat("en-CA", { timeZone, calendar: "gregory", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+/** "09:31" where the day has 24 hours, "9:31 AM" where it has 12: two digits would read "09:31 AM". */
+function clockOf(locale: Intl.LocalesArgument): Intl.DateTimeFormatOptions {
+  const cycle = dateFormat(locale, { hour: "numeric" }).resolvedOptions().hourCycle;
+  return { hour: cycle === "h12" || cycle === "h11" ? "numeric" : "2-digit", minute: "2-digit" };
+}
+
+function namedFormat(name: LocalTimeFormatName, date: Date, now: Date, { locale, timeZone }: LocalTimeOptions): Intl.DateTimeFormatOptions {
+  if (name === "dateTime") return { dateStyle: "medium", timeStyle: "short" };
+  if (name === "date") return { dateStyle: "medium" };
+  if (name === "time") return clockOf(locale);
+  const day = dayKey(date, timeZone);
+  const today = dayKey(now, timeZone);
+  if (name === "message" && day === today) return clockOf(locale);
+  const year: Intl.DateTimeFormatOptions = day.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" };
+  return { month: "short", day: "numeric", ...year, ...(name === "message" ? clockOf(locale) : {}) };
+}
+
+/**
+ * A moment as text: "Sep 27, 2026, 9:31 AM", or in one of the named formats, or with `Intl` options of your own. An empty
+ * or invalid value is "". The zone, the locale and the clock are options, so whoever calls decides where the text is made.
+ */
+export function formatDate(value: LocalTimeValue, { format = "dateTime", ...options }: DateOptions = {}): string {
+  const date = toDate(value);
+  if (!date) return "";
+  const now = () => toDate(options.now) ?? new Date();
+  const chosen =
+    typeof format === "string" ? namedFormat(format, date, now(), options) : typeof format === "function" ? format(date, now().getTime()) : format;
+  return dateFormat(options.locale, { timeZone: options.timeZone, ...chosen }).format(date);
+}
+
+/** The ISO instant of a value, or `null` when it is empty or not a date. */
+export function localTimeIso(value: LocalTimeValue): string | null {
+  return toDate(value)?.toISOString() ?? null;
+}
+
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 365 * 86_400],
   ["month", 30 * 86_400],
@@ -48,60 +246,68 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 
 export type RelativeTimeStyle = "long" | "short" | "narrow";
 
-/**
- * "3 minutes ago" in the given locale, English when there is none. Under 45 seconds reads as "now";
- * beyond `absoluteAfterDays` it becomes a date.
- */
+export type RelativeTimeOptions = {
+  /** The clock it is relative to. Default: the current time. */
+  now?: Date | number;
+  locale?: Intl.LocalesArgument;
+  style?: RelativeTimeStyle;
+  /** From this many days away it becomes a date. 30 by default. */
+  absoluteAfterDays?: number;
+  /** The zone of that date. */
+  timeZone?: string;
+};
+
+/** "3 minutes ago", "in 2 hours". Under 45 seconds it is "now"; far away it is a date. An invalid date is "". */
+export function formatRelativeTime(date: LocalTimeValue, options?: RelativeTimeOptions): string;
+/** @deprecated 0.14: the clock and the locale are options, `formatRelativeTime(date, { now, locale })`. */
+export function formatRelativeTime(date: Date | string | number, now: number, locale?: string, options?: Omit<RelativeTimeOptions, "now" | "locale">): string;
 export function formatRelativeTime(
-  date: Date | string | number,
-  now: number,
-  locale: string | undefined = "en",
-  opts: { style?: RelativeTimeStyle; absoluteAfterDays?: number; timeZone?: string } = {},
+  date: LocalTimeValue,
+  second?: RelativeTimeOptions | number,
+  oldLocale?: string,
+  oldOptions?: Omit<RelativeTimeOptions, "now" | "locale">,
 ): string {
-  const time = new Date(date).getTime();
-  if (!Number.isFinite(time)) return "";
-  const seconds = Math.round((time - now) / 1000);
-  const abs = Math.abs(seconds);
-  const absoluteAfter = (opts.absoluteAfterDays ?? 30) * 86_400;
-  if (abs >= absoluteAfter) {
-    return dateFormat(locale, { dateStyle: "medium", timeZone: opts.timeZone }).format(time);
-  }
-  const format = relativeFormat(locale, { numeric: "auto", style: opts.style ?? "long" });
-  if (abs < 45) return format.format(0, "second");
-  for (const [unit, size] of UNITS) {
-    if (abs >= size || unit === "second") return format.format(Math.round(seconds / size), unit);
-  }
-  return "";
+  const { now, locale, style = "long", absoluteAfterDays = 30, timeZone }: RelativeTimeOptions =
+    typeof second === "number" ? { ...oldOptions, now: second, locale: oldLocale } : (second ?? {});
+  const time = toDate(date)?.getTime();
+  if (time === undefined) return "";
+  const seconds = Math.round((time - (toDate(now)?.getTime() ?? Date.now())) / 1000);
+  const away = Math.abs(seconds);
+  if (away >= absoluteAfterDays * 86_400) return dateFormat(locale, { dateStyle: "medium", timeZone }).format(time);
+  const format = relativeFormat(locale, { numeric: "auto", style });
+  if (away < 45) return format.format(0, "second");
+  const [unit, size] = UNITS.find(([, length]) => away >= length) ?? UNITS[UNITS.length - 1]!;
+  return format.format(Math.round(seconds / size), unit);
 }
 
-/**
- * Options for `Intl.DateTimeFormat`, or a function that picks them per date: a row that drops the year when it is this
- * year needs the clock (`now`) to decide, and the caller owns that rule.
- */
-export type AbsoluteTimeFormat =
-  | Intl.DateTimeFormatOptions
-  | ((date: Date, now: number) => Intl.DateTimeFormatOptions);
+/** @deprecated 0.14: use `formatDate(value, { format, locale, timeZone, now })`. */
+export const formatLocalTime = (value: LocalTimeValue, format?: LocalTimeFormat, options?: LocalTimeOptions): string =>
+  formatDate(value, { ...options, format });
 
-/**
- * A date as an absolute, deterministic string ("29 Sept, 09:41"). English when `locale` is not given. It reads no clock
- * unless the format is a function, which receives `opts.now` (default: the current time). Returns "" for an invalid
- * date. Pass a `timeZone` (in the format or in `opts`) for a string that is the same on the server and in the browser.
- */
-export function formatAbsoluteTime(
+/** @deprecated 0.14: use `formatDate(date, { format, locale, timeZone, now })`. */
+export const formatAbsoluteTime = (
   date: Date | string | number,
-  locale: string | undefined = "en",
+  locale: string | undefined,
   format: AbsoluteTimeFormat,
-  opts: { now?: number; timeZone?: string } = {},
-): string {
-  const value = new Date(date);
-  if (!Number.isFinite(value.getTime())) return "";
-  const options = typeof format === "function" ? format(value, opts.now ?? Date.now()) : format;
-  return dateFormat(locale, { timeZone: opts.timeZone, ...options }).format(value);
-}
+  options?: { now?: number; timeZone?: string },
+): string => formatDate(date, { ...options, locale, format });
+
+/* Files */
+
+const OFFICE_TYPES: [RegExp, string][] = [
+  [/wordprocessingml/, "DOCX"],
+  [/spreadsheetml/, "XLSX"],
+  [/presentationml/, "PPTX"],
+  [/msword/, "DOC"],
+  [/ms-excel/, "XLS"],
+  [/ms-powerpoint/, "PPT"],
+  [/^vnd\./, "FILE"],
+];
 
 /** A short type label for a file tile, from the extension or else the MIME type ("PDF", "JSON", "FILE"). */
 export function fileTypeLabel(filename?: string | null, mime?: string | null) {
   const fromName = filename?.match(/\.([a-z0-9]{1,5})$/i)?.[1];
-  const fromMime = mime?.split("/")[1]?.split(/[+;.-]/)[0];
+  const subtype = mime?.split("/")[1] ?? "";
+  const fromMime = OFFICE_TYPES.find(([type]) => type.test(subtype))?.[1] ?? subtype.split(/[+;.-]/)[0];
   return (fromName || fromMime || "file").slice(0, 4).toUpperCase();
 }

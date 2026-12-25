@@ -8,7 +8,7 @@
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { Check, ChevronDown, X } from "lucide-react";
 import { useLabels, useLocale } from "./labels";
-import { formatCount } from "./plural";
+import { formatCount } from "./format";
 import { classes } from "./shared";
 
 export type MultiSelectOption = { value: string; label: string };

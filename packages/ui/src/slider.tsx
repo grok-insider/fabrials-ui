@@ -4,7 +4,7 @@
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { useId, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { useLocale } from "./labels";
-import { formatCount } from "./plural";
+import { formatCount } from "./format";
 import { classes, type StyledProps } from "./shared";
 
 export type SliderMark = number | { value: number; label?: ReactNode };

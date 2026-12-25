@@ -112,7 +112,7 @@ export * from "./resizable";
 export * from "./nav-switcher";
 export * from "./use-media-query";
 export * from "./use-hydrated";
-export * from "./time-format";
+export * from "./format";
 export * from "./local-time";
 export * from "./hotkeys";
 export * from "./use-hotkeys";
@@ -125,7 +125,21 @@ export * from "./bidi";
 export * from "./foreign-text";
 export * from "./announcer";
 export * from "./inline-confirm";
-export * from "./countdown-logic";
+export {
+  clockOffset,
+  COUNTDOWN_MARKS,
+  COUNTDOWN_THRESHOLDS,
+  crossedMark,
+  deadlineTime,
+  formatCountdown,
+  remainingMs,
+  toneOf,
+  wholeSeconds,
+  type CountdownDeadline,
+  type CountdownFormat,
+  type CountdownThresholds,
+  type CountdownTone,
+} from "./countdown-logic";
 export * from "./countdown";
 export * from "./theme-script";
 export * from "./theme-provider";
@@ -140,7 +154,6 @@ export {
   canRecord,
   classifyMicError,
   DEFAULT_MIN_RECORDING_MS,
-  formatRecordingClock,
   pickRecordingMimeType,
   RECORDER_MIME_TYPES,
   type MicFailure,
@@ -157,7 +170,6 @@ export * from "./marked-text";
 export { diffWords, segmentText, type DiffPart, type TextRange, type TextRangeSeverity, type TextSegment } from "./text-ranges";
 export type { StepPlayerState } from "./step-player";
 export * from "./image-viewer-context";
-export * from "./plural";
 export { dateFormat, numberFormat, pluralRules, relativeFormat } from "./intl";
 export * from "./labels";
 export * from "./zoom-pan";

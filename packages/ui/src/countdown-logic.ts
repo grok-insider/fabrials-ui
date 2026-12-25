@@ -6,7 +6,7 @@
  * so a tab that slept, a slow phone or a clock set back cannot gain or lose time.
  */
 
-import { numberFormat } from "./intl";
+import { formatDuration, type DurationOptions } from "./format";
 
 export type CountdownTone = "calm" | "low" | "urgent";
 
@@ -18,6 +18,13 @@ export type CountdownThresholds = { low?: number; urgent?: number };
 
 /** `auto` is `4:59` and `1:04:59` from an hour up; `mm:ss` pads the minutes and never shows hours; `h:mm:ss` always does. */
 export type CountdownFormat = "auto" | "mm:ss" | "h:mm:ss";
+
+/** The three formats, in the words of `formatDuration`. */
+export const COUNTDOWN_CLOCKS = {
+  auto: {},
+  "mm:ss": { hours: "never", padMinutes: true },
+  "h:mm:ss": { hours: "always" },
+} as const satisfies Record<CountdownFormat, DurationOptions>;
 
 /** The moments a screen reader is told about, in seconds left. The end (0) is always one. */
 export const COUNTDOWN_MARKS: readonly number[] = [600, 300, 120, 60];
@@ -71,21 +78,11 @@ export function toneOf(seconds: number, thresholds: CountdownThresholds = COUNTD
   return "calm";
 }
 
-/**
- * A duration as a clock, in the digits of `locale`: `4:59`, `1:04:59`, `٤:٥٩`. It rounds up by default, as a countdown
- * must (`round: "down"` for time that has passed). The separator is a colon in every locale; pin the element `dir="ltr"`.
- */
+/** @deprecated 0.14: use `formatDuration(ms, { locale, round: "up" })`. */
 export function formatCountdown(
   ms: number,
-  locale: Intl.LocalesArgument = "en",
+  locale?: Intl.LocalesArgument,
   { format = "auto", round = "up" }: { format?: CountdownFormat; round?: "up" | "down" } = {},
 ): string {
-  const total = Math.max(0, round === "up" ? Math.ceil(ms / 1000) : Math.floor(ms / 1000));
-  const plain = numberFormat(locale, { useGrouping: false });
-  const padded = numberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
-  const seconds = padded.format(total % 60);
-  if (format === "mm:ss") return `${padded.format(Math.floor(total / 60))}:${seconds}`;
-  const hours = Math.floor(total / 3600);
-  if (format === "auto" && hours === 0) return `${plain.format(Math.floor(total / 60))}:${seconds}`;
-  return `${plain.format(hours)}:${padded.format(Math.floor((total % 3600) / 60))}:${seconds}`;
+  return formatDuration(ms, { locale, round, ...COUNTDOWN_CLOCKS[format] });
 }

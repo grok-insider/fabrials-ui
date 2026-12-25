@@ -19,7 +19,7 @@ export type RecencyGroup<T> = {
 
 export type RecencyOptions = {
   timeZone?: string;
-  /** The language of a month's name ("March", "marzo"); "en-US" when there is none. */
+  /** The language of a month's name ("March", "marzo"); English when there is none. */
   locale?: Intl.LocalesArgument;
   labels?: Partial<Record<RecencyBucket, string>>;
 };
@@ -28,78 +28,59 @@ export type RecencyDate = string | number | Date;
 
 const DAY = 24 * 60 * 60 * 1000;
 
-type CalendarDay = { year: number; month: number; day: number };
+/** A day of the calendar: its year, its month and its place among all the days there have been. */
+type CalendarDay = { year: number; month: number; number: number };
 
 function calendarDay(date: Date, timeZone?: string): CalendarDay {
-  if (!timeZone) return { year: date.getFullYear(), month: date.getMonth(), day: date.getDate() };
-  const parts = dateFormat("en-US", {
-    timeZone,
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-  }).formatToParts(date);
-  const read = (type: string) => Number(parts.find((part) => part.type === type)?.value);
-  return { year: read("year"), month: read("month") - 1, day: read("day") };
+  let [year, month, day] = [date.getFullYear(), date.getMonth(), date.getDate()];
+  if (timeZone) {
+    const parts = dateFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date);
+    const read = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+    [year, month, day] = [read("year"), read("month") - 1, read("day")];
+  }
+  return { year, month, number: Math.round(Date.UTC(year, month, day) / DAY) };
 }
 
-function dayNumber({ year, month, day }: CalendarDay) {
-  return Math.round(Date.UTC(year, month, day) / DAY);
-}
-
-function toDate(value: RecencyDate) {
-  return value instanceof Date ? new Date(value.getTime()) : new Date(value);
-}
-
-export function recencyGroupFor(
-  value: RecencyDate,
-  now: Date = new Date(),
-  options: RecencyOptions = {},
-): { key: string; bucket: RecencyBucket; label: string } {
-  const labels = { ...RECENCY_LABELS, ...options.labels };
-  const date = toDate(value);
-  if (Number.isNaN(date.getTime())) return { key: "older", bucket: "older", label: labels.older };
-  const today = calendarDay(now, options.timeZone);
-  const target = calendarDay(date, options.timeZone);
-  const age = dayNumber(today) - dayNumber(target);
-  if (age <= 0) return { key: "today", bucket: "today", label: labels.today };
-  if (age === 1) return { key: "yesterday", bucket: "yesterday", label: labels.yesterday };
-  if (age <= 7) return { key: "week", bucket: "week", label: labels.week };
-  if (age <= 30) return { key: "month", bucket: "month", label: labels.month };
-  const sameYear = target.year === today.year;
-  const label = dateFormat(options.locale ?? "en-US", {
-    month: "long",
-    ...(sameYear ? {} : { year: "numeric" }),
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(target.year, target.month, 15)));
+function groupOf(date: Date, today: CalendarDay, { timeZone, locale, labels }: RecencyOptions): Omit<RecencyGroup<never>, "items"> {
+  const named = (bucket: RecencyBucket) => ({ key: bucket, bucket, label: labels?.[bucket] ?? RECENCY_LABELS[bucket] });
+  if (Number.isNaN(date.getTime())) return named("older");
+  const day = calendarDay(date, timeZone);
+  const age = today.number - day.number;
+  if (age <= 0) return named("today");
+  if (age === 1) return named("yesterday");
+  if (age <= 7) return named("week");
+  if (age <= 30) return named("month");
   return {
-    key: `${target.year}-${String(target.month + 1).padStart(2, "0")}`,
+    key: `${day.year}-${String(day.month + 1).padStart(2, "0")}`,
     bucket: "older",
-    label,
+    label: dateFormat(locale, { month: "long", year: day.year === today.year ? undefined : "numeric", timeZone: "UTC" }).format(
+      Date.UTC(day.year, day.month, 15),
+    ),
   };
 }
 
+/** The group one date belongs to: today, yesterday, the last 7 or 30 days, or its month. */
+export function recencyGroupFor(value: RecencyDate, now: Date = new Date(), options: RecencyOptions = {}) {
+  return groupOf(new Date(value), calendarDay(now, options.timeZone), options);
+}
+
+/** A history in groups, newest first: Today, Yesterday, Previous 7 days, Previous 30 days, then one for each month. */
 export function groupByRecency<T>(
   items: readonly T[],
   getDate: (item: T) => RecencyDate,
   now: Date = new Date(),
   options: RecencyOptions = {},
 ): RecencyGroup<T>[] {
-  const timed = items.map((item) => {
-    const time = toDate(getDate(item)).getTime();
-    return { item, time: Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time };
-  });
-  timed.sort((a, b) => (b.time === a.time ? 0 : b.time > a.time ? 1 : -1));
-  const groups: RecencyGroup<T>[] = [];
-  const byKey = new Map<string, RecencyGroup<T>>();
-  for (const { item } of timed) {
-    const { key, bucket, label } = recencyGroupFor(getDate(item), now, options);
-    let group = byKey.get(key);
-    if (!group) {
-      group = { key, bucket, label, items: [] };
-      byKey.set(key, group);
-      groups.push(group);
-    }
-    group.items.push(item);
+  const today = calendarDay(now, options.timeZone);
+  const dated = items.map((item) => ({ item, date: new Date(getDate(item)) }));
+  const time = ({ date }: { date: Date }) => (Number.isNaN(date.getTime()) ? Number.NEGATIVE_INFINITY : date.getTime());
+  dated.sort((a, b) => (time(a) === time(b) ? 0 : time(b) - time(a)));
+  const groups = new Map<string, RecencyGroup<T>>();
+  for (const { item, date } of dated) {
+    const group = groupOf(date, today, options);
+    const known = groups.get(group.key);
+    if (known) known.items.push(item);
+    else groups.set(group.key, { ...group, items: [item] });
   }
-  return groups;
+  return [...groups.values()];
 }

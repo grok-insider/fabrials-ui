@@ -243,8 +243,15 @@ function localeCases(ui: UI, ai: AI): Array<[string, ReactElement]> {
 function helperCalls(ui: UI, ai: AI, spreadsheet: Spreadsheet): Array<[string, () => unknown]> {
   const counts = { one: "{count} source", other: "{count} sources" };
   return [
-    ["formatBytes", () => ui.formatBytes(undefined, 1536)],
-    ["formatBytes small", () => ui.formatBytes(undefined, 812)],
+    ["formatBytes", () => ui.formatBytes(1536)],
+    ["formatBytes small", () => ui.formatBytes(812)],
+    ["formatMoney", () => ui.formatMoney(12.5)],
+    ["formatDuration", () => ui.formatDuration(3_725_000)],
+    ["formatDuration short", () => ui.formatDuration(3_725_000, { style: "short" })],
+    ["formatDuration spoken", () => ui.formatDuration(3_725_000, { style: "spoken" })],
+    ["formatDate", () => ui.formatDate(DATE)],
+    ["formatDate message", () => ui.formatDate(DATE, { format: "message", now: DATE })],
+    ["formatDate shortDate", () => ui.formatDate(DATE, { format: "shortDate" })],
     ["formatRelativeTime", () => ui.formatRelativeTime(NOW - 180_000, NOW)],
     ["formatRelativeTime absolute", () => ui.formatRelativeTime(NOW - 40 * 86_400_000, NOW)],
     ["formatAbsoluteTime", () => ui.formatAbsoluteTime(NOW, undefined, { dateStyle: "medium" })],
@@ -258,6 +265,7 @@ function helperCalls(ui: UI, ai: AI, spreadsheet: Spreadsheet): Array<[string, (
     ["formatNumber general", () => spreadsheet.formatNumber(1234.5, "General")],
     ["plural", () => ui.plural(3, counts)],
     ["formatCount", () => ui.formatCount(12_480)],
+    ["formatCount compact", () => ui.formatCount(12_480, { compact: true })],
     ["countText", () => ui.countText("four words in here")],
     ["countWords", () => ui.countWords("four words in here")],
     ["countGraphemes", () => ui.countGraphemes("élan")],
@@ -265,7 +273,7 @@ function helperCalls(ui: UI, ai: AI, spreadsheet: Spreadsheet): Array<[string, (
     ["recencyGroupFor", () => ui.recencyGroupFor(new Date(Date.UTC(2026, 7, 1)), new Date(DATE))],
     ["groupByRecency", () => ui.groupByRecency([{ at: DATE }], (item: { at: Date }) => item.at, DATE)],
     ["avatarInitials", () => ui.avatarInitials("istanbul ada")],
-    ["formatRecordingClock", () => ui.formatRecordingClock(65_400)],
+    ["formatClock", () => ui.formatClock(65)],
     ["formatCountdown", () => ui.formatCountdown(299_000)],
     ["segmentText", () => ui.segmentText("élan vital", [{ end: 4, severity: "error", start: 0 }])],
     ["speakableText", () => ui.speakableText("# A title\n\nSome **words**.")],
@@ -278,8 +286,6 @@ function helperCalls(ui: UI, ai: AI, spreadsheet: Spreadsheet): Array<[string, (
     ["sourcesLabel", () => ai.sourcesLabel(3)],
     ["searchDoneLabel", () => ai.searchDoneLabel(2, 1)],
     ["scrollButtonName", () => ai.scrollButtonName(ai.SCROLL_BUTTON_LABELS, 2, false)],
-    ["formatWorkTime", () => ai.formatWorkTime(65_400)],
-    ["chat formatBytes", () => ai.formatBytes(1536)],
   ];
 }
 

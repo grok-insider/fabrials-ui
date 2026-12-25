@@ -8,8 +8,9 @@ import {
   Label,
   NativeCheckbox,
   Progress,
+  formatMoney,
+  useClock,
   useLocale,
-  numberFormat,
 } from "@fabrials/ui";
 
 import * as React from "react";
@@ -134,33 +135,6 @@ import type {
   MetricLine,
   ProviderOutput,
 } from "./contracts";
-
-let clock: number | null = null;
-const clockListeners = new Set<() => void>();
-let clockTimer: ReturnType<typeof setInterval> | undefined;
-function subscribeClock(listener: () => void) {
-  clockListeners.add(listener);
-  clock = Date.now();
-  if (!clockTimer)
-    clockTimer = setInterval(() => {
-      clock = Date.now();
-      for (const notify of clockListeners) notify();
-    }, 60_000);
-  return () => {
-    clockListeners.delete(listener);
-    if (!clockListeners.size) {
-      clearInterval(clockTimer);
-      clockTimer = undefined;
-    }
-  };
-}
-export function useClock() {
-  return React.useSyncExternalStore(
-    subscribeClock,
-    () => clock,
-    () => null,
-  );
-}
 
 export function ResetInventory({
   observation,
@@ -361,12 +335,8 @@ export function BalanceCard({
     ...labels,
     status: { ...balanceCardLabels.status, ...labels?.status },
   };
-  const money = numberFormat(locale, {
-    style: "currency",
-    currency: "USD",
-  });
   const dollars = (value: number | null) =>
-    value === null ? text.notReported : money.format(value);
+    value === null ? text.notReported : formatMoney(value, { locale });
   if (!observation) return null;
   const value = observation.value;
   return (
@@ -438,12 +408,8 @@ export function ProviderCard({
     reset: { ...providerCardLabels.reset, ...labels?.reset },
   };
   const Heading = `h${headingLevel}` as "h2";
-  const money = numberFormat(locale, {
-    style: "currency",
-    currency: "USD",
-  });
   const dollars = (value: number | null) =>
-    value === null ? balanceCardLabels.notReported : money.format(value);
+    value === null ? balanceCardLabels.notReported : formatMoney(value, { locale });
   const lines = provider.lines.filter(
     (line) =>
       line.type !== "barChart" &&

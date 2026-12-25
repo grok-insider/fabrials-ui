@@ -1,21 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { formatAbsoluteTime, formatRelativeTime, type AbsoluteTimeFormat, type RelativeTimeStyle } from "./format";
+import { formatDate, formatRelativeTime, type AbsoluteTimeFormat, type RelativeTimeStyle } from "./format";
 import { useLocale } from "./labels";
-import { localeTag } from "./plural";
 import { classes } from "./shared";
-import { dateFormat } from "./intl";
+import { subscribeTick } from "./ticker";
 
-export { formatAbsoluteTime, formatRelativeTime, type AbsoluteTimeFormat, type RelativeTimeStyle } from "./format";
-
-/** How long until the text can change: seconds for recent times, minutes later. */
+/** How often the text can change: every few seconds for a recent time, minutes later. */
 function refreshMs(date: Date | string | number, now: number): number {
   const abs = Math.abs(now - new Date(date).getTime());
   if (abs < 60_000) return 5_000;
   if (abs < 3_600_000) return 30_000;
   return 300_000;
 }
+
+const FULL: Intl.DateTimeFormatOptions = { dateStyle: "full", timeStyle: "long" };
 
 export type RelativeTimeProps = Omit<ComponentProps<"time">, "children" | "dateTime"> & {
   date: Date | string | number;
@@ -57,7 +56,7 @@ export function RelativeTime({
   title,
   ...props
 }: RelativeTimeProps) {
-  const locale = localeTag(useLocale(ownLocale));
+  const locale = useLocale(ownLocale);
   const [tick, setTick] = useState(() => (typeof now === "function" ? now() : (now ?? Date.now())));
   const clock = useRef(now);
   useEffect(() => {
@@ -65,29 +64,11 @@ export function RelativeTime({
   });
   const fixed = typeof now === "number";
   const live = absoluteFormat === undefined && !fixed;
+  const period = refreshMs(date, tick);
   useEffect(() => {
     if (!live) return;
-    const read = () => {
-      const source = clock.current;
-      return typeof source === "function" ? source() : Date.now();
-    };
-    let timer = 0;
-    const schedule = () => {
-      timer = window.setTimeout(() => {
-        if (document.visibilityState === "visible") setTick(read());
-        schedule();
-      }, refreshMs(date, read()));
-    };
-    const onVisible = () => {
-      if (document.visibilityState === "visible") setTick(read());
-    };
-    schedule();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [date, live]);
+    return subscribeTick(period, () => setTick(typeof clock.current === "function" ? clock.current() : Date.now()));
+  }, [live, period]);
   const current = fixed ? now : tick;
   const time = new Date(date);
   const valid = Number.isFinite(time.getTime());
@@ -96,19 +77,14 @@ export function RelativeTime({
   const exact = absoluteFormat !== undefined || zone !== undefined;
   const text =
     absoluteFormat !== undefined
-      ? formatAbsoluteTime(date, locale, absoluteFormat, { now: current, timeZone })
-      : formatRelativeTime(date, current, locale, { style, absoluteAfterDays, timeZone });
+      ? formatDate(date, { format: absoluteFormat, now: current, locale, timeZone })
+      : formatRelativeTime(date, { now: current, locale, style, absoluteAfterDays, timeZone });
   return (
     <time
       data-slot="relative-time"
       data-mode={live ? "live" : "fixed"}
       dateTime={valid ? time.toISOString() : undefined}
-      title={
-        title ??
-        (valid
-          ? dateFormat(locale, exact ? { dateStyle: "full", timeStyle: "long", timeZone: zone } : { dateStyle: "medium", timeStyle: "short" }).format(time)
-          : undefined)
-      }
+      title={title ?? (valid ? formatDate(time, { format: exact ? FULL : "dateTime", locale, timeZone: zone }) : undefined)}
       className={classes("fui-relative-time", className)}
       suppressHydrationWarning={live || undefined}
       {...props}

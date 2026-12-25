@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ShimmerText, WorkingLight } from "../../packages/ui/src";
+import { formatDuration, ShimmerText, WorkingLight } from "../../packages/ui/src";
 import {
   AgentMark,
   AgentThinking,
@@ -13,19 +13,14 @@ import {
   GenerationFrame,
   TaskList,
   formatTokens,
-  formatWorkTime,
 } from "../../packages/ai-ui/src/index";
 import { aiStyles, declared, styleRules } from "./read-styles";
 
 const styles = aiStyles();
 
 test("work time reads short: tenths under ten seconds, then seconds, minutes and hours", () => {
-  assert.equal(formatWorkTime(0), "0.0s");
-  assert.equal(formatWorkTime(2_849), "2.8s");
-  assert.equal(formatWorkTime(12_400), "12s");
-  assert.equal(formatWorkTime(64_000), "1m 04s");
-  assert.equal(formatWorkTime(3_720_000), "1h 02m");
-  assert.equal(formatWorkTime(-5), "0.0s");
+  const short = (ms: number) => formatDuration(ms, { style: "short" });
+  assert.deepEqual([0, 2_849, 12_400, 64_000, 3_720_000, -5].map(short), ["0.0s", "2.8s", "12s", "1m 04s", "1h 02m", "0.0s"]);
 });
 
 test("tokens read compact", () => {

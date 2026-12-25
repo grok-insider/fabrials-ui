@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type RefObject } from "react";
 import { useProvidedLocale } from "./labels";
 import { useReducedMotion } from "./reduced-motion";
-import { formatCount } from "./plural";
+import { formatCount } from "./format";
 import { classes } from "./shared";
 
 const DIGIT_HEIGHT_EM = 1.1;

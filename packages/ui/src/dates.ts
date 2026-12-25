@@ -1,7 +1,7 @@
 // Local calendar days as pure functions: no directive, so a Server Component can format or parse the day a form posts.
 // The public ones are still exported from "./calendar"; the rest are the calendar's own arithmetic.
 
-import { localeTag } from "./plural";
+import { localeTag } from "./format";
 
 export type DateRange = { from: Date | undefined; to?: Date | undefined };
 export type DateMatcher =

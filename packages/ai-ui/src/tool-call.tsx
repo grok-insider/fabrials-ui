@@ -4,8 +4,8 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { ActivityDisclosure } from "./activity";
-import { AgentMark, formatWorkTime } from "./agent";
-import { CodeLines } from "@fabrials/ui";
+import { AgentMark } from "./agent";
+import { CodeLines, formatDuration, useLocale } from "@fabrials/ui";
 
 export type ToolCallState = "pending" | "running" | "done" | "error" | "denied";
 
@@ -38,10 +38,10 @@ const LABELS: ToolCallLabels = {
 };
 
 /** The label a state is said with. Done adds the time when the host measured it ("Ran search_docs in 1.2s"). */
-export function toolCallLabel(state: ToolCallState, name: string, duration: number | undefined, labels: Partial<ToolCallLabels> = {}): string {
+export function toolCallLabel(state: ToolCallState, name: string, duration?: number, labels: Partial<ToolCallLabels> = {}, locale?: Intl.LocalesArgument): string {
   const text = { ...LABELS, ...labels };
   const base = state === "pending" ? text.pending(name) : state === "running" ? text.running(name) : state === "done" ? text.done(name) : state === "error" ? text.error(name) : text.denied(name);
-  return state === "done" && duration !== undefined && Number.isFinite(duration) ? `${base} in ${formatWorkTime(duration)}` : base;
+  return state === "done" && duration !== undefined && Number.isFinite(duration) ? `${base} in ${formatDuration(duration, { style: "short", locale })}` : base;
 }
 
 export type ToolPayload = { text: string; language: string };
@@ -100,7 +100,7 @@ const MARK_VARIANTS: Record<ToolCallState, "orbit" | undefined> = { pending: "or
  */
 export function ToolCall({ name, state, input, output, error, duration, icon, defaultOpen, labels, className, ...props }: ToolCallProps) {
   const text = { ...LABELS, ...labels };
-  const said = toolCallLabel(state, name, duration, labels);
+  const said = toolCallLabel(state, name, duration, labels, useLocale());
   const mark = icon ?? <AgentMark outcome={state === "done" ? "done" : state === "error" || state === "denied" ? "failed" : undefined} variant={MARK_VARIANTS[state]} />;
   const payload = toolPayload(input);
   const result = toolPayload(output);

@@ -36,7 +36,7 @@ import {
   synchronizedAccountsLabels,
   synchronizedConsumptionLabels,
 } from "../../packages/ai-ui/src/index";
-import { plural } from "../../packages/ui/src/plural";
+import { plural } from "../../packages/ui/src/format";
 import {
   BALANCE,
   EMPTY_REPORT,

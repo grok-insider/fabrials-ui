@@ -14,7 +14,7 @@ import {
   classifyMicError,
   clipFailureOfStatus,
   clipRetryable,
-  formatRecordingClock,
+  formatDuration,
   holdsSound,
   matchVoice,
   pickRecordingMimeType,
@@ -462,17 +462,9 @@ test("recorder: what it takes to record, which container, what counts as a take,
 });
 
 test("recorder: the clock reads minutes and seconds in the locale's digits", () => {
-  assert.equal(formatRecordingClock(0), "0:00");
-  assert.equal(formatRecordingClock(7_400), "0:07");
-  assert.equal(formatRecordingClock(65_400), "1:05");
-  assert.equal(formatRecordingClock(600_000), "10:00");
-  assert.equal(formatRecordingClock(3_725_000), "62:05");
-  assert.equal(formatRecordingClock(-5), "0:00");
-  assert.equal(formatRecordingClock(Number.NaN), "0:00");
-  assert.equal(formatRecordingClock(7_400, "ar-EG"), "٠:٠٧");
-  assert.equal(formatRecordingClock(65_400, "fa"), "۱:۰۵");
-  assert.equal(formatRecordingClock(65_400, "hi-u-nu-deva"), "१:०५");
-  assert.equal(formatRecordingClock(1_234_000, "de"), "20:34");
+  const clock = (ms: number, locale?: string) => formatDuration(ms, { locale, hours: "never" });
+  assert.deepEqual([0, 7_400, 65_400, 600_000, 3_725_000, -5, Number.NaN].map((ms) => clock(ms)), ["0:00", "0:07", "1:05", "10:00", "62:05", "0:00", "0:00"]);
+  assert.deepEqual([clock(7_400, "ar-EG"), clock(65_400, "fa"), clock(65_400, "hi-u-nu-deva"), clock(1_234_000, "de")], ["٠:٠٧", "۱:۰۵", "१:०५", "20:34"]);
 });
 
 const view = (status: RecorderStatus, props: Partial<Parameters<typeof RecorderPanelView>[0]> = {}) =>

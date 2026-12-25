@@ -1,7 +1,5 @@
 // The pure parts of recording: which container to ask the browser for, what a refused microphone means, how the status
-// moves and how the clock reads. Nothing here touches the browser, so all of it is tested.
-
-import { numberFormat } from "./intl";
+// moves. Nothing here touches the browser, so all of it is tested.
 
 export const DEFAULT_MAX_RECORDING_MS = 120_000;
 /** Anything shorter is a mis-tap, not a take. */
@@ -138,12 +136,4 @@ export function soundLevel(samples: ArrayLike<number>): number {
   let sum = 0;
   for (let at = 0; at < samples.length; at += 1) sum += ((samples[at]! - 128) / 128) ** 2;
   return Math.round(Math.min(1, Math.sqrt(sum / samples.length) * 3) * 20) / 20;
-}
-
-/** `0:07`, `1:05`, in the locale's own digits. */
-export function formatRecordingClock(ms: number, locale: Intl.LocalesArgument = "en"): string {
-  const total = Math.max(0, Math.floor((Number.isFinite(ms) ? ms : 0) / 1000));
-  const minutes = numberFormat(locale, { useGrouping: false }).format(Math.floor(total / 60));
-  const seconds = numberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false }).format(total % 60);
-  return `${minutes}:${seconds}`;
 }

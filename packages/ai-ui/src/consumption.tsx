@@ -7,8 +7,9 @@ import {
   Label,
   NativeSelect,
   Table,
-  useLocale,
+  formatMoney,
   numberFormat,
+  useLocale,
 } from "@fabrials/ui";
 import * as React from "react";
 
@@ -57,11 +58,6 @@ export function ConsumptionView({
     states: { ...consumptionViewLabels.states, ...labels?.states },
   };
   const number = numberFormat(locale);
-  const money = numberFormat(locale, {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  });
   const Heading = `h${headingLevel}` as "h2";
   const [group, setGroup] = React.useState<ConsumptionGroup>("daily");
   const body = (
@@ -83,7 +79,7 @@ export function ConsumptionView({
             <Heading>{text.knownCost}</Heading>
           </CardHeader>
           <CardContent className="fb-content-layout">
-            <strong>{money.format(report.total.known_usd)}</strong>
+            <strong>{formatMoney(report.total.known_usd, { locale })}</strong>
             <p className="fb-muted">{text.knownCostNote(report.total.partial)}</p>
           </CardContent>
         </Card>
@@ -149,7 +145,7 @@ export function ConsumptionView({
                   {group === "models" && <td>{number.format(row.records)}</td>}
                   <td>{number.format(row.tokens)}</td>
                   <td>
-                    {money.format(row.known_usd)}
+                    {formatMoney(row.known_usd, { locale })}
                     {row.partial ? text.partial : ""}
                   </td>
                 </tr>

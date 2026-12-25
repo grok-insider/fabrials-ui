@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { ChevronRight, File as FileIcon, Folder as FolderIcon, FolderOpen, GitFork, Star } from "lucide-react";
 import { useLabels, useLocale } from "./labels";
-import { plural } from "./plural";
+import { plural } from "./format";
 import { classes } from "./shared";
 import { numberFormat } from "./intl";
 

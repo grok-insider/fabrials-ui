@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Spinner, Tooltip, TooltipContent, TooltipTrigger, useRecorder } from "@fabrials/ui";
+import { Spinner, Tooltip, TooltipContent, TooltipTrigger, formatDuration, useLocale, useRecorder } from "@fabrials/ui";
 import { MicIcon } from "./chat-icons";
 
 export type VoiceInputStatus = "idle" | "requesting" | "recording" | "transcribing" | "error";
@@ -46,11 +46,6 @@ export function describeMicError(error: unknown, labels: VoiceInputLabels = {}):
     default:
       return text.micFailed;
   }
-}
-
-export function formatElapsed(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(total / 60)}:${(total % 60).toString().padStart(2, "0")}`;
 }
 
 export function insertDictation(
@@ -141,6 +136,7 @@ export function VoiceInputButtonView({
   className,
 }: VoiceInputButtonViewProps) {
   const labels = { ...DEFAULT_LABELS, ...labelOverrides };
+  const locale = useLocale();
   const recording = status === "recording";
   const busy = status === "transcribing" || status === "requesting";
   const label = recording ? labels.recording : status === "transcribing" ? labels.transcribing : status === "requesting" ? labels.requesting : labels.idle;
@@ -170,8 +166,8 @@ export function VoiceInputButtonView({
         </span>
       )}
       {recording ? (
-        <span className="fui-voice-timer" title={remaining !== undefined ? `${formatElapsed(remaining)} left` : undefined}>
-          {formatElapsed(elapsedMs)}
+        <span className="fui-voice-timer" title={remaining !== undefined ? `${formatDuration(remaining, { locale })} left` : undefined}>
+          {formatDuration(elapsedMs, { locale })}
         </span>
       ) : null}
       {status === "transcribing" ? <span className="fui-voice-text">{labels.transcribing}…</span> : null}

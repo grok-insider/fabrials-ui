@@ -14,7 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { useLabels, useLocale, useProvidedLocale } from "./labels";
-import { formatCount } from "./plural";
+import { formatCount } from "./format";
 import { classes } from "./shared";
 import { useElementSize } from "./use-element-size";
 

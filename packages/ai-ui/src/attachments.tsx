@@ -1,9 +1,9 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { Spinner, canonicalSize, localeTag, useLabels, useLocale, useProvidedLocale } from "@fabrials/ui";
+import { Spinner, canonicalSize, formatBytes, useLabels, useLocale } from "@fabrials/ui";
 import { useArrivals } from "./agent";
-import { attachmentCategory, formatBytes, formatPercent, type AttachmentCategory } from "./format";
+import { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
 import {
   AlertIcon,
   FileTextIcon,
@@ -33,16 +33,16 @@ function percentOf(progress: number | undefined) {
 
 export type AttachmentVariant = "grid" | "inline" | "list";
 
-export { attachmentCategory, formatBytes, formatPercent, type AttachmentCategory } from "./format";
+export { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
 
 function typeLabel(mediaType: string) {
   const subtype = mediaType.split(";")[0]?.split("/")[1] ?? "";
   return subtype ? subtype.replace(/^x-/, "").replace(/^vnd\..*\./, "").toUpperCase() : "";
 }
 
-/** The type and size of a file ("PDF · 1.5 KB"). With a `locale` the size is written in it ("1,5 kB"). */
+/** The type and size of a file: "PDF · 1.5 kB". */
 export function attachmentDetail(item: AttachmentItem, locale?: Intl.LocalesArgument): string {
-  return [typeLabel(item.mediaType), formatBytes(item.size, locale ? localeTag(locale) : undefined)].filter(Boolean).join(" · ");
+  return [typeLabel(item.mediaType), formatBytes(item.size, { locale })].filter(Boolean).join(" · ");
 }
 
 export type AttachmentsLabels = {
@@ -116,7 +116,7 @@ export type AttachmentChipProps = {
   removeLabel?: (item: AttachmentItem) => string;
   /** The words of an upload, a failure and the remove key. A `LabelsProvider` sets them for every file (scope `attachments`). */
   labels?: Partial<AttachmentsLabels>;
-  /** The locale of the percentage and, when given here or by a `LabelsProvider`, of the size. */
+  /** The language of the percentage and the size. */
   locale?: Intl.LocalesArgument;
   className?: string;
 };
@@ -132,7 +132,6 @@ export function AttachmentChip({
 }: AttachmentChipProps) {
   const labels = useLabels("attachments", ATTACHMENTS_LABELS, ownLabels);
   const locale = useLocale(ownLocale);
-  const sizeLocale = useProvidedLocale(ownLocale);
   const removeLabel = ownRemoveLabel ?? ((value: AttachmentItem) => labels.remove(value.name));
   const percent = percentOf(item.progress);
   const uploading = item.status === "uploading";
@@ -143,7 +142,7 @@ export function AttachmentChip({
         ? percent === undefined
           ? labels.uploading
           : labels.uploadingPercent(formatPercent(percent, locale))
-        : attachmentDetail(item, sizeLocale);
+        : attachmentDetail(item, locale);
   return (
     <div
       aria-busy={uploading || undefined}

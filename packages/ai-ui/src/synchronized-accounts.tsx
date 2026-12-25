@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { Card, CardContent, CardHeader, Table, useLocale, numberFormat } from "@fabrials/ui";
-import { ProviderCard, useClock } from "./providers";
+import { Card, CardContent, CardHeader, Table, numberFormat, useClock, useLocale } from "@fabrials/ui";
+import { ProviderCard } from "./providers";
 import type { SynchronizedAccount } from "./contracts";
 import {
   accountsClasses,

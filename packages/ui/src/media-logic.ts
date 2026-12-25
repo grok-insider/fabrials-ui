@@ -1,3 +1,5 @@
+import { formatDuration } from "./format";
+
 /**
  * The gestures of the media viewer and the player, apart from the DOM so each rule can be tested. Assimilated from X
  * Tracker's viewer (zoom-logic) and player (player-logic), where they ran in production first.
@@ -139,28 +141,8 @@ export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 
 export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
-/** A time as the player writes it: m:ss, or h:mm:ss past an hour. Unknown is 0:00. */
-export function formatClock(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 0) seconds = 0;
-  const whole = Math.floor(seconds);
-  const h = Math.floor(whole / 3600);
-  const m = Math.floor((whole % 3600) / 60);
-  const s = String(whole % 60).padStart(2, "0");
-  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
-}
-
-/** A time as a screen reader should say it ("1 minute 5 seconds"), for the seek bar's aria-valuetext. English by default. */
-export function spokenClock(seconds: number, units = { hour: ["hour", "hours"], minute: ["minute", "minutes"], second: ["second", "seconds"] }): string {
-  const whole = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
-  const parts: string[] = [];
-  const h = Math.floor(whole / 3600);
-  const m = Math.floor((whole % 3600) / 60);
-  const s = whole % 60;
-  if (h) parts.push(`${h} ${units.hour[h === 1 ? 0 : 1]}`);
-  if (m) parts.push(`${m} ${units.minute[m === 1 ? 0 : 1]}`);
-  if (s || parts.length === 0) parts.push(`${s} ${units.second[s === 1 ? 0 : 1]}`);
-  return parts.join(" ");
-}
+/** @deprecated 0.14: use `formatDuration(seconds * 1000)`. */
+export const formatClock = (seconds: number): string => formatDuration(seconds * 1000);
 
 /** The end of the buffered range that holds the playhead, so the bar shows what is loaded around the current time. */
 export function bufferedEnd(ranges: { length: number; start: (index: number) => number; end: (index: number) => number }, time: number): number {

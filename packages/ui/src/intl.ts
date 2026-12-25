@@ -28,6 +28,10 @@ export const dateFormat = (locale?: Intl.LocalesArgument, options?: Intl.DateTim
 export const relativeFormat = (locale?: Intl.LocalesArgument, options?: Intl.RelativeTimeFormatOptions): Intl.RelativeTimeFormat =>
   keep("relative", locale, options, (tag) => new Intl.RelativeTimeFormat(tag, options));
 
+/** The list format of a locale ("1 minute 5 seconds"), made once for each set of options. */
+export const listFormat = (locale?: Intl.LocalesArgument, options?: Intl.ListFormatOptions): Intl.ListFormat =>
+  keep("list", locale, options, (tag) => new Intl.ListFormat(tag as string | string[], options));
+
 /** The plural rules of a locale, made once. */
 export const pluralRules = (locale?: Intl.LocalesArgument): Intl.PluralRules =>
   keep("plural", locale, undefined, (tag) => new Intl.PluralRules(tag));

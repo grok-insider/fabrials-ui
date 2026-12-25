@@ -19,8 +19,6 @@ import {
   attachmentDetail,
   countSearches,
   describeMicError,
-  formatBytes,
-  formatElapsed,
   insertDictation,
   pickRecorderMimeType,
   reasoningLabel,
@@ -141,11 +139,7 @@ test("attachment helpers", () => {
   assert.equal(attachmentCategory("image/png"), "image");
   assert.equal(attachmentCategory("application/pdf"), "document");
   assert.equal(attachmentCategory(""), "unknown");
-  assert.equal(formatBytes(512), "512 B");
-  assert.equal(formatBytes(1536), "1.5 KB");
-  assert.equal(formatBytes(5 * 1024 * 1024), "5 MB");
-  assert.equal(formatBytes(undefined), "");
-  assert.equal(attachmentDetail({ id: "a", name: "r.pdf", mediaType: "application/pdf", size: 2048 }), "PDF · 2 KB");
+  assert.equal(attachmentDetail({ id: "a", name: "r.pdf", mediaType: "application/pdf", size: 2048 }), "PDF · 2 kB");
 });
 
 test("attachments render variants, states and named remove buttons", () => {
@@ -175,8 +169,6 @@ test("attachments render variants, states and named remove buttons", () => {
 });
 
 test("dictation helpers", () => {
-  assert.equal(formatElapsed(0), "0:00");
-  assert.equal(formatElapsed(65_400), "1:05");
   assert.deepEqual(insertDictation("hello", 5, 5, "world"), { value: "hello world", caret: 11 });
   assert.deepEqual(insertDictation("ab", 1, 1, " x "), { value: "a x b", caret: 3 });
   assert.equal(pickRecorderMimeType((type) => type === "audio/mp4"), "audio/mp4");

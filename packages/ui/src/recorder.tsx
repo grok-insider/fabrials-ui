@@ -25,7 +25,6 @@ import {
   classifyMicError,
   DEFAULT_MAX_RECORDING_MS,
   DEFAULT_MIN_RECORDING_MS,
-  formatRecordingClock,
   initialRecorderState,
   isTake,
   pickRecordingMimeType,
@@ -38,6 +37,7 @@ import {
   type RecorderStatus,
   type RecorderTake,
 } from "./recorder-logic";
+import { formatDuration } from "./format";
 import { useLocale } from "./labels";
 import { assignRef, classes } from "./shared";
 import { claimSound, releaseSound } from "./sound-bus";
@@ -505,7 +505,8 @@ export function RecorderPanelView({
 }: RecorderPanelViewProps) {
   const text = { ...RECORDER_LABELS, ...labels };
   const locale = useLocale(ownLocale);
-  const limit = formatRecordingClock(maxDurationMs, locale);
+  const clock = (ms: number) => formatDuration(ms, { locale, hours: "never" });
+  const limit = clock(maxDurationMs);
   const problem = status in FAILURE_LABEL ? text[FAILURE_LABEL[status as keyof typeof FAILURE_LABEL]] : null;
   const said =
     problem ??
@@ -518,7 +519,7 @@ export function RecorderPanelView({
             ? slow
               ? text.slow
               : text.pending
-            : `${autoStopped ? `${text.autoStopped(limit)} ` : ""}${text.recorded(formatRecordingClock(durationMs, locale))}`
+            : `${autoStopped ? `${text.autoStopped(limit)} ` : ""}${text.recorded(clock(durationMs))}`
           : tooShort
             ? text.tooShort
             : "");
@@ -544,7 +545,7 @@ export function RecorderPanelView({
         <div aria-hidden="true" className="fui-recorder-live">
           <span className="fui-recorder-dot" />
           <span className="fui-recorder-clock" dir="ltr">
-            {formatRecordingClock(elapsedMs, locale)} / {limit}
+            {clock(elapsedMs)} / {limit}
           </span>
           {level === undefined ? null : (
             <span className="fui-recorder-meter">

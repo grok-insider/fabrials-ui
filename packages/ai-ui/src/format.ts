@@ -1,6 +1,6 @@
 // Pure helpers of the chat pieces: no hooks, no browser APIs, no directive, so a Server Component can call them. Each
 // is still exported from the module of the component it belongs to.
-import { formatBytes as formatLocalisedBytes, numberFormat } from "@fabrials/ui";
+import { numberFormat } from "@fabrials/ui";
 
 const EXTENSIONS: Record<string, string> = {
   bash: "sh",
@@ -79,18 +79,9 @@ export function formatTokens(value: number): string {
   return String(Math.round(value));
 }
 
-const percents = new Map<string, Intl.NumberFormat>();
-
 /** A whole percentage in the locale's form: "36%", "36 %", "٣٦٪". */
-export function formatPercent(percent: number, locale: Intl.LocalesArgument = "en"): string {
-  const key = Array.isArray(locale) ? locale.map(String).join(",") : String(locale ?? "en");
-  let format = percents.get(key);
-  if (!format) {
-    format = numberFormat(locale ?? "en", { style: "percent", maximumFractionDigits: 0 });
-    percents.set(key, format);
-  }
-  return format.format(percent / 100);
-}
+export const formatPercent = (percent: number, locale?: Intl.LocalesArgument): string =>
+  numberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(percent / 100);
 
 export type AttachmentCategory = "image" | "video" | "audio" | "document" | "unknown";
 
@@ -101,24 +92,4 @@ export function attachmentCategory(mediaType: string | undefined): AttachmentCat
   if (type.startsWith("audio/")) return "audio";
   if (type.startsWith("application/") || type.startsWith("text/")) return "document";
   return "unknown";
-}
-
-/**
- * A size for an attachment line: "" when the size is unknown. With a `locale` it is `formatBytes` of `@fabrials/ui`
- * (localised digits and unit labels); without one it keeps the English text it has always printed ("1.5 KB", "16 KB").
- *
- * @deprecated Use `formatBytes(locale, bytes)` from `@fabrials/ui`, which takes the locale first and throws on an invalid count.
- */
-export function formatBytes(bytes: number | undefined, locale?: string): string {
-  if (bytes === undefined || !Number.isFinite(bytes) || bytes < 0) return "";
-  if (locale !== undefined) return formatLocalisedBytes(locale, bytes);
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ["KB", "MB", "GB", "TB"];
-  let value = bytes / 1024;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit += 1;
-  }
-  return `${value >= 10 ? Math.round(value) : Math.round(value * 10) / 10} ${units[unit]}`;
 }

@@ -212,8 +212,12 @@ test("the build reads the directive the way a parser does", () => {
 const SERVER_SAFE = {
   ui: [
     "formatBytes",
+    "formatCount",
+    "formatDate",
+    "formatDuration",
+    "formatMoney",
     "formatRelativeTime",
-    "formatAbsoluteTime",
+    "plural",
     "fileTypeLabel",
     "avatarInitials",
     "avatarTint",
@@ -230,7 +234,6 @@ const SERVER_SAFE = {
     "recencyGroupFor",
     "languageMark",
     "activityLevel",
-    "formatClock",
     "buttonVariants",
     "Card",
     "CardHeader",
@@ -264,7 +267,7 @@ const SERVER_SAFE = {
     "SiteHeader",
     "AuthLayout",
   ],
-  "ai-ui": ["hostnameFromUrl", "sourcePath", "formatTokens", "codeFilename", "attachmentCategory", "formatBytes", "providerBrand"],
+  "ai-ui": ["hostnameFromUrl", "sourcePath", "formatTokens", "codeFilename", "attachmentCategory", "providerBrand"],
 } as const;
 
 test("the helpers and the hook-free components reach the index from modules without the directive", () => {
@@ -313,8 +316,8 @@ test("a build writes the banner on the modules whose source has the directive, a
       const format = await import(resolve(out, "format.js"));
       const initials = await import(resolve(out, "avatar-initials.js"));
       const recency = await import(resolve(out, "recency.js"));
-      assert.equal(format.formatBytes("en", 1536), "1.5 kB");
-      assert.equal(format.formatRelativeTime(0, 180_000, "en"), "3 minutes ago");
+      assert.equal(format.formatBytes(1536), "1.5 kB");
+      assert.equal(format.formatRelativeTime(0, { now: 180_000 }), "3 minutes ago");
       assert.equal(initials.avatarInitials("Ada Lovelace"), "AL");
       assert.equal(recency.groupByRecency([{ at: 0 }], (item: { at: number }) => item.at, new Date(0)).length, 1);
     } finally {

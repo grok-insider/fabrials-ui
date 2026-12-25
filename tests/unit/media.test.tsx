@@ -10,6 +10,7 @@ import {
   bufferedEnd,
   focusOf,
   formatClock,
+  formatDuration,
   Image,
   isDrag,
   keyAction,
@@ -19,7 +20,6 @@ import {
   pinchScale,
   scrollForFocus,
   scrollToKeep,
-  spokenClock,
   stepScale,
   stepSpeed,
   swipeStep,
@@ -110,8 +110,8 @@ test("player logic: clocks, spoken times, buffered ranges, speeds and the keys p
   assert.equal(formatClock(65), "1:05");
   assert.equal(formatClock(3725), "1:02:05");
   assert.equal(formatClock(Number.NaN), "0:00");
-  assert.equal(spokenClock(65), "1 minute 5 seconds");
-  assert.equal(spokenClock(0), "0 seconds");
+  assert.equal(formatDuration(65_000, { style: "spoken" }), "1 minute 5 seconds");
+  assert.equal(formatDuration(0, { style: "spoken" }), "0 seconds");
   const ranges = { length: 2, start: (i: number) => [0, 30][i]!, end: (i: number) => [10, 50][i]! };
   assert.equal(bufferedEnd(ranges, 35), 50);
   assert.equal(bufferedEnd(ranges, 5), 10);
