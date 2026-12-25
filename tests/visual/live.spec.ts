@@ -448,18 +448,22 @@ test("a key that records shows its clock whole, whatever the size of the text", 
 test("a sentence that does not fit beside the key is cut where its column ends, and whole in its region", async ({ page }) => {
   await open(page, PIECES);
   const voice = page.getByText("Failed, in 240 px", { exact: true }).locator("xpath=..").locator(".fui-voice");
-  const said = await voice.evaluate((node) => {
-    const words = node.querySelector(".fui-voice-said")!;
-    const [key, column, sentence] = [node.firstElementChild!, node.parentElement!, words].map((element) => element.getBoundingClientRect());
-    return {
-      gap: Math.round(sentence!.left - key!.right),
-      end: Math.round(column!.right - sentence!.right),
-      cut: words.scrollWidth > words.clientWidth,
-      how: getComputedStyle(words).textOverflow,
-    };
-  });
-  // 8 px from the key: its focus ring takes 4 of them.
-  expect(said).toEqual({ gap: 8, end: 0, cut: true, how: "ellipsis" });
+  // A column of a grid grows with what cannot be broken, and a sentence on one line would be that.
+  for (const display of ["block", "flex", "grid"]) {
+    const said = await voice.evaluate((node, value) => {
+      node.parentElement!.style.display = value;
+      const words = node.querySelector(".fui-voice-said > span")!;
+      const [key, column, sentence] = [node.firstElementChild!, node.parentElement!, words].map((element) => element.getBoundingClientRect());
+      return {
+        gap: Math.round(sentence!.left - key!.right),
+        end: Math.round(column!.right - sentence!.right),
+        cut: words.scrollWidth > words.clientWidth,
+        how: getComputedStyle(words).textOverflow,
+      };
+    }, display);
+    // 8 px from the key: its focus ring takes 4 of them.
+    expect(said, display).toEqual({ gap: 8, end: 0, cut: true, how: "ellipsis" });
+  }
   await expect(voice.getByRole("status")).toHaveText("The microphone is blocked. Allow it in the browser settings.");
 });
 

@@ -187,7 +187,7 @@ test("voice input: nothing on the server, and in each step one key with a name, 
   assert.deepEqual(step(key({ recorder: stillRecorder("recorded") })), { name: "Transcribing", text: "Transcribing", meter: "working", busy: true });
   const failed = key({ recorder: stillRecorder("no-microphone", { failure: { status: "no-microphone", during: "start", cause: null } }) });
   assert.deepEqual(step(failed), { name: "Dictate", text: undefined, meter: "failed", busy: false });
-  assert.match(failed, /<span aria-hidden="true" class="fui-voice-said">No microphone was found\.<\/span><span class="fui-sr-only" role="status">No microphone was found\.<\/span>/);
+  assert.match(failed, /<span aria-hidden="true" class="fui-voice-said"><span>No microphone was found\.<\/span><\/span><span class="fui-sr-only" role="status">No microphone was found\.<\/span>/);
   // The name changes with the step, so the key is not a toggle; off, it stays in the tab order.
   const off = key({ disabled: true, recorder: stillRecorder("idle") });
   assert.match(off, /aria-disabled="true"/);
