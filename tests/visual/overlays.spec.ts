@@ -124,32 +124,6 @@ test("kept-mounted content survives closing: what was typed is there when it ope
   await expect(page.getByLabel("New name")).toHaveValue("kept name");
 });
 
-test("tool rows: Tab moves between the triggers; the row is one 44 px target; typed text survives", async ({ page }) => {
-  await open(page, "tests-commands--tools");
-  const first = page.getByRole("button", { name: "Reminders" }).first();
-  await first.focus();
-  // Base UI's accordion has no arrow-key roving: every trigger is a tab stop. With the first row closed, Tab goes to the next trigger.
-  await page.keyboard.press("Enter");
-  await expect(first).toHaveAttribute("aria-expanded", "false");
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Labels" }).first()).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(first).toBeFocused();
-  await page.keyboard.press("Space");
-  await expect(first).toHaveAttribute("aria-expanded", "true");
-  // the trigger's ::after covers the whole row, so a click on the aside (tags) toggles it
-  const head = first.locator("xpath=ancestor::div[contains(@class,'fui-accordion-head')]");
-  const box = (await head.boundingBox())!;
-  expect(box.height).toBeGreaterThanOrEqual(44);
-  const note = page.getByLabel("Note").first();
-  await first.click();
-  expect(await note.evaluate((element) => element.closest("[hidden]") !== null)).toBe(true);
-  await first.click();
-  await expect(note).toBeVisible();
-  const ring = await first.evaluate((element) => ({ after: getComputedStyle(element, "::after").position, inset: getComputedStyle(element, "::after").top }));
-  expect(ring).toEqual({ after: "absolute", inset: "0px" });
-});
-
 test("the launcher is icon-only in a command container under 12rem and labelled from it", async ({ page }) => {
   await open(page, "tests-commands--launcher");
   const rows = await page.evaluate(() =>

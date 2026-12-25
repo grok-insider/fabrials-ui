@@ -242,11 +242,6 @@ test("the menu row label rule costs no specificity and skips a count, a tag and 
   assert.equal(declared(styles, label)["text-overflow"], "ellipsis");
 });
 
-// Request 11.
-test("the rows accordion is not underlined on hover", () => {
-  assert.equal(declared(styles, '.fui-accordion[data-variant="rows"] .fui-accordion-trigger:hover', "(hover: hover) and (pointer: fine)")["text-decoration"], "none");
-});
-
 test("native select: the chevron follows --muted-foreground, flips for rtl, survives disabled and gives way to the native arrow in forced colors", () => {
   const select = ".fui-input.fui-native-select";
   const base = declared(styles, select);

@@ -100,7 +100,6 @@ const stories: Record<string, string> = {
   "commands-site-header": "tests-commands--in-the-site-header",
   "commands-options": "tests-commands--options",
   "commands-palette": "tests-commands--palette-dialog",
-  "commands-tools": "tests-commands--tools",
   "commands-bulk": "tests-commands--bulk",
   "commands-bulk-parts": "tests-commands--bulk-parts",
   "auth-aside": "patterns-sign-in--aside-auto",

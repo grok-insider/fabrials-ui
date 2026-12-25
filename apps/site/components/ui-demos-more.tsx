@@ -3,7 +3,7 @@
 // Previews for the controls added to the catalogue in 0.7: brand, data, navigation and chrome.
 // Synthetic data only.
 import { useEffect, useState, type ReactNode } from "react";
-import { Archive, AtSign, Bell, CircleAlert, Ellipsis, Eye, FileText, Forward, Inbox, Layers, MailOpen, Reply, Search, Star, Trash2, UserPlus } from "lucide-react";
+import { Archive, AtSign, CircleAlert, Ellipsis, Eye, FileText, Forward, Inbox, MailOpen, Reply, Search, Star, Trash2, UserPlus } from "lucide-react";
 import { ProviderIcon } from "@fabrials/ai-ui";
 import {
   Accordion,
@@ -660,16 +660,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
         <AccordionItem value="share">
           <AccordionTrigger>What does a shared snapshot contain?</AccordionTrigger>
           <AccordionContent>Daily totals per provider. No prompts, files or account names.</AccordionContent>
-        </AccordionItem>
-      </Accordion>
-      <Accordion variant="rows" multiple defaultValue={["reminders"]} className="overflow-hidden rounded-md border">
-        <AccordionItem value="reminders">
-          <AccordionTrigger headingLevel={3} icon={<Bell aria-hidden />} aside={<><Badge tone="warning" dot>Needs review</Badge><Badge>3</Badge></>}>Reminders</AccordionTrigger>
-          <AccordionContent><Input aria-label="Remind me about" defaultValue="Renewal quote" /></AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="labels">
-          <AccordionTrigger headingLevel={3} icon={<Layers aria-hidden />} aside={<Badge>12</Badge>}>Labels</AccordionTrigger>
-          <AccordionContent>Twelve labels.</AccordionContent>
         </AccordionItem>
       </Accordion>
     </Frame>

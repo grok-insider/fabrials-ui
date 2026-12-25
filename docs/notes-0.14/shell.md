@@ -28,6 +28,15 @@
 ### What opens in the page
 
 - **The `chevron` of `DisclosureSummary` is gone.** There is one, after the words. No product passed the prop.
+- **`Accordion variant="rows"` is gone**, and so are the `icon`, `aside` and `headingRef` of `AccordionTrigger` and the custom property `--fui-accordion-pad`. A stack of independent tools is one `Disclosure` per tool. Three things have no replacement: tags outside the name of the trigger (a `count` is part of it), the mark on the open row (the chevron says it) and focusing the heading from code (focus the `summary`).
+
+  ```tsx
+  <Disclosure>
+    <DisclosureSummary count={<Badge>3</Badge>}>Reminders</DisclosureSummary>
+    <DisclosurePanel>…</DisclosurePanel>
+  </Disclosure>
+  ```
+- `AccordionTrigger headingLevel` goes from 1 to 6.
 
 ### Page chrome
 

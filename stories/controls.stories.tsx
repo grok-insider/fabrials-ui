@@ -31,6 +31,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Field,
   FieldGroup,
   FieldLegend,
   FieldSet,
@@ -387,6 +388,24 @@ function DisclosuresPage() {
           <Disclosure>
             <DisclosureSummary count={<Badge variant="outline">128</Badge>}>A summary long enough that it has to wrap inside the narrow column</DisclosureSummary>
             <DisclosurePanel>The panel keeps its content mounted while it is closed.</DisclosurePanel>
+          </Disclosure>
+        </Frame>
+      </Block>
+      <Block title="A stack of tools" description="One disclosure for each: it opens on its own and keeps what was typed in it. Its count is part of its name.">
+        <Frame width={544}>
+          <Disclosure open>
+            <DisclosureSummary count={<Badge>3</Badge>}>Reminders</DisclosureSummary>
+            <DisclosurePanel>
+              <Field label="Remind me about">{(props) => <Input {...props} defaultValue="Renewal quote" />}</Field>
+            </DisclosurePanel>
+          </Disclosure>
+          <Disclosure>
+            <DisclosureSummary count={<Badge>12</Badge>}>Labels</DisclosureSummary>
+            <DisclosurePanel>Twelve labels. Rename one from its row.</DisclosurePanel>
+          </Disclosure>
+          <Disclosure>
+            <DisclosureSummary count={<Badge tone="danger">Failed</Badge>}>Rules</DisclosureSummary>
+            <DisclosurePanel>The last run failed at 09:31.</DisclosurePanel>
           </Disclosure>
         </Frame>
       </Block>

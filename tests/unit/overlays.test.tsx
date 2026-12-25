@@ -8,7 +8,6 @@ import {
   AccordionItem,
   AccordionTrigger,
   AuthLayout,
-  Badge,
   BulkActions,
   CommandOption,
   CommandOptionList,
@@ -168,48 +167,21 @@ test("the command dialog follows DESIGN.md: 6 px, the overlay's shadow, one top 
 
 // ------------------------------------------------------------------- Accordion
 
-test("accordion rows: a heading at the level, the tags and the chevron outside the trigger, the trigger described by them", () => {
-  const html = renderToStaticMarkup(
-    <Accordion variant="rows" defaultValue={["a"]}>
-      <AccordionItem value="a">
-        <AccordionTrigger headingLevel={2} icon={<svg />} aside={<Badge>3</Badge>}>
-          Reminders
-        </AccordionTrigger>
-        <AccordionContent>Body</AccordionContent>
-      </AccordionItem>
-    </Accordion>,
-  );
-  assert.match(html, /data-variant="rows"/);
-  assert.match(html, /<div class="fui-accordion-head"><h2 [^>]*tabindex="-1" class="fui-accordion-header"/);
-  const trigger = html.slice(html.indexOf("<button"), html.indexOf("</button>"));
-  assert.match(trigger, /aria-describedby="([^"]+)"/);
-  assert.doesNotMatch(trigger, /fui-accordion-chevron/);
-  assert.doesNotMatch(trigger, />3</);
-  assert.match(html, /<span id="[^"]+" class="fui-accordion-aside">/);
-  assert.match(html, /<\/h2><span id="[^"]+" class="fui-accordion-aside">.*<\/span><svg [^>]*fui-accordion-chevron/);
-  assert.match(html, /<span class="fui-accordion-title">Reminders<\/span>/);
-});
-
-test("the default accordion keeps its markup: no head wrapper, the chevron inside the trigger", () => {
+test("an accordion's trigger is a button in a heading of the level it is given, with the chevron after its words", () => {
   const html = renderToStaticMarkup(
     <Accordion>
       <AccordionItem value="a">
         <AccordionTrigger>Plain</AccordionTrigger>
         <AccordionContent>Body</AccordionContent>
       </AccordionItem>
+      <AccordionItem value="b">
+        <AccordionTrigger headingLevel={5}>Deep</AccordionTrigger>
+        <AccordionContent>Body</AccordionContent>
+      </AccordionItem>
     </Accordion>,
   );
-  assert.doesNotMatch(html, /fui-accordion-head"|data-variant="rows"|tabindex="-1"/);
-  assert.match(html, /<button[^>]*>Plain<svg [^>]*fui-accordion-chevron/);
-});
-
-test("rows are a 44 px target that stretches over the row, with the ring drawn inside on the pseudo-element", () => {
-  assert.equal(declared(styles, ".fui-accordion-head")["min-block-size"], "var(--fui-control-height-lg)");
-  assert.equal(declared(styles, ".fui-accordion-head .fui-accordion-trigger::after").inset, "0");
-  assert.equal(declared(styles, ".fui-accordion-head .fui-accordion-trigger:focus-visible::after")["outline-offset"], "-2px");
-  assert.equal(declared(styles, ".fui-accordion-aside")["pointer-events"], "none");
-  assert.equal(declared(styles, '.fui-accordion[data-variant="rows"] .fui-accordion-item[data-open] > .fui-accordion-head::before')["inline-size"], "var(--fui-bar)");
-  assert.equal(declared(styles, '.fui-accordion[data-variant="rows"] .fui-accordion-panel').transition, "none");
+  assert.match(html, /<h3 [^>]*class="fui-accordion-header"[^>]*><button[^>]*>Plain<svg /);
+  assert.match(html, /<h5 [^>]*class="fui-accordion-header"[^>]*><button[^>]*>Deep<svg /);
 });
 
 // ----------------------------------------------------------------- Bulk actions

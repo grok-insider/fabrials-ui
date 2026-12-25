@@ -362,20 +362,3 @@ test.describe("on a coarse pointer", () => {
     expect(await toggleHeights(page)).toEqual({ sm: target, base: target, lg: target, theme: target, coarse: true });
   });
 });
-
-// Request 11: the rows variant has its fill as the hover cue and does not underline the title; the default accordion still does.
-test("an accordion trigger underlines on hover in the default look and not in the rows variant", async ({ page }) => {
-  await open(page, "tests-commands--tools");
-  const line = (locator: ReturnType<Page["locator"]>) => locator.evaluate((element) => getComputedStyle(element).textDecorationLine);
-  const rows = page.locator(".fui-accordion[data-variant='rows'] .fui-accordion-trigger").first();
-  const plain = page.locator(".fui-accordion:not([data-variant='rows']) .fui-accordion-trigger").last();
-  expect(await line(rows)).toBe("none");
-  expect(await line(plain)).toBe("none");
-  await rows.hover();
-  expect(await line(rows)).toBe("none");
-  await plain.hover();
-  expect(await line(plain)).toBe("underline");
-  await rows.focus();
-  await page.keyboard.press("Tab");
-  expect(await line(rows)).toBe("none");
-});

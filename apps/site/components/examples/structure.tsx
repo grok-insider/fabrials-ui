@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Archive, Copy, KeyRound, Mail, MoreHorizontal, Pencil, Star, Trash2, Users } from "lucide-react";
+import { Archive, Copy, Mail, MoreHorizontal, Pencil, Star, Trash2 } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -17,6 +17,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Disclosure,
+  DisclosurePanel,
+  DisclosureSummary,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -123,7 +126,7 @@ export const accordionExamples: ExampleSet = {
     {
       id: "questions",
       title: "Questions and answers",
-      description: "Each `AccordionItem` has a `value`; `defaultValue` lists the open ones. The body rises out of a slight blur as it opens, and the chevron turns.",
+      description: "Each `AccordionItem` has a `value`; `defaultValue` lists the open ones. The text opens under its title and the chevron turns.",
       code: `<Accordion defaultValue={["share"]}>
   <AccordionItem value="share">
     <AccordionTrigger>What does sharing publish?</AccordionTrigger>
@@ -150,31 +153,28 @@ export const accordionExamples: ExampleSet = {
       align: "start",
     },
     {
-      id: "rows",
+      id: "tools",
       title: "A stack of tools",
-      description:
-        "`variant=\"rows\"` turns each item into a 44 px row; the trigger takes an `icon` and an `aside` (tags, counts) that sits outside it and describes it, for independent panels such as the tools of a reader. Several can be open at once with `multiple`.",
-      code: `<Accordion variant="rows" multiple defaultValue={["senders"]}>
-  <AccordionItem value="senders">
-    <AccordionTrigger icon={<Users />} aside={<Badge>1,206</Badge>}>Senders</AccordionTrigger>
-    <AccordionContent>…</AccordionContent>
-  </AccordionItem>
-</Accordion>`,
+      description: "Tools that have nothing to do with each other are one `Disclosure` each: it opens on its own, keeps what was typed in it, and its count is part of its name.",
+      code: `<Disclosure open>
+  <DisclosureSummary count={<Badge>1,206</Badge>}>Senders</DisclosureSummary>
+  <DisclosurePanel>…</DisclosurePanel>
+</Disclosure>
+<Disclosure>
+  <DisclosureSummary count={<Badge tone="warning">2 expiring</Badge>}>App passwords</DisclosureSummary>
+  <DisclosurePanel>…</DisclosurePanel>
+</Disclosure>`,
       render: () => (
-        <Accordion defaultValue={["senders"]} multiple style={{ width: "min(100%, 26rem)", border: "1px solid var(--border)", borderRadius: "var(--fui-radius-plate)", overflow: "hidden", background: "var(--card)" }} variant="rows">
-          <AccordionItem value="senders">
-            <AccordionTrigger aside={<Badge>1,206</Badge>} icon={<Users />}>
-              Senders
-            </AccordionTrigger>
-            <AccordionContent>318 send bulk mail; 41 offer one-click unsubscribe.</AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="keys">
-            <AccordionTrigger aside={<Badge tone="warning">2 expiring</Badge>} icon={<KeyRound />}>
-              App passwords
-            </AccordionTrigger>
-            <AccordionContent>Two expire this month.</AccordionContent>
-          </AccordionItem>
-        </Accordion>
+        <div style={{ width: "min(100%, 26rem)" }}>
+          <Disclosure open>
+            <DisclosureSummary count={<Badge>1,206</Badge>}>Senders</DisclosureSummary>
+            <DisclosurePanel>318 send bulk mail; 41 offer one-click unsubscribe.</DisclosurePanel>
+          </Disclosure>
+          <Disclosure>
+            <DisclosureSummary count={<Badge tone="warning">2 expiring</Badge>}>App passwords</DisclosureSummary>
+            <DisclosurePanel>Two expire this month.</DisclosurePanel>
+          </Disclosure>
+        </div>
       ),
       align: "start",
     },
