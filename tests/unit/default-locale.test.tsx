@@ -13,6 +13,9 @@ import { spawnSync } from "node:child_process";
 
 const root = resolve(import.meta.dirname, "../..");
 
+// The probe is a process of its own and starts slowly on a busy machine: this is its limit, not the 5 s Bun gives a test.
+const PROBE_LIMIT = 120_000;
+
 type Offence = { api: string; stack: string };
 type Probe = { cases: number; helpers: number; offences: Offence[] };
 
@@ -21,7 +24,7 @@ function probe(env: Record<string, string> = {}): Probe {
     cwd: root,
     encoding: "utf8",
     env: { ...process.env, ...env },
-    timeout: 120_000,
+    timeout: PROBE_LIMIT,
   });
   assert.equal(run.status, 0, `the probe failed to run:\n${run.stdout}\n${run.stderr}`);
   const start = run.stdout.indexOf("{");
@@ -29,7 +32,7 @@ function probe(env: Record<string, string> = {}): Probe {
   return JSON.parse(run.stdout.slice(start)) as Probe;
 }
 
-test("no render and no pure helper asks Intl for the runtime's locale", () => {
+test("no render and no pure helper asks Intl for the runtime's locale", { timeout: PROBE_LIMIT }, () => {
   const record = probe();
   assert.ok(record.cases > 60, "the probe rendered the components");
   assert.ok(record.helpers > 25, "the probe called the pure formatters");
@@ -37,7 +40,7 @@ test("no render and no pure helper asks Intl for the runtime's locale", () => {
   assert.deepEqual(offences, [], "these asked for the runtime's locale");
 });
 
-test("the probe notices one when there is one", () => {
+test("the probe notices one when there is one", { timeout: PROBE_LIMIT }, () => {
   const record = probe({ FUI_LOCALE_PROBE_PLANT: "1" });
   assert.equal(record.offences.length, 1, "the probe reported the offence planted on purpose");
   assert.equal(record.offences[0]!.api, "new Intl.NumberFormat");
