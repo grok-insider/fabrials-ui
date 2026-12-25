@@ -374,6 +374,15 @@ test("the pill: one sign for each state, the state in words, and nothing in it t
   assert.match(placed, /<span class="fui-live-pill-action"><button/);
 });
 
+test("the light keeps its whole ring in every engine, on a plate that clips too, and adds no room to scroll to", () => {
+  assert.equal(declared(styles, ".fui-card > .fui-working-light")["--fui-light-inset"], "0px");
+  const light = declared(styles, ".fui-working-light");
+  // Clipped anywhere but at its border box the ring is gone, and Safari has no such clip.
+  assert.deepEqual([light.contain, light.overflow], ["layout", undefined]);
+  const clipped = declared(styles, ".fui-working-light", "(overflow-clip-margin: border-box)");
+  assert.deepEqual([clipped.overflow, clipped["overflow-clip-margin"]], ["clip", "border-box"]);
+});
+
 test("the pill keeps one height, floats, and gives its key the round end", () => {
   const plate = declared(styles, ".fui-live-pill");
   assert.deepEqual([plate["block-size"], plate["border-radius"], plate.background], ["2.375rem", "var(--fui-radius-full)", "var(--fui-overlay-surface)"]);

@@ -696,9 +696,9 @@
   }
   /* The working light: a warm band that turns along the edge of the surface it sits in, white at its head and an ember at its
      tail. A cone turns under a mask, so the browser moves a picture and paints nothing. It turns in a square, just wide enough to
-     cover another at every angle, that is then stretched to the surface: along a wide one the light goes at one pace, where a cone
+     cover another at every angle, that is then stretched to the surface: along a wide one the light keeps its pace, where a cone
      over the surface itself would crawl past the middle and whip round the ends. The ring is a border, which is a whole number of
-     device pixels on every side. A host that clips what leaves it sets --fui-light-inset: 0px. */
+     device pixels on every side. It covers the edge of its host; a host without one sets --fui-light-inset: 0px. */
   .fui-working-light {
     position: absolute;
     inset: var(--fui-light-inset, -1px);
@@ -711,6 +711,17 @@
       linear-gradient(var(--foreground) 0 0) padding-box exclude,
       linear-gradient(var(--foreground) 0 0);
     pointer-events: none;
+  }
+  /* What the square reaches outside is no room to scroll to. Layout containment settles it in Chrome and in Safari; Firefox needs
+     the clip, whose margin Safari does not have. */
+  @supports (overflow-clip-margin: border-box) {
+    .fui-working-light {
+      overflow: clip;
+      overflow-clip-margin: border-box;
+    }
+  }
+  .fui-card > .fui-working-light {
+    --fui-light-inset: 0px;
   }
   /* Still, it is an even edge: what reduced motion shows. */
   .fui-working-light::before {

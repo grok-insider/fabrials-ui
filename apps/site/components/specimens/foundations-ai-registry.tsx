@@ -295,7 +295,7 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
   ),
 
   "working-light": () => (
-    <div className="relative flex h-16 w-full max-w-[13.5rem] items-center justify-center overflow-hidden rounded-xl bg-card px-3 text-xs text-muted-foreground">
+    <div className="relative flex h-16 w-full max-w-[13.5rem] items-center justify-center rounded-xl bg-card px-3 text-xs text-muted-foreground [--fui-light-inset:0px]">
       <span>Agent running</span>
       <WorkingLight />
     </div>

@@ -408,12 +408,7 @@ export function Message({
       title: "Each step of the key",
       description:
         "The microphone, the browser asking for it, a voice being heard, its words being worked out, and a failure, which says what happened beside the key. Pressing it again tries again. In a composer the key opens into the room its row has left, so nothing else moves; where the sentence does not fit it is cut, and it stays whole in the tooltip, in the live region and in `onError`.",
-      code: `<VoiceInputButton
-  onRecorded={transcribe}
-  onTranscript={insert}
-  onError={(message) => toast.error(message)}
-  onNotice={(message) => toast(message)}
-/>`,
+      code: `<VoiceInputButton onRecorded={transcribe} onTranscript={insert} />`,
       render: () => <VoiceStates />,
       align: "start",
     },

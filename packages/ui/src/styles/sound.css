@@ -95,6 +95,7 @@
     outline-offset: 2px;
   }
   .fui-recorder-row {
+    --fui-light-inset: 0px;
     position: relative;
     display: flex;
     flex-wrap: wrap;

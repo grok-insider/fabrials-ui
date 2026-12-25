@@ -102,7 +102,8 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 
 ### Styles
 
-- `WorkingLight` goes at one pace along a wide surface: it used to crawl past the middle and whip round the ends. Its ring is the same width on every side of the surface.
+- `WorkingLight` keeps its pace along a wide surface: it used to crawl past the middle and whip round the ends. Its ring is the same width on every side, a whole number of device pixels: 1 px on a screen at 100 %, where two of its sides were 2.
+- The light covers the edge of its host. In a `Card`, which has none and clips what leaves it, it was cut away; it lies inside now. A surface of your own without an edge sets `--fui-light-inset: 0px`.
 - Of the recorder, `fui-recorder-action`, `-actions`, `-clock`, `-dot`, `-fallback`, `-hint`, `-level`, `-line`, `-live`, `-meter`, `-meter-fill` and `-status` match nothing now. The products listed for this release select none of them.
 - Of the dictation key, neither do `fui-voice-dot`, `-icon`, `-level` and `-timer`, and no product selects them either.
 

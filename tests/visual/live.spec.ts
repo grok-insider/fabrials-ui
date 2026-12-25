@@ -501,6 +501,21 @@ test("forced colors: the bars that listen are Highlight, the others the colour o
   expect(seen).toEqual({ listening: true, rest: [true, true, true], edges: [true, true], lights: ["none", "none"] });
 });
 
+test("the light lies on the edge of its plate, so a plate that clips does not cut it", async ({ page }) => {
+  for (const url of [PIECES, "/iframe.html?id=agents-working-light--overview&viewMode=story&globals=theme:light"]) {
+    await open(page, url);
+    const lights = page.locator(".fui-working-light");
+    await expect(lights).not.toHaveCount(0);
+    const away = await lights.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const [light, plate] = [node, node.parentElement!].map((element) => element.getBoundingClientRect());
+        return Math.max(...(["left", "top", "right", "bottom"] as const).map((side) => Math.abs(light![side] - plate![side])));
+      }),
+    );
+    for (const pixels of away) expect(pixels).toBeLessThan(0.1);
+  }
+});
+
 test("under reduced motion nothing in the bench moves, and the bars of a voice stand at a third of their height", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page, PIECES);
