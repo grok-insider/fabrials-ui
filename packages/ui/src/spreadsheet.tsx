@@ -52,21 +52,26 @@ type Layout = {
   left: number[];
   /** The column of the row numbers, as wide as the sheet's longest address: the bar writes the active one over it. */
   gutter: number;
+  /** Without a value, or without a column to show one in. */
   empty: boolean;
 };
 
 function layOut({ rows, merges = [], columnWidths }: Worksheet, columnWidth: number): Layout {
   let columns = 1;
-  let empty = true;
+  let valued = false;
   for (const row of rows) {
     if (row && row.length > columns) columns = row.length;
-    if (empty && row?.some((cell) => cellKind(cell) !== "empty")) empty = false;
+    valued ||= !!row?.some((cell) => cellKind(cell) !== "empty");
   }
-  for (const { right } of merges) if (right >= columns) columns = right + 1;
+  // A block of merged cells is shown whole, past the last value too.
+  let count = Math.max(rows.length, 1);
+  for (const { top, right, bottom } of merges) {
+    columns = Math.max(columns, right + 1);
+    if (top < rows.length) count = Math.max(count, bottom + 1);
+  }
   const left = [0];
   for (let column = 0; column < columns; column += 1) left.push(left[column]! + (columnWidths?.[column] ?? columnWidth));
-  const count = Math.max(rows.length, 1);
-  return { rows: count, columns, left, gutter: Math.max(48, Math.ceil(cellAddress(count - 1, columns - 1).length * 7.2) + 16), empty };
+  return { rows: count, columns, left, gutter: Math.max(48, Math.ceil(cellAddress(count - 1, columns - 1).length * 7.2) + 16), empty: !valued || !left[columns] };
 }
 
 /** The merged cells that hold a place, or the one cell there. */
@@ -208,11 +213,14 @@ function SheetView({
     [id, sheet, locale, left, gutter, rowHeight, frozenRows, frozenColumns, firstColumn, lastColumn],
   );
 
-  /** A place of the sheet: inside it, and past a hidden column. */
+  /** A place of the sheet: inside it, and past a hidden column or, with nothing on show beyond, back from it. */
   const settle = (row: number, column: number, by = 1) => {
-    let at = Math.max(0, Math.min(column, columns - 1));
-    while (left[at] === left[at + 1]) at += by;
-    return { row: Math.max(0, Math.min(row, rows - 1)), column: at };
+    const shown = (at: number, by: number) => {
+      while (left[at] === left[at + 1]) at += by;
+      return at;
+    };
+    const to = shown(Math.max(0, Math.min(column, columns - 1)), by);
+    return { row: Math.max(0, Math.min(row, rows - 1)), column: to < 0 || to === columns ? shown(to - by, -by) : to };
   };
   const { row, column } = settle(place.row, place.column);
   const active = blockAt(sheet.merges, row, column);
@@ -233,7 +241,6 @@ function SheetView({
   };
   const move = (toRow: number, toColumn: number, by?: number) => {
     const next = settle(toRow, toColumn, by);
-    if (next.column < 0 || next.column >= columns) return;
     setPlace(next);
     reveal(blockAt(sheet.merges, next.row, next.column));
   };

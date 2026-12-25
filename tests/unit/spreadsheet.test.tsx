@@ -279,3 +279,20 @@ test("what a file brings: a hidden column, merged cells once, a formula in words
   assert.match(html, /data-kind="error"[^>]*>#REF!</);
   assert.match(html, /only its first part is shown/);
 });
+
+test("a sheet with every column hidden says that it is empty, and has no active cell", () => {
+  const html = renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Plan", columnWidths: [0, 0], rows: [["a", "b"]] }] }} />);
+  assert.match(html, /class="fui-spreadsheet-address"><\/span>.*This sheet is empty\./);
+  assert.doesNotMatch(html, /role="grid"/);
+});
+
+test("merged cells that go past the last value are part of the sheet, and those that start there are not", () => {
+  const rows = [["Rounds"], ["What to look at"]];
+  const merges = [
+    { top: 1, left: 0, bottom: 3, right: 1 },
+    { top: 8, left: 0, bottom: 9, right: 0 },
+  ];
+  const html = renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Plan", merges, rows }] }} />);
+  assert.ok(element(html, 'role="grid"', 'aria-rowcount="5"'));
+  assert.deepEqual([...html.matchAll(/role="rowheader"[^>]*>(\d+)</g)].map(([, number]) => number), ["1", "2", "3", "4"]);
+});
