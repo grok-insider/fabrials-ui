@@ -4,8 +4,8 @@ export const scenarios = [
     slug: "agent-workbench",
     group: "Components",
     title: "An agent at work",
-    description: "One question, the tools it calls, the plan it follows and what it has read so far.",
-    pieces: ["agent-thinking", "task-list", "tool-call", "context-meter", "generation-frame"],
+    description: "One question, from the plan to the answer. It stops once, to ask you.",
+    pieces: ["conversation", "chat-message", "tool-call", "task-list", "context-meter", "generation-frame", "chat-composer"],
   },
   {
     slug: "settings",
