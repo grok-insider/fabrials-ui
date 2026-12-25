@@ -1,90 +1,62 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Minus, Pause, Play, Plus, RotateCcw, Volume2, VolumeX } from "lucide-react";
-import {
-  Button,
-  CopyButton,
-  Field,
-  Input,
-  NativeSelect,
-  NativeSelectOption,
-  StatusDot,
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@fabrials/ui";
-import { CoffeeComparison, CoffeeReviewDialog, useCoffeeStore, type CoffeeStore } from "@/components/coffee-demo";
+import { memo, useEffect, useRef, useState } from "react";
+import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { Alert, AlertDescription, Button, Card, IconButton, StatusDot, ToggleGroup, ToggleGroupItem } from "@fabrials/ui";
+import { CoffeeDemo } from "@/components/coffee-demo";
+import { coffeeColumns, coffeeFacts, coffeeNote, coffeeRows } from "@/components/demo/coffee-rows";
+import { Facts } from "@/components/playground/parts";
 import { TourAgentPanel } from "@/components/tour-agent-panel";
-import { ArgumentsForm } from "@/registry/components/arguments-form";
 import { Comparison } from "@/registry/components/comparison";
-import { ExecutionLog } from "@/registry/components/execution-log";
-import { useWebMCP, WebMCPProvider } from "@/registry/webmcp/provider";
-import { coffeeColumns, coffeeRows } from "@/components/demo/coffee-rows";
-import { coffeeFittings, coffeeProducts } from "@/lib/coffee-demo";
 import { tourSnapshot } from "@/lib/coffee-tour";
 import { landingTourDuration as tourDuration } from "@/lib/landing-tour";
 import captions from "@/video/remotion/captions.json";
 import timing from "@/video/remotion/timing.json";
-import "./demo.css";
 
-type Mode = "tour" | "free";
-
-/** What the narrated shopper asks for; the tour compares against it. */
-const TOUR_NEEDS = { width: 32, fitting: "58 mm" };
-
-const money = new Intl.NumberFormat("en", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-
-/**
- * The interactive guide: the same fictional store, either narrated (a 53 s tour
- * with the agent's tool calls beside it) or free, with its WebMCP tools
- * registered for the visitor's own agent.
- */
+/** One shop, twice: told in 53 seconds with the calls of its agent beside it, or to use, with its tools registered. */
 export function HomeDemo() {
-  const [mode, setMode] = useState<Mode>("tour");
+  const [mode, setMode] = useState("tour");
   return (
-    <div className="demo" data-mode={mode}>
-      <div className="demo-bar">
-        <ToggleGroup
-          aria-label="Demo mode"
-          size="sm"
-          value={[mode]}
-          onValueChange={(next) => next[0] && setMode(next[0] as Mode)}
-        >
-          <ToggleGroupItem value="tour">Narrated tour</ToggleGroupItem>
-          <ToggleGroupItem value="free">Try it yourself</ToggleGroupItem>
-        </ToggleGroup>
-        <p className="demo-bar-note">
-          {mode === "tour"
-            ? "The morning ritual: a fictional coffee store, 53 seconds with sound."
-            : "The same store, live. Its tools are registered for your browser's agent. No payments."}
-        </p>
-      </div>
-      {mode === "tour" ? (
-        <NarratedTour />
-      ) : (
-        <WebMCPProvider>
-          <FreeStore />
-        </WebMCPProvider>
-      )}
+    <div className="@container grid gap-6">
+      <ToggleGroup aria-label="Demo mode" value={[mode]} onValueChange={([next]) => next && setMode(next)}>
+        <ToggleGroupItem value="tour">Narrated tour</ToggleGroupItem>
+        <ToggleGroupItem value="free">Try it yourself</ToggleGroupItem>
+      </ToggleGroup>
+      {mode === "tour" ? <NarratedTour /> : <CoffeeDemo />}
     </div>
   );
 }
 
-// ---------------------------------------------------------------- narrated
+const chapters = [
+  { title: "A better morning", detail: "One task, and one page for a person and an agent." },
+  { title: "Say what you need", detail: "A counter of 32 cm, accessories of 58 mm and two flat whites." },
+  { title: "Compare the machines", detail: "Five of them, and one that meets all three needs." },
+  { title: "Fill the cart", detail: "One machine, and a filter for the water." },
+  { title: "Review it", detail: "A correction, and then your decision." },
+].map((chapter, index) => ({
+  ...chapter,
+  start: timing.scenes[index]!.from / timing.fps,
+  end: Math.min(tourDuration, timing.scenes[index + 1]!.from / timing.fps),
+}));
 
-const chapterTitles = [
-  { title: "A better morning", detail: "One task, one shared interface." },
-  { title: "Set the requirements", detail: "32 cm of counter, 58 mm accessories, two flat whites." },
-  { title: "Compare the evidence", detail: `${coffeeProducts.length} machines, one meets all three.` },
-  { title: "Build a selection", detail: "One machine and a compatible filter." },
-  { title: "Review the choice", detail: "A correction, then your decision." },
-];
-
-const chapters = chapterTitles.map((chapter, index) => {
-  const start = timing.scenes[index]!.from / timing.fps;
-  const end = Math.min(tourDuration, (timing.scenes[index + 1]?.from ?? timing.durationInFrames) / timing.fps);
-  return { ...chapter, start, end };
+/** What the narration has changed in the shop. Drawn again at a cue, and not with every frame of the clock. */
+const TourShop = memo(function TourShop({ compared, id, filter }: Omit<ReturnType<typeof tourSnapshot>, "review">) {
+  const needs = compared ? { width: 32, fitting: "58 mm" } : null;
+  return (
+    <>
+      <Comparison
+        caption="Coffee machines"
+        note={needs && coffeeNote(needs)}
+        columns={coffeeColumns(needs, (product) => product.id === id && <StatusDot tone="success" label="Chosen" />)}
+        rows={coffeeRows(needs)}
+      />
+      {id && (
+        <Card aria-label="Your selection">
+          <Facts facts={coffeeFacts(id, filter)} />
+        </Card>
+      )}
+    </>
+  );
 });
 
 function NarratedTour() {
@@ -94,14 +66,14 @@ function NarratedTour() {
   const [muted, setMuted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const state = tourSnapshot(time);
+  const { compared, id, filter } = tourSnapshot(time);
   const finished = time >= tourDuration - 0.1;
-  const index = Math.max(0, chapters.findLastIndex((chapter) => time >= chapter.start));
+  const index = Math.max(0, chapters.findLastIndex(({ start }) => time >= start));
   const chapter = chapters[index]!;
-  // While paused between lines, show the chapter's next line so the page never reads blank.
-  const caption =
-    captions.find((c) => time >= c.start && time < c.end)?.text ??
-    (playing || time === 0 ? undefined : captions.find((c) => c.start >= time && c.start < chapter.end)?.text);
+  const line =
+    captions.find(({ start, end }) => time >= start && time < end) ??
+    // Paused between two lines, the next one of the chapter, so that the place is never empty.
+    (playing ? undefined : captions.find(({ start }) => start >= time && start < chapter.end));
 
   useEffect(() => {
     if (!playing) return;
@@ -120,9 +92,9 @@ function NarratedTour() {
 
   useEffect(() => {
     const audio = media.current;
-    // Another player starting on the page pauses the tour.
-    const stop = (event: Event) => {
-      if (event.target instanceof HTMLMediaElement && event.target !== audio) audio?.pause();
+    // Another player that starts on the page pauses the tour.
+    const stop = ({ target }: Event) => {
+      if (target instanceof HTMLMediaElement && target !== audio) audio?.pause();
     };
     document.addEventListener("play", stop, true);
     return () => {
@@ -131,29 +103,25 @@ function NarratedTour() {
     };
   }, []);
 
-  async function play() {
+  const seek = (seconds: number) => {
+    if (media.current) media.current.currentTime = seconds;
+    setTime(seconds);
+  };
+  const play = async () => {
     const audio = media.current;
     if (!audio) return;
     setError("");
     setLoading(true);
     try {
       if (audio.error) audio.load();
-      if (finished) {
-        audio.currentTime = 0;
-        setTime(0);
-      }
+      if (finished) seek(0);
       await audio.play();
     } catch {
-      setError("The narration could not start. Try again, or move through the chapters without sound.");
+      setError("The narration could not start. Try again, or go through the chapters without sound.");
     } finally {
       setLoading(false);
     }
-  }
-
-  function seek(seconds: number) {
-    if (media.current) media.current.currentTime = seconds;
-    setTime(seconds);
-  }
+  };
 
   return (
     <>
@@ -161,356 +129,87 @@ function NarratedTour() {
         ref={media}
         src="/api/demo-media/landing-audio.m4a?v=1"
         preload="none"
+        muted={muted}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        onEnded={() => {
-          setPlaying(false);
-          setTime(tourDuration);
-        }}
+        onEnded={() => setTime(tourDuration)}
         onError={() => {
           setPlaying(false);
-          setLoading(false);
-          setError("The narration is unavailable right now. Move through the chapters without sound.");
+          setError("The narration is not available now. Go through the chapters without sound.");
         }}
       />
-      <div className="demo-body">
-        <div className="demo-stage">
-          <header className="demo-chapter">
-            <p>
-              Chapter {index + 1} of {chapters.length}
-            </p>
-            <h3>{finished ? "Your choice, your decision." : chapter.title}</h3>
-            <p>{finished ? "Now try the same store yourself." : chapter.detail}</p>
-          </header>
-          <dl className="demo-needs" aria-label="The shopper's requirements">
-            <div>
-              <dt>Counter</dt>
-              <dd>32 cm</dd>
-            </div>
-            <div>
-              <dt>Accessories</dt>
-              <dd>58 mm</dd>
-            </div>
-            <div>
-              <dt>Drinks</dt>
-              <dd>Two flat whites</dd>
-            </div>
-          </dl>
-          <Comparison
-            caption="Find your fit"
-            columns={coffeeColumns(state.compared ? TOUR_NEEDS : null, (product) => (
-              <span className="demo-choice" data-selected={state.id === product.id || undefined}>
-                {state.id === product.id ? (
-                  <>
-                    <Check aria-hidden className="size-3.5" /> Selected
-                  </>
-                ) : (
-                  "Available"
-                )}
-              </span>
-            ))}
-            rows={coffeeRows(state.compared ? TOUR_NEEDS : null)}
-            note={
-              state.compared ? (
-                <>
-                  <strong>Studio Dual fits your setup.</strong> Of {coffeeProducts.length} machines it is the only one
-                  that fits the counter, keeps the 58 mm accessories and steams milk while it brews.
-                </>
-              ) : undefined
-            }
-          />
-        </div>
-        <TourAgentPanel time={time} />
-      </div>
-      <div className="demo-transport">
-        <p className="demo-caption" aria-label="Subtitles">
-          {caption ??
-            (time === 0
-              ? "Press play to follow one task from a requirement to a reviewed selection."
-              : finished
-                ? "Built with Fabrials UI. Switch to Try it yourself to use the same tools."
-                : "\u00a0")}
+      <Card className="grid gap-4">
+        <p role="group" aria-label="Subtitles" className="m-0 min-h-7 text-lg">
+          {time === 0
+            ? "Press play to follow one task from what a person needs to what they choose."
+            : finished
+              ? "Now try the same shop yourself."
+              : line?.text}
         </p>
-        <div className="demo-controls">
-          <Button onClick={() => (playing ? media.current?.pause() : void play())} disabled={loading} size="sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button loading={loading} onClick={() => (playing ? media.current?.pause() : void play())}>
             {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
-            {loading ? "Loading" : playing ? "Pause" : finished ? "Play again" : time > 0 ? "Resume" : "Play the tour"}
+            {playing ? "Pause" : finished ? "Play again" : time > 0 ? "Resume" : "Play the tour"}
           </Button>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label="Back to the start"
+          <IconButton
+            label="Back to the start"
             onClick={() => {
               media.current?.pause();
               seek(0);
             }}
           >
             <RotateCcw />
-          </Button>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={muted ? "Turn the sound on" : "Mute"}
-            aria-pressed={muted}
-            onClick={() => {
-              if (media.current) media.current.muted = !muted;
-              setMuted(!muted);
-            }}
-          >
+          </IconButton>
+          <IconButton label={muted ? "Turn the sound on" : "Turn the sound off"} onClick={() => setMuted(!muted)}>
             {muted ? <VolumeX /> : <Volume2 />}
-          </Button>
-          {/* The chapters are the timeline: click anywhere in one to go there. */}
-          <ol className="demo-chapters" aria-label="Chapters">
-            {chapters.map((item, i) => {
-              const progress = Math.min(1, Math.max(0, (time - item.start) / (item.end - item.start)));
-              return (
-                <li key={item.title} style={{ flexGrow: item.end - item.start }}>
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      const box = event.currentTarget.getBoundingClientRect();
-                      // A pointer click seeks within the chapter; the keyboard goes to its start.
-                      const share = event.detail > 0 && box.width > 0 ? Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)) : 0;
-                      seek(item.start + share * (item.end - item.start));
-                    }}
-                    aria-current={i === index ? "step" : undefined}
-                    aria-label={`Chapter ${i + 1}: ${item.title}`}
-                  >
-                    <span className="demo-chapter-fill" style={{ transform: `scaleX(${progress})` }} />
-                    <span className="demo-chapter-label">{item.title}</span>
-                  </button>
-                </li>
-              );
-            })}
+          </IconButton>
+          <ol aria-label="Chapters" className="m-0 flex min-w-0 flex-1 basis-80 list-none gap-1 p-0">
+            {chapters.map(({ title, start, end }, place) => (
+              <li key={title} className="min-w-0 basis-0" style={{ flexGrow: end - start }}>
+                <button
+                  type="button"
+                  aria-label={`Chapter ${place + 1}: ${title}`}
+                  aria-current={place === index ? "step" : undefined}
+                  className="grid w-full gap-1.5 rounded-xs py-2 text-start text-xs text-muted-foreground hover:text-foreground aria-[current]:text-foreground"
+                  onClick={(event) => {
+                    const { left, width } = event.currentTarget.getBoundingClientRect();
+                    // A press goes to its place in the chapter, and a key to the start of it.
+                    seek(start + (event.detail ? (event.clientX - left) / width : 0) * (end - start));
+                  }}
+                >
+                  <span className="h-1.5 overflow-hidden rounded-xs bg-fill-press">
+                    <span
+                      className="block h-full origin-left bg-brand-ink"
+                      style={{ transform: `scaleX(${Math.min(1, Math.max(0, (time - start) / (end - start)))})` }}
+                    />
+                  </span>
+                  <span className="hidden truncate @2xl:block">{title}</span>
+                </button>
+              </li>
+            ))}
           </ol>
-          <span className="demo-time" aria-label={`${Math.floor(time)} of ${Math.ceil(tourDuration)} seconds`}>
-            {Math.floor(time)} / {Math.ceil(tourDuration)} s
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {Math.floor(time)} of {Math.ceil(tourDuration)} s
           </span>
         </div>
         {error && (
-          <p role="alert" className="demo-error">
-            {error}
-          </p>
+          <Alert tone="danger">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
+      </Card>
+      <div className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid min-w-0 gap-6">
+          <header>
+            <h3 className="m-0 text-xl font-semibold">{chapter.title}</h3>
+            <p className="m-0 mt-1 text-muted-foreground">
+              Chapter {index + 1} of {chapters.length}. {chapter.detail}
+            </p>
+          </header>
+          <TourShop compared={compared} id={id} filter={filter} />
+        </div>
+        <TourAgentPanel time={time} />
       </div>
     </>
-  );
-}
-
-// ---------------------------------------------------------------- free
-
-const prompt = "Find a machine for my 32 cm counter that works with my 58 mm accessories. Add a filter if it fits, then open the review.";
-
-function FreeStore() {
-  const store = useCoffeeStore();
-  return (
-    <div className="demo-body">
-      <div className="demo-stage">
-        <Requirements store={store} />
-        <CoffeeComparison
-          store={store}
-          action={(product) => (
-            <Button
-              size="sm"
-              variant={store.cart.id === product.id ? "secondary" : "outline"}
-              aria-pressed={store.cart.id === product.id}
-              onClick={() => void store.run("set_coffee_cart", { productId: store.cart.id === product.id ? "" : product.id })}
-            >
-              {store.cart.id === product.id ? <Check /> : <Plus />}
-              {store.cart.id === product.id ? "Selected" : "Choose"}
-            </Button>
-          )}
-        />
-        <Selection store={store} />
-      </div>
-      <AgentConsole store={store} />
-      <CoffeeReviewDialog store={store} />
-    </div>
-  );
-}
-
-function Requirements({ store }: { store: CoffeeStore }) {
-  return (
-    <div role="group" aria-label="Your requirements" className="demo-requirements">
-      <div className="w-36">
-        <Field label="Counter width (cm)">
-          {(props) => (
-            <Input
-              {...props}
-              type="number"
-              min={20}
-              max={100}
-              value={store.width}
-              onChange={(event) => store.setWidth(Number(event.target.value))}
-            />
-          )}
-        </Field>
-      </div>
-      <div className="w-40">
-        <Field label="Your accessories">
-          {(props) => (
-            <NativeSelect {...props} value={store.fitting} onChange={(event) => store.setFitting(event.target.value)}>
-              {coffeeFittings.map((fit) => (
-                <NativeSelectOption key={fit}>{fit}</NativeSelectOption>
-              ))}
-            </NativeSelect>
-          )}
-        </Field>
-      </div>
-      <Button
-        variant="outline"
-        disabled={store.busy}
-        onClick={() => void store.run("compare_coffee_machines", { maxWidth: store.width, fitting: store.fitting })}
-      >
-        Compare
-      </Button>
-      <p className="demo-requirements-fixed">For two flat whites: steam while the second shot brews.</p>
-    </div>
-  );
-}
-
-function Selection({ store }: { store: CoffeeStore }) {
-  const { active, cart, total } = store;
-  return (
-    <section aria-label="Your selection" className="demo-selection">
-      {active ? (
-        <>
-          <div>
-            <p className="font-medium">{active.name}</p>
-            <p className="text-xs text-muted-foreground">
-              {money.format(active.price)}
-              {cart.filter ? " + universal water filter €24" : ""}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              aria-pressed={cart.filter}
-              onClick={() => void store.run("set_coffee_filter", { included: !cart.filter })}
-            >
-              {cart.filter ? <Minus /> : <Plus />}
-              {cart.filter ? "Remove filter" : "Add filter, €24"}
-            </Button>
-            <Button size="sm" onClick={() => void store.run("review_coffee_cart", {})}>
-              Review, {money.format(total)}
-            </Button>
-          </div>
-          {store.saved && (
-            <p role="status" className="basis-full text-xs text-muted-foreground">
-              Selection saved in this page only. No order or payment was created.
-            </p>
-          )}
-        </>
-      ) : (
-        <p className="text-sm text-muted-foreground">Your selection is empty. Choose a machine, or ask your agent to.</p>
-      )}
-      {store.error && (
-        <p role="alert" className="basis-full text-xs text-destructive">
-          {store.error}
-        </p>
-      )}
-    </section>
-  );
-}
-
-/** Sensible first arguments, so a visitor can call a tool at once and then edit them. */
-function exampleArguments(name: string, store: CoffeeStore): Record<string, unknown> {
-  if (name === "compare_coffee_machines") return { maxWidth: store.width, fitting: store.fitting };
-  if (name === "set_coffee_cart") return { productId: store.cart.id ?? "studio" };
-  if (name === "set_coffee_filter") return { included: !store.cart.filter };
-  return {};
-}
-
-/** Everything a visitor needs to point their own agent at the store, and a way to act as one. */
-function AgentConsole({ store }: { store: CoffeeStore }) {
-  const mcp = useWebMCP();
-  const native = mcp.support === "native" || mcp.support === "legacy";
-  const [selected, setSelected] = useState("");
-  const tool = useMemo(() => mcp.tools.find((t) => t.name === selected) ?? mcp.tools[0], [mcp.tools, selected]);
-  return (
-    <aside className="demo-side" aria-label="Your agent">
-      <div className="demo-side-head">
-        <h4 className="text-sm font-medium">Your agent</h4>
-        <Button size="xs" variant="ghost" onClick={() => {
-          store.reset();
-          mcp.clearHistory();
-        }}>
-          <RotateCcw aria-hidden /> Reset
-        </Button>
-      </div>
-      <div className="demo-side-body">
-        <div className="grid gap-1.5">
-          <StatusDot
-            tone={native ? "success" : mcp.support === "checking" ? "neutral" : "warning"}
-            label={
-              mcp.support === "checking"
-                ? "Checking this browser"
-                : native
-                  ? "WebMCP is on in this browser"
-                  : "WebMCP is off in this browser"
-            }
-          />
-          <p className="text-xs leading-5 text-muted-foreground">
-            This page registers {mcp.tools.length} {mcp.tools.length === 1 ? "tool" : "tools"}. Choosing a machine registers
-            two more.
-          </p>
-        </div>
-        {native ? (
-          <div className="grid gap-2">
-            <p className="text-sm">Ask your browser&apos;s agent, for example:</p>
-            <div className="demo-prompt">
-              <p>{prompt}</p>
-              <CopyButton value={prompt} label="Copy the request" />
-            </div>
-            <p className="text-xs leading-5 text-muted-foreground">
-              Its calls appear below as Agent. Only you can approve the review.
-            </p>
-          </div>
-        ) : (
-          <ol className="demo-steps">
-            <li>Open this page in Chrome with WebMCP enabled.</li>
-            <li>Ask your browser&apos;s agent to find a machine for a 32 cm counter and 58 mm accessories.</li>
-            <li>
-              <Link href="/docs/webmcp">How to enable WebMCP</Link>. Until then, call the tools yourself below.
-            </li>
-          </ol>
-        )}
-        <details className="demo-call" open={!native}>
-          <summary>Call a tool yourself</summary>
-          {tool ? (
-            <div className="grid gap-3 pt-3">
-              <Field label="Tool">
-                {(props) => (
-                  <NativeSelect {...props} value={tool.name} onChange={(event) => setSelected(event.target.value)}>
-                    {mcp.tools.map((t) => (
-                      <NativeSelectOption key={t.name} value={t.name}>
-                        {t.name}
-                      </NativeSelectOption>
-                    ))}
-                  </NativeSelect>
-                )}
-              </Field>
-              <p className="text-xs leading-5 text-muted-foreground">{tool.description}</p>
-              <ArgumentsForm
-                key={tool.name}
-                schema={tool.inputSchema}
-                initialValues={exampleArguments(tool.name, store)}
-                submitLabel="Call the tool"
-                onSubmit={(args) => mcp.run(tool.name, args, "simulator")}
-              />
-            </div>
-          ) : (
-            <p className="pt-3 text-xs text-muted-foreground">Registering tools…</p>
-          )}
-        </details>
-        <ExecutionLog
-          executions={mcp.executions}
-          onClear={mcp.clearHistory}
-          onCancel={mcp.cancel}
-          sourceLabels={{ human: "You, on the page", agent: "Agent", simulator: "You, as the agent" }}
-        />
-      </div>
-    </aside>
   );
 }

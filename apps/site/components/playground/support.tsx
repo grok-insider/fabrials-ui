@@ -1,331 +1,196 @@
 "use client";
 
 import { useState } from "react";
-import { ShieldCheck, Sparkles } from "lucide-react";
-import { Badge, Button, NativeSelect, StatusDot } from "@fabrials/ui";
-import { ToolPlayground } from "@/components/tool-playground";
+import {
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+  ListBox,
+  StatusDot,
+  ToggleGroup,
+  ToggleGroupItem,
+  formatDuration,
+} from "@fabrials/ui";
+import { AgentScenario, type Ask, type ScenarioProps } from "@/components/playground/agent-scenario";
 import { ConfirmationDialog } from "@/registry/components/confirmation-dialog";
-import { WebMCPProvider, useWebMCP, useWebMCPTool } from "@/registry/webmcp/provider";
+import { useWebMCPTool } from "@/registry/webmcp/provider";
 
-export function SupportExample({
-  playground = false,
-}: {
-  playground?: boolean;
-}) {
-  return (
-    <WebMCPProvider>
-      <SupportQueue />
-      {playground && <ToolPlayground />}
-    </WebMCPProvider>
-  );
-}
-
-const SUPPORT_TICKETS = [
+const tickets = [
   {
     id: "SUP-104",
     title: "Unable to sign in",
-    priority: "High" as const,
-    org: "Kestrel Labs",
-    channel: "SSO / Auth",
-    sla: "14m elapsed",
-    summary:
-      "SAML assertion clock skew of 42s rejected two operator sign-ins after key rotation.",
-    draftAction:
-      "Extend clock-skew tolerance to 60s and issue a fresh session verification link for the affected workspace.",
+    priority: "High",
+    customer: "Kestrel Labs",
+    minutes: 14,
+    problem: "Two people cannot sign in since the company changed its certificate this morning.",
+    answer: "Accept the new certificate, and send both a link that signs them in once.",
   },
   {
     id: "SUP-105",
     title: "Invoice address update",
-    priority: "Normal" as const,
-    org: "Northwind Ops",
-    channel: "Billing",
-    sla: "2h 18m elapsed",
-    summary:
-      "Finance requested updating the VAT billing street on upcoming monthly receipts.",
-    draftAction:
-      "Update billing profile metadata and regenerate the pending October PDF invoice preview.",
+    priority: "Normal",
+    customer: "Northwind Ops",
+    minutes: 138,
+    problem: "They moved offices, and the next invoice has to carry the new address.",
+    answer: "Change the address of the account, and make the October invoice again.",
   },
   {
     id: "SUP-106",
     title: "Export stuck at 99%",
-    priority: "High" as const,
-    org: "Boreal Studio",
-    channel: "Data export",
-    sla: "9m elapsed",
-    summary:
-      "Archive worker stalled finalizing manifest checksum for a 1.4 GB project export.",
-    draftAction:
-      "Restart checksum finalizer on the staged S3 multipart upload and notify the requester.",
+    priority: "High",
+    customer: "Boreal Studio",
+    minutes: 9,
+    problem: "An export of 1.4 GB stops just before the end, every time they try.",
+    answer: "Start the last part of the export again, and write to them when it is ready.",
   },
 ];
+type Ticket = (typeof tickets)[number];
+
+const priorities = ["All", "High", "Normal"];
+const queue = (priority: string) => tickets.filter((ticket) => priority === "All" || ticket.priority === priority);
+const waiting = ({ minutes }: Ticket) => formatDuration(minutes * 60_000, { style: "spoken" });
+
+const asks: Ask[] = [
+  { say: "What is urgent?", tool: "filter_support_queue", args: { priority: "High" } },
+  { say: "Close the ticket about signing in", tool: "prepare_ticket_resolution", args: { id: "SUP-104" } },
+];
+
+export function SupportExample({ playground }: ScenarioProps) {
+  return (
+    <AgentScenario playground={playground} asks={asks}>
+      <SupportQueue />
+    </AgentScenario>
+  );
+}
 
 function SupportQueue() {
-  const mcp = useWebMCP();
   const [priority, setPriority] = useState("All");
-  const [focusedId, setFocusedId] = useState<string>(SUPPORT_TICKETS[0]!.id);
-  const [review, setReview] = useState<string | null>(null);
+  const [openId, setOpenId] = useState(tickets[0]!.id);
+  const [reviewing, setReviewing] = useState(false);
   const [resolved, setResolved] = useState<string[]>([]);
 
   useWebMCPTool({
     name: "filter_support_queue",
-    description: "Filter fictional support tickets by priority.",
+    title: "Filter the queue",
+    description: "Shows the tickets of one priority, or all of them, and returns them.",
     inputSchema: {
       type: "object",
-      properties: {
-        priority: { type: "string", enum: ["All", "High", "Normal"] },
-      },
+      properties: { priority: { type: "string", enum: priorities } },
       required: ["priority"],
       additionalProperties: false,
     },
-    execute: (a) => {
-      setPriority(String(a.priority));
-      return SUPPORT_TICKETS.filter(
-        (t) => a.priority === "All" || t.priority === a.priority,
-      );
+    execute: ({ priority }) => {
+      setPriority(String(priority));
+      return { tickets: queue(String(priority)).map(({ id, title, customer }) => ({ id, title, customer })) };
     },
   });
 
   useWebMCPTool({
     name: "prepare_ticket_resolution",
-    description:
-      "Open a human review before marking a fictional ticket resolved. The agent cannot confirm the resolution.",
+    title: "Prepare a resolution",
+    description: "Opens a ticket and asks the person whether to resolve it. Only the person can say yes.",
     inputSchema: {
       type: "object",
-      properties: {
-        id: { type: "string", enum: ["SUP-104", "SUP-105", "SUP-106"] },
-      },
+      properties: { id: { type: "string", enum: tickets.map(({ id }) => id) } },
       required: ["id"],
       additionalProperties: false,
     },
-    execute: (a) => {
-      const id = String(a.id);
-      setFocusedId(id);
-      setReview(id);
-      return { status: "awaiting_human_review" };
+    execute: ({ id }) => {
+      if (resolved.includes(String(id))) throw new Error(`${id} is already resolved.`);
+      setPriority("All");
+      setOpenId(String(id));
+      setReviewing(true);
+      return { status: "waiting_for_the_person" };
     },
   });
 
-  const visibleTickets = SUPPORT_TICKETS.filter(
-    (t) => priority === "All" || t.priority === priority,
-  );
-  const inspected =
-    visibleTickets.find((t) => t.id === focusedId) ?? visibleTickets[0];
-  const reviewTicket = SUPPORT_TICKETS.find((t) => t.id === review);
-  const openHighCount = SUPPORT_TICKETS.filter(
-    (t) => t.priority === "High" && !resolved.includes(t.id),
-  ).length;
+  const shown = queue(priority);
+  const ticket = shown.find(({ id }) => id === openId) ?? shown[0]!;
+  const done = resolved.includes(ticket.id);
+  const sign = (item: Ticket) =>
+    resolved.includes(item.id) ? (
+      <StatusDot className="text-xs" tone="success" label="Resolved" />
+    ) : (
+      item.priority === "High" && <Badge tone="warning">High</Badge>
+    );
 
   return (
-    <div className="grid gap-5">
-      <div className="pg-toolbar">
-        <div className="pg-toolbar-group">
-          <div>
-            <h3 className="m-0 text-sm font-medium text-foreground">
-              Support inbox
-            </h3>
-            <p className="m-0 mt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
-              {visibleTickets.length} shown · {openHighCount} open high priority ·{" "}
-              {resolved.length} resolved
-            </p>
-          </div>
-        </div>
-
-        <div className="pg-toolbar-group">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              void mcp.run(
-                "filter_support_queue",
-                { priority: priority === "High" ? "All" : "High" },
-                "simulator",
-              )
-            }
-          >
-            <Sparkles />
-            {priority === "High" ? "Show all via tool" : "Triage high priority"}
-          </Button>
-          <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            Priority
-            <NativeSelect
-              className="w-auto min-w-28"
-              value={priority}
-              onChange={(e) => setPriority(e.target.value)}
-            >
-              {["All", "High", "Normal"].map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </NativeSelect>
-          </label>
-        </div>
-      </div>
-
-      <div className="pg-split">
-        <ul className="pg-index-list" aria-label="Support tickets">
-          {visibleTickets.map((t) => {
-            const isResolved = resolved.includes(t.id);
-            const isSelected = inspected?.id === t.id;
-            return (
-              <li
-                key={t.id}
-                className="pg-index-row"
-                data-interactive="true"
-                data-selected={isSelected || undefined}
-                onClick={() => setFocusedId(t.id)}
-              >
-                <div className="min-w-0 flex-1 grid gap-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-                      {t.id}
-                    </span>
-                    <StatusDot
-                      label={isResolved ? "Resolved" : t.priority}
-                      size="sm"
-                      tone={
-                        isResolved
-                          ? "success"
-                          : t.priority === "High"
-                            ? "danger"
-                            : "neutral"
-                      }
-                    />
-                    <span className="font-mono text-[11px] text-muted-foreground">
-                      {t.org} · {t.sla}
-                    </span>
-                  </div>
-                  <p className="m-0 text-sm font-medium text-foreground">
-                    {t.title}
-                  </p>
-                </div>
-
-                <Button
-                  size="sm"
-                  className="shrink-0"
-                  variant={isResolved ? "ghost" : "outline"}
-                  disabled={isResolved}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setFocusedId(t.id);
-                    setReview(t.id);
-                  }}
-                >
-                  {isResolved ? "Resolved" : "Review resolution"}
-                </Button>
-              </li>
-            );
-          })}
-        </ul>
-
-        {inspected && (
-          <aside className="pg-well content-start" aria-label="Ticket inspector">
-            <div className="pg-well-head">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-medium text-foreground">
-                  {inspected.id}
-                </span>
-                <Badge size="sm" tone="neutral">
-                  {inspected.channel}
-                </Badge>
-              </div>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {inspected.sla}
-              </span>
-            </div>
-
-            <div className="grid gap-1.5">
-              <p className="m-0 text-sm font-semibold text-foreground">
-                {inspected.title}
-              </p>
-              <p className="m-0 text-xs leading-5 text-muted-foreground">
-                {inspected.summary}
-              </p>
-            </div>
-
-            <div className="pg-inset">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
-                <ShieldCheck className="size-3.5 text-[var(--brand-ink)]" aria-hidden />
-                Proposed agent resolution
-              </span>
-              <p className="m-0 text-xs leading-5 text-foreground">
-                {inspected.draftAction}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <span className="font-mono text-[11px] text-muted-foreground">
-                Human confirmation required
-              </span>
-              <Button
-                size="xs"
-                variant="accent"
-                disabled={resolved.includes(inspected.id)}
-                onClick={() =>
-                  void mcp.run(
-                    "prepare_ticket_resolution",
-                    { id: inspected.id },
-                    "simulator",
-                  )
-                }
-              >
-                {resolved.includes(inspected.id)
-                  ? "Already resolved"
-                  : "Stage via agent tool"}
-              </Button>
-            </div>
-          </aside>
-        )}
-      </div>
-
-      <div className="pg-status-strip">
-        <p
-          role="status"
-          className="m-0 flex items-center gap-2 text-sm text-foreground"
-        >
-          <StatusDot
-            tone={resolved.length > 0 ? "success" : "neutral"}
-            label={resolved.length > 0 ? "Resolved tickets" : "No tickets resolved"}
-            hideLabel
-          />
-          {resolved.length} resolved in this demo. Changes stay in this page.
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <ToggleGroup aria-label="Priority" value={[priority]} onValueChange={([next]) => next && setPriority(next)}>
+          {priorities.map((value) => (
+            <ToggleGroupItem key={value} value={value}>
+              {value}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <p role="status" className="m-0 text-sm text-muted-foreground">
+          {resolved.length} of {tickets.length} resolved
         </p>
-        <span className="font-mono text-[11px] text-muted-foreground">
-          Synthetic queue · no external ticket system
-        </span>
       </div>
-
-      <ConfirmationDialog
-        open={!!review}
-        onOpenChange={(open) => {
-          if (!open) setReview(null);
-        }}
-        title="Resolve this ticket?"
-        description="Review the fictional support ticket. This only changes the local demo queue."
-        confirmLabel="Resolve ticket"
-        onConfirm={() => {
-          if (review) setResolved((r) => [...new Set([...r, review])]);
-        }}
-      >
-        {reviewTicket && (
-          <div className="grid gap-2 rounded-[var(--fui-radius-md)] border border-[var(--fui-separator)] bg-[var(--fui-surface-inset)] p-3.5 text-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-xs text-muted-foreground">
-                {reviewTicket.id} · {reviewTicket.org}
-              </span>
-              <Badge
-                size="sm"
-                tone={reviewTicket.priority === "High" ? "danger" : "neutral"}
-              >
-                {reviewTicket.priority}
-              </Badge>
+      <div className="grid items-start gap-4 @2xl:grid-cols-[2fr_3fr]">
+        <ListBox
+          aria-label="Tickets"
+          className="rounded-plate bg-card"
+          items={shown}
+          getKey={({ id }) => id}
+          getTextValue={({ title }) => title}
+          selected={[ticket.id]}
+          onSelectedChange={([id]) => id && setOpenId(id)}
+          renderItem={(item) => (
+            <>
+              <ItemContent>
+                <ItemTitle>{item.title}</ItemTitle>
+                <ItemDescription>
+                  {item.customer}, {waiting(item)} ago
+                </ItemDescription>
+              </ItemContent>
+              <ItemActions>{sign(item)}</ItemActions>
+            </>
+          )}
+        />
+        <Card aria-label={`Ticket ${ticket.id}`}>
+          <CardHeader>
+            <CardTitle as="h3">{ticket.title}</CardTitle>
+            <CardAction>{sign(ticket)}</CardAction>
+            <CardDescription>
+              {ticket.id} from {ticket.customer}, {waiting(ticket)} ago
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid justify-items-start gap-4 text-sm">
+            <p className="m-0">{ticket.problem}</p>
+            <div>
+              <h4 className="m-0 mb-1 text-xs font-normal text-muted-foreground">Proposed answer</h4>
+              <p className="m-0">{ticket.answer}</p>
             </div>
-            <p className="m-0 font-medium text-foreground">
-              {reviewTicket.title}
-            </p>
-            <p className="m-0 text-xs leading-5 text-muted-foreground">
-              {reviewTicket.draftAction}
-            </p>
-          </div>
-        )}
+            {/* One key for the two ways, so that the focus stays on it when the state changes. */}
+            <Button
+              variant={done ? "outline" : "default"}
+              onClick={() => (done ? setResolved(resolved.filter((id) => id !== ticket.id)) : setReviewing(true))}
+            >
+              {done ? "Open it again" : "Resolve ticket"}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+      <ConfirmationDialog
+        open={reviewing}
+        onOpenChange={setReviewing}
+        title={`Resolve ${ticket.id}?`}
+        description={`${ticket.customer} gets the answer below, and the ticket is marked as resolved.`}
+        confirmLabel="Resolve ticket"
+        onConfirm={() => setResolved([...resolved, ticket.id])}
+      >
+        <p className="m-0 text-sm">{ticket.answer}</p>
       </ConfirmationDialog>
     </div>
   );

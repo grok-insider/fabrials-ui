@@ -1,290 +1,131 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Sparkles, X } from "lucide-react";
-import { Badge, Button, Input, Label, Slider, StatusDot } from "@fabrials/ui";
-import { ToolPlayground } from "@/components/tool-playground";
+import { Card, Checkbox, Slider, Toggle } from "@fabrials/ui";
+import { AgentScenario, type Ask, type ScenarioProps } from "@/components/playground/agent-scenario";
+import { euros } from "@/components/playground/parts";
 import { Comparison } from "@/registry/components/comparison";
-import { WebMCPProvider, useWebMCP, useWebMCPTool } from "@/registry/webmcp/provider";
+import { useWebMCPTool } from "@/registry/webmcp/provider";
 
-export function TravelExample({
-  playground = false,
-}: {
-  playground?: boolean;
-}) {
+const stays = [
+  { id: "canal", name: "Canal House", price: 160, quiet: true, night: "Faces a courtyard", area: "Jordaan", tram: "3 minutes" },
+  { id: "central", name: "Central Studio", price: 120, quiet: false, night: "Bars until two", area: "Damrak", tram: "1 minute" },
+  { id: "garden", name: "Garden Loft", price: 240, quiet: true, night: "Faces a garden", area: "Oud-West", tram: "8 minutes" },
+];
+type Stay = (typeof stays)[number];
+
+const nameOf = (id: string) => stays.find((stay) => stay.id === id)!.name;
+const byPrice = [...stays].sort((a, b) => a.price - b.price);
+/** The cheapest first. */
+const fitting = (budget: number, quiet: boolean) => byPrice.filter((stay) => stay.price <= budget && (stay.quiet || !quiet));
+
+const asks: Ask[] = [
+  { say: "Somewhere quiet, for less than €200 a night", tool: "find_quiet_stays", args: { budget: 200 } },
+  { say: "Put Canal House on my list", tool: "shortlist_stay", args: { id: "canal" } },
+];
+
+export function TravelExample({ playground }: ScenarioProps) {
   return (
-    <WebMCPProvider>
+    <AgentScenario playground={playground} asks={asks}>
       <TravelPlanner />
-      {playground && <ToolPlayground />}
-    </WebMCPProvider>
+    </AgentScenario>
   );
 }
 
-const TRAVEL_STAYS = [
-  {
-    id: "canal",
-    title: "Canal House",
-    cost: 160,
-    quiet: true,
-    district: "Jordaan · 3 min walk",
-    noiseDb: 31,
-  },
-  {
-    id: "central",
-    title: "Central Studio",
-    cost: 120,
-    quiet: false,
-    district: "Damrak · transit hub",
-    noiseDb: 54,
-  },
-  {
-    id: "garden",
-    title: "Garden Loft",
-    cost: 240,
-    quiet: true,
-    district: "Oud-West · courtyard",
-    noiseDb: 29,
-  },
-] as const;
-
-const BUDGET_PRESETS = [150, 200, 260] as const;
-
 function TravelPlanner() {
-  const mcp = useWebMCP();
-  const [budget, setBudget] = useState(200);
-  const [ranked, setRanked] = useState(false);
-  const [selected, setSelected] = useState("");
-
-  function recommend(max: number) {
-    setBudget(max);
-    setRanked(true);
-    return TRAVEL_STAYS.filter((s) => s.cost <= max && s.quiet);
-  }
+  const [budget, setBudget] = useState(300);
+  const [quiet, setQuiet] = useState(false);
+  const [list, setList] = useState<string[]>([]);
+  const [best] = fitting(budget, quiet);
+  const [nearest] = fitting(Infinity, quiet);
 
   useWebMCPTool({
     name: "find_quiet_stays",
-    description:
-      "Find fictional quiet stays within a nightly budget. Highlights the comparison without making a booking.",
+    title: "Find quiet stays",
+    description: "Sets the budget for a night, in euros, asks for quiet stays only and returns the ones that fit. Books nothing.",
     inputSchema: {
       type: "object",
-      properties: { budget: { type: "number", minimum: 50, maximum: 500 } },
+      properties: { budget: { type: "integer", minimum: 100, maximum: 300 } },
       required: ["budget"],
       additionalProperties: false,
     },
-    execute: (a) => recommend(Number(a.budget)),
+    execute: ({ budget }) => {
+      setBudget(Number(budget));
+      setQuiet(true);
+      return { stays: fitting(Number(budget), true).map(({ id, name, price }) => ({ id, name, price })) };
+    },
   });
 
   useWebMCPTool({
     name: "shortlist_stay",
-    description:
-      "Shortlist a fictional stay in the visible planner. No booking is made.",
+    title: "Shortlist a stay",
+    description: "Adds one stay to the list the person sees. Books nothing.",
     inputSchema: {
       type: "object",
-      properties: {
-        id: { type: "string", enum: ["canal", "central", "garden"] },
-      },
+      properties: { id: { type: "string", enum: stays.map(({ id }) => id) } },
       required: ["id"],
       additionalProperties: false,
     },
-    execute: (a) => {
-      setSelected(String(a.id));
-      return { shortlisted: a.id, booked: false };
+    execute: ({ id }) => {
+      const next = [...new Set([...list, String(id)])];
+      setList(next);
+      return { shortlist: next, booked: false };
     },
   });
 
-  const matching = TRAVEL_STAYS.filter((s) => s.cost <= budget && s.quiet);
-  const bestId = ranked ? matching[0]?.id : undefined;
-
+  const row = (id: string, label: string, value: (stay: Stay) => string) => ({
+    id,
+    label,
+    values: Object.fromEntries(stays.map((stay) => [stay.id, value(stay)])),
+  });
   return (
-    <div className="grid gap-5">
-      <div className="pg-well">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="grid gap-1.5">
-              <Label htmlFor="stay-budget">Nightly budget (€)</Label>
-              <Input
-                id="stay-budget"
-                type="number"
-                min={50}
-                max={500}
-                value={budget}
-                onChange={(e) => setBudget(Number(e.target.value))}
-                className="w-32 tabular-nums"
-              />
-            </div>
-            <Button variant="accent" onClick={() => recommend(budget)}>
-              Find quiet stays
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                void mcp.run("find_quiet_stays", { budget }, "simulator")
-              }
-            >
-              <Sparkles />
-              Simulate agent
-            </Button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="pg-preset-row" role="group" aria-label="Budget presets">
-              {BUDGET_PRESETS.map((amount) => (
-                <button
-                  key={amount}
-                  type="button"
-                  className="pg-preset-btn"
-                  aria-pressed={budget === amount}
-                  onClick={() => recommend(amount)}
-                >
-                  €{amount}
-                </button>
-              ))}
-            </div>
-            <Badge tone={matching.length > 0 ? "info" : "warning"} size="sm">
-              {matching.length} of {TRAVEL_STAYS.length} match
-            </Badge>
-          </div>
-        </div>
-
-        <div className="max-w-md pt-1">
-          <Slider
-            label="Budget ceiling"
-            unit="€"
-            min={50}
-            max={500}
-            step={10}
-            value={Math.min(500, Math.max(50, budget || 50))}
-            onValueChange={(v) => {
-              if (typeof v === "number") setBudget(v);
-            }}
-            showValue
-          />
-        </div>
-      </div>
-
+    <div className="grid gap-6">
+      <Card className="grid items-center gap-x-8 gap-y-4 @2xl:grid-cols-[1fr_auto]">
+        <Slider
+          label="Budget for a night"
+          min={100}
+          max={300}
+          step={10}
+          format={euros}
+          value={budget}
+          onValueChange={(value) => setBudget(Number(value))}
+        />
+        <Checkbox label="Only quiet stays" checked={quiet} onCheckedChange={setQuiet} />
+      </Card>
       <Comparison
-        caption="A weekend in Amsterdam"
-        columns={TRAVEL_STAYS.map((s) => ({
-          id: s.id,
-          title: s.title,
-          subtitle: `€${s.cost} / night`,
-          recommended: bestId === s.id,
+        caption="Stays in Amsterdam"
+        note={
+          best
+            ? `${best.name} is the cheapest that fits, at ${euros(best.price)} a night.`
+            : `Nothing fits. ${nearest!.name} is the nearest, ${euros(nearest!.price - budget)} over your budget.`
+        }
+        columns={stays.map(({ id, name, price }) => ({
+          id,
+          title: name,
+          subtitle: `${euros(price)} a night`,
+          recommended: id === best?.id,
           action: (
-            <Button
+            <Toggle
               size="sm"
-              variant={selected === s.id ? "accent" : "outline"}
-              onClick={() => setSelected(s.id)}
+              variant="outline"
+              aria-label={`Shortlist ${name}`}
+              pressed={list.includes(id)}
+              onPressedChange={(pressed) => setList(pressed ? [...list, id] : list.filter((item) => item !== id))}
             >
-              {selected === s.id ? (
-                <>
-                  <Check /> Shortlisted
-                </>
-              ) : (
-                "Shortlist"
-              )}
-            </Button>
+              Shortlist
+            </Toggle>
           ),
         }))}
         rows={[
-          {
-            id: "budget",
-            label: "Within budget",
-            highlighted: ranked,
-            values: Object.fromEntries(
-              TRAVEL_STAYS.map((s) => {
-                const ok = s.cost <= budget;
-                return [
-                  s.id,
-                  <span
-                    key={s.id}
-                    className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-                      ok
-                        ? "text-[var(--fui-success-ink)]"
-                        : "text-[var(--fui-danger-ink)]"
-                    }`}
-                  >
-                    {ok ? (
-                      <Check className="size-3.5" aria-hidden />
-                    ) : (
-                      <X className="size-3.5" aria-hidden />
-                    )}
-                    {ok ? "Yes" : `Over budget (+€${s.cost - budget})`}
-                  </span>,
-                ];
-              }),
-            ),
-          },
-          {
-            id: "quiet",
-            label: "Quiet location",
-            highlighted: ranked,
-            values: Object.fromEntries(
-              TRAVEL_STAYS.map((s) => [
-                s.id,
-                <span
-                  key={s.id}
-                  className={
-                    s.quiet
-                      ? "text-foreground"
-                      : "text-muted-foreground"
-                  }
-                >
-                  {s.quiet ? "Courtyard-facing" : "City centre"}
-                </span>,
-              ]),
-            ),
-          },
-          {
-            id: "district",
-            label: "Neighbourhood",
-            values: Object.fromEntries(
-              TRAVEL_STAYS.map((s) => [
-                s.id,
-                <span key={s.id} className="text-xs text-muted-foreground">
-                  {s.district}
-                </span>,
-              ]),
-            ),
-          },
-          {
-            id: "acoustics",
-            label: "Night acoustics",
-            values: Object.fromEntries(
-              TRAVEL_STAYS.map((s) => [
-                s.id,
-                <span
-                  key={s.id}
-                  className="font-mono text-xs tabular-nums text-foreground"
-                >
-                  {s.noiseDb} dB
-                </span>,
-              ]),
-            ),
-          },
+          row("budget", "Your budget", ({ price }) => (price > budget ? `${euros(price - budget)} over` : "Within it")),
+          row("night", "At night", ({ night }) => night),
+          row("area", "Neighbourhood", ({ area }) => area),
+          row("tram", "Walk to the tram", ({ tram }) => tram),
         ]}
       />
-
-      <div className="pg-status-strip">
-        <p
-          role="status"
-          className="m-0 flex items-center gap-2 text-sm text-foreground"
-        >
-          <StatusDot
-            tone={selected ? "success" : ranked ? "info" : "neutral"}
-            label={selected ? "Shortlisted" : ranked ? "Filtered" : "Ready"}
-            hideLabel
-          />
-          {selected
-            ? `${TRAVEL_STAYS.find((s) => s.id === selected)?.title} is on your shortlist.`
-            : ranked
-              ? `${matching.length} quiet stays match your budget.`
-              : "Compare the tradeoffs before you choose."}
-        </p>
-        <span className="font-mono text-[11px] text-muted-foreground">
-          Fictional stays · no booking created
-        </span>
-      </div>
+      <p role="status" className="m-0 text-sm text-muted-foreground">
+        {list.length ? `On your list: ${list.map(nameOf).join(", ")}.` : "Your list is empty."}
+      </p>
     </div>
   );
 }
