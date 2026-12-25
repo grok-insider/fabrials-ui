@@ -537,7 +537,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["defaultSheet", "number", "The sheet it opens on. Default 0."],
       ["onSheetChange", "((index: number) => void)", "Called when the reader chooses another sheet."],
       ["height", "string | number", "The grid's height: a CSS length or px. Default 420."],
-      ["rowHeight", "number", "The height of a row, in px. Default 28."],
+      ["rowHeight", "number", "The height of a row, in px. Default 28. It grows with the reader's text, and the widths of the columns do too."],
       ["columnWidth", "number", "The width of a column that has none in the file, in px. Default 96."],
       ["locale", "LocalesArgument", "For numbers and dates the file did not format; \"en\" unless a `LabelsProvider` says otherwise, so a sheet reads the same on the server and in the browser."],
       ["labels", "Partial<SpreadsheetLabels>", "The words of the sheet: the name of its tabs, that it is empty or cut, and what a copy says. A LabelsProvider sets them (scope spreadsheet)."],
