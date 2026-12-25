@@ -538,6 +538,7 @@ test("a press between two keys types the nearest one", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
   const keyboard = page.getByTestId("keyboard-latin");
+  await keyboard.scrollIntoViewIfNeeded();
   const q = await box(key(keyboard, "q"));
   const w = await box(key(keyboard, "w"));
   expect(w.x).toBeGreaterThan(q.x + q.width + 2);
