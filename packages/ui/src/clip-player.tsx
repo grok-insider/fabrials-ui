@@ -1,7 +1,7 @@
 "use client";
 // Origin: Fabrials, 0.12, from Radiant's exercise audio (a clip asked for by name, loaded by the host, one at a time).
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Square, Turtle, Volume2 } from "lucide-react";
 import {
   ClipError,
@@ -20,10 +20,12 @@ import {
   type ClipState,
 } from "./clip-logic";
 import { Button, type ButtonProps } from "./button";
+import { useLabels } from "./labels";
 import { Spinner } from "./spinner";
 import { assignRef, classes } from "./shared";
 import { claimSound, releaseSound } from "./sound-bus";
-import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
+import { SpeedGroup } from "./speed-group";
+import { Toggle } from "./toggle-group";
 
 /** Gets a clip for the player: a `Blob`, or a URL the browser can play. It throws a `ClipError` to say why there is none. */
 export type ClipLoader = (ref: string, context: { speed: ClipSpeed; signal: AbortSignal }) => Promise<Blob | string>;
@@ -394,7 +396,7 @@ export type SpeedToggleLabels = {
   /** The pressed button, and the second segment. */
   slow: string;
   normal: string;
-  /** The name of the two-segment control. */
+  /** The name of the control with a segment for each speed. */
   speed: string;
 };
 
@@ -410,47 +412,27 @@ export type SpeedToggleProps = Omit<ComponentProps<"button">, "children" | "onCh
 };
 
 /** The switch between a clip's usual speed and its slow one. Changing it stops what is playing. */
-export function SpeedToggle({ player, variant = "button", labels, size = "default", className, ...props }: SpeedToggleProps) {
-  const text: Record<string, string> = { ...SPEED_LABELS, ...labels };
+export function SpeedToggle({ player, variant = "button", labels, size = "default", ...props }: SpeedToggleProps) {
+  const text: SpeedToggleLabels & Record<string, string> = useLabels("speedToggle", SPEED_LABELS, labels);
   const [usual, slow] = player.speeds;
   if (usual === undefined || slow === undefined) return null;
-  if (variant === "segmented") {
+  if (variant === "segmented")
     return (
-      <ToggleGroup
+      <SpeedGroup
         {...(props as object)}
         aria-label={props["aria-label"] ?? (props["aria-labelledby"] ? undefined : text.speed)}
-        className={classes("fui-speed-toggle", className)}
-        onValueChange={(next) => {
-          const chosen = next[0];
-          if (chosen !== undefined) player.setSpeed(chosen);
-        }}
+        name={(speed) => text[speed] ?? speed}
+        onValueChange={player.setSpeed}
         size={size}
-        value={[player.speed]}
-      >
-        {player.speeds.map((speed) => (
-          <ToggleGroupItem key={speed} value={speed}>
-            {text[speed] ?? speed}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        speeds={player.speeds}
+        value={player.speed}
+      />
     );
-  }
-  const on = player.speed === slow;
   return (
-    <Button
-      {...(props as object)}
-      aria-pressed={on}
-      className={classes("fui-speed-toggle", className)}
-      onClick={(event: MouseEvent<HTMLButtonElement>) => {
-        props.onClick?.(event);
-        if (!event.defaultPrevented) player.setSpeed(on ? usual : slow);
-      }}
-      size={size}
-      variant="ghost"
-    >
+    <Toggle {...(props as object)} onPressedChange={(on) => player.setSpeed(on ? slow : usual)} pressed={player.speed === slow} size={size} variant="outline">
       <Turtle aria-hidden />
-      <span>{text[slow] ?? slow}</span>
-    </Button>
+      {text[slow] ?? slow}
+    </Toggle>
   );
 }
 

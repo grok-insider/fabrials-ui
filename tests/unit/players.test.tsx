@@ -104,5 +104,5 @@ test("forced colours: the line of time keeps its parts, and captions that are on
   assert.equal(declared(styles, ".fui-player-line-track", forced).background, "GrayText");
   assert.equal(declared(styles, ".fui-player-line-track > .fui-player-line-run", forced).background, "Highlight");
   assert.equal(declared(styles, ".fui-player-line-thumb::after", forced).background, "ButtonText");
-  assert.equal(declared(styles, '.fui-video-player > .fui-player-bar > .fui-button[aria-pressed="true"]::after', forced).background, "Highlight");
+  assert.equal(declared(styles, '.fui-button[aria-pressed="true"]::after', forced).background, "Highlight");
 });

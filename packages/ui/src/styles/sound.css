@@ -44,38 +44,12 @@
     }
   }
   @media (pointer: coarse) {
-    .fui-clip-button[data-icon-only].fui-button {
-      min-inline-size: 2.75rem;
-    }
     /* The retry key stays a word in its line; under a finger its target is 44 px tall, centred on the word. */
     .fui-clip-note-retry::after {
       content: "";
       position: absolute;
       inset-block: calc((100% - 2.75rem) / 2);
       inset-inline: calc(var(--fui-space-2) * -1);
-    }
-  }
-  @media (pointer: coarse) {
-    .fui-clip-button.fui-button,
-    .fui-speed-toggle.fui-button {
-      min-block-size: 2.75rem;
-    }
-  }
-  @media (forced-colors: active) {
-    /* Forced colors: a clip that plays and the slow speed lose their tint, so each carries a Highlight edge and a bar under
-       its label. */
-    .fui-clip-button[aria-pressed="true"],
-    .fui-speed-toggle.fui-button[aria-pressed="true"] {
-      border-color: Highlight;
-    }
-    .fui-clip-button[aria-pressed="true"]::after,
-    .fui-speed-toggle.fui-button[aria-pressed="true"]::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0.25rem;
-      inset-block-end: 2px;
-      block-size: 3px;
-      background: Highlight;
     }
   }
   /* RecorderPanel: a row that keeps its height from the microphone to the take, and a line under it. Its start is as wide as a key,

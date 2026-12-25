@@ -199,6 +199,17 @@
     --fui-button-border: transparent;
     --fui-button-hover: var(--fui-fill-press);
   }
+  @media (forced-colors: active) {
+    /* Pressed is a fill, which a forced palette takes away: a bar under the words says it, as in every toggle. */
+    .fui-button[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0.25rem;
+      inset-block-end: 2px;
+      block-size: 3px;
+      background: Highlight;
+    }
+  }
   .fui-button:is(
       [data-variant="default"],
       .fui-button-default,

@@ -301,14 +301,14 @@ test("a clip's button as an icon: named by a label, or by markup that keeps its 
 
 test("the speed switch: one pressed key, or a segment a speed", () => {
   const off = renderToStaticMarkup(<SpeedToggle player={fixedPlayer()} />);
-  assert.match(off, /class="fui-button fui-speed-toggle"/);
+  assert.match(off, /class="fui-toggle fui-toggle-outline"/);
   assert.match(off, /aria-pressed="false"/);
-  assert.match(off, /<span>Slow<\/span>/);
+  assert.match(off, /<\/svg>Slow<\/button>/);
   assert.match(renderToStaticMarkup(<SpeedToggle player={fixedPlayer({ speed: "slow" })} />), /aria-pressed="true"/);
   assert.match(renderToStaticMarkup(<SpeedToggle labels={{ slow: "Despacio" }} player={fixedPlayer()} />), /Despacio/);
   const segments = renderToStaticMarkup(<SpeedToggle player={fixedPlayer({ speed: "slow" })} variant="segmented" />);
   assert.match(segments, /aria-label="Speed"/);
-  assert.match(segments, /fui-toggle-group fui-speed-toggle/);
+  assert.match(segments, /role="group"[^>]*class="fui-toggle-group"|class="fui-toggle-group"[^>]*role="group"/);
   assert.match(segments, /Normal/);
   assert.match(segments, /aria-pressed="true"[^>]*>Slow|data-pressed[^>]*>Slow/);
   // A clip with one rendering has nothing to switch.
@@ -749,10 +749,8 @@ test("the clock of the recorder is the sans in figures of one width, and a failu
   assert.doesNotMatch(sound.slice(sound.indexOf(".fui-recorder {"), sound.indexOf(".fui-signal-meter {")), /danger|destructive|font-mono|font-label/);
 });
 
-test("under a finger every key is 44 px, and a word in a line gets a 44 px target without growing the line", () => {
+test("under a finger a word in a line gets a 44 px target without growing the line", () => {
   const coarse = (selector: string) => declared(styles, selector, "@media (pointer: coarse)");
-  for (const key of [".fui-clip-button.fui-button", ".fui-speed-toggle.fui-button"]) assert.equal(coarse(key)["min-block-size"], "2.75rem", key);
-  assert.equal(coarse(".fui-clip-button[data-icon-only].fui-button")["min-inline-size"], "2.75rem");
   assert.equal(coarse(".fui-clip-note-retry::after")["inset-block"], "calc((100% - 2.75rem) / 2)");
   // The line of 20 px, 4 above it and 20 below.
   assert.equal(coarse(".fui-recorder-note .fui-button::after").inset, "-0.25rem -0.5rem -1.25rem");
@@ -762,10 +760,9 @@ test("under a finger every key is 44 px, and a word in a line gets a 44 px targe
 
 test("forced colors: a playing clip and the slow speed carry a Highlight bar, and the plates an edge", () => {
   const forced = (selector: string) => declared(styles, selector, "@media (forced-colors: active)");
-  for (const pressed of ['.fui-clip-button[aria-pressed="true"]', '.fui-speed-toggle.fui-button[aria-pressed="true"]']) {
-    assert.equal(forced(pressed)["border-color"], "Highlight", pressed);
-    assert.equal(forced(`${pressed}::after`)["block-size"], "3px", pressed);
-    assert.equal(forced(`${pressed}::after`).background, "Highlight", pressed);
+  for (const pressed of ['.fui-button[aria-pressed="true"]::after', ".fui-toggle[data-pressed]::after"]) {
+    assert.equal(forced(pressed)["block-size"], "3px", pressed);
+    assert.equal(forced(pressed).background, "Highlight", pressed);
   }
   assert.equal(forced(".fui-recorder-row").outline, "1px solid CanvasText");
 });

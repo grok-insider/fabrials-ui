@@ -1010,14 +1010,6 @@
       border: 1px solid CanvasText;
       background: Canvas;
     }
-    .fui-video-player > .fui-player-bar > .fui-button[aria-pressed="true"]::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0.25rem;
-      inset-block-end: 2px;
-      block-size: 3px;
-      background: Highlight;
-    }
   }
   /* No frame of its own: its title, its failure and the glyph of its key begin on one line. */
   .fui-audio-player {

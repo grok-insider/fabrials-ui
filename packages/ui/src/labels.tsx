@@ -7,6 +7,7 @@ import type { AlertLabels } from "./alert";
 import type { BulkActionsLabels } from "./bulk-actions";
 import type { CalendarLabels, DatePickerLabels } from "./calendar";
 import type { ColorRampLabels, SeriesChartLabels } from "./chart";
+import type { SpeedToggleLabels } from "./clip-player";
 import type { CodePanelLabels } from "./code-panel";
 import type { CountLabels } from "./count";
 import type { DropOverlayLabels } from "./drop-overlay";
@@ -73,6 +74,7 @@ export interface FabrialsLabels {
   sidebar?: Partial<SidebarLabels>;
   sidebarAccount?: SidebarAccountLabels;
   snippet?: Partial<SnippetLabels>;
+  speedToggle?: Partial<SpeedToggleLabels> & Record<string, string>;
   spreadsheet?: Partial<SpreadsheetLabels>;
   stat?: Partial<StatLabels>;
   table?: Partial<TableLabels>;

@@ -489,18 +489,16 @@ test("forced colors: a playing clip and the slow speed carry a Highlight bar", a
     probe.remove();
     const playing = document.querySelector('.fui-clip-button[aria-pressed="true"]')!;
     const idle = document.querySelector('.fui-clip-button[aria-pressed="false"]')!;
-    const slow = document.querySelector('.fui-speed-toggle.fui-button[aria-pressed="true"]')!;
+    const slow = document.querySelector('.fui-toggle-outline[aria-pressed="true"]')!;
     const bar = (node: Element) => getComputedStyle(node, "::after");
     return {
       Highlight,
-      playingEdge: getComputedStyle(playing).borderTopColor,
       playingBar: [bar(playing).content, bar(playing).backgroundColor, bar(playing).height],
       idleBar: bar(idle).content,
       slowBar: [bar(slow).content, bar(slow).backgroundColor],
     };
   });
   const { Highlight } = result;
-  expect(result.playingEdge).toBe(Highlight);
   expect(result.playingBar).toEqual(['""', Highlight, "3px"]);
   expect(result.idleBar).toBe("none");
   expect(result.slowBar).toEqual(['""', Highlight]);
@@ -526,7 +524,7 @@ test.describe("under a finger", () => {
       return {
         clips: Math.min(...boxes(".fui-clip-button").map((box) => box.height)),
         icons: Math.min(...boxes(".fui-clip-button[data-icon-only]").map((box) => Math.min(box.width, box.height))),
-        speed: Math.min(...boxes(".fui-speed-toggle.fui-button").map((box) => box.height)),
+        speed: Math.min(...boxes(".fui-toggle-outline").map((box) => box.height)),
         retryLine: retry.getBoundingClientRect().height,
         retryTarget: Number.parseFloat(target.height),
       };
