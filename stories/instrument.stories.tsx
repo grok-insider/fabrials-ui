@@ -7,6 +7,7 @@ import {
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
+  BreadcrumbSeparator,
   Button,
   Card,
   Checkbox,
@@ -236,6 +237,7 @@ function Workspace() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>Mail</BreadcrumbItem>
+              <BreadcrumbSeparator />
               <BreadcrumbItem>
                 <BreadcrumbPage>Overview</BreadcrumbPage>
               </BreadcrumbItem>

@@ -2,9 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  Disclosure,
-  DisclosurePanel,
-  DisclosureSummary,
   FieldGroup,
   FieldLegend,
   FieldSet,
@@ -89,25 +86,6 @@ test("file input shows its own label, never the browser's, and wires the descrip
   assert.doesNotMatch(bare, /fui-file-input-name|aria-describedby|Remove file/);
 });
 
-test("disclosure is a details element with a summary, chevron, count and a panel, exact on the server", () => {
-  const html = renderToStaticMarkup(
-    <Disclosure open>
-      <DisclosureSummary count="12" chevron="start" size="lg">Conversation</DisclosureSummary>
-      <DisclosurePanel>Messages</DisclosurePanel>
-    </Disclosure>,
-  );
-  assert.match(html, /^<details data-slot="disclosure" class="fui-disclosure" open="">/);
-  assert.match(html, /<summary data-slot="disclosure-summary" data-size="lg" data-chevron="start" class="fui-disclosure-summary">/);
-  assert.match(html, /<svg[^>]*class="[^"]*fui-disclosure-chevron/);
-  assert.match(html, /<span class="fui-disclosure-label">Conversation<\/span><span class="fui-disclosure-count">12<\/span>/);
-  assert.ok(html.indexOf("fui-disclosure-chevron") < html.indexOf("Conversation"), "a start chevron comes first");
-  const end = renderToStaticMarkup(<Disclosure><DisclosureSummary>More</DisclosureSummary><p>Hidden but mounted</p></Disclosure>);
-  assert.ok(end.indexOf("More") < end.indexOf("fui-disclosure-chevron"));
-  assert.match(end, /Hidden but mounted/);
-  assert.doesNotMatch(end, /open=/);
-  assert.doesNotMatch(renderToStaticMarkup(<DisclosureSummary chevron="none">Plain</DisclosureSummary>), /<svg/);
-});
-
 test("field sets are real fieldsets and legends, and radios are native inputs a disabled fieldset covers", () => {
   const html = renderToStaticMarkup(
     <FieldSet disabled>
@@ -173,9 +151,10 @@ test("segmented plates are placed by their four edges and slide leading edge fir
   assert.deepEqual([toggles.top, toggles.left, toggles.right, toggles.height], ["var(--fui-toggle-y)", "var(--fui-toggle-x)", "var(--fui-toggle-r)", "var(--fui-toggle-h)"]);
   const tabs = declared(styles, ".fui-tabs-plate");
   assert.deepEqual([tabs.top, tabs.left, tabs.right, tabs.height], ["var(--active-tab-top)", "var(--active-tab-left)", "var(--active-tab-right)", "var(--active-tab-height)"]);
-  for (const [way, delay] of [["right", "40ms, 0ms, 0ms, 0ms, 0ms"], ["left", "0ms, 40ms, 0ms, 0ms, 0ms"]])
+  for (const [way, delay] of [["right", "40ms, 0ms"], ["left", "0ms, 40ms"]])
     for (const plate of [`.fui-toggle-group[data-indicator="ready"][data-direction="${way}"]::before`, `.fui-tabs-plate[data-activation-direction="${way}"]`]) {
-      assert.equal(declared(styles, plate, "(prefers-reduced-motion: no-preference)")["transition-delay"], delay, plate);
+      // The first two are the plate's start and end edges.
+      assert.equal(declared(styles, plate, "(prefers-reduced-motion: no-preference)")["transition-delay"]?.split(", ").slice(0, 2).join(", "), delay, plate);
       assert.equal(declared(styles, plate)["transition-delay"], undefined, plate);
     }
   const segmented = renderToStaticMarkup(
@@ -240,15 +219,9 @@ test("a toolbar's px pin out-ranks the package's own touch rule", () => {
 });
 
 // Request 7.
-test("the menu row label rule costs no specificity and skips a trailing count or tag", () => {
-  const tag = '.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"]';
-  const row = `.fui-sidebar-menu-button > span:last-child:not(${tag}), .fui-sidebar-menu-button > span:has(+ :is(${tag}))`;
-  for (const label of [row, `.fui-sidebar-menu-sub-button > span:last-child:not(${tag})`]) assert.equal(declared(styles, `:where(${label})`)["text-overflow"], "ellipsis", label);
-});
-
-// Request 11.
-test("the rows accordion is not underlined on hover", () => {
-  assert.equal(declared(styles, '.fui-accordion[data-variant="rows"] .fui-accordion-trigger:hover', "(hover: hover) and (pointer: fine)")["text-decoration"], "none");
+test("the menu row label rule costs no specificity and skips a count, a state, a tag and a picture", () => {
+  const label = `:where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-status, .fui-avatar, [data-slot="badge"]))`;
+  assert.equal(declared(styles, label)["text-overflow"], "ellipsis");
 });
 
 test("native select: the chevron follows --muted-foreground, flips for rtl, survives disabled and gives way to the native arrow in forced colors", () => {

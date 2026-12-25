@@ -1,11 +1,23 @@
 "use client";
-// Origin: Fabrials, 0.12, from Radiant's chat drop zone: the panel over the conversation while files are dragged, counted
-// by depth instead of tested with `relatedTarget`, which flickers as the pointer crosses a child.
+// Origin: Radiant's chat drop zone.
 
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
-import { Upload } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Ban, Upload } from "lucide-react";
 import { useAnnounce } from "./announcer";
+import { useLabels } from "./labels";
 import { classes } from "./shared";
+
+export type DropOverlayLabels = {
+  /** The words in the middle of the panel. */
+  drop: string;
+  /** What it says while the dragged files are not accepted. */
+  refused: string;
+};
+
+const DROP_LABELS: DropOverlayLabels = {
+  drop: "Drop files to attach",
+  refused: "That kind of file is not accepted",
+};
 
 /** Whether a set of dragged types carries files: a dragged link or a selection of text does not. */
 export function carriesFiles(types: readonly string[] | undefined) {
@@ -39,11 +51,11 @@ export function draggedFilesRefused(kinds: readonly string[] | undefined, accept
 export type DropOverlayProps = {
   /** What the panel covers. It shows over this area, never over the whole window. */
   children?: ReactNode;
-  /** The words in the middle of the panel. */
+  /** The words in the middle of the panel. Default "Drop files to attach", or what `LabelsProvider` says (scope `dropOverlay`). */
   label?: string;
   /** A line under it: what may be dropped. */
   description?: ReactNode;
-  /** What the panel says when the dragged files are not accepted. */
+  /** What the panel says when the dragged files are not accepted. Default "That kind of file is not accepted", or the provider's. */
   refusedLabel?: string;
   /** Whether the drag is watched on this area alone, or on the page, for a chat that takes a file anywhere. */
   scope?: "self" | "page";
@@ -60,7 +72,7 @@ export type DropOverlayProps = {
   id?: string;
 };
 
-const filesOf = (list: FileList | null | undefined) => Array.from(list ?? []);
+const DRAG_EVENTS = ["dragenter", "dragover", "dragleave", "drop"] as const;
 
 /**
  * A piece of the screen that says files can be dropped on it. The panel takes no pointer events, so the pointer keeps
@@ -69,9 +81,9 @@ const filesOf = (list: FileList | null | undefined) => Array.from(list ?? []);
  */
 export function DropOverlay({
   children,
-  label = "Drop files to attach",
+  label,
   description,
-  refusedLabel = "That kind of file is not accepted",
+  refusedLabel,
   scope = "self",
   accept,
   active,
@@ -81,134 +93,71 @@ export function DropOverlay({
   className,
   id,
 }: DropOverlayProps) {
+  const labels = useLabels("dropOverlay", DROP_LABELS);
   const announce = useAnnounce();
-  const depth = useRef(0);
+  const area = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
-  const [wrong, setWrong] = useState(false);
-  const shown = disabled ? false : (active ?? over);
-  const refusedShown = shown && (refused ?? wrong);
+  // What the last drag brought. It stays when the drag ends, so the panel leaves with the words it had.
+  const [unfit, setUnfit] = useState(false);
+  const shown = !disabled && (active ?? over);
+  const wrong = refused ?? unfit;
+  const words = wrong ? (refusedLabel ?? labels.refused) : (label ?? labels.drop);
 
-  // The document listeners are attached once; what they do with a drop is the latest one the host gave.
+  useEffect(() => {
+    if (shown) announce(words);
+  }, [announce, shown, words]);
+
+  // The listeners are attached once; what they do with a drop is the latest one the host gave.
   const latest = useRef({ accept, onDrop });
   useEffect(() => {
     latest.current = { accept, onDrop };
   });
 
-  const said = useRef("");
   useEffect(() => {
-    if (!shown) {
-      said.current = "";
-      return;
-    }
-    const words = refusedShown ? refusedLabel : label;
-    if (said.current === words) return;
-    said.current = words;
-    announce(words);
-  }, [announce, label, refusedLabel, refusedShown, shown]);
-
-  const watch = (dataTransfer: DataTransfer | null) => {
-    if (disabled || !carriesFiles(dataTransfer?.types)) return false;
-    depth.current += 1;
-    setWrong(draggedFilesRefused(draggedTypes(dataTransfer), accept));
-    setOver(true);
-    return true;
-  };
-
-  const letGo = () => {
-    depth.current = Math.max(0, depth.current - 1);
-    if (depth.current > 0) return;
-    setOver(false);
-    setWrong(false);
-  };
-
-  const take = (dataTransfer: DataTransfer | null, drop: (files: File[]) => void) => {
-    const files = filesOf(dataTransfer?.files);
-    depth.current = 0;
-    setOver(false);
-    setWrong(false);
-    if (disabled || files.length === 0) return;
-    drop(files);
-  };
-
-  useEffect(() => {
-    if (scope !== "page" || disabled) return;
-    const entered = (event: globalThis.DragEvent) => {
-      if (!carriesFiles(event.dataTransfer?.types)) return;
+    const target = scope === "page" ? document : area.current;
+    if (!target || disabled) return;
+    // Entered minus left. Crossing a child leaves one element and enters another, and `relatedTarget` does not tell that from going away.
+    let depth = 0;
+    const end = () => {
+      depth = 0;
+      setOver(false);
+    };
+    const follow = (event: Event) => {
+      const { type, dataTransfer } = event as DragEvent;
+      // A selection of text or a link is somebody else's drag.
+      if (!dataTransfer || !carriesFiles(dataTransfer.types)) return;
+      // Without this the browser takes the file and opens it instead of the page.
       event.preventDefault();
-      depth.current += 1;
-      setWrong(draggedFilesRefused(draggedTypes(event.dataTransfer), latest.current.accept));
-      setOver(true);
+      if (type === "dragenter") {
+        depth += 1;
+        setUnfit(draggedFilesRefused(draggedTypes(dataTransfer), latest.current.accept));
+        setOver(true);
+      } else if (type === "dragover") {
+        dataTransfer.dropEffect = "copy";
+      } else if (type === "dragleave") {
+        depth -= 1;
+        if (depth <= 0) end();
+      } else {
+        end();
+        if (dataTransfer.files.length > 0) latest.current.onDrop?.(Array.from(dataTransfer.files));
+      }
     };
-    const left = (event: globalThis.DragEvent) => {
-      if (!carriesFiles(event.dataTransfer?.types)) return;
-      depth.current = Math.max(0, depth.current - 1);
-      if (depth.current > 0) return;
-      setOver(false);
-      setWrong(false);
-    };
-    // A drop is only offered where the drag is allowed to happen; without this the browser would open the file instead.
-    const overPage = (event: globalThis.DragEvent) => {
-      if (carriesFiles(event.dataTransfer?.types)) event.preventDefault();
-    };
-    const dropped = (event: globalThis.DragEvent) => {
-      if (carriesFiles(event.dataTransfer?.types)) event.preventDefault();
-      const files = filesOf(event.dataTransfer?.files);
-      depth.current = 0;
-      setOver(false);
-      setWrong(false);
-      if (files.length > 0) latest.current.onDrop?.(files);
-    };
-    document.addEventListener("dragenter", entered);
-    document.addEventListener("dragleave", left);
-    document.addEventListener("dragover", overPage);
-    document.addEventListener("drop", dropped);
+    for (const type of DRAG_EVENTS) target.addEventListener(type, follow);
     return () => {
-      document.removeEventListener("dragenter", entered);
-      document.removeEventListener("dragleave", left);
-      document.removeEventListener("dragover", overPage);
-      document.removeEventListener("drop", dropped);
+      for (const type of DRAG_EVENTS) target.removeEventListener(type, follow);
+      end();
     };
   }, [disabled, scope]);
 
-  const panel = (
-    <div aria-hidden={!shown} className="fui-drop-overlay-panel" data-refused={refusedShown ? "" : undefined}>
-      <Upload aria-hidden="true" className="fui-drop-overlay-icon" />
-      <p className="fui-drop-overlay-label">{refusedShown ? refusedLabel : label}</p>
-      {description && !refusedShown ? <p className="fui-drop-overlay-description">{description}</p> : null}
-    </div>
-  );
-
-  if (scope === "page") {
-    return (
-      <div className={classes("fui-drop-overlay", className)} data-scope={scope} id={id}>
-        {children}
-        {panel}
-      </div>
-    );
-  }
-
+  const Icon = wrong ? Ban : Upload;
   return (
-    <div
-      className={classes("fui-drop-overlay", className)}
-      data-scope={scope}
-      id={id}
-      onDragEnter={(event: DragEvent<HTMLDivElement>) => {
-        if (watch(event.dataTransfer)) event.preventDefault();
-      }}
-      onDragLeave={letGo}
-      onDragOver={(event: DragEvent<HTMLDivElement>) => {
-        if (disabled || !carriesFiles(event.dataTransfer?.types)) return;
-        event.preventDefault();
-        event.dataTransfer.dropEffect = "copy";
-      }}
-      onDrop={(event: DragEvent<HTMLDivElement>) => {
-        if (!carriesFiles(event.dataTransfer?.types)) return;
-        event.preventDefault();
-        take(event.dataTransfer, onDrop ?? (() => undefined));
-      }}
-    >
+    <div className={classes("fui-drop-overlay", className)} data-scope={scope} id={id} ref={area}>
       {children}
-      {panel}
+      <div aria-hidden={!shown} className="fui-drop-overlay-panel" data-refused={wrong ? "" : undefined}>
+        <Icon aria-hidden="true" className="fui-drop-overlay-icon" />
+        <p className="fui-drop-overlay-label">{words}</p>
+        {description && !wrong ? <p className="fui-drop-overlay-description">{description}</p> : null}
+      </div>
     </div>
   );
 }

@@ -146,7 +146,7 @@ const moments = [
   },
   {
     title: "Opening",
-    cause: "A panel grows to its height and its body fades in; it closes the same way, faster.",
+    cause: "A panel grows to its height as it fades in, and closes the same way. With a key it is there at once.",
     demo: () => (
       <Accordion style={{ width: "min(100%, 24rem)" }}>
         <AccordionItem value="a">

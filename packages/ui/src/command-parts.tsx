@@ -19,8 +19,8 @@ function shortcutOf(keys: readonly CommandTriggerKey[]) {
 
 /**
  * The launcher of a command palette: a button that looks like the field it opens, with the shortcut beside its label. It is
- * icon-only when it sits in a container named `command` narrower than 12rem (the command slot of `AppHeader`), or with
- * `compact`; the label then stays as the accessible name. The key hint hides on coarse pointers, where nobody has a
+ * icon-only when it sits in a container named `command` narrower than 12rem (`container: command / inline-size` on the box
+ * you give it), or with `compact`; the label then stays as the accessible name. The key hint hides on coarse pointers, where nobody has a
  * keyboard shortcut to learn. `keys` are key caps, `"mod"` being the main modifier resolved after hydration, so the
  * server markup is exact; `aria-keyshortcuts` is derived from them (`Control+K Meta+K`) and stays constant.
  */

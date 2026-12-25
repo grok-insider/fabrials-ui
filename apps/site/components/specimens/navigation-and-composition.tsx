@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import {
-  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -188,25 +187,6 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
       <div className="grid grid-cols-2 gap-1 rounded-md border border-border bg-popover p-1.5 text-[9px] shadow-xs">
         <div className="rounded-xs bg-accent px-1.5 py-1 text-foreground">WebMCP</div>
         <div className="px-1.5 py-1 text-muted-foreground">MCP Console</div>
-      </div>
-    </div>
-  ),
-
-  "nav-switcher": () => (
-    <div className="grid w-full max-w-[13rem] gap-1 text-left">
-      <div className="flex items-center justify-between rounded-md bg-card px-2.5 py-1 text-[11px] font-medium text-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-brand" />
-          <span>Spanreed</span>
-        </span>
-        <ChevronsUpDown size={11} className="text-muted-foreground" />
-      </div>
-      <div className="grid gap-0.5 rounded-md border border-border bg-popover p-1 text-[10px] shadow-xs">
-        <div className="flex items-center justify-between rounded-xs bg-accent px-2 py-0.5 text-foreground">
-          <span>Spanreed</span>
-          <Check size={10} className="text-brand-ink" />
-        </div>
-        <div className="px-2 py-0.5 text-muted-foreground">Radiant</div>
       </div>
     </div>
   ),

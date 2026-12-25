@@ -496,7 +496,7 @@ test("useInlineConfirm wires a trigger and the question: the trigger says whethe
 
 // ------------------------------------------------------------------ state page, error state, back button
 
-test("a state page is the page's main, with the brand, a code in the label voice, a title at the level given and actions", () => {
+test("a state page is the page's main, with the brand and the body of a state panel: a title and its code, what it says, more, what to do", () => {
   const html = renderToStaticMarkup(
     <StatePage actions={<a href="/">Home</a>} brand={<a href="/">Radiant</a>} code="404" description="It may have been moved." id="main" title="This page does not exist">
       <p>More</p>
@@ -504,27 +504,29 @@ test("a state page is the page's main, with the brand, a code in the label voice
   );
   assert.match(html, /^<main data-slot="state-page" id="main" class="fui-state-page" data-align="start">/);
   assert.match(html, /<div class="fui-state-page-brand"><a href="\/">Radiant<\/a><\/div>/);
-  assert.match(html, /<p class="fui-state-page-code">404<\/p><h1 class="fui-state-page-title">This page does not exist<\/h1><p class="fui-state-page-description">It may have been moved\.<\/p>/);
-  assert.match(html, /<div class="fui-actions fui-state-page-actions"><a href="\/">Home<\/a><\/div><p>More<\/p><\/div><\/main>$/);
+  assert.match(html, /<h1 class="fui-state-title">This page does not exist<span class="fui-state-page-code"> 404<\/span><\/h1><p class="fui-description">It may have been moved\.<\/p>/);
+  assert.match(html, /<div class="fui-state-content"><p>More<\/p><\/div><\/div><div class="fui-actions"><a href="\/">Home<\/a><\/div><\/div><\/main>$/);
+  // A whole page is not a live region, and it is not a panel: a product's rules for panels leave it alone.
+  assert.doesNotMatch(html, /role=|fui-state-panel|fui-state-icon/);
   const bare = renderToStaticMarkup(<StatePage align="center" as="div" className="offline" headingLevel={2} title="You are offline" />);
-  assert.match(bare, /^<div data-slot="state-page" class="fui-state-page offline" data-align="center"><div class="fui-state-page-body"><h2 class="fui-state-page-title">You are offline<\/h2><\/div><\/div>$/);
+  assert.match(bare, /^<div data-slot="state-page" class="fui-state-page offline" data-align="center"><div class="fui-state-body"><div class="fui-state-text"><h2 class="fui-state-title">You are offline<\/h2><\/div><\/div><\/div>$/);
 });
 
 test("an error state is an alert with a retry, a way home and the reference of the error, never its message", () => {
   const error = Object.assign(new Error("ECONNREFUSED 10.0.0.3:5432"), { digest: "abc123" });
   const html = renderToStaticMarkup(<ErrorState error={error} homeHref="/" onRetry={() => {}} />);
   assert.match(html, /^<div role="alert" class="fui-state-panel fui-error-state" data-state="error"/);
-  assert.match(html, /<h2>Something went wrong<\/h2>/);
+  assert.match(html, /<h2 class="fui-state-title">Something went wrong<\/h2>/);
   assert.match(html, /This page could not load\. Try again\./);
   assert.doesNotMatch(html, /ECONNREFUSED|10\.0\.0\.3/);
-  assert.match(html, /<span class="fui-error-state-reference"><span>Reference abc123<\/span><button[^>]*aria-label="Copy reference"/);
+  assert.match(html, /<span class="fui-error-state-reference"><span>Reference <code>abc123<\/code><\/span><button[^>]*aria-label="Copy reference"/);
   assert.match(html, /<button[^>]*type="button"[^>]*>.*?Try again<\/button>/);
-  assert.match(html, /<a class="fui-button" data-size="default" data-variant="outline" href="\/">Go home<\/a>/);
+  assert.match(html, /<a class="fui-button fui-button-outline fui-button-size-default" href="\/">Go home<\/a>/);
 });
 
 test("an error state shows only what it is given, in the host's words", () => {
   const plain = renderToStaticMarkup(<ErrorState error={new Error("boom")} />);
-  assert.doesNotMatch(plain, /fui-error-state-reference|fui-actions|boom/);
+  assert.doesNotMatch(plain, /fui-error-state-reference|fui-state-content|fui-actions|boom/);
   for (const error of [undefined, null, "text", 42, { digest: 7 }, { digest: "" }]) assert.doesNotMatch(renderToStaticMarkup(<ErrorState error={error} />), /Reference/);
   const html = renderToStaticMarkup(
     <ErrorState
@@ -541,9 +543,9 @@ test("an error state shows only what it is given, in the host's words", () => {
       title="La page n’a pas pu être chargée"
     />,
   );
-  assert.match(html, /<h3>La page n’a pas pu être chargée<\/h3>/);
+  assert.match(html, /<h3 class="fui-state-title">La page n’a pas pu être chargée<\/h3>/);
   assert.match(html, /data-size="sm"/);
-  assert.match(html, /Référence req_81/);
+  assert.match(html, /Référence <code>req_81<\/code>/);
   assert.match(html, /aria-label="Copier la référence"/);
   assert.match(html, /<button[^>]*data-loading="true"[^>]*>.*?Réessayer<\/button>/);
   assert.match(html, /href="\/chats">Retour aux discussions<\/a><a href="\/status">Status<\/a>/);
@@ -656,18 +658,17 @@ test("a state page fills the viewport, keeps to the gutter and the safe areas, a
   assert.equal(page["grid-template-rows"], "auto minmax(var(--fui-space-8), 1fr) auto minmax(var(--fui-space-8), 2fr)");
   assert.equal(page["padding-inline"], "max(var(--fui-page-padding), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))");
   assert.equal(page["padding-block"], "env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px)");
-  const body = declared(styles, ".fui-state-page-body");
+  const body = declared(styles, ".fui-state-page > .fui-state-body");
   assert.equal(body["grid-row"], "3");
   assert.equal(body["justify-items"], "start");
   assert.equal(body["max-inline-size"], "36rem");
-  const title = declared(styles, ".fui-state-page-title");
+  const title = declared(styles, ".fui-state-page .fui-state-title");
   assert.equal(title["font-family"], "var(--fui-font-display)");
   assert.equal(title["text-wrap"], "balance");
-  const code = declared(styles, ".fui-state-page-code");
-  assert.equal(code["font-family"], "var(--fui-font-label)");
-  assert.doesNotMatch(String(Object.entries(code)), /uppercase|letter-spacing/);
+  // The code is the title's own size and face, a step back in ink.
+  assert.deepEqual(declared(styles, ".fui-state-page-code"), { color: "var(--muted-foreground)" });
   // Centring is asked for, never the default.
-  assert.equal(declared(styles, '.fui-state-page[data-align="center"] .fui-state-page-body')["justify-self"], "center");
+  assert.equal(declared(styles, '.fui-state-page[data-align="center"] > .fui-state-body')["justify-self"], "center");
 });
 
 test("the back arrow turns round in right to left", () => {

@@ -8,7 +8,6 @@ import {
   KeyRound,
   Menu,
   Route,
-  Search,
   Settings,
   Users,
 } from "lucide-react";
@@ -20,12 +19,11 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   AuthLayout,
-  Avatar,
-  AvatarFallback,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
+  BreadcrumbSeparator,
   Button,
   Card,
   CardContent,
@@ -34,11 +32,11 @@ import {
   CardTitle,
   Checkbox,
   CollectionToolbar,
+  CommandTrigger,
   DialogFooter,
   DialogHeader,
   Field,
   Input,
-  Kbd,
   Label,
   NativeSelect,
   PageHeader,
@@ -47,6 +45,7 @@ import {
   SeriesChart,
   SettingsSection,
   Sidebar,
+  SidebarAccount,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -154,38 +153,27 @@ function ConsoleDemo() {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton size="lg" tooltip="fixture-operator">
-                <Avatar size="sm">
-                  <AvatarFallback>FO</AvatarFallback>
-                </Avatar>
-                <span className="catalogue-user">
-                  <strong>fixture-operator</strong>
-                  <span>Desktop relay</span>
-                </span>
-              </SidebarMenuButton>
+              <SidebarAccount name="Fixture operator" email="operator@relay.example" theme={theme} onThemeChange={setTheme} />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
-        <header className="catalogue-console-header">
+        <header className="fui-workspace-header">
           <SidebarTrigger />
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>relay_7f3a2c</BreadcrumbItem>
+              <BreadcrumbSeparator />
               <BreadcrumbItem>
                 <BreadcrumbPage>Overview</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <span className="catalogue-topbar-spacer" />
-          <Button variant="outline" size="sm" className="catalogue-search-button">
-            <Search aria-hidden />
-            Search
-            <Kbd>Ctrl K</Kbd>
-          </Button>
-          <ThemeSwitcher value={theme} onValueChange={setTheme} />
+          <div className="catalogue-launcher">
+            <CommandTrigger label="Search" keys={["mod", "K"]} />
+          </div>
         </header>
         <div className="catalogue-console-body">
           <PageHeader
@@ -197,7 +185,7 @@ function ConsoleDemo() {
             label="Overview filters"
             filters={
               <>
-                <NativeSelect aria-label="Range" defaultValue="7d" data-density="compact">
+                <NativeSelect aria-label="Range" defaultValue="7d">
                   <option value="24h">Last 24 hours</option>
                   <option value="7d">Last 7 days</option>
                   <option value="30d">Last 30 days</option>
@@ -389,15 +377,14 @@ function SettingsDemo() {
     <main className="catalogue catalogue-settings">
       <PageHeader title="Workspace settings" description="Appearance, notifications and how this machine connects to Fabrials." />
       {/* One page of sections split by hairlines, not a column of cards. */}
-      <div className="catalogue-stack">
+      <div>
         <SettingsSection title="Appearance" description="Follow the system or choose a theme for Spanreed.">
           <ThemeSwitcher value={theme} onValueChange={setTheme} showLabels />
         </SettingsSection>
         <SettingsSection title="Notifications" description="Desktop notices when a quota resets or an account needs attention.">
-          <div className="catalogue-setting">
-            <Label htmlFor="settings-reset">Quota resets</Label>
-            <Switch id="settings-reset" checked={notify} onCheckedChange={setNotify} />
-          </div>
+          <Label className="fui-choice">
+            <Switch checked={notify} onCheckedChange={setNotify} /> Tell me when a quota resets
+          </Label>
         </SettingsSection>
         <SettingsSection
           title="Sharing"
@@ -419,7 +406,7 @@ function SettingsDemo() {
         <SettingsSection title="Remove this machine" description="Local history stays on disk; the link to Fabrials is revoked.">
           <div>
             <AlertDialog>
-              <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>Unlink machine</AlertDialogTrigger>
+              <AlertDialogTrigger render={<Button variant="outline" size="sm" />}>Unlink machine</AlertDialogTrigger>
               <AlertDialogContent>
                 <DialogHeader>
                   <AlertDialogTitle>Unlink this machine?</AlertDialogTitle>

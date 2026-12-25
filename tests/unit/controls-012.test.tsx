@@ -183,7 +183,7 @@ test("the variants helpers return the classes the components render", () => {
   // A Badge keeps its own class and its attributes: the hooks are for a tag that cannot be one, and the same rule draws both.
   assert.equal(badgeVariants({ variant: "outline", tone: "warning", size: "lg" }), "fui-badge fui-badge-tone-warning fui-badge-outline fui-badge-size-lg");
   assert.equal(badgeVariants({}), "fui-badge fui-badge-tone-neutral fui-badge-soft");
-  for (const hook of ['.fui-badge:is([data-variant="outline"], .fui-badge-outline)', '.fui-badge:is([data-variant="solid"], .fui-badge-solid)', '.fui-badge:is([data-size="lg"], .fui-badge-size-lg)', '.fui-badge:is([data-tone="danger"], .fui-badge-tone-danger)', ".fui-tabs-list-segmented:not([data-variant])"]) {
+  for (const hook of ['.fui-badge:is([data-variant="outline"], .fui-badge-outline)', '.fui-badge:is([data-variant="solid"], .fui-badge-solid)', '.fui-badge:is([data-size="lg"], .fui-badge-size-lg)', '.fui-badge:is([data-tone="danger"], .fui-badge-tone-danger)', ".fui-tabs-list-segmented"]) {
     assert.notDeepEqual(declared(styles, hook), {}, `${hook} has a rule`);
   }
 });

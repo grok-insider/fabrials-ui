@@ -1,19 +1,16 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Archive, ContactRound, FileText, FolderOpen, Inbox, Layers, Plus, Search, Send, Settings, Star, Trash2, TriangleAlert, UserRound } from "lucide-react";
+import { Archive, ChevronsUpDown, FileText, FolderOpen, Inbox, Plus, Search, Send, Settings, Star, Trash2, TriangleAlert } from "lucide-react";
 import {
-  AppHeader,
-  AppHeaderAction,
-  AppHeaderBrand,
-  AppHeaderCaret,
-  AppHeaderLabel,
-  AppHeaderLink,
-  AppHeaderLogo,
-  AppHeaderNav,
-  AppHeaderPlaceholder,
   Avatar,
   AvatarFallback,
   Badge,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
   Button,
   CommandTrigger,
   IconButton,
@@ -21,6 +18,12 @@ import {
   DescriptionItem,
   DescriptionList,
   DescriptionTerm,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Field,
   Input,
   InputGroup,
   InputGroupAddon,
@@ -39,12 +42,12 @@ import {
   ItemUnread,
   Loading,
   NativeCheckbox,
-  NavSwitcher,
-  NavSwitcherContent,
-  NavSwitcherItem,
-  NavSwitcherSeparator,
-  NavSwitcherTrigger,
+  NavTab,
+  NavTabs,
   PageHeader,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   ProductLockup,
   ResizableHandle,
   ResizablePanel,
@@ -60,14 +63,13 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-  StatusDot,
   StatePanel,
+  StatusDot,
   Switch,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
+  Textarea,
+  ThemeSwitcher,
   TooltipProvider,
+  WorkspaceShell,
   placeholderList,
   placeholderText,
 } from "@fabrials/ui";
@@ -95,8 +97,8 @@ function Page({ title, description, children }: { title: string; description: st
   );
 }
 
-/** A width the piece is asked to live in: `358` is a phone pane. `flush` has no padding (a header spans its frame). */
-function Frame({ width, dir, height, flush, surface, children }: { width?: number | string; dir?: "rtl"; height?: number; flush?: boolean; surface?: "sidebar"; children: ReactNode }) {
+/** A width the piece is asked to live in: `358` is a phone pane. `flush` has no padding (a header spans its frame), `roomy` has a page's. */
+function Frame({ width, dir, height, flush, roomy, surface, children }: { width?: number | string; dir?: "rtl"; height?: number; flush?: boolean; roomy?: boolean; surface?: "sidebar"; children: ReactNode }) {
   return (
     <div
       dir={dir}
@@ -110,7 +112,7 @@ function Frame({ width, dir, height, flush, surface, children }: { width?: numbe
         borderRadius: "var(--fui-radius-lg)",
         background: surface === "sidebar" ? "var(--sidebar)" : "var(--card)",
         color: surface === "sidebar" ? "var(--sidebar-foreground)" : undefined,
-        padding: flush ? 0 : "var(--fui-space-3)",
+        padding: flush ? 0 : roomy ? "var(--fui-page-padding)" : "var(--fui-space-3)",
         overflow: flush ? "clip" : undefined,
       }}
     >
@@ -322,137 +324,53 @@ function ItemsPage() {
   );
 }
 
-// ------------------------------------------------------------------ App header
+// ------------------------------------------------------------------ The bar of an application
 
-function Command() {
-  // The real launcher: it answers to the container named `command` (icon only under 12rem, then label and keys).
-  return <CommandTrigger label="Commands" keys={["mod", "K"]} />;
-}
+/** What a bar needs beyond its pieces: the launcher at the end, 14rem wide and an icon on a phone, and a row for the pages on its hairline. */
+const barStyles = `
+.app-launcher { container: command / inline-size; inline-size: 14rem; margin-inline-start: auto; }
+.app-pages { flex: 1 0 100%; margin-block: calc(var(--fui-space-2) * -1) calc(var(--fui-space-2) * -1 - 1px); }
+.app-pages > .fui-tabs-list { border-color: transparent; }
+@media (max-width: 47.99rem) { .app-launcher { inline-size: var(--fui-control-height-lg); } }
+`;
 
-function Header({ name = "Open Email", logo, current = "mail", withCommand = true, withNav = true, ...props }: { name?: string; logo?: boolean; current?: "mail" | "contacts"; withCommand?: boolean; withNav?: boolean } & Partial<React.ComponentProps<typeof AppHeader>>) {
+function ApplicationBarPage() {
   return (
-    <AppHeader
-      brand={
-        <AppHeaderBrand href="#main">
-          <ProductLockup
-            product={<bdi dir="auto">{name}</bdi>}
-            mark={logo ? <AppHeaderLogo src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='48'%3E%3Crect width='160' height='48' fill='%23888'/%3E%3C/svg%3E" width={160} height={48} /> : undefined}
-          />
-        </AppHeaderBrand>
-      }
-      navigation={
-        withNav ? (
-          <AppHeaderNav label="Workspace">
-            <AppHeaderLink href="#main" current={current === "mail"}>
-              <Inbox aria-hidden />
-              <span>Mail</span>
-            </AppHeaderLink>
-            <AppHeaderLink href="#main" current={current === "contacts"}>
-              <ContactRound aria-hidden />
-              <span>Contacts</span>
-            </AppHeaderLink>
-          </AppHeaderNav>
-        ) : undefined
-      }
-      command={withCommand ? <Command /> : undefined}
-      actions={
+    <WorkspaceShell
+      header={
         <>
-          <IconButton label="Settings">
-            <Settings aria-hidden />
-          </IconButton>
-          <AppHeaderAction>
-            <Avatar size="sm" aria-hidden>
-              <AvatarFallback>A</AvatarFallback>
-            </Avatar>
-            <AppHeaderLabel dir="auto">alex@example.test</AppHeaderLabel>
-            <AppHeaderCaret />
-          </AppHeaderAction>
+          <style>{barStyles}</style>
+          <a href="#home">
+            <ProductLockup product="Harbour" />
+          </a>
+          <div className="app-launcher">
+            <CommandTrigger label="Search mail" keys={["mod", "K"]} />
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Account: alex@example.test" />}>
+              <Avatar size="sm" aria-hidden>
+                <AvatarFallback>A</AvatarFallback>
+              </Avatar>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>Sign out</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <NavTabs label="Pages" className="app-pages">
+            <NavTab href="#mail" current count={12}>
+              Mail
+            </NavTab>
+            <NavTab href="#contacts">Contacts</NavTab>
+            <NavTab href="#calendar">Calendar</NavTab>
+            <NavTab href="#rules">Rules</NavTab>
+          </NavTabs>
         </>
       }
-      {...props}
-    />
-  );
-}
-
-function AppHeaderPage() {
-  return (
-    <Page title="Application header" description="One 56 px row, a hairline, no blur, its content on the page gutter. Every mode is a container query on the header's own width.">
-      <Block title="Wide, from 72rem" description="The command slot is 14rem here (18 at 90rem, 22 at 120rem); the current link has a Stormlight bar on the hairline.">
-        <Frame flush width={1200}>
-          <Header />
-        </Frame>
-      </Block>
-      <Block title="Medium, 48 to 72rem" description="Labels stay; the command slot is a 44 px icon (the palette trigger answers to the container named command).">
-        <Frame flush width={770}>
-          <Header current="contacts" />
-        </Frame>
-      </Block>
-      <Block title="Compact, below 48rem" description="Labels turn into screen-reader text, controls are square 44 px, the navigation keeps its place.">
-        <Frame flush width={390}>
-          <Header />
-        </Frame>
-      </Block>
-      <Block title="A 64-character installation name and a wide logo" description="The name gives way with an ellipsis; the mark and every control keep their size.">
-        <Frame flush width={1000}>
-          <Header name="Correo interno de la Dirección General de Sistemas y Comunicaciones" />
-        </Frame>
-        <Frame flush width={390}>
-          <Header name="Correo interno de la Dirección General de Sistemas y Comunicaciones" logo />
-        </Frame>
-      </Block>
-      <Block title="Very narrow boxes" description="At 24rem a logo can stand in for the name. A text-only name stays visible. At 19rem the row wraps.">
-        <Frame flush width={360}>
-          <Header name="Open Email" />
-        </Frame>
-        <Frame flush width={288}>
-          <Header name="Open Email" />
-        </Frame>
-      </Block>
-      <Block title="Public, without navigation or command" description="Sign-in, session states, the 404: the brand and a preferences menu.">
-        <Frame flush width={1000}>
-          <AppHeader
-            brand={
-              <AppHeaderBrand href="#main">
-                <ProductLockup product="Open Email" />
-              </AppHeaderBrand>
-            }
-            actions={
-              <AppHeaderAction>
-                <AppHeaderLabel>English</AppHeaderLabel>
-                <AppHeaderCaret />
-              </AppHeaderAction>
-            }
-          />
-        </Frame>
-        <Frame flush width={390}>
-          <AppHeader
-            brand={
-              <AppHeaderBrand href="#main">
-                <ProductLockup product="Open Email" />
-              </AppHeaderBrand>
-            }
-            actions={
-              <>
-                <AppHeaderPlaceholder />
-                <AppHeaderAction aria-label="Language">
-                  <UserRound aria-hidden />
-                  <AppHeaderLabel>English</AppHeaderLabel>
-                  <AppHeaderCaret />
-                </AppHeaderAction>
-              </>
-            }
-          />
-        </Frame>
-      </Block>
-      <Block title="Right to left">
-        <Frame flush width={1000} dir="rtl">
-          <Header name="البريد المفتوح" />
-        </Frame>
-        <Frame flush width={390} dir="rtl">
-          <Header name="البريد المفتوح" />
-        </Frame>
-      </Block>
-    </Page>
+    >
+      <PageHeader title="Mail" description="The bar is the header of WorkspaceShell: a lockup, a launcher, an account and the pages, which scroll on one line when they do not fit." />
+    </WorkspaceShell>
   );
 }
 
@@ -514,40 +432,39 @@ function Rows({ withState = true }: { withState?: boolean }) {
   );
 }
 
-function Switcher({ layout = "block", open = false, current = "ana", many = false, contain }: { layout?: "block" | "inline"; open?: boolean; current?: string; many?: boolean; contain?: boolean }) {
-  const entries = [
-    { id: "ana", label: "ana@example.test", detail: "Personal", state: "active" },
-    { id: "work", label: "ana.ruiz@a-very-long-company-domain.example.test", detail: "Work", state: "reauth" },
-    { id: "shared", label: "shared@example.test", detail: "Shared", state: "down" },
-    ...(many ? Array.from({ length: 8 }, (_, index) => ({ id: `x${index}`, label: `alias-${index + 1}@example.test`, detail: "Alias", state: "active" })) : []),
-  ];
-  const shown = entries.find((entry) => entry.id === current) ?? entries[0]!;
+const accounts = [
+  { id: "work", address: "ana.ruiz@a-very-long-company-domain.example.test" },
+  { id: "ana", address: "ana@example.test" },
+  { id: "shared", address: "shared@example.test", attention: true },
+];
+
+/** A switcher is a popover with a list of links: a middle click opens a tab, Tab goes through them, and it opens on the current one. */
+function Switcher({ current }: { current: string }) {
+  const here = useRef<HTMLAnchorElement>(null);
+  const address = accounts.find(({ id }) => id === current)?.address;
   return (
-    <NavSwitcher layout={layout} defaultOpen={open} contain={contain}>
-      <NavSwitcherTrigger
-        label="Switch mailbox"
-        mark={<Avatar size="sm"><AvatarFallback>{shown.label.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar>}
-        title={shown.label}
-        description={shown.detail}
-        tag={<Badge tone="warning" aria-label="2 need attention" title="2 need attention"><TriangleAlert aria-hidden />2</Badge>}
-      />
-      <NavSwitcherContent label="Switch mailbox" listLabel="Connected mailboxes" footer={<StatePanel state="stale" size="sm" variant="inline" headingLevel={3} title="Showing the last list" actions={<Button variant="secondary" size="sm">Retry</Button>} />}>
-        <NavSwitcherItem render={<a href="#all" />} mark={<Layers aria-hidden />}>All inboxes</NavSwitcherItem>
-        {entries.map((entry) => (
-          <NavSwitcherItem
-            key={entry.id}
-            render={<a href={`#${entry.id}`} />}
-            current={entry.id === current}
-            mark={<Avatar size="sm"><AvatarFallback>{entry.label.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar>}
-            description={entry.state === "reauth" ? <StatusDot label="Needs authorization" size="sm" tone="warning" /> : entry.state === "down" ? <StatusDot label="Unavailable" size="sm" tone="danger" /> : undefined}
-          >
-            {entry.label}
-          </NavSwitcherItem>
-        ))}
-        <NavSwitcherSeparator />
-        <NavSwitcherItem render={<a href="#link" />} mark={<Plus aria-hidden />}>Link a mailbox</NavSwitcherItem>
-      </NavSwitcherContent>
-    </NavSwitcher>
+    <Popover>
+      <PopoverTrigger render={<Button variant="ghost" aria-label={`Switch mailbox: ${address}`} style={{ inlineSize: "100%", justifyContent: "space-between", paddingInline: "var(--fui-space-3)" }} />}>
+        <span dir="auto" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+          {address}
+        </span>
+        <ChevronsUpDown aria-hidden />
+      </PopoverTrigger>
+      <PopoverContent align="start" aria-label="Switch mailbox" initialFocus={here} style={{ padding: "var(--fui-space-1)" }}>
+        <nav aria-label="Accounts">
+          <SidebarMenu>
+            {accounts.map(({ id, address, attention }) => (
+              <SidebarMenuItem key={id}>
+                <SidebarMenuButton size="touch" isActive={id === current} render={<a href={`#${id}`} ref={id === current ? here : undefined} />}>
+                  <span dir="auto">{address}</span>
+                  {attention ? <Badge tone="warning">Sign in again</Badge> : null}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </nav>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -615,29 +532,9 @@ function NavigationPage() {
           </Frame>
         </div>
       </Block>
-      <Block title="Switcher" description="Block fills a column; inline sizes to its content. The list is links with aria-current; the footer stays in view under the scrolling list.">
-        <div className="catalogue-grid">
-          <Frame width={340} surface="sidebar">
-            <Switcher />
-          </Frame>
-          <Frame width={340} surface="sidebar">
-            <Switcher layout="inline" current="work" />
-          </Frame>
-        </div>
-        <Frame width={188} surface="sidebar">
-          <Switcher />
-        </Frame>
-        <Frame surface="sidebar">
-          <Loading when label="Loading mailboxes">
-            <div style={{ maxWidth: 280 }}>
-              <NavSwitcher>
-                <NavSwitcherTrigger label="Switch mailbox" mark="X" title={placeholderText(24)} description={placeholderText(12)} />
-                <NavSwitcherContent label="Switch mailbox">
-                  <NavSwitcherItem render={<a href="#a" />}>x</NavSwitcherItem>
-                </NavSwitcherContent>
-              </NavSwitcher>
-            </div>
-          </Loading>
+      <Block title="Switcher" description="A recipe, not a component: a Popover with a nav of SidebarMenuButton links. It opens on the current one.">
+        <Frame width={280} surface="sidebar">
+          <Switcher current="ana" />
         </Frame>
       </Block>
       <Block title="Resizable panes" description="A 1 px hairline; a 3 px Stormlight line on hover, drag and keyboard focus. The third handle is disabled and transparent. The second group holds touch menu rows in its navigation pane: drag the line to see them at a narrow width.">
@@ -651,78 +548,6 @@ function NavigationPage() {
           <ResizeDemo vertical />
         </Frame>
       </Block>
-    </Page>
-  );
-}
-
-/** A pane the host names `nav-switcher`: the switcher's mark rules read the pane's own width, not the trigger's. */
-function NamedPane({ children, ...style }: { children: ReactNode; width?: string; height?: string; resize?: boolean }) {
-  return (
-    <div
-      data-pane
-      style={{
-        containerType: "inline-size",
-        containerName: "nav-switcher",
-        inlineSize: style.width,
-        maxInlineSize: "100%",
-        boxSizing: "border-box",
-        border: "1px solid var(--border)",
-        borderRadius: "var(--fui-radius-lg)",
-        background: "var(--sidebar)",
-        color: "var(--sidebar-foreground)",
-        resize: style.resize ? "horizontal" : undefined,
-        overflow: style.resize ? "auto" : undefined,
-        minInlineSize: style.resize ? "12rem" : undefined,
-      }}
-    >
-      <div style={{ padding: "var(--fui-space-2)" }}>{children}</div>
-    </div>
-  );
-}
-
-function SwitcherPanePage() {
-  const widths = [
-    ["14rem", "Narrow: 14rem, no mark"],
-    ["17.5rem", "At the threshold: 17.5rem, the mark beside a tag is hidden"],
-    ["17.75rem", "Just above: the mark is back"],
-    ["24rem", "Wide"],
-  ] as const;
-  return (
-    <Page title="Switcher in a pane" description='contain={false}: the switcher makes no container of its own; its mark and tag rules read the ancestor container named nav-switcher (here the pane, 1 px border and 0.5rem padding around the trigger). Thresholds: 17.5rem hides a mark that has a tag, 15rem hides every mark.'>
-      <Block title="Pane width" description="Each frame is a size container named nav-switcher; its width is the width the rules read.">
-        <div className="catalogue-grid">
-          {widths.map(([width, label]) => (
-            <div key={width} style={{ display: "grid", gap: "var(--fui-space-2)", alignContent: "start" }}>
-              <strong style={{ fontSize: "var(--fui-text-sm)" }}>{label}</strong>
-              <NamedPane width={width}>
-                <Switcher contain={false} />
-              </NamedPane>
-            </div>
-          ))}
-        </div>
-      </Block>
-      <Block title="Same pane, default" description="Without contain={false} the trigger measures its own content box, about 2 rem narrower than the pane here (the pane's inset and the trigger's own padding), so the mark hides at a wider pane: 18rem shows no mark.">
-        <NamedPane width="18rem">
-          <Switcher />
-        </NamedPane>
-      </Block>
-      <Block title="Resizable" description="Drag the corner of the pane: the mark goes at 17.5rem (with the tag) and the tag stays.">
-        <NamedPane width="24rem" resize>
-          <Switcher contain={false} />
-        </NamedPane>
-      </Block>
-    </Page>
-  );
-}
-
-function OpenSwitcherPage() {
-  return (
-    <Page title="Switcher, open" description="The popover of a switcher: entities with status tags, the current one marked, a footer action and a stale note under the scrolling list.">
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", gap: "var(--fui-space-6)", minHeight: 520 }}>
-        <Frame width={300} surface="sidebar">
-          <Switcher open many />
-        </Frame>
-      </div>
     </Page>
   );
 }
@@ -742,31 +567,37 @@ function SectionRows() {
   );
 }
 
-const tabLabels = ["Mailboxes", "Appearance", "Identity", "Privacy", "Assistant", "Notifications", "Keyboard", "Advanced"];
-
-function TabsDemo({ orientation, scrollable, start = "Assistant", dir, external }: { orientation?: "vertical"; scrollable?: boolean | "narrow"; start?: string; dir?: "rtl"; external?: string }) {
-  const [value, setValue] = useState(start);
+/** One of each thing a row holds: a control, a control with no words of its own, several, a text, a field, and what is taller than a line. */
+function RowKinds() {
+  const id = useId();
   return (
     <>
-    {external ? (
-      <Button variant="secondary" size="sm" style={{ margin: "var(--fui-space-2)" }} onClick={() => setValue(external)}>
-        Select {external} from outside
-      </Button>
-    ) : null}
-    <Tabs value={value} onValueChange={(next) => setValue(String(next))} orientation={orientation ?? "horizontal"} dir={dir}>
-      <TabsList aria-label="Settings sections" scrollable={scrollable}>
-        {tabLabels.map((label) => (
-          <TabsTrigger key={label} value={label}>
-            {label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {tabLabels.map((label) => (
-        <TabsContent key={label} value={label}>
-          <p style={{ margin: 0, padding: "var(--fui-space-3)" }}>{label} settings.</p>
-        </TabsContent>
-      ))}
-    </Tabs>
+      <SettingsSection title="Appearance" description="Follows your system unless you choose a theme." headingLevel={3}>
+        <ThemeSwitcher label="Theme" value="system" onValueChange={() => {}} showLabels />
+      </SettingsSection>
+      <SettingsSection title="Display name" headingLevel={3} headingProps={{ id: `${id}-name` }}>
+        <Input aria-labelledby={`${id}-name`} autoComplete="off" defaultValue="Ana Ruiz" name="display-name" />
+      </SettingsSection>
+      <SettingsSection title="Weekly summary" description="Every Monday morning, in your time zone." headingLevel={3} headingProps={{ id: `${id}-weekly` }}>
+        <Switch aria-labelledby={`${id}-weekly`} defaultChecked />
+      </SettingsSection>
+      <SettingsSection title="Sessions" description="Three devices are signed in." status={<Badge tone="success">Verified</Badge>} headingLevel={3}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-2)" }}>
+          <Button variant="outline"><Settings aria-hidden />Review devices</Button>
+          <Button variant="ghost">Sign out everywhere</Button>
+        </div>
+      </SettingsSection>
+      <SettingsSection title="Storage" description="Mail, attachments and backups." headingLevel={3}>
+        <p style={{ margin: 0, fontSize: "var(--fui-text-sm)", lineHeight: "var(--fui-leading-sm)" }}>12.4 GB of 50 GB</p>
+      </SettingsSection>
+      <SettingsSection title="Signature" description="Added under every message you write." headingLevel={3}>
+        <Field label="Text">{(props) => <Textarea {...props} defaultValue="Ana Ruiz, planning" name="signature" rows={2} />}</Field>
+      </SettingsSection>
+      <SettingsSection title="Connected apps" description="They read your mail until you remove them." headingLevel={3}>
+        <div style={{ padding: "var(--fui-space-4)", borderRadius: "var(--fui-radius-plate)", background: "var(--fui-fill)", fontSize: "var(--fui-text-sm)", lineHeight: "var(--fui-leading-sm)" }}>
+          Calendar, since 4 March
+        </div>
+      </SettingsSection>
     </>
   );
 }
@@ -795,40 +626,122 @@ function HeadingDemo() {
 
 function SectionsPage() {
   return (
-    <Page title="Sections and tabs" description="Sections that follow their container, tabs for a rail and a one-line strip, and heading controls.">
+    <Page title="Sections" description="Sections that follow their container, and heading controls.">
       <Block title="A section follows its container" description="Two columns from 36rem of the section's own width, one column below it, whatever the viewport is.">
-        <Frame width={416}>
+        <Frame roomy width={416}>
           <SectionRows />
         </Frame>
-        <Frame width={992}>
+        <Frame roomy width={992}>
           <SectionRows />
         </Frame>
-        <Frame width={992}>
+        <Frame roomy width={992}>
           <SettingsSection title="Stacked on purpose" description="layout=stacked keeps one column at any width." layout="stacked" headingLevel={3}>
             <Button variant="outline">Choose</Button>
           </SettingsSection>
         </Frame>
       </Block>
-      <Block title="Vertical tabs, a rail" description="The current row is the sidebar accent with a 2 px Stormlight bar on the inline-start edge. Arrow keys move through the rail.">
-        <Frame flush width={720}>
-          <TabsDemo orientation="vertical" start="Identity" />
+      <Block title="What a row can hold" description="Beside the name, a control is centred on its line, a text shares its baseline, and what is taller starts where it starts. The line between two rows has the same space over it and under it.">
+        <Frame roomy width={992}>
+          <div data-testid="rows-wide">
+            <RowKinds />
+          </div>
         </Frame>
-      </Block>
-      <Block title="Scrollable tabs, one line" description="No scrollbar, snap to the tabs, and the selected tab is kept in view (here the fifth of eight starts selected). true is always; narrow only below 48rem.">
-        <Frame flush width={358}>
-          <TabsDemo scrollable start="Notifications" external="Mailboxes" />
-        </Frame>
-        <Frame flush width={358} dir="rtl">
-          <TabsDemo scrollable start="Notifications" dir="rtl" />
-        </Frame>
-        <Frame flush width={358}>
-          <TabsDemo scrollable="narrow" start="Keyboard" />
+        <Frame roomy width={358}>
+          <div data-testid="rows-narrow">
+            <RowKinds />
+          </div>
         </Frame>
       </Block>
       <Block title="Heading controls" description="A level for the outline of the page, a ref and an id for code that moves focus. A focused heading shows a ring.">
-        <Frame>
+        <Frame roomy>
           <HeadingDemo />
         </Frame>
+      </Block>
+    </Page>
+  );
+}
+
+function Trail() {
+  return (
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="#machines">Machines</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>studio-01</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}
+
+function PageHeaders() {
+  return (
+    <>
+      <PageHeader
+        breadcrumb={<Trail />}
+        title="studio-01"
+        description="Read 4 minutes ago. Reports are kept for 90 days."
+        actions={
+          <>
+            <Button variant="outline">Rename</Button>
+            <Button>Send report</Button>
+          </>
+        }
+        headingLevel={3}
+      />
+      <PageHeader title="Machines" actions={<Button size="sm" variant="outline">Add machine</Button>} headingLevel={3} />
+      <PageHeader title="Monthly report for the whole procurement group" description="Every account that spent something this month, with what each model cost." headingLevel={3} />
+      <PageHeader title="Usage" actions={<span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>Updated at 09:41</span>} headingLevel={3} />
+    </>
+  );
+}
+
+function HeadersPage() {
+  return (
+    <Page title="Headers" description="The name of a page and of a section, with and without something at the end of the line.">
+      <Block title="Page header" description="What is at the end is centred on the title's line, a button or a word, and goes under the words where there is no room.">
+        {[992, 358].map((width) => (
+          <Frame key={width} roomy width={width}>
+            <div data-testid={`page-${width}`}>
+              <PageHeaders />
+            </div>
+          </Frame>
+        ))}
+        <Frame dir="rtl" roomy width={992}>
+          <PageHeader
+            breadcrumb={
+              <Breadcrumb>
+                <BreadcrumbList>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink href="#rtl">الأجهزة</BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbPage>الاستوديو</BreadcrumbPage>
+                  </BreadcrumbItem>
+                </BreadcrumbList>
+              </Breadcrumb>
+            }
+            title="الاستوديو"
+            description="آخر قراءة قبل 4 دقائق."
+            actions={<Button variant="outline">إعادة التسمية</Button>}
+            headingLevel={3}
+          />
+        </Frame>
+      </Block>
+      <Block title="Section header" description="The same, on a smaller line.">
+        {[992, 358].map((width) => (
+          <Frame key={width} roomy width={width}>
+            <div data-testid={`section-${width}`}>
+              <SectionHeader title="Recent reports" description="The last three, newest first." actions={<Button size="sm" variant="outline">See all</Button>} headingLevel={3} />
+              <SectionHeader title="Devices" actions={<a className="fui-link" href="#devices">Manage</a>} headingLevel={3} />
+              <SectionHeader title="Notes" actions={<IconButton label="Add a note" size="icon-sm"><Plus aria-hidden /></IconButton>} headingLevel={3} />
+            </div>
+          </Frame>
+        ))}
       </Block>
     </Page>
   );
@@ -957,28 +870,14 @@ function DescriptionAutoPage() {
 }
 
 export const Items: Story = { render: () => <ItemsPage /> };
-export const ApplicationHeader: Story = { render: () => <AppHeaderPage /> };
-/** The header the way an app uses it: it spans the window, outside any page column, so every mode of the command slot is reachable. */
-function FullWidthPage() {
-  return (
-    <div>
-      <Header />
-      <main className="catalogue">
-        <PageHeader title="Full-width header" description="The header answers to the window here: the command slot is 14rem from 72rem, 18rem from 90rem and 22rem from 120rem (a 2560 px window shows the last)." />
-      </main>
-    </div>
-  );
-}
-
-export const FullWidthHeader: Story = { render: () => <FullWidthPage /> };
+export const ApplicationBar: Story = { render: () => <ApplicationBarPage /> };
 export const Navigation: Story = { render: () => <NavigationPage /> };
-export const SwitcherInPane: Story = { render: () => <SwitcherPanePage /> };
-export const SwitcherOpen: Story = { render: () => <OpenSwitcherPage /> };
+export const Headers: Story = { render: () => <HeadersPage /> };
 export const Sections: Story = { render: () => <SectionsPage /> };
 export const SectionAside: Story = { render: () => <SectionAsidePage /> };
 export const HitAreas: Story = { render: () => <HitAreasPage /> };
 
-// ------------------------------------------------------- Menu row labels (request 7)
+// ------------------------------------------------------- Menu row labels
 
 const longName = "Quarterly planning notes for the whole procurement group";
 

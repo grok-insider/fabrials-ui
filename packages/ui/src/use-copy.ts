@@ -1,6 +1,6 @@
 "use client";
-// One way to copy (0.12): every key in the library that puts text on the clipboard keeps the same small machine, so a copy
-// reports itself the same way everywhere and a product can say what happened once, in one place.
+// One way to copy: every key in the library that puts text on the clipboard keeps the same small machine, so a copy reports itself
+// the same way everywhere and a product can say what happened once, in one place.
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
 

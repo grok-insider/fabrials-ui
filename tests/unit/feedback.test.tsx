@@ -51,14 +51,26 @@ test("state panel keeps its default markup and gains size, variant and fill hook
   assert.match(renderToStaticMarkup(<StatePanel state="stale" title="Old" role="region" aria-label="Folders" />), /role="region"[^>]*aria-label="Folders"/);
 });
 
-test("state panel size and variant beat the error and centred rules, and fill centres in a definite region", () => {
+test("a state panel is one neutral plate in every state: the icon carries the colour, inline has no surface, fill takes the region", () => {
   const panel = (hooks: string) => declared(styles, `.fui-state-panel${hooks}`);
-  // What there is to beat: the error's tint and the centred panel's wide padding. The selector that names both hooks outranks them.
-  assert.match(panel('[data-state="error"]').background, /var\(--destructive\)/);
-  assert.equal(panel('[data-align="center"]').padding, "var(--fui-space-10) var(--fui-space-6)");
-  for (const inline of ['[data-variant="inline"]', '[data-variant="inline"][data-state="error"]']) assert.deepEqual(panel(inline), { border: "0", background: "transparent" }, inline);
-  for (const small of ['[data-size="sm"]', '[data-size="sm"][data-align="center"]']) assert.deepEqual(panel(small), { padding: "var(--fui-space-4)" }, small);
+  assert.equal(panel("").background, "var(--card)");
+  for (const rule of styleRules(styles)) {
+    if (!/^\.fui-state-panel.*data-state/.test(String(rule.selectors))) continue;
+    assert.deepEqual(rule.declarations.map(([property]) => property), ["color"], String(rule.selectors));
+  }
+  assert.equal(panel('[data-state="error"] > .fui-state-icon').color, "var(--fui-danger-ink)");
+  assert.deepEqual(panel('[data-variant="inline"]'), { background: "transparent" });
+  assert.deepEqual(panel('[data-size="sm"]'), { padding: "var(--fui-space-4)" });
   assert.equal(panel("[data-fill]")["min-block-size"], "100%");
+  // Where a surface is nothing, the panel keeps an edge; inline has none to keep.
+  assert.equal(declared(styles, '.fui-state-panel:not([data-variant="inline"])', "(forced-colors: active)").border, "1px solid CanvasText");
+});
+
+test("every state draws one icon in one place, and a host's own takes it", () => {
+  const icon = (html: string) => html.match(/<span aria-hidden="true" class="fui-state-icon">(.*?)<\/span><div class="fui-state-body">/)?.[1] ?? "";
+  for (const state of ["empty", "error", "stale", "offline", "success"] as const) assert.match(icon(renderToStaticMarkup(<StatePanel state={state} title="A" />)), /^<svg [^>]*aria-hidden="true"/, state);
+  assert.match(icon(renderToStaticMarkup(<StatePanel state="loading" title="A" />)), /^<span data-slot="spinner" class="fui-spinner" aria-hidden="true">/);
+  assert.equal(icon(renderToStaticMarkup(<StatePanel icon={<i />} state="empty" title="A" />)), "<i></i>");
 });
 
 test("confirm dialog closed renders nothing and its description is optional", () => {

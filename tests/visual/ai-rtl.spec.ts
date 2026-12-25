@@ -406,10 +406,10 @@ test("the pieces keep their keys in a right-to-left page", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(sources).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator(".fui-sources-grid")).toHaveCount(0);
-  expect(await sources.locator(".fui-activity-chevron").evaluate((node) => getComputedStyle(node).transform)).toBe("none");
+  expect(await sources.locator(".fui-activity-chevron").evaluate((node) => getComputedStyle(node).rotate)).toBe("none");
   await page.keyboard.press("Space");
   await expect(sources).toHaveAttribute("aria-expanded", "true");
-  expect(await sources.locator(".fui-activity-chevron").evaluate((node) => getComputedStyle(node).transform)).not.toBe("none");
+  expect(await sources.locator(".fui-activity-chevron").evaluate((node) => getComputedStyle(node).rotate)).toBe("180deg");
   // The toggle says it is pressed; Tab from the attach key reaches it next, to its left.
   const attach = page.getByRole("button", { name: "إرفاق ملفات" });
   const search = page.getByRole("button", { name: "البحث في الويب" });

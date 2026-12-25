@@ -1,11 +1,13 @@
 import type { ComponentProps, ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Clock3, Inbox, WifiOff } from "lucide-react";
 import { canonicalSize } from "./canonical-size";
+import type { HeadingLevel } from "./page-header";
 import { classes } from "./shared";
 import { Spinner } from "./spinner";
+import { StateBody } from "./state-body";
 
 const stateIcons = {
-  loading: Inbox,
+  loading: Spinner,
   empty: Inbox,
   error: AlertCircle,
   stale: Clock3,
@@ -14,23 +16,28 @@ const stateIcons = {
 };
 
 export type StatePanelProps = Omit<ComponentProps<"div">, "title"> & {
+  /** What the region is in: it picks the icon and the live role (`error` is an alert, the rest a status). */
   state: keyof typeof stateIcons;
   title: ReactNode;
   description?: ReactNode;
+  /** What to do about it. Beside the words on the title's line, and under them where the panel is narrow. */
   actions?: ReactNode;
-  /** More under the description and before the actions: suggestions as chips, a short list, a field (0.12). */
+  /** More under the description and before the actions: suggestions as chips, a short list, a field. */
   children?: ReactNode;
-  headingLevel?: 2 | 3 | 4;
+  headingLevel?: HeadingLevel;
+  /** In place of the icon of the state. */
   icon?: ReactNode;
+  /** `center` is one column in the middle, for a region that has nothing else in it. */
   align?: "start" | "center";
   /** `sm` is 16 px of padding, for a drawer, a popover, a sidebar or a list slot; the icon and text stay the same. `default` names `md`. */
   size?: "md" | "default" | "sm";
-  /** `inline` has no border and no tint (an overlay, a palette, a region that already sits in a panel); the icon still carries the state. */
+  /** `inline` has no surface of its own: for a popover, a palette, a card, anything that already is one. */
   variant?: "panel" | "inline";
-  /** Fill the height of the region and centre the content in it (an empty reader pane). */
+  /** Takes the height of its region and centres in it (an empty reader pane). */
   fill?: boolean;
 };
 
+/** What a region shows instead of its content: that it is loading, empty, broken, stale, offline or done, and what to do. */
 export function StatePanel({
   state,
   title,
@@ -47,7 +54,6 @@ export function StatePanel({
   ...props
 }: StatePanelProps) {
   const Icon = stateIcons[state];
-  const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
   return (
     <div
       role={state === "error" ? "alert" : "status"}
@@ -60,23 +66,12 @@ export function StatePanel({
       data-variant={variant === "inline" ? "inline" : undefined}
       data-fill={fill || undefined}
     >
-      {icon ? (
-        <span aria-hidden className="fui-state-icon">
-          {icon}
-        </span>
-      ) : (
-        state === "loading" ? (
-          <Spinner aria-hidden className="fui-state-icon" />
-        ) : (
-          <Icon aria-hidden size={20} className="fui-state-icon" />
-        )
-      )}
-      <div className="fui-state-text">
-        <Heading>{title}</Heading>
-        {description && <p className="fui-description">{description}</p>}
-        {children != null && children !== false ? <div className="fui-state-content">{children}</div> : null}
-      </div>
-      {actions && <div className="fui-actions">{actions}</div>}
+      <span aria-hidden className="fui-state-icon">
+        {icon || <Icon aria-hidden />}
+      </span>
+      <StateBody title={title} description={description} actions={actions} headingLevel={headingLevel}>
+        {children}
+      </StateBody>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 "use client";
-// Origin: Fabrials, 0.8 (promoted from Open Email's resizable panes). Built on react-resizable-panels 4.
+// Origin: Open Email's resizable panes. Built on react-resizable-panels 4.
 
 import type { ComponentProps } from "react";
 import {

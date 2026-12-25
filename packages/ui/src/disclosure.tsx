@@ -1,9 +1,8 @@
 "use client";
-// Origin: Fabrials, 0.8. A styled native disclosure: no JavaScript, the panel is always in the DOM.
 import type { ComponentProps, ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { canonicalSize } from "./canonical-size";
-import { classes } from "./shared";
+import { classes, instantOnKey } from "./shared";
 
 /**
  * A native `details` element. It opens and closes with Enter and Space on its summary without any script, is
@@ -17,15 +16,21 @@ export function Disclosure({
   className,
   revealInvalid = true,
   onInvalidCapture,
+  onClickCapture,
   ...props
 }: ComponentProps<"details"> & { revealInvalid?: boolean }) {
   return (
     <details
       data-slot="disclosure"
       className={classes("fui-disclosure", className)}
+      onClickCapture={instantOnKey(onClickCapture)}
       onInvalidCapture={(event) => {
         onInvalidCapture?.(event);
-        if (revealInvalid && !event.currentTarget.open) event.currentTarget.open = true;
+        const details = event.currentTarget;
+        if (!revealInvalid || details.open) return;
+        // The browser points at the field right after this event, so the field has to be there already.
+        details.toggleAttribute("data-instant", true);
+        details.open = true;
       }}
       {...props}
     />
@@ -33,37 +38,32 @@ export function Disclosure({
 }
 
 /**
- * The always-visible line of a `Disclosure`, a target of at least 44 px (`size="sm"` paints a quiet 13 px line
- * and extends the target invisibly). `count` sits after the label inside the summary, so it is part of the
- * control's name and a screen reader reads "Conversation 12". `chevron="end"` (default) turns from down to up
- * when open; `"start"` points to the inline end when closed and down when open; `"none"` leaves the chevron out.
+ * The always-visible line of a `Disclosure`: a row with its chevron at the end, a target of at least 44 px. `size="sm"` is a
+ * quiet line as wide as its words, and its target grows past it without taking room. `count` sits after the label inside the
+ * summary, so it is part of the control's name and a screen reader reads "Conversation 12".
  */
 export function DisclosureSummary({
   className,
   children,
   count,
-  chevron = "end",
   size = "md",
   ...props
 }: ComponentProps<"summary"> & {
   count?: ReactNode;
-  chevron?: "end" | "start" | "none";
   /** `md` is the middle size; `default` names it too. */
   size?: "sm" | "md" | "default" | "lg";
 }) {
-  const icon = <ChevronDown aria-hidden className="fui-disclosure-chevron" />;
   return (
     <summary
       data-slot="disclosure-summary"
       data-size={canonicalSize(size, "md")}
-      data-chevron={chevron}
+      data-hit={size === "sm" ? "44" : undefined}
       className={classes("fui-disclosure-summary", className)}
       {...props}
     >
-      {chevron === "start" ? icon : null}
       <span className="fui-disclosure-label">{children}</span>
       {count != null && count !== false ? <span className="fui-disclosure-count">{count}</span> : null}
-      {chevron === "end" ? icon : null}
+      <ChevronDown aria-hidden className="fui-disclosure-chevron" />
     </summary>
   );
 }

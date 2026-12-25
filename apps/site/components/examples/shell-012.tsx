@@ -1,6 +1,6 @@
 "use client";
 
-// The app a sidebar makes in 0.12: the account row at its foot, its search, the bar of the page beside it, a sheet that
+// The app a sidebar makes: the account row at its foot, its search, the bar of the page beside it, a sheet that
 // closes when the person navigates, and the tokens of the current row. Packages only and synthetic data.
 import { useState, type CSSProperties } from "react";
 import {

@@ -1,5 +1,5 @@
-// What a copy says, for assistive technology (0.12): always in the page, always polite, and empty until something happens,
-// so the words arrive as a change instead of standing there from the first paint.
+// What a copy says, for assistive technology: always in the page, always polite, and empty until something happens, so the words
+// arrive as a change instead of standing there from the first paint.
 
 import type { ComponentProps } from "react";
 import type { CopyState } from "./use-copy";

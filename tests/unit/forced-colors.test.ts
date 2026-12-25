@@ -36,9 +36,9 @@ const selectors = [
   ".fui-switch-thumb",
   ".fui-switch[data-checked]",
   ".fui-switch[data-checked] .fui-switch-thumb",
-  ".fui-tabs-list .fui-tabs-indicator.fui-tabs-indicator",
-  '.fui-tabs-list:not([data-variant="segmented"]):not(:has(.fui-tabs-indicator)) .fui-tab[data-active]',
-  '.fui-tabs-list:not([data-variant="segmented"]):not(:has(.fui-tabs-indicator)) .fui-tab[data-active]::after',
+  ".fui-tabs-indicator",
+  ".fui-tab[data-active]::after",
+  '.fui-tabs-list[data-orientation="vertical"] > .fui-tab[data-active]::after',
   // 3. hairlines and pressed
   ".fui-avatar",
   ".fui-badge:not([data-bare])",
@@ -46,9 +46,8 @@ const selectors = [
   'a.fui-badge[aria-current]:not([aria-current="false"])::after',
   'button.fui-badge[aria-pressed="true"]',
   'button.fui-badge[aria-pressed="true"]::after',
-  '.fui-tabs-list[data-variant="segmented"]',
-  '.fui-tabs-list[data-variant="segmented"] .fui-tab[data-active]',
-  '.fui-tabs-list[data-variant="segmented"] .fui-tab[data-active]::after',
+  ".fui-tabs-list-segmented",
+  ".fui-tabs-list-segmented > .fui-tab[data-active]::after",
   ".fui-toggle-group",
   ".fui-toggle[data-pressed]::after",
   // 4. focus
@@ -108,12 +107,9 @@ test("pressed and active are never a Highlight fill behind a label, and never an
     if (/data-pressed|data-active/.test(selector)) assert.doesNotMatch(own, /outline/, `${selector} must not use an outline`);
   }
   // A bar of its own says it instead, on a toggle and on a segmented tab alike, placed inside the key.
-  for (const key of [".fui-toggle", '.fui-tabs-list[data-variant="segmented"] .fui-tab[data-active]']) assert.equal(forced(key).position ?? declared(styles, key).position, "relative", key);
-  for (const key of [".fui-toggle[data-pressed]", '.fui-tabs-list[data-variant="segmented"] .fui-tab[data-active]']) {
-    const bar = forced(`${key}::after`);
-    assert.equal(bar.background, "Highlight", key);
-    assert.equal(bar["block-size"], "3px", key);
-  }
+  for (const key of [".fui-toggle", ".fui-tab"]) assert.equal(declared(styles, key).position, "relative", key);
+  for (const key of [".fui-toggle[data-pressed]", ".fui-tabs-list-segmented > .fui-tab[data-active]"]) assert.equal(forced(`${key}::after`)["block-size"], "3px", key);
+  for (const key of [".fui-toggle[data-pressed]", ".fui-tab[data-active]"]) assert.equal(forced(`${key}::after`).background, "Highlight", key);
 });
 
 test("HighlightText only where text or a glyph sits on a Highlight fill that is not a label", () => {
@@ -121,11 +117,9 @@ test("HighlightText only where text or a glyph sits on a Highlight fill that is 
   assert.deepEqual(withText, [".fui-checkbox[data-checked]", ".fui-checkbox[data-indeterminate]", ".fui-switch[data-checked] .fui-switch-thumb"]);
 });
 
-test("the tabs' bar outranks the vertical list's own rule, which has three classes", () => {
-  // The vertical list's rule paints --brand-ink; a lone `.fui-tabs-indicator` would lose to it and the bar would be forced to Canvas.
-  const vertical = '.fui-tabs-list[data-orientation="vertical"] .fui-tabs-indicator';
-  assert.equal(declared(styles, vertical).background, "var(--brand-ink)");
-  assert.equal(last("background", vertical, ".fui-tabs-list .fui-tabs-indicator.fui-tabs-indicator"), "Highlight");
+test("the current tab of a column is a bar at the start of its row, as in the sidebar", () => {
+  const bar = forced('.fui-tabs-list[data-orientation="vertical"] > .fui-tab[data-active]::after');
+  assert.deepEqual([bar.content, bar["inset-inline"], bar["inline-size"], bar["block-size"]], ['""', "0 auto", "2px", "auto"]);
 });
 
 test("what forced colors set comes after every component rule it overrides", () => {

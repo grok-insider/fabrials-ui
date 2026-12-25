@@ -1,5 +1,5 @@
 "use client";
-// Origin: Fabrials, 0.12 (one guard set for the key handlers Radiant's lesson screens each wrote by hand).
+// Origin: the key handlers Radiant's lesson screens each wrote by hand, with one set of guards.
 
 import { useEffect, useRef, type RefObject } from "react";
 import { outsideDialog } from "./choice-keys";

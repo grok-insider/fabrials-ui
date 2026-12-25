@@ -4,6 +4,8 @@ import {
   Card,
   CardContent,
   CardHeader,
+  Disclosure,
+  DisclosureSummary,
   Input,
   Label,
   NativeCheckbox,
@@ -229,8 +231,8 @@ export function ResetInventory({
         <p className="fb-muted">{text.stale}</p>
       )}
       {inventory && inventory.credits.length > 0 && (
-        <details className="fb-reset-details">
-          <summary>{text.details}</summary>
+        <Disclosure className="fb-reset-details">
+          <DisclosureSummary size="sm">{text.details}</DisclosureSummary>
           <ul>
             {inventory.credits.map((credit, index) => {
               const expiry = validTimestamp(credit.expiresAtMs)
@@ -259,7 +261,7 @@ export function ResetInventory({
               );
             })}
           </ul>
-        </details>
+        </Disclosure>
       )}
       {inventory && !inventory.detailsComplete && (
         <p className="fb-muted">{text.incomplete}</p>

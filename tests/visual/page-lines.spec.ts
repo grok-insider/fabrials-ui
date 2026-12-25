@@ -1,0 +1,134 @@
+// The lines of a page in a real browser: what ends a header or a state is on its title's line, a setting's control is on its name's,
+// the rule between two settings has the same space on both sides, and a header that stays has a line under it only while something
+// is there. The pictures of the benches are in foundation.spec.ts.
+import { expect, test, type Page } from "@playwright/test";
+import { baseline, box, words } from "./geometry";
+
+const open = async (page: Page, id: string, width = 1440) => {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:light`);
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+};
+
+for (const [kind, line] of [["page", 36], ["section", 24]] as const) {
+  test(`a ${kind} header: what is at the end is centred on the title's line and adds no height`, async ({ page }) => {
+    await open(page, "tests-structure--headers");
+    for (const header of await page.getByTestId(`${kind}-992`).locator(`.fui-${kind}-header:has(.fui-actions)`).all()) {
+      const title = await box(header.getByRole("heading"));
+      const end = await box(header.locator(".fui-actions > *").last());
+      const name = await header.getByRole("heading").innerText();
+      expect(title.height, name).toBe(line);
+      expect(end.cy, name).toBeCloseTo(title.cy, 0);
+      expect(end.right, name).toBeCloseTo((await box(header)).right, 0);
+      // A header of one line is as high as that line, whatever stands at its end.
+      if (!(await header.locator(".fui-description, .fui-page-breadcrumb").count())) expect((await box(header)).height, name).toBe(line);
+    }
+  });
+}
+
+test("in a narrow place the actions of a page go under its words, on their edge, and the small one of a section stays", async ({ page }) => {
+  await open(page, "tests-structure--headers");
+  for (const header of await page.getByTestId("page-358").locator(".fui-page-header:has(.fui-actions)").all()) {
+    const heading = await box(header.locator(".fui-page-heading"));
+    const first = await box(header.locator(".fui-actions > *").first());
+    expect(first.left).toBeCloseTo(heading.left, 0);
+    expect(first.top - heading.bottom).toBeGreaterThanOrEqual(16);
+  }
+  for (const header of await page.getByTestId("section-358").locator(".fui-section-header").all()) {
+    expect((await box(header.locator(".fui-actions > *").first())).cy).toBeCloseTo((await box(header.getByRole("heading"))).cy, 0);
+  }
+});
+
+test("the way back stands over the title, in a slot of its own, and the whole header turns round in right to left", async ({ page }) => {
+  await open(page, "tests-structure--headers");
+  for (const [header, start, end] of [
+    [page.getByTestId("page-992").locator(".fui-page-header").first(), "left", "right"],
+    [page.locator('[dir="rtl"] .fui-page-header'), "right", "left"],
+  ] as const) {
+    const [frame, trail, title, action] = [await box(header), await words(header.locator(".fui-breadcrumb-item").first()), await words(header.getByRole("heading")), await box(header.locator(".fui-actions > *").last())];
+    expect(trail[start]).toBeCloseTo(frame[start], 0);
+    expect(title[start]).toBeCloseTo(frame[start], 0);
+    expect(action[end]).toBeCloseTo(frame[end], 0);
+    expect((await box(header.getByRole("heading"))).top - (await box(header.getByRole("navigation"))).bottom).toBeCloseTo(4, 0);
+    await expect(header.locator(".fui-eyebrow")).toHaveCount(0);
+  }
+});
+
+test("a setting: its control is centred on the name's line, a text stands on it, and the rule has 24 px on both sides", async ({ page }) => {
+  await open(page, "tests-structure--sections");
+  const rows = page.getByTestId("rows-wide");
+  const row = (name: string) => rows.getByRole("region", { name });
+  const title = (name: string) => row(name).getByRole("heading");
+  for (const [name, control] of [["Appearance", ".fui-toggle-group"], ["Display name", "input"], ["Sessions", "button"]] as const) {
+    expect((await box(row(name).locator(control).first())).cy, name).toBeCloseTo((await box(title(name))).cy, 0);
+  }
+  expect(await baseline(row("Storage").locator(".fui-settings-section-body > p"))).toBeCloseTo(await baseline(title("Storage")), 0);
+  expect((await box(row("Connected apps").locator(".fui-settings-section-body > div"))).top).toBeCloseTo((await box(title("Connected apps"))).top, 0);
+
+  const sections = await rows.locator(".fui-settings-section").all();
+  for (const [index, section] of sections.entries()) {
+    const name = await section.getByRole("heading").innerText();
+    const [frame, heading] = [await box(section), await box(section.getByRole("heading"))];
+    // The rule is the section's own top edge, 1 px.
+    expect(heading.top - frame.top, `over ${name}`).toBeCloseTo(index ? 25 : 0, 0);
+    if (index === sections.length - 1) continue;
+    const ends = await Promise.all([".fui-settings-section-intro", ".fui-settings-section-body > *"].map(async (part) => (await box(section.locator(part).first())).bottom));
+    // A control on its own reaches 8 px over and under the name's line, the same on both sides.
+    expect(frame.bottom - Math.max(...ends), `under ${name}`).toBeCloseTo(name === "Display name" ? 16 : 24, 0);
+  }
+});
+
+test("on a phone every control of a setting goes under its words, on their edge", async ({ page }) => {
+  await open(page, "tests-structure--sections", 390);
+  for (const section of await page.getByTestId("rows-narrow").locator(".fui-settings-section").all()) {
+    const intro = await box(section.locator(".fui-settings-section-intro"));
+    const control = await box(section.locator(".fui-settings-section-body > *").first());
+    expect(control.top - intro.bottom).toBeCloseTo(16, 0);
+    expect(control.left).toBeCloseTo(intro.left, 0);
+  }
+});
+
+test("a state: the icon and the action are on the title's line, and the action goes under the words on a phone", async ({ page }) => {
+  await open(page, "tests-feedback--state-panels");
+  const panels = page.getByTestId("wide-panels").locator('.fui-state-panel:not([data-align="center"])');
+  const heights = new Set<number>();
+  for (const panel of await panels.all()) {
+    const title = await box(panel.getByRole("heading"));
+    expect((await box(panel.locator(".fui-state-icon"))).cy).toBeCloseTo(title.cy, 0);
+    if (await panel.getByRole("button").count()) expect((await box(panel.getByRole("button"))).cy).toBeCloseTo(title.cy, 0);
+    if (await panel.locator(".fui-description").count()) heights.add((await box(panel)).height);
+  }
+  // With an action of either size, or without one: the same height.
+  expect(heights.size).toBe(1);
+  await page.setViewportSize({ width: 390, height: 900 });
+  for (const panel of await panels.filter({ has: page.getByRole("button") }).all()) {
+    const [title, action] = [await box(panel.getByRole("heading")), await box(panel.getByRole("button"))];
+    expect(action.left).toBeCloseTo(title.left, 0);
+    expect(action.top).toBeGreaterThan(title.bottom);
+  }
+});
+
+test("the glyph that opens the sidebar stands on the page's edge, over the title", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await open(page, "patterns-product-pages--console", width);
+    const glyph = await box(page.locator(".fui-workspace-header .fui-sidebar-trigger-icon"));
+    const title = await box(page.getByRole("heading", { level: 1 }));
+    expect(glyph.left, `${width} px`).toBeCloseTo(title.left, 0);
+  }
+});
+
+test("a header that stays is on the page's own tone, with a line only while something is under it", async ({ page }) => {
+  for (const [id, header] of [["patterns-product-pages--public-site", ".fui-site-header"], ["patterns-product-pages--console", ".fui-workspace-header"]] as const) {
+    await open(page, id);
+    const look = () =>
+      page.locator(header).evaluate((node) => {
+        const style = getComputedStyle(node);
+        return { tone: style.backgroundColor, glass: style.backdropFilter, line: style.borderBottomWidth, covered: getComputedStyle(node, "::after").content !== "none", top: node.getBoundingClientRect().top };
+      });
+    const rest = await look();
+    expect(rest, header).toEqual({ tone: await page.evaluate(() => getComputedStyle(document.body).backgroundColor), glass: "none", line: "1px", covered: true, top: 0 });
+    await page.evaluate(() => scrollTo(0, 200));
+    await expect.poll(look, header).toEqual({ ...rest, covered: false });
+  }
+});

@@ -1,5 +1,5 @@
 "use client";
-// Origin: Fabrials, 0.12 (the sidebar's phone check, read through useSyncExternalStore, and the query hook under it).
+// A media query as a store, read through useSyncExternalStore, and the check for a phone on top of it.
 
 import { useCallback, useSyncExternalStore } from "react";
 

@@ -2,8 +2,8 @@
 
 // Previews for the controls added to the catalogue in 0.7: brand, data, navigation and chrome.
 // Synthetic data only.
-import { useState, type ReactNode } from "react";
-import { Archive, AtSign, Bell, CircleAlert, ContactRound, Ellipsis, Eye, FileText, Forward, Inbox, Layers, MailOpen, Plus, Reply, Search, Settings, Star, Trash2, UserPlus } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Archive, AtSign, CircleAlert, Ellipsis, Eye, FileText, Forward, Inbox, MailOpen, Reply, Search, Star, Trash2, UserPlus } from "lucide-react";
 import { ProviderIcon } from "@fabrials/ai-ui";
 import {
   Accordion,
@@ -45,13 +45,6 @@ import {
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
-  AppHeader,
-  AppHeaderAction,
-  AppHeaderBrand,
-  AppHeaderCaret,
-  AppHeaderLabel,
-  AppHeaderLink,
-  AppHeaderNav,
   Item,
   ItemActions,
   ItemContent,
@@ -60,19 +53,9 @@ import {
   ItemLink,
   ItemMedia,
   ItemTitle,
-  NavSwitcher,
-  NavSwitcherContent,
-  NavSwitcherItem,
-  NavSwitcherSeparator,
-  NavSwitcherTrigger,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-  SidebarGroup,
-  SidebarMenu,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
   Toolbar,
   ToolbarButton,
   ToolbarGroup,
@@ -526,7 +509,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
         <DisclosurePanel>Options that most people never change.</DisclosurePanel>
       </Disclosure>
       <Disclosure open>
-        <DisclosureSummary size="lg" chevron="start" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
+        <DisclosureSummary size="lg" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
         <DisclosurePanel>Three messages in this conversation.</DisclosurePanel>
       </Disclosure>
     </Frame>
@@ -555,63 +538,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
           </Item>
         ))}
       </ItemGroup>
-    </Frame>
-  ),
-  "app-header": () => (
-    <Frame>
-      <div className="overflow-hidden rounded-md border">
-        <AppHeader
-          brand={
-            <AppHeaderBrand href="#app-header">
-              <ProductLockup product="Open Email" />
-            </AppHeaderBrand>
-          }
-          navigation={
-            <AppHeaderNav label="Workspace">
-              <AppHeaderLink href="#app-header" current><Inbox aria-hidden /><span>Mail</span></AppHeaderLink>
-              <AppHeaderLink href="#app-header"><ContactRound aria-hidden /><span>Contacts</span></AppHeaderLink>
-            </AppHeaderNav>
-          }
-          actions={
-            <>
-              <IconButton label="Settings"><Settings aria-hidden /></IconButton>
-              <AppHeaderAction>
-                <Avatar size="sm" aria-hidden><AvatarFallback>A</AvatarFallback></Avatar>
-                <AppHeaderLabel>ana@example.test</AppHeaderLabel>
-                <AppHeaderCaret />
-              </AppHeaderAction>
-            </>
-          }
-        />
-      </div>
-    </Frame>
-  ),
-  "nav-switcher": () => (
-    <Frame width="fit">
-      <div className="grid w-72 max-w-full gap-3 rounded-md bg-sidebar p-2">
-        <NavSwitcher>
-          <NavSwitcherTrigger label="Switch mailbox" mark={<Avatar size="sm"><AvatarFallback>A</AvatarFallback></Avatar>} title="ana@example.test" description="Personal" />
-          <NavSwitcherContent label="Switch mailbox">
-            <NavSwitcherItem render={<a href="#all" />} mark={<Layers aria-hidden />}>All inboxes</NavSwitcherItem>
-            <NavSwitcherItem render={<a href="#ana" />} current mark={<Avatar size="sm"><AvatarFallback>A</AvatarFallback></Avatar>}>ana@example.test</NavSwitcherItem>
-            <NavSwitcherItem render={<a href="#work" />} mark={<Avatar size="sm"><AvatarFallback>W</AvatarFallback></Avatar>} description={<StatusDot label="Needs authorization" size="sm" tone="warning" />}>ana@work.example.test</NavSwitcherItem>
-            <NavSwitcherSeparator />
-            <NavSwitcherItem render={<a href="#link" />} mark={<Plus aria-hidden />}>Link a mailbox</NavSwitcherItem>
-          </NavSwitcherContent>
-        </NavSwitcher>
-        <nav aria-label="Folders">
-          <SidebarGroup className="p-0">
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton size="touch" isActive render={<a href="#inbox" />}><Inbox aria-hidden /><span>Inbox</span><SidebarMenuBadge>12</SidebarMenuBadge></SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton size="touch" render={<a href="#drafts" />}><FileText aria-hidden /><span>Drafts</span><SidebarMenuBadge>2</SidebarMenuBadge></SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-        </nav>
-      </div>
     </Frame>
   ),
   resizable: () => (
@@ -699,16 +625,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
         <AccordionItem value="share">
           <AccordionTrigger>What does a shared snapshot contain?</AccordionTrigger>
           <AccordionContent>Daily totals per provider. No prompts, files or account names.</AccordionContent>
-        </AccordionItem>
-      </Accordion>
-      <Accordion variant="rows" multiple defaultValue={["reminders"]} className="overflow-hidden rounded-md border">
-        <AccordionItem value="reminders">
-          <AccordionTrigger headingLevel={3} icon={<Bell aria-hidden />} aside={<><StatusDot label="Needs review" size="sm" tone="warning" /><Badge>3</Badge></>}>Reminders</AccordionTrigger>
-          <AccordionContent><Input aria-label="Remind me about" defaultValue="Renewal quote" /></AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="labels">
-          <AccordionTrigger headingLevel={3} icon={<Layers aria-hidden />} aside={<Badge>12</Badge>}>Labels</AccordionTrigger>
-          <AccordionContent>Twelve labels.</AccordionContent>
         </AccordionItem>
       </Accordion>
     </Frame>

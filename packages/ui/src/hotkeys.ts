@@ -1,4 +1,4 @@
-// Origin: Fabrials, 0.12 (from the key handlers of Radiant's lesson screens). No directive: pure matching, tested without a DOM.
+// Origin: the key handlers of Radiant's lesson screens. No directive: pure matching, tested without a DOM.
 
 /** What the matcher reads of a `KeyboardEvent`. */
 export type HotkeyEvent = {

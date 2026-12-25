@@ -1,5 +1,5 @@
 "use client";
-// Origin: Fabrials, 0.8 (promoted from Open Email's ui/use-modifier-key.ts).
+// Origin: Open Email's ui/use-modifier-key.ts.
 
 import { useSyncExternalStore } from "react";
 

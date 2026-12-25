@@ -49,8 +49,11 @@ function Page({ title, description, children }: { title: string; description: st
   );
 }
 
-/** A width the piece is asked to live in: `358` is a phone pane, and the frame never grows past the window. */
-function Frame({ width, dir, height, children }: { width?: number; dir?: "rtl"; height?: number; children: ReactNode }) {
+/**
+ * A width the piece is asked to live in: `358` is a phone pane, and the frame never grows past the window. `bare` is that width on the
+ * page and nothing else, for a piece that has a plate of its own.
+ */
+function Frame({ width, dir, height, bare, children }: { width?: number; dir?: "rtl"; height?: number; bare?: boolean; children: ReactNode }) {
   return (
     <div
       dir={dir}
@@ -60,10 +63,7 @@ function Frame({ width, dir, height, children }: { width?: number; dir?: "rtl"; 
         maxWidth: width ? `${width}px` : undefined,
         height: height ? `${height}px` : undefined,
         minWidth: 0,
-        border: "1px solid var(--border)",
-        borderRadius: "var(--fui-radius-lg)",
-        background: "var(--card)",
-        padding: "var(--fui-space-3)",
+        ...(bare ? {} : { border: "1px solid var(--border)", borderRadius: "var(--fui-radius-lg)", background: "var(--card)", padding: "var(--fui-space-3)" }),
       }}
     >
       {children}
@@ -101,7 +101,7 @@ function StatePanelsPage() {
       description="A compact size and an inline variant for embedded regions: drawers, popovers, sidebars, list slots and palettes."
     >
       <Block title="Every state, size sm (16 px padding)" description="The same icon and text as the default; only the padding changes.">
-        <Frame width={358}>
+        <Frame bare width={358}>
           <div className="catalogue-stack">
             {states.map((item) => (
               <StatePanel key={item.state} size="sm" headingLevel={3} {...item} />
@@ -109,7 +109,7 @@ function StatePanelsPage() {
           </div>
         </Frame>
       </Block>
-      <Block title="Every state, inline (no border, no tint)" description="For an overlay or a palette that already sits in a panel. The icon still carries the state; an error keeps role alert.">
+      <Block title="Every state, inline (no surface)" description="For an overlay or a palette that already sits in a panel. The icon still carries the state; an error keeps role alert.">
         <Frame width={358}>
           <div className="catalogue-stack">
             {states.map((item) => (
@@ -118,24 +118,27 @@ function StatePanelsPage() {
           </div>
         </Frame>
       </Block>
-      <Block title="Default size, for comparison">
-        <div className="catalogue-stack">
-          <StatePanel state="error" title="Folders failed to load" description="The connection dropped before the list arrived." actions={retry} />
+      <Block title="The width of a page" description="The action is on the title's line, whatever its size, and adds no height. A title alone is centred on it.">
+        <div className="catalogue-stack" data-testid="wide-panels">
+          <StatePanel state="error" title="Folders failed to load" description="The connection dropped before the list arrived." actions={<Button variant="outline">Try again</Button>} />
+          <StatePanel state="stale" title="Showing the last folders" description="They may be out of date." actions={retry} />
+          <StatePanel state="offline" title="You are offline" description="Changes wait for the connection." />
+          <StatePanel state="empty" title="No folders match" actions={<Button variant="outline">Clear filters</Button>} />
           <StatePanel state="empty" align="center" title="No folders yet" description="Create one to sort your mail." actions={<Button variant="secondary" size="sm">New folder</Button>} />
         </div>
       </Block>
-      <Block title="Centred and filling a region" description="fill takes the height of a region that has one: an empty reader pane. inline drops the border; sm keeps 16 px.">
+      <Block title="Centred and filling a region" description="fill takes the height of a region that has one: an empty reader pane. inline has no surface; sm keeps 16 px.">
         <div className="catalogue-grid">
           <Frame height={220}>
             <StatePanel state="empty" align="center" variant="inline" size="sm" fill title="Select a message" description="Its content shows here." />
           </Frame>
-          <Frame height={220}>
+          <Frame bare height={220}>
             <StatePanel state="empty" align="center" fill title="Select a message" description="Its content shows here." />
           </Frame>
         </div>
       </Block>
-      <Block title="In a 358 px pane: long content" description="Long titles and descriptions wrap; the actions wrap below.">
-        <Frame width={358}>
+      <Block title="In a 358 px pane: long content" description="Long titles and descriptions wrap; the actions go under the words, on their edge.">
+        <Frame bare width={358}>
           <StatePanel
             state="error"
             size="sm"
@@ -152,13 +155,13 @@ function StatePanelsPage() {
         </Frame>
       </Block>
       <Block title="Right to left">
-        <Frame width={358} dir="rtl">
+        <Frame bare width={358} dir="rtl">
           <StatePanel state="stale" size="sm" headingLevel={3} title="عرض آخر المجلدات" description="قد تكون قديمة." actions={<Button variant="secondary" size="sm">إعادة المحاولة</Button>} />
         </Frame>
       </Block>
       <Block title="Loading" description="The panel becomes its own skeleton; the icon and text turn into blocks and bars.">
         <Loading when label="Loading the panel">
-          <Frame width={358}>
+          <Frame bare width={358}>
             <StatePanel state="empty" size="sm" headingLevel={3} title="No folders yet" description="Create one to sort your mail." actions={<Button variant="secondary" size="sm">New folder</Button>} />
           </Frame>
         </Loading>

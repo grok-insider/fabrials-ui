@@ -54,9 +54,8 @@ test("the command palette only fades, in 100 ms, and its veil with it", () => {
   assert.equal(gets([".fui-backdrop[data-ending-style]", veil], "transition-duration"), "var(--fui-duration-fast)", "the palette's veil leaves with the palette");
 });
 
-test("folding the sidebar has no transition of size, and its labels fade in 100 ms", () => {
-  for (const part of [".fui-sidebar-gap", ".fui-sidebar-container"]) assert.doesNotMatch(properties(part), /transition/, part);
-  assert.equal(declared(styles, ".fui-sidebar-group-label").transition, "opacity var(--fui-duration-fast) var(--fui-ease)");
+test("the sidebar folds at once: neither the frame nor the labels it loses have a transition", () => {
+  for (const part of [".fui-sidebar-gap", ".fui-sidebar-container", ".fui-sidebar-group-label"]) assert.doesNotMatch(properties(part), /transition/, part);
 });
 
 test("a list's items arrive 30 ms apart up to the eighth, from a token", () => {

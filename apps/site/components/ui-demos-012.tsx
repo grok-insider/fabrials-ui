@@ -521,10 +521,8 @@ function StatePageDemo() {
           title="Messages did not load"
         />
         <div style={rows}>
-          <BackButton fallbackHref="/docs/state-page" onNavigate={() => {}}>
-            Go back
-          </BackButton>
-          <span style={note}>A key back, and the way home in the state above.</span>
+          <BackButton fallbackHref="/docs/state-page" onNavigate={() => {}} />
+          <span style={note}>Back in the browser&apos;s history, or to a page you name when there is none.</span>
         </div>
       </div>
     </Frame>

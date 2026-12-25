@@ -15,11 +15,8 @@ import {
 } from "lucide-react";
 import {
   ActivityStrip,
-  Avatar,
-  AvatarFallback,
   Badge,
   Button,
-  Kbd,
   Meter,
   MoonPhase,
   NumberTicker,
@@ -239,7 +236,7 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
   ),
 
   "state-panel": () => (
-    <div className="flex w-full max-w-[14rem] items-center justify-between gap-2 rounded-xl bg-card p-2.5 text-left">
+    <div className="flex w-full max-w-[14rem] items-start justify-between gap-2 rounded-xl bg-card p-2.5 text-left">
       <div className="flex items-start gap-2">
         <Bell size={13} className="mt-0.5 shrink-0 text-muted-foreground" />
         <div className="grid gap-0.5">
@@ -247,17 +244,19 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
           <span className="text-[10px] text-muted-foreground">Add a rule to monitor.</span>
         </div>
       </div>
-      <Button size="xs" variant="outline">
+      <Button className="-my-1.5" size="xs" variant="outline">
         Add
       </Button>
     </div>
   ),
 
   "state-page": () => (
-    <div className="flex h-20 w-full max-w-[13.5rem] flex-col items-center justify-center gap-1 rounded-lg bg-card p-2 text-center">
-      <span className="font-mono text-base font-semibold leading-none text-foreground">404</span>
-      <span className="text-[10px] text-muted-foreground">Page not found</span>
-      <span className="mt-0.5 rounded-sm bg-secondary px-2 py-0.5 text-[9px] font-medium text-foreground">Go home</span>
+    <div className="flex h-20 w-full max-w-[13.5rem] flex-col items-start justify-center gap-1 rounded-lg bg-card px-4 text-left">
+      <span className="text-sm font-semibold leading-none text-foreground">
+        Page not found <span className="text-muted-foreground">404</span>
+      </span>
+      <span className="text-[10px] text-muted-foreground">The link may be old.</span>
+      <span className="mt-1 rounded-sm bg-primary px-2 py-0.5 text-[9px] font-medium text-primary-foreground">Go home</span>
     </div>
   ),
 
@@ -291,22 +290,6 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
         </div>
       </div>
       <ChevronRight size={12} className="text-muted-foreground" />
-    </div>
-  ),
-
-  "app-header": () => (
-    <div className="flex w-full max-w-[14.5rem] items-center justify-between gap-2 rounded-lg bg-card px-2.5 py-2">
-      <div className="flex items-center gap-2 text-[10px]">
-        <span className="size-2.5 rounded-full bg-brand" />
-        <span className="font-medium text-foreground">Relay</span>
-        <span className="text-muted-foreground">Keys</span>
-      </div>
-      <div className="flex items-center gap-1.5">
-        <Kbd>⌘K</Kbd>
-        <Avatar size="sm">
-          <AvatarFallback>KS</AvatarFallback>
-        </Avatar>
-      </div>
     </div>
   ),
 

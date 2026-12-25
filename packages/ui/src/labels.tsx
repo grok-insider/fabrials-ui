@@ -3,17 +3,30 @@
 // what it is given as props always wins. `@fabrials/ai-ui` adds its scopes to `FabrialsLabels` by declaration merging.
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { AlertLabels } from "./alert";
+import type { BulkActionsLabels } from "./bulk-actions";
 import type { CalendarLabels, DatePickerLabels } from "./calendar";
-import type { SeriesChartLabels } from "./chart";
+import type { ColorRampLabels, SeriesChartLabels } from "./chart";
 import type { CodePanelLabels } from "./code-panel";
-import type { TableLabels } from "./table";
+import type { CountLabels } from "./count";
+import type { DropOverlayLabels } from "./drop-overlay";
 import type { ErrorBoundaryLabels } from "./error-boundary";
+import type { FieldLabels } from "./field-parts";
 import type { RepoInfoLabels } from "./files";
 import type { FilterChipLabels } from "./filter-chip";
 import type { ViewerLabels } from "./image-viewer";
+import type { WorkspaceShellLabels } from "./layouts";
 import type { MultiSelectLabels } from "./multi-select";
+import type { BreadcrumbLabels, PaginationLabels } from "./navigation";
+import type { CollectionToolbarLabels } from "./page-header";
+import type { RecorderLabels } from "./recorder";
+import type { SidebarLabels } from "./sidebar";
+import type { SidebarAccountLabels } from "./sidebar-account";
 import type { CopyButtonLabels, SnippetLabels } from "./snippet";
 import type { SpreadsheetLabels } from "./spreadsheet";
+import type { StatLabels } from "./stat-trend";
+import type { BackButtonLabels, ErrorStateLabels } from "./state-page";
+import type { TableLabels } from "./table";
 import type { ThemePreference } from "./toggle-group";
 
 /**
@@ -21,20 +34,36 @@ import type { ThemePreference } from "./toggle-group";
  * `declare module "@fabrials/ui" { interface FabrialsLabels { myScope?: Partial<MyLabels> } }`.
  */
 export interface FabrialsLabels {
+  alert?: Partial<AlertLabels>;
+  backButton?: Partial<BackButtonLabels>;
+  breadcrumb?: Partial<BreadcrumbLabels>;
+  bulkActions?: Partial<BulkActionsLabels>;
   calendar?: Partial<CalendarLabels>;
   chart?: Partial<SeriesChartLabels>;
   codePanel?: Partial<CodePanelLabels>;
+  collectionToolbar?: Partial<CollectionToolbarLabels>;
+  colorRamp?: Partial<ColorRampLabels>;
   copyButton?: Partial<CopyButtonLabels>;
+  count?: Partial<CountLabels>;
   datePicker?: Partial<DatePickerLabels>;
+  dropOverlay?: Partial<DropOverlayLabels>;
   errorBoundary?: Partial<ErrorBoundaryLabels>;
+  errorState?: Partial<ErrorStateLabels>;
+  field?: Partial<FieldLabels>;
   filterChip?: Partial<FilterChipLabels>;
   imageViewer?: Partial<ViewerLabels>;
   multiSelect?: Partial<MultiSelectLabels>;
+  pagination?: Partial<PaginationLabels>;
+  recorder?: Partial<RecorderLabels>;
   repoInfo?: Partial<RepoInfoLabels>;
+  sidebar?: Partial<SidebarLabels>;
+  sidebarAccount?: SidebarAccountLabels;
   snippet?: Partial<SnippetLabels>;
   spreadsheet?: Partial<SpreadsheetLabels>;
+  stat?: Partial<StatLabels>;
   table?: Partial<TableLabels>;
   themeSwitcher?: Partial<Record<ThemePreference, ReactNode>>;
+  workspaceShell?: Partial<WorkspaceShellLabels>;
 }
 
 type Locale = NonNullable<Intl.LocalesArgument>;

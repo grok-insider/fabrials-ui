@@ -14,7 +14,7 @@ export * from "./badge";
 export * from "./table";
 export * from "./table-parts";
 export * from "./tabs";
-export { Alert, AlertAction, AlertDescription, AlertTitle } from "./alert";
+export { Alert, AlertAction, AlertDescription, AlertTitle, type AlertLabels } from "./alert";
 export { Card, CardAction, CardCaption, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./card";
 export { Separator } from "./separator";
 export { Skeleton } from "./skeleton";
@@ -105,9 +105,7 @@ export * from "./use-confirm";
 export { ModifierKeyText, useModifierKey, type ModifierKey } from "./use-modifier-key";
 export * from "./file-size";
 export * from "./item";
-export * from "./app-header";
 export * from "./resizable";
-export * from "./nav-switcher";
 export * from "./use-media-query";
 export * from "./use-hydrated";
 export * from "./format";
@@ -185,7 +183,6 @@ export * from "./on-screen-keyboard";
 export * from "./count";
 export { FieldCount, countId, countLimit, mergeDescribedBy, type CountProps, type FieldCountProps } from "./field-count";
 export * from "./variants";
-export * from "./labels-extra";
 export {
   FieldContent,
   FieldDescription,

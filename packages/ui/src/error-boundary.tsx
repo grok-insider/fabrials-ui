@@ -1,9 +1,10 @@
 "use client";
-// Origin: Fabrials, 0.12 (from Radiant's feature error boundary).
+// Origin: Radiant's feature error boundary.
 
 import { Component, createRef, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "./button";
 import { useLabels } from "./labels";
+import type { HeadingLevel } from "./page-header";
 import { StatePanel, type StatePanelProps } from "./state-panel";
 
 export type ErrorBoundaryLabels = {
@@ -14,7 +15,7 @@ export type ErrorBoundaryLabels = {
 
 const LABELS: ErrorBoundaryLabels = {
   title: "This part could not be shown",
-  description: "Something went wrong while drawing it. The rest of the page still works.",
+  description: "The rest of the page still works.",
   retry: "Try again",
 };
 
@@ -60,7 +61,7 @@ export type ErrorBoundaryProps = {
   /** The words of the default fallback. */
   labels?: Partial<ErrorBoundaryLabels>;
   /** The heading level of the default fallback's title. Default 3. */
-  headingLevel?: 2 | 3 | 4;
+  headingLevel?: HeadingLevel;
 };
 
 type State = { failed: boolean; error: unknown; resetKey: unknown };

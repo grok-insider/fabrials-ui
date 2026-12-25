@@ -2,14 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ScrollArea, ScrollBar } from "../../packages/ui/src/index";
-import { uiStyles } from "./read-styles";
+import { declared, family, uiStyles } from "./read-styles";
 
-const styles = uiStyles();
-const rule = (selector: string) => {
-  const at = styles.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return styles.slice(at, styles.indexOf("}", at) + 1);
-};
+const styles = family("ui", "card");
 
 test("its name goes to the viewport, which takes focus, as a region; fade is an attribute, off by default", () => {
   const html = renderToStaticMarkup(
@@ -39,30 +34,39 @@ test("its name goes to the viewport, which takes focus, as a region; fade is an 
   );
 });
 
-test("the thumb is round and its ink deepens over the region and under the pointer", () => {
-  assert.match(rule(".fui-scrollbar-thumb {"), /--fui-scrollbar-ink: 18%;[^}]*border-radius: var\(--fui-radius-full\);[^}]*background: color-mix\(in oklab, var\(--foreground\) var\(--fui-scrollbar-ink\), transparent\);/);
-  assert.match(rule(".fui-scrollbar:is([data-hovering], [data-scrolling]) > .fui-scrollbar-thumb {"), /--fui-scrollbar-ink: 30%;/);
-  assert.match(rule(".fui-scrollbar > .fui-scrollbar-thumb:is(:hover, :active) {"), /--fui-scrollbar-ink: 44%;/);
-  assert.match(rule(".fui-scrollbar {"), /padding: 2px;/);
+test("the thumb is a flat bar inside the region: a quiet ink at rest, a strong one while it scrolls or is under the pointer", () => {
+  const thumb = declared(styles, ".fui-scrollbar-thumb");
+  assert.equal(thumb["--fui-scrollbar-ink"], "var(--fui-control-border)");
+  assert.equal(thumb.background, "var(--fui-scrollbar-ink)");
+  assert.equal(thumb["border-radius"], "var(--fui-radius-xs)");
+  const strong = { "--fui-scrollbar-ink": "var(--fui-control-border-strong)" };
+  assert.deepEqual(declared(styles, ".fui-scrollbar[data-scrolling] > .fui-scrollbar-thumb"), strong);
+  assert.deepEqual(declared(styles, ".fui-scrollbar-thumb:hover", "(hover: hover)"), strong);
+  assert.equal(declared(styles, ".fui-scrollbar-thumb", "(forced-colors: active)").background, "CanvasText");
+  assert.equal(declared(styles, ".fui-scrollbar").padding, "2px");
 });
 
 test("while it overflows the lines keep clear of the bar", () => {
-  assert.match(rule(".fui-scroll-area-viewport[data-has-overflow-y] {"), /padding-inline-end: 0\.75rem;/);
+  assert.equal(declared(styles, ".fui-scroll-area-viewport[data-has-overflow-y]")["padding-inline-end"], "0.75rem");
 });
 
 test("the viewport's focus ring is drawn by the region, inside its edge", () => {
-  assert.match(rule(".fui-scroll-area-viewport {"), /outline: none;/);
-  assert.match(rule(".fui-scroll-area:has(> .fui-scroll-area-viewport:focus-visible) {"), /outline: 2px solid var\(--fui-focus\);\s*outline-offset: -2px;/);
+  assert.equal(declared(styles, ".fui-scroll-area-viewport").outline, "none");
+  assert.deepEqual(declared(styles, ".fui-scroll-area:has(> .fui-scroll-area-viewport:focus-visible)"), {
+    outline: "2px solid var(--fui-focus)",
+    "outline-offset": "-2px",
+  });
 });
 
 test("fade masks each edge as far as Base UI measures more behind it, at most 2rem, and turns the row around in right to left", () => {
-  const fade = rule(".fui-scroll-area[data-fade] > .fui-scroll-area-viewport {");
+  const viewport = ".fui-scroll-area[data-fade] > .fui-scroll-area-viewport";
+  const fade = declared(styles, viewport);
   for (const edge of ["y-start", "y-end", "x-start", "x-end"]) {
-    assert.match(fade, new RegExp(`min\\(var\\(--fui-scroll-fade\\), var\\(--scroll-area-overflow-${edge}, 0px\\)\\)`), edge);
+    assert.ok(fade["mask-image"]!.includes(`min(var(--fui-scroll-fade), var(--scroll-area-overflow-${edge}, 0px))`), edge);
   }
-  assert.match(fade, /--fui-scroll-fade: 2rem;/);
-  assert.match(fade, /mask-composite: intersect;/);
-  assert.match(rule(".fui-scroll-area[data-fade] > .fui-scroll-area-viewport:dir(rtl) {"), /--fui-scroll-fade-x: to left;/);
+  assert.equal(fade["--fui-scroll-fade"], "2rem");
+  assert.equal(fade["mask-composite"], "intersect");
+  assert.equal(declared(styles, `${viewport}:dir(rtl)`)["--fui-scroll-fade-x"], "to left");
   // A skeleton draws its lines whole.
-  assert.match(rule("[data-fui-loading] > .fui-loading-content .fui-scroll-area[data-fade] > .fui-scroll-area-viewport {"), /mask-image: none !important;/);
+  assert.equal(declared(uiStyles(), `[data-fui-loading] > .fui-loading-content ${viewport}`)["mask-image"], "none !important");
 });

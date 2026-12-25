@@ -96,7 +96,7 @@ test("no class is defined on its own in both stylesheets", () => {
 
 test("an ai-ui rule that names a class of @fabrials/ui carries a class of its own", () => {
   // The classes both sheets mention (the code line, the syntax tokens, the button, the table scroller, the loading content, the
-  // language icon, the old chevron) are @fabrials/ui's. ai-ui may style them only inside one of its own pieces.
+  // language icon) are @fabrials/ui's. ai-ui may style them only inside one of its own pieces.
   const uiNames = mentioned(ui);
   const own = (name: string) => /^(?:fui|fb)-/.test(name) && !uiNames.has(name);
   const shared = [...mentioned(ai)].filter((name) => uiNames.has(name));
@@ -110,15 +110,11 @@ test("an ai-ui rule that names a class of @fabrials/ui carries a class of its ow
   assert.deepEqual([...new Set(loose)], []);
 });
 
-test("the chevron of a sources or an activity trigger has its own class, and the old one is styled only inside those triggers", () => {
-  const chevronRules = selectorsOf(ai).filter((selector) => selector.includes("fui-disclosure-chevron"));
-  assert.ok(chevronRules.length >= 3);
-  for (const selector of chevronRules) assert.match(selector, /^:is\(\.fui-sources-trigger, \.fui-activity-trigger\)(?::hover|\[data-panel-open\])? > /, selector);
-  for (const chevron of [".fui-activity-chevron", ":is(.fui-sources-trigger, .fui-activity-trigger) > .fui-disclosure-chevron"]) {
-    assert.equal(declared(ai, chevron).width, "0.875rem", chevron);
-    assert.equal(declared(ai, chevron).opacity, "0.6", chevron);
-  }
-  assert.equal(bareClasses(ui).has("fui-activity-chevron"), false);
+test("the chevron of a sources or an activity trigger has its own class, and ai-ui leaves the one of Disclosure alone", () => {
+  assert.equal(mentioned(ai).has("fui-disclosure-chevron"), false);
+  assert.equal(mentioned(ui).has("fui-activity-chevron"), false);
+  assert.equal(declared(ai, ".fui-activity-chevron").width, "0.875rem");
+  assert.equal(declared(ai, ".fui-activity-chevron").opacity, "0.6");
   assert.equal(declared(ui, ".fui-disclosure-chevron")["inline-size"], "1rem");
   assert.equal(declared(ui, ".fui-disclosure-chevron")["block-size"], "1rem");
 });

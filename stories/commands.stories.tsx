@@ -1,14 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Archive, Bell, ContactRound, Ellipsis, Folder, Inbox, Mail, MailOpen, Menu, PenLine, Search, Star, Trash2, Wrench } from "lucide-react";
+import { Archive, ContactRound, Ellipsis, Folder, Inbox, Mail, MailOpen, Menu, PenLine, Search, Star, Trash2, Wrench } from "lucide-react";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  AppHeader,
-  AppHeaderBrand,
-  Badge,
   BulkActions,
   BulkActionsContent,
   BulkActionsRoot,
@@ -26,24 +19,19 @@ import {
   CommandShortcut,
   CommandTrigger,
   Field,
-  Input,
   Kbd,
   KbdGroup,
-  Loading,
   NativeCheckbox,
   NativeSelect,
   PageHeader,
   ProductLockup,
   SectionHeader,
   SiteHeader,
-  Textarea,
   ThemeSwitcher,
   Toolbar,
   ToolbarButton,
   TooltipProvider,
-  placeholderText,
   type ThemePreference,
-  StatusDot,
 } from "@fabrials/ui";
 
 const meta = {
@@ -103,7 +91,7 @@ function Block({ title, description, children }: { title: string; description?: 
 
 // ------------------------------------------------------------------ Launcher
 
-/** A slot of a given width: a container named `command`, the way the header's command slot is. */
+/** A slot of a given width: a container named `command`, as the box a header gives the launcher. */
 function Slot({ width, children }: { width: string; children: ReactNode }) {
   return (
     <div style={{ containerType: "inline-size", containerName: "command", width: `min(${width}, 100%)`, minWidth: 0 }}>{children}</div>
@@ -145,14 +133,6 @@ function LauncherPage() {
           <CommandTrigger label="ابحث أو نفّذ أمراً" keys={["mod", "K"]} />
         </Frame>
       </Block>
-      <Block title="In the application header" description="The command slot of AppHeader answers to the container: the launcher needs no prop.">
-        <Frame flush>
-          <AppHeader
-            brand={<AppHeaderBrand href="#">Open Email</AppHeaderBrand>}
-            command={<CommandTrigger label="Search or run a command" keys={["mod", "K"]} />}
-          />
-        </Frame>
-      </Block>
     </Page>
   );
 }
@@ -170,14 +150,6 @@ function LauncherVariantsPage() {
               <CommandTrigger label="Search or run a command" keys={["mod", "K"]} variant="outline" compact />
             </div>
           </div>
-        </Frame>
-      </Block>
-      <Block title="In the application header" description="The outline launcher in the command slot.">
-        <Frame flush>
-          <AppHeader
-            brand={<AppHeaderBrand href="#">Open Email</AppHeaderBrand>}
-            command={<CommandTrigger label="Search or run a command" keys={["mod", "K"]} variant="outline" />}
-          />
         </Frame>
       </Block>
     </Page>
@@ -327,94 +299,6 @@ function CommandDialogPage() {
   );
 }
 
-// --------------------------------------------------------------------- Tools
-
-function Tool({ value, title, icon, aside, disabled, children }: { value: string; title: string; icon: ReactNode; aside?: ReactNode; disabled?: boolean; children: ReactNode }) {
-  return (
-    <AccordionItem value={value} disabled={disabled}>
-      <AccordionTrigger headingLevel={2} icon={icon} aside={aside}>
-        {title}
-      </AccordionTrigger>
-      <AccordionContent>{children}</AccordionContent>
-    </AccordionItem>
-  );
-}
-
-function ToolRows() {
-  return (
-    <Accordion variant="rows" multiple defaultValue={["reminders"]}>
-      <Tool value="reminders" title="Reminders" icon={<Bell aria-hidden />} aside={<><StatusDot label="Needs review" size="sm" tone="warning" /><Badge>3</Badge></>}>
-        <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
-          <Field label="Remind me about">{(props) => <Input {...props} defaultValue="Renewal quote" />}</Field>
-          <Field label="Note">{(props) => <Textarea {...props} rows={3} defaultValue="Typed text stays when the row closes." />}</Field>
-        </div>
-      </Tool>
-      <Tool value="labels" title="Labels" icon={<Folder aria-hidden />} aside={<Badge>12</Badge>}>
-        <p style={{ margin: 0 }}>Twelve labels. Rename one from its row.</p>
-      </Tool>
-      <Tool value="rules" title="Rules that move messages between folders as they arrive, with a very long name" icon={<Wrench aria-hidden />} aside={<StatusDot label="Failed" size="sm" tone="danger" />}>
-        <p style={{ margin: 0 }}>The last run failed at 09:31.</p>
-      </Tool>
-      <Tool value="import" title="Import" icon={<Archive aria-hidden />} disabled>
-        <p style={{ margin: 0 }}>Unavailable.</p>
-      </Tool>
-    </Accordion>
-  );
-}
-
-function ToolsPage() {
-  return (
-    <Page title="Tool rows" description="An accordion for a stack of independent tools: a 44 px header with an icon, the title, tags outside the trigger and a chevron; the body stays mounted while closed.">
-      <Block title="A drawer width and a phone" description="The open row is marked like the current item. Type in Reminders, close it and open it again: the text is still there.">
-        <Frame width={544} flush>
-          <ToolRows />
-        </Frame>
-        <Frame width={358} flush>
-          <ToolRows />
-        </Frame>
-        <Frame width={358} dir="rtl" flush>
-          <Accordion variant="rows" defaultValue={["a"]}>
-            <Tool value="a" title="التذكيرات" icon={<Bell aria-hidden />} aside={<Badge>3</Badge>}>
-              <p style={{ margin: 0 }}>ثلاثة تذكيرات.</p>
-            </Tool>
-            <Tool value="b" title="القواعد" icon={<Wrench aria-hidden />}>
-              <p style={{ margin: 0 }}>لا شيء.</p>
-            </Tool>
-          </Accordion>
-        </Frame>
-      </Block>
-      <Block title="Heading levels and the plain accordion with an aside" description="A level 3 heading with a count outside its trigger, in the default look.">
-        <Frame width={544}>
-          <Accordion defaultValue={["x"]}>
-            <AccordionItem value="x">
-              <AccordionTrigger headingLevel={3} aside={<Badge>4</Badge>}>Attachments</AccordionTrigger>
-              <AccordionContent>Four files.</AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="y">
-              <AccordionTrigger>Plain trigger</AccordionTrigger>
-              <AccordionContent>Unchanged.</AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </Frame>
-      </Block>
-      <Block title="Loading" description="The same rows inside Loading, with placeholder data.">
-        <Frame width={544} flush>
-          <Loading when label="Loading tools">
-            <Accordion variant="rows" defaultValue={["r"]}>
-              <Tool value="r" title={placeholderText(10)} icon={<Bell aria-hidden />} aside={<Badge>3</Badge>}>
-                <p style={{ margin: 0 }}>{placeholderText(60)}</p>
-              </Tool>
-              <Tool value="s" title={placeholderText(8)} icon={<Folder aria-hidden />} aside={<Badge>12</Badge>}>
-                <p style={{ margin: 0 }}>{placeholderText(40)}</p>
-              </Tool>
-            </Accordion>
-          </Loading>
-        </Frame>
-      </Block>
-    </Page>
-  );
-}
-
 // ---------------------------------------------------------------------- Bulk
 
 function BulkPage() {
@@ -531,6 +415,5 @@ export const LauncherOutline: Story = { render: () => <LauncherVariantsPage /> }
 export const InTheSiteHeader: Story = { render: () => <SiteHeaderPage /> };
 export const Options: Story = { render: () => <OptionsPage /> };
 export const PaletteDialog: Story = { render: () => <CommandDialogPage /> };
-export const Tools: Story = { render: () => <ToolsPage /> };
 export const Bulk: Story = { render: () => <BulkPage /> };
 export const BulkParts: Story = { render: () => <BulkPartsPage /> };

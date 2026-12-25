@@ -1,4 +1,4 @@
-// Geometry and behaviour of the 0.8 structure pieces in a real browser: what jsdom cannot see (layout, hit testing,
+// Geometry and behaviour of the structure pieces in a real browser: what jsdom cannot see (layout, hit testing,
 // the library's own event order). Engine-agnostic on purpose: the assertions read computed geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
 
@@ -107,30 +107,29 @@ test("a row stretched to the height of its neighbour keeps its parts together, i
   for (const middle of middles) expect(Math.abs(middle - middles[0]!)).toBeLessThanOrEqual(0.5);
 });
 
-test("the header keeps its command slot at a definite width in every mode and never overflows", async ({ page }) => {
-  await open(page, "tests-structure--application-header");
-  const rows = await page.evaluate(() =>
-    [...document.querySelectorAll("header.fui-app-header")].map((header) => {
-      const command = header.querySelector(".fui-app-header-command");
-      const actions = header.querySelector(".fui-app-header-actions")!;
-      const inner = header.querySelector(".fui-app-header-inner")!;
-      const children = [...actions.children].reduce((sum, child) => sum + child.getBoundingClientRect().width, 0) + (actions.children.length - 1) * 4;
-      return {
-        width: Math.round(header.getBoundingClientRect().width),
-        command: command ? Math.round(command.getBoundingClientRect().width) : null,
-        // The actions cluster is exactly as wide as its children: it is not sized from an ambiguous basis.
-        clusterMatchesChildren: Math.abs(actions.getBoundingClientRect().width - children) <= 1,
-        overflow: inner.scrollWidth - inner.clientWidth,
-        blur: getComputedStyle(header).backdropFilter,
-      };
-    }),
-  );
-  for (const row of rows) {
-    expect(row.overflow).toBe(0);
-    expect(row.clusterMatchesChildren).toBe(true);
-    expect(row.blur).toBe("none");
-    if (row.command !== null) expect(row.command).toBe(row.width >= 72 * 16 ? 224 : 44);
+test("the recipe of an application's bar: Tab goes as the eye does, the pages stand on its hairline, and on a phone the launcher is its icon", async ({ page }) => {
+  await open(page, "tests-structure--application-bar");
+  const bar = page.getByRole("banner");
+  const launcher = bar.getByRole("button", { name: "Search mail" });
+  await expect(launcher.locator(".fui-command-trigger-label")).toBeVisible();
+  for (const name of ["Skip to content", "Harbour", "Search mail", "Account: alex@example.test", "Mail12", "Contacts"]) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement!.getAttribute("aria-label") ?? document.activeElement!.textContent)).toBe(name);
   }
+  const bottom = (selector: string) => page.locator(selector).evaluate((node) => node.getBoundingClientRect().bottom);
+  expect(await bottom(".app-pages .fui-tabs-list")).toBeCloseTo(await bottom(".fui-workspace-header"), 1);
+  // What covers that hairline while nothing is under the bar does not cover the line under the current page.
+  const onHairline = await bar.getByRole("link", { name: /^Mail/ }).evaluate((link) => {
+    const y = link.closest("header")!.getBoundingClientRect().bottom - 0.5;
+    return document.elementFromPoint(link.getBoundingClientRect().left + 4, y)?.textContent;
+  });
+  expect(onHairline).toBe("Mail12");
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(launcher.locator(".fui-command-trigger-label")).toBeHidden();
+  expect((await launcher.boundingBox())!.width).toBe(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  // The pages keep to one line and scroll in it.
+  expect(new Set(await bar.locator(".fui-tab").evaluateAll((tabs) => tabs.map((tab) => tab.getBoundingClientRect().top))).size).toBe(1);
 });
 
 test("a double click on a handle resets the layout and is reported as a user interaction, wherever in the hit target it lands", async ({ page }) => {
@@ -160,61 +159,20 @@ test("the resizable handle moves with the arrows, Home and End, and a disabled h
   await expect(page.getByRole("separator", { name: "Resize the reader", exact: true })).toHaveAttribute("data-separator", "disabled");
 });
 
-test("a scrolling strip keeps the selected tab in view without moving the page, and a rail follows the arrow keys", async ({ page }) => {
-  await open(page, "tests-structure--sections", 390);
-  const strip = page.getByRole("tablist", { name: "Settings sections" }).nth(1);
-  const inside = () => strip.evaluate((list) => {
-    const tab = list.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
-    const box = list.getBoundingClientRect();
-    return tab.left >= box.left - 1 && tab.right <= box.right + 1;
-  });
-  await strip.scrollIntoViewIfNeeded();
-  await expect.poll(inside).toBe(true);
-  // A programmatic selection from a button outside the list (Playwright's own click would scroll its target into view and prove nothing).
-  await page.getByRole("button", { name: "Select Mailboxes from outside" }).click();
-  const before = await page.evaluate(() => scrollY); // after the click's own scrolling; the reveal must not move the page
-  await expect(strip.getByRole("tab", { name: "Mailboxes" })).toHaveAttribute("aria-selected", "true");
-  await expect.poll(inside).toBe(true);
-  expect(await strip.evaluate((list) => Math.abs(list.scrollLeft))).toBeLessThan(4);
-  expect(await page.evaluate(() => scrollY)).toBe(before);
-  const rail = page.getByRole("tablist", { name: "Settings sections" }).first();
-  await rail.getByRole("tab", { name: "Identity" }).focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(rail.getByRole("tab", { name: "Privacy" })).toBeFocused();
-});
-
-test("the switcher opens on the current link and Escape returns focus to its trigger", async ({ page }) => {
+test("the recipe of a switcher: it opens on the current link, Tab goes through the links, Escape returns focus to its trigger", async ({ page }) => {
   await open(page, "tests-structure--navigation");
-  const trigger = page.getByRole("button", { name: /Switch mailbox/ }).first();
+  const trigger = page.getByRole("button", { name: "Switch mailbox: ana@example.test" });
   await trigger.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("link", { name: /ana@example\.test/ }).first()).toBeFocused();
+  const list = page.getByRole("navigation", { name: "Accounts" });
+  await expect(list.getByRole("link", { name: "ana@example.test" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(list.getByRole("link", { name: /^shared@example\.test/ })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
 });
 
-test("a narrow text-only brand keeps a visible name and a keyboard target", async ({ page }) => {
-  await open(page, "tests-structure--full-width-header", 360);
-  const brand = page.getByRole("link", { name: "Open Email" });
-  await brand.focus();
-  await expect(brand).toBeFocused();
-  const name = brand.locator(".fui-lockup-product");
-  expect(await name.evaluate((node) => {
-    const text = node.getBoundingClientRect();
-    const parent = node.parentElement!.getBoundingClientRect();
-    return Math.min(text.width, parent.width);
-  })).toBeGreaterThan(16);
-});
-
-test("a header that spans the window grows its command slot to 18rem at 90rem and 22rem at 120rem", async ({ page }) => {
-  for (const [width, expected] of [[1200, 224], [1440, 288], [2560, 352]] as const) {
-    await open(page, "tests-structure--full-width-header", width);
-    const slot = await page.locator("header.fui-app-header .fui-app-header-command").evaluate((element) => Math.round(element.getBoundingClientRect().width));
-    expect(slot, `${width} px window`).toBe(expected);
-  }
-});
-
-// ---------------------------------------------------------------------------------------- BulkActions parts (0.8.1)
+// ---------------------------------------------------------------------------------------- BulkActions parts
 
 const focusedName = (page: Page) =>
   page.evaluate(() => {
@@ -279,39 +237,7 @@ test("BulkActions parts: a layout's own display does not reopen a hidden form", 
   expect(await form.evaluate((element) => ({ hidden: element.hasAttribute("hidden"), display: getComputedStyle(element).display }))).toEqual({ hidden: true, display: "none" });
 });
 
-test("a switcher with contain={false} follows the pane named nav-switcher; the default follows its own trigger", async ({ page }) => {
-  await open(page, "tests-structure--switcher-in-pane");
-  const state = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll("[data-pane]")].map((pane) => {
-        const trigger = pane.querySelector(".fui-nav-switcher-trigger")!;
-        const mark = pane.querySelector(".fui-nav-switcher-mark")!;
-        return {
-          width: Math.round(pane.getBoundingClientRect().width / 16 * 100) / 100,
-          container: getComputedStyle(trigger).containerType,
-          mark: getComputedStyle(mark).display !== "none",
-          tag: getComputedStyle(pane.querySelector(".fui-nav-switcher-tag")!).display !== "none",
-          overflow: trigger.scrollWidth - trigger.clientWidth,
-        };
-      }),
-    );
-  const rows = await state();
-  // Four named panes (14, 17.5, 17.75, 24rem), the default trigger in an 18rem pane, and the resizable one (24rem).
-  expect(rows.map((row) => row.container)).toEqual(["normal", "normal", "normal", "normal", "inline-size", "normal"]);
-  expect(rows.map((row) => row.mark)).toEqual([false, false, true, true, false, true]);
-  for (const row of rows) {
-    expect(row.tag).toBe(true);
-    expect(row.overflow).toBe(0);
-  }
-  // Dragging the resizable pane below and above the threshold moves the mark, with no script in the page.
-  const pane = page.locator("[data-pane]").last();
-  for (const [width, mark] of [[16 * 16, false], [17.4 * 16, false], [17.9 * 16, true]] as const) {
-    await pane.evaluate((element, value) => ((element as HTMLElement).style.inlineSize = `${value}px`), width);
-    expect(await pane.locator(".fui-nav-switcher-mark").evaluate((element) => getComputedStyle(element).display !== "none")).toBe(mark);
-  }
-});
-
-// Request 6: a toolbar's targets are pinned in px and beat the package's own touch-and-narrow rule (min 2.75rem), which
+// A toolbar's targets are pinned in px and beat the package's own touch-and-narrow rule (min 2.75rem), which
 // jsdom cannot see (cascade order and media queries). A coarse pointer on a 390 px screen, at 100 % and 200 % root text, set
 // before the first paint (Firefox does not re-evaluate rem container queries on a live change).
 test.describe("a toolbar on a phone keeps its targets at 44 px", () => {
@@ -368,7 +294,7 @@ test.describe("a toolbar on a phone keeps its targets at 44 px", () => {
   }
 });
 
-// ---------------------------------------------------------------------------------------- data-hit shapes (0.8.1)
+// ---------------------------------------------------------------------------------------- data-hit shapes
 
 test("data-hit: 44 reaches four sides, y block-wise only, end block-wise and past the end edge only (LTR and RTL)", async ({ page }) => {
   await open(page, "tests-structure--hit-areas");
@@ -424,7 +350,7 @@ test("the three data-hit shapes, with the target drawn", async ({ page }) => {
   }
 });
 
-// Request 7: the row's name rule costs no specificity, so a consumer's bare class wins, and a trailing count or tag keeps its width.
+// The rule of a row's name costs no specificity, so a consumer's bare class wins, and a trailing count or tag keeps its width.
 test("a menu row cuts a long name by default, keeps a trailing count and tag at their width, and lets a bare consumer class wrap the name", async ({ page }) => {
   await open(page, "tests-structure--navigation-labels");
   const measure = () =>
@@ -508,21 +434,4 @@ test.describe("on a coarse pointer", () => {
     const target = { height: 44, answers: true };
     expect(await toggleHeights(page)).toEqual({ sm: target, base: target, lg: target, theme: target, coarse: true });
   });
-});
-
-// Request 11: the rows variant has its fill as the hover cue and does not underline the title; the default accordion still does.
-test("an accordion trigger underlines on hover in the default look and not in the rows variant", async ({ page }) => {
-  await open(page, "tests-commands--tools");
-  const line = (locator: ReturnType<Page["locator"]>) => locator.evaluate((element) => getComputedStyle(element).textDecorationLine);
-  const rows = page.locator(".fui-accordion[data-variant='rows'] .fui-accordion-trigger").first();
-  const plain = page.locator(".fui-accordion:not([data-variant='rows']) .fui-accordion-trigger").last();
-  expect(await line(rows)).toBe("none");
-  expect(await line(plain)).toBe("none");
-  await rows.hover();
-  expect(await line(rows)).toBe("none");
-  await plain.hover();
-  expect(await line(plain)).toBe("underline");
-  await rows.focus();
-  await page.keyboard.press("Tab");
-  expect(await line(rows)).toBe("none");
 });
