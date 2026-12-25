@@ -2938,7 +2938,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["ResizableHandle.label", "string", "The handle's name for assistive technology (\"Resize the list\"). Give every handle one."],
       ["ResizableHandle.disabled", "boolean", "The panes keep their sizes, and the line is not drawn."],
     ],
-    "A 1 px hairline; hover, drag and keyboard focus draw a 3 px Stormlight line. Arrow keys resize by a fixed step, Home and End jump to the limits. Built on react-resizable-panels.",
+    "A 1 px hairline: 2 px and stronger under the pointer and while it is dragged, Stormlight with the keyboard's focus. Arrow keys resize by a fixed step, Home and End jump to the limits. Built on react-resizable-panels.",
   ),
   ui(
     "site-header",
