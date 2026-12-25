@@ -297,6 +297,7 @@
     }
     /* A key of 44 px reaches the edge, which would cut a ring drawn round it. */
     .fui-dialog-close,
+    .fui-popover-close,
     .fui-side-panel-close {
       outline-offset: -3px;
     }

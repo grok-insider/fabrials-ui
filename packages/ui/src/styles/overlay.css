@@ -102,10 +102,12 @@
   }
   /* The popover's close key. The popover becomes a column, where a key can stick: it holds the corner while the content
      scrolls under it, on the popover's own surface. Its margins take it out of the flow (its height and the gap are given
-     back), so the content starts where it would without it; a header leaves it room. A sticky inset is measured from the
-     scroller's content edge, so the one that holds the key 6 px from the popover's edge is negative, like its margin. */
+     back), so the content starts where it would without it; a header leaves it room. Whatever its size, its middle is on the
+     title's line: it goes over the padding by half of what it is taller. A sticky inset is measured from the scroller's content
+     edge, so it is negative, like the margin. */
   .fui-popover:has(> .fui-popover-close) {
     --fui-popover-close-size: var(--fui-control-height-sm);
+    --fui-popover-close-over: calc((var(--fui-popover-close-size) - var(--fui-leading-sm)) / 2);
     display: flex;
     flex-direction: column;
     scroll-padding-block-start: calc(var(--fui-popover-close-size) + var(--fui-space-2));
@@ -113,18 +115,18 @@
   .fui-popover > .fui-popover-close {
     --fui-button-bg: var(--fui-overlay-surface);
     position: sticky;
-    inset-block-start: calc(-1 * var(--fui-space-1-5));
+    inset-block-start: calc(-1 * var(--fui-popover-close-over));
     z-index: 1;
     order: -1;
     flex: none;
     align-self: flex-end;
     block-size: var(--fui-popover-close-size);
-    margin-block: calc(-1 * var(--fui-space-1-5)) calc(-1 * (var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2)));
-    margin-inline-end: calc(-1 * var(--fui-space-1-5));
+    margin-block: calc(-1 * var(--fui-popover-close-over)) calc(-1 * (var(--fui-popover-close-size) - var(--fui-popover-close-over) + var(--fui-space-2)));
+    margin-inline-end: calc(-1 * var(--fui-popover-close-over));
     color: var(--muted-foreground);
   }
   .fui-popover:has(> .fui-popover-close) > .fui-popover-header {
-    padding-inline-end: calc(var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2));
+    padding-inline-end: calc(var(--fui-popover-close-size) - var(--fui-popover-close-over) + var(--fui-space-2));
   }
   /* The keys of a tooltip are words at the end of its line, a step back in its own ink: no cap, and no taller plate. */
   .fui-tooltip .fui-icon-button-keys {
