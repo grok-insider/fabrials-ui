@@ -109,8 +109,10 @@
     border-block-end: 1px solid var(--fui-separator);
     text-align: center;
   }
+  /* Under a number, as much as the line under a cell: without it, in Firefox and Safari it stands 1 px lower than the words. */
   .fui-spreadsheet-rowheader {
     inline-size: var(--fui-spreadsheet-gutter);
+    padding-block-end: 1px;
     border-inline-end: 1px solid var(--fui-separator);
     text-align: end;
   }

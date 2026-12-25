@@ -61,18 +61,19 @@ test("a click chooses a cell; Ctrl+C copies its text", async ({ page, context })
   await expect(page.getByText("C3 copied")).toHaveCount(0);
 });
 
-test("the address ends over the row numbers, and what the cell holds, the cells and the tabs start on one line", async ({ page }) => {
+test("the address ends over the row numbers, what the cell holds, the cells and the tabs start on one line, and a number is on the line of its row", async ({ page }) => {
   await open(page);
   const words = (selector: string) =>
     page.locator(".fui-spreadsheet").first().locator(selector).first().evaluate((node) => {
       const range = document.createRange();
       range.selectNodeContents(node);
-      const { left, right } = range.getBoundingClientRect();
-      return { left, right };
+      const { left, right, top, bottom } = range.getBoundingClientRect();
+      return { left, right, middle: (top + bottom) / 2 };
     });
   const [address, contents, number, cell, tab] = await Promise.all([".fui-spreadsheet-address", ".fui-spreadsheet-contents", ".fui-spreadsheet-rowheader", '.fui-spreadsheet-cell[data-kind="text"]', ".fui-tab"].map(words));
   expect(address!.right).toBeCloseTo(number!.right, 0);
   for (const other of [contents, tab]) expect(other!.left).toBeCloseTo(cell!.left, 0);
+  expect(number!.middle).toBeCloseTo(cell!.middle, 1);
 });
 
 test("merged cells: drawn on both sides of a frozen edge, still there when their first row has gone, and one to click", async ({ page }) => {
