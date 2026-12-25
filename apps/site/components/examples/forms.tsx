@@ -94,13 +94,13 @@ export const fieldExamples: ExampleSet = {
       title: "A control of your own",
       description:
         "A function child receives `id`, `aria-describedby`, `aria-invalid`, `required` and `disabled` to spread on an element that is not one of the library's. Deeper in a tree, `useField()` gives the same.",
-      code: `<Field label="Accent colour" description="Used in the charts.">
-  {(props) => <input {...props} type="color" className="fui-input" defaultValue="#2459b3" />}
+      code: `<Field label="Daily report" description="In the time zone of the workspace.">
+  {(props) => <input {...props} type="time" className="fui-input" defaultValue="07:30" />}
 </Field>`,
       render: () => (
         <div style={form}>
-          <Field description="Used in the charts." label="Accent colour">
-            {(props) => <input {...props} className="fui-input" defaultValue="#2459b3" type="color" />}
+          <Field description="In the time zone of the workspace." label="Daily report">
+            {(props) => <input {...props} className="fui-input" defaultValue="07:30" type="time" />}
           </Field>
         </div>
       ),
@@ -197,7 +197,13 @@ export const selectExamples: ExampleSet = {
         "With `multiple` each row carries a box to tick and the list stays open. `footer` holds what is not an option: here, the key that clears the choice. `MultiSelect` is this with a label over it and a summary in the trigger.",
       code: `<Select multiple value={regions} onValueChange={setRegions}>
   <SelectTrigger aria-label="Regions"><SelectValue placeholder="Any region" /></SelectTrigger>
-  <SelectContent footer={<Button size="sm" variant="ghost" onClick={() => setRegions([])}>Clear regions</Button>}>
+  <SelectContent
+    footer={
+      <Button size="sm" variant="ghost" onClick={() => setRegions([])}>
+        Clear regions
+      </Button>
+    }
+  >
     <SelectItem value="Frankfurt">Frankfurt</SelectItem>
     <SelectItem value="Helsinki">Helsinki</SelectItem>
   </SelectContent>

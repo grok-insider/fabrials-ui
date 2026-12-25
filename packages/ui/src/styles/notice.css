@@ -109,7 +109,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: var(--fui-space-3);
-    padding: var(--fui-space-6);
+    padding: var(--fui-space-5);
     border-radius: var(--fui-radius-plate);
     background: var(--card);
   }

@@ -59,6 +59,7 @@ const steps: SearchStep[] = [
   },
   { type: "search", query: "الخصائص المنطقية في CSS", sources: ["https://reference.example.net/css/logical-properties"] },
   { type: "open_page", url: "https://docs.example.org/guides/cascade-layers", title: "دليل طبقات التتالي" },
+  { type: "open_page", url: "https://www.example.org/css-cascade-5/", title: "CSS Cascading and Inheritance (Level 5)" },
 ];
 
 const importCode = `import "@fabrials/ui/tokens.css";

@@ -61,7 +61,7 @@ export function ProviderCard({
   timeZone?: string;
   /** The moment the resets are counted from. By default the shared clock, which the server cannot read. */
   now?: number | null;
-  /** The card's title. Nested headings follow it; every level looks the same. */
+  /** The level of the provider's name. Every level looks the same. */
   headingLevel?: AccountsHeadingLevel;
 }) {
   const locale = useLocale(ownLocale);
@@ -73,7 +73,7 @@ export function ProviderCard({
         <CardTitle as={`h${headingLevel}` as "h2"}>{provider.displayName}</CardTitle>
         {provider.plan && <CardDescription>{provider.plan}</CardDescription>}
         <CardAction>
-          <ProviderIcon provider={provider.providerId} size={20} />
+          <ProviderIcon provider={provider.providerId} style={{ inlineSize: "1.25rem", blockSize: "1.25rem" }} />
         </CardAction>
       </CardHeader>
       <CardContent>
@@ -116,7 +116,7 @@ export function ProviderReadings({ provider, text, ...reader }: Reader & { provi
         <dl className="fb-facts">
           {facts.map((line, index) => (
             <Fact key={index} term={line.label}>
-              {remark(line)}
+              <bdi>{remark(line)}</bdi>
             </Fact>
           ))}
         </dl>
@@ -150,7 +150,7 @@ function Limit({ line, text, ...reader }: Reader & { line: Progress; text: Provi
       )}
       {(resets || detail) && (
         <p className="fb-row fb-limit-foot">
-          <span>{resets}</span>
+          {resets}
           <span>{detail}</span>
         </p>
       )}
@@ -215,11 +215,8 @@ export function ResetInventory({
             <dl className="fb-facts">
               {inventory.credits.map(({ expiresAtMs }, index) => (
                 <Fact key={index} term={text.credit(index + 1)}>
-                  {validTimestamp(expiresAtMs) ? (
-                    <Moment {...reader} prefix={now !== null && expiresAtMs <= now && `${text.expiry.expired} `} value={expiresAtMs} />
-                  ) : (
-                    text.expiry.unavailable
-                  )}
+                  {now !== null && validTimestamp(expiresAtMs) && expiresAtMs <= now && `${text.expiry.expired} `}
+                  {validTimestamp(expiresAtMs) ? <Moment {...reader} value={expiresAtMs} /> : text.expiry.unavailable}
                 </Fact>
               ))}
             </dl>

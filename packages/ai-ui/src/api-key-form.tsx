@@ -163,7 +163,7 @@ export function ApiKeyForm({
         <form className="fb-form" onSubmit={(event) => void save(event)}>
           <ApiKeyFields
             alias={alias}
-            error={failure && <span key={failure.turn}>{failure.reason}</span>}
+            error={failure && <bdi key={failure.turn}>{failure.reason}</bdi>}
             labels={fieldsLabels}
             onAliasChange={edit(setAlias)}
             onProviderChange={edit((value) => {

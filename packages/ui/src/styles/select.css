@@ -29,6 +29,12 @@
   .fui-select-icon {
     display: flex;
   }
+  .fui-select-icon svg,
+  .fui-date-picker-trigger svg,
+  .fui-select-rows > .fui-menu-scroll-arrow svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
   /* The rows scroll between their two keys, and the footer stays under them. */
   .fui-select-popup,
   .fui-select-rows {
@@ -125,7 +131,6 @@
   .fui-combobox-input,
   .fui-combobox-chips-input {
     min-inline-size: 0;
-    text-overflow: ellipsis;
   }
   /* The key that empties the field, then the one that opens the list. */
   .fui-combobox-key {

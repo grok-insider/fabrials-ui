@@ -43,7 +43,7 @@ export function Textarea(own: TextareaProps) {
     ...props
   } = useFieldControl(own);
   const area = useRef<HTMLTextAreaElement | null>(null);
-  const counted = useCountedValue(value, defaultValue);
+  const counted = useCountedValue(count ? value : "", defaultValue);
   const generated = useId();
   const measure = () => {
     const node = area.current;

@@ -15,8 +15,8 @@ The rows of what an agent does, the tool call that can ask, the plan, the contex
 - **What opens by itself.** Reasoning, while it streams and for one second after. A `ToolCall` that asks, fails or is not allowed, whenever that comes and not only at its first render; a call that a reader closed stays closed.
 - `defaultOpen={false}` keeps a `ReasoningDisclosure` closed while it streams, and only then, so `defaultOpen={streaming}` goes on working.
 - `onOpenChange` is called for the reader, never for what a row does by itself. `ToolCall` and `SearchStepsDisclosure` take `open` and `onOpenChange` too, and every row passes `ref`, `id`, `style` and `data-*` to its root.
-- **A screen reader hears the words of a row** when they change while it works, and once as the work ends. The rows were live regions, so each word that arrived in a body had the whole of it read again: an answer with its reasoning, a search, a call and a picture was 20 sentences and 132 words, and is 9 and 25. When two rows change at the same moment only the last one is said. The rows have no `role="status"` any more, except `AgentThinking`, which has no body. A test that looked for that role in a row looks for its words instead.
-- A row at work takes 2 to 6 ms of the main thread in every second, where it took 33 to 61, and no frame is drawn when nothing works.
+- **A screen reader hears the words of a row** when they change while it works, and once as the work ends. The rows were live regions, so each word that arrived in a body had the whole of it read again: an answer with its reasoning, a search, a call and a picture was 19 sentences and 110 words, and is 9 and 25. When two rows change at the same moment only the last one is said. The rows have no `role="status"` any more, except `AgentThinking`, which has no body. A test that looked for that role in a row looks for its words instead.
+- A row at work takes 2 to 6 ms of the main thread in every second, where it took 15 to 60, and no frame is drawn when nothing works.
 
 What a translation or a test changes:
 
@@ -53,7 +53,7 @@ Classes. `fui-activity`, `-row`, `-trigger` with its `data-panel-open`, `-icon`,
   />
   ```
 
-  The question is `labels.approval(name)`, "Allow run_command to run?", and is said once. The focus stays where it is when a call asks. When an answer takes its key away the focus goes to the row, not to the top of the page.
+  The question is `labels.approval(name)`, "Allow run_command to run?", and is said once. The focus stays where it is when a call asks. When an answer takes its key away, or turns it off while it travels, the focus goes to the row, not to the top of the page.
 - `actions` is drawn in every state, so a failed call can offer "Try again" there.
 - **Pass a command as a string.** A string is shown as it was given, wrapped between its words, and a flag is never cut in two. An object is shown as JSON.
 - **A failure is a sentence** in plain ink under "read_file failed", over what the call was given. It was a red plate with the title "Error". `denied` opens by itself as `error` does, and `error` is its reason too.
@@ -131,8 +131,6 @@ Stale in this branch, and made again by `bun run registry:build`: `apps/site/lib
 
 The row of `SourceTally` goes.
 
-`references/style-rules.md`, the bullet on `SeriesChart` and dither: delete "`GenerationFrame` keeps the field plain unless an effect is requested."
-
 ## Third party
 
 - `THIRD_PARTY.md`, Vercel AI Elements: add "tool" to the list in brackets, after "reasoning". `tool-call.tsx` was rewritten from it. That module and `activity.tsx` carry the notice of the licence now.
@@ -152,28 +150,14 @@ None to add and none to remove. Two things to know:
 ## For the products
 
 - Radiant draws an edge round `.fui-activity-trigger` (`src/app/globals.css:223-236`). The rows of an answer touch now, so the edges would too: take that selector out of both rules and leave `.fui-sources-trigger`.
+- Radiant draws the reasoning of one reply as three rows, one after the other: while the reply is awaited (`chat-thread.tsx:575`), until its first part lands (`chat-transcript.tsx:213`) and with its text (`:225`). Each is a new row, so its clock starts again and a screen reader hears "Thinking…" again. One row that stays from the first moment, and takes the text as its children when it comes, keeps the time and what the reader opened.
 - Radiant's own `thoughtFor` (`chat-transcript.tsx:175`) and its `defaultOpen` that follows the stream (`chat-metadata.ts:128`) go on working as they are.
 - `web` draws its approvals by hand (`components/urithiru/approval-actions.tsx`, in `thread-view.tsx`): that is a `ToolCall state="approval"` with two `actions`.
 - A product with a row of its own beside these gives it the same columns: `ActivityDisclosure`, with `icon`, `label` and what it holds as children.
 
 ## After the merge
 
-- **The inks of JSON.** What a tool was given is coloured by `.fui-token-*`, which only have a colour inside `.fui-code-panel` in this branch. *code* defines them anywhere. Then add this to `tests/visual/tool-calls.spec.ts`; it fails before:
-
-  ```ts
-  test("the JSON of a call has the inks of code", async ({ page }) => {
-    for (const theme of ["dark", "light"]) {
-      await open(page, theme);
-      const inks = await frame(page, "tool-error")
-        .locator('.fui-tool-call-code [class^="fui-token-"]')
-        .evaluateAll((tokens) => [...new Set(tokens.map((token) => getComputedStyle(token).color))]);
-      expect(inks.length, theme).toBeGreaterThan(2);
-    }
-  });
-  ```
-
-- **Lines that wrap.** *code* gives `.fui-code-panel-body[data-wrap]` its own rules. With them, `ToolPart` passes `data-wrap={part === "input"}` and `activity.css` loses the two rules that start with `.fui-tool-call-part[data-part="input"]`, and `.fui-tool-call-code:focus-visible`, which the panel's body has too.
+- What these pieces left for *code* and *chat* is done in their branches: in *code* (`cc6c93e5`) the input of a call folds with `data-wrap`, its JSON has the inks of code and a test holds them; in *chat* (`79fc343c`) the rules of a row, of a page that was found and of `SourceTally` left `sources.css`, and the one for `Loading` left the end of `activity.css`.
 - **The gap of a message.** `.fui-chat-message-body > .fui-activity + .fui-activity` takes back the 12 px that the body puts between its parts. A unit test in `tests/unit/agents.test.tsx` holds the two together; if *chat* changes that gap, it says so.
-- **Rules of mine in the sheets of *chat*.** `sources.css` names `.fui-activity-trigger` in the two rules of its chevron, which `activity.css` has for itself, and `.fui-search-result-host` and `-path`, which nothing draws. *chat*'s copy also has the rules of `.fui-source-tally`. All of them go. The one rule for `Loading` left at the end of `activity.css` is for `.fui-attachment-ring` and `.fui-stream-caret`, which are *chat*'s.
-- Two sentences of other notes no longer hold: in `foundation.md`, "`AgentThinking`: `shimmer` keeps its meaning", and in `data.md`, "The count of `SourceTally` is plain text now".
+- Three sentences of other notes no longer hold: in `foundation.md`, "`AgentThinking`: `shimmer` keeps its meaning", and in `data.md`, "The count of `SourceTally` is plain text now" and what it says of the row of `SourceTally` in `references/components.md`.
 - **Helpers that may leave the index**, which no product uses: `ActivityIcon`, `reasoningLabel`, `searchDoneLabel`, `searchLabel`, `countSearches` (nothing in the package uses it either), `searchStepLabel`, `searchStepKindLabel`, `agentActivities`, `useWorkTime`, `formatTokens`, `toolCallLabel`, `toolPayload` and the type `ToolPayload`. Radiant uses `searchPhase`; `useArrivals` and `SearchStepList` are worth keeping for a host that draws rows of its own.

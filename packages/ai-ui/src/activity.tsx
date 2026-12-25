@@ -18,7 +18,7 @@ export function ActivityIcon({ icon, live, className }: { icon: ReactNode; live:
   );
 }
 
-export type ActivityDisclosureProps = Omit<WorkRowProps, "status" | "icon" | "mark" | "tone" | "opens" | "actions" | "endedAt"> & {
+export type ActivityDisclosureProps = Omit<WorkRowProps, "status" | "icon" | "mark" | "opens" | "actions"> & {
   /** The kind of work. While it is `live` the agent's mark stands in its place. */
   icon: ReactNode;
   live: boolean;
@@ -48,7 +48,7 @@ const REASONING_LABELS: Required<ReasoningLabels> = {
 export function reasoningLabel(streaming: boolean, seconds: number | undefined, labels: ReasoningLabels = {}, locale?: Intl.LocalesArgument): string {
   if (streaming) return labels.thinking ?? REASONING_LABELS.thinking;
   if (!seconds) return labels.brief ?? REASONING_LABELS.brief;
-  return (labels.thoughtFor ?? REASONING_LABELS.thoughtFor)(seconds, locale);
+  return (labels.thoughtFor ?? REASONING_LABELS.thoughtFor)(Math.max(1, seconds), locale);
 }
 
 const AUTO_CLOSE_MS = 1000;
@@ -206,7 +206,9 @@ function SearchResults({ urls, titleFor, faviconUrl }: { urls: readonly string[]
               <span className="fui-activity-icon">
                 <SourceFavicon faviconUrl={faviconUrl} url={url} />
               </span>
-              <span className="fui-activity-label">{title || host}</span>
+              <span className="fui-activity-label" dir="auto">
+                {title || host}
+              </span>
               <span className="fui-activity-meta" dir="ltr">
                 {title ? host : sourcePath(url)}
               </span>
@@ -237,7 +239,9 @@ function SearchStepItem({ step, live, titleFor, faviconUrl, labels, locale, clas
     <>
       <span className="fui-activity-icon">{step.type === "search" ? <SearchIcon /> : <FileTextIcon />}</span>
       <span className="fui-sr-only">{searchStepKindLabel(step, labels)}</span>
-      <span className="fui-activity-label">{title || searchStepLabel(step, labels)}</span>
+      <span className="fui-activity-label" dir="auto">
+        {title || searchStepLabel(step, labels)}
+      </span>
     </>
   );
   return (
