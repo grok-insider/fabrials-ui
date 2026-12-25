@@ -131,7 +131,7 @@ const STARTERS = [
 function EmptyExample() {
   const [draft, setDraft] = useState("");
   return (
-    <Board height={320}>
+    <Board height={420}>
       <ConversationEmpty description="Ask about the invoices of this workspace, or paste one." title="What do you want to know?">
         <SuggestionChips items={STARTERS} label="Questions to start with" onSelect={(item) => setDraft(item.label)} />
       </ConversationEmpty>
