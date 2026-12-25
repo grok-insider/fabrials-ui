@@ -3420,7 +3420,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["RecorderPanel.action", "ReactNode", "A key of yours in place of that one; `null` for none."],
       ["RecorderPanel.pending", "boolean", "You are working on the take: the row says so and offers nothing until it ends. Default false."],
       ["RecorderPanel.slowAfterMs", "number", "After how long the note under the row says that it is still working. Default 8000."],
-      ["RecorderPanel.fallback", "ReactNode", "Another way to answer, as a link or a `Button variant=\"link\"` (\"Type instead\"). It is in reach in every step."],
+      ["RecorderPanel.fallback", "ReactNode", "Another way to answer, as a link or a `Button variant=\"link\"` (\"Type instead\"). It is in reach in every step, and while you work on the take once that is slow."],
       ["RecorderPanel.hint", "ReactNode", "What stands beside the title before the first take. The limit by default; `null` for nothing."],
       ["RecorderPanel.disabled", "boolean", "Something else on the screen is working: no recording starts, and none is used or dropped. Default false."],
       ["RecorderPanel.locale", "LocalesArgument", "The language of the clock's digits. By default that of `LabelsProvider`."],

@@ -212,7 +212,7 @@ export function VoiceInputButton({
       </Tooltip>
       {status === "error" ? (
         <span aria-hidden="true" className="fui-voice-said">
-          {wrong}
+          <span>{wrong}</span>
         </span>
       ) : null}
       <span className="fui-sr-only" role="status">

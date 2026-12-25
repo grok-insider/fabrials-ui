@@ -227,6 +227,27 @@ test("recording by keyboard: each step is said once and gives its key the focus,
   await expect(page.locator('[data-slot="handed"]').first()).toHaveText(/^Handed over audio\/(webm|mp4|ogg), not empty\.$/);
 });
 
+test("while the host works on a take the panel holds the focus and says when it is slow; the key comes back to it", async ({ page }) => {
+  await open(page, LIVE);
+  await page.evaluate(() => (window.__soundBench!.holdUpload = true));
+  const panel = recorder(page);
+  await panel.getByRole("button", { name: "Record", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(said(panel)).toHaveText("Recording");
+  await page.waitForTimeout(900);
+  await page.keyboard.press("Enter");
+  await expect(panel.getByRole("button", { name: "Use recording" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(said(panel)).toHaveText("Transcribing");
+  await expect(panel).toBeFocused();
+  await expect(panel.getByRole("button")).toHaveCount(0);
+  await expect(said(panel)).toHaveText("Still working.");
+  await expect(panel.locator(".fui-recorder-note")).toHaveText("Still working. Type instead");
+  await expect(panel).toBeFocused();
+  await page.evaluate(() => window.__soundBench!.release("upload"));
+  await expect(panel.getByRole("button", { name: "Use recording" })).toBeFocused();
+});
+
 test("Record again drops the take and puts the focus on Record; a slip of the finger goes back to the start and says so", async ({ page }) => {
   await open(page, LIVE);
   const panel = recorder(page);
@@ -302,7 +323,7 @@ test("the recorder stops itself at the limit and says so; starting to record sto
   await expect(long).toHaveAttribute("aria-pressed", "true");
 });
 
-test("in silence the microphone is looked at ten times a second and no frame is asked for; a hidden tab measures nothing, and the take and its limit go on", async ({ page }) => {
+test("a voice moves the bars and its host renders once a second; in silence no frame is asked for; a hidden tab measures nothing, and the take and its limit go on", async ({ page }) => {
   // The bars ask for frames too, where motion is wanted.
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {
@@ -324,12 +345,14 @@ test("in silence the microphone is looked at ten times a second and no frame is 
   const panel = recorder(page);
   const bar = panel.locator(".fui-signal-meter > i").nth(2);
   const seconds = async () => Number(/^0:(\d\d)/.exec((await words(panel).textContent())!)![1]);
-  /** How often the microphone was looked at, and how many frames the page asked for, in the next `ms`. */
+  /** How often the microphone was looked at, how many frames the page asked for and how often the recorder's host rendered, in the next `ms`. */
   const during = (ms: number) =>
     page.evaluate(async (time) => {
-      const { looks, frames } = window.__mic!;
+      const count = () => ({ looks: window.__mic!.looks, frames: window.__mic!.frames, renders: window.__soundBench!.renders });
+      const before = count();
       await new Promise((resolve) => setTimeout(resolve, time));
-      return { looks: window.__mic!.looks - looks, frames: window.__mic!.frames - frames };
+      const now = count();
+      return { looks: now.looks - before.looks, frames: now.frames - before.frames, renders: now.renders - before.renders };
     }, ms);
   const show = (state: DocumentVisibilityState) =>
     page.evaluate((next) => {
@@ -339,6 +362,9 @@ test("in silence the microphone is looked at ten times a second and no frame is 
 
   await panel.getByRole("button", { name: "Record", exact: true }).click();
   await expect(bar).toHaveAttribute("style", /--fui-signal: 0\.[1-9]/);
+  const voice = await during(2_000);
+  expect(voice.looks).toBeGreaterThan(10);
+  expect(voice.renders).toBeLessThanOrEqual(3);
   await page.evaluate(() => (window.__mic!.silent = true));
   await expect(bar).toHaveAttribute("style", /--fui-signal: 0\.000/);
   const silence = await during(1_000);
@@ -348,7 +374,7 @@ test("in silence the microphone is looked at ten times a second and no frame is 
 
   await show("hidden");
   const left = await seconds();
-  expect(await during(2_100)).toEqual({ looks: 0, frames: 0 });
+  expect(await during(2_100)).toEqual({ looks: 0, frames: 0, renders: 0 });
   expect(await seconds()).toBe(left);
   // Back on screen the clock says at once how long the take is: one that had only waited would need two seconds more.
   await show("visible");
@@ -408,6 +434,7 @@ test("a microphone that takes its time is said after a moment, and waiting for i
   await panel.getByRole("button", { name: "Record", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(said(panel)).toHaveText("Waiting for the microphone");
+  await expect(panel.getByRole("button", { name: "Type instead" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Cancel" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(panel).toHaveAttribute("data-status", "idle");
