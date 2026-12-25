@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   AudioPlayer,
@@ -137,7 +137,15 @@ function Bench() {
 }
 
 // What the behaviour tests steer: every load is written down, and a load named "held" waits until the test lets it go.
-type SoundBench = { calls: string[]; speech: string[]; held: Map<string, () => void>; holdSpeech: boolean; release: (name: string) => void };
+type SoundBench = {
+  calls: string[];
+  speech: string[];
+  held: Map<string, () => void>;
+  holdSpeech: boolean;
+  release: (name: string) => void;
+  /** How often the host of a recorder has rendered. */
+  renders: number;
+};
 declare global {
   interface Window {
     __soundBench?: SoundBench;
@@ -157,6 +165,7 @@ function bench(): SoundBench {
         held.get(name)?.();
         held.delete(name);
       },
+      renders: 0,
     };
   }
   return window.__soundBench;
@@ -209,6 +218,9 @@ function LiveRecorder({ limit, name }: { limit: number; name: string }) {
   const recorder = useRecorder(stubbed ? { maxDurationMs: limit } : { maxDurationMs: limit, getStream: fakeMicrophone });
   const [sent, setSent] = useState("");
   const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    bench().renders += 1;
+  });
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
       <RecorderPanel

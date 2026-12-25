@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IconButton, LivePill, LiveText, SignalMeter, createSignal } from "../../packages/ui/src/index";
 import { LIVE_FADE_MS, LIVE_HOLD_MS, liveTokens, matchWords, sharedStart, wholeScript, writeScript, type LiveScript } from "../../packages/ui/src/live-text-logic";
-import { followLevel, soundLevel } from "../../packages/ui/src/recorder-logic";
+import { LEVEL_SAMPLES, followLevel, soundLevel } from "../../packages/ui/src/recorder-logic";
 import { voiceBars } from "../../packages/ui/src/signal";
 import { SPRING_FRAME_MS, springAt, springFrames, springTo } from "../../packages/ui/src/spring";
 import { declared, family, uiStyles } from "./read-styles";
@@ -37,10 +37,10 @@ test("a signal is read, and calls whoever listens only when it changes", () => {
   assert.equal(createSignal(0.3).get(), 0.3);
 });
 
-/** 43 ms of a voice that holds one note, as an analyser gives it: the note, its octave and a higher one. */
+/** One look at a voice that holds one note, as an analyser gives it: the note, its octave and a higher one. */
 const voice = (hertz: number, endMs: number, loud = 1) =>
-  Uint8Array.from({ length: 2048 }, (_, at) => {
-    const turn = 2 * Math.PI * hertz * (endMs / 1000 + (at - 2048) / 48_000);
+  Uint8Array.from({ length: LEVEL_SAMPLES }, (_, at) => {
+    const turn = 2 * Math.PI * hertz * (endMs / 1000 + (at - LEVEL_SAMPLES) / 48_000);
     return Math.round(128 + 127 * 0.22 * loud * (Math.sin(turn) + 0.5 * Math.sin(2 * turn + 1) + 0.3 * Math.sin(5 * turn + 2)));
   });
 
@@ -73,14 +73,14 @@ test("a louder voice is there in 45 ms and a quieter one in 160, at any frame ra
   assert.equal(followLevel(0.4, 1, -16), 0.4);
   let level = 1;
   let frames = 0;
-  for (; level > 0; frames += 1) level = followLevel(level, 0, 1000 / 60);
+  for (; level > 0 && frames < 100; frames += 1) level = followLevel(level, 0, 1000 / 60);
   assert.equal(level, 0);
   assert.ok(frames * (1000 / 60) < 800, `${frames} frames to rest`);
   assert.equal(followLevel(0, 0, 100), 0);
 });
 
 test("a microphone in a quiet room reads nothing, though its samples flicker", () => {
-  assert.equal(soundLevel(Uint8Array.from({ length: 2048 }, (_, at) => 127 + (at % 3 ? 1 : 0))), 0);
+  assert.equal(soundLevel(Uint8Array.from({ length: LEVEL_SAMPLES }, (_, at) => 127 + (at % 3 ? 1 : 0))), 0);
   assert.equal(soundLevel(voice(140, 0, 0.02)), 0);
   assert.ok(soundLevel(voice(140, 0, 0.1)) > 0);
 });
@@ -281,7 +281,7 @@ test("4,000 random edits always say the text, with every element its own", () =>
 });
 
 test("the words are plain inline text: nothing isolates them, and the fade is the one the script counts", () => {
-  assert.equal(declared(styles, ".fui-live-word", moving).animation, `fui-live-word ${LIVE_FADE_MS}ms linear backwards`);
+  assert.deepEqual(declared(styles, ".fui-live-word", moving), { animation: `fui-live-word ${LIVE_FADE_MS}ms linear backwards` });
   assert.deepEqual(declared(styles, ".fui-live-word"), {});
   assert.equal(renderToStaticMarkup(<LiveText lang="en" text="Move the review" />), '<span data-slot="live-text" lang="en"><span>Move the review</span></span>');
   assert.equal(renderToStaticMarkup(<LiveText text="" />), '<span data-slot="live-text"></span>');

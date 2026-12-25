@@ -30,6 +30,7 @@ import {
   followLevel,
   initialRecorderState,
   isTake,
+  LEVEL_SAMPLES,
   pickRecordingMimeType,
   RECORDER_MIME_TYPES,
   recorderReducer,
@@ -120,8 +121,7 @@ function listen(stream: MediaStream, hear: (level: number) => void): () => void 
   try {
     context = new AudioContext();
     analyser = context.createAnalyser();
-    // 43 ms of sound: several turns of the deepest voice, so a steady one measures the same at every look.
-    analyser.fftSize = 2048;
+    analyser.fftSize = LEVEL_SAMPLES;
     context.createMediaStreamSource(stream).connect(analyser);
   } catch {
     // Nothing to measure with, or nothing to measure: a take does not need its level.
