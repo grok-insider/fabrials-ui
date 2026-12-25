@@ -326,19 +326,12 @@
   }
   /* The target is 24 px high, or 44 under a finger, and most of what it has over its words is in the gaps around it. */
   .fui-confirm-acknowledgement > .fui-native-choice {
-    align-items: flex-start;
-    min-block-size: 0;
     margin-block: -0.125rem;
-    padding-block: 0.125rem;
   }
   @media (max-width: 767px), (pointer: coarse) {
     .fui-confirm-acknowledgement > .fui-native-choice {
       margin-block: -0.5rem;
-      padding-block: 0.75rem;
     }
-  }
-  .fui-confirm-acknowledgement .fui-native-checkbox {
-    margin-block-start: 0.1875rem;
   }
   .fui-confirm-error {
     display: flex;
