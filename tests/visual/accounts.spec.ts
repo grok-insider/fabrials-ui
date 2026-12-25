@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 import { es, esProvider, esReset, esStatus } from "../../stories/accounts-es";
 import {
   apiKeyFieldsLabels,
@@ -20,18 +20,7 @@ import {
 // The accounts and usage family in fixed states. The clock is fixed so every "Updated 09:58" and every reset credit reads the
 // same on every run, and the proposals that come from a promise are awaited before the picture is taken.
 const STORY = "/iframe.html?id=tests-accounts-and-usage--pieces&viewMode=story";
-const NOW = new Date("2026-03-12T09:00:00Z");
-
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
+const NOW = "2026-03-12T09:00:00Z";
 
 async function open(page: Page, theme = "light") {
   await page.clock.setFixedTime(NOW);
@@ -52,19 +41,7 @@ async function settle(page: Page) {
 const block = (page: Page, name: string) =>
   page.locator("section").filter({ has: page.getByRole("heading", { name, exact: true }) }).last();
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`accounts ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`accounts-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("accounts", "tests-accounts-and-usage--pieces", { now: NOW, prepare: settle });
 
 test("the key form is a keyboard form: three fields in order, Enter saves, the key is a password and is emptied", async ({ page }) => {
   await open(page);

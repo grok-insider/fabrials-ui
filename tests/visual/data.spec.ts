@@ -1,19 +1,7 @@
-// The pieces that show records and figures, in a real browser: the six references of the bench, then what no unit test sees: the
+// The pieces that show records and figures, in a real browser: the references of their two benches, then what no unit test sees: the
 // lines they share, the numbers that stay whole and the room that hidden things do not take. Assertions read geometry and state.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
+import { references } from "./references";
 
 async function open(page: Page, { story = "tests-data--lines", theme = "light", width = 1440 } = {}) {
   await page.setViewportSize({ width, height: 960 });
@@ -22,13 +10,17 @@ async function open(page: Page, { story = "tests-data--lines", theme = "light", 
   await page.evaluate(() => document.fonts.ready);
 }
 
-/** Where the text itself starts and ends, not its box, in a direction: `start` is the left edge and grows inwards, left to right. */
+/** Where the text itself starts and ends, not its box, and on how many lines it stands. */
 const edges = (locator: Locator) =>
   locator.evaluateAll((nodes) =>
     nodes.map((node) => {
       const range = document.createRange();
-      range.selectNodeContents(node);
-      const lines = [...range.getClientRects()].filter((line) => line.width > 0);
+      const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      const lines: DOMRect[] = [];
+      while (texts.nextNode()) {
+        range.selectNodeContents(texts.currentNode);
+        lines.push(...[...range.getClientRects()].filter((line) => line.width > 0));
+      }
       return { left: Math.min(...lines.map((line) => line.left)), right: Math.max(...lines.map((line) => line.right)), lines: new Set(lines.map((line) => Math.round(line.bottom))).size };
     }),
   );
@@ -50,19 +42,7 @@ const feet = (locator: Locator) =>
     });
   });
 
-for (const story of ["lines", "facts"]) {
-  for (const theme of ["light", "dark"]) {
-    for (const width of [390, 768, 1440]) {
-      test(`data ${story} ${theme} ${width}`, async ({ page }) => {
-        await open(page, { story: `tests-data--${story}`, theme, width });
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        const result = await audit(page);
-        expect(result.violations).toEqual([]);
-        await expect(page).toHaveScreenshot(`data-${story}-${theme}-${width}.png`, { fullPage: true });
-      });
-    }
-  }
-}
+for (const story of ["lines", "facts"]) references(`data-${story}`, `tests-data--${story}`, { ready: "#storybook-root h1" });
 
 // ---------------------------------------------------------------- figures
 

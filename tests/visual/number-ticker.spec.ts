@@ -1,21 +1,10 @@
 // The number ticker: its pictures at rest, and the roll itself. The number in the page is the new one from the first frame, only
 // the digits that changed turn, a change starts from wherever the columns are, and nothing moves under reduced motion.
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const STORY = "/iframe.html?id=tests-number-ticker--pieces&viewMode=story";
 const ON_VIEW = "/iframe.html?id=tests-number-ticker--on-view&viewMode=story";
-
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
 
 async function open(page: Page, { story = STORY, theme = "light" } = {}) {
   await page.goto(`${story}&globals=theme:${theme}`);
@@ -23,19 +12,7 @@ async function open(page: Page, { story = STORY, theme = "light" } = {}) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`number ticker ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, { theme });
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`number-ticker-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("number-ticker", "tests-number-ticker--pieces", { ready: "#storybook-root h1" });
 
 /**
  * What a person reads from left to right: each character by the place it is drawn in, and for a digit that turns the one its
