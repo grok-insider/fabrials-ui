@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode, Ref } from "react";
+import { CollectionControls } from "./page-words";
 import { classes } from "./shared";
 
 /** Where a heading stands in the page's outline. The look of a piece is the same at every level. */
@@ -100,22 +101,28 @@ export function SectionHeader({
   );
 }
 
+export type CollectionToolbarLabels = {
+  /** What the group of controls is called. */
+  label: string;
+};
+
 export function CollectionToolbar({
   search,
   filters,
   actions,
-  label = "Collection controls",
+  label,
 }: {
   search?: ReactNode;
   filters?: ReactNode;
   actions?: ReactNode;
+  /** What the group is called. Default "Collection controls", or what `LabelsProvider` says (scope `collectionToolbar`). */
   label?: string;
 }) {
   return (
-    <div className="fui-collection-toolbar" role="group" aria-label={label}>
+    <CollectionControls label={label}>
       {search && <div className="fui-search">{search}</div>}
       {filters && <div className="fui-filters">{filters}</div>}
       {actions && <div className="fui-actions">{actions}</div>}
-    </div>
+    </CollectionControls>
   );
 }

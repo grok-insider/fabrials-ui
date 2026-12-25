@@ -4,6 +4,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { AlertLabels } from "./alert";
+import type { BulkActionsLabels } from "./bulk-actions";
 import type { CalendarLabels, DatePickerLabels } from "./calendar";
 import type { ColorRampLabels, SeriesChartLabels } from "./chart";
 import type { CodePanelLabels } from "./code-panel";
@@ -14,7 +15,10 @@ import type { FieldLabels } from "./field-parts";
 import type { RepoInfoLabels } from "./files";
 import type { FilterChipLabels } from "./filter-chip";
 import type { ViewerLabels } from "./image-viewer";
+import type { WorkspaceShellLabels } from "./layouts";
 import type { MultiSelectLabels } from "./multi-select";
+import type { BreadcrumbLabels, PaginationLabels } from "./navigation";
+import type { CollectionToolbarLabels } from "./page-header";
 import type { SidebarLabels } from "./sidebar";
 import type { SidebarAccountLabels } from "./sidebar-account";
 import type { CopyButtonLabels, SnippetLabels } from "./snippet";
@@ -30,9 +34,12 @@ import type { ThemePreference } from "./toggle-group";
 export interface FabrialsLabels {
   alert?: Partial<AlertLabels>;
   backButton?: Partial<BackButtonLabels>;
+  breadcrumb?: Partial<BreadcrumbLabels>;
+  bulkActions?: Partial<BulkActionsLabels>;
   calendar?: Partial<CalendarLabels>;
   chart?: Partial<SeriesChartLabels>;
   codePanel?: Partial<CodePanelLabels>;
+  collectionToolbar?: Partial<CollectionToolbarLabels>;
   colorRamp?: Partial<ColorRampLabels>;
   copyButton?: Partial<CopyButtonLabels>;
   count?: Partial<CountLabels>;
@@ -44,6 +51,7 @@ export interface FabrialsLabels {
   filterChip?: Partial<FilterChipLabels>;
   imageViewer?: Partial<ViewerLabels>;
   multiSelect?: Partial<MultiSelectLabels>;
+  pagination?: Partial<PaginationLabels>;
   repoInfo?: Partial<RepoInfoLabels>;
   sidebar?: Partial<SidebarLabels>;
   sidebarAccount?: SidebarAccountLabels;
@@ -51,6 +59,7 @@ export interface FabrialsLabels {
   spreadsheet?: Partial<SpreadsheetLabels>;
   table?: Partial<TableLabels>;
   themeSwitcher?: Partial<Record<ThemePreference, ReactNode>>;
+  workspaceShell?: Partial<WorkspaceShellLabels>;
 }
 
 type Locale = NonNullable<Intl.LocalesArgument>;

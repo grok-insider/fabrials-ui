@@ -266,8 +266,7 @@ test("SectionHeader aside: a count of 0 is content (a tag), while false, null an
   assert.match(renderToStaticMarkup(<SectionHeader title="Runs" aside={0} />), /<span class="fui-section-aside">0<\/span>/);
 });
 
-test("BulkActions: used as one piece the markup is the 0.8.0 markup at counts 0, 2 and 0 kept mounted", () => {
-  // Captured from 0.8.0 before the parts were added.
+test("BulkActions: one piece, at counts 0, 2 and 0 kept mounted", () => {
   assert.equal(renderToStaticMarkup(<BulkActions count={0}><b>x</b></BulkActions>), "");
   assert.equal(renderToStaticMarkup(<BulkActions count={2}><b>x</b></BulkActions>), "<div class=\"fui-bulk-actions\" role=\"group\" aria-label=\"Selection actions\"><span role=\"status\">2 selected</span><div class=\"fui-actions\"><b>x</b></div></div>");
   assert.equal(renderToStaticMarkup(<BulkActions count={0} keepMounted><b>x</b></BulkActions>), "<div class=\"fui-bulk-actions\" role=\"group\" aria-label=\"Selection actions\" data-empty=\"true\"><span role=\"status\">0 selected</span><div class=\"fui-actions\" hidden=\"\"><b>x</b></div></div>");
