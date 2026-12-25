@@ -1,4 +1,5 @@
 "use client";
+import { useRef } from "react";
 import { CalendarDays } from "lucide-react";
 import {
   Calendar,
@@ -33,6 +34,7 @@ export function DateRangePicker({
   min?: string;
   required?: boolean;
 }) {
+  const calendar = useRef<HTMLDivElement>(null);
   const reversed = value.to !== "" && value.from > value.to;
   return (
     <div className="flex flex-wrap items-end gap-3">
@@ -65,8 +67,15 @@ export function DateRangePicker({
             </IconButton>
           }
         />
-        <PopoverContent className="w-auto p-0" align="end" aria-label="Calendar">
+        <PopoverContent
+          className="w-auto p-0"
+          align="end"
+          aria-label="Calendar"
+          // On the first day chosen, or on today, and not on the key of the month before.
+          initialFocus={() => calendar.current?.querySelector<HTMLElement>('[data-day][tabindex="0"]') ?? true}
+        >
           <Calendar
+            ref={calendar}
             mode="range"
             selected={{ from: parseISODate(value.from), to: parseISODate(value.to) }}
             onSelect={(range) =>
