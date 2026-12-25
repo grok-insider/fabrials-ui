@@ -1,4 +1,4 @@
-// Tags and states in a real browser: the count shape, icon sizes, the live mark, the line their words share with the text beside
+// Tags, states and keys in a real browser: the count shape, icon sizes, the live mark, the line their words share with the text beside
 // them, a tag that is a button or a link, and the contrast of small words on a tint. Engine-agnostic: assertions read state, geometry
 // and computed colours, never pixels.
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -126,5 +126,21 @@ for (const theme of ["light", "dark"]) {
     await link.hover();
     await link.evaluate((node) => Promise.all(node.getAnimations().map((move) => move.finished)));
     expect(await contrast(link)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test(`a key can be read on every button, at rest and under the pointer, and on the row a palette is on, ${theme}`, async ({ page }) => {
+    await open(page, { story: "tests-feedback--keys", theme });
+    const buttons = page.getByRole("button", { name: "Search" });
+    await expect(buttons).toHaveCount(6);
+    for (const button of await buttons.all()) {
+      const variant = await button.getAttribute("data-variant");
+      expect(await contrast(button.locator(".fui-kbd")), `${variant}`).toBeGreaterThanOrEqual(4.5);
+      await button.hover();
+      await button.evaluate((node) => Promise.all(node.getAnimations().map((move) => move.finished)));
+      expect(await contrast(button.locator(".fui-kbd")), `${variant}, under the pointer`).toBeGreaterThanOrEqual(4.5);
+    }
+    const row = page.locator('.fui-command-item[aria-selected="true"]');
+    await expect(row).toHaveCount(1);
+    expect(await contrast(row.locator(".fui-kbd, .fui-kbd-separator"))).toBeGreaterThanOrEqual(4.5);
   });
 }

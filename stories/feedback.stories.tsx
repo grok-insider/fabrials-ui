@@ -10,6 +10,9 @@ import {
   AvatarFallback,
   Badge,
   Button,
+  Command,
+  CommandItem,
+  CommandList,
   ConfirmActionButton,
   ConfirmDialog,
   ConfirmProvider,
@@ -26,13 +29,13 @@ import {
   SectionHeader,
   StatePanel,
   StatusDot,
-  avatarInitials,
-  badgeVariants,
-  formatBytes,
   Table,
   TableBody,
   TableCell,
   TableRow,
+  avatarInitials,
+  badgeVariants,
+  formatBytes,
   useConfirm,
   useModifierKey,
 } from "@fabrials/ui";
@@ -377,7 +380,7 @@ function KeysPage() {
       </Block>
       <Block title="In a button, a tooltip and a narrow row">
         <div className="catalogue-row">
-          {(["outline", "default", "accent", "destructive"] as const).map((variant) => (
+          {(["outline", "secondary", "ghost", "default", "accent", "destructive"] as const).map((variant) => (
             <Button key={variant} variant={variant}>
               <Search aria-hidden />
               Search
@@ -395,6 +398,20 @@ function KeysPage() {
               </li>
             ))}
           </ul>
+        </Frame>
+      </Block>
+      <Block title="In the row a palette is on">
+        <Frame width={358}>
+          <Command label="Go to">
+            <CommandList>
+              {[["Inbox", "i"], ["Contacts", "c"]].map(([label, key]) => (
+                <CommandItem key={key} value={label}>
+                  {label}
+                  <KbdGroup sequence style={{ marginInlineStart: "auto" }}><Kbd>g</Kbd><Kbd>{key}</Kbd></KbdGroup>
+                </CommandItem>
+              ))}
+            </CommandList>
+          </Command>
         </Frame>
       </Block>
       <Block title="Loading">
@@ -580,6 +597,18 @@ function TagsPage() {
           <Badge render={<button type="button" />} variant="solid" tone="info">New</Badge>
         </div>
       </Block>
+      <Block title="On a tint" description="A pressed tag of each tone, and each tone in a row that is chosen: the words keep their contrast where the tint is deeper.">
+        <div className="catalogue-row" role="group" aria-label="Pressed">
+          {tones.map(({ tone, words }) => <Badge key={tone} render={<button type="button" aria-pressed="true" />} tone={tone}>{words}</Badge>)}
+        </div>
+        <Table aria-label="Accounts">
+          <TableBody>
+            <TableRow data-selected="">
+              {tones.map(({ tone, words }) => <TableCell key={tone}><Badge tone={tone}>{words}</Badge></TableCell>)}
+            </TableRow>
+          </TableBody>
+        </Table>
+      </Block>
       <Block title="Colours that are data" description="--fui-status-color on a state, dotColor or --fui-badge-solid on a tag. The mark takes the colour and the text stays neutral.">
         <div className="catalogue-row">
           {labelTones.map(({ name, tone }) => (
@@ -597,18 +626,6 @@ function TagsPage() {
           <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: "var(--fui-space-2)", minWidth: 0 }}>
             <li style={{ display: "flex", gap: "var(--fui-space-2)", minWidth: 0 }}>
               <span style={{ flex: "none" }}>Home</span>
-      <Block title="On a tint" description="A pressed tag of each tone, and each tone in a row that is chosen: the words keep their contrast where the tint is deeper.">
-        <div className="catalogue-row" role="group" aria-label="Pressed">
-          {tones.map(({ tone, words }) => <Badge key={tone} render={<button type="button" aria-pressed="true" />} tone={tone}>{words}</Badge>)}
-        </div>
-        <Table aria-label="Accounts">
-          <TableBody>
-            <TableRow data-selected="">
-              {tones.map(({ tone, words }) => <TableCell key={tone}><Badge tone={tone}>{words}</Badge></TableCell>)}
-            </TableRow>
-          </TableBody>
-        </Table>
-      </Block>
               <Badge truncate variant="outline">A very long address label that must not push the row wider</Badge>
             </li>
             <li style={{ display: "flex", gap: "var(--fui-space-2)", minWidth: 0 }}>
