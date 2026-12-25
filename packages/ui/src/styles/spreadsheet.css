@@ -71,8 +71,10 @@
     overscroll-behavior-x: contain;
     outline: none;
   }
+  /* Moved by nothing: without it, Firefox leaves out the lines between the rows while the page stands at some fractions of a pixel. */
   .fui-spreadsheet-canvas {
     position: relative;
+    translate: 0;
   }
   .fui-spreadsheet-head {
     position: sticky;

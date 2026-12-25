@@ -1,5 +1,6 @@
 // The spreadsheet in a real browser: one tab stop, the arrows, the corners, merged cells, copying, tabs and files.
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { painted } from "./pixels";
 
 const open = async (page: Page, story = "sheets") => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -74,6 +75,25 @@ test("the address ends over the row numbers, what the cell holds, the cells and 
   expect(address!.right).toBeCloseTo(number!.right, 0);
   for (const other of [contents, tab]) expect(other!.left).toBeCloseTo(cell!.left, 0);
   expect(number!.middle).toBeCloseTo(cell!.middle, 1);
+});
+
+test("Firefox draws the lines between the rows wherever the page stands", async ({ playwright, baseURL }) => {
+  const firefox = await playwright.firefox.launch();
+  const page = await firefox.newPage({ baseURL });
+  await open(page);
+  const grid = page.getByRole("grid", { name: "Usage export, Usage" });
+  await sheetOf(page, grid).evaluate((node) => (node.style.marginBlockStart = "0.35px"));
+  // Down the space before the numbers of a column, over four rows.
+  const { left, top } = await box(grid.getByRole("gridcell", { name: "8,819" }));
+  const points = Array.from({ length: 4 * 28 }, (_, down) => ({ x: left + 2, y: Math.ceil(top) + down }));
+  const lines: number[] = [];
+  for (const part of [0.5, 0.6, 0.7, 0.8, 0.9]) {
+    await page.evaluate((y) => scrollTo(0, y), part);
+    const colours = await painted(page, points);
+    lines.push(colours.filter((colour) => colour !== colours[14]).length);
+  }
+  await firefox.close();
+  expect(lines).toEqual([4, 4, 4, 4, 4]);
 });
 
 test("merged cells: drawn on both sides of a frozen edge, still there when their first row has gone, and one to click", async ({ page }) => {
