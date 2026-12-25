@@ -47,9 +47,11 @@ const BOOK: Workbook = {
   ],
 };
 
-// A title over every column and past the frozen one, a name that lasts six rows, a column the file hides, and a cut.
+// A title over every column and past the frozen one, a name that lasts six rows, a column the file hides, and a cut. It opens on the
+// last of its sheets, which are more than fit under it.
 const PLAN: Workbook = {
   sheets: [
+    ...Array.from({ length: 9 }, (_, index) => ({ name: `Week ${31 + index}`, rows: [["Archived."]] })),
     {
       name: "Rounds",
       frozen: { rows: 2, columns: 1 },
@@ -88,9 +90,9 @@ function SheetsPage() {
       <Block title="A workbook" description="Click a cell or use the arrows; Ctrl+Home and Ctrl+End go to the corners, Ctrl+C copies the cell.">
         <Spreadsheet workbook={BOOK} aria-label="Usage export" height={360} locale="en-GB" />
       </Block>
-      <Block title="What a file brings" description="Merged cells that cross the frozen edge, a hidden column, an error, and a sheet that was cut. The second one reads from right to left.">
+      <Block title="What a file brings" description="Merged cells that cross the frozen edge, a hidden column, an error, a sheet that was cut, and more sheets than fit. The second one reads from right to left.">
         <div style={{ display: "grid", alignItems: "start", gap: "var(--fui-space-4)", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))" }}>
-          <Spreadsheet workbook={PLAN} aria-label="Plan" height={240} locale="en-GB" />
+          <Spreadsheet workbook={PLAN} aria-label="Plan" defaultSheet={PLAN.sheets.length - 1} height={240} locale="en-GB" />
           <Frame dir="rtl">
             <Spreadsheet workbook={ARABIC} aria-label="تصدير" height={240} locale="ar-EG" labels={{ sheets: "الأوراق" }} />
           </Frame>

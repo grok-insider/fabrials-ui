@@ -73,7 +73,7 @@ const SERIES = [
   { id: "p95", label: "P95", color: "var(--brand)", pattern: "line" },
 ] as const;
 
-/** A legend a host works as a chart works its own: a press leaves one series alone, and a press with a modifier key takes one off. */
+/** A legend a host works as a chart works its own: a press shows one series by itself, and a press with a modifier key takes one off. */
 function ToggleableLegend() {
   const [hidden, setHidden] = useState<readonly string[]>(["errors"]);
   const others = (id: string) => SERIES.filter((one) => one.id !== id).map((one) => one.id);

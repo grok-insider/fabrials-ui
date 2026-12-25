@@ -1,5 +1,6 @@
 // The spreadsheet in a real browser: one tab stop, the arrows, the corners, merged cells, copying, tabs and files.
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { painted } from "./pixels";
 
 const open = async (page: Page, story = "sheets") => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -61,18 +62,38 @@ test("a click chooses a cell; Ctrl+C copies its text", async ({ page, context })
   await expect(page.getByText("C3 copied")).toHaveCount(0);
 });
 
-test("the address ends over the row numbers, and what the cell holds, the cells and the tabs start on one line", async ({ page }) => {
+test("the address ends over the row numbers, what the cell holds, the cells and the tabs start on one line, and a number is on the line of its row", async ({ page }) => {
   await open(page);
   const words = (selector: string) =>
     page.locator(".fui-spreadsheet").first().locator(selector).first().evaluate((node) => {
       const range = document.createRange();
       range.selectNodeContents(node);
-      const { left, right } = range.getBoundingClientRect();
-      return { left, right };
+      const { left, right, top, bottom } = range.getBoundingClientRect();
+      return { left, right, middle: (top + bottom) / 2 };
     });
   const [address, contents, number, cell, tab] = await Promise.all([".fui-spreadsheet-address", ".fui-spreadsheet-contents", ".fui-spreadsheet-rowheader", '.fui-spreadsheet-cell[data-kind="text"]', ".fui-tab"].map(words));
   expect(address!.right).toBeCloseTo(number!.right, 0);
   for (const other of [contents, tab]) expect(other!.left).toBeCloseTo(cell!.left, 0);
+  expect(number!.middle).toBeCloseTo(cell!.middle, 1);
+});
+
+test("Firefox draws the lines between the rows wherever the page stands", async ({ playwright, baseURL }) => {
+  const firefox = await playwright.firefox.launch();
+  const page = await firefox.newPage({ baseURL });
+  await open(page);
+  const grid = page.getByRole("grid", { name: "Usage export, Usage" });
+  await sheetOf(page, grid).evaluate((node) => (node.style.marginBlockStart = "0.35px"));
+  // Down the space before the numbers of a column, over four rows.
+  const { left, top } = await box(grid.getByRole("gridcell", { name: "8,819" }));
+  const points = Array.from({ length: 4 * 28 }, (_, down) => ({ x: left + 2, y: Math.ceil(top) + down }));
+  const lines: number[] = [];
+  for (const part of [0.5, 0.6, 0.7, 0.8, 0.9]) {
+    await page.evaluate((y) => scrollTo(0, y), part);
+    const colours = await painted(page, points);
+    lines.push(colours.filter((colour) => colour !== colours[14]).length);
+  }
+  await firefox.close();
+  expect(lines).toEqual([4, 4, 4, 4, 4]);
 });
 
 test("merged cells: drawn on both sides of a frozen edge, still there when their first row has gone, and one to click", async ({ page }) => {
@@ -168,6 +189,27 @@ test("sheet tabs: a click or the arrows change the sheet; an empty sheet says so
   await page.keyboard.press("ArrowRight");
   await expect(tabs.getByRole("tab", { name: "Empty" })).toBeFocused();
   await expect(page.getByText("This sheet is empty.")).toBeVisible();
+});
+
+test("the tab of the sheet on show is in view from the start, however many there are before it", async ({ page }) => {
+  await open(page);
+  const plan = sheetOf(page, page.getByRole("grid", { name: "Plan, Rounds" }));
+  const strip = plan.locator(".fui-tabs-strip");
+  expect(await strip.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeGreaterThan(100);
+  await expect.poll(async () => (await box(strip)).right - (await box(plan.getByRole("tab", { name: "Rounds" }))).right).toBeGreaterThanOrEqual(0);
+});
+
+test("the sheet grows with the reader's text, so that no number or word is cut", async ({ page }) => {
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = "200%")));
+  await open(page);
+  const cut = await page.locator(".fui-spreadsheet :is([role=rowheader], [role=columnheader], [role=gridcell])").evaluateAll((parts) =>
+    parts.filter((part) => part.scrollWidth > part.clientWidth || part.scrollHeight > part.clientHeight).map((part) => part.textContent),
+  );
+  expect(cut).toEqual([]);
+  const grid = page.getByRole("grid", { name: "Usage export, Usage" });
+  await grid.focus();
+  await page.keyboard.press("ControlOrMeta+End");
+  await expect(grid.locator("[aria-selected=true]")).toBeInViewport({ ratio: 1 });
 });
 
 test("files: an .xlsx opens in the browser; an old .xls is refused with the reason", async ({ page }) => {

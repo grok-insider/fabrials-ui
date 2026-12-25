@@ -303,17 +303,19 @@ test.describe("a toolbar on a phone keeps its targets at 44 px", () => {
       const touch = bars.find((bar) => bar.label === "Message actions, touch")!;
       expect(touch.height).toBe(44);
       expect(touch.boxes.filter(([width]) => width === 44).length).toBe(3);
-      // Outside a toolbar a button's 44 px grow with the text.
-      const outside = await page.evaluate(() => {
-        const button = document.createElement("button");
-        button.className = "fui-button";
-        button.dataset.size = "icon";
-        document.body.append(button);
-        const box = button.getBoundingClientRect();
-        button.remove();
-        return [Math.round(box.width), Math.round(box.height)];
-      });
-      expect(outside).toEqual([44 * (scale / 100), 44 * (scale / 100)]);
+      expect(bars.find((bar) => bar.label === "Tools")!.boxes, "a vertical bar").toEqual([[44, 44], [44, 44]]);
+      // Outside a toolbar a button's 44 px grow with the text, and a parent that stretches its items leaves the square as it is.
+      const outside = await page.evaluate(() =>
+        ["", "display: grid; inline-size: 300px", "display: flex; block-size: 200px"].map((parent) => {
+          const box = document.body.appendChild(document.createElement("div"));
+          box.style.cssText = parent;
+          box.innerHTML = '<button class="fui-button" data-size="icon"></button>';
+          const { width, height } = box.firstElementChild!.getBoundingClientRect();
+          box.remove();
+          return [Math.round(width), Math.round(height)];
+        }),
+      );
+      expect(outside).toEqual(Array(3).fill([44 * (scale / 100), 44 * (scale / 100)]));
     });
   }
 });
