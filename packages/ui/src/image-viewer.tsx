@@ -1,6 +1,5 @@
 "use client";
-// From X Tracker's lightbox: real size and back, looking around, a swipe or the arrows to the neighbours and a strip of them. It is
-// always dark: it carries the dark theme's tokens, so every control reads on the stage in both themes.
+// Always dark: it carries the dark theme's tokens, so every control reads on the stage in both themes.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";

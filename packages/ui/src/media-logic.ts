@@ -1,5 +1,5 @@
-// What the players, the gallery and the viewer decide, apart from the DOM so each rule can be tested. From X Tracker's player, where the
-// rules ran in production first. The arithmetic of zooming is in `zoom-logic.ts`.
+// What the players, the gallery and the viewer decide, apart from the DOM so each rule can be tested. The arithmetic of zooming is in
+// `zoom-logic.ts`.
 
 import { formatDuration } from "./format";
 import { clamp } from "./zoom-logic";

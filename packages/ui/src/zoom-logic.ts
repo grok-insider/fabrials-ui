@@ -1,5 +1,5 @@
 // The arithmetic of zooming and moving a picture or a drawing, apart from the DOM so each rule can be tested. `ImageViewer` and
-// `ZoomPan` share it. From X Tracker's viewer, where the rules ran in production first.
+// `ZoomPan` share it.
 
 export type ZoomRange = { min: number; max: number };
 

@@ -1,6 +1,6 @@
 "use client";
-// From Radiant's LightboxProvider. The link between `ImageViewerProvider` and what opens its viewer (`ZoomableImage`, `MediaGrid
-// openWith="viewer"`, a host through `useImageViewer`), apart from the viewer, which none of them has to load to be on the page.
+// The link between `ImageViewerProvider` and what opens its viewer (`ZoomableImage`, `MediaGrid openWith="viewer"`, a host through
+// `useImageViewer`), apart from the viewer, which none of them has to load to be on the page.
 
 import { createContext, useContext, useMemo } from "react";
 import type { ViewerItem } from "./image-viewer";

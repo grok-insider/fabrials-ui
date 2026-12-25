@@ -113,12 +113,9 @@ test("a picture that opens the viewer is a button with a name; outside a provide
   assert.match(renderToStaticMarkup(<Image src="a.png" alt="A pier" onPress={() => undefined} pressLabel="Open the pier" />), /aria-label="Open the pier"/);
 });
 
-test("the viewer clears the safe areas with max(), so nothing moves where the inset is zero", () => {
+test("the viewer keeps clear of the edges of the glass, on the same sides whichever way the text runs", () => {
   const viewer = declared(styles, ".fui-viewer");
-  assert.equal(viewer["padding-block-start"], "max(0px, env(safe-area-inset-top, 0px))");
-  assert.equal(viewer["padding-block-end"], "max(0px, env(safe-area-inset-bottom, 0px))");
-  assert.equal(viewer["padding-inline-start"], "max(0px, env(safe-area-inset-left, 0px))");
-  assert.equal(viewer["padding-inline-end"], "max(0px, env(safe-area-inset-right, 0px))");
+  assert.equal(viewer.padding, ["top", "right", "bottom", "left"].map((edge) => `env(safe-area-inset-${edge}, 0px)`).join(" "));
 });
 
 test("a drag down and a caption on focus are rules of the stylesheet, and motion answers only where it may", () => {

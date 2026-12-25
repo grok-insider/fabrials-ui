@@ -1,5 +1,4 @@
 "use client";
-// `Image` and `MediaGrid` are from X Tracker's media-image and post mosaic; `AspectRatio` has shadcn's name.
 
 import { useCallback, useContext, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { ImageOff } from "lucide-react";

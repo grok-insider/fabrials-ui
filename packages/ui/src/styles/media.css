@@ -62,7 +62,7 @@
   .fui-media-footer {
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
-    line-height: var(--fui-leading-xs, 1.5);
+    line-height: var(--fui-leading-xs);
   }
   @media (pointer: coarse) {
     .fui-image-action {
@@ -189,7 +189,7 @@
     background: var(--fui-media-scrim-strong);
     color: var(--fui-media-ink);
     font-size: var(--fui-text-xs);
-    line-height: var(--fui-leading-xs, 1.5);
+    line-height: var(--fui-leading-xs);
     text-align: start;
     clip-path: inset(50%);
   }
@@ -261,10 +261,8 @@
     color: var(--foreground);
     color-scheme: dark;
     outline: none;
-    padding-block-start: max(0px, env(safe-area-inset-top, 0px));
-    padding-block-end: max(0px, env(safe-area-inset-bottom, 0px));
-    padding-inline-start: max(0px, env(safe-area-inset-left, 0px));
-    padding-inline-end: max(0px, env(safe-area-inset-right, 0px));
+    /* The edges of the glass, not of the text. */
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   }
   .fui-viewer-bar {
     display: flex;
@@ -412,7 +410,7 @@
   }
   .fui-viewer-caption,
   .fui-viewer-credit {
-    max-inline-size: var(--fui-content-narrow, 42rem);
+    max-inline-size: var(--fui-content-narrow);
     margin-block: 0;
     margin-inline: auto;
     padding: var(--fui-space-2) var(--fui-space-4) 0;
@@ -777,7 +775,7 @@
     inline-size: 100%;
     opacity: 0;
     cursor: pointer;
-    font-size: 1rem;
+    font-size: var(--fui-text-md);
   }
   .fui-player-speed:has(:focus-visible) {
     outline: 2px solid var(--fui-focus);
