@@ -16,8 +16,8 @@ export type CopyStatusProps = Omit<ComponentProps<"span">, "children"> & {
   status: CopyState;
   labels: CopyStatusLabels;
   /**
-   * `status` names the region (a panel or a page says what happened there); `polite` is the plain `aria-live` span a key
-   * that is itself a button carries, so a panel keeps one named region of its own.
+   * `status` names the region (a panel or a page says what happened there); `polite` is the plain `aria-live` span beside a key
+   * on its own, so a panel keeps one named region.
    */
   live?: "status" | "polite";
   /**

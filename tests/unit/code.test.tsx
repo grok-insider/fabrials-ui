@@ -64,7 +64,7 @@ test("the copy key of code keeps its name, and a refusal says how to copy by han
   assert.match(panel, /<span class="fui-copy-key"><span role="status" class="fui-sr-only"><\/span><button[^>]*aria-label="Copiar"[^>]*>/);
   // With no head the key follows the code, so the code is reached first.
   assert.match(renderToStaticMarkup(<CodePanel bare code="x" />), /<\/pre><span class="fui-copy-key">/);
-  assert.equal(declared(uiStyles, '.fui-copy-key[data-state="failed"] > .fui-button').color, "var(--fui-danger-ink)");
+  assert.equal(declared(uiStyles, ".fui-copy-button[data-failed]").color, "var(--fui-danger-ink)");
   assert.equal(declared(uiStyles, ".fui-copy-key-failure").color, "var(--foreground)");
 });
 

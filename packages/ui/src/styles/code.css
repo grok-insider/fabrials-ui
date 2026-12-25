@@ -180,9 +180,6 @@
       --fui-button-fg: var(--foreground);
     }
   }
-  .fui-copy-key[data-state="failed"] > .fui-button {
-    color: var(--fui-danger-ink);
-  }
   /* With no head the key stands at the right of the first line, where lines end in any page, over a strip as tall as the line: what scrolls
      passes under it. The words of a failure ask to select the code, so they go below it and cover nothing. */
   .fui-code-panel[data-bare] > .fui-copy-key > .fui-button,
