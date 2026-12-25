@@ -36,6 +36,7 @@ test("the marks of the axis are round, take in 0 and every value, and are whole 
   assert.deepEqual(ticks([-3, -7]), [-8, -6, -4, -2, 0]);
   assert.deepEqual(ticks([1, 2, 3]), [0, 1, 2, 3]);
   assert.deepEqual(ticks([5]), [0, 2, 4, 6]);
+  assert.deepEqual(ticks([10]), [0, 5, 10]);
   assert.deepEqual(ticks([0.0002, 0.00075]), [0, 0.0002, 0.0004, 0.0006, 0.0008]);
   assert.deepEqual(ticks([0.7]), [0, 0.2, 0.4, 0.6, 0.8]);
   assert.deepEqual(ticks([1.2e12]), [0, 5e11, 1e12, 1.5e12]);
