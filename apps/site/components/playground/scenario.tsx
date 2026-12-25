@@ -14,12 +14,12 @@ const demos: Record<string, ComponentType<{ playground: true }>> = {
   "agent-workbench": dynamic(() => import("./showcase-demos").then((module) => module.AgentWorkbenchDemo)),
   "instrument-lab": dynamic(() => import("./showcase-demos").then((module) => module.InstrumentLabDemo)),
   comparison: dynamic(() => import("@/components/coffee-demo").then((module) => module.CoffeeDemo)),
-  explorer: dynamic(() => import("@/components/demos").then((module) => module.ExplorerDemo)),
-  reservation: dynamic(() => import("@/components/demos").then((module) => module.BookingDemo)),
+  explorer: dynamic(() => import("./explorer").then((module) => module.ExplorerDemo)),
+  reservation: dynamic(() => import("./reservation").then((module) => module.BookingDemo)),
   console: () => <MCPDashboard defaultEndpoint="/api/demo/mcp" />,
-  travel: dynamic(() => import("@/components/workflow-examples").then((module) => module.TravelExample)),
-  support: dynamic(() => import("@/components/workflow-examples").then((module) => module.SupportExample)),
-  onboarding: dynamic(() => import("@/components/workflow-examples").then((module) => module.OnboardingExample)),
+  travel: dynamic(() => import("./travel").then((module) => module.TravelExample)),
+  support: dynamic(() => import("./support").then((module) => module.SupportExample)),
+  onboarding: dynamic(() => import("./onboarding").then((module) => module.OnboardingExample)),
 };
 
 /** A scenario of the playground, and the button that starts it again from nothing. */

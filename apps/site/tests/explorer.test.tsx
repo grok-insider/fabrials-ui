@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ExplorerDemo } from "@/components/demos";
+import { ExplorerDemo } from "@/components/playground/explorer";
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();

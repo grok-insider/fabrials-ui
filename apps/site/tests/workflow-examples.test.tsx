@@ -2,11 +2,9 @@
 import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  TravelExample,
-  SupportExample,
-  OnboardingExample,
-} from "@/components/workflow-examples";
+import { OnboardingExample } from "@/components/playground/onboarding";
+import { SupportExample } from "@/components/playground/support";
+import { TravelExample } from "@/components/playground/travel";
 afterEach(cleanup);
 it("filters stays by budget and creates a local shortlist", async () => {
   const u = userEvent.setup();
