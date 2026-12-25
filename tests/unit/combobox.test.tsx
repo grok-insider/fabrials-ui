@@ -53,7 +53,7 @@ test("the field is an input group: the input takes the props, the box takes the 
   const trigger = tag(html, /<button [^>]*data-slot="combobox-trigger"[^>]*>/);
   assert.match(trigger, /aria-label="Show options"/);
   assert.match(trigger, /type="button"/);
-  assert.match(trigger, /class="fui-combobox-key"/);
+  assert.match(trigger, /class="fui-button fui-combobox-key"/);
   // The clear key is opt-in, and there is nothing to clear yet.
   assert.doesNotMatch(html, /combobox-clear/);
   // The input comes first, then the keys: the box reads input, clear, trigger.
@@ -69,7 +69,7 @@ test("showClear adds the clear key while there is a value; both keys take their 
   const clear = tag(html, /<button [^>]*data-slot="combobox-clear"[^>]*>/);
   assert.match(clear, /aria-label="Vaciar"/);
   assert.match(clear, /disabled=""/);
-  assert.match(clear, /class="fui-combobox-key"/);
+  assert.match(clear, /class="fui-button fui-combobox-key"/);
   const trigger = tag(html, /<button [^>]*data-slot="combobox-trigger"[^>]*>/);
   assert.match(trigger, /aria-label="Ver opciones"/);
   assert.match(trigger, /disabled=""/);
@@ -128,9 +128,11 @@ test("several values are chips in the same box, each with a named key that remov
   const input = tag(html, /<input [^>]*data-slot="combobox-chips-input"[^>]*>/);
   assert.match(input, /class="fui-input fui-input-group-control fui-combobox-chips-input"/);
   assert.ok(html.lastIndexOf("combobox-chip-remove") < html.indexOf("combobox-chips-input"));
+  // The key that opens the list is the box's own, beside the chips and not one of them.
+  assert.match(html, /<\/div><button [^>]*aria-label="Show options"[^>]*data-slot="combobox-trigger"|<\/div><button [^>]*data-slot="combobox-trigger"[^>]*aria-label="Show options"/);
   const quiet = renderToStaticMarkup(
     <ComboboxRoot multiple items={ITEMS} defaultValue={["North"]}>
-      <ComboboxChips>
+      <ComboboxChips showTrigger={false}>
         <ComboboxChip showRemove={false}>North</ComboboxChip>
       </ComboboxChips>
     </ComboboxRoot>,
@@ -167,7 +169,7 @@ test("the list is a portal: closed, nothing of it is in the server markup", () =
   assert.doesNotMatch(html, /fui-menu|role="listbox"|role="option"|No matches/);
 });
 
-test("Combobox is the root under shadcn's name and still carries the dotted parts of earlier releases", () => {
+test("Combobox is the root under shadcn's name and still carries the dotted parts", () => {
   const flat = renderToStaticMarkup(
     <Combobox items={ITEMS} defaultValue="South">
       <ComboboxInput />
@@ -181,7 +183,7 @@ test("Combobox is the root under shadcn's name and still carries the dotted part
   const ids = (html: string) => html.replace(/_r_\w+_/g, "id");
   assert.equal(ids(flat), ids(root));
   assert.match(flat, /value="South"/);
-  // 0.11's object: every Base UI part, with the five that carried a class.
+  // Every Base UI part, with the five that carry a class.
   for (const name of Object.keys(BaseCombobox)) assert.ok(name in Combobox, `Combobox.${name} is gone`);
   assert.equal(Combobox.Root, BaseCombobox.Root);
   assert.equal(Combobox.Portal, BaseCombobox.Portal);
@@ -215,22 +217,18 @@ test("the package exports every name of shadcn's combobox, so a shim covers it",
   assert.equal(ComboboxValue, BaseCombobox.Value);
 });
 
-test("the keys are quiet squares with a 44 px reach on touch, and nothing is a fill alone in forced colors", () => {
-  const key = declared(styles, ".fui-combobox-key");
-  assert.equal(key["inline-size"], "1.75rem");
-  assert.equal(key["block-size"], "1.75rem");
-  assert.equal(key["border-radius"], "var(--fui-radius-sm)");
-  assert.equal(key.background, "transparent");
-  assert.equal(declared(styles, ".fui-combobox-chip-remove")["inline-size"], "1.125rem");
-  // 1.75rem + 2 × 0.5rem and 1.125rem + 2 × 0.8125rem are both 2.75rem.
-  assert.equal(declared(styles, ".fui-combobox-key::before", "(pointer: coarse)").inset, "-0.5rem");
-  assert.equal(declared(styles, ".fui-combobox-chip-remove::before", "(pointer: coarse)").inset, "-0.8125rem");
-  assert.equal(declared(styles, ".fui-combobox-key:not(:disabled):hover", "(hover: hover)").background, "var(--fui-fill)");
+test("the keys are the library's own small keys, a chip is a FilterChip's twin, and nothing is a fill alone in forced colors", () => {
+  // Size, fill and reach come from the button; the combobox places the key and quiets its ink.
+  assert.deepEqual(Object.keys(declared(styles, ".fui-combobox-key")).sort(), ["color", "flex", "margin-inline-end"]);
+  for (const part of ["", "-remove"])
+    for (const { selectors, at } of styleRules(styles).filter((rule) => rule.selectors.includes(`.fui-filter-chip${part}`)))
+      assert.ok(selectors.includes(`.fui-combobox-chip${part}`), `.fui-filter-chip${part} is drawn apart, ${at}`);
+  assert.equal(declared(styles, ".fui-combobox-chip-remove::before", "(max-width: 767px), (pointer: coarse)").inset, "calc((100% - 2.75rem) / 2)");
   for (const { selectors, at, declarations } of own)
-    if (String(selectors).includes(":hover") && !at.includes("@media (hover: hover)")) assert.doesNotMatch(String(declarations), /background/, `${selectors} fills where nothing hovers`);
+    if (String(selectors).includes(":hover") && !/hover: hover|forced-colors/.test(String(at))) assert.fail(`${selectors} answers a hover where nothing hovers: ${declarations}`);
   for (const marked of [".fui-combobox-item[data-highlighted]", ".fui-combobox-chip:is([data-highlighted], :focus-visible)"])
     assert.equal(declared(styles, marked, "(forced-colors: active)").outline, "2px solid Highlight", marked);
-  assert.equal(declared(styles, ".fui-combobox-field .fui-combobox-chip", "(forced-colors: active)").border, "1px solid CanvasText");
+  assert.equal(declared(styles, ".fui-combobox-chip", "(forced-colors: active)").border, "1px solid");
 });
 
 test("the chips box grows by wrapping, its input keeps room to type, and the empty line only takes space when it speaks", () => {
@@ -240,6 +238,7 @@ test("the chips box grows by wrapping, its input keeps room to type, and the emp
   const input = declared(styles, ".fui-input.fui-combobox-chips-input");
   assert.equal(input.flex, "1 1 4rem");
   assert.equal(input["min-inline-size"], "4rem");
+  assert.deepEqual(declared(styles, ".fui-input.fui-combobox-chips-input:not([placeholder])", "(field-sizing: content)"), { "field-sizing": "content", "flex-basis": "auto", "min-inline-size": "1.5rem" });
   assert.equal(declared(styles, ".fui-combobox-chip:is([data-highlighted], :focus-visible)").outline, "2px solid var(--fui-focus)");
   const empty = declared(styles, ".fui-combobox-empty:not(:empty)");
   assert.equal(empty.padding, "var(--fui-space-1-5) var(--fui-space-2)");

@@ -1,21 +1,10 @@
-// The flat combobox parts in a real browser (0.12): the references of the bench, then the keyboard, the keys of the field,
+// The flat combobox parts in a real browser: the references of the bench, then the keyboard, the keys of the field,
 // where the list opens, right to left and forced colors. Assertions read state and geometry, never pixels.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { audit, references } from "./references";
 
 const story = (name: string, theme = "light") => `/iframe.html?id=tests-combobox--${name}&viewMode=story&globals=theme:${theme}`;
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
 
 async function open(page: Page, name = "parts", theme = "light", width = 1440) {
   await page.setViewportSize({ width, height: 960 });
@@ -24,18 +13,7 @@ async function open(page: Page, name = "parts", theme = "light", width = 1440) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`combobox ${theme} ${width}`, async ({ page }) => {
-      await open(page, "parts", theme, width);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`combobox-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("combobox", "tests-combobox--parts", { ready: "#storybook-root h1" });
 
 for (const [name, theme, width] of [
   ["open", "light", 1440],
@@ -237,7 +215,9 @@ test("the list of a multiple combobox opens under the whole box of chips, and th
   const input = field(page, "Tags, more than a line");
   const group = page.locator(".fui-combobox-field").filter({ has: input });
   expect((await box(group)).height).toBeGreaterThan(60);
-  expect(await group.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  // What is in the box stays in it: only the reach of a key goes past its edge.
+  const edge = await group.evaluate((node) => node.getBoundingClientRect().right);
+  for (const part of await group.locator(".fui-combobox-chip, input, button").all()) expect(await part.evaluate((node) => node.getBoundingClientRect().right)).toBeLessThanOrEqual(edge);
   await input.click();
   await expect(page.getByRole("listbox")).toBeVisible();
   const anchor = await box(group);
@@ -359,7 +339,7 @@ test("on touch the keys of the field and of a chip reach 44 px without growing",
       return { own: own.width, target: own.width - parseFloat(before.left) - parseFloat(before.right) };
     });
   const chipKey = await reach(remove);
-  expect(chipKey.own).toBeLessThanOrEqual(20);
+  expect(chipKey.own).toBeLessThanOrEqual(24);
   expect(chipKey.target).toBeGreaterThanOrEqual(44);
   const fieldKey = await reach(page.locator(".fui-combobox-field").filter({ has: field(page, "Workspace") }).getByRole("button", { name: "Show options" }));
   expect(fieldKey.target).toBeGreaterThanOrEqual(44);
