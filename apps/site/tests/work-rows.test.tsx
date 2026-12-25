@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { Announcer, LabelsProvider } from "@fabrials/ui";
+import { Announcer, LabelsProvider, Loading } from "@fabrials/ui";
 import { AgentThinking, GenerationFrame, ReasoningDisclosure, SearchStepsDisclosure, TaskList, ToolCall } from "@fabrials/ai-ui";
 
 beforeEach(() => void vi.useFakeTimers());
@@ -171,6 +171,24 @@ test("an answer that was over before it was shown says nothing", async () => {
   await wait(100);
   stop();
   expect(heard).toEqual([]);
+});
+
+test("a skeleton says nothing, and what it stood for is said once it is there", async () => {
+  const page = (loading: boolean) => (
+    <Announcer>
+      <Loading when={loading}>
+        <ToolCall name="run" state="running" />
+      </Loading>
+    </Announcer>
+  );
+  const { heard, stop } = listen();
+  const { rerender } = render(page(true));
+  await wait(100);
+  expect(heard).toEqual(["Loading"]);
+  rerender(page(false));
+  await wait(100);
+  stop();
+  expect(heard).toEqual(["Loading", "Running run"]);
 });
 
 test("a picture that fails is one alert with its reason, and its light goes out only if it was seen working", async () => {
