@@ -29,7 +29,7 @@ import {
   type SomeOf,
   type SynchronizedAccountsLabels,
 } from "./accounts-labels";
-import { Fact, levelUnder, useNow, useWords } from "./accounts-parts";
+import { Fact, levelUnder, shortId, useNow, useWords } from "./accounts-parts";
 import { ObservationStatus, ProviderCard } from "./providers";
 
 /** How long a reading of another machine is taken for the present one. */
@@ -80,9 +80,9 @@ export function SynchronizedAccounts({
           <ProviderCard {...reader} headingLevel={providerHeadingLevel} key={`${device}:${source}`} labels={text.provider} provider={output}>
             {local_usage && <LocalHistory headingLevel={levelUnder(headingLevel)} locale={locale} text={text} usage={local_usage} />}
             <CardCaption>
-              <span className="fb-origin">
+              <span className="fb-cluster">
                 <span>{source}</span>
-                <span title={device}>{text.installation(device.slice(0, 8))}</span>
+                <span title={device}>{text.installation(shortId(device))}</span>
                 {includeLinked && (
                   <StatusDot
                     hollow={!linked_account_id}

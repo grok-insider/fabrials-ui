@@ -17,7 +17,6 @@ import {
   Meter,
   NativeCheckbox,
   StatusDot,
-  formatCount,
   formatMoney,
   useLocale,
 } from "@fabrials/ui";
@@ -38,7 +37,7 @@ import {
   type RoutingPolicyFormLabels,
   type SomeOf,
 } from "./accounts-labels";
-import { Fact, Moment, Notice, Upcoming, sentence, useNow, useWords, type Reader } from "./accounts-parts";
+import { Fact, Moment, Notice, Upcoming, amountOf, sentence, useNow, useWords, type Reader } from "./accounts-parts";
 import { ProviderIcon } from "./provider-icon";
 import { resetExpirySummary, soonestExpiry, validTimestamp } from "./reset-expiry";
 import { classes } from "./shared";
@@ -131,9 +130,8 @@ export function ProviderReadings({ provider, text, ...reader }: Reader & { provi
 /** A limit: the bar, then when it comes back at the start and the amounts at the end. Without the limit there is no bar to draw. */
 function Limit({ line, text, ...reader }: Reader & { line: Progress; text: ProviderCardLabels }) {
   const { format } = line;
-  const amount = (value: number, unit = "") =>
-    format.kind === "dollars" ? formatMoney(value, { locale: reader.locale }) : text.count(formatCount(Math.round(value), reader.locale), unit);
   const unit = format.kind === "count" ? format.suffix : "";
+  const amount = (value: number, suffix = "") => text.count(amountOf(value, format, reader.locale), suffix);
   // What is not a number reaches here as `null`, whatever the contract says.
   const used = Number.isFinite(line.used) ? line.used : null;
   const max = line.limit > 0 ? line.limit : format.kind === "percent" ? 100 : null;
@@ -259,7 +257,7 @@ export function ObservationStatus({
   const dated = validTimestamp(observation.observedAtMs);
   if (!stale && !dated && !observation.error) return null;
   return (
-    <div {...props} className={classes("fb-observation-status", className)}>
+    <div {...props} className={classes("fb-cluster", className)}>
       {stale && <StatusDot label={text.stale} tone="warning" />}
       {dated && (
         <span>{sentence(text.updated, <Moment locale={locale} now={now} timeZone={timeZone} value={observation.observedAtMs} />)}</span>

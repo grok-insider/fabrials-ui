@@ -295,19 +295,23 @@ export const synchronizedConsumptionLabels: SynchronizedConsumptionLabels = {
 
 export type PrivateHistoryLabels = {
   title: string;
+  /** What the piece is called when it has no title. */
   region: string;
   loading: string;
   emptyTitle: string;
   emptyDescription: string;
+  /** Reads the first page again, after a failure. */
+  retry: string;
   loadOlder: string;
   loadingOlder: string;
-  /** The word before the installation's identifier: "machine 4f2a….", after the kind of reading. */
+  /** Before the first letters of an installation's identifier. */
   machine: string;
   kinds: { quota: string; history: string; request: string };
   quotaPercent: (label: string, percent: string) => string;
+  /** A limit and what it reads: "Weekly limit: 42%". */
+  quotaLine: (label: string, value: string) => string;
   quotaOf: (used: string, limit: string) => string;
   quotaNotReported: string;
-  quotaLine: (label: string, value: string) => string;
   historyLine: (label: string, amount: string, resets: string | null) => string;
   requestLine: (model: string, input: string, output: string) => string;
   unknownModel: string;
@@ -318,19 +322,18 @@ export const privateHistoryLabels: PrivateHistoryLabels = {
   region: "Private history",
   loading: "Loading private history…",
   emptyTitle: "No synchronized observations yet",
-  emptyDescription:
-    "Observations appear after a Spanreed installation shares quota or requests with this relay.",
+  emptyDescription: "Observations appear after a Spanreed installation shares quota or requests with this relay.",
+  retry: "Try again",
   loadOlder: "Load older observations",
   loadingOlder: "Loading older observations…",
-  machine: "machine",
+  machine: "Installation",
   kinds: { quota: "Quota reading", history: "Limit sample", request: "Request" },
   quotaPercent: (label, percent) => `${label}: ${percent}%`,
+  quotaLine: (label, value) => `${label}: ${value}`,
   quotaOf: (used, limit) => `${used} of ${limit}`,
   quotaNotReported: "Quota not reported",
-  quotaLine: (label, value) => `${label}: ${value}`,
-  historyLine: (label, amount, resets) =>
-    `${label}: ${amount}.${resets ? ` Resets ${resets}.` : ""}`,
-  requestLine: (model, input, output) => `${model} · ${input} in · ${output} out`,
+  historyLine: (label, amount, resets) => `${label}: ${amount}${resets ? `, resets ${resets}` : ""}`,
+  requestLine: (model, input, output) => `${model}: ${input} tokens in, ${output} out`,
   unknownModel: "Unknown model",
   zero: "0",
 };

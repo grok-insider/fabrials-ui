@@ -7,7 +7,9 @@ import {
   LocalTime,
   PageHeader,
   SectionHeader,
+  formatCount,
   formatDate,
+  formatMoney,
   localTimeIso,
   useClock,
   useHydrated,
@@ -16,6 +18,7 @@ import {
   type LocalTimeValue,
 } from "@fabrials/ui";
 import { withWords, type AccountsHeadingLevel, type AccountsLabels, type SomeOf } from "./accounts-labels";
+import type { ProgressFormat } from "./contracts";
 import { classes } from "./shared";
 
 const NONE: NonNullable<FabrialsLabels["accounts"]> = {};
@@ -60,9 +63,10 @@ export function Moment({ now, ...props }: Omit<ComponentProps<typeof LocalTime>,
 
 const HERE = "\uE000";
 
-/** A sentence round an element: the label is given a mark for it, so that each language puts it where it goes. */
+/** A sentence round an element: the label is given a mark for it, so that each language puts it where it goes, or leaves it out. */
 export function sentence(say: (word: string) => string, element: ReactNode): ReactNode {
   const [before, after] = say(HERE).split(HERE);
+  if (after === undefined) return before;
   return (
     <>
       {before}
@@ -99,6 +103,14 @@ export function Upcoming({
     </>
   );
 }
+
+/** An amount of a limit in the language of the page: money, or a whole number. */
+export function amountOf(value: number, format: ProgressFormat, locale: Intl.LocalesArgument): string {
+  return format.kind === "dollars" ? formatMoney(value, { locale }) : formatCount(Math.round(value), locale);
+}
+
+/** An installation's identifier, as far as a person compares it. */
+export const shortId = (device: string) => device.slice(0, 8);
 
 /** One line of a list of facts: what it is at the start, and what it says at the end. */
 export function Fact({ term, children }: { term: ReactNode; children: ReactNode }) {

@@ -3,7 +3,7 @@
 // tests/unit/accounts.test.tsx (bun); this file needs a DOM and runs against the built package.
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SynchronizedConsumption, type ConsumptionSnapshot } from "@fabrials/ai-ui";
+import { PrivateHistoryView, SynchronizedConsumption, type ConsumptionSnapshot, type PrivateRecentPage } from "@fabrials/ai-ui";
 
 const NOW = Date.parse("2026-03-12T09:00:00Z");
 const MINUTE = 60_000;
@@ -145,5 +145,120 @@ describe("SynchronizedConsumption", () => {
     // The choice is still the person's: the first device shows its models again.
     fireEvent.change(device!, { target: { value: "desk" } });
     expect(group!.value).toBe("models");
+  });
+});
+
+describe("PrivateHistoryView", () => {
+  const request1 = (cursor: number, model: string): PrivateRecentPage["observations"][number] => ({
+    cursor,
+    device: "4f2a9c1e6b0d4c7f",
+    observation: {
+      source: "grok-cli",
+      event: {
+        kind: "request",
+        record: {
+          ts_ms: NOW - cursor * MINUTE,
+          model,
+          input_tokens: 12_480,
+          output_tokens: 940,
+          cached_input_tokens: 0,
+          reasoning_tokens: 0,
+          total_tokens: 13_420,
+          cost_usd_ticks: 0,
+          route: "grok",
+          kind: "chat",
+        },
+      },
+    },
+  });
+  const page = (...observations: PrivateRecentPage["observations"]): PrivateRecentPage => ({ observations, before: null, has_more: false });
+  const more = (before: number, ...observations: PrivateRecentPage["observations"]): PrivateRecentPage => ({ observations, before, has_more: true });
+  const rows = () => screen.getAllByRole("listitem").map((row) => [...row.querySelectorAll("strong, span:not(:has(*)), time, p:not(:has(*))")].map((part) => part.textContent));
+
+  it("says of each reading what it is of, when, what it says and where it comes from", async () => {
+    const { load, answer } = request<PrivateRecentPage>();
+    render(<PrivateHistoryView fetchPage={load} now={NOW} timeZone="UTC" />);
+    const event = (cursor: number, source: string, event: PrivateRecentPage["observations"][number]["observation"]["event"]) => ({ cursor, device: "4f2a9c1e6b0d4c7f", observation: { source, event } });
+    const quota = (used: number, limit: number, format: object) =>
+      ({ providerId: "grok", displayName: "Grok", plan: "SuperGrok", lines: [{ type: "progress", kind: "quota", label: "Weekly limit", used, limit, format }] }) as never;
+    await answer(
+      page(
+        event(1, "grok-cli", { kind: "quota", at_ms: NOW - MINUTE, output: quota(42.4, 100, { kind: "percent" }) }),
+        event(2, "grok-cli", { kind: "quota", at_ms: NOW - 24 * 60 * MINUTE, output: quota(18.5, 120, { kind: "dollars" }) }),
+        event(3, "codex-cli", {
+          kind: "history",
+          sample: { ts_ms: NOW - 2 * MINUTE, provider: "codex", label: "Weekly limit", used: 42, limit: 100, resets_at: "2026-03-14T09:00:00Z", kind: "quota" },
+        }),
+        request1(4, ""),
+      ),
+    );
+    expect(rows()).toEqual([
+      ["Grok", "SuperGrok", "8:59 AM", "Weekly limit: 42%", "Quota reading", "Installation 4f2a9c1e"],
+      ["Grok", "SuperGrok", "Mar 11, 9:00 AM", "Weekly limit: $18.50 of $120.00", "Quota reading", "Installation 4f2a9c1e"],
+      ["codex-cli", "8:58 AM", "Mar 14, 9:00 AM", "Limit sample", "Installation 4f2a9c1e"],
+      ["grok-cli", "8:56 AM", "Unknown model: 12,480 tokens in, 940 out", "Request", "Installation 4f2a9c1e"],
+    ]);
+    expect(screen.getByText(/42 of 100/).textContent).toBe("Weekly limit: 42 of 100, resets Mar 14, 9:00 AM");
+  });
+
+  it("can be asked again when the first page does not come, without leaving the key or taking back what is wrong", async () => {
+    const { load, answer, fail } = request<PrivateRecentPage>();
+    render(<PrivateHistoryView fetchPage={load} />);
+    expect(screen.queryByRole("button")).toBeNull();
+    await fail("The relay did not answer.");
+    const first = screen.getByRole("alert");
+    const key = screen.getByRole("button", { name: "Try again" });
+    key.focus();
+    fireEvent.click(key);
+    expect(key.getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("alert")).toBe(first);
+    await fail("The relay did not answer.");
+    expect(screen.getByRole("alert")).not.toBe(first);
+    expect(document.activeElement).toBe(key);
+    fireEvent.click(key);
+    await answer(more(1, request1(1, "grok-4.7-fast")));
+    expect(screen.queryByRole("alert")).toBeNull();
+    // It is the same key, that asks for more now.
+    expect(key.textContent).toBe("Load older observations");
+    expect(document.activeElement).toBe(key);
+  });
+
+  it("adds the older pages under the ones that are read, and hands the focus to the first new row when there is no key any more", async () => {
+    const { load, answer, fail } = request<PrivateRecentPage>();
+    render(<PrivateHistoryView fetchPage={load} />);
+    await answer(more(7, request1(1, "first")));
+    const key = screen.getByRole("button", { name: "Load older observations" });
+    key.focus();
+    fireEvent.click(key);
+    expect(load).toHaveBeenLastCalledWith(7);
+    await answer(more(5, request1(2, "second")));
+    expect(document.activeElement).toBe(key);
+    fireEvent.click(key);
+    expect(load).toHaveBeenLastCalledWith(5);
+    await fail("The relay did not answer.");
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByRole("alert").textContent).toBe("The relay did not answer.");
+    fireEvent.click(key);
+    await answer(page(request1(3, "third"), request1(4, "fourth")));
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(document.activeElement).toBe(screen.getAllByRole("listitem")[2]);
+  });
+
+  it("does not take the focus from where the person went meanwhile, nor an answer for an account that is no longer asked for", async () => {
+    const one = request<PrivateRecentPage>();
+    const { rerender } = render(<><input aria-label="Filter" /><PrivateHistoryView fetchPage={one.load} /></>);
+    await one.answer(more(7, request1(1, "first")));
+    fireEvent.click(screen.getByRole("button"));
+    screen.getByLabelText("Filter").focus();
+    await one.answer(page(request1(2, "second")));
+    expect(document.activeElement).toBe(screen.getByLabelText("Filter"));
+    const two = request<PrivateRecentPage>();
+    const three = request<PrivateRecentPage>();
+    rerender(<><input aria-label="Filter" /><PrivateHistoryView fetchPage={two.load} /></>);
+    rerender(<><input aria-label="Filter" /><PrivateHistoryView fetchPage={three.load} /></>);
+    await three.answer(page(request1(3, "right")));
+    await two.answer(page(request1(4, "late")));
+    expect(screen.getByRole("listitem").textContent).toContain("right");
   });
 });

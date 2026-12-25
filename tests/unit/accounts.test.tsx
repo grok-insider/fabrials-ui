@@ -128,7 +128,7 @@ test("a heading level a host asks for is the one it gets, and the headings insid
   // On its own it is a page, and what it shows is a section of it.
   assert.match(html(CASE("synchronized-consumption")), /<h1 class="fui-page-title">Local consumption<\/h1>.*<h2 class="fui-section-title">Consumption breakdown/);
   assert.match(html(<SynchronizedConsumption headingLevel={2} load={never} />), /<h2 class="fui-section-title">Local consumption<\/h2>.*<h3 [^>]*>Consumption breakdown/);
-  assert.match(html(<PrivateHistoryView description="" fetchPage={never} headingLevel={3} />), /<h3>Private history<\/h3>/);
+  assert.match(html(<PrivateHistoryView description="" fetchPage={never} headingLevel={3} />), /<h3 class="fui-section-title">Private history<\/h3>/);
   assert.match(html(<ApiKeyForm onSave={async () => {}} headingLevel={4} />), /<h4>Connect with an API key<\/h4>/);
   const migration = <HostedMigration api={hostedApi} authorize={() => null} headingLevel={2} origin="https://relay.example.com" />;
   assert.match(html(migration), /<h2 class="fui-page-title">Account migration<\/h2>/);

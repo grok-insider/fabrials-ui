@@ -78,6 +78,7 @@ const LONG_ACCOUNT = [
   },
 ];
 
+const COLUMNS = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 24rem), 1fr))", gap: "var(--fui-space-8)", alignItems: "start" } as const;
 const CARDS = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 20rem), 1fr))", gap: "var(--fui-space-4)" } as const;
 
 function Bench() {
@@ -166,19 +167,13 @@ function Bench() {
         <SynchronizedConsumption headingLevel={3} load={noSnapshots} />
         <SynchronizedConsumption headingLevel={3} load={fails} />
       </Block>
-      <Block title="Private history" description="A page with the three kinds of reading, an empty one, a failure, and the loading state a server shows.">
-        <Frame width={640}>
-          <PrivateHistoryView description="Observations from your connected installations." fetchPage={firstPage} />
-        </Frame>
-        <Frame width={640}>
-          <PrivateHistoryView description="" fetchPage={emptyPage} heading={false} />
-        </Frame>
-        <Frame width={640}>
-          <PrivateHistoryView description="" fetchPage={fails} heading={false} />
-        </Frame>
-        <Frame width={640}>
-          <PrivateHistoryView description="" fetchPage={noAnswer} heading={false} />
-        </Frame>
+      <Block title="The history of your installations" description="The three kinds of reading, then the first page on its way, a history without any and one that did not come.">
+        <div style={COLUMNS}>
+          <PrivateHistoryView description="Observations from your connected installations." fetchPage={firstPage} headingLevel={3} />
+          <PrivateHistoryView fetchPage={noAnswer} headingLevel={3} />
+          <PrivateHistoryView fetchPage={emptyPage} heading={false} />
+          <PrivateHistoryView fetchPage={fails} heading={false} />
+        </div>
       </Block>
       <Block title="An API key" description="The form, and the fields it is made of, locked to an identity.">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))", gap: "var(--fui-space-4)", alignItems: "start" }}>

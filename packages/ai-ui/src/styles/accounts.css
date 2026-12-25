@@ -60,16 +60,19 @@
     font-size: var(--fui-text-xs);
     line-height: var(--fui-leading-xs);
   }
-  /* How old the reading is, and what went wrong with it. */
-  .fb-observation-status {
+  /* Small facts side by side, and one under another where they do not fit: where a reading comes from, and how old it is. */
+  .fb-cluster {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     gap: var(--fui-space-1) var(--fui-space-3);
+    min-inline-size: 0;
+    margin: 0;
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
     line-height: var(--fui-leading-xs);
   }
-  .fb-observation-status > .fb-notice {
+  .fb-cluster > .fb-notice {
     flex-basis: 100%;
   }
   .fb-notice {
@@ -141,11 +144,6 @@
     border: 1px solid var(--border);
     border-radius: var(--fui-radius-lg);
     background: var(--card);
-  }
-  .fb-history {
-    display: grid;
-    gap: var(--fui-space-4);
-    min-inline-size: 0;
   }
   .fb-log {
     list-style: none;
@@ -329,10 +327,27 @@
   .fb-days .fui-table tr > :last-child {
     padding-inline-end: 0;
   }
-  .fb-origin {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--fui-space-1) var(--fui-space-3);
+  /* The list of a history: its rows stand on the page, on the line of the title. */
+  .fb-history {
+    --fui-item-inset: 0px;
+    gap: var(--fui-space-4);
+  }
+  .fb-history > .fui-button {
+    justify-self: start;
+  }
+  .fb-entry {
+    display: grid;
+    gap: var(--fui-space-1);
+    padding-block: var(--fui-space-3);
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
+  }
+  .fb-entry > p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .fb-entry > .fb-row > :last-child {
+    color: var(--muted-foreground);
   }
   @media (forced-colors: active) {
     /* The accounts and usage family in forced colors. A tint carries meaning here in one place, the hover of a row that
