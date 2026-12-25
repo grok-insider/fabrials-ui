@@ -63,7 +63,7 @@ test("a code block highlights in CodePanel's tokens, heads a file with its name 
     />,
   );
   // The head says the language once, with its logo, and the file by its name.
-  assert.match(html, /<span class="fui-code-panel-title"><svg aria-hidden="true" class="fui-language-icon" data-language="typescript"[^>]*><path d="[^"]+"><\/path><\/svg><span class="fui-code-panel-file">sync\.ts<\/span><\/span>/);
+  assert.match(html, /<span class="fui-code-panel-title"><svg data-language="typescript"[^>]*><path d="[^"]+"><\/path><\/svg><span class="fui-code-panel-file">sync\.ts<\/span><\/span>/);
   assert.match(html, /<pre class="fui-code-panel-body" data-wrap="true"><code class="fui-code-lines" data-diff-gutter="true"><span class="fui-code-line" data-highlighted="true"><span class="fui-token-keyword">const<\/span>/);
   // A boxed name stands on its own: the c of const is not boxed.
   assert.match(html, /<span class="fui-token-keyword">const<\/span> <mark class="fui-code-word">c<\/mark> /);

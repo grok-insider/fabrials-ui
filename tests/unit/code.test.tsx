@@ -1,10 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { prerender } from "react-dom/static";
 import { CodePanel, CodeTabs, File, Files, Folder, LanguageIcon, PackageInstall, RepoInfo, languageMark, packageCommand } from "../../packages/ui/src/index";
+import { languageMarks } from "../../packages/ui/src/language-marks";
+import { morePaths } from "../../packages/ui/src/language-marks-more";
+import { highlightedLanguages } from "../../packages/ui/src/syntax";
 import { aiStyles, declared, styleRules, uiStyles as uiSheet } from "./read-styles";
 
 const uiStyles = uiSheet();
+
+/** The markup once everything it waits for has arrived. */
+const settled = async (node: ReactNode) => new Response((await prerender(node)).prelude).text();
 
 test("package commands follow each manager", () => {
   assert.equal(packageCommand("npm", "shadcn@latest add @fabrials/button"), "npx shadcn@latest add @fabrials/button");
@@ -65,17 +73,18 @@ test("the inks of code are written once, on the token, so code has them wherever
   for (const name of [".token.keyword", ".hljs-keyword"]) assert.equal(declared(aiStyles(), `.fui-markdown ${name}`).color, "var(--fui-syntax-keyword)");
 });
 
-test("a language's logo answers to its names and extensions, in its own colour, and is never read", () => {
+test("a language's logo answers to its names and extensions, in its own colour, and is never read", async () => {
   for (const name of ["ts", "tsx", "TypeScript", ".ts", " mts "]) assert.equal(languageMark(name)?.id, "typescript", name);
   assert.equal(languageMark("py")?.name, "Python");
   assert.equal(languageMark("rs")?.id, "rust");
   assert.equal(languageMark("diff")?.id, "git");
   assert.equal(languageMark("cobol"), null);
   const python = renderToStaticMarkup(<LanguageIcon language="py" />);
-  assert.match(python, /^<svg aria-hidden="true" class="fui-language-icon" data-language="python" data-slot="language-icon" fill="currentColor" focusable="false" style="--fui-language-color:#3776AB" viewBox="0 0 24 24"><path d="M/);
+  assert.match(python, /^<svg data-language="python"[^>]* style="--fui-language-color:#3776AB"[^>]* aria-hidden="true"[^>]* class="fui-language-icon"><path d="M/);
   // Only the black logos take the text's ink in the dark theme.
-  const inked = ["rs", "md", "java", "py", "go", "ts", "js", "bash"].filter((language) => /data-ink=""/.test(renderToStaticMarkup(<LanguageIcon language={language} />)));
-  assert.deepEqual(inked, ["rs", "md", "java"]);
+  const languages = ["rs", "md", "java", "py", "go", "ts", "js", "bash"];
+  const drawn = await Promise.all(languages.map((language) => settled(<LanguageIcon language={language} />)));
+  assert.deepEqual(languages.filter((_, index) => drawn[index]!.includes('data-ink=""')), ["rs", "md", "java"]);
   // Without a logo of its own, a language gets a plain glyph in the ink around it; so does a share-alike logo (Ruby).
   const glyph = (language?: string) => renderToStaticMarkup(<LanguageIcon language={language} />);
   assert.match(glyph("sql"), /lucide-database/);
@@ -95,9 +104,17 @@ test("a language's logo answers to its names and extensions, in its own colour, 
   assert.match(uiStyles, /@media \(forced-colors: active\) \{\s*\.fui-language-icon,\s*:root \.fui-language-icon\[data-language\] \{\s*color: CanvasText;/);
 });
 
+test("a panel brings the logos of the languages it highlights and no other; the rest are fetched", async () => {
+  const withPanel = Object.entries(languageMarks).flatMap(([id, mark]) => ("path" in mark ? [id] : []));
+  const highlighted = new Set(highlightedLanguages.flatMap((language) => languageMark(language)?.id ?? []));
+  assert.deepEqual(withPanel.sort(), [...highlighted].sort());
+  assert.deepEqual([...withPanel, ...Object.keys(morePaths)].sort(), Object.keys(languageMarks).sort());
+  assert.match(await settled(<LanguageIcon className="mine" language="swift" />), /<svg data-language="swift"[^>]* class="fui-language-icon mine"><path d="M7\.508 0/);
+});
+
 test("the code bars carry the language's logo: a panel before its title, tabs on each tab or once before them", () => {
   const panel = renderToStaticMarkup(<CodePanel code="x = 1" language="py" title="sync.py" />);
-  assert.match(panel, /<span class="fui-code-panel-title"><svg aria-hidden="true" class="fui-language-icon" data-language="python"[^]*<span class="fui-code-panel-file">sync\.py<\/span>/);
+  assert.match(panel, /<span class="fui-code-panel-title"><svg data-language="python"[^]*<span class="fui-code-panel-file">sync\.py<\/span>/);
   const mixed = renderToStaticMarkup(
     <CodeTabs
       items={[
@@ -112,7 +129,7 @@ test("the code bars carry the language's logo: a panel before its title, tabs on
   // One language for every tab: its logo once, at the start of the bar.
   const install = renderToStaticMarkup(<PackageInstall command="shadcn@latest add @fabrials/button" persistKey={null} />);
   assert.equal(install.match(/fui-language-icon/g)?.length, 1);
-  assert.match(install, /<div class="fui-code-panel-bar"><svg aria-hidden="true" class="fui-language-icon" data-language="gnubash"/);
+  assert.match(install, /<div class="fui-code-panel-bar"><svg data-language="gnubash"/);
 });
 
 test("package install offers every manager, file trees and repository links render", () => {

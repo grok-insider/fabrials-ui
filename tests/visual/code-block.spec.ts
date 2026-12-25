@@ -164,6 +164,32 @@ test("a language's logo keeps its colour; a black one takes the text's ink in th
   expect(forced.icon).toBe(forced.text);
 });
 
+test("a logo that does not come with every panel takes the place of a file's glyph and moves nothing; one that cannot be fetched leaves it there", async ({ page }) => {
+  const gallery = "/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light";
+  const names = page.getByRole("region", { name: "Language marks" }).getByRole("listitem");
+  const swift = names.filter({ hasText: /^swift$/ }).locator("svg");
+  const places = () => names.evaluateAll((nodes) => nodes.flatMap((node) => [node, node.querySelector("svg")!].map((part) => JSON.stringify(part.getBoundingClientRect()))));
+  let arrive = () => {};
+  const arrived = new Promise<void>((resolve) => (arrive = resolve));
+  await page.route(/language-marks-more/, async (route) => {
+    await arrived;
+    await route.continue();
+  });
+  await page.goto(gallery);
+  await expect(swift).toHaveClass(/lucide-file-code/);
+  await page.evaluate(() => document.fonts.ready);
+  const before = await places();
+  arrive();
+  await expect(swift).toHaveAttribute("data-language", "swift");
+  expect(await places()).toEqual(before);
+  await page.unroute(/language-marks-more/);
+  await page.route(/language-marks-more/, (route) => route.abort());
+  await page.goto(gallery);
+  await expect(swift).toHaveClass(/lucide-file-code/);
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  await expect(names.filter({ hasText: /^py$/ }).locator("svg")).toHaveAttribute("data-language", "python");
+});
+
 test("code tabs show each sample's logo on its tab and copy the open one without its removed lines", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");

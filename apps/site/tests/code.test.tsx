@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { CodeLines } from "@fabrials/ui";
+import { CodeLines, LanguageIcon } from "@fabrials/ui";
 
 /** How many memoized pieces React drew in its last commit. It marks each for its developer tools, which is where this listens. */
 const drawn = vi.hoisted(() => {
@@ -40,4 +40,12 @@ test("while code is written, only the lines that changed are drawn again", () =>
   // A comment that opens on the second line changes that one and what is under it.
   rerender(<CodeLines addedLines={[1]} code={[lines[0], "/* a note", lines[2], "done();"].join("\n")} highlightWords={["total"]} language="ts" />);
   expect(drawn.last).toBe(3);
+});
+
+test("a logo that does not come with every panel is fetched, the glyph of a file in its place until it arrives", async () => {
+  const { container } = render(<LanguageIcon className="mine" language="swift" />);
+  const icon = () => container.querySelector("svg.fui-language-icon.mine")!;
+  expect(icon().classList).toContain("lucide-file-code-corner");
+  await waitFor(() => expect(icon().getAttribute("data-language")).toBe("swift"));
+  expect(container.querySelectorAll("svg")).toHaveLength(1);
 });
