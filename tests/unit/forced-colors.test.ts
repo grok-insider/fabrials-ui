@@ -73,6 +73,7 @@ const selectors = [
   ".fui-toggle-group[data-indicator]::before",
   ".fui-progress-indicator[data-indeterminate]::before",
   ".fui-progress-ring[data-indeterminate] .fui-progress-ring-track",
+  ".fui-progress-ring:not([data-indeterminate]) .fui-progress-ring-track",
 ];
 
 /** The last value the sheet sets, in any context, for an element that matches these selectors; they weigh the same, so it is what the element gets. */

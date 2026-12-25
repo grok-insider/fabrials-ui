@@ -242,9 +242,10 @@
   .fui-description-item:last-child {
     padding-bottom: 0;
   }
-  /* 8rem at least, less the half of the gap between the columns that the gap of an item takes from its cell. */
+  /* 8rem at least, less the half of the gap between the columns that the gap of an item takes from its cell; and on a phone whose
+     text is twice as large, no more than leaves a column for the details. */
   .fui-description-term {
-    min-inline-size: calc(8rem - var(--fui-space-3));
+    min-inline-size: calc(min(8rem, 35vw) - var(--fui-space-3));
     overflow-wrap: anywhere;
     color: var(--muted-foreground);
     font-family: var(--fui-font-label);

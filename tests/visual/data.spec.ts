@@ -416,6 +416,20 @@ for (const { story, part, words } of [
   });
 }
 
+test("with text twice as large a ring still holds its value, and a list of terms keeps a column for its details", async ({ page }) => {
+  const large = () => page.addStyleTag({ content: "html { font-size: 200% }" });
+  await open(page, { story: "tests-feedback--progress-bars", width: 390 });
+  await large();
+  const done = page.getByRole("progressbar", { name: "Done" });
+  const [ring, value] = [(await done.locator(".fui-progress-ring").boundingBox())!, (await done.locator(".fui-progress-value").boundingBox())!];
+  expect(value.width).toBeLessThan(ring.width - 16);
+  await open(page, { story: "tests-motion-craft--pieces", width: 390 });
+  await large();
+  const list = page.locator("#craft-terms");
+  const [whole, details] = [(await list.boundingBox())!, (await list.locator("dd").boundingBox())!];
+  expect(details.width).toBeGreaterThan(whole.width / 3);
+});
+
 // ---------------------------------------------------------------- hidden tables
 
 for (const { name, story, table } of [

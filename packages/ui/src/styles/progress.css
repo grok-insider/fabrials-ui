@@ -262,12 +262,13 @@
     /* A ring: a thin circle, and the part done as a thick one. */
     .fui-progress-ring-track {
       stroke: CanvasText;
+    }
+    .fui-progress-ring:not([data-indeterminate]) .fui-progress-ring-track {
       stroke-width: 1px;
     }
     .fui-progress-ring-fill,
     .fui-progress-ring[data-indeterminate] .fui-progress-ring-track {
       stroke: Highlight;
-      stroke-width: var(--fui-progress-ring-stroke);
     }
   }
   .fui-meter {
