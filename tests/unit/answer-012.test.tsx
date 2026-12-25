@@ -108,9 +108,11 @@ test("the editor is a form with a named field, the two keys and a hint that says
   const describedBy = /aria-describedby="([^"]+)"/.exec(html)![1]!;
   assert.match(html, new RegExp(`<p class="fui-editable-message-hint" id="${describedBy}">Change the message to send it\\.</p>`));
   assert.match(html, /<button type="button"[^>]*class="fui-button">Cancel<\/button>/);
-  assert.match(html, /<button type="submit"[^>]*aria-disabled="true"[^>]*class="fui-button">Save and send<\/button>/);
-  // The key that cannot be pressed is still a key: it keeps focus and says why in words.
-  assert.doesNotMatch(html, /disabled=""/);
+  // The key that cannot send is drawn off and is still a key: it can hold the focus, and the hint is the reason.
+  const send = /<button type="submit"[^>]*>Save and send<\/button>/.exec(html)![0];
+  assert.match(send, /aria-disabled="true"/);
+  assert.match(send, /data-disabled=""/);
+  assert.doesNotMatch(send, / disabled=""/);
 });
 
 test("an empty draft says so, a host's hint comes first, and pending says it is sending", () => {

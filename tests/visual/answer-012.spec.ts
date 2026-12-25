@@ -194,9 +194,14 @@ test("an unchanged or empty draft cannot be sent, and the hint says why in words
   await expect(send).toHaveAttribute("aria-disabled", "true");
   await field.fill("Send the invoice to Ana before noon.");
   await expect(hint).toHaveText("Sending this replaces what came after it.");
-  await expect(send).not.toHaveAttribute("aria-disabled", /.*/);
-  // And the key that cannot be pressed is still reachable from the keyboard.
+  await expect(send).toBeEnabled();
+  // The key keeps the focus when it cannot be pressed any more.
   await send.focus();
+  await field.evaluate((node: HTMLTextAreaElement) => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(node, "");
+    node.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(send).toHaveAttribute("aria-disabled", "true");
   await expect(send).toBeFocused();
   // Pressed anyway, it sends nothing and leaves the editor where it is.
   const live = page.getByTestId("edit-live");

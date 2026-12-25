@@ -191,7 +191,7 @@ export function EditableMessage({
           <Button onClick={cancel} size="sm" type="button" variant="ghost">
             {cancelLabel ?? text.cancel}
           </Button>
-          <Button aria-disabled={why ? true : undefined} loading={working} size="sm" type="submit">
+          <Button disabled={why !== null} focusableWhenDisabled loading={working} size="sm" type="submit">
             {submitLabel ?? text.submit}
           </Button>
         </div>
