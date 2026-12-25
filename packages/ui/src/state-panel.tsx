@@ -29,7 +29,7 @@ export type StatePanelProps = Omit<ComponentProps<"div">, "title"> & {
   icon?: ReactNode;
   /** `center` is one column in the middle, for a region that has nothing else in it. */
   align?: "start" | "center";
-  /** `sm` is 16 px of padding, for a drawer, a popover, a sidebar or a list slot; the icon and text stay the same. `default` names `md`. */
+  /** `sm` is 16 px of padding, and 20 at the sides, for a drawer, a popover, a sidebar or a list slot; the icon and text stay the same. `default` names `md`. */
   size?: "md" | "default" | "sm";
   /** `inline` has no surface of its own: for a popover, a palette, a card, anything that already is one. */
   variant?: "panel" | "inline";

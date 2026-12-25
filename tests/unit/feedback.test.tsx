@@ -61,7 +61,7 @@ test("a state panel is one neutral plate in every state: the icon carries the co
   }
   assert.equal(panel('[data-state="error"] > .fui-state-icon').color, "var(--fui-danger-ink)");
   assert.deepEqual(panel('[data-variant="inline"]'), { background: "transparent" });
-  assert.deepEqual(panel('[data-size="sm"]'), { padding: "var(--fui-space-4)" });
+  assert.deepEqual(panel('[data-size="sm"]'), { padding: "var(--fui-space-4) var(--fui-space-5)" });
   assert.equal(panel("[data-fill]")["min-block-size"], "100%");
   // Where a surface is nothing, the panel keeps an edge; inline has none to keep.
   assert.equal(declared(styles, '.fui-state-panel:not([data-variant="inline"])', "(forced-colors: active)").border, "1px solid CanvasText");

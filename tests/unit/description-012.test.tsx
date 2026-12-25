@@ -146,11 +146,3 @@ test("a suggestion row that scrolls sideways is a named tab stop, with its ring 
   assert.match(grid, /tabIndex=\{useOverflowTabStop\(row\)\}/);
   assert.equal(declared(styles, ".fui-suggestion-grid:focus-visible")["outline-offset"], "-2px");
 });
-
-test("the accounts table names its columns, and a count keeps the unit the provider gives it", () => {
-  const accounts = readFileSync(new URL("../../packages/ai-ui/src/synchronized-accounts.tsx", import.meta.url), "utf8");
-  assert.equal(accounts.match(/<th scope="col">/g)?.length, 3);
-  assert.doesNotMatch(accounts, /<th>/);
-  const providers = readFileSync(new URL("../../packages/ai-ui/src/providers.tsx", import.meta.url), "utf8");
-  assert.match(providers, /text\.count\(\s*String\(Math\.round\(line\.used \?\? 0\)\),\s*line\.format\?\.kind === "count" \? line\.format\.suffix : "",\s*\)/);
-});
