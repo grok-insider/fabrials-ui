@@ -15,5 +15,8 @@ const config: NextConfig = {
   },
   poweredByHeader: false,
   devIndicators: false,
+  // Upgrades follow this repository's own process: Next neither stops an agent's `next build` with a reminder nor writes a
+  // block about them into AGENTS.md.
+  experimental: { agentUpgrade: false },
 };
 export default config;
