@@ -403,4 +403,6 @@ test("the pill keeps one height, floats, and gives its key the round end", () =>
   for (const turned of [".fui-live-pill-words:dir(rtl)", ".fui-live-pill-words:dir(rtl) ~ .fui-live-pill-light"]) assert.equal(declared(styles, turned)["--fui-live-way"], "to left");
   // A sentence that says the state leaves by its end, and it reads its own way too.
   assert.deepEqual([".fui-live-pill-words[data-said]", ".fui-live-pill-words[data-said]:dir(rtl)"].map((words) => declared(styles, words)["--fui-live-way"]), ["to left", "to right"]);
+  // A skeleton draws its lines whole.
+  assert.equal(declared(styles, "[data-fui-loading] .fui-live-pill-words")["mask-image"], "none");
 });

@@ -299,6 +299,10 @@
   .fui-live-pill-words[data-overflowing] {
     mask-image: linear-gradient(var(--fui-live-way), transparent 0.25rem, var(--foreground) 1.625rem);
   }
+  /* A skeleton draws its lines whole. */
+  [data-fui-loading] .fui-live-pill-words {
+    mask-image: none;
+  }
   .fui-live-pill-line {
     justify-self: end;
     padding-inline: 0.625rem 0.25rem;
