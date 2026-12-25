@@ -32,7 +32,6 @@
     text-underline-position: auto !important;
     text-underline-offset: -0.74em !important;
     background-image: none !important;
-    scrollbar-color: transparent transparent !important;
     cursor: progress;
   }
   [data-fui-loading] > .fui-loading-content :not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))::placeholder {
