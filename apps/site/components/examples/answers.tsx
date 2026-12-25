@@ -107,7 +107,7 @@ import { ChoiceFeedback, ChoiceGroup, ChoiceOption } from "@fabrials/ui";
 export function Evening() {
   const [value, setValue] = useState<string | null>(null);
   return (
-    <>
+    <div className="grid gap-3">
       <p id="evening-question">Which of these do you say in the evening?</p>
       <ChoiceGroup
         aria-labelledby="evening-question"
@@ -133,7 +133,7 @@ export function Evening() {
             : "Bonsoir is the evening one."}
         </ChoiceFeedback>
       ) : null}
-    </>
+    </div>
   );
 }`,
   examples: [
@@ -156,12 +156,14 @@ export function Evening() {
       title: "Answered",
       description:
         "A `result` on the group turns it read-only and marks the pick as right or wrong; `missed` marks the right answer that was not picked. Each mark is a glyph and a word a screen reader hears, and `ChoiceFeedback` says what became of the answer.",
-      code: `<ChoiceGroup result="incorrect" value="bonjour" aria-label="Evening, answered">
-  <ChoiceOption value="bonjour">Bonjour</ChoiceOption>
-  <ChoiceOption value="bonsoir" result="missed">Bonsoir</ChoiceOption>
-  <ChoiceOption value="salut">Salut</ChoiceOption>
-</ChoiceGroup>
-<ChoiceFeedback tone="incorrect">Bonsoir is the evening one.</ChoiceFeedback>`,
+      code: `<div className="grid gap-3">
+  <ChoiceGroup result="incorrect" value="bonjour" aria-label="Evening, answered">
+    <ChoiceOption value="bonjour">Bonjour</ChoiceOption>
+    <ChoiceOption value="bonsoir" result="missed">Bonsoir</ChoiceOption>
+    <ChoiceOption value="salut">Salut</ChoiceOption>
+  </ChoiceGroup>
+  <ChoiceFeedback tone="incorrect">Bonsoir is the evening one.</ChoiceFeedback>
+</div>`,
       render: () => <Answered />,
       align: "start",
     },
