@@ -28,10 +28,10 @@ Never edited by hand: `public/r`, `public/registry.json`, `public/llms.txt`, `re
 ```sh
 bun run check:site             # from the root: types, lint and the site's tests
 bun run dev:site               # http://127.0.0.1:3210
-bun run test:loading:container # from the root: every docs preview inside Loading, three engines
+bun run test:loading:container -g "skeleton table"   # from the root: one docs preview turned into its skeleton
 ```
 
-The skeleton suite builds the site and serves it on `LOADING_PORT` (default 3211). It shares `test-results` with the visual suite.
+The skeleton suite builds the site and serves it on `LOADING_PORT` (default 3211). It shares `test-results` with the visual suite. Without `-g` it looks at all of them: once, when the work is finished. A preview that leaves the site leaves the sample of `tests/loading/slugs.ts` too; the suite says so.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

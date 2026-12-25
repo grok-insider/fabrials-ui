@@ -36,7 +36,7 @@ A piece is done when all of this is true. Recent complete examples to copy from:
 3. **Styles.** `fui-` classes in the `components` layer of a part in `packages/<package>/src/styles/`, listed in that folder's `order.json`. A part is a family of components and holds all of its rules: a change edits the rule where it is, and a new part is a new family. Tokens only, logical properties only, every animation inside `prefers-reduced-motion: no-preference` (the one thing kept under reduced motion is the fade of overlays, at the end of `dialog.css`), a forced-colors form for every state that is otherwise a fill or a shadow, 44 px targets on coarse pointers, hover styles under `(hover: hover)`.
 4. **Unit test** in `tests/unit`: markup, the rules the piece relies on, and its pure logic.
 5. **Stories.** A `Tests/*` bench with every state side by side, fixed data and an RTL frame; for a main component also a page in `stories/components` or `stories/agents` (Overview and Playground).
-6. **Spec** in `tests/visual`: six references of the bench (light and dark at 390, 768 and 1440 px, with axe) and the behaviour by keyboard and pointer, asserting state and geometry. Run it, and look at the pictures.
+6. **Spec** in `tests/visual`: six references of the bench (`references()`: light and dark at 390, 768 and 1440 px, with axe) and the behaviour by keyboard and pointer, asserting state and geometry. Run it, and look at the pictures.
 7. **Docs.** A catalogue entry with a demo, an example set for a main component (`apps/site/AGENTS.md`), a row in `skills/fabrials-design-system/references/components.md`, a line in `DESIGN.md` › Components, and a section in the version's migration note.
 
 ## UI work
@@ -58,15 +58,19 @@ A piece is done when all of this is true. Recent complete examples to copy from:
 ```sh
 bun install --frozen-lockfile
 bun run check                  # packages and site: types, lint, tests, builds (about a minute)
-bun run test:visual:container  # Playwright and axe in the pinned container (about 30 minutes; pass a spec path for one)
-bun run test:loading:container # skeleton suite: every docs preview in Loading, three engines (about an hour)
+bun run test:visual:container tests/visual/overlays.spec.ts   # one spec, in Playwright's pinned container, over stories built first
+bun run test:loading:container -g "skeleton table"            # one docs preview, turned into its skeleton
 docker build -f Dockerfile.site .
 nix run nixpkgs#gitleaks -- git --config .gitleaks.toml .   # before making history public
 ```
 
 Bun 1.4.5 manages dependencies with the frozen `bun.lock` and takes no version younger than three days (`bunfig.toml`); Node 26 builds and serves Next.js. The site deploys through Coolify from `Dockerfile.site` with the repository root as the build context; secrets live only in Coolify.
 
-- `STORYBOOK_PORT` picks the Storybook the visual suite starts or reuses (default 6041). Two worktrees need two ports; the suite trusts whatever answers on its port.
+- While you work, run the test file and the spec your change touches. The whole visual suite and the whole skeleton suite (the same commands without an argument, about a quarter of an hour each) run once, when the work is finished: a computer has other things to do.
+- `STORYBOOK_PORT` picks the Storybook the visual suite reuses, or builds and serves (default 6041). Two worktrees need two ports; the suite trusts whatever answers on its port. `STORYBOOK_SKIP_BUILD=1` serves the last build again.
+- The six references of a bench are one test and one page: `references()` in `tests/visual/references.ts`. `FRESH_PAGES=1` opens a page for each picture and must give the same ones; do it before a release.
+- The skeleton suite looks at every preview in Chromium and at a sample in Firefox and WebKit (`tests/loading/slugs.ts`); `LOADING_ENGINES=all` asks the three for everything, as the weekly run does.
+- Neither suite records what it does unless you pass `--trace on`: recording costs a third more.
 - Storybook reads `@fabrials/ui/fonts.css` from `packages/ui/dist`. In a fresh worktree run `bun run build` (or `bun run check`) before the visual suite, or every test fails with "Failed to load the Storybook preview file".
 - The visual suite and the skeleton suite both write `test-results`: never run them at the same time in one checkout.
 - A reference changes only on purpose: regenerate with `--update-snapshots` for the spec you changed, look at the new picture, and say in the commit why it changed.
