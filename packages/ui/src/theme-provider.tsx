@@ -1,5 +1,5 @@
 "use client";
-// Origin: Radiant's theme provider (the behaviour only). 0.12.
+// Origin: Radiant's theme provider (the behaviour only).
 
 import {
   createContext,
