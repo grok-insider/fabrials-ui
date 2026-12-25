@@ -87,9 +87,9 @@ export function Thread({
   examples: [
     {
       id: "activities",
-      title: "One mark per kind of work",
+      title: "The kind of work",
       description:
-        "`activity` picks the mark and, without a `label`, the words. Each moves its own way, so a person can tell the work apart at a glance: thinking stays in place, searching sweeps sideways, reading runs down the lines, writing fills in reading order, a tool runs round, rendering resolves from the top and an upload fills up.",
+        "`activity` picks the mark and, without a `label`, the words. There are two marks: the light crosses the grid while the agent thinks or writes, and goes round it while it uses a tool. The words say the rest.",
       code: `<AgentThinking activity="thinking" />
 <AgentThinking activity="searching" label="Searching the docs" />
 <AgentThinking activity="reading" label="Reading 14 files in src/billing" />
@@ -109,7 +109,7 @@ export function Thread({
       id: "settle",
       title: "When the work ends",
       description:
-        "`status=\"done\"` or `\"failed\"` settles the line: the light goes out, the mark holds a tick or a cross in its cells, the label stands still and the time stops. Say it in the past tense. `endedAt` with `startedAt` keeps the time right after a reload.",
+        "`status=\"done\"` or `\"failed\"` settles the line: the light goes out, a tick or a cross takes its place and the time stops. Say it in the past tense. With `startedAt` and `endedAt` the time is the same after a reload.",
       code: `<AgentThinking
   activity="searching"
   status={search.done ? "done" : "working"}
@@ -124,7 +124,7 @@ export function Thread({
       id: "label",
       title: "Say what it is doing",
       description:
-        "`label` is the only part read out, and it is read again whenever it changes, so name the step in plain words. The ticking time beside it is hidden from assistive technology.",
+        "`label` is the only part read out, and it is read again whenever it changes, so name the step in plain words. The time beside it is never read.",
       code: `<AgentThinking activity="reading" label={step.title} />`,
       render: () => <AgentThinking activity="reading" label="Reading 14 files in src/billing" />,
     },
@@ -132,7 +132,7 @@ export function Thread({
       id: "tone",
       title: "Light or ink",
       description:
-        "`tone=\"light\"` (the default) carries the working light: use it where a person waits for the answer. `tone=\"ink\"` is a muted line for work in the background, such as a row in a sidebar.",
+        "`tone=\"light\"`, the default, is for the line a person waits on. `tone=\"ink\"` is a muted line for work in the background, such as a row of a sidebar: one answer has one light.",
       code: `<AgentThinking tone="light" activity="writing" label="Writing the reply" />
 <AgentThinking tone="ink" activity="reading" label="Indexing the mailbox" />`,
       render: () => (
@@ -144,15 +144,14 @@ export function Thread({
     },
     {
       id: "time",
-      title: "Time and stillness",
-      description:
-        "`startedAt` counts from when the work began on the server, so a reload does not reset it. `timer={false}` drops the time and `shimmer={false}` keeps the label still, for a long wait where motion would wear.",
+      title: "The time",
+      description: "`startedAt` counts from when the work began on the server, so a reload does not reset it. `timer={false}` leaves the time out.",
       code: `<AgentThinking activity="running" label="Waiting for the build" startedAt={run.startedAt} />
-<AgentThinking label="Queued" timer={false} shimmer={false} />`,
+<AgentThinking activity="uploading" label="Uploading 3 files" timer={false} />`,
       render: () => (
         <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
           <AgentThinking activity="running" label="Waiting for the build" startedAt={Date.now() - 74_000} />
-          <AgentThinking label="Queued" shimmer={false} timer={false} tone="ink" />
+          <AgentThinking activity="uploading" label="Uploading 3 files" timer={false} />
         </div>
       ),
     },
@@ -160,9 +159,9 @@ export function Thread({
       id: "mark",
       title: "The mark on its own",
       description:
-        "`AgentMark` is the indicator without words, for a dense row or a button: `variant` is the mark of a kind of work (`wave`, `scan`, `lines`, `type`, `orbit`, `raster`, `fill`, or the `dither`), and `outcome` settles it on a tick or a cross. It is decorative: put the state in the row's text or in a visually hidden label next to it.",
+        "`AgentMark` is the indicator without words, for a dense row or a button: `variant` is `wave` (the default) or `orbit`, and `outcome` settles it on a tick or a cross. It is decorative: put the state in the row's text or in a visually hidden label next to it.",
       code: `<span className="row">
-  <AgentMark variant="type" />
+  <AgentMark />
   Release notes
   <span className="sr-only">An agent is writing this</span>
 </span>
@@ -170,7 +169,7 @@ export function Thread({
       render: () => (
         <div style={{ display: "grid", gap: "var(--fui-space-2)", fontSize: "var(--fui-text-sm)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)" }}>
-            <AgentMark variant="type" />
+            <AgentMark />
             <span>Release notes</span>
             <span className="fui-sr-only">An agent is writing this</span>
           </div>

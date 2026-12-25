@@ -6,11 +6,15 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { AlertLabels } from "./alert";
 import type { BulkActionsLabels } from "./bulk-actions";
 import type { CalendarLabels, DatePickerLabels } from "./calendar";
+import type { CarouselLabels } from "./carousel-logic";
 import type { ColorRampLabels, SeriesChartLabels } from "./chart";
 import type { ChoiceFeedbackLabels, ChoiceGroupLabels } from "./choice-group";
 import type { CodePanelLabels } from "./code-panel";
+import type { CommandLabels } from "./command";
+import type { ConfirmLabels } from "./confirm-dialog";
 import type { CountLabels } from "./count";
 import type { CountdownLabels } from "./countdown";
+import type { DialogLabels } from "./dialog";
 import type { DropOverlayLabels } from "./drop-overlay";
 import type { ErrorBoundaryLabels } from "./error-boundary";
 import type { FieldLabels } from "./field-parts";
@@ -25,6 +29,7 @@ import type { OnScreenKeyboardLabels } from "./on-screen-keyboard";
 import type { CollectionToolbarLabels } from "./page-header";
 import type { RecorderLabels } from "./recorder";
 import type { RevealCardLabels } from "./reveal-card";
+import type { SidePanelLabels } from "./side-panel";
 import type { SidebarLabels } from "./sidebar";
 import type { SidebarAccountLabels } from "./sidebar-account";
 import type { CopyButtonLabels, SnippetLabels } from "./snippet";
@@ -33,6 +38,7 @@ import type { StatLabels } from "./stat-trend";
 import type { BackButtonLabels, ErrorStateLabels } from "./state-page";
 import type { StepControlsLabels } from "./step-controls";
 import type { TableLabels } from "./table";
+import type { ToasterLabels } from "./toaster";
 import type { ThemePreference } from "./toggle-group";
 
 /**
@@ -45,6 +51,7 @@ export interface FabrialsLabels {
   breadcrumb?: Partial<BreadcrumbLabels>;
   bulkActions?: Partial<BulkActionsLabels>;
   calendar?: Partial<CalendarLabels>;
+  carousel?: Partial<CarouselLabels>;
   chart?: Partial<SeriesChartLabels>;
   choiceFeedback?: Partial<ChoiceFeedbackLabels>;
   choiceGroup?: Partial<ChoiceGroupLabels>;
@@ -52,10 +59,13 @@ export interface FabrialsLabels {
   collectionToolbar?: Partial<CollectionToolbarLabels>;
   colorRamp?: Partial<ColorRampLabels>;
   combobox?: { trigger?: string; clear?: string; remove?: string };
+  command?: Partial<CommandLabels>;
+  confirm?: Partial<ConfirmLabels>;
   copyButton?: Partial<CopyButtonLabels>;
   count?: Partial<CountLabels>;
   countdown?: Partial<CountdownLabels>;
   datePicker?: Partial<DatePickerLabels>;
+  dialog?: Partial<DialogLabels>;
   dropOverlay?: Partial<DropOverlayLabels>;
   dropzone?: { label?: ReactNode; button?: ReactNode; drop?: ReactNode };
   editableText?: { trigger?: string; pending?: string };
@@ -78,6 +88,7 @@ export interface FabrialsLabels {
   searchInput?: { clear?: string };
   sidebar?: Partial<SidebarLabels>;
   sidebarAccount?: SidebarAccountLabels;
+  sidePanel?: Partial<SidePanelLabels>;
   snippet?: Partial<SnippetLabels>;
   spreadsheet?: Partial<SpreadsheetLabels>;
   stat?: Partial<StatLabels>;
@@ -85,6 +96,7 @@ export interface FabrialsLabels {
   table?: Partial<TableLabels>;
   textDiff?: Partial<TextDiffLabels>;
   themeSwitcher?: Partial<Record<ThemePreference, ReactNode>> & { label?: string };
+  toaster?: Partial<ToasterLabels>;
   workspaceShell?: Partial<WorkspaceShellLabels>;
 }
 

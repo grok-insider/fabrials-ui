@@ -1,6 +1,6 @@
 // The scopes `@fabrials/ai-ui` adds to the words a `LabelsProvider` of `@fabrials/ui` can set. Types only.
 import type { ReasoningLabels, SearchLabels } from "./activity";
-import type { AgentLabels, ContextMeterLabels, GenerationLabels, TaskListLabels } from "./agent";
+import type { AgentLabels } from "./agent-thinking";
 import type { AttachmentsLabels } from "./attachments";
 import type { AttachmentLabels } from "./attachments-logic";
 import type { MarkdownCalloutLabels } from "./callout";
@@ -8,10 +8,13 @@ import type { SourcesLabels } from "./citations";
 import type { CodeBlockLabels } from "./code-block";
 import type { ChatComposerLabels } from "./composer";
 import type { ComposerSelectLabels } from "./composer-select";
+import type { ContextMeterLabels } from "./context-meter";
 import type { ConversationCheckpointsLabels, ConversationScrollButtonLabels } from "./conversation-logic";
 import type { EditableMessageLabels } from "./editable-message";
+import type { GenerationLabels } from "./generation-frame";
 import type { ReadAloudLabels } from "./read-aloud";
 import type { SuggestionChipsLabels } from "./suggestion-chips";
+import type { TaskListLabels } from "./task-list";
 import type { ToolCallLabels } from "./tool-call";
 import type { VoiceInputLabels } from "./voice-input";
 

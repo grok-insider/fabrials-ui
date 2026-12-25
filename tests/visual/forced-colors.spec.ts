@@ -257,33 +257,27 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await style(page, ".fui-scroll-area", ["outlineStyle"])).toEqual({ outlineStyle: "solid" });
     });
 
-    test("charts: the legend keys keep the series' colours (the plot's SVG already does) and the axis text is CanvasText", async ({ page }) => {
-      await open(page, "tests-catalogue--charts", scheme);
+    test("charts: each series has a colour and a form of its own, the same on its key, and the axis text is CanvasText", async ({ page }) => {
+      await open(page, "tests-charts--forms", scheme);
       const system = await palette(page);
-      const keys = await page.evaluate(() =>
-        [...document.querySelectorAll(".fui-chart-legend .fui-chart-swatch")].map((swatch) => {
-          const computed = getComputedStyle(swatch);
-          // A dithered series key is an SVG square painted with the series pattern (0.10); a solid one is a background.
-          const rect = swatch.querySelector("rect");
-          const paint = rect ? `${rect.getAttribute("fill")}` : computed.backgroundColor;
-          return { fca: computed.forcedColorAdjust, bg: computed.backgroundColor, paint, edge: `${computed.outlineStyle} ${computed.outlineWidth} ${computed.outlineColor}` };
+      const drawn = await page.evaluate(() =>
+        [...document.querySelectorAll(".fui-chart:has(.fui-chart-legend)")].map((chart) => {
+          const looks = (selector: string) =>
+            [...chart.querySelectorAll(selector)].map((path) => {
+              const { stroke, strokeDasharray } = getComputedStyle(path);
+              return { stroke, form: strokeDasharray };
+            });
+          return { keys: looks(".fui-chart-legend .fui-chart-series"), marks: looks(".fui-chart-plot .fui-chart-series") };
         }),
       );
-      expect(keys).toHaveLength(4);
-      for (const key of keys) {
-        expect(key.fca).toBe("none");
-        expect(key.edge).toBe(`solid 1px ${system.CanvasText}`);
-        expect(key.bg).not.toBe(system.Canvas);
+      expect(drawn.length).toBeGreaterThan(6);
+      for (const { keys, marks } of drawn) {
+        expect(marks).toEqual(keys);
+        expect(new Set(keys.map(({ form }) => form)).size).toBe(keys.length);
+        expect(keys.map(({ stroke }) => stroke)).not.toContain(system.Canvas);
       }
-      expect(keys[0].paint).not.toBe(keys[1].paint);
-      // The series themselves: SVG paint is not repainted, so two series stay two colours without any rule.
-      const bars = await page.evaluate(() => [...document.querySelectorAll(".recharts-bar")].map((bar) => getComputedStyle(bar.querySelector("path")!).fill));
-      const lines = await page.evaluate(() => [...document.querySelectorAll("path.recharts-line-curve")].map((line) => getComputedStyle(line).stroke));
-      expect(bars).toHaveLength(2);
-      expect(lines).toHaveLength(2);
-      expect(new Set(bars).size).toBe(2);
-      expect(new Set(lines).size).toBe(2);
-      expect(await style(page, ".fui-chart-frame .recharts-surface text", ["fill"])).toEqual({ fill: system.CanvasText });
+      expect(Math.max(...drawn.map(({ keys }) => keys.length))).toBe(6);
+      expect(await style(page, ".fui-chart-plot text", ["fill"])).toEqual({ fill: system.CanvasText });
     });
 
     test("the axis text is readable when the page's theme is not the palette's", async ({ page }) => {
@@ -291,7 +285,22 @@ for (const scheme of ["light", "dark"] as const) {
       const other: Scheme = scheme === "light" ? "dark" : "light";
       await open(page, "tests-catalogue--charts", scheme, other);
       const system = await palette(page);
-      expect(await style(page, ".fui-chart-frame .recharts-surface text", ["fill"])).toEqual({ fill: system.CanvasText });
+      expect(await style(page, ".fui-chart-plot text", ["fill"])).toEqual({ fill: system.CanvasText });
+    });
+
+    test("a calendar: the chosen day is a number on Highlight, a range is two lines, today is a dot and a day off is GrayText", async ({ page }) => {
+      await open(page, "tests-dates--calendars", scheme);
+      const system = await palette(page);
+      // Without its own colours the number would have a plate of Canvas behind it, and be HighlightText on that.
+      expect(await style(page, ".fui-calendar-day[data-selected]", ["backgroundColor", "color", "forcedColorAdjust"])).toEqual({
+        backgroundColor: system.Highlight,
+        color: system.HighlightText,
+        forcedColorAdjust: "none",
+      });
+      const line = { borderTopWidth: "1px", borderTopColor: system.Highlight, borderBottomWidth: "1px", borderInlineStartWidth: "0px" };
+      expect(await style(page, "td[data-in-range] > .fui-calendar-day:not([data-selected])", Object.keys(line))).toEqual(line);
+      expect(await style(page, ".fui-calendar-day[data-today]", ["borderTopWidth", "borderTopColor"], "::after")).toEqual({ borderTopWidth: "2px", borderTopColor: system.CanvasText });
+      expect(await style(page, ".fui-calendar-day[data-disabled]", ["color"])).toEqual({ color: system.GrayText });
     });
 
     test("focus that was only a box-shadow: an input group and the command input draw a Highlight ring", async ({ page }) => {
@@ -328,10 +337,10 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await style(page, ".fui-menu-item[data-highlighted]", ["outlineStyle", "outlineWidth", "outlineColor", "outlineOffset"])).toEqual(ring);
       await page.keyboard.press("Escape");
       await expect(page.getByRole("menu")).toHaveCount(0);
-      // The context menu is the same row. It opens a frame after the press, so the arrow waits for it.
+      // The context menu is the same row. It has the focus a moment after it is there, so the arrow waits for that.
       const box = (await page.getByText("Invoice 2025-0412").boundingBox())!;
       await page.mouse.click(box.x + 24, box.y + 12, { button: "right" });
-      await expect(page.getByRole("menu")).toBeVisible();
+      await expect(page.getByRole("menu")).toBeFocused();
       await page.keyboard.press("ArrowDown");
       await expect(highlighted).toBeVisible();
       expect(await style(page, ".fui-menu-item[data-highlighted]", ["outlineColor"])).toEqual({ outlineColor: system.Highlight });
@@ -346,8 +355,8 @@ for (const scheme of ["light", "dark"] as const) {
       // And a command list's own active row.
       await open(page, "tests-parts--commands", scheme);
       await page.keyboard.press("ArrowDown");
-      await expect(page.locator(".fui-command-item:is([data-selected='true'], [data-active], [aria-selected='true'])").first()).toBeVisible();
-      expect(await style(page, ".fui-command-item:is([data-selected='true'], [data-active], [aria-selected='true'])", ["outlineColor", "outlineOffset"])).toEqual({
+      await expect(page.locator(".fui-command-item[data-selected='true']").first()).toBeVisible();
+      expect(await style(page, ".fui-command-item[data-selected='true']", ["outlineColor", "outlineOffset"])).toEqual({
         outlineColor: system.Highlight,
         outlineOffset: "-2px",
       });

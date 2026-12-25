@@ -4,7 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Check, ChevronDown, X } from "lucide-react";
 import { canonicalSize, type SizeWord } from "./canonical-size";
-import { HOLDS_VALUE, IS_OPERATED, useFieldControl } from "./field-context";
+import { HOLDS_VALUE, IS_OPERATED, OutOfField, useFieldControl } from "./field-context";
 import { useLabels } from "./labels";
 import { classes, type StyledProps } from "./shared";
 
@@ -93,12 +93,32 @@ const dotted = {
   ChipRemove: BaseCombobox.ChipRemove,
 };
 
+/** Escape is the key that leaves. Base UI empties the field with it while the list is closed; here it goes on to what is around. */
+function leaves(details: BaseCombobox.Root.ChangeEventDetails) {
+  if (details.reason !== "escape-key") return false;
+  details.cancel();
+  details.allowPropagation();
+  return true;
+}
+
 /**
  * A field that filters a list as you type. `items` is the list, `multiple` keeps several values; the rest is Base UI's
- * Combobox root (`value`, `onValueChange`, `itemToStringLabel`, `autoHighlight`, `disabled`, `name`…).
+ * Combobox root (`value`, `onValueChange`, `itemToStringLabel`, `autoHighlight`, `disabled`, `name`…). Escape closes the list
+ * and never empties the field.
  */
 export function ComboboxRoot<Value, Multiple extends boolean | undefined = false, Item = Value>(props: BaseCombobox.Root.Props<Value, Multiple, Item>) {
-  return <BaseCombobox.Root {...useFieldControl(props, { takes: HOLDS_VALUE })} />;
+  const { onValueChange, onInputValueChange, ...root } = useFieldControl(props, { takes: HOLDS_VALUE });
+  return (
+    <BaseCombobox.Root<Value, Multiple, Item>
+      {...(root as BaseCombobox.Root.Props<Value, Multiple, Item>)}
+      onValueChange={(value, details) => {
+        if (!leaves(details)) onValueChange?.(value, details);
+      }}
+      onInputValueChange={(value, details) => {
+        if (!leaves(details)) onInputValueChange?.(value, details);
+      }}
+    />
+  );
 }
 
 /**
@@ -124,10 +144,14 @@ const LABELS = { trigger: "Show options", clear: "Clear", remove: "Remove" };
 const fieldKey = (className: string | undefined, render: unknown) =>
   render ? { className } : { "data-size": "icon-xs", "data-variant": "ghost", className: classes("fui-button", "fui-combobox-key", className) };
 
-/** The key at the end of the field that opens the list. Pointer only: the arrow keys open it from the input. */
+/**
+ * The key at the end of the field that opens the list. Pointer only: the arrow keys open it from the input. Rendered as a `Button`,
+ * with the `ComboboxInput` inside the `ComboboxContent`, it is the control that a `Field` around it names.
+ */
 export function ComboboxTrigger({ className, children, ...props }: StyledProps<BaseCombobox.Trigger.Props>) {
+  const control = useFieldControl(props, { takes: IS_OPERATED });
   return (
-    <BaseCombobox.Trigger data-slot="combobox-trigger" {...fieldKey(className, props.render)} {...props}>
+    <BaseCombobox.Trigger data-slot="combobox-trigger" {...fieldKey(className, props.render)} {...(props.render ? control : props)}>
       {children ?? <ChevronDown aria-hidden />}
     </BaseCombobox.Trigger>
   );
@@ -200,6 +224,7 @@ export function ComboboxContent({
   align = "start",
   alignOffset = 0,
   anchor,
+  children,
   ...props
 }: StyledProps<BaseCombobox.Popup.Props> &
   Pick<BaseCombobox.Positioner.Props, "side" | "align" | "sideOffset" | "alignOffset" | "anchor">) {
@@ -213,7 +238,9 @@ export function ComboboxContent({
         alignOffset={alignOffset}
         anchor={anchor}
       >
-        <BaseCombobox.Popup data-slot="combobox-content" className={classes("fui-menu", "fui-combobox-content", className)} {...props} />
+        <BaseCombobox.Popup data-slot="combobox-content" className={classes("fui-menu", "fui-combobox-content", className)} {...props}>
+          <OutOfField>{children}</OutOfField>
+        </BaseCombobox.Popup>
       </BaseCombobox.Positioner>
     </BaseCombobox.Portal>
   );

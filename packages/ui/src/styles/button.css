@@ -16,6 +16,7 @@
   .fui-button-group[data-size="sm"] > .fui-button,
   .fui-toggle-group[data-size="sm"],
   .fui-toggle-size-sm,
+  .fui-date-picker[data-size="sm"],
   .fui-input[data-size="sm"],
   .fui-input-group[data-size="sm"],
   .fui-input-otp[data-size="sm"],
@@ -32,6 +33,7 @@
   .fui-button-group[data-size="lg"] > .fui-button,
   .fui-toggle-group[data-size="lg"],
   .fui-toggle-size-lg,
+  .fui-date-picker[data-size="lg"],
   .fui-input[data-size="lg"],
   .fui-input-group[data-size="lg"],
   .fui-input-otp[data-size="lg"],
@@ -53,12 +55,14 @@
     border-radius: var(--fui-radius-sm);
   }
   /* A key inside a field is 28 px, 24 in a small one, and its icon stands where a select has its chevron. */
+  .fui-date-picker,
   .fui-input-group,
   .fui-password-input,
   .fui-search-input {
     --fui-size-key: min(1.75rem, calc(var(--fui-size, var(--fui-control-height)) - 0.5rem));
     --fui-size-key-end: calc(var(--fui-size-pad, var(--fui-space-3)) + 0.5rem - var(--fui-size-key) / 2);
   }
+  .fui-date-picker > .fui-button,
   .fui-input-group .fui-button,
   .fui-password-input .fui-button,
   .fui-search-input .fui-button {
@@ -228,44 +232,16 @@
   .fui-button-spinner + svg {
     display: none;
   }
-  /* The launcher looks like the field it opens, and its edge answers a pointer as a field's does. Two classes, because the
-     button sets its colours on [data-variant]. */
-  .fui-button.fui-command-trigger {
-    --command-target: var(--fui-control-height-lg);
-    --fui-button-bg: var(--fui-field);
-    --fui-button-hover: var(--fui-field);
-    --fui-button-press: var(--accent);
-    --fui-button-border: var(--fui-control-border);
-    justify-content: flex-start;
-    gap: var(--fui-space-2);
-    inline-size: 100%;
-    min-inline-size: var(--command-target);
-    min-block-size: var(--command-target);
-    padding-inline: var(--fui-space-3);
-    color: var(--muted-foreground);
-    font-weight: var(--fui-weight-regular);
-  }
-  @media (hover: hover) {
-    .fui-button.fui-command-trigger:hover:not(:disabled) {
-      --fui-button-border: var(--fui-control-border-strong);
-      color: var(--foreground);
+  /* Words with no icon lend it their place, so the button keeps its width; a screen reader still has them. */
+  @media (forced-colors: none) {
+    .fui-button-spinner[data-over]:only-child {
+      position: absolute;
+      inset: 0;
+      margin: auto;
     }
-  }
-  /* fit: the width of its content. The launcher's 100% is cyclic in a group of automatic width (a flex row that sizes itself from
-     its children): the header of fabrials.com went from 57 to 105 px wide. The actions of SiteHeader are such a group, so the
-     launcher there is fit without the prop. */
-  .fui-button.fui-command-trigger[data-fit] {
-    inline-size: auto;
-  }
-  /* Icon only: forced with compact, or by a container named "command" when it is under 12rem. */
-  .fui-button.fui-command-trigger[data-compact] {
-    justify-content: center;
-    padding-inline: 0;
-  }
-  @container command (max-width: 11.99rem) {
-    .fui-button.fui-command-trigger {
-      justify-content: center;
-      padding-inline: 0;
+    .fui-button:has(> .fui-button-spinner[data-over]:only-child) {
+      text-decoration-color: transparent;
+      -webkit-text-fill-color: transparent;
     }
   }
   .fui-button-group {
@@ -356,6 +332,7 @@
       font-size: var(--fui-text-sm);
     }
     /* A key inside a field keeps its square and reaches 44 px around it, up to the key before it. */
+    .fui-date-picker > .fui-button::before,
     .fui-input-group .fui-button::before,
     .fui-password-input .fui-button::before,
     .fui-search-input .fui-button::before {

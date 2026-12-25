@@ -209,6 +209,22 @@ export const shimIndex: { name: string; exports: string[] }[] = [
     ]
   },
   {
+    "name": "drawer",
+    "exports": [
+      "Drawer",
+      "DrawerClose",
+      "DrawerContent",
+      "DrawerDescription",
+      "DrawerFooter",
+      "DrawerHeader",
+      "DrawerOverlay",
+      "DrawerPortal",
+      "DrawerSwipeHandle",
+      "DrawerTitle",
+      "DrawerTrigger"
+    ]
+  },
+  {
     "name": "dropdown-menu",
     "exports": [
       "DropdownMenu",

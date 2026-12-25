@@ -2,7 +2,7 @@
 // Origin: Vercel AI Elements suggestion (ai-sdk.dev/elements) via Radiant, copied 2026-09-26. Restyled with fui- classes and made product-agnostic.
 
 import { Children, useRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { classes } from "./shared";
+import { assignRef, classes } from "./shared";
 import { useOverflowTabStop } from "./use-overflow";
 
 export type SuggestionCardProps = Omit<ComponentProps<"button">, "title" | "children"> & {
@@ -56,6 +56,7 @@ export function SuggestionGrid({
   className,
   style,
   children,
+  ref,
   ...props
 }: SuggestionGridProps) {
   const row = useRef<HTMLUListElement | null>(null);
@@ -64,7 +65,10 @@ export function SuggestionGrid({
       className={classes("fui-suggestion-grid", className)}
       style={{ "--fui-suggestion-columns": columns, ...style } as CSSProperties}
       aria-label={label}
-      ref={row}
+      ref={(node) => {
+        row.current = node;
+        return assignRef(ref, node);
+      }}
       tabIndex={useOverflowTabStop(row)}
       {...props}
     >

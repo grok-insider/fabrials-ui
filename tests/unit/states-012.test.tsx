@@ -37,7 +37,7 @@ import { declared, styleRules, uiStyles } from "./read-styles";
 const styles = uiStyles();
 // The rules of these pieces (InlineConfirm, Countdown, StatePage, ErrorState, BackButton, ActionBar): they stand in the families of
 // the notices, the lessons and the buttons, beside rules that are not theirs.
-const own = styleRules(styles).filter(({ selectors }) => /\.fui-(?:inline-confirm|countdown|state-page|error-state|back-button|action-bar)/.test(String(selectors)));
+const own = styleRules(styles).filter(({ selectors }) => /\.fui-(?:inline-confirm|confirm-|countdown|state-page|error-state|back-button|action-bar)/.test(String(selectors)));
 
 const T0 = Date.UTC(2026, 10, 10, 9, 0, 0);
 
@@ -467,7 +467,7 @@ test("destructive tints the block and the answer; pending loads the answer, hold
   );
   const root = html.match(/^<div ([^>]*)>/)![1]!;
   assert.match(root, /id="abandon"/);
-  assert.match(root, /class="fui-inline-confirm exam"/);
+  assert.match(root, /class="fui-inline-confirm fui-rise exam"/);
   assert.match(root, /data-destructive="true"/);
   assert.match(root, /data-pending="true"/);
   const [safe, answer] = [...html.matchAll(/<button ([^>]*)>/g)].map((match) => match[1]!);
@@ -481,11 +481,14 @@ test("destructive tints the block and the answer; pending loads the answer, hold
   assert.match(html, /Abandoning<\/button>/);
   // Extra content sits between the question and the answers.
   assert.ok(html.indexOf("<p>Reasons</p>") > html.indexOf("fui-inline-confirm-text") && html.indexOf("<p>Reasons</p>") < html.indexOf("fui-inline-confirm-actions"));
+  // The name of ConfirmDialog says the same thing.
+  const named = renderToStaticMarkup(<InlineConfirm confirmLabel="Abandon" details={<p>Reasons</p>} onConfirm={() => {}} open title="Abandon the exam?" />);
+  assert.match(named, /<\/p><\/div><p>Reasons<\/p><div class="fui-inline-confirm-actions">/);
 });
 
 test("an error is an alert inside the question; an acknowledgement is an empty, required box that never disables the answer", () => {
   const failed = renderToStaticMarkup(<InlineConfirm confirmLabel="Send" error="The connection dropped. Try again." onConfirm={() => {}} open title="Send it?" />);
-  assert.match(failed, /<p class="fui-inline-confirm-error" role="alert"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span>The connection dropped\. Try again\.<\/span><\/p>/);
+  assert.match(failed, /<p class="fui-confirm-error" role="alert"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span>The connection dropped\. Try again\.<\/span><\/p>/);
   const html = renderToStaticMarkup(
     <InlineConfirm acknowledgement={{ label: "I agree to keep it for 30 days" }} confirmLabel="Keep the recording" onConfirm={() => {}} open title="Keep this recording?" />,
   );
@@ -658,7 +661,7 @@ test("an inline confirm is a neutral fill, destructive or not, and scrolls clear
   assert.deepEqual(declared(styles, ".fui-inline-confirm[data-destructive]"), {});
   assert.equal(declared(styles, ".fui-inline-confirm", "(forced-colors: active)")["border-color"], "GrayText");
   assert.equal(declared(styles, ".fui-inline-confirm[data-destructive]", "(forced-colors: active)").border, "2px solid CanvasText");
-  assert.equal(declared(styles, ".fui-inline-confirm-error").color, "var(--fui-danger-ink)");
+  assert.equal(declared(styles, ".fui-confirm-error").color, "var(--fui-danger-ink)");
 });
 
 test("the countdown is a neutral fill, and its tone is the ink of the glyph and the figure: nothing else about it changes", () => {
@@ -706,11 +709,11 @@ test("forced colors: a fill keeps an edge, and a destructive question a heavier 
   for (const rule of own) if (String(rule.at).includes(active)) assert.doesNotMatch(String(rule.declarations), /var\(--(?!fui-space)/, String(rule.selectors));
 });
 
-test("the one animation of the pieces runs only when motion is welcome", () => {
+test("no piece has an animation of its own: a question rises like everything that arrives, unless it is there when the page loads", () => {
   const sets = (name: string) => own.filter(({ declarations }) => declarations.some(([property]) => property.startsWith(name)));
-  assert.deepEqual(sets("animation"), [
-    { selectors: [".fui-inline-confirm"], at: ["@media (prefers-reduced-motion: no-preference)"], declarations: [["animation", "fui-inline-confirm-in var(--fui-duration-slow) var(--fui-ease-out) both"]] },
-  ]);
-  assert.match(styles, /@keyframes fui-inline-confirm-in \{\s*from \{\s*opacity: 0;\s*translate: 0 4px;\s*\}\s*\}/);
+  assert.deepEqual(sets("animation"), []);
+  const asked = (autoFocus?: boolean) => renderToStaticMarkup(<InlineConfirm autoFocus={autoFocus} confirmLabel="Finish" onConfirm={() => {}} open title="Finish early?" />);
+  assert.match(asked(), /class="fui-inline-confirm fui-rise"/);
+  assert.match(asked(false), /class="fui-inline-confirm"/);
   assert.deepEqual(sets("transition"), []);
 });

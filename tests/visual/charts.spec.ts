@@ -1,72 +1,171 @@
 import { expect, test, type Page } from "@playwright/test";
+import { references } from "./references";
 
-const story = "/iframe.html?id=tests-catalogue--charts&viewMode=story";
+const STACK = "Requests per day by provider";
 
-const plots = [
-  { kind: "bars", name: "Synthetic requests and errors over two weeks" },
-  { kind: "lines", name: "Synthetic requests and errors per day" },
-];
+async function open(page: Page, { width = 1440, story = "tests-charts--forms" } = {}) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=theme:light`);
+  await expect(page.locator(".fui-chart-zero").first()).toBeAttached();
+  await page.evaluate(() => document.fonts.ready);
+}
 
-// Real Tab presses, not focus(): the point is that the plot is a tab stop, and that the ring shows for the keyboard.
-async function tabTo(page: Page, index: number) {
-  for (let press = 0; press < 40; press += 1) {
+const plot = (page: Page, caption: string) => page.getByRole("application", { name: caption, exact: true });
+
+/** Real presses of Tab: that a plot is a stop, and shows its ring, is part of what is asked. */
+async function tabTo(page: Page, caption: string) {
+  for (let press = 0; press < 60; press += 1) {
     await page.keyboard.press("Tab");
-    const onPlot = await page.evaluate(
-      (wanted) => document.activeElement === document.querySelectorAll("svg.recharts-surface")[wanted],
-      index,
-    );
-    if (onPlot) return;
+    if (await plot(page, caption).evaluate((node) => node === document.activeElement)) return;
   }
-  throw new Error(`Tab never reached plot ${index}`);
+  throw new Error(`Tab never reached "${caption}"`);
 }
 
-for (const [index, plot] of plots.entries()) {
-  test(`${plot.kind}: the plot is named, shows a 2 px inset Stormlight ring on keyboard focus and an arrow opens its tooltip`, async ({
-    page,
-  }) => {
-    const errors: string[] = [];
-    page.on("console", (message) => {
-      if (message.type() === "error") errors.push(message.text());
-    });
-    await page.setViewportSize({ width: 1000, height: 900 });
-    await page.goto(story);
-    await expect(page.getByRole("heading", { level: 1, name: "Charts" })).toBeVisible();
-    await expect(page.locator("svg.recharts-surface")).toHaveCount(2);
-    // The accessible name Chromium computes, not just the attribute.
-    await expect(page.getByRole("application", { name: plot.name })).toBeVisible();
-    await tabTo(page, index);
-    const ring = await page.evaluate((wanted) => {
-      const surface = document.querySelectorAll("svg.recharts-surface")[wanted];
-      const style = getComputedStyle(surface);
-      const probe = document.createElement("div");
-      probe.style.outlineColor = "var(--fui-focus)";
-      document.body.append(probe);
-      const expected = getComputedStyle(probe).outlineColor;
-      probe.remove();
-      return {
-        focusVisible: surface.matches(":focus-visible"),
-        style: style.outlineStyle,
-        width: style.outlineWidth,
-        offset: style.outlineOffset,
-        colour: style.outlineColor,
-        expected,
-      };
-    }, index);
-    expect(ring).toEqual({
-      focusVisible: true,
-      style: "solid",
-      width: "2px",
-      offset: "-2px",
-      colour: ring.expected,
-      expected: ring.expected,
-    });
-    await page.keyboard.press("ArrowRight");
-    const tip = page.locator(".fui-chart-tip");
-    await expect(tip).toHaveCount(1);
-    await expect(tip).toBeVisible();
-    // titleKey wins over the repeated axis label.
-    await expect(tip.locator(".fui-chart-tip-title")).toHaveText(/\w{3} \d+ Jun/);
-    // Two rows share the axis label "Mon": a React duplicate-key warning would land here.
-    expect(errors.filter((text) => /same key|unique "key"/i.test(text))).toEqual([]);
+/** Where the tip and the crosshair are, from the edges of the frame. */
+const places = (page: Page, caption: string) =>
+  plot(page, caption).evaluate((frame) => {
+    const from = (selector: string) => {
+      const box = frame.querySelector(selector)!.getBoundingClientRect();
+      const edge = frame.getBoundingClientRect();
+      return { left: box.left - edge.left, right: edge.right - box.right, top: box.top - edge.top };
+    };
+    return { tip: from(".fui-chart-tip"), cross: from(".fui-chart-cursor") };
   });
-}
+
+references("charts", "tests-charts--forms", { ready: ".fui-chart-plot text" });
+
+test("the arrows read a plot point by point, and Escape lets it go", async ({ page }) => {
+  await open(page);
+  const frame = plot(page, STACK);
+  const title = frame.locator(".fui-chart-tip-title");
+  await tabTo(page, STACK);
+  await expect(frame).toHaveCSS("outline-style", "solid");
+  await expect(title).toHaveText("Monday 14 September");
+  for (const [key, name] of [
+    ["ArrowRight", "Tuesday 15 September"],
+    ["ArrowLeft", "Monday 14 September"],
+    ["ArrowLeft", "Monday 14 September"],
+    ["End", "Sunday 27 September"],
+    ["ArrowRight", "Sunday 27 September"],
+    ["Home", "Monday 14 September"],
+    // The browser's own: back a page, or to the next word.
+    ["Control+ArrowRight", "Monday 14 September"],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(title, key).toHaveText(name);
+  }
+  // What the arrows come to is said, all of it each time.
+  await expect(frame.locator('[aria-live="polite"][aria-atomic="true"]')).toContainText("Harbour420Lantern260Quartz90Total770");
+  await page.keyboard.press("Escape");
+  await expect(title).toHaveCount(0);
+  await expect(frame).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(title).toHaveText("Sunday 27 September");
+  await page.keyboard.press("Tab");
+  await expect(title).toHaveCount(0);
+});
+
+test("the tip says what is there: a 0 is a value, a gap is not, and only parts of a whole are added up", async ({ page }) => {
+  await open(page);
+  const read = async (caption: string, presses: number) => {
+    await plot(page, caption).focus();
+    await page.keyboard.press("Home");
+    for (let press = 0; press < presses; press += 1) await page.keyboard.press("ArrowRight");
+    return (await plot(page, caption).locator(".fui-chart-tip").innerText()).split(/\s*\n\s*/);
+  };
+  expect(await read(STACK, 3)).toEqual(["Thursday 17 September", "Harbour", "560", "Lantern", "310", "Quartz", "0", "Total", "870"]);
+  expect(await read(STACK, 6)).toEqual(["Sunday 20 September", "Harbour", "120", "Lantern", "60", "Total", "180"]);
+  expect(await read("Requests per day by provider, as lines", 6)).toEqual(["Sunday 20 September", "Harbour", "120", "Lantern", "60"]);
+  expect(await read("Requests per day", 10)).toEqual(["Thursday 24 September", "No value"]);
+  expect(await read("Cost of a token", 1)).toEqual(["May", "Cost", "0.00023"]);
+});
+
+for (const width of [1440, 390])
+  test(`at ${width} px the tip stands beside the crosshair and never leaves the plot`, async ({ page }) => {
+    await open(page, { width });
+    for (const caption of [STACK, "Weekly cost of two plans, yours and everyone's", "الطلبات والأخطاء حسب اليوم"]) {
+      await plot(page, caption).focus();
+      await page.keyboard.press("Home");
+      const points = caption === STACK ? 14 : 6;
+      for (let point = 0; point < points; point += 1) {
+        const { tip, cross } = await places(page, caption);
+        expect(Math.min(tip.left, tip.right), `${caption}, ${point}: inside`).toBeGreaterThanOrEqual(-0.5);
+        expect(tip.top).toBe(0);
+        // To the right of it in the first half of the frame and to the left in the second.
+        const beside = cross.left < cross.right ? tip.left - cross.left : tip.right - cross.right;
+        if (width === 1440) expect(beside, `${caption}, ${point}: beside`).toBeGreaterThan(8);
+        await page.keyboard.press("ArrowRight");
+      }
+    }
+  });
+
+test("the pointer reads the nearest point and lets go when it leaves; a finger leaves the tip to be read", async ({ browser, page }) => {
+  await open(page);
+  const frame = plot(page, "Requests used of the plan by month, in thousands");
+  await frame.scrollIntoViewIfNeeded();
+  const box = (await frame.boundingBox())!;
+  await page.mouse.move(box.x + box.width - 4, box.y + 20);
+  await expect(frame.locator(".fui-chart-tip-title")).toHaveText("Sep");
+  // Over the numbers of the axis the nearest is the first.
+  await page.mouse.move(box.x + 4, box.y + 20);
+  await expect(frame.locator(".fui-chart-tip-title")).toHaveText("Apr");
+  await page.mouse.move(box.x - 40, box.y + 20);
+  await expect(frame.locator(".fui-chart-tip")).toHaveCount(0);
+  // A click is no ring.
+  await page.mouse.click(box.x + 80, box.y + 40);
+  await expect(frame).toBeFocused();
+  await expect(frame).toHaveCSS("outline-style", "none");
+
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const phone = await context.newPage();
+  await open(phone, { width: 390 });
+  const touched = plot(phone, STACK);
+  await touched.scrollIntoViewIfNeeded();
+  const area = (await touched.boundingBox())!;
+  await phone.touchscreen.tap(area.x + area.width - 6, area.y + 90);
+  await expect(touched.locator(".fui-chart-tip-title")).toHaveText("Sunday 27 September");
+  await phone.touchscreen.tap(area.x + 40, area.y - 90);
+  await expect(touched.locator(".fui-chart-tip")).toHaveCount(0);
+  await context.close();
+});
+
+test("the plot is as wide as its frame, its numbers and names inside it, and a year is a few strokes", async ({ page }) => {
+  await open(page);
+  for (const width of [1440, 390, 800]) {
+    await page.setViewportSize({ width, height: 900 });
+    const wrong = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll(".fui-chart-frame:has(.fui-chart-zero)")].flatMap((frame) => {
+          const edge = frame.getBoundingClientRect();
+          const zero = frame.querySelector(".fui-chart-zero")!.getBoundingClientRect();
+          const out = [...frame.querySelectorAll("text")].filter((text) => {
+            const box = text.getBoundingClientRect();
+            return box.left < edge.left - 0.5 || box.right > edge.right + 0.5;
+          });
+          return Math.abs(zero.right - edge.right) > 1 || out.length ? [`${frame.getAttribute("aria-label")}: ${out.map((text) => text.textContent)}`] : [];
+        }),
+      );
+    await expect.poll(wrong, { message: `${width} px` }).toEqual([]);
+  }
+  const year = plot(page, "A year of requests, as lines");
+  expect(await year.locator("svg *").count()).toBeLessThan(40);
+  await year.focus();
+  await page.keyboard.press("End");
+  await expect(year.locator(".fui-chart-tip-title")).toHaveText("30 Sept");
+});
+
+test("two rows of one name are two points, each with its whole name", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await open(page, { story: "tests-catalogue--charts" });
+  const frame = plot(page, "Synthetic requests and errors over two weeks");
+  await frame.focus();
+  await page.keyboard.press("Home");
+  await expect(frame.locator(".fui-chart-tip-title")).toHaveText("Mon 1 Jun");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(frame.locator(".fui-chart-tip-title")).toHaveText("Mon 8 Jun");
+  expect(errors.filter((text) => /same key|unique "key"/i.test(text))).toEqual([]);
+});

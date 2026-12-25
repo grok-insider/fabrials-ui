@@ -10,8 +10,6 @@ const active = "(forced-colors: active)";
 
 // Every selector that gives one of the older chat pieces a form in forced colors.
 const FORCED = [
-  ".fui-activity-dot",
-  ".fui-activity-icon[data-live] .fui-activity-dot::after",
   '.fui-attachment[data-status="error"]',
   '.fui-attachment[data-variant="grid"] .fui-attachment-remove:not(:focus-visible)',
   '.fui-chat-message[data-role="user"] > .fui-chat-message-body',
@@ -20,8 +18,6 @@ const FORCED = [
   ".fui-composer:has(.fui-composer-input:focus-visible)",
   '.fui-composer-pill[data-state="on"]',
   '.fui-composer-pill[data-state="on"]::after',
-  ".fui-search-step-rail::before",
-  ".fui-search-step[data-live] .fui-search-step-badge",
   ".fui-source-card[data-active]",
   ".fui-source-card[data-active]::before",
   ".fui-source-number",
@@ -128,8 +124,9 @@ test("what follows the reading direction is written from the inline start", () =
     [".fui-markdown :is(ul, ol)", { "padding-inline-start": "1.375rem" }],
     [".fui-markdown blockquote", { "padding-inline": "var(--fui-space-4) 0", "border-inline-start": "2px solid var(--border)" }],
     ['.fui-markdown :is(th, [data-streamdown="table-header-cell"])', { "text-align": "start" }],
-    [".fui-activity-trigger", { "margin-inline-start": "calc(-1 * var(--fui-space-2))", "text-align": "start" }],
-    [".fui-activity-body", { "margin-inline": "var(--fui-space-2) 0", "padding-inline-start": "var(--fui-space-3)", "border-inline-start": "1px solid var(--border)" }],
+    [".fui-activity-row", { "margin-inline-start": "calc(-1 * var(--fui-space-2))", "text-align": "start" }],
+    [".fui-activity-body", { "padding-inline-start": "var(--fui-space-6)" }],
+    [".fui-activity-actions", { "padding-inline-start": "var(--fui-space-6)" }],
     ['.fui-chat-message:not([data-role="user"]) > .fui-message-actions', { "margin-inline-start": "calc(-1 * var(--fui-space-2))" }],
     ['.fui-attachment[data-variant="grid"] .fui-attachment-remove', { "inset-inline-end": "var(--fui-space-1-5)" }],
     [".fui-sources-preview-item + .fui-sources-preview-item", { "margin-inline-start": "-0.25rem" }],
@@ -144,12 +141,10 @@ test("code and mathematics stay left to right; marks and arrows that draw a dire
   assert.equal(declared(styles, '.fui-markdown [data-streamdown="code-block-body"]').direction, "ltr");
   assert.deepEqual(declared(styles, ".fui-markdown :is(.katex, .katex-display)"), { direction: "ltr", "unicode-bidi": "isolate" });
   const turned = (selector: string) => declared(styles, selector);
-  assert.deepEqual(turned('.fui-agent-mark:is([data-variant="scan"], [data-variant="lines"], [data-variant="type"]):dir(rtl)'), { scale: "-1 1" });
-  assert.deepEqual(turned(".fui-search-step-open:dir(rtl) > svg"), { scale: "-1 1" });
-  assert.equal(turned(".fui-generation-page > span:dir(rtl)").background, "repeating-linear-gradient(270deg, currentColor 0 4px, transparent 4px 6px)");
+  assert.deepEqual(turned('.fui-agent-mark[data-variant="wave"]:dir(rtl)'), { scale: "-1 1" });
+  assert.deepEqual(turned(".fui-search-step-open:dir(rtl)"), { scale: "-1 1" });
   // An address reads left to right, its host before its path.
   assert.deepEqual(turned(":is(.fui-source-card .fui-source-meta, .fui-search-result-host, .fui-search-result-path):dir(rtl)"), { direction: "ltr", "text-align": "end" });
-  assert.deepEqual(turned(".fui-search-result-host:dir(rtl)"), { order: "1" });
 });
 
 test("the older chat pieces have a form in forced colors", () => {
@@ -170,9 +165,7 @@ test("the older chat pieces have a form in forced colors", () => {
     assert.deepEqual([bar.content, bar.position, bar.background], ['""', "absolute", "Highlight"], selector);
   }
   assert.deepEqual(forced('.fui-composer-pill[data-state="on"]'), { position: "relative", "border-color": "Highlight" });
-  for (const dot of [".fui-activity-dot", ".fui-activity-icon[data-live] .fui-activity-dot::after"]) assert.equal(forced(dot).background, "Highlight", dot);
   assert.equal(forced('.fui-attachment[data-status="error"]')["border-style"], "dashed");
-  assert.equal(forced(".fui-search-step[data-live] .fui-search-step-badge")["border-color"], "Highlight");
   // The composer's focus was a border colour and a shadow.
   assert.equal(forced(".fui-composer:has(.fui-composer-input:focus-visible)").outline, "2px solid Highlight");
 });

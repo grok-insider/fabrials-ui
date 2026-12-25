@@ -19,11 +19,9 @@ import {
   MoreHorizontal,
   Paperclip,
   Search,
-  Terminal,
   Users,
 } from "lucide-react";
 import {
-  ActivityDisclosure,
   AttachmentChip,
   Attachments,
   ChatComposer,
@@ -31,22 +29,22 @@ import {
   CitationProvider,
   ComposerButton,
   ComposerToggle,
-  ReasoningDisclosure,
-  SearchStepsDisclosure,
   Sources,
   VoiceInputButton,
   type AttachmentItem,
   type CitationSource,
-  type SearchStep,
 } from "@fabrials/ai-ui";
 import {
   Alert,
   AlertAction,
   AlertDescription,
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
   AlertTitle,
@@ -85,8 +83,8 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandShortcut,
   Dialog,
-  DialogActions,
   DialogBody,
   DialogClose,
   DialogContent,
@@ -95,6 +93,14 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -123,6 +129,7 @@ import {
   PageHeader,
   Popover,
   PopoverContent,
+  PopoverTitle,
   PopoverTrigger,
   SectionHeader,
   Select,
@@ -134,8 +141,13 @@ import {
   SeriesChart,
   SettingsSection,
   Sheet,
+  SheetClose,
   SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
   SheetTitle,
+  SheetTrigger,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuBadge,
@@ -164,7 +176,6 @@ import {
   Toaster,
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
   TruncatedText,
   WorkspaceShell,
@@ -176,10 +187,14 @@ import {
   type ConfirmResult,
 } from "@fabrials/ui";
 
-const series = [
-  { month: "Jun", requests: 420, cost: 18 },
-  { month: "Jul", requests: 610, cost: 24 },
-  { month: "Aug", requests: 540, cost: 21 },
+const requests = [
+  { day: "Mon", date: "Monday 21 September", harbour: 540, lantern: 330 },
+  { day: "Tue", date: "Tuesday 22 September", harbour: 600, lantern: 290 },
+  { day: "Wed", date: "Wednesday 23 September", harbour: 580, lantern: 360 },
+  { day: "Thu", date: "Thursday 24 September", harbour: 470, lantern: 340 },
+  { day: "Fri", date: "Friday 25 September", harbour: 640, lantern: 380 },
+  { day: "Sat", date: "Saturday 26 September", harbour: 210, lantern: 120 },
+  { day: "Sun", date: "Sunday 27 September", harbour: 180, lantern: 100 },
 ];
 
 const grouped = new Intl.NumberFormat("en");
@@ -269,9 +284,7 @@ const demos: Record<string, () => ReactNode> = {
             </form>
           </DialogBody>
           <DialogFooter>
-            <DialogActions>
-              <Button type="submit" form="demo-copy">Save a copy</Button>
-            </DialogActions>
+            <Button type="submit" form="demo-copy">Save a copy</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -280,43 +293,69 @@ const demos: Record<string, () => ReactNode> = {
   "alert-dialog": () => (
     <Frame inline>
       <AlertDialog>
-        <AlertDialogTrigger render={<Button variant="destructive" />}>Remove account</AlertDialogTrigger>
+        <AlertDialogTrigger render={<Button variant="outline" />}>Remove account</AlertDialogTrigger>
         <AlertDialogContent>
-          <DialogHeader>
+          <AlertDialogHeader>
             <AlertDialogTitle>Remove this account?</AlertDialogTitle>
             <AlertDialogDescription>This example removes nothing.</AlertDialogDescription>
-          </DialogHeader>
-          <DialogFooter>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
             <AlertDialogCancel>Keep account</AlertDialogCancel>
-            <Button variant="destructive">Confirm removal</Button>
-          </DialogFooter>
+            <AlertDialogAction variant="destructive" closeOnClick>
+              Remove account
+            </AlertDialogAction>
+          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </Frame>
   ),
   sheet: () => (
     <Frame inline>
-      <Dialog>
-        <DialogTrigger render={<Button variant="outline" />}>Open filters</DialogTrigger>
+      <Sheet>
+        <SheetTrigger render={<Button variant="outline" />}>Filters</SheetTrigger>
         <SheetContent>
-          <DialogHeader>
+          <SheetHeader>
             <SheetTitle>Filters</SheetTitle>
-            <DialogDescription>Narrow this collection.</DialogDescription>
-          </DialogHeader>
-          <Label className="mt-4 flex items-center gap-2">
+            <SheetDescription>Narrow this collection.</SheetDescription>
+          </SheetHeader>
+          <Label className="flex items-center gap-2">
             <Checkbox /> Needs attention only
           </Label>
-        </SheetContent>
-      </Dialog>
-      <Sheet modal={false}>
-        <DialogTrigger render={<Button variant="outline" />}>Open tools (non-modal)</DialogTrigger>
-        <SheetContent>
-          <DialogHeader>
-            <SheetTitle>Tools</SheetTitle>
-            <DialogDescription>No scrim and no focus trap: the page stays usable.</DialogDescription>
-          </DialogHeader>
+          <SheetFooter>
+            <SheetClose render={<Button variant="outline" />}>Cancel</SheetClose>
+            <SheetClose render={<Button />}>Show 12 records</SheetClose>
+          </SheetFooter>
         </SheetContent>
       </Sheet>
+      <Sheet modal={false}>
+        <SheetTrigger render={<Button variant="outline" />}>Tools beside the page</SheetTrigger>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Tools</SheetTitle>
+            <SheetDescription>No veil, and the page stays usable.</SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+    </Frame>
+  ),
+  drawer: () => (
+    <Frame inline>
+      <Drawer>
+        <DrawerTrigger render={<Button variant="outline" />}>Filter messages</DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Filter messages</DrawerTitle>
+            <DrawerDescription>On a phone a finger pulls this down to close it.</DrawerDescription>
+          </DrawerHeader>
+          <Label className="flex items-center gap-2">
+            <Checkbox /> Only unread
+          </Label>
+          <DrawerFooter>
+            <DrawerClose render={<Button variant="outline" />}>Clear</DrawerClose>
+            <DrawerClose render={<Button />}>Show messages</DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
     </Frame>
   ),
   "dropdown-menu": () => (
@@ -332,29 +371,34 @@ const demos: Record<string, () => ReactNode> = {
   ),
   tooltip: () => (
     <Frame inline>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger render={<Button variant="outline" aria-label="Refresh records" />}>Refresh</TooltipTrigger>
-          <TooltipContent>Refresh records</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger render={<Button variant="outline" />}>Sync now</TooltipTrigger>
+        <TooltipContent>Reads the new messages only</TooltipContent>
+      </Tooltip>
     </Frame>
   ),
   "hover-card": () => (
     <Frame inline>
       <HoverCard>
-        <HoverCardTrigger render={<Button variant="outline" />}>North workspace</HoverCardTrigger>
-        <HoverCardContent className="w-64 text-sm">
-          Synthetic workspace. No credentials are loaded.
-        </HoverCardContent>
+        <HoverCardTrigger className="fui-link" href="#north">
+          North workspace
+        </HoverCardTrigger>
+        <HoverCardContent className="text-sm">Three people and nine keys. Last used on 18 December.</HoverCardContent>
       </HoverCard>
     </Frame>
   ),
   popover: () => (
     <Frame inline>
       <Popover>
-        <PopoverTrigger render={<Button variant="outline" />}>Pick a range</PopoverTrigger>
-        <PopoverContent className="text-sm">Last 7 days, last 30 days.</PopoverContent>
+        <PopoverTrigger render={<Button variant="outline" />}>Columns</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Columns</PopoverTitle>
+          {["Owner", "Size", "Last change"].map((column) => (
+            <Label key={column} className="flex items-center gap-2">
+              <Checkbox defaultChecked /> {column}
+            </Label>
+          ))}
+        </PopoverContent>
       </Popover>
     </Frame>
   ),
@@ -423,11 +467,11 @@ const demos: Record<string, () => ReactNode> = {
   ),
   alert: () => (
     <Frame>
-      <Alert>
-        <AlertTitle>Observation is stale</AlertTitle>
-        <AlertDescription>The last sync is 14 minutes old. Refresh before acting on it.</AlertDescription>
+      <Alert tone="danger">
+        <AlertTitle>The key could not be read</AlertTitle>
+        <AlertDescription>The provider answered with a 502. Nothing was lost.</AlertDescription>
       </Alert>
-      <Alert layout="inline" variant="warning">
+      <Alert layout="inline" tone="warning">
         <AlertTitle>You are offline</AlertTitle>
         <AlertDescription>Changes wait for the connection. From 48rem this sits on one line.</AlertDescription>
         <AlertAction>
@@ -541,19 +585,28 @@ const demos: Record<string, () => ReactNode> = {
   ),
   command: () => (
     <Frame width="field">
-      <Command className="max-w-sm rounded-lg border" label="Command palette">
-        <CommandInput aria-label="Search destinations" placeholder="Search destinations" />
+      <Command className="max-w-md border" label="Search or run a command">
+        <CommandInput placeholder="Search or run a command" />
         <CommandList>
-          <CommandEmpty>No matching destination.</CommandEmpty>
-          <CommandGroup heading="Navigate">
-            <CommandItem>Overview</CommandItem>
-            <CommandItem>Accounts</CommandItem>
+          <CommandEmpty>Nothing has these letters.</CommandEmpty>
+          <CommandGroup heading="Go to">
+            <CommandItem>
+              <LayoutGrid aria-hidden="true" /> Overview <CommandShortcut>G O</CommandShortcut>
+            </CommandItem>
+            <CommandItem>
+              <Users aria-hidden="true" /> Accounts <CommandShortcut>G A</CommandShortcut>
+            </CommandItem>
+          </CommandGroup>
+          <CommandGroup heading="Do">
+            <CommandItem>
+              <KeyRound aria-hidden="true" /> Create a key <CommandShortcut>C</CommandShortcut>
+            </CommandItem>
+            <CommandItem disabled>
+              <Paperclip aria-hidden="true" /> Attach a file
+            </CommandItem>
           </CommandGroup>
         </CommandList>
       </Command>
-      <p className="text-sm text-muted-foreground">
-        Shortcut <Kbd>Ctrl</Kbd> <Kbd>K</Kbd>
-      </p>
     </Frame>
   ),
   kbd: () => (
@@ -583,19 +636,17 @@ const demos: Record<string, () => ReactNode> = {
   ),
   carousel: () => (
     <Frame>
-      <div className="fui-carousel-frame">
-        <Carousel aria-label="Citations">
-          <CarouselContent>
-            {["Usage report", "Account list", "Sync log"].map((item) => (
-              <CarouselItem key={item}>
-                <div className="rounded-lg border p-6 text-sm">{item}</div>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
-        </Carousel>
-      </div>
+      <Carousel aria-label="Citations">
+        <CarouselContent>
+          {["Usage report", "Account list", "Sync log"].map((item) => (
+            <CarouselItem key={item}>
+              <div className="rounded-sm bg-card p-6 text-sm">{item}</div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
+      </Carousel>
     </Frame>
   ),
   spinner: () => (
@@ -628,14 +679,16 @@ const demos: Record<string, () => ReactNode> = {
   "series-chart": () => (
     <Frame>
       <SeriesChart
-        data={series}
-        xKey="month"
-        series={[
-          { key: "requests", label: "Requests" },
-          { key: "cost", label: "Cost" },
-        ]}
-        caption="Synthetic requests and cost by month"
+        caption="Requests per day by provider"
+        data={requests}
         height={220}
+        series={[
+          { key: "harbour", label: "Harbour" },
+          { key: "lantern", label: "Lantern" },
+        ]}
+        stacked
+        titleKey="date"
+        xKey="day"
       />
     </Frame>
   ),
@@ -793,23 +846,6 @@ const demos: Record<string, () => ReactNode> = {
       </CitationProvider>
     </Frame>
   ),
-  "activity-disclosure": () => (
-    <Frame>
-      <ReasoningDisclosure streaming>
-        <div className="fui-markdown">
-          <p>Comparing the two layer orders before choosing one.</p>
-        </div>
-      </ReasoningDisclosure>
-      <ReasoningDisclosure durationSeconds={4}>
-        <div className="fui-markdown">
-          <p>The host imports tokens first, then shared components, then overrides.</p>
-        </div>
-      </ReasoningDisclosure>
-      <SearchStepsDisclosure phase="reading" sourceCount={5} steps={searchSteps} />
-      <SearchStepsDisclosure defaultOpen phase="done" sourceCount={5} steps={searchSteps} />
-      <ActivityDisclosure icon={<Terminal aria-hidden="true" />} label="Ran a calculation" live={false} />
-    </Frame>
-  ),
   attachments: () => <AttachmentsDemo />,
 };
 
@@ -839,17 +875,26 @@ function wait(ms: number) {
 
 function AwaitedConfirm() {
   const confirm = useConfirm();
-  const [answer, setAnswer] = useState("Nothing asked yet");
+  const [answer, setAnswer] = useState("Asked with useConfirm");
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm">
       <Button
         variant="outline"
         onClick={async () => {
-          const yes = await confirm({ title: "Discard this draft?", description: "It is not saved anywhere else.", confirmLabel: "Discard", destructive: true });
-          setAnswer(yes ? "Confirmed" : "Dismissed");
+          const discarded = await confirm({
+            title: "Discard this draft?",
+            description: "It is not saved anywhere else. This example changes nothing.",
+            confirmLabel: "Discard",
+            pendingLabel: "Discarding",
+            destructive: true,
+            onConfirm: async () => {
+              await wait(700);
+            },
+          });
+          setAnswer(discarded ? "Draft discarded" : "Draft kept");
         }}
       >
-        Await a confirm
+        Discard draft
       </Button>
       <span role="status">{answer}</span>
     </div>
@@ -870,13 +915,13 @@ function ConfirmDemo() {
             await wait(900);
             return { ok: true };
           }}
-          pendingLabel="Restoring…"
-          title="Restore workspace?"
+          pendingLabel="Restoring"
+          title="Restore the workspace?"
         >
           Restore (succeeds)
         </ConfirmActionButton>
         <ConfirmActionButton
-          buttonProps={{ variant: "destructive" }}
+          buttonProps={{ variant: "outline" }}
           confirmLabel="Revoke link"
           description="Anyone holding the public link loses access immediately."
           destructive
@@ -884,17 +929,17 @@ function ConfirmDemo() {
             await wait(700);
             return { ok: false, error: "The link was already revoked by another administrator." };
           }}
-          pendingLabel="Revoking…"
-          title="Revoke public link?"
+          pendingLabel="Revoking"
+          title="Revoke the public link?"
         >
           Revoke (fails)
         </ConfirmActionButton>
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <Button variant="secondary" onClick={() => setOpen(true)}>
-          Controlled with details
+        <Button variant="outline" onClick={() => setOpen(true)}>
+          Remove members
         </Button>
-        <span role="status">Removed: {removed}</span>
+        <span role="status">{removed} removed</span>
       </div>
       <ConfirmProvider>
         <AwaitedConfirm />
@@ -916,7 +961,8 @@ function ConfirmDemo() {
         }}
         onOpenChange={setOpen}
         open={open}
-        title="Remove members?"
+        pendingLabel="Removing"
+        title="Remove these members?"
       />
     </Frame>
   );
@@ -1085,12 +1131,6 @@ const citationSources: CitationSource[] = [
   { url: "https://archive.example.dev/posts/field-sizing" },
 ];
 
-const searchSteps: SearchStep[] = [
-  { type: "search", query: "css cascade layers component libraries" },
-  { type: "search", query: "color-mix oklab browser support 2026" },
-  { type: "open_page", url: "https://docs.example.org/guides/cascade-layers" },
-];
-
 const attachmentFiles: AttachmentItem[] = [
   {
     id: "1",
@@ -1170,6 +1210,7 @@ const previewWidths: Record<string, FrameWidth> = {
   "agent-thinking": "wide",
   "task-list": "form",
   "activity-disclosure": "form",
+  "tool-call": "form",
   "chat-composer": "wide",
   attachments: "form",
   "generation-frame": "field",
@@ -1181,7 +1222,6 @@ const previewWidths: Record<string, FrameWidth> = {
   "scroll-area": "form",
   "avatar-group": "form",
   image: "form",
-  "source-tally": "form",
   "chat-message": "wide",
   "code-block": "wide",
   "shimmer-text": "field",

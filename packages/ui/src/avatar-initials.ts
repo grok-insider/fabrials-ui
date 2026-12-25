@@ -1,6 +1,8 @@
 // The pure half of the avatar: no directive, so a Server Component can compute initials and their tint. Both are still
 // exported from "./avatar".
 
+import { segmenter } from "./intl";
+
 /** One of the five data hues for a fallback's text, the same on the server and in the browser (FNV-1a over its code points). */
 export function avatarTint(text: string): 1 | 2 | 3 | 4 | 5 {
   let hash = 0x811c9dc5;
@@ -11,13 +13,13 @@ export function avatarTint(text: string): 1 | 2 | 3 | 4 | 5 {
   return ((hash % 5) + 1) as 1 | 2 | 3 | 4 | 5;
 }
 
-const segmenter =
-  typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
-
 function firstGrapheme(word: string): string {
-  if (segmenter) for (const part of segmenter.segment(word)) return part.segment;
+  if ("Segmenter" in Intl) for (const part of segmenter("en", "grapheme").segment(word)) return part.segment;
   return Array.from(word)[0] ?? "";
 }
+
+/** What may follow a family name without being one. */
+const SUFFIX = /^(?:jr|sr|ii|iii|iv|phd|md|esq)\.?,?$/iu;
 
 /**
  * The text of an avatar fallback. A name gives the first letters of its first and last word; an address (no space) gives
@@ -25,9 +27,6 @@ function firstGrapheme(word: string): string {
  * English by default (pass it for Turkish or Lithuanian names, whose letters grow differently); `fallback` when there is
  * nothing to show.
  */
-/** What may follow a family name without being one. */
-const SUFFIX = /^(?:jr|sr|ii|iii|iv|phd|md|esq)\.?,?$/iu;
-
 export function avatarInitials(value: string, fallback = "?", locale?: string): string {
   const text = value.trim();
   if (!text) return fallback;

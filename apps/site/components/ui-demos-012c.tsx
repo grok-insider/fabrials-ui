@@ -1,6 +1,6 @@
 "use client";
 
-// Previews for what 0.12 added to @fabrials/ai-ui — the conversation, a tool call, the follow-ups, the files a composer
+// Previews for what 0.12 added to @fabrials/ai-ui — the conversation, the follow-ups, the files a composer
 // uploads, the pills that pick and open a menu, reading an answer aloud, callouts, the pure markdown helpers and a message
 // edited where it stands — and for the accounts and usage family, which had no page at all.
 // Synthetic data only, every date fixed, and nothing runs until a person presses something.
@@ -40,7 +40,6 @@ import {
   SuggestionChips,
   SynchronizedAccounts,
   SynchronizedConsumption,
-  ToolCall,
   useAttachments,
   type AttachmentItem,
   type ConsumptionSnapshot,
@@ -48,7 +47,6 @@ import {
   type Observation,
   type ProviderOutput,
   type SynchronizedAccount,
-  type ToolCallState,
 } from "@fabrials/ai-ui";
 import { CALLOUT_KINDS, calloutOf, normalizeMath, textDirection } from "@fabrials/ai-ui/markdown";
 import {
@@ -179,49 +177,6 @@ function ConversationDemo() {
           Send a message
         </Button>
         <span style={note}>A sent message locks the end again, even from up here. The rail lists your own turns.</span>
-      </div>
-    </Frame>
-  );
-}
-
-/* ---------------------------------------------------------------- a tool call */
-
-const CALLS: { state: ToolCallState; name: string; duration?: number; error?: string }[] = [
-  { state: "running", name: "list_files" },
-  { state: "done", name: "search_docs", duration: 1240 },
-  { state: "error", name: "read_file", error: "The file is not in the workspace." },
-  { state: "denied", name: "run_tests" },
-];
-
-function ToolCallDemo() {
-  const [step, setStep] = useState(0);
-  return (
-    <Frame width="wide">
-      <ToolCall
-        duration={step > 1 ? 980 : undefined}
-        input={{ query: "reading measure", limit: 3 }}
-        name="search_docs"
-        output={step > 1 ? { matches: 2, sources: ["layout.md", "conversation.md"] } : undefined}
-        state={step === 0 ? "pending" : step === 1 ? "running" : "done"}
-      />
-      <div style={rows}>
-        <Button onClick={() => setStep((value) => (value + 1) % 3)} size="sm" variant="outline">
-          {step === 0 ? "Run the call" : step === 1 ? "Let it answer" : "Start again"}
-        </Button>
-        <span style={note}>One call, in words, with the time it took once it has answered.</span>
-      </div>
-      <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
-        {CALLS.map((call) => (
-          <ToolCall
-            duration={call.duration}
-            error={call.error}
-            input={{ path: "notes.md" }}
-            key={call.state}
-            name={call.name}
-            output={call.state === "done" ? "18 lines" : undefined}
-            state={call.state}
-          />
-        ))}
       </div>
     </Frame>
   );
@@ -1043,7 +998,6 @@ function MotionDemo() {
 
 export const demos012c: Record<string, () => ReactNode> = {
   conversation: () => <ConversationDemo />,
-  "tool-call": () => <ToolCallDemo />,
   "suggestion-chips": () => <SuggestionChipsDemo />,
   "use-attachments": () => <UseAttachmentsDemo />,
   "composer-select": () => <ComposerSelectDemo />,

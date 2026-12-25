@@ -255,7 +255,7 @@ function PanelsPage() {
               <SidePanelTitle>{sender.name}</SidePanelTitle>
               <SidePanelClose />
             </SidePanelHeader>
-            <SidePanelBody>
+            <SidePanelBody style={{ display: "grid", alignContent: "start", gap: "var(--fui-space-4)" }}>
               <SidePanelDescription>{sender.address}</SidePanelDescription>
               <DescriptionList>
                 <DescriptionItem>

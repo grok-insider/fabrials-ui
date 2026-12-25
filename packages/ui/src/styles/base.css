@@ -1,5 +1,5 @@
 /* What every component leans on: the type and the focus ring of a surface, links, `data-hit` targets, Separator, the arrival of a
-   list (`.fui-rise`) and text for screen readers only. */
+   list (`.fui-rise`), the edge of a line that goes on (`fui-more`) and text for screen readers only. */
 @layer components {
   :where(
     .fui-workspace,
@@ -151,12 +151,56 @@
       animation-delay: calc(min(var(--fui-stagger, 0), 8) * var(--fui-stagger-step));
     }
   }
-  @media (prefers-reduced-motion: no-preference) {
   @keyframes fui-rise {
     from {
       opacity: 0;
       translate: 0 0.25rem;
     }
   }
+  /* A line that scrolls fades towards the side where there is more of it, so that the cut is not taken for the end. The scroll moves
+     it, not the clock (the millisecond only says that there is something to move), and where everything fits nothing is masked. While
+     a key is in it its ring has to be whole. A browser without scroll timelines shows the cut. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      :is(.fui-tabs-strip, .fui-table-scroll):not(:focus-visible, :has(:focus-visible)) {
+        /* Not the shorthand: Lightning CSS folds the timeline into it, and no browser reads that. */
+        animation-name: fui-more;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(self inline);
+      }
+      :is(.fui-tabs-strip, .fui-table-scroll):dir(rtl) {
+        animation-direction: reverse;
+      }
+    }
+  }
+  /* One fade for each side, 2rem longer than the box, so that either can stand outside it. */
+  @keyframes fui-more {
+    0%,
+    10%,
+    90%,
+    100% {
+      mask-image: linear-gradient(to right, transparent, black 2rem), linear-gradient(to left, transparent, black 2rem);
+      mask-size: calc(100% + 2rem) 100%;
+      mask-repeat: no-repeat;
+      mask-composite: intersect;
+    }
+    0% {
+      mask-position:
+        -2rem 0,
+        -2rem 0;
+    }
+    10%,
+    90% {
+      mask-position:
+        0 0,
+        -2rem 0;
+    }
+    100% {
+      mask-position:
+        0 0,
+        0 0;
+    }
   }
 }

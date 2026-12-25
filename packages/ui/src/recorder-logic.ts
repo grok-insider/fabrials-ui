@@ -133,6 +133,9 @@ export const untilLimit = (maxDurationMs: number, elapsedMs: number): number => 
 /** Whether what was recorded counts as a take: long enough, and not empty. */
 export const isTake = (durationMs: number, size: number, minDurationMs: number): boolean => size > 0 && durationMs >= minDurationMs;
 
+/** The samples of one look at the microphone: 43 ms, several turns of the deepest voice, so a steady one measures the same every time. */
+export const LEVEL_SAMPLES = 2048;
+
 /** Under this a room is quiet. A silent microphone does not measure 0: eight-bit samples flicker between two values, which reads as 0.02. */
 const QUIET = 0.03;
 

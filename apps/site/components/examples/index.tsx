@@ -3,6 +3,7 @@
 import type { ExampleSet } from "./types";
 import { agentThinkingExamples } from "./agent-thinking";
 import { taskListExamples } from "./task-list";
+import { toolCallExamples } from "./tool-call";
 import { activityExamples } from "./activity";
 import { attachmentsExamples, composerExamples } from "./composer";
 import { generationExamples } from "./generation-frame";
@@ -32,7 +33,6 @@ import { progressExamples } from "./progress";
 import { scrollAreaExamples } from "./scroll-area";
 import { avatarGroupExamples } from "./avatar-group";
 import { imageExamples } from "./image";
-import { sourceTallyExamples } from "./source-tally";
 import { chatMessageExamples } from "./chat-message";
 import { codeBlockExamples } from "./code-block";
 import { shimmerTextExamples } from "./text";
@@ -52,6 +52,8 @@ import {
   tabsExamples,
   tooltipExamples,
 } from "./structure";
+import { drawerExamples } from "./drawer";
+import { commandExamples } from "./command";
 import { localTimeExamples } from "./foundations";
 import { countdownExamples, inlineConfirmExamples } from "./states";
 import {
@@ -98,6 +100,7 @@ export const exampleSets: Record<string, ExampleSet> = {
   "agent-thinking": agentThinkingExamples,
   "task-list": taskListExamples,
   "activity-disclosure": activityExamples,
+  "tool-call": toolCallExamples,
   "chat-composer": composerExamples,
   attachments: attachmentsExamples,
   "generation-frame": generationExamples,
@@ -120,7 +123,6 @@ export const exampleSets: Record<string, ExampleSet> = {
   "scroll-area": scrollAreaExamples,
   "avatar-group": avatarGroupExamples,
   image: imageExamples,
-  "source-tally": sourceTallyExamples,
   "chat-message": chatMessageExamples,
   "code-block": codeBlockExamples,
   "shimmer-text": shimmerTextExamples,
@@ -135,6 +137,8 @@ export const exampleSets: Record<string, ExampleSet> = {
   tabs: tabsExamples,
   accordion: accordionExamples,
   dialog: dialogExamples,
+  drawer: drawerExamples,
+  command: commandExamples,
   "dropdown-menu": dropdownMenuExamples,
   tooltip: tooltipExamples,
   item: itemExamples,

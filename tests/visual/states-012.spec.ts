@@ -199,7 +199,7 @@ test("the question rises in only when motion is welcome", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await bar(page).getByRole("button", { name: "End session" }).click();
-  expect(await question.evaluate((node) => getComputedStyle(node).animationName)).toBe("fui-inline-confirm-in");
+  expect(await question.evaluate((node) => getComputedStyle(node).animationName)).toBe("fui-rise");
 });
 
 // ------------------------------------------------------------------ action bar

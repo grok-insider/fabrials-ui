@@ -1,78 +1,86 @@
 "use client";
-// Origin: shadcn/ui (Embla Carousel), copied 2026-09-22. Restyled with fui- classes in 0.4 so it renders without Tailwind.
+// On Embla, under shadcn's names (Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, useCarousel) so a shim
+// covers them.
 
-import * as React from "react"
-import useEmblaCarousel, {
-  type UseEmblaCarouselType,
-} from "embla-carousel-react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type ComponentProps, type KeyboardEvent } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
+import { Button } from "./button";
+import { carouselKeyMove, carouselNameProblem, carouselOffKey, carouselOwnsKey, type CarouselLabels } from "./carousel-logic";
+import { useDirection, type TextDirection } from "./direction";
+import { useLabels } from "./labels";
+import { useReducedMotion } from "./reduced-motion";
+import { assignRef, classes } from "./shared";
 
-import { assignRef, classes as cn } from "./shared";
-import { Button } from "./button"
-import { carouselKeyMove, carouselNameProblem, carouselOffKey, carouselOwnsKey } from "./carousel-logic"
-import { useDirection, type TextDirection } from "./direction"
-import { useReducedMotion } from "./reduced-motion"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+export type { CarouselLabels } from "./carousel-logic";
+export type CarouselApi = UseEmblaCarouselType[1];
 
-type CarouselApi = UseEmblaCarouselType[1]
-type UseCarouselParameters = Parameters<typeof useEmblaCarousel>
-type CarouselOptions = UseCarouselParameters[0]
-type CarouselPlugin = UseCarouselParameters[1]
+type EmblaParameters = Parameters<typeof useEmblaCarousel>;
+type Orientation = "horizontal" | "vertical";
 
-type CarouselLabels = {
-  /** The name of the key that goes back. */
-  previous: string
-  /** The name of the key that goes on. */
-  next: string
-  /** The name of a slide from its place and the count: "3 of 7". It is read with the word "slide" the role adds. */
-  slide: (index: number, count: number) => string
-}
-
-const defaultLabels: CarouselLabels = {
+const LABELS: CarouselLabels = {
+  role: "carousel",
+  slideRole: "slide",
   previous: "Previous slide",
   next: "Next slide",
   slide: (index, count) => `${index} of ${count}`,
+};
+
+type CarouselProps = ComponentProps<"div"> & {
+  /** Embla's options, such as `{ align: "start", loop: true }`. The axis is the orientation, and the direction is the page's. */
+  opts?: EmblaParameters[0];
+  /** Embla's plugins. */
+  plugins?: EmblaParameters[1];
+  orientation?: Orientation;
+  /** Hands over Embla's API once the slides are measured, to move them or to say the place from outside. */
+  setApi?: (api: CarouselApi) => void;
+  labels?: Partial<CarouselLabels>;
+};
+
+type CarouselContextValue = Pick<CarouselProps, "opts"> & {
+  carouselRef: UseEmblaCarouselType[0];
+  api: CarouselApi;
+  orientation: Orientation;
+  scrollPrev: () => void;
+  scrollNext: () => void;
+  canScrollPrev: boolean;
+  canScrollNext: boolean;
+  direction: TextDirection;
+  labels: CarouselLabels;
+};
+
+const CarouselContext = createContext<CarouselContextValue | null>(null);
+
+export function useCarousel() {
+  const context = useContext(CarouselContext);
+  if (!context) throw new Error("useCarousel must be used within a <Carousel />");
+  return context;
 }
 
-type CarouselProps = {
-  opts?: CarouselOptions
-  plugins?: CarouselPlugin
-  orientation?: "horizontal" | "vertical"
-  setApi?: (api: CarouselApi) => void
-  /** The words of the two keys and of each slide's name. English by default. */
-  labels?: Partial<CarouselLabels>
+/** What Embla says of itself, asked again when another slide is chosen and when the slides are measured again. */
+function useEmblaState<T extends string | boolean>(api: CarouselApi, read: (api: NonNullable<CarouselApi>) => T, before: T): T {
+  const subscribe = useCallback(
+    (notify: () => void) => {
+      api?.on("select", notify).on("reInit", notify);
+      return () => void api?.off("select", notify).off("reInit", notify);
+    },
+    [api],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => (api ? read(api) : before),
+    () => before,
+  );
 }
 
-type CarouselContextProps = {
-  carouselRef: ReturnType<typeof useEmblaCarousel>[0]
-  api: ReturnType<typeof useEmblaCarousel>[1]
-  scrollPrev: () => void
-  scrollNext: () => void
-  canScrollPrev: boolean
-  canScrollNext: boolean
-  direction: TextDirection
-  labels: CarouselLabels
-} & Omit<CarouselProps, "labels">
-
-const CarouselContext = React.createContext<CarouselContextProps | null>(null)
-
-function useCarousel() {
-  const context = React.useContext(CarouselContext)
-
-  if (!context) {
-    throw new Error("useCarousel must be used within a <Carousel />")
-  }
-
-  return context
-}
-
-declare const process: { env: { NODE_ENV?: string } }
+declare const process: { env: { NODE_ENV?: string } };
 
 /** Bundlers replace the expression; a page with no bundler has no `process`, and is not told. */
 function inDevelopment() {
   try {
-    return process.env.NODE_ENV !== "production"
+    return process.env.NODE_ENV !== "production";
   } catch {
-    return false
+    return false;
   }
 }
 
@@ -81,234 +89,137 @@ function inDevelopment() {
  *
  * The region is a tab stop: with focus on it or on one of its two keys, the arrows of its axis move a slide (Left and
  * Right swap in a right-to-left page), Home and End go to the first and the last. Keys pressed inside a slide stay with
- * what is in the slide. Under reduced motion a slide arrives at once.
+ * what is in the slide. What a key does is there at once; a slide travels for a pointer, unless the reader asked for less motion.
  */
-function Carousel({
-  orientation = "horizontal",
-  opts,
-  setApi,
-  plugins,
-  labels,
-  className,
-  children,
-  onKeyDown,
-  ...props
-}: React.ComponentProps<"div"> & CarouselProps) {
-  const direction = useDirection()
-  const reducedMotion = useReducedMotion()
+export function Carousel({ orientation = "horizontal", opts, setApi, plugins, labels, className, children, onKeyDown, ...props }: CarouselProps) {
+  const direction = useDirection();
+  const reducedMotion = useReducedMotion();
+  const text = useLabels("carousel", LABELS, labels);
   const [carouselRef, api] = useEmblaCarousel(
     {
       direction,
+      // A slide is there in 0.3 s. Embla's own 25 takes a second to come to rest, and under 20 it goes past the slide.
+      duration: 20,
       ...opts,
       axis: orientation === "horizontal" ? "x" : "y",
       ...(reducedMotion ? { duration: 0 } : null),
     },
-    plugins
-  )
-  const [canScrollPrev, setCanScrollPrev] = React.useState(false)
-  const [canScrollNext, setCanScrollNext] = React.useState(false)
-  const words = React.useMemo(() => ({ ...defaultLabels, ...labels }), [labels])
+    plugins,
+  );
+  const canScrollPrev = useEmblaState(api, (embla) => embla.canScrollPrev(), false);
+  const canScrollNext = useEmblaState(api, (embla) => embla.canScrollNext(), false);
+  const scroll = useMemo(() => ({ scrollPrev: () => api?.scrollPrev(), scrollNext: () => api?.scrollNext() }), [api]);
+  const context = useMemo(
+    () => ({ carouselRef, api, opts, orientation, ...scroll, canScrollPrev, canScrollNext, direction, labels: text }),
+    [carouselRef, api, opts, orientation, scroll, canScrollPrev, canScrollNext, direction, text],
+  );
 
-  const onSelect = React.useCallback((api: CarouselApi) => {
-    if (!api) return
-    setCanScrollPrev(api.canScrollPrev())
-    setCanScrollNext(api.canScrollNext())
-  }, [])
+  useEffect(() => {
+    if (api) setApi?.(api);
+  }, [api, setApi]);
 
-  const scrollPrev = React.useCallback(() => {
-    api?.scrollPrev()
-  }, [api])
+  const nameProblem = carouselNameProblem(props);
+  useEffect(() => {
+    if (nameProblem && inDevelopment()) console.warn(nameProblem);
+  }, [nameProblem]);
 
-  const scrollNext = React.useCallback(() => {
-    api?.scrollNext()
-  }, [api])
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(event)
-    if (!api || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-    if (event.defaultPrevented && !carouselOffKey(event.target)) return
-    if (!carouselOwnsKey(event.target, event.currentTarget)) return
-    const move = carouselKeyMove(event.key, orientation, direction)
-    if (!move) return
-    event.preventDefault()
-    if (move === "previous") api.scrollPrev()
-    else if (move === "next") api.scrollNext()
-    else api.scrollTo(move === "first" ? 0 : api.scrollSnapList().length - 1)
-  }
-
-  React.useEffect(() => {
-    if (!api || !setApi) return
-    setApi(api)
-  }, [api, setApi])
-
-  React.useEffect(() => {
-    if (!api) return
-    onSelect(api)
-    api.on("reInit", onSelect)
-    api.on("select", onSelect)
-
-    return () => {
-      api?.off("reInit", onSelect)
-      api?.off("select", onSelect)
-    }
-  }, [api, onSelect])
-
-  const nameProblem = carouselNameProblem(props)
-  React.useEffect(() => {
-    if (nameProblem && inDevelopment()) console.warn(nameProblem)
-  }, [nameProblem])
+  const keydown = (event: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    if (!api || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.defaultPrevented && !carouselOffKey(event.target)) return;
+    if (!carouselOwnsKey(event.target, event.currentTarget)) return;
+    const move = carouselKeyMove(event.key, orientation, direction);
+    if (!move) return;
+    event.preventDefault();
+    if (move === "previous") api.scrollPrev(true);
+    else if (move === "next") api.scrollNext(true);
+    else api.scrollTo(move === "first" ? 0 : api.scrollSnapList().length - 1, true);
+  };
 
   return (
-    <CarouselContext.Provider
-      value={{
-        carouselRef,
-        api: api,
-        opts,
-        orientation,
-        scrollPrev,
-        scrollNext,
-        canScrollPrev,
-        canScrollNext,
-        direction,
-        labels: words,
-      }}
-    >
+    <CarouselContext.Provider value={context}>
       <div
-        onKeyDown={handleKeyDown}
-        className={cn("fui-carousel", className)}
-        data-orientation={orientation}
         role="region"
-        aria-roledescription="carousel"
+        aria-roledescription={text.role}
         data-slot="carousel"
+        data-orientation={orientation}
         tabIndex={0}
+        className={classes("fui-carousel", className)}
+        onKeyDown={keydown}
         {...props}
       >
         {children}
       </div>
     </CarouselContext.Provider>
-  )
+  );
 }
 
-function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
-  const { carouselRef, orientation } = useCarousel()
-
+export function CarouselContent({ className, ...props }: ComponentProps<"div">) {
+  const { carouselRef, orientation } = useCarousel();
   return (
-    <div
-      ref={carouselRef}
-      className="fui-carousel-viewport"
-      data-slot="carousel-content"
-    >
-      <div
-        className={cn("fui-carousel-track", className)}
-        data-orientation={orientation}
-        {...props}
-      />
+    <div ref={carouselRef} data-slot="carousel-content" className="fui-carousel-viewport">
+      <div data-orientation={orientation} className={classes("fui-carousel-track", className)} {...props} />
     </div>
-  )
+  );
 }
 
-function CarouselItem({ className, ref, ...props }: React.ComponentProps<"div">) {
-  const { orientation, api, labels } = useCarousel()
-  const own = React.useRef<HTMLDivElement | null>(null)
-  const subscribe = React.useCallback(
-    (notify: () => void) => {
-      if (!api) return () => {}
-      api.on("reInit", notify).on("slidesChanged", notify)
-      return () => {
-        api.off("reInit", notify).off("slidesChanged", notify)
-      }
-    },
-    [api]
-  )
+export function CarouselItem({ className, ref, ...props }: ComponentProps<"div">) {
+  const { api, orientation, labels } = useCarousel();
+  const own = useRef<HTMLDivElement | null>(null);
   // Its place among Embla's slides, as "3/7": known once the carousel has mounted, so the server names no slide.
-  const place = React.useSyncExternalStore(
-    subscribe,
-    () => {
-      const slides = api?.slideNodes() ?? []
-      const at = own.current ? slides.indexOf(own.current) : -1
-      return at < 0 ? "" : `${at + 1}/${slides.length}`
+  const place = useEmblaState(
+    api,
+    (embla) => {
+      const slides = embla.slideNodes();
+      return `${slides.indexOf(own.current!) + 1}/${slides.length}`;
     },
-    () => ""
-  )
-  const [index, count] = place.split("/").map(Number)
-  const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined
-
+    "",
+  );
+  const [index, count] = place.split("/").map(Number);
   return (
     <div
       ref={(node) => {
-        own.current = node
-        return assignRef(ref, node)
+        own.current = node;
+        return assignRef(ref, node);
       }}
       role="group"
-      aria-roledescription="slide"
-      aria-label={!named && index && count ? labels.slide(index, count) : undefined}
+      aria-roledescription={labels.slideRole}
+      aria-label={index ? labels.slide(index, count!) : undefined}
       data-slot="carousel-item"
       data-orientation={orientation}
-      className={cn("fui-carousel-item", className)}
+      className={classes("fui-carousel-item", className)}
       {...props}
     />
-  )
+  );
 }
 
-function CarouselPrevious({
-  className,
-  variant = "outline",
-  size = "icon-sm",
-  ...props
-}: React.ComponentProps<typeof Button>) {
-  const { orientation, scrollPrev, canScrollPrev, labels } = useCarousel()
-
+function CarouselKey({ way, className, ...props }: ComponentProps<typeof Button> & { way: "previous" | "next" }) {
+  const { api, orientation, canScrollPrev, canScrollNext, labels } = useCarousel();
+  const back = way === "previous";
+  const Chevron = back ? ChevronLeft : ChevronRight;
   return (
     <Button
-      data-slot="carousel-previous"
-      variant={variant}
-      size={size}
+      data-slot={`carousel-${way}`}
       data-orientation={orientation}
-      className={cn("fui-carousel-control", "fui-carousel-previous", className)}
-      disabled={!canScrollPrev}
+      variant="ghost"
+      size="icon-sm"
+      className={classes("fui-carousel-control", `fui-carousel-${way}`, className)}
+      disabled={back ? !canScrollPrev : !canScrollNext}
       focusableWhenDisabled
-      onClick={scrollPrev}
+      // A click no pointer made is a key's.
+      onClick={({ detail }) => (back ? api?.scrollPrev(detail === 0) : api?.scrollNext(detail === 0))}
       {...props}
     >
-      <ChevronLeftIcon aria-hidden />
-      <span className="fui-sr-only">{labels.previous}</span>
+      <Chevron aria-hidden="true" />
+      <span className="fui-sr-only">{labels[way]}</span>
     </Button>
-  )
+  );
 }
 
-function CarouselNext({
-  className,
-  variant = "outline",
-  size = "icon-sm",
-  ...props
-}: React.ComponentProps<typeof Button>) {
-  const { orientation, scrollNext, canScrollNext, labels } = useCarousel()
-
-  return (
-    <Button
-      data-slot="carousel-next"
-      variant={variant}
-      size={size}
-      data-orientation={orientation}
-      className={cn("fui-carousel-control", "fui-carousel-next", className)}
-      disabled={!canScrollNext}
-      focusableWhenDisabled
-      onClick={scrollNext}
-      {...props}
-    >
-      <ChevronRightIcon aria-hidden />
-      <span className="fui-sr-only">{labels.next}</span>
-    </Button>
-  )
+export function CarouselPrevious(props: ComponentProps<typeof Button>) {
+  return <CarouselKey way="previous" {...props} />;
 }
 
-export {
-  type CarouselApi,
-  type CarouselLabels,
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselPrevious,
-  CarouselNext,
-  useCarousel,
+export function CarouselNext(props: ComponentProps<typeof Button>) {
+  return <CarouselKey way="next" {...props} />;
 }

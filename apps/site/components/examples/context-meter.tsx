@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, ShimmerText, WorkingLight } from "@fabrials/ui";
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, ShimmerText, WorkingLight, formatCount } from "@fabrials/ui";
 import { ContextMeter } from "@fabrials/ai-ui";
 import type { ExampleSet } from "./types";
 
@@ -58,7 +58,7 @@ export function Session() {
       id: "parts",
       title: "What fills the window",
       description:
-        "`parts` are drawn in order, each in its series colour, and listed under the bar with what is left free. The bar is one `meter` whose value reads in full: \"42,100 of 200,000 tokens, 21%\".",
+        "`parts` are drawn in order, in the colours a chart gives its series, and listed under the bar with the room that is left. The bar is one `meter` whose value is read in full: \"42,100 of 200,000 tokens, 21%\".",
       code: `<ContextMeter
   limit={200_000}
   parts={[
@@ -78,7 +78,7 @@ export function Session() {
       id: "thresholds",
       title: "Filling up",
       description:
-        "From `warnAt` (80 % by default) the reading turns to the warning ink and the free part of the track takes its tint; from `dangerAt` (95 %) to danger. Say what happens next beside it: a summary, a new session.",
+        "From `warnAt` (80% by default) the share turns to the warning ink, and from `dangerAt` (95%) to the danger ink. Say what happens next beside it: a summary, a new session.",
       code: `<ContextMeter limit={200_000} parts={parts} warnAt={0.8} dangerAt={0.95} />`,
       render: () => (
         <div style={{ display: "grid", gap: "var(--fui-space-5)", width: "min(100%, 24rem)" }}>
@@ -105,18 +105,18 @@ export function Session() {
     {
       id: "format",
       title: "Other units",
-      description: "`format` writes each number and `unit` names them for assistive technology, so the meter can count anything with a limit: pages, minutes, credits.",
+      description: "`format` writes each number and `unit` names them for a screen reader, so the meter can count anything with a limit: pages, minutes, credits. By default the numbers are short, in the language of the page (\"42.1K\").",
       code: `<ContextMeter
   label="Monthly credits"
   unit="credits"
   limit={5000}
   parts={[{ label: "Chat", value: 2140 }, { label: "Images", value: 960 }]}
-  format={(value) => value.toLocaleString("en")}
+  format={(value) => formatCount(value)}
 />`,
       render: () => (
         <div style={{ width: "min(100%, 24rem)" }}>
           <ContextMeter
-            format={(value) => value.toLocaleString("en")}
+            format={(value) => formatCount(value)}
             label="Monthly credits"
             limit={5000}
             parts={[

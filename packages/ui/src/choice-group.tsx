@@ -9,6 +9,7 @@ import { Check, CircleCheck, CircleHelp, CircleX, Info } from "lucide-react";
 import { choiceKey, choiceMarker, hotkeyAllowed, matchesChoiceKey, outsideDialog, type ChoiceMarkers } from "./choice-keys";
 import { Alert, AlertDescription, AlertTitle } from "./alert";
 import { canonicalSize, type SizeWord } from "./canonical-size";
+import { useAroundOff } from "./field-context";
 import { useLabels, useLocale } from "./labels";
 import { classes } from "./shared";
 import { useOwnRef } from "./use-own-ref";
@@ -132,7 +133,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
     size,
     result,
     readOnly: readOnlyProp = false,
-    disabled = false,
+    disabled: ownDisabled = false,
     required,
     name,
     locale: ownLocale,
@@ -141,6 +142,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
     ref,
     ...rest
   } = props;
+  const disabled = useAroundOff() || ownDisabled;
   const [root, attach] = useOwnRef(ref);
   const [inner, setInner] = useState<readonly string[]>(() => (defaultValue == null ? [] : typeof defaultValue === "string" ? [defaultValue] : defaultValue));
   const selected = useMemo<readonly string[]>(

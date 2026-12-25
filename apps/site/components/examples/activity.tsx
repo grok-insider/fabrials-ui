@@ -93,7 +93,7 @@ export function Research({ phase }: { phase: SearchPhase }) {
       id: "reasoning",
       title: "Reasoning as it streams",
       description:
-        "`ReasoningDisclosure` opens while `streaming`, crosses its label with the working light and counts the time beside it; it closes a second after the stream ends (`autoClose`) and says how long it thought. Pass `durationSeconds` when the server knows.",
+        "`ReasoningDisclosure` is open while `streaming`, with the time at its end, and closes a second after the last word (`autoClose`), unless the reader has opened or closed it: that choice stands. Then it says how long it thought. Pass `durationSeconds` when the server knows.",
       code: `<ReasoningDisclosure streaming={isStreaming} durationSeconds={reasoning.seconds}>
   {reasoning.text}
 </ReasoningDisclosure>`,
@@ -111,7 +111,7 @@ export function Research({ phase }: { phase: SearchPhase }) {
       id: "phases",
       title: "Search phases",
       description:
-        "`phase` is `searching`, `reading` or `done`; the label follows it and, once done, counts the searches and sources. While it is live the time ticks; `timer={false}` drops it.",
+        "`phase` is `searching`, `reading` or `done`; the label follows it and, once done, counts the sources. While it is live the time ticks; `timer={false}` drops it.",
       code: `<SearchStepsDisclosure phase="searching" />
 <SearchStepsDisclosure phase="reading" />
 <SearchStepsDisclosure phase="done" steps={steps} sourceCount={5} />`,
@@ -128,13 +128,13 @@ export function Research({ phase }: { phase: SearchPhase }) {
       id: "steps",
       title: "Steps and their sources",
       description:
-        "Each `search` step lists the pages it found: the marks of the first four sit stacked beside the count, and the step opens to the list. An `open_page` step links to the page it read. Give `faviconUrl` to show the sites' icons instead of their initials.",
+        "Each `search` step says how many pages it found and opens to them. An `open_page` step is a link to the page it read. `faviconUrl` gives the sites' icons, in place of their initials, and `titleFor` the titles of the pages, in place of their hosts.",
       code: `const steps: SearchStep[] = [
   { type: "search", query: "pg_repack locks during swap", sources: [url1, url2] },
   { type: "open_page", url: lockingDocs, title: "Explicit locking" },
 ];
 
-<SearchStepsDisclosure phase="done" steps={steps} defaultOpen faviconUrl={(url) => icons.get(url)} />`,
+<SearchStepsDisclosure phase="done" steps={steps} defaultOpen faviconUrl={(url) => icons.get(url)} titleFor={(url) => titles.get(url)} />`,
       render: () => (
         <div style={{ width: "min(100%, 30rem)" }}>
           <SearchStepsDisclosure defaultOpen phase="done" sourceCount={5} steps={QUERIES} />
@@ -146,9 +146,9 @@ export function Research({ phase }: { phase: SearchPhase }) {
       id: "generic",
       title: "Any tool at work",
       description:
-        "`ActivityDisclosure` is the same row for any tool: an `icon`, a `label` and `live` while it runs. With children it opens to them; `timer` counts while live.",
+        "`ActivityDisclosure` is the same row for any other work: an `icon` for its kind and a `label`. While it is `live` the agent's mark stands in the icon's place, and `timer` counts. With children it opens to them.",
       code: `<ActivityDisclosure icon={<Terminal />} label="Running the tests" live timer />
-<ActivityDisclosure icon={<Terminal />} label="Ran 214 tests">
+<ActivityDisclosure icon={<Terminal />} label="Ran 214 tests" live={false}>
   <pre>{output}</pre>
 </ActivityDisclosure>`,
       render: () => (

@@ -6,8 +6,8 @@ const port = process.env.STORYBOOK_PORT ?? "6041";
 const story = (id: string) => `http://127.0.0.1:${port}/iframe.html?id=${id}&viewMode=story&globals=theme:light`;
 const BENCH = "tests-motion-craft--pieces";
 
-async function moving(browser: Browser, id: string, viewport = { width: 1280, height: 900 }) {
-  const context = await browser.newContext({ reducedMotion: "no-preference", viewport });
+async function moving(browser: Browser, id: string, viewport = { width: 1280, height: 900 }, reducedMotion: "reduce" | "no-preference" = "no-preference") {
+  const context = await browser.newContext({ reducedMotion, viewport });
   const page = await context.newPage();
   await page.goto(story(id));
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
@@ -56,20 +56,22 @@ test("a box and a radio that load checked are at rest, and a tick is drawn when 
   await context.close();
 });
 
-test("the first tooltip of a row fades in 100 ms and the next one is there at once", async ({ browser }) => {
-  const { page, close } = await moving(browser, BENCH);
-  await page.getByRole("button", { name: "Copy" }).hover();
-  const first = page.locator(".fui-tooltip", { hasText: "Copy the reference" });
-  await expect(first).toBeVisible();
-  expect(await duration(first)).toBe("0.1s");
-  expect(await first.getAttribute("data-instant")).toBeNull();
-  await page.getByRole("button", { name: "Share" }).hover();
-  const next = page.locator(".fui-tooltip", { hasText: "Share the reference" });
-  await expect(next).toBeVisible();
-  expect(await next.getAttribute("data-instant")).not.toBeNull();
-  expect(await duration(next)).toBe("0s");
-  await close();
-});
+for (const motion of ["no-preference", "reduce"] as const) {
+  test(`the first tooltip of a row fades in 100 ms and the next one is there at once (${motion})`, async ({ browser }) => {
+    const { page, close } = await moving(browser, BENCH, undefined, motion);
+    await page.getByRole("button", { name: "Copy" }).hover();
+    const first = page.locator(".fui-tooltip", { hasText: "Copy the reference" });
+    await expect(first).toBeVisible();
+    expect(await duration(first)).toBe("0.1s");
+    expect(await first.getAttribute("data-instant")).toBeNull();
+    await page.getByRole("button", { name: "Share" }).hover();
+    const next = page.locator(".fui-tooltip", { hasText: "Share the reference" });
+    await expect(next).toBeVisible();
+    expect(await next.getAttribute("data-instant")).not.toBeNull();
+    expect(await duration(next)).toBe("0s");
+    await close();
+  });
+}
 
 test("a menu comes from its trigger under the pointer in 150 ms, is there at once behind a key, and its rows do not fade", async ({ browser }) => {
   const { page, close } = await moving(browser, BENCH);
@@ -243,7 +245,7 @@ for (const width of [390, 1280]) {
 }
 
 async function check(page: Page) {
-  // A total of ten digits is one line inside its cell. The short figures beside it are of one size, and it stands on their foot.
+  // A total of ten digits is one line inside its cell, and no larger than the figure beside it.
   const figures = await page.locator("#craft-stats .fui-stat-value").evaluateAll((nodes) =>
     nodes.map((node) => {
       const range = document.createRange();

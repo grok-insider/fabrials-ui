@@ -414,9 +414,9 @@ test("the account row has no rules of its own: its height, its plate and its rai
   for (const words of [".fui-sidebar-account-name", ".fui-sidebar-account-email"]) assert.equal(declared(styles, words)["text-overflow"], "ellipsis", words);
 });
 
-test("the inset's header is 56 px with the safe area above it, and hides below the phone width unless asked", () => {
+test("the inset's header is 56 px and its line with the safe area above it, and hides below the phone width unless asked", () => {
   const header = declared(styles, ".fui-sidebar-inset-header");
-  assert.equal(header["min-block-size"], "calc(3.5rem + env(safe-area-inset-top, 0px))");
+  assert.equal(header["min-block-size"], "calc(var(--fui-header-height) + 1px + env(safe-area-inset-top, 0px))");
   assert.equal(header["padding-block-start"], "env(safe-area-inset-top, 0px)");
   assert.equal(header["border-block-end"], "1px solid var(--fui-separator)");
   // The bar does not blur.

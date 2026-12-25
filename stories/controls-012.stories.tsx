@@ -55,7 +55,7 @@ function RetryAlert({ retrying = false }: { retrying?: boolean }) {
       data-testid="retry-alert"
       onRetry={retry}
       retrying={retrying || busy || undefined}
-      variant="warning"
+      tone="warning"
     >
       <AlertTitle>The relay did not answer</AlertTitle>
       <AlertDescription>
@@ -67,27 +67,28 @@ function RetryAlert({ retrying = false }: { retrying?: boolean }) {
   );
 }
 
-/** A legend a host can work: each key toggles its series, and "Only" leaves the rest off. */
+const SERIES = [
+  { id: "requests", label: "Requests", color: "var(--chart-1)", pattern: "solid" },
+  { id: "errors", label: "Errors", color: "var(--destructive)", pattern: "dashed" },
+  { id: "p95", label: "P95", color: "var(--brand)", pattern: "line" },
+] as const;
+
+/** A legend a host works as a chart works its own: a press leaves one series alone, and a press with a modifier key takes one off. */
 function ToggleableLegend() {
-  const [shown, setShown] = useState<Record<string, boolean>>({ requests: true, errors: false, p95: true });
+  const [hidden, setHidden] = useState<readonly string[]>(["errors"]);
+  const others = (id: string) => SERIES.filter((one) => one.id !== id).map((one) => one.id);
+  const alone = (id: string) => hidden.length === SERIES.length - 1 && !hidden.includes(id);
   return (
-    <ChartLegend data-testid="legend">
-      <LegendItem color="var(--chart-1)" hidden={!shown.requests} label="Requests" onToggle={() => setShown({ ...shown, requests: !shown.requests })} />
-      <LegendItem
-        color="var(--destructive)"
-        hidden={!shown.errors}
-        label="Errors"
-        onOnly={() => setShown({ requests: false, errors: true, p95: false })}
-        onToggle={() => setShown({ ...shown, errors: !shown.errors })}
-        pattern="dashed"
-      />
-      <LegendItem
-        color="var(--brand)"
-        hidden={!shown.p95}
-        label="P95"
-        onToggle={() => setShown({ ...shown, p95: !shown.p95 })}
-        pattern="dither"
-      />
+    <ChartLegend aria-label="Series" data-testid="legend">
+      {SERIES.map(({ id, ...one }) => (
+        <LegendItem
+          {...one}
+          hidden={hidden.includes(id)}
+          key={id}
+          onOnly={() => setHidden(alone(id) ? [] : others(id))}
+          onToggle={() => setHidden(hidden.includes(id) ? hidden.filter((other) => other !== id) : [...hidden, id])}
+        />
+      ))}
     </ChartLegend>
   );
 }
@@ -125,42 +126,6 @@ function Bench() {
               <AlertTitle>The daily allowance is spent</AlertTitle>
               <AlertDescription>Nothing was sent again: it cannot help today. Your work is kept, and the allowance returns at midnight.</AlertDescription>
             </Alert>
-          </div>
-        </Frame>
-      </Block>
-      <Block title="Tone beside variant" description="The same five looks under the names 0.12 uses for status: each pair is one notice drawn twice.">
-        <Frame width={520}>
-          <div style={stack}>
-            {(["info", "success", "warning"] as const).map((look) => (
-              <div key={look} style={{ display: "grid", gap: "var(--fui-space-2)" }} data-pair={look}>
-                <div data-kind="variant">
-                  <Alert variant={look}>
-                    <AlertTitle>{look}</AlertTitle>
-                    <AlertDescription>Drawn with `variant`, as it has been since 0.4.</AlertDescription>
-                  </Alert>
-                </div>
-                <div data-kind="tone">
-                  <Alert tone={look}>
-                    <AlertTitle>{look}</AlertTitle>
-                    <AlertDescription>Drawn with `tone`, which says the same thing.</AlertDescription>
-                  </Alert>
-                </div>
-              </div>
-            ))}
-            <div data-pair="danger" style={{ display: "grid", gap: "var(--fui-space-2)" }}>
-              <div data-kind="variant">
-                <Alert variant="destructive">
-                  <AlertTitle>destructive</AlertTitle>
-                  <AlertDescription>An alert region, as a failure is.</AlertDescription>
-                </Alert>
-              </div>
-              <div data-kind="tone">
-                <Alert tone="danger">
-                  <AlertTitle>danger</AlertTitle>
-                  <AlertDescription>An alert region, as a failure is.</AlertDescription>
-                </Alert>
-              </div>
-            </div>
           </div>
         </Frame>
       </Block>
@@ -242,19 +207,19 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block title="A legend of the host's own" description="The chart's own rows, static or as toggles, each key painted solid, dashed or in the dither; and a continuous ramp in cells.">
+      <Block title="A legend of the host's own" description="The chart's own rows, static or as toggles, each key drawn as its series is; and a continuous ramp in cells.">
         <Frame width={520}>
           <div style={stack}>
             <ChartLegend data-testid="static-legend">
-              <LegendItem color="var(--chart-1)" label="Requests" />
-              <LegendItem color="var(--destructive)" label="Errors" pattern="dashed" />
-              <LegendItem color="var(--brand)" label="P95" pattern="dither" />
+              {SERIES.map(({ id, ...one }) => (
+                <LegendItem {...one} key={id} />
+              ))}
             </ChartLegend>
             <ToggleableLegend />
             <div style={row}>
               <Swatch color="var(--chart-1)" />
+              <Swatch color="var(--chart-2)" pattern="line" />
               <Swatch color="var(--chart-2)" pattern="dashed" />
-              <Swatch color="var(--brand)" pattern="dither" />
             </div>
             <ColorRamp
               format={(value) => `${value}`}
@@ -394,7 +359,7 @@ function RevealBench() {
           Send the request
         </Button>
         {sent ? (
-          <Alert data-testid="late-alert" revealOnMount variant="warning">
+          <Alert data-testid="late-alert" revealOnMount tone="warning">
             <AlertTitle>The relay did not answer</AlertTitle>
             <AlertDescription>Nothing was lost. The request can be sent again.</AlertDescription>
           </Alert>

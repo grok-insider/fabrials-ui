@@ -82,7 +82,10 @@ test("in the open sidebar the product, the labels and the icons share one line, 
   const floating = await box(shape.locator(".fui-sidebar-menu-item > .fui-sidebar-menu-badge"));
   const inside = await box(shape.locator(".fui-sidebar-menu-button > .fui-sidebar-menu-badge"));
   expect(floating.right).toBeCloseTo(inside.right, 1);
-  expect((await box(shape.locator(".fui-status-dot"))).right).toBeCloseTo(inside.right, 1);
+  expect(floating.height).toBe(inside.height);
+  const state = await box(shape.locator(".fui-status-dot"));
+  expect(state.right).toBeCloseTo(inside.right, 1);
+  expect(state.cy).toBeCloseTo((await box(shape.locator(".fui-sidebar-menu-button").filter({ has: page.locator(".fui-status-dot") }))).cy, 1);
   // The product's name is on the line of the page's own bar.
   expect((await box(shape.locator(".fui-lockup"))).cy).toBeCloseTo((await box(shape.locator(".fui-sidebar-trigger"))).cy, 1);
 });
@@ -161,6 +164,23 @@ test("folded to icons, everything stands on one line and every icon is a target 
     expect(covered, id).toBe(0);
     await expect(shape.getByText("Accounts")).toHaveCSS("clip-path", "inset(50%)");
   }
+});
+
+test("folded to icons, the row that holds the current one stands for it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await open(page, "light", SHAPES);
+  const row = (shape: string, name: string) => page.getByTestId(shape).getByRole("button", { name, exact: true });
+  const fill = (locator: Locator) => locator.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const current = await fill(row("shape-folded-to-icons", "Overview"));
+  const holds = row("shape-icons-around-the-page", "Projects");
+  expect(await fill(holds)).toBe(current);
+  const icon = (locator: Locator) => locator.locator("svg").evaluate((node) => getComputedStyle(node).color);
+  expect(await icon(holds)).toBe(await icon(row("shape-folded-to-icons", "Overview")));
+  expect(await fill(row("shape-icons-around-the-page", "Invoices"))).not.toBe(current);
+  // Open, the row under it says so itself.
+  expect(await fill(row("shape-around-the-page-on-the-right", "Projects"))).not.toBe(current);
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await holds.evaluate((node) => getComputedStyle(node, "::before").width)).toBe("2px");
 });
 
 test("the inset page is a plate with 8 px on every side, wherever the sidebar stands", async ({ page }) => {
@@ -358,17 +378,25 @@ test("the focus ring is drawn inside every row, the sub rows and the action keys
     await expect(row).toHaveAttribute("data-size", size);
     expect(await ring(row), size).toEqual({ style: "solid", width: "2px", offset });
   }
+
+  // WorkspaceShell draws the ring of the plain links in it, and leaves that of a row alone.
+  const framed = page.getByTestId("still-default");
+  await framed.evaluate((node) => node.classList.add("fui-workspace"));
+  const link = framed.getByRole("link", { name: "Lighthouse" });
+  await link.focus();
+  expect(await ring(link)).toEqual({ style: "solid", width: "2px", offset: -2 });
 });
 
 test("the action and the floating count sit centred on their row at its inline end, above a sub menu too", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page);
-  for (const [id, height] of [["still-default", 34], ["still-sm", 28], ["still-lg", 48], ["still-touch", 44]] as const) {
+  for (const [id, height, under] of [["still-default", 34, 30], ["still-sm", 28, 28], ["still-lg", 48, 30], ["still-touch", 44, 30]] as const) {
     const still = page.getByTestId(id);
     const row = await box(still.getByRole("button", { name: "Projects", exact: true }));
     const action = await box(still.getByRole("button", { name: "More for Projects" }));
     const item = await box(still.locator(".fui-sidebar-menu-item").nth(1));
     expect(row.height, id).toBe(height);
+    expect((await box(still.getByRole("link", { name: "Lighthouse" }))).height, id).toBe(under);
     // The item also holds the sub menu, so it is much taller than the row the action belongs to.
     expect(item.height, id).toBeGreaterThan(row.height + 40);
     expect(action.width, id).toBe(20);
@@ -395,6 +423,30 @@ test("the action and the floating count sit centred on their row at its inline e
   expect(await sub.evaluate((node) => getComputedStyle(node).borderRightWidth)).toBe("1px");
   expect(await sub.evaluate((node) => getComputedStyle(node).borderLeftWidth)).toBe("0px");
   expect(await sub.evaluate((node) => getComputedStyle(node).marginLeft)).toBe("0px");
+});
+
+test("a touch row paints 40 px of its 44, where the person is and under the pointer too, so two fills never touch; its corner and its ring are those of the band", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await open(page);
+  const rows = page.getByTestId("still-touch");
+  for (const name of ["Projects", "Invoices"]) {
+    const row = rows.getByRole("button", { name, exact: name === "Projects" });
+    if (name === "Invoices") await row.hover();
+    await expect(row).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    const painted = await row.evaluate((node) => (getComputedStyle(node).backgroundClip === "padding-box" ? node.clientHeight : node.getBoundingClientRect().height));
+    expect([(await box(row)).height, painted], name).toEqual([44, 40]);
+  }
+
+  // The 2 px over the band are a border: a corner of 6 px across and 8 down is one of 6 px in the band, like that of any other row.
+  const current = rows.getByRole("button", { name: "Projects", exact: true });
+  await expect(page.getByTestId("still-default").getByRole("button", { name: "Projects", exact: true })).toHaveCSS("border-top-left-radius", "6px");
+  await expect(current).toHaveCSS("border-top-left-radius", "6px 8px");
+  await current.focus();
+  await expect(current).toHaveCSS("box-shadow", /0px 0px 0px 2px inset$/);
+  await expect(current).toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(current).toHaveCSS("box-shadow", "none");
+  await expect(current).not.toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
 });
 
 test("a start sidebar in a right-to-left page is at the right edge: border, rail, trigger icon and off-canvas side follow", async ({ page }) => {

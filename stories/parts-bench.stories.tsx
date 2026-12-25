@@ -84,6 +84,7 @@ import {
   SourceFavicon,
   type SearchStep,
 } from "@fabrials/ai-ui";
+import { Search } from "lucide-react";
 import { Block, Frame, Page } from "./story-frame";
 
 // The exported parts that no story rendered on their own, each in its own story so the reference suite photographs
@@ -199,7 +200,7 @@ export const TableAndItem: Story = {
               <ItemContent>
                 <ItemDescription>Your October summary is ready. Two invoices are still open.</ItemDescription>
               </ItemContent>
-              <ItemMedia variant="icon">
+              <ItemMedia>
                 <Avatar size="sm">
                   <AvatarFallback>NW</AvatarFallback>
                 </Avatar>
@@ -615,11 +616,11 @@ export const SearchParts: Story = {
         <Frame width={520}>
           <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
             <span style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)" }}>
-              <ActivityIcon icon={<span aria-hidden>⌕</span>} live />
+              <ActivityIcon icon={<Search aria-hidden />} live />
               Searching the web
             </span>
             <span style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)" }}>
-              <ActivityIcon icon={<span aria-hidden>⌕</span>} live={false} />
+              <ActivityIcon icon={<Search aria-hidden />} live={false} />
               Searched 4 sources
             </span>
           </div>

@@ -29,7 +29,7 @@ const meta = {
     error: { control: "text" },
     headingLevel: { control: "inline-radio", options: [undefined, 2, 3, 4] },
     acknowledgement: { control: false },
-    returnFocusRef: { control: false },
+    finalFocus: { control: false },
     open: { control: false },
     onConfirm: { control: false },
   },

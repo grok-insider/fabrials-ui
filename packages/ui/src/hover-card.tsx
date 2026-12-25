@@ -1,104 +1,49 @@
 "use client";
-// Origin: shadcn/ui (Base UI Preview Card), copied 2026-09-22. Restyled with fui- classes in 0.4 so it renders without Tailwind.
+// Origin: shadcn/ui (Base UI Preview Card), MIT.
 
-import { Children, createContext, isValidElement, useContext, useId, useState, type ReactNode } from "react";
-import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
-import { controlName, describesPreview, panelOf, type Panel } from "./description";
-import { classes as cn } from "./shared";
+import { useContext } from "react";
+import { PreviewCard as BasePreview } from "@base-ui/react/preview-card";
+import { describedPair, describesPreview } from "./description";
+import { classes, type StyledProps } from "./shared";
 
-type HoverCardPair = { id: string; open: boolean; panel: Panel | undefined; describe: boolean | undefined };
-
-const HoverCardContext = createContext<HoverCardPair | null>(null);
-
-function panelFromChildren(children: ReactNode): Panel | undefined {
-  let panel: Panel | undefined;
-  Children.forEach(children, (child) => {
-    if (panel === undefined && isValidElement(child) && child.type === HoverCardContent) {
-      panel = panelOf((child.props as { children?: ReactNode }).children) ?? { text: "", interactive: false };
-    }
-  });
-  return panel;
-}
+const { Pair, usePair, useDescribedBy } = describedPair("hover-card", describesPreview);
 
 /**
- * A source preview beside a link, on hover and on keyboard focus. It is a preview, not a dialog: nothing behind it becomes
- * inert, focus stays on the trigger, Escape closes it, and the link inside it is reached with the pointer only, so the
- * trigger's own destination must hold the same information. While the panel is short text with nothing to operate in it
- * the trigger is described by it; `describe` decides either way.
+ * A preview beside a link, on hover and on keyboard focus. The focus stays on the trigger and what is in the preview is reached
+ * with a pointer only, so the place the trigger leads to has to hold the same. The trigger is described by it while it is a
+ * short text with nothing to operate. `describe` decides either way.
  */
-function HoverCard({
-  describe,
-  children,
-  ...props
-}: PreviewCardPrimitive.Root.Props & { describe?: boolean }) {
-  const [shown, setShown] = useState(Boolean(props.defaultOpen));
-  const controlled = props.open !== undefined;
-  const id = `fui-hover-card-${useId().replace(/[^A-Za-z0-9_-]/g, "")}`;
-  const panel = panelFromChildren(typeof children === "function" ? undefined : children);
+export function HoverCard({ describe, ...props }: BasePreview.Root.Props & { describe?: boolean }) {
+  const [pair, onOpenChange] = usePair(HoverCardContent, props, describe);
   return (
-    <HoverCardContext.Provider value={{ id, open: controlled ? Boolean(props.open) : shown, panel, describe }}>
-      <PreviewCardPrimitive.Root
-        data-slot="hover-card"
-        {...props}
-        onOpenChange={(next, details) => {
-          if (!controlled) setShown(next);
-          props.onOpenChange?.(next, details);
-        }}
-      >
-        {children}
-      </PreviewCardPrimitive.Root>
-    </HoverCardContext.Provider>
+    <Pair value={pair}>
+      <BasePreview.Root {...props} onOpenChange={onOpenChange} />
+    </Pair>
   );
 }
 
-function HoverCardTrigger({ render, ...props }: PreviewCardPrimitive.Trigger.Props) {
-  const pair = useContext(HoverCardContext);
-  const rendered = isValidElement(render) ? (render.props as Record<string, unknown>) : undefined;
-  const describedBy =
-    pair?.open && describesPreview(controlName(rendered, props as Record<string, unknown>), pair.panel, pair.describe)
-      ? [props["aria-describedby"], pair.id].filter(Boolean).join(" ")
-      : props["aria-describedby"];
-  return (
-    <PreviewCardPrimitive.Trigger
-      data-slot="hover-card-trigger"
-      render={render}
-      {...props}
-      aria-describedby={describedBy}
-    />
-  );
+export function HoverCardTrigger(props: BasePreview.Trigger.Props) {
+  return <BasePreview.Trigger data-slot="hover-card-trigger" {...props} aria-describedby={useDescribedBy(props)} />;
 }
 
-function HoverCardContent({
+export function HoverCardContent({
   className,
   side = "bottom",
   sideOffset = 6,
   align = "center",
   alignOffset = 0,
   ...props
-}: Omit<PreviewCardPrimitive.Popup.Props, "className"> & { className?: string } &
-  Pick<
-    PreviewCardPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
-  >) {
-  const pair = useContext(HoverCardContext);
+}: StyledProps<BasePreview.Popup.Props> & Pick<BasePreview.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
   return (
-    <PreviewCardPrimitive.Portal data-slot="hover-card-portal">
-      <PreviewCardPrimitive.Positioner
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        className="fui-positioner"
-      >
-        <PreviewCardPrimitive.Popup
+    <BasePreview.Portal>
+      <BasePreview.Positioner align={align} alignOffset={alignOffset} side={side} sideOffset={sideOffset} className="fui-positioner">
+        <BasePreview.Popup
           data-slot="hover-card-content"
-          id={pair?.id}
-          className={cn("fui-popover", "fui-hover-card", className)}
+          id={useContext(Pair)?.id}
+          className={classes("fui-popover", "fui-hover-card", className)}
           {...props}
         />
-      </PreviewCardPrimitive.Positioner>
-    </PreviewCardPrimitive.Portal>
+      </BasePreview.Positioner>
+    </BasePreview.Portal>
   );
 }
-
-export { HoverCard, HoverCardTrigger, HoverCardContent };

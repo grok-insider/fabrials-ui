@@ -3,7 +3,7 @@
 // Previews for the controls added to the catalogue in 0.7: brand, data, navigation and chrome.
 // Synthetic data only.
 import { useState, type ReactNode } from "react";
-import { Archive, AtSign, CircleAlert, Ellipsis, Eye, FileText, Forward, Inbox, MailOpen, Reply, Search, Star, Trash2, UserPlus } from "lucide-react";
+import { Archive, AtSign, Ellipsis, Eye, FileText, Forward, MailOpen, Reply, Search, Star, Trash2, UserPlus } from "lucide-react";
 import { ProviderIcon } from "@fabrials/ai-ui";
 import {
   Accordion,
@@ -23,8 +23,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
   Button,
-  CommandOption,
-  CommandOptionList,
   CommandTrigger,
   Disclosure,
   DisclosurePanel,
@@ -41,8 +39,6 @@ import {
   FileSize,
   IconButton,
   Input,
-  Kbd,
-  StatusPopover,
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
@@ -119,8 +115,7 @@ import { Frame } from "@/components/demo-frame";
  * their own width, so a lone trigger or group is not stretched across the stage.
  */
 
-const NOW = Date.UTC(2026, 8, 27, 12, 0, 0);
-const ago = (minutes: number) => new Date(NOW - minutes * 60_000);
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 
 let seed = 11;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -838,24 +833,8 @@ export const moreDemos: Record<string, () => ReactNode> = {
   ),
   "command-trigger": () => (
     <Frame width="field">
-      <div className="grid max-w-sm gap-3">
-        <CommandTrigger label="Search or run a command" keys={["mod", "K"]} />
-        <div style={{ width: "3rem" }}>
-          <CommandTrigger label="Search or run a command" keys={["mod", "K"]} compact />
-        </div>
-      </div>
-      <CommandOptionList aria-label="Commands" className="max-w-sm rounded-md border" style={{ "--fui-command-list-max": "none" } as React.CSSProperties}>
-        <CommandOption label="Go to Inbox" detail="12 unread" group="Navigation" active icon={<Inbox aria-hidden />} keys={<Kbd>G</Kbd>} />
-        <CommandOption label="Move to Archive" group="Folders" disabled reason="Select a message first." icon={<Archive aria-hidden />} />
-      </CommandOptionList>
-    </Frame>
-  ),
-  "status-popover": () => (
-    <Frame inline>
-      <StatusPopover title="Permissions" description="Some actions are unavailable on this account." icon={<CircleAlert aria-hidden />} attention="warning" label="Limited">
-        <Button variant="secondary" size="sm">Refresh</Button>
-      </StatusPopover>
-      <StatusPopover title="Sync" description="Everything is up to date." icon={<Inbox aria-hidden />} />
+      <CommandTrigger label="Search or run a command" keys={["mod", "K"]} />
+      <CommandTrigger label="Search or run a command" keys={["mod", "K"]} compact />
     </Frame>
   ),
   "provider-icon": () => (
