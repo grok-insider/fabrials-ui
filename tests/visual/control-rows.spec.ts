@@ -170,14 +170,14 @@ test("words longer than their control stay in its column, a file keeps a hint of
   expect(await button.evaluate((node) => node.getBoundingClientRect().height)).toBe(40);
 });
 
-test("the plate stays under its key when the keys change their width and the group does not", async ({ page }) => {
+test("the plate stays under its key when only the keys change their width, and when the page turns the other way", async ({ page }) => {
   await open(page, "long");
   const group = page.locator('[data-piece="ToggleGroup"] .fui-toggle-group');
   const off = () =>
     group.evaluate((node) => {
       const key = node.querySelector<HTMLElement>("[data-pressed]")!;
       const plate = getComputedStyle(node, "::before");
-      return { left: Number.parseFloat(plate.left) - key.offsetLeft, width: Number.parseFloat(plate.width) - key.offsetWidth, group: node.clientWidth, key: key.offsetWidth };
+      return { left: Number.parseFloat(plate.left) - key.offsetLeft, width: Number.parseFloat(plate.width) - key.offsetWidth, group: node.clientWidth, key: key.offsetWidth, at: key.offsetLeft };
     });
   const before = await off();
   expect(before).toMatchObject({ left: 0, width: 0 });
@@ -187,6 +187,11 @@ test("the plate stays under its key when the keys change their width and the gro
   });
   await expect.poll(async () => (await off()).key).toBeGreaterThan(before.key);
   await expect.poll(off).toMatchObject({ left: 0, width: 0, group: before.group });
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
+  expect((await off()).at).toBeGreaterThan(before.at);
+  await expect.poll(off).toMatchObject({ left: 0, width: 0 });
 });
 
 test("at 200 % the icons of a control and its mark grow with its words", async ({ page }) => {

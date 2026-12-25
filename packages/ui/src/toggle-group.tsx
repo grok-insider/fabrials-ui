@@ -65,6 +65,8 @@ function useSlidingIndicator(ref?: Ref<HTMLDivElement>) {
       if (changes.some((change) => change.type === "childList" && change.target === group)) watch();
     });
     mutations.observe(group, { subtree: true, attributes: true, attributeFilter: ["data-pressed"], childList: true });
+    // A page that turns the other way mirrors the keys and changes no size.
+    mutations.observe(group.ownerDocument.documentElement, { attributeFilter: ["dir"] });
     return () => {
       mutations.disconnect();
       sizes?.disconnect();
