@@ -6,7 +6,7 @@ test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
 
 const BENCH = "/iframe.html?id=tests-conversation--pieces&viewMode=story";
 
-test("the rail stands clear of the log's scrollbar, on either side", async ({ page }) => {
+test("the rail and the key back to the end keep clear of the log's scrollbar, on either side", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`${BENCH}&globals=theme:light`);
   await expect(page.locator("#storybook-root h1").first()).toBeVisible({ timeout: 20_000 });
@@ -29,10 +29,12 @@ test("the rail stands clear of the log's scrollbar, on either side", async ({ pa
         const text = rtl ? rail.left - (words.left + Number.parseFloat(style.paddingInlineEnd)) : words.right - Number.parseFloat(style.paddingInlineEnd) - rail.left;
         const composer = root.querySelector(".fui-composer")!.getBoundingClientRect();
         const dock = rtl ? rail.left - composer.left : composer.right - rail.left;
-        return { bar, gap, text, dock, published: root.style.getPropertyValue("--fui-conversation-scrollbar") };
+        const key = root.querySelector(".fui-conversation-jump")!.getBoundingClientRect();
+        const off = key.left + key.right - composer.left - composer.right;
+        return { bar, gap, text, dock, off, published: root.style.getPropertyValue("--fui-conversation-scrollbar") };
       });
     await expect.poll(async () => (await read()).published).not.toBe("");
-    const { bar, gap, text, dock, published } = await read();
+    const { bar, gap, text, dock, off, published } = await read();
     // This browser's scrollbar takes room, the conversation says how much, and the rail starts 8 px inside it.
     expect(bar).toBeGreaterThan(0);
     expect(published).toBe(`${bar}px`);
@@ -41,5 +43,7 @@ test("the rail stands clear of the log's scrollbar, on either side", async ({ pa
     // And the words still end before the rail begins, and the composer where they do.
     expect(text).toBeLessThanOrEqual(-3.5);
     expect(dock).toBeCloseTo(text, 0);
+    // The key stands over the middle of the composer, and not of the composer with the scrollbar beside it.
+    expect(Math.abs(off)).toBeLessThanOrEqual(1);
   }
 });

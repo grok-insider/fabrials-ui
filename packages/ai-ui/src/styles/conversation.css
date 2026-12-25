@@ -120,7 +120,7 @@
     translate: 0 4px;
   }
   .fui-conversation-jump.fui-button[data-align="center"] {
-    inset-inline: 0;
+    inset-inline: 0 var(--fui-conversation-scrollbar, 0px);
     margin-inline: auto;
   }
   .fui-conversation-jump.fui-button[data-align="end"] {
