@@ -640,13 +640,17 @@
     .fui-sidebar-inset-header[data-visibility="mobile"] {
       display: none;
     }
-    /* The page as a plate on the sidebar's surface. The sidebar beside it brings the space on that side, unless it is folded away. */
-    .fui-sidebar-wrapper:has(> .fui-sidebar[data-variant="inset"]) > .fui-sidebar-inset {
+    /* The page as a plate on the sidebar's surface. The sidebar beside it brings the space on that side, unless it is folded away.
+       The inset asks for the sidebar itself: what asks through the frame is asked again for the whole page with every word of an
+       answer. */
+    .fui-sidebar[data-variant="inset"] ~ .fui-sidebar-inset,
+    .fui-sidebar-inset:has(~ .fui-sidebar[data-variant="inset"]) {
       margin: var(--fui-space-2);
       border: 1px solid var(--sidebar-border);
       border-radius: var(--fui-radius-plate);
     }
-    .fui-sidebar-wrapper:has(> .fui-sidebar[data-variant="inset"]) > .fui-sidebar-inset-framed {
+    .fui-sidebar[data-variant="inset"] ~ .fui-sidebar-inset-framed,
+    .fui-sidebar-inset-framed:has(~ .fui-sidebar[data-variant="inset"]) {
       block-size: calc(100dvh - 2 * var(--fui-space-2));
     }
     .fui-sidebar[data-variant="inset"]:not([data-collapsible="offcanvas"]) + .fui-sidebar-inset {

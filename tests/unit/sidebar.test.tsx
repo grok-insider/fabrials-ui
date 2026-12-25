@@ -159,7 +159,10 @@ test("the current row is one sign, a fill: the host may colour it and ask for a 
 test("only the frame, a group, a menu and an item ask what is in them: a row that looked at its neighbours would answer every word of a stream", () => {
   const relations = own.flatMap((rule) => rule.selectors).filter((selector) => selector.includes(":has("));
   assert.ok(relations.length > 0);
-  for (const selector of relations) assert.match(selector, /^(\.fui-sidebar\[data-collapsible="icon"\] )?\.fui-sidebar-(wrapper|inset|group|menu|menu-item):has\(/, selector);
+  for (const selector of relations) assert.match(selector, /^(\.fui-sidebar\[data-collapsible="icon"\] )?\.fui-sidebar-(wrapper|inset|inset-framed|group|menu|menu-item):has\(/, selector);
+  // The frame and the inset hold the page, so they only ask for themselves: for what is in them, all of it is asked again.
+  for (const selector of relations.filter((selector) => /^\.fui-sidebar-(wrapper|inset)/.test(selector)))
+    assert.doesNotMatch(selector.replace(/\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, ""), /[ >+~]/, selector);
 });
 
 test("the sheet's close row, the search and the trigger's icon", () => {
