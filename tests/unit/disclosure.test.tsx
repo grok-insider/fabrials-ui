@@ -83,6 +83,10 @@ test("the three move in height and opacity, in one time, and only for who has no
   }
 });
 
+test("a chevron follows forced colours, where an icon with an ink of its own would keep it", () => {
+  assert.equal(declared(styles, ".fui-disclosure-chevron")["forced-color-adjust"], "auto");
+});
+
 test("the reset of a collapsible's trigger gives way to any class a host puts on it", () => {
   assert.equal(declared(styles, ":where(.fui-collapsible-trigger)").border, "0");
   assert.deepEqual(styleRules(styles).filter(({ selectors }) => selectors.includes(".fui-collapsible-trigger")), []);

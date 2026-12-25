@@ -192,7 +192,7 @@ test("on a phone the sheet is the sidebar: the host's id, class, name and style 
   await expect(page.locator("#beside-the-page")).toHaveCount(1);
 });
 
-test("in forced colours the current row and a current row under it keep a bar", async ({ page }) => {
+test("in forced colours the current row and a current row under it keep a bar, and every icon has the ink of its words", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ forcedColors: "active" });
   await open(page, "light", SHAPES);
@@ -211,6 +211,9 @@ test("in forced colours the current row and a current row under it keep a bar", 
   expect(await bar(page.getByTestId("shape-beside-the-page").getByRole("button", { name: "Overview" }))).toEqual([highlight, "2px"]);
   expect(await bar(page.getByTestId("shape-around-the-page-on-the-right").getByRole("link", { name: "Lighthouse" }))).toEqual([highlight, "2px"]);
   expect(await bar(page.getByTestId("shape-beside-the-page").getByRole("button", { name: "Invoices" }))).toBeNull();
+  const inks = await page.locator(".fui-sidebar-menu-button svg").evaluateAll((icons) => icons.map((icon) => [getComputedStyle(icon).color, getComputedStyle(icon.parentElement!).color]));
+  expect(inks.length).toBeGreaterThan(20);
+  for (const [icon, words] of inks) expect(icon).toBe(words);
 });
 
 test("Ctrl+B folds the sidebar and writes the cookie, and leaves the key to a field a person types in", async ({ page }) => {

@@ -185,11 +185,13 @@
     gap: var(--fui-space-2-5);
     height: 2.125rem;
   }
+  /* Told to, an icon follows forced colours; with an ink of its own it would keep it, and vanish on some of them. */
   .fui-sidebar-menu-button svg {
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
     color: var(--muted-foreground);
+    forced-color-adjust: auto;
   }
   /* A name is cut with an ellipsis, along the line only (a tall script keeps its descenders); a count, a tag and a picture keep
      their width. The rule costs no specificity, so a class of the host's wins without an !important (a touch screen has no

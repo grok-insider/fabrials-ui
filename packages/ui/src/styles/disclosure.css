@@ -29,6 +29,7 @@
     block-size: 1rem;
     margin-inline-start: auto;
     color: var(--muted-foreground);
+    forced-color-adjust: auto;
   }
   .fui-disclosure[open] > .fui-disclosure-summary > .fui-disclosure-chevron,
   .fui-accordion-trigger[data-panel-open] > .fui-disclosure-chevron {
