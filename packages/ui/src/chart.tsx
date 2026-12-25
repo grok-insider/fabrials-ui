@@ -178,7 +178,8 @@ export function SeriesChart({
 /** The plot is as wide as its frame; its height is a prop, never measured. */
 const frameSize = (element: HTMLElement) => ({ width: element.clientWidth, height: 0 });
 
-let pen: CanvasRenderingContext2D | null = null;
+/** What measures a text. It is `null` where there is no canvas, as in the page a product's own tests draw in, which is asked once. */
+let pen: CanvasRenderingContext2D | null | undefined;
 
 /** How wide a text is in the font of an element, every digit as wide as a 0. It is a new function when the page has loaded a font. */
 function useTextWidth(ref: RefObject<HTMLElement | null>) {
@@ -187,8 +188,8 @@ function useTextWidth(ref: RefObject<HTMLElement | null>) {
     const read = () => {
       const { fontFamily, fontSize, fontWeight } = getComputedStyle(ref.current!);
       setTextWidth(() => (text: string) => {
-        pen ??= document.createElement("canvas").getContext("2d");
-        if (!pen) return 7 * text.length; // there is no canvas in the page a product's own tests draw in
+        if (pen === undefined) pen = document.createElement("canvas").getContext("2d");
+        if (!pen) return 7 * text.length;
         pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
         return pen.measureText(text.replace(/\d/g, "0")).width;
       });

@@ -22,8 +22,10 @@ it("with no width there is no drawing yet, and the table has every value", () =>
   expect(container.querySelector("table")!.textContent).toContain("Tue9");
 });
 
-it("with a width and no canvas the scale and the names are drawn", () => {
+it("with a width and no canvas the scale and the names are drawn, and the canvas is asked for once", () => {
   vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(600);
+  const canvas = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   const { container } = render(chart);
   expect(words(container)).toEqual(expect.arrayContaining(["0", "10", "Mon", "Tue"]));
+  expect(canvas).toHaveBeenCalledTimes(1);
 });
