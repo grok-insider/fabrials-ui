@@ -159,7 +159,7 @@ test("flat: no surface, key or field is painted with a gradient, a gloss or an i
 
 test("the filament is what is alive now: only something at work wears it, it turns only when motion is allowed, and a failure puts it out", () => {
   for (const n of [1, 2, 3]) assert.match(root[`--fui-light-${n}`], /^light-dark\(oklch\(/);
-  const alive = /^\.fui-(working-light|shimmer-text\[data-tone="light"\]|progress$|stream-caret|agent-mark|attachment-ring-fill|task-list-bar > \[data-status="running"\]|generation-)/;
+  const alive = /^\.fui-(working-light|signal-meter$|shimmer-text\[data-tone="light"\]|progress$|stream-caret|agent-mark|attachment-ring-fill|task-list-bar > \[data-status="running"\]|generation-)/;
   for (const { selectors, declarations } of styleRules(everywhere))
     if (declarations.some(([, value]) => /--fui-light-([123]|ink)\b/.test(value))) for (const selector of selectors) assert.match(selector, alive);
   // Progress's light is the working light unless a tone that says an outcome paints it in its own colour.

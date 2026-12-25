@@ -720,8 +720,8 @@ test("no address is written into the sound modules: the host passes its loaders"
 
 test("the sound styles are one block of the components layer", () => {
   assert.deepEqual(sound.match(/^\S.*/gm), ["@layer components {", "}"]);
-  // And no other family styles a clip, a speed switch or a recorder.
-  const named = styleRules(styles).filter(({ selectors }) => selectors.some((selector) => /\.fui-(?:clip|speed|recorder)/.test(selector)));
+  // And no other family styles a clip, a speed switch, a recorder or the bars.
+  const named = styleRules(styles).filter(({ selectors }) => selectors.some((selector) => /\.fui-(?:clip|speed|recorder|signal)/.test(selector)));
   assert.deepEqual(named, styleRules(sound));
 });
 
@@ -774,10 +774,11 @@ test("forced colors: a playing clip and the slow speed carry a Highlight bar, th
   assert.equal(forced(".fui-recorder-meter").outline, "1px solid CanvasText");
 });
 
-test("the sound family is logical, tokens only, and its hover is for pointers that hover", () => {
+test("the sound family is logical, tokens only, moves only where motion is wanted, and its hover is for pointers that hover", () => {
   assert.doesNotMatch(sound, /\b(?:margin|padding|border|inset)-(?:left|right|top|bottom)\b|(?:^|[\s;{])(?:left|right|top|bottom|width|height|min-width|min-height|max-width|max-height)\s*:/m);
   assert.doesNotMatch(sound, /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/);
-  assert.doesNotMatch(sound, /\banimation\b/);
+  for (const { at, declarations } of styleRules(sound))
+    if (declarations.some(([property]) => property === "animation")) assert.deepEqual(at, ["@media (prefers-reduced-motion: no-preference)"]);
   assert.equal(declared(styles, ".fui-clip-note-retry:hover", "@media (hover: hover)")["text-decoration-color"], "currentColor");
   assert.equal([...sound.matchAll(/:hover/g)].length, 1);
 });

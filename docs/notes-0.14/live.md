@@ -20,3 +20,7 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 - The level is smoothed, up in 45 ms and down in 160, so a steady voice no longer flickers. A quiet room is 0.
 - While the tab is hidden nothing is measured and the clock waits. The recording goes on, and the limit still ends it.
 - New: `createSignal(initial)` makes a `Signal` with a `set`, for a voice that comes from elsewhere (an analyser of your own, a socket, a native bridge).
+
+### New: the pieces of a voice
+
+- **`SignalMeter`** is only the bars: `state` (`"idle"`, `"listening"`, `"working"`, `"failed"`) and `level`. It is decorative: the words beside it say the state.

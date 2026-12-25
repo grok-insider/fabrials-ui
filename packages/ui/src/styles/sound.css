@@ -1,4 +1,4 @@
-/* ClipButton, SpeedToggle, ClipNote and RecorderPanel. */
+/* ClipButton, SpeedToggle, ClipNote, RecorderPanel and SignalMeter. */
 @layer components {
   /* Sound */
   /* A clip's button keeps its words on one side of its glyph and never squeezes the glyph. */
@@ -169,6 +169,81 @@
       inset-block-end: 2px;
       block-size: 3px;
       background: Highlight;
+    }
+  }
+  /* SignalMeter: five bars of 2.3 px, 4 px apart, in a 20 px box. A bar is laid out at its full height and only scaled, so a voice
+     never moves anything around it, and its ends are drawn against the scale, so they stay round. It is laid out 2 px wide and
+     drawn 2.3: a box lands on whole pixels, and one of 2.3 is 2 or 3 of them depending on where its pill happens to stand.
+     --fui-signal goes from 0, at rest, to 1. */
+  .fui-signal-meter {
+    display: inline-flex;
+    flex: none;
+    justify-content: center;
+    gap: 0.125rem;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    color: var(--fui-light-1);
+  }
+  .fui-signal-meter > i {
+    --fui-signal-scale: calc(0.215 + 0.785 * var(--fui-signal, 0));
+    inline-size: 0.125rem;
+    border-radius: 0.0625rem / calc(0.071875rem / var(--fui-signal-scale));
+    background: currentColor;
+    scale: 1.15 var(--fui-signal-scale);
+  }
+  .fui-signal-meter[data-state="idle"] {
+    color: var(--muted-foreground);
+  }
+  .fui-signal-meter[data-state="failed"] {
+    color: var(--fui-danger-ink);
+  }
+  .fui-signal-meter[data-state="failed"] > :nth-child(3) {
+    visibility: hidden;
+  }
+  @media (forced-colors: active) {
+    .fui-signal-meter > i {
+      background: CanvasText;
+    }
+    .fui-signal-meter[data-state="listening"] > i {
+      background: Highlight;
+    }
+  }
+  /* Still, a live meter shows the middle of what it does. */
+  .fui-signal-meter[data-state="working"] > i {
+    --fui-signal: 0.35;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fui-signal-meter[data-state="listening"] > i {
+      --fui-signal: 0.35;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* 0.10 + 0.62 (0.5 + 0.5 sin(7.5t - 1.05n))^2, the wave of the pill, in two curves. */
+    @keyframes fui-signal-wave {
+      0%,
+      100% {
+        scale: 1.15 0.294;
+        animation-timing-function: cubic-bezier(0.72, 0, 0.67, 1);
+      }
+      50% {
+        scale: 1.15 0.78;
+        animation-timing-function: cubic-bezier(0.33, 0, 0.28, 1);
+      }
+    }
+    .fui-signal-meter[data-state="working"] > i {
+      animation: fui-signal-wave 838ms -560ms infinite;
+    }
+    .fui-signal-meter[data-state="working"] > :nth-child(2) {
+      animation-delay: -420ms;
+    }
+    .fui-signal-meter[data-state="working"] > :nth-child(3) {
+      animation-delay: -280ms;
+    }
+    .fui-signal-meter[data-state="working"] > :nth-child(4) {
+      animation-delay: -140ms;
+    }
+    .fui-signal-meter[data-state="working"] > :nth-child(5) {
+      animation-delay: 0ms;
     }
   }
 }

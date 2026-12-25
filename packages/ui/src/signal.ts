@@ -1,5 +1,5 @@
 // A number that changes many times a second is read, not rendered: whoever draws it subscribes and writes its own element. No
-// hooks and no browser APIs, so a Server Component can import it.
+// hooks and no browser APIs, so a Server Component can import it. Origin of the bars: the dictation pill of Timbre (Fabrials).
 
 /** A number that changes often, read without rendering. `useRecorder().level` is one; `createSignal` makes one. */
 export type Signal = {
@@ -26,4 +26,10 @@ export function createSignal(initial = 0): Signal & { set: (value: number) => vo
       };
     },
   };
+}
+
+/** The five bars of a voice at a moment, 0 to 1 each: they follow its loudness, the outer ones less, and sway one after another. */
+export function voiceBars(level: number, now: number): number[] {
+  const loud = Math.min(1, Math.max(0, level));
+  return [-2, -1, 0, 1, 2].map((bar) => loud * (0.72 + 0.28 * Math.sin((11 * now) / 1000 + 1.9 * bar)) * (1 - 0.24 * Math.abs(bar)));
 }
