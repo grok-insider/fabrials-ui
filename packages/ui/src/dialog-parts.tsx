@@ -5,6 +5,7 @@ import { createContext, type ReactNode } from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import type { ButtonProps } from "./button";
+import { OutOfField } from "./field-context";
 import { IconKey } from "./icon-key";
 import { useLabels } from "./labels";
 
@@ -52,7 +53,7 @@ export function CloseScope({ children, ...value }: CloseProps & { children?: Rea
   const label = useCloseLabel(value.closeLabel);
   return (
     <CloseContext.Provider value={value}>
-      {children}
+      <OutOfField>{children}</OutOfField>
       {value.close === "corner" && (
         <BaseDialog.Close render={<IconKey label={label} size="icon-sm" className="fui-dialog-close" />}>
           <X aria-hidden />

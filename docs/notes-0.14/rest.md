@@ -15,6 +15,7 @@
   ```
 
   To find them: `rg -U 'loading=\{(\w+)\}[^>]*>\s*\{\1 \?' -g '*.tsx' --pcre2`.
+- **What opens over the page is not in the field it was opened from.** A popover, a dialog or the list of a `Combobox` inside a `Field` starts with no field around it, so its controls take no name, no error and no `disabled` from it. A `ComboboxTrigger` rendered as a `Button`, with the `ComboboxInput` inside the `ComboboxContent`, is the control that the field names.
 - **`<FieldSet disabled>` turns off everything inside**, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `Select` and `ChoiceGroup` included: a product that also gave each of them `disabled` can stop. What stands in the `FieldLegend` stays on, as in HTML, so the switch that turns the rest on goes there. `FieldSet` and `FieldLegend` are client components now; a Server Component still writes them.
 
 ### Moving around

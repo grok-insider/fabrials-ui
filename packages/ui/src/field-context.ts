@@ -1,7 +1,7 @@
 "use client";
 // What a field says to the control inside it. Every control reads this module, so it brings nothing with it.
 
-import { createContext, useContext, type AriaAttributes } from "react";
+import { createContext, createElement, useContext, type AriaAttributes, type ReactNode } from "react";
 import type { FieldLabels } from "./field-parts";
 
 export type FieldPart = "label" | "description" | "error";
@@ -42,7 +42,13 @@ export function useField() {
  * What a `FieldSet` says to the controls in it: whether it is off, and whether the one outside it is. The browser turns off its
  * own controls; ours read it here, and what stands in the legend reads the outer one, as the browser has it.
  */
-export const FieldSetContext = createContext({ off: false, outside: false });
+const NO_FIELD_SET = { off: false, outside: false };
+export const FieldSetContext = createContext(NO_FIELD_SET);
+
+/** What opens over the page is not in the field it was opened from: its controls have no label there, and are not off with it. */
+export function OutOfField({ children }: { children?: ReactNode }) {
+  return createElement(FieldContext, { value: null }, createElement(FieldSetContext, { value: NO_FIELD_SET }, children));
+}
 
 type ControlProps = {
   id?: string;
