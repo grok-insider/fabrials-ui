@@ -449,9 +449,9 @@ function ComposerDemo({ initialStatus = "ready" as const }: { initialStatus?: "r
             <ComposerToggle icon={<Icon d={globe} />} label="Web search" onPressedChange={setSearch} pressed={search} tooltip={search ? "Web search on" : "Web search off"}>
               Search
             </ComposerToggle>
+            <VoiceInputButton onRecorded={async () => "A dictated line."} onTranscript={setValue} />
           </>
         }
-        trailing={<VoiceInputButton onRecorded={async () => "A dictated line."} onTranscript={setValue} />}
         value={value}
       />
       {sent.length ? <p className="fb-muted">Sent: {sent.join(" · ")}</p> : null}
@@ -465,12 +465,36 @@ export const Composer: Story = {
       <Section title="Ready">
         <ComposerDemo />
       </Section>
-      <Section title="Streaming">
+      <Section title="While an answer arrives">
         <ComposerDemo initialStatus="streaming" />
+        <ChatComposer label="A message that waits its turn" onStop={() => {}} onSubmit={() => {}} queueWhileBusy status="streaming" value="And the fourth quarter?" />
       </Section>
-      <Section title="Uploading and disabled">
-        <ChatComposer onSubmit={() => {}} status="submitting" value="Waiting for uploads" />
-        <ChatComposer disabled onSubmit={() => {}} placeholder="Read-only conversation" />
+      <Section title="Being sent, and off">
+        <ChatComposer label="A message on its way" onSubmit={() => {}} status="submitting" value="Compare these with last quarter" />
+        <ChatComposer
+          disabled
+          footer="This conversation was shared with you to read."
+          label="A conversation to read"
+          onSubmit={() => {}}
+          placeholder="You cannot write here"
+          tools={
+            <>
+              <ComposerButton disabled icon={<Icon d={clip} />} label="Attach files" />
+              <ComposerToggle disabled icon={<Icon d={globe} />} label="Web search" onPressedChange={() => {}} pressed>
+                Search
+              </ComposerToggle>
+            </>
+          }
+        />
+      </Section>
+      <Section title="Long, with a line under it">
+        <ChatComposer
+          footer="What it reads goes to the model you chose."
+          label="A long message"
+          onSubmit={() => {}}
+          tools={<ComposerButton icon={<Icon d={clip} />} label="Attach files" />}
+          value={"The invoices of the last quarter are in three folders.\nCompare each one with the ledger, and list what does not match:\n\n1. the number of the invoice,\n2. the amount in both places,\n3. who approved it."}
+        />
       </Section>
     </Frame>
   ),

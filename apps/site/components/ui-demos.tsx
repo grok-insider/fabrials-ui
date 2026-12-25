@@ -1153,9 +1153,9 @@ function ComposerDemo() {
             >
               Search
             </ComposerToggle>
+            <VoiceInputButton onRecorded={async () => "A dictated line."} onTranscript={setValue} />
           </>
         }
-        trailing={<VoiceInputButton onRecorded={async () => "A dictated line."} onTranscript={setValue} />}
         value={value}
       />
       <p className="text-sm text-muted-foreground" role="status">

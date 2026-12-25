@@ -254,7 +254,7 @@ function Bench() {
           <Attachments items={files.slice(1)} label="المرفقات" onRemove={() => {}} removeLabel={removeLabel} variant="list" />
         </Arabic>
       </Block>
-      <Block title="The composer" description="Files in small tiles, a tool, a pressed toggle, dictation recording and the send key.">
+      <Block title="The composer" description="Files in small tiles, a tool, a toggle that is on, a dictation that records and one that could not, and the send key.">
         <Arabic width={560}>
           <ChatComposer
             attachments={<Attachments items={files.slice(0, 2)} label="المرفقات" onRemove={() => {}} removeLabel={removeLabel} size="sm" variant="grid" />}
@@ -271,15 +271,16 @@ function Bench() {
                 <ComposerToggle icon={<Icon d={terminal} />} label="تشغيل الشيفرة" onPressedChange={() => {}} pressed={false}>
                   شيفرة
                 </ComposerToggle>
-              </>
-            }
-            trailing={
-              <>
                 <VoiceInputButton {...dictation} labels={{ recording: "إيقاف التسجيل" }} recorder={RECORDING} />
-                <VoiceInputButton {...dictation} labels={{ idle: "إملاء", denied: "الميكروفون محجوب." }} recorder={DENIED} />
               </>
             }
             value="قارن هذه الملفات بالربع الماضي"
+          />
+          <ChatComposer
+            label="رسالة أخرى"
+            onSubmit={() => {}}
+            placeholder="اسأل عن أي شيء"
+            tools={<VoiceInputButton {...dictation} labels={{ idle: "إملاء", denied: "الميكروفون محجوب." }} recorder={DENIED} />}
           />
         </Arabic>
       </Block>

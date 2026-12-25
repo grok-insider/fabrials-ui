@@ -167,6 +167,8 @@ export {
   type ChatComposerLabels,
   type ChatComposerProps,
   type ChatComposerStatus,
+  type ComposerButtonProps,
+  type ComposerToggleProps,
 } from "./composer";
 export type {
   AgentLabels,

@@ -65,9 +65,8 @@ export const ArrowUpIcon = icon(
     <path d="M12 19V5" />
   </>,
 );
-export const SquareIcon = icon(
-  <rect fill="currentColor" height="18" rx="2" width="18" x="3" y="3" />,
-);
+/** Stop. A solid square weighs more than an outline, so it is 10 px where the other marks are 16. */
+export const SquareIcon = icon(<rect fill="currentColor" height="13" rx="1" width="13" x="5.5" y="5.5" />);
 export const FileTextIcon = icon(
   <>
     <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />

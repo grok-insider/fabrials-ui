@@ -164,11 +164,11 @@ test("an upload with a progress is a progressbar with a ring; a finished one fad
   assert.match(renderToStaticMarkup(<Attachments items={[{ id: "a", name: "a.pdf", mediaType: "application/pdf" }]} size="sm" variant="grid" />), /data-size="sm"/);
 });
 
-test("the composer carries the working light while busy, unless told not to", () => {
-  const busy = renderToStaticMarkup(<ChatComposer onSubmit={() => {}} status="streaming" />);
+test("the composer carries the working light while it sends, unless told not to", () => {
+  const busy = renderToStaticMarkup(<ChatComposer onSubmit={() => {}} status="submitting" />);
   assert.match(busy, /data-working="true"/);
   assert.match(busy, /fui-working-light/);
-  assert.doesNotMatch(renderToStaticMarkup(<ChatComposer onSubmit={() => {}} status="streaming" working={false} />), /fui-working-light/);
+  assert.doesNotMatch(renderToStaticMarkup(<ChatComposer onSubmit={() => {}} status="submitting" working={false} />), /fui-working-light/);
   assert.doesNotMatch(renderToStaticMarkup(<ChatComposer onSubmit={() => {}} />), /fui-working-light/);
 });
 

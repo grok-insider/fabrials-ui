@@ -21,7 +21,7 @@ declare module "@fabrials/ui" {
     attachments?: Partial<AttachmentsLabels>;
     codeBlock?: Partial<CodeBlockLabels>;
     composer?: Partial<ChatComposerLabels>;
-    composerSelect?: ComposerSelectLabels;
+    composerSelect?: Partial<ComposerSelectLabels>;
     contextMeter?: Partial<ContextMeterLabels>;
     conversationCheckpoints?: Partial<ConversationCheckpointsLabels>;
     conversationScrollButton?: Partial<ConversationScrollButtonLabels>;
