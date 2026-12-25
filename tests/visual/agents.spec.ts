@@ -75,6 +75,38 @@ test("the steps of an answer are one list, and what each holds stands under its 
   expect(layout).toEqual({ gaps: [0, 0, 0], after: 12, steps: [24, 24, 24, 24], reason: 24, labels: 24 });
 });
 
+test("on a phone a long word in a body and a long address leave the page its width and the title its room", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 960 });
+  await open(page);
+  const answer = block(page, "An answer");
+  const title = await answer.evaluate((node) => {
+    const thought = document.createElement("p");
+    thought.textContent = "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft";
+    node.querySelector(".fui-activity-body")!.append(thought);
+    const row = node.querySelector("a.fui-search-step-head")!;
+    row.querySelector(".fui-activity-meta")!.textContent = "documentation.of-a-site-with-a-very-long-name.example.org";
+    return row.querySelector(".fui-activity-label")!.getBoundingClientRect().width / row.getBoundingClientRect().width;
+  });
+  expect(title).toBeGreaterThan(0.3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
+test("in a larger text the signs grow with their words, and what a frame and a meter say stays inside them", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await open(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+    for (const words of document.querySelectorAll(".fui-generation-status > :is(.fui-progress-label, .fui-activity-label), .fui-context-meter-label"))
+      words.textContent = "Landschaftsaufnahmenfertigstellungsanzeige";
+  });
+  const signs = await page
+    .locator(".fui-activity > .fui-activity-row > .fui-activity-icon > *, .fui-task-mark > :not(.fui-sr-only)")
+    .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
+  expect(signs.length).toBeGreaterThan(30);
+  expect([...new Set(signs)]).toEqual([32]);
+  expect(await page.locator(".fui-generation-frame, .fui-context-meter").evaluateAll((nodes) => nodes.map((node) => node.scrollWidth - node.clientWidth))).toEqual(Array(8).fill(0));
+});
+
 test("forced colours: a glyph is in the ink of its words, under the pointer too, in a page whose theme is not the system's", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
   await open(page, "dark");

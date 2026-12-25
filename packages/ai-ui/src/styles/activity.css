@@ -53,7 +53,8 @@
     block-size: 1rem;
     margin-block-start: 2px;
   }
-  .fui-activity-icon > svg {
+  .fui-activity-icon > svg,
+  .fui-task-mark > svg {
     inline-size: 100%;
     block-size: 100%;
   }
@@ -69,6 +70,13 @@
     font-size: var(--fui-text-xs);
     font-variant-numeric: tabular-nums;
     line-height: var(--fui-leading-xs);
+  }
+  /* The name of a site can be longer than the title before it, which is what is read. */
+  .fui-activity-meta {
+    overflow: hidden;
+    max-inline-size: 50%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .fui-activity-chevron {
     flex: none;
@@ -123,6 +131,9 @@
     padding-block: var(--fui-space-1) var(--fui-space-2-5);
     padding-inline-start: var(--fui-space-6);
   }
+  .fui-activity-body {
+    overflow-wrap: break-word;
+  }
   .fui-activity-actions {
     display: flex;
     flex-wrap: wrap;
@@ -163,13 +174,6 @@
   .fui-search-result > .fui-activity-label {
     overflow: hidden;
     color: var(--foreground);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .fui-search-result > .fui-activity-meta {
-    flex: 0 1 auto;
-    overflow: hidden;
-    max-inline-size: 50%;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
