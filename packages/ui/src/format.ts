@@ -21,10 +21,13 @@ export type CountOptions = {
 const isLocale = (value: Intl.LocalesArgument | object): value is Intl.LocalesArgument =>
   value === undefined || typeof value === "string" || Array.isArray(value) || value instanceof Intl.Locale;
 
+/** Three decimals or three figures, whichever says more: "1,204.375", and "0.00012" where three decimals would be 0. */
+const EXACT: Intl.NumberFormatOptions = { maximumFractionDigits: 3, maximumSignificantDigits: 3, roundingPriority: "morePrecision" };
+
 /** A count in the locale's digits and grouping: "1,204", "1.204", "١٬٢٠٤". The second argument is a locale, or options. */
 export function formatCount(count: number, options?: Intl.LocalesArgument | CountOptions): string {
   const { locale, compact }: CountOptions = isLocale(options) ? { locale: options } : options;
-  return numberFormat(locale, { signDisplay: "negative", ...(compact && { notation: "compact", maximumFractionDigits: 1 }) }).format(count);
+  return numberFormat(locale, { signDisplay: "negative", ...(compact ? { notation: "compact", maximumFractionDigits: 1 } : EXACT) }).format(count);
 }
 
 /** An amount of money: "$12.50", "12,50 €". `digits` fixes the decimals ("$13", "$0.0042"). What rounds to nothing has no sign. */

@@ -27,6 +27,10 @@ test("a count is grouped by the locale, in full or short", () => {
   assert.equal(spaced(formatCount(12_840, { compact: true, locale: "es" })), "12,8 mil");
   assert.equal(formatCount(12_840, {}), "12,840");
   assert.equal(formatCount(-3), "-3");
+  // Three decimals, and three figures of what is smaller than that: an average, the price of a token.
+  assert.equal(formatCount(1204.3754), "1,204.375");
+  assert.equal(formatCount(0.000123456), "0.000123");
+  assert.equal(formatCount(0.1 + 0.2), "0.3");
   assert.equal(formatCount(-0), "0");
 });
 
