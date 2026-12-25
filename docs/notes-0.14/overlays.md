@@ -32,11 +32,12 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 ### Side panel
 
 - **One panel at every width.** Crossing `sheetBelow` no longer mounts the content again: a draft, the scroll, the selection and the focus stay, and so do `id`, `style`, `data-*` and `ref`, which the sheet used to drop.
-- **Focus.** Docked, it takes none when it opens, as before. Closing it with the X or Escape gives the focus back to where it came in from; it was left on the body. `finalFocus` says otherwise.
+- **Focus.** Docked, it takes none when it opens, as before. Closing it with the X or Escape gives the focus back to where it came in from; it was left on the body. `finalFocus`, a ref, says otherwise.
 - It is a `<div role="complementary">`, no longer an `<aside>`, so a `ref` is an `HTMLDivElement`. The classes stay: `fui-side-panel` docked, `fui-side-panel-sheet` over the page.
 - It is drawn through a portal, into its place in the row. A server draws no portal: a panel that is open from the start appears when the page hydrates, and until then its room is kept on windows of 48rem and more.
 - `onWidthChange` is called when a drag lets go and at each key, no longer at every pixel of a drag, so it can write to storage as it is.
-- A dialog that holds a docked `SidePanel` does not hear Escape from outside the panel, because Base UI takes the panel for a dialog over it. Keep the panel in the page.
+- An Escape for a menu or a question opened from a docked panel closes that alone, and so does one that a field has used (`event.preventDefault()`).
+- What a docked panel opens (a menu, a select, a tooltip) is drawn in its place in the row, no longer at the end of the body, so an ancestor that clips keeps it within its edges.
 - The words are `labels.sidePanel.resize` and `labels.sidePanel.close` in `LabelsProvider`; the props still win.
 
 ### How overlays arrive and leave

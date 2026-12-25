@@ -378,7 +378,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["maxWidth", "number", "As wide as it gets, and where End takes the edge. Default 640."],
       ["resizable", "boolean", "false for a fixed width and no edge to drag. Default true."],
       ["sheetBelow", "number | false", "Below this window width, in px, it is a modal sheet from the same side. false keeps it docked. Default 768."],
-      ["finalFocus", "boolean | ref | function", "Where the focus goes when it closes, when that is not where it came in from."],
+      ["finalFocus", "ref", "Where the focus goes when it closes, when that is not where it came in from."],
       ["resizeLabel", "string", "What a screen reader says for the edge. LabelsProvider sets it for every panel, as labels.sidePanel.resize. Default \"Resize panel\"."],
       ["closeLabel", "string", "What a screen reader says for the X, as labels.sidePanel.close does for every panel. Default \"Close panel\"."],
     ],

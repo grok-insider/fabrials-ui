@@ -509,10 +509,17 @@ test("side panel: docked it takes no focus and hears only its own Escape; it giv
   await page.keyboard.press("Escape");
   await expect(panel(page)).toBeVisible();
   // The Tab key goes through it in the order of the page, with no stop of the portal's own on the way in or out.
-  for (const name of ["Resize panel", "Close panel"]) {
+  for (const name of ["Resize panel", "More actions", "Close panel"]) {
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(name);
   }
+  // An Escape for a menu that was opened from the panel closes the menu.
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(panel(page).getByRole("button", { name: "More actions" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(panel(page)).toHaveCount(0);
   await expect(reply).toBeFocused();

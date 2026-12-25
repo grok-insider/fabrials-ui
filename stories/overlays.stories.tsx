@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CircleAlert, CircleCheck, RefreshCw, Settings, Wrench } from "lucide-react";
+import { CircleAlert, CircleCheck, MoreHorizontal, RefreshCw, Settings, Wrench } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -574,8 +574,8 @@ function DrawerUnderHeaderPage({ rtl = false }: { rtl?: boolean }) {
 // --------------------------------------------------------------- Side panel
 
 const panelWords = {
-  en: { title: "Side panel", about: "One panel at every width. Write a note, then turn the window narrow: the panel is a sheet and the note is still there.", reply: "Reply", open: "Details", name: "Harbour lab", place: "Pier 4, since 2024", facts: [["Messages", "96"], ["Last received", "18 December"]], note: "Note", draft: "Ask for the tide tables.", mute: "Mute", save: "Save note" },
-  ar: { title: "لوحة جانبية", about: "لوحة واحدة في كل العروض.", reply: "الرد", open: "التفاصيل", name: "مختبر الميناء", place: "الرصيف 4، منذ 2024", facts: [["الرسائل", "96"], ["آخر رسالة", "18 ديسمبر"]], note: "ملاحظة", draft: "اطلب جداول المد.", mute: "كتم", save: "حفظ" },
+  en: { title: "Side panel", about: "One panel at every width. Write a note, then turn the window narrow: the panel is a sheet and the note is still there.", reply: "Reply", open: "Details", name: "Harbour lab", place: "Pier 4, since 2024", facts: [["Messages", "96"], ["Last received", "18 December"]], note: "Note", draft: "Ask for the tide tables.", mute: "Mute", save: "Save note", more: "More actions", copy: "Copy address", block: "Block sender" },
+  ar: { title: "لوحة جانبية", about: "لوحة واحدة في كل العروض.", reply: "الرد", open: "التفاصيل", name: "مختبر الميناء", place: "الرصيف 4، منذ 2024", facts: [["الرسائل", "96"], ["آخر رسالة", "18 ديسمبر"]], note: "ملاحظة", draft: "اطلب جداول المد.", mute: "كتم", save: "حفظ", more: "إجراءات أخرى", copy: "نسخ العنوان", block: "حظر المرسل" },
 };
 
 /** Beside an editor on a wide window, over the page on a narrow one, and the same panel in both. */
@@ -595,6 +595,15 @@ function SidePanelPage({ rtl = false }: { rtl?: boolean }) {
           <SidePanel id="contact" data-testid="contact" open={open} onOpenChange={setOpen}>
             <SidePanelHeader>
               <SidePanelTitle>{words.name}</SidePanelTitle>
+              <DropdownMenu>
+                <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={words.more} />}>
+                  <MoreHorizontal aria-hidden />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem>{words.copy}</DropdownMenuItem>
+                  <DropdownMenuItem>{words.block}</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <SidePanelClose />
             </SidePanelHeader>
             <SidePanelBody>

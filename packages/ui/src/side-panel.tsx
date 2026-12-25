@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type RefObject } from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
-import { Dialog, DialogClose, DialogOverlay, DialogPortal } from "./dialog";
+import { Dialog, DialogOverlay, DialogPortal } from "./dialog";
 import { IconKey, type IconKeyProps } from "./icon-key";
 import { useLabels } from "./labels";
 import { classes, type StyledProps } from "./shared";
@@ -16,9 +16,10 @@ export type SidePanelLabels = {
   close: string;
 };
 const LABELS: SidePanelLabels = { resize: "Resize panel", close: "Close panel" };
-const CloseLabelContext = createContext<string | undefined>(undefined);
+/** What the panel says to its X. */
+const CloseContext = createContext<{ label?: string; close?: () => void }>({});
 
-export type SidePanelProps = StyledProps<BaseDialog.Popup.Props> & {
+export type SidePanelProps = StyledProps<Omit<BaseDialog.Popup.Props, "finalFocus">> & {
   /** Closed, nothing is drawn. Default true. */
   open?: boolean;
   /** Called by the X, by Escape and, over the page, by a press outside. */
@@ -37,15 +38,17 @@ export type SidePanelProps = StyledProps<BaseDialog.Popup.Props> & {
   closeLabel?: string;
   /** Below this window width (px) it is a modal sheet from the same side; `false` keeps it docked. */
   sheetBelow?: number | false;
+  /** Where the focus goes when it closes. Without it, back to where it came in from. */
+  finalFocus?: RefObject<HTMLElement | null>;
 };
 
 /**
  * The detail pane of a row, before or after its main column. It keeps its width, scrolls by itself, and its edge drags or answers to
  * the arrows (Home and End go to the limits). Below `sheetBelow` it is a modal sheet from the same side.
  *
- * It is one popup at every width, so a draft, a scroll position and the focus inside it outlive a tablet that is turned. Docked, it
- * takes no focus when it opens and only an Escape from inside closes it. When it closes, the focus goes back to where it came in
- * from. It is portalled into its own place in the row, and a server draws no portal: a panel that is open from the start has its
+ * It is one element at every width, so a draft, a scroll position and the focus inside it outlive a tablet that is turned: the popup
+ * of a dialog that is open only while the panel is a sheet, and is drawn in its place in the row while it is not. Docked, it takes no
+ * focus when it opens and only an Escape from inside closes it. A server draws no portal: a panel that is open from the start has its
  * room in the first paint and its content when the page hydrates.
  */
 export function SidePanel({
@@ -61,6 +64,8 @@ export function SidePanel({
   resizeLabel,
   closeLabel,
   sheetBelow = 768,
+  finalFocus,
+  onKeyDown,
   className,
   children,
   ...props
@@ -82,20 +87,19 @@ export function SidePanel({
   /** What a step to the right does to the width: it depends on the side, and on the direction of the page. */
   const sign = (handle: HTMLElement) => ((getComputedStyle(handle).direction === "rtl") === (side === "end") ? 1 : -1);
 
-  // A window that narrows under an open panel lays it over the page, and the focus may be out there.
-  const docked = useRef(false);
-  useEffect(() => {
-    if (docked.current && open && floating && !slot?.contains(document.activeElement)) {
-      slot?.querySelector<HTMLElement>(".fui-side-panel-sheet")?.focus();
-    }
-    docked.current = open && !floating;
-  }, [open, floating, slot]);
-
+  const close = () => onOpenChange?.(false);
   // Where the focus came in from: the row of the list a person is on now, not the one that opened the panel ten rows ago.
   const origin = useRef<HTMLElement | null>(null);
+  const home = () => finalFocus?.current ?? origin.current;
+  const docked = useRef(false);
+  useEffect(() => {
+    // The dialog gives the focus back when it closes; docked there is no dialog. A panel that took the focus with it left it on the body.
+    if (docked.current && !open && document.activeElement === document.body) home()?.focus();
+    docked.current = open && !floating;
+  });
 
   return (
-    <CloseLabelContext.Provider value={closeLabel}>
+    <CloseContext.Provider value={{ label: closeLabel, close }}>
       <div
         ref={setSlot}
         className="fui-side-panel-slot"
@@ -105,31 +109,27 @@ export function SidePanel({
           if (relatedTarget instanceof HTMLElement && !currentTarget.contains(relatedTarget)) origin.current = relatedTarget;
         }}
       >
-        <Dialog
-          open={open}
-          modal={floating}
-          disablePointerDismissal={!floating}
-          onOpenChange={(next, details) => {
-            const { event, reason } = details;
-            // Docked, it stands beside the page: an Escape for the editor next to it, or one a field inside has used, is not its own.
-            const foreign = event.defaultPrevented || !slot?.contains(event.target as Node);
-            if (!floating && reason === "escape-key" && foreign) details.cancel();
-            else onOpenChange?.(next);
-          }}
-        >
-          <DialogPortal container={slot}>
+        <Dialog open={open && floating} onOpenChange={(next) => onOpenChange?.(next)}>
+          <DialogPortal container={slot} keepMounted={open}>
             {floating && <DialogOverlay />}
             <BaseDialog.Popup
-              initialFocus={floating ? undefined : false}
-              finalFocus={() => {
-                const { activeElement, body } = document;
-                return activeElement === body || slot?.contains(activeElement) ? (origin.current ?? true) : false;
-              }}
+              // A window that narrows or widens under the person who writes in it leaves the focus where it is.
+              initialFocus={() => !slot?.contains(document.activeElement)}
+              finalFocus={() => !open && (home() ?? true)}
               {...props}
-              role={floating ? "dialog" : "complementary"}
+              {...(!floating && { hidden: false, role: "complementary" })}
               data-slot="side-panel"
               data-side={side}
               className={classes(floating ? "fui-dialog fui-side-panel-sheet" : "fui-side-panel", className)}
+              onKeyDown={(event) => {
+                onKeyDown?.(event);
+                if (floating || !onOpenChange || event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
+                // One for a menu or a question opened from here comes through React, and is not the panel's.
+                if (!event.currentTarget.contains(event.target as Node)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                close();
+              }}
             >
               {resizable && !floating && (
                 <div
@@ -171,7 +171,7 @@ export function SidePanel({
           </DialogPortal>
         </Dialog>
       </div>
-    </CloseLabelContext.Provider>
+    </CloseContext.Provider>
   );
 }
 
@@ -189,13 +189,22 @@ export function SidePanelDescription({ className, ...props }: StyledProps<BaseDi
 }
 
 /** The X. */
-export function SidePanelClose({ label, className, ...props }: Partial<IconKeyProps>) {
-  const ofPanel = useContext(CloseLabelContext);
-  const labels = useLabels("sidePanel", LABELS, { close: label ?? ofPanel });
+export function SidePanelClose({ label, className, onClick, ...props }: Partial<IconKeyProps>) {
+  const panel = useContext(CloseContext);
+  const labels = useLabels("sidePanel", LABELS, { close: label ?? panel.label });
   return (
-    <DialogClose render={<IconKey {...props} label={labels.close} size="icon-sm" className={classes("fui-side-panel-close", className)} />}>
+    <IconKey
+      {...props}
+      label={labels.close}
+      size="icon-sm"
+      className={classes("fui-side-panel-close", className)}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) panel.close?.();
+      }}
+    >
       <X aria-hidden />
-    </DialogClose>
+    </IconKey>
   );
 }
 

@@ -352,10 +352,6 @@
       width: var(--fui-side-panel-width);
     }
   }
-  /* Docked, it stands in the order of the page, and the Tab key leaves it without the guards that a portal puts round it. */
-  .fui-side-panel-slot:has(> [data-base-ui-portal] > .fui-side-panel:focus-within) [data-base-ui-focus-guard] {
-    display: none;
-  }
   .fui-side-panel {
     position: relative;
     display: flex;

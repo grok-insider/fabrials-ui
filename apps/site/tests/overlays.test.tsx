@@ -4,7 +4,7 @@
 // Markup and CSS hooks are asserted in tests/unit/overlays.test.tsx (bun); this file needs a DOM, so it lives with the site's
 // jsdom suite and runs against the built package (bun run build first).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -256,6 +256,34 @@ describe("Dialog", () => {
     expect(bare.hasAttribute("aria-labelledby")).toBe(false);
     expect(within(bare).getByRole("separator", { name: "Resize the notes" })).toBeTruthy();
     expect(within(bare).getByRole("button", { name: "Close the notes" })).toBeTruthy();
+  });
+
+  it("a docked side panel in a dialog keeps its Escape to itself, and one from beside it closes the dialog", async () => {
+    const user = userEvent.setup();
+    function Panel() {
+      const [open, setOpen] = useState(true);
+      return (
+        <SidePanel open={open} onOpenChange={setOpen}>
+          <Input aria-label="In the panel" />
+        </SidePanel>
+      );
+    }
+    render(
+      <Dialog defaultOpen>
+        <Simple>
+          <Input aria-label="Beside it" />
+          <Panel />
+        </Simple>
+      </Dialog>,
+    );
+    const inside = await screen.findByLabelText("In the panel");
+    await user.click(screen.getByLabelText("Beside it"));
+    await user.click(inside);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByLabelText("In the panel")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByLabelText("Beside it"));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("carries size and padding as attributes", async () => {
