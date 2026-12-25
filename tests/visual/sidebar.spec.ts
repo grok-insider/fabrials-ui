@@ -83,7 +83,9 @@ test("in the open sidebar the product, the labels and the icons share one line, 
   const inside = await box(shape.locator(".fui-sidebar-menu-button > .fui-sidebar-menu-badge"));
   expect(floating.right).toBeCloseTo(inside.right, 1);
   expect(floating.height).toBe(inside.height);
-  expect((await box(shape.locator(".fui-status-dot"))).right).toBeCloseTo(inside.right, 1);
+  const state = await box(shape.locator(".fui-status-dot"));
+  expect(state.right).toBeCloseTo(inside.right, 1);
+  expect(state.cy).toBeCloseTo((await box(shape.locator(".fui-sidebar-menu-button").filter({ has: page.locator(".fui-status-dot") }))).cy, 1);
   // The product's name is on the line of the page's own bar.
   expect((await box(shape.locator(".fui-lockup"))).cy).toBeCloseTo((await box(shape.locator(".fui-sidebar-trigger"))).cy, 1);
 });
