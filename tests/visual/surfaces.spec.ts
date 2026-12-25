@@ -61,11 +61,12 @@ test("Tab skips a code panel that fits and stops on one that overflows, where th
 
 test("every scroll region follows the same rule: the table, the code block and the snippet", async ({ page }) => {
   await open(page);
-  const blocks = page.locator(".fui-code-block-body");
+  // A box is a region with a name only while it scrolls: a region with nothing to scroll is one more landmark to walk past.
+  const blocks = page.locator(".fui-code-block pre");
   await expect(blocks.nth(1)).toHaveAttribute("tabindex", "0");
   await expect(blocks.nth(0)).not.toHaveAttribute("tabindex");
-  // The code block keeps its role and its name either way; a table has its own name, and its plate is a region only to scroll it.
-  await expect(page.getByRole("region", { name: "fits.ts code" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "overflows.ts code" })).toHaveCount(2);
+  await expect(page.getByRole("region", { name: "fits.ts code" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Parcels that overflow table" })).toHaveAttribute("tabindex", "0");
   await expect(page.getByRole("region", { name: "Parcels that fit table" })).toHaveCount(0);
   await expect(page.getByRole("table", { name: "Parcels that fit" })).toBeVisible();
@@ -116,6 +117,23 @@ test("the close key sits in the corner and takes no room: the content starts whe
   expect(header.y - outer.y).toBeCloseTo(13, 0);
   const title = await box(popover.locator(".fui-popover-title"));
   expect(title.x + title.width).toBeLessThanOrEqual(key.x);
+});
+
+test("on a phone the close key is 44 px and still on the title's line, inside the edge with its focus ring", async ({ page }) => {
+  await open(page, { width: 390, height: 844 });
+  await page.getByRole("button", { name: "Parcel details" }).click();
+  const popover = page.getByRole("dialog", { name: "Shipping to Lisbon" });
+  const close = popover.getByRole("button", { name: "Close" });
+  await expect(close).toBeVisible();
+  const outer = await box(popover);
+  const key = await box(close);
+  const title = await box(popover.locator(".fui-popover-title"));
+  expect(key.height).toBeCloseTo(44, 0);
+  expect(Math.abs(key.y + key.height / 2 - (title.y + title.height / 2))).toBeLessThanOrEqual(1);
+  expect(title.x + title.width).toBeLessThanOrEqual(key.x);
+  expect(key.y).toBeGreaterThanOrEqual(outer.y);
+  expect(key.x + key.width).toBeLessThanOrEqual(outer.x + outer.width);
+  expect(await close.evaluate((node) => parseFloat(getComputedStyle(node).outlineOffset))).toBeLessThan(0);
 });
 
 test("right to left, the close key is in the other corner", async ({ page }) => {

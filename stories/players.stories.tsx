@@ -20,6 +20,12 @@ const CHIME = new URL("./assets/chime.webm", import.meta.url).href;
 const POSTER = scene({ width: 640, height: 360, sky: ["#0d1b2e", "#3d6e9c"], ground: "#0a1320", sun: "#e9d8a6", label: "Harbour, 0:06" });
 const LOOP_POSTER = scene({ width: 320, height: 180, sky: ["#2a1b26", "#9c6f86"], ground: "#170e14", sun: "#f4d8c4", label: "" });
 
+const ENGLISH = [{ src: CAPTIONS, srcLang: "en", label: "English" }];
+const ARABIC = {
+  openFile: "افتح الملف",
+  problems: { network: "انقطع التنزيل.", decode: "لا يستطيع هذا المتصفح فك ترميز الملف.", source: "الملف مفقود، أو لا يستطيع هذا المتصفح تشغيل صيغته.", other: "تعذر تشغيل الملف." },
+};
+
 function VideoPage() {
   const [index, setIndex] = useState<number | null>(null);
   const items: ViewerItem[] = [
@@ -30,16 +36,16 @@ function VideoPage() {
   return (
     <Page
       title="Video"
-      description="Our controls over the browser's video: a seek bar that shows what is loaded, the clock, volume, speed, captions and full screen. Space or K, J and L, the arrows, M, F and C work while it has focus; the bar rests while it plays."
+      description="Our controls over the browser's video. At first there is the picture and one key; then a plate at its foot, which rests while the video plays. Space or K, J and L, the arrows, M, F and C work wherever the focus is in it."
     >
       <Block title="A video with captions">
         <Frame width={720}>
-          <VideoPlayer src={HARBOUR} poster={POSTER} label="The harbour at dusk" width={640} height={360} tracks={[{ src: CAPTIONS, srcLang: "en", label: "English" }]} />
+          <VideoPlayer src={HARBOUR} poster={POSTER} label="The harbour at dusk" width={640} height={360} tracks={ENGLISH} />
         </Frame>
       </Block>
       <Block
         title="Narrow, and a file that does not play"
-        description="Below 36 rem the seek bar and the clock take the top row and the keys go under them; before the first play only the play key shows. A failed file says why and offers the file itself."
+        description="Below 36 rem the line of time and the clock go over the keys. A failed file says why and offers the file itself."
       >
         <div className="catalogue-row" style={{ alignItems: "start" }}>
           <Frame width={320}>
@@ -49,6 +55,11 @@ function VideoPage() {
             <VideoPlayer src="/does-not-exist.webm" label="A missing video" width={640} height={360} />
           </Frame>
         </div>
+      </Block>
+      <Block title="Right to left" description="Time runs to the right in every language, as in the browsers' own players.">
+        <Frame width={720} dir="rtl">
+          <VideoPlayer src={HARBOUR} poster={POSTER} label="الميناء عند الغروب" width={640} height={360} tracks={ENGLISH} />
+        </Frame>
       </Block>
       <Block title="In the viewer" description="A video item opens in the player; its keys win while it has focus, the viewer's arrows still move between items.">
         <Frame width={560}>
@@ -73,13 +84,27 @@ function SoundAndAnimationPage() {
       title="Sound and animation"
       description="A recording in one row, and animations that move only while on screen, with the tab in front and motion allowed, with a pause button that always works."
     >
-      <Block title="Audio">
-        <Frame width={520}>
+      <Block title="Audio" description="No frame of its own. Its title, its key and what went wrong begin on one line.">
+        <Frame width={560}>
           <div className="catalogue-stack">
-            <AudioPlayer src={CHIME} label="Three-note chime" title="Three-note chime · 0:05" />
+            <AudioPlayer src={CHIME} label="Three-note chime" title="Three-note chime" />
+            <AudioPlayer src={CHIME} label="The same, with no title" />
             <AudioPlayer src="/does-not-exist.webm" label="A missing recording" title="Voice note" />
           </div>
         </Frame>
+      </Block>
+      <Block title="Narrow, and right to left">
+        <div className="catalogue-row" style={{ alignItems: "start" }}>
+          <Frame width={280}>
+            <AudioPlayer src={CHIME} label="A chime in a side panel" title="A chime in a side panel" />
+          </Frame>
+          <Frame width={420} dir="rtl">
+            <div className="catalogue-stack">
+              <AudioPlayer src={CHIME} label="ثلاث نغمات" title="ثلاث نغمات" />
+              <AudioPlayer src="/does-not-exist.webm" label="تسجيل مفقود" title="رسالة صوتية" labels={ARABIC} />
+            </div>
+          </Frame>
+        </div>
       </Block>
       <Block title="Animations" description="Under reduced motion they start still; pressing play keeps one moving until it leaves the screen.">
         <div className="catalogue-grid">

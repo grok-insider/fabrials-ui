@@ -38,6 +38,7 @@ test("the modules of the pure helpers and the hook-free components carry no dire
     "theme.ts",
     "language-marks.ts",
     "media-logic.ts",
+    "zoom-logic.ts",
     "card.tsx",
     "alert.tsx",
     "separator.tsx",

@@ -136,7 +136,7 @@ test("what follows the reading direction is written from the inline start", () =
 test("code and mathematics stay left to right; marks and arrows that draw a direction turn with the page", () => {
   const inline = declared(styles, '.fui-markdown :is([data-streamdown="inline-code"], :not(pre) > code)');
   assert.deepEqual([inline.direction, inline["unicode-bidi"]], ["ltr", "isolate"]);
-  assert.equal(declared(styles, ':is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"])').direction, "ltr");
+  assert.equal(declared(styles, '.fui-markdown [data-streamdown="code-block-body"]').direction, "ltr");
   assert.deepEqual(declared(styles, ".fui-markdown :is(.katex, .katex-display)"), { direction: "ltr", "unicode-bidi": "isolate" });
   const turned = (selector: string) => declared(styles, selector);
   assert.deepEqual(turned('.fui-agent-mark[data-variant="wave"]:dir(rtl)'), { scale: "-1 1" });
@@ -182,12 +182,12 @@ test("in forced colors a pressed or active piece is never a Highlight fill behin
 
 test("on paper a conversation has no actions and no bubble, a message keeps to one page and code wraps", () => {
   const paper = (selector: string) => declared(styles, selector, "@media print");
-  for (const keys of [".fui-message-actions", ':is(.fui-code-block-actions, .fui-markdown [data-streamdown="code-block-actions"])']) assert.deepEqual(paper(keys), { display: "none" }, keys);
+  for (const keys of [".fui-message-actions", '.fui-markdown [data-streamdown="code-block-actions"]']) assert.deepEqual(paper(keys), { display: "none" }, keys);
   assert.equal(paper(".fui-chat-message")["break-inside"], "avoid");
   assert.deepEqual(paper('.fui-chat-message[data-role="user"] > .fui-chat-message-body'), { padding: "0", background: "none" });
-  assert.deepEqual(paper(".fui-code-block .fui-code-line"), { "overflow-wrap": "anywhere", "white-space": "pre-wrap" });
-  assert.equal(paper(':is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"]) pre').width, "auto");
-  assert.equal(paper(':is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"], .fui-markdown > pre)').overflow, "visible");
+  for (const line of ['.fui-markdown [data-streamdown="code-block-body"] code > span', ".fui-markdown pre"])
+    assert.deepEqual({ ...paper(line), overflow: undefined }, { "overflow-wrap": "anywhere", "white-space": "pre-wrap", overflow: undefined }, line);
+  assert.equal(paper('.fui-markdown [data-streamdown="code-block-body"]').overflow, "visible");
 });
 
 test("the message actions brighten under the pointer only where there is one", () => {

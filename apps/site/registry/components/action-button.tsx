@@ -1,8 +1,9 @@
 "use client";
 import { useRef, useState, type ReactNode } from "react";
-import { Loader2 } from "lucide-react";
-import { Button } from "@fabrials/ui";
+import { Alert, AlertDescription, Button } from "@fabrials/ui";
 import { errorMessage } from "@/registry/mcp/types";
+
+/** A key that runs one thing at a time, shows it at work and says under itself what went wrong. */
 export function ActionButton({
   action,
   children,
@@ -16,10 +17,10 @@ export function ActionButton({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   return (
-    <div className="space-y-2">
+    <div className="grid justify-items-start gap-2">
       <Button
-        disabled={disabled || pending}
-        aria-busy={pending}
+        disabled={disabled}
+        loading={pending}
         onClick={async () => {
           if (busy.current) return;
           busy.current = true;
@@ -27,23 +28,20 @@ export function ActionButton({
           setError("");
           try {
             await action();
-          } catch (e) {
-            setError(errorMessage(e));
+          } catch (failure) {
+            setError(errorMessage(failure));
           } finally {
             setPending(false);
             busy.current = false;
           }
         }}
       >
-        {pending && (
-          <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
-        )}
         {children}
       </Button>
       {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
+        <Alert tone="danger">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
     </div>
   );

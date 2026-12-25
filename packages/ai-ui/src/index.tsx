@@ -1,6 +1,7 @@
 export { ProviderIcon, providerBrand } from "./provider-icon";
 export {
   ProviderCard,
+  ProviderReadings,
   BalanceCard,
   ResetInventory,
   ObservationStatus,

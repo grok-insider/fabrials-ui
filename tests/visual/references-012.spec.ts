@@ -1,5 +1,5 @@
-// The references of the stories that no other spec photographs: the chat benches, the generic patterns, the effects gallery, the
-// notices, the motion vocabulary and the bench of parts. The clock is fixed, so a time printed beside a label reads the same every day.
+// The references of the stories that no other spec photographs: the chat benches, the generic patterns, the notices, the motion
+// vocabulary and the bench of parts. The clock is fixed, so a time printed beside a label reads the same every day.
 import { references } from "./references";
 
 const stories: { id: string; slug: string; ready?: string }[] = [
@@ -18,7 +18,6 @@ const stories: { id: string; slug: string; ready?: string }[] = [
   { id: "patterns-generic--recency-groups", slug: "patterns-recency-groups" },
   { id: "patterns-generic--recency-groups-empty", slug: "patterns-recency-groups-empty" },
   { id: "patterns-generic--file-thumbnails", slug: "patterns-file-thumbnails" },
-  { id: "foundations-effects--gallery", slug: "effects-gallery" },
   { id: "tests-toast--notices", slug: "toast-notices", ready: ".fui-toast" },
   { id: "tests-toast--notices-rtl", slug: "toast-notices-rtl", ready: ".fui-toast" },
   { id: "tests-toast--kinds", slug: "toast-kinds", ready: ".fui-toast" },

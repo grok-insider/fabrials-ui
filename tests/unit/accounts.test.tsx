@@ -17,6 +17,7 @@ import {
   PrivateHistoryView,
   ProviderCard,
   ProviderIcon,
+  ProviderReadings,
   ResetInventory,
   RoutingExplanation,
   RoutingPolicyForm,
@@ -115,6 +116,17 @@ test("a count chooses its form in the language it is told, English when it is no
 // ---------------------------------------------------------------- what the pieces say
 
 const CASE = (id: string) => accountsCases.find((item) => item.id === id)!.element;
+
+test("the readings of a provider go into a card of the host as the provider's own card has them", () => {
+  // The ids that React makes up depend on the place in the tree.
+  const html = (element: ReactElement) => renderToStaticMarkup(element).replace(/_R_\w*_/g, "");
+  const given = { labels: { noLimit: "No limit given" }, provider: { ...GROK_PROVIDER, resetInventory: RESET_CREDITS }, ...UTC };
+  const alone = html(<ProviderReadings {...given} />);
+  assert.ok(html(<ProviderCard {...given} />).includes(alone));
+  assert.match(alone, /^<div class="fb-readings"><div class="fb-limit">/);
+  assert.doesNotMatch(alone, /fui-card|<h\d|Grok/);
+  assert.match(html(<ProviderReadings className="host" id="work" provider={GROK_PROVIDER} />), /^<div id="work" class="fb-readings host">/);
+});
 
 test("a heading level a host asks for is the one it gets, and the headings inside follow it", () => {
   const html = (element: ReactElement) => renderToStaticMarkup(element);

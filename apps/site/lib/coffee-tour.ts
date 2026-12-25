@@ -19,24 +19,3 @@ export function tourSnapshot(seconds: number) {
     review: seconds >= tourCues.review && seconds < tourCues.outro,
   };
 }
-export function tourChapter(seconds: number) {
-  if (seconds < at(1)) return "One task. One shared interface.";
-  if (seconds < at(2)) return "Start with your requirements";
-  if (seconds < at(3)) return "See the evidence behind a recommendation";
-  if (seconds < at(4)) return "Build your selection";
-  if (seconds < at(5)) return "Review and make the final decision";
-  return "Your turn — take control of the same interface";
-}
-export function tourTarget(seconds: number) {
-  if (seconds >= tourCues.review - 1 && seconds < tourCues.outro)
-    return "review";
-  if (seconds >= tourCues.remove - 1 && seconds < tourCues.remove + 2)
-    return "filter";
-  if (seconds >= tourCues.filter - 1 && seconds < tourCues.filter + 2)
-    return "filter";
-  if (seconds >= tourCues.choose - 1 && seconds < tourCues.choose + 1)
-    return "choose";
-  if (seconds >= tourCues.compare - 1 && seconds < tourCues.compare + 3)
-    return "compare";
-  return "";
-}

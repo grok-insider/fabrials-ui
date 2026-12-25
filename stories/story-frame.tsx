@@ -27,6 +27,7 @@ export function Frame({ width, dir, children }: { width?: number; dir?: "rtl"; c
         border: "1px solid var(--border)",
         borderRadius: "var(--fui-radius-lg)",
         background: "var(--card)",
+        ["--fui-code" as string]: "var(--fui-surface-inset)",
         padding: "var(--fui-space-3)",
       }}
     >

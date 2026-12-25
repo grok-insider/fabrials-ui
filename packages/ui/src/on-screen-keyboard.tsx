@@ -1,5 +1,4 @@
 "use client";
-// Origin: Radiant's Arabic on-screen keyboard and the duty toggle of its text field (the behaviour only). 0.12.
 
 import {
   useCallback,
@@ -16,10 +15,12 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Delete, CornerDownLeft } from "lucide-react";
+import { ArrowBigUp, CornerDownLeft, Delete } from "lucide-react";
 import { backspaceAtCaret, insertAtCaret, type CaretEdit } from "./caret";
 import { neighbourKey, type KeyBox, type KeyDirection } from "./key-nav";
-import { classes } from "./shared";
+import { useLabels } from "./labels";
+import { classes, setNativeValue } from "./shared";
+import { useOwnRef } from "./use-own-ref";
 
 type Editable = HTMLInputElement | HTMLTextAreaElement;
 
@@ -36,32 +37,44 @@ export type OnScreenKey = {
   label?: ReactNode;
   /** What a screen reader says ("shadda", "Arabic comma"). The value when not given. */
   name?: string;
-  /** How many key widths it takes (1 by default; a space bar takes 4 or more). */
+  /** How many key widths it takes. Default 1. A space bar also takes what is left of its row. */
   width?: number;
   kind?: OnScreenKeyKind;
-  /** The language of the glyph, for a screen reader's voice. */
+  /** The language of its character, for the font and for a screen reader's voice. A `name` is in the language of the page. */
   lang?: string;
   /** A stable identity, for a layout that changes. */
   id?: string;
 };
 
 export type OnScreenKeyboardLabels = {
-  /** The words of the keys that are not characters. */
-  backspace?: string;
-  space?: string;
-  enter?: string;
+  /** The names of the keys that are not characters. */
+  backspace: string;
+  space: string;
+  enter: string;
+  shift: string;
   /** The line a screen reader hears when it arrives on the keyboard. Leave it empty for none. */
-  usage?: string;
+  usage: string;
 };
 
-const defaultLabels = {
+const LABELS: OnScreenKeyboardLabels = {
   backspace: "Backspace",
   space: "Space",
   enter: "Enter",
+  shift: "Shift",
   usage: "Use the arrow keys to move between the keys, and Enter or Space to type the one you are on.",
 };
 
-export type OnScreenKeyboardProps = Omit<ComponentProps<"div">, "children" | "onKeyDown" | "onFocus"> & {
+/** The glyph of a key that is not a character. The two that point follow the direction of the layout. */
+const GLYPHS: Partial<Record<OnScreenKeyKind, ReactNode>> = {
+  backspace: <Delete aria-hidden className="fui-keyboard-key-pointer" />,
+  enter: <CornerDownLeft aria-hidden className="fui-keyboard-key-pointer" />,
+  shift: <ArrowBigUp aria-hidden />,
+};
+
+export type OnScreenKeyboardProps = Omit<
+  ComponentProps<"div">,
+  "children" | "onKeyDown" | "onFocus" | "onContextMenu" | "onMouseDown" | "onPointerDown"
+> & {
   /** The rows of the layout, in reading order: the first key of a row is at the start of the line. */
   rows: OnScreenKey[][];
   /** The field the keys type into: the caret stays where it was, and the value arrives at React. */
@@ -72,31 +85,23 @@ export type OnScreenKeyboardProps = Omit<ComponentProps<"div">, "children" | "on
   dir?: "ltr" | "rtl";
   /** The keyboard's name ("Arabic keyboard"). */
   label?: string;
-  labels?: OnScreenKeyboardLabels;
+  /** A `LabelsProvider` sets them for every one (scope `onScreenKeyboard`). */
+  labels?: Partial<OnScreenKeyboardLabels>;
   disabled?: boolean;
 };
 
 const HOLD_DELAY_MS = 450;
 const HOLD_REPEAT_MS = 55;
 
-/** Writes a value React did not: the native setter, then the event React listens for. */
-function writeValue(node: Editable, value: string) {
-  const prototype = node instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-  const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
-  if (setter) setter.call(node, value);
-  else node.value = value;
-  node.dispatchEvent(new Event("input", { bubbles: true }));
-}
-
 function editField(node: Editable, change: (value: string, start: number | null, end: number | null) => CaretEdit) {
   const next = change(node.value, node.selectionStart, node.selectionEnd);
-  if (next.value !== node.value) writeValue(node, next.value);
+  if (next.value !== node.value) setNativeValue(node, next.value);
   // The controlled value lands on React's next commit: the caret goes back after it.
   requestAnimationFrame(() => {
     try {
       node.setSelectionRange(next.caret, next.caret);
     } catch {
-      // The field went away between the key and the frame.
+      // A field of a type that has no selection, such as an email: its caret is the browser's.
     }
   });
 }
@@ -122,11 +127,14 @@ export function OnScreenKeyboard({
   labels,
   disabled = false,
   className,
+  style,
+  ref,
   ...props
 }: OnScreenKeyboardProps) {
-  const words = { ...defaultLabels, ...labels };
+  const words = useLabels("onScreenKeyboard", LABELS, labels);
   const usageId = useId();
-  const root = useRef<HTMLDivElement>(null);
+  const [root, attach] = useOwnRef(ref);
+  const columns = Math.max(1, ...rows.map((row) => row.reduce((widths, key) => widths + (key.width ?? 1), 0)));
   const [active, setActive] = useState(0);
   let cursor = 0;
   const keys = rows.map((row, rowIndex) => row.map((key, column) => ({ key, row: rowIndex, column, index: cursor++ })));
@@ -149,22 +157,19 @@ export function OnScreenKeyboard({
     if (disabled) stopHold();
   }, [disabled, stopHold]);
 
-  const press = useCallback(
-    (index: number) => {
-      const { keys: list, onKey: callback, target: field } = latest.current;
-      const entry = list.flat().find((item) => item.index === index);
-      if (!entry) return;
-      const { key } = entry;
-      callback?.(key, { row: entry.row, column: entry.column });
-      const kind = key.kind ?? "char";
-      if (kind === "shift" || kind === "custom") return;
-      const node = field?.current;
-      if (!node) return;
-      if (kind === "backspace") editField(node, backspaceAtCaret);
-      else editField(node, (value, start, end) => insertAtCaret(value, start, end, keyText(key)));
-    },
-    [],
-  );
+  const press = (index: number) => {
+    const { keys: list, onKey: callback, target: field } = latest.current;
+    const entry = list.flat().find((item) => item.index === index);
+    if (!entry) return;
+    const { key } = entry;
+    callback?.(key, { row: entry.row, column: entry.column });
+    const kind = key.kind ?? "char";
+    if (kind === "shift" || kind === "custom") return;
+    const node = field?.current;
+    if (!node) return;
+    if (kind === "backspace") editField(node, backspaceAtCaret);
+    else editField(node, (value, start, end) => insertAtCaret(value, start, end, keyText(key)));
+  };
 
   const startHold = (event: PointerEvent<HTMLButtonElement>) => {
     if (disabled || (event.pointerType === "mouse" && event.button !== 0)) return;
@@ -219,7 +224,7 @@ export function OnScreenKeyboard({
 
   return (
     <div
-      ref={root}
+      ref={attach}
       role="toolbar"
       aria-label={label}
       aria-describedby={words.usage ? usageId : undefined}
@@ -227,6 +232,7 @@ export function OnScreenKeyboard({
       data-disabled={disabled || undefined}
       dir={dir}
       className={classes("fui-keyboard", className)}
+      style={{ "--fui-keyboard-columns": columns, ...style } as CSSProperties}
       {...props}
       onContextMenu={(event) => event.preventDefault()}
       onFocus={(event) => {
@@ -243,17 +249,10 @@ export function OnScreenKeyboard({
         </p>
       ) : null}
       {keys.map((row, rowIndex) => (
-        <div className="fui-keyboard-row" data-row={rowIndex} key={rowIndex}>
+        <div className="fui-keyboard-row" key={rowIndex}>
           {row.map(({ key, column, index }) => {
             const kind = key.kind ?? "char";
-            const spoken =
-              key.name ??
-              (kind === "backspace" ? words.backspace : kind === "space" ? words.space : kind === "enter" ? words.enter : undefined) ??
-              (typeof key.label === "string" ? key.label : undefined) ??
-              key.value;
-            const shown =
-              key.label ??
-              (kind === "backspace" ? <Delete aria-hidden size={18} /> : kind === "enter" ? <CornerDownLeft aria-hidden size={18} /> : key.value);
+            const name = key.name ?? (kind === "char" || kind === "custom" ? undefined : words[kind]);
             return (
               <button
                 key={key.id ?? `${rowIndex}:${column}`}
@@ -261,7 +260,8 @@ export function OnScreenKeyboard({
                 data-key-index={index}
                 data-kind={kind}
                 data-slot="on-screen-key"
-                aria-label={spoken}
+                aria-label={name ?? (typeof key.label === "string" ? key.label : key.value)}
+                lang={name === undefined ? key.lang : undefined}
                 disabled={disabled}
                 tabIndex={index === current ? 0 : -1}
                 className="fui-keyboard-key"
@@ -273,7 +273,7 @@ export function OnScreenKeyboard({
                 onPointerUp={kind === "backspace" ? stopHold : undefined}
               >
                 <span aria-hidden className="fui-keyboard-key-glyph" dir={dir} lang={key.lang}>
-                  {shown}
+                  {key.label ?? GLYPHS[kind] ?? key.value}
                 </span>
               </button>
             );

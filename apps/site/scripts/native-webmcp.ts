@@ -64,11 +64,11 @@ try {
     ).some((t) => t.name === "set_coffee_filter"),
   );
   await execute("set_coffee_filter", { included: true });
-  await page.getByText("€1,314", { exact: true }).waitFor();
-  await page.getByRole("button", { name: /Filter added/ }).click();
-  assert.equal(await page.getByText("€1,314", { exact: true }).count(), 0);
+  await page.getByText("Total €1,314", { exact: true }).waitFor();
+  await page.getByRole("checkbox", { name: /Water filter/ }).click();
+  await page.getByText("Total €1,290", { exact: true }).waitFor();
   await execute("review_coffee_cart", {});
-  await page.getByRole("dialog").waitFor();
+  await page.getByRole("alertdialog").waitFor();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await execute("set_coffee_cart", { productId: "" });
   await page.waitForFunction(
@@ -87,13 +87,13 @@ try {
   await page
     .locator("main")
     .getByRole("status")
-    .filter({ hasText: "1 quiet stays" })
+    .filter({ hasText: "Canal House is the cheapest that fits" })
     .waitFor();
   await execute("shortlist_stay", { id: "canal" });
   await page
     .locator("main")
     .getByRole("status")
-    .filter({ hasText: "Canal House" })
+    .filter({ hasText: "On your list: Canal House." })
     .waitFor();
   await page.goto(`${origin}/playground/support`);
   await execute("filter_support_queue", { priority: "High" });
@@ -102,25 +102,26 @@ try {
     0,
   );
   await execute("prepare_ticket_resolution", { id: "SUP-104" });
-  await page.getByRole("dialog").waitFor();
+  await page.getByRole("alertdialog").waitFor();
   await page
+    .getByRole("alertdialog")
     .getByRole("button", { name: "Resolve ticket", exact: true })
     .click();
   await page
     .locator("main")
     .getByRole("status")
-    .filter({ hasText: "1 resolved" })
+    .filter({ hasText: "1 of 3 resolved" })
     .waitFor();
   await page.goto(`${origin}/playground/onboarding`);
   await execute("prepare_workspace", { name: "Field ops", size: "11–50" });
   await page
     .locator("main")
-    .getByRole("button", { name: "Complete", exact: true })
+    .getByRole("button", { name: "Create workspace", exact: true })
     .click();
   await page
     .locator("main")
     .getByRole("status")
-    .filter({ hasText: "11–50" })
+    .filter({ hasText: "Field ops is ready" })
     .waitFor();
   console.log(
     "Native travel, support review and workspace preparation passed.",
@@ -141,14 +142,14 @@ try {
     if (!filter) throw new Error("Native registration missing.");
     const result = await context.executeTool(
       filter,
-      JSON.stringify({ query: "", category: "Browser" }),
+      JSON.stringify({ category: "Data" }),
     );
     return { names: tools.map((t) => t.name), result };
   });
   await page.waitForFunction(
-    () => document.querySelectorAll("main tbody tr").length === 2,
+    () => document.querySelectorAll("main tbody tr").length === 3,
   );
-  assert.equal(await page.locator("main tbody tr").count(), 2);
+  assert.equal(await page.locator("main tbody tr").count(), 3);
   await page.getByRole("link", { name: "Documentation", exact: true }).click();
   await page
     .getByRole("heading", { name: "Introduction", exact: true })
@@ -199,18 +200,18 @@ try {
       (t) => t.name === "find_project",
     )!;
     (window as unknown as { nativeCall: Promise<unknown> }).nativeCall =
-      context.executeTool(tool, JSON.stringify({ query: "WebMCP" }));
+      context.executeTool(tool, JSON.stringify({ query: "Tide" }));
   });
   await page.waitForFunction(
     () =>
       (document.querySelector("input[name=query]") as HTMLInputElement)
-        ?.value === "WebMCP",
+        ?.value === "Tide",
   );
   await page.getByRole("button", { name: "Find project", exact: true }).click();
   const formResult = await page.evaluate(
     () => (window as unknown as { nativeCall: Promise<unknown> }).nativeCall,
   );
-  assert.ok(JSON.stringify(formResult).includes("WebMCP"));
+  assert.ok(JSON.stringify(formResult).includes("Tide alerts"));
   console.log(
     JSON.stringify(
       {

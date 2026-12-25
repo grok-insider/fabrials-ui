@@ -74,6 +74,7 @@ export function DropdownMenuShortcut({ className, ...props }: ComponentProps<"sp
   return <span aria-hidden className={classes("fui-menu-shortcut", className)} {...props} />;
 }
 
+/** The name of a group. It stands in a `DropdownMenuGroup` or a `DropdownMenuRadioGroup`: outside one the menu throws when it opens. */
 export function DropdownMenuLabel({ className, ...props }: StyledProps<BaseMenu.GroupLabel.Props>) {
   return <BaseMenu.GroupLabel className={classes("fui-menu-label", className)} {...props} />;
 }

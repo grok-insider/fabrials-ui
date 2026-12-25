@@ -329,6 +329,60 @@ h3.docs-heading {
   border-inline-start: 2px solid var(--fui-separator);
 }
 
+/* The files a command creates. A folder starts with its chevron, and a file leaves that place empty. */
+.docs-files {
+  padding: var(--fui-space-2);
+  border-radius: var(--fui-radius-plate);
+  background: var(--card);
+}
+.docs-files ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-files details > ul {
+  padding-inline-start: 1.25rem;
+}
+.docs-files :is(summary, li > span) {
+  display: flex;
+  align-items: center;
+  gap: var(--fui-space-1-5);
+  min-block-size: 1.875rem;
+  padding-inline: var(--fui-space-2);
+  border-radius: var(--fui-radius-sm);
+}
+.docs-files li > span {
+  padding-inline-start: calc(var(--fui-space-2) + 0.875rem + var(--fui-space-1-5));
+}
+.docs-files svg {
+  flex: none;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+.docs-files details[open] > summary > :first-child {
+  rotate: 90deg;
+}
+.docs-files code {
+  font-family: var(--fui-font-mono);
+  font-size: var(--fui-text-control);
+}
+.docs-files small {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+  font-size: var(--fui-text-xs);
+}
+@media (hover: hover) {
+  .docs-files summary:hover {
+    background: var(--fui-fill);
+  }
+}
+@media (pointer: coarse) {
+  .docs-files summary {
+    min-block-size: 2.75rem;
+  }
+}
+
 /* The index of components: miniatures on the page, ruled apart. Each draws its own lines, so a row that is not full ends in nothing. */
 .docs-main > .docs-index-search {
   max-inline-size: 24rem;
@@ -610,6 +664,7 @@ h3.docs-heading {
   padding: var(--fui-space-5);
   border-radius: var(--fui-radius-plate);
   background: var(--card);
+  --fui-code: var(--fui-surface-inset);
 }
 .webmcp-setup,
 .webmcp-setup ol {

@@ -132,8 +132,8 @@ test("with a zone LocalTime is deterministic: rendered at once, visible, titled 
   assert.match(renderToStaticMarkup(<LocalTime value={sent} format="message" now={now} timeZone="UTC" locale="en-GB" />), />07:31</);
 });
 
-test("a local time keeps its digits in columns and on one line", () => {
-  assert.deepEqual(declared(styles, ".fui-local-time"), { "font-variant-numeric": "tabular-nums", "white-space": "nowrap" });
+test("a local time keeps its digits in columns, on one line, and in the order its own language reads", () => {
+  assert.deepEqual(declared(styles, ".fui-local-time"), { "font-variant-numeric": "tabular-nums", "white-space": "nowrap", "unicode-bidi": "plaintext" });
 });
 
 test("useHydrated is false on the server", () => {
@@ -570,7 +570,7 @@ test("the export module has no directive, reads no network and is a subpath of i
 test("the pure modules carry no client directive, and the ones with hooks do (the build marks a module by its source)", () => {
   for (const file of ["format.ts", "hotkeys.ts", "export.ts", "resolve-color.ts", "bidi.ts", "foreign-text.tsx"])
     assert.doesNotMatch(source(file), /^"use client"/, file);
-  for (const file of ["use-hotkeys.ts", "use-hydrated.ts", "local-time.tsx", "use-element-size.ts", "error-boundary.tsx", "use-resolved-tokens.ts", "announcer.tsx"])
+  for (const file of ["use-hotkeys.ts", "device.ts", "local-time.tsx", "use-element-size.ts", "error-boundary.tsx", "use-resolved-tokens.ts", "announcer.tsx"])
     assert.match(source(file), /^"use client";/, file);
 });
 
