@@ -56,16 +56,15 @@ import {
   RESET_CREDITS,
   SYNCHRONIZED,
 } from "../../stories/accounts-fixtures";
-import { aiStyles, family, styleRules } from "./read-styles";
+import { family, styleRules } from "./read-styles";
 
 // The markup of every piece in its states, frozen byte for byte, so that a change to one is seen in the diff of a file. The
-// files under __baselines__/accounts are written from what is rendered, in UTC, when a change is meant.
+// files under __baselines__/accounts are written from what is rendered when a change is meant, and are the same in every zone.
 const directory = new URL("./__baselines__/accounts/", import.meta.url);
 /** A clock and a zone, for what is written with them. */
 const UTC = { now: NOW, timeZone: "UTC" } as const;
 
 test("every piece of the family renders what its file under __baselines__ holds", () => {
-  assert.equal(Intl.DateTimeFormat().resolvedOptions().timeZone, "UTC", "the baselines were written in UTC");
   const drifted: string[] = [];
   for (const item of accountsCases) {
     const expected = readFileSync(new URL(`${item.id}.html`, directory), "utf8").replace(/\n$/, "");
@@ -394,16 +393,16 @@ test("a provider's mark is as large as it is asked to be, or as the host's style
   assert.deepEqual([...new Set(painted)].sort(), ["block-size", "display", "flex", "inline-size"]);
 });
 
-test("the accounts rules are logical, and the dead ones are gone", () => {
-  const styles = aiStyles();
-  // The whole family file: every rule in it is of the accounts and usage pieces.
+test("the accounts rules are logical, take their colours from the tokens, and each has a piece that uses it", () => {
   const accounts = family("ai-ui", "accounts");
   const lines = styleRules(accounts).flatMap((rule) => rule.declarations.map((declaration) => declaration.join(": ")));
-  // A media query has no logical form: the breakpoints keep their own, and nothing else stays physical.
   assert.deepEqual(lines.filter((line) => /^(((margin|padding)-)?(left|right)|(max|min)-(width|height)|border-top):|^text-align: (left|right)/.test(line)), []);
-  for (const dead of [".fb-empty", ".fb-table-scroll", ".fb-source-selection"])
-    assert.equal(styles.includes(dead), false, `${dead} is still declared`);
   assert.doesNotMatch(accounts, /#[0-9a-fA-F]{3,8}\b|rgba?\(|oklch\(/);
+  const directory = new URL("../../packages/ai-ui/src/", import.meta.url);
+  const sources = readdirSync(directory).filter((file) => file.endsWith(".tsx")).map((file) => readFileSync(new URL(file, directory), "utf8")).join("\n");
+  const unused = new Set(accounts.match(/fb-[a-z-]+/g)!.filter((name) => !new RegExp(`${name}(?![a-z-])`).test(sources)));
+  // ai-relay writes this one in its own forms, with `.fb-form` and `.fb-muted`.
+  assert.deepEqual([...unused], ["fb-error"]);
 });
 
 // ---------------------------------------------------------------- helpers
