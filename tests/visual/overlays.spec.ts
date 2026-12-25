@@ -471,6 +471,110 @@ test("a drawer under a header: Tab goes from the trigger into the drawer; Escape
   await expect(trigger).toBeFocused();
 });
 
+// ------------------------------------------------------------- Side panel
+
+const panel = (page: Page) => page.locator('[data-slot="side-panel"]');
+
+test("side panel: one panel at every width, so a draft, its selection, the focus and the host's attributes outlive the sheet", async ({ page }) => {
+  await open(page, "tests-overlays--side-panels", 1100, 900);
+  await expect(panel(page)).toHaveAttribute("role", "complementary");
+  const note = panel(page).getByLabel("Note");
+  await note.fill("Half a note");
+  await note.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(2, 5));
+  for (const [width, role] of [[700, "dialog"], [390, "dialog"], [1100, "complementary"]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(panel(page)).toHaveAttribute("role", role);
+    await expect(panel(page)).toHaveAccessibleName("Harbour lab");
+    await expect(panel(page)).toHaveAttribute("id", "contact");
+    await expect(panel(page)).toHaveAttribute("data-testid", "contact");
+    await expect(note).toHaveValue("Half a note");
+    await expect(note).toBeFocused();
+    expect(await note.evaluate((field: HTMLTextAreaElement) => [field.selectionStart, field.selectionEnd])).toEqual([2, 5]);
+    // Beside the page the page stays in use; over it, it does not.
+    await expect(page.locator(".fui-backdrop")).toHaveCount(role === "dialog" ? 1 : 0);
+  }
+});
+
+test("side panel: docked it takes no focus and hears only its own Escape; it gives the focus back to where it came in from", async ({ page }) => {
+  await open(page, "tests-overlays--side-panels", 1100, 900);
+  const opener = page.getByRole("button", { name: "Details" });
+  const reply = page.getByLabel("Reply");
+  await panel(page).getByRole("button", { name: "Close panel" }).click();
+  await expect(panel(page)).toHaveCount(0);
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel(page)).toBeVisible();
+  await expect(opener).toBeFocused();
+  await reply.fill("Dear all");
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toBeVisible();
+  // The Tab key goes through it in the order of the page, with no stop of the portal's own on the way in or out.
+  for (const name of ["Resize panel", "Close panel"]) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(name);
+  }
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  await expect(reply).toBeFocused();
+
+  await opener.click();
+  await panel(page).getByRole("button", { name: "Save note" }).focus();
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement === document.body || !document.activeElement?.closest(".fui-side-panel-slot"))).toBe(true);
+});
+
+test("side panel: over the page it is modal, and a window that narrows under an editor takes the focus into it", async ({ page }) => {
+  await open(page, "tests-overlays--side-panels", 1100, 900);
+  await page.getByLabel("Reply").focus();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(panel(page)).toHaveAttribute("role", "dialog");
+  await expect.poll(() => panel(page).evaluate((node) => node.contains(document.activeElement))).toBe(true);
+  // Not getByRole: what is behind a modal sheet is out of the accessibility tree.
+  await expect(page.getByRole("button", { name: "Details" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Details" }).click();
+  await expect(panel(page)).toBeVisible();
+  await panel(page).getByRole("button", { name: "Close panel" }).click();
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Details" })).toBeFocused();
+});
+
+for (const [story, towards] of [["side-panels", -1], ["side-panels-rtl", 1]] as const) {
+  test(`side panel: its edge follows the pointer and the arrows (${story})`, async ({ page }) => {
+    await open(page, `tests-overlays--${story}`, 1100, 900);
+    const handle = page.getByRole("separator", { name: "Resize panel" });
+    const width = async () => Math.round((await panel(page).boundingBox())!.width);
+    const box = (await handle.boundingBox())!;
+    const x = box.x + box.width / 2;
+    await page.mouse.move(x, box.y + 200);
+    await page.mouse.down();
+    await page.mouse.move(x + 70 * towards, box.y + 230, { steps: 5 });
+    expect(await width()).toBe(430);
+    expect(await page.evaluate(() => String(getSelection()))).toBe("");
+    await page.mouse.up();
+    await expect(handle).toHaveAttribute("aria-valuenow", "430");
+    expect(await width()).toBe(430);
+    await handle.focus();
+    await page.keyboard.press(towards < 0 ? "ArrowRight" : "ArrowLeft");
+    await expect(handle).toHaveAttribute("aria-valuenow", "414");
+    await page.keyboard.press("End");
+    await expect(handle).toHaveAttribute("aria-valuenow", "640");
+  });
+}
+
+for (const width of [1440, 390]) {
+  test(`side panel: the mark of the X ends where the body ends ${width}`, async ({ page }) => {
+    await open(page, "tests-overlays--side-panels", width, 900);
+    const ends = await panel(page).evaluate((node) => {
+      const key = node.querySelector(".fui-side-panel-close svg")!.getBoundingClientRect();
+      const body = node.querySelector(".fui-side-panel-body")!;
+      return { mark: key.right - 3, body: body.getBoundingClientRect().right - parseFloat(getComputedStyle(body).paddingRight) };
+    });
+    expect(Math.abs(ends.mark - ends.body)).toBeLessThan(0.6);
+  });
+}
+
 test("a sheet with no options keeps its geometry: full height, 26rem, at the overlay level, on the physical side", async ({ page }) => {
   await open(page, "tests-overlays--modal-sheet", 1440, 900);
   const geometry = await page.evaluate(() => {

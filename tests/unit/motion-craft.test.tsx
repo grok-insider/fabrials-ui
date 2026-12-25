@@ -26,8 +26,8 @@ test("a toast held by a finger has no transition on its transform, with enough a
 });
 
 const MOTION = "(prefers-reduced-motion: no-preference)";
-const ARRIVING = ":is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop)";
-const LEAVING = ":is(.fui-menu, .fui-popover, .fui-dialog)[data-ending-style]";
+const ARRIVING = ":is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-side-panel, .fui-backdrop)";
+const LEAVING = ":is(.fui-menu, .fui-popover, .fui-dialog, .fui-side-panel)[data-ending-style]";
 const INSTANT = ":is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant]";
 
 test("what comes over the page takes 150 ms and leaves in 100, a tooltip and a veil 100 both ways, and what Base UI marks as instant none", () => {

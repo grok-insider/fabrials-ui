@@ -53,6 +53,10 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  SidePanel,
+  SidePanelClose,
+  SidePanelHeader,
+  SidePanelTitle,
   StatusPopover,
 } from "@fabrials/ui";
 
@@ -228,6 +232,30 @@ describe("Dialog", () => {
     render(<Question closeOnClick />);
     expect(await press()).toBe(3);
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
+
+  it("a side panel is named by its title and by nothing when it has none; its words come from the provider, and a prop wins", async () => {
+    render(
+      <LabelsProvider labels={{ sidePanel: { resize: "Cambiar el ancho", close: "Cerrar el panel" } }}>
+        <SidePanel defaultWidth={320} minWidth={240} maxWidth={480}>
+          <SidePanelHeader>
+            <SidePanelTitle>Details</SidePanelTitle>
+            <SidePanelClose />
+          </SidePanelHeader>
+        </SidePanel>
+        <SidePanel resizeLabel="Resize the notes" closeLabel="Close the notes" data-testid="bare">
+          <SidePanelClose />
+        </SidePanel>
+      </LabelsProvider>,
+    );
+    const named = await screen.findByRole("complementary", { name: "Details" });
+    const handle = within(named).getByRole("separator", { name: "Cambiar el ancho" });
+    expect(["aria-valuenow", "aria-valuemin", "aria-valuemax"].map((name) => handle.getAttribute(name))).toEqual(["320", "240", "480"]);
+    expect(within(named).getByRole("button", { name: "Cerrar el panel" })).toBeTruthy();
+    const bare = screen.getByTestId("bare");
+    expect(bare.hasAttribute("aria-labelledby")).toBe(false);
+    expect(within(bare).getByRole("separator", { name: "Resize the notes" })).toBeTruthy();
+    expect(within(bare).getByRole("button", { name: "Close the notes" })).toBeTruthy();
   });
 
   it("carries size and padding as attributes", async () => {

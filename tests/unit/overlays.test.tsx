@@ -78,7 +78,7 @@ test("sizes: settings is 62 by 42rem (72 by 48 from 100rem), wide 46rem, and eve
   const whole = declared(styles, ".fui-dialog[data-size]", "(max-width: 47.99rem)");
   assert.deepEqual([whole.inset, whole.height], ["0", "100dvh"]);
   // A question and a dialog over another are narrower than what they stand on. One class, so every size, a sheet and a host's class win.
-  assert.equal(declared(styles, '.fui-dialog:where([role="alertdialog"], [data-nested])').width, "min(26rem, calc(100vw - 3rem))");
+  assert.equal(declared(styles, '.fui-dialog:where([role="alertdialog"], .fui-dialog ~ [data-base-ui-portal] > *)').width, "min(26rem, calc(100vw - 3rem))");
 });
 
 test("every veil and every dialog is on one level, and the veil below goes when a dialog over it brings its own", () => {

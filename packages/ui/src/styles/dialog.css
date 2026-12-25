@@ -12,6 +12,7 @@
      over its own or back to the one below, takes the other curve: between them the page keeps one tone. */
   .fui-backdrop:has(~ [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style])),
   .fui-backdrop:is([data-base-ui-portal]:has(~ [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style])) *),
+  .fui-side-panel-slot .fui-backdrop:is(body:has(> [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style])) *),
   .fui-backdrop[data-ending-style]:is(.fui-backdrop ~ [data-base-ui-portal] > *, [data-base-ui-portal]:has(> .fui-backdrop) ~ [data-base-ui-portal] > *) {
     opacity: 0;
     transition-timing-function: var(--fui-ease);
@@ -50,7 +51,7 @@
     --fui-dialog-pad-end: var(--fui-dialog-pad-left);
   }
   /* A question, and a dialog over another, are narrower, so the edges of what is behind never run along their own. */
-  .fui-dialog:where([role="alertdialog"], [data-nested]) {
+  .fui-dialog:where([role="alertdialog"], .fui-dialog ~ [data-base-ui-portal] > *) {
     width: min(26rem, calc(100vw - 3rem));
   }
   .fui-dialog[data-placement="center"] {
@@ -251,6 +252,11 @@
     .fui-dialog {
       --fui-dialog-pad: var(--fui-space-5);
     }
+    /* A key of 44 px reaches the edge, which would cut a ring drawn round it. */
+    .fui-dialog-close,
+    .fui-side-panel-close {
+      outline-offset: -3px;
+    }
   }
   @media (max-width: 30rem) {
     /* Two answers share the row. With three or more the main one, last as in the tab order, has the bottom row, under the thumb. */
@@ -333,20 +339,37 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  /* The slot of a side panel, and the portal in it, draw no box: the panel is the item of the row. Until there is one, which is the first
+     paint of a page made on a server, the slot keeps its room. */
+  .fui-side-panel-slot,
+  .fui-side-panel-slot > [data-base-ui-portal] {
+    display: contents;
+  }
+  @media (min-width: 48rem) {
+    .fui-side-panel-slot[data-open]:empty {
+      display: block;
+      flex: none;
+      width: var(--fui-side-panel-width);
+    }
+  }
+  /* Docked, it stands in the order of the page, and the Tab key leaves it without the guards that a portal puts round it. */
+  .fui-side-panel-slot:has(> [data-base-ui-portal] > .fui-side-panel:focus-within) [data-base-ui-focus-guard] {
+    display: none;
+  }
   .fui-side-panel {
     position: relative;
     display: flex;
     flex: none;
     flex-direction: column;
-    width: var(--fui-side-panel-width, 22.5rem);
+    width: var(--fui-side-panel-width);
     max-width: 100%;
     min-height: 0;
     background: var(--card);
     border-inline-start: 1px solid var(--border);
+    outline: none;
   }
   .fui-side-panel[data-side="start"] {
-    border-inline-start: 0;
-    border-inline-end: 1px solid var(--border);
+    border-inline: 0 1px solid var(--border);
   }
   .fui-side-panel-handle {
     position: absolute;
@@ -356,6 +379,7 @@
     width: 0.5rem;
     cursor: col-resize;
     touch-action: none;
+    user-select: none;
     outline: none;
   }
   .fui-side-panel[data-side="start"] .fui-side-panel-handle {
@@ -367,12 +391,21 @@
     inset-block: 0;
     left: calc(50% - 1px);
     width: 2px;
-    background: transparent;
     transition: background-color var(--fui-duration) var(--fui-ease);
   }
-  .fui-side-panel-handle:hover::after,
   .fui-side-panel-handle:active::after {
-    background: var(--fui-control-border);
+    background: var(--fui-control-border-strong);
+  }
+  @media (hover: hover) {
+    .fui-side-panel-handle:hover::after {
+      background: var(--fui-control-border-strong);
+    }
+  }
+  @media (pointer: coarse) {
+    .fui-side-panel-handle {
+      width: 1.5rem;
+      margin-inline: -0.5rem;
+    }
   }
   .fui-side-panel-handle:focus-visible::after {
     background: var(--fui-focus);
@@ -385,7 +418,7 @@
     min-height: var(--fui-header-height, 3.5rem);
     padding: var(--fui-space-2);
     padding-inline-start: var(--fui-space-4);
-    border-block-end: 1px solid var(--border);
+    border-block-end: 1px solid var(--fui-separator);
   }
   .fui-side-panel-title {
     flex: 1 1 auto;
@@ -397,8 +430,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* The mark of the X, 16 px in the middle of its key and drawn 3 px inside that box, ends where the body ends. */
   .fui-side-panel-close {
     flex: none;
+    color: var(--muted-foreground);
+    margin-inline-end: calc(var(--fui-space-2) - (var(--fui-control-height-sm) - 1rem) / 2 - 3px);
   }
   .fui-side-panel-body {
     flex: 1 1 auto;
@@ -415,13 +451,12 @@
     justify-content: flex-end;
     gap: var(--fui-space-2);
     padding: var(--fui-space-3) var(--fui-space-4);
-    border-block-start: 1px solid var(--border);
+    border-block-start: 1px solid var(--fui-separator);
   }
   .fui-side-panel-sheet {
     display: flex;
     flex-direction: column;
-    padding: 0;
-    padding-block: var(--fui-sheet-safe-block-start, 0px) var(--fui-sheet-safe-block-end, 0px);
+    padding: var(--fui-sheet-safe-block-start) var(--fui-sheet-safe-right) var(--fui-sheet-safe-block-end) var(--fui-sheet-safe-left);
   }
   @media (forced-colors: active) {
     .fui-side-panel-handle:focus-visible::after {

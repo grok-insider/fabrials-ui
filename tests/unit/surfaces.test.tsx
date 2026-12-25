@@ -187,7 +187,7 @@ test("sheets, sticky headers and the toaster keep clear of the safe areas, and n
   assert.equal(dialog.padding, "var(--fui-dialog-pad-top) var(--fui-dialog-pad-right) var(--fui-dialog-pad-bottom) var(--fui-dialog-pad-left)");
   assert.equal(dialog["--fui-dialog-pad-top"], "max(var(--fui-dialog-pad), var(--fui-sheet-safe-block-start))");
   assert.equal(dialog["--fui-dialog-pad-bottom"], "max(var(--fui-dialog-pad), var(--fui-sheet-safe-block-end))");
-  assert.equal(declared(styles, ".fui-side-panel-sheet")["padding-block"], "var(--fui-sheet-safe-block-start, 0px) var(--fui-sheet-safe-block-end, 0px)");
+  assert.equal(declared(styles, ".fui-side-panel-sheet").padding, "var(--fui-sheet-safe-block-start) var(--fui-sheet-safe-right) var(--fui-sheet-safe-block-end) var(--fui-sheet-safe-left)");
   for (const header of [".fui-site-header", ".fui-app-header"]) assert.equal(declared(styles, `${header}[data-sticky]`)["padding-block-start"], "env(safe-area-inset-top, 0px)", header);
   assert.equal(declared(styles, ".fui-workspace-header")["padding-block-start"], "max(var(--fui-space-2), env(safe-area-inset-top, 0px))");
   for (const edge of ["top", "bottom"]) {

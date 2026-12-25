@@ -8,14 +8,12 @@ import {
   Dropzone,
   ListBox,
   SidePanel,
-  SidePanelBody,
-  SidePanelClose,
-  SidePanelHeader,
-  SidePanelTitle,
   sortFiles,
   VirtualList,
 } from "@fabrials/ui";
+import { declared, uiStyles } from "./read-styles";
 
+const styles = uiStyles();
 const rows = Array.from({ length: 5 }, (_, index) => ({ id: `r${index}`, name: `Row ${index}` }));
 
 test("listbox: one tab stop, options with their selection, Item geometry, disabled rows marked", () => {
@@ -85,23 +83,16 @@ test("dropzone: the real file input sits in the button, named by it and describe
   assert.match(html, /role="alert">Too large\.<\/p>/);
 });
 
-test("side panel: a named complementary landmark with a resize separator; closed, nothing", () => {
-  const html = renderToStaticMarkup(
-    <SidePanel defaultWidth={320} minWidth={240} maxWidth={480}>
-      <SidePanelHeader>
-        <SidePanelTitle>Details</SidePanelTitle>
-        <SidePanelClose />
-      </SidePanelHeader>
-      <SidePanelBody>Body</SidePanelBody>
-    </SidePanel>,
+test("side panel: a server keeps the room of an open one, on a window wide enough to dock it, and nothing for a closed one", () => {
+  // It is one popup in a portal, which a server cannot draw. The panel itself is tested in a browser and in the site's tests.
+  assert.equal(
+    renderToStaticMarkup(<SidePanel defaultWidth={320}>Body</SidePanel>),
+    '<div class="fui-side-panel-slot" data-open="" style="--fui-side-panel-width:320px"></div>',
   );
-  const titleId = html.match(/<h2 id="([^"]+)" class="fui-side-panel-title">Details<\/h2>/)?.[1];
-  assert.ok(titleId);
-  assert.match(html, new RegExp(`<aside aria-labelledby="${titleId}"`));
-  assert.match(html, /--fui-side-panel-width:320px/);
-  assert.match(html, /role="separator" aria-orientation="vertical" aria-label="Resize panel" aria-valuenow="320" aria-valuemin="240" aria-valuemax="480" tabindex="0"/);
-  assert.match(html, /aria-label="Close panel"/);
-  assert.equal(renderToStaticMarkup(<SidePanel open={false}>Body</SidePanel>), "");
+  const room = declared(styles, ".fui-side-panel-slot[data-open]:empty", "@media (min-width: 48rem)");
+  assert.deepEqual([room.display, room.flex, room.width], ["block", "none", "var(--fui-side-panel-width)"]);
+  assert.match(renderToStaticMarkup(<SidePanel open={false}>Body</SidePanel>), /^<div class="fui-side-panel-slot" style="[^"]*"><\/div>$/);
+  assert.equal(declared(styles, ".fui-side-panel-slot").display, "contents");
 });
 
 test("context menu: the trigger is a plain region; the menu renders only when opened", () => {

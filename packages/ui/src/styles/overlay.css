@@ -2,19 +2,20 @@
 @layer components {
   /* It fades and comes 4 px from the side it belongs to, and leaves faster than it came. A tooltip, passed over more often than
      anything, takes the short length both ways, and so does a veil. What a key opened is there at once, as is the tooltip after the
-     first one of a toolbar: Base UI marks both data-instant. Under reduced motion the fade is all there is, in the same lengths. */
-  :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop) {
+     first one of a toolbar: Base UI marks both data-instant. Under reduced motion the fade is all there is, in the same lengths. A docked
+     side panel has its place in the page and fades there. */
+  :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-side-panel, .fui-backdrop) {
     transition: opacity var(--fui-duration-fade) var(--fui-ease-out);
   }
   .fui-tooltip,
   .fui-backdrop,
-  :is(.fui-menu, .fui-popover, .fui-dialog)[data-ending-style] {
+  :is(.fui-menu, .fui-popover, .fui-dialog, .fui-side-panel)[data-ending-style] {
     transition-duration: var(--fui-duration-fade-exit);
   }
   :is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant] {
     transition-duration: 0ms;
   }
-  :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop, .fui-nav-menu-popup):is([data-starting-style], [data-ending-style]) {
+  :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-side-panel, .fui-backdrop, .fui-nav-menu-popup):is([data-starting-style], [data-ending-style]) {
     opacity: 0;
   }
   @media (prefers-reduced-motion: no-preference) {

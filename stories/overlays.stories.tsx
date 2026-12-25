@@ -13,6 +13,10 @@ import {
   AlertDialogTrigger,
   Button,
   ConfirmProvider,
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
   Dialog,
   DialogBody,
   DialogClose,
@@ -46,6 +50,13 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  SidePanel,
+  SidePanelBody,
+  SidePanelClose,
+  SidePanelDescription,
+  SidePanelFooter,
+  SidePanelHeader,
+  SidePanelTitle,
   StatusPopover,
   Switch,
   Tabs,
@@ -560,6 +571,57 @@ function DrawerUnderHeaderPage({ rtl = false }: { rtl?: boolean }) {
   );
 }
 
+// --------------------------------------------------------------- Side panel
+
+const panelWords = {
+  en: { title: "Side panel", about: "One panel at every width. Write a note, then turn the window narrow: the panel is a sheet and the note is still there.", reply: "Reply", open: "Details", name: "Harbour lab", place: "Pier 4, since 2024", facts: [["Messages", "96"], ["Last received", "18 December"]], note: "Note", draft: "Ask for the tide tables.", mute: "Mute", save: "Save note" },
+  ar: { title: "لوحة جانبية", about: "لوحة واحدة في كل العروض.", reply: "الرد", open: "التفاصيل", name: "مختبر الميناء", place: "الرصيف 4، منذ 2024", facts: [["الرسائل", "96"], ["آخر رسالة", "18 ديسمبر"]], note: "ملاحظة", draft: "اطلب جداول المد.", mute: "كتم", save: "حفظ" },
+};
+
+/** Beside an editor on a wide window, over the page on a narrow one, and the same panel in both. */
+function SidePanelPage({ rtl = false }: { rtl?: boolean }) {
+  const words = rtl ? panelWords.ar : panelWords.en;
+  const [open, setOpen] = useState(true);
+  return (
+    <div dir={rtl ? "rtl" : undefined}>
+      <Page title={words.title} description={words.about}>
+        <div style={{ display: "flex", minBlockSize: "30rem", border: "1px solid var(--border)", borderRadius: "var(--fui-radius-lg)", overflow: "hidden" }}>
+          <div style={{ ...grid, flex: 1, alignContent: "start", padding: "var(--fui-space-4)" }}>
+            <Button variant="outline" style={{ justifySelf: "start" }} onClick={() => setOpen(true)}>
+              {words.open}
+            </Button>
+            <Field label={words.reply}>{(props) => <Textarea {...props} rows={6} />}</Field>
+          </div>
+          <SidePanel id="contact" data-testid="contact" open={open} onOpenChange={setOpen}>
+            <SidePanelHeader>
+              <SidePanelTitle>{words.name}</SidePanelTitle>
+              <SidePanelClose />
+            </SidePanelHeader>
+            <SidePanelBody>
+              <div style={grid}>
+                <SidePanelDescription>{words.place}</SidePanelDescription>
+                <DescriptionList>
+                  {words.facts.map(([term, value]) => (
+                    <DescriptionItem key={term}>
+                      <DescriptionTerm>{term}</DescriptionTerm>
+                      <DescriptionDetails>{value}</DescriptionDetails>
+                    </DescriptionItem>
+                  ))}
+                </DescriptionList>
+                <Field label={words.note}>{(props) => <Textarea {...props} rows={4} defaultValue={words.draft} />}</Field>
+              </div>
+            </SidePanelBody>
+            <SidePanelFooter>
+              <Button variant="outline">{words.mute}</Button>
+              <Button>{words.save}</Button>
+            </SidePanelFooter>
+          </SidePanel>
+        </div>
+      </Page>
+    </div>
+  );
+}
+
 // -------------------------------------------------------------- Keep mounted
 
 function KeepMountedPage() {
@@ -651,5 +713,7 @@ export const CloseVariant: Story = { render: () => <CloseVariantPage /> };
 export const LongFormDialog: Story = { render: () => <LongFormDialogPage /> };
 export const DrawerUnderHeader: Story = { render: () => <DrawerUnderHeaderPage /> };
 export const DrawerUnderHeaderRtl: Story = { render: () => <DrawerUnderHeaderPage rtl /> };
+export const SidePanels: Story = { render: () => <SidePanelPage /> };
+export const SidePanelsRtl: Story = { render: () => <SidePanelPage rtl /> };
 export const KeepMounted: Story = { render: () => <KeepMountedPage /> };
 export const StatusPopovers: Story = { render: () => <StatusPopoversPage /> };

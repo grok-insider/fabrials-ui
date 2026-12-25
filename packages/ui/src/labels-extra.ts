@@ -5,6 +5,7 @@ import type { CountLabels } from "./count";
 import type { ColorRampLabels } from "./chart";
 import type { DialogLabels } from "./dialog";
 import type { FieldLabels } from "./field-parts";
+import type { SidePanelLabels } from "./side-panel";
 
 declare module "@fabrials/ui" {
   interface FabrialsLabels {
@@ -13,6 +14,7 @@ declare module "@fabrials/ui" {
     count?: Partial<CountLabels>;
     dialog?: Partial<DialogLabels>;
     field?: Partial<FieldLabels>;
+    sidePanel?: Partial<SidePanelLabels>;
   }
 }
 

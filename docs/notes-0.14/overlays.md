@@ -29,6 +29,16 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - **Safe areas.** A padded sheet keeps the insets of a notch and of the home indicator on a phone. Content that draws its own padding reads `--fui-dialog-pad`, and in a sheet `--fui-sheet-safe-block-start`, `-block-end` and the new `-left` and `-right`.
 - `DialogContent placement="start"` and `"end"` carry `data-side`, as a `Sheet` does.
 
+### Side panel
+
+- **One panel at every width.** Crossing `sheetBelow` no longer mounts the content again: a draft, the scroll, the selection and the focus stay, and so do `id`, `style`, `data-*` and `ref`, which the sheet used to drop.
+- **Focus.** Docked, it takes none when it opens, as before. Closing it with the X or Escape gives the focus back to where it came in from; it was left on the body. `finalFocus` says otherwise.
+- It is a `<div role="complementary">`, no longer an `<aside>`, so a `ref` is an `HTMLDivElement`. The classes stay: `fui-side-panel` docked, `fui-side-panel-sheet` over the page.
+- It is drawn through a portal, into its place in the row. A server draws no portal: a panel that is open from the start appears when the page hydrates, and until then its room is kept on windows of 48rem and more.
+- `onWidthChange` is called when a drag lets go and at each key, no longer at every pixel of a drag, so it can write to storage as it is.
+- A dialog that holds a docked `SidePanel` does not hear Escape from outside the panel, because Base UI takes the panel for a dialog over it. Keep the panel in the page.
+- The words are `labels.sidePanel.resize` and `labels.sidePanel.close` in `LabelsProvider`; the props still win.
+
 ### How overlays arrive and leave
 
 - Everything that comes over the page fades and comes 4 px from the side it belongs to in 150 ms, and leaves in 100. A sheet no longer slides across its own width and a menu no longer grows. Reduced motion keeps the fade.
