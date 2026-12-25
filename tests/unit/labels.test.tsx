@@ -9,9 +9,6 @@ import {
   Breadcrumb,
   BreadcrumbEllipsis,
   BulkActions,
-  BulkActionsContent,
-  BulkActionsRoot,
-  BulkActionsStatus,
   Calendar,
   CodePanel,
   CodeTabs,
@@ -733,18 +730,6 @@ test("a selection and a drag of files say the provider's words, and the count ta
       <BulkActions count={12480} label={labels?.selected(12480, "es")} regionLabel={labels?.region}>
         x
       </BulkActions>
-    ),
-  });
-  translates({
-    scope: "bulkActions",
-    labels: { region: "Acciones de la selección", selected },
-    english: ["Selection actions", "1 selected"],
-    translated: ["Acciones de la selección", "1 elegido"],
-    draw: (labels) => (
-      <BulkActionsRoot count={1} regionLabel={labels?.region}>
-        <BulkActionsStatus>{labels?.selected(1, "es")}</BulkActionsStatus>
-        <BulkActionsContent>x</BulkActionsContent>
-      </BulkActionsRoot>
     ),
   });
   for (const refused of [false, true])

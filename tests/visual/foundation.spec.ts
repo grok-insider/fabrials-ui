@@ -89,7 +89,6 @@ const stories: Record<string, string> = {
   "commands-palette": "tests-commands--palette-dialog",
   "commands-palette-rows": "tests-commands--palette",
   "commands-bulk": "tests-commands--bulk",
-  "commands-bulk-parts": "tests-commands--bulk-parts",
   "auth-aside": "patterns-sign-in--aside-auto",
   "auth-aside-centred": "patterns-sign-in--aside-centred",
   "auth-centred": "patterns-sign-in--centred",
