@@ -1,6 +1,6 @@
 "use client";
 
-// Previews for what 0.12 added to @fabrials/ai-ui — the conversation, a tool call, the follow-ups, the files a composer
+// Previews for what 0.12 added to @fabrials/ai-ui — the conversation, the follow-ups, the files a composer
 // uploads, the pills that pick and open a menu, reading an answer aloud, callouts, the pure markdown helpers and a message
 // edited where it stands — and for the accounts and usage family, which had no page at all.
 // Synthetic data only, every date fixed, and nothing runs until a person presses something.
@@ -9,7 +9,6 @@ import { Paperclip, Terminal } from "lucide-react";
 import {
   Attachments,
   ApiKeyFields,
-  ApiKeyForm,
   BalanceCard,
   ChatComposer,
   ChatMessage,
@@ -30,29 +29,35 @@ import {
   MessageActions,
   MessageTimestamp,
   MigrationReviewDetails,
-  ObservationStatus,
   PrivateHistoryView,
   ProviderCard,
   ReadAloudAction,
-  ResetInventory,
   RoutingExplanation,
   RoutingPolicyForm,
   SuggestionChips,
   SynchronizedAccounts,
-  SynchronizedConsumption,
-  ToolCall,
   useAttachments,
   type AttachmentItem,
-  type ConsumptionSnapshot,
+  type ConsumptionReport,
+  type CreditBalance,
   type HostedMigrationApi,
+  type MigrationReview,
+  type MigrationSessionView,
   type Observation,
+  type PrivateRecentPage,
+  type PrivateStoredObservation,
   type ProviderOutput,
+  type ResetCredits,
   type SynchronizedAccount,
-  type ToolCallState,
 } from "@fabrials/ai-ui";
 import { CALLOUT_KINDS, calloutOf, normalizeMath, textDirection } from "@fabrials/ai-ui/markdown";
 import {
   Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
   DropdownMenuCheckboxItem,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -62,7 +67,6 @@ import {
   DropdownMenuSeparator,
   useReducedMotion,
 } from "@fabrials/ui";
-import type { CreditBalance, PrivateRecentPage } from "@fabrials/ai-ui";
 import { Frame } from "@/components/demo-frame";
 
 const column = {
@@ -179,49 +183,6 @@ function ConversationDemo() {
           Send a message
         </Button>
         <span style={note}>A sent message locks the end again, even from up here. The rail lists your own turns.</span>
-      </div>
-    </Frame>
-  );
-}
-
-/* ---------------------------------------------------------------- a tool call */
-
-const CALLS: { state: ToolCallState; name: string; duration?: number; error?: string }[] = [
-  { state: "running", name: "list_files" },
-  { state: "done", name: "search_docs", duration: 1240 },
-  { state: "error", name: "read_file", error: "The file is not in the workspace." },
-  { state: "denied", name: "run_tests" },
-];
-
-function ToolCallDemo() {
-  const [step, setStep] = useState(0);
-  return (
-    <Frame width="wide">
-      <ToolCall
-        duration={step > 1 ? 980 : undefined}
-        input={{ query: "reading measure", limit: 3 }}
-        name="search_docs"
-        output={step > 1 ? { matches: 2, sources: ["layout.md", "conversation.md"] } : undefined}
-        state={step === 0 ? "pending" : step === 1 ? "running" : "done"}
-      />
-      <div style={rows}>
-        <Button onClick={() => setStep((value) => (value + 1) % 3)} size="sm" variant="outline">
-          {step === 0 ? "Run the call" : step === 1 ? "Let it answer" : "Start again"}
-        </Button>
-        <span style={note}>One call, in words, with the time it took once it has answered.</span>
-      </div>
-      <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
-        {CALLS.map((call) => (
-          <ToolCall
-            duration={call.duration}
-            error={call.error}
-            input={{ path: "notes.md" }}
-            key={call.state}
-            name={call.name}
-            output={call.state === "done" ? "18 lines" : undefined}
-            state={call.state}
-          />
-        ))}
       </div>
     </Frame>
   );
@@ -635,32 +596,31 @@ const line = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "va
 
 /* ---------------------------------------------------------------- the accounts and usage family */
 
-// The clock every reading below is compared to, and the day nothing in these previews leaves.
-const NOW = Date.parse("2026-03-12T09:00:00Z");
 const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
+const NOW = Date.parse("2026-03-12T09:00:00Z");
+/** One language, one clock and one zone, so that a server, a browser and a picture write the same. A product leaves them out. */
+const FIXED = { locale: "en", now: NOW, timeZone: "UTC" } as const;
 
 const GROK: ProviderOutput = {
   providerId: "grok",
   displayName: "Grok",
-  plan: "Studio plan",
+  plan: "SuperGrok",
   lines: [
-    { type: "progress", kind: "quota", label: "Weekly limit", used: 42, limit: 100, format: { kind: "percent" } },
-    { type: "progress", kind: "cost", label: "Monthly spend", used: 18.5, limit: 120, format: { kind: "dollars" } },
-    { type: "text", kind: "plan", label: "Plan", value: "Studio plan", subtitle: "renewed monthly" },
-    { type: "badge", kind: "cache", label: "Cache", text: "warm" },
+    { type: "progress", kind: "quota", label: "Weekly limit", used: 42, limit: 100, format: { kind: "percent" }, resetsAt: "2026-03-14T09:00:00Z" },
+    { type: "text", kind: "plan", label: "Plan renews", value: "Mar 31" },
   ],
 };
 
-const QUIET: ProviderOutput = {
-  providerId: "nous",
-  displayName: "Nous",
-  lines: [],
+const COPILOT: ProviderOutput = {
+  providerId: "copilot",
+  displayName: "Copilot",
+  plan: "Business",
+  lines: [
+    { type: "progress", kind: "quota", label: "Premium requests", used: 460, limit: 500, format: { kind: "count", suffix: "requests" }, resetsAt: "2026-04-01T00:00:00Z" },
+  ],
 };
 
-type Credits = { available: number; detailsComplete: boolean; credits: { validFromMs: number | null; expiresAtMs: number | null }[] };
-
-const CREDITS: Observation<Credits> = {
+const CREDITS: Observation<ResetCredits> = {
   availability: "available",
   freshness: "fresh",
   observedAtMs: NOW - 2 * 60_000,
@@ -671,12 +631,10 @@ const CREDITS: Observation<Credits> = {
     detailsComplete: true,
     credits: [
       { validFromMs: null, expiresAtMs: NOW + 3 * HOUR },
-      { validFromMs: NOW - HOUR, expiresAtMs: NOW + 30 * HOUR },
+      { validFromMs: null, expiresAtMs: NOW + 30 * HOUR },
     ],
   },
 };
-
-const CREDITS_STALE: Observation<Credits> = { ...CREDITS, freshness: "stale", observedAtMs: NOW - 3 * HOUR };
 
 const BALANCE: Observation<CreditBalance> = {
   availability: "available",
@@ -684,329 +642,270 @@ const BALANCE: Observation<CreditBalance> = {
   observedAtMs: NOW - 5 * 60_000,
   source: "gateway",
   error: null,
-  value: {
-    remainingUsd: 12.34,
-    subscriptionRemainingUsd: 7.5,
-    subscriptionLimitUsd: 20,
-    purchasedRemainingUsd: 4.84,
-    paidAccess: true,
-  },
+  value: { remainingUsd: 12.34, subscriptionRemainingUsd: 7.5, subscriptionLimitUsd: 20, purchasedRemainingUsd: 4.84, paidAccess: true },
 };
+
+function ProviderCardDemo() {
+  return (
+    <Frame width="wide">
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 18rem), 1fr))", gap: "var(--fui-space-4)", alignItems: "start" }}>
+        <ProviderCard {...FIXED} provider={{ ...GROK, resetInventory: CREDITS }} />
+        <div style={{ display: "grid", gap: "var(--fui-space-4)" }}>
+          <ProviderCard {...FIXED} provider={COPILOT} />
+          <Card>
+            <CardHeader>
+              <CardTitle>Nous</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <BalanceCard {...FIXED} observation={BALANCE} />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+function RoutingPolicyDemo() {
+  const [policy, setPolicy] = useState({ enabled: false, threshold: 80 });
+  return (
+    <Frame width="form">
+      <RoutingPolicyForm {...policy} onSave={async (enabled, threshold) => setPolicy({ enabled, threshold })} pending={false} provider="Grok" />
+      <RoutingExplanation />
+    </Frame>
+  );
+}
 
 const ACCOUNTS: SynchronizedAccount[] = [
   {
-    linked_account_id: "linked-ada",
-    device: "studio-ada-01",
+    linked_account_id: "account-ada",
+    device: "4f2a9c1e6b0d4c7f",
     source: "grok-cli",
     observed_at_ms: NOW - 4 * 60_000,
     output: GROK,
     local_usage: {
-      device: "studio-ada-01",
+      device: "4f2a9c1e6b0d4c7f",
       source: "grok-cli",
       observed_at_ms: NOW - 4 * 60_000,
-      partial: true,
+      partial: false,
       days: [
         { date: "2026-03-10", tokens: 184_320, estimated_usd: 1.42 },
         { date: "2026-03-11", tokens: 96_140, estimated_usd: 0.78 },
       ],
     },
   },
+  { linked_account_id: null, device: "b81d03a27e5f4a90", source: "copilot-cli", observed_at_ms: NOW - 12 * 60_000, output: COPILOT, local_usage: null },
   {
     linked_account_id: null,
-    device: "studio-ada-02",
+    device: "9c6e21f4a0b84d35",
     source: "codex-cli",
     observed_at_ms: NOW - 26 * HOUR,
-    output: QUIET,
+    output: {
+      providerId: "codex",
+      displayName: "Codex",
+      plan: "Team",
+      lines: [{ type: "progress", kind: "cost", label: "Monthly spend", used: 96, limit: 120, format: { kind: "dollars" }, resetsAt: "2026-04-01T00:00:00Z" }],
+    },
     local_usage: null,
   },
 ];
 
-const REPORT = {
-  revision: 12,
-  sources: [
-    { source: "studio-ada-01", client: "studio-ada-01", state: "ready" as const, last_success_ms: NOW - 4 * 60_000, revision: 12, records: 3, detail: null },
-    { source: "studio-ada-02", client: "studio-ada-02", state: "partial" as const, last_success_ms: NOW - 26 * HOUR, revision: 4, records: 1, detail: "One day could not be read." },
-    { source: "studio-ada-03", client: "studio-ada-03", state: "needs_connection" as const, last_success_ms: null, revision: 0, records: 0, detail: null },
-  ],
-  total: { key: "total", tokens: 322_560, unknown_token_records: 1, known_usd: 2.56, partial: true, records: 61 },
-  daily: [
-    { key: "2026-03-10", tokens: 184_320, unknown_token_records: 0, known_usd: 1.42, partial: false, records: 41 },
-    { key: "2026-03-11", tokens: 138_240, unknown_token_records: 1, known_usd: 1.14, partial: true, records: 20 },
-  ],
-  period_totals: [
-    { key: "studio-ada-01", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 },
-    { key: "studio-ada-02", tokens: 42_100, unknown_token_records: 1, known_usd: 0.36, partial: true, records: 12 },
-  ],
-  clients: [
-    { key: "studio-ada-01", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 },
-    { key: "studio-ada-02", tokens: 42_100, unknown_token_records: 1, known_usd: 0.36, partial: true, records: 12 },
-  ],
-  models: [
-    { key: "grok-4.7-fast", tokens: 240_000, unknown_token_records: 0, known_usd: 1.9, partial: false, records: 41 },
-    { key: "gpt-6-sol", tokens: 82_560, unknown_token_records: 1, known_usd: 0.66, partial: true, records: 20 },
-  ],
-  sessions: [{ key: "session-ada", tokens: 12_480, unknown_token_records: 0, known_usd: 0.11, partial: false, records: 3 }],
-  projects: [{ key: "ledger", tokens: 96_140, unknown_token_records: 0, known_usd: 0.78, partial: false, records: 18 }],
-};
-
-const GROUP_HEADINGS = {
-  groupHeadings: { daily: "Day", period_totals: "Session total", clients: "Client", models: "Model", sessions: "Session", projects: "Project" },
-};
-
-const SNAPSHOTS: ConsumptionSnapshot[] = [
-  {
-    device: "studio-ada-01",
-    source: "grok-cli",
-    revision: 12,
-    observed_at_ms: NOW - 4 * 60_000,
-    partial: false,
-    days: [
-      { date: "2026-03-10", tokens: 184_320, estimated_usd: 1.42 },
-      { date: "2026-03-11", tokens: 96_140, estimated_usd: 0.78 },
-    ],
-    period_totals: { tokens: 280_460, known_usd: 2.2, partial: false },
-    models: [
-      { model: "grok-4.7-fast", requests: 41, tokens: 240_000, estimated_usd: 1.9 },
-      { model: "grok-4.7", requests: 6, tokens: 40_460, estimated_usd: 0.3 },
-    ],
-  },
-  {
-    device: "studio-ada-02",
-    source: "codex-cli",
-    revision: 4,
-    observed_at_ms: NOW - 26 * HOUR,
-    partial: true,
-    days: [{ date: "2026-03-11", tokens: 42_100, estimated_usd: 0.36 }],
-    period_totals: null,
-    models: [{ model: "gpt-6-sol", requests: 12, tokens: 42_100, estimated_usd: 0.36 }],
-  },
-];
-
-const PRIVATE_PAGE: PrivateRecentPage = {
-  before: 3,
-  has_more: true,
-  observations: [
-    {
-      cursor: 3,
-      device: "studio-ada-01",
-      observation: { source: "grok-cli", event: { kind: "quota", at_ms: NOW - 4 * 60_000, output: GROK } },
-    },
-    {
-      cursor: 2,
-      device: "studio-ada-02",
-      observation: {
-        source: "codex-cli",
-        event: {
-          kind: "history",
-          sample: { ts_ms: NOW - 40 * 60_000, provider: "grok", plan: "Studio plan", label: "Weekly limit", used: 42, limit: 100, resets_at: new Date(NOW + 2 * DAY).toISOString(), kind: "quota" },
-        },
-      },
-    },
-    {
-      cursor: 1,
-      device: "studio-ada-01",
-      observation: {
-        source: "grok-cli",
-        event: {
-          kind: "request",
-          record: {
-            ts_ms: NOW - 2 * HOUR,
-            session_id: "session-ada",
-            model: "grok-4.7-fast",
-            input_tokens: 12_480,
-            output_tokens: 940,
-            cached_input_tokens: 8_000,
-            reasoning_tokens: 120,
-            total_tokens: 13_420,
-            cost_usd_ticks: 0,
-            route: "grok",
-            kind: "chat",
-          },
-        },
-      },
-    },
-  ],
-};
-
-const REVIEW = {
-  sourceEnvironment: "spanreed@studio-ada-01",
-  destinationEnvironment: "https://relay.example.com",
-  items: [
-    { sourceId: "account-ada-01", sourceGeneration: "grok-cli@0.7.2", provider: "grok", targetAlias: "ada-work", action: "copyApiKey" as const },
-    { sourceId: "account-ada-02", sourceGeneration: "codex-cli@0.6.0", provider: "codex", targetAlias: "ada-codex", action: "authorizeOAuth" as const },
-  ],
-};
-
-const MIGRATION_API: HostedMigrationApi = {
-  sessions: async () => ({
-    sessions: [
-      {
-        id: "migration-ada-review",
-        ownerId: "owner-ada",
-        direction: "hostedToLocal",
-        hostedEnvironment: "https://relay.example.com",
-        localEnvironment: "spanreed@studio-ada-01",
-        phase: "reviewing",
-        review: REVIEW,
-        revision: "rev-7",
-        expiresAtMs: NOW + 6 * HOUR,
-      },
-    ],
-  }),
-  create: async () => ({ id: "invitation-ada-01", secret: "secret-example-0000", expiresAtMs: NOW + HOUR }),
-  status: async () => ({
-    id: "migration-ada-review",
-    ownerId: "owner-ada",
-    direction: "hostedToLocal",
-    hostedEnvironment: "https://relay.example.com",
-    localEnvironment: "spanreed@studio-ada-01",
-    phase: "reviewing",
-    review: REVIEW,
-    revision: "rev-7",
-    expiresAtMs: NOW + 6 * HOUR,
-  }),
-  approve: async () => ({}),
-  authorizations: async () => [],
-  forget: async () => ({}),
-  cancel: async () => ({}),
-};
-
-function ProviderCardDemo() {
-  return (
-    <Frame width="wide">
-      <ProviderCard locale="en" provider={GROK} timeZone="UTC" />
-      <div style={{ display: "grid", gap: "var(--fui-space-4)", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 18rem), 1fr))", alignItems: "start" }}>
-        <div style={{ display: "grid", gap: "var(--fui-space-4)" }}>
-          <ResetInventory locale="en" now={NOW} observation={CREDITS} timeZone="UTC" />
-          <ResetInventory locale="en" now={NOW} observation={CREDITS_STALE} timeZone="UTC" />
-        </div>
-        <div style={{ display: "grid", gap: "var(--fui-space-4)" }}>
-          <BalanceCard locale="en" observation={BALANCE} timeZone="UTC" />
-          <ObservationStatus locale="en" observation={CREDITS} timeZone="UTC" />
-        </div>
-      </div>
-      <p style={note}>
-        A provider with its quota and its plan, the credits that reset a limit (fresh, then stale), a balance, and how old the
-        reading is. Every piece takes its words from <code>labels</code> and its numbers from <code>locale</code>.
-      </p>
-    </Frame>
-  );
-}
-
-function RoutingPolicyDemo() {
-  const [saved, setSaved] = useState("Nothing saved yet.");
-  return (
-    <Frame width="form">
-      <RoutingPolicyForm
-        enabled={false}
-        onSave={async (on, threshold) => {
-          setSaved(`Saved: autosteer ${on ? "on" : "off"}, skipping accounts at ${threshold}% of their quota.`);
-        }}
-        pending={false}
-        provider="Grok"
-        threshold={80}
-      />
-      <RoutingExplanation />
-      <p style={note} role="status">
-        {saved}
-      </p>
-    </Frame>
-  );
-}
-
 function SynchronizedAccountsDemo() {
   return (
     <Frame width="wide">
-      <div style={{ display: "grid", gap: "var(--fui-space-4)" }}>
-        <SynchronizedAccounts accounts={ACCOUNTS} includeLinked locale="en" now={NOW} timeZone="UTC" />
-        <LinkedAccountUsage accounts={ACCOUNTS} locale="en" timeZone="UTC" />
-        <p style={note}>
-          Two machines, one of them last heard from a day ago. A linked installation is marked as a verified identity; the
-          local log of a machine is kept apart from the relay&apos;s own traffic.
-        </p>
-      </div>
+      <SynchronizedAccounts {...FIXED} accounts={ACCOUNTS} />
+      <Card>
+        <CardHeader>
+          <CardTitle>ada@example.com</CardTitle>
+          <CardDescription>An account of the host&apos;s own, with what its machines say under it.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <LinkedAccountUsage {...FIXED} accounts={ACCOUNTS.filter((account) => account.linked_account_id === "account-ada")} />
+        </CardContent>
+      </Card>
     </Frame>
   );
 }
 
+const REPORT: ConsumptionReport = {
+  revision: 12,
+  sources: [
+    { source: "grok-cli", client: "Grok CLI", state: "ready", last_success_ms: NOW, revision: 12, records: 47, detail: null },
+    { source: "codex-cli", client: "Codex CLI", state: "partial", last_success_ms: NOW, revision: 4, records: 12, detail: "One day could not be read." },
+    { source: "copilot-cli", client: "Copilot CLI", state: "needs_connection", last_success_ms: null, revision: 0, records: 0, detail: null },
+  ],
+  total: { key: "total", tokens: 322_560, unknown_token_records: 1, known_usd: 2.56, partial: true, records: 59 },
+  daily: [
+    { key: "2026-03-10", tokens: 184_320, unknown_token_records: 0, known_usd: 1.42, partial: false, records: 41 },
+    { key: "2026-03-11", tokens: 138_240, unknown_token_records: 1, known_usd: 1.14, partial: true, records: 18 },
+  ],
+  period_totals: [],
+  clients: [
+    { key: "Grok CLI", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 },
+    { key: "Codex CLI", tokens: 42_100, unknown_token_records: 1, known_usd: 0.36, partial: true, records: 12 },
+  ],
+  models: [
+    { key: "grok-4.7-fast", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 },
+    { key: "gpt-6-sol", tokens: 42_100, unknown_token_records: 1, known_usd: 0.36, partial: true, records: 12 },
+  ],
+  sessions: [
+    { key: "Rate limits", tokens: 226_420, unknown_token_records: 0, known_usd: 1.78, partial: false, records: 38 },
+    { key: "Invoice export", tokens: 96_140, unknown_token_records: 1, known_usd: 0.78, partial: true, records: 21 },
+  ],
+  projects: [{ key: "ledger", tokens: 322_560, unknown_token_records: 1, known_usd: 2.56, partial: true, records: 59 }],
+};
+
 function ConsumptionViewDemo() {
-  const [synchronized, setSynchronized] = useState(false);
   return (
     <Frame width="wide">
-      <ConsumptionView labels={GROUP_HEADINGS} locale="en" report={REPORT} />
-      <div style={rows}>
-        <Button onClick={() => setSynchronized((value) => !value)} size="sm" variant="outline">
-          {synchronized ? "Hide the synchronized view" : "Load the synchronized view"}
-        </Button>
-        <span style={note}>
-          The same report, read by one installation instead: its device picker, and only the groupings a single source can
-          answer.
-        </span>
-      </div>
-      {synchronized ? (
-        <SynchronizedConsumption load={async () => ({ snapshots: SNAPSHOTS })} locale="en" viewLabels={GROUP_HEADINGS} />
-      ) : null}
+      <ConsumptionView locale="en" report={REPORT} />
     </Frame>
   );
+}
+
+const HISTORY: PrivateStoredObservation[] = [
+  { cursor: 5, device: "4f2a9c1e6b0d4c7f", observation: { source: "grok-cli", event: { kind: "quota", at_ms: NOW - 4 * 60_000, output: GROK } } },
+  {
+    cursor: 4,
+    device: "b81d03a27e5f4a90",
+    observation: {
+      source: "codex-cli",
+      event: { kind: "history", sample: { ts_ms: NOW - 40 * 60_000, provider: "codex", label: "Weekly limit", used: 42, limit: 100, resets_at: "2026-03-14T09:00:00Z", kind: "quota" } },
+    },
+  },
+  ...[3, 2, 1].map((cursor): PrivateStoredObservation => ({
+    cursor,
+    device: "4f2a9c1e6b0d4c7f",
+    observation: {
+      source: "grok-cli",
+      event: {
+        kind: "request",
+        record: {
+          ts_ms: NOW - (6 - cursor) * HOUR,
+          model: "grok-4.7-fast",
+          input_tokens: 4_160 * cursor,
+          output_tokens: 940,
+          cached_input_tokens: 0,
+          reasoning_tokens: 0,
+          total_tokens: 4_160 * cursor + 940,
+          cost_usd_ticks: 0,
+          route: "grok",
+          kind: "chat",
+        },
+      },
+    },
+  })),
+];
+
+/** Three at a time, newest first: `before` is the last one that the reader has. */
+async function fetchPage(before: number | null): Promise<PrivateRecentPage> {
+  const older = HISTORY.filter(({ cursor }) => before === null || cursor < before);
+  const observations = older.slice(0, 3);
+  return { observations, before: observations.at(-1)?.cursor ?? null, has_more: older.length > 3 };
 }
 
 function PrivateHistoryDemo() {
   return (
     <Frame width="wide">
-      <PrivateHistoryView
-        description="Readings your installations shared with this relay, newest first."
-        fetchPage={async () => PRIVATE_PAGE}
-        heading={false}
-        locale="en"
-        timeZone="UTC"
-      />
+      <PrivateHistoryView {...FIXED} description="Readings your installations shared with this relay, newest first." fetchPage={fetchPage} />
     </Frame>
   );
 }
 
 function ApiKeyFormDemo() {
-  const [said, setSaid] = useState("Nothing saved yet.");
+  const [account, setAccount] = useState({ provider: "openai", alias: "", secret: "" });
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState("");
+  const edit = (part: Partial<typeof account>) => {
+    setAccount({ ...account, ...part });
+    setError("");
+    setSaved("");
+  };
   return (
     <Frame width="form">
-      <ApiKeyForm
-        accounts={[{ provider: "openai", alias: "ada-work" }]}
-        onSave={async (input) => {
-          if (!input.key.startsWith("key_example_")) throw new Error("The demo only accepts a key that starts with key_example_.");
-          setSaid(`Saved ${input.provider}/${input.alias}. A real form would verify it with the provider.`);
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!account.secret.startsWith("key_example_")) return setError("The provider refused this key. Here, one that starts with key_example_ works.");
+          setSaved(`${account.provider}/${account.alias} is connected.`);
+          setAccount({ ...account, secret: "" });
         }}
-      />
-      <ApiKeyFields
-        alias="ada-work"
-        lockedIdentity
-        onAliasChange={() => undefined}
-        onProviderChange={() => undefined}
-        onSecretChange={() => undefined}
-        provider="openai"
-        secret="key_example_0000"
-      />
-      <p style={note} role="status">
-        {said}
-      </p>
-      <p style={note}>
-        The key is a made-up string: <code>key_example_0000</code>. Anything else is refused, so the failure a host shows has
-        its own place here.
-      </p>
+        style={{ display: "grid", gap: "var(--fui-space-4)" }}
+      >
+        <ApiKeyFields
+          {...account}
+          error={error}
+          onAliasChange={(alias) => edit({ alias })}
+          onProviderChange={(provider) => edit({ provider, secret: "" })}
+          onSecretChange={(secret) => edit({ secret })}
+        />
+        <div className="fui-actions">
+          <Button type="submit">Connect</Button>
+          <span role="status" style={note}>
+            {saved}
+          </span>
+        </div>
+      </form>
     </Frame>
   );
 }
 
+const REVIEW: MigrationReview = {
+  sourceEnvironment: "https://relay.example.com",
+  destinationEnvironment: "spanreed@workstation-ada",
+  items: [
+    { sourceId: "openai/work", sourceGeneration: "3", provider: "openai", targetAlias: "ada-work", action: "copyApiKey" },
+    { sourceId: "codex/team", sourceGeneration: "7", provider: "codex", targetAlias: "ada-codex", action: "authorizeOAuth" },
+  ],
+};
+
+const SESSION: MigrationSessionView = {
+  id: "migration-ada-01",
+  ownerId: "ada",
+  direction: "hostedToLocal",
+  hostedEnvironment: "https://relay.example.com",
+  localEnvironment: "spanreed@workstation-ada",
+  phase: "reviewing",
+  review: REVIEW,
+  revision: "1",
+  expiresAtMs: NOW + 6 * HOUR,
+};
+
+/** A relay that lives in this page: what is approved or cancelled here is so until the page is closed. */
+const sessions = new Map([[SESSION.id, SESSION]]);
+const MIGRATIONS: HostedMigrationApi = {
+  sessions: async () => ({ sessions: [...sessions.values()] }),
+  create: async ({ direction }) => {
+    const id = `migration-ada-0${sessions.size + 1}`;
+    sessions.set(id, { ...SESSION, id, direction, localEnvironment: null, phase: "pairing", review: null, revision: null });
+    return { id, secret: "secret-example-0000", expiresAtMs: NOW + HOUR };
+  },
+  status: async ({ id }) => sessions.get(id)!,
+  approve: async ({ id }) => sessions.set(id, { ...sessions.get(id)!, phase: "approved" }),
+  authorizations: async () => [],
+  forget: async ({ id }) => sessions.delete(id),
+  cancel: async ({ id }) => sessions.delete(id),
+};
+
 function HostedMigrationDemo() {
   return (
-    <Frame width="wide">
-      <HostedMigration api={MIGRATION_API} authorize={() => null} heading={false} now={NOW} origin="https://relay.example.com" />
-      <div style={{ display: "grid", gap: "var(--fui-space-4)" }}>
-        <p style={mono}>the review of a transfer, on its own</p>
-        <MigrationReviewDetails review={REVIEW} />
-      </div>
-      <p style={note}>
-        Pairing, the review, the approval and the receipt, with a made-up API: creating an invitation, approving a review and
-        forgetting a receipt all answer locally, and nothing leaves the page.
-      </p>
+    <Frame width="form">
+      <HostedMigration
+        {...FIXED}
+        api={MIGRATIONS}
+        authorize={({ provider, alias }) => <Button size="sm" variant="outline">{`Authorize ${provider}/${alias}`}</Button>}
+        headingLevel={2}
+        origin="https://relay.example.com"
+      />
+      <Card>
+        <CardHeader>
+          <CardTitle>What Spanreed shows</CardTitle>
+          <CardDescription>The review on its own, at the other end of the migration.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <MigrationReviewDetails review={REVIEW} />
+        </CardContent>
+      </Card>
     </Frame>
   );
 }
@@ -1043,7 +942,6 @@ function MotionDemo() {
 
 export const demos012c: Record<string, () => ReactNode> = {
   conversation: () => <ConversationDemo />,
-  "tool-call": () => <ToolCallDemo />,
   "suggestion-chips": () => <SuggestionChipsDemo />,
   "use-attachments": () => <UseAttachmentsDemo />,
   "composer-select": () => <ComposerSelectDemo />,

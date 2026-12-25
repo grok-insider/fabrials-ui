@@ -371,7 +371,7 @@ function SettingsDialogPage() {
             <DialogDescription>Your identity, appearance and how this device keeps mail.</DialogDescription>
           </DialogHeader>
           <DialogBody scroll={false} padding="none">
-            <Tabs defaultValue="Identity" orientation={narrow ? "horizontal" : "vertical"} style={{ minHeight: 0, height: "100%" }}>
+            <Tabs defaultValue="Identity" orientation={narrow ? "horizontal" : "vertical"}>
               <TabsList aria-label="Settings sections" scrollable={narrow} style={narrow ? { paddingInline: "var(--fui-dialog-pad)" } : { padding: "var(--fui-space-5) var(--fui-space-3)" }}>
                 {sections.map((label) => (
                   <TabsTrigger key={label} value={label}>
@@ -380,7 +380,7 @@ function SettingsDialogPage() {
                 ))}
               </TabsList>
               {sections.map((label) => (
-                <TabsContent key={label} value={label} style={{ overflow: "auto", minHeight: 0, padding: "var(--fui-dialog-pad)" }}>
+                <TabsContent key={label} value={label} style={{ padding: "var(--fui-dialog-pad)" }}>
                   <div style={grid}>
                     <SectionHeader title={label} description={`How ${label.toLowerCase()} works on this device.`} />
                     {Array.from({ length: 6 }, (_, index) => (

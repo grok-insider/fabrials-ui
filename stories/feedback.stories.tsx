@@ -10,6 +10,10 @@ import {
   AvatarFallback,
   Badge,
   Button,
+  Command,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
   ConfirmActionButton,
   ConfirmDialog,
   ConfirmProvider,
@@ -26,6 +30,10 @@ import {
   SectionHeader,
   StatePanel,
   StatusDot,
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
   avatarInitials,
   badgeVariants,
   formatBytes,
@@ -100,7 +108,7 @@ function StatePanelsPage() {
       title="State panels"
       description="A compact size and an inline variant for embedded regions: drawers, popovers, sidebars, list slots and palettes."
     >
-      <Block title="Every state, size sm (16 px padding)" description="The same icon and text as the default; only the padding changes.">
+      <Block title="Every state, size sm" description="The same icon and text as the default; only the padding changes.">
         <Frame bare width={358}>
           <div className="catalogue-stack">
             {states.map((item) => (
@@ -127,7 +135,7 @@ function StatePanelsPage() {
           <StatePanel state="empty" align="center" title="No folders yet" description="Create one to sort your mail." actions={<Button variant="secondary" size="sm">New folder</Button>} />
         </div>
       </Block>
-      <Block title="Centred and filling a region" description="fill takes the height of a region that has one: an empty reader pane. inline has no surface; sm keeps 16 px.">
+      <Block title="Centred and filling a region" description="fill takes the height of a region that has one: an empty reader pane. inline has no surface; sm keeps its padding.">
         <div className="catalogue-grid">
           <Frame height={220}>
             <StatePanel state="empty" align="center" variant="inline" size="sm" fill title="Select a message" description="Its content shows here." />
@@ -396,7 +404,7 @@ function KeysPage() {
       </Block>
       <Block title="In a button, a tooltip and a narrow row">
         <div className="catalogue-row">
-          {(["outline", "default", "accent", "destructive"] as const).map((variant) => (
+          {(["outline", "secondary", "ghost", "default", "accent", "destructive"] as const).map((variant) => (
             <Button key={variant} variant={variant}>
               <Search aria-hidden />
               Search
@@ -414,6 +422,20 @@ function KeysPage() {
               </li>
             ))}
           </ul>
+        </Frame>
+      </Block>
+      <Block title="In the row a palette is on">
+        <Frame bare width={358}>
+          <Command label="Go to">
+            <CommandList>
+              {[["Inbox", "i"], ["Contacts", "c"]].map(([label, key]) => (
+                <CommandItem key={key} value={label}>
+                  {label}
+                  <CommandShortcut><KbdGroup sequence><Kbd>g</Kbd><Kbd>{key}</Kbd></KbdGroup></CommandShortcut>
+                </CommandItem>
+              ))}
+            </CommandList>
+          </Command>
         </Frame>
       </Block>
       <Block title="Loading">
@@ -631,6 +653,18 @@ function TagsPage() {
           <Badge render={<button type="button" />} variant="solid" tone="info">New</Badge>
         </div>
       </Block>
+      <Block title="On a tint" description="A pressed tag of each tone, and each tone in a row that is chosen: the words keep their contrast where the tint is deeper.">
+        <div className="catalogue-row" role="group" aria-label="Pressed">
+          {tones.map(({ tone, words }) => <Badge key={tone} render={<button type="button" aria-pressed="true" />} tone={tone}>{words}</Badge>)}
+        </div>
+        <Table aria-label="Accounts">
+          <TableBody>
+            <TableRow data-selected="">
+              {tones.map(({ tone, words }) => <TableCell key={tone}><Badge tone={tone}>{words}</Badge></TableCell>)}
+            </TableRow>
+          </TableBody>
+        </Table>
+      </Block>
       <Block title="Colours that are data" description="--fui-status-color on a state, dotColor or --fui-badge-solid on a tag. The mark takes the colour and the text stays neutral.">
         <div className="catalogue-row">
           {labelTones.map(({ name, tone }) => (
@@ -766,7 +800,7 @@ function ProgressPage() {
             <Progress label="Preview build" tone="info" value={70} hint="Rendering pages" />
             <Progress label="Archive" tone="success" value={100} hint="3,412 messages · synced 2 min ago" />
             <Progress label="Relay staging" tone="warning" value={33} hint="Slow: the server asked us to wait 30 s" />
-            <Progress label="Harbour lab" tone="danger" value={48} hint="Stopped at 48 %: the password was refused" />
+            <Progress label="Harbour lab" tone="danger" value={48} hint="Stopped at 48%: the password was refused" />
           </div>
         </Frame>
       </Block>

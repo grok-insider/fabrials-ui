@@ -256,21 +256,10 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
   ),
 
   carousel: () => (
-    <div className="grid w-full max-w-[14rem] gap-1.5">
-      <div className="flex items-center gap-1.5">
-        <div className="h-11 w-6 shrink-0 rounded-md bg-muted/60" />
-        <div className="flex h-11 flex-1 items-center justify-center rounded-md bg-card font-mono text-[10px] text-foreground ring-1 ring-brand-ink/40">
-          Slide 2
-        </div>
-        <div className="h-11 w-6 shrink-0 rounded-md bg-muted/60" />
-      </div>
-      <div className="flex items-center justify-center gap-1.5 text-muted-foreground">
-        <ChevronLeft size={10} />
-        <span className="size-1.5 rounded-full bg-muted-foreground/40" />
-        <span className="size-1.5 rounded-full bg-brand-ink" />
-        <span className="size-1.5 rounded-full bg-muted-foreground/40" />
-        <ChevronRight size={10} />
-      </div>
+    <div className="flex w-full max-w-[14rem] items-center gap-2 text-foreground">
+      <ChevronLeft className="shrink-0" size={12} />
+      <div className="flex h-14 flex-1 items-center rounded-sm bg-card px-3 text-xs">Account list</div>
+      <ChevronRight className="shrink-0" size={12} />
     </div>
   ),
 

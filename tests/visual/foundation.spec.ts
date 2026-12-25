@@ -110,7 +110,7 @@ test("native preference controls retain form submission semantics", async ({ pag
   await page.getByLabel("Density").selectOption("compact");
   await page.getByLabel("Notifications", { exact: true }).uncheck();
   await page.getByRole("button", { name: "Save preferences" }).click();
-  await expect(page.getByRole("status")).toContainText("compact · notifications disabled");
+  await expect(page.getByRole("status")).toContainText("Compact density, notifications off.");
 });
 
 test("dialog traps focus, validates and restores the trigger", async ({
@@ -166,6 +166,8 @@ test("confirmation, menu and sheet retain their keyboard semantics", async ({
   ).toBeFocused();
   await page.getByRole("button", { name: "Open filters" }).click();
   await expect(page.getByRole("dialog", { name: "Filters" })).toBeVisible();
+  // The sheet fades in, and axe reads the colours of the moment it looks.
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
   const audit = await new AxeBuilder({ page }).analyze();
   expect(audit.violations).toEqual([]);
   await page.getByRole("button", { name: "Done", exact: true }).click();

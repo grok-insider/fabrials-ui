@@ -35,3 +35,24 @@ export function readTokens(css, theme) {
       tokens[name] ??= inTheme(value.replace(/\s+/g, " ").trim(), theme);
   return tokens;
 }
+
+/**
+ * A colour as `[lightness, a, b, alpha]` of Oklab: `oklch()`, or `color-mix()` of one with another or with `transparent`.
+ * @param {string} value
+ * @param {Record<string, string>} tokens
+ * @returns {number[]}
+ */
+export function colour(value, tokens) {
+  const token = /^var\(--([\w-]+)\)$/.exec(value);
+  if (token) return colour(tokens[token[1]], tokens);
+  const mix = /^color-mix\(in oklab, (.+) ([\d.]+)%, (.+)\)$/.exec(value);
+  if (mix) {
+    const [first, share] = [colour(mix[1], tokens), Number(mix[2]) / 100];
+    if (mix[3] === "transparent") return [...first.slice(0, 3), first[3] * share];
+    return colour(mix[3], tokens).map((part, index) => part + (first[index] - part) * share);
+  }
+  const [, l, c, h, alpha = "100"] = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+)%)?\)$/.exec(value) ?? [];
+  if (l === undefined) throw new Error(`Not a colour these scripts can read: ${value}`);
+  const angle = (Number(h) * Math.PI) / 180;
+  return [Number(l), Number(c) * Math.cos(angle), Number(c) * Math.sin(angle), Number(alpha) / 100];
+}

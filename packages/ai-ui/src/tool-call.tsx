@@ -1,48 +1,47 @@
 "use client";
-// Origin: Fabrials, 0.12 (from Radiant's features/core/tool-part.tsx and AI Elements' tool.tsx, rewritten on
-// ActivityDisclosure and the agent marks: no stock palette, no dependency).
+/*! Adapted from the tool of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
-import type { ComponentProps, ReactNode } from "react";
-import { ActivityDisclosure } from "./activity";
-import { AgentMark } from "./agent";
-import { CodeLines, formatDuration, useLabels, useLocale } from "@fabrials/ui";
+import { memo, useRef, type ComponentProps, type ReactNode } from "react";
+import { CodeLines, formatDuration, useLabels, useLocale, useOverflowTabStop } from "@fabrials/ui";
 import { classes } from "./shared";
+import { WorkRow, type WorkRowProps } from "./work-row";
 
-export type ToolCallState = "pending" | "running" | "done" | "error" | "denied";
+export type ToolCallState = "pending" | "approval" | "running" | "done" | "error" | "denied";
 
+/** The sentences take the name of the tool, and put it where the language wants it. */
 export type ToolCallLabels = {
-  /** The row while it waits its turn: the tool's name is appended. */
   pending: (name: string) => string;
+  /** The question of a call that may not run yet. */
+  approval: (name: string) => string;
   running: (name: string) => string;
-  /** The row once it answered; `duration` in milliseconds when the host measured it. */
-  done: (name: string) => string;
+  /** `duration` is the time it took, already written ("1.2s"), when the host measured it. */
+  done: (name: string, duration?: string) => string;
   error: (name: string) => string;
   denied: (name: string) => string;
   input: string;
   output: string;
-  errorTitle: string;
   show: string;
   hide: string;
 };
 
 const LABELS: ToolCallLabels = {
   pending: (name) => `Waiting to run ${name}`,
+  approval: (name) => `Allow ${name} to run?`,
   running: (name) => `Running ${name}`,
-  done: (name) => `Ran ${name}`,
+  done: (name, duration) => (duration ? `Ran ${name} in ${duration}` : `Ran ${name}`),
   error: (name) => `${name} failed`,
   denied: (name) => `${name} was not allowed`,
   input: "Input",
   output: "Output",
-  errorTitle: "Error",
   show: "Show details",
   hide: "Hide details",
 };
 
-/** The label a state is said with. Done adds the time when the host measured it ("Ran search_docs in 1.2s"). */
+/** The sentence of a state: "Running search_docs", "Ran search_docs in 1.2s". `duration` is in milliseconds. */
 export function toolCallLabel(state: ToolCallState, name: string, duration?: number, labels: Partial<ToolCallLabels> = {}, locale?: Intl.LocalesArgument): string {
   const text = { ...LABELS, ...labels };
-  const base = state === "pending" ? text.pending(name) : state === "running" ? text.running(name) : state === "done" ? text.done(name) : state === "error" ? text.error(name) : text.denied(name);
-  return state === "done" && duration !== undefined && Number.isFinite(duration) ? `${base} in ${formatDuration(duration, { style: "short", locale })}` : base;
+  if (state !== "done") return text[state](name);
+  return text.done(name, duration !== undefined && Number.isFinite(duration) ? formatDuration(duration, { style: "short", locale }) : undefined);
 }
 
 export type ToolPayload = { text: string; language: string };
@@ -73,78 +72,107 @@ export function toolPayload(value: unknown): ToolPayload | null {
   }
 }
 
-export type ToolCallProps = Omit<ComponentProps<"div">, "children"> & {
-  /** The tool's name, as the host knows it ("search_docs"). */
-  name: string;
-  state: ToolCallState;
-  /** What the call was given: anything that JSON can carry. */
-  input?: unknown;
-  /** What it answered, while `state` is `done`. */
-  output?: unknown;
-  /** Why it failed, while `state` is `error`. */
-  error?: string | null;
-  /** How long it took, in milliseconds. */
-  duration?: number;
-  /** The mark of the work, in place of the tool's own: an agent's steps already say what they are doing. */
-  icon?: ReactNode;
-  /** Open by default: only on error, unless a host says otherwise here. */
-  defaultOpen?: boolean;
-  labels?: Partial<ToolCallLabels>;
-  className?: string;
-};
+/** Whether there is anything to show, without writing it out: a closed row costs nothing however much its tool answered. */
+const carries = (value: unknown) => (typeof value === "string" ? /\S/.test(value) : value != null);
 
-const MARK_VARIANTS: Record<ToolCallState, "orbit" | undefined> = { pending: "orbit", running: "orbit", done: undefined, error: undefined, denied: undefined };
-
-/**
- * A tool call in an answer: its name and state in words, with the agent mark of what it is doing, opening onto what it was
- * given and what it answered. Failed and denied calls open by themselves, since their reason is what a reader wants first.
- */
-export function ToolCall({ name, state, input, output, error, duration, icon, defaultOpen, labels, className, ...props }: ToolCallProps) {
-  const text = useLabels("toolCall", LABELS, labels);
-  const said = toolCallLabel(state, name, duration, text, useLocale());
-  const mark = icon ?? <AgentMark outcome={state === "done" ? "done" : state === "error" || state === "denied" ? "failed" : undefined} variant={MARK_VARIANTS[state]} />;
-  const payload = toolPayload(input);
-  const result = toolPayload(output);
-  const hasBody = Boolean(payload || result || (state === "error" && error));
-  if (!hasBody) {
-    return (
-      <div {...props} className={classes("fui-tool-call", className)} data-slot="tool-call" data-state={state}>
-        <ActivityDisclosure icon={<span className="fui-tool-call-mark">{mark}</span>} label={said} live={state === "running"} timer={state === "running"} />
-      </div>
-    );
-  }
+/** A command as it was given. A browser breaks a line after any hyphen, and half a flag reads as another one: each stays whole. */
+function CommandLines({ text }: { text: string }) {
   return (
-    <div {...props} className={classes("fui-tool-call", className)} data-slot="tool-call" data-state={state}>
-      <ActivityDisclosure
-        defaultOpen={defaultOpen ?? state === "error"}
-        icon={<span className="fui-tool-call-mark">{mark}</span>}
-        label={said}
-        live={state === "running"}
-        timer={state === "running"}
-        toggleLabel={(open) => (open ? text.hide : text.show)}
-      >
-        <div className="fui-tool-call-parts">
-          {payload ? <ToolPart label={text.input} payload={payload} /> : null}
-          {state === "error" && error ? (
-            <div className="fui-tool-call-failure">
-              <span className="fui-tool-call-part-label">{text.errorTitle}</span>
-              <p className="fui-tool-call-error">{error}</p>
-            </div>
-          ) : null}
-          {result ? <ToolPart label={text.output} payload={result} /> : null}
-        </div>
-      </ActivityDisclosure>
-    </div>
+    <code>
+      {text
+        .replace(/\n$/, "")
+        .split("\n")
+        .map((line, index) => (
+          <span className="fui-code-line" key={index}>
+            {(line || " ").split(/((?<!\S)[^\s-]*-\S*)/).map((words, place) =>
+              place % 2 ? (
+                <span className="fui-tool-call-word" key={place}>
+                  {words}
+                </span>
+              ) : (
+                words
+              ),
+            )}
+          </span>
+        ))}
+    </code>
   );
 }
 
-function ToolPart({ label, payload }: { label: string; payload: ToolPayload }) {
+/** What a call was given, or what it answered. Written out and coloured once for each value, and only while the row is open. */
+const ToolPart = memo(function ToolPart({ part, label, value }: { part: "input" | "output"; label: string; value: unknown }) {
+  const well = useRef<HTMLPreElement>(null);
+  const tabStop = useOverflowTabStop(well);
+  const payload = toolPayload(value);
+  if (!payload) return null;
   return (
-    <div className="fui-tool-call-part">
+    <div className="fui-tool-call-part" data-part={part}>
       <span className="fui-tool-call-part-label">{label}</span>
-      <pre aria-label={label} className="fui-tool-call-code fui-code-panel-body" tabIndex={0}>
-        <CodeLines code={payload.text} language={payload.language} />
+      <pre aria-label={label} className="fui-tool-call-code fui-code-panel-body" ref={well} role="group" tabIndex={tabStop}>
+        {part === "input" && payload.language === "text" ? (
+          <CommandLines text={payload.text} />
+        ) : (
+          <CodeLines code={payload.text} language={payload.language} />
+        )}
       </pre>
     </div>
+  );
+});
+
+export type ToolCallProps = Omit<ComponentProps<"div">, "children"> &
+  Pick<WorkRowProps, "open" | "onOpenChange"> & {
+    /** The tool's name, as the host knows it ("search_docs"). */
+    name: string;
+    /** `approval` asks: the row opens by itself on what would run, and `actions` holds the answers. */
+    state: ToolCallState;
+    /** What the call was given: anything that JSON can carry. A string is shown as it is, so pass a command as one. */
+    input?: unknown;
+    /** What it answered. */
+    output?: unknown;
+    /** Why it failed or was not allowed, in one sentence. */
+    error?: string | null;
+    /** How long it took, in milliseconds. */
+    duration?: number;
+    /** The kind of tool, once it has answered. A tick by default. */
+    icon?: ReactNode;
+    /** Whether it is open before the reader touches it. By itself it opens when it asks, when it fails and when it is not allowed. */
+    defaultOpen?: boolean;
+    /** Keys under the row, outside its own, so they are there while it is closed: the answers to an approval, a new try after a failure. */
+    actions?: ReactNode;
+    /** The words of the row. A `LabelsProvider` sets them for every call (scope `toolCall`). */
+    labels?: Partial<ToolCallLabels>;
+  };
+
+/**
+ * A tool call in an answer: a row that says its name and its state, opening onto what it was given and what it answered. A
+ * call that asks, fails or is not allowed opens by itself, unless the reader has already closed it.
+ */
+export function ToolCall({ name, state, input, output, error, duration, icon, defaultOpen, labels, className, ...props }: ToolCallProps) {
+  const text = useLabels("toolCall", LABELS, labels);
+  const locale = useLocale();
+  const stopped = state === "error" || state === "denied";
+  const reason = stopped && error;
+  return (
+    <WorkRow
+      className={classes("fui-tool-call", className)}
+      data-slot="tool-call"
+      data-state={state}
+      icon={icon}
+      label={toolCallLabel(state, name, duration, text, locale)}
+      mark="orbit"
+      opens={defaultOpen ?? (stopped || state === "approval")}
+      status={state === "error" ? "failed" : state}
+      timer={state === "running"}
+      toggleLabel={(open) => (open ? text.hide : text.show)}
+      {...props}
+    >
+      {reason || carries(input) || carries(output) ? (
+        <div className="fui-tool-call-parts">
+          {reason ? <p className="fui-tool-call-error">{reason}</p> : null}
+          {carries(input) ? <ToolPart label={text.input} part="input" value={input} /> : null}
+          {carries(output) ? <ToolPart label={text.output} part="output" value={output} /> : null}
+        </div>
+      ) : null}
+    </WorkRow>
   );
 }

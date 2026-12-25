@@ -27,7 +27,6 @@ test("generic source only depends on presentation libraries and local modules", 
           "lucide-react",
           "embla-carousel-react",
           "react-resizable-panels",
-          "recharts",
         ]);
         assert.ok(
           specifier.startsWith("./") ||

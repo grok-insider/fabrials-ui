@@ -1,161 +1,110 @@
 /* AgentMark and ContextMeter. */
-/* How far a filling mark has gone: one cell, or one row, per step. Registered so it can be animated in steps. */
-@property --fui-agent-t {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
 @layer components {
   .fui-agent-mark {
+    position: relative;
     display: inline-block;
     flex: none;
-    width: 1em;
-    height: 1em;
-    color: var(--muted-foreground);
+    inline-size: 1rem;
+    block-size: 1rem;
+    vertical-align: middle;
   }
-  .fui-agent-mark rect {
-    fill: currentColor;
-    opacity: 0.22;
+  .fui-agent-mark[data-tone="ink"] {
+    --fui-light-1: currentColor;
+    --fui-light-2: currentColor;
+    --fui-light-3: currentColor;
   }
-  .fui-agent-mark[data-tone="light"] rect[data-band="1"] {
-    fill: var(--fui-light-1);
-  }
-  .fui-agent-mark[data-tone="light"] rect[data-band="2"] {
-    fill: var(--fui-light-2);
-  }
-  .fui-agent-mark[data-tone="light"] rect[data-band="3"] {
-    fill: var(--fui-light-3);
-  }
-  /* The still patterns: what reduced motion shows, and the frame every animation starts from. */
-  .fui-agent-mark[data-variant="wave"] rect {
-    opacity: calc(1 - var(--fui-agent-step) * 0.18);
-  }
-  .fui-agent-mark[data-variant="orbit"] rect:first-child {
-    opacity: 1;
-  }
-  .fui-agent-mark[data-variant="orbit"] .fui-agent-core {
-    opacity: 0.45;
-  }
-  .fui-agent-mark[data-variant="dither"] rect[data-on] {
-    opacity: 1;
-  }
-  /* A scan's columns take turns and hold their head and trail. The other new marks read how far the work has gone from one
-     number, --fui-agent-t, that steps through the cycle a cell or a row at a time: writing keeps what it has filled, the
-     newest cell brightest; reading lights the line it is on up to its head, and the lines it has read go faint; raster dims
-     the rows behind its band; an upload fills from the bottom. */
-  .fui-agent-mark[data-variant="scan"] rect {
-    opacity: var(--fui-agent-still);
-  }
-  .fui-agent-mark[data-variant="type"] {
-    --fui-agent-t: 9;
-  }
-  .fui-agent-mark[data-variant="lines"] {
-    --fui-agent-t: 6;
-  }
-  .fui-agent-mark[data-variant="lines"] rect {
-    --fui-agent-passed: clamp(0, (var(--fui-agent-t) - var(--fui-agent-step) - 0.5) * 1000, 1);
-    --fui-agent-head: calc(var(--fui-agent-passed) - clamp(0, (var(--fui-agent-t) - var(--fui-agent-step) - 1.5) * 1000, 1));
-    --fui-agent-on-line: calc(
-      clamp(0, (var(--fui-agent-t) - var(--fui-agent-row) * 4 - 0.5) * 1000, 1) *
-        clamp(0, (var(--fui-agent-row) * 4 + 4.5 - var(--fui-agent-t)) * 1000, 1)
-    );
-    --fui-agent-read: clamp(0, (var(--fui-agent-t) - var(--fui-agent-row) * 4 - 4.5) * 1000, 1);
-    opacity: calc(
-      0.14 + var(--fui-agent-read) * 0.12 + var(--fui-agent-passed) * var(--fui-agent-on-line) * 0.5 + var(--fui-agent-head) * 0.36
-    );
-  }
-  .fui-agent-mark:is([data-variant="raster"], [data-variant="fill"]) {
-    --fui-agent-t: 2;
-  }
-  .fui-agent-mark:is([data-variant="type"], [data-variant="raster"], [data-variant="fill"]) rect {
-    --fui-agent-lit: clamp(0, (var(--fui-agent-t) - var(--fui-agent-step) - 0.5) * 1000, 1);
-    --fui-agent-behind: clamp(0, (var(--fui-agent-t) - var(--fui-agent-step) - 1.5) * 1000, 1);
-    opacity: calc(0.14 + var(--fui-agent-lit) * 0.86 - var(--fui-agent-behind) * 0.3);
-  }
-  .fui-agent-mark[data-variant="raster"] rect {
-    opacity: calc(0.14 + var(--fui-agent-lit) * 0.86 - var(--fui-agent-behind) * 0.46);
-  }
-  /* Settled: a tick or a cross in the cells, in the success or danger ink. The light has gone out. */
-  .fui-agent-mark[data-outcome] rect {
-    opacity: 0.12;
-  }
-  .fui-agent-mark[data-outcome] rect[data-on] {
-    opacity: 1;
-  }
-  .fui-agent-mark[data-outcome="done"] {
-    color: var(--fui-success-ink);
+  .fui-agent-mark > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
   }
   .fui-agent-mark[data-outcome="failed"] {
     color: var(--fui-danger-ink);
   }
+  /* One light that walks a still grid of cells: across it (wave), or round it, with no cell in the middle (orbit). The grid is
+     a mask and the light a picture that moves under it, so nothing is painted while it runs. Reduced motion holds it still. */
+  .fui-agent-mark[data-variant] {
+    padding: 0.1875rem;
+    overflow: hidden;
+    background: var(--fui-fill-press);
+    mask: conic-gradient(transparent 75%, var(--foreground) 0) 0 0 / 40% 40% content-box;
+  }
+  .fui-agent-mark[data-variant]::before {
+    content: "";
+    position: absolute;
+    inset: -25%;
+  }
+  .fui-agent-mark[data-variant="orbit"] {
+    mask:
+      linear-gradient(var(--foreground) 0 0) center / 20% 20% no-repeat content-box exclude,
+      conic-gradient(transparent 75%, var(--foreground) 0) 0 0 / 40% 40% content-box;
+  }
+  .fui-agent-mark[data-variant="orbit"]::before {
+    background: conic-gradient(transparent 35%, var(--fui-light-3) 62%, var(--fui-light-1) 82%, var(--fui-light-2) 92%, transparent);
+  }
+  .fui-agent-mark[data-variant="wave"]::before {
+    background: linear-gradient(135deg, transparent 28%, var(--fui-light-3) 40%, var(--fui-light-1) 50%, var(--fui-light-2) 56%, transparent 66%);
+  }
   @media (prefers-reduced-motion: no-preference) {
-    .fui-agent-mark[data-variant="wave"] rect {
-      animation: fui-agent-wave 1.4s var(--fui-ease) infinite;
-      animation-delay: calc(var(--fui-agent-step) * 120ms - 1.4s);
+    .fui-agent-mark[data-variant="orbit"]::before {
+      animation: fui-agent-orbit var(--fui-duration-loop) linear infinite;
     }
-    .fui-agent-mark[data-variant="orbit"] rect:not(.fui-agent-core) {
-      animation: fui-agent-orbit 0.96s linear infinite;
-      animation-delay: calc(var(--fui-agent-step) * 120ms - 0.96s);
-    }
-    .fui-agent-mark[data-variant="orbit"] .fui-agent-core {
-      animation: fui-agent-breathe 1.92s ease-in-out infinite;
-    }
-    .fui-agent-mark[data-variant="dither"] rect {
-      animation: fui-agent-dither 2.4s linear infinite;
-      animation-delay: calc(var(--fui-agent-step) * 75ms - 2.4s);
-    }
-    .fui-agent-mark[data-variant="scan"] rect {
-      animation: fui-agent-hop 1s steps(1, end) infinite;
-      animation-delay: calc(var(--fui-agent-step) * 250ms - 1s);
-    }
-    .fui-agent-mark[data-variant="lines"] {
-      animation: fui-agent-lines 1.62s steps(18, jump-none) infinite;
-    }
-    .fui-agent-mark[data-variant="type"] {
-      animation: fui-agent-cells 2.1s steps(21, jump-none) infinite;
-    }
-    .fui-agent-mark:is([data-variant="raster"], [data-variant="fill"]) {
-      animation: fui-agent-rows 1.68s steps(7, jump-none) infinite;
+    .fui-agent-mark[data-variant="wave"]::before {
+      animation: fui-agent-wave var(--fui-duration-loop) linear infinite;
     }
   }
   @media (forced-colors: active) {
-    .fui-agent-mark rect {
-      fill: CanvasText;
+    .fui-agent-mark[data-variant] {
+      --fui-light-1: CanvasText;
+      --fui-light-2: CanvasText;
+      --fui-light-3: CanvasText;
+      /* Not GrayText, which a palette may give the weight of the light itself. */
+      background: color-mix(in srgb, CanvasText 24%, transparent);
+      forced-color-adjust: none;
     }
   }
-  /* Right to left, forced colors and print for the chat pieces */
-  /* What draws a direction turns with the page: a scan sweeps, lines are read and a page is written from the inline start,
-     and the arrow of a link that leaves the page points to the inline end. */
-  .fui-agent-mark:is([data-variant="scan"], [data-variant="lines"], [data-variant="type"]):dir(rtl) {
+  .fui-agent-mark[data-variant="wave"]:dir(rtl) {
     scale: -1 1;
+  }
+  [data-fui-loading] > .fui-loading-content .fui-agent-mark:not([data-outcome], [data-skeleton="keep"], [data-skeleton="keep"] *) {
+    border-radius: var(--fui-radius-xs);
+    background: var(--fui-skeleton) !important;
+    mask: none;
+  }
+  [data-fui-loading] > .fui-loading-content .fui-agent-mark:not([data-skeleton="keep"], [data-skeleton="keep"] *)::before {
+    visibility: hidden;
   }
   .fui-context-meter {
     display: grid;
     gap: var(--fui-space-2);
-    min-width: 0;
+    min-inline-size: 0;
     font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
   }
   .fui-context-meter-head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--fui-space-1) var(--fui-space-3);
+    gap: 0 var(--fui-space-3);
   }
   .fui-context-meter-label {
     font-weight: var(--fui-weight-medium);
   }
-  .fui-context-meter-reading {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--fui-space-2);
+  .fui-context-meter-reading,
+  .fui-context-meter-legend {
+    display: flex;
+    flex-wrap: wrap;
     color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
+    font-size: var(--fui-text-xs);
     font-variant-numeric: tabular-nums;
-    letter-spacing: var(--fui-tracking-label);
+    line-height: var(--fui-leading-xs);
   }
-  .fui-context-meter-percent {
+  .fui-context-meter-reading {
+    gap: var(--fui-space-2);
+  }
+  .fui-context-meter-percent,
+  .fui-context-meter-value {
     color: var(--foreground);
   }
   .fui-context-meter[data-tone="warning"] .fui-context-meter-percent {
@@ -167,153 +116,65 @@
   .fui-context-meter-track {
     display: flex;
     gap: 2px;
-    height: 0.5rem;
+    block-size: 0.5rem;
     overflow: hidden;
     border-radius: var(--fui-radius-full);
-    background: var(--muted);
-  }
-  .fui-context-meter[data-tone="warning"] .fui-context-meter-track {
-    background: color-mix(in oklab, var(--warning) var(--fui-tint-edge), var(--muted));
-  }
-  .fui-context-meter[data-tone="danger"] .fui-context-meter-track {
-    background: color-mix(in oklab, var(--destructive) var(--fui-tint-edge), var(--muted));
+    background: var(--fui-fill);
   }
   .fui-context-meter-part {
     flex: none;
     min-inline-size: 2px;
-    height: 100%;
-    transition: inline-size var(--fui-duration-slow) var(--fui-ease-out);
+    transition: inline-size var(--fui-duration-slow) var(--fui-ease);
   }
   .fui-context-meter-legend {
-    display: flex;
-    flex-wrap: wrap;
     gap: var(--fui-space-1-5) var(--fui-space-4);
     margin: 0;
     padding: 0;
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
     list-style: none;
   }
   .fui-context-meter-legend > li {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: var(--fui-space-1-5);
   }
   .fui-context-meter-swatch {
     flex: none;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 2px;
-  }
-  :is(.fui-context-meter-part, .fui-context-meter-swatch)[data-series="1"] {
-    background: var(--chart-1);
-  }
-  :is(.fui-context-meter-part, .fui-context-meter-swatch)[data-series="2"] {
-    background: var(--chart-2);
-  }
-  :is(.fui-context-meter-part, .fui-context-meter-swatch)[data-series="3"] {
-    background: var(--chart-3);
-  }
-  :is(.fui-context-meter-part, .fui-context-meter-swatch)[data-series="4"] {
-    background: var(--chart-5);
-  }
-  :is(.fui-context-meter-part, .fui-context-meter-swatch)[data-series="5"] {
-    background: var(--chart-6);
-  }
-  .fui-context-meter-swatch[data-free] {
-    background: var(--muted);
-    box-shadow: inset 0 0 0 1px var(--border);
-  }
-  .fui-context-meter-value {
-    color: var(--foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: var(--fui-tracking-label);
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: var(--fui-radius-xs);
+    background: var(--fui-fill-press);
   }
   @media (forced-colors: active) {
-    .fui-context-meter-part {
-      background: CanvasText;
+    /* Marks whose colour is the information: they keep it, with an edge that shows on any Canvas. */
+    .fui-context-meter-part,
+    .fui-context-meter-swatch {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+      forced-color-adjust: none;
     }
+    .fui-context-meter-track {
+      border: 1px solid CanvasText;
+    }
+  }
+  /* Inside Loading its parts are one neutral bone. */
+  [data-fui-loading]
+    > .fui-loading-content
+    :is(.fui-context-meter-part, .fui-context-meter-swatch):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    background-color: var(--fui-skeleton) !important;
   }
   @media (prefers-reduced-motion: no-preference) {
-  @keyframes fui-agent-wave {
-    0%,
-    70%,
-    100% {
-      opacity: 0.18;
+    @keyframes fui-agent-orbit {
+      to {
+        rotate: 1turn;
+      }
     }
-    30% {
-      opacity: 1;
+    @keyframes fui-agent-wave {
+      from {
+        translate: -50% -50%;
+      }
+      to {
+        translate: 50% 50%;
+      }
     }
-  }
-  @keyframes fui-agent-orbit {
-    0% {
-      opacity: 1;
-    }
-    62%,
-    100% {
-      opacity: 0.14;
-    }
-  }
-  @keyframes fui-agent-breathe {
-    50% {
-      opacity: 0.95;
-    }
-  }
-  @keyframes fui-agent-dither {
-    0%,
-    4% {
-      opacity: 0.14;
-    }
-    12%,
-    50% {
-      opacity: 1;
-    }
-    58%,
-    100% {
-      opacity: 0.14;
-    }
-  }
-  /* The head hops a whole cell at a time, leaving a trail of two. */
-  @keyframes fui-agent-hop {
-    0% {
-      opacity: 1;
-    }
-    25% {
-      opacity: 0.5;
-    }
-    50% {
-      opacity: 0.25;
-    }
-    75%,
-    100% {
-      opacity: 0.14;
-    }
-  }
-  @keyframes fui-agent-cells {
-    from {
-      --fui-agent-t: 0;
-    }
-    to {
-      --fui-agent-t: 20;
-    }
-  }
-  @keyframes fui-agent-rows {
-    from {
-      --fui-agent-t: 0;
-    }
-    to {
-      --fui-agent-t: 6;
-    }
-  }
-  @keyframes fui-agent-lines {
-    from {
-      --fui-agent-t: 0;
-    }
-    to {
-      --fui-agent-t: 17;
-    }
-  }
   }
 }

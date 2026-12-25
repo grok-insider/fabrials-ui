@@ -96,7 +96,7 @@ test("steps cut the track into segments, each filled by its share of the value",
 
 test("a ring closes clockwise by its dash offset, from nothing: its fill is there before the first value, and not seen", () => {
   const html = renderToStaticMarkup(<Progress aria-label="Upload" value={40} variant="ring" />);
-  assert.match(html, /class="fui-progress-track fui-progress-ring" style="--fui-progress-ring-size:24px;--fui-progress-ring-stroke:2.5px"/);
+  assert.match(html, /class="fui-progress-track fui-progress-ring" style="--fui-progress-ring-size:1.5rem;--fui-progress-ring-stroke:0.15625rem"/);
   assert.match(html, /<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">/);
   assert.match(html, /<circle class="fui-progress-ring-track" cx="12" cy="12" pathLength="100" r="10.75" stroke-width="2.5"><\/circle>/);
   assert.match(html, /<circle class="fui-progress-ring-fill"[^>]*style="stroke-dashoffset:60"/);
@@ -154,10 +154,11 @@ test("progress styles: one track tone, sizes and tones from tokens, a value that
   assert.equal(declared(styles, '.fui-progress:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"])')["--fui-progress-light-1"], "var(--fui-progress-fill)");
 });
 
-test("in a skeleton the track is one neutral shape and the segments' fills are not drawn", () => {
+test("in a skeleton the track is one neutral shape: no fill of a segment and no line of an unknown total, but in a part that is kept", () => {
   const list = styles.slice(styles.indexOf("Controls that carry their own fill become one solid"), styles.indexOf("A native checkbox or radio has no CSS box"));
   assert.equal((list.match(/\.fui-progress-track,/g) ?? []).length, 2);
-  assert.match(styles, /\[data-fui-loading\] > \.fui-loading-content \.fui-progress-segment::before \{\s*background: transparent !important;/);
+  const drawn = '[data-fui-loading] > .fui-loading-content :is(.fui-progress-segment, .fui-progress-indicator):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))::before';
+  assert.equal(declared(styles, drawn).background, "transparent !important");
 });
 
 test("forced colors: the light holds still as a dashed line in Highlight; a ring is a thin circle and a thick part", () => {
@@ -165,6 +166,7 @@ test("forced colors: the light holds still as a dashed line in Highlight; a ring
   const line = forced(".fui-progress-indicator[data-indeterminate]::before");
   assert.equal(line["forced-color-adjust"], "none");
   assert.match(line.background, /^repeating-linear-gradient\(90deg, Highlight /);
-  assert.deepEqual(forced(".fui-progress-ring-track"), { stroke: "CanvasText", "stroke-width": "1px" });
-  assert.deepEqual(forced(".fui-progress-ring-fill"), { stroke: "Highlight", "stroke-width": "var(--fui-progress-ring-stroke)" });
+  assert.deepEqual(forced(".fui-progress-ring-track"), { stroke: "CanvasText" });
+  assert.deepEqual(forced(".fui-progress-ring:not([data-indeterminate]) .fui-progress-ring-track"), { "stroke-width": "1px" });
+  assert.deepEqual(forced(".fui-progress-ring-fill"), { stroke: "Highlight" });
 });

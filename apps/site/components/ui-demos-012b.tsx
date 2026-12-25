@@ -427,6 +427,7 @@ function ToggleDemo() {
 
 function ChartLegendDemo() {
   const [hidden, setHidden] = useState<readonly string[]>([]);
+  const alone = (id: string) => hidden.length === series.length - 1 && !hidden.includes(id);
   const series = [
     {
       id: "requests",
@@ -444,12 +445,12 @@ function ChartLegendDemo() {
       id: "keys",
       label: "Keys",
       color: "var(--chart-3)",
-      pattern: "dither" as const,
+      pattern: "line" as const,
     },
   ];
   return (
     <Frame width="wide">
-      <div style={{ ...plate, gap: "var(--fui-space-4)" }}>
+      <div style={{ display: "grid", gap: "var(--fui-space-4)" }}>
         <ChartLegend aria-label="Series">
           {series.map((one) => (
             <LegendItem
@@ -457,7 +458,7 @@ function ChartLegendDemo() {
               hidden={hidden.includes(one.id)}
               key={one.id}
               label={one.label}
-              onOnly={() => setHidden(series.filter((other) => other.id !== one.id).map((other) => other.id))}
+              onOnly={() => setHidden(alone(one.id) ? [] : series.filter((other) => other.id !== one.id).map((other) => other.id))}
               onToggle={() => setHidden(hidden.includes(one.id) ? hidden.filter((id) => id !== one.id) : [...hidden, one.id])}
               pattern={one.pattern}
             />
@@ -476,13 +477,12 @@ function ChartLegendDemo() {
         <div style={rows}>
           <span style={mono}>One key:</span>
           <Swatch color="var(--chart-1)" />
+          <Swatch color="var(--chart-3)" pattern="line" />
           <Swatch color="var(--chart-2)" pattern="dashed" />
-          <Swatch color="var(--chart-3)" pattern="dither" />
         </div>
       </div>
       <p style={note}>
-        The three keys and the ramp are the parts a chart&apos;s own legend is made of, so a legend beside a visual of the
-        host&apos;s own matches it. The ramp is painted in cells on purpose: a colour that encodes a value is data.
+        A press leaves one series alone and a second one brings the others back. With Shift, Ctrl or ⌘ it takes off just that one.
       </p>
     </Frame>
   );

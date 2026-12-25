@@ -4,7 +4,7 @@
 // Markup and CSS contracts are asserted in tests/unit/structure.test.tsx (bun); this file needs a DOM, so it lives with
 // the site's jsdom suite and runs against the built package (bun run build first).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRef, useState } from "react";
+import { createRef, useState, type ReactElement } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -16,6 +16,8 @@ import {
   ItemGroup,
   ItemLink,
   ItemTitle,
+  LabelsProvider,
+  ListBox,
   NativeCheckbox,
   PageHeader,
   ResizableHandle,
@@ -31,6 +33,8 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
+  SuggestionGrid,
+  Table,
   Tabs,
   TabsContent,
   TabsList,
@@ -218,6 +222,67 @@ describe("Sidebar", () => {
     const rail = document.querySelector<HTMLButtonElement>("[data-slot='sidebar-rail']")!;
     expect(rail.getAttribute("aria-label")).toBe("Alternar navegación");
     expect(rail.getAttribute("title")).toBe("Alternar navegación");
+  });
+});
+
+describe("ListBox", () => {
+  const props = { "aria-label": "Senders", getKey: (name: string) => name, renderItem: (name: string) => name, selectionMode: "multiple" as const };
+  const chosen = () => screen.queryAllByRole("option", { selected: true }).map((row) => row.textContent);
+
+  it("extends the choice from the row it started on, wherever a filter has put it, and from none that has gone", () => {
+    Element.prototype.scrollIntoView ??= () => {};
+    const { rerender } = render(<ListBox {...props} items={["Ana", "Bo", "Cai", "Dee", "Eli", "Fay"]} isDisabled={(name) => name.length > 3} />);
+    fireEvent.click(screen.getByRole("option", { name: "Eli" }));
+    rerender(<ListBox {...props} items={["Bo", "Dee", "Eli"]} isDisabled={(name) => name.length > 3} />);
+    fireEvent.click(screen.getByRole("option", { name: "Bo" }), { shiftKey: true });
+    expect(chosen()).toEqual(["Bo", "Dee", "Eli"]);
+    rerender(<ListBox {...props} items={["Ana", "Bo"]} isDisabled={(name) => name.length > 3} />);
+    fireEvent.click(screen.getByRole("option", { name: "Ana" }), { shiftKey: true });
+    expect(chosen()).toEqual(["Ana"]);
+  });
+
+  it("draws the rows it stands on when the filter that left a few is cleared", () => {
+    const rows = Array.from({ length: 500 }, (_, index) => `Row ${index}`);
+    const list = (items: string[]) => <ListBox aria-label="Log" getKey={props.getKey} items={items} renderItem={props.renderItem} virtual={{ estimateSize: 40 }} />;
+    const { rerender } = render(list(rows));
+    const scroller = screen.getByRole("listbox");
+    // With three rows left the browser is back at the top, and says so; when the others return it has nothing to say.
+    const stand = (top: number) => {
+      scroller.scrollTop = top;
+      fireEvent.scroll(scroller);
+    };
+    stand(16_000);
+    expect(screen.queryByRole("option", { name: "Row 0" })).toBeNull();
+    rerender(list(rows.slice(0, 3)));
+    stand(0);
+    rerender(list(rows));
+    expect(screen.queryByRole("option", { name: "Row 0" })).not.toBeNull();
+  });
+});
+
+it("a row of suggestions that overflows is a tab stop, also when the host takes its ref", () => {
+  vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(900);
+  const ref = createRef<HTMLUListElement>();
+  render(<SuggestionGrid ref={ref} />);
+  expect(ref.current).toBe(screen.getByRole("list", { name: "Suggestions" }));
+  expect(ref.current!.tabIndex).toBe(0);
+});
+
+describe("Table", () => {
+  it("names the region it scrolls in by regionLabel, then by the product's words round its own name, then in English", () => {
+    vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(900);
+    const region = (table: ReactElement) => {
+      const { unmount } = render(table);
+      const name = screen.getByRole("region").getAttribute("aria-label");
+      unmount();
+      return name;
+    };
+    expect(region(<Table />)).toBe("Scrollable table");
+    expect(region(<Table aria-label="Invoices" />)).toBe("Invoices table");
+    expect(region(<Table aria-label="Invoices" regionLabel="Invoices, scrollable" />)).toBe("Invoices, scrollable");
+    const labels = { table: { region: (name?: string) => (name ? `Tabla ${name}` : "Tabla desplazable") } };
+    expect(region(<LabelsProvider labels={labels}><Table /></LabelsProvider>)).toBe("Tabla desplazable");
+    expect(region(<LabelsProvider labels={labels}><Table aria-label="Facturas" /></LabelsProvider>)).toBe("Tabla Facturas");
   });
 });
 

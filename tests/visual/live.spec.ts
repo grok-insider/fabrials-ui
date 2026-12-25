@@ -59,24 +59,33 @@ for (const { hand, options, width, expected } of [
 test("the words of a row and those of its key stand on one baseline, and so does the clock of a take", async ({ page }) => {
   await open(page, PIECES);
   await takesAreRead(page);
-  // Text of one size has its baseline as far from its foot, and is drawn on whole pixels.
-  const feet = await page.locator(".fui-recorder-row, .fui-live-pill").evaluateAll((rows) =>
-    rows.flatMap((row) => {
-      const texts = [...row.querySelectorAll(".fui-recorder-words, .fui-player-clock, .fui-live-pill-line, .fui-recorder-end .fui-button, .fui-live-pill-action .fui-button")].filter((part) => part.textContent);
-      if (texts.length < 2 || row.getBoundingClientRect().height > 44) return [];
-      return [
-        texts.map((part) => {
-          const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
-          walk.nextNode();
-          const range = document.createRange();
-          range.selectNodeContents(walk.currentNode);
-          return `${getComputedStyle(walk.currentNode.parentElement!).fontSize} at ${Math.round(range.getClientRects()[0]!.bottom - row.getBoundingClientRect().top)}`;
+  // A key is taller on a phone, and its words may be larger there.
+  for (const [width, height] of [
+    [1440, 44],
+    [390, 52],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    // Text of one size has its baseline as far from its foot, and is drawn on whole pixels.
+    const feet = await page.locator(".fui-recorder-row, .fui-live-pill").evaluateAll(
+      (rows, tallest) =>
+        rows.flatMap((row) => {
+          const texts = [...row.querySelectorAll(".fui-recorder-words, .fui-player-clock, .fui-live-pill-line, .fui-recorder-end .fui-button, .fui-live-pill-action .fui-button")].filter((part) => part.textContent);
+          if (texts.length < 2 || row.getBoundingClientRect().height > tallest) return [];
+          return [
+            texts.map((part) => {
+              const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+              walk.nextNode();
+              const range = document.createRange();
+              range.selectNodeContents(walk.currentNode);
+              return `${getComputedStyle(walk.currentNode.parentElement!).fontSize} at ${Math.round(range.getClientRects()[0]!.bottom - row.getBoundingClientRect().top)}`;
+            }),
+          ];
         }),
-      ];
-    }),
-  );
-  expect(feet.length).toBeGreaterThan(12);
-  for (const row of feet) expect(new Set(row).size, row.join(", ")).toBe(1);
+      height,
+    );
+    expect(feet.length, `${width} px`).toBeGreaterThan(12);
+    for (const row of feet) expect(new Set(row).size, `${width} px: ${row.join(", ")}`).toBe(1);
+  }
 });
 
 test("a take that cannot be played says so on the line where the note begins, and can still be used", async ({ page }) => {
@@ -115,11 +124,33 @@ test("words that do not fit make the recorder taller, and nothing of it is cut: 
           .map((part) => `${panel.getAttribute("aria-label")}: ${part.className}`);
       }),
     );
+  /** The panels whose glyph does not stand on the first line of its words. */
+  const parted = () =>
+    page.locator(".fui-recorder:has(.fui-recorder-words)").evaluateAll((panels) =>
+      panels
+        .filter((panel) => {
+          const range = document.createRange();
+          range.selectNodeContents(panel.querySelector(".fui-recorder-words")!);
+          const [line, glyph] = [range.getClientRects()[0]!, panel.querySelector(".fui-recorder-start > *")!.getBoundingClientRect()];
+          return Math.abs(line.top + line.height / 2 - glyph.top - glyph.height / 2) > 1;
+        })
+        .map((panel) => panel.getAttribute("aria-label")),
+    );
   expect(await cut()).toEqual([]);
+  expect(await parted()).toEqual([]);
   const german = block(page, "The recorder where words do not fit").locator(".fui-recorder");
   for (const height of (await measure(german)).map(([height]) => height)) expect(height).toBeGreaterThan(76);
   await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
   expect(await cut()).toEqual([]);
+  // Only this one has a word that is wider than what is left beside the glyph: it goes under it, and is not broken.
+  expect(await parted()).toEqual(["Recorder, german, idle"]);
+  const word = await german.first().locator(".fui-recorder-words").evaluate((node) => {
+    const range = document.createRange();
+    range.setStart(node.firstChild!, 0);
+    range.setEnd(node.firstChild!, node.firstChild!.textContent!.indexOf(" "));
+    return range.getClientRects().length;
+  });
+  expect(word).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -272,6 +303,13 @@ test("the pill shows words from their start while they fit and their end once th
   expect(await words.evaluate((room) => Math.round(room.getBoundingClientRect().right - room.firstElementChild!.getBoundingClientRect().right))).toBe(0);
   // Reduced motion: the width is there at once.
   expect(await moving(pill)).toBe(0);
+  // The same words in a window that gives them less room, and back.
+  await say(page, "Move the review to Thursday at ten");
+  await expect(words).not.toHaveAttribute("data-overflowing", /.*/);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect(words).toHaveAttribute("data-overflowing", "");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(words).not.toHaveAttribute("data-overflowing", /.*/);
 });
 
 test("a state in words that does not fit is read from its start", async ({ page }) => {
@@ -357,20 +395,48 @@ test("a voice moves the bars and the rim without a render, and a screen reader h
   await expect.poll(() => moving(pill)).toBe(0);
 });
 
-test("what moved the bars goes with it: a number takes over from a signal, and a failure finds them short however loud it was", async ({ page }) => {
+test("the bars sway only where they are seen", async ({ page }) => {
+  await open(page, LIVE, "no-preference");
+  /** How often a voice that holds one loudness writes on the middle bar. */
+  const writes = () =>
+    drivenPill(page)
+      .locator(".fui-signal-meter > i")
+      .nth(2)
+      .evaluate(async (bar) => {
+        let count = 0;
+        const watch = new MutationObserver((records) => (count += records.length));
+        watch.observe(bar, { attributes: true });
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        watch.disconnect();
+        return count;
+      });
+  await page.evaluate(() => window.__live!.level(1));
+  await expect.poll(writes).toBeGreaterThan(3);
+  await page.evaluate(() => {
+    document.body.style.paddingBlockEnd = "300vh";
+    scrollTo(0, document.body.scrollHeight);
+  });
+  await expect.poll(writes).toBe(0);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(writes).toBeGreaterThan(3);
+});
+
+test("what moved the bars goes with it: a failure finds them short however loud the voice was, and a number takes over from a signal", async ({ page }) => {
   await open(page, LIVE, "no-preference");
   const pill = drivenPill(page);
   const bars = () => pill.locator(".fui-signal-meter > i").evaluateAll((nodes) => nodes.map((bar) => bar.getBoundingClientRect().height.toFixed(1)));
   const rest = await bars();
   await page.evaluate(() => window.__live!.level(1));
   await expect.poll(bars).not.toEqual(rest);
+  await page.evaluate(() => window.__live!.state("failed", "The microphone is blocked"));
+  await expect.poll(bars).toEqual(rest);
+  await page.evaluate(() => window.__live!.state("listening", "Listening"));
+  await expect.poll(bars).not.toEqual(rest);
   await page.evaluate(() => window.__live!.steady(0.9));
   // The voice is let go after the number is drawn.
   await page.waitForTimeout(100);
   // The middle one stands at 0.72 of its level: 4.3 px and 0.65 of the way to 20.
   expect((await bars())[2]).toBe("14.5");
-  await page.evaluate(() => window.__live!.state("failed", "The microphone is blocked"));
-  await expect.poll(bars).toEqual(rest);
 });
 
 test("over a window: one key opens it and closes it, Escape closes it, and the focus stays with the words until Tab reaches its key", async ({ page }) => {
@@ -448,12 +514,25 @@ test("a key that records shows its clock whole, whatever the size of the text", 
 test("a sentence that does not fit beside the key is cut where its column ends, and whole in its region", async ({ page }) => {
   await open(page, PIECES);
   const voice = page.getByText("Failed, in 240 px", { exact: true }).locator("xpath=..").locator(".fui-voice");
-  const said = await voice.evaluate((node) => {
-    const words = node.querySelector(".fui-voice-said")!;
-    return { end: Math.round(node.parentElement!.getBoundingClientRect().right - words.getBoundingClientRect().right), cut: words.scrollWidth > words.clientWidth, how: getComputedStyle(words).textOverflow };
-  });
-  // 4 px of margin after the words.
-  expect(said).toEqual({ end: 4, cut: true, how: "ellipsis" });
+  // A cell of a grid is as wide as what is in it cannot be broken, and a sentence on one line would be that.
+  for (const display of ["block", "flex", "grid"]) {
+    const said = await voice.evaluate((node, value) => {
+      const cell = node.parentElement!;
+      const host = cell.parentElement!;
+      cell.style.cssText = `display: ${value}`;
+      host.style.cssText = "display: grid; inline-size: 240px";
+      const words = node.querySelector(".fui-voice-said > span")!;
+      const [key, column, sentence] = [node.firstElementChild!, host, words].map((element) => element.getBoundingClientRect());
+      return {
+        gap: Math.round(sentence!.left - key!.right),
+        end: Math.round(column!.right - sentence!.right),
+        cut: words.scrollWidth > words.clientWidth,
+        how: getComputedStyle(words).textOverflow,
+      };
+    }, display);
+    // 8 px from the key: its focus ring takes 4 of them.
+    expect(said, display).toEqual({ gap: 8, end: 0, cut: true, how: "ellipsis" });
+  }
   await expect(voice.getByRole("status")).toHaveText("The microphone is blocked. Allow it in the browser settings.");
 });
 

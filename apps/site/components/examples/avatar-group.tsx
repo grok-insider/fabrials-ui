@@ -58,7 +58,7 @@ const muted = { color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)"
 
 function Members() {
   return (
-    <Card style={{ width: "min(100%, 30rem)" }}>
+    <Card>
       <CardHeader>
         <CardTitle>North workspace</CardTitle>
         <CardDescription>7 members · 3 online</CardDescription>

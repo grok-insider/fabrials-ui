@@ -70,6 +70,7 @@ export function sourcePath(value: string): string {
   }
 }
 
+/** @deprecated 0.14, gone in 0.15: `formatCount(value, { compact: true, locale })` of `@fabrials/ui`, which writes "42.1K" in the reader's language. */
 export function formatTokens(value: number): string {
   if (!Number.isFinite(value)) return "";
   const abs = Math.abs(value);

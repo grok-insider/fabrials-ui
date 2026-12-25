@@ -1,223 +1,192 @@
-/* Spreadsheet: a read-only grid. Letters and row numbers stay in view with the file's frozen panes, and only the cells on screen
-   are drawn. */
+/* Spreadsheet. The letters and the row numbers are a margin around the cells: a quieter band with no lines in it. */
 @layer components {
   .fui-spreadsheet {
-    display: grid;
-    min-width: 0;
+    min-inline-size: 0;
     overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-lg);
+    border-radius: var(--fui-radius-plate);
     background: var(--card);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
   }
+  /* The address of the active cell ends where the row numbers end, and what it holds starts where the cells start. */
   .fui-spreadsheet-bar {
     display: flex;
-    align-items: center;
-    gap: var(--fui-space-3);
-    min-height: 2.25rem;
-    padding: 0 var(--fui-space-3);
-    border-block-end: 1px solid var(--border);
-    font-size: var(--fui-text-sm);
+    align-items: baseline;
+    padding-inline-end: var(--fui-space-3);
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-control-height);
+    white-space: nowrap;
+  }
+  .fui-spreadsheet-address,
+  .fui-spreadsheet-letter,
+  .fui-spreadsheet-rowheader {
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-mono);
+    font-size: var(--fui-text-label);
   }
   .fui-spreadsheet-address {
     flex: none;
-    min-width: 4.5rem;
-    padding-inline-end: var(--fui-space-3);
-    border-inline-end: 1px solid var(--border);
-    color: var(--muted-foreground);
-    font-family: var(--fui-font-mono);
-    font-size: var(--fui-text-xs);
+    inline-size: calc(var(--fui-spreadsheet-gutter) - 1px);
+    margin-inline-end: 1px;
+    padding-inline-end: var(--fui-space-2);
+    text-align: end;
   }
   .fui-spreadsheet-contents {
-    min-width: 0;
+    flex: 1;
+    min-inline-size: 0;
+    padding-inline: var(--fui-space-2);
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .fui-spreadsheet-formula {
-    color: var(--brand-ink);
+    margin-inline-end: var(--fui-space-3);
     font-family: var(--fui-font-mono);
-    font-size: var(--fui-text-xs);
+    font-size: var(--fui-text-label);
+  }
+  .fui-spreadsheet-said {
+    flex: none;
+    color: var(--muted-foreground);
   }
   .fui-spreadsheet-note {
+    display: flex;
+    gap: var(--fui-space-2);
     margin: 0;
-    padding: var(--fui-space-2) var(--fui-space-3);
-    border-block-end: 1px solid var(--border);
+    padding: 0 var(--fui-space-3) var(--fui-space-3) calc(var(--fui-spreadsheet-gutter) + var(--fui-space-2));
+  }
+  .fui-spreadsheet-note svg {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
     color: var(--fui-warning-ink);
-    font-size: var(--fui-text-xs);
   }
+  .fui-spreadsheet-empty {
+    display: grid;
+    place-content: center;
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+  /* The ring is the active cell's. */
   .fui-spreadsheet-grid {
-    position: relative;
-    min-height: 0;
     overflow: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior-x: contain;
     outline: none;
-    font-size: var(--fui-text-xs);
-  }
-  .fui-spreadsheet-grid:focus-visible {
-    box-shadow: inset 0 0 0 1px var(--fui-focus);
   }
   .fui-spreadsheet-canvas {
     position: relative;
   }
-  .fui-spreadsheet-row {
-    position: absolute;
-    inset-inline-start: 0;
-    top: 0;
-    width: 100%;
-  }
   .fui-spreadsheet-head {
     position: sticky;
     z-index: 2;
-    top: 0;
-    background: var(--card);
+    inset-block-start: 0;
+    overflow: clip;
+    background: var(--fui-surface-inset);
   }
-  .fui-spreadsheet-letters {
-    position: relative;
-    border-block-end: 1px solid var(--border);
-    background: var(--muted);
+  /* Merged cells reach over the rows below, whose own boxes must not take the pointer from them. */
+  .fui-spreadsheet-row {
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
   }
   .fui-spreadsheet-pinned {
     position: sticky;
     z-index: 1;
     inset-inline-start: 0;
-    height: 100%;
-    background: var(--card);
+    block-size: 100%;
+    overflow-x: clip;
   }
-  .fui-spreadsheet-letters > .fui-spreadsheet-pinned {
-    background: var(--muted);
-  }
-  .fui-spreadsheet-row[data-frozen] {
-    border-block-end: 0;
-  }
-  .fui-spreadsheet-head > .fui-spreadsheet-row[data-frozen]:last-child .fui-spreadsheet-cell,
-  .fui-spreadsheet-head > .fui-spreadsheet-row[data-frozen]:last-child .fui-spreadsheet-rowheader {
-    box-shadow: inset 0 -2px 0 var(--fui-control-border);
-  }
-  .fui-spreadsheet-corner,
-  .fui-spreadsheet-rowheader,
   .fui-spreadsheet-letter,
+  .fui-spreadsheet-rowheader,
   .fui-spreadsheet-cell {
     position: absolute;
-    top: 0;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    height: 100%;
+    inset-block: 0;
+    align-content: center;
+    padding-inline: var(--fui-space-2);
     overflow: hidden;
-    border-inline-end: 1px solid var(--border);
-    border-block-end: 1px solid var(--border);
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .fui-spreadsheet-corner {
-    inset-inline-start: 0;
-    background: var(--muted);
-  }
-  .fui-spreadsheet-rowheader,
   .fui-spreadsheet-letter {
-    justify-content: center;
-    background: var(--muted);
-    color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: var(--fui-tracking-label);
+    border-block-end: 1px solid var(--fui-separator);
+    text-align: center;
   }
   .fui-spreadsheet-rowheader {
-    inset-inline-start: 0;
+    inline-size: var(--fui-spreadsheet-gutter);
+    border-inline-end: 1px solid var(--fui-separator);
+    text-align: end;
   }
-  .fui-spreadsheet-rowheader[data-active],
-  .fui-spreadsheet-letter[data-active] {
-    background: var(--brand-soft);
-    color: var(--brand-ink);
-    box-shadow: inset 0 -2px 0 var(--brand-ink);
+  .fui-spreadsheet-head > :first-child .fui-spreadsheet-pinned,
+  .fui-spreadsheet-rowheader {
+    background: var(--fui-surface-inset);
   }
+  .fui-spreadsheet-letter[data-active],
   .fui-spreadsheet-rowheader[data-active] {
-    box-shadow: inset -2px 0 0 var(--brand-ink);
+    background: color-mix(in oklab, var(--foreground) 10%, var(--card));
+    color: var(--foreground);
   }
   .fui-spreadsheet-cell {
-    padding: 0 var(--fui-space-2);
+    border: 0 solid var(--fui-separator);
+    border-block-end-width: 1px;
+    border-inline-end-width: 1px;
     background: var(--card);
-    color: var(--foreground);
     cursor: cell;
-    text-overflow: ellipsis;
+    pointer-events: auto;
   }
-  .fui-spreadsheet-cell > * {
-    min-width: 0;
+  /* The edge of what is frozen. */
+  .fui-spreadsheet-head > :last-child .fui-spreadsheet-cell {
+    border-block-end-color: var(--fui-control-border);
+  }
+  .fui-spreadsheet-pinned > .fui-spreadsheet-cell:last-child {
+    border-inline-end-color: var(--fui-control-border);
   }
   .fui-spreadsheet-cell:is([data-kind="number"], [data-kind="date"]) {
-    justify-content: flex-end;
     font-variant-numeric: tabular-nums;
+    text-align: end;
   }
   .fui-spreadsheet-cell[data-kind="boolean"] {
-    justify-content: center;
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
+    text-align: center;
   }
   .fui-spreadsheet-cell[data-kind="error"] {
     color: var(--fui-danger-ink);
-    font-family: var(--fui-font-mono);
   }
-  .fui-spreadsheet-cell[data-merged] {
-    z-index: 1;
+  .fui-spreadsheet-cell[aria-rowspan] {
     white-space: normal;
   }
-  .fui-spreadsheet-cell[aria-selected="true"] {
-    z-index: 1;
-    box-shadow: inset 0 0 0 2px var(--fui-control-border);
+  .fui-spreadsheet-cell[aria-selected] {
+    outline: 1px solid var(--fui-control-border-strong);
+    outline-offset: -1px;
   }
-  .fui-spreadsheet-grid:focus-visible .fui-spreadsheet-cell[aria-selected="true"] {
-    box-shadow: inset 0 0 0 2px var(--fui-focus);
-  }
-  .fui-spreadsheet-empty {
-    margin: 0;
-    padding: var(--fui-space-6) var(--fui-space-4);
-    color: var(--muted-foreground);
-  }
-  .fui-spreadsheet-tabs {
-    display: flex;
-    gap: 0;
-    overflow-x: auto;
-    border-block-start: 1px solid var(--border);
-    background: var(--muted);
-    scrollbar-width: thin;
-  }
-  .fui-spreadsheet-tab {
-    flex: none;
-    min-height: 2.25rem;
-    padding: 0 var(--fui-space-4);
-    border: 0;
-    border-inline-end: 1px solid var(--border);
-    background: transparent;
-    color: var(--muted-foreground);
-    font: inherit;
-    font-size: var(--fui-text-sm);
-    cursor: pointer;
-  }
-  .fui-spreadsheet-tab:hover {
-    color: var(--foreground);
-  }
-  .fui-spreadsheet-tab[aria-selected="true"] {
-    background: var(--card);
-    color: var(--foreground);
-    box-shadow: inset 0 2px 0 var(--brand-ink);
-  }
-  .fui-spreadsheet-tab:focus-visible {
+  .fui-spreadsheet-grid:focus .fui-spreadsheet-cell[aria-selected] {
     outline: 2px solid var(--fui-focus);
     outline-offset: -2px;
   }
-  @media (pointer: coarse) {
-    .fui-spreadsheet-tab {
-      min-height: 2.75rem;
-    }
+  /* The tabs of a page turned over, because the sheet is above them. The first word starts where the cells start. */
+  .fui-spreadsheet-tabs {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .fui-spreadsheet-tabs > .fui-tabs-list {
+    padding-inline: calc(var(--fui-spreadsheet-gutter) + var(--fui-space-2)) var(--fui-space-3);
+    border-block-start: 1px solid var(--fui-separator);
+    border-block-end: 0;
+  }
+  .fui-spreadsheet-tabs .fui-tab[data-active]::after {
+    inset-block: -5px auto;
   }
   @media (forced-colors: active) {
-    .fui-spreadsheet-cell[aria-selected="true"] {
+    .fui-spreadsheet {
+      border: 1px solid CanvasText;
+    }
+    .fui-spreadsheet-letter[data-active] {
+      padding-block-start: 2px;
+      border-block-end: 3px solid Highlight;
+    }
+    .fui-spreadsheet-rowheader[data-active] {
+      padding-inline-end: calc(var(--fui-space-2) - 2px);
+      border-inline-end: 3px solid Highlight;
+    }
+    .fui-spreadsheet-cell[aria-selected] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
-    }
-    .fui-spreadsheet-tab[aria-selected="true"] {
-      outline: 1px solid Highlight;
-      outline-offset: -1px;
     }
   }
 }

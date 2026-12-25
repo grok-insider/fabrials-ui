@@ -17,6 +17,8 @@ import {
   ActivityStrip,
   Badge,
   Button,
+  ChartLegend,
+  LegendItem,
   Meter,
   MoonPhase,
   NumberTicker,
@@ -69,7 +71,7 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
   ),
 
   "activity-strip": () => (
-    <div className="flex justify-center">
+    <div className="w-full max-w-[13.5rem]">
       <ActivityStrip cells={ACTIVITY_CELLS} caption="Activity" size="sm" />
     </div>
   ),
@@ -131,7 +133,7 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
           </div>
         ))}
       </div>
-      <div className="flex justify-between px-2 font-mono text-[8px] text-muted-foreground">
+      <div className="flex justify-between px-2 text-[8px] text-muted-foreground">
         <span>Mon</span>
         <span>Thu</span>
         <span>Sun</span>
@@ -140,27 +142,11 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
   ),
 
   "chart-legend": () => (
-    <div className="grid w-full max-w-[14rem] gap-1.5">
-      <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px]">
-        <span className="inline-flex items-center gap-1 rounded-sm bg-card px-1.5 py-0.5 font-medium text-foreground">
-          <span className="size-2 rounded-[2px] bg-brand" />
-          Relay
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-sm bg-card px-1.5 py-0.5 text-foreground">
-          <span className="size-2 rounded-[2px] bg-success-ink" />
-          Spanreed
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-sm bg-card px-1.5 py-0.5 text-muted-foreground">
-          <span className="size-2 rounded-[2px] bg-muted-foreground/50" />
-          Syl
-        </span>
-      </div>
-      <div className="flex justify-center gap-2 font-mono text-[9px] text-muted-foreground">
-        <span className="text-brand-ink">Only</span>
-        <span>·</span>
-        <span>Reset</span>
-      </div>
-    </div>
+    <ChartLegend>
+      <LegendItem color="var(--chart-1)" label="Relay" />
+      <LegendItem color="var(--chart-2)" label="Spanreed" pattern="line" />
+      <LegendItem color="var(--chart-4)" label="Syl" pattern="dashed" />
+    </ChartLegend>
   ),
 
   "file-size": () => (

@@ -100,8 +100,12 @@ function DatePickerDemo() {
   const [trip, setTrip] = useState<DateRange | null>(null);
   return (
     <Frame width="field">
-      <Field label="Due date">{(control) => <DatePicker {...control} value={due} onValueChange={setDue} clearable />}</Field>
-      <Field label="Trip">{(control) => <DateRangePicker {...control} value={trip} onValueChange={setTrip} clearable />}</Field>
+      <Field label="Due date">
+        <DatePicker value={due} onValueChange={setDue} clearable />
+      </Field>
+      <Field label="Trip">
+        <DateRangePicker value={trip} onValueChange={setTrip} clearable />
+      </Field>
     </Frame>
   );
 }

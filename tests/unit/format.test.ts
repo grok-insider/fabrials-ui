@@ -27,6 +27,10 @@ test("a count is grouped by the locale, in full or short", () => {
   assert.equal(spaced(formatCount(12_840, { compact: true, locale: "es" })), "12,8 mil");
   assert.equal(formatCount(12_840, {}), "12,840");
   assert.equal(formatCount(-3), "-3");
+  // Three decimals, and three figures of what is smaller than that: an average, the price of a token.
+  assert.equal(formatCount(1204.3754), "1,204.375");
+  assert.equal(formatCount(0.000123456), "0.000123");
+  assert.equal(formatCount(0.1 + 0.2), "0.3");
   assert.equal(formatCount(-0), "0");
 });
 
@@ -92,6 +96,9 @@ test("a short length keeps two units, and tenths while they say something", () =
   assert.equal(short(3_720_000), "1h 02m");
   assert.equal(short(100 * 3_600_000), "100h 00m");
   assert.equal(short(64_000, "es"), "1min 04s");
+  // A clock that ticks once a second would show tenths that jump.
+  const ticking = (ms: number) => spaced(formatDuration(ms, { style: "short", tenths: false }));
+  assert.deepEqual([999, 3_900, 9_999, 64_000].map(ticking), ["0s", "3s", "9s", "1m 04s"]);
   const left = (ms: number) => spaced(formatDuration(ms, { style: "short", round: "up" }));
   assert.equal(left(50), "0.1s");
   assert.equal(left(1_100), "1.1s");

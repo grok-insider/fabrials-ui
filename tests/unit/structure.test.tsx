@@ -18,6 +18,7 @@ import {
   ItemSeparator,
   ItemTitle,
   ItemUnread,
+  NavTabs,
   PageHeader,
   ResizableHandle,
   SectionHeader,
@@ -158,20 +159,20 @@ test("sidebar menu: rows render without a provider (expanded), the count is a sp
   assert.equal(bar["inset-inline-start"], "0");
   assert.equal(bar.width, "var(--fui-bar)");
   // A count, a state or a tag keeps its width at the end of the row, and the name is what gives way.
-  assert.deepEqual(declared(styles, '.fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, .fui-status, [data-slot="badge"]):not(:first-child)'), { flex: "none", "margin-inline-start": "auto" });
+  assert.deepEqual(declared(styles, '.fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"]):not(:first-child)'), { flex: "none", "margin-inline-start": "auto" });
 });
 
 // ------------------------------------------------------------------------------ Resizable
 
-test("resizable handle: a hairline with a Stormlight line on hover, drag and focus, transparent when disabled", () => {
+test("resizable handle: a hairline, stronger under a pointer, Stormlight only with the keyboard's focus, transparent when disabled", () => {
   const handle = declared(styles, ".fui-resizable-handle");
   assert.equal(handle["inline-size"], "1px");
   assert.equal(handle.outline, "0");
-  const held = '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"])';
-  assert.equal(declared(styles, held)["box-shadow"], "0 0 0 1px var(--ring)");
+  assert.equal(declared(styles, '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"])').background, "var(--fui-control-border-strong)");
+  assert.equal(declared(styles, '.fui-resizable-handle[data-separator="focus"]')["box-shadow"], "0 0 0 1px var(--ring)");
   assert.equal(declared(styles, '.fui-resizable-handle[data-separator="disabled"]').background, "transparent");
   assert.equal(declared(styles, '.fui-resizable-handle[aria-orientation="horizontal"]')["block-size"], "1px");
-  assert.equal(declared(styles, held, "@media (forced-colors: active)").outline, "3px solid Highlight");
+  assert.equal(declared(styles, '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"])', "@media (forced-colors: active)").outline, "3px solid Highlight");
   assert.equal(typeof ResizableHandle, "function");
 });
 
@@ -335,10 +336,12 @@ test("tabs: the word is on the line of its panel, the line is as wide as the wor
         </TabsList>
       </Tabs>,
     );
-  // A strip that scrolls is a box of its own around the list, as the links of NavTabs have.
+  // A strip that scrolls is a box of its own around the list, as the links of NavTabs have. It is never a stop of Tab, which
+  // Firefox makes of what scrolls.
   assert.doesNotMatch(tabs({}), /fui-tabs-strip/);
-  assert.match(tabs({ scrollable: true }), /<div class="fui-tabs-strip"><div [^>]*class="fui-tabs-list"/);
-  assert.match(tabs({ scrollable: "narrow" }), /<div class="fui-tabs-strip" data-narrow="true">/);
+  assert.match(tabs({ scrollable: true }), /<div class="fui-tabs-strip" tabindex="-1"><div [^>]*class="fui-tabs-list"/);
+  assert.match(tabs({ scrollable: "narrow" }), /<div class="fui-tabs-strip" data-narrow="true" tabindex="-1">/);
+  assert.match(renderToStaticMarkup(<NavTabs label="Pages" />), /<nav [^>]*class="fui-tabs-strip" tabindex="-1">/);
   // Before it runs, a page has the indicator hidden: the chosen tab draws its own mark, so there is one in every frame.
   assert.match(tabs({}), /<span [^>]*hidden=""[^>]*class="fui-tabs-indicator"[^>]*><\/span><button/);
   const line = declared(styles, ".fui-tabs-indicator");

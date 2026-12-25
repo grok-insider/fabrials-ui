@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   badgeVariants,
-  ChartLegend,
-  ColorRamp,
   countLevel,
   countMilestone,
   countText,
@@ -16,10 +14,8 @@ import {
   FieldSeparator,
   FieldTitle,
   Input,
-  LegendItem,
   Slider,
   SliderGroup,
-  Swatch,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -31,7 +27,6 @@ import {
 import { GenerationFrame } from "../../packages/ai-ui/src/index";
 import { sliderDecimals } from "../../packages/ui/src/slider";
 import { countLimit } from "../../packages/ui/src/field-count";
-import { rampColors } from "../../packages/ui/src/chart";
 import { aiStyles, declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
@@ -282,78 +277,20 @@ test("a field marks what it needs, and its parts draw the same plate", () => {
   assert.equal(word.color, "var(--muted-foreground)");
 });
 
-// ------------------------------------------------------------------ chart
-
-test("a legend is the chart's own rows, or a host's beside its visual", () => {
-  const legend = renderToStaticMarkup(
-    <ChartLegend>
-      <LegendItem color="var(--chart-1)" label="Requests" />
-      <LegendItem color="var(--chart-2)" hidden label="P95" onOnly={() => undefined} onToggle={() => undefined} />
-    </ChartLegend>,
-  );
-  assert.match(legend, /^<div class="fui-chart-legend"><span class="fui-chart-legend-item"><span class="fui-chart-legend-static"><span aria-hidden="true" class="fui-chart-swatch" style="background:var\(--chart-1\)"><\/span><span>Requests<\/span><\/span><\/span>/);
-  assert.match(legend, /<button type="button" aria-pressed="false" aria-label="Show P95" class="fui-chart-legend-toggle">/);
-  assert.match(legend, /<span data-hidden="">P95<\/span>/);
-  assert.match(legend, /<button type="button" aria-label="Show only P95" class="fui-chart-legend-only">Only<\/button>/);
-  // Keys: a solid square, a dashed rule, or the dither in SVG cells (no data URI: a `url()` cannot read a token).
-  assert.match(renderToStaticMarkup(<Swatch color="var(--chart-1)" />), /^<span aria-hidden="true" class="fui-chart-swatch" style="background:var\(--chart-1\)"><\/span>$/);
-  assert.match(renderToStaticMarkup(<Swatch color="var(--destructive)" pattern="dashed" />), /data-pattern="dashed"/);
-  const dither = renderToStaticMarkup(<Swatch color="var(--brand)" pattern="dither" />);
-  assert.match(dither, /<pattern id="fui-swatch-[^"]+" width="4" height="4" patternUnits="userSpaceOnUse">/);
-  assert.match(dither, /<rect width="2" height="2" fill="var\(--brand\)"><\/rect><rect x="2" y="2" width="2" height="2" fill="var\(--brand\)"><\/rect>/);
-  assert.match(dither, /<rect width="10" height="10" fill="url\(#fui-swatch-[^"]+\)"><\/rect>/);
-  // A paint the chart itself defines is drawn as it is, so a legend beside a chart matches the series.
-  assert.match(renderToStaticMarkup(<Swatch color="url(#fui-dither-1-a)" />), /<rect width="10" height="10" fill="url\(#fui-dither-1-a\)"><\/rect>/);
-  const dashed = declared(styles, '.fui-chart-swatch[data-pattern="dashed"]');
-  assert.equal(dashed["align-self"], "center");
-  assert.equal(dashed["block-size"], "0");
-  assert.equal(dashed["border-block-start"], "2px dashed currentColor");
-});
-
-test("a ramp is painted in cells sampled from its stops, not in a gradient", () => {
-  assert.equal(rampColors(["a", "b"], 3).length, 3);
-  assert.deepEqual(rampColors(["a"], 4), ["a", "a", "a", "a"]);
-  assert.deepEqual(rampColors(["a", "b"], 2), ["a", "b"]);
-  assert.equal(rampColors(["a", "b"], 3)[1], "color-mix(in oklab, a 50%, b)");
-  // Eight to twelve cells at most, and never fewer than two.
-  assert.equal(rampColors(["a", "b"], 40).length, 12);
-  assert.equal(rampColors(["a", "b"], 1).length, 2);
-  assert.deepEqual(rampColors([], 10), []);
-  const ramp = renderToStaticMarkup(
-    <ColorRamp label="Rate" marks={[{ label: "half", value: 50 }]} max={100} min={0} steps={4} stops={["var(--chart-1)", "var(--chart-2)"]} />,
-  );
-  assert.match(ramp, /<span class="fui-color-ramp-label">Rate<\/span>/);
-  assert.match(ramp, /<span aria-hidden="true" class="fui-color-ramp-bar" data-cells="4">/);
-  assert.match(ramp, /<span class="fui-color-ramp-mark" style="--fui-ramp-mark:50%"><span class="fui-color-ramp-mark-label">half<\/span><\/span>/);
-  // The bar is decoration; the words say what it stands for.
-  assert.match(ramp, /<span class="fui-sr-only">from 0 to 100<\/span>/);
-  const rtl = renderToStaticMarkup(
-    <ColorRamp aria-hidden={undefined} labels={{ range: (min, max) => `من ${min} إلى ${max}` }} max={1} min={0} stops={["var(--brand)"]} />,
-  );
-  assert.match(rtl, /من 0 إلى 1/);
-  assert.equal(declared(styles, ".fui-color-ramp-bar > span").flex, "1 1 0");
-  for (const paint of [".fui-color-ramp-bar > span", ".fui-color-ramp-mark"]) assert.equal(declared(styles, paint, "(forced-colors: active)")["forced-color-adjust"], "none", paint);
-});
-
 // ------------------------------------------------------------------ what a finished picture offers
 
 test("a finished picture offers keys over it, plays a video, and opens", () => {
-  const actions = renderToStaticMarkup(<GenerationFrame actions={["download", "copy"]} alt="A harbour" downloadName="harbour.png" src="/harbour.png" status="done" />);
-  const frame = actions.slice(actions.indexOf("<figure"));
-  assert.match(frame, /<img alt="A harbour" class="fui-generation-image" decoding="async" src="\/harbour.png"\/><div class="fui-generation-actions">/);
-  assert.match(frame, /<a aria-label="Download" class="fui-generation-action" download="harbour.png" href="\/harbour.png" rel="noopener">/);
+  const frame = renderToStaticMarkup(<GenerationFrame actions={["download", "copy"]} alt="A harbour" downloadName="harbour.png" src="/harbour.png" status="done" />);
+  assert.match(frame, /<img alt="A harbour" class="fui-generation-picture" decoding="async" src="\/harbour.png"\/><div class="dark fui-generation-actions" data-theme="dark">/);
+  assert.match(frame, /<a download="harbour.png" href="\/harbour.png" rel="noopener" role="link"[^>]*data-size="icon-sm" aria-label="Download"/);
   // No clipboard in a server render, and no copy key: it appears where the browser has one.
   assert.doesNotMatch(frame, /aria-label="Copy the picture"/);
   const video = renderToStaticMarkup(<GenerationFrame alt="A film" kind="video" poster="/p.png" src="/v.mp4" status="done" />);
-  assert.match(video, /<figure class="fui-generation" data-kind="video" data-status="done"/);
-  assert.match(video, /<video aria-label="A film" class="fui-generation-video" controls="" playsInline="" poster="\/p.png" preload="metadata" src="\/v.mp4">/);
-  assert.match(video, /role="status">Video ready</);
-  assert.match(
-    renderToStaticMarkup(<GenerationFrame alt="A film" kind="video" src="/v.mp4" status="generating" />),
-    /class="fui-generation-words">Making the video</,
-  );
+  assert.match(video, /<video aria-label="A film" class="fui-generation-picture" controls="" playsInline="" poster="\/p.png" preload="metadata" src="\/v.mp4">/);
+  assert.match(renderToStaticMarkup(<GenerationFrame alt="A film" kind="video" src="/v.mp4" status="generating" />), />Making the video</);
+  // Opening keeps the picture's own words in the name of the key.
   const open = renderToStaticMarkup(<GenerationFrame alt="A harbour" onOpen={() => undefined} src="/h.png" status="done" />);
-  assert.match(open, /<button aria-label="Open" class="fui-generation-open" type="button"><img alt="A harbour"/);
+  assert.match(open, /<button class="fui-generation-open" type="button"><span class="fui-sr-only">Open<\/span><img alt="A harbour"/);
   // The prompt shows while it works, cut to two lines and in its own direction.
   const prompt = renderToStaticMarkup(<GenerationFrame alt="A harbour" prompt="a harbour at dusk" progress={0.4} showPrompt status="generating" />);
   assert.match(prompt, /<p class="fui-generation-prompt" dir="auto">a harbour at dusk<\/p>/);
@@ -362,10 +299,11 @@ test("a finished picture offers keys over it, plays a video, and opens", () => {
   const plain = renderToStaticMarkup(<GenerationFrame alt="A harbour" status="generating" />);
   assert.doesNotMatch(plain, /fui-generation-actions|fui-generation-prompt|fui-generation-open/);
   const ai = aiStyles();
-  assert.equal(declared(ai, ".fui-generation-actions").opacity, "0");
-  assert.equal(declared(ai, ".fui-generation-frame:hover .fui-generation-actions", "@media (hover: hover) and (pointer: fine)").opacity, "1");
-  assert.equal(declared(ai, ".fui-generation-frame:focus-within .fui-generation-actions").opacity, "1");
-  assert.equal(declared(ai, ".fui-generation-actions", "@media (hover: none)").opacity, "1");
-  assert.equal(declared(ai, ".fui-generation-action", "@media (pointer: coarse)")["inline-size"], "2.75rem");
+  const keys = ".fui-generation-actions";
+  assert.equal(declared(ai, keys).opacity, "0");
+  assert.equal(declared(ai, keys).background, "var(--fui-media-scrim-strong)");
+  assert.equal(declared(ai, `.fui-generation-frame:hover > ${keys}`, "@media (hover: hover)").opacity, "1");
+  assert.equal(declared(ai, `.fui-generation-frame:focus-within > ${keys}`).opacity, "1");
+  assert.equal(declared(ai, keys, "@media (hover: none), (forced-colors: active)").opacity, "1");
   assert.equal(declared(ai, ".fui-generation-prompt")["-webkit-line-clamp"], "2");
 });

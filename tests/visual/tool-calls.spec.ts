@@ -1,43 +1,19 @@
-// Tool calls and follow-ups in a real browser: the viewport that zooms and pans a drawing, a tool call's disclosure and the
-// follow-up chips. Assertions read state, focus and geometry; the six references are of the bench.
+// Tool calls and follow-ups in a real browser: the viewport that zooms and pans a drawing, a tool call's row, one that asks,
+// and the follow-up chips. Assertions read state, focus and geometry; the six references are of the bench.
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const STORY = "/iframe.html?id=tests-tool-calls--pieces&viewMode=story";
-const NOW = new Date("2026-11-10T09:00:00Z");
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
+const NOW = "2026-11-10T09:00:00Z";
 
 async function open(page: Page, theme = "light") {
-  await page.clock.setFixedTime(NOW);
+  await page.clock.setFixedTime(new Date(NOW));
   await page.goto(`${STORY}&globals=theme:${theme}`);
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const theme of ["light", "dark"] as const) {
-  for (const width of [390, 768, 1440]) {
-    test(`tool calls ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 1200 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`tool-calls-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("tool-calls", "tests-tool-calls--pieces", { ready: "#storybook-root h1", now: NOW });
 
 const frame = (page: Page, id: string) => page.getByTestId(id);
 
@@ -154,21 +130,119 @@ test("a non-interactive box takes no key, no role and no wheel", async ({ page }
 
 // ------------------------------------------------------------------- tool calls
 
-test("a tool call opens by itself only when it failed, and its disclosure works from the keyboard", async ({ page }) => {
+test("a tool call opens by itself when it failed or was not allowed, and its row works from the keyboard", async ({ page }) => {
   await openBase(page);
-  await expect(frame(page, "tool-error").getByRole("button", { name: /read_file failed/ })).toHaveAttribute("aria-expanded", "true");
-  await expect(frame(page, "tool-done").getByRole("button", { name: /Ran search_docs/ })).toHaveAttribute("aria-expanded", "false");
-  await expect(frame(page, "tool-pending").getByRole("button", { name: /Waiting to run search_docs/ })).toHaveAttribute("aria-expanded", "false");
-  const done = frame(page, "tool-done").getByRole("button", { name: /Ran search_docs/ });
+  const opened = { pending: false, running: false, done: false, error: true, denied: true };
+  for (const [state, open] of Object.entries(opened))
+    await expect(frame(page, `tool-${state}`).getByRole("button"), state).toHaveAttribute("aria-expanded", String(open));
+  const done = frame(page, "tool-done").getByRole("button", { name: "Ran search_docs in 1.2s. Show details", exact: true });
   await done.focus();
   await page.keyboard.press("Enter");
-  await expect(done).toHaveAttribute("aria-expanded", "true");
-  await expect(frame(page, "tool-done").locator(".fui-tool-call-code").first()).toContainText("refund policy");
+  await expect(frame(page, "tool-done").getByRole("button", { name: "Ran search_docs in 1.2s. Hide details", exact: true })).toBeFocused();
+  await expect(frame(page, "tool-done").getByRole("group", { name: "Input" })).toContainText("refund policy");
+  await expect(frame(page, "tool-done").getByRole("group", { name: "Output" })).toContainText("returns.md");
   await page.keyboard.press("Enter");
   await expect(done).toHaveAttribute("aria-expanded", "false");
-  // Its words, never a stock colour: the mark settles on a tick or a cross.
-  await expect(frame(page, "tool-error").locator('svg.fui-agent-mark[data-outcome="failed"]')).toHaveCount(1);
-  await expect(frame(page, "tool-done").locator('svg.fui-agent-mark[data-outcome="done"]')).toHaveCount(1);
+  // Escape is not a key of the row: it belongs to what is around it.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(frame(page, "tool-done").getByRole("button")).toHaveAttribute("aria-expanded", "true");
+});
+
+/** What the page's live regions come to say from now on. */
+async function listen(page: Page) {
+  await page.evaluate(() => {
+    const heard: string[] = [];
+    const regions = () => [...document.querySelectorAll("[aria-live]:not([aria-live=off]), [role=status], [role=alert]")];
+    const last = new Map(regions().map((region) => [region, region.textContent!.trim()]));
+    Object.assign(window, { heard });
+    new MutationObserver(() => {
+      for (const region of regions()) {
+        const text = region.textContent!.trim();
+        if (text && last.get(region) !== text) heard.push(text);
+        last.set(region, text);
+      }
+    }).observe(document.body, { characterData: true, childList: true, subtree: true });
+  });
+  return () => page.evaluate(() => (window as unknown as { heard: string[] }).heard);
+}
+
+test("an answer to a call that asks is given by keyboard, and the focus goes on to the row it answered", async ({ page }) => {
+  await openBase(page);
+  const heard = await listen(page);
+  const asks = frame(page, "asks");
+  await expect(asks.getByRole("button", { name: "Allow run_command to run? Hide details", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await expect(asks.getByRole("group", { name: "Input" })).toHaveText("bun run migrate --table invoices --batch 4018");
+  // The row's key first, then the answers in their order, each of them outside it.
+  await asks.getByRole("button", { name: /Allow run_command/ }).focus();
+  for (const name of ["Allow once", "Always allow", "Don't allow"]) {
+    await page.keyboard.press("Tab");
+    await expect(asks.getByRole("button", { name, exact: true })).toBeFocused();
+  }
+  await asks.getByRole("button", { name: "Always allow" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(asks).toHaveAttribute("data-state", "running");
+  await expect(asks.getByRole("button")).toHaveCount(1);
+  const row = asks.getByRole("button", { name: "Running run_command. Show details", exact: true });
+  await expect(row).toBeFocused();
+  expect(await row.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
+  // The focus says the row: nothing says it a second time.
+  expect(await heard()).toEqual([]);
+});
+
+test("answered with the mouse, the row has the focus and shows no ring; with nothing to open it is the row itself", async ({ page }) => {
+  await openBase(page);
+  const asks = frame(page, "asks");
+  await asks.getByRole("button", { name: "Don't allow" }).click();
+  const row = asks.getByRole("button", { name: "run_command was not allowed. Hide details", exact: true });
+  await expect(row).toBeFocused();
+  expect(await row.evaluate((node) => node.matches(":focus-visible"))).toBe(false);
+  const bare = frame(page, "asks-bare");
+  await bare.getByRole("button", { name: "Allow once" }).click();
+  await expect(bare).toBeFocused();
+  await expect(bare).toHaveText("Running run_command");
+});
+
+test("closed, a call that asks still has its answers", async ({ page }) => {
+  await openBase(page);
+  const closed = frame(page, "asks-closed");
+  await expect(closed.getByRole("group", { name: "Input" })).toHaveCount(0);
+  await expect(closed.getByRole("button", { name: "Allow once" })).toBeVisible();
+});
+
+test("at the width of a phone a name of 60 characters and a long command are read whole, and no flag is cut in two", async ({ page }) => {
+  await openBase(page);
+  const long = frame(page, "asks-long");
+  const layout = await long.evaluate((node) => {
+    const well = node.querySelector(".fui-tool-call-code")!;
+    const box = (element: Element) => element.getBoundingClientRect();
+    return {
+      wider: [node, well, node.querySelector(".fui-activity-label")!].map((element) => element.scrollWidth - element.clientWidth),
+      chevron: box(node).right - box(node.querySelector(".fui-activity-chevron")!).right,
+      flags: [...node.querySelectorAll(".fui-tool-call-word")].map((word) => [word.textContent, Math.round(box(word).height / Number.parseFloat(getComputedStyle(word).lineHeight))]),
+    };
+  });
+  expect(layout).toEqual({ wider: [0, 0, 0], chevron: 8, flags: [["--host=replica-2.example.com", 1], ["--dbname=billing", 1], ["--command='ALTER", 1]] });
+});
+
+test("right to left, the sign and the answers start at the right and the command still reads from the left", async ({ page }) => {
+  await openBase(page);
+  const layout = await frame(page, "asks-rtl").evaluate((node) => {
+    const box = (element: Element) => element.getBoundingClientRect();
+    const right = (element: Element) => box(node).right - box(element).right;
+    const [once, always] = node.querySelectorAll(".fui-activity-actions > button");
+    const well = node.querySelector(".fui-tool-call-code")!;
+    const line = document.createRange();
+    line.selectNodeContents(well.querySelector(".fui-code-line")!);
+    return {
+      sign: right(node.querySelector(".fui-activity-icon")!),
+      well: right(well),
+      once: right(once!),
+      next: box(always!).right < box(once!).left,
+      command: Math.round(line.getBoundingClientRect().left - box(well).left),
+    };
+  });
+  expect(layout).toEqual({ sign: 0, well: 24, once: 24, next: true, command: 18 });
 });
 
 // ------------------------------------------------------------------- follow-ups
@@ -207,16 +281,23 @@ test("a disabled group blocks every chip", async ({ page }) => {
 
 // --------------------------------------------------------------- forced colors
 
-test("in forced colors a failed call keeps an edge instead of a tint", async ({ page }) => {
+test("in forced colours each state has its sign, and what a call carries has an edge", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await openBase(page);
-  const strip = frame(page, "tool-error").locator(".fui-tool-call-error");
-  await expect(strip).toBeVisible();
-  const border = await strip.evaluate((node) => getComputedStyle(node).borderTopColor);
-  expect(border).not.toBe("rgba(0, 0, 0, 0)");
-  const code = frame(page, "tool-error").locator(".fui-tool-call-code").first();
-  const outline = await code.evaluate((node) => getComputedStyle(node).outlineStyle);
-  expect(outline).not.toBe("none");
+  const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  for (const id of ["tool-pending", "asks", "tool-running", "tool-done", "tool-error", "tool-denied"]) {
+    const sign = await frame(page, id)
+      .locator(".fui-activity-icon > *")
+      .evaluate((node) => (node.tagName === "svg" ? getComputedStyle(node).color : getComputedStyle(node).backgroundColor));
+    expect(sign, id).not.toBe(canvas);
+    expect(sign, id).not.toBe("rgba(0, 0, 0, 0)");
+  }
+  const code = frame(page, "asks").locator(".fui-tool-call-code");
+  expect(await code.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe("solid");
+  await code.scrollIntoViewIfNeeded();
+  // Its answers are buttons with an edge, as every other one.
+  for (const answer of await frame(page, "asks").locator(".fui-activity-actions > button").all())
+    expect(await answer.evaluate((node) => getComputedStyle(node).borderTopStyle)).toBe("solid");
 });
 
 test("with reduced motion neither the chips nor the arrivals animate", async ({ page }) => {

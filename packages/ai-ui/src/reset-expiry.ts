@@ -1,103 +1,46 @@
-import type { Observation, ResetInventory } from "./contracts";
-import type { ResetExpiryLabels } from "./accounts-labels";
-import { resetInventoryLabels } from "./accounts-labels";
+import type { Observation, ResetCredit, ResetInventory } from "./contracts";
 
-const HOUR = 3_600_000;
+const DAY = 86_400_000;
 const MAX_OBSERVATION_AGE = 15 * 60_000;
-export function validTimestamp(
-  value: number | null | undefined,
-): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isFinite(value) &&
-    Number.isFinite(new Date(value).getTime())
-  );
+
+export function validTimestamp(value: number | null | undefined): value is number {
+  return typeof value === "number" && Number.isFinite(new Date(value).getTime());
 }
 
-export function resetExpiryLabel(
-  expiry: number | null | undefined,
-  now: number | null,
-  labels: ResetExpiryLabels = resetInventoryLabels.expiry,
-): string {
-  if (!validTimestamp(expiry)) return labels.unavailable;
-  if (!validTimestamp(now)) return labels.pending;
-  const remaining = expiry - now;
-  if (remaining <= 0) return labels.expired;
-  const minutes = Math.floor(remaining / 60_000);
-  if (minutes === 0) return "<1m";
-  if (minutes < 60) return `${minutes}m`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ${minutes % 60}m`;
-  return `${Math.floor(hours / 24)}d ${hours % 24}h`;
+/** Whether a credit can be used already. One that starts later is not counted yet. */
+const started = ({ validFromMs }: ResetCredit, now: number) => validFromMs === null || (validTimestamp(validFromMs) && validFromMs <= now);
+
+/** When the first of the credits runs out. Without a clock it is the earliest date there is, so that its line has its place from the start. */
+export function soonestExpiry(inventory: ResetInventory | null, now: number | null): number | null {
+  if (!inventory || inventory.available <= 0) return null;
+  let soonest: number | null = null;
+  for (const credit of inventory.credits) {
+    const expiry = credit.expiresAtMs;
+    if (!validTimestamp(expiry) || (now !== null && (expiry <= now || !started(credit, now)))) continue;
+    if (soonest === null || expiry < soonest) soonest = expiry;
+  }
+  return soonest;
 }
 
-export function upcomingResetExpiries(
-  inventory: ResetInventory | null,
-  now: number | null,
-): number[] {
-  if (!inventory || !validTimestamp(now) || inventory.available <= 0) return [];
-  return inventory.credits
-    .filter(
-      (credit) =>
-        validTimestamp(credit.expiresAtMs) &&
-        credit.expiresAtMs > now &&
-        (credit.validFromMs === null ||
-          (validTimestamp(credit.validFromMs) && credit.validFromMs <= now)),
-    )
-    .map((credit) => credit.expiresAtMs as number)
-    .sort((a, b) => a - b)
-    .slice(0, Math.min(3, inventory.available));
-}
-
-export function resetExpirySummary(
-  observation: Observation<ResetInventory>,
-  now: number,
-) {
+/** How many credits run out in a day and how many have run out since the reading. An old reading says neither. */
+export function resetExpirySummary(observation: Observation<ResetInventory>, now: number) {
   const observed = observation.observedAtMs;
+  const inventory = observation.value;
   const stale =
     observation.availability !== "available" ||
-    !validTimestamp(now) ||
-    !validTimestamp(observed) ||
     observation.freshness !== "fresh" ||
+    !validTimestamp(observed) ||
     now - observed > MAX_OBSERVATION_AGE ||
     observed - now > 60_000;
-  const inventory = observation.value;
-  if (
-    stale ||
-    observation.availability !== "available" ||
-    !inventory ||
-    inventory.available <= 0
-  ) {
-    return {
-      stale,
-      expiring: 0,
-      expired: 0,
-      nextExpiry: null as number | null,
-    };
-  }
   let expiring = 0;
   let expired = 0;
-  let nextExpiry: number | null = null;
-  for (const credit of inventory.credits) {
-    if (!validTimestamp(credit.expiresAtMs)) continue;
-    if (
-      credit.validFromMs !== null &&
-      (!validTimestamp(credit.validFromMs) || credit.validFromMs > now)
-    )
-      continue;
-    if (credit.expiresAtMs <= now) {
-      expired++;
-      continue;
+  if (!stale && inventory && inventory.available > 0) {
+    for (const credit of inventory.credits) {
+      if (!validTimestamp(credit.expiresAtMs) || !started(credit, now)) continue;
+      if (credit.expiresAtMs <= now) expired += 1;
+      else if (credit.expiresAtMs - now <= DAY) expiring += 1;
     }
-    if (credit.expiresAtMs - now <= 24 * HOUR) {
-      expiring++;
-      nextExpiry = Math.min(nextExpiry ?? Infinity, credit.expiresAtMs);
-    }
+    expiring = Math.min(expiring, inventory.available);
   }
-  return {
-    stale,
-    expiring: Math.min(expiring, inventory.available),
-    expired,
-    nextExpiry,
-  };
+  return { stale, expiring, expired };
 }

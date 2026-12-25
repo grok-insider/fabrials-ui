@@ -34,6 +34,7 @@ export type ProgressProps = Omit<BaseProgress.Root.Props, "className" | "childre
   children?: ReactNode;
 };
 
+/** Drawn in units of 16 to the rem, so that a ring grows with the text inside it and beside it. */
 const RINGS = { sm: { box: 16, stroke: 2 }, default: { box: 24, stroke: 2.5 }, lg: { box: 48, stroke: 4 } } as const;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -114,7 +115,7 @@ function ProgressRing({ percent, size }: { percent: number | null; size: keyof t
   return (
     <ProgressTrack
       className="fui-progress-ring"
-      style={{ "--fui-progress-ring-size": `${box}px`, "--fui-progress-ring-stroke": `${stroke}px` } as CSSProperties}
+      style={{ "--fui-progress-ring-size": `${box / 16}rem`, "--fui-progress-ring-stroke": `${stroke / 16}rem` } as CSSProperties}
     >
       <svg aria-hidden focusable="false" viewBox={`0 0 ${box} ${box}`}>
         <circle className="fui-progress-ring-track" cx={centre} cy={centre} pathLength={100} r={radius} strokeWidth={stroke} />
