@@ -2,7 +2,7 @@
 import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, expect, test } from "vitest";
-import { Input, ListBox, SuggestionGrid, Textarea, VirtualList } from "@fabrials/ui";
+import { Input, ListBox, NavTabs, SidebarInsetContent, SuggestionGrid, Textarea, VirtualList } from "@fabrials/ui";
 import {
   ActivityDisclosure,
   AgentMark,
@@ -31,6 +31,8 @@ const pieces: [string, (ref: Attach) => ReactElement][] = [
   ["ListBox", (ref) => <ListBox aria-label="People" getKey={String} items={["Ana"]} ref={ref} renderItem={String} />],
   ["VirtualList", (ref) => <VirtualList aria-label="Log" estimateSize={20} getKey={String} items={["Synced"]} ref={ref} renderItem={String} />],
   ["SuggestionGrid", (ref) => <SuggestionGrid ref={ref} />],
+  ["NavTabs", (ref) => <NavTabs label="Pages" ref={ref} />],
+  ["SidebarInsetContent", (ref) => <SidebarInsetContent ref={ref} />],
   ["ChatComposer", (ref) => <ChatComposer onSubmit={() => undefined} onValueChange={() => undefined} textareaRef={ref} value="" />],
   ["Conversation", (ref) => <Conversation ref={ref} />],
   ["ConversationContent", (ref) => <Conversation><ConversationContent ref={ref} /></Conversation>],
