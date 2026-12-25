@@ -122,6 +122,7 @@ Written again, a row for each prop: `series-chart`, `chart-legend`, `calendar`, 
 - "The last tick of a chart's x axis loses about 2 px at 390 px in a 358 px frame": closed. The last name is always whole.
 - "Move `recharts`, `embla-carousel-react`, `cmdk` and `react-resizable-panels` to optional peers or subpaths": `recharts` is gone.
 - "`DatePicker` and `DateRangePicker` have no `size`" (`controls.md`): closed.
+- New: a date picker that is read only. A `Select` and a `Combobox` can be, since *controls*, and a picker cannot.
 - "More chart kinds": open. A new kind is a function that places its values (`chart-logic.ts`) and one path.
 - For who asks whether a native scroller could replace Embla: not without losing props. `opts`, `plugins`, `setApi` and what `useCarousel().api` returns are Embla's own types, so `loop`, `dragFree`, `duration`, the plugins and dragging with a mouse would go. It would save about 7 of the 13 KB in gzip.
 
@@ -143,5 +144,7 @@ With the four, every check passes on the four surfaces but one, which does not a
 - **Pictures.** New: `charts-*` (six) and `date-range-picker-*` in six sizes, in place of `date-range-picker-light` and `-dark`, which go. Every picture with a chart, a legend, a calendar, a date picker, a sheet or a carousel changes, and so do those of a drop overlay in the site's examples.
 - **Generated files.** One is stale until `bun run registry:build`: `apps/site/lib/demo-code.generated.ts`.
 - **index** (the exports that leave at the end of the release). Read by no product and by nothing here outside their own module and its tests: `rampColors`, `COLOR_RAMP_LABELS`; `isSameDay`, `matchesDate`, `firstDayOfWeek` (`toISODate`, `parseISODate`, `DateMatcher` and `DateRange` stay); `columnName`, `cellAddress`, `parseAddress`, `asCell`, `cellText`, `cellKind` (the types stay); and from `@fabrials/ui/spreadsheet`, `parseXml`, `XmlNode`, `unzip`, `isDateFormat`, `formatNumber`, `serialToDate`, `detectDelimiter`, `csvNumber` and `parseCsv`. The catalogue lists `rampColors`, `COLOR_RAMP_LABELS`, `cellText`, `cellAddress` and `columnName`, and its lines go with them.
+- **With *media***, which puts `reduced-motion.ts` and `use-media-query.ts` into `device.ts`: `carousel.tsx` takes `useReducedMotion` from there, and `calendar.tsx` takes `useIsMobile`. Git joins the second without a conflict, and then it does not build.
+- **With *controls***: in `stories/control-rows.stories.tsx` the row "Opens" goes before "Tags", among the pieces that have no read-only state.
 - **`docs/notes-0.14/controls.md`**: in its list of the controls that a `Field` reaches, add `DatePicker` and `DateRangePicker`.
 - **`Carousel` in a subpath.** `labels.tsx` takes the type of its words from `carousel-logic.ts`, which does not import Embla, so the types of the root need nothing from it when the carousel leaves.
