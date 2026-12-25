@@ -7,7 +7,6 @@ import {
   ChoiceGroup,
   ChoiceOption,
   MarkedText,
-  Progress,
   RatingBar,
   RevealCard,
   StepControls,
@@ -742,49 +741,6 @@ test("StepControls: a pager without a play key, reset and speeds on request, wor
   assert.match(renderToStaticMarkup(<StepControls aria-labelledby="title" count={3} index={0} />), /aria-labelledby="title"/);
 });
 
-test("Progress marks: ticks at their share of the track from its start, spoken as the bar's description", () => {
-  const html = renderToStaticMarkup(
-    <Progress
-      aria-describedby="note"
-      hint="Between 10 and 25 questions."
-      label="Placement test"
-      marks={[
-        { value: 10, label: "The shortest test ends here", caption: true },
-        { value: 25, label: "The longest" },
-        { value: 2, label: "Warm-up" },
-      ]}
-      max={25}
-      value={6}
-    />,
-  );
-  assert.equal(attribute(html, "aria-valuenow"), "6");
-  const hint = html.match(/<p class="fui-progress-hint" id="([^"]+)">/)![1]!;
-  const marks = html.match(/<span class="fui-sr-only" id="([^"]+)">The shortest test ends here\. The longest\. Warm-up<\/span>/)![1]!;
-  assert.equal(attribute(html, "aria-describedby"), `note ${hint} ${marks}`);
-  assert.match(html, /<div class="fui-progress-rail" data-captions=""><div [^>]*class="fui-progress-track">/);
-  assert.deepEqual(tags(html, /<span aria-hidden="true" class="fui-progress-mark"[^>]*>/g), [
-    '<span aria-hidden="true" class="fui-progress-mark" style="--fui-progress-mark-at:40%">',
-    '<span aria-hidden="true" class="fui-progress-mark" data-align="end" style="--fui-progress-mark-at:100%">',
-    '<span aria-hidden="true" class="fui-progress-mark" data-align="start" style="--fui-progress-mark-at:8%">',
-  ]);
-  assert.equal(tags(html, /fui-progress-mark-caption/g).length, 1);
-  assert.match(html, /<span class="fui-progress-mark-tick"><\/span><span class="fui-progress-mark-caption">The shortest test ends here<\/span>/);
-  // A value outside the range is drawn at the end it is nearest to; with min and max the share follows them.
-  assert.match(renderToStaticMarkup(<Progress aria-label="x" marks={[{ value: 400, label: "far" }]} value={1} />), /--fui-progress-mark-at:100%/);
-  assert.match(renderToStaticMarkup(<Progress aria-label="x" marks={[{ value: 15, label: "mid" }]} max={20} min={10} value={12} />), /--fui-progress-mark-at:50%/);
-  assert.doesNotMatch(renderToStaticMarkup(<Progress aria-label="x" marks={[{ value: 15, label: "mid" }]} value={12} />), /data-captions/);
-});
-
-test("Progress: a bar without marks has no rail, and a ring takes no marks", () => {
-  const html = renderToStaticMarkup(<Progress aria-label="Quota used" value={42} />);
-  assert.doesNotMatch(html, /fui-progress-rail|fui-progress-mark/);
-  assert.match(html, /<div data-progressing="" data-slot="progress-track" class="fui-progress-track"><div [^>]*width:42%[^>]*data-slot="progress-indicator" class="fui-progress-indicator"/);
-  assert.equal(attribute(html, "aria-describedby"), undefined);
-  assert.doesNotMatch(renderToStaticMarkup(<Progress aria-label="x" marks={[]} value={12} />), /fui-progress-rail/);
-  assert.doesNotMatch(renderToStaticMarkup(<Progress aria-label="x" marks={[{ value: 5, label: "m" }]} value={12} variant="ring" />), /fui-progress-mark/);
-  assert.match(renderToStaticMarkup(<Progress aria-label="x" marks={[{ value: 5, label: "m" }]} steps={4} value={50} />), /fui-progress-rail"><div [^>]*data-steps="4"/);
-});
-
 test("MarkedText: each range is a mark with a spoken prefix, a hidden number and the id of its note", () => {
   const text = "Yesterday I go home";
   const html = renderToStaticMarkup(
@@ -952,16 +908,6 @@ test("step controls: the play key shows its word, the chevrons turn with the pag
   assert.equal(count["font-variant-numeric"], "tabular-nums");
   assert.equal(declared(styles, ".fui-step-controls-speeds")["margin-inline-start"], "auto");
   assert.equal(forced('.fui-step-controls-speed[aria-pressed="true"]::after').background, "Highlight");
-});
-
-test("progress marks are placed from the start of the track", () => {
-  const mark = declared(styles, ".fui-progress-mark");
-  assert.equal(mark["inset-inline-start"], "var(--fui-progress-mark-at)");
-  assert.equal(mark["inline-size"], "0");
-  assert.equal(declared(styles, ".fui-progress-mark-tick")["block-size"], "calc(var(--fui-progress-thickness) + 0.375rem)");
-  for (const align of ["start", "end"]) assert.equal(declared(styles, `.fui-progress-mark[data-align="${align}"] .fui-progress-mark-caption`)["align-self"], `flex-${align}`);
-  assert.ok(declared(styles, ".fui-progress-rail[data-captions]")["padding-block-end"]);
-  assert.equal(forced(".fui-progress-mark-tick").background, "CanvasText");
 });
 
 test("marks, notes and diffs: the line's style is the severity, and a removal and an addition differ by their line", () => {

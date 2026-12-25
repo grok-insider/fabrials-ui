@@ -49,25 +49,3 @@ export const UnknownTotal: Story = {
     </div>
   ),
 };
-
-/** Marks on the track: where a test may end, where it usually ends. The one with `caption` shows its words under the bar. */
-export const Marks: Story = {
-  name: "Marks on the track",
-  parameters: { layout: "padded" },
-  render: () => (
-    <div style={{ display: "grid", gap: "var(--fui-space-6)", maxWidth: "32rem" }}>
-      <Progress
-        hint="The test stops when it is sure, between 10 and 25 questions."
-        label="Placement test"
-        marks={[
-          { value: 10, label: "The shortest test ends here", caption: true },
-          { value: 20, label: "Most tests are over by here" },
-        ]}
-        max={25}
-        showValue={false}
-        value={6}
-      />
-      <Progress aria-label="Storage" marks={[{ value: 80, label: "The warning begins here", caption: true }]} size="lg" value={62} />
-    </div>
-  ),
-};

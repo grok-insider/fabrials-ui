@@ -7,15 +7,6 @@ import { useLocale } from "./labels";
 import type { Tone } from "./variants";
 import { classes, type StyledProps } from "./shared";
 
-export type ProgressMark = {
-  /** Where on the track, between `min` and `max`. */
-  value: number;
-  /** What the mark means ("The shortest test ends here"). It is part of the bar's description. */
-  label: string;
-  /** Shows the label under the bar, at the mark. Default: the label is only spoken. */
-  caption?: boolean;
-};
-
 export type ProgressProps = Omit<BaseProgress.Root.Props, "className" | "children" | "value"> & {
   className?: string;
   /** The language the value is written in ("62%", "62 %"). Default `"en"`, so the server and the browser write it alike; pass the page's. */
@@ -42,8 +33,6 @@ export type ProgressProps = Omit<BaseProgress.Root.Props, "className" | "childre
   variant?: "bar" | "ring" | "scan";
   /** Cuts the bar into that many segments, for a task of known steps (a form in steps, the files of a batch); they ink in order. A bar with a value only. */
   steps?: number;
-  /** Ticks on the track of a bar (not a ring), each with a label that is spoken or shown under it. */
-  marks?: readonly ProgressMark[];
   /** Parts placed before the track, the way shadcn composes it: `ProgressLabel` and `ProgressValue`. */
   children?: ReactNode;
 };
@@ -65,7 +54,6 @@ export function Progress({
   size = "default",
   variant = "bar",
   steps,
-  marks,
   children,
   "aria-describedby": describedBy,
   ...props
@@ -79,8 +67,6 @@ export function Progress({
   const scan = variant === "scan" && percent == null;
   const segments = !ring && percent != null && steps != null && steps >= 2 ? Math.min(48, Math.round(steps)) : undefined;
   const valueShown = showValue ?? (label != null || (ring && scale === "lg"));
-  const ticks = !ring && marks != null && marks.length > 0 ? marks : undefined;
-  const marksId = `${hintId}-marks`;
   const track = scan ? (
     <ProgressTrack>
       <ProgressScan />
@@ -100,7 +86,7 @@ export function Progress({
       data-tone={tone}
       data-size={scale === "default" ? undefined : scale}
       data-variant={ring ? "ring" : scan ? "scan" : undefined}
-      aria-describedby={[describedBy, hint != null ? hintId : undefined, ticks ? marksId : undefined].filter(Boolean).join(" ") || undefined}
+      aria-describedby={[describedBy, hint != null ? hintId : undefined].filter(Boolean).join(" ") || undefined}
       className={classes("fui-progress", className)}
       {...props}
     >
@@ -109,11 +95,6 @@ export function Progress({
       {children}
       {ring ? (
         <ProgressRing percent={percent} size={scale} />
-      ) : ticks ? (
-        <div className="fui-progress-rail" data-captions={ticks.some((mark) => mark.caption) ? "" : undefined}>
-          {track}
-          <ProgressMarks id={marksId} marks={ticks} max={max} min={min} />
-        </div>
       ) : (
         track
       )}
@@ -123,36 +104,6 @@ export function Progress({
         </p>
       ) : null}
     </BaseProgress.Root>
-  );
-}
-
-/**
- * Where each mark sits, as a share of the track from its start (so a right-to-left page mirrors it). What is drawn is hidden
- * from assistive technology; the labels are one hidden sentence that describes the bar.
- */
-function ProgressMarks({ id, marks, min, max }: { id: string; marks: readonly ProgressMark[]; min: number; max: number }) {
-  return (
-    <span className="fui-progress-marks">
-      {marks.map((mark, index) => {
-        const at = clamp(((mark.value - min) / (max - min || 1)) * 100, 0, 100);
-        return (
-          <span
-            aria-hidden
-            className="fui-progress-mark"
-            // A caption is centred on its tick, and turns inward near an end of the track so it never leaves the bar.
-            data-align={at < 15 ? "start" : at > 85 ? "end" : undefined}
-            key={index}
-            style={{ "--fui-progress-mark-at": `${at}%` } as CSSProperties}
-          >
-            <span className="fui-progress-mark-tick" />
-            {mark.caption ? <span className="fui-progress-mark-caption">{mark.label}</span> : null}
-          </span>
-        );
-      })}
-      <span className="fui-sr-only" id={id}>
-        {marks.map((mark) => mark.label).join(". ")}
-      </span>
-    </span>
   );
 }
 

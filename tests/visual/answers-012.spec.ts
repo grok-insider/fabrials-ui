@@ -409,36 +409,6 @@ test("in a right-to-left page the chevrons turn and the counter is in the reader
   await expect(rtl.getByRole("button", { name: "تشغيل" })).toBeFocused();
 });
 
-test("a mark sits at its value from the start of the track, mirrored in a right-to-left page, and describes the bar", async ({ page }) => {
-  await open(page);
-  const centre = async (bar: Locator, index = 0) => {
-    const track = (await bar.locator(".fui-progress-track").boundingBox())!;
-    const tick = (await bar.locator(".fui-progress-mark-tick").nth(index).boundingBox())!;
-    return { track, tick, x: tick.x + tick.width / 2 };
-  };
-  const test25 = page.getByRole("progressbar", { name: "Placement test" });
-  const first = await centre(test25, 0);
-  expect(Math.abs(first.x - (first.track.x + first.track.width * 0.4))).toBeLessThan(1);
-  const second = await centre(test25, 1);
-  expect(Math.abs(second.x - (second.track.x + second.track.width * 0.8))).toBeLessThan(1);
-  // The tick crosses the track.
-  expect(first.tick.y).toBeLessThan(first.track.y);
-  expect(first.tick.y + first.tick.height).toBeGreaterThan(first.track.y + first.track.height);
-  await expect(test25).toHaveAccessibleDescription("The test stops when it is sure, between 10 and 25 questions. The shortest test ends here. Most tests are over by here");
-  await expect(test25).toHaveAttribute("aria-valuenow", "6");
-  // A caption is under the bar, centred on its tick, inside the bar's width; the other label is only spoken.
-  const caption = (await test25.locator(".fui-progress-mark-caption").boundingBox())!;
-  expect(caption.y).toBeGreaterThanOrEqual(first.track.y + first.track.height);
-  expect(Math.abs(caption.x + caption.width / 2 - first.x)).toBeLessThan(1);
-  await expect(test25.locator(".fui-progress-mark-caption")).toHaveCount(1);
-  const hint = (await test25.locator(".fui-progress-hint").boundingBox())!;
-  expect(hint.y).toBeGreaterThanOrEqual(caption.y + caption.height - 0.5);
-
-  const rtl = page.getByRole("progressbar", { name: "الاختبار" });
-  const mirrored = await centre(rtl);
-  expect(Math.abs(mirrored.x - (mirrored.track.x + mirrored.track.width * 0.6))).toBeLessThan(1);
-});
-
 test("a marked text: numbers match the notes, each mark has its spoken prefix, and the line says the severity", async ({ page }) => {
   await open(page);
   const marks = page.locator(".fui-marked-text .fui-mark");

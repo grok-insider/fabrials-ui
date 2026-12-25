@@ -114,26 +114,6 @@ function SearchDemo() {
 
 const STEPS = ["Account", "Workspace", "Billing", "Invite your team"];
 
-function MarksDemo() {
-  return (
-    <div style={stack}>
-      <Progress
-        hint="38 of 60 minutes, a trial test"
-        label="Time per test"
-        marks={[
-          { caption: true, label: "A1 ends here", value: 15 },
-          { caption: true, label: "A2", value: 30 },
-          { caption: true, label: "B1", value: 45 },
-        ]}
-        max={60}
-        value={38}
-      />
-      <Progress hint="A mark with no caption is only spoken" label="Reading" marks={[{ label: "The shortest test ends here", value: 26 }]} max={60} value={26} />
-    </div>
-  );
-}
-
-
 function StepsDemo() {
   const [step, setStep] = useState(2);
   return (
@@ -326,25 +306,6 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
           </Progress>
         </div>
       ),
-    },
-    {
-      id: "marks",
-      title: "Marks on the track",
-      description:
-        "`marks` puts ticks on an ordinary bar at their `value`, each with a `label` that is part of the bar's description and, with `caption`, a line under the tick. A right-to-left page mirrors them.",
-      code: `<Progress
-  label="Time per test"
-  value={38}
-  max={60}
-  hint="38 of 60 minutes, a trial test"
-  marks={[
-    { value: 15, label: "A1 ends here", caption: true },
-    { value: 30, label: "A2", caption: true },
-    { value: 45, label: "B1", caption: true },
-  ]}
-/>`,
-      render: () => <MarksDemo />,
-      align: "start",
     },
   ],
 };

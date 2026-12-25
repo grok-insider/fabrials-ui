@@ -7,7 +7,6 @@ import {
   ChoiceOption,
   Input,
   MarkedText,
-  Progress,
   RatingBar,
   RevealCard,
   StepControls,
@@ -223,12 +222,6 @@ function Bench() {
               previous={() => {}}
               toggle={() => {}}
             />
-            <Progress
-              aria-label="الاختبار"
-              hint="أقصر اختبار ينتهي عند العلامة."
-              marks={[{ value: 40, label: "أقصر اختبار", caption: true }]}
-              value={25}
-            />
           </div>
         </Frame>
       </Block>
@@ -282,23 +275,6 @@ function Bench() {
         </Frame>
         <Frame width={640}>
           <LivePlayer />
-        </Frame>
-      </Block>
-      <Block title="A mark on a progress bar" description="Where the shortest test ends, on an ordinary bar.">
-        <Frame width={520}>
-          <div style={stack}>
-            <Progress
-              hint="The test stops when it is sure, between 10 and 25 questions."
-              label="Placement test"
-              marks={[
-                { value: 10, label: "The shortest test ends here", caption: true },
-                { value: 20, label: "Most tests are over by here" },
-              ]}
-              max={25}
-              showValue={false}
-              value={6}
-            />
-          </div>
         </Frame>
       </Block>
       <Block title="A marked text" description="Three kinds of mark, numbered like the notes under the text; then what changed between two versions.">
