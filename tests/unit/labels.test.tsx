@@ -50,14 +50,14 @@ import {
   WorkspaceShell,
   formatCount,
   groupByRecency,
-  localeTag,
   plural,
   useLabels,
   useLocale,
-  useProvidedLocale,
   type FabrialsLabels,
   type PluralForms,
 } from "../../packages/ui/src/index";
+import { localeTag } from "../../packages/ui/src/format";
+import { useProvidedLocale } from "../../packages/ui/src/labels";
 import { firstDayOfWeek } from "../../packages/ui/src/dates";
 import { recencyGroupFor } from "../../packages/ui/src/recency";
 import {

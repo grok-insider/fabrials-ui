@@ -16,6 +16,9 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `isSameDay(a, b)` | `toISODate(a) === toISODate(b)` |
 | `matchesDate`, `firstDayOfWeek` | `disabled` and `weekStartsOn` of `Calendar`, `DatePicker` and `DateRangePicker`. The week of a reader starts where their locale says unless `weekStartsOn` is given |
 | `recencyGroupFor`, `RECENCY_LABELS` | `groupByRecency(items, getDate)`, with your own words for some or all of its buckets in `labels` |
+| `numberFormat`, `dateFormat`, `relativeFormat`, `pluralRules` | `formatCount`, `formatMoney`, `formatDate`, `formatRelativeTime`, `plural`. They arrived in the notes of the formatters, for components of your own, and are taken back: a component of yours calls those five, or `Intl` |
+| `localeTag`, `useProvidedLocale` | `useLocale(own)`, which every formatter takes |
+| `localTimeIso(value)` | `<LocalTime>` writes its `dateTime`; `new Date(value).toISOString()` for a `time` of your own |
 | `formatClock(seconds)` | `formatDuration(seconds * 1000)`. The note of the formatters gave it until 0.15 |
 
 ### What has one address now

@@ -116,7 +116,30 @@ export * from "./file-size";
 export * from "./item";
 export * from "./resizable";
 export * from "./device";
-export * from "./format";
+export {
+  fileTypeLabel,
+  formatAbsoluteTime,
+  formatBytes,
+  formatCount,
+  formatDate,
+  formatDuration,
+  formatLocalTime,
+  formatMoney,
+  formatRelativeTime,
+  plural,
+  type AbsoluteTimeFormat,
+  type BytesOptions,
+  type CountOptions,
+  type DateOptions,
+  type DurationOptions,
+  type LocalTimeFormat,
+  type LocalTimeFormatName,
+  type LocalTimeOptions,
+  type LocalTimeValue,
+  type PluralForms,
+  type RelativeTimeOptions,
+  type RelativeTimeStyle,
+} from "./format";
 export * from "./local-time";
 export * from "./hotkeys";
 export * from "./use-hotkeys";
@@ -186,8 +209,7 @@ export {
   type ImageViewerMember,
   type ImageViewerOpenOptions,
 } from "./image-viewer-context";
-export { dateFormat, numberFormat, pluralRules, relativeFormat } from "./intl";
-export * from "./labels";
+export { LabelsProvider, useLabels, useLocale, type FabrialsLabels, type LabelsProviderProps } from "./labels";
 export * from "./zoom-pan";
 export { DropOverlay, type DropOverlayLabels, type DropOverlayProps } from "./drop-overlay";
 export * from "./sidebar-inset";

@@ -18,7 +18,6 @@ import {
   isolate,
   isTypingTarget,
   LocalTime,
-  localTimeIso,
   matchHotkey,
   parseHotkey,
   resolveColor,
@@ -29,6 +28,7 @@ import {
   useResolvedTokens,
   type HotkeyEvent,
 } from "../../packages/ui/src/index";
+import { localTimeIso } from "../../packages/ui/src/format";
 import { copyImage, copyText, downloadFile, ExportError, fileStem, serializeSvg, svgToPng } from "@fabrials/ui/export";
 import { declared, selectorList, uiStyles } from "./read-styles";
 
