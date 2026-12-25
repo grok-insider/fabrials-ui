@@ -55,7 +55,7 @@ function PageBody() {
       <Block description="A parser of your own writes the classes; the renderer needs no React at all." title="Written by a host">
         <Frame width={620}>
           <aside aria-label="Note" className="fui-callout" data-kind="note" role="note">
-            <p className="fui-callout-title" dir="auto">
+            <p className="fui-callout-title">
               <span aria-hidden="true" className="fui-callout-icon">
                 <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
                   <circle cx="12" cy="12" r="10" />

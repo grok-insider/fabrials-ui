@@ -139,7 +139,7 @@ function Bench() {
               library's styles, then the AI pieces.
             </p>
             <aside aria-label="Warning" className="fui-callout" data-kind="warning" role="note">
-              <p className="fui-callout-title" dir="auto">
+              <p className="fui-callout-title">
                 <span aria-hidden="true" className="fui-callout-icon">
                   <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
                     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
@@ -157,7 +157,7 @@ function Bench() {
               A quote stays a quote: only a blockquote whose first line opens with a kind becomes a callout.
             </p>
             <aside aria-label="Tip" className="fui-callout" data-kind="tip" role="note">
-              <p className="fui-callout-title" dir="auto">
+              <p className="fui-callout-title">
                 <span aria-hidden="true" className="fui-callout-icon">
                   <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
                     <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
