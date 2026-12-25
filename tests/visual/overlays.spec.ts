@@ -350,7 +350,9 @@ test("the launcher is as high as the buttons beside it and is the one that gives
       [...document.querySelectorAll<HTMLElement>("main section:nth-of-type(1) .fui-command-trigger:not([data-compact])")].map((launcher) => {
         const row = launcher.parentElement!;
         const boxes = [...row.children].map((child) => child.getBoundingClientRect());
-        return { heights: boxes.map((box) => Math.round(box.height)), over: Math.round(boxes.at(-1)!.right - row.getBoundingClientRect().right) };
+        // Over the plate that the rows stand in: a row grows with what is in it.
+        const plate = row.parentElement!.parentElement!.getBoundingClientRect();
+        return { heights: boxes.map((box) => Math.round(box.height)), over: Math.max(0, Math.round(boxes.at(-1)!.right - plate.right)) };
       }),
     );
     expect(rows).toEqual(heights.map((height) => ({ heights: [height, height, height], over: 0 })));
