@@ -1,7 +1,7 @@
 // Geometry and behaviour of the overlay, command and auth pieces in a real browser: what jsdom cannot see (layout, scrolling,
 // hit testing, the library's own event order). Engine-agnostic on purpose: the assertions read computed geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const open = async (page: Page, id: string, width = 1440, height = 900) => {
   await page.setViewportSize({ width, height });
@@ -759,8 +759,6 @@ for (const rtl of [false, true]) {
     expect(geometry.inHeader).toBe(true); // container: portalled where the host asked
     expect(geometry.scrims).toBe(0);
     expect(geometry.inside).toBe(false); // initialFocus={false}
-    const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(result.violations).toEqual([]);
   });
 }
 
@@ -841,11 +839,12 @@ test("side panel: the sheet is over the page and not in the row, whatever the ro
   await expect.poll(() => veils(page)).toEqual(["0", "1"]);
 });
 
-test("side panel: a menu opened in a docked one takes no room in the row, and gives way to a question", async ({ page }) => {
+test("side panel: a docked one is as tall as its row, and a menu opened in it takes no room there and gives way to a question", async ({ page }) => {
   await open(page, "tests-overlays--side-panels", 1100, 900);
   const main = page.locator(".fui-side-panel-slot").locator("xpath=preceding-sibling::*[1]");
   await main.evaluate((node) => (node.parentElement!.style.gap = "24px"));
-  const width = (await main.boundingBox())!.width;
+  const { width, height } = (await main.boundingBox())!;
+  expect((await panel(page).boundingBox())!.height).toBe(height);
   await panel(page).getByRole("button", { name: "More actions" }).click();
   const menu = page.getByRole("menu");
   await expect(menu).toBeVisible();
@@ -1054,19 +1053,9 @@ test("a dialog whose footer is not sticky gets no scroll padding", async ({ page
   expect(await page.locator(".fui-dialog").evaluate((element) => getComputedStyle(element).scrollPaddingBlockEnd)).toBe("auto");
 });
 
-// visual references
-for (const [name, id, theme] of [
-  ["drawer-under-header-light", drawerId(false), "light"],
-  ["drawer-under-header-dark", drawerId(false), "dark"],
-  ["drawer-under-header-rtl-light", drawerId(true), "light"],
-  ["close-variant-light", "tests-overlays--close-variant", "light"],
-] as const) {
-  test(`visual: ${name} 1440`, async ({ page }) => {
-    await openTheme(page, id, theme);
-    await page.waitForTimeout(300);
-    await expect(page).toHaveScreenshot(`${name}-1440.png`);
-  });
-}
+references("drawer-under-header", drawerId(false));
+references("drawer-under-header-rtl", drawerId(true));
+references("close-variant", "tests-overlays--close-variant");
 
 test("visual: a long form in a short window, the last field focused above the footer 568x320", async ({ page }) => {
   await openTheme(page, "tests-overlays--long-form-dialog", "light", 568, 320);

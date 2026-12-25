@@ -135,6 +135,7 @@ test("work says that it runs and then how it ended, in the same notice; a failur
   await press(page, "Revoke");
   await press(page, "It failed");
   await expect(notice(page, "Could not revoke the key").getByRole("button", { name: "Close" })).toBeVisible();
+  await expect(notice(page, "Revoking key")).toHaveCount(0);
 });
 
 test("an error said again takes the place of the first", async ({ page }) => {
