@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Behaviour of the 0.8 feedback and text pieces: ConfirmDialog focus, useConfirm, deterministic RelativeTime,
-// the hydration-safe modifier key and the inline Alert. Markup and CSS hooks are asserted in tests/unit/feedback.test.tsx (bun);
+// the hydration-safe modifier key, the inline Alert and what `toast` says. Markup and CSS hooks are asserted in tests/unit/feedback.test.tsx (bun);
 // this file needs a DOM, so it lives with the site's jsdom suite and runs against the built package (bun run build first).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState, type ReactNode } from "react";
@@ -26,6 +26,8 @@ import {
   LabelsProvider,
   RelativeTime,
   StatePanel,
+  Toaster,
+  toast,
   useClock,
   useConfirm,
   useModifierKey,
@@ -656,5 +658,79 @@ describe("Alert inline", () => {
     screen.getByRole("button", { name: "Before" }).focus();
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Retry now" }));
+  });
+});
+
+describe("toast", () => {
+  // The door is a module: what one test leaves open would show in the next.
+  afterEach(() => act(() => toast.dismiss()));
+  const notice = (words: string) => screen.queryByRole("dialog", { name: words });
+
+  it("keeps what is said before there is a Toaster, and says it once although two are mounted", async () => {
+    toast("Account saved");
+    render(
+      <>
+        <Toaster />
+        <Toaster />
+      </>,
+    );
+    await waitFor(() => expect(screen.getAllByText("Account saved")).toHaveLength(1));
+    act(() => void toast("Account renamed"));
+    expect(screen.getAllByText("Account renamed")).toHaveLength(1);
+  });
+
+  it("goes on in the Toaster that is left when another one goes", async () => {
+    const { rerender } = render(
+      <>
+        <Toaster key="page" />
+        <Toaster key="view" />
+      </>,
+    );
+    rerender(<Toaster key="page" />);
+    act(() => void toast.success("Account saved"));
+    expect(await screen.findByText("Account saved")).toBeTruthy();
+  });
+
+  it("changes in place with the same id, a number included, and closes one or all of them", async () => {
+    render(<Toaster />);
+    act(() => void toast("Copied once", { id: 7 }));
+    act(() => void toast("Copied twice", { id: 7, description: "Two rows." }));
+    await waitFor(() => expect(notice("Copied twice")).toBeTruthy());
+    expect(notice("Copied once")).toBeNull();
+    act(() => void toast("Copied thrice", { id: 7 }));
+    expect(screen.queryByText("Two rows."), "what is not given again is gone").toBeNull();
+    act(() => void toast.error("Could not copy"));
+    act(() => toast.dismiss(7));
+    await waitFor(() => expect(notice("Copied thrice")).toBeNull());
+    expect(notice("Could not copy")).toBeTruthy();
+    act(() => toast.dismiss());
+    await waitFor(() => expect(notice("Could not copy")).toBeNull());
+  });
+
+  it("closes after its action unless the action prevents that, and has no X beside a key that closes it", async () => {
+    const user = userEvent.setup();
+    render(<Toaster />);
+    const undo = vi.fn();
+    act(() => void toast("Message deleted", { action: { label: "Undo", onClick: undo } }));
+    act(() => void toast.warning("Two days old", { duration: Infinity, action: { label: "Why", onClick: (event) => event.preventDefault() }, cancel: { label: "Dismiss" } }));
+    await user.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(undo).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(notice("Message deleted")).toBeNull());
+    await user.click(screen.getByRole("button", { name: "Why" }));
+    expect(notice("Two days old")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Dismiss" }));
+    await waitFor(() => expect(notice("Two days old")).toBeNull());
+  });
+
+  it("says how a promise ended with the value or the reason, and an explicit duration is kept also for an error", async () => {
+    render(<Toaster closeButton labels={{ close: "Cerrar", notifications: "Avisos" }} />);
+    expect(await screen.findByRole("region", { name: "Avisos" })).toBeTruthy();
+    act(() => void toast.promise(() => Promise.resolve(3), { loading: "Reading", success: (rows) => `${rows} rows read`, error: "Not read" }));
+    await waitFor(() => expect(notice("3 rows read")).toBeTruthy());
+    act(() => void toast.promise(Promise.reject(new Error("offline")), { loading: "Reading", success: "Read", error: (reason) => `Not read: ${(reason as Error).message}`, duration: 50 }));
+    await waitFor(() => expect(notice("Not read: offline")).toBeTruthy());
+    expect(screen.getAllByRole("button", { name: "Cerrar" })).toHaveLength(2);
+    await waitFor(() => expect(notice("Not read: offline")).toBeNull());
   });
 });

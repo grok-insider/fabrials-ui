@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
+  CircleCheck,
   Copy,
   GripVertical,
   Pause,
@@ -33,7 +34,6 @@ import {
   KbdGroup,
   ShimmerText,
   Spinner,
-  StatusDot,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -339,12 +339,15 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
   ),
 
   toaster: () => (
-    <div className="flex w-full max-w-[13.5rem] items-center justify-between gap-2 rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-sm">
-      <span className="flex items-center gap-2">
-        <StatusDot tone="success" label="Copied" hideLabel />
-        <span className="font-medium text-foreground">API key copied</span>
+    <div className="grid justify-items-end gap-1.5 text-xs font-medium text-foreground">
+      <span className="flex items-center gap-1.5 rounded-md border border-border bg-popover px-2.5 py-1.5 shadow-sm">
+        <CircleCheck size={12} className="text-success-ink" />
+        Account saved
       </span>
-      <span className="font-mono text-[10px] text-brand-ink">Undo</span>
+      <span className="flex items-center gap-2.5 rounded-md border border-border bg-popover py-1 ps-2.5 pe-1 shadow-sm">
+        API key revoked
+        <span className="rounded-sm bg-accent px-1.5 py-0.5">Undo</span>
+      </span>
     </div>
   ),
 

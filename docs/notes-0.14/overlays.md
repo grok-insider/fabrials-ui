@@ -86,6 +86,23 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - `.fui-confirm-dialog` and `.fui-inline-confirm` stay. `.fui-inline-confirm-error` and `-acknowledgement` are `.fui-confirm-error` and `.fui-confirm-acknowledgement`; `.fui-confirm-dialog-title` is gone, as every dialog title breaks a long name now.
 - An answer that destroys is solid red and the button that asks is an outline: `ConfirmActionButton buttonProps={{ variant: "outline" }}`.
 
+### Toasts
+
+- **`toast` and `Toaster` stand on Base UI's Toast.** The calls stay: `toast(title, options)`, `.message`, `.success`, `.info`, `.warning`, `.error`, `.loading`, `.promise` and `.dismiss`, with `id`, `description`, `duration`, `action` and `cancel`; `Toaster` keeps `position` and `closeButton`. Import `toast` from `@fabrials/ui`: one imported from `sonner` no longer reaches our `Toaster`.
+- **How long.** 6 seconds, which were 4. An error, a notice with an `action` and one with `duration: Infinity` stay until they are closed, and have an X unless they have a `cancel`. The time stops under the pointer, with the focus inside, while the window is not the one in use and while the page is out of sight. A `duration` given by the caller always wins.
+- **How they look.** Neutral plates, each as wide as its words up to 28rem, in a list with 8 px between them and the newest nearest the edge; three at most, and the older ones come back when there is room. The glyph has the colour. Keys are 32 px and stand on the line of the title, or under the description when there is one.
+- **An error said again** without an `id` takes the place of the first, so pressing Save three times offline leaves one notice.
+- **What is said before a `Toaster` is on the page waits for it.** With two mounted, the last one shows the notices, once.
+- **Keys.** F6 goes to the newest notice and back to where the focus was (it was Alt+T), Tab to its buttons, and Escape closes it and nothing under it. Over a modal dialog a notice is in front, is read out and can be used.
+- **For a screen reader** the list is a region named by `labels.toaster.notifications` that says things politely, and an error is said at once.
+- `right` in `position` is where a line ends, so in a right-to-left page it is the left.
+- Not kept, because no product passes them. On `Toaster`: `expand`, `visibleToasts`, `duration`, `gap`, `offset`, `mobileOffset`, `hotkey`, `theme`, `icons`, `invert`, `swipeDirections`, `toastOptions`, `containerAriaLabel`, `customAriaLabel` and `id` (which is now only the attribute). On `toast`: `icon`, `closeButton`, `dismissible`, `position`, `invert`, `onDismiss`, `onAutoClose`, `testId`, the class and style options, `unstyled`, `toasterId`, a function as the words, an element as `action`, `toast.custom`, `toast.getToasts`, `toast.getHistory`, and `.unwrap()` on what `toast.promise` returns, which is the id.
+- **Selectors.** `.fui-toaster` stays. Sonner's attributes are gone: `[data-sonner-toast]` is `.fui-toast`, with `data-type` as before; `[data-title]`, `[data-description]`, `[data-close-button]` and `[data-button]` are `.fui-toast-title`, `.fui-toast-description`, `.fui-toast-close` and `.fui-toast-keys > .fui-button`. Everything is in the `components` layer, so one class is enough to restyle it. Radiant's rules for the edge of each kind (`globals.css:704-727`) match nothing now and can be deleted: the glyph says the kind. X Tracker reads the old attributes in `tests/r2-s6-css.test.ts:316-319`, `scripts/qa/toast.mjs` and `scripts/qa/surfaces.mjs`, and its `cancel: { label: "Cerrar" }` can go: the X says `labels.toaster.close`.
+
 ### How overlays arrive and leave
 
 - Everything that comes over the page fades and comes 4 px from the side it belongs to in 150 ms, and leaves in 100. A sheet no longer slides across its own width and a menu no longer grows. Reduced motion keeps the fade.
+
+## Third party
+
+- Remove `sonner` from `packages/ui/package.json`. Nothing in `packages/` or `apps/site` imports it.

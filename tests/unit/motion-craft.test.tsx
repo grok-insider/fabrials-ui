@@ -19,13 +19,18 @@ const gets = (matched: string[], property: string, ...context: string[]) => {
   return rules.flatMap((rule) => rule.declarations).filter(([name]) => name.startsWith(property) || property.startsWith(name)).at(-1)?.[1];
 };
 
-test("a toast held by a finger has no transition on its transform, with enough attributes to win over the rule that sets one", () => {
-  const toast = ".fui-toaster[data-sonner-toaster] [data-sonner-toast]";
-  assert.match(declared(styles, toast).transition, /transform var\(--fui-duration\)/);
-  assert.equal(declared(styles, `${toast}[data-swiping="true"]`)["transition-property"], "opacity, height, box-shadow");
+const MOTION = "(prefers-reduced-motion: no-preference)";
+
+test("a toast arrives in 150 ms and leaves in 100; pushed away, it leaves from where the finger let it go, with motion or without", () => {
+  const fade = "opacity var(--fui-duration-fade) var(--fui-ease-out)";
+  assert.equal(declared(styles, ".fui-toast").transition, fade);
+  assert.equal(declared(styles, ".fui-toast[data-ending-style]")["transition-duration"], "var(--fui-duration-fade-exit)");
+  // Its place in the list is `translate` and what a finger does to it is `transform`, so one never cuts the other short.
+  assert.equal(declared(styles, ".fui-toast", MOTION).transition, `${fade}, transform var(--fui-duration) var(--fui-ease-out), translate var(--fui-duration-slow) var(--fui-ease)`);
+  const pushed = ".fui-toast[data-ending-style][data-swipe-direction]";
+  for (const context of [[], [MOTION]]) assert.match(declared(styles, pushed, ...context).transform, /--toast-swipe-movement-x.*--toast-swipe-movement-y/);
 });
 
-const MOTION = "(prefers-reduced-motion: no-preference)";
 const ARRIVING = ":is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop)";
 const LEAVING = ":is(.fui-menu, .fui-popover, .fui-dialog)[data-ending-style]";
 const INSTANT = ":is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant]";

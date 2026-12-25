@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { declared, styleRules, uiStyles } from "./read-styles";
 
 // Everything that floats reads one set of tokens, so a host restyles its overlays by setting four custom properties instead of
-// overriding every popup class and the toaster. This file holds the list of surfaces; tests/visual/surfaces.spec.ts sets the
+// overriding every popup class. This file holds the list of surfaces; tests/visual/surfaces.spec.ts sets the
 // tokens in Chromium and reads each surface back.
 const source = (path: string) => readFileSync(new URL(`../../packages/ui/src/${path}`, import.meta.url), "utf8");
 const styles = uiStyles();
@@ -34,7 +34,7 @@ const SURFACES: Surface[] = [
   },
   {
     name: "toast",
-    selector: '.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"]',
+    selector: ".fui-toast",
     surface: "var(--fui-toast-surface, var(--fui-overlay-surface))",
     border: "var(--fui-toast-border, var(--fui-overlay-border))",
     shadow: "var(--fui-toast-shadow, var(--fui-overlay-shadow))",

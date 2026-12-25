@@ -1,7 +1,4 @@
-/* Alert, StatePage, StatePanel, ErrorState, InlineConfirm and the toaster.
-   Sonner injects unlayered styles, so the toaster's overrides stay outside the components layer. The close control stays inside
-   the card so it cannot clip the leading edge, and height stays auto so a short measurement cannot crop the title or let the
-   next notice show through. */
+/* Alert, StatePage, StatePanel, ErrorState, InlineConfirm and the notices of `toast`. */
 @layer components {
   /* An alert is a tinted plate: its tone mixed into the card, an edge in the same tone and the icon in its ink. --fui-alert-tint
      and --fui-alert-border are what a variant sets. */
@@ -296,23 +293,6 @@
     font-size: var(--fui-text-xs);
     overflow-wrap: anywhere;
   }
-  .fui-toast-icon {
-    width: 1.125rem;
-    height: 1.125rem;
-    flex-shrink: 0;
-  }
-  .fui-toast-icon[data-tone="success"] {
-    color: var(--fui-success-ink);
-  }
-  .fui-toast-icon[data-tone="warning"] {
-    color: var(--fui-warning-ink);
-  }
-  .fui-toast-icon[data-tone="danger"] {
-    color: var(--fui-danger-ink);
-  }
-  .fui-toast-icon[data-tone="info"] {
-    color: var(--brand-ink);
-  }
   /* States and time (InlineConfirm, Countdown, StatePage, ErrorState, BackButton, ActionBar) */
   /* A question asked in place: a quiet block, not a plate, so it can sit on a card. The answer that destroys is the one red thing in it.
      When it opens it is scrolled into view with this much kept free under it: the sticky bar's measured height and the on-screen
@@ -404,222 +384,167 @@
       border: 2px solid CanvasText;
     }
   }
-}
-
-/*
- * Sonner injects unlayered styles, so these overrides stay outside the
- * components layer. State tints use success, warning and danger ink — never
- * a decorative colour. The close control stays inside the card so it cannot clip
- * the leading edge, and height stays auto so a short measurement cannot crop
- * the title or let the next notice show through.
- */
-.fui-toaster[data-sonner-toaster] {
-  z-index: var(--fui-z-toast);
-  max-width: calc(100vw - 2rem);
-}
-/* The stack keeps clear of the notch and the home indicator. Sonner places it with these offsets (its own rules, and
-   the narrow ones under 600 px); the larger of the offset and the inset wins, so nothing moves where the inset is 0. */
-.fui-toaster[data-sonner-toaster][data-y-position="top"] {
-  top: max(var(--offset-top), env(safe-area-inset-top, 0px));
-}
-.fui-toaster[data-sonner-toaster][data-y-position="bottom"] {
-  bottom: max(var(--offset-bottom), env(safe-area-inset-bottom, 0px));
-}
-.fui-toaster[data-sonner-toaster][data-x-position="left"] {
-  left: max(var(--offset-left), env(safe-area-inset-left, 0px));
-}
-.fui-toaster[data-sonner-toaster][data-x-position="right"] {
-  right: max(var(--offset-right), env(safe-area-inset-right, 0px));
-}
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster][data-y-position="top"] {
-  top: max(var(--mobile-offset-top), env(safe-area-inset-top, 0px));
-}
-}
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster][data-y-position="bottom"] {
-  bottom: max(var(--mobile-offset-bottom), env(safe-area-inset-bottom, 0px));
-}
-}
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster][data-x-position="left"] {
-  left: var(--mobile-offset-left);
-}
-}
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster][data-x-position="right"] {
-  right: var(--mobile-offset-right);
-}
-}
-.fui-toaster[data-sonner-toaster][dir="ltr"],
-.fui-toaster[data-sonner-toaster][dir="rtl"] {
-  --toast-icon-margin-start: 0px;
-  --toast-icon-margin-end: 0px;
-  --toast-svg-margin-start: 0px;
-  --toast-svg-margin-end: 0px;
-  --toast-close-button-transform: none;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast] {
-  transition:
-    transform var(--fui-duration) var(--fui-ease),
-    opacity var(--fui-duration) var(--fui-ease),
-    height var(--fui-duration) var(--fui-ease),
-    box-shadow var(--fui-duration) var(--fui-ease);
-}
-/* A toast held by a finger follows it exactly: its transform has no transition until it is let go. (Sonner says so
-   itself, with fewer attributes than the rule above, which would win and leave the toast 150 ms behind the hand.) */
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-swiping="true"] {
-  transition-property: opacity, height, box-shadow;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-y-position="bottom"]:not([data-mounted="true"]) {
-  --y: translateY(4px);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-y-position="top"]:not([data-mounted="true"]) {
-  --y: translateY(-4px);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
-  align-items: center;
-  gap: var(--fui-space-2);
-  width: min(var(--width), calc(100vw - 2rem));
-  height: auto;
-  min-height: 2.75rem;
-  padding-block: 0.625rem;
-  padding-inline: var(--fui-space-3);
-  overflow: visible;
-  border-radius: var(--fui-radius-plate);
-  background: var(--fui-toast-surface, var(--fui-overlay-surface));
-  border-color: var(--fui-toast-border, var(--fui-overlay-border));
-  box-shadow: var(--fui-toast-shadow, var(--fui-overlay-shadow));
-  backdrop-filter: var(--fui-toast-filter, var(--fui-overlay-filter));
-  color: var(--foreground);
-  font-family: var(--fui-font-sans);
-  font-size: var(--fui-text-sm);
-  line-height: var(--fui-leading-sm);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="success"],
-.fui-toaster[data-sonner-toaster] [data-rich-colors="true"][data-sonner-toast][data-type="success"] {
-  background: var(--fui-toast-surface, var(--fui-overlay-surface));
-  color: var(--foreground);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="error"],
-.fui-toaster[data-sonner-toaster] [data-rich-colors="true"][data-sonner-toast][data-type="error"] {
-  background: var(--fui-toast-surface, var(--fui-overlay-surface));
-  color: var(--foreground);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="warning"],
-.fui-toaster[data-sonner-toaster] [data-rich-colors="true"][data-sonner-toast][data-type="warning"] {
-  background: var(--fui-toast-surface, var(--fui-overlay-surface));
-  color: var(--foreground);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="info"],
-.fui-toaster[data-sonner-toaster] [data-rich-colors="true"][data-sonner-toast][data-type="info"] {
-  background: var(--fui-toast-surface, var(--fui-overlay-surface));
-  color: var(--foreground);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] {
-  width: 1rem;
-  height: 1rem;
-  margin: 0;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] svg {
-  width: 1rem;
-  height: 1rem;
-  margin: 0;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-content] {
-  flex: 1 1 auto;
-  gap: 0.125rem;
-  min-width: 0;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-title] {
-  font-weight: var(--fui-weight-medium);
-  line-height: var(--fui-leading-sm);
-  color: var(--foreground);
-  overflow-wrap: anywhere;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-description] {
-  color: var(--muted-foreground);
-  line-height: var(--fui-leading-sm);
-  overflow-wrap: anywhere;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
-  position: static;
-  top: auto;
-  right: auto;
-  left: auto;
-  order: 1;
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin-block: 0;
-  margin-inline: auto 0;
-  transform: none;
-  border: 0;
-  border-radius: var(--fui-radius-sm);
-  background: transparent;
-  color: var(--muted-foreground);
-  box-shadow: none;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] svg {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]:hover {
-  background: var(--accent);
-  color: var(--foreground);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]:focus-visible,
-.fui-toaster[data-sonner-toaster] [data-sonner-toast]:focus-visible {
-  outline: 2px solid var(--fui-focus);
-  outline-offset: 2px;
-  box-shadow: var(--fui-shadow-lg);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
-  height: 2rem;
-  margin: 0;
-  padding: 0 var(--fui-space-3);
-  border-radius: var(--fui-radius-md);
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-family: inherit;
-  font-size: var(--fui-text-xs);
-  font-weight: var(--fui-weight-medium);
-}
-/* `[data-sonner-theme]` is not decoration: Sonner injects its own sheet after this one, and its dark rule for the cancel button
-   (`[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast][data-styled=true] [data-cancel]`, a 30 % white fill) ties
-   this selector at five and wins by coming later. One more attribute outranks it in both themes. */
-.fui-toaster[data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-cancel] {
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--foreground);
-}
-/* A compact pill sized to its message, centred, instead of a full-width card. */
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
-  left: 0;
-  right: 0;
-  width: fit-content;
-  max-width: calc(100% - var(--mobile-offset-left) - var(--mobile-offset-right));
-  min-height: 2.5rem;
-  margin-inline: auto;
-  padding-block: 0.5rem;
-  padding-inline: var(--fui-space-3) var(--fui-space-4);
-  border-radius: var(--fui-radius-xl);
-}
-}
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"]:not(:has([data-description], [data-button])) {
-  border-radius: var(--fui-radius-full);
-}
-}
-@media (max-width: 767px), (pointer: coarse) {
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
-  width: 2.75rem;
-  height: 2.75rem;
-}
-}
-@media (prefers-reduced-motion: reduce) {
-.fui-toaster[data-sonner-toaster] [data-sonner-toast] {
-  transition: none;
-}
+  /* The notices of `toast`: a list on one edge of the page, the newest nearest to it. Base UI measures each one and says how much
+     stands before it, so the others go to their new place when one comes or leaves. */
+  .fui-toaster {
+    --fui-toaster-gutter: var(--fui-space-6);
+    --fui-toaster-way: -1;
+    position: fixed;
+    z-index: var(--fui-z-toast);
+    inset-block-end: max(var(--fui-toaster-gutter), env(safe-area-inset-bottom, 0px));
+    inset-inline: max(var(--fui-toaster-gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    outline: none;
+  }
+  .fui-toaster[data-position^="top"] {
+    --fui-toaster-way: 1;
+    inset-block: max(var(--fui-toaster-gutter), env(safe-area-inset-top, 0px)) auto;
+  }
+  .fui-toast {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    z-index: calc(100 - var(--toast-index));
+    inline-size: max-content;
+    max-inline-size: min(28rem, 100%);
+    border: 1px solid var(--fui-toast-border, var(--fui-overlay-border));
+    border-radius: var(--fui-radius-lg);
+    background: var(--fui-toast-surface, var(--fui-overlay-surface));
+    color: var(--popover-foreground);
+    box-shadow: var(--fui-toast-shadow, var(--fui-overlay-shadow));
+    backdrop-filter: var(--fui-toast-filter, var(--fui-overlay-filter));
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
+    translate: 0 calc(var(--fui-toaster-way) * (var(--toast-offset-y) + var(--toast-index) * var(--fui-space-2)));
+    transition: opacity var(--fui-duration-fade) var(--fui-ease-out);
+  }
+  .fui-toaster[data-position^="top"] > .fui-toast {
+    inset-block: 0 auto;
+  }
+  .fui-toaster[data-position$="left"] > .fui-toast {
+    inset-inline: 0 auto;
+  }
+  .fui-toaster[data-position$="center"] > .fui-toast {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+  @media (max-width: 40rem) {
+    .fui-toaster {
+      --fui-toaster-gutter: var(--fui-space-4);
+    }
+    .fui-toaster[data-position] > .fui-toast {
+      inset-inline: 0;
+      margin-inline: auto;
+    }
+  }
+  .fui-toast:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+  .fui-toast:is([data-starting-style], [data-ending-style], [data-limited]) {
+    opacity: 0;
+  }
+  .fui-toast[data-limited] {
+    pointer-events: none;
+  }
+  .fui-toast[data-ending-style] {
+    transition-duration: var(--fui-duration-fade-exit);
+  }
+  /* Pushed away, it leaves from where the finger let it go. */
+  .fui-toast[data-ending-style][data-swipe-direction] {
+    transform: translate(var(--toast-swipe-movement-x), var(--toast-swipe-movement-y));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-toast {
+      transition:
+        opacity var(--fui-duration-fade) var(--fui-ease-out),
+        transform var(--fui-duration) var(--fui-ease-out),
+        translate var(--fui-duration-slow) var(--fui-ease);
+    }
+    .fui-toast:is([data-starting-style], [data-ending-style]:not([data-swipe-direction])) {
+      transform: translateY(calc(var(--fui-toaster-way) * -4px));
+    }
+    .fui-toast[data-ending-style][data-swipe-direction] {
+      transform: translate(calc(var(--toast-swipe-movement-x) * 1.5), calc(var(--toast-swipe-movement-y) * 1.5));
+    }
+    .fui-toast-swapped {
+      animation: fui-toast-in var(--fui-duration) var(--fui-ease-out);
+    }
+    @keyframes fui-toast-in {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+  /* The glyph, the title and the keys stand on one line of 32 px, on every pointer: a finger gets its 44 from data-hit, which is
+     the height of the plate. With a description the keys go under it, where the words start. */
+  .fui-toast-content {
+    display: grid;
+    grid-template: "glyph title keys close" / auto minmax(0, 1fr) auto auto;
+    align-items: start;
+    padding: 0.3125rem;
+    padding-inline-start: var(--fui-space-3);
+  }
+  .fui-toast-content[data-described] {
+    grid-template: "glyph title close" "glyph words words" "glyph keys keys" / auto minmax(0, 1fr) auto;
+  }
+  .fui-toast-glyph {
+    grid-area: glyph;
+    display: flex;
+    margin-block: var(--fui-space-2);
+    margin-inline-end: var(--fui-space-2);
+  }
+  .fui-toast-content .fui-button {
+    min-block-size: 2rem;
+    min-inline-size: 2rem;
+  }
+  .fui-toast-glyph > svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  .fui-toast-glyph > [data-tone="success"] {
+    color: var(--fui-success-ink);
+  }
+  .fui-toast-glyph > [data-tone="warning"] {
+    color: var(--fui-warning-ink);
+  }
+  .fui-toast-glyph > [data-tone="danger"] {
+    color: var(--fui-danger-ink);
+  }
+  .fui-toast-glyph > [data-tone="info"] {
+    color: var(--brand-ink);
+  }
+  .fui-toast-title,
+  .fui-toast-description {
+    margin-block: var(--fui-space-1-5);
+    margin-inline: 0 0.4375rem;
+    overflow-wrap: anywhere;
+  }
+  .fui-toast-title {
+    grid-area: title;
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-toast-description {
+    grid-area: words;
+    margin-block-start: calc(-1 * var(--fui-space-1));
+    color: var(--muted-foreground);
+  }
+  .fui-toast-keys {
+    grid-area: keys;
+    display: flex;
+    gap: var(--fui-space-1);
+    margin-inline-start: 0.3125rem;
+  }
+  .fui-toast-content[data-described] > .fui-toast-keys {
+    flex-wrap: wrap;
+    margin-block: var(--fui-space-0-5) 0.4375rem;
+    margin-inline-start: 0;
+  }
+  .fui-toast-close {
+    grid-area: close;
+    margin-inline-start: var(--fui-space-1);
+    color: var(--muted-foreground);
+  }
+  .fui-toast-content[data-described] > .fui-toast-close {
+    margin-block-end: calc(-1 * var(--fui-space-2));
+  }
 }

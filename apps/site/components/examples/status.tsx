@@ -587,33 +587,52 @@ export const toasterExamples: ExampleSet = {
       id: "types",
       title: "Say what happened",
       description:
-        "Mount one `Toaster` per app and call `toast` from anywhere. `toast.success`, `toast.error`, `toast.warning` and `toast.info` set the icon; `description` is a second line. Toasts are polite announcements and pause on hover.",
+        "Mount one `Toaster` per page and call `toast` from anywhere. The kind sets the glyph and `description` is a second line. A notice goes after 6 seconds, which stop while the pointer or the focus is on it; an error stays until it is closed.",
       code: `<Toaster />
 
 toast.success("Account saved");
 toast.error("Could not save the key", { description: "Check the connection and try again." });`,
       render: () => (
         <div style={row}>
-          <Button onClick={() => toast.success("Account saved", { toasterId: "example-types" })} variant="outline">
+          <Button onClick={() => toast.success("Account saved")} variant="outline">
             Save
           </Button>
           <Button
-            onClick={() => toast.error("Could not save the key", { description: "Check the connection and try again.", toasterId: "example-types" })}
+            onClick={() => toast.error("Could not save the key", { description: "Check the connection and try again." })}
             variant="outline"
           >
             Fail
           </Button>
-          <Button onClick={() => toast.info("History sync paused", { description: "Resume it in Settings.", toasterId: "example-types" })} variant="outline">
+          <Button onClick={() => toast.info("History sync paused", { description: "Resume it in Settings." })} variant="outline">
             Inform
           </Button>
-          <Toaster id="example-types" />
+          <Toaster />
+        </div>
+      ),
+    },
+    {
+      id: "undo",
+      title: "Something to undo",
+      description: "Do it at once and offer the way back, in place of a question before every small step. A notice with an `action` stays until it is used or closed.",
+      code: `toast("Conversation archived", {
+  action: { label: "Undo", onClick: restore },
+});`,
+      render: () => (
+        <div style={row}>
+          <Button
+            onClick={() => toast("Conversation archived", { action: { label: "Undo", onClick: () => toast("Conversation restored") } })}
+            variant="outline"
+          >
+            Archive
+          </Button>
+          <Toaster />
         </div>
       ),
     },
     {
       id: "promise",
       title: "A promise, from start to end",
-      description: "`toast.promise` shows the busy mark while the work runs and turns into the result. Keep the words the same through the flow: \"Revoking key\", then \"Key revoked\".",
+      description: "`toast.promise` shows the busy mark while the work runs and turns into the result, in the same notice. Keep the words the same through the flow: \"Revoking key\", then \"Key revoked\".",
       code: `toast.promise(revokeKey(id), {
   loading: "Revoking key",
   success: "Key revoked",
@@ -627,14 +646,13 @@ toast.error("Could not save the key", { description: "Check the connection and t
                 loading: "Revoking key",
                 success: "Key revoked",
                 error: "Could not revoke the key",
-                toasterId: "example-promise",
               })
             }
             variant="destructive"
           >
             Revoke key
           </Button>
-          <Toaster id="example-promise" />
+          <Toaster />
         </div>
       ),
     },

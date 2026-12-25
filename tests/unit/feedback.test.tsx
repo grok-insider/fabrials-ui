@@ -26,7 +26,7 @@ import {
 import { keyShortcutsValue } from "../../packages/ui/src/shortcut";
 import * as ui from "../../packages/ui/src/index";
 import { isApplePlatform } from "../../packages/ui/src/use-modifier-key";
-import { declared, styleRules, uiStyles } from "./read-styles";
+import { declared, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 
@@ -290,16 +290,6 @@ test("the modifier key is the Apple one for every string an Apple browser report
   // The helper is for the hook and its test: a new public export would need a story and a visual reference.
   assert.equal("isApplePlatform" in ui, false);
   assert.equal(typeof ui.useModifierKey, "function");
-});
-
-test("a toast's cancel button outranks Sonner's own dark rule, which would paint it a 30 % white fill and sink its contrast", () => {
-  // Sonner injects its sheet after ours; its dark rule is `[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast][data-styled=true] [data-cancel]`
-  // (five attributes). Ours had five too and lost by coming first: it needs the sixth, `[data-sonner-theme]`, which the Toaster always sets.
-  const cancel = declared(styles, '.fui-toaster[data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-cancel]');
-  assert.equal(cancel.background, "transparent");
-  assert.equal(cancel.color, "var(--foreground)");
-  const bare = styleRules(styles).flatMap(({ selectors }) => selectors).filter((selector) => selector.includes("[data-cancel]") && !selector.includes("[data-sonner-theme]"));
-  assert.deepEqual(bare, [], "every rule on the cancel button carries the theme attribute");
 });
 
 test("the transparent block borders of a touch navigation row are Canvas in forced colors, not a line above and below every row", () => {

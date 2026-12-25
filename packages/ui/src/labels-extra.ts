@@ -7,6 +7,7 @@ import type { ColorRampLabels } from "./chart";
 import type { DialogLabels } from "./dialog";
 import type { FieldLabels } from "./field-parts";
 import type { SidePanelLabels } from "./side-panel";
+import type { ToasterLabels } from "./toaster";
 
 declare module "@fabrials/ui" {
   interface FabrialsLabels {
@@ -17,6 +18,7 @@ declare module "@fabrials/ui" {
     dialog?: Partial<DialogLabels>;
     field?: Partial<FieldLabels>;
     sidePanel?: Partial<SidePanelLabels>;
+    toaster?: Partial<ToasterLabels>;
   }
 }
 
