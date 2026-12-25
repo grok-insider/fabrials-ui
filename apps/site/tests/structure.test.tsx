@@ -62,8 +62,8 @@ class NoResizeObserver {
 }
 (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver ??= NoResizeObserver;
 
-// jsdom has no matchMedia; the sidebar reads (max-width: 767px) to choose between the panel and the phone sheet.
-window.matchMedia ??= ((query: string) => ({ matches: false, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+// The sidebar reads (max-width: 767px) to choose between the panel and the phone sheet: jsdom's window is 1024 px wide, so
+// these tests see the panel.
 
 afterEach(() => {
   cleanup();
