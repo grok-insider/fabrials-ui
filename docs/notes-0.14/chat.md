@@ -117,7 +117,7 @@ Classes that are gone: `fui-attachment-busy`, `-percent`, `-ring-track`, `-ring-
 
 Written again in this branch, each prop in a row of its own: `conversation`, `chat-message`, `editable-message`, `chat-composer`, `composer-select`, `attachments`, `use-attachments`, `citations`, `markdown-callout`, `suggestion-chips` and `read-aloud`. Their demos, examples and miniatures too. No route appears or disappears.
 
-Stale in this branch, and made again by `bun run registry:build`: `apps/site/lib/demo-code.generated.ts` and `apps/site/public/r/init.json`.
+Stale in this branch, and made again by `bun run registry:build`: `apps/site/lib/demo-code.generated.ts`. (`apps/site/public/r/init.json` is stale in the base already, by two colours of the charts.)
 
 The row of `CodeBlock` that names the `.fui-markdown` class is *code*'s. It should say that `--fui-markdown-ink` sets the ink of an answer.
 

@@ -180,7 +180,7 @@ function StartExample() {
           </Fragment>
         ))}
       </ConversationContent>
-      <ConversationScrollButton />
+      <ConversationScrollButton align="end" />
     </Board>
   );
 }
@@ -302,7 +302,7 @@ export function Chat({ turns, questions, onSend }: { turns: Turn[]; questions: S
       id: "from-the-start",
       title: "A transcript read from the start",
       description:
-        "`anchor=\"start\"` makes it an ordinary scroller for something read from its first line, as a transcript or an export is. The key to the end still works.",
+        "`anchor=\"start\"` makes it an ordinary scroller for something read from its first line, as a transcript or an export is. The key to the end still works, and `align=\"end\"` keeps it off the words.",
       code: `import { ChatMessage, Conversation, ConversationContent, ConversationScrollButton } from "@fabrials/ai-ui";
 
 export function Transcript({ turns }: { turns: Turn[] }) {
@@ -315,7 +315,7 @@ export function Transcript({ turns }: { turns: Turn[] }) {
           </ChatMessage>
         ))}
       </ConversationContent>
-      <ConversationScrollButton />
+      <ConversationScrollButton align="end" />
     </Conversation>
   );
 }`,

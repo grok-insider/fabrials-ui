@@ -116,7 +116,7 @@ const THREAD: Turn[] = [
   {
     id: "t8",
     from: "assistant",
-    body: "It steps aside: below a 40rem container, and on a coarse pointer, the rail is not drawn, because a 3 px tick cannot be hit.",
+    body: "It steps aside: below a 40rem container, and on a coarse pointer, the rail is not drawn, because its marks are too small for a finger.",
   },
 ];
 
