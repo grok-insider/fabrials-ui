@@ -150,7 +150,7 @@ const gradients = styleRules(everywhere).flatMap(({ selectors, declarations }) =
   return paint.includes("gradient(") ? selectors.map((selector) => ({ selector, paint })) : [];
 });
 // What a gradient is allowed to draw, and it is never a surface: the light of something at work or of a voice, cells and dashes, a
-// chevron, a field's bone while it loads and a night sky.
+// chevron, and a field's bone while it loads.
 const drawings = [
   /^\.fui-working-light::before$/,
   /^\.fui-live-pill-light::before$/,
@@ -159,7 +159,6 @@ const drawings = [
   /^\.fui-generation-/,
   /^\.fui-input\.fui-native-select$/,
   /^\[data-fui-loading\]/,
-  /^\.fui-starfield-/,
 ];
 
 test("flat: no surface, key or field is painted with a gradient, a gloss or an inner shadow", () => {

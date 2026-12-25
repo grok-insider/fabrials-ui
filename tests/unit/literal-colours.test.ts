@@ -67,10 +67,9 @@ test("the detector finds each way of writing a colour and ignores comments", () 
   assert.deepEqual(sourceLiterals('const a = "#fff"; // #000\n/* rgb(1 2 3) */ const b = "var(--x)"; const url = "http://x.test/#nope";'), ["#fff"]);
 });
 
-// Allowed in a stylesheet: the moon, which is drawn in fixed night colours whatever the theme, and the alpha of a shadow or a
-// highlight, which is always pure black or white (a shadow darkens, a highlight lights; neither is a palette colour).
+// Allowed in a stylesheet: the alpha of a shadow or a highlight, which is always pure black or white (a shadow darkens, a highlight
+// lights; neither is a palette colour).
 function allowed(hit: Hit) {
-  if (/^\.fui-moon-phase-(shadow|ring)$/.test(hit.selector)) return true;
   if (/shadow/.test(hit.property) && /^oklch\((?:0|1) 0 0 \/ \d+%\)$/.test(hit.literal)) return true;
   // A mask is alpha only: the colour of an SVG drawn as a mask (the refine field's dither tile) is never seen.
   if (/^mask(-image)?$/.test(hit.property) && hit.literal === "data:image") return true;
@@ -83,7 +82,7 @@ for (const [sheet, text] of [
   ["ui/src/styles.css", uiStyles()],
   ["ai-ui/src/styles.css", aiStyles()],
 ] as const) {
-  test(`${sheet} paints with tokens: the only literal colours are the moon, shadow alphas and a mask's tile`, () => {
+  test(`${sheet} paints with tokens: the only literal colours are shadow alphas and a mask's tile`, () => {
     const hits = cssLiterals(text).filter((hit) => !allowed(hit));
     assert.deepEqual(
       hits.map((hit) => `${hit.selector} { ${hit.property}: … ${hit.literal} }`),
@@ -92,8 +91,8 @@ for (const [sheet, text] of [
   });
 }
 
-// SVG art and canvas painting cannot read a custom property, so these files keep literal colours by nature.
-const artFiles = new Set(["moon-phase.tsx", "dither-canvas.tsx"]);
+// Canvas painting cannot read a custom property, so this file keeps literal colours by nature.
+const artFiles = new Set(["dither-canvas.tsx"]);
 
 for (const name of ["ui", "ai-ui"]) {
   test(`@fabrials/${name} components carry no literal colour`, () => {

@@ -9,7 +9,6 @@ export type UiGroup =
   | "Patterns"
   | "Foundations"
   | "Documentation"
-  | "Effects"
   | "AI";
 
 export type UiPackage = "@fabrials/ui" | "@fabrials/ai-ui";
@@ -67,10 +66,6 @@ export const uiGroups: { name: UiGroup; description: string }[] = [
   {
     name: "Documentation",
     description: "Code samples, install commands, file trees and repository links for docs and READMEs.",
-  },
-  {
-    name: "Effects",
-    description: "Decorative moonlight for sign-in and landing pages only.",
   },
   {
     name: "AI",
@@ -1628,36 +1623,6 @@ export const uiCatalog: UiCatalogItem[] = [
       ["label", "string", "SuggestionGrid: the name of the row for a screen reader. \"Suggestions\" by default."],
     ],
     "While the row holds more than it shows it is a tab stop, so the keyboard can scroll it. What a suggestion does is up to the host.",
-  ),
-  ui(
-    "moon-phase",
-    "Moon phase",
-    "Effects",
-    "The moon at a given phase, optionally cycling, with rare moon types and lunar phase helpers.",
-    ["MoonPhase", "MOON_VARIANTS", "pickMoonVariant", "lunarPhase", "lunarPhaseName"],
-    [
-      ["phase", "number", "0 new, 0.5 full, 1 new again."],
-      ["animate", "boolean", "Cycles through the phases over cycleMs."],
-      ["size", "number | string", "Width and height."],
-      ["halo", "boolean", "Glow drawn from the lit side only, so it follows the shadow."],
-      ["variant", "id | \"random\"", "Moon type. Random rolls a weighted type at each new moon."],
-      ["caption", "boolean", "Shows the type and rarity while it is visible."],
-      ["label", "string", "Accessible name. Without it the moon is decorative."],
-      ["lunarPhase", "(date) => number", "Phase for a date. lunarPhaseName names it."],
-    ],
-    "Types: earthshine (crescents), moon halo, harvest, supermoon, micromoon, blue, blood and the legendary super blood moon; full-moon types only show near full. Server code imports the helpers from @fabrials/ui/moon. MoonPhase and Starfield are the only sanctioned glow and continuous motion in Fabrials UI, for sign-in and landing surfaces only. The cycle stops under reduced motion.",
-  ),
-  ui(
-    "starfield",
-    "Starfield",
-    "Effects",
-    "A decorative star layer behind sign-in and landing content.",
-    ["Starfield"],
-    [
-      ["twinkle", "boolean", "Slow twinkle on the far layer."],
-      ["className", "string", "Positioning overrides. It fills a positioned parent."],
-    ],
-    "Hidden from assistive technology and never takes pointer events. Like MoonPhase, it is only for sign-in and landing surfaces, and the twinkle stops under reduced motion.",
   ),
   aiUi(
     "conversation",

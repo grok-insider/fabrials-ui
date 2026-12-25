@@ -18,7 +18,6 @@ import {
   Badge,
   Button,
   Meter,
-  MoonPhase,
   NumberTicker,
   Sparkline,
   Stat,
@@ -420,20 +419,6 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
         1.4k
       </span>
       <Badge size="sm">MIT</Badge>
-    </div>
-  ),
-
-  /* -------------------------------------------------------------- Effects */
-  "moon-phase": () => <MoonPhase size={44} />,
-
-  starfield: () => (
-    <div className="relative flex h-20 w-full max-w-[13.5rem] items-center justify-center overflow-hidden rounded-lg bg-card">
-      <span className="absolute left-5 top-4 size-1 rounded-full bg-foreground/60" />
-      <span className="absolute left-16 top-10 size-0.5 rounded-full bg-foreground/45" />
-      <span className="absolute right-10 top-5 size-1 rounded-full bg-brand-ink/80" />
-      <span className="absolute bottom-5 left-12 size-0.5 rounded-full bg-foreground/50" />
-      <span className="absolute bottom-6 right-14 size-1 rounded-full bg-foreground/55" />
-      <span className="font-mono text-[10px] text-muted-foreground">Night sky</span>
     </div>
   ),
 };
