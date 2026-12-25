@@ -471,94 +471,102 @@
       background: GrayText;
     }
   }
-  /* A filter chip is its name and value, then a clear key of its own behind a soft divider. Only the key is
-     interactive; hovering it shifts the key's tonal fill, so it is plain what goes. */
-  .fui-filter-chip {
+  /* A chip is a value that can be taken back: a filter that is on, one of the values of a Combobox. Only the key at its end
+     answers, so it is plain what goes. */
+  .fui-filter-chip,
+  .fui-combobox-chip {
     display: inline-flex;
-    align-items: stretch;
-    max-width: 100%;
-    min-width: 0;
-    min-height: 1.5rem;
-    border: 0;
+    align-items: center;
+    gap: var(--fui-space-1);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: 1.5rem;
+    padding-inline: var(--fui-space-2);
     border-radius: var(--fui-radius-sm);
     background: var(--fui-fill);
-    color: var(--foreground);
+    color: var(--fui-quiet, var(--foreground));
     font-size: var(--fui-text-xs);
+    font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-xs);
+    cursor: default;
   }
   .fui-filter-chip[data-leaving] {
     pointer-events: none;
   }
   .fui-filter-chip-text {
-    display: inline-flex;
-    align-items: center;
+    display: flex;
     gap: var(--fui-space-1);
-    min-width: 0;
-    padding-inline: var(--fui-space-2) var(--fui-space-1-5);
+    min-inline-size: 0;
   }
   .fui-filter-chip-label {
     flex: none;
     color: var(--muted-foreground);
+    font-weight: var(--fui-weight-regular);
   }
   .fui-filter-chip-value {
-    min-width: 0;
+    min-inline-size: 0;
     /* The ear of a last "g" leans out of its box by half a pixel. */
     padding-inline-end: 1px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: var(--fui-weight-medium);
   }
-  .fui-filter-chip-remove {
+  .fui-filter-chip-remove,
+  .fui-combobox-chip-remove {
     position: relative;
     display: inline-flex;
     flex: none;
     align-items: center;
+    align-self: stretch;
     justify-content: center;
     inline-size: 1.5rem;
     margin: 0;
+    margin-inline-end: calc(var(--fui-space-2) * -1);
     padding: 0;
     border: 0;
-    border-start-end-radius: var(--fui-radius-sm);
-    border-end-end-radius: var(--fui-radius-sm);
+    border-radius: inherit;
     background: transparent;
-    color: var(--muted-foreground);
-    font: inherit;
-    text-decoration: none;
+    color: var(--fui-quiet, var(--muted-foreground));
     cursor: pointer;
     transition:
       background-color var(--fui-duration) var(--fui-ease),
       color var(--fui-duration) var(--fui-ease);
   }
-  .fui-filter-chip-remove svg {
-    width: 0.875rem;
-    height: 0.875rem;
+  .fui-filter-chip-remove svg,
+  .fui-combobox-chip-remove svg {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-filter-chip-remove:not(:disabled, [aria-disabled="true"]):hover {
+    .fui-filter-chip-remove:not(:disabled, [aria-disabled="true"]):hover,
+    .fui-combobox-chip-remove:not([aria-disabled="true"]):hover {
       background: var(--fui-fill);
       color: var(--foreground);
     }
   }
-  .fui-filter-chip-remove:not(:disabled, [aria-disabled="true"]):active {
+  .fui-filter-chip-remove:not(:disabled, [aria-disabled="true"]):active,
+  .fui-combobox-chip-remove:not([aria-disabled="true"]):active {
     background: var(--fui-fill-hover);
-  }
-  /* A filter that cannot be cleared is still active: its words stay readable and only the key is quieted. */
-  .fui-filter-chip-remove:is(:disabled, [aria-disabled="true"]) {
-    opacity: 0.5;
-    cursor: not-allowed;
+    transition-duration: 0s;
   }
   @media (max-width: 767px), (pointer: coarse) {
-    /* On touch and narrow screens the clear key reaches 44 px around its 28 px square; the chip keeps its size. */
-    .fui-filter-chip-remove::before {
+    /* For a finger the key reaches 44 px around its square; the chip keeps its size. */
+    .fui-filter-chip-remove::before,
+    .fui-combobox-chip-remove::before {
       content: "";
       position: absolute;
-      inset: -0.5rem;
+      inset: calc((100% - 2.75rem) / 2);
     }
   }
   @media (forced-colors: active) {
-    .fui-filter-chip {
-      border: 1px solid CanvasText;
+    .fui-filter-chip,
+    .fui-combobox-chip {
+      padding-inline: calc(var(--fui-space-2) - 1px);
+      border: 1px solid;
+    }
+    .fui-filter-chip-remove:is(:hover, :active),
+    .fui-combobox-chip-remove:is(:hover, :active) {
+      color: Highlight;
     }
   }
   .fui-theme-switcher:not([data-labels]) .fui-toggle {

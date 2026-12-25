@@ -1,4 +1,4 @@
-// Filter chips and the multi-select in a real browser (0.11): the clear key, the exit, where focus goes, and the multi-select
+// Filter chips and the multi-select in a real browser: the clear key, the exit, where focus goes, and the multi-select
 // as a listbox the keyboard drives. Engine-agnostic: assertions read state and geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
 
@@ -68,6 +68,12 @@ test("without reduced motion a cleared chip fades out before its host removes it
   // The owner chip was marked as leaving (and out of reach of the pointer) before it went, and it went once.
   expect(record.leaving).toEqual(["Owner:ada@example.org none"]);
   expect(record.counts).toEqual([2]);
+  // A key is answered at once: that chip goes without leaving first.
+  await row.getByRole("button", { name: /^Clear type filter/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(row.locator(".fui-filter-chip")).toHaveCount(1);
+  const after = await page.evaluate(() => (window as unknown as { chipRecord: { counts: number[]; leaving: string[] } }).chipRecord);
+  expect(after).toEqual({ leaving: record.leaving, counts: [2, 1] });
 });
 
 test("the multi-select is a listbox: arrows move, Enter ticks and keeps it open, Tab reaches Clear, Escape returns to the trigger", async ({ page }) => {
