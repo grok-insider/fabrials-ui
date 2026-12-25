@@ -127,6 +127,9 @@ export function recorderReducer(state: RecorderState, event: RecorderEvent): Rec
   }
 }
 
+/** How long the timer of the limit waits. A browser's holds 24 days: asked for more it fires at once, and `Infinity` would end a take as it begins. */
+export const untilLimit = (maxDurationMs: number, elapsedMs: number): number => Math.min(maxDurationMs - elapsedMs, 2 ** 31 - 1);
+
 /** Whether what was recorded counts as a take: long enough, and not empty. */
 export const isTake = (durationMs: number, size: number, minDurationMs: number): boolean => size > 0 && durationMs >= minDurationMs;
 

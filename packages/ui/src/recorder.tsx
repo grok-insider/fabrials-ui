@@ -1,6 +1,6 @@
 "use client";
-// Origin: Fabrials, 0.12, from Radiant's speaking screen (a take the speaker hears before anything leaves the device, every
-// way the microphone can fail named) and the level meter of VoiceInputButton.
+// Origin: Radiant's speaking screen (Fabrials): a take the speaker hears before anything leaves the device, and every way the
+// microphone can fail named.
 
 import {
   useCallback,
@@ -34,6 +34,7 @@ import {
   RECORDER_MIME_TYPES,
   recorderReducer,
   soundLevel,
+  untilLimit,
   type MicFailure,
   type RecorderEvent,
   type RecorderState,
@@ -284,7 +285,7 @@ export function useRecorder({
       send({ type: "limit" });
       stop();
     };
-    const timer = setTimeout(reached, maxDurationMs - (performance.now() - startedAt.current));
+    const timer = setTimeout(reached, untilLimit(maxDurationMs, performance.now() - startedAt.current));
     return () => clearTimeout(timer);
   }, [maxDurationMs, recording, send, stop]);
 

@@ -42,7 +42,7 @@ import {
   initialClipState,
   type ClipState,
 } from "../../packages/ui/src/clip-logic";
-import { canStartRecording, initialRecorderState, isTake, recorderReducer, soundLevel, type RecorderState, type RecorderTake } from "../../packages/ui/src/recorder-logic";
+import { canStartRecording, initialRecorderState, isTake, recorderReducer, soundLevel, untilLimit, type RecorderState, type RecorderTake } from "../../packages/ui/src/recorder-logic";
 import { VoiceInputButton } from "../../packages/ai-ui/src/index";
 import { stillRecorder } from "../../stories/sound-fixtures";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
@@ -460,6 +460,11 @@ test("recorder: what it takes to record, which container, what counts as a take,
   assert.equal(soundLevel(new Uint8Array(256).fill(255)), 1);
   const quiet = soundLevel(Uint8Array.from({ length: 256 }, (_, at) => 128 + Math.round(Math.sin(at / 4) * 12)));
   assert.ok(quiet > 0 && quiet < 0.5, String(quiet));
+});
+
+test("recorder: a limit longer than a timer can wait does not end a take as it begins", () => {
+  assert.equal(untilLimit(120_000, 500), 119_500);
+  for (const limit of [2 ** 32, Number.POSITIVE_INFINITY]) assert.equal(untilLimit(limit, 500), 2 ** 31 - 1);
 });
 
 test("recorder: the clock reads minutes and seconds in the locale's digits", () => {
