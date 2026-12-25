@@ -265,8 +265,10 @@ const NONE: ReadonlySet<string> = new Set();
  * back when it was alone. With `one` it takes just that series off or puts it back. A chart is never left with nothing on it.
  */
 export function pressSeries(hidden: ReadonlySet<string>, keys: readonly string[], key: string, one: boolean): ReadonlySet<string> {
-  const next = new Set(one ? hidden : keys);
+  // Of what the host shows now all may have been off, and then none is.
+  const off = keys.every((other) => hidden.has(other)) ? NONE : hidden;
+  const next = new Set(one ? off : keys);
   if (!next.delete(key)) next.add(key);
-  const same = !one && keys.every((other) => hidden.has(other) === next.has(other));
+  const same = !one && keys.every((other) => off.has(other) === next.has(other));
   return same || keys.every((other) => next.has(other)) ? NONE : next;
 }

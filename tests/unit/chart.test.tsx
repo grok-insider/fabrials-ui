@@ -231,6 +231,9 @@ test("a press on a key leaves its series alone, a second one brings them all bac
   assert.deepEqual([...pressSeries(none, ["a", "b"], "a", false)], [...pressSeries(none, ["a", "b"], "b", true)]);
   // What the host has since taken away does not count.
   assert.deepEqual(press(["b", "c", "gone"], "a"), []);
+  // Nor does it when only what was off is left, which shows them all.
+  assert.deepEqual([...pressSeries(new Set(["b", "c"]), ["b", "c"], "b", true)], ["b"]);
+  assert.deepEqual([...pressSeries(new Set(["b", "c"]), ["b", "c"], "b", false)], ["c"]);
 });
 
 test("a key of a legend is named by its series and says whether it is on; without a handler it is words", () => {
