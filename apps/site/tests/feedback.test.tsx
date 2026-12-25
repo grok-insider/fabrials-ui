@@ -20,12 +20,17 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   InlineConfirm,
   Kbd,
   KbdGroup,
   LabelsProvider,
   RelativeTime,
   StatePanel,
+  Textarea,
   Toaster,
   toast,
   useClock,
@@ -282,6 +287,39 @@ it("an inline question in a dialog keeps its Escape to itself", async () => {
   await user.keyboard("{Escape}");
   expect(screen.queryByText("End it early?")).toBeNull();
   expect(screen.getByRole("dialog", { name: "Session" })).toBeTruthy();
+});
+
+it("an Escape that ends a composition, or closes a menu opened from it, is no answer to an inline question", async () => {
+  const user = userEvent.setup();
+  render(
+    <InlineConfirm
+      defaultOpen
+      title="End it early?"
+      confirmLabel="End"
+      onConfirm={() => undefined}
+      details={
+        <>
+          <Textarea aria-label="Reason" />
+          <DropdownMenu>
+            <DropdownMenuTrigger>Reasons</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>It is late</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </>
+      }
+    />,
+  );
+  fireEvent.keyDown(screen.getByLabelText("Reason"), { key: "Escape", isComposing: true });
+  expect(screen.getByText("End it early?")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Reasons" }));
+  await screen.findByRole("menu");
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  expect(screen.getByText("End it early?")).toBeTruthy();
+  await user.click(screen.getByLabelText("Reason"));
+  await user.keyboard("{Escape}");
+  expect(screen.queryByText("End it early?")).toBeNull();
 });
 
 describe("useConfirm", () => {
