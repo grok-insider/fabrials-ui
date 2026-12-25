@@ -228,7 +228,11 @@ for (const story of ["sheet-with-footer", "sheet-with-long-body"] as const) {
     const before = await read();
     expect(before.footer).toBe(before.sheet);
     expect(before.scrolls).toBe(story === "sheet-with-long-body");
-    if (!before.scrolls) return;
+    if (!before.scrolls) {
+      const key = await page.locator(".fui-dialog > .fui-button:not(.fui-dialog-close)").evaluate((node) => ({ width: node.getBoundingClientRect().width, words: node.scrollWidth, sheet: node.parentElement!.clientWidth }));
+      expect(key.width, "a key straight in the sheet is as wide as its words").toBeLessThan(key.sheet / 2);
+      return;
+    }
     await page.locator(".fui-dialog-body").evaluate((body) => (body.scrollTop = body.scrollHeight));
     expect(await read()).toEqual(before);
   });
@@ -939,13 +943,13 @@ const tabThroughFields = async (page: Page) => {
   return seen;
 };
 
-for (const [width, height, text] of [[568, 320, 100], [1024, 400, 100], [320, 568, 200]] as const) {
-  test(`a focused field is never under the sticky footer of a fixed dialog ${width}x${height} at ${text}% text`, async ({ page, browserName }) => {
+for (const [story, width, height, text] of [["long-form-dialog", 568, 320, 100], ["long-form-dialog", 1024, 400, 100], ["long-form-dialog", 320, 568, 200], ["long-form-dialog", 568, 320, 200], ["sheet-with-footer", 568, 320, 200]] as const) {
+  test(`a focused field is never under the sticky footer: ${story} ${width}x${height} at ${text}% text`, async ({ page, browserName }) => {
     test.skip(text === 200 && browserName !== "chromium", "the browser's default font size can only be set through CDP here; Firefox is checked with its own preference by hand");
     await page.setViewportSize({ width, height });
     // 200 % text is the browser's default font size doubled: it moves the rem of the media query too, which a root style does not
     if (text === 200) await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
-    await page.goto("/iframe.html?id=tests-overlays--long-form-dialog&viewMode=story&globals=theme:light");
+    await page.goto(`/iframe.html?id=tests-overlays--${story}&viewMode=story&globals=theme:light`);
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const dialog = page.locator(".fui-dialog");
@@ -954,7 +958,7 @@ for (const [width, height, text] of [[568, 320, 100], [1024, 400, 100], [320, 56
     // the footer plus some air
     expect(await dialog.evaluate((element) => parseFloat(getComputedStyle(element).scrollPaddingBlockEnd) - element.querySelector(".fui-dialog-footer")!.getBoundingClientRect().height)).toBeGreaterThanOrEqual(16);
     const seen = await tabThroughFields(page);
-    expect(seen.length).toBeGreaterThanOrEqual(10);
+    expect(seen.length).toBeGreaterThanOrEqual(story === "long-form-dialog" ? 10 : 3);
     expect(seen.filter((field) => !field.ok)).toEqual([]);
     // the proof that the test sees the problem: without the padding the same walk leaves fields under the footer
     await dialog.evaluate((element) => element.style.setProperty("scroll-padding-block-end", "0px", "important"));

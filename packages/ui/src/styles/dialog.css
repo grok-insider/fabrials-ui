@@ -189,13 +189,18 @@
     }
   }
   /* The actions of both are on the bottom edge, under short content and over long. With no DialogBody the sheet itself scrolls and
-     they stay in place, drawn from edge to edge. */
+     they stay in place, drawn from edge to edge. A field that takes the focus stops above them: 8.5rem is two rows of keys and some
+     air. A key, a link or a badge straight in the column is as wide as its words. */
   .fui-dialog:is([data-side], .fui-drawer):has(> .fui-dialog-footer):not(:has(> .fui-dialog-body)) {
     display: flex;
     flex-direction: column;
+    scroll-padding-block-end: min(8.5rem, 60dvh);
   }
   .fui-dialog:is([data-side], .fui-drawer):has(> .fui-dialog-footer):not(:has(> .fui-dialog-body)) > * {
     flex: none;
+  }
+  .fui-dialog:is([data-side], .fui-drawer):has(> .fui-dialog-footer):not(:has(> .fui-dialog-body)) > :is(.fui-button, .fui-link, .fui-badge) {
+    align-self: flex-start;
   }
   .fui-dialog:is([data-side], .fui-drawer):not(:has(> .fui-dialog-body)) > .fui-dialog-footer {
     position: sticky;
@@ -309,12 +314,12 @@
   }
   @media (max-height: 30rem) {
     /* A short window (a phone on its side): header and body scroll together and only the footer stays, so the text under the title is
-       never squeezed to a few lines. A field that takes the focus stops above the footer: 8.5rem is two rows of keys and some air. */
+       never squeezed to a few lines. */
     .fui-dialog:has(> .fui-dialog-body) {
       overflow-y: auto;
     }
     .fui-dialog:has(> .fui-dialog-body):has(> .fui-dialog-footer) {
-      scroll-padding-block-end: 8.5rem;
+      scroll-padding-block-end: min(8.5rem, 60dvh);
     }
     .fui-dialog:has(> .fui-dialog-body) > .fui-dialog-body {
       flex-shrink: 0;

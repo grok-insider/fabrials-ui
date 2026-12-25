@@ -15,6 +15,8 @@ import { declared, family, styleRules, uiStyles } from "./read-styles";
 const styles = uiStyles();
 /** A dialog with a direct DialogBody: fixed header, one scroller, fixed footer. */
 const LAID_OUT = ".fui-dialog:has(> .fui-dialog-body)";
+/** Two rows of keys and some air, and never so much of a low window that a field no longer fits over it. */
+const CLEAR_OF_THE_KEYS = "min(8.5rem, 60dvh)";
 
 // ------------------------------------------------------------------ Dialog
 
@@ -57,7 +59,7 @@ test("a short window scrolls the dialog as a whole and keeps only the footer, wh
   const footer = declared(styles, `${LAID_OUT} > .fui-dialog-footer`, short);
   assert.deepEqual([footer.position, footer.bottom], ["sticky", "0"]);
   // A length, not a measurement: the footer runs no observer for a rule that only a short window has.
-  assert.equal(declared(styles, `${LAID_OUT}:has(> .fui-dialog-footer)`, short)["scroll-padding-block-end"], "8.5rem");
+  assert.equal(declared(styles, `${LAID_OUT}:has(> .fui-dialog-footer)`, short)["scroll-padding-block-end"], CLEAR_OF_THE_KEYS);
 });
 
 test("sizes: settings is 62 by 42rem (72 by 48 from 100rem), wide 46rem, and every size but the default is the whole screen below 48rem", () => {
@@ -309,7 +311,7 @@ test("left and right are the same edge in every writing direction, start and end
 test("the actions of a sheet are on its bottom edge without a SheetBody too", () => {
   const sheets = ".fui-dialog:is([data-side], .fui-drawer)";
   const column = declared(styles, `${sheets}:has(> .fui-dialog-footer):not(:has(> .fui-dialog-body))`);
-  assert.deepEqual(column, { display: "flex", "flex-direction": "column" });
+  assert.deepEqual(column, { display: "flex", "flex-direction": "column", "scroll-padding-block-end": CLEAR_OF_THE_KEYS });
   const footer = declared(styles, `${sheets}:not(:has(> .fui-dialog-body)) > .fui-dialog-footer`);
   assert.equal(footer.position, "sticky");
   assert.match(footer.margin, /^auto /);
