@@ -14,9 +14,8 @@ import {
 } from "@fabrials/ai-ui";
 import { Block, Frame, Page } from "./story-frame";
 
-// The pieces of 0.12 that an answer is made of, in fixed states: the callouts of a markdown answer, the same markup written
-// by a host, a sent message edited in place, and a time in the reader's zone. The visual suite fixes the clock, so the
-// stamps read the same on every run.
+// What an answer is made of, in fixed states: the callouts of a markdown answer, the same markup written by a host, a sent message
+// edited in place, and a time in the reader's zone. The visual suite fixes the clock, so the stamps read the same on every run.
 
 const KINDS = ["note", "tip", "important", "warning", "caution", "example", "definition", "summary", "question"] as const;
 
@@ -96,9 +95,9 @@ function Bench() {
       description="The callouts of an answer in every kind, the same classes written by a host's renderer, a sent message edited in place and a time in the reader's zone."
       title="Answers 0.12"
     >
-      <Block description="Each kind is a tint of its tone with the title and the mark in that tone's ink, and no side bar." title="Each kind of note">
+      <Block description="One neutral plate, with only the mark in the ink of its tone: a note, an example and a question stay muted, so a warning is seen." title="Each kind of note">
         <Frame width={620}>
-          <div style={{ display: "grid", gap: "var(--fui-space-1)" }}>
+          <div className="fui-markdown">
             {KINDS.map((kind) => (
               <MarkdownCallout key={kind} kind={kind}>
                 <p>{BODY[kind]}</p>
@@ -109,7 +108,7 @@ function Bench() {
       </Block>
       <Block description="A title of your own names the callout for a screen reader too; a list, an inline command and a code block inside keep the answer's own styles." title="Titles, and what goes inside">
         <Frame width={620}>
-          <div style={{ display: "grid", gap: "var(--fui-space-1)" }}>
+          <div className="fui-markdown">
             <MarkdownCallout kind="tip" title="Start from the units">
               <p>Convert once, at the end, or the rounding climbs.</p>
             </MarkdownCallout>
@@ -128,6 +127,7 @@ function Bench() {
                 <li>And what does the thread show meanwhile?</li>
               </ul>
             </MarkdownCallout>
+            <MarkdownCallout kind="caution" title={<>Never run <code>reset --hard</code> with work that is not saved</>} />
           </div>
         </Frame>
       </Block>
@@ -139,7 +139,7 @@ function Bench() {
               library's styles, then the AI pieces.
             </p>
             <aside aria-label="Warning" className="fui-callout" data-kind="warning" role="note">
-              <p className="fui-callout-title" dir="auto">
+              <p className="fui-callout-title">
                 <span aria-hidden="true" className="fui-callout-icon">
                   <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
                     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
@@ -157,7 +157,7 @@ function Bench() {
               A quote stays a quote: only a blockquote whose first line opens with a kind becomes a callout.
             </p>
             <aside aria-label="Tip" className="fui-callout" data-kind="tip" role="note">
-              <p className="fui-callout-title" dir="auto">
+              <p className="fui-callout-title">
                 <span aria-hidden="true" className="fui-callout-icon">
                   <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
                     <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
@@ -174,7 +174,7 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block description="The bubble's own size, the hint in the host's words, a key that waits and a failure that keeps the draft." title="Editing a message">
+      <Block description="A field where the bubble was, the hint in the host's words, a key that waits and a failure that keeps the draft." title="Editing a message">
         <Frame width={640}>
         <div style={{ display: "grid", gap: "var(--fui-space-5)" }}>
           <ChatMessage
@@ -228,9 +228,9 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block description="An Arabic callout mirrors: the mark sits on the right of its title, the words run from the right." title="Right to left">
+      <Block description="An Arabic callout mirrors: the mark sits on the right of its title, and of the word of a kind that has not been translated." title="Right to left">
         <Frame dir="rtl" width={560}>
-          <div dir="rtl" style={{ display: "grid", gap: "var(--fui-space-1)" }}>
+          <div className="fui-markdown" dir="rtl">
             <MarkdownCallout kind="tip" title="ابدأ من الوحدات">
               <p>حوّل في النهاية مرة واحدة، وإلا تراكم التقريب.</p>
             </MarkdownCallout>

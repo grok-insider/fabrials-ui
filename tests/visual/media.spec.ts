@@ -1,5 +1,5 @@
 // The viewer, the mosaic and the image frames in a real browser: opening, the keyboard, zoom to real size, focus return.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const open = async (page: Page, id: string, width = 1440) => {
   await page.setViewportSize({ width, height: 900 });
@@ -15,6 +15,7 @@ test("a mosaic tile opens the viewer on its item; arrows move, Home and End go t
   const viewer = page.getByRole("dialog", { name: "Photos, 2 of 4" });
   await expect(viewer).toBeVisible();
   await expect(viewer.getByRole("img", { name: "Orchard terraces on the north side" })).toBeVisible();
+  await expect(page.locator(".fui-viewer-stage")).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("dialog", { name: "Photos, 3 of 4" })).toBeVisible();
   await page.keyboard.press("End");
@@ -37,7 +38,8 @@ test("zoom: Z brings the image to its real size around the middle, the arrows lo
   const fitted = (await image.boundingBox())!.width;
   await page.keyboard.press("z");
   await expect(page.locator(".fui-viewer")).toHaveAttribute("data-zoomed", "");
-  await expect(viewer.getByRole("button", { name: "Fit to screen" })).toHaveAttribute("aria-pressed", "true");
+  // Its name says what it does next, so it is not a pressed key as well.
+  await expect(viewer.getByRole("button", { name: "Fit to screen" })).not.toHaveAttribute("aria-pressed");
   expect((await image.boundingBox())!.width).toBeGreaterThan(fitted * 1.5);
   const stage = page.locator(".fui-viewer-stage");
   const before = await stage.evaluate((element) => ({ left: element.scrollLeft, top: element.scrollTop }));
@@ -169,6 +171,57 @@ test("fitted, the whole picture is inside the stage, also when the stage is shor
       })
       .toBe(true);
   }
+});
+
+test("at the last picture the Next key is off but keeps the focus, so the arrows go on moving the pictures", async ({ page }) => {
+  await open(page, "tests-media--viewer");
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  for (let picture = 2; picture <= 6; picture += 1) {
+    await next.click();
+    await expect(page.getByRole("dialog", { name: `Photos, ${picture} of 6` })).toBeVisible();
+  }
+  await expect(next).toHaveAttribute("aria-disabled", "true");
+  await expect(next).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("dialog", { name: "Photos, 5 of 6" })).toBeVisible();
+});
+
+test("the strip opens on the picture on show and keeps it in the middle of its neighbours, and moves nothing but itself", async ({ page }) => {
+  await open(page, "tests-media--images", 300);
+  await page.getByRole("button", { name: /, 2 more$/ }).click();
+  const strip = page.getByRole("group", { name: "All items" });
+  const current = strip.locator('[aria-current="true"]');
+  const middle = async (part: Locator) => part.boundingBox().then((box) => box!.x + box!.width / 2);
+  await expect(current).toHaveAccessibleName(/, 4 of 6$/);
+  expect(Math.abs((await middle(current)) - (await middle(strip)))).toBeLessThan(2);
+  await page.keyboard.press("ArrowLeft");
+  await expect(current).toHaveAccessibleName(/, 3 of 6$/);
+  expect(Math.abs((await middle(current)) - (await middle(strip)))).toBeLessThan(2);
+  await page.keyboard.press("End");
+  await expect(current).toHaveAccessibleName(/, 6 of 6$/);
+  expect(await strip.evaluate((row) => Math.round(row.scrollLeft + row.clientWidth - row.scrollWidth))).toBe(0);
+  expect(await page.locator(".fui-viewer").evaluate((node) => node.scrollLeft + node.scrollTop)).toBe(0);
+});
+
+test("closing, the stage fades with the picture still on it", async ({ page }) => {
+  await open(page, "tests-media--viewer");
+  await expect(page.locator(".fui-viewer-image")).toBeVisible();
+  const seen = await page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const log: string[] = [];
+        const look = () => {
+          const stage = document.querySelector(".fui-viewer");
+          if (!stage) return resolve(log);
+          if (stage.hasAttribute("data-ending-style")) log.push(stage.querySelector(".fui-viewer-image") ? "picture" : "empty");
+          requestAnimationFrame(look);
+        };
+        look();
+        document.querySelector(".fui-viewer-stage")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      }),
+  );
+  expect(seen.length).toBeGreaterThan(1);
+  expect(new Set(seen)).toEqual(new Set(["picture"]));
 });
 
 test("people: a group folds the rest into a count named in full; a badge says its status", async ({ page }) => {

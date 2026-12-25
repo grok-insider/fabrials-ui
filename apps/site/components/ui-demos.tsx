@@ -12,7 +12,6 @@ import {
   BookOpen,
   ChevronDown,
   Code2,
-  Globe,
   KeyRound,
   LayoutGrid,
   Lightbulb,
@@ -22,16 +21,10 @@ import {
   Users,
 } from "lucide-react";
 import {
-  AttachmentChip,
-  Attachments,
-  ChatComposer,
+  ChatMessage,
   CitationChip,
   CitationProvider,
-  ComposerButton,
-  ComposerToggle,
   Sources,
-  VoiceInputButton,
-  type AttachmentItem,
   type CitationSource,
 } from "@fabrials/ai-ui";
 import {
@@ -117,8 +110,6 @@ import {
   InputGroupInput,
   Kbd,
   Label,
-  MOON_VARIANTS,
-  MoonPhase,
   NavigationMenu,
   NavigationMenuContent,
   NavigationMenuItem,
@@ -157,7 +148,6 @@ import {
   ShimmerText,
   Skeleton,
   Spinner,
-  Starfield,
   StatePanel,
   SuggestionCard,
   SuggestionGrid,
@@ -180,8 +170,6 @@ import {
   TruncatedText,
   WorkspaceShell,
   groupByRecency,
-  lunarPhase,
-  lunarPhaseName,
   toast,
   useConfirm,
   type ConfirmResult,
@@ -789,66 +777,25 @@ const demos: Record<string, () => ReactNode> = {
     </Frame>
   ),
   "suggestion-card": () => <SuggestionDemo />,
-  "moon-phase": () => (
-    <Frame>
-      <div className="dark relative grid min-h-64 place-items-center overflow-hidden rounded-xl bg-background text-foreground">
-        <Starfield />
-        <MoonPhase animate caption label="Moon cycling through its phases" size={128} variant="random" />
-      </div>
-      <ul className="flex flex-wrap gap-4">
-        {moonPhases.map((phase) => (
-          <li key={phase} className="grid justify-items-center gap-2 text-xs">
-            <MoonPhase halo={false} label={lunarPhaseName(phase)} phase={phase} size={48} />
-            {lunarPhaseName(phase)}
-          </li>
-        ))}
-      </ul>
-      <ul className="dark flex flex-wrap gap-4 rounded-xl bg-background p-4 text-foreground">
-        {MOON_VARIANTS.map((variant) => (
-          <li key={variant.id} className="grid justify-items-center gap-2 text-xs">
-            <MoonPhase
-              label={variant.label}
-              phase={variant.appearsAt === "crescent" ? 0.1 : 0.5}
-              size={56}
-              variant={variant.id}
-            />
-            {variant.label} · {variant.rarity}
-          </li>
-        ))}
-      </ul>
-      <p className="text-sm text-muted-foreground">
-        26 Sep 2026: {lunarPhaseName(examplePhase)}, {Math.round(examplePhase * 100)}% through the cycle.
-      </p>
-    </Frame>
-  ),
-  starfield: () => (
-    <Frame>
-      <div className="dark relative grid min-h-56 place-items-center overflow-hidden rounded-xl bg-background p-6 text-center text-foreground">
-        <Starfield />
-        <div className="relative grid gap-3">
-          <p className="text-lg font-medium">Welcome back</p>
-          <Button variant="outline">Continue with email</Button>
-        </div>
-      </div>
-    </Frame>
-  ),
-  "chat-composer": () => <ComposerDemo />,
   citations: () => (
-    <Frame width="wide">
+    <Frame width="form">
       <CitationProvider sources={citationSources}>
-        <div className="fui-markdown">
-          <p>
-            Hover a number to preview its source and highlight the matching card
-            <CitationChip href={citationSources[0]!.url} number={1} />
-            <CitationChip href={citationSources[1]!.url} number={2} />
-            <CitationChip href={citationSources[3]!.url} number={4} />.
-          </p>
-        </div>
-        <Sources defaultOpen sources={citationSources} />
+        <ChatMessage from="assistant">
+          <div className="fui-markdown">
+            <p>
+              A layer is weighed before a selector is
+              <CitationChip href={citationSources[0]!.url} number={1} />, so one class of the product wins over three of the library.
+              Colours belong in custom properties
+              <CitationChip href={citationSources[1]!.url} number={2} />
+              <CitationChip href={citationSources[3]!.url} number={4} />, and a mix of two of them in oklab
+              <CitationChip href={citationSources[2]!.url} number={3} />.
+            </p>
+          </div>
+          <Sources defaultOpen sources={citationSources} />
+        </ChatMessage>
       </CitationProvider>
     </Frame>
   ),
-  attachments: () => <AttachmentsDemo />,
 };
 
 function FieldDemo() {
@@ -1122,8 +1069,6 @@ function SuggestionDemo() {
   );
 }
 
-const moonPhases = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
-const examplePhase = lunarPhase(new Date("2026-09-26T12:00:00Z"));
 
 const citationSources: CitationSource[] = [
   { url: "https://docs.example.org/guides/cascade-layers", title: "Cascade layers in practice" },
@@ -1132,80 +1077,6 @@ const citationSources: CitationSource[] = [
   { url: "https://notes.example.io/", title: "Composing design tokens without leaking product policy into the shared layer" },
   { url: "https://archive.example.dev/posts/field-sizing" },
 ];
-
-const attachmentFiles: AttachmentItem[] = [
-  {
-    id: "1",
-    name: "moonlight.png",
-    mediaType: "image/png",
-    size: 248_000,
-    url: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23304a7a'/%3E%3Ccircle cx='3' cy='1' r='.6' fill='%23dfe8ff'/%3E%3C/svg%3E",
-  },
-  { id: "2", name: "quarterly-report-with-a-very-long-filename-final-v3.pdf", mediaType: "application/pdf", size: 3_400_000 },
-  { id: "3", name: "notes.md", mediaType: "text/markdown", size: 1_200, status: "uploading" },
-  { id: "4", name: "interview.mov", mediaType: "video/quicktime", status: "error", error: "Larger than 50 MB" },
-];
-
-function AttachmentsDemo() {
-  const [items, setItems] = useState(attachmentFiles);
-  const remove = (id: string) => setItems((current) => current.filter((item) => item.id !== id));
-  return (
-    <Frame>
-      <Attachments empty="No attachments" items={items} onRemove={remove} />
-      <Attachments items={items} onRemove={remove} variant="list" />
-      <AttachmentChip item={attachmentFiles[1]!} />
-    </Frame>
-  );
-}
-
-function ComposerDemo() {
-  const [value, setValue] = useState("");
-  const [status, setStatus] = useState<"ready" | "submitting" | "streaming">("ready");
-  const [search, setSearch] = useState(true);
-  const [items, setItems] = useState(attachmentFiles.slice(0, 2));
-  const [sent, setSent] = useState<string[]>([]);
-  return (
-    <Frame>
-      <ChatComposer
-        attachments={
-          items.length ? (
-            <Attachments items={items} onRemove={(id) => setItems((current) => current.filter((item) => item.id !== id))} />
-          ) : undefined
-        }
-        label="Message the assistant"
-        onRemoveLastAttachment={() => setItems((current) => current.slice(0, -1))}
-        onStop={() => setStatus("ready")}
-        onSubmit={(text) => {
-          setSent((current) => [...current, text]);
-          setValue("");
-          setStatus("streaming");
-        }}
-        onValueChange={setValue}
-        placeholder="Ask anything"
-        status={status}
-        tools={
-          <>
-            <ComposerButton icon={<Paperclip aria-hidden="true" />} label="Attach files" onClick={() => {}} tooltip="Attach files" />
-            <ComposerToggle
-              icon={<Globe aria-hidden="true" />}
-              label="Web search"
-              onPressedChange={setSearch}
-              pressed={search}
-              tooltip={search ? "Web search on" : "Web search off"}
-            >
-              Search
-            </ComposerToggle>
-          </>
-        }
-        trailing={<VoiceInputButton onRecorded={async () => "A dictated line."} onTranscript={setValue} />}
-        value={value}
-      />
-      <p className="text-sm text-muted-foreground" role="status">
-        {sent.length ? `Sent: ${sent.join(" · ")}` : "Nothing is sent. Press Enter to try it."}
-      </p>
-    </Frame>
-  );
-}
 
 // The width an example set's own preview is shown at, centred on the stage like the demos' frames.
 const previewWidths: Record<string, FrameWidth> = {
@@ -1232,7 +1103,7 @@ const previewWidths: Record<string, FrameWidth> = {
   countdown: "form",
   "choice-group": "form",
   "reveal-card": "form",
-  "step-controls": "wide",
+  "step-controls": "form",
   "clip-button": "form",
   "recorder-panel": "form",
   "live-pill": "form",

@@ -105,7 +105,7 @@ test("the label voice is the sans, and mono is left to what is copied exactly", 
   const mono = styleRules(everywhere)
     .filter(({ declarations }) => declarations.some(([property, value]) => /^font(-family)?$/.test(property) && value.includes("--fui-font-mono")))
     .flatMap(({ selectors }) => selectors)
-    .filter((selector) => selector !== ".fui-code-panel-title"); // a path, which is copied exactly
+    .filter((selector) => selector !== ".fui-code-panel-file"); // a path, which is copied exactly
   for (const word of ["label", "title", "count", "time", "clock", "percent", "stat", "badge", "meta", "axis", "legend"])
     assert.deepEqual(mono.filter((selector) => new RegExp(`-${word}\\b`).test(selector)), [], word);
   assert.equal(declared(styles, ".fui-chart-frame")["font-family"], "var(--fui-font-label)");
@@ -117,7 +117,7 @@ test("corner marks and the ruler keep a form in forced colors, and the guides st
   assert.equal(forced(".fui-corner-mark::after").background, "CanvasText");
   assert.equal(forced(".fui-meter-tick-on").stroke, "CanvasText");
   assert.equal(forced(".fui-meter-mark")["border-color"], "Highlight");
-  assert.equal(forced(".fui-grid-guides").display, "none");
+  assert.equal(declared(styles, ".fui-grid-guides", "(max-width: 767px), print, (forced-colors: active)").display, "none");
 });
 
 test("a theme is a scheme: every colour is written once for both, and data-theme=system follows the reader's with no script", () => {
@@ -137,7 +137,7 @@ const gradients = styleRules(everywhere).flatMap(({ selectors, declarations }) =
   return paint.includes("gradient(") ? selectors.map((selector) => ({ selector, paint })) : [];
 });
 // What a gradient is allowed to draw, and it is never a surface: the light of something at work or of a voice, cells and dashes, a
-// chevron, a field's bone while it loads and a night sky.
+// chevron, and a field's bone while it loads.
 const drawings = [
   /^\.fui-working-light::before$/,
   /^\.fui-live-pill-light::before$/,
@@ -146,7 +146,6 @@ const drawings = [
   /^\.fui-agent-mark\[/,
   /^\.fui-input\.fui-native-select$/,
   /^\[data-fui-loading\]/,
-  /^\.fui-starfield-/,
 ];
 
 test("flat: no surface, key or field is painted with a gradient, a gloss or an inner shadow", () => {
@@ -174,7 +173,7 @@ test("the filament is what is alive now: only something at work wears it, it tur
     /^\.fui-progress$/,
     /^\.fui-stream-caret\b/,
     /^\.fui-agent-mark\b/,
-    /^\.fui-attachment-ring-fill\b/,
+    /^\.fui-attachment-ring$/,
   ];
   for (const { selectors, declarations } of styleRules(everywhere))
     if (declarations.some(([, value]) => /--fui-light-([123]|ink)\b/.test(value))) for (const selector of selectors) assert.ok(alive.some((piece) => piece.test(selector)), selector);

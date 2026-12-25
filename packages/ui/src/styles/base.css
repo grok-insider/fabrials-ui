@@ -75,6 +75,11 @@
       animation: fui-media-in var(--fui-duration-fast) var(--fui-ease-out);
     }
   }
+  @keyframes fui-media-in {
+    from {
+      opacity: 0;
+    }
+  }
   .fui-link,
   :where(.fui-card-action a:not([class])) {
     color: var(--brand-ink);
@@ -90,9 +95,11 @@
     }
   }
   /* Foundations */
+  /* An English time in a page that reads from right to left is "12:00 PM", not "PM 12:00". */
   .fui-local-time {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    unicode-bidi: plaintext;
   }
   .fui-relative-time {
     font-variant-numeric: tabular-nums;
@@ -117,8 +124,10 @@
     overflow: hidden;
   }
   .fui-aspect-ratio > :is(img, video, iframe) {
+    display: block;
     width: 100%;
     height: 100%;
+    border: 0;
     object-fit: cover;
   }
   .fui-sr-only {
@@ -162,7 +171,7 @@
      a key is in it its ring has to be whole. A browser without scroll timelines shows the cut. */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-      :is(.fui-tabs-strip, .fui-table-scroll):not(:focus-visible, :has(:focus-visible)) {
+      :is(.fui-tabs-strip, .fui-code-tabs-list, .fui-table-scroll):not(:focus-visible, :has(:focus-visible)) {
         /* Not the shorthand: Lightning CSS folds the timeline into it, and no browser reads that. */
         animation-name: fui-more;
         animation-duration: 1ms;
@@ -170,7 +179,7 @@
         animation-fill-mode: both;
         animation-timeline: scroll(self inline);
       }
-      :is(.fui-tabs-strip, .fui-table-scroll):dir(rtl) {
+      :is(.fui-tabs-strip, .fui-code-tabs-list, .fui-table-scroll):dir(rtl) {
         animation-direction: reverse;
       }
     }

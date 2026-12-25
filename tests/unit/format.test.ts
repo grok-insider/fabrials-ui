@@ -94,7 +94,11 @@ test("a short length keeps two units, and tenths while they say something", () =
   assert.equal(short(12_400), "12s");
   assert.equal(short(64_000), "1m 04s");
   assert.equal(short(3_720_000), "1h 02m");
-  assert.equal(short(100 * 3_600_000), "100h 00m");
+  assert.equal(short(86_399_999), "23h 59m");
+  assert.equal(short(86_400_000), "1d 00h");
+  assert.equal(short(93_784_000), "1d 02h");
+  assert.equal(short(100 * 3_600_000), "4d 04h");
+  assert.equal(short(1_000 * 86_400_000), "1000d 00h");
   assert.equal(short(64_000, "es"), "1min 04s");
   // A clock that ticks once a second would show tenths that jump.
   const ticking = (ms: number) => spaced(formatDuration(ms, { style: "short", tenths: false }));
@@ -111,6 +115,10 @@ test("a spoken length is whole words, without the units that are zero", () => {
   assert.equal(spoken(65_000), "1 minute 5 seconds");
   assert.equal(spoken(3_600_000), "1 hour");
   assert.equal(spoken(3_605_000), "1 hour 5 seconds");
+  // From a day up it says what the short form shows, and no more.
+  assert.equal(spoken(86_400_000), "1 day");
+  assert.equal(spoken(93_784_000), "1 day 2 hours");
+  assert.equal(spoken(2 * 86_400_000 + 5_000), "2 days");
   assert.equal(spoken(65_000, "es"), "1 minuto 5 segundos");
 });
 

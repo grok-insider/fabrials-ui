@@ -48,8 +48,31 @@ export * from "./listbox";
 export * from "./side-panel";
 export * from "./dropzone";
 export * from "./media-logic";
+export {
+  AXIS_SLOP,
+  clamp,
+  CLOSE_DISTANCE,
+  closesOnRelease,
+  DOUBLE_TAP_DISTANCE,
+  DOUBLE_TAP_TIME,
+  DRAG_SLOP,
+  dragAxis,
+  dragDown,
+  FLICK_DISTANCE,
+  FLICK_SPEED,
+  focusOf,
+  isDoubleTap,
+  isDrag,
+  panDelta,
+  scrollToKeep,
+  SWIPE_DISTANCE,
+  swipeStep,
+  ZOOM_STEP,
+  zoomLimit,
+} from "./zoom-logic";
 export * from "./image";
 export * from "./image-viewer";
+export * from "./image-viewer-provider";
 export * from "./media-player";
 export * from "./spreadsheet-data";
 export * from "./spreadsheet";
@@ -77,7 +100,6 @@ export * from "./accordion";
 export * from "./navigation";
 export * from "./multi-select";
 export * from "./moon-math";
-export * from "./moon-phase";
 export * from "./confirm-dialog";
 export * from "./truncated-text";
 export * from "./settings-section";
@@ -91,7 +113,6 @@ export * from "./dither-canvas";
 export * from "./dither-brand";
 export * from "./code-panel";
 export * from "./language-icon";
-export * from "./files";
 export * from "./syntax";
 export * from "./activity-strip";
 export * from "./timeline";
@@ -109,8 +130,7 @@ export { ModifierKeyText, useModifierKey, type ModifierKey } from "./use-modifie
 export * from "./file-size";
 export * from "./item";
 export * from "./resizable";
-export * from "./use-media-query";
-export * from "./use-hydrated";
+export * from "./device";
 export * from "./format";
 export * from "./local-time";
 export * from "./hotkeys";
@@ -172,7 +192,16 @@ export * from "./step-controls";
 export * from "./marked-text";
 export { diffWords, segmentText, type DiffPart, type TextRange, type TextRangeSeverity, type TextSegment } from "./text-ranges";
 export type { StepPlayerState } from "./step-player";
-export * from "./image-viewer-context";
+export {
+  ImageViewerControlContext,
+  ImageViewerGroupContext,
+  ImageViewerOpenContext,
+  useImageViewer,
+  type ImageViewerApi,
+  type ImageViewerControl,
+  type ImageViewerMember,
+  type ImageViewerOpenOptions,
+} from "./image-viewer-context";
 export { dateFormat, numberFormat, pluralRules, relativeFormat } from "./intl";
 export * from "./labels";
 export * from "./zoom-pan";
@@ -199,7 +228,6 @@ export {
   type FieldLabels,
 } from "./field-parts";
 export { useField } from "./field-context";
-export * from "./reduced-motion";
 export * from "./ticker";
 export { canonicalSize, type ControlSize, type SizeWord } from "./canonical-size";
 export * from "./use-copy";

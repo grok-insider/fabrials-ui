@@ -68,9 +68,6 @@ import {
   CornerMarks,
   DitherScene,
   GridGuides,
-  File,
-  Files,
-  Folder,
   Loading,
   Meter,
   MultiSelect,
@@ -93,7 +90,6 @@ import {
   RadioGroup,
   RadioGroupItem,
   RelativeTime,
-  RepoInfo,
   SiteHeader,
   Snippet,
   Sparkline,
@@ -252,16 +248,6 @@ export default function RootLayout({ children }) {
   );
 }`;
 
-function RepoInfoDemo() {
-  return (
-    <Frame width="form">
-      <RepoInfo owner="grok-insider" repo="fabrials-ui" description="The Fabrials design system" />
-      <RepoInfo owner="example" repo="instrument-kit" stars={1840} forks={96} description="Counts given by the host" />
-      <RepoInfo owner="example" repo="field-notes" description="Counts not given: the link stays, the numbers are left out" />
-    </Frame>
-  );
-}
-
 const ACCOUNTS = [
   { id: "north", name: "North workspace", plan: "Team", status: "Current", tone: "success" as const, initials: "NW" },
   { id: "relay", name: "Relay staging", plan: "Personal", status: "Stale", tone: "warning" as const, initials: "RS" },
@@ -350,36 +336,14 @@ export const moreDemos: Record<string, () => ReactNode> = {
   ),
   "package-install": () => (
     <div className="grid w-full gap-4">
-      <PackageInstall command="shadcn@latest add @fabrials/button @fabrials/files" persistKey={null} />
+      <PackageInstall command="shadcn@latest add @fabrials/button @fabrials/dialog" persistKey={null} />
       <PackageInstall command="@fabrials/ui" kind="install" persistKey={null} />
       <p className="text-sm text-muted-foreground">Choose pnpm in one and the other follows.</p>
     </div>
   ),
-  files: () => (
-    <Frame width="form">
-      <Files>
-        <Folder name="app" defaultOpen>
-          <File name="layout.tsx" highlighted note="edited" />
-          <File name="page.tsx" />
-          <File name="globals.css" note="Fabrials styles" />
-        </Folder>
-        <Folder name="components" defaultOpen>
-          <Folder name="ui" defaultOpen note="shims">
-            <File name="button.tsx" />
-            <File name="dialog.tsx" />
-          </Folder>
-          <Folder name="webmcp">
-            <File name="mcp-dashboard.tsx" />
-          </Folder>
-        </Folder>
-        <File name="components.json" />
-      </Files>
-    </Frame>
-  ),
-  "repo-info": () => <RepoInfoDemo />,
   "dither-scene": () => (
     <div className="relative min-h-72 w-full overflow-hidden rounded-(--fui-radius-lg) border bg-background p-8">
-      <DitherScene />
+      <DitherScene className="max-sm:top-44 sm:left-2/5" />
       <div className="relative z-10 max-w-[18rem]">
         <p className="font-display text-3xl leading-none font-semibold">Tools for people who work beside AI agents.</p>
         <p className="mt-3 text-sm text-muted-foreground">Text stays on the calm side of the storm.</p>
@@ -410,7 +374,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
       <GridGuides />
       <div className="relative z-10 max-w-[18rem]">
         <p className="font-display text-3xl leading-none font-semibold">Tools for people who work beside AI agents.</p>
-        <p className="mt-3 text-sm text-muted-foreground">The grid the page is built on, drawn behind it.</p>
+        <p className="mt-3 text-sm text-muted-foreground">The grid the page is built on, drawn behind it from 768 px up.</p>
       </div>
     </div>
   ),
@@ -418,7 +382,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
     <div className="relative isolate h-56 w-full overflow-hidden rounded-(--fui-radius-lg) border bg-background">
       <DitherCanvas
         ramp={TELEMETRY_RAMP}
-        order="ramp"
         cell={3}
         field={(_theme, { width, height }) =>
           (u, v) => {

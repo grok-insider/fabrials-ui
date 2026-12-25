@@ -250,7 +250,7 @@ test("the clock is a timer that is never live and speaks only when a mark is pas
   await openClock(page);
   await expect(timer(page)).not.toHaveAttribute("aria-live", /.*/);
   await expect(clock(page)).toHaveAttribute("aria-hidden", "true");
-  await expect(clock(page)).toHaveAttribute("dir", "ltr");
+  expect(await clock(page).evaluate((node) => getComputedStyle(node).direction)).toBe("ltr");
   await expect(timer(page).locator(".fui-sr-only")).toHaveText("5 minutes 5 seconds left");
   await expect(spoken(page)).toHaveAttribute("aria-live", "polite");
   await expect(spoken(page)).toHaveText("");
@@ -309,6 +309,24 @@ test("the window taking focus and a page restored from the cache also read the c
   await page.clock.setSystemTime(new Date(NOW + 60_000 + 65_000));
   await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
   await expect(clock(page)).toHaveText("4:00");
+});
+
+test("a tone changes the ink of the clock and nothing about its size, and a long name keeps its letters whole", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await open(page, "pieces");
+  const boxes = await page.locator(".fui-countdown").evaluateAll((nodes) =>
+    nodes.slice(0, 3).map((node) => {
+      const figure = node.querySelector(".fui-countdown-clock")!;
+      const glyph = node.querySelector("svg")!.getBoundingClientRect();
+      return { tone: node.getAttribute("data-tone"), height: node.getBoundingClientRect().height, font: getComputedStyle(figure).font, glyph: [glyph.width, glyph.height], ink: getComputedStyle(figure).color };
+    }),
+  );
+  expect(boxes.map(({ tone }) => tone)).toEqual(["calm", "low", "urgent"]);
+  expect(new Set(boxes.map(({ ink }) => ink)).size).toBe(3);
+  for (const { height, font, glyph } of boxes) expect({ height, font, glyph }).toEqual({ height: 28, font: boxes[0]!.font, glyph: [14, 14] });
+  // The label is cut at its end where it has no room, never at its foot.
+  const label = page.locator(".fui-countdown-label").first();
+  expect(await label.evaluate((node) => node.scrollHeight <= node.clientHeight)).toBe(true);
 });
 
 // ------------------------------------------------------------------ theme
@@ -474,9 +492,11 @@ test("right to left: the arrow turns, the safe answer leads from the right and t
   const safe = (await question.getByRole("button", { name: "متابعة" }).boundingBox())!;
   const answer = (await question.getByRole("button", { name: "إنهاء الجلسة" }).boundingBox())!;
   expect(safe.x).toBeGreaterThan(answer.x);
-  const digits = frame.locator(".fui-countdown-clock");
+  const digits = frame.locator(".fui-countdown-clock").first();
   await expect(digits).toHaveText("٤:٥٩");
   expect(await digits.evaluate((node) => getComputedStyle(node).direction)).toBe("ltr");
+  // Days and hours are words, so they run as Arabic does, the days first.
+  expect(await frame.locator(".fui-countdown-clock").nth(1).evaluate((node) => getComputedStyle(node).direction)).toBe("rtl");
   // The bar's leading slot is on the right, its actions on the left.
   const strip = frame.locator(".fui-action-bar");
   const start = (await strip.locator(".fui-action-bar-start").boundingBox())!;
@@ -525,17 +545,13 @@ test("forced colors: each tone of the clock and a destructive question keep a sh
   const edge = (target: Locator) =>
     target.evaluate((node) => {
       const style = getComputedStyle(node);
-      return { width: style.borderTopWidth, line: style.borderTopStyle, colour: style.borderTopColor, canvas: getComputedStyle(document.body).backgroundColor };
+      return { width: style.borderTopWidth, colour: style.borderTopColor, canvas: getComputedStyle(document.body).backgroundColor };
     });
-  const tones = page.locator('.fui-countdown[data-size="md"]');
-  const calm = await edge(tones.nth(0));
-  const low = await edge(tones.nth(1));
-  const urgent = await edge(tones.nth(2));
-  expect([calm.width, calm.line]).toEqual(["1px", "solid"]);
-  expect([low.width, low.line]).toEqual(["1px", "dashed"]);
-  expect([urgent.width, urgent.line]).toEqual(["2px", "solid"]);
-  for (const tone of [calm, low, urgent]) expect(tone.colour).not.toBe(tone.canvas);
-  // And an icon of its own each, the end included.
+  // The glyph has a shape of its own for each tone, the end included, on a plate with an edge.
+  const tones = page.locator('.fui-countdown[data-size="default"]');
+  const plate = await tones.first().evaluate((node) => [getComputedStyle(node).outlineStyle, getComputedStyle(node).outlineColor, getComputedStyle(document.body).backgroundColor]);
+  expect(plate[0]).toBe("solid");
+  expect(plate[1]).not.toBe(plate[2]);
   const icons = await tones.evaluateAll((nodes) => nodes.slice(0, 4).map((node) => node.querySelector("svg")!.getAttribute("class")));
   expect(new Set(icons).size).toBe(4);
   const plain = await edge(page.getByRole("group", { name: "End the session early?" }));

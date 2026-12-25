@@ -67,8 +67,7 @@ export function createDemoServer() {
     "search_catalog",
     {
       title: "Search the catalog",
-      description:
-        "Find browser, protocol and interface projects in the example catalog.",
+      description: "Finds projects in the example catalog by their words and their category.",
       inputSchema: z.object({
         query: z.string().default(""),
         category: z
@@ -97,8 +96,7 @@ export function createDemoServer() {
     "build_report",
     {
       title: "Build a report",
-      description:
-        "Stream progress while preparing an example report. No data is persisted.",
+      description: "Makes an example report and says how far it is. Nothing is kept.",
       inputSchema: z.object({ topic: z.string().min(1).max(100) }),
     },
     async ({ topic }, ctx) => {
@@ -136,7 +134,7 @@ export function createDemoServer() {
         content: [
           {
             type: "text" as const,
-            text: `Report: ${topic}\n\nYour example report is ready. This demo reads the local sample catalog.`,
+            text: `Report: ${topic}\n\nThe example report is ready. It counts the projects of the example catalog.`,
           },
         ],
         structuredContent: { topic, projects: releases.length },
@@ -147,8 +145,7 @@ export function createDemoServer() {
     "personalize_greeting",
     {
       title: "Ask for a name",
-      description:
-        "Demonstrate a human-in-the-loop form using MCP elicitation.",
+      description: "Asks you for a name in the middle of the call, and waits for your answer.",
       inputSchema: z.object({}),
     },
     async (_args, ctx) => {
@@ -193,7 +190,7 @@ export function createDemoServer() {
         content: [
           {
             type: "text" as const,
-            text: "Connect using MCP 2026-07-28 to try this multi-round-trip demo.",
+            text: "Only a connection with MCP 2026-07-28 can ask in the middle of a call.",
           },
         ],
       };
@@ -203,7 +200,7 @@ export function createDemoServer() {
     "catalog",
     "fabrials://catalog",
     {
-      description: "The sample project catalog.",
+      description: "Every project of the example catalog.",
       mimeType: "application/json",
     },
     async (uri) => ({
@@ -219,7 +216,7 @@ export function createDemoServer() {
   server.registerResource(
     "project",
     new ResourceTemplate("fabrials://project/{id}", { list: undefined }),
-    { description: "A sample project by ID.", mimeType: "application/json" },
+    { description: "One project, by its ID.", mimeType: "application/json" },
     async (uri, vars) => ({
       contents: [
         {
@@ -238,7 +235,7 @@ export function createDemoServer() {
     "compare_projects",
     {
       title: "Compare projects",
-      description: "Generate a comparison prompt for two projects.",
+      description: "Asks a model to compare two projects.",
       argsSchema: z.object({ first: z.string(), second: z.string() }),
     },
     ({ first, second }) => ({

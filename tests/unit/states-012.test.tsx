@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import type { ComponentProps, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   ActionBar,
@@ -9,6 +10,7 @@ import {
   Countdown,
   ErrorState,
   InlineConfirm,
+  LabelsProvider,
   StatePage,
   ThemeProvider,
   ThemeSwitcher,
@@ -164,12 +166,12 @@ test("on a server there is no clock: the hook reads nothing, and a fixed now rea
 
 test("the clock is a named timer that is never live; one polite region beside it speaks, and starts empty", () => {
   const html = renderToStaticMarkup(<Countdown deadline={T0 + 754_000} now={T0} />);
-  assert.match(html, /^<div data-slot="countdown" class="fui-countdown" data-tone="calm" data-size="md">/);
+  assert.match(html, /^<div data-slot="countdown" class="fui-countdown" data-tone="calm" data-size="default">/);
   const timer = html.match(/<span ([^>]*role="timer"[^>]*)>/)![1]!;
   assert.match(timer, /aria-label="Time left"/);
   assert.doesNotMatch(timer, /aria-live/);
-  // The digits are for the eye, pinned left to right; a screen reader gets the words.
-  assert.match(html, /<span aria-hidden="true" class="fui-countdown-clock" dir="ltr">12:34<\/span>/);
+  // The digits are for the eye; a screen reader gets the words.
+  assert.match(html, /<span aria-hidden="true" class="fui-countdown-clock" dir="auto">12:34<\/span>/);
   assert.match(html, /<span class="fui-sr-only">12 minutes 34 seconds left<\/span>/);
   assert.match(html, /<span aria-hidden="true" class="fui-countdown-label">Time left<\/span>/);
   assert.match(html, /<svg[^>]*class="[^"]*fui-countdown-icon"[^>]*aria-hidden="true"/);
@@ -179,10 +181,10 @@ test("the clock is a named timer that is never live; one polite region beside it
 
 test("without a clock the countdown draws its placeholder, the same on the server and at hydration", () => {
   const html = renderToStaticMarkup(<Countdown deadline={T0 + 754_000} />);
-  assert.match(html, /dir="ltr">--:--<\/span>/);
+  assert.match(html, /dir="auto">--:--<\/span>/);
   assert.match(html, /data-tone="calm"/);
   assert.match(html, /<span class="fui-sr-only"><\/span>/);
-  assert.match(renderToStaticMarkup(<Countdown deadline={null} now={T0} placeholder="No limit" />), /dir="ltr">No limit<\/span>/);
+  assert.match(renderToStaticMarkup(<Countdown deadline={null} now={T0} placeholder="No limit" />), /dir="auto">No limit<\/span>/);
 });
 
 test("tones, the end, the label, the format, the digits and the words are all the host's to set", () => {
@@ -212,6 +214,30 @@ test("tones, the end, the label, the format, the digits and the words are all th
   assert.match(french, /data-size="sm"/);
   assert.match(renderToStaticMarkup(<Countdown deadline={T0 + 3_661_000} now={T0} />), /fui-sr-only">1 hour 1 minute 1 second left</);
   assert.match(renderToStaticMarkup(<Countdown className="exam" deadline={T0} id="clock" now={T0} />), /id="clock" class="fui-countdown exam"/);
+  // `md` is another name for the middle size.
+  assert.match(renderToStaticMarkup(<Countdown deadline={T0} now={T0} size="md" />), /data-size="default"/);
+});
+
+test("from a day up the clock shows its days and says the same; a format that was asked for is kept", () => {
+  const shown = (left: number, props?: Partial<ComponentProps<typeof Countdown>>) => {
+    const html = renderToStaticMarkup(<Countdown deadline={T0 + left} now={T0} {...props} />).replaceAll("\u202f", " ").replaceAll("\u00a0", " ");
+    return [/fui-countdown-clock" dir="auto">([^<]*)</.exec(html)![1], /fui-sr-only">([^<]*)</.exec(html)![1]];
+  };
+  assert.deepEqual(shown(86_399_000), ["23:59:59", "23 hours 59 minutes 59 seconds left"]);
+  assert.deepEqual(shown(86_400_000), ["1d 00h", "1 day left"]);
+  assert.deepEqual(shown(93_784_000), ["1d 02h", "1 day 2 hours left"]);
+  assert.deepEqual(shown(93_784_000, { locale: "es" })[0], "1d 02h");
+  assert.deepEqual(shown(93_784_000, { format: "h:mm:ss" })[0], "26:03:04");
+  assert.deepEqual(shown(93_784_000, { format: "mm:ss" })[0], "1563:04");
+  assert.deepEqual(shown(93_784_000, { format: (seconds) => `${Math.round(seconds / 3600)} hours` })[0], "26 hours");
+});
+
+test("the countdown's words come from the provider, and its own win", () => {
+  const spanish = { label: "Tiempo restante", left: (seconds: number) => `Quedan ${seconds} s`, done: "Se acabó el tiempo" };
+  const html = (countdown: ReactNode) => renderToStaticMarkup(<LabelsProvider labels={{ countdown: spanish }} locale="ar-EG">{countdown}</LabelsProvider>);
+  assert.match(html(<Countdown deadline={T0 + 90_000} now={T0} />), /aria-label="Tiempo restante".*>Tiempo restante<.*>Quedan 90 s<.*>١:٣٠</);
+  assert.match(html(<Countdown deadline={T0} now={T0} />), /fui-countdown-label">Se acabó el tiempo<.*fui-sr-only">Se acabó el tiempo</);
+  assert.match(html(<Countdown deadline={T0} label="Sección 2" labels={{ done: "Cerrada" }} now={T0} />), /aria-label="Sección 2".*>Cerrada</);
 });
 
 // ------------------------------------------------------------------ theme
@@ -638,20 +664,16 @@ test("an inline confirm is a neutral fill, destructive or not, and scrolls clear
   assert.equal(declared(styles, ".fui-confirm-error").color, "var(--fui-danger-ink)");
 });
 
-test("the countdown reads in the label voice with tabular figures, and each tone is a tint with an edge", () => {
+test("the countdown is a neutral fill, and its tone is the ink of the glyph and the figure: nothing else about it changes", () => {
   const countdown = declared(styles, ".fui-countdown");
-  assert.equal(countdown["font-family"], "var(--fui-font-label)");
-  assert.equal(countdown["font-size"], "var(--fui-text-label)");
-  assert.equal(countdown["font-variant-numeric"], "tabular-nums");
-  assert.equal(countdown["border-radius"], "var(--fui-radius-sm)");
-  for (const [tone, color, ink] of [["low", "--warning", "--fui-warning-ink"], ["urgent", "--destructive", "--fui-danger-ink"]]) {
-    const colors = declared(styles, `.fui-countdown[data-tone="${tone}"]`);
-    assert.equal(colors["--fui-countdown-tone"], `var(${color})`, tone);
-    assert.equal(colors["--fui-countdown-ink"], `var(${ink})`, tone);
-  }
-  const tinted = declared(styles, '.fui-countdown:is([data-tone="low"], [data-tone="urgent"])');
-  assert.equal(tinted["border-color"], "color-mix(in oklab, var(--fui-countdown-tone) var(--fui-tint-edge), var(--card))");
-  assert.equal(tinted.background, "color-mix(in oklab, var(--fui-countdown-tone) var(--fui-tint-strength), var(--card))");
+  assert.equal(countdown.background, "var(--fui-fill)");
+  assert.equal(countdown.border, undefined);
+  for (const [tone, ink] of [["low", "--fui-warning-ink"], ["urgent", "--fui-danger-ink"]])
+    assert.deepEqual(declared(styles, `.fui-countdown[data-tone="${tone}"]`), { "--fui-countdown-ink": `var(${ink})` }, tone);
+  assert.equal(declared(styles, ".fui-countdown-icon").color, "var(--fui-countdown-ink, var(--muted-foreground))");
+  const figure = declared(styles, ".fui-countdown-clock");
+  assert.equal(figure.color, "var(--fui-countdown-ink, var(--foreground))");
+  assert.equal(figure["font-variant-numeric"], "tabular-nums");
 });
 
 test("a state page fills the viewport, keeps to the gutter and the safe areas, and sets its content in the upper third", () => {
@@ -678,14 +700,12 @@ test("the back arrow turns round in right to left", () => {
   assert.equal(declared(styles, ".fui-back-button-icon:dir(rtl)").scale, "-1 1");
 });
 
-test("forced colors: every tint keeps an edge, and destructive and each tone a shape of its own", () => {
+test("forced colors: a fill keeps an edge, and a destructive question a heavier one", () => {
   const active = "(forced-colors: active)";
   const forced = (selector: string) => declared(styles, selector, active);
   assert.equal(forced(".fui-inline-confirm")["border-color"], "GrayText");
   assert.equal(forced(".fui-inline-confirm[data-destructive]").border, "2px solid CanvasText");
-  assert.equal(forced(".fui-countdown")["border-color"], "CanvasText");
-  assert.equal(forced('.fui-countdown[data-tone="low"]')["border-style"], "dashed");
-  assert.equal(forced('.fui-countdown[data-tone="urgent"]')["border-width"], "2px");
+  assert.equal(forced(".fui-countdown").outline, "1px solid CanvasText");
   for (const rule of own) if (String(rule.at).includes(active)) assert.doesNotMatch(String(rule.declarations), /var\(--(?!fui-space)/, String(rule.selectors));
 });
 
@@ -695,7 +715,5 @@ test("no piece has an animation of its own: a question rises like everything tha
   const asked = (autoFocus?: boolean) => renderToStaticMarkup(<InlineConfirm autoFocus={autoFocus} confirmLabel="Finish" onConfirm={() => {}} open title="Finish early?" />);
   assert.match(asked(), /class="fui-inline-confirm fui-rise"/);
   assert.match(asked(false), /class="fui-inline-confirm"/);
-  // Transitions take their length from the tokens, which are 0 under reduced motion.
-  assert.deepEqual(sets("transition").flatMap(({ selectors }) => selectors), [".fui-countdown"]);
-  for (const part of declared(styles, ".fui-countdown").transition.split(",")) assert.match(part, /var\(--fui-duration(?:-fast|-slow)?\)/);
+  assert.deepEqual(sets("transition"), []);
 });

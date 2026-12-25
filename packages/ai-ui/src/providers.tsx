@@ -42,17 +42,7 @@ import { ProviderIcon } from "./provider-icon";
 import { resetExpirySummary, soonestExpiry, validTimestamp } from "./reset-expiry";
 import { classes } from "./shared";
 
-/** One provider: how much is left of each limit and when it comes back, the facts it gives, and the reset credits. */
-export function ProviderCard({
-  provider,
-  labels,
-  locale: ownLocale,
-  timeZone,
-  now: ownNow,
-  headingLevel = 2,
-  children,
-  ...props
-}: ComponentProps<"section"> & {
+type ProviderReadingsProps = Omit<ComponentProps<"div">, "children"> & {
   provider: ProviderOutput;
   labels?: SomeOf<ProviderCardLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
@@ -61,23 +51,34 @@ export function ProviderCard({
   timeZone?: string;
   /** The moment the resets are counted from. By default the shared clock, which the server cannot read. */
   now?: number | null;
-  /** The card's title. Nested headings follow it; every level looks the same. */
-  headingLevel?: AccountsHeadingLevel;
-}) {
-  const locale = useLocale(ownLocale);
-  const now = useNow(ownNow);
-  const text = useWords("providerCard", providerCardLabels, labels);
+};
+
+/** One provider: how much is left of each limit and when it comes back, the facts it gives, and the reset credits. */
+export function ProviderCard({
+  provider,
+  labels,
+  locale,
+  timeZone,
+  now,
+  headingLevel = 2,
+  children,
+  ...props
+}: ComponentProps<"section"> &
+  Pick<ProviderReadingsProps, "provider" | "labels" | "locale" | "timeZone" | "now"> & {
+    /** The level of the provider's name. Every level looks the same. */
+    headingLevel?: AccountsHeadingLevel;
+  }) {
   return (
     <Card {...props}>
       <CardHeader>
         <CardTitle as={`h${headingLevel}` as "h2"}>{provider.displayName}</CardTitle>
         {provider.plan && <CardDescription>{provider.plan}</CardDescription>}
         <CardAction>
-          <ProviderIcon provider={provider.providerId} size={20} />
+          <ProviderIcon provider={provider.providerId} style={{ inlineSize: "1.25rem", blockSize: "1.25rem" }} />
         </CardAction>
       </CardHeader>
       <CardContent>
-        <ProviderReadings locale={locale} now={now} provider={provider} text={text} timeZone={timeZone} />
+        <ProviderReadings labels={labels} locale={locale} now={now} provider={provider} timeZone={timeZone} />
       </CardContent>
       {children}
     </Card>
@@ -92,8 +93,18 @@ const remark = (line: Remark) => (line.type === "text" ? line.value : line.text)
 /** The provider's text lines for reset credits, which have no kind of their own: the inventory says the same, and better. */
 const isResetCredit = (line: MetricLine) => line.label.startsWith("Reset") || line.label === "Limit reset credits";
 
-/** The content of a `ProviderCard`, for a place that is a plate already. */
-export function ProviderReadings({ provider, text, ...reader }: Reader & { provider: ProviderOutput; text: ProviderCardLabels }) {
+/** What a `ProviderCard` has under its name, without the plate: for a card of yours, or a row that opens. */
+export function ProviderReadings({
+  provider,
+  labels,
+  locale: ownLocale,
+  timeZone,
+  now: ownNow,
+  className,
+  ...props
+}: ProviderReadingsProps) {
+  const reader = { now: useNow(ownNow), locale: useLocale(ownLocale), timeZone };
+  const text = useWords("providerCard", providerCardLabels, labels);
   const failures: Remark[] = [];
   const limits: Progress[] = [];
   const facts: Remark[] = [];
@@ -103,7 +114,7 @@ export function ProviderReadings({ provider, text, ...reader }: Reader & { provi
     else (line.kind === "error" ? failures : facts).push(line);
   }
   return (
-    <div className="fb-readings">
+    <div {...props} className={classes("fb-readings", className)}>
       {failures.map((line, index) => (
         <Notice key={index} role="status">
           {remark(line)}
@@ -116,7 +127,7 @@ export function ProviderReadings({ provider, text, ...reader }: Reader & { provi
         <dl className="fb-facts">
           {facts.map((line, index) => (
             <Fact key={index} term={line.label}>
-              {remark(line)}
+              <bdi>{remark(line)}</bdi>
             </Fact>
           ))}
         </dl>
@@ -150,7 +161,7 @@ function Limit({ line, text, ...reader }: Reader & { line: Progress; text: Provi
       )}
       {(resets || detail) && (
         <p className="fb-row fb-limit-foot">
-          <span>{resets}</span>
+          {resets}
           <span>{detail}</span>
         </p>
       )}
@@ -215,11 +226,8 @@ export function ResetInventory({
             <dl className="fb-facts">
               {inventory.credits.map(({ expiresAtMs }, index) => (
                 <Fact key={index} term={text.credit(index + 1)}>
-                  {validTimestamp(expiresAtMs) ? (
-                    <Moment {...reader} prefix={now !== null && expiresAtMs <= now && `${text.expiry.expired} `} value={expiresAtMs} />
-                  ) : (
-                    text.expiry.unavailable
-                  )}
+                  {now !== null && validTimestamp(expiresAtMs) && expiresAtMs <= now && `${text.expiry.expired} `}
+                  {validTimestamp(expiresAtMs) ? <Moment {...reader} value={expiresAtMs} /> : text.expiry.unavailable}
                 </Fact>
               ))}
             </dl>

@@ -1,27 +1,36 @@
 "use client";
-import { ChevronRight } from "lucide-react";
-import { Badge, Button, Progress, StatusDot } from "@fabrials/ui";
+import { useRef, type ComponentProps } from "react";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  CodePanel,
+  Disclosure,
+  DisclosurePanel,
+  DisclosureSummary,
+  Progress,
+  StatusDot,
+} from "@fabrials/ui";
 import { ResultView } from "@/registry/components/result-view";
 import type { Execution } from "@/registry/mcp/types";
 
-const statusLabels: Record<string, string> = {
-  running: "Running",
-  success: "Done",
-  error: "Failed",
-  cancelled: "Cancelled",
+const STATES: Record<Execution["status"], ComponentProps<typeof StatusDot>> = {
+  running: { label: "Running", pulse: true },
+  success: { label: "Done", tone: "success" },
+  error: { label: "Failed", tone: "danger" },
+  cancelled: { label: "Cancelled", hollow: true },
 };
 
-const defaultSourceLabels: Record<Execution["source"], string> = {
-  human: "You",
-  agent: "Agent",
-  simulator: "Simulator",
-};
+const SOURCES: Record<Execution["source"], string> = { human: "You", agent: "Agent", simulator: "Simulator" };
 
+const PART = "m-0 mb-1.5 text-xs font-normal text-muted-foreground";
+
+/** The calls of a session, newest first, and the newest one open: what was asked, how it goes and what came back. */
 export function ExecutionLog({
   executions,
   onCancel,
   onClear,
-  sourceLabels = defaultSourceLabels,
+  sourceLabels,
 }: {
   executions: Execution[];
   onCancel?: (id: string) => void;
@@ -29,141 +38,89 @@ export function ExecutionLog({
   /** Who made each call, in the reader's words. */
   sourceLabels?: Partial<Record<Execution["source"], string>>;
 }) {
+  const log = useRef<HTMLElement>(null);
+  const latest = executions[0];
   return (
-    <section className="grid gap-3" aria-label="Execution history">
-      <header className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h3 className="m-0 text-sm font-medium text-foreground">Activity</h3>
-          <Badge size="sm" tone="neutral">
-            {executions.length}
-          </Badge>
-        </div>
-        {onClear && (
+    <section ref={log} tabIndex={-1} aria-label="Activity" className="outline-none">
+      <header className="flex min-h-8 items-center justify-between gap-2">
+        <h3 className="m-0 text-sm font-semibold">
+          Activity {latest && <span className="font-normal text-muted-foreground">{executions.length}</span>}
+        </h3>
+        {onClear && latest && (
           <Button
             variant="ghost"
-            size="xs"
-            disabled={!executions.length}
-            onClick={onClear}
+            size="sm"
+            onClick={() => {
+              onClear();
+              // The key goes with the calls, and the focus must not go with it.
+              log.current?.focus();
+            }}
           >
             Clear history
           </Button>
         )}
       </header>
-
-      {!executions.length && (
-        <div className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-[var(--fui-radius-md)] border border-[var(--fui-separator)] bg-[var(--fui-surface-inset)] px-4 py-6 text-center text-muted-foreground">
-          <StatusDot tone="neutral" label="Idle" hideLabel />
-          <p className="m-0 text-xs">Run a tool to see its activity here.</p>
-        </div>
-      )}
-
-      {executions.length > 0 && (
-        <div className="grid gap-2">
-          {executions.map((e) => {
-            const dotTone =
-              e.status === "running"
-                ? "info"
-                : e.status === "success"
-                  ? "success"
-                  : e.status === "error"
-                    ? "danger"
-                    : "neutral";
-            const statusToneClass =
-              e.status === "success"
-                ? "text-[var(--fui-success-ink)]"
-                : e.status === "error"
-                  ? "text-[var(--fui-danger-ink)]"
-                  : e.status === "running"
-                    ? "text-[var(--brand-ink)]"
-                    : "text-muted-foreground";
-            return (
-              <details
-                key={e.id}
-                className="group rounded-[var(--fui-radius-md)] border border-[var(--fui-separator)] bg-card transition-colors open:border-border"
-                open={e.status === "running" || undefined}
-              >
-                <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 px-3 py-2.5 text-xs">
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="size-3.5 text-muted-foreground transition-transform group-open:rotate-90"
+      <p role="status" className="sr-only">
+        {latest && `${latest.name}: ${STATES[latest.status].label}`}
+      </p>
+      {!latest && <p className="m-0 text-sm text-muted-foreground">Nothing has run yet.</p>}
+      {executions.map((execution, index) => (
+        <Disclosure key={execution.id} open={index === 0} className="border-t border-separator first-of-type:border-t-0">
+          <DisclosureSummary
+            className="[&>span:first-child]:grow"
+            count={<StatusDot {...STATES[execution.status]} className="text-xs" />}
+          >
+            <code className="font-mono text-[13px]">{execution.name}</code>
+            <span className="block text-xs font-normal text-muted-foreground">{sourceLabels?.[execution.source] ?? SOURCES[execution.source]}</span>
+          </DisclosureSummary>
+          <DisclosurePanel className="grid gap-4">
+            {execution.status === "running" && (
+              <div className="flex items-end justify-between gap-4">
+                {execution.progress?.total ? (
+                  <Progress
+                    className="grow"
+                    label={execution.progress.message ?? "Progress"}
+                    value={execution.progress.progress}
+                    max={execution.progress.total}
                   />
-                  <span className="min-w-0 flex-1 truncate font-mono font-medium text-foreground">
-                    {e.name}
-                  </span>
-                  <Badge
-                    size="sm"
-                    tone={e.source === "agent" ? "info" : "neutral"}
-                  >
-                    {sourceLabels[e.source] ?? defaultSourceLabels[e.source]}
-                  </Badge>
-                  <StatusDot
-                    tone={dotTone}
-                    pulse={e.status === "running"}
-                    label={statusLabels[e.status] ?? e.status}
-                    role="status"
-                    className={`font-mono text-[11px] ${statusToneClass}`}
-                  />
-                </summary>
-                <div className="grid gap-3 border-t border-[var(--fui-separator)] bg-[var(--fui-surface-inset)] p-3">
-                  {e.progress && (
-                    <div className="grid gap-1.5">
-                      <Progress
-                        max={100}
-                        value={
-                          e.progress.total
-                            ? (e.progress.progress / e.progress.total) * 100
-                            : undefined
-                        }
-                      />
-                      <p
-                        role="status"
-                        className="m-0 font-mono text-[11px] text-muted-foreground"
-                      >
-                        {e.progress.message ??
-                          `${e.progress.progress} completed`}
-                      </p>
-                    </div>
-                  )}
-                  {e.status === "running" && onCancel && (
-                    <div>
-                      <Button
-                        size="xs"
-                        variant="outline"
-                        onClick={() => onCancel(e.id)}
-                      >
-                        Cancel request
-                      </Button>
-                    </div>
-                  )}
-                  {e.status === "cancelled" && (
-                    <p className="m-0 text-xs text-muted-foreground">
-                      Request cancelled. Remote effects may have already
-                      occurred.
-                    </p>
-                  )}
-                  {e.error && e.status !== "cancelled" && (
-                    <p
-                      role="alert"
-                      className="m-0 text-xs text-[var(--fui-danger-ink)]"
-                    >
-                      {e.error}
-                    </p>
-                  )}
-                  {e.result !== undefined && <ResultView result={e.result} />}
-                  <details className="text-xs">
-                    <summary className="cursor-pointer font-mono text-[11px] text-muted-foreground hover:text-foreground">
-                      Arguments
-                    </summary>
-                    <pre className="mt-2 overflow-auto rounded-[var(--fui-radius-sm)] border border-[var(--fui-separator)] bg-[var(--fui-code)] p-3 font-mono text-[11px] leading-relaxed">
-                      {JSON.stringify(e.args, null, 2)}
-                    </pre>
-                  </details>
-                </div>
-              </details>
-            );
-          })}
-        </div>
-      )}
+                ) : (
+                  <p className="m-0 text-sm">{execution.progress?.message ?? "Waiting for an answer."}</p>
+                )}
+                {onCancel && (
+                  <Button size="sm" variant="outline" onClick={() => onCancel(execution.id)}>
+                    Cancel
+                  </Button>
+                )}
+              </div>
+            )}
+            {execution.status === "cancelled" && (
+              <p className="m-0 text-sm text-muted-foreground">Cancelled here. What it had already done is not undone.</p>
+            )}
+            {execution.status === "error" && execution.error && (
+              <Alert tone="danger">
+                <AlertDescription>{execution.error}</AlertDescription>
+              </Alert>
+            )}
+            {Object.keys(execution.args).length > 0 && (
+              <div>
+                <h4 className={PART}>Arguments</h4>
+                <CodePanel
+                  bare
+                  language="json"
+                  code={JSON.stringify(execution.args, null, 2)}
+                  className="bg-[var(--fui-surface-inset)]"
+                />
+              </div>
+            )}
+            {execution.result !== undefined && (
+              <div>
+                <h4 className={PART}>Result</h4>
+                <ResultView result={execution.result} />
+              </div>
+            )}
+          </DisclosurePanel>
+        </Disclosure>
+      ))}
     </section>
   );
 }

@@ -10,45 +10,45 @@ Namespace: add "registries": { "@fabrials": "https://ui.fabrials.com/r/{name}.js
 - Design principles: https://ui.fabrials.com/docs/design
 
 ## Fabrials components
-- [Comparison](https://ui.fabrials.com/docs/comparison): Show choices side by side and highlight the evidence behind a recommendation.
+- [Comparison](https://ui.fabrials.com/docs/comparison): Options side by side, with the one to choose and the rows that decide it marked.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/comparison.json
-- [WebMCP provider](https://ui.fabrials.com/docs/webmcp-provider): Give your interface a shared home for tools, state and agent activity.
+- [WebMCP provider](https://ui.fabrials.com/docs/webmcp-provider): Lets an agent in the browser change the same state as the controls of your page.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/webmcp-provider.json
-- [Agent-ready form](https://ui.fabrials.com/docs/webmcp-form): Semantic forms that people and browser agents can fill together.
+- [Agent-ready form](https://ui.fabrials.com/docs/webmcp-form): An HTML form that a person sends, and that an agent in the browser can fill in.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/webmcp-form.json
-- [Browser support](https://ui.fabrials.com/docs/support-badge): Show native support, legacy compatibility or manual mode.
+- [Browser support](https://ui.fabrials.com/docs/support-badge): Says whether an agent in this browser can reach the tools of the page.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/support-badge.json
-- [Action button](https://ui.fabrials.com/docs/action-button): A single action with pending, error and duplicate-click handling.
+- [Action button](https://ui.fabrials.com/docs/action-button): Runs one thing at a time, shows that it is working and says what went wrong.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/action-button.json
-- [Arguments form](https://ui.fabrials.com/docs/arguments-form): Turn a tool schema into a usable form, with a JSON escape hatch.
+- [Arguments form](https://ui.fabrials.com/docs/arguments-form): Fields made from the schema of a tool, or a place for JSON where fields would not do.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/arguments-form.json
-- [Data explorer](https://ui.fabrials.com/docs/data-explorer): Search, filter, sort and select records with one shared state.
+- [Data explorer](https://ui.fabrials.com/docs/data-explorer): A table to search, sort and pick from, for records that are already in the browser.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/data-explorer.json
-- [Date range](https://ui.fabrials.com/docs/date-range): Native date fields and an accessible calendar, working in tandem.
+- [Date range](https://ui.fabrials.com/docs/date-range): Two dates to type, and one calendar to choose them both.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/date-range.json
-- [Multi-step flow](https://ui.fabrials.com/docs/wizard): Guide a shared human-agent workflow through review and completion.
+- [Multi-step flow](https://ui.fabrials.com/docs/wizard): A form in steps that a tool can fill in and a person finishes.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/wizard.json
-- [Confirmation](https://ui.fabrials.com/docs/confirmation-dialog): Give an action a clear review point before it runs.
+- [Confirmation](https://ui.fabrials.com/docs/confirmation-dialog): Asks before an action runs, and shows what it is about to do.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/confirmation-dialog.json
-- [MCP client](https://ui.fabrials.com/docs/mcp-client): Connect to the current protocol, with isolated legacy compatibility.
+- [MCP client](https://ui.fabrials.com/docs/mcp-client): Connects a React app to an MCP server, of the current protocol or an older one.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/mcp-client.json
-- [Connection panel](https://ui.fabrials.com/docs/connection-panel): An endpoint, an auth method, and a clear connection state.
+- [Connection panel](https://ui.fabrials.com/docs/connection-panel): The address of a server and how to sign in to it.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/connection-panel.json
-- [Tool catalog](https://ui.fabrials.com/docs/tool-catalog): Make tool discovery readable, searchable and keyboard accessible.
+- [Tool catalog](https://ui.fabrials.com/docs/tool-catalog): The tools of a server, to search and to go through with the arrow keys.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/tool-catalog.json
-- [Tool detail](https://ui.fabrials.com/docs/tool-detail): A tool description, its arguments, and the action in one place.
+- [Tool detail](https://ui.fabrials.com/docs/tool-detail): What one tool does, and a form to run it.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/tool-detail.json
-- [Result viewer](https://ui.fabrials.com/docs/result-view): Readable text, structured content and media, with raw data one click away.
+- [Result viewer](https://ui.fabrials.com/docs/result-view): What a tool, a resource or a prompt gave back: text, pictures, sound or JSON.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/result-view.json
-- [Execution history](https://ui.fabrials.com/docs/execution-log): Follow progress, inspect results, and cancel outstanding requests.
+- [Execution history](https://ui.fabrials.com/docs/execution-log): The calls of a session: who made each one, how it goes and what came back.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/execution-log.json
-- [Elicitation](https://ui.fabrials.com/docs/elicitation-dialog): Answer the server when a tool needs another piece of information.
+- [Elicitation](https://ui.fabrials.com/docs/elicitation-dialog): What a server asks a person in the middle of a call.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/elicitation-dialog.json
-- [Resources & prompts](https://ui.fabrials.com/docs/resource-explorer): Read resources, resolve templates, and fill reusable prompts.
+- [Resources and prompts](https://ui.fabrials.com/docs/resource-explorer): What a server lets you read, and the prompts it has ready.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/resource-explorer.json
-- [MCP dashboard](https://ui.fabrials.com/docs/mcp-dashboard): A complete working console, composed from the registry.
+- [MCP dashboard](https://ui.fabrials.com/docs/mcp-dashboard): A console for any MCP server, with the pieces of this section already together.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/mcp-dashboard.json
-- [Server connector](https://ui.fabrials.com/docs/server-connector): An optional Node bridge for private credentials and endpoints without CORS.
+- [Server connector](https://ui.fabrials.com/docs/server-connector): Takes MCP calls through your own server, for private credentials or a server without CORS.
   Install: npx shadcn@latest add https://ui.fabrials.com/r/server-connector.json
 
 ## Shims (shadcn names, @fabrials/ui controls)

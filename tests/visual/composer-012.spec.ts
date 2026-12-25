@@ -1,29 +1,18 @@
-// The composer pieces in a real browser: uploads a fake uploader holds in its hand, the drop overlay, a pill that picks a
+// The composer in a real browser: what Enter does, uploads a fake uploader holds in its hand, the drop overlay, a key that picks a
 // value, and a key that reads an answer aloud with a synthetic tone. Nothing leaves the page and nothing is heard.
-import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { audit, references } from "./references";
 
 const PIECES = "/iframe.html?id=tests-composer-0-12--pieces&viewMode=story";
 const PAGE = "/iframe.html?id=agents-use-attachments--overview&viewMode=story";
 const OPEN = "/iframe.html?id=tests-composer-0-12--open&viewMode=story";
+const STATES = "/iframe.html?id=tests-ai-chat--composer&viewMode=story";
 
 // `window.__composerBench` (what the uploader was asked, and what can be done to a held upload) is declared by the story.
 
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
-
 async function open(page: Page, theme = "light", url = PIECES) {
   await page.goto(`${url}&globals=theme:${theme}`);
-  await expect(page.locator("#storybook-root h1").first()).toBeVisible();
+  await expect(page.locator("#storybook-root").getByRole("heading").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -37,21 +26,10 @@ const bench = (page: Page) =>
 const png = (name: string) => ({ name, mimeType: "image/png", buffer: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]) });
 const text = (name = "notes.txt") => ({ name, mimeType: "text/plain", buffer: Buffer.from("The harbour opens at nine.") });
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`composer 0.12 ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      // The pictures of the files are data URLs: they are there before the picture is taken.
-      await expect.poll(() => page.evaluate(() => [...document.querySelectorAll("img")].every((image) => image.complete))).toBe(true);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`composer-012-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("composer-012", "tests-composer-0-12--pieces", {
+  // The pictures of the files are data URLs: they are there before the picture is taken.
+  prepare: (page) => expect.poll(() => page.evaluate(() => [...document.querySelectorAll("img")].every((image) => image.complete))).toBe(true),
+});
 
 for (const [theme, width] of [
   ["light", 1440],
@@ -68,6 +46,93 @@ for (const [theme, width] of [
     await expect(page).toHaveScreenshot(`composer-012-open-${theme}-${width}.png`, { fullPage: true });
   });
 }
+
+/** What is typed in the bench's first composer, and what it says it sent. */
+const states = (page: Page) => {
+  const composer = page.locator(".fui-composer").first();
+  return { composer, field: composer.getByRole("textbox"), sent: page.locator(".fb-muted").first() };
+};
+const styleOf = (target: Locator, properties: string[]) =>
+  target.evaluate((node, names) => Object.fromEntries(names.map((name) => [name, getComputedStyle(node).getPropertyValue(name)])), properties);
+
+test("with a mouse Enter sends and Shift+Enter writes a line, and Ctrl or Cmd with Enter sends", async ({ page }) => {
+  await open(page, "light", STATES);
+  const { composer, field, sent } = states(page);
+  await expect(field).toHaveAttribute("enterkeyhint", "send");
+  await field.fill("One");
+  await field.press("Shift+Enter");
+  await expect(field).toHaveValue("One\n");
+  await field.press("Enter");
+  await expect(sent).toHaveText("Sent: One");
+  for (const chord of ["Control+Enter", "Meta+Enter"]) {
+    await composer.getByRole("button", { name: "Stop" }).click();
+    await field.fill(chord);
+    await field.press(chord);
+    await expect(sent).toContainText(chord);
+  }
+});
+
+test("the Enter that ends a composition stays with the input method, also where it comes after it", async ({ page }) => {
+  await open(page, "light", STATES);
+  const { field } = states(page);
+  await field.fill("にほん");
+  await field.evaluate((node) => {
+    const press = (init: KeyboardEventInit) => node.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...init }));
+    node.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    press({ isComposing: true });
+    node.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+    press({ keyCode: 229 });
+  });
+  await expect(field).toHaveValue("にほん");
+  await expect(page.locator(".fb-muted")).toHaveCount(0);
+});
+
+test("a Backspace that empties the field stops there, and the next one takes the last file", async ({ page }) => {
+  await open(page, "light", STATES);
+  const { composer, field } = states(page);
+  await field.fill("ab");
+  // Held down: the browser repeats it.
+  for (let press = 0; press < 5; press += 1) await page.keyboard.down("Backspace");
+  await page.keyboard.up("Backspace");
+  await expect(field).toHaveValue("");
+  await expect(composer.locator(".fui-attachment")).toHaveCount(2);
+  await field.press("Backspace");
+  await expect(composer.locator(".fui-attachment")).toHaveCount(1);
+});
+
+test("Send and Stop pressed from the keyboard give the focus back to the field", async ({ page }) => {
+  await open(page, "light", STATES);
+  const { composer, field, sent } = states(page);
+  await field.fill("Hello");
+  await field.press("Tab");
+  for (let step = 0; step < 6 && !(await composer.getByRole("button", { name: "Send message" }).evaluate((node) => node === document.activeElement)); step += 1) await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(sent).toHaveText("Sent: Hello");
+  await expect(field).toBeFocused();
+  const stop = composer.getByRole("button", { name: "Stop" });
+  await stop.focus();
+  await page.keyboard.press("Space");
+  await expect(stop).toHaveCount(0);
+  await expect(field).toBeFocused();
+});
+
+test("with the focus only the edge of the composer answers, and nothing in it moves", async ({ page }) => {
+  await open(page, "light", STATES);
+  const { composer, field } = states(page);
+  await page.mouse.move(0, 0);
+  const look = ["background-color", "border-top-color", "box-shadow", "outline-style"];
+  const rest = await styleOf(composer, look);
+  const box = await composer.boundingBox();
+  await field.focus();
+  await expect.poll(async () => (await styleOf(composer, look))["border-top-color"]).not.toBe(rest["border-top-color"]);
+  expect(await styleOf(composer, ["background-color", "box-shadow", "outline-style"])).toEqual({ "background-color": rest["background-color"], "box-shadow": "none", "outline-style": "none" });
+  expect(await composer.boundingBox()).toEqual(box);
+  // A key that cannot send is whole: a fill and a muted mark.
+  expect(await styleOf(composer.locator(".fui-composer-send"), ["opacity"])).toEqual({ opacity: "1" });
+  // The mark of the first key stands under the first letter.
+  const start = (selector: string, inset = 0) => composer.locator(selector).first().evaluate((node, add) => node.getBoundingClientRect().left + add, inset);
+  expect(await start(".fui-composer-tools svg")).toBeCloseTo(await start(".fui-composer-input", 16), 1);
+});
 
 test("the page that explains uploads works: a composer restored with files uploads them by itself", async ({ page }) => {
   const errors: string[] = [];
@@ -94,11 +159,13 @@ test("files chosen through the hidden input go up one after another, three at a 
   expect(state.held.sort()).toEqual(["harbour.png", "notes.txt", "scan.png"]);
   // A queued file is busy without a number; the first one to report draws a ring and counts.
   const busy = live.locator(".fui-attachment").first();
-  await expect(busy.locator(".fui-attachment-busy")).toHaveCount(1);
+  await expect(busy).toHaveAttribute("aria-busy", "true");
+  await expect(busy.locator(".fui-spinner")).toHaveCount(1);
   await page.evaluate(() => window.__composerBench!.progress("harbour.png", 0.36));
   const ring = live.getByRole("progressbar", { name: "Uploading harbour.png" });
   await expect(ring).toHaveAttribute("aria-valuenow", "36");
   await expect(ring).toHaveText("36%");
+  await expect(busy.locator(".fui-spinner")).toHaveCount(0);
   await page.evaluate(() => window.__composerBench!.progress("harbour.png", 0.9));
   await expect(live.getByRole("progressbar", { name: "Uploading harbour.png" })).toHaveAttribute("aria-valuenow", "90");
   // Letting one go starts the fourth: the count stays at three.
@@ -133,9 +200,12 @@ test("a failed upload says why, and its retry asks the uploader again", async ({
   await page.evaluate(() => window.__composerBench!.fail("scan.png", "The token expired."));
   await expect(live.locator('[data-slot="failed"]')).toHaveText("scan.png: The token expired.");
   await expect(live.locator('[data-slot="failed"]')).toHaveAttribute("role", "alert");
-  const tile = live.locator('.fui-attachment[data-status="error"]');
-  await expect(tile).toHaveCount(1);
-  await expect(tile).toContainText("scan.png: The token expired.");
+  // A tile has no room for a reason: the one that failed is a chip, with its name and why.
+  const chip = live.locator('.fui-attachment[data-status="error"]');
+  await expect(chip).toHaveCount(1);
+  await expect(chip).toHaveAttribute("data-variant", "inline");
+  await expect(chip.locator(".fui-attachment-name")).toHaveText("scan.png");
+  await expect(chip.getByRole("alert")).toHaveText("The token expired.");
   const retry = live.getByRole("button", { name: "Retry scan.png" });
   await expect(retry).toBeVisible();
   await retry.click();
@@ -287,22 +357,29 @@ test("over one area, a drag of text is not taken, and files keep the panel up un
   await expect(panel).toHaveAttribute("aria-hidden", "true");
 });
 
-test("the pill that picks opens with the keyboard, moves with the arrows, tells its new value and keeps focus on Escape", async ({ page }) => {
+test("the key that picks opens with the keyboard, moves with the arrows, tells its new value and keeps focus on Escape", async ({ page }) => {
   await open(page);
   const pill = page.locator("#effort-pill");
   await expect(pill).toHaveAttribute("aria-label", "Reasoning effort: Low");
   await expect(pill).toHaveAttribute("data-state", "off");
   const idle = await pill.evaluate((node) => getComputedStyle(node).backgroundColor);
 
+  // The row a key would act on. It is lit at once and has the focus a frame later, and until then a key still goes to the one that
+  // opened the list, where Enter closes it: so each press waits for the focus, and not only for the light.
+  const at = async (name: RegExp) => {
+    const row = page.getByRole("option", { name });
+    await expect(row).toBeFocused();
+    await expect(row).toHaveAttribute("data-highlighted", "");
+  };
+
   await pill.focus();
   await page.keyboard.press("Enter");
-  const list = page.getByRole("listbox");
-  await expect(list).toBeVisible();
+  await expect(page.getByRole("listbox")).toBeVisible();
   await expect(page.getByRole("option", { name: /^High/ })).toBeVisible();
-  // The list opens on the current value; the arrow waits for that, or it would start from the top.
-  await expect(page.locator('[role="option"][data-highlighted]')).toContainText("Low");
+  // The list opens on the current value.
+  await at(/^Low/);
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator('[role="option"][data-highlighted]')).toContainText("Medium");
+  await at(/^Medium/);
   await page.keyboard.press("Enter");
   await expect(pill).toHaveAttribute("aria-label", "Reasoning effort: Medium");
   await expect(pill).toHaveAttribute("data-state", "on");
@@ -320,18 +397,19 @@ test("the pill that picks opens with the keyboard, moves with the arrows, tells 
 
   // Typing the first letters of an option moves to it, as a select does.
   await page.keyboard.press("ArrowDown");
-  await expect(page.getByRole("listbox")).toBeVisible();
+  await at(/^Medium/);
   await page.keyboard.press("h");
+  await at(/^High/);
   await page.keyboard.press("Enter");
   await expect(pill).toHaveAttribute("aria-label", "Reasoning effort: High");
 
-  // The pill of a mode that is not the usual one is tinted from the start.
+  // The key of a mode that is not the usual one is on from the start.
   const mode = page.locator("#mode-pill");
   await expect(mode).toHaveAttribute("aria-label", "Mode: Tutor");
   await expect(mode).toHaveAttribute("data-state", "on");
 });
 
-test("the menu pill opens a menu with Enter and closes it with Escape", async ({ page }) => {
+test("the key of a menu opens it with Enter and closes it with Escape", async ({ page }) => {
   await open(page);
   const more = block(page, "More controls").getByRole("button", { name: "More controls" });
   await more.focus();
@@ -356,21 +434,21 @@ test("a key reads an answer with the host's voices, and a second key stops the f
   await expect(first).toHaveAttribute("aria-label", "Read aloud");
   await expect(page.locator(".fui-message-action[data-reading]")).toHaveCount(2);
   await first.click();
-  await expect(first).toHaveAttribute("aria-pressed", "true");
+  // Its name is what a press does now. A pressed state beside a name that changes would say the opposite.
   await expect(first).toHaveAttribute("aria-label", "Stop reading");
+  await expect(first).not.toHaveAttribute("aria-pressed", /.*/);
   await expect(first).toBeFocused();
   // A second answer, read from its own key, stops the first: one reader at a time on a page.
   await second.click();
-  await expect(second).toHaveAttribute("aria-pressed", "true");
-  await expect(first).toHaveAttribute("aria-pressed", "false");
+  await expect(second).toHaveAttribute("aria-label", "Stop reading");
   await expect(first).toHaveAttribute("aria-label", "Read aloud");
   // The same key stops it.
   await second.click();
-  await expect(second).toHaveAttribute("aria-pressed", "false");
+  await expect(second).toHaveAttribute("aria-label", "Read aloud");
   expect(voices).toEqual([]);
 });
 
-test("forced colors: the tinted pill, the drop panel and the key that reads keep a form", async ({ page }) => {
+test("forced colors: a key that is on and the drop panel keep a form", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page);
@@ -384,27 +462,22 @@ test("forced colors: the tinted pill, the drop panel and the key that reads keep
     };
     const colours = { Highlight: system("Highlight"), Canvas: system("Canvas"), CanvasText: system("CanvasText") };
     probe.remove();
-    const pill = document.querySelector<HTMLElement>("#mode-pill")!;
+    const picked = document.querySelector<HTMLElement>("#mode-pill")!;
     const panel = document.querySelector<HTMLElement>(".fui-drop-overlay-panel[data-refused]")!;
-    const reading = document.querySelector<HTMLElement>(".fui-message-action[data-reading]")!;
     return {
       colours,
-      pillRing: [getComputedStyle(pill).outlineStyle, getComputedStyle(pill).outlineColor],
-      pillBar: [getComputedStyle(pill, "::after").content, getComputedStyle(pill, "::after").backgroundColor],
+      bar: [getComputedStyle(picked, "::after").content, getComputedStyle(picked, "::after").backgroundColor],
       panelEdge: getComputedStyle(panel).borderTopColor,
       panelSurface: getComputedStyle(panel).backgroundColor,
-      readingOutline: [getComputedStyle(reading).outlineStyle, getComputedStyle(reading).outlineColor],
     };
   });
   const { Highlight, Canvas, CanvasText } = result.colours;
-  expect(result.pillRing).toEqual(["solid", Highlight]);
-  expect(result.pillBar).toEqual(['""', Highlight]);
+  expect(result.bar).toEqual(['""', Highlight]);
   expect(result.panelEdge).toBe(CanvasText);
   expect(result.panelSurface).toBe(Canvas);
-  expect(result.readingOutline).toEqual(["solid", Highlight]);
 });
 
-test("under reduced motion the drop panel and the pill do not move", async ({ page }) => {
+test("under reduced motion the drop panel does not move", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page);
   expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
@@ -439,7 +512,37 @@ test("right to left: the composer's row follows the page and the files are on th
 test.describe("under a finger", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-  test("the pill and the menu pill are 44 px targets, and a narrow composer keeps only the mark", async ({ page }) => {
+  test("Enter writes a line, as the keyboard of a phone says, and the send key sends", async ({ page }) => {
+    await open(page, "light", STATES);
+    const { composer, field, sent } = states(page);
+    await expect(field).toHaveAttribute("enterkeyhint", "enter");
+    await field.fill("One");
+    await field.press("Enter");
+    await expect(field).toHaveValue("One\n");
+    await expect(page.locator(".fb-muted")).toHaveCount(0);
+    await composer.getByRole("button", { name: "Send message" }).tap();
+    await expect(sent).toHaveText("Sent: One");
+    // A keyboard that is plugged in has Ctrl.
+    await composer.getByRole("button", { name: "Stop" }).tap();
+    await field.fill("Two");
+    await field.press("Control+Enter");
+    await expect(sent).toContainText("Two");
+  });
+
+  test("a message can be queued with a finger: Stop and Send stand side by side, 44 px each", async ({ page }) => {
+    await open(page, "light", STATES);
+    const composer = page.locator(".fui-composer").filter({ has: page.getByRole("textbox", { name: "A message that waits its turn" }) });
+    const [stop, send] = await Promise.all(["Stop", "Queue message"].map((name) => composer.getByRole("button", { name }).boundingBox()));
+    expect([stop!.width, stop!.height, send!.width, send!.height]).toEqual([44, 44, 44, 44]);
+    expect(stop!.x + stop!.width).toBeLessThanOrEqual(send!.x);
+    expect(stop!.y).toBe(send!.y);
+    // The mark of the first key stands under the first letter here too.
+    const first = states(page).composer;
+    const [mark, text] = await Promise.all([".fui-composer-tools svg", ".fui-composer-input"].map((selector) => first.locator(selector).first().boundingBox()));
+    expect(mark!.x).toBeCloseTo(text!.x + 16, 1);
+  });
+
+  test("the keys that pick and that open a menu are 44 px targets, and a narrow composer keeps only the mark", async ({ page }) => {
     await open(page);
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
     const sizes = await page.evaluate(() => {

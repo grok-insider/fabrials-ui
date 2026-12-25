@@ -1,11 +1,9 @@
 "use client";
 // Origin: Open Email's ui/use-modifier-key.ts.
 
-import { useSyncExternalStore } from "react";
+import { useHydrated } from "./device";
 
 export type ModifierKey = "Ctrl" | "⌘";
-
-const noSubscription = () => () => {};
 
 /**
  * Whether a platform string names an Apple device. Case-insensitive on purpose: `navigator.platform` says "MacIntel" but
@@ -27,7 +25,7 @@ function onApplePlatform() {
  * shortcut; the shortcut itself should test `event.ctrlKey || event.metaKey`.
  */
 export function useModifierKey(): ModifierKey {
-  return useSyncExternalStore(noSubscription, () => (onApplePlatform() ? "⌘" : "Ctrl"), () => "Ctrl");
+  return useHydrated() && onApplePlatform() ? "⌘" : "Ctrl";
 }
 
 /** The modifier as text: what `<Kbd mod />` renders. */

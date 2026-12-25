@@ -39,6 +39,7 @@ What changes for a product in the pieces that show accounts, limits, usage, hist
 - A failure stands first, one line in plain ink with its glyph. Then the limits, the facts, and the reset credits.
 - The plan is muted text under the name, and a provider without a plan has no line there. The mark is 20 px at the end of the title.
 - **`children` go under the readings**: a `CardContent`, a `CardFooter` or a `CardCaption` of yours.
+- **`ProviderReadings`** is new: what the card has under its name, without a plate, for a card with a name and actions of its own.
 - `ResetInventory` says when the next credit expires, in a line of its own, and opens the dates of all of them. The clock with up to three countdowns is gone.
 - `BalanceCard` writes what is left of a subscription as "$7.50 of $20.00".
 - `ObservationStatus` says what went wrong before how old the reading is, marks an old reading with a `StatusDot`, and takes any object with `freshness`, `observedAtMs` and `error`. With none of the three it draws nothing.
@@ -63,7 +64,7 @@ What changes for a product in the pieces that show accounts, limits, usage, hist
 ### `PrivateHistoryView`
 
 - A list of rows without a frame. A row says the name and the time, the reading, and in small what kind it is and which installation it comes from.
-- A first page that does not come has a "Try again". While a page is on its way the key keeps the focus; when the key goes with the last page, the focus goes to the first row that came.
+- A first page that does not come has a "Try again". While a page is on its way the key keeps the focus; when the key goes with the last page, the focus goes to the first row that came, or to what is there when none did.
 - `description` can be left out: a `description=""` can go.
 
 ### `HostedMigration` and `MigrationReviewDetails`
@@ -93,7 +94,7 @@ What changes for a product in the pieces that show accounts, limits, usage, hist
 
 ### `StatePanel`
 
-- `size="sm"` starts its words 20 px in (it was 16), on the line of a card, a table and a `Stat`. It is still 16 px over and under them.
+- Its words start 20 px in at either size, on the line of a card, a table and a `Stat`; they started 24 px in, and 16 at `size="sm"`, which keeps its 16 px over and under them.
 
 ### Classes
 
@@ -128,14 +129,13 @@ What changes for a product in the pieces that show accounts, limits, usage, hist
 
 - Rewritten, with a row and a sentence for each prop, under the name of its component where a page has several: Provider icon, Provider card, Routing policy and explanation, Synchronized accounts, Consumption view, Private history, API key form and Hosted migration. No route is new and none goes.
 - Their demos (`ui-demos-012c.tsx`) and examples (`examples/accounts-012.tsx`) have one clock, one zone and one language, so the server, the browser and a picture write the same.
-- The entry of `StatePanel` is not of this family and still says that "sm is 16 px of padding": it is 16 over and under, and 20 at the sides.
 
 ## Skill
 
 `references/components.md`:
 
 - `:34`, the row of a quota: "`Meter` (`variant="ruler"` under a figure), or `ProviderCard` for the limits of an account".
-- `:268`, the row of `StatePanel`: "`size="sm"` (16 px over and under and 20 at the sides, for embedded regions)".
+- `:268`, the row of `StatePanel`: "`size="sm"` (16 px over and under in place of 20, for embedded regions)".
 - `:406`: "`ProviderIcon` (`size`, or as large as your CSS says), `providerBrand` | Marks of AI providers and coding agents, in the ink of the text or in their owner's colours; hidden from a screen reader, so write the name beside it".
 - `:407`: "`ProviderCard` (`provider`, `children`), `ResetInventory`, `BalanceCard`, `ObservationStatus` | How much is left of each limit and when it comes back; the reset credits, the balance and the age of a reading on their own, without a plate, for a card of yours". `RoutingExplanation` and `RoutingPolicyForm` leave the row: they are deprecated.
 - `:408`: "`SynchronizedAccounts`, `LinkedAccountUsage` (the same as rows, inside the card of an account), `ConsumptionView`, `SynchronizedConsumption` (`load`, read again every minute), `PrivateHistoryView` (`fetchPage`) | What other machines report, what was used, and the readings one by one".
@@ -144,7 +144,7 @@ What changes for a product in the pieces that show accounts, limits, usage, hist
 
 ## Third party
 
-Nothing new. The eighteen marks are the ones that were there: fourteen of LobeHub Icons 1.95.0 (MIT), OpenCode's from its favicon (MIT), and three drawn here for Factory, Synthetic and JetBrains, which are not their logos.
+Nothing new. The eighteen marks are the ones that were there: fourteen of LobeHub Icons 1.95.0 (MIT), OpenCode's from its favicon (MIT), and three drawn here for Factory, Synthetic and JetBrains, which are not their logos. The one of Nous Research has fewer points than the original and the same outline: it was 20 of the 34 kB of the marks, and all of them are 22 now.
 
 ## Requests
 
@@ -176,7 +176,6 @@ Compared side by side with ai-relay's `AccountUsageSummary` and its shapes of da
 
 ### Others
 
-- The mark of Nous Research alone is 20 of the 34 kB of the marks, which every piece that draws one carries. A simpler path of the same mark is worth asking LobeHub for.
 - **ai-relay** draws a limit that is not known as a full red bar, at 100 % (`components/account-usage.tsx`).
 
 ## Tokens
@@ -185,12 +184,10 @@ None needed and none freed.
 
 ## After the merge
 
-- **Pictures.** `accounts.spec.ts-snapshots/*` and `foundation.spec.ts-snapshots/enterprise-*` change. So does every picture with a small `StatePanel`: it starts 20 px in (it was 16), on the line of a card, a table and a `Stat`.
+- **Pictures.** `accounts.spec.ts-snapshots/*` and `foundation.spec.ts-snapshots/enterprise-*` change. So does every picture with a `StatePanel`, whose words start on the line of a card.
 - **The bench is four pages now**, `tests-accounts-and-usage--accounts`, `--consumption`, `--keys` and `--languages`; it was `--pieces`. `accounts-*.png` is of the first, and `accounts-consumption-*`, `accounts-keys-*` and `accounts-languages-*` are new. On a phone the one page was 26610 px tall, and the Chromium of the suite left its picture empty from 16384 px down, without a word.
-- **`StatePanel`** (`notice.css`). At its default size its words still start 24 px in, 4 px from the line of what stands round it. Its error has a circle, and every other failure the octagon.
-- **The failure of a question** (`.fui-confirm-error`) is red ink. The notices here, the alerts and the toasts are plain ink with a red glyph.
-- **`SectionHeader` on touch.** An action of 44 px stands 2 px over what follows. Here it is put right with one rule (`.fb-consumption .fui-section-header, .fb-sessions > .fui-section-header`), which can go when the header does it.
-- **A `NativeCheckbox` that starts a form in a plate** stands 12 px lower than the first line of a plate beside it, because of the room it has for a finger. `.fb-form` takes the 12 px back; any other form does not.
+- **`SectionHeader` on touch.** An action of 44 px stands 2 px over what follows. Here it is put right with one rule (`.fb-consumption .fui-section-header, .fb-sessions > .fui-section-header`), which has to go when the header does it, or the space is given twice.
+- **A `NativeCheckbox` that starts a form in a plate** stands lower than the first line of a plate beside it, by the room it has for a hand: 12 px on touch, and 2 with a mouse. `.fb-form` takes it back; any other form does not.
 - **`StatGroup` with three figures in two columns** leaves a cell empty. `ConsumptionView` gives the row to the last one and keeps its figure as large as the two over it, with two rules that know how `Stat` measures a figure. `StatGroup` could do it for everybody.
 - **site.** The name column of an API table is a fifth of its width (`.docs-props` in `docs.css`) and breaks anywhere, so `ProviderCard.provider` reads "ProviderCard.provi" and "der". Six in ten of the names with a prefix are longer than the 18 characters that fit. A `<wbr>` after the dot and a column that fits "SynchronizedAccounts." are enough. The note of a page prints the backticks of its text, which six entries have (not these). The miniatures of the family (`provider-card`, `routing-policy`, `synchronized-accounts`, `consumption-view`, `private-history`, `api-key-form` and `hosted-migration` in `components/specimens/foundations-ai-registry.tsx`) are drawn by hand in the look of 0.13: a badge for the plan, mono text, an arrow, and bars that these pieces do not have.
 - **`apps/site/lib/demo-code.generated.ts`** is written again with `bun run registry:build`: the demos of these pages have changed.

@@ -16,7 +16,7 @@ export type CountdownDeadline = Date | number | string | null | undefined;
 /** Seconds left at or under which the tone changes. */
 export type CountdownThresholds = { low?: number; urgent?: number };
 
-/** `auto` is `4:59` and `1:04:59` from an hour up; `mm:ss` pads the minutes and never shows hours; `h:mm:ss` always does. */
+/** `auto` is `4:59`, `1:04:59` from an hour up and `1d 02h` from a day up; `mm:ss` pads the minutes and never shows hours; `h:mm:ss` always does. */
 export type CountdownFormat = "auto" | "mm:ss" | "h:mm:ss";
 
 /** The three formats, in the words of `formatDuration`. */

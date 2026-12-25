@@ -46,6 +46,7 @@ export function SelectScrollDownButton({ className, ...props }: StyledProps<Base
   );
 }
 
+/** What opens the list, drawn as a field. Rendered as something else (`render={<Button variant="ghost" />}`), it is drawn as that is. */
 export function SelectTrigger({
   className,
   children,
@@ -57,7 +58,7 @@ export function SelectTrigger({
 }) {
   return (
     <BaseSelect.Trigger
-      className={classes("fui-input", "fui-select-trigger", className)}
+      className={classes(!props.render && "fui-input", "fui-select-trigger", className)}
       data-size={canonicalSize(size, "default")}
       {...useFieldControl(props, { takes: IS_OPERATED })}
     >

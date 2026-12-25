@@ -131,19 +131,3 @@
 .site-footer a:hover {
   color: var(--foreground);
 }
-
-/* The typing of the guided tour. */
-.tour-type-caret {
-  margin-inline-start: 1px;
-  border-inline-start: 2px solid currentColor;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tour-type-caret {
-    animation: tour-caret 0.8s step-end infinite;
-  }
-}
-@keyframes tour-caret {
-  50% {
-    opacity: 0;
-  }
-}

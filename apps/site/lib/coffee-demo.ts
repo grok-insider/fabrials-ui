@@ -81,8 +81,11 @@ export const steamLabel: Record<Steam, string> = {
   none: "No steam wand",
 };
 
-export const coffeeRequest =
-  "A machine for two flat whites. My counter is 32 cm wide, and I already own 58 mm accessories.";
+/** What a person has: the width of the counter in centimetres, and the accessories. */
+export type CoffeeNeeds = { width: number; fitting: string };
+
+/** A water filter fits every machine. */
+export const coffeeFilterPrice = 24;
 
 /**
  * Checks each machine against the counter, the accessories and the drinks.
@@ -119,5 +122,5 @@ export function coffeeMatch(maxWidth: number, fitting: string) {
 }
 
 export function coffeeTotal(id: CoffeeId | null, filter: boolean) {
-  return (coffeeProducts.find((p) => p.id === id)?.price ?? 0) + (id && filter ? 24 : 0);
+  return (coffeeProducts.find((p) => p.id === id)?.price ?? 0) + (id && filter ? coffeeFilterPrice : 0);
 }

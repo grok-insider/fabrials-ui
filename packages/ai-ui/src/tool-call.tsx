@@ -108,7 +108,7 @@ const ToolPart = memo(function ToolPart({ part, label, value }: { part: "input" 
   return (
     <div className="fui-tool-call-part" data-part={part}>
       <span className="fui-tool-call-part-label">{label}</span>
-      <pre aria-label={label} className="fui-tool-call-code fui-code-panel-body" ref={well} role="group" tabIndex={tabStop}>
+      <pre aria-label={label} className="fui-tool-call-code fui-code-panel-body" data-wrap={part === "input" || undefined} ref={well} role="group" tabIndex={tabStop}>
         {part === "input" && payload.language === "text" ? (
           <CommandLines text={payload.text} />
         ) : (

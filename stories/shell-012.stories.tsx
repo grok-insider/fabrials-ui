@@ -38,7 +38,8 @@ import {
   type OnScreenKey,
   type ThemePreference,
 } from "@fabrials/ui";
-import { Block, Frame, Page } from "./story-frame";
+import { ARABIC, DEVANAGARI, LATIN, THAI } from "./keyboard-layouts";
+import { Block, Page } from "./story-frame";
 
 const meta = {
   title: "Tests/Shell 0.12",
@@ -97,8 +98,9 @@ function paintStar(context: CanvasRenderingContext2D, size: { width: number; hei
   context.fillRect(Math.round(size.width * 0.86), Math.round(size.height * 0.62), 1, 1);
 }
 
+// From dark to light in both themes, as every picture's ramp.
 const SKY_RAMP = ["background", "#1b2029", "#43474e", "#6f7d92", "#a9c3e8", "#dbe8ff"];
-const SKY_RAMP_LIGHT = ["background", "#c9ced4", "#a3abb5", "#7b8593", "#56606e", "#3a434f"];
+const SKY_RAMP_LIGHT = ["#3a434f", "#56606e", "#7b8593", "#a3abb5", "#c9ced4", "background"];
 
 // --- the dither canvas: a picture ---------------------------------------------------------------------------------------
 
@@ -108,7 +110,7 @@ const PICTURE = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 const PICTURE_RAMP = ["background", "#241a2e", "#3d2740", "#7a3b45", "#c4693f", "#f2b364", "#fff0c9"];
-const PICTURE_RAMP_LIGHT = ["background", "#f4e6d2", "#e7c9a4", "#d59a70", "#a9684f", "#6b3d41", "#3a2437"];
+const PICTURE_RAMP_LIGHT = ["#3a2437", "#6b3d41", "#a9684f", "#d59a70", "#e7c9a4", "#f4e6d2", "background"];
 
 function Picture({
   title,
@@ -374,40 +376,27 @@ function RenameExamples() {
 
 // --- the keyboard -------------------------------------------------------------------------------------------------------
 
-const LATIN_ROWS: OnScreenKey[][] = [
-  ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"].map((value) => ({ value })),
-  ["a", "s", "d", "f", "g", "h", "j", "k", "l"].map((value) => ({ value })),
-  [{ value: "z" }, { value: "x" }, { value: "c" }, { value: "v" }, { value: "b" }, { value: "n" }, { value: "m" }, { value: "ñ", name: "eñe" }],
-  [{ value: "", kind: "shift", name: "Shift", width: 1.5 }, { value: " ", kind: "space", width: 5 }, { value: "", kind: "backspace", width: 1.5 }],
-];
-
-const LATIN_ROWS_SHIFTED: OnScreenKey[][] = LATIN_ROWS.map((row) =>
+const LATIN_SHIFTED: OnScreenKey[][] = LATIN.map((row) =>
   row.map((key) => (key.kind ? key : { ...key, value: key.value.toUpperCase(), label: key.value.toUpperCase() })),
 );
 
-/** A few Arabic letters, as a host would pass them: the package ships no layout of its own. */
-const ARABIC_ROWS: OnScreenKey[][] = [
-  ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه"].map((value) => ({ value, lang: "ar" })),
-  ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن"].map((value) => ({ value, lang: "ar" })),
-  [
-    { value: "،", name: "Arabic comma", lang: "ar" },
-    { value: " ", kind: "space", width: 4, name: "Space" },
-    { value: "", kind: "backspace", width: 1.5 },
-    { value: "", kind: "enter", width: 1.5, name: "Enter" },
-  ],
-];
+const LAYOUTS = {
+  latin: { name: "Latin keyboard", rows: LATIN },
+  arabic: { name: "Arabic keyboard", rows: ARABIC },
+  devanagari: { name: "Devanagari keyboard", rows: DEVANAGARI },
+  thai: { name: "Thai keyboard", rows: THAI },
+};
 
-function Keyboard({ dir, rows, layout }: { dir: "ltr" | "rtl"; rows: OnScreenKey[][]; layout: string }) {
+function Keyboard({ dir = "ltr", layout }: { dir?: "ltr" | "rtl"; layout: keyof typeof LAYOUTS }) {
   const { open, toggle, inputProps } = useOnScreenKeyboard({ storageKey: `fui-bench-${layout}`, defaultOpen: true });
   const field = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
   const [shifted, setShifted] = useState(false);
-  const shownRows = layout === "latin" && shifted ? LATIN_ROWS_SHIFTED : rows;
   return (
-    <div style={{ ...stack, inlineSize: dir === "rtl" ? "22rem" : "26rem" }} data-testid={`keyboard-${layout}`}>
+    <div style={{ ...stack, flex: "1 1 22rem", maxInlineSize: "26rem" }} data-testid={`keyboard-${layout}`}>
       <div style={{ display: "flex", gap: "var(--fui-space-2)", alignItems: "center" }}>
         <input
-          aria-label={dir === "rtl" ? "Answer" : "Answer"}
+          aria-label="Answer"
           className="fui-input"
           dir={dir}
           onChange={(event) => setValue(event.target.value)}
@@ -417,18 +406,18 @@ function Keyboard({ dir, rows, layout }: { dir: "ltr" | "rtl"; rows: OnScreenKey
           ref={field}
           style={{ flex: 1, minWidth: 0 }}
         />
-        <IconButton label={open ? "Hide the keyboard" : "Show the keyboard"} onClick={toggle} size="touch" variant="secondary">
+        <IconButton label={open ? "Hide the keyboard" : "Show the keyboard"} onClick={toggle} variant="secondary">
           <KeyboardIcon aria-hidden />
         </IconButton>
       </div>
       {open ? (
         <OnScreenKeyboard
           dir={dir}
-          label={layout === "latin" ? "Latin keyboard" : "Arabic keyboard"}
+          label={LAYOUTS[layout].name}
           onKey={(key) => {
             if (key.kind === "shift") setShifted((on) => !on);
           }}
-          rows={shownRows}
+          rows={layout === "latin" && shifted ? LATIN_SHIFTED : LAYOUTS[layout].rows}
           target={field}
         />
       ) : null}
@@ -457,7 +446,7 @@ function Bench() {
             <div style={{ ...surface, background: "var(--card)", ["--fui-dither-bg" as string]: "var(--card)" }}>
               <DitherCanvas cell={3} paint={paintSky} ramp={{ dark: SKY_RAMP, light: SKY_RAMP_LIGHT }} />
             </div>
-            <figcaption style={note}>On a card: the first stop of the ramp is the card's surface.</figcaption>
+            <figcaption style={note}>On a card: the stop named "background" is the card's surface.</figcaption>
           </figure>
         </div>
       </Block>
@@ -498,12 +487,12 @@ function Bench() {
         <RenameExamples />
       </Block>
 
-      <Block title="A keyboard for a script the device lacks" description="The layout is the host's data. One tab stop, the arrow keys move by what is on screen, a press leaves the caret in the field, and backspace repeats while it is held.">
-        <div style={pair}>
-          <Keyboard dir="ltr" layout="latin" rows={LATIN_ROWS} />
-          <Frame dir="rtl" width={420}>
-            <Keyboard dir="rtl" layout="arabic" rows={ARABIC_ROWS} />
-          </Frame>
+      <Block title="A keyboard for a script the device lacks" description="The layout is the host's data, here in four scripts. One tab stop, the arrow keys move by what is on screen, a press leaves the caret in the field, and backspace repeats while it is held.">
+        <div style={{ ...pair, gap: "var(--fui-space-8)" }}>
+          <Keyboard layout="latin" />
+          <Keyboard dir="rtl" layout="arabic" />
+          <Keyboard layout="devanagari" />
+          <Keyboard layout="thai" />
         </div>
       </Block>
     </Page>

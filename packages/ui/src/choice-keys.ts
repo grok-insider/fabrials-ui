@@ -78,11 +78,11 @@ export function hotkeyAllowed(event: KeyLike, { repeat = false }: { repeat?: boo
   return !isTypingTarget(event.target) && !inHotkeysOff(event.target);
 }
 
-/** What an option shows in its keycap: "A" to "Z", or its number in the reader's digits. Empty when there is none to show. */
-export function choiceMarker(index: number, markers: ChoiceMarkers, locale?: Intl.LocalesArgument): string {
+/** What stands before an option: "A" to "Z", or its number in the reader's digits. Empty when there is none to show. */
+export function choiceMarker(index: number, markers: ChoiceMarkers, locale: Intl.LocalesArgument): string {
   if (!Number.isInteger(index) || index < 0) return "";
   if (markers === "letters") return index < 26 ? String.fromCharCode(65 + index) : "";
-  if (markers === "numbers") return locale === undefined ? String(index + 1) : numberFormat(locale, { useGrouping: false }).format(index + 1);
+  if (markers === "numbers") return numberFormat(locale, { useGrouping: false }).format(index + 1);
   return "";
 }
 

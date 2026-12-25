@@ -1,9 +1,22 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import { Button } from "./button";
 import { hotkeyAllowed, outsideDialog, ratingKey } from "./choice-keys";
 import { Kbd } from "./kbd";
-import { assignRef, classes } from "./shared";
+import { useLabels } from "./labels";
+import { classes } from "./shared";
+import { StatusDot } from "./status-dot";
+import { useOwnRef } from "./use-own-ref";
+
+export type RevealCardLabels = {
+  /** The words of the button that shows the answer. */
+  reveal: ReactNode;
+  /** The name of the Space key, printed beside them. */
+  key: string;
+};
+
+const LABELS: RevealCardLabels = { reveal: "Show answer", key: "Space" };
 
 export type RevealCardProps = Omit<ComponentProps<"article">, "children"> & {
   /** The question side: always shown. */
@@ -17,7 +30,7 @@ export type RevealCardProps = Omit<ComponentProps<"article">, "children"> & {
   onRevealedChange?: (revealed: boolean) => void;
   /** Names the card for a screen reader when focus lands on it ("Card 3 of 20"). */
   label?: string;
-  /** The words of the reveal button. */
+  /** The words of the reveal button. A `LabelsProvider` sets them for every card (scope `revealCard`). */
   revealLabel?: ReactNode;
   /** The key printed beside them. */
   revealKeyLabel?: string;
@@ -30,9 +43,9 @@ export type RevealCardProps = Omit<ComponentProps<"article">, "children"> & {
 };
 
 /**
- * A card with a question and an answer the reader asks for. Nothing flips: the answer rises in under the question, so both
- * stay readable and nothing is hidden from a screen reader by a transform. After a reveal made on the card, focus moves to the
- * card itself (the button that had it is gone); call `focus()` on its ref to bring focus back when the next card comes up.
+ * A card with a question and an answer the reader asks for. The answer comes in under the question, so both stay readable. After
+ * a reveal made on the card, focus moves to the card itself (the button that had it is gone); call `focus()` on its ref to bring
+ * focus back when the next card comes up.
  */
 export function RevealCard({
   className,
@@ -43,15 +56,17 @@ export function RevealCard({
   defaultRevealed = false,
   onRevealedChange,
   label,
-  revealLabel = "Show answer",
-  revealKeyLabel = "Space",
+  revealLabel,
+  revealKeyLabel,
   shortcuts = true,
   ref,
   ...props
 }: RevealCardProps) {
+  const words = useLabels("revealCard", LABELS);
   const [inner, setInner] = useState(defaultRevealed);
   const revealed = controlled ?? inner;
-  const card = useRef<HTMLElement | null>(null);
+  const [fades, setFades] = useState(false);
+  const [card, attach] = useOwnRef(ref);
   const button = useRef<HTMLButtonElement | null>(null);
   const focusCard = useRef(false);
   const held = useRef(false);
@@ -60,9 +75,11 @@ export function RevealCard({
     latest.current = { revealed, onRevealedChange };
   });
 
-  const reveal = () => {
+  /** The answer fades in after a press of a pointer; what a key asks for is there at once. */
+  const reveal = (byPointer: boolean) => {
     if (latest.current.revealed) return;
     focusCard.current = true;
+    setFades(byPointer);
     setInner(true);
     latest.current.onRevealedChange?.(true);
   };
@@ -71,12 +88,12 @@ export function RevealCard({
     if (!revealed || !focusCard.current) return;
     focusCard.current = false;
     card.current?.focus({ preventScroll: true });
-  }, [revealed]);
+  }, [revealed, card]);
 
   useEffect(() => {
     if (!shortcuts) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== " " || !hotkeyAllowed(event, { repeat: true })) return;
+      if (event.key !== " " || !hotkeyAllowed(event, { repeat: true }) || outsideDialog(event.target, card.current)) return;
       const target = event.target instanceof Element ? event.target : null;
       // Space belongs to whatever else has the focus (a link, another button): here it is the card's only from the card,
       // its own button, or the page itself.
@@ -90,7 +107,7 @@ export function RevealCard({
       event.preventDefault();
       if (event.repeat) return;
       held.current = true;
-      reveal();
+      reveal(false);
     };
     const onKeyUp = (event: KeyboardEvent) => {
       if (event.key === " ") held.current = false;
@@ -101,7 +118,7 @@ export function RevealCard({
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, [shortcuts]);
+  }, [shortcuts, card]);
 
   return (
     <article
@@ -110,37 +127,37 @@ export function RevealCard({
       {...props}
       data-slot="reveal-card"
       data-revealed={revealed ? "" : undefined}
-      className={classes("fui-reveal-card", className)}
-      ref={(node) => {
-        card.current = node;
-        return assignRef(ref, node);
-      }}
+      className={classes("fui-card fui-reveal-card", className)}
+      ref={attach}
     >
       <div className="fui-reveal-card-front">{front}</div>
       <div aria-live="polite" className="fui-reveal-card-back">
-        {revealed ? <div className="fui-reveal-card-answer fui-rise">{back}</div> : null}
+        {revealed ? (
+          <div className="fui-reveal-card-answer" data-fui-reveal={fades ? "in" : undefined}>
+            {back}
+          </div>
+        ) : null}
       </div>
       {revealed ? (
         children != null ? (
           <div className="fui-reveal-card-after">{children}</div>
         ) : null
       ) : (
-        <button
+        <Button
           aria-keyshortcuts={shortcuts ? "Space" : undefined}
-          className="fui-button fui-reveal-card-show"
-          data-slot="button"
-          data-variant="outline"
-          onClick={reveal}
+          className="fui-reveal-card-show"
+          onClick={(event) => reveal(event.detail > 0)}
           ref={button}
-          type="button"
+          size="lg"
+          variant="secondary"
         >
-          <span>{revealLabel}</span>
+          <span>{revealLabel ?? words.reveal}</span>
           {shortcuts ? (
             <Kbd aria-hidden="true" className="fui-reveal-card-key">
-              {revealKeyLabel}
+              {revealKeyLabel ?? words.key}
             </Kbd>
           ) : null}
-        </button>
+        </Button>
       )}
     </article>
   );
@@ -151,7 +168,7 @@ export type RatingOption<Value extends string = string> = {
   label: ReactNode;
   /** A second line: what the rating means ("In 4 days"). Dropped where the bar is narrow. */
   hint?: ReactNode;
-  /** Colours the label's ink; the label still says the rating. */
+  /** The square before the word: how the card went, at a glance. The word still says the rating. */
   tone?: "neutral" | "success" | "warning" | "danger";
   /** The key that gives this rating. Default: its place, 1 to 9. An empty string gives it no key. */
   shortcut?: string;
@@ -176,7 +193,7 @@ export type RatingBarProps<Value extends string = string> = Omit<ComponentProps<
   resetKey?: unknown;
 };
 
-/** The ratings under a revealed card: each a button with its key, its word and what it means. */
+/** The ratings under a revealed card: each a button with its word, its key and what it means. */
 export function RatingBar<Value extends string = string>({
   className,
   options,
@@ -187,10 +204,11 @@ export function RatingBar<Value extends string = string>({
   shortcuts = true,
   once = true,
   resetKey,
+  ref,
   ...props
 }: RatingBarProps<Value>) {
   const id = useId();
-  const root = useRef<HTMLDivElement | null>(null);
+  const [root, attach] = useOwnRef(ref);
   const rated = useRef(false);
   const blocked = disabled || pending;
   const latest = useRef({ options, onRate, blocked, once });
@@ -220,17 +238,18 @@ export function RatingBar<Value extends string = string>({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [shortcuts]);
+  }, [shortcuts, root]);
 
   return (
     <div
+      aria-busy={pending || undefined}
       aria-labelledby={label != null ? `${id}-label` : undefined}
       role="group"
       {...props}
       data-slot="rating-bar"
       data-pending={pending ? "" : undefined}
       className={classes("fui-rating-bar", className)}
-      ref={root}
+      ref={attach}
     >
       {label != null ? (
         <p className="fui-rating-bar-label" id={`${id}-label`}>
@@ -241,23 +260,27 @@ export function RatingBar<Value extends string = string>({
         {options.map((option, index) => {
           const key = ratingKey(index, option.shortcut);
           return (
-            <button
-              aria-disabled={blocked || undefined}
+            <Button
               aria-keyshortcuts={shortcuts && key ? key.toUpperCase() : undefined}
               className="fui-rating"
-              data-tone={option.tone && option.tone !== "neutral" ? option.tone : undefined}
+              data-loading={pending || undefined}
+              disabled={blocked}
+              focusableWhenDisabled
               key={option.value}
               onClick={() => rate(option.value)}
-              type="button"
+              size="lg"
+              variant="secondary"
             >
+              <span className="fui-rating-label">
+                {option.tone && option.tone !== "neutral" ? <StatusDot label={option.label} tone={option.tone} /> : option.label}
+              </span>
               {shortcuts && key ? (
-                <Kbd aria-hidden="true" className="fui-rating-key">
+                <span aria-hidden="true" className="fui-rating-key">
                   {key.toUpperCase()}
-                </Kbd>
+                </span>
               ) : null}
-              <span className="fui-rating-label">{option.label}</span>
               {option.hint != null ? <span className="fui-rating-hint">{option.hint}</span> : null}
-            </button>
+            </Button>
           );
         })}
       </div>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pencil, RotateCcw } from "lucide-react";
 import { ChatMessage, CopyMessageAction, MessageAction, MessageActions, MessageTimestamp } from "@fabrials/ai-ui";
+import { useMediaQuery } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 import { ReplayButton } from "./replay";
 
@@ -28,24 +29,52 @@ function useStream(text: string, run: number) {
   return { shown, done: shown.length === text.length };
 }
 
-function Answer() {
+/** The words of `text`, each new one fading in as Streamdown does it with the numbers of the recipe below. */
+function FadingWords({ text }: { text: string }) {
+  const last = useRef(0);
+  const arrive = useCallback((word: HTMLElement | null) => {
+    if (!word) return;
+    const now = performance.now();
+    last.current = Math.min(Math.max(now, last.current + 24), now + 220);
+    word.animate([{ opacity: 0 }, { opacity: 1 }], { delay: last.current - now, duration: 130, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
+  }, []);
+  return text.match(/\S+\s*/g)?.map((word, index) => (
+    <span key={index} ref={arrive}>
+      {word}
+    </span>
+  ));
+}
+
+function Answer({ fading = false }: { fading?: boolean }) {
   const [run, setRun] = useState(0);
   const { shown, done } = useStream(ANSWER, run);
+  const still = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const fades = fading && !still;
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-5)", width: "min(100%, 36rem)" }}>
       <ChatMessage from="user">How should a product import the shared styles?</ChatMessage>
-      <ChatMessage from="assistant" streaming={!done}>
+      <ChatMessage caret={!fades} from="assistant" streaming={!done}>
         <div className="fui-markdown" style={{ display: "grid" }}>
           <p aria-hidden="true" style={{ gridArea: "1 / 1", visibility: "hidden" }}>
             {ANSWER}
           </p>
-          <p style={{ gridArea: "1 / 1" }}>{shown}</p>
+          <p style={{ gridArea: "1 / 1" }}>{fades ? <FadingWords key={run} text={shown} /> : shown}</p>
         </div>
       </ChatMessage>
       <div>
         <ReplayButton label="Ask again" onClick={() => setRun((value) => value + 1)} />
       </div>
     </div>
+  );
+}
+
+function RetryKey({ label }: { label: string }) {
+  return (
+    <MessageActions>
+      <MessageAction label={label}>
+        <RotateCcw aria-hidden="true" />
+      </MessageAction>
+    </MessageActions>
   );
 }
 
@@ -76,10 +105,45 @@ export function Turn({
 }`,
   examples: [
     {
+      id: "words",
+      title: "How words arrive",
+      description:
+        "Words that are already there never move, a new one fades in over 130 ms, and none waits more than 220 ms, however fast the model writes. Streamdown does it with these numbers from its version 2.6.0, the first with `maxBacklogMs`. The fade shows by itself where the answer is, so it goes without the caret. For somebody who asked for less motion Streamdown fades all the same: leave the fade out for them, and the caret comes back.",
+      code: `import { Streamdown } from "streamdown";
+import { ChatMessage } from "@fabrials/ai-ui";
+import { useMediaQuery } from "@fabrials/ui";
+import "streamdown/styles.css";
+
+const WORDS = {
+  animation: "fadeIn",
+  duration: 130,
+  stagger: 24,
+  maxBacklogMs: 220,
+  easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+} as const;
+
+export function Answer({ text, done }: { text: string; done: boolean }) {
+  const still = useMediaQuery("(prefers-reduced-motion: reduce)");
+  return (
+    <ChatMessage caret={still} from="assistant" streaming={!done}>
+      <Streamdown
+        animated={still ? false : WORDS}
+        className="fui-markdown"
+        isAnimating={!done}
+      >
+        {text}
+      </Streamdown>
+    </ChatMessage>
+  );
+}`,
+      render: () => <Answer fading />,
+      align: "start",
+    },
+    {
       id: "streaming",
       title: "While the answer arrives",
       description:
-        "`streaming` puts a block caret of the working light at the end of the text: solid while words arrive, blinking when the stream waits, still under reduced motion. The message is `aria-busy` until it ends, so a screen reader reads the answer once, whole. Turn it off when the stream ends.",
+        "Without a fade, `streaming` puts a caret of the working light after the last word: solid while words arrive, blinking when none has for a while, still under reduced motion. The message is `aria-busy` until it ends, so a screen reader reads the answer once, whole. Turn it off when the stream ends.",
       code: `<ChatMessage from="assistant" streaming={!done}>
   <Markdown>{answer}</Markdown>
 </ChatMessage>`,
@@ -97,7 +161,7 @@ export function Turn({
       id: "actions",
       title: "A turn and its actions",
       description:
-        "`actions` takes `MessageActions`: copy, edit and retry keys and the time. They show on hover and focus; `pinActions` keeps them visible, for the latest answer. User turns sit in a bubble.",
+        "`actions` takes `MessageActions`: copy, edit and retry keys and the time. They come with a pointer over the message or the focus on one of them, and a touch screen always shows them; `pinActions` keeps them in view, for the last answer.",
       code: `<ChatMessage
   from="user"
   actions={
@@ -152,6 +216,37 @@ export function Turn({
           >
             <div className="fui-markdown">
               <p>{ANSWER}</p>
+            </div>
+          </ChatMessage>
+        </div>
+      ),
+      align: "start",
+    },
+    {
+      id: "failed",
+      title: "What went wrong",
+      description:
+        "`error` is a line in ink under the message, beside the mark of a failure, and it is read out when it appears. Say what happened and leave the way out to a key: the draft or the half answer stays where it is.",
+      code: `<ChatMessage
+  from="user"
+  error="Not sent: the connection was lost."
+  pinActions
+  actions={
+    <MessageActions>
+      <MessageAction label="Send again" onClick={sendAgain}><RotateCcw /></MessageAction>
+    </MessageActions>
+  }
+>
+  {question}
+</ChatMessage>`,
+      render: () => (
+        <div style={{ display: "grid", gap: "var(--fui-space-6)", width: "min(100%, 34rem)" }}>
+          <ChatMessage actions={<RetryKey label="Send again" />} error="Not sent: the connection was lost." from="user" pinActions>
+            And where does the Tailwind bridge go?
+          </ChatMessage>
+          <ChatMessage actions={<RetryKey label="Try again" />} error="The answer stopped: the model took too long to reply." from="assistant" pinActions>
+            <div className="fui-markdown">
+              <p>The bridge goes after the styles, because it reads the tokens they</p>
             </div>
           </ChatMessage>
         </div>

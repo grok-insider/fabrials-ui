@@ -347,7 +347,6 @@ Screens that ask something, walk through it or make a sound. The host supplies t
 | `CodeTabs` | Several versions of one sample (`items` with `value` and `label`) |
 | `PackageInstall` | One command for npm, pnpm, yarn and bun; the choice is shared by the page. `command` without the runner, `kind="install"` for a package |
 | `Files`, `Folder`, `File` | A file tree; `note`, `highlighted`, `defaultOpen` |
-| `RepoInfo` | A GitHub repository link with stars and forks the host fetched |
 | `highlightCode`, `packageCommand` | The pure helpers behind them (server-safe). The highlighter reads TS/JS/JSX, JSON, shell, CSS, HTML, Python, Rust, Go, SQL, YAML, TOML and diffs |
 | `LanguageIcon` (`language`), `languageMark` | A language's logo in its own colour, as CodePanel, CodeTabs and CodeBlock show it before the name; decorative, so the name or file always goes beside it. A plain glyph for SQL, JSON and languages without a shareable logo |
 

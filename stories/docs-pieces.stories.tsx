@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CodePanel, CodeTabs, File, Files, Folder, LanguageIcon, PackageInstall, PageHeader, RepoInfo, SectionHeader } from "@fabrials/ui";
+import { Card, CodePanel, CodeTabs, LanguageIcon, PackageInstall, PageHeader, SectionHeader, Snippet } from "@fabrials/ui";
 
 const meta = {
   title: "Tests/Docs pieces",
@@ -18,7 +18,7 @@ export default function Page() {
 function Pieces() {
   return (
     <main className="catalogue">
-      <PageHeader title="Docs pieces" description="Code, commands, file trees and repositories, for documentation and developer tools." />
+      <PageHeader title="Docs pieces" description="Code and commands, for documentation and developer tools." />
       <section className="catalogue-stack" aria-labelledby="docs-code">
         <SectionHeader title={<span id="docs-code">Code panel</span>} />
         <CodePanel title="app/page.tsx" language="tsx" code={page} highlightLines={[4]} highlightWords={["label"]} lineNumbers />
@@ -36,6 +36,24 @@ function Pieces() {
           ]}
         />
         <PackageInstall command="shadcn@latest add @fabrials/button" persistKey={null} />
+        <CodePanel bare code={'export const endpoint = "https://api.example.test/v1/mailboxes/north/headers?since=2026-11-01&fields=subject,from,date&limit=200";'} language="ts" />
+        <Snippet label="Install and check">{"# Linux and macOS\ncurl -fsSL https://fabrials.example/install/spanreed.sh | sh\nspanreed doctor --verbose"}</Snippet>
+        <Card data-testid="on-a-card">
+          <Snippet label="Base URL" prompt={false}>
+            http://127.0.0.1:8787/v1
+          </Snippet>
+        </Card>
+      </section>
+      <section aria-label="Right to left" className="catalogue-stack" dir="rtl">
+        <CodePanel title="مزامنة البريد" language="ts" code={"const old = await fetch(url);\nconst next = await withRetry(() => fetch(url));"} removedLines={[1]} addedLines={[2]} lineNumbers />
+        <CodeTabs
+          label="الأمثلة"
+          items={[
+            { value: "py", label: "بايثون", language: "py", code: "headers = fetch_headers(mailbox_id)" },
+            { value: "go", label: "جو", language: "go", code: "headers, err := FetchHeaders(mailboxID)" },
+          ]}
+        />
+        <Snippet label="التثبيت">bun add @fabrials/ui</Snippet>
       </section>
       <section className="catalogue-stack" aria-labelledby="docs-marks">
         <SectionHeader title={<span id="docs-marks">Language marks</span>} />
@@ -62,24 +80,6 @@ function Pieces() {
             { value: "go", label: "Go", language: "go", code: "headers, err := FetchHeaders(mailboxID)" },
           ]}
         />
-      </section>
-      <section className="catalogue-stack" aria-labelledby="docs-files">
-        <SectionHeader title={<span id="docs-files">Files and repositories</span>} />
-        <div className="catalogue-row" style={{ alignItems: "flex-start" }}>
-          <Files style={{ minWidth: "18rem" }}>
-            <Folder name="components" defaultOpen>
-              <Folder name="ui" defaultOpen>
-                <File name="button.tsx" note="shim" highlighted />
-              </Folder>
-              <Folder name="webmcp">
-                <File name="mcp-dashboard.tsx" />
-              </Folder>
-            </Folder>
-            <File name="components.json" />
-          </Files>
-          <RepoInfo owner="grok-insider" repo="fabrials-ui" stars={1284} forks={37} />
-          <RepoInfo owner="example" repo="instrument-kit" description="Gauges and readouts for dashboards." stars={19400} />
-        </div>
       </section>
     </main>
   );

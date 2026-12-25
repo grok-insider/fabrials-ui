@@ -129,9 +129,9 @@ export const Display: Story = {
           </div>
         </Frame>
       </Block>
-      <Block title="Code lines" description="The highlighter without a panel: a marked line, an added line and a boxed word.">
+      <Block title="Code lines" description="The highlighter without a panel: a marked line, an added line and a marked name.">
         <Frame width={520}>
-          <pre aria-label="A snippet of TypeScript" className="fui-code" style={{ margin: 0, overflow: "auto" }} tabIndex={0}>
+          <pre aria-label="A snippet of TypeScript" className="fui-code-panel-body" tabIndex={0}>
             <CodeLines addedLines={[2]} code={code} highlightLines={[3]} highlightWords={["seen"]} language="ts" />
           </pre>
         </Frame>
@@ -568,7 +568,7 @@ export const SourceParts: Story = {
               <SourceFavicon url="https://docs.example.org/guides/cascade-layers" />
               <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>Favicon, with no resolver to draw from</span>
             </div>
-            <LinkPreviewCard label="Cascade layers in practice" meta="Source 1 · docs.example.org" url="https://docs.example.org/guides/cascade-layers" />
+            <LinkPreviewCard label="Cascade layers in practice" meta="Source 1" url="https://docs.example.org/guides/cascade-layers" />
             <p style={{ margin: 0 }}>
               The guide is at{" "}
               <LinkWithPreview faviconUrl={() => null} href="https://docs.example.org/guides/cascade-layers">
@@ -584,7 +584,7 @@ export const SourceParts: Story = {
           <DirectionProvider direction="rtl">
             <div style={{ display: "grid", gap: "var(--fui-space-1)" }}>
               <SourceCard faviconUrl={() => null} number={1} title="طبقات التتالي عمليًا" url="https://docs.example.org/guides/cascade-layers" />
-              <LinkPreviewCard label="طبقات التتالي عمليًا" meta="المصدر ١ · docs.example.org" url="https://docs.example.org/guides/cascade-layers" />
+              <LinkPreviewCard label="طبقات التتالي عمليًا" meta="المصدر ١" url="https://docs.example.org/guides/cascade-layers" />
             </div>
           </DirectionProvider>
         </Frame>

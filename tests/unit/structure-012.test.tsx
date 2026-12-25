@@ -46,13 +46,13 @@ test("CopyStatus is always in the page, hidden, and only says something once a c
   );
   // With a class for the failure the region is shown, not hidden: the words have to be read as well as heard.
   assert.equal(
-    html(<CopyStatus failedClassName="fui-code-panel-status" labels={labels} status="failed" />),
-    '<span role="status" data-state="failed" class="fui-code-panel-status">Copy by hand: select the text</span>',
+    html(<CopyStatus failedClassName="fui-copy-key-failure" labels={labels} status="failed" />),
+    '<span role="status" data-state="failed" class="fui-copy-key-failure">Copy by hand: select the text</span>',
   );
   // A caller that gives no words for a failure says nothing, and stays hidden.
   assert.equal(html(<CopyStatus labels={{ copied: "Copied" }} status="failed" />), '<span role="status" data-state="failed" class="fui-sr-only"></span>');
   assert.match(html(<CopyStatus className="beside" labels={labels} status="copied" />), /class="fui-sr-only beside"/);
-  // The form a key inside a button carries: a plain live region, so a panel keeps the one named region it has always had.
+  // The form that stands beside a key: a plain live region, so a panel keeps its one named region.
   assert.equal(html(<CopyStatus labels={labels} live="polite" status="idle" />), '<span aria-live="polite" class="fui-sr-only"></span>');
   assert.equal(
     html(<CopyStatus labels={labels} live="polite" status="copied" />),
