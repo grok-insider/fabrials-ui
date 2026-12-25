@@ -27,8 +27,11 @@ export const monthIndex = (date: Date) => date.getFullYear() * 12 + date.getMont
 export const compareDays = (a: Date, b: Date) => startOfDay(a).getTime() - startOfDay(b).getTime();
 export const isSameDay = (a?: Date | null, b?: Date | null) => !!a && !!b && compareDays(a, b) === 0;
 /** Between two ends, both of them included. */
-export const isInRange = (date: Date, range: DateRange | undefined) =>
-  !!range?.from && !!range.to && compareDays(date, range.from) >= 0 && compareDays(date, range.to) <= 0;
+export const isInRange = (date: Date, { from, to }: DateRange) => !!from && !!to && compareDays(date, from) >= 0 && compareDays(date, to) <= 0;
+
+/** The date, or nothing when it is not one: `new Date("")`, of a field without a value. */
+export const realDate = (date: Date | null | undefined) => (date && !Number.isNaN(date.getTime()) ? date : undefined);
+export const realRange = (range: DateRange | null | undefined): DateRange => ({ from: realDate(range?.from), to: realDate(range?.to) });
 
 /** A local calendar day as `yyyy-mm-dd` (what a form posts). */
 export function toISODate(date: Date) {

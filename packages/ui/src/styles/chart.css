@@ -9,6 +9,7 @@
   .fui-chart-frame {
     position: relative;
     min-width: 0;
+    border-radius: var(--fui-radius-plate);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
     touch-action: pan-y pinch-zoom;
@@ -44,15 +45,25 @@
     flex-wrap: wrap;
     column-gap: var(--fui-space-1);
     margin-inline-start: calc(-1 * var(--fui-space-1-5));
+    overflow-wrap: anywhere;
   }
   .fui-chart-legend-item {
     display: inline-flex;
   }
+  /* A name without room for it goes on in another line, and its key stays on the first one. */
+  .fui-chart-legend-static,
+  .fui-chart-legend-toggle,
+  .fui-chart-tip-name {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--fui-space-1-5);
+  }
+  :is(.fui-chart-legend-item, .fui-chart-tip) .fui-chart-swatch {
+    margin-block-start: calc((1lh - 0.625rem) / 2);
+  }
   .fui-chart-legend-static,
   .fui-chart-legend-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--fui-space-1-5);
+    align-content: center;
     min-block-size: 2rem;
     padding: 0 var(--fui-space-1-5);
     border: 0;
@@ -89,7 +100,7 @@
     stroke-linecap: round;
   }
   /* The tip stands beside the crosshair, on the side with more room. Where that is not enough what is before it gives way, so the
-     tip never leaves the plot. */
+     tip never leaves the plot by a side. */
   .fui-chart-tips {
     position: absolute;
     inset: 0;
@@ -107,6 +118,7 @@
   }
   .fui-chart-tip {
     display: grid;
+    flex: none;
     gap: var(--fui-space-2);
     min-width: 8rem;
     max-width: 100%;
@@ -120,6 +132,7 @@
     font-family: var(--fui-font-sans);
     font-size: var(--fui-text-xs);
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
   .fui-chart-tip p {
     margin: 0;
@@ -134,34 +147,21 @@
     padding: 0;
     list-style: none;
   }
-  .fui-chart-tip-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--fui-space-4);
-  }
-  .fui-chart-tip-name {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-1-5);
-    min-width: 0;
+  /* The number has the room it asks for and the name what is left. */
+  .fui-chart-tip-row,
+  .fui-chart-tip-total {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--fui-space-4);
   }
   .fui-chart-tip-name,
   .fui-chart-tip-none {
     color: var(--muted-foreground);
   }
-  .fui-chart-tip-name > span:last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   .fui-chart-tip-value {
     font-weight: var(--fui-weight-medium);
   }
   .fui-chart-tip-total {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--fui-space-4);
     padding-top: var(--fui-space-2);
     border-top: 1px solid var(--border);
     font-weight: var(--fui-weight-semibold);
