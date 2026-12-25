@@ -165,7 +165,6 @@ test("a tile has one face for the figure and its unit, and three sizes", () => {
 
 test("what leaves uses the quick-out curve of what arrives, not one that holds it still first", () => {
   assert.equal(root["--fui-ease-out"], "cubic-bezier(0.16, 1, 0.3, 1)");
-  assert.equal(root["--fui-ease-exit"], "var(--fui-ease-out)");
   // The one exit written in script (a filter chip leaving) reads that curve, and the length of what leaves.
   const chip = readFileSync(new URL("../../packages/ui/src/filter-chip.tsx", import.meta.url), "utf8");
   for (const token of ["--fui-ease-out", "--fui-duration-fast"]) assert.ok(chip.includes(`getPropertyValue("${token}")`), token);

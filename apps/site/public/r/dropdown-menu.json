@@ -3,7 +3,7 @@
   "name": "dropdown-menu",
   "type": "registry:ui",
   "title": "Dropdown menu",
-  "description": "shadcn's dropdown-menu, backed by @fabrials/ui. A small list of actions for one record.",
+  "description": "shadcn's dropdown-menu, backed by @fabrials/ui. The actions and settings of one thing, behind a button.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
     "@fabrials/ui@^0.13.0"
