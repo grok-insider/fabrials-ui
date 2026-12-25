@@ -37,6 +37,23 @@ test("each plate is as wide as its words, 8 px from the next, the newest nearest
   }
 });
 
+test("keys that do not fit beside the title go under it, where the words start, and never take its room", async ({ page }) => {
+  for (const [width, text] of [[1440, 100], [390, 100], [390, 200]] as const) {
+    await open(page, "behaviour", width);
+    await page.addStyleTag({ content: `:root { font-size: ${text}% }` });
+    await press(page, "Archive");
+    const said = notice(page, "Conversation archived");
+    const [plate, title, words, keys] = await Promise.all([said, said.locator(".fui-toast-title"), said.locator(".fui-toast-title > span"), said.locator(".fui-toast-keys")].map(box));
+    if (width === 1440) expect(keys.middle).toBe(title.middle);
+    else {
+      expect(keys.left, `${text}%`).toBe(title.left);
+      expect(keys.top).toBeGreaterThanOrEqual(title.bottom);
+    }
+    expect(words.height, "the title is on one line, or on two when the text is twice as large").toBeLessThanOrEqual((text / 100) ** 2 * 20);
+    expect(keys.right).toBeLessThanOrEqual(plate.right);
+  }
+});
+
 test("in a right-to-left page they stand at the other side, with the key at the end of the line", async ({ page }) => {
   await open(page, "notices-rtl");
   const plate = await box(notice(page, "Reset used"));

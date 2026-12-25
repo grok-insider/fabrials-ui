@@ -174,20 +174,22 @@ function Notices({ position = "bottom-right", closeButton = false, labels: own, 
           >
             <Toast.Content className="fui-toast-content" data-described={notice.description != null || undefined}>
               <Swapped className="fui-toast-glyph">{notice.type ? GLYPHS[notice.type as ToastType] : null}</Swapped>
-              <Toast.Title className="fui-toast-title" render={<p />}>
-                <Swapped>{notice.title}</Swapped>
-              </Toast.Title>
-              {notice.description != null ? (
-                <Toast.Description className="fui-toast-description">
-                  <Swapped>{notice.description}</Swapped>
-                </Toast.Description>
-              ) : null}
-              {action || cancel ? (
-                <div className="fui-toast-keys">
-                  {action ? <Button data-hit="y" onClick={press(action)} size="sm" type="button" variant="secondary">{action.label}</Button> : null}
-                  {cancel ? <Button data-hit="y" onClick={press(cancel)} size="sm" type="button" variant="ghost">{cancel.label}</Button> : null}
-                </div>
-              ) : null}
+              <div className="fui-toast-line">
+                <Toast.Title className="fui-toast-title" render={<p />}>
+                  <Swapped>{notice.title}</Swapped>
+                </Toast.Title>
+                {notice.description != null ? (
+                  <Toast.Description className="fui-toast-description">
+                    <Swapped>{notice.description}</Swapped>
+                  </Toast.Description>
+                ) : null}
+                {action || cancel ? (
+                  <div className="fui-toast-keys">
+                    {action ? <Button data-hit="y" onClick={press(action)} size="sm" type="button" variant="secondary">{action.label}</Button> : null}
+                    {cancel ? <Button data-hit="y" onClick={press(cancel)} size="sm" type="button" variant="ghost">{cancel.label}</Button> : null}
+                  </div>
+                ) : null}
+              </div>
               {closeButton || (time === Infinity && notice.type !== "loading" && !cancel) ? (
                 <Button
                   aria-label={labels.close}

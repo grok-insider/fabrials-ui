@@ -467,16 +467,24 @@
     }
   }
   /* The glyph, the title and the keys stand on one line of 32 px, on every pointer: a finger gets its 44 from data-hit, which is
-     the height of the plate. With a description the keys go under it, where the words start. */
+     the height of the plate. Keys that do not fit beside the title, and those of a notice with a description, go under the words,
+     where these start. */
   .fui-toast-content {
     display: grid;
-    grid-template: "glyph title keys close" / auto minmax(0, 1fr) auto auto;
+    grid-template: "glyph title close" "glyph words words" "glyph keys keys" / auto minmax(0, 1fr) auto;
     align-items: start;
     padding: 0.3125rem;
     padding-inline-start: var(--fui-space-3);
   }
-  .fui-toast-content[data-described] {
-    grid-template: "glyph title close" "glyph words words" "glyph keys keys" / auto minmax(0, 1fr) auto;
+  .fui-toast-line {
+    grid-area: title;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    column-gap: 0.3125rem;
+  }
+  .fui-toast-content[data-described] > .fui-toast-line {
+    display: contents;
   }
   .fui-toast-glyph {
     grid-area: glyph;
@@ -501,6 +509,7 @@
   }
   .fui-toast-title {
     grid-area: title;
+    flex: 1 1 auto;
     font-weight: var(--fui-weight-medium);
   }
   .fui-toast-description {
@@ -511,21 +520,16 @@
   .fui-toast-keys {
     grid-area: keys;
     display: flex;
-    gap: var(--fui-space-1);
-    margin-inline-start: 0.3125rem;
-  }
-  .fui-toast-content[data-described] > .fui-toast-keys {
     flex-wrap: wrap;
+    gap: var(--fui-space-1);
+  }
+  .fui-toast-content[data-described] .fui-toast-keys {
     margin-block: var(--fui-space-0-5) 0.4375rem;
-    margin-inline-start: 0;
   }
   .fui-toast-close {
     grid-area: close;
     margin-inline-start: var(--fui-space-1);
     color: var(--muted-foreground);
-  }
-  .fui-toast-content[data-described] > .fui-toast-close {
-    margin-block-end: calc(-1 * var(--fui-space-2));
   }
   @media (forced-colors: active) {
     /* An svg with a colour of its own is not repainted: the glyph of a tone takes that of the words beside it. */
