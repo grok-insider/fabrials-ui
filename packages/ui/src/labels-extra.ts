@@ -3,6 +3,7 @@
 import type { AlertLabels } from "./alert";
 import type { CountLabels } from "./count";
 import type { ColorRampLabels } from "./chart";
+import type { DialogLabels } from "./dialog";
 import type { FieldLabels } from "./field-parts";
 
 declare module "@fabrials/ui" {
@@ -10,6 +11,7 @@ declare module "@fabrials/ui" {
     alert?: Partial<AlertLabels>;
     colorRamp?: Partial<ColorRampLabels>;
     count?: Partial<CountLabels>;
+    dialog?: Partial<DialogLabels>;
     field?: Partial<FieldLabels>;
   }
 }

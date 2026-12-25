@@ -1,5 +1,39 @@
-/* Popover, Tooltip, HoverCard and StatusPopover. */
+/* Popover, Tooltip, HoverCard and StatusPopover, and how everything that comes over the page arrives and leaves. */
 @layer components {
+  /* It fades and comes 4 px from the side it belongs to, and leaves faster than it came. A tooltip, passed over more often than
+     anything, takes the short length both ways, and so does a veil. What a key opened is there at once, as is the tooltip after the
+     first one of a toolbar: Base UI marks both data-instant. Under reduced motion the fade is all there is, in the same lengths. */
+  :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop) {
+    transition: opacity var(--fui-duration-fade) var(--fui-ease-out);
+  }
+  .fui-tooltip,
+  .fui-backdrop,
+  :is(.fui-menu, .fui-popover, .fui-dialog)[data-ending-style] {
+    transition-duration: var(--fui-duration-fade-exit);
+  }
+  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant] {
+    transition-duration: 0ms;
+  }
+  :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop, .fui-nav-menu-popup):is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog) {
+      transition-property: opacity, transform, translate;
+    }
+    :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="bottom"]:is([data-starting-style], [data-ending-style]) {
+      translate: 0 -4px;
+    }
+    :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="top"]:is([data-starting-style], [data-ending-style]) {
+      translate: 0 4px;
+    }
+    :is(.fui-menu, .fui-popover, .fui-tooltip):is([data-side="right"], [data-side="inline-end"]:dir(ltr), [data-side="inline-start"]:dir(rtl)):is([data-starting-style], [data-ending-style]) {
+      translate: -4px 0;
+    }
+    :is(.fui-menu, .fui-popover, .fui-tooltip):is([data-side="left"], [data-side="inline-start"]:dir(ltr), [data-side="inline-end"]:dir(rtl)):is([data-starting-style], [data-ending-style]) {
+      translate: 4px 0;
+    }
+  }
   .fui-positioner {
     z-index: var(--fui-z-popover);
     outline: none;
@@ -24,10 +58,6 @@
     box-shadow: var(--fui-overlay-shadow);
     backdrop-filter: var(--fui-overlay-filter);
     outline: none;
-    transform-origin: var(--transform-origin);
-    transition:
-      opacity var(--fui-duration) var(--fui-ease),
-      transform var(--fui-duration) var(--fui-ease);
     /* Never taller than the room its positioner measured (Base UI's --available-height); the rest scrolls inside. With
        no positioner the variable is missing and there is no limit. */
     max-block-size: var(--available-height);
@@ -56,11 +86,6 @@
   }
   .fui-popover.fui-status-popover-content {
     width: min(20rem, calc(100vw - 2rem));
-  }
-  .fui-popover {
-    transition-duration: var(--fui-duration);
-    transition-timing-function: var(--fui-ease-out);
-    transition-property: opacity, transform, translate;
   }
   .fui-popover.fui-date-picker-popover {
     width: auto;
@@ -119,10 +144,6 @@
     box-shadow: var(--fui-shadow-md);
     font-size: var(--fui-text-xs);
     line-height: var(--fui-leading-xs);
-    transform-origin: var(--transform-origin);
-    transition-property: opacity, transform, translate;
-    transition-duration: var(--fui-duration-fast);
-    transition-timing-function: var(--fui-ease-out);
   }
   .fui-hover-card {
     width: 16rem;

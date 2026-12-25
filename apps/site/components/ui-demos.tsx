@@ -45,9 +45,12 @@ import {
   AlertAction,
   AlertDescription,
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
   AlertTitle,
@@ -130,8 +133,13 @@ import {
   SeriesChart,
   SettingsSection,
   Sheet,
+  SheetClose,
   SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
   SheetTitle,
+  SheetTrigger,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuBadge,
@@ -275,41 +283,47 @@ const demos: Record<string, () => ReactNode> = {
   "alert-dialog": () => (
     <Frame inline>
       <AlertDialog>
-        <AlertDialogTrigger render={<Button variant="destructive" />}>Remove account</AlertDialogTrigger>
+        <AlertDialogTrigger render={<Button variant="outline" />}>Remove account</AlertDialogTrigger>
         <AlertDialogContent>
-          <DialogHeader>
+          <AlertDialogHeader>
             <AlertDialogTitle>Remove this account?</AlertDialogTitle>
             <AlertDialogDescription>This example removes nothing.</AlertDialogDescription>
-          </DialogHeader>
-          <DialogFooter>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
             <AlertDialogCancel>Keep account</AlertDialogCancel>
-            <Button variant="destructive">Confirm removal</Button>
-          </DialogFooter>
+            <AlertDialogAction variant="destructive" closeOnClick>
+              Remove account
+            </AlertDialogAction>
+          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </Frame>
   ),
   sheet: () => (
     <Frame inline>
-      <Dialog>
-        <DialogTrigger render={<Button variant="outline" />}>Open filters</DialogTrigger>
+      <Sheet>
+        <SheetTrigger render={<Button variant="outline" />}>Filters</SheetTrigger>
         <SheetContent>
-          <DialogHeader>
+          <SheetHeader>
             <SheetTitle>Filters</SheetTitle>
-            <DialogDescription>Narrow this collection.</DialogDescription>
-          </DialogHeader>
-          <Label className="mt-4 flex items-center gap-2">
+            <SheetDescription>Narrow this collection.</SheetDescription>
+          </SheetHeader>
+          <Label className="flex items-center gap-2">
             <Checkbox /> Needs attention only
           </Label>
+          <SheetFooter>
+            <SheetClose render={<Button variant="outline" />}>Cancel</SheetClose>
+            <SheetClose render={<Button />}>Show 12 records</SheetClose>
+          </SheetFooter>
         </SheetContent>
-      </Dialog>
+      </Sheet>
       <Sheet modal={false}>
-        <DialogTrigger render={<Button variant="outline" />}>Open tools (non-modal)</DialogTrigger>
+        <SheetTrigger render={<Button variant="outline" />}>Tools beside the page</SheetTrigger>
         <SheetContent>
-          <DialogHeader>
+          <SheetHeader>
             <SheetTitle>Tools</SheetTitle>
-            <DialogDescription>No scrim and no focus trap: the page stays usable.</DialogDescription>
-          </DialogHeader>
+            <SheetDescription>No veil, and the page stays usable.</SheetDescription>
+          </SheetHeader>
         </SheetContent>
       </Sheet>
     </Frame>

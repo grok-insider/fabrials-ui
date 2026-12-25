@@ -20,8 +20,6 @@
     height: 0.75rem;
     color: var(--brand-foreground);
   }
-  /* Overlays come from their trigger's side and settle on a quick-out curve; they leave faster than they came.
-     A menu is opened tens of times a day: 150 ms. A tooltip is passed over more often still: 100 ms. */
   .fui-menu {
     min-width: max(11rem, var(--anchor-width, 0px));
     max-width: min(24rem, calc(100vw - 2rem));
@@ -36,13 +34,6 @@
     box-shadow: var(--fui-overlay-shadow);
     backdrop-filter: var(--fui-overlay-filter);
     outline: none;
-    transform-origin: var(--transform-origin);
-    transition:
-      opacity var(--fui-duration) var(--fui-ease),
-      transform var(--fui-duration) var(--fui-ease);
-    transition-duration: var(--fui-duration);
-    transition-timing-function: var(--fui-ease-out);
-    transition-property: opacity, transform, translate;
   }
   .fui-menu-item {
     position: relative;
@@ -147,13 +138,6 @@
   .fui-menu-scroll-arrow-down {
     bottom: 0;
   }
-  :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-nav-menu-popup):is(
-      [data-starting-style],
-      [data-ending-style]
-    ) {
-    opacity: 0;
-    transform: scale(0.97);
-  }
   .fui-menu[hidden] {
     display: none !important;
   }
@@ -164,29 +148,6 @@
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
-  }
-  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-ending-style] {
-    transition-duration: var(--fui-duration-fast);
-    transition-timing-function: var(--fui-ease-exit);
-  }
-  /* Base UI says when one of these should not animate: the tooltip after the first one of a toolbar, a menu opened or
-     closed with a key, a menu of a menubar after its neighbour. Those are there, or gone, at once. */
-  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant] {
-    transition-duration: 0ms;
-  }
-  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="bottom"]:is([data-starting-style], [data-ending-style]) {
-    translate: 0 -4px;
-  }
-  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="top"]:is([data-starting-style], [data-ending-style]) {
-    translate: 0 4px;
-  }
-  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="right"]:is([data-starting-style], [data-ending-style]),
-  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="inline-end"]:is([data-starting-style], [data-ending-style]) {
-    translate: -4px 0;
-  }
-  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="left"]:is([data-starting-style], [data-ending-style]),
-  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="inline-start"]:is([data-starting-style], [data-ending-style]) {
-    translate: 4px 0;
   }
   .fui-menu-item,
   .fui-menu-label {

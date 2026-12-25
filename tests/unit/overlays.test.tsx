@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   Accordion,
@@ -36,37 +35,39 @@ test("dialog parts: body and footer carry their hooks, and the footer has no slo
   assert.equal(renderToStaticMarkup(<DialogFooter>go</DialogFooter>), '<div class="fui-dialog-footer">go</div>');
 });
 
-test("the fixed layout is opt-in: only a direct DialogBody switches it on, and it is a size container for the footer", () => {
+test("the fixed layout is opt-in: only a direct DialogBody switches it on, and every dialog has the one inset", () => {
   const fixed = declared(styles, LAID_OUT);
-  assert.equal(fixed.container, "fui-dialog / inline-size");
-  assert.equal(fixed.display, "flex");
-  assert.equal(fixed.overflow, "hidden");
+  assert.deepEqual([fixed.display, fixed.overflow, fixed.padding], ["flex", "hidden", "0"]);
   assert.equal(declared(styles, ".fui-dialog-body")["overflow-y"], "auto");
   const header = declared(styles, `${LAID_OUT} > .fui-dialog-header`);
   assert.equal(header.flex, "none");
-  assert.equal(header["border-block-end"], "1px solid var(--border)");
-  // no rule outside a :has(> .fui-dialog-body) or [data-size] scope changes the plain dialog's padding
-  assert.equal(declared(styles, ".fui-dialog").padding, "var(--fui-space-6)");
+  assert.equal(header["border-block-end"], "1px solid var(--fui-separator)");
+  // One inset for the plain box and for the bars of the laid out one: a title, a field and an action keep their lines when a body is added.
+  const insets = styleRules(styles).flatMap(({ at, selectors, declarations }) => declarations.filter(([property]) => property === "--fui-dialog-pad").map(([, value]) => [...at, ...selectors, value]));
+  assert.deepEqual(insets, [
+    [".fui-dialog", "var(--fui-space-6)"],
+    ["@media (max-width: 767px), (pointer: coarse)", ".fui-dialog", "var(--fui-space-5)"],
+  ]);
 });
 
-test("the footer wraps under 34rem: the ink action keeps its place, last, on a full row; the rest share rows; 44 px targets", () => {
-  const narrow = "@container fui-dialog (max-width: 34rem)";
-  assert.equal(declared(styles, '.fui-dialog-footer > .fui-button[data-variant="default"]', narrow)["flex-basis"], "100%");
-  // visual order is the DOM (tab) order: Close, the others, the ink action last
-  for (const { at, declarations } of styleRules(styles)) if (at.includes(narrow)) assert.ok(!declarations.some(([property]) => property === "order"));
-  assert.equal(declared(styles, `${LAID_OUT} > .fui-dialog-footer > .fui-button`)["min-block-size"], "var(--fui-control-height-lg)");
+test("on a phone two answers share the row and the main one of three has the last to itself, in the order of the tab key", () => {
+  const phone = "@media (max-width: 30rem)";
+  assert.equal(declared(styles, ".fui-dialog-footer > .fui-button", phone).flex, "1 1 calc(50% - var(--fui-space-2))");
+  assert.equal(declared(styles, '.fui-dialog-footer > .fui-button[data-variant="default"]:nth-child(n + 3)', phone)["flex-basis"], "100%");
+  for (const { selectors, declarations } of styleRules(styles))
+    if (String(selectors).includes(".fui-dialog-footer")) assert.ok(!declarations.some(([property]) => property === "order"), String(selectors));
 });
 
-test("a short window scrolls the dialog as a whole and keeps only the footer; a phone keeps the safe areas", () => {
-  assert.equal(declared(styles, LAID_OUT, "(max-height: 30rem)")["overflow-y"], "auto");
-  const footer = declared(styles, `${LAID_OUT} > .fui-dialog-footer`, "(max-height: 30rem)");
-  assert.equal(footer.position, "sticky");
-  assert.equal(footer["inset-block-end"], "0");
-  const phone = declared(styles, ".fui-dialog[data-size]:has(> .fui-dialog-body) > .fui-dialog-footer", "(max-width: 47.99rem)");
-  assert.equal(phone["padding-block-end"], "max(var(--fui-space-3), env(safe-area-inset-bottom, 0px))");
+test("a short window scrolls the dialog as a whole and keeps only the footer, which a field that takes the focus stays clear of", () => {
+  const short = "(max-height: 30rem)";
+  assert.equal(declared(styles, LAID_OUT, short)["overflow-y"], "auto");
+  const footer = declared(styles, `${LAID_OUT} > .fui-dialog-footer`, short);
+  assert.deepEqual([footer.position, footer.bottom], ["sticky", "0"]);
+  // A length, not a measurement: the footer runs no observer for a rule that only a short window has.
+  assert.equal(declared(styles, `${LAID_OUT}:has(> .fui-dialog-footer)`, short)["scroll-padding-block-end"], "8.5rem");
 });
 
-test("sizes: settings is 62 by 42rem (72 by 48 from 100rem), wide 46rem, and the big ones are the whole screen below 48rem", () => {
+test("sizes: settings is 62 by 42rem (72 by 48 from 100rem), wide 46rem, and every size but the default is the whole screen below 48rem", () => {
   const settings = declared(styles, '.fui-dialog[data-size="settings"]');
   assert.equal(settings.width, "min(62rem, calc(100vw - 3rem))");
   assert.equal(settings.height, "min(42rem, calc(100dvh - 3rem))");
@@ -74,18 +75,38 @@ test("sizes: settings is 62 by 42rem (72 by 48 from 100rem), wide 46rem, and the
   assert.equal(roomy.width, "min(72rem, calc(100vw - 6rem))");
   assert.equal(roomy.height, "min(48rem, calc(100dvh - 6rem))");
   assert.equal(declared(styles, '.fui-dialog[data-size="wide"]').width, "min(46rem, calc(100vw - 2rem))");
-  const big = '.fui-dialog[data-placement="center"]:is([data-size="wide"], [data-size="settings"], [data-size="full-narrow"])';
-  assert.equal(declared(styles, big, "(max-width: 47.99rem)").height, "100dvh");
+  const whole = declared(styles, ".fui-dialog[data-size]", "(max-width: 47.99rem)");
+  assert.deepEqual([whole.inset, whole.height], ["0", "100dvh"]);
+  // A question and a dialog over another are narrower than what they stand on. One class, so every size, a sheet and a host's class win.
+  assert.equal(declared(styles, '.fui-dialog:where([role="alertdialog"], [data-nested])').width, "min(26rem, calc(100vw - 3rem))");
+});
+
+test("every veil and every dialog is on one level, and the veil below goes when a dialog over it brings its own", () => {
+  assert.equal(declared(styles, ".fui-backdrop")["z-index"], "var(--fui-z-overlay)");
+  assert.equal(declared(styles, ".fui-dialog")["z-index"], "var(--fui-sheet-z, var(--fui-z-overlay))");
+  // Base UI puts the portal of a nested dialog after its parent's popup, and the one of any other dialog after the first in the body.
+  const nested = ".fui-backdrop:has(~ [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style]))";
+  const beside = ".fui-backdrop:is([data-base-ui-portal]:has(~ [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style])) *)";
+  for (const below of [nested, beside]) assert.equal(declared(styles, below).opacity, "0", below);
+});
+
+test("a header that is said and not shown is the clipped pixel and nothing else", () => {
+  const reset = declared(styles, ".fui-dialog .fui-dialog-header.fui-sr-only");
+  assert.deepEqual(reset, { margin: "-1px", padding: "0", border: "0" });
+  // It stands after everything that gives a header room, and weighs as much as the heaviest of them.
+  const rules = styleRules(styles).filter(({ at, selectors }) => !at.length && selectors.some((selector) => /\.fui-dialog-header[^\s>~]*$/.test(selector)));
+  assert.equal(rules.at(-1)?.selectors[0], ".fui-dialog .fui-dialog-header.fui-sr-only");
 });
 
 test("a kept-mounted overlay is hidden with display none, which beats any rule that sets display", () => {
   for (const part of ["dialog", "backdrop", "positioner", "popover", "menu"]) assert.equal(declared(styles, `.fui-${part}[hidden]`).display, "none !important", part);
 });
 
-test("the corner close is a logical inset (right to left)", () => {
-  const close = declared(styles, ".fui-dialog-close");
-  assert.equal(close["inset-inline-end"], "var(--fui-space-3)");
-  assert.doesNotMatch(String(Object.keys(close)), /right/);
+test("the X is a logical inset, and only a dialog that draws one keeps room for it", () => {
+  assert.doesNotMatch(String(Object.keys(declared(styles, ".fui-dialog-close"))), /left|right/);
+  assert.equal(declared(styles, ".fui-dialog")["--fui-dialog-key-room"], "0px");
+  assert.match(declared(styles, '.fui-dialog[data-close="corner"]')["--fui-dialog-key-room"], /^calc\(/);
+  assert.equal(declared(styles, ".fui-dialog-header")["padding-inline-end"], "var(--fui-dialog-key-room, 0px)");
 });
 
 // ------------------------------------------------------- Command trigger, rows
@@ -319,47 +340,34 @@ test("tokens only: no literal colour in the families of the dialog, the command 
     assert.doesNotMatch(String(declarations), /#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(|oklch\(/, String(selectors));
 });
 
-// ------------------------------------------------- 0.8.1: sheet placement, close variant, scroll padding
+// ------------------------------------------------------------------- Sheet
 
-test("a sheet is placed by four public custom properties whose defaults are the full-height panel it always was", () => {
-  const sheet = declared(styles, '.fui-dialog:is([data-placement="start"], [data-placement="end"])');
+const DOCKED_RIGHT = '.fui-dialog:is([data-side="right"], [data-side="end"]:dir(ltr), [data-side="start"]:dir(rtl))';
+const DOCKED_LEFT = '.fui-dialog:is([data-side="left"], [data-side="start"]:dir(ltr), [data-side="end"]:dir(rtl))';
+
+test("a sheet is placed by four public custom properties whose defaults are the full-height panel", () => {
+  const sheet = declared(styles, ".fui-dialog[data-side]");
   assert.equal(sheet.top, "var(--fui-sheet-inset-block-start, 0px)");
-  for (const size of ["height", "max-height"]) assert.equal(sheet[size], "calc(100dvh - var(--fui-sheet-inset-block-start, 0px) - var(--fui-sheet-inset-block-end, 0px))");
-  // the level stays on the one-class base rule (an override with one class keeps working); the property moves it
-  assert.equal(sheet["z-index"], undefined);
-  assert.equal(declared(styles, ".fui-dialog")["z-index"], "var(--fui-sheet-z, calc(var(--fui-z-overlay) + 1))");
+  assert.equal(sheet.height, "calc(100dvh - var(--fui-sheet-inset-block-start, 0px) - var(--fui-sheet-inset-block-end, 0px))");
   assert.equal(sheet.width, "min(var(--fui-sheet-width, 26rem), 100vw)");
-  // tokens only: no literal length other than the documented defaults
-  assert.doesNotMatch(String(Object.values(sheet)), /#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(|oklch\(|!important/);
+  // The level stays on the one-class base rule (an override with one class keeps working); the property moves it.
+  assert.equal(sheet["z-index"], undefined);
+  assert.doesNotMatch(String(Object.values(sheet)), /!important/);
 });
 
-test("the physical sides keep their rules; the logical sides are inline insets that follow the direction", () => {
-  assert.equal(declared(styles, '.fui-dialog[data-placement="end"]').right, "0");
-  assert.equal(declared(styles, '.fui-dialog[data-placement="start"]').left, "0");
-  assert.deepEqual(declared(styles, '.fui-dialog[data-side="start"]'), { left: "auto", right: "auto", "inset-inline-start": "0" });
-  assert.deepEqual(declared(styles, '.fui-dialog[data-side="end"]'), { left: "auto", right: "auto", "inset-inline-end": "0" });
-  // the slide in and out follows the direction: the end edge is the left one in a right-to-left page
-  const sliding = ":is([data-starting-style], [data-ending-style])";
-  assert.equal(declared(styles, `.fui-dialog[data-side="end"]:dir(rtl)${sliding}`).transform, "translateX(-100%)");
-  assert.equal(declared(styles, `.fui-dialog[data-side="end"]:dir(ltr)${sliding}`).transform, "translateX(100%)");
+test("left and right are the same edge in every writing direction, start and end follow it, and a sheet comes from its own edge", () => {
+  assert.equal(declared(styles, DOCKED_RIGHT).right, "0");
+  assert.equal(declared(styles, DOCKED_LEFT).left, "0");
+  const moving = "(prefers-reduced-motion: no-preference)";
+  const away = ":is([data-starting-style], [data-ending-style])";
+  assert.equal(declared(styles, `${DOCKED_RIGHT}${away}`, moving).translate, "4px 0");
+  assert.equal(declared(styles, `${DOCKED_LEFT}${away}`, moving).translate, "-4px 0");
 });
 
-test("the sticky footer is the one that pads the scroll: only in the short-window rule, only from the published height", () => {
-  // Every declaration that names the published height, and every scroll padding of a dialog: there is one, in one rule.
-  const found = styleRules(styles).flatMap(({ at, selectors, declarations }) =>
-    declarations
-      .filter((line) => String(line).includes("--fui-dialog-footer-size") || (line[0].startsWith("scroll-padding") && String(selectors).includes(".fui-dialog")))
-      .map((line) => [...at, ...selectors, ...line]),
-  );
-  // no fallback in the var(): without a published height the declaration is invalid at computed-value time, so there is no padding
-  assert.deepEqual(found, [["@media (max-height: 30rem)", LAID_OUT, "scroll-padding-block-end", "calc(var(--fui-dialog-footer-size) + var(--fui-space-4))"]]);
-});
-
-test("the dialog source: closeVariant defaults to secondary and reaches the footer through the chrome, and Sheet scopes Escape by focus", () => {
-  const source = readFileSync(new URL("../../packages/ui/src/dialog.tsx", import.meta.url), "utf8");
-  assert.match(source, /closeVariant = "secondary"/);
-  assert.match(source, /closeVariant \?\? chrome\?\.closeVariant \?\? "secondary"/);
-  assert.match(source, /closeOnEscape = "anywhere"/);
-  assert.match(source, /closeOnEscape === "focus-inside" && details\.reason === "escape-key"/);
-  assert.match(source, /<BaseDialog\.Portal keepMounted=\{keepMounted\} container=\{container\}>/);
+test("the actions of a sheet are on its bottom edge without a SheetBody too", () => {
+  const column = declared(styles, ".fui-dialog[data-side]:has(> .fui-dialog-footer):not(:has(> .fui-dialog-body))");
+  assert.deepEqual(column, { display: "flex", "flex-direction": "column" });
+  const footer = declared(styles, ".fui-dialog[data-side]:not(:has(> .fui-dialog-body)) > .fui-dialog-footer");
+  assert.equal(footer.position, "sticky");
+  assert.match(footer.margin, /^auto /);
 });

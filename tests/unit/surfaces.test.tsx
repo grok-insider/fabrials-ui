@@ -17,7 +17,7 @@ import {
   overflows,
 } from "../../packages/ui/src/index";
 import { CodeBlock } from "../../packages/ai-ui/src/index";
-import { declared, uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const styles = uiStyles();
@@ -167,20 +167,26 @@ test("layers.css declares the order a Tailwind host needs, and is an export of t
 // --------------------------------------------------------------- safe areas
 
 test("sheets, sticky headers and the toaster keep clear of the safe areas, and nothing moves where the inset is 0", () => {
-  const sheet = '.fui-dialog:is([data-placement="start"], [data-placement="end"])';
-  assert.equal(declared(styles, sheet)["--fui-sheet-safe-block-start"], "max(0px, calc(env(safe-area-inset-top, 0px) - var(--fui-sheet-inset-block-start, 0px)))");
-  assert.equal(declared(styles, sheet)["--fui-sheet-safe-block-end"], "max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--fui-sheet-inset-block-end, 0px)))");
-  // One class of specificity (:where), so padding="none", a DialogBody layout and a host's class still decide the padding.
-  assert.equal(
-    declared(styles, '.fui-dialog:where([data-placement="start"], [data-placement="end"])')["padding-block"],
-    "max(var(--fui-space-6), var(--fui-sheet-safe-block-start)) max(var(--fui-space-6), var(--fui-sheet-safe-block-end))",
-  );
-  const right = '.fui-dialog:where([data-placement="end"]:not([data-side="end"]), [data-side="end"]:dir(ltr), [data-side="start"]:dir(rtl))';
-  assert.equal(declared(styles, right)["padding-right"], "max(var(--fui-space-6), env(safe-area-inset-right, 0px))");
-  const left = '.fui-dialog:where([data-placement="start"]:not([data-side="start"]), [data-side="start"]:dir(ltr), [data-side="end"]:dir(rtl))';
-  assert.equal(declared(styles, left)["padding-left"], "max(var(--fui-space-6), env(safe-area-inset-left, 0px))");
-  assert.equal(declared(styles, `${sheet} > .fui-dialog-close`).top, "max(var(--fui-space-3), var(--fui-sheet-safe-block-start))");
-  assert.equal(declared(styles, `${sheet}:has(> .fui-dialog-body)`)["padding-block"], "var(--fui-sheet-safe-block-start) var(--fui-sheet-safe-block-end)");
+  const sheet = declared(styles, ".fui-dialog[data-side]");
+  assert.equal(sheet["--fui-sheet-safe-block-start"], "max(0px, calc(env(safe-area-inset-top, 0px) - var(--fui-sheet-inset-block-start, 0px)))");
+  assert.equal(sheet["--fui-sheet-safe-block-end"], "max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--fui-sheet-inset-block-end, 0px)))");
+  // What wins, and not what one rule says: the padding of a dialog is set once, from the insets, and no width, pointer or edge sets
+  // it again. Only what a host asks for does (padding="none", a DialogBody, the palette). The browser reads it with real insets in
+  // tests/visual/overlays.spec.ts.
+  const padded = styleRules(styles).filter(({ selectors, declarations }) =>
+    selectors.some((selector) => /^\.fui-dialog(?![\w-])[^\s>]*$/.test(selector.replace(/:has\([^)]*\)/g, ""))) && declarations.some(([property]) => property === "padding" || property.startsWith("padding-")));
+  assert.deepEqual(padded.map(({ at, selectors }) => [...at, ...selectors].join(" ")), [
+    ".fui-dialog",
+    '.fui-dialog[data-padding="none"]',
+    ".fui-dialog:has(> .fui-dialog-body)",
+    ".fui-dialog:has(> .fui-dialog-body):not(:has(> .fui-dialog-header))",
+    ".fui-dialog:has(> .fui-dialog-body):not(:has(> .fui-dialog-footer))",
+    ".fui-dialog.fui-command-dialog",
+  ]);
+  const dialog = declared(styles, ".fui-dialog");
+  assert.equal(dialog.padding, "var(--fui-dialog-pad-top) var(--fui-dialog-pad-right) var(--fui-dialog-pad-bottom) var(--fui-dialog-pad-left)");
+  assert.equal(dialog["--fui-dialog-pad-top"], "max(var(--fui-dialog-pad), var(--fui-sheet-safe-block-start))");
+  assert.equal(dialog["--fui-dialog-pad-bottom"], "max(var(--fui-dialog-pad), var(--fui-sheet-safe-block-end))");
   assert.equal(declared(styles, ".fui-side-panel-sheet")["padding-block"], "var(--fui-sheet-safe-block-start, 0px) var(--fui-sheet-safe-block-end, 0px)");
   for (const header of [".fui-site-header", ".fui-app-header"]) assert.equal(declared(styles, `${header}[data-sticky]`)["padding-block-start"], "env(safe-area-inset-top, 0px)", header);
   assert.equal(declared(styles, ".fui-workspace-header")["padding-block-start"], "max(var(--fui-space-2), env(safe-area-inset-top, 0px))");

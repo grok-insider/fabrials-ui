@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Behaviour of the 0.8 overlay, command and auth pieces: dialogs with a fixed footer, keepMounted, the non-modal Sheet, the
+// Behaviour of the overlay, command and auth pieces: dialogs with a fixed footer, keepMounted, the non-modal Sheet, the
 // IME guard, accordion rows, the command launcher and rows, BulkActions kept mounted, AuthLayout order, StatusPopover.
 // Markup and CSS hooks are asserted in tests/unit/overlays.test.tsx (bun); this file needs a DOM, so it lives with the site's
 // jsdom suite and runs against the built package (bun run build first).
@@ -13,8 +13,11 @@ import {
   AccordionItem,
   AccordionTrigger,
   AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
   AlertDialogTitle,
   AuthLayout,
   Badge,
@@ -41,6 +44,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   Input,
+  LabelsProvider,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -197,8 +201,69 @@ describe("Dialog", () => {
     );
     const dialog = await screen.findByRole("dialog");
     expect(dialog.querySelector(".fui-dialog-close")).toBeTruthy();
-    expect(within(dialog).getByRole("button", { name: "Done" })).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Done" }).getAttribute("data-variant")).toBe("outline");
     expect(dialog.getAttribute("data-close")).toBe("corner");
+  });
+
+  it("says the close key in the product's words, from a LabelsProvider and then from the dialog itself", async () => {
+    render(
+      <LabelsProvider labels={{ dialog: { close: "Cerrar" } }}>
+        <Dialog defaultOpen>
+          <Simple>
+            <DialogFooter showCloseButton closeLabel="Listo" />
+          </Simple>
+        </Dialog>
+      </LabelsProvider>,
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: "Cerrar" }).className).toContain("fui-dialog-close");
+    expect(within(dialog).getByRole("button", { name: "Listo" })).toBeTruthy();
+  });
+
+  it("an AlertDialogAction acts and leaves the dialog to its host; closeOnClick closes it unless the handler prevents it", async () => {
+    const user = userEvent.setup();
+    const acted = vi.fn();
+    function Question({ hold, ...action }: { hold?: boolean; closeOnClick?: boolean; loading?: boolean }) {
+      return (
+        <AlertDialog defaultOpen>
+          <AlertDialogContent>
+            <AlertDialogTitle>Delete the copy?</AlertDialogTitle>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep it</AlertDialogCancel>
+              <AlertDialogAction
+                {...action}
+                onClick={(event) => {
+                  acted();
+                  if (hold) event.preventDefault();
+                }}
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      );
+    }
+    const press = async () => {
+      await user.click(await screen.findByRole("button", { name: "Delete" }));
+      await act(async () => {});
+      return acted.mock.calls.length;
+    };
+    const plain = render(<Question />);
+    expect(await press()).toBe(1);
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    plain.unmount();
+    const held = render(<Question closeOnClick hold />);
+    expect(await press()).toBe(2);
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    held.unmount();
+    const busy = render(<Question closeOnClick loading />);
+    expect(await press()).toBe(2);
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    busy.unmount();
+    render(<Question closeOnClick />);
+    expect(await press()).toBe(3);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
 
   it("carries size and padding as attributes", async () => {

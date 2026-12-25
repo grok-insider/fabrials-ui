@@ -2,7 +2,17 @@ import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CircleAlert, CircleCheck, RefreshCw, Settings, Wrench } from "lucide-react";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   Button,
+  ConfirmProvider,
   Dialog,
   DialogActions,
   DialogBody,
@@ -29,8 +39,11 @@ import {
   PopoverTrigger,
   SectionHeader,
   Sheet,
+  SheetBody,
+  SheetClose,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -42,6 +55,7 @@ import {
   TabsTrigger,
   Textarea,
   TooltipProvider,
+  useConfirm,
 } from "@fabrials/ui";
 
 const meta = {
@@ -95,7 +109,7 @@ function FixedDialogPage() {
   const [copies, setCopies] = useState("inbox");
   return (
     <Page title="Dialog with a fixed header and footer" description="The dialog opens over this page. Its body is the only scroller; the title, Close and the primary action never scroll away.">
-      <p style={{ margin: 0, maxWidth: "48rem" }}>The dialog is open on load. Close it with Escape, the Close button or the scrim, and reopen it below.</p>
+      <p style={{ margin: 0, maxWidth: "48rem" }}>The dialog is open on load. Close it with Escape, with Close or with a press outside, and open it again below.</p>
       <Dialog defaultOpen>
         <DialogTrigger render={<Button variant="secondary" style={{ justifySelf: "start" }}>Save a copy</Button>} />
         <DialogContent size="wide" close="footer">
@@ -144,10 +158,10 @@ function FixedDialogPage() {
   );
 }
 
-/** A long unbroken title and three actions: the title wraps and is never clipped; on a narrow dialog the ink action takes the first row. */
+/** A long unbroken title and three actions: the title wraps and is never cut; in a narrow window the ink action has the last row for itself. */
 function LongTitlePage() {
   return (
-    <Page title="Long title, narrow dialog" description="full-narrow keeps the default width and takes the whole screen below 48rem. The footer wraps under 34rem of dialog: the ink action last, on the full bottom row, every button 44 px.">
+    <Page title="Long title, narrow dialog" description="full-narrow keeps the default width and takes the whole screen below 48rem. In a window up to 30rem wide two actions share a row and the ink one, the third, has its own.">
       <Dialog defaultOpen>
         <DialogTrigger render={<Button variant="secondary" style={{ justifySelf: "start" }}>Discard the draft</Button>} />
         <DialogContent size="full-narrow" close="footer">
@@ -166,6 +180,117 @@ function LongTitlePage() {
         </DialogContent>
       </Dialog>
     </Page>
+  );
+}
+
+/** The plain padded box with everything that has to line up: a title of two lines, the X on its first line, and one end for all of it. */
+function TwoLineTitlePage() {
+  return (
+    <Page title="Title of two lines" description="The X is on the first line of the title and its mark ends where the content ends. The title gives way to it; what comes under has the whole measure.">
+      <Dialog defaultOpen>
+        <DialogTrigger render={<Button variant="outline" style={{ justifySelf: "start" }}>Move the archive</Button>} />
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Move the archive of the Harbour project to another workspace?</DialogTitle>
+            <DialogDescription>
+              Everybody who can read it here keeps their access there. Links to its pages go on working, and the move can be undone for thirty days.
+            </DialogDescription>
+          </DialogHeader>
+          <Field label="Workspace">{(props) => <Input {...props} defaultValue="Coastal works" />}</Field>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline">Cancel</Button>} />
+            <Button>Move the archive</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Page>
+  );
+}
+
+// ------------------------------------------------------ One over another
+
+function Discard({ defaultOpen }: { defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen ?? false);
+  return (
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogTrigger render={<Button variant="outline">Discard</Button>} />
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Discard the report?</AlertDialogTitle>
+          <AlertDialogDescription>What you have written since 10:42 is not saved anywhere else.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep writing</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" closeOnClick>
+            Discard
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+/** A question over a dialog: the dialog behind steps back under the veil, and the page behind both keeps its tone. */
+function DialogOverDialogPage({ open }: { open?: boolean }) {
+  return (
+    <Page title="A dialog over a dialog" description="One veil, always under the top one. Escape closes the question and leaves the report as it was.">
+      <Dialog defaultOpen>
+        <DialogTrigger render={<Button variant="outline" style={{ justifySelf: "start" }}>Write a report</Button>} />
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Weekly report</DialogTitle>
+            <DialogDescription>It is sent to the six people of the project on Friday at 17:00.</DialogDescription>
+          </DialogHeader>
+          <div style={grid}>
+            <Field label="Subject">{(props) => <Input {...props} defaultValue="Harbour, week 51" />}</Field>
+            <Field label="Report">{(props) => <Textarea {...props} rows={6} defaultValue="The second crane arrives on Tuesday." />}</Field>
+          </div>
+          <DialogFooter>
+            <Discard defaultOpen={open} />
+            <Button>Send on Friday</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Page>
+  );
+}
+
+function RemoveMember() {
+  const confirm = useConfirm();
+  const [answer, setAnswer] = useState("");
+  return (
+    <>
+      <Button
+        variant="outline"
+        style={{ justifySelf: "start" }}
+        onClick={async () => setAnswer((await confirm({ title: "Remove Ada from the project?", description: "She keeps the files she copied.", confirmLabel: "Remove", destructive: true })) ? "Removed." : "Kept.")}
+      >
+        Remove Ada
+      </Button>
+      <p role="status" style={{ margin: 0 }}>{answer}</p>
+    </>
+  );
+}
+
+/** The question of `useConfirm`, asked from a sheet: its provider is at the root, so in the page it stands beside the sheet, not inside it. */
+function QuestionOverSheetPage() {
+  return (
+    <ConfirmProvider>
+      <Page title="A question over a sheet" description="Asked with useConfirm from inside the sheet. The same veil, and the sheet behind it.">
+        <Sheet defaultOpen>
+          <SheetTrigger render={<Button variant="outline" style={{ justifySelf: "start" }}>Members</Button>} />
+          <SheetContent side="end">
+            <SheetHeader>
+              <SheetTitle>Members</SheetTitle>
+              <SheetDescription>Who can read and change the project.</SheetDescription>
+            </SheetHeader>
+            <div style={grid}>
+              <RemoveMember />
+            </div>
+          </SheetContent>
+        </Sheet>
+      </Page>
+    </ConfirmProvider>
   );
 }
 
@@ -206,7 +331,7 @@ function SettingsDialogPage() {
                 ))}
               </TabsList>
               {sections.map((label) => (
-                <TabsContent key={label} value={label} style={{ overflow: "auto", minHeight: 0, padding: "var(--fui-space-5)" }}>
+                <TabsContent key={label} value={label} style={{ overflow: "auto", minHeight: 0, padding: "var(--fui-dialog-pad)" }}>
                   <div style={grid}>
                     <SectionHeader title={label} description={`How ${label.toLowerCase()} works on this device.`} />
                     {Array.from({ length: 6 }, (_, index) => (
@@ -227,7 +352,7 @@ function SettingsDialogPage() {
 
 // ------------------------------------------------------------------- Sheets
 
-/** Non-modal: no scrim, no focus trap, the page keeps working and an outside press does not close it. */
+/** Non-modal: no veil and no focus trap; the page keeps working and a press outside does not close it. */
 function NonModalSheetPage() {
   const [draft, setDraft] = useState("");
   return (
@@ -254,10 +379,10 @@ function NonModalSheetPage() {
   );
 }
 
-/** The modal sheet, for contrast: scrim, focus trap, padding. */
+/** The modal sheet, for contrast: a veil, focus kept inside, padding. */
 function ModalSheetPage() {
   return (
-    <Page title="Modal sheet" description="The default: a scrim, focus stays inside, the page behind is inert.">
+    <Page title="Modal sheet" description="The default: a veil, focus stays inside, the page behind is inert.">
       <Sheet defaultOpen>
         <SheetTrigger render={<Button variant="secondary" style={{ justifySelf: "start" }}>Filters</Button>} />
         <SheetContent side="left" closeLabel="Close filters">
@@ -274,16 +399,43 @@ function ModalSheetPage() {
   );
 }
 
+/** The actions of a sheet are on its bottom edge: under a body that scrolls, or under two fields. */
+function SheetWithFooterPage({ long }: { long?: boolean }) {
+  const fields = (long ? ["Name", "Title", "Company", "Street", "City", "Region", "Postal code", "Country", "Phone", "Website", "Time zone", "Language"] : ["Name", "Company"]).map((label) => (
+    <Field key={label} label={label}>
+      {(props) => <Input {...props} />}
+    </Field>
+  ));
+  return (
+    <Page title={long ? "Sheet with a long body" : "Sheet with a short one"} description="The header and the actions stay; what is between them scrolls.">
+      <Sheet defaultOpen>
+        <SheetTrigger render={<Button variant="outline" style={{ justifySelf: "start" }}>New contact</Button>} />
+        <SheetContent side="end">
+          <SheetHeader>
+            <SheetTitle>New contact</SheetTitle>
+            <SheetDescription>Only the name is required.</SheetDescription>
+          </SheetHeader>
+          {long ? <SheetBody><div style={grid}>{fields}</div></SheetBody> : <div style={grid}>{fields}</div>}
+          <SheetFooter>
+            <SheetClose render={<Button variant="outline">Cancel</Button>} />
+            <Button>Add contact</Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+    </Page>
+  );
+}
+
 // ------------------------------------------------------------ Close variant
 
-/** `closeVariant` on the content sets the footer Close once: here an outline, like the other secondary action beside it. */
+/** `closeVariant` on the content sets the footer's Close once; a `closeVariant` on the footer wins over it. */
 function CloseVariantPage() {
   return (
-    <Page title="Close as an outline" description="The footer Close is a secondary (grey) button by default. A product whose secondary actions are outlines sets closeVariant once on the DialogContent; a DialogFooter closeVariant wins.">
+    <Page title="Close in the footer" description="It is an outline, like the other secondary action beside it. closeVariant on the content changes it once, and closeVariant on a footer wins.">
       <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-3)" }}>
       <Dialog defaultOpen>
         <DialogTrigger render={<Button variant="secondary">Discard changes</Button>} />
-        <DialogContent close="footer" closeVariant="outline">
+        <DialogContent close="footer">
           <DialogHeader>
             <DialogTitle>Discard your changes?</DialogTitle>
             <DialogDescription>Close and Keep editing are both outlines; the primary action is the ink one.</DialogDescription>
@@ -296,10 +448,10 @@ function CloseVariantPage() {
       </Dialog>
       <Dialog>
         <DialogTrigger render={<Button variant="secondary">Footer wins</Button>} />
-        <DialogContent close="footer" closeVariant="outline">
+        <DialogContent close="footer" closeVariant="secondary">
           <DialogHeader>
             <DialogTitle>The footer decides</DialogTitle>
-            <DialogDescription>The content says outline; this footer says ghost, and the footer wins.</DialogDescription>
+            <DialogDescription>The content says secondary; this footer says ghost, and the footer wins.</DialogDescription>
           </DialogHeader>
           <DialogFooter closeVariant="ghost">
             <Button>Save</Button>
@@ -489,9 +641,15 @@ function StatusPopoversPage() {
 
 export const FixedDialog: Story = { render: () => <FixedDialogPage /> };
 export const LongTitle: Story = { render: () => <LongTitlePage /> };
+export const TwoLineTitle: Story = { render: () => <TwoLineTitlePage /> };
+export const DialogOverDialog: Story = { render: () => <DialogOverDialogPage /> };
+export const DialogOverDialogOpen: Story = { render: () => <DialogOverDialogPage open /> };
+export const QuestionOverSheet: Story = { render: () => <QuestionOverSheetPage /> };
 export const SettingsDialog: Story = { render: () => <SettingsDialogPage /> };
 export const NonModalSheet: Story = { render: () => <NonModalSheetPage /> };
 export const ModalSheet: Story = { render: () => <ModalSheetPage /> };
+export const SheetWithFooter: Story = { render: () => <SheetWithFooterPage /> };
+export const SheetWithLongBody: Story = { render: () => <SheetWithFooterPage long /> };
 export const CloseVariant: Story = { render: () => <CloseVariantPage /> };
 export const LongFormDialog: Story = { render: () => <LongFormDialogPage /> };
 export const DrawerUnderHeader: Story = { render: () => <DrawerUnderHeaderPage /> };

@@ -1,15 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Archive, Copy, KeyRound, Mail, MoreHorizontal, Pencil, Star, Trash2, Users } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   Badge,
   Button,
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -221,6 +231,60 @@ function RenameDialog() {
   );
 }
 
+const contactFields = ["Name", "Company", "Street", "City", "Region", "Postal code", "Country", "Phone", "Website"];
+
+/** A form longer than the window: the title and the actions stay, and leaving it asks first. */
+function ContactDialog() {
+  const form = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog onOpenChange={setOpen} open={open}>
+      <DialogTrigger render={<Button variant="outline" />}>New contact</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>New contact</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <form
+            id={form}
+            onSubmit={(event) => {
+              event.preventDefault();
+              setOpen(false);
+            }}
+            style={{ display: "grid", gap: "var(--fui-space-4)" }}
+          >
+            {contactFields.map((label) => (
+              <Field key={label} label={label}>
+                {(props) => <Input {...props} />}
+              </Field>
+            ))}
+          </form>
+        </DialogBody>
+        <DialogFooter>
+          <AlertDialog>
+            <AlertDialogTrigger render={<Button variant="outline" />}>Discard</AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Discard this contact?</AlertDialogTitle>
+                <AlertDialogDescription>What you have written is not saved anywhere else.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep writing</AlertDialogCancel>
+                <AlertDialogAction onClick={() => setOpen(false)} variant="destructive">
+                  Discard
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+          <Button form={form} type="submit">
+            Add contact
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export const dialogExamples: ExampleSet = {
   examples: [
     {
@@ -243,6 +307,39 @@ export const dialogExamples: ExampleSet = {
   </DialogContent>
 </Dialog>`,
       render: () => <RenameDialog />,
+    },
+    {
+      id: "long",
+      title: "Longer than the window, with a question over it",
+      description:
+        "Between a `DialogHeader` and a `DialogFooter`, a `DialogBody` is the only thing that scrolls. The submit belongs to the form in the body through `form={id}`. An `AlertDialog` inside takes the veil with it: the form steps back, and the answer that keeps it returns to where you were.",
+      code: `<Dialog open={open} onOpenChange={setOpen}>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>New contact</DialogTitle>
+    </DialogHeader>
+    <DialogBody>
+      <form id={form} onSubmit={add}>…</form>
+    </DialogBody>
+    <DialogFooter>
+      <AlertDialog>
+        <AlertDialogTrigger render={<Button variant="outline" />}>Discard</AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Discard this contact?</AlertDialogTitle>
+            <AlertDialogDescription>What you have written is not saved anywhere else.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep writing</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={() => setOpen(false)}>Discard</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <Button type="submit" form={form}>Add contact</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>`,
+      render: () => <ContactDialog />,
     },
   ],
 };

@@ -1,4 +1,4 @@
-// Geometry and behaviour of the 0.8 overlay, command and auth pieces in a real browser: what jsdom cannot see (layout, scrolling,
+// Geometry and behaviour of the overlay, command and auth pieces in a real browser: what jsdom cannot see (layout, scrolling,
 // hit testing, the library's own event order). Engine-agnostic on purpose: the assertions read computed geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -29,11 +29,12 @@ test("a fixed dialog: the header and the footer stay put while the body scrolls,
   expect(after.top).toBeGreaterThan(0);
   expect(after.header).toBe(before.header);
   expect(after.footer).toBe(before.footer);
-  // Close first, then the primary action, at the inline end; both are 44 px tall targets
-  const buttons = await dialog.locator(".fui-dialog-footer .fui-button").evaluateAll((all) => all.map((button) => ({ text: button.textContent, height: Math.round(button.getBoundingClientRect().height), left: button.getBoundingClientRect().left })));
+  // Close first, then the primary action, on one row at the inline end, each as tall as any button of the page
+  const buttons = await dialog.locator(".fui-dialog-footer .fui-button").evaluateAll((all) => all.map((button) => ({ text: button.textContent, height: Math.round(button.getBoundingClientRect().height), left: button.getBoundingClientRect().left, top: button.getBoundingClientRect().top })));
   expect(buttons.map((button) => button.text)).toEqual(["Close", "Save a copy"]);
   expect(buttons[0].left).toBeLessThan(buttons[1].left);
-  for (const button of buttons) expect(button.height).toBeGreaterThanOrEqual(44);
+  expect(buttons[0].top).toBe(buttons[1].top);
+  for (const button of buttons) expect(button.height).toBe(40);
   // the action lives in the form's state: submitting from the footer submits the form
   await page.getByRole("button", { name: "Save a copy" }).last().focus();
   await page.keyboard.press("Escape");
@@ -57,9 +58,144 @@ test("a long title wraps inside the header instead of being clipped, and a narro
   // visual order is DOM order: Close, the others, the ink action last
   const order = await dialog.locator(".fui-dialog-footer .fui-button").evaluateAll((all) => all.map((button) => button.textContent));
   expect(order).toEqual(["Close", "Keep editing", "Discard", "Save as template"]);
-  // the same story on a desktop window is the default width, not full screen
+  // the same story on a desktop window is the default width, not full screen, and its four actions fit on one row
   await open(page, "tests-overlays--long-title", 1440, 900);
   expect(Math.round((await page.getByRole("dialog").boundingBox())!.width)).toBe(512);
+  expect(new Set(await page.locator(".fui-dialog-footer .fui-button").evaluateAll((all) => all.map((button) => button.getBoundingClientRect().top))).size).toBe(1);
+});
+
+for (const [width, name] of [[1440, "tests-overlays--two-line-title"], [390, "tests-overlays--two-line-title"], [1440, "tests-overlays--sheet-with-long-body"], [390, "tests-overlays--sheet-with-long-body"]] as const) {
+  test(`the X is on the title's first line and its mark ends where the content ends (${name.split("--")[1]}, ${width})`, async ({ page }) => {
+    await open(page, name, width);
+    const at = await page.locator(".fui-dialog").evaluate((dialog) => {
+      const words = document.createRange();
+      words.selectNodeContents(dialog.querySelector(".fui-dialog-title")!);
+      const lines = [...words.getClientRects()];
+      const mark = dialog.querySelector(".fui-dialog-close svg")!.getBoundingClientRect();
+      const middle = (box: DOMRect) => box.top + box.height / 2;
+      const key = dialog.querySelector(".fui-dialog-close")!.getBoundingClientRect();
+      return {
+        off: Math.abs(middle(mark) - middle(lines[0])),
+        // Lucide draws the X from 5 to 19 of its 24 units, so the mark ends 5/24 of the icon before the icon does.
+        end: mark.right - (mark.width * 5) / 24,
+        field: dialog.querySelector(".fui-input")!.getBoundingClientRect().right,
+        title: Math.max(...lines.map((line) => line.right)),
+        glyph: mark.left,
+        key: Math.round(key.height),
+      };
+    });
+    expect(at.off).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(at.end - at.field)).toBeLessThanOrEqual(1);
+    expect(at.title).toBeLessThan(at.glyph);
+    expect(at.key).toBe(width === 390 ? 44 : 32);
+  });
+}
+
+test("the title gives way to the X, and the description under it has the whole measure", async ({ page }) => {
+  await open(page, "tests-overlays--two-line-title");
+  const box = (selector: string) => page.locator(`.fui-dialog ${selector}`).first().evaluate((element) => element.getBoundingClientRect().right);
+  expect(await box(".fui-description")).toBe(await box(".fui-input"));
+  expect(await box(".fui-dialog-title")).toBeLessThan(await box(".fui-dialog-close svg"));
+});
+
+const veils = (page: Page) => page.locator(".fui-backdrop").evaluateAll((all) => all.map((veil) => getComputedStyle(veil).opacity));
+
+test("a dialog over a dialog: one veil, under the top one; Escape closes the question alone and gives the focus back", async ({ page }) => {
+  await open(page, "tests-overlays--dialog-over-dialog");
+  const report = page.getByRole("dialog", { name: "Weekly report" });
+  await expect(report).toBeVisible();
+  await expect.poll(() => veils(page)).toEqual(["1"]);
+  await report.getByLabel("Report").fill("Kept.");
+  await report.getByRole("button", { name: "Discard" }).focus();
+  await page.keyboard.press("Enter");
+  const question = page.getByRole("alertdialog", { name: "Discard the report?" });
+  await expect(question.getByRole("button", { name: "Keep writing" })).toBeFocused();
+  await expect.poll(() => veils(page)).toEqual(["0", "1"]);
+  // What is behind is covered: the veil of the question is what a press on the report meets.
+  const under = await page.evaluate(() => {
+    const [behind, front] = [...document.querySelectorAll<HTMLElement>(".fui-dialog")];
+    const [outer, inner] = [behind.getBoundingClientRect(), front.getBoundingClientRect()];
+    return { insideLeft: inner.left - outer.left, insideRight: outer.right - inner.right, covered: !behind.contains(document.elementFromPoint(outer.left + 40, outer.top + 40)), behind: getComputedStyle(behind).filter };
+  });
+  expect(under.covered).toBe(true);
+  expect(under.behind).toBe("none");
+  expect(under.insideLeft).toBeCloseTo(48, 0);
+  expect(under.insideRight).toBeCloseTo(48, 0);
+  await page.keyboard.press("Escape");
+  await expect(question).toBeHidden();
+  await expect(report).toBeVisible();
+  await expect(report.getByRole("button", { name: "Discard" })).toBeFocused();
+  await expect(report.getByLabel("Report")).toHaveValue("Kept.");
+  await expect.poll(() => veils(page)).toEqual(["1"]);
+  // closeOnClick: the answer that acts closes the question, as Radix does.
+  await page.keyboard.press("Enter");
+  await question.getByRole("button", { name: "Discard" }).click();
+  await expect(question).toBeHidden();
+  await expect(report).toBeVisible();
+});
+
+test("a question over a sheet, asked with useConfirm: beside it in the page and still over it, with one veil", async ({ page }) => {
+  await open(page, "tests-overlays--question-over-sheet");
+  const sheet = page.getByRole("dialog", { name: "Members" });
+  const ask = sheet.getByRole("button", { name: "Remove Ada" });
+  await ask.focus();
+  await page.keyboard.press("Enter");
+  const question = page.getByRole("alertdialog", { name: "Remove Ada from the project?" });
+  await expect(question.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await expect.poll(() => veils(page)).toEqual(["0", "1"]);
+  const portals = await page.evaluate(() => [...document.querySelectorAll(".fui-dialog")].map((dialog) => dialog.closest("[data-base-ui-portal]")!.parentElement === document.body));
+  expect(portals).toEqual([true, true]);
+  await page.keyboard.press("Escape");
+  await expect(question).toBeHidden();
+  await expect(sheet).toBeVisible();
+  await expect(ask).toBeFocused();
+  await expect(sheet.getByRole("status")).toHaveText("Kept.");
+  await expect.poll(() => veils(page)).toEqual(["1"]);
+});
+
+for (const story of ["sheet-with-footer", "sheet-with-long-body"] as const) {
+  test(`the actions of a sheet are on its bottom edge and stay there (${story})`, async ({ page }) => {
+    await open(page, `tests-overlays--${story}`, 1440, 700);
+    const read = () =>
+      page.locator(".fui-dialog").evaluate((sheet) => {
+        const body = sheet.querySelector(".fui-dialog-body");
+        const footer = sheet.querySelector(".fui-dialog-footer")!.getBoundingClientRect();
+        return { sheet: sheet.getBoundingClientRect().bottom, footer: footer.bottom, header: sheet.querySelector(".fui-dialog-header")!.getBoundingClientRect().top, scrolls: body ? body.scrollHeight > body.clientHeight : sheet.scrollHeight > sheet.clientHeight };
+      });
+    const before = await read();
+    expect(before.footer).toBe(before.sheet);
+    expect(before.scrolls).toBe(story === "sheet-with-long-body");
+    if (!before.scrolls) return;
+    await page.locator(".fui-dialog-body").evaluate((body) => (body.scrollTop = body.scrollHeight));
+    expect(await read()).toEqual(before);
+  });
+}
+
+test("on a phone with a notch a padded sheet keeps clear of it, and so does a dialog that is the whole screen", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "the insets of a notch can only be set through CDP");
+  const session = await page.context().newCDPSession(page);
+  const insets = (top: number, right: number, bottom: number, left: number) => session.send("Emulation.setSafeAreaInsetsOverride" as never, { insets: { top, topMax: top, right, rightMax: right, bottom, bottomMax: bottom, left, leftMax: left } } as never);
+  const padding = (selector: string) => page.locator(selector).evaluate((element) => { const style = getComputedStyle(element); return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft]; });
+  await insets(47, 0, 34, 0);
+  await open(page, "tests-overlays--modal-sheet", 390, 844);
+  // What wins on the element, whatever number of rules had a say: this sheet has no DialogBody and is padded.
+  expect(await padding(".fui-dialog")).toEqual(["47px", "20px", "34px", "20px"]);
+  await open(page, "tests-overlays--sheet-with-long-body", 390, 844);
+  expect((await padding(".fui-dialog-header")).slice(0, 1)).toEqual(["47px"]);
+  expect((await padding(".fui-dialog-footer")).slice(2, 3)).toEqual(["34px"]);
+  await open(page, "tests-overlays--settings-dialog", 390, 844);
+  expect((await padding(".fui-dialog-header")).slice(0, 1)).toEqual(["47px"]);
+  // On its side: only the edge it is docked to gives up room.
+  await insets(0, 47, 21, 47);
+  await open(page, "tests-overlays--modal-sheet", 844, 390);
+  expect(await padding(".fui-dialog")).toEqual(["24px", "24px", "24px", "47px"]);
+  await insets(0, 0, 0, 0);
+});
+
+test("a header that is said and not shown takes one clipped pixel", async ({ page }) => {
+  await open(page, "tests-commands--palette-dialog");
+  const box = await page.locator(".fui-dialog-header.fui-sr-only").evaluate((element) => { const style = getComputedStyle(element); return { width: style.width, height: style.height, padding: style.padding, margin: style.margin }; });
+  expect(box).toEqual({ width: "1px", height: "1px", padding: "0px", margin: "-1px" });
 });
 
 test("the settings size: the rail and the panel scroll on their own inside a fixed frame", async ({ page }) => {
@@ -255,7 +391,7 @@ test("a status popover opens from its named trigger and Escape returns focus to 
   await expect(trigger).toBeFocused();
 });
 
-// ------------------------------------------------- 0.8.1: the drawer, the Close variant, the sticky footer
+// ------------------------------------------------- a sheet under a header, the Close variant, the sticky footer
 
 const drawerId = (rtl: boolean) => `tests-overlays--drawer-under-header${rtl ? "-rtl" : ""}`;
 const openTheme = async (page: Page, id: string, theme: "light" | "dark", width = 1440, height = 900) => {
@@ -342,10 +478,10 @@ test("a sheet with no options keeps its geometry: full height, 26rem, at the ove
     const box = popup.getBoundingClientRect();
     return { top: box.top, left: box.left, width: box.width, height: box.height, z: getComputedStyle(popup).zIndex, side: popup.dataset.side, inBody: popup.closest("body") !== null && popup.parentElement?.parentElement === document.body };
   });
-  expect(geometry).toEqual({ top: 0, left: 0, width: 416, height: 900, z: "51", side: "left", inBody: true });
+  expect(geometry).toEqual({ top: 0, left: 0, width: 416, height: 900, z: "50", side: "left", inBody: true });
 });
 
-test("a close variant: the footer Close takes the variant of the content, the footer's own wins, the default stays secondary", async ({ page }) => {
+test("a close variant: the footer Close takes the variant of the content, the footer's own wins, the default is an outline, as Cancel is", async ({ page }) => {
   await open(page, "tests-overlays--close-variant", 1440, 900);
   const dialog = page.getByRole("dialog", { name: "Discard your changes?" });
   await expect(dialog).toBeVisible();
@@ -359,7 +495,7 @@ test("a close variant: the footer Close takes the variant of the content, the fo
   expect(await second.getByRole("button", { name: "Close", exact: true }).getAttribute("data-variant")).toBe("ghost");
   await page.keyboard.press("Escape");
   await open(page, "tests-overlays--fixed-dialog", 1440, 900);
-  expect(await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).getAttribute("data-variant")).toBe("secondary");
+  expect(await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).getAttribute("data-variant")).toBe("outline");
 });
 
 /**
@@ -403,9 +539,8 @@ for (const [width, height, text] of [[568, 320, 100], [1024, 400, 100], [320, 56
     const dialog = page.locator(".fui-dialog");
     // the layout under test: the dialog scrolls as a whole and only the footer sticks
     expect(await page.locator(".fui-dialog-footer").evaluate((element) => getComputedStyle(element).position)).toBe("sticky");
-    const size = await dialog.evaluate((element) => parseFloat(element.style.getPropertyValue("--fui-dialog-footer-size")));
-    expect(size).toBeGreaterThan(40);
-    expect(await dialog.evaluate((element) => Math.round(parseFloat(getComputedStyle(element).scrollPaddingBlockEnd)) - Math.round(parseFloat(element.style.getPropertyValue("--fui-dialog-footer-size"))))).toBeGreaterThanOrEqual(16); // the footer plus some air (a spacing token)
+    // the footer plus some air
+    expect(await dialog.evaluate((element) => parseFloat(getComputedStyle(element).scrollPaddingBlockEnd) - element.querySelector(".fui-dialog-footer")!.getBoundingClientRect().height)).toBeGreaterThanOrEqual(16);
     const seen = await tabThroughFields(page);
     expect(seen.length).toBeGreaterThanOrEqual(10);
     expect(seen.filter((field) => !field.ok)).toEqual([]);
