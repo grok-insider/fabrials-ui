@@ -100,11 +100,8 @@ describe("the keys of a Command", () => {
       await user.keyboard(keys);
       return current();
     };
-    expect(await after("{ArrowDown}")).toBe("Inbox");
-    expect(await after("{Control>}n{/Control}")).toBe("Contacts");
-    expect(await after("{Control>}j{/Control}")).toBe("Write a message");
-    expect(await after("{Control>}k{/Control}")).toBe("Contacts");
-    expect(await after("{Control>}p{/Control}")).toBe("Inbox");
+    expect(await after("{ArrowDown}{ArrowDown}")).toBe("Contacts");
+    expect(await after("{ArrowUp}")).toBe("Inbox");
     expect(await after("{Alt>}{ArrowDown}{/Alt}")).toBe("Write a message");
     expect(await after("{Alt>}{ArrowUp}{/Alt}")).toBe("Common rules");
     expect(await after("{ArrowUp}")).toBe("Common rules");
@@ -120,20 +117,20 @@ describe("the keys of a Command", () => {
     expect(input()).toBe(document.activeElement);
   });
 
-  it("go round with loop, and leave Ctrl+N alone without vimBindings", async () => {
+  it("go round with loop", async () => {
     const user = userEvent.setup();
-    render(
-      <Palette loop vimBindings={false}>
-        {rows}
-      </Palette>,
-    );
+    render(<Palette loop>{rows}</Palette>);
     input().focus();
     await user.keyboard("{ArrowUp}");
     expect(current()).toBe("Mail");
-    await user.keyboard("{Control>}n{/Control}");
-    expect(current()).toBe("Mail");
     await user.keyboard("{ArrowDown}");
     expect(current()).toBe("Common rules");
+  });
+
+  it("leave a letter with Ctrl to the page and the browser: the key that opens a palette can close it", () => {
+    render(<Palette defaultValue="Contacts">{rows}</Palette>);
+    for (const key of ["n", "j", "p", "k"]) expect(fireEvent.keyDown(input(), { key, ctrlKey: true }), key).toBe(true);
+    expect(current()).toBe("Contacts");
   });
 
   it("leave a key that the host has used, and the ones that belong to an input method", async () => {

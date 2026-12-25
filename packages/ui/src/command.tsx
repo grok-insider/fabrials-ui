@@ -59,7 +59,6 @@ function Command({
   shouldFilter,
   loop,
   disablePointerSelection,
-  vimBindings,
   className,
   onKeyDown,
   children,
@@ -72,7 +71,7 @@ function Command({
     defaultValue?: string;
   }) {
   const id = useId();
-  const options = { value, onValueChange, filter, shouldFilter, loop, disablePointerSelection, vimBindings };
+  const options = { value, onValueChange, filter, shouldFilter, loop, disablePointerSelection };
   const [palette] = useState(() => createPalette({ ...options, defaultValue }));
   usePalette(palette, palette.changes);
   useLayoutEffect(() => palette.settle(options));

@@ -105,6 +105,12 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - **What it finds is in order.** The groups are sorted by their best row (they kept the order of the page), and an empty input gives the order of the page back. A row with `forceMount` keeps its place and its group shows with it.
 - **Answers that arrive late.** A row that comes while something is typed is found by its text, and the keys stay on the first row until a person moves them.
 - **The keys and the focus.** The first row is named by the input from the start (`aria-activedescendant`), `onValueChange` is told without a `value` too, a page does not scroll to a list further down it when it loads, a click on a row leaves the focus in the input, Shift+Home and Shift+End select text, and Enter on a button inside a row is that button's.
+- **A letter with Ctrl is the page's.** Ctrl with N, J, P or K moved the row and kept the key, so the Ctrl K that opened a palette went up a row instead of closing it. `vimBindings` is gone, and one key opens and closes:
+
+  ```tsx
+  useHotkeys({ "mod+k": { handler: () => setOpen((open) => !open), whenTyping: true, inOverlays: open } });
+  ```
+
 - **`CommandDialog`** needs a `<Command>` inside, as before; without it, it says so in a sentence.
 - A row makes room for a tick only when it is given `data-checked`, and says it with `aria-checked`.
 - `CommandItem` takes `render`: `<CommandItem render={<a href="/inbox" />}>` is a link, which opens in a tab of its own with the middle button.
@@ -186,8 +192,29 @@ Sentences of `DESIGN.md` that change, with what to write instead.
 ## Third party
 
 - Remove `sonner` and `cmdk` from `packages/ui/package.json`. Nothing in `packages/` or `apps/site` imports them.
-- A row for `THIRD_PARTY.md`: cmdk 1.1.1 (the list with virtual focus) and command-score (its scores), MIT, Paco Coursey and Conrad Irwin, adapted in `packages/ui/src/command-core.ts`, which carries the notice.
-- `docs/provenance.md` still names both packages (lines 27 and 34 to 39).
+- A row for `THIRD_PARTY.md`. The module starts with the notice, as `/*! … */`, which the build keeps:
+
+  ```md
+  | cmdk 1.1.1 (the list of a palette) and command-score 0.1.2, by Conrad Irwin (its scores) | MIT | `packages/ui/src/command-core.ts` |
+  ```
+
+- The text that goes with it, where the licences are:
+
+  ```text
+  MIT License
+
+  Copyright (c) 2022 Paco Coursey
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+  ```
+
+  The package of command-score says MIT and has no licence file of its own.
+- `docs/provenance.md`: `command.tsx` is "shadcn/ui; its core, `command-core.ts`, is adapted from cmdk 1.1.1 and command-score", `toaster.tsx` is "Fabrials, on Base UI's Toast", and the paragraph under the table names `cmdk` and `sonner` as dependencies, which they no longer are.
+
 ## Requests
 
 - "A tree view, a bottom drawer, a time picker, a menubar, more chart kinds": the drawer is done.

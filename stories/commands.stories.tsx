@@ -326,13 +326,13 @@ function EveryCommand({ onRun, defaultValue }: { onRun: (name: string) => void; 
 function FromTheLauncherPage() {
   const [open, setOpen] = useState(false);
   const [ran, setRan] = useState("none");
-  useHotkeys({ "mod+k": () => setOpen(true) });
+  useHotkeys({ "mod+k": { handler: () => setOpen((open) => !open), whenTyping: true, inOverlays: open } });
   const run = (name: string) => {
     setRan(name);
     setOpen(false);
   };
   return (
-    <Page title="From the launcher" description="Press the launcher or Ctrl K, type or move with the arrows, and press Enter. Escape leaves, and the focus goes back.">
+    <Page title="From the launcher" description="Press the launcher or Ctrl K, type or move with the arrows, and press Enter. Escape leaves, and so does Ctrl K, and the focus goes back.">
       <Block title="Over the page">
         <Frame width={480}>
           <CommandTrigger label="Search or run a command" keys={["mod", "K"]} onClick={() => setOpen(true)} />

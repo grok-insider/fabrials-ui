@@ -576,6 +576,13 @@ test("a palette from its launcher, by the keyboard: ready to type in, it finds, 
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(launcher).toBeFocused();
+
+  // A letter with Ctrl is the page's, so the key that opens the palette closes it.
+  await page.keyboard.press("Control+k");
+  await expect(input).toBeFocused();
+  await page.keyboard.press("Control+k");
+  await expect(dialog).toHaveCount(0);
+  await expect(launcher).toBeFocused();
 });
 
 test("a palette in the page starts on the row it is given, in view, and the page does not move", async ({ page }) => {

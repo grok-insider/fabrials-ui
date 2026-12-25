@@ -1,5 +1,3 @@
-// What a Command knows: the rows that match what is typed, their order, and the one row the keys are on while the focus
-// stays in the input. The rows are arbitrary children, so the order lives in the page: it is read from it and written to it.
 /*!
  * Adapted from cmdk 1.1.1, https://github.com/pacocoursey/cmdk (MIT). Its scores come from command-score,
  * https://github.com/superhuman/command-score (MIT, Conrad Irwin).
@@ -19,6 +17,9 @@
  * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
  * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+
+// What a Command knows: the rows that match what is typed, their order, and the one row the keys are on while the focus
+// stays in the input. The rows are arbitrary children, so the order lives in the page: it is read from it and written to it.
 import type { KeyboardEvent } from "react";
 import { isControlTarget } from "./hotkeys";
 
@@ -88,7 +89,6 @@ export type PaletteOptions = {
   filter?: CommandFilter;
   shouldFilter?: boolean;
   loop?: boolean;
-  vimBindings?: boolean;
   disablePointerSelection?: boolean;
 };
 
@@ -278,8 +278,7 @@ export function createPalette({ defaultValue = "", ...first }: PaletteOptions & 
       // The Enter that ends a word of an input method is not ours, nor is that of a button among the rows.
       if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
       if (event.key === "Enter" && isControlTarget(event.target)) return;
-      const letter = options.vimBindings !== false && event.ctrlKey ? event.key : "";
-      const step = event.key === "ArrowDown" || letter === "n" || letter === "j" ? 1 : event.key === "ArrowUp" || letter === "p" || letter === "k" ? -1 : 0;
+      const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
       const first = (event.key === "Home" && !event.shiftKey) || (step < 0 && event.metaKey);
       const last = (event.key === "End" && !event.shiftKey) || (step > 0 && event.metaKey);
       if (event.key !== "Enter" && !step && !first && !last) return;

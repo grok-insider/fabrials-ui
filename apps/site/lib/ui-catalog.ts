@@ -1204,7 +1204,6 @@ export const uiCatalog: UiCatalogItem[] = [
       ["Command.shouldFilter", "boolean", "false shows the rows you give it, in your order: the answers of a server, for one. Default true."],
       ["Command.filter", "(value: string, search: string, keywords?: string[]) => number", "Your own score for a row: 0 hides it, and the highest comes first."],
       ["Command.loop", "boolean", "The arrows go on from the last row to the first. Default false."],
-      ["Command.vimBindings", "boolean", "Ctrl with N or J goes down, and with P or K goes up. Default true."],
       ["Command.disablePointerSelection", "boolean", "The pointer does not move the row that is marked. Default false."],
       ["CommandInput.value", "string", "What is typed, for a host that keeps it."],
       ["CommandInput.onValueChange", "(search: string) => void", "Called with every letter: where a search on a server starts."],
@@ -1225,7 +1224,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["CommandDialog.title", "string", "Its name, for a screen reader. LabelsProvider sets it as labels.command.title. Default \"Command palette\"."],
       ["CommandDialog.description", "string", "What it is for, for a screen reader. LabelsProvider sets it as labels.command.description. Default \"Search for a page or an action.\"."],
     ],
-    "The focus stays in the input: the arrows move over the rows, Home and End go to the ends, Alt with an arrow goes from group to group, and Enter runs the row. A row matches when it has the letters that are typed in their order, and the best match comes first. CommandDialog does not add a Command: write one inside it. Open it with useHotkeys and from a CommandTrigger, and it appears in place, because a key called it.",
+    "The focus stays in the input: the arrows move over the rows, Home and End go to the ends, Alt with an arrow goes from group to group, and Enter runs the row. A row matches when it has the letters that are typed in their order, and the best match comes first. A letter with Ctrl is the page's, so the key that opens a palette can close it. CommandDialog does not add a Command: write one inside it. It appears in place, because a key called it.",
   ),
   ui(
     "command-trigger",
