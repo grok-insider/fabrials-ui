@@ -63,6 +63,29 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - It has less than shadcn's: no `showSwipeHandle` (the handle is drawn where there is a touch screen), no `swipeDirection` (a `Sheet` stands at the sides), no `snapPoints` and no `modal={false}`.
 - Base UI's `VirtualKeyboardProvider`, which moves a drawer over the keyboard of a phone, is not used: it is 37 KB of source and a phone is needed to judge it. The browser scrolls the field that takes the focus into view, as it does in a dialog.
 
+### Confirmations
+
+- **`ConfirmDialog` and `InlineConfirm` take the same props**: `details`, `pending`, `error`, `fallbackError`, `acknowledgement`, `acknowledgementKey` and `finalFocus`. `children` and `returnFocusRef` of `InlineConfirm` still work and are deprecated: they are `details` and `finalFocus`. `useInlineConfirm` hands out `finalFocus`.
+- **Asked again, a question has nothing of the last time**: no failure, no tick, and no late answer of an action that was given up. A `ConfirmDialog` that the host closed used to open with the old error in it.
+- **`useConfirm` takes `onConfirm`.** With it the dialog stays for the work and says its failure, and the promise is `true` when the action is done:
+
+  ```tsx
+  const removed = await confirm({
+    title: "Remove Ada from the project?",
+    confirmLabel: "Remove",
+    pendingLabel: "Removing",
+    destructive: true,
+    onConfirm: () => removeMember(ada.id),
+  });
+  ```
+
+  Without `onConfirm` nothing changes. Without a `ConfirmProvider` the browser asks, and a failure of `onConfirm` rejects, because there is no dialog to say it in.
+- **"Are you sure?" is gone.** The title is the host's; a question without one says "Continue?".
+- A failure is one line in red ink with its glyph, over the answers, in both. In `ConfirmDialog` it was a coloured plate.
+- The words of both are the scope `confirm` of `LabelsProvider`: `cancel`, `confirm`, `question`, `failed` and `acknowledge`.
+- `.fui-confirm-dialog` and `.fui-inline-confirm` stay. `.fui-inline-confirm-error` and `-acknowledgement` are `.fui-confirm-error` and `.fui-confirm-acknowledgement`; `.fui-confirm-dialog-title` is gone, as every dialog title breaks a long name now.
+- An answer that destroys is solid red and the button that asks is an outline: `ConfirmActionButton buttonProps={{ variant: "outline" }}`.
+
 ### How overlays arrive and leave
 
 - Everything that comes over the page fades and comes 4 px from the side it belongs to in 150 ms, and leaves in 100. A sheet no longer slides across its own width and a menu no longer grows. Reduced motion keeps the fade.

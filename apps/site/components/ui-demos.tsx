@@ -889,17 +889,26 @@ function wait(ms: number) {
 
 function AwaitedConfirm() {
   const confirm = useConfirm();
-  const [answer, setAnswer] = useState("Nothing asked yet");
+  const [answer, setAnswer] = useState("Asked with useConfirm");
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm">
       <Button
         variant="outline"
         onClick={async () => {
-          const yes = await confirm({ title: "Discard this draft?", description: "It is not saved anywhere else.", confirmLabel: "Discard", destructive: true });
-          setAnswer(yes ? "Confirmed" : "Dismissed");
+          const discarded = await confirm({
+            title: "Discard this draft?",
+            description: "It is not saved anywhere else. This example changes nothing.",
+            confirmLabel: "Discard",
+            pendingLabel: "Discarding",
+            destructive: true,
+            onConfirm: async () => {
+              await wait(700);
+            },
+          });
+          setAnswer(discarded ? "Draft discarded" : "Draft kept");
         }}
       >
-        Await a confirm
+        Discard draft
       </Button>
       <span role="status">{answer}</span>
     </div>
@@ -920,13 +929,13 @@ function ConfirmDemo() {
             await wait(900);
             return { ok: true };
           }}
-          pendingLabel="Restoring…"
-          title="Restore workspace?"
+          pendingLabel="Restoring"
+          title="Restore the workspace?"
         >
           Restore (succeeds)
         </ConfirmActionButton>
         <ConfirmActionButton
-          buttonProps={{ variant: "destructive" }}
+          buttonProps={{ variant: "outline" }}
           confirmLabel="Revoke link"
           description="Anyone holding the public link loses access immediately."
           destructive
@@ -934,17 +943,17 @@ function ConfirmDemo() {
             await wait(700);
             return { ok: false, error: "The link was already revoked by another administrator." };
           }}
-          pendingLabel="Revoking…"
-          title="Revoke public link?"
+          pendingLabel="Revoking"
+          title="Revoke the public link?"
         >
           Revoke (fails)
         </ConfirmActionButton>
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <Button variant="secondary" onClick={() => setOpen(true)}>
-          Controlled with details
+        <Button variant="outline" onClick={() => setOpen(true)}>
+          Remove members
         </Button>
-        <span role="status">Removed: {removed}</span>
+        <span role="status">{removed} removed</span>
       </div>
       <ConfirmProvider>
         <AwaitedConfirm />
@@ -966,7 +975,8 @@ function ConfirmDemo() {
         }}
         onOpenChange={setOpen}
         open={open}
-        title="Remove members?"
+        pendingLabel="Removing"
+        title="Remove these members?"
       />
     </Frame>
   );

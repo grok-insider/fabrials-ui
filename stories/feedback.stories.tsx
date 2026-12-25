@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Archive, Bell, CircleCheck, CloudOff, Lock, OctagonX, Search, Trash2, WifiOff } from "lucide-react";
 import {
@@ -211,6 +211,7 @@ function DeleteContactDemo() {
 function AwaitedConfirmDemo() {
   const confirm = useConfirm();
   const [answer, setAnswer] = useState("No question asked yet.");
+  const attempts = useRef(0);
   return (
     <div className="catalogue-stack">
       <div className="catalogue-row">
@@ -240,6 +241,28 @@ function AwaitedConfirmDemo() {
           <Archive aria-hidden />
           Archive selected
         </Button>
+        <Button
+          variant="outline"
+          onClick={async () => {
+            attempts.current = 0;
+            const yes = await confirm({
+              title: "Empty the trash?",
+              description: "12 messages are deleted for good. The first try fails here, so you can see what it says.",
+              confirmLabel: "Empty the trash",
+              pendingLabel: "Emptying",
+              destructive: true,
+              onConfirm: async () => {
+                attempts.current += 1;
+                await new Promise((resolve) => setTimeout(resolve, 400));
+                if (attempts.current === 1) throw new Error("The connection dropped. Try again.");
+              },
+            });
+            setAnswer(yes ? `Confirmed: emptied at try ${attempts.current}.` : "Dismissed: the trash is as it was.");
+          }}
+        >
+          <Trash2 aria-hidden />
+          Empty the trash
+        </Button>
       </div>
       <p role="status" style={{ margin: 0 }}>{answer}</p>
     </div>
@@ -264,7 +287,7 @@ function ConfirmationsPage() {
           </ConfirmActionButton>
         </div>
       </Block>
-      <Block title="useConfirm" description="const yes = await confirm({ title, description, destructive }). Escape, Cancel and the backdrop resolve false; focus returns to the control that asked. Without a ConfirmProvider it is window.confirm.">
+      <Block title="useConfirm" description="const yes = await confirm({ title, description, destructive }). Escape and Cancel resolve false; focus returns to the control that asked. With onConfirm the dialog stays for the work and says its failure. Without a ConfirmProvider it is window.confirm.">
         <Frame width={560}>
           <ConfirmProvider>
             <AwaitedConfirmDemo />

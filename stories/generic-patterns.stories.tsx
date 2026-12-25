@@ -72,7 +72,7 @@ function ConfirmDemo() {
             Restore (succeeds)
           </ConfirmActionButton>
           <ConfirmActionButton
-            buttonProps={{ variant: "destructive" }}
+            buttonProps={{ variant: "outline" }}
             confirmLabel="Revoke link"
             description="Anyone holding the public link loses access immediately."
             destructive

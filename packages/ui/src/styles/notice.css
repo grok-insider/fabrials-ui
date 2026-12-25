@@ -314,9 +314,9 @@
     color: var(--brand-ink);
   }
   /* States and time (InlineConfirm, Countdown, StatePage, ErrorState, BackButton, ActionBar) */
-  /* A question asked in place: a quiet block, not a plate, so it can sit on a card. The answer that destroys is the one red thing
-     in it. When it opens it is scrolled into view
-     with this much kept free under it: the sticky bar's measured height and the on-screen keyboard, when either is there. */
+  /* A question asked in place: a quiet block, not a plate, so it can sit on a card. The answer that destroys is the one red thing in it.
+     When it opens it is scrolled into view with this much kept free under it: the sticky bar's measured height and the on-screen
+     keyboard, when either is there. */
   .fui-inline-confirm {
     display: grid;
     gap: var(--fui-space-3);
@@ -348,18 +348,28 @@
     color: var(--muted-foreground);
     text-wrap: pretty;
   }
-  .fui-inline-confirm-acknowledgement {
+  .fui-confirm-acknowledgement {
     display: grid;
+    gap: var(--fui-space-1);
     min-inline-size: 0;
   }
-  .fui-inline-confirm-acknowledgement > .fui-native-choice {
+  /* The target is 24 px high, or 44 under a finger, and most of what it has over its words is in the gaps around it. */
+  .fui-confirm-acknowledgement > .fui-native-choice {
     align-items: flex-start;
-    padding-block: var(--fui-space-3);
+    min-block-size: 0;
+    margin-block: -0.125rem;
+    padding-block: 0.125rem;
   }
-  .fui-inline-confirm-acknowledgement .fui-native-checkbox {
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-confirm-acknowledgement > .fui-native-choice {
+      margin-block: -0.5rem;
+      padding-block: 0.75rem;
+    }
+  }
+  .fui-confirm-acknowledgement .fui-native-checkbox {
     margin-block-start: 0.1875rem;
   }
-  .fui-inline-confirm-error {
+  .fui-confirm-error {
     display: flex;
     align-items: flex-start;
     gap: var(--fui-space-2);
@@ -368,7 +378,7 @@
     font-size: var(--fui-text-control);
     line-height: var(--fui-leading-sm);
   }
-  .fui-inline-confirm-error > svg {
+  .fui-confirm-error > svg {
     flex-shrink: 0;
     inline-size: 1rem;
     block-size: 1rem;
@@ -381,14 +391,8 @@
     min-inline-size: 0;
   }
   @media (max-width: 30rem) {
-    /* On a phone the two answers share the row, so neither is a small target beside a large one. */
     .fui-inline-confirm-actions > .fui-button {
-      flex: 1 1 8rem;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-inline-confirm {
-      animation: fui-inline-confirm-in var(--fui-duration-slow) var(--fui-ease-out) both;
+      flex: 1 1 auto;
     }
   }
   @media (forced-colors: active) {
@@ -399,14 +403,6 @@
     .fui-inline-confirm[data-destructive] {
       border: 2px solid CanvasText;
     }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-  @keyframes fui-inline-confirm-in {
-    from {
-      opacity: 0;
-      translate: 0 4px;
-    }
-  }
   }
 }
 

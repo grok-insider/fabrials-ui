@@ -85,6 +85,7 @@
     font-weight: var(--fui-weight-semibold);
     line-height: var(--fui-leading-lg);
     letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
     text-wrap: balance;
   }
   .fui-dialog > .fui-dialog-title {
@@ -297,9 +298,10 @@
     }
   }
   @media (max-width: 30rem) {
-    /* Two answers share the row. With three or more the main one, last as in the tab order, has the bottom row, under the thumb. */
+    /* Two answers share the row, each with the room its words need. With three or more the main one, last as in the tab order, has the
+       bottom row, under the thumb. */
     .fui-dialog-footer > .fui-button {
-      flex: 1 1 calc(50% - var(--fui-space-2));
+      flex: 1 1 auto;
     }
     .fui-dialog-footer > .fui-button[data-variant="default"]:nth-child(n + 3) {
       flex-basis: 100%;
@@ -391,13 +393,10 @@
   .fui-backdrop[data-swipe-dismiss] {
     opacity: 0;
   }
-  .fui-confirm-dialog-title {
-    overflow-wrap: anywhere;
-  }
   .fui-confirm-dialog-body {
     display: grid;
     gap: var(--fui-space-3);
-    min-width: 0;
+    min-inline-size: 0;
     overflow-wrap: anywhere;
   }
   /* The slot of a side panel, and the portal in it, draw no box: the panel is the item of the row. Until there is one, which is the first

@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   Alert,
@@ -17,15 +17,22 @@ import {
   ConfirmActionButton,
   ConfirmDialog,
   ConfirmProvider,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  InlineConfirm,
   Kbd,
   KbdGroup,
+  LabelsProvider,
   RelativeTime,
   StatePanel,
   useClock,
   useConfirm,
   useModifierKey,
+  type ConfirmDialogProps,
   type ConfirmFunction,
   type ConfirmOutcome,
+  type ConfirmResult,
 } from "@fabrials/ui";
 
 afterEach(() => {
@@ -33,6 +40,9 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
+
+// jsdom has no layout, so it does not scroll.
+Element.prototype.scrollIntoView ??= () => {};
 
 describe("StatePanel", () => {
   it("announces an error as an alert with its heading level, and a stale state as a status", () => {
@@ -127,6 +137,149 @@ describe("ConfirmDialog finalFocus", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Elsewhere" })));
   });
+});
+
+// Both take the same props, and what they do with them is written once.
+describe.each([
+  ["ConfirmDialog", ConfirmDialog],
+  ["InlineConfirm", InlineConfirm],
+])("the question of %s", (_name, Question) => {
+  const ask = () => screen.getByText("Ask");
+  const answer = () => screen.getByRole("button", { name: /^(Revoke|Revoking)$/ });
+  function Asked(props: Partial<ConfirmDialogProps>) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>Ask</button>
+        <button type="button" onClick={() => setOpen(false)}>Give up</button>
+        <Question title="Revoke the link?" confirmLabel="Revoke" pendingLabel="Revoking" onConfirm={() => undefined} {...props} open={open} onOpenChange={setOpen} />
+      </>
+    );
+  }
+  const asked = async () => {
+    fireEvent.click(ask());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" })));
+  };
+
+  it("says why it failed, and asked again it says nothing of the last time, however it closed", async () => {
+    const user = userEvent.setup();
+    render(<Asked onConfirm={async () => ({ ok: false, error: "It was already revoked." })} />);
+    for (const close of [() => user.keyboard("{Escape}"), () => fireEvent.click(screen.getByText("Give up"))]) {
+      await asked();
+      await user.click(answer());
+      expect((await screen.findByRole("alert")).textContent).toBe("It was already revoked.");
+      await close();
+      await waitFor(() => expect(screen.queryByText("Revoke the link?")).toBeNull());
+      await asked();
+      expect(screen.queryByRole("alert")).toBeNull();
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByText("Revoke the link?")).toBeNull());
+    }
+  });
+
+  it("is deaf while it works, and a late answer is not for the next question", async () => {
+    const user = userEvent.setup();
+    const settle: Array<(result: ConfirmResult) => void> = [];
+    const onConfirm = vi.fn(() => new Promise<ConfirmResult>((resolve) => settle.push(resolve)));
+    render(<Asked onConfirm={onConfirm} />);
+    await asked();
+    await user.click(answer());
+    expect(answer().textContent).toBe("Revoking");
+    expect(answer().getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("button", { name: "Cancel" }).getAttribute("aria-disabled")).toBe("true");
+    await user.click(answer());
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Revoke the link?")).toBeTruthy();
+    // The host closes it itself and asks for something else.
+    fireEvent.click(screen.getByText("Give up"));
+    await waitFor(() => expect(screen.queryByText("Revoke the link?")).toBeNull());
+    await asked();
+    expect(answer().textContent).toBe("Revoke");
+    await act(async () => settle[0]!({ ok: false, error: "Too late." }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.click(answer());
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+    await act(async () => settle[1]!({ ok: true }));
+    await waitFor(() => expect(screen.queryByText("Revoke the link?")).toBeNull());
+  });
+
+  it("shows the work and the failure of a host that owns the request", async () => {
+    render(<Asked pending error="The connection dropped." details={<ul aria-label="Affected"><li>ada@example.org</li></ul>} />);
+    await asked();
+    expect(answer().getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("alert").textContent).toBe("The connection dropped.");
+    expect(screen.getByRole("list", { name: "Affected" })).toBeTruthy();
+  });
+
+  it("asks for its box before it acts, and the box is empty the next time", async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn();
+    render(<Asked onConfirm={onConfirm} acknowledgement={{ label: "Everyone who has it loses access" }} />);
+    await asked();
+    const box = () => screen.getByRole<HTMLInputElement>("checkbox", { name: "Everyone who has it loses access" });
+    await user.click(answer());
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(box());
+    expect(box().getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById(box().getAttribute("aria-describedby")!)?.textContent).toBe("Tick the box to continue");
+    await user.keyboard(" ");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.click(answer());
+    expect(onConfirm).toHaveBeenCalledWith({ acknowledged: true });
+    await waitFor(() => expect(screen.queryByText("Revoke the link?")).toBeNull());
+    await asked();
+    expect(box().checked).toBe(false);
+  });
+
+  it("names where the focus goes by how it was answered", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Asked finalFocus={(_closeType, outcome) => (outcome === "confirmed" ? document.getElementById("result") : undefined)} />
+        <p id="result" tabIndex={-1}>Result</p>
+      </>,
+    );
+    ask().focus();
+    await asked();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(document.activeElement).toBe(ask()));
+    await asked();
+    await user.click(answer());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText("Result")));
+  });
+
+  it("takes its words from LabelsProvider", async () => {
+    render(
+      <LabelsProvider labels={{ confirm: { cancel: "Cancelar", failed: "Algo ha fallado", acknowledge: "Marca la casilla" } }}>
+        <Asked onConfirm={() => Promise.reject(new Error(""))} acknowledgement={{ label: "Entendido" }} />
+      </LabelsProvider>,
+    );
+    fireEvent.click(ask());
+    await screen.findByRole("button", { name: "Cancelar" });
+    fireEvent.click(answer());
+    expect((await screen.findByRole("alert")).textContent).toBe("Marca la casilla");
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(answer());
+    expect((await screen.findByRole("alert")).textContent).toBe("Algo ha fallado");
+  });
+});
+
+it("an inline question in a dialog keeps its Escape to itself", async () => {
+  const user = userEvent.setup();
+  render(
+    <Dialog defaultOpen>
+      <DialogContent>
+        <DialogTitle>Session</DialogTitle>
+        <InlineConfirm defaultOpen title="End it early?" confirmLabel="End" onConfirm={() => undefined} />
+      </DialogContent>
+    </Dialog>,
+  );
+  await waitFor(() => expect(screen.getByRole("group", { name: "End it early?" }).contains(document.activeElement)).toBe(true));
+  await user.keyboard("{Escape}");
+  expect(screen.queryByText("End it early?")).toBeNull();
+  expect(screen.getByRole("dialog", { name: "Session" })).toBeTruthy();
 });
 
 describe("useConfirm", () => {
@@ -225,6 +378,51 @@ describe("useConfirm", () => {
     await screen.findByRole("alertdialog");
     unmount();
     await waitFor(() => expect(answers).toEqual([false]));
+  });
+
+  it("with onConfirm the dialog stays for the work and for its failure, and the answer is true when it is done", async () => {
+    const user = userEvent.setup();
+    const answers: boolean[] = [];
+    let attempts = 0;
+    const options = {
+      title: "Discard this draft?",
+      confirmLabel: "Discard",
+      pendingLabel: "Discarding",
+      onConfirm: async () => {
+        attempts += 1;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        if (attempts === 1) throw new Error("The connection dropped.");
+      },
+    };
+    render(<ConfirmProvider><Asker options={options} onAnswer={(value) => answers.push(value)} /></ConfirmProvider>);
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    await user.click(await screen.findByRole("button", { name: "Discard" }));
+    expect(screen.getByRole("button", { name: "Discarding" }).getAttribute("aria-busy")).toBe("true");
+    expect((await screen.findByRole("alert")).textContent).toBe("The connection dropped.");
+    expect(answers).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(answers).toEqual([true]));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    // Given up after a failure, it was not confirmed.
+    attempts = 0;
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    await user.click(await screen.findByRole("button", { name: "Discard" }));
+    await screen.findByRole("alert");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(answers).toEqual([true, false]));
+  });
+
+  it("asks \"Continue?\" when it is given no title, in the host's words when it has them", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<ConfirmProvider><Asker options={{}} onAnswer={() => undefined} /></ConfirmProvider>);
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Continue?" });
+    expect([...dialog.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Cancel", "Confirm"]);
+    unmount();
+    render(<LabelsProvider labels={{ confirm: { question: "¿Seguir?", confirm: "Seguir" } }}><ConfirmProvider><Asker options={{}} onAnswer={() => undefined} /></ConfirmProvider></LabelsProvider>);
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    await screen.findByRole("alertdialog", { name: "¿Seguir?" });
+    expect(screen.getByRole("button", { name: "Seguir" })).toBeTruthy();
   });
 
   it("is window.confirm without a provider, and shows no dialog", async () => {

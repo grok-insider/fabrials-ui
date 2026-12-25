@@ -81,13 +81,14 @@ function KeepRecording() {
         onConfirm={() => setOpen(false)}
         open={open}
         title="Keep this recording?"
-      >
-        <div>
-          <Button onClick={() => setDays(days === 30 ? 90 : 30)} size="sm" variant="secondary">
-            Keep it for {days === 30 ? 90 : 30} days instead
-          </Button>
-        </div>
-      </InlineConfirm>
+        details={
+          <div>
+            <Button onClick={() => setDays(days === 30 ? 90 : 30)} size="sm" variant="secondary">
+              Keep it for {days === 30 ? 90 : 30} days instead
+            </Button>
+          </div>
+        }
+      />
       <Button onClick={() => setOpen(true)} variant="outline">
         Keep this recording
       </Button>
@@ -124,7 +125,7 @@ export function EndSession({ onEnd }: { onEnd: () => void }) {
       id: "destructive",
       title: "Destructive, with a request",
       description:
-        "`destructive` tints the block and the answer. When `onConfirm` returns a promise the answer loads and ignores a second press; a rejection is shown in the question, which stays open to try again.",
+        "`destructive` makes the answer the one red button; the button that asks stays an outline. When `onConfirm` returns a promise the answer says it is working and ignores a second press, and a rejection is said in the question, which stays open to try again.",
       code: `<InlineConfirm
   destructive
   open={open}

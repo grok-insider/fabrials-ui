@@ -424,7 +424,7 @@ function SettingsDemo() {
         <SettingsSection title="Remove this machine" description="Local history stays on disk; the link to Fabrials is revoked.">
           <div>
             <AlertDialog>
-              <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>Unlink machine</AlertDialogTrigger>
+              <AlertDialogTrigger render={<Button variant="outline" size="sm" />}>Unlink machine</AlertDialogTrigger>
               <AlertDialogContent>
                 <DialogHeader>
                   <AlertDialogTitle>Unlink this machine?</AlertDialogTitle>

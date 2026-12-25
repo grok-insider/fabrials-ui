@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   Button,
+  ConfirmActionButton,
   ConfirmProvider,
   DescriptionDetails,
   DescriptionItem,
@@ -311,6 +312,35 @@ function QuestionOverSheetPage() {
         </Sheet>
       </Page>
     </ConfirmProvider>
+  );
+}
+
+/** All that a question can hold: the records it touches, a box to tick and why the last try failed. */
+function QuestionWithDetailsPage() {
+  return (
+    <Page title="A question with details" description="It opens on Cancel. The answer asks for the box when it is empty, and says why it failed.">
+      <ConfirmActionButton
+        defaultOpen
+        buttonProps={{ variant: "outline", style: { justifySelf: "start" } }}
+        title="Delete the harbour workspace?"
+        description="Its files and its history are deleted for everyone in it."
+        details={
+          <ul style={{ margin: 0, paddingInlineStart: "1.25rem" }}>
+            <li>Berths and cranes, 214 files</li>
+            <li>Night shift, 96 messages</li>
+          </ul>
+        }
+        acknowledgement={{ label: "I have a copy of what I need" }}
+        error="It could not be deleted: an export is running. Try again when it is done."
+        cancelLabel="Keep it"
+        confirmLabel="Delete the workspace"
+        pendingLabel="Deleting"
+        destructive
+        onConfirm={() => new Promise((_resolve, reject) => setTimeout(() => reject(new Error()), 300))}
+      >
+        Delete the workspace
+      </ConfirmActionButton>
+    </Page>
   );
 }
 
@@ -795,6 +825,7 @@ export const TwoLineTitle: Story = { render: () => <TwoLineTitlePage /> };
 export const DialogOverDialog: Story = { render: () => <DialogOverDialogPage /> };
 export const DialogOverDialogOpen: Story = { render: () => <DialogOverDialogPage open /> };
 export const QuestionOverSheet: Story = { render: () => <QuestionOverSheetPage /> };
+export const QuestionWithDetails: Story = { render: () => <QuestionWithDetailsPage /> };
 export const SettingsDialog: Story = { render: () => <SettingsDialogPage /> };
 export const NonModalSheet: Story = { render: () => <NonModalSheetPage /> };
 export const ModalSheet: Story = { render: () => <ModalSheetPage /> };

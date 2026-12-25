@@ -88,10 +88,12 @@ test("useConfirm without a provider is window.confirm, and answers false where t
     assert.equal(await first({ title: "Delete draft?", description: "It cannot be undone." }), true);
     assert.equal(await first({ title: <b>Rich</b>, fallbackText: "Plain words" }), true);
     assert.equal(await first({ title: <b>Rich</b> }), true);
+    // It has no dialog to say a failure in, so the promise says it.
+    await assert.rejects(first({ title: <b>Rich</b>, onConfirm: async () => ({ ok: false, error: "The link was already revoked." }) }), /already revoked/);
   } finally {
     delete target.window;
   }
-  assert.deepEqual(seen, ["Delete draft?\n\nIt cannot be undone.", "Plain words", "Are you sure?"]);
+  assert.deepEqual(seen, ["Delete draft?\n\nIt cannot be undone.", "Plain words", "Continue?", "Continue?"]);
 });
 
 test("relative time in deterministic mode prints the same text and title on any machine", () => {

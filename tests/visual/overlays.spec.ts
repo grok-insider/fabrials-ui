@@ -153,6 +153,65 @@ test("a question over a sheet, asked with useConfirm: beside it in the page and 
   await expect.poll(() => veils(page)).toEqual(["1"]);
 });
 
+test("an awaited question with its action, by the keyboard: it stays for the work, says the failure and closes when it is done", async ({ page }) => {
+  await open(page, "tests-feedback--confirmations");
+  const ask = page.getByRole("button", { name: "Empty the trash" });
+  await ask.focus();
+  await page.keyboard.press("Enter");
+  const question = page.getByRole("alertdialog", { name: "Empty the trash?" });
+  await expect(question.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  // At work the answer keeps the focus and takes no second press, and Escape does not close it.
+  const working = question.getByRole("button", { name: "Emptying" });
+  await expect(working).toHaveAttribute("aria-busy", "true");
+  await expect(working).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(question.getByRole("alert")).toHaveText("The connection dropped. Try again.");
+  await expect(question.getByRole("button", { name: "Empty the trash" })).toBeFocused();
+  // Asked again it says nothing of the last time.
+  await page.keyboard.press("Escape");
+  await expect(question).toBeHidden();
+  await expect(ask).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(question).toBeVisible();
+  await expect(question.getByRole("alert")).toHaveCount(0);
+  // The first try fails, the second is the one that empties it.
+  await question.getByRole("button", { name: "Empty the trash" }).click();
+  await expect(question.getByRole("alert")).toBeVisible();
+  await question.getByRole("button", { name: "Empty the trash" }).click();
+  await expect(question).toBeHidden();
+  await expect(ask).toBeFocused();
+  await expect(page.getByText("Confirmed: emptied at try 2.")).toBeVisible();
+});
+
+test("a second press that lands on a question while it leaves runs nothing", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page, "patterns-generic--confirm-dialogs");
+  await page.getByRole("button", { name: "Controlled with details" }).click();
+  const question = page.getByRole("alertdialog", { name: /^Remove members/ });
+  const answer = question.getByRole("button", { name: "Remove 3 members" });
+  await answer.click();
+  // Its action takes 600 ms. The moment the dialog begins to leave, the answer is pressed again.
+  const pressed = await question.evaluate(
+    (dialog) =>
+      new Promise<boolean>((resolve) => {
+        const look = () => {
+          if (!dialog.isConnected) return resolve(false);
+          if (!dialog.hasAttribute("data-ending-style")) return requestAnimationFrame(look);
+          dialog.querySelector<HTMLButtonElement>(".fui-dialog-footer > button:last-child")!.click();
+          resolve(true);
+        };
+        look();
+      }),
+  );
+  expect(pressed).toBe(true);
+  await expect(question).toHaveCount(0);
+  await page.waitForTimeout(700);
+  await expect(page.getByText("Removed: 3")).toBeVisible();
+});
+
 for (const story of ["sheet-with-footer", "sheet-with-long-body"] as const) {
   test(`the actions of a sheet are on its bottom edge and stay there (${story})`, async ({ page }) => {
     await open(page, `tests-overlays--${story}`, 1440, 700);

@@ -94,6 +94,7 @@ const stories: Record<string, string> = {
   "overlays-dialog-over-dialog": "tests-overlays--dialog-over-dialog-open",
   "overlays-sheet-non-modal": "tests-overlays--non-modal-sheet",
   "overlays-sheet-modal": "tests-overlays--modal-sheet",
+  "overlays-question": "tests-overlays--question-with-details",
   "overlays-drawer": "tests-overlays--drawers",
   "overlays-drawer-rtl": "tests-overlays--drawers-rtl",
   "overlays-side-panel": "tests-overlays--side-panels",

@@ -424,11 +424,11 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   "confirm-dialog": () => (
     <div className="w-full max-w-[13.5rem] rounded-xl border border-border bg-popover p-2.5 text-left shadow-md">
       <div className="text-[11px] font-semibold text-foreground">Rotate secret?</div>
-      <p className="m-0 mt-0.5 text-[10px] text-muted-foreground">Issuing replacement token…</p>
+      <p className="m-0 mt-0.5 text-[10px] text-muted-foreground">The old one stops working at once.</p>
       <div className="mt-2 flex items-center justify-end gap-1.5">
         <span className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2 py-1 text-[10px] font-medium text-primary-foreground">
-          <Spinner className="size-3" label="Confirming" />
-          <span>Confirming</span>
+          <Spinner aria-hidden className="size-3" />
+          <span>Rotating</span>
         </span>
       </div>
     </div>
