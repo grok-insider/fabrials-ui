@@ -93,8 +93,8 @@
     border-bottom: 1px solid var(--fui-separator);
     background: var(--background);
   }
-  /* Only a header that stays can have something under it, and its line is there while it does: until then the page's tone covers it. A
-     browser that cannot tell keeps the line. */
+  /* Only a header that stays can have something under it, and its line is there while it does: until then the page's tone covers it,
+     behind what stands on it (the line under a tab). A browser that cannot tell keeps the line. */
   @supports (container-type: scroll-state) {
     .fui-site-header[data-sticky],
     .fui-workspace-header {
@@ -105,6 +105,7 @@
       .fui-workspace-header::after {
         content: "";
         position: absolute;
+        z-index: -1;
         inset-inline: 0;
         inset-block-end: -1px;
         block-size: 1px;

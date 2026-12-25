@@ -51,6 +51,12 @@ test("the recipe of an application's bar: Tab goes as the eye does, the pages st
   }
   const bottom = (selector: string) => page.locator(selector).evaluate((node) => node.getBoundingClientRect().bottom);
   expect(await bottom(".app-pages .fui-tabs-list")).toBeCloseTo(await bottom(".fui-workspace-header"), 1);
+  // What covers that hairline while nothing is under the bar does not cover the line under the current page.
+  const onHairline = await bar.getByRole("link", { name: /^Mail/ }).evaluate((link) => {
+    const y = link.closest("header")!.getBoundingClientRect().bottom - 0.5;
+    return document.elementFromPoint(link.getBoundingClientRect().left + 4, y)?.textContent;
+  });
+  expect(onHairline).toBe("Mail12");
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(launcher.locator(".fui-command-trigger-label")).toBeHidden();
   expect((await launcher.boundingBox())!.width).toBe(44);
