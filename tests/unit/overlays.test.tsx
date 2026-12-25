@@ -9,8 +9,6 @@ import {
   AuthLayout,
   Badge,
   BulkActions,
-  CommandOption,
-  CommandOptionList,
   CommandTrigger,
   DescriptionList,
   DialogBody,
@@ -159,26 +157,9 @@ test("CommandTrigger fit: data-fit sets the width of its content, and the action
   assert.equal(declared(styles, ".fui-site-actions .fui-command-trigger :is(.fui-command-trigger-label, .fui-command-trigger-keys)", "(max-width: 39.99rem)").display, "none");
 });
 
-test("CommandOption: role, selection, disabled and the slots", () => {
-  const html = renderToStaticMarkup(
-    <CommandOptionList aria-label="Commands">
-      <CommandOption id="a" label="Go to Inbox" detail="12 unread" group="Navigation" active icon={<svg />} keys={<kbd>G</kbd>} />
-      <CommandOption id="b" label="Archive" disabled reason="Select a message first." />
-    </CommandOptionList>,
-  );
-  assert.match(html, /^<ul role="listbox" tabindex="-1" class="fui-command-options" aria-label="Commands">/);
-  assert.match(html, /<li role="option" aria-selected="true" aria-disabled="false" data-active="true" data-icon="" class="fui-command-item fui-command-option" id="a">/);
-  assert.match(html, /<li role="option" aria-selected="false" aria-disabled="true" class="fui-command-item fui-command-option" id="b">/);
-  assert.match(html, /<span class="fui-command-detail" dir="auto">12 unread<\/span>/);
-  assert.match(html, /<span class="fui-command-option-group" dir="auto">Navigation<\/span>/);
-  assert.match(html, /<span class="fui-command-reason" dir="auto">Select a message first\.<\/span>/);
-  assert.match(html, /<span class="fui-command-option-keys"><kbd>G<\/kbd><\/span>/);
-});
-
 test("a row of a menu and a row of a palette are one row: a fill says where the keys are, and in forced colours an outline does", () => {
-  const command = '.fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"])';
   assert.deepEqual(declared(styles, ".fui-menu-item"), declared(styles, ".fui-command-item"));
-  for (const row of [".fui-menu-item[data-highlighted]", command]) {
+  for (const row of [".fui-menu-item[data-highlighted]", '.fui-command-item[data-selected="true"]']) {
     assert.deepEqual(declared(styles, row), { background: "var(--fui-fill)" }, row);
     assert.deepEqual(declared(styles, row, "(forced-colors: active)"), { outline: "2px solid Highlight", "outline-offset": "-2px" }, row);
   }
@@ -197,12 +178,10 @@ test("only a row that can be on keeps room for the tick, and what ends a row end
   for (const keys of [".fui-menu-shortcut", ".fui-command-shortcut"]) assert.equal(declared(styles, keys)["margin-inline-start"], "auto", keys);
 });
 
-test("command rows that are not Command's: a disabled one is muted but not inert, and Command keeps its own", () => {
+test("a row of a palette that is off is inert, and one that can say why it is not available is muted and still a target", () => {
   const soft = declared(styles, '.fui-command-item[aria-disabled="true"]:not([data-disabled="true"])');
-  assert.equal(soft.cursor, "not-allowed");
-  assert.equal(soft["pointer-events"], undefined);
+  assert.deepEqual(soft, { color: "var(--muted-foreground)", cursor: "not-allowed" });
   assert.equal(declared(styles, '.fui-command-item[data-disabled="true"]')["pointer-events"], "none");
-  assert.equal(declared(styles, ".fui-command-option-main", "@container fui-command-options (max-width: 31.99rem)").display, "contents");
 });
 
 test("the command dialog follows DESIGN.md: 6 px, the overlay's shadow, one top for placement and height", () => {

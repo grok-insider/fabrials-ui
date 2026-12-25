@@ -71,12 +71,12 @@
   }
   /* The row the keys or the pointer are on is a fill, and nothing else in it changes. */
   .fui-menu-item[data-highlighted],
-  .fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"]) {
+  .fui-command-item[data-selected="true"] {
     background: var(--fui-fill);
   }
   @media (forced-colors: active) {
     .fui-menu-item[data-highlighted],
-    .fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"]) {
+    .fui-command-item[data-selected="true"] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
@@ -214,13 +214,10 @@
     opacity: 0.5;
     pointer-events: none;
   }
-  /* aria-disabled without data-disabled (a row that is not cmdk's, or one that must stay selectable so that activating it can
-     say why): muted, still a target. cmdk's own disabled item keeps the rule above. */
+  /* A row the host leaves enabled, with `aria-disabled`, so that it can say why it is not available when it is run. */
   .fui-command-item[aria-disabled="true"]:not([data-disabled="true"]) {
-    cursor: not-allowed;
-  }
-  .fui-command-item[aria-disabled="true"]:not([data-disabled="true"]) .fui-command-option-label {
     color: var(--muted-foreground);
+    cursor: not-allowed;
   }
   /* In a palette over the page the focus is in the input from the first moment to the last: the caret says it. */
   .fui-command-dialog .fui-command-input-wrapper {
@@ -279,95 +276,6 @@
     .fui-command-trigger > :is(.fui-command-trigger-label, .fui-command-trigger-keys) {
       display: none;
     }
-  }
-  .fui-command-options {
-    --fui-command-list-max: 20rem;
-    container: fui-command-options / inline-size;
-    max-block-size: var(--fui-command-list-max);
-    margin: 0;
-    padding: var(--fui-space-1);
-    list-style: none;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scroll-padding-block: var(--fui-space-1);
-  }
-  .fui-command-options[hidden] {
-    display: none;
-  }
-  .fui-command-item.fui-command-option {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: var(--fui-space-3);
-    min-block-size: var(--fui-control-height-lg);
-    padding: var(--fui-space-1-5) var(--fui-space-3);
-    cursor: pointer;
-    user-select: auto;
-  }
-  .fui-command-option[data-icon] {
-    grid-template-columns: 1rem minmax(0, 1fr) var(--fui-command-keys-width, auto);
-  }
-  .fui-command-option-text {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--fui-space-3);
-    align-items: baseline;
-    min-inline-size: 0;
-  }
-  .fui-command-option-main {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: var(--fui-space-2);
-    min-inline-size: 0;
-  }
-  .fui-command-option-label {
-    font-weight: var(--fui-weight-medium);
-  }
-  .fui-command-detail,
-  .fui-command-option-group,
-  .fui-command-reason {
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-  }
-  .fui-command-option-group {
-    white-space: nowrap;
-    text-align: end;
-  }
-  .fui-command-reason {
-    grid-column: 1 / -1;
-  }
-  .fui-command-option-keys {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--fui-space-1);
-    justify-self: end;
-  }
-  @container fui-command-options (max-width: 31.99rem) {
-    /* A narrow list: the label on its own line, then detail and group, then the reason. */
-    .fui-command-option-text {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      column-gap: var(--fui-space-3);
-    }
-    .fui-command-option-main {
-      display: contents;
-    }
-    .fui-command-option-label,
-    .fui-command-reason {
-      flex: 1 0 100%;
-    }
-    .fui-command-option-group {
-      white-space: normal;
-      text-align: start;
-    }
-    .fui-command-option[data-icon] {
-      grid-template-columns: 1rem minmax(0, 1fr) auto;
-    }
-  }
-  [data-density="compact"] .fui-command-option {
-    padding-block: var(--fui-space-1);
   }
   @media (max-width: 767px), (pointer: coarse) {
     .fui-menu-item,

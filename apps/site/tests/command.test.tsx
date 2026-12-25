@@ -227,6 +227,26 @@ describe("a row of a Command", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it("can say why it is not available: with aria-disabled the keys and the pointer still reach it", async () => {
+    const user = userEvent.setup();
+    const why = vi.fn();
+    render(
+      <Palette>
+        <CommandItem disabled>Archive</CommandItem>
+        <CommandItem aria-disabled onSelect={why}>
+          Move to a folder
+        </CommandItem>
+      </Palette>,
+    );
+    const row = screen.getByRole("option", { name: "Move to a folder" });
+    expect([row.getAttribute("aria-disabled"), row.dataset.disabled]).toEqual(["true", "false"]);
+    expect(current()).toBe("Move to a folder");
+    input().focus();
+    await user.keyboard("{Enter}");
+    await user.click(row);
+    expect(why).toHaveBeenCalledTimes(2);
+  });
+
   it("is marked by a pointer that moves over it, and does not scroll under it", async () => {
     const user = userEvent.setup();
     const { rerender } = render(<Palette>{rows}</Palette>);

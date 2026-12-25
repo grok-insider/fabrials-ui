@@ -111,6 +111,7 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - The words are the scope `command` of `LabelsProvider`: `title`, `description` and `suggestions`.
 - `value` without `onValueChange` says where the keys start; with it, the host moves them. Two rows with one `value` are one row to the keys, as before.
 - Not kept, because no product uses them: `asChild` (it is `render`) and the custom property `--cmdk-list-height`.
+- **`CommandOptionList` and `CommandOption` are gone.** A palette you filter yourself is `<Command shouldFilter={false}>` with `CommandList` and `CommandItem`. A row that must say why it is not available stays enabled, with `aria-disabled`, and says it in `onSelect`: the arrows skip a disabled one.
 
 ### Menus, and the rows of every list that floats
 

@@ -102,7 +102,6 @@ const stories: Record<string, string> = {
   "overlays-status-popovers": "tests-overlays--status-popovers",
   "commands-launcher": "tests-commands--launcher",
   "commands-site-header": "tests-commands--in-the-site-header",
-  "commands-options": "tests-commands--options",
   "commands-palette": "tests-commands--palette-dialog",
   "commands-palette-rows": "tests-commands--palette",
   "commands-tools": "tests-commands--tools",

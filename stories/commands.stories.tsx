@@ -19,15 +19,11 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandOption,
-  CommandOptionList,
   CommandSeparator,
   CommandShortcut,
   CommandTrigger,
   Field,
   Input,
-  Kbd,
-  KbdGroup,
   Loading,
   NativeCheckbox,
   NativeSelect,
@@ -205,59 +201,6 @@ function SiteHeaderPage() {
   );
 }
 
-// ------------------------------------------------------------------- Options
-
-const options = [
-  { icon: <PenLine aria-hidden />, label: "Compose a message", group: "Actions", keys: ["C"] },
-  { icon: <Inbox aria-hidden />, label: "Go to Inbox", detail: "12 unread", group: "Navigation", keys: ["G", "I"], active: true },
-  { icon: <Folder aria-hidden />, label: "Move to Archive", group: "Folders", disabled: true, reason: "Select a message first." },
-  { icon: <ContactRound aria-hidden />, label: "Open Contacts", detail: "a longer detail that has to wrap in a narrow list", group: "Navigation" },
-  { icon: <Wrench aria-hidden />, label: "The reallylongunbrokenidentifier-ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789 tool", group: "Tools" },
-];
-
-function OptionRows({ activeIndex = 1 }: { activeIndex?: number }) {
-  return (
-    <CommandOptionList aria-label="Commands" style={{ "--fui-command-list-max": "none" } as React.CSSProperties}>
-      {options.map((option, index) => (
-        <CommandOption
-          key={option.label}
-          icon={option.icon}
-          label={option.label}
-          detail={option.detail}
-          group={option.group}
-          reason={option.reason}
-          disabled={option.disabled}
-          active={index === activeIndex}
-          keys={option.keys ? <KbdGroup sequence>{option.keys.map((key) => <Kbd key={key}>{key}</Kbd>)}</KbdGroup> : undefined}
-        />
-      ))}
-    </CommandOptionList>
-  );
-}
-
-function OptionsPage() {
-  return (
-    <Page title="Command rows" description="Rows for a listbox you drive yourself: the active row is a fill, a disabled one is muted but still selectable.">
-      <Block title="A listbox you drive yourself" description="aria-activedescendant on your input names the active row; the row carries data-active and aria-selected.">
-        <Frame width={640}>
-          <OptionRows />
-        </Frame>
-        <Frame width={358}>
-          <OptionRows activeIndex={3} />
-        </Frame>
-        <Frame width={358} dir="rtl">
-          <OptionRows />
-        </Frame>
-        <div data-density="compact">
-          <Frame width={640}>
-            <OptionRows activeIndex={0} />
-          </Frame>
-        </div>
-      </Block>
-    </Page>
-  );
-}
-
 // -------------------------------------------------------------- Palette rows
 
 /** Every kind of row, with the keys on the one of the given value. */
@@ -271,6 +214,7 @@ function PaletteRows({ value }: { value: string }) {
           <CommandItem value="inbox"><Inbox aria-hidden />Inbox<CommandShortcut>G I</CommandShortcut></CommandItem>
           <CommandItem value="contacts"><ContactRound aria-hidden />Contacts</CommandItem>
           <CommandItem value="archive" disabled><Archive aria-hidden />Archive<CommandShortcut>G A</CommandShortcut></CommandItem>
+          <CommandItem value="folder" aria-disabled><Folder aria-hidden />Move to a folder, with a message selected</CommandItem>
           <CommandItem value="help" render={<a href="#help" />}><BookOpen aria-hidden />Help, a link</CommandItem>
         </CommandGroup>
         <CommandSeparator />
@@ -291,7 +235,7 @@ function PaletteRows({ value }: { value: string }) {
 
 function PalettePage() {
   return (
-    <Page title="Palette rows" description="The row the keys are on is a fill. What ends a row ends on one line: its keys and its tick. A row that is off is skipped by the arrows.">
+    <Page title="Palette rows" description="The row the keys are on is a fill. What ends a row ends on one line: its keys and its tick. The arrows skip a row that is off, and reach one that can say why it is not available.">
       <Block title="Every kind of row" description="A desktop palette, a phone, and right to left. The arrows, Home, End and Enter work from the input.">
         <Frame width={576} flush>
           <PaletteRows value="inbox" />
@@ -609,7 +553,6 @@ function BulkPartsPage() {
 
 export const Launcher: Story = { render: () => <LauncherPage /> };
 export const InTheSiteHeader: Story = { render: () => <SiteHeaderPage /> };
-export const Options: Story = { render: () => <OptionsPage /> };
 export const Palette: Story = { render: () => <PalettePage /> };
 export const FromTheLauncher: Story = { render: () => <FromTheLauncherPage /> };
 export const PaletteDialog: Story = { render: () => <CommandDialogPage /> };

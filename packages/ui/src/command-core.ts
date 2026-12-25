@@ -95,7 +95,7 @@ export type PaletteOptions = {
 type Row = { value: string; keywords: string[]; group?: string; forced: boolean; score?: number };
 
 const ROW = "[cmdk-item]";
-const OPEN = `${ROW}:not([aria-disabled="true"])`;
+const OPEN = `${ROW}:not([data-disabled="true"])`;
 const groupOf = (row: Element | undefined) => row?.closest("[cmdk-group]");
 
 /** The first row of the group before or after the one the keys are on. The rows of no group count as one. */

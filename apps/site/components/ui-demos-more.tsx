@@ -23,8 +23,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
   Button,
-  CommandOption,
-  CommandOptionList,
   CommandTrigger,
   Disclosure,
   DisclosurePanel,
@@ -40,7 +38,6 @@ import {
   FileSize,
   IconButton,
   Input,
-  Kbd,
   StatusPopover,
   NativeCheckbox,
   NativeRadio,
@@ -961,16 +958,8 @@ export const moreDemos: Record<string, () => ReactNode> = {
   ),
   "command-trigger": () => (
     <Frame width="field">
-      <div className="grid max-w-sm gap-3">
-        <CommandTrigger label="Search or run a command" keys={["mod", "K"]} />
-        <div style={{ width: "3rem" }}>
-          <CommandTrigger label="Search or run a command" keys={["mod", "K"]} compact />
-        </div>
-      </div>
-      <CommandOptionList aria-label="Commands" className="max-w-sm rounded-md border" style={{ "--fui-command-list-max": "none" } as React.CSSProperties}>
-        <CommandOption label="Go to Inbox" detail="12 unread" group="Navigation" active icon={<Inbox aria-hidden />} keys={<Kbd>G</Kbd>} />
-        <CommandOption label="Move to Archive" group="Folders" disabled reason="Select a message first." icon={<Archive aria-hidden />} />
-      </CommandOptionList>
+      <CommandTrigger label="Search or run a command" keys={["mod", "K"]} />
+      <CommandTrigger label="Search or run a command" keys={["mod", "K"]} compact />
     </Frame>
   ),
   "status-popover": () => (

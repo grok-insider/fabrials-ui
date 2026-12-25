@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Behaviour of the overlay, command and auth pieces: dialogs with a fixed footer, keepMounted, the non-modal Sheet, the
-// IME guard, accordion rows, the command launcher and rows, BulkActions kept mounted, AuthLayout order, StatusPopover.
+// IME guard, accordion rows, the command launcher, BulkActions kept mounted, AuthLayout order, StatusPopover.
 // Markup and CSS hooks are asserted in tests/unit/overlays.test.tsx (bun); this file needs a DOM, so it lives with the site's
 // jsdom suite and runs against the built package (bun run build first).
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -23,8 +23,6 @@ import {
   Badge,
   BulkActions,
   Button,
-  CommandOption,
-  CommandOptionList,
   CommandTrigger,
   DescriptionDetails,
   DescriptionItem,
@@ -615,7 +613,7 @@ describe("Accordion rows", () => {
   });
 });
 
-describe("CommandTrigger and rows", () => {
+describe("CommandTrigger", () => {
   it("is a named button with a constant aria-keyshortcuts and a modifier resolved by the platform", async () => {
     const user = userEvent.setup();
     const open = vi.fn();
@@ -644,26 +642,6 @@ describe("CommandTrigger and rows", () => {
     expect(compact.getAttribute("data-compact")).toBe("true");
     await user.click(screen.getByRole("button", { name: "Disabled" }));
     expect(open).not.toHaveBeenCalled();
-  });
-
-  it("rows: active sets aria-selected, disabled sets aria-disabled and stays a target that can say why", async () => {
-    const user = userEvent.setup();
-    const run = vi.fn();
-    render(
-      <CommandOptionList aria-label="Commands">
-        <CommandOption id="one" label="Go to Inbox" group="Navigation" active detail="12 unread" onClick={run} />
-        <CommandOption id="two" label="Move to Archive" disabled reason="Select a message first." onClick={run} />
-        <CommandOption id="three" label="Compose" icon={<span />} keys={<kbd>C</kbd>} />
-      </CommandOptionList>,
-    );
-    const options = screen.getAllByRole("option");
-    expect(options.map((option) => option.getAttribute("aria-selected"))).toEqual(["true", "false", "false"]);
-    expect(options[0].getAttribute("data-active")).toBe("true");
-    expect(options[1].getAttribute("aria-disabled")).toBe("true");
-    expect(options[2].getAttribute("data-icon")).toBe("");
-    expect(within(options[1]).getByText("Select a message first.")).toBeTruthy();
-    await user.click(options[1]);
-    expect(run).toHaveBeenCalledTimes(1);
   });
 });
 

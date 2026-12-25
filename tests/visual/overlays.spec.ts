@@ -485,13 +485,20 @@ test("one row in a menu and in a palette: 32 px, 44 under a finger, the icon on 
   }
 });
 
-test("a row the keys are on is a fill and nothing else; one that is off keeps its pointer when it can say why", async ({ page }) => {
-  await open(page, "tests-commands--options");
-  const active = page.locator('[role="option"][data-active]').first();
-  expect(await active.evaluate((element) => [getComputedStyle(element, "::before").content, getComputedStyle(element, "::after").content])).toEqual(["none", "none"]);
-  const disabled = page.locator('[role="option"][aria-disabled="true"]').first();
-  const style = await disabled.evaluate((element) => ({ cursor: getComputedStyle(element).cursor, events: getComputedStyle(element).pointerEvents }));
-  expect(style).toEqual({ cursor: "not-allowed", events: "auto" });
+test("a row the keys are on is a fill and nothing else; one that is off is inert, and one that can say why is reached and keeps its pointer", async ({ page }) => {
+  await open(page, "tests-commands--palette");
+  const palette = page.locator(".fui-command").first();
+  const on = palette.locator('[data-selected="true"]');
+  await expect(on).toHaveText(/^Inbox/);
+  expect(await on.evaluate((element) => [getComputedStyle(element, "::before").content, getComputedStyle(element, "::after").content])).toEqual(["none", "none"]);
+  const answers = (name: RegExp) =>
+    palette.getByRole("option", { name }).evaluate((element) => ({ cursor: getComputedStyle(element).cursor, events: getComputedStyle(element).pointerEvents }));
+  expect(await answers(/^Archive/)).toEqual({ cursor: "default", events: "none" });
+  expect(await answers(/^Move to a folder/)).toEqual({ cursor: "not-allowed", events: "auto" });
+  await palette.getByRole("combobox").focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(on).toHaveText(/^Move to a folder/);
 });
 
 test("a palette from its launcher, by the keyboard: ready to type in, it finds, skips what is off, keeps its row in view, runs it and gives the focus back", async ({ page }) => {
