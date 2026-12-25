@@ -42,6 +42,23 @@ const feet = (locator: Locator) =>
     });
   });
 
+/** A text as the eye meets it, from the left. */
+const read = (locator: Locator) =>
+  locator.evaluate((node) => {
+    const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const places: { character: string; left: number }[] = [];
+    while (texts.nextNode()) {
+      const text = texts.currentNode as Text;
+      for (let index = 0; index < text.length; index += 1) {
+        range.setStart(text, index);
+        range.setEnd(text, index + 1);
+        places.push({ character: text.data[index]!, left: range.getBoundingClientRect().left });
+      }
+    }
+    return places.sort((one, other) => one.left - other.left).map(({ character }) => character).join("");
+  });
+
 for (const story of ["lines", "facts"]) references(`data-${story}`, `tests-data--${story}`, { ready: "#storybook-root h1" });
 
 // ---------------------------------------------------------------- figures
@@ -69,6 +86,13 @@ test("a rise is read before the change, and its arrow starts where the label doe
   await expect(tile.locator(".fui-stat-delta")).toHaveText("Up +3.1%");
   const arrow = await tile.locator(".fui-stat-delta path").evaluateAll((nodes) => Math.min(...nodes.map((node) => node.getBoundingClientRect().left)));
   expect(Math.abs(arrow - (await edges(tile.locator(".fui-stat-label")))[0]!.left)).toBeLessThan(2);
+});
+
+test("a sign stays before its number on a right-to-left page", async ({ page }) => {
+  await open(page);
+  expect(await read(half(page, "rtl").locator(".fui-stat-delta bdi"))).toBe("+3.1%");
+  await open(page, { story: "tests-data--facts" });
+  expect(await read(half(page, "rtl").locator(".fui-avatar-group-count"))).toBe("+2");
 });
 
 test("every tick of a ruler is one pixel wide at any width, in both directions, and the mark closes the ink", async ({ page }) => {

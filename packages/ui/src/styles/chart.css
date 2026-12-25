@@ -244,7 +244,7 @@
   .fui-stat-delta {
     display: inline-flex;
     align-items: center;
-    gap: 0.125rem;
+    gap: var(--fui-space-1);
     font-weight: var(--fui-weight-medium);
   }
   .fui-stat-delta[data-tone="positive"] {
@@ -252,10 +252,6 @@
   }
   .fui-stat-delta[data-tone="negative"] {
     color: var(--fui-danger-ink);
-  }
-  /* An arrow is drawn inside its box: pulled out by that much, it starts where the label does. */
-  .fui-stat-delta > svg {
-    margin-inline-start: -3px;
   }
   .fui-stat-meter,
   .fui-stat-sparkline {

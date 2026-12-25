@@ -59,17 +59,19 @@ export function Stat({
       {...props}
     >
       <p className="fui-stat-label">{label}</p>
+      {/* A right-to-left page would put the sign of a number after it: the figure and the change are read apart from it. */}
       <p className="fui-stat-value" style={{ "--fui-figure-digits": width } as CSSProperties}>
-        {loading ? <span aria-hidden className="fui-skeleton fui-stat-skeleton" /> : value}
+        {loading ? <span aria-hidden className="fui-skeleton fui-stat-skeleton" /> : <bdi>{value}</bdi>}
         {unit && !loading ? <span className="fui-stat-unit">{unit}</span> : null}
       </p>
       {delta || hint ? (
         <p className="fui-stat-meta">
           {delta ? (
             <span className="fui-stat-delta" data-tone={deltaTone ?? TREND_TONE[trend ?? "flat"]}>
-              {TrendIcon ? <TrendIcon aria-hidden size={14} /> : null}
+              {/* Cut to its ink, without the air of its grid: it starts where the label does, and so does its skeleton. */}
+              {TrendIcon ? <TrendIcon aria-hidden size={8} viewBox="5 5 14 14" /> : null}
               {trend === "up" || trend === "down" ? <StatTrend labels={labels} trend={trend} /> : null}
-              {delta}
+              <bdi>{delta}</bdi>
             </span>
           ) : null}
           {hint ? <span className="fui-stat-hint">{hint}</span> : null}

@@ -44,7 +44,7 @@ test("a group sizes the avatars in it unless they have their own size, and a cou
   assert.equal((faces(4, 3).match(/data-slot="avatar"/g) ?? []).length, 4);
   assert.doesNotMatch(faces(4, 3), /\+1/);
   assert.equal((faces(5, 3).match(/data-slot="avatar"/g) ?? []).length, 3);
-  assert.match(faces(5, 3), /aria-label="2 more" role="img">\+2</);
+  assert.match(faces(5, 3), /aria-label="2 more" role="img"><bdi>\+2<\/bdi>/);
 });
 
 test("the count of a group is as tall as its faces, whoever says their size", () => {

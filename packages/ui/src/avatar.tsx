@@ -90,8 +90,13 @@ export function AvatarBadge({
 }
 
 /** "+3" at the end of a group: the people not drawn, as tall as the faces beside it. */
-export function AvatarGroupCount({ className, ...props }: ComponentProps<"span">) {
-  return <span data-slot="avatar-group-count" data-size={useContext(GroupSize)} className={classes("fui-avatar", "fui-avatar-group-count", className)} {...props} />;
+export function AvatarGroupCount({ className, children, ...props }: ComponentProps<"span">) {
+  return (
+    <span data-slot="avatar-group-count" data-size={useContext(GroupSize)} className={classes("fui-avatar", "fui-avatar-group-count", className)} {...props}>
+      {/* Apart from the page's direction, which would put the sign after the number in a right-to-left one. */}
+      <bdi>{children}</bdi>
+    </span>
+  );
 }
 
 /**

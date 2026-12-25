@@ -220,7 +220,8 @@ test("a sparkline is a line of the readings there are: none is made up, and what
 });
 
 test("a figure that rose or fell says so in a word; one that did not leaves it to its own text", () => {
-  const said = (trend?: "up" | "down" | "flat") => renderToStaticMarkup(<Stat delta="4%" label="Requests" trend={trend} value="48,210" />).match(/data-tone="(\w+)">(?:<svg[^]*?<\/svg>)?([^]*?)4%/)!.slice(1);
+  // The numbers are read apart from the page's direction, so that a sign stays before each.
+  const said = (trend?: "up" | "down" | "flat") => renderToStaticMarkup(<Stat delta="+4%" label="Balance" trend={trend} value="-12" />).match(/<bdi>-12<\/bdi>[^]*data-tone="(\w+)">(?:<svg[^]*?<\/svg>)?([^]*?)<bdi>\+4%<\/bdi>/)!.slice(1);
   assert.deepEqual(said("up"), ["positive", '<span class="fui-sr-only">Up </span>']);
   assert.deepEqual(said("down"), ["negative", '<span class="fui-sr-only">Down </span>']);
   assert.deepEqual(said("flat"), ["neutral", ""]);
