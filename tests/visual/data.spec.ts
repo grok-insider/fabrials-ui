@@ -143,6 +143,10 @@ for (const [direction, start, end] of [["ltr", "left", "right"], ["rtl", "right"
     const plate = (await side.locator(".fui-card").first().boundingBox())!;
     const last = direction === "rtl" ? plate.x + 20 : plate.x + plate.width - 20;
     for (const text of await edges(side.locator("tr > :last-child, .fui-item-actions"))) expect(Math.abs(text[end] - last)).toBeLessThan(1.5);
+    // The list again, straight on the page.
+    await side.locator(".fui-item-group").evaluate((node) => node.closest(".fui-card")!.after(node));
+    for (const text of await edges(side.locator(".fui-item-title"))) expect(Math.abs(text[start] - line)).toBeLessThan(1.5);
+    for (const text of await edges(side.locator(".fui-item-actions"))) expect(Math.abs(text[end] - last)).toBeLessThan(1.5);
   });
 }
 
@@ -275,6 +279,8 @@ test("a term stands on the baseline of its details, be they text, a state, a tag
   for (const width of [390, 1440]) {
     await open(page, { story: "tests-data--facts", width });
     const list = half(page, "ltr").locator(".fui-description-list");
+    // The last details take more lines than their term.
+    await list.locator("dd").last().evaluate((node) => node.append(` ${node.textContent}`));
     const terms = await feet(list.locator("dt"));
     const details = await feet(list.locator("dd"));
     expect(terms).toHaveLength(5);
@@ -303,7 +309,7 @@ test("a separator is a hairline with no margin of its own, and is still drawn in
     probe.style.color = "CanvasText";
     const ink = getComputedStyle(probe).color;
     probe.remove();
-    return { height: node.getBoundingClientRect().height, margin: style.margin, drawn: style.borderTopColor === ink, width: node.getBoundingClientRect().width === node.parentElement!.clientWidth - 40 };
+    return { height: node.getBoundingClientRect().height, margin: style.margin, drawn: style.borderTopWidth === "1px" && style.borderTopColor === ink, width: node.getBoundingClientRect().width === node.parentElement!.clientWidth - 40 };
   });
   expect(line).toEqual({ height: 1, margin: "0px", drawn: true, width: true });
 });
