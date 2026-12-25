@@ -28,8 +28,9 @@ export function createSignal(initial = 0): Signal & { set: (value: number) => vo
   };
 }
 
+/** A level as it is drawn, 0 to 1. What is not a number is silence. */
+export const loudness = (level: number) => (level > 0 ? Math.min(1, level) : 0);
+
 /** The five bars of a voice at a moment, 0 to 1 each: they follow its loudness, the outer ones less, and sway one after another. */
-export function voiceBars(level: number, now: number): number[] {
-  const loud = Math.min(1, Math.max(0, level));
-  return [-2, -1, 0, 1, 2].map((bar) => loud * (0.72 + 0.28 * Math.sin((11 * now) / 1000 + 1.9 * bar)) * (1 - 0.24 * Math.abs(bar)));
-}
+export const voiceBars = (level: number, now: number): number[] =>
+  [-2, -1, 0, 1, 2].map((bar) => loudness(level) * (0.72 + 0.28 * Math.sin((11 * now) / 1000 + 1.9 * bar)) * (1 - 0.24 * Math.abs(bar)));

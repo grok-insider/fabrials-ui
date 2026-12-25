@@ -91,7 +91,8 @@ test("the bars sway one after another, the middle one the tallest, and never lea
     });
   }
   assert.deepEqual(seen.map((top) => Math.round(top * 100) / 100), [0.52, 0.76, 1, 0.76, 0.52]);
-  assert.deepEqual(voiceBars(-1, 0), voiceBars(0, 0));
+  // Below nothing, and what is not a number, is silence: a bar with no height to go to would stand at its full one.
+  for (const level of [-1, Number.NaN]) assert.deepEqual(voiceBars(level, 0), [0, 0, 0, 0, 0]);
   assert.notEqual(voiceBars(1, 0)[1], voiceBars(1, 0)[3]);
 });
 
@@ -309,14 +310,14 @@ test("a new target takes the speed the last one had, unless it would carry it pa
 
 // ---------------------------------------------------------------- the bars and the pill
 
-test("the meter: five bars that say nothing, still for a number and left to the voice for a signal", () => {
+test("the meter: five bars that say nothing, and only one that listens draws its level", () => {
   const html = renderToStaticMarkup(<SignalMeter className="mine" level={0.6} state="listening" />);
   assert.match(html, /^<span aria-hidden="true" data-skeleton="block" data-slot="signal-meter" class="fui-signal-meter mine" data-state="listening">/);
   assert.equal(html.match(/<i style="--fui-signal:0\.\d+"><\/i>/g)!.length, 5);
-  const idle = renderToStaticMarkup(<SignalMeter />);
-  assert.match(idle, /data-state="idle"/);
-  assert.equal(idle.match(/--fui-signal:0"/g)!.length, 5);
-  assert.doesNotMatch(renderToStaticMarkup(<SignalMeter level={createSignal(0.6)} state="listening" />), /style=/);
+  assert.match(renderToStaticMarkup(<SignalMeter />), /data-state="idle"><i><\/i>/);
+  // A signal writes on the bars itself. In any other state they are the stylesheet's, however loud the last word was.
+  const others = [{ level: createSignal(0.6), state: "listening" }, ...(["idle", "working", "failed"] as const).map((state) => ({ level: 0.6, state }))] as const;
+  for (const props of others) assert.match(renderToStaticMarkup(<SignalMeter {...props} />), /(<i><\/i>){5}/, props.state);
 });
 
 test("the meter moves only by its scale: a voice, a wave, a line that is cut, and still when motion is not wanted", () => {

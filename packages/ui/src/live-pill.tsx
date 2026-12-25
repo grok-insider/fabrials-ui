@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type
 import { LiveText } from "./live-text";
 import { prefersReducedMotion, useReducedMotion } from "./reduced-motion";
 import { classes } from "./shared";
-import type { Signal } from "./signal";
+import { loudness, type Signal } from "./signal";
 import { SignalMeter } from "./signal-meter";
 import { SPRING_FRAME_MS, springFrames, springTo, type Spring } from "./spring";
 import { WorkingLight } from "./working-light";
@@ -24,7 +24,7 @@ export type LivePillProps = Omit<ComponentProps<"div">, "children"> & {
 };
 
 /** The rim of the plate is as bright as the voice, and never out while it listens. */
-const shine = (level: number) => String(0.3 + 0.7 * Math.min(1, Math.max(0, level)));
+const shine = (level: number) => String(0.3 + 0.7 * loudness(level));
 
 /**
  * What a voice is doing, over whatever page it was called from: one line that is heard, understood or lost. It keeps one height,

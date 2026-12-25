@@ -294,6 +294,8 @@ function Bench() {
 // What the behaviour tests steer: a voice that says exactly what a test tells it to.
 type LiveBench = {
   level: (loud: number) => void;
+  /** A number in place of the signal. */
+  steady: (loud: number) => void;
   text: (soFar: string, done?: boolean) => void;
   state: (next: LivePillProps["state"] | null, label?: string) => void;
   renders: number;
@@ -306,12 +308,14 @@ declare global {
 
 function Driven() {
   const [level] = useState(() => createSignal());
+  const [steady, setSteady] = useState<number>();
   const [pill, setPill] = useState<{ state: LivePillProps["state"]; label: string } | null>({ state: "listening", label: "Listening" });
   const [{ text, done }, setText] = useState({ text: "", done: false });
   useEffect(() => {
     window.__live = {
       renders: window.__live?.renders ?? 0,
       level: level.set,
+      steady: setSteady,
       text: (soFar, last = false) => setText({ text: soFar, done: last }),
       state: (state, label = "") => setPill(state && { state, label }),
     };
@@ -322,7 +326,7 @@ function Driven() {
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-5)" }}>
       <div data-slot="driven-pill" style={{ display: "flex", justifyContent: "center", minBlockSize: "2.375rem" }}>
-        {pill ? <LivePill action={<IconButton label="Stop"><Square aria-hidden /></IconButton>} label={pill.label} level={level} state={pill.state} text={text} /> : null}
+        {pill ? <LivePill action={<IconButton label="Stop"><Square aria-hidden /></IconButton>} label={pill.label} level={steady ?? level} state={pill.state} text={text} /> : null}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 20rem))", gap: "var(--fui-space-5)" }}>
         <p data-slot="driven-text" style={{ margin: 0 }}>

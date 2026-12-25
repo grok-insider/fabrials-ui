@@ -20,9 +20,10 @@ export type SignalMeterProps = Omit<ComponentProps<"span">, "children"> & {
 export function SignalMeter({ state = "idle", level = 0, className, ref, ...props }: SignalMeterProps) {
   const own = useRef<HTMLSpanElement | null>(null);
   const still = useReducedMotion();
-  const signal = typeof level === "object" ? level : null;
+  const follows = state === "listening" && !still;
+  const signal = follows && typeof level === "object" ? level : null;
   useEffect(() => {
-    if (state !== "listening" || !signal || still || !own.current) return;
+    if (!signal || !own.current) return;
     const bars = [...own.current.children] as HTMLElement[];
     let frame = 0;
     // The sway asks for frames only while there is a voice; in silence the next change of the level asks for one.
@@ -39,9 +40,8 @@ export function SignalMeter({ state = "idle", level = 0, className, ref, ...prop
     return () => {
       leave();
       cancelAnimationFrame(frame);
-      for (const bar of bars) bar.removeAttribute("style");
     };
-  }, [signal, state, still]);
+  }, [signal]);
   return (
     <span
       aria-hidden="true"
@@ -55,8 +55,9 @@ export function SignalMeter({ state = "idle", level = 0, className, ref, ...prop
         return assignRef(ref, element);
       }}
     >
-      {voiceBars(typeof level === "number" ? level : 0, 0).map((bar, at) => (
-        <i key={at} style={signal || still ? undefined : ({ "--fui-signal": bar } as CSSProperties)} />
+      {voiceBars(follows && typeof level === "number" ? level : 0, 0).map((bar, at) => (
+        // What a signal wrote on a bar goes with the bar.
+        <i key={signal ? `signal-${at}` : at} style={bar ? ({ "--fui-signal": bar } as CSSProperties) : undefined} />
       ))}
     </span>
   );
