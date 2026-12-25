@@ -11,7 +11,7 @@ import {
 import { Audio } from "@remotion/media";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
-import { Comparison } from "../../registry/components/comparison";
+import { FilmComparison } from "./film-comparison";
 import { CoffeeMachine } from "../../components/coffee-machine";
 import {
   selectionMotion as motion,
@@ -389,7 +389,7 @@ function Shop({ step }: { step: number }) {
         </div>
         <div style={{ display: "flex", height: 576 }}>
           <div style={{ width: 1210, padding: "22px 28px" }}>
-            <Comparison
+            <FilmComparison
               caption="Find your fit"
               columns={filmProducts.map((p) => ({
                 id: p.id,
@@ -922,7 +922,7 @@ function Outro() {
     </Base>
   );
 }
-const style = `@font-face{font-family:Plex;src:url('${staticFile("IBMPlexSans.woff2")}')}*{box-sizing:border-box}.comparison-mobile{display:none}.comparison-view table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:24px;text-align:left}.comparison-view caption{display:none}.comparison-view thead th{font-weight:400;padding:0 20px 14px;vertical-align:bottom}.comparison-view thead th:first-child{width:25%;font-size:18px;color:${muted}}.comparison-view thead th>div:first-of-type{font-size:28px;margin-top:0}.comparison-view thead th>div:last-of-type{font-size:23px;color:${muted};margin-top:6px}.comparison-view tbody tr{border-top:1px solid ${line};height:72px}.comparison-view tbody th{font-weight:400;font-size:21px;padding:10px 20px}.comparison-view td{padding:10px 20px}.comparison-view tr[data-highlighted]{background:${lime}}.comparison-view small{display:block;font-size:16px;margin-top:5px}.comparison-view tfoot{border-top:1px solid ${line}}.comparison-view tfoot td:first-child{font-size:18px;color:${muted}}.comparison-view .sr-only{display:none}`;
+const style = `@font-face{font-family:Plex;src:url('${staticFile("IBMPlexSans.woff2")}')}*{box-sizing:border-box}.comparison-view table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:24px;text-align:left}.comparison-view thead th{font-weight:400;padding:0 20px 14px;vertical-align:bottom}.comparison-view thead th:first-child{width:25%;font-size:18px;color:${muted}}.comparison-view thead th>div:first-of-type{font-size:28px;margin-top:0}.comparison-view thead th>div:last-of-type{font-size:23px;color:${muted};margin-top:6px}.comparison-view tbody tr{border-top:1px solid ${line};height:72px}.comparison-view tbody th{font-weight:400;font-size:21px;padding:10px 20px}.comparison-view td{padding:10px 20px}.comparison-view tr[data-highlighted]{background:${lime}}.comparison-view small{display:block;font-size:16px;margin-top:5px}.comparison-view tfoot{border-top:1px solid ${line}}.comparison-view tfoot td:first-child{font-size:18px;color:${muted}}`;
 export function Film() {
   const f = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();

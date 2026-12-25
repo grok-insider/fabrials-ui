@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, type ComponentProps, type FormEvent } from "react";
+import { Alert, AlertDescription } from "@fabrials/ui";
 import { errorMessage } from "@/registry/mcp/types";
 type AgentSubmit = SubmitEvent & {
   agentInvoked?: boolean;
@@ -65,9 +66,9 @@ export function WebMCPForm({
     >
       {children}
       {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
+        <Alert tone="danger">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
     </form>
   );

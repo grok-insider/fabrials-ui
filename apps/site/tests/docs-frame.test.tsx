@@ -215,14 +215,11 @@ it("the search offers the guides, asks for the pages once, and Enter goes to the
 
 it("a scenario starts again from nothing, and an address of before 0.14 finds its page", async () => {
   const user = userEvent.setup();
-  render(<Scenario slug="instrument-lab" title="Display settings" description="Sizes." />);
-  const quota = await screen.findByRole("slider", { name: "Monthly quota used" });
-  const before = quota.getAttribute("aria-valuenow") ?? (quota as HTMLInputElement).value;
-  quota.focus();
-  await user.keyboard("{End}");
+  render(<Scenario slug="travel" title="Travel planner" description="Stays side by side." />);
+  await user.click(await screen.findByRole("button", { name: "Shortlist Garden Loft" }));
+  expect(screen.getByText("On your list: Garden Loft.")).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Start over" }));
-  const again = await screen.findByRole("slider", { name: "Monthly quota used" });
-  expect(again.getAttribute("aria-valuenow") ?? (again as HTMLInputElement).value).toBe(before);
+  expect(await screen.findByText("Your list is empty.")).toBeTruthy();
   expect(router.replace).not.toHaveBeenCalled();
   cleanup();
 
