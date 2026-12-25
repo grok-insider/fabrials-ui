@@ -59,9 +59,11 @@ function Abandon() {
         pendingLabel="Abandoning"
         title="Abandon the exam?"
       />
-      <Button onClick={() => setOpen(true)} variant="outline">
-        Abandon
-      </Button>
+      <div style={row}>
+        <Button onClick={() => setOpen(true)} variant="outline">
+          Abandon
+        </Button>
+      </div>
     </div>
   );
 }
@@ -89,9 +91,11 @@ function KeepRecording() {
           </div>
         }
       />
-      <Button onClick={() => setOpen(true)} variant="outline">
-        Keep this recording
-      </Button>
+      <div style={row}>
+        <Button onClick={() => setOpen(true)} variant="outline">
+          Keep this recording
+        </Button>
+      </div>
     </div>
   );
 }

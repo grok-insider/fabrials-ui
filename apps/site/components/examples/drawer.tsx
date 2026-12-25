@@ -152,7 +152,9 @@ const Content = phone ? DrawerContent : DialogContent;
   <Content>
     <DrawerHeader>
       <DrawerTitle>Rename account</DrawerTitle>
-      <DrawerDescription>The new name shows in the account list and in reports.</DrawerDescription>
+      <DrawerDescription>
+        The new name shows in the account list and in reports.
+      </DrawerDescription>
     </DrawerHeader>
     <Field label="Account alias">{(props) => <Input {...props} />}</Field>
     <DrawerFooter>

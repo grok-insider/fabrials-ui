@@ -92,16 +92,16 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
     <div className="grid w-full max-w-[14rem] overflow-hidden rounded-lg border border-border bg-popover text-left shadow-sm">
       <div className="flex items-center gap-1.5 border-b border-border/60 px-2.5 py-1.5 text-[11px] text-muted-foreground">
         <Search size={11} />
-        <span>Jump to…</span>
+        <span>Search or run a command</span>
       </div>
       <div className="grid gap-0.5 p-1 text-[10px]">
         <div className="flex items-center justify-between rounded-xs bg-accent px-2 py-0.5 text-foreground">
           <span>Design tokens</span>
-          <span className="text-muted-foreground">⌘T</span>
+          <span className="text-muted-foreground">G T</span>
         </div>
-        <div className="flex items-center justify-between px-2 py-0.5 text-muted-foreground">
+        <div className="flex items-center justify-between px-2 py-0.5 text-foreground">
           <span>Relay keys</span>
-          <span>⌘K</span>
+          <span className="text-muted-foreground">G K</span>
         </div>
       </div>
     </div>

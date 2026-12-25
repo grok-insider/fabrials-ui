@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import {
-  AlertTriangle,
   Check,
   ChevronDown,
   ChevronRight,
@@ -376,7 +375,7 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
       <div className="text-[11px] font-semibold text-foreground">Rename key</div>
       <div className="mt-1.5 rounded-sm bg-card px-2 py-1 font-mono text-[10px] text-foreground">relay-prod</div>
       <div className="mt-2 flex justify-end gap-1.5">
-        <Button size="xs" variant="ghost">
+        <Button size="xs" variant="outline">
           Cancel
         </Button>
         <Button size="xs">Save</Button>
@@ -386,13 +385,10 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
 
   "alert-dialog": () => (
     <div className="w-full max-w-[13.5rem] rounded-xl border border-border bg-popover p-2.5 text-left shadow-md">
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
-        <AlertTriangle size={12} className="text-destructive" />
-        <span>Delete workspace?</span>
-      </div>
-      <p className="m-0 mt-0.5 text-[10px] text-muted-foreground">All keys and logs will be removed.</p>
+      <div className="text-[11px] font-semibold text-foreground">Delete the workspace?</div>
+      <p className="m-0 mt-0.5 text-[10px] text-muted-foreground">Its keys and logs go with it.</p>
       <div className="mt-2 flex justify-end gap-1.5">
-        <Button size="xs" variant="ghost">
+        <Button size="xs" variant="outline">
           Cancel
         </Button>
         <Button size="xs" variant="destructive">
@@ -442,17 +438,16 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   ),
 
   "dropdown-menu": () => (
-    <div className="grid w-full max-w-[12.5rem] gap-1 text-left">
-      <div className="inline-flex w-fit items-center gap-1 rounded-md bg-card px-2 py-0.5 text-[10px] font-medium text-foreground">
-        <span>Actions</span>
-        <ChevronDown size={10} className="text-muted-foreground" />
-      </div>
-      <div className="grid gap-0.5 rounded-lg border border-border bg-popover p-1 text-[11px] shadow-sm">
+    <div className="grid w-full max-w-[12.5rem] justify-items-start gap-1 text-left">
+      <Button size="xs" variant="outline">
+        Actions
+      </Button>
+      <div className="grid w-full gap-0.5 rounded-lg border border-border bg-popover p-1 text-[11px] shadow-sm">
         <div className="flex items-center justify-between rounded-sm bg-accent px-2 py-0.5 text-foreground">
           <span>Duplicate</span>
           <span className="text-muted-foreground">⌘D</span>
         </div>
-        <div className="px-2 py-0.5 text-muted-foreground">Archive</div>
+        <div className="px-2 py-0.5 text-foreground">Archive</div>
       </div>
     </div>
   ),
@@ -460,7 +455,7 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   "context-menu": () => (
     <div className="relative flex w-full max-w-[13.5rem] items-start gap-2 text-left">
       <div className="flex items-center gap-1 rounded-md bg-card px-2 py-1 text-[10px] text-muted-foreground">
-        <MousePointer2 size={10} className="text-brand-ink" />
+        <MousePointer2 size={10} className="text-foreground" />
         <span>Row</span>
       </div>
       <div className="grid flex-1 gap-0.5 rounded-lg border border-border bg-popover p-1 text-[10px] shadow-sm">
@@ -468,8 +463,8 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
           <span>Move to</span>
           <ChevronRight size={10} />
         </div>
-        <div className="px-1.5 py-0.5 text-muted-foreground">Copy link</div>
-        <div className="px-1.5 py-0.5 text-destructive">Delete</div>
+        <div className="px-1.5 py-0.5 text-foreground">Copy link</div>
+        <div className="px-1.5 py-0.5 text-danger-ink">Delete</div>
       </div>
     </div>
   ),

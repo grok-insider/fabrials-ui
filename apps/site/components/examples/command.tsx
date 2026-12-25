@@ -106,17 +106,28 @@ export const commandExamples: ExampleSet = {
         "`CommandDialog` is the frame, and a `Command` goes inside it. The key that opens the palette closes it too: `whenTyping`, because the focus is in its field, and `inOverlays` while it is open. A row that goes somewhere is a link, given to `render`. On this page that key is already the search's, so open it from the button.",
       code: `const [open, setOpen] = useState(false);
 const close = () => setOpen(false);
-useHotkeys({ "mod+k": { handler: () => setOpen((open) => !open), whenTyping: true, inOverlays: open } });
+useHotkeys({
+  "mod+k": { handler: () => setOpen((open) => !open), whenTyping: true, inOverlays: open },
+});
 
-<CommandTrigger fit label="Search or run a command" keys={["mod", "K"]} onClick={() => setOpen(true)} />
+<CommandTrigger
+  fit
+  label="Search or run a command"
+  keys={["mod", "K"]}
+  onClick={() => setOpen(true)}
+/>
 <CommandDialog open={open} onOpenChange={setOpen}>
   <Command label="Search or run a command">
     <CommandInput placeholder="Search or run a command" />
     <CommandList>
       <CommandEmpty>Nothing has these letters.</CommandEmpty>
       <CommandGroup heading="Go to">
-        <CommandItem render={<Link href="/inbox" />} onSelect={close}><Inbox aria-hidden /> Inbox</CommandItem>
-        <CommandItem render={<Link href="/drafts" />} onSelect={close}><FileText aria-hidden /> Drafts</CommandItem>
+        <CommandItem render={<Link href="/inbox" />} onSelect={close}>
+          <Inbox aria-hidden /> Inbox
+        </CommandItem>
+        <CommandItem render={<Link href="/drafts" />} onSelect={close}>
+          <FileText aria-hidden /> Drafts
+        </CommandItem>
       </CommandGroup>
       <CommandGroup heading="Do">
         <CommandItem onSelect={compose}>
@@ -139,9 +150,13 @@ const { people, searching } = usePeople(search);
 <Command label="Share with" shouldFilter={false}>
   <CommandInput placeholder="Name or address" value={search} onValueChange={setSearch} />
   <CommandList>
-    <CommandEmpty>{searching ? "Searching" : "Nobody has that name or address."}</CommandEmpty>
+    <CommandEmpty>
+      {searching ? "Searching" : "Nobody has that name or address."}
+    </CommandEmpty>
     {people.map(({ name, address }) => (
-      <CommandItem key={address} value={address} onSelect={shareWith}>{name}</CommandItem>
+      <CommandItem key={address} value={address} onSelect={shareWith}>
+        {name}
+      </CommandItem>
     ))}
   </CommandList>
 </Command>`,

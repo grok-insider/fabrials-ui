@@ -298,7 +298,9 @@ export const dialogExamples: ExampleSet = {
   <DialogContent>
     <DialogHeader>
       <DialogTitle>Rename account</DialogTitle>
-      <DialogDescription>The new name shows in the account list and in reports.</DialogDescription>
+      <DialogDescription>
+        The new name shows in the account list and in reports.
+      </DialogDescription>
     </DialogHeader>
     <Field label="Account alias">{(props) => <Input {...props} />}</Field>
     <DialogFooter>
@@ -328,11 +330,15 @@ export const dialogExamples: ExampleSet = {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Discard this contact?</AlertDialogTitle>
-            <AlertDialogDescription>What you have written is not saved anywhere else.</AlertDialogDescription>
+            <AlertDialogDescription>
+              What you have written is not saved anywhere else.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep writing</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={() => setOpen(false)}>Discard</AlertDialogAction>
+            <AlertDialogAction variant="destructive" onClick={() => setOpen(false)}>
+              Discard
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -384,13 +390,22 @@ export const dropdownMenuExamples: ExampleSet = {
       description:
         "A menu of actions on what it belongs to. `DropdownMenuLabel` names the subject, `DropdownMenuShortcut` shows a key, `DropdownMenuCheckboxItem` keeps a state, `DropdownMenuSeparator` groups, and `variant=\"destructive\"` marks the action that removes.",
       code: `<DropdownMenu>
-  <DropdownMenuTrigger render={<Button variant="outline" />}>Sender actions</DropdownMenuTrigger>
+  <DropdownMenuTrigger render={<Button variant="outline" />}>
+    <MoreHorizontal aria-hidden /> Sender actions
+  </DropdownMenuTrigger>
   <DropdownMenuContent>
     <DropdownMenuLabel>Northwind Weekly</DropdownMenuLabel>
-    <DropdownMenuItem>Open messages <DropdownMenuShortcut>O</DropdownMenuShortcut></DropdownMenuItem>
-    <DropdownMenuCheckboxItem checked={starred} onCheckedChange={setStarred}>Starred</DropdownMenuCheckboxItem>
+    <DropdownMenuItem>
+      <Mail aria-hidden /> Open messages
+      <DropdownMenuShortcut>O</DropdownMenuShortcut>
+    </DropdownMenuItem>
+    <DropdownMenuCheckboxItem checked={starred} onCheckedChange={setStarred}>
+      Starred
+    </DropdownMenuCheckboxItem>
     <DropdownMenuSeparator />
-    <DropdownMenuItem variant="destructive">Delete all</DropdownMenuItem>
+    <DropdownMenuItem variant="destructive">
+      <Trash2 aria-hidden /> Delete all
+    </DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>`,
       render: () => <SenderMenu />,

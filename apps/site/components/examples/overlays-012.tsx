@@ -54,7 +54,10 @@ export const popoverExamples: ExampleSet = {
       description:
         "In a header or a toolbar, a state that takes a sentence and one thing to do about it. The button has the whole status as its name, because a screen reader sees no icon, and the icon has the ink of the state.",
       code: `<Popover>
-  <PopoverTrigger render={<Button variant="ghost" size="icon" aria-label="Permissions: some actions are not available" />}>
+  <PopoverTrigger
+    aria-label="Permissions: some actions are not available"
+    render={<Button variant="ghost" size="icon" />}
+  >
     <CircleAlert aria-hidden style={{ color: "var(--fui-warning-ink)" }} />
   </PopoverTrigger>
   <PopoverContent align="start">
@@ -67,7 +70,7 @@ export const popoverExamples: ExampleSet = {
 </Popover>`,
       render: () => (
         <Popover>
-          <PopoverTrigger render={<Button variant="ghost" size="icon" aria-label="Permissions: some actions are not available" />}>
+          <PopoverTrigger aria-label="Permissions: some actions are not available" render={<Button variant="ghost" size="icon" />}>
             <CircleAlert aria-hidden style={{ color: "var(--fui-warning-ink)" }} />
           </PopoverTrigger>
           <PopoverContent align="start">
@@ -81,7 +84,6 @@ export const popoverExamples: ExampleSet = {
           </PopoverContent>
         </Popover>
       ),
-      align: "start",
     },
     {
       id: "close",
@@ -118,7 +120,6 @@ export const popoverExamples: ExampleSet = {
           </PopoverContent>
         </Popover>
       ),
-      align: "start",
     },
     {
       id: "room",
@@ -155,7 +156,6 @@ export const popoverExamples: ExampleSet = {
           </PopoverContent>
         </Popover>
       ),
-      align: "start",
     },
   ],
 };
@@ -187,7 +187,6 @@ export const hoverCardExamples: ExampleSet = {
           </HoverCardContent>
         </HoverCard>
       ),
-      align: "start",
     },
   ],
 };
