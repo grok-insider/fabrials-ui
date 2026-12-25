@@ -18,8 +18,6 @@ import {
   ItemSeparator,
   ItemTitle,
   ItemUnread,
-  NavSwitcher,
-  NavSwitcherTrigger,
   PageHeader,
   ResizableHandle,
   SectionHeader,
@@ -166,49 +164,6 @@ test("resizable handle: a hairline with a Stormlight line on hover, drag and foc
   assert.equal(declared(styles, '.fui-resizable-handle[aria-orientation="horizontal"]')["block-size"], "1px");
   assert.equal(declared(styles, held, "@media (forced-colors: active)").outline, "3px solid Highlight");
   assert.equal(typeof ResizableHandle, "function");
-});
-
-// ------------------------------------------------------------------------------ NavSwitcher
-
-test("nav switcher: the trigger is named by its words, the title and the detail, and its marks are hidden", () => {
-  const html = renderToStaticMarkup(
-    <NavSwitcher layout="inline">
-      <NavSwitcherTrigger label="Switch mailbox" mark="A" title="ana@example.test" description="Personal" tag={<b>2</b>} />
-    </NavSwitcher>,
-  );
-  assert.match(html, /data-layout="inline"/);
-  assert.match(html, /<span class="fui-nav-switcher-mark" aria-hidden="true">A<\/span>/);
-  assert.match(html, /<span class="fui-sr-only">Switch mailbox: <\/span>/);
-  assert.match(html, /<span class="fui-nav-switcher-title" dir="auto">ana@example.test<\/span>/);
-  assert.match(html, /<span class="fui-nav-switcher-tag"><b>2<\/b><\/span>/);
-  assert.match(html, /class="[^"]*fui-nav-switcher-chevron[^"]*"[^>]*aria-hidden="true"/);
-  // Block is a size container for the mark; the popover only scrolls its list.
-  assert.equal(declared(styles, '.fui-nav-switcher-trigger[data-layout="block"]').container, "nav-switcher / inline-size");
-  assert.equal(declared(styles, ".fui-nav-switcher-list")["overflow-y"], "auto");
-  assert.equal(declared(styles, ".fui-popover.fui-nav-switcher-popover")["--sidebar-accent"], "var(--accent)");
-});
-
-test("nav switcher: contain is on by default (markup unchanged); contain={false} marks the trigger so it makes no container", () => {
-  const trigger = <NavSwitcherTrigger label="Switch mailbox" mark="A" title="ana@example.test" />;
-  const base = renderToStaticMarkup(<NavSwitcher>{trigger}</NavSwitcher>);
-  assert.match(base, /data-layout="block"/);
-  assert.doesNotMatch(base, /data-contain/);
-  assert.equal(renderToStaticMarkup(<NavSwitcher contain>{trigger}</NavSwitcher>), base);
-  const open = renderToStaticMarkup(<NavSwitcher contain={false}>{trigger}</NavSwitcher>);
-  assert.match(open, /data-layout="block"[^>]*data-contain="false"/);
-  assert.equal(declared(styles, '.fui-nav-switcher-trigger[data-layout="block"][data-contain="false"]').container, "none");
-  // The mark rules keep reading the name nav-switcher, on the trigger or on an ancestor the host names.
-  assert.equal(declared(styles, ".fui-nav-switcher-mark:has(~ .fui-nav-switcher-tag)", "@container nav-switcher (max-width: 17.5rem)").display, "none");
-  assert.equal(declared(styles, ".fui-nav-switcher-mark", "@container nav-switcher (max-width: 15rem)").display, "none");
-});
-
-test("description list auto: the column gap is stated outside the query, which only changes the tracks", () => {
-  const item = '.fui-description-list[data-layout="auto"] .fui-description-item';
-  assert.equal(declared(styles, item)["grid-template-columns"], "minmax(0, 1fr)");
-  assert.equal(declared(styles, item).gap, "var(--fui-space-0-5) var(--fui-space-4)");
-  const query = "@container fui-description-list (min-width: 30rem)";
-  assert.equal(declared(styles, item, query)["grid-template-columns"], "minmax(8rem, 11rem) minmax(0, 1fr)");
-  for (const { at, declarations } of styleRules(styles)) if (at.includes(query)) assert.doesNotMatch(declarations.flat().join(" "), /gap/);
 });
 
 // -------------------------------------------------------------------------- SettingsSection

@@ -108,7 +108,6 @@ export { ModifierKeyText, useModifierKey, type ModifierKey } from "./use-modifie
 export * from "./file-size";
 export * from "./item";
 export * from "./resizable";
-export * from "./nav-switcher";
 export * from "./use-media-query";
 export * from "./use-hydrated";
 export * from "./format";

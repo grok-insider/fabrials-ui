@@ -53,3 +53,30 @@
   ```
 
   It is the story Tests/Structure › Application Bar. `AccountMenu` is a `DropdownMenu` whose trigger is a `Button variant="ghost" size="icon-sm"` with an `Avatar size="sm"`.
+- **`NavSwitcher` and its four parts are gone** (`NavSwitcherTrigger`, `NavSwitcherContent`, `NavSwitcherItem`, `NavSwitcherSeparator`, and their types). A switcher is a `Popover` with a `nav` of `SidebarMenuButton` links, which need no `SidebarProvider`: links stay links, so a middle click opens a tab and Tab goes through them.
+
+  ```tsx
+  const here = useRef<HTMLAnchorElement>(null);
+
+  <Popover>
+    <PopoverTrigger render={<Button variant="ghost" aria-label={`Switch mailbox: ${current.address}`} />}>
+      <span dir="auto">{current.address}</span>
+      <ChevronsUpDown aria-hidden />
+    </PopoverTrigger>
+    <PopoverContent align="start" aria-label="Switch mailbox" initialFocus={here} style={{ padding: "var(--fui-space-1)" }}>
+      <nav aria-label="Accounts">
+        <SidebarMenu>
+          {accounts.map(({ id, address }) => (
+            <SidebarMenuItem key={id}>
+              <SidebarMenuButton size="touch" isActive={id === current.id} render={<Link href={`/${id}`} ref={id === current.id ? here : undefined} />}>
+                <span dir="auto">{address}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </nav>
+    </PopoverContent>
+  </Popover>
+  ```
+
+  For a short list where the arrow keys suit better, use a `DropdownMenu` whose items render links (`<DropdownMenuItem render={<Link href="/a" />}>`): they become menu items, and Tab no longer goes through them.

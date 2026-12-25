@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Behaviour of the 0.8 structure and navigation pieces: Item focus order and targets, the sidebar without a provider and
-// its shortcut, NavSwitcher focus, Tabs (vertical arrows, scrollable reveal, RTL), heading focus, ResizableHandle.
+// its shortcut, Tabs (vertical arrows, scrollable reveal, RTL), heading focus, ResizableHandle.
 // Markup and CSS contracts are asserted in tests/unit/structure.test.tsx (bun); this file needs a DOM, so it lives with
 // the site's jsdom suite and runs against the built package (bun run build first).
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -17,11 +17,6 @@ import {
   ItemLink,
   ItemTitle,
   NativeCheckbox,
-  NavSwitcher,
-  NavSwitcherContent,
-  NavSwitcherItem,
-  NavSwitcherSeparator,
-  NavSwitcherTrigger,
   PageHeader,
   ResizableHandle,
   ResizablePanel,
@@ -223,55 +218,6 @@ describe("Sidebar", () => {
     const rail = document.querySelector<HTMLButtonElement>("[data-slot='sidebar-rail']")!;
     expect(rail.getAttribute("aria-label")).toBe("Alternar navegación");
     expect(rail.getAttribute("title")).toBe("Alternar navegación");
-  });
-});
-
-describe("NavSwitcher", () => {
-  function Demo() {
-    return (
-      <NavSwitcher>
-        <NavSwitcherTrigger label="Switch mailbox" mark="A" title="ana@example.test" description="Personal" />
-        <NavSwitcherContent label="Switch mailbox" listLabel="Mailboxes" footer={<p>Stale</p>}>
-          <NavSwitcherItem render={<a href="#all" />}>All inboxes</NavSwitcherItem>
-          <NavSwitcherItem render={<a href="#ana" />} current description={<span>Active</span>}>ana@example.test</NavSwitcherItem>
-          <NavSwitcherSeparator />
-          <NavSwitcherItem render={<a href="#link" />}>Link a mailbox</NavSwitcherItem>
-        </NavSwitcherContent>
-      </NavSwitcher>
-    );
-  }
-
-  it("opens on the trigger, focuses the current link, names the landmark, and Escape returns focus to the trigger", async () => {
-    const user = userEvent.setup();
-    render(<Demo />);
-    const trigger = screen.getByRole("button", { name: /^Switch mailbox:\s*ana@example\.test/ });
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    await user.click(trigger);
-    const nav = await screen.findByRole("navigation", { name: "Mailboxes" });
-    expect(nav.querySelectorAll("li[aria-hidden='true']")).toHaveLength(1);
-    const current = screen.getByRole("link", { name: /ana@example.test/ });
-    expect(current.getAttribute("aria-current")).toBe("page");
-    await waitFor(() => expect(document.activeElement).toBe(current));
-    expect(current.querySelector(".fui-nav-switcher-check")).not.toBeNull();
-    expect(screen.getByText("Stale")).toBeTruthy(); // the footer sits outside the scrolling list
-    expect(nav.contains(screen.getByText("Stale"))).toBe(false);
-    await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Link a mailbox" }));
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("navigation", { name: "Mailboxes" })).toBeNull());
-    expect(document.activeElement).toBe(trigger);
-  });
-
-  it("opens with Enter and Space from the keyboard", async () => {
-    const user = userEvent.setup();
-    render(<Demo />);
-    await user.tab();
-    await user.keyboard("{Enter}");
-    expect(await screen.findByRole("navigation", { name: "Mailboxes" })).toBeTruthy();
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("navigation", { name: "Mailboxes" })).toBeNull());
-    await user.keyboard(" ");
-    expect(await screen.findByRole("navigation", { name: "Mailboxes" })).toBeTruthy();
   });
 });
 

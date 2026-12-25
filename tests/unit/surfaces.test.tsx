@@ -69,11 +69,6 @@ test("a popover is never taller than the room its positioner measured, and scrol
   assert.equal(popover["max-block-size"], "var(--available-height)");
   assert.equal(popover["overflow-y"], "auto");
   assert.equal(popover["overscroll-behavior"], "contain");
-  // The nav switcher keeps its own limit and scrolls only its list.
-  const switcher = declared(styles, ".fui-popover.fui-nav-switcher-popover");
-  assert.equal(switcher["max-block-size"], "min(24rem, var(--available-height, 24rem))");
-  assert.equal(switcher.overflow, "hidden");
-  assert.equal(declared(styles, ".fui-nav-switcher-list")["overflow-y"], "auto");
 });
 
 test("the popover's close key sticks to the corner, out of the flow, on the popover's surface", () => {

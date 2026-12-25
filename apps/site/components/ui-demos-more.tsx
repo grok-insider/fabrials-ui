@@ -3,7 +3,7 @@
 // Previews for the controls added to the catalogue in 0.7: brand, data, navigation and chrome.
 // Synthetic data only.
 import { useEffect, useState, type ReactNode } from "react";
-import { Archive, AtSign, Bell, CircleAlert, Ellipsis, Eye, FileText, Forward, Inbox, Layers, MailOpen, Plus, Reply, Search, Star, Trash2, UserPlus } from "lucide-react";
+import { Archive, AtSign, Bell, CircleAlert, Ellipsis, Eye, FileText, Forward, Inbox, Layers, MailOpen, Reply, Search, Star, Trash2, UserPlus } from "lucide-react";
 import { ProviderIcon } from "@fabrials/ai-ui";
 import {
   Accordion,
@@ -53,19 +53,9 @@ import {
   ItemLink,
   ItemMedia,
   ItemTitle,
-  NavSwitcher,
-  NavSwitcherContent,
-  NavSwitcherItem,
-  NavSwitcherSeparator,
-  NavSwitcherTrigger,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-  SidebarGroup,
-  SidebarMenu,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
   Toolbar,
   ToolbarButton,
   ToolbarGroup,
@@ -583,34 +573,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
           </Item>
         ))}
       </ItemGroup>
-    </Frame>
-  ),
-  "nav-switcher": () => (
-    <Frame width="fit">
-      <div className="grid w-72 max-w-full gap-3 rounded-md bg-sidebar p-2">
-        <NavSwitcher>
-          <NavSwitcherTrigger label="Switch mailbox" mark={<Avatar size="sm"><AvatarFallback>A</AvatarFallback></Avatar>} title="ana@example.test" description="Personal" />
-          <NavSwitcherContent label="Switch mailbox">
-            <NavSwitcherItem render={<a href="#all" />} mark={<Layers aria-hidden />}>All inboxes</NavSwitcherItem>
-            <NavSwitcherItem render={<a href="#ana" />} current mark={<Avatar size="sm"><AvatarFallback>A</AvatarFallback></Avatar>}>ana@example.test</NavSwitcherItem>
-            <NavSwitcherItem render={<a href="#work" />} mark={<Avatar size="sm"><AvatarFallback>W</AvatarFallback></Avatar>} description={<Badge tone="warning" dot>Needs authorization</Badge>}>ana@work.example.test</NavSwitcherItem>
-            <NavSwitcherSeparator />
-            <NavSwitcherItem render={<a href="#link" />} mark={<Plus aria-hidden />}>Link a mailbox</NavSwitcherItem>
-          </NavSwitcherContent>
-        </NavSwitcher>
-        <nav aria-label="Folders">
-          <SidebarGroup className="p-0">
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton size="touch" isActive render={<a href="#inbox" />}><Inbox aria-hidden /><span>Inbox</span><SidebarMenuBadge>12</SidebarMenuBadge></SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton size="touch" render={<a href="#drafts" />}><FileText aria-hidden /><span>Drafts</span><SidebarMenuBadge>2</SidebarMenuBadge></SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-        </nav>
-      </div>
     </Frame>
   ),
   resizable: () => (

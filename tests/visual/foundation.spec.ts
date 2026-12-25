@@ -86,7 +86,6 @@ const stories: Record<string, string> = {
   "structure-items": "tests-structure--items",
   "structure-bar": "tests-structure--application-bar",
   "structure-navigation": "tests-structure--navigation",
-  "structure-switcher-open": "tests-structure--switcher-open",
   "structure-sections": "tests-structure--sections",
   "structure-section-aside": "tests-structure--section-aside",
   "overlays-dialog-fixed": "tests-overlays--fixed-dialog",

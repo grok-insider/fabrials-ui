@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Archive, FileText, FolderOpen, Inbox, Layers, Plus, Search, Send, Settings, Star, Trash2, TriangleAlert } from "lucide-react";
+import { Archive, ChevronsUpDown, FileText, FolderOpen, Inbox, Plus, Search, Send, Settings, Star, Trash2, TriangleAlert } from "lucide-react";
 import {
   Avatar,
   AvatarFallback,
@@ -37,12 +37,10 @@ import {
   NativeCheckbox,
   NavTab,
   NavTabs,
-  NavSwitcher,
-  NavSwitcherContent,
-  NavSwitcherItem,
-  NavSwitcherSeparator,
-  NavSwitcherTrigger,
   PageHeader,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   ProductLockup,
   ResizableHandle,
   ResizablePanel,
@@ -408,40 +406,39 @@ function Rows({ withState = true }: { withState?: boolean }) {
   );
 }
 
-function Switcher({ layout = "block", open = false, current = "ana", many = false, contain }: { layout?: "block" | "inline"; open?: boolean; current?: string; many?: boolean; contain?: boolean }) {
-  const entries = [
-    { id: "ana", label: "ana@example.test", detail: "Personal", state: "active" },
-    { id: "work", label: "ana.ruiz@a-very-long-company-domain.example.test", detail: "Work", state: "reauth" },
-    { id: "shared", label: "shared@example.test", detail: "Shared", state: "down" },
-    ...(many ? Array.from({ length: 8 }, (_, index) => ({ id: `x${index}`, label: `alias-${index + 1}@example.test`, detail: "Alias", state: "active" })) : []),
-  ];
-  const shown = entries.find((entry) => entry.id === current) ?? entries[0]!;
+const accounts = [
+  { id: "work", address: "ana.ruiz@a-very-long-company-domain.example.test" },
+  { id: "ana", address: "ana@example.test" },
+  { id: "shared", address: "shared@example.test", attention: true },
+];
+
+/** A switcher is a popover with a list of links: a middle click opens a tab, Tab goes through them, and it opens on the current one. */
+function Switcher({ current }: { current: string }) {
+  const here = useRef<HTMLAnchorElement>(null);
+  const address = accounts.find(({ id }) => id === current)?.address;
   return (
-    <NavSwitcher layout={layout} defaultOpen={open} contain={contain}>
-      <NavSwitcherTrigger
-        label="Switch mailbox"
-        mark={<Avatar size="sm"><AvatarFallback>{shown.label.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar>}
-        title={shown.label}
-        description={shown.detail}
-        tag={<Badge tone="warning" aria-label="2 need attention" title="2 need attention"><TriangleAlert aria-hidden />2</Badge>}
-      />
-      <NavSwitcherContent label="Switch mailbox" listLabel="Connected mailboxes" footer={<StatePanel state="stale" size="sm" variant="inline" headingLevel={3} title="Showing the last list" actions={<Button variant="secondary" size="sm">Retry</Button>} />}>
-        <NavSwitcherItem render={<a href="#all" />} mark={<Layers aria-hidden />}>All inboxes</NavSwitcherItem>
-        {entries.map((entry) => (
-          <NavSwitcherItem
-            key={entry.id}
-            render={<a href={`#${entry.id}`} />}
-            current={entry.id === current}
-            mark={<Avatar size="sm"><AvatarFallback>{entry.label.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar>}
-            description={entry.state === "reauth" ? <Badge tone="warning" dot>Needs authorization</Badge> : entry.state === "down" ? <Badge tone="danger" dot>Unavailable</Badge> : undefined}
-          >
-            {entry.label}
-          </NavSwitcherItem>
-        ))}
-        <NavSwitcherSeparator />
-        <NavSwitcherItem render={<a href="#link" />} mark={<Plus aria-hidden />}>Link a mailbox</NavSwitcherItem>
-      </NavSwitcherContent>
-    </NavSwitcher>
+    <Popover>
+      <PopoverTrigger render={<Button variant="ghost" aria-label={`Switch mailbox: ${address}`} style={{ inlineSize: "100%", justifyContent: "space-between", paddingInline: "var(--fui-space-3)" }} />}>
+        <span dir="auto" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+          {address}
+        </span>
+        <ChevronsUpDown aria-hidden />
+      </PopoverTrigger>
+      <PopoverContent align="start" aria-label="Switch mailbox" initialFocus={here} style={{ padding: "var(--fui-space-1)" }}>
+        <nav aria-label="Accounts">
+          <SidebarMenu>
+            {accounts.map(({ id, address, attention }) => (
+              <SidebarMenuItem key={id}>
+                <SidebarMenuButton size="touch" isActive={id === current} render={<a href={`#${id}`} ref={id === current ? here : undefined} />}>
+                  <span dir="auto">{address}</span>
+                  {attention ? <Badge tone="warning">Sign in again</Badge> : null}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </nav>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -509,29 +506,9 @@ function NavigationPage() {
           </Frame>
         </div>
       </Block>
-      <Block title="Switcher" description="Block fills a column; inline sizes to its content. The list is links with aria-current; the footer stays in view under the scrolling list.">
-        <div className="catalogue-grid">
-          <Frame width={340} surface="sidebar">
-            <Switcher />
-          </Frame>
-          <Frame width={340} surface="sidebar">
-            <Switcher layout="inline" current="work" />
-          </Frame>
-        </div>
-        <Frame width={188} surface="sidebar">
-          <Switcher />
-        </Frame>
-        <Frame surface="sidebar">
-          <Loading when label="Loading mailboxes">
-            <div style={{ maxWidth: 280 }}>
-              <NavSwitcher>
-                <NavSwitcherTrigger label="Switch mailbox" mark="X" title={placeholderText(24)} description={placeholderText(12)} />
-                <NavSwitcherContent label="Switch mailbox">
-                  <NavSwitcherItem render={<a href="#a" />}>x</NavSwitcherItem>
-                </NavSwitcherContent>
-              </NavSwitcher>
-            </div>
-          </Loading>
+      <Block title="Switcher" description="A recipe, not a component: a Popover with a nav of SidebarMenuButton links. It opens on the current one.">
+        <Frame width={280} surface="sidebar">
+          <Switcher current="ana" />
         </Frame>
       </Block>
       <Block title="Resizable panes" description="A 1 px hairline; a 3 px Stormlight line on hover, drag and keyboard focus. The third handle is disabled and transparent. The second group holds touch menu rows in its navigation pane: drag the line to see them at a narrow width.">
@@ -545,78 +522,6 @@ function NavigationPage() {
           <ResizeDemo vertical />
         </Frame>
       </Block>
-    </Page>
-  );
-}
-
-/** A pane the host names `nav-switcher`: the switcher's mark rules read the pane's own width, not the trigger's. */
-function NamedPane({ children, ...style }: { children: ReactNode; width?: string; height?: string; resize?: boolean }) {
-  return (
-    <div
-      data-pane
-      style={{
-        containerType: "inline-size",
-        containerName: "nav-switcher",
-        inlineSize: style.width,
-        maxInlineSize: "100%",
-        boxSizing: "border-box",
-        border: "1px solid var(--border)",
-        borderRadius: "var(--fui-radius-lg)",
-        background: "var(--sidebar)",
-        color: "var(--sidebar-foreground)",
-        resize: style.resize ? "horizontal" : undefined,
-        overflow: style.resize ? "auto" : undefined,
-        minInlineSize: style.resize ? "12rem" : undefined,
-      }}
-    >
-      <div style={{ padding: "var(--fui-space-2)" }}>{children}</div>
-    </div>
-  );
-}
-
-function SwitcherPanePage() {
-  const widths = [
-    ["14rem", "Narrow: 14rem, no mark"],
-    ["17.5rem", "At the threshold: 17.5rem, the mark beside a tag is hidden"],
-    ["17.75rem", "Just above: the mark is back"],
-    ["24rem", "Wide"],
-  ] as const;
-  return (
-    <Page title="Switcher in a pane" description='contain={false}: the switcher makes no container of its own; its mark and tag rules read the ancestor container named nav-switcher (here the pane, 1 px border and 0.5rem padding around the trigger). Thresholds: 17.5rem hides a mark that has a tag, 15rem hides every mark.'>
-      <Block title="Pane width" description="Each frame is a size container named nav-switcher; its width is the width the rules read.">
-        <div className="catalogue-grid">
-          {widths.map(([width, label]) => (
-            <div key={width} style={{ display: "grid", gap: "var(--fui-space-2)", alignContent: "start" }}>
-              <strong style={{ fontSize: "var(--fui-text-sm)" }}>{label}</strong>
-              <NamedPane width={width}>
-                <Switcher contain={false} />
-              </NamedPane>
-            </div>
-          ))}
-        </div>
-      </Block>
-      <Block title="Same pane, default" description="Without contain={false} the trigger measures its own content box, about 2 rem narrower than the pane here (the pane's inset and the trigger's own padding), so the mark hides at a wider pane: 18rem shows no mark.">
-        <NamedPane width="18rem">
-          <Switcher />
-        </NamedPane>
-      </Block>
-      <Block title="Resizable" description="Drag the corner of the pane: the mark goes at 17.5rem (with the tag) and the tag stays.">
-        <NamedPane width="24rem" resize>
-          <Switcher contain={false} />
-        </NamedPane>
-      </Block>
-    </Page>
-  );
-}
-
-function OpenSwitcherPage() {
-  return (
-    <Page title="Switcher, open" description="The popover of a switcher: entities with status tags, the current one marked, a footer action and a stale note under the scrolling list.">
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", gap: "var(--fui-space-6)", minHeight: 520 }}>
-        <Frame width={300} surface="sidebar">
-          <Switcher open many />
-        </Frame>
-      </div>
     </Page>
   );
 }
@@ -808,8 +713,6 @@ function DescriptionAutoPage() {
 export const Items: Story = { render: () => <ItemsPage /> };
 export const ApplicationBar: Story = { render: () => <ApplicationBarPage /> };
 export const Navigation: Story = { render: () => <NavigationPage /> };
-export const SwitcherInPane: Story = { render: () => <SwitcherPanePage /> };
-export const SwitcherOpen: Story = { render: () => <OpenSwitcherPage /> };
 export const Sections: Story = { render: () => <SectionsPage /> };
 export const SectionAside: Story = { render: () => <SectionAsidePage /> };
 export const HitAreas: Story = { render: () => <HitAreasPage /> };
