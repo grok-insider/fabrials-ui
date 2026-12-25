@@ -430,6 +430,34 @@ test("with text twice as large a ring still holds its value, and a list of terms
   expect(details.width).toBeGreaterThan(whole.width / 3);
 });
 
+test("controls that do not fit side by side under a narrow row take another line, with their words whole", async ({ page }) => {
+  await open(page, { story: "tests-structure--items", width: 390 });
+  const kept = await page.locator("ul[aria-label='Messages'] .fui-item-actions").first().evaluate((node) => {
+    node.innerHTML = ["Zurücknehmen", "Weiterleiten", "Archivieren"].map((words) => `<button class="fui-button">${words}</button>`).join("");
+    const row = node.closest(".fui-item")!.getBoundingClientRect();
+    return [...node.children].map((button) => {
+      const range = document.createRange();
+      range.selectNodeContents(button);
+      return { lines: range.getClientRects().length, inside: button.getBoundingClientRect().right <= row.right };
+    });
+  });
+  expect(kept).toEqual(Array(3).fill({ lines: 1, inside: true }));
+});
+
+test("a button in a table keeps its words on one line, also where the table scrolls", async ({ page }) => {
+  await open(page, { story: "components-table--overview", width: 390 });
+  const lines = await page.locator(".fui-table").first().evaluate((table) =>
+    [...table.querySelectorAll("tbody tr")].map((row) => {
+      const cell = row.appendChild(document.createElement("td"));
+      cell.innerHTML = '<button class="fui-button">Open the invoice</button>';
+      const range = document.createRange();
+      range.selectNodeContents(cell.firstChild!);
+      return range.getClientRects().length;
+    }),
+  );
+  expect(new Set(lines)).toEqual(new Set([1]));
+});
+
 // ---------------------------------------------------------------- hidden tables
 
 for (const { name, story, table } of [

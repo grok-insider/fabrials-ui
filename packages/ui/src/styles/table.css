@@ -47,6 +47,10 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  /* A table that does not fit scrolls: a button in it keeps its words whole. */
+  .fui-table .fui-button {
+    white-space: nowrap;
+  }
   .fui-table :is(thead, tfoot) :is(th, td) {
     background: var(--fui-surface-inset);
     font-weight: var(--fui-weight-medium);

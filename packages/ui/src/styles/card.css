@@ -385,6 +385,7 @@
       grid-column: -4 / -3;
     }
     .fui-item-actions:has(> :not(input) ~ :not(input)) {
+      flex-wrap: wrap;
       margin-block: 0;
     }
   }
