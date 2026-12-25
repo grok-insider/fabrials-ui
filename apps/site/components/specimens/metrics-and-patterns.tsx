@@ -69,7 +69,7 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
   ),
 
   "activity-strip": () => (
-    <div className="flex justify-center">
+    <div className="w-full max-w-[13.5rem]">
       <ActivityStrip cells={ACTIVITY_CELLS} caption="Activity" size="sm" />
     </div>
   ),
