@@ -149,6 +149,7 @@ export function SidePanel({
                     resize(to);
                   }}
                   onPointerDown={(event) => {
+                    if (event.button !== 0) return;
                     event.currentTarget.setPointerCapture(event.pointerId);
                     drag.current = { x: event.clientX, to: size };
                   }}

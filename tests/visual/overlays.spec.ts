@@ -867,6 +867,11 @@ for (const [story, towards] of [["side-panels", -1], ["side-panels-rtl", 1]] as 
     await page.mouse.up();
     await expect(handle).toHaveAttribute("aria-valuenow", "430");
     expect(await width()).toBe(430);
+    // The button that asks for a menu does not drag.
+    await page.mouse.down({ button: "right" });
+    await page.mouse.move(x, box.y + 200, { steps: 5 });
+    expect(await width()).toBe(430);
+    await page.mouse.up({ button: "right" });
     await handle.focus();
     await page.keyboard.press(towards < 0 ? "ArrowRight" : "ArrowLeft");
     await expect(handle).toHaveAttribute("aria-valuenow", "414");
