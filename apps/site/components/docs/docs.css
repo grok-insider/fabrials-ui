@@ -610,6 +610,7 @@ h3.docs-heading {
   padding: var(--fui-space-5);
   border-radius: var(--fui-radius-plate);
   background: var(--card);
+  --fui-code: var(--fui-surface-inset);
 }
 .webmcp-setup,
 .webmcp-setup ol {

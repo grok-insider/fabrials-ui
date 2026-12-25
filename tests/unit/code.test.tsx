@@ -46,6 +46,13 @@ test("the plate of code is flat: no edge but in forced colours, and one rule for
   assert.match(lines(99), /<code class="fui-code-lines"><span/);
 });
 
+test("on a plate of the tone of code, code takes the next tone", () => {
+  for (const plate of [".fui-card", ".fui-side-panel", '.fui-state-panel:not([data-variant="inline"])', ".fui-auth-card"]) {
+    assert.equal(declared(uiStyles, plate)["--fui-code"], "var(--fui-surface-inset)", plate);
+    assert.equal(declared(uiStyles, plate.replace(/:not.*/, "")).background, "var(--card)", plate);
+  }
+});
+
 test("a title is set in mono only when it is a file's name or a path", () => {
   const title = (words: string) => renderToStaticMarkup(<CodePanel code="x" title={words} />);
   for (const path of ["app/page.tsx", "components.json", ".env.local", "src/"]) assert.match(title(path), /<span class="fui-code-panel-file">/, path);

@@ -251,6 +251,15 @@ test("a snippet is as tall as its commands, also in a row that a neighbour makes
   expect(room).toEqual({ over: 12, under: 12 });
 });
 
+test("code on a card stands out from it, in both themes", async ({ page }) => {
+  for (const theme of ["light", "dark"]) {
+    await page.goto(`/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:${theme}`);
+    const card = page.getByTestId("on-a-card");
+    const tone = (node: Element) => getComputedStyle(node).backgroundColor;
+    expect(await card.locator(".fui-snippet").evaluate(tone), theme).not.toBe(await card.evaluate(tone));
+  }
+});
+
 test("a panel and a snippet are drawn in an answer as anywhere else, whatever an answer does to a plain fence", async ({ page }) => {
   await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
   await expect(page.locator(".fui-snippet").first()).toBeVisible();

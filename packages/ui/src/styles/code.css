@@ -18,6 +18,13 @@
     border-radius: var(--fui-radius-plate);
     background: var(--fui-code);
   }
+  /* Code has the tone of a plate, so on one it takes the next. */
+  .fui-card,
+  .fui-side-panel,
+  .fui-state-panel:not([data-variant="inline"]),
+  .fui-auth-card {
+    --fui-code: var(--fui-surface-inset);
+  }
   .fui-code-panel-bar {
     display: flex;
     align-items: center;
