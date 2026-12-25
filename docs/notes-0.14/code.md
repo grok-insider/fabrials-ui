@@ -60,7 +60,7 @@ Seen on upgrading, without touching code.
 - Gone: `.fui-choice-feedback-body`, `.fui-step-controls-speed`, `-speeds` and `-speed-label`, the `data-row` on a row of the keyboard, and the custom properties `--fui-choice-gap`, `--fui-choice-edge`, `--fui-choice-surface`, `--fui-choice-ink`, `--fui-reveal-gap` and `--fui-rating-ink`. A group sets `--fui-choice-size`, the height of an option of one line.
 - `OnScreenKeyboard` no longer takes `onContextMenu`, `onMouseDown` or `onPointerDown`, which it overwrote.
 
-**What it costs, for the owner to decide.** Nobody uses it: Radiant asked for `ChoiceGroup`, `RevealCard`, `Countdown` and `OnScreenKeyboard`, and has since dropped the screens they were for. It is about 1,860 lines in ten modules, and 7.9 KB of the 254 KB sheet that every product loads (1.3 KB compressed); they were 1,920 and 12.5. `MarkedText` and `TextDiff` are another 440 lines. Its JavaScript costs nothing to a product that does not import it. The transport for steps is the one part somebody still draws by hand (see Requests).
+**What it costs, for the owner to decide.** Nobody uses it: Radiant asked for `ChoiceGroup`, `RevealCard`, `Countdown` and `OnScreenKeyboard`, and has since dropped the screens they were for. It is about 1,860 lines in ten modules, and 7.9 KB of the sheet that every product loads, which has about 255 (1.3 KB compressed); they were 1,920 and 12.5. `MarkedText` and `TextDiff` are another 440 lines. Its JavaScript costs nothing to a product that does not import it. The transport for steps is the one part somebody still draws by hand (see Requests).
 
 ### Countdown and durations
 
@@ -127,7 +127,7 @@ The demos of countdown, choice-group, reveal-card and step-controls are gone fro
 
 ## Requests
 
-Every row of this area is out of `docs/requests.md` since `af7ba169`. One of them has work left in a product: Radiant still draws a transport for steps by hand, in `features/algorithm/view.tsx` and `features/simulation/view.tsx`, and `StepControls` is the answer. The timer, the answers, the card and the keyboard that it asked for were made in 0.12, and it has since dropped the screens they were for (its commits `8db6bff` and `68e013a`).
+Every row of this area is out of `docs/requests.md` since `af7ba169`. One of them has work left in a product: Radiant still draws a transport for steps by hand, in `src/features/algorithm/view.tsx` and `src/features/simulation/view.tsx`, and `StepControls` is the answer. The timer, the answers, the card and the keyboard that it asked for were made in 0.12, and it has since dropped the screens they were for (its commits `8db6bff` and `68e013a`).
 
 ## Tokens
 
@@ -142,4 +142,3 @@ None to add and none to remove.
 ## After the merge
 
 - **Pictures.** These references hold a piece of this area: `answers`, `code-markdown`, `docs-pieces`, `parts-display`, `tool-calls`, `surfaces`, `labels`, `ai-rtl`, `shell-012`, `states`, `ai-chat-streamdown-output`, `components`, `public-site` and `instrument`. "By hand", of `stories/code-bench.stories.tsx`, has none: its test copies code with the mouse in the three engines.
-- **Generated files.** `apps/site/lib/demo-code.generated.ts` is stale until `bun run registry:build`: the examples of `ChoiceGroup` changed after it was made.
