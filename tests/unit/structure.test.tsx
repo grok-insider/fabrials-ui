@@ -179,6 +179,12 @@ test("resizable handle: a hairline, stronger under a pointer, Stormlight only wi
   assert.equal(typeof ResizableHandle, "function");
 });
 
+test("description list auto: the column gap is stated outside the query, which only changes the tracks", () => {
+  const item = '.fui-description-list[data-layout="auto"] .fui-description-item';
+  assert.deepEqual(declared(styles, item), { "grid-template-columns": "minmax(0, 1fr)", gap: "var(--fui-space-0-5) var(--fui-space-4)" });
+  assert.deepEqual(declared(styles, item, "@container fui-description-list (min-width: 30rem)"), { "grid-template-columns": "minmax(8rem, 11rem) minmax(0, 1fr)" });
+});
+
 // -------------------------------------------------------------------------- SettingsSection
 
 test("settings section: the section is the size container, an inner grid answers to it, stacked opts out", () => {
