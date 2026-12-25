@@ -756,6 +756,16 @@ describe("toast", () => {
     expect(notice("Revoking")).toBeNull();
   });
 
+  it("the focus on the list goes to the newest notice, also when the host listens to it", async () => {
+    const onFocus = vi.fn();
+    render(<Toaster onFocus={onFocus} />);
+    act(() => void toast.error("Could not save"));
+    const failed = await screen.findByRole("dialog", { name: "Could not save" });
+    act(() => screen.getByRole("region", { name: "Notifications" }).focus());
+    expect(document.activeElement).toBe(failed);
+    expect(onFocus).toHaveBeenCalled();
+  });
+
   it("closes after its action unless the action prevents that, and has no X beside a key that closes it", async () => {
     const user = userEvent.setup();
     render(<Toaster />);

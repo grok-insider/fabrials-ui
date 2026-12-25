@@ -128,7 +128,7 @@ export function Toaster(props: FabrialsToasterProps) {
   );
 }
 
-function Notices({ position = "bottom-right", closeButton = false, labels: own, className, ...props }: FabrialsToasterProps) {
+function Notices({ position = "bottom-right", closeButton = false, labels: own, className, onFocus, ...props }: FabrialsToasterProps) {
   const labels = useLabels("toaster", LABELS, own);
   const { toasts, close, update } = Toast.useToastManager<Notice>();
   useEffect(() => {
@@ -146,6 +146,7 @@ function Notices({ position = "bottom-right", closeButton = false, labels: own, 
       className={classes("fui-toaster", className)}
       data-position={position}
       onFocus={(event) => {
+        onFocus?.(event);
         // F6 lands on the newest notice, which can show that it has the focus. The list around them has nothing to show it with.
         if (event.target === event.currentTarget) event.currentTarget.querySelector<HTMLElement>(".fui-toast:not([data-ending-style], [inert])")?.focus();
       }}
