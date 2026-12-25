@@ -65,11 +65,6 @@ function useSidebar() {
   return context;
 }
 
-/** The edge the sidebar is on, for a part of the host's own that opens away from it. */
-function useSidebarSide(): SidebarSide {
-  return React.useContext(SidebarPlaceContext)?.side ?? "left";
-}
-
 function SidebarProvider({
   defaultOpen = true,
   open: openProp,
@@ -516,5 +511,4 @@ export {
   SidebarSeparator,
   SidebarTrigger,
   useSidebar,
-  useSidebarSide,
 };

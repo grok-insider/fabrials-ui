@@ -36,6 +36,14 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `speechChunks`, `matchVoice` | `useSpeech` cuts the text by its `chunkSize` and picks the voice from `lang` |
 | `silenceAll`, `holdsSound` | `claimSound(owner, stop)` stops whoever was sounding, and `releaseSound(owner)` gives the sound back |
 | `ModifierKeyText` | `<Kbd mod />`, or `useModifierKey()` for the words |
+| `matchHotkey`, `parseHotkey`, `isTypingTarget`, `isControlTarget`, `HOTKEY_CONTROLS`, `HotkeyEvent`, `ParsedHotkey` | `useHotkeys(bindings, options)`, which applies them all. `ariaKeyshortcuts` stays, for the attribute |
+| `copyState`, `CopyEvent` | `useCopy().status` |
+| `ImageViewerControlContext`, `ImageViewerOpenContext`, `ImageViewerGroupContext`, `ImageViewerControl`, `ImageViewerMember` | `useImageViewer()` gives `open`, `close` and `isOpen`; `ImageViewerGroup` joins pictures into a set |
+| `useSidebarSide` | the `side` you give `Sidebar` |
+| `useOverflowTabStop`, `overflows` | `ScrollArea`, which is a tab stop only while it holds more than it shows. The note of 0.12 offered the hook; no product took it |
+| `subscribeTick` | `useClock(intervalMs)` for the time, `useCountdown` for what is left, `RelativeTime` for an age: one interval for each period, as before. The note of 0.12 offered `subscribeTick` in place of a timer of your own; no product took it |
+| `keyboardInset` | `useViewportInsets` writes the height of the keyboard in `--fui-keyboard-inset` |
+| `COUNTDOWN_MARKS`, `COUNTDOWN_THRESHOLDS`, `crossedMark`, `deadlineTime`, `remainingMs()`, `toneOf`, `wholeSeconds` | `useCountdown(deadline, { offset, marks, thresholds })` returns `remainingMs`, `seconds`, `tone` and `crossed` |
 | `formatClock(seconds)` | `formatDuration(seconds * 1000)`. The note of the formatters gave it until 0.15 |
 
 ### What has one address now

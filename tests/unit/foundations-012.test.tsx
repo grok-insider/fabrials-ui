@@ -12,22 +12,17 @@ import {
   ErrorBoundaryFallback,
   ForeignText,
   formatLocalTime,
-  HOTKEY_CONTROLS,
   interpolate,
-  isControlTarget,
   isolate,
-  isTypingTarget,
   LocalTime,
-  matchHotkey,
-  parseHotkey,
   resolveColor,
   scriptDirection,
   useAnnounce,
   useElementSize,
   useHydrated,
   useResolvedTokens,
-  type HotkeyEvent,
 } from "../../packages/ui/src/index";
+import { HOTKEY_CONTROLS, isControlTarget, isTypingTarget, matchHotkey, parseHotkey, type HotkeyEvent } from "../../packages/ui/src/hotkeys";
 import { localTimeIso } from "../../packages/ui/src/format";
 import { copyImage, copyText, downloadFile, ExportError, fileStem, serializeSvg, svgToPng } from "@fabrials/ui/export";
 import { declared, selectorList, uiStyles } from "./read-styles";

@@ -14,8 +14,8 @@ import {
   TableCell,
   TableRow,
   buttonVariants,
-  overflows,
 } from "../../packages/ui/src/index";
+import { overflows } from "../../packages/ui/src/use-overflow";
 import { CodeBlock } from "../../packages/ai-ui/src/index";
 import { declared, styleRules, uiStyles } from "./read-styles";
 

@@ -861,7 +861,7 @@ function MotionDemo() {
         </p>
       </div>
       <div style={plate}>
-        <p style={mono}>subscribeTick</p>
+        <p style={mono}>useClock</p>
         <p style={{ margin: 0 }}>
           One interval for every piece that counts: 50 ms at the least, one timer per period however many listeners asked for
           it, and the timers stop while the page is hidden.
