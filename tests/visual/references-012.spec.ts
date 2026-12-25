@@ -1,15 +1,8 @@
-// The six references of every story that had none: the chat benches the audit found unphotographed, the nine generic
-// patterns, the effects gallery, the toast notices, the motion vocabulary, and the new Tests/Parts bench.
-// Light and dark at 390, 768 and 1440 px, with axe and the no-sideways-scroll check. The clock is fixed so a time
-// printed beside a label reads the same on every run; the suite runs with reduced motion, so nothing is mid-animation.
-import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+// The references of the stories that no other spec photographs: the chat benches, the generic patterns, the effects gallery, the
+// notices, the motion vocabulary and the bench of parts. The clock is fixed, so a time printed beside a label reads the same every day.
+import { references } from "./references";
 
-const NOW = new Date("2026-11-07T10:00:00Z");
-
-type Story = { id: string; slug: string; ready?: string; axeDebt?: { reason: string; widths?: number[] } };
-
-const stories: Story[] = [
+const stories: { id: string; slug: string; ready?: string }[] = [
   { id: "tests-ai-chat--streamdown-output", slug: "ai-chat-streamdown-output", ready: ".fui-markdown" },
   { id: "tests-ai-chat--activity", slug: "ai-chat-activity", ready: ".fui-activity" },
   { id: "tests-ai-chat--attachment-states", slug: "ai-chat-attachment-states", ready: ".fui-attachments" },
@@ -40,56 +33,4 @@ const stories: Story[] = [
   { id: "tests-parts--search-parts", slug: "parts-search-steps" },
 ];
 
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
-
-async function open(page: Page, story: Story, theme: string, width: number) {
-  await page.setViewportSize({ width, height: 960 });
-  await page.clock.setFixedTime(NOW);
-  await page.goto(`/iframe.html?id=${story.id}&viewMode=story&globals=theme:${theme}`);
-  await expect(page.locator("#storybook-root > *").first()).toBeVisible();
-  if (story.ready) await expect(page.locator(story.ready).first()).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-}
-
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    for (const story of stories) {
-      test(`${story.slug} ${theme} ${width}`, async ({ page }) => {
-        await open(page, story, theme, width);
-        await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        const debtApplies = Boolean(story.axeDebt && (!story.axeDebt.widths || story.axeDebt.widths.includes(width)));
-        if (!debtApplies) {
-          const result = await audit(page);
-          expect(result.violations).toEqual([]);
-        }
-        await expect(page).toHaveScreenshot(`${story.slug}-${theme}-${width}.png`, { fullPage: true });
-      });
-    }
-  }
-}
-
-// A story that cannot pass a rule today keeps its six pictures (the parts exist and are looked at) and the rule is written
-// down here rather than switched off, so the debt stays in the suite and in the report. Nothing is owed now; the loop is
-// kept so the next debt is written down the same way.
-for (const story of stories.filter((entry) => entry.axeDebt)) {
-  for (const theme of ["light", "dark"]) {
-    for (const width of story.axeDebt!.widths ?? [390, 768, 1440]) {
-      test.fixme(`${story.slug} ${theme} ${width} passes axe: ${story.axeDebt!.reason}`, async ({ page }) => {
-        await open(page, story, theme, width);
-        const result = await audit(page);
-        expect(result.violations).toEqual([]);
-      });
-    }
-  }
-}
+for (const { id, slug, ready } of stories) references(slug, id, { ready, now: "2026-11-07T10:00:00Z" });

@@ -11,8 +11,9 @@ export default defineConfig({
   workers: 2,
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],
-  use: { baseURL: storybookUrl, browserName: "chromium", trace: "retain-on-failure", contextOptions: { reducedMotion: "reduce" } },
+  // Recording every test in case it fails is a third of what the suite costs: pass `--trace on` to look into one.
+  use: { baseURL: storybookUrl, browserName: "chromium", trace: process.env.CI ? "on-first-retry" : "off", contextOptions: { reducedMotion: "reduce" } },
   webServer: process.env.STORYBOOK_EXTERNAL
     ? undefined
-    : { command: "bun run storybook --ci", url: storybookUrl, reuseExistingServer: !process.env.CI, timeout: 60_000 },
+    : { command: "node scripts/stories.mjs", url: storybookUrl, reuseExistingServer: !process.env.CI, timeout: 180_000 },
 });

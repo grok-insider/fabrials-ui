@@ -1,22 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
-async function audit(page: Page) {
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-        .analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3)
-        throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-  throw new Error("Accessibility audit did not finish");
-}
-
-// The WCAG tags above do not include landmark structure (those rules are best practices). A sign-in page is a whole page: it must
+// The WCAG tags of the references do not include landmark structure (those rules are best practices). A sign-in page is a whole page: it must
 // have exactly one main, nothing outside a landmark, and its aside at the top level.
 async function auditLandmarks(page: Page) {
   return new AxeBuilder({ page })
@@ -109,36 +95,12 @@ const stories: Record<string, string> = {
   "auth-start": "patterns-sign-in--start",
 };
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    for (const story of Object.keys(stories)) {
-      test(`${story} ${theme} ${width}`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 960 });
-        const id = stories[story];
-        await page.goto(
-          `/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`,
-        );
-        // By selector, not by role: behind an open modal dialog the page is inert and out of the accessibility tree.
-        await expect(page.locator("#storybook-root h1").first()).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
-        await expect(page.locator("html")).toHaveClass(
-          theme === "dark" ? /dark/ : /^(?!.*dark).*$/,
-        );
-        expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
-        ).toBe(true);
-        const result = await audit(page);
-        expect(result.violations).toEqual([]);
-        if (story.startsWith("auth-")) expect((await auditLandmarks(page)).violations).toEqual([]);
-        await expect(page).toHaveScreenshot(`${story}-${theme}-${width}.png`, {
-          fullPage: true,
-        });
-      });
-    }
-  }
-}
+// By selector, not by role: behind an open modal dialog the page is inert and out of the accessibility tree.
+for (const [name, story] of Object.entries(stories))
+  references(name, story, {
+    ready: "#storybook-root h1",
+    look: name.startsWith("auth-") ? async (page) => expect.soft((await auditLandmarks(page)).violations).toEqual([]) : undefined,
+  });
 
 test("native preference controls retain form submission semantics", async ({ page }) => {
   await page.goto("/iframe.html?id=tests-enterprise--preferences&viewMode=story");
