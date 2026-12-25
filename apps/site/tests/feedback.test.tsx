@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // Behaviour of the 0.8 feedback and text pieces: ConfirmDialog focus, useConfirm, deterministic RelativeTime,
-// the hydration-safe modifier key and the inline Alert. Markup and CSS hooks are asserted in tests/unit/feedback.test.tsx (bun);
+// the hydration-safe modifier key, the inline Alert and what `toast` says. Markup and CSS hooks are asserted in tests/unit/feedback.test.tsx (bun);
 // this file needs a DOM, so it lives with the site's jsdom suite and runs against the built package (bun run build first).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   Alert,
@@ -17,15 +17,24 @@ import {
   ConfirmActionButton,
   ConfirmDialog,
   ConfirmProvider,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  InlineConfirm,
   Kbd,
   KbdGroup,
+  LabelsProvider,
   RelativeTime,
   StatePanel,
+  Toaster,
+  toast,
   useClock,
   useConfirm,
   useModifierKey,
+  type ConfirmDialogProps,
   type ConfirmFunction,
   type ConfirmOutcome,
+  type ConfirmResult,
 } from "@fabrials/ui";
 
 afterEach(() => {
@@ -33,6 +42,9 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
+
+// jsdom has no layout, so it does not scroll.
+Element.prototype.scrollIntoView ??= () => {};
 
 describe("StatePanel", () => {
   it("announces an error as an alert with its heading level, and a stale state as a status", () => {
@@ -127,6 +139,149 @@ describe("ConfirmDialog finalFocus", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Elsewhere" })));
   });
+});
+
+// Both take the same props, and what they do with them is written once.
+describe.each([
+  ["ConfirmDialog", ConfirmDialog],
+  ["InlineConfirm", InlineConfirm],
+])("the question of %s", (_name, Question) => {
+  const ask = () => screen.getByText("Ask");
+  const answer = () => screen.getByRole("button", { name: /^(Revoke|Revoking)$/ });
+  function Asked(props: Partial<ConfirmDialogProps>) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>Ask</button>
+        <button type="button" onClick={() => setOpen(false)}>Give up</button>
+        <Question title="Revoke the link?" confirmLabel="Revoke" pendingLabel="Revoking" onConfirm={() => undefined} {...props} open={open} onOpenChange={setOpen} />
+      </>
+    );
+  }
+  const asked = async () => {
+    fireEvent.click(ask());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" })));
+  };
+
+  it("says why it failed, and asked again it says nothing of the last time, however it closed", async () => {
+    const user = userEvent.setup();
+    render(<Asked onConfirm={async () => ({ ok: false, error: "It was already revoked." })} />);
+    for (const close of [() => user.keyboard("{Escape}"), () => fireEvent.click(screen.getByText("Give up"))]) {
+      await asked();
+      await user.click(answer());
+      expect((await screen.findByRole("alert")).textContent).toBe("It was already revoked.");
+      await close();
+      await waitFor(() => expect(screen.queryByText("Revoke the link?")).toBeNull());
+      await asked();
+      expect(screen.queryByRole("alert")).toBeNull();
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByText("Revoke the link?")).toBeNull());
+    }
+  });
+
+  it("is deaf while it works, and a late answer is not for the next question", async () => {
+    const user = userEvent.setup();
+    const settle: Array<(result: ConfirmResult) => void> = [];
+    const onConfirm = vi.fn(() => new Promise<ConfirmResult>((resolve) => settle.push(resolve)));
+    render(<Asked onConfirm={onConfirm} />);
+    await asked();
+    await user.click(answer());
+    expect(answer().textContent).toBe("Revoking");
+    expect(answer().getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("button", { name: "Cancel" }).getAttribute("aria-disabled")).toBe("true");
+    await user.click(answer());
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Revoke the link?")).toBeTruthy();
+    // The host closes it itself and asks for something else.
+    fireEvent.click(screen.getByText("Give up"));
+    await waitFor(() => expect(screen.queryByText("Revoke the link?")).toBeNull());
+    await asked();
+    expect(answer().textContent).toBe("Revoke");
+    await act(async () => settle[0]!({ ok: false, error: "Too late." }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.click(answer());
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+    await act(async () => settle[1]!({ ok: true }));
+    await waitFor(() => expect(screen.queryByText("Revoke the link?")).toBeNull());
+  });
+
+  it("shows the work and the failure of a host that owns the request", async () => {
+    render(<Asked pending error="The connection dropped." details={<ul aria-label="Affected"><li>ada@example.org</li></ul>} />);
+    await asked();
+    expect(answer().getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("alert").textContent).toBe("The connection dropped.");
+    expect(screen.getByRole("list", { name: "Affected" })).toBeTruthy();
+  });
+
+  it("asks for its box before it acts, and the box is empty the next time", async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn();
+    render(<Asked onConfirm={onConfirm} acknowledgement={{ label: "Everyone who has it loses access" }} />);
+    await asked();
+    const box = () => screen.getByRole<HTMLInputElement>("checkbox", { name: "Everyone who has it loses access" });
+    await user.click(answer());
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(box());
+    expect(box().getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById(box().getAttribute("aria-describedby")!)?.textContent).toBe("Tick the box to continue");
+    await user.keyboard(" ");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.click(answer());
+    expect(onConfirm).toHaveBeenCalledWith({ acknowledged: true });
+    await waitFor(() => expect(screen.queryByText("Revoke the link?")).toBeNull());
+    await asked();
+    expect(box().checked).toBe(false);
+  });
+
+  it("names where the focus goes by how it was answered", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Asked finalFocus={(_closeType, outcome) => (outcome === "confirmed" ? document.getElementById("result") : undefined)} />
+        <p id="result" tabIndex={-1}>Result</p>
+      </>,
+    );
+    ask().focus();
+    await asked();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(document.activeElement).toBe(ask()));
+    await asked();
+    await user.click(answer());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText("Result")));
+  });
+
+  it("takes its words from LabelsProvider", async () => {
+    render(
+      <LabelsProvider labels={{ confirm: { cancel: "Cancelar", failed: "Algo ha fallado", acknowledge: "Marca la casilla" } }}>
+        <Asked onConfirm={() => Promise.reject(new Error(""))} acknowledgement={{ label: "Entendido" }} />
+      </LabelsProvider>,
+    );
+    fireEvent.click(ask());
+    await screen.findByRole("button", { name: "Cancelar" });
+    fireEvent.click(answer());
+    expect((await screen.findByRole("alert")).textContent).toBe("Marca la casilla");
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(answer());
+    expect((await screen.findByRole("alert")).textContent).toBe("Algo ha fallado");
+  });
+});
+
+it("an inline question in a dialog keeps its Escape to itself", async () => {
+  const user = userEvent.setup();
+  render(
+    <Dialog defaultOpen>
+      <DialogContent>
+        <DialogTitle>Session</DialogTitle>
+        <InlineConfirm defaultOpen title="End it early?" confirmLabel="End" onConfirm={() => undefined} />
+      </DialogContent>
+    </Dialog>,
+  );
+  await waitFor(() => expect(screen.getByRole("group", { name: "End it early?" }).contains(document.activeElement)).toBe(true));
+  await user.keyboard("{Escape}");
+  expect(screen.queryByText("End it early?")).toBeNull();
+  expect(screen.getByRole("dialog", { name: "Session" })).toBeTruthy();
 });
 
 describe("useConfirm", () => {
@@ -227,6 +382,51 @@ describe("useConfirm", () => {
     await waitFor(() => expect(answers).toEqual([false]));
   });
 
+  it("with onConfirm the dialog stays for the work and for its failure, and the answer is true when it is done", async () => {
+    const user = userEvent.setup();
+    const answers: boolean[] = [];
+    let attempts = 0;
+    const options = {
+      title: "Discard this draft?",
+      confirmLabel: "Discard",
+      pendingLabel: "Discarding",
+      onConfirm: async () => {
+        attempts += 1;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        if (attempts === 1) throw new Error("The connection dropped.");
+      },
+    };
+    render(<ConfirmProvider><Asker options={options} onAnswer={(value) => answers.push(value)} /></ConfirmProvider>);
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    await user.click(await screen.findByRole("button", { name: "Discard" }));
+    expect(screen.getByRole("button", { name: "Discarding" }).getAttribute("aria-busy")).toBe("true");
+    expect((await screen.findByRole("alert")).textContent).toBe("The connection dropped.");
+    expect(answers).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(answers).toEqual([true]));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    // Given up after a failure, it was not confirmed.
+    attempts = 0;
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    await user.click(await screen.findByRole("button", { name: "Discard" }));
+    await screen.findByRole("alert");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(answers).toEqual([true, false]));
+  });
+
+  it("asks \"Continue?\" when it is given no title, in the host's words when it has them", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<ConfirmProvider><Asker options={{}} onAnswer={() => undefined} /></ConfirmProvider>);
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Continue?" });
+    expect([...dialog.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Cancel", "Confirm"]);
+    unmount();
+    render(<LabelsProvider labels={{ confirm: { question: "¿Seguir?", confirm: "Seguir" } }}><ConfirmProvider><Asker options={{}} onAnswer={() => undefined} /></ConfirmProvider></LabelsProvider>);
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    await screen.findByRole("alertdialog", { name: "¿Seguir?" });
+    expect(screen.getByRole("button", { name: "Seguir" })).toBeTruthy();
+  });
+
   it("is window.confirm without a provider, and shows no dialog", async () => {
     const user = userEvent.setup();
     const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -259,14 +459,14 @@ describe("RelativeTime deterministic mode", () => {
   const format = { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" } as const;
 
   /**
-   * Server-render in one zone, hydrate in another; returns every hydration problem React reported (console.error and
-   * reportError). Each side has a copy of the package of its own, as two processes have: a formatter that is kept also
-   * keeps the zone it was made in.
+   * Server-render in one zone, hydrate in another, `later` ms after; returns every hydration problem React reported
+   * (console.error and reportError). Each side has a copy of the package of its own, as two processes have: a formatter that is
+   * kept also keeps the zone it was made in.
    */
-  async function hydrateAcrossZones(tree: (Time: typeof RelativeTime) => ReactNode, serverZone: string, clientZone: string) {
-    const ownCopy = async () => {
+  async function hydrateAcrossZones(tree: (ui: typeof import("@fabrials/ui")) => ReactNode, serverZone: string, clientZone: string, later = 0) {
+    const ownCopy = () => {
       vi.resetModules();
-      return (await import("@fabrials/ui")).RelativeTime;
+      return import("@fabrials/ui");
     };
     const [server, client] = [await ownCopy(), await ownCopy()];
     const problems: string[] = [];
@@ -281,6 +481,7 @@ describe("RelativeTime deterministic mode", () => {
       process.env.TZ = serverZone;
       const html = renderToString(tree(server));
       process.env.TZ = clientZone;
+      if (later) vi.setSystemTime(Date.now() + later);
       const container = document.body.appendChild(document.createElement("div"));
       container.innerHTML = html;
       render(tree(client), { container, hydrate: true });
@@ -294,7 +495,7 @@ describe("RelativeTime deterministic mode", () => {
 
   it("hydrates a fixed zone without a warning, even when the browser's zone differs from the server's", async () => {
     const problems = await hydrateAcrossZones(
-      (Time) => <Time date={date} timeZone="Europe/Madrid" absoluteFormat={format} />,
+      (ui) => <ui.RelativeTime date={date} timeZone="Europe/Madrid" absoluteFormat={format} />,
       "Asia/Tokyo",
       "America/Los_Angeles",
     );
@@ -304,8 +505,27 @@ describe("RelativeTime deterministic mode", () => {
   });
 
   it("control: without a timeZone the same hydration does differ between zones (why the prop exists)", async () => {
-    const problems = await hydrateAcrossZones((Time) => <Time date={date} absoluteFormat={format} />, "Asia/Tokyo", "America/Los_Angeles");
+    const problems = await hydrateAcrossZones((ui) => <ui.RelativeTime date={date} absoluteFormat={format} />, "Asia/Tokyo", "America/Los_Angeles");
     expect(problems.join("\n")).toMatch(/[Hh]ydration/);
+  });
+
+  it("writes the reader's own hour and age over what a server wrote days ago in another zone, and so does a LocalTime that reads the clock", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(date) + 10 * 60_000 });
+    const problems = await hydrateAcrossZones(
+      (ui) => (
+        <>
+          <ui.RelativeTime data-testid="age" date={date} />
+          <ui.LocalTime data-testid="message" format="message" timeZone="UTC" value={date} />
+        </>
+      ),
+      "UTC",
+      "America/Lima",
+      3 * 86_400_000,
+    );
+    expect(problems).toEqual([]);
+    expect(screen.getByTestId("age").textContent).toBe("3 days ago");
+    expect(screen.getByTestId("age").getAttribute("title")).toMatch(/^Sep 29, 2026, 6:41\sPM$/);
+    expect(screen.getByTestId("message").textContent).toMatch(/^Sep 29, 11:41\sPM$/);
   });
 
   it("runs no timer when the format is absolute or the clock is a fixed number, and ticks a live one", () => {
@@ -326,6 +546,22 @@ describe("RelativeTime deterministic mode", () => {
       </>,
     );
     expect(timers).toHaveBeenCalledTimes(1); // one interval for everyone who follows the same period
+  });
+
+  it("compares a date that changes with the time it is, not with the time of the last tick", () => {
+    vi.useFakeTimers({ now: Date.parse(date) + 2 * 3_600_000 });
+    const { rerender } = render(<RelativeTime date={date} />);
+    expect(screen.getByText("2 hours ago")).toBeTruthy();
+    act(() => {
+      vi.advanceTimersByTime(290_000);
+    });
+    rerender(<RelativeTime date={Date.now()} />);
+    expect(screen.getByText("now")).toBeTruthy();
+    // A recent time is looked at every five seconds, a far one every five minutes.
+    act(() => {
+      vi.advanceTimersByTime(65_000);
+    });
+    expect(screen.getByText("1 minute ago")).toBeTruthy();
   });
 
   it("reads a clock function at every tick without restarting when its identity changes", () => {
@@ -438,25 +674,128 @@ describe("Kbd modifier", () => {
   });
 });
 
-describe("Alert inline", () => {
-  it("keeps the source order (title, description, action) so Tab reaches the action once, and reads as a status", async () => {
+describe("Alert", () => {
+  it("keeps the order of the source (title, description, action), so Tab reaches the action once", async () => {
     const user = userEvent.setup();
     render(
       <>
         <button type="button">Before</button>
-        <Alert layout="inline" variant="warning">
-          <svg aria-hidden="true" />
+        <Alert layout="inline" tone="warning">
           <AlertTitle>Offline</AlertTitle>
           <AlertDescription>Changes wait for the connection.</AlertDescription>
           <AlertAction><Button size="sm" variant="outline">Retry now</Button></AlertAction>
         </Alert>
       </>,
     );
-    const status = screen.getByRole("status");
-    expect(status.textContent).toBe("OfflineChanges wait for the connection.Retry now");
-    expect(status.firstElementChild?.className).toBe("fui-alert-body");
+    expect(screen.getByRole("status").textContent).toBe("OfflineChanges wait for the connection.Retry now");
     screen.getByRole("button", { name: "Before" }).focus();
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Retry now" }));
+  });
+
+  it("asks again once at a time, with the focus on its key, and once more when that failed", async () => {
+    const user = userEvent.setup();
+    const answers: { resolve: () => void; reject: (reason: Error) => void }[] = [];
+    const onRetry = vi.fn(() => new Promise<void>((resolve, reject) => answers.push({ resolve, reject })));
+    render(<Alert onRetry={onRetry} tone="danger">The relay did not answer</Alert>);
+    const key = screen.getByRole("button", { name: "Try again" });
+    for (const [asked, end] of (["reject", "resolve"] as const).entries()) {
+      await user.click(key);
+      expect(key.textContent).toBe("Trying again");
+      expect(key.getAttribute("aria-busy")).toBe("true");
+      await user.click(key);
+      expect(onRetry).toHaveBeenCalledTimes(asked + 1);
+      await act(async () => answers[asked][end](new Error("502")));
+      expect(key.textContent).toBe("Try again");
+      expect(document.activeElement).toBe(key);
+    }
+  });
+
+  it("is not at work for an answer that comes at once, and is while the host says so", async () => {
+    const user = userEvent.setup();
+    const said: (string | null)[] = [];
+    const { rerender } = render(<Alert onRetry={() => undefined}>Offline</Alert>);
+    const key = screen.getByRole("button");
+    const seen = new MutationObserver(() => said.push(key.textContent));
+    seen.observe(key, { childList: true, characterData: true, subtree: true });
+    await user.click(key);
+    expect(said).toEqual([]);
+    seen.disconnect();
+    rerender(<Alert onRetry={() => undefined} retrying>Offline</Alert>);
+    expect(key.textContent).toBe("Trying again");
+  });
+});
+
+describe("toast", () => {
+  // The door is a module: what one test leaves open would show in the next.
+  afterEach(() => act(() => toast.dismiss()));
+  const notice = (words: string) => screen.queryByRole("dialog", { name: words });
+
+  it("keeps what is said before there is a Toaster, and says it once although two are mounted", async () => {
+    toast("Account saved");
+    render(
+      <>
+        <Toaster />
+        <Toaster />
+      </>,
+    );
+    await waitFor(() => expect(screen.getAllByText("Account saved")).toHaveLength(1));
+    act(() => void toast("Account renamed"));
+    expect(screen.getAllByText("Account renamed")).toHaveLength(1);
+  });
+
+  it("goes on in the Toaster that is left when another one goes", async () => {
+    const { rerender } = render(
+      <>
+        <Toaster key="page" />
+        <Toaster key="view" />
+      </>,
+    );
+    rerender(<Toaster key="page" />);
+    act(() => void toast.success("Account saved"));
+    expect(await screen.findByText("Account saved")).toBeTruthy();
+  });
+
+  it("changes in place with the same id, a number included, and closes one or all of them", async () => {
+    render(<Toaster />);
+    act(() => void toast("Copied once", { id: 7 }));
+    act(() => void toast("Copied twice", { id: 7, description: "Two rows." }));
+    await waitFor(() => expect(notice("Copied twice")).toBeTruthy());
+    expect(notice("Copied once")).toBeNull();
+    act(() => void toast("Copied thrice", { id: 7 }));
+    expect(screen.queryByText("Two rows."), "what is not given again is gone").toBeNull();
+    act(() => void toast.error("Could not copy"));
+    act(() => toast.dismiss(7));
+    await waitFor(() => expect(notice("Copied thrice")).toBeNull());
+    expect(notice("Could not copy")).toBeTruthy();
+    act(() => toast.dismiss());
+    await waitFor(() => expect(notice("Could not copy")).toBeNull());
+  });
+
+  it("closes after its action unless the action prevents that, and has no X beside a key that closes it", async () => {
+    const user = userEvent.setup();
+    render(<Toaster />);
+    const undo = vi.fn();
+    act(() => void toast("Message deleted", { action: { label: "Undo", onClick: undo } }));
+    act(() => void toast.warning("Two days old", { duration: Infinity, action: { label: "Why", onClick: (event) => event.preventDefault() }, cancel: { label: "Dismiss" } }));
+    await user.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(undo).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(notice("Message deleted")).toBeNull());
+    await user.click(screen.getByRole("button", { name: "Why" }));
+    expect(notice("Two days old")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Dismiss" }));
+    await waitFor(() => expect(notice("Two days old")).toBeNull());
+  });
+
+  it("says how a promise ended with the value or the reason, and an explicit duration is kept also for an error", async () => {
+    render(<Toaster closeButton labels={{ close: "Cerrar", notifications: "Avisos" }} />);
+    expect(await screen.findByRole("region", { name: "Avisos" })).toBeTruthy();
+    act(() => void toast.promise(() => Promise.resolve(3), { loading: "Reading", success: (rows) => `${rows} rows read`, error: "Not read" }));
+    await waitFor(() => expect(notice("3 rows read")).toBeTruthy());
+    act(() => void toast.promise(Promise.reject(new Error("offline")), { loading: "Reading", success: "Read", error: (reason) => `Not read: ${(reason as Error).message}`, duration: 50 }));
+    await waitFor(() => expect(notice("Not read: offline")).toBeTruthy());
+    expect(screen.getAllByRole("button", { name: "Cerrar" })).toHaveLength(2);
+    await waitFor(() => expect(notice("Not read: offline")).toBeNull());
   });
 });

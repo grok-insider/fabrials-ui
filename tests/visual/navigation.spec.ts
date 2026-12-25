@@ -2,7 +2,7 @@
 // a pointer reaches, where the page is said to be (forced colours included) and how the panel of a menu moves. The pictures of the
 // two benches are in foundation.spec.ts.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { box, words } from "./geometry";
+import { box, ring, words } from "./geometry";
 
 const open = async (page: Page, story: "tabs" | "bars", width = 1440, id = `tests-navigation--${story}`) => {
   await page.setViewportSize({ width, height: 1000 });
@@ -81,6 +81,53 @@ test("tabs beside their panel: the current one is a fill, the first line of the 
   const [list, panel] = [await box(piece.getByRole("tablist")), await box(piece.getByRole("tabpanel"))];
   expect(panel.top).toBeGreaterThanOrEqual(list.bottom);
   expect(panel.width).toBe(list.width);
+  // In a place taller than both, the panel still follows its tabs.
+  await piece.locator(".fui-tabs").evaluate((node: HTMLElement) => (node.style.blockSize = "800px"));
+  expect((await box(piece.getByRole("tabpanel"))).top).toBe(panel.top);
+});
+
+test("the panel is the next stop of Tab and shows it, with a ring that is clear of its tabs and of its words", async ({ page }) => {
+  await open(page, "tabs");
+  for (const id of ["line", "segments", "vertical"]) {
+    const piece = page.getByTestId(id);
+    const panel = piece.getByRole("tabpanel");
+    await piece.getByRole("tab", { selected: true }).focus();
+    await page.keyboard.press("Tab");
+    await expect(panel, id).toBeFocused();
+    const [around, list, text] = [(await ring(panel))!, await box(piece.getByRole("tablist")), await words(panel)];
+    if (id === "vertical") expect(around.left).toBeGreaterThan(list.right);
+    else expect(around.top, id).toBeCloseTo(list.bottom + 2, 0);
+    expect(text.left - around.left, id).toBeCloseTo(4, 0);
+  }
+});
+
+test("in a dialog whose body does not scroll, the panel has what its tabs leave, scrolls, and shows the whole of its ring", async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [390, 700]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/iframe.html?id=tests-overlays--settings-dialog&viewMode=story&globals=theme:light");
+    const [body, panel] = [page.locator(".fui-dialog-body"), page.getByRole("tabpanel")];
+    await page.getByRole("tab", { selected: true }).focus();
+    await page.keyboard.press("Tab");
+    await expect(panel).toBeFocused();
+    const wholeRing = async (name: string) => {
+      const [place, around] = [await box(body), (await ring(panel))!];
+      expect(await panel.evaluate((node) => node.scrollHeight > node.clientHeight), name).toBe(true);
+      expect((await box(page.getByRole("tablist"))).top, name).toBeGreaterThanOrEqual(place.top);
+      expect(around.top, name).toBeGreaterThanOrEqual(place.top);
+      expect(around.left, name).toBeGreaterThanOrEqual(place.left);
+      expect(around.right, name).toBeLessThanOrEqual(place.right);
+      expect(around.bottom, name).toBeLessThanOrEqual(place.bottom + 0.5);
+      return around;
+    };
+    await wholeRing(`${width}`);
+    // The library alone, in a body with its own padding: the ring is clear of the words too.
+    await body.evaluate((node) => {
+      node.removeAttribute("data-padding");
+      for (const piece of node.querySelectorAll(".fui-tabs, .fui-tabs-list, .fui-tab-panel")) piece.removeAttribute("style");
+    });
+    const around = await wholeRing(`${width}, with padding`);
+    expect((await words(panel)).left - around.left, `${width}`).toBeCloseTo(4, 0);
+  }
 });
 
 test("the mark of the chosen tab goes to what a pointer chooses, and is there at once for a key", async ({ page }) => {
@@ -97,6 +144,8 @@ test("the mark of the chosen tab goes to what a pointer chooses, and is there at
       return seen;
     });
     await tab("Appearance").focus();
+    // A font that arrives late changes the width of a tab, and the mark goes with it: that movement is not the key's.
+    await moves.evaluate((seen) => void seen.splice(0));
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     await expect(tab("Identity")).toHaveAttribute("aria-selected", "true");
@@ -135,15 +184,10 @@ test("a strip keeps the chosen tab in view without moving the page, also when it
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowLeft");
   await expect(first).toBeFocused();
-  const reach = await first.evaluate((node) => {
-    const style = getComputedStyle(node);
-    return style.outlineStyle === "none" ? 0 : parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
-  });
-  expect(reach).toBeGreaterThan(0);
-  const [tab, edge] = [await box(first), await box(strip)];
-  expect(tab.left - reach).toBeGreaterThanOrEqual(edge.left);
-  expect(tab.top - reach).toBeGreaterThanOrEqual(edge.top);
-  expect(tab.bottom + reach).toBeLessThanOrEqual(edge.bottom);
+  const [around, edge] = [(await ring(first))!, await box(strip)];
+  expect(around.left).toBeGreaterThanOrEqual(edge.left);
+  expect(around.top).toBeGreaterThanOrEqual(edge.top);
+  expect(around.bottom).toBeLessThanOrEqual(edge.bottom);
   // "narrow" is one line on a phone and wraps above it; the tab stays in view when the window comes back.
   const narrow = page.getByTestId("strip-narrow").locator(".fui-tabs-strip");
   expect(await narrow.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
@@ -151,6 +195,47 @@ test("a strip keeps the chosen tab in view without moving the page, also when it
   expect(await narrow.evaluate((node) => [getComputedStyle(node).overflowX, node.scrollWidth > node.clientWidth])).toEqual(["visible", false]);
   await page.setViewportSize({ width: 390, height: 1000 });
   await expect.poll(() => inView(narrow)).toBe(true);
+});
+
+test("a strip of links keeps the current page in view, where it begins and when it changes", async ({ page }) => {
+  await open(page, "tabs");
+  const strip = page.getByRole("navigation", { name: "Pages of a strip" });
+  const inView = () =>
+    strip.evaluate((node) => {
+      const [link, edge] = [node.querySelector('[aria-current="page"]')!.getBoundingClientRect(), node.getBoundingClientRect()];
+      return link.left >= edge.left && link.right <= edge.right;
+    });
+  expect(await strip.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+  await expect.poll(inView).toBe(true);
+  expect(await strip.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Go to Mailboxes" }).click();
+  await expect(strip.getByRole("link", { name: "Mailboxes" })).toHaveAttribute("aria-current", "page");
+  await expect.poll(() => strip.evaluate((node) => node.scrollLeft)).toBe(0);
+});
+
+test("a strip fades towards the side where there is more of it, not where it fits and not while a key is in it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page, "tabs", 390);
+  const strip = page.getByTestId("strip").locator(".fui-tabs-strip");
+  /** How much of each fade stands in the strip, the left one and the right one. */
+  const fades = (target: Locator) =>
+    target.evaluate((node) => {
+      const { maskImage, maskPosition } = getComputedStyle(node);
+      if (maskImage === "none") return null;
+      const [left, right] = maskPosition.split(", ").map((at) => Math.abs(parseFloat(at)) / 32);
+      return [1 - left!, right!];
+    });
+  for (const [share, seen] of [[0, [0, 1]], [0.5, [1, 1]], [1, [1, 0]]] as const) {
+    await strip.evaluate((node, share) => {
+      node.style.scrollSnapType = "none";
+      node.scrollTo({ left: share * (node.scrollWidth - node.clientWidth), behavior: "instant" });
+    }, share);
+    await expect.poll(() => fades(strip), `${share} of the way`).toEqual(seen);
+  }
+  expect(await fades(page.getByTestId("links").locator(".fui-tabs-strip"))).toBeNull();
+  await strip.getByRole("tab", { selected: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => fades(strip)).toBeNull();
 });
 
 test("a strip whose tabs fit has nothing to scroll", async ({ page }) => {

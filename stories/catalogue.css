@@ -30,11 +30,6 @@ body {
   margin-top: 2rem;
   min-width: 0;
 }
-.fui-carousel-frame {
-  max-width: 100%;
-  overflow: hidden;
-  padding-inline: 3rem;
-}
 .catalogue-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
@@ -341,8 +336,7 @@ body {
 }
 .catalogue-slide {
   padding: 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--fui-radius-lg);
+  border-radius: var(--fui-radius-plate);
   background: var(--card);
 }
 .catalogue-ticker {

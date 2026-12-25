@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
+  CircleCheck,
   Copy,
   GripVertical,
   Play,
@@ -38,7 +39,6 @@ import {
   SignalMeter,
   SpeedToggle,
   Spinner,
-  StatusDot,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -98,23 +98,23 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
     <div className="grid w-full max-w-[14rem] overflow-hidden rounded-lg border border-border bg-popover text-left shadow-sm">
       <div className="flex items-center gap-1.5 border-b border-border/60 px-2.5 py-1.5 text-[11px] text-muted-foreground">
         <Search size={11} />
-        <span>Jump to…</span>
+        <span>Search or run a command</span>
       </div>
       <div className="grid gap-0.5 p-1 text-[10px]">
         <div className="flex items-center justify-between rounded-xs bg-accent px-2 py-0.5 text-foreground">
           <span>Design tokens</span>
-          <Kbd>⌘T</Kbd>
+          <span className="text-muted-foreground">G T</span>
         </div>
-        <div className="flex items-center justify-between px-2 py-0.5 text-muted-foreground">
+        <div className="flex items-center justify-between px-2 py-0.5 text-foreground">
           <span>Relay keys</span>
-          <Kbd>⌘K</Kbd>
+          <span className="text-muted-foreground">G K</span>
         </div>
       </div>
     </div>
   ),
 
   "command-trigger": () => (
-    <div className="flex w-full max-w-[13rem] items-center justify-between gap-2 rounded-lg bg-card px-3 py-2 text-xs text-muted-foreground">
+    <div className="flex w-full max-w-[13rem] items-center justify-between gap-2 rounded-md border border-input px-3 py-1.5 text-xs text-muted-foreground">
       <span className="flex items-center gap-1.5">
         <Search size={12} />
         <span>Search…</span>
@@ -232,21 +232,10 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
   ),
 
   carousel: () => (
-    <div className="grid w-full max-w-[14rem] gap-1.5">
-      <div className="flex items-center gap-1.5">
-        <div className="h-11 w-6 shrink-0 rounded-md bg-muted/60" />
-        <div className="flex h-11 flex-1 items-center justify-center rounded-md bg-card font-mono text-[10px] text-foreground ring-1 ring-brand-ink/40">
-          Slide 2
-        </div>
-        <div className="h-11 w-6 shrink-0 rounded-md bg-muted/60" />
-      </div>
-      <div className="flex items-center justify-center gap-1.5 text-muted-foreground">
-        <ChevronLeft size={10} />
-        <span className="size-1.5 rounded-full bg-muted-foreground/40" />
-        <span className="size-1.5 rounded-full bg-brand-ink" />
-        <span className="size-1.5 rounded-full bg-muted-foreground/40" />
-        <ChevronRight size={10} />
-      </div>
+    <div className="flex w-full max-w-[14rem] items-center gap-2 text-foreground">
+      <ChevronLeft className="shrink-0" size={12} />
+      <div className="flex h-14 flex-1 items-center rounded-sm bg-card px-3 text-xs">Account list</div>
+      <ChevronRight className="shrink-0" size={12} />
     </div>
   ),
 
@@ -291,12 +280,15 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
   ),
 
   toaster: () => (
-    <div className="flex w-full max-w-[13.5rem] items-center justify-between gap-2 rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-sm">
-      <span className="flex items-center gap-2">
-        <StatusDot tone="success" label="Copied" hideLabel />
-        <span className="font-medium text-foreground">API key copied</span>
+    <div className="grid justify-items-end gap-1.5 text-xs font-medium text-foreground">
+      <span className="flex items-center gap-1.5 rounded-md border border-border bg-popover px-2.5 py-1.5 shadow-sm">
+        <CircleCheck size={12} className="text-success-ink" />
+        Account saved
       </span>
-      <span className="font-mono text-[10px] text-brand-ink">Undo</span>
+      <span className="flex items-center gap-2.5 rounded-md border border-border bg-popover py-1 ps-2.5 pe-1 shadow-sm">
+        API key revoked
+        <span className="rounded-sm bg-accent px-1.5 py-0.5">Undo</span>
+      </span>
     </div>
   ),
 

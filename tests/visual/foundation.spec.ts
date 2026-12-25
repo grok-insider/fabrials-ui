@@ -78,15 +78,18 @@ const stories: Record<string, string> = {
   "overlays-dialog-fixed": "tests-overlays--fixed-dialog",
   "overlays-dialog-long-title": "tests-overlays--long-title",
   "overlays-dialog-settings": "tests-overlays--settings-dialog",
+  "overlays-dialog-over-dialog": "tests-overlays--dialog-over-dialog-open",
   "overlays-sheet-non-modal": "tests-overlays--non-modal-sheet",
   "overlays-sheet-modal": "tests-overlays--modal-sheet",
+  "overlays-question": "tests-overlays--question-with-details",
+  "overlays-drawer": "tests-overlays--drawers",
+  "overlays-drawer-rtl": "tests-overlays--drawers-rtl",
+  "overlays-side-panel": "tests-overlays--side-panels",
   "overlays-keep-mounted": "tests-overlays--keep-mounted",
-  "overlays-status-popovers": "tests-overlays--status-popovers",
   "commands-launcher": "tests-commands--launcher",
-  "commands-launcher-outline": "tests-commands--launcher-outline",
   "commands-site-header": "tests-commands--in-the-site-header",
-  "commands-options": "tests-commands--options",
   "commands-palette": "tests-commands--palette-dialog",
+  "commands-palette-rows": "tests-commands--palette",
   "commands-bulk": "tests-commands--bulk",
   "commands-bulk-parts": "tests-commands--bulk-parts",
   "auth-aside": "patterns-sign-in--aside-auto",
@@ -163,6 +166,8 @@ test("confirmation, menu and sheet retain their keyboard semantics", async ({
   ).toBeFocused();
   await page.getByRole("button", { name: "Open filters" }).click();
   await expect(page.getByRole("dialog", { name: "Filters" })).toBeVisible();
+  // The sheet fades in, and axe reads the colours of the moment it looks.
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
   const audit = await new AxeBuilder({ page }).analyze();
   expect(audit.violations).toEqual([]);
   await page.getByRole("button", { name: "Done", exact: true }).click();

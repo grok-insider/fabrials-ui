@@ -40,17 +40,20 @@ export function LocalTime({ value, format = "dateTime", locale: ownLocale, timeZ
   if (!iso) return null;
   const fixed = (timeZone ?? (typeof format === "string" ? undefined : format.timeZone)) !== undefined;
   const shown = fixed || hydrated;
+  // `message` and `shortDate` read the clock, and the server's is behind the browser's: by a moment, or by days on a page kept as it
+  // was. React keeps what a server wrote where the difference is silenced, so the browser writes an element of its own.
+  const clocked = now === undefined && (format === "message" || format === "shortDate");
   const options = shown ? { locale, timeZone, now } : { locale, timeZone: "UTC", now };
   return (
     <time
+      key={clocked && hydrated ? "browser" : "server"}
       data-slot="local-time"
       {...props}
       aria-hidden={shown ? props["aria-hidden"] : true}
       className={classes("fui-local-time", className)}
       dateTime={iso}
       style={shown ? style : { ...style, visibility: "hidden" }}
-      // `message` and `shortDate` read the clock, and the server's is a moment behind the browser's: at midnight they differ.
-      suppressHydrationWarning={(now === undefined && (format === "message" || format === "shortDate")) || undefined}
+      suppressHydrationWarning={clocked || undefined}
       title={title === false ? undefined : (title ?? (shown ? formatDate(value, { ...options, format: titleFormat }) : undefined))}
     >
       {prefix}

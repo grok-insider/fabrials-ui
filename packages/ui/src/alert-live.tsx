@@ -1,80 +1,41 @@
 "use client";
-// What an alert needs from the browser (0.12): the retry action that waits for a promise, and the reveal of an alert that
-// arrived after the first paint. `Alert` itself stays a plain component a Server Component can render.
 
+// What an alert needs from the browser. `Alert` itself has no hook, so a Server Component can render it.
 import { useEffect, useRef, useState } from "react";
-import type { AlertLabels } from "./alert";
+import type { AlertLabels, AlertProps } from "./alert";
 import { Button } from "./button";
 import { prefersReducedMotion } from "./device";
 import { useLabels } from "./labels";
 
-const ALERT_LABELS: AlertLabels = {
-  retry: "Try again",
-  retrying: "Trying again",
-};
+const LABELS: AlertLabels = { retry: "Try again", retrying: "Trying again" };
 
-export type AlertRetryProps = {
-  onRetry: () => void | Promise<void>;
-  retrying?: boolean;
-  labels?: Partial<AlertLabels>;
-};
+type AlertRetryProps = Pick<AlertProps, "labels" | "retrying"> & Required<Pick<AlertProps, "onRetry">>;
 
-/**
- * "Try again" in the alert's action place. A promise from `onRetry` keeps it busy until it settles; the button is
- * `aria-disabled` rather than gone, so the keyboard stays where the person left it and a second press is ignored. When the
- * retry changes what the alert says, the alert's own live region reads the new message.
- */
-export function AlertRetry({ onRetry, retrying, labels: ownLabels }: AlertRetryProps) {
-  const labels = useLabels("alert", ALERT_LABELS, ownLabels);
+/** The key stays where it is while it works, and the focus with it. What the notice says next is read by its own live region. */
+export function AlertRetry({ onRetry, retrying = false, labels: own }: AlertRetryProps) {
+  const labels = useLabels("alert", LABELS, own);
   const [pending, setPending] = useState(false);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  const busy = pending || retrying === true;
-  const press = () => {
-    if (busy) return;
-    const result = onRetry();
-    if (!result || typeof (result as Promise<void>)?.then !== "function") return;
+  async function retry() {
+    const work = onRetry();
+    if (!(work instanceof Promise)) return;
     setPending(true);
-    void Promise.resolve(result)
-      .catch(() => undefined)
-      .finally(() => {
-        if (mounted.current) setPending(false);
-      });
-  };
+    // The words of the notice say that it failed again, and they are the host's.
+    await work.catch(() => undefined);
+    setPending(false);
+  }
   return (
     <div className="fui-actions fui-alert-action">
-      <Button
-        aria-busy={busy || undefined}
-        loading={busy}
-        loadingLabel={busy ? labels.retrying : undefined}
-        onClick={press}
-        size="sm"
-        type="button"
-        variant="outline"
-      >
+      <Button loading={pending || retrying} loadingLabel={labels.retrying} onClick={retry} size="sm" variant="outline">
         {labels.retry}
       </Button>
     </div>
   );
 }
 
-/**
- * Brings an alert that appeared after the first paint into view, as near as it can be without leaving the page where it is.
- * A sticky header above and an `ActionBar` below are kept clear by the alert's `scroll-margin` (see the stylesheet); under
- * reduced motion the scroll is instant.
- */
 export function AlertReveal() {
-  const node = useRef<HTMLSpanElement | null>(null);
+  const mark = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const box = node.current?.closest<HTMLElement>('[data-slot="alert"]');
-    if (!box) return;
-    const reduce = prefersReducedMotion();
-    box.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    mark.current?.parentElement?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, []);
-  return <span aria-hidden="true" hidden ref={node} />;
+  return <span hidden ref={mark} />;
 }

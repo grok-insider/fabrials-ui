@@ -25,9 +25,8 @@ export class SpreadsheetError extends Error {
 
 // ------------------------------------------------------------------ CSV
 
-/** Splits CSV or TSV text into rows of fields (RFC 4180: quoted fields, doubled quotes, line breaks inside quotes). */
-export function parseCsv(text: string, delimiter = detectDelimiter(text)): string[][] {
-  const rows: string[][] = [];
+/** The rows of a CSV or TSV text, one at a time (RFC 4180: quoted fields, doubled quotes, line breaks inside quotes). */
+function* csvRows(text: string, delimiter: string): Generator<string[]> {
   let row: string[] = [];
   let field = "";
   let quoted = false;
@@ -48,17 +47,19 @@ export function parseCsv(text: string, delimiter = detectDelimiter(text)): strin
     } else if (char === "\n" || char === "\r") {
       if (char === "\r" && input[index + 1] === "\n") index += 1;
       row.push(field);
-      rows.push(row);
+      yield row;
       row = [];
       field = "";
     } else field += char;
   }
   if (field !== "" || row.length > 0) {
     row.push(field);
-    rows.push(row);
+    yield row;
   }
-  return rows;
 }
+
+/** Splits CSV or TSV text into rows of fields. */
+export const parseCsv = (text: string, delimiter = detectDelimiter(text)): string[][] => [...csvRows(text, delimiter)];
 
 /** The delimiter of the first lines: comma, semicolon, tab or pipe, whichever splits them most consistently. */
 export function detectDelimiter(text: string): string {
@@ -97,17 +98,17 @@ export function csvNumber(field: string, delimiter = ","): number | undefined {
   return undefined;
 }
 
+const csvCells = (row: string[], delimiter: string) =>
+  row.map((field): SheetCell | undefined => {
+    if (field === "") return undefined;
+    const number = csvNumber(field, delimiter);
+    return number === undefined ? { value: field } : { value: number, text: field.trim() };
+  });
+
 /** A CSV or TSV text as one sheet: numbers become numbers (shown as written), everything else stays text. */
 export function csvToSheet(text: string, name = "Sheet 1"): Worksheet {
   const delimiter = detectDelimiter(text);
-  const rows = parseCsv(text, delimiter).map((row) =>
-    row.map((field): SheetCell | undefined => {
-      if (field === "") return undefined;
-      const number = csvNumber(field, delimiter);
-      return number === undefined ? { value: field } : { value: number, text: field.trim() };
-    }),
-  );
-  return { name, rows };
+  return { name, rows: parseCsv(text, delimiter).map((row) => csvCells(row, delimiter)) };
 }
 
 // ------------------------------------------------------------------ ZIP
@@ -165,10 +166,14 @@ const decodeEntities = (text: string) =>
     code[0] === "#" ? String.fromCodePoint(code[1] === "x" || code[1] === "X" ? parseInt(code.slice(2), 16) : Number(code.slice(1))) : ENTITIES[code.toLowerCase()]!,
   );
 const local = (name: string) => name.slice(name.indexOf(":") + 1);
+const newDocument = (): XmlNode => ({ name: "#document", attrs: {}, children: [], text: "" });
 
-/** A small XML reader for machine-written files: elements, attributes, text, CDATA and entities; names lose their prefix. */
-export function parseXml(xml: string): XmlNode {
-  const root: XmlNode = { name: "#document", attrs: {}, children: [], text: "" };
+/**
+ * A small XML reader for machine-written files: elements, attributes, text, CDATA and entities; names lose their prefix. The
+ * document goes into `root`, except the elements called `each`: those are handed over one by one, so a sheet of a million cells is
+ * never a tree of a million nodes.
+ */
+function* readXml(xml: string, root: XmlNode, each?: string): Generator<XmlNode> {
   const stack = [root];
   const pattern = /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>|<(\/?)([^\s/>]+)((?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
   for (const match of xml.matchAll(pattern)) {
@@ -177,6 +182,7 @@ export function parseXml(xml: string): XmlNode {
     else if (match[3] !== undefined) {
       if (match[2] === "/") {
         if (stack.length > 1) stack.pop();
+        if (top.name === each) yield top;
         continue;
       }
       const attrs: Record<string, string> = {};
@@ -186,11 +192,29 @@ export function parseXml(xml: string): XmlNode {
         if (!(local(attr[1]!) in attrs)) attrs[local(attr[1]!)] = value;
       }
       const node: XmlNode = { name: local(match[3]), attrs, children: [], text: "" };
-      top.children.push(node);
+      if (node.name !== each) top.children.push(node);
       if (match[5] !== "/") stack.push(node);
+      else if (node.name === each) yield node;
     } else if (match[6] !== undefined) top.text += decodeEntities(match[6]);
   }
+}
+
+/** A whole document as a tree. */
+export function parseXml(xml: string): XmlNode {
+  const root = newDocument();
+  readXml(xml, root).next();
   return root;
+}
+
+/** What a reader yields, with the thread given back every 30 ms: the page goes on drawing and answering while a long file is read. */
+async function* unhurried<T>(items: Iterable<T>): AsyncGenerator<T> {
+  let since = performance.now();
+  for (const item of items) {
+    yield item;
+    if (performance.now() - since < 30) continue;
+    await new Promise((resolve) => setTimeout(resolve));
+    since = performance.now();
+  }
 }
 
 const child = (node: XmlNode | undefined, name: string) => node?.children.find((item) => item.name === name);
@@ -321,8 +345,10 @@ export type ReadOptions = {
   maxCells?: number;
 };
 
+const MAX_CELLS = 1_000_000;
+
 /** Reads an .xlsx (or .xlsm) workbook. Throws a SpreadsheetError the host can say in words. */
-export async function readXlsx(data: ArrayBuffer | Uint8Array, { locale = "en", maxCells = 1_000_000 }: ReadOptions = {}): Promise<Workbook & { sheets: (Worksheet & { truncated?: boolean })[] }> {
+export async function readXlsx(data: ArrayBuffer | Uint8Array, { locale = "en", maxCells = MAX_CELLS }: ReadOptions = {}): Promise<Workbook> {
   const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
   const files = await unzip(bytes, (name) => /^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|styles\.xml|worksheets\/[^/]+\.xml)$/i.test(name));
   const text = (name: string) => {
@@ -334,7 +360,8 @@ export async function readXlsx(data: ArrayBuffer | Uint8Array, { locale = "en", 
   const workbook = parseXml(workbookXml);
   const date1904 = ["1", "true"].includes(find(workbook, "workbookPr")?.attrs.date1904 ?? "");
   const relations = new Map(children(child(parseXml(text("xl/_rels/workbook.xml.rels") ?? ""), "Relationships"), "Relationship").map((rel) => [rel.attrs.Id ?? "", resolveTarget(rel.attrs.Target ?? "")]));
-  const shared = children(child(parseXml(text("xl/sharedStrings.xml") ?? ""), "sst"), "si").map(runText);
+  const shared: string[] = [];
+  for await (const item of unhurried(readXml(text("xl/sharedStrings.xml") ?? "", newDocument(), "si"))) shared.push(runText(item));
   const styles = parseXml(text("xl/styles.xml") ?? "");
   const customFormats = new Map(children(find(styles, "numFmts"), "numFmt").map((format) => [Number(format.attrs.numFmtId), format.attrs.formatCode ?? "General"]));
   const styleFormats = children(find(styles, "cellXfs"), "xf").map((xf) => {
@@ -342,18 +369,19 @@ export async function readXlsx(data: ArrayBuffer | Uint8Array, { locale = "en", 
     return customFormats.get(id) ?? BUILT_IN_FORMATS[id] ?? "General";
   });
 
-  const sheets: (Worksheet & { truncated?: boolean })[] = [];
+  const sheets: Worksheet[] = [];
   for (const entry of children(find(workbook, "sheets"), "sheet")) {
     if (entry.attrs.state === "hidden" || entry.attrs.state === "veryHidden") continue;
     const path = relations.get(entry.attrs["r:id"] ?? entry.attrs.id ?? "");
     const xml = path ? text(path) : undefined;
     if (!xml) continue;
-    const sheet = parseXml(xml);
+    const sheet = newDocument();
     const rows: (SheetCell | undefined)[][] = [];
     let cells = 0;
     let truncated = false;
     let rowIndex = -1;
-    for (const row of children(find(sheet, "sheetData"), "row")) {
+    for await (const row of unhurried(readXml(xml, sheet, "row"))) {
+      if (truncated) continue; // the merged cells are written after the rows
       rowIndex = row.attrs.r ? Number(row.attrs.r) - 1 : rowIndex + 1;
       let columnIndex = -1;
       for (const cell of children(row, "c")) {
@@ -389,7 +417,6 @@ export async function readXlsx(data: ArrayBuffer | Uint8Array, { locale = "en", 
         (rows[rowIndex] ??= [])[columnIndex] = value;
         cells += 1;
       }
-      if (truncated) break;
     }
     for (let index = 0; index < rows.length; index += 1) rows[index] ??= [];
     const columnWidths: (number | undefined)[] = [];
@@ -432,5 +459,18 @@ export async function readSpreadsheet(input: Blob | ArrayBuffer | Uint8Array, op
   if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0)
     throw new SpreadsheetError("unsupported", "This is an old .xls file or a password-protected workbook. Save it as .xlsx or CSV to open it here.");
   const name = (options.name ?? (input instanceof File ? input.name : "Sheet 1")).replace(/\.(csv|tsv|txt)$/i, "");
-  return { sheets: [csvToSheet(decodeText(bytes), name)] };
+  const { maxCells = MAX_CELLS } = options;
+  const text = decodeText(bytes);
+  const delimiter = detectDelimiter(text);
+  const sheet: Worksheet = { name, rows: [] };
+  let cells = 0;
+  for await (const row of unhurried(csvRows(text, delimiter))) {
+    cells += row.length;
+    if (cells > maxCells) {
+      sheet.truncated = true;
+      break;
+    }
+    sheet.rows.push(csvCells(row, delimiter));
+  }
+  return { sheets: [sheet] };
 }

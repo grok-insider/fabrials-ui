@@ -72,6 +72,7 @@ import {
   WorkspaceShell,
   placeholderList,
   placeholderText,
+  badgeVariants,
 } from "@fabrials/ui";
 
 const meta = {
@@ -211,7 +212,7 @@ function ItemsPage() {
           <ItemGroup bordered aria-label="Contacts">
             {["Ana Ruiz", "Bo Lindqvist", "Ministerio de la Presidencia y Administraciones Territoriales"].map((name, index) => (
               <Item key={name} stretch current={index === 1}>
-                <ItemMedia variant="image">
+                <ItemMedia>
                   <Avatar size="md">
                     <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
                   </Avatar>
@@ -329,7 +330,7 @@ function ItemsPage() {
 /** What a bar needs beyond its pieces: the launcher at the end, 14rem wide and an icon on a phone, and a row for the pages on its hairline. */
 const barStyles = `
 .app-launcher { container: command / inline-size; inline-size: 14rem; margin-inline-start: auto; }
-.app-pages { flex: 1 0 100%; margin-block: calc(var(--fui-space-2) * -1) calc(var(--fui-space-2) * -1 - 1px); }
+.app-pages { flex: 1 0 100%; margin-block: calc(var(--fui-space-2) * -1) calc(var(--fui-space-1-5) * -1 - 1px); }
 .app-pages > .fui-tabs-list { border-color: transparent; }
 @media (max-width: 47.99rem) { .app-launcher { inline-size: var(--fui-control-height-lg); } }
 `;
@@ -410,7 +411,7 @@ function Rows({ withState = true }: { withState?: boolean }) {
         <SidebarMenuItem>
           <SidebarMenuButton size="touch" depth={2} render={<a href="#long" />}>
             <FolderOpen aria-hidden />
-            <span>Quarterly planning and budget review for the whole department</span>
+            <span dir="auto">Quarterly planning and budget review for the whole department</span>
             <SidebarMenuBadge>128</SidebarMenuBadge>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -906,6 +907,13 @@ function LabelRows({ wrap = false }: { wrap?: boolean }) {
         </SidebarMenuButton>
       </SidebarMenuItem>
       <SidebarMenuItem>
+        <SidebarMenuButton size="touch" render={<a href="#own-tag" />}>
+          <FolderOpen aria-hidden />
+          <span className={name}>{longName}</span>
+          <span className={badgeVariants()}>New</span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+      <SidebarMenuItem>
         <SidebarMenuButton size="touch" render={<a href="#short" />}>
           <Inbox aria-hidden />
           <span className={name}>Inbox</span>
@@ -934,7 +942,7 @@ function NavigationLabelsPage() {
       title="Navigation labels"
       description="A row cuts a long name with an ellipsis. The rule costs no specificity, so a class of your own on the name wins without !important (a touch screen has no tooltip: let it wrap), and a trailing count or tag keeps its own width."
     >
-      <Block title="Cut by default" description="The name is on one line and ends in an ellipsis; a SidebarMenuBadge and a Badge after it keep their full width. The last row is short: nothing is cut.">
+      <Block title="Cut by default" description="The name is on one line and ends in an ellipsis; a SidebarMenuBadge, a Badge and a tag of your own drawn with badgeVariants() keep their full width after it. The last row is short: nothing is cut.">
         <div className="catalogue-grid">
           <Frame width={280} surface="sidebar">
             <nav aria-label="Cut labels">

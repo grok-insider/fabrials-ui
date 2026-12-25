@@ -9,9 +9,8 @@ const active = "(forced-colors: active)";
 const forced = (selector: string) => declared(styles, selector, active);
 
 const selectors = [
-  // 1. marks that keep their colour
-  ".fui-chart-frame .recharts-surface text",
-  ".fui-chart-swatch",
+  // 1. ink that is paint
+  ".fui-chart-plot text",
   // 2. fills
   ".fui-status-dot",
   ".fui-status-dot[data-hollow]",
@@ -72,6 +71,7 @@ const selectors = [
   // the same parts elsewhere: the sliding plate is gone, work of unknown length is a dashed line
   ".fui-toggle-group[data-indicator]::before",
   ".fui-progress-indicator[data-indeterminate]::before",
+  ".fui-progress-ring:not([data-indeterminate]) .fui-progress-ring-track",
   ".fui-progress-ring[data-indeterminate] .fui-progress-ring-track",
 ];
 
@@ -94,18 +94,11 @@ test("the parts of the four groups have exactly these selectors in forced colors
   assert.deepEqual([...new Set(found)].sort(), [...selectors].sort());
 });
 
-test("group 1 marks keep their own colour and get a CanvasText edge", () => {
-  const marks = selectors.filter((selector) => forced(selector)["forced-color-adjust"] === "none" && forced(selector).outline);
-  assert.deepEqual(marks, [".fui-chart-swatch"]);
-  for (const mark of marks) {
-    assert.equal(forced(mark).outline, "1px solid CanvasText", mark);
-    assert.equal(forced(mark)["outline-offset"], "-1px", mark);
-  }
-  // The mark of a state is a shape and not a colour: filled, or its outline.
+test("the mark of a state is a shape and not a colour: filled, or its outline", () => {
   assert.deepEqual(forced(".fui-status-dot"), { background: "CanvasText" });
   assert.equal(forced(".fui-status-dot[data-hollow]").outline, "1px solid CanvasText");
-  // Important, because recharts writes the axis text's own fill into its style attribute.
-  assert.equal(forced(".fui-chart-frame .recharts-surface text").fill, "CanvasText !important");
+  // The words of a drawing are paint, which nothing repaints.
+  assert.equal(forced(".fui-chart-plot text").fill, "CanvasText");
 });
 
 test("every color these parts get is a system color or a mix of them", () => {

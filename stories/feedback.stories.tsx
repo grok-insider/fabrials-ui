@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Archive, Bell, CircleCheck, CloudOff, Lock, OctagonX, Search, Trash2, WifiOff } from "lucide-react";
 import {
@@ -10,6 +10,10 @@ import {
   AvatarFallback,
   Badge,
   Button,
+  Command,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
   ConfirmActionButton,
   ConfirmDialog,
   ConfirmProvider,
@@ -26,6 +30,10 @@ import {
   SectionHeader,
   StatePanel,
   StatusDot,
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
   avatarInitials,
   badgeVariants,
   formatBytes,
@@ -216,6 +224,7 @@ function DeleteContactDemo() {
 function AwaitedConfirmDemo() {
   const confirm = useConfirm();
   const [answer, setAnswer] = useState("No question asked yet.");
+  const attempts = useRef(0);
   return (
     <div className="catalogue-stack">
       <div className="catalogue-row">
@@ -245,6 +254,28 @@ function AwaitedConfirmDemo() {
           <Archive aria-hidden />
           Archive selected
         </Button>
+        <Button
+          variant="outline"
+          onClick={async () => {
+            attempts.current = 0;
+            const yes = await confirm({
+              title: "Empty the trash?",
+              description: "12 messages are deleted for good. The first try fails here, so you can see what it says.",
+              confirmLabel: "Empty the trash",
+              pendingLabel: "Emptying",
+              destructive: true,
+              onConfirm: async () => {
+                attempts.current += 1;
+                await new Promise((resolve) => setTimeout(resolve, 400));
+                if (attempts.current === 1) throw new Error("The connection dropped. Try again.");
+              },
+            });
+            setAnswer(yes ? `Confirmed: emptied at try ${attempts.current}.` : "Dismissed: the trash is as it was.");
+          }}
+        >
+          <Trash2 aria-hidden />
+          Empty the trash
+        </Button>
       </div>
       <p role="status" style={{ margin: 0 }}>{answer}</p>
     </div>
@@ -269,7 +300,7 @@ function ConfirmationsPage() {
           </ConfirmActionButton>
         </div>
       </Block>
-      <Block title="useConfirm" description="const yes = await confirm({ title, description, destructive }). Escape, Cancel and the backdrop resolve false; focus returns to the control that asked. Without a ConfirmProvider it is window.confirm.">
+      <Block title="useConfirm" description="const yes = await confirm({ title, description, destructive }). Escape and Cancel resolve false; focus returns to the control that asked. With onConfirm the dialog stays for the work and says its failure. Without a ConfirmProvider it is window.confirm.">
         <Frame width={560}>
           <ConfirmProvider>
             <AwaitedConfirmDemo />
@@ -373,7 +404,7 @@ function KeysPage() {
       </Block>
       <Block title="In a button, a tooltip and a narrow row">
         <div className="catalogue-row">
-          {(["outline", "default", "accent", "destructive"] as const).map((variant) => (
+          {(["outline", "secondary", "ghost", "default", "accent", "destructive"] as const).map((variant) => (
             <Button key={variant} variant={variant}>
               <Search aria-hidden />
               Search
@@ -393,6 +424,20 @@ function KeysPage() {
           </ul>
         </Frame>
       </Block>
+      <Block title="In the row a palette is on">
+        <Frame bare width={358}>
+          <Command label="Go to">
+            <CommandList>
+              {[["Inbox", "i"], ["Contacts", "c"]].map(([label, key]) => (
+                <CommandItem key={key} value={label}>
+                  {label}
+                  <CommandShortcut><KbdGroup sequence><Kbd>g</Kbd><Kbd>{key}</Kbd></KbdGroup></CommandShortcut>
+                </CommandItem>
+              ))}
+            </CommandList>
+          </Command>
+        </Frame>
+      </Block>
       <Block title="Loading">
         <Loading when label="Loading shortcuts">
           <KbdGroup sequence><Kbd>g</Kbd><Kbd>i</Kbd></KbdGroup>
@@ -404,65 +449,97 @@ function KeysPage() {
 
 // ------------------------------------------------------------------ Alert
 
-function NoticeSet({ layout = "inline" }: { layout?: "inline" | "stacked" }) {
+const NEWS = [
+  { tone: "neutral", title: "Two machines use this account", description: "What you change here reaches both.", action: "Show them" },
+  { tone: "info", title: "A new version is ready", description: "It is installed the next time the app opens.", action: "Install now" },
+  { tone: "success", title: "Account connected", description: "Its quota appears after the first observation.", action: "Open account" },
+  { tone: "warning", title: "You are offline", description: "Changes wait for the connection and are sent when it returns.", action: "Retry now" },
+  { tone: "danger", title: "The key could not be read", description: "The provider answered with a 502. Nothing was lost.", action: "Try again" },
+] as const;
+
+/** Each twice: with an action, then without one. */
+function News({ of = NEWS }: { of?: readonly (typeof NEWS)[number][] }) {
   return (
-    <div className="catalogue-stack">
-      <Alert layout={layout} variant="warning">
-        <WifiOff aria-hidden />
-        <AlertTitle>You are offline</AlertTitle>
-        <AlertDescription>Changes wait for the connection and are sent when it returns.</AlertDescription>
-        <AlertAction><Button variant="outline" size="sm">Retry now</Button></AlertAction>
-      </Alert>
-      <Alert layout={layout} variant="destructive">
-        <AlertTitle>Sign-out failed</AlertTitle>
-        <AlertDescription>The session could not be closed. Try again.</AlertDescription>
-      </Alert>
-      <Alert layout={layout} variant="success">
-        <AlertTitle>Saved</AlertTitle>
-        <AlertDescription>Your preferences are up to date.</AlertDescription>
-      </Alert>
-      <Alert layout={layout}>
-        <AlertTitle>A very long title that keeps going so that the layout has to decide where it breaks</AlertTitle>
-        <AlertDescription>reallylongunbrokenidentifier-ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789 and then a sentence of normal length.</AlertDescription>
-        <AlertAction><Button variant="outline" size="sm">Open details</Button></AlertAction>
-      </Alert>
+    <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
+      {of.flatMap(({ tone, title, description, action }) =>
+        [true, false].map((acts) => (
+          <Alert key={`${tone} ${acts}`} layout="inline" tone={tone}>
+            <AlertTitle>{title}</AlertTitle>
+            <AlertDescription>{description}</AlertDescription>
+            {acts ? <AlertAction><Button size="sm" variant="outline">{action}</Button></AlertAction> : null}
+          </Alert>
+        )),
+      )}
     </div>
+  );
+}
+
+function LongNotice() {
+  return (
+    <Alert layout="inline" tone="warning">
+      <AlertTitle>A title that keeps going, so that the notice has to decide where its own words break and where those of the description start</AlertTitle>
+      <AlertDescription>run-nightly-for-the-relay-ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789 did not finish, and the runs that wait for it start when it does.</AlertDescription>
+      <AlertAction><Button size="sm" variant="outline">Open the run</Button></AlertAction>
+    </Alert>
   );
 }
 
 function NoticesPage() {
   return (
-    <Page
-      title="Inline alerts"
-      description="A slim one-line notice for the top of a page or a pane. From 48rem of its own width the title and the description share a line and the action sits at the end; narrower it stacks like the default alert."
-    >
-      <Block title="Wide (fills the page)" description="Inline at the page width: one line from 48rem of the alert's own width.">
-        <NoticeSet />
+    <Page title="Notices" description="A neutral plate, a glyph in the ink of the tone and words in ink.">
+      <Block title="One line" description="From 48rem of its own width, an inline notice is 44 px high whether something can be done about it or not.">
+        <News />
+        <LongNotice />
       </Block>
-      <Block title="Narrow, 358 px" description="Below 48rem it stacks: icon, then title, description and action in one column.">
+      <Block title="Narrow" description="Under that it stacks: the title, the description and the action start at one x.">
         <Frame width={358}>
-          <NoticeSet />
+          <News of={NEWS.slice(3)} />
+        </Frame>
+        <Frame width={358}>
+          <LongNotice />
         </Frame>
       </Block>
-      <Block title="Right to left, 900 px">
-        <Frame width={900} dir="rtl">
-          <Alert layout="inline" variant="warning">
-            <WifiOff aria-hidden />
-            <AlertTitle>أنت غير متصل</AlertTitle>
-            <AlertDescription>تنتظر التغييرات عودة الاتصال ثم ترسل.</AlertDescription>
-            <AlertAction><Button variant="outline" size="sm">أعد المحاولة</Button></AlertAction>
-          </Alert>
+      <Block title="What it can hold" description="An icon of the host's, a description alone, a sentence with code and a link, and a list with a retry at work.">
+        <Frame width={640}>
+          <div data-testid="holds" style={{ display: "grid", gap: "var(--fui-space-2)" }}>
+            <Alert tone="warning">
+              <WifiOff aria-hidden />
+              <AlertTitle>You are offline</AlertTitle>
+              <AlertDescription>Changes wait for the connection.</AlertDescription>
+            </Alert>
+            <Alert tone="danger">
+              <AlertDescription>That user name is taken.</AlertDescription>
+            </Alert>
+            <Alert tone="danger">
+              Signed in as Ada, which does not have the <code className="fui-code">admin</code> role.{" "}
+              <a className="fui-link" href="#members">See who does</a>, or ask one of them to give it to you before the end of the day.
+            </Alert>
+            <Alert onRetry={() => undefined} retrying tone="warning">
+              <AlertTitle>Three runs did not start</AlertTitle>
+              <AlertDescription>The relay had no machine for them.</AlertDescription>
+              <ul style={{ margin: 0, paddingInlineStart: "var(--fui-space-4)" }}>
+                <li>Nightly summary</li>
+                <li>Weekly report</li>
+                <li>Invoice import</li>
+              </ul>
+            </Alert>
+          </div>
         </Frame>
       </Block>
-      <Block title="Stacked (default), for comparison">
-        <Frame width={900}>
-          <NoticeSet layout="stacked" />
-        </Frame>
+      <Block title="Right to left">
+        {[undefined, 358].map((width) => (
+          <Frame dir="rtl" key={width ?? "wide"} width={width}>
+            <Alert layout="inline" tone="warning">
+              <AlertTitle>أنت غير متصل</AlertTitle>
+              <AlertDescription>تنتظر التغييرات عودة الاتصال ثم ترسل.</AlertDescription>
+              <AlertAction><Button variant="outline" size="sm">أعد المحاولة</Button></AlertAction>
+            </Alert>
+          </Frame>
+        ))}
       </Block>
       <Block title="Loading">
         <Loading when label="Loading the notice">
-          <Alert layout="inline" variant="warning">
-            <WifiOff aria-hidden />
+          <Alert layout="inline" tone="warning">
             <AlertTitle>You are offline</AlertTitle>
             <AlertDescription>Changes wait for the connection.</AlertDescription>
           </Alert>
@@ -575,6 +652,18 @@ function TagsPage() {
           <Badge render={<a href="#tags" />} tone="info">Open in Usage</Badge>
           <Badge render={<button type="button" />} variant="solid" tone="info">New</Badge>
         </div>
+      </Block>
+      <Block title="On a tint" description="A pressed tag of each tone, and each tone in a row that is chosen: the words keep their contrast where the tint is deeper.">
+        <div className="catalogue-row" role="group" aria-label="Pressed">
+          {tones.map(({ tone, words }) => <Badge key={tone} render={<button type="button" aria-pressed="true" />} tone={tone}>{words}</Badge>)}
+        </div>
+        <Table aria-label="Accounts">
+          <TableBody>
+            <TableRow data-selected="">
+              {tones.map(({ tone, words }) => <TableCell key={tone}><Badge tone={tone}>{words}</Badge></TableCell>)}
+            </TableRow>
+          </TableBody>
+        </Table>
       </Block>
       <Block title="Colours that are data" description="--fui-status-color on a state, dotColor or --fui-badge-solid on a tag. The mark takes the colour and the text stays neutral.">
         <div className="catalogue-row">
@@ -711,7 +800,7 @@ function ProgressPage() {
             <Progress label="Preview build" tone="info" value={70} hint="Rendering pages" />
             <Progress label="Archive" tone="success" value={100} hint="3,412 messages · synced 2 min ago" />
             <Progress label="Relay staging" tone="warning" value={33} hint="Slow: the server asked us to wait 30 s" />
-            <Progress label="Harbour lab" tone="danger" value={48} hint="Stopped at 48 %: the password was refused" />
+            <Progress label="Harbour lab" tone="danger" value={48} hint="Stopped at 48%: the password was refused" />
           </div>
         </Frame>
       </Block>

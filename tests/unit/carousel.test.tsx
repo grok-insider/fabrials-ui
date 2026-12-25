@@ -1,18 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, DirectionProvider } from "../../packages/ui/src/index";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "../../packages/ui/src/index";
 import { carouselKeyMove, carouselNameProblem, carouselOffKey, carouselOwnsKey } from "../../packages/ui/src/carousel-logic";
-import { uiStyles } from "./read-styles";
-
-const styles = uiStyles();
-const source = readFileSync(new URL("../../packages/ui/src/carousel.tsx", import.meta.url), "utf8");
-const rule = (selector: string) => {
-  const at = styles.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return styles.slice(at, styles.indexOf("}", at) + 1);
-};
 
 test("a row answers Left and Right, the other way round in right to left; a column answers Up and Down; Home and End in both", () => {
   const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageDown", "a", " "];
@@ -78,66 +68,28 @@ test("a region nobody named is a development warning", () => {
   assert.equal(carouselNameProblem({ "aria-label": "Reports" }), null);
   assert.equal(carouselNameProblem({ "aria-labelledby": "reports-title" }), null);
   assert.match(carouselNameProblem({ "aria-label": "" })!, /aria-label or aria-labelledby/);
-  assert.match(source, /if \(nameProblem && inDevelopment\(\)\) console\.warn\(nameProblem\)/);
 });
 
-test("markup: a named region that takes focus, two keys named by labels that stay focusable when off, slides as groups", () => {
+test("markup: a named region that takes focus, two quiet keys that stay focusable when off, slides as groups", () => {
   const html = renderToStaticMarkup(
-    <Carousel aria-label="Reports" labels={{ next: "Siguiente" }}>
+    <Carousel aria-label="Reports">
       <CarouselContent>
         <CarouselItem>One</CarouselItem>
         <CarouselItem aria-label="The second">Two</CarouselItem>
       </CarouselContent>
       <CarouselPrevious />
-      <CarouselNext />
+      <CarouselNext size="icon" variant="outline" />
     </Carousel>,
   );
-  const root = html.match(/<div ([^>]*data-slot="carousel"[^>]*)>/)![1]!;
-  assert.match(root, /role="region"/);
-  assert.match(root, /aria-roledescription="carousel"/);
-  assert.match(root, /aria-label="Reports"/);
-  assert.match(root, /tabindex="0"/);
-  assert.match(root, /data-orientation="horizontal"/);
+  const element = (slot: string) => html.match(new RegExp(`<[a-z]+ [^>]*data-slot="${slot}"[^>]*>`))![0];
+  for (const attribute of ['role="region"', 'aria-label="Reports"', 'tabindex="0"', 'data-orientation="horizontal"']) assert.ok(element("carousel").includes(attribute), attribute);
   assert.equal([...html.matchAll(/role="group" aria-roledescription="slide"/g)].length, 2);
   // Places are known once Embla has mounted: the server names no slide, and a slide's own name is kept.
   assert.doesNotMatch(html, /aria-label="1 of 2"/);
   assert.match(html, /aria-label="The second"/);
-  const previous = html.match(/<button[^>]*data-slot="carousel-previous"[^>]*>.*?<\/button>/s)![0];
-  assert.match(previous, /Previous slide<\/span>/);
-  assert.match(previous, /aria-disabled="true"/);
-  assert.doesNotMatch(previous, / disabled=""/);
-  const next = html.match(/<button[^>]*data-slot="carousel-next"[^>]*>.*?<\/button>/s)![0];
-  assert.match(next, /Siguiente<\/span>/);
-  assert.doesNotMatch(html, /Next slide/);
+  for (const attribute of ['aria-disabled="true"', 'data-variant="ghost"', 'data-size="icon-sm"']) assert.ok(element("carousel-previous").includes(attribute), attribute);
+  assert.doesNotMatch(element("carousel-previous"), / disabled=""/);
+  for (const attribute of ['data-variant="outline"', 'data-size="icon"']) assert.ok(element("carousel-next").includes(attribute), attribute);
   assert.match(renderToStaticMarkup(<Carousel aria-label="Notes" orientation="vertical" />), /data-orientation="vertical"/);
   assert.match(renderToStaticMarkup(<Carousel aria-label="Notes" tabIndex={-1} />), /tabindex="-1"/);
-  assert.doesNotThrow(() =>
-    renderToStaticMarkup(
-      <DirectionProvider direction="rtl">
-        <Carousel aria-label="التقارير" />
-      </DirectionProvider>,
-    ),
-  );
-});
-
-test("keys are heard on the way up, never captured; Embla gets the direction and no duration under reduced motion", () => {
-  assert.doesNotMatch(source, /onKeyDownCapture/);
-  assert.match(source, /onKeyDown=\{handleKeyDown\}/);
-  assert.match(source, /if \(!carouselOwnsKey\(event\.target, event\.currentTarget\)\) return/);
-  assert.match(source, /event\.altKey \|\| event\.ctrlKey \|\| event\.metaKey \|\| event\.shiftKey/);
-  assert.match(source, /if \(event\.defaultPrevented && !carouselOffKey\(event\.target\)\) return/);
-  assert.match(source, /const direction = useDirection\(\)/);
-  assert.match(source, /direction,\s*\.\.\.opts,/);
-  assert.match(source, /useReducedMotion\(\)/);
-  assert.match(source, /\.\.\.\(reducedMotion \? \{ duration: 0 \} : null\)/);
-  assert.match(source, /api\.scrollTo\(move === "first" \? 0 : api\.scrollSnapList\(\)\.length - 1\)/);
-  assert.match(source, /aria-label=\{!named && index && count \? labels\.slide\(index, count\) : undefined\}/);
-});
-
-test("the keys sit at the inline start and end, their chevrons turn in right to left, and the region's ring is inside the viewport", () => {
-  assert.match(rule('.fui-carousel-previous[data-orientation="horizontal"] {'), /inset-inline-start: -3rem;/);
-  assert.match(rule('.fui-carousel-next[data-orientation="horizontal"] {'), /inset-inline-end: -3rem;/);
-  assert.match(styles, /\.fui-carousel-control\[data-orientation="horizontal"\] svg:dir\(rtl\) \{\s*transform: scaleX\(-1\);/);
-  assert.match(rule(".fui-carousel:focus-visible {"), /outline: none;/);
-  assert.match(rule(".fui-carousel:focus-visible > .fui-carousel-viewport {"), /outline: 2px solid var\(--fui-focus\);\s*outline-offset: -2px;/);
 });

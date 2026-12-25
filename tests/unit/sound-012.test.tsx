@@ -487,6 +487,8 @@ const step = (html: string) => ({
 test("the recorder: each step says itself in one row, with its key, and under it what to do and the other way to answer", () => {
   const steps: [html: string, expected: ReturnType<typeof step>][] = [
     [panel("idle"), { row: "Spoken answer up to 0:40", note: "Type instead", keys: ["Record", "Type instead"], heard: "", meter: undefined }],
+    // A microphone that is already allowed opens in a moment, and until then only the bars take the place of the glyph.
+    [panel("requesting"), { row: "Spoken answer up to 0:40", note: "Type instead", keys: ["Record", "Type instead"], heard: "", meter: "idle" }],
     [panel("recording"), { row: "0:07 of 0:40", note: "Type instead", keys: ["Stop", "Type instead"], heard: "Recording", meter: "listening" }],
     [panel("recorded"), { row: undefined, note: "Type instead", keys: ["Use recording", "Type instead"], heard: "Recorded 0:07. Listen back before you use it.", meter: undefined }],
     [

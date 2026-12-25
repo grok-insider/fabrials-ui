@@ -18,6 +18,7 @@ import {
   ItemSeparator,
   ItemTitle,
   ItemUnread,
+  NavTabs,
   PageHeader,
   ResizableHandle,
   SectionHeader,
@@ -158,7 +159,7 @@ test("sidebar menu: rows render without a provider (expanded), the count is a sp
   assert.equal(bar["inset-inline-start"], "0");
   assert.equal(bar.width, "var(--fui-bar)");
   // A count, a state or a tag keeps its width at the end of the row, and the name is what gives way.
-  assert.deepEqual(declared(styles, '.fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, .fui-status, [data-slot="badge"]):not(:first-child)'), { flex: "none", "margin-inline-start": "auto" });
+  assert.deepEqual(declared(styles, '.fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"]):not(:first-child)'), { flex: "none", "margin-inline-start": "auto" });
 });
 
 // ------------------------------------------------------------------------------ Resizable
@@ -335,10 +336,12 @@ test("tabs: the word is on the line of its panel, the line is as wide as the wor
         </TabsList>
       </Tabs>,
     );
-  // A strip that scrolls is a box of its own around the list, as the links of NavTabs have.
+  // A strip that scrolls is a box of its own around the list, as the links of NavTabs have. It is never a stop of Tab, which
+  // Firefox makes of what scrolls.
   assert.doesNotMatch(tabs({}), /fui-tabs-strip/);
-  assert.match(tabs({ scrollable: true }), /<div class="fui-tabs-strip"><div [^>]*class="fui-tabs-list"/);
-  assert.match(tabs({ scrollable: "narrow" }), /<div class="fui-tabs-strip" data-narrow="true">/);
+  assert.match(tabs({ scrollable: true }), /<div class="fui-tabs-strip" tabindex="-1"><div [^>]*class="fui-tabs-list"/);
+  assert.match(tabs({ scrollable: "narrow" }), /<div class="fui-tabs-strip" data-narrow="true" tabindex="-1">/);
+  assert.match(renderToStaticMarkup(<NavTabs label="Pages" />), /<nav [^>]*class="fui-tabs-strip" tabindex="-1">/);
   // Before it runs, a page has the indicator hidden: the chosen tab draws its own mark, so there is one in every frame.
   assert.match(tabs({}), /<span [^>]*hidden=""[^>]*class="fui-tabs-indicator"[^>]*><\/span><button/);
   const line = declared(styles, ".fui-tabs-indicator");

@@ -14,9 +14,10 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type Ref,
   type RefObject,
 } from "react";
-import { classes } from "./shared";
+import { assignRef, classes } from "./shared";
 import { partAt, useScrollWindow } from "./use-scroll-window";
 
 export type VirtualOptions = {
@@ -25,6 +26,19 @@ export type VirtualOptions = {
   /** Rows drawn beyond each edge of the view. */
   overscan?: number;
 };
+
+/** The scroller of a list, and a ref that hands it to the host as well. */
+function useScroller(ref: Ref<HTMLDivElement> | undefined) {
+  const scroller = useRef<HTMLDivElement | null>(null);
+  const attach = useCallback(
+    (node: HTMLDivElement | null) => {
+      scroller.current = node;
+      return assignRef(ref, node);
+    },
+    [ref],
+  );
+  return [scroller, attach] as const;
+}
 
 /** Which rows to draw and where, for a scroller of rows that are measured as they appear. */
 function useRows(keys: string[], options: VirtualOptions | undefined, scroller: RefObject<HTMLElement | null>) {
@@ -183,10 +197,11 @@ export function ListBox<T>({
   style,
   onKeyDown,
   onFocus,
+  ref,
   ...props
 }: ListBoxProps<T>) {
   const id = useId();
-  const scroller = useRef<HTMLDivElement | null>(null);
+  const [scroller, attach] = useScroller(ref);
   const keys = useMemo(() => items.map((item, index) => getKey(item, index)), [items, getKey]);
   const indexOf = useMemo(() => new Map(keys.map((key, index) => [key, index])), [keys]);
   const [ownSelected, setOwnSelected] = useState<readonly string[]>(defaultSelected);
@@ -194,7 +209,8 @@ export function ListBox<T>({
   const [ownActive, setOwnActive] = useState<string | null>(null);
   const current = active !== undefined ? active : ownActive;
   const activeIndex = current !== null && indexOf.has(current) ? indexOf.get(current)! : -1;
-  const anchor = useRef<number>(-1);
+  // The row a range starts from, by its key: after a filter another row stands at its index.
+  const anchor = useRef("");
   const typed = useRef({ text: "", at: 0 });
   // There is no scroller while there are no rows, so the window opens with the first one.
   const rows = useRows(keys, keys.length > 0 ? virtual : undefined, scroller);
@@ -226,10 +242,11 @@ export function ListBox<T>({
     if (index < 0) return;
     activate(index);
     if (multiple && event.shiftKey) {
-      if (anchor.current < 0) anchor.current = Math.max(activeIndex, 0);
-      select(range(anchor.current, index));
+      const from = indexOf.get(anchor.current) ?? Math.max(activeIndex, 0);
+      anchor.current = keys[from]!;
+      select(range(from, index));
     } else {
-      anchor.current = index;
+      anchor.current = keys[index]!;
       if (!multiple && selectionFollowsFocus) select([keys[index]!]);
     }
   };
@@ -237,7 +254,8 @@ export function ListBox<T>({
   const keydown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || keys.length === 0) return;
-    const from = activeIndex < 0 ? -1 : activeIndex;
+    // Where no row is active yet, the keys start from the chosen one.
+    const from = activeIndex < 0 ? keys.findIndex((key) => chosen.has(key)) : activeIndex;
     const command = event.ctrlKey || event.metaKey;
     const moves: Record<string, () => number> = {
       ArrowDown: () => enabledFrom(from + 1, 1),
@@ -262,7 +280,7 @@ export function ListBox<T>({
         else next.add(key);
         select(next);
       } else select([key]);
-      anchor.current = from;
+      anchor.current = key;
       return;
     }
     if (event.key === "Enter" && from >= 0 && onAction && !off(from)) {
@@ -294,15 +312,16 @@ export function ListBox<T>({
     if (off(index)) return;
     activate(index);
     const key = keys[index]!;
+    const from = indexOf.get(anchor.current);
     if (!multiple) select([key]);
-    else if (event.shiftKey && anchor.current >= 0) select(range(anchor.current, index));
+    else if (event.shiftKey && from !== undefined) select(range(from, index));
     else if (event.ctrlKey || event.metaKey) {
       const next = new Set(chosen);
       if (next.has(key)) next.delete(key);
       else next.add(key);
       select(next);
     } else select([key]);
-    if (!event.shiftKey) anchor.current = index;
+    if (!event.shiftKey) anchor.current = key;
   };
 
   useEffect(() => {
@@ -354,7 +373,7 @@ export function ListBox<T>({
   return (
     <div
       {...props}
-      ref={scroller}
+      ref={attach}
       role="listbox"
       tabIndex={0}
       aria-multiselectable={multiple || undefined}
@@ -365,7 +384,8 @@ export function ListBox<T>({
       onKeyDown={keydown}
       onFocus={(event) => {
         onFocus?.(event);
-        if (event.target === event.currentTarget && activeIndex < 0 && keys.length > 0) {
+        // Not for a pointer on the list: its click says which row, and showing another one first would move that row from under it.
+        if (event.target === event.currentTarget && activeIndex < 0 && !event.currentTarget.matches(":hover:not(:focus-visible)")) {
           const first = chosen.size ? keys.findIndex((key) => chosen.has(key)) : enabledFrom(0, 1);
           if (first >= 0) activate(first);
         }
@@ -409,9 +429,10 @@ export function VirtualList<T>({
   className,
   style,
   "aria-label": label,
+  ref,
   ...props
 }: VirtualListProps<T>) {
-  const scroller = useRef<HTMLDivElement | null>(null);
+  const [scroller, attach] = useScroller(ref);
   const keys = useMemo(() => items.map((item, index) => getKey(item, index)), [items, getKey]);
   const rows = useRows(keys, { estimateSize, overscan }, scroller);
   const drawn: ReactNode[] = [];
@@ -434,7 +455,7 @@ export function VirtualList<T>({
   return (
     <div
       {...props}
-      ref={scroller}
+      ref={attach}
       role="region"
       aria-label={label}
       tabIndex={0}

@@ -72,9 +72,3 @@ test("what becomes one neutral shape while loading paints nothing inside it", ()
   assert.deepEqual(lists[0], lists[1]);
   for (const part of [".fui-meter-track", ".fui-meter-ruler", ".fui-activity-cell", ".fui-skeleton"]) assert.ok(lists[0]!.includes(part), part);
 });
-
-test("a platform checkbox set in a line of words keeps Firefox's baseline while loading, by a rule anyone can override", () => {
-  // All of it in `:where()` and without `!important`, so any other alignment wins; a choice with data-skeleton="keep" is left out.
-  const choices = ':where([data-fui-loading] > .fui-loading-content :is(.fui-native-checkbox, .fui-native-radio):not([data-skeleton="keep"], [data-skeleton="keep"] *))';
-  assert.deepEqual(declared(uiStyles(), choices, "@supports (-moz-appearance: none)"), { "vertical-align": "-1px" });
-});

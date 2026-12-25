@@ -93,7 +93,11 @@ test("the provider imports no router: the page's own value closes the phone's sh
 test("the focus ring is drawn inside every row and both action keys, where the scroll area cannot clip it", () => {
   for (const part of ["menu-button", "menu-sub-button", "menu-action", "group-action", "group-label"])
     assert.equal(declared(styles, `.fui-sidebar-${part}:focus-visible`)["outline-offset"], "-2px", part);
-  assert.equal(declared(styles, '.fui-sidebar-menu-button[data-size="touch"]:focus-visible')["outline-offset"], "calc(-1 * (var(--fui-sidebar-inset) + 2px))");
+  assert.deepEqual(declared(styles, '.fui-sidebar-menu-button[data-size="touch"]:focus-visible'), {
+    "outline-color": "transparent",
+    "outline-offset": "calc(-1 * (var(--fui-sidebar-inset) + 2px))",
+    "box-shadow": "inset 0 0 0 2px var(--fui-focus)",
+  });
 });
 
 test("the action and the floating count are centred on the row, whatever its height, at the inline end", () => {
@@ -139,7 +143,7 @@ test("folded away, the sidebar is not in the page for anybody; the rail that bri
 test("the current row is one sign, a fill: the host may colour it and ask for a bar, and forced colours always show the bar", () => {
   const current = ".fui-sidebar-menu-button[data-active]";
   const row = declared(styles, current);
-  assert.deepEqual(row, { background: "var(--fui-sidebar-active)", color: "var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground))" });
+  assert.deepEqual(row, { "background-color": "var(--fui-sidebar-active)", color: "var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground))" });
   assert.equal(
     declared(styles, `${current} svg:first-child`).color,
     "var(--fui-sidebar-active-icon, var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground)))",
@@ -155,7 +159,7 @@ test("the current row is one sign, a fill: the host may colour it and ask for a 
 test("only the frame, a group, a menu and an item ask what is in them: a row that looked at its neighbours would answer every word of a stream", () => {
   const relations = own.flatMap((rule) => rule.selectors).filter((selector) => selector.includes(":has("));
   assert.ok(relations.length > 0);
-  for (const selector of relations) assert.match(selector, /^\.fui-sidebar-(wrapper|inset|group|menu|menu-item):has\(/, selector);
+  for (const selector of relations) assert.match(selector, /^(\.fui-sidebar\[data-collapsible="icon"\] )?\.fui-sidebar-(wrapper|inset|group|menu|menu-item):has\(/, selector);
 });
 
 test("the sheet's close row, the search and the trigger's icon", () => {

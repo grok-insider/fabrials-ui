@@ -16,7 +16,8 @@
     padding: 0 0.4375rem;
     border-radius: var(--fui-radius-xs);
     background: var(--fui-fill);
-    color: var(--fui-badge-ink);
+    /* An ink that is easy to read on the page is not on a tint of its own colour, and a tag also stands on the tint of a chosen row. */
+    color: color-mix(in oklab, var(--fui-badge-ink) 90%, var(--foreground));
     font-family: var(--fui-font-label);
     font-size: var(--fui-badge-text);
     font-weight: var(--fui-weight-medium);
@@ -125,6 +126,7 @@
     gap: var(--fui-space-1-5);
     padding-inline: 0;
     background: transparent;
+    color: var(--fui-badge-ink);
   }
   /* A tag that is a link or a button: the pointer, a deeper tint under it, the focus ring from the base rule. */
   .fui-badge:is(a, button) {
@@ -224,7 +226,7 @@
   /* It centres on the first line of its words, and the baseline of the two is the words'. */
   .fui-status > .fui-status-dot {
     align-self: flex-start;
-    margin-block-start: calc((1lh - 0.375rem) / 2);
+    margin-block: calc((1lh - 0.375rem) / 2);
   }
   .fui-badge > .fui-status-dot {
     --fui-status-color: var(--fui-badge-dot, var(--fui-badge-solid));
@@ -284,19 +286,20 @@
     line-height: 1;
     white-space: nowrap;
   }
-  /* The neutral fill and the muted ink are the page's. On a solid button a key takes the ink of the label, and its cap is a tint of
-     that ink. On a colour the cap is a shade of the button: a lighter one would wash a white letter out. */
-  .fui-button:is([data-variant="default"], [data-variant="accent"], [data-variant="destructive"], .fui-button-default, .fui-button-accent, .fui-button-destructive)
-    :is(.fui-kbd, .fui-kbd-separator) {
+  /* The muted ink is for the page. On the fill of a button a key takes the ink of the label, and its cap is a tint of that ink; on a
+     colour it is a shade of the button, because a lighter cap would wash a white letter out. */
+  .fui-button :is(.fui-kbd, .fui-kbd-separator) {
     color: inherit;
   }
-  .fui-button:is([data-variant="default"], [data-variant="accent"], [data-variant="destructive"], .fui-button-default, .fui-button-accent, .fui-button-destructive)
-    .fui-kbd {
+  .fui-button .fui-kbd {
     background: color-mix(in oklab, currentColor 13%, transparent);
   }
   .fui-button:is([data-variant="accent"], [data-variant="destructive"], .fui-button-accent, .fui-button-destructive):not(:disabled, [data-disabled])
     .fui-kbd {
     background: color-mix(in oklab, var(--fui-shade) 16%, transparent);
+  }
+  .fui-command-item[aria-selected="true"] :is(.fui-kbd, .fui-kbd-separator) {
+    color: var(--foreground);
   }
   @media (forced-colors: active) {
     .fui-kbd {

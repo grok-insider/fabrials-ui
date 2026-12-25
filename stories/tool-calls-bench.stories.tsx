@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { ZoomPan } from "@fabrials/ui";
-import { SuggestionChips, ToolCall, type ToolCallState } from "@fabrials/ai-ui";
+import { Button, ZoomPan } from "@fabrials/ui";
+import { SuggestionChips, ToolCall, type ToolCallProps, type ToolCallState } from "@fabrials/ai-ui";
 import { Block, Frame, Page } from "./story-frame";
 
 const CHART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270" style="max-width:100%;height:auto" role="img" aria-label="Sign-ups each month">
@@ -82,13 +82,40 @@ const FOLLOW_UPS = [
   { id: "simpler", label: "Simpler", value: "simpler" },
 ];
 
-const TOOL_STATES: { state: ToolCallState; name: string; duration?: number }[] = [
+const TOOL_CALLS: Pick<ToolCallProps, "state" | "name" | "duration" | "output" | "error">[] = [
   { state: "pending", name: "search_docs" },
   { state: "running", name: "search_docs" },
-  { state: "done", name: "search_docs", duration: 1_240 },
-  { state: "error", name: "read_file" },
+  { state: "done", name: "search_docs", duration: 1_240, output: { matches: 3, sources: ["billing.md", "returns.md"] } },
+  { state: "error", name: "read_file", error: "The file was not found in the workspace." },
   { state: "denied", name: "run_tests" },
 ];
+
+/** A call that waits for a person, whose answers change it as a host's would. */
+function Asking({ words = ["Allow once", "Always allow", "Don't allow"], ...props }: Partial<ToolCallProps> & { words?: string[] }) {
+  const [state, setState] = useState<ToolCallState>("approval");
+  return (
+    <ToolCall
+      actions={
+        state === "approval" ? (
+          <>
+            <Button onClick={() => setState("running")} size="sm">
+              {words[0]}
+            </Button>
+            <Button onClick={() => setState("running")} size="sm" variant="outline">
+              {words[1]}
+            </Button>
+            <Button onClick={() => setState("denied")} size="sm" variant="ghost">
+              {words[2]}
+            </Button>
+          </>
+        ) : null
+      }
+      name="run_command"
+      state={state}
+      {...props}
+    />
+  );
+}
 
 function Bench() {
   return (
@@ -116,21 +143,37 @@ function Bench() {
           </ZoomPan>
         </Frame>
       </Block>
-      <Block description="Each state in words with its mark: waiting, running with its time, done with input and output, failed, and not allowed." title="Tool calls">
+      <Block description="Each state in words with its mark: waiting, running with its time, done, failed with its reason, not allowed, and one that a reader opened." title="Tool calls">
         <Frame width={560}>
-          {TOOL_STATES.map(({ state, name, duration }) => (
-            <ToolCall
-              data-testid={`tool-${state}`}
-              duration={duration}
-              input={{ query: "refund policy", limit: 5 }}
-              key={state}
-              name={name}
-              output={state === "done" ? { matches: 3, sources: ["billing.md", "returns.md"] } : undefined}
-              error={state === "error" ? "The file was not found in the workspace." : undefined}
-              state={state}
-            />
+          {TOOL_CALLS.map((call) => (
+            <ToolCall data-testid={`tool-${call.state}`} input={{ query: "refund policy", limit: 5 }} key={call.state} {...call} />
           ))}
           <ToolCall defaultOpen duration={2_400} input={{ command: "bun test" }} name="run_tests" output={"18 tests passed\n0 failed"} state="done" />
+        </Frame>
+      </Block>
+      <Block
+        description="Open on what would run, closed with its answers still there, with nothing to show, in a phone's width with a long name, and right to left."
+        title="A call that asks"
+      >
+        <Frame width={560}>
+          <Asking data-testid="asks" input="bun run migrate --table invoices --batch 4018" />
+          <Asking data-testid="asks-closed" defaultOpen={false} input="bun run migrate --table invoices --batch 4018" />
+          <Asking data-testid="asks-bare" />
+        </Frame>
+        <Frame width={358}>
+          <Asking
+            data-testid="asks-long"
+            input="psql --host=replica-2.example.com --dbname=billing --command='ALTER TABLE invoices SET SCHEMA archive'"
+            name="search_customer_invoices_by_outstanding_balance_and_due_date"
+          />
+        </Frame>
+        <Frame dir="rtl" width={358}>
+          <Asking
+            data-testid="asks-rtl"
+            input="bun run migrate --batch 4018"
+            labels={{ approval: (name) => `هل تسمح بتشغيل ${name}؟`, hide: "إخفاء التفاصيل", input: "الأمر", show: "عرض التفاصيل" }}
+            words={["مرة واحدة", "دائمًا", "لا"]}
+          />
         </Frame>
       </Block>
       <Block description="Follow-ups under an answer: soft tags that are buttons, one tab stop, and their long labels wrapping." title="Follow-ups">

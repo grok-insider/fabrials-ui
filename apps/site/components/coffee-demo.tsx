@@ -521,7 +521,7 @@ function CoffeeWorkbench() {
           )}
 
           {saved && (
-            <Alert variant="success">
+            <Alert tone="success">
               <AlertDescription>Selection saved for this demo.</AlertDescription>
             </Alert>
           )}

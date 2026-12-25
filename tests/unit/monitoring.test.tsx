@@ -122,6 +122,11 @@ test("the activity strip backs its colours with a table", () => {
   assert.match(html, /<div class="fui-activity-cells" aria-hidden="true" style="--fui-activity-count:3">/);
 });
 
+test("a value that is missing is an empty cell, and the others keep their share of the fullest", () => {
+  const html = renderToStaticMarkup(<ActivityStrip caption="Posts" cells={[4, Number.NaN, 1].map((value, day) => ({ label: `Day ${day}`, value }))} />);
+  assert.deepEqual([...html.matchAll(/data-level="(\d)"/g)].map(([, level]) => level), ["4", "0", "1"]);
+});
+
 test("a cell is a step of the colour of data, and one that went well is grey at any value", () => {
   const styles = uiStyles();
   assert.equal(declared(styles, ".fui-activity-strip")["--fui-cell"], "var(--chart-1)");

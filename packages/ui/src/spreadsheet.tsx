@@ -1,13 +1,13 @@
 "use client";
-// Origin: Fabrials, 0.10. A read-only spreadsheet: column letters and row numbers that stay in view, the file's frozen
-// rows and columns, merged cells, a bar with the active cell's address and contents, sheet tabs, and only the cells on
-// screen drawn, so a sheet of a hundred thousand rows scrolls like a short one. Files are read by "@fabrials/ui/spreadsheet".
+// A workbook to read. Only the cells on screen are drawn, so a sheet of a hundred thousand rows scrolls like a short one. Files are
+// read by "@fabrials/ui/spreadsheet".
 
-import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { asCell, cellAddress, cellKind, cellText, columnName, type Worksheet, type SheetCell, type SheetMerge, type Workbook } from "./spreadsheet-data";
-import { useCopy } from "./use-copy";
+import { memo, useId, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { TriangleAlert } from "lucide-react";
 import { useLabels, useLocale } from "./labels";
 import { classes } from "./shared";
+import { asCell, cellAddress, cellKind, cellText, columnName, type SheetMerge, type Workbook, type Worksheet } from "./spreadsheet-data";
+import { useCopy } from "./use-copy";
 import { partAt, useScrollWindow } from "./use-scroll-window";
 
 export type SpreadsheetLabels = {
@@ -40,22 +40,319 @@ export type SpreadsheetProps = Omit<ComponentProps<"div">, "children"> & {
   labels?: Partial<SpreadsheetLabels>;
 };
 
-const HEADER_HEIGHT = 28;
-const ROW_HEADER_WIDTH = 48;
+/** The height of the row of letters, in px. */
+const LETTERS = 28;
 const OVERSCAN = 4;
+const NO_SHEET: Worksheet = { name: "", rows: [] };
 
-type Merges = { anchors: Map<string, SheetMerge>; covered: Map<string, SheetMerge> };
+type Layout = {
+  rows: number;
+  columns: number;
+  /** Where each column starts, and where the last one ends, in px. A hidden column ends where it starts. */
+  left: number[];
+  /** The column of the row numbers, as wide as the sheet's longest address: the bar writes the active one over it. */
+  gutter: number;
+  empty: boolean;
+};
 
-function mergeMaps(merges: SheetMerge[] | undefined): Merges {
-  const anchors = new Map<string, SheetMerge>();
-  const covered = new Map<string, SheetMerge>();
-  for (const merge of merges ?? []) {
-    anchors.set(`${merge.top}:${merge.left}`, merge);
-    for (let row = merge.top; row <= merge.bottom && row - merge.top < 500; row += 1)
-      for (let column = merge.left; column <= merge.right && column - merge.left < 200; column += 1)
-        if (row !== merge.top || column !== merge.left) covered.set(`${row}:${column}`, merge);
+function layOut({ rows, merges = [], columnWidths }: Worksheet, columnWidth: number): Layout {
+  let columns = 1;
+  let empty = true;
+  for (const row of rows) {
+    if (row && row.length > columns) columns = row.length;
+    if (empty && row?.some((cell) => cellKind(cell) !== "empty")) empty = false;
   }
-  return { anchors, covered };
+  for (const { right } of merges) if (right >= columns) columns = right + 1;
+  const left = [0];
+  for (let column = 0; column < columns; column += 1) left.push(left[column]! + (columnWidths?.[column] ?? columnWidth));
+  const count = Math.max(rows.length, 1);
+  return { rows: count, columns, left, gutter: Math.max(48, Math.ceil(cellAddress(count - 1, columns - 1).length * 7.2) + 16), empty };
+}
+
+/** The merged cells that hold a place, or the one cell there. */
+const blockAt = (merges: SheetMerge[] | undefined, row: number, column: number): SheetMerge =>
+  merges?.find(({ top, left, bottom, right }) => row >= top && row <= bottom && column >= left && column <= right) ?? { top: row, left: column, bottom: row, right: column };
+
+/** The least scroll that shows a stretch in a window: whole, or a part of it when it is longer than the window. */
+function nearest(start: number, end: number, at: number, size: number) {
+  const long = end - start > size;
+  if (long ? end > at && start < at + size : start >= at && end <= at + size) return at;
+  return start < at === long ? end - size : start;
+}
+
+const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from) }, (_, index) => from + index);
+
+type Drawn = Pick<Layout, "left" | "gutter"> & {
+  id: string;
+  sheet: Worksheet;
+  locale: Intl.LocalesArgument;
+  rowHeight: number;
+  frozenRows: number;
+  frozenColumns: number;
+  firstColumn: number;
+  lastColumn: number;
+};
+
+/** Drawn again only when its columns or its share of the active cell change, not when its neighbours come and go. */
+const SheetRow = memo(function SheetRow({
+  drawn: { id, sheet, locale, left, gutter, rowHeight, frozenRows, frozenColumns, firstColumn, lastColumn },
+  row,
+  first,
+  active,
+}: {
+  drawn: Drawn;
+  row: number;
+  /** The first row on show, which draws the merged cells that began above it. */
+  first: boolean;
+  /** The first column of the active cell when this row holds a part of it, else -1. */
+  active: number;
+}) {
+  const merges = sheet.merges?.filter(({ top, bottom }) => row >= top && row <= bottom);
+  const cells = (from: number, to: number, pane: number) => {
+    const out: ReactNode[] = [];
+    for (let column = from; column < to; column += 1) {
+      const { top, left: start, bottom, right } = blockAt(merges, row, column);
+      column = right;
+      if ((row > top && !first) || left[start] === left[right + 1]) continue;
+      const cell = asCell(sheet.rows[top]?.[start]);
+      // Merged cells that cross out of a frozen pane are drawn on both sides of its edge. The second drawing is only a picture.
+      const own = start >= pane && top >= (row < frozenRows ? 0 : frozenRows);
+      out.push(
+        <div
+          key={start}
+          id={own ? `${id}-r${top}c${start}` : undefined}
+          role="gridcell"
+          aria-hidden={!own || undefined}
+          aria-rowindex={top === row ? undefined : top + 2}
+          aria-colindex={start + 2}
+          aria-rowspan={bottom > top ? bottom - top + 1 : undefined}
+          aria-colspan={right > start ? right - start + 1 : undefined}
+          aria-selected={start === active || undefined}
+          aria-description={cell?.formula && `=${cell.formula}`}
+          data-kind={cellKind(cell)}
+          className="fui-spreadsheet-cell"
+          style={{
+            insetBlockStart: (top - row) * rowHeight,
+            insetInlineStart: gutter + left[start]!,
+            inlineSize: left[right + 1]! - left[start]!,
+            blockSize: (bottom - top + 1) * rowHeight,
+          }}
+        >
+          {cellText(cell, locale)}
+        </div>,
+      );
+    }
+    return out;
+  };
+  return (
+    <div role="row" aria-rowindex={row + 2} className="fui-spreadsheet-row" style={{ insetBlockStart: LETTERS + row * rowHeight, blockSize: rowHeight }}>
+      <div className="fui-spreadsheet-pinned" style={{ inlineSize: gutter + left[frozenColumns]! }}>
+        <div role="rowheader" aria-colindex={1} data-active={active < 0 ? undefined : ""} className="fui-spreadsheet-rowheader">
+          {row + 1}
+        </div>
+        {cells(0, frozenColumns, 0)}
+      </div>
+      {cells(firstColumn, lastColumn, frozenColumns)}
+    </div>
+  );
+});
+
+/** One sheet, from its first cell: the bar and the grid. */
+function SheetView({
+  id,
+  name,
+  sheet,
+  layout: { rows, columns, left, gutter, empty },
+  locale,
+  height,
+  rowHeight,
+  text,
+}: {
+  id: string;
+  name: string;
+  sheet: Worksheet;
+  layout: Layout;
+  locale: Intl.LocalesArgument;
+  height: number | string;
+  rowHeight: number;
+  text: SpreadsheetLabels;
+}) {
+  const scroller = useRef<HTMLDivElement | null>(null);
+  const [place, setPlace] = useState({ row: 0, column: 0 });
+  const [said, setSaid] = useState("");
+  const { copy, status } = useCopy();
+
+  const [frozenRows, frozenColumns, firstRow, lastRow, firstColumn, lastColumn] = useScrollWindow(
+    scroller,
+    (view) => {
+      // What the file freezes stays in view for as long as it leaves a third of the window to the rest.
+      const down = Math.min(sheet.frozen?.rows ?? 0, rows - 1);
+      const across = Math.min(sheet.frozen?.columns ?? 0, columns - 1);
+      const above = LETTERS + down * rowHeight <= (view.height * 2) / 3 ? down : 0;
+      const before = gutter + left[across]! <= (view.width * 2) / 3 ? across : 0;
+      const from = Math.abs(view.left); // from right to left a scroller counts down from 0
+      return [
+        above,
+        before,
+        Math.max(above, Math.floor(view.top / rowHeight) + above - OVERSCAN),
+        Math.min(rows, Math.ceil((view.top + view.height) / rowHeight) + OVERSCAN),
+        Math.max(before, partAt(left, from + left[before]!) - OVERSCAN),
+        Math.min(columns, partAt(left, from + view.width) + 1 + OVERSCAN),
+      ] as const;
+    },
+    { left: 0, top: 0, width: 960, height: typeof height === "number" ? height : 420 },
+    !empty,
+  );
+  const drawn = useMemo(
+    () => ({ id, sheet, locale, left, gutter, rowHeight, frozenRows, frozenColumns, firstColumn, lastColumn }),
+    [id, sheet, locale, left, gutter, rowHeight, frozenRows, frozenColumns, firstColumn, lastColumn],
+  );
+
+  /** A place of the sheet: inside it, and past a hidden column. */
+  const settle = (row: number, column: number, by = 1) => {
+    let at = Math.max(0, Math.min(column, columns - 1));
+    while (left[at] === left[at + 1]) at += by;
+    return { row: Math.max(0, Math.min(row, rows - 1)), column: at };
+  };
+  const { row, column } = settle(place.row, place.column);
+  const active = blockAt(sheet.merges, row, column);
+  const cell = asCell(sheet.rows[active.top]?.[active.left]);
+  const address = cellAddress(active.top, active.left);
+  const isDrawn =
+    (active.top < frozenRows || (active.bottom >= firstRow && active.top < lastRow)) &&
+    (active.left < frozenColumns || (active.right >= firstColumn && active.left < lastColumn));
+
+  const reveal = ({ top, left: start, bottom, right }: SheetMerge) => {
+    const node = scroller.current;
+    if (!node) return;
+    const edge = left[frozenColumns]!;
+    const forward = getComputedStyle(node).direction === "rtl" ? -1 : 1;
+    if (top >= frozenRows)
+      node.scrollTop = nearest((top - frozenRows) * rowHeight, (bottom + 1 - frozenRows) * rowHeight, node.scrollTop, node.clientHeight - LETTERS - frozenRows * rowHeight);
+    if (start >= frozenColumns) node.scrollLeft = forward * nearest(left[start]! - edge, left[right + 1]! - edge, forward * node.scrollLeft, node.clientWidth - gutter - edge);
+  };
+  const move = (toRow: number, toColumn: number, by?: number) => {
+    const next = settle(toRow, toColumn, by);
+    if (next.column < 0 || next.column >= columns) return;
+    setPlace(next);
+    reveal(blockAt(sheet.merges, next.row, next.column));
+  };
+
+  const keydown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.altKey) return;
+    const command = event.ctrlKey || event.metaKey;
+    if (command && !event.shiftKey && event.key.toLowerCase() === "c") {
+      const source = cellText(cell, locale) || (cell?.formula && `=${cell.formula}`);
+      if (!source) return;
+      event.preventDefault();
+      setSaid(text.copied(address));
+      void copy(source);
+      return;
+    }
+    const node = event.currentTarget;
+    const page = Math.max(1, Math.floor((node.clientHeight - LETTERS) / rowHeight) - frozenRows - 1);
+    const rtl = getComputedStyle(node).direction === "rtl";
+    const steps: Record<string, [row: number, column: number, by?: number]> = {
+      ArrowUp: [active.top - 1, column],
+      ArrowDown: [active.bottom + 1, column],
+      [rtl ? "ArrowRight" : "ArrowLeft"]: [row, active.left - 1, -1],
+      [rtl ? "ArrowLeft" : "ArrowRight"]: [row, active.right + 1],
+      Home: [command ? 0 : row, 0],
+      End: [command ? rows - 1 : row, columns - 1, -1],
+      PageUp: [row - page, column],
+      PageDown: [row + page, column],
+    };
+    const step = steps[event.key];
+    if (!step || (command && event.key !== "Home" && event.key !== "End")) return;
+    event.preventDefault();
+    move(...step);
+    // The first cell may sit in a frozen pane, which is always in view.
+    if (command && event.key === "Home") node.scrollTo(0, 0);
+  };
+
+  const letters = (from: number, to: number) =>
+    range(from, to).map((at) =>
+      left[at] === left[at + 1] ? null : (
+        <div
+          key={at}
+          role="columnheader"
+          aria-colindex={at + 2}
+          data-active={at >= active.left && at <= active.right ? "" : undefined}
+          className="fui-spreadsheet-letter"
+          style={{ insetInlineStart: gutter + left[at]!, inlineSize: left[at + 1]! - left[at]! }}
+        >
+          {columnName(at)}
+        </div>
+      ),
+    );
+  const lines = (from: number, to: number) =>
+    range(from, to).map((at) => <SheetRow key={at} drawn={drawn} row={at} first={at === from} active={at >= active.top && at <= active.bottom ? active.left : -1} />);
+
+  return (
+    <>
+      <div className="fui-spreadsheet-bar">
+        <span aria-hidden="true" className="fui-spreadsheet-address">
+          {empty ? null : address}
+        </span>
+        <span aria-hidden="true" className="fui-spreadsheet-contents">
+          {cell?.formula ? <span className="fui-spreadsheet-formula">={cell.formula}</span> : null}
+          {cellText(cell, locale)}
+        </span>
+        <span aria-live="polite" className="fui-spreadsheet-said">
+          {status === "copied" ? said : null}
+        </span>
+      </div>
+      {sheet.truncated ? (
+        <p className="fui-spreadsheet-note">
+          <TriangleAlert aria-hidden="true" />
+          {text.truncated}
+        </p>
+      ) : null}
+      {empty ? (
+        <p id={`${id}-grid`} className="fui-spreadsheet-empty" style={{ blockSize: height }}>
+          {text.empty}
+        </p>
+      ) : (
+        <div
+          ref={scroller}
+          id={`${id}-grid`}
+          role="grid"
+          tabIndex={0}
+          aria-label={name}
+          aria-readonly="true"
+          aria-rowcount={rows + 1}
+          aria-colcount={columns + 1}
+          aria-activedescendant={isDrawn ? `${id}-r${active.top}c${active.left}` : undefined}
+          className="fui-spreadsheet-grid"
+          style={{ blockSize: height }}
+          onKeyDown={keydown}
+          onKeyUp={(event) => {
+            if (event.key === "Tab") reveal(active);
+          }}
+          onMouseDown={(event) => {
+            const pressed = (event.target as Element).closest('[role="gridcell"]');
+            if (!pressed) return;
+            event.preventDefault();
+            event.currentTarget.focus({ preventScroll: true });
+            move(Number(pressed.closest("[aria-rowindex]")!.getAttribute("aria-rowindex")) - 2, Number(pressed.getAttribute("aria-colindex")) - 2);
+          }}
+        >
+          <div className="fui-spreadsheet-canvas" style={{ inlineSize: gutter + left[columns]!, blockSize: LETTERS + rows * rowHeight }}>
+            <div className="fui-spreadsheet-head" style={{ blockSize: LETTERS + frozenRows * rowHeight }}>
+              <div role="row" aria-rowindex={1} className="fui-spreadsheet-row" style={{ blockSize: LETTERS }}>
+                <div className="fui-spreadsheet-pinned" style={{ inlineSize: gutter + left[frozenColumns]! }}>
+                  {letters(0, frozenColumns)}
+                </div>
+                {letters(firstColumn, lastColumn)}
+              </div>
+              {lines(0, frozenRows)}
+            </div>
+            {lines(firstRow, lastRow)}
+          </div>
+        </div>
+      )}
+    </>
+  );
 }
 
 /**
@@ -64,8 +361,8 @@ function mergeMaps(merges: SheetMerge[] | undefined): Merges {
  * are and what the cell holds (its formula, when it has one); the tabs below change the sheet.
  */
 export function Spreadsheet({
-  workbook,
-  sheet: sheetProp,
+  workbook: { sheets },
+  sheet: ownSheet,
   defaultSheet = 0,
   onSheetChange,
   locale: ownLocale,
@@ -75,294 +372,60 @@ export function Spreadsheet({
   labels,
   className,
   style,
-  "aria-label": ariaLabel,
+  "aria-label": name,
   ...props
 }: SpreadsheetProps) {
   const text = useLabels("spreadsheet", LABELS, labels);
   const locale = useLocale(ownLocale);
   const id = useId();
-  const [ownSheet, setOwnSheet] = useState(defaultSheet);
-  const index = Math.min(Math.max(sheetProp ?? ownSheet, 0), Math.max(workbook.sheets.length - 1, 0));
-  const sheet: Worksheet | undefined = workbook.sheets[index];
-  const scroller = useRef<HTMLDivElement | null>(null);
-  const [active, setActive] = useState({ row: 0, column: 0 });
-  const [announce, setAnnounce] = useState("");
-  const copyCell = useCopy();
-
-  const rowCount = Math.max(sheet?.rows.length ?? 0, 1);
-  const columnCount = useMemo(() => Math.max(1, ...(sheet?.rows ?? []).map((row) => row?.length ?? 0), ...(sheet?.merges ?? []).map((merge) => merge.right + 1)), [sheet]);
-  const empty = !sheet || sheet.rows.every((row) => !row || row.every((cell) => cellKind(cell) === "empty"));
-  const frozenRows = Math.min(sheet?.frozen?.rows ?? 0, rowCount - 1, 20);
-  const frozenColumns = Math.min(sheet?.frozen?.columns ?? 0, columnCount - 1, 10);
-  const widths = useMemo(() => Array.from({ length: columnCount }, (_, column) => sheet?.columnWidths?.[column] ?? columnWidth), [sheet, columnCount, columnWidth]);
-  const left = useMemo(() => {
-    const out = [0];
-    for (const width of widths) out.push(out[out.length - 1]! + width);
-    return out;
-  }, [widths]);
-  const merges = useMemo(() => mergeMaps(sheet?.merges), [sheet]);
-  const frozenWidth = left[frozenColumns]!;
-  const stickyWidth = ROW_HEADER_WIDTH + frozenWidth;
-  const stickyHeight = HEADER_HEIGHT + frozenRows * rowHeight;
-  const totalWidth = ROW_HEADER_WIDTH + left[columnCount]!;
-  const totalHeight = HEADER_HEIGHT + rowCount * rowHeight;
-
-  useEffect(() => {
-    setActive({ row: 0, column: 0 });
-    scroller.current?.scrollTo(0, 0);
-  }, [index]);
-
-  // The scrolling window: rows and columns under the sticky headers and frozen panes.
-  const [firstRow, lastRow, firstColumn, lastColumn] = useScrollWindow(
-    scroller,
-    (view) =>
-      [
-        Math.max(frozenRows, Math.floor(view.top / rowHeight) + frozenRows - OVERSCAN),
-        Math.min(rowCount, Math.ceil((view.top + view.height) / rowHeight) + OVERSCAN),
-        Math.max(frozenColumns, partAt(left, view.left + frozenWidth) - OVERSCAN),
-        Math.min(columnCount, partAt(left, view.left + view.width) + 1 + OVERSCAN),
-      ] as const,
-    { left: 0, top: 0, width: 960, height: 420 },
-  );
-
-  const anchorOf = (row: number, column: number) => merges.covered.get(`${row}:${column}`) ?? merges.anchors.get(`${row}:${column}`);
-  const cellAt = (row: number, column: number): SheetCell | undefined => asCell(sheet?.rows[row]?.[column]);
-  const activeAnchor = anchorOf(active.row, active.column);
-  const shown = activeAnchor ? { row: activeAnchor.top, column: activeAnchor.left } : active;
-  const activeCell = cellAt(shown.row, shown.column);
-  const cellId = (row: number, column: number) => `${id}-r${row}c${column}`;
-
-  const reveal = (row: number, column: number) => {
-    const node = scroller.current;
-    if (!node) return;
-    if (row >= frozenRows) {
-      const top = (row - frozenRows) * rowHeight;
-      const visible = node.clientHeight - stickyHeight;
-      if (top < node.scrollTop) node.scrollTop = top;
-      else if (top + rowHeight > node.scrollTop + visible) node.scrollTop = top + rowHeight - visible;
-    }
-    if (column >= frozenColumns) {
-      const start = left[column]! - frozenWidth;
-      const end = left[column + 1]! - frozenWidth;
-      const visible = node.clientWidth - stickyWidth;
-      if (start < node.scrollLeft) node.scrollLeft = start;
-      else if (end > node.scrollLeft + visible) node.scrollLeft = end - visible;
-    }
+  const [chosen, setChosen] = useState(defaultSheet);
+  const index = Math.max(0, Math.min(ownSheet ?? chosen, sheets.length - 1));
+  const sheet = sheets[index] ?? NO_SHEET;
+  const layout = useMemo(() => layOut(sheet, columnWidth), [sheet, columnWidth]);
+  const show = (next: number) => {
+    if (next === index) return;
+    if (ownSheet === undefined) setChosen(next);
+    onSheetChange?.(next);
   };
-
-  const move = (row: number, column: number) => {
-    const next = { row: Math.min(Math.max(row, 0), rowCount - 1), column: Math.min(Math.max(column, 0), columnCount - 1) };
-    setActive(next);
-    reveal(next.row, next.column);
-  };
-
-  const keydown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const command = event.ctrlKey || event.metaKey;
-    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-    const page = Math.max(1, Math.floor((event.currentTarget.clientHeight - stickyHeight) / rowHeight) - 1);
-    const merge = anchorOf(active.row, active.column);
-    const steps: Record<string, () => [number, number]> = {
-      ArrowUp: () => [(merge ? merge.top : active.row) - 1, active.column],
-      ArrowDown: () => [(merge ? merge.bottom : active.row) + 1, active.column],
-      ArrowLeft: () => [active.row, rtl ? (merge ? merge.right : active.column) + 1 : (merge ? merge.left : active.column) - 1],
-      ArrowRight: () => [active.row, rtl ? (merge ? merge.left : active.column) - 1 : (merge ? merge.right : active.column) + 1],
-      Home: () => (command ? [0, 0] : [active.row, 0]),
-      End: () => (command ? [rowCount - 1, columnCount - 1] : [active.row, columnCount - 1]),
-      PageUp: () => [active.row - page, active.column],
-      PageDown: () => [active.row + page, active.column],
-    };
-    if (steps[event.key]) {
-      event.preventDefault();
-      const [row, column] = steps[event.key]!();
-      move(row, column);
-      // Ctrl+Home goes back to the start of the sheet, even when the first cell sits in a frozen pane.
-      if (command && event.key === "Home") scroller.current?.scrollTo(0, 0);
-      return;
-    }
-    if (command && event.key.toLowerCase() === "c") {
-      event.preventDefault();
-      void copyCell
-        .copy(activeCell?.formula !== undefined && activeCell.value === null ? `=${activeCell.formula}` : cellText(activeCell, locale))
-        .then((copied) => {
-          if (copied) setAnnounce(text.copied(cellAddress(shown.row, shown.column)));
-        });
-    }
-  };
-
-  const renderCell = (row: number, column: number, position: CSSProperties) => {
-    if (merges.covered.has(`${row}:${column}`)) return null;
-    const merge = merges.anchors.get(`${row}:${column}`);
-    const cell = cellAt(row, column);
-    const kind = cellKind(cell);
-    const width = merge ? left[merge.right + 1]! - left[merge.left]! : widths[column]!;
-    const tall = merge ? (merge.bottom - merge.top + 1) * rowHeight : rowHeight;
-    return (
-      <div
-        key={column}
-        id={cellId(row, column)}
-        role="gridcell"
-        aria-colindex={column + 2}
-        aria-selected={row === shown.row && column === shown.column}
-        data-kind={kind}
-        data-merged={merge ? "" : undefined}
-        className="fui-spreadsheet-cell"
-        style={{ ...position, width, height: tall }}
-        onMouseDown={(event) => {
-          event.preventDefault();
-          scroller.current?.focus({ preventScroll: true });
-          move(row, column);
-        }}
-      >
-        {cellText(cell, locale)}
-      </div>
-    );
-  };
-
-  const rowElement = (row: number, sticky: boolean) => (
-    <div
-      key={row}
-      role="row"
-      aria-rowindex={row + 2}
-      className="fui-spreadsheet-row"
-      data-frozen={sticky ? "" : undefined}
-      style={sticky ? { top: HEADER_HEIGHT + row * rowHeight, height: rowHeight } : { transform: `translateY(${HEADER_HEIGHT + row * rowHeight}px)`, height: rowHeight }}
-    >
-      <div className="fui-spreadsheet-pinned" style={{ width: stickyWidth }}>
-        <div role="rowheader" aria-colindex={1} className="fui-spreadsheet-rowheader" data-active={row === shown.row ? "" : undefined} style={{ width: ROW_HEADER_WIDTH }}>
-          {row + 1}
-        </div>
-        {Array.from({ length: frozenColumns }, (_, column) => renderCell(row, column, { left: ROW_HEADER_WIDTH + left[column]! }))}
-      </div>
-      {Array.from({ length: Math.max(0, lastColumn - firstColumn) }, (_, offset) => {
-        const column = firstColumn + offset;
-        return renderCell(row, column, { left: ROW_HEADER_WIDTH + left[column]! });
-      })}
-    </div>
-  );
-
-  const activeRect = (() => {
-    const merge = activeAnchor;
-    const row = merge ? merge.top : active.row;
-    const column = merge ? merge.left : active.column;
-    const width = merge ? left[merge.right + 1]! - left[merge.left]! : widths[column]!;
-    const tall = merge ? (merge.bottom - merge.top + 1) * rowHeight : rowHeight;
-    return { row, column, width, tall };
-  })();
-  const visibleActive = (activeRect.row < frozenRows || (activeRect.row >= firstRow && activeRect.row < lastRow)) && (activeRect.column < frozenColumns || (activeRect.column >= firstColumn && activeRect.column < lastColumn));
-
   return (
-    <div {...props} className={classes("fui-spreadsheet", className)} style={style} data-slot="spreadsheet">
-      <div className="fui-spreadsheet-bar" aria-hidden="true">
-        <span className="fui-spreadsheet-address">{cellAddress(shown.row, shown.column)}</span>
-        <span className="fui-spreadsheet-contents">
-          {activeCell?.formula !== undefined ? <span className="fui-spreadsheet-formula">={activeCell.formula}</span> : null}
-          {activeCell?.formula !== undefined ? " " : null}
-          {cellText(activeCell, locale)}
-        </span>
-      </div>
-      {(sheet as (Worksheet & { truncated?: boolean }) | undefined)?.truncated ? <p className="fui-spreadsheet-note">{text.truncated}</p> : null}
-      <div
-        ref={scroller}
-        id={`${id}-grid`}
-        role="grid"
-        aria-label={ariaLabel ? `${ariaLabel}, ${sheet?.name ?? ""}` : sheet?.name}
-        aria-readonly="true"
-        aria-rowcount={rowCount + 1}
-        aria-colcount={columnCount + 1}
-        aria-activedescendant={!empty && visibleActive ? cellId(activeRect.row, activeRect.column) : undefined}
-        tabIndex={0}
-        className="fui-spreadsheet-grid"
-        style={{ blockSize: typeof height === "number" ? `${height}px` : height, "--fui-spreadsheet-row": `${rowHeight}px`, "--fui-spreadsheet-pinned": `${stickyWidth}px` } as CSSProperties}
-        onKeyDown={keydown}
-      >
-        {empty ? (
-          <p className="fui-spreadsheet-empty" role="row">
-            <span role="gridcell">{text.empty}</span>
-          </p>
-        ) : (
-          <div className="fui-spreadsheet-canvas" style={{ width: totalWidth, height: totalHeight }}>
-            {Array.from({ length: Math.max(0, lastRow - firstRow) }, (_, offset) => rowElement(firstRow + offset, false))}
-            <div className="fui-spreadsheet-head" style={{ height: stickyHeight, width: totalWidth }}>
-              <div role="row" aria-rowindex={1} className="fui-spreadsheet-row fui-spreadsheet-letters" style={{ height: HEADER_HEIGHT }}>
-                <div className="fui-spreadsheet-pinned" style={{ width: stickyWidth }}>
-                  <div className="fui-spreadsheet-corner" role="columnheader" aria-colindex={1} style={{ width: ROW_HEADER_WIDTH }} />
-                  {Array.from({ length: frozenColumns }, (_, column) => (
-                    <div key={column} role="columnheader" aria-colindex={column + 2} className="fui-spreadsheet-letter" data-active={column === shown.column ? "" : undefined} style={{ left: ROW_HEADER_WIDTH + left[column]!, width: widths[column] }}>
-                      {columnName(column)}
-                    </div>
-                  ))}
-                </div>
-                {Array.from({ length: Math.max(0, lastColumn - firstColumn) }, (_, offset) => {
-                  const column = firstColumn + offset;
-                  return (
-                    <div key={column} role="columnheader" aria-colindex={column + 2} className="fui-spreadsheet-letter" data-active={column === shown.column ? "" : undefined} style={{ left: ROW_HEADER_WIDTH + left[column]!, width: widths[column] }}>
-                      {columnName(column)}
-                    </div>
-                  );
-                })}
-              </div>
-              {Array.from({ length: frozenRows }, (_, row) => rowElement(row, true))}
-            </div>
+    <div {...props} data-slot="spreadsheet" className={classes("fui-spreadsheet", className)} style={{ "--fui-spreadsheet-gutter": `${layout.gutter}px`, ...style } as CSSProperties}>
+      <SheetView key={index} id={id} name={name ? `${name}, ${sheet.name}` : sheet.name} sheet={sheet} layout={layout} locale={locale} height={height} rowHeight={rowHeight} text={text} />
+      {sheets.length > 1 ? (
+        <div className="fui-tabs-strip fui-spreadsheet-tabs">
+          <div
+            role="tablist"
+            aria-label={text.sheets}
+            className="fui-tabs-list"
+            onKeyDown={(event) => {
+              if (event.altKey || event.ctrlKey || event.metaKey) return;
+              const forward = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
+              const steps: Record<string, number> = { ArrowLeft: index - forward, ArrowRight: index + forward, Home: 0, End: sheets.length - 1 };
+              const step = steps[event.key];
+              if (step === undefined) return;
+              event.preventDefault();
+              const next = (step + sheets.length) % sheets.length;
+              show(next);
+              (event.currentTarget.children[next] as HTMLElement).focus();
+            }}
+          >
+            {sheets.map(({ name: tab }, position) => (
+              <button
+                key={position}
+                type="button"
+                role="tab"
+                aria-selected={position === index}
+                aria-controls={`${id}-grid`}
+                data-active={position === index ? "" : undefined}
+                tabIndex={position === index ? 0 : -1}
+                className="fui-tab"
+                onClick={() => show(position)}
+              >
+                {tab}
+              </button>
+            ))}
           </div>
-        )}
-      </div>
-      {workbook.sheets.length > 1 ? (
-        <SheetTabs
-          sheets={workbook.sheets}
-          index={index}
-          label={text.sheets}
-          controls={`${id}-grid`}
-          onChange={(next) => {
-            if (sheetProp === undefined) setOwnSheet(next);
-            onSheetChange?.(next);
-          }}
-        />
+        </div>
       ) : null}
-      <span className="fui-sr-only" aria-live="polite">
-        {announce}
-      </span>
-    </div>
-  );
-}
-
-function SheetTabs({ sheets, index, label, controls, onChange }: { sheets: Worksheet[]; index: number; label: string; controls: string; onChange: (index: number) => void }): ReactNode {
-  const list = useRef<HTMLDivElement | null>(null);
-  return (
-    <div
-      ref={list}
-      role="tablist"
-      aria-label={label}
-      className="fui-spreadsheet-tabs"
-      onKeyDown={(event) => {
-        const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-        const moves: Record<string, number> = {
-          ArrowRight: index + (rtl ? -1 : 1),
-          ArrowLeft: index + (rtl ? 1 : -1),
-          Home: 0,
-          End: sheets.length - 1,
-        };
-        const next = moves[event.key];
-        if (next === undefined) return;
-        event.preventDefault();
-        const target = (next + sheets.length) % sheets.length;
-        onChange(target);
-        list.current?.querySelectorAll<HTMLButtonElement>("[role=tab]")[target]?.focus();
-      }}
-    >
-      {sheets.map((sheet, position) => (
-        <button
-          key={`${sheet.name}-${position}`}
-          type="button"
-          role="tab"
-          aria-selected={position === index}
-          aria-controls={controls}
-          tabIndex={position === index ? 0 : -1}
-          className="fui-spreadsheet-tab"
-          onClick={() => onChange(position)}
-        >
-          {sheet.name}
-        </button>
-      ))}
     </div>
   );
 }

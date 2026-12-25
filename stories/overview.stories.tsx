@@ -63,7 +63,7 @@ function WelcomePage() {
             <span className="ov-run-title">Migration run</span>
             <StatusDot label="Live" size="sm" tone="info" />
           </div>
-          <AgentThinking label="Copying invoices in batches" startedAt={Date.now() - 74_000} variant="orbit" />
+          <AgentThinking activity="running" label="Copying invoices in batches" startedAt={Date.now() - 74_000} />
           <TaskList
             label="Plan"
             tasks={[

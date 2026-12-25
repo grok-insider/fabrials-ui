@@ -681,6 +681,7 @@
     position: relative;
     container-type: inline-size;
     min-inline-size: 0;
+    font-size: var(--fui-text-control);
   }
   .fui-player:focus-visible {
     outline: 2px solid var(--fui-focus);
@@ -758,7 +759,6 @@
   .fui-player-clock {
     flex: none;
     padding-inline: var(--fui-space-2) var(--fui-space-1);
-    font-size: var(--fui-text-control);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -799,7 +799,6 @@
     grid-template-columns: max-content fit-content(100%);
     gap: var(--fui-space-2);
     margin: 0;
-    font-size: var(--fui-text-control);
     line-height: var(--fui-leading-sm);
   }
   .fui-player-problem > svg {
@@ -1095,8 +1094,24 @@
     inset-block-end: var(--fui-space-2);
     inset-inline-end: var(--fui-space-2);
   }
+  /* The keys of a carousel stand beside the slides, in room of their own, so nothing hangs out of the region. Whatever else the
+     host puts in it takes a row. */
   .fui-carousel {
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: dense;
+    align-items: center;
+    border-radius: var(--fui-radius-plate);
+  }
+  .fui-carousel[data-orientation="horizontal"] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .fui-carousel > * {
+    grid-column: 1 / -1;
+  }
+  .fui-carousel[data-orientation="horizontal"] > .fui-carousel-viewport {
+    grid-column: 2;
   }
   .fui-carousel-viewport {
     overflow: hidden;
@@ -1107,8 +1122,8 @@
   }
   .fui-carousel-track[data-orientation="vertical"] {
     flex-direction: column;
+    margin-block-start: calc(var(--fui-space-4) * -1);
     margin-inline-start: 0;
-    margin-top: calc(var(--fui-space-4) * -1);
   }
   .fui-carousel-item {
     flex: 0 0 100%;
@@ -1116,44 +1131,32 @@
     padding-inline-start: var(--fui-space-4);
   }
   .fui-carousel-item[data-orientation="vertical"] {
+    padding-block-start: var(--fui-space-4);
     padding-inline-start: 0;
-    padding-top: var(--fui-space-4);
-  }
-  .fui-carousel-control.fui-button {
-    position: absolute;
   }
   .fui-carousel-previous[data-orientation="horizontal"] {
-    top: 50%;
-    inset-inline-start: -3rem;
-    translate: 0 -50%;
+    grid-column: 1;
+    margin-inline-end: var(--fui-space-2);
   }
   .fui-carousel-next[data-orientation="horizontal"] {
-    top: 50%;
-    inset-inline-end: -3rem;
-    translate: 0 -50%;
-  }
-  .fui-carousel-previous[data-orientation="vertical"] {
-    top: -3rem;
-    left: 50%;
-    translate: -50% 0;
-    rotate: 90deg;
-  }
-  .fui-carousel-next[data-orientation="vertical"] {
-    bottom: -3rem;
-    left: 50%;
-    translate: -50% 0;
-    rotate: 90deg;
+    grid-column: 3;
+    margin-inline-start: var(--fui-space-2);
   }
   .fui-carousel-control[data-orientation="horizontal"] svg:dir(rtl) {
     transform: scaleX(-1);
   }
-  /* The carousel region takes focus for its arrow keys; its ring is drawn inside the viewport, where no frame clips it. */
-  .fui-carousel:focus-visible {
-    outline: none;
+  .fui-carousel-control[data-orientation="vertical"] {
+    justify-self: center;
   }
-  .fui-carousel:focus-visible > .fui-carousel-viewport {
-    outline: 2px solid var(--fui-focus);
-    outline-offset: -2px;
+  .fui-carousel-previous[data-orientation="vertical"] {
+    order: -1;
+    margin-block-end: var(--fui-space-2);
+  }
+  .fui-carousel-next[data-orientation="vertical"] {
+    margin-block-start: var(--fui-space-2);
+  }
+  .fui-carousel-control[data-orientation="vertical"] svg {
+    rotate: 90deg;
   }
   /* The panel that says files can be dropped here */
   .fui-drop-overlay {

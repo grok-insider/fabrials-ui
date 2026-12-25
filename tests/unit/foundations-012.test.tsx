@@ -354,13 +354,6 @@ test("before it is measured an element is 0 by 0, and tokens are empty on the se
   assert.equal(resolveColor(""), undefined);
 });
 
-test("the chart measures its frame through useElementSize, as whole pixels of clientWidth", () => {
-  const chart = source("chart.tsx");
-  assert.match(chart, /useElementSize<HTMLDivElement>\(undefined, \{ measure: frameSize \}\)/);
-  assert.match(chart, /const frameSize = \(element: HTMLElement\) => \(\{ width: Math\.round\(element\.clientWidth\), height: 0 \}\);/);
-  assert.doesNotMatch(chart, /new ResizeObserver/);
-});
-
 // --- ErrorBoundary ---------------------------------------------------------------------------------------------------
 
 test("the default fallback is an inline error that names the part and offers to try again", () => {

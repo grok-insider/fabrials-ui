@@ -2,7 +2,7 @@
 // the rule between two settings has the same space on both sides, and a header that stays has a line under it only while something
 // is there. The pictures of the benches are in foundation.spec.ts.
 import { expect, test, type Page } from "@playwright/test";
-import { baseline, box, words } from "./geometry";
+import { baseline, box, ring, words } from "./geometry";
 
 const open = async (page: Page, id: string, width = 1440) => {
   await page.setViewportSize({ width, height: 900 });
@@ -109,13 +109,71 @@ test("a state: the icon and the action are on the title's line, and the action g
   }
 });
 
-test("the glyph that opens the sidebar stands on the page's edge, over the title", async ({ page }) => {
+test("the glyph that opens the sidebar stands on the page's edge, over the title, and its ring is whole in the gutter", async ({ page }) => {
   for (const width of [1440, 390]) {
     await open(page, "patterns-product-pages--console", width);
-    const glyph = await box(page.locator(".fui-workspace-header .fui-sidebar-trigger-icon"));
+    const trigger = page.locator(".fui-workspace-header > .fui-sidebar-trigger");
     const title = await box(page.getByRole("heading", { level: 1 }));
-    expect(glyph.left, `${width} px`).toBeCloseTo(title.left, 0);
+    expect((await box(trigger.locator(".fui-sidebar-trigger-icon"))).left, `${width} px`).toBeCloseTo(title.left, 0);
+    for (let stops = 0; stops < 60 && !(await trigger.evaluate((node) => node === document.activeElement)); stops++) await page.keyboard.press("Tab");
+    await expect(trigger).toBeFocused();
+    expect((await ring(trigger))!.left, `${width} px`).toBeGreaterThanOrEqual(0);
   }
+});
+
+test("on a phone the keys at the two ends of the bar over a framed page have their whole ring", async ({ page }) => {
+  await open(page, "tests-shell-0-12--pieces", 390);
+  const inset = page.locator(".fui-sidebar-inset-framed").first();
+  const edge = await box(inset);
+  for (const name of ["Toggle navigation", "New report"]) {
+    const key = inset.locator(".fui-sidebar-inset-header").getByRole("button", { name });
+    await key.focus();
+    const around = (await ring(key))!;
+    expect(around.left, name).toBeGreaterThanOrEqual(edge.left);
+    expect(around.right, name).toBeLessThanOrEqual(edge.right);
+  }
+});
+
+test("a name that is edited in its row has its whole ring and its whole field", async ({ page }) => {
+  await open(page, "tests-shell-0-12--pieces");
+  const button = page.locator(".fui-sidebar-menu-button:has(> .fui-editable-text)");
+  const name = button.locator("> .fui-editable-text");
+  // Its own box cuts nothing. The row does, and has room for both.
+  await expect(name).toHaveCSS("overflow-x", "visible");
+  await button.scrollIntoViewIfNeeded();
+  const row = await box(button);
+  const value = name.locator(".fui-editable-text-value");
+  await value.focus();
+  const around = (await ring(value))!;
+  await value.dblclick();
+  for (const [what, edges] of [["ring", around], ["field", await box(name.getByRole("textbox"))]] as const) {
+    expect(edges.left, what).toBeGreaterThanOrEqual(row.left);
+    expect(edges.right, what).toBeLessThanOrEqual(row.right);
+    expect(edges.top, what).toBeGreaterThanOrEqual(row.top);
+    expect(edges.bottom, what).toBeLessThanOrEqual(row.bottom);
+  }
+});
+
+test("a bar is 56 px and its line at every width, with its keys on whole pixels and level with the product in the sidebar", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    for (const [id, bar] of [
+      ["patterns-product-pages--console", ".fui-workspace-header"],
+      ["patterns-product-pages--public-site", ".fui-site-header"],
+      ["tests-shell-0-12--pieces", ".fui-sidebar-inset-header"],
+    ] as const) {
+      await open(page, id, width);
+      const { height, levels } = await page.locator(bar).locator("visible=true").first().evaluate((node) => {
+        const { top, height } = node.getBoundingClientRect();
+        const keys = [...node.querySelectorAll("button")].filter((key) => key.checkVisibility()).map((key) => key.getBoundingClientRect());
+        return { height, levels: keys.map((key) => key.top + key.height / 2 - top) };
+      });
+      expect(height, `${id} ${width}`).toBe(57);
+      expect([...new Set(levels)], `${id} ${width}`).toEqual([28]);
+    }
+  }
+  await open(page, "patterns-product-pages--console");
+  const [product, trigger] = [await box(page.locator(".fui-sidebar .fui-lockup")), await box(page.locator(".fui-workspace-header > .fui-sidebar-trigger"))];
+  expect(product.cy).toBeCloseTo(trigger.cy, 0);
 });
 
 test("a header that stays is on the page's own tone, with a line only while something is under it", async ({ page }) => {

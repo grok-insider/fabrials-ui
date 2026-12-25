@@ -71,8 +71,6 @@ test("the detector finds each way of writing a colour and ignores comments", () 
 // lights; neither is a palette colour).
 function allowed(hit: Hit) {
   if (/shadow/.test(hit.property) && /^oklch\((?:0|1) 0 0 \/ \d+%\)$/.test(hit.literal)) return true;
-  // A mask is alpha only: the colour of an SVG drawn as a mask (the refine field's dither tile) is never seen.
-  if (/^mask(-image)?$/.test(hit.property) && hit.literal === "data:image") return true;
   return false;
 }
 
@@ -82,7 +80,7 @@ for (const [sheet, text] of [
   ["ui/src/styles.css", uiStyles()],
   ["ai-ui/src/styles.css", aiStyles()],
 ] as const) {
-  test(`${sheet} paints with tokens: the only literal colours are shadow alphas and a mask's tile`, () => {
+  test(`${sheet} paints with tokens: the only literal colours are shadow alphas`, () => {
     const hits = cssLiterals(text).filter((hit) => !allowed(hit));
     assert.deepEqual(
       hits.map((hit) => `${hit.selector} { ${hit.property}: … ${hit.literal} }`),

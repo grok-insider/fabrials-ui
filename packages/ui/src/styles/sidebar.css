@@ -198,9 +198,9 @@
     forced-color-adjust: auto;
   }
   /* A name is cut with an ellipsis, along the line only (a tall script keeps its descenders); a count, a state, a tag and a picture
-     keep their width. The rule costs no specificity, so a class of the host's wins without an !important (a touch screen has no
-     tooltip: a host can let the name wrap). */
-  :where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-status, .fui-avatar, [data-slot="badge"])) {
+     keep their width, and an EditableText cuts its own text: its ring and its field reach past it. The rule costs no specificity, so
+     a class of the host's wins without an !important (a touch screen has no tooltip: a host can let the name wrap). */
+  :where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-badge, .fui-status, .fui-avatar, .fui-editable-text, [data-slot="badge"])) {
     min-width: 0;
     overflow-x: clip;
     text-overflow: ellipsis;
@@ -216,8 +216,8 @@
   .fui-sidebar-menu-button[data-size="lg"] {
     height: 3rem;
   }
-  /* A navigation row for fingers. Its border box is the 44 px target and its padding box the 40 px band that is painted, so the
-     focus ring, drawn inside, hugs the band. */
+  /* A navigation row for fingers. Its border box is the 44 px target, and its padding box the 40 px band that is painted: the corner
+     and the focus ring are those of the band. */
   .fui-sidebar-menu-button[data-size="touch"] {
     --fui-sidebar-inset: var(--fui-space-0-5);
     height: auto;
@@ -225,6 +225,7 @@
     padding-inline-start: calc(var(--fui-space-2) + var(--fui-sidebar-depth, 0) * 0.75rem);
     border: solid transparent;
     border-width: var(--fui-sidebar-inset) 0;
+    border-radius: var(--fui-radius-md) / calc(var(--fui-radius-md) + var(--fui-sidebar-inset));
     background-clip: padding-box;
     line-height: var(--fui-leading-sm);
   }
@@ -257,6 +258,7 @@
     height: 1.875rem;
   }
   .fui-sidebar-menu-sub-button[data-size="sm"] {
+    height: 1.75rem;
     font-size: var(--fui-text-xs);
   }
   .fui-sidebar-menu-skeleton {
@@ -287,16 +289,19 @@
     pointer-events: none;
     user-select: none;
   }
-  .fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, .fui-status, [data-slot="badge"]):not(:first-child) {
+  .fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"]):not(:first-child) {
     flex: none;
     margin-inline-start: auto;
   }
-  /* Beside the button the count floats over the row's end, on the line of the counts inside the other rows. */
+  /* Beside the button the count floats over the row's end, on the line of the counts inside the other rows. It is no taller than
+     they are: while the row loads, that is the shape it leaves. */
   .fui-sidebar-menu-item > .fui-sidebar-menu-badge {
     position: absolute;
     grid-area: 1 / 1 / 2 / 2;
     inset-block: 0;
     inset-inline-end: var(--fui-space-2);
+    block-size: fit-content;
+    margin-block: auto;
   }
   .fui-sidebar-menu-action,
   .fui-sidebar-group-action {
@@ -326,13 +331,13 @@
     height: 1rem;
   }
 
-  /* ---- where the pointer is, and where the person is ---- */
+  /* ---- where the pointer is, and where the person is: a tone, which leaves the band of a touch row as it is ---- */
   @media (hover: hover) and (pointer: fine) {
     .fui-sidebar-menu-button:hover,
     .fui-sidebar-menu-sub-button:hover,
     .fui-sidebar-menu-action:hover,
     .fui-sidebar-group-action:hover {
-      background: var(--sidebar-accent);
+      background-color: var(--sidebar-accent);
       color: var(--sidebar-accent-foreground);
     }
     .fui-sidebar-menu-action[data-show-on-hover] {
@@ -345,17 +350,17 @@
   }
   /* A row whose menu is open keeps the fill it opened under. */
   .fui-sidebar-menu-button[aria-haspopup][aria-expanded="true"]:not([data-active]) {
-    background: var(--sidebar-accent);
+    background-color: var(--sidebar-accent);
   }
   .fui-sidebar-menu-button:active,
   .fui-sidebar-menu-sub-button:active {
-    background: var(--fui-fill-hover);
+    background-color: var(--fui-fill-hover);
     transition: none;
   }
   /* The current row is a fill. The bar at its start is for a host that wants one, and for forced colours, where a fill is nothing. */
   .fui-sidebar-menu-button[data-active],
   .fui-sidebar-menu-sub-button[data-active] {
-    background: var(--fui-sidebar-active);
+    background-color: var(--fui-sidebar-active);
     color: var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground));
   }
   .fui-sidebar-menu-button[data-active] svg:first-child {
@@ -388,8 +393,16 @@
   .fui-sidebar-group-label:focus-visible {
     outline-offset: -2px;
   }
+  /* An outline follows the target, an inset shadow the band. The outline stays for forced colours, which drop the shadow. */
   .fui-sidebar-menu-button[data-size="touch"]:focus-visible {
+    outline-color: transparent;
     outline-offset: calc(-1 * (var(--fui-sidebar-inset) + 2px));
+    box-shadow: inset 0 0 0 2px var(--fui-focus);
+  }
+  /* What stands at the end of a bar reaches into the gutter, and a phone leaves it 2 px. */
+  .fui-workspace-header > .fui-sidebar-trigger:focus-visible,
+  .fui-sidebar-inset-header :focus-visible {
+    outline-offset: 0;
   }
 
   /* ---- fingers ---- */
@@ -505,6 +518,23 @@
     :is(.fui-sidebar-group-action, .fui-sidebar-menu-action, .fui-sidebar-menu-sub, .fui-sidebar-search, .fui-sidebar-input, .fui-sidebar-menu-item > .fui-sidebar-menu-badge) {
     display: none;
   }
+  /* The rows under it are not there, so the row that holds the current one says where the person is. */
+  .fui-sidebar[data-collapsible="icon"] .fui-sidebar-menu-item:has(> .fui-sidebar-menu-sub [data-active]) > .fui-sidebar-menu-button {
+    background-color: var(--fui-sidebar-active);
+  }
+  .fui-sidebar[data-collapsible="icon"] .fui-sidebar-menu-item:has(> .fui-sidebar-menu-sub [data-active]) > .fui-sidebar-menu-button svg:first-child {
+    color: var(--fui-sidebar-active-icon, var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground)));
+  }
+  @media (forced-colors: active) {
+    .fui-sidebar[data-collapsible="icon"] .fui-sidebar-menu-item:has(> .fui-sidebar-menu-sub [data-active]) > .fui-sidebar-menu-button::before {
+      content: "";
+      position: absolute;
+      inset-block: var(--fui-space-1-5);
+      inset-inline-start: 0;
+      width: var(--fui-bar);
+      background: Highlight;
+    }
+  }
 
   /* ---- the account at the foot ---- */
   .fui-sidebar-account-text,
@@ -556,7 +586,7 @@
     flex: none;
     align-items: center;
     gap: var(--fui-space-1);
-    min-block-size: calc(3.5rem + env(safe-area-inset-top, 0px));
+    min-block-size: calc(var(--fui-header-height) + 1px + env(safe-area-inset-top, 0px));
     padding-block-start: env(safe-area-inset-top, 0px);
     padding-inline: calc(var(--fui-page-padding) - (var(--fui-control-height-lg) - 1rem) / 2);
     border-block-end: 1px solid var(--fui-separator);

@@ -2,6 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+  Checkbox,
+  ChoiceGroup,
+  ChoiceOption,
   FieldGroup,
   FieldLegend,
   FieldSet,
@@ -11,6 +14,10 @@ import {
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
+  Radio,
+  RadioGroup,
+  Slider,
+  Switch,
   ThemeSwitcher,
   ToggleGroup,
   ToggleGroupItem,
@@ -84,6 +91,38 @@ test("file input shows its own label, never the browser's, and wires the descrip
   assert.match(html, /aria-label="Remove file"/);
   const bare = renderToStaticMarkup(<FileInput label="Choose a file" />);
   assert.doesNotMatch(bare, /fui-file-input-name|aria-describedby|Remove file/);
+});
+
+test("a field set that is off turns off every control in it, except what stands in its legend", () => {
+  const inside = (
+    <>
+      <Checkbox aria-label="copy" />
+      <NativeCheckbox aria-label="weekends" />
+      <RadioGroup aria-label="when">
+        <Radio aria-label="morning" value="morning" />
+      </RadioGroup>
+      <Slider aria-label="volume" />
+      <ChoiceGroup aria-label="answer">
+        <ChoiceOption value="a">Harbour</ChoiceOption>
+      </ChoiceGroup>
+    </>
+  );
+  /** The names of the controls that are off, in the order they are written. */
+  const off = (html: string) => [...html.matchAll(/<(?:span|input|div)[^>]*aria-label="(\w+)"[^>]*>/g)].filter(([tag]) => /\sdata-disabled=|\sdisabled=|aria-disabled="true"/.test(tag)).map(([, name]) => name);
+  const set = (props: { disabled?: boolean }, legend: string, children: React.ReactNode) => (
+    <FieldSet {...props}>
+      <FieldLegend>
+        <Switch aria-label={legend} />
+      </FieldLegend>
+      {children}
+    </FieldSet>
+  );
+  assert.deepEqual(new Set(off(renderToStaticMarkup(set({ disabled: true }, "reminders", inside)))), new Set(["copy", "weekends", "when", "morning", "volume", "answer"]));
+  assert.deepEqual(off(renderToStaticMarkup(set({}, "reminders", inside))), []);
+  // A set inside: off with the outer one, its legend too; off on its own, its legend stays.
+  const nested = (outer: boolean, inner: boolean) => new Set(off(renderToStaticMarkup(set({ disabled: outer }, "outer", set({ disabled: inner }, "inner", <Checkbox aria-label="copy" />)))));
+  assert.deepEqual(nested(true, false), new Set(["inner", "copy"]));
+  assert.deepEqual(nested(false, true), new Set(["copy"]));
 });
 
 test("field sets are real fieldsets and legends, and radios are native inputs a disabled fieldset covers", () => {
@@ -228,7 +267,7 @@ test("a toolbar's heights are in px, 44 for a finger, and tiers and reveals answ
 });
 
 test("the menu row label rule costs no specificity and skips a count, a state, a tag and a picture", () => {
-  const label = `:where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-status, .fui-avatar, [data-slot="badge"]))`;
+  const label = `:where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-badge, .fui-status, .fui-avatar, .fui-editable-text, [data-slot="badge"]))`;
   assert.equal(declared(styles, label)["text-overflow"], "ellipsis");
 });
 

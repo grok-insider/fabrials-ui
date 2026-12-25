@@ -123,6 +123,27 @@ test("avatarInitials and avatarTint give the same answer on the server and in th
   for (const text of ["", "A", "ZZ", "é", "山田"]) assert.ok([1, 2, 3, 4, 5].includes(avatarTint(text)));
 });
 
+test("a segmenter is made for the first name that is cut, not when the library is loaded", async () => {
+  const { Segmenter } = Intl;
+  let made = 0;
+  Intl.Segmenter = new Proxy(Segmenter, {
+    construct(target, args) {
+      made += 1;
+      return Reflect.construct(target, args) as object;
+    },
+  });
+  try {
+    // The query makes Bun load it again: this file already holds it.
+    const again = "../../packages/ui/src/avatar-initials.ts?again";
+    const fresh = (await import(again)) as { avatarInitials: typeof avatarInitials };
+    assert.notEqual(fresh.avatarInitials, avatarInitials);
+    assert.equal(made, 0);
+    assert.equal(fresh.avatarInitials("👩‍🚀 Ruiz"), "👩‍🚀R");
+  } finally {
+    Intl.Segmenter = Segmenter;
+  }
+});
+
 test("the date helpers are local calendar days", () => {
   assert.equal(toISODate(new Date(2026, 0, 5)), "2026-01-05");
   assert.equal(toISODate(parseISODate("2026-11-10")!), "2026-11-10");
@@ -211,15 +232,13 @@ test("the chat helpers are plain functions, still exported from where they were"
   assert.equal(chat.codeFilename(undefined), "snippet.txt");
   assert.equal(chat.codeFilename("python", "main"), "main.py");
   assert.deepEqual(["image/png", "video/webm", "audio/ogg", "text/csv", "application/pdf", "font/woff2", undefined].map(chat.attachmentCategory), ["image", "video", "audio", "document", "document", "unknown", "unknown"]);
-  const [citations, agent, codeBlock, attachments] = await Promise.all([
+  const [citations, codeBlock, attachments] = await Promise.all([
     import("../../packages/ai-ui/src/citations"),
-    import("../../packages/ai-ui/src/agent"),
     import("../../packages/ai-ui/src/code-block"),
     import("../../packages/ai-ui/src/attachments"),
   ]);
   assert.equal(citations.hostnameFromUrl, chat.hostnameFromUrl);
   assert.equal(citations.sourcePath, chat.sourcePath);
-  assert.equal(agent.formatTokens, chat.formatTokens);
   assert.equal(codeBlock.codeFilename, chat.codeFilename);
   assert.equal(attachments.attachmentCategory, chat.attachmentCategory);
   for (const name of ["hostnameFromUrl", "sourcePath", "formatTokens", "codeFilename", "attachmentCategory"] as const)
@@ -243,12 +262,12 @@ test("the hook-free components render from modules without the directive", () =>
   assert.match(card, /^<section data-slot="card" data-interactive="true" class="fui-card" aria-label="Usage">/);
   assert.match(card, /<h3 data-slot="card-title" class="fui-card-title">Usage<\/h3>/);
   const alert = renderToStaticMarkup(
-    <Alert variant="destructive">
+    <Alert tone="danger">
       <AlertTitle>Sync failed</AlertTitle>
       <AlertDescription>Try again.</AlertDescription>
     </Alert>,
   );
-  assert.match(alert, /^<div role="alert" data-slot="alert" data-variant="destructive" class="fui-alert">/);
+  assert.match(alert, /^<div role="alert" data-slot="alert" data-variant="destructive" data-tone="danger" class="fui-alert">/);
   assert.match(renderToStaticMarkup(<Alert>Saved</Alert>), /role="status"/);
   assert.equal(renderToStaticMarkup(<Separator orientation="vertical" />), '<hr data-orientation="vertical" aria-orientation="vertical" class="fui-separator"/>');
   assert.equal(renderToStaticMarkup(<Skeleton className="w" />), '<div aria-hidden="true" class="fui-skeleton w"></div>');

@@ -2,9 +2,10 @@
 
 // The ways of using what 0.12 added to the overlays and the media: the new parts of the combobox, the close key of a
 // popover, a viewer wired for a whole page, and a gallery. Packages only, synthetic data, nothing running by itself.
-import { useState } from "react";
+import { CircleAlert } from "lucide-react";
 import {
   Button,
+  Checkbox,
   Combobox,
   ComboboxChip,
   ComboboxChips,
@@ -23,10 +24,12 @@ import {
   HoverCardTrigger,
   ImageViewerGroup,
   ImageViewerProvider,
+  Label,
   MediaGrid,
   Popover,
   PopoverClose,
   PopoverContent,
+  PopoverDescription,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
@@ -41,102 +44,119 @@ const background = {
   gap: "var(--fui-space-3)",
   inlineSize: "min(100%, 28rem)",
 } as const;
-const muted = { margin: 0, color: "var(--muted-foreground)" } as const;
 
 /* ---------------------------------------------------------------- popover */
-
-function RangePopover() {
-  const [range, setRange] = useState("7 days");
-  return (
-    <Popover>
-      <PopoverTrigger render={<Button variant="outline" />}>Range: {range}</PopoverTrigger>
-      <PopoverContent>
-        <PopoverHeader>
-          <PopoverTitle>Range</PopoverTitle>
-        </PopoverHeader>
-        <div
-          style={{
-            ...background,
-            gap: "var(--fui-space-1)",
-            paddingBlockEnd: "var(--fui-space-2)",
-          }}
-        >
-          {["24 hours", "7 days", "30 days"].map((one) => (
-            <Button key={one} onClick={() => setRange(one)} size="sm" variant={one === range ? "secondary" : "ghost"}>
-              {one}
-            </Button>
-          ))}
-        </div>
-        <PopoverClose />
-      </PopoverContent>
-    </Popover>
-  );
-}
 
 export const popoverExamples: ExampleSet = {
   examples: [
     {
-      id: "close",
-      title: "A panel with its own close key",
+      id: "status",
+      title: "A status behind an icon",
       description:
-        "`PopoverClose` is the corner key a dialog has: a ghost X named Close, which stays in the corner while the popover scrolls. Put it last in `PopoverContent`, so focus lands on the content first, and a `PopoverHeader` leaves it room.",
+        "In a header or a toolbar, a state that takes a sentence and one thing to do about it. The button has the whole status as its name, because a screen reader sees no icon, and the icon has the ink of the state.",
       code: `<Popover>
-  <PopoverTrigger render={<Button variant="outline" />}>Range: {range}</PopoverTrigger>
-  <PopoverContent>
+  <PopoverTrigger
+    aria-label="Permissions: some actions are not available"
+    render={<Button variant="ghost" size="icon" />}
+  >
+    <CircleAlert aria-hidden style={{ color: "var(--fui-warning-ink)" }} />
+  </PopoverTrigger>
+  <PopoverContent align="start">
     <PopoverHeader>
-      <PopoverTitle>Range</PopoverTitle>
+      <PopoverTitle>Permissions</PopoverTitle>
+      <PopoverDescription>Some actions are not available on this account.</PopoverDescription>
     </PopoverHeader>
-    {choices.map((one) => (
-      <Button key={one} size="sm" onClick={() => setRange(one)}>
-        {one}
-      </Button>
-    ))}
-    <PopoverClose />
+    <Button variant="outline" size="sm">Ask for access</Button>
   </PopoverContent>
 </Popover>`,
-      render: () => <RangePopover />,
-      align: "start",
+      render: () => (
+        <Popover>
+          <PopoverTrigger aria-label="Permissions: some actions are not available" render={<Button variant="ghost" size="icon" />}>
+            <CircleAlert aria-hidden style={{ color: "var(--fui-warning-ink)" }} />
+          </PopoverTrigger>
+          <PopoverContent align="start">
+            <PopoverHeader>
+              <PopoverTitle>Permissions</PopoverTitle>
+              <PopoverDescription>Some actions are not available on this account.</PopoverDescription>
+            </PopoverHeader>
+            <Button variant="outline" size="sm">
+              Ask for access
+            </Button>
+          </PopoverContent>
+        </Popover>
+      ),
     },
     {
-      id: "room",
-      title: "Never taller than the room it has",
+      id: "close",
+      title: "A panel with an X",
       description:
-        "A popover is never taller than the space Base UI measured for it (`max-block-size: var(--available-height)`) and scrolls inside. Before, a tall one ran off a short window. Here the list is long enough to scroll.",
+        "For a panel that stays open while a person tries what is in it. `PopoverClose` is the X of a dialog and stays in the corner while the panel scrolls. Put it last in `PopoverContent`, so that the focus lands on the content first. A `PopoverHeader` leaves it room.",
       code: `<Popover>
-  <PopoverTrigger render={<Button variant="outline" />}>Long list</PopoverTrigger>
-  <PopoverContent>
+  <PopoverTrigger render={<Button variant="outline" />}>Columns</PopoverTrigger>
+  <PopoverContent align="start">
     <PopoverHeader>
-      <PopoverTitle>Workspaces</PopoverTitle>
+      <PopoverTitle>Columns</PopoverTitle>
     </PopoverHeader>
-    …twelve rows…
+    {columns.map((column) => (
+      <Label key={column} className="fui-choice">
+        <Checkbox defaultChecked /> {column}
+      </Label>
+    ))}
     <PopoverClose />
   </PopoverContent>
 </Popover>`,
       render: () => (
         <Popover>
-          <PopoverTrigger render={<Button variant="outline" />}>A long panel</PopoverTrigger>
-          <PopoverContent>
+          <PopoverTrigger render={<Button variant="outline" />}>Columns</PopoverTrigger>
+          <PopoverContent align="start">
             <PopoverHeader>
-              <PopoverTitle>Workspaces</PopoverTitle>
+              <PopoverTitle>Columns</PopoverTitle>
             </PopoverHeader>
-            <div
-              style={{
-                display: "grid",
-                gap: "var(--fui-space-2)",
-                paddingBlockEnd: "var(--fui-space-3)",
-              }}
-            >
-              {Array.from({ length: 12 }, (_, index) => (
-                <p key={index} style={muted}>
-                  Workspace {index + 1} · three keys
-                </p>
-              ))}
-            </div>
+            {["Owner", "Size", "Last change"].map((column) => (
+              <Label className="fui-choice" key={column}>
+                <Checkbox defaultChecked /> {column}
+              </Label>
+            ))}
             <PopoverClose />
           </PopoverContent>
         </Popover>
       ),
-      align: "start",
+    },
+    {
+      id: "room",
+      title: "Never taller than the room it has",
+      description:
+        "A panel has the room there is between its button and the edge of the window, and scrolls inside it. This one has twelve rows: make the window short to see it.",
+      code: `<Popover>
+  <PopoverTrigger render={<Button variant="outline" />}>Folders</PopoverTrigger>
+  <PopoverContent align="start">
+    <PopoverHeader>
+      <PopoverTitle>Folders to keep in step</PopoverTitle>
+    </PopoverHeader>
+    {folders.map((folder) => (
+      <Label key={folder} className="fui-choice">
+        <Checkbox /> {folder}
+      </Label>
+    ))}
+    <PopoverClose />
+  </PopoverContent>
+</Popover>`,
+      render: () => (
+        <Popover>
+          <PopoverTrigger render={<Button variant="outline" />}>Folders</PopoverTrigger>
+          <PopoverContent align="start">
+            <PopoverHeader>
+              <PopoverTitle>Folders to keep in step</PopoverTitle>
+            </PopoverHeader>
+            {["Inbox", "Starred", "Receipts", "Travel", "House", "School", "Harbour", "Suppliers", "Insurance", "Taxes", "Recipes", "Archive"].map((folder) => (
+              <Label className="fui-choice" key={folder}>
+                <Checkbox defaultChecked={folder === "Inbox"} /> {folder}
+              </Label>
+            ))}
+            <PopoverClose />
+          </PopoverContent>
+        </Popover>
+      ),
     },
   ],
 };
@@ -147,24 +167,27 @@ export const hoverCardExamples: ExampleSet = {
   examples: [
     {
       id: "preview",
-      title: "A preview, reachable from the keyboard",
+      title: "What is behind a link",
       description:
-        "A hover card opens on hover and on focus. Its content scrolls inside the room measured for it, so a long preview in a short window stays on the screen instead of running off it.",
+        "`HoverCardTrigger` is the link itself: it opens the card on hover and on keyboard focus, and it still leads to its page. The focus stays on it, so the card holds nothing that the page does not. A short text with nothing to press in it is also what a screen reader says after the link.",
       code: `<HoverCard>
-  <HoverCardTrigger render={<Button variant="outline" />}>North workspace</HoverCardTrigger>
-  <HoverCardContent>
-    <p>Nine keys, last synced at 11:42.</p>
+  <HoverCardTrigger className="fui-link" href="/workspaces/north">North workspace</HoverCardTrigger>
+  <HoverCardContent align="start">
+    <strong>North workspace</strong>
+    <span className="fui-description">Three people and nine keys. Last used on 18 December.</span>
   </HoverCardContent>
 </HoverCard>`,
       render: () => (
         <HoverCard>
-          <HoverCardTrigger render={<Button variant="outline" />}>North workspace</HoverCardTrigger>
-          <HoverCardContent>
-            <p style={muted}>Nine keys, last synced at 11:42. Synthetic data.</p>
+          <HoverCardTrigger className="fui-link" href="#north">
+            North workspace
+          </HoverCardTrigger>
+          <HoverCardContent align="start">
+            <strong>North workspace</strong>
+            <span className="fui-description">Three people and nine keys. Last used on 18 December.</span>
           </HoverCardContent>
         </HoverCard>
       ),
-      align: "start",
     },
   ],
 };

@@ -17,8 +17,8 @@ test("timeline, suggestion card, the skip link and the bars use logical properti
     [".fui-bulk-actions", { padding: "var(--fui-space-2)", "padding-inline-start": "var(--fui-space-4)" }],
     [".fui-side-panel-header", { padding: "var(--fui-space-2)", "padding-inline-start": "var(--fui-space-4)" }],
     [".fui-viewer-bar", { padding: "var(--fui-space-1) var(--fui-space-2)", "padding-inline-start": "var(--fui-space-4)" }],
-    ['.fui-carousel-previous[data-orientation="horizontal"]', { "inset-inline-start": "-3rem" }],
-    ['.fui-carousel-next[data-orientation="horizontal"]', { "inset-inline-end": "-3rem" }],
+    ['.fui-carousel-previous[data-orientation="horizontal"]', { "grid-column": "1", "margin-inline-end": "var(--fui-space-2)" }],
+    ['.fui-carousel-next[data-orientation="horizontal"]', { "grid-column": "3", "margin-inline-start": "var(--fui-space-2)" }],
   ];
   for (const [selector, wanted] of logical) {
     const own = styleRules(styles).filter(({ at, selectors }) => !at.length && selectors.includes(selector)).flatMap((rule) => rule.declarations);

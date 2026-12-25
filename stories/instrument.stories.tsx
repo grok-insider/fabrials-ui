@@ -367,7 +367,9 @@ function Motion() {
           <Checkbox defaultChecked /> Synchronize history
         </label>
         <Spinner label="Reading INBOX" />
-        <Button loading>Saving</Button>
+        <Button loading loadingLabel="Saving">
+          Save
+        </Button>
       </div>
     </section>
   );
@@ -385,7 +387,7 @@ function Pieces() {
             <CardHeader>
               <CardTitle>Plate</CardTitle>
             </CardHeader>
-            <CardContent>A plate with a hairline; the marks sit on its corners, like registration marks round a print.</CardContent>
+            <CardContent>The marks sit on the corners of a plate, like registration marks round a print.</CardContent>
             <CardCaption>
               <span>Fig. 2. Caption strip.</span>
               <span>Reading</span>
@@ -405,20 +407,6 @@ function Pieces() {
         <GridGuides />
         <h2 id="ins-p3">GridGuides</h2>
         <p>The layout grid drawn behind a hero. Hidden under 768 px.</p>
-      </section>
-      <section aria-labelledby="ins-p4">
-        <h2 id="ins-p4">Series in dither</h2>
-        <SeriesChart
-          texture="dither"
-          data={daily.slice(0, 7)}
-          xKey="day"
-          series={[
-            { key: "bulk", label: "Bulk" },
-            { key: "personal", label: "Personal" },
-          ]}
-          caption="Mail per day, grouped bars"
-          height={200}
-        />
       </section>
     </div>
   );

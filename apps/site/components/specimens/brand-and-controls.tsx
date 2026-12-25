@@ -343,11 +343,11 @@ export const brandAndControlsSpecimens: Record<string, () => ReactNode> = {
   ),
 
   calendar: () => (
-    <div className="grid w-full max-w-[13.5rem] gap-1 rounded-lg bg-card px-2.5 py-2 font-mono text-[9px]">
-      <div className="flex items-center justify-between text-[10px] text-foreground">
-        <ChevronLeft size={11} className="text-muted-foreground" />
-        <span className="font-sans font-medium">Nov 2026</span>
-        <ChevronRight size={11} className="text-muted-foreground" />
+    <div className="grid w-full max-w-[13.5rem] gap-1 rounded-lg bg-card px-2.5 py-2 text-[9px]">
+      <div className="flex items-center gap-1.5 ps-1 text-[10px] text-foreground">
+        <span className="me-auto font-semibold">November 2026</span>
+        <ChevronLeft size={11} />
+        <ChevronRight size={11} />
       </div>
       <div className="grid grid-cols-7 text-center text-[8px] text-muted-foreground">
         {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
@@ -359,11 +359,11 @@ export const brandAndControlsSpecimens: Record<string, () => ReactNode> = {
           <span
             key={day}
             className={`relative mx-auto inline-flex size-4 items-center justify-center rounded-xs ${
-              day === 14 ? "bg-brand font-semibold text-brand-foreground" : "text-foreground"
+              day === 14 ? "bg-brand text-brand-foreground" : "text-foreground"
             }`}
           >
             {day}
-            {day === 10 && <span className="absolute bottom-0 size-1 rounded-full bg-brand-ink" />}
+            {day === 10 && <span className="absolute -bottom-0.5 size-0.5 rounded-full bg-foreground" />}
           </span>
         ))}
       </div>
@@ -373,23 +373,17 @@ export const brandAndControlsSpecimens: Record<string, () => ReactNode> = {
   "date-picker": () => (
     <div className="grid w-full max-w-[13.5rem] gap-1 text-left">
       <div className="flex items-center justify-between rounded-md bg-card px-2.5 py-1.5 text-[11px] text-foreground">
-        <span className="flex items-center gap-1.5">
-          <CalendarIcon size={12} className="text-brand-ink" />
-          <span className="font-medium tabular-nums">Nov 14, 2026</span>
-        </span>
-        <ChevronDown size={11} className="text-muted-foreground" />
+        <span className="tabular-nums">Nov 14, 2026</span>
+        <CalendarIcon size={12} className="text-muted-foreground" />
       </div>
-      <div className="grid gap-1 rounded-md border border-border bg-popover p-1.5 font-mono text-[9px] shadow-sm">
-        <div className="flex items-center justify-between text-muted-foreground">
-          <span>Nov 2026</span>
-          <span>Mo–Su</span>
-        </div>
+      <div className="grid gap-1 rounded-md border border-border bg-popover p-1.5 text-[9px]">
+        <span className="ps-1 font-semibold">November 2026</span>
         <div className="grid grid-cols-7 gap-0.5 text-center tabular-nums">
           {[11, 12, 13, 14, 15, 16, 17].map((day) => (
             <span
               key={day}
               className={`rounded-xs py-0.5 ${
-                day === 14 ? "bg-brand font-semibold text-brand-foreground" : "text-foreground"
+                day === 14 ? "bg-brand text-brand-foreground" : "text-foreground"
               }`}
             >
               {day}

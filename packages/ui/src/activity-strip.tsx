@@ -46,7 +46,8 @@ export function ActivityStrip({
   className,
   ...props
 }: ActivityStripProps) {
-  const top = max ?? Math.max(0, ...cells.map((cell) => cell.value));
+  // A value that is missing leaves its own cell empty, and not all of them.
+  const top = max ?? Math.max(0, ...cells.map((cell) => cell.value || 0));
   return (
     <figure data-slot="activity-strip" data-size={canonicalSize(size, "md") ?? "md"} className={classes("fui-activity-strip", className)} {...props}>
       <div className="fui-activity-cells" aria-hidden style={{ "--fui-activity-count": cells.length } as CSSProperties}>
