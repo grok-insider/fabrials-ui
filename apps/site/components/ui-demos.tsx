@@ -1222,6 +1222,7 @@ const previewWidths: Record<string, FrameWidth> = {
   "step-controls": "wide",
   "clip-button": "form",
   "recorder-panel": "form",
+  "live-pill": "form",
   "overlay-tokens": "wide",
   "zoom-pan": "wide",
   "drop-overlay": "wide",

@@ -23,8 +23,21 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 
 ### New: the pieces of a voice
 
+- **`LivePill`** says what a voice is doing over the page it was called from: `state` (`"listening"`, `"working"`, `"done"`, `"failed"`), `label` (the state in words), `text` (all of it so far, each time it changes), `level` (a number or a `Signal`) and `action`, one key at its end. It keeps one height, opens as the words come and draws no frame at rest. Where it sits, the key that opens it, Escape and the focus are yours:
+
+  ```tsx
+  <LivePill
+    state="listening"
+    label="Listening"
+    level={recorder.level}
+    text={soFar}
+    style={{ position: "fixed", insetInline: "1.5rem", insetBlockEnd: "1.5rem", marginInline: "auto", inlineSize: "fit-content" }}
+  />
+  ```
+
 - **`LiveText`** is only the words: `text`, whole, each time it changes, and `done`. A word on screen keeps its place and never fades again; what is new comes in, word by word, or character by character where words have no spaces. It wraps, orders and copies as plain text. It is not a live region, or a screen reader would hear every correction: announce the final text where it lands (`useAnnounce`).
 - **`SignalMeter`** is only the bars: `state` (`"idle"`, `"listening"`, `"working"`, `"failed"`) and `level`. It is decorative: the words beside it say the state.
+- The types are `Signal`, `LivePillProps`, `LiveTextProps` and `SignalMeterProps`.
 
 ### Styles
 

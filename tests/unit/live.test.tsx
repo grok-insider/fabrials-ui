@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { LiveText, SignalMeter, createSignal } from "../../packages/ui/src/index";
+import { IconButton, LivePill, LiveText, SignalMeter, createSignal } from "../../packages/ui/src/index";
 import { LIVE_FADE_MS, LIVE_HOLD_MS, liveTokens, matchWords, sharedStart, wholeScript, writeScript, type LiveScript } from "../../packages/ui/src/live-text-logic";
 import { followLevel, soundLevel } from "../../packages/ui/src/recorder-logic";
 import { voiceBars } from "../../packages/ui/src/signal";
+import { SPRING_FRAME_MS, springAt, springFrames, springTo } from "../../packages/ui/src/spring";
 import { declared, family, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
@@ -281,7 +282,32 @@ test("the words are plain inline text: nothing isolates them, and the fade is th
   assert.equal(renderToStaticMarkup(<LiveText text="" />), '<span data-slot="live-text"></span>');
 });
 
-// ---------------------------------------------------------------- the bars
+// ---------------------------------------------------------------- the spring
+
+test("the spring goes to its target without passing it and stops there", () => {
+  for (const [from, to] of [[48, 344], [344, 48]] as const) {
+    const frames = springFrames({ from, to, velocity: 0 });
+    assert.equal(frames[0], from);
+    assert.equal(frames.at(-1), to);
+    for (let at = 1; at < frames.length; at += 1) assert.ok((frames[at]! - frames[at - 1]!) * Math.sign(to - from) >= 0, `it turns back at ${at}`);
+    const ms = frames.length * SPRING_FRAME_MS;
+    assert.ok(ms > 200 && ms < 420, `${ms} ms`);
+  }
+});
+
+test("a new target takes the speed the last one had, unless it would carry it past", () => {
+  const first = { from: 48, to: 300, velocity: 0 };
+  const mid = springAt(first, 60);
+  const next = springTo(first, 60, 400);
+  assert.deepEqual([next.from, next.to, next.velocity], [mid.value, 400, mid.velocity]);
+  assert.ok(springFrames(next).every((width) => width <= 400));
+  // A target behind it: it slows down and comes back, without a jump. One a hair ahead of it: it does not go over.
+  const back = springFrames(springTo(first, 60, 100));
+  assert.ok(back[1]! > back[0]! && back.every((width) => width >= 100));
+  assert.ok(springFrames(springTo(first, 60, mid.value + 2)).every((width) => width <= mid.value + 2));
+});
+
+// ---------------------------------------------------------------- the bars and the pill
 
 test("the meter: five bars that say nothing, still for a number and left to the voice for a signal", () => {
   const html = renderToStaticMarkup(<SignalMeter className="mine" level={0.6} state="listening" />);
@@ -310,4 +336,54 @@ test("the meter moves only by its scale: a voice, a wave, a line that is cut, an
   assert.equal(declared(styles, '.fui-signal-meter[data-state="listening"] > i', "(prefers-reduced-motion: reduce)")["--fui-signal"], "0.35");
   assert.equal(declared(styles, ".fui-signal-meter > i", forced).background, "CanvasText");
   assert.equal(declared(styles, '.fui-signal-meter[data-state="listening"] > i', forced).background, "Highlight");
+});
+
+test("the pill: one sign for each state, the state in words, and nothing in it to focus", () => {
+  const pill = (props: Partial<Parameters<typeof LivePill>[0]> = {}) => renderToStaticMarkup(<LivePill label="Listening" state="listening" {...props} />);
+  const line = (html: string) => html.match(/fui-live-pill-line"[^>]*>(.*?)<\/span><\/span>(?=<span class="fui-(?:live-pill-action|sr-only))/)![1]!;
+  const listening = pill({ level: 1, text: "Move the review" });
+  assert.match(listening, /^<div data-slot="live-pill" class="fui-live-pill" data-state="listening">/);
+  // While a view loads there is no voice in it, so no light.
+  assert.match(listening, /<span aria-hidden="true" class="fui-live-pill-light" data-skeleton="hide" style="opacity:1"><\/span>/);
+  assert.match(pill(), /class="fui-live-pill-light"[^>]*style="opacity:0\.3"/);
+  assert.match(listening, /data-slot="signal-meter"[^>]*data-state="listening"/);
+  assert.match(line(listening), /Move the review/);
+  assert.doesNotMatch(listening, /fui-working-light|<button|tabindex/);
+  // Nothing heard yet: the bars alone.
+  assert.match(pill(), /class="fui-live-pill-line" data-empty=""/);
+
+  const working = pill({ label: "Transcribing", state: "working" });
+  assert.match(working, /fui-working-light/);
+  assert.match(line(working), /<span aria-hidden="true">Transcribing<\/span>/);
+  assert.doesNotMatch(working, /fui-live-pill-light"/);
+  assert.match(line(pill({ label: "Transcribing", state: "working", text: "Move the review" })), /Move the review/);
+  const failed = pill({ label: "The microphone is blocked", state: "failed", text: "Move" });
+  assert.match(failed, /fui-working-light"[^>]*data-state="failed"|data-state="failed"[^>]*fui-working-light"/);
+  assert.match(line(failed), /The microphone is blocked/);
+  const done = pill({ label: "Done", state: "done", text: "Move the review." });
+  assert.match(done, /data-slot="signal-meter"[^>]*data-state="idle"/);
+  assert.doesNotMatch(done, /light/);
+
+  // The region comes empty and is filled once it is on the page, or its first words would not be read.
+  assert.match(listening, /<span class="fui-sr-only" role="status"><\/span><\/div>$/);
+  const placed = pill({ action: <IconButton label="Stop">x</IconButton>, className: "mine", id: "voice", style: { insetBlockEnd: 16 } });
+  assert.match(placed, /id="voice"/);
+  assert.match(placed, /style="inset-block-end:16px"/);
+  assert.match(placed, /class="fui-live-pill mine"/);
+  assert.match(placed, /<span class="fui-live-pill-action"><button/);
+});
+
+test("the pill keeps one height, floats, and gives its key the round end", () => {
+  const plate = declared(styles, ".fui-live-pill");
+  assert.deepEqual([plate["block-size"], plate["border-radius"], plate.background], ["2.375rem", "var(--fui-radius-full)", "var(--fui-overlay-surface)"]);
+  assert.match(plate["box-shadow"]!, /^inset 0 0 0 1px var\(--fui-overlay-border\), var\(--fui-overlay-shadow\)$/);
+  assert.deepEqual([plate["font-size"], plate["font-weight"]], ["var(--fui-text-sm)", "var(--fui-weight-medium)"]);
+  assert.equal(declared(styles, ".fui-live-pill-words")["max-inline-size"], "18.5rem");
+  const key = declared(styles, ".fui-live-pill-action > .fui-button");
+  assert.deepEqual([key["min-inline-size"], key["min-block-size"], key["border-radius"]], ["2rem", "2rem", "var(--fui-radius-full)"]);
+  // From inside its hairline: 30 px and 7 on each side are 44.
+  assert.equal(declared(styles, ".fui-live-pill-action > .fui-button::after", "(pointer: coarse)").inset, "-0.4375rem");
+  assert.equal(declared(styles, ".fui-live-pill", forced).outline, "1px solid CanvasText");
+  assert.equal(declared(styles, ".fui-live-pill-light", forced).display, "none");
+  assert.equal(declared(styles, ".fui-live-pill:dir(rtl)")["--fui-live-way"], "to left");
 });

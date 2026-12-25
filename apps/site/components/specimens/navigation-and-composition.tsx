@@ -31,6 +31,7 @@ import {
   ButtonGroup,
   Kbd,
   KbdGroup,
+  LivePill,
   ShimmerText,
   Spinner,
   StatusDot,
@@ -457,6 +458,8 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
       </div>
     </div>
   ),
+
+  "live-pill": () => <LivePill label="Listening" level={0.7} state="listening" text="Move the review" />,
 
   speech: () => (
     <div className="flex w-full max-w-[14rem] items-center justify-between gap-2 rounded-lg bg-card px-2.5 py-2">

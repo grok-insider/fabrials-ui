@@ -59,6 +59,7 @@ import {
   revealCardExamples,
   stepControlsExamples,
 } from "./answers";
+import { livePillExamples } from "./live";
 import { clipButtonExamples, recorderPanelExamples } from "./sound";
 import {
   comboboxExamples,
@@ -146,6 +147,7 @@ export const exampleSets: Record<string, ExampleSet> = {
   "step-controls": stepControlsExamples,
   "clip-button": clipButtonExamples,
   "recorder-panel": recorderPanelExamples,
+  "live-pill": livePillExamples,
   popover: popoverExamples,
   "hover-card": hoverCardExamples,
   combobox: comboboxExamples,

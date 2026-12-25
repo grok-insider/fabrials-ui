@@ -1,4 +1,4 @@
-/* ClipButton, SpeedToggle, ClipNote, RecorderPanel, SignalMeter and LiveText. */
+/* ClipButton, SpeedToggle, ClipNote, RecorderPanel, SignalMeter, LiveText and LivePill. */
 @layer components {
   /* Sound */
   /* A clip's button keeps its words on one side of its glyph and never squeezes the glyph. */
@@ -200,12 +200,120 @@
   .fui-signal-meter[data-state="failed"] > :nth-child(3) {
     visibility: hidden;
   }
+  /* LivePill: the one round surface, because it is on screen only while a voice is. */
+  .fui-live-pill {
+    --fui-light-inset: 0px;
+    --fui-live-way: to right;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    block-size: 2.375rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--fui-radius-full);
+    background: var(--fui-overlay-surface);
+    box-shadow:
+      inset 0 0 0 1px var(--fui-overlay-border),
+      var(--fui-overlay-shadow);
+    color: var(--popover-foreground);
+    font-family: var(--fui-font-sans);
+    font-size: var(--fui-text-sm);
+    font-weight: var(--fui-weight-medium);
+    line-height: 1.4375rem;
+  }
+  .fui-live-pill:dir(rtl) {
+    --fui-live-way: to left;
+  }
+  /* The line stands at the end of its room, so what does not fit leaves by the start, under a short mask. The column needs
+     nothing and takes what its words are long, so a pill set to fit-content between two margins stays between them. */
+  .fui-live-pill-words {
+    display: grid;
+    grid-template-columns: minmax(0, max-content);
+    min-inline-size: 0;
+    max-inline-size: 18.5rem;
+    overflow: hidden;
+  }
+  .fui-live-pill-words[data-overflowing] {
+    mask-image: linear-gradient(var(--fui-live-way), transparent 0.25rem, var(--foreground) 1.625rem);
+  }
+  .fui-live-pill-line {
+    justify-self: end;
+    padding-inline: 0.625rem 0.25rem;
+    white-space: nowrap;
+  }
+  .fui-live-pill-line[data-empty] {
+    padding: 0;
+  }
+  /* The light of a voice: the rim near the newest words, at its hottest where they come in, and a faint wash inside the plate. It
+     widens with the pill, and in an empty one that place is the middle. */
+  .fui-live-pill-light,
+  .fui-live-pill-light::before,
+  .fui-live-pill-light::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .fui-live-pill-light {
+    z-index: -1;
+    opacity: 0.58;
+  }
+  .fui-live-pill-light::before {
+    content: "";
+    padding: 1px;
+    background: linear-gradient(
+      var(--fui-live-way),
+      transparent calc(40% - 3.375rem),
+      color-mix(in oklab, var(--fui-light-3) 50%, transparent) calc(70% - 2.4375rem),
+      var(--fui-light-1) calc(88% - 1.875rem),
+      var(--fui-light-2) calc(100% - 1.5rem),
+      var(--fui-light-1)
+    );
+    mask:
+      linear-gradient(var(--foreground) 0 0) content-box exclude,
+      linear-gradient(var(--foreground) 0 0);
+  }
+  .fui-live-pill-light::after {
+    content: "";
+    box-shadow: inset 0 0 0.5rem color-mix(in oklab, var(--fui-light-1) 55%, transparent);
+    mask-image: linear-gradient(var(--fui-live-way), transparent calc(40% - 3.375rem), var(--foreground) calc(100% - 1.5rem));
+  }
+  /* A light that works spends on each side of the pill the time its length asks for. */
+  .fui-live-pill > .fui-working-light::before {
+    animation-timing-function: linear(0, 0.125 20.5%, 0.375 29.5%, 0.625 70.5%, 0.875 79.5%, 1);
+  }
+  /* A key at the end is round because it sits in the round end of the plate. It is 32 px under a finger too, where only its target grows. */
+  .fui-live-pill-action {
+    display: inline-flex;
+    flex: none;
+    margin-inline: 0.125rem -0.6875rem;
+  }
+  .fui-live-pill-action > .fui-button {
+    min-inline-size: 2rem;
+    min-block-size: 2rem;
+    border-radius: var(--fui-radius-full);
+  }
+  @media (pointer: coarse) {
+    .fui-live-pill-action > .fui-button::after {
+      content: "";
+      position: absolute;
+      inset: -0.4375rem;
+    }
+  }
   @media (forced-colors: active) {
+    .fui-live-pill {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
     .fui-signal-meter > i {
       background: CanvasText;
     }
     .fui-signal-meter[data-state="listening"] > i {
       background: Highlight;
+    }
+    .fui-live-pill-light {
+      display: none;
     }
   }
   /* Still, a live meter shows the middle of what it does. */

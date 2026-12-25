@@ -130,10 +130,11 @@ const gradients = styleRules(everywhere).flatMap(({ selectors, declarations }) =
   const paint = declarations.filter(([property]) => !property.startsWith("mask")).map(([, value]) => value).join("; ");
   return paint.includes("gradient(") ? selectors.map((selector) => ({ selector, paint })) : [];
 });
-// What a gradient is allowed to draw, and it is never a surface: the light of something at work, cells and dashes, a chevron, a
-// field's bone while it loads and a night sky.
+// What a gradient is allowed to draw, and it is never a surface: the light of something at work or of a voice, cells and dashes, a
+// chevron, a field's bone while it loads and a night sky.
 const drawings = [
   /^\.fui-working-light::before$/,
+  /^\.fui-live-pill-light::before$/,
   /^\.fui-progress-(indicator\[data-indeterminate\]|ring-light|part\[data-state)/,
   /^\.fui-spinner$/,
   /^\.fui-generation-/,
@@ -150,16 +151,16 @@ test("flat: no surface, key or field is painted with a gradient, a gloss or an i
   }
   // At rest nothing on the page casts a shadow: these two names are kept for hosts, and are nothing.
   for (const token of ["--fui-shadow-xs", "--fui-shadow-sm"]) assert.equal(root[token], "0 0 transparent");
-  // A shadow inside a box is a line of 0 to 2 px (an edge, a focus, a current column), never a depth.
+  // A shadow inside a box is a line of 0 to 2 px (an edge, a focus, a current column), never a depth. The wash of a voice's light is light.
   for (const { selectors, declarations } of styleRules(everywhere))
     for (const [property, value] of declarations)
-      if (property === "box-shadow")
+      if (property === "box-shadow" && !selectors.includes(".fui-live-pill-light::after"))
         for (const [, x, y, blur] of value.matchAll(/inset (-?[\d.]+)(?:px)? (-?[\d.]+)(?:px)? (-?[\d.]+)/g)) assert.deepEqual([Math.abs(+x) <= 2, Math.abs(+y) <= 2, +blur], [true, true, 0], `${selectors}: ${value}`);
 });
 
 test("the filament is what is alive now: only something at work wears it, it turns only when motion is allowed, and a failure puts it out", () => {
   for (const n of [1, 2, 3]) assert.match(root[`--fui-light-${n}`], /^light-dark\(oklch\(/);
-  const alive = /^\.fui-(working-light|signal-meter$|shimmer-text\[data-tone="light"\]|progress$|stream-caret|agent-mark|attachment-ring-fill|task-list-bar > \[data-status="running"\]|generation-)/;
+  const alive = /^\.fui-(working-light|signal-meter$|live-pill-light::|shimmer-text\[data-tone="light"\]|progress$|stream-caret|agent-mark|attachment-ring-fill|task-list-bar > \[data-status="running"\]|generation-)/;
   for (const { selectors, declarations } of styleRules(everywhere))
     if (declarations.some(([, value]) => /--fui-light-([123]|ink)\b/.test(value))) for (const selector of selectors) assert.match(selector, alive);
   // Progress's light is the working light unless a tone that says an outcome paints it in its own colour.
