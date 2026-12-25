@@ -420,11 +420,10 @@
     color: color-mix(in oklab, var(--foreground) 45%, var(--background));
     cursor: not-allowed;
   }
-  /* Cut where the row ends: its column needs nothing and takes what the words are long, so a sentence never widens its host. With
-     less than 4rem there is no word of it to read, and it is not there. */
+  /* Cut where the row ends. The words are the only cell of a grid: that way a sentence on one line does not ask its host for all its
+     length. With less than 4rem there is no word of it to read, and it is not there. */
   .fui-voice-said {
     display: grid;
-    grid-template-columns: minmax(0, max-content);
     max-inline-size: calc((100% - var(--fui-voice-key) - 4rem) * 1000);
     color: var(--foreground);
     font-size: var(--fui-text-xs);

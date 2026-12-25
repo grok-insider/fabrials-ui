@@ -448,12 +448,15 @@ test("a key that records shows its clock whole, whatever the size of the text", 
 test("a sentence that does not fit beside the key is cut where its column ends, and whole in its region", async ({ page }) => {
   await open(page, PIECES);
   const voice = page.getByText("Failed, in 240 px", { exact: true }).locator("xpath=..").locator(".fui-voice");
-  // A column of a grid grows with what cannot be broken, and a sentence on one line would be that.
+  // A cell of a grid is as wide as what is in it cannot be broken, and a sentence on one line would be that.
   for (const display of ["block", "flex", "grid"]) {
     const said = await voice.evaluate((node, value) => {
-      node.parentElement!.style.display = value;
+      const cell = node.parentElement!;
+      const host = cell.parentElement!;
+      cell.style.cssText = `display: ${value}`;
+      host.style.cssText = "display: grid; inline-size: 240px";
       const words = node.querySelector(".fui-voice-said > span")!;
-      const [key, column, sentence] = [node.firstElementChild!, node.parentElement!, words].map((element) => element.getBoundingClientRect());
+      const [key, column, sentence] = [node.firstElementChild!, host, words].map((element) => element.getBoundingClientRect());
       return {
         gap: Math.round(sentence!.left - key!.right),
         end: Math.round(column!.right - sentence!.right),
