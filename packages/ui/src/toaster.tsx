@@ -44,13 +44,13 @@ const timeoutOf = (time: number) => (Number.isFinite(time) && document.visibilit
 
 let count = 0;
 /** The last error with no id of its own: said again, it takes the place of the first instead of standing beside it. */
-let lastError: { id: string; title: ReactNode } | undefined;
+let lastError: { id: string; title: ReactNode; description: ReactNode } | undefined;
 
 function show(type: ToastType | undefined, title: ReactNode, { id: given, description, duration, action, cancel }: ToastOptions = {}) {
   const id = String(given ?? `toast-${++count}`);
   if (type === "error" && given == null) {
-    if (lastError && lastError.title === title) dismiss(lastError.id);
-    lastError = { id, title };
+    if (lastError && lastError.title === title && lastError.description === description) dismiss(lastError.id);
+    lastError = { id, title, description };
   }
   const time = duration ?? (action || type === "error" || type === "loading" ? Infinity : 6000);
   tell((manager) => manager.add({ id, type, title, description, timeout: timeoutOf(time), data: { action, cancel, time } }));
@@ -81,8 +81,10 @@ export const toast = Object.assign(say(), {
       error: ReactNode | ((reason: unknown) => ReactNode);
     },
   ) {
+    // First the work: one that throws before it runs leaves no notice that says it does.
+    const running = typeof work === "function" ? work() : work;
     const id = show("loading", loading, options);
-    (typeof work === "function" ? work() : work).then(
+    running.then(
       (value) => show("success", typeof success === "function" ? success(value) : success, { ...options, id }),
       (reason: unknown) => show("error", typeof error === "function" ? error(reason) : error, { ...options, id }),
     );
@@ -126,7 +128,7 @@ export function Toaster(props: FabrialsToasterProps) {
   );
 }
 
-function Notices({ position = "bottom-right", closeButton = false, labels: own, className, ...props }: FabrialsToasterProps) {
+function Notices({ position = "bottom-right", closeButton = false, labels: own, className, onFocus, ...props }: FabrialsToasterProps) {
   const labels = useLabels("toaster", LABELS, own);
   const { toasts, close, update } = Toast.useToastManager<Notice>();
   useEffect(() => {
@@ -144,6 +146,7 @@ function Notices({ position = "bottom-right", closeButton = false, labels: own, 
       className={classes("fui-toaster", className)}
       data-position={position}
       onFocus={(event) => {
+        onFocus?.(event);
         // F6 lands on the newest notice, which can show that it has the focus. The list around them has nothing to show it with.
         if (event.target === event.currentTarget) event.currentTarget.querySelector<HTMLElement>(".fui-toast:not([data-ending-style], [inert])")?.focus();
       }}
@@ -174,20 +177,22 @@ function Notices({ position = "bottom-right", closeButton = false, labels: own, 
           >
             <Toast.Content className="fui-toast-content" data-described={notice.description != null || undefined}>
               <Swapped className="fui-toast-glyph">{notice.type ? GLYPHS[notice.type as ToastType] : null}</Swapped>
-              <Toast.Title className="fui-toast-title" render={<p />}>
-                <Swapped>{notice.title}</Swapped>
-              </Toast.Title>
-              {notice.description != null ? (
-                <Toast.Description className="fui-toast-description">
-                  <Swapped>{notice.description}</Swapped>
-                </Toast.Description>
-              ) : null}
-              {action || cancel ? (
-                <div className="fui-toast-keys">
-                  {action ? <Button data-hit="y" onClick={press(action)} size="sm" type="button" variant="secondary">{action.label}</Button> : null}
-                  {cancel ? <Button data-hit="y" onClick={press(cancel)} size="sm" type="button" variant="ghost">{cancel.label}</Button> : null}
-                </div>
-              ) : null}
+              <div className="fui-toast-line">
+                <Toast.Title className="fui-toast-title" render={<p />}>
+                  <Swapped>{notice.title}</Swapped>
+                </Toast.Title>
+                {notice.description != null ? (
+                  <Toast.Description className="fui-toast-description">
+                    <Swapped>{notice.description}</Swapped>
+                  </Toast.Description>
+                ) : null}
+                {action || cancel ? (
+                  <div className="fui-toast-keys">
+                    {action ? <Button data-hit="y" onClick={press(action)} size="sm" type="button" variant="secondary">{action.label}</Button> : null}
+                    {cancel ? <Button data-hit="y" onClick={press(cancel)} size="sm" type="button" variant="ghost">{cancel.label}</Button> : null}
+                  </div>
+                ) : null}
+              </div>
               {closeButton || (time === Infinity && notice.type !== "loading" && !cancel) ? (
                 <Button
                   aria-label={labels.close}

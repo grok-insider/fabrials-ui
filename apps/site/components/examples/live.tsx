@@ -7,18 +7,20 @@ import { ChatComposer, VoiceInputButton, insertDictation } from "@fabrials/ai-ui
 import { stillRecorder } from "./still-recorder";
 import type { ExampleSet } from "./types";
 
-type Hear = { level: (loud: number) => void; text: (soFar: string) => void };
+type Heard = { text: string; settled: number };
+type Hear = { level: (loud: number) => void; text: (soFar: Heard) => void };
 type Dictation = { finish: () => Promise<string>; cancel: () => void };
 
-// All the text so far, each time. The third version is corrected by the fourth.
-const HEARD = [
-  "Move the review",
-  "Move the review to Thursday",
-  "Move the review to Thursday at 10",
-  "Move the review to Thursday at ten and ask Marta",
-  "Move the review to Thursday at ten and ask Marta for the two invoices",
-  "Move the review to Thursday at ten and ask Marta for the two invoices that are missing.",
-];
+// Each time, what is settled and what can still be corrected. The third version is, by the fourth.
+const HEARD: Heard[] = [
+  ["", "Move the review"],
+  ["Move the review", " to Thursday"],
+  ["Move the review", " to Thursday at 10"],
+  ["Move the review to Thursday at ten", " and ask Marta"],
+  ["Move the review to Thursday at ten", " and ask Marta for the two invoices"],
+  ["Move the review to Thursday at ten and ask Marta for the two invoices", " that are missing."],
+].map(([settled, draft]) => ({ text: `${settled}${draft}`, settled: settled!.length }));
+const NOTHING: Heard = { text: "", settled: 0 };
 
 /** Stands in for a microphone and a transcriber, so nothing listens and nobody's voice is used. */
 function dictate(hear: Hear): Dictation {
@@ -42,7 +44,7 @@ function dictate(hear: Hear): Dictation {
     cancel,
     finish: () => {
       cancel();
-      return new Promise((resolve) => window.setTimeout(() => resolve(HEARD[Math.max(0, heard - 1)]!), 1100));
+      return new Promise((resolve) => window.setTimeout(() => resolve(HEARD[Math.max(0, heard - 1)]!.text), 1100));
     },
   };
 }
@@ -50,16 +52,16 @@ function dictate(hear: Hear): Dictation {
 function Note() {
   const [level] = useState(() => createSignal());
   const [state, setState] = useState<"listening" | "working" | null>(null);
-  const [text, setText] = useState("");
+  const [heard, setHeard] = useState(NOTHING);
   const [note, setNote] = useState("");
   const voice = useRef<Dictation | null>(null);
   const field = useRef<HTMLTextAreaElement | null>(null);
   const announce = useAnnounce();
 
   const listen = () => {
-    setText("");
+    setHeard(NOTHING);
     setState("listening");
-    voice.current = dictate({ level: level.set, text: setText });
+    voice.current = dictate({ level: level.set, text: setHeard });
   };
   const press = async () => {
     if (state === "working") return;
@@ -83,7 +85,7 @@ function Note() {
 
   // The page opens on somebody dictating, once.
   useEffect(() => {
-    voice.current = dictate({ level: level.set, text: setText });
+    voice.current = dictate({ level: level.set, text: setHeard });
     setState("listening");
     return () => voice.current?.cancel();
   }, [level]);
@@ -113,8 +115,9 @@ function Note() {
             label={state === "listening" ? "Listening" : "Transcribing"}
             level={level}
             state={state}
+            settled={heard.settled}
             style={{ position: "absolute", insetInline: "1rem", insetBlockEnd: "1rem", marginInline: "auto", inlineSize: "fit-content" }}
-            text={text}
+            text={heard.text}
           />
         ) : null}
       </div>
@@ -143,7 +146,7 @@ function Transcript() {
   return (
     <div style={{ ...column, inlineSize: "100%" }}>
       <p style={{ margin: 0, minBlockSize: "2lh", inlineSize: "100%", maxInlineSize: "22rem" }}>
-        <LiveText done={done} text={HEARD[version]!} />
+        <LiveText {...HEARD[version]!} done={done} />
       </p>
       <Button onClick={() => setVersion(0)} size="sm" variant="outline">
         Say it again
@@ -169,21 +172,23 @@ import {
   useHotkeys,
 } from "@fabrials/ui";
 
+type Heard = { text: string; settled: number };
 type Dictation = { finish: () => Promise<string>; cancel: () => void };
 
-// \`dictate\` is yours: it opens the microphone, says how loud it is
-// and all the text so far, and ends with the final text.
+// \`dictate\` is yours: it opens the microphone, says how loud it is,
+// all the text so far and how much of it is settled, and ends with the
+// final text.
 export function Note({
   dictate,
 }: {
   dictate: (hear: {
     level: (loud: number) => void;
-    text: (soFar: string) => void;
+    text: (soFar: Heard) => void;
   }) => Dictation;
 }) {
   const [level] = useState(() => createSignal());
   const [state, setState] = useState<"listening" | "working" | null>(null);
-  const [text, setText] = useState("");
+  const [heard, setHeard] = useState<Heard>({ text: "", settled: 0 });
   const [note, setNote] = useState("");
   const voice = useRef<Dictation | null>(null);
   const field = useRef<HTMLTextAreaElement | null>(null);
@@ -192,9 +197,9 @@ export function Note({
   const press = async () => {
     if (state === "working") return;
     if (!state) {
-      setText("");
+      setHeard({ text: "", settled: 0 });
       setState("listening");
-      voice.current = dictate({ level: level.set, text: setText });
+      voice.current = dictate({ level: level.set, text: setHeard });
       return;
     }
     setState("working");
@@ -254,7 +259,8 @@ export function Note({
             marginInline: "auto",
             inlineSize: "fit-content",
           }}
-          text={text}
+          settled={heard.settled}
+          text={heard.text}
         />
       ) : null}
     </>
@@ -265,14 +271,20 @@ export function Note({
       id: "states",
       title: "Its four states",
       description:
-        "While it listens the bars and the rim follow `level`, a number or a signal. While it works a wave passes over the bars and the working light turns. A failure is a cut line and plain words. `label` is the state in words: a screen reader hears it as it changes, and it is what the pill shows while there is no `text`.",
-      code: `<LivePill state="listening" label="Listening" level={level} text={text} />
+        "While it listens the bars and the rim follow `level`, a number or a signal, and `settled` says how many characters of `text` are sure: the words after them are quieter. While it works a wave passes over the bars and the working light turns. A failure is a cut line and plain words. `label` is the state in words: a screen reader hears it as it changes, and it is what the pill shows while there is no `text`.",
+      code: `<LivePill
+  state="listening"
+  label="Listening"
+  level={level}
+  text={committed + preview}
+  settled={committed.length}
+/>
 <LivePill state="working" label="Transcribing" text={text} />
 <LivePill state="done" label="Done" text={text} />
 <LivePill state="failed" label="The microphone is blocked" />`,
       render: () => (
         <div style={column}>
-          <LivePill label="Listening" level={0.6} state="listening" text="Move the review to Thursday" />
+          <LivePill label="Listening" level={0.6} settled={"Move the review".length} state="listening" text="Move the review to Thursday" />
           <LivePill label="Transcribing" state="working" text="Move the review to Thursday" />
           <LivePill label="Done" state="done" text="Move the review to Thursday." />
           <LivePill label="The microphone is blocked" state="failed" />
@@ -283,9 +295,13 @@ export function Note({
       id: "text",
       title: "Only the words",
       description:
-        "`LiveText` takes all the text so far each time it changes. A word that is on screen stays where it is and never fades again, a word whose ending is corrected keeps its beginning, and what is new comes in over the time the next version takes. It wraps and copies as the paragraph around it does. It is not a live region: announce the final text where it lands.",
+        "`LiveText` takes all the text so far each time it changes. A word that is on screen stays where it is and never fades again, a word whose ending is corrected keeps its beginning, and what is new comes in over the time the next version takes. With `settled`, the words that can still be corrected are quieter, and each takes its ink where it stands once it is sure. It wraps and copies as the paragraph around it does. It is not a live region: announce the final text where it lands.",
       code: `<p>
-  <LiveText text={text} done={final} />
+  <LiveText
+    text={committed + preview}
+    settled={committed.length}
+    done={final}
+  />
 </p>`,
       render: () => <Transcript />,
       align: "start",

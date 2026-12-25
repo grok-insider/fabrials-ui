@@ -448,7 +448,7 @@ function ModalSheetPage() {
   );
 }
 
-/** The actions of a sheet are on its bottom edge: under a body that scrolls, or under two fields. */
+/** The actions of a sheet are on its bottom edge: under a body that scrolls, or under two fields and a key as wide as its words. */
 function SheetWithFooterPage({ long }: { long?: boolean }) {
   const fields = (long ? ["Name", "Title", "Company", "Street", "City", "Region", "Postal code", "Country", "Phone", "Website", "Time zone", "Language"] : ["Name", "Company"]).map((label) => (
     <Field key={label} label={label}>
@@ -464,7 +464,7 @@ function SheetWithFooterPage({ long }: { long?: boolean }) {
             <SheetTitle>New contact</SheetTitle>
             <SheetDescription>Only the name is required.</SheetDescription>
           </SheetHeader>
-          {long ? <SheetBody><div style={grid}>{fields}</div></SheetBody> : <div style={grid}>{fields}</div>}
+          {long ? <SheetBody><div style={grid}>{fields}</div></SheetBody> : <><div style={grid}>{fields}</div><Button size="sm" style={{ marginBlockStart: "1rem" }} variant="outline">Import a card</Button></>}
           <SheetFooter>
             <SheetClose render={<Button variant="outline">Cancel</Button>} />
             <Button>Add contact</Button>
@@ -553,15 +553,15 @@ function CloseVariantPage() {
     <Page title="Close in the footer" description="It is an outline, like the other secondary action beside it. closeVariant on the content changes it once, and closeVariant on a footer wins.">
       <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-3)" }}>
       <Dialog defaultOpen>
-        <DialogTrigger render={<Button variant="secondary">Discard changes</Button>} />
+        <DialogTrigger render={<Button variant="secondary">Leave the page</Button>} />
         <DialogContent close="footer">
           <DialogHeader>
-            <DialogTitle>Discard your changes?</DialogTitle>
+            <DialogTitle>Save your changes?</DialogTitle>
             <DialogDescription>Close and Keep editing are both outlines; the primary action is the ink one.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline">Keep editing</Button>
-            <DialogClose render={<Button>Discard</Button>} />
+            <DialogClose render={<Button>Save changes</Button>} />
           </DialogFooter>
         </DialogContent>
       </Dialog>

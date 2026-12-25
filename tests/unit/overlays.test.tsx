@@ -15,6 +15,8 @@ import { declared, family, styleRules, uiStyles } from "./read-styles";
 const styles = uiStyles();
 /** A dialog with a direct DialogBody: fixed header, one scroller, fixed footer. */
 const LAID_OUT = ".fui-dialog:has(> .fui-dialog-body)";
+/** Two rows of keys and some air, and never so much of a low window that a field no longer fits over it. */
+const CLEAR_OF_THE_KEYS = "min(8.5rem, 60dvh)";
 
 // ------------------------------------------------------------------ Dialog
 
@@ -45,8 +47,10 @@ test("the fixed layout is opt-in: only a direct DialogBody switches it on, and e
 
 test("on a phone two answers share the row and the main one of three has the last to itself, in the order of the tab key", () => {
   const phone = "@media (max-width: 30rem)";
-  assert.equal(declared(styles, ".fui-dialog-footer > .fui-button", phone).flex, "1 1 auto", "each has the room its words need");
-  assert.equal(declared(styles, '.fui-dialog-footer > .fui-button[data-variant="default"]:nth-child(n + 3)', phone)["flex-basis"], "100%");
+  for (const footer of [".fui-dialog-footer", ".fui-side-panel-footer"]) {
+    assert.equal(declared(styles, `${footer} > .fui-button`, phone).flex, "1 1 auto", "each has the room its words need");
+    assert.equal(declared(styles, `${footer} > .fui-button[data-variant="default"]:nth-child(n + 3)`, phone)["flex-basis"], "100%");
+  }
   for (const { selectors, declarations } of styleRules(styles))
     if (String(selectors).includes(".fui-dialog-footer")) assert.ok(!declarations.some(([property]) => property === "order"), String(selectors));
 });
@@ -57,7 +61,7 @@ test("a short window scrolls the dialog as a whole and keeps only the footer, wh
   const footer = declared(styles, `${LAID_OUT} > .fui-dialog-footer`, short);
   assert.deepEqual([footer.position, footer.bottom], ["sticky", "0"]);
   // A length, not a measurement: the footer runs no observer for a rule that only a short window has.
-  assert.equal(declared(styles, `${LAID_OUT}:has(> .fui-dialog-footer)`, short)["scroll-padding-block-end"], "8.5rem");
+  assert.equal(declared(styles, `${LAID_OUT}:has(> .fui-dialog-footer)`, short)["scroll-padding-block-end"], CLEAR_OF_THE_KEYS);
 });
 
 test("sizes: settings is 62 by 42rem (72 by 48 from 100rem), wide 46rem, and every size but the default is the whole screen below 48rem", () => {
@@ -81,6 +85,13 @@ test("every veil and every dialog is on one level, and the veil below goes when 
   const nested = ".fui-backdrop:has(~ [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style]))";
   const beside = ".fui-backdrop:is([data-base-ui-portal]:has(~ [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style])) *)";
   for (const below of [nested, beside]) assert.equal(declared(styles, below).opacity, "0", below);
+});
+
+test("a dialog opened from a popover stands over it: while its veil is there the popover is on its level, and comes earlier in the page", () => {
+  const veil = "~ [data-base-ui-portal] > .fui-backdrop:not([hidden])";
+  assert.equal(declared(styles, ".fui-positioner")["z-index"], "var(--fui-z-popover)");
+  const inThePage = "body:has(> [data-base-ui-portal] > .fui-backdrop:not([hidden])) > :not([data-base-ui-portal]) *";
+  assert.equal(declared(styles, `.fui-positioner:is(:has(${veil}), [data-base-ui-portal]:has(${veil}) *, ${inThePage})`)["z-index"], "var(--fui-z-overlay)");
 });
 
 test("a header that is said and not shown is the clipped pixel and nothing else", () => {
@@ -129,7 +140,8 @@ test("CommandTrigger: server markup is exact (Ctrl), the key hint is aria-hidden
 test("the launcher is its icon in a square, with `compact` and in a narrow container named command, and hides its keys from a finger", () => {
   const narrow = "@container command (max-width: 11.99rem)";
   const square = declared(styles, ".fui-button.fui-command-trigger", narrow);
-  assert.deepEqual([square["aspect-ratio"], square["inline-size"]], ["1", "auto"]);
+  // As wide as it is high, in a place that stretches what is in it and in the actions of a SiteHeader, which set it to auto.
+  assert.deepEqual([square["inline-size"], square["min-inline-size"]], ["var(--fui-size)", "var(--fui-size)"]);
   assert.deepEqual(declared(styles, ".fui-button.fui-command-trigger[data-compact]"), square);
   for (const words of [".fui-command-trigger-label", ".fui-command-trigger-keys"]) {
     assert.equal(declared(styles, words, narrow).display, "none");
@@ -291,7 +303,7 @@ test("a sheet is placed by four public custom properties whose defaults are the 
   const sheet = declared(styles, ".fui-dialog[data-side]");
   assert.equal(sheet.top, "var(--fui-sheet-inset-block-start, 0px)");
   assert.equal(sheet.height, "calc(100dvh - var(--fui-sheet-inset-block-start, 0px) - var(--fui-sheet-inset-block-end, 0px))");
-  assert.equal(sheet.width, "min(var(--fui-sheet-width, 26rem), 100vw)");
+  assert.equal(sheet.width, "min(var(--fui-sheet-width, 26rem), 100vw + 1px)");
   // The level stays on the one-class base rule (an override with one class keeps working); the property moves it.
   assert.equal(sheet["z-index"], undefined);
   assert.doesNotMatch(String(Object.values(sheet)), /!important/);
@@ -309,7 +321,7 @@ test("left and right are the same edge in every writing direction, start and end
 test("the actions of a sheet are on its bottom edge without a SheetBody too", () => {
   const sheets = ".fui-dialog:is([data-side], .fui-drawer)";
   const column = declared(styles, `${sheets}:has(> .fui-dialog-footer):not(:has(> .fui-dialog-body))`);
-  assert.deepEqual(column, { display: "flex", "flex-direction": "column" });
+  assert.deepEqual(column, { display: "flex", "flex-direction": "column", "scroll-padding-block-end": CLEAR_OF_THE_KEYS });
   const footer = declared(styles, `${sheets}:not(:has(> .fui-dialog-body)) > .fui-dialog-footer`);
   assert.equal(footer.position, "sticky");
   assert.match(footer.margin, /^auto /);

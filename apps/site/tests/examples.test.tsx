@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { ComponentDemo } from "@/components/demos";
 import { exampleSets } from "@/components/examples";
 import { catalog } from "@/lib/catalog";
@@ -29,9 +30,10 @@ globalThis.IntersectionObserver ??= class {
 } as unknown as typeof IntersectionObserver;
 
 const sets = await readExampleSets();
-const previewOf = async (slug: string, source: string) => {
-  const { container } = render(<ComponentDemo slug={slug} source={source} />);
-  await waitFor(() => expect(container.innerHTML, slug).not.toBe(""));
+const showPreview = async (slug: string, group: string) => {
+  const view = render(<ComponentDemo slug={slug} source={hasExamplePreview(slug) ? "Examples" : group} />);
+  await waitFor(() => expect(view.container.innerHTML, slug).not.toBe(""));
+  return view;
 };
 
 it("the server, the browser and the scripts know the same examples", () => {
@@ -70,15 +72,38 @@ it.each(Object.entries(sets))("%s: every example renders", (slug, { examples }) 
 
 describe("the preview of a page", () => {
   it.each(uiGroups.map(({ name }) => name))("%s: every component has one", async (group) => {
-    for (const { slug } of uiCatalog.filter((item) => item.group === group))
-      await previewOf(slug, hasExamplePreview(slug) ? "Examples" : group);
+    for (const { slug } of uiCatalog.filter((item) => item.group === group)) await showPreview(slug, group);
   });
 
   it("every agent block has one", async () => {
-    for (const { slug } of catalog) if (slug !== "server-connector") await previewOf(slug, "Blocks");
+    for (const { slug } of catalog) if (slug !== "server-connector") await showPreview(slug, "Blocks");
   });
 
   it("has the code that makes it, and no code outlives its page", () => {
     expect(Object.keys(demoCode).sort()).toEqual(uiCatalog.map((item) => item.slug).sort());
   });
+});
+
+/** A page whose code names a dropdown menu. What is in a menu is drawn when it opens, and a part out of its place throws only then. */
+const menuPages = uiCatalog.filter(({ slug }) =>
+  [demoCode[slug], ...(sets[slug]?.examples ?? []).map(({ code }) => code)].some((code) =>
+    code?.includes("<DropdownMenuTrigger"),
+  ),
+);
+
+it.each(menuPages)("$slug: its menus open", async ({ slug, group }) => {
+  const user = userEvent.setup();
+  let opened = 0;
+  const openAll = async ({ container, unmount }: ReturnType<typeof render>) => {
+    for (const trigger of container.querySelectorAll('[aria-haspopup="menu"]')) {
+      await user.click(trigger);
+      expect((await screen.findByRole("menu")).textContent).not.toBe("");
+      await user.keyboard("{Escape}");
+      opened += 1;
+    }
+    unmount();
+  };
+  await openAll(await showPreview(slug, group));
+  for (const example of sets[slug]?.examples ?? []) await openAll(render(<>{example.render()}</>));
+  expect(opened).toBeGreaterThan(0);
 });

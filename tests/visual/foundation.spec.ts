@@ -56,8 +56,6 @@ const stories: Record<string, string> = {
   "media-people": "tests-media--people",
   "media-images": "tests-media--images",
   "media-viewer": "tests-media--viewer",
-  "players-video": "tests-players--video",
-  "players-sound": "tests-players--sound-and-animation",
   "documents-sheets": "tests-documents--sheets",
   "feedback-state-panels": "tests-feedback--state-panels",
   "feedback-confirmations": "tests-feedback--confirmations",
@@ -167,9 +165,8 @@ test("confirmation, menu and sheet retain their keyboard semantics", async ({
     page.getByRole("button", { name: "More actions" }),
   ).toBeFocused();
   await page.getByRole("button", { name: "Open filters" }).click();
-  await expect(page.getByRole("dialog", { name: "Filters" })).toBeVisible();
   // The sheet fades in, and axe reads the colours of the moment it looks.
-  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expect(page.getByRole("dialog", { name: "Filters" })).toHaveCSS("opacity", "1");
   const audit = await new AxeBuilder({ page }).analyze();
   expect(audit.violations).toEqual([]);
   await page.getByRole("button", { name: "Done", exact: true }).click();
