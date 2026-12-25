@@ -16,11 +16,9 @@ const selectors = [
   ".fui-status-dot",
   ".fui-status-dot[data-hollow]",
   ".fui-activity-cell",
-  '.fui-activity-cell[data-level="1"]',
-  '.fui-activity-cell[data-level="2"]',
-  '.fui-activity-cell[data-level="3"]',
-  '.fui-activity-cell[data-level="4"]',
-  '.fui-activity-cell[data-level]:not([data-level="0"])',
+  ".fui-activity-cell[data-tone]",
+  '.fui-activity-cell[data-level="0"]',
+  '.fui-activity-cell:is([data-tone="neutral"], [data-tone="success"]):not([data-level="0"])',
   ".fui-checkbox[data-checked]",
   ".fui-checkbox[data-indeterminate]",
   ".fui-meter-indicator",
@@ -98,7 +96,7 @@ test("group 1 marks keep their own colour and get a CanvasText edge", () => {
 test("every color these parts get is a system color or a mix of them", () => {
   const values = selectors.flatMap((selector) => Object.entries(forced(selector)).flatMap(([property, value]) => (property === "stroke-width" ? [] : [value]))).join("; ");
   assert.doesNotMatch(values, /\bvar\(|#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/);
-  for (const mix of values.matchAll(/color-mix\(([^)]*)\)/g)) assert.match(mix[1]!, /in srgb, Highlight \d+%, Canvas/);
+  for (const mix of values.matchAll(/color-mix\(([^)]*)\)/g)) assert.match(mix[1]!, /in srgb, (Highlight|CanvasText) \d+%, Canvas/);
 });
 
 test("pressed and active are never a Highlight fill behind a label, and never an outline", () => {

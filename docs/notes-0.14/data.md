@@ -48,6 +48,8 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `Loading` and `Skeleton` in forced colours: the bars and the shapes are greys mixed from the palette's own two colours, and what has an edge keeps it. A view that was loading was solid slabs in the colour of text, and a `Skeleton` was nothing at all. A part with `data-skeleton="keep"` is painted by the browser, as before.
 - A `Meter`, its ruler and the cells of an `ActivityStrip` are neutral shapes while they load, like the track of `Progress`. They showed the level of the placeholder.
 - The lines between the figures of a `StatGroup` are drawn in forced colours too.
+- `ActivityStrip`: the cells are steps of `--chart-1`, the colour of the other single series (they were Stormlight), and a cell with the tone `success` is grey, so that a warning or a failure is what is seen. Where the cells would be narrower than 3 px they join into one strip; ninety days on a phone were lines as thin as the gaps between them. In forced colours the cells are fills of the palette's own colours, with no edges. Its CSS needs the count of cells for the gap, in `--fui-activity-count`: a strip a host draws itself with our classes keeps gaps of 2 px without it.
+- `Sparkline` keeps its colour when it is given a `style`; a width set there drew it in the colour of text.
 
 ## Design
 
@@ -76,6 +78,7 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `references/components.md`, the row of `Card`: "`CardAction` ends the first line of the title (a key, a tag, a link); `CardCaption` is a caption of 12 px at its foot", without "mono". The row of `Timeline`: "An event feed, newest first: a mark in the tone of the event, or its `icon`, on a rail; `fresh` tints a new item once".
 - `references/style-rules.md`, what is round by nature: take the timeline dots out; the mark of an event is the square of a state.
 - `references/components.md`, the row of `Skeleton`, `Separator`: "a hairline between two groups, with no margin of its own: the parent's gap is the space".
+- `references/components.md`, the row of `ActivityStrip`: "One cell per day, hour or check: four steps of the data colour, or a state per cell (`tone`), where success is grey and only what went wrong has a colour".
 
 ## Third party
 

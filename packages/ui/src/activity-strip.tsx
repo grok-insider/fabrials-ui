@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { canonicalSize } from "./canonical-size";
 import type { Tone } from "./variants";
 import { classes } from "./shared";
@@ -7,7 +7,7 @@ export type ActivityCell = {
   /** What the cell stands for, e.g. a day or an hour. */
   label: string;
   value: number;
-  /** Colours this cell with a status tone instead of the brand ramp. */
+  /** The cell is a state: a warning or a failure has its colour, and what went well is a quiet grey. */
   tone?: Tone;
 };
 
@@ -19,7 +19,7 @@ export type ActivityStripProps = Omit<ComponentProps<"figure">, "children"> & {
   max?: number;
   /** `sm`, `md` (the middle size, named `default` too) or `lg`. */
   size?: "sm" | "md" | "default" | "lg";
-  /** Text under the first and last cell, e.g. "hace 90 días" / "hoy". */
+  /** Under the first cell and under the last, e.g. "90 days ago" and "Today". */
   startLabel?: ReactNode;
   endLabel?: ReactNode;
   formatValue?: (value: number) => string;
@@ -32,9 +32,8 @@ export function activityLevel(value: number, max: number): 0 | 1 | 2 | 3 | 4 {
 }
 
 /**
- * A row of intensity cells, like an uptime bar or a row of contributions:
- * one cell per day, hour or bucket. Colour is backed by a native tooltip and
- * a screen-reader table with every value.
+ * A row of cells, one per day, hour or check: how much happened in each, or how it went.
+ * Colour is backed by a native tooltip and by a table with every value for a screen reader.
  */
 export function ActivityStrip({
   cells,
@@ -50,7 +49,7 @@ export function ActivityStrip({
   const top = max ?? Math.max(0, ...cells.map((cell) => cell.value));
   return (
     <figure data-slot="activity-strip" data-size={canonicalSize(size, "md") ?? "md"} className={classes("fui-activity-strip", className)} {...props}>
-      <div className="fui-activity-cells" aria-hidden>
+      <div className="fui-activity-cells" aria-hidden style={{ "--fui-activity-count": cells.length } as CSSProperties}>
         {cells.map((cell, index) => (
           <span
             key={`${cell.label}-${index}`}

@@ -286,6 +286,29 @@ test("a line of text has a tooltip while it is cut, and is only text while it fi
   await expect.poll(held).toEqual([false, false, false, false]);
 });
 
+// ---------------------------------------------------------------- activity strip
+
+test("the cells of a strip are apart where there is room, and one strip where there is none", async ({ page }) => {
+  const strips = page.locator(".fui-activity-cells");
+  const drawn = () =>
+    strips.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const cells = [...node.children].map((cell) => cell.getBoundingClientRect());
+        return {
+          gaps: [...new Set(cells.slice(1).map((cell, index) => Math.round((cell.left - cells[index]!.right) * 10) / 10))],
+          corner: getComputedStyle(node.children[1]!).borderTopLeftRadius.split(" ")[0],
+          ends: [Math.round(cells[0]!.left - node.getBoundingClientRect().left), Math.round(cells.at(-1)!.right - node.getBoundingClientRect().right)],
+        };
+      }),
+    );
+  await open(page, { story: "tests-monitoring--gallery" });
+  // Ninety days, a day by the hour, thirty checks.
+  const apart = { gaps: [2], corner: "2px", ends: [0, 0] };
+  expect(await drawn()).toEqual([apart, apart, apart]);
+  await page.setViewportSize({ width: 390, height: 900 });
+  expect(await drawn()).toEqual([{ gaps: [0], corner: "0px", ends: [0, 0] }, apart, apart]);
+});
+
 // ---------------------------------------------------------------- hidden tables
 
 for (const { name, story, table } of [

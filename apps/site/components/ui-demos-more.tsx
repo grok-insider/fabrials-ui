@@ -142,6 +142,7 @@ const ago = (minutes: number) => new Date(NOW - minutes * 60_000);
 let seed = 11;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const days = Array.from({ length: 60 }, (_, i) => ({ label: `Day ${i + 1}`, value: Math.round(random() * random() * 14) }));
+const checks = Array.from({ length: 30 }, (_, i) => ({ label: `Check ${i + 1}`, value: 1, tone: i === 17 ? ("warning" as const) : i === 18 ? ("danger" as const) : ("success" as const) }));
 
 const TELEMETRY_RAMP = {
   dark: ["background", "#11141a", "#1b2029", "#3a4351", "#6f7d92", "#9cc4ff"],
@@ -866,7 +867,8 @@ export const moreDemos: Record<string, () => ReactNode> = {
   ),
   "activity-strip": () => (
     <Frame>
-      <ActivityStrip caption="Posts per day, last 60 days" cells={days} startLabel="60 days ago" endLabel="today" />
+      <ActivityStrip caption="Posts per day, last 60 days" cells={days} startLabel="60 days ago" endLabel="Today" />
+      <ActivityStrip caption="Relay, last 30 checks" cells={checks} size="sm" startLabel="30 checks ago" endLabel="Now" />
     </Frame>
   ),
   timeline: () => (

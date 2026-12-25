@@ -178,23 +178,18 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await style(page, ".fui-tabs-indicator", ["backgroundColor"])).toEqual({ backgroundColor: system.Highlight });
     });
 
-    test("monitoring: activity cells step through Highlight, and the mark of an event is a shape", async ({ page }) => {
+    test("monitoring: activity cells step through Highlight, a check that failed stands out, and the mark of an event is a shape", async ({ page }) => {
       await open(page, "tests-monitoring--gallery", scheme);
       const system = await palette(page);
-      const cells = await page.evaluate(() => {
-        const level = (n: string) => {
-          const cell = document.querySelector(`.fui-activity-cell[data-level="${n}"]`)!;
-          const computed = getComputedStyle(cell);
-          return { bg: computed.backgroundColor, edge: computed.borderTopColor };
-        };
-        return { l0: level("0"), l1: level("1"), l2: level("2"), l3: level("3"), l4: level("4") };
-      });
-      expect(cells.l4.bg).toBe(system.Highlight);
-      expect(cells.l0.bg).toBe(system.Canvas);
-      expect(cells.l0.edge).toBe(system.GrayText);
-      expect(cells.l4.edge).toBe(system.CanvasText);
-      // three distinct steps between empty and full
-      expect(new Set([cells.l0.bg, cells.l1.bg, cells.l2.bg, cells.l3.bg, cells.l4.bg]).size).toBe(5);
+      const fills = await page.evaluate(() =>
+        ['[data-level="0"]', '[data-level="1"]', '[data-level="2"]', '[data-level="3"]', '[data-level="4"]:not([data-tone])', '[data-tone="success"]', '[data-tone="danger"]'].map(
+          (state) => getComputedStyle(document.querySelector(`.fui-activity-cell${state}`)!).backgroundColor,
+        ),
+      );
+      const [empty, one, two, three, full, well, failed] = fills;
+      expect(full).toBe(system.Highlight);
+      expect(failed).toBe(system.Highlight);
+      expect(new Set([system.Canvas, empty, one, two, three, full, well]).size).toBe(7);
 
       // A tab list that is not Base UI's (the link tabs) has no indicator element: the current tab draws its own bar.
       expect(await style(page, ".fui-nav-tab[data-active]", ["content", "position", "backgroundColor", "blockSize"], "::after")).toEqual({

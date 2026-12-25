@@ -96,6 +96,7 @@ export function Sparkline({
   label,
   color = "var(--chart-1)",
   className,
+  style,
   ...props
 }: Omit<ComponentProps<"svg">, "children"> & {
   data: ReadonlyArray<number>;
@@ -124,7 +125,7 @@ export function Sparkline({
       aria-hidden={label ? undefined : true}
       aria-label={label}
       focusable="false"
-      style={{ color }}
+      style={{ color, ...style }}
       {...props}
     >
       <path className="fui-sparkline-area" d={`M${line}V${height}H${readings[0]!.x.toFixed(2)}Z`} />

@@ -128,6 +128,18 @@ test("the activity strip backs its colours with a table", () => {
   assert.match(html, /data-level="4"[^>]*title="Tue: 4"/);
   assert.match(html, /data-tone="warning"/);
   assert.match(html, /3 days ago/);
+  // How many cells there are sets the gap between them, so the strip needs the count.
+  assert.match(html, /<div class="fui-activity-cells" aria-hidden="true" style="--fui-activity-count:3">/);
+});
+
+test("a cell is a step of the colour of data, and one that went well is grey at any value", () => {
+  const styles = uiStyles();
+  assert.equal(declared(styles, ".fui-activity-strip")["--fui-cell"], "var(--chart-1)");
+  const steps = ["1", "2", "3"].map((level) => Number(declared(styles, `.fui-activity-cell[data-level="${level}"]`).background!.match(/var\(--fui-cell\) (\d+)%/)![1]));
+  assert.deepEqual(steps, [...steps].sort((a, b) => a - b));
+  const well = '.fui-activity-cell:is([data-tone="neutral"], [data-tone="success"]):not([data-level="0"])';
+  assert.match(declared(styles, well).background!, /var\(--foreground\)/);
+  assert.match(declared(styles, well, "(forced-colors: active)").background!, /CanvasText/);
 });
 
 test("an event is a mark on the rail, or the icon it was given, with what happened and when", () => {
@@ -204,6 +216,7 @@ test("a sparkline is a line of the readings there are: none is made up, and what
   assert.deepEqual(paths([Number.NaN, 1, 3, Number.POSITIVE_INFINITY, 1])[1], "M30.00 30.00L60.00 2.00L120.00 30.00");
   assert.match(paths([Number.NaN, 1, 3])[0]!, /V32H60\.00Z$/);
   for (const none of [[], [5], [Number.NaN, 5]]) assert.equal(renderToStaticMarkup(<Sparkline data={none} label="Requests" />), "");
+  assert.match(renderToStaticMarkup(<Sparkline data={[1, 2]} style={{ width: 160 }} />), / style="color:var\(--chart-1\);width:160px"/);
 });
 
 test("a figure that rose or fell says so in a word; one that did not leaves it to its own text", () => {

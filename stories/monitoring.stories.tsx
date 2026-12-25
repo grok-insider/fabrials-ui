@@ -47,12 +47,14 @@ function MonitoringGallery() {
           <Stat label="Posts, 24 h" value="18" delta="+6" trend="up" sparkline={days.slice(-14).map((d) => d.value)} />
           <Stat label="Live events, 24 h" value="42" hint="stream connected" />
         </StatGroup>
-        <ActivityStrip caption="Posts per day, last 90 days" cells={days} startLabel="90 days ago" endLabel="today" />
+        <ActivityStrip caption="Posts per day, last 90 days" cells={days} startLabel="90 days ago" endLabel="Today" />
         <ActivityStrip caption="Posts by hour of day" cells={hours} size="lg" startLabel="00:00" endLabel="23:00" />
         <ActivityStrip
           caption="Worker health, last 30 checks"
           size="sm"
           cells={Array.from({ length: 30 }, (_, i) => ({ label: `Check ${i + 1}`, value: 1, tone: i === 21 ? "danger" : "success" }))}
+          startLabel="30 checks ago"
+          endLabel="Now"
         />
       </section>
       <section className="catalogue-stack" aria-label="Timeline">

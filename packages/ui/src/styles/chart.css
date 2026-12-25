@@ -320,7 +320,7 @@
     gap: var(--fui-space-1-5);
     margin: 0;
     min-width: 0;
-    --fui-cell: var(--brand);
+    --fui-cell: var(--chart-1);
     --fui-cell-height: 1.5rem;
   }
   .fui-activity-strip[data-size="sm"] {
@@ -329,21 +329,21 @@
   .fui-activity-strip[data-size="lg"] {
     --fui-cell-height: 2rem;
   }
+  /* The gap is a quarter of a cell and its gap, in whole pixels, up to 2: ninety days on a phone have none and are one strip,
+     where gaps as wide as the cells would be a bar code. A corner is rounded by as much of the cell. */
   .fui-activity-cells {
     display: flex;
     gap: 2px;
+    gap: round(down, min(2px, 100% / (4 * var(--fui-activity-count, 30))), 1px);
     min-width: 0;
     height: var(--fui-cell-height);
   }
-  /* Many cells in a narrow strip shrink below the gap rather than overflow. */
   .fui-activity-cell {
     flex: 1 1 0;
     min-width: 0;
     border-radius: 2px;
+    border-radius: round(down, min(2px, 25%), 1px);
     background: color-mix(in oklab, var(--foreground) 7%, transparent);
-  }
-  .fui-activity-cell[data-tone="success"] {
-    --fui-cell: var(--success);
   }
   .fui-activity-cell[data-tone="warning"] {
     --fui-cell: var(--warning);
@@ -352,16 +352,20 @@
     --fui-cell: var(--destructive);
   }
   .fui-activity-cell[data-level="1"] {
-    background: color-mix(in oklab, var(--fui-cell) 28%, transparent);
+    background: color-mix(in oklab, var(--fui-cell) 35%, transparent);
   }
   .fui-activity-cell[data-level="2"] {
-    background: color-mix(in oklab, var(--fui-cell) 50%, transparent);
+    background: color-mix(in oklab, var(--fui-cell) 55%, transparent);
   }
   .fui-activity-cell[data-level="3"] {
-    background: color-mix(in oklab, var(--fui-cell) 75%, transparent);
+    background: color-mix(in oklab, var(--fui-cell) 78%, transparent);
   }
   .fui-activity-cell[data-level="4"] {
     background: var(--fui-cell);
+  }
+  /* What went well is grey, so that what did not is what is seen. */
+  .fui-activity-cell:is([data-tone="neutral"], [data-tone="success"]):not([data-level="0"]) {
+    background: color-mix(in oklab, var(--foreground) 16%, transparent);
   }
   .fui-activity-labels {
     display: flex;
@@ -369,28 +373,20 @@
     gap: var(--fui-space-2);
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
   }
   @media (forced-colors: active) {
-    /* An activity cell is a step of Highlight over Canvas, with an edge so an empty one still shows. */
-    .fui-activity-cell {
+    /* A cell keeps its fill, in the palette's own colours: steps of Highlight, and two greys for nothing and for nothing wrong. */
+    .fui-activity-cell,
+    .fui-activity-cell[data-tone] {
+      --fui-cell: Highlight;
       forced-color-adjust: none;
-      border: 1px solid GrayText;
-      background: Canvas;
     }
-    .fui-activity-cell[data-level]:not([data-level="0"]) {
-      border-color: CanvasText;
+    .fui-activity-cell[data-level="0"] {
+      background: color-mix(in srgb, CanvasText 20%, Canvas);
     }
-    .fui-activity-cell[data-level="1"] {
-      background: color-mix(in srgb, Highlight 25%, Canvas);
-    }
-    .fui-activity-cell[data-level="2"] {
-      background: color-mix(in srgb, Highlight 45%, Canvas);
-    }
-    .fui-activity-cell[data-level="3"] {
-      background: color-mix(in srgb, Highlight 70%, Canvas);
-    }
-    .fui-activity-cell[data-level="4"] {
-      background: Highlight;
+    .fui-activity-cell:is([data-tone="neutral"], [data-tone="success"]):not([data-level="0"]) {
+      background: color-mix(in srgb, CanvasText 45%, Canvas);
     }
   }
   /* A continuous legend, painted in cells: a ramp that encodes a value is data, so it is stepped, not a gradient. */
