@@ -73,7 +73,7 @@ export function ProviderCard({
         <CardTitle as={`h${headingLevel}` as "h2"}>{provider.displayName}</CardTitle>
         {provider.plan && <CardDescription>{provider.plan}</CardDescription>}
         <CardAction>
-          <ProviderIcon provider={provider.providerId} size={20} />
+          <ProviderIcon provider={provider.providerId} style={{ inlineSize: "1.25rem", blockSize: "1.25rem" }} />
         </CardAction>
       </CardHeader>
       <CardContent>
