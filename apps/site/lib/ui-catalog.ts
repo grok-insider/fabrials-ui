@@ -2335,12 +2335,12 @@ export const uiCatalog: UiCatalogItem[] = [
     "Optional decorative storm illustration.",
     ["DitherScene"],
     [
-      ["variant", "hero | full", "hero enters from the right of the box; full covers it."],
+      ["variant", '"hero" | "full"', "`hero` comes in from the right of the box and leaves the left calm; `full` covers nearly all of it. Default \"hero\"."],
       ["reveal", "number", "Milliseconds for the one-time roll-in on first paint; off by default (0). Skipped under reduced motion."],
       ["seed", "number", "Another storm with the same look."],
       ["cell", "number", "CSS pixels per dither dot. Default 3."],
     ],
-    "Absolute: give the parent position: relative and keep text on the calm side or on a solid surface. The ramp fades into --fui-dither-bg, else --background. Painted once; no loop.",
+    "It fills its parent, which needs position: relative. Text in front of it needs that too, and stands on the calm side or on a surface of its own. The storm fades into --fui-dither-bg, else --background. Painted once; no loop.",
   ),
   ui(
     "dither-band",
@@ -2387,7 +2387,7 @@ export const uiCatalog: UiCatalogItem[] = [
     ["DitherCanvas"],
     [
       ["ramp", "string[] | { light: string[]; dark: string[] }", "The colours in order, one ramp or one per theme: a brightness of 0 is the first, of 1 the last. A field begins with the surface; a picture goes from dark to light. A stop named \"background\" is the surface behind the canvas (--fui-dither-bg, else --background)."],
-      ["field", "(theme, size, progress) => (u, v) => number", "Brightness field factory (0 to 1); rebuilt on resize and theme change. Receives progress 0 → 1 when reveal is set."],
+      ["field", "(theme, size, progress) => (u, v) => number", "Brightness field factory (0 to 1); rebuilt on resize and theme change. With reveal, progress goes from 0 to 1."],
       ["paint", "(context, size, theme) => void", "A scene drawn with Canvas 2D at the canvas's own resolution, one pixel for each dot. Its brightness is read back onto the ramp, and what is left unpainted is the background. Keep the function stable, or every render paints again."],
       ["source", "CanvasImageSource | string", "Picture or URL to dither. Loaded with crossOrigin=\"anonymous\" (an img still loading is waited for); wins over paint and field when provided."],
       ["fit", '"cover" | "contain"', 'How a source picture fills the canvas. Default "cover".'],

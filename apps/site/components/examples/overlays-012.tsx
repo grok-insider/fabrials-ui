@@ -368,7 +368,7 @@ const HARBOUR: MediaGridItem[] = [
 function OpenFromButton() {
   const viewer = useImageViewer();
   return (
-    <Button disabled={!viewer} onClick={() => viewer?.open(HARBOUR, 2)} size="sm" variant="outline">
+    <Button disabled={!viewer} onClick={() => viewer?.open(HARBOUR, 2)} size="sm" style={{ justifySelf: "start" }} variant="secondary">
       Open the third picture
     </Button>
   );

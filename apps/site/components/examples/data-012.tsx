@@ -235,6 +235,7 @@ export const ditherCanvasExamples: ExampleSet = {
             position: "relative",
             isolation: "isolate",
             blockSize: "16rem",
+            inlineSize: "min(100%, 34rem)",
             overflow: "hidden",
             borderRadius: "var(--fui-radius-lg)",
           }}
@@ -249,7 +250,7 @@ export const ditherCanvasExamples: ExampleSet = {
       title: "A picture, and one that cannot be read",
       description:
         "`source` takes a picture or its address, drawn at once when it is already decoded and waited for while it loads; a canvas with a source stays invisible until it arrives. `fit` fills or fits it, `tone` keeps the text over it readable, and a picture from another origin without CORS leaves the plain surface and calls `onError` once instead of throwing.",
-      code: `<DitherCanvas ramp={ramp} source={photo} fit="cover" mode="channels" levels={5} onError={(reason) => say(reason)} />`,
+      code: `<DitherCanvas ramp={ramp} source={photo} fit="contain" mode="channels" onError={(reason) => say(reason)} />`,
       render: () => <SourceCanvas />,
       align: "start",
     },
@@ -259,6 +260,7 @@ export const ditherCanvasExamples: ExampleSet = {
 /* ---------------------------------------------------------------- a viewport that zooms */
 
 const DAYS = [18, 26, 21, 34, 29, 12, 31, 24, 38, 27, 19, 33];
+const frame = { padding: "var(--fui-space-3)", background: "var(--card)", borderRadius: "var(--fui-radius-plate)" } as const;
 
 function Plan() {
   return (
@@ -278,25 +280,13 @@ export const zoomPanExamples: ExampleSet = {
       title: "A drawing, read closer",
       description:
         '`ZoomPan` holds anything: a diagram, a canvas, a wide table. It opens with all of it in view and lets the wheel scroll the page; with Ctrl or ⌘, or two fingers, the wheel zooms. In a view that has the screen to itself, `wheel="zoom"` gives it the wheel.',
-      code: `<div style={{ blockSize: "18rem", overflow: "hidden" }}>
-  <ZoomPan label="Sessions per day">
-    <Plan />
-  </ZoomPan>
-</div>`,
+      code: `<ZoomPan label="Sessions per day">
+  <Plan />
+</ZoomPan>`,
       render: () => (
-        <div
-          style={{
-            blockSize: "18rem",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--fui-radius-lg)",
-            inlineSize: "min(100%, 40rem)",
-            overflow: "hidden",
-          }}
-        >
-          <ZoomPan label="Sessions per day">
-            <Plan />
-          </ZoomPan>
-        </div>
+        <ZoomPan label="Sessions per day" style={{ ...frame, inlineSize: "min(100%, 34rem)" }}>
+          <Plan />
+        </ZoomPan>
       ),
       align: "start",
     },
@@ -309,19 +299,9 @@ export const zoomPanExamples: ExampleSet = {
   <Plan />
 </ZoomPan>`,
       render: () => (
-        <div
-          style={{
-            blockSize: "12rem",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--fui-radius-lg)",
-            inlineSize: "min(100%, 30rem)",
-            overflow: "hidden",
-          }}
-        >
-          <ZoomPan interactive={false}>
-            <Plan />
-          </ZoomPan>
-        </div>
+        <ZoomPan interactive={false} style={{ ...frame, inlineSize: "min(100%, 24rem)" }}>
+          <Plan />
+        </ZoomPan>
       ),
       align: "start",
     },

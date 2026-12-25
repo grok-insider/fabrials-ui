@@ -343,7 +343,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
   ),
   "dither-scene": () => (
     <div className="relative min-h-72 w-full overflow-hidden rounded-(--fui-radius-lg) border bg-background p-8">
-      <DitherScene />
+      <DitherScene className="max-sm:top-44 sm:left-2/5" />
       <div className="relative z-10 max-w-[18rem]">
         <p className="font-display text-3xl leading-none font-semibold">Tools for people who work beside AI agents.</p>
         <p className="mt-3 text-sm text-muted-foreground">Text stays on the calm side of the storm.</p>
@@ -374,7 +374,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
       <GridGuides />
       <div className="relative z-10 max-w-[18rem]">
         <p className="font-display text-3xl leading-none font-semibold">Tools for people who work beside AI agents.</p>
-        <p className="mt-3 text-sm text-muted-foreground">The grid the page is built on, drawn behind it.</p>
+        <p className="mt-3 text-sm text-muted-foreground">The grid the page is built on, drawn behind it from 768 px up.</p>
       </div>
     </div>
   ),

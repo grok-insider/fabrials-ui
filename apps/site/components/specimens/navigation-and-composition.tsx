@@ -338,7 +338,7 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
   "video-player": () => (
     <div className="relative w-40">
       <Image alt="" ratio="16 / 9" src={HARBOUR} />
-      <span className="absolute inset-0 m-auto grid size-9 place-items-center rounded-full bg-(--fui-media-scrim-strong) text-(--fui-media-ink)">
+      <span className="absolute inset-0 m-auto grid size-9 place-items-center rounded-md bg-(--fui-media-scrim-strong) text-(--fui-media-ink)">
         <Play fill="currentColor" size={16} strokeWidth={0} />
       </span>
     </div>
@@ -346,7 +346,7 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
 
   "audio-player": () => (
     <div className="flex w-full max-w-[13.5rem] items-center gap-2.5 text-xs text-foreground">
-      <Play className="shrink-0" fill="currentColor" size={16} strokeWidth={0} />
+      <Play className="shrink-0" size={16} />
       <span className="relative h-[3px] flex-1 rounded-full bg-foreground/25">
         <span className="absolute inset-y-0 start-0 w-2/5 rounded-full bg-foreground" />
         <span className="absolute start-2/5 top-1/2 size-3 -translate-1/2 rounded-full bg-foreground" />
