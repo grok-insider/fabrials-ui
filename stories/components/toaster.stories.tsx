@@ -4,14 +4,14 @@ import { Showcase } from "../showcase";
 import { toasterExamples } from "../../apps/site/components/examples/status";
 
 const description =
-  "Notices that say what happened, from anywhere in the app, as polite announcements that pause on hover.";
+  "Notices that say what happened, from anywhere in the page: three at most, each as wide as its words, over everything else.";
 
 const meta = {
   title: "Components/Toast",
   component: Toaster,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { position: "bottom-right", closeButton: false, expand: false },
+  args: { position: "bottom-right", closeButton: false },
   argTypes: {
     position: { control: "select", options: ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"] },
   },
@@ -29,11 +29,11 @@ export const Playground: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-      <Button onClick={() => toast.success("Account saved", { toasterId: "playground" })} variant="outline">
+      <Button onClick={() => toast.success("Account saved")} variant="outline">
         Success
       </Button>
       <Button
-        onClick={() => toast.error("Could not save the key", { description: "Check the connection and try again.", toasterId: "playground" })}
+        onClick={() => toast.error("Could not save the key", { description: "Check the connection and try again." })}
         variant="outline"
       >
         Error
@@ -44,14 +44,13 @@ export const Playground: Story = {
             loading: "Revoking key",
             success: "Key revoked",
             error: "Could not revoke the key",
-            toasterId: "playground",
           })
         }
         variant="outline"
       >
         A promise
       </Button>
-      <Toaster {...args} id="playground" />
+      <Toaster {...args} />
     </div>
   ),
 };

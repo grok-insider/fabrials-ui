@@ -133,7 +133,7 @@ function Parts() {
             </DropdownMenuContent>
           </DropdownMenu>
           <AlertDialog>
-            <AlertDialogTrigger render={<Button variant="destructive" />}>Revoke key</AlertDialogTrigger>
+            <AlertDialogTrigger render={<Button variant="outline" />}>Revoke key</AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogMedia>

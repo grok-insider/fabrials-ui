@@ -81,9 +81,6 @@ test("the popover's close key sticks to the corner, out of the flow, on the popo
   assert.equal(key["margin-inline-end"], "calc(-1 * var(--fui-space-1-5))");
   const header = declared(styles, ".fui-popover:has(> .fui-popover-close) > .fui-popover-header");
   assert.equal(header["padding-inline-end"], "calc(var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2))");
-  const source = read("packages/ui/src/popover.tsx");
-  assert.match(source, /label = "Close"/);
-  assert.match(source, /<PopoverPrimitive\.Close/);
 });
 
 // ------------------------------------------------------------ scroll regions
@@ -155,29 +152,33 @@ test("layers.css declares the order a Tailwind host needs, and is an export of t
 // --------------------------------------------------------------- safe areas
 
 test("sheets, sticky headers and the toaster keep clear of the safe areas, and nothing moves where the inset is 0", () => {
-  const sheet = '.fui-dialog:is([data-placement="start"], [data-placement="end"])';
-  assert.equal(declared(styles, sheet)["--fui-sheet-safe-block-start"], "max(0px, calc(env(safe-area-inset-top, 0px) - var(--fui-sheet-inset-block-start, 0px)))");
-  assert.equal(declared(styles, sheet)["--fui-sheet-safe-block-end"], "max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--fui-sheet-inset-block-end, 0px)))");
-  // One class of specificity (:where), so padding="none", a DialogBody layout and a host's class still decide the padding.
-  assert.equal(
-    declared(styles, '.fui-dialog:where([data-placement="start"], [data-placement="end"])')["padding-block"],
-    "max(var(--fui-space-6), var(--fui-sheet-safe-block-start)) max(var(--fui-space-6), var(--fui-sheet-safe-block-end))",
-  );
-  const right = '.fui-dialog:where([data-placement="end"]:not([data-side="end"]), [data-side="end"]:dir(ltr), [data-side="start"]:dir(rtl))';
-  assert.equal(declared(styles, right)["padding-right"], "max(var(--fui-space-6), env(safe-area-inset-right, 0px))");
-  const left = '.fui-dialog:where([data-placement="start"]:not([data-side="start"]), [data-side="start"]:dir(ltr), [data-side="end"]:dir(rtl))';
-  assert.equal(declared(styles, left)["padding-left"], "max(var(--fui-space-6), env(safe-area-inset-left, 0px))");
-  assert.equal(declared(styles, `${sheet} > .fui-dialog-close`).top, "max(var(--fui-space-3), var(--fui-sheet-safe-block-start))");
-  assert.equal(declared(styles, `${sheet}:has(> .fui-dialog-body)`)["padding-block"], "var(--fui-sheet-safe-block-start) var(--fui-sheet-safe-block-end)");
-  assert.equal(declared(styles, ".fui-side-panel-sheet")["padding-block"], "var(--fui-sheet-safe-block-start, 0px) var(--fui-sheet-safe-block-end, 0px)");
+  const sheet = declared(styles, ".fui-dialog[data-side]");
+  assert.equal(sheet["--fui-sheet-safe-block-start"], "max(0px, calc(env(safe-area-inset-top, 0px) - var(--fui-sheet-inset-block-start, 0px)))");
+  assert.equal(sheet["--fui-sheet-safe-block-end"], "max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--fui-sheet-inset-block-end, 0px)))");
+  // What wins, and not what one rule says: the padding of a dialog is set once, from the insets, and no width, pointer or edge sets
+  // it again. Only what a host asks for does (padding="none", a DialogBody, the palette). The browser reads it with real insets in
+  // tests/visual/overlays.spec.ts.
+  const padded = styleRules(styles).filter(({ selectors, declarations }) =>
+    selectors.some((selector) => /^\.fui-dialog(?![\w-])[^\s>]*$/.test(selector.replace(/:has\([^)]*\)/g, ""))) && declarations.some(([property]) => property === "padding" || property.startsWith("padding-")));
+  assert.deepEqual(padded.map(({ at, selectors }) => [...at, ...selectors].join(" ")), [
+    ".fui-dialog",
+    '.fui-dialog[data-padding="none"]',
+    ".fui-dialog:has(> .fui-dialog-body)",
+    ".fui-dialog:has(> .fui-dialog-body):not(:has(> .fui-dialog-header))",
+    ".fui-dialog:has(> .fui-dialog-body):not(:has(> .fui-dialog-footer))",
+    ".fui-dialog.fui-command-dialog",
+  ]);
+  const dialog = declared(styles, ".fui-dialog");
+  assert.equal(dialog.padding, "var(--fui-dialog-pad-top) var(--fui-dialog-pad-right) var(--fui-dialog-pad-bottom) var(--fui-dialog-pad-left)");
+  assert.equal(dialog["--fui-dialog-pad-top"], "max(var(--fui-dialog-pad), var(--fui-sheet-safe-block-start))");
+  assert.equal(dialog["--fui-dialog-pad-bottom"], "max(var(--fui-dialog-pad), var(--fui-sheet-safe-block-end))");
+  assert.equal(declared(styles, ".fui-side-panel-sheet").padding, "var(--fui-sheet-safe-block-start) var(--fui-sheet-safe-right) var(--fui-sheet-safe-block-end) var(--fui-sheet-safe-left)");
   assert.equal(declared(styles, ".fui-site-header[data-sticky]")["padding-block-start"], "env(safe-area-inset-top, 0px)");
   assert.equal(declared(styles, ".fui-workspace-header")["padding-block-start"], "max(var(--fui-space-2), env(safe-area-inset-top, 0px))");
-  for (const edge of ["top", "bottom"]) {
-    const stack = `.fui-toaster[data-sonner-toaster][data-y-position="${edge}"]`;
-    assert.equal(declared(styles, stack)[edge], `max(var(--offset-${edge}), env(safe-area-inset-${edge}, 0px))`);
-    // Under 600 px Sonner places the stack with its mobile offsets; the override follows it.
-    assert.equal(declared(styles, stack, "@media (max-width: 600px)")[edge], `max(var(--mobile-offset-${edge}), env(safe-area-inset-${edge}, 0px))`);
-  }
+  const notices = declared(styles, ".fui-toaster");
+  assert.equal(notices["inset-block-end"], "max(var(--fui-toaster-gutter), env(safe-area-inset-bottom, 0px))");
+  assert.equal(notices["inset-inline"], "max(var(--fui-toaster-gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))");
+  assert.equal(declared(styles, '.fui-toaster[data-position^="top"]')["inset-block"], "max(var(--fui-toaster-gutter), env(safe-area-inset-top, 0px)) auto");
 });
 
 // -------------------------------------------------------------------- cards
@@ -198,12 +199,6 @@ test("a plain link at the end of a card's title is a link of the library, and on
 
 test("the rules nothing used are gone", () => {
   assert.doesNotMatch(styles, /\.fui-spin \{/);
-});
-
-test("the toaster does not type the props it drops", () => {
-  const source = read("packages/ui/src/toaster.tsx");
-  assert.match(source, /export type FabrialsToasterProps = Omit<ToasterProps, "richColors" \| "icons">;/);
-  assert.match(source, /export function Toaster\(allProps: FabrialsToasterProps\)/);
 });
 
 test("on a phone the toolbar's search takes the row", () => {

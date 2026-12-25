@@ -167,7 +167,7 @@ export function ConnectionPanel({
       )}
 
       {(error || localError) && (
-        <Alert variant="destructive" role="alert">
+        <Alert tone="danger">
           <AlertDescription>{localError || error}</AlertDescription>
         </Alert>
       )}

@@ -1,15 +1,23 @@
+"use client";
 // Grouped form fields on native fieldsets, under shadcn's names for the Field family.
-import type { ComponentProps, ReactNode } from "react";
+
+import { useContext, useMemo, type ComponentProps, type ReactNode } from "react";
+import { FieldSetContext } from "./field-context";
 import { classes } from "./shared";
 
 /**
- * A group of related fields: a real `fieldset`, so a screen reader announces the legend and `disabled`
- * disables every native control inside it (Base UI checkboxes, switches and radios are spans and are not
- * covered: disable those yourself). It never overflows its column: `min-inline-size` is 0, where a bare
- * fieldset sizes to its widest child.
+ * A group of related fields: a real `fieldset`, so a screen reader announces the legend and `disabled` turns off every control
+ * inside it, except those in its legend. It never overflows its column: `min-inline-size` is 0, where a bare fieldset sizes to
+ * its widest child.
  */
-export function FieldSet({ className, ...props }: ComponentProps<"fieldset">) {
-  return <fieldset data-slot="field-set" className={classes("fui-fieldset", className)} {...props} />;
+export function FieldSet({ className, disabled = false, ...props }: ComponentProps<"fieldset">) {
+  const { off: outside } = useContext(FieldSetContext);
+  const off = outside || disabled;
+  return (
+    <FieldSetContext value={useMemo(() => ({ off, outside }), [off, outside])}>
+      <fieldset data-slot="field-set" className={classes("fui-fieldset", className)} disabled={disabled} {...props} />
+    </FieldSetContext>
+  );
 }
 
 /**
@@ -24,14 +32,17 @@ export function FieldLegend({
   divider = true,
   ...props
 }: ComponentProps<"legend"> & { variant?: "title" | "label"; divider?: boolean }) {
+  const { outside } = useContext(FieldSetContext);
   return (
-    <legend
-      data-slot="field-legend"
-      data-variant={variant}
-      data-divider={divider ? "" : undefined}
-      className={classes("fui-field-legend", className)}
-      {...props}
-    />
+    <FieldSetContext value={useMemo(() => ({ off: outside, outside }), [outside])}>
+      <legend
+        data-slot="field-legend"
+        data-variant={variant}
+        data-divider={divider ? "" : undefined}
+        className={classes("fui-field-legend", className)}
+        {...props}
+      />
+    </FieldSetContext>
   );
 }
 

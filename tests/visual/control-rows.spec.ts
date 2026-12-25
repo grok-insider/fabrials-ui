@@ -393,6 +393,33 @@ test("what is read only has the fill of a control and none of the keys that writ
   expect(fills.fills).toHaveLength(1);
 });
 
+test("a field set that is off is off as a whole, and the switch in its legend turns it on", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/iframe.html?id=tests-controls--field-sets&viewMode=story");
+  const set = page.getByTestId("reminders");
+  const reminders = set.getByRole("switch", { name: "Reminders" });
+  const rest = [
+    set.getByRole("textbox", { name: "Send them to" }),
+    set.getByRole("checkbox", { name: "Send a copy to me" }),
+    set.getByRole("checkbox", { name: "On weekends too" }),
+    set.getByRole("radio", { name: "In the morning" }),
+    set.getByRole("button", { name: "Send one now" }),
+  ];
+  for (const control of rest) await expect(control).toBeDisabled();
+  await expect(reminders).toBeEnabled();
+  await reminders.focus();
+  await page.keyboard.press("Tab");
+  expect(await set.evaluate((node) => node.contains(document.activeElement))).toBe(false);
+  await reminders.focus();
+  await page.keyboard.press("Space");
+  await expect(reminders).toBeChecked();
+  for (const control of rest) {
+    await page.keyboard.press("Tab");
+    await expect(control).toBeEnabled();
+    await expect(control).toBeFocused();
+  }
+});
+
 test("the red edge of what is wrong stays under the pointer and with the focus, and its words are an alert", async ({ page }) => {
   await open(page, "wrong");
   const danger = await page.evaluate(() => {

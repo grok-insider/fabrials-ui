@@ -93,7 +93,7 @@ export function Wizard({
       </div>
 
       {error && (
-        <Alert variant="destructive" role="alert">
+        <Alert tone="danger">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}

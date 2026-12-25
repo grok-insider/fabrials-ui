@@ -1,134 +1,103 @@
-/* Alert, StatePage, StatePanel, ErrorState, InlineConfirm and the toaster.
-   Sonner injects unlayered styles, so the toaster's overrides stay outside the components layer. The close control stays inside
-   the card so it cannot clip the leading edge, and height stays auto so a short measurement cannot crop the title or let the
-   next notice show through. */
+/* Alert, StatePage, StatePanel, ErrorState, InlineConfirm and the notices of `toast`. */
 @layer components {
-  .fui-alert-dialog-media {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-bottom: var(--fui-space-2);
-    border-radius: var(--fui-radius-md);
+  /* A notice is a neutral plate with its words in ink. Its glyph has the ink of its tone, in the page and in a toast. */
+  .fui-alert {
+    --fui-notice-ink: var(--muted-foreground);
+    padding: var(--fui-space-3) var(--fui-space-4);
+    border-radius: var(--fui-radius-plate);
     background: var(--fui-fill);
     color: var(--foreground);
-  }
-  .fui-alert-dialog-media svg {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-  /* An alert is a tinted plate: its tone mixed into the card, an edge in the same tone and the icon in its ink. --fui-alert-tint
-     and --fui-alert-border are what a variant sets. */
-  .fui-alert {
-    --fui-alert-tone: var(--muted-foreground);
-    --fui-alert-ink: var(--muted-foreground);
-    --fui-alert-tint: color-mix(in oklab, var(--fui-alert-tone) var(--fui-tint-strength), var(--card));
-    --fui-alert-border: transparent;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: var(--fui-space-1) var(--fui-space-3);
-    padding: var(--fui-space-3) var(--fui-space-4);
-    border: 0;
-    border-radius: var(--fui-radius-plate);
-    background: var(--fui-alert-tint);
-    color: var(--foreground);
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
     overflow-wrap: anywhere;
   }
-  .fui-alert:has(> svg) {
-    grid-template-columns: auto minmax(0, 1fr);
+  .fui-alert[data-variant="info"],
+  .fui-toast[data-type="info"] {
+    --fui-notice-ink: var(--fui-info-ink);
   }
-  .fui-alert > svg {
-    grid-row: 1 / span 3;
-    width: 1.125rem;
-    height: 1.125rem;
-    margin-top: 0.0625rem;
-    color: var(--fui-alert-ink);
+  .fui-alert[data-variant="success"],
+  .fui-toast[data-type="success"] {
+    --fui-notice-ink: var(--fui-success-ink);
+  }
+  .fui-alert[data-variant="warning"],
+  .fui-toast[data-type="warning"] {
+    --fui-notice-ink: var(--fui-warning-ink);
+  }
+  .fui-alert[data-variant="destructive"],
+  .fui-toast[data-type="error"] {
+    --fui-notice-ink: var(--fui-danger-ink);
+  }
+  /* The glyph stands beside the first line and everything else starts at one x, however much there is of it. */
+  .fui-alert-body {
+    position: relative;
+  }
+  .fui-alert-body:has(> svg) {
+    padding-inline-start: calc(1rem + var(--fui-space-2));
+  }
+  .fui-alert-body > svg {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: 0.125rem;
+    color: var(--fui-notice-ink);
+  }
+  .fui-alert-body > .fui-tone-glyph:has(~ svg) {
+    display: none;
+  }
+  .fui-alert-body > :not(svg) + * {
+    margin-block-start: var(--fui-space-0-5);
   }
   .fui-alert-title {
     font-weight: var(--fui-weight-semibold);
-    line-height: var(--fui-leading-sm);
   }
-  .fui-alert .fui-description {
+  /* With no title over it, the description is what the notice says. */
+  .fui-alert-body > .fui-alert-description {
+    color: inherit;
+    line-height: inherit;
+  }
+  .fui-alert-title + .fui-alert-description {
     color: var(--muted-foreground);
   }
-  .fui-alert-action {
-    margin-top: var(--fui-space-2);
+  .fui-alert-body > .fui-alert-action {
+    margin-block-start: var(--fui-space-3);
   }
-  .fui-alert[data-variant="info"] {
-    --fui-alert-tone: var(--brand);
-    --fui-alert-ink: var(--brand-ink);
-  }
-  .fui-alert[data-variant="success"] {
-    --fui-alert-tone: var(--success);
-    --fui-alert-ink: var(--fui-success-ink);
-  }
-  .fui-alert[data-variant="warning"] {
-    --fui-alert-tone: var(--warning);
-    --fui-alert-ink: var(--fui-warning-ink);
-  }
-  .fui-alert[data-variant="destructive"] {
-    --fui-alert-tone: var(--destructive);
-    --fui-alert-ink: var(--fui-danger-ink);
-  }
-  .fui-alert[data-variant="destructive"] .fui-alert-title {
-    color: var(--fui-danger-ink);
-  }
-  /* layout="inline". A container cannot restyle itself, so the alert is the container and its body is the grid that
-     answers to it. The alert fills the width it is given (a container with inline containment has no intrinsic width). */
+  /* An element cannot answer to its own width, so the alert is the container and its body answers: 46rem inside is a plate of
+     48. A container has no width of its own content, and takes what there is. */
   .fui-alert[data-layout="inline"] {
-    display: block;
-    inline-size: 100%;
     container: fui-alert / inline-size;
+    inline-size: 100%;
   }
-  .fui-alert-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: var(--fui-space-1) var(--fui-space-3);
-    min-inline-size: 0;
-  }
-  .fui-alert-body:has(> svg) {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .fui-alert-body > svg {
-    grid-row: 1 / span 3;
-    width: 1.125rem;
-    height: 1.125rem;
-    margin-top: 0.0625rem;
-    color: var(--fui-alert-ink);
-  }
-  @container fui-alert (min-width: 48rem) {
+  @container fui-alert (min-width: 46rem) {
     .fui-alert-body {
       display: flex;
-      align-items: baseline;
       column-gap: var(--fui-space-3);
     }
-    .fui-alert-body > svg {
-      flex: none;
-      align-self: flex-start;
+    .fui-alert-body > :not(svg) + * {
+      margin-block-start: 0;
     }
-    .fui-alert-body > .fui-alert-title {
+    .fui-alert-body > .fui-alert-title:has(+ .fui-alert-description) {
       flex: none;
+      max-inline-size: 50%;
     }
     .fui-alert-body > .fui-alert-description {
-      flex: 1 1 0;
-      min-inline-size: 0;
+      max-inline-size: none;
     }
+    /* As tall as the line: its keys stand out over and under it, and the plate is as tall as one with no action. */
     .fui-alert-body > .fui-alert-action {
       flex: none;
-      margin: 0;
+      flex-wrap: nowrap;
+      block-size: var(--fui-leading-sm);
+      margin-block-start: 0;
       margin-inline-start: auto;
-      align-self: center;
+    }
+    @media (pointer: coarse) {
+      .fui-alert-body {
+        margin-block: var(--fui-space-1);
+      }
     }
   }
-  /* What a notice, a count, a field, a slider, a legend and a single key gained (Alert retry and reveal, the count
-     under a field, the parts of a Field, a Slider's label and group, ChartLegend/LegendItem/Swatch/ColorRamp, Toggle, and the
-     class hooks badgeVariants, tabsListVariants and toggleVariants return). A piece that already drew itself keeps its rules:
-     the class hooks are guarded with `:not([data-…])` so they never reach a component that carries the attribute. */
-  /* An alert that arrived after the first paint scrolls itself into view, keeping clear of a sticky header above it and of
-     an ActionBar below. */
   .fui-alert[data-reveal] {
     scroll-margin-block-start: calc(var(--fui-header-height, 0px) + var(--fui-space-3));
     scroll-margin-block-end: calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-3));
@@ -315,27 +284,10 @@
       border: 1px solid CanvasText;
     }
   }
-  .fui-toast-icon {
-    width: 1.125rem;
-    height: 1.125rem;
-    flex-shrink: 0;
-  }
-  .fui-toast-icon[data-tone="success"] {
-    color: var(--fui-success-ink);
-  }
-  .fui-toast-icon[data-tone="warning"] {
-    color: var(--fui-warning-ink);
-  }
-  .fui-toast-icon[data-tone="danger"] {
-    color: var(--fui-danger-ink);
-  }
-  .fui-toast-icon[data-tone="info"] {
-    color: var(--brand-ink);
-  }
   /* States and time (InlineConfirm, Countdown, StatePage, ErrorState, BackButton, ActionBar) */
-  /* A question asked in place: a quiet block, not a plate, so it can sit on a card. The answer that destroys is the one red thing
-     in it. When it opens it is scrolled into view
-     with this much kept free under it: the sticky bar's measured height and the on-screen keyboard, when either is there. */
+  /* A question asked in place: a quiet block, not a plate, so it can sit on a card. The answer that destroys is the one red thing in it.
+     When it opens it is scrolled into view with this much kept free under it: the sticky bar's measured height and the on-screen
+     keyboard, when either is there. */
   .fui-inline-confirm {
     display: grid;
     gap: var(--fui-space-3);
@@ -367,11 +319,28 @@
     color: var(--muted-foreground);
     text-wrap: pretty;
   }
-  .fui-inline-confirm-acknowledgement {
+  .fui-confirm-acknowledgement {
     display: grid;
+    gap: var(--fui-space-1);
     min-inline-size: 0;
   }
-  .fui-inline-confirm-error {
+  /* The target is 24 px high, or 44 under a finger, and most of what it has over its words is in the gaps around it. */
+  .fui-confirm-acknowledgement > .fui-native-choice {
+    align-items: flex-start;
+    min-block-size: 0;
+    margin-block: -0.125rem;
+    padding-block: 0.125rem;
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-confirm-acknowledgement > .fui-native-choice {
+      margin-block: -0.5rem;
+      padding-block: 0.75rem;
+    }
+  }
+  .fui-confirm-acknowledgement .fui-native-checkbox {
+    margin-block-start: 0.1875rem;
+  }
+  .fui-confirm-error {
     display: flex;
     align-items: flex-start;
     gap: var(--fui-space-2);
@@ -380,7 +349,7 @@
     font-size: var(--fui-text-control);
     line-height: var(--fui-leading-sm);
   }
-  .fui-inline-confirm-error > svg {
+  .fui-confirm-error > svg {
     flex-shrink: 0;
     inline-size: 1rem;
     block-size: 1rem;
@@ -393,14 +362,8 @@
     min-inline-size: 0;
   }
   @media (max-width: 30rem) {
-    /* On a phone the two answers share the row, so neither is a small target beside a large one. */
     .fui-inline-confirm-actions > .fui-button {
-      flex: 1 1 8rem;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-inline-confirm {
-      animation: fui-inline-confirm-in var(--fui-duration-slow) var(--fui-ease-out) both;
+      flex: 1 1 auto;
     }
   }
   @media (forced-colors: active) {
@@ -412,230 +375,156 @@
       border: 2px solid CanvasText;
     }
   }
-  @media (prefers-reduced-motion: no-preference) {
-  @keyframes fui-inline-confirm-in {
-    from {
-      opacity: 0;
-      translate: 0 4px;
+  /* The notices of `toast`: a list on one edge of the page, the newest nearest to it. Base UI measures each one and says how much
+     stands before it, so the others go to their new place when one comes or leaves. */
+  .fui-toaster {
+    --fui-toaster-gutter: var(--fui-space-6);
+    --fui-toaster-way: -1;
+    position: fixed;
+    z-index: var(--fui-z-toast);
+    inset-block-end: max(var(--fui-toaster-gutter), env(safe-area-inset-bottom, 0px));
+    inset-inline: max(var(--fui-toaster-gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    outline: none;
+  }
+  .fui-toaster[data-position^="top"] {
+    --fui-toaster-way: 1;
+    inset-block: max(var(--fui-toaster-gutter), env(safe-area-inset-top, 0px)) auto;
+  }
+  .fui-toast {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    z-index: calc(100 - var(--toast-index));
+    inline-size: max-content;
+    max-inline-size: min(28rem, 100%);
+    border: 1px solid var(--fui-toast-border, var(--fui-overlay-border));
+    border-radius: var(--fui-radius-lg);
+    background: var(--fui-toast-surface, var(--fui-overlay-surface));
+    color: var(--popover-foreground);
+    box-shadow: var(--fui-toast-shadow, var(--fui-overlay-shadow));
+    backdrop-filter: var(--fui-toast-filter, var(--fui-overlay-filter));
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
+    translate: 0 calc(var(--fui-toaster-way) * (var(--toast-offset-y) + var(--toast-index) * var(--fui-space-2)));
+    transition: opacity var(--fui-duration-fade) var(--fui-ease-out);
+  }
+  .fui-toaster[data-position^="top"] > .fui-toast {
+    inset-block: 0 auto;
+  }
+  .fui-toaster[data-position$="left"] > .fui-toast {
+    inset-inline: 0 auto;
+  }
+  .fui-toaster[data-position$="center"] > .fui-toast {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+  @media (max-width: 40rem) {
+    .fui-toaster {
+      --fui-toaster-gutter: var(--fui-space-4);
+    }
+    .fui-toaster[data-position] > .fui-toast {
+      inset-inline: 0;
+      margin-inline: auto;
     }
   }
+  .fui-toast:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
   }
-}
-
-/*
- * Sonner injects unlayered styles, so these overrides stay outside the
- * components layer. State tints use success, warning and danger ink — never
- * a decorative colour. The close control stays inside the card so it cannot clip
- * the leading edge, and height stays auto so a short measurement cannot crop
- * the title or let the next notice show through.
- */
-.fui-toaster[data-sonner-toaster] {
-  z-index: var(--fui-z-toast);
-  max-width: calc(100vw - 2rem);
-}
-/* The stack keeps clear of the notch and the home indicator. Sonner places it with these offsets (its own rules, and
-   the narrow ones under 600 px); the larger of the offset and the inset wins, so nothing moves where the inset is 0. */
-.fui-toaster[data-sonner-toaster][data-y-position="top"] {
-  top: max(var(--offset-top), env(safe-area-inset-top, 0px));
-}
-.fui-toaster[data-sonner-toaster][data-y-position="bottom"] {
-  bottom: max(var(--offset-bottom), env(safe-area-inset-bottom, 0px));
-}
-.fui-toaster[data-sonner-toaster][data-x-position="left"] {
-  left: max(var(--offset-left), env(safe-area-inset-left, 0px));
-}
-.fui-toaster[data-sonner-toaster][data-x-position="right"] {
-  right: max(var(--offset-right), env(safe-area-inset-right, 0px));
-}
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster][data-y-position="top"] {
-  top: max(var(--mobile-offset-top), env(safe-area-inset-top, 0px));
-}
-}
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster][data-y-position="bottom"] {
-  bottom: max(var(--mobile-offset-bottom), env(safe-area-inset-bottom, 0px));
-}
-}
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster][data-x-position="left"] {
-  left: var(--mobile-offset-left);
-}
-}
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster][data-x-position="right"] {
-  right: var(--mobile-offset-right);
-}
-}
-.fui-toaster[data-sonner-toaster][dir="ltr"],
-.fui-toaster[data-sonner-toaster][dir="rtl"] {
-  --toast-icon-margin-start: 0px;
-  --toast-icon-margin-end: 0px;
-  --toast-svg-margin-start: 0px;
-  --toast-svg-margin-end: 0px;
-  --toast-close-button-transform: none;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast] {
-  transition:
-    transform var(--fui-duration) var(--fui-ease),
-    opacity var(--fui-duration) var(--fui-ease),
-    height var(--fui-duration) var(--fui-ease),
-    box-shadow var(--fui-duration) var(--fui-ease);
-}
-/* A toast held by a finger follows it exactly: its transform has no transition until it is let go. (Sonner says so
-   itself, with fewer attributes than the rule above, which would win and leave the toast 150 ms behind the hand.) */
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-swiping="true"] {
-  transition-property: opacity, height, box-shadow;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-y-position="bottom"]:not([data-mounted="true"]) {
-  --y: translateY(4px);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-y-position="top"]:not([data-mounted="true"]) {
-  --y: translateY(-4px);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
-  align-items: center;
-  gap: var(--fui-space-2);
-  width: min(var(--width), calc(100vw - 2rem));
-  height: auto;
-  min-height: 2.75rem;
-  padding-block: 0.625rem;
-  padding-inline: var(--fui-space-3);
-  overflow: visible;
-  border-radius: var(--fui-radius-plate);
-  background: var(--fui-toast-surface, var(--fui-overlay-surface));
-  border-color: var(--fui-toast-border, var(--fui-overlay-border));
-  box-shadow: var(--fui-toast-shadow, var(--fui-overlay-shadow));
-  backdrop-filter: var(--fui-toast-filter, var(--fui-overlay-filter));
-  color: var(--foreground);
-  font-family: var(--fui-font-sans);
-  font-size: var(--fui-text-sm);
-  line-height: var(--fui-leading-sm);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="success"],
-.fui-toaster[data-sonner-toaster] [data-rich-colors="true"][data-sonner-toast][data-type="success"] {
-  background: var(--fui-toast-surface, var(--fui-overlay-surface));
-  color: var(--foreground);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="error"],
-.fui-toaster[data-sonner-toaster] [data-rich-colors="true"][data-sonner-toast][data-type="error"] {
-  background: var(--fui-toast-surface, var(--fui-overlay-surface));
-  color: var(--foreground);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="warning"],
-.fui-toaster[data-sonner-toaster] [data-rich-colors="true"][data-sonner-toast][data-type="warning"] {
-  background: var(--fui-toast-surface, var(--fui-overlay-surface));
-  color: var(--foreground);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="info"],
-.fui-toaster[data-sonner-toaster] [data-rich-colors="true"][data-sonner-toast][data-type="info"] {
-  background: var(--fui-toast-surface, var(--fui-overlay-surface));
-  color: var(--foreground);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] {
-  width: 1rem;
-  height: 1rem;
-  margin: 0;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] svg {
-  width: 1rem;
-  height: 1rem;
-  margin: 0;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-content] {
-  flex: 1 1 auto;
-  gap: 0.125rem;
-  min-width: 0;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-title] {
-  font-weight: var(--fui-weight-medium);
-  line-height: var(--fui-leading-sm);
-  color: var(--foreground);
-  overflow-wrap: anywhere;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-description] {
-  color: var(--muted-foreground);
-  line-height: var(--fui-leading-sm);
-  overflow-wrap: anywhere;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
-  position: static;
-  top: auto;
-  right: auto;
-  left: auto;
-  order: 1;
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin-block: 0;
-  margin-inline: auto 0;
-  transform: none;
-  border: 0;
-  border-radius: var(--fui-radius-sm);
-  background: transparent;
-  color: var(--muted-foreground);
-  box-shadow: none;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] svg {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]:hover {
-  background: var(--accent);
-  color: var(--foreground);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]:focus-visible,
-.fui-toaster[data-sonner-toaster] [data-sonner-toast]:focus-visible {
-  outline: 2px solid var(--fui-focus);
-  outline-offset: 2px;
-  box-shadow: var(--fui-shadow-lg);
-}
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
-  height: 2rem;
-  margin: 0;
-  padding: 0 var(--fui-space-3);
-  border-radius: var(--fui-radius-md);
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-family: inherit;
-  font-size: var(--fui-text-xs);
-  font-weight: var(--fui-weight-medium);
-}
-/* `[data-sonner-theme]` is not decoration: Sonner injects its own sheet after this one, and its dark rule for the cancel button
-   (`[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast][data-styled=true] [data-cancel]`, a 30 % white fill) ties
-   this selector at five and wins by coming later. One more attribute outranks it in both themes. */
-.fui-toaster[data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-cancel] {
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--foreground);
-}
-/* A compact pill sized to its message, centred, instead of a full-width card. */
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
-  left: 0;
-  right: 0;
-  width: fit-content;
-  max-width: calc(100% - var(--mobile-offset-left) - var(--mobile-offset-right));
-  min-height: 2.5rem;
-  margin-inline: auto;
-  padding-block: 0.5rem;
-  padding-inline: var(--fui-space-3) var(--fui-space-4);
-  border-radius: var(--fui-radius-xl);
-}
-}
-@media (max-width: 600px) {
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"]:not(:has([data-description], [data-button])) {
-  border-radius: var(--fui-radius-full);
-}
-}
-@media (max-width: 767px), (pointer: coarse) {
-.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
-  width: 2.75rem;
-  height: 2.75rem;
-}
-}
-@media (prefers-reduced-motion: reduce) {
-.fui-toaster[data-sonner-toaster] [data-sonner-toast] {
-  transition: none;
-}
+  .fui-toast:is([data-starting-style], [data-ending-style], [data-limited]) {
+    opacity: 0;
+  }
+  .fui-toast[data-limited] {
+    pointer-events: none;
+  }
+  .fui-toast[data-ending-style] {
+    transition-duration: var(--fui-duration-fade-exit);
+  }
+  /* Pushed away, it leaves from where the finger let it go. */
+  .fui-toast[data-ending-style][data-swipe-direction] {
+    transform: translate(var(--toast-swipe-movement-x), var(--toast-swipe-movement-y));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-toast {
+      transition:
+        opacity var(--fui-duration-fade) var(--fui-ease-out),
+        transform var(--fui-duration) var(--fui-ease-out),
+        translate var(--fui-duration-slow) var(--fui-ease);
+    }
+    .fui-toast:is([data-starting-style], [data-ending-style]:not([data-swipe-direction])) {
+      transform: translateY(calc(var(--fui-toaster-way) * -4px));
+    }
+    .fui-toast[data-ending-style][data-swipe-direction] {
+      transform: translate(calc(var(--toast-swipe-movement-x) * 1.5), calc(var(--toast-swipe-movement-y) * 1.5));
+    }
+    .fui-toast-swapped {
+      animation: fui-toast-in var(--fui-duration) var(--fui-ease-out);
+    }
+    @keyframes fui-toast-in {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+  /* The glyph, the title and the keys stand on one line of 32 px, on every pointer: a finger gets its 44 from data-hit, which is
+     the height of the plate. With a description the keys go under it, where the words start. */
+  .fui-toast-content {
+    display: grid;
+    grid-template: "glyph title keys close" / auto minmax(0, 1fr) auto auto;
+    align-items: start;
+    padding: 0.3125rem;
+    padding-inline-start: var(--fui-space-3);
+  }
+  .fui-toast-content[data-described] {
+    grid-template: "glyph title close" "glyph words words" "glyph keys keys" / auto minmax(0, 1fr) auto;
+  }
+  .fui-toast-glyph {
+    grid-area: glyph;
+    display: flex;
+    margin-block: var(--fui-space-2);
+    margin-inline-end: var(--fui-space-2);
+  }
+  .fui-toast-content .fui-button {
+    min-block-size: 2rem;
+    min-inline-size: 2rem;
+  }
+  .fui-toast-glyph > svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    color: var(--fui-notice-ink);
+  }
+  .fui-toast-title,
+  .fui-toast-description {
+    margin-block: var(--fui-space-1-5);
+    margin-inline: 0 0.4375rem;
+    overflow-wrap: anywhere;
+  }
+  .fui-toast-title {
+    grid-area: title;
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-toast-description {
+    grid-area: words;
+    margin-block-start: calc(-1 * var(--fui-space-1));
+    color: var(--muted-foreground);
+  }
+  .fui-toast-keys {
+    grid-area: keys;
+    display: flex;
+    gap: var(--fui-space-1);
+    margin-inline-start: 0.3125rem;
+  }
+  .fui-toast-content[data-described] > .fui-toast-keys {
+    flex-wrap: wrap;
+    margin-block: var(--fui-space-0-5) 0.4375rem;
+    margin-inline-start: 0;
+  }
+  .fui-toast-close {
+    grid-area: close;
+    margin-inline-start: var(--fui-space-1);
+    color: var(--muted-foreground);
+  }
+  .fui-toast-content[data-described] > .fui-toast-close {
+    margin-block-end: calc(-1 * var(--fui-space-2));
+  }
 }

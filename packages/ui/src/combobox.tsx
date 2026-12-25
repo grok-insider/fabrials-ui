@@ -93,12 +93,32 @@ const dotted = {
   ChipRemove: BaseCombobox.ChipRemove,
 };
 
+/** Escape is the key that leaves. Base UI empties the field with it while the list is closed; here it goes on to what is around. */
+function leaves(details: BaseCombobox.Root.ChangeEventDetails) {
+  if (details.reason !== "escape-key") return false;
+  details.cancel();
+  details.allowPropagation();
+  return true;
+}
+
 /**
  * A field that filters a list as you type. `items` is the list, `multiple` keeps several values; the rest is Base UI's
- * Combobox root (`value`, `onValueChange`, `itemToStringLabel`, `autoHighlight`, `disabled`, `name`…).
+ * Combobox root (`value`, `onValueChange`, `itemToStringLabel`, `autoHighlight`, `disabled`, `name`…). Escape closes the list
+ * and never empties the field.
  */
 export function ComboboxRoot<Value, Multiple extends boolean | undefined = false, Item = Value>(props: BaseCombobox.Root.Props<Value, Multiple, Item>) {
-  return <BaseCombobox.Root {...useFieldControl(props, { takes: HOLDS_VALUE })} />;
+  const { onValueChange, onInputValueChange, ...root } = useFieldControl(props, { takes: HOLDS_VALUE });
+  return (
+    <BaseCombobox.Root<Value, Multiple, Item>
+      {...(root as BaseCombobox.Root.Props<Value, Multiple, Item>)}
+      onValueChange={(value, details) => {
+        if (!leaves(details)) onValueChange?.(value, details);
+      }}
+      onInputValueChange={(value, details) => {
+        if (!leaves(details)) onInputValueChange?.(value, details);
+      }}
+    />
+  );
 }
 
 /**

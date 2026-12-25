@@ -1,5 +1,7 @@
 // Origin: the key handlers of Radiant's lesson screens. No directive: pure matching, tested without a DOM.
 
+import { keyShortcutsValue } from "./shortcut";
+
 /** What the matcher reads of a `KeyboardEvent`. */
 export type HotkeyEvent = {
   key: string;
@@ -134,29 +136,9 @@ export function isControlTarget(target: unknown, selector: string = HOTKEY_CONTR
   return !!element && typeof element.closest === "function" && element.closest(selector) != null;
 }
 
-const ARIA_KEYS: Record<string, string> = { " ": "Space", "+": "Plus" };
-
 /** A hotkey in the syntax of `aria-keyshortcuts`: "mod+k" is "Control+K Meta+K", "shift+?" is "Shift+?". */
 export function ariaKeyshortcuts(combo: string): string {
   const hotkey = parseHotkey(combo);
-  if (!hotkey.key) return "";
-  const key = ARIA_KEYS[hotkey.key] ?? (hotkey.key.length === 1 ? hotkey.key.toUpperCase() : named(hotkey.key));
-  const rest = [hotkey.alt && "Alt", hotkey.shift && "Shift"].filter((part): part is string => !!part);
-  const chord = (first: string[]) => [...first, ...rest, key].join("+");
-  if (hotkey.mod) return `${chord(["Control"])} ${chord(["Meta"])}`;
-  return chord([hotkey.ctrl && "Control", hotkey.meta && "Meta"].filter((part): part is string => !!part));
-}
-
-const KEY_NAMES: Record<string, string> = {
-  arrowup: "ArrowUp",
-  arrowdown: "ArrowDown",
-  arrowleft: "ArrowLeft",
-  arrowright: "ArrowRight",
-  pageup: "PageUp",
-  pagedown: "PageDown",
-};
-
-/** A named key in the spelling of `KeyboardEvent.key`: "arrowleft" is "ArrowLeft", "escape" is "Escape". */
-function named(key: string): string {
-  return KEY_NAMES[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
+  const held = (["mod", "ctrl", "meta", "alt", "shift"] as const).filter((modifier) => hotkey[modifier]);
+  return (hotkey.key && keyShortcutsValue([...held, hotkey.key])) || "";
 }
