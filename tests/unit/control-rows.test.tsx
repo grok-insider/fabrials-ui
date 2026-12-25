@@ -40,6 +40,7 @@ import {
   Switch,
   Textarea,
   ThemeSwitcher,
+  Toggle,
   ToggleGroup,
   ToggleGroupItem,
   Toolbar,
@@ -89,6 +90,8 @@ test("every control takes sm, default and lg, and md is another name for the mid
   // An icon button is the square of the same word.
   assert.deepEqual((["sm", undefined, "lg", "touch"] as const).map((size) => sizes(html(<IconButton label="Go" size={size} />))[0]), ["icon-sm", "icon", "icon-lg", "icon-lg"]);
   assert.deepEqual((["sm", "default", "lg"] as const).map((size) => sizes(html(<Toolbar aria-label="Text"><ToolbarButton label="Bold" size={size} /></Toolbar>))[0]), ["icon-sm", "icon", "icon-lg"]);
+  // In a group a Toggle is one of its keys: the size and the look are the group's.
+  assert.match(html(<ToggleGroup size="sm"><Toggle size="lg" value="a" variant="outline">A</Toggle></ToggleGroup>), /<button [^>]*class="fui-toggle"/);
   assert.equal(canonicalSize("md", "default"), "default");
   assert.equal(canonicalSize(undefined, "default"), undefined);
 });
@@ -181,6 +184,8 @@ test("what is not one element takes what it has a use for", () => {
   const keys = inside(<ToggleGroup><ToggleGroupItem value="a">A</ToggleGroupItem></ToggleGroup>).match(/<div [^>]*role="group"[^>]*>/)![0];
   assert.match(keys, /data-invalid="" id="plan" aria-describedby="plan-description plan-error" aria-labelledby="plan-label"/);
   assert.doesNotMatch(keys, /aria-invalid|required/);
+  // The theme names itself only where no label does.
+  assert.match(inside(<ThemeSwitcher onValueChange={nothing} value="system" />).match(/<div [^>]*role="group"[^>]*>/)![0], /^(?!.*aria-label=).* aria-labelledby="plan-label"/);
   // The code is a group whose slots are wrong, and its first one has the name.
   const code = inside(<InputOTP length={2} />);
   assert.match(code, /role="group" aria-describedby="plan-description plan-error" aria-labelledby="plan-label"/);
@@ -292,4 +297,6 @@ test("a number is written in the language of the page, and the field's own wins"
   const written = (node: ReactNode) => html(<LabelsProvider locale="de">{node}</LabelsProvider>).match(/<input [^>]*class="fui-number-field-input" value="([^"]*)"/)?.[1];
   assert.equal(written(<NumberField defaultValue={1240.5} />), "1.240,5");
   assert.equal(written(<NumberField defaultValue={1240.5} locale="en" />), "1,240.5");
+  const several = <MultiSelect id="places" label="Places" onValueChange={nothing} options={[]} value={["Harbour", "Market", "Station"]} />;
+  assert.match(html(<LabelsProvider locale="ar-EG">{several}</LabelsProvider>), />\+٢<.*> and ٢ more</);
 });

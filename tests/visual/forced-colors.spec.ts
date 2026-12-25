@@ -1,8 +1,8 @@
 // Windows high contrast, as Chromium emulates it. Every assertion reads a computed style that the forced-colors block of styles.css
 // is responsible for; none compares pixels, and no reference image is added.
 // Chromium only: WebKit's emulation does not map system colors (it was already seen to paint everything Canvas on x-tracker), so a
-// red result there would be a false one; Firefox is looked at by hand.
-import { expect, test, type Page } from "@playwright/test";
+// red result there would be a false one; Firefox is looked at by hand, but for the mark of what is at work.
+import { chromium, expect, firefox, test, type Page } from "@playwright/test";
 
 test.skip(({ browserName }) => browserName !== "chromium", "forced-colors emulation maps system colors in Chromium only");
 
@@ -36,23 +36,24 @@ async function palette(page: Page) {
 }
 
 /**
- * The painted colour at a fraction of an element's width, from a screenshot of it. For what getComputedStyle cannot answer:
- * the filled part of a <progress> lives in a UA pseudo-element whose computed style is not the painted one.
+ * The painted colour at a fraction of an element's width, from a screenshot of it, half way down unless `down` says where. For what
+ * getComputedStyle cannot answer: the filled part of a <progress> lives in a UA pseudo-element whose computed style is not the
+ * painted one, and a forced palette drops a gradient that is still in the computed style.
  */
-async function paintedAt(page: Page, selector: string, fractions: number[]): Promise<string[]> {
+async function paintedAt(page: Page, selector: string, fractions: number[], down = 0.5): Promise<string[]> {
   const png = await page.locator(selector).first().screenshot();
   return page.evaluate(
-    async ([base64, at]) => {
+    async ([base64, at, row]) => {
       const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
       const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
       const context = canvas.getContext("2d")!;
       context.drawImage(bitmap, 0, 0);
       return (at as number[]).map((fraction) => {
         const x = Math.min(bitmap.width - 1, Math.max(0, Math.round(bitmap.width * fraction)));
-        return Array.from(context.getImageData(x, Math.floor(bitmap.height / 2), 1, 1).data).join(",");
+        return Array.from(context.getImageData(x, Math.floor(bitmap.height * row), 1, 1).data).join(",");
       });
     },
-    [png.toString("base64"), fractions] as const,
+    [png.toString("base64"), fractions, down] as const,
   );
 }
 
@@ -368,3 +369,22 @@ for (const scheme of ["light", "dark"] as const) {
     });
   });
 }
+
+for (const [name, engine] of Object.entries({ chromium, firefox }))
+  test(`${name}: what is at work shows its mark, in the ink of the words beside it`, async () => {
+    const browser = await engine.launch();
+    const page = await browser.newPage({ colorScheme: "dark", forcedColors: "active", reducedMotion: "reduce" });
+    await page.goto(`http://127.0.0.1:${process.env.STORYBOOK_PORT ?? "6041"}/iframe.html?id=tests-foundation--controls&viewMode=story&globals=theme:dark`);
+    const key = page.locator(".fui-button[data-loading]").first();
+    await expect(key).toBeVisible();
+    const ink = () => key.evaluate((node) => `${getComputedStyle(node).color.match(/\d+/g)!.join(",")},255`);
+    // The lit cell stands at the top of the ring.
+    const lit = () => paintedAt(page, ".fui-button[data-loading] .fui-spinner", [0.5], 0.125);
+    expect(await lit()).toEqual([await ink()]);
+    // In a row that the palette marks, the ink is the one of that row.
+    const before = await ink();
+    await key.evaluate((node) => (node.style.cssText = "forced-color-adjust: none; background: Highlight; color: HighlightText"));
+    expect(await ink()).not.toBe(before);
+    expect(await lit()).toEqual([await ink()]);
+    await browser.close();
+  });
