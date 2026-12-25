@@ -51,6 +51,7 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `ActivityStrip`: the cells are steps of `--chart-1`, the colour of the other single series (they were Stormlight), and a cell with the tone `success` is grey, so that a warning or a failure is what is seen. Where the cells would be narrower than 3 px they join into one strip; ninety days on a phone were lines as thin as the gaps between them. In forced colours the cells are fills of the palette's own colours, with no edges. Its CSS needs the count of cells for the gap, in `--fui-activity-count`: a strip a host draws itself with our classes keeps gaps of 2 px without it.
 - `Sparkline` keeps its colour when it is given a `style`; a width set there drew it in the colour of text.
 - `Stat` and `AvatarGroupCount` put the figure, the change and the count in a `<bdi>`, so that a sign stays before its number on a right-to-left page; it read "3.1%+" and "2+".
+- `DescriptionList` starts and ends with its words: the first row has no padding over it and the last none under it, so in a card the list leaves the space every other text does (it left 10 px more). Where you gave the list a small padding of your own, make it a whole one: the plate on AI Relay's connect page has `py-2` round it, which came to 18 px and is 8.
 
 ## Design
 

@@ -272,6 +272,16 @@ test("a term stands on the baseline of its details, be they text, a state, a tag
   }
 });
 
+test("a list of properties starts and ends with its words, so the plate leaves the same space round it as round any text", async ({ page }) => {
+  await open(page, { story: "tests-data--facts" });
+  const list = half(page, "ltr").locator(".fui-description-list");
+  const box = (await list.boundingBox())!;
+  const first = (await list.locator("dt, dd").nth(1).boundingBox())!;
+  const last = (await list.locator("dd").last().boundingBox())!;
+  expect(first.y - box.y).toBeLessThan(1);
+  expect(box.y + box.height - last.y - last.height).toBeLessThan(1);
+});
+
 test("a separator is a hairline with no margin of its own, and is still drawn in forced colours", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await open(page, { story: "tests-data--facts" });
