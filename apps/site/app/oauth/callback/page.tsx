@@ -1,4 +1,5 @@
 "use client";
+import { IntentLink as Link } from "@/components/intent-link";
 import { useEffect, useRef, useState } from "react";
 import { BrowserOAuthProvider } from "@/registry/mcp/oauth";
 import { MCPProvider, useMCPClient } from "@/registry/mcp/provider";
@@ -22,7 +23,7 @@ function Callback() {
         const pending = BrowserOAuthProvider.readPending();
         if (!pending)
           throw new Error(
-            "Authorization session expired. Start a new connection.",
+            "The authorization session expired.",
           );
         provider = new BrowserOAuthProvider(pending.endpoint, { resume: true });
         const params = new URLSearchParams(location.search);
@@ -41,7 +42,7 @@ function Callback() {
     })();
   }, [mcp]);
   return (
-    <main id="main-content" className="w-full max-w-4xl px-(--fui-page-padding) py-14">
+    <main id="main-content" className="w-full max-w-4xl px-(--site-gutter) py-14">
       <PageHeader
         title="Your MCP connection"
         description="Authorization returns to this console. Tokens remain in this tab until you disconnect or leave."
@@ -49,7 +50,9 @@ function Callback() {
       {error ? (
         <Alert variant="destructive" role="alert">
           <AlertTitle>Authorization failed</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription>
+            {error} <Link href="/playground/console">Start a new connection</Link>
+          </AlertDescription>
         </Alert>
       ) : (
         <MCPDashboardContent />

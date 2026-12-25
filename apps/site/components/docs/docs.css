@@ -157,7 +157,6 @@
 }
 .docs-heading {
   margin: 0;
-  scroll-margin-block-start: calc(var(--docs-top) + var(--fui-space-6));
   color: var(--foreground);
   font-weight: var(--fui-weight-semibold);
 }
@@ -249,8 +248,14 @@ h3.docs-heading {
   display: flex;
   align-items: center;
   gap: var(--fui-space-2);
-  min-block-size: 2.25rem;
+  min-block-size: var(--fui-control-height);
   color: var(--muted-foreground);
+}
+@media (max-width: 22rem) {
+  .docs-loading-toggle {
+    position: static;
+    justify-content: flex-end;
+  }
 }
 .docs-preview-code .fui-code-panel-body {
   max-block-size: 32rem;
@@ -327,6 +332,10 @@ h3.docs-heading {
 .docs-main > .docs-index-search {
   max-inline-size: 24rem;
 }
+/* A search that narrows the groups leaves "On this page" pointing at nothing. */
+.docs:has(.docs-index-search input:not(:placeholder-shown)) :is(.docs-toc, .docs-toc-inline) {
+  visibility: hidden;
+}
 .docs-index ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
@@ -344,7 +353,7 @@ h3.docs-heading {
   border-inline-end: 1px solid var(--fui-separator);
   border-block-end: 1px solid var(--fui-separator);
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 17rem;
+  contain-intrinsic-block-size: auto 14rem;
 }
 .docs-index-stage,
 .docs-specimen {
@@ -428,6 +437,13 @@ h3.docs-heading {
   color: inherit;
   text-underline-offset: 4px;
 }
+@media (pointer: coarse) {
+  .docs-pieces a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+}
 .docs-pieces a:hover {
   color: var(--foreground);
 }
@@ -505,14 +521,15 @@ h3.docs-heading {
 .docs-bar {
   display: none;
 }
-.docs-sheet nav {
-  padding-inline: var(--fui-space-3);
+.docs-sheet .docs-nav {
+  margin-inline: calc(-1 * var(--fui-space-2));
 }
-.docs-sheet .docs-roots {
-  margin-inline: var(--fui-space-4);
-}
-.docs-sheet .docs-nav a {
+:is(.docs-sheet .docs-nav, .docs-sheet .docs-roots, .docs-toc-inline) a {
   min-block-size: 2.75rem;
+}
+.docs-toc-inline a {
+  display: flex;
+  align-items: center;
 }
 
 @media (min-width: 112.5rem) {
@@ -555,6 +572,9 @@ h3.docs-heading {
   .docs-main {
     padding-block: var(--fui-space-8) var(--fui-space-12);
   }
+  .docs-heading {
+    scroll-margin-block-start: var(--fui-space-8);
+  }
 }
 @media (max-width: 39.99rem) {
   .docs-stage {
@@ -587,6 +607,10 @@ h3.docs-heading {
   padding: var(--fui-space-5);
   border-radius: var(--fui-radius-plate);
   background: var(--card);
+}
+.webmcp-setup,
+.webmcp-setup ol {
+  grid-template-columns: minmax(0, 1fr);
 }
 .webmcp-setup > p {
   margin: 0;

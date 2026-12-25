@@ -4,7 +4,17 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PanelLeft, Search } from "lucide-react";
-import { Button, CommandTrigger, IconButton, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@fabrials/ui";
+import {
+  Button,
+  CommandTrigger,
+  ErrorBoundary,
+  IconButton,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@fabrials/ui";
 import { IntentLink } from "@/components/intent-link";
 import { useOpenSearch } from "@/components/site-providers";
 import type { NavRoot } from "@/lib/docs-nav";
@@ -66,7 +76,7 @@ export function DocsFrame({ roots, children }: { roots: NavRoot[]; children: Rea
     const box = sidebar.current;
     const link = box?.querySelector<HTMLElement>('.docs-nav a[aria-current="page"]');
     if (!box || !link) return;
-    const top = link.offsetTop - box.offsetTop;
+    const top = link.offsetTop;
     if (top < box.scrollTop || top + link.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = Math.max(0, top - box.clientHeight / 3);
   }, [path]);
 
@@ -77,7 +87,14 @@ export function DocsFrame({ roots, children }: { roots: NavRoot[]; children: Rea
           <SheetTrigger render={<Button variant="ghost" size="sm" />}>
             <PanelLeft aria-hidden /> Browse
           </SheetTrigger>
-          <SheetContent side="left" className="docs-sheet">
+          <SheetContent
+            side="left"
+            className="docs-sheet"
+            initialFocus={() => document.querySelector<HTMLElement>('.docs-sheet .docs-nav a[aria-current="page"]') ?? true}
+            onClick={(event) => {
+              if (event.target instanceof Element && event.target.closest("a")) setBrowsing(false);
+            }}
+          >
             <SheetHeader>
               <SheetTitle>{roots.length > 1 ? "Documentation" : roots[0]!.title}</SheetTitle>
             </SheetHeader>
@@ -95,7 +112,11 @@ export function DocsFrame({ roots, children }: { roots: NavRoot[]; children: Rea
         </div>
       </aside>
       {children}
-      {previews && <NavPreview list={sidebar} />}
+      {previews && (
+        <ErrorBoundary fallback={null}>
+          <NavPreview list={sidebar} />
+        </ErrorBoundary>
+      )}
     </div>
   );
 }

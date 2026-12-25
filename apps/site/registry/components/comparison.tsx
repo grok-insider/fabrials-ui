@@ -68,9 +68,9 @@ export function Comparison({
                     </Badge>
                   </div>
                 )}
-                <h4 className="text-base font-medium tracking-tight text-foreground">
+                <h3 className="text-base font-medium tracking-tight text-foreground">
                   {column.title}
-                </h4>
+                </h3>
                 {column.subtitle && (
                   <p className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground">
                     {column.subtitle}

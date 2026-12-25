@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorBoundary } from "@fabrials/ui";
 import { exampleSets } from "@/components/examples";
 import { Prose } from "@/components/examples/prose";
 import { CodeBlock } from "@/components/code-block";
@@ -15,7 +16,7 @@ export function ComponentExamples({ slug }: { slug: string }) {
         <Prose text={example.description} />
       </p>
       <div className="docs-stage" data-align={example.align}>
-        {example.render()}
+        <ErrorBoundary>{example.render()}</ErrorBoundary>
       </div>
       <CodeBlock code={example.code} label="Example" language="tsx" />
     </section>

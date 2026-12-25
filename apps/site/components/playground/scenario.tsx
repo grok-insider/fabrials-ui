@@ -31,7 +31,7 @@ export function Scenario({ slug, title, description }: { slug: string; title: st
   // Until 0.14 the scenarios shared one address, each after its own #.
   useEffect(() => {
     const asked = window.location.hash.slice(1);
-    if (asked !== slug && asked in demos) router.replace(`/playground/${asked}`);
+    if (asked !== slug && Object.hasOwn(demos, asked)) router.replace(`/playground/${asked}`);
   }, [router, slug]);
 
   return (
@@ -45,6 +45,7 @@ export function Scenario({ slug, title, description }: { slug: string; title: st
           </Button>
         }
       />
+      <h2 className="fui-sr-only">Demo</h2>
       <Demo key={run} playground />
     </>
   );

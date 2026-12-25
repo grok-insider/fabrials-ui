@@ -8,28 +8,28 @@ export interface DocsTocItem {
   depth: number;
 }
 
-/** How far under the top of the window a heading is being read: the header and a little air. */
-const READING_LINE = 120;
+const topOf = ({ url }: DocsTocItem) => document.getElementById(url.slice(1))?.getBoundingClientRect().top ?? Infinity;
 
-/** The last heading that has passed the reading line, or the last of all once the page ends. */
+/** The last heading that has passed the place where a link leaves it. Once the page ends, the one that was asked for, or the last. */
 function useHeadingBeingRead(items: DocsTocItem[]) {
   const [current, setCurrent] = useState(items[0]?.url);
   useEffect(() => {
     const read = () => {
       const page = document.documentElement;
+      const line = parseFloat(getComputedStyle(page).scrollPaddingTop) + 20;
       const ended = page.scrollHeight > page.clientHeight && window.scrollY + page.clientHeight >= page.scrollHeight - 2;
-      const passed = items.filter((item) => {
-        const heading = document.getElementById(item.url.slice(1));
-        return heading && heading.getBoundingClientRect().top <= READING_LINE;
-      });
-      setCurrent((ended ? items : passed).at(-1)?.url ?? items[0]?.url);
+      const asked = items.find((item) => item.url === window.location.hash && topOf(item) >= 0 && topOf(item) < page.clientHeight);
+      const reading = ended ? (asked ?? items.at(-1)) : items.filter((item) => topOf(item) <= line).at(-1);
+      setCurrent((reading ?? items[0])?.url);
     };
     read();
     window.addEventListener("scroll", read, { passive: true });
     window.addEventListener("resize", read);
+    window.addEventListener("hashchange", read);
     return () => {
       window.removeEventListener("scroll", read);
       window.removeEventListener("resize", read);
+      window.removeEventListener("hashchange", read);
     };
   }, [items]);
   return current;

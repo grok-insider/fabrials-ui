@@ -202,7 +202,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.landing-release .fui-choice:has([data-checked]) span:last-child {
+.landing-release .fui-choice:has([data-checked]) > span:last-child {
   text-decoration: line-through;
   color: var(--muted-foreground);
 }

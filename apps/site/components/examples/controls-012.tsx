@@ -122,22 +122,22 @@ export const fieldPartsExamples: ExampleSet = {
       description:
         "`Field` takes rendered parts instead of a function child: `FieldLabel`, `FieldContent`, `FieldDescription` and `FieldError` draw the same plate one piece at a time, and `useField()` gives a control of the host's own the ids it needs.",
       code: `<Field>
-  <FieldLabel required htmlFor="key-name">Key name</FieldLabel>
+  <FieldLabel required htmlFor="parts-key-name">Key name</FieldLabel>
   <FieldContent>
-    <Input id="key-name" aria-describedby="key-name-note" />
+    <Input id="parts-key-name" aria-describedby="parts-key-name-note" />
   </FieldContent>
-  <FieldDescription id="key-name-note">Shown in the panel.</FieldDescription>
+  <FieldDescription id="parts-key-name-note">Shown in the panel.</FieldDescription>
 </Field>`,
       render: () => (
         <div style={column}>
           <Field>
-            <FieldLabel htmlFor="key-name" required>
+            <FieldLabel htmlFor="parts-key-name" required>
               Key name
             </FieldLabel>
             <FieldContent>
-              <Input aria-describedby="key-name-note" defaultValue="Harbour" id="key-name" />
+              <Input aria-describedby="parts-key-name-note" defaultValue="Harbour" id="parts-key-name" />
             </FieldContent>
-            <FieldDescription id="key-name-note">Shown in the panel and in every request&apos;s usage.</FieldDescription>
+            <FieldDescription id="parts-key-name-note">Shown in the panel and in every request&apos;s usage.</FieldDescription>
           </Field>
         </div>
       ),

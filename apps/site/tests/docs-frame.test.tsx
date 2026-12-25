@@ -164,7 +164,8 @@ it("a search narrows the index, says how many are left, and can be cleared", asy
   const search = screen.getByRole("searchbox", { name: "Search components" });
   await user.type(search, "corner marks");
   expect(screen.getByRole("status").textContent).toBe("1 component");
-  expect(screen.getByRole("link").textContent).toBe("Corner marks");
+  expect(screen.getByRole("link", { name: "Corner marks" })).toBeTruthy();
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
   await user.clear(search);
   await user.type(search, "nothing is called this");
   await user.click(screen.getByRole("button", { name: "Clear the search" }));

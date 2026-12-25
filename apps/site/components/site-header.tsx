@@ -52,6 +52,14 @@ export function SiteHeader() {
       {title}
     </Link>
   ));
+  const controls = (
+    <>
+      <a href={repository} aria-label="GitHub" className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
+        <GitHubMark />
+      </a>
+      <ThemeSwitcher value={theme} onValueChange={setTheme} />
+    </>
+  );
   return (
     <FuiSiteHeader
       className="site-header"
@@ -61,14 +69,7 @@ export function SiteHeader() {
         </Link>
       }
       navigation={<nav aria-label="Main navigation">{links}</nav>}
-      actions={
-        <>
-          <a href={repository} aria-label="GitHub" className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
-            <GitHubMark />
-          </a>
-          <ThemeSwitcher value={theme} onValueChange={setTheme} />
-        </>
-      }
+      actions={<div className="site-controls">{controls}</div>}
       mobileMenu={
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Open menu" />}>
@@ -81,6 +82,7 @@ export function SiteHeader() {
             <nav aria-label="Mobile navigation" className="site-menu">
               {links}
             </nav>
+            <div className="site-menu-controls">{controls}</div>
           </SheetContent>
         </Sheet>
       }

@@ -28,7 +28,7 @@ export function ComponentIndex({ sections }: { sections: ComponentSection[] }) {
       {found.map((section) => (
         <section key={section.id} className="docs-index" aria-labelledby={section.id}>
           <h2 id={section.id} className="docs-heading">
-            {section.name}
+            <a href={`#${section.id}`}>{section.name}</a>
           </h2>
           <p>{section.description}</p>
           <ul>

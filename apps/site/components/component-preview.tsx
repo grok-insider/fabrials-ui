@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loading, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@fabrials/ui";
+import { ErrorBoundary, Loading, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@fabrials/ui";
 import { ComponentDemo } from "@/components/demos";
 import { CodeBlock } from "@/components/code-block";
 import { exampleSets } from "@/components/examples";
@@ -27,7 +27,9 @@ export function ComponentPreview({ slug, code, codeTitle }: { slug: string; code
         <div className="docs-stage docs-preview-stage">
           <Loading when={loading} label="Loading the example">
             <div className="fui-preview">
-              <ComponentDemo slug={slug} />
+              <ErrorBoundary resetKey={slug}>
+                <ComponentDemo slug={slug} />
+              </ErrorBoundary>
             </div>
           </Loading>
         </div>
