@@ -124,11 +124,33 @@ test("words that do not fit make the recorder taller, and nothing of it is cut: 
           .map((part) => `${panel.getAttribute("aria-label")}: ${part.className}`);
       }),
     );
+  /** The panels whose glyph does not stand on the first line of its words. */
+  const parted = () =>
+    page.locator(".fui-recorder:has(.fui-recorder-words)").evaluateAll((panels) =>
+      panels
+        .filter((panel) => {
+          const range = document.createRange();
+          range.selectNodeContents(panel.querySelector(".fui-recorder-words")!);
+          const [line, glyph] = [range.getClientRects()[0]!, panel.querySelector(".fui-recorder-start > *")!.getBoundingClientRect()];
+          return Math.abs(line.top + line.height / 2 - glyph.top - glyph.height / 2) > 1;
+        })
+        .map((panel) => panel.getAttribute("aria-label")),
+    );
   expect(await cut()).toEqual([]);
+  expect(await parted()).toEqual([]);
   const german = block(page, "The recorder where words do not fit").locator(".fui-recorder");
   for (const height of (await measure(german)).map(([height]) => height)) expect(height).toBeGreaterThan(76);
   await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
   expect(await cut()).toEqual([]);
+  // Only this one has a word that is wider than what is left beside the glyph: it goes under it, and is not broken.
+  expect(await parted()).toEqual(["Recorder, german, idle"]);
+  const word = await german.first().locator(".fui-recorder-words").evaluate((node) => {
+    const range = document.createRange();
+    range.setStart(node.firstChild!, 0);
+    range.setEnd(node.firstChild!, node.firstChild!.textContent!.indexOf(" "));
+    return range.getClientRects().length;
+  });
+  expect(word).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
