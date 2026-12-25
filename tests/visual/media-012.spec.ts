@@ -2,7 +2,9 @@
 // its group, a broken tile dropped, a finger dragging the picture down, a double click that zooms where it landed, the small
 // copy under a picture that is loading, the neighbours asked for, and the name a download saves.
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
+
+references("media-012", "tests-media-0-12--pieces");
 
 const PIECES = "/iframe.html?id=tests-media-0-12--pieces&viewMode=story";
 const VIEWER = "/iframe.html?id=tests-media-0-12--viewer&viewMode=story";
@@ -12,35 +14,11 @@ const DOUBLE = "/iframe.html?id=tests-media-0-12--double-click&viewMode=story";
 // The full pictures of the remote stories are served here, at the size of the small copies, so the two boxes can be compared.
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500"><rect width="2400" height="1500" fill="#2f4a63"/><circle cx="1700" cy="450" r="180" fill="#e9d8a6"/></svg>`;
 
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
-
 async function open(page: Page, story = PIECES, width = 1440, theme = "light") {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(`${story}&globals=theme:${theme}`);
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-}
-
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`media 0.12 ${theme} ${width}`, async ({ page }) => {
-      await open(page, PIECES, width, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`media-012-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
 }
 
 // Chrome writes equal tracks as `repeat(4, minmax(0px, 1fr))`, so the count is read from there when it does.
@@ -85,6 +63,38 @@ test("a gallery's columns follow how many tiles it has and how wide its containe
   expect(first!.width).toBeGreaterThan(grid!.width * 0.95);
   expect(Math.abs(first!.height - (first!.width * 9) / 16)).toBeLessThan(2);
   expect(second!.width).toBeLessThan(grid!.width * 0.55);
+});
+
+test("a gallery leaves no cell empty: its tiles and the lines between them are all of it, at both widths", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await open(page, PIECES, width);
+    for (let count = 1; count <= 8; count += 1) {
+      const name = count === 1 ? "1 picture" : `${count} pictures`;
+      const free = await page.getByRole("group", { name, exact: true }).locator(".fui-media-grid").evaluate((grid) => {
+        const area = (node: Element) => node.getBoundingClientRect().width * node.getBoundingClientRect().height;
+        return 1 - [...grid.children].reduce((sum, tile) => sum + area(tile), 0) / area(grid);
+      });
+      expect(free, `${name} at ${width} px`).toBeLessThan(0.03);
+    }
+  }
+});
+
+test("the line over a tile is one line, and only where the tile has room for it", async ({ page }) => {
+  await open(page, PIECES);
+  const lines = await page.locator(".fui-media-grid-tile").evaluateAll((tiles) =>
+    tiles.flatMap((tile) => {
+      const line = tile.querySelector(".fui-media-grid-caption");
+      if (!line) return [];
+      const words = [...line.children].map((word) => word.getBoundingClientRect());
+      return [{ width: tile.getBoundingClientRect().width, height: line.getBoundingClientRect().height, shown: getComputedStyle(line).clipPath === "none", rows: new Set(words.map((word) => Math.round(word.top))).size }];
+    }),
+  );
+  expect(lines.some((line) => line.shown) && lines.some((line) => !line.shown)).toBe(true);
+  for (const line of lines) {
+    expect(line.shown, `${line.width} px wide`).toBe(line.width >= 192);
+    expect(line.rows).toBe(1);
+    expect(line.height).toBeLessThan(34);
+  }
 });
 
 test("a picture of a group opens the viewer at its own place, with its neighbours, and Escape goes back to it", async ({ page }) => {

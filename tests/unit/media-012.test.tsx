@@ -150,6 +150,10 @@ test("a line over a tile goes with its picture, and a tile that is a button desc
   const pressable = renderToStaticMarkup(<MediaGrid layout="gallery" items={items} onOpen={() => undefined} />);
   assert.match(pressable, /aria-describedby="[^"]+-tile-0"/);
   assert.match(pressable, /id="[^"]+-tile-0"/);
+  // A video says so to who cannot see its mark, in the same description.
+  const film = renderToStaticMarkup(<MediaGrid items={[{ ...photo(1), kind: "video", caption: "The crossing" }]} onOpen={() => undefined} />);
+  assert.match(film, /aria-describedby="([^"]+)-kind-0 \1-tile-0"/);
+  assert.match(film, /id="[^"]+-kind-0" class="fui-media-grid-kind" aria-hidden="true">Video</);
   // A "+N" tile says the count in its name and carries no line of its own.
   const many = renderToStaticMarkup(<MediaGrid layout="gallery" max={2} items={[1, 2, 3].map((index) => ({ ...photo(index), caption: "C" }))} onOpen={() => undefined} />);
   assert.match(many, /aria-label="Photo 2 \(2 of 3\), 1 more"/);
@@ -188,7 +192,7 @@ test("a drag down and a caption on focus are rules of the stylesheet, and motion
   assert.equal(declared(styles, ".fui-viewer:is([data-drag-close], [data-zoomed]) .fui-viewer-stage")["touch-action"], "none");
   // The picture follows the finger, and settles from where the finger left it.
   assert.equal(declared(styles, ".fui-viewer:is([data-dragging], [data-settling]) .fui-viewer-canvas").translate, "0 var(--fui-viewer-drag, 0px)");
-  assert.equal(declared(styles, "button.fui-media-grid-tile:is(:hover, :focus-visible) > .fui-media-grid-caption", "@media (hover: hover)").opacity, "1");
+  assert.equal(declared(styles, ".fui-media-grid-tile:is(:hover, :focus-visible) > .fui-media-grid-caption", "@media (hover: hover)").opacity, "1");
   // Of the media family, every rule that names the viewer, the gallery or a picture: outside the query only the fade of what comes over the page.
   const outside: Record<string, string> = {};
   for (const { selectors, at, declarations } of styleRules(family("ui", "media"))) {
@@ -200,7 +204,10 @@ test("a drag down and a caption on focus are rules of the stylesheet, and motion
     ":is(.fui-viewer-backdrop, .fui-viewer)[data-ending-style]": "var(--fui-duration-fade-exit)",
   });
   assert.equal(declared(styles, ".fui-viewer-under").filter, "blur(6px)");
-  assert.equal(declared(styles, '.fui-media-grid[data-layout="gallery"][data-span-first] > .fui-media-grid-tile:first-child', "@container (max-width: 30rem)")["grid-column"], "span 2");
+  // No cell is left empty: seven tiles in four columns, and an odd count in two.
+  assert.equal(declared(styles, '.fui-media-grid[data-columns="4"][data-span-first] > .fui-media-grid-tile:first-child')["grid-column"], "span 2");
+  assert.equal(declared(styles, ".fui-media-grid[data-columns][data-span-first] > .fui-media-grid-tile:first-child", "@container (max-width: 30rem)")["grid-area"], "auto / span 2");
+  assert.equal(declared(styles, ".fui-media-grid").background, undefined, "nothing shows between the tiles but the page");
 });
 
 test("every state that is only a fill has a form in forced colors", () => {

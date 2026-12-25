@@ -168,7 +168,7 @@ test("a mosaic draws up to four tiles; past that the last says how many more, na
   assert.match(html, /data-count="4"/);
   assert.equal(html.match(/<button/g)?.length, 4);
   assert.match(html, /aria-label="Photo 4 \(4 of 6\), 2 more"/);
-  assert.match(html, /class="fui-media-grid-more" aria-hidden="true">\+2</);
+  assert.match(html, /class="fui-media-grid-more" dir="ltr" aria-hidden="true">\+2</);
   const still = renderToStaticMarkup(<MediaGrid items={items.slice(0, 2)} />);
   assert.doesNotMatch(still, /<button/);
   assert.match(still, /alt="Photo 1"/);

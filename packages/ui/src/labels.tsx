@@ -14,6 +14,7 @@ import type { ErrorBoundaryLabels } from "./error-boundary";
 import type { FieldLabels } from "./field-parts";
 import type { RepoInfoLabels } from "./files";
 import type { FilterChipLabels } from "./filter-chip";
+import type { MediaGridLabels } from "./image";
 import type { ViewerLabels } from "./image-viewer";
 import type { WorkspaceShellLabels } from "./layouts";
 import type { MultiSelectLabels } from "./multi-select";
@@ -58,6 +59,7 @@ export interface FabrialsLabels {
   filterChip?: Partial<FilterChipLabels>;
   imageViewer?: Partial<ViewerLabels>;
   inputOtp?: { slot?: (position: number, length: number) => string };
+  mediaGrid?: Partial<MediaGridLabels>;
   multiSelect?: Partial<MultiSelectLabels>;
   numberField?: { decrement?: string; increment?: string };
   pagination?: Partial<PaginationLabels>;

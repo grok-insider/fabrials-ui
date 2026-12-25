@@ -1,13 +1,12 @@
 "use client";
-// Origin: Fabrials, 0.10. AspectRatio under shadcn's name; Image and MediaGrid assimilated from X Tracker's media-image
-// and post mosaic. 0.12: a picture that opens a viewer (`ZoomableImage` lives in image-viewer), a gallery that grows past
-// four tiles with a lead one, a line under each tile and a broken one dropped.
+// `Image` and `MediaGrid` are from X Tracker's media-image and post mosaic; `AspectRatio` has shadcn's name.
 
-import { useCallback, useId, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { ImageOff } from "lucide-react";
-import { useImageViewer } from "./image-viewer-context";
+import { ImageViewerControlContext } from "./image-viewer-context";
+import { useLabels } from "./labels";
 import { galleryLayout } from "./media-logic";
-import { classes } from "./shared";
+import { assignRef, classes, idList } from "./shared";
 
 const ratioValue = (ratio: number | string | undefined) => (ratio === undefined ? undefined : typeof ratio === "number" ? String(ratio) : ratio);
 
@@ -32,7 +31,7 @@ export type ImageProps = Omit<ComponentProps<"img">, "className" | "style" | "ch
   caption?: ReactNode;
   /** What shows when the image cannot load; the alt text on a quiet plate by default. */
   fallback?: ReactNode;
-  /** The frame is pressed: it becomes a button, named by `pressLabel` (0.12, what `ZoomableImage` uses). */
+  /** The frame is pressed: it becomes a button, named by `pressLabel`. What `ZoomableImage` is made of. */
   onPress?: (button: HTMLElement) => void;
   pressLabel?: string;
   className?: string;
@@ -41,9 +40,8 @@ export type ImageProps = Omit<ComponentProps<"img">, "className" | "style" | "ch
 };
 
 /**
- * An image in a frame that keeps its shape while it loads, fades in when it arrives late (never
- * when it is cached), and says what it was when it fails. Always give `alt`; `alt=""` only for decoration. With `onPress`
- * the frame is a button, and nothing is drawn when the picture itself failed.
+ * An image in a frame that keeps its shape while it loads, fades in when it arrives late (never when it is cached), and says what it
+ * was when it fails. Always give `alt`; `alt=""` only for decoration. With `onPress` the frame is a button, until the picture fails.
  */
 export function Image({
   ratio,
@@ -63,6 +61,7 @@ export function Image({
   decoding = "async",
   onLoad,
   onError,
+  ref,
   ...props
 }: ImageProps) {
   const [failed, setFailed] = useState<string | null>(null);
@@ -70,13 +69,15 @@ export function Image({
   const shape = ratio ?? (width && height ? `${width} / ${height}` : undefined);
   const watch = useCallback(
     (node: HTMLImageElement | null) => {
-      if (!node || !src) return;
-      // A server-rendered image can fail before hydration attaches onError: it finished with no pixels.
-      if (node.complete && node.naturalWidth === 0) setFailed(String(src));
-      else if (node.complete) setLoaded(String(src));
-      else node.dataset.fuiReveal = "pending";
+      if (node && src) {
+        // A server-rendered image can fail before hydration attaches onError: it finished with no pixels.
+        if (node.complete && node.naturalWidth === 0) setFailed(String(src));
+        else if (node.complete) setLoaded(String(src));
+        else node.dataset.fuiReveal = "pending";
+      }
+      return assignRef(ref, node);
     },
-    [src],
+    [src, ref],
   );
   const broken = !!src && failed === String(src);
   const state = broken ? "error" : loaded === String(src) ? "loaded" : "loading";
@@ -139,13 +140,13 @@ export type MediaGridItem = {
   thumb?: string;
   /** Marks a tile as a video or a GIF. */
   kind?: "image" | "video" | "gif";
-  /** A line over the foot of the tile, on hover and on focus, and always on a touch screen (0.12). */
+  /** A line over the foot of the tile, where the tile is wide enough: on hover and on focus, and always on a touch screen. */
   caption?: ReactNode;
-  /** Who made it, under the caption (0.12). */
+  /** Who made it, at the end of that line. */
   credit?: ReactNode;
   sourceUrl?: string;
   sourceLabel?: string;
-  /** The name a download saves it as, in the viewer (0.12). */
+  /** The name a download saves it as, in the viewer. */
   downloadName?: string;
   /** A URL for the viewer's download key; `false` leaves it out. */
   download?: string | false;
@@ -153,32 +154,60 @@ export type MediaGridItem = {
   height?: number;
 };
 
+export type MediaGridLabels = {
+  /** The name of a tile that opens, by its place in the set. */
+  open: (item: MediaGridItem, index: number, total: number) => string;
+  /** What the "+N" of the last tile adds to its name. */
+  more: (hidden: number) => string;
+  video: string;
+  gif: string;
+};
+
+const GRID_LABELS: MediaGridLabels = {
+  open: (item, index, total) => (item.alt ? `${item.alt} (${index + 1} of ${total})` : `Open item ${index + 1} of ${total}`),
+  more: (hidden) => `${hidden} more`,
+  video: "Video",
+  gif: "GIF",
+};
+
 export type MediaGridProps = Omit<ComponentProps<"div">, "children"> & {
   items: readonly MediaGridItem[];
   /** The most tiles drawn: four in a grid (the rest is "+N"), eight in a gallery. */
   max?: number;
-  /** `grid` is the mosaic a post shows (the default); `gallery` lays out up to eight tiles around a lead one (0.12). */
+  /** `grid` is the mosaic a post shows (the default); `gallery` lays out up to eight tiles around a lead one. */
   layout?: "grid" | "gallery";
   onOpen?: (index: number) => void;
-  /** Open the nearest `ImageViewerProvider`'s viewer on the tile pressed, with the unbroken items around it (0.12). */
+  /** Open the nearest `ImageViewerProvider`'s viewer on the tile pressed, with the unbroken items around it. */
   openWith?: "viewer";
-  openLabel?: (item: MediaGridItem, index: number, total: number) => string;
-  moreLabel?: (hidden: number) => string;
-  kindLabel?: { video: string; gif: string };
+  openLabel?: MediaGridLabels["open"];
+  moreLabel?: MediaGridLabels["more"];
+  kindLabel?: Pick<MediaGridLabels, "video" | "gif">;
   ratio?: number | string;
-  /** The group's name, said by a screen reader ("Photos of the harbour") (0.12). */
+  /** The group's name, said by a screen reader ("Photos of the harbour"). */
   caption?: string;
-  /** A line under the tiles: where they come from (0.12). */
+  /** A line under the tiles: where they come from. */
   footer?: ReactNode;
-  /** What to draw when every tile failed and `hideBroken` took them away (0.12). */
+  /** What to draw when every tile failed and `hideBroken` took them away. */
   empty?: ReactNode;
-  /** A tile whose picture fails leaves the grid, and the viewer's set, instead of leaving a hole (0.12). */
+  /** A tile whose picture fails leaves the grid, and the viewer's set, instead of leaving a hole. */
   hideBroken?: boolean;
   onItemError?: (item: MediaGridItem, index: number) => void;
   referrerPolicy?: ReferrerPolicy;
 };
 
-const notBroken = (item: { src: string }, broken: ReadonlySet<string>) => !broken.has(item.src);
+/** A tile's picture. It says once that it failed, also when that was before hydration attached `onError`. */
+function TilePicture({ onFail, ...props }: Omit<ComponentProps<"img">, "ref" | "onError"> & { onFail: () => void }) {
+  const picture = useRef<HTMLImageElement>(null);
+  const said = useRef(false);
+  const fail = () => {
+    if (!said.current) onFail();
+    said.current = true;
+  };
+  useEffect(() => {
+    if (picture.current!.complete && picture.current!.naturalWidth === 0) fail();
+  }, []);
+  return <img loading="lazy" decoding="async" draggable={false} className="fui-media-grid-img" {...props} ref={picture} onError={fail} />;
+}
 
 /**
  * One to four images in the shape a post shows them: one wide, two side by side, one tall and two stacked, or a square of
@@ -192,9 +221,9 @@ export function MediaGrid({
   layout = "grid",
   onOpen,
   openWith,
-  openLabel = (item, index, total) => (item.alt ? `${item.alt} (${index + 1} of ${total})` : `Open item ${index + 1} of ${total}`),
-  moreLabel = (hidden) => `${hidden} more`,
-  kindLabel = { video: "Video", gif: "GIF" },
+  openLabel,
+  moreLabel,
+  kindLabel,
   ratio = "16 / 9",
   caption,
   footer,
@@ -206,28 +235,23 @@ export function MediaGrid({
   style,
   ...props
 }: MediaGridProps) {
-  const viewer = useImageViewer();
+  const text = useLabels("mediaGrid", GRID_LABELS, { open: openLabel, more: moreLabel, ...kindLabel });
+  const control = useContext(ImageViewerControlContext);
+  const viewer = openWith === "viewer" ? control : null;
   const base = useId();
   const signature = items.map((item) => item.src).join("\n");
   const [failed, setFailed] = useState<{ signature: string; srcs: ReadonlySet<string> }>({ signature, srcs: new Set() });
   if (failed.signature !== signature) setFailed({ signature, srcs: new Set() });
-  const broken = failed.srcs;
-  const report = (item: MediaGridItem, index: number) => {
-    if (!hideBroken) return onItemError?.(item, index);
-    onItemError?.(item, index);
-    setFailed((current) => (current.srcs.has(item.src) ? current : { ...current, srcs: new Set(current.srcs).add(item.src) }));
-  };
-  const visible = items.map((item, index) => ({ item, index })).filter(({ item }) => !hideBroken || notBroken(item, broken));
-  const shape = galleryLayout(visible.length, layout === "gallery" ? (max ?? 8) : Math.min(4, max ?? 4));
+  const visible = items.map((item, index) => ({ item, index })).filter(({ item }) => !hideBroken || !failed.srcs.has(item.src));
+  const gallery = layout === "gallery";
+  const shape = galleryLayout(visible.length, gallery ? (max ?? 8) : Math.min(4, max ?? 4));
   const shown = visible.slice(0, shape.shown);
-  const hidden = visible.length - shown.length;
-  const opens = !!onOpen || (openWith === "viewer" && !!viewer);
-  const press = (item: MediaGridItem, index: number, place: number, tile: HTMLElement) => {
-    if (onOpen) return onOpen(index);
-    if (!viewer) return;
-    viewer.open(
-      hideBroken ? visible.map((entry) => entry.item) : items,
-      Math.max(0, hideBroken ? place : index),
+  const opens = !!onOpen || !!viewer;
+  const press = (index: number, place: number, tile: HTMLElement) => {
+    if (onOpen) onOpen(index);
+    else viewer?.open(
+      visible.map(({ item }) => item),
+      place,
       { returnFocus: tile },
     );
   };
@@ -235,75 +259,77 @@ export function MediaGrid({
     <div
       data-slot="media-grid"
       data-count={shown.length}
-      data-layout={layout === "gallery" ? "gallery" : undefined}
-      data-columns={layout === "gallery" ? shape.columns : undefined}
-      data-lead={layout === "gallery" && shape.lead ? "" : undefined}
-      data-span-first={layout === "gallery" && shape.spanFirst ? "" : undefined}
+      data-layout={gallery ? "gallery" : undefined}
+      data-columns={gallery ? shape.columns : undefined}
+      data-lead={gallery && shape.lead ? "" : undefined}
+      data-span-first={gallery && shape.spanFirst ? "" : undefined}
       className={classes("fui-media-grid", className)}
       style={{ ...style, "--fui-aspect-ratio": ratioValue(ratio) } as CSSProperties}
+      onPointerEnter={viewer?.prepare}
+      onFocus={viewer?.prepare}
       {...props}
     >
       {shown.length === 0 && empty ? <div className="fui-media-grid-empty">{empty}</div> : null}
       {shown.map(({ item, index }, place) => {
-        const more = place === shown.length - 1 && hidden > 0 ? hidden : 0;
-        const described = item.caption || item.credit ? `${base}-tile-${place}` : undefined;
+        const more = place === shown.length - 1 ? shape.hidden : 0;
+        const kind = item.kind && item.kind !== "image" ? text[item.kind] : null;
+        const line = !more && !!(item.caption || item.credit);
+        const kindId = kind ? `${base}-kind-${place}` : undefined;
+        const lineId = line ? `${base}-tile-${place}` : undefined;
         const content = (
           <>
-            <img
+            <TilePicture
               src={item.thumb ?? item.src}
               alt={opens ? "" : item.alt}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              className="fui-media-grid-img"
               referrerPolicy={referrerPolicy}
-              onError={() => report(item, index)}
+              onFail={() => {
+                onItemError?.(item, index);
+                setFailed((current) => ({ ...current, srcs: new Set(current.srcs).add(item.src) }));
+              }}
             />
-            {item.kind && item.kind !== "image" ? (
-              <span className="fui-media-grid-kind" aria-hidden={opens ? true : undefined}>
-                {kindLabel[item.kind]}
+            {kind ? (
+              <span id={kindId} className="fui-media-grid-kind" aria-hidden={opens ? true : undefined}>
+                {kind}
               </span>
             ) : null}
             {more ? (
-              <span className="fui-media-grid-more" aria-hidden="true">
+              <span className="fui-media-grid-more" dir="ltr" aria-hidden="true">
                 +{more}
               </span>
             ) : null}
-            {!more && (item.caption || item.credit) ? (
-              <span id={described} className="fui-media-grid-caption" dir="auto">
+            {line ? (
+              <span id={lineId} className="fui-media-grid-caption" dir="auto">
                 {item.caption ? <span className="fui-media-grid-caption-text">{item.caption}</span> : null}
                 {item.credit ? <span className="fui-media-grid-credit">{item.credit}</span> : null}
               </span>
             ) : null}
           </>
         );
+        const name = text.open(item, place, visible.length);
         return opens ? (
           <button
-            key={`${item.src}-${place}`}
+            key={`${item.src}-${index}`}
             type="button"
             className="fui-media-grid-tile"
-            aria-label={more ? `${openLabel(item, place, visible.length)}, ${moreLabel(more)}` : openLabel(item, place, visible.length)}
-            aria-describedby={more ? undefined : described}
-            onClick={(event) => press(item, index, place, event.currentTarget)}
+            aria-label={more ? `${name}, ${text.more(more)}` : name}
+            aria-describedby={idList(kindId, lineId)}
+            onClick={(event) => press(index, place, event.currentTarget)}
           >
             {content}
           </button>
         ) : (
-          <span key={`${item.src}-${place}`} className="fui-media-grid-tile">
+          <span key={`${item.src}-${index}`} className="fui-media-grid-tile">
             {content}
           </span>
         );
       })}
     </div>
   );
-  const group = (body: ReactNode) =>
-    caption || footer || layout === "gallery" ? (
-      <figure className="fui-media" role={caption ? "group" : undefined} aria-label={caption}>
-        {body}
-        {footer ? <figcaption className="fui-media-footer">{footer}</figcaption> : null}
-      </figure>
-    ) : (
-      body
-    );
-  return group(grid);
+  if (!caption && !footer && !gallery) return grid;
+  return (
+    <figure className="fui-media" role={caption ? "group" : undefined} aria-label={caption}>
+      {grid}
+      {footer ? <figcaption className="fui-media-footer">{footer}</figcaption> : null}
+    </figure>
+  );
 }
