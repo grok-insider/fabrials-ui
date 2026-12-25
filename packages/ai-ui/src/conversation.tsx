@@ -903,7 +903,7 @@ export function ConversationEmpty({ title, description, icon, className, childre
   const words = title === undefined && !children ? empty : title;
   return (
     <div className={classes("fui-conversation-empty", className)} data-slot="conversation-empty" {...props}>
-      {icon ? <div className="fui-conversation-empty-icon">{icon}</div> : null}
+      {icon}
       {words ? <p className="fui-conversation-empty-title">{words}</p> : null}
       {description ? <p className="fui-conversation-empty-description">{description}</p> : null}
       {children}
