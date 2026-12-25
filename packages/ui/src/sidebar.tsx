@@ -464,7 +464,7 @@ function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
 }
 
 function SidebarMenuSubItem({ className, ...props }: React.ComponentProps<"li">) {
-  return <li data-slot="sidebar-menu-sub-item" data-sidebar="menu-sub-item" className={cn("fui-sidebar-menu-sub-item", className)} {...props} />;
+  return <li data-slot="sidebar-menu-sub-item" data-sidebar="menu-sub-item" className={cn("fui-sidebar-menu-item fui-sidebar-menu-sub-item", className)} {...props} />;
 }
 
 function SidebarMenuSubButton({

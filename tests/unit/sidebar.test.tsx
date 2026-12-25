@@ -12,6 +12,8 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
   SidebarSearch,
@@ -98,6 +100,15 @@ test("a row that is off stays off where it has a tooltip", () => {
       </SidebarProvider>,
     ).match(/<button[^>]*class="fui-sidebar-menu-button"[^>]*>/)![0];
   for (const kind of ["icon", "offcanvas"] as const) assert.match(row(kind), / disabled=""/, kind);
+});
+
+test("an item of a sub menu is an item: its action and its count stand on its own row", () => {
+  const html = renderToStaticMarkup(
+    <SidebarMenuSub>
+      <SidebarMenuSubItem />
+    </SidebarMenuSub>,
+  );
+  assert.match(html, /<li data-slot="sidebar-menu-sub-item"[^>]*class="fui-sidebar-menu-item fui-sidebar-menu-sub-item"/);
 });
 
 test("the provider imports no router: the page's own value closes the phone's sheet", () => {

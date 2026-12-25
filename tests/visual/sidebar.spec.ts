@@ -389,6 +389,28 @@ test("the action and the floating count sit centred on their row at its inline e
   expect(await sub.evaluate((node) => getComputedStyle(node).marginLeft)).toBe("0px");
 });
 
+test("a tag and a count stand together at the end of a row, those of a sub row on its own line, and an edge moves nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await open(page);
+  const ends = page.getByTestId("row-ends");
+  const invoices = ends.getByRole("button", { name: /^Invoices/ });
+  const [row, tag, count] = [await box(invoices), await box(invoices.locator(".fui-badge")), await box(invoices.locator(".fui-sidebar-menu-badge"))];
+  expect(row.right - count.right).toBeCloseTo(8, 1);
+  expect(count.left - tag.right).toBeCloseTo(10, 1);
+  for (const [name, end, reach] of [["Lighthouse", ".fui-sidebar-menu-action", 4], ["Breakwater", ".fui-sidebar-menu-badge", 8]] as const) {
+    const item = ends.locator(".fui-sidebar-menu-sub-item", { hasText: name });
+    const [under, piece] = [await box(item.getByRole("link")), await box(item.locator(`> ${end}`))];
+    expect(piece.cy, name).toBeCloseTo(under.cy, 0);
+    expect(under.right - piece.right, name).toBeCloseTo(reach, 1);
+  }
+  const edged = ends.getByRole("button", { name: "Add a mailbox" });
+  expect((await box(edged.locator("svg"))).left).toBe((await box(invoices.locator("svg"))).left);
+  expect((await box(ends.locator(".fui-sidebar-group-label svg"))).width).toBe(16);
+  // The edge is a shadow, which forced colours take away.
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(edged).toHaveCSS("border-top-width", "1px");
+});
+
 test("a touch row paints 40 px of its 44, where the person is and under the pointer too, so two fills never touch; its corner and its ring are those of the band", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page);
