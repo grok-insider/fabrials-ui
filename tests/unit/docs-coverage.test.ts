@@ -45,7 +45,6 @@ const THROUGH_PARENT: Record<string, string> = {
   SidebarInsetHeaderActions: "a part of SidebarInsetHeader, named in the Sidebar row",
   FieldRequiredMark: "drawn by Field `required`; named in the Field row",
   FieldOptionalMark: "drawn by Field `optional`; named in the Field row",
-  ModifierKeyText: "the text of a key chord; useModifierKey and Kbd cover the job, named in the Kbd row",
 };
 
 // A rule instead of one line per name: a part whose name ends like this is documented by the component it starts with.

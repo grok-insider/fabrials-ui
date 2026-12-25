@@ -33,7 +33,6 @@ import {
   RelativeTime,
   scriptDirection,
   speakableText,
-  speechChunks,
   SpeedToggle,
   StatePage,
   TextDiff,
@@ -628,7 +627,6 @@ const READ_ANSWER =
 function SpeechDemo() {
   const speech = useSpeech({ lang: "en", fallback: "browser" });
   const [said, setSaid] = useState("");
-  const pieces = speechChunks(speakableText(READ_ANSWER), 70);
   return (
     <Frame width="form">
       <p style={{ margin: 0, lineHeight: 1.7 }}>{READ_ANSWER}</p>
@@ -650,13 +648,6 @@ function SpeechDemo() {
         </Button>
         {speech.loading ? <span style={note}>Loading the first piece…</span> : null}
       </div>
-      <ol style={{ display: "grid", gap: "var(--fui-space-1)", margin: 0, paddingInlineStart: "1.2rem", listStyle: "decimal" }}>
-        {pieces.map((piece) => (
-          <li key={piece} style={{ fontSize: "var(--fui-text-sm)" }}>
-            {piece}
-          </li>
-        ))}
-      </ol>
       <p style={note}>{said || "Plain words first; then a piece at a time, so a long answer is not one breath."}</p>
     </Frame>
   );

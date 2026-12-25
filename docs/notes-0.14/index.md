@@ -31,6 +31,11 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `REDUCED_MOTION_QUERY` | `prefersReducedMotion()` in a handler, `useReducedMotion()` in a component |
 | `rampColors`, `COLOR_RAMP_LABELS` | `ColorRamp`, with your words in `labels` |
 | `activityLevel` | `ActivityStrip`, from the `value` of each cell and `max` |
+| `canRecord`, `classifyMicError`, `pickRecordingMimeType`, `RECORDER_MIME_TYPES`, `DEFAULT_MIN_RECORDING_MS` | `useRecorder`: `supported`, `failure`, and the options `mimeTypes` and `minDurationMs` |
+| `useSlow` | `pending` with `slowAfterMs` on `RecorderPanel`; for work of your own, a timer of yours |
+| `speechChunks`, `matchVoice` | `useSpeech` cuts the text by its `chunkSize` and picks the voice from `lang` |
+| `silenceAll`, `holdsSound` | `claimSound(owner, stop)` stops whoever was sounding, and `releaseSound(owner)` gives the sound back |
+| `ModifierKeyText` | `<Kbd mod />`, or `useModifierKey()` for the words |
 | `formatClock(seconds)` | `formatDuration(seconds * 1000)`. The note of the formatters gave it until 0.15 |
 
 ### What has one address now

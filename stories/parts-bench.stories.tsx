@@ -40,7 +40,6 @@ import {
   ItemMedia,
   ItemTitle,
   Kbd,
-  ModifierKeyText,
   Popover,
   PopoverContent,
   PopoverDescription,
@@ -75,6 +74,7 @@ import {
   TableHeader,
   TableRow,
 } from "@fabrials/ui";
+import { ModifierKeyText } from "../packages/ui/src/use-modifier-key";
 import {
   ActivityIcon,
   LinkPreviewCard,

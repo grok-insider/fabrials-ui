@@ -125,8 +125,7 @@ export type { ControlShortcut } from "./shortcut";
 export * from "./file-input";
 export * from "./toolbar";
 export * from "./use-confirm";
-// `isApplePlatform` stays inside the module (its test imports it from there): it is not part of the public API.
-export { ModifierKeyText, useModifierKey, type ModifierKey } from "./use-modifier-key";
+export { useModifierKey, type ModifierKey } from "./use-modifier-key";
 export * from "./file-size";
 export * from "./item";
 export * from "./resizable";
@@ -187,26 +186,24 @@ export * from "./theme-provider";
 export * from "./state-page";
 export * from "./action-bar";
 export * from "./use-overflow";
-export * from "./sound-bus";
-// The reducers and guards of the clip player and the recorder stay inside their modules (their tests import them from there).
+export { claimSound, releaseSound } from "./sound-bus";
 export { ClipError, clipFailureOfStatus, clipRetryable, type ClipFailure, type ClipFailureKind, type ClipPhase, type ClipSpeed } from "./clip-logic";
 export * from "./clip-player";
+export type { MicFailure, RecorderStatus, RecorderTake } from "./recorder-logic";
 export {
-  canRecord,
-  classifyMicError,
-  DEFAULT_MIN_RECORDING_MS,
-  pickRecordingMimeType,
-  RECORDER_MIME_TYPES,
-  type MicFailure,
-  type RecorderStatus,
-  type RecorderTake,
-} from "./recorder-logic";
-export * from "./recorder";
+  RecorderPanel,
+  useRecorder,
+  type Recorder,
+  type RecorderFailure,
+  type RecorderLabels,
+  type RecorderPanelProps,
+  type UseRecorderOptions,
+} from "./recorder";
 export { createSignal, type Signal } from "./signal";
 export * from "./signal-meter";
 export * from "./live-text";
 export * from "./live-pill";
-export * from "./speech-text";
+export { speakableText } from "./speech-text";
 export * from "./speech";
 export * from "./choice-group";
 export * from "./reveal-card";

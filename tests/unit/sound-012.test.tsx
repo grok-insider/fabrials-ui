@@ -8,22 +8,14 @@ import {
   ClipNote,
   RecorderPanel,
   SpeedToggle,
-  canRecord,
   claimSound,
-  classifyMicError,
   clipFailureOfStatus,
   clipRetryable,
   formatDuration,
-  holdsSound,
-  matchVoice,
-  pickRecordingMimeType,
   releaseSound,
-  silenceAll,
   speakableText,
-  speechChunks,
   useClipPlayer,
   useRecorder,
-  useSlow,
   useSpeech,
   type ClipFailureKind,
   type ClipPhase,
@@ -32,6 +24,9 @@ import {
   type RecorderPanelProps,
   type RecorderStatus,
 } from "../../packages/ui/src/index";
+import { holdsSound, silenceAll } from "../../packages/ui/src/sound-bus";
+import { matchVoice, speechChunks } from "../../packages/ui/src/speech-text";
+import { useSlow } from "../../packages/ui/src/recorder";
 import {
   classifyClipFailure,
   clipFailure,
@@ -42,7 +37,19 @@ import {
   initialClipState,
   type ClipState,
 } from "../../packages/ui/src/clip-logic";
-import { canStartRecording, initialRecorderState, isTake, recorderReducer, soundLevel, untilLimit, type RecorderState, type RecorderTake } from "../../packages/ui/src/recorder-logic";
+import {
+  canRecord,
+  canStartRecording,
+  classifyMicError,
+  initialRecorderState,
+  isTake,
+  pickRecordingMimeType,
+  recorderReducer,
+  soundLevel,
+  untilLimit,
+  type RecorderState,
+  type RecorderTake,
+} from "../../packages/ui/src/recorder-logic";
 import { VoiceInputButton } from "../../packages/ai-ui/src/index";
 import { stillRecorder } from "../../stories/sound-fixtures";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
