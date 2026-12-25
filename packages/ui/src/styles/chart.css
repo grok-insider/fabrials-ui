@@ -294,7 +294,9 @@
   }
   .fui-stat-group {
     container: fui-stat-group / inline-size;
-    contain-intrinsic-inline-size: 9.5rem;
+    /* For a parent that takes its width from what it holds: one narrow cell, in px, so that a larger text does not ask for more
+       than a narrow pane has. */
+    contain-intrinsic-inline-size: 152px;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
     overflow: hidden;
@@ -362,6 +364,9 @@
     .fui-stat,
     .fui-stat-group {
       border: 1px solid CanvasText;
+    }
+    .fui-sparkline-line {
+      stroke: color-mix(in oklab, currentColor, CanvasText);
     }
   }
   /* The cells have no width of their own: a row that asked for the strip's would be given none. */
