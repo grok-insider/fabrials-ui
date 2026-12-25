@@ -18,13 +18,12 @@ import {
   ToolbarButton,
   avatarInitials,
   formatAbsoluteTime,
-  formatBytes,
   formatRelativeTime,
   useConfirm,
   useModifierKey,
   type ConfirmFunction,
 } from "../../packages/ui/src/index";
-import { keyShortcutsValue } from "../../packages/ui/src/icon-tooltip";
+import { keyShortcutsValue } from "../../packages/ui/src/shortcut";
 import * as ui from "../../packages/ui/src/index";
 import { isApplePlatform } from "../../packages/ui/src/use-modifier-key";
 import { declared, styleRules, uiStyles } from "./read-styles";
@@ -208,19 +207,21 @@ test("badge 0.11: sizes, a count shape for a number on its own, a live dot, and 
   assert.equal(words["line-height"], "1");
 });
 
-test("badge 0.11 styles: a 12 px icon, sizes, the count shape, a ripple only without reduced motion and never in a skeleton", () => {
+test("badge styles: a 12 px icon, sizes, the count shape, a dot that breathes only where motion is welcome", () => {
   for (const icon of [".fui-badge.fui-badge > svg", ".fui-badge .fui-badge-label > svg"]) for (const side of ["width", "height"]) assert.equal(declared(styles, icon)[side], "0.75rem", icon);
   assert.equal(declared(styles, '.fui-badge[data-size="sm"]')["min-height"], "1.125rem");
   assert.equal(declared(styles, '.fui-badge[data-size="lg"]')["min-height"], "1.5rem");
   const count = declared(styles, ".fui-badge[data-count]");
   assert.equal(count["justify-content"], "center");
   assert.equal(count["min-inline-size"], "1.25rem");
-  // The live StatusDot's ripple, and like it only where motion is welcome.
-  for (const ripple of [".fui-status[data-pulse] .fui-status-dot::after", ".fui-badge-dot[data-pulse]::after"]) {
-    assert.equal(declared(styles, ripple, "(prefers-reduced-motion: no-preference)").animation, "fui-pulse 2s var(--fui-ease) infinite", ripple);
-    assert.deepEqual(declared(styles, ripple), {}, ripple);
+  // What happens now breathes, in a status and in a tag alike, and sends out no rings.
+  for (const live of [".fui-status[data-pulse] .fui-status-dot", ".fui-badge-dot[data-pulse]"]) {
+    assert.equal(declared(styles, live, "(prefers-reduced-motion: no-preference)").animation, "fui-live var(--fui-duration-loop) ease-in-out infinite", live);
+    assert.deepEqual(declared(styles, live), {}, live);
   }
-  assert.equal(declared(styles, "[data-fui-loading] > .fui-loading-content :is(.fui-badge-dot, .fui-status-dot)::after").content, "none !important");
+  // In a view that loads there is one pulse, the view's: what moves by itself holds still inside it.
+  const inside = '[data-fui-loading] > .fui-loading-content > * *:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))';
+  for (const part of ["", "::before", "::after"]) assert.equal(declared(styles, inside + part).animation, "none !important", part);
   // A tag that takes the pointer deepens under it only on a fine pointer.
   const hover = ':is(a, button).fui-badge:not([data-variant="solid"]):hover';
   assert.equal(declared(styles, hover, "(hover: hover) and (pointer: fine)").background, "color-mix(in oklab, var(--fui-badge-solid) var(--fui-tint-edge), var(--card))");
@@ -234,15 +235,6 @@ test("the badge dot follows --fui-badge-solid on every tone, so a neutral data t
 });
 
 test("text helpers: sizes as people read them, initials by grapheme, and a size that never throws while rendering", () => {
-  assert.equal(formatBytes("en", 0), "0 B");
-  assert.equal(formatBytes("en-GB", 812), "812 B");
-  assert.equal(formatBytes("es", 812), "812 B");
-  assert.equal(formatBytes("en", 25 * 1024 * 1024), "25 MB");
-  assert.equal(formatBytes("en", 1536), "1.5 kB");
-  assert.equal(formatBytes("es", 2.4 * 1024 * 1024), "2,4 MB");
-  assert.throws(() => formatBytes("en", -1), RangeError);
-  assert.throws(() => formatBytes("en", Number.NaN), /Invalid byte count/);
-
   assert.match(renderToStaticMarkup(<FileSize bytes={2048} />), /<span data-slot="file-size" class="fui-file-size" title="2,048 bytes">2 kB<\/span>/);
   assert.equal(renderToStaticMarkup(<FileSize bytes={undefined} />), "");
   assert.equal(renderToStaticMarkup(<FileSize bytes={-5} />), "");

@@ -81,8 +81,10 @@ async function canvasColours(page: Page, testId: string) {
       const key = `${data[at]},${data[at + 1]},${data[at + 2]},${data[at + 3]}`;
       colours.set(key, (colours.get(key) ?? 0) + 1);
     }
-    const style = getComputedStyle(canvas);
-    const surface = style.getPropertyValue("--fui-dither-bg").trim() || style.getPropertyValue("--background").trim();
+    const holder = canvas.parentElement!.appendChild(document.createElement("i"));
+    holder.style.color = "var(--fui-dither-bg, var(--background))";
+    const surface = getComputedStyle(holder).color;
+    holder.remove();
     const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
     let background = "";
     if (probe) {

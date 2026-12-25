@@ -5,10 +5,10 @@
 
 import type { ReactNode } from "react";
 import { Button, type ButtonProps } from "./controls";
-import { IconTooltipContent, keyShortcutsValue, type ControlShortcut } from "./icon-tooltip";
-import { Tooltip, TooltipTrigger } from "./menu";
+import { keyShortcutsValue, type ControlShortcut } from "./shortcut";
+import { IconTooltipContent, Tooltip, TooltipTrigger } from "./tooltip";
 
-export type { ControlShortcut } from "./icon-tooltip";
+export type { ControlShortcut } from "./shortcut";
 
 export type IconButtonSize = "icon" | "icon-xs" | "icon-sm" | "icon-lg";
 

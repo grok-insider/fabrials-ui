@@ -5,7 +5,7 @@
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { IconButton } from "./icon-button";
+import { IconKey } from "./icon-key";
 import { useLabels, useLocale } from "./labels";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import {
@@ -23,6 +23,7 @@ import {
   type DateRange,
 } from "./dates";
 import { classes } from "./shared";
+import { dateFormat } from "./intl";
 
 export { firstDayOfWeek, isSameDay, matchesDate, parseISODate, toISODate, type DateMatcher, type DateRange } from "./dates";
 
@@ -214,15 +215,15 @@ export function Calendar(props: CalendarProps) {
     if (!visible(next)) setMonth(monthIndex(next) < monthIndex(shown) ? next : addMonths(next, -(numberOfMonths - 1)));
   };
 
-  const caption = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
-  const full = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const caption = dateFormat(locale, { month: "long", year: "numeric" });
+  const full = dateFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   // Short names unless the locale's are long words (Arabic, Hebrew): then the narrow letter, with the full name as abbr.
-  const short = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  const short = dateFormat(locale, { weekday: "short" });
   const weekdayShort = [0, 1, 2, 3, 4, 5, 6].some((day) => short.format(new Date(2023, 0, 1 + day)).length > 4)
-    ? new Intl.DateTimeFormat(locale, { weekday: "narrow" })
+    ? dateFormat(locale, { weekday: "narrow" })
     : short;
-  const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: "long" });
-  const dayNumber = new Intl.DateTimeFormat(locale, { day: "numeric" });
+  const weekdayLong = dateFormat(locale, { weekday: "long" });
+  const dayNumber = dateFormat(locale, { day: "numeric" });
   // 2023-01-01 is a Sunday: day i of that week is weekday i.
   const weekdays = Array.from({ length: 7 }, (_, index) => new Date(2023, 0, 1 + ((firstWeekday + index) % 7)));
   const preview = range && span?.from && !span.to && hovered && !isSameDay(hovered, span.from) ? nextRange(span, hovered) : undefined;
@@ -244,12 +245,12 @@ export function Calendar(props: CalendarProps) {
       onMouseLeave={() => setHovered(undefined)}
     >
       <div className="fui-calendar-nav">
-        <IconButton size="icon-sm" label={previousMonthLabel} tooltip={false} disabled={!canGoBack} onClick={() => setMonth(addMonths(shown, -1))}>
+        <IconKey size="icon-sm" label={previousMonthLabel} disabled={!canGoBack} onClick={() => setMonth(addMonths(shown, -1))}>
           <ChevronLeft aria-hidden="true" className="fui-calendar-chevron" />
-        </IconButton>
-        <IconButton size="icon-sm" label={nextMonthLabel} tooltip={false} disabled={!canGoForward} onClick={() => setMonth(addMonths(shown, 1))}>
+        </IconKey>
+        <IconKey size="icon-sm" label={nextMonthLabel} disabled={!canGoForward} onClick={() => setMonth(addMonths(shown, 1))}>
           <ChevronRight aria-hidden="true" className="fui-calendar-chevron" />
-        </IconButton>
+        </IconKey>
       </div>
       <div className="fui-calendar-months">
         {Array.from({ length: numberOfMonths }, (_, offset) => {
@@ -426,11 +427,10 @@ function PickerShell({
         </PopoverContent>
       </Popover>
       {clearable && !empty && !disabled ? (
-        <IconButton
+        <IconKey
           type="button"
           size="icon-sm"
           label={clearLabel}
-          tooltip={false}
           data-hit="end"
           className="fui-date-picker-clear"
           onClick={() => {
@@ -439,7 +439,7 @@ function PickerShell({
           }}
         >
           <X aria-hidden="true" />
-        </IconButton>
+        </IconKey>
       ) : null}
       {hidden}
     </div>
@@ -491,7 +491,7 @@ export function DatePicker({
   };
   return (
     <PickerShell
-      text={date ? new Intl.DateTimeFormat(locale, format).format(date) : placeholder}
+      text={date ? dateFormat(locale, format).format(date) : placeholder}
       empty={!date}
       onClear={() => set(null)}
       clearable={clearable}
@@ -572,7 +572,7 @@ export function DateRangePicker({
     if (value === undefined) setOwn(next);
     onValueChange?.(next);
   };
-  const formatter = new Intl.DateTimeFormat(locale, format);
+  const formatter = dateFormat(locale, format);
   const text = range?.from ? (range.to ? formatter.formatRange(range.from, range.to) : `${formatter.format(range.from)} –`) : placeholder;
   return (
     <PickerShell

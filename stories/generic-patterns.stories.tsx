@@ -286,10 +286,10 @@ function SuggestionDemo() {
 
 function ShimmerDemo() {
   return (
-    <Frame title="Shimmer text" description="Loading label with a light sweep. Plain muted text under reduced motion.">
+    <Frame title="Shimmer text" description="Words that name what is happening. They breathe; under reduced motion they are still.">
       <section className="catalogue-stack" aria-label="Shimmer examples">
         <ShimmerText>Thinking</ShimmerText>
-        <ShimmerText as="span" duration={1.4} style={{ fontSize: 12 }}>
+        <ShimmerText as="span" style={{ fontSize: 12 }}>
           Generating image
         </ShimmerText>
         <ShimmerText style={{ fontSize: 24, fontWeight: 600 }}>Searching 14 sources for recent coverage</ShimmerText>

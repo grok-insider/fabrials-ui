@@ -7,6 +7,7 @@ import { canonicalSize } from "./canonical-size";
 import { useLocale } from "./labels";
 import type { Tone } from "./display";
 import { classes, type StyledProps } from "./shared";
+import { numberFormat } from "./intl";
 
 export type ProgressSegmentState = "done" | "current" | "todo" | "correct" | "incorrect" | "skipped";
 
@@ -273,7 +274,7 @@ function SegmentedProgress({
   ...props
 }: SegmentedProps) {
   const labels = { ...LABELS, ...ownLabels };
-  const number = new Intl.NumberFormat(locale);
+  const number = numberFormat(locale);
   const total = segments.length;
   const current = segments.findIndex((segment) => segment.state === "current");
   const settled = segments.filter((segment) => SETTLED.has(segment.state ?? "todo")).length;

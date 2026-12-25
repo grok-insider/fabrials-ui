@@ -140,8 +140,7 @@
     place-items: center;
     background: var(--fui-media-scrim);
     color: var(--fui-media-ink);
-    font-family: var(--fui-font-mono);
-    font-size: var(--fui-text-xl, 1.25rem);
+    font-size: var(--fui-text-xl);
     font-variant-numeric: tabular-nums;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -763,7 +762,6 @@
   }
   .fui-player-clock {
     padding-inline: var(--fui-space-1);
-    font-family: var(--fui-font-mono);
     font-size: var(--fui-text-xs);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -887,7 +885,6 @@
     border: 1px solid var(--border);
     border-radius: var(--fui-radius-lg);
     background: var(--card);
-    box-shadow: var(--fui-shadow-sm), var(--fui-highlight);
   }
   .fui-audio-player-title {
     padding-inline: var(--fui-space-1);
@@ -936,7 +933,6 @@
     --fui-button-bg: var(--fui-media-scrim-strong);
     --fui-button-fg: var(--fui-media-ink);
     --fui-button-hover: var(--fui-media-scrim);
-    --fui-button-image: none;
     position: absolute;
     inset-block-end: var(--fui-space-1);
     inset-inline-end: var(--fui-space-1);
@@ -1089,8 +1085,7 @@
     padding: var(--fui-space-6) var(--fui-space-4);
     border: 1px dashed var(--fui-control-border);
     border-radius: var(--fui-radius-lg);
-    background: var(--muted);
-    box-shadow: var(--fui-shadow-well);
+    background: transparent;
     text-align: center;
     transition:
       border-color var(--fui-duration) var(--fui-ease),
@@ -1104,9 +1099,14 @@
   .fui-dropzone[data-invalid] {
     border-color: var(--fui-danger-ink);
   }
+  /* Closed, not dimmed: its words say why nothing can be dropped here. */
   .fui-dropzone[data-disabled] {
     border-style: solid;
-    box-shadow: none;
+    border-color: var(--fui-separator);
+    cursor: not-allowed;
+  }
+  .fui-dropzone[data-disabled] .fui-dropzone-label {
+    color: var(--muted-foreground);
   }
   .fui-dropzone-icon {
     width: 1.25rem;
@@ -1133,7 +1133,6 @@
   }
   .fui-dropzone-button:has(input:disabled) {
     cursor: not-allowed;
-    opacity: 0.6;
   }
   @media (forced-colors: active) {
     .fui-dropzone[data-dragging] {
@@ -1169,8 +1168,8 @@
     height: 1rem;
   }
   .fui-file-thumb-ext {
-    font-family: var(--fui-font-mono);
     font-size: var(--fui-text-xs);
+    font-weight: var(--fui-weight-medium);
     line-height: 1;
   }
   @media (prefers-reduced-motion: no-preference) {

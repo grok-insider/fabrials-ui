@@ -97,7 +97,6 @@
   .fui-sidebar[data-variant="floating"] .fui-sidebar-inner {
     border: 1px solid var(--sidebar-border);
     border-radius: var(--fui-radius-lg);
-    box-shadow: var(--fui-shadow-sm);
   }
   .fui-sidebar-static {
     display: flex;
@@ -284,25 +283,22 @@
     background: var(--background);
     box-shadow: 0 0 0 1px var(--sidebar-border);
   }
-  /* The current row is a raised key on the sidebar's ground: the card's fill, a soft shadow and the light along its top, with the
-     Stormlight bar on its start edge. */
+  /* The current row is a fill and nothing else: a second sign, or a heavier weight that moves the text, says it twice. The bar at
+     its start is for a host that wants one (--fui-sidebar-active-bar) and for forced colors, where a fill is nothing. */
   .fui-sidebar-menu-button[data-active] {
     background: var(--fui-sidebar-active);
-    box-shadow: var(--fui-sidebar-active-shadow, var(--fui-shadow-xs), var(--fui-highlight));
     color: var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground));
-    font-weight: var(--fui-weight-medium);
-  }
-  .fui-sidebar-menu-button[data-active] svg {
-    color: var(--fui-sidebar-active-icon, var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground)));
   }
   .fui-sidebar-menu-button[data-active]::before {
     content: "";
     position: absolute;
-    inset-block: 0.5625rem;
+    inset-block: var(--fui-space-1-5);
     inset-inline-start: 0;
     width: var(--fui-bar);
-    border-radius: var(--fui-radius-full);
-    background: var(--fui-sidebar-active-bar, var(--brand-ink));
+    background: var(--fui-sidebar-active-bar, transparent);
+  }
+  .fui-sidebar-menu-button[data-active] svg {
+    color: var(--fui-sidebar-active-icon, var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground)));
   }
   /* touch: a navigation row. The border box is the 44 px target, the padding box the 40 px band (the transparent block
      borders are the 2 px above and below), so the focus ring is drawn on the element and hugs the band. */
@@ -325,19 +321,7 @@
     outline: 2px solid var(--fui-focus);
     outline-offset: calc(-1 * (var(--fui-sidebar-inset) + 2px));
   }
-  .fui-sidebar-menu-button[data-size="touch"][data-active]::before {
-    inset-block: var(--fui-space-1-5);
-  }
-  /* A touch row's transparent block borders are its target, so a shadow outside them would float 2 px off the band; the band
-     draws its edge inside instead. */
-  .fui-sidebar-menu-button[data-size="touch"][data-active] {
-    box-shadow: var(
-      --fui-sidebar-active-shadow,
-      inset 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent),
-      var(--fui-highlight)
-    );
-  }
-  /* The icon column stays quiet: a row's state is its fill and bar, not a darker glyph. */
+  /* The icon column stays quiet: a row's state is its fill, not a darker glyph. */
   .fui-sidebar-menu-button[data-size="touch"] svg,
   .fui-sidebar-menu-button[data-size="touch"]:hover svg {
     color: var(--muted-foreground);
@@ -537,10 +521,6 @@
     min-height: 2rem;
     background: var(--background);
   }
-  /* No well at rest; the focus halo is the field's own. */
-  .fui-sidebar-input:where(:not(:focus-visible)).fui-input {
-    box-shadow: none;
-  }
   @media (min-width: 768px) {
     .fui-sidebar-rail {
       display: flex;
@@ -550,7 +530,6 @@
       margin-inline-start: 0;
       border: 1px solid var(--border);
       border-radius: var(--fui-radius-xl);
-      box-shadow: var(--fui-shadow-sm);
     }
     .fui-sidebar[data-variant="inset"][data-state="collapsed"] ~ .fui-sidebar-inset {
       margin-inline-start: var(--fui-space-2);
@@ -675,10 +654,9 @@
   .fui-sidebar-account-trigger[data-popup-open] {
     background: color-mix(in oklab, var(--sidebar-foreground) 8%, transparent);
   }
-  /* The row is the page a person is on: the same raised plate as a current navigation row. */
+  /* The row is the page a person is on: the same fill as a current navigation row. */
   .fui-sidebar-account-trigger[data-active] {
     background: var(--fui-sidebar-active);
-    box-shadow: var(--fui-sidebar-active-shadow, var(--fui-shadow-xs), var(--fui-highlight));
     color: var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground));
   }
   .fui-sidebar-account-text {

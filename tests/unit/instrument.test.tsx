@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Card, CardCaption, CornerMarks, GridGuides, Meter, Stat } from "../../packages/ui/src";
-import { declared, styleRules, uiStyles } from "./read-styles";
+import { aiStyles, declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 const tokens = readFileSync(new URL("../../packages/ui/src/tokens.css", import.meta.url), "utf8");
-// Light, dark and the dark half of data-theme="system", in that order.
-const themes = [declared(tokens, ":root"), declared(tokens, ".dark"), declared(tokens, '[data-theme="system"]', "(prefers-color-scheme: dark)")];
+const root = declared(tokens, ":root");
+const everywhere = `${styles}\n${aiStyles()}`;
 
 test("corner marks wrap their child and add four decorative crosses that never take focus", () => {
   const html = renderToStaticMarkup(
@@ -66,9 +66,8 @@ test("plates have sharp 4 px architectural corners and stay borderless and unsha
     assert.equal(plate["box-shadow"], undefined, selector);
   }
   const shadowed = styleRules(styles).filter(({ declarations }) => declarations.some(([property]) => property === "box-shadow")).flatMap(({ selectors }) => selectors);
-  assert.deepEqual(plates.filter((plate) => shadowed.includes(plate)), [], "the elevation the material once gave the plates is back, in some context");
-  assert.equal(themes[0]["--fui-radius-plate"], "0.25rem");
-  assert.equal(themes[0]["--fui-font-label"], "var(--fui-font-mono)");
+  assert.deepEqual(plates.filter((plate) => shadowed.includes(plate)), [], "a plate has an elevation, in some context");
+  assert.equal(root["--fui-radius-plate"], "0.25rem");
 });
 
 test("a stat group is one plate: the figures are divided by soft lines short of its edges, never by boxes", () => {
@@ -82,8 +81,14 @@ test("a stat group is one plate: the figures are divided by soft lines short of 
   for (const side of ["before", "after"]) assert.equal(declared(styles, `.fui-stat-group > .fui-stat::${side}`).background, "var(--fui-separator)", side);
 });
 
-test("labels, table heads and axis text use the label voice", () => {
-  for (const selector of [".fui-stat-label", ".fui-description-term", ".fui-eyebrow"]) assert.equal(declared(styles, selector)["font-family"], "var(--fui-font-label)", selector);
+test("the label voice is the sans, and mono is left to what is copied exactly", () => {
+  assert.equal(root["--fui-font-label"], "var(--fui-font-sans)");
+  const mono = styleRules(everywhere)
+    .filter(({ declarations }) => declarations.some(([property, value]) => /^font(-family)?$/.test(property) && value.includes("--fui-font-mono")))
+    .flatMap(({ selectors }) => selectors)
+    .filter((selector) => selector !== ".fui-code-panel-title"); // a path, which is copied exactly
+  for (const word of ["label", "title", "count", "time", "clock", "percent", "stat", "badge", "meta", "axis", "legend"])
+    assert.deepEqual(mono.filter((selector) => new RegExp(`-${word}\\b`).test(selector)), [], word);
   const chart = readFileSync(new URL("../../packages/ui/src/chart.tsx", import.meta.url), "utf8");
   assert.equal((chart.match(/fontFamily: "var\(--fui-font-label\)"/g) ?? []).length, 2);
 });
@@ -109,60 +114,70 @@ test("chart series default to solid hues and use patterns only on request, prese
   assert.match(solid, /background:var\(--chart-1\)/);
 });
 
-test("data-theme=system carries exactly the dark tokens under prefers-color-scheme: dark (L6)", () => {
-  const [dark, system] = [".dark", '[data-theme="system"]'].map((theme) => styleRules(tokens).find(({ selectors }) => selectors.includes(theme))!);
-  assert.deepEqual(dark.selectors, [".dark", '[data-theme="dark"]']);
-  assert.deepEqual(system.at, ["@media (prefers-color-scheme: dark)"]);
-  assert.ok(dark.declarations.length > 60);
-  assert.deepEqual(system.declarations, dark.declarations);
+test("a theme is a scheme: every colour is written once for both, and data-theme=system follows the reader's with no script", () => {
+  assert.equal(declared(tokens, ".dark")["color-scheme"], "dark");
+  assert.equal(declared(tokens, '[data-theme="system"]')["color-scheme"], "light dark");
+  // Nothing but the scheme depends on which theme it is, so a scope inside a page computes every colour from its own.
+  const themed = styleRules(tokens).filter(({ selectors }) => selectors.some((selector) => /dark|light|data-theme/.test(selector)));
+  for (const { selectors, declarations } of themed)
+    if (!selectors.includes(":root")) assert.deepEqual([...new Set(declarations.map(([property]) => property))], ["color-scheme"], String(selectors));
+  const twice = Object.keys(root).filter((token) => root[token].includes("oklch(") && (tokens.match(new RegExp(`^  ${token}:`, "gm")) ?? []).length > 1);
+  assert.deepEqual(twice, [], "a colour is written more than once");
 });
 
-// Who writes a gradient out, and the tokens its rule reads. Not the masks: an opaque fill whose colour does not matter.
-const gradients = styleRules(styles).flatMap(({ selectors, declarations }) => {
+// Every rule that writes a gradient out. A mask is not paint: an opaque fill whose colour does not matter.
+const gradients = styleRules(everywhere).flatMap(({ selectors, declarations }) => {
   const paint = declarations.filter(([property]) => !property.startsWith("mask")).map(([, value]) => value).join("; ");
-  return paint.includes("gradient(") ? selectors.map((selector) => ({ selector, inks: paint.match(/--[\w-]+/g) ?? [] })) : [];
+  return paint.includes("gradient(") ? selectors.map((selector) => ({ selector, paint })) : [];
 });
-// The working light, light in words, and the light Progress carries while its total is not known.
-const lights = [".fui-working-light::before", ".fui-working-light-bloom::before", '.fui-shimmer-text[data-tone="light"]', ".fui-progress-indicator[data-indeterminate]", ".fui-progress-indicator[data-indeterminate]:dir(rtl)", ".fui-progress-ring-light"];
-// Not a gradient of light at all: the dashes of a quiz segment that was answered wrong or skipped, one solid ink with gaps, so a
-// wrong answer reads without colour.
-const dashes = ['.fui-progress-part[data-state="incorrect"]::before', '.fui-progress-part[data-state="skipped"]::before'];
-// Nor are a native select's chevron, words that shimmer in ink, the bones of a skeleton and a night sky.
-const bone = '[data-fui-loading] > .fui-loading-content :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), textarea, select):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))';
-const drawings = [".fui-input.fui-native-select", ".fui-shimmer-text", ".fui-skeleton", bone, ".fui-starfield-near", ".fui-starfield-far"];
+// What a gradient is allowed to draw, and it is never a surface: the light of something at work, cells and dashes, a chevron, a
+// field's bone while it loads and a night sky.
+const drawings = [
+  /^\.fui-working-light::before$/,
+  /^\.fui-progress-(indicator\[data-indeterminate\]|ring-light|part\[data-state)/,
+  /^\.fui-spinner$/,
+  /^\.fui-generation-/,
+  /^\.fui-input\.fui-native-select$/,
+  /^\[data-fui-loading\]/,
+  /^\.fui-starfield-/,
+];
 
-test("material: gradients exist only as the sheen tokens, and every theme defines the recipes", () => {
-  // Said of the whole sheet: only a light, a dash or a drawing writes a gradient out, and each of them does, so a key, a field or a
-  // switch reads a token.
-  assert.deepEqual([...new Set(gradients.map(({ selector }) => selector))].sort(), [...lights, ...dashes, ...drawings].sort());
-  for (const token of ["--fui-shadow-well", "--fui-bevel", "--fui-sheen", "--fui-sheen-soft", "--fui-pressed"]) for (const theme of themes) assert.ok(theme[token], token);
-  assert.ok(themes[0]["--fui-focus-halo"]);
+test("flat: no surface, key or field is painted with a gradient, a gloss or an inner shadow", () => {
+  for (const { selector } of gradients) assert.ok(drawings.some((drawing) => drawing.test(selector)), selector);
+  for (const token of ["--fui-shadow-well", "--fui-bevel", "--fui-highlight", "--fui-sheen", "--fui-sheen-soft", "--fui-pressed", "--fui-switch-thumb"]) {
+    assert.doesNotMatch(everywhere, new RegExp(`${token}\\b`), `the sheets read ${token}`);
+    assert.doesNotMatch(tokens, new RegExp(`${token}\\b`), `the tokens declare ${token}`);
+  }
+  // At rest nothing on the page casts a shadow: these two names are kept for hosts, and are nothing.
+  for (const token of ["--fui-shadow-xs", "--fui-shadow-sm"]) assert.equal(root[token], "0 0 transparent");
+  // A shadow inside a box is a line of 0 to 2 px (an edge, a focus, a current column), never a depth.
+  for (const { selectors, declarations } of styleRules(everywhere))
+    for (const [property, value] of declarations)
+      if (property === "box-shadow")
+        for (const [, x, y, blur] of value.matchAll(/inset (-?[\d.]+)(?:px)? (-?[\d.]+)(?:px)? (-?[\d.]+)/g)) assert.deepEqual([Math.abs(+x) <= 2, Math.abs(+y) <= 2, +blur], [true, true, 0], `${selectors}: ${value}`);
 });
 
-test("the working light is the only light: painted from the three light tokens, in its own rules, still under reduced motion", () => {
-  for (const { selector, inks } of gradients.filter((gradient) => !drawings.includes(gradient.selector))) {
-    const dashed = dashes.includes(selector);
-    assert.ok(dashed || lights.includes(selector), selector);
-    const allowed = dashed ? /^--(destructive|muted-foreground)$/ : /^--(fui-light-[123]|fui-progress-light-[123]|fui-light-angle|fui-shimmer-spread|muted-foreground)$/;
-    for (const ink of inks) assert.match(ink, allowed, `${selector}: ${ink}`);
-  }
-  for (const n of [1, 2, 3]) {
-    for (const theme of themes) assert.match(theme[`--fui-light-${n}`], /^oklch\(/);
-    assert.equal(tokens.match(new RegExp(`--fui-light-${n}:`, "g"))?.length, themes.length);
-    assert.equal(declared(styles, ".fui-progress")[`--fui-progress-light-${n}`], `var(--fui-light-${n})`);
-  }
+test("the filament is what is alive now: only something at work wears it, it turns only when motion is allowed, and a failure puts it out", () => {
+  for (const n of [1, 2, 3]) assert.match(root[`--fui-light-${n}`], /^light-dark\(oklch\(/);
+  const alive = /^\.fui-(working-light|shimmer-text\[data-tone="light"\]|progress$|stream-caret|agent-mark|attachment-ring-fill|task-list-bar > \[data-status="running"\]|generation-)/;
+  for (const { selectors, declarations } of styleRules(everywhere))
+    if (declarations.some(([, value]) => /--fui-light-([123]|ink)\b/.test(value))) for (const selector of selectors) assert.match(selector, alive);
   // Progress's light is the working light unless a tone that says an outcome paints it in its own colour.
   const lit = styleRules(styles).filter(({ declarations }) => declarations.some(([property]) => property === "--fui-progress-light-1"));
   assert.deepEqual(lit.flatMap(({ selectors }) => selectors), [".fui-progress", '.fui-progress:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"])']);
-  for (const band of [".fui-working-light::before", ".fui-working-light-bloom::before"]) {
-    assert.match(declared(styles, band, "(prefers-reduced-motion: no-preference)").animation, /^fui-light-turn /, band);
-    assert.equal(declared(styles, band).animation, undefined, band);
-  }
+  const ring = ".fui-working-light::before";
+  assert.match(declared(styles, ring, "(prefers-reduced-motion: no-preference)").animation, /^fui-turn /);
+  assert.equal(declared(styles, ring).animation, undefined);
+  // A failure gutters once and is out: nothing turns and nothing comes back.
+  assert.equal(declared(styles, '.fui-working-light[data-state="failed"]::before', "(prefers-reduced-motion: no-preference)").animation, "none");
+  assert.match(declared(styles, '.fui-working-light[data-state="failed"]', "(prefers-reduced-motion: no-preference)").animation, /^fui-gutter .*(forwards|both)$/);
   assert.equal(declared(styles, ".fui-working-light", "(forced-colors: active)").display, "none");
 });
 
-test("an off switch keeps a light thumb on its dark track in the dark themes, and stays white on light", () => {
-  assert.equal(declared(styles, ".fui-switch-thumb").background, "var(--fui-switch-thumb)");
-  const dark = "color-mix(in oklab, var(--foreground) 66%, var(--muted))";
-  assert.deepEqual(themes.map((theme) => theme["--fui-switch-thumb"]), ["var(--card)", dark, dark]);
+test("a mark a person sets always wears the 3:1 edge, and a field has the quiet one until the pointer or the reader asks", () => {
+  for (const mark of [".fui-checkbox", ".fui-radio", ".fui-native-checkbox", ".fui-native-radio", ".fui-switch"]) assert.match(declared(styles, mark).border, /var\(--fui-control-border-strong\)/, mark);
+  assert.match(declared(styles, ".fui-input").border, /var\(--fui-control-border\)/);
+  const hovered = styleRules(styles).filter(({ at, selectors }) => at.join().includes("hover: hover") && selectors.some((selector) => /^\.fui-input:not\(.*\):hover$/.test(selector)));
+  assert.equal(hovered.flatMap(({ declarations }) => declarations).find(([property]) => property === "border-color")?.[1], "var(--fui-control-border-strong)");
+  assert.equal(declared(tokens, ":root", "(prefers-contrast: more)")["--fui-control-border"], "var(--fui-control-border-strong)");
 });

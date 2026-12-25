@@ -291,7 +291,7 @@ test("collapsed to icons, a row's tooltip opens away from the sidebar in both di
   await expect(page.locator(".fui-tooltip:visible")).toHaveCount(0);
 });
 
-test("the current row follows its tokens; forced colors shows its bar even when the token hides it", async ({ page }) => {
+test("the current row is a fill and follows its tokens; forced colors, where a fill is nothing, gives it a bar", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page);
   const read = (locator: Locator) =>
@@ -299,21 +299,20 @@ test("the current row follows its tokens; forced colors shows its bar even when 
       const style = getComputedStyle(node);
       const bar = getComputedStyle(node, "::before");
       const icon = getComputedStyle(node.querySelector("svg")!);
-      return { shadow: style.boxShadow, ink: style.color, bar: bar.backgroundColor, barContent: bar.content, icon: icon.color };
+      return { fill: style.backgroundColor, weight: style.fontWeight, ink: style.color, bar: bar.backgroundColor, icon: icon.color };
     });
   const plain = await read(page.getByTestId("still-default").getByRole("button", { name: "Projects", exact: true }));
+  const other = await read(page.getByTestId("still-default").getByRole("button", { name: "Invoices" }));
   const tinted = await read(page.getByTestId("still-default-tokens").getByRole("button", { name: "Invoices" }));
   const touch = await read(page.getByTestId("still-touch-tokens").getByRole("button", { name: "Invoices" }));
-  expect(plain.shadow).not.toBe("none");
-  expect(plain.bar).not.toBe("rgba(0, 0, 0, 0)");
+  expect(plain.fill).not.toBe(other.fill);
+  expect(plain.weight).toBe(other.weight);
   expect(plain.icon).toBe(plain.ink);
+  for (const row of [plain, tinted, touch]) expect(row.bar).toBe("rgba(0, 0, 0, 0)");
   for (const row of [tinted, touch]) {
-    expect(row.shadow).toBe("none");
-    expect(row.bar).toBe("rgba(0, 0, 0, 0)");
-    expect(row.barContent).toBe('""');
+    expect(row.fill).not.toBe(plain.fill);
     // The icon takes the brand ink the host gave it, the label another one.
     expect(row.icon).not.toBe(row.ink);
-    expect(row.icon).toBe(plain.bar);
   }
 
   await page.emulateMedia({ forcedColors: "active" });

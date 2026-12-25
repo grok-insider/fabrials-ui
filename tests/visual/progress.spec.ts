@@ -30,7 +30,7 @@ test("work of unknown length: a still dashed line under reduced motion, a sweep 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   expect(await computed(page, "Counting messages", ".fui-progress-indicator", ["animation-name", "position"])).toEqual(["fui-progress-sweep", "absolute"]);
   expect(await computed(page, "عدّ الرسائل", ".fui-progress-indicator", ["animation-name"])).toEqual(["fui-progress-sweep-rtl"]);
-  expect(await computed(page, "Ring, unknown", ".fui-progress-ring-light", ["display", "animation-name"])).toEqual(["block", "fui-progress-turn"]);
+  expect(await computed(page, "Ring, unknown", ".fui-progress-ring-light", ["display", "animation-name"])).toEqual(["block", "fui-turn"]);
   // A tone that says an outcome paints the band in its own colour.
   const [retrying] = await computed(page, "Retrying", ".fui-progress-indicator", ["background-image"]);
   const [counting] = await computed(page, "Counting messages", ".fui-progress-indicator", ["background-image"]);

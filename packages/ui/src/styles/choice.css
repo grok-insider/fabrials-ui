@@ -7,32 +7,40 @@
     min-height: 1.5rem;
     cursor: pointer;
   }
+  /* One drawing for the Base UI marks and for the browser's own. The tick of a native box is a clipped fill, not an image: a
+     data URI is stopped by a strict Content-Security-Policy and cannot read a token. */
   .fui-checkbox,
-  .fui-radio {
+  .fui-radio,
+  .fui-native-checkbox,
+  .fui-native-radio {
+    appearance: none;
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-grid;
+    place-content: center;
     flex-shrink: 0;
-    width: 1rem;
-    height: 1rem;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0;
     padding: 0;
-    border: 1px solid var(--fui-control-border);
+    border: 1px solid var(--fui-control-border-strong);
     border-radius: var(--fui-radius-xs);
-    background: var(--card);
+    background: var(--fui-field);
     color: var(--brand-foreground);
-    box-shadow: var(--fui-shadow-xs);
     vertical-align: middle;
     cursor: pointer;
     transition:
       background-color var(--fui-duration-fast) var(--fui-ease),
       border-color var(--fui-duration-fast) var(--fui-ease);
   }
-  .fui-checkbox[data-checked],
-  .fui-checkbox[data-indeterminate],
-  .fui-radio[data-checked] {
+  .fui-checkbox:is([data-checked], [data-indeterminate]),
+  .fui-radio[data-checked],
+  .fui-native-checkbox:is(:checked, :indeterminate),
+  .fui-native-radio:checked {
     border-color: var(--brand);
     background: var(--brand);
+  }
+  :is(.fui-checkbox, .fui-radio, .fui-native-checkbox, .fui-native-radio, .fui-switch)[aria-invalid="true"] {
+    border-color: var(--fui-danger-ink);
   }
   @media (forced-colors: active) {
     .fui-checkbox[data-checked],
@@ -55,29 +63,18 @@
       stroke-dashoffset: 24;
     }
   }
-  /* Checks and radios: an unticked box is a small well; a ticked one is a key in Stormlight. */
-  .fui-checkbox,
-  .fui-radio {
-    box-shadow: var(--fui-shadow-well);
-    transition:
-      background-color var(--fui-duration) var(--fui-ease),
-      border-color var(--fui-duration) var(--fui-ease),
-      box-shadow var(--fui-duration) var(--fui-ease);
-  }
-  .fui-checkbox:is([data-checked], [data-indeterminate]),
-  .fui-radio[data-checked] {
-    background-image: var(--fui-sheen);
-    box-shadow: var(--fui-shadow-xs), var(--fui-bevel);
-  }
-  .fui-radio {
+  .fui-radio,
+  .fui-native-radio {
     border-radius: var(--fui-radius-full);
   }
+  .fui-native-radio:checked::before,
   .fui-radio-indicator {
+    content: "";
     display: block;
-    width: 0.375rem;
-    height: 0.375rem;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
     border-radius: var(--fui-radius-full);
-    background: var(--brand-foreground);
+    background: currentColor;
   }
   .fui-radio-indicator[data-unchecked] {
     display: none;
@@ -85,12 +82,6 @@
   .fui-radio-group {
     display: grid;
     gap: var(--fui-space-2);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .fui-checkbox:not([data-checked]):not([data-disabled]):hover,
-    .fui-radio:not([data-checked]):not([data-disabled]):hover {
-      border-color: color-mix(in oklab, var(--fui-control-border) 60%, var(--foreground));
-    }
   }
   @media (forced-colors: active) {
     .fui-checkbox[data-checked],
@@ -126,23 +117,42 @@
     column-gap: var(--fui-space-3);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fui-native-radio-min, 9rem)), 1fr));
   }
-  .fui-native-checkbox,
-  .fui-native-radio {
-    width: 1rem;
-    height: 1rem;
-    margin: 0;
-    flex-shrink: 0;
-    accent-color: var(--brand);
+  .fui-native-checkbox::before {
+    content: "";
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    background: currentColor;
+    clip-path: polygon(17% 50%, 9% 58%, 37% 84%, 92% 25%, 83% 17%, 37% 67%);
+    opacity: 0;
   }
-  .fui-native-checkbox:disabled,
-  .fui-native-radio:disabled {
-    cursor: not-allowed;
+  .fui-native-checkbox:is(:checked, :indeterminate)::before {
+    opacity: 1;
   }
-  /* A native choice in its own label: the whole row is the 44 px target and the box stays 16 px. */
+  .fui-native-checkbox:indeterminate::before {
+    clip-path: inset(44% 12% 44% 12%);
+  }
+  @media (forced-colors: active) {
+    .fui-native-checkbox,
+    .fui-native-radio {
+      appearance: auto;
+    }
+    .fui-native-checkbox::before,
+    .fui-native-radio::before {
+      display: none;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.fui-checkbox, .fui-radio, .fui-switch):not([data-checked], [data-indeterminate], [data-disabled], [aria-invalid="true"]):hover,
+    .fui-native-checkbox:not(:checked, :indeterminate, :disabled, [aria-invalid="true"]):hover,
+    .fui-native-radio:not(:checked, :disabled, [aria-invalid="true"]):hover {
+      border-color: color-mix(in oklab, var(--fui-control-border-strong) 60%, var(--foreground));
+    }
+  }
+  /* A native choice in its own label: the whole row is the target and the box stays 16 px. */
   .fui-native-choice {
     display: flex;
     align-items: center;
-    gap: var(--fui-space-3);
+    gap: var(--fui-space-2);
     min-block-size: var(--fui-control-height-lg);
     min-inline-size: 0;
     cursor: pointer;
@@ -155,7 +165,10 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
-  /* The switch: a sunken track, a raised thumb; the track fills with Stormlight when on. */
+  .fui-native-choice > input:disabled {
+    opacity: 1;
+  }
+  /* A switch keeps its 3:1 edge while it is off: an outline and a flat knob of the same ink; on, the track fills. */
   .fui-switch {
     position: relative;
     display: inline-flex;
@@ -163,25 +176,21 @@
     flex-shrink: 0;
     width: 2.25rem;
     height: 1.25rem;
-    padding: 1px;
-    border: 1px solid var(--fui-control-border);
+    padding: 2px;
+    border: 1px solid var(--fui-control-border-strong);
     border-radius: var(--fui-radius-full);
-    background: var(--muted);
+    background: transparent;
     cursor: pointer;
     transition:
       background-color var(--fui-duration) var(--fui-ease),
       border-color var(--fui-duration) var(--fui-ease);
-    box-shadow: var(--fui-shadow-well);
   }
   .fui-switch-thumb {
     display: block;
-    width: 1rem;
-    height: 1rem;
+    width: 0.875rem;
+    height: 0.875rem;
     border-radius: var(--fui-radius-full);
-    background: var(--fui-switch-thumb);
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent),
-      0 1px 2px oklch(0 0 0 / 18%);
+    background: var(--fui-control-border-strong);
     transition: transform var(--fui-duration) var(--fui-ease);
   }
   .fui-switch[data-checked] {
@@ -191,7 +200,6 @@
   .fui-switch[data-checked] .fui-switch-thumb {
     transform: translateX(1rem);
     background: var(--brand-foreground);
-    box-shadow: 0 1px 2px oklch(0 0 0 / 20%);
   }
   @media (max-width: 767px), (pointer: coarse) {
     .fui-checkbox::after,
@@ -215,15 +223,6 @@
       background: HighlightText;
     }
   }
-  .fui-switch[data-checked] {
-    background-image: var(--fui-sheen);
-    box-shadow: var(--fui-shadow-well), var(--fui-bevel);
-  }
-  .fui-switch-thumb,
-  .fui-switch[data-checked] .fui-switch-thumb {
-    background-image: var(--fui-sheen-soft);
-    box-shadow: var(--fui-shadow-xs), var(--fui-highlight);
-  }
   @media (prefers-reduced-motion: no-preference) {
     /* The thumb stretches while held, as a finger squashes it, and springs across. */
     .fui-switch-thumb {
@@ -232,7 +231,7 @@
         width var(--fui-duration) var(--fui-ease-out);
     }
     .fui-switch:active:not([data-disabled]) .fui-switch-thumb {
-      width: 1.25rem;
+      width: 1.125rem;
     }
     .fui-switch[data-checked]:active:not([data-disabled]) .fui-switch-thumb {
       transform: translateX(0.75rem);
@@ -250,6 +249,8 @@
   .fui-control-indicator {
     display: flex;
   }
+  /* One plate under the pressed item of a single-choice group (a toggle group, a theme switcher) or the active tab of a
+     segmented list. It is placed by its four edges, so each edge can move on its own (0.11). */
   .fui-toggle-group {
     /* As wide as its items in any parent (a grid or flex column would stretch it and leave an empty track on the right). */
     inline-size: fit-content;
@@ -261,10 +262,12 @@
     padding: 3px;
     border: 0;
     border-radius: var(--fui-radius-md);
-    background: var(--muted);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 5%, transparent);
+    background: var(--fui-fill);
+    position: relative;
+    isolation: isolate;
   }
   .fui-toggle {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -278,65 +281,57 @@
     font: inherit;
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
     cursor: pointer;
     transition:
       background-color var(--fui-duration) var(--fui-ease),
-      color var(--fui-duration) var(--fui-ease),
-      box-shadow var(--fui-duration) var(--fui-ease);
+      color var(--fui-duration) var(--fui-ease);
+  }
+  /* A toggle is 6 px shorter than its group. Its target is the whole height of the group, 44 px on touch, and an icon-only theme
+     switcher takes the 3 px at each side too. */
+  .fui-toggle::before {
+    content: "";
+    position: absolute;
+    inset-block: -3px;
+    inset-inline: 0;
   }
   .fui-toggle-group[data-size="sm"] .fui-toggle {
     min-height: calc(var(--fui-control-height-sm) - 6px);
     padding: 0 var(--fui-space-2);
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
   }
-  /* lg: the painted toggle is the large control height, 44 px on every pointer (the group's own 3 px padding and hairline stay
-     around it), as tall as a primary target and as its large neighbours in a form row. */
+  /* lg: the group is the large control height, as tall as its large neighbours in a row. */
   .fui-toggle-group[data-size="lg"] .fui-toggle {
-    min-height: var(--fui-control-height-lg);
+    min-height: calc(var(--fui-control-height-lg) - 6px);
   }
   .fui-toggle svg {
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
   }
+  .fui-toggle:not([data-pressed], [data-disabled]):active {
+    background: var(--fui-fill);
+    transition-duration: 0s;
+  }
+  .fui-toggle-group[data-disabled] {
+    opacity: 0.5;
+  }
+  .fui-toggle-group[data-disabled] > .fui-toggle {
+    opacity: 1;
+  }
   .fui-toggle[data-pressed] {
     background: var(--fui-segment);
     color: var(--foreground);
-    box-shadow:
-      var(--fui-shadow-xs),
-      0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
   }
   @media (hover: hover) and (pointer: fine) {
     .fui-toggle:not([data-pressed]):hover {
       color: var(--foreground);
     }
   }
-  @media (max-width: 767px), (pointer: coarse) {
-    /* Segmented toggles and tabs are 6 px shorter than a control (they sit inside a 3 px padded group), so their hit area is
-       extended by that padding instead of growing the group: 44 px tall targets, nothing moves (a header with a theme
-       switcher keeps its width at 390 px). An icon-only theme switcher is square and also gains the 3 px each side (the 2 px
-       gap between items means neighbours share a pixel or two). `size="lg"` paints the whole 44 px instead
-       (on every pointer) and needs no extension. */
-    .fui-toggle {
-      position: relative;
-    }
-    .fui-toggle::before {
-      content: "";
-      position: absolute;
-      inset-block: -3px;
-      inset-inline: 0;
-    }
-    .fui-toggle-group[data-size="lg"] .fui-toggle::before {
-      content: none;
-    }
-  }
   @media (forced-colors: active) {
     .fui-toggle-group {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
-    }
-    .fui-toggle[data-pressed] {
-      position: relative;
     }
     .fui-toggle[data-pressed]::after {
       content: "";
@@ -347,23 +342,12 @@
       background: Highlight;
     }
   }
-  /* One plate under the pressed item of a single-choice group (a toggle group, a theme switcher) or the active tab of a
-     segmented list. It is placed by its four edges, so each edge can move on its own (0.11). */
-  /* Segmented choices sit flat on a subtle translucent track; the active choice steps up cleanly. */
-  .fui-toggle-group {
-    position: relative;
-    isolation: isolate;
-    box-shadow: none;
-  }
   .fui-toggle-group[data-indicator]::before {
     content: "";
     position: absolute;
     z-index: 0;
     border-radius: calc(var(--fui-radius-md) - 2px);
     background: var(--fui-segment);
-    box-shadow:
-      var(--fui-shadow-xs),
-      0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
     pointer-events: none;
     top: var(--fui-toggle-y);
     left: var(--fui-toggle-x);
@@ -406,61 +390,50 @@
       transition-duration: var(--fui-duration-slow);
     }
   }
-  .fui-toggle-group[data-indicator]::before,
-  .fui-toggle[data-pressed] {
-    background-image: none;
-    box-shadow: none;
+  /* A key on its own: `default` is a neutral fill like a secondary button, `outline` only its hairline. Pressed is one look
+     everywhere outside a group: the strongest neutral fill, in full ink. As tall as a button of its size. */
+  .fui-toggle-default,
+  .fui-toggle-outline {
+    min-block-size: var(--fui-control-height);
+    border-radius: var(--fui-radius-md);
   }
-  @media (forced-colors: active) {
-    .fui-checkbox,
-    .fui-radio,
-    .fui-switch,
-    .fui-toggle[data-pressed] {
-      background-image: none;
-    }
-  }
-  /* The look of a key on its own: `default` sits on the page as a control, `outline` draws only its hairline. A group shows
-     the pressed key as a raised segment in its well; a key alone has no well to rise from, so pressed is the checked form
-     every control has: a Stormlight tint, its ink and an edge. */
   .fui-toggle-default {
-    background: var(--muted);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 5%, transparent);
+    background: var(--fui-fill);
   }
   .fui-toggle-outline {
     background: transparent;
-    box-shadow: inset 0 0 0 1px var(--border);
+    box-shadow: inset 0 0 0 1px var(--fui-control-border);
   }
   .fui-toggle-default[data-pressed],
   .fui-toggle-outline[data-pressed] {
-    background: color-mix(in oklab, var(--brand) var(--fui-tint-strong), var(--card));
-    color: var(--brand-ink);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) var(--fui-tint-edge), transparent);
+    background: var(--fui-fill-press);
+    color: var(--foreground);
+    box-shadow: none;
   }
   .fui-toggle-size-sm {
-    min-block-size: calc(var(--fui-control-height-sm) - 6px);
+    min-block-size: var(--fui-control-height-sm);
     padding-inline: var(--fui-space-2);
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
   }
   .fui-toggle-size-lg {
     min-block-size: var(--fui-control-height-lg);
   }
-  @media (pointer: coarse) {
-    .fui-toggle-default,
-    .fui-toggle-outline,
-    .fui-toggle-size-sm,
-    .fui-toggle-size-lg {
-      min-block-size: 2.75rem;
-      min-inline-size: 2.75rem;
+  @media (hover: hover) and (pointer: fine) {
+    :is(.fui-toggle-default, .fui-toggle-outline):not([data-pressed], [data-disabled]):hover {
+      background: var(--fui-fill-hover);
     }
   }
+  :is(.fui-toggle-default, .fui-toggle-outline):not([data-pressed], [data-disabled]):active {
+    background: var(--fui-fill-press);
+  }
   @media (forced-colors: active) {
-    /* A key of its own is a plate, which a forced palette would flatten: it gets its hairline back. */
+    /* A key of its own is a fill, which a forced palette flattens: it gets its hairline back, and pressed keeps the Highlight bar
+       every toggle has (part 040). */
     .fui-toggle-default,
     .fui-toggle-outline {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
       box-shadow: none;
-      forced-color-adjust: none;
     }
   }
   /* A filter chip is its name and value, then a clear key of its own behind a soft divider. Only the key is
@@ -470,15 +443,13 @@
     align-items: stretch;
     max-width: 100%;
     min-width: 0;
-    min-height: 1.625rem;
+    min-height: 1.5rem;
     border: 0;
-    border-radius: var(--fui-radius-xs);
-    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    border-radius: var(--fui-radius-sm);
+    background: var(--fui-fill);
     color: var(--foreground);
-    font-family: var(--fui-font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--fui-text-xs);
     line-height: var(--fui-leading-xs);
-    transition: background-color var(--fui-duration) var(--fui-ease);
   }
   .fui-filter-chip[data-leaving] {
     pointer-events: none;
@@ -488,7 +459,7 @@
     align-items: center;
     gap: var(--fui-space-1);
     min-width: 0;
-    padding-inline: var(--fui-space-2-5) var(--fui-space-2);
+    padding-inline: var(--fui-space-2) var(--fui-space-1-5);
   }
   .fui-filter-chip-label {
     flex: none;
@@ -496,6 +467,8 @@
   }
   .fui-filter-chip-value {
     min-width: 0;
+    /* The ear of a last "g" leans out of its box by half a pixel. */
+    padding-inline-end: 1px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -507,13 +480,12 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    inline-size: 1.75rem;
+    inline-size: 1.5rem;
     margin: 0;
     padding: 0;
     border: 0;
-    border-inline-start: 1px solid var(--fui-separator);
-    border-start-end-radius: calc(var(--fui-radius-sm) - 1px);
-    border-end-end-radius: calc(var(--fui-radius-sm) - 1px);
+    border-start-end-radius: var(--fui-radius-sm);
+    border-end-end-radius: var(--fui-radius-sm);
     background: transparent;
     color: var(--muted-foreground);
     font: inherit;
@@ -529,16 +501,16 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .fui-filter-chip-remove:not(:disabled, [aria-disabled="true"]):hover {
-      background: var(--accent);
+      background: var(--fui-fill);
       color: var(--foreground);
     }
   }
   .fui-filter-chip-remove:not(:disabled, [aria-disabled="true"]):active {
-    background: color-mix(in oklab, var(--foreground) 10%, var(--card));
+    background: var(--fui-fill-hover);
   }
   /* A filter that cannot be cleared is still active: its words stay readable and only the key is quieted. */
   .fui-filter-chip-remove:is(:disabled, [aria-disabled="true"]) {
-    opacity: 0.45;
+    opacity: 0.5;
     cursor: not-allowed;
   }
   @media (max-width: 767px), (pointer: coarse) {
@@ -558,14 +530,12 @@
     aspect-ratio: 1;
     padding: 0;
   }
-  @media (max-width: 767px), (pointer: coarse) {
-    .fui-theme-switcher:not([data-labels]) .fui-toggle::before {
-      inset-inline: -3px;
-    }
+  .fui-theme-switcher:not([data-labels]) .fui-toggle::before {
+    inset-inline: -3px;
   }
   @media (prefers-reduced-motion: no-preference) {
     .fui-theme-switcher[data-direction] > .fui-toggle[data-pressed] > svg {
-      animation: fui-theme-icon var(--fui-duration-slow) var(--fui-ease-spring);
+      animation: fui-theme-icon var(--fui-duration-slow) var(--fui-ease-out);
     }
   }
   @media (prefers-reduced-motion: no-preference) {

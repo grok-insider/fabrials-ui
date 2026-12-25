@@ -261,8 +261,6 @@ const retint = {
   "--fui-sidebar-active": "color-mix(in oklab, var(--brand-ink) 13%, transparent)",
   "--fui-sidebar-active-ink": "var(--sidebar-foreground)",
   "--fui-sidebar-active-icon": "var(--brand-ink)",
-  "--fui-sidebar-active-shadow": "none",
-  "--fui-sidebar-active-bar": "transparent",
 } as CSSProperties;
 
 const wrap: CSSProperties = { display: "flex", flexWrap: "wrap", alignItems: "start", gap: "var(--fui-space-4)" };

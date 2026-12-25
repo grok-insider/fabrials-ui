@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { minifyStyles } from "../../scripts/build.mjs";
+import { compileTokens, minifyStyles } from "../../scripts/build.mjs";
 
 // What ships is the sheet minified, and a product's screens must not notice: no target is set, so nothing is lowered,
 // prefixed or reordered. These are the constructs the library depends on, each written the way a browser needs it.
@@ -90,4 +90,21 @@ test("sizes: the minified sheet is smaller and still closes every block", () => 
     assert.ok(depth >= 0);
   }
   assert.equal(depth, 0);
+});
+
+test("a colour written once ships as a pair of toggles, for a browser without light-dark() and a script that reads a token", () => {
+  const source = `:root { color-scheme: light; --probe: light-dark(oklch(0.2 0 0), oklch(0.9 0 0)); }
+.dark { color-scheme: dark; }
+[data-theme="system"] { color-scheme: light dark; }`;
+  const shipped = compileTokens(source, "tokens.css");
+  const code = shipped.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(code, /light-dark\(/);
+  // One declaration still, which both themes read; what each scheme sets is the pair, and an empty one is what turns a side off.
+  assert.equal(code.match(/--probe:/g)?.length, 1);
+  assert.match(code, /--probe: var\(--([\w-]+-light), oklch\(20% 0 0\)\) var\(--([\w-]+-dark), oklch\(90% 0 0\)\);/);
+  assert.match(code, /:root \{[^}]*-light: initial;[^}]*-dark: ;/);
+  assert.match(code, /\.dark \{[^}]*-light: ;[^}]*-dark: initial;/);
+  assert.match(code, /@media \(prefers-color-scheme: dark\) \{\s*\[data-theme="system"\] \{[^}]*-light: ;[^}]*-dark: initial;/);
+  // Nothing else is lowered: the colours stay in oklch.
+  assert.match(shipped, /oklch\(/);
 });

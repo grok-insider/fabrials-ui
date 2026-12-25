@@ -399,11 +399,14 @@ test("tokens resolve to hex for the page and for a part with its own theme, and 
   const light = await hexes("The page");
   const dark = await hexes("A dark part");
   expect(light).toHaveLength(11);
-  expect(light.slice(0, 10).every((hex) => /^#[0-9a-f]{6}$/.test(hex!))).toBe(true);
+  const opaque = (list: (string | null)[]) => list.slice(0, 9).every((hex) => /^#[0-9a-f]{6}$/.test(hex ?? ""));
+  expect(opaque(light)).toBe(true);
   expect(new Set(light.slice(0, 6)).size).toBe(6);
   expect(await hexes("A light part")).toEqual(light);
   expect(dark).not.toEqual(light);
-  expect(dark.slice(0, 10).every((hex) => /^#[0-9a-f]{6}$/.test(hex ?? ""))).toBe(true);
+  expect(opaque(dark)).toBe(true);
+  // The hairline is ink that lets the surface through, so it carries an alpha.
+  for (const list of [light, dark]) expect(list[9]).toMatch(/^#[0-9a-f]{8}$/);
   // A colour that is not a token and is not opaque: resolved for the element (its --brand), with its alpha.
   const brand = (list: (string | null)[]) => [1, 3, 5].map((at) => Number.parseInt(list[6]!.slice(at, at + 2), 16));
   for (const list of [light, dark]) {

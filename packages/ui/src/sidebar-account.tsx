@@ -15,14 +15,12 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
 } from "./menu";
 import { useSidebar, useSidebarSide } from "./sidebar";
 import { sidebarTooltipSide } from "./sidebar-side";
 import { classes } from "./shared";
 import type { ThemePreference } from "./toggle-group";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 export type SidebarAccountLabels = {
   /** The trigger's name. `name` is the person's name, or the email when there is none. */

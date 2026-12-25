@@ -3,6 +3,8 @@
  * sheets of rows of cells; a cell keeps its value and, when the file said how to show it, the text it showed.
  */
 
+import { dateFormat, numberFormat } from "./intl";
+
 export type CellValue = string | number | boolean | Date | null;
 
 export type SheetCell = {
@@ -60,11 +62,11 @@ export function cellText(cell: SheetCell | CellValue | undefined, locale: Intl.L
   if (own.text !== undefined) return own.text;
   const value = own.value;
   if (value === null) return "";
-  if (typeof value === "number") return new Intl.NumberFormat(locale, { maximumFractionDigits: 10, useGrouping: false }).format(value);
+  if (typeof value === "number") return numberFormat(locale, { maximumFractionDigits: 10, useGrouping: false }).format(value);
   if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
   if (value instanceof Date) {
     const midnight = value.getUTCHours() === 0 && value.getUTCMinutes() === 0 && value.getUTCSeconds() === 0;
-    return new Intl.DateTimeFormat(locale, midnight ? { dateStyle: "medium", timeZone: "UTC" } : { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(value);
+    return dateFormat(locale, midnight ? { dateStyle: "medium", timeZone: "UTC" } : { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(value);
   }
   return value;
 }

@@ -62,9 +62,8 @@
   gap: var(--fui-space-4);
   padding: var(--fui-space-5);
   border: 1px solid var(--border);
-  border-radius: var(--fui-radius-2xl);
+  border-radius: var(--fui-radius-plate);
   background: var(--card);
-  box-shadow: var(--fui-shadow-sm), var(--fui-highlight);
 }
 .ov-run-head {
   display: flex;

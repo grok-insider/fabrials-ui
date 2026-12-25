@@ -248,13 +248,9 @@ test("select, tabs and reduced motion work without a host framework", async ({
   await expect(page.getByRole("tab", { name: "Activity" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByText("No recent activity.")).toBeVisible();
-  expect(
-    await page.evaluate(() =>
-      getComputedStyle(document.documentElement)
-        .getPropertyValue("--fui-duration")
-        .trim(),
-    ),
-  ).toBe("0ms");
+  // A build may write 0ms as 0s.
+  const duration = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fui-duration"));
+  expect(parseFloat(duration)).toBe(0);
 });
 
 test("200 percent text size does not cause page overflow", async ({ page }) => {

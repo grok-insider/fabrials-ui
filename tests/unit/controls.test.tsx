@@ -22,7 +22,7 @@ import {
   ToolbarGroup,
   ToolbarSeparator,
 } from "../../packages/ui/src/index";
-import { keyShortcutsValue } from "../../packages/ui/src/icon-tooltip";
+import { keyShortcutsValue } from "../../packages/ui/src/shortcut";
 import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
@@ -211,7 +211,8 @@ test("toggle groups and the theme switcher take a size; lg paints a whole contro
   assert.match(group, /data-size="lg"/);
   assert.match(renderToStaticMarkup(<ThemeSwitcher value="system" onValueChange={() => undefined} />), /data-size="sm"/);
   assert.match(renderToStaticMarkup(<ThemeSwitcher size="lg" value="dark" onValueChange={() => undefined} />), /data-size="lg"/);
-  assert.equal(declared(styles, '.fui-toggle-group[data-size="lg"] .fui-toggle')["min-height"], "var(--fui-control-height-lg)");
+  // The group's own 3 px of padding above and below complete the height of a large control.
+  assert.equal(declared(styles, '.fui-toggle-group[data-size="lg"] .fui-toggle')["min-height"], "calc(var(--fui-control-height-lg) - 6px)");
 });
 
 test("loading turns native choices into neutral shapes without a tick, dash or dot", () => {
@@ -259,13 +260,13 @@ test("native select: the chevron follows --muted-foreground, flips for rtl, surv
   assert.equal(painted.match(/linear-gradient\(/g)?.length, 2);
   assert.match(base["background-image"], /var\(--muted-foreground\)/);
   assert.doesNotMatch(painted, /url\(/);
-  assert.equal(base["background-position"], "right 1.25rem center, right 1rem center");
+  assert.equal(base["background-position"], "right 1.25rem center, right 0.9375rem center");
   // The control's end is physical in background-position: rtl places it again, at the inline end (the left).
-  assert.equal(declared(styles, `${select}:dir(rtl)`)["background-position"], "left 1rem center, left 1.25rem center");
-  // `.fui-input:disabled { background: var(--muted) }` resets every background longhand and ties the chevron's rule at two classes:
+  assert.equal(declared(styles, `${select}:dir(rtl)`)["background-position"], "left 0.9375rem center, left 1.25rem center");
+  // `.fui-input:disabled { background: … }` resets every background longhand and ties the chevron's rule at two classes:
   // the chevron's rule must be the last of them to paint or a disabled select loses its chevron.
   const fills = [".fui-input:disabled", ".fui-input[data-disabled]", ".fui-input[readonly]"];
-  for (const fill of fills) assert.equal(declared(styles, fill).background, "var(--muted)", fill);
+  for (const fill of fills) assert.equal(declared(styles, fill).background, "var(--fui-fill)", fill);
   const last = styleRules(styles).findLast(({ at, selectors, declarations }) => at.length === 0 && [select, ...fills].some((one) => selectors.includes(one)) && declarations.some(([property]) => /^background(-image)?$/.test(property)));
   assert.deepEqual(last?.selectors, [select], "the chevron's rule follows the disabled and read-only fills");
   // Forced colors keep a gradient's own colors on a Canvas fill, so the browser draws its native arrow.

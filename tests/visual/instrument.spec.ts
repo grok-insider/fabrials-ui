@@ -79,18 +79,23 @@ test("under reduced motion a readout changes at once and the busy mark holds sti
   const texts = await page.evaluate(() => (window as unknown as { readoutTexts: string[] }).readoutTexts);
   expect([...new Set(texts)]).toEqual(["14:32 UTC", "14:47 UTC"]);
   const spinner = page.locator('.fui-spinner[aria-label="Reading INBOX"]');
-  expect(await spinner.locator("rect").first().evaluate((rect) => getComputedStyle(rect).animationName)).toBe("none");
+  expect(await spinner.evaluate((node) => getComputedStyle(node, "::before").animationName)).toBe("none");
   expect(await page.locator(".fui-toggle-group[data-indicator]").evaluate((group) => getComputedStyle(group, "::before").transitionDuration)).toMatch(/^0s/);
 });
 
-test("the busy mark is one status with a name, eight cells and a stepped animation", async ({ page }) => {
+test("the busy mark is one status with a name, and turns a cell at a time", async ({ page }) => {
   // The suite runs under reduced motion; the animation exists only without it.
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(pieces);
   const spinner = page.locator('.fui-spinner[role="status"][aria-label="Reading INBOX"]');
   await expect(spinner).toBeVisible();
-  expect(await spinner.locator("rect").count()).toBe(8);
-  expect(await spinner.locator("rect").nth(3).evaluate((rect) => getComputedStyle(rect).animationName)).toBe("fui-pixel");
+  for (const half of ["::before", "::after"] as const) {
+    const turn = await spinner.evaluate((node, part) => {
+      const { animationName, animationTimingFunction } = getComputedStyle(node, part);
+      return [animationName, animationTimingFunction];
+    }, half);
+    expect(turn, half).toEqual(["fui-spinner-turn", "steps(300)"]);
+  }
   await expect(page.getByRole("button", { name: "Saving" })).toHaveAttribute("aria-busy", "true");
 });
 
@@ -102,7 +107,14 @@ test("data-theme=system follows the operating system with no class: page backgro
     document.documentElement.classList.remove("dark");
     document.documentElement.dataset.theme = "system";
   });
-  const background = () => page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--background").trim());
+  const background = () =>
+    page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement("i"));
+      probe.style.color = "var(--background)";
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    });
   expect(await background()).toBe("oklch(0.115 0 0)");
   await page.emulateMedia({ colorScheme: "light" });
   expect(await background()).toBe("oklch(0.988 0 0)");

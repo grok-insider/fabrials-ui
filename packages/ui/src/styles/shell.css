@@ -536,7 +536,7 @@
     border: 1px solid var(--border);
     border-radius: var(--fui-radius-xl);
     background: var(--card);
-    box-shadow: var(--fui-shadow-md), var(--fui-highlight);
+    box-shadow: var(--fui-shadow-md);
   }
   .fui-auth-header {
     display: grid;

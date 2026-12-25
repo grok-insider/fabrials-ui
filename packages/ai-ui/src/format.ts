@@ -1,6 +1,6 @@
 // Pure helpers of the chat pieces: no hooks, no browser APIs, no directive, so a Server Component can call them. Each
 // is still exported from the module of the component it belongs to.
-import { formatBytes as formatLocalisedBytes } from "@fabrials/ui";
+import { formatBytes as formatLocalisedBytes, numberFormat } from "@fabrials/ui";
 
 const EXTENSIONS: Record<string, string> = {
   bash: "sh",
@@ -86,7 +86,7 @@ export function formatPercent(percent: number, locale: Intl.LocalesArgument = "e
   const key = Array.isArray(locale) ? locale.map(String).join(",") : String(locale ?? "en");
   let format = percents.get(key);
   if (!format) {
-    format = new Intl.NumberFormat(locale ?? "en", { style: "percent", maximumFractionDigits: 0 });
+    format = numberFormat(locale ?? "en", { style: "percent", maximumFractionDigits: 0 });
     percents.set(key, format);
   }
   return format.format(percent / 100);

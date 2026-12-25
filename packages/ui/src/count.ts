@@ -1,6 +1,7 @@
 // Counting what a field has in it: no hooks, no browser APIs, no directive, so a Server Component can call them. A limit
 // counts UTF-16 units, like `maxLength` and like the engines that measure a text; words and graphemes follow the language.
 
+import { segmenter } from "./intl";
 import { formatCount, plural } from "./plural";
 
 /** What a count counts. `characters` is UTF-16 units, the measure of `maxLength` and of a text engine's limit. */
@@ -14,23 +15,6 @@ export type CountMilestone = "near" | "at" | "over" | "back";
 
 /** The share of the limit at which a count counts as near it. */
 export const COUNT_NEAR = 0.9;
-
-const segmenters = new Map<string, Intl.Segmenter>();
-
-function key(locale: Intl.LocalesArgument | undefined, granularity: "word" | "grapheme") {
-  const tag = Array.isArray(locale) ? locale.map(String).join(",") : String(locale ?? "en");
-  return `${granularity}:${tag}`;
-}
-
-function segmenter(locale: Intl.LocalesArgument | undefined, granularity: "word" | "grapheme") {
-  const name = key(locale, granularity);
-  let known = segmenters.get(name);
-  if (!known) {
-    known = new Intl.Segmenter(locale ?? "en", { granularity });
-    segmenters.set(name, known);
-  }
-  return known;
-}
 
 /** Whether the engine has `Intl.Segmenter` at all (Firefox before 125 does not: the plain counts take over there). */
 export function canSegment(): boolean {

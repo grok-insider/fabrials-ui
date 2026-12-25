@@ -38,7 +38,7 @@ test("tokens read compact", () => {
 test("the working light is decorative, and the light on a label is opt-in", () => {
   assert.equal(
     renderToStaticMarkup(<WorkingLight />),
-    '<span aria-hidden="true" data-slot="working-light" class="fui-working-light"><span class="fui-working-light-bloom"></span></span>',
+    '<span aria-hidden="true" data-slot="working-light" class="fui-working-light"></span>',
   );
   assert.match(renderToStaticMarkup(<ShimmerText tone="light">Reading</ShimmerText>), /data-tone="light"/);
   assert.doesNotMatch(renderToStaticMarkup(<ShimmerText>Loading</ShimmerText>), /data-tone/);

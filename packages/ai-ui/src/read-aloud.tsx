@@ -82,7 +82,7 @@ export function ReadAloudAction({ text, lang, loadClip, labels, speech, id = "re
   return (
     <MessageAction aria-pressed={reading} className={className} data-reading={reading ? "" : undefined} label={name} onClick={toggle}>
       {reader.loading ? (
-        <Spinner aria-hidden label="" role="presentation" />
+        <Spinner aria-hidden />
       ) : reading ? (
         <VolumeOffIcon />
       ) : (

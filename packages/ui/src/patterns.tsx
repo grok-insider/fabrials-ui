@@ -9,7 +9,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { canonicalSize } from "./canonical-size";
-import { PixelSpinner } from "./pixel-spinner";
+import { Spinner } from "./spinner";
 import { FieldDescription, FieldError, FieldLabel, FieldOptionalMark, FieldRequiredMark, FieldRoot, type FieldLabels } from "./field-parts";
 import { classes } from "./shared";
 
@@ -289,7 +289,7 @@ export function StatePanel({
         </span>
       ) : (
         state === "loading" ? (
-          <PixelSpinner aria-hidden className="fui-state-icon" />
+          <Spinner aria-hidden className="fui-state-icon" />
         ) : (
           <Icon aria-hidden size={20} className="fui-state-icon" />
         )

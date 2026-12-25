@@ -19,6 +19,7 @@ import {
 import { useLocale } from "./labels";
 import { classes } from "./shared";
 import { subscribeTick } from "./ticker";
+import { pluralRules } from "./intl";
 
 const subscribeToNothing = () => () => {};
 
@@ -98,7 +99,7 @@ export type CountdownLabels = {
   done: string;
 };
 
-const englishPlural = new Intl.PluralRules("en");
+const englishPlural = pluralRules("en");
 const unit = (count: number, one: string, other: string) => `${count} ${englishPlural.select(count) === "one" ? one : other}`;
 
 function leftInEnglish(total: number) {

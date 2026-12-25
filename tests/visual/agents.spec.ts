@@ -120,7 +120,7 @@ test("a search is a strip of cells and its sources are counted once; an answer e
   await expect(tally).toContainText("Reviewing sources");
   await expect(tally.locator(".fui-readout .fui-sr-only")).toHaveText("4");
   await expect(tally.locator(".fui-source-tally-tile")).toHaveCount(4);
-  for (const variant of ["ring", "dots", "bars", "grid", "line"]) await expect(page.getByRole("status", { name: `Loading (${variant})` })).toBeVisible();
+  await expect(page.getByRole("status", { name: "Loading", exact: true })).toBeVisible();
   const answer = page.locator('.fui-chat-message[data-streaming]');
   await expect(answer).toHaveAttribute("aria-busy", "true");
   const caret = answer.locator(".fui-stream-caret");
@@ -156,13 +156,12 @@ test("reduced motion stills the light; without it, the light turns", async ({ pa
   const edge = (target: Page) =>
     target.locator(".fui-composer .fui-working-light").first().evaluate((node) => ({
       animation: getComputedStyle(node, "::before").animationName,
-      bloom: getComputedStyle(node.querySelector(".fui-working-light-bloom")!).display,
     }));
-  expect(await edge(page)).toEqual({ animation: "none", bloom: "none" });
+  expect(await edge(page)).toEqual({ animation: "none" });
   const context = await browser.newContext({ reducedMotion: "no-preference" });
   const moving = await context.newPage();
   await moving.goto(`http://127.0.0.1:${process.env.STORYBOOK_PORT ?? "6041"}${STORY}&globals=theme:light`);
   await expect(moving.locator("#storybook-root h1").first()).toBeVisible();
-  expect(await edge(moving)).toEqual({ animation: "fui-light-turn", bloom: "block" });
+  expect(await edge(moving)).toEqual({ animation: "fui-turn" });
   await context.close();
 });

@@ -1,38 +1,10 @@
-/* Progress, Meter, Spinner, PixelSpinner, ShimmerText, ScrambleText and WorkingLight.
-   The working light is the only light in the system. It shows while an agent works or something loads and at no other time, it
-   is painted from --fui-light-1, -2 and -3, and it is gone under reduced motion (a still edge in the first colour says the same)
-   and in forced colors. A surface carries it with <WorkingLight> as its last child; the surface must be positioned, and the light
-   takes its corners. */
-/* 0.11 "Instrument with life": arrivals, lifts and the working light.
-   - Arrivals: what streams in (a row, a step, a tile, a message) rises 4 px out of a slight blur. A list staggers its children
-     by giving each one --fui-stagger (its index); the delay stops growing after the eighth, so a long list never keeps anyone
-     waiting. Under reduced motion everything is simply there.
-   - The working light is the only light in the system. It shows while an agent works or something loads and at no other
-     time, it is painted from three colours (--fui-light-1, -2 and -3), and it is gone under reduced motion (a still edge in the
-     first colour says the same) and in forced colors. A surface carries it with <WorkingLight> as its last child; the surface
-     must be positioned (and must not clip its overflow, or the bloom is cut), and the light takes its corners. */
-/* Where the light of a letter-by-letter ShimmerText is, from 0 to 1 across the text; -1 lights nothing. */
-@property --fui-shimmer-p {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: -1;
-}
+/* Progress, Meter, Spinner, ShimmerText, ScrambleText and WorkingLight.
+   What repeats here moves only opacity, translate or rotate: the browser's compositor does the work and the page stays idle. */
 /* Where the head of a scanning Progress is, from 0 to 1 across its strip. Registered so it can be animated in steps. */
 @property --fui-scan-p {
   syntax: "<number>";
   inherits: true;
   initial-value: 0.3;
-}
-/* How far the line spinner has filled: one cell per step. Registered so it can be animated in steps. */
-@property --fui-spinner-t {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-@property --fui-light-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
 }
 @layer components {
   /* Progress: a label row (what, and how far), the track, and a hint under it. The track and its fill are round by nature;
@@ -49,7 +21,7 @@
     align-items: baseline;
     gap: var(--fui-space-1-5) var(--fui-space-3);
     min-width: 0;
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
     line-height: 1.35;
   }
   .fui-progress[data-size="sm"] {
@@ -172,7 +144,7 @@
     font-size: var(--fui-text-xs);
   }
   .fui-progress[data-size="lg"] .fui-progress-hint {
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
   }
   /* Steps: the track is a row of segments that fill in turn. */
   .fui-progress-track[data-steps] {
@@ -291,20 +263,20 @@
       background: linear-gradient(
         90deg,
         transparent,
-        var(--fui-progress-light-1) 38%,
-        var(--fui-progress-light-2) 68%,
-        var(--fui-progress-light-3) 92%,
+        var(--fui-progress-light-3) 30%,
+        var(--fui-progress-light-1) 70%,
+        var(--fui-progress-light-2) 96%,
         transparent
       );
-      animation: fui-progress-sweep 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      animation: fui-progress-sweep var(--fui-duration-loop) cubic-bezier(0.45, 0, 0.55, 1) infinite;
     }
     .fui-progress-indicator[data-indeterminate]:dir(rtl) {
       background: linear-gradient(
         270deg,
         transparent,
-        var(--fui-progress-light-1) 38%,
-        var(--fui-progress-light-2) 68%,
-        var(--fui-progress-light-3) 92%,
+        var(--fui-progress-light-3) 30%,
+        var(--fui-progress-light-1) 70%,
+        var(--fui-progress-light-2) 96%,
         transparent
       );
       animation-name: fui-progress-sweep-rtl;
@@ -322,11 +294,10 @@
       inset: 0;
       border-radius: inherit;
       background: conic-gradient(
-        from var(--fui-light-angle),
-        transparent 0% 46%,
-        var(--fui-progress-light-1) 64%,
-        var(--fui-progress-light-2) 78%,
-        var(--fui-progress-light-3) 90%,
+        transparent 0% 40%,
+        var(--fui-progress-light-3) 70%,
+        var(--fui-progress-light-1) 90%,
+        var(--fui-progress-light-2) 98%,
         transparent 100%
       );
       mask: radial-gradient(
@@ -336,7 +307,7 @@
         var(--foreground) calc(100% - 0.5px),
         transparent
       );
-      animation: fui-progress-turn 1.4s linear infinite;
+      animation: fui-turn var(--fui-duration-loop) linear infinite;
     }
   }
   @media (forced-colors: active) {
@@ -540,7 +511,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--fui-space-3);
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
   }
   .fui-meter-label {
     font-weight: var(--fui-weight-medium);
@@ -635,152 +606,65 @@
       transition: transform var(--fui-duration-slow) var(--fui-ease);
     }
   }
+  /* The busy mark: eight square cells in a ring and a light that goes round them. The corners and the edges are two still
+     pictures that turn by quarters, each half a beat after the other, so a cell lights every tenth of a second and nothing is
+     painted. One iteration is a minute of turns: React hears the end of every iteration, and a short one would wake the page. */
   .fui-spinner {
-    flex-shrink: 0;
-    width: 1rem;
-    height: 1rem;
-  }
-  /* The busy mark: a ring of eight square cells, one lit at a time. */
-  .fui-pixel-spinner {
+    --cell: linear-gradient(currentColor 0 0);
+    --tail: linear-gradient(color-mix(in srgb, currentColor 50%, transparent) 0 0);
+    --rest: linear-gradient(color-mix(in srgb, currentColor 24%, transparent) 0 0);
+    position: relative;
     display: inline-block;
     flex-shrink: 0;
     width: 1rem;
     height: 1rem;
-    color: currentColor;
+    vertical-align: middle;
   }
-  .fui-pixel-spinner rect {
-    fill: currentColor;
-    opacity: 0.22;
+  .fui-spinner::before,
+  .fui-spinner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--cell), var(--tail), var(--rest), var(--rest);
+    background-repeat: no-repeat;
+    background-size: 27.28% 27.28%;
   }
-  .fui-pixel-spinner rect:first-child {
-    opacity: 1;
+  .fui-spinner::before {
+    background-position: 0 0, 0 100%, 100% 100%, 100% 0;
   }
-  /* The other busy marks hold a still frame (what reduced motion shows); the line is five cells, as wide as a word. */
-  .fui-pixel-spinner[data-variant] rect {
-    opacity: var(--fui-spinner-still);
-  }
-  .fui-pixel-spinner[data-variant="line"] {
-    width: 1.75rem;
-    height: auto;
-    aspect-ratio: 19 / 3;
+  .fui-spinner::after {
+    background-position: 50% 0, 0 50%, 50% 100%, 100% 50%;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .fui-pixel-spinner rect,
-    .fui-pixel-spinner rect:first-child {
-      animation: fui-pixel 800ms steps(1, end) infinite;
-      animation-timing-function: linear;
+    .fui-spinner::before,
+    .fui-spinner::after {
+      animation: fui-spinner-turn 60s steps(300) infinite;
     }
-    .fui-pixel-spinner[data-variant="dots"] rect {
-      animation: fui-pixel-dot 1.05s steps(1, end) infinite;
-      animation-delay: calc(var(--fui-spinner-step) * 350ms - 1.05s);
-    }
-    .fui-pixel-spinner[data-variant="bars"] rect[data-level="1"] {
-      animation: none;
-      opacity: 1;
-    }
-    .fui-pixel-spinner[data-variant="bars"] rect[data-level="2"] {
-      animation: fui-pixel-bar-2 1s steps(1, end) infinite;
-      animation-delay: calc(var(--fui-spinner-step) * -250ms);
-    }
-    .fui-pixel-spinner[data-variant="bars"] rect[data-level="3"] {
-      animation: fui-pixel-bar-3 1s steps(1, end) infinite;
-      animation-delay: calc(var(--fui-spinner-step) * -250ms);
-    }
-    .fui-pixel-spinner[data-variant="grid"] rect {
-      animation: fui-pixel-grid 1.25s steps(1, end) infinite;
-      animation-delay: calc(var(--fui-spinner-step) * 125ms - 1.25s);
-    }
-    .fui-pixel-spinner[data-variant="line"] {
-      animation: fui-pixel-line 1.2s steps(8, jump-none) infinite;
-    }
-    .fui-pixel-spinner[data-variant="line"] rect {
-      animation: none;
-      opacity: calc(0.22 + clamp(0, (var(--fui-spinner-t) - var(--fui-spinner-step) - 0.5) * 1000, 1) * 0.78);
+    .fui-spinner::after {
+      animation-delay: 0.1s;
     }
   }
+  /* Words that name what is happening now: the ink breathes between full and muted. */
   .fui-shimmer-text {
     position: relative;
     display: inline-block;
-    color: var(--muted-foreground);
+    color: var(--foreground);
+  }
+  .fui-shimmer-text[data-tone="light"] {
+    color: var(--fui-light-ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fui-shimmer-text:not([data-tone="light"]) {
+      color: var(--muted-foreground);
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .fui-shimmer-text {
-      background-image:
-        linear-gradient(
-          90deg,
-          transparent calc(50% - var(--fui-shimmer-spread, 32px)),
-          var(--foreground),
-          transparent calc(50% + var(--fui-shimmer-spread, 32px))
-        ),
-        linear-gradient(var(--muted-foreground), var(--muted-foreground));
-      background-size: 250% 100%, auto;
-      background-repeat: no-repeat, padding-box;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: fui-shimmer-text var(--fui-shimmer-duration, 2s) linear infinite;
+      animation: fui-breathe var(--fui-duration-loop) ease-in-out infinite;
     }
   }
   @media (forced-colors: active) {
     .fui-shimmer-text {
-      background: none;
-      color: CanvasText;
-      animation: none;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    /* Light in words: a band of the working light crosses the muted ink. */
-    .fui-shimmer-text[data-tone="light"] {
-      background-image:
-        linear-gradient(
-          90deg,
-          transparent calc(50% - var(--fui-shimmer-spread, 32px)),
-          var(--fui-light-1) calc(50% - var(--fui-shimmer-spread, 32px) / 3),
-          var(--fui-light-3) calc(50% + var(--fui-shimmer-spread, 32px) / 3),
-          transparent calc(50% + var(--fui-shimmer-spread, 32px))
-        ),
-        linear-gradient(var(--muted-foreground), var(--muted-foreground));
-    }
-  }
-  /* Letter by letter (0.11): the light steps one letter at a time with a trail of two, like a cursor reading the line. The
-     place of the light is one number for the whole text; still, it lights nothing. */
-  .fui-shimmer-text[data-variant="letters"] {
-    --fui-letter-head: var(--foreground);
-    --fui-letter-trail: var(--foreground);
-    --fui-shimmer-p: -1;
-    background-image: none;
-    -webkit-background-clip: border-box;
-    background-clip: border-box;
-    color: var(--muted-foreground);
-    animation: none;
-  }
-  .fui-shimmer-text[data-variant="letters"][data-tone="light"] {
-    --fui-letter-head: var(--fui-light-1);
-    --fui-letter-trail: var(--fui-light-3);
-  }
-  .fui-shimmer-text[data-variant="letters"] > [aria-hidden] > span {
-    --d: calc(var(--fui-shimmer-p) * (var(--fui-shimmer-count) + 2) - var(--i));
-    --on-0: clamp(0, (var(--d) + 0.5) * 1000, 1);
-    --on-1: clamp(0, (var(--d) - 0.5) * 1000, 1);
-    --on-2: clamp(0, (var(--d) - 1.5) * 1000, 1);
-    --on-3: clamp(0, (var(--d) - 2.5) * 1000, 1);
-    color: color-mix(
-      in oklab,
-      var(--fui-letter-head) calc((var(--on-0) - var(--on-1)) * 100%),
-      color-mix(
-        in oklab,
-        var(--fui-letter-trail) calc((var(--on-1) - var(--on-2)) * 70% + (var(--on-2) - var(--on-3)) * 35%),
-        var(--muted-foreground)
-      )
-    );
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-shimmer-text[data-variant="letters"] {
-      animation: fui-shimmer-letters var(--fui-shimmer-duration, 2s) steps(var(--fui-shimmer-steps), jump-none) infinite;
-    }
-  }
-  @media (forced-colors: active) {
-    .fui-shimmer-text[data-variant="letters"] > [aria-hidden] > span {
       color: CanvasText;
     }
   }
@@ -810,53 +694,55 @@
     white-space: nowrap;
     pointer-events: none;
   }
-  .fui-working-light,
-  .fui-working-light-bloom {
+  /* The working light: a warm band that turns along the edge of the surface it sits in, white at its head and an ember at its
+     tail. A cone turns under a mask, so the browser moves a picture and paints nothing; its square is the diagonal of the host,
+     the least that covers it at every angle. A host that clips what leaves it sets --fui-light-inset: 0px. */
+  .fui-working-light {
     position: absolute;
-    inset: 0;
+    inset: var(--fui-light-inset, -1px);
     z-index: 1;
-    border-radius: inherit;
-    pointer-events: none;
-  }
-  /* The bloom: the same band, blurred by its parent (a filter on the band itself would be cut back by its own mask). */
-  .fui-working-light-bloom {
-    filter: blur(7px);
-    opacity: 0.55;
-  }
-  .fui-working-light::before,
-  .fui-working-light-bloom::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
     padding: 1.5px;
+    overflow: hidden;
+    container-type: size;
     border-radius: inherit;
-    background: conic-gradient(
-      from var(--fui-light-angle),
-      transparent 0% 46%,
-      var(--fui-light-1) 64%,
-      var(--fui-light-2) 78%,
-      var(--fui-light-3) 90%,
-      transparent 100%
-    );
     mask:
       linear-gradient(var(--foreground) 0 0) content-box exclude,
       linear-gradient(var(--foreground) 0 0);
+    pointer-events: none;
   }
-  .fui-working-light-bloom::before {
-    padding: 3px;
+  /* Still, it is an even edge: what reduced motion shows. */
+  .fui-working-light::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: hypot(100cqw, 100cqh);
+    aspect-ratio: 1;
+    margin: calc(hypot(100cqw, 100cqh) / -2) 0 0 calc(hypot(100cqw, 100cqh) / -2);
+    background: color-mix(in oklab, var(--fui-light-1) 70%, transparent);
+  }
+  .fui-working-light[data-state="failed"] {
+    visibility: hidden;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .fui-working-light::before,
-    .fui-working-light-bloom::before {
-      animation: fui-light-turn 3.2s linear infinite;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
     .fui-working-light::before {
-      background: color-mix(in oklab, var(--fui-light-1) 70%, transparent);
+      background: conic-gradient(
+        transparent 0% 50%,
+        var(--fui-light-3) 74%,
+        var(--fui-light-1) 90%,
+        var(--fui-light-2) 98%,
+        transparent 100%
+      );
+      animation: fui-turn calc(var(--fui-duration-loop) * 2) linear infinite;
     }
-    .fui-working-light-bloom {
-      display: none;
+    /* Work that failed goes out like a lamp: the whole edge gutters once and is dark. */
+    .fui-working-light[data-state="failed"] {
+      visibility: visible;
+      animation: fui-gutter 900ms linear both;
+    }
+    .fui-working-light[data-state="failed"]::before {
+      background: var(--fui-light-1);
+      animation: none;
     }
   }
   @media (forced-colors: active) {
@@ -864,88 +750,47 @@
       display: none;
     }
   }
-  @keyframes fui-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes fui-shimmer-text {
-    from {
-      background-position: 100% center;
-    }
-    to {
-      background-position: 0% center;
-    }
-  }
   @media (prefers-reduced-motion: no-preference) {
-  @keyframes fui-pixel {
-    0%,
-    12% {
-      opacity: 1;
-    }
-    40%,
-    100% {
-      opacity: 0.22;
+  @keyframes fui-turn {
+    to {
+      rotate: 1turn;
     }
   }
-  @keyframes fui-pixel-dot {
-    0% {
-      opacity: 1;
-    }
-    33.333% {
-      opacity: 0.22;
+  @keyframes fui-spinner-turn {
+    to {
+      rotate: 75turn;
     }
   }
-  @keyframes fui-pixel-bar-2 {
-    0% {
-      opacity: 0.22;
-    }
-    25%,
-    100% {
-      opacity: 1;
-    }
-  }
-  @keyframes fui-pixel-bar-3 {
-    0%,
-    75%,
-    100% {
-      opacity: 0.22;
-    }
+  @keyframes fui-breathe {
     50% {
-      opacity: 1;
+      opacity: 0.7;
     }
   }
-  @keyframes fui-pixel-grid {
+  /* 0.8 e^(-5t) (0.5 + 0.5 cos 22t): how the light of Timbre's pill goes out. */
+  @keyframes fui-gutter {
     0% {
-      opacity: 1;
+      opacity: 0.8;
     }
-    20% {
-      opacity: 0.5;
+    8% {
+      opacity: 0.35;
     }
-    40%,
+    16% {
+      opacity: 0.02;
+    }
+    24% {
+      opacity: 0.14;
+    }
+    32% {
+      opacity: 0.2;
+    }
+    44% {
+      opacity: 0.02;
+    }
+    62% {
+      opacity: 0.05;
+    }
     100% {
-      opacity: 0.22;
-    }
-  }
-  @keyframes fui-pixel-line {
-    from {
-      --fui-spinner-t: 0;
-    }
-    to {
-      --fui-spinner-t: 7;
-    }
-  }
-  @keyframes fui-shimmer-letters {
-    from {
-      --fui-shimmer-p: 0;
-    }
-    to {
-      --fui-shimmer-p: 1;
-    }
-  }
-  @keyframes fui-light-turn {
-    to {
-      --fui-light-angle: 360deg;
+      opacity: 0;
     }
   }
   @keyframes fui-progress-sweep {
@@ -962,11 +807,6 @@
     }
     to {
       translate: -240% 0;
-    }
-  }
-  @keyframes fui-progress-turn {
-    to {
-      --fui-light-angle: 360deg;
     }
   }
   @keyframes fui-progress-scan {

@@ -2,7 +2,7 @@
 // Origin: shadcn/ui sonner wrapper, copied 2026-09-22. Restyled with fui- tokens in 0.4.
 
 import { useSyncExternalStore, type CSSProperties } from "react";
-import { PixelSpinner } from "./pixel-spinner";
+import { Spinner } from "./spinner";
 import { documentTheme, subscribeDocumentTheme } from "./theme";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
@@ -35,7 +35,7 @@ export function Toaster(allProps: FabrialsToasterProps) {
         info: <InfoIcon aria-hidden className="fui-toast-icon" data-tone="info" />,
         warning: <TriangleAlertIcon aria-hidden className="fui-toast-icon" data-tone="warning" />,
         error: <OctagonXIcon aria-hidden className="fui-toast-icon" data-tone="danger" />,
-        loading: <PixelSpinner aria-hidden className="fui-toast-icon" />,
+        loading: <Spinner aria-hidden className="fui-toast-icon" />,
       }}
       style={
         {

@@ -6,7 +6,7 @@ import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Check, Minus } from "lucide-react";
 import { FieldCount, countId, countLimit, mergeDescribedBy, type CountProps } from "./field-count";
-import { PixelSpinner } from "./pixel-spinner";
+import { Spinner } from "./spinner";
 import { classes, type StyledProps } from "./shared";
 
 export { buttonVariants } from "./button-variants";
@@ -44,7 +44,7 @@ export function Button({
       {...props}
     >
       {loading ? (
-        <PixelSpinner aria-hidden className="fui-button-spinner" />
+        <Spinner aria-hidden className="fui-button-spinner" />
       ) : null}
       {loading && loadingLabel != null ? loadingLabel : children}
     </BaseButton>

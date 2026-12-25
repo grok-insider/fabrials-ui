@@ -503,7 +503,7 @@ function TagsPage() {
           <Badge size="lg" tone="success"><CircleCheck aria-hidden /> Connected</Badge>
         </div>
       </Block>
-      <Block title="A live dot" description="pulse ripples the dot while the state is live; it holds still under reduced motion and in a skeleton.">
+      <Block title="A live dot" description="pulse makes the dot breathe while the state is live; it holds still under reduced motion and in a skeleton.">
         <div className="catalogue-row">
           <Badge dot pulse tone="info">Syncing</Badge>
           <Badge dot pulse tone="danger">Recording</Badge>

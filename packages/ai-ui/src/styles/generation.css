@@ -50,7 +50,6 @@
     box-shadow: inset 0 0 0 1px var(--border);
   }
   .fui-generation[data-status="done"] .fui-generation-frame {
-    box-shadow: var(--fui-shadow-xs);
   }
   .fui-generation-image {
     position: absolute;
@@ -197,7 +196,6 @@
     padding: var(--fui-space-1-5) var(--fui-space-2-5);
     border-radius: var(--fui-radius-md);
     background: color-mix(in oklab, var(--card) 92%, transparent);
-    box-shadow: var(--fui-shadow-xs), var(--fui-highlight);
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
   }
@@ -356,7 +354,6 @@
     border: 1px solid var(--fui-overlay-border);
     border-radius: var(--fui-radius-sm);
     background: var(--fui-overlay-surface);
-    box-shadow: var(--fui-shadow-xs);
     color: var(--foreground);
     cursor: pointer;
   }

@@ -225,7 +225,7 @@ test("the keys are quiet squares with a 44 px reach on touch, and nothing is a f
   // 1.75rem + 2 × 0.5rem and 1.125rem + 2 × 0.8125rem are both 2.75rem.
   assert.equal(declared(styles, ".fui-combobox-key::before", "(pointer: coarse)").inset, "-0.5rem");
   assert.equal(declared(styles, ".fui-combobox-chip-remove::before", "(pointer: coarse)").inset, "-0.8125rem");
-  assert.equal(declared(styles, ".fui-combobox-key:not(:disabled):hover", "(hover: hover)").background, "var(--accent)");
+  assert.equal(declared(styles, ".fui-combobox-key:not(:disabled):hover", "(hover: hover)").background, "var(--fui-fill)");
   for (const { selectors, at, declarations } of own)
     if (String(selectors).includes(":hover") && !at.includes("@media (hover: hover)")) assert.doesNotMatch(String(declarations), /background/, `${selectors} fills where nothing hovers`);
   for (const marked of [".fui-combobox-item[data-highlighted]", ".fui-combobox-chip:is([data-highlighted], :focus-visible)"])

@@ -3,6 +3,8 @@
 // target (its arrows and digits are its own), and here the options are radios whose digit picks an answer. What is the same
 // for all of them, that a page does not answer behind a dialog, is `outsideDialog`.
 
+import { numberFormat } from "./intl";
+
 export type ChoiceMarkers = "letters" | "numbers" | "none";
 
 const TYPING =
@@ -80,7 +82,7 @@ export function hotkeyAllowed(event: KeyLike, { repeat = false }: { repeat?: boo
 export function choiceMarker(index: number, markers: ChoiceMarkers, locale?: Intl.LocalesArgument): string {
   if (!Number.isInteger(index) || index < 0) return "";
   if (markers === "letters") return index < 26 ? String.fromCharCode(65 + index) : "";
-  if (markers === "numbers") return locale === undefined ? String(index + 1) : new Intl.NumberFormat(locale, { useGrouping: false }).format(index + 1);
+  if (markers === "numbers") return locale === undefined ? String(index + 1) : numberFormat(locale, { useGrouping: false }).format(index + 1);
   return "";
 }
 

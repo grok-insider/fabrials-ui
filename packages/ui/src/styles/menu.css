@@ -78,7 +78,7 @@
     color: var(--fui-danger-ink);
   }
   .fui-menu-item[data-destructive][data-highlighted] {
-    background: color-mix(in oklab, var(--destructive) 12%, var(--popover));
+    background: color-mix(in oklab, var(--destructive) var(--fui-tint-strength), transparent);
   }
   .fui-menu-item[data-selected],
   .fui-menu-item[data-checked] {
@@ -93,12 +93,16 @@
   .fui-menu-indicator svg {
     color: var(--brand-ink);
   }
+  /* The entry's words give way; its shortcut stays whole beside them. */
   .fui-menu-shortcut {
     margin-inline-start: auto;
     padding-inline-start: var(--fui-space-4);
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
     letter-spacing: 0.04em;
+    flex: none;
+    overflow-wrap: normal;
+    white-space: nowrap;
   }
   .fui-menu-label {
     display: block;
@@ -188,12 +192,6 @@
   .fui-menu-label {
     min-inline-size: 0;
     overflow-wrap: anywhere;
-  }
-  /* The entry's words give way; its shortcut stays whole beside them. */
-  .fui-menu-shortcut {
-    flex: none;
-    overflow-wrap: normal;
-    white-space: nowrap;
   }
   .fui-context-menu-trigger {
     -webkit-touch-callout: none;

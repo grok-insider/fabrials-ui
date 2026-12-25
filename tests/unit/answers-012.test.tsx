@@ -1034,8 +1034,8 @@ test("step controls: the play key shows its word, the chevrons turn with the pag
   assert.equal(declared(styles, ".fui-step-controls .fui-button.fui-step-controls-play")["aspect-ratio"], "auto");
   assert.equal(declared(styles, ".fui-step-controls-chevron:dir(rtl)").transform, "scaleX(-1)");
   const count = declared(styles, ".fui-step-controls-count");
-  assert.equal(count["font-family"], "var(--fui-font-label)");
-  assert.equal(count["font-size"], "var(--fui-text-label)");
+  assert.equal(count["font-family"], undefined, "a count is not something to copy: it is in the sans of the surface");
+  assert.equal(count["font-size"], "var(--fui-text-control)");
   assert.equal(count["font-variant-numeric"], "tabular-nums");
   assert.equal(declared(styles, ".fui-step-controls-speeds")["margin-inline-start"], "auto");
   assert.equal(forced('.fui-step-controls-speed[aria-pressed="true"]::after').background, "Highlight");

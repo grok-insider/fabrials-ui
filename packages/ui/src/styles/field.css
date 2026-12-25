@@ -14,12 +14,11 @@
     padding: 0 var(--fui-space-3);
     border: 1px solid var(--fui-control-border);
     border-radius: var(--fui-radius-md);
-    background: var(--card);
+    background: var(--fui-field);
     color: var(--foreground);
-    box-shadow: var(--fui-shadow-xs);
     font: inherit;
     font-size: var(--fui-text-sm);
-    line-height: 1.25;
+    line-height: var(--fui-leading-sm);
     transition:
       border-color var(--fui-duration) var(--fui-ease),
       box-shadow var(--fui-duration) var(--fui-ease);
@@ -32,9 +31,7 @@
     outline: 2px solid transparent;
     outline-offset: 2px;
     border-color: var(--fui-focus);
-    box-shadow:
-      0 0 0 1px var(--fui-focus),
-      0 0 0 4px color-mix(in oklab, var(--fui-focus) 18%, transparent);
+    box-shadow: var(--fui-focus-halo);
   }
   .fui-input[aria-invalid="true"] {
     border-color: var(--fui-danger-ink);
@@ -45,48 +42,47 @@
       0 0 0 4px color-mix(in oklab, var(--fui-danger-ink) 18%, transparent);
   }
   .fui-input:disabled,
-  .fui-input[data-disabled] {
-    background: var(--muted);
-    box-shadow: none;
-  }
+  .fui-input[data-disabled],
   .fui-input[readonly] {
-    background: var(--muted);
+    background: var(--fui-fill);
   }
   /* The chevron is two 1.4 px diagonal strokes drawn with linear-gradient in --muted-foreground, not an svg url(): a data URI
      cannot read a custom property, so the old one was a fixed warm grey that ignored the theme and the host's retint. Each stroke
      is a 0.25 rem square whose 50 % line runs corner to corner ("to top right" is the line from top-left to bottom-right); the
      two meet at the bottom centre. The control's end is physical here (background-position has no logical keyword), so the
      chevron is placed again for rtl, where it sits at the inline end, the left. The selector carries .fui-input so it outranks
-     the input's disabled and read-only fills (`background: var(--muted)` resets every background longhand, the chevron's
-     included, and they have two classes' worth of specificity). */
+     the input's disabled and read-only fills (`background` resets every background longhand, the chevron's included, and they
+     have two classes' worth of specificity). */
   .fui-input.fui-native-select {
     appearance: none;
     padding-inline-end: 2.25rem;
     background-image:
       linear-gradient(
         to top right,
-        transparent calc(50% - 0.9px),
-        var(--muted-foreground) calc(50% - 0.45px),
-        var(--muted-foreground) calc(50% + 0.45px),
-        transparent calc(50% + 0.9px)
+        transparent calc(50% - 0.95px),
+        var(--muted-foreground) calc(50% - 0.5px),
+        var(--muted-foreground) calc(50% + 0.5px),
+        transparent calc(50% + 0.95px)
       ),
       linear-gradient(
         to bottom right,
-        transparent calc(50% - 0.9px),
-        var(--muted-foreground) calc(50% - 0.45px),
-        var(--muted-foreground) calc(50% + 0.45px),
-        transparent calc(50% + 0.9px)
+        transparent calc(50% - 0.95px),
+        var(--muted-foreground) calc(50% - 0.5px),
+        var(--muted-foreground) calc(50% + 0.5px),
+        transparent calc(50% + 0.95px)
       );
     background-repeat: no-repeat;
     background-position:
       right 1.25rem center,
-      right 1rem center;
-    background-size: 0.25rem 0.25rem;
+      right 0.9375rem center;
+    background-size: 0.3125rem 0.3125rem;
+  }
+  .fui-input.fui-native-select:not(:disabled) {
     cursor: pointer;
   }
   .fui-input.fui-native-select:dir(rtl) {
     background-position:
-      left 1rem center,
+      left 0.9375rem center,
       left 1.25rem center;
   }
   @media (forced-colors: active) {
@@ -97,6 +93,12 @@
       background-image: none;
     }
   }
+  .fui-input[data-size="sm"] {
+    min-height: var(--fui-control-height-sm);
+  }
+  .fui-input[data-size="lg"] {
+    min-height: var(--fui-control-height-lg);
+  }
   .fui-input-group {
     position: relative;
     display: flex;
@@ -106,8 +108,7 @@
     min-height: var(--fui-control-height);
     border: 1px solid var(--fui-control-border);
     border-radius: var(--fui-radius-md);
-    background: var(--card);
-    box-shadow: var(--fui-shadow-xs);
+    background: var(--fui-field);
     transition:
       border-color var(--fui-duration) var(--fui-ease),
       box-shadow var(--fui-duration) var(--fui-ease);
@@ -120,16 +121,17 @@
   }
   .fui-input-group:has(.fui-input-group-control:focus-visible) {
     border-color: var(--fui-focus);
-    box-shadow:
-      0 0 0 1px var(--fui-focus),
-      0 0 0 4px color-mix(in oklab, var(--fui-focus) 18%, transparent);
+    box-shadow: var(--fui-focus-halo);
   }
   .fui-input-group:has([aria-invalid="true"]) {
     border-color: var(--fui-danger-ink);
   }
   .fui-input-group:has(.fui-input-group-control:disabled) {
-    background: var(--muted);
-    opacity: 0.6;
+    background: var(--fui-fill);
+    opacity: 0.5;
+  }
+  .fui-input.fui-input-group-control:disabled {
+    opacity: 1;
   }
   .fui-input.fui-input-group-control {
     flex: 1;
@@ -149,8 +151,7 @@
     gap: var(--fui-space-1-5);
     padding: 0 var(--fui-space-3);
     color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
     cursor: text;
     user-select: none;
   }
@@ -170,8 +171,16 @@
     order: 1;
     padding-block: 0 var(--fui-space-2);
   }
-  .fui-input-group-addon:has(> .fui-button) {
+  .fui-input-group-addon[data-align^="inline"]:has(> .fui-button) {
     padding-inline: var(--fui-space-1);
+  }
+  /* A row above or below the text keeps the text's own inset, and its last key goes to the end. */
+  .fui-input-group-addon[data-align^="block"]:has(> .fui-button) {
+    padding-block: var(--fui-space-1);
+    padding-inline-end: var(--fui-space-1);
+  }
+  .fui-input-group-addon[data-align^="block"] > .fui-button:last-child:not(:first-child) {
+    margin-inline-start: auto;
   }
   .fui-input-group-addon svg {
     width: 1rem;
@@ -185,9 +194,10 @@
     font-size: var(--fui-text-sm);
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-input:not(:disabled):not(:focus-visible):not([aria-invalid="true"]):hover,
-    .fui-input-group:not(:has(:focus-visible)):hover {
-      border-color: color-mix(in oklab, var(--fui-control-border) 70%, var(--foreground));
+    /* A field that is wrong stays red under the pointer. */
+    .fui-input:not(:disabled, [data-disabled], :focus-visible, [data-popup-open], [aria-invalid="true"], .fui-input-group-control):hover,
+    .fui-input-group:not(:has(:focus-visible, [aria-invalid="true"], :disabled)):hover {
+      border-color: var(--fui-control-border-strong);
     }
   }
   @media (max-width: 767px), (pointer: coarse) {
@@ -203,18 +213,7 @@
       outline-offset: 2px;
     }
   }
-  /* Fields are wells: a hairline edge and a soft inner shadow from the top. */
-  .fui-input,
-  .fui-input-group {
-    box-shadow: var(--fui-shadow-well);
-  }
-  .fui-input:focus-visible {
-    box-shadow: var(--fui-shadow-well), var(--fui-focus-halo);
-  }
-  .fui-input:hover:not(:focus-visible, :disabled, [data-disabled]) {
-    border-color: color-mix(in oklab, var(--fui-control-border) 70%, var(--foreground));
-  }
-  /* One-time code: slots are small wells; grouped slots share their hairlines. */
+  /* One-time code: slots are small fields of the control height; grouped slots share their hairlines. */
   .fui-input-otp {
     display: flex;
     flex-wrap: wrap;
@@ -225,13 +224,12 @@
     display: flex;
   }
   .fui-input-otp-slot {
-    width: 2.5rem;
-    height: 2.75rem;
+    width: var(--fui-control-height);
+    height: var(--fui-control-height);
     padding: 0;
     border: 1px solid var(--fui-control-border);
     border-radius: var(--fui-radius-md);
-    background: var(--card);
-    box-shadow: var(--fui-shadow-well);
+    background: var(--fui-field);
     color: var(--foreground);
     caret-color: var(--brand);
     font-family: var(--fui-font-mono);
@@ -261,15 +259,15 @@
     z-index: 1;
     border-color: var(--fui-focus);
     outline: 2px solid transparent;
-    box-shadow: var(--fui-shadow-well), var(--fui-focus-halo);
+    box-shadow: var(--fui-focus-halo);
   }
   .fui-input-otp[data-invalid] .fui-input-otp-slot,
   .fui-input-otp-slot[aria-invalid="true"] {
     border-color: var(--fui-danger-ink);
   }
   .fui-input-otp[data-disabled] .fui-input-otp-slot {
-    background: var(--muted);
-    box-shadow: none;
+    background: var(--fui-fill);
+    opacity: 0.5;
     cursor: not-allowed;
   }
   .fui-input-otp-separator {
@@ -287,7 +285,7 @@
     flex: 1 1 4rem;
     inline-size: auto;
     min-inline-size: 4rem;
-    min-block-size: 1.75rem;
+    min-block-size: calc(var(--fui-control-height) - 8px);
     padding-block: 0;
     padding-inline: var(--fui-space-1-5);
   }
@@ -311,12 +309,12 @@
     min-width: 0;
   }
   .fui-field > .fui-description {
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
   }
   .fui-field-error {
     margin: 0;
     color: var(--fui-danger-ink);
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
     line-height: var(--fui-leading-sm);
   }
   .fui-field-legend {
@@ -417,7 +415,7 @@
     background: var(--popover);
     color: var(--popover-foreground);
   }
-  /* NumberField: the group is the well; the steppers are keys set into its end, split by a hairline. */
+  /* NumberField: the group is the field; the steppers are keys set into its end, split by a hairline. */
   .fui-number-field {
     min-width: 0;
   }
@@ -427,19 +425,20 @@
     min-height: var(--fui-control-height);
     border: 1px solid var(--fui-control-border);
     border-radius: var(--fui-radius-md);
-    background: var(--card);
-    box-shadow: var(--fui-shadow-well);
+    background: var(--fui-field);
     overflow: hidden;
     transition:
       border-color var(--fui-duration) var(--fui-ease),
       box-shadow var(--fui-duration) var(--fui-ease);
   }
-  .fui-number-field-group:hover:not(:focus-within) {
-    border-color: color-mix(in oklab, var(--fui-control-border) 70%, var(--foreground));
+  @media (hover: hover) and (pointer: fine) {
+    .fui-number-field:not([data-disabled]) .fui-number-field-group:hover:not(:focus-within, [data-invalid]) {
+      border-color: var(--fui-control-border-strong);
+    }
   }
   .fui-number-field-group:focus-within {
     border-color: var(--fui-focus);
-    box-shadow: var(--fui-shadow-well), var(--fui-focus-halo);
+    box-shadow: var(--fui-focus-halo);
   }
   .fui-number-field-group[data-invalid] {
     border-color: var(--fui-danger-ink);
@@ -452,7 +451,7 @@
     border: 0;
     background: transparent;
     color: var(--foreground);
-    font-family: var(--fui-font-mono);
+    font: inherit;
     font-size: var(--fui-text-sm);
     font-variant-numeric: tabular-nums;
     outline: none;
@@ -465,9 +464,7 @@
     align-items: center;
     padding-inline-end: var(--fui-space-2-5);
     color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    letter-spacing: var(--fui-tracking-label);
+    font-size: var(--fui-text-control);
     white-space: nowrap;
   }
   .fui-number-field-step {
@@ -487,23 +484,35 @@
     width: 0.875rem;
     height: 0.875rem;
   }
-  .fui-number-field-step:hover:not([data-disabled]) {
-    background: var(--accent);
-    color: var(--foreground);
+  @media (hover: hover) and (pointer: fine) {
+    .fui-number-field-step:hover:not([data-disabled]) {
+      background: var(--fui-fill);
+      color: var(--foreground);
+    }
   }
   .fui-number-field-step:active:not([data-disabled]) {
-    box-shadow: var(--fui-pressed);
+    background: var(--fui-fill-press);
+    transition-duration: 0s;
   }
   .fui-number-field-step[data-disabled] {
     color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
     cursor: not-allowed;
   }
   .fui-number-field:is([data-disabled], [data-readonly]) .fui-number-field-group {
-    background: var(--muted);
-    box-shadow: none;
+    background: var(--fui-fill);
+  }
+  .fui-number-field[data-disabled] .fui-number-field-group {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .fui-number-field[data-disabled] .fui-number-field-input {
+    cursor: not-allowed;
   }
   .fui-number-field[data-size="sm"] .fui-number-field-group {
     min-height: var(--fui-control-height-sm);
+  }
+  .fui-number-field[data-size="lg"] .fui-number-field-group {
+    min-height: var(--fui-control-height-lg);
   }
   @media (pointer: coarse) {
     .fui-number-field-step {
@@ -534,7 +543,7 @@
   .fui-search-input-clear,
   .fui-password-input-toggle {
     position: absolute;
-    inset-inline-end: var(--fui-space-1);
+    inset-inline-end: 0.3125rem;
     color: var(--muted-foreground);
   }
   .fui-search-input-clear:hover,
@@ -576,6 +585,9 @@
     width: 1rem;
     height: 1rem;
   }
+  .fui-search-input:has(:disabled) .fui-search-input-icon {
+    opacity: 0.5;
+  }
   .fui-search-input .fui-search-input-control {
     padding-inline: 2.25rem 2.5rem;
   }
@@ -595,6 +607,9 @@
   }
   :is(.fui-search-input, .fui-password-input)[data-size="sm"] :is(.fui-search-input-clear, .fui-password-input-toggle) {
     min-height: calc(var(--fui-control-height-sm) - 0.5rem);
+  }
+  :is(.fui-search-input, .fui-password-input)[data-size="lg"] .fui-input {
+    min-height: var(--fui-control-height-lg);
   }
   /* A file picker is a label styled as a button over a hidden input: the label draws the input's focus. */
   .fui-file-input {
@@ -658,17 +673,18 @@
     min-inline-size: 0;
     block-size: var(--fui-control-height-sm);
     padding-inline: var(--fui-space-2);
-    border: 1px solid var(--input-border, var(--border));
+    border: 1px solid var(--fui-control-border);
     border-radius: var(--fui-radius-md);
-    background: var(--background);
+    background: var(--fui-field);
     color: var(--foreground);
     font: inherit;
     font-size: var(--fui-text-sm);
   }
   .fui-editable-text-field:focus-visible {
     border-color: var(--fui-focus);
-    outline: 2px solid var(--fui-focus);
-    outline-offset: 0;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: var(--fui-focus-halo);
   }
   .fui-editable-text[data-pending] .fui-editable-text-value {
     color: var(--muted-foreground);
@@ -677,7 +693,7 @@
     flex: none;
     color: var(--muted-foreground);
   }
-  .fui-editable-text-spinner.fui-pixel-spinner {
+  .fui-editable-text-spinner.fui-spinner {
     flex: none;
     inline-size: 0.875rem;
     block-size: 0.875rem;
@@ -710,10 +726,8 @@
     gap: var(--fui-space-2);
     min-inline-size: 0;
     color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
+    font-size: var(--fui-text-xs);
     font-variant-numeric: tabular-nums;
-    letter-spacing: var(--fui-tracking-label);
     line-height: var(--fui-leading-sm);
   }
   .fui-count-value {
@@ -727,8 +741,8 @@
   .fui-count[data-level="over"] .fui-count-value {
     color: var(--fui-danger-ink);
   }
-  .fui-count-field:has(.fui-count[data-level="over"]) .fui-input {
-    border-color: color-mix(in oklab, var(--destructive) 55%, var(--fui-control-border));
+  .fui-count-field:has(.fui-count[data-level="over"]) .fui-input:not(:focus-visible) {
+    border-color: var(--fui-danger-ink);
   }
   @media (forced-colors: active) {
     .fui-count-over,

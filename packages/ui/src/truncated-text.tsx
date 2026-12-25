@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { classes } from "./shared";
 
 export type TruncatedTextProps = {

@@ -148,13 +148,13 @@ export function SeriesChart({
         tickLine={false}
         interval="preserveStartEnd"
         minTickGap={16}
-        tick={{ fill: "var(--muted-foreground)", fontSize: 11, fontFamily: "var(--fui-font-label)" }}
+        tick={{ fill: "var(--muted-foreground)", fontSize: 12, fontFamily: "var(--fui-font-label)" }}
       />
       <YAxis
         axisLine={false}
         tickLine={false}
         width={72}
-        tick={{ fill: "var(--muted-foreground)", fontSize: 11, fontFamily: "var(--fui-font-label)" }}
+        tick={{ fill: "var(--muted-foreground)", fontSize: 12, fontFamily: "var(--fui-font-label)" }}
         tickFormatter={(value: number) => yFormat(value)}
       />
       <Tooltip

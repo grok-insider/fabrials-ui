@@ -52,7 +52,7 @@ import {
 import { Image, type ImageProps } from "./image";
 import { classes } from "./shared";
 import { useLabels } from "./labels";
-import { PixelSpinner } from "./pixel-spinner";
+import { Spinner } from "./spinner";
 import { useHydrated } from "./use-hydrated";
 
 export type ViewerItem = {
@@ -668,7 +668,7 @@ export function ImageViewer({
                     )}
                     {status === "loading" && !under ? (
                       <span className="fui-viewer-loading" aria-hidden="true">
-                        <PixelSpinner />
+                        <Spinner aria-hidden />
                       </span>
                     ) : null}
                   </div>

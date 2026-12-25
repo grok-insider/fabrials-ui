@@ -279,9 +279,12 @@ test("a count is a row under the field, named by it", () => {
   assert.match(bare, /<span class="fui-count-value">4<\/span>/);
   const row = declared(styles, ".fui-count");
   assert.equal(row.color, "var(--muted-foreground)");
-  assert.equal(row["font-family"], "var(--fui-font-label)");
+  // A count is a figure, not something to copy: the sans, with figures of one width so it does not shift as a person types.
+  assert.equal(row["font-family"], undefined);
+  assert.equal(row["font-variant-numeric"], "tabular-nums");
   assert.equal(declared(styles, ".fui-count-over").color, "var(--fui-danger-ink)");
-  assert.equal(declared(styles, '.fui-count-field:has(.fui-count[data-level="over"]) .fui-input')["border-color"], "color-mix(in oklab, var(--destructive) 55%, var(--fui-control-border))");
+  // The field says it too, and gives way to the focus ring while a person is typing.
+  assert.equal(declared(styles, '.fui-count-field:has(.fui-count[data-level="over"]) .fui-input:not(:focus-visible)')["border-color"], "var(--fui-danger-ink)");
 });
 
 test("a field marks what it needs, and its parts draw the same plate", () => {

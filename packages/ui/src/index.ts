@@ -2,6 +2,7 @@ export * from "./controls";
 export * from "./select";
 export * from "./dialog";
 export * from "./menu";
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 export * from "./display";
 export * from "./progress";
 export * from "./instrument";
@@ -133,6 +134,7 @@ export { diffWords, segmentText, type DiffPart, type TextRange, type TextRangeSe
 export type { StepPlayerState } from "./step-player";
 export * from "./image-viewer-context";
 export * from "./plural";
+export { dateFormat, numberFormat, pluralRules, relativeFormat } from "./intl";
 export * from "./labels";
 export * from "./zoom-pan";
 export * from "./drop-overlay";

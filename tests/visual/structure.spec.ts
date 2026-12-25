@@ -407,41 +407,39 @@ test("a menu row cuts a long name by default, keeps a trailing count and tag at 
   expect(narrow.wrapCount.tailWidth).toBe(wide.wrapCount.tailWidth);
 });
 
-// Request 10: size="lg" of a toggle group paints the large control height (44 px) on every pointer; sm and default are unchanged.
+// A toggle group is as tall as the controls beside it, 32, 40 or 44 px, and an item answers over the whole height of its group.
 const toggleHeights = (page: Page) =>
   page.evaluate(() => {
-    const items = (label: string) => [...document.querySelectorAll(`[role="group"][aria-label="${label}"] .fui-toggle`)].map((item) => item.getBoundingClientRect());
-    const group = (label: string) => document.querySelector(`[role="group"][aria-label="${label}"]`)!.getBoundingClientRect();
-    return {
-      sm: items("Range, sm")[0].height,
-      base: items("Range, default")[0].height,
-      lg: items("Range, lg")[0].height,
-      groupLg: group("Range, lg").height,
-      themeLg: items("Theme, large").map((box) => [box.width, box.height]),
-      pointerCoarse: matchMedia("(pointer: coarse)").matches,
+    const read = (label: string) => {
+      const group = document.querySelector(`[role="group"][aria-label="${label}"]`)!;
+      group.scrollIntoView({ block: "center" });
+      const box = group.getBoundingClientRect();
+      const item = group.querySelectorAll(".fui-toggle")[1]!;
+      const middle = item.getBoundingClientRect().x + item.getBoundingClientRect().width / 2;
+      const answers = [box.top + 0.5, box.bottom - 1].every((y) => document.elementFromPoint(middle, y)?.closest(".fui-toggle") === item);
+      return { height: box.height, answers };
     };
+    return { sm: read("Range, sm"), base: read("Range, default"), lg: read("Range, lg"), theme: read("Theme, large"), coarse: matchMedia("(pointer: coarse)").matches };
   });
-test("a large toggle group and theme switcher paint 44 px on a fine pointer, the group's padding around them", async ({ page }) => {
+test("a toggle group and a theme switcher are as tall as the controls beside them, and answer over that whole height", async ({ page }) => {
   await open(page, "tests-controls--toggles");
   const heights = await toggleHeights(page);
-  expect(heights.pointerCoarse).toBe(false);
-  expect(heights.lg).toBe(44);
-  expect(heights.groupLg).toBe(50);
-  expect(heights.sm).toBe(26);
-  expect(heights.base).toBe(34);
-  expect(heights.themeLg).toEqual([[44, 44], [44, 44], [44, 44]]);
+  expect(heights).toEqual({
+    sm: { height: 32, answers: true },
+    base: { height: 40, answers: true },
+    lg: { height: 44, answers: true },
+    theme: { height: 44, answers: true },
+    coarse: false,
+  });
 });
 test.describe("on a coarse pointer", () => {
   test.use({ hasTouch: true, isMobile: true });
-  test("a large toggle group paints the same 44 px", async ({ page }) => {
+  test("every size of a toggle group is a 44 px target", async ({ page }) => {
     await page.goto("/iframe.html?id=tests-controls--toggles&viewMode=story&globals=theme:light");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const heights = await toggleHeights(page);
-    expect(heights.pointerCoarse).toBe(true);
-    expect(heights.lg).toBe(44);
-    expect(heights.groupLg).toBe(50);
-    expect(heights.themeLg.every(([width, height]) => width === 44 && height === 44)).toBe(true);
+    const target = { height: 44, answers: true };
+    expect(await toggleHeights(page)).toEqual({ sm: target, base: target, lg: target, theme: target, coarse: true });
   });
 });
 

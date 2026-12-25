@@ -293,10 +293,9 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
   ),
 
   spinner: () => (
-    <div className="flex items-center gap-4">
-      <Spinner label="Loading" />
-      <Spinner variant="dots" label="Working" />
-      <Spinner variant="grid" label="Computing" />
+    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <Spinner aria-hidden="true" />
+      Refreshing the pool
     </div>
   ),
 

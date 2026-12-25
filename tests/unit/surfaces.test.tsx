@@ -56,10 +56,10 @@ test("loadingLabel replaces the text while loading and only then", () => {
     </Button>,
   );
   assert.match(busy, /aria-busy="true"/);
-  assert.match(busy, /<\/svg>Saving<\/button>/);
+  assert.match(busy, /<\/span>Saving<\/button>/);
   assert.doesNotMatch(busy, />Save</);
   // Without a label the children stay, as before.
-  assert.match(renderToStaticMarkup(<Button loading>Save</Button>), /<\/svg>Save<\/button>/);
+  assert.match(renderToStaticMarkup(<Button loading>Save</Button>), /<\/span>Save<\/button>/);
 });
 
 // ------------------------------------------------------------------- popover
@@ -142,7 +142,7 @@ test("every scroll region asks the same hook", () => {
 
 // ------------------------------------------------------------ fonts, layers
 
-test("the font stacks have a slot for a script Plex lacks, and are the stacks of 0.11 while it is unset", () => {
+test("the font stacks have a slot for a script Plex lacks, and are the plain stacks while it is unset", () => {
   const root = declared(tokens, ":root");
   const unset = (name: string) => root[`--fui-font-${name}`].replace(/var\(--fui-font-fallback, ([a-z-]+)\)/g, "$1");
   assert.equal(unset("sans"), '"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif');
@@ -150,8 +150,8 @@ test("the font stacks have a slot for a script Plex lacks, and are the stacks of
   assert.equal(unset("mono"), '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace');
   // The slot comes after the Plex faces and before every generic family.
   for (const name of ["sans", "display", "mono"]) assert.match(root[`--fui-font-${name}`], /"IBM Plex [A-Za-z ]+", var\(--fui-font-fallback, ui-(sans-serif|monospace)\), /, name);
-  // The label voice is the mono stack, so it has the slot too and still follows a host's mono face.
-  assert.equal(root["--fui-font-label"], "var(--fui-font-mono)");
+  // The label voice is the sans stack, so it has the slot too and follows a host's own face.
+  assert.equal(root["--fui-font-label"], "var(--fui-font-sans)");
   // Never declared: an empty value would leave two commas in a row, which is no font-family at all.
   assert.doesNotMatch(tokens.replace(/\/\*[\s\S]*?\*\//g, ""), /--fui-font-fallback:/);
 });
@@ -195,7 +195,6 @@ test("sheets, sticky headers and the toaster keep clear of the safe areas, and n
 // -------------------------------------------------------------- housekeeping
 
 test("the rules nothing used are gone", () => {
-  assert.doesNotMatch(styles, /\.fui-sparkline-area\b/);
   assert.doesNotMatch(styles, /\.fui-spin \{/);
 });
 

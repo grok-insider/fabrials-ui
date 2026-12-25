@@ -86,7 +86,7 @@
     border-radius: var(--fui-radius-sm);
     background: var(--fui-code);
     font-family: var(--fui-font-mono);
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
     line-height: 1.7;
     overflow-wrap: normal;
   }

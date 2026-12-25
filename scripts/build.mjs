@@ -1,5 +1,5 @@
 import { build } from "vite";
-import { transform } from "lightningcss";
+import { Features, transform } from "lightningcss";
 import { cp, mkdir, readdir, copyFile, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +42,16 @@ export function minifyStyles(css, filename) {
   const notices = css.match(/\/\*![\s\S]*?\*\//g) ?? [];
   const body = transform({ filename, code: Buffer.from(css), minify: true }).code.toString();
   return notices.length ? `${notices.join("")}${body}` : body;
+}
+
+/**
+ * The token sheet as products get it. The source writes a colour once, `light-dark(light, dark)`. Here that one function
+ * becomes a pair of toggle properties beside every `color-scheme`, so a browser without it still paints both themes and a
+ * script that reads a token gets a colour. Nothing else is lowered, and the sheet stays readable.
+ */
+export function compileTokens(css, filename) {
+  const { code } = transform({ filename, code: Buffer.from(css), include: Features.LightDark });
+  return `/* Written by the build from src/tokens.css, where each colour is one light-dark(light, dark). */\n${code}`;
 }
 
 /** Bundles one package's modules into `outDir` (relative to the package), one file per source module. */
@@ -124,11 +134,10 @@ async function distribute(name) {
     { stdio: "inherit", cwd: root },
   );
   for (const file of await readdir(resolve(directory, "src"))) {
-    if (file.endsWith(".css") && file !== "styles.css")
-      await copyFile(
-        resolve(directory, "src", file),
-        resolve(directory, staging, file),
-      );
+    if (!file.endsWith(".css") || file === "styles.css") continue;
+    const target = resolve(directory, staging, file);
+    if (file === "tokens.css") await writeFile(target, compileTokens(await readFile(resolve(directory, "src", file), "utf8"), file));
+    else await copyFile(resolve(directory, "src", file), target);
   }
   // What ships is one sheet, minified; the same bytes unminified sit beside it for
   // whoever reads a rule in a browser's inspector and wants it readable.

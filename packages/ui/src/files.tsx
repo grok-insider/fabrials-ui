@@ -5,6 +5,7 @@ import { ChevronRight, File as FileIcon, Folder as FolderIcon, FolderOpen, GitFo
 import { useLabels, useLocale } from "./labels";
 import { plural } from "./plural";
 import { classes } from "./shared";
+import { numberFormat } from "./intl";
 
 const Depth = createContext(0);
 
@@ -125,7 +126,7 @@ export function RepoInfo({
 }) {
   const labels = useLabels("repoInfo", REPO_INFO_LABELS, ownLabels);
   const locale = useLocale(ownLocale);
-  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
+  const compact = numberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const known = (value?: number | null): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0;
   return (
     <a

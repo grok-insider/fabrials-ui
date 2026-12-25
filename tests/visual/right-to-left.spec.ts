@@ -30,11 +30,11 @@ test("a switch's thumb rests at the inline start and travels to the inline end",
       const thumb = await rect(page, ".fui-switch-thumb");
       return { left: Math.round(thumb.left - track.left), right: Math.round(track.right - thumb.right) };
     };
-    // 2 px is the track's border and padding; 18 px the rest of the track beside a 16 px thumb.
-    expect(await gaps(), `${dir} on`).toEqual(dir === "ltr" ? { left: 18, right: 2 } : { left: 2, right: 18 });
+    // 3 px is the track's edge and padding; 19 px the rest of the track beside a 14 px thumb.
+    expect(await gaps(), `${dir} on`).toEqual(dir === "ltr" ? { left: 19, right: 3 } : { left: 3, right: 19 });
     await toggle.click();
     await expect(toggle).not.toBeChecked();
-    expect(await gaps(), `${dir} off`).toEqual(dir === "ltr" ? { left: 2, right: 18 } : { left: 18, right: 2 });
+    expect(await gaps(), `${dir} off`).toEqual(dir === "ltr" ? { left: 3, right: 19 } : { left: 19, right: 3 });
   }
 });
 

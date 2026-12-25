@@ -3,16 +3,14 @@ import { Spinner } from "@fabrials/ui";
 import { Showcase } from "../showcase";
 import { spinnerExamples } from "../../apps/site/components/examples/status";
 
-const description =
-  "The busy mark in square cells (a ring, dots, bars, a grid or a line), named for assistive technology and paired with words.";
+const description = "The busy mark: a ring of eight square cells, named for assistive technology and paired with words.";
 
 const meta = {
   title: "Components/Spinner",
   component: Spinner,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { label: "Loading", variant: "ring" },
-  argTypes: { variant: { control: "inline-radio", options: ["ring", "dots", "bars", "grid", "line"] } },
+  args: { label: "Loading" },
 } satisfies Meta<typeof Spinner>;
 
 export default meta;

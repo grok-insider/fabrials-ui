@@ -14,19 +14,18 @@ async function moving(browser: Browser, url: string) {
 
 const animations = (page: Page) =>
   page.evaluate(() => {
-    const name = (selector: string) => {
+    const name = (selector: string, part?: "::before") => {
       const node = document.querySelector(selector);
-      return node ? getComputedStyle(node).animationName : "missing";
+      return node ? getComputedStyle(node, part).animationName : "missing";
     };
     return {
       scan: name('.fui-agent-thinking svg[data-variant="scan"] rect'),
       lines: name('.fui-agent-thinking svg[data-variant="lines"]'),
       type: name('.fui-agent-thinking svg[data-variant="type"]'),
       fill: name('.fui-agent-thinking svg[data-variant="fill"]'),
-      dots: name('.fui-pixel-spinner[data-variant="dots"] rect'),
-      line: name('.fui-pixel-spinner[data-variant="line"]'),
+      spinner: name(".fui-spinner", "::before"),
       strip: name(".fui-progress-scan"),
-      letters: name('.fui-shimmer-text[data-variant="letters"]'),
+      words: name(".fui-shimmer-text"),
       refine: name(".fui-generation-refine"),
       page: name(".fui-generation-page:not([data-progress])"),
       settled: name('svg.fui-agent-mark[data-outcome="done"] rect'),
@@ -41,10 +40,9 @@ test("without reduced motion each piece at work moves, a settled mark stays stil
     lines: "fui-agent-lines",
     type: "fui-agent-cells",
     fill: "fui-agent-rows",
-    dots: "fui-pixel-dot",
-    line: "fui-pixel-line",
+    spinner: "fui-spinner-turn",
     strip: "fui-progress-scan",
-    letters: "fui-shimmer-letters",
+    words: "fui-breathe",
     refine: "fui-refine-pass, fui-refine-band",
     page: "fui-page-write",
     settled: "none",
@@ -105,7 +103,7 @@ for (const [name, story, trigger, panel] of [
             const tick = () => {
               const node = document.querySelector(body);
               seen.push(node ? Number(getComputedStyle(node).opacity) : 0);
-              if (node && performance.now() - start < 600) requestAnimationFrame(tick);
+              if (node && performance.now() - start < 3000) requestAnimationFrame(tick);
               else resolve(seen);
             };
             (document.querySelector(button) as HTMLElement).click();

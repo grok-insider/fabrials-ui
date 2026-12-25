@@ -175,19 +175,15 @@ test("every side has its edge, border, off-canvas offset and rail; the sidebar f
   ]);
 });
 
-test("the current row reads four tokens whose fallbacks are what it has always drawn; forced colors shows the bar whatever the token says", () => {
+test("the current row is one sign, a fill: the host may colour it and ask for a bar, and forced colors always shows the bar", () => {
   const current = ".fui-sidebar-menu-button[data-active]";
   const touch = '.fui-sidebar-menu-button[data-size="touch"][data-active]';
   const row = declared(styles, current);
   assert.equal(row.background, "var(--fui-sidebar-active)");
-  assert.equal(row["box-shadow"], "var(--fui-sidebar-active-shadow, var(--fui-shadow-xs), var(--fui-highlight))");
+  assert.equal(row["box-shadow"], undefined);
   assert.equal(row.color, "var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground))");
   assert.equal(declared(styles, `${current} svg`).color, "var(--fui-sidebar-active-icon, var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground)))");
-  assert.equal(declared(styles, `${current}::before`).background, "var(--fui-sidebar-active-bar, var(--brand-ink))");
-  assert.equal(
-    declared(styles, touch)["box-shadow"],
-    "var(--fui-sidebar-active-shadow, inset 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent), var(--fui-highlight))",
-  );
+  assert.equal(declared(styles, `${current}::before`).background, "var(--fui-sidebar-active-bar, transparent)");
   assert.equal(declared(styles, `${touch} svg`).color, "var(--fui-sidebar-active-icon, var(--muted-foreground))");
   assert.equal(declared(styles, `${current}::before`, "(forced-colors: active)").background, "Highlight");
 });

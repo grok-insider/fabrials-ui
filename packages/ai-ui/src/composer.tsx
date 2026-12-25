@@ -153,7 +153,7 @@ export function ChatComposer({
       type="submit"
       variant="default"
     >
-      {status === "submitting" && !onStop ? <Spinner aria-hidden label="" role="presentation" /> : <ArrowUpIcon />}
+      {status === "submitting" && !onStop ? <Spinner aria-hidden /> : <ArrowUpIcon />}
     </Button>
   );
 

@@ -9,6 +9,7 @@ import {
   NativeCheckbox,
   Progress,
   useLocale,
+  numberFormat,
 } from "@fabrials/ui";
 
 import * as React from "react";
@@ -360,7 +361,7 @@ export function BalanceCard({
     ...labels,
     status: { ...balanceCardLabels.status, ...labels?.status },
   };
-  const money = new Intl.NumberFormat(locale, {
+  const money = numberFormat(locale, {
     style: "currency",
     currency: "USD",
   });
@@ -437,7 +438,7 @@ export function ProviderCard({
     reset: { ...providerCardLabels.reset, ...labels?.reset },
   };
   const Heading = `h${headingLevel}` as "h2";
-  const money = new Intl.NumberFormat(locale, {
+  const money = numberFormat(locale, {
     style: "currency",
     currency: "USD",
   });

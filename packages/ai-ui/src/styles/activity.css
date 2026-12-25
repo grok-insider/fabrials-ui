@@ -445,7 +445,6 @@
     max-block-size: 14rem;
     border-radius: var(--fui-radius-sm);
     background: var(--fui-code);
-    box-shadow: var(--fui-shadow-well);
   }
   .fui-tool-call-code:focus-visible {
     outline: 2px solid var(--fui-focus);

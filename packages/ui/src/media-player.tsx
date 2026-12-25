@@ -17,9 +17,9 @@ import {
 } from "react";
 import { Captions, Gauge, Maximize2, Minimize2, Pause, PictureInPicture2, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "./menu";
-import { IconButton } from "./icon-button";
+import { IconKey } from "./icon-key";
 import { bufferedEnd, clamp, formatClock, keyAction, mayAnimate, playbackProblem, SPEEDS, spokenClock, stepSpeed, type PlayerAction } from "./media-logic";
-import { PixelSpinner } from "./pixel-spinner";
+import { Spinner } from "./spinner";
 import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "./reduced-motion";
 import { classes } from "./shared";
 import { Slider } from "./slider";
@@ -243,15 +243,14 @@ function Transport({
       <span className="fui-player-clock" id={`${idPrefix}-clock`}>
         {formatClock(state.time)} / {formatClock(state.duration)}
       </span>
-      <IconButton
+      <IconKey
         size="icon-sm"
         label={state.muted || state.volume === 0 ? text.unmute : text.mute}
-        tooltip={false}
         className="fui-player-mute"
         onClick={() => run({ type: "mute" })}
       >
         {state.muted || state.volume === 0 ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
-      </IconButton>
+      </IconKey>
       <span className="fui-player-volume">
         <Slider
           aria-label={text.volume}
@@ -273,10 +272,9 @@ function Transport({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <IconButton
+            <IconKey
               size="icon-sm"
               label={`${text.speed}: ${state.rate === 1 ? text.normalSpeed : `${state.rate}×`}`}
-              tooltip={false}
               className="fui-player-speed"
             />
           }
@@ -410,7 +408,7 @@ export function VideoPlayer({ src, label, poster, tracks, autoPlay = false, labe
       </video>
       {state.waiting ? (
         <span className="fui-player-waiting" aria-hidden="true">
-          <PixelSpinner />
+          <Spinner aria-hidden />
         </span>
       ) : null}
       {problem ? (
@@ -427,20 +425,19 @@ export function VideoPlayer({ src, label, poster, tracks, autoPlay = false, labe
       ) : null}
       {problem ? null : (
         <div className="fui-player-bar">
-          <IconButton size="icon-sm" label={state.ended ? text.replay : state.playing ? text.pause : text.play} tooltip={false} onClick={() => run({ type: "toggle" })}>
+          <IconKey size="icon-sm" label={state.ended ? text.replay : state.playing ? text.pause : text.play} onClick={() => run({ type: "toggle" })}>
             {state.ended ? <RotateCcw aria-hidden="true" /> : state.playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-          </IconButton>
+          </IconKey>
           <Transport state={state} media={video} run={run} text={text} idPrefix={id} />
           {tracks?.length ? (
-            <IconButton size="icon-sm" label={text.captions} tooltip={false} aria-pressed={state.captions} onClick={() => run({ type: "captions" })}>
+            <IconKey size="icon-sm" label={text.captions} aria-pressed={state.captions} onClick={() => run({ type: "captions" })}>
               <Captions aria-hidden="true" />
-            </IconButton>
+            </IconKey>
           ) : null}
           {canPip ? (
-            <IconButton
+            <IconKey
               size="icon-sm"
               label={text.pictureInPicture}
-              tooltip={false}
               className="fui-player-pip"
               onClick={() => {
                 const element = video.current;
@@ -450,11 +447,11 @@ export function VideoPlayer({ src, label, poster, tracks, autoPlay = false, labe
               }}
             >
               <PictureInPicture2 aria-hidden="true" />
-            </IconButton>
+            </IconKey>
           ) : null}
-          <IconButton size="icon-sm" label={fullscreen ? text.exitFullscreen : text.fullscreen} tooltip={false} onClick={() => run({ type: "fullscreen" })}>
+          <IconKey size="icon-sm" label={fullscreen ? text.exitFullscreen : text.fullscreen} onClick={() => run({ type: "fullscreen" })}>
             {fullscreen ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
-          </IconButton>
+          </IconKey>
         </div>
       )}
     </div>
@@ -509,9 +506,9 @@ export function AudioPlayer({ src, label, title, labels, className, style, ...pr
         </p>
       ) : (
         <div className="fui-player-bar">
-          <IconButton size="icon-sm" label={state.ended ? text.replay : state.playing ? text.pause : text.play} tooltip={false} onClick={() => run({ type: "toggle" })}>
-            {state.waiting ? <PixelSpinner /> : state.ended ? <RotateCcw aria-hidden="true" /> : state.playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-          </IconButton>
+          <IconKey size="icon-sm" label={state.ended ? text.replay : state.playing ? text.pause : text.play} onClick={() => run({ type: "toggle" })}>
+            {state.waiting ? <Spinner aria-hidden /> : state.ended ? <RotateCcw aria-hidden="true" /> : state.playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+          </IconKey>
           <Transport state={state} media={audio} run={run} text={text} idPrefix={id} />
         </div>
       )}
@@ -653,10 +650,9 @@ export function AnimatedImage({
           {badge}
         </span>
       ) : null}
-      <IconButton
+      <IconKey
         size="icon-sm"
         label={moving ? pauseLabel : playLabel}
-        tooltip={false}
         className="fui-animated-image-toggle"
         onClick={() => {
           if (moving) {
@@ -671,7 +667,7 @@ export function AnimatedImage({
         }}
       >
         {moving ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-      </IconButton>
+      </IconKey>
     </div>
   );
 }

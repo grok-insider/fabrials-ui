@@ -4,8 +4,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
 import type { IconButtonSize } from "./icon-button";
-import { IconTooltipContent, keyShortcutsValue, type ControlShortcut } from "./icon-tooltip";
-import { Tooltip, TooltipTrigger } from "./menu";
+import { keyShortcutsValue, type ControlShortcut } from "./shortcut";
+import { IconTooltipContent, Tooltip, TooltipTrigger } from "./tooltip";
 import { classes, type StyledProps } from "./shared";
 import type { ButtonProps } from "./controls";
 

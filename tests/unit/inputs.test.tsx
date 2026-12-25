@@ -112,8 +112,15 @@ test("a growing textarea carries its row limits; a plain one is unchanged", () =
   assert.equal(declared(styles, ".fui-textarea[data-autoresize]")["field-sizing"], "content");
 });
 
-test("the inputs reuse the material: wells for fields and slots, a raised fader cap, and forced colors keep their edges", () => {
-  for (const well of [".fui-number-field-group", ".fui-input-otp-slot"]) assert.equal(declared(styles, well)["box-shadow"], "var(--fui-shadow-well)", well);
-  assert.equal(declared(styles, ".fui-slider-thumb")["box-shadow"], "var(--fui-shadow-xs), var(--fui-highlight)");
+test("fields and slots are flat wells with the quiet edge, the slider's cap is a plain solid, and forced colors keep their edges", () => {
+  for (const well of [".fui-input", ".fui-number-field-group", ".fui-input-otp-slot"]) {
+    const plate = declared(styles, well);
+    assert.equal(plate.background, "var(--fui-field)", well);
+    assert.equal(plate.border, "1px solid var(--fui-control-border)", well);
+    assert.equal(plate["box-shadow"], undefined, well);
+  }
+  const cap = declared(styles, ".fui-slider-thumb");
+  assert.equal(cap["box-shadow"], undefined);
+  assert.equal(cap["background-color"], "var(--foreground)");
   assert.equal(declared(styles, ".fui-slider-indicator", "(forced-colors: active)").background, "Highlight");
 });

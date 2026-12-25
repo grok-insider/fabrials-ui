@@ -96,13 +96,13 @@ test("a preview card describes its trigger only while it is short text nothing c
 });
 
 test("the tooltip is a role=tooltip with an id, and the trigger is described by it while it is open", () => {
-  const menu = source("menu.tsx");
-  assert.match(menu, /role="tooltip"/);
-  assert.match(menu, /id=\{pair\?\.id\}/);
-  assert.match(menu, /aria-describedby=\{describedBy\}/);
-  assert.match(menu, /describesControl\(controlName\(rendered, props as Record<string, unknown>\), pair\.panel, pair\.describe\)/);
+  const tooltip = source("tooltip.tsx");
+  assert.match(tooltip, /role="tooltip"/);
+  assert.match(tooltip, /id=\{pair\?\.id\}/);
+  assert.match(tooltip, /aria-describedby=\{describedBy\}/);
+  assert.match(tooltip, /describesControl\(controlName\(rendered, props as Record<string, unknown>\), pair\.panel, pair\.describe\)/);
   // The id is made of letters, digits, `-` and `_` only, so `#<id>` is a selector a test (or a product) can use.
-  assert.match(menu, /`fui-tooltip-\$\{reactId\.replace\(\/\[\^A-Za-z0-9_-\]\/g, ""\)\}`/);
+  assert.match(tooltip, /`fui-tooltip-\$\{reactId\.replace\(\/\[\^A-Za-z0-9_-\]\/g, ""\)\}`/);
 });
 
 test("the hover card is described by its own panel id, and the panel is not a dialog", () => {

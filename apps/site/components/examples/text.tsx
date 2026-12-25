@@ -103,61 +103,33 @@ export function Step({ step }: { step: string }) {
 
 export const shimmerTextExamples: ExampleSet = {
   preview: () => (
-    <div style={{ display: "grid", gap: "var(--fui-space-2)", justifyItems: "start" }}>
-      <ShimmerText as="span" tone="light">
-        Summarising 14 messages
-      </ShimmerText>
-      <ShimmerText as="span" tone="light" variant="letters">
-        Reading the release notes
-      </ShimmerText>
-    </div>
+    <ShimmerText as="span" tone="light">
+      Summarising 14 messages
+    </ShimmerText>
   ),
   previewCode: `import { ShimmerText } from "@fabrials/ui";
 
 export function Working() {
   return (
-    <>
-      <ShimmerText as="span" tone="light">
-        Summarising 14 messages
-      </ShimmerText>
-      <ShimmerText as="span" tone="light" variant="letters">
-        Reading the release notes
-      </ShimmerText>
-    </>
+    <ShimmerText as="span" tone="light">
+      Summarising 14 messages
+    </ShimmerText>
   );
 }`,
   examples: [
     {
-      id: "band",
-      title: "A band of light",
+      id: "tones",
+      title: "Two tones",
       description:
-        "The default crosses the muted text with a soft band. `tone=\"ink\"` sweeps the foreground, for a pending label; `tone=\"light\"` sweeps the working light, for words that name an agent at work. `duration` is one pass, in seconds.",
-      code: `<ShimmerText>Loading the history</ShimmerText>
-<ShimmerText tone="light" duration={1.6}>Summarising 14 messages</ShimmerText>`,
+        "`tone=\"light\"` is the working light, for the line that names an agent at work: one per answer. `tone=\"ink\"`, the default, is for a pending label anywhere else. Both are still under reduced motion.",
+      code: `<ShimmerText tone="light">Summarising 14 messages</ShimmerText>
+<ShimmerText>Loading the history</ShimmerText>`,
       render: () => (
         <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
-          <ShimmerText as="span">Loading the history</ShimmerText>
-          <ShimmerText as="span" duration={1.6} tone="light">
+          <ShimmerText as="span" tone="light">
             Summarising 14 messages
           </ShimmerText>
-        </div>
-      ),
-    },
-    {
-      id: "letters",
-      title: "Letter by letter",
-      description:
-        "`variant=\"letters\"` steps the light one letter at a time with a trail of two, like a cursor reading the line: for reading and indexing, where a sweep would be too soft. Screen readers read the words once, whole. Under reduced motion it is plain muted text.",
-      code: `<ShimmerText tone="light" variant="letters">Reading the release notes</ShimmerText>
-<ShimmerText variant="letters" duration={1.4}>Indexing the mailbox</ShimmerText>`,
-      render: () => (
-        <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
-          <ShimmerText as="span" tone="light" variant="letters">
-            Reading the release notes
-          </ShimmerText>
-          <ShimmerText as="span" duration={1.4} variant="letters">
-            Indexing the mailbox
-          </ShimmerText>
+          <ShimmerText as="span">Loading the history</ShimmerText>
         </div>
       ),
     },

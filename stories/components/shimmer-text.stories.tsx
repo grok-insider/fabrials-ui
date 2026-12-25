@@ -3,17 +3,16 @@ import { ShimmerText } from "@fabrials/ui";
 import { Showcase } from "../showcase";
 import { shimmerTextExamples } from "../../apps/site/components/examples/text";
 
-const description = "A pending label crossed by light: a soft band, or letter by letter like a cursor reading the line.";
+const description = "Words that name what is happening now. They breathe while it happens.";
 
 const meta = {
   title: "Components/Shimmer text",
   component: ShimmerText,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { children: "Reading the release notes", as: "span", tone: "light", variant: "band", duration: 2 },
+  args: { children: "Reading the release notes", as: "span", tone: "light" },
   argTypes: {
     tone: { control: "inline-radio", options: ["ink", "light"] },
-    variant: { control: "inline-radio", options: ["band", "letters"] },
     as: { control: false },
   },
 } satisfies Meta<typeof ShimmerText>;

@@ -17,13 +17,7 @@ const baseUiEntries = Object.keys((JSON.parse(readFileSync(baseUi, "utf8")) as {
 // from the TypeScript types and their comments. The fonts stay on the build, which carries the font files. With
 // FUI_STYLES=dist the two stylesheets come from the build instead, so the visual suite photographs the minified files a
 // product gets; it is also how the parts behind `src/styles.css` (its @imports) are proven to render the same.
-const shipped = process.env.FUI_STYLES === "dist";
-const stylesheets = shipped
-  ? [
-      { find: /^@fabrials\/ui\/styles\.css$/, replacement: resolve(root, "packages/ui/dist/styles.css") },
-      { find: /^@fabrials\/ai-ui\/styles\.css$/, replacement: resolve(root, "packages/ai-ui/dist/styles.css") },
-    ]
-  : [];
+const styles = process.env.FUI_STYLES === "dist" ? "dist" : "src";
 const sources = [
   { find: /^@fabrials\/ui$/, replacement: resolve(root, "packages/ui/src/index.ts") },
   { find: /^@fabrials\/ui\/dither$/, replacement: resolve(root, "packages/ui/src/dither.ts") },
@@ -31,11 +25,10 @@ const sources = [
   { find: /^@fabrials\/ui\/spreadsheet$/, replacement: resolve(root, "packages/ui/src/spreadsheet-read.ts") },
   { find: /^@fabrials\/ui\/export$/, replacement: resolve(root, "packages/ui/src/export.ts") },
   { find: /^@fabrials\/ui\/button-variants$/, replacement: resolve(root, "packages/ui/src/button-variants.ts") },
-  ...stylesheets,
+  { find: /^@fabrials\/(ui|ai-ui)\/styles\.css$/, replacement: resolve(root, `packages/$1/${styles}/styles.css`) },
   { find: /^@fabrials\/ui\/(tokens|layers)\.css$/, replacement: resolve(root, "packages/ui/src/$1.css") },
   { find: /^@fabrials\/ai-ui$/, replacement: resolve(root, "packages/ai-ui/src/index.tsx") },
   { find: /^@fabrials\/ai-ui\/markdown$/, replacement: resolve(root, "packages/ai-ui/src/markdown.ts") },
-  ...(shipped ? [] : [{ find: /^@fabrials\/ai-ui\/styles\.css$/, replacement: resolve(root, "packages/ai-ui/src/styles.css") }]),
 ];
 
 const config: StorybookConfig = {
@@ -59,6 +52,9 @@ const config: StorybookConfig = {
     const existing = Array.isArray(alias) ? alias : Object.entries(alias ?? {}).map(([find, replacement]) => ({ find, replacement }));
     config.resolve = { ...config.resolve, dedupe: ["react", "react-dom"], alias: [...sources, ...existing] };
     config.optimizeDeps = { ...config.optimizeDeps, include: [...(config.optimizeDeps?.include ?? []), ...baseUiEntries] };
+    // A built Storybook draws the sheet as it is written. Lowered for older browsers, `:dir(rtl)` becomes a list of languages, and
+    // a frame that only says `dir="rtl"` stops being mirrored.
+    config.build = { ...config.build, cssTarget: "esnext" };
     return config;
   },
 };

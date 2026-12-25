@@ -69,7 +69,6 @@
     border-radius: var(--fui-radius-xl);
     container: fui-composer / inline-size;
     border-color: color-mix(in oklab, var(--input, var(--border)) 88%, var(--foreground));
-    box-shadow: var(--fui-shadow-xs), var(--fui-highlight);
   }
   .fui-composer:has(.fui-composer-input:focus-visible) {
     border-color: var(--fui-focus);
@@ -287,7 +286,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .fui-composer:not([data-disabled]):not(:has(.fui-composer-input:focus-visible)):hover {
-      border-color: color-mix(in oklab, var(--fui-control-border) 68%, var(--foreground));
+      border-color: var(--fui-control-border-strong);
     }
   }
   .fui-suggestion-chips {

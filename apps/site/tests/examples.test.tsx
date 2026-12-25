@@ -61,18 +61,16 @@ it("every example belongs to a catalogue page and says what it shows", () => {
   }
 });
 
-it("every example and preview renders", () => {
-  for (const [slug, set] of Object.entries(exampleSets)) {
-    for (const example of set.examples) {
-      const { container, unmount } = render(<>{example.render()}</>);
-      expect(container.innerHTML.length, `${slug}/${example.id}`).toBeGreaterThan(0);
-      unmount();
-    }
-    if (set.preview) {
-      const { container, unmount } = render(<>{set.preview()}</>);
-      expect(container.innerHTML.length, `${slug} preview`).toBeGreaterThan(0);
-      unmount();
-    }
+// A test for each page, so a failure names it and a busy machine has the time of one page to give, not of all.
+it.each(Object.entries(exampleSets))("%s: every example and the preview render", (slug, set) => {
+  for (const example of set.examples) {
+    const { container, unmount } = render(<>{example.render()}</>);
+    expect(container.innerHTML.length, `${slug}/${example.id}`).toBeGreaterThan(0);
+    unmount();
+  }
+  if (set.preview) {
+    const { container } = render(<>{set.preview()}</>);
+    expect(container.innerHTML.length, `${slug} preview`).toBeGreaterThan(0);
   }
 });
 

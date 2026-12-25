@@ -265,7 +265,7 @@ test("a clip's button: three looks, one name, pressed only while it plays", () =
   assert.match(loading, /data-state="loading"/);
   assert.match(loading, /aria-busy="true"/);
   assert.match(loading, /aria-pressed="false"/);
-  assert.match(loading, /fui-pixel-spinner/);
+  assert.match(loading, /class="fui-spinner"/);
   // It stays a key that can be pressed: pressing it gives the load up.
   assert.doesNotMatch(loading, /disabled/);
 
@@ -518,7 +518,7 @@ test("the recorder: a take the host works on, and a take with no primary action"
   const pending = view("recorded", { durationMs: 7_400, takeUrl: "blob:take", pending: true });
   assert.equal(statusLine(pending), "Working on your recording.");
   assert.match(pending, /data-pending="true"/);
-  assert.match(pending, /aria-busy="true"[^>]*>(?:<svg[\s\S]*?<\/svg>)?Use this recording/);
+  assert.match(pending, /aria-busy="true"[^>]*><span data-slot="spinner"[^>]* aria-hidden="true"><\/span>Use this recording/);
   // The take cannot be dropped while it is being worked on, and the key stays in the tab order.
   assert.match(pending, /aria-disabled="true"[^>]*data-variant="outline"|data-variant="outline"[^>]*aria-disabled="true"/);
   assert.equal(statusLine(view("recorded", { takeUrl: "blob:take", pending: true, slow: true })), "Still working.");

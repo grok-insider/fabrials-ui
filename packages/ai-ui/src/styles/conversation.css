@@ -110,7 +110,6 @@
     width: fit-content;
     border-radius: var(--fui-radius-md);
     background: var(--card);
-    box-shadow: var(--fui-shadow-sm);
     opacity: 0;
     visibility: hidden;
     translate: 0 4px;

@@ -2,6 +2,7 @@
 import type { ComponentProps } from "react";
 import { formatBytes } from "./format";
 import { classes } from "./shared";
+import { numberFormat } from "./intl";
 
 export { formatBytes } from "./format";
 
@@ -32,7 +33,7 @@ export function FileSize({
     <span
       data-slot="file-size"
       className={classes("fui-file-size", className)}
-      title={title ?? new Intl.NumberFormat(locale, { style: "unit", unit: "byte", unitDisplay: "long" }).format(bytes)}
+      title={title ?? numberFormat(locale, { style: "unit", unit: "byte", unitDisplay: "long" }).format(bytes)}
       {...props}
     >
       {formatBytes(locale, bytes)}

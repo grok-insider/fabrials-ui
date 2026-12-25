@@ -1,46 +1,66 @@
+/* A colour is written once, light-dark(light, dark). The build compiles it for browsers that lack the function, and a script that
+   reads a token still gets one plain colour. */
+
+/* Which scheme holds. A scope inside a page (`class="dark"` on a viewer) changes the scheme and nothing else. */
 :root,
+:host,
 .light,
 [data-theme="light"] {
-  /* 0.12: --fui-font-fallback is a slot after the Plex faces for a script they lack (Arabic, Hebrew, CJK). A host sets it on
-     the root element, where these stacks are computed: `:root { --fui-font-fallback: "IBM Plex Sans Arabic"; }`. Unset, the
-     slot holds the generic family that used to stand there (an empty slot would leave two commas, which is no font-family at
-     all), so the stacks are the ones of 0.11. The label voice is the mono stack and gets the slot with it. */
+  color-scheme: light;
+}
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+/* Follows the operating system with no script, so a page served before any JavaScript runs paints the right theme. */
+[data-theme="system"] {
+  color-scheme: light dark;
+}
+
+/* What does not change with the theme. On the root only: a theme scope inside a page must not put the desktop sizes back on a
+   phone, or the durations back under reduced motion. */
+:root,
+:host {
+  /* --fui-font-fallback is a slot after the Plex faces for a script they lack (Arabic, Hebrew, CJK). A host sets it on the root,
+     where these stacks are computed: `:root { --fui-font-fallback: "IBM Plex Sans Arabic"; }`. */
   --fui-font-sans: "IBM Plex Sans", var(--fui-font-fallback, ui-sans-serif), system-ui, sans-serif;
   --fui-font-mono:
     "IBM Plex Mono", var(--fui-font-fallback, ui-monospace), "SFMono-Regular", Consolas, "Liberation Mono",
     monospace;
   --fui-font-serif: "IBM Plex Serif", ui-serif, Georgia, serif;
-  --fui-font-label: var(--fui-font-mono);
   --fui-font-display:
     "IBM Plex Sans Condensed", "IBM Plex Sans", var(--fui-font-fallback, ui-sans-serif), system-ui,
     sans-serif;
+  /* The label voice is the sans with tabular figures. Mono is for code, commands, addresses, identifiers and keys. */
+  --fui-font-label: var(--fui-font-sans);
 
+  --fui-text-label: 0.75rem;
   --fui-text-xs: 0.75rem;
+  --fui-text-control: 0.8125rem;
   --fui-text-sm: 0.875rem;
   --fui-text-md: 1rem;
   --fui-text-lg: 1.125rem;
   --fui-text-xl: 1.25rem;
   --fui-text-title: 1.5rem;
   --fui-text-2xl: 1.875rem;
+  --fui-text-page: 2rem;
   --fui-text-3xl: 2.25rem;
+  --fui-text-figure: 2.5rem;
   --fui-text-display: 3rem;
   --fui-text-display-lg: 3.75rem;
+  --fui-leading-label: 1rem;
   --fui-leading-xs: 1rem;
   --fui-leading-sm: 1.25rem;
   --fui-leading-md: 1.5rem;
   --fui-leading-lg: 1.75rem;
   --fui-leading-title: 2rem;
-  --fui-tracking-tight: -0.015em;
-  --fui-tracking-tighter: -0.03em;
+  --fui-leading-page: 2.25rem;
+  --fui-tracking-label: 0;
+  --fui-tracking-tight: -0.01em;
+  --fui-tracking-tighter: -0.02em;
   --fui-weight-regular: 400;
   --fui-weight-medium: 500;
   --fui-weight-semibold: 600;
-  --fui-text-label: 0.6875rem;
-  --fui-leading-label: 1rem;
-  --fui-tracking-label: 0.01em;
-  --fui-text-page: 2rem;
-  --fui-leading-page: 2.25rem;
-  --fui-text-figure: 2.5rem;
 
   --fui-space-0-5: 0.125rem;
   --fui-space-1: 0.25rem;
@@ -58,7 +78,7 @@
   --fui-space-20: 5rem;
   --fui-space-24: 6rem;
 
-  /* Shared geometry: keys 2 px, tags/plates 4 px, controls/menus 6 px, dialogs 8 px. */
+  /* Keys and tags 2 px, plates 4, controls and menus 6, dialogs 8. */
   --fui-radius-xs: 0.125rem;
   --fui-radius-sm: 0.25rem;
   --fui-radius-md: 0.375rem;
@@ -69,35 +89,34 @@
   --fui-radius-plate: 0.25rem;
   --radius: 0.375rem;
 
-  --fui-control-height: 2.5rem;
-  --fui-control-height-sm: 2rem;
   --fui-control-height-xs: 1.75rem;
+  --fui-control-height-sm: 2rem;
+  --fui-control-height: 2.5rem;
   --fui-control-height-lg: 2.75rem;
   --fui-row-padding: 0.75rem;
   --fui-header-height: 3.5rem;
   --fui-sidebar-width: 16rem;
   --fui-sidebar-width-icon: 3.5rem;
   --fui-page-padding: 1.5rem;
-  --fui-bar: 2px; /* the bar that marks the current or selected item on its inline-start edge */
+  --fui-bar: 2px; /* the line under the current tab or page */
   --fui-mark-size: 9px; /* the cross CornerMarks draws on each corner of a plate */
   --fui-content: 80rem;
   --fui-content-narrow: 42rem;
 
-  --fui-duration-fast: 100ms;
-  --fui-duration: 150ms;
-  --fui-duration-slow: 240ms;
-  /* The beat between the items of a list that arrive one after another (`.fui-rise` with `--fui-stagger`). */
-  --fui-stagger-step: 30ms;
-  --fui-ease: cubic-bezier(0.2, 0, 0, 1);
-  /* What leaves starts leaving in the frame it is asked to: the same quick-out curve as what arrives (--fui-ease-out),
-     in less time. It used to be an accelerating curve, which held the thing still for its first frames. */
-  --fui-ease-exit: cubic-bezier(0.16, 1, 0.3, 1);
-  /* The fade of what comes over the page. Not set to 0 under reduced motion, where it is the only movement left
-     (the end of styles/dialog.css). */
+  --fui-duration-fast: 100ms; /* a colour, a press, anything that leaves */
+  --fui-duration: 150ms; /* what fades in */
+  --fui-duration-slow: 240ms; /* what changes place or size */
+  --fui-duration-spring: 300ms; /* the settling time of --fui-ease-spring */
+  --fui-duration-loop: 1.6s; /* the one beat of what repeats while something works; the working light takes two */
+  /* The fade of what comes over the page. Not 0 under reduced motion, where it is the only movement left. */
   --fui-duration-fade: 150ms;
   --fui-duration-fade-exit: 100ms;
-  /* A small overshoot for things a hand moves: a thumb, a tick, a tile landing. */
-  --fui-ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  /* The beat between the items of a list that arrive one after another (`.fui-rise` with `--fui-stagger`). */
+  --fui-stagger-step: 30ms;
+  --fui-ease: cubic-bezier(0.2, 0, 0, 1); /* changes colour, place or size */
+  --fui-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* arrives or leaves */
+  --fui-ease-exit: var(--fui-ease-out);
+  --fui-ease-spring: cubic-bezier(0.28, 0.47, 0.03, 1); /* a size that follows live data: a critically damped spring */
 
   --fui-z-sticky: 20;
   --fui-z-sidebar: 30;
@@ -105,314 +124,165 @@
   --fui-z-popover: 60;
   --fui-z-toast: 70;
   --fui-z-tooltip: 80;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root,
+  :host {
+    --fui-ease-spring: linear(0, 0.022 2.4%, 0.099 5.6%, 0.497 17.7%, 0.649 23.5%, 0.767 29.5%, 0.858 36.4%, 0.925 45%, 0.971 56.9%, 0.996 78.2%, 1);
+  }
+}
 
-  --fui-light-1: oklch(0.62 0.15 240);
-  --fui-light-2: oklch(0.66 0.11 205);
-  --fui-light-3: oklch(0.55 0.15 305);
+/* What changes with the theme, on every scope, so an island (the image viewer, the video player, a ThemeProvider's target)
+   computes each value, and each value made from another, from its own scheme. */
+:root,
+:host,
+.light,
+.dark,
+[data-theme] {
+  /* Surfaces separate by tone: the page is the ground, a plate is one step from it, a field is a well cut into the plate, and what
+     floats is the last step. */
+  --background: light-dark(oklch(0.988 0 0), oklch(0.115 0 0));
+  --sidebar: light-dark(oklch(0.968 0 0), oklch(0.145 0 0));
+  --card: light-dark(oklch(0.968 0 0), oklch(0.178 0 0));
+  --popover: light-dark(oklch(1 0 0), oklch(0.209 0 0));
+  --fui-field: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+  --accent: light-dark(oklch(0.93 0 0), oklch(0.245 0 0));
+  --muted: var(--accent);
+  --secondary: var(--accent);
+  --fui-code: var(--card);
+  /* A band inside a plate (a table head, a code bar) and the fill under a pointer. */
+  --fui-surface-inset: color-mix(in oklab, var(--foreground) 3.5%, var(--card));
+  --fui-surface-hover: color-mix(in oklab, var(--foreground) 4.5%, var(--card));
 
-  color-scheme: light;
-  --background: oklch(0.988 0 0);
-  --foreground: oklch(0.14 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.14 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.14 0 0);
-  --primary: oklch(0.14 0 0);
-  --primary-foreground: oklch(0.988 0 0);
-  --secondary: oklch(0.95 0 0);
-  --secondary-foreground: oklch(0.14 0 0);
-  --muted: oklch(0.95 0 0);
-  --muted-foreground: oklch(0.46 0 0);
-  --accent: oklch(0.935 0 0);
-  --accent-foreground: oklch(0.14 0 0);
-  --destructive: oklch(0.53 0.16 24);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.89 0 0);
-  --input: oklch(0.86 0 0);
-  --ring: oklch(0.481 0.154 260);
-  --brand: oklch(0.517 0.163 260);
-  --brand-foreground: oklch(0.99 0 0);
-  --brand-ink: oklch(0.481 0.154 260);
-  --brand-soft: color-mix(in oklab, var(--brand) 10%, var(--card));
-  --success: oklch(0.6 0.1 168);
-  --warning: oklch(0.74 0.12 78);
-  --info: var(--brand);
-  --chart-1: oklch(0.52 0.15 258);
-  --chart-2: oklch(0.58 0.09 170);
-  --chart-3: oklch(0.64 0.12 75);
-  --chart-4: oklch(0.57 0.14 24);
-  --chart-5: oklch(0.53 0.12 305);
-  --chart-6: oklch(0.6 0 0);
-  --sidebar: oklch(0.975 0 0);
-  --sidebar-foreground: oklch(0.14 0 0);
-  --sidebar-primary: oklch(0.14 0 0);
-  --sidebar-primary-foreground: oklch(0.988 0 0);
-  --sidebar-accent: oklch(0.935 0 0);
-  --sidebar-accent-foreground: oklch(0.14 0 0);
-  --sidebar-border: oklch(0.89 0 0);
-  --sidebar-ring: oklch(0.481 0.154 260);
-  --fui-sidebar-active: var(--card);
-  --fui-switch-thumb: var(--card);
+  --foreground: light-dark(oklch(0.14 0 0), oklch(0.955 0 0));
+  --muted-foreground: light-dark(oklch(0.46 0 0), oklch(0.68 0 0));
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
 
-  --fui-control-border: oklch(0.62 0 0);
-  --fui-separator: oklch(0 0 0 / 9%);
-  --fui-focus: var(--brand-ink);
+  /* A control's fill is ink over whatever is under it, so it separates by the same step on the page, a plate and a menu: at rest,
+     under a pointer, and held or pressed. */
+  --fui-fill: light-dark(color-mix(in oklab, var(--foreground) 6%, transparent), color-mix(in oklab, var(--foreground) 9%, transparent));
+  --fui-fill-hover: light-dark(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 14%, transparent));
+  --fui-fill-press: light-dark(color-mix(in oklab, var(--foreground) 15%, transparent), color-mix(in oklab, var(--foreground) 20%, transparent));
+  --fui-segment: light-dark(oklch(1 0 0), oklch(0.32 0 0)); /* the chosen part of a track */
+
+  /* Lines are quiet and see-through, so one value works on every surface. */
+  --border: light-dark(oklch(0 0 0 / 12%), oklch(1 0 0 / 10%));
+  --fui-separator: light-dark(oklch(0 0 0 / 9%), oklch(1 0 0 / 8%));
+  --fui-control-border: light-dark(oklch(0 0 0 / 20%), oklch(1 0 0 / 16%)); /* fields and outline buttons */
+  --fui-control-border-strong: light-dark(oklch(0.6 0 0), oklch(0.53 0 0)); /* 3:1: check boxes, radios, switches, a field under the pointer */
+  --input: var(--fui-control-border);
   --fui-guide: color-mix(in oklab, var(--border) 75%, transparent);
   --fui-mark: color-mix(in oklab, var(--foreground) 50%, var(--background));
-  /* 0.11: a state is a tint. A tinted surface (an alert, a selected row) mixes its tone into the card at the first strength, a
-     tag at the second, and draws its edge at the third. */
-  --fui-tint-strength: 8%;
-  --fui-tint-strong: 13%;
-  --fui-tint-edge: 22%;
-  --fui-success-ink: oklch(0.48 0.085 168);
-  --fui-warning-ink: oklch(0.5 0.1 70);
-  --fui-danger-ink: oklch(0.5 0.15 24);
-  --fui-info-ink: var(--brand-ink);
-  --fui-segment: var(--card);
-  --fui-code: oklch(0.96 0 0);
-  --fui-tooltip: oklch(0.16 0 0);
-  --fui-tooltip-foreground: oklch(0.988 0 0);
-  --fui-scrim: oklch(0.12 0 0 / 40%);
-  --fui-highlight: inset 0 1px 0 oklch(1 0 0 / 70%);
-  --fui-shadow-xs: 0 0 0 0.5px oklch(0 0 0 / 6%), 0 1px 1px oklch(0 0 0 / 5%), 0 2px 1px -1px oklch(0 0 0 / 5%), 0 1px 3px oklch(0 0 0 / 6%);
-  --fui-shadow-sm: 0 1px 1px oklch(0 0 0 / 4%), 0 2px 3px -2px oklch(0 0 0 / 8%), 0 3px 12px -4px oklch(0 0 0 / 7%);
-  --fui-shadow-md: 0 2px 3px -2px oklch(0 0 0 / 10%), 0 3px 12px -4px oklch(0 0 0 / 12%), 0 4px 16px -8px oklch(0 0 0 / 14%), 0 12px 32px -16px oklch(0 0 0 / 12%);
-  --fui-shadow-lg: 0 2px 6px -2px oklch(0 0 0 / 8%), 0 12px 60px oklch(0 0 0 / 14%), 0 12px 32px -16px oklch(0 0 0 / 20%);
-  --fui-shadow-overlay: var(--fui-shadow-md);
 
-  /* Media: scrims over photos and the viewer's backdrop. Photos do not change with the theme, so neither do these. */
+  /* Stormlight: interaction only. */
+  --brand: light-dark(oklch(0.517 0.163 260), oklch(0.776 0.098 258));
+  --brand-foreground: light-dark(oklch(0.99 0 0), oklch(0.145 0 0));
+  --brand-ink: light-dark(oklch(0.481 0.154 260), oklch(0.82 0.102 256));
+  --brand-soft: color-mix(in oklab, var(--brand) 14%, var(--card));
+  --ring: var(--brand-ink);
+  --fui-focus: var(--brand-ink);
+  --fui-focus-halo: 0 0 0 1px var(--fui-focus), 0 0 0 4px color-mix(in oklab, var(--fui-focus) 22%, transparent);
+
+  /* States. A tinted surface mixes its tone in at the first strength, a tag at the second, and draws its edge at the third. */
+  --success: light-dark(oklch(0.6 0.1 168), oklch(0.7 0.09 168));
+  --warning: light-dark(oklch(0.74 0.12 78), oklch(0.79 0.11 80));
+  --destructive: light-dark(oklch(0.53 0.16 24), oklch(0.56 0.15 24));
+  --destructive-foreground: oklch(0.99 0 0);
+  --fui-shade: oklch(0.12 0 0); /* what a solid fill under a white label darkens with, in both themes */
+  --info: var(--brand);
+  --fui-success-ink: light-dark(oklch(0.46 0.085 168), oklch(0.8 0.085 168));
+  --fui-warning-ink: light-dark(oklch(0.48 0.1 70), oklch(0.84 0.095 82));
+  --fui-danger-ink: light-dark(oklch(0.49 0.15 24), oklch(0.76 0.115 24));
+  --fui-info-ink: var(--brand-ink);
+  --fui-tint-strength: 10%;
+  --fui-tint-strong: 16%;
+  --fui-tint-edge: 28%;
+
+  /* The filament: the warm light of what is alive now, from ember to white heat, and only while it is. */
+  --fui-light-1: light-dark(oklch(0.6 0.13 58), oklch(0.82 0.11 72));
+  --fui-light-2: light-dark(oklch(0.5 0.13 50), oklch(0.96 0.045 86));
+  --fui-light-3: light-dark(oklch(0.84 0.09 76), oklch(0.58 0.12 54));
+  --fui-light-ink: light-dark(oklch(0.5 0.13 50), oklch(0.82 0.11 72)); /* words in that light */
+
+  /* Series in the order they are assigned; none reads as a state. */
+  --chart-1: light-dark(oklch(0.49 0.15 257), oklch(0.56 0.14 258));
+  --chart-2: light-dark(oklch(0.65 0.11 227), oklch(0.7 0.11 226));
+  --chart-3: light-dark(oklch(0.43 0.13 309), oklch(0.5 0.13 303));
+  --chart-4: light-dark(oklch(0.66 0.14 342), oklch(0.68 0.13 350));
+  --chart-5: light-dark(oklch(0.5 0.11 128), oklch(0.59 0.12 127));
+  --chart-6: light-dark(oklch(0.6 0 0), oklch(0.56 0 0));
+
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--fui-separator);
+  --sidebar-ring: var(--ring);
+  --fui-sidebar-active: var(--fui-fill);
+
+  /* Two elevations: what floats, and a dialog. Nothing on the page casts a shadow. */
+  --fui-shadow-xs: 0 0 transparent;
+  --fui-shadow-sm: 0 0 transparent;
+  --fui-shadow-md:
+    0 1px 2px light-dark(oklch(0 0 0 / 6%), oklch(0 0 0 / 40%)),
+    0 8px 24px -6px light-dark(oklch(0 0 0 / 14%), oklch(0 0 0 / 60%));
+  --fui-shadow-lg:
+    0 2px 6px -2px light-dark(oklch(0 0 0 / 8%), oklch(0 0 0 / 40%)),
+    0 24px 64px -16px light-dark(oklch(0 0 0 / 24%), oklch(0 0 0 / 72%));
+  --fui-shadow-overlay: var(--fui-shadow-md);
+  /* The surface, edge, shadow and backdrop-filter of everything that floats (menus, popovers, hover cards, the lists of selects and
+     comboboxes, the command palette, the navigation menu, chart tips). Dialogs and sheets read --fui-dialog-surface, -border,
+     -shadow and -filter, toasts --fui-toast-surface, -border, -shadow and -filter, and the chart tip --fui-chart-tip-shadow: none
+     of those is declared, each falls back to the overlay token or to its own shadow. */
+  --fui-overlay-surface: var(--popover);
+  --fui-overlay-border: var(--border);
+  --fui-overlay-shadow: var(--fui-shadow-md);
+  --fui-overlay-filter: none;
+  --fui-scrim: light-dark(oklch(0.12 0 0 / 40%), oklch(0 0 0 / 72%));
+  --fui-tooltip: light-dark(oklch(0.16 0 0), oklch(0.955 0 0));
+  --fui-tooltip-foreground: light-dark(oklch(0.988 0 0), oklch(0.115 0 0));
+
+  /* Scrims over photos and the viewer's backdrop. Photos do not change with the theme, so neither do these. */
   --fui-media-scrim: oklch(0.1 0 0 / 62%);
   --fui-media-scrim-strong: oklch(0.1 0 0 / 74%);
   --fui-media-ink: oklch(0.985 0 0);
   --fui-viewer-backdrop: oklch(0.08 0 0 / 94%);
-  /* 0.10 material: sunken fields, a bevel and a sheen on solid fills. Depth recipes adapted from Radix Themes (MIT). */
-  --fui-shadow-well: inset 0 1.5px 2px 0 oklch(0 0 0 / 7%), inset 0 0.5px 1px oklch(0 0 0 / 6%);
-  --fui-bevel: inset 0 1px 0 oklch(1 0 0 / 16%), inset 0 -1px 0 oklch(0 0 0 / 24%);
-  --fui-sheen: linear-gradient(to bottom, oklch(1 0 0 / 10%), oklch(1 0 0 / 0%) 55%, oklch(0 0 0 / 6%));
-  --fui-sheen-soft: linear-gradient(to bottom, oklch(1 0 0 / 0%) 40%, oklch(0 0 0 / 3%));
-  --fui-pressed: inset 0 2px 3px oklch(0 0 0 / 22%), inset 0 1px 1px oklch(0 0 0 / 14%);
-  --fui-focus-halo: 0 0 0 1px var(--fui-focus), 0 0 0 4px color-mix(in oklab, var(--fui-focus) 22%, transparent);
-  --fui-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Syntax: muted inks, never Stormlight (that stays the interaction colour). */
-  --fui-syntax-keyword: oklch(0.46 0.17 305);
-  --fui-syntax-string: oklch(0.45 0.11 150);
-  --fui-syntax-number: oklch(0.49 0.13 55);
-  --fui-syntax-function: oklch(0.46 0.14 250);
-  --fui-syntax-type: oklch(0.45 0.09 200);
-  --fui-syntax-tag: oklch(0.47 0.16 22);
+  --fui-syntax-keyword: light-dark(oklch(0.46 0.17 305), oklch(0.78 0.12 305));
+  --fui-syntax-string: light-dark(oklch(0.45 0.11 150), oklch(0.8 0.12 150));
+  --fui-syntax-number: light-dark(oklch(0.49 0.13 55), oklch(0.8 0.12 60));
+  --fui-syntax-function: light-dark(oklch(0.46 0.14 250), oklch(0.8 0.1 245));
+  --fui-syntax-type: light-dark(oklch(0.45 0.09 200), oklch(0.8 0.08 200));
+  --fui-syntax-tag: light-dark(oklch(0.47 0.16 22), oklch(0.76 0.13 22));
   --fui-syntax-variable: var(--foreground);
   --fui-syntax-comment: var(--muted-foreground);
   --fui-syntax-punctuation: color-mix(in oklab, var(--foreground) 70%, var(--muted-foreground));
   --fui-syntax-deleted: var(--fui-danger-ink);
   --fui-syntax-inserted: var(--fui-success-ink);
 
-  /* Skeleton bones: solid (no alpha), so overlapping bars never darken each other. */
-  --fui-skeleton: color-mix(in oklab, var(--foreground) 15%, var(--card));
-  --fui-skeleton-surface: color-mix(in oklab, var(--foreground) 9%, var(--card));
+  /* Skeleton bones: solid, so overlapping bars never darken each other. */
+  --fui-skeleton: color-mix(in oklab, var(--foreground) 12%, var(--card));
+  --fui-skeleton-surface: color-mix(in oklab, var(--foreground) 7%, var(--card));
 }
 
-.dark,
-[data-theme="dark"] {
-  --fui-light-1: oklch(0.76 0.12 238);
-  --fui-light-2: oklch(0.8 0.1 205);
-  --fui-light-3: oklch(0.72 0.12 305);
-
-  color-scheme: dark;
-  --background: oklch(0.115 0 0);
-  --foreground: oklch(0.955 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.955 0 0);
-  --popover: oklch(0.165 0 0);
-  --popover-foreground: oklch(0.955 0 0);
-  --primary: oklch(0.955 0 0);
-  --primary-foreground: oklch(0.115 0 0);
-  --secondary: oklch(0.165 0 0);
-  --secondary-foreground: oklch(0.955 0 0);
-  --muted: oklch(0.165 0 0);
-  --muted-foreground: oklch(0.64 0 0);
-  --accent: oklch(0.195 0 0);
-  --accent-foreground: oklch(0.955 0 0);
-  --destructive: oklch(0.56 0.15 24);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.24 0 0);
-  --input: oklch(0.28 0 0);
-  --ring: oklch(0.82 0.102 256);
-  --brand: oklch(0.776 0.098 258);
-  --brand-foreground: oklch(0.145 0 0);
-  --brand-ink: oklch(0.82 0.102 256);
-  --brand-soft: color-mix(in oklab, var(--brand) 16%, var(--card));
-  --success: oklch(0.7 0.09 168);
-  --warning: oklch(0.79 0.11 80);
-  --chart-1: oklch(0.74 0.11 255);
-  --chart-2: oklch(0.74 0.08 170);
-  --chart-3: oklch(0.81 0.1 82);
-  --chart-4: oklch(0.7 0.11 24);
-  --chart-5: oklch(0.7 0.1 305);
-  --chart-6: oklch(0.56 0 0);
-  --sidebar: oklch(0.10 0 0);
-  --sidebar-foreground: oklch(0.955 0 0);
-  --sidebar-primary: oklch(0.955 0 0);
-  --sidebar-primary-foreground: oklch(0.10 0 0);
-  --sidebar-accent: oklch(0.195 0 0);
-  --sidebar-accent-foreground: oklch(0.955 0 0);
-  --sidebar-border: oklch(0.22 0 0);
-  --sidebar-ring: oklch(0.813 0.094 258);
-  --fui-sidebar-active: var(--sidebar-accent);
-  /* An off switch keeps a light thumb on its dark track, so its state reads at 3:1 and more. */
-  --fui-switch-thumb: color-mix(in oklab, var(--foreground) 66%, var(--muted));
-
-  --info: var(--brand);
-  --fui-control-border: oklch(0.50 0 0);
-  --fui-separator: oklch(1 0 0 / 8%);
-  --fui-focus: var(--brand-ink);
-  --fui-info-ink: var(--brand-ink);
-  --fui-success-ink: oklch(0.8 0.085 168);
-  --fui-warning-ink: oklch(0.84 0.095 82);
-  --fui-danger-ink: oklch(0.76 0.115 24);
-  --fui-segment: oklch(0.22 0 0);
-  --fui-code: oklch(0.13 0 0);
-  --fui-tooltip: oklch(0.955 0 0);
-  --fui-tooltip-foreground: oklch(0.115 0 0);
-  --fui-scrim: oklch(0 0 0 / 72%);
-  --fui-highlight: inset 0 1px 0 oklch(1 0 0 / 6%);
-  --fui-shadow-xs: 0 0 0 0.5px oklch(0 0 0 / 40%), 0 1px 1px oklch(0 0 0 / 45%), 0 2px 1px -1px oklch(0 0 0 / 40%), 0 1px 3px oklch(0 0 0 / 35%);
-  --fui-shadow-sm: 0 1px 2px oklch(0 0 0 / 40%), 0 3px 8px -2px oklch(0 0 0 / 45%), 0 4px 16px -6px oklch(0 0 0 / 50%);
-  --fui-shadow-md: 0 2px 3px -2px oklch(0 0 0 / 40%), 0 3px 8px -2px oklch(0 0 0 / 55%), 0 8px 24px -6px oklch(0 0 0 / 60%);
-  --fui-shadow-lg: 0 0 0 1px oklch(1 0 0 / 4%), 0 12px 60px oklch(0 0 0 / 50%), 0 12px 32px -16px oklch(0 0 0 / 70%);
-  --fui-shadow-overlay: var(--fui-shadow-md);
-  --fui-tint-strength: 12%;
-  --fui-tint-strong: 18%;
-  --fui-tint-edge: 28%;
-
-  --fui-syntax-keyword: oklch(0.78 0.12 305);
-  --fui-syntax-string: oklch(0.8 0.12 150);
-  --fui-syntax-number: oklch(0.8 0.12 60);
-  --fui-syntax-function: oklch(0.8 0.1 245);
-  --fui-syntax-type: oklch(0.8 0.08 200);
-  --fui-syntax-tag: oklch(0.76 0.13 22);
-
-  --fui-skeleton: color-mix(in oklab, var(--foreground) 14%, var(--card));
-  --fui-skeleton-surface: color-mix(in oklab, var(--foreground) 8%, var(--card));
-  --fui-shadow-well: inset 0 3px 4px 0 oklch(0 0 0 / 34%), inset 0 -1px 1px 0 oklch(1 0 0 / 4%);
-  --fui-bevel: inset 0 1px 0 oklch(1 0 0 / 50%), inset 0 -1px 0 oklch(0 0 0 / 16%);
-  --fui-sheen: linear-gradient(to bottom, oklch(1 0 0 / 16%), oklch(1 0 0 / 0%) 55%, oklch(0 0 0 / 8%));
-  --fui-sheen-soft: linear-gradient(to bottom, oklch(1 0 0 / 4%), oklch(1 0 0 / 0%) 60%);
-  --fui-pressed: inset 0 2px 3px oklch(0 0 0 / 40%), inset 0 1px 1px oklch(0 0 0 / 30%);
-}
-
-/* data-theme="system" follows the operating system with no script, so a page served before any JavaScript runs paints the
-   right theme (L6). Kept identical to the dark block above; tests/unit/instrument.test.tsx compares them. */
-@media (prefers-color-scheme: dark) {
-  [data-theme="system"] {
-    --fui-light-1: oklch(0.76 0.12 238);
-    --fui-light-2: oklch(0.8 0.1 205);
-    --fui-light-3: oklch(0.72 0.12 305);
-
-    color-scheme: dark;
-    --background: oklch(0.115 0 0);
-    --foreground: oklch(0.955 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.955 0 0);
-    --popover: oklch(0.165 0 0);
-    --popover-foreground: oklch(0.955 0 0);
-    --primary: oklch(0.955 0 0);
-    --primary-foreground: oklch(0.115 0 0);
-    --secondary: oklch(0.165 0 0);
-    --secondary-foreground: oklch(0.955 0 0);
-    --muted: oklch(0.165 0 0);
-    --muted-foreground: oklch(0.64 0 0);
-    --accent: oklch(0.195 0 0);
-    --accent-foreground: oklch(0.955 0 0);
-    --destructive: oklch(0.56 0.15 24);
-    --destructive-foreground: oklch(0.99 0 0);
-    --border: oklch(0.24 0 0);
-    --input: oklch(0.28 0 0);
-    --ring: oklch(0.82 0.102 256);
-    --brand: oklch(0.776 0.098 258);
-    --brand-foreground: oklch(0.145 0 0);
-    --brand-ink: oklch(0.82 0.102 256);
-    --brand-soft: color-mix(in oklab, var(--brand) 16%, var(--card));
-    --success: oklch(0.7 0.09 168);
-    --warning: oklch(0.79 0.11 80);
-    --chart-1: oklch(0.74 0.11 255);
-    --chart-2: oklch(0.74 0.08 170);
-    --chart-3: oklch(0.81 0.1 82);
-    --chart-4: oklch(0.7 0.11 24);
-    --chart-5: oklch(0.7 0.1 305);
-    --chart-6: oklch(0.56 0 0);
-    --sidebar: oklch(0.10 0 0);
-    --sidebar-foreground: oklch(0.955 0 0);
-    --sidebar-primary: oklch(0.955 0 0);
-    --sidebar-primary-foreground: oklch(0.10 0 0);
-    --sidebar-accent: oklch(0.195 0 0);
-    --sidebar-accent-foreground: oklch(0.955 0 0);
-    --sidebar-border: oklch(0.22 0 0);
-    --sidebar-ring: oklch(0.813 0.094 258);
-    --fui-sidebar-active: var(--sidebar-accent);
-    --fui-switch-thumb: color-mix(in oklab, var(--foreground) 66%, var(--muted));
-
-    --info: var(--brand);
-    --fui-control-border: oklch(0.50 0 0);
-    --fui-separator: oklch(1 0 0 / 8%);
-    --fui-focus: var(--brand-ink);
-    --fui-info-ink: var(--brand-ink);
-    --fui-success-ink: oklch(0.8 0.085 168);
-    --fui-warning-ink: oklch(0.84 0.095 82);
-    --fui-danger-ink: oklch(0.76 0.115 24);
-    --fui-segment: oklch(0.22 0 0);
-    --fui-code: oklch(0.13 0 0);
-    --fui-tooltip: oklch(0.955 0 0);
-    --fui-tooltip-foreground: oklch(0.115 0 0);
-    --fui-scrim: oklch(0 0 0 / 72%);
-    --fui-highlight: inset 0 1px 0 oklch(1 0 0 / 6%);
-    --fui-shadow-xs: 0 0 0 0.5px oklch(0 0 0 / 40%), 0 1px 1px oklch(0 0 0 / 45%), 0 2px 1px -1px oklch(0 0 0 / 40%), 0 1px 3px oklch(0 0 0 / 35%);
-    --fui-shadow-sm: 0 1px 2px oklch(0 0 0 / 40%), 0 3px 8px -2px oklch(0 0 0 / 45%), 0 4px 16px -6px oklch(0 0 0 / 50%);
-    --fui-shadow-md: 0 2px 3px -2px oklch(0 0 0 / 40%), 0 3px 8px -2px oklch(0 0 0 / 55%), 0 8px 24px -6px oklch(0 0 0 / 60%);
-    --fui-shadow-lg: 0 0 0 1px oklch(1 0 0 / 4%), 0 12px 60px oklch(0 0 0 / 50%), 0 12px 32px -16px oklch(0 0 0 / 70%);
-    --fui-shadow-overlay: var(--fui-shadow-md);
-    --fui-tint-strength: 12%;
-    --fui-tint-strong: 18%;
-    --fui-tint-edge: 28%;
-
-    --fui-syntax-keyword: oklch(0.78 0.12 305);
-    --fui-syntax-string: oklch(0.8 0.12 150);
-    --fui-syntax-number: oklch(0.8 0.12 60);
-    --fui-syntax-function: oklch(0.8 0.1 245);
-    --fui-syntax-type: oklch(0.8 0.08 200);
-    --fui-syntax-tag: oklch(0.76 0.13 22);
-
-    --fui-skeleton: color-mix(in oklab, var(--foreground) 14%, var(--card));
-    --fui-skeleton-surface: color-mix(in oklab, var(--foreground) 8%, var(--card));
-    --fui-shadow-well: inset 0 3px 4px 0 oklch(0 0 0 / 34%), inset 0 -1px 1px 0 oklch(1 0 0 / 4%);
-    --fui-bevel: inset 0 1px 0 oklch(1 0 0 / 50%), inset 0 -1px 0 oklch(0 0 0 / 16%);
-    --fui-sheen: linear-gradient(to bottom, oklch(1 0 0 / 16%), oklch(1 0 0 / 0%) 55%, oklch(0 0 0 / 8%));
-    --fui-sheen-soft: linear-gradient(to bottom, oklch(1 0 0 / 4%), oklch(1 0 0 / 0%) 60%);
-    --fui-pressed: inset 0 2px 3px oklch(0 0 0 / 40%), inset 0 1px 1px oklch(0 0 0 / 30%);
+/* A reader who asks for more contrast gets the 3:1 edge on every field and a line that is easy to see. */
+@media (prefers-contrast: more) {
+  :root,
+  :host,
+  .light,
+  .dark,
+  [data-theme] {
+    --border: light-dark(oklch(0 0 0 / 32%), oklch(1 0 0 / 30%));
+    --fui-separator: var(--border);
+    --fui-control-border: var(--fui-control-border-strong);
   }
-}
-
-/* 0.11 derived surfaces. Declared on every theme scope, so a nested theme island (the image viewer and the video player carry
-   the dark tokens) computes them from its own card and ink instead of inheriting the page's.
-   - inset: a band inside a plate (a table head, a code bar, a segmented track);
-   - hover: the fill under a pointer;
-   - separator: the soft line between rows of one plate (the plate's own edge stays --border);
-   - overlay (0.12): the surface, edge, shadow and backdrop-filter of everything that floats (menus, popovers, hover cards, the
-     lists of selects and comboboxes, the command palette, the navigation menu, chart tips). Dialogs and sheets read
-     --fui-dialog-surface, -border, -shadow and -filter, toasts --fui-toast-surface, -border, -shadow and -filter, and the chart
-     tip --fui-chart-tip-shadow: none of those is declared, each falls back to the overlay token or to its own shadow. */
-:root,
-.light,
-[data-theme="light"],
-.dark,
-[data-theme="dark"],
-[data-theme="system"] {
-  --fui-surface-inset: color-mix(in oklab, var(--foreground) 3.5%, var(--card));
-  --fui-surface-hover: color-mix(in oklab, var(--foreground) 4.5%, var(--card));
-  --fui-overlay-surface: var(--popover);
-  --fui-overlay-border: var(--border);
-  --fui-overlay-shadow: var(--fui-shadow-md), var(--fui-highlight);
-  --fui-overlay-filter: none;
 }
 
 [data-density="compact"] {
@@ -424,6 +294,7 @@
 
 @media (max-width: 767px), (pointer: coarse) {
   :root,
+  :host,
   [data-density] {
     --fui-control-height: 2.75rem;
     --fui-control-height-sm: 2.75rem;
@@ -434,15 +305,18 @@
 }
 
 @media (max-width: 767px) {
-  :root {
+  :root,
+  :host {
     --fui-page-padding: 1rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root,
+  :host {
     --fui-duration-fast: 0ms;
     --fui-duration: 0ms;
     --fui-duration-slow: 0ms;
+    --fui-duration-spring: 0ms;
   }
 }

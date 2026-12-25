@@ -365,7 +365,7 @@ test("the read-aloud key is not drawn before it can read, and then says what it 
     <ReadAloudAction speech={{ speaking: true, loading: true, currentId: null, speak: async () => {}, stop: () => {} }} text="Hola" />,
   );
   assert.equal(attribute(loading, "aria-label"), "Stop reading");
-  assert.match(loading, /class="fui-pixel-spinner fui-spinner"/);
+  assert.match(loading, /data-slot="spinner" class="fui-spinner" aria-hidden="true"/);
   assert.doesNotMatch(loading, /<path d="M16 9a5/, "the speaker gives way to the spinner while the first piece loads");
 });
 

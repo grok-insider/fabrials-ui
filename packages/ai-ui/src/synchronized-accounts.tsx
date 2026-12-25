@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { Card, CardContent, CardHeader, Table, useLocale } from "@fabrials/ui";
+import { Card, CardContent, CardHeader, Table, useLocale, numberFormat } from "@fabrials/ui";
 import { ProviderCard, useClock } from "./providers";
 import type { SynchronizedAccount } from "./contracts";
 import {
@@ -17,7 +17,7 @@ const level = (value: AccountsHeadingLevel): AccountsHeadingLevel =>
   Math.min(6, value + 1) as AccountsHeadingLevel;
 
 const amount = (value: number, locale: Intl.LocalesArgument) =>
-  new Intl.NumberFormat(locale, {
+  numberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);

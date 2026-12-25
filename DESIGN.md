@@ -1,49 +1,51 @@
 # Fabrials design system
 
-Fabrials UI 0.13 is the shared interface of the Fabrials products and the registry at ui.fabrials.com. Share visual roles, interaction and accessibility; choose the composition for the job. Code is the source of truth for values (`packages/ui/src/tokens.css`). Explicit product decisions in a product’s `DESIGN.md` win.
+Fabrials UI 0.14 is the shared interface of the Fabrials products and the registry at ui.fabrials.com. Share visual roles, interaction and accessibility; choose the composition for the job. Code is the source of truth for values (`packages/ui/src/tokens.css`). Explicit product decisions in a product’s `DESIGN.md` win.
 
 ## Principles
 
-1. **One interaction colour.** Stormlight blue marks what you can act on and where you are: focus, links, checked controls and the active navigation item. The data palette and the working light have their own roles.
-2. **Feedback has a cause.** Use the working light only during real work. Decorative artwork is optional and never substitutes for the product.
-3. **Group without boxes.** Use space first. Use a single `--fui-separator` hairline to separate peers, or a tonal surface to group a region. Never nest panels just to fill space.
-4. **Say what happened.** A stale value is not a fresh one; a configured connection is not a reachable one. Errors say what went wrong and what to do; empty states invite the next action.
-5. **Accessible by default.** Every control has a name, a visible focus and a keyboard path. Colour always travels with text or a symbol.
-6. **Small pieces, owned by the host.** Shared components present; products own routing, requests, authentication and storage. Compose small components instead of adding a universal one with dozens of flags.
-7. **Lead with the subject.** A user should recognise what this page is for before reading the brand. Start with the piece of work they came to see or change.
-8. **Synthetic data in public.** Stories, docs and previews never show real mail, credentials or account records.
+1. **One interaction colour.** Stormlight blue marks what you can act on and where the keyboard is: focus, links, checked controls. The data palette and the working light have their own roles.
+2. **Light has a cause.** The one light in the system is the filament: warm, on the thing that is working, and out when the work ends. At rest nothing moves and nothing is drawn.
+3. **Group by space, then by tone.** Space comes first. A plate groups a region by being one step away from the page; one hairline separates peers. Never nest panels to fill space.
+4. **One sign per state.** The current row has a fill. The pressed key has a deeper one. Not a fill, a bar, a heavier weight and a shadow at once.
+5. **Say what happened.** A stale value is not a fresh one; a configured connection is not a reachable one. Errors say what went wrong and what to do; empty states invite the next action.
+6. **Accessible by default.** Every control has a name, a visible focus and a keyboard path. Colour always travels with text or a symbol.
+7. **Small pieces, owned by the host.** Shared components present; products own routing, requests, authentication and storage. One piece does one job: when two pieces look alike, one of them goes.
+8. **Lead with the subject.** A person should recognise what this page is for before reading the brand. Start with the piece of work they came to see or change.
+9. **Synthetic data in public.** Stories, docs and previews never show real mail, credentials or account records.
 
 ## Colour
 
-Carbon and paper are neutral surfaces. The values below are approximate sRGB renderings of the web tokens, rounded to the nearest byte. Use the tokens, not the hex samples. Inspect a real foreground/background pair, including its selected and hover states.
+Carbon and paper are neutral. The samples are the web tokens rounded to the nearest byte: use the tokens, not the samples, and look at the real pair of ink and surface, selected and hovered too.
 
 | Role | Token | Light | Dark |
 | --- | --- | --- | --- |
-| Page | `--background` | Crisp paper `#fbfbfb` | Carbon obsidian `#050505` |
-| Sidebar | `--sidebar` | `#f7f7f7` | `#030303` |
-| Surface (borderless plates, panels) | `--card` | `#ffffff` | `#0a0a0a` |
-| Overlay (menus, dialogs) | `--popover` | `#ffffff` | `#0e0e0e` |
-| Sunken (code, wells) | `--muted`, `--fui-code` | `#eeeeee`, `#f2f2f2` | `#0e0e0e`, `#070707` |
-| Hover | `--accent` | `#e9e9e9` | `#151515` |
-| Hairline (overlays, inputs) | `--border` | `#dbdbdb` | `#1f1f1f` (`oklch(0.24 0 0)`) |
-| Control boundary | `--fui-control-border` | `#868686` | `#636363` |
-| Thumb of an off switch | `--fui-switch-thumb` | the surface | ink at 66 % on the sunken track, so the state reads at about 6:1 |
-| Architectural hairline (rows, flush grids, splits) | `--fui-separator` | `oklch(0 0 0 / 9%)` | `oklch(1 0 0 / 8%)` |
-| Inset band (a table head, a well) | `--fui-surface-inset` | ink at 3.5 % on the surface | the same |
-| Hover fill | `--fui-surface-hover` | ink at 4.5 % on the surface | the same |
-| Marks and guides | `--fui-mark`, `--fui-guide` | ink at half, hairline at 75 % | the same |
-| Ink | `--foreground`, `--primary` | `#090909` | Crisp bone `#f0f0f0` |
-| Secondary ink | `--muted-foreground` | `#585858` | `#8c8c8c` |
-| Stormlight ink (text, focus) | `--brand-ink`, `--ring` | `#2359b3` | `#98c7ff` |
-| Stormlight fill | `--brand` | `#2963c4` | `#8fb8f5` |
+| Page | `--background` | `#fbfbfb` | `#050505` |
+| Plate, sidebar | `--card`, `--sidebar` | `#f4f4f4` | `#111111`, `#0a0a0a` |
+| Field: what a person fills in | `--fui-field` | `#ffffff` | `#0a0a0a` |
+| What floats | `--popover` | `#ffffff` | `#181818` |
+| Fill of a control, under a pointer, held | `--fui-fill`, `-hover`, `-press` | ink at 6, 10 and 15 % | ink at 9, 14 and 20 % |
+| The chosen part of a track | `--fui-segment` | `#ffffff` | `#333333` |
+| A solid neutral surface | `--accent`, `--muted`, `--secondary` | `#e8e8e8` | `#202020` |
+| Band inside a plate (a table head, a code bar) | `--fui-surface-inset` | ink at 3.5 % on the plate | the same |
+| Hairline between peers | `--fui-separator` | black at 9 % | white at 8 % |
+| Edge of what floats | `--border` | black at 12 % | white at 10 % |
+| Edge of a field or an outline button | `--fui-control-border` | black at 20 % | white at 16 % |
+| Edge that has to carry the control | `--fui-control-border-strong` | `#808080` | `#6c6c6c` |
+| Ink | `--foreground`, `--primary` | `#090909` | `#f0f0f0` |
+| Secondary ink | `--muted-foreground` | `#585858` | `#989898` |
+| Stormlight, as ink and as a fill | `--brand-ink`, `--brand` | `#2359b3`, `#2963c4` | `#98c7ff`, `#8fb8f5` |
+| Filament, as light and as ink | `--fui-light-1` to `-3`, `--fui-light-ink` | ember `#9b4805` | amber `#f0b871` to white heat |
 
-- **Primary actions are ink**: ink on paper in light mode, paper on ink in dark. Stormlight fills a button only when one action must stand out (`variant="accent"`).
-- **Colour follows meaning.** There is no percentage quota. Leave unused roles out. A warning-heavy incident list is allowed; do not turn healthy records blue or add a chart for visual balance.
-- Use `--fui-success-ink`, `--fui-warning-ink` and `--fui-danger-ink` for status text with a word or icon. `--success`, `--warning` and `--destructive` are fills. `--chart-1` through `--chart-6` distinguish series; keep the labels.
-- A state may use a tint. `--fui-tint-strength` (8% light, 12% dark), `--fui-tint-strong` (13%, 18%) and `--fui-tint-edge` (22%, 28%) are available for emphasis. Check the final ink against the composite.
-- `--fui-light-1` to `-3` (blue, cyan, violet) belong to work in progress: `WorkingLight`, `ShimmerText tone="light"` and agent indicators. They do not identify products.
-- **Other people's marks are theirs.** An AI provider's mark (`ProviderIcon`) and a programming language's logo (`LanguageIcon`, at the start of a code bar) are third-party marks, drawn small beside their name: they say whose or which and never decorate. A language's logo keeps its owner's colour; a logo too dark for the dark theme takes the text's ink there.
-- Contrast is checked on the real surfaces: body and control text meet WCAG AA in both themes.
+- **A colour is written once**, `light-dark(light, dark)`, in `tokens.css`. A theme scope inside a page (`class="dark"` on a viewer) changes the scheme and every token follows.
+- **Primary actions are ink**: ink on paper in light mode, paper on ink in dark. Stormlight fills a button only when one action must stand out (`variant="accent"`). Red fills a button only where the next click destroys something; the button that opens the question is an outline.
+- **Colour follows meaning.** There is no percentage quota. Leave unused roles out. Do not turn healthy records blue or add a chart for visual balance.
+- `--fui-success-ink`, `--fui-warning-ink` and `--fui-danger-ink` are for status words with an icon or a marker; `--success`, `--warning` and `--destructive` are fills. `--chart-1` to `-6` tell series apart and none of them reads as a state; keep the labels.
+- A tint is a tone at `--fui-tint-strength` (10 %), a tag at `--fui-tint-strong` (16 %), its edge at `--fui-tint-edge` (28 %), the same in both themes.
+- **Filament is not Stormlight and not a warning.** Blue says "you can act here", the warning tone says "look at this", the filament says "this is working now". It belongs to `WorkingLight`, `ShimmerText tone="light"`, the caret of an answer and a live signal, never to a brand or a decoration.
+- **The edge of a field is quiet** (about 1.5 to 1 against the plate) because the field is also a different tone, has a label and answers the pointer with the strong edge. A check box, a radio and a switch have nothing but their edge, so theirs is always the strong one (above 3 to 1), and so is every field when the reader asks for more contrast (`prefers-contrast: more`).
+- **Other people's marks are theirs.** A provider's mark (`ProviderIcon`) and a language's logo (`LanguageIcon`) are third-party marks, drawn small beside their name. A language's logo keeps its owner's colour; one too dark for the dark theme takes the text's ink there.
+- Body and control text meet WCAG AA on every surface in both themes.
 
 ### Product identity
 
@@ -55,136 +57,116 @@ The IBM Plex superfamily, served locally by `fonts.css` in Latin, Latin Extended
 
 | Role | Face | Use |
 | --- | --- | --- |
-| Display | Plex Sans Condensed 600 (`--fui-font-display`) | Hero headlines (40 to 96 px, line height 0.94 to 0.98), page titles (32 px in apps, `--fui-text-page`; 36 px, 44 px from 1800 px, for documentation articles), marketing section titles (28 to 30 px), figures (40 px, `--fui-text-figure`), the wordmark |
-| Interface | Plex Sans | Body and controls 14 px, metadata 12 px, subsections 16 px |
-| Label (readings) | Plex Mono 11 px (`--fui-font-label`, `--fui-text-label`) | Short technical readings, units, identifiers, axes and numeric columns. Use ordinary interface text for prose, form labels and navigation. Do not add a label above a title for texture. |
-| Code | Plex Mono | Code, commands and keys |
+| Display | Plex Sans Condensed 600 (`--fui-font-display`) | Hero headlines (40 to 96 px, line height 0.94 to 0.98), page titles (32 px in apps, `--fui-text-page`), marketing section titles (28 to 30 px), figures (40 px, `--fui-text-figure`), the wordmark |
+| Interface | Plex Sans 14 px | Body and controls; 13 px in small controls (`--fui-text-control`), 12 px for metadata, 16 px for subsections |
+| Label | Plex Sans 12 px (`--fui-font-label`, `--fui-text-label`) | Table heads, tags, counts, axes, legends, keys, the caption of a figure |
+| Code | Plex Mono 13 px | Code, commands, addresses, identifiers, API keys, file paths, one-time codes |
 | Editorial | Plex Serif | Quotations only |
 
-Numbers use tabular figures. Headings wrap with `text-wrap: balance`. Copy is sentence case; no tracked uppercase eyebrows, no single word in a headline set in another colour, no arrows appended to link or button text. Arrows that show a direction (a pager's Previous and Next, a disclosure) are fine. Do not lower the contrast of essential text to make hierarchy.
+**Mono means "copy this exactly".** Dates, amounts, percentages, durations and columns of numbers are Plex Sans, whose figures are tabular already. A word in mono for texture is the mark of a generated page.
+
+Headings wrap with `text-wrap: balance`. Copy is sentence case; no tracked uppercase eyebrows, no single word in a headline set in another colour, no arrows appended to link or button text. Arrows that show a direction (a pager's Previous and Next, a disclosure) are fine. Do not lower the contrast of essential text to make hierarchy, and do not make a word heavier to say it is selected.
 
 ## Space, density and shape
 
 - Spacing follows a 4 px grid (`--fui-space-*`).
-- Controls are 40 px (`--fui-control-height`); small 32, extra small 28, large 44. `data-density="compact"` tightens controls to 32 px and collection rows, as a composition choice, not a stored preference. Narrow screens and coarse pointers keep 44 px targets.
-- **Geometry.** Keys and badges 2 px (`--fui-radius-xs`); chips and plates 4 px (`--fui-radius-sm`, `--fui-radius-plate`); controls and menus 6 px (`--fui-radius-md`, `--fui-radius-lg`); dialogs and sheets 8 px (`--fui-radius-2xl`). Avatars, switches and meter tracks can be round.
-- **Plates.** A `Card` is a tonal group (`--card` over `--background`), with no perimeter border or resting shadow. An interactive card changes fill on hover. Use flush hairline grids for parallel specimens, a single divider for a split, or plain space for unrelated sections. In forced colors structural plates regain a `CanvasText` edge.
-- **Tags.** `Badge` is for a short fact or status. Its marker is a small square with 1 px corners. A passive soft status with a marker sits directly on the surface. The outline variant has an edge; the solid variant draws attention. Sizes: 18, 20 and 24 px. A link or button deepens its tint on hover and keeps the tint and an edge when current or pressed.
-- Enclosed edges belong on controls that need a boundary, floating overlays, explicit outlines, focus rings and forced-colour equivalents. Avoid resting shadows on structural surfaces.
+- **Three heights.** Controls are 40 px (`--fui-control-height`), small 32, large 44, and every field takes the same `size`, so a row of a select, an input and a button lines up. `xs` (28) is for a key inside another control. `data-density="compact"` tightens them to 32, 28 and 44 as a composition choice, not a stored preference. Narrow screens and coarse pointers keep 44 px targets.
+- **Corners.** Keys and tags 2 px (`--fui-radius-xs`); chips and plates 4 px (`--fui-radius-sm`, `--fui-radius-plate`); controls and menus 6 px (`--fui-radius-md`); dialogs and sheets 8 px (`--fui-radius-2xl`). Round by nature: avatars, switches, the tracks of progress and sliders, and the live pill.
+- **Plates.** A `Card` is a tonal group, with no perimeter border and no shadow. An interactive card changes fill on hover. Use a hairline grid for parallel specimens, one divider for a split, plain space for unrelated sections.
+- **Tags.** `Badge` is a short fact. A state with a marker is a `StatusDot`: a small square beside the word, straight on the surface.
+- **Things on a row share a line.** Text aligns on its baseline, icons centre on the cap height of their first line, and the end column of a list is one column.
 
-## Material
+## Surface and finish
 
-Components are not flat: they read as physical parts of an instrument. Depth comes only from a few shared recipes in `tokens.css` (adapted from Radix Themes, MIT):
+The finish is flat. A surface is one tone, an edge is one line, and depth is the step between two tones. Nothing on a page carries a gradient, a bevel, a gloss, an inner shadow or a shadow at rest: those are what a generated interface looks like, and they fight the content.
 
-| Recipe | Token | On |
-| --- | --- | --- |
-| Elevation | `--fui-shadow-xs` (raised controls and active segments), `-sm` (compact floating pills), `-md` (menus, popovers, toasts), `-lg` (dialogs, sheets) | Layered: a contact shadow, a short drop and a long soft one, darker in the dark theme. Structural plates (`Card`, `Stat`, `StatGroup`, `Table`, `CodePanel`) stay borderless and unshadowed at rest |
-| Key | `--fui-bevel` and `--fui-sheen` | Solid fills: primary and accent buttons, ticked checks and radios, a switch that is on. A light top edge, a dark bottom edge, a 10 to 16 % tonal sheen |
-| Raised plate | `--fui-shadow-xs` and `--fui-highlight`, `--fui-sheen-soft` | Outline and destructive buttons, the chosen segment, a switch thumb, keycaps, the current row of a sidebar or a vertical tab rail (on `--fui-sidebar-active`) |
-| Well | `--fui-shadow-well` | Fields, selects, unticked checks, a switch track, a segmented group: a soft inner shadow from the top |
-| Pressed | `--fui-pressed` | A key while held: the bevel becomes an inner shadow and the key goes down 1 px |
-| Focus | `--fui-focus-halo` | A field in focus: a Stormlight edge and a 3 px halo at 22 % |
+| Piece | How it stands out |
+| --- | --- |
+| Plate | One tone from the page |
+| Field | A well: lighter than the plate in light, darker in dark, and a quiet edge |
+| Button | Ink (primary), a neutral fill (secondary), an edge (outline), nothing until the pointer comes (ghost) |
+| Chosen segment, current row | A fill |
+| Menu, popover, toast, tooltip | The last tone, `--border`, and `--fui-shadow-md` |
+| Dialog, sheet | The same with `--fui-shadow-lg` and a veil |
+| Focus | A 2 px Stormlight outline; a field takes a Stormlight edge and its halo |
 
-- These tokens are the only gradients and the only shadows in the system, with one exception: the working light (`WorkingLight`, `ShimmerText tone="light"`), which exists only while something works. No other glow, no coloured shadow, no gradient as decoration or text, no glass blur.
-- Forced colors drop every sheen and shadow; states keep their system-colour forms.
+- Two shadows exist, both for what floats. No glow, no coloured shadow, no glass, no gradient as decoration or text. The working light is the only exception, and it exists only while something works.
+- A press darkens or lightens the fill one step, at once, and settles in 150 ms.
+- What is off keeps its place and loses its ink: a solid button steps back to the neutral fill.
+- Forced colours drop every fill and shadow; states keep a system-colour form.
 - Tables scroll inside their labelled region; the page never scrolls sideways.
 
-## Instrument details
+## Figures and technical drawings
 
-These are optional tools. Start without them. A caption adds a source, time range or finding the title does not already say; a scale needs a meaningful maximum. Registration marks and guides are for an explicit art direction, not a way to fill an empty column.
+These are optional. A caption adds a source, a time range or a finding the title does not say. A scale needs a meaningful maximum.
 
 | Piece | Where | Rules |
 | --- | --- | --- |
-| `CornerMarks` | A figure explicitly styled as a technical drawing | A 9 px cross on each corner in `--fui-mark`, like registration marks around a print. Never on product screens, at most two per page |
-| `GridGuides` | An illustration of the underlying grid | The 12-column grid as dashed guides in `--fui-guide`, aligned to `--fui-page-padding`. Off under 768 px, in forced colors and in print. Text and controls sit above them |
-| `CardCaption` | The last row of a plate that shows a figure or a chart | What the figure shows on the start side ("Last 14 days, local time."), a reading on the end side ("Peak 244 on Nov 4"). "Fig. 1." numbering only where a page shows several figures |
-| `Meter variant="ruler"` and `Stat meter` | Under a figure that is a share or a level (unread of total, quota, disk) | Ticks every unit, taller every 5 and 10; inked up to the value; one Stormlight mark at the value; warning and danger tones colour the mark |
-| The label voice | Technical readings | Plex Mono 11 px for short values; avoid turning prose into metadata |
+| `CardCaption` | The last row of a plate that shows a figure or a chart | What the figure shows on the start side, a reading on the end side |
+| `Meter variant="ruler"`, `Stat meter` | Under a figure that is a share or a level | Ticks every unit, taller every 5 and 10; inked up to the value, one Stormlight mark at the value |
+| `CornerMarks`, `GridGuides` | A figure drawn as a technical drawing, on a public page | At most once per page; never on product screens |
 
 ## Optional illustration and data patterns
 
-The 8×8 Bayer engine (`@fabrials/ui/dither`) paints a canvas from a short colour ramp. Use it for an explicit illustration request or a data encoding, not as the default background of a header, sign-in or empty state.
-
-Prefer no decorative canvas. If one is justified, use one static treatment without stacking guides, corner marks and a reveal.
-
-| Piece | Where | Rules |
-| --- | --- | --- |
-| `DitherScene` | Optional illustration | Absolute inside a positioned parent. Keep text on solid ground. Static by default |
-| `DitherBand` | Optional narrow illustration | At most one per view |
+The 8×8 Bayer engine (`@fabrials/ui/dither`) paints a canvas from a short colour ramp. Use it for an explicit illustration request or a data encoding, not as the default background of a header, sign-in or empty state. One static treatment, without stacking guides, corner marks and a reveal.
 
 - The ramp's first stop is `"background"`: `DitherCanvas` reads it from `--fui-dither-bg` (set it to `var(--card)` when the canvas sits on a card), else `--background`.
 - `STORM_RAMP`, `stormField` and `stormBandField` are available presets. A product can provide a field or image of its own.
-- A canvas paints once and repaints only on resize, theme change or new data. It never loops.
-- Dots are 2 to 4 CSS pixels. Dithering stays off controls and body text.
-- **Data patterns.** `SeriesChart` uses solid series by default. Choose `texture="dither"` when a chart needs distinct patterns in greyscale or print. Use a legend and a descriptive caption in either case. An explicit series `color` stays solid.
+- A canvas paints once and repaints only on resize, theme change or new data. It never loops. Dots are 2 to 4 CSS pixels.
+- **Data patterns.** `SeriesChart` uses solid series by default. Choose `texture="dither"` when a chart needs distinct patterns in greyscale or print, with a legend and a caption either way.
 
 ## Motion
 
-Motion answers what a person did, what the data did or what an agent is doing, like an instrument responding to its controls: opening, expanding, choosing, confirming, a value arriving, work in progress. Durations are 100, 150 and 240 ms (`--fui-duration-fast`, `--fui-duration`, `--fui-duration-slow`). The curves, each with a job: `--fui-ease` for a state changing in place (a tint, a border, a fill), `--fui-ease-out` for what arrives, `--fui-ease-exit` for what leaves (the same quick-out curve in less time, so a thing starts leaving in the frame it is asked to), and `--fui-ease-spring`, a small overshoot, for what a hand moves (a tile landing, a picture let go).
+Motion answers a person, data or work in progress. It shows what changed and gets out of the way; a screen at rest is still, and costs nothing.
 
-Reduced motion is less motion, not none. The three lengths are 0 there and every state shows at once, with one thing kept: what comes over the page (a menu, a popover, a tooltip, a dialog, a sheet and the veil behind it) still fades, 150 ms in and 100 out (`--fui-duration-fade`, `--fui-duration-fade-exit`), and nothing travels, grows or slides.
+**The set.** Three lengths: 100 ms for a colour and for anything that leaves (`--fui-duration-fast`), 150 ms for what fades in (`--fui-duration`), 240 ms for what changes place or size (`--fui-duration-slow`). Two curves: `--fui-ease` for a change of colour, place or size, `--fui-ease-out` for what arrives or leaves. A size that follows live data (the width of a transcript) uses `--fui-ease-spring` in `--fui-duration-spring`, a spring that never overshoots. What repeats while something works shares one beat, `--fui-duration-loop` (1.6 s); the working light takes two.
 
-How often a thing is seen decides whether it moves at all:
+**The rules.**
 
-| How often | What it gets | Examples |
+1. One thing moves per cause. A line at work shows a mark, or words that breathe, or the light, never two.
+2. What repeats moves only `opacity`, `translate`, `rotate` or `scale`, so the compositor does it and the page stays idle. Never a background position, a mask, a filter or a registered property.
+3. It stops when the cause stops, and while it is off screen.
+4. What a key does is there at once: a menu opened with Enter, the row the arrow keys are on, the sidebar folded with a shortcut, the second tooltip of a toolbar.
+5. Nothing blurs, lifts, glows or overshoots.
+6. What arrives together is done inside 300 ms, the last item included, and leaving is faster than arriving.
+7. What has not changed does not animate again: a word already on screen, a box that loads checked, a number present at first render, a cached image.
+8. What a finger holds follows it exactly, with no transition until it is let go.
+9. Reduced motion keeps one thing, the fade of what comes over the page (150 ms in, 100 out). Everything else is there at once, and work in progress holds a still sign.
+
+**The vocabulary.** Each movement has one cause.
+
+| Cause | What moves | Where |
 | --- | --- | --- |
-| A hundred times a day, or by a key | Nothing | A menu opened with Enter, the row the arrow keys are on, a key of the on-screen keyboard, folding the sidebar with Ctrl+B, the second tooltip of a toolbar |
-| Tens of times a day | 100 to 150 ms | A tooltip (100), a menu, a select or a popover under the pointer (150), the command palette (a fade of 100 ms, with no travel) |
-| Now and then | 240 ms | A dialog, a sheet, an accordion |
-| An illustration explicitly requested in the brief | May take longer | An opt-in reveal, once |
+| Something works | The filament turns along the edge of the one thing that works, or the words that name the work breathe | `WorkingLight`, `ShimmerText`, an agent's steps |
+| The work failed | The light gutters once and goes out; the words say why | `WorkingLight state="failed"` |
+| Waiting, with nothing to say yet | A light goes round a ring of eight cells | `Spinner`, `Button loading` |
+| The total is not known | A band crosses the track, or turns round the ring | `Progress` without a value |
+| An amount changes | The fill moves to the new amount; a ruler inks its ticks | `Progress`, `Meter` |
+| A voice is heard | Five bars follow the level, up in 45 ms and down in 160 | `SignalMeter`, `VoiceInputButton`, `RecorderPanel`, `LivePill` |
+| Words arrive while someone speaks | The room opens first, then the new word fades in; a word already there never moves | `LiveText` |
+| An answer is written | A caret in the filament ends the text and blinks only while the stream waits | `ChatMessage streaming` |
+| Something is live | Its marker breathes | `StatusDot pulse` |
+| A number changes | Its digits roll | `NumberTicker` |
+| A choice in a group | The plate slides to the chosen item | `ToggleGroup`, `Tabs`, `ThemeSwitcher` |
+| A check | The tick is drawn | `Checkbox` |
+| A press | The fill takes one step, at once | Buttons, rows, toggles |
+| Something arrives after the view is shown | It rises 4 px and fades in; a list staggers by 30 ms up to the eighth | `.fui-rise` with `--fui-stagger` |
+| Something comes over the page | It fades and comes 4 px from its trigger's side (a dialog grows from 98 %) in 150 ms, and leaves in 100 | Menus, popovers, tooltips, dialogs, sheets, drawers, toasts |
+| A panel opens in the page | Its height grows in 240 ms and its content fades in | `Accordion`, `Collapsible`, `Disclosure` |
+| An image loads after mount | A 100 ms fade in place | `Image`, `data-fui-reveal="in"` |
+| A finger drags | The thing follows the finger, then settles or leaves | `ImageViewer`, `Drawer` |
+| An answer grows | The log follows it one placement per frame, and lets go the moment the reader scrolls or selects | `Conversation` |
 
-A group that arrives together is done inside 300 ms, the last of its items included. What a finger holds follows it exactly, with no transition until it is let go.
-
-The vocabulary ("instrument with life", since 0.11; the rows 0.12 adds are at the end), each tied to one cause:
-
-| Cause | Motion | Where |
-| --- | --- | --- |
-| A choice in a single-choice group | The plate slides to the new item, its leading edge first and the trailing one 40 ms behind, and settles; a chosen theme's icon turns into place | `ToggleGroup`, `ThemeSwitcher`, segmented `Tabs`; the `Tabs` underline slides in 100 ms |
-| A filter cleared | The chip fades and shrinks a little before it goes; focus moves to the next chip | `FilterChip` |
-| Something is live | The dot ripples outward while it lasts, and stops with it | `StatusDot pulse`, `Badge dot pulse` |
-| A press | The key goes down 1 px while held | `Button` |
-| A check | The tick is drawn, when it is checked: a box that loads checked is at rest | `Checkbox` |
-| A level changes | The ruler inks its ticks in order and its mark travels | `Meter variant="ruler"`, `Stat meter` |
-| A task advances | The fill eases to the new amount; segments ink in order; a ring closes | `Progress` (`steps`, `variant="ring"`) |
-| Work whose total is not known yet | The working light crosses the track, or turns round the ring; a dashed line or ring holds still under reduced motion | `Progress` without a value |
-| A number changes | The digits roll like an odometer, in 240 ms. A number that is there at first render does not count up to itself (`rollIn` is the exception, for a page's one moment) | `NumberTicker` |
-| A reading changes | The characters cycle for 240 ms and settle left to right | `Readout` |
-| Something arrives after the view is shown | It rises 4 px out of a slight blur; a list staggers its items by 30 ms (`--fui-stagger-step`), up to the eighth, so the last one starts 240 ms in | `.fui-rise` with `--fui-stagger`; an agent's steps, search results, attachment tiles |
-| An image loads after mount | A 100 ms fade in place. Cached images appear immediately | `Image`, `FileThumb`, `GenerationFrame`, `data-fui-reveal="in"` |
-| Busy | A ring of square cells lights in turn; dots, bars, a grid or a line of cells where a ring would not fit | `Spinner` (`variant`), `Button loading`, `StatePanel` loading, loading toasts |
-| An agent works | The working light turns along the edge of what it works on, a band of light crosses its label, its indicator ripples, and the time it has taken counts up | `WorkingLight`, `ShimmerText tone="light"`, the agent pieces of `@fabrials/ai-ui` |
-| Each kind of work | Its mark moves its own way, so the states read apart without colour: thinking stays in place, searching sweeps sideways, reading runs down the lines, writing fills in reading order, a tool runs round, rendering resolves from the top, an upload fills up. When the work ends the mark holds a tick or a cross and the light goes out | `AgentThinking activity`, `TaskList`, `AgentMark` |
-| The words of the work change | The new words scramble into place in 320 ms, left to right, in their own letters; never on first paint, never looping | `ScrambleText`, `useScramble`, `AgentThinking`, `ActivityDisclosure` |
-| Reading, indexing | The light steps along the words a letter at a time, like a cursor reading | `ShimmerText variant="letters"` |
-| A search runs | A head of the working light hops across a strip of cells; each source found rises in as a tile and the count settles | `Progress variant="scan"`, `SourceTally` |
-| An answer arrives | A block caret of the working light ends the text; it blinks only while the stream waits | `ChatMessage streaming` |
-| A picture or a page is made | Show status and progress on a plain surface. Picture effects are opt-in. A document writes its rows from the top | `GenerationFrame` (`effect`, `kind`) |
-| Opening and closing | Overlays fade, scale and slide 4 px from their trigger's side (menus and popovers in 150 ms, tooltips in 100) and leave faster (100 ms); one opened by a key, and the tooltip after the first of a row, are there at once (`data-instant`); dialogs grow from 96 % and their veil leaves with them; the command palette only fades; an accordion's body rises out of a slight blur as its panel grows | Menus, popovers, tooltips, dialogs, sheets, accordions |
-| A pointer over a card that is a link | The surface changes tone | `Card` with `interactive` |
-| Holding a switch | The thumb stretches while held and slides across | `Switch` |
-| A tick | The check or dot pops in from 60 % when it is chosen, not when the page loads | `Checkbox`, `Radio` |
-| An answer arrives in a chat | The log follows it: one placement in view per frame, never a smooth scroll per token, and it lets go the moment the reader scrolls or selects; under reduced motion every placement of ours is instant | `Conversation`, `ConversationContent` |
-| The reader is away from the last message | The way back fades in and rises 4 px in 150 ms, with the count of what arrived; it leaves faster than it came | `ConversationScrollButton` |
-| An answer is revealed | The revealed side rises 4 px out of a slight blur; a follow-up chip that arrives later does the same | `RevealCard`, `SuggestionChips` |
-| A finger drags a picture down | The picture and the stage follow the finger, and on letting go it springs back into place or closes (past 96 px, or flicked at 0.3 px/ms from 24 px); a mouse drag does nothing | `ImageViewer` `dragToClose`, `data-settling` on `--fui-ease-spring` |
-| A voice is recorded | The level bar follows it at 100 ms, linear, so it reads as a level and not as a jitter | `RecorderPanel` level meter |
-| A notice appears after the first paint | It brings itself into view smoothly, keeping a sticky header and an `ActionBar` clear; instantly under reduced motion | `Alert revealOnMount` |
-
-- Continuous motion is reserved for genuine loading indicators, an agent at work, a `Progress` whose total is not known yet, and a `StatusDot` or `Badge` dot with `pulse` while something is live or in progress. Each stops when the work does.
-- The default is no entrance sequence. `DitherScene` accepts an explicit `reveal` duration in milliseconds; use at most one reveal per page, skipped under reduced motion.
-- A `TimelineItem` marked `fresh` highlights once when a live item arrives.
-- `MoonPhase` and `Starfield` are exceptions for a product that explicitly requests a night sky on sign-in or landing. They stop under reduced motion.
-- Nothing moves on its own and nothing reacts to scroll. Arrivals rise only when they arrive after the view is shown: the first paint of a screen people revisit all day, a cached image and a value present at first render show at once, with no cascade.
-- Effects from animation libraries (React Bits and the like) are ideas, not code: their licences rarely allow redistribution in a library, and their defaults (perpetual motion, glow, stagger on load) break these rules.
+There is no entrance sequence. Nothing reacts to scroll. Effects from animation libraries are ideas, not code: their licences rarely allow redistribution, and their defaults (perpetual motion, glow, stagger on load) break these rules.
 
 ## Loading states
 
 A loading view is the finished view painted as its own skeleton. Wrap the real components in `Loading` and render them with placeholder data (`placeholderText`, `placeholderList`) while the data loads; turn it off when the data arrives.
 
-- Text becomes a bar per line, as long as the text; icons, images and charts become blocks; coloured controls become neutral solid shapes; borders, tables and cards stay as structure; colour is removed entirely, so a loading view never shows a state it does not have yet.
+- Text becomes a bar per line, as long as the text; icons, images and charts become blocks; coloured controls become neutral solid shapes; tables and plates stay as structure; colour is removed entirely, so a loading view never shows a state it does not have yet.
 - Only paint changes and the wrappers are `display: contents`, so nothing moves when loading ends, at any width and with any content. Keep placeholder lengths and row counts close to the real data.
 - The content is inert while loading and a status message names what loads (`label`). Keep the control that starts a refresh outside `Loading`.
-- The pulse is the one continuous motion and stops under reduced motion.
+- One flat pulse is the only movement, and it stops under reduced motion.
 - Tune a part with `data-skeleton`: `keep` (paint as usual), `hide`, `block`, `fill`.
 - Use a Spinner or a button's `loading` for an action in progress, Progress when the amount is known (and, without a value, for the moment before a total arrives), and the standalone Skeleton block only where no component exists yet.
 

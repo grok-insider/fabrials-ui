@@ -133,11 +133,11 @@ test("the clock is written m:ss, with hours from an hour up, rounded up, in the 
   assert.equal(formatCountdown(100_000 * 60_000, "en", { format: "mm:ss" }), "100000:00");
 });
 
-test("the clock's arithmetic and the theme script are modules a server can call: no directive, nothing imported but types", () => {
+test("the clock's arithmetic and the theme script are modules a server can call: no directive, and nothing imported that has one", () => {
   for (const name of ["countdown-logic.ts", "theme-script.ts"]) {
     const source = readFileSync(new URL(`../../packages/ui/src/${name}`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /["']use client["']/, name);
-    for (const line of source.split("\n").filter((text) => /^import\b/.test(text))) assert.match(line, /^import type /, `${name}: ${line}`);
+    for (const line of source.split("\n").filter((text) => /^import\b/.test(text))) assert.match(line, /^import type |from "\.\/intl";$/, `${name}: ${line}`);
     // Nothing in them reaches for the browser on its own: every clock, window and document is an argument.
     assert.doesNotMatch(source.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""), /(?<![.\w])(?:window|document|localStorage|navigator)\.|Date\.now\(/, name);
   }
@@ -619,15 +619,16 @@ test("the action bar sticks to the block end, above the keyboard and the safe ar
   assert.equal(declared(styles, ".fui-action-bar-end > .fui-button", narrow).flex, "1 1 0");
 });
 
-test("an inline confirm is a tint, not a plate, and scrolls clear of the bar and the keyboard", () => {
+test("an inline confirm is a neutral fill, destructive or not, and scrolls clear of the bar and the keyboard", () => {
   const confirm = declared(styles, ".fui-inline-confirm");
   assert.equal(confirm["scroll-margin-block-end"], "calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-2))");
-  assert.equal(confirm.background, "var(--fui-surface-inset)");
+  assert.equal(confirm.background, "var(--fui-fill)");
   assert.equal(confirm["border-radius"], "var(--fui-radius-plate)");
   assert.equal(confirm["box-shadow"], undefined);
-  const destructive = declared(styles, ".fui-inline-confirm[data-destructive]");
-  assert.equal(destructive.background, "color-mix(in oklab, var(--destructive) var(--fui-tint-strength), var(--card))");
-  assert.equal(destructive["border-color"], "color-mix(in oklab, var(--destructive) var(--fui-tint-edge), var(--card))");
+  // The answer is what is red. Where a fill is nothing the block keeps an edge, a heavier one when the answer destroys something.
+  assert.deepEqual(declared(styles, ".fui-inline-confirm[data-destructive]"), {});
+  assert.equal(declared(styles, ".fui-inline-confirm", "(forced-colors: active)")["border-color"], "GrayText");
+  assert.equal(declared(styles, ".fui-inline-confirm[data-destructive]", "(forced-colors: active)").border, "2px solid CanvasText");
   assert.equal(declared(styles, ".fui-inline-confirm-error").color, "var(--fui-danger-ink)");
 });
 

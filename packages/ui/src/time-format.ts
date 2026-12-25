@@ -1,5 +1,7 @@
 // Origin: Fabrials, 0.12 (from Radiant's lib/time-format). No directive: a Server Component can call it.
 
+import { dateFormat } from "./intl";
+
 export type LocalTimeValue = Date | string | number | null | undefined;
 
 export type LocalTimeFormatName =
@@ -33,7 +35,7 @@ function toDate(value: LocalTimeValue): Date | null {
 
 /** The calendar day of `date` in `timeZone`, as "2026-09-27". */
 function dayKey(date: Date, timeZone: string | undefined): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone, calendar: "gregory", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  return dateFormat("en-CA", { timeZone, calendar: "gregory", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
 
 const clocks = new Map<string, Intl.DateTimeFormatOptions>();
@@ -43,7 +45,7 @@ function clockOf(locale: Intl.LocalesArgument): Intl.DateTimeFormatOptions {
   const key = String(locale ?? "");
   let clock = clocks.get(key);
   if (!clock) {
-    const cycle = new Intl.DateTimeFormat(locale ?? "en", { hour: "numeric" }).resolvedOptions().hourCycle;
+    const cycle = dateFormat(locale ?? "en", { hour: "numeric" }).resolvedOptions().hourCycle;
     clock = { hour: cycle === "h12" || cycle === "h11" ? "numeric" : "2-digit", minute: "2-digit" };
     clocks.set(key, clock);
   }
@@ -77,5 +79,5 @@ export function formatLocalTime(value: LocalTimeValue, format: LocalTimeFormat =
   const date = toDate(value);
   if (!date) return "";
   const clock = toDate(now) ?? new Date();
-  return new Intl.DateTimeFormat(locale, { timeZone, ...optionsFor(date, format, locale, timeZone, clock) }).format(date);
+  return dateFormat(locale, { timeZone, ...optionsFor(date, format, locale, timeZone, clock) }).format(date);
 }

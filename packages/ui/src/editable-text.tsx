@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, t
 import { Pencil } from "lucide-react";
 import { commitDecision } from "./editable-text-logic";
 import { IconButton } from "./icon-button";
-import { PixelSpinner } from "./pixel-spinner";
+import { Spinner } from "./spinner";
 import { classes } from "./shared";
 import { TruncatedText } from "./truncated-text";
 
@@ -270,7 +270,7 @@ export function EditableText({
       ) : null}
       {waiting ? (
         <>
-          <PixelSpinner aria-hidden className="fui-editable-text-spinner" />
+          <Spinner aria-hidden className="fui-editable-text-spinner" />
           <span className="fui-sr-only" role="status">
             {pendingLabel}
           </span>

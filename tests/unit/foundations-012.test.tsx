@@ -575,7 +575,7 @@ test("the export module has no directive, reads no network and is a subpath of i
 });
 
 test("the pure modules carry no client directive, and the ones with hooks do (the build marks a module by its source)", () => {
-  for (const file of ["time-format.ts", "hotkeys.ts", "export.ts", "resolve-color.ts", "bidi.ts", "foreign-text.tsx"])
+  for (const file of ["format.ts", "hotkeys.ts", "export.ts", "resolve-color.ts", "bidi.ts", "foreign-text.tsx"])
     assert.doesNotMatch(source(file), /^"use client"/, file);
   for (const file of ["use-hotkeys.ts", "use-hydrated.ts", "local-time.tsx", "use-element-size.ts", "error-boundary.tsx", "use-resolved-tokens.ts", "announcer.tsx"])
     assert.match(source(file), /^"use client";/, file);

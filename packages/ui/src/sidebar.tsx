@@ -20,7 +20,7 @@ import {
 import { useDirection } from "./direction";
 import { IconButton, type IconButtonProps } from "./icon-button";
 import { SearchInput, type SearchInputProps } from "./inputs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { sidebarTooltipSide, type SidebarSide } from "./sidebar-side";
 import { SidebarInsetContext } from "./sidebar-inset-context";
 import { useIsMobile } from "./use-media-query";

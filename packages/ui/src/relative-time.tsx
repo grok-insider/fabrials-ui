@@ -5,6 +5,7 @@ import { formatAbsoluteTime, formatRelativeTime, type AbsoluteTimeFormat, type R
 import { useLocale } from "./labels";
 import { localeTag } from "./plural";
 import { classes } from "./shared";
+import { dateFormat } from "./intl";
 
 export { formatAbsoluteTime, formatRelativeTime, type AbsoluteTimeFormat, type RelativeTimeStyle } from "./format";
 
@@ -105,7 +106,7 @@ export function RelativeTime({
       title={
         title ??
         (valid
-          ? new Intl.DateTimeFormat(locale, exact ? { dateStyle: "full", timeStyle: "long", timeZone: zone } : { dateStyle: "medium", timeStyle: "short" }).format(time)
+          ? dateFormat(locale, exact ? { dateStyle: "full", timeStyle: "long", timeZone: zone } : { dateStyle: "medium", timeStyle: "short" }).format(time)
           : undefined)
       }
       className={classes("fui-relative-time", className)}

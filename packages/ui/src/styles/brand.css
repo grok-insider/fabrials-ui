@@ -73,7 +73,7 @@
     min-height: 1rem;
     color: var(--muted-foreground);
     font-family: var(--fui-font-sans);
-    font-size: var(--fui-text-xs, 0.75rem);
+    font-size: var(--fui-text-xs);
     line-height: 1rem;
     white-space: nowrap;
     transition: opacity var(--fui-duration) var(--fui-ease);

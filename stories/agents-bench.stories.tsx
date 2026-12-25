@@ -147,14 +147,10 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block title="Busy, searching and words at work" description="The five busy marks, a search's strip and its sources, a label read letter by letter, a scramble at rest and an answer arriving with its caret.">
+      <Block title="Busy, searching and words at work" description="The busy mark, a search's strip and its sources, words at work, a scramble at rest and an answer arriving with its caret.">
         <Frame width={520}>
           <div style={{ display: "grid", gap: "var(--fui-space-4)" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--fui-space-5)" }}>
-              {(["ring", "dots", "bars", "grid", "line"] as const).map((variant) => (
-                <Spinner key={variant} label={`Loading (${variant})`} variant={variant} />
-              ))}
-            </span>
+            <Spinner label="Loading" />
             <Progress aria-label="Searching the docs" variant="scan" />
             <SourceTally
               sources={[
@@ -164,7 +160,7 @@ function Bench() {
                 "https://docs.example.org/guides/zero-downtime",
               ]}
             />
-            <ShimmerText as="span" tone="light" variant="letters">
+            <ShimmerText as="span" tone="light">
               Reading the release notes
             </ShimmerText>
             <ScrambleText>Comparing the two migrations</ScrambleText>

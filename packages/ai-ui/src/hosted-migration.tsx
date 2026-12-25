@@ -1,5 +1,5 @@
 "use client";
-import { PageHeader } from "@fabrials/ui";
+import { PageHeader, dateFormat } from "@fabrials/ui";
 import { copyText } from "@fabrials/ui/export";
 import {
   Button,
@@ -458,5 +458,5 @@ export function HostedMigration({
 }
 
 function formatWhen(ms: number, locale: Intl.LocalesArgument, timeZone?: string): string {
-  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }).format(ms);
+  return dateFormat(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }).format(ms);
 }

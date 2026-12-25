@@ -1,11 +1,19 @@
 /* Button, IconButton, ButtonGroup, CopyButton, BackButton, Toolbar and ActionBar. */
 @layer components {
-  /* Buttons: solid fills are keys (bevel and sheen), outline buttons are raised plates, ghost and link stay flat. */
+  /* The cursor is said apart, with weight: every one of these sets its own `cursor: pointer` further down. */
+  :is(.fui-button, .fui-input, .fui-checkbox, .fui-radio, .fui-native-checkbox, .fui-native-radio, .fui-switch, .fui-tab, .fui-toggle):is(
+      :disabled,
+      [data-disabled]
+    ) {
+    cursor: not-allowed;
+  }
+  /* A button is a flat fill. A pointer moves it one step of colour, holding it one more, at once: colour answers, nothing moves. */
   .fui-button {
     --fui-button-bg: var(--primary);
     --fui-button-fg: var(--primary-foreground);
     --fui-button-border: transparent;
-    --fui-button-hover: color-mix(in oklab, var(--primary) 86%, var(--background));
+    --fui-button-hover: color-mix(in oklab, var(--primary) 88%, var(--background));
+    --fui-button-press: color-mix(in oklab, var(--primary) 76%, var(--background));
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -18,11 +26,10 @@
     border-radius: var(--fui-radius-md);
     background: var(--fui-button-bg);
     color: var(--fui-button-fg);
-    box-shadow: var(--fui-button-shadow);
     font: inherit;
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
-    line-height: 1.25;
+    line-height: var(--fui-leading-sm);
     white-space: normal;
     overflow-wrap: anywhere;
     text-align: center;
@@ -34,12 +41,7 @@
     transition:
       background-color var(--fui-duration) var(--fui-ease),
       border-color var(--fui-duration) var(--fui-ease),
-      color var(--fui-duration) var(--fui-ease),
-      box-shadow var(--fui-duration) var(--fui-ease),
-      transform var(--fui-duration-fast) var(--fui-ease);
-    --fui-button-shadow: var(--fui-shadow-xs), var(--fui-bevel);
-    --fui-button-image: var(--fui-sheen);
-    background-image: var(--fui-button-image);
+      color var(--fui-duration) var(--fui-ease);
   }
   .fui-button svg {
     flex-shrink: 0;
@@ -49,50 +51,63 @@
   :is(.fui-button[data-variant="accent"], .fui-button-accent) {
     --fui-button-bg: var(--brand);
     --fui-button-fg: var(--brand-foreground);
-    --fui-button-hover: color-mix(in oklab, var(--brand) 86%, var(--foreground));
-    --fui-button-shadow: var(--fui-shadow-xs), inset 0 1px 0 oklch(1 0 0 / 18%);
+    --fui-button-hover: color-mix(in oklab, var(--brand) 90%, var(--foreground));
+    --fui-button-press: color-mix(in oklab, var(--brand) 80%, var(--foreground));
   }
   :is(.fui-button[data-variant="outline"], .fui-button-outline) {
-    --fui-button-bg: var(--card);
+    --fui-button-bg: transparent;
     --fui-button-fg: var(--foreground);
-    --fui-button-border: color-mix(in oklab, var(--foreground) 16%, transparent);
-    --fui-button-hover: var(--accent);
-    --fui-button-shadow: var(--fui-shadow-xs), var(--fui-highlight);
+    --fui-button-border: var(--fui-control-border);
+    --fui-button-hover: var(--fui-fill);
+    --fui-button-press: var(--fui-fill-hover);
   }
   :is(.fui-button[data-variant="secondary"], .fui-button-secondary) {
-    --fui-button-bg: var(--secondary);
-    --fui-button-fg: var(--secondary-foreground);
-    --fui-button-hover: var(--accent);
-    --fui-button-shadow: none;
+    --fui-button-bg: var(--fui-fill);
+    --fui-button-fg: var(--foreground);
+    --fui-button-hover: var(--fui-fill-hover);
+    --fui-button-press: var(--fui-fill-press);
   }
   :is(.fui-button[data-variant="ghost"], .fui-button-ghost) {
     --fui-button-bg: transparent;
     --fui-button-fg: var(--foreground);
-    --fui-button-hover: var(--accent);
-    --fui-button-shadow: none;
+    --fui-button-hover: var(--fui-fill);
+    --fui-button-press: var(--fui-fill-hover);
   }
   :is(.fui-button[data-variant="link"], .fui-button-link) {
     --fui-button-bg: transparent;
     --fui-button-fg: var(--brand-ink);
     --fui-button-hover: transparent;
-    --fui-button-shadow: none;
-    padding-inline: var(--fui-space-1);
+    --fui-button-press: transparent;
+    padding-inline: 0;
     text-decoration: underline;
     text-decoration-color: color-mix(in oklab, var(--brand-ink) 40%, transparent);
     text-underline-offset: 3px;
   }
+  /* The one red thing in a confirmation. It darkens under a pointer in both themes, so its white label only gains contrast. */
   :is(.fui-button[data-variant="destructive"], .fui-button-destructive) {
-    --fui-button-bg: color-mix(in oklab, var(--destructive) 9%, var(--card));
-    --fui-button-fg: var(--fui-danger-ink);
-    --fui-button-border: color-mix(in oklab, var(--fui-danger-ink) 32%, transparent);
-    --fui-button-hover: color-mix(in oklab, var(--destructive) 16%, var(--card));
-    --fui-button-shadow: var(--fui-shadow-xs);
+    --fui-button-bg: var(--destructive);
+    --fui-button-fg: var(--destructive-foreground);
+    --fui-button-hover: color-mix(in oklab, var(--destructive) 90%, var(--fui-shade));
+    --fui-button-press: color-mix(in oklab, var(--destructive) 80%, var(--fui-shade));
   }
   .fui-button[aria-pressed="true"] {
-    --fui-button-bg: var(--accent);
+    --fui-button-bg: var(--fui-fill-press);
     --fui-button-fg: var(--foreground);
-    --fui-button-border: color-mix(in oklab, var(--foreground) 28%, transparent);
-    --fui-button-shadow: inset 0 1px 2px oklch(0 0 0 / 8%);
+    --fui-button-border: transparent;
+    --fui-button-hover: var(--fui-fill-press);
+  }
+  /* A solid button that is off is not a dimmed block of ink: it steps back to the neutral fill. */
+  :is(
+      .fui-button[data-variant="default"],
+      .fui-button-default,
+      .fui-button[data-variant="accent"],
+      .fui-button-accent,
+      .fui-button[data-variant="destructive"],
+      .fui-button-destructive
+    ):is(:disabled, [data-disabled]):not([data-loading]) {
+    --fui-button-bg: var(--fui-fill);
+    --fui-button-fg: color-mix(in oklab, var(--foreground) 45%, transparent);
+    opacity: 1;
   }
   :is(.fui-button[data-size="xs"], .fui-button-size-xs),
   :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs) {
@@ -111,7 +126,7 @@
   :is(.fui-button[data-size="icon-sm"], .fui-button-size-icon-sm) {
     min-height: var(--fui-control-height-sm);
     padding-inline: 0.625rem;
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
     gap: var(--fui-space-1-5);
   }
   :is(.fui-button[data-size="lg"], .fui-button-size-lg) {
@@ -136,8 +151,9 @@
   :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs) {
     min-width: var(--fui-control-height-xs);
   }
-  .fui-button:not(:disabled):not([data-disabled]):active {
-    transform: scale(0.98);
+  .fui-button:not(:disabled):not([data-disabled]):not([data-loading]):active {
+    background-color: var(--fui-button-press);
+    transition-duration: 0s;
   }
   .fui-button[data-loading] {
     cursor: progress;
@@ -159,10 +175,13 @@
       aspect-ratio: 1;
     }
   }
-  /* The launcher looks like the field it opens: a secondary button with the 3:1 control boundary. Two classes, because the
-     button sets --fui-button-border on [data-variant]. */
+  /* The launcher looks like the field it opens, and its edge answers a pointer as a field's does. Two classes, because the
+     button sets its colours on [data-variant]. */
   .fui-button.fui-command-trigger {
     --command-target: var(--fui-control-height-lg);
+    --fui-button-bg: var(--fui-field);
+    --fui-button-hover: var(--fui-field);
+    --fui-button-press: var(--accent);
     --fui-button-border: var(--fui-control-border);
     justify-content: flex-start;
     gap: var(--fui-space-2);
@@ -175,6 +194,7 @@
   }
   @media (hover: hover) {
     .fui-button.fui-command-trigger:hover:not(:disabled) {
+      --fui-button-border: var(--fui-control-border-strong);
       color: var(--foreground);
     }
   }
@@ -237,8 +257,8 @@
     align-items: center;
     gap: var(--fui-space-2);
     padding: 0 var(--fui-space-3);
-    border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
-    background: var(--muted);
+    border: 1px solid var(--fui-control-border);
+    background: var(--fui-fill);
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
   }
@@ -270,49 +290,9 @@
       min-width: 2.75rem;
     }
   }
-  .fui-button .fui-pixel-spinner {
+  .fui-button .fui-spinner {
     width: 0.875rem;
     height: 0.875rem;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    /* A key goes down when it is pressed. */
-    .fui-button:active:not(:disabled, [aria-disabled="true"], [data-loading]) {
-      transform: translateY(1px);
-    }
-  }
-  :is(.fui-button[data-variant="accent"], .fui-button-accent) {
-    --fui-button-shadow: var(--fui-shadow-xs), var(--fui-bevel);
-  }
-  :is(.fui-button[data-variant="outline"], .fui-button-outline),
-  :is(.fui-button[data-variant="destructive"], .fui-button-destructive) {
-    --fui-button-shadow: var(--fui-shadow-xs), var(--fui-highlight);
-    --fui-button-image: var(--fui-sheen-soft);
-  }
-  :is(.fui-button[data-variant="secondary"], .fui-button-secondary) {
-    --fui-button-shadow: var(--fui-highlight);
-    --fui-button-image: var(--fui-sheen-soft);
-  }
-  :is(.fui-button[data-variant="ghost"], .fui-button-ghost),
-  :is(.fui-button[data-variant="link"], .fui-button-link) {
-    --fui-button-image: none;
-  }
-  .fui-button[aria-pressed="true"] {
-    --fui-button-shadow: var(--fui-pressed);
-    --fui-button-image: none;
-  }
-  /* A pressed key: the bevel turns into an inner shadow and the key goes down. */
-  .fui-button:not(:disabled):not([data-disabled]):not([data-loading]):active {
-    transform: translateY(1px);
-    box-shadow: var(--fui-pressed);
-    background-image: none;
-  }
-  :is(.fui-button[data-variant="ghost"], .fui-button-ghost, .fui-button[data-variant="link"], .fui-button-link):not(:disabled):active {
-    box-shadow: none;
-  }
-  @media (forced-colors: active) {
-    .fui-button {
-      background-image: none;
-    }
   }
   /* Surfaces */
   /* size="touch": 44 px on every pointer and in every density, with the padding and the type of the default size. */
@@ -324,11 +304,6 @@
     aspect-ratio: 1;
     min-inline-size: 2.75rem;
     padding: 0;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :is(.fui-button[data-variant="outline"], .fui-button-outline):not(:disabled):not([data-disabled]):hover {
-      border-color: color-mix(in oklab, var(--foreground) 26%, transparent);
-    }
   }
   /* A toolbar: one tab stop for a row of controls. Its targets are pinned in px on purpose, the one place that
      does: at 200 % text a rem-sized 44 px button would double and wrap the bar into a wall. */

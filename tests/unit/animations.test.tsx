@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Progress, ScrambleText, ShimmerText, Spinner, scrambleFrame } from "../../packages/ui/src/index";
+import { Progress, ScrambleText, Spinner, scrambleFrame } from "../../packages/ui/src/index";
 import { ChatMessage, GenerationFrame, SourceTally } from "../../packages/ai-ui/src/index";
 import { uiStyles as uiSheet, aiStyles as aiSheet, declared, standsIn, styleRules } from "./read-styles";
 
@@ -15,21 +15,15 @@ function movesOnlyWithMotion(styles: string, name: string) {
   return running.every((rule) => standsIn(rule, ["(prefers-reduced-motion: no-preference)"]));
 }
 
-test("five busy marks in square cells, each named once and holding a still frame", () => {
-  const cells = (html: string) => (html.match(/<rect /g) ?? []).length;
-  const ring = renderToStaticMarkup(<Spinner />);
-  assert.match(ring, /role="status"[^>]*aria-label="Loading"/);
-  assert.doesNotMatch(ring, /data-variant/);
-  assert.equal(cells(ring), 8);
-  const sizes = { dots: 3, bars: 9, grid: 9, line: 5 } as const;
-  for (const [variant, count] of Object.entries(sizes)) {
-    const html = renderToStaticMarkup(<Spinner label="Counting" variant={variant as keyof typeof sizes} />);
-    assert.match(html, new RegExp(`data-variant="${variant}"`));
-    assert.equal(cells(html), count, variant);
-    assert.match(html, /--fui-spinner-still:/);
-  }
-  assert.match(renderToStaticMarkup(<Spinner variant="line" />), /viewBox="0 0 19 3"/);
-  for (const name of ["fui-pixel-dot", "fui-pixel-bar-2", "fui-pixel-bar-3", "fui-pixel-grid", "fui-pixel-line"]) assert.ok(movesOnlyWithMotion(uiStyles, name), name);
+test("the busy mark is one element with a name, drawn by the sheet and still unless motion is welcome", () => {
+  assert.equal(
+    renderToStaticMarkup(<Spinner />),
+    '<span data-slot="spinner" role="status" aria-label="Loading" class="fui-spinner"></span>',
+  );
+  assert.match(renderToStaticMarkup(<Spinner label="Counting" className="size-3" />), /aria-label="Counting" class="fui-spinner size-3"/);
+  // Hidden, it is a mark and nothing else: no status, no name.
+  assert.equal(renderToStaticMarkup(<Spinner aria-hidden />), '<span data-slot="spinner" class="fui-spinner" aria-hidden="true"></span>');
+  assert.ok(movesOnlyWithMotion(uiStyles, "fui-spinner-turn"));
 });
 
 test("a scan is a strip of cells while the total is unknown, and a bar once a value arrives", () => {
@@ -59,17 +53,6 @@ test("a scramble settles left to right in the new text's own glyphs and holds sp
   // The first render shows the text at once, with no frame over it.
   assert.equal(renderToStaticMarkup(<ScrambleText>Reading the schema</ScrambleText>), '<span class="fui-scramble-text">Reading the schema</span>');
   assert.match(uiStyles, /\.fui-scramble-text-frame \{[^}]*position: absolute;[^}]*overflow: hidden;[^}]*white-space: nowrap;/);
-});
-
-test("letter by letter, the words are read once and the letters are decoration", () => {
-  const html = renderToStaticMarkup(
-    <ShimmerText as="span" tone="light" variant="letters">
-      Reading
-    </ShimmerText>,
-  );
-  assert.match(html, /^<span class="fui-shimmer-text" data-tone="light" data-variant="letters" style="--fui-shimmer-count:7;--fui-shimmer-steps:10;--fui-shimmer-duration:2s">/);
-  assert.match(html, /<span class="fui-sr-only">Reading<\/span><span aria-hidden="true"><span style="--i:0">R<\/span>/);
-  assert.ok(movesOnlyWithMotion(uiStyles, "fui-shimmer-letters"));
 });
 
 test("a streaming answer is busy and ends in a caret that is never read", () => {

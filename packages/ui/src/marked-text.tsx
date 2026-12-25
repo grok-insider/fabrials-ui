@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { classes } from "./shared";
 import { diffWords, segmentText, type DiffPart, type TextRange, type TextRangeSeverity } from "./text-ranges";
+import { numberFormat } from "./intl";
 
 export type MarkLabels = Record<TextRangeSeverity, (number: string) => string>;
 
@@ -11,7 +12,7 @@ const MARK_LABELS: MarkLabels = {
   note: (number) => `Note ${number}`,
 };
 
-const digits = (locale: Intl.LocalesArgument) => new Intl.NumberFormat(locale, { useGrouping: false });
+const digits = (locale: Intl.LocalesArgument) => numberFormat(locale, { useGrouping: false });
 
 export type MarkedTextProps = Omit<ComponentProps<"p">, "children"> & {
   /** The text as it was written. Give it its own `lang` and `dir`: it keeps the language and direction of its writer. */

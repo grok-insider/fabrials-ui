@@ -28,3 +28,9 @@ test("every stylesheet closes each block it opens, and carries no merge marker",
     assert.equal(depth, 0, `${sheet} leaves ${depth} block(s) open`);
   }
 });
+
+// The build compiles light-dark() in one sheet, the tokens. Anywhere else it would reach a browser as written, and one that lacks
+// the function would drop the whole declaration.
+test("light-dark() is written in the token sheet only", () => {
+  for (const [sheet, text] of sheets) assert.equal(/light-dark\(/.test(text.replace(/\/\*[\s\S]*?\*\//g, "")), sheet === "ui/src/tokens.css", sheet);
+});

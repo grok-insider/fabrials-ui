@@ -99,12 +99,12 @@ function Work() {
 const moments = [
   {
     title: "Something arrives",
-    cause: "Rows, steps and tiles that arrive after the view is shown rise 4 px out of a slight blur, 45 ms apart up to the eighth. What is there at first paint does not move.",
+    cause: "Rows, steps and tiles that arrive after the view is shown fade in and rise 4 px, 30 ms apart up to the eighth. What is there at first paint does not move.",
     demo: () => <Arrivals />,
   },
   {
     title: "A press",
-    cause: "A key goes down 1 px while it is held, and its bevel turns into an inner shadow.",
+    cause: "A key takes a deeper fill the moment it is pressed and lets it go in 150 ms. Nothing moves.",
     demo: () => (
       <div style={{ display: "flex", gap: "var(--fui-space-2)" }}>
         <Button>Hold me</Button>
@@ -114,7 +114,7 @@ const moments = [
   },
   {
     title: "A choice",
-    cause: "In a single-choice group the raised segment slides to the new choice.",
+    cause: "In a single-choice group the segment slides to the new choice.",
     demo: () => (
       <ToggleGroup aria-label="Range" defaultValue={["7d"]}>
         <ToggleGroupItem value="24h">24 h</ToggleGroupItem>
@@ -125,7 +125,7 @@ const moments = [
   },
   {
     title: "A tick and a thumb",
-    cause: "A tick is drawn and pops in; a switch's thumb stretches while held and springs across.",
+    cause: "A tick appears in place; a switch's thumb crosses its track.",
     demo: () => (
       <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
         <Label className="fui-choice">
@@ -149,7 +149,7 @@ const moments = [
   },
   {
     title: "Opening",
-    cause: "A panel grows to its height and its body rises out of a slight blur; it closes the same way, faster.",
+    cause: "A panel grows to its height and its body fades in; it closes the same way, faster.",
     demo: () => (
       <Accordion style={{ width: "min(100%, 24rem)" }}>
         <AccordionItem value="a">
@@ -165,7 +165,7 @@ const moments = [
   },
   {
     title: "An agent works",
-    cause: "The working light turns along the edge of what it works on and a band of light crosses its label. It goes out when the work ends.",
+    cause: "The working light turns along the edge of what it works on and its label breathes. It goes out when the work ends.",
     demo: () => <Work />,
   },
 ];

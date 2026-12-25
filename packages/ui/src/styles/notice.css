@@ -11,7 +11,7 @@
     height: 2.5rem;
     margin-bottom: var(--fui-space-2);
     border-radius: var(--fui-radius-md);
-    background: var(--muted);
+    background: var(--fui-fill);
     color: var(--foreground);
   }
   .fui-alert-dialog-media svg {
@@ -208,7 +208,7 @@
     justify-content: center;
     min-block-size: 100%;
   }
-  .fui-state-icon.fui-pixel-spinner {
+  .fui-state-icon.fui-spinner {
     width: 1.25rem;
     height: 1.25rem;
   }
@@ -307,8 +307,8 @@
     gap: var(--fui-space-1);
     margin-block-start: var(--fui-space-2);
     color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
+    font-family: var(--fui-font-mono);
+    font-size: var(--fui-text-xs);
     overflow-wrap: anywhere;
   }
   .fui-toast-icon {
@@ -329,7 +329,8 @@
     color: var(--brand-ink);
   }
   /* States and time (InlineConfirm, Countdown, StatePage, ErrorState, BackButton, ActionBar) */
-  /* A question asked in place: a tinted block, not a plate, so it can sit on a card. When it opens it is scrolled into view
+  /* A question asked in place: a quiet block, not a plate, so it can sit on a card. The answer that destroys is the one red thing
+     in it. When it opens it is scrolled into view
      with this much kept free under it: the sticky bar's measured height and the on-screen keyboard, when either is there. */
   .fui-inline-confirm {
     display: grid;
@@ -338,15 +339,11 @@
     padding: var(--fui-space-4);
     border: 1px solid transparent;
     border-radius: var(--fui-radius-plate);
-    background: var(--fui-surface-inset);
+    background: var(--fui-fill);
     color: var(--foreground);
     overflow-wrap: anywhere;
     scroll-margin-block-start: var(--fui-space-2);
     scroll-margin-block-end: calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-2));
-  }
-  .fui-inline-confirm[data-destructive] {
-    border-color: color-mix(in oklab, var(--destructive) var(--fui-tint-edge), var(--card));
-    background: color-mix(in oklab, var(--destructive) var(--fui-tint-strength), var(--card));
   }
   .fui-inline-confirm-text {
     display: grid;
@@ -359,9 +356,6 @@
     font-weight: var(--fui-weight-semibold);
     line-height: var(--fui-leading-sm);
     text-wrap: balance;
-  }
-  .fui-inline-confirm[data-destructive] .fui-inline-confirm-title {
-    color: var(--fui-danger-ink);
   }
   .fui-inline-confirm-description {
     max-inline-size: 44rem;
@@ -386,7 +380,7 @@
     gap: var(--fui-space-2);
     margin: 0;
     color: var(--fui-danger-ink);
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
     line-height: var(--fui-leading-sm);
   }
   .fui-inline-confirm-error > svg {
@@ -597,7 +591,7 @@
 .fui-toaster[data-sonner-toaster] [data-sonner-toast]:focus-visible {
   outline: 2px solid var(--fui-focus);
   outline-offset: 2px;
-  box-shadow: var(--fui-shadow-lg), var(--fui-highlight);
+  box-shadow: var(--fui-shadow-lg);
 }
 .fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
   height: 2rem;

@@ -158,7 +158,6 @@
     border-radius: var(--fui-radius-full);
     background: color-mix(in oklab, var(--background) 85%, transparent);
     color: var(--foreground);
-    box-shadow: var(--fui-shadow-xs);
     transition:
       opacity var(--fui-duration) var(--fui-ease),
       filter var(--fui-duration) var(--fui-ease),

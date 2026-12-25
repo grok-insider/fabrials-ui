@@ -8,7 +8,6 @@
     border: 1px solid var(--border);
     border-radius: var(--fui-radius-lg);
     background: var(--card);
-    box-shadow: var(--fui-shadow-sm), var(--fui-highlight);
   }
   .fui-spreadsheet-bar {
     display: flex;
@@ -25,9 +24,8 @@
     padding-inline-end: var(--fui-space-3);
     border-inline-end: 1px solid var(--border);
     color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    letter-spacing: var(--fui-tracking-label);
+    font-family: var(--fui-font-mono);
+    font-size: var(--fui-text-xs);
   }
   .fui-spreadsheet-contents {
     min-width: 0;
@@ -148,7 +146,6 @@
   }
   .fui-spreadsheet-cell:is([data-kind="number"], [data-kind="date"]) {
     justify-content: flex-end;
-    font-family: var(--fui-font-mono);
     font-variant-numeric: tabular-nums;
   }
   .fui-spreadsheet-cell[data-kind="boolean"] {

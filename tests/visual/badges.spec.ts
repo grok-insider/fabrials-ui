@@ -9,11 +9,7 @@ const open = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
 };
 
-const ripple = (page: Page, selector: string) =>
-  page.locator(selector).first().evaluate((dot) => {
-    const after = getComputedStyle(dot, "::after");
-    return { content: after.content, animation: after.animationName };
-  });
+const breath = (page: Page, selector: string) => page.locator(selector).first().evaluate((dot) => getComputedStyle(dot).animationName);
 
 test("a count sits centred in a tag at least as wide as it is tall, and an icon is 12 px, 14 px in lg", async ({ page }) => {
   await open(page);
@@ -28,13 +24,13 @@ test("a count sits centred in a tag at least as wide as it is tall, and an icon 
   expect((await page.locator('.fui-badge[data-size="lg"]').first().boundingBox())!.height).toBeCloseTo(24, 0);
 });
 
-test("a live dot ripples only without reduced motion, and never in a skeleton", async ({ page }) => {
+test("a live dot breathes only without reduced motion, and never in a skeleton", async ({ page }) => {
   await open(page);
-  // The suite runs under reduced motion: nothing is drawn.
-  expect(await ripple(page, ".fui-badge-dot[data-pulse]")).toEqual({ content: "none", animation: "none" });
+  // The suite runs under reduced motion.
+  expect(await breath(page, ".fui-badge-dot[data-pulse]")).toBe("none");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  expect(await ripple(page, ".fui-badge-dot[data-pulse]")).toEqual({ content: '""', animation: "fui-pulse" });
-  expect(await ripple(page, "[data-fui-loading] .fui-badge-dot[data-pulse]")).toMatchObject({ content: "none" });
+  expect(await breath(page, ".fui-badge-dot[data-pulse]")).toBe("fui-live");
+  expect(await breath(page, "[data-fui-loading] .fui-badge-dot[data-pulse]")).toBe("none");
 });
 
 test("a tag that is a button takes the keyboard, says whether it is pressed, and deepens under the pointer", async ({ page }) => {

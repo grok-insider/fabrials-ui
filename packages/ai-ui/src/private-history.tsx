@@ -1,5 +1,5 @@
 "use client";
-import { Button, StatePanel, useLocale } from "@fabrials/ui";
+import { Button, StatePanel, useLocale, dateFormat, numberFormat } from "@fabrials/ui";
 
 import * as React from "react";
 import type { PrivateRecentPage, PrivateStoredObservation, ProviderOutput } from "./contracts";
@@ -209,15 +209,15 @@ function formatCount(value: number, labels: PrivateHistoryLabels, locale: Intl.L
   const abs = Math.abs(value);
   if (abs >= 1_000_000) return `${trimNumber(value / 1_000_000, locale)}M`;
   if (abs >= 10_000) return `${trimNumber(value / 1_000, locale)}k`;
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
+  return numberFormat(locale, { maximumFractionDigits: 0 }).format(value);
 }
 
 function trimNumber(value: number, locale: Intl.LocalesArgument): string {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
+  return numberFormat(locale, { maximumFractionDigits: 1 }).format(value);
 }
 
 function formatStamp(ms: number, locale: Intl.LocalesArgument, timeZone?: string): string {
-  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }).format(ms);
+  return dateFormat(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }).format(ms);
 }
 
 function shortId(value: string): string {

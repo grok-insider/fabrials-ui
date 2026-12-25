@@ -229,15 +229,15 @@ const SET = {
 };
 const FOLLOWS = { background: "rgb(1, 2, 3)", border: "rgb(4, 5, 6)", shadow: "rgb(7, 8, 9) 0px 0px 0px 2px", filter: "blur(3px)" };
 
-test("unset, every surface computes what it drew before the tokens existed", async ({ page }) => {
+test("unset, every surface that floats draws the same plate, and a dialog the higher one", async ({ page }) => {
   await open(page);
-  const overlay = await computed(page, { background: "var(--popover)", "border-color": "var(--border)", "box-shadow": "var(--fui-shadow-md), var(--fui-highlight)" });
+  const overlay = await computed(page, { background: "var(--popover)", "border-color": "var(--border)", "box-shadow": "var(--fui-shadow-md)" });
   expect(overlay.filter).toBe("none");
   const samples = page.getByTestId("overlay-default");
   for (const name of ["menu", "popover", "nav-menu"]) expect(await surface(samples.locator(`[data-sample="${name}"]`)), name).toEqual(overlay);
   const tip = await computed(page, { background: "var(--popover)", "border-color": "var(--border)", "box-shadow": "var(--fui-shadow-md)" });
   expect(await surface(samples.locator('[data-sample="chart-tip"]'))).toEqual(tip);
-  const dialog = await computed(page, { background: "var(--popover)", "border-color": "var(--border)", "box-shadow": "var(--fui-shadow-lg), var(--fui-highlight)" });
+  const dialog = await computed(page, { background: "var(--popover)", "border-color": "var(--border)", "box-shadow": "var(--fui-shadow-lg)" });
   expect(await surface(samples.locator('[data-sample="dialog"]'))).toEqual(dialog);
   expect((await surface(samples.locator('[data-sample="command"] .fui-command'))).background).toBe(overlay.background);
   // The real ones, through their portals.
@@ -319,7 +319,7 @@ const family = (page: Page, token: string) =>
     return value;
   }, token);
 
-test("the font stacks are the ones of 0.11 until --fui-font-fallback is set, and then hold it after the Plex faces", async ({ page }) => {
+test("the font stacks hold --fui-font-fallback after the Plex faces, and the label voice is the sans", async ({ page }) => {
   await open(page);
   const SANS = '"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif';
   const DISPLAY = '"IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif';
@@ -327,13 +327,13 @@ test("the font stacks are the ones of 0.11 until --fui-font-fallback is set, and
   expect(await family(page, "--fui-font-sans")).toBe(SANS);
   expect(await family(page, "--fui-font-display")).toBe(DISPLAY);
   expect(await family(page, "--fui-font-mono")).toBe(MONO);
-  expect(await family(page, "--fui-font-label")).toBe(MONO);
+  expect(await family(page, "--fui-font-label")).toBe(SANS);
   // What the page itself is set in.
   expect(await page.locator(".fui-popover").first().evaluate((node) => getComputedStyle(node).fontFamily)).toBe(SANS);
   await page.evaluate(() => document.documentElement.style.setProperty("--fui-font-fallback", '"IBM Plex Sans Arabic"'));
   expect(await family(page, "--fui-font-sans")).toBe('"IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif');
   expect(await family(page, "--fui-font-display")).toBe('"IBM Plex Sans Condensed", "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif');
-  expect(await family(page, "--fui-font-label")).toBe('"IBM Plex Mono", "IBM Plex Sans Arabic", SFMono-Regular, Consolas, "Liberation Mono", monospace');
+  expect(await family(page, "--fui-font-mono")).toBe('"IBM Plex Mono", "IBM Plex Sans Arabic", SFMono-Regular, Consolas, "Liberation Mono", monospace');
   expect(await page.locator(".fui-popover").first().evaluate((node) => getComputedStyle(node).fontFamily)).toContain('"IBM Plex Sans Arabic"');
 });
 

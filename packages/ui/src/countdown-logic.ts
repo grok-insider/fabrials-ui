@@ -6,6 +6,8 @@
  * so a tab that slept, a slow phone or a clock set back cannot gain or lose time.
  */
 
+import { numberFormat } from "./intl";
+
 export type CountdownTone = "calm" | "low" | "urgent";
 
 /** A moment: a `Date`, milliseconds since the epoch, or an ISO string. `null` (or a string that does not parse) is no deadline. */
@@ -79,8 +81,8 @@ export function formatCountdown(
   { format = "auto", round = "up" }: { format?: CountdownFormat; round?: "up" | "down" } = {},
 ): string {
   const total = Math.max(0, round === "up" ? Math.ceil(ms / 1000) : Math.floor(ms / 1000));
-  const plain = new Intl.NumberFormat(locale, { useGrouping: false });
-  const padded = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
+  const plain = numberFormat(locale, { useGrouping: false });
+  const padded = numberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
   const seconds = padded.format(total % 60);
   if (format === "mm:ss") return `${padded.format(Math.floor(total / 60))}:${seconds}`;
   const hours = Math.floor(total / 3600);

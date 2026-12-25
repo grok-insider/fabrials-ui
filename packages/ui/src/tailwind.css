@@ -37,7 +37,13 @@
   --color-danger-ink: var(--fui-danger-ink);
   --color-info: var(--info);
   --color-info-ink: var(--fui-info-ink);
+  --color-field: var(--fui-field);
+  --color-fill: var(--fui-fill);
+  --color-fill-hover: var(--fui-fill-hover);
+  --color-fill-press: var(--fui-fill-press);
+  --color-separator: var(--fui-separator);
   --color-control-border: var(--fui-control-border);
+  --color-control-border-strong: var(--fui-control-border-strong);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -59,6 +65,8 @@
   --font-display: var(--fui-font-display);
   --font-label: var(--fui-font-label);
   --font-heading: var(--fui-font-sans);
+
+  --text-control: var(--fui-text-control);
 
   --radius-plate: var(--fui-radius-plate);
   --radius-xs: var(--fui-radius-xs);

@@ -266,7 +266,7 @@ export function AgentThinking({
   return (
     <div className={join("fui-agent-thinking", className)} data-status={working ? undefined : status} data-tone={tone} role="status" {...props}>
       <AgentMark outcome={working ? undefined : status} tone={tone} variant={variant ?? kind.variant} />
-      <WorkLabel className="fui-agent-thinking-label" duration={1.8} frame={frame} shimmer={shimmer && working} tone={tone}>
+      <WorkLabel className="fui-agent-thinking-label" frame={frame} shimmer={shimmer && working} tone={tone}>
         {words}
       </WorkLabel>
       {timer ? (
@@ -287,14 +287,12 @@ export function WorkLabel({
   frame,
   shimmer,
   tone = "light",
-  duration = 1.8,
   className,
 }: {
   children: string;
   frame: string | null;
   shimmer: boolean;
   tone?: AgentTone;
-  duration?: number;
   className?: string;
 }) {
   return (
@@ -302,7 +300,6 @@ export function WorkLabel({
       className={join(className, "fui-scramble-text", shimmer && "fui-shimmer-text")}
       data-scrambling={frame !== null || undefined}
       data-tone={shimmer && tone === "light" ? "light" : undefined}
-      style={shimmer ? ({ "--fui-shimmer-spread": `${children.length * 2}px`, "--fui-shimmer-duration": `${duration}s` } as CSSProperties) : undefined}
     >
       {children}
       {frame !== null ? (
@@ -459,7 +456,7 @@ export function TaskList({ tasks, title, label = "Tasks", labels: labelOverrides
               <span className="fui-task-title">
                 <span className="fui-sr-only">{`${labels[task.status]}: `}</span>
                 {task.status === "running" ? (
-                  <ShimmerText as="span" duration={1.8} tone="light">
+                  <ShimmerText as="span" tone="light">
                     {task.title}
                   </ShimmerText>
                 ) : (

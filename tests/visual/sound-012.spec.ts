@@ -94,7 +94,7 @@ test("a clip loads, then plays as a pressed key; once heard its words change; pr
   await expect(held).toHaveAttribute("data-state", "loading");
   await expect(held).toHaveAttribute("aria-busy", "true");
   await expect(held).toHaveAttribute("aria-pressed", "false");
-  await expect(held.locator(".fui-pixel-spinner")).toBeVisible();
+  await expect(held.locator(".fui-spinner")).toBeVisible();
   await expect(held).toBeEnabled();
   await page.evaluate(() => window.__soundBench!.release("held"));
   await expect(held).toHaveAttribute("aria-pressed", "true");

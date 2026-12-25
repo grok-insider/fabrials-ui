@@ -1,30 +1,14 @@
-// Origin: shadcn/ui, copied 2026-09-22. Restyled with fui- classes in 0.4; the 0.10 mark is a ring of square cells.
+// The name and the role are shadcn/ui's Spinner; the drawing is a ring of eight square cells with a light that goes round it.
 import type { ComponentProps } from "react";
-import { PixelSpinner, type SpinnerVariant } from "./pixel-spinner";
-import { classes as cn } from "./shared";
+import { classes } from "./shared";
 
-export type { SpinnerVariant };
-
-function Spinner({
-  className,
-  label = "Loading",
-  variant = "ring",
-  ...props
-}: ComponentProps<"svg"> & {
+export type SpinnerProps = Omit<ComponentProps<"span">, "children"> & {
+  /** What is being waited for, said to a screen reader. */
   label?: string;
-  /** `ring` (default), `dots`, `bars`, `grid`, or `line` for a row or a table cell. All square cells, all still under reduced motion. */
-  variant?: SpinnerVariant;
-}) {
-  return (
-    <PixelSpinner
-      data-slot="spinner"
-      role="status"
-      aria-label={label}
-      className={cn("fui-spinner", className)}
-      variant={variant}
-      {...props}
-    />
-  );
-}
+};
 
-export { Spinner };
+/** The one busy mark. It says its label as a status; with `aria-hidden` it is a mark only, for where words already say what is happening. */
+export function Spinner({ className, label = "Loading", ...props }: SpinnerProps) {
+  const spoken = props["aria-hidden"] ? undefined : { role: "status", "aria-label": label };
+  return <span data-slot="spinner" {...spoken} className={classes("fui-spinner", className)} {...props} />;
+}

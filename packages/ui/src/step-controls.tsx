@@ -7,6 +7,7 @@ import { useLocale } from "./labels";
 import { classes } from "./shared";
 import { clampStep, lastStep, stepDelay, stepPlayerReducer, type StepPlayerAction, type StepPlayerState } from "./step-player";
 import { Toolbar, ToolbarButton, ToolbarGroup, type ToolbarProps } from "./toolbar";
+import { numberFormat } from "./intl";
 
 export type UseStepPlayerOptions = {
   /** How many steps there are. */
@@ -228,7 +229,7 @@ export function StepControls({
   const first = atStart ?? at <= 0;
   const final = atEnd ?? at >= total - 1;
   const locale = useLocale(ownLocale);
-  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const number = useMemo(() => numberFormat(locale), [locale]);
   const where = labels.step(number.format(total === 0 ? 0 : at + 1), number.format(total));
   const playable = toggle != null || (play != null && pause != null);
   const press = playing ? (pause ?? toggle) : (play ?? toggle);

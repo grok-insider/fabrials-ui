@@ -165,12 +165,14 @@ for (const scheme of ["light", "dark"] as const) {
       await open(page, "tests-foundation--controls", scheme);
       const system = await palette(page);
 
-      // The switch is the plan's worst case: its thumb was Canvas on Canvas. On: Highlight track, HighlightText thumb. Off: CanvasText.
+      // On: a Highlight track and a HighlightText thumb. Off: an edge with nothing inside it but the thumb, in CanvasText.
       expect(await style(page, ".fui-switch[data-checked]", ["backgroundColor"])).toEqual({ backgroundColor: system.Highlight });
       expect(await style(page, ".fui-switch[data-checked] .fui-switch-thumb", ["backgroundColor"])).toEqual({ backgroundColor: system.HighlightText });
       await page.locator(".fui-switch").click();
       await expect(page.locator(".fui-switch[data-checked]")).toHaveCount(0);
-      expect(await style(page, ".fui-switch", ["backgroundColor"])).toEqual({ backgroundColor: system.Canvas });
+      const off = await style(page, ".fui-switch", ["backgroundColor", "borderTopStyle"]);
+      expect(off.borderTopStyle).toBe("solid");
+      expect([system.Canvas, system.Canvas.replace("rgb(", "rgba(").replace(")", ", 0)")]).toContain(off.backgroundColor);
       expect(await style(page, ".fui-switch .fui-switch-thumb", ["backgroundColor"])).toEqual({ backgroundColor: system.CanvasText });
 
       for (const selector of [".fui-checkbox[data-checked]", ".fui-checkbox[data-indeterminate]"]) {

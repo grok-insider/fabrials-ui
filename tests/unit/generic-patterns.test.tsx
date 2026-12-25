@@ -119,17 +119,9 @@ test("suggestion grid wraps each card in a list item", () => {
   assert.match(html, /<button type="button" class="fui-suggestion-card" disabled="">/);
 });
 
-test("shimmer text is plain text with CSS variables for the sweep", () => {
-  const html = renderToStaticMarkup(
-    <ShimmerText as="span" duration={1.4}>
-      Thinking
-    </ShimmerText>,
-  );
-  assert.equal(
-    html,
-    '<span class="fui-shimmer-text" style="--fui-shimmer-spread:16px;--fui-shimmer-duration:1.4s">Thinking</span>',
-  );
-  assert.match(renderToStaticMarkup(<ShimmerText>Loading</ShimmerText>), /^<p /);
+test("words at work are plain text: one element, one class and a tone", () => {
+  assert.equal(renderToStaticMarkup(<ShimmerText as="span">Thinking</ShimmerText>), '<span class="fui-shimmer-text">Thinking</span>');
+  assert.equal(renderToStaticMarkup(<ShimmerText tone="light">Reading</ShimmerText>), '<p class="fui-shimmer-text" data-tone="light">Reading</p>');
 });
 
 test("file thumb shows an image for image sources and a typed tile otherwise", () => {

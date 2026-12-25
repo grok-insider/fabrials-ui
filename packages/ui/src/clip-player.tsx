@@ -20,7 +20,7 @@ import {
   type ClipState,
 } from "./clip-logic";
 import { Button, type ButtonProps } from "./controls";
-import { PixelSpinner } from "./pixel-spinner";
+import { Spinner } from "./spinner";
 import { classes } from "./shared";
 import { claimSound, releaseSound } from "./sound-bus";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
@@ -379,7 +379,7 @@ export function ClipButton({
       size={iconOnly ? ICON_SIZES[size] : size}
       variant={variant}
     >
-      {phase === "loading" ? <PixelSpinner aria-hidden /> : phase === "playing" ? <Square aria-hidden fill="currentColor" /> : <Volume2 aria-hidden />}
+      {phase === "loading" ? <Spinner aria-hidden /> : phase === "playing" ? <Square aria-hidden fill="currentColor" /> : <Volume2 aria-hidden />}
       {iconOnly ? (
         labelContent === undefined ? null : (
           <span className="fui-sr-only">{labelContent}</span>

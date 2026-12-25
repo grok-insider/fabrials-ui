@@ -8,6 +8,7 @@ import {
   NativeSelect,
   Table,
   useLocale,
+  numberFormat,
 } from "@fabrials/ui";
 import * as React from "react";
 
@@ -55,8 +56,8 @@ export function ConsumptionView({
     },
     states: { ...consumptionViewLabels.states, ...labels?.states },
   };
-  const number = new Intl.NumberFormat(locale);
-  const money = new Intl.NumberFormat(locale, {
+  const number = numberFormat(locale);
+  const money = numberFormat(locale, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 2,

@@ -107,17 +107,17 @@ test("a long figure of a Stat says how long it is, so a group can fit it; a shor
 });
 
 test("what leaves uses the quick-out curve of what arrives, not one that holds it still first", () => {
-  assert.equal(root["--fui-ease-exit"], "cubic-bezier(0.16, 1, 0.3, 1)");
-  assert.equal(root["--fui-ease-exit"], root["--fui-ease-out"]);
+  assert.equal(root["--fui-ease-out"], "cubic-bezier(0.16, 1, 0.3, 1)");
+  assert.equal(root["--fui-ease-exit"], "var(--fui-ease-out)");
   // The one exit written in script (a filter chip leaving) is the same curve.
   assert.match(readFileSync(new URL("../../packages/ui/src/filter-chip.tsx", import.meta.url), "utf8"), /easing: "cubic-bezier\(0\.16, 1, 0\.3, 1\)"/);
 });
 
 test("under reduced motion what comes over the page still fades, and nothing else moves", () => {
   const reduce = "(prefers-reduced-motion: reduce)";
-  // The three lengths are 0; the fade has lengths of its own, which that block does not touch.
+  // Every length a movement uses is 0; the fade has lengths of its own, which that block does not touch.
   const reduced = styleRules(tokens).filter(({ at }) => String(at).includes(reduce));
-  assert.deepEqual(reduced, [{ selectors: [":root"], at: [`@media ${reduce}`], declarations: [["--fui-duration-fast", "0ms"], ["--fui-duration", "0ms"], ["--fui-duration-slow", "0ms"]] }]);
+  assert.deepEqual(reduced, [{ selectors: [":root", ":host"], at: [`@media ${reduce}`], declarations: [["--fui-duration-fast", "0ms"], ["--fui-duration", "0ms"], ["--fui-duration-slow", "0ms"], ["--fui-duration-spring", "0ms"]] }]);
   assert.deepEqual([root["--fui-duration-fade"], root["--fui-duration-fade-exit"]], ["150ms", "100ms"]);
   // The palette and its veil have a length of their own, which weighs the same and is 0 here: the fade has the last word on them too.
   const surfaces = ":root :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop)";

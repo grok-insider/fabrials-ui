@@ -9,6 +9,7 @@
 
 import type { Worksheet, SheetCell, SheetMerge, Workbook } from "./spreadsheet-data";
 import { parseAddress } from "./spreadsheet-data";
+import { dateFormat, numberFormat } from "./intl";
 
 export type { CellValue, Worksheet, SheetCell, SheetMerge, Workbook } from "./spreadsheet-data";
 
@@ -259,7 +260,7 @@ export function isDateFormat(code: string): boolean {
 export function formatNumber(value: number, code: string, locale: string = "en"): string {
   const sections = code.split(";");
   const section = (value < 0 && sections[1] ? sections[1] : sections[0]) ?? "General";
-  if (/^General$/i.test(section.trim()) || section.trim() === "") return new Intl.NumberFormat(locale, { maximumSignificantDigits: 11, useGrouping: false }).format(value);
+  if (/^General$/i.test(section.trim()) || section.trim() === "") return numberFormat(locale, { maximumSignificantDigits: 11, useGrouping: false }).format(value);
   if (section.trim() === "@") return String(value);
   const literal = section.replace(/"([^"]*)"/g, "$1").replace(/\\(.)/g, "$1");
   const currency = /\[\$([^\]-]*)[^\]]*\]/.exec(literal)?.[1] ?? /[$€£¥₹]/.exec(literal)?.[0] ?? "";
@@ -271,7 +272,7 @@ export function formatNumber(value: number, code: string, locale: string = "en")
   let text: string;
   if (/E[+-]/i.test(pattern)) text = shown.toExponential(decimals).toUpperCase().replace(/E\+?(-?)(\d)$/, "E+$10$2").replace("E+-", "E-");
   else
-    text = new Intl.NumberFormat(locale, {
+    text = numberFormat(locale, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
       useGrouping: /[#0],[#0]/.test(pattern),
@@ -296,7 +297,7 @@ function formatDate(date: Date, code: string, locale: string = "en"): string {
   if (hasDate) options.dateStyle = "medium";
   if (hasTime) options.timeStyle = seconds ? "medium" : "short";
   if (!hasDate && !hasTime) options.dateStyle = "medium";
-  return new Intl.DateTimeFormat(locale, options).format(date);
+  return dateFormat(locale, options).format(date);
 }
 
 // ------------------------------------------------------------------ XLSX

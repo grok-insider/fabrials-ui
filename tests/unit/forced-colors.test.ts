@@ -54,15 +54,11 @@ const selectors = [
   '.fui-tabs-list[data-variant="segmented"] .fui-tab[data-active]::after',
   ".fui-timeline-marker",
   ".fui-toggle-group",
-  ".fui-toggle[data-pressed]",
   ".fui-toggle[data-pressed]::after",
   // 4. focus
   ".fui-command-input-wrapper:focus-within",
   ".fui-input-group:has(.fui-input-group-control:focus-visible)",
-  // the same parts elsewhere: the sheen is off, the sliding plate is gone, work of unknown length is a dashed line
-  ".fui-checkbox",
-  ".fui-radio",
-  ".fui-switch",
+  // the same parts elsewhere: the sliding plate is gone, work of unknown length is a dashed line
   ".fui-toggle-group[data-indicator]::before",
   ".fui-progress-indicator[data-indeterminate]",
   ".fui-progress-ring[data-indeterminate] .fui-progress-ring-track",
@@ -113,12 +109,12 @@ test("pressed and active are never a Highlight fill behind a label, and never an
     assert.doesNotMatch(own, /background: Highlight|HighlightText/, `${selector} must not fill its label's background`);
     if (/data-pressed|data-active/.test(selector)) assert.doesNotMatch(own, /outline/, `${selector} must not use an outline`);
   }
-  // A bar of its own says it instead, on a toggle and on a segmented tab alike.
+  // A bar of its own says it instead, on a toggle and on a segmented tab alike, placed inside the key.
+  for (const key of [".fui-toggle", '.fui-tabs-list[data-variant="segmented"] .fui-tab[data-active]']) assert.equal(forced(key).position ?? declared(styles, key).position, "relative", key);
   for (const key of [".fui-toggle[data-pressed]", '.fui-tabs-list[data-variant="segmented"] .fui-tab[data-active]']) {
     const bar = forced(`${key}::after`);
     assert.equal(bar.background, "Highlight", key);
     assert.equal(bar["block-size"], "3px", key);
-    assert.equal(forced(key).position, "relative", key);
   }
 });
 

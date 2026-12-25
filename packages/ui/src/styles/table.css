@@ -24,7 +24,7 @@
   .fui-table caption {
     padding: var(--fui-space-3) var(--fui-space-4);
     color: var(--muted-foreground);
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
     text-align: start;
     caption-side: top;
   }
@@ -43,7 +43,7 @@
     color: var(--muted-foreground);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
-    font-weight: var(--fui-weight-regular);
+    font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-label);
     letter-spacing: var(--fui-tracking-label);
     white-space: nowrap;
@@ -61,10 +61,6 @@
   .fui-table :is(th, td)[data-numeric] {
     text-align: end;
     font-variant-numeric: tabular-nums;
-  }
-  .fui-table td[data-numeric] {
-    font-family: var(--fui-font-label);
-    font-weight: var(--fui-weight-medium);
   }
   .fui-table tbody tr:last-child td {
     border-bottom: 0;

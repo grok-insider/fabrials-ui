@@ -1,6 +1,6 @@
 /* Slider and SliderGroup. */
 @layer components {
-  /* Slider: a sunken track, a Stormlight fill and a raised fader cap with a centre line. */
+  /* Slider: a flat track, a Stormlight fill and a solid cap. The track starts and ends on the edges of its column. */
   .fui-slider {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -12,57 +12,40 @@
   .fui-slider[data-marks] {
     padding-block-end: var(--fui-space-4);
   }
+  /* One column when there is neither a label nor a value beside the track. */
+  .fui-slider > .fui-slider-control:only-child {
+    grid-column: 1 / -1;
+  }
   .fui-slider-control {
     position: relative;
     display: flex;
     align-items: center;
     min-height: 1.75rem;
-    padding-inline: 0.375rem;
     touch-action: none;
     cursor: pointer;
   }
   .fui-slider-track {
     position: relative;
     width: 100%;
-    height: 0.375rem;
-    border-radius: var(--fui-radius-xs);
-    background: var(--muted);
-    box-shadow: var(--fui-shadow-well), inset 0 0 0 1px color-mix(in oklab, var(--fui-control-border) 45%, transparent);
+    height: 0.25rem;
+    border-radius: var(--fui-radius-full);
+    background: var(--fui-fill-press);
   }
   .fui-slider-indicator {
     border-radius: inherit;
     background-color: var(--brand);
-    background-image: var(--fui-sheen);
   }
   .fui-slider-thumb {
-    width: 0.75rem;
-    height: 1.25rem;
-    border: 1px solid var(--fui-control-border);
-    border-radius: var(--fui-radius-xs);
-    background-color: var(--card);
-    background-image: var(--fui-sheen-soft);
-    box-shadow: var(--fui-shadow-xs), var(--fui-highlight);
-    transition: box-shadow var(--fui-duration) var(--fui-ease), border-color var(--fui-duration) var(--fui-ease);
+    width: 0.625rem;
+    height: 1.125rem;
+    border-radius: var(--fui-radius-sm);
+    background-color: var(--foreground);
+    transition: background-color var(--fui-duration) var(--fui-ease);
   }
   .fui-slider-thumb::before {
     content: "";
     position: absolute;
-    inset: -0.75rem -0.5rem;
-  }
-  .fui-slider-thumb::after {
-    content: "";
-    position: absolute;
-    inset-block: 0.3125rem;
-    left: calc(50% - 0.5px);
-    width: 1px;
-    background: var(--fui-control-border);
-  }
-  .fui-slider-thumb:hover,
-  .fui-slider-thumb[data-dragging] {
-    border-color: color-mix(in oklab, var(--fui-control-border) 55%, var(--foreground));
-  }
-  .fui-slider-thumb[data-dragging] {
-    box-shadow: var(--fui-shadow-sm), var(--fui-highlight);
+    inset: -0.8125rem -0.5625rem;
   }
   .fui-slider-thumb:has(:focus-visible) {
     outline: 2px solid var(--fui-focus);
@@ -79,7 +62,7 @@
   }
   .fui-slider-marks {
     position: absolute;
-    inset-inline: 0.375rem;
+    inset-inline: 0.3125rem;
     top: calc(50% + 0.5rem);
     height: 0.375rem;
     pointer-events: none;
@@ -103,9 +86,8 @@
     inset-inline-start: 0;
     translate: -50% 0;
     color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    letter-spacing: var(--fui-tracking-label);
+    font-size: var(--fui-text-xs);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .fui-slider-mark-label:dir(rtl) {
@@ -123,10 +105,8 @@
   .fui-slider-value {
     min-width: 3ch;
     color: var(--foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
+    font-size: var(--fui-text-control);
     font-variant-numeric: tabular-nums;
-    letter-spacing: var(--fui-tracking-label);
     text-align: end;
     white-space: nowrap;
   }
@@ -174,8 +154,7 @@
       background: Highlight;
     }
     .fui-slider-thumb {
-      border-color: ButtonText;
-      background: ButtonFace;
+      background: ButtonText;
     }
     .fui-slider-mark {
       background: CanvasText;

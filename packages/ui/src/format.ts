@@ -1,6 +1,8 @@
 // Pure formatters: no hooks, no browser APIs, no directive, so a Server Component can call them. Each is still exported
 // from the module of the component it belongs to (file-size, relative-time, file-thumb).
 
+import { dateFormat, numberFormat, relativeFormat } from "./intl";
+
 const BYTE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
 
 function isEnglish(locale: string) {
@@ -25,8 +27,8 @@ export function formatBytes(locale: string | undefined = "en", bytes: number): s
     index += 1;
   }
   // English prints the unit "byte" in full ("812 byte") under `unitDisplay: "short"`; a size reads "812 B" everywhere else.
-  if (index === 0 && isEnglish(locale)) return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value)} B`;
-  return new Intl.NumberFormat(locale, {
+  if (index === 0 && isEnglish(locale)) return `${numberFormat(locale, { maximumFractionDigits: 0 }).format(value)} B`;
+  return numberFormat(locale, {
     style: "unit",
     unit: BYTE_UNITS[index],
     unitDisplay: "short",
@@ -62,9 +64,9 @@ export function formatRelativeTime(
   const abs = Math.abs(seconds);
   const absoluteAfter = (opts.absoluteAfterDays ?? 30) * 86_400;
   if (abs >= absoluteAfter) {
-    return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: opts.timeZone }).format(time);
+    return dateFormat(locale, { dateStyle: "medium", timeZone: opts.timeZone }).format(time);
   }
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: opts.style ?? "long" });
+  const format = relativeFormat(locale, { numeric: "auto", style: opts.style ?? "long" });
   if (abs < 45) return format.format(0, "second");
   for (const [unit, size] of UNITS) {
     if (abs >= size || unit === "second") return format.format(Math.round(seconds / size), unit);
@@ -94,7 +96,7 @@ export function formatAbsoluteTime(
   const value = new Date(date);
   if (!Number.isFinite(value.getTime())) return "";
   const options = typeof format === "function" ? format(value, opts.now ?? Date.now()) : format;
-  return new Intl.DateTimeFormat(locale, { timeZone: opts.timeZone, ...options }).format(value);
+  return dateFormat(locale, { timeZone: opts.timeZone, ...options }).format(value);
 }
 
 /** A short type label for a file tile, from the extension or else the MIME type ("PDF", "JSON", "FILE"). */

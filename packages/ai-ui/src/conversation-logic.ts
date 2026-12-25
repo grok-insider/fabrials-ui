@@ -2,6 +2,8 @@
 // the reader scrolls away), written as plain functions with no dependency. No directive: nothing here touches the DOM.
 
 /** What a scroll container says about itself: where it is, how tall its content is and how much of it shows. */
+import { pluralRules } from "@fabrials/ui";
+
 export type ConversationMetrics = { scrollTop: number; scrollHeight: number; clientHeight: number };
 
 export type ConversationAnchor = "end" | "start";
@@ -301,7 +303,7 @@ export function checkpointLabel(text: string, max = 140): string {
   return `${characters.slice(0, max - 1).join("").trimEnd()}…`;
 }
 
-const plural = new Intl.PluralRules("en");
+const plural = pluralRules("en");
 
 export type ConversationScrollButtonLabels = {
   /** The key's name. */

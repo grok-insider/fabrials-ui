@@ -162,7 +162,7 @@ export function VoiceInputButtonView({
       type="button"
     >
       {status === "transcribing" || status === "requesting" ? (
-        <Spinner aria-hidden label="" role="presentation" />
+        <Spinner aria-hidden />
       ) : (
         <span className="fui-voice-icon">
           <MicIcon />

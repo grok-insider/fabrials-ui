@@ -22,7 +22,7 @@ import {
 } from "./dither";
 import { DITHER_BACKGROUND } from "./dither-presets";
 import { prefersReducedMotion } from "./reduced-motion";
-import { colorToRgba } from "./resolve-color";
+import { colorToRgba, resolveColor } from "./resolve-color";
 import { classes } from "./shared";
 import { documentTheme, subscribeDocumentTheme, themeOf } from "./theme";
 
@@ -103,17 +103,10 @@ export type DitherCanvasProps = {
   style?: CSSProperties;
 };
 
-/** Any CSS colour (oklch, var-substituted) as RGB, read back from a 1×1 canvas. */
-function cssColor(value: string): Rgb | undefined {
-  const rgba = colorToRgba(value);
-  return rgba && [rgba[0], rgba[1], rgba[2]];
-}
-
 /** The surface behind the canvas, which a ramp stop named "background" stands for. */
 function resolveSurface(canvas: HTMLCanvasElement): Rgb {
-  const style = getComputedStyle(canvas);
-  const surface = style.getPropertyValue("--fui-dither-bg").trim() || style.getPropertyValue("--background").trim();
-  return cssColor(surface) ?? [22, 26, 33];
+  const rgba = colorToRgba(resolveColor("var(--fui-dither-bg, var(--background))", canvas) ?? "");
+  return rgba ? [rgba[0], rgba[1], rgba[2]] : [5, 5, 5];
 }
 
 function resolveRamp(canvas: HTMLCanvasElement, colors: string[]): Rgb[] {

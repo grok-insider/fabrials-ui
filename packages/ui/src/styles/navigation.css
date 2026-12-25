@@ -37,10 +37,9 @@
     padding: 3px;
     border: 0;
     border-radius: var(--fui-radius-md);
-    background: var(--muted);
+    background: var(--fui-fill);
     position: relative;
     isolation: isolate;
-    box-shadow: none;
   }
   .fui-tabs-list[data-variant="segmented"] .fui-tab {
     display: inline-flex;
@@ -56,18 +55,15 @@
     font: inherit;
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
     cursor: pointer;
     transition:
       background-color var(--fui-duration) var(--fui-ease),
-      color var(--fui-duration) var(--fui-ease),
-      box-shadow var(--fui-duration) var(--fui-ease);
+      color var(--fui-duration) var(--fui-ease);
   }
   .fui-tabs-list[data-variant="segmented"] .fui-tab[data-active] {
     background: var(--fui-segment);
     color: var(--foreground);
-    box-shadow:
-      var(--fui-shadow-xs),
-      0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
   }
   /* Tabs for a vertical rail and a one-line strip that scrolls. The rail sits on the sidebar surface (its current
      row is --sidebar-accent, a 2 px Stormlight bar on the inline-start edge); the strip keeps the underline. */
@@ -101,7 +97,6 @@
   }
   .fui-tabs-list[data-orientation="vertical"] .fui-tab[data-active] {
     background: var(--fui-sidebar-active);
-    box-shadow: var(--fui-shadow-xs), var(--fui-highlight);
     color: var(--sidebar-accent-foreground);
   }
   .fui-tabs-list[data-orientation="vertical"] .fui-tabs-indicator {
@@ -207,9 +202,6 @@
     z-index: 0;
     border-radius: calc(var(--fui-radius-md) - 2px);
     background: var(--fui-segment);
-    box-shadow:
-      var(--fui-shadow-xs),
-      0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
     pointer-events: none;
     top: var(--active-tab-top);
     left: var(--active-tab-left);
@@ -255,11 +247,6 @@
       transition-duration: var(--fui-duration-slow);
     }
   }
-  .fui-tabs-plate,
-  .fui-tabs-list[data-variant="segmented"] .fui-tab[data-active] {
-    background-image: none;
-    box-shadow: none;
-  }
   .fui-tabs-list-segmented:not([data-variant]) {
     inline-size: fit-content;
     max-inline-size: 100%;
@@ -270,22 +257,17 @@
     padding: 3px;
     border: 0;
     border-radius: var(--fui-radius-md);
-    background: var(--muted);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 5%, transparent);
+    background: var(--fui-fill);
   }
   .fui-tabs-list-segmented:not([data-variant]) :is(.fui-tab, [role="tab"])[data-active] {
     background: var(--fui-segment);
     color: var(--foreground);
-    box-shadow:
-      var(--fui-shadow-xs),
-      0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
   }
   @media (forced-colors: active) {
     .fui-tabs-list-segmented:not([data-variant]) {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
       box-shadow: none;
-      forced-color-adjust: none;
     }
   }
   .fui-tab {
@@ -636,7 +618,7 @@
     padding: 0;
     list-style: none;
     color: var(--muted-foreground);
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
   }
   .fui-breadcrumb-item {
     display: inline-flex;
@@ -660,7 +642,7 @@
   }
   .fui-breadcrumb-slash {
     font-family: var(--fui-font-label);
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
   }
   .fui-breadcrumb-separator svg,
   .fui-breadcrumb-ellipsis svg {
@@ -703,7 +685,7 @@
     border: 1px solid transparent;
     border-radius: var(--fui-radius-md);
     color: var(--muted-foreground);
-    font-size: 0.8125rem;
+    font-size: var(--fui-text-control);
     font-weight: var(--fui-weight-medium);
     font-variant-numeric: tabular-nums;
     text-decoration: none;

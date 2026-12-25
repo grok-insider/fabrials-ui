@@ -157,12 +157,12 @@ test("command rows: the active alias has the fill and the 2 px bar, a disabled r
   assert.equal(declared(styles, ".fui-command-option-main", "@container fui-command-options (max-width: 31.99rem)").display, "contents");
 });
 
-test("the command dialog follows DESIGN.md: 6 px, overlay shadow and highlight, one top for placement and height", () => {
+test("the command dialog follows DESIGN.md: 6 px, the overlay's shadow, one top for placement and height", () => {
   const dialog = declared(styles, ".fui-dialog.fui-command-dialog");
   assert.equal(dialog["--fui-command-top"], "min(14dvh, 9rem)");
   assert.equal(dialog["max-height"], "calc(100dvh - var(--fui-command-top) - 1.5rem)");
   assert.equal(dialog["border-radius"], "var(--fui-radius-lg)");
-  assert.equal(dialog["box-shadow"], "var(--fui-dialog-shadow, var(--fui-shadow-overlay), var(--fui-highlight))");
+  assert.equal(dialog["box-shadow"], "var(--fui-dialog-shadow, var(--fui-shadow-overlay))");
   assert.equal(declared(styles, '.fui-dialog.fui-command-dialog[data-placement="center"]').top, "var(--fui-command-top)");
 });
 

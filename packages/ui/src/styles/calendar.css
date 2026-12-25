@@ -66,8 +66,7 @@
     background: transparent;
     color: var(--foreground);
     font: inherit;
-    font-family: var(--fui-font-mono);
-    font-size: var(--fui-text-xs);
+    font-size: var(--fui-text-control);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition:
@@ -114,8 +113,6 @@
   }
   .fui-calendar-day[data-selected] {
     background-color: var(--brand);
-    background-image: var(--fui-sheen);
-    box-shadow: var(--fui-shadow-xs), var(--fui-bevel);
     color: var(--brand-foreground);
   }
   .fui-calendar-day[data-selected][data-today]::after {
@@ -162,12 +159,9 @@
     text-align: start;
     cursor: pointer;
   }
-  .fui-date-picker-trigger:hover:not(:disabled, :focus-visible, [data-popup-open]) {
-    border-color: color-mix(in oklab, var(--fui-control-border) 70%, var(--foreground));
-  }
   .fui-date-picker-trigger[data-popup-open] {
     border-color: var(--fui-focus);
-    box-shadow: var(--fui-shadow-well), var(--fui-focus-halo);
+    box-shadow: var(--fui-focus-halo);
   }
   .fui-date-picker-trigger:disabled {
     cursor: not-allowed;

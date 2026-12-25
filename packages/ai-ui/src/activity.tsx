@@ -78,7 +78,7 @@ export function ActivityDisclosure({
   const frame = useScramble(label);
   const text = (
     <>
-      <WorkLabel className="fui-activity-label" duration={1.6} frame={frame} shimmer={live}>
+      <WorkLabel className="fui-activity-label" frame={frame} shimmer={live}>
         {label}
       </WorkLabel>
       {live && timer ? <WorkTime startedAt={startedAt} /> : null}

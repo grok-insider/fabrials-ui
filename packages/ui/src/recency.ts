@@ -1,3 +1,5 @@
+import { dateFormat } from "./intl";
+
 export type RecencyBucket = "today" | "yesterday" | "week" | "month" | "older";
 
 export const RECENCY_LABELS: Readonly<Record<RecencyBucket, string>> = {
@@ -30,7 +32,7 @@ type CalendarDay = { year: number; month: number; day: number };
 
 function calendarDay(date: Date, timeZone?: string): CalendarDay {
   if (!timeZone) return { year: date.getFullYear(), month: date.getMonth(), day: date.getDate() };
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = dateFormat("en-US", {
     timeZone,
     year: "numeric",
     month: "numeric",
@@ -64,7 +66,7 @@ export function recencyGroupFor(
   if (age <= 7) return { key: "week", bucket: "week", label: labels.week };
   if (age <= 30) return { key: "month", bucket: "month", label: labels.month };
   const sameYear = target.year === today.year;
-  const label = new Intl.DateTimeFormat(options.locale ?? "en-US", {
+  const label = dateFormat(options.locale ?? "en-US", {
     month: "long",
     ...(sameYear ? {} : { year: "numeric" }),
     timeZone: "UTC",

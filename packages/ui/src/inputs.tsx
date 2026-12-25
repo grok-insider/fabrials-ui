@@ -4,8 +4,8 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { Eye, EyeOff, Minus, Plus, Search, TriangleAlert, X } from "lucide-react";
-import { IconButton } from "./icon-button";
-import { PixelSpinner } from "./pixel-spinner";
+import { IconKey } from "./icon-key";
+import { Spinner } from "./spinner";
 import { canonicalSize } from "./canonical-size";
 import { classes, type StyledProps } from "./shared";
 
@@ -82,7 +82,7 @@ export function SearchInput({
       data-disabled={disabled ? "" : undefined}
     >
       <span className="fui-search-input-icon" aria-hidden="true">
-        {loading ? <PixelSpinner /> : <Search />}
+        {loading ? <Spinner aria-hidden /> : <Search />}
       </span>
       <input
         {...props}
@@ -116,9 +116,9 @@ export function SearchInput({
         </span>
       ) : null}
       {clearable ? (
-        <IconButton type="button" size="icon-sm" label={clearLabel} tooltip={false} data-hit="end" className="fui-search-input-clear" onClick={clear}>
+        <IconKey type="button" size="icon-sm" label={clearLabel} data-hit="end" className="fui-search-input-clear" onClick={clear}>
           <X aria-hidden="true" />
-        </IconButton>
+        </IconKey>
       ) : null}
     </div>
   );
@@ -202,11 +202,10 @@ export function PasswordInput({
             onBlur?.(event);
           }}
         />
-        <IconButton
+        <IconKey
           type="button"
           size="icon-sm"
           label={showLabel}
-          tooltip={false}
           aria-pressed={visible}
           aria-controls={base}
           disabled={disabled}
@@ -215,7 +214,7 @@ export function PasswordInput({
           onClick={() => setVisible((shown) => !shown)}
         >
           {visible ? <EyeOff /> : <Eye />}
-        </IconButton>
+        </IconKey>
       </div>
       {warn ? (
         <p className="fui-password-input-caps" id={`${base}-caps`} aria-live="polite">
