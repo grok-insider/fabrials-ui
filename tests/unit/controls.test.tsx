@@ -251,6 +251,8 @@ test("native select: the chevron is the control's quiet ink, flips for rtl, surv
   assert.equal(base["background-image"].match(/linear-gradient\(/g)?.length, 2);
   assert.equal(base["--fui-chevron"], "var(--fui-quiet, var(--muted-foreground))");
   assert.doesNotMatch(Object.values(base).join(" "), /url\(/);
+  // Every measure of it grows with the text, the weight of its line too.
+  assert.doesNotMatch(Object.values(base).join(" "), /px/);
   // The control's end is physical in background-position: rtl places the two strokes again, at the inline end (the left).
   const strokes = (selector: string) => declared(styles, selector)["background-position"].split(", ");
   assert.deepEqual(strokes(select), ["right calc(var(--fui-chevron-end) + 0.3125rem) center", "right var(--fui-chevron-end) center"]);
@@ -260,6 +262,6 @@ test("native select: the chevron is the control's quiet ink, flips for rtl, surv
     assert.equal(declared(styles, fill)["background-color"], "var(--fui-fill)", fill);
     assert.equal(declared(styles, fill).background, undefined, fill);
   }
-  // Forced colors keep a gradient's own colors on a Canvas fill, so the browser draws its native arrow.
+  // A forced palette has no ink for a gradient, so the browser draws its native arrow.
   assert.deepEqual(declared(styles, select, "(forced-colors: active)"), { appearance: "auto", "background-image": "none" });
 });

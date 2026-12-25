@@ -135,6 +135,10 @@
   .fui-control-indicator {
     display: flex;
   }
+  .fui-checkbox svg {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+  }
   .fui-native-radio:checked::before,
   .fui-radio-indicator {
     content: "";

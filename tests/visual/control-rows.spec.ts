@@ -164,6 +164,20 @@ test("words longer than their control stay in its column, a file keeps a hint of
   expect(label).toBeGreaterThanOrEqual(5);
 });
 
+test("at 200 % the icons of a control and its mark grow with its words", async ({ page }) => {
+  for (const name of ["sizes", "words"]) {
+    await open(page, name);
+    const icons = () => page.locator("#storybook-root section svg").evaluateAll((all) => all.map((icon) => ({ of: icon.parentElement!.className, width: icon.getBoundingClientRect().width })));
+    const before = await icons();
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const after = await icons();
+    expect(before.length).toBeGreaterThan(3);
+    expect(before.filter(({ width }, index) => width && Math.abs(after[index]!.width - 2 * width) > 0.2 * width)).toEqual([]);
+  }
+});
+
 test("nothing moves when a control takes the focus", async ({ page }) => {
   await open(page, "named");
   const { stops, moved } = await page.evaluate(() => {
