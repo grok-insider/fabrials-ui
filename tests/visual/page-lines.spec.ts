@@ -2,7 +2,7 @@
 // the rule between two settings has the same space on both sides, and a header that stays has a line under it only while something
 // is there. The pictures of the benches are in foundation.spec.ts.
 import { expect, test, type Page } from "@playwright/test";
-import { baseline, box, words } from "./geometry";
+import { baseline, box, ring, words } from "./geometry";
 
 const open = async (page: Page, id: string, width = 1440) => {
   await page.setViewportSize({ width, height: 900 });
@@ -109,12 +109,15 @@ test("a state: the icon and the action are on the title's line, and the action g
   }
 });
 
-test("the glyph that opens the sidebar stands on the page's edge, over the title", async ({ page }) => {
+test("the glyph that opens the sidebar stands on the page's edge, over the title, and its ring is whole in the gutter", async ({ page }) => {
   for (const width of [1440, 390]) {
     await open(page, "patterns-product-pages--console", width);
-    const glyph = await box(page.locator(".fui-workspace-header .fui-sidebar-trigger-icon"));
+    const trigger = page.locator(".fui-workspace-header > .fui-sidebar-trigger");
     const title = await box(page.getByRole("heading", { level: 1 }));
-    expect(glyph.left, `${width} px`).toBeCloseTo(title.left, 0);
+    expect((await box(trigger.locator(".fui-sidebar-trigger-icon"))).left, `${width} px`).toBeCloseTo(title.left, 0);
+    for (let stops = 0; stops < 60 && !(await trigger.evaluate((node) => node === document.activeElement)); stops++) await page.keyboard.press("Tab");
+    await expect(trigger).toBeFocused();
+    expect((await ring(trigger))!.left, `${width} px`).toBeGreaterThanOrEqual(0);
   }
 });
 

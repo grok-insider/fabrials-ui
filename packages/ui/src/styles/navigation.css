@@ -73,9 +73,10 @@
   .fui-tabs-indicator:not([hidden]) ~ .fui-tab::after {
     content: none;
   }
+  /* A panel is a stop of Tab: its ring lies on the line of its tabs, which an outline further out would cross. */
   .fui-tab-panel {
     padding-block-start: var(--fui-space-5);
-    outline: none;
+    outline-offset: 0;
   }
   /* One line that scrolls. The strip is 4 px wider than its column on both sides, so that the ring of its first tab is whole;
      the tabs and the hairline stay on the column. */
@@ -217,6 +218,7 @@
   /* The first line of the panel is on the line of the first tab. */
   .fui-tabs[data-orientation="vertical"] > .fui-tab-panel {
     padding-block-start: calc((var(--fui-control-height-sm) - var(--fui-leading-sm)) / 2);
+    outline-offset: 2px;
   }
   @media (max-width: 47.99rem) {
     .fui-tabs[data-orientation="vertical"] {

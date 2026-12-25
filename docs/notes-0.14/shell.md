@@ -19,6 +19,7 @@
 - **Line tabs have no side padding.** The first word starts where the panel starts and the line under a word is as wide as the word. A product that gave the list a negative margin to line them up deletes it. In a box without padding, pad the list: `<TabsList style={{ padding: "0 var(--fui-space-5)" }}>`.
 - `TabsList scrollable` wraps the list in `div.fui-tabs-strip`, and that is the element that scrolls. `data-scrollable` is gone. A product that set `overflow-x: auto` on `.fui-tabs-list` itself uses `scrollable`: the ring of the first tab is no longer cut and the chosen tab stays in view.
 - A tab chosen with a key has its line, or its plate, at once. For a pointer the plate of segmented tabs takes 150 ms, as the plate of a `ToggleGroup` does (it was 240).
+- The panel of a tab is a stop of Tab, and it shows the focus ring when it has the focus. It showed nothing.
 - `NavTabs` renders the same `fui-tabs-strip`. A count is plain muted text beside the word.
 - **Vertical tabs** are rows with a fill: no bar, no plate, no edge. Below 48rem they stand above the panel. In a dialog without padding, pad the list.
 - **`NavigationMenu` shows where you are.** `active` on a `NavigationMenuLink`, or a plain `aria-current="page"`, fills it. A trigger whose panel holds the current page takes `aria-current="true"`. The chevron no longer turns.

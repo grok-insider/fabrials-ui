@@ -79,9 +79,10 @@
     transform: scaleX(-1);
   }
   /* First in a bar, it is the glyph that stands on the page's edge, with the words of the page under it; its target reaches into the
-     gutter. */
+     gutter, where a phone leaves 2 px for its ring. */
   .fui-workspace-header > .fui-sidebar-trigger:first-child {
     margin-inline-start: calc((1rem - var(--fui-control-height-sm)) / 2);
+    outline-offset: 0;
   }
 
   /* ---- its regions ---- */

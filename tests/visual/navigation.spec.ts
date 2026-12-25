@@ -2,7 +2,7 @@
 // a pointer reaches, where the page is said to be (forced colours included) and how the panel of a menu moves. The pictures of the
 // two benches are in foundation.spec.ts.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { box, words } from "./geometry";
+import { box, ring, words } from "./geometry";
 
 const open = async (page: Page, story: "tabs" | "bars", width = 1440, id = `tests-navigation--${story}`) => {
   await page.setViewportSize({ width, height: 1000 });
@@ -83,6 +83,20 @@ test("tabs beside their panel: the current one is a fill, the first line of the 
   expect(panel.width).toBe(list.width);
 });
 
+test("the panel is the next stop of Tab and shows it, with a ring that lies on the line of its tabs and never crosses them", async ({ page }) => {
+  await open(page, "tabs");
+  for (const id of ["line", "segments", "vertical"]) {
+    const piece = page.getByTestId(id);
+    const panel = piece.getByRole("tabpanel");
+    await piece.getByRole("tab", { selected: true }).focus();
+    await page.keyboard.press("Tab");
+    await expect(panel, id).toBeFocused();
+    const [around, list] = [(await ring(panel))!, await box(piece.getByRole("tablist"))];
+    if (id === "vertical") expect(around.left).toBeGreaterThan(list.right);
+    else expect(around.top, id).toBeCloseTo(list.bottom - 2, 0);
+  }
+});
+
 test("the mark of the chosen tab goes to what a pointer chooses, and is there at once for a key", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "tabs");
@@ -135,15 +149,10 @@ test("a strip keeps the chosen tab in view without moving the page, also when it
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowLeft");
   await expect(first).toBeFocused();
-  const reach = await first.evaluate((node) => {
-    const style = getComputedStyle(node);
-    return style.outlineStyle === "none" ? 0 : parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
-  });
-  expect(reach).toBeGreaterThan(0);
-  const [tab, edge] = [await box(first), await box(strip)];
-  expect(tab.left - reach).toBeGreaterThanOrEqual(edge.left);
-  expect(tab.top - reach).toBeGreaterThanOrEqual(edge.top);
-  expect(tab.bottom + reach).toBeLessThanOrEqual(edge.bottom);
+  const [around, edge] = [(await ring(first))!, await box(strip)];
+  expect(around.left).toBeGreaterThanOrEqual(edge.left);
+  expect(around.top).toBeGreaterThanOrEqual(edge.top);
+  expect(around.bottom).toBeLessThanOrEqual(edge.bottom);
   // "narrow" is one line on a phone and wraps above it; the tab stays in view when the window comes back.
   const narrow = page.getByTestId("strip-narrow").locator(".fui-tabs-strip");
   expect(await narrow.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
