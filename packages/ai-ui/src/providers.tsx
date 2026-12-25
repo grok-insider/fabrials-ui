@@ -116,7 +116,7 @@ export function ProviderReadings({ provider, text, ...reader }: Reader & { provi
         <dl className="fb-facts">
           {facts.map((line, index) => (
             <Fact key={index} term={line.label}>
-              {remark(line)}
+              <bdi>{remark(line)}</bdi>
             </Fact>
           ))}
         </dl>

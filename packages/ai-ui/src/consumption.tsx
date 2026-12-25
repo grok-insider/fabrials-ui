@@ -149,7 +149,11 @@ export function ConsumptionView({
                 <Item key={`${source}:${client}`}>
                   <ItemContent>
                     <ItemTitle>{client}</ItemTitle>
-                    {detail && <ItemDescription>{detail}</ItemDescription>}
+                    {detail && (
+                      <ItemDescription>
+                        <bdi>{detail}</bdi>
+                      </ItemDescription>
+                    )}
                   </ItemContent>
                   <ItemActions>
                     <StatusDot hollow={state === "no_activity" || state === "no_data"} label={text.states[state]} tone={STATE_TONE[state]} />

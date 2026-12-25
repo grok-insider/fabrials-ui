@@ -120,10 +120,12 @@
   .fb-error {
     color: var(--fui-danger-ink);
   }
-  /* What is compared or copied letter by letter. Beside words it is a little smaller, so that it looks as large as they do. */
+  /* What is compared or copied letter by letter, in the order it is written in any page. Beside words it is a little smaller, so that
+     it looks as large as they do. */
   .fb-mono {
     font-family: var(--fui-font-mono);
     overflow-wrap: anywhere;
+    unicode-bidi: plaintext;
   }
   code.fb-mono {
     font-size: 0.92em;

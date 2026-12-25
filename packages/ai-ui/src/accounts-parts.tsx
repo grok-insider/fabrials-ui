@@ -123,13 +123,13 @@ export function Fact({ term, children }: { term: ReactNode; children: ReactNode 
   );
 }
 
-/** A failure or a warning, in one line of plain ink with a glyph in the ink of its tone. */
+/** A failure or a warning, in one line of plain ink with a glyph in the ink of its tone. The words may be a server's, in any language. */
 export function Notice({ tone = "danger", className, children, ...props }: ComponentProps<"p"> & { tone?: "danger" | "warning" }) {
   const Glyph = tone === "danger" ? OctagonX : TriangleAlert;
   return (
     <p {...props} className={classes("fb-notice", className)} data-tone={tone}>
       <Glyph aria-hidden />
-      <span>{children}</span>
+      <span dir="auto">{children}</span>
     </p>
   );
 }

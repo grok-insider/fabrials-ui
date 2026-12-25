@@ -314,6 +314,19 @@ test("the right-to-left frame mirrors the rows and the labels", async ({ page })
   const meter = frame.getByRole("meter").first();
   const [track, fill] = await meter.locator(".fui-meter-track").evaluate((node) => [node.getBoundingClientRect().right, node.firstElementChild!.getBoundingClientRect().right]);
   expect(fill!).toBeCloseTo(track!, 0);
+  // What was not written in the language of the page keeps its own order: a sentence ends in its full stop, an address in its slash.
+  const lastAfterFirst = (node: Element, words: string) => {
+    node.textContent = words;
+    const letter = (index: number) => {
+      const range = document.createRange();
+      range.setStart(node.firstChild!, index);
+      range.setEnd(node.firstChild!, index + 1);
+      return range.getBoundingClientRect().left;
+    };
+    return letter(words.length - 1) > letter(0);
+  };
+  expect(await frame.locator(".fb-notice > span").first().evaluate(lastAfterFirst, "The provider did not answer.")).toBe(true);
+  expect(await frame.locator("code.fb-mono").first().evaluate(lastAfterFirst, "10.0.0.7:4096/spanreed/")).toBe(true);
 });
 
 test("on a phone whose text is twice as large, what a card says stays inside its margins", async ({ page }) => {
