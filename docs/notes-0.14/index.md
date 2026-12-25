@@ -44,7 +44,14 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `subscribeTick` | `useClock(intervalMs)` for the time, `useCountdown` for what is left, `RelativeTime` for an age: one interval for each period, as before. The note of 0.12 offered `subscribeTick` in place of a timer of your own; no product took it |
 | `keyboardInset` | `useViewportInsets` writes the height of the keyboard in `--fui-keyboard-inset` |
 | `COUNTDOWN_MARKS`, `COUNTDOWN_THRESHOLDS`, `crossedMark`, `deadlineTime`, `remainingMs()`, `toneOf`, `wholeSeconds` | `useCountdown(deadline, { offset, marks, thresholds })` returns `remainingMs`, `seconds`, `tone` and `crossed` |
+| `columnName`, `cellAddress`, `parseAddress`, `asCell`, `cellText`, `cellKind` | `Spreadsheet` names and draws its cells. The five types of a workbook stay |
 | `formatClock(seconds)` | `formatDuration(seconds * 1000)`. The note of the formatters gave it until 0.15 |
+
+### What left the other addresses
+
+| Export | Instead |
+| --- | --- |
+| `parseXml`, `XmlNode`, `unzip`, `isDateFormat`, `formatNumber`, `serialToDate`, `detectDelimiter`, `csvNumber`, `parseCsv`, of `@fabrials/ui/spreadsheet` | `readSpreadsheet`, `readXlsx` and `csvToSheet`, which stay there with `SpreadsheetError` and the types |
 
 ### What has one address now
 

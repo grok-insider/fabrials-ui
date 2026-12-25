@@ -4,14 +4,12 @@
  * values, shared and inline strings, formula results (not formulas' recalculation), dates in both date systems, the common
  * number formats, several sheets (hidden ones are left out), column widths, merged cells and frozen panes. What it does
  * not: the old binary .xls, .ods, password-protected workbooks, charts, pictures, styles and conditional formats.
- * Import it from "@fabrials/ui/spreadsheet".
+ * What a product takes from here is in `workbook.ts`.
  */
 
 import type { Worksheet, SheetCell, SheetMerge, Workbook } from "./spreadsheet-data";
 import { parseAddress } from "./spreadsheet-data";
 import { dateFormat, numberFormat } from "./intl";
-
-export type { CellValue, Worksheet, SheetCell, SheetMerge, Workbook } from "./spreadsheet-data";
 
 export class SpreadsheetError extends Error {
   constructor(

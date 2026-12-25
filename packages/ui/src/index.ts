@@ -55,7 +55,7 @@ export * from "./image-viewer";
 export * from "./image-viewer-provider";
 export * from "./media-player";
 export type { AudioPlayerProps, PlayerLabels } from "./player-frame";
-export * from "./spreadsheet-data";
+export type { CellValue, SheetCell, SheetMerge, Workbook, Worksheet } from "./spreadsheet-data";
 export * from "./spreadsheet";
 export * from "./command";
 export * from "./command-parts";

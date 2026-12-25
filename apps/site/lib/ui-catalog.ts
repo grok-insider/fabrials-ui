@@ -545,7 +545,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "Spreadsheet",
     "Collections",
     "A read-only workbook: letters and row numbers that stay in view, frozen panes, merged cells, sheet tabs.",
-    ["Spreadsheet", "cellText", "cellAddress", "columnName"],
+    ["Spreadsheet"],
     [
       ["workbook", "{ sheets: { name, rows, columnWidths?, merges?, frozen?, truncated? }[] }", "The sheets to read, as rows of cells. A cell is a value or { value, text?, formula?, error? }, where text is what the file showed."],
       ["sheet", "number", "The sheet on show, by its place, when the host holds it."],

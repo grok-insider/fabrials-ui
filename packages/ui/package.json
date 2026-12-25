@@ -28,8 +28,8 @@
       "import": "./dist/dither.js"
     },
     "./spreadsheet": {
-      "types": "./dist/spreadsheet-read.d.ts",
-      "import": "./dist/spreadsheet-read.js"
+      "types": "./dist/workbook.d.ts",
+      "import": "./dist/workbook.js"
     },
     "./export": {
       "types": "./dist/export.d.ts",
