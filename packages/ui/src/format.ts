@@ -117,6 +117,8 @@ export type DurationOptions = {
   hours?: "auto" | "always" | "never";
   /** "04:59" instead of "4:59". */
   padMinutes?: boolean;
+  /** Whether `short` writes tenths under ten seconds. Off for a clock that ticks once a second: "3s". */
+  tenths?: boolean;
 };
 
 /**
@@ -125,7 +127,7 @@ export type DurationOptions = {
  */
 export function formatDuration(
   ms: number,
-  { style = "clock", locale, round = "down", hours: showHours = "auto", padMinutes = false }: DurationOptions = {},
+  { style = "clock", locale, round = "down", hours: showHours = "auto", padMinutes = false, tenths: showTenths = true }: DurationOptions = {},
 ): string {
   const length = Number.isFinite(ms) ? Math.max(0, ms) : 0;
   const whole = round === "up" ? Math.ceil : Math.floor;
@@ -148,7 +150,7 @@ export function formatDuration(
   if (style === "short") {
     // Under ten seconds the tenths still say something; from an hour up the seconds no longer do.
     const tenths = whole(length / 100) / 10;
-    if (tenths < 10) return unit(tenths, "second", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    if (showTenths && tenths < 10) return unit(tenths, "second", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     if (total < 60) return unit(total, "second");
     if (hours === 0) return `${unit(minutes, "minute")} ${unit(seconds, "second", { minimumIntegerDigits: 2 })}`;
     return `${unit(hours, "hour", { useGrouping: false })} ${unit(minutes, "minute", { minimumIntegerDigits: 2 })}`;

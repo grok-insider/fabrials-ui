@@ -92,6 +92,9 @@ test("a short length keeps two units, and tenths while they say something", () =
   assert.equal(short(3_720_000), "1h 02m");
   assert.equal(short(100 * 3_600_000), "100h 00m");
   assert.equal(short(64_000, "es"), "1min 04s");
+  // A clock that ticks once a second would show tenths that jump.
+  const ticking = (ms: number) => spaced(formatDuration(ms, { style: "short", tenths: false }));
+  assert.deepEqual([999, 3_900, 9_999, 64_000].map(ticking), ["0s", "3s", "9s", "1m 04s"]);
   const left = (ms: number) => spaced(formatDuration(ms, { style: "short", round: "up" }));
   assert.equal(left(50), "0.1s");
   assert.equal(left(1_100), "1.1s");
