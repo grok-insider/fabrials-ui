@@ -3,11 +3,13 @@
   /* What a provider says, 16 px from one thing to the next: what failed, the limits, the facts and the reset credits. */
   .fb-readings {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-4);
     min-inline-size: 0;
   }
   .fb-observation {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-2);
     min-inline-size: 0;
   }
@@ -113,6 +115,7 @@
     margin: 0;
     font-size: var(--fui-text-control);
     line-height: var(--fui-leading-sm);
+    overflow-wrap: break-word;
   }
   .fb-muted {
     color: var(--muted-foreground);
@@ -184,9 +187,11 @@
   .fb-sessions > .fui-section-header {
     margin-block-end: calc(var(--fui-header-lift) + var(--fui-space-2));
   }
-  /* A choice of what to look at: its name beside it, as quiet as a line about it, and a list as wide as its words. */
+  /* A choice of what to look at: its name beside it, as quiet as a line about it, and a list as wide as its words. Where less than 8rem
+     is left for the list, it goes under its name. */
   .fb-picker {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-self: start;
     gap: var(--fui-space-2);
@@ -197,9 +202,9 @@
     white-space: nowrap;
   }
   .fb-picker > .fui-input {
-    flex: 0 1 auto;
+    flex: 1 1 8rem;
     inline-size: auto;
-    min-inline-size: 0;
+    max-inline-size: max-content;
   }
   /* A name with no place to break breaks anywhere, and keeps room for a date: past that, the table scrolls. */
   .fb-row-name {
@@ -254,6 +259,7 @@
   }
   .fb-local-history {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-3);
     padding-block-start: 0;
   }

@@ -331,8 +331,11 @@ test("the right-to-left frame mirrors the rows and the labels", async ({ page })
 
 test("on a phone whose text is twice as large, what a card says stays inside its margins", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
+  const enlarge = () => page.evaluate(() => void (document.documentElement.style.fontSize = "200%"));
   await open(page, "accounts");
-  await page.evaluate(() => void (document.documentElement.style.fontSize = "200%"));
+  await enlarge();
+  // A language of long words has one that is wider than the card.
+  await page.locator(".fb-muted").evaluateAll((lines) => lines.forEach((line) => (line.textContent = "Kontingentaktualisierungsinformationen")));
   const over = await page.locator(".fui-card-content").evaluateAll((contents) =>
     contents.flatMap((content) => {
       const { left, right } = content.getBoundingClientRect();
@@ -343,6 +346,13 @@ test("on a phone whose text is twice as large, what a card says stays inside its
     }),
   );
   expect(over).toEqual([]);
+  // A list to choose from goes under its name, and keeps its words, where there is no room beside it.
+  await open(page, "consumption");
+  const list = page.locator(".fb-picker > select").first();
+  const start = () => list.evaluate((node) => Math.round(node.getBoundingClientRect().left - node.parentElement!.getBoundingClientRect().left));
+  expect(await start()).toBeGreaterThan(0);
+  await enlarge();
+  expect(await start()).toBe(0);
 });
 
 test("forced colors: a limit and a warning keep their marks, and what is in a plate has no edge of its own", async ({ page }) => {
