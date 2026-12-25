@@ -18,7 +18,7 @@ export function ActivityIcon({ icon, live, className }: { icon: ReactNode; live:
   );
 }
 
-export type ActivityDisclosureProps = Omit<WorkRowProps, "status" | "icon" | "mark" | "tone" | "opens" | "actions" | "endedAt"> & {
+export type ActivityDisclosureProps = Omit<WorkRowProps, "status" | "icon" | "mark" | "opens" | "actions"> & {
   /** The kind of work. While it is `live` the agent's mark stands in its place. */
   icon: ReactNode;
   live: boolean;

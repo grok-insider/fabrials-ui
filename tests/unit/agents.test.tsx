@@ -47,7 +47,7 @@ test("the working light is decorative, and the light on a label is opt-in", () =
 
 test("an agent that thinks is a polite status: its mark moves, its words are still and its time is not read", () => {
   const html = renderToStaticMarkup(<AgentThinking label="Reading the schema" variant="orbit" />);
-  assert.match(html, /^<div [^>]*data-status="running" role="status"[^>]*class="fui-collapsible fui-activity fui-agent-thinking">/);
+  assert.match(html, /^<div class="fui-activity fui-agent-thinking" data-status="running" data-tone="light" role="status"><div class="fui-activity-row">/);
   assert.match(html, /<span aria-hidden="true" class="fui-agent-mark" data-tone="light" data-variant="orbit"/);
   assert.match(html, /<span class="fui-activity-label">Reading the schema<\/span><span aria-hidden="true" class="fui-activity-time"><\/span>/);
   // It holds nothing, so it is a line and not a key.
@@ -88,7 +88,7 @@ test("each kind of work has its mark and its words, and a step that runs shows i
 test("a line that ended puts the light out and holds a tick or a cross with the time it took", () => {
   const ended = (props: object) => renderToStaticMarkup(<AgentThinking activity="searching" label="Searched 12 sources" status="done" {...props} />);
   const done = ended({ endedAt: Date.UTC(2026, 10, 8, 9, 0, 12), startedAt: Date.UTC(2026, 10, 8, 9, 0, 0) });
-  assert.match(done, /data-status="done" role="status"/);
+  assert.match(done, /data-status="done" data-tone="light" role="status"/);
   assert.doesNotMatch(done, /fui-agent-mark/);
   assert.match(done, /<span class="fui-activity-icon"><svg [^>]*><path d="M20 6 9 17l-5-5"><\/path><\/svg><\/span><span class="fui-activity-label">Searched 12 sources</);
   assert.match(done, /<span aria-hidden="true" class="fui-activity-time">12s<\/span>/);
