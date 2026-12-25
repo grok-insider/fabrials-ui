@@ -2,17 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { declared, styleRules, uiStyles } from "./read-styles";
+import { declared, uiStyles } from "./read-styles";
 
 const root = resolve(import.meta.dirname, "../..");
 const styles = uiStyles();
-
-test("every notice is the same neutral plate: the ink of its glyph says which it is", () => {
-  const ink = (tone: string) => declared(styles, `.fui-toast-glyph > [data-tone="${tone}"]`).color;
-  assert.deepEqual(["success", "warning", "danger", "info"].map(ink), ["var(--fui-success-ink)", "var(--fui-warning-ink)", "var(--fui-danger-ink)", "var(--brand-ink)"]);
-  const toned = styleRules(styles).flatMap(({ selectors }) => selectors).filter((selector) => selector.includes(".fui-toast") && /data-t(ype|one)/.test(selector));
-  assert.equal(toned.length, 4, `no other part of a notice changes with its tone: ${toned.join(", ")}`);
-});
 
 test("a notice is as wide as its words, up to a limit, and `right` is where a line ends", () => {
   const plate = declared(styles, ".fui-toast");

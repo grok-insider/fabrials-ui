@@ -460,7 +460,7 @@ describe("a host's ref", () => {
     ["SheetContent", (ref) => <Sheet defaultOpen><SheetContent ref={ref}><SheetTitle>Tools</SheetTitle></SheetContent></Sheet>],
     ["DrawerContent", (ref) => <Drawer defaultOpen><DrawerContent ref={ref}><DrawerTitle>Filter</DrawerTitle></DrawerContent></Drawer>],
     ["SidePanel", (ref) => <SidePanel ref={ref}><SidePanelTitle>Details</SidePanelTitle></SidePanel>],
-    ["InlineConfirm", (ref) => <InlineConfirm defaultOpen onConfirm={() => undefined} ref={ref} title="End it early?" />],
+    ["InlineConfirm", (ref) => <InlineConfirm confirmLabel="End it" defaultOpen onConfirm={() => undefined} ref={ref} title="End it early?" />],
   ])("%s: one that says how to clean up is cleaned up, and never called with nothing", (_, piece) => {
     const seen: string[] = [];
     const { unmount } = render(

@@ -194,6 +194,8 @@ test("a notice is neutral: one plate for every tone, and an ink that only its gl
       assert.deepEqual(declared(styles, notice), { "--fui-notice-ink": `var(--fui-${ink}-ink)` }, notice);
     }
   }
+  const toned = styleRules(styles).flatMap(({ selectors }) => selectors).filter((selector) => /\.fui-(alert|toast)\[data-(variant|type)/.test(selector));
+  assert.equal(toned.length, 8, `nothing else of a notice changes with its tone: ${toned.join(", ")}`);
   // An icon of the host's takes the place of the tone's.
   assert.equal(declared(styles, ".fui-alert-body > .fui-tone-glyph:has(~ svg)").display, "none");
 });
