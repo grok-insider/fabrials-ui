@@ -361,6 +361,7 @@ test("the pill: one sign for each state, the state in words, and nothing in it t
   const failed = pill({ label: "The microphone is blocked", state: "failed", text: "Move" });
   assert.match(failed, /fui-working-light"[^>]*data-state="failed"|data-state="failed"[^>]*fui-working-light"/);
   assert.match(line(failed), /The microphone is blocked/);
+  assert.deepEqual([listening, working, failed].map((html) => /class="fui-live-pill-words" data-said=""/.test(html)), [false, true, true]);
   const done = pill({ label: "Done", state: "done", text: "Move the review." });
   assert.match(done, /data-slot="signal-meter"[^>]*data-state="idle"/);
   assert.doesNotMatch(done, /light/);
@@ -396,4 +397,6 @@ test("the pill keeps one height, floats, and gives its key the round end", () =>
   assert.equal(declared(styles, ".fui-live-pill", forced).outline, "1px solid CanvasText");
   assert.equal(declared(styles, ".fui-live-pill-light", forced).display, "none");
   for (const turned of [".fui-live-pill-words:dir(rtl)", ".fui-live-pill-words:dir(rtl) ~ .fui-live-pill-light"]) assert.equal(declared(styles, turned)["--fui-live-way"], "to left");
+  // A sentence that says the state leaves by its end, and it reads its own way too.
+  assert.deepEqual([".fui-live-pill-words[data-said]", ".fui-live-pill-words[data-said]:dir(rtl)"].map((words) => declared(styles, words)["--fui-live-way"]), ["to left", "to right"]);
 });

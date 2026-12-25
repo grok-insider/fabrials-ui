@@ -277,8 +277,12 @@
     line-height: 1.4375rem;
   }
   .fui-live-pill-words:dir(rtl),
-  .fui-live-pill-words:dir(rtl) ~ .fui-live-pill-light {
+  .fui-live-pill-words:dir(rtl) ~ .fui-live-pill-light,
+  .fui-live-pill-words[data-said] {
     --fui-live-way: to left;
+  }
+  .fui-live-pill-words[data-said]:dir(rtl) {
+    --fui-live-way: to right;
   }
   /* The line stands at the end of its room, so what does not fit leaves by the start, under a short mask. The column needs
      nothing and takes what its words are long, so a pill set to fit-content between two margins stays between them. */
@@ -296,6 +300,10 @@
     justify-self: end;
     padding-inline: 0.625rem 0.25rem;
     white-space: nowrap;
+  }
+  /* The state in words is a sentence, and what does not fit of it is its end. */
+  .fui-live-pill-words[data-said] > .fui-live-pill-line {
+    justify-self: start;
   }
   /* Words that run against the pill come in beside the bars, and keep the same distance to them. */
   .fui-live-pill:dir(ltr) > :dir(rtl) > .fui-live-pill-line,

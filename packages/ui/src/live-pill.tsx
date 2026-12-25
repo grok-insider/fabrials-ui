@@ -82,7 +82,7 @@ export function LivePill({ state, label, text = "", level = 0, action, className
     <div data-slot="live-pill" {...props} className={classes("fui-live-pill", className)} data-state={state}>
       <SignalMeter level={level} state={state === "done" ? "idle" : state} />
       {/* The words read their own way, whatever the page does, or the newest would be the ones that leave. */}
-      <span className="fui-live-pill-words" dir={words ? "auto" : undefined}>
+      <span className="fui-live-pill-words" data-said={said ? "" : undefined} dir={words ? "auto" : undefined}>
         <span className="fui-live-pill-line" data-empty={words ? undefined : ""} ref={line}>
           {said ? <span aria-hidden="true">{label}</span> : <LiveText done={!listening} text={text} />}
         </span>

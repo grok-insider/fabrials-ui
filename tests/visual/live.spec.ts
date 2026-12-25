@@ -274,6 +274,26 @@ test("the pill shows words from their start while they fit and their end once th
   expect(await moving(pill)).toBe(0);
 });
 
+test("a state in words that does not fit is read from its start", async ({ page }) => {
+  await open(page, LIVE);
+  await say(page, VERSIONS.English);
+  const words = drivenPill(page).locator(".fui-live-pill-words");
+  for (const [label, way] of [
+    ["Der Zugriff auf das Mikrofon ist in den Einstellungen des Browsers blockiert", "to left"],
+    ["الوصول إلى الميكروفون محجوب في إعدادات المتصفح، فاسمح به ثم حاول مرة أخرى من فضلك", "to right"],
+  ] as const) {
+    await page.evaluate((sentence) => window.__live!.state("failed", sentence), label);
+    await expect(words).toHaveText(label);
+    await expect(words).toHaveAttribute("data-overflowing", "");
+    const seen = await words.evaluate((room) => {
+      const [plate, line] = [room, room.firstElementChild!].map((element) => element.getBoundingClientRect());
+      const [start, end] = room.matches(":dir(rtl)") ? [plate!.right - line!.right, line!.left - plate!.left] : [line!.left - plate!.left, plate!.right - line!.right];
+      return { start: Math.round(start), cut: end < -10, mask: getComputedStyle(room).maskImage };
+    });
+    expect({ ...seen, mask: seen.mask.includes("to left") ? "to left" : "to right" }).toEqual({ start: 0, cut: true, mask: way });
+  }
+});
+
 test("words that run against the page still show their newest end, as far from the bars as any others", async ({ page }) => {
   await open(page, LIVE);
   const pill = drivenPill(page);
