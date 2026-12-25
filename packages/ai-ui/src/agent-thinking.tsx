@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { useLabels } from "@fabrials/ui";
 import { agentActivities, type AgentActivity, type AgentMarkVariant, type AgentOutcome, type AgentTone } from "./agent-mark";
 import { classes } from "./shared";
-import { WorkRow } from "./work-row";
+import { WorkLine, useBegan } from "./work-row";
 
 /** The words of each kind of work, when an `AgentThinking` is given no `label`. */
 export type AgentLabels = Record<AgentActivity, string>;
@@ -46,22 +46,28 @@ export function AgentThinking({
   tone = "light",
   shimmer: _shimmer,
   timer = true,
+  startedAt,
   status = "working",
+  endedAt,
   className,
   ...props
 }: AgentThinkingProps) {
   const labels = useLabels("agent", AGENT_LABELS, ownLabels);
+  const state = status === "working" ? "running" : status;
+  const began = useBegan(state === "running");
   return (
-    <WorkRow
-      className={classes("fui-agent-thinking", className)}
-      data-tone={tone}
-      label={label ?? labels[activity] ?? labels.thinking}
-      mark={variant ?? (agentActivities[activity] ?? agentActivities.thinking).variant}
-      role="status"
-      status={status === "working" ? "running" : status}
-      timer={timer}
-      tone={tone}
-      {...props}
-    />
+    <div className={classes("fui-activity fui-agent-thinking", className)} data-status={state} data-tone={tone} role="status" {...props}>
+      <div className="fui-activity-row">
+        <WorkLine
+          endedAt={endedAt}
+          label={label ?? labels[activity] ?? labels.thinking}
+          mark={variant ?? (agentActivities[activity] ?? agentActivities.thinking).variant}
+          startedAt={startedAt ?? began}
+          status={state}
+          timer={timer}
+          tone={tone}
+        />
+      </div>
+    </div>
   );
 }

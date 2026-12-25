@@ -22,8 +22,8 @@ test("a filter chip is its name and value with one control, the clear key, which
   await expect(page.getByRole("button", { name: "Clear mailbox filter (Archive)" })).toBeDisabled();
   // The long value is cut inside its chip, which never grows past its row.
   const long = row.locator(".fui-filter-chip").nth(2);
-  const value = long.locator(".fui-filter-chip-value");
-  expect(await value.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+  const words = long.locator(".fui-filter-chip-text");
+  expect(await words.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
   expect((await long.boundingBox())!.width).toBeLessThanOrEqual((await row.boundingBox())!.width + 0.5);
 });
 

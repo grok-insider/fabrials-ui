@@ -218,8 +218,10 @@ const demos: Record<string, () => ReactNode> = {
   ),
   label: () => (
     <Frame width="field">
-      <Label htmlFor="workspace-name">Workspace name</Label>
-      <Input id="workspace-name" name="workspace" defaultValue="North" />
+      <div className="grid gap-1.5">
+        <Label htmlFor="workspace-name">Workspace name</Label>
+        <Input id="workspace-name" name="workspace" defaultValue="North" />
+      </div>
     </Frame>
   ),
   field: () => <FieldDemo />,

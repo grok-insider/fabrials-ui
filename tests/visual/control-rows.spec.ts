@@ -12,7 +12,7 @@ async function open(page: Page, name: string, theme = "light", width = 1440) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const name of ["sizes", "off", "wrong", "read-only", "words"]) references(`control-rows-${name}`, `tests-control-rows--${name}`, { ready: "#storybook-root h1" });
+for (const name of ["sizes", "off", "wrong", "read-only", "words", "long"]) references(`control-rows-${name}`, `tests-control-rows--${name}`, { ready: "#storybook-root h1" });
 
 for (const [theme, width] of [["light", 390], ["dark", 1440]] as const) {
   test(`the open list of several, ${theme} ${width}`, async ({ page }) => {
@@ -77,6 +77,41 @@ for (const [pointer, heights] of [
   });
 }
 
+test("beside a field or a text a key keeps its words on one line, and without the room nothing leaves the row", async ({ page }) => {
+  await open(page, "sizes");
+  const rows = (width: string) =>
+    page.locator("[data-beside]").evaluateAll((nodes, inlineSize) => {
+      return nodes.map((row) => {
+        (row as HTMLElement).style.inlineSize = inlineSize;
+        const words = document.createTreeWalker(row, NodeFilter.SHOW_TEXT, (node) => (node.parentElement!.closest("button") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP));
+        const lines = new Set<number>();
+        while (words.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(words.currentNode);
+          for (const line of range.getClientRects()) lines.add(Math.round(line.top));
+        }
+        return { lines: lines.size, over: row.scrollWidth - row.clientWidth };
+      });
+    }, width);
+  expect(await rows("100%")).toEqual(Array(5).fill({ lines: 1, over: 0 }));
+  expect((await rows("12rem")).map((row) => row.over)).toEqual([0, 0, 0, 0, 0]);
+  // Every field gives way to every key, and to nothing else.
+  const yields = await page.evaluate(() => {
+    const row = document.body.appendChild(document.createElement("div"));
+    const shrink = (pieces: string[], field: number) => {
+      row.innerHTML = pieces.map((name) => `<div class="fui-${name}"></div>`).join("");
+      return getComputedStyle(row.children[field]!).flexShrink;
+    };
+    const fields = ["input", "input-group", "search-input", "password-input", "number-field", "count-field", "date-picker", "slider", "field"];
+    const keys = ["button", "button-group", "toggle", "toggle-group"];
+    return {
+      toKeys: [...new Set(fields.flatMap((field) => keys.flatMap((key) => [shrink([field, key], 0), shrink([key, field], 1), shrink([field, "badge", key], 0)])))],
+      toOthers: [...new Set(fields.flatMap((field) => [shrink([field, "input"], 0), shrink([field, "badge"], 0)]))],
+    };
+  });
+  expect(yields).toEqual({ toKeys: ["9999"], toOthers: ["1"] });
+});
+
 test("a key inside a field stands on the centre of its line, and the list of a select opens on the edges of its trigger", async ({ page }) => {
   await open(page, "sizes");
   for (const row of await page.locator("[data-row]").all()) {
@@ -132,6 +167,66 @@ test("after the chips the input stays on their line until what is typed needs on
   expect(await input.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await input.fill("");
   expect(await height()).toBe(40);
+});
+
+test("words longer than their control stay in its column, a file keeps a hint of its name and a slider a track to drag", async ({ page }) => {
+  await open(page, "long");
+  const columns = await page.locator("[data-piece]").evaluateAll((pieces) => pieces.map((piece) => [(piece as HTMLElement).dataset.piece, piece.clientWidth, piece.scrollWidth]));
+  expect(columns.filter(([, column, words]) => column !== 320 || words !== 320)).toEqual([]);
+  const width = (selector: string) => page.locator(selector).evaluate((node) => node.getBoundingClientRect().width);
+  expect(await width(".fui-slider-track")).toBeGreaterThan(48);
+  expect(await width(".fui-file-input-name")).toBeGreaterThanOrEqual(32);
+  // A label of several lines stands off the edges of its button.
+  const label = await page.locator('[data-piece="Button"] .fui-button').evaluate((node) => {
+    const words = document.createRange();
+    words.selectNodeContents(node);
+    return words.getBoundingClientRect().top - node.getBoundingClientRect().top;
+  });
+  expect(label).toBeGreaterThanOrEqual(5);
+  // A field in a group leaves its button the room for its word.
+  expect(await page.locator('[data-piece="ButtonGroup"] .fui-button').evaluate((node) => node.getBoundingClientRect().height)).toBe(40);
+  // The name of a file gives way before the words of the button do.
+  await page.goto("/iframe.html?id=tests-controls--file-inputs&viewMode=story");
+  const button = page.locator(".fui-file-input", { hasText: "a-very-long-file-name" }).locator(".fui-file-input-button");
+  expect(await button.evaluate((node) => node.getBoundingClientRect().height)).toBe(40);
+});
+
+test("the plate stays under its key when only the keys change their width, and when the page turns the other way", async ({ page }) => {
+  await open(page, "long");
+  const group = page.locator('[data-piece="ToggleGroup"] .fui-toggle-group');
+  const off = () =>
+    group.evaluate((node) => {
+      const key = node.querySelector<HTMLElement>("[data-pressed]")!;
+      const plate = getComputedStyle(node, "::before");
+      return { left: Number.parseFloat(plate.left) - key.offsetLeft, width: Number.parseFloat(plate.width) - key.offsetWidth, group: node.clientWidth, key: key.offsetWidth, at: key.offsetLeft };
+    });
+  const before = await off();
+  expect(before).toMatchObject({ left: 0, width: 0 });
+  // What a font that arrives late does to them.
+  await group.evaluate((node) => {
+    for (const key of node.children) (key as HTMLElement).style.letterSpacing = "0.06em";
+  });
+  await expect.poll(async () => (await off()).key).toBeGreaterThan(before.key);
+  await expect.poll(off).toMatchObject({ left: 0, width: 0, group: before.group });
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
+  expect((await off()).at).toBeGreaterThan(before.at);
+  await expect.poll(off).toMatchObject({ left: 0, width: 0 });
+});
+
+test("at 200 % the icons of a control and its mark grow with its words", async ({ page }) => {
+  for (const name of ["sizes", "words"]) {
+    await open(page, name);
+    const icons = () => page.locator("#storybook-root section svg").evaluateAll((all) => all.map((icon) => ({ of: icon.parentElement!.className, width: icon.getBoundingClientRect().width })));
+    const before = await icons();
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const after = await icons();
+    expect(before.length).toBeGreaterThan(3);
+    expect(before.filter(({ width }, index) => width && Math.abs(after[index]!.width - 2 * width) > 0.2 * width)).toEqual([]);
+  }
 });
 
 test("nothing moves when a control takes the focus", async ({ page }) => {
@@ -300,7 +395,7 @@ test("a field that is off turns its control off: one ink, one cursor, no stop fo
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => document.activeElement === document.body || !document.activeElement?.closest(".fui-field"))).toBe(true);
 
-  const { ink, quiet, pieces } = await page.evaluate(() => {
+  const { ink, quiet, line, drop, pieces } = await page.evaluate(() => {
     const probe = document.body.appendChild(document.createElement("i"));
     const resolved = (value: string) => {
       probe.style.color = value;
@@ -311,6 +406,8 @@ test("a field that is off turns its control off: one ink, one cursor, no stop fo
     return {
       ink: resolved("color-mix(in oklab, var(--foreground) 45%, var(--background))"),
       quiet: resolved("var(--muted-foreground)"),
+      line: resolved("var(--fui-separator)"),
+      drop: getComputedStyle(document.querySelector(".fui-dropzone")!).border,
       pieces: [...document.querySelectorAll<HTMLElement>(".fui-field")].flatMap((field) =>
         [...field.querySelectorAll<HTMLElement>(parts)].map((part) => {
           const style = getComputedStyle(part);
@@ -323,7 +420,21 @@ test("a field that is off turns its control off: one ink, one cursor, no stop fo
   expect(pieces.filter((piece) => piece.color !== ink || piece.opacity !== "1")).toEqual([]);
   // What a press would land on says that it cannot be.
   expect(pieces.filter((piece) => piece.cursor !== "not-allowed" && !/-icon|addon|chip$|lucide/.test(piece.of))).toEqual([]);
+  // Nothing invites a drop.
+  expect(drop).toBe(`1px solid ${line}`);
   for (const words of await page.locator(".fui-field > .fui-description").all()) expect(await words.evaluate((node) => getComputedStyle(node).color)).toBe(quiet);
+});
+
+test("what is read only has the fill of a control and none of the keys that write", async ({ page }) => {
+  await open(page, "read-only");
+  for (const key of ["Decrease", "Increase", "Clear", "Clear search"]) await expect(said(page).named("button", key), key).toHaveCount(0);
+  await expect(said(page).named("button", "Show password")).toBeVisible();
+  const fills = await page.evaluate(() => {
+    const wells = [...document.querySelectorAll(".fui-input:not(.fui-input-group-control), .fui-input-group, .fui-input-otp-slot, .fui-number-field-group")];
+    return { wells: wells.length, fills: [...new Set(wells.map((well) => getComputedStyle(well).backgroundColor))] };
+  });
+  expect(fills.wells).toBeGreaterThanOrEqual(12);
+  expect(fills.fills).toHaveLength(1);
 });
 
 test("a field set that is off is off as a whole, and the switch in its legend turns it on", async ({ page }) => {
@@ -406,7 +517,7 @@ test("forced colors: what is off is grey in every piece, and what is wrong has a
   });
   const inks = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>(".fui-field")].flatMap((field) =>
-      [...field.querySelectorAll<HTMLElement>(".fui-input, .fui-input-otp-slot, .fui-number-field-step, .fui-button, .fui-toggle, .fui-combobox-chip-remove, .fui-select-icon svg, .fui-dropzone-icon")].map((part) => ({
+      [...field.querySelectorAll<HTMLElement>(".fui-input, .fui-input-otp-slot, .fui-number-field-step, .fui-button, .fui-toggle, .fui-combobox-chip-remove, .fui-select-icon svg, .fui-search-input-icon, .fui-dropzone-icon")].map((part) => ({
         of: `${field.querySelector(".fui-label")!.textContent}: ${part.getAttribute("class")}`,
         color: getComputedStyle(part).color,
       })),
@@ -416,7 +527,15 @@ test("forced colors: what is off is grey in every piece, and what is wrong has a
   await open(page, "wrong");
   for (const part of [".fui-input", ".fui-input-group", ".fui-number-field-group", ".fui-input-otp-slot", ".fui-checkbox", ".fui-radio", ".fui-switch", ".fui-file-input-button"])
     expect(await page.locator(part).first().evaluate((node) => getComputedStyle(node).borderTopStyle), part).toBe("dashed");
-  expect(await page.locator(".fui-toggle-group").first().evaluate((node) => getComputedStyle(node).outlineStyle)).toBe("dashed");
+  for (const part of [".fui-toggle-group", ".fui-native-checkbox", ".fui-dropzone"]) expect(await page.locator(part).first().evaluate((node) => getComputedStyle(node).outlineStyle), part).toBe("dashed");
+  // On a mark that is on, it is not lost in the fill.
+  for (const part of [".fui-checkbox[data-checked]", ".fui-switch[data-checked]"]) {
+    const { borderTopColor, backgroundColor, backgroundClip } = await page.locator(part).first().evaluate((node) => ({ ...getComputedStyle(node) }));
+    expect(borderTopColor, part).not.toBe(backgroundColor);
+    expect(backgroundClip, part).toBe("padding-box");
+  }
+  await page.locator(".fui-native-checkbox").first().focus();
+  expect(await page.locator(".fui-native-checkbox").first().evaluate((node) => getComputedStyle(node).outlineStyle)).toBe("solid");
 });
 
 // --------------------------------------------------------------- a list with something under it
@@ -491,6 +610,23 @@ test("a mark and its words are one target, the words name it, and the mark stand
   expect(marks.length).toBeGreaterThan(20);
   expect(marks.filter((mark) => mark.off > 0.5)).toEqual([]);
   expect(marks.filter((mark) => mark.markFirst === mark.start)).toEqual([]);
+});
+
+test("the browser's own marks stand as near each other as ours", async ({ page }) => {
+  await open(page, "words");
+  const { room, apart } = await page.evaluate(() => {
+    const tall = (node: Element) => node.getBoundingClientRect().height;
+    const between = (group: string) => {
+      const [first, second] = [...document.querySelectorAll(`${group} > .fui-choice`)].map((row) => row.getBoundingClientRect());
+      return second!.top - first!.bottom;
+    };
+    return {
+      room: [...document.querySelectorAll(".fui-choice")].map((row) => tall(row) - tall(row.querySelector(".fui-choice-words")!)),
+      apart: [between(".fui-radio-group"), between(".fui-native-radio-options")],
+    };
+  });
+  expect(room.filter((pixels) => pixels !== 4)).toEqual([]);
+  expect(apart).toEqual([8, 8]);
 });
 
 test("a mark moves for a pointer, and what a key does is there at once", async ({ page }) => {

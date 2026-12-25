@@ -441,6 +441,16 @@
       animation-delay: 0.1s;
     }
   }
+  @media (forced-colors: active) {
+    /* Its cells are gradients, which a forced palette drops: they are let off it, in the ink it gives to what they stand in. */
+    .fui-spinner {
+      forced-color-adjust: preserve-parent-color;
+    }
+    .fui-spinner::before,
+    .fui-spinner::after {
+      forced-color-adjust: none;
+    }
+  }
   /* Words that name what is happening now: the ink breathes between full and muted. */
   .fui-shimmer-text {
     display: inline-block;

@@ -47,7 +47,7 @@ test("the working light is decorative, and the light on a label is opt-in", () =
 
 test("an agent that thinks is a polite status: its mark moves, its words are still and its time is not read", () => {
   const html = renderToStaticMarkup(<AgentThinking label="Reading the schema" variant="orbit" />);
-  assert.match(html, /^<div [^>]*data-status="running" role="status"[^>]*class="fui-collapsible fui-activity fui-agent-thinking">/);
+  assert.match(html, /^<div class="fui-activity fui-agent-thinking" data-status="running" data-tone="light" role="status"><div class="fui-activity-row">/);
   assert.match(html, /<span aria-hidden="true" class="fui-agent-mark" data-tone="light" data-variant="orbit"/);
   assert.match(html, /<span class="fui-activity-label">Reading the schema<\/span><span aria-hidden="true" class="fui-activity-time"><\/span>/);
   // It holds nothing, so it is a line and not a key.
@@ -88,7 +88,7 @@ test("each kind of work has its mark and its words, and a step that runs shows i
 test("a line that ended puts the light out and holds a tick or a cross with the time it took", () => {
   const ended = (props: object) => renderToStaticMarkup(<AgentThinking activity="searching" label="Searched 12 sources" status="done" {...props} />);
   const done = ended({ endedAt: Date.UTC(2026, 10, 8, 9, 0, 12), startedAt: Date.UTC(2026, 10, 8, 9, 0, 0) });
-  assert.match(done, /data-status="done" role="status"/);
+  assert.match(done, /data-status="done" data-tone="light" role="status"/);
   assert.doesNotMatch(done, /fui-agent-mark/);
   assert.match(done, /<span class="fui-activity-icon"><svg [^>]*><path d="M20 6 9 17l-5-5"><\/path><\/svg><\/span><span class="fui-activity-label">Searched 12 sources</);
   assert.match(done, /<span aria-hidden="true" class="fui-activity-time">12s<\/span>/);
@@ -104,6 +104,11 @@ test("a row is quiet when it is over and in ink while it works, waits, asks or h
   assert.equal(declared(styles, '.fui-activity:is([data-status="pending"], [data-status="denied"]) > .fui-activity-row > .fui-activity-icon').color, "var(--muted-foreground)");
   assert.equal(declared(styles, '.fui-task:is([data-status="running"], [data-status="pending"], [data-status="failed"])').color, "var(--foreground)");
   assert.equal(declared(styles, '.fui-task[data-status="failed"] > .fui-task-mark').color, "var(--fui-danger-ink)");
+  // Under the pointer it is in ink, and stays so while it is pressed: the fill alone goes one step further.
+  const key = ".fui-activity-row:is(a, button)";
+  const [hover, press] = [declared(styles, `${key}:hover:not(:active)`, "(hover: hover)"), declared(styles, `${key}:active`)];
+  assert.deepEqual([hover.color, hover.background], ["var(--foreground)", "var(--fui-fill)"]);
+  assert.deepEqual([press.color, press.background], ["var(--foreground)", "var(--fui-fill-hover)"]);
   // One box for a line, a key and a link: 32 px, 44 where a finger presses it.
   assert.equal(declared(styles, ".fui-activity-row")["min-block-size"], "2rem");
   assert.equal(declared(styles, ".fui-activity-row", "(max-width: 767px), (pointer: coarse)")["min-block-size"], "2.75rem");
@@ -152,6 +157,10 @@ test("the context meter is one meter that reads in full and turns at its thresho
   assert.doesNotMatch(html, /data-tone=/);
   assert.match(renderToStaticMarkup(<ContextMeter limit={100} parts={[{ label: "a", value: 85 }]} />), /data-tone="warning"/);
   assert.match(renderToStaticMarkup(<ContextMeter limit={100} parts={[{ label: "a", value: 99 }]} />), /data-tone="danger"/);
+  // A provider that does not report a usage gives NaN: that part takes nothing and the rest still reads.
+  const unknown = renderToStaticMarkup(<ContextMeter limit={100} parts={[{ label: "a", value: 40 }, { label: "b", value: Number.NaN }]} />);
+  assert.doesNotMatch(unknown, /NaN/);
+  assert.match(unknown, /aria-valuetext="40 of 100 tokens, 40%"/);
   // A part and its row in the legend have the colour a chart gives its series; the room left has the track's.
   assert.equal((html.match(/background:var\(--chart-2\)/g) ?? []).length, 2);
   // Where colours are forced the parts keep theirs, which is all that tells them apart, with an edge that shows on any page.
@@ -172,6 +181,8 @@ test("a picture being made says what it does and how far it got, a failure says 
   // Without a progress it counts its time, which is not read.
   assert.match(frame({}), /<span class="fui-activity-label">Making the image<\/span><span aria-hidden="true" class="fui-activity-time"><\/span>/);
   assert.doesNotMatch(frame({}), /progressbar/);
+  // Zero of zero tiles is not a progress: it counts its time, as a frame without one.
+  assert.equal(frame({ progress: 0 / 0 }), frame({}));
   // What waits is not at work: no light, and no clock.
   assert.match(frame({ status: "queued" }), /Waiting to start/);
   assert.doesNotMatch(frame({ status: "queued" }), /fui-working-light|fui-activity-time/);
@@ -183,6 +194,10 @@ test("a picture being made says what it does and how far it got, a failure says 
   // The server's markup never hides the image: only the client marks one still on its way.
   assert.match(done, /<img alt="Harbour" class="fui-generation-picture" decoding="async" src="\/harbour\.png"\/>/);
   assert.doesNotMatch(done, /fui-working-light|fui-generation-status/);
+  const offers = frame({ actions: ["download", <button key="edit">Edit</button>, <button key="share">Share</button>], src: "/harbour.png", status: "done" });
+  assert.match(offers, /download=""[^>]*href="\/harbour\.png"[\s\S]*<button>Edit<\/button><button>Share<\/button><\/div>/);
+  // Its own keys are plain ones with a name: a tooltip is 25 KB for a page that only shows pictures.
+  assert.doesNotMatch(offers, /tooltip/);
 });
 
 test("an upload with a progress is a progressbar with a ring, and a finished one says what it is", () => {

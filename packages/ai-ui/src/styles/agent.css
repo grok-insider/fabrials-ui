@@ -80,6 +80,7 @@
     min-inline-size: 0;
     font-size: var(--fui-text-sm);
     line-height: var(--fui-leading-sm);
+    overflow-wrap: anywhere;
   }
   .fui-context-meter-head {
     display: flex;

@@ -1081,6 +1081,7 @@
     display: grid;
     gap: var(--fui-space-2);
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   .fui-dropzone {
     display: grid;
@@ -1122,7 +1123,9 @@
   }
   .fui-dropzone-label {
     margin: 0;
+    font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
   }
   .fui-dropzone-description {
     margin: 0;
@@ -1143,6 +1146,11 @@
     }
     .fui-dropzone[data-dragging] .fui-dropzone-icon {
       color: Highlight;
+    }
+    /* Its own edge is a broken one already: wrong is a second line around it. */
+    .fui-dropzone[data-invalid] {
+      outline: 1px dashed;
+      outline-offset: 2px;
     }
     .fui-dropzone[data-disabled] {
       border-color: GrayText;
