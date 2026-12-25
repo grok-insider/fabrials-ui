@@ -39,12 +39,16 @@ test("icon button is named by aria-label, or by a hidden text node, never both",
   assert.equal(keyShortcutsValue(undefined), undefined);
 });
 
-test("a pressed button looks the same in every variant, at rest, under a pointer and while it is held", () => {
+test("a pressed button looks the same in every variant, at rest, under a pointer, while it is held and while it is off", () => {
   const pressed = declared(styles, '.fui-button[aria-pressed="true"]');
   assert.equal(pressed["--fui-button-press"], pressed["--fui-button-bg"]);
   for (const variant of ["accent", "outline", "secondary", "ghost", "link", "destructive"])
     for (const colour of Object.keys(declared(styles, `.fui-button:is([data-variant="${variant}"], .fui-button-${variant})`)).filter((name) => name.startsWith("--")))
       assert.ok(colour in pressed, `${colour} of ${variant} comes back when it is pressed`);
+  // Being off takes the ink. What it says about the fill and the edge of a variant is for a button that is not pressed.
+  const off = styleRules(styles).filter(({ selectors, declarations }) => /^\.fui-button.*:is\(:disabled, /.test(selectors[0]!) && declarations.some(([name]) => name.startsWith("--fui-button")));
+  assert.equal(off.length, 2);
+  for (const { selectors } of off) assert.match(selectors[0]!, /:not\(\[data-loading\], \[aria-pressed="true"\]\)$/);
 });
 
 test("toolbar renders one named toolbar with labelled groups, separators and text-node names", () => {

@@ -221,10 +221,10 @@
       .fui-button-accent,
       [data-variant="destructive"],
       .fui-button-destructive
-    ):is(:disabled, [data-disabled]):not([data-loading]) {
+    ):is(:disabled, [data-disabled]):not([data-loading], [aria-pressed="true"]) {
     --fui-button-bg: var(--fui-fill);
   }
-  .fui-button:is([data-variant="outline"], .fui-button-outline):is(:disabled, [data-disabled]):not([data-loading]) {
+  .fui-button:is([data-variant="outline"], .fui-button-outline):is(:disabled, [data-disabled]):not([data-loading], [aria-pressed="true"]) {
     --fui-button-border: var(--fui-separator);
   }
   .fui-button:not(:disabled):not([data-disabled]):not([data-loading]):active {
