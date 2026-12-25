@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 /** Where a scroller stands and how much of its content it shows, in px. */
-export type ScrollView = { left: number; top: number; width: number; height: number };
+type ScrollView = { left: number; top: number; width: number; height: number };
 
 /** Which of the parts laid end to end holds a point. `offsets` says where each one starts and where the last one ends. */
 export function partAt(offsets: readonly number[], point: number): number {

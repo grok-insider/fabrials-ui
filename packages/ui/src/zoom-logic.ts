@@ -32,7 +32,7 @@ export const ZOOM_STEP = 1.25;
 /** A turn of the wheel this long (in pixels) or longer is a notch of a mouse wheel; shorter ones come from a trackpad. */
 const NOTCH = 40;
 
-export type ZoomWheelEvent = { deltaX?: number; deltaY: number; deltaMode?: number; ctrlKey: boolean; metaKey?: boolean };
+type ZoomWheelEvent = { deltaX?: number; deltaY: number; deltaMode?: number; ctrlKey: boolean; metaKey?: boolean };
 
 /**
  * Whether a turn of the wheel is a zoom. In `zoom` mode every turn is. In `ctrl` mode only one with Ctrl or ⌘ held, which is also
@@ -119,13 +119,13 @@ export function panDelta(key: string, view: { width: number; height: number }): 
 }
 
 /** A press that moves less than this many pixels is a click. */
-export const DRAG_SLOP = 4;
+const DRAG_SLOP = 4;
 
 /** Whether a pointer that went down at `from` and is now at `to` has been dragged. */
 export const isDrag = (from: { x: number; y: number }, to: { x: number; y: number }): boolean => Math.hypot(to.x - from.x, to.y - from.y) > DRAG_SLOP;
 
 /** A horizontal swipe on a fitted picture must travel this far to move to the next one. */
-export const SWIPE_DISTANCE = 48;
+const SWIPE_DISTANCE = 48;
 
 /** A finished horizontal swipe: 1 for the next item, -1 for the previous, 0 for neither (in reading order). */
 export function swipeStep(from: { x: number; y: number }, to: { x: number; y: number }, rtl = false): -1 | 0 | 1 {
@@ -136,18 +136,18 @@ export function swipeStep(from: { x: number; y: number }, to: { x: number; y: nu
 }
 
 /** A touch must travel this far before it says which way it goes. */
-export const AXIS_SLOP = 10;
+const AXIS_SLOP = 10;
 /** A fitted picture dragged down this far closes the viewer when it is let go. */
-export const CLOSE_DISTANCE = 96;
+const CLOSE_DISTANCE = 96;
 /**
  * A flick down this fast (pixels per millisecond) closes it from a shorter drag, of at least `FLICK_DISTANCE`: a short, natural
  * flick reaches it, and letting go of a drag that has slowed down does not.
  */
-export const FLICK_SPEED = 0.3;
-export const FLICK_DISTANCE = 24;
+const FLICK_SPEED = 0.3;
+const FLICK_DISTANCE = 24;
 /** Two taps this close in time (milliseconds) and place (pixels) are a double tap. */
 export const DOUBLE_TAP_TIME = 300;
-export const DOUBLE_TAP_DISTANCE = 24;
+const DOUBLE_TAP_DISTANCE = 24;
 
 /**
  * Which way a touch is going: on a fitted picture "y" is a drag down to close (or up, which does nothing) and "x" a swipe to a

@@ -18,7 +18,7 @@ export type ThemeOptions = {
   themeColor?: ThemeColor;
 };
 
-export type ThemeConfig = {
+type ThemeConfig = {
   defaultTheme: ThemePreference;
   storageKey: string;
   attribute: ThemeAttribute;
@@ -32,7 +32,7 @@ export function themeConfig({ defaultTheme = "system", storageKey = THEME_STORAG
 }
 
 type ThemeNode = { setAttribute(name: string, value: string): void };
-export type ThemeRoot = ThemeNode & {
+type ThemeRoot = ThemeNode & {
   classList: { add(name: string): void; remove(name: string): void };
   style: { colorScheme: string };
 };

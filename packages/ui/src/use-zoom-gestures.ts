@@ -10,7 +10,7 @@ import { clampZoom, focusOf, isDrag, panDelta, sameZoom, scrollToKeep, wheelZoom
 export type Point = { x: number; y: number };
 
 /** One pointer that is down. */
-export type Press = Point & {
+type Press = Point & {
   /** Where the box was scrolled to when it landed. */
   left: number;
   top: number;
@@ -18,7 +18,7 @@ export type Press = Point & {
   moved: boolean;
 };
 
-export type ZoomOptions = {
+type ZoomOptions = {
   scale: number;
   range: ZoomRange;
   /** What zooms, as it is on screen. Without it nothing does. */

@@ -6,7 +6,7 @@
 import { entry } from "./shared";
 
 export type SyntaxToken = { text: string; type?: SyntaxKind };
-export type SyntaxKind =
+type SyntaxKind =
   | "keyword"
   | "string"
   | "number"

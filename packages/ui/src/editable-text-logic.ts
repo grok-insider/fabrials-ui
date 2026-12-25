@@ -3,7 +3,7 @@
  * for nothing. Pure and server-safe; `EditableText` is the component.
  */
 
-export type EditableCommit = { kind: "unchanged" } | { kind: "empty" } | { kind: "commit"; value: string };
+type EditableCommit = { kind: "unchanged" } | { kind: "empty" } | { kind: "commit"; value: string };
 
 /**
  * The decision for `draft` against the `current` value: whitespace is trimmed, a string that trims to nothing is empty, and

@@ -156,7 +156,7 @@ export async function unzip(bytes: Uint8Array, wanted: (name: string) => boolean
 
 // ------------------------------------------------------------------ XML
 
-export type XmlNode = { name: string; attrs: Record<string, string>; children: XmlNode[]; text: string };
+type XmlNode = { name: string; attrs: Record<string, string>; children: XmlNode[]; text: string };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 const decodeEntities = (text: string) =>

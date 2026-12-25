@@ -44,7 +44,7 @@ export function toolCallLabel(state: ToolCallState, name: string, duration?: num
   return text.done(name, duration !== undefined && Number.isFinite(duration) ? formatDuration(duration, { style: "short", locale }) : undefined);
 }
 
-export type ToolPayload = { text: string; language: string };
+type ToolPayload = { text: string; language: string };
 
 /**
  * What a tool carried, as the code well shows it: an object or an array as highlighted JSON, a string that is itself a JSON

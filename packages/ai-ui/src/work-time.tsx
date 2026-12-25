@@ -10,7 +10,7 @@ const toTime = (value: number | Date | undefined) => (value instanceof Date ? va
  * Milliseconds since `startedAt` (or since the first effect), read once a second while `running`. Null until mounted, so the
  * server and the first client render agree.
  */
-export function useWorkTime(startedAt?: number | Date, running = true): number | null {
+function useWorkTime(startedAt?: number | Date, running = true): number | null {
   const start = toTime(startedAt);
   const origin = useRef<number | null>(start ?? null);
   const [now, setNow] = useState<number | null>(null);

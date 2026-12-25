@@ -29,7 +29,7 @@ export const COUNTDOWN_CLOCKS = {
 /** The moments a screen reader is told about, in seconds left. The end (0) is always one. */
 export const COUNTDOWN_MARKS: readonly number[] = [600, 300, 120, 60];
 
-export const COUNTDOWN_THRESHOLDS = { low: 300, urgent: 60 } as const;
+const COUNTDOWN_THRESHOLDS = { low: 300, urgent: 60 } as const;
 
 /** The deadline in milliseconds since the epoch, or `null` when there is none. */
 export function deadlineTime(deadline: CountdownDeadline): number | null {

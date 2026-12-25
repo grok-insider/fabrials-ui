@@ -120,7 +120,7 @@ export type SearchStep =
   | { type: "search"; query: string; sources?: readonly string[] }
   | { type: "open_page"; url: string; title?: string; sources?: readonly string[] };
 
-export type SearchResultTitle = (url: string) => string | null | undefined;
+type SearchResultTitle = (url: string) => string | null | undefined;
 
 export type SearchPhase = "searching" | "reading" | "done";
 
@@ -186,7 +186,7 @@ function uniqueUrls(urls: readonly string[] | undefined) {
   return [...new Set((urls ?? []).map((url) => url.trim()).filter(Boolean))];
 }
 
-export function searchStepKindLabel(step: SearchStep, labels: Partial<SearchLabels> = {}): string {
+function searchStepKindLabel(step: SearchStep, labels: Partial<SearchLabels> = {}): string {
   return step.type === "search" ? (labels.searchedWeb ?? SEARCH_LABELS.searchedWeb) : (labels.readPage ?? SEARCH_LABELS.readPage);
 }
 
@@ -271,7 +271,7 @@ function SearchStepItem({ step, live, titleFor, faviconUrl, labels, locale, clas
   );
 }
 
-export type SearchStepListProps = Omit<ComponentProps<"ol">, "children"> & {
+type SearchStepListProps = Omit<ComponentProps<"ol">, "children"> & {
   steps: readonly SearchStep[];
   /** The last step is the one being done now. */
   live?: boolean;

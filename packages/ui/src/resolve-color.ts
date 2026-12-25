@@ -1,7 +1,7 @@
 // CSS colours as the browser reads them, for what cannot read a token: a canvas, a renderer, a file. No directive: without a DOM the
 // functions return `undefined`.
 
-export type Rgba = [red: number, green: number, blue: number, alpha: number];
+type Rgba = [red: number, green: number, blue: number, alpha: number];
 
 let pixel: CanvasRenderingContext2D | null | undefined;
 

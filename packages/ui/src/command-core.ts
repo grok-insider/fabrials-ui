@@ -87,7 +87,7 @@ export function commandScore(value: string, search: string, keywords: readonly s
 
 // ------------------------------------------------------------------------------------------------------------ Palette
 
-export type CommandFilter = (value: string, search: string, keywords?: string[]) => number;
+type CommandFilter = (value: string, search: string, keywords?: string[]) => number;
 
 export type PaletteOptions = {
   value?: string;

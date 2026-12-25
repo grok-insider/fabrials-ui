@@ -9,7 +9,7 @@ import { WorkTime, type WorkTimeProps } from "./work-time";
 import { useWorkVoice } from "./work-voice";
 
 /** What a row is doing, whatever word its piece has for it. */
-export type WorkStatus = "pending" | "running" | "approval" | "done" | "failed" | "denied" | "skipped";
+type WorkStatus = "pending" | "running" | "approval" | "done" | "failed" | "denied" | "skipped";
 
 type WorkMarkProps = {
   status: WorkStatus;

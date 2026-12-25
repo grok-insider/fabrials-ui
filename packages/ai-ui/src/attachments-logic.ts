@@ -155,7 +155,7 @@ export function failureMessage(names: readonly string[], labels?: AttachmentLabe
   return (labels?.uploadFailed ?? DEFAULT_ATTACHMENT_LABELS.uploadFailed)(names);
 }
 
-export type Limiter = {
+type Limiter = {
   /** Runs a task now, or once there is a free slot. */
   run<T>(task: () => Promise<T>): Promise<T>;
   /** How many tasks hold a slot. */

@@ -113,7 +113,7 @@ export function preloadTargets(
   return targets;
 }
 
-export type GalleryLayout = {
+type GalleryLayout = {
   /** How many tiles are drawn. */
   shown: number;
   /** How many items are behind the "+N" of the last tile. */

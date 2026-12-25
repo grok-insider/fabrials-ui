@@ -20,7 +20,7 @@ export type StepPlayerAction =
   | { type: "tick" }
   | { type: "setSpeed"; speed: number };
 
-export type StepPlayerOptions = {
+type StepPlayerOptions = {
   /** How many steps there are. */
   count: number;
   /** After the last step, playing goes on from the first. */

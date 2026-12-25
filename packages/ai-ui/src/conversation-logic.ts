@@ -74,7 +74,7 @@ export type LockEvent =
   | { type: "moved"; top: number; changed: boolean }
   | { type: "configure"; anchor: ConversationAnchor; threshold: number; metrics: ConversationMetrics };
 
-export type LockStep = {
+type LockStep = {
   state: LockState;
   /** What the caller must do now: put the view at the end, or move it by this many px. */
   scroll: "end" | number | null;
@@ -274,9 +274,9 @@ export function activeCheckpoint(count: number, topOf: (index: number) => number
   return found;
 }
 
-export const RAIL_SHARE = 0.7;
-export const MARKER_SLOT = 22;
-export const MARKER_SLOT_MIN = 3;
+const RAIL_SHARE = 0.7;
+const MARKER_SLOT = 22;
+const MARKER_SLOT_MIN = 3;
 
 /** The most a rail may take of a viewport `viewport` px tall. */
 export function railLimit(viewport: number): number {

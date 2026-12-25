@@ -8,7 +8,7 @@ import { copyText } from "./export";
 /** What a copy left behind: nothing yet, the text on the clipboard, or a clipboard that refused. */
 export type CopyState = "idle" | "copied" | "failed";
 
-export type CopyEvent = { type: "reset" } | { type: "settled"; result: Exclude<CopyState, "idle"> };
+type CopyEvent = { type: "reset" } | { type: "settled"; result: Exclude<CopyState, "idle"> };
 
 /** The machine behind `useCopy`, as a plain function. A copy says how it went; `reset` takes it back to quiet. */
 export function copyState(state: CopyState, event: CopyEvent): CopyState {

@@ -13,7 +13,7 @@ export type CarouselLabels = {
   slide: (index: number, count: number) => string;
 };
 
-export type CarouselMove = "previous" | "next" | "first" | "last";
+type CarouselMove = "previous" | "next" | "first" | "last";
 
 /**
  * What a key asks of a carousel. A horizontal one answers Left and Right, the other way round when the page reads right

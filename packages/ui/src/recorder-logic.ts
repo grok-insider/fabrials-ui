@@ -60,7 +60,7 @@ export function classifyMicError(error: unknown): MicFailure {
   }
 }
 
-export type RecordingEnv = {
+type RecordingEnv = {
   mediaDevices?: { getUserMedia?: unknown } | null;
   MediaRecorder?: unknown;
 };
