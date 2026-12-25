@@ -37,7 +37,9 @@ import {
   type ResetInventoryLabels,
   type RoutingExplanationLabels,
   type RoutingPolicyFormLabels,
+  type SomeOf,
 } from "./accounts-labels";
+import { useWords } from "./accounts-parts";
 
 export function RoutingExplanation({
   labels,
@@ -45,9 +47,9 @@ export function RoutingExplanation({
   ...props
 }: React.ComponentProps<"p"> & {
   /** The sentence. */
-  labels?: Partial<RoutingExplanationLabels>;
+  labels?: SomeOf<RoutingExplanationLabels>;
 }) {
-  const text = { ...routingExplanationLabels, ...labels };
+  const text = useWords("routingExplanation", routingExplanationLabels, labels);
   return (
     <p {...props} className={classes("fb-muted", className)}>
       {text.text}
@@ -70,9 +72,9 @@ export function RoutingPolicyForm({
   threshold: number;
   pending: boolean;
   onSave: (enabled: boolean, threshold: number) => Promise<void>;
-  labels?: Partial<RoutingPolicyFormLabels>;
+  labels?: SomeOf<RoutingPolicyFormLabels>;
 }) {
-  const text = { ...routingPolicyFormLabels, ...labels };
+  const text = useWords("routingPolicyForm", routingPolicyFormLabels, labels);
   const [on, setOn] = React.useState(enabled);
   const [limit, setLimit] = React.useState(String(threshold));
   const numeric = Number(limit);
@@ -151,7 +153,7 @@ export function ResetInventory({
   observation?: Observation<ResetCredits> | null;
   /** The moment the credits are counted from. By default the shared clock, which the server cannot read. */
   now?: number | null;
-  labels?: Partial<ResetInventoryLabels>;
+  labels?: SomeOf<ResetInventoryLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
   /** The zone the tooltips print. Default: the browser's, which differs from the server's. */
@@ -160,11 +162,7 @@ export function ResetInventory({
   const locale = useLocale(ownLocale);
   const clockNow = useClock();
   const now = fixedNow === undefined ? clockNow : fixedNow;
-  const text = {
-    ...resetInventoryLabels,
-    ...labels,
-    expiry: { ...resetInventoryLabels.expiry, ...labels?.expiry },
-  };
+  const text = useWords("resetInventory", resetInventoryLabels, labels);
   if (!observation || observation.availability === "unsupported") return null;
   const inventory = observation.value;
   const expirySummary =
@@ -285,14 +283,14 @@ export function ObservationStatus({
   ...props
 }: React.ComponentProps<"div"> & {
   observation: Observation<unknown>;
-  labels?: Partial<ObservationStatusLabels>;
+  labels?: SomeOf<ObservationStatusLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
   /** The zone the time is written in. Default: the browser's, which differs from the server's. */
   timeZone?: string;
 }) {
   const locale = useLocale(ownLocale);
-  const text = { ...observationStatusLabels, ...labels };
+  const text = useWords("observationStatus", observationStatusLabels, labels);
   return (
     <div
       {...props}
@@ -325,18 +323,14 @@ export function BalanceCard({
   ...props
 }: React.ComponentProps<"section"> & {
   observation?: Observation<CreditBalance> | null;
-  labels?: Partial<BalanceCardLabels>;
+  labels?: SomeOf<BalanceCardLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
   /** The zone the time is written in. Default: the browser's, which differs from the server's. */
   timeZone?: string;
 }) {
   const locale = useLocale(ownLocale);
-  const text = {
-    ...balanceCardLabels,
-    ...labels,
-    status: { ...balanceCardLabels.status, ...labels?.status },
-  };
+  const text = useWords("balanceCard", balanceCardLabels, labels);
   const dollars = (value: number | null) =>
     value === null ? text.notReported : formatMoney(value, { locale });
   if (!observation) return null;
@@ -395,7 +389,7 @@ export function ProviderCard({
   ...props
 }: React.ComponentProps<"section"> & {
   provider: ProviderOutput;
-  labels?: Partial<ProviderCardLabels>;
+  labels?: SomeOf<ProviderCardLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
   /** The zone the reset times are written in. Default: the browser's, which differs from the server's. */
@@ -404,11 +398,7 @@ export function ProviderCard({
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }) {
   const locale = useLocale(ownLocale);
-  const text = {
-    ...providerCardLabels,
-    ...labels,
-    reset: { ...providerCardLabels.reset, ...labels?.reset },
-  };
+  const text = useWords("providerCard", providerCardLabels, labels);
   const Heading = `h${headingLevel}` as "h2";
   const dollars = (value: number | null) =>
     value === null ? balanceCardLabels.notReported : formatMoney(value, { locale });

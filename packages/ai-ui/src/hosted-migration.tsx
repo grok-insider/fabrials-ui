@@ -23,7 +23,9 @@ import {
   hostedMigrationLabels,
   type AccountsHeadingLevel,
   type HostedMigrationLabels,
+  type SomeOf,
 } from "./accounts-labels";
+import { useWords } from "./accounts-parts";
 import { classes } from "./shared";
 export interface HostedMigrationApi {
   sessions(): Promise<{ sessions: MigrationSessionView[] }>;
@@ -62,7 +64,7 @@ export function HostedMigration({
   authorize: (request: MigrationAuthorization) => React.ReactNode;
   /** The host already shows the page title. */
   heading?: boolean;
-  labels?: Partial<HostedMigrationLabels>;
+  labels?: SomeOf<HostedMigrationLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
   /** The zone an invitation's expiry is written in. Default: the browser's, which differs from the server's. */
@@ -73,17 +75,7 @@ export function HostedMigration({
   now?: number;
 }) {
   const locale = useLocale(ownLocale);
-  const text: HostedMigrationLabels = {
-    ...hostedMigrationLabels,
-    ...labels,
-    directions: { ...hostedMigrationLabels.directions, ...labels?.directions },
-    sessionDirections: {
-      ...hostedMigrationLabels.sessionDirections,
-      ...labels?.sessionDirections,
-    },
-    phases: { ...hostedMigrationLabels.phases, ...labels?.phases },
-    reviewLabels: { ...hostedMigrationLabels.reviewLabels, ...labels?.reviewLabels },
-  };
+  const text = useWords("hostedMigration", hostedMigrationLabels, labels);
   const [authorized, setAuthorized] = React.useState<string[]>([]);
   const [direction, setDirection] =
     React.useState<MigrationDirection>("hostedToLocal");

@@ -17,7 +17,9 @@ import {
   type AccountsHeadingLevel,
   type ApiKeyFieldsLabels,
   type ApiKeyFormLabels,
+  type SomeOf,
 } from "./accounts-labels";
+import { useWords } from "./accounts-parts";
 import { classes } from "./shared";
 
 export interface ApiKeyEnrollment {
@@ -51,9 +53,9 @@ export function ApiKeyFields({
   pending?: boolean;
   lockedIdentity?: boolean;
   providers?: readonly { id: string; label: string }[];
-  labels?: Partial<ApiKeyFieldsLabels>;
+  labels?: SomeOf<ApiKeyFieldsLabels>;
 }) {
-  const text = { ...apiKeyFieldsLabels, ...labels };
+  const text = useWords("apiKeyFields", apiKeyFieldsLabels, labels);
   return (
     <div {...props} className={classes("fb-form", className)}>
       <Label>
@@ -118,13 +120,13 @@ export function ApiKeyForm({
 }: React.ComponentProps<"section"> & {
   onSave: (input: ApiKeyEnrollment) => Promise<void>;
   accounts?: readonly { provider: string; alias: string }[];
-  labels?: Partial<ApiKeyFormLabels>;
+  labels?: SomeOf<ApiKeyFormLabels>;
   /** The words of the three fields inside the form. */
-  fieldsLabels?: Partial<ApiKeyFieldsLabels>;
+  fieldsLabels?: SomeOf<ApiKeyFieldsLabels>;
   /** The form's title. Two by default, as 0.11 wrote it. */
   headingLevel?: AccountsHeadingLevel;
 }) {
-  const text = { ...apiKeyFormLabels, ...labels };
+  const text = useWords("apiKeyForm", apiKeyFormLabels, labels);
   const Heading = `h${headingLevel}` as "h2";
   const [provider, setProvider] = React.useState("openai");
   const [alias, setAlias] = React.useState("");

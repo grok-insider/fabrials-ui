@@ -36,6 +36,8 @@ import {
   synchronizedAccountsLabels,
   synchronizedConsumptionLabels,
 } from "../../packages/ai-ui/src/index";
+import { withWords, type AccountsLabels } from "../../packages/ai-ui/src/accounts-labels";
+import { LabelsProvider } from "../../packages/ui/src/labels";
 import { plural } from "../../packages/ui/src/format";
 import {
   BALANCE,
@@ -199,6 +201,55 @@ test("a clock the host gives replaces the one a server cannot read", () => {
     />,
   );
   assert.match(two, /2 reset credits expire within 24 hours\./);
+});
+
+test("some of a group of words can be given, and the ones left out keep their default", () => {
+  const groups: string[] = [];
+  for (const [name, defaults] of labelRenders())
+    for (const [group, words] of Object.entries(defaults) as Array<[string, Record<string, unknown>]>) {
+      if (typeof words !== "object") continue;
+      groups.push(`${name}.${group}`);
+      for (const key of Object.keys(words)) {
+        const merged = withWords(defaults, { [group]: { [key]: "otra" } }) as Record<string, Record<string, unknown>>;
+        assert.deepEqual(merged, { ...defaults, [group]: { ...words, [key]: "otra" } }, `${name}.${group}.${key}`);
+      }
+      assert.deepEqual(withWords(defaults, { [group]: undefined }), defaults, `${name}.${group} is not given when it is undefined`);
+    }
+  assert.deepEqual(groups, [
+    "ResetInventory.expiry",
+    "ResetInventory.status",
+    "BalanceCard.status",
+    "ProviderCard.reset",
+    "SynchronizedAccounts.provider",
+    "ConsumptionView.groupOptions",
+    "ConsumptionView.groupHeadings",
+    "ConsumptionView.states",
+    "PrivateHistoryView.kinds",
+    "HostedMigration.directions",
+    "HostedMigration.sessionDirections",
+    "HostedMigration.reviewLabels",
+    "HostedMigration.phases",
+  ]);
+  const html = renderToStaticMarkup(<ConsumptionView labels={{ states: { partial: "a medias" } }} report={REPORT} />);
+  assert.match(html, /a medias/);
+  assert.match(html, /needs connection/);
+});
+
+test("a provider sets the words of the whole family once, and a piece's own labels win over it", () => {
+  for (const [name, defaults, element] of labelRenders()) {
+    const piece = (name[0]!.toLowerCase() + name.slice(1)).replace(/View$|Details$/, (end) => (name === "ConsumptionView" ? end : "")) as keyof AccountsLabels;
+    const words = marked(defaults);
+    const provided = renderToStaticMarkup(<LabelsProvider labels={{ accounts: { [piece]: words } }}>{element({})}</LabelsProvider>);
+    assert.equal(provided, renderToStaticMarkup(element(words)), `${name} does not read accounts.${piece}`);
+  }
+  const Balance = (props: { labels?: { title?: string } }) => (
+    <LabelsProvider labels={{ accounts: { balanceCard: { title: "Saldo", available: "Disponible" }, observationStatus: { updated: (time) => `Leído ${time}` } } }}>
+      <BalanceCard {...props} observation={BALANCE} />
+    </LabelsProvider>
+  );
+  assert.match(renderToStaticMarkup(<Balance />), /aria-label="Saldo"/);
+  assert.match(renderToStaticMarkup(<Balance labels={{ title: "Crédito" }} />), /aria-label="Crédito".*Disponible/);
+  assert.match(renderToStaticMarkup(<Balance />), /Leído /, "a piece inside another reads its own key");
 });
 
 test("every word is a label: a marked set of labels leaves no English behind", () => {

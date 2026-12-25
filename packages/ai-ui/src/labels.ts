@@ -1,4 +1,5 @@
 // The scopes `@fabrials/ai-ui` adds to the words a `LabelsProvider` of `@fabrials/ui` can set. Types only.
+import type { AccountsLabels, SomeOf } from "./accounts-labels";
 import type { ReasoningLabels, SearchLabels } from "./activity";
 import type { AgentLabels, ContextMeterLabels, GenerationLabels, TaskListLabels } from "./agent";
 import type { AttachmentsLabels } from "./attachments";
@@ -17,6 +18,8 @@ import type { VoiceInputLabels } from "./voice-input";
 
 declare module "@fabrials/ui" {
   interface FabrialsLabels {
+    /** The accounts and usage pieces, a key for each: `{ providerCard: { resets: "Se reinicia" } }`. */
+    accounts?: SomeOf<AccountsLabels>;
     agent?: Partial<AgentLabels>;
     attachments?: Partial<AttachmentsLabels>;
     codeBlock?: Partial<CodeBlockLabels>;

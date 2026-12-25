@@ -9,8 +9,10 @@ import {
   synchronizedAccountsLabels,
   type AccountsHeadingLevel,
   type LinkedAccountUsageLabels,
+  type SomeOf,
   type SynchronizedAccountsLabels,
 } from "./accounts-labels";
+import { useWords } from "./accounts-parts";
 import { classes } from "./shared";
 
 const level = (value: AccountsHeadingLevel): AccountsHeadingLevel =>
@@ -37,7 +39,7 @@ export function SynchronizedAccounts({
 }: ComponentProps<"section"> & {
   accounts: SynchronizedAccount[];
   includeLinked?: boolean;
-  labels?: Partial<SynchronizedAccountsLabels>;
+  labels?: SomeOf<SynchronizedAccountsLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
   /** The zone the readings and the reset times are written in. Default: the browser's, which differs from the server's. */
@@ -52,11 +54,7 @@ export function SynchronizedAccounts({
   const locale = useLocale(ownLocale);
   const clockNow = useClock();
   const now = fixedNow === undefined ? clockNow : fixedNow;
-  const text = {
-    ...synchronizedAccountsLabels,
-    ...labels,
-    provider: { ...synchronizedAccountsLabels.provider, ...labels?.provider },
-  };
+  const text = useWords("synchronizedAccounts", synchronizedAccountsLabels, labels);
   const accounts = allAccounts.filter(
     (account) => includeLinked || !account.linked_account_id,
   );
@@ -170,15 +168,15 @@ export function LinkedAccountUsage({
   ...props
 }: ComponentProps<"details"> & {
   accounts: SynchronizedAccount[];
-  labels?: Partial<LinkedAccountUsageLabels>;
+  labels?: SomeOf<LinkedAccountUsageLabels>;
   /** The words of the accounts under the summary. */
-  accountsLabels?: Partial<SynchronizedAccountsLabels>;
+  accountsLabels?: SomeOf<SynchronizedAccountsLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
   /** The zone the readings and the reset times are written in. Default: the browser's, which differs from the server's. */
   timeZone?: string;
 }) {
-  const text = { ...linkedAccountUsageLabels, ...labels };
+  const text = useWords("linkedAccountUsage", linkedAccountUsageLabels, labels);
   if (!accounts.length) return null;
   return (
     <Disclosure {...props} className={classes("fb-linked-account-usage", className)}>

@@ -14,8 +14,10 @@ import {
   synchronizedConsumptionLabels,
   type AccountsHeadingLevel,
   type ConsumptionViewLabelOverrides,
+  type SomeOf,
   type SynchronizedConsumptionLabels,
 } from "./accounts-labels";
+import { useWords } from "./accounts-parts";
 import { classes } from "./shared";
 export type ConsumptionSnapshot = LocalUsageSnapshotV2;
 const empty = (key: string): ConsumptionTotal => ({
@@ -107,7 +109,7 @@ export function SynchronizedConsumption({
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   load: () => Promise<{ snapshots: ConsumptionSnapshot[] }>;
-  labels?: Partial<SynchronizedConsumptionLabels>;
+  labels?: SomeOf<SynchronizedConsumptionLabels>;
   /** The words of the breakdown under the device picker. */
   viewLabels?: ConsumptionViewLabelOverrides;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
@@ -115,7 +117,7 @@ export function SynchronizedConsumption({
   /** The page title. Two by default, as 0.11 wrote it. */
   headingLevel?: AccountsHeadingLevel;
 }) {
-  const text = { ...synchronizedConsumptionLabels, ...labels };
+  const text = useWords("synchronizedConsumption", synchronizedConsumptionLabels, labels);
   const [snapshots, setSnapshots] = React.useState<ConsumptionSnapshot[]>([]);
   const [device, setDevice] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);

@@ -1,9 +1,13 @@
+"use client";
+
 import * as React from "react";
 import type { MigrationReview } from "./contracts";
 import {
   migrationReviewLabels,
   type MigrationReviewLabels,
+  type SomeOf,
 } from "./accounts-labels";
+import { useWords } from "./accounts-parts";
 import { classes } from "./shared";
 
 export function MigrationReviewDetails({
@@ -14,9 +18,9 @@ export function MigrationReviewDetails({
   ...props
 }: React.ComponentProps<"section"> & {
   review: MigrationReview;
-  labels?: Partial<MigrationReviewLabels>;
+  labels?: SomeOf<MigrationReviewLabels>;
 }) {
-  const text = { ...migrationReviewLabels, ...labels };
+  const text = useWords("migrationReview", migrationReviewLabels, labels);
   return (
     <section
       {...props}

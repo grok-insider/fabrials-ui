@@ -1,11 +1,33 @@
 import { plural } from "@fabrials/ui";
 import type { ImportState, MigrationDirection } from "./contracts";
 
-// Every word the accounts and usage family says, one object per component, the defaults in English. A host spreads one
-// object to translate a screen; a label that interpolates or counts is a function so a language can put the parts in its
-// own order. This module has no directive: a Server Component may read a default. Counts go through `plural` of `@fabrials/ui`.
+// Every word the accounts and usage family says: one object of English defaults for each piece. A label that interpolates or
+// counts is a function, so a language can put the parts in its own order.
 
 export type AccountsHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
+/** Some of a piece's words, and some of a group of them (`expiry`, `kinds`, `phases`): what is left out keeps its default. */
+export type SomeOf<Labels> = {
+  [Key in keyof Labels]?: Labels[Key] extends (...words: never[]) => unknown
+    ? Labels[Key]
+    : Labels[Key] extends object
+      ? SomeOf<Labels[Key]>
+      : Labels[Key];
+};
+
+/** Words with others laid over them. `undefined` was not given, and a group takes only the words it brings. */
+export function withWords<Labels extends object>(words: Labels, given: SomeOf<Labels> | undefined): Labels {
+  if (!given) return words;
+  const merged = { ...words } as Record<string, unknown>;
+  for (const [key, value] of Object.entries(given)) {
+    if (value === undefined) continue;
+    const under = merged[key];
+    merged[key] = isGroup(value) && isGroup(under) ? withWords(under, value) : value;
+  }
+  return merged as Labels;
+}
+
+const isGroup = (value: unknown): value is object => typeof value === "object" && value !== null;
 
 export type RoutingExplanationLabels = { text: string };
 export const routingExplanationLabels: RoutingExplanationLabels = {
@@ -51,7 +73,7 @@ export type ResetInventoryLabels = {
   expiryUnavailable: string;
   incomplete: string;
   expiry: ResetExpiryLabels;
-  status: Partial<ObservationStatusLabels>;
+  status: SomeOf<ObservationStatusLabels>;
 };
 export const resetInventoryLabels: ResetInventoryLabels = {
   title: "Limit reset credits",
@@ -92,7 +114,7 @@ export type BalanceCardLabels = {
   notReported: string;
   subscription: string;
   purchased: string;
-  status: Partial<ObservationStatusLabels>;
+  status: SomeOf<ObservationStatusLabels>;
 };
 export const balanceCardLabels: BalanceCardLabels = {
   title: "Credit balance",
@@ -112,7 +134,7 @@ export type ProviderCardLabels = {
   percent: (value: number) => string;
   /** A count and the unit the provider gives it: "42 requests". Empty unit for a bare number. */
   count: (value: string, suffix: string) => string;
-  reset: Partial<ResetInventoryLabels>;
+  reset: SomeOf<ResetInventoryLabels>;
 };
 export const providerCardLabels: ProviderCardLabels = {
   connectedProvider: "Connected provider",
@@ -139,7 +161,7 @@ export type SynchronizedAccountsLabels = {
   date: string;
   tokens: string;
   estimatedCost: string;
-  provider: Partial<ProviderCardLabels>;
+  provider: SomeOf<ProviderCardLabels>;
 };
 export const synchronizedAccountsLabels: SynchronizedAccountsLabels = {
   region: "Synchronized accounts",
@@ -247,14 +269,7 @@ export const consumptionViewLabels: ConsumptionViewLabels = {
   },
 };
 
-export type ConsumptionViewLabelOverrides = Omit<
-  Partial<ConsumptionViewLabels>,
-  "groupOptions" | "groupHeadings" | "states"
-> & {
-  groupOptions?: Partial<Record<ConsumptionGroup, string>>;
-  groupHeadings?: Partial<Record<ConsumptionGroup, string>>;
-  states?: Partial<Record<ImportState, string>>;
-};
+export type ConsumptionViewLabelOverrides = SomeOf<ConsumptionViewLabels>;
 
 export type SynchronizedConsumptionLabels = {
   title: string;
@@ -370,7 +385,7 @@ export type HostedMigrationLabels = {
   selectedRegion: string;
   review: string;
   /** The words of the review the details block shows inside the selected session. */
-  reviewLabels: Partial<MigrationReviewLabels>;
+  reviewLabels: SomeOf<MigrationReviewLabels>;
   sessionLabel: string;
   localInstallation: string;
   waitingForPairing: string;
@@ -476,6 +491,25 @@ export const migrationReviewLabels: MigrationReviewLabels = {
   authorizeOAuth:
     "Authorize a new OAuth connection in the destination. Existing tokens are never copied.",
   note: "Source accounts remain available. Imported accounts do not change your active account or routing.",
+};
+
+/** The words of the whole family, with a key for each piece: the scope `accounts` of a `LabelsProvider`. */
+export type AccountsLabels = {
+  apiKeyFields: ApiKeyFieldsLabels;
+  apiKeyForm: ApiKeyFormLabels;
+  balanceCard: BalanceCardLabels;
+  consumptionView: ConsumptionViewLabels;
+  hostedMigration: HostedMigrationLabels;
+  linkedAccountUsage: LinkedAccountUsageLabels;
+  migrationReview: MigrationReviewLabels;
+  observationStatus: ObservationStatusLabels;
+  privateHistory: PrivateHistoryLabels;
+  providerCard: ProviderCardLabels;
+  resetInventory: ResetInventoryLabels;
+  routingExplanation: RoutingExplanationLabels;
+  routingPolicyForm: RoutingPolicyFormLabels;
+  synchronizedAccounts: SynchronizedAccountsLabels;
+  synchronizedConsumption: SynchronizedConsumptionLabels;
 };
 
 /** The words of a failure: a thrown error's own message, not "Error: " in front of it. */

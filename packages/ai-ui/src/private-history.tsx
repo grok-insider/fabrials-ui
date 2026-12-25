@@ -8,7 +8,9 @@ import {
   privateHistoryLabels,
   type AccountsHeadingLevel,
   type PrivateHistoryLabels,
+  type SomeOf,
 } from "./accounts-labels";
+import { useWords } from "./accounts-parts";
 import { classes } from "./shared";
 
 export function PrivateHistoryView({
@@ -27,7 +29,7 @@ export function PrivateHistoryView({
   description: string;
   /** The host already shows the page title. */
   heading?: boolean;
-  labels?: Partial<PrivateHistoryLabels>;
+  labels?: SomeOf<PrivateHistoryLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
   /** The zone the stamps are written in. Default: the browser's, which differs from the server's. */
@@ -36,7 +38,7 @@ export function PrivateHistoryView({
   headingLevel?: AccountsHeadingLevel;
 }) {
   const locale = useLocale(ownLocale);
-  const text = { ...privateHistoryLabels, ...labels };
+  const text = useWords("privateHistory", privateHistoryLabels, labels);
   const [pages, setPages] = React.useState<PrivateRecentPage[]>([]);
   const [busy, setBusy] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);

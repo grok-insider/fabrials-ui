@@ -21,8 +21,8 @@ import {
   type AccountsHeadingLevel,
   type ConsumptionGroup,
   type ConsumptionViewLabelOverrides,
-  type ConsumptionViewLabels,
 } from "./accounts-labels";
+import { useWords } from "./accounts-parts";
 import { classes } from "./shared";
 export type { ConsumptionTotal } from "./contracts";
 export type ConsumptionSource = SourceStatus;
@@ -46,19 +46,7 @@ export function ConsumptionView({
   headingLevel?: AccountsHeadingLevel;
 }) {
   const locale = useLocale(ownLocale);
-  const text: ConsumptionViewLabels = {
-    ...consumptionViewLabels,
-    ...labels,
-    groupOptions: {
-      ...consumptionViewLabels.groupOptions,
-      ...labels?.groupOptions,
-    },
-    groupHeadings: {
-      ...consumptionViewLabels.groupHeadings,
-      ...labels?.groupHeadings,
-    },
-    states: { ...consumptionViewLabels.states, ...labels?.states },
-  };
+  const text = useWords("consumptionView", consumptionViewLabels, labels);
   const number = numberFormat(locale);
   const Heading = `h${headingLevel}` as "h2";
   const [group, setGroup] = React.useState<ConsumptionGroup>("daily");
