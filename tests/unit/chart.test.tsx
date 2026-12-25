@@ -140,6 +140,7 @@ const plot = (options: Partial<PlotOptions> = {}) =>
     names: ["Mon", "Tue", "Wed"],
     series: [[1000, null, 2000]],
     stacked: false,
+    textSize: 12,
     textWidth: (text) => text.length * 7,
     width: 400,
     write: (value) => value.toLocaleString("en"),
@@ -152,6 +153,15 @@ test("the axis is as wide as its longest number, and a frame without room draws 
   assert.deepEqual(plot()!.scale.map(({ text, y }) => [text, y]), [["0", 208], ["500", 158], ["1,000", 108], ["1,500", 58], ["2,000", 8]]);
   assert.equal(plot({ width: 50 }), null);
   assert.equal(plot({ height: 30 }), null);
+});
+
+test("a reader's larger text has the room it needs over and under the plot", () => {
+  const room = (textSize: number) => {
+    const { base, scale } = plot({ textSize })!;
+    return [scale.at(-1)!.y, 232 - scale[0]!.y, 232 - base];
+  };
+  assert.deepEqual(room(12), [8, 24, 6]);
+  assert.deepEqual(room(24), [16, 48, 12]);
 });
 
 test("the crosshair is a hairline with a dot on each line, or the band of the bars, and its tip starts from the nearer edge", () => {

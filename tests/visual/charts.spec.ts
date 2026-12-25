@@ -156,6 +156,26 @@ test("the plot is as wide as its frame, its numbers and names inside it, and a y
   await expect(year.locator(".fui-chart-tip-title")).toHaveText("30 Sept");
 });
 
+test("with the reader's text at twice its size, on a phone, the words keep off the plot and the chart stays in its card", async ({ page }) => {
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = "200%")));
+  await open(page, { width: 390 });
+  const wrong = await page.evaluate(() =>
+    [...document.querySelectorAll(".fui-chart:has(.fui-chart-zero)")].flatMap((chart) => {
+      const card = chart.parentElement!.getBoundingClientRect();
+      const edge = chart.querySelector(".fui-chart-frame")!.getBoundingClientRect();
+      const grid = chart.querySelector(".fui-chart-grid")!.getBoundingClientRect();
+      const words = [...chart.querySelectorAll("text")].filter((text) => {
+        const box = text.getBoundingClientRect();
+        const under = text.getAttribute("text-anchor") === "middle";
+        return under ? box.top < grid.bottom || box.bottom > edge.bottom + 1 : box.left < edge.left - 1 || box.right > grid.left;
+      });
+      const wide = [...chart.querySelectorAll(".fui-chart-frame, .fui-chart-legend-item")].filter((part) => part.getBoundingClientRect().right > card.right || part.scrollWidth > part.clientWidth);
+      return [...words, ...wide].map((part) => `${chart.querySelector(".fui-chart-frame")!.getAttribute("aria-label")}: ${part.textContent}`);
+    }),
+  );
+  expect(wrong).toEqual([]);
+});
+
 test("two rows of one name are two points, each with its whole name", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (message) => {

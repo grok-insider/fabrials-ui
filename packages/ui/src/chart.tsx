@@ -181,24 +181,27 @@ const frameSize = (element: HTMLElement) => ({ width: element.clientWidth, heigh
 /** What measures a text. It is `null` where there is no canvas, as in the page a product's own tests draw in, which is asked once. */
 let pen: CanvasRenderingContext2D | null | undefined;
 
-/** How wide a text is in the font of an element, every digit as wide as a 0. It is a new function when the page has loaded a font. */
-function useTextWidth(ref: RefObject<HTMLElement | null>) {
-  const [textWidth, setTextWidth] = useState<((text: string) => number) | null>(null);
+/** The size of an element's font and how wide a text is in it, every digit as wide as a 0. It is read again when the page has loaded a font. */
+function useFont(ref: RefObject<HTMLElement | null>) {
+  const [font, setFont] = useState<Pick<PlotOptions, "textSize" | "textWidth"> | null>(null);
   useEffect(() => {
     const read = () => {
       const { fontFamily, fontSize, fontWeight } = getComputedStyle(ref.current!);
-      setTextWidth(() => (text: string) => {
-        if (pen === undefined) pen = document.createElement("canvas").getContext("2d");
-        if (!pen) return 7 * text.length;
-        pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
-        return pen.measureText(text.replace(/\d/g, "0")).width;
+      setFont({
+        textSize: parseFloat(fontSize) || 12,
+        textWidth: (text) => {
+          if (pen === undefined) pen = document.createElement("canvas").getContext("2d");
+          if (!pen) return 7 * text.length;
+          pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+          return pen.measureText(text.replace(/\d/g, "0")).width;
+        },
       });
     };
     read();
     document.fonts?.addEventListener("loadingdone", read);
     return () => document.fonts?.removeEventListener("loadingdone", read);
   }, [ref]);
-  return textWidth;
+  return font;
 }
 
 type PlotProps = Pick<PlotOptions, "height" | "kind" | "lineType" | "stacked" | "write"> & {
@@ -212,13 +215,10 @@ type PlotProps = Pick<PlotOptions, "height" | "kind" | "lineType" | "stacked" | 
 /** The scale and the series, and a crosshair on the point that the pointer or the arrow keys are at, with a tip of what they are there. */
 function Plot({ caption, height, kind, labels, lineType, names, series, stacked, titles, write }: PlotProps) {
   const { ref, width } = useElementSize<HTMLDivElement>(undefined, { measure: frameSize });
-  const textWidth = useTextWidth(ref);
+  const font = useFont(ref);
   const plot = useMemo(
-    () =>
-      width && textWidth
-        ? layOut({ height, kind, lineType, names, series: series.map(({ values }) => values), stacked, textWidth, width, write })
-        : null,
-    [height, kind, lineType, names, series, stacked, textWidth, width, write],
+    () => (width && font ? layOut({ ...font, height, kind, lineType, names, series: series.map(({ values }) => values), stacked, width, write }) : null),
+    [font, height, kind, lineType, names, series, stacked, width, write],
   );
   const drawing = useMemo(
     () =>
@@ -238,13 +238,13 @@ function Plot({ caption, height, kind, labels, lineType, names, series, stacked,
             </text>
           ))}
           {plot.names.map(({ index, text, x }) => (
-            <text key={index} textAnchor="middle" x={x} y={height - 6}>
+            <text key={index} textAnchor="middle" x={x} y={plot.base}>
               {text}
             </text>
           ))}
         </>
       ),
-    [height, plot, series, width],
+    [plot, series, width],
   );
 
   const [point, setPoint] = useState<number | null>(null);
