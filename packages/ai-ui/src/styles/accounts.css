@@ -223,12 +223,13 @@
     gap: var(--fui-space-4);
   }
   /* The rows of an account that has its plate already: they take its text's line, and a hairline stands between two. The first one
-     starts and the last one ends where the plate's text does. */
+     starts and the last one ends where the plate's text does. A plate has an edge in forced colours, and they have none. */
   .fb-synchronized-list[data-linked] {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
   .fb-synchronized-list[data-linked] > .fui-card {
+    border: 0;
     border-radius: 0;
     background: none;
   }
@@ -259,9 +260,12 @@
   .fb-days {
     --fui-row-padding: var(--fui-space-1-5);
   }
-  .fb-days .fui-table-scroll,
-  .fb-days .fui-table thead th {
+  .fb-days .fui-table-scroll {
+    border: 0;
     border-radius: 0;
+    background: none;
+  }
+  .fb-days .fui-table thead th {
     background: none;
   }
   .fb-days .fui-table tr > :first-child {

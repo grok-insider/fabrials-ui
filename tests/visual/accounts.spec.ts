@@ -300,7 +300,7 @@ test("the right-to-left frame mirrors the rows and the labels", async ({ page })
   expect(fill!).toBeCloseTo(track!, 0);
 });
 
-test("forced colors: a limit and a warning keep their marks", async ({ page }) => {
+test("forced colors: a limit and a warning keep their marks, and what is in a plate has no edge of its own", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await open(page);
   const ink = await page.locator(".fb-notice").first().evaluate((node) => [getComputedStyle(node).color, getComputedStyle(node.querySelector("svg")!).color]);
@@ -308,4 +308,8 @@ test("forced colors: a limit and a warning keep their marks", async ({ page }) =
   const fill = await page.locator(".fui-meter-indicator").nth(1).evaluate((node) => getComputedStyle(node).backgroundColor);
   const track = await page.locator(".fui-meter-track").nth(1).evaluate((node) => getComputedStyle(node).backgroundColor);
   expect(fill).not.toBe(track);
+  // The rows of a linked account and the days of a log: a hairline between two, and nothing down their sides.
+  const edges = (nodes: Element[]) => nodes.map((node) => [getComputedStyle(node).borderBlockStartWidth, getComputedStyle(node).borderInlineStartWidth]);
+  expect(await page.locator("[data-linked]:visible > .fui-card").evaluateAll(edges)).toEqual([["0px", "0px"], ["1px", "0px"]]);
+  expect(await page.locator(".fb-days .fui-table-scroll").first().evaluateAll(edges)).toEqual([["0px", "0px"]]);
 });
