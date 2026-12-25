@@ -121,3 +121,17 @@ test("a chosen row has a form of its own in forced colours, where its tint is go
   const [chosen, plain] = await edges(page.locator("table").first().locator("tbody tr:nth-child(-n+2) > th"));
   expect(Math.abs(chosen!.left - plain!.left)).toBeLessThan(1);
 });
+
+// ---------------------------------------------------------------- hidden tables
+
+for (const { name, story, table } of [
+  { name: "an activity strip", story: "tests-monitoring--gallery", table: "Posts per day, last 90 days" },
+  { name: "a chart", story: "tests-catalogue--charts", table: "Synthetic requests and errors over two weeks" },
+]) {
+  test(`the table behind ${name} is read and takes no room: the page ends where its content does`, async ({ page }) => {
+    await open(page, { story });
+    await expect(page.getByRole("table", { name: table })).toHaveCount(1);
+    const past = await page.evaluate(() => document.documentElement.scrollHeight - Math.max(innerHeight, document.querySelector("#storybook-root > *")!.getBoundingClientRect().bottom + scrollY));
+    expect(past).toBeLessThan(2);
+  });
+}

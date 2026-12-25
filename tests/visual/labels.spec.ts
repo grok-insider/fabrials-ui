@@ -89,7 +89,7 @@ test("the Arabic frame is translated too, and reads right to left", async ({ pag
 
 test("the chart's source table is headed and named by the provider, and its values are the locale's", async ({ page }) => {
   await open(page);
-  const spanish = page.locator('[data-labels-frame="spanish"] table.fui-sr-only').first();
+  const spanish = page.locator('[data-labels-frame="spanish"] .fui-sr-only > table').first();
   await expect(spanish.locator("th").first()).toHaveText("Etiqueta");
   await expect(spanish.locator("tbody tr").first().locator("td").first()).toHaveText("1200");
   await expect(page.locator('[data-labels-frame="spanish"] .fui-chart-legend-only').first()).toHaveAttribute("aria-label", "Mostrar solo Tokens de entrada");

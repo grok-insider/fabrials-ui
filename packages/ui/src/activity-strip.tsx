@@ -67,17 +67,20 @@ export function ActivityStrip({
           <span>{endLabel}</span>
         </figcaption>
       ) : null}
-      <table className="fui-sr-only">
-        <caption>{caption}</caption>
-        <tbody>
-          {cells.map((cell, index) => (
-            <tr key={`${cell.label}-${index}`}>
-              <th scope="row">{cell.label}</th>
-              <td>{formatValue(cell.value)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* Hidden by a box round it: a table ignores a height of 1 px and would lengthen the page by all its rows. */}
+      <div className="fui-sr-only">
+        <table>
+          <caption>{caption}</caption>
+          <tbody>
+            {cells.map((cell, index) => (
+              <tr key={`${cell.label}-${index}`}>
+                <th scope="row">{cell.label}</th>
+                <td>{formatValue(cell.value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }
