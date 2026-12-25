@@ -132,6 +132,22 @@ test("in a list of sources a long title gives way before an address, and a short
   expect(await cut(".fui-source-title")).toEqual([false, false, false, true, false]);
 });
 
+test("the caret of an answer follows its last word while a dialog hides the page from a screen reader", async ({ page }) => {
+  await page.goto("/iframe.html?id=tests-ai-chat--messages&viewMode=story");
+  const answer = page.locator(".fui-chat-message[data-streaming]").filter({ hasText: "in that order" });
+  await expect(answer).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator("#storybook-root").evaluate((root) => root.setAttribute("aria-hidden", "true"));
+  await answer.locator("p").evaluate((node) => node.append(" again"));
+  const gap = () =>
+    answer.evaluate((node) => {
+      const words = document.createRange();
+      words.selectNodeContents(node.querySelector("p")!);
+      return node.querySelector(".fui-stream-caret")!.getBoundingClientRect().left - words.getBoundingClientRect().right;
+    });
+  await expect.poll(gap).toBeCloseTo(2, 0);
+});
+
 test("the editor takes focus with the caret at the end of the message", async ({ page }) => {
   await open(page);
   const { field } = await openEditor(page);
