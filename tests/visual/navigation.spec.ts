@@ -153,6 +153,22 @@ test("a strip keeps the chosen tab in view without moving the page, also when it
   await expect.poll(() => inView(narrow)).toBe(true);
 });
 
+test("a strip of links keeps the current page in view, where it begins and when it changes", async ({ page }) => {
+  await open(page, "tabs");
+  const strip = page.getByRole("navigation", { name: "Pages of a strip" });
+  const inView = () =>
+    strip.evaluate((node) => {
+      const [link, edge] = [node.querySelector('[aria-current="page"]')!.getBoundingClientRect(), node.getBoundingClientRect()];
+      return link.left >= edge.left && link.right <= edge.right;
+    });
+  expect(await strip.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+  await expect.poll(inView).toBe(true);
+  expect(await strip.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Go to Mailboxes" }).click();
+  await expect(strip.getByRole("link", { name: "Mailboxes" })).toHaveAttribute("aria-current", "page");
+  await expect.poll(() => strip.evaluate((node) => node.scrollLeft)).toBe(0);
+});
+
 test("a strip whose tabs fit has nothing to scroll", async ({ page }) => {
   await open(page, "tabs");
   const links = page.getByTestId("links").locator(".fui-tabs-strip");
