@@ -56,7 +56,6 @@ export const routingPolicyFormLabels: RoutingPolicyFormLabels = {
 export type ResetExpiryLabels = {
   /** In place of the date of a credit that has none. */
   unavailable: string;
-  pending: string;
   /** Before the date of a credit that has run out: "Expired Mar 11, 7:00 AM". */
   expired: string;
 };
@@ -65,17 +64,14 @@ export type ResetInventoryLabels = {
   title: string;
   count: (available: number, lastReported: boolean) => string;
   unavailable: string;
-  expiries: string;
   /** Before the date of the credit that runs out first. */
   next: string;
   expiring: (count: number) => string;
   /** A credit has run out since the reading, so the count may be wrong. */
   expired: string;
-  stale: string;
   /** The line that opens the list of dates. */
   details: string;
   credit: (index: number) => string;
-  expiryUnavailable: string;
   incomplete: string;
   expiry: ResetExpiryLabels;
   status: SomeOf<ObservationStatusLabels>;
@@ -85,19 +81,15 @@ export const resetInventoryLabels: ResetInventoryLabels = {
   count: (available, lastReported) =>
     `${available} ${lastReported ? "last reported" : "available"}`,
   unavailable: "Unavailable",
-  expiries: "Next reported reset credit expiries",
   next: "Next expiry",
   expiring: (count) =>
     `${count} reset ${plural(count, { one: "credit expires within 24 hours.", other: "credits expire within 24 hours." })}`,
   expired: "A credit has expired since this reading. Refresh to see how many are left.",
-  stale: "Refresh inventory to check current availability.",
   details: "Expiry dates",
   credit: (index) => `Reset ${index}`,
-  expiryUnavailable: "Expiry unavailable",
   incomplete: "Some expiry dates are unavailable.",
   expiry: {
     unavailable: "Expiry unavailable",
-    pending: "…",
     expired: "Expired",
   },
   status: {},
