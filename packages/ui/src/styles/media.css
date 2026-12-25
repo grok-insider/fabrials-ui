@@ -1075,21 +1075,18 @@
   }
   .fui-dropzone-field {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-2);
     min-width: 0;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
   .fui-dropzone {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: var(--fui-space-2);
     padding: var(--fui-space-6) var(--fui-space-4);
     border: 1px dashed var(--fui-control-border);
     border-radius: var(--fui-radius-lg);
     background: transparent;
-    overflow-wrap: anywhere;
     text-align: center;
     transition:
       border-color var(--fui-duration) var(--fui-ease),
