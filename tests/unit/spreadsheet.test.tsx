@@ -179,6 +179,45 @@ test("files: XLSX by signature, CSV by default, an old .xls refused with a reaso
   assert.deepEqual([...files.keys()], ["b.txt"]);
 });
 
+test("a long file is cut at `maxCells` and says so, with its merged cells, whether it is a workbook or a CSV", async () => {
+  const rows = Array.from({ length: 10 }, (_, row) => `<row r="${row + 1}"><c r="A${row + 1}"><v>${row}</v></c><c r="B${row + 1}"><v>1</v></c></row>`).join("");
+  const book = zip(workbookFiles(`<worksheet><sheetData>${rows}</sheetData><mergeCells><mergeCell ref="A1:B1"/></mergeCells></worksheet>`));
+  const cut = (await readSpreadsheet(book, { maxCells: 7 })).sheets[0]!;
+  assert.equal(cut.truncated, true);
+  assert.deepEqual(cut.rows.map((row) => row.length), [2, 2, 2, 1]);
+  assert.deepEqual(cut.merges, [{ top: 0, left: 0, bottom: 0, right: 1 }]);
+  assert.equal((await readSpreadsheet(book)).sheets[0]!.truncated, undefined);
+  const csv = new File(["a,b\n1,2\n3,4\n"], "export.csv");
+  assert.deepEqual((await readSpreadsheet(csv, { maxCells: 4 })).sheets, [{ name: "export", rows: [[{ value: "a" }, { value: "b" }], [{ value: 1, text: "1" }, { value: 2, text: "2" }]], truncated: true }]);
+  assert.equal((await readSpreadsheet(csv)).sheets[0]!.truncated, undefined);
+});
+
+test("the thread is given back every 30 ms while strings and rows are read", async () => {
+  const strings = Array.from({ length: 9 }, (_, row) => `<si><t>Row ${row + 1}</t></si>`).join("");
+  const rows = Array.from({ length: 9 }, (_, row) => `<row r="${row + 1}"><c r="A${row + 1}" t="s"><v>${row}</v></c></row>`).join("");
+  const book = zip(workbookFiles(`<worksheet><sheetData>${rows}</sheetData></worksheet>`, { "xl/sharedStrings.xml": `<sst>${strings}</sst>` }), false);
+  const csv = new TextEncoder().encode("a\nb\nc\nd\ne\nf\ng\nh\ni");
+  const { now } = performance;
+  const later = globalThis.setTimeout;
+  let clock = 0;
+  let turns = 0;
+  // Every look at the clock finds 10 ms gone, so the third row of three is where the page gets its turn.
+  performance.now = () => (clock += 10);
+  globalThis.setTimeout = ((...args: Parameters<typeof setTimeout>) => {
+    turns += 1;
+    return later(...args);
+  }) as typeof setTimeout;
+  try {
+    assert.equal((await readSpreadsheet(csv)).sheets[0]!.rows.length, 9);
+    assert.equal(turns, 3);
+    assert.equal(cellText((await readSpreadsheet(book)).sheets[0]!.rows[8]![0]), "Row 9");
+    assert.equal(turns, 9);
+  } finally {
+    performance.now = now;
+    globalThis.setTimeout = later;
+  }
+});
+
 test("the viewer: a read-only grid with letters, row numbers, the address bar, tabs, and only a window of a large sheet", () => {
   const rows = Array.from({ length: 5000 }, (_, row) => [`Row ${row + 1}`, row * 3, row % 2 === 0]);
   const html = renderToStaticMarkup(
