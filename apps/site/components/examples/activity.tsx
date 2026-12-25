@@ -111,7 +111,7 @@ export function Research({ phase }: { phase: SearchPhase }) {
       id: "phases",
       title: "Search phases",
       description:
-        "`phase` is `searching`, `reading` or `done`; the label follows it and, once done, counts the searches and sources. While it is live the time ticks; `timer={false}` drops it.",
+        "`phase` is `searching`, `reading` or `done`; the label follows it and, once done, counts the sources. While it is live the time ticks; `timer={false}` drops it.",
       code: `<SearchStepsDisclosure phase="searching" />
 <SearchStepsDisclosure phase="reading" />
 <SearchStepsDisclosure phase="done" steps={steps} sourceCount={5} />`,

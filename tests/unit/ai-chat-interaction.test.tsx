@@ -31,9 +31,9 @@ import { aiStyles, styleRules } from "./read-styles";
 
 test("search labels and phases follow the turn", () => {
   assert.equal(searchDoneLabel(0), "Searched the web");
-  assert.equal(searchDoneLabel(5, 3), "Searched the web · 3 searches · 5 sources");
-  assert.equal(searchDoneLabel(1, 1), "Searched the web · 1 search · 1 source");
-  assert.equal(searchLabel("searching", 2, 2), "Searching the web…");
+  assert.equal(searchDoneLabel(5), "Searched the web, 5 sources");
+  assert.equal(searchDoneLabel(1), "Searched the web, 1 source");
+  assert.equal(searchLabel("searching", 2), "Searching the web…");
   assert.equal(searchLabel("reading", 3), "Reading results…");
   assert.equal(searchPhase({ pending: true, streaming: true, isLast: true }), "searching");
   assert.equal(searchPhase({ pending: false, streaming: true, isLast: true }), "reading");
@@ -89,7 +89,7 @@ test("activity with a body is a disclosure; finished label is plain text", () =>
       ]}
     />,
   );
-  assert.match(html, /<button[^>]+aria-label="Searched the web · 1 search · 2 sources. Show search queries"/);
+  assert.match(html, /<button[^>]+aria-label="Searched the web, 2 sources. Show search queries"/);
   assert.match(html, /aria-expanded="false"/);
   const open = renderToStaticMarkup(
     <SearchStepsDisclosure

@@ -787,7 +787,7 @@ const SEARCH_ES = {
   searching: "Buscando en la web…",
   reading: "Leyendo los resultados…",
   searched: "Búsqueda en la web",
-  searches: (count: number, locale: Intl.LocalesArgument) => plural(count, { one: "{count} búsqueda", other: "{count} búsquedas" }, locale),
+  searchedSources: (count: number, locale: Intl.LocalesArgument) => plural(count, { one: "{count} fuente en la web", other: "{count} fuentes en la web" }, locale),
   sources: (count: number, locale: Intl.LocalesArgument) => plural(count, { one: "{count} fuente", other: "{count} fuentes" }, locale),
   searchedWeb: "Buscó en la web",
   readPage: "Leyó la página",
@@ -799,19 +799,20 @@ const SEARCH_ES = {
 
 test("the search helpers keep their English and take labels and a locale", () => {
   assert.equal(searchDoneLabel(0), "Searched the web");
-  assert.equal(searchDoneLabel(1, 1), "Searched the web · 1 search · 1 source");
-  assert.equal(searchDoneLabel(5, 2), "Searched the web · 2 searches · 5 sources");
+  assert.equal(searchDoneLabel(1), "Searched the web, 1 source");
+  assert.equal(searchDoneLabel(5), "Searched the web, 5 sources");
   assert.equal(searchLabel("searching", 0), "Searching the web…");
   assert.equal(searchLabel("reading", 0), "Reading results…");
-  assert.equal(searchLabel("done", 3, 1), "Searched the web · 1 search · 3 sources");
+  assert.equal(searchLabel("done", 3), "Searched the web, 3 sources");
   assert.equal(searchStepLabel(STEPS[1]!), "Opened example.com");
   assert.equal(sourcesLabel(1), "1 source");
   assert.equal(sourcesLabel(3), "3 sources");
 
-  assert.equal(searchDoneLabel(5, 1, SEARCH_ES, "es"), "Búsqueda en la web · 1 búsqueda · 5 fuentes");
-  assert.equal(searchLabel("searching", 0, 0, SEARCH_ES), "Buscando en la web…");
-  assert.equal(searchLabel("reading", 0, 0, { reading: "Leyendo…" }), "Leyendo…");
-  assert.equal(searchLabel("done", 12480, 2, SEARCH_ES, "es"), "Búsqueda en la web · 2 búsquedas · 12.480 fuentes");
+  assert.equal(searchDoneLabel(0, SEARCH_ES), "Búsqueda en la web");
+  assert.equal(searchDoneLabel(1, SEARCH_ES, "es"), "1 fuente en la web");
+  assert.equal(searchLabel("searching", 0, SEARCH_ES), "Buscando en la web…");
+  assert.equal(searchLabel("reading", 0, { reading: "Leyendo…" }), "Leyendo…");
+  assert.equal(searchLabel("done", 12480, SEARCH_ES, "es"), "12.480 fuentes en la web");
   assert.equal(searchStepLabel(STEPS[1]!, SEARCH_ES), "Abrió example.com");
   assert.equal(sourcesLabel(2, { count: SEARCH_ES.sources }, "es"), "2 fuentes");
   const arabic = { count: (count: number, locale: Intl.LocalesArgument) => plural(count, AR, locale) };
@@ -826,8 +827,8 @@ test("SearchStepsDisclosure and SearchStepList: the row, its key and each step's
     scope: "search",
     labels: SEARCH_ES,
     locale: "es",
-    english: ["Searched the web", "1 search", "2 sources", "Hide search queries", "Searched web", "Read page", "Opened example.com"],
-    translated: ["Búsqueda en la web · 1 búsqueda · 2 fuentes", "Ocultar las búsquedas", "Buscó en la web", "Leyó la página", "Abrió example.com"],
+    english: ["Searched the web", "2 sources", "Hide search queries", "Searched web", "Read page", "Opened example.com"],
+    translated: ["2 fuentes en la web", "2 fuentes", "Ocultar las búsquedas", "Buscó en la web", "Leyó la página", "Abrió example.com"],
     draw: (labels) => <SearchStepsDisclosure defaultOpen labels={labels} phase="done" sourceCount={2} steps={STEPS} />,
   });
   translates({

@@ -102,7 +102,7 @@ const CHAT: FabrialsLabels = {
     searching: "يبحث في الويب…",
     reading: "يقرأ النتائج…",
     searched: "بحث في الويب",
-    searches: (count) => (count === 1 ? "بحث واحد" : count === 2 ? "بحثان" : `${count} بحوث`),
+    searchedSources: (count) => `بحث في الويب، ${count === 1 ? "مصدر واحد" : count === 2 ? "مصدران" : `${count} مصادر`}`,
     sources: (count) => (count === 1 ? "مصدر واحد" : count === 2 ? "مصدران" : `${count} مصادر`),
     searchedWeb: "بحث في الويب",
     readPage: "قرأ الصفحة",

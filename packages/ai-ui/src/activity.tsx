@@ -134,8 +134,9 @@ export type SearchLabels = {
   searching: string;
   reading: string;
   searched: string;
-  /** The counts after "Searched the web": "2 searches", "5 sources". */
-  searches: (count: number, locale: Intl.LocalesArgument) => string;
+  /** Once it is done and its sources are counted: the whole sentence, so the count stands where the language wants it. */
+  searchedSources: (count: number, locale: Intl.LocalesArgument) => string;
+  /** The pages one step found, at the end of its row. */
   sources: (count: number, locale: Intl.LocalesArgument) => string;
   /** What kind of step each one is. */
   searchedWeb: string;
@@ -153,7 +154,7 @@ const SEARCH_LABELS: SearchLabels = {
   searching: "Searching the web…",
   reading: "Reading results…",
   searched: "Searched the web",
-  searches: (count, locale) => plural(count, { one: "{count} search", other: "{count} searches" }, locale),
+  searchedSources: (count, locale) => plural(count, { one: "Searched the web, {count} source", other: "Searched the web, {count} sources" }, locale),
   sources: (count, locale) => plural(count, { one: "{count} source", other: "{count} sources" }, locale),
   searchedWeb: "Searched web",
   readPage: "Read page",
@@ -163,24 +164,20 @@ const SEARCH_LABELS: SearchLabels = {
   reviewing: "Reviewing sources",
 };
 
-export function searchDoneLabel(sourceCount: number, searchCount = 0, labels: Partial<SearchLabels> = {}, locale: Intl.LocalesArgument = "en"): string {
+export function searchDoneLabel(sourceCount: number, labels: Partial<SearchLabels> = {}, locale: Intl.LocalesArgument = "en"): string {
   const text = { ...SEARCH_LABELS, ...labels };
-  const bits = [text.searched];
-  if (searchCount > 0) bits.push(text.searches(searchCount, locale));
-  if (sourceCount > 0) bits.push(text.sources(sourceCount, locale));
-  return bits.join(" · ");
+  return sourceCount > 0 ? text.searchedSources(sourceCount, locale) : text.searched;
 }
 
 export function searchLabel(
   phase: SearchPhase,
   sourceCount: number,
-  searchCount = 0,
   labels: Partial<SearchLabels> = {},
   locale: Intl.LocalesArgument = "en",
 ): string {
   if (phase === "searching") return labels.searching ?? SEARCH_LABELS.searching;
   if (phase === "reading") return labels.reading ?? SEARCH_LABELS.reading;
-  return searchDoneLabel(sourceCount, searchCount, labels, locale);
+  return searchDoneLabel(sourceCount, labels, locale);
 }
 
 export function countSearches(steps: readonly SearchStep[]): number {
@@ -357,7 +354,7 @@ export function SearchStepsDisclosure({
     <ActivityDisclosure
       className={classes("fui-search-activity", className)}
       icon={icon}
-      label={label ?? searchLabel(phase, sourceCount, countSearches(steps), labels, locale)}
+      label={label ?? searchLabel(phase, sourceCount, labels, locale)}
       live={live}
       timer={timer}
       toggleLabel={(open) => (open ? labels.hideQueries : labels.showQueries)}

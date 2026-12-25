@@ -150,7 +150,7 @@ test("a screen reader hears each label once, never the body that grows, the cloc
     "Thought for 4s",
     "Searching the web…",
     "Reading results…",
-    "Searched the web · 1 search · 2 sources",
+    "Searched the web, 2 sources",
     "Running run_tests",
     "Ran run_tests in 1.2s",
     "Making the image",
