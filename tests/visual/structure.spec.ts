@@ -170,7 +170,7 @@ test("BulkActions parts: a layout's own display does not reopen a hidden form", 
   expect(await form.evaluate((element) => ({ hidden: element.hasAttribute("hidden"), display: getComputedStyle(element).display }))).toEqual({ hidden: true, display: "none" });
 });
 
-// Request 6: a toolbar's targets are pinned in px and beat the package's own touch-and-narrow rule (min 2.75rem), which
+// A toolbar's targets are pinned in px and beat the package's own touch-and-narrow rule (min 2.75rem), which
 // jsdom cannot see (cascade order and media queries). A coarse pointer on a 390 px screen, at 100 % and 200 % root text, set
 // before the first paint (Firefox does not re-evaluate rem container queries on a live change).
 test.describe("a toolbar on a phone keeps its targets at 44 px", () => {
@@ -283,7 +283,7 @@ test("the three data-hit shapes, with the target drawn", async ({ page }) => {
   }
 });
 
-// Request 7: the row's name rule costs no specificity, so a consumer's bare class wins, and a trailing count or tag keeps its width.
+// The rule of a row's name costs no specificity, so a consumer's bare class wins, and a trailing count or tag keeps its width.
 test("a menu row cuts a long name by default, keeps a trailing count and tag at their width, and lets a bare consumer class wrap the name", async ({ page }) => {
   await open(page, "tests-structure--navigation-labels");
   const measure = () =>

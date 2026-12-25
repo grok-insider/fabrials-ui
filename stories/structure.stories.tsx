@@ -861,7 +861,7 @@ export const Sections: Story = { render: () => <SectionsPage /> };
 export const SectionAside: Story = { render: () => <SectionAsidePage /> };
 export const HitAreas: Story = { render: () => <HitAreasPage /> };
 
-// ------------------------------------------------------- Menu row labels (request 7)
+// ------------------------------------------------------- Menu row labels
 
 const longName = "Quarterly planning notes for the whole procurement group";
 
