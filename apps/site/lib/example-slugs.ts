@@ -54,6 +54,7 @@ export const exampleSlugs = [
   "clip-button",
   "recorder-panel",
   "live-pill",
+  "voice-input",
   "popover",
   "hover-card",
   "combobox",

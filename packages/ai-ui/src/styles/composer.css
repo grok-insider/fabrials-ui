@@ -31,7 +31,6 @@
     width: 1rem;
     height: 1rem;
   }
-  .fui-voice-button:is([data-status="idle"], [data-status="error"]),
   .fui-composer-pill[data-icon-only] {
     padding: 0;
     width: 2rem;
@@ -347,97 +346,111 @@
       border: 1px solid ButtonText;
     }
   }
+  /* The voice key and, beside it, what went wrong. */
+  .fui-voice {
+    --fui-voice-key: 2rem;
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  /* Among the keys of a composer it asks for the room of a bare key and opens into what its row has left, so no other key moves.
+     Beside the send key it opens the other way, and its glyph keeps its place there too. */
+  .fui-composer-tools:has(> .fui-voice),
+  .fui-composer-actions:has(> .fui-voice) {
+    flex-grow: 1;
+  }
+  .fui-composer-actions:has(> .fui-voice) {
+    justify-content: flex-end;
+  }
+  .fui-composer-tools > .fui-voice,
+  .fui-composer-actions > .fui-voice {
+    flex: 1 1 auto;
+    inline-size: var(--fui-voice-key);
+    max-inline-size: max-content;
+  }
+  .fui-composer-actions > .fui-voice,
+  .fui-composer-actions > .fui-voice > .fui-voice-button {
+    flex-direction: row-reverse;
+  }
+  /* The bars stand where the microphone stood. The clock and the word beside them are whole or not there: what does not fit wraps
+     under the edge of the key, and the strut makes the first line as tall as the key. */
+  .fui-voice-button {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: 2px;
+    min-inline-size: var(--fui-voice-key);
+    block-size: var(--fui-voice-key);
+    padding-inline: calc((var(--fui-voice-key) - 1.25rem) / 2 - 1px);
+    overflow: hidden;
+  }
+  .fui-voice-button::before {
+    content: "";
+    block-size: 100%;
+    margin-inline: -1px;
+  }
+  .fui-voice-text {
+    min-inline-size: 1.625rem;
+    margin-inline: 0.1875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The plate holds the key and its clock, or the key alone where the row has less than the 2.125rem of a clock. */
   .fui-voice-button[data-status="recording"] {
-    border-color: color-mix(in oklab, var(--destructive) 40%, transparent);
-    background: color-mix(in oklab, var(--destructive) 10%, transparent);
-    color: var(--fui-danger-ink);
+    max-inline-size: max(var(--fui-voice-key), (100% - var(--fui-voice-key) - 2.125rem + 0.1px) * 1000);
+    background: var(--fui-fill);
+    color: var(--foreground);
   }
   .fui-voice-button[data-status="recording"]:hover {
-    background: color-mix(in oklab, var(--destructive) 15%, transparent);
+    background: var(--fui-fill-hover);
   }
-  .fui-voice-button[data-status="error"] {
-    color: var(--fui-danger-ink);
-  }
-  .fui-voice-button:is([data-status="transcribing"], [data-status="requesting"]) {
+  .fui-voice-button[aria-busy] {
+    background: none;
+    color: var(--foreground);
     cursor: progress;
   }
-  .fui-voice-button:is([data-status="transcribing"], [data-status="requesting"]):hover {
-    background: color-mix(in oklab, var(--muted) 70%, transparent);
-    color: var(--muted-foreground);
+  .fui-voice-button[data-status="transcribing"] {
+    justify-content: flex-start;
   }
-  .fui-voice-button[aria-disabled="true"]:not([aria-busy]) {
+  .fui-voice-button[aria-disabled]:not([aria-busy]) {
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .fui-voice-icon {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1rem;
-    height: 1rem;
-  }
-  .fui-voice-dot {
-    position: absolute;
-    top: -0.25rem;
-    inset-inline-end: -0.25rem;
-    display: none;
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: var(--fui-radius-full);
-    background: var(--destructive);
-    transform: scale(calc(1 + var(--fui-voice-level, 0) * 1.2));
-    transition: transform 80ms linear;
-  }
-  .fui-voice-button[data-status="recording"] .fui-voice-dot {
-    display: block;
-  }
-  .fui-voice-timer {
-    font-variant-numeric: tabular-nums;
+  /* Cut where the row ends. With less than 4rem there is no word of it to read, and it is not there. */
+  .fui-voice-said {
+    max-inline-size: calc((100% - var(--fui-voice-key) - 4rem) * 1000);
+    margin-inline: var(--fui-space-1);
+    overflow: hidden;
+    color: var(--foreground);
+    font-size: var(--fui-text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   @media (max-width: 767px), (pointer: coarse) {
-    .fui-voice-button,
     .fui-composer-pill {
       min-width: 2.75rem;
       height: 2.75rem;
       padding: 0 var(--fui-space-3);
     }
-    .fui-voice-button:is([data-status="idle"], [data-status="error"]),
     .fui-composer-pill[data-icon-only] {
       width: 2.75rem;
       padding: 0;
     }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-voice-button[data-status="recording"] .fui-voice-dot {
-      animation: fui-ai-blink 1.4s ease-in-out infinite;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .fui-voice-dot {
-      transition: none;
+    .fui-voice {
+      --fui-voice-key: 2.75rem;
     }
   }
   @media (forced-colors: active) {
-    .fui-composer-pill[data-state="on"],
-    .fui-voice-button[data-status="recording"] {
+    .fui-composer-pill[data-state="on"] {
       position: relative;
       border-color: Highlight;
     }
-    .fui-composer-pill[data-state="on"]::after,
-    .fui-voice-button[data-status="recording"]::after {
+    .fui-composer-pill[data-state="on"]::after {
       content: "";
       position: absolute;
       inset-inline: 0.25rem;
       inset-block-end: 2px;
       block-size: 3px;
       background: Highlight;
-    }
-    .fui-voice-dot {
-      background: Highlight;
-    }
-    .fui-voice-button[data-status="error"] {
-      border-style: dashed;
     }
   }
 }

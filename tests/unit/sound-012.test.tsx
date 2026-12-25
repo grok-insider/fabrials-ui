@@ -43,7 +43,7 @@ import {
   type ClipState,
 } from "../../packages/ui/src/clip-logic";
 import { canStartRecording, initialRecorderState, isTake, recorderReducer, soundLevel, type RecorderState, type RecorderTake } from "../../packages/ui/src/recorder-logic";
-import { VoiceInputButton, describeMicError } from "../../packages/ai-ui/src/index";
+import { VoiceInputButton } from "../../packages/ai-ui/src/index";
 import { stillRecorder } from "../../stories/sound-fixtures";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
 
@@ -577,21 +577,20 @@ test("the recorder hook renders on the server as idle, not as a browser that can
   assert.doesNotMatch(html, /cannot record/);
 });
 
-test("dictation is built on the house recorder and keeps its words", () => {
+test("dictation is the house recorder with one key, and each way it can fail has its own sentence", () => {
   const source = read("ai-ui/src/voice-input.tsx");
   assert.match(source, /useRecorder\(\{/);
   assert.doesNotMatch(source, /new MediaRecorder|getUserMedia\(/);
-  assert.equal(renderToStaticMarkup(<VoiceInputButton onRecorded={async () => ""} onTranscript={() => {}} unsupportedFallback={<span>No microphone here</span>} />), "");
-  assert.equal(describeMicError({ name: "NotAllowedError" }), "Microphone access is blocked. Allow it in your browser's site settings to dictate.");
-  assert.equal(describeMicError({ name: "NotFoundError" }), "No microphone was found.");
-  assert.equal(describeMicError({ name: "NotReadableError" }), "The microphone is busy in another app.");
-  assert.equal(describeMicError({ name: "AbortError" }), "Recording was interrupted.");
-  assert.equal(describeMicError(new Error("x")), "Couldn't start the microphone.");
-  const mine = { denied: "Bloqueado.", noMicrophone: "Sin micrófono.", busy: "Ocupado." };
-  assert.equal(describeMicError({ name: "SecurityError" }, mine), "Bloqueado.");
-  assert.equal(describeMicError({ name: "OverconstrainedError" }, mine), "Sin micrófono.");
-  assert.equal(describeMicError({ name: "TrackStartError" }, mine), "Ocupado.");
-  assert.equal(describeMicError({ name: "AbortError" }, mine), "Recording was interrupted.");
+  const failed = (status: "denied" | "no-microphone" | "busy" | "error", during: "start" | "recording" = "start", cause: unknown = null, labels = {}) =>
+    heardIn(renderToStaticMarkup(<VoiceInputButton labels={labels} onRecorded={async () => ""} onTranscript={() => {}} recorder={stillRecorder(status, { failure: { status, during, cause } })} />));
+  assert.equal(failed("denied"), "The microphone is blocked. Allow it in the browser settings.");
+  assert.equal(failed("no-microphone"), "No microphone was found.");
+  assert.equal(failed("busy"), "The microphone is in use. Close the app that uses it.");
+  assert.equal(failed("error"), "The microphone did not start.");
+  assert.equal(failed("error", "start", Object.assign(new Error("x"), { name: "AbortError" })), "The recording was interrupted.");
+  assert.equal(failed("error", "recording"), "The recording failed.");
+  assert.equal(failed("denied", "start", null, { denied: "Bloqueado." }), "Bloqueado.");
+  assert.equal(failed("busy", "start", null, { denied: "Bloqueado." }), "The microphone is in use. Close the app that uses it.");
 });
 
 // ---------------------------------------------------------------- reading aloud

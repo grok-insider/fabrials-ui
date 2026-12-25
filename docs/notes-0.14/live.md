@@ -60,6 +60,18 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
   | `limit`, "Up to 0:40." | `limit`, "up to 0:40", muted beside the title |
   | | `of`, "of 0:40", beside the clock; `cancel`, the key that gives up waiting for the microphone |
 
+### Dictation key
+
+- **A `VoiceInputButton` you already have needs no change.** It is the microphone at rest, five bars and a clock on a neutral plate while it records, a wave and "Transcribing" while the words come, and a cut line with the sentence beside it when it fails. Pressing it then tries again. No plate and no sentence of it is red, only the cut line.
+- The sentence of a failure is on screen beside the key now. A toast from `onError` says it a second time: keep it where the composer is too narrow for the sentence, or drop it. Without `onNotice`, the key also says that nothing was heard; it said nothing.
+- Put the key last in the composer's `tools`. It opens into the room its row has left, so the keys beside it keep their place, down to a phone of 320 px.
+- **`showLevel` is gone**: delete the prop. The bars always follow the voice.
+- **`recorder` is new**: your own `useRecorder`, for another stream or another limit, or to show the same voice elsewhere (a `LivePill`).
+- `className` lands on the key with its sentence (`span.fui-voice`), no longer on the `<button>`.
+- The key has no `aria-pressed`: its name already changes, from "Dictate" to "Stop recording". A test that looked for it uses the name.
+- It asks for the microphone as `useRecorder` does, with echo cancellation and noise suppression. To ask for something else, give it your own `recorder`.
+- Labels: `remaining` is new, `(time) => "0:46 left"`, which was fixed in English. The other keys stay, with shorter sentences.
+
 ### New: the pieces of a voice
 
 - **`LivePill`** says what a voice is doing over the page it was called from: `state` (`"listening"`, `"working"`, `"done"`, `"failed"`), `label` (the state in words), `text` (all of it so far, each time it changes), `level` (a number or a `Signal`) and `action`, one key at its end. It keeps one height, opens as the words come and draws no frame at rest. Where it sits, the key that opens it, Escape and the focus are yours:
@@ -82,3 +94,4 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 
 - `WorkingLight` goes at one pace along a wide surface: it used to crawl past the middle and whip round the ends. Its ring is the same width on every side of the surface.
 - Of the recorder, `fui-recorder-action`, `-actions`, `-clock`, `-dot`, `-fallback`, `-hint`, `-level`, `-line`, `-live`, `-meter`, `-meter-fill` and `-status` match nothing now. The products listed for this release select none of them.
+- Of the dictation key, neither do `fui-voice-dot`, `-icon`, `-level` and `-timer`, and no product selects them either.

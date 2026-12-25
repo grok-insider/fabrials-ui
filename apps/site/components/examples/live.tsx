@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Square } from "lucide-react";
-import { Button, IconButton, Kbd, KbdGroup, LivePill, LiveText, SignalMeter, Textarea, createSignal, useAnnounce, useHotkeys } from "@fabrials/ui";
+import { Button, IconButton, Kbd, KbdGroup, LivePill, LiveText, SignalMeter, Textarea, createSignal, useAnnounce, useHotkeys, useRecorder } from "@fabrials/ui";
+import { ChatComposer, VoiceInputButton, insertDictation } from "@fabrials/ai-ui";
+import { stillRecorder } from "./still-recorder";
 import type { ExampleSet } from "./types";
 
 type Hear = { level: (loud: number) => void; text: (soFar: string) => void };
@@ -305,6 +307,128 @@ export function Note({
           </span>
         </div>
       ),
+    },
+  ],
+};
+
+/** The recorder of the page's microphone and a transcriber that is not there: what comes back says so. */
+function DictatedMessage() {
+  const [value, setValue] = useState("");
+  return (
+    <ChatComposer
+      label="Message"
+      onSubmit={() => setValue("")}
+      onValueChange={setValue}
+      placeholder="Write, or press the microphone"
+      tools={
+        <VoiceInputButton
+          onRecorded={async (blob) => `Recorded ${Math.round(blob.size / 1024)} KB of audio. No transcription service is called.`}
+          onTranscript={(text) => setValue((before) => insertDictation(before, before.length, before.length, text).value)}
+        />
+      }
+      value={value}
+    />
+  );
+}
+
+const REFUSED = { status: "denied", during: "start", cause: null } as const;
+const pressed = { onRecorded: async () => "", onTranscript: () => {} };
+
+function VoiceStates() {
+  const [states] = useState(() => [
+    stillRecorder("idle"),
+    stillRecorder("requesting"),
+    stillRecorder("recording"),
+    stillRecorder("recorded"),
+    stillRecorder("denied", { failure: REFUSED }),
+  ]);
+  return (
+    <div style={{ ...column, gap: "var(--fui-space-2)" }}>
+      {states.map((recorder) => (
+        <VoiceInputButton {...pressed} key={recorder.status} recorder={recorder} />
+      ))}
+    </div>
+  );
+}
+
+function OwnRecorder() {
+  const recorder = useRecorder({ maxDurationMs: 30_000 });
+  return (
+    <div style={{ ...column, justifyItems: "center" }}>
+      <VoiceInputButton {...pressed} recorder={recorder} />
+      {recorder.status === "recording" ? <LivePill label="Listening" level={recorder.level} state="listening" /> : null}
+    </div>
+  );
+}
+
+export const voiceInputExamples: ExampleSet = {
+  preview: () => <DictatedMessage />,
+  previewCode: `import { useState } from "react";
+import {
+  ChatComposer,
+  VoiceInputButton,
+  insertDictation,
+} from "@fabrials/ai-ui";
+
+export function Message({
+  transcribe,
+  onSend,
+}: {
+  transcribe: (audio: Blob) => Promise<string>;
+  onSend: (text: string) => void;
+}) {
+  const [value, setValue] = useState("");
+  return (
+    <ChatComposer
+      label="Message"
+      onSubmit={(text) => {
+        onSend(text);
+        setValue("");
+      }}
+      onValueChange={setValue}
+      tools={
+        <VoiceInputButton
+          onRecorded={transcribe}
+          onTranscript={(text) =>
+            setValue(
+              (before) =>
+                insertDictation(before, before.length, before.length, text)
+                  .value,
+            )
+          }
+        />
+      }
+      value={value}
+    />
+  );
+}`,
+  examples: [
+    {
+      id: "states",
+      title: "Each step of the key",
+      description:
+        "The microphone, the browser asking for it, a voice being heard, its words being worked out, and a failure, which says what happened beside the key. Pressing it again tries again. In a composer the key opens into the room its row has left, so nothing else moves; where the sentence does not fit it is cut, and it stays whole in the tooltip, in the live region and in `onError`.",
+      code: `<VoiceInputButton
+  onRecorded={transcribe}
+  onTranscript={insert}
+  onError={(message) => toast.error(message)}
+  onNotice={(message) => toast(message)}
+/>`,
+      render: () => <VoiceStates />,
+      align: "start",
+    },
+    {
+      id: "recorder",
+      title: "With a recorder of yours",
+      description:
+        "Give it your own `useRecorder` for another limit or another stream, or to show the same voice somewhere else: here the pill listens to what the key records. Without a `recorder` it has its own, up to two minutes.",
+      code: `const recorder = useRecorder({ maxDurationMs: 30_000 });
+
+<VoiceInputButton recorder={recorder} onRecorded={transcribe} onTranscript={insert} />
+{recorder.status === "recording" ? (
+  <LivePill state="listening" label="Listening" level={recorder.level} />
+) : null}`,
+      render: () => <OwnRecorder />,
     },
   ],
 };

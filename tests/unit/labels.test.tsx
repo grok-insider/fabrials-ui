@@ -60,7 +60,7 @@ import {
   SuggestionChips,
   TaskList,
   ToolCall,
-  VoiceInputButtonView,
+  VoiceInputButton,
   attachmentDetail,
   searchDoneLabel,
   searchLabel,
@@ -1026,7 +1026,7 @@ test("the jump key, reading aloud, follow-ups and dictation say the provider's w
     labels: { idle: "Dictar" },
     english: ["Dictate"],
     translated: ["Dictar"],
-    draw: (labels) => <VoiceInputButtonView labels={labels} status="idle" />,
+    draw: (labels) => <VoiceInputButton labels={labels} onRecorded={async () => ""} onTranscript={() => {}} recorder={stillRecorder("idle")} />,
   });
 });
 

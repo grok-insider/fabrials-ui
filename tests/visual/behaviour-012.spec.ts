@@ -740,7 +740,7 @@ test.describe("Chat pieces", () => {
     await expect.poll(async () => announcement.textContent(), { timeout: 4000 }).toBe("");
   });
 
-  test("the voice key says what it does in each state and marks the recording one", async ({ page }) => {
+  test("the voice key says what the next press does in each state", async ({ page }) => {
     await open(page, "tests-ai-chat--voice-input");
     const buttons = page.locator(".fui-voice-button");
     await expect(buttons).toHaveCount(7);
@@ -754,17 +754,18 @@ test.describe("Chat pieces", () => {
     );
     expect(states.map((state) => `${state.status}:${state.label}`)).toEqual([
       "idle:Dictate",
-      "requesting:Waiting for microphone",
+      "requesting:Waiting for the microphone",
       "recording:Stop recording",
       "transcribing:Transcribing",
       "error:Dictate",
       "idle:Dictate",
       "idle:Dictate",
     ]);
-    expect(states.filter((state) => state.pressed === "true")).toHaveLength(1);
+    // A name that changes is not said twice with a pressed state.
+    expect(states.filter((state) => state.pressed !== null)).toHaveLength(0);
     expect(states.filter((state) => state.busy === "true")).toHaveLength(2);
     // The blocked microphone is announced in a live region, not only drawn.
-    await expect(page.getByRole("status").filter({ hasText: "Microphone access is blocked." })).toHaveCount(1);
+    await expect(page.getByRole("status").filter({ hasText: "The microphone is blocked." })).toHaveCount(1);
   });
 
   test("a citation chip opens its preview on focus and keeps its link", async ({ page }) => {

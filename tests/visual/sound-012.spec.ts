@@ -482,6 +482,8 @@ test.describe("dictation on the house recorder", () => {
   const VOICE = "/iframe.html?id=tests-ai-chat--voice-input&viewMode=story";
 
   test("the dictation key records, hands the take over and goes back to rest", async ({ page }) => {
+    // The bars follow a voice only where motion is wanted.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     // The page's getUserMedia answers with an oscillator: the key is the real one, the microphone is not.
     await page.addInitScript(() => {
       Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
@@ -501,32 +503,47 @@ test.describe("dictation on the house recorder", () => {
     const key = page.locator(".fui-voice-button").last();
     await expect(key).toHaveAttribute("data-status", "idle");
     await expect(key).toHaveAttribute("aria-label", "Dictate");
-    await key.click();
+    await key.focus();
+    await page.keyboard.press("Enter");
     await expect(key).toHaveAttribute("data-status", "recording");
-    await expect(key).toHaveAttribute("aria-pressed", "true");
+    // The name says what the next press does, so there is no pressed state to say beside it.
     await expect(key).toHaveAttribute("aria-label", "Stop recording");
-    await expect(key.locator(".fui-voice-timer")).toHaveText(/^0:0\d$/);
-    await expect.poll(() => key.evaluate((node) => Number((node as HTMLElement).style.getPropertyValue("--fui-voice-level")))).toBeGreaterThan(0);
-    await key.click();
+    await expect(key).not.toHaveAttribute("aria-pressed", /.*/);
+    await expect(key.locator(".fui-voice-text")).toHaveText(/^0:0\d$/);
+    await expect.poll(() => key.locator(".fui-signal-meter > i").nth(2).evaluate((bar) => Number((bar as HTMLElement).style.getPropertyValue("--fui-signal")))).toBeGreaterThan(0.1);
+    await page.keyboard.press("Enter");
     // The story's transcriber answers at once: the key passes through "transcribing" and rests, still in place and focused.
     await expect(key).toHaveAttribute("data-status", "idle");
-    await expect(key).toHaveAttribute("aria-pressed", "false");
+    await expect(key).toHaveAttribute("aria-label", "Dictate");
     await expect(key).toBeFocused();
   });
 
-  test("a blocked microphone is said in the key's own words", async ({ page }) => {
+  test("a blocked microphone is said beside the key, whole in its region and its tooltip, and another press tries again", async ({ page }) => {
     await page.addInitScript(() => {
+      const asked = { count: 0 };
+      (window as unknown as { __asked: typeof asked }).__asked = asked;
       Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
         configurable: true,
-        value: () => Promise.reject(new DOMException("refused", "NotAllowedError")),
+        value: () => {
+          asked.count += 1;
+          return Promise.reject(new DOMException("refused", "NotAllowedError"));
+        },
       });
     });
     await page.goto(`${VOICE}&globals=theme:light`);
-    const key = page.locator(".fui-voice-button").last();
-    await key.click();
+    const voice = page.locator(".fui-voice").last();
+    const key = voice.locator(".fui-voice-button");
+    const sentence = "The microphone is blocked. Allow it in the browser settings.";
+    await key.focus();
+    await page.keyboard.press("Enter");
     await expect(key).toHaveAttribute("data-status", "error");
-    // The key's own polite region says it in full; the states row of the story shows the short sentence beside it.
-    await expect(page.getByText("Microphone access is blocked. Allow it in your browser's site settings to dictate.", { exact: true })).toHaveAttribute("role", "status");
+    await expect(voice.getByRole("status")).toHaveText(sentence);
+    await expect(voice.locator(".fui-voice-said")).toHaveText(sentence);
     await expect(key).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __asked: { count: number } }).__asked.count)).toBe(2);
+    await expect(key).toHaveAttribute("data-status", "error");
+    await key.hover();
+    await expect(page.getByRole("tooltip").getByText(sentence)).toBeVisible();
   });
 });
