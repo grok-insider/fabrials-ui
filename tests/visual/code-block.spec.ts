@@ -202,6 +202,23 @@ test("code tabs show each sample's logo on its tab and copy the open one without
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("let headers = fetch_headers(&mailbox_id)?;");
 });
 
+test("code tabs that do not fit fade towards the ones that wait, and the copy key stays in the head", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
+  const tabs = page.locator(".fui-code-tabs").filter({ has: page.getByRole("tablist", { name: "One sample in three languages" }) });
+  const strip = tabs.getByRole("tablist");
+  const fades = () => strip.evaluate((node) => getComputedStyle(node).maskImage !== "none");
+  await expect(strip).toBeVisible();
+  expect(await fades()).toBe(false);
+  await tabs.evaluate((node) => (node.style.width = "15rem"));
+  await expect.poll(fades).toBe(true);
+  expect(await tabs.evaluate((node) => node.getBoundingClientRect().right - node.querySelector(".fui-copy-button")!.getBoundingClientRect().right)).toBe(4);
+  // A key in the strip shows its ring whole.
+  await tabs.getByRole("tab", { selected: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(fades).toBe(false);
+});
+
 test("a snippet is as tall as its commands, also in a row that a neighbour makes taller", async ({ page }) => {
   await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
   const room = await page.getByRole("group", { name: "Install and check" }).evaluate((node) => {
