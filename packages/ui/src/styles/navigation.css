@@ -211,7 +211,8 @@
   .fui-tabs-list[data-orientation="vertical"] > .fui-tab:focus-visible {
     outline-offset: -2px;
   }
-  .fui-tabs-list[data-orientation="vertical"] > .fui-tab[data-active] {
+  /* In a column of segments the plate says it already. */
+  :where(.fui-tabs-list[data-orientation="vertical"]) > .fui-tab[data-active] {
     background: var(--fui-fill);
   }
   .fui-tabs-list[data-orientation="vertical"] > .fui-tabs-indicator {

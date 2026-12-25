@@ -362,7 +362,7 @@ test("tabs: the word is on the line of its panel, the line is as wide as the wor
   assert.equal(declared(styles, ".fui-tab").padding, "0");
   // A column says the current tab with a fill: no line, no surface, no edge.
   const column = '.fui-tabs-list[data-orientation="vertical"]';
-  assert.equal(declared(styles, `${column} > .fui-tab[data-active]`).background, "var(--fui-fill)");
+  assert.equal(declared(styles, `:where(${column}) > .fui-tab[data-active]`).background, "var(--fui-fill)");
   assert.equal(declared(styles, `${column} > .fui-tabs-indicator`).display, "none");
   assert.deepEqual([declared(styles, column).border, declared(styles, column).background], ["0", undefined]);
 });
