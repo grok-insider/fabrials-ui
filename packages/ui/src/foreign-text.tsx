@@ -1,4 +1,4 @@
-// Origin: Fabrials, 0.12 (from Radiant's ForeignText and lang-text). No directive and no hooks: it renders on the server.
+// No directive and no hooks: it renders on the server.
 
 import { cloneElement, createElement, Fragment, isValidElement, type ComponentProps, type ElementType, type ReactNode } from "react";
 import { dirOf, scriptDirection } from "./bidi";
