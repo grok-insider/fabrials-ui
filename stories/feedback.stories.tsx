@@ -29,6 +29,10 @@ import {
   avatarInitials,
   badgeVariants,
   formatBytes,
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
   useConfirm,
   useModifierKey,
 } from "@fabrials/ui";
@@ -593,6 +597,18 @@ function TagsPage() {
           <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: "var(--fui-space-2)", minWidth: 0 }}>
             <li style={{ display: "flex", gap: "var(--fui-space-2)", minWidth: 0 }}>
               <span style={{ flex: "none" }}>Home</span>
+      <Block title="On a tint" description="A pressed tag of each tone, and each tone in a row that is chosen: the words keep their contrast where the tint is deeper.">
+        <div className="catalogue-row" role="group" aria-label="Pressed">
+          {tones.map(({ tone, words }) => <Badge key={tone} render={<button type="button" aria-pressed="true" />} tone={tone}>{words}</Badge>)}
+        </div>
+        <Table aria-label="Accounts">
+          <TableBody>
+            <TableRow data-selected="">
+              {tones.map(({ tone, words }) => <TableCell key={tone}><Badge tone={tone}>{words}</Badge></TableCell>)}
+            </TableRow>
+          </TableBody>
+        </Table>
+      </Block>
               <Badge truncate variant="outline">A very long address label that must not push the row wider</Badge>
             </li>
             <li style={{ display: "flex", gap: "var(--fui-space-2)", minWidth: 0 }}>

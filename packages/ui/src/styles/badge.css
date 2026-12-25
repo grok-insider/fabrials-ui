@@ -16,7 +16,8 @@
     padding: 0 0.4375rem;
     border-radius: var(--fui-radius-xs);
     background: var(--fui-fill);
-    color: var(--fui-badge-ink);
+    /* An ink that is easy to read on the page is not on a tint of its own colour, and a tag also stands on the tint of a chosen row. */
+    color: color-mix(in oklab, var(--fui-badge-ink) 90%, var(--foreground));
     font-family: var(--fui-font-label);
     font-size: var(--fui-badge-text);
     font-weight: var(--fui-weight-medium);
@@ -125,6 +126,7 @@
     gap: var(--fui-space-1-5);
     padding-inline: 0;
     background: transparent;
+    color: var(--fui-badge-ink);
   }
   /* A tag that is a link or a button: the pointer, a deeper tint under it, the focus ring from the base rule. */
   .fui-badge:is(a, button) {
