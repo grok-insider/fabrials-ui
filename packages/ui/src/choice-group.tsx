@@ -330,8 +330,8 @@ export type ChoiceFeedbackProps = Omit<ComponentProps<"div">, "title"> & {
 };
 
 /**
- * What became of an answer, under its `ChoiceGroup`: an `Alert` with the glyph of the verdict and its word. It is always a polite
- * status, never an alert: a wrong answer is not an emergency. Mount it when the answer is checked.
+ * What became of an answer, under its `ChoiceGroup` and on the same ground: the glyph of the verdict, its word and what you say of it.
+ * It is always a polite status, never an alert: a wrong answer is not an emergency. Mount it when the answer is checked.
  */
 export function ChoiceFeedback({ className, tone = "neutral", title, icon, children, ...props }: ChoiceFeedbackProps) {
   const verdicts = useLabels("choiceFeedback", VERDICTS);

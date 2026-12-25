@@ -141,9 +141,11 @@
       background: GrayText;
     }
   }
-  /* Under the answers, its glyph stands under their letters and its words under theirs. */
+  /* A notice without its plate, on the ground of the answers: its glyph is in the column of their letters and its words in that of theirs. */
   .fui-choice-feedback {
-    padding-inline: var(--fui-space-3);
+    padding: 0 var(--fui-space-3);
+    border: 0;
+    background: none;
   }
   /* A card's plate with a question on it. The answer comes under it, past a line, in a live region that is empty until then. */
   .fui-reveal-card-answer {
