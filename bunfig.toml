@@ -1,0 +1,5 @@
+# A version is installed only once it has been public for three days (in seconds): most releases published by whoever stole
+# an account are found and withdrawn within hours. The lock file is not checked again, so a fix that cannot wait is added
+# with `bun install --minimum-release-age 0`, on purpose.
+[install]
+minimumReleaseAge = 259200

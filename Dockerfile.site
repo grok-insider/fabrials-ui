@@ -1,9 +1,14 @@
 # ui.fabrials.com. Build from the repository root: the site compiles against
 # the workspace packages, so the context is the whole monorepo.
 #   docker build -f Dockerfile.site -t fabrials-ui-site .
-FROM oven/bun:1.4.4-alpine AS bun
+#
+# The base images are named by digest, because a tag can move. To raise one, read the new
+# digest with `docker buildx imagetools inspect node:26-alpine`.
+FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS bun
 
-FROM node:26-alpine AS deps
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
+
+FROM base AS deps
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /repo
 COPY package.json bun.lock ./
@@ -12,7 +17,7 @@ COPY packages/ai-ui/package.json packages/ai-ui/
 COPY apps/site/package.json apps/site/
 RUN bun install --frozen-lockfile
 
-FROM node:26-alpine AS builder
+FROM base AS builder
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /repo
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -21,7 +26,7 @@ COPY . .
 # Packages first (the site imports their dist), then the registry and Next.
 RUN bun run build && bun run --cwd apps/site build
 
-FROM node:26-alpine AS runner
+FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs

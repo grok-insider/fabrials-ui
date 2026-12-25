@@ -63,7 +63,7 @@ docker build -f Dockerfile.site .
 nix run nixpkgs#gitleaks -- git --config .gitleaks.toml .   # before making history public
 ```
 
-Bun 1.4.4 manages dependencies with the frozen `bun.lock`; Node 26 builds and serves Next.js. The site deploys through Coolify from `Dockerfile.site` with the repository root as the build context; secrets live only in Coolify.
+Bun 1.4.5 manages dependencies with the frozen `bun.lock` and takes no version younger than three days (`bunfig.toml`); Node 26 builds and serves Next.js. The site deploys through Coolify from `Dockerfile.site` with the repository root as the build context; secrets live only in Coolify.
 
 - `STORYBOOK_PORT` picks the Storybook the visual suite starts or reuses (default 6041). Two worktrees need two ports; the suite trusts whatever answers on its port.
 - Storybook reads `@fabrials/ui/fonts.css` from `packages/ui/dist`. In a fresh worktree run `bun run build` (or `bun run check`) before the visual suite, or every test fails with "Failed to load the Storybook preview file".

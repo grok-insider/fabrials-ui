@@ -114,7 +114,6 @@ for (const entry of catalog) {
   const files: { path: string; type: string; target: string; content: string }[] = [];
   const deps = new Set<string>();
   const registryDependencies = new Set<string>();
-  let usesShadcnPrimitive = false;
   async function visit(path: string) {
     if (visited.has(path)) return;
     visited.add(path);
@@ -137,11 +136,10 @@ for (const entry of catalog) {
         if (!ok) throw new Error(`Missing ${name}`);
       } else if (name.startsWith("@/components/ui/")) {
         const primitive = name.split("/").at(-1)!;
-        if (shims.has(primitive)) registryDependencies.add(url(primitive));
-        else {
-          registryDependencies.add(primitive);
-          usesShadcnPrimitive = true;
-        }
+        // Without a shim the item would install shadcn's own component, and the registry publishes only ours.
+        if (!shims.has(primitive))
+          throw new Error(`${path} uses "${primitive}", which has no shim: add its parts to @fabrials/ui, or import from the package.`);
+        registryDependencies.add(url(primitive));
       } else if (name === "@/lib/utils") registryDependencies.add("utils");
       else if (!name.startsWith("@/") && !name.startsWith("node:") && name !== "react") {
         const packageName = name.startsWith("@") ? name.split("/").slice(0, 2).join("/") : name.split("/")[0]!;
@@ -158,8 +156,6 @@ for (const entry of catalog) {
     files.push({ path, type: path.includes("/components/") ? "registry:component" : "registry:lib", target: target(path), content: source });
   }
   for (const file of entry.files) await visit(file);
-  if (usesShadcnPrimitive)
-    for (const name of ["@base-ui/react", "class-variance-authority", "clsx", "tailwind-merge"]) deps.add(`${name}@${pkg.dependencies[name]}`);
   items.push({
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: entry.slug,

@@ -24,11 +24,16 @@ describe("published registry", () => {
   }, 60_000);
 
   it("publishes only Fabrials entries and shims, never another library's components", () => {
-    const index = JSON.parse(readFileSync("public/registry.json", "utf8")) as { items: { name: string; meta: { source: string; license: string } }[] };
+    const index = JSON.parse(readFileSync("public/registry.json", "utf8")) as {
+      items: { name: string; registryDependencies: string[]; meta: { source: string; license: string } }[];
+    };
     expect(index.items.length).toBeGreaterThan(40);
     for (const item of index.items) {
       expect(["fabrials", "shim"], item.name).toContain(item.meta.source);
       expect(item.meta.license, item.name).toBe("MIT");
+      // A bare name is shadcn's own; `utils` (cn) is the one an item may ask it for.
+      for (const dependency of item.registryDependencies)
+        expect(dependency === "utils" || dependency.startsWith("https://ui.fabrials.com/r/"), `${item.name} installs ${dependency}`).toBe(true);
     }
     expect(existsSync("registry/external")).toBe(false);
     expect(existsSync("upstreams")).toBe(false);
