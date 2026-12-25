@@ -780,7 +780,8 @@ test("a drawer under a header: Tab goes from the trigger into the drawer; Escape
 
 const panel = (page: Page) => page.locator('[data-slot="side-panel"]');
 
-test("side panel: one panel at every width, so a draft, its selection, the focus and the host's attributes outlive the sheet", async ({ page }) => {
+for (const whole of [true, false]) test(`side panel: one panel at every width, so a draft, its selection, the focus and the host's attributes outlive the sheet${whole ? "" : ", also where the browser has no moveBefore"}`, async ({ page }) => {
+  if (!whole) await page.addInitScript(() => delete (Element.prototype as { moveBefore?: unknown }).moveBefore);
   await open(page, "tests-overlays--side-panels", 1100, 900);
   await expect(panel(page)).toHaveAttribute("role", "complementary");
   const note = panel(page).getByLabel("Note");
@@ -798,6 +799,29 @@ test("side panel: one panel at every width, so a draft, its selection, the focus
     // Beside the page the page stays in use; over it, it does not.
     await expect(page.locator(".fui-backdrop")).toHaveCount(role === "dialog" ? 1 : 0);
   }
+});
+
+test("side panel: the sheet is over the page and not in the row, whatever the row is under, and gives way to a question like any other", async ({ page }) => {
+  await open(page, "tests-overlays--side-panels-rtl", 390, 844);
+  await page.locator(".fui-side-panel-slot").evaluate((slot) => {
+    slot.parentElement!.style.isolation = "isolate";
+    document.body.insertAdjacentHTML("afterbegin", '<header style="position: fixed; inset: 0 0 auto; z-index: 20; height: 56px; background: Canvas"></header>');
+  });
+  const close = panel(page).locator(".fui-side-panel-close");
+  expect(await close.evaluate((key) => { const { left, top, width, height } = key.getBoundingClientRect(); return key.contains(document.elementFromPoint(left + width / 2, top + height / 2)); })).toBe(true);
+  await expect(panel(page), "it reads as the row does").toHaveCSS("direction", "rtl");
+  await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", '<div data-base-ui-portal=""><div class="fui-backdrop" data-open=""></div></div>'));
+  await expect.poll(() => veils(page)).toEqual(["0", "1"]);
+});
+
+test("side panel: a menu opened in a docked one takes no room in the row", async ({ page }) => {
+  await open(page, "tests-overlays--side-panels", 1100, 900);
+  const main = page.locator(".fui-side-panel-slot").locator("xpath=preceding-sibling::*[1]");
+  await main.evaluate((node) => (node.parentElement!.style.gap = "24px"));
+  const width = (await main.boundingBox())!.width;
+  await panel(page).getByRole("button", { name: "More actions" }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  expect((await main.boundingBox())!.width).toBe(width);
 });
 
 test("side panel: docked it takes no focus and hears only its own Escape; it gives the focus back to where it came in from", async ({ page }) => {

@@ -13,8 +13,7 @@
      over its own or back to the one below, takes the other curve: between them the page keeps one tone. */
   .fui-backdrop:has(~ [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style])),
   .fui-backdrop:is([data-base-ui-portal]:has(~ [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style])) *),
-  .fui-side-panel-slot .fui-backdrop:is(body:has(> [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style])) *),
-  .fui-backdrop[data-ending-style]:is(.fui-backdrop ~ [data-base-ui-portal] > *, [data-base-ui-portal]:has(> .fui-backdrop) ~ [data-base-ui-portal] > *) {
+  .fui-backdrop[data-ending-style]:is(.fui-backdrop ~ [data-base-ui-portal] > *, [data-base-ui-portal]:has(.fui-backdrop) ~ [data-base-ui-portal] > *) {
     opacity: 0;
     transition-timing-function: var(--fui-ease);
   }
@@ -399,18 +398,17 @@
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
-  /* The slot of a side panel, and the portal in it, draw no box: the panel is the item of the row. Until there is one, which is the first
-     paint of a page made on a server, the slot keeps its room. */
+  /* The slot of a side panel, and the portals in it, have no box: the panel is the item of the row, and a menu opened in it is none.
+     Until there is a panel, which is the first paint of a page made on a server, the slot keeps its room, in a window that is not too
+     narrow for a docked one. */
   .fui-side-panel-slot,
-  .fui-side-panel-slot > [data-base-ui-portal] {
+  .fui-side-panel-slot [data-base-ui-portal] {
     display: contents;
   }
-  @media (min-width: 48rem) {
-    .fui-side-panel-slot[data-open]:empty {
-      display: block;
-      flex: none;
-      width: var(--fui-side-panel-width);
-    }
+  .fui-side-panel-slot[data-open]:empty {
+    display: block;
+    flex: none;
+    width: clamp(0px, (100vw - var(--fui-side-panel-below) + 1px) * 9999, var(--fui-side-panel-width));
   }
   .fui-side-panel {
     position: relative;
