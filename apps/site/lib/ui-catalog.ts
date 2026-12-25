@@ -1162,7 +1162,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["SidebarMenuSub", "ul props", "One level of rows under a row."],
       ["SidebarMenuSubItem", "li props", "One of them."],
       ["SidebarMenuSubButton.isActive", "boolean", "The sub row is the page a person is on."],
-      ["SidebarMenuSubButton.size", "sm | md", "12 px or 14 px text."],
+      ["SidebarMenuSubButton.size", "sm | md", "28 px with 12 px text, under rows that are `sm`, or 30 px with 14 px text."],
       ["SidebarMenuSkeleton.showIcon", "boolean", "A row on its way, as tall as the row it stands for, with a block where the icon goes."],
       ["SidebarSeparator", "Separator props", "A hairline between two groups."],
       ["SidebarInput", "Input props", "A small field in the header, hidden while the sidebar is folded to icons."],

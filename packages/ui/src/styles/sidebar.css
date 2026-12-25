@@ -259,6 +259,7 @@
     height: 1.875rem;
   }
   .fui-sidebar-menu-sub-button[data-size="sm"] {
+    height: 1.75rem;
     font-size: var(--fui-text-xs);
   }
   .fui-sidebar-menu-skeleton {

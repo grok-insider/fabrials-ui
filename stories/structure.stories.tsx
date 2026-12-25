@@ -395,7 +395,7 @@ function Rows({ withState = true }: { withState?: boolean }) {
         <SidebarMenuItem>
           <SidebarMenuButton size="touch" depth={2} render={<a href="#long" />}>
             <FolderOpen aria-hidden />
-            <span>Quarterly planning and budget review for the whole department</span>
+            <span dir="auto">Quarterly planning and budget review for the whole department</span>
             <SidebarMenuBadge>128</SidebarMenuBadge>
           </SidebarMenuButton>
         </SidebarMenuItem>

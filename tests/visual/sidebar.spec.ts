@@ -373,12 +373,13 @@ test("the focus ring is drawn inside every row, the sub rows and the action keys
 test("the action and the floating count sit centred on their row at its inline end, above a sub menu too", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page);
-  for (const [id, height] of [["still-default", 34], ["still-sm", 28], ["still-lg", 48], ["still-touch", 44]] as const) {
+  for (const [id, height, under] of [["still-default", 34, 30], ["still-sm", 28, 28], ["still-lg", 48, 30], ["still-touch", 44, 30]] as const) {
     const still = page.getByTestId(id);
     const row = await box(still.getByRole("button", { name: "Projects", exact: true }));
     const action = await box(still.getByRole("button", { name: "More for Projects" }));
     const item = await box(still.locator(".fui-sidebar-menu-item").nth(1));
     expect(row.height, id).toBe(height);
+    expect((await box(still.getByRole("link", { name: "Lighthouse" }))).height, id).toBe(under);
     // The item also holds the sub menu, so it is much taller than the row the action belongs to.
     expect(item.height, id).toBeGreaterThan(row.height + 40);
     expect(action.width, id).toBe(20);
