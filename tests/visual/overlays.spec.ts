@@ -948,6 +948,19 @@ for (const width of [1440, 390]) {
   });
 }
 
+test("side panel: its actions share the row on a phone, as those of any sheet, and stand at the end of a wider one", async ({ page }) => {
+  for (const [width, shared] of [[390, true], [1440, false]] as const) {
+    await open(page, "tests-overlays--side-panels", width, 900);
+    const [start, end] = await panel(page).locator(".fui-side-panel-footer").evaluate((node) => {
+      const [first, last] = [node.firstElementChild!, node.lastElementChild!].map((key) => key.getBoundingClientRect());
+      const [box, style] = [node.getBoundingClientRect(), getComputedStyle(node)];
+      return [first.left - box.left - parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight) - last.right];
+    });
+    expect(Math.abs(end)).toBeLessThan(0.6);
+    expect(start < 0.6).toBe(shared);
+  }
+});
+
 test("a sheet with no options keeps its geometry: full height, 26rem, at the overlay level, on the physical side", async ({ page }) => {
   await open(page, "tests-overlays--modal-sheet", 1440, 900);
   const geometry = await page.evaluate(() => {

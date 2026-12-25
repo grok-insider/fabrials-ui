@@ -47,8 +47,10 @@ test("the fixed layout is opt-in: only a direct DialogBody switches it on, and e
 
 test("on a phone two answers share the row and the main one of three has the last to itself, in the order of the tab key", () => {
   const phone = "@media (max-width: 30rem)";
-  assert.equal(declared(styles, ".fui-dialog-footer > .fui-button", phone).flex, "1 1 auto", "each has the room its words need");
-  assert.equal(declared(styles, '.fui-dialog-footer > .fui-button[data-variant="default"]:nth-child(n + 3)', phone)["flex-basis"], "100%");
+  for (const footer of [".fui-dialog-footer", ".fui-side-panel-footer"]) {
+    assert.equal(declared(styles, `${footer} > .fui-button`, phone).flex, "1 1 auto", "each has the room its words need");
+    assert.equal(declared(styles, `${footer} > .fui-button[data-variant="default"]:nth-child(n + 3)`, phone)["flex-basis"], "100%");
+  }
   for (const { selectors, declarations } of styleRules(styles))
     if (String(selectors).includes(".fui-dialog-footer")) assert.ok(!declarations.some(([property]) => property === "order"), String(selectors));
 });

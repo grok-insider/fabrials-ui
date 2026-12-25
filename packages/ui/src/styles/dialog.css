@@ -304,10 +304,12 @@
   @media (max-width: 30rem) {
     /* Two answers share the row, each with the room its words need. With three or more the main one, last as in the tab order, has the
        bottom row, under the thumb. */
-    .fui-dialog-footer > .fui-button {
+    .fui-dialog-footer > .fui-button,
+    .fui-side-panel-footer > .fui-button {
       flex: 1 1 auto;
     }
-    .fui-dialog-footer > .fui-button[data-variant="default"]:nth-child(n + 3) {
+    .fui-dialog-footer > .fui-button[data-variant="default"]:nth-child(n + 3),
+    .fui-side-panel-footer > .fui-button[data-variant="default"]:nth-child(n + 3) {
       flex-basis: 100%;
     }
   }
