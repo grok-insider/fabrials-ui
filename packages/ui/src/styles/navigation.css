@@ -26,6 +26,7 @@
     font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-sm);
     text-decoration: none;
+    overflow-wrap: anywhere;
     cursor: pointer;
     transition: color var(--fui-duration-fast) var(--fui-ease);
   }
@@ -197,6 +198,7 @@
     overflow-y: auto;
   }
   .fui-tabs-list[data-orientation="vertical"] > .fui-tab {
+    justify-content: flex-start;
     min-block-size: var(--fui-control-height-sm);
     margin-block: 0;
     padding: var(--fui-space-1-5) var(--fui-space-3);
@@ -209,7 +211,8 @@
   .fui-tabs-list[data-orientation="vertical"] > .fui-tab:focus-visible {
     outline-offset: -2px;
   }
-  .fui-tabs-list[data-orientation="vertical"] > .fui-tab[data-active] {
+  /* In a column of segments the plate says it already. */
+  :where(.fui-tabs-list[data-orientation="vertical"]) > .fui-tab[data-active] {
     background: var(--fui-fill);
   }
   .fui-tabs-list[data-orientation="vertical"] > .fui-tabs-indicator {
@@ -430,6 +433,7 @@
   }
   /* Two steps with no separator between them get one; it is not read out. */
   .fui-breadcrumb-item + .fui-breadcrumb-item::before {
+    align-self: flex-start;
     content: "/";
     content: "/" / "";
   }
@@ -530,12 +534,15 @@
     transition: none;
   }
   .fui-pagination-link[aria-disabled="true"] {
-    opacity: 0.5;
+    opacity: 0.45;
     pointer-events: none;
   }
   /* A fill is nothing in forced colours: what is current is a bar under its words, and a row of a column has it at its start. An
      outline would be the focus ring. */
   @media (forced-colors: active) {
+    .fui-nav-menu-link svg {
+      color: inherit;
+    }
     .fui-tabs-indicator,
     .fui-tab[data-active]::after {
       background: Highlight;

@@ -640,11 +640,17 @@
     border-radius: var(--fui-radius-xs);
     background: var(--card);
   }
+  .fui-resizable-grip:dir(rtl) {
+    translate: 50% -50%;
+  }
   .fui-resizable-handle[aria-orientation="horizontal"] .fui-resizable-grip {
     inline-size: 1.5rem;
     block-size: 0.75rem;
   }
   @media (forced-colors: active) {
+    .fui-resizable-handle:not([data-separator="disabled"]) {
+      background: CanvasText;
+    }
     .fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"]) {
       outline: 3px solid Highlight;
     }

@@ -2,34 +2,20 @@
 // the action centred on its row with a 44 px target under a finger, both writing directions, and the current row's tokens.
 // Assertions read state and geometry; the references are of the two benches at rest.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { box, words } from "./geometry";
+import { references } from "./references";
 
-const STORY = "/iframe.html?id=tests-sidebar--pieces&viewMode=story";
-const SHAPES = "/iframe.html?id=tests-sidebar--shapes&viewMode=story";
+const STORY = "tests-sidebar--pieces";
+const SHAPES = "tests-sidebar--shapes";
 
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
+references("sidebar", STORY);
+references("sidebar-shapes", SHAPES);
 
-async function open(page: Page, theme = "light", story = STORY) {
-  await page.goto(`${story}&globals=theme:${theme}`);
+async function open(page: Page, story = STORY) {
+  await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=theme:light`);
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
-
-const box = async (locator: Locator) => {
-  const rect = await locator.boundingBox();
-  if (!rect) throw new Error("no box");
-  return { ...rect, right: rect.x + rect.width, bottom: rect.y + rect.height, cx: rect.x + rect.width / 2, cy: rect.y + rect.height / 2 };
-};
 
 const ring = (locator: Locator) =>
   locator.evaluate((node) => {
@@ -37,47 +23,23 @@ const ring = (locator: Locator) =>
     return { style: style.outlineStyle, width: style.outlineWidth, offset: parseFloat(style.outlineOffset) };
   });
 
-for (const [name, story] of [["sidebar", STORY], ["sidebar-shapes", SHAPES]] as const) {
-  for (const theme of ["light", "dark"]) {
-    for (const width of [390, 768, 1440]) {
-      test(`${name} ${theme} ${width}`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 960 });
-        await open(page, theme, story);
-        await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        const result = await audit(page);
-        expect(result.violations).toEqual([]);
-        await expect(page).toHaveScreenshot(`${name}-${theme}-${width}.png`, { fullPage: true });
-      });
-    }
-  }
-}
-
-/** The left edge of the first letter of a text, wherever its element's box starts. */
-const textStart = (locator: Locator) =>
-  locator.evaluate((node) => {
-    const range = document.createRange();
-    range.selectNodeContents(node);
-    return range.getBoundingClientRect().left;
-  });
-
 test("in the open sidebar the product, the labels and the icons share one line, the names another, and the counts end on one", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await open(page, "light", SHAPES);
+  await open(page, SHAPES);
   const shape = page.getByTestId("shape-beside-the-page");
-  const frame = (await box(shape.locator(".fui-sidebar-container"))).x;
+  const frame = (await box(shape.locator(".fui-sidebar-container"))).left;
   const labels = shape.locator(".fui-sidebar-group-label");
   const row = (name: string) => shape.getByRole("button", { name, exact: true }).first();
-  const first = await textStart(labels.first());
+  const first = (await words(labels.first())).left;
   expect(first - frame).toBeCloseTo(20, 1);
-  expect(await textStart(labels.nth(1))).toBeCloseTo(first, 1);
-  expect((await box(shape.locator(".fui-lockup-mark svg"))).x).toBeCloseTo(first, 1);
-  for (const name of ["Overview", "Projects", "Reports"]) expect((await box(row(name).locator("svg"))).x, name).toBeCloseTo(first, 1);
+  expect((await words(labels.nth(1))).left).toBeCloseTo(first, 1);
+  expect((await box(shape.locator(".fui-lockup-mark svg"))).left).toBeCloseTo(first, 1);
+  for (const name of ["Overview", "Projects", "Reports"]) expect((await box(row(name).locator("svg"))).left, name).toBeCloseTo(first, 1);
   // The name of the product, of a row, of a row under it and of a row led by a mark.
-  const name = await textStart(row("Overview").locator("span"));
-  expect(await textStart(shape.locator(".fui-lockup-product"))).toBeCloseTo(name, 0);
-  expect(await textStart(shape.locator(".fui-sidebar-menu-sub-button span").first())).toBeCloseTo(name, 1);
-  expect(await textStart(shape.locator(".fui-sidebar-group").nth(1).locator(".fui-sidebar-menu-button > span:last-child").first())).toBeCloseTo(name, 1);
+  const name = (await words(row("Overview").locator("span"))).left;
+  expect((await words(shape.locator(".fui-lockup-product"))).left).toBeCloseTo(name, 0);
+  expect((await words(shape.locator(".fui-sidebar-menu-sub-button span").first())).left).toBeCloseTo(name, 1);
+  expect((await words(shape.locator(".fui-sidebar-group").nth(1).locator(".fui-sidebar-menu-button > span:last-child").first())).left).toBeCloseTo(name, 1);
   // A count that floats over its row, a count inside its row, and a state inside its row.
   const floating = await box(shape.locator(".fui-sidebar-menu-item > .fui-sidebar-menu-badge"));
   const inside = await box(shape.locator(".fui-sidebar-menu-button > .fui-sidebar-menu-badge"));
@@ -92,7 +54,7 @@ test("in the open sidebar the product, the labels and the icons share one line, 
 
 test("folded away, the sidebar has no tab stop and says nothing; its rail still brings it back", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await open(page, "light", SHAPES);
+  await open(page, SHAPES);
   for (const id of ["shape-folded-away", "shape-folded-away-on-the-right"]) {
     const shape = page.getByTestId(id);
     const sidebar = shape.locator(".fui-sidebar");
@@ -110,8 +72,8 @@ test("folded away, the sidebar has no tab stop and says nothing; its rail still 
     await shape.scrollIntoViewIfNeeded();
     const frame = await box(shape);
     const rail = await box(shape.locator(".fui-sidebar-rail"));
-    expect(Math.abs(rail.cx - (id.endsWith("right") ? frame.right : frame.x)), id).toBeLessThanOrEqual(1);
-    await page.mouse.click(id.endsWith("right") ? frame.right - 4 : frame.x + 4, frame.cy);
+    expect(Math.abs(rail.cx - (id.endsWith("right") ? frame.right : frame.left)), id).toBeLessThanOrEqual(1);
+    await page.mouse.click(id.endsWith("right") ? frame.right - 4 : frame.left + 4, frame.cy);
     await expect(sidebar).toHaveAttribute("data-state", "expanded");
     await expect(shape.getByRole("button", { name: "Overview" })).toBeVisible();
   }
@@ -119,7 +81,7 @@ test("folded away, the sidebar has no tab stop and says nothing; its rail still 
 
 test("folding to icons keeps the row a person is on, under the same name, and gives it its tooltip", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await open(page, "light", SHAPES);
+  await open(page, SHAPES);
   const shape = page.getByTestId("shape-folded-to-icons");
   const sidebar = shape.locator(".fui-sidebar");
   const fold = () => shape.locator(".fui-sidebar-trigger").evaluate((node: HTMLElement) => node.click());
@@ -146,9 +108,11 @@ test("folding to icons keeps the row a person is on, under the same name, and gi
 
 test("folded to icons, everything stands on one line and every icon is a target from edge to edge", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await open(page, "light", SHAPES);
+  await open(page, SHAPES);
   for (const id of ["shape-folded-to-icons", "shape-floating-icons", "shape-icons-around-the-page"]) {
     const shape = page.getByTestId(id);
+    // A browser that looks for a name, or a host that shows a row, takes nothing out of its place.
+    await shape.locator(".fui-sidebar-menu-button > span:last-child").evaluateAll((names) => names.forEach((name) => name.scrollIntoView({ inline: "center" })));
     await shape.scrollIntoViewIfNeeded();
     const inner = await box(shape.locator(".fui-sidebar-inner"));
     const pictures = shape.locator(".fui-sidebar :is(.fui-lockup-mark svg, .fui-sidebar-menu-button > :first-child)");
@@ -166,9 +130,31 @@ test("folded to icons, everything stands on one line and every icon is a target 
   }
 });
 
+test("folded to icons, Tab stops at the rows and at nothing that cannot be seen", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await open(page);
+  const sidebar = page.locator('.fui-sidebar[data-collapsible="icon"]').first();
+  // The group whose name folds it, as in shadcn's examples.
+  await sidebar.locator(".fui-sidebar-group-label").evaluate((node) => {
+    const name = document.createElement("button");
+    name.className = node.className;
+    name.textContent = node.textContent;
+    node.replaceWith(name);
+  });
+  await sidebar.getByRole("button", { name: "Settings" }).focus();
+  const stops: string[] = [];
+  const stop = () => page.evaluate(() => (document.activeElement?.closest(".fui-sidebar") ? document.activeElement.textContent : null));
+  for (let name = await stop(); name; name = await stop()) {
+    stops.push(name);
+    expect(await page.evaluate(() => document.activeElement!.getBoundingClientRect().width), name).toBe(36);
+    await page.keyboard.press("Shift+Tab");
+  }
+  expect(stops).toEqual(["Settings", "Reports", "Members3", "Invoices", "Projects", "Overview"]);
+});
+
 test("folded to icons, the row that holds the current one stands for it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await open(page, "light", SHAPES);
+  await open(page, SHAPES);
   const row = (shape: string, name: string) => page.getByTestId(shape).getByRole("button", { name, exact: true });
   const fill = (locator: Locator) => locator.evaluate((node) => getComputedStyle(node).backgroundColor);
   const current = await fill(row("shape-folded-to-icons", "Overview"));
@@ -185,7 +171,7 @@ test("folded to icons, the row that holds the current one stands for it", async 
 
 test("the inset page is a plate with 8 px on every side, wherever the sidebar stands", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await open(page, "light", SHAPES);
+  await open(page, SHAPES);
   for (const id of ["shape-around-the-page", "shape-icons-around-the-page", "shape-around-the-page-on-the-right"]) {
     const shape = page.getByTestId(id);
     // The frame has a 1 px edge of its own; the sidebar's rows end 12 px and its padding 8 px before the plate.
@@ -193,16 +179,16 @@ test("the inset page is a plate with 8 px on every side, wherever the sidebar st
     const sidebar = await box(shape.locator(".fui-sidebar-container"));
     const plate = await box(shape.locator(".fui-sidebar-inset"));
     const right = id.endsWith("right");
-    expect(plate.y - frame.y - 1, id).toBeCloseTo(8, 1);
+    expect(plate.top - frame.top - 1, id).toBeCloseTo(8, 1);
     expect(frame.bottom - 1 - plate.bottom, id).toBeCloseTo(8, 1);
-    expect(right ? plate.x - frame.x - 1 : frame.right - 1 - plate.right, id).toBeCloseTo(8, 1);
-    expect(right ? sidebar.x : sidebar.right, id).toBeCloseTo(right ? plate.right : plate.x, 1);
+    expect(right ? plate.left - frame.left - 1 : frame.right - 1 - plate.right, id).toBeCloseTo(8, 1);
+    expect(right ? sidebar.left : sidebar.right, id).toBeCloseTo(right ? plate.right : plate.left, 1);
   }
 });
 
 test("on a phone the sheet is the sidebar: the host's id, class, name and style are on it", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await open(page, "light", SHAPES);
+  await open(page, SHAPES);
   await page.getByTestId("shape-beside-the-page").locator(".fui-sidebar-trigger").click();
   const sheet = page.getByRole("dialog", { name: "Beside the page" });
   await expect(sheet).toBeVisible();
@@ -216,7 +202,7 @@ test("on a phone the sheet is the sidebar: the host's id, class, name and style 
 test("in forced colours the current row and a current row under it keep a bar, and every icon has the ink of its words", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ forcedColors: "active" });
-  await open(page, "light", SHAPES);
+  await open(page, SHAPES);
   const highlight = await page.evaluate(() => {
     const probe = document.body.appendChild(document.createElement("span"));
     probe.style.backgroundColor = "Highlight";
@@ -287,10 +273,10 @@ test("on a phone the trigger opens a sheet; its close key, Escape and a change o
   expect(key.width).toBeGreaterThanOrEqual(44);
   expect(key.height).toBeGreaterThanOrEqual(44);
   // The sheet is at the left edge and its key at the inline end of the header.
-  await expect.poll(async () => (await box(sheet)).x).toBe(0);
+  await expect.poll(async () => (await box(sheet)).left).toBe(0);
   const panel = await box(sheet);
   expect(key.right).toBeLessThanOrEqual(panel.right);
-  expect(key.x).toBeGreaterThan(panel.cx);
+  expect(key.left).toBeGreaterThan(panel.cx);
   await page.screenshot({ path: testInfo.outputPath("sheet-open.png") });
 
   await close.click();
@@ -331,7 +317,7 @@ test("on a phone: the default close key has its own row, and a start sidebar in 
   await expect(sheet.getByRole("button", { name: "Close navigation" })).toHaveCount(1);
   const bar = await box(sheet.locator(".fui-sidebar-sheet-bar"));
   const header = await box(sheet.locator(".fui-sidebar-header"));
-  expect(bar.bottom).toBeLessThanOrEqual(header.y + 0.5);
+  expect(bar.bottom).toBeLessThanOrEqual(header.top + 0.5);
   await sheet.getByRole("button", { name: "Close navigation" }).click();
   await expect(sheet).toBeHidden();
 
@@ -412,10 +398,10 @@ test("the action and the floating count sit centred on their row at its inline e
   const row = await box(rtl.getByRole("button", { name: "المشاريع", exact: true }));
   const action = await box(rtl.getByRole("button", { name: "المزيد: المشاريع" }));
   expect(Math.abs(action.cy - row.cy)).toBeLessThanOrEqual(0.5);
-  expect(action.x - row.x).toBeCloseTo(4, 1);
+  expect(action.left - row.left).toBeCloseTo(4, 1);
   const count = await box(rtl.locator(".fui-sidebar-menu-item > .fui-sidebar-menu-badge"));
   const invoices = await box(rtl.getByRole("button", { name: "الفواتير" }));
-  expect(count.x - invoices.x).toBeCloseTo(8, 1);
+  expect(count.left - invoices.left).toBeCloseTo(8, 1);
   const add = await box(rtl.getByRole("button", { name: "أضف مشروعاً" }));
   expect(add.cx).toBeLessThan(row.cx);
   // The sub menu hangs from the inline start: its guide line is on the right.
@@ -423,6 +409,28 @@ test("the action and the floating count sit centred on their row at its inline e
   expect(await sub.evaluate((node) => getComputedStyle(node).borderRightWidth)).toBe("1px");
   expect(await sub.evaluate((node) => getComputedStyle(node).borderLeftWidth)).toBe("0px");
   expect(await sub.evaluate((node) => getComputedStyle(node).marginLeft)).toBe("0px");
+});
+
+test("a tag and a count stand together at the end of a row, those of a sub row on its own line, and an edge moves nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await open(page);
+  const ends = page.getByTestId("row-ends");
+  const invoices = ends.getByRole("button", { name: /^Invoices/ });
+  const [row, tag, count] = [await box(invoices), await box(invoices.locator(".fui-badge")), await box(invoices.locator(".fui-sidebar-menu-badge"))];
+  expect(row.right - count.right).toBeCloseTo(8, 1);
+  expect(count.left - tag.right).toBeCloseTo(10, 1);
+  for (const [name, end, reach] of [["Lighthouse", ".fui-sidebar-menu-action", 4], ["Breakwater", ".fui-sidebar-menu-badge", 8]] as const) {
+    const item = ends.locator(".fui-sidebar-menu-sub-item", { hasText: name });
+    const [under, piece] = [await box(item.getByRole("link")), await box(item.locator(`> ${end}`))];
+    expect(piece.cy, name).toBeCloseTo(under.cy, 0);
+    expect(under.right - piece.right, name).toBeCloseTo(reach, 1);
+  }
+  const edged = ends.getByRole("button", { name: "Add a mailbox" });
+  expect((await box(edged.locator("svg"))).left).toBe((await box(invoices.locator("svg"))).left);
+  expect((await box(ends.locator(".fui-sidebar-group-label svg"))).width).toBe(16);
+  // The edge is a shadow, which forced colours take away.
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(edged).toHaveCSS("border-top-width", "1px");
 });
 
 test("a touch row paints 40 px of its 44, where the person is and under the pointer too, so two fills never touch; its corner and its ring are those of the band", async ({ page }) => {
@@ -459,14 +467,14 @@ test("a start sidebar in a right-to-left page is at the right edge: border, rail
     const container = shell.locator(".fui-sidebar-container");
     const panel = await box(container);
     // The frame has a 1 px border of its own.
-    if (edge === "left") expect(panel.x - frame.x).toBeCloseTo(1, 1);
+    if (edge === "left") expect(panel.left - frame.left).toBeCloseTo(1, 1);
     else expect(frame.right - panel.right).toBeCloseTo(1, 1);
     const borders = await container.evaluate((node) => [getComputedStyle(node).borderLeftWidth, getComputedStyle(node).borderRightWidth]);
     expect(borders).toEqual(edge === "left" ? ["0px", "1px"] : ["1px", "0px"]);
     // The rail straddles the inner edge.
     const rail = await box(shell.locator(".fui-sidebar-rail"));
     expect(rail.width).toBe(16);
-    expect(Math.abs(rail.cx - (edge === "left" ? panel.right : panel.x))).toBeLessThanOrEqual(1);
+    expect(Math.abs(rail.cx - (edge === "left" ? panel.right : panel.left))).toBeLessThanOrEqual(1);
     const mirrored = await shell.locator(".fui-sidebar-trigger-icon").evaluate((node) => getComputedStyle(node).transform);
     expect(mirrored).toBe(edge === "left" ? "none" : "matrix(-1, 0, 0, 1, 0, 0)");
   }
@@ -494,11 +502,11 @@ test("collapsed to icons, a row's tooltip opens away from the sidebar in both di
     const bubble = await box(tip);
     // The sidebar is at the frame's left edge (right in the right-to-left frame) and the tooltip is past the row, towards the page.
     if (away === "right") {
-      expect(panel.x - frame.x).toBeLessThanOrEqual(1);
-      expect(bubble.x).toBeGreaterThanOrEqual(key.right);
+      expect(panel.left - frame.left).toBeLessThanOrEqual(1);
+      expect(bubble.left).toBeGreaterThanOrEqual(key.right);
     } else {
       expect(frame.right - panel.right).toBeLessThanOrEqual(1);
-      expect(bubble.right).toBeLessThanOrEqual(key.x);
+      expect(bubble.right).toBeLessThanOrEqual(key.left);
     }
     await page.mouse.move(0, 0);
     await expect(tip).toBeHidden();

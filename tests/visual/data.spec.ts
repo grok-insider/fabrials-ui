@@ -102,6 +102,40 @@ test("a long figure is smaller than the ones beside it and stands on their basel
   for (const line of lines) expect(Math.abs(line - lines[0]!)).toBeLessThan(1);
 });
 
+test("three figures and four leave no cell of their plate empty, and stay of one size", async ({ page }) => {
+  await open(page);
+  // How many figures stand in each row of a plate so wide, and the sizes they have.
+  const rows = (count: number, width: number) =>
+    page.locator(".fui-stat-group").first().evaluate((plate, { count, width }) => {
+      const cell = plate.firstElementChild!;
+      const group = document.body.appendChild(plate.cloneNode() as HTMLElement);
+      group.style.inlineSize = `${width}px`;
+      for (let index = 0; index < count; index += 1) group.append(cell.cloneNode(true));
+      const cells = [...group.children].map((node) => node.getBoundingClientRect());
+      const end = group.getBoundingClientRect().right;
+      const tops = [...new Set(cells.map(({ top }) => top))];
+      const sizes = new Set([...group.querySelectorAll(".fui-stat-value")].map((node) => Math.round(parseFloat(getComputedStyle(node).fontSize))));
+      const full = tops.every((top) => Math.abs(end - Math.max(...cells.filter((box) => box.top === top).map(({ right }) => right))) < 1);
+      group.remove();
+      return { rows: tops.map((top) => cells.filter((box) => box.top === top).length), full, sizes: sizes.size };
+    }, { count, width });
+  for (const [count, width, expected] of [
+    [3, 350, [2, 1]], [3, 440, [2, 1]], [3, 470, [3]], [3, 280, [1, 1, 1]],
+    [4, 350, [2, 2]], [4, 470, [2, 2]], [4, 600, [2, 2]], [4, 620, [4]], [4, 280, [1, 1, 1, 1]],
+  ] as const) expect(await rows(count, width), `${count} figures in ${width} px`).toEqual({ rows: expected, full: true, sizes: 1 });
+});
+
+test("a figure of eleven digits stays in one piece on a phone with the text at 200 %", async ({ page }) => {
+  await open(page, { width: 390 });
+  await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+  const value = page.locator(".fui-stat-group").first().locator(".fui-stat-value").first();
+  await value.evaluate((node) => {
+    (node as HTMLElement).style.setProperty("--fui-figure-digits", "12.5");
+    node.querySelector("bdi")!.textContent = "$12,345,678.90";
+  });
+  expect((await edges(value))[0]!.lines).toBe(1);
+});
+
 test("figures that a host makes smaller get no gap over them", async ({ page }) => {
   await open(page);
   await page.addStyleTag({ content: ".fui-stat-group .fui-stat-value { font-size: 1.375rem }" });

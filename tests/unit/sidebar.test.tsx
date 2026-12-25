@@ -12,6 +12,8 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
   SidebarSearch,
@@ -84,6 +86,29 @@ test("markup: the side is on the sidebar, the host's attributes on what holds th
 test("folding changes no row: the same element, and the same markup but for the state of the frame", () => {
   const row = (html: string) => html.match(/<button[^>]*class="fui-sidebar-menu-button"[\s\S]*?<\/button>/)![0];
   assert.equal(row(renderToStaticMarkup(<Shell />)), row(renderToStaticMarkup(<Shell open={false} />)));
+});
+
+test("a row that is off stays off where it has a tooltip", () => {
+  const row = (collapsible: "icon" | "offcanvas") =>
+    renderToStaticMarkup(
+      <SidebarProvider>
+        <Sidebar aria-label="Projects" collapsible={collapsible}>
+          <SidebarMenuButton disabled tooltip="Members">
+            <span>Members</span>
+          </SidebarMenuButton>
+        </Sidebar>
+      </SidebarProvider>,
+    ).match(/<button[^>]*class="fui-sidebar-menu-button"[^>]*>/)![0];
+  for (const kind of ["icon", "offcanvas"] as const) assert.match(row(kind), / disabled=""/, kind);
+});
+
+test("an item of a sub menu is an item: its action and its count stand on its own row", () => {
+  const html = renderToStaticMarkup(
+    <SidebarMenuSub>
+      <SidebarMenuSubItem />
+    </SidebarMenuSub>,
+  );
+  assert.match(html, /<li data-slot="sidebar-menu-sub-item"[^>]*class="fui-sidebar-menu-item fui-sidebar-menu-sub-item"/);
 });
 
 test("the provider imports no router: the page's own value closes the phone's sheet", () => {
@@ -159,7 +184,10 @@ test("the current row is one sign, a fill: the host may colour it and ask for a 
 test("only the frame, a group, a menu and an item ask what is in them: a row that looked at its neighbours would answer every word of a stream", () => {
   const relations = own.flatMap((rule) => rule.selectors).filter((selector) => selector.includes(":has("));
   assert.ok(relations.length > 0);
-  for (const selector of relations) assert.match(selector, /^(\.fui-sidebar\[data-collapsible="icon"\] )?\.fui-sidebar-(wrapper|inset|group|menu|menu-item):has\(/, selector);
+  for (const selector of relations) assert.match(selector, /^(\.fui-sidebar\[data-collapsible="icon"\] )?\.fui-sidebar-(wrapper|inset|inset-framed|group|menu|menu-item):has\(/, selector);
+  // The frame and the inset hold the page, so they only ask for themselves: for what is in them, all of it is asked again.
+  for (const selector of relations.filter((selector) => /^\.fui-sidebar-(wrapper|inset)/.test(selector)))
+    assert.doesNotMatch(selector.replace(/\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, ""), /[ >+~]/, selector);
 });
 
 test("the sheet's close row, the search and the trigger's icon", () => {

@@ -1,7 +1,8 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Anchor, BarChart3, FolderKanban, LayoutGrid, MoreHorizontal, Plus, Receipt, Settings, Users } from "lucide-react";
+import { Anchor, BarChart3, ChevronDown, FolderKanban, LayoutGrid, MoreHorizontal, Plus, Receipt, Settings, Users } from "lucide-react";
 import {
+  Badge,
   DirectionProvider,
   Input,
   PageHeader,
@@ -292,28 +293,94 @@ function Shape({ title, side = "left", variant, collapsible, folded = false, rou
   );
 }
 
-/** A sidebar that is always in the page (no sheet), so its rows are in every reference, the phone's too. */
-function Still({ title, size, dir, words = english, route = "projects", style }: { title: string; size?: "default" | "sm" | "lg" | "touch"; dir?: "rtl"; words?: Words; route?: string; style?: CSSProperties }) {
-  const body = (
+/** One group of a sidebar that is always in the page (no sheet), so its rows are in every reference, the phone's too. */
+function Plate({ title, style, children }: { title: string; style?: CSSProperties; children: ReactNode }) {
+  return (
     <SidebarProvider keyboardShortcut={false} persist={false} style={{ minHeight: 0, inlineSize: "auto" }}>
       <Sidebar aria-label={title} collapsible="none" role="group" style={{ ...style, blockSize: "auto", border: "1px solid var(--sidebar-border)", borderRadius: "var(--fui-radius-lg)", overflow: "hidden" }}>
         <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>{title}</SidebarGroupLabel>
-            <SidebarGroupAction aria-label={words.add}>
-              <Plus aria-hidden />
-            </SidebarGroupAction>
-            <SidebarGroupContent>
-              <Rows onRoute={() => undefined} route={route} size={size} words={words} />
-            </SidebarGroupContent>
-          </SidebarGroup>
+          <SidebarGroup>{children}</SidebarGroup>
         </SidebarContent>
       </Sidebar>
     </SidebarProvider>
   );
+}
+
+function Still({ title, size, dir, words = english, route = "projects", style }: { title: string; size?: "default" | "sm" | "lg" | "touch"; dir?: "rtl"; words?: Words; route?: string; style?: CSSProperties }) {
+  const body = (
+    <Plate style={style} title={title}>
+      <SidebarGroupLabel>{title}</SidebarGroupLabel>
+      <SidebarGroupAction aria-label={words.add}>
+        <Plus aria-hidden />
+      </SidebarGroupAction>
+      <SidebarGroupContent>
+        <Rows onRoute={() => undefined} route={route} size={size} words={words} />
+      </SidebarGroupContent>
+    </Plate>
+  );
   return (
     <div data-testid={`still-${size ?? "default"}${dir ? "-rtl" : ""}${style ? "-tokens" : ""}`} dir={dir}>
       {dir ? <DirectionProvider direction={dir}>{body}</DirectionProvider> : body}
+    </div>
+  );
+}
+
+/** What can stand at the end of a row, one thing or two, and of a row under it; a row with an edge, one that is off, and a name that folds its group. */
+function Ends() {
+  return (
+    <div data-testid="row-ends">
+      <Plate title="Mail">
+        <SidebarGroupLabel render={<button aria-expanded type="button" />}>
+          Mail
+          <ChevronDown aria-hidden style={{ marginInlineStart: "auto" }} />
+        </SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <Receipt aria-hidden />
+                <span>Invoices</span>
+                <Badge>New</Badge>
+                <SidebarMenuBadge>12</SidebarMenuBadge>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <FolderKanban aria-hidden />
+                <span>Projects</span>
+              </SidebarMenuButton>
+              <SidebarMenuSub>
+                <SidebarMenuSubItem>
+                  <SidebarMenuSubButton href="#lighthouse">
+                    <span>Lighthouse</span>
+                  </SidebarMenuSubButton>
+                  <SidebarMenuAction aria-label="More for Lighthouse">
+                    <MoreHorizontal aria-hidden />
+                  </SidebarMenuAction>
+                </SidebarMenuSubItem>
+                <SidebarMenuSubItem>
+                  <SidebarMenuSubButton href="#breakwater">
+                    <span>Breakwater</span>
+                  </SidebarMenuSubButton>
+                  <SidebarMenuBadge>7</SidebarMenuBadge>
+                </SidebarMenuSubItem>
+              </SidebarMenuSub>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton disabled>
+                <Users aria-hidden />
+                <span>Members</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton variant="outline">
+                <Plus aria-hidden />
+                <span>Add a mailbox</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </Plate>
     </div>
   );
 }
@@ -372,6 +439,9 @@ function Bench() {
           <Still route="invoices" style={retint} title="Retinted" />
           <Still route="invoices" size="touch" style={retint} title="Retinted, touch" />
         </div>
+      </Section>
+      <Section title="The end of a row" description="A tag and a count stand together at the end. The action and the count of a sub row are on its own line. An edge moves nothing.">
+        <Ends />
       </Section>
     </main>
   );

@@ -23,6 +23,8 @@ Who has to move is in the last column: `owner` when it needs a decision, `second
 | `SynchronizedAccounts` groups by machine, with an action for each account ("Re-authorize") | ai-relay `frontend/src/components/synced-accounts.tsx` | A `hostname` in the contract, and a place for the action |
 | One time zone for a whole product | ai-relay | A `timeZone` beside `locale` in `LabelsProvider` |
 | A date picker that is read only, as a `Select` and a `Combobox` can be | `stories/control-rows.stories.tsx` | second product |
+| A row that a workbook hides is shown: all the rows of a sheet are of one height | `packages/ui/src/spreadsheet-read.ts` | second product |
+| A tip with more than about eight series is taller than a short plot, and a card that clips cuts it | `packages/ui/src/styles/chart.css` | A product that draws that many |
 | More kinds of chart | The audit of 0.11 | second product: a new kind is a function that places its values (`packages/ui/src/chart-logic.ts`) and one path |
 | `@fabrials/ai-ui` has copies of the icons it uses instead of `lucide-react` | `packages/ai-ui/src/chat-icons.tsx` | owner: a dependency of the package |
 | `SelectValue` shows the raw value unless the root is given `items` | Base UI | It is how the primitive works; every example gives `items` |
