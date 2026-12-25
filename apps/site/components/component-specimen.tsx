@@ -1,34 +1,40 @@
 "use client";
 
-import { memo, type ReactNode } from "react";
-import { Layers } from "lucide-react";
-import { brandAndControlsSpecimens } from "@/components/specimens/brand-and-controls";
-import { collectionsAndOverlaysSpecimens } from "@/components/specimens/collections-and-overlays";
-import { navigationAndCompositionSpecimens } from "@/components/specimens/navigation-and-composition";
-import { metricsAndPatternsSpecimens } from "@/components/specimens/metrics-and-patterns";
-import { foundationsAiRegistrySpecimens } from "@/components/specimens/foundations-ai-registry";
+import { lazy, memo, type ComponentType } from "react";
+import { Announcer } from "@fabrials/ui";
+import { bySlug } from "@/components/by-slug";
 
-const SPECIMENS: Record<string, () => ReactNode> = {
-  ...brandAndControlsSpecimens,
-  ...collectionsAndOverlaysSpecimens,
-  ...navigationAndCompositionSpecimens,
-  ...metricsAndPatternsSpecimens,
-  ...foundationsAiRegistrySpecimens,
+const group = (load: () => Promise<{ specimens: Record<string, ComponentType> }>) =>
+  lazy(async () => ({ default: bySlug((await load()).specimens) }));
+
+/** The miniatures of a group are one file, which loads with the first of them that is drawn. */
+const GROUPS: Record<string, ReturnType<typeof group>> = {
+  Controls: group(() => import("./specimens/controls")),
+  Forms: group(() => import("./specimens/forms")),
+  Overlays: group(() => import("./specimens/overlays")),
+  Navigation: group(() => import("./specimens/navigation")),
+  "Lists and tables": group(() => import("./specimens/lists")),
+  "Numbers and charts": group(() => import("./specimens/numbers")),
+  Status: group(() => import("./specimens/status")),
+  Layout: group(() => import("./specimens/layout")),
+  Media: group(() => import("./specimens/media")),
+  "Text and code": group(() => import("./specimens/text")),
+  Chat: group(() => import("./specimens/chat")),
+  Agents: group(() => import("./specimens/agents")),
+  "Providers and accounts": group(() => import("./specimens/accounts")),
+  Artwork: group(() => import("./specimens/artwork")),
+  Helpers: group(() => import("./specimens/helpers")),
 };
+const Blocks = group(() => import("./specimens/blocks"));
 
-export const SPECIMEN_SLUGS = Object.keys(SPECIMENS);
-
-function renderSpecimen(slug: string, title?: string): ReactNode {
-  const render = SPECIMENS[slug];
-  if (render) return render();
+/** A component at rest, small. It is a picture: what a piece in it says to a screen reader stays in it. */
+export const ComponentSpecimen = memo(function ComponentSpecimen({ slug, group }: { slug: string; group: string }) {
+  const Group = GROUPS[group] ?? Blocks;
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-card px-3 py-2 text-xs text-foreground">
-      <Layers size={13} className="shrink-0 text-muted-foreground" />
-      <span className="truncate font-medium">{title ?? slug}</span>
+    <div className="docs-specimen">
+      <Announcer>
+        <Group slug={slug} />
+      </Announcer>
     </div>
   );
-}
-
-export const ComponentSpecimen = memo(function ComponentSpecimen({ slug, title }: { slug: string; title?: string }) {
-  return <div className="docs-specimen">{renderSpecimen(slug, title)}</div>;
 });

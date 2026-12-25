@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { useRef } from "react";
 import Link from "next/link";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 let path = "/";
@@ -21,14 +21,18 @@ const { SiteProviders } = await import("@/components/site-providers");
 const { componentSections, docsNeighbours, docsRoots, playgroundRoots } = await import("@/lib/docs-nav");
 const { scenarios } = await import("@/lib/scenarios");
 
-// jsdom has no layout to observe.
+// jsdom has no layout to observe: here everything is near.
 class Observer {
-  observe() {}
+  constructor(private report: (entries: object[]) => void) {}
+  observe(target: Element) {
+    if (target.matches(".docs-index-stage")) this.report([{ target, isIntersecting: true }]);
+  }
   unobserve() {}
   disconnect() {}
 }
 
 beforeEach(() => {
+  vi.stubGlobal("IntersectionObserver", Observer);
   vi.stubGlobal("ResizeObserver", Observer);
   vi.stubGlobal("matchMedia", (media: string) => ({ matches: false, media, addEventListener() {}, removeEventListener() {} }));
 });
@@ -114,15 +118,23 @@ function PreviewedList() {
   return (
     <>
       <div ref={list}>
-        <Link href="/docs/button">Button</Link>
-        <Link href="/docs/webmcp">WebMCP integration</Link>
+        <ul>
+          <li>
+            <Link href="/docs/webmcp">WebMCP integration</Link>
+          </li>
+        </ul>
+        <ul aria-label="Controls">
+          <li>
+            <Link href="/docs/button">Button</Link>
+          </li>
+        </ul>
       </div>
       <DocsNavPreview list={list} />
     </>
   );
 }
 
-it("a mouse that rests on a component sees it, and nobody else is told", () => {
+it("a mouse that rests on a component sees it, and nobody else is told", async () => {
   vi.useFakeTimers();
   render(<PreviewedList />);
   const shown = () => document.querySelector(".docs-nav-preview");
@@ -135,7 +147,8 @@ it("a mouse that rests on a component sees it, and nobody else is told", () => {
   rest("Button", "mouse", 60);
   expect(shown()).toBeNull();
   rest("Button", "mouse");
-  expect(shown()?.querySelector("button")).toBeTruthy();
+  // The miniatures of its group load with the first one that is looked at.
+  await vi.waitFor(() => expect(shown()?.querySelector("button")).toBeTruthy());
   expect(shown()?.getAttribute("aria-hidden")).toBe("true");
   expect(shown()?.hasAttribute("inert")).toBe(true);
   // A guide has no miniature.
@@ -176,8 +189,10 @@ it("a search narrows the index, says how many are left, and can be cleared", asy
 });
 
 // A miniature is the component itself: a list or a paragraph in it is not the index's.
-it("the rules of the index of components stop at its tiles", () => {
-  render(<ComponentIndex sections={componentSections} />);
+it("the rules of the index of components stop at its tiles", async () => {
+  const { container } = render(<ComponentIndex sections={componentSections} />);
+  const every = componentSections.flatMap((section) => section.items).length;
+  await waitFor(() => expect(container.querySelectorAll(".docs-specimen")).toHaveLength(every), { timeout: 10_000 });
   const selectors = (readFileSync("components/docs/docs.css", "utf8").match(/^\s*\.docs-index [^{,:]+/gm) ?? []).map((selector) => selector.trim());
   expect(selectors).toContain(".docs-index > ul > li");
   for (const selector of selectors) {

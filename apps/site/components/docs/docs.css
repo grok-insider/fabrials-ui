@@ -412,17 +412,27 @@ h3.docs-heading {
   content-visibility: auto;
   contain-intrinsic-block-size: auto 14rem;
 }
-.docs-index-stage,
-.docs-specimen {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 100%;
-  min-inline-size: 0;
-}
 .docs-index-stage {
-  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  overflow: clip;
+  overflow-clip-margin: var(--fui-space-3);
   padding-block-end: var(--fui-space-5);
+}
+/* A miniature is a picture of its piece, so what moves in the piece stands still. */
+.docs-specimen {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  inline-size: 100%;
+  max-inline-size: 15rem;
+  block-size: 100%;
+  max-block-size: 8.75rem;
+}
+.docs-specimen *,
+.docs-specimen ::before,
+.docs-specimen ::after {
+  animation: none;
 }
 .docs-gallery-link {
   color: var(--foreground);
@@ -452,8 +462,9 @@ h3.docs-heading {
   font-size: var(--fui-text-control);
 }
 @media (hover: hover) {
-  .docs-index > ul > li:hover {
-    background: var(--card);
+  .docs-index > ul > li:hover > .docs-gallery-link {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }
 

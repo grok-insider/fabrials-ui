@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, SearchInput, StatePanel } from "@fabrials/ui";
 import { ComponentSpecimen } from "@/components/component-specimen";
 import { IntentLink } from "@/components/intent-link";
+import { WhenNear } from "@/components/when-near";
 import type { ComponentSection } from "@/lib/docs-nav";
 
 /** Every component as a miniature with its name and what it is for, by group, and a search that narrows them. */
@@ -34,9 +35,9 @@ export function ComponentIndex({ sections }: { sections: ComponentSection[] }) {
           <ul>
             {section.items.map((item) => (
               <li key={item.slug}>
-                <div className="docs-index-stage" aria-hidden inert>
-                  <ComponentSpecimen slug={item.slug} title={item.title} />
-                </div>
+                <WhenNear className="docs-index-stage" aria-hidden inert>
+                  <ComponentSpecimen slug={item.slug} group={section.name} />
+                </WhenNear>
                 <IntentLink href={`/docs/${item.slug}`} className="docs-gallery-link">
                   {item.title}
                 </IntentLink>

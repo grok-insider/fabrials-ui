@@ -1,72 +1,38 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render } from "@testing-library/react";
-import { ComponentSpecimen, SPECIMEN_SLUGS } from "@/components/component-specimen";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { cleanup, render, waitFor } from "@testing-library/react";
+import { ComponentSpecimen } from "@/components/component-specimen";
 import { componentSections } from "@/lib/docs-nav";
 
+// jsdom has no layout to observe.
+class Observer {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", (media: string) => ({ matches: false, media, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("IntersectionObserver", Observer);
+  vi.stubGlobal("ResizeObserver", Observer);
+});
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-function stubBrowserAPIs() {
-  vi.stubGlobal("matchMedia", () => ({
-    matches: false,
-    media: "",
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => false,
-  }));
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
-}
+// React's ids differ in every render, so they cannot tell two miniatures apart.
+const drawn = (specimen: Element) => specimen.innerHTML.replace(/ (id|for|name|aria-[a-z]+|style)="[^"]*"/g, "");
+const seen = new Map<string, string>();
 
-describe("ComponentSpecimen", () => {
-  const allItems = componentSections.flatMap((section) =>
-    section.items.map((item) => ({ slug: item.slug, title: item.title })),
-  );
-
-  it("defines a dedicated specimen for every single catalog slug", () => {
-    const defined = new Set(SPECIMEN_SLUGS);
-    const missing = allItems.filter((item) => !defined.has(item.slug)).map((item) => item.slug);
-    expect(missing).toEqual([]);
-  });
-
-  it("renders unique, non-empty markup for every component slug with zero duplicates", () => {
-    stubBrowserAPIs();
-
-    const byHtml = new Map<string, string[]>();
-
-    for (const item of allItems) {
-      const { container, unmount } = render(<ComponentSpecimen slug={item.slug} title={item.title} />);
-      const html = container.innerHTML.trim();
-      expect(html.length, `Empty specimen for "${item.slug}"`).toBeGreaterThan(0);
-
-      // Strip auto-generated React/Base UI ids so structurally identical specimens cannot hide behind random IDs.
-      const normalized = html
-        .replace(/\bid="[^"]*"/g, 'id=""')
-        .replace(/\bfor="[^"]*"/g, 'for=""')
-        .replace(/\baria-controls="[^"]*"/g, 'aria-controls=""')
-        .replace(/\baria-labelledby="[^"]*"/g, 'aria-labelledby=""')
-        .replace(/\baria-describedby="[^"]*"/g, 'aria-describedby=""');
-
-      const existing = byHtml.get(normalized) ?? [];
-      existing.push(item.slug);
-      byHtml.set(normalized, existing);
-      unmount();
-    }
-
-    const duplicates = [...byHtml.values()].filter((slugs) => slugs.length > 1);
-    expect(duplicates).toEqual([]);
-    expect(byHtml.size).toBe(allItems.length);
+it.each(componentSections)("$name: every piece has a miniature, and no two are the same", async ({ name, items }) => {
+  const { container } = render(items.map(({ slug }) => <ComponentSpecimen key={slug} slug={slug} group={name} />));
+  const specimens = container.querySelectorAll(".docs-specimen");
+  // Every one has what it draws before its own live region.
+  await waitFor(() => expect([...specimens].filter(({ firstElementChild }) => firstElementChild?.matches("[data-slot=announcer]"))).toEqual([]), { timeout: 5000 });
+  specimens.forEach((specimen, index) => {
+    const slug = items[index]!.slug;
+    expect(seen.get(drawn(specimen)), `${slug} is drawn as another piece is`).toBeUndefined();
+    seen.set(drawn(specimen), slug);
   });
 });
