@@ -98,7 +98,7 @@ export function AttachmentChip({ item, variant = "inline", onRemove, removeLabel
   const tile = variant === "grid" && !failed;
   const category = attachmentCategory(item.mediaType);
   const picture = !failed && Boolean(item.url) && (category === "image" || category === "video") && (tile || !uploading);
-  const percent = uploading && progress !== undefined ? Math.round(Math.min(1, Math.max(0, progress)) * 100) : undefined;
+  const percent = uploading && progress !== undefined && Number.isFinite(progress) ? Math.round(Math.min(1, Math.max(0, progress)) * 100) : undefined;
   const amount = percent === undefined ? undefined : formatPercent(percent, locale);
   const Icon = failed ? OctagonXIcon : ICONS[category];
   // In a tile a picture has its name for its text. Anything else says it to a screen reader, and shows under its mark, or in the corner

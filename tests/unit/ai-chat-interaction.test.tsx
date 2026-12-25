@@ -192,6 +192,15 @@ test("attachments render variants, states and named remove buttons", () => {
   assert.doesNotMatch(grid, /fui-attachment-remove/);
 });
 
+test("an upload whose progress is no number, as that of an empty file, is one that is not known", () => {
+  const item = { id: "1", name: "empty.txt", mediaType: "text/plain", status: "uploading" as const };
+  for (const variant of ["grid", "inline"] as const)
+    assert.equal(
+      renderToStaticMarkup(<AttachmentChip item={{ ...item, progress: 0 / 0 }} variant={variant} />),
+      renderToStaticMarkup(<AttachmentChip item={item} variant={variant} />),
+    );
+});
+
 test("dictated words go where the caret is, with the spaces they need", () => {
   assert.deepEqual(insertDictation("hello", 5, 5, "world"), { value: "hello world", caret: 11 });
   assert.deepEqual(insertDictation("ab", 1, 1, " x "), { value: "a x b", caret: 3 });
