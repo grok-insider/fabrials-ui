@@ -87,7 +87,7 @@ export function Meter({
           <BaseMeter.Indicator className="fui-meter-indicator" />
           {tone
             ? null
-            : [warnAt, dangerAt].map((at) =>
+            : [...new Set([warnAt, dangerAt])].map((at) =>
                 at && at < 100 ? <span key={at} aria-hidden className="fui-meter-notch" style={{ insetInlineStart: `${at}%` }} /> : null,
               )}
         </BaseMeter.Track>
