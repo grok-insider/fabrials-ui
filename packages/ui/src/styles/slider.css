@@ -57,9 +57,10 @@
   .fui-slider[data-disabled] :is(.fui-slider-label, .fui-slider-value) {
     color: var(--muted-foreground);
   }
+  /* A tick stands under the middle of the cap, which goes from one end of the track to the other. */
   .fui-slider-marks {
     position: absolute;
-    inset-inline: 0.3125rem;
+    inset-inline: 0;
     top: calc(50% + 0.5rem);
     height: 0.375rem;
     pointer-events: none;
@@ -74,6 +75,9 @@
   .fui-slider-mark[data-labelled] {
     height: 0.4375rem;
     background: var(--muted-foreground);
+  }
+  .fui-slider-mark[data-edge="end"] {
+    margin-inline-start: -1px;
   }
   /* A label is centred on its tick, except at the ends of the track, where it turns inward so it never leaves the slider.
      Logical like Base UI's thumbs, so a right-to-left slider mirrors its ruler. */
