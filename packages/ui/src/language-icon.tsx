@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ComponentProps, type CSSProperties } from "react";
 import { Braces, Database, FileCode2, FileText } from "lucide-react";
 import { languageAliases, languageMarks, type LanguageId, type LanguageMark } from "./language-marks";
-import { classes } from "./shared";
+import { classes, entry } from "./shared";
 
 // Languages without a logo of their own (or whose logo cannot be shared here) get a plain glyph in the bar's ink.
 const GLYPHS: Record<string, typeof FileCode2> = {
@@ -26,7 +26,7 @@ const nameOf = (language = "") => language.trim().toLowerCase().replace(/^\./, "
 
 /** The logo a language name or file extension answers to ("py", "python", "tsx"), or null when it has none. */
 export function languageMark(language?: string): (LanguageMark & { id: LanguageId }) | null {
-  const id = languageAliases[nameOf(language)];
+  const id = entry(languageAliases, nameOf(language));
   return id ? { id, ...languageMarks[id] } : null;
 }
 
@@ -69,7 +69,7 @@ export function LanguageIcon({ language, className, ...rest }: LanguageIconProps
   const mark = languageMark(language);
   if (mark?.path) return <Mark mark={mark} {...props} />;
   const name = nameOf(language);
-  const Glyph = GLYPHS[name] ?? (name ? FileCode2 : FileText);
+  const Glyph = entry(GLYPHS, name) ?? (name ? FileCode2 : FileText);
   const glyph = <Glyph {...props} />;
   if (!mark) return glyph;
   return (

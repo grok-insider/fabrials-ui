@@ -45,6 +45,7 @@ test("code block accepts highlighted children and hides optional actions", () =>
   assert.match(html, /<span>text<\/span>/);
   assert.equal(codeFilename("TypeScript"), "snippet.ts");
   assert.equal(codeFilename(undefined, "answer"), "answer.txt");
+  assert.equal(codeFilename("constructor"), "snippet.txt");
 });
 
 const aiStyles = aiSheet();

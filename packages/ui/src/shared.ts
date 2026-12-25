@@ -14,6 +14,9 @@ export const idList = (...ids: Array<string | false | null | undefined>) => clas
 /** What an `aria-invalid` says, for the piece whose edge shows it when another element carries it. */
 export const isInvalid = (value: AriaAttributes["aria-invalid"]) => value === true || value === "true";
 
+/** What a table has under a name that comes from outside: a fence can say `constructor`, and every object has one of those. */
+export const entry = <T>(table: Record<string, T>, name: string) => (Object.hasOwn(table, name) ? table[name] : undefined);
+
 /** Hands an element to a caller's ref, whichever kind it is, from inside a ref of one's own. Return what this returns: a callback ref may clean up. */
 export function assignRef<T>(ref: Ref<T> | undefined, node: T | null): ReturnType<RefCallback<T>> {
   if (typeof ref === "function") return ref(node);

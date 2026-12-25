@@ -3,6 +3,8 @@
  * for each language and not a grammar engine, so it is small, runs on a server, and gives way to a host's own lines (Shiki's, say).
  */
 
+import { entry } from "./shared";
+
 export type SyntaxToken = { text: string; type?: SyntaxKind };
 export type SyntaxKind =
   | "keyword"
@@ -305,7 +307,7 @@ function tokenize(code: string, language: Language): SyntaxToken[] {
 
 /** Code as lines of tokens. Tokens that span lines (comments, template strings) are split per line. */
 export function highlightCode(code: string, language?: string): SyntaxToken[][] {
-  const rules = LANGUAGES[(language ?? "").toLowerCase()];
+  const rules = entry(LANGUAGES, (language ?? "").toLowerCase());
   const tokens: SyntaxToken[] = rules ? tokenize(code, Array.isArray(rules) ? { code: rules } : rules) : [{ text: code }];
   const lines: SyntaxToken[][] = [[]];
   for (const token of tokens) {

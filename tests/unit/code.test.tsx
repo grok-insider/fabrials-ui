@@ -119,6 +119,13 @@ test("a panel brings the logos of the languages it highlights and no other; the 
   assert.match(await settled(<LanguageIcon className="mine" language="swift" />), /<svg data-language="swift"[^>]* class="fui-language-icon mine"><path d="M7\.508 0/);
 });
 
+test("a language can have any name, also one that every object answers to", () => {
+  for (const language of ["constructor", "__proto__"]) {
+    assert.equal(languageMark(language), null);
+    assert.match(renderToStaticMarkup(<CodePanel code="x" language={language} />), /<svg [^>]*lucide-file-code[^]*<span class="fui-code-line">x<\/span>/);
+  }
+});
+
 test("the code bars carry the language's logo: a panel before its title, tabs on each tab or once before them", () => {
   const panel = renderToStaticMarkup(<CodePanel code="x = 1" language="py" title="sync.py" />);
   assert.match(panel, /<span class="fui-code-panel-title"><svg data-language="python"[^]*<span class="fui-code-panel-file">sync\.py<\/span>/);
