@@ -443,11 +443,11 @@ test("a marked text: numbers match the notes, each mark has its spoken prefix, a
     expect(await mark.locator(".fui-sr-only").evaluate((node) => node.textContent)).toBe(prefixes[index]);
     expect(await mark.evaluate((node) => getComputedStyle(node).textDecorationStyle)).toBe(lines[index]);
     expect(await mark.evaluate((node) => getComputedStyle(node).textDecorationLine)).toBe("underline");
-    // The passage is a link to the note that carries its number, and is described by it.
-    const link = mark.locator('[role="doc-noteref"]');
-    expect(await link.evaluate((node) => [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent).join(""))).toBe(passages[index]);
-    const id = await link.getAttribute("aria-describedby");
-    await expect(link).toHaveAttribute("href", `#${id}`);
+    expect(await mark.locator("mark").evaluate((node) => [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent).join(""))).toBe(passages[index]);
+    // It is a link to the note that carries its number, and is described by it.
+    await expect(mark).toHaveAttribute("role", "doc-noteref");
+    const id = await mark.getAttribute("aria-describedby");
+    await expect(mark).toHaveAttribute("href", `#${id}`);
     await expect(notes.nth(index)).toHaveAttribute("id", id!);
     await expect(notes.nth(index).locator('[role="doc-backlink"]')).toHaveText(String(index + 1));
     await expect(notes.nth(index).locator('[role="doc-backlink"]')).toHaveAccessibleName(prefixes[index]!.slice(0, -2));
@@ -462,7 +462,7 @@ test("a marked text: numbers match the notes, each mark has its spoken prefix, a
 test("from a mark Enter goes to its note and from the note's number back to the mark, and the address stays", async ({ page }) => {
   await open(page);
   const address = page.url();
-  const marks = page.locator(".fui-marked-text").locator('[role="doc-noteref"]');
+  const marks = page.locator('.fui-mark[role="doc-noteref"]');
   const notes = page.getByRole("list", { name: "Notes" }).getByRole("listitem");
   await marks.nth(0).focus();
   await page.keyboard.press("Tab");

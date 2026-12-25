@@ -820,9 +820,9 @@ test("MarkedText: each range is a mark with a spoken prefix and a hidden number;
   );
   assert.match(html, /^<p data-slot="marked-text" class="fui-marked-text" dir="ltr" lang="en">/);
   assert.equal(html.replace(/<span class="fui-sr-only">[^<]*<\/span>|<sup[^>]*>[^<]*<\/sup>|<[^>]+>/g, ""), text, "without the hidden words and the numbers it is the text");
-  assert.deepEqual(tags(html, /<mark [^>]*>.*?<\/mark>/g), [
+  assert.deepEqual(tags(html, /<a [^>]*>.*?<\/a>|<mark .*?<\/mark>/g), [
     '<mark class="fui-mark" data-severity="warning"><span class="fui-sr-only">Style: </span>Yesterday<sup aria-hidden="true" class="fui-mark-number">3</sup></mark>',
-    '<mark class="fui-mark" data-severity="error"><a aria-describedby="note-1" id="note-1-mark" role="doc-noteref" href="#note-1"><span class="fui-sr-only">Mistake 1: </span>go<sup aria-hidden="true" class="fui-mark-number">1</sup></a></mark>',
+    '<a aria-describedby="note-1" class="fui-mark" data-severity="error" id="note-1-mark" role="doc-noteref" href="#note-1"><mark><span class="fui-sr-only">Mistake 1: </span>go<sup aria-hidden="true" class="fui-mark-number">1</sup></mark></a>',
     '<mark class="fui-mark" data-severity="note"><span class="fui-sr-only">Note 2: </span>home<sup aria-hidden="true" class="fui-mark-number">2</sup></mark>',
   ]);
   const arabic = renderToStaticMarkup(

@@ -84,15 +84,13 @@ export function MarkedText({ className, text, ranges, labels, labelLang, labelDi
             </sup>
           </>
         );
-        return (
+        return id ? (
+          <a aria-describedby={id} className="fui-mark" data-severity={severity} id={markId(id)} key={segment.start} role="doc-noteref" {...linkTo(id)}>
+            <mark>{passage}</mark>
+          </a>
+        ) : (
           <mark className="fui-mark" data-severity={severity} key={segment.start}>
-            {id ? (
-              <a aria-describedby={id} id={markId(id)} role="doc-noteref" {...linkTo(id)}>
-                {passage}
-              </a>
-            ) : (
-              passage
-            )}
+            {passage}
           </mark>
         );
       })}

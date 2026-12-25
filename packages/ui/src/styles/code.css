@@ -516,17 +516,13 @@
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
-  .fui-mark > a {
-    border-radius: var(--fui-radius-xs);
+  .fui-mark > mark {
+    background: none;
     color: inherit;
-    text-decoration: none;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
   }
   /* The number stays inline, so it never wraps away from the last word of its passage, and without a margin, which would cut the line. */
   .fui-mark-number {
     color: var(--fui-marked-ink);
-    font-family: var(--fui-font-label);
     font-size: 0.625rem;
     font-weight: var(--fui-weight-medium);
     line-height: 1;
@@ -564,18 +560,13 @@
     text-align: center;
     text-decoration: none;
   }
-  .fui-mark > a:focus-visible,
-  .fui-annotation-number:focus-visible {
-    outline: 2px solid var(--fui-focus);
-    outline-offset: 2px;
-  }
   /* The note a mark led to is the one with the focus, however the mark was pressed. */
   .fui-annotation:focus {
     outline: 2px solid var(--fui-focus);
     outline-offset: var(--fui-space-1);
   }
   @media (hover: hover) {
-    .fui-mark:has(> a:hover),
+    .fui-mark[href]:hover,
     .fui-annotation-number[href]:hover {
       background: var(--fui-marked-fill-hover);
     }
@@ -665,7 +656,6 @@
     flex-wrap: wrap;
     gap: var(--fui-space-1) var(--fui-space-3);
     margin: 0;
-    font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
     line-height: 1.6;
   }
@@ -676,7 +666,6 @@
       color: MarkText;
       text-decoration-color: CanvasText;
     }
-    .fui-mark > a,
     .fui-mark-number {
       color: MarkText;
     }
