@@ -385,7 +385,7 @@ function Pieces() {
             <CardHeader>
               <CardTitle>Plate</CardTitle>
             </CardHeader>
-            <CardContent>A plate with a hairline; the marks sit on its corners, like registration marks round a print.</CardContent>
+            <CardContent>The marks sit on the corners of a plate, like registration marks round a print.</CardContent>
             <CardCaption>
               <span>Fig. 2. Caption strip.</span>
               <span>Reading</span>
