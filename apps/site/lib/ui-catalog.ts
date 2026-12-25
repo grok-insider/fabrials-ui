@@ -870,7 +870,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["--fui-sheet-inset-block-start", "CSS custom property", "What the sheet leaves free above it: the height of a header it opens under. Default 0. Set it on `style` or `className`, like the three below."],
       ["--fui-sheet-inset-block-end", "CSS custom property", "What it leaves free below it. Default 0."],
       ["--fui-sheet-z", "CSS custom property", "Its level. Default the overlay level, the veil's own."],
-      ["--fui-sheet-width", "CSS custom property", "Its width, never more than the window. Default 26rem."],
+      ["--fui-sheet-width", "CSS custom property", "Its width. Default 26rem, and it fills a narrower window."],
     ],
     "Sheet is the dialog anchored to an edge; modal by default it keeps the focus. A sheet that is not modal is for tools that stay open while people work in the page.",
   ),
