@@ -173,7 +173,7 @@ test("a tool call opens by itself only when it failed, and its disclosure works 
 
 // ------------------------------------------------------------------- follow-ups
 
-test("the chips are one tab stop, the arrows move between them and Enter chooses once", async ({ page }) => {
+test("Tab goes from chip to chip, an arrow does not, and each Enter chooses once", async ({ page }) => {
   await openBase(page);
   const group = page.getByRole("group", { name: "Follow-ups" }).first();
   const chips = group.getByRole("button");
@@ -181,16 +181,15 @@ test("the chips are one tab stop, the arrows move between them and Enter chooses
   await expect(log).toHaveText("Chosen: none");
   await chips.first().focus();
   await page.keyboard.press("ArrowRight");
-  await expect(chips.nth(1)).toBeFocused();
-  await page.keyboard.press("ArrowRight");
-  await expect(chips.nth(2)).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
+  await expect(chips.first()).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(chips.nth(1)).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(log).toHaveText("Chosen: visual");
   await page.keyboard.press("Enter");
   await expect(log).toHaveText("Chosen: visual, visual");
-  // One tab stop: Tab leaves the group from wherever the arrows left it.
+  await page.keyboard.press("Tab");
+  await expect(chips.nth(2)).toBeFocused();
   await page.keyboard.press("Tab");
   expect(await group.evaluate((node) => node.contains(document.activeElement))).toBe(false);
 });

@@ -133,7 +133,7 @@ function Bench() {
           <ToolCall defaultOpen duration={2_400} input={{ command: "bun test" }} name="run_tests" output={"18 tests passed\n0 failed"} state="done" />
         </Frame>
       </Block>
-      <Block description="Follow-ups under an answer: soft tags that are buttons, one tab stop, and their long labels wrapping." title="Follow-ups">
+      <Block description="Follow-ups under an answer: small keys in the tab order, and their long labels wrapping." title="Follow-ups">
         <Frame width={480}>
           <ChipDemo items={FOLLOW_UPS} />
           <ChipDemo disabled items={FOLLOW_UPS} />
