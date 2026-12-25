@@ -91,6 +91,41 @@ for (const [pointer, heights] of [
   });
 }
 
+test("beside a field a key keeps its words on one line, before it and after it, and without the room nothing leaves the row", async ({ page }) => {
+  await open(page, "sizes");
+  const rows = (width: string) =>
+    page.locator("[data-beside]").evaluateAll((nodes, inlineSize) => {
+      return nodes.map((row) => {
+        (row as HTMLElement).style.inlineSize = inlineSize;
+        const words = document.createTreeWalker(row, NodeFilter.SHOW_TEXT, (node) => (node.parentElement!.closest("button") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP));
+        const lines = new Set<number>();
+        while (words.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(words.currentNode);
+          for (const line of range.getClientRects()) lines.add(Math.round(line.top));
+        }
+        return { lines: lines.size, over: row.scrollWidth - row.clientWidth };
+      });
+    }, width);
+  expect(await rows("100%")).toEqual(Array(4).fill({ lines: 1, over: 0 }));
+  expect((await rows("12rem")).map((row) => row.over)).toEqual([0, 0, 0, 0]);
+  // Every field gives way to every key, and to nothing else.
+  const yields = await page.evaluate(() => {
+    const row = document.body.appendChild(document.createElement("div"));
+    const shrink = (pieces: string[], field: number) => {
+      row.innerHTML = pieces.map((name) => `<div class="fui-${name}"></div>`).join("");
+      return getComputedStyle(row.children[field]!).flexShrink;
+    };
+    const fields = ["input", "input-group", "search-input", "password-input", "number-field", "count-field", "date-picker", "slider", "field"];
+    const keys = ["button", "button-group", "toggle", "toggle-group"];
+    return {
+      toKeys: [...new Set(fields.flatMap((field) => keys.flatMap((key) => [shrink([field, key], 0), shrink([key, field], 1), shrink([field, "badge", key], 0)])))],
+      toOthers: [...new Set(fields.flatMap((field) => [shrink([field, "input"], 0), shrink([field, "badge"], 0)]))],
+    };
+  });
+  expect(yields).toEqual({ toKeys: ["9999"], toOthers: ["1"] });
+});
+
 test("a key inside a field stands on the centre of its line, and the list of a select opens on the edges of its trigger", async ({ page }) => {
   await open(page, "sizes");
   for (const row of await page.locator("[data-row]").all()) {

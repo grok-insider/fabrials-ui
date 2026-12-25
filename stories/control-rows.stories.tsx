@@ -238,6 +238,40 @@ function Sized({ size }: { size: ControlSize }) {
   );
 }
 
+/** Rows as a host writes them: the pieces are its children, nothing has a width, and it does not wrap. */
+function Beside() {
+  const row = { display: "flex", gap: "var(--fui-space-2)" } as const;
+  return (
+    <div style={{ display: "grid", gap: "var(--fui-space-3)", gridTemplateColumns: "minmax(0, 1fr)", maxInlineSize: "24rem" }}>
+      <div data-beside style={row}>
+        <Input aria-label="Name" placeholder="Name" />
+        <NativeSelect aria-label="Region">
+          <option>Harbour</option>
+        </NativeSelect>
+        <Button>Add</Button>
+      </div>
+      <div data-beside style={row}>
+        <SearchInput aria-label="Accounts" placeholder="Search accounts" />
+        <Button variant="outline">New account</Button>
+      </div>
+      <div data-beside style={row}>
+        <ToggleGroup aria-label="View" defaultValue={["list"]}>
+          <ToggleGroupItem value="list">List</ToggleGroupItem>
+          <ToggleGroupItem value="board">Board</ToggleGroupItem>
+        </ToggleGroup>
+        <Combobox items={PLACES}>
+          <ComboboxInput aria-label="Berth" placeholder="Berth" />
+          <Options none="No berth matches." />
+        </Combobox>
+      </div>
+      <div data-beside style={row}>
+        <Slider aria-label="Zoom" defaultValue={40} />
+        <Toggle variant="outline">Fit to width</Toggle>
+      </div>
+    </div>
+  );
+}
+
 export const Sizes: Story = {
   render: () => (
     <Page wide title="Control rows" description="Every control at each of the three sizes. In a line they are equally tall and their words share a baseline.">
@@ -246,6 +280,9 @@ export const Sizes: Story = {
           <Sized size={size} />
         </Block>
       ))}
+      <Block title="Beside a field a key keeps its words">
+        <Beside />
+      </Block>
     </Page>
   ),
 };

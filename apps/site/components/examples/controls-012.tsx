@@ -50,10 +50,12 @@ export const inputExamples: ExampleSet = {
       id: "sizes",
       title: "Three sizes, one row",
       description:
-        "`size` is `sm` (32 px), `default` (40 px) or `lg` (44 px), and every field, trigger and button takes the same words, so a row of them is equally tall and its words share a baseline. A number is still the browser's own `size`, how many characters wide the field is.",
-      code: `<Input size="sm" placeholder="Name" aria-label="Name" />
-<NativeSelect size="sm" aria-label="Region">…</NativeSelect>
-<Button size="sm">Add</Button>`,
+        "`size` is `sm` (32 px), `default` (40 px) or `lg` (44 px), and every field, trigger and button takes the same words, so a row of them is equally tall and its words share a baseline. The fields take the room that the button leaves. A number is still the browser's own `size`, how many characters wide the field is.",
+      code: `<div className="flex gap-2">
+  <Input size="sm" placeholder="Name" aria-label="Name" />
+  <NativeSelect size="sm" aria-label="Region">…</NativeSelect>
+  <Button size="sm">Add</Button>
+</div>`,
       render: () => (
         <div style={{ display: "grid", gap: "var(--fui-space-3)", inlineSize: "min(100%, 28rem)" }}>
           {(["sm", "default", "lg"] as const).map((size) => (

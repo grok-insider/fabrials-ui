@@ -24,6 +24,23 @@
     width: 100%;
     min-width: 0;
   }
+  /* A field asks for the whole row, so with a key in it the field gives way first, and the key keeps its words on one line. */
+  :where(
+      .fui-input,
+      .fui-input-group,
+      .fui-search-input,
+      .fui-password-input,
+      .fui-number-field,
+      .fui-count-field,
+      .fui-date-picker,
+      .fui-slider,
+      .fui-field
+    ):is(
+      :where(.fui-button, .fui-button-group, .fui-toggle, .fui-toggle-group) ~ *,
+      :has(~ :where(.fui-button, .fui-button-group, .fui-toggle, .fui-toggle-group))
+    ) {
+    flex-shrink: 9999;
+  }
   .fui-input,
   .fui-number-field-input {
     padding: 0 var(--fui-size-pad, var(--fui-space-3));
