@@ -201,6 +201,12 @@ test("where colours are forced each series has a stroke of its own, on the plot 
   assert.equal(declared(styles, ".fui-chart .fui-chart-series", "(forced-colors: active)")["stroke-dasharray"], "var(--fui-chart-form)");
 });
 
+test("what a host gives a chart or a swatch reaches its own element", () => {
+  const chart = <SeriesChart caption="Test" className="wide" data={[{ day: "Mon", a: 1 }]} id="usage" series={[{ key: "a" }]} style={{ order: 1 }} xKey="day" />;
+  assert.match(renderToStaticMarkup(chart), /^<div id="usage" style="order:1" class="fui-chart wide"><div aria-label="Test" class="fui-chart-frame"/);
+  assert.match(renderToStaticMarkup(<Swatch color="red" id="key" style={{ order: 1 }} />), /^<svg aria-hidden="true" id="key" class="fui-chart-swatch" data-pattern="solid" style="--fui-series:red;order:1"/);
+});
+
 // ---------------------------------------------------------------- the legend
 
 test("a press on a key leaves its series alone, a second one brings them all back, and a modifier takes off just one", () => {
@@ -271,7 +277,7 @@ test("a ramp is painted in cells sampled from its stops, not in a gradient", () 
   assert.deepEqual(rampColors(["a"], 4), ["a", "a", "a", "a"]);
   assert.deepEqual(rampColors(["a", "b"], 2), ["a", "b"]);
   assert.equal(rampColors(["a", "b"], 3)[1], "color-mix(in oklab, a 50%, b)");
-  // Eight to twelve cells at most, and never fewer than two.
+  // From two cells to twelve.
   assert.equal(rampColors(["a", "b"], 40).length, 12);
   assert.equal(rampColors(["a", "b"], 1).length, 2);
   assert.deepEqual(rampColors([], 10), []);

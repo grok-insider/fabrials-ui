@@ -59,7 +59,7 @@ const CHART_LABELS: SeriesChartLabels = {
   total: "Total",
 };
 
-export type SeriesChartProps = {
+export type SeriesChartProps = Omit<ComponentProps<"div">, "children"> & {
   /** One row for each point. A value that is `null`, missing or not a number is a gap, never a 0. */
   data: Array<Record<string, string | number | null | undefined>>;
   /** The field with the name of a point, which is written under it. */
@@ -83,7 +83,6 @@ export type SeriesChartProps = {
   labels?: Partial<SeriesChartLabels>;
   /** The locale values are written in when there is no `yFormat`. */
   locale?: Intl.LocalesArgument;
-  className?: string;
 };
 
 /** A series as it is drawn: in its colour and its form, with a value or a gap for each point. */
@@ -108,6 +107,7 @@ export function SeriesChart({
   labels: ownLabels,
   locale: ownLocale,
   className,
+  ...props
 }: SeriesChartProps) {
   const labels = useLabels("chart", CHART_LABELS, ownLabels);
   const locale = useLocale(ownLocale);
@@ -134,7 +134,7 @@ export function SeriesChart({
   const press = (key: string, one: boolean) => setHidden((current) => pressSeries(current, all.map((item) => item.key), key, one));
 
   return (
-    <div className={classes("fui-chart", className)}>
+    <div {...props} className={classes("fui-chart", className)}>
       {all.length > 1 ? (
         <ChartLegend>
           {all.map((item) => (
@@ -371,21 +371,27 @@ const ValueTable = memo(function ValueTable({ caption, heading, series, titles, 
 /** How a key is drawn: a square for a bar, a rule for a line and a dashed rule for a dashed one. */
 export type SwatchPattern = "solid" | "line" | "dashed";
 
-export type SwatchProps = {
+export type SwatchProps = Omit<ComponentProps<"svg">, "children" | "color"> & {
   /** The colour of the key: a token (`var(--chart-1)`) or any CSS colour. */
   color?: string;
   pattern?: SwatchPattern;
-  className?: string;
 };
 
 /** A series' colour on its way to whatever draws the series, so that what is hidden can lose it. */
 const inked = (color: string | undefined) => (color ? ({ "--fui-series": color } as CSSProperties) : undefined);
 
 /** The key of a series, drawn as the series is. */
-export function Swatch({ color, pattern = "solid", className }: SwatchProps) {
+export function Swatch({ color, pattern = "solid", className, style, ...props }: SwatchProps) {
   const square = pattern === "solid";
   return (
-    <svg aria-hidden className={classes("fui-chart-swatch", className)} data-pattern={pattern} style={inked(color)} viewBox={square ? "0 0 10 10" : "0 0 14 10"}>
+    <svg
+      aria-hidden
+      {...props}
+      className={classes("fui-chart-swatch", className)}
+      data-pattern={pattern}
+      style={{ ...inked(color), ...style }}
+      viewBox={square ? "0 0 10 10" : "0 0 14 10"}
+    >
       <path className="fui-chart-series" d={square ? "M5 10V0" : "M0 5H14"} strokeDasharray={pattern === "dashed" ? "5 4" : undefined} strokeWidth={square ? 10 : 2} />
     </svg>
   );
