@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { declared, styleRules, uiStyles } from "./read-styles";
 
 // Everything that floats reads one set of tokens, so a host restyles its overlays by setting four custom properties instead of
-// overriding every popup class and the toaster. This file holds the list of surfaces; tests/visual/surfaces.spec.ts sets the
+// overriding every popup class. This file holds the list of surfaces; tests/visual/surfaces.spec.ts sets the
 // tokens in Chromium and reads each surface back.
 const source = (path: string) => readFileSync(new URL(`../../packages/ui/src/${path}`, import.meta.url), "utf8");
 const styles = uiStyles();
@@ -34,7 +34,7 @@ const SURFACES: Surface[] = [
   },
   {
     name: "toast",
-    selector: '.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"]',
+    selector: ".fui-toast",
     surface: "var(--fui-toast-surface, var(--fui-overlay-surface))",
     border: "var(--fui-toast-border, var(--fui-overlay-border))",
     shadow: "var(--fui-toast-shadow, var(--fui-overlay-shadow))",
@@ -88,13 +88,13 @@ test("the popups that share a class still do", () => {
     ["command.tsx", "fui-command-dialog"],
   ] as const)
     assert.ok(source(file).includes(name), `${file} draws ${name}`);
-  for (const file of ["status-popover.tsx", "calendar.tsx"]) assert.match(source(file), /<PopoverContent/, file);
+  assert.match(source("calendar.tsx"), /<PopoverContent/);
 });
 
 test("the command palette is the overlay surface on its own and lays no second one inside a dialog or a popover", () => {
   assert.equal(declared(styles, ".fui-command").background, "var(--fui-overlay-surface)");
-  assert.equal(declared(styles, ":is(.fui-dialog, .fui-popover) .fui-command").background, "transparent");
-  assert.equal(declared(styles, ".fui-dialog.fui-command-dialog")["box-shadow"], "var(--fui-dialog-shadow, var(--fui-shadow-overlay))");
+  assert.equal(declared(styles, ".fui-command:is(.fui-dialog *, .fui-popover *)").background, "transparent");
+  assert.equal(declared(styles, ".fui-dialog.fui-command-dialog")["box-shadow"], "var(--fui-dialog-shadow, var(--fui-overlay-shadow))");
 });
 
 test("a dialog's fixed footer is see-through, and takes the dialog's surface only where it sticks over the scroller", () => {

@@ -196,6 +196,14 @@ test("a loading button says its loading label, which is its name, and cannot be 
   const [still, busy] = await page.getByRole("button", { name: "Listen again" }).all();
   await expect(busy!).toHaveAttribute("aria-busy", "true");
   expect((await busy!.boundingBox())!.width).toBeCloseTo((await still!.boundingBox())!.width, 1);
+  // Words with no icon lend it theirs: the mark stands in the middle, the button does not grow and keeps its name.
+  const [save, held] = await page.getByRole("button", { name: "Save", exact: true }).all();
+  await expect(held!).toHaveAttribute("aria-busy", "true");
+  await expect(held!).toHaveCSS("-webkit-text-fill-color", "rgba(0, 0, 0, 0)");
+  const [plain, around, mark] = await Promise.all([save!, held!, held!.locator(".fui-button-spinner")].map(async (part) => (await part.boundingBox())!));
+  expect(around!.width).toBeCloseTo(plain!.width, 1);
+  expect(mark!.x + mark!.width / 2).toBeCloseTo(around!.x + around!.width / 2, 0);
+  expect(mark!.y + mark!.height / 2).toBeCloseTo(around!.y + around!.height / 2, 0);
 });
 
 // ------------------------------------------------------------ overlay tokens
@@ -227,7 +235,7 @@ test("unset, every surface that floats draws the same plate, and a dialog the hi
   expect(await surface(page.getByRole("menu"))).toEqual(overlay);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Notify" }).click();
-  const toastSurface = page.locator("[data-sonner-toast]").first();
+  const toastSurface = page.locator(".fui-toast").first();
   await expect(toastSurface).toBeVisible();
   expect(await surface(toastSurface)).toEqual(overlay);
   await page.getByRole("button", { name: "Rename parcel" }).click();
@@ -268,7 +276,7 @@ test("set on the root, the four tokens reach the real overlays through their por
   expect(await surface(page.getByRole("menu"))).toEqual(FOLLOWS);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Notify" }).click();
-  const toastSurface = page.locator("[data-sonner-toast]").first();
+  const toastSurface = page.locator(".fui-toast").first();
   await expect(toastSurface).toBeVisible();
   expect(await surface(toastSurface)).toEqual(FOLLOWS);
   // A dialog takes the surface, the edge and the filter, and keeps its larger shadow until --fui-dialog-shadow is set.

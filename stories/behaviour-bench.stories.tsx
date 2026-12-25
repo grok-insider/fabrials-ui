@@ -63,6 +63,7 @@ import {
   HoverCard as HoverCardPart,
   HoverCardContent,
   HoverCardTrigger,
+  IconButton,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -98,6 +99,7 @@ import {
   TooltipTrigger,
 } from "@fabrials/ui";
 import { ChatComposer } from "@fabrials/ai-ui";
+import { Copy, Folder, Printer, Reply, Star, Trash2 } from "lucide-react";
 import { Block, Frame, Page } from "./story-frame";
 
 // One bench per component, so a keyboard test opens only what it needs. Every name, value and date is synthetic.
@@ -283,18 +285,11 @@ export const Tooltip: Story = {
   render: () => (
     <Page description="A label on an icon key, a tooltip on a named button, and one inside a dialog." title="Tooltip">
       <TooltipProvider>
-        <Block title="On a key" description="Focusing the key shows its label, which is also its name.">
+        <Block title="On an icon" description="Focusing the key shows its label, which is also its name, and the keys that do the same.">
           <Frame width={420}>
-            <TooltipPart>
-              <TooltipTrigger
-                render={
-                  <Button aria-label="Copy the reference" size="icon" variant="outline">
-                    <span aria-hidden>⧉</span>
-                  </Button>
-                }
-              />
-              <TooltipContent>Copy the reference</TooltipContent>
-            </TooltipPart>
+            <IconButton label="Copy the reference" shortcut={["mod", "C"]} size="icon" variant="outline">
+              <Copy aria-hidden />
+            </IconButton>
           </Frame>
         </Block>
         <Block title="On a named button" description="The trigger keeps its own name; the tooltip describes it.">
@@ -526,7 +521,76 @@ function MenusPage({ dir }: { dir?: "rtl" }) {
   );
 }
 
+/** One menu that stays open, for the look of its rows: `dir` turns the page and Base UI together. */
+function MenuRowsPage({ dir }: { dir?: "rtl" }) {
+  return (
+    <Page description="Every kind of row in one menu. Keys, arrow and tick end on one line, and only a row that can be on keeps room for its tick." title="Menu rows">
+      <Block title="Open">
+        <Frame dir={dir} width={420}>
+          <div style={{ minBlockSize: "31rem" }}>
+            <DropdownMenu defaultOpen modal={false}>
+              <DropdownMenuTrigger render={<Button variant="outline">Message</Button>} />
+              <DropdownMenuContent align="start" dir={dir} style={{ inlineSize: "18rem" }}>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Message</DropdownMenuLabel>
+                  <DropdownMenuItem>
+                    <Reply aria-hidden />
+                    Reply
+                    <DropdownMenuShortcut>⌘R</DropdownMenuShortcut>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem render={<a href="#print" />}>
+                    <Printer aria-hidden />
+                    Open to print, a link
+                    <DropdownMenuShortcut>Ctrl P</DropdownMenuShortcut>
+                  </DropdownMenuItem>
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                      <Folder aria-hidden />
+                      Move to
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                      <DropdownMenuItem>Archive</DropdownMenuItem>
+                      <DropdownMenuItem>Receipts</DropdownMenuItem>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Show</DropdownMenuLabel>
+                  <DropdownMenuCheckboxItem defaultChecked>Preview</DropdownMenuCheckboxItem>
+                  <DropdownMenuCheckboxItem>
+                    Unread only
+                    <DropdownMenuShortcut>U</DropdownMenuShortcut>
+                  </DropdownMenuCheckboxItem>
+                  <DropdownMenuRadioGroup defaultValue="compact">
+                    <DropdownMenuRadioItem value="compact">Compact</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="comfortable">Comfortable</DropdownMenuRadioItem>
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem disabled>
+                  <Star aria-hidden />
+                  Restore the version of last Thursday morning
+                </DropdownMenuItem>
+                <DropdownMenuItem variant="destructive">
+                  <Trash2 aria-hidden />
+                  Delete
+                  <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </Frame>
+      </Block>
+    </Page>
+  );
+}
+
 export const Menus: Story = { name: "Menus", render: () => <MenusPage /> };
+
+export const MenuRows: Story = { name: "Menu rows", render: () => <MenuRowsPage /> };
+
+export const MenuRowsRtl: Story = { name: "Menu rows, right to left", render: () => <MenuRowsPage dir="rtl" /> };
 
 export const MenusRtl: Story = { name: "Menus, right to left", render: () => <MenusPage dir="rtl" /> };
 

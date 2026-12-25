@@ -1,134 +1,79 @@
 "use client";
-// Origin: shadcn/ui (Base UI Popover), copied 2026-09-22. Restyled with fui- classes in 0.4 so it renders without Tailwind.
+// Origin: shadcn/ui (Base UI Popover), MIT.
 
-import * as React from "react";
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { X } from "lucide-react";
+import type { ComponentProps } from "react";
+import { Popover as BasePopover } from "@base-ui/react/popover";
+import { XIcon } from "lucide-react";
 import { Button } from "./button";
-import { classes as cn } from "./shared";
+import { useCloseLabel } from "./dialog-parts";
+import { OutOfField } from "./field-context";
+import { classes, type StyledProps } from "./shared";
 
-function Popover({ ...props }: PopoverPrimitive.Root.Props) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
+export const Popover = BasePopover.Root;
+
+export function PopoverTrigger(props: BasePopover.Trigger.Props) {
+  return <BasePopover.Trigger data-slot="popover-trigger" {...props} />;
 }
 
-function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
-}
-
-function PopoverContent({
+export function PopoverContent({
   className,
+  children,
   align = "center",
   alignOffset = 0,
   side = "bottom",
   sideOffset = 6,
   keepMounted,
   ...props
-}: Omit<PopoverPrimitive.Popup.Props, "className"> & { className?: string } &
-  Pick<
-    PopoverPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
-  > & {
-    /** Keep the popover in the DOM, hidden, while it is closed: what was typed in it is still there when it opens again. */
+}: StyledProps<BasePopover.Popup.Props> &
+  Pick<BasePopover.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset"> & {
+    /** Keep it in the page, hidden, while it is closed: what was typed in it is still there when it opens again. */
     keepMounted?: boolean;
   }) {
   return (
-    <PopoverPrimitive.Portal keepMounted={keepMounted}>
-      <PopoverPrimitive.Positioner
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        className="fui-positioner"
-      >
-        <PopoverPrimitive.Popup
-          data-slot="popover-content"
-          className={cn("fui-popover", className)}
-          {...props}
-        />
-      </PopoverPrimitive.Positioner>
-    </PopoverPrimitive.Portal>
+    <BasePopover.Portal keepMounted={keepMounted}>
+      <BasePopover.Positioner align={align} alignOffset={alignOffset} side={side} sideOffset={sideOffset} className="fui-positioner">
+        <BasePopover.Popup data-slot="popover-content" className={classes("fui-popover", className)} {...props}>
+          <OutOfField>{children}</OutOfField>
+        </BasePopover.Popup>
+      </BasePopover.Positioner>
+    </BasePopover.Portal>
   );
 }
 
-function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="popover-header"
-      className={cn("fui-popover-header", className)}
-      {...props}
-    />
-  );
+export function PopoverHeader({ className, ...props }: ComponentProps<"div">) {
+  return <div data-slot="popover-header" className={classes("fui-popover-header", className)} {...props} />;
 }
 
-function PopoverTitle({
-  className,
-  ...props
-}: Omit<PopoverPrimitive.Title.Props, "className"> & { className?: string }) {
-  return (
-    <PopoverPrimitive.Title
-      data-slot="popover-title"
-      className={cn("fui-popover-title", className)}
-      {...props}
-    />
-  );
+export function PopoverTitle({ className, ...props }: StyledProps<BasePopover.Title.Props>) {
+  return <BasePopover.Title data-slot="popover-title" className={classes("fui-popover-title", className)} {...props} />;
 }
 
-function PopoverDescription({
-  className,
-  ...props
-}: Omit<PopoverPrimitive.Description.Props, "className"> & {
-  className?: string;
-}) {
-  return (
-    <PopoverPrimitive.Description
-      data-slot="popover-description"
-      className={cn("fui-description", className)}
-      {...props}
-    />
-  );
+export function PopoverDescription({ className, ...props }: StyledProps<BasePopover.Description.Props>) {
+  return <BasePopover.Description data-slot="popover-description" className={classes("fui-description", className)} {...props} />;
 }
 
 /**
- * Closes the popover and hands focus back to its trigger. With no `render` it is the corner key a dialog has: a ghost X named
- * by `label`, which stays in the corner while the popover scrolls. Put it last, so focus lands on the content first. With
- * `render` it is your own element (a "Done" button in a footer) with only the closing behaviour.
+ * Closes the popover and gives the focus back to its trigger. It is the X of a dialog, named by `label`, and stays in the corner
+ * while the popover scrolls. Put it last, so the focus lands on the content first. With `render` it is an element of yours, such
+ * as a "Done" button in a footer.
  */
-function PopoverClose({
-  className,
-  label = "Close",
-  render,
-  children,
-  ...props
-}: Omit<PopoverPrimitive.Close.Props, "className"> & {
-  className?: string;
-  /** The key's name. */
-  label?: string;
-}) {
+export function PopoverClose({ className, label, render, children, ...props }: StyledProps<BasePopover.Close.Props> & { label?: string }) {
+  const name = useCloseLabel(label);
   if (render) {
     return (
-      <PopoverPrimitive.Close data-slot="popover-close" className={className} render={render} {...props}>
+      <BasePopover.Close data-slot="popover-close" className={className} render={render} {...props}>
         {children}
-      </PopoverPrimitive.Close>
+      </BasePopover.Close>
     );
   }
   return (
-    <PopoverPrimitive.Close
+    <BasePopover.Close
       data-slot="popover-close"
-      aria-label={label}
+      aria-label={name}
       {...props}
-      render={<Button variant="ghost" size="icon-sm" className={cn("fui-popover-close", className)} />}
+      render={<Button variant="ghost" size="icon-sm" className={classes("fui-popover-close", className)} />}
     >
-      {children ?? <X aria-hidden size={16} />}
-    </PopoverPrimitive.Close>
+      {children ?? <XIcon aria-hidden />}
+    </BasePopover.Close>
   );
 }
-
-export {
-  Popover,
-  PopoverClose,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-};

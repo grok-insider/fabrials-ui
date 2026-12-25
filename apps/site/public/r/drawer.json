@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drawer",
+  "type": "registry:ui",
+  "title": "Drawer",
+  "description": "shadcn's drawer, backed by @fabrials/ui. A sheet from the bottom edge of a phone that a finger pulls down.",
+  "author": "Fabrials <admin@grokinsider.net>",
+  "dependencies": [
+    "@fabrials/ui@^0.13.0"
+  ],
+  "registryDependencies": [
+    "https://ui.fabrials.com/r/styles.json"
+  ],
+  "files": [
+    {
+      "path": "registry/shims/drawer.tsx",
+      "type": "registry:ui",
+      "content": "export { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerPortal, DrawerSwipeHandle, DrawerTitle, DrawerTrigger } from \"@fabrials/ui\";\n\n// Fabrials UI shim for shadcn's drawer: https://ui.fabrials.com/docs/shims\n// The names match shadcn; the control is @fabrials/ui's. Import from\n// \"@fabrials/ui\" directly in new code.\n"
+    }
+  ],
+  "meta": {
+    "source": "shim",
+    "license": "MIT",
+    "category": "Shims",
+    "shadcn": "drawer"
+  }
+}

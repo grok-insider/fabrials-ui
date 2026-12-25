@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+  ariaKeyshortcuts,
   Alert,
-  AlertAction,
   AlertDescription,
   AlertTitle,
   Badge,
@@ -25,6 +25,7 @@ import {
   type ConfirmFunction,
 } from "../../packages/ui/src/index";
 import { keyShortcutsValue } from "../../packages/ui/src/shortcut";
+import { ShortcutKeys } from "../../packages/ui/src/shortcut-keys";
 import * as ui from "../../packages/ui/src/index";
 import { isApplePlatform } from "../../packages/ui/src/use-modifier-key";
 import { declared, styleRules, uiStyles } from "./read-styles";
@@ -101,10 +102,12 @@ test("useConfirm without a provider is window.confirm, and answers false where t
     assert.equal(await first({ title: "Delete draft?", description: "It cannot be undone." }), true);
     assert.equal(await first({ title: <b>Rich</b>, fallbackText: "Plain words" }), true);
     assert.equal(await first({ title: <b>Rich</b> }), true);
+    // It has no dialog to say a failure in, so the promise says it.
+    await assert.rejects(first({ title: <b>Rich</b>, onConfirm: async () => ({ ok: false, error: "The link was already revoked." }) }), /already revoked/);
   } finally {
     delete target.window;
   }
-  assert.deepEqual(seen, ["Delete draft?\n\nIt cannot be undone.", "Plain words", "Are you sure?"]);
+  assert.deepEqual(seen, ["Delete draft?\n\nIt cannot be undone.", "Plain words", "Continue?", "Continue?"]);
 });
 
 test("relative time in deterministic mode prints the same text and title on any machine", () => {
@@ -168,25 +171,74 @@ test("kbd: mod prints the server default and a sequence puts a translatable word
   assert.equal((translated.match(/luego/g) ?? []).length, 2);
 });
 
-test("alert inline wraps its children in a body that answers to the alert's own width", () => {
-  const stacked = renderToStaticMarkup(<Alert><AlertTitle>Saved</AlertTitle></Alert>);
-  assert.doesNotMatch(stacked, /fui-alert-body|data-layout/);
-  const inline = renderToStaticMarkup(
-    <Alert layout="inline" variant="warning">
-      <AlertTitle>Offline</AlertTitle>
-      <AlertDescription>Changes wait for the connection.</AlertDescription>
-      <AlertAction>Retry</AlertAction>
+test("a notice: the tone is its glyph and how it is announced, and the names it had before still work", () => {
+  const plain = renderToStaticMarkup(
+    <Alert>
+      <AlertTitle>Title</AlertTitle>
+      <AlertDescription>Body</AlertDescription>
     </Alert>,
   );
+  assert.equal(
+    plain,
+    '<div role="status" data-slot="alert" data-variant="default" class="fui-alert"><div class="fui-alert-body"><div class="fui-alert-title">Title</div><div class="fui-description fui-alert-description">Body</div></div></div>',
+  );
+  const tones = [
+    ["neutral", "default", "status"],
+    ["info", "info", "status"],
+    ["success", "success", "status"],
+    ["warning", "warning", "status"],
+    ["danger", "destructive", "alert"],
+  ] as const;
+  const glyphs = tones.map(([tone, variant, role]) => {
+    const html = renderToStaticMarkup(<Alert tone={tone}>Body</Alert>);
+    assert.ok(html.startsWith(`<div role="${role}" data-slot="alert" data-variant="${variant}" data-tone="${tone}" class="fui-alert">`), html);
+    // With the old name there is no data-tone: what a host writes there is its own.
+    assert.equal(renderToStaticMarkup(<Alert variant={variant}>Body</Alert>), html.replace(` data-tone="${tone}"`, ""));
+    return /<svg.*<\/svg>(?=Body)/.exec(html)?.[0];
+  });
+  assert.equal(glyphs[0], undefined);
+  assert.equal(new Set(glyphs).size, tones.length, "each tone has a glyph of its own");
+  assert.match(renderToStaticMarkup(<Alert tone="info" variant="destructive">Body</Alert>), /role="status".*data-variant="info"/);
+  assert.match(renderToStaticMarkup(<Alert role="status" tone="danger">Body</Alert>), /role="status"/);
+});
+
+test("a notice is neutral: one plate for every tone, and an ink that only its glyph wears", () => {
+  const setting = (property: string, value?: string) =>
+    styleRules(styles).flatMap((rule) => (rule.declarations.some(([name, set]) => name === property && (value ?? set) === set) ? rule.selectors : []));
+  assert.deepEqual(setting("background").filter((selector) => /\.fui-alert(?![\w-])/.test(selector)), [".fui-alert"]);
+  assert.equal(declared(styles, ".fui-alert").background, "var(--fui-fill)");
+  assert.deepEqual(setting("color", "var(--fui-notice-ink)"), [".fui-alert-body > svg", ".fui-toast-glyph > svg"]);
+  for (const [variant, type, ink] of [["info", "info", "info"], ["success", "success", "success"], ["warning", "warning", "warning"], ["destructive", "error", "danger"]]) {
+    for (const notice of [`.fui-alert[data-variant="${variant}"]`, `.fui-toast[data-type="${type}"]`]) {
+      assert.deepEqual(declared(styles, notice), { "--fui-notice-ink": `var(--fui-${ink}-ink)` }, notice);
+    }
+  }
+  const toned = styleRules(styles).flatMap(({ selectors }) => selectors).filter((selector) => /\.fui-(alert|toast)\[data-(variant|type)/.test(selector));
+  assert.equal(toned.length, 8, `nothing else of a notice changes with its tone: ${toned.join(", ")}`);
+  // An icon of the host's takes the place of the tone's.
+  assert.equal(declared(styles, ".fui-alert-body > .fui-tone-glyph:has(~ svg)").display, "none");
+});
+
+test("a notice asks again with its own key, in the words of the host", () => {
+  const html = renderToStaticMarkup(<Alert onRetry={() => undefined} tone="warning">Body</Alert>);
+  assert.match(html, /Body<div class="fui-actions fui-alert-action"><button[^>]* data-variant="outline" data-size="sm" class="fui-button">Try again<\/button><\/div><\/div><\/div>$/);
+  assert.match(renderToStaticMarkup(<Alert labels={{ retry: "Intentar de nuevo" }} onRetry={() => undefined}>Body</Alert>), />Intentar de nuevo</);
+  assert.match(renderToStaticMarkup(<Alert labels={{ retrying: "Intentando" }} onRetry={() => undefined} retrying>Body</Alert>), /aria-busy="true"[^>]*>.*Intentando<\/button>/);
+  // Asking again cannot help with everything, and then there is nothing to press.
+  assert.doesNotMatch(renderToStaticMarkup(<Alert tone="danger">Body</Alert>), /fui-alert-action/);
+});
+
+test("an inline notice answers to its own width, and one that arrives late stops clear of the bars", () => {
+  const inline = renderToStaticMarkup(<Alert layout="inline">Body</Alert>);
   assert.match(inline, /data-layout="inline"/);
-  assert.match(inline, /<div class="fui-alert-body"><div class="fui-alert-title">Offline<\/div>/);
-  assert.match(inline, /role="status"/);
-  const alert = declared(styles, '.fui-alert[data-layout="inline"]');
-  assert.equal(alert.container, "fui-alert / inline-size");
-  assert.equal(alert["inline-size"], "100%");
-  const wide = "@container fui-alert (min-width: 48rem)";
-  assert.equal(declared(styles, ".fui-alert-body", wide).display, "flex");
-  assert.equal(declared(styles, ".fui-alert-body > .fui-alert-action", wide)["margin-inline-start"], "auto");
+  assert.doesNotMatch(renderToStaticMarkup(<Alert layout="stacked">Body</Alert>), /data-layout/);
+  assert.equal(declared(styles, '.fui-alert[data-layout="inline"]').container, "fui-alert / inline-size");
+  // A container answers with the room inside its padding: 46rem and 1rem at each end are the 48rem the documents say.
+  assert.equal(declared(styles, ".fui-alert").padding, "var(--fui-space-3) var(--fui-space-4)");
+  assert.equal(declared(styles, ".fui-alert-body", "@container fui-alert (min-width: 46rem)").display, "flex");
+  const late = declared(styles, ".fui-alert[data-reveal]");
+  assert.equal(late["scroll-margin-block-start"], "calc(var(--fui-header-height, 0px) + var(--fui-space-3))");
+  assert.equal(late["scroll-margin-block-end"], "calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-3))");
 });
 
 test("badge: data colour hooks, truncation and a hollow dot", () => {
@@ -206,7 +258,7 @@ test("badge: data colour hooks, truncation and a hollow dot", () => {
   assert.doesNotMatch(renderToStaticMarkup(<Badge>Untouched</Badge>), /title=/);
 });
 
-test("badge 0.11: sizes, a count shape for a number on its own, a live dot, and a tag that is a link or a button", () => {
+test("a badge: sizes, a count shape for a number on its own, a live dot, and a tag that is a link or a button", () => {
   assert.match(renderToStaticMarkup(<Badge size="sm">Team</Badge>), /data-size="sm"/);
   assert.match(renderToStaticMarkup(<Badge size="lg">Beta</Badge>), /data-size="lg"/);
   assert.doesNotMatch(renderToStaticMarkup(<Badge size="default">Team</Badge>), /data-size/);
@@ -318,6 +370,16 @@ test("a shortcut can be a sequence: no aria-keyshortcuts (it cannot express step
   assert.equal(keyShortcutsValue({ keys: ["Ctrl", "K"] }), "Control+K");
   assert.equal(keyShortcutsValue(["Ctrl", "K"]), "Control+K");
   assert.equal(keyShortcutsValue([]), undefined);
+  // The main modifier is both chords, and a cap, a hotkey and a launcher say one key with one word.
+  assert.equal(keyShortcutsValue(["mod", "⇧", "p"]), "Control+Shift+P Meta+Shift+P");
+  assert.equal(keyShortcutsValue(["mod", "⇧", "p"]), ariaKeyshortcuts("mod+shift+p"));
+  // The caps, in a tooltip as in a launcher: "mod" is the key of this device, and a sequence says its order.
+  assert.equal(
+    renderToStaticMarkup(<ShortcutKeys shortcut={["mod", "K"]} />),
+    '<kbd class="fui-kbd-group"><kbd class="fui-kbd">Ctrl</kbd><kbd class="fui-kbd">K</kbd></kbd>',
+  );
+  assert.match(renderToStaticMarkup(<ShortcutKeys shortcut={{ keys: ["g", "i"], sequence: true }} />), /g<\/kbd><span class="fui-kbd-separator">then<\/span><kbd/);
+  for (const none of [undefined, []]) assert.equal(renderToStaticMarkup(<ShortcutKeys shortcut={none} />), "");
   const together = renderToStaticMarkup(<IconButton label="Search" tooltip={false} shortcut={["Ctrl", "K"]}><svg /></IconButton>);
   assert.match(together, /aria-keyshortcuts="Control\+K"/);
   const sequence = renderToStaticMarkup(<IconButton label="Go to inbox" tooltip={false} shortcut={{ keys: ["g", "i"], sequence: true }}><svg /></IconButton>);
@@ -335,16 +397,6 @@ test("the modifier key is the Apple one for every string an Apple browser report
   // The helper is for the hook and its test: a new public export would need a story and a visual reference.
   assert.equal("isApplePlatform" in ui, false);
   assert.equal(typeof ui.useModifierKey, "function");
-});
-
-test("a toast's cancel button outranks Sonner's own dark rule, which would paint it a 30 % white fill and sink its contrast", () => {
-  // Sonner injects its sheet after ours; its dark rule is `[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast][data-styled=true] [data-cancel]`
-  // (five attributes). Ours had five too and lost by coming first: it needs the sixth, `[data-sonner-theme]`, which the Toaster always sets.
-  const cancel = declared(styles, '.fui-toaster[data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-cancel]');
-  assert.equal(cancel.background, "transparent");
-  assert.equal(cancel.color, "var(--foreground)");
-  const bare = styleRules(styles).flatMap(({ selectors }) => selectors).filter((selector) => selector.includes("[data-cancel]") && !selector.includes("[data-sonner-theme]"));
-  assert.deepEqual(bare, [], "every rule on the cancel button carries the theme attribute");
 });
 
 test("the transparent block borders of a touch navigation row are Canvas in forced colors, not a line above and below every row", () => {

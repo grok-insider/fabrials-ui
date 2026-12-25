@@ -1,12 +1,63 @@
-/* Popover, Tooltip, HoverCard and StatusPopover. */
+/* Popover, Tooltip and HoverCard, and how everything that comes over the page arrives and leaves. */
 @layer components {
+  /* It fades and comes 4 px from the side it belongs to, and leaves faster than it came. A tooltip, passed over more often than
+     anything, takes the short length both ways, and so does a veil. What a key opened is there at once, as is the tooltip after the
+     first one of a toolbar: Base UI marks both data-instant. Under reduced motion the fade is all there is, in the same lengths. */
+  .fui-menu,
+  .fui-popover,
+  .fui-tooltip,
+  .fui-dialog,
+  .fui-backdrop {
+    transition: opacity var(--fui-duration-fade) var(--fui-ease-out);
+  }
+  .fui-tooltip,
+  .fui-backdrop,
+  .fui-menu[data-ending-style],
+  .fui-popover[data-ending-style],
+  .fui-dialog[data-ending-style] {
+    transition-duration: var(--fui-duration-fade-exit);
+  }
+  .fui-menu[data-instant],
+  .fui-popover[data-instant],
+  .fui-tooltip[data-instant] {
+    transition-duration: 0ms;
+  }
+  .fui-menu:is([data-starting-style], [data-ending-style]),
+  .fui-popover:is([data-starting-style], [data-ending-style]),
+  .fui-tooltip:is([data-starting-style], [data-ending-style]),
+  .fui-dialog:is([data-starting-style], [data-ending-style]),
+  .fui-backdrop:is([data-starting-style], [data-ending-style]),
+  .fui-nav-menu-popup:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-menu,
+    .fui-popover,
+    .fui-tooltip,
+    .fui-dialog {
+      transition-property: opacity, transform, translate;
+    }
+    .fui-menu:is([data-starting-style], [data-ending-style]),
+    .fui-popover:is([data-starting-style], [data-ending-style]),
+    .fui-tooltip:is([data-starting-style], [data-ending-style]) {
+      translate: var(--fui-overlay-from, none);
+    }
+    .fui-positioner[data-side="bottom"] {
+      --fui-overlay-from: 0 -4px;
+    }
+    .fui-positioner[data-side="top"] {
+      --fui-overlay-from: 0 4px;
+    }
+    .fui-positioner:is([data-side="right"], [data-side="inline-end"]:dir(ltr), [data-side="inline-start"]:dir(rtl)) {
+      --fui-overlay-from: -4px 0;
+    }
+    .fui-positioner:is([data-side="left"], [data-side="inline-start"]:dir(ltr), [data-side="inline-end"]:dir(rtl)) {
+      --fui-overlay-from: 4px 0;
+    }
+  }
   .fui-positioner {
     z-index: var(--fui-z-popover);
     outline: none;
-  }
-  .fui-positioner[hidden],
-  .fui-popover[hidden] {
-    display: none !important;
   }
   .fui-positioner:has(> .fui-truncated-text-tooltip) {
     pointer-events: none;
@@ -24,10 +75,6 @@
     box-shadow: var(--fui-overlay-shadow);
     backdrop-filter: var(--fui-overlay-filter);
     outline: none;
-    transform-origin: var(--transform-origin);
-    transition:
-      opacity var(--fui-duration) var(--fui-ease),
-      transform var(--fui-duration) var(--fui-ease);
     /* Never taller than the room its positioner measured (Base UI's --available-height); the rest scrolls inside. With
        no positioner the variable is missing and there is no limit. */
     max-block-size: var(--available-height);
@@ -42,14 +89,6 @@
     margin: 0;
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-semibold);
-  }
-  .fui-popover.fui-status-popover-content {
-    width: min(20rem, calc(100vw - 2rem));
-  }
-  .fui-popover {
-    transition-duration: var(--fui-duration);
-    transition-timing-function: var(--fui-ease-out);
-    transition-property: opacity, transform, translate;
   }
   .fui-popover.fui-date-picker-popover {
     width: auto;
@@ -82,16 +121,20 @@
   .fui-popover:has(> .fui-popover-close) > .fui-popover-header {
     padding-inline-end: calc(var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2));
   }
-  /* Flat keys inside a tooltip take the tooltip's own ink. */
+  /* The keys of a tooltip are words at the end of its line, a step back in its own ink: no cap, and no taller plate. */
   .fui-tooltip .fui-icon-button-keys {
-    margin-inline-start: var(--fui-space-2);
-    vertical-align: middle;
+    align-items: baseline;
+    margin-inline-start: var(--fui-space-3);
+    color: color-mix(in oklab, var(--fui-tooltip-foreground) 72%, var(--fui-tooltip));
+    font: inherit;
   }
   .fui-tooltip .fui-kbd {
-    border-color: color-mix(in oklab, var(--fui-tooltip-foreground) 35%, transparent);
-    background: transparent;
-    box-shadow: none;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    background: none;
     color: inherit;
+    font: inherit;
   }
   .fui-tooltip .fui-kbd-separator {
     color: inherit;
@@ -108,33 +151,8 @@
     box-shadow: var(--fui-shadow-md);
     font-size: var(--fui-text-xs);
     line-height: var(--fui-leading-xs);
-    transform-origin: var(--transform-origin);
-    transition-property: opacity, transform, translate;
-    transition-duration: var(--fui-duration-fast);
-    transition-timing-function: var(--fui-ease-out);
   }
   .fui-hover-card {
     width: 16rem;
-  }
-  .fui-status-popover {
-    display: inline-flex;
-    flex: none;
-    color: var(--muted-foreground);
-  }
-  .fui-status-popover[data-attention="danger"] {
-    color: var(--fui-danger-ink);
-  }
-  .fui-status-popover[data-attention="warning"] {
-    color: var(--fui-warning-ink);
-  }
-  .fui-status-popover-trigger {
-    color: inherit;
-  }
-  .fui-status-popover-trigger[data-size="lg"] {
-    padding-inline: var(--fui-space-3);
-  }
-  .fui-status-popover[data-compact] .fui-status-popover-trigger[data-size="lg"] {
-    min-inline-size: var(--fui-control-height-lg);
-    padding-inline: 0;
   }
 }

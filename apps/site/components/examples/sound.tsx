@@ -192,7 +192,7 @@ const typeInstead = <Button variant="link">Type instead</Button>;
 
 // The stream is an oscillator, so the page records a tone and never asks for a microphone.
 function SpokenAnswer() {
-  const recorder = useRecorder({ getStream: fakeMicrophone, maxDurationMs: 20_000 });
+  const recorder = useRecorder({ getStream: fakeMicrophone, maxDurationMs: 40_000 });
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState<Blob | null>(null);
   const [typing, setTyping] = useState(false);
@@ -252,7 +252,7 @@ function SlowTake() {
   const [recorder] = useState(() => stillRecorder("recorded"));
   return (
     <div style={{ inlineSize: "100%", maxInlineSize: "28rem" }}>
-      <RecorderPanel onSubmit={() => {}} pending recorder={recorder} slowAfterMs={2_000} submitLabel="Transcribe" />
+      <RecorderPanel fallback={typeInstead} onSubmit={() => {}} pending recorder={recorder} slowAfterMs={2_000} submitLabel="Transcribe" />
     </div>
   );
 }
@@ -278,8 +278,11 @@ export function SpokenAnswer({
       pending={pending}
       onSubmit={async (audio) => {
         setPending(true);
-        await transcribe(audio);
-        setPending(false);
+        try {
+          await transcribe(audio);
+        } finally {
+          setPending(false);
+        }
       }}
       fallback={
         <Button variant="link" onClick={typeInstead}>
@@ -315,6 +318,7 @@ export function SpokenAnswer({
   slowAfterMs={8000}
   onSubmit={send}
   submitLabel="Transcribe"
+  fallback={<Button variant="link">Type instead</Button>}
 />`,
       render: () => <SlowTake />,
       align: "start",

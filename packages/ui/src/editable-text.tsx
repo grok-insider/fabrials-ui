@@ -3,7 +3,7 @@
 import { useContext, useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type SyntheticEvent } from "react";
 import { Pencil } from "lucide-react";
 import { commitDecision } from "./editable-text-logic";
-import { FieldContext } from "./field-context";
+import { FieldContext, useAroundOff } from "./field-context";
 import { IconButton } from "./icon-button";
 import { Input } from "./input";
 import { useLabels } from "./labels";
@@ -89,7 +89,7 @@ export function EditableText({
   const goBack = useRef(false);
   const text = pendingValue ?? value;
   const around = useContext(FieldContext);
-  const off = around?.disabled;
+  const off = useAroundOff();
   // With no pencil beside it the text is the keyboard's way in: a button that says what it does. Otherwise it is only text.
   const textIsKey = startOn !== "none" && !showTrigger && !off;
 

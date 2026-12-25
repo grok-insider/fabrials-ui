@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SuggestionCard, SuggestionGrid } from "../../packages/ui/src/index";
+import * as ui from "../../packages/ui/src/index";
+import { Command, CommandSeparator, SuggestionCard, SuggestionGrid } from "../../packages/ui/src/index";
 import {
   DESCRIPTION_LIMIT,
   controlName,
@@ -12,15 +13,10 @@ import {
   panelOf,
   repeatsName,
 } from "../../packages/ui/src/description";
-import { uiStyles } from "./read-styles";
+import { declared, uiStyles } from "./read-styles";
 
 const source = (file: string) => readFileSync(new URL(`../../packages/ui/src/${file}`, import.meta.url), "utf8");
 const styles = uiStyles();
-const rule = (selector: string) => {
-  const at = styles.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return styles.slice(at, styles.indexOf("}", at) + 1);
-};
 
 // What a panel says beside a control, and whether saying it again helps or repeats the control's own name. The visual suite
 // reads the wiring in a browser (tests/visual/behaviour-012.spec.ts); here the words are read without one.
@@ -37,19 +33,18 @@ test("a panel's words are its text, with icons, keys and hidden parts left out",
     interactive: false,
   });
   // Whitespace is one space, and there is nothing to describe when there is nothing to read.
-  assert.equal(panelOf(["  Fetch ", " headers  only "])?.text, "Fetch headers only");
-  assert.equal(panelOf(<svg aria-hidden />), undefined);
-  assert.equal(panelOf([]), undefined);
+  assert.equal(panelOf(["  Fetch ", " headers  only "]).text, "Fetch headers only");
+  for (const nothing of [<svg aria-hidden key="icon" />, [], undefined]) assert.deepEqual(panelOf(nothing), { text: "", interactive: false });
 });
 
 test("a panel with something to operate in it is a place, not a description", () => {
-  assert.equal(panelOf(<a href="#open">Open the article</a>)?.interactive, true);
-  assert.equal(panelOf(<button type="button">Run</button>)?.interactive, true);
-  assert.equal(panelOf(<span onClick={() => undefined}>Run</span>)?.interactive, true);
-  assert.equal(panelOf(<div><a href="#x">A link</a></div>)?.interactive, true);
+  assert.equal(panelOf(<a href="#open">Open the article</a>).interactive, true);
+  assert.equal(panelOf(<button type="button">Run</button>).interactive, true);
+  assert.equal(panelOf(<span onClick={() => undefined}>Run</span>).interactive, true);
+  assert.equal(panelOf(<div><a href="#x">A link</a></div>).interactive, true);
   // A wrapper written elsewhere cannot be seen into: what it renders is not guessed at.
   const Wrapper = ({ children }: { children?: ReactNode }) => <span>{children}</span>;
-  assert.equal(panelOf(<Wrapper>Hidden words</Wrapper>), undefined);
+  assert.deepEqual(panelOf(<Wrapper>Hidden words</Wrapper>), { text: "", interactive: false });
 });
 
 test("a control's name is its aria-label, else the words it shows", () => {
@@ -64,62 +59,35 @@ test("a control's name is its aria-label, else the words it shows", () => {
 });
 
 test("a panel that only tells the control's name again is not a description", () => {
-  const copy = panelOf(<>Copy the reference</>)!;
+  const copy = panelOf(<>Copy the reference</>);
   assert.equal(repeatsName("Copy the reference", copy), true);
   // Punctuation and case do not make two names different.
-  const preview = panelOf(<>Message 3 of 6 the plan</>)!;
-  assert.equal(repeatsName("Jump to message 3 of 6: the plan", preview), true);
-  assert.equal(repeatsName("Copy the reference", panelOf(<>Fetch new headers only</>)!), false);
+  assert.equal(repeatsName("Jump to message 3 of 6: the plan", panelOf(<>Message 3 of 6 the plan</>)), true);
+  assert.equal(repeatsName("Copy the reference", panelOf(<>Fetch new headers only</>)), false);
   assert.equal(repeatsName(undefined, copy), false);
-  assert.equal(repeatsName("Copy", panelOf(<> </>) ?? { text: "", interactive: false }), false);
+  assert.equal(repeatsName("Copy", panelOf(<> </>)), false);
 });
 
-test("a tooltip describes its trigger unless it repeats it, and when the words cannot be read it stays silent", () => {
-  const same = panelOf(<>Copy the reference</>)!;
-  assert.equal(describesControl("Copy the reference", same), false);
-  assert.equal(describesControl("Sync now", panelOf(<>Fetch new headers only</>)!), true);
-  assert.equal(describesControl("Sync now", undefined), false);
-  // A product may decide either way.
-  assert.equal(describesControl("Copy the reference", same, true), true);
-  assert.equal(describesControl("Sync now", panelOf(<>Fetch new headers only</>)!, false), false);
+test("a tooltip describes its trigger unless it repeats it, and one drawn by another component does", () => {
+  assert.equal(describesControl("Copy the reference", panelOf(<>Copy the reference</>)), false);
+  assert.equal(describesControl("Sync now", panelOf(<>Fetch new headers only</>)), true);
+  const Wrapper = () => <>Fetch new headers only</>;
+  assert.equal(describesControl("Sync now", panelOf(<Wrapper />)), true);
 });
 
-test("a preview card describes its trigger only while it is short text nothing can be done with", () => {
-  const text = panelOf(<>Nine fixes, one new panel. Thursday.</>)!;
-  assert.equal(describesPreview("Release notes 2.4", text), true);
-  assert.equal(describesPreview("Release notes 2.4", panelOf(<a href="#open">Open the article</a>)!), false);
-  assert.equal(describesPreview("Release notes 2.4", panelOf(<>{"x".repeat(DESCRIPTION_LIMIT + 1)}</>)!), false);
-  assert.equal(describesPreview("Release notes 2.4", panelOf(<>{"x".repeat(DESCRIPTION_LIMIT)}</>)!), true);
-  assert.equal(describesPreview("Release notes 2.4", undefined), false);
-  assert.equal(describesPreview("Release notes 2.4", text, false), false);
-  assert.equal(describesPreview("Release notes 2.4", text, true), true);
+test("a preview describes its trigger only while it is short text nothing can be done with", () => {
+  const says = (panel: ReactNode) => describesPreview("Release notes 2.4", panelOf(panel));
+  assert.equal(says("Nine fixes, one new panel. Thursday."), true);
+  assert.equal(says(<a href="#open">Open the article</a>), false);
+  assert.equal(says("x".repeat(DESCRIPTION_LIMIT)), true);
+  assert.equal(says("x".repeat(DESCRIPTION_LIMIT + 1)), false);
+  assert.equal(says(<svg aria-hidden />), false);
+  assert.equal(says("Release notes"), false);
 });
 
-test("the tooltip is a role=tooltip with an id, and the trigger is described by it while it is open", () => {
-  const tooltip = source("tooltip.tsx");
-  assert.match(tooltip, /role="tooltip"/);
-  assert.match(tooltip, /id=\{pair\?\.id\}/);
-  assert.match(tooltip, /aria-describedby=\{describedBy\}/);
-  assert.match(tooltip, /describesControl\(controlName\(rendered, props as Record<string, unknown>\), pair\.panel, pair\.describe\)/);
-  // The id is made of letters, digits, `-` and `_` only, so `#<id>` is a selector a test (or a product) can use.
-  assert.match(tooltip, /`fui-tooltip-\$\{reactId\.replace\(\/\[\^A-Za-z0-9_-\]\/g, ""\)\}`/);
-});
-
-test("the hover card is described by its own panel id, and the panel is not a dialog", () => {
-  const card = source("hover-card.tsx");
-  assert.match(card, /describesPreview\(controlName\(rendered, props as Record<string, unknown>\), pair\.panel, pair\.describe\)/);
-  assert.match(card, /id=\{pair\?\.id\}/);
-  assert.doesNotMatch(card, /role="dialog"/);
-});
-
-test("a submenu opens at the inline end in either direction, and its chevron turns with it", () => {
-  for (const file of ["menu.tsx", "context-menu.tsx"]) {
-    assert.match(source(file), /side="inline-end"/, `${file} asks for the inline end`);
-    assert.doesNotMatch(source(file), /side="right"/, `${file} keeps no physical side`);
-    assert.match(source(file), /data-direction=\{useDirection\(\) === "rtl" \? "rtl" : undefined\}/);
-  }
-  const mirror = rule(".fui-menu-submenu-icon[data-direction=\"rtl\"],");
-  assert.match(mirror, /transform: scaleX\(-1\);/);
+test("what is inside a context menu is what is inside a dropdown menu", () => {
+  for (const part of ["CheckboxItem", "Group", "Item", "Label", "Portal", "RadioGroup", "RadioItem", "Separator", "Shortcut", "Sub", "SubContent", "SubTrigger"] as const)
+    assert.equal(ui[`ContextMenu${part}`], ui[`DropdownMenu${part}`], part);
 });
 
 test("a select's list is the scroller between its keys, and the keys are not rows of it", () => {
@@ -131,23 +99,25 @@ test("a select's list is the scroller between its keys, and the keys are not row
   assert.match(select, /data-slot="select-scroll-down"/);
   assert.match(select, /className=\{classes\("fui-menu", "fui-select-popup", className\)\} data-slot="select-content"/);
   // The box does not scroll; the list does, bounded by the room the popup was given.
-  const popup = rule(".fui-menu.fui-select-popup {");
-  assert.match(popup, /overflow: hidden;/);
-  assert.match(popup, /position: relative;/);
-  assert.match(rule(".fui-select-popup,\n  .fui-select-rows {"), /min-block-size: 0;/);
-  assert.match(rule(".fui-select-list {"), /overflow-y: auto;/);
+  const popup = declared(styles, ".fui-menu.fui-select-popup");
+  assert.deepEqual([popup.overflow, popup.position], ["hidden", "relative"]);
+  assert.equal(declared(styles, ".fui-select-list")["overflow-y"], "auto");
   // The keys sit over the ends of the list, on the menu's own surface, and what is under the rows stays under them.
   assert.match(select, /<div className="fui-select-rows">\s*\{up\}/);
-  assert.match(rule(".fui-select-rows {\n    position"), /position: relative;/);
-  assert.match(rule(".fui-select-rows > .fui-menu-scroll-arrow {"), /inset-inline: 0;/);
-  assert.match(rule(".fui-select-rows > .fui-menu-scroll-arrow {"), /background: var\(--fui-overlay-surface\);/);
-  assert.match(rule(".fui-menu-scroll-arrow-up {"), /top: 0;/);
-  assert.match(rule(".fui-menu-scroll-arrow-down {"), /bottom: 0;/);
+  assert.equal(declared(styles, ".fui-select-rows").position, "relative");
+  const key = declared(styles, ".fui-select-rows > .fui-menu-scroll-arrow");
+  assert.deepEqual([key["inset-inline"], key.background], ["0", "var(--fui-overlay-surface)"]);
+  assert.equal(declared(styles, ".fui-menu-scroll-arrow-up").top, "0");
+  assert.equal(declared(styles, ".fui-menu-scroll-arrow-down").bottom, "0");
 });
 
 test("the rule between two groups of a command list is not a child of its listbox", () => {
-  const command = source("command.tsx");
-  assert.match(command, /<CommandPrimitive\.Separator\s+aria-hidden/);
+  const markup = renderToStaticMarkup(
+    <Command>
+      <CommandSeparator />
+    </Command>,
+  );
+  assert.match(markup, /<div data-slot="command-separator" class="fui-command-separator" cmdk-separator="" aria-hidden="true"><\/div>/);
 });
 
 test("a suggestion row that scrolls sideways is a named tab stop, with its ring drawn inside", () => {
@@ -174,7 +144,7 @@ test("a suggestion row that scrolls sideways is a named tab stop, with its ring 
   assert.match(given, /aria-label="From the product"/);
   const grid = source("suggestion-card.tsx");
   assert.match(grid, /tabIndex=\{useOverflowTabStop\(row\)\}/);
-  assert.match(rule(".fui-suggestion-grid:focus-visible {"), /outline-offset: -2px;/);
+  assert.equal(declared(styles, ".fui-suggestion-grid:focus-visible")["outline-offset"], "-2px");
 });
 
 test("the accounts table names its columns, and a count keeps the unit the provider gives it", () => {

@@ -74,7 +74,6 @@
   --fui-space-12: 3rem;
   --fui-space-16: 4rem;
   --fui-space-20: 5rem;
-  --fui-space-24: 6rem;
 
   /* Keys and tags 2 px, plates 4, controls and menus 6, dialogs 8. */
   --fui-radius-xs: 0.125rem;
@@ -104,7 +103,7 @@
   --fui-duration-fast: 100ms; /* a colour, a press, anything that leaves */
   --fui-duration: 150ms; /* what fades in */
   --fui-duration-slow: 240ms; /* what changes place or size */
-  --fui-duration-spring: 300ms; /* the settling time of --fui-ease-spring */
+  --fui-duration-spring: 300ms; /* how long --fui-ease-spring takes to settle */
   --fui-duration-loop: 1.6s; /* the one beat of what repeats while something works; the working light takes two */
   /* The fade of what comes over the page. Not 0 under reduced motion, where it is the only movement left. */
   --fui-duration-fade: 150ms;
@@ -113,8 +112,7 @@
   --fui-stagger-step: 30ms;
   --fui-ease: cubic-bezier(0.2, 0, 0, 1); /* changes colour, place or size */
   --fui-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* arrives or leaves */
-  --fui-ease-exit: var(--fui-ease-out);
-  --fui-ease-spring: cubic-bezier(0.28, 0.47, 0.03, 1); /* a size that follows live data: a critically damped spring */
+  --fui-ease-spring: cubic-bezier(0.28, 0.47, 0.03, 1); /* a plate that takes the place and size of the next one: a critically damped spring */
 
   --fui-z-sticky: 20;
   --fui-z-sidebar: 30;
@@ -219,11 +217,11 @@
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
+  --sidebar-accent: var(--fui-fill); /* the row under the pointer */
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--fui-separator);
   --sidebar-ring: var(--ring);
-  --fui-sidebar-active: var(--fui-fill);
+  --fui-sidebar-active: var(--fui-fill-hover); /* the current row, one step over it */
 
   /* Two elevations: what floats, and a dialog. Nothing on the page casts a shadow. */
   --fui-shadow-xs: 0 0 transparent;
@@ -234,7 +232,6 @@
   --fui-shadow-lg:
     0 2px 6px -2px light-dark(oklch(0 0 0 / 8%), oklch(0 0 0 / 40%)),
     0 24px 64px -16px light-dark(oklch(0 0 0 / 24%), oklch(0 0 0 / 72%));
-  --fui-shadow-overlay: var(--fui-shadow-md);
   /* The surface, edge, shadow and backdrop-filter of everything that floats (menus, popovers, hover cards, the lists of selects and
      comboboxes, the command palette, the navigation menu, chart tips). Dialogs and sheets read --fui-dialog-surface, -border,
      -shadow and -filter, toasts --fui-toast-surface, -border, -shadow and -filter, and the chart tip --fui-chart-tip-shadow: none
@@ -243,7 +240,7 @@
   --fui-overlay-border: var(--border);
   --fui-overlay-shadow: var(--fui-shadow-md);
   --fui-overlay-filter: none;
-  --fui-scrim: light-dark(oklch(0.12 0 0 / 40%), oklch(0 0 0 / 72%));
+  --fui-scrim: light-dark(oklch(0.12 0 0 / 28%), oklch(0 0 0 / 72%));
   --fui-tooltip: light-dark(oklch(0.16 0 0), oklch(0.955 0 0));
   --fui-tooltip-foreground: light-dark(oklch(0.988 0 0), oklch(0.115 0 0));
 

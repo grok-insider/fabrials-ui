@@ -307,6 +307,7 @@
     --fui-voice-key: 2rem;
     display: inline-flex;
     align-items: center;
+    gap: var(--fui-space-2);
     min-inline-size: 0;
     max-inline-size: 100%;
   }
@@ -373,18 +374,27 @@
     justify-content: flex-start;
   }
   .fui-voice-button[aria-disabled]:not([aria-busy]) {
-    opacity: 0.5;
+    color: color-mix(in oklab, var(--foreground) 45%, var(--background));
     cursor: not-allowed;
   }
-  /* Cut where the row ends. With less than 4rem there is no word of it to read, and it is not there. */
+  @media (forced-colors: active) {
+    .fui-voice-button[aria-disabled]:not([aria-busy]) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+  /* Cut where the row ends. The words are the only cell of a grid: that way a sentence on one line does not ask its host for all its
+     length. With less than 4rem there is no word of it to read, and it is not there. */
   .fui-voice-said {
+    display: grid;
     max-inline-size: calc((100% - var(--fui-voice-key) - 4rem) * 1000);
-    margin-inline: var(--fui-space-1);
-    overflow: hidden;
     color: var(--foreground);
     font-size: var(--fui-text-xs);
-    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .fui-voice-said > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   @media (max-width: 767px), (pointer: coarse) {
     .fui-voice {
