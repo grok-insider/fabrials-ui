@@ -17,6 +17,7 @@ import {
   type RefObject,
 } from "react";
 import { classes } from "./shared";
+import { partAt, useScrollWindow } from "./use-scroll-window";
 
 export type VirtualOptions = {
   /** A row's height before it is drawn, in px. Rows are measured once drawn and may differ. */
@@ -25,17 +26,6 @@ export type VirtualOptions = {
   overscan?: number;
 };
 
-function indexAt(offsets: number[], y: number) {
-  let low = 0;
-  let high = offsets.length - 2;
-  while (low < high) {
-    const middle = (low + high + 1) >> 1;
-    if (offsets[middle]! <= y) low = middle;
-    else high = middle - 1;
-  }
-  return Math.max(0, low);
-}
-
 /** Which rows to draw and where, for a scroller of rows that are measured as they appear. */
 function useRows(keys: string[], options: VirtualOptions | undefined, scroller: RefObject<HTMLElement | null>) {
   const enabled = options !== undefined;
@@ -43,7 +33,6 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
   const overscan = options?.overscan ?? 6;
   const sizes = useRef(new Map<string, number>());
   const [measured, setMeasured] = useState(0);
-  const [view, setView] = useState({ top: 0, height: 0 });
   const offsets = useMemo(() => {
     const out = new Array<number>(keys.length + 1);
     let total = 0;
@@ -54,20 +43,6 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
     out[keys.length] = total;
     return measured >= 0 ? out : out;
   }, [keys, estimate, measured]);
-
-  useEffect(() => {
-    const node = scroller.current;
-    if (!enabled || !node) return;
-    const update = () => setView({ top: node.scrollTop, height: node.clientHeight });
-    update();
-    node.addEventListener("scroll", update, { passive: true });
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    observer?.observe(node);
-    return () => {
-      node.removeEventListener("scroll", update);
-      observer?.disconnect();
-    };
-  }, [enabled, scroller]);
 
   // Created on the first row's ref, which runs before any effect: rows drawn on the first render are measured too.
   const rowObserver = useRef<ResizeObserver | null>(null);
@@ -105,9 +80,15 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
   }, []);
 
   const count = keys.length;
-  const height = view.height || 640;
-  const start = enabled ? Math.max(0, indexAt(offsets, view.top) - overscan) : 0;
-  const end = enabled ? Math.min(count, indexAt(offsets, view.top + height) + 1 + overscan) : count;
+  const [start, end] = useScrollWindow(
+    scroller,
+    ({ top, height }) => {
+      if (!enabled) return [0, count] as const;
+      return [Math.max(0, partAt(offsets, top) - overscan), Math.min(count, partAt(offsets, top + (height || 640)) + 1 + overscan)] as const;
+    },
+    { left: 0, top: 0, width: 0, height: 0 },
+    enabled,
+  );
 
   // A row revealed before it was measured is revealed again once the sizes settle (estimates are only estimates).
   const revealed = useRef<{ index: number; at: number } | null>(null);
@@ -137,7 +118,10 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
     [scrollTo],
   );
 
-  return { enabled, start, end, total: offsets[count]!, offsets, measure, reveal, pageSize: Math.max(1, Math.floor(height / estimate) - 1) };
+  /** How many rows Page Up and Page Down move: a view of them, less one that stays to keep the place. */
+  const page = () => Math.max(1, Math.floor((scroller.current?.clientHeight ?? 0) / estimate) - 1);
+
+  return { enabled, start, end, total: offsets[count]!, offsets, measure, reveal, page };
 }
 
 type RowState = { selected: boolean; active: boolean; disabled: boolean; index: number };
@@ -255,8 +239,8 @@ export function ListBox<T>({
       ArrowUp: () => enabledFrom(Math.max(from - 1, 0), -1),
       Home: () => enabledFrom(0, 1),
       End: () => enabledFrom(keys.length - 1, -1),
-      PageDown: () => enabledFrom(Math.min(keys.length - 1, Math.max(from, 0) + rows.pageSize), -1),
-      PageUp: () => enabledFrom(Math.max(0, from - rows.pageSize), 1),
+      PageDown: () => enabledFrom(Math.min(keys.length - 1, Math.max(from, 0) + rows.page()), -1),
+      PageUp: () => enabledFrom(Math.max(0, from - rows.page()), 1),
     };
     if (moves[event.key]) {
       event.preventDefault();

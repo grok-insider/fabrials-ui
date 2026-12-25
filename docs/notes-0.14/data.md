@@ -35,6 +35,7 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `ItemActions`: a button no longer makes its row taller; plain text in it is 12 px and muted. In a list narrower than 24rem one control (a switch, a button) keeps the end of its row, and only several go under the text, on the line of the text; the rule that kept a switch on its row in a narrow list can go. `ItemHeader` and `ItemFooter` are 12 px and muted too, with the title in full ink. A link straight in `ItemTitle` has the ink of the title.
 - `ItemUnread` is the square of a `StatusDot`, in ink (it was a circle of 7 px). In an `ItemTitle` it hangs in the margin of the row, so the titles of read and unread rows start on one line: a `gap` or a `display: flex` for it can go. Elsewhere it stays where you put it.
 - `ListBox`: an option is drawn by the rules of `Item`. The one choice is `data-current`, several are `data-selected`; a single choice no longer carries both. The line above the list and the class `fui-listbox-mono` are gone, and an option with plain text has the padding of a row also when the list is not virtual.
+- `ListBox`, `VirtualList` and `Spreadsheet` render when the rows or columns on screen change, not at every step of a scroll. Page Up and Page Down move by what the list shows; one that was not virtual moved by thirteen rows whatever its height. A row of an `Item` list is 45 px with its hairline: say so in `estimateSize` and the rows are not measured twice.
 
 ## Design
 

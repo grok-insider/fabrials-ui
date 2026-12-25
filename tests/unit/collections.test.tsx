@@ -15,6 +15,7 @@ import {
   sortFiles,
   VirtualList,
 } from "@fabrials/ui";
+import { partAt } from "../../packages/ui/src/use-scroll-window";
 
 const rows = Array.from({ length: 5 }, (_, index) => ({ id: `r${index}`, name: `Row ${index}` }));
 
@@ -57,6 +58,12 @@ test("a virtual listbox draws a window of rows on a canvas as tall as all of the
   assert.match(list, /role="region" aria-label="Feed" tabindex="0" class="fui-virtual-list"/);
   assert.match(list, /<div role="list" class="fui-listbox-canvas"/);
   assert.ok((list.match(/role="listitem"/g)?.length ?? 0) < 40);
+});
+
+test("the row that holds a point of the scroll is the last one that starts at it or before it", () => {
+  const offsets = [0, 40, 100, 130];
+  assert.deepEqual([-5, 0, 39.9, 40, 99, 100, 129, 130, 999].map((point) => partAt(offsets, point)), [0, 0, 0, 1, 1, 2, 2, 2, 2]);
+  assert.equal(partAt([0], 50), 0);
 });
 
 test("an empty listbox shows what the host gives it", () => {

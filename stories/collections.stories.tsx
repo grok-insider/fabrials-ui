@@ -133,7 +133,7 @@ function ListsPage() {
             items={LOG}
             getKey={(line) => line.id}
             getTextValue={(line) => line.text}
-            virtual={{ estimateSize: 44 }}
+            virtual={{ estimateSize: 45 }}
             height={288}
             renderItem={(line) => line.text}
           />

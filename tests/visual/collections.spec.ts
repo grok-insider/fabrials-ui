@@ -67,6 +67,37 @@ test("a virtual listbox draws only what is on screen and reaches the last of 10 
   expect(row!.y + row!.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
 });
 
+test("a virtual listbox and a spreadsheet render when their rows change, not at every step of the scroll", async ({ page }) => {
+  // React tells this hook of every commit.
+  await page.addInitScript(() => {
+    const counter = window as unknown as { commits: number; __REACT_DEVTOOLS_GLOBAL_HOOK__: object };
+    counter.commits = 0;
+    counter.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { renderers: new Map(), supportsFiber: true, checkDCE() {}, inject: () => 1, onCommitFiberUnmount() {}, onCommitFiberRoot: () => void (counter.commits += 1) };
+  });
+  for (const [story, scroller, row] of [["tests-collections--lists", ".fui-listbox[data-virtual]", 45], ["tests-documents--sheets", ".fui-spreadsheet-grid", 28]] as const) {
+    await open(page, story);
+    const list = page.locator(scroller).first();
+    const scroll = (steps: number, by: number) =>
+      list.evaluate(
+        async (node, { steps, by }) => {
+          const counter = window as unknown as { commits: number };
+          const frames = () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+          await frames();
+          const before = counter.commits;
+          for (let step = 0; step < steps; step += 1) {
+            node.scrollTop += by;
+            await frames();
+          }
+          return counter.commits - before;
+        },
+        { steps, by },
+      );
+    await scroll(1, row * 20 + 2);
+    expect(await scroll(8, 2), story).toBe(0);
+    expect(await scroll(4, row), story).toBeGreaterThan(0);
+  }
+});
+
 test("a virtual feed measures its rows: none overlaps the next", async ({ page }) => {
   await open(page, "tests-collections--lists");
   const feed = page.getByRole("region", { name: "Feed" });
