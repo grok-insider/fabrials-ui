@@ -97,6 +97,7 @@
   /* Why it failed is read whole, in ink. */
   .fui-attachment[data-status="error"] .fui-attachment-detail {
     color: inherit;
+    overflow-wrap: anywhere;
     white-space: normal;
   }
   /* Over a picture the words have a plate, and stand where they do in any tile. */

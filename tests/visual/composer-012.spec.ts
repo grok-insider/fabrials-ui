@@ -134,6 +134,19 @@ test("with the focus only the edge of the composer answers, and nothing in it mo
   expect(await start(".fui-composer-tools svg")).toBeCloseTo(await start(".fui-composer-input", 16), 1);
 });
 
+test("a word wider than a phone breaks in the composer, on a key and in its foot", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "light", STATES);
+  const wider = await page.locator(".fui-composer").evaluateAll((all) =>
+    all.map((composer) => {
+      for (const part of composer.querySelectorAll('.fui-composer-pill[aria-pressed], .fui-composer-footer'))
+        part.lastChild!.textContent = "Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz";
+      return composer.scrollWidth - composer.clientWidth;
+    }),
+  );
+  expect(new Set(wider)).toEqual(new Set([0]));
+});
+
 test("on the composer's own page it takes the width of its place, in the middle", async ({ page }) => {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });

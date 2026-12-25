@@ -10,6 +10,7 @@
     border: 1px solid var(--fui-control-border);
     border-radius: var(--fui-radius-2xl);
     background: var(--fui-field);
+    overflow-wrap: anywhere;
     transition: border-color var(--fui-duration) var(--fui-ease);
   }
   @media (hover: hover) and (pointer: fine) {
@@ -94,7 +95,6 @@
   .fui-button.fui-composer-pill {
     --fui-size-pad: calc((var(--fui-size) - var(--fui-size-icon)) / 2 - 1px);
     color: var(--muted-foreground);
-    white-space: nowrap;
   }
   .fui-button.fui-composer-pill[data-state="on"] {
     --fui-button-bg: var(--fui-fill-press);
@@ -125,6 +125,7 @@
     max-inline-size: 16ch;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
   /* In a narrow composer a key with a mark drops the words. Its name still says what is picked. */
   @container fui-composer (max-width: 22rem) {

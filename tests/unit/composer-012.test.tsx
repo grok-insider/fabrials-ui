@@ -418,6 +418,11 @@ test("the options read on two lines, and the list is as wide as a model name nee
   assert.equal(declared(ai, ".fui-composer-option-hint").color, "var(--muted-foreground)");
 });
 
+test("why a file failed is read whole, a path or a long word too", () => {
+  const reason = declared(ai, '.fui-attachment[data-status="error"] .fui-attachment-detail');
+  assert.deepEqual([reason["white-space"], reason["overflow-wrap"]], ["normal", "anywhere"]);
+});
+
 test("a narrow composer keeps the mark of a key that picks, by its own width and not the window's", () => {
   assert.equal(declared(ai, ".fui-composer").container, "fui-composer / inline-size");
   const narrow = "@container fui-composer (max-width: 22rem)";
