@@ -204,7 +204,7 @@ Nothing to add or remove.
 
 - `docs/requests.md`, "A `DropOverlay` over an area with no content has no height": answered in its page. The area is as high as its content, so an empty one needs a height of its own.
 - `docs/requests.md`, the list of what is better than what Radiant carries: `PageHeader eyebrow` is `PageHeader breadcrumb`.
-- New: `NavTabs` does not bring a current link that is out of view into it on a phone. x-tracker built `TabScroll` for that. `TabsList scrollable` does it; `NavTabs` has no script, so it needs a small client part.
+- New: `NavTabs` does not bring a current link that is out of view into it on a phone. x-tracker built `TabScroll` for that. `TabsList scrollable` does it, with the hook `useRevealSelectedTab` of `tabs.tsx`; `NavTabs` could share it, reading `aria-current`. CSS alone is not enough: `scroll-initial-target` works in Chromium only (measured in 161, not in Firefox 162 or WebKit 27.2), and there it does not follow a change of page.
 - New: folded to icons, a sidebar shows no mark when the current page is a row of a sub menu, because those rows are not there. A host can pass `isActive` to the parent row while it is folded.
 - To decide: `BulkActions` exists twice, as one piece and as three parts, and no product uses either.
 
