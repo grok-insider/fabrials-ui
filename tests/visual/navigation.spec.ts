@@ -71,6 +71,12 @@ test("tabs beside their panel: the current one is a fill, the first line of the 
   expect((await words(piece.getByRole("tabpanel"))).cy).toBeCloseTo((await words(tab("Mailboxes"))).cy, 0);
   expect(await fill(tab("Identity"))).not.toBe(await fill(tab("Privacy")));
   expect(await mark(tab("Identity"))).toBeNull();
+  // Segments in a column are the same rows. Their words begin where the padding ends.
+  const segments = page.getByTestId("vertical-rtl");
+  for (const name of await segments.getByRole("tab").all()) expect((await box(name)).right - (await words(name)).right).toBeCloseTo(12, 0);
+  // The column ends at 13rem, and a longer word takes a second line.
+  await tab("Advanced").evaluate((node) => (node.firstChild!.nodeValue = "Benachrichtigungseinstellungen"));
+  expect((await words(tab("Benachrichtigungseinstellungen"))).right).toBeLessThanOrEqual((await box(tab("Benachrichtigungseinstellungen"))).right);
   await expect(piece.locator(".fui-tabs-indicator")).toBeHidden();
   await tab("Identity").focus();
   await page.keyboard.press("ArrowDown");

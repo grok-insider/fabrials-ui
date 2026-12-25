@@ -116,12 +116,12 @@ export const Tabs: Story = {
           <TabsDemo list={{ variant: "segmented" }} label="Segmented sections" />
         </Column>
       </Block>
-      <Block title="Beside the panel" description="A column of rows; on a phone it is above the panel.">
+      <Block title="Beside the panel" description="A column of rows, segments too; on a phone it is above the panel.">
         <Column id="vertical" width={720}>
           <TabsDemo names={sections} start="Identity" label="Sections of a rail" orientation="vertical" />
         </Column>
         <Column id="vertical-rtl" width={720} dir="rtl">
-          <TabsDemo names={arabic} label="أقسام جانبية" panel={(name) => `إعدادات ${name}.`} orientation="vertical" dir="rtl" />
+          <TabsDemo names={arabic} label="أقسام جانبية" panel={(name) => `إعدادات ${name}.`} list={{ variant: "segmented" }} orientation="vertical" dir="rtl" />
         </Column>
       </Block>
       <Block title="Links" description="Each tab is a page of its own; a count is beside its word.">
@@ -302,7 +302,10 @@ export const Bars: Story = {
           </div>
         </Column>
         <Column id="trail-narrow" width={220}>
-          <Trail steps={["Projects", "Quarterly planning notes", "Lighthouse"]} separator={null} />
+          <div className="catalogue-stack">
+            <Trail steps={["Projects", "Quarterly planning notes", "Lighthouse"]} separator={null} />
+            <Trail steps={["Projects", "Quarterly planning notes for the harbour"]} />
+          </div>
         </Column>
         <Column id="trail-rtl" dir="rtl">
           <Trail steps={["المشاريع", "المنارة", "الاستخدام"]} separator={null} />

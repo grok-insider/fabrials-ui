@@ -26,6 +26,7 @@
     font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-sm);
     text-decoration: none;
+    overflow-wrap: anywhere;
     cursor: pointer;
     transition: color var(--fui-duration-fast) var(--fui-ease);
   }
@@ -197,6 +198,7 @@
     overflow-y: auto;
   }
   .fui-tabs-list[data-orientation="vertical"] > .fui-tab {
+    justify-content: flex-start;
     min-block-size: var(--fui-control-height-sm);
     margin-block: 0;
     padding: var(--fui-space-1-5) var(--fui-space-3);
@@ -430,6 +432,7 @@
   }
   /* Two steps with no separator between them get one; it is not read out. */
   .fui-breadcrumb-item + .fui-breadcrumb-item::before {
+    align-self: flex-start;
     content: "/";
     content: "/" / "";
   }
