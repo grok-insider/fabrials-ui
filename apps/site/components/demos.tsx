@@ -48,8 +48,7 @@ const MCPDashboard = dynamic(() =>
 import { ArgumentsForm } from "@/registry/components/arguments-form";
 import { errorMessage } from "@/registry/mcp/types";
 import type { ToolDefinition } from "@/registry/mcp/types";
-import { UiDemo } from "@/components/ui-demos";
-import { uiCatalogItem } from "@/lib/ui-catalog";
+import { hasUiDemo, UiDemo } from "@/components/ui-demos";
 
 export const projects = [
   {
@@ -189,7 +188,7 @@ function Explorer({
   );
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <div className="pg-toolbar">
         <div>
           <p className="m-0 text-sm font-medium text-foreground">
@@ -312,13 +311,11 @@ function Explorer({
             key: "status",
             label: "Status",
             render: (p) => (
-              <Badge
+              <StatusDot
+                label={p.status}
                 size="sm"
                 tone={p.status === "Stable" ? "success" : "warning"}
-                dot
-              >
-                {p.status}
-              </Badge>
+              />
             ),
           },
         ]}
@@ -816,7 +813,7 @@ export function ComponentDemo({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false);
   const [count, setCount] = useState(0);
   const [dates, setDates] = useState({ from: "", to: "" });
-  if (uiCatalogItem(slug)) return <UiDemo slug={slug} />;
+  if (hasUiDemo(slug)) return <UiDemo slug={slug} />;
   if (
     [
       "data-explorer",

@@ -1,21 +1,9 @@
 // The answer and step pieces of 0.12 in a real browser: six references of the bench with axe, then what the keys do, what a
 // screen reader is told and where things sit. Assertions read state and geometry, never pixels.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const STORY = "/iframe.html?id=tests-answers-and-steps--pieces&viewMode=story";
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
 
 async function open(page: Page, theme = "light") {
   await page.goto(`${STORY}&globals=theme:${theme}`);
@@ -23,19 +11,7 @@ async function open(page: Page, theme = "light") {
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`answers ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`answers-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("answers", "tests-answers-and-steps--pieces", { ready: "#storybook-root h1" });
 
 const evening = (page: Page) => page.getByRole("radiogroup", { name: "Which of these do you say in the evening?" });
 const picked = (page: Page) => page.getByTestId("evening-value");
@@ -407,100 +383,6 @@ test("in a right-to-left page the chevrons turn and the counter is in the reader
   await rtl.getByRole("button", { name: "الخطوة السابقة" }).focus();
   await page.keyboard.press("ArrowLeft");
   await expect(rtl.getByRole("button", { name: "تشغيل" })).toBeFocused();
-});
-
-test("segments are as wide as their weight, name the current one in the bar's value, and stay out of the tab order", async ({ page }) => {
-  await open(page);
-  const bar = page.getByRole("progressbar", { name: "Today's session" });
-  await expect(bar).toHaveAttribute("aria-valuetext", "Step 3 of 5, Listening");
-  await expect(bar).toHaveAttribute("aria-valuenow", "2");
-  await expect(bar).toHaveAttribute("aria-valuemax", "5");
-  await expect(bar).toHaveAccessibleDescription("About 12 minutes left");
-  const parts = bar.locator(".fui-progress-part");
-  await expect(parts).toHaveCount(5);
-  await expect(bar.locator('[aria-current="step"]')).toHaveText("Listening, current");
-  await expect(parts.first()).toHaveText("Warm-up, done");
-  const widths = await parts.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
-  const unit = widths.reduce((sum, width) => sum + width, 0) / 20;
-  [2, 5, 4, 3, 6].forEach((weight, index) => expect(Math.abs(widths[index]! - weight * unit)).toBeLessThan(1));
-  // The current one stands taller than a done one and carries an edge.
-  const drawn = (index: number) =>
-    parts.nth(index).evaluate((node) => {
-      const style = getComputedStyle(node, "::before");
-      return { height: parseFloat(style.height), border: style.borderTopWidth };
-    });
-  expect((await drawn(2)).height).toBeGreaterThan((await drawn(1)).height);
-  expect((await drawn(2)).border).not.toBe("0px");
-  expect(await bar.evaluate((node) => node.querySelectorAll("button, [tabindex]").length)).toBe(0);
-  await expect(page.getByRole("progressbar", { name: "Session, done" })).toHaveAttribute("aria-valuetext", "5 of 5 done");
-});
-
-test("segment buttons: one tab stop, the arrows and Home and End move, Enter calls back, the current one is marked", async ({ page }) => {
-  await open(page);
-  const quiz = page.getByRole("toolbar", { name: "Questions" });
-  await expect(quiz).toHaveAccessibleDescription("Go back to any question.");
-  await expect(page.getByRole("progressbar", { name: "Questions" })).toHaveCount(0);
-  const buttons = quiz.getByRole("button");
-  await expect(buttons).toHaveCount(6);
-  await expect(quiz.locator('[aria-current="step"]')).toHaveAccessibleName("Question 4, current");
-  await expect(buttons.nth(0)).toHaveAccessibleName("Question 1, correct");
-  await expect(buttons.nth(1)).toHaveAccessibleName("Question 2, incorrect");
-  await expect(buttons.nth(2)).toHaveAccessibleName("Question 3, skipped");
-  await expect(buttons.nth(4)).toHaveAccessibleName("Question 5, to do");
-  // Right and wrong are drawn apart without colour: a solid line and a dashed one.
-  const image = (index: number) => buttons.nth(index).evaluate((node) => getComputedStyle(node, "::before").backgroundImage);
-  expect(await image(0)).toBe("none");
-  expect(await image(1)).toMatch(/^repeating-linear-gradient/);
-  expect(await image(2)).toMatch(/^repeating-linear-gradient/);
-  expect(await image(1)).not.toBe(await image(2));
-
-  await buttons.first().focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(buttons.nth(1)).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page.getByTestId("quiz-picked")).toHaveText("Opened: Question 2");
-  await page.keyboard.press("End");
-  await expect(buttons.nth(5)).toBeFocused();
-  await page.keyboard.press("Home");
-  await expect(buttons.nth(0)).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
-  await expect(buttons.nth(5)).toBeFocused();
-  await page.keyboard.press("Space");
-  await expect(page.getByTestId("quiz-picked")).toHaveText("Opened: Question 6");
-  await page.keyboard.press("Tab");
-  expect(await quiz.evaluate((node) => node.contains(document.activeElement))).toBe(false);
-  // Each button is a target of at least 24 px, whatever the thickness of its line.
-  expect((await buttons.first().boundingBox())!.height).toBeGreaterThanOrEqual(24);
-});
-
-test("a mark sits at its value from the start of the track, mirrored in a right-to-left page, and describes the bar", async ({ page }) => {
-  await open(page);
-  const centre = async (bar: Locator, index = 0) => {
-    const track = (await bar.locator(".fui-progress-track").boundingBox())!;
-    const tick = (await bar.locator(".fui-progress-mark-tick").nth(index).boundingBox())!;
-    return { track, tick, x: tick.x + tick.width / 2 };
-  };
-  const test25 = page.getByRole("progressbar", { name: "Placement test" });
-  const first = await centre(test25, 0);
-  expect(Math.abs(first.x - (first.track.x + first.track.width * 0.4))).toBeLessThan(1);
-  const second = await centre(test25, 1);
-  expect(Math.abs(second.x - (second.track.x + second.track.width * 0.8))).toBeLessThan(1);
-  // The tick crosses the track.
-  expect(first.tick.y).toBeLessThan(first.track.y);
-  expect(first.tick.y + first.tick.height).toBeGreaterThan(first.track.y + first.track.height);
-  await expect(test25).toHaveAccessibleDescription("The test stops when it is sure, between 10 and 25 questions. The shortest test ends here. Most tests are over by here");
-  await expect(test25).toHaveAttribute("aria-valuenow", "6");
-  // A caption is under the bar, centred on its tick, inside the bar's width; the other label is only spoken.
-  const caption = (await test25.locator(".fui-progress-mark-caption").boundingBox())!;
-  expect(caption.y).toBeGreaterThanOrEqual(first.track.y + first.track.height);
-  expect(Math.abs(caption.x + caption.width / 2 - first.x)).toBeLessThan(1);
-  await expect(test25.locator(".fui-progress-mark-caption")).toHaveCount(1);
-  const hint = (await test25.locator(".fui-progress-hint").boundingBox())!;
-  expect(hint.y).toBeGreaterThanOrEqual(caption.y + caption.height - 0.5);
-
-  const rtl = page.getByRole("progressbar", { name: "الاختبار" });
-  const mirrored = await centre(rtl);
-  expect(Math.abs(mirrored.x - (mirrored.track.x + mirrored.track.width * 0.6))).toBeLessThan(1);
 });
 
 test("a marked text: numbers match the notes, each mark has its spoken prefix, and the line says the severity", async ({ page }) => {

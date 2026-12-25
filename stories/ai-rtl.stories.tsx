@@ -21,13 +21,14 @@ import {
   SearchStepsDisclosure,
   Sources,
   TaskList,
-  VoiceInputButtonView,
+  VoiceInputButton,
   type AttachmentItem,
   type CitationSource,
   type SearchStep,
 } from "@fabrials/ai-ui";
 import { Block, Frame, Page } from "./story-frame";
 import { PHOTOS } from "./media-fixtures";
+import { stillRecorder } from "./sound-fixtures";
 
 // The chat pieces in a right-to-left page, in fixed states, for the visual suite. The words are synthetic Arabic; code, URLs
 // and file names stay left to right, as they do in a real conversation.
@@ -71,6 +72,10 @@ const files: AttachmentItem[] = [
 ];
 
 const removeLabel = (item: AttachmentItem) => `إزالة ${item.name}`;
+
+const dictation = { onRecorded: async () => "", onTranscript: () => {} };
+const RECORDING = stillRecorder("recording", { elapsedMs: 14_000 });
+const DENIED = stillRecorder("denied", { failure: { status: "denied", during: "start", cause: null } });
 
 // The words the chat pieces say on their own, in Arabic: one provider for the whole page.
 const CHAT: FabrialsLabels = {
@@ -270,8 +275,8 @@ function Bench() {
             }
             trailing={
               <>
-                <VoiceInputButtonView elapsedMs={14_000} labels={{ recording: "إيقاف التسجيل", stopHint: "إيقاف ونسخ الكلام" }} level={0.6} maxDurationMs={120_000} status="recording" />
-                <VoiceInputButtonView error="الميكروفون محجوب." labels={{ idle: "إملاء" }} status="error" />
+                <VoiceInputButton {...dictation} labels={{ recording: "إيقاف التسجيل" }} recorder={RECORDING} />
+                <VoiceInputButton {...dictation} labels={{ idle: "إملاء", denied: "الميكروفون محجوب." }} recorder={DENIED} />
               </>
             }
             value="قارن هذه الملفات بالربع الماضي"

@@ -7,6 +7,7 @@ import {
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
+  BreadcrumbSeparator,
   Button,
   Card,
   Checkbox,
@@ -21,7 +22,6 @@ import {
   Meter,
   PageHeader,
   ProductLockup,
-  Readout,
   SeriesChart,
   Sidebar,
   SidebarContent,
@@ -237,6 +237,7 @@ function Workspace() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>Mail</BreadcrumbItem>
+              <BreadcrumbSeparator />
               <BreadcrumbItem>
                 <BreadcrumbPage>Overview</BreadcrumbPage>
               </BreadcrumbItem>
@@ -251,9 +252,9 @@ function Workspace() {
         <div className="ins-body">
           <PageHeader eyebrow="Last 14 days, local time" title="Overview" description="What Palanaeum has indexed from your mailboxes. Only headers are read; message bodies stay on the server." />
           <StatGroup>
-            <Stat label="Messages indexed" value="28,714" hint="3 accounts" meter={{ value: 100, label: "All indexed messages" }} />
+            <Stat label="Messages indexed" value="28,714" hint="3 accounts" />
             <Stat label="Unread" value="6,102" hint="21% of indexed" meter={{ value: 21, label: "21% of indexed messages are unread" }} />
-            <Stat label="Senders" value="1,206" hint="318 send bulk mail" meter={{ value: 26, label: "26% of senders send bulk mail" }} />
+            <Stat label="Senders" value="1,206" hint="318 send bulk mail" />
             <Stat label="Bulk mail" value="19,930" hint="69% of indexed" meter={{ value: 69, label: "69% of indexed messages are bulk mail" }} />
           </StatGroup>
           <div className="ins-row">
@@ -352,7 +353,7 @@ function Motion() {
           Sync now
         </Button>
         <span className="ins-label">
-          Last sync <Readout value={readings[step % 3]!} />
+          Last sync {readings[step % 3]}
         </span>
       </div>
       <Meter variant="ruler" label="Weekly quota" value={level} />
@@ -366,7 +367,9 @@ function Motion() {
           <Checkbox defaultChecked /> Synchronize history
         </label>
         <Spinner label="Reading INBOX" />
-        <Button loading>Saving</Button>
+        <Button loading loadingLabel="Saving">
+          Save
+        </Button>
       </div>
     </section>
   );

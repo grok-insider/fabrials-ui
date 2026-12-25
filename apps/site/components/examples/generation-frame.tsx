@@ -29,7 +29,7 @@ function Draft() {
           <p>The agent pieces move their own way for each kind of work, and settle on a tick or a cross.</p>
           <ul>
             <li>Marks for searching, reading, writing, rendering and uploads.</li>
-            <li>Labels that scramble into place when they change.</li>
+            <li>Labels that fade in only the words that are new.</li>
           </ul>
         </div>
       </GenerationFrame>

@@ -3,7 +3,7 @@
   "name": "field",
   "type": "registry:ui",
   "title": "Field",
-  "description": "shadcn's field, backed by @fabrials/ui. Connects a label, hint and error to one control.",
+  "description": "shadcn's field, backed by @fabrials/ui. The name of a control, a line about it and what went wrong, tied to the control inside.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
     "@fabrials/ui@^0.13.0"

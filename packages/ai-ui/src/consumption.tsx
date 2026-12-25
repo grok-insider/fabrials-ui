@@ -4,6 +4,8 @@ import {
   Card,
   CardContent,
   CardHeader,
+  Disclosure,
+  DisclosureSummary,
   Label,
   NativeSelect,
   Table,
@@ -157,8 +159,8 @@ export function ConsumptionView({
           <p className="fb-content-layout">{text.empty}</p>
         )}
       </Card>
-      <details className="fb-card-layout">
-        <summary className="fb-content-layout">{text.sourceStatus}</summary>
+      <Disclosure className="fb-card-layout">
+        <DisclosureSummary>{text.sourceStatus}</DisclosureSummary>
         <CardContent className="fb-content-layout">
           {report.sources.map((source) => (
             <p key={source.client}>
@@ -167,7 +169,7 @@ export function ConsumptionView({
             </p>
           ))}
         </CardContent>
-      </details>
+      </Disclosure>
     </>
   );
   // Without a class name or any other prop the blocks sit where the host put them, as they did in 0.11; a host that passes one

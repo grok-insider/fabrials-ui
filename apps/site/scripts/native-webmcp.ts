@@ -24,7 +24,7 @@ try {
     0,
   );
   assert.equal(await page.locator("video").count(), 0);
-  await page.goto(`${origin}/playground#comparison`);
+  await page.goto(`${origin}/playground/comparison`);
   await page.waitForFunction(async () =>
     (
       await (
@@ -82,23 +82,23 @@ try {
   console.log(
     "Native coffee comparison, conditional cart tools, human correction and review passed.",
   );
-  await page.goto(`${origin}/playground#travel`);
+  await page.goto(`${origin}/playground/travel`);
   await execute("find_quiet_stays", { budget: 180 });
   await page
-    .locator("#travel")
+    .locator("main")
     .getByRole("status")
     .filter({ hasText: "1 quiet stays" })
     .waitFor();
   await execute("shortlist_stay", { id: "canal" });
   await page
-    .locator("#travel")
+    .locator("main")
     .getByRole("status")
     .filter({ hasText: "Canal House" })
     .waitFor();
-  await page.goto(`${origin}/playground#support`);
+  await page.goto(`${origin}/playground/support`);
   await execute("filter_support_queue", { priority: "High" });
   assert.equal(
-    await page.locator("#support").getByText("Invoice address update").count(),
+    await page.locator("main").getByText("Invoice address update").count(),
     0,
   );
   await execute("prepare_ticket_resolution", { id: "SUP-104" });
@@ -107,18 +107,18 @@ try {
     .getByRole("button", { name: "Resolve ticket", exact: true })
     .click();
   await page
-    .locator("#support")
+    .locator("main")
     .getByRole("status")
     .filter({ hasText: "1 resolved" })
     .waitFor();
-  await page.goto(`${origin}/playground#onboarding`);
+  await page.goto(`${origin}/playground/onboarding`);
   await execute("prepare_workspace", { name: "Field ops", size: "11–50" });
   await page
-    .locator("#onboarding")
+    .locator("main")
     .getByRole("button", { name: "Complete", exact: true })
     .click();
   await page
-    .locator("#onboarding")
+    .locator("main")
     .getByRole("status")
     .filter({ hasText: "11–50" })
     .waitFor();
@@ -126,10 +126,10 @@ try {
     "Native travel, support review and workspace preparation passed.",
   );
   await page.goto(
-    `${process.env.TEST_ORIGIN ?? "http://localhost:3210"}/playground#explorer`,
+    `${process.env.TEST_ORIGIN ?? "http://localhost:3210"}/playground/explorer`,
   );
   await page
-    .locator("#explorer")
+    .locator("main")
     .getByText("WebMCP available", { exact: true })
     .waitFor();
   const result = await page.evaluate(async () => {
@@ -146,9 +146,9 @@ try {
     return { names: tools.map((t) => t.name), result };
   });
   await page.waitForFunction(
-    () => document.querySelectorAll("#explorer tbody tr").length === 2,
+    () => document.querySelectorAll("main tbody tr").length === 2,
   );
-  assert.equal(await page.locator("#explorer tbody tr").count(), 2);
+  assert.equal(await page.locator("main tbody tr").count(), 2);
   await page.getByRole("link", { name: "Documentation", exact: true }).click();
   await page
     .getByRole("heading", { name: "Introduction", exact: true })

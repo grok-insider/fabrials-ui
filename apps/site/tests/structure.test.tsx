@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Behaviour of the 0.8 structure and navigation pieces: Item focus order and targets, the sidebar without a provider and
-// its shortcut, NavSwitcher focus, Tabs (vertical arrows, scrollable reveal, RTL), heading focus, ResizableHandle.
+// its shortcut, Tabs (vertical arrows, scrollable reveal, RTL), heading focus, ResizableHandle.
 // Markup and CSS contracts are asserted in tests/unit/structure.test.tsx (bun); this file needs a DOM, so it lives with
 // the site's jsdom suite and runs against the built package (bun run build first).
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,18 +8,6 @@ import { createRef, useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
-  AppHeader,
-  AppHeaderAction,
-  AppHeaderBrand,
-  AppHeaderCaret,
-  AppHeaderLabel,
-  AppHeaderLink,
-  AppHeaderNav,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  IconButton,
   Item,
   ItemActions,
   ItemCheck,
@@ -29,11 +17,6 @@ import {
   ItemLink,
   ItemTitle,
   NativeCheckbox,
-  NavSwitcher,
-  NavSwitcherContent,
-  NavSwitcherItem,
-  NavSwitcherSeparator,
-  NavSwitcherTrigger,
   PageHeader,
   ResizableHandle,
   ResizablePanel,
@@ -62,12 +45,13 @@ class NoResizeObserver {
 }
 (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver ??= NoResizeObserver;
 
-// jsdom has no matchMedia; the sidebar reads (max-width: 767px) to choose between the panel and the phone sheet.
-window.matchMedia ??= ((query: string) => ({ matches: false, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+// The sidebar reads (max-width: 767px) to choose between the panel and the phone sheet: jsdom's window is 1024 px wide, so
+// these tests see the panel.
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("Item", () => {
@@ -151,64 +135,6 @@ describe("Item", () => {
   });
 });
 
-describe("AppHeader", () => {
-  function Header() {
-    return (
-      <AppHeader
-        brand={<AppHeaderBrand href="#home">Open Email</AppHeaderBrand>}
-        navigation={
-          <AppHeaderNav label="Workspace">
-            <AppHeaderLink href="#mail" current><span>Mail</span></AppHeaderLink>
-            <AppHeaderLink href="#contacts"><span>Contacts</span></AppHeaderLink>
-          </AppHeaderNav>
-        }
-        command={<button type="button">Commands</button>}
-        actions={
-          <>
-            <IconButton label="Settings"><svg aria-hidden="true" /></IconButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<AppHeaderAction />}>
-                <AppHeaderLabel>alex@example.test</AppHeaderLabel>
-                <AppHeaderCaret />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem>Sign out</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
-        }
-      />
-    );
-  }
-
-  it("tabs through brand, navigation, command, settings and the account menu in that order, and marks the current link", async () => {
-    const user = userEvent.setup();
-    render(<Header />);
-    expect(screen.getByRole("banner")).toBeTruthy();
-    expect(screen.getByRole("navigation", { name: "Workspace" })).toBeTruthy();
-    const order = ["Open Email", "Mail", "Contacts", "Commands", "Settings", "alex@example.test"];
-    for (const name of order) {
-      await user.tab();
-      expect(document.activeElement?.textContent || document.activeElement?.getAttribute("aria-label")).toBe(name);
-    }
-    expect(screen.getByRole("link", { name: "Mail" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("link", { name: "Contacts" }).hasAttribute("aria-current")).toBe(false);
-  });
-
-  it("the account trigger is a menu button that opens with Enter, takes Escape and gives focus back", async () => {
-    const user = userEvent.setup();
-    render(<Header />);
-    const trigger = screen.getByRole("button", { name: "alex@example.test" });
-    expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
-    trigger.focus();
-    await user.keyboard("{Enter}");
-    expect(await screen.findByRole("menuitem", { name: "Sign out" })).toBeTruthy();
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("menuitem", { name: "Sign out" })).toBeNull());
-    expect(document.activeElement).toBe(trigger);
-  });
-});
-
 describe("Sidebar", () => {
   const rows = (
     <SidebarMenu>
@@ -248,7 +174,7 @@ describe("Sidebar", () => {
   it("Ctrl+B toggles it, but leaves the keystroke to a field or an editor (Ctrl+B is Bold there)", async () => {
     mount();
     expect(expanded()).toBe("expanded");
-    fireEvent.keyDown(window, { key: "b", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "b", ctrlKey: true });
     await waitFor(() => expect(expanded()).toBe("collapsed"));
     const input = screen.getByRole("textbox", { name: "Field" });
     const blocked = fireEvent.keyDown(input, { key: "b", ctrlKey: true });
@@ -258,19 +184,19 @@ describe("Sidebar", () => {
     Object.defineProperty(editor, "isContentEditable", { value: true });
     expect(fireEvent.keyDown(editor, { key: "b", metaKey: true })).toBe(true);
     expect(expanded()).toBe("collapsed");
-    fireEvent.keyDown(window, { key: "B", metaKey: true });
+    fireEvent.keyDown(document.body, { key: "B", metaKey: true });
     await waitFor(() => expect(expanded()).toBe("expanded"));
   });
 
   it("keyboardShortcut picks another key or turns the shortcut off", async () => {
     const view = mount({ keyboardShortcut: "\\" });
-    fireEvent.keyDown(window, { key: "b", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "b", ctrlKey: true });
     expect(expanded()).toBe("expanded");
-    fireEvent.keyDown(window, { key: "\\", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "\\", ctrlKey: true });
     await waitFor(() => expect(expanded()).toBe("collapsed"));
     view.unmount();
     mount({ keyboardShortcut: false });
-    fireEvent.keyDown(window, { key: "b", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "b", ctrlKey: true });
     expect(expanded()).toBe("expanded");
   });
 
@@ -292,55 +218,6 @@ describe("Sidebar", () => {
     const rail = document.querySelector<HTMLButtonElement>("[data-slot='sidebar-rail']")!;
     expect(rail.getAttribute("aria-label")).toBe("Alternar navegación");
     expect(rail.getAttribute("title")).toBe("Alternar navegación");
-  });
-});
-
-describe("NavSwitcher", () => {
-  function Demo() {
-    return (
-      <NavSwitcher>
-        <NavSwitcherTrigger label="Switch mailbox" mark="A" title="ana@example.test" description="Personal" />
-        <NavSwitcherContent label="Switch mailbox" listLabel="Mailboxes" footer={<p>Stale</p>}>
-          <NavSwitcherItem render={<a href="#all" />}>All inboxes</NavSwitcherItem>
-          <NavSwitcherItem render={<a href="#ana" />} current description={<span>Active</span>}>ana@example.test</NavSwitcherItem>
-          <NavSwitcherSeparator />
-          <NavSwitcherItem render={<a href="#link" />}>Link a mailbox</NavSwitcherItem>
-        </NavSwitcherContent>
-      </NavSwitcher>
-    );
-  }
-
-  it("opens on the trigger, focuses the current link, names the landmark, and Escape returns focus to the trigger", async () => {
-    const user = userEvent.setup();
-    render(<Demo />);
-    const trigger = screen.getByRole("button", { name: /^Switch mailbox:\s*ana@example\.test/ });
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    await user.click(trigger);
-    const nav = await screen.findByRole("navigation", { name: "Mailboxes" });
-    expect(nav.querySelectorAll("li[aria-hidden='true']")).toHaveLength(1);
-    const current = screen.getByRole("link", { name: /ana@example.test/ });
-    expect(current.getAttribute("aria-current")).toBe("page");
-    await waitFor(() => expect(document.activeElement).toBe(current));
-    expect(current.querySelector(".fui-nav-switcher-check")).not.toBeNull();
-    expect(screen.getByText("Stale")).toBeTruthy(); // the footer sits outside the scrolling list
-    expect(nav.contains(screen.getByText("Stale"))).toBe(false);
-    await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Link a mailbox" }));
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("navigation", { name: "Mailboxes" })).toBeNull());
-    expect(document.activeElement).toBe(trigger);
-  });
-
-  it("opens with Enter and Space from the keyboard", async () => {
-    const user = userEvent.setup();
-    render(<Demo />);
-    await user.tab();
-    await user.keyboard("{Enter}");
-    expect(await screen.findByRole("navigation", { name: "Mailboxes" })).toBeTruthy();
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("navigation", { name: "Mailboxes" })).toBeNull());
-    await user.keyboard(" ");
-    expect(await screen.findByRole("navigation", { name: "Mailboxes" })).toBeTruthy();
   });
 });
 
@@ -383,11 +260,20 @@ describe("Tabs", () => {
       </Tabs>
     );
   }
-  /** Layout for jsdom: the list is 100 px wide from x=0 (or from x=300 when `rtl`), the selected tab is where the test says. */
+  /**
+   * Layout for jsdom: the strip is 100 px wide from x=0 (or from x=300 when `rtl`), the selected tab is where the test says, and
+   * the strip hears its size once, as a real observer reports it when it starts.
+   */
   function layout(box: { left: number; width: number }, tabAt: (label: string) => { left: number; width: number }) {
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private readonly report: () => void) {}
+      observe() { queueMicrotask(this.report); }
+      unobserve() {}
+      disconnect() {}
+    });
     const rect = ({ left, width }: { left: number; width: number }) => ({ left, right: left + width, width, top: 0, bottom: 40, height: 40, x: left, y: 0, toJSON() {} }) as DOMRect;
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-      if (this.getAttribute("role") === "tablist") return rect(box);
+      if (this.className === "fui-tabs-strip") return rect(box);
       if (this.getAttribute("role") === "tab") return rect(tabAt(this.textContent ?? ""));
       return rect({ left: 0, width: 0 });
     });
@@ -396,11 +282,11 @@ describe("Tabs", () => {
     return scrollBy;
   }
 
-  it("keeps the selected tab in view by scrolling the list's own box, only when it is out of view, and never on other renders", async () => {
+  it("keeps the selected tab in view by scrolling the strip's own box, only when it is out of view, and never on other renders", async () => {
     const scrollBy = layout({ left: 0, width: 100 }, (label) => (label === "Privacy" ? { left: 140, width: 60 } : { left: 10, width: 60 }));
     const view = render(<Strip start="Privacy" />);
     await waitFor(() => expect(scrollBy).toHaveBeenCalledTimes(1));
-    // Physical centre of the tab (170) minus centre of the list (50): the same delta serves left-to-right and right-to-left lists.
+    // Physical centre of the tab (170) minus centre of the strip (50): the same delta serves both writing directions.
     expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 120 }));
     view.rerender(<Strip start="Privacy" />);
     await new Promise((resolve) => setTimeout(resolve, 30));

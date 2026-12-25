@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import {
-  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -32,7 +31,9 @@ import {
   ButtonGroup,
   Kbd,
   KbdGroup,
+  LivePill,
   ShimmerText,
+  SignalMeter,
   Spinner,
   Tabs,
   TabsList,
@@ -190,25 +191,6 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
     </div>
   ),
 
-  "nav-switcher": () => (
-    <div className="grid w-full max-w-[13rem] gap-1 text-left">
-      <div className="flex items-center justify-between rounded-md bg-card px-2.5 py-1 text-[11px] font-medium text-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-brand" />
-          <span>Spanreed</span>
-        </span>
-        <ChevronsUpDown size={11} className="text-muted-foreground" />
-      </div>
-      <div className="grid gap-0.5 rounded-md border border-border bg-popover p-1 text-[10px] shadow-xs">
-        <div className="flex items-center justify-between rounded-xs bg-accent px-2 py-0.5 text-foreground">
-          <span>Spanreed</span>
-          <Check size={10} className="text-brand-ink" />
-        </div>
-        <div className="px-2 py-0.5 text-muted-foreground">Radiant</div>
-      </div>
-    </div>
-  ),
-
   /* ---------------------------------------------------------- Composition */
   "avatar-group": () => (
     <AvatarGroup max={3} size="sm">
@@ -300,12 +282,6 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
   ),
 
   "shimmer-text": () => <ShimmerText tone="light">Synthesizing 12 sources</ShimmerText>,
-
-  "scramble-text": () => (
-    <div className="rounded-md bg-card px-3 py-1.5 font-mono text-xs text-foreground">
-      Calibrat<span className="text-brand-ink">1</span>ng r<span className="text-brand-ink">3</span>lay…
-    </div>
-  ),
 
   snippet: () => (
     <div className="flex w-full max-w-[13.5rem] items-center justify-between gap-2 rounded-md bg-card px-2.5 py-2 font-mono text-[11px] text-foreground">
@@ -440,26 +416,19 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
   ),
 
   "recorder-panel": () => (
-    <div className="flex w-full max-w-[14rem] items-center justify-between gap-2 rounded-lg bg-card px-2.5 py-2">
-      <span className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-foreground">
-        <span className="size-2 rounded-full bg-destructive" />
-        00:18
+    <div className="flex w-full max-w-[13.5rem] items-center gap-2 rounded-md bg-card p-1.5 pl-3 text-xs">
+      <SignalMeter level={0.7} state="listening" />
+      <span className="font-medium tabular-nums text-foreground">
+        0:07 <span className="font-normal text-muted-foreground">of 0:40</span>
       </span>
-      <div className="flex items-center gap-0.5">
-        {[5, 13, 9, 16, 11, 7, 12].map((h, i) => (
-          <span key={i} style={{ height: `${h}px` }} className="w-1 rounded-full bg-brand/80" />
-        ))}
-      </div>
-      <div className="flex items-center gap-1">
-        <span className="inline-flex size-5 items-center justify-center rounded-sm bg-muted text-foreground">
-          <Pause size={9} />
-        </span>
-        <span className="inline-flex size-5 items-center justify-center rounded-sm bg-destructive text-background">
-          <Square size={8} />
-        </span>
-      </div>
+      <Button className="ml-auto" size="xs">
+        <Square aria-hidden fill="currentColor" strokeWidth={0} />
+        Stop
+      </Button>
     </div>
   ),
+
+  "live-pill": () => <LivePill label="Listening" level={0.7} state="listening" text="Move the review" />,
 
   speech: () => (
     <div className="flex w-full max-w-[14rem] items-center justify-between gap-2 rounded-lg bg-card px-2.5 py-2">

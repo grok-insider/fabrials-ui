@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { Card, CardContent, CardHeader, Table, numberFormat, useClock, useLocale } from "@fabrials/ui";
+import { Card, CardContent, CardHeader, Disclosure, DisclosureSummary, Table, numberFormat, useClock, useLocale } from "@fabrials/ui";
 import { ProviderCard } from "./providers";
 import type { SynchronizedAccount } from "./contracts";
 import {
@@ -129,8 +129,8 @@ export function SynchronizedAccounts({
                     )}
                     {account.local_usage.partial ? text.partial : ""}
                   </p>
-                  <details>
-                    <summary>{text.dailyUsage}</summary>
+                  <Disclosure>
+                    <DisclosureSummary size="sm">{text.dailyUsage}</DisclosureSummary>
                     <Table>
                       <thead>
                         <tr>
@@ -149,7 +149,7 @@ export function SynchronizedAccounts({
                         ))}
                       </tbody>
                     </Table>
-                  </details>
+                  </Disclosure>
                 </CardContent>
               </Card>
             )}
@@ -181,11 +181,8 @@ export function LinkedAccountUsage({
   const text = { ...linkedAccountUsageLabels, ...labels };
   if (!accounts.length) return null;
   return (
-    <details
-      {...props}
-      className={classes("fb-linked-account-usage", className)}
-    >
-      <summary>{text.sources(accounts.length)}</summary>
+    <Disclosure {...props} className={classes("fb-linked-account-usage", className)}>
+      <DisclosureSummary size="sm">{text.sources(accounts.length)}</DisclosureSummary>
       <SynchronizedAccounts
         accounts={accounts}
         includeLinked
@@ -193,6 +190,6 @@ export function LinkedAccountUsage({
         locale={locale}
         timeZone={timeZone}
       />
-    </details>
+    </Disclosure>
   );
 }

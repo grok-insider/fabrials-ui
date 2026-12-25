@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Archive, Copy, KeyRound, Mail, MoreHorizontal, Pencil, Star, Trash2, Users } from "lucide-react";
+import { Archive, Copy, Mail, MoreHorizontal, Pencil, Star, Trash2 } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -27,6 +27,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Disclosure,
+  DisclosurePanel,
+  DisclosureSummary,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -45,6 +48,8 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
+  ItemUnread,
+  StatusDot,
   Tabs,
   TabsContent,
   TabsList,
@@ -55,8 +60,6 @@ import {
   TooltipTrigger,
 } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
-
-const panel = { padding: "var(--fui-space-3) 0", color: "var(--muted-foreground)" } as const;
 
 export const tabsExamples: ExampleSet = {
   examples: [
@@ -80,15 +83,9 @@ export const tabsExamples: ExampleSet = {
             <TabsTrigger value="keys">Proxy keys</TabsTrigger>
             <TabsTrigger value="accounts">Accounts</TabsTrigger>
           </TabsList>
-          <TabsContent style={panel} value="models">
-            Usage grouped by model.
-          </TabsContent>
-          <TabsContent style={panel} value="keys">
-            Usage grouped by proxy key.
-          </TabsContent>
-          <TabsContent style={panel} value="accounts">
-            Usage grouped by account.
-          </TabsContent>
+          <TabsContent value="models">Usage grouped by model.</TabsContent>
+          <TabsContent value="keys">Usage grouped by proxy key.</TabsContent>
+          <TabsContent value="accounts">Usage grouped by account.</TabsContent>
         </Tabs>
       ),
       align: "start",
@@ -96,7 +93,7 @@ export const tabsExamples: ExampleSet = {
     {
       id: "segmented",
       title: "Segmented",
-      description: "`variant=\"segmented\"` on the list draws the tabs as segments in a well, for a small switch of view inside a panel.",
+      description: "`variant=\"segmented\"` on the list draws the tabs as parts of a track, for a small switch of view inside a panel.",
       code: `<TabsList variant="segmented" aria-label="Chart">…</TabsList>`,
       render: () => (
         <Tabs defaultValue="day">
@@ -110,8 +107,8 @@ export const tabsExamples: ExampleSet = {
     },
     {
       id: "vertical",
-      title: "A rail of sections",
-      description: "`orientation=\"vertical\"` is a settings rail: the current section is a raised row with the Stormlight bar, and the arrows move up and down.",
+      title: "Beside the panel",
+      description: "`orientation=\"vertical\"` puts the tabs in a column beside the panel, for the sections of a settings page. The arrows move up and down; on a phone the column is above the panel.",
       code: `<Tabs defaultValue="identity" orientation="vertical">
   <TabsList aria-label="Settings sections">
     <TabsTrigger value="mailboxes">Mailboxes</TabsTrigger>
@@ -121,25 +118,15 @@ export const tabsExamples: ExampleSet = {
   <TabsContent value="identity">…</TabsContent>
 </Tabs>`,
       render: () => (
-        <Tabs
-          defaultValue="identity"
-          orientation="vertical"
-          style={{ width: "min(100%, 30rem)", border: "1px solid var(--border)", borderRadius: "var(--fui-radius-plate)", overflow: "hidden", background: "var(--card)" }}
-        >
+        <Tabs defaultValue="identity" orientation="vertical" style={{ width: "min(100%, 26rem)" }}>
           <TabsList aria-label="Settings sections">
             <TabsTrigger value="mailboxes">Mailboxes</TabsTrigger>
             <TabsTrigger value="identity">Identity</TabsTrigger>
             <TabsTrigger value="privacy">Privacy</TabsTrigger>
           </TabsList>
-          <TabsContent style={{ padding: "var(--fui-space-4)" }} value="mailboxes">
-            Three mailboxes.
-          </TabsContent>
-          <TabsContent style={{ padding: "var(--fui-space-4)" }} value="identity">
-            How you appear when you send.
-          </TabsContent>
-          <TabsContent style={{ padding: "var(--fui-space-4)" }} value="privacy">
-            What leaves this device.
-          </TabsContent>
+          <TabsContent value="mailboxes">Three mailboxes.</TabsContent>
+          <TabsContent value="identity">How you appear when you send.</TabsContent>
+          <TabsContent value="privacy">What leaves this device.</TabsContent>
         </Tabs>
       ),
       align: "start",
@@ -152,7 +139,7 @@ export const accordionExamples: ExampleSet = {
     {
       id: "questions",
       title: "Questions and answers",
-      description: "Each `AccordionItem` has a `value`; `defaultValue` lists the open ones. The body rises out of a slight blur as it opens, and the chevron turns.",
+      description: "Each `AccordionItem` has a `value`; `defaultValue` lists the open ones. The text opens under its title and the chevron turns.",
       code: `<Accordion defaultValue={["share"]}>
   <AccordionItem value="share">
     <AccordionTrigger>What does sharing publish?</AccordionTrigger>
@@ -179,31 +166,28 @@ export const accordionExamples: ExampleSet = {
       align: "start",
     },
     {
-      id: "rows",
+      id: "tools",
       title: "A stack of tools",
-      description:
-        "`variant=\"rows\"` turns each item into a 44 px row; the trigger takes an `icon` and an `aside` (tags, counts) that sits outside it and describes it, for independent panels such as the tools of a reader. Several can be open at once with `multiple`.",
-      code: `<Accordion variant="rows" multiple defaultValue={["senders"]}>
-  <AccordionItem value="senders">
-    <AccordionTrigger icon={<Users />} aside={<Badge>1,206</Badge>}>Senders</AccordionTrigger>
-    <AccordionContent>…</AccordionContent>
-  </AccordionItem>
-</Accordion>`,
+      description: "Tools that have nothing to do with each other are one `Disclosure` each: it opens on its own, keeps what was typed in it, and its count is part of its name.",
+      code: `<Disclosure open>
+  <DisclosureSummary count={<Badge>1,206</Badge>}>Senders</DisclosureSummary>
+  <DisclosurePanel>…</DisclosurePanel>
+</Disclosure>
+<Disclosure>
+  <DisclosureSummary count={<Badge tone="warning">2 expiring</Badge>}>App passwords</DisclosureSummary>
+  <DisclosurePanel>…</DisclosurePanel>
+</Disclosure>`,
       render: () => (
-        <Accordion defaultValue={["senders"]} multiple style={{ width: "min(100%, 26rem)", border: "1px solid var(--border)", borderRadius: "var(--fui-radius-plate)", overflow: "hidden", background: "var(--card)" }} variant="rows">
-          <AccordionItem value="senders">
-            <AccordionTrigger aside={<Badge>1,206</Badge>} icon={<Users />}>
-              Senders
-            </AccordionTrigger>
-            <AccordionContent>318 send bulk mail; 41 offer one-click unsubscribe.</AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="keys">
-            <AccordionTrigger aside={<Badge tone="warning">2 expiring</Badge>} icon={<KeyRound />}>
-              App passwords
-            </AccordionTrigger>
-            <AccordionContent>Two expire this month.</AccordionContent>
-          </AccordionItem>
-        </Accordion>
+        <div style={{ width: "min(100%, 26rem)" }}>
+          <Disclosure open>
+            <DisclosureSummary count={<Badge>1,206</Badge>}>Senders</DisclosureSummary>
+            <DisclosurePanel>318 send bulk mail; 41 offer one-click unsubscribe.</DisclosurePanel>
+          </Disclosure>
+          <Disclosure>
+            <DisclosureSummary count={<Badge tone="warning">2 expiring</Badge>}>App passwords</DisclosureSummary>
+            <DisclosurePanel>Two expire this month.</DisclosurePanel>
+          </Disclosure>
+        </div>
       ),
       align: "start",
     },
@@ -474,15 +458,15 @@ export const itemExamples: ExampleSet = {
       <ItemTitle><a href="/accounts/personal">Personal</a></ItemTitle>
       <ItemDescription>ana@proton.example · synced 2 minutes ago</ItemDescription>
     </ItemContent>
-    <ItemActions><Badge tone="success" dot>Synced</Badge></ItemActions>
+    <ItemActions><StatusDot size="sm" tone="success" label="Synced" /></ItemActions>
   </Item>
 </ItemGroup>`,
       render: () => (
         <ItemGroup aria-label="Accounts" bordered style={{ width: "min(100%, 30rem)" }}>
           {[
-            { name: "Personal", detail: "ana@proton.example · synced 2 minutes ago", badge: <Badge dot tone="success">Synced</Badge> },
-            { name: "Work", detail: "ana@work.example · reading INBOX, 61%", badge: <Badge dot tone="info">Syncing</Badge> },
-            { name: "Old", detail: "ana.old@mail.example · password rejected", badge: <Badge dot tone="danger">Fix</Badge> },
+            { name: "Personal", detail: "ana@proton.example · synced 2 minutes ago", state: <StatusDot label="Synced" size="sm" tone="success" /> },
+            { name: "Work", detail: "ana@work.example · reading INBOX, 61%", state: <StatusDot label="Syncing" pulse size="sm" tone="info" /> },
+            { name: "Old", detail: "ana.old@mail.example · password rejected", state: <StatusDot label="Password refused" size="sm" tone="danger" /> },
           ].map((account, index) => (
             <Item current={index === 0} key={account.name} stretch>
               <ItemMedia variant="icon">
@@ -494,7 +478,7 @@ export const itemExamples: ExampleSet = {
                 </ItemTitle>
                 <ItemDescription>{account.detail}</ItemDescription>
               </ItemContent>
-              <ItemActions>{account.badge}</ItemActions>
+              <ItemActions>{account.state}</ItemActions>
             </Item>
           ))}
         </ItemGroup>
@@ -504,7 +488,7 @@ export const itemExamples: ExampleSet = {
     {
       id: "states",
       title: "Current, selected and unread",
-      description: "`current` marks the open record with a soft fill and the Stormlight bar, `selected` tints a chosen one, and `unread` weighs its title.",
+      description: "`current` fills the record that is open, `selected` tints one chosen for a bulk action, and `unread` weighs its title. `ItemUnread` hangs in the margin, so every title starts on the same line.",
       code: `<Item current>…</Item>
 <Item selected>…</Item>
 <Item unread>…</Item>`,
@@ -524,7 +508,10 @@ export const itemExamples: ExampleSet = {
           </Item>
           <Item unread>
             <ItemContent>
-              <ItemTitle>Invitation: design review</ItemTitle>
+              <ItemTitle>
+                <ItemUnread />
+                Invitation: design review
+              </ItemTitle>
               <ItemDescription>Unread: the title weighs more.</ItemDescription>
             </ItemContent>
           </Item>

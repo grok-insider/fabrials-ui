@@ -3,7 +3,6 @@ import { afterEach, beforeAll, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ComponentPreview } from "@/components/landing/component-preview";
-import { PlaygroundGallery } from "@/components/playground-gallery";
 import { InstrumentLabDemo } from "@/components/playground/showcase-demos";
 
 beforeAll(() => {
@@ -20,17 +19,9 @@ beforeAll(() => {
 
 afterEach(cleanup);
 
-it("opens display settings and keeps the selected quota through a loading cycle", async () => {
+it("keeps the selected quota through a loading cycle", async () => {
   const user = userEvent.setup();
-  render(
-    <PlaygroundGallery>
-      <section id="agent-workbench" />
-      <section id="instrument-lab">
-        <InstrumentLabDemo />
-      </section>
-    </PlaygroundGallery>,
-  );
-  await user.click(screen.getByRole("link", { name: /Display settings/ }));
+  render(<InstrumentLabDemo />);
   const quota = screen.getByRole("slider", { name: "Monthly quota used" });
   quota.focus();
   await user.keyboard("{End}");
@@ -39,8 +30,7 @@ it("opens display settings and keeps the selected quota through a loading cycle"
   await user.click(loading);
   expect(screen.getByText("Loading quota")).toBeTruthy();
   await user.click(loading);
-  // The reading's text for assistive technology: its visible twin still cycles for 240 ms, and says the same once it settles.
-  expect(screen.getByText("0% left", { selector: ".fui-sr-only" })).toBeTruthy();
+  expect(screen.getByText("0% left")).toBeTruthy();
 });
 
 it("keeps the landscape, download and copyable code in sync while other examples are in use", async () => {

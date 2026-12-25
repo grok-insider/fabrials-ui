@@ -5,6 +5,7 @@ import {
   ArrowDownUp,
   ArrowLeft,
   Bold,
+  ChevronsUpDown,
   Ellipsis,
   Forward,
   Italic,
@@ -21,9 +22,18 @@ import {
   Wrench,
 } from "lucide-react";
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
   Badge,
   Button,
+  Checkbox,
+  SectionHeader,
   buttonVariants,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Disclosure,
   DisclosurePanel,
   DisclosureSummary,
@@ -31,6 +41,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Field,
   FieldGroup,
   FieldLegend,
   FieldSet,
@@ -44,8 +55,9 @@ import {
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
-  PageHeader,
-  SectionHeader,
+  Radio,
+  RadioGroup,
+  Switch,
   TabsList,
   TabsTrigger,
   Tabs,
@@ -58,6 +70,7 @@ import {
   ToolbarSeparator,
   type ThemePreference,
 } from "@fabrials/ui";
+import { Block, Frame, Page } from "./story-frame";
 
 const meta = {
   title: "Tests/Controls",
@@ -66,60 +79,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Page({ title, description, wide = false, children }: { title: string; description: string; wide?: boolean; children: ReactNode }) {
-  return (
-    <main className="catalogue" style={wide ? { maxWidth: "none" } : undefined}>
-      <PageHeader title={title} description={description} />
-      {children}
-    </main>
-  );
-}
-
-/** A width the component is asked to live in: `358` is a phone pane, and the frame never grows past the window. */
-function Frame({ width, dir, children }: { width?: number; dir?: "rtl"; children: ReactNode }) {
-  return (
-    <div
-      dir={dir}
-      style={{
-        width: "100%",
-        boxSizing: "border-box",
-        maxWidth: width ? `${width}px` : undefined,
-        minWidth: 0,
-        border: "1px solid var(--border)",
-        borderRadius: "var(--fui-radius-lg)",
-        background: "var(--card)",
-        padding: "var(--fui-space-3)",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function Block({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
-  return (
-    <section>
-      <SectionHeader title={title} description={description} />
-      <div className="catalogue-stack" style={{ marginTop: "var(--fui-space-3)", gridTemplateColumns: "minmax(0, 1fr)" }}>
-        {children}
-      </div>
-    </section>
-  );
-}
-
 // ------------------------------------------------------------------ IconButton
 
 function IconButtonsPage() {
   return (
     <Page
       title="Icon buttons"
-      description="An icon that always has a name: 44 px, a tooltip on hover and on keyboard focus, and a shortcut when there is one."
+      description="An icon that always has a name, with a tooltip on hover and on keyboard focus, and a shortcut when there is one."
     >
-      <Block title="Sizes and variants" description="Ghost at 44 px is the default. Every size is 44 px on touch.">
+      <Block title="Sizes and variants" description="Ghost at 40 px is the default, as tall as the field beside it. On touch the three sizes are 44 px.">
         <div className="catalogue-row">
           <IconButton label="Search"><Search aria-hidden /></IconButton>
-          <IconButton label="Search, small" size="icon-sm"><Search aria-hidden /></IconButton>
-          <IconButton label="Search, extra small" size="icon-xs"><Search aria-hidden /></IconButton>
+          <IconButton label="Search, large" size="lg"><Search aria-hidden /></IconButton>
+          <IconButton label="Search, small" size="sm"><Search aria-hidden /></IconButton>
+          <IconButton label="Search, for a key inside a field" size="xs"><Search aria-hidden /></IconButton>
           <IconButton label="Search, outline" variant="outline"><Search aria-hidden /></IconButton>
           <IconButton label="Search, secondary" variant="secondary"><Search aria-hidden /></IconButton>
           <IconButton label="Delete" variant="destructive"><Trash2 aria-hidden /></IconButton>
@@ -280,7 +253,7 @@ function ToolbarsPage() {
       </Block>
       <Block
         title="Touch and a larger text size"
-        description="Every target in a toolbar is pinned at 44 px, an icon button, a named ToolbarButton and a Button you put in it (a back link). On a phone (767 px or narrower, or a coarse pointer) the package's touch rule asks for 2.75rem; inside a toolbar the pin wins, so the row keeps its height at a 200 % root font size instead of doubling and wrapping."
+        description="In a toolbar the three sizes are px: 40 for a ToolbarButton and for a Button you put in it, 44 for all of them under a finger. The row keeps its height at a 200 % root font size instead of doubling and wrapping."
       >
         <Frame width={358}>
           <Toolbar aria-label="Message actions, touch">
@@ -355,21 +328,82 @@ function FileInputsPage() {
 
 // ------------------------------------------------------------------ Disclosure
 
+const english = {
+  options: "Advanced options",
+  field: "Reply address",
+  question: "What does sharing publish?",
+  answer: "Provider, plan and usage summaries. Never credentials or prompts.",
+  log: "Raw log",
+  line: "Connected at 09:31 and read 12 messages.",
+};
+const arabic: typeof english = {
+  options: "خيارات متقدمة",
+  field: "عنوان الرد",
+  question: "ماذا تنشر المشاركة؟",
+  answer: "ملخصات المزوّد والخطة والاستخدام فقط.",
+  log: "السجل الخام",
+  line: "تم الاتصال وقراءة ١٢ رسالة.",
+};
+
+/** The three that open in the page, one closed and one open of each, in columns of one width. */
+function SideBySide({ words, dir }: { words: typeof english; dir?: "rtl" }) {
+  const column = (name: string, children: ReactNode) => (
+    <div data-testid={name}>
+      <SectionHeader title={name} headingLevel={3} />
+      {children}
+    </div>
+  );
+  return (
+    <div dir={dir} style={{ display: "grid", gap: "var(--fui-space-8)", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 18rem), 1fr))", alignItems: "start" }}>
+      {column("Disclosure", [false, true].map((open) => (
+        <Disclosure key={String(open)} open={open}>
+          <DisclosureSummary>{words.options}</DisclosureSummary>
+          <DisclosurePanel>
+            <Field label={words.field}>{(props) => <Input {...props} defaultValue="ana@example.com" dir="ltr" />}</Field>
+          </DisclosurePanel>
+        </Disclosure>
+      )))}
+      {column("Accordion", (
+        <Accordion defaultValue={["true"]} multiple>
+          {[false, true].map((open) => (
+            <AccordionItem key={String(open)} value={String(open)}>
+              <AccordionTrigger headingLevel={4}>{words.question}</AccordionTrigger>
+              <AccordionContent>{words.answer}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      ))}
+      {column("Collapsible", [false, true].map((open) => (
+        <Collapsible key={String(open)} defaultOpen={open} style={{ paddingBlock: "0.375rem" }}>
+          <CollapsibleTrigger render={<Button variant="outline" size="sm" />}>{words.log}<ChevronsUpDown aria-hidden /></CollapsibleTrigger>
+          <CollapsibleContent style={{ marginBlockStart: "var(--fui-space-2)", padding: "var(--fui-space-3)", borderRadius: "var(--fui-radius-plate)", background: "var(--card)" }}>
+            {words.line}
+          </CollapsibleContent>
+        </Collapsible>
+      )))}
+    </div>
+  );
+}
+
 function DisclosuresPage() {
   const rows = ["Ana Lopez", "Kai Nakamura", "Priya Shah"];
   return (
     <Page
-      title="Disclosures"
-      description="A styled native details element: no JavaScript, exact on the server, and the panel stays in the page."
+      wide
+      title="What opens in the page"
+      description="Disclosure and Accordion share a row, with the chevron at its end. Collapsible is a panel for a button of your own. The three open in 150 ms with a pointer and at once with a key."
     >
-      <Block title="Sizes and chevrons" description="md is the 44 px default, lg is a section title, sm a quiet line whose 44 px target is invisible.">
+      <Block title="Side by side" description="Closed and open. The button and the plate of the third are the host's.">
+        <SideBySide words={english} />
+      </Block>
+      <Block title="Sizes" description="md is a row of 44 px, lg the title of a section, sm a quiet line whose 44 px target takes no room.">
         <Frame width={640}>
           <Disclosure>
             <DisclosureSummary>Advanced options</DisclosureSummary>
             <DisclosurePanel>Options that most people never change.</DisclosurePanel>
           </Disclosure>
           <Disclosure open>
-            <DisclosureSummary size="lg" chevron="start" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
+            <DisclosureSummary size="lg" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
             <DisclosurePanel>
               <ul className="catalogue-stack" style={{ margin: 0, paddingInlineStart: "var(--fui-space-4)" }}>
                 {rows.map((name) => (<li key={name}>{name}</li>))}
@@ -382,15 +416,39 @@ function DisclosuresPage() {
           </Disclosure>
         </Frame>
       </Block>
-      <Block title="Long summary, in a 358 px pane">
+      <Block title="Long words, in a 358 px pane">
         <Frame width={358}>
           <Disclosure>
             <DisclosureSummary count={<Badge variant="outline">128</Badge>}>A summary long enough that it has to wrap inside the narrow column</DisclosureSummary>
             <DisclosurePanel>The panel keeps its content mounted while it is closed.</DisclosurePanel>
           </Disclosure>
+          <Accordion>
+            <AccordionItem value="long">
+              <AccordionTrigger headingLevel={3}>A title long enough that it has to wrap inside the narrow column</AccordionTrigger>
+              <AccordionContent>Its text.</AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="off" disabled>
+              <AccordionTrigger headingLevel={3}>Unavailable</AccordionTrigger>
+              <AccordionContent>Its text.</AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </Frame>
+      </Block>
+      <Block title="A stack of tools" description="One disclosure for each: it opens on its own and keeps what was typed in it. Its count is part of its name.">
+        <Frame width={544}>
           <Disclosure open>
-            <DisclosureSummary chevron="start">Open, chevron first</DisclosureSummary>
-            <DisclosurePanel>Content.</DisclosurePanel>
+            <DisclosureSummary count={<Badge>3</Badge>}>Reminders</DisclosureSummary>
+            <DisclosurePanel>
+              <Field label="Remind me about">{(props) => <Input {...props} defaultValue="Renewal quote" />}</Field>
+            </DisclosurePanel>
+          </Disclosure>
+          <Disclosure>
+            <DisclosureSummary count={<Badge>12</Badge>}>Labels</DisclosureSummary>
+            <DisclosurePanel>Twelve labels. Rename one from its row.</DisclosurePanel>
+          </Disclosure>
+          <Disclosure>
+            <DisclosureSummary count={<Badge tone="danger">Failed</Badge>}>Rules</DisclosureSummary>
+            <DisclosurePanel>The last run failed at 09:31.</DisclosurePanel>
           </Disclosure>
         </Frame>
       </Block>
@@ -408,14 +466,15 @@ function DisclosuresPage() {
           </form>
         </Frame>
       </Block>
-      <Block title="Right to left" description="The chevron before the label points to the inline end, so it points left.">
+      <Block title="Right to left">
+        <SideBySide dir="rtl" words={arabic} />
         <Frame width={358} dir="rtl">
           <Disclosure>
-            <DisclosureSummary chevron="start" count={<Badge variant="outline">3</Badge>}>المحادثة</DisclosureSummary>
+            <DisclosureSummary size="lg" count={<Badge variant="outline">3</Badge>}>المحادثة</DisclosureSummary>
             <DisclosurePanel>نص الرسائل.</DisclosurePanel>
           </Disclosure>
           <Disclosure open>
-            <DisclosureSummary>خيارات متقدمة</DisclosureSummary>
+            <DisclosureSummary size="sm">خيارات متقدمة</DisclosureSummary>
             <DisclosurePanel>محتوى.</DisclosurePanel>
           </Disclosure>
         </Frame>
@@ -424,7 +483,7 @@ function DisclosuresPage() {
         <Loading when label="Loading the conversation">
           <Frame width={640}>
             <Disclosure open>
-              <DisclosureSummary size="lg" chevron="start" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
+              <DisclosureSummary size="lg" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
               <DisclosurePanel>Three messages in this conversation.</DisclosurePanel>
             </Disclosure>
           </Frame>
@@ -438,12 +497,35 @@ function DisclosuresPage() {
 
 const colours = ["Red", "Amber", "Green", "Blue", "Violet", "Grey"];
 
+function Reminders() {
+  const [on, setOn] = useState(false);
+  return (
+    <FieldSet data-testid="reminders" disabled={!on}>
+      <FieldLegend divider={false} variant="label">
+        <Switch checked={on} label="Reminders" onCheckedChange={setOn} />
+      </FieldLegend>
+      <Field label="Send them to">
+        <Input defaultValue="ana@example.com" />
+      </Field>
+      <Checkbox defaultChecked label="Send a copy to me" />
+      <NativeCheckbox label="On weekends too" />
+      <RadioGroup aria-label="When" defaultValue="morning">
+        <Radio label="In the morning" value="morning" />
+        <Radio label="In the evening" value="evening" />
+      </RadioGroup>
+      <div>
+        <Button variant="outline">Send one now</Button>
+      </div>
+    </FieldSet>
+  );
+}
+
 function FieldSetsPage() {
   const [colour, setColour] = useState("Blue");
   return (
     <Page
       title="Field sets and native choices"
-      description="Grouped form fields on real fieldsets, and native radios and checkboxes that a disabled fieldset disables."
+      description="Grouped form fields on real fieldsets, and native radios and checkboxes."
     >
       <Block title="A form with subsections" description="The hairline above a legend is drawn only between consecutive fieldsets; the first has none.">
         <Frame width={640}>
@@ -451,31 +533,35 @@ function FieldSetsPage() {
             <FieldSet>
               <FieldLegend>Name</FieldLegend>
               <FieldGroup layout="columns">
-                <div className="catalogue-stack"><Label htmlFor="fs-given">Given name</Label><Input id="fs-given" defaultValue="Ana" /></div>
-                <div className="catalogue-stack"><Label htmlFor="fs-family">Family name</Label><Input id="fs-family" defaultValue="Lopez" /></div>
+                <Field label="Given name">
+                  <Input defaultValue="Ana" />
+                </Field>
+                <Field label="Family name">
+                  <Input defaultValue="Lopez" />
+                </Field>
               </FieldGroup>
             </FieldSet>
             <FieldSet>
               <FieldLegend>Email addresses</FieldLegend>
               <FieldSet>
                 <FieldLegend variant="label">Email 1</FieldLegend>
-                <div className="catalogue-stack"><Label htmlFor="fs-mail-1">Address</Label><Input id="fs-mail-1" defaultValue="ana@example.com" /></div>
+                <Field label="Address">
+                  <Input defaultValue="ana@example.com" />
+                </Field>
               </FieldSet>
               <FieldSet>
                 <FieldLegend variant="label">Email 2</FieldLegend>
-                <div className="catalogue-stack"><Label htmlFor="fs-mail-2">Address</Label><Input id="fs-mail-2" /></div>
+                <Field label="Address">
+                  <Input />
+                </Field>
               </FieldSet>
             </FieldSet>
           </form>
         </Frame>
       </Block>
-      <Block title="A disabled field set" description="Native controls inside are disabled. A Base UI checkbox or switch is not native: disable those yourself.">
+      <Block title="A field set that is off" description="Every control inside is off with it, except what stands in its legend: the switch that turns the rest on.">
         <Frame width={640}>
-          <FieldSet disabled>
-            <FieldLegend divider={false}>Saving</FieldLegend>
-            <div className="catalogue-stack"><Label htmlFor="fs-d-name">Name</Label><Input id="fs-d-name" defaultValue="Ana" /></div>
-            <NativeCheckbox label="Send a copy to me" defaultChecked />
-          </FieldSet>
+          <Reminders />
         </Frame>
       </Block>
       <Block title="Native radio groups" description="Stack or grid. The arrow keys move within the group natively.">
@@ -496,13 +582,11 @@ function FieldSetsPage() {
       </Block>
       <Block title="Native checkboxes" description="Unchecked, checked, mixed (select all with some rows ticked), disabled, and in a whole-row label.">
         <Frame width={358}>
-          <div className="catalogue-stack">
-            <NativeCheckbox label="Unchecked" />
-            <NativeCheckbox label="Checked" defaultChecked />
-            <NativeCheckbox label="Mixed: some selected" indeterminate checked={false} onChange={() => undefined} />
-            <NativeCheckbox label="Disabled" disabled />
-            <NativeCheckbox label="Disabled and checked" disabled defaultChecked />
-          </div>
+          <NativeCheckbox label="Unchecked" />
+          <NativeCheckbox label="Checked" defaultChecked />
+          <NativeCheckbox label="Mixed: some selected" indeterminate checked={false} onChange={() => undefined} />
+          <NativeCheckbox label="Disabled" disabled />
+          <NativeCheckbox label="Disabled and checked" disabled defaultChecked />
         </Frame>
       </Block>
       <Block title="Right to left">
@@ -536,9 +620,9 @@ function TogglesPage() {
   return (
     <Page
       title="Toggles and segments"
-      description="Segmented controls keep their look on touch and narrow screens and get a 44 px hit area; size lg paints the whole height."
+      description="A track of keys is as tall as the button and the field beside it, and each key answers over the whole of that height."
     >
-      <Block title="Sizes" description="sm 26 px, default 34 px, lg 44 px painted on every pointer (the group's own 3 px padding stays around it, so an lg group is 50 px tall); on touch the others get a 44 px hit area.">
+      <Block title="Sizes" description="The size is the group's: 32, 40 and 44 px over all, and 44 on touch.">
         <div className="catalogue-row">
           {(["sm", "default", "lg"] as const).map((size) => (
             <ToggleGroup key={size} aria-label={`Range, ${size}`} size={size} defaultValue={["7d"]}>
@@ -549,7 +633,7 @@ function TogglesPage() {
           ))}
         </div>
       </Block>
-      <Block title="Theme switcher" description="size defaults to sm, as before; lg paints 44 px on every pointer, for a settings row of primary 44 px targets.">
+      <Block title="Theme switcher" description="Small by default, for a header; the three sizes are those of a toggle group.">
         <div className="catalogue-row">
           <ThemeSwitcher value={theme} onValueChange={setTheme} label="Theme, small" />
           <ThemeSwitcher value={theme} onValueChange={setTheme} label="Theme, default" size="default" />
@@ -606,6 +690,7 @@ function FiltersPage() {
   const [chosen, setChosen] = useState<string[]>(["grok", "codex"]);
   const [none, setNone] = useState<string[]>([]);
   const [one, setOne] = useState<string[]>(["claude"]);
+  const [gone, setGone] = useState<string[]>(["claude", "retired-provider"]);
   return (
     <Page
       title="Filters"
@@ -639,12 +724,14 @@ function FiltersPage() {
           <FilterChip disabled label="Mailbox" value="Archive" onRemove={() => undefined} />
         </div>
       </Block>
-      <Block title="Multi-select" description="The trigger is as wide as its summary, from 10rem to 20rem: the placeholder, one name, or the first name and how many more. The popup is at least as wide.">
+      <Block title="Multi-select" description="The trigger is as wide as its summary, from 10rem to 20rem: the placeholder, one name, or the first name and how many more. A chosen value that is no longer offered still shows, and with nothing to offer the field is off.">
         <div className="catalogue-row" style={{ alignItems: "end" }}>
           <MultiSelect id="story-providers-none" label="Providers" options={providers} value={none} onValueChange={setNone} />
           <MultiSelect id="story-providers-one" label="Providers, one" options={providers} value={one} onValueChange={setOne} />
           <MultiSelect id="story-providers" label="Providers, several" options={providers} value={chosen} onValueChange={setChosen} />
+          <MultiSelect id="story-providers-gone" label="Providers, one gone" options={providers} value={gone} onValueChange={setGone} />
           <MultiSelect id="story-providers-off" label="Providers, disabled" options={providers} value={["grok"]} onValueChange={() => undefined} disabled />
+          <MultiSelect id="story-providers-empty" label="Providers, none to offer" options={[]} value={[]} onValueChange={() => undefined} />
         </div>
       </Block>
       <Block title="In a 358 px pane">
@@ -694,7 +781,7 @@ const arabicColours = [
 ] as const;
 
 function Swatch({ tone }: { tone: string }) {
-  return <span aria-hidden="true" data-tone={tone} style={{ display: "inline-block", inlineSize: "0.875rem", blockSize: "0.875rem", flex: "none", borderRadius: "var(--fui-radius-xs)", background: "var(--brand)" }} />;
+  return <span aria-hidden="true" data-tone={tone} style={{ inlineSize: "0.875rem", blockSize: "0.875rem", flex: "none", marginBlockStart: "0.1875rem", borderRadius: "var(--fui-radius-xs)", background: "var(--brand)" }} />;
 }
 
 function RadioGridPage() {
@@ -708,7 +795,7 @@ function RadioGridPage() {
           value={tone}
           checked={value === tone}
           onChange={() => setValue(tone)}
-          label={<span style={{ display: "inline-flex", alignItems: "center", gap: "var(--fui-space-2)" }}><Swatch tone={tone} />{name}</span>}
+          label={<span style={{ display: "inline-flex", gap: "var(--fui-space-2)" }}><Swatch tone={tone} />{name}</span>}
         />
       ))}
     </NativeRadioGroup>

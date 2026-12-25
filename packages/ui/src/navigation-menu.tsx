@@ -1,28 +1,37 @@
 "use client";
-// Origin: shadcn/ui (Base UI Navigation Menu), copied 2026-09-22. Restyled with fui- classes in 0.4 so it renders without Tailwind.
+// Origin: shadcn/ui (Base UI Navigation Menu), copied 2026-09-22.
 
-import type * as React from "react";
+import { useState, type ComponentPropsWithRef } from "react";
 import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/navigation-menu";
 import { ChevronDownIcon } from "lucide-react";
-import { classes as cn } from "./shared";
+import { classes } from "./shared";
 
 type Styled<T> = Omit<T, "className"> & { className?: string };
+
+/** A click that no pointer made (Enter, Space, a screen reader) and a press of a key: what they do is there at once. */
+const byKey = (event: Event) => !/^(mouse|pointer|touch)/.test(event.type) && (event as UIEvent).detail === 0;
 
 function NavigationMenu({
   align = "start",
   className,
   children,
+  onValueChange,
   ...props
 }: Styled<NavigationMenuPrimitive.Root.Props> &
   Pick<NavigationMenuPrimitive.Positioner.Props, "align">) {
+  const [keyed, setKeyed] = useState(false);
   return (
     <NavigationMenuPrimitive.Root
       data-slot="navigation-menu"
-      className={cn("fui-nav-menu", className)}
+      className={classes("fui-nav-menu", className)}
+      onValueChange={(value, details) => {
+        setKeyed(byKey(details.event));
+        onValueChange?.(value, details);
+      }}
       {...props}
     >
       {children}
-      <NavigationMenuPositioner align={align} />
+      <NavigationMenuPositioner align={align} data-keyed={keyed || undefined} />
     </NavigationMenuPrimitive.Root>
   );
 }
@@ -30,11 +39,11 @@ function NavigationMenu({
 function NavigationMenuList({
   className,
   ...props
-}: Styled<React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.List>>) {
+}: Styled<ComponentPropsWithRef<typeof NavigationMenuPrimitive.List>>) {
   return (
     <NavigationMenuPrimitive.List
       data-slot="navigation-menu-list"
-      className={cn("fui-nav-menu-list", className)}
+      className={classes("fui-nav-menu-list", className)}
       {...props}
     />
   );
@@ -43,18 +52,18 @@ function NavigationMenuList({
 function NavigationMenuItem({
   className,
   ...props
-}: Styled<React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.Item>>) {
+}: Styled<ComponentPropsWithRef<typeof NavigationMenuPrimitive.Item>>) {
   return (
     <NavigationMenuPrimitive.Item
       data-slot="navigation-menu-item"
-      className={cn("fui-nav-menu-item", className)}
+      className={classes("fui-nav-menu-item", className)}
       {...props}
     />
   );
 }
 
 function navigationMenuTriggerStyle(options: { className?: string } = {}) {
-  return cn("fui-nav-menu-trigger", options.className);
+  return classes("fui-nav-menu-trigger", options.className);
 }
 
 function NavigationMenuTrigger({
@@ -65,7 +74,7 @@ function NavigationMenuTrigger({
   return (
     <NavigationMenuPrimitive.Trigger
       data-slot="navigation-menu-trigger"
-      className={cn("fui-nav-menu-trigger", className)}
+      className={classes("fui-nav-menu-trigger", className)}
       {...props}
     >
       {children}
@@ -81,7 +90,7 @@ function NavigationMenuContent({
   return (
     <NavigationMenuPrimitive.Content
       data-slot="navigation-menu-content"
-      className={cn("fui-nav-menu-content", className)}
+      className={classes("fui-nav-menu-content", className)}
       {...props}
     />
   );
@@ -102,7 +111,7 @@ function NavigationMenuPositioner({
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
-        className={cn("fui-positioner", "fui-nav-menu-positioner", className)}
+        className={classes("fui-positioner", "fui-nav-menu-positioner", className)}
         {...props}
       >
         <NavigationMenuPrimitive.Popup className="fui-nav-menu-popup">
@@ -120,7 +129,7 @@ function NavigationMenuLink({
   return (
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
-      className={cn("fui-nav-menu-link", className)}
+      className={classes("fui-nav-menu-link", className)}
       {...props}
     />
   );
@@ -129,11 +138,11 @@ function NavigationMenuLink({
 function NavigationMenuIndicator({
   className,
   ...props
-}: Styled<React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.Icon>>) {
+}: Styled<ComponentPropsWithRef<typeof NavigationMenuPrimitive.Icon>>) {
   return (
     <NavigationMenuPrimitive.Icon
       data-slot="navigation-menu-indicator"
-      className={cn("fui-nav-menu-indicator", className)}
+      className={classes("fui-nav-menu-indicator", className)}
       {...props}
     >
       <span className="fui-nav-menu-indicator-arrow" />

@@ -3,12 +3,13 @@
 import type { ReactNode } from "react";
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ButtonStyleProps } from "./button-variants";
+import { buttonSize } from "./canonical-size";
 import { classes, type StyledProps } from "./shared";
 import { Spinner } from "./spinner";
 
 export type ButtonProps = StyledProps<BaseButton.Props> &
   ButtonStyleProps & {
-    /** Keeps the label, adds a spinner and blocks repeated activation. */
+    /** Puts a spinner where the icon is, or over the words when there is none, and blocks repeated activation. The width stays. */
     loading?: boolean;
     /** What the button says while `loading` ("Saving"), in place of its children. The width follows the text. */
     loadingLabel?: ReactNode;
@@ -30,7 +31,7 @@ export function Button({
       data-slot="button"
       className={classes("fui-button", className)}
       data-variant={variant}
-      data-size={size}
+      data-size={buttonSize(size)}
       data-loading={loading || undefined}
       aria-busy={loading || undefined}
       disabled={disabled || loading}
@@ -38,7 +39,7 @@ export function Button({
       {...props}
     >
       {loading ? (
-        <Spinner aria-hidden className="fui-button-spinner" />
+        <Spinner aria-hidden className="fui-button-spinner" data-over={loadingLabel == null || undefined} />
       ) : null}
       {loading && loadingLabel != null ? loadingLabel : children}
     </BaseButton>

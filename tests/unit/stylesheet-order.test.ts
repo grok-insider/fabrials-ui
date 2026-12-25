@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aiStyles, styleRules, uiStyles } from "./read-styles";
 
-// `declared()` answers what a rule says inside a query, even when a later rule of the same selector outside it says otherwise and
-// wins. That fault shows only on a phone, under a finger, in forced colors or with reduced motion, so no picture at rest has it.
+// `declared()` knows a property by its name, so it does not see that a later `border` outside a query undoes the `border-color` inside
+// it. That fault shows only on a phone, under a finger, in forced colors or with reduced motion, so no picture at rest has it.
 
 /** A shorthand resets its longhands: `border` undoes `border-color`. */
 const covers = (later: string, earlier: string) => later === earlier || earlier.startsWith(`${later}-`);

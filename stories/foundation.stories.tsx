@@ -54,6 +54,7 @@ import {
   SheetContent,
   Skeleton,
   StatePanel,
+  StatusDot,
   Switch,
   Table,
   Tabs,
@@ -98,7 +99,9 @@ function ControlsDemo() {
           <Button disabled>Unavailable</Button>
           <Button variant="link">Read documentation</Button>
           <Button variant="accent">Connect</Button>
-          <Button loading>Saving…</Button>
+          <Button loading loadingLabel="Saving">
+            Save
+          </Button>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger
@@ -657,7 +660,7 @@ function ThemeIslandsDemo() {
       <div style={{ display: "flex", gap: "var(--fui-space-2)", flexWrap: "wrap" }}>
         <Button>Primary</Button>
         <Button variant="outline">Outline</Button>
-        <Badge tone="success" dot>Connected</Badge>
+        <StatusDot label="Connected" tone="success" />
       </div>
     </section>
   );

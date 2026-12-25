@@ -25,7 +25,9 @@ import {
   RelativeTime,
   SectionHeader,
   StatePanel,
+  StatusDot,
   avatarInitials,
+  badgeVariants,
   formatBytes,
   useConfirm,
   useModifierKey,
@@ -47,8 +49,11 @@ function Page({ title, description, children }: { title: string; description: st
   );
 }
 
-/** A width the piece is asked to live in: `358` is a phone pane, and the frame never grows past the window. */
-function Frame({ width, dir, height, children }: { width?: number; dir?: "rtl"; height?: number; children: ReactNode }) {
+/**
+ * A width the piece is asked to live in: `358` is a phone pane, and the frame never grows past the window. `bare` is that width on the
+ * page and nothing else, for a piece that has a plate of its own.
+ */
+function Frame({ width, dir, height, bare, children }: { width?: number; dir?: "rtl"; height?: number; bare?: boolean; children: ReactNode }) {
   return (
     <div
       dir={dir}
@@ -58,10 +63,7 @@ function Frame({ width, dir, height, children }: { width?: number; dir?: "rtl"; 
         maxWidth: width ? `${width}px` : undefined,
         height: height ? `${height}px` : undefined,
         minWidth: 0,
-        border: "1px solid var(--border)",
-        borderRadius: "var(--fui-radius-lg)",
-        background: "var(--card)",
-        padding: "var(--fui-space-3)",
+        ...(bare ? {} : { border: "1px solid var(--border)", borderRadius: "var(--fui-radius-lg)", background: "var(--card)", padding: "var(--fui-space-3)" }),
       }}
     >
       {children}
@@ -99,7 +101,7 @@ function StatePanelsPage() {
       description="A compact size and an inline variant for embedded regions: drawers, popovers, sidebars, list slots and palettes."
     >
       <Block title="Every state, size sm (16 px padding)" description="The same icon and text as the default; only the padding changes.">
-        <Frame width={358}>
+        <Frame bare width={358}>
           <div className="catalogue-stack">
             {states.map((item) => (
               <StatePanel key={item.state} size="sm" headingLevel={3} {...item} />
@@ -107,7 +109,7 @@ function StatePanelsPage() {
           </div>
         </Frame>
       </Block>
-      <Block title="Every state, inline (no border, no tint)" description="For an overlay or a palette that already sits in a panel. The icon still carries the state; an error keeps role alert.">
+      <Block title="Every state, inline (no surface)" description="For an overlay or a palette that already sits in a panel. The icon still carries the state; an error keeps role alert.">
         <Frame width={358}>
           <div className="catalogue-stack">
             {states.map((item) => (
@@ -116,24 +118,27 @@ function StatePanelsPage() {
           </div>
         </Frame>
       </Block>
-      <Block title="Default size, for comparison">
-        <div className="catalogue-stack">
-          <StatePanel state="error" title="Folders failed to load" description="The connection dropped before the list arrived." actions={retry} />
+      <Block title="The width of a page" description="The action is on the title's line, whatever its size, and adds no height. A title alone is centred on it.">
+        <div className="catalogue-stack" data-testid="wide-panels">
+          <StatePanel state="error" title="Folders failed to load" description="The connection dropped before the list arrived." actions={<Button variant="outline">Try again</Button>} />
+          <StatePanel state="stale" title="Showing the last folders" description="They may be out of date." actions={retry} />
+          <StatePanel state="offline" title="You are offline" description="Changes wait for the connection." />
+          <StatePanel state="empty" title="No folders match" actions={<Button variant="outline">Clear filters</Button>} />
           <StatePanel state="empty" align="center" title="No folders yet" description="Create one to sort your mail." actions={<Button variant="secondary" size="sm">New folder</Button>} />
         </div>
       </Block>
-      <Block title="Centred and filling a region" description="fill takes the height of a region that has one: an empty reader pane. inline drops the border; sm keeps 16 px.">
+      <Block title="Centred and filling a region" description="fill takes the height of a region that has one: an empty reader pane. inline has no surface; sm keeps 16 px.">
         <div className="catalogue-grid">
           <Frame height={220}>
             <StatePanel state="empty" align="center" variant="inline" size="sm" fill title="Select a message" description="Its content shows here." />
           </Frame>
-          <Frame height={220}>
+          <Frame bare height={220}>
             <StatePanel state="empty" align="center" fill title="Select a message" description="Its content shows here." />
           </Frame>
         </div>
       </Block>
-      <Block title="In a 358 px pane: long content" description="Long titles and descriptions wrap; the actions wrap below.">
-        <Frame width={358}>
+      <Block title="In a 358 px pane: long content" description="Long titles and descriptions wrap; the actions go under the words, on their edge.">
+        <Frame bare width={358}>
           <StatePanel
             state="error"
             size="sm"
@@ -150,13 +155,13 @@ function StatePanelsPage() {
         </Frame>
       </Block>
       <Block title="Right to left">
-        <Frame width={358} dir="rtl">
+        <Frame bare width={358} dir="rtl">
           <StatePanel state="stale" size="sm" headingLevel={3} title="عرض آخر المجلدات" description="قد تكون قديمة." actions={<Button variant="secondary" size="sm">إعادة المحاولة</Button>} />
         </Frame>
       </Block>
       <Block title="Loading" description="The panel becomes its own skeleton; the icon and text turn into blocks and bars.">
         <Loading when label="Loading the panel">
-          <Frame width={358}>
+          <Frame bare width={358}>
             <StatePanel state="empty" size="sm" headingLevel={3} title="No folders yet" description="Create one to sort your mail." actions={<Button variant="secondary" size="sm">New folder</Button>} />
           </Frame>
         </Loading>
@@ -391,11 +396,13 @@ function KeysPage() {
       </Block>
       <Block title="In a button, a tooltip and a narrow row">
         <div className="catalogue-row">
-          <Button variant="outline">
-            <Search aria-hidden />
-            Search
-            <KbdGroup aria-hidden><Kbd mod /><Kbd>K</Kbd></KbdGroup>
-          </Button>
+          {(["outline", "default", "accent", "destructive"] as const).map((variant) => (
+            <Button key={variant} variant={variant}>
+              <Search aria-hidden />
+              Search
+              <KbdGroup aria-hidden><Kbd mod /><Kbd>K</Kbd></KbdGroup>
+            </Button>
+          ))}
           <IconButton label="Go to inbox" variant="outline" shortcut={{ keys: ["g", "i"], sequence: true }}><Bell aria-hidden /></IconButton>
         </div>
         <Frame width={358}>
@@ -522,12 +529,20 @@ function NoticesPage() {
 
 // ------------------------------------------------------------------ Badge
 
+const tones = [
+  { tone: "neutral", words: "Not verified" },
+  { tone: "info", words: "Syncing" },
+  { tone: "success", words: "Connected" },
+  { tone: "warning", words: "3 h old" },
+  { tone: "danger", words: "Password refused" },
+] as const;
+
 const labelTones = [
   { name: "Receipts", tone: "var(--chart-1)" },
   { name: "Travel", tone: "var(--chart-2)" },
   { name: "Family", tone: "var(--chart-3)" },
-  { name: "Red", tone: "var(--chart-4)" },
-  { name: "Purple", tone: "var(--chart-5)" },
+  { name: "Birthdays", tone: "var(--chart-4)" },
+  { name: "Garden", tone: "var(--chart-5)" },
 ] as const;
 
 function TagsPage() {
@@ -535,8 +550,42 @@ function TagsPage() {
   return (
     <Page
       title="Tags"
-      description="A tag whose colour is data: --fui-badge-solid tints the tag and its dot, --fui-badge-ink is the text, dotColor recolours the dot alone, and truncate keeps a long name in its row."
+      description="A tag is a short fact and a state is a mark with its word. Every tone, size and variant of both, and tags whose colour is data."
     >
+      <Block title="Tones" description="Soft, outline and solid; the tag a host draws itself with badgeVariants looks the same.">
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <Badge key={tone} tone={tone}>{words}</Badge>)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <Badge key={tone} tone={tone} variant="outline" dot>{words}</Badge>)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <Badge key={tone} tone={tone} variant="solid" dot>{words}</Badge>)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <a className={badgeVariants({ tone })} href="#tags" key={tone}>{words}</a>)}
+        </div>
+      </Block>
+      <Block title="States" description="StatusDot in the size of the text around it, hollow, and small in the ink of its tone. A soft tag with a dot is drawn the same way.">
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <StatusDot key={tone} label={words} tone={tone} />)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <StatusDot hollow key={tone} label={words} tone={tone} />)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <StatusDot key={tone} label={words} size="sm" tone={tone} />)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <Badge dot key={tone} size="sm" tone={tone}>{words}</Badge>)}
+        </div>
+        <Frame width={220}>
+          <StatusDot label="A state with a long name keeps its mark on the first line" tone="warning" />
+        </Frame>
+        <p style={{ margin: 0 }}>
+          In a sentence the relay is <StatusDot label="online" tone="success" />, and its words share the line with <Badge>12</Badge> others.
+        </p>
+      </Block>
       <Block title="Sizes, icons and counts" description="sm 18 px, the default 20 px, lg 24 px; an icon is a 12 px glyph (14 px in lg) in the tag's ink; a number on its own sits centred in a tag at least as wide as it is tall.">
         <div className="catalogue-row" style={{ alignItems: "center" }}>
           <Badge size="sm" variant="outline">Team</Badge>
@@ -558,12 +607,11 @@ function TagsPage() {
           <Badge size="lg" tone="success"><CircleCheck aria-hidden /> Connected</Badge>
         </div>
       </Block>
-      <Block title="A live dot" description="pulse makes the dot breathe while the state is live; it holds still under reduced motion and in a skeleton.">
+      <Block title="A live mark" description="pulse makes the mark breathe while the state is live; it holds still under reduced motion and in a skeleton.">
         <div className="catalogue-row">
-          <Badge dot pulse tone="info">Syncing</Badge>
-          <Badge dot pulse tone="danger">Recording</Badge>
-          <Badge dot="hollow" pulse>Waiting</Badge>
-          <Badge size="lg" dot pulse tone="success">Live</Badge>
+          <StatusDot label="Syncing" pulse tone="info" />
+          <StatusDot label="Recording" pulse size="sm" tone="danger" />
+          <Badge dot pulse tone="success" variant="outline">Live</Badge>
         </div>
       </Block>
       <Block title="Links and buttons" description="render makes the tag a link or a button: it takes the pointer, deepens its tint under it and shows the focus ring; a pressed or current one keeps the deeper tint and draws its edge in its colour.">
@@ -583,26 +631,16 @@ function TagsPage() {
           <Badge render={<button type="button" />} variant="solid" tone="info">New</Badge>
         </div>
       </Block>
-      <Block title="--fui-badge-solid on a neutral tag" description="The marker follows the data colour. The text stays neutral.">
+      <Block title="Colours that are data" description="--fui-status-color on a state, dotColor or --fui-badge-solid on a tag. The mark takes the colour and the text stays neutral.">
         <div className="catalogue-row">
           {labelTones.map(({ name, tone }) => (
-            <Badge key={name} dot style={{ "--fui-badge-solid": tone } as React.CSSProperties}>{name}</Badge>
+            <StatusDot key={name} label={name} style={{ "--fui-status-color": tone } as React.CSSProperties} />
           ))}
         </div>
-      </Block>
-      <Block title="dotColor: the dot alone">
         <div className="catalogue-row">
           {labelTones.map(({ name, tone }) => (
-            <Badge key={name} variant="outline" dot dotColor={tone}>{name}</Badge>
+            <Badge key={name} variant="outline" dot={name === "Family" ? "hollow" : true} dotColor={tone}>{name === "Family" ? "Family, archived" : name}</Badge>
           ))}
-        </div>
-      </Block>
-      <Block title="Hollow dot and states" description='dot="hollow" is an outline dot: an archived or inactive item, said in words as well.'>
-        <div className="catalogue-row">
-          <Badge dot dotColor="var(--chart-2)">Travel</Badge>
-          <Badge variant="outline" dot="hollow" dotColor="var(--chart-2)">Travel · archived</Badge>
-          <Badge tone="success" dot>Connected</Badge>
-          <Badge tone="warning" dot="hollow">Paused</Badge>
         </div>
       </Block>
       <Block title="truncate" description="The tag shrinks to its container and cuts long text with an ellipsis; the full text is in the title. --fui-badge-max caps it.">
@@ -626,8 +664,9 @@ function TagsPage() {
       <Block title="Right to left">
         <Frame width={358} dir="rtl">
           <div className="catalogue-row">
-            <Badge dot dotColor="var(--chart-1)" truncate>إيصالات وفواتير السفر والإقامة والمشتريات الطويلة جدا</Badge>
+            <Badge dot dotColor="var(--chart-1)" truncate variant="outline">إيصالات وفواتير السفر والإقامة والمشتريات الطويلة جدا</Badge>
             <Badge variant="outline" dot="hollow" dotColor="var(--chart-2)">سفر · مؤرشف</Badge>
+            <StatusDot label="تمت المزامنة" tone="success" />
           </div>
         </Frame>
       </Block>
@@ -635,8 +674,9 @@ function TagsPage() {
         <Loading when label="Loading labels">
           <div className="catalogue-row">
             {labelTones.slice(0, 3).map(({ name, tone }) => (
-              <Badge key={name} dot pulse dotColor={tone} style={{ "--fui-badge-solid": tone } as React.CSSProperties}>{name}</Badge>
+              <Badge key={name} dot pulse dotColor={tone} variant="outline">{name}</Badge>
             ))}
+            <StatusDot label="Connected" pulse tone="success" />
           </div>
         </Loading>
       </Block>
@@ -730,16 +770,17 @@ function ProgressPage() {
           </div>
         </Frame>
       </Block>
-      <Block title="Total not known yet" description="Without a value the track carries the working light (a dashed line under reduced motion); a tone that says an outcome paints it in its colour.">
+      <Block title="Total not known yet" description="Without a value the track carries the working light (a dashed line under reduced motion); a tone that says an outcome paints it in its colour, and a task that ended without a total holds it still.">
         <Frame width={480}>
           <div className="catalogue-stack" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
             <Progress label="Counting messages" hint="The total arrives with the first page" />
             <Progress aria-label="Preparing the upload" size="sm" />
             <Progress label="Retrying" tone="warning" size="lg" hint="Attempt 2 of 5" />
+            <Progress label="South workspace" tone="danger" hint="Stopped before the first page: the password was refused" />
           </div>
         </Frame>
       </Block>
-      <Block title="Steps" description="steps cuts the bar into segments that ink in order: a form in steps, the files of a batch. A value between two steps fills part of a segment.">
+      <Block title="Steps" description="steps cuts the bar into segments: a form in steps, the files of a batch. A value between two steps fills part of one.">
         <Frame width={480}>
           <div className="catalogue-stack" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
             <Progress label="Step 2 of 4" max={4} showValue={false} steps={4} value={2} hint="Account, then workspace, then billing" />

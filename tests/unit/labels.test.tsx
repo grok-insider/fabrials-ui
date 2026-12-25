@@ -3,26 +3,46 @@ import assert from "node:assert/strict";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+  BackButton,
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BulkActions,
+  BulkActionsContent,
+  BulkActionsRoot,
+  BulkActionsStatus,
   Calendar,
   CodePanel,
   CodeTabs,
+  CollectionToolbar,
   CopyButton,
   DatePicker,
   DateRangePicker,
+  DropOverlay,
   ErrorBoundaryFallback,
+  ErrorState,
   FilterChip,
   LabelsProvider,
   Meter,
   MultiSelect,
   NumberTicker,
   PackageInstall,
+  RecorderPanel,
+  Pagination,
+  PaginationEllipsis,
+  PaginationNext,
+  PaginationPrevious,
   RelativeTime,
   RepoInfo,
   SeriesChart,
+  SidebarAccount,
+  SidebarProvider,
+  SidebarTrigger,
   Snippet,
+  Stat,
   Spreadsheet,
   Table,
   ThemeSwitcher,
+  WorkspaceShell,
   firstDayOfWeek,
   formatCount,
   groupByRecency,
@@ -59,7 +79,7 @@ import {
   SuggestionChips,
   TaskList,
   ToolCall,
-  VoiceInputButtonView,
+  VoiceInputButton,
   attachmentDetail,
   searchDoneLabel,
   searchLabel,
@@ -69,6 +89,7 @@ import {
   type SearchStep,
 } from "../../packages/ai-ui/src/index";
 import { formatPercent } from "../../packages/ai-ui/src/format";
+import { stillRecorder } from "../../stories/sound-fixtures";
 
 const decode = (html: string) => html.replaceAll("&#x27;", "'").replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
 
@@ -474,28 +495,12 @@ test("FilterChip: the clear key's name lowercases the label only in the English 
   );
 });
 
-test("Table: the scroll region's name comes from regionLabel, then labels, then English", () => {
-  const region = (node: ReactElement) => render(node).match(/role="region" aria-label="([^"]*)"/)?.[1];
-  assert.equal(region(<Table />), "Scrollable table");
-  assert.equal(region(<Table aria-label="Invoices" />), "Invoices table");
-  assert.equal(region(<Table aria-label="Invoices" regionLabel="Invoices, scrollable" />), "Invoices, scrollable");
-  const labels = { table: { region: (name?: string) => (name ? `Tabla ${name}` : "Tabla desplazable") } };
-  assert.equal(
-    region(
-      <LabelsProvider labels={labels}>
-        <Table />
-      </LabelsProvider>,
-    ),
-    "Tabla desplazable",
-  );
-  assert.equal(
-    region(
-      <LabelsProvider labels={labels}>
-        <Table aria-label="Facturas" />
-      </LabelsProvider>,
-    ),
-    "Tabla Facturas",
-  );
+test("Table: regionLabel names a table that has no name of its own; the region waits for a browser to see an overflow", () => {
+  const named = (node: ReactElement) => render(node).match(/<table aria-label="([^"]*)"/)?.[1];
+  assert.equal(named(<Table />), undefined);
+  assert.equal(named(<Table regionLabel="Invoices" />), "Invoices");
+  assert.equal(named(<Table aria-label="Invoices" regionLabel="Invoices, scrollable" />), "Invoices");
+  assert.doesNotMatch(render(<Table regionLabel="Invoices" />), /role=|tabindex/);
 });
 
 const TODAY = new Date(2026, 10, 10);
@@ -561,7 +566,7 @@ test("DatePicker and DateRangePicker: placeholder, clear key and the written dat
 });
 
 test("NumberTicker: plain digits unless a locale is chosen; false keeps them plain inside a provider", () => {
-  const read = (node: ReactElement) => render(node).match(/<span class="fui-sr-only">([^<]*)</)?.[1];
+  const read = (node: ReactElement) => render(node).match(/<span class="fui-ticker">([^<]*)</)?.[1];
   assert.equal(read(<NumberTicker value={12480} />), "12480");
   assert.equal(read(<NumberTicker locale="en" value={12480} />), "12,480");
   assert.equal(read(<NumberTicker locale="de" value={12480} />), "12.480");
@@ -621,7 +626,7 @@ test("Meter, RelativeTime and Spreadsheet read the provider's locale when given 
   assert.doesNotMatch(german, /This sheet is empty/);
 });
 
-test("ThemeSwitcher and ErrorBoundaryFallback take the provider's words under their own", () => {
+test("ThemeSwitcher and the pieces that say a failure take the provider's words under their own", () => {
   translates({
     scope: "themeSwitcher",
     labels: { system: "Sistema", light: "Claro", dark: "Oscuro" },
@@ -632,10 +637,130 @@ test("ThemeSwitcher and ErrorBoundaryFallback take the provider's words under th
   translates({
     scope: "errorBoundary",
     labels: { title: "No se pudo mostrar esta parte", description: "El resto de la página sigue funcionando.", retry: "Reintentar" },
-    english: ["This part could not be shown", "Something went wrong", "Try again"],
+    english: ["This part could not be shown", "The rest of the page", "Try again"],
     translated: ["No se pudo mostrar esta parte", "El resto de la página sigue funcionando.", "Reintentar"],
     draw: (labels) => <ErrorBoundaryFallback labels={labels} reset={() => {}} />,
   });
+  translates({
+    scope: "errorState",
+    labels: {
+      title: "Algo ha fallado",
+      description: "No se pudo cargar esta página.",
+      retry: "Reintentar",
+      home: "Ir al inicio",
+      reference: (id: string) => `Referencia ${id}`,
+      copyReference: "Copiar la referencia",
+    },
+    english: ["Something went wrong", "This page could not load", "Try again", "Go home", "Reference", "Copy reference"],
+    translated: ["Algo ha fallado", "No se pudo cargar esta página.", "Reintentar", "Ir al inicio", "Referencia", "req_81", "Copiar la referencia"],
+    draw: (labels) => <ErrorState homeHref="/" labels={labels} onRetry={() => {}} reference="req_81" />,
+  });
+});
+
+test("the frame of a page says the provider's words: the skip link, the trail, the pager, the toolbar, the sidebar and the way back", () => {
+  translates({
+    scope: "workspaceShell",
+    labels: { skip: "Saltar al contenido" },
+    english: ["Skip to content"],
+    translated: ["Saltar al contenido"],
+    draw: (labels) => <WorkspaceShell skipLabel={labels?.skip}>x</WorkspaceShell>,
+  });
+  translates({
+    scope: "breadcrumb",
+    labels: { label: "Ruta", more: "Más páginas" },
+    english: ["Breadcrumb", "More pages"],
+    translated: ["Ruta", "Más páginas"],
+    draw: (labels) => (
+      <Breadcrumb aria-label={labels?.label}>
+        <BreadcrumbEllipsis label={labels?.more} />
+      </Breadcrumb>
+    ),
+  });
+  translates({
+    scope: "pagination",
+    labels: { label: "Páginas", previous: "Anterior", next: "Siguiente", more: "Más páginas" },
+    english: ["Pagination", "Previous", "Next", "More pages"],
+    translated: ["Páginas", "Anterior", "Siguiente", "Más páginas"],
+    draw: (labels) => (
+      <Pagination aria-label={labels?.label}>
+        <PaginationPrevious href="#1" label={labels?.previous} />
+        <PaginationEllipsis label={labels?.more} />
+        <PaginationNext href="#3" label={labels?.next} />
+      </Pagination>
+    ),
+  });
+  translates({
+    scope: "collectionToolbar",
+    labels: { label: "Controles de la lista" },
+    english: ["Collection controls"],
+    translated: ["Controles de la lista"],
+    draw: (labels) => <CollectionToolbar label={labels?.label} />,
+  });
+  translates({
+    scope: "sidebar",
+    labels: { toggle: "Mostrar u ocultar la navegación" },
+    english: ["Toggle navigation"],
+    translated: ["Mostrar u ocultar la navegación"],
+    draw: (labels) => (
+      <SidebarProvider>
+        <SidebarTrigger label={labels?.toggle} />
+      </SidebarProvider>
+    ),
+  });
+  translates({
+    scope: "sidebarAccount",
+    labels: { trigger: (name: string) => `Menú de ${name}`, account: "Cuenta" },
+    english: ["Account menu for", "Account"],
+    translated: ["Menú de Cuenta", "Cuenta"],
+    draw: (labels) => (
+      <SidebarProvider>
+        <SidebarAccount labels={labels} />
+      </SidebarProvider>
+    ),
+  });
+  translates({
+    scope: "backButton",
+    labels: { back: "Volver" },
+    english: ["Go back"],
+    translated: ["Volver"],
+    draw: (labels) => <BackButton>{labels?.back}</BackButton>,
+  });
+});
+
+test("a selection and a drag of files say the provider's words, and the count takes its locale", () => {
+  const selected = (count: number, locale: Intl.LocalesArgument) => plural(count, { one: "{count} elegido", other: "{count} elegidos" }, locale);
+  translates({
+    scope: "bulkActions",
+    labels: { region: "Acciones de la selección", selected },
+    english: ["Selection actions", "12,480 selected"],
+    translated: ["Acciones de la selección", "12.480 elegidos"],
+    locale: "es",
+    draw: (labels) => (
+      <BulkActions count={12480} label={labels?.selected(12480, "es")} regionLabel={labels?.region}>
+        x
+      </BulkActions>
+    ),
+  });
+  translates({
+    scope: "bulkActions",
+    labels: { region: "Acciones de la selección", selected },
+    english: ["Selection actions", "1 selected"],
+    translated: ["Acciones de la selección", "1 elegido"],
+    draw: (labels) => (
+      <BulkActionsRoot count={1} regionLabel={labels?.region}>
+        <BulkActionsStatus>{labels?.selected(1, "es")}</BulkActionsStatus>
+        <BulkActionsContent>x</BulkActionsContent>
+      </BulkActionsRoot>
+    ),
+  });
+  for (const refused of [false, true])
+    translates({
+      scope: "dropOverlay",
+      labels: { drop: "Suelta los archivos", refused: "Ese tipo no se admite" },
+      english: [refused ? "That kind of file is not accepted" : "Drop files to attach"],
+      translated: [refused ? "Ese tipo no se admite" : "Suelta los archivos"],
+      draw: (labels) => <DropOverlay active label={labels?.drop} refused={refused} refusedLabel={labels?.refused} />,
+    });
 });
 
 test("recency groups name a month in the locale asked for, en-US by default", () => {
@@ -1024,6 +1149,38 @@ test("the jump key, reading aloud, follow-ups and dictation say the provider's w
     labels: { idle: "Dictar" },
     english: ["Dictate"],
     translated: ["Dictar"],
-    draw: (labels) => <VoiceInputButtonView labels={labels} status="idle" />,
+    draw: (labels) => <VoiceInputButton labels={labels} onRecorded={async () => ""} onTranscript={() => {}} recorder={stillRecorder("idle")} />,
+  });
+});
+
+test("RecorderPanel: its title, its keys and both halves of a failure come from labels", () => {
+  translates({
+    scope: "recorder",
+    labels: { title: "Respuesta hablada", record: "Grabar", limit: (limit: string) => `hasta ${limit}` },
+    english: ["Spoken answer", "Record", "up to 0:40"],
+    translated: ["Respuesta hablada", "Grabar", "hasta 0:40"],
+    draw: (labels) => <RecorderPanel labels={labels} recorder={stillRecorder("idle")} />,
+  });
+  translates({
+    scope: "recorder",
+    labels: { denied: "El micrófono está bloqueado", deniedFix: "Permítelo en los ajustes.", retry: "Reintentar" },
+    english: ["The microphone is blocked", "Allow it in the browser settings.", "Try again"],
+    translated: ["El micrófono está bloqueado", "Permítelo en los ajustes.", "Reintentar"],
+    draw: (labels) => <RecorderPanel labels={labels} recorder={stillRecorder("denied")} />,
+  });
+});
+
+test("a figure says which way it went in the product's words", () => {
+  translates({
+    scope: "stat",
+    labels: { up: "Sube", down: "Baja" },
+    english: ["Up", "Down"],
+    translated: ["Sube", "Baja"],
+    draw: (labels) => (
+      <>
+        <Stat delta="+4 %" label="Peticiones" labels={labels} trend="up" value="48.210" />
+        <Stat delta="−2 %" label="Coste" labels={labels} trend="down" value="1.284" />
+      </>
+    ),
   });
 });

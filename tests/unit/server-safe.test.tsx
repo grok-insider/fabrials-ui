@@ -41,6 +41,7 @@ test("the modules of the pure helpers and the hook-free components carry no dire
     "card.tsx",
     "alert.tsx",
     "separator.tsx",
+    "signal.ts",
     "skeleton.tsx",
     "stat-group.tsx",
     "status-dot.tsx",
@@ -250,7 +251,7 @@ test("the hook-free components render from modules without the directive", () =>
   assert.match(renderToStaticMarkup(<Alert>Saved</Alert>), /role="status"/);
   assert.equal(renderToStaticMarkup(<Separator orientation="vertical" />), '<hr data-orientation="vertical" aria-orientation="vertical" class="fui-separator"/>');
   assert.equal(renderToStaticMarkup(<Skeleton className="w" />), '<div aria-hidden="true" class="fui-skeleton w"></div>');
-  assert.match(renderToStaticMarkup(<StatusDot tone="success" label="Healthy" pulse />), /^<span data-slot="status" data-tone="success" data-pulse="true" class="fui-status"><span aria-hidden="true" class="fui-status-dot"><\/span><span class="fui-status-label">Healthy<\/span><\/span>$/);
+  assert.match(renderToStaticMarkup(<StatusDot tone="success" label="Healthy" pulse />), /^<span data-slot="status" data-tone="success" class="fui-status"><span aria-hidden="true" class="fui-status-dot" data-pulse="true"><\/span><span class="fui-status-label">Healthy<\/span><\/span>$/);
   assert.match(renderToStaticMarkup(<StatusDot label="Idle" hideLabel />), /<span class="fui-sr-only">Idle<\/span>/);
   assert.equal(renderToStaticMarkup(<StatGroup className="x" />), '<div data-slot="stat-group" class="fui-stat-group x"></div>');
   assert.equal(

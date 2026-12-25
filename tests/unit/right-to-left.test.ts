@@ -9,7 +9,8 @@ const physical = /(^|[\s;{])(left|right|margin-left|margin-right|padding-left|pa
 
 test("timeline, suggestion card, files, the skip link and the bars use logical properties", () => {
   const logical: Array<[string, Record<string, string>]> = [
-    [".fui-timeline-item:not(:last-child)::before", { "inset-inline-start": "calc(var(--fui-space-2) + 0.875rem - 0.5px)" }],
+    [".fui-timeline-item:not(:first-child)::before", { "inset-inline-start": "calc(var(--fui-space-2) + 0.5rem - 0.5px)", "border-inline-start": "1px solid var(--border)" }],
+    [".fui-timeline-item:not(:last-child)::after", { "inset-inline-start": "calc(var(--fui-space-2) + 0.5rem - 0.5px)", "border-inline-start": "1px solid var(--border)" }],
     [".fui-timeline-actions", { "margin-inline-start": "auto" }],
     [".fui-suggestion-card", { "text-align": "start" }],
     [".fui-files-row", { "text-align": "start" }],

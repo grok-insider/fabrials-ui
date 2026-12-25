@@ -1,28 +1,30 @@
 "use client";
-// Origin: Fabrials, 0.10, on Base UI's Slider. shadcn's name (`Slider`), so a shim covers it.
+// On Base UI's Slider, under shadcn's name so a shim covers it.
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { useId, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useFieldControl } from "./field-context";
 import { useLocale } from "./labels";
 import { formatCount } from "./format";
 import { classes, type StyledProps } from "./shared";
 
 export type SliderMark = number | { value: number; label?: ReactNode };
 
-/** A number written by the host, or `Intl.NumberFormat` options (the slider's own `format` since 0.6). */
+/** A number written by the host, or `Intl.NumberFormat` options. */
 export type SliderFormat = ((value: number) => string) | Intl.NumberFormatOptions;
 
 export type SliderProps = Omit<StyledProps<BaseSlider.Root.Props>, "format"> & {
-  /** Names a single thumb when there is no visible label. */
+  /** Names the slider when there is no visible label; on a range it names the pair, and `thumbLabels` each thumb. */
   "aria-label"?: string;
   "aria-labelledby"?: string;
+  "aria-describedby"?: string;
   /** One name per thumb of a range ("Minimum price", "Maximum price"). */
   thumbLabels?: string[];
   /** What a screen reader says for a value ("3 of 5 stars"); the formatted value, with the unit, by default. */
   getAriaValueText?: (formattedValue: string, value: number, index: number) => string;
-  /** Ruler ticks under a horizontal track, each optionally labelled in the label voice. A vertical slider draws none. */
+  /** Ticks under a horizontal track, each with a word under it if it has one. A vertical slider draws none. */
   marks?: SliderMark[];
-  /** The formatted value at the end of the slider, in the label voice (a range reads "20 – 80"). */
+  /** The formatted value at the end of the slider (a range reads "20 – 80"). */
   showValue?: boolean;
   /** The name in front of the track: with it the slider is a row of label · track · value. */
   label?: ReactNode;
@@ -52,10 +54,9 @@ export function sliderDecimals(step: number): number {
 }
 
 /**
- * A value on a track: a sunken well, a Stormlight fill and a raised fader cap per thumb. The keyboard is Base UI's:
- * arrows step, Shift+arrows and Page Up/Down step by `largeStep`, Home/End go to the ends. Give it a single value or
- * an array for a range. A `label` turns it into a row — the name, the track, then the value and its unit in the label
- * voice — and the value a screen reader hears carries the unit too.
+ * A value on a track, or two on one for a range (an array). The keyboard is Base UI's: arrows step, Shift+arrows and Page
+ * Up/Down step by `largeStep`, Home/End go to the ends. A `label` makes it a row: the name, the track, then the value and its
+ * unit, which a screen reader hears too.
  */
 export function Slider({
   className,
@@ -65,8 +66,6 @@ export function Slider({
   max = 100,
   step,
   orientation = "horizontal",
-  "aria-label": ariaLabel,
-  "aria-labelledby": labelledBy,
   thumbLabels,
   getAriaValueText,
   marks,
@@ -78,16 +77,24 @@ export function Slider({
   onValueCommitted,
   ...props
 }: SliderProps) {
+  const named = label !== undefined;
+  const {
+    "aria-label": ariaLabel,
+    "aria-labelledby": labelledBy,
+    "aria-describedby": describedBy,
+    ...root
+  } = useFieldControl(props, { named, byId: true, takes: ["id", "aria-describedby", "disabled"] });
   const count = thumbCount(value, defaultValue);
   const span = max - min || 1;
   const ruler = orientation === "horizontal" && !!marks?.length;
   const locale = useLocale(ownLocale);
   const generated = useId();
-  const named = label !== undefined;
   const write = typeof format === "function" ? format : undefined;
   const decimals = sliderDecimals(step ?? 1);
   const formatOptions = typeof format === "object" ? format : named && !write ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals } : undefined;
   const labelId = named ? `${generated}-label` : undefined;
+  const name = { "aria-label": ariaLabel, "aria-labelledby": labelledBy ?? labelId };
+  const range = count > 1;
   const spoken =
     getAriaValueText ??
     (write || unit
@@ -98,7 +105,8 @@ export function Slider({
       : undefined);
   return (
     <BaseSlider.Root
-      {...props}
+      {...root}
+      {...(range ? name : undefined)}
       value={value}
       defaultValue={defaultValue}
       min={min}
@@ -123,10 +131,10 @@ export function Slider({
           {Array.from({ length: count }, (_, index) => (
             <BaseSlider.Thumb
               key={index}
-              index={count > 1 ? index : undefined}
+              index={range ? index : undefined}
               className="fui-slider-thumb"
-              aria-label={count > 1 ? thumbLabels?.[index] : ariaLabel}
-              aria-labelledby={count > 1 ? undefined : (labelledBy ?? labelId)}
+              {...(range ? { "aria-label": thumbLabels?.[index] } : name)}
+              aria-describedby={describedBy}
               getAriaValueText={spoken}
             />
           ))}

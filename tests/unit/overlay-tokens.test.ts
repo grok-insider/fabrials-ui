@@ -79,7 +79,7 @@ test("the popups that share a class still do", () => {
     ["context-menu.tsx", "fui-menu"],
     ["select.tsx", "fui-menu"],
     ["combobox.tsx", "fui-menu"],
-    ["multi-select.tsx", "fui-menu fui-multi-select-popup"],
+    ["multi-select.tsx", "<SelectContent"],
     ["popover.tsx", "fui-popover"],
     ["hover-card.tsx", '"fui-popover", "fui-hover-card"'],
     ["navigation-menu.tsx", "fui-nav-menu-popup"],
@@ -88,7 +88,7 @@ test("the popups that share a class still do", () => {
     ["command.tsx", "fui-command-dialog"],
   ] as const)
     assert.ok(source(file).includes(name), `${file} draws ${name}`);
-  for (const file of ["calendar.tsx", "nav-switcher.tsx"]) assert.match(source(file), /<PopoverContent/, file);
+  assert.match(source("calendar.tsx"), /<PopoverContent/);
 });
 
 test("the command palette is the overlay surface on its own and lays no second one inside a dialog or a popover", () => {

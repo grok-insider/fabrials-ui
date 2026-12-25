@@ -1,19 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Accordion } from "@fabrials/ui";
-import { AccordionContent, AccordionItem, AccordionTrigger } from "@fabrials/ui";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@fabrials/ui";
 import { Showcase } from "../showcase";
 import { accordionExamples } from "../../apps/site/components/examples/structure";
 
-const description =
-  "Sections that open in place: questions and answers, or a stack of tools as rows.";
+const description = "Titles that open their text in place, one at a time or several.";
 
 const meta = {
   title: "Components/Accordion",
   component: Accordion,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { variant: "default", multiple: false },
-  argTypes: { variant: { control: "inline-radio", options: ["default", "rows"] } },
+  args: { multiple: false },
 } satisfies Meta<typeof Accordion>;
 
 export default meta;

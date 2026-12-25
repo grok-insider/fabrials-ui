@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { CircleCheck, CloudOff, Inbox, Lock, OctagonX } from "lucide-react";
+import { CircleCheck, CloudOff, Lock, OctagonX } from "lucide-react";
 import {
   Alert,
   AlertAction,
@@ -34,22 +34,10 @@ const ACCOUNTS: { name: string; plan: string; status: AccountState }[] = [
 ];
 
 const ACCOUNT_STATES: Record<AccountState, ReactNode> = {
-  synced: (
-    <Badge dot tone="success">
-      Synced
-    </Badge>
-  ),
-  syncing: (
-    <Badge dot pulse tone="info">
-      Syncing
-    </Badge>
-  ),
-  stale: (
-    <Badge dot tone="warning">
-      3 h old
-    </Badge>
-  ),
-  paused: <Badge dot="hollow">Paused</Badge>,
+  synced: <StatusDot label="Synced" size="sm" tone="success" />,
+  syncing: <StatusDot label="Syncing" pulse size="sm" tone="info" />,
+  stale: <StatusDot label="3 h old" size="sm" tone="warning" />,
+  paused: <StatusDot hollow label="Paused" size="sm" />,
 };
 
 function ConnectedAccounts() {
@@ -107,27 +95,22 @@ function LabelFilter() {
 export const badgeExamples: ExampleSet = {
   preview: () => <ConnectedAccounts />,
   previewCode: `import type { ReactNode } from "react";
-import { Badge, Card, CardContent, CardHeader, CardTitle } from "@fabrials/ui";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  StatusDot,
+} from "@fabrials/ui";
 
 type Status = "synced" | "syncing" | "stale" | "paused";
 
 const states: Record<Status, ReactNode> = {
-  synced: (
-    <Badge dot tone="success">
-      Synced
-    </Badge>
-  ),
-  syncing: (
-    <Badge dot pulse tone="info">
-      Syncing
-    </Badge>
-  ),
-  stale: (
-    <Badge dot tone="warning">
-      3 h old
-    </Badge>
-  ),
-  paused: <Badge dot="hollow">Paused</Badge>,
+  synced: <StatusDot size="sm" tone="success" label="Synced" />,
+  syncing: <StatusDot size="sm" pulse tone="info" label="Syncing" />,
+  stale: <StatusDot size="sm" tone="warning" label="3 h old" />,
+  paused: <StatusDot size="sm" hollow label="Paused" />,
 };
 
 export function ConnectedAccounts({
@@ -164,18 +147,18 @@ export function ConnectedAccounts({
       title: "Tones",
       description:
         "`tone` tints the tag and inks its text: `neutral` (the default), `info`, `success`, `warning` and `danger`. The word carries the meaning; the colour repeats it.",
-      code: `<Badge>Configured</Badge>
-<Badge tone="info">Syncing</Badge>
-<Badge tone="success">Connected</Badge>
-<Badge tone="warning">Stale</Badge>
-<Badge tone="danger">Needs attention</Badge>`,
+      code: `<Badge>Draft</Badge>
+<Badge tone="info">Beta</Badge>
+<Badge tone="success">Verified</Badge>
+<Badge tone="warning">Expires today</Badge>
+<Badge tone="danger">Over limit</Badge>`,
       render: () => (
         <div style={row}>
-          <Badge>Configured</Badge>
-          <Badge tone="info">Syncing</Badge>
-          <Badge tone="success">Connected</Badge>
-          <Badge tone="warning">Stale</Badge>
-          <Badge tone="danger">Needs attention</Badge>
+          <Badge>Draft</Badge>
+          <Badge tone="info">Beta</Badge>
+          <Badge tone="success">Verified</Badge>
+          <Badge tone="warning">Expires today</Badge>
+          <Badge tone="danger">Over limit</Badge>
         </div>
       ),
     },
@@ -206,25 +189,27 @@ export function ConnectedAccounts({
     },
     {
       id: "dot",
-      title: "A state with a dot",
+      title: "A tag with a dot",
       description:
-        "`dot` adds a round light before the word, for a state that changes (synced, paused); `dot=\"hollow\"` is an archived or inactive one. `pulse` makes the dot ripple while the state is live, and stops it when it is not; it holds still under reduced motion.",
-      code: `<Badge dot pulse tone="info">Syncing</Badge>
-<Badge dot tone="success">Synced</Badge>
-<Badge dot tone="warning">3 h old</Badge>
-<Badge dot="hollow">Archived</Badge>`,
+        "`dot` puts the mark of a state inside a tag that is an outline, a link or a button; `dot=\"hollow\"` is an archived or paused one, `dotColor` paints it in a colour that is data, and `pulse` makes it breathe while the state is live. A state on its own needs no tag: it is a `StatusDot`, and a soft tag with a `dot` is drawn as one.",
+      code: `<Badge variant="outline" dot tone="success">Synced</Badge>
+<Badge variant="outline" dot dotColor="var(--chart-2)">Travel</Badge>
+<Badge variant="outline" dot="hollow" dotColor="var(--chart-2)">Travel, archived</Badge>
+<Badge dot tone="warning" render={<a href="/accounts/archive" />}>Needs review</Badge>`,
       render: () => (
         <div style={row}>
-          <Badge dot pulse tone="info">
-            Syncing
-          </Badge>
-          <Badge dot tone="success">
+          <Badge dot tone="success" variant="outline">
             Synced
           </Badge>
-          <Badge dot tone="warning">
-            3 h old
+          <Badge dot dotColor="var(--chart-2)" variant="outline">
+            Travel
           </Badge>
-          <Badge dot="hollow">Archived</Badge>
+          <Badge dot="hollow" dotColor="var(--chart-2)" variant="outline">
+            Travel, archived
+          </Badge>
+          <Badge dot render={<a href="#example-dot" />} tone="warning">
+            Needs review
+          </Badge>
         </div>
       ),
     },
@@ -234,7 +219,7 @@ export function ConnectedAccounts({
       description:
         "`variant=\"outline\"` is for a plain fact (a licence, a version) that is not a state. A number on its own is a count: it sits centred in a tag at least as wide as it is tall. `variant=\"solid\"` is the rare tag that must shout: a new item, a count that needs attention.",
       code: `<Badge variant="outline">MIT</Badge>
-<Badge variant="outline">v0.11.0</Badge>
+<Badge variant="outline">v2.4.0</Badge>
 <Badge>3</Badge>
 <Badge variant="solid">12</Badge>
 <Badge variant="solid" tone="danger">99+</Badge>
@@ -242,7 +227,7 @@ export function ConnectedAccounts({
       render: () => (
         <div style={row}>
           <Badge variant="outline">MIT</Badge>
-          <Badge variant="outline">v0.11.0</Badge>
+          <Badge variant="outline">v2.4.0</Badge>
           <Badge>3</Badge>
           <Badge variant="solid">12</Badge>
           <Badge tone="danger" variant="solid">
@@ -280,7 +265,7 @@ export function ConnectedAccounts({
       id: "data",
       title: "Colour that comes from data",
       description:
-        "A label whose colour is data (a mailbox label, a project) sets `--fui-badge-solid` on the badge: it tints the tag, its hairline and its dot while the text stays legible. `render` makes the tag a link or a button, here one that filters by its label; `truncate` keeps a long name on its row.",
+        "A label whose colour is data (a mailbox label, a project) sets `--fui-badge-solid` on the badge: it colours the dot, and the tint and edge of a tag that is pressed or under the pointer, while the text stays legible. `render` makes the tag a link or a button, here one that filters by its label; `truncate` keeps a long name on its row.",
       code: `<Badge
   dot
   render={<button type="button" aria-pressed={picked === label.name} onClick={() => pick(label.name)} />}
@@ -307,27 +292,70 @@ export const statusDotExamples: ExampleSet = {
   examples: [
     {
       id: "tones",
-      title: "A light and its word",
-      description: "`StatusDot` is a round light with a halo in its `tone`, and a `label` that is always there for assistive technology; `hideLabel` hides it from the eye only.",
+      title: "A mark and its word",
+      description:
+        "`StatusDot` is a small square in its `tone` beside a `label`, straight on the surface and in the size of the text around it. The label is required, because the mark says nothing on its own; `hideLabel` hides it from the eye only.",
       code: `<StatusDot tone="success" label="Relay online" />
 <StatusDot tone="warning" label="Observation is 3 h old" />
-<StatusDot tone="danger" label="Authorization expired" />`,
+<StatusDot tone="danger" label="Authorization expired" />
+<StatusDot label="Configured, not verified" />`,
       render: () => (
         <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
           <StatusDot label="Relay online" tone="success" />
           <StatusDot label="Observation is 3 h old" tone="warning" />
           <StatusDot label="Authorization expired" tone="danger" />
-          <StatusDot label="Syncing history" tone="info" />
+          <StatusDot label="Configured, not verified" />
         </div>
       ),
       align: "start",
     },
     {
+      id: "small",
+      title: "In a dense row",
+      description: "`size=\"sm\"` writes the label at 11 px in the ink of its tone, for the end of a row or the corner of a card, where the state is the second thing to read.",
+      code: `<StatusDot size="sm" tone="success" label="Synced" />
+<StatusDot size="sm" tone="warning" label="3 h old" />
+<StatusDot size="sm" tone="danger" label="Password refused" />`,
+      render: () => (
+        <div style={{ ...row, gap: "var(--fui-space-4)" }}>
+          <StatusDot label="Synced" size="sm" tone="success" />
+          <StatusDot label="3 h old" size="sm" tone="warning" />
+          <StatusDot label="Password refused" size="sm" tone="danger" />
+        </div>
+      ),
+    },
+    {
+      id: "hollow",
+      title: "Nothing happens",
+      description: "`hollow` leaves the outline of the mark: paused, archived, not started. The word says which.",
+      code: `<StatusDot hollow label="Paused" />
+<StatusDot hollow size="sm" label="Archived" />`,
+      render: () => (
+        <div style={{ ...row, gap: "var(--fui-space-4)" }}>
+          <StatusDot hollow label="Paused" />
+          <StatusDot hollow label="Archived" size="sm" />
+        </div>
+      ),
+    },
+    {
       id: "pulse",
       title: "Live",
-      description: "`pulse` sends a ring out from the light while something is live or in progress, and stops under reduced motion. Use it for one thing at a time.",
+      description: "`pulse` makes the mark breathe while something is live or in progress. It stops with it, and holds still under reduced motion. Use it for one thing at a time.",
       code: `<StatusDot tone="info" pulse label="Receiving events" />`,
       render: () => <StatusDot label="Receiving events" pulse tone="info" />,
+    },
+    {
+      id: "data",
+      title: "Colour that comes from data",
+      description: "A calendar, a label or a project brings its own colour in `--fui-status-color`, set on the element itself.",
+      code: `<StatusDot label={calendar.name} style={{ "--fui-status-color": calendar.colour }} />`,
+      render: () => (
+        <div style={{ ...row, gap: "var(--fui-space-4)" }}>
+          {LABELS.map(([name, colour]) => (
+            <StatusDot key={name} label={name} style={{ "--fui-status-color": colour } as CSSProperties} />
+          ))}
+        </div>
+      ),
     },
   ],
 };
@@ -496,7 +524,6 @@ export const statePanelExamples: ExampleSet = {
               </Button>
             }
             description="Create one to sort your mail."
-            icon={<Inbox size={20} />}
             state="empty"
             title="No folders yet"
           />
@@ -507,7 +534,7 @@ export const statePanelExamples: ExampleSet = {
     {
       id: "error",
       title: "Errors say how to fix them",
-      description: "An error panel is tinted and announced. Say what happened and offer the fix; never only \"Something went wrong\".",
+      description: "An error is announced as an alert, and its icon is the only thing in colour. Say what happened and offer the fix; never only \"Something went wrong\".",
       code: `<StatePanel
   state="error"
   title="Folders failed to load"
@@ -586,8 +613,8 @@ export const spinnerExamples: ExampleSet = {
       id: "button",
       title: "In a button",
       description: "For an action in progress, use the button's own `loading` instead: it keeps the button's size and blocks repeated presses.",
-      code: `<Button loading>Saving</Button>`,
-      render: () => <Button loading>Saving</Button>,
+      code: `<Button loading>Save</Button>`,
+      render: () => <Button loading>Save</Button>,
     },
   ],
 };

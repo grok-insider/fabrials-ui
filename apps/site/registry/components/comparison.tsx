@@ -63,14 +63,14 @@ export function Comparison({
               <div className="min-w-0">
                 {column.recommended && (
                   <div className="mb-1.5">
-                    <Badge tone="info" dot size="sm">
+                    <Badge tone="info" size="sm">
                       Best fit
                     </Badge>
                   </div>
                 )}
-                <h4 className="text-base font-medium tracking-tight text-foreground">
+                <h3 className="text-base font-medium tracking-tight text-foreground">
                   {column.title}
-                </h4>
+                </h3>
                 {column.subtitle && (
                   <p className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground">
                     {column.subtitle}
@@ -127,7 +127,7 @@ export function Comparison({
                 >
                   <div className="mb-2 min-h-[1.25rem]">
                     {c.recommended ? (
-                      <Badge tone="info" dot size="sm">
+                      <Badge tone="info" size="sm">
                         Best fit
                       </Badge>
                     ) : null}

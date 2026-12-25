@@ -371,8 +371,8 @@ test("the default fallback is an inline error that names the part and offers to 
   assert.match(root, /data-variant="inline"/);
   assert.match(root, /data-size="sm"/);
   assert.match(root, /data-slot="error-boundary-fallback"/);
-  assert.match(html, /<h3>This part could not be shown<\/h3>/);
-  assert.match(html, /<p class="fui-description">Something went wrong while drawing it\. The rest of the page still works\.<\/p>/);
+  assert.match(html, /<h3 class="fui-state-title">This part could not be shown<\/h3>/);
+  assert.match(html, /<p class="fui-description">The rest of the page still works\.<\/p>/);
   assert.match(html, /<button[^>]*data-variant="secondary"[^>]*>Try again<\/button>/);
 });
 
@@ -380,7 +380,7 @@ test("its words and its heading level are the host's; without reset there is no 
   const html = renderToStaticMarkup(
     <ErrorBoundaryFallback reset={() => {}} headingLevel={2} labels={{ title: "No se pudo mostrar el diagrama", description: "", retry: "Reintentar" }} />,
   );
-  assert.match(html, /<h2>No se pudo mostrar el diagrama<\/h2>/);
+  assert.match(html, /<h2 class="fui-state-title">No se pudo mostrar el diagrama<\/h2>/);
   assert.doesNotMatch(html, /fui-description/);
   assert.match(html, />Reintentar<\/button>/);
   assert.doesNotMatch(renderToStaticMarkup(<ErrorBoundaryFallback />), /<button/);

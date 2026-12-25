@@ -3,7 +3,7 @@
   "name": "item",
   "type": "registry:ui",
   "title": "Item",
-  "description": "shadcn's item, backed by @fabrials/ui. A record row for master-detail panes: one stretched target, controls above it, current and selected fills, unread weight.",
+  "description": "shadcn's item, backed by @fabrials/ui. A record as a row: a picture, a title and its detail, readings and controls at the end, and the states open, ticked and unread.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
     "@fabrials/ui@^0.13.0"

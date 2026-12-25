@@ -372,8 +372,7 @@ function SettingsDialogPage() {
           </DialogHeader>
           <DialogBody scroll={false} padding="none">
             <Tabs defaultValue="Identity" orientation={narrow ? "horizontal" : "vertical"} style={{ minHeight: 0, height: "100%" }}>
-              {/* On a phone the word of the first tab is under the title: 12 px of the padding are the tab's own. */}
-              <TabsList aria-label="Settings sections" scrollable={narrow} style={narrow ? { paddingInline: "calc(var(--fui-dialog-pad) - 0.75rem)" } : undefined}>
+              <TabsList aria-label="Settings sections" scrollable={narrow} style={narrow ? { paddingInline: "var(--fui-dialog-pad)" } : { padding: "var(--fui-space-5) var(--fui-space-3)" }}>
                 {sections.map((label) => (
                   <TabsTrigger key={label} value={label}>
                     {label}

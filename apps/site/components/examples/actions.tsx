@@ -23,12 +23,13 @@ function SavingButton() {
   return (
     <Button
       loading={saving}
+      loadingLabel="Saving"
       onClick={() => {
         setSaving(true);
         window.setTimeout(() => setSaving(false), 1600);
       }}
     >
-      {saving ? "Saving" : "Save changes"}
+      Save changes
     </Button>
   );
 }
@@ -36,7 +37,7 @@ function SavingButton() {
 function Range() {
   const [range, setRange] = useState(["7d"]);
   return (
-    <ToggleGroup aria-label="Range" onValueChange={setRange} value={range}>
+    <ToggleGroup aria-label="Range" onValueChange={(next) => next.length > 0 && setRange(next)} value={range}>
       <ToggleGroupItem value="24h">24 h</ToggleGroupItem>
       <ToggleGroupItem value="7d">7 days</ToggleGroupItem>
       <ToggleGroupItem value="30d">30 days</ToggleGroupItem>
@@ -79,16 +80,12 @@ export const buttonExamples: ExampleSet = {
       id: "sizes",
       title: "Sizes",
       description:
-        "`size` is `xs` (28 px), `sm` (32 px), `default` (40 px) or `lg` (44 px). Every size grows to 44 px on touch screens, so pick by the density of the surface, not by the importance of the action.",
-      code: `<Button size="xs">Extra small</Button>
-<Button size="sm">Small</Button>
+        "`size` is `sm` (32 px), `default` (40 px) or `lg` (44 px), the same three as every field, so a button lines up with the input beside it. All are 44 px on touch screens: pick by the density of the surface, not by the importance of the action. `xs` (28 px) is for a key inside another control.",
+      code: `<Button size="sm">Small</Button>
 <Button>Default</Button>
 <Button size="lg">Large</Button>`,
       render: () => (
         <div style={row}>
-          <Button size="xs" variant="outline">
-            Extra small
-          </Button>
           <Button size="sm" variant="outline">
             Small
           </Button>
@@ -128,9 +125,9 @@ export const buttonExamples: ExampleSet = {
       id: "loading",
       title: "Busy and unavailable",
       description:
-        "`loading` swaps in the busy mark, sets `aria-busy` and blocks repeated presses while keeping the button in the tab order; change the label too (\"Saving\"). `disabled` is for an action that cannot happen yet: say why next to it.",
-      code: `<Button loading={saving} onClick={save}>
-  {saving ? "Saving" : "Save changes"}
+        "`loading` adds the busy mark, sets `aria-busy` and blocks repeated presses while the button keeps its place in the tab order; `loadingLabel` says what it is doing meanwhile. `disabled` is for an action that cannot happen yet: say why next to it.",
+      code: `<Button loading={saving} loadingLabel="Saving" onClick={save}>
+  Save changes
 </Button>
 <Button disabled>Publish</Button>`,
       render: () => (
@@ -154,20 +151,6 @@ export const buttonExamples: ExampleSet = {
         <Button nativeButton={false} render={<a href="#example-render" />} variant="outline">
           Install
         </Button>
-      ),
-    },
-    {
-      id: "touch",
-      title: "A target for a finger, and words while it waits",
-      description:
-        "`size=\"touch\"` is at least 44 px tall on every pointer and in every density, with the padding and the type of the default size, for a screen where every action is a learner's or a phone's. `loadingLabel` says what the button is doing while it works, in place of its children, and the width follows the text.",
-      code: `<Button size="touch">Check answer</Button>
-<Button loading loadingLabel="Saving">Save changes</Button>`,
-      render: () => (
-        <div style={row}>
-          <Button size="touch">Check answer</Button>
-          <Button loading loadingLabel="Saving">Save changes</Button>
-        </div>
       ),
     },
   ],
@@ -222,14 +205,13 @@ export const iconButtonExamples: ExampleSet = {
     {
       id: "sizes",
       title: "Sizes",
-      description: "`size` is `icon-xs`, `icon-sm`, `icon` or `icon-lg` (44 px, the default). They paint smaller on a fine pointer and keep a 44 px target on touch.",
-      code: `<IconButton label="Refresh" size="icon-xs">…</IconButton>
-<IconButton label="Refresh" size="icon-sm">…</IconButton>
-<IconButton label="Refresh" size="icon">…</IconButton>
-<IconButton label="Refresh">…</IconButton>`,
+      description: "`size` is `sm` (32 px), `default` (40 px) or `lg` (44 px), as tall as the button or the field beside it, and 44 px on touch.",
+      code: `<IconButton label="Refresh" size="sm">…</IconButton>
+<IconButton label="Refresh">…</IconButton>
+<IconButton label="Refresh" size="lg">…</IconButton>`,
       render: () => (
         <div style={row}>
-          {(["icon-xs", "icon-sm", "icon", "icon-lg"] as const).map((size) => (
+          {(["sm", "default", "lg"] as const).map((size) => (
             <IconButton key={size} label={`Refresh, ${size}`} size={size} variant="outline">
               <RefreshCw aria-hidden />
             </IconButton>
@@ -238,17 +220,16 @@ export const iconButtonExamples: ExampleSet = {
       ),
     },
     {
-      id: "touch",
-      title: "44 px on every pointer",
-      description:
-        "`size=\"touch\"` is the 44 px square whatever the density and the pointer, for a toolbar a finger uses. An icon-only button keeps its name while it loads: the spinner takes the icon's place, so both fit.",
-      code: `<IconButton label="Refresh" size="touch"><RefreshCw aria-hidden /></IconButton>
-<IconButton label="Refreshing" loading size="touch"><RefreshCw aria-hidden /></IconButton>`,
+      id: "loading",
+      title: "Busy, with its name",
+      description: "While it is `loading` the mark takes the icon's place, a second press does nothing, and the button keeps its name, its size and the focus.",
+      code: `<IconButton label="Refresh" loading={refreshing} onClick={refresh}>
+  <RefreshCw aria-hidden />
+</IconButton>`,
       render: () => (
-        <div style={row}>
-          <IconButton label="Refresh" size="touch" variant="outline"><RefreshCw aria-hidden /></IconButton>
-          <IconButton label="Refreshing" loading size="touch" variant="outline"><RefreshCw aria-hidden /></IconButton>
-        </div>
+        <IconButton label="Refresh" loading variant="outline">
+          <RefreshCw aria-hidden />
+        </IconButton>
       ),
     },
   ],
@@ -260,10 +241,10 @@ export const toggleGroupExamples: ExampleSet = {
       id: "single",
       title: "One choice",
       description:
-        "A segmented choice: the group sits in a well and the chosen segment is a raised plate; when the choice changes, the plate slides to it, its leading edge first. `value` is an array, also for a single choice.",
+        "`value` is an array, also for a single choice. Pressing the chosen key again empties it, so a group that always has an answer ignores that.",
       code: `const [range, setRange] = useState(["7d"]);
 
-<ToggleGroup aria-label="Range" value={range} onValueChange={setRange}>
+<ToggleGroup aria-label="Range" value={range} onValueChange={(next) => next.length > 0 && setRange(next)}>
   <ToggleGroupItem value="24h">24 h</ToggleGroupItem>
   <ToggleGroupItem value="7d">7 days</ToggleGroupItem>
   <ToggleGroupItem value="30d">30 days</ToggleGroupItem>
@@ -273,7 +254,7 @@ export const toggleGroupExamples: ExampleSet = {
     {
       id: "sizes",
       title: "Sizes",
-      description: "`size` is `sm` (26 px), `default` (34 px) or `lg` (44 px on every pointer). The group is as wide as its segments.",
+      description: "`size` is the height of the whole group: `sm` (32 px), `default` (40 px) or `lg` (44 px), as tall as the button or the field beside it. The group is as wide as its keys.",
       code: `<ToggleGroup size="sm" defaultValue={["list"]}>…</ToggleGroup>
 <ToggleGroup size="lg" defaultValue={["list"]}>…</ToggleGroup>`,
       render: () => (
@@ -321,7 +302,7 @@ export const kbdExamples: ExampleSet = {
       id: "keys",
       title: "Keys and combinations",
       description:
-        "`Kbd` is one key as a keycap in mono. `KbdGroup` holds a combination; `<Kbd mod />` is ⌘ on Apple systems and Ctrl elsewhere, so one line serves both.",
+        "`Kbd` is one key. `KbdGroup` holds a combination; `<Kbd mod />` is ⌘ on Apple systems and Ctrl elsewhere, so one line serves both.",
       code: `<KbdGroup>
   <Kbd mod />
   <Kbd>K</Kbd>
@@ -352,6 +333,25 @@ export const kbdExamples: ExampleSet = {
             <Kbd>i</Kbd>
           </KbdGroup>
         </p>
+      ),
+    },
+    {
+      id: "button",
+      title: "In a button",
+      description:
+        "On a solid button a key takes the ink of the label. Hide the keys from a screen reader and say them once in `aria-keyshortcuts`, so the button keeps its name.",
+      code: `<Button aria-keyshortcuts="C">
+  Compose <Kbd aria-hidden>C</Kbd>
+</Button>`,
+      render: () => (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-2)" }}>
+          <Button aria-keyshortcuts="C">
+            Compose <Kbd aria-hidden>C</Kbd>
+          </Button>
+          <Button aria-keyshortcuts="/" variant="outline">
+            Search <Kbd aria-hidden>/</Kbd>
+          </Button>
+        </div>
       ),
     },
   ],

@@ -91,7 +91,13 @@ function Targets({ dir }: { dir?: "rtl" }) {
           <Button loading loadingLabel="Checking your answer" size="touch" variant="secondary">
             Check
           </Button>
+          <Button loading size="touch" variant="outline">
+            <Volume2 aria-hidden /> Listen again
+          </Button>
           <Button loadingLabel="Saving" variant="outline">
+            Save
+          </Button>
+          <Button loading variant="outline">
             Save
           </Button>
         </div>

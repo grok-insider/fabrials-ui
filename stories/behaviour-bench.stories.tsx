@@ -257,8 +257,8 @@ export const Collapsible: Story = {
       <Block title="Closed" description="The panel is out of the tab order until it opens.">
         <Frame width={420}>
           <CollapsiblePart>
-            <CollapsibleTrigger>How sync works</CollapsibleTrigger>
-            <CollapsibleContent className="fui-accordion-body">
+            <CollapsibleTrigger render={<Button variant="ghost" />}>How sync works</CollapsibleTrigger>
+            <CollapsibleContent style={{ padding: "var(--fui-space-3)" }}>
               <p style={{ margin: 0 }}>Headers are fetched first; a body arrives when a message is opened.</p>
               <a href="#sync">Read the sync guide</a>
             </CollapsibleContent>
@@ -268,8 +268,8 @@ export const Collapsible: Story = {
       <Block title="Open" description="A panel that starts open, so both states are on one screen.">
         <Frame width={420}>
           <CollapsiblePart defaultOpen>
-            <CollapsibleTrigger>Delete after 30 days</CollapsibleTrigger>
-            <CollapsibleContent className="fui-accordion-body">
+            <CollapsibleTrigger render={<Button variant="ghost" />}>Delete after 30 days</CollapsibleTrigger>
+            <CollapsibleContent style={{ padding: "var(--fui-space-3)" }}>
               <p style={{ margin: 0 }}>Messages in the archive are removed after 30 days.</p>
               <a href="#retention">Change the retention</a>
             </CollapsibleContent>

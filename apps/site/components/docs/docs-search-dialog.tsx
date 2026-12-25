@@ -1,74 +1,58 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { FileText, Hash } from "lucide-react";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@fabrials/ui";
-import { docsNav } from "@/lib/docs-nav";
-import "./docs.css";
+import { useEffect, useMemo, useState } from "react";
+import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@fabrials/ui";
+import { guides } from "@/lib/guides";
+import { search, terms, type SearchEntry } from "@/lib/search";
 
-interface SearchResult {
-  id: string;
-  url: string;
-  type: "page" | "heading" | "text";
-  content: string;
+/** What to offer before anything is typed. */
+const start: SearchEntry[] = [
+  { title: "All components", href: "/components", place: "Components", text: "" },
+  ...guides.map((guide) => ({ title: guide.title, href: `/docs/${guide.slug}`, place: "Guides", text: "" })),
+  { title: "Playground", href: "/playground", place: "Playground", text: "" },
+];
+
+let index: Promise<SearchEntry[]> | undefined;
+/** Asked for when the search first opens, and again when it did not arrive. */
+const load = () =>
+  (index ??= fetch("/search.json")
+    .then((response) => (response.ok ? (response.json() as Promise<SearchEntry[]>) : Promise.reject(new Error(response.statusText))))
+    .catch((error: unknown) => {
+      index = undefined;
+      throw error;
+    }));
+
+/** The sentence or the name that matched, with the typed words in full ink. */
+function Quote({ text, words }: { text: string; words: string[] }) {
+  const parts = text.split(new RegExp(`(${words.join("|")})`, "giu"));
+  return <span className="docs-search-quote">{parts.map((part, at) => (at % 2 ? <mark key={at}>{part}</mark> : part))}</span>;
 }
 
-function Highlighted({ text }: { text: string }) {
-  return text
-    .split(/(<mark>.*?<\/mark>)/g)
-    .map((part, index) =>
-      part.startsWith("<mark>") ? (
-        <mark key={index}>{part.slice(6, -7)}</mark>
-      ) : (
-        part.replace(/<[^>]+>/g, "")
-      ),
-    );
-}
-
-export function DocsSearchDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function DocsSearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResult[]>([]);
+  const [entries, setEntries] = useState<SearchEntry[]>();
   const [failed, setFailed] = useState(false);
-  const needle = query.trim();
 
   useEffect(() => {
-    if (!needle) return;
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      fetch(`/api/search?query=${encodeURIComponent(needle)}`, { signal: controller.signal })
-        .then((response) => (response.ok ? response.json() : Promise.reject(response)))
-        .then((data: SearchResult[]) => {
-          setResults(data.slice(0, 24));
-          setFailed(false);
-        })
-        .catch((error: unknown) => {
-          if ((error as Error)?.name !== "AbortError") setFailed(true);
-        });
-    }, 120);
+    if (!open || entries) return;
+    let left = false;
+    load().then(
+      (found) => {
+        if (left) return;
+        setEntries(found);
+        setFailed(false);
+      },
+      () => !left && setFailed(true),
+    );
     return () => {
-      clearTimeout(timer);
-      controller.abort();
+      left = true;
     };
-  }, [needle]);
+  }, [open, entries]);
+
+  const words = useMemo(() => terms(query), [query]);
+  const results = useMemo(() => (words.length ? search(query, entries ?? []) : start), [words, query, entries]);
 
   const go = (href: string) => {
     onOpenChange(false);
@@ -77,57 +61,31 @@ export function DocsSearchDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="docs-search" showCloseButton={false}>
-        <DialogTitle className="fui-sr-only">Search documentation</DialogTitle>
-        <DialogDescription className="fui-sr-only">
-          Type to search every page, then press Enter to open a result.
-        </DialogDescription>
-        <Command label="Search documentation" shouldFilter={false}>
-          <CommandInput
-            aria-label="Search documentation"
-            placeholder="Search documentation"
-            value={query}
-            onValueChange={setQuery}
-          />
-          <CommandList>
-            {needle ? (
-              <>
-                <CommandEmpty>
-                  {failed ? "Search is unavailable. Try again." : "No matching page."}
-                </CommandEmpty>
-                {results.length > 0 && (
-                  <CommandGroup heading="Results">
-                    {results.map((result) => (
-                      <CommandItem key={result.id} value={result.id} onSelect={() => go(result.url)}>
-                        {result.type === "page" ? (
-                          <FileText aria-hidden="true" />
-                        ) : (
-                          <Hash aria-hidden="true" />
-                        )}
-                        <span className="docs-search-text" data-type={result.type}>
-                          <Highlighted text={result.content} />
-                        </span>
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                )}
-              </>
-            ) : (
-              docsNav.map((group) => (
-                <CommandGroup key={group.name} heading={group.name}>
-                  {group.pages.map((page) => (
-                    <CommandItem key={page.href} value={page.href} onSelect={() => go(page.href)}>
-                      <FileText aria-hidden="true" />
-                      <span className="docs-search-text">{page.title}</span>
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-              ))
-            )}
-          </CommandList>
-        </Command>
-      </DialogContent>
-    </Dialog>
+    <CommandDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Search documentation"
+      description="Type to search every page, then press Enter to open a result."
+    >
+      <Command label="Search documentation" shouldFilter={false}>
+        <CommandInput aria-label="Search documentation" placeholder="Search documentation" value={query} onValueChange={setQuery} />
+        <CommandList>
+          <CommandEmpty>
+            {failed ? "The search did not load. Close it and open it again." : entries ? "No page has these words." : "Loading the pages"}
+          </CommandEmpty>
+          <CommandGroup>
+            {results.map((result: ReturnType<typeof search>[number]) => (
+              <CommandItem key={result.href} value={result.href} onSelect={() => go(result.href)}>
+                <span className="docs-search-result">
+                  <span>{result.title}</span>
+                  <span className="docs-search-place">{result.place}</span>
+                  {result.quote && <Quote text={result.quote} words={words} />}
+                </span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        </CommandList>
+      </Command>
+    </CommandDialog>
   );
 }

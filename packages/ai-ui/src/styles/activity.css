@@ -1,22 +1,14 @@
 /* What an agent did: ActivityDisclosure, ReasoningDisclosure, SearchStepsDisclosure, ToolCall, AgentThinking and TaskList. */
 @layer components {
-  /* The chevron of a sources or an activity trigger has its own class: .fui-disclosure-chevron is the chevron of
-     @fabrials/ui's Disclosure, which these rules used to shrink and fade. A host's own trigger that still carries the old
-     class inside one of these two keeps the look. */
+  /* The chevron of a sources or an activity trigger, smaller and quieter than the one of @fabrials/ui's Disclosure. */
   .fui-activity-chevron {
     flex-shrink: 0;
     width: 0.875rem;
     height: 0.875rem;
     color: var(--muted-foreground);
     opacity: 0.6;
-    transition:
-      transform var(--fui-duration-slow) var(--fui-ease),
-      opacity var(--fui-duration) var(--fui-ease);
   }
   .fui-activity {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
     min-width: 0;
     max-width: 100%;
     color: var(--muted-foreground);
@@ -48,12 +40,23 @@
     background: color-mix(in oklab, var(--muted) 60%, transparent);
     color: var(--foreground);
   }
-  .fui-activity-label {
-    position: relative;
+  .fui-activity-label,
+  .fui-agent-thinking-label {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* A word that is new to the label of a piece at work fades in. */
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-work-word {
+      transition: opacity var(--fui-duration) var(--fui-ease-out);
+    }
+    @starting-style {
+      .fui-work-word {
+        opacity: 0;
+      }
+    }
   }
   .fui-activity-icon {
     position: relative;
@@ -88,7 +91,6 @@
     opacity: 1;
   }
   .fui-activity-body {
-    width: 100%;
     margin-block: var(--fui-space-1) 0;
     margin-inline: var(--fui-space-2) 0;
     padding-inline-start: var(--fui-space-3);
@@ -109,25 +111,10 @@
       background: var(--brand);
       animation: fui-ai-live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
     }
-    /* A panel rises into place as it opens and goes the same way, faster, as it closes, through the starting and ending
-       styles of its Collapsible. Not a mount animation: a panel already open on first paint shows at once, and closing it
-       the first time must not replay its opening. */
-    .fui-activity-body {
-      transition:
-        opacity var(--fui-duration-slow) var(--fui-ease-out),
-        translate var(--fui-duration-slow) var(--fui-ease-out);
-    }
-    :is(.fui-activity-body, .fui-sources-grid):is([data-starting-style], [data-ending-style]) {
-      opacity: 0;
-      translate: 0 -0.25rem;
-    }
-    :is(.fui-activity-body, .fui-sources-grid)[data-ending-style] {
-      transition-duration: var(--fui-duration);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
     .fui-activity-chevron {
-      transition: none;
+      transition:
+        rotate var(--fui-opening) var(--fui-ease-out),
+        opacity var(--fui-duration-fast) var(--fui-ease);
     }
   }
   .fui-agent-thinking-time,
@@ -678,13 +665,6 @@
   .fui-agent-thinking > .fui-agent-mark {
     width: 0.875rem;
     height: 0.875rem;
-  }
-  .fui-agent-thinking-label {
-    position: relative;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .fui-agent-thinking[data-status="failed"] .fui-agent-thinking-label {
     color: var(--fui-danger-ink);

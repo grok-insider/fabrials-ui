@@ -1,6 +1,6 @@
 interface:
   display_name: "Fabrials Design System"
-  short_description: "Highstorm style, layouts and components for Fabrials UI"
-  default_prompt: "Use $fabrials-design-system to build or review this interface in the Fabrials Highstorm style, with its layout recipes, components and QA checklist."
+  short_description: "Layouts, components, tokens and checks for Fabrials UI"
+  default_prompt: "Use $fabrials-design-system to build or review this interface with Fabrials UI: its layout starting points, components, style rules and QA checklist."
 policy:
   allow_implicit_invocation: true

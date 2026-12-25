@@ -83,28 +83,17 @@ for (const scheme of ["light", "dark"] as const) {
         borderTopColor: system.CanvasText,
       });
 
-      // 1. A status dot keeps its tone, with an edge, so two tones are still two colours and none is Canvas.
-      const dots = await page.evaluate(() =>
-        [...document.querySelectorAll(".fui-status-dot")].map((dot) => {
-          const computed = getComputedStyle(dot);
-          return { fca: computed.forcedColorAdjust, bg: computed.backgroundColor, edge: `${computed.outlineStyle} ${computed.outlineWidth} ${computed.outlineColor}` };
-        }),
-      );
+      // 1. The mark of a state is a shape and not a colour: every tone is the same filled square, and the word says which it is.
+      const dots = await page.evaluate(() => [...document.querySelectorAll(".fui-status-dot:not([data-hollow])")].map((dot) => getComputedStyle(dot).backgroundColor));
       expect(dots.length).toBeGreaterThan(3);
-      for (const dot of dots) {
-        expect(dot.fca).toBe("none");
-        expect(dot.edge).toBe(`solid 1px ${system.CanvasText}`);
-        expect(dot.bg).not.toBe(system.Canvas);
-      }
-      expect(new Set(dots.map((dot) => dot.bg)).size).toBeGreaterThan(2);
+      expect(new Set(dots)).toEqual(new Set([system.CanvasText]));
 
-      // 3. A badge's hairline was a box-shadow; it is an outline now. A badge's dot keeps its colour.
+      // 3. A badge has lost its plate: an outline says where it ends.
       expect(await style(page, ".fui-badge", ["outlineStyle", "outlineWidth", "outlineColor"])).toEqual({
         outlineStyle: "solid",
         outlineWidth: "1px",
         outlineColor: system.CanvasText,
       });
-      expect(await style(page, ".fui-badge-dot", ["forcedColorAdjust"])).toEqual({ forcedColorAdjust: "none" });
 
       // 2. The dot of the checked radio, and its edge, are Highlight; the unchecked ones show no dot.
       expect(await style(page, ".fui-radio[data-checked] .fui-radio-indicator", ["backgroundColor"])).toEqual({ backgroundColor: system.Highlight });
@@ -155,12 +144,6 @@ for (const scheme of ["light", "dark"] as const) {
       expect(both).toEqual({ ring: "solid 2px", bar: system.Highlight, color: system.CanvasText });
     });
 
-    test("a vertical tab list's bar is Highlight too (its own rule paints --brand-ink with three classes of specificity)", async ({ page }) => {
-      await open(page, "tests-structure--sections", scheme);
-      const system = await palette(page);
-      expect(await style(page, '.fui-tabs-list[data-orientation="vertical"] .fui-tabs-indicator', ["backgroundColor"])).toEqual({ backgroundColor: system.Highlight });
-    });
-
     test("controls: the switch, checked and mixed checkboxes, progress and the native select", async ({ page }) => {
       await open(page, "tests-foundation--controls", scheme);
       const system = await palette(page);
@@ -189,23 +172,18 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await style(page, ".fui-tabs-indicator", ["backgroundColor"])).toEqual({ backgroundColor: system.Highlight });
     });
 
-    test("monitoring: activity cells step through Highlight, timeline markers have an edge and the dot keeps its tone", async ({ page }) => {
+    test("monitoring: activity cells step through Highlight, a check that failed stands out, and the mark of an event is a shape", async ({ page }) => {
       await open(page, "tests-monitoring--gallery", scheme);
       const system = await palette(page);
-      const cells = await page.evaluate(() => {
-        const level = (n: string) => {
-          const cell = document.querySelector(`.fui-activity-cell[data-level="${n}"]`)!;
-          const computed = getComputedStyle(cell);
-          return { bg: computed.backgroundColor, edge: computed.borderTopColor };
-        };
-        return { l0: level("0"), l1: level("1"), l2: level("2"), l3: level("3"), l4: level("4") };
-      });
-      expect(cells.l4.bg).toBe(system.Highlight);
-      expect(cells.l0.bg).toBe(system.Canvas);
-      expect(cells.l0.edge).toBe(system.GrayText);
-      expect(cells.l4.edge).toBe(system.CanvasText);
-      // three distinct steps between empty and full
-      expect(new Set([cells.l0.bg, cells.l1.bg, cells.l2.bg, cells.l3.bg, cells.l4.bg]).size).toBe(5);
+      const fills = await page.evaluate(() =>
+        ['[data-level="0"]', '[data-level="1"]', '[data-level="2"]', '[data-level="3"]', '[data-level="4"]:not([data-tone])', '[data-tone="success"]', '[data-tone="danger"]'].map(
+          (state) => getComputedStyle(document.querySelector(`.fui-activity-cell${state}`)!).backgroundColor,
+        ),
+      );
+      const [empty, one, two, three, full, well, failed] = fills;
+      expect(full).toBe(system.Highlight);
+      expect(failed).toBe(system.Highlight);
+      expect(new Set([system.Canvas, empty, one, two, three, full, well]).size).toBe(7);
 
       // A tab list that is not Base UI's (the link tabs) has no indicator element: the current tab draws its own bar.
       expect(await style(page, ".fui-nav-tab[data-active]", ["content", "position", "backgroundColor", "blockSize"], "::after")).toEqual({
@@ -216,20 +194,43 @@ for (const scheme of ["light", "dark"] as const) {
       });
       expect(await style(page, ".fui-nav-tab:not([data-active])", ["content"], "::after")).toEqual({ content: "none" });
 
-      expect(await style(page, ".fui-timeline-marker", ["outlineStyle", "outlineColor"])).toEqual({ outlineStyle: "solid", outlineColor: system.CanvasText });
-      const dot = await style(page, ".fui-timeline-dot", ["forcedColorAdjust", "outlineColor", "backgroundColor"]);
-      expect(dot.forcedColorAdjust).toBe("none");
-      expect(dot.outlineColor).toBe(system.CanvasText);
-      expect(dot.backgroundColor).not.toBe(system.Canvas);
+      expect(await style(page, ".fui-timeline-marker .fui-status-dot", ["backgroundColor"])).toEqual({ backgroundColor: system.CanvasText });
     });
 
-    test("tags: a hollow badge dot is an edge with no fill", async ({ page }) => {
+    test("people: a badge of any tone is a shape, and a count is words in a box", async ({ page }) => {
+      await open(page, "tests-media--people", scheme);
+      const system = await palette(page);
+      const badges = await page.locator(".fui-avatar-badge").evaluateAll((nodes) => nodes.map((node) => [node.childNodes.length > 0, getComputedStyle(node).backgroundColor, getComputedStyle(node).borderTopColor]));
+      expect(new Set(badges.map(([count]) => count)).size).toBe(2);
+      for (const [count, fill, edge] of badges) expect([fill, edge]).toEqual(count ? [system.Canvas, system.CanvasText] : [system.CanvasText, system.Canvas]);
+    });
+
+    test("states: a hollow mark is an edge with no fill, and a state without a plate gets no box", async ({ page }) => {
       await open(page, "tests-feedback--tags", scheme);
       const system = await palette(page);
-      const hollow = await style(page, ".fui-badge-dot[data-hollow]", ["forcedColorAdjust", "outlineColor", "backgroundColor"]);
-      expect(hollow.forcedColorAdjust).toBe("none");
-      expect(hollow.outlineColor).toBe(system.CanvasText);
-      expect(hollow.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      const hollow = await style(page, ".fui-status-dot[data-hollow]", ["outlineStyle", "outlineColor", "backgroundColor"]);
+      expect(hollow).toMatchObject({ outlineStyle: "solid", outlineColor: system.CanvasText });
+      expect(hollow.backgroundColor).toMatch(/, 0\)$/);
+      expect(await style(page, ".fui-badge[data-bare]", ["outlineStyle"])).toEqual({ outlineStyle: "none" });
+    });
+
+    test("loading: bars and shapes are greys of the palette, quieter than the text they stand for, and plates keep their edge", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await open(page, "tests-loading--gallery", scheme);
+      const system = await palette(page);
+      const grey = (color: string) => Number(color.match(/[\d.]+/g)![0]);
+      const [paper, ink] = [grey(system.Canvas), grey(system.CanvasText)];
+      for (const selector of [".fui-card-title", ".fui-stat-value", ".fui-button", ".fui-badge", ".fui-meter-track", ".fui-sparkline"]) {
+        const [painted] = await paintedAt(page, `[data-fui-loading] ${selector}`, [selector === ".fui-card-title" ? 0.02 : 0.1]);
+        const share = (grey(painted) - paper) / (ink - paper);
+        expect(share, selector).toBeGreaterThan(0.15);
+        expect(share, selector).toBeLessThan(0.45);
+      }
+      expect(await style(page, "[data-fui-loading] .fui-card", ["borderTopColor", "borderTopWidth"])).toEqual({ borderTopColor: system.CanvasText, borderTopWidth: "1px" });
+
+      await open(page, "tests-foundation--states", scheme);
+      const [bone] = await paintedAt(page, ".fui-skeleton", [0.5]);
+      expect(bone).not.toBe(`${system.Canvas.match(/\d+/g)!.slice(0, 3).join(",")},255`);
     });
 
     test("progress: segments and a ring in Highlight; work of unknown length is a still dashed line, even with motion", async ({ page }) => {
@@ -237,11 +238,11 @@ for (const scheme of ["light", "dark"] as const) {
       await open(page, "tests-feedback--progress-bars", scheme);
       const system = await palette(page);
       expect(await style(page, ".fui-progress-segment", ["borderTopColor"])).toEqual({ borderTopColor: system.CanvasText });
-      expect(await style(page, '.fui-progress-segment[data-filled="true"]', ["backgroundColor"], "::before")).toEqual({ backgroundColor: system.Highlight });
+      expect(await style(page, ".fui-progress-segment", ["backgroundColor"], "::before")).toEqual({ backgroundColor: system.Highlight });
       expect(await style(page, ".fui-progress-ring-fill", ["stroke"])).toEqual({ stroke: system.Highlight });
-      expect(await style(page, ".fui-progress-ring-track", ["stroke"])).toEqual({ stroke: system.GrayText });
-      const unknown = await style(page, ".fui-progress-indicator[data-indeterminate]", ["forcedColorAdjust", "animationName", "position", "backgroundImage"]);
-      expect(unknown).toMatchObject({ forcedColorAdjust: "none", animationName: "none", position: "static" });
+      expect(await style(page, ".fui-progress-ring-track", ["stroke", "strokeWidth"])).toEqual({ stroke: system.CanvasText, strokeWidth: "1px" });
+      const unknown = await style(page, ".fui-progress-indicator[data-indeterminate]", ["forcedColorAdjust", "animationName", "backgroundImage"], "::before");
+      expect(unknown).toMatchObject({ forcedColorAdjust: "none", animationName: "none" });
       expect(unknown.backgroundImage).toContain(system.Highlight);
       expect(await style(page, ".fui-progress-ring-light", ["display"])).toEqual({ display: "none" });
     });

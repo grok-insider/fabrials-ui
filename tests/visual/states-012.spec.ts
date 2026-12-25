@@ -486,7 +486,7 @@ test("a state page anchors to the gutter in its upper third, and an error state 
   await open(page, "pieces");
   const missing = page.locator('.fui-state-page[data-align="start"]');
   const frame = (await missing.boundingBox())!;
-  const body = (await missing.locator(".fui-state-page-body").boundingBox())!;
+  const body = (await missing.locator(".fui-state-body").boundingBox())!;
   const gutter = await missing.evaluate((node) => parseFloat(getComputedStyle(node).paddingInlineStart));
   expect(Math.abs(body.x - frame.x - gutter)).toBeLessThan(1);
   // Twice the free space under the content as between the brand and it.
@@ -494,9 +494,12 @@ test("a state page anchors to the gutter in its upper third, and an error state 
   const above = body.y - (brand.y + brand.height);
   const below = frame.y + frame.height - (body.y + body.height);
   expect(Math.abs(below - 2 * above)).toBeLessThan(2);
-  await expect(missing.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
-  expect(await missing.locator(".fui-state-page-code").evaluate((node) => getComputedStyle(node).textTransform)).toBe("none");
-  const centred = (await page.locator('.fui-state-page[data-align="center"] .fui-state-page-body').boundingBox())!;
+  // The code is part of the heading, after the title and on its line, in the muted ink of what comes second.
+  await expect(missing.getByRole("heading", { name: "This page does not exist 404", exact: true })).toBeVisible();
+  const code = missing.locator(".fui-state-page-code");
+  expect(await code.evaluate((node) => getComputedStyle(node).fontSize === getComputedStyle(node.parentElement!).fontSize)).toBe(true);
+  expect(await code.evaluate((node) => getComputedStyle(node).color)).toBe(await missing.locator(".fui-description").evaluate((node) => getComputedStyle(node).color));
+  const centred = (await page.locator('.fui-state-page[data-align="center"] .fui-state-body').boundingBox())!;
   const centredFrame = (await page.locator('.fui-state-page[data-align="center"]').boundingBox())!;
   expect(Math.abs(centred.x + centred.width / 2 - (centredFrame.x + centredFrame.width / 2))).toBeLessThan(1);
 

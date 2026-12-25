@@ -1,5 +1,5 @@
 // Lists, the side panel, the context menu and the dropzone in a real browser: keyboard, pointer, windowing and files.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const open = async (page: Page, id: string, width = 1440) => {
   await page.setViewportSize({ width, height: 1000 });
@@ -51,6 +51,25 @@ test("listbox, several: Shift extends, Space toggles, Ctrl+A takes every enabled
   await expect(list.getByRole("option", { selected: true })).toHaveCount(4);
 });
 
+test("Page Down and Page Up move by the rows a list shows, less one, however tall they are", async ({ page }) => {
+  await open(page, "tests-collections--lists");
+  // Rows of one line in a list that draws what is on screen, and rows of two lines in one that draws them all.
+  for (const name of ["Sync log", "Senders to clean up"]) {
+    const list = page.getByRole("listbox", { name });
+    const shown = await list.evaluate((element) => {
+      element.style.blockSize = "150px";
+      return Math.floor(element.clientHeight / element.querySelector("[role='option']")!.getBoundingClientRect().height);
+    });
+    const active = () => list.evaluate((element) => Number(document.getElementById(element.getAttribute("aria-activedescendant")!)!.dataset.index));
+    await list.focus();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("PageDown");
+    expect(await active()).toBe(shown - 1);
+    await page.keyboard.press("PageUp");
+    expect(await active()).toBe(0);
+  }
+});
+
 test("a virtual listbox draws only what is on screen and reaches the last of 10 000 rows", async ({ page }) => {
   await open(page, "tests-collections--lists");
   const list = page.getByRole("listbox", { name: "Sync log" });
@@ -65,6 +84,54 @@ test("a virtual listbox draws only what is on screen and reaches the last of 10 
   const box = await list.boundingBox();
   const row = await last.boundingBox();
   expect(row!.y + row!.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
+});
+
+test("a virtual listbox that began empty has its message on the line of the rows, and draws the ones it is scrolled to", async ({ page }) => {
+  await open(page, "tests-collections--lists");
+  const start = (part: Locator) => part.evaluate((node) => node.getBoundingClientRect().left);
+  const message = await start(page.locator(".fui-listbox-empty .fui-state-icon"));
+  await page.getByRole("button", { name: "Import a list" }).click();
+  const list = page.getByRole("listbox", { name: "Blocked senders" });
+  expect(await start(list.locator(".fui-avatar").first())).toBe(message);
+  await list.focus();
+  await page.keyboard.press("End");
+  await expect(list.getByRole("option", { name: /Bulk sender 500/ })).toBeVisible();
+  await list.evaluate((node) => (node.scrollTop = 250 * 63));
+  await expect(list.getByRole("option", { name: /Bulk sender 252/ })).toBeVisible();
+});
+
+test("a virtual listbox and a spreadsheet render when their rows change, not at every step of the scroll", async ({ page }) => {
+  // React tells this hook of every commit.
+  await page.addInitScript(() => {
+    const counter = window as unknown as { commits: number; __REACT_DEVTOOLS_GLOBAL_HOOK__: object };
+    counter.commits = 0;
+    counter.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { renderers: new Map(), supportsFiber: true, checkDCE() {}, inject: () => 1, onCommitFiberUnmount() {}, onCommitFiberRoot: () => void (counter.commits += 1) };
+  });
+  for (const [story, scroller, row] of [["tests-collections--lists", ".fui-listbox[data-virtual]", 45], ["tests-documents--sheets", ".fui-spreadsheet-grid", 28]] as const) {
+    await open(page, story);
+    const list = page.locator(scroller).first();
+    const scroll = (steps: number, by: number) =>
+      list.evaluate(
+        async (node, { steps, by }) => {
+          const counter = window as unknown as { commits: number };
+          const frames = () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+          await frames();
+          const before = counter.commits;
+          for (let step = 0; step < steps; step += 1) {
+            node.scrollTop += by;
+            await frames();
+          }
+          return counter.commits - before;
+        },
+        { steps, by },
+      );
+    await scroll(2, row * 10);
+    // In the height of a row the first and the last one drawn change once each. One that is as tall as the list was told is not
+    // drawn again for having been measured.
+    const commits = await scroll(Math.ceil(row / 2), 2);
+    expect(commits, story).toBeGreaterThan(0);
+    expect(commits, story).toBeLessThanOrEqual(2);
+  }
 });
 
 test("a virtual feed measures its rows: none overlaps the next", async ({ page }) => {

@@ -1,45 +1,10 @@
 "use client";
-// Origin: Spectrum UI number ticker (beUI, Apache-2.0), copied 2026-09-22. Restyled with fui- classes in 0.4. Since 0.12 the
-// columns roll on a CSS transition and there is no animation library behind it.
+// The idea and the props come from the number ticker of Spectrum UI (beUI, Apache-2.0), copied 2026-09-22.
 
-import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type RefObject } from "react";
-import { useProvidedLocale } from "./labels";
-import { useReducedMotion } from "./reduced-motion";
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { formatCount } from "./format";
+import { useProvidedLocale } from "./labels";
 import { classes } from "./shared";
-
-const DIGIT_HEIGHT_EM = 1.1;
-/** `--fui-duration-slow`, for the lengths worked out here when no `duration` is given. */
-const DEFAULT_SECONDS = 0.24;
-const DIGITS = Array.from({ length: 10 }, (_, n) => n);
-/** One glyph per em, three decimals at most, so the stack lands exactly on its digit. */
-function travel(digit: number) {
-  return `translateY(-${Math.round(digit * DIGIT_HEIGHT_EM * 1000) / 1000}em)`;
-}
-
-/** Whether the element has come into view once, for a number that counts up when it is seen. */
-function useInViewOnce(ref: RefObject<HTMLElement | null>, enabled: boolean) {
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const node = ref.current;
-    if (!enabled || seen) return;
-    if (typeof IntersectionObserver === "undefined" || !node) {
-      setSeen(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        setSeen(true);
-        observer.disconnect();
-      },
-      { threshold: 0.6 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [enabled, ref, seen]);
-  return seen;
-}
 
 export type NumberTickerProps = Omit<ComponentProps<"span">, "children"> & {
   value: number;
@@ -49,8 +14,8 @@ export type NumberTickerProps = Omit<ComponentProps<"span">, "children"> & {
   /** With `rollIn`: how far apart the columns start, in seconds. */
   stagger?: number;
   /**
-   * Count up from zero the first time it is shown. Off by default (since 0.12): a figure that is there at first render
-   * shows at once, and rolls only when it changes. For the one figure of a page that is its moment, not for a dashboard.
+   * Count up from zero the first time it is shown. Off by default: a figure that is there at first render shows at once, and
+   * rolls only when it changes. For the one figure of a page that is its moment, not for a dashboard.
    */
   rollIn?: boolean;
   /** With `rollIn`: wait until six tenths of it are in view (the default), or count up as soon as it is mounted. */
@@ -70,11 +35,31 @@ export type NumberTickerProps = Omit<ComponentProps<"span">, "children"> & {
   format?: (value: number) => string;
 };
 
+/** The digits a column has. Those of another script are written and do not turn. */
+const DIGIT = /[0-9]/;
+
+/** By place, counted from the end: the digit a column leaves, where `text` has another than `was` had. */
+type Leaving = Record<number, string>;
+
+function leaving(was: string, text: string) {
+  const from: Leaving = {};
+  for (let place = Math.min(was.length, text.length); place > 0; place -= 1) {
+    const old = was.at(-place)!;
+    const now = text.at(-place)!;
+    if (old !== now && DIGIT.test(old) && DIGIT.test(now)) from[place] = old;
+  }
+  return from;
+}
+
+/** `text` with each digit as `draw` returns it. */
+const eachDigit = (text: string, draw: (digit: string, place: number) => ReactNode) =>
+  Array.from({ length: text.length }, (_, index) => (DIGIT.test(text[index]!) ? draw(text[index]!, text.length - index) : text[index]));
+
 /**
- * A number that rolls to a new value like an odometer: each digit is a column of 0-9 that slides into place. The first
- * paint shows the number itself, at rest; it rolls whenever `value` changes, from wherever the digits are, in 240 ms.
- * `rollIn` also counts it up from zero the first time it is seen, the columns a little apart. Reduced motion jumps with
- * no roll. Assistive technology always reads the final number, and the digits keep their width as they turn.
+ * A number that rolls to a new value like an odometer. What is in the page is the number itself, as text, from the first paint
+ * and from the first frame of a change: it is read, selected and found as any other. Only the digits that changed turn, each a
+ * column of 0 to 9 drawn over the text until the roll ends; a change half way starts from where the columns are. `rollIn` also
+ * counts it up from zero the first time it is seen. It reads left to right whatever the page does.
  */
 export function NumberTicker({
   value,
@@ -83,8 +68,8 @@ export function NumberTicker({
   stagger = 0.02,
   rollIn = false,
   startOnView = true,
-  prefix,
-  suffix,
+  prefix = "",
+  suffix = "",
   blur = false,
   className,
   digitClassName,
@@ -93,130 +78,72 @@ export function NumberTicker({
   style,
   ...props
 }: NumberTickerProps) {
-  const provided = useProvidedLocale(typeof ownLocale === "boolean" ? undefined : ownLocale);
-  const containerRef = useRef<HTMLSpanElement>(null);
-  const inView = useInViewOnce(containerRef, rollIn && startOnView);
-  const reduce = useReducedMotion();
-  const armed = !rollIn || !startOnView || inView;
-  const seconds = duration ?? DEFAULT_SECONDS;
-  const [entered, setEntered] = useState(!rollIn);
-  // Counting up: the columns are painted at zero first, one frame before they are asked to move, so the roll has
-  // somewhere to start. Otherwise they are painted on their digits and stay there until the value changes.
-  const [live, setLive] = useState(!rollIn);
+  const locale = useProvidedLocale(typeof ownLocale === "boolean" ? undefined : ownLocale);
+  const row = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    if (live) return;
-    const frame = requestAnimationFrame(() => setLive(true));
-    return () => cancelAnimationFrame(frame);
-  }, [live]);
+  const rounded = Math.round(value);
+  const digits = ownLocale === true ? rounded.toLocaleString() : ownLocale === false || !locale ? String(rounded) : formatCount(rounded, locale);
+  const text = `${prefix}${format ? format(value) : digits.padStart(pad ?? 0, "0")}${suffix}`;
+  const fromZero = () => leaving(text.replace(/[0-9]/g, "0"), text);
 
-  const text = useMemo(() => {
-    if (format) return format(value);
-    const rounded = Math.round(value);
-    const formatted = ownLocale === true ? rounded.toLocaleString() : ownLocale === false || !provided ? rounded.toString() : formatCount(rounded, provided);
-    return pad ? formatted.padStart(pad, "0") : formatted;
-  }, [value, pad, format, ownLocale, provided]);
-  const glyphs = useMemo(
-    () => text.split("").map((char, index, chars) => ({ char, id: `g-${chars.length - 1 - index}` })),
-    [text],
+  const [shown, setShown] = useState(text);
+  /** The columns that turn, and nothing at rest. `held` is a count-up that waits at zero until it is seen. */
+  const [roll, setRoll] = useState<{ from: Leaving; held?: boolean; stagger?: number } | null>(() =>
+    rollIn ? { from: fromZero(), held: startOnView, stagger } : null,
   );
-  const readableText = `${prefix ?? ""}${text}${suffix ?? ""}`;
+  if (shown !== text) {
+    setShown(text);
+    setRoll(roll?.held ? { ...roll, from: fromZero() } : { from: { ...leaving(shown, text), ...roll?.from } });
+  }
 
+  const held = roll?.held;
   useEffect(() => {
-    if (!armed || entered) return;
-    const total = (seconds + glyphs.length * stagger) * 1000;
-    const timer = window.setTimeout(() => setEntered(true), total);
-    return () => window.clearTimeout(timer);
-  }, [armed, entered, duration, stagger, glyphs.length]);
+    if (!held) return;
+    const start = () => setRoll((now) => now && { ...now, held: false });
+    if (typeof IntersectionObserver === "undefined") return start();
+    const observer = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && start(), { threshold: 0.6 });
+    observer.observe(row.current!.parentElement!);
+    return () => observer.disconnect();
+  }, [held]);
 
+  // The columns go when the last one has arrived, or at once where the style sheet turns none.
+  useEffect(() => {
+    if (!roll || roll.held) return;
+    const turning = row.current?.getAnimations?.({ subtree: true }) ?? [];
+    if (!turning.length) return setRoll(null);
+    let current = true;
+    void Promise.allSettled(turning.map((animation) => animation.finished)).then(() => current && setRoll(null));
+    return () => {
+      current = false;
+    };
+  }, [roll]);
+
+  let turn = 0;
   return (
     <span
-      ref={containerRef}
       className={classes("fui-ticker", className)}
+      data-blur={blur || undefined}
+      data-rolling={roll ? true : undefined}
       style={duration === undefined ? style : ({ "--fui-ticker-duration": `${duration * 1000}ms`, ...style } as CSSProperties)}
       {...props}
     >
-      <span className="fui-sr-only">{readableText}</span>
-      <span aria-hidden="true" className="fui-ticker-row">
-        {prefix ? <span>{prefix}</span> : null}
-        {glyphs.map(({ char, id }, index) => {
-          if (!/\d/.test(char)) {
+      {digitClassName ? eachDigit(text, (digit, place) => <span className={digitClassName} key={place}>{digit}</span>) : text}
+      {roll && (
+        <span aria-hidden="true" className="fui-ticker-row" key={held ? "held" : "turning"} ref={row}>
+          {eachDigit(text, (digit, place) => {
+            const from = roll.from[place];
+            if (from === undefined) return digitClassName ? <span className={digitClassName} key={place}>{digit}</span> : digit;
+            const delay = roll.stagger ? `${turn++ * roll.stagger * 1000}ms` : undefined;
+            const column = { "--fui-ticker-from": from, "--fui-ticker-to": held ? from : digit, "--fui-ticker-delay": delay };
             return (
-              <span key={id} className="fui-ticker-char">
-                {char}
+              <span className={classes("fui-ticker-digit", digitClassName)} key={place}>
+                {digit}
+                <span className="fui-ticker-column" style={column as CSSProperties} />
               </span>
             );
-          }
-          return (
-            <Digit
-              key={id}
-              blur={blur}
-              blurDuration={Math.min(seconds * 0.75, 0.32) * 1000}
-              className={digitClassName}
-              delay={entered || reduce ? 0 : index * stagger}
-              digit={live && armed ? Number(char) : 0}
-              reduce={reduce}
-            />
-          );
-        })}
-        {suffix ? <span>{suffix}</span> : null}
-      </span>
-    </span>
-  );
-}
-
-function Digit({
-  digit,
-  delay,
-  blur,
-  blurDuration,
-  reduce,
-  className,
-}: {
-  digit: number;
-  delay: number;
-  blur: boolean;
-  blurDuration: number;
-  reduce: boolean;
-  className?: string;
-}) {
-  const columnRef = useRef<HTMLSpanElement>(null);
-  // The digit this column was last asked for: the blur is for a column that turns, not for one that is first painted.
-  const shown = useRef(digit);
-
-  useEffect(() => {
-    const node = columnRef.current;
-    if (shown.current === digit) return;
-    shown.current = digit;
-    if (reduce || !blur || !node || typeof node.animate !== "function") return;
-    const fade = node.animate([{ filter: "blur(10px)" }, { filter: "blur(0px)" }], {
-      duration: blurDuration,
-      delay: delay * 1000,
-      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-    });
-    return () => fade.cancel();
-  }, [blur, blurDuration, delay, digit, reduce]);
-
-  if (reduce) {
-    return (
-      <span className={classes("fui-ticker-digit", className)} style={{ width: "1ch" }}>
-        {digit}
-      </span>
-    );
-  }
-
-  return (
-    <span
-      className={classes("fui-ticker-digit", className)}
-      style={{ height: `${DIGIT_HEIGHT_EM}em`, width: "1ch", "--fui-ticker-delay": `${delay * 1000}ms` } as CSSProperties}
-    >
-      <span className="fui-ticker-column" ref={columnRef} style={{ transform: digit === 0 ? "none" : travel(digit) }}>
-        {DIGITS.map((n) => (
-          <span key={n} className="fui-ticker-glyph">
-            {n}
-          </span>
-        ))}
-      </span>
+          })}
+        </span>
+      )}
     </span>
   );
 }

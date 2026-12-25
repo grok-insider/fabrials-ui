@@ -1,5 +1,5 @@
 // The formatters of the page, kept: making one costs thirty times what using it does. No hooks and no browser APIs, so a Server
-// Component can call them. A date format without a `timeZone` keeps the zone it was made in for as long as the page lives.
+// Component can call them.
 
 const kept = new Map<string, unknown>();
 /** A page needs a few dozen. A server is handed whatever locale and zone a request names, so the store has an end. */
@@ -20,9 +20,12 @@ function keep<T>(kind: string, locale: Intl.LocalesArgument, options: object | u
 export const numberFormat = (locale?: Intl.LocalesArgument, options?: Intl.NumberFormatOptions): Intl.NumberFormat =>
   keep("number", locale, options, (tag) => new Intl.NumberFormat(tag, options));
 
-/** The date format of a locale (English when there is none), made once for each set of options. */
+/**
+ * The date format of a locale (English when there is none), made once for each set of options. Without a `timeZone` it is that of the
+ * device, and made again when the device moves to another.
+ */
 export const dateFormat = (locale?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): Intl.DateTimeFormat =>
-  keep("date", locale, options, (tag) => new Intl.DateTimeFormat(tag, options));
+  keep(options?.timeZone ? "date" : `date ${new Date().getTimezoneOffset()}`, locale, options, (tag) => new Intl.DateTimeFormat(tag, options));
 
 /** The relative time format of a locale ("3 minutes ago"), made once for each set of options. */
 export const relativeFormat = (locale?: Intl.LocalesArgument, options?: Intl.RelativeTimeFormatOptions): Intl.RelativeTimeFormat =>

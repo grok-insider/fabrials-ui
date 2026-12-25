@@ -53,7 +53,7 @@ Use the product name. `ProductLockup` renders text alone by default. Supply `mar
 
 ## Typography
 
-The IBM Plex superfamily, served locally by `fonts.css` in Latin, Latin Extended, Cyrillic and Vietnamese subsets (Sans also Greek), each face limited by `unicode-range` so a page only downloads what it uses.
+The IBM Plex superfamily, served locally by `fonts.css` in Latin, Latin Extended, Cyrillic and Vietnamese subsets (Sans also Greek; Condensed has no Cyrillic, so a Russian headline is drawn in Sans), each face limited by `unicode-range` so a page only downloads what it uses.
 
 | Role | Face | Use |
 | --- | --- | --- |
@@ -71,10 +71,10 @@ Headings wrap with `text-wrap: balance`. Copy is sentence case; no tracked upper
 
 - Spacing follows a 4 px grid (`--fui-space-*`).
 - **Three heights.** Controls are 40 px (`--fui-control-height`), small 32, large 44, and every field takes the same `size`, so a row of a select, an input and a button lines up. `xs` (28) is for a key inside another control. `data-density="compact"` tightens them to 32, 28 and 44 as a composition choice, not a stored preference. Narrow screens and coarse pointers keep 44 px targets.
-- **Corners.** Keys and tags 2 px (`--fui-radius-xs`); chips and plates 4 px (`--fui-radius-sm`, `--fui-radius-plate`); controls and menus 6 px (`--fui-radius-md`); dialogs and sheets 8 px (`--fui-radius-2xl`). Round by nature: avatars, switches, the tracks of progress and sliders, and the live pill.
+- **Corners.** Keys and tags 2 px (`--fui-radius-xs`); chips and plates 4 px (`--fui-radius-sm`, `--fui-radius-plate`); controls and menus 6 px (`--fui-radius-md`); dialogs and sheets 8 px (`--fui-radius-2xl`). Round by nature: avatars, switches, the tracks of progress and sliders, and the live pill with the key at its end.
 - **Plates.** A `Card` is a tonal group, with no perimeter border and no shadow. An interactive card changes fill on hover. Use a hairline grid for parallel specimens, one divider for a split, plain space for unrelated sections.
 - **Tags.** `Badge` is a short fact. A state with a marker is a `StatusDot`: a small square beside the word, straight on the surface.
-- **Things on a row share a line.** Text aligns on its baseline, icons centre on the cap height of their first line, and the end column of a list is one column.
+- **Things on a row share a line.** Text aligns on its baseline, icons centre on the cap height of their first line, and the end column of a list is one column. Text in plates that stand one under the other starts on one line, 20 px in: a card, a stat, a table, a row of a list.
 
 ## Surface and finish
 
@@ -86,15 +86,18 @@ The finish is flat. A surface is one tone, an edge is one line, and depth is the
 | Field | A well: lighter than the plate in light, darker in dark, and a quiet edge |
 | Button | Ink (primary), a neutral fill (secondary), an edge (outline), nothing until the pointer comes (ghost) |
 | Chosen segment, current row | A fill |
-| Menu, popover, toast, tooltip | The last tone, `--border`, and `--fui-shadow-md` |
-| Dialog, sheet | The same with `--fui-shadow-lg` and a veil |
+| Menu, popover, toast, command palette | The last tone, `--border`, and `--fui-shadow-md` |
+| Tooltip | The reverse of the page, with no edge, and `--fui-shadow-md` |
+| Dialog, sheet, drawer | The last tone with `--fui-shadow-lg` and a veil. One veil at a time: a dialog over another brings its own and the one behind goes, so the page keeps one tone |
+| Notice | The neutral fill, whatever it lies on. Its glyph has the colour of the tone, and its title is ink |
 | Focus | A 2 px Stormlight outline; a field takes a Stormlight edge and its halo |
 
-- Two shadows exist, both for what floats. No glow, no coloured shadow, no glass, no gradient as decoration or text. The working light is the only exception, and it exists only while something works.
+- Two shadows exist, both for what floats. No glow, no coloured shadow, no glass, no gradient as decoration or text. Two lights are the exception: the working light, while something works, and the rim of the live pill with a faint wash inside its plate, while a voice is heard. Nothing shines outside a plate.
 - A press darkens or lightens the fill one step, at once, and settles in 150 ms.
-- What is off keeps its place and loses its ink: a solid button steps back to the neutral fill.
+- What is off keeps its place, steps back to the neutral fill and loses its ink, the same in every control. The words that say why keep theirs.
+- What is wrong has a red edge that neither the pointer nor the focus hides, and words that say it. In forced colours its edge is dashed.
 - Forced colours drop every fill and shadow; states keep a system-colour form.
-- Tables scroll inside their labelled region; the page never scrolls sideways.
+- A table that is wider than its place scrolls inside it, and only then is it a region with a tab stop; the page never scrolls sideways.
 
 ## Figures and technical drawings
 
@@ -103,7 +106,7 @@ These are optional. A caption adds a source, a time range or a finding the title
 | Piece | Where | Rules |
 | --- | --- | --- |
 | `CardCaption` | The last row of a plate that shows a figure or a chart | What the figure shows on the start side, a reading on the end side |
-| `Meter variant="ruler"`, `Stat meter` | Under a figure that is a share or a level | Ticks every unit, taller every 5 and 10; inked up to the value, one Stormlight mark at the value |
+| `Meter variant="ruler"`, `Stat meter` | Under a figure that is a share or a level | Forty ticks, or as many as `ticks` says, taller every 5 and 10; inked up to the value, one Stormlight mark at the value. Leave it out where it would always be full: a total is not a share |
 | `CornerMarks`, `GridGuides` | A figure drawn as a technical drawing, on a public page | At most once per page; never on product screens |
 
 ## Optional illustration and data patterns
@@ -119,14 +122,14 @@ The 8×8 Bayer engine (`@fabrials/ui/dither`) paints a canvas from a short colou
 
 Motion answers a person, data or work in progress. It shows what changed and gets out of the way; a screen at rest is still, and costs nothing.
 
-**The set.** Three lengths: 100 ms for a colour and for anything that leaves (`--fui-duration-fast`), 150 ms for what fades in (`--fui-duration`), 240 ms for what changes place or size (`--fui-duration-slow`). Two curves: `--fui-ease` for a change of colour, place or size, `--fui-ease-out` for what arrives or leaves. A size that follows live data (the width of a transcript) uses `--fui-ease-spring` in `--fui-duration-spring`, a spring that never overshoots. What repeats while something works shares one beat, `--fui-duration-loop` (1.6 s); the working light takes two.
+**The set.** Three lengths: 100 ms for a colour and for anything that leaves (`--fui-duration-fast`), 150 ms for what fades in (`--fui-duration`), 240 ms for what changes place or size (`--fui-duration-slow`), except a panel that opens in the page and the plate of a choice, which take 150. Two curves: `--fui-ease` for a change of colour, place or size, `--fui-ease-out` for what arrives or leaves. A plate that takes the place and size of the next one uses `--fui-ease-spring` in `--fui-duration-spring`. A size that follows live data (the width of a transcript) goes on a critically damped spring of 200 ms that takes each new target with the speed it had (`LivePill`): no curve of a fixed length can. None of this overshoots. What repeats while something works shares one beat, `--fui-duration-loop` (1.6 s); the working light takes two.
 
 **The rules.**
 
-1. One thing moves per cause. A line at work shows a mark, or words that breathe, or the light, never two.
-2. What repeats moves only `opacity`, `translate`, `rotate` or `scale`, so the compositor does it and the page stays idle. Never a background position, a mask, a filter or a registered property.
+1. One thing moves per cause. A line at work shows a mark, or words that breathe, or the light, never two. A voice is the one exception: the bars that listened a moment ago wave while the light turns.
+2. What repeats moves only `opacity`, `translate`, `rotate` or `scale` (or `transform`, where one has to happen inside another: the working light turns inside its own stretch), so the compositor does it and the page stays idle. Never a background position, a mask, a filter or a registered property.
 3. It stops when the cause stops, and while it is off screen.
-4. What a key does is there at once: a menu opened with Enter, the row the arrow keys are on, the sidebar folded with a shortcut, the second tooltip of a toolbar.
+4. What a key does is there at once: a menu opened with Enter, the row the arrow keys are on, the sidebar folded with a shortcut, the second tooltip of a toolbar, the choice of a group, a switch, a tick.
 5. Nothing blurs, lifts, glows or overshoots.
 6. What arrives together is done inside 300 ms, the last item included, and leaving is faster than arriving.
 7. What has not changed does not animate again: a word already on screen, a box that loads checked, a number present at first render, a cached image.
@@ -141,18 +144,18 @@ Motion answers a person, data or work in progress. It shows what changed and get
 | The work failed | The light gutters once and goes out; the words say why | `WorkingLight state="failed"` |
 | Waiting, with nothing to say yet | A light goes round a ring of eight cells | `Spinner`, `Button loading` |
 | The total is not known | A band crosses the track, or turns round the ring | `Progress` without a value |
-| An amount changes | The fill moves to the new amount; a ruler inks its ticks | `Progress`, `Meter` |
+| An amount changes | The fill moves to the new amount; the ink of a ruler and its mark move together | `Progress`, `Meter` |
 | A voice is heard | Five bars follow the level, up in 45 ms and down in 160 | `SignalMeter`, `VoiceInputButton`, `RecorderPanel`, `LivePill` |
-| Words arrive while someone speaks | The room opens first, then the new word fades in; a word already there never moves | `LiveText` |
+| Words arrive while someone speaks | The new words fade in one after another while the room opens; a word already there keeps its place in the line | `LiveText` |
 | An answer is written | A caret in the filament ends the text and blinks only while the stream waits | `ChatMessage streaming` |
 | Something is live | Its marker breathes | `StatusDot pulse` |
 | A number changes | Its digits roll | `NumberTicker` |
-| A choice in a group | The plate slides to the chosen item | `ToggleGroup`, `Tabs`, `ThemeSwitcher` |
-| A check | The tick is drawn | `Checkbox` |
+| A choice in a group | The plate slides to what a pointer chooses, in 150 ms | `ToggleGroup`, `Tabs`, `ThemeSwitcher` |
+| A check | The tick is drawn, for a pointer | `Checkbox`, the rows of a select of several |
 | A press | The fill takes one step, at once | Buttons, rows, toggles |
 | Something arrives after the view is shown | It rises 4 px and fades in; a list staggers by 30 ms up to the eighth | `.fui-rise` with `--fui-stagger` |
-| Something comes over the page | It fades and comes 4 px from its trigger's side (a dialog grows from 98 %) in 150 ms, and leaves in 100 | Menus, popovers, tooltips, dialogs, sheets, drawers, toasts |
-| A panel opens in the page | Its height grows in 240 ms and its content fades in | `Accordion`, `Collapsible`, `Disclosure` |
+| Something comes over the page | It fades and comes 4 px from the side it belongs to (a dialog in the middle grows from 98 %) in 150 ms, and leaves in 100. A tooltip, a veil and the command palette take 100 both ways. A drawer that a finger lets go settles in 240, or goes on down at the speed it was thrown | Menus, popovers, tooltips, dialogs, sheets, drawers, toasts |
+| A panel opens in the page | Its height grows and its content fades in, in 150 ms | `Accordion`, `Collapsible`, `Disclosure` |
 | An image loads after mount | A 100 ms fade in place | `Image`, `data-fui-reveal="in"` |
 | A finger drags | The thing follows the finger, then settles or leaves | `ImageViewer`, `Drawer` |
 | An answer grows | The log follows it one placement per frame, and lets go the moment the reader scrolls or selects | `Conversation` |
@@ -172,12 +175,12 @@ A loading view is the finished view painted as its own skeleton. Wrap the real c
 
 ## Layout and composition
 
-- **Full-canvas layout (never clamp the page shell).** Every page fills **100 % of the available viewport width** with disciplined edge gutters (`clamp(1.25rem, 2.5vw, 3rem)` for public sites, landings and playgrounds; `--fui-page-padding` in compact app workspaces). **Never** wrap page shells, headers, footers, landings, playgrounds, documentation frames or dashboards in narrow centred containers (`max-width: 1200px / 1440px / 1520px` with `margin-inline: auto`) that leave empty side wings of dead void on `2560×1440` and ultrawide monitors.
+- **Full-canvas layout (never clamp the page shell).** Every page fills **100 % of the available viewport width** with disciplined edge gutters (`clamp(1.25rem, 2.5vw, 3rem)` for public sites, landings and playgrounds; `--fui-page-padding` in compact app workspaces). **Never** wrap page shells, headers, footers, landings, playgrounds, documentation frames or dashboards in narrow centred containers (`max-width: 1200px / 1440px / 1520px` with `margin-inline: auto`) that leave empty side wings of dead void on `2560×1440` and ultrawide monitors. Content anchors to the gutter; centring is for small things inside a component (an empty state, a toast on a phone).
+- **Two frames centre something.** An `AuthLayout` without an aside centres its intentionally small sign-in card (with an aside, the card anchors left), and a chat column may be centred by its host through `ConversationContent align="center"` (off by default). Documentation is a three-column grid: the sidebar at the left edge, the page index at the right edge, and between them the previews, tables, code and grids across the whole column, with prose that stops at `68ch` to `72ch`.
 - **Constrain prose measure, never the page container.** Apply a reading cap (`max-inline-size: 65ch` to `72ch`) only to individual long-form prose paragraphs, lists and descriptions — or to intentionally small modal/auth cards — never by shrinking the page shell or floating a narrow island in the middle of the screen.
 - **Use space for the task.** On wide screens expand tables, canvases and previews where useful. Do not inflate a short form, repeat a summary or invent a second column to use the space.
 - **Choose the opening from the work.** For a new page compare two genuinely different structures before picking one. Change the information order or interaction, not merely the accent. If swapping the title could turn this into an unrelated product, revisit the first screen.
 - **Workspaces.** A queue can open on the first unresolved item beside its list; a comparison on aligned columns; an editor on the document with local actions. A `PageHeader` is useful when there are page-wide actions or context. Use a direct heading otherwise. Totals, rulers, charts and captions need separate reasons. Keep filters with the collection and show bulk actions only during selection.
-- **Nothing is centred on the page.** Headers, footers and sections span the full window; content anchors to the edge gutter with no `margin-inline: auto` on page columns. Centring is for small things inside a component (an empty state, a toast on a phone), never for a page column. Documentation uses a full-canvas three-column grid where the sidebar anchors to the left edge, the page index anchors to the right edge and the main column expands across the remaining viewport (prose stops at `68ch`–`72ch`, while previews, tables, code panels and component index grids use the full column). Only two narrow frames centre their inner card or column: an `AuthLayout` without an aside centres its intentionally small sign-in card (with an aside, the card anchors left), and a chat column may be centred by its host through `ConversationContent align="center"` (off by default).
 - **Public pages.** An index can start at search or a directory, a tool at its input or output, an installation guide at the command, an article at the title and first paragraph. A hero is an option for a real introduction, never a required split with an illustration. Marketing composition belongs to the host.
 - **Navigation.** Group by task when a list grows. Keep the current destination clear. Use timelines for meaningful chronology, avatars for people and media grids for a collection of media.
 
@@ -189,34 +192,32 @@ Write from the user's side: name things by what people recognise, in plain verbs
 
 The catalogue lives in Storybook (`bun run storybook`, port 6041) and at ui.fabrials.com. Each main component has a page in both: the component in context, then every way of using it as a live demo over its code (the examples live once, in `apps/site/components/examples`), and in Storybook a playground of its props with their documentation read from the types.
 
-- **Controls:** Button (`default`, `accent`, `outline`, `secondary`, `ghost`, `destructive`, `link`; sizes `xs` to `lg`, `touch` for 44 px on every pointer, and `icon-*`; `loading`, `loadingLabel`), Input, Textarea (`autoResize`, `count`), SearchInput, PasswordInput, NumberField, Slider (`label`, `unit`, `SliderGroup`), InputOTP, Calendar, DatePicker, DateRangePicker, Dropzone, Field (`required`, `optional`, and the `Field*` parts), Label, Checkbox, Switch, Select, RadioGroup, NativeRadioGroup, ToggleGroup, Toggle, ThemeSwitcher, MultiSelect, Combobox (the flat parts, `ComboboxRoot` to `ComboboxChipsInput`), IconButton, FileInput, Toolbar, FieldSet, OnScreenKeyboard.
-- **Overlays:** Dialog, AlertDialog, Sheet, DropdownMenu (with submenus), ContextMenu, ImageViewer (a dark stage in both themes), Tooltip, Popover (with `PopoverClose`), StatusPopover, HoverCard, Command (with CommandTrigger), ConfirmDialog (and `useConfirm` for a confirm you can await), ZoomPan (a viewport that zooms anything). They render from `fui-` styles without Tailwind.
-- **Collections:** Table, Tabs (vertical rail, scrolling strip), NavTabs, Item (records as rows), ListBox (rows people choose from; `virtual` for thousands), VirtualList, Spreadsheet (a read-only workbook; `@fabrials/ui/spreadsheet` reads CSV and .xlsx), Badge, Progress (with `segments` for a plan and `marks` for a track), Skeleton, Card, Accordion (rows for a stack of tools), Disclosure, Breadcrumb, Pagination, DescriptionList, Kbd and KbdGroup.
-- **Data:** Stat (with `meter`), StatGroup, Sparkline (scanline fill), Meter (`variant="ruler"`; threshold notches on the bar), StatusDot, Readout, NumberTicker, SeriesChart (with `ChartLegend`, `LegendItem`, `Swatch`, `ColorRamp`), ActivityStrip, Timeline, RelativeTime, LocalTime (a time in the reader's zone, safe on the server).
-- **Answers and steps:** ChoiceGroup with ChoiceOption, ChoiceFeedback, RevealCard with RatingBar, StepControls, MarkedText with AnnotationList and TextDiff, ClipButton with `useClipPlayer` and SpeedToggle, RecorderPanel with `useRecorder`, `useSpeech`.
+- **Controls:** Button (`default`, `accent`, `outline`, `secondary`, `ghost`, `destructive`, `link`; sizes `xs` to `lg` and `icon-*`; `loading`, `loadingLabel`), Input, Textarea (`autoResize`, `count`), SearchInput, PasswordInput, NumberField, Slider (`label`, `unit`, `SliderGroup`), InputOTP, Calendar, DatePicker, DateRangePicker, Dropzone, Field (names, describes and turns off the control inside it; `required`, `optional`, `disabled`, and the `Field*` parts), Label, Checkbox, Radio and Switch (`label`, `description`), Select, RadioGroup, NativeRadioGroup, ToggleGroup, Toggle, ThemeSwitcher, MultiSelect, Combobox (`ComboboxRoot` to `ComboboxChipsInput`; the dotted parts leave in 0.15), IconButton, FileInput, Toolbar, FieldSet, OnScreenKeyboard.
+- **Overlays:** Dialog, AlertDialog, Sheet, Drawer (the sheet of a phone, which goes with the finger), DropdownMenu (with submenus), ContextMenu, ImageViewer (a dark stage in both themes), Tooltip, Popover (with `PopoverClose`), HoverCard, Command (with CommandTrigger), ConfirmDialog (and `useConfirm` for a confirm you can await), Toaster (with `toast`), ZoomPan (a viewport that zooms anything). They render from `fui-` styles without Tailwind. Rows are one thing in every list that floats: 32 px, a neutral fill under the pointer or the keys, a tick on what is on, and one line where everything that ends a row ends. A question asked inside a flow stays in the page (`InlineConfirm`); only a decision that leaves the screen is a dialog.
+- **Collections:** Table, Tabs (a column beside the panel, a strip that scrolls), NavTabs, Item (records as rows), ListBox (rows people choose from; `virtual` for thousands), VirtualList, Spreadsheet (a read-only workbook; `@fabrials/ui/spreadsheet` reads CSV and .xlsx), Badge (a fact), Progress (`steps` for the plan of a task), Skeleton, Card, Accordion (questions and answers), Disclosure (a title over its content, one for each tool of a stack), Collapsible (a panel for a button of your own), Breadcrumb, Pagination, DescriptionList, Kbd and KbdGroup.
+- **Data:** Stat (with `meter`), StatGroup (two in a row on a phone), Sparkline (a line over a flat area), Meter (`variant="ruler"`; a cut where the host says that a limit begins), StatusDot (a state: `hollow`, `size="sm"`, `pulse`), NumberTicker, SeriesChart (with `ChartLegend`, `LegendItem`, `Swatch`, `ColorRamp`), ActivityStrip, Timeline, RelativeTime, LocalTime (a time in the reader's zone, safe on the server).
+- **Answers and steps:** ChoiceGroup with ChoiceOption, ChoiceFeedback, RevealCard with RatingBar, StepControls, MarkedText with AnnotationList and TextDiff, ClipButton with `useClipPlayer` and SpeedToggle, RecorderPanel with `useRecorder`, LivePill with LiveText and SignalMeter (`createSignal` for a level that is not the recorder's), `useSpeech`.
 - **Docs pieces:** CodePanel, CodeTabs, PackageInstall, Files/Folder/File and RepoInfo. Syntax uses the muted `--fui-syntax-*` inks, never Stormlight.
 - **Media:** Image, AspectRatio, MediaGrid (a gallery of up to eight), ImageViewer (with `ImageViewerProvider` and `ZoomableImage`), VideoPlayer, AudioPlayer, AnimatedImage (a GIF or a silent loop that moves only on screen and can always be paused); Avatar sizes `xs` to `xl` with initials on a tint of one of the five data hues, AvatarGroup with a count and faces cut out of the surface under them, AvatarBadge.
 - **Brand and chrome:** ProductLockup, CornerMarks, GridGuides, CardCaption, DitherScene, DitherBand, DitherCanvas (a field, a scene you paint or a picture), Avatar, Snippet, CopyButton, SiteHeader, AuthLayout, MoonPhase, Starfield.
-- **Patterns:** WorkspaceShell, AppHeader, Sidebar (menu rows work without a shell; `SidebarAccount` and the inset's header for a phone), SidePanel (a docked detail pane, a sheet on a phone), NavSwitcher, ResizablePanelGroup, PageHeader, SectionHeader, CollectionToolbar, BulkActions, StatePanel, StatePage with ErrorState and BackButton (a page that is only a state), ActionBar (the bar of a step), InlineConfirm (a question in place, for "End the session early?"), Countdown, SettingsSection, FilterChip, FileThumb, SuggestionCard, TruncatedText, EditableText (a title renamed in place), DropOverlay, ShimmerText (`tone="light"` for an agent at work), WorkingLight.
+- **Patterns:** WorkspaceShell, Sidebar (menu rows work without a shell; `SidebarAccount` and the inset's header for a phone), SidePanel (the detail of a row: docked, or a sheet on a phone, and one element at both), ResizablePanelGroup, PageHeader, SectionHeader, CollectionToolbar, BulkActions, StatePanel, StatePage with ErrorState and BackButton (a page that is only a state), ActionBar (the bar of a step), InlineConfirm (a question in place, for "End the session early?"), Countdown, SettingsSection, FilterChip, FileThumb, SuggestionCard, TruncatedText, EditableText (a title renamed in place), DropOverlay, ShimmerText (`tone="light"` for an agent at work), WorkingLight.
 - **Loading:** `Loading` with `placeholderText`, `placeholderList` and `useLoading` (see Loading states).
 - **Foundations:** `LocalTime`, `useHydrated`, `useHotkeys`, `useElementSize`, `useMediaQuery`, `ErrorBoundary`, `Announcer` with `useAnnounce`, `LabelsProvider` with `useLabels`, `useLocale` and `plural`, `ThemeProvider` with `useTheme` and `themeInitScript`, `ForeignText`, `useResolvedTokens`, and the `@fabrials/ui/export` helpers. The pure ones run on the server.
 - **`@fabrials/ai-ui`:** provider, quota, history and migration presentation, the chat pieces (Conversation for the log with its footer and jump key, ChatMessage, ChatComposer with ComposerSelect and ComposerMenu, CodeBlock highlighted like CodePanel with `.fui-markdown` for the rest of an answer, MarkdownCallout, citations, activity, attachments with `useAttachments`, VoiceInputButton, EditableMessage, ReadAloudAction), the answer's steps and follow-ups (ToolCall, SuggestionChips), and the agent at work: AgentThinking and AgentMark (a mark per kind of work, settling on a tick or a cross), TaskList, SourceTally, GenerationFrame (pictures, videos and documents), ContextMeter, and the streaming caret of ChatMessage. These carry the working light only while they work, say their state in words (a polite status) and hold still under reduced motion.
 
-Every pattern covers its normal, loading, empty, error and long-content cases; the loading case is the pattern inside `Loading`. Use named exports; interactive modules carry `"use client"`, tokens and styles need no React. Controls keep Base UI or native semantics; form validation belongs to the host, and `Field` connects label, hint and error.
-
-0.12 adds the pieces a screen that chats, asks or records was missing, and one rule runs through them: the host supplies the network, the data and (since `LabelsProvider`) the words. A conversation is a column that follows its own growth and lets go when the reader moves; a question asked inside a flow stays in the page (`InlineConfirm`) and only a decision that leaves the screen is a dialog; a page that is only a state leaves the shell (`StatePage`); a title is renamed where it is read; and a clip, a recording or a reader takes its loader from the host, so no URL is written into the packages.
+Every pattern covers its normal, loading, empty, error and long-content cases; the loading case is the pattern inside `Loading`. Use named exports; interactive modules carry `"use client"`, tokens and styles need no React. Controls keep Base UI or native semantics; form validation belongs to the host. `Field` connects its label, hint and error to the control inside it, and says whether it is required or off.
 
 ## Accessibility
 
-Focus is a visible 2 px outline with an offset, in Stormlight. Base UI keeps keyboard traversal, Escape and focus return; do not break them when composing. Check both themes at 390, 768 and 1440 px and at 200 % text size. The visual suite runs axe on its stories in both themes and three widths; it does not replace using the screen with a keyboard.
+Focus is a visible 2 px outline with an offset, in Stormlight. Base UI keeps keyboard traversal, Escape and focus return; do not break them when composing. Check both themes at 390, 768 and 1440 px and at 200 % text size. The visual suite runs axe on its stories in both themes, on a phone and on a desktop; it does not replace using the screen with a keyboard.
 
-- **Forced colors** (Windows high contrast) repaint every background in Canvas and drop every shadow, so a state is never only a fill or a `box-shadow`: the packages carry one block that gives meters, switches, badges, legend keys and pressed segments a form in system colors (`Highlight`, `CanvasText`). A pressed or active item is a bar under its label: not an outline (that is the focus ring's shape) and not a `Highlight` fill behind the text (Chromium paints a Canvas backplate behind text over an author background).
+- **Forced colors** (Windows high contrast) repaint every background in Canvas and drop every shadow, so a state is never only a fill or a `box-shadow`: each family has a block that gives its meters, switches, badges, legend keys or pressed segments a form in system colors (`Highlight`, `CanvasText`). A pressed or active item is a bar under its label: not an outline (that is the focus ring's shape) and not a `Highlight` fill behind the text (Chromium paints a Canvas backplate behind text over an author background).
 - **A page is a landmark.** `AuthLayout` is the sign-in page's `<main>`; a host that already renders one passes `as="div"`.
 - **Right to left** takes two settings from the same value: `dir="rtl"` on the root turns the layout (the components use logical CSS, and `@fabrials/ai-ui` mirrors its chat pieces with them: list markers, quote bars, the rail, attachment keys, the marks of a search), and `DirectionProvider direction="rtl"` turns Base UI's behaviour (slider thumbs and their arrow keys, menus, tabs, toolbars). With only the attribute, a slider draws its thumb a thumb's width off the end of its fill and its arrows run the wrong way. A fragment in another language inside a sentence is `ForeignText` (a `<bdi lang dir>`), never loose text whose direction the line has to guess.
 - **Every word is a prop.** Each visible or spoken string of a shared component has a `labels` prop with an English default, and counts pick their form through `Intl.PluralRules`. A product that is not in English sets `LabelsProvider` once, with its `locale`, instead of retyping sentences; the component's own prop still wins. A text whose language nobody knows (a name, a title) takes `dir="auto"`; a time that a server also renders is `LocalTime`, which hides a stand-in of the same width until the browser's zone is known.
-- **English is the default language, and the runtime's locale is never read.** Numbers, dates, times and case-changed words are written in English unless the host asks for another language once (`LabelsProvider locale`, with the same value on the server and in the browser) or passes `locale` to the component: a server and a browser disagree on the runtime's locale, and the text would differ. The zone is the one exception: a clock time is the reader's unless a `timeZone` is given.
+- **English is the default language, and the runtime's locale is never read.** Numbers, dates, times and case-changed words are written in English unless the host asks for another language once (`LabelsProvider locale`, with the same value on the server and in the browser) or passes `locale` to the component: a server and a browser disagree on the runtime's locale, and the text would differ. Two exceptions. The zone: a clock time is the reader's unless a `timeZone` is given. And a `NumberField` that nobody gives a language, which reads and writes as the reader's browser does, because a comma they type is a decimal to some and a group to others.
 - **What a screen says without moving focus** goes through one `Announcer` near the root (`const announce = useAnnounce()`), so a saved draft or a lost connection is heard without a live region per piece; a streamed answer is announced when it is finished, never token by token.
-- **Targets belong to the component.** A screen whose every action is a learner's or a phone's takes `Button size="touch"` or `IconButton size="touch"` — 44 px on every pointer and in every density — instead of a class of the product's own; below 768 px and on a coarse pointer every control is already 44 px.
+- **Targets belong to the component.** A screen whose every action is a learner's or a phone's takes `Button size="lg"` or `IconButton size="lg"`, 44 px on every pointer and in every density, instead of a class of the product's own; below 768 px and on a coarse pointer every control is already 44 px.
 
 ## Using the system in a product
 
@@ -243,7 +244,7 @@ A floating surface is restyled through its tokens, not by overriding a class: `-
 
 A module is a client module when its source says `"use client"`, so the pure helpers and the components without a hook render or run from a Server Component, with no wrapper of the product's own. Network clients, routing, authentication, theme storage and product policy stay in the host.
 
-Fabrials products take the packages from npm (`@fabrials/ui`, `@fabrials/ai-ui`) or, where a product builds without a registry, from a verified copy (`bun run vendor <product> --write`), never edited by hand. Other apps install from the registry. A product pins one version of both packages and moves to the next one on purpose, by its migration note.
+Fabrials products take the packages from npm (`@fabrials/ui`, `@fabrials/ai-ui`) or, where a product builds without a registry, from a verified copy (`bun run vendor <folder of the product> --write`), never edited by hand. Other apps install from the registry. A product pins one version of both packages and moves to the next one on purpose, by its migration note.
 
 Serve `fonts.css` and the font files as files. A bundler that inlines small assets (Bun 1.4 inlines anything under 128 KB as base64) puts all 39 faces into the stylesheet and defeats `unicode-range`; copy `dist/fonts` and link `fonts.css` instead (Palanaeum does).
 

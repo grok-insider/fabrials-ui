@@ -151,7 +151,7 @@ export function Activity({ events }: { events: Event[] }) {
       id: "height",
       title: "A list in a fixed height",
       description:
-        "Give the region a height (or a `max-height`) and a name: it scrolls inside while the page stays where it is. While it overflows it is a tab stop with its own focus ring, so the arrow keys, Page Up, Page Down, Home and End scroll it. The scrollbar stays quiet until the pointer is over the region.",
+        "Give the region a height (or a `max-height`) and a name: it scrolls inside while the page stays where it is. While it overflows it is a tab stop with its own focus ring, so the arrow keys, Page Up, Page Down, Home and End scroll it. The scrollbar stays quiet until it scrolls.",
       code: `<ScrollArea aria-label="Labels" style={{ height: "14rem" }}>
   <ul>
     {labels.map((label) => (

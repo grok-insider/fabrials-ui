@@ -67,18 +67,15 @@ function SliderDemo() {
   const [range, setRange] = useState<number | readonly number[]>([20, 80]);
   return (
     <Frame width="field">
-      <div className="grid gap-2">
-        <Label>Volume</Label>
-        <Slider aria-label="Volume" defaultValue={64} showValue />
-      </div>
-      <div className="grid gap-2">
-        <Label>Price range</Label>
+      <Field label="Volume">
+        <Slider defaultValue={64} showValue />
+      </Field>
+      <Field label="Price range">
         <Slider value={range} onValueChange={setRange} thumbLabels={["Minimum price", "Maximum price"]} format={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }} locale="en-GB" showValue />
-      </div>
-      <div className="grid gap-2">
-        <Label>Quality</Label>
-        <Slider aria-label="Quality" defaultValue={3} min={1} max={5} marks={[{ value: 1, label: "Draft" }, 2, { value: 3, label: "Good" }, 4, { value: 5, label: "Best" }]} />
-      </div>
+      </Field>
+      <Field label="Quality">
+        <Slider defaultValue={3} min={1} max={5} marks={[{ value: 1, label: "Draft" }, 2, { value: 3, label: "Good" }, 4, { value: 5, label: "Best" }]} />
+      </Field>
     </Frame>
   );
 }
@@ -281,7 +278,7 @@ export const instrumentDemos: Record<string, () => ReactNode> = {
   "list-box": () => <ListBoxDemo />,
   "virtual-list": () => (
     <Frame width="form">
-      <VirtualList aria-label="Sync events" items={LINES} getKey={(line) => line.id} estimateSize={36} height={240} renderItem={(line) => <p className="border-b py-2 font-mono text-xs">{line.text}</p>} />
+      <VirtualList aria-label="Sync events" items={LINES} getKey={(line) => line.id} estimateSize={36} height={240} renderItem={(line) => <p className="border-b py-2 text-xs tabular-nums">{line.text}</p>} />
     </Frame>
   ),
   "context-menu": () => (
@@ -305,35 +302,33 @@ export const instrumentDemos: Record<string, () => ReactNode> = {
   "password-input": () => (
     <Frame width="field">
       <Field label="Password" description="At least 12 characters.">
-        {(control) => <PasswordInput {...control} autoComplete="new-password" defaultValue="correct horse battery" />}
+        <PasswordInput autoComplete="new-password" defaultValue="correct horse battery" />
       </Field>
     </Frame>
   ),
   "number-field": () => (
     <Frame width="field">
-      <Field label="Seats">{(control) => <NumberField {...control} defaultValue={12} min={1} max={500} />}</Field>
-      <Field label="Timeout">{(control) => <NumberField {...control} defaultValue={1500} min={0} step={100} unit="ms" />}</Field>
+      <Field label="Seats"><NumberField defaultValue={12} min={1} max={500} /></Field>
+      <Field label="Timeout"><NumberField defaultValue={1500} min={0} step={100} unit="ms" /></Field>
     </Frame>
   ),
   slider: () => <SliderDemo />,
   "input-otp": () => (
     <Frame width="fit">
       <Field label="Verification code" description="Enter the 6-digit code we sent to your phone.">
-        {(control) => (
-          <InputOTP {...control} length={6}>
-            <InputOTPGroup>
-              <InputOTPSlot index={0} />
-              <InputOTPSlot index={1} />
-              <InputOTPSlot index={2} />
-            </InputOTPGroup>
-            <InputOTPSeparator />
-            <InputOTPGroup>
-              <InputOTPSlot index={3} />
-              <InputOTPSlot index={4} />
-              <InputOTPSlot index={5} />
-            </InputOTPGroup>
-          </InputOTP>
-        )}
+        <InputOTP length={6}>
+          <InputOTPGroup>
+            <InputOTPSlot index={0} />
+            <InputOTPSlot index={1} />
+            <InputOTPSlot index={2} />
+          </InputOTPGroup>
+          <InputOTPSeparator />
+          <InputOTPGroup>
+            <InputOTPSlot index={3} />
+            <InputOTPSlot index={4} />
+            <InputOTPSlot index={5} />
+          </InputOTPGroup>
+        </InputOTP>
       </Field>
     </Frame>
   ),

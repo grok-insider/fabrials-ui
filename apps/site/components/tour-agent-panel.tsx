@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import {
   Braces,
@@ -225,12 +226,12 @@ export function TourAgentPanel({ time }: { time: number }) {
           </p>
         </div>
         {time >= tourCues.outro && (
-          <a
-            href="/playground#comparison"
+          <Link
+            href="/playground/comparison"
             className="flex items-center justify-between rounded-md border p-3 text-sm hover:bg-accent"
           >
             Try it in the playground
-          </a>
+          </Link>
         )}
       </div>
     </aside>

@@ -1,3 +1,4 @@
+import { buttonSize, type SizeWord } from "./canonical-size";
 import { classes } from "./shared";
 
 export type ButtonVariant =
@@ -10,15 +11,15 @@ export type ButtonVariant =
   | "link";
 
 export type ButtonSize =
-  | "default"
+  | SizeWord
   | "xs"
-  | "sm"
-  | "lg"
+  /** Another name for `lg`. */
   | "touch"
   | "icon"
   | "icon-xs"
   | "icon-sm"
   | "icon-lg"
+  /** Another name for `icon-lg`. */
   | "icon-touch";
 
 export type ButtonStyleProps = {
@@ -28,5 +29,5 @@ export type ButtonStyleProps = {
 };
 
 export function buttonVariants({ variant = "default", size = "default", className }: ButtonStyleProps = {}) {
-  return classes("fui-button", `fui-button-${variant}`, `fui-button-size-${size}`, className);
+  return classes("fui-button", `fui-button-${variant}`, `fui-button-size-${buttonSize(size)}`, className);
 }

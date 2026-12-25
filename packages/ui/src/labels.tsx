@@ -3,17 +3,35 @@
 // what it is given as props always wins. `@fabrials/ai-ui` adds its scopes to `FabrialsLabels` by declaration merging.
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { AlertLabels } from "./alert";
+import type { BulkActionsLabels } from "./bulk-actions";
 import type { CalendarLabels, DatePickerLabels } from "./calendar";
-import type { SeriesChartLabels } from "./chart";
+import type { ColorRampLabels, SeriesChartLabels } from "./chart";
 import type { CodePanelLabels } from "./code-panel";
-import type { TableLabels } from "./table";
+import type { CommandLabels } from "./command";
+import type { ConfirmLabels } from "./confirm-dialog";
+import type { CountLabels } from "./count";
+import type { DialogLabels } from "./dialog";
+import type { DropOverlayLabels } from "./drop-overlay";
 import type { ErrorBoundaryLabels } from "./error-boundary";
+import type { FieldLabels } from "./field-parts";
 import type { RepoInfoLabels } from "./files";
 import type { FilterChipLabels } from "./filter-chip";
 import type { ViewerLabels } from "./image-viewer";
+import type { WorkspaceShellLabels } from "./layouts";
 import type { MultiSelectLabels } from "./multi-select";
+import type { BreadcrumbLabels, PaginationLabels } from "./navigation";
+import type { CollectionToolbarLabels } from "./page-header";
+import type { RecorderLabels } from "./recorder";
+import type { SidePanelLabels } from "./side-panel";
+import type { SidebarLabels } from "./sidebar";
+import type { SidebarAccountLabels } from "./sidebar-account";
 import type { CopyButtonLabels, SnippetLabels } from "./snippet";
 import type { SpreadsheetLabels } from "./spreadsheet";
+import type { StatLabels } from "./stat-trend";
+import type { BackButtonLabels, ErrorStateLabels } from "./state-page";
+import type { TableLabels } from "./table";
+import type { ToasterLabels } from "./toaster";
 import type { ThemePreference } from "./toggle-group";
 
 /**
@@ -21,20 +39,49 @@ import type { ThemePreference } from "./toggle-group";
  * `declare module "@fabrials/ui" { interface FabrialsLabels { myScope?: Partial<MyLabels> } }`.
  */
 export interface FabrialsLabels {
+  alert?: Partial<AlertLabels>;
+  backButton?: Partial<BackButtonLabels>;
+  breadcrumb?: Partial<BreadcrumbLabels>;
+  bulkActions?: Partial<BulkActionsLabels>;
   calendar?: Partial<CalendarLabels>;
   chart?: Partial<SeriesChartLabels>;
   codePanel?: Partial<CodePanelLabels>;
+  collectionToolbar?: Partial<CollectionToolbarLabels>;
+  colorRamp?: Partial<ColorRampLabels>;
+  combobox?: { trigger?: string; clear?: string; remove?: string };
+  command?: Partial<CommandLabels>;
+  confirm?: Partial<ConfirmLabels>;
   copyButton?: Partial<CopyButtonLabels>;
+  count?: Partial<CountLabels>;
   datePicker?: Partial<DatePickerLabels>;
+  dialog?: Partial<DialogLabels>;
+  dropOverlay?: Partial<DropOverlayLabels>;
+  dropzone?: { label?: ReactNode; button?: ReactNode; drop?: ReactNode };
+  editableText?: { trigger?: string; pending?: string };
   errorBoundary?: Partial<ErrorBoundaryLabels>;
+  errorState?: Partial<ErrorStateLabels>;
+  field?: Partial<FieldLabels>;
+  fileInput?: { clear?: string };
   filterChip?: Partial<FilterChipLabels>;
   imageViewer?: Partial<ViewerLabels>;
+  inputOtp?: { slot?: (position: number, length: number) => string };
   multiSelect?: Partial<MultiSelectLabels>;
+  numberField?: { decrement?: string; increment?: string };
+  pagination?: Partial<PaginationLabels>;
+  passwordInput?: { show?: string; capsLock?: ReactNode };
+  recorder?: Partial<RecorderLabels>;
   repoInfo?: Partial<RepoInfoLabels>;
+  searchInput?: { clear?: string };
+  sidebar?: Partial<SidebarLabels>;
+  sidebarAccount?: SidebarAccountLabels;
+  sidePanel?: Partial<SidePanelLabels>;
   snippet?: Partial<SnippetLabels>;
   spreadsheet?: Partial<SpreadsheetLabels>;
+  stat?: Partial<StatLabels>;
   table?: Partial<TableLabels>;
-  themeSwitcher?: Partial<Record<ThemePreference, ReactNode>>;
+  themeSwitcher?: Partial<Record<ThemePreference, ReactNode>> & { label?: string };
+  toaster?: Partial<ToasterLabels>;
+  workspaceShell?: Partial<WorkspaceShellLabels>;
 }
 
 type Locale = NonNullable<Intl.LocalesArgument>;
@@ -54,7 +101,10 @@ function layer<T extends object>(...layers: Array<Partial<T> | undefined>): T {
 }
 
 export type LabelsProviderProps = {
-  /** The words, by component scope. A scope given here is merged over the same scope of a provider further out. */
+  /**
+   * The words, by component scope. A scope given here is merged over the same scope of a provider further out. Keep the object in a
+   * constant: a new one on every render draws again whatever reads it.
+   */
   labels?: FabrialsLabels;
   /** The locale for numbers, dates and plurals of every component inside that is not given its own. */
   locale?: Locale;

@@ -25,25 +25,18 @@ const tokens = read("packages/ui/src/tokens.css");
 
 // ------------------------------------------------------------------- buttons
 
-test('size="touch" is 44 px on every pointer: a fixed length, outside every pointer and width query', () => {
-  const html = renderToStaticMarkup(<Button size="touch">Check</Button>);
-  assert.match(html, /data-size="touch"/);
-  assert.match(buttonVariants({ size: "touch" }), /fui-button-size-touch/);
-  // The one thing it says. No token in it: compact density and a host's control heights do not shrink it. The padding and the type
-  // are the default size's: the rule sets neither.
-  assert.deepEqual(declared(styles, ':is(.fui-button[data-size="touch"], .fui-button-size-touch)'), { "min-block-size": "2.75rem" });
-});
-
-test('an icon button of size "touch" is a 44 px square', () => {
-  const html = renderToStaticMarkup(
+test('size="touch" is another name for "lg", which is 44 px in every density', () => {
+  assert.match(renderToStaticMarkup(<Button size="touch">Check</Button>), /data-size="lg"/);
+  assert.match(buttonVariants({ size: "touch" }), /fui-button-size-lg/);
+  const square = renderToStaticMarkup(
     <IconButton label="Play" size="touch" tooltip={false}>
       <svg />
     </IconButton>,
   );
-  assert.match(html, /data-size="icon-touch"/);
-  assert.match(html, /aria-label="Play"/);
-  const square = declared(styles, ':is(.fui-button[data-size="icon-touch"], .fui-button-size-icon-touch)');
-  assert.deepEqual(square, { "min-block-size": "2.75rem", "aspect-ratio": "1", "min-inline-size": "2.75rem", padding: "0" });
+  assert.match(square, /data-size="icon-lg"/);
+  assert.match(square, /aria-label="Play"/);
+  assert.equal(declared(tokens, ":root")["--fui-control-height-lg"], "2.75rem");
+  assert.equal(declared(tokens, '[data-density="compact"]')["--fui-control-height-lg"], undefined);
 });
 
 test("loadingLabel replaces the text while loading and only then", () => {
@@ -69,11 +62,6 @@ test("a popover is never taller than the room its positioner measured, and scrol
   assert.equal(popover["max-block-size"], "var(--available-height)");
   assert.equal(popover["overflow-y"], "auto");
   assert.equal(popover["overscroll-behavior"], "contain");
-  // The nav switcher keeps its own limit and scrolls only its list.
-  const switcher = declared(styles, ".fui-popover.fui-nav-switcher-popover");
-  assert.equal(switcher["max-block-size"], "min(24rem, var(--available-height, 24rem))");
-  assert.equal(switcher.overflow, "hidden");
-  assert.equal(declared(styles, ".fui-nav-switcher-list")["overflow-y"], "auto");
 });
 
 test("the popover's close key sticks to the corner, out of the flow, on the popover's surface", () => {
@@ -107,7 +95,7 @@ test("a scroll region has no tab stop until it is measured to overflow: the serv
       </TableBody>
     </Table>,
   );
-  assert.match(table, /<div class="fui-table-scroll" role="region" aria-label="Accounts table">/);
+  assert.match(table, /<div class="fui-table-scroll"><table aria-label="Accounts" class="fui-table">/, "nor a role or a name: it is a region only while it scrolls");
   const panel = renderToStaticMarkup(<CodePanel code="const a = 1;" language="ts" />);
   assert.match(panel, /<pre class="fui-code-panel-body">/);
   const tabs = renderToStaticMarkup(<CodeTabs label="Install" items={[{ value: "npm", label: "npm", code: "npm i", language: "bash" }]} />);
@@ -185,12 +173,26 @@ test("sheets, sticky headers and the toaster keep clear of the safe areas, and n
   assert.equal(dialog["--fui-dialog-pad-top"], "max(var(--fui-dialog-pad), var(--fui-sheet-safe-block-start))");
   assert.equal(dialog["--fui-dialog-pad-bottom"], "max(var(--fui-dialog-pad), var(--fui-sheet-safe-block-end))");
   assert.equal(declared(styles, ".fui-side-panel-sheet").padding, "var(--fui-sheet-safe-block-start) var(--fui-sheet-safe-right) var(--fui-sheet-safe-block-end) var(--fui-sheet-safe-left)");
-  for (const header of [".fui-site-header", ".fui-app-header"]) assert.equal(declared(styles, `${header}[data-sticky]`)["padding-block-start"], "env(safe-area-inset-top, 0px)", header);
+  assert.equal(declared(styles, ".fui-site-header[data-sticky]")["padding-block-start"], "env(safe-area-inset-top, 0px)");
   assert.equal(declared(styles, ".fui-workspace-header")["padding-block-start"], "max(var(--fui-space-2), env(safe-area-inset-top, 0px))");
   const notices = declared(styles, ".fui-toaster");
   assert.equal(notices["inset-block-end"], "max(var(--fui-toaster-gutter), env(safe-area-inset-bottom, 0px))");
   assert.equal(notices["inset-inline"], "max(var(--fui-toaster-gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))");
   assert.equal(declared(styles, '.fui-toaster[data-position^="top"]')["inset-block"], "max(var(--fui-toaster-gutter), env(safe-area-inset-top, 0px)) auto");
+});
+
+// -------------------------------------------------------------------- cards
+
+test("a card that leads somewhere and a suggestion change tone under the pointer, and nothing of them moves", () => {
+  for (const plate of [".fui-card[data-interactive]", ".fui-suggestion-card"]) {
+    assert.deepEqual(declared(styles, `${plate}:hover`, "(hover: hover) and (pointer: fine)"), { background: "var(--fui-surface-hover)" }, plate);
+    const all = styleRules(styles).filter((rule) => rule.selectors.some((selector) => selector.startsWith(plate))).flatMap((rule) => rule.declarations);
+    assert.deepEqual(all.filter(([property]) => /^(translate|transform|scale|box-shadow)$/.test(property)), [], plate);
+  }
+});
+
+test("a plain link at the end of a card's title is a link of the library, and one with a class keeps its own look", () => {
+  assert.equal(declared(styles, ":where(.fui-card-action a:not([class]))").color, "var(--brand-ink)");
 });
 
 // -------------------------------------------------------------- housekeeping
@@ -211,9 +213,9 @@ test("a state panel holds children under its description, before the actions", (
   );
   assert.match(
     html,
-    /<div class="fui-state-text"><h2>No matches<\/h2><p class="fui-description">Try a wider search\.<\/p><div class="fui-state-content"><span>invoices<\/span><\/div><\/div><div class="fui-actions">/,
+    /<div class="fui-state-text"><h2 class="fui-state-title">No matches<\/h2><p class="fui-description">Try a wider search\.<\/p><div class="fui-state-content"><span>invoices<\/span><\/div><\/div><div class="fui-actions">/,
   );
   assert.doesNotMatch(renderToStaticMarkup(<StatePanel state="empty" title="No matches" />), /fui-state-content/);
-  assert.deepEqual(declared(styles, ".fui-state-content"), { display: "flex", "flex-wrap": "wrap", gap: "var(--fui-space-2)", "margin-block-start": "var(--fui-space-3)" });
-  assert.equal(declared(styles, '.fui-state-panel[data-align="center"] .fui-state-content')["justify-content"], "center");
+  assert.equal(declared(styles, ".fui-state-content")["flex-wrap"], "wrap");
+  assert.equal(declared(styles, '.fui-state-panel[data-align="center"] :is(.fui-state-content, .fui-actions)')["justify-content"], "center");
 });

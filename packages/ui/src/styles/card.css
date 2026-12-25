@@ -3,7 +3,6 @@
   .fui-card {
     min-width: 0;
     padding: var(--fui-space-5);
-    border: 0;
     border-radius: var(--fui-radius-plate);
     background: var(--card);
     color: var(--card-foreground);
@@ -22,7 +21,7 @@
   }
   .fui-card[data-interactive] {
     position: relative;
-    transition: background-color var(--fui-duration) var(--fui-ease);
+    transition: background-color var(--fui-duration-fast) var(--fui-ease);
   }
   .fui-card[data-interactive]:has(:focus-visible) {
     outline: 2px solid var(--fui-focus);
@@ -55,12 +54,18 @@
   .fui-card-header:not(:has(+ .fui-card-content, + .fui-card-footer)) {
     padding-bottom: var(--fui-space-5);
   }
+  /* As tall as the first line of the title, so that a key or a tag of any height adds none to the header. Its text, in smaller
+     letters on a line of their own height, is a pixel too high in the middle of that line for the title's baseline. */
   .fui-card-action {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1;
     display: flex;
     align-items: center;
     gap: var(--fui-space-2);
+    height: var(--fui-leading-md);
+    padding-block-start: 0.125rem;
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
   }
   .fui-card-title {
     margin: 0;
@@ -90,7 +95,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .fui-card[data-interactive]:hover {
-      background: color-mix(in oklab, var(--accent) 72%, var(--card));
+      background: var(--fui-surface-hover);
     }
   }
   .fui-card-caption {
@@ -105,19 +110,6 @@
     line-height: var(--fui-leading-label);
     letter-spacing: var(--fui-tracking-label);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-card[data-interactive] {
-      transition:
-        background-color var(--fui-duration) var(--fui-ease),
-        translate var(--fui-duration) var(--fui-ease-out);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-    /* A card that is a link lifts a pixel toward the pointer. */
-    .fui-card[data-interactive]:hover {
-      translate: 0 -1px;
-    }
-  }
   /* Words with no place to break break anywhere rather than run out of their plate, their menu or the page. */
   .fui-card-caption > * {
     min-inline-size: 0;
@@ -130,41 +122,75 @@
     list-style: none;
   }
   .fui-item-group[data-bordered] {
-    border-block-start: 1px solid var(--fui-separator);
+    border-block: 1px solid var(--fui-separator);
   }
-  /* A menu's highlighted row is where the arrow keys are: it moves with them, with no fade to trail behind a held key. */
+  /* In a plate the rows run from edge to edge, and their text stands on the line of the plate's own. A table does it when it has
+     the content to itself; next to anything else it is a plate of its own. */
+  .fui-card-content > :is(.fui-item-group, .fui-listbox) {
+    --fui-item-inset: var(--fui-space-5);
+    margin-inline: calc(-1 * var(--fui-space-5));
+  }
+  .fui-card-content:has(> .fui-table-scroll:only-child) {
+    padding-inline: 0;
+  }
+  .fui-card-content > .fui-table-scroll:only-child {
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  /* The first and the last row bring the padding of the plate with them. */
+  .fui-card-content:has(> .fui-table-scroll:only-child, > :is(.fui-item-group, .fui-listbox):first-child):first-child {
+    padding-block-start: 0;
+  }
+  .fui-card-content:has(> .fui-table-scroll:only-child, > :is(.fui-item-group, .fui-listbox):last-child):last-child {
+    padding-block-end: 0;
+  }
+  .fui-card-header + .fui-card-content:has(> :is(.fui-item-group, .fui-listbox):first-child) {
+    padding-block-start: var(--fui-space-2);
+  }
   .fui-item {
     position: relative;
-    box-sizing: border-box;
     min-block-size: var(--fui-control-height-lg);
-    border-block-end: 1px solid var(--fui-separator);
     color: var(--foreground);
-    transition: background-color var(--fui-duration-fast) var(--fui-ease), color var(--fui-duration-fast) var(--fui-ease);
+    transition: background-color var(--fui-duration-fast) var(--fui-ease);
   }
-  .fui-item:is([data-current], [data-selected]),
-  .fui-item:has(.fui-item-check :checked) {
-    background: var(--brand-soft);
-  }
-  .fui-item[data-current]::before {
-    content: "";
-    position: absolute;
-    inset-block: var(--fui-space-2);
-    inset-inline-start: 0;
-    inline-size: var(--fui-bar);
-    border-radius: var(--fui-radius-full);
-    background: var(--brand-ink);
-    pointer-events: none;
+  .fui-item + .fui-item {
+    border-block-start: 1px solid var(--fui-separator);
   }
   .fui-item[data-variant="outline"] {
     border: 1px solid var(--border);
-    border-radius: var(--fui-radius-md);
+    border-radius: var(--fui-radius-plate);
   }
+  /* The clear edge is there for forced colours, which take the fill away and paint every edge. */
   .fui-item[data-variant="muted"] {
-    border-color: transparent;
-    border-radius: var(--fui-radius-md);
+    border: 1px solid transparent;
+    border-radius: var(--fui-radius-plate);
     background: var(--fui-surface-inset);
   }
-  .fui-item-link {
+  /* A row that is a target takes half the fill under the pointer and all of it when it is pressed. */
+  @media (hover: hover) {
+    .fui-item:where([data-stretch], .fui-listbox-option:not([data-disabled])):hover {
+      background: color-mix(in oklab, var(--fui-fill) 50%, transparent);
+    }
+  }
+  .fui-item:where(
+      [data-stretch]:has(:is(.fui-item-link, .fui-item-title :is(a, button)):active),
+      .fui-listbox-option:not([data-disabled])
+    ):active {
+    background: var(--fui-fill);
+    transition-duration: 0s;
+  }
+  /* The open row has that fill and a ticked one a tint, so that a list can show both at once. */
+  .fui-item[data-current] {
+    background: var(--fui-fill);
+  }
+  .fui-item:is([data-selected], :has(.fui-item-check :checked)) {
+    background: var(--brand-soft);
+  }
+  .fui-item[data-current]:is([data-selected], :has(.fui-item-check :checked)) {
+    background: color-mix(in oklab, var(--foreground) 9%, var(--brand-soft));
+  }
+  .fui-item-link,
+  :where(.fui-item-title a) {
     color: inherit;
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -192,18 +218,21 @@
     outline: 2px solid var(--fui-focus);
     outline-offset: -2px;
   }
-  .fui-item:has(
-      > :is(.fui-item-media, .fui-item-content, .fui-item-actions, .fui-item-header, .fui-item-footer)
-    ) {
+  /* The layout of the slots. A host that draws a grid of its own inside the row gets none of it. */
+  .fui-item:has(> :is(.fui-item-media, .fui-item-content, .fui-item-actions, .fui-item-header, .fui-item-footer)),
+  .fui-listbox-option {
+    --fui-item-pad: var(--fui-row-padding);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    align-content: center;
     gap: var(--fui-space-1) var(--fui-space-3);
-    padding: var(--fui-row-padding) var(--fui-space-4);
+    padding: var(--fui-item-pad) var(--fui-item-inset, var(--fui-space-5));
   }
   .fui-item[data-size="sm"]:has(> :is(.fui-item-media, .fui-item-content, .fui-item-actions)) {
-    gap: var(--fui-space-1) var(--fui-space-2);
-    padding: var(--fui-space-2) var(--fui-space-3);
+    --fui-item-pad: var(--fui-space-2);
+    column-gap: var(--fui-space-2);
+    padding-inline: var(--fui-item-inset, var(--fui-space-3));
   }
   .fui-item-media {
     display: flex;
@@ -211,13 +240,12 @@
     align-items: center;
     justify-content: center;
   }
-  /* An icon tile: a soft square of the inset surface, no edge. */
   .fui-item-media[data-variant="icon"] {
     inline-size: 2rem;
     block-size: 2rem;
-    border-radius: var(--fui-radius-md);
-    background: color-mix(in oklab, var(--foreground) 6%, var(--card));
-    color: color-mix(in oklab, var(--foreground) 70%, var(--muted-foreground));
+    border-radius: var(--fui-radius-sm);
+    background: var(--fui-fill);
+    color: var(--muted-foreground);
   }
   .fui-item-media[data-variant="icon"] svg {
     inline-size: 1rem;
@@ -227,7 +255,7 @@
     inline-size: 2.5rem;
     block-size: 2.5rem;
     overflow: hidden;
-    border-radius: var(--fui-radius-md);
+    border-radius: var(--fui-radius-sm);
   }
   .fui-item-media[data-variant="image"] img {
     inline-size: 100%;
@@ -237,13 +265,14 @@
   .fui-item-content {
     display: grid;
     flex: 1 1 0;
-    gap: 2px;
+    gap: var(--fui-space-0-5);
     min-inline-size: 0;
   }
+  /* a heading rendered as the title has no browser margins */
   .fui-item-title {
     min-inline-size: 0;
     margin: 0;
-    /* a heading rendered as the title has no browser margins */
+    color: var(--foreground);
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-sm);
@@ -268,6 +297,7 @@
     position: relative;
     z-index: 1;
   }
+  /* The end column: readings and controls. A control reaches into the row's padding instead of making the row taller. */
   .fui-item-actions {
     position: relative;
     z-index: 1;
@@ -275,56 +305,90 @@
     flex: none;
     align-items: center;
     gap: var(--fui-space-1);
+    margin-block: calc(-1 * var(--fui-item-pad, 0px));
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
   }
+  /* The target is 44 px, and so is the space the row gives it only as far as the box and the line of the title go. */
   .fui-item-check {
     position: relative;
     z-index: 1;
     display: grid;
+    flex: none;
     place-items: center;
     inline-size: var(--fui-control-height-lg);
     min-block-size: var(--fui-control-height-lg);
+    margin-block: calc((var(--fui-leading-sm) - var(--fui-control-height-lg)) / 2);
+    margin-inline: calc((1rem - var(--fui-control-height-lg)) / 2);
     cursor: pointer;
   }
+  /* In a row of two lines or more the check stands beside the title, and the picture beside the title and the line under it. */
+  .fui-item:has(.fui-item-description) > :is(.fui-item-check, .fui-item-media) {
+    align-self: start;
+  }
+  .fui-item:has(.fui-item-description) > .fui-item-media {
+    min-block-size: calc(var(--fui-leading-sm) + var(--fui-space-0-5) + var(--fui-leading-xs));
+  }
+  .fui-item:has(.fui-item-description) > .fui-item-media[data-variant="icon"] {
+    min-block-size: 0;
+    margin-block-start: 0.1875rem;
+  }
+  /* The mark of a state in ink. In a title it hangs in the row's margin, so read and unread titles start on one line. */
   .fui-item-unread {
-    flex: none;
-    inline-size: 0.4375rem;
-    block-size: 0.4375rem;
-    border-radius: var(--fui-radius-full);
-    background: var(--foreground);
+    --fui-status-color: var(--foreground);
+  }
+  .fui-item-title > .fui-item-unread {
+    position: absolute;
+    inset-inline-start: calc((var(--fui-item-inset, var(--fui-space-5)) - 0.375rem) / 2);
+    margin-block-start: calc((var(--fui-leading-sm) - 0.375rem) / 2);
+  }
+  .fui-item[data-size="sm"] .fui-item-title > .fui-item-unread {
+    inset-inline-start: calc((var(--fui-item-inset, var(--fui-space-3)) - 0.375rem) / 2);
   }
   .fui-item-header,
   .fui-item-footer {
     display: flex;
     flex-basis: 100%;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: var(--fui-space-2);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
   }
   .fui-item-separator {
-    block-size: 1px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: var(--fui-separator);
+    border-block-start: 1px solid var(--fui-separator);
     list-style: none;
   }
-  .fui-item:has(+ .fui-item-separator) {
-    border-block-end: 0;
-  }
+  /* In a narrow list (a phone, 200 % text) a lone control keeps the end of its row, and several go under the text, on its line.
+     A switch or a check box brings an input nobody sees, which is not a second one. */
   @container fui-item-group (max-width: 24rem) {
-    /* A narrow list (a phone pane, 200 % text): the actions wrap under the text instead of squeezing it. */
-    .fui-item > .fui-item-actions {
-      flex-basis: 100%;
-      justify-content: flex-start;
+    .fui-item:has(> .fui-item-actions > :not(input) ~ :not(input)) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
     }
-  }
-  @media (hover: hover) {
-    .fui-item[data-stretch]:not([data-current], [data-selected]):not(:has(.fui-item-check :checked)):hover {
-      background: var(--fui-surface-hover);
+    .fui-item > :not(.fui-item-check, .fui-item-media) {
+      grid-column: 1;
+    }
+    .fui-item > :is(.fui-item-check, .fui-item-media) {
+      grid-column: -3 / -2;
+    }
+    .fui-item > .fui-item-check:has(+ .fui-item-media) {
+      grid-column: -4 / -3;
+    }
+    .fui-item-actions:has(> :not(input) ~ :not(input)) {
+      margin-block: 0;
     }
   }
   @media (forced-colors: active) {
-    .fui-item[data-current]::before {
+    /* The fills are gone. A bar at its start marks the open row, and the chosen one where it has no tick of its own. */
+    .fui-item:is([data-current], [data-selected]:not(:has(.fui-item-check)))::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: 3px;
       background: Highlight;
     }
   }
@@ -372,7 +436,7 @@
     min-width: 0;
     min-height: 2.75rem;
     margin: 0;
-    padding: var(--fui-space-3) 0.875rem;
+    padding: var(--fui-space-3) var(--fui-space-4);
     border: 0;
     border-radius: var(--fui-radius-md);
     background: var(--card);
@@ -381,14 +445,21 @@
     font-family: var(--fui-font-sans);
     text-align: start;
     cursor: pointer;
-    transition: background-color var(--fui-duration) var(--fui-ease);
+    transition: background-color var(--fui-duration-fast) var(--fui-ease);
   }
-  .fui-suggestion-card:hover:not(:disabled) {
+  @media (hover: hover) and (pointer: fine) {
+    .fui-suggestion-card:hover {
+      background: var(--fui-surface-hover);
+    }
+  }
+  .fui-suggestion-card:active {
     background: var(--accent);
+    transition-duration: 0s;
   }
   .fui-suggestion-card:disabled {
+    background: var(--card);
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: 0.5;
   }
   .fui-suggestion-card-icon {
     display: flex;
@@ -399,14 +470,10 @@
     height: 1rem;
     margin-top: 0.125rem;
     color: var(--muted-foreground);
-    transition: color var(--fui-duration) var(--fui-ease);
   }
   .fui-suggestion-card-icon svg {
     width: 1rem;
     height: 1rem;
-  }
-  .fui-suggestion-card:hover:not(:disabled) .fui-suggestion-card-icon {
-    color: var(--foreground);
   }
   .fui-suggestion-card-text {
     display: flex;
@@ -430,7 +497,7 @@
     line-clamp: 2;
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
-    line-height: 1.625;
+    line-height: var(--fui-leading-xs);
   }
   @media (forced-colors: active) {
     .fui-card,
@@ -482,13 +549,12 @@
   .fui-scroll-area[data-fade] > .fui-scroll-area-viewport:dir(rtl) {
     --fui-scroll-fade-x: to left;
   }
-  /* A slim round thumb, quiet at rest; it deepens while the pointer is over the region or it scrolls, and again under the pointer. */
+  /* A slim thumb, 2 px inside the region: the ink of a quiet edge at rest, and of a strong one while it scrolls or is under the pointer. */
   .fui-scrollbar {
     display: flex;
     padding: 2px;
     touch-action: none;
     user-select: none;
-    transition: opacity var(--fui-duration) var(--fui-ease);
   }
   .fui-scrollbar[data-orientation="vertical"] {
     width: 0.625rem;
@@ -499,18 +565,19 @@
     height: 0.625rem;
   }
   .fui-scrollbar-thumb {
-    --fui-scrollbar-ink: 18%;
-    position: relative;
+    --fui-scrollbar-ink: var(--fui-control-border);
     flex: 1;
-    border-radius: var(--fui-radius-full);
-    background: color-mix(in oklab, var(--foreground) var(--fui-scrollbar-ink), transparent);
-    transition: background-color var(--fui-duration) var(--fui-ease);
+    border-radius: var(--fui-radius-xs);
+    background: var(--fui-scrollbar-ink);
+    transition: background-color var(--fui-duration-fast) var(--fui-ease);
   }
-  .fui-scrollbar:is([data-hovering], [data-scrolling]) > .fui-scrollbar-thumb {
-    --fui-scrollbar-ink: 30%;
+  .fui-scrollbar[data-scrolling] > .fui-scrollbar-thumb {
+    --fui-scrollbar-ink: var(--fui-control-border-strong);
   }
-  .fui-scrollbar > .fui-scrollbar-thumb:is(:hover, :active) {
-    --fui-scrollbar-ink: 44%;
+  @media (hover: hover) {
+    .fui-scrollbar-thumb:hover {
+      --fui-scrollbar-ink: var(--fui-control-border-strong);
+    }
   }
   @media (forced-colors: active) {
     /* A scrollbar's thumb says where the view is: CanvasText (its tint would be forced to nothing). */

@@ -88,8 +88,10 @@ test("a menu's row has no transition, and the rows a pointer browses keep theirs
   const rows = styleRules(styles).filter(({ selectors }) => String(selectors).includes(".fui-menu-item"));
   assert.ok(rows.length > 0, ".fui-menu-item is gone");
   assert.deepEqual(rows.filter(({ declarations }) => declarations.some(([property]) => property.startsWith("transition"))), []);
-  for (const row of [".fui-item", ".fui-sidebar-menu-button"])
-    assert.equal(declared(styles, row).transition, "background-color var(--fui-duration-fast) var(--fui-ease), color var(--fui-duration-fast) var(--fui-ease)", row);
+  assert.equal(declared(styles, ".fui-sidebar-menu-button").transition, "background-color var(--fui-duration-fast) var(--fui-ease), color var(--fui-duration-fast) var(--fui-ease)");
+  assert.equal(declared(styles, ".fui-item").transition, "background-color var(--fui-duration-fast) var(--fui-ease)");
+  // An option of a list box is an Item the arrow keys move through.
+  assert.equal(declared(styles, ".fui-listbox-option").transition, "none");
 });
 
 test("the command palette only fades, in 100 ms, as its veil does", () => {
@@ -98,9 +100,8 @@ test("the command palette only fades, in 100 ms, as its veil does", () => {
   assert.equal(declared(styles, ".fui-dialog.fui-command-dialog")["--fui-dialog-place"], "translateX(-50%)");
 });
 
-test("folding the sidebar has no transition of size, and its labels fade in 100 ms", () => {
-  for (const part of [".fui-sidebar-gap", ".fui-sidebar-container"]) assert.doesNotMatch(properties(part), /transition/, part);
-  assert.equal(declared(styles, ".fui-sidebar-group-label").transition, "opacity var(--fui-duration-fast) var(--fui-ease)");
+test("the sidebar folds at once: neither the frame nor the labels it loses have a transition", () => {
+  for (const part of [".fui-sidebar-gap", ".fui-sidebar-container", ".fui-sidebar-group-label"]) assert.doesNotMatch(properties(part), /transition/, part);
 });
 
 test("a list's items arrive 30 ms apart up to the eighth, from a token", () => {
@@ -115,48 +116,58 @@ test("a key of the on-screen keyboard answers in the frame it is pressed, and th
   assert.equal(declared(styles, ".fui-tabs-indicator").transition, "translate var(--fui-duration-fast) var(--fui-ease), width var(--fui-duration-fast) var(--fui-ease)");
 });
 
-test("a tick is drawn when Base UI says it has just been checked, never by @starting-style, which also runs on the first paint", () => {
+test("a tick is drawn when Base UI says it has just been checked; @starting-style, which also runs on the first paint, is for the row under the pointer", () => {
   const checked = (selector: string) => declared(styles, selector, "(prefers-reduced-motion: no-preference)");
-  for (const mark of [".fui-checkbox .fui-control-indicator", ".fui-radio .fui-radio-indicator"]) assert.equal(checked(`${mark}[data-starting-style]`).scale, "0.6", mark);
+  // One movement each, for a pointer: the tick is drawn, the dot grows, the thumb goes across.
   assert.equal(checked(".fui-checkbox .fui-control-indicator[data-starting-style] svg path")["stroke-dashoffset"], "24");
-  for (const { at, selectors } of styleRules(styles))
-    if (at.includes("@starting-style")) assert.doesNotMatch(String(selectors), /\.fui-checkbox \.fui-control-indicator|\.fui-radio /, "a tick is back under @starting-style");
+  assert.equal(checked(".fui-checkbox:not(:focus-visible) .fui-control-indicator svg path").transition, "stroke-dashoffset var(--fui-duration) var(--fui-ease)");
+  assert.equal(checked(".fui-radio:not(:focus-visible) .fui-radio-indicator[data-starting-style]").scale, "0.6");
+  assert.match(checked(".fui-switch:not(:focus-visible) .fui-switch-thumb").transition, /^transform var\(--fui-duration-slow\)/);
+  // A row in a list, whose tick Base UI does not mark: with a key, and in a list that opens with rows ticked, it is there at once.
+  const born = styleRules(styles).filter(({ at, selectors }) => at.includes("@starting-style") && /\.fui-(?:checkbox|radio)\b/.test(String(selectors)));
+  assert.deepEqual(born.flatMap(({ selectors }) => selectors), [".fui-menu-item:hover:not(:focus-visible) > .fui-checkbox .fui-control-indicator svg path"]);
 });
 
 test("every field a person types into is 16 px on a phone", () => {
   const phone = "@media (max-width: 767px), (pointer: coarse)";
-  const fields = [".fui-input", ".fui-command-input", ".fui-number-field-input", ".fui-editable-text-field"];
+  const fields = [".fui-input", ".fui-command-input", ".fui-number-field-input"];
   // The phone's own rule names each of them, and nothing after it takes the size back.
   for (const field of fields) assert.ok(styleRules(styles).some((rule) => standsIn(rule, [phone]) && rule.selectors.includes(field) && Object.fromEntries(rule.declarations)["font-size"] === "1rem"), field);
   for (const field of fields) assert.equal(gets([field], "font-size", phone), "1rem", field);
 });
 
-test("a long figure of a Stat says how long it is, so a group can fit it; a short one and an element do not", () => {
+test("a Stat says how many digits wide its figure is, so a group can fit it to its cell", () => {
   const html = renderToStaticMarkup(
     <StatGroup>
       <Stat label="Energy" unit="kWh" value="12,345,678.90" />
       <Stat label="Members" value={1284} />
+      <Stat label="Price" value="$1,284.40" />
       <Stat label="Custom" value={<b>12,345,678.90</b>} />
-      <Stat label="Count" value={1234567890} />
     </StatGroup>,
   );
-  const figures = html.match(/<p class="fui-stat-value"[^>]*>/g) ?? [];
-  assert.deepEqual(figures, [
-    '<p class="fui-stat-value" data-fit="" style="--fui-figure-ch:13">',
-    '<p class="fui-stat-value">',
-    '<p class="fui-stat-value">',
-    '<p class="fui-stat-value" data-fit="" style="--fui-figure-ch:10">',
-  ]);
-  // Only inside a group, whose cells have a width of their own.
-  assert.equal(declared(styles, ".fui-stat-group > .fui-stat:has(> .fui-stat-value[data-fit])").container, "fui-stat / inline-size");
+  // A point, a comma or a space is half a digit; a unit is half as large, after a space; an element does not say.
+  assert.deepEqual([...html.matchAll(/--fui-figure-digits:([\d.]+)/g)].map(([, digits]) => Number(digits)), [13.5, 4, 8, 0]);
+  // Only inside a group, whose cells have a width of their own, and never larger there than eight digits would be.
+  assert.equal(declared(styles, ".fui-stat-group > .fui-stat").container, "fui-stat / inline-size");
   assert.doesNotMatch(properties(".fui-stat"), /container/);
+  const fitted = declared(styles, ".fui-stat-value", "fui-stat (min-width: 0)");
+  assert.equal(fitted["font-size"], "clamp(1.25rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure))");
+  assert.equal(fitted["min-block-size"], "clamp(1.25rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure))");
+  assert.equal(declared(styles, ".fui-stat-group")["grid-template-columns"], "repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr))");
+});
+
+test("a tile has one face for the figure and its unit, and three sizes", () => {
+  assert.deepEqual(declared(styles, ".fui-stat-unit"), { "font-size": "0.5em" });
+  assert.equal(declared(styles, ".fui-stat-label")["font-size"], "var(--fui-text-label)");
+  assert.equal(declared(styles, ".fui-stat-meta")["font-size"], "var(--fui-text-xs)");
+  assert.equal(root["--fui-text-label"], root["--fui-text-xs"]);
 });
 
 test("what leaves uses the quick-out curve of what arrives, not one that holds it still first", () => {
   assert.equal(root["--fui-ease-out"], "cubic-bezier(0.16, 1, 0.3, 1)");
-  assert.equal(root["--fui-ease-exit"], "var(--fui-ease-out)");
-  // The one exit written in script (a filter chip leaving) is the same curve.
-  assert.match(readFileSync(new URL("../../packages/ui/src/filter-chip.tsx", import.meta.url), "utf8"), /easing: "cubic-bezier\(0\.16, 1, 0\.3, 1\)"/);
+  // The one exit written in script (a filter chip leaving) reads that curve, and the length of what leaves.
+  const chip = readFileSync(new URL("../../packages/ui/src/filter-chip.tsx", import.meta.url), "utf8");
+  for (const token of ["--fui-ease-out", "--fui-duration-fast"]) assert.ok(chip.includes(`getPropertyValue("${token}")`), token);
 });
 
 test("under reduced motion what comes over the page still fades, and nothing else moves", () => {
@@ -174,8 +185,9 @@ test("under reduced motion what comes over the page still fades, and nothing els
   }
 });
 
-test("a term of a description list keeps the cell it always had", () => {
-  const term = declared(styles, ':is(.fui-description-list:not([data-layout]), .fui-description-list[data-layout="grid"]) .fui-description-term');
+test("a term of a description list has a cell of 8rem at least, and wraps at two fifths of the list", () => {
+  assert.equal(declared(styles, ".fui-description-list")["grid-template-columns"], "fit-content(40%) minmax(0, 1fr)");
+  const term = declared(styles, ".fui-description-term");
   assert.equal(term["min-inline-size"], "calc(8rem - var(--fui-space-3))");
   assert.equal(term["overflow-wrap"], "anywhere");
 });

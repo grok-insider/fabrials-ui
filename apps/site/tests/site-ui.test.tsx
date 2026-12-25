@@ -3,9 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CodeBlock } from "@/components/code-block";
-import { GitHubLink } from "@/components/github-link";
 import { DemoVideo } from "@/components/demo-video";
-import { GET } from "@/app/api/github/route";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -41,30 +39,6 @@ it("turns an npx command into package manager tabs", async () => {
   await user.click(screen.getByRole("button", { name: "Copy code" }));
   expect(write).toHaveBeenCalledWith("pnpm dlx shadcn@latest add @fabrials/button");
 });
-it("preserves zero stars and falls back without a fabricated count", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn().mockResolvedValue(Response.json({ stargazers_count: 0 })),
-  );
-  const response = await GET();
-  expect(await response.json()).toEqual({ stars: 0, forks: null });
-  expect(response.headers.get("cache-control")).toContain("3600");
-  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error()));
-  expect(await (await GET()).json()).toEqual({ stars: null, forks: null });
-  const unknown = await GET(new Request("https://ui.fabrials.com/api/github?repo=someone/else"));
-  expect(unknown.status).toBe(404);
-});
-it("renders an accessible GitHub link with the real zero count", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn().mockResolvedValue(Response.json({ stars: 0 })),
-  );
-  render(<GitHubLink />);
-  expect(
-    await screen.findByRole("link", { name: "GitHub repository · 0 stars" }),
-  ).toBeTruthy();
-});
-
 it("loads video only on demand and offers a recoverable playback failure", async () => {
   const user = userEvent.setup();
   const play = vi

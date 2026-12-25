@@ -46,11 +46,11 @@ test("a box and a radio that load checked are at rest, and a tick is drawn when 
   expect(await page.evaluate(() => (window as unknown as { craftSeen: string[] }).craftSeen)).toEqual([]);
   expect(await page.locator("#craft-box-on .fui-control-indicator").evaluate((node) => getComputedStyle(node).scale)).toBe("none");
 
-  // Checked by a person, the tick pops and its stroke is drawn.
+  // Checked by a person, the tick is drawn and nothing else of it moves; a radio's dot grows.
   await page.locator("#craft-box-off .fui-checkbox").click();
   const tick = page.locator("#craft-box-off .fui-control-indicator");
   await expect(tick).toBeVisible();
-  await expect.poll(() => running(tick), { timeout: 1000, intervals: [10, 20, 20, 30] }).toEqual(expect.arrayContaining(["scale", "stroke-dashoffset"]));
+  await expect.poll(() => running(tick), { timeout: 1000, intervals: [10, 20, 20, 30] }).toEqual(["stroke-dashoffset"]);
   await page.locator("#craft-radio-off .fui-radio").click();
   await expect.poll(() => running(page.locator("#craft-radio-off .fui-radio-indicator")), { timeout: 1000, intervals: [10, 20, 20, 30] }).toContain("scale");
   await context.close();
@@ -153,40 +153,32 @@ test("a number is there at first paint and rolls when it changes", async ({ brow
   const context = await browser.newContext({ reducedMotion: "no-preference", viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const close = () => context.close();
-  // Watched from the frame it is first painted: a number that counted up to its value would be moving here.
+  // Watched from the frame it is first painted: a number that counted up to its value would have its columns here.
   await page.addInitScript(() => {
-    const seen: string[] = [];
-    (window as unknown as { craftRolled: string[] }).craftRolled = seen;
+    const seen: number[] = [];
+    (window as unknown as { craftRolled: number[] }).craftRolled = seen;
     const look = () => {
-      for (const node of document.querySelectorAll("#craft-ticker .fui-ticker-column"))
-        for (const animation of node.getAnimations()) seen.push("transitionProperty" in animation ? String(animation.transitionProperty) : "animation");
-      if (!document.querySelector("[data-craft-changed]")) requestAnimationFrame(look);
+      seen.push(document.querySelectorAll("#craft-ticker .fui-ticker-column").length);
+      requestAnimationFrame(look);
     };
     requestAnimationFrame(look);
   });
   await page.goto(story(BENCH));
   const ticker = page.locator("#craft-ticker .fui-ticker");
-  await expect(ticker).toBeVisible();
+  await expect(ticker).toHaveText("12,480");
   await page.waitForTimeout(600);
-  expect(await page.evaluate(() => (window as unknown as { craftRolled: string[] }).craftRolled)).toEqual([]);
-  await page.evaluate(() => document.body.setAttribute("data-craft-changed", ""));
-  const places = () =>
-    ticker.locator(".fui-ticker-column").evaluateAll((columns) =>
-      columns.map((column) => {
-        const style = getComputedStyle(column);
-        const matrix = style.transform.match(/^matrix\(([^)]+)\)$/);
-        const dy = matrix ? Number(matrix[1]!.split(",")[5]) : 0;
-        return Math.round(-dy / (1.1 * parseFloat(style.fontSize))) || 0;
-      }),
-    );
-  // Already on 1, 2, 4, 8, 0 and at rest: it did not count up to get there.
-  expect(await places()).toEqual([1, 2, 4, 8, 0]);
-  expect(await running(ticker)).toEqual([]);
-  await page.getByRole("button", { name: "A day of traffic arrives" }).click();
-  await expect(ticker.locator(".fui-sr-only")).toHaveText("13,617");
-  expect(await running(ticker)).toContain("transform");
-  expect(await ticker.locator(".fui-ticker-column").first().evaluate((node) => getComputedStyle(node).transitionDuration)).toBe("0.24s");
-  await expect.poll(places).toEqual([1, 3, 6, 1, 7]);
+  expect(await page.evaluate(() => Math.max(...(window as unknown as { craftRolled: number[] }).craftRolled))).toBe(0);
+  const roll = await page.evaluate(async () => {
+    const node = document.querySelector("#craft-ticker .fui-ticker")!;
+    [...document.querySelectorAll("button")].find((button) => button.textContent === "A day of traffic arrives")!.click();
+    await new Promise((done) => requestAnimationFrame(done));
+    const columns = [...node.querySelectorAll(".fui-ticker-column")];
+    const moving = columns.flatMap((column) => column.getAnimations()).map((animation) => `${(animation as CSSTransition).transitionProperty} ${animation.effect!.getTiming().duration}`);
+    return { text: node.firstChild!.textContent, columns: columns.length, moving: [...new Set(moving)] };
+  });
+  // 12,480 and then 13,617: the first digit stays where it is.
+  expect(roll).toEqual({ text: "13,617", columns: 4, moving: ["translate 240"] });
+  await expect(ticker.locator(".fui-ticker-row")).toHaveCount(0);
   await close();
 });
 
@@ -253,25 +245,26 @@ for (const width of [390, 1280]) {
 }
 
 async function check(page: Page) {
-  // A total of thirteen characters is one line, inside its cell, and no larger than the figure's own size.
-  const figure = page.locator("#craft-stats .fui-stat-value").first();
-  const fit = await figure.evaluate((node) => {
-    const text = node.firstChild as Text;
-    const range = document.createRange();
-    range.selectNodeContents(text);
-    const cell = (node.closest(".fui-stat") as HTMLElement).getBoundingClientRect();
-    const rects = [...range.getClientRects()];
-    return { lines: new Set(rects.map((rect) => Math.round(rect.top))).size, right: Math.max(...rects.map((rect) => rect.right)), cell: cell.right, size: parseFloat(getComputedStyle(node).fontSize) };
-  });
-  expect(fit.lines).toBe(1);
-  expect(fit.right).toBeLessThanOrEqual(fit.cell);
-  expect(fit.size).toBeGreaterThanOrEqual(20);
-  expect(fit.size).toBeLessThanOrEqual(40);
-  // A short figure beside it keeps the full size: only the long one gives way.
-  expect(await page.locator("#craft-stats .fui-stat-value").nth(1).evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBe(40);
-  // And is not measured against its cell at all: a figure of six characters fits any cell of a group.
-  await expect(page.locator("#craft-stats .fui-stat-value").nth(2)).not.toHaveAttribute("data-fit");
-  await expect(figure).toHaveAttribute("data-fit", "");
+  // A total of ten digits is one line inside its cell. The short figures beside it are of one size, and it stands on their foot.
+  const figures = await page.locator("#craft-stats .fui-stat-value").evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node.firstChild!);
+      const lines = [...range.getClientRects()];
+      return {
+        lines: new Set(lines.map((line) => Math.round(line.top))).size,
+        past: Math.max(...lines.map((line) => line.right)) - node.getBoundingClientRect().right,
+        size: parseFloat(getComputedStyle(node).fontSize),
+      };
+    }),
+  );
+  for (const figure of figures) {
+    expect(figure.lines).toBe(1);
+    expect(figure.past).toBeLessThanOrEqual(0.5);
+    expect(figure.size).toBeLessThanOrEqual(40);
+  }
+  expect(figures[0]!.size).toBeGreaterThanOrEqual(20);
+  expect(figures[0]!.size).toBeLessThanOrEqual(figures[1]!.size);
 
   // "+1,280" is read whole: the count is wider than a face and as tall.
   const count = page.locator("#craft-faces .fui-avatar-group-count");

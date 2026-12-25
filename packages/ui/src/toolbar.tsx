@@ -1,8 +1,8 @@
 "use client";
-// Origin: Fabrials, 0.8 (promoted from Open Email's reader toolbar).
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
+import { iconButtonSize } from "./canonical-size";
 import type { IconButtonSize } from "./icon-button";
 import { keyShortcutsValue, type ControlShortcut } from "./shortcut";
 import { IconTooltipContent, Tooltip, TooltipTrigger } from "./tooltip";
@@ -109,6 +109,7 @@ export type ToolbarButtonProps = Omit<
     tooltip?: boolean | ReactNode;
     /** Keys shown in the tooltip and exposed as `aria-keyshortcuts`. */
     shortcut?: ControlShortcut;
+    /** `sm` 32 px, `default` 40, `lg` 44, in px whatever the size of the text is; 44 on touch. */
     size?: IconButtonSize;
     /**
      * Shows the label beside the icon once the toolbar (or the container around it) is wide enough:
@@ -152,7 +153,7 @@ export function ToolbarButton({
   children,
   tooltip = true,
   shortcut,
-  size = "icon-lg",
+  size = "default",
   variant = "ghost",
   reveal,
   tier = "high",
@@ -170,7 +171,7 @@ export function ToolbarButton({
       {...props}
       data-slot="button"
       data-variant={variant}
-      data-size={size}
+      data-size={iconButtonSize(size)}
       data-tier={tier === "high" ? undefined : tier}
       data-reveal={reveal}
       className={classes("fui-button", "fui-toolbar-button", className)}

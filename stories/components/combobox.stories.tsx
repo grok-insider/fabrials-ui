@@ -9,8 +9,9 @@ const meta = {
   component: ComboboxInput,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { placeholder: "Choose a workspace", showTrigger: true, showClear: true, disabled: false, triggerLabel: "Show options", clearLabel: "Clear" },
+  args: { placeholder: "Choose a workspace", size: "default", showTrigger: true, showClear: true, disabled: false, triggerLabel: "Show options", clearLabel: "Clear" },
   argTypes: {
+    size: { control: "inline-radio", options: ["sm", "default", "lg"] },
     showTrigger: { control: "boolean" },
     showClear: { control: "boolean" },
     disabled: { control: "boolean" },
@@ -31,21 +32,19 @@ export const Playground: Story = {
   render: (args) => (
     <div style={{ maxWidth: "24rem", minHeight: "20rem" }}>
       <Field label="Workspace">
-        {(field) => (
-          <Combobox items={workspaces} defaultValue="Harbour" disabled={args.disabled}>
-            <ComboboxInput {...field} {...args} />
-            <ComboboxContent>
-              <ComboboxEmpty>No workspace by that name.</ComboboxEmpty>
-              <ComboboxList>
-                {(item: string) => (
-                  <ComboboxItem key={item} value={item}>
-                    {item}
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-        )}
+        <Combobox items={workspaces} defaultValue="Harbour" disabled={args.disabled}>
+          <ComboboxInput {...args} />
+          <ComboboxContent>
+            <ComboboxEmpty>No workspace by that name.</ComboboxEmpty>
+            <ComboboxList>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
       </Field>
     </div>
   ),

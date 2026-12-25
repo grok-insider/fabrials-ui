@@ -1,37 +1,24 @@
 # QA checklist
 
-Run this before saying UI work is done. Report each item as checked, not applicable, or not tested (with the reason). "Looks fine" is not a result; a screenshot, a test run or a measured value is.
+Run this before saying that UI work is done. Report each item as checked, not applicable, or not tested and why. "Looks fine" is not a result: a picture, a test run or a measured value is.
 
-## 1. Rules
+## 1. The page
 
-- [ ] Full-canvas layout: page shells, headers, footers, landings, playgrounds, docs and dashboards fill 100 % of the viewport width with disciplined edge gutters (`clamp(1.25rem, 2.5vw, 3rem)` or `--fui-page-padding`), no narrow `1200–1520px` centred wrappers, prose measure capped at `65ch`–`72ch` only on text blocks.
-- [ ] Neutral surfaces, no perimeter or resting shadow on structural groups. Check control boundaries against the real surface (3:1 where needed to identify the control).
-- [ ] The main action is reachable in the right order on a phone. Compare with a different layout from `layout.md` if the opening feels interchangeable.
-- [ ] Components come from `@fabrials/ui` / `@fabrials/ai-ui` (or registry shims and blocks); no re-implemented control, no edited `vendor/` copy.
-- [ ] The anti-slop checks in `style-rules.md` pass; run the `rg` scan on the changed files and review every hit.
-- [ ] Only tokens: no literal colours, radii, shadows or font stacks in product code.
-- [ ] The first useful object and next action are easy to find. Remove any generic hero, metric strip, caption, repeated badge or decorative dither that adds nothing. Verify the page is specific to its task even without its title.
-- [ ] No gratuitous entrance animation. Motion signals an action or a change; working light stops when the work does. Reduced motion keeps only overlay fades.
-- [ ] Copy is sentence case, names destinations, and errors say what happened and what to do.
-- [ ] Words are props (0.12): every string a shared component says comes from its `labels` prop or from `LabelsProvider`, and a product that is not in English sets the provider once. Check: no English sentence of the product's where a key exists, and no count glued together by hand (`plural`).
-- [ ] English is the default language (0.12): numbers, dates, times and case-changed words are English unless the host passes `locale` or sets `LabelsProvider locale` once, the same value on the server and in the browser; nothing reads the runtime's locale during render, and a zone is the reader's unless a `timeZone` is given.
-- [ ] A right-to-left product sets `dir="rtl"` and `DirectionProvider direction="rtl"` (the chat pieces mirror with them), and a fragment in another language is `ForeignText` rather than loose text in a sentence.
-- [ ] A time that the server also renders is `LocalTime` (or `MessageTimestamp date`), with `timeZone` where a screenshot or an export must be fixed.
-- [ ] Nothing reads the clock, `localStorage` or `matchMedia` during render, and nothing reads the browser's locale at all (English is the default; the host sets the language once); a story, a test or a server page fixes the moment with `now`.
-- [ ] A question inside a flow is `InlineConfirm`, and a destructive action that leaves the screen is `ConfirmDialog` or `AlertDialog`; a required tick says what is missing instead of disabling its answer.
-- [ ] A learner-facing or phone-first screen uses `Button size="touch"` or `IconButton size="touch"` instead of a class of its own.
-- [ ] Floating surfaces are restyled through `--fui-overlay-*` (and `--fui-dialog-*`, `--fui-toast-*`), never by overriding `.fui-menu`, `.fui-popover`, `.fui-dialog` or `.fui-command`.
-- [ ] Loading, empty, error, stale or offline, and long-content cases exist for every collection and panel you touched.
-- [ ] Data in stories, previews, screenshots and tests is synthetic.
+- [ ] The first useful object and the next action are easy to find, on a phone too. With another title it would not pass for another product's page.
+- [ ] It fills the viewport with the shared gutters. Only prose, a form or a sign-in card has a measure.
+- [ ] Every piece comes from `@fabrials/ui` or `@fabrials/ai-ui` (or the registry). No control written again, no edited `vendor/` copy.
+- [ ] Tokens only. The scan at the end of `style-rules.md` was run on the changed files and every hit was looked at.
+- [ ] One sign per state, one light per answer, nothing that moves at rest.
+- [ ] Every collection and panel you touched has its loading, empty, error, stale and long-content cases.
+- [ ] Words are in sentence case; an error says what happened and what to do; a count goes through `plural`.
+- [ ] Nothing reads the clock, `localStorage`, `matchMedia` or the browser's language while rendering.
+- [ ] Data in stories, previews, pictures and tests is synthetic.
 
 ## 2. Look, in an isolated browser
 
-Never resize or emulate a viewport in the owner's desktop browser window: it shrinks the page they are using. The owner's daily browser also runs Dark Reader, which recolours pages but not canvases, so dither and theme checks there are wrong anyway.
+Never resize or emulate a viewport in the owner's desktop browser: it shrinks the page they are using. That browser also runs Dark Reader, so its colours are not ours.
 
-Use one of:
-
-- The repository's visual suite: `bun run test:visual:container` (Storybook plus Playwright and axe in the pinned container; light and dark at 390, 768 and 1440 px).
-- A headless Playwright run in the pinned container against a local server. Save as `shots/shoot.cjs`:
+Use the repository's visual suite (`bun run test:visual:container`, a spec path for one), or a headless run in the pinned container against a local server. Save as `shots/shoot.cjs`:
 
 ```js
 const { chromium } = require("/pw/node_modules/playwright-core");
@@ -59,29 +46,24 @@ docker run --rm --network host -e URL=http://127.0.0.1:3210/ \
   node /out/shoot.cjs
 ```
 
-  `colorScheme` only switches apps that follow the system theme; for an app that stores the choice, set the `dark` class on the root before the screenshot. Then open the PNGs and look at them.
-- `agent-browser` or another clean headless context for quick looks.
+`colorScheme` only switches an app that follows the system; for one that stores the choice, set the `dark` class on the root first. Then open the pictures and look at them.
 
-Check each changed screen:
-
-- [ ] Light and dark, both designed (not one inverted into the other).
-- [ ] 390 x 844: one column, 16 px gutter, 44 px targets, menus in sheets, nothing clipped.
-- [ ] 768 and 1440 px: layout switches where `layout.md` says.
-- [ ] 2560 x 1440 / 2560 x 1315 at DPR 1 (the owner's screen): full-canvas edge-to-edge rhythm with disciplined gutters and zero empty horizontal side wings; grids, heroes, tables, playgrounds and showcases expand proportionally while prose keeps its `65ch`–`72ch` measure.
-- [ ] No horizontal page scroll at any size (`scrollWidth <= innerWidth`); wide tables scroll inside their labelled region.
-- [ ] If an illustration is explicitly requested, verify text contrast on both themes and reduced motion. Do not stack decorative effects.
+- [ ] Light and dark, both designed.
+- [ ] 390 x 844: one column, 16 px gutter, 44 px targets, nothing clipped, no sideways scroll except inside a labelled table.
+- [ ] 768 and 1440 px: the layout changes where `layout.md` says.
+- [ ] 2560 x 1315 (the owner's screen): the page uses the width, with no empty wings, and prose keeps its measure.
 - [ ] 200 % text size: nothing overlaps or clips.
+- [ ] Forced colours: every state still has a form.
 
 ## 3. Behaviour
 
-- [ ] Keyboard only: every action reachable with Tab, Enter, Space, arrows and Escape, in a sensible order; the skip link works in shells.
-- [ ] Focus is visible (2 px Stormlight outline with offset) on every interactive element, including custom ones.
-- [ ] Overlays trap focus, close on Escape and return focus to the trigger.
-- [ ] Every control has an accessible name; icon buttons have `aria-label`; colour never carries meaning alone.
-- [ ] What a screen says without moving focus goes through one `Announcer` above it (`useAnnounce`), not a new live region per piece; a streamed answer is announced when it is finished, not token by token.
-- [ ] axe (WCAG 2 A/AA, 2.1 AA) reports no violations in either theme. The visual suite runs it; for other pages use `@axe-core/playwright` in the same container.
-- [ ] `prefers-reduced-motion: reduce`: reveals are skipped, loops stop, durations are 0, state changes still show.
-- [ ] Buttons with async work show `loading` and cannot be pressed twice; failures stay visible where they happened.
+- [ ] By keyboard: every action with Tab, Enter, Space, the arrows and Escape, in a sensible order, with a focus you can see. The skip link works.
+- [ ] A layer keeps the focus inside, closes with Escape and gives the focus back to what opened it.
+- [ ] Every control has a name. Colour never carries a meaning by itself.
+- [ ] What a screen says without moving the focus goes through one `Announcer`; an answer is announced when it is finished.
+- [ ] axe (WCAG 2.1 AA) finds nothing in either theme.
+- [ ] `prefers-reduced-motion: reduce`: nothing travels, loops stop, state changes still show.
+- [ ] Work in progress shows `loading` and cannot be started twice. A failure stays where it happened.
 
 ## 4. Commands
 
@@ -90,23 +72,16 @@ In the design-system repository:
 ```sh
 bun install --frozen-lockfile
 bun run check                  # types, lint, unit tests, package build, site checks and tests
-bun run test:visual:container  # visual and accessibility suite; update snapshots only for intended changes
-bun run registry:build         # when registry sources, shims, the catalogue, the version or tokens changed (tests fail if stale)
+bun run test:visual:container  # pictures, keyboard and axe; a spec path for one
+bun run registry:build         # after a change to shims, the catalogue, the version or the tokens
 ```
 
-In a product, run its own checks from its `AGENTS.md`, and `bun run vendor <product> --check` (from the design-system repo) when the vendored copy should match the build.
+Whole suites are for the end of a piece of work. While you work run the test and the spec you touched: other people use the machine.
 
-A new public component or variant also needs a story, a keyboard test and a visual reference, and a public contract change needs a version bump and a note in `docs/migration-<version>.md`.
+In a product run its own checks, and `bun run vendor <folder of the product> --check` from the design-system repository when a copy should match the build.
 
-## 5. Headed tests on the owner's desktop
+## 5. Report
 
-Only when native integration needs a real window (use the `syl` workflow for that):
-
-- [ ] Inspect Hyprland workspaces first and use an empty one; do not move existing windows.
-- [ ] Close every window you opened and return to the previous workspace, unless the owner has switched elsewhere.
-
-## 6. Report
-
-- What changed, with before/after screenshots for visible changes (both themes; the sizes you checked).
+- What changed, with pictures before and after, in both themes and at the sizes you looked at.
 - The checks you ran and their results; what you did not test and why.
-- Any conflict you found between the product's `DESIGN.md`, the design-system `DESIGN.md` and the code.
+- Any conflict between the product's `DESIGN.md`, the system's `DESIGN.md` and the code.

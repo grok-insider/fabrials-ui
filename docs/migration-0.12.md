@@ -670,7 +670,9 @@ From `@fabrials/ui`, in `plural.ts` with no directive, so a Server Component can
 ### `LabelsProvider`, `useLabels`, `useLocale`, `useProvidedLocale`
 
 ```tsx
-<LabelsProvider locale="es" labels={{ chart: { only: "Solo" }, codePanel: { copy: "Copiar el código" } }}>
+const spanish = { chart: { only: "Solo" }, codePanel: { copy: "Copiar el código" } };
+
+<LabelsProvider locale="es" labels={spanish}>
   <App />
 </LabelsProvider>
 ```

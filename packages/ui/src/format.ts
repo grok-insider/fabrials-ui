@@ -24,15 +24,21 @@ const isLocale = (value: Intl.LocalesArgument | object): value is Intl.LocalesAr
 /** A count in the locale's digits and grouping: "1,204", "1.204", "١٬٢٠٤". The second argument is a locale, or options. */
 export function formatCount(count: number, options?: Intl.LocalesArgument | CountOptions): string {
   const { locale, compact }: CountOptions = isLocale(options) ? { locale: options } : options;
-  return numberFormat(locale, compact ? { notation: "compact", maximumFractionDigits: 1 } : undefined).format(count);
+  return numberFormat(locale, { signDisplay: "negative", ...(compact && { notation: "compact", maximumFractionDigits: 1 }) }).format(count);
 }
 
-/** An amount of money: "$12.50", "12,50 €". `digits` fixes the decimals ("$13", "$0.0042"). */
+/** An amount of money: "$12.50", "12,50 €". `digits` fixes the decimals ("$13", "$0.0042"). What rounds to nothing has no sign. */
 export function formatMoney(
   value: number,
   { currency = "USD", locale, digits }: { currency?: string; locale?: Intl.LocalesArgument; digits?: number } = {},
 ): string {
-  return numberFormat(locale, { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+  return numberFormat(locale, {
+    style: "currency",
+    currency,
+    signDisplay: "negative",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
 }
 
 /** The forms a count can take. English uses `one` and `other`; Arabic uses all six. A missing form falls back to `other`. */
@@ -85,7 +91,7 @@ export function formatBytes(first: number | string | null | undefined, second?: 
   if (typeof first !== "number" || !Number.isFinite(first) || first < 0) return unknown;
   let value = first;
   let index = 0;
-  while (value >= 1024 && index < BYTE_UNITS.length - 1) {
+  while (Math.round(value) >= 1024 && index < BYTE_UNITS.length - 1) {
     value /= 1024;
     index += 1;
   }
@@ -121,8 +127,9 @@ export function formatDuration(
   ms: number,
   { style = "clock", locale, round = "down", hours: showHours = "auto", padMinutes = false }: DurationOptions = {},
 ): string {
-  const exact = Number.isFinite(ms) ? Math.max(0, ms) / 1000 : 0;
-  const total = round === "up" ? Math.ceil(exact) : Math.floor(exact);
+  const length = Number.isFinite(ms) ? Math.max(0, ms) : 0;
+  const whole = round === "up" ? Math.ceil : Math.floor;
+  const total = whole(length / 1000);
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const seconds = total % 60;
@@ -140,7 +147,8 @@ export function formatDuration(
 
   if (style === "short") {
     // Under ten seconds the tenths still say something; from an hour up the seconds no longer do.
-    if (exact < 10) return unit(Math.floor(exact * 10) / 10, "second", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const tenths = whole(length / 100) / 10;
+    if (tenths < 10) return unit(tenths, "second", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     if (total < 60) return unit(total, "second");
     if (hours === 0) return `${unit(minutes, "minute")} ${unit(seconds, "second", { minimumIntegerDigits: 2 })}`;
     return `${unit(hours, "hour", { useGrouping: false })} ${unit(minutes, "minute", { minimumIntegerDigits: 2 })}`;
@@ -234,14 +242,15 @@ export function localTimeIso(value: LocalTimeValue): string | null {
   return toDate(value)?.toISOString() ?? null;
 }
 
-const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-  ["year", 365 * 86_400],
-  ["month", 30 * 86_400],
-  ["week", 7 * 86_400],
-  ["day", 86_400],
-  ["hour", 3_600],
-  ["minute", 60],
+/** Each with its length in seconds. A month is a twelfth of a year. */
+const UNITS: [unit: Intl.RelativeTimeFormatUnit, size: number][] = [
   ["second", 1],
+  ["minute", 60],
+  ["hour", 3_600],
+  ["day", 86_400],
+  ["week", 7 * 86_400],
+  ["month", (365 * 86_400) / 12],
+  ["year", 365 * 86_400],
 ];
 
 export type RelativeTimeStyle = "long" | "short" | "narrow";
@@ -253,11 +262,14 @@ export type RelativeTimeOptions = {
   style?: RelativeTimeStyle;
   /** From this many days away it becomes a date. 30 by default. */
   absoluteAfterDays?: number;
-  /** The zone of that date. */
+  /** The zone of that date and of the days before it. */
   timeZone?: string;
 };
 
-/** "3 minutes ago", "in 2 hours". Under 45 seconds it is "now"; far away it is a date. An invalid date is "". */
+/**
+ * "3 minutes ago", "in 2 hours". Under 45 seconds it is "now"; far away it is a date. Days are those of the calendar, so "yesterday" is
+ * never the day before it. An invalid date is "".
+ */
 export function formatRelativeTime(date: LocalTimeValue, options?: RelativeTimeOptions): string;
 /** @deprecated 0.14: the clock and the locale are options, `formatRelativeTime(date, { now, locale })`. */
 export function formatRelativeTime(date: Date | string | number, now: number, locale?: string, options?: Omit<RelativeTimeOptions, "now" | "locale">): string;
@@ -269,15 +281,18 @@ export function formatRelativeTime(
 ): string {
   const { now, locale, style = "long", absoluteAfterDays = 30, timeZone }: RelativeTimeOptions =
     typeof second === "number" ? { ...oldOptions, now: second, locale: oldLocale } : (second ?? {});
-  const time = toDate(date)?.getTime();
-  if (time === undefined) return "";
-  const seconds = Math.round((time - (toDate(now)?.getTime() ?? Date.now())) / 1000);
+  const then = toDate(date);
+  if (!then) return "";
+  const clock = toDate(now) ?? new Date();
+  const seconds = Math.round((then.getTime() - clock.getTime()) / 1000);
   const away = Math.abs(seconds);
-  if (away >= absoluteAfterDays * 86_400) return dateFormat(locale, { dateStyle: "medium", timeZone }).format(time);
-  const format = relativeFormat(locale, { numeric: "auto", style });
-  if (away < 45) return format.format(0, "second");
-  const [unit, size] = UNITS.find(([, length]) => away >= length) ?? UNITS[UNITS.length - 1]!;
-  return format.format(Math.round(seconds / size), unit);
+  if (away >= absoluteAfterDays * 86_400) return dateFormat(locale, { dateStyle: "medium", timeZone }).format(then);
+  const words = relativeFormat(locale, { numeric: "auto", style });
+  if (away < 45) return words.format(0, "second");
+  // The largest unit that the rounded time fills: 59 minutes and 45 seconds is an hour, not 60 minutes.
+  const [unit, size] = UNITS.find(([, length], index) => Math.round(away / length) * length < (UNITS[index + 1]?.[1] ?? Infinity))!;
+  if (unit === "day") return words.format((Date.parse(dayKey(then, timeZone)) - Date.parse(dayKey(clock, timeZone))) / 86_400_000, "day");
+  return relativeFormat(locale, { style }).format(Math.sign(seconds) * Math.round(away / size), unit);
 }
 
 /** @deprecated 0.14: use `formatDate(value, { format, locale, timeZone, now })`. */

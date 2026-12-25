@@ -45,8 +45,8 @@ export async function openPreview(page: Page, slug: string, { theme = "light" as
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`/docs/${slug}`, { waitUntil: "load" });
-  // A page that documents a server piece has no preview by design.
-  test.skip((await page.locator("#preview").count()) === 0, "This page has no preview");
+  // It documents a piece that runs on a server. Any other page without a preview is a fault.
+  test.skip(slug === "server-connector", "This page has no preview");
   await setTheme(page, theme);
   await expect(page.locator(".docs-preview-stage > .fui-loading")).toHaveCount(1);
   await expect(toggle(page)).toBeVisible();
@@ -140,17 +140,24 @@ export function moved(before: Box[], after: Box[], skip = new Set<number>()): st
  * measurement that finds movement is repeated: a real shift moves every time.
  */
 export async function shiftOnToggle(page: Page, attempts = 3) {
-  let result = await measureToggle(page);
-  for (let i = 1; i < attempts && (result.on.length || result.off.length); i += 1) result = await measureToggle(page);
+  let result = await stopAndToggle(page);
+  for (let i = 1; i < attempts && (result.on.length || result.off.length); i += 1) result = await stopAndToggle(page);
   return result;
 }
 
-async function measureToggle(page: Page) {
+async function stopAndToggle(page: Page) {
   // Keep the pointer off the preview: hover (a chart tooltip) ends when the content turns inert.
   await page.mouse.move(0, 0);
   await settle(page);
   await freeze(page);
   await page.evaluate(() => window.__lqa.pause());
+  const result = await measureToggle(page);
+  await thaw(page);
+  return result;
+}
+
+/** With time stopped: what moves when loading turns on, what `look` sees while it is on, and what moves when it turns off. */
+async function measureToggle<Seen>(page: Page, look?: () => Promise<Seen>) {
   const before = await boxes(page);
   await page.waitForTimeout(150);
   const again = await boxes(page);
@@ -162,10 +169,19 @@ async function measureToggle(page: Page) {
     });
   await setLoading(page, true);
   const on = moved(before, await boxes(page), skip);
+  const seen = await look?.();
   await setLoading(page, false);
   const off = moved(before, await boxes(page), skip);
-  await thaw(page);
-  return { on, off, unstable: skip.size, elements: before.length };
+  return { on, off, unstable: skip.size, seen };
+}
+
+/** A picture of what shows of the stage, to give to `analyse` with its place. */
+export async function picture(page: Page) {
+  const region = await page.evaluate(() => window.__lqa.stageRect());
+  // Pause (not "disabled", which rewinds infinite animations and moves a marquee off its lines).
+  await page.evaluate(() => window.__lqa.pause());
+  const png = (await page.screenshot({ caret: "hide", clip: { x: region.x, y: region.y, width: region.w, height: region.h } })).toString("base64");
+  return { png, region };
 }
 
 export function summarise(list: string[], limit = 12) {
@@ -174,44 +190,41 @@ export function summarise(list: string[], limit = 12) {
 
 /**
  * With loading off, finds the lines and filled shapes to judge; with it on,
- * collects ink leaks and samples one screenshot. Time is frozen in between,
- * so a live demo cannot move; lines that moved anyway are left out.
+ * collects ink leaks and samples one picture of the stage; and measures what
+ * moved on the way. Time is frozen in between, so a live demo cannot move;
+ * lines that moved anyway are left out.
  */
 export async function paintReport(page: Page) {
   await setLoading(page, false);
   await thaw(page);
-  await settle(page);
   await page.evaluate(() => {
     const stage = document.querySelector(".docs-preview-stage")!;
-    // Below the floating site header, with the preview bar and its switch in
-    // view: clicking the switch never scrolls, so line rects stay valid.
+    // Below the floating site header, with the switch in view: clicking it never scrolls, so line rects stay valid.
     window.scrollTo({ top: scrollY + stage.getBoundingClientRect().top - 160, behavior: "instant" });
   });
   await settle(page);
-  // A live demo (a list that grows, a typing terminal) must not move between the lines and the screenshot.
+  // A live demo (a list that grows, a typing terminal) must not move between the lines and the picture.
   await freeze(page);
   await page.evaluate(() => window.__lqa.pause());
   const lines = await page.evaluate(() => window.__lqa.lines());
   const shapes = await page.evaluate(() => window.__lqa.shapes());
   const scrolled = await page.evaluate(() => scrollY);
-  await setLoading(page, true);
-  expect(await page.evaluate(() => scrollY), "the page scrolled while turning loading on").toBe(scrolled);
-  const ink = await page.evaluate(() => window.__lqa.ink());
-  const region = await page.evaluate(() => window.__lqa.stageRect());
-  // Pause (not "disabled", which rewinds infinite animations and moves a marquee off its lines).
-  await page.evaluate(() => window.__lqa.pause());
-  const png = (await page.screenshot({ caret: "hide" })).toString("base64");
-  const expected = await page.evaluate(() => window.__lqa.skeleton());
-  const { samples, shapes: filled, chroma } = await page.evaluate(
-    ([png, lines, shapes, region, tolerance]) => window.__lqa.analyse(png, lines, shapes, region, tolerance),
-    [png, lines, shapes, region, BAR_TOLERANCE] as const,
-  );
-  const where = chroma.max > CHROMA_MAX ? await page.evaluate(([x, y]) => window.__lqa.whoAt(x, y), chroma.at) : "";
-  // A line that moved by itself since it was measured (a marquee) cannot be judged from this screenshot.
-  const unmoved = await page.evaluate(() => window.__lqa.unmoved());
-  await setLoading(page, false);
+  const { seen, ...shift } = await measureToggle(page, async () => {
+    expect.soft(await page.evaluate(() => scrollY), "the page scrolled while turning loading on").toBe(scrolled);
+    const ink = await page.evaluate(() => window.__lqa.ink());
+    const { png, region } = await picture(page);
+    const expected = await page.evaluate(() => window.__lqa.skeleton());
+    const { samples, shapes: filled, chroma } = await page.evaluate(
+      ([png, lines, shapes, region, tolerance]) => window.__lqa.analyse(png, lines, shapes, region, tolerance),
+      [png, lines, shapes, region, BAR_TOLERANCE] as const,
+    );
+    const where = chroma.max > CHROMA_MAX ? await page.evaluate(([x, y]) => window.__lqa.whoAt(x, y), chroma.at) : "";
+    // A line that moved by itself since it was measured (a marquee) cannot be judged from this picture.
+    const unmoved = await page.evaluate(() => window.__lqa.unmoved());
+    return { samples: samples.filter((_, i) => unmoved[i]), moved: unmoved.filter((still) => !still).length, filled, chroma, where, ink, expected };
+  });
   await thaw(page);
-  return { lines, samples: samples.filter((_, i) => unmoved[i]), moved: unmoved.filter((still) => !still).length, filled, chroma, where, ink, expected };
+  return { ...seen!, ...shift, lines };
 }
 
 export type PaintReport = Awaited<ReturnType<typeof paintReport>>;

@@ -2,8 +2,8 @@
 
 // Previews for the controls added to the catalogue in 0.7: brand, data, navigation and chrome.
 // Synthetic data only.
-import { useEffect, useState, type ReactNode } from "react";
-import { Archive, AtSign, Bell, ContactRound, Ellipsis, Eye, FileText, Forward, Inbox, Layers, MailOpen, Plus, Reply, Search, Settings, Star, Trash2, UserPlus } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Archive, AtSign, Ellipsis, Eye, FileText, Forward, MailOpen, Reply, Search, Star, Trash2, UserPlus } from "lucide-react";
 import { ProviderIcon } from "@fabrials/ai-ui";
 import {
   Accordion,
@@ -31,6 +31,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Field,
   FieldGroup,
   FieldLegend,
   FieldSet,
@@ -41,13 +42,6 @@ import {
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
-  AppHeader,
-  AppHeaderAction,
-  AppHeaderBrand,
-  AppHeaderCaret,
-  AppHeaderLabel,
-  AppHeaderLink,
-  AppHeaderNav,
   Item,
   ItemActions,
   ItemContent,
@@ -56,19 +50,9 @@ import {
   ItemLink,
   ItemMedia,
   ItemTitle,
-  NavSwitcher,
-  NavSwitcherContent,
-  NavSwitcherItem,
-  NavSwitcherSeparator,
-  NavSwitcherTrigger,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-  SidebarGroup,
-  SidebarMenu,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
   Toolbar,
   ToolbarButton,
   ToolbarGroup,
@@ -82,13 +66,11 @@ import {
   DitherBand,
   DitherCanvas,
   CornerMarks,
-  Readout,
   DitherScene,
   GridGuides,
   File,
   Files,
   Folder,
-  Label,
   Loading,
   Meter,
   MultiSelect,
@@ -139,6 +121,7 @@ const ago = (minutes: number) => new Date(NOW - minutes * 60_000);
 let seed = 11;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const days = Array.from({ length: 60 }, (_, i) => ({ label: `Day ${i + 1}`, value: Math.round(random() * random() * 14) }));
+const checks = Array.from({ length: 30 }, (_, i) => ({ label: `Check ${i + 1}`, value: 1, tone: i === 17 ? ("warning" as const) : i === 18 ? ("danger" as const) : ("success" as const) }));
 
 const TELEMETRY_RAMP = {
   dark: ["background", "#11141a", "#1b2029", "#3a4351", "#6f7d92", "#9cc4ff"],
@@ -270,25 +253,10 @@ export default function RootLayout({ children }) {
   );
 }`;
 
-/** Live counts through the site's cached GitHub route; nulls until they arrive, and if GitHub fails. */
-function useRepoCounts(repository: string) {
-  const [counts, setCounts] = useState<{ stars: number | null; forks: number | null }>({ stars: null, forks: null });
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch(`/api/github?repo=${repository}`, { signal: controller.signal })
-      .then((response) => response.json())
-      .then((data: { stars?: number | null; forks?: number | null }) => setCounts({ stars: data.stars ?? null, forks: data.forks ?? null }))
-      .catch(() => {});
-    return () => controller.abort();
-  }, [repository]);
-  return counts;
-}
-
 function RepoInfoDemo() {
-  const fabrials = useRepoCounts("grok-insider/fabrials-ui");
   return (
     <Frame width="form">
-      <RepoInfo owner="grok-insider" repo="fabrials-ui" stars={fabrials.stars} forks={fabrials.forks} description="The Fabrials design system" />
+      <RepoInfo owner="grok-insider" repo="fabrials-ui" description="The Fabrials design system" />
       <RepoInfo owner="example" repo="instrument-kit" stars={1840} forks={96} description="Counts given by the host" />
       <RepoInfo owner="example" repo="field-notes" description="Counts not given: the link stays, the numbers are left out" />
     </Frame>
@@ -339,31 +307,12 @@ function LoadingDemo() {
                 <span className="truncate text-sm font-medium">{account.name}</span>
                 <span className="text-xs text-muted-foreground">{account.plan}</span>
               </span>
-              <Badge dot tone={account.tone}>
-                {account.status}
-              </Badge>
+              <StatusDot label={account.status} size="sm" tone={account.tone} />
             </li>
           ))}
         </ul>
       </Loading>
       <p className="text-xs text-muted-foreground">Synthetic data. Refresh shows the same list as its skeleton for two seconds.</p>
-    </Frame>
-  );
-}
-
-function ReadoutDemo() {
-  const times = ["14:32 UTC", "14:47 UTC", "15:02 UTC"];
-  const [step, setStep] = useState(0);
-  return (
-    <Frame width="fit">
-      <div className="flex flex-wrap items-center gap-4">
-        <Button variant="outline" size="sm" onClick={() => setStep((n) => n + 1)}>
-          Sync now
-        </Button>
-        <span className="font-label text-[11px] text-muted-foreground">
-          Last sync <Readout value={times[step % times.length]!} />
-        </span>
-      </div>
     </Frame>
   );
 }
@@ -447,7 +396,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
       </div>
     </div>
   ),
-  readout: () => <ReadoutDemo />,
   "corner-marks": () => (
     <Frame>
       <CornerMarks className="w-full max-w-md">
@@ -497,15 +445,9 @@ export const moreDemos: Record<string, () => ReactNode> = {
   "radio-group": () => (
     <Frame width="fit">
       <RadioGroup defaultValue="balanced" aria-label="Routing mode">
-        <Label className="fui-choice">
-          <RadioGroupItem value="balanced" /> Balanced across accounts
-        </Label>
-        <Label className="fui-choice">
-          <RadioGroupItem value="drain" /> Drain one account at a time
-        </Label>
-        <Label className="fui-choice">
-          <RadioGroupItem value="manual" /> Manual only
-        </Label>
+        <RadioGroupItem value="balanced" label="Balanced across accounts" />
+        <RadioGroupItem value="drain" label="Drain one account at a time" />
+        <RadioGroupItem value="manual" label="Manual only" description="Nothing moves until you say so." />
       </RadioGroup>
     </Frame>
   ),
@@ -557,14 +499,14 @@ export const moreDemos: Record<string, () => ReactNode> = {
         <DisclosurePanel>Options that most people never change.</DisclosurePanel>
       </Disclosure>
       <Disclosure open>
-        <DisclosureSummary size="lg" chevron="start" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
+        <DisclosureSummary size="lg" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
         <DisclosurePanel>Three messages in this conversation.</DisclosurePanel>
       </Disclosure>
     </Frame>
   ),
   item: () => (
     <Frame width="wide">
-      <ItemGroup bordered aria-label="Messages" className="rounded-md border-x">
+      <ItemGroup bordered aria-label="Messages">
         {[
           { id: "a", from: "Ana Ruiz", subject: "Quarterly planning notes", preview: "Attached are the notes from Tuesday.", unread: true },
           { id: "b", from: "Build server", subject: "Nightly build 4182 passed", preview: "All 1,204 checks passed.", current: true },
@@ -588,63 +530,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
       </ItemGroup>
     </Frame>
   ),
-  "app-header": () => (
-    <Frame>
-      <div className="overflow-hidden rounded-md border">
-        <AppHeader
-          brand={
-            <AppHeaderBrand href="#app-header">
-              <ProductLockup product="Open Email" />
-            </AppHeaderBrand>
-          }
-          navigation={
-            <AppHeaderNav label="Workspace">
-              <AppHeaderLink href="#app-header" current><Inbox aria-hidden /><span>Mail</span></AppHeaderLink>
-              <AppHeaderLink href="#app-header"><ContactRound aria-hidden /><span>Contacts</span></AppHeaderLink>
-            </AppHeaderNav>
-          }
-          actions={
-            <>
-              <IconButton label="Settings"><Settings aria-hidden /></IconButton>
-              <AppHeaderAction>
-                <Avatar size="sm" aria-hidden><AvatarFallback>A</AvatarFallback></Avatar>
-                <AppHeaderLabel>ana@example.test</AppHeaderLabel>
-                <AppHeaderCaret />
-              </AppHeaderAction>
-            </>
-          }
-        />
-      </div>
-    </Frame>
-  ),
-  "nav-switcher": () => (
-    <Frame width="fit">
-      <div className="grid w-72 max-w-full gap-3 rounded-md bg-sidebar p-2">
-        <NavSwitcher>
-          <NavSwitcherTrigger label="Switch mailbox" mark={<Avatar size="sm"><AvatarFallback>A</AvatarFallback></Avatar>} title="ana@example.test" description="Personal" />
-          <NavSwitcherContent label="Switch mailbox">
-            <NavSwitcherItem render={<a href="#all" />} mark={<Layers aria-hidden />}>All inboxes</NavSwitcherItem>
-            <NavSwitcherItem render={<a href="#ana" />} current mark={<Avatar size="sm"><AvatarFallback>A</AvatarFallback></Avatar>}>ana@example.test</NavSwitcherItem>
-            <NavSwitcherItem render={<a href="#work" />} mark={<Avatar size="sm"><AvatarFallback>W</AvatarFallback></Avatar>} description={<Badge tone="warning" dot>Needs authorization</Badge>}>ana@work.example.test</NavSwitcherItem>
-            <NavSwitcherSeparator />
-            <NavSwitcherItem render={<a href="#link" />} mark={<Plus aria-hidden />}>Link a mailbox</NavSwitcherItem>
-          </NavSwitcherContent>
-        </NavSwitcher>
-        <nav aria-label="Folders">
-          <SidebarGroup className="p-0">
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton size="touch" isActive render={<a href="#inbox" />}><Inbox aria-hidden /><span>Inbox</span><SidebarMenuBadge>12</SidebarMenuBadge></SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton size="touch" render={<a href="#drafts" />}><FileText aria-hidden /><span>Drafts</span><SidebarMenuBadge>2</SidebarMenuBadge></SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-        </nav>
-      </div>
-    </Frame>
-  ),
   resizable: () => (
     <Frame>
       <div className="overflow-hidden rounded-md border">
@@ -662,13 +547,13 @@ export const moreDemos: Record<string, () => ReactNode> = {
         <FieldSet>
           <FieldLegend>Name</FieldLegend>
           <FieldGroup layout="columns">
-            <div className="grid gap-1.5"><Label htmlFor="demo-given">Given name</Label><Input id="demo-given" defaultValue="Ana" /></div>
-            <div className="grid gap-1.5"><Label htmlFor="demo-family">Family name</Label><Input id="demo-family" defaultValue="Lopez" /></div>
+            <Field label="Given name"><Input defaultValue="Ana" /></Field>
+            <Field label="Family name"><Input defaultValue="Lopez" /></Field>
           </FieldGroup>
         </FieldSet>
         <FieldSet>
           <FieldLegend>Email addresses</FieldLegend>
-          <div className="grid gap-1.5"><Label htmlFor="demo-email">Address</Label><Input id="demo-email" type="email" defaultValue="ana@example.com" /></div>
+          <Field label="Address"><Input type="email" defaultValue="ana@example.com" /></Field>
         </FieldSet>
       </form>
     </Frame>
@@ -707,17 +592,18 @@ export const moreDemos: Record<string, () => ReactNode> = {
     </Frame>
   ),
   "native-select": () => (
-    <Frame width="fit">
-      <Label htmlFor="region">Region</Label>
-      <NativeSelect id="region" name="region" defaultValue="fra" className="w-64 max-w-full">
-        <NativeSelectOptGroup label="Europe">
-          <NativeSelectOption value="fra">Frankfurt</NativeSelectOption>
-          <NativeSelectOption value="hel">Helsinki</NativeSelectOption>
-        </NativeSelectOptGroup>
-        <NativeSelectOptGroup label="United States">
-          <NativeSelectOption value="ash">Ashburn</NativeSelectOption>
-        </NativeSelectOptGroup>
-      </NativeSelect>
+    <Frame width="field">
+      <Field label="Region">
+        <NativeSelect name="region" defaultValue="fra">
+          <NativeSelectOptGroup label="Europe">
+            <NativeSelectOption value="fra">Frankfurt</NativeSelectOption>
+            <NativeSelectOption value="hel">Helsinki</NativeSelectOption>
+          </NativeSelectOptGroup>
+          <NativeSelectOptGroup label="United States">
+            <NativeSelectOption value="ash">Ashburn</NativeSelectOption>
+          </NativeSelectOptGroup>
+        </NativeSelect>
+      </Field>
     </Frame>
   ),
   accordion: () => (
@@ -730,16 +616,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
         <AccordionItem value="share">
           <AccordionTrigger>What does a shared snapshot contain?</AccordionTrigger>
           <AccordionContent>Daily totals per provider. No prompts, files or account names.</AccordionContent>
-        </AccordionItem>
-      </Accordion>
-      <Accordion variant="rows" multiple defaultValue={["reminders"]} className="overflow-hidden rounded-md border">
-        <AccordionItem value="reminders">
-          <AccordionTrigger headingLevel={3} icon={<Bell aria-hidden />} aside={<><Badge tone="warning" dot>Needs review</Badge><Badge>3</Badge></>}>Reminders</AccordionTrigger>
-          <AccordionContent><Input aria-label="Remind me about" defaultValue="Renewal quote" /></AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="labels">
-          <AccordionTrigger headingLevel={3} icon={<Layers aria-hidden />} aside={<Badge>12</Badge>}>Labels</AccordionTrigger>
-          <AccordionContent>Twelve labels.</AccordionContent>
         </AccordionItem>
       </Accordion>
     </Frame>
@@ -883,7 +759,8 @@ export const moreDemos: Record<string, () => ReactNode> = {
   ),
   "activity-strip": () => (
     <Frame>
-      <ActivityStrip caption="Posts per day, last 60 days" cells={days} startLabel="60 days ago" endLabel="today" />
+      <ActivityStrip caption="Posts per day, last 60 days" cells={days} startLabel="60 days ago" endLabel="Today" />
+      <ActivityStrip caption="Relay, last 30 checks" cells={checks} size="sm" startLabel="30 checks ago" endLabel="Now" />
     </Frame>
   ),
   timeline: () => (

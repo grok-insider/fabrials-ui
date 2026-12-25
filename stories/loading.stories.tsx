@@ -97,9 +97,7 @@ function Sample({ id }: { id: string }) {
                 </span>
               </TableCell>
               <TableCell>
-                <Badge tone={account.tone} dot>
-                  {account.status}
-                </Badge>
+                <StatusDot label={account.status} tone={account.tone} />
               </TableCell>
             </TableRow>
           ))}

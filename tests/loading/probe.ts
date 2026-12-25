@@ -26,6 +26,7 @@ export type Probe = {
   ink(): InkLeak[];
   skeleton(): Rgb;
   whoAt(x: number, y: number): string;
+  /** Judges a picture of `region`; lines, shapes and what it answers are in viewport coordinates. */
   analyse(
     png: string,
     lines: Line[],
@@ -40,7 +41,8 @@ export type Probe = {
    * uniform `b` is (largest ΔE from its mean).
    */
   compare(a: string, b: string, lightness: number): Promise<{ differ: number; spread: number; mean: Rgb }>;
-  mutateText(value: string): number;
+  /** Writes over every text of the preview; with several values, each text takes the next one. */
+  mutateText(...values: string[]): number;
   restoreText(): void;
   duplicateRows(): number;
   removeDuplicates(): void;
@@ -92,6 +94,8 @@ export function installProbe() {
     ".fui-sidebar-menu-badge",
     '[data-skeleton="fill"]',
   ].join(",");
+  // Pictures and drawings: one block of the bone colour.
+  const SOLID = `${FILLED}, svg, img, video, [role="img"]`;
   // Things painted as one shape (or kept, or hidden) in the skeleton: their text has no bar.
   const NO_BAR = [
     "svg",
@@ -221,12 +225,12 @@ export function installProbe() {
       }
       return running.length;
     },
-    /** The stage's visible rect in viewport coordinates. */
+    /** What shows of the stage in viewport coordinates, in whole pixels: a picture has no halves. */
     stageRect() {
       const r = stage().getBoundingClientRect();
-      const x = Math.max(0, r.left);
-      const y = Math.max(0, r.top);
-      return { x, y, w: Math.min(innerWidth, r.right) - x, h: Math.min(innerHeight, r.bottom) - y };
+      const x = Math.ceil(Math.max(0, r.left));
+      const y = Math.ceil(Math.max(0, r.top));
+      return { x, y, w: Math.floor(Math.min(innerWidth, r.right)) - x, h: Math.floor(Math.min(innerHeight, r.bottom)) - y };
     },
     /**
      * Every line of visible text that should become a bar, in viewport
@@ -289,9 +293,9 @@ export function installProbe() {
     },
     shapes() {
       const out: Shape[] = [];
-      for (const el of content().querySelectorAll(FILLED)) {
+      for (const el of content().querySelectorAll(SOLID)) {
         // A filled shape inside another is painted over by nothing: the outer one is judged.
-        if (el.parentElement?.closest(FILLED) || el.closest('[data-skeleton]:not([data-skeleton="fill"])')) continue;
+        if (el.parentElement?.closest(SOLID) || el.closest('[data-skeleton]:not([data-skeleton="fill"])')) continue;
         if (!el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true, opacityProperty: true })) continue;
         if (effectiveOpacity(el) < 0.99) continue;
         const r = el.getBoundingClientRect();
@@ -301,7 +305,7 @@ export function installProbe() {
         if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) continue;
         const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         if (!hit || (hit !== el && !el.contains(hit))) continue;
-        out.push({ d: describe(el), x: r.left, y: r.top, w: r.width, h: r.height, surface: boneFor(el, "--fui-skeleton-surface") });
+        out.push({ d: describe(el), x: r.left, y: r.top, w: r.width, h: r.height, surface: boneFor(el, el.matches(FILLED) ? "--fui-skeleton-surface" : "--fui-skeleton") });
       }
       return out;
     },
@@ -362,7 +366,7 @@ export function installProbe() {
       ctx.drawImage(bitmap, 0, 0);
       const { data, width, height } = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
       const at = (x: number, y: number): Rgb => {
-        const i = (Math.max(0, Math.min(height - 1, y)) * width + Math.max(0, Math.min(width - 1, x))) * 4;
+        const i = (Math.max(0, Math.min(height - 1, y - region.y)) * width + Math.max(0, Math.min(width - 1, x - region.x))) * 4;
         return [data[i]!, data[i + 1]!, data[i + 2]!];
       };
       const samples = lines.map((line) => {
@@ -373,8 +377,8 @@ export function installProbe() {
         let run = 0;
         if (close(y)) {
           run = 1;
-          for (let py = y - 1; py >= 0 && close(py); py -= 1) run += 1;
-          for (let py = y + 1; py < height && close(py); py += 1) run += 1;
+          for (let py = y - 1; py >= region.y && close(py); py -= 1) run += 1;
+          for (let py = y + 1; py < region.y + height && close(py); py += 1) run += 1;
         }
         return { ...line, centre, run, deltaE: deltaE(centre, line.bone) };
       });
@@ -394,19 +398,17 @@ export function installProbe() {
         return { ...shape, worst, deltaE: most };
       });
       const chroma: ChromaReport = { max: 0, at: [0, 0], count: 0, rgb: [0, 0, 0] };
-      const x0 = Math.round(region.x);
-      const y0 = Math.round(region.y);
-      for (let y = y0; y < Math.min(height, y0 + Math.round(region.h)); y += 1) {
-        for (let x = x0; x < Math.min(width, x0 + Math.round(region.w)); x += 1) {
-          const i = (y * width + x) * 4;
-          const lab = oklab([data[i]!, data[i + 1]!, data[i + 2]!]);
-          const c = Math.hypot(lab[1], lab[2]);
-          if (c > 0.03) chroma.count += 1;
-          if (c > chroma.max) {
-            chroma.max = c;
-            chroma.at = [x, y];
-            chroma.rgb = [data[i]!, data[i + 1]!, data[i + 2]!];
-          }
+      for (let i = 0; i < data.length; i += 4) {
+        const [r, g, b] = [data[i]!, data[i + 1]!, data[i + 2]!];
+        // Nearly all of a skeleton is grey, and channels this close are under the limit at any lightness.
+        if (Math.max(r, g, b) - Math.min(r, g, b) < 3) continue;
+        const lab = oklab([r, g, b]);
+        const c = Math.hypot(lab[1], lab[2]);
+        if (c > 0.03) chroma.count += 1;
+        if (c > chroma.max) {
+          chroma.max = c;
+          chroma.at = [region.x + ((i / 4) % width), region.y + Math.floor(i / 4 / width)];
+          chroma.rgb = [r, g, b];
         }
       }
       return { samples, shapes: shaped, chroma };
@@ -458,14 +460,14 @@ export function installProbe() {
       });
       return { running: inside.filter((a) => a.playState === "running").length, total: inside.length };
     },
-    mutateText(value) {
+    mutateText(...values) {
       probe.restoreText();
       const walker = document.createTreeWalker(content(), NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
         if (!node.data.trim() || node.parentElement?.closest("script, style, template")) continue;
         saved.push([node, node.data]);
       }
-      for (const [node] of saved) node.data = value;
+      for (const [index, [node]] of saved.entries()) node.data = values[index % values.length]!;
       return saved.length;
     },
     restoreText() {

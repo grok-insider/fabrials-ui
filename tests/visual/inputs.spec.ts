@@ -1,4 +1,4 @@
-// Keyboard and behaviour of the 0.10 inputs in a real browser: what jsdom cannot see (focus, the browser's own input
+// Keyboard and behaviour of the inputs in a real browser: what jsdom cannot see (focus, the browser's own input
 // events, layout). Engine-agnostic: assertions read state and geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
 

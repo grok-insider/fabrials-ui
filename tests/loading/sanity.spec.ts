@@ -42,6 +42,13 @@ test("filled shapes catch a switch thumb left white", async ({ page }) => {
   expect(paintProblems(await paintReport(page)).shapes.join("\n")).toContain("fui-switch");
 });
 
+test("filled shapes catch a picture left visible", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1600 });
+  await openPreview(page, "image", { clock: true });
+  await inline(page, "img", { "object-position": "0 0" });
+  expect(paintProblems(await paintReport(page)).shapes.join("\n")).toContain("fui-image-img");
+});
+
 test("the colour check catches colour that is not blended away", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1600 });
   // A meter's fill keeps its colour unless the blend takes it away (a progress track is a neutral shape since 0.11).

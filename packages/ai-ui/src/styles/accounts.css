@@ -29,10 +29,8 @@
     display: grid;
     gap: var(--fui-space-4);
   }
-  summary.fb-content-layout {
-    padding: var(--fui-space-4);
-    cursor: pointer;
-    min-block-size: 2.75rem;
+  .fb-card-layout > .fui-disclosure-summary {
+    padding-inline: var(--fui-space-4);
   }
   .fb-card-layout > header :is(h1, h2, h3, h4, h5, h6) {
     margin-block: 0;
@@ -72,13 +70,6 @@
     padding: 0;
     display: grid;
     gap: var(--fui-space-2);
-  }
-  .fb-reset-details summary {
-    cursor: pointer;
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    min-block-size: 2.75rem;
-    align-content: center;
   }
   .fb-metric progress {
     margin-block-start: var(--fui-space-3);
@@ -248,13 +239,7 @@
     min-inline-size: 0;
   }
   .fb-linked-account-usage {
-    min-inline-size: 0;
     font-size: var(--fui-text-xs);
-  }
-  .fb-linked-account-usage > summary {
-    cursor: pointer;
-    padding-block: var(--fui-space-2);
-    min-block-size: 2.75rem;
   }
   .fb-consumption-filters {
     display: flex;

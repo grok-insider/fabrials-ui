@@ -1,10 +1,9 @@
 /* What every component leans on: the type and the focus ring of a surface, links, `data-hit` targets, Separator, the arrival of a
-   list (`.fui-rise`) and text for screen readers only. */
+   list (`.fui-rise`), the edge of a line that goes on (`fui-more`) and text for screen readers only. */
 @layer components {
   :where(
     .fui-workspace,
     .fui-site-header,
-    .fui-app-header,
     .fui-auth,
     .fui-dialog,
     .fui-menu,
@@ -30,28 +29,12 @@
     outline: 2px solid var(--fui-focus);
     outline-offset: 2px;
   }
-  :where(
-    .fui-button,
-    .fui-input,
-    .fui-checkbox,
-    .fui-radio,
-    .fui-native-checkbox,
-    .fui-native-radio,
-    .fui-switch,
-    .fui-tab,
-    .fui-toggle
-  ):disabled,
-  :where(
-    .fui-button,
-    .fui-input,
-    .fui-checkbox,
-    .fui-radio,
-    .fui-switch,
-    .fui-tab,
-    .fui-toggle,
-    .fui-menu-item
-  )[data-disabled] {
+  :where(.fui-tab):disabled,
+  :where(.fui-tab, .fui-menu-item)[data-disabled] {
     opacity: 0.5;
+  }
+  .fui-tab:is(:disabled, [data-disabled]) {
+    cursor: not-allowed;
   }
   /* data-hit="44" grows the target of something that paints smaller (an inline control in a dense line) to the
      control height without growing the layout: the pseudo-element follows borders because percentages resolve against the
@@ -92,7 +75,8 @@
       animation: fui-media-in var(--fui-duration-fast) var(--fui-ease-out);
     }
   }
-  .fui-link {
+  .fui-link,
+  :where(.fui-card-action a:not([class])) {
     color: var(--brand-ink);
     text-decoration: underline;
     text-decoration-color: color-mix(in oklab, var(--brand-ink) 40%, transparent);
@@ -100,7 +84,8 @@
     transition: text-decoration-color var(--fui-duration) var(--fui-ease);
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-link:hover {
+    .fui-link:hover,
+    .fui-card-action a:not([class]):hover {
       text-decoration-color: currentColor;
     }
   }
@@ -147,18 +132,17 @@
     white-space: nowrap;
     border: 0;
   }
+  /* An edge and not a fill, so that it is still there in forced colours. The space round it is its parent's. */
   .fui-separator {
     flex-shrink: 0;
-    height: 1px;
-    margin: var(--fui-space-2) 0;
-    border: 0;
-    background: var(--border);
+    margin: 0;
+    border: 0 solid var(--fui-separator);
+    border-block-start-width: 1px;
   }
   .fui-separator[data-orientation="vertical"] {
     align-self: stretch;
-    width: 1px;
-    height: auto;
-    margin: 0 var(--fui-space-2);
+    border-block-start-width: 0;
+    border-inline-start-width: 1px;
   }
   @media (prefers-reduced-motion: no-preference) {
     .fui-rise {
@@ -167,12 +151,56 @@
       animation-delay: calc(min(var(--fui-stagger, 0), 8) * var(--fui-stagger-step));
     }
   }
-  @media (prefers-reduced-motion: no-preference) {
   @keyframes fui-rise {
     from {
       opacity: 0;
       translate: 0 0.25rem;
     }
   }
+  /* A line that scrolls fades towards the side where there is more of it, so that the cut is not taken for the end. The scroll moves
+     it, not the clock (the millisecond only says that there is something to move), and where everything fits nothing is masked. While
+     a key is in it its ring has to be whole. A browser without scroll timelines shows the cut. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      :is(.fui-tabs-strip, .fui-table-scroll):not(:focus-visible, :has(:focus-visible)) {
+        /* Not the shorthand: Lightning CSS folds the timeline into it, and no browser reads that. */
+        animation-name: fui-more;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(self inline);
+      }
+      :is(.fui-tabs-strip, .fui-table-scroll):dir(rtl) {
+        animation-direction: reverse;
+      }
+    }
+  }
+  /* One fade for each side, 2rem longer than the box, so that either can stand outside it. */
+  @keyframes fui-more {
+    0%,
+    10%,
+    90%,
+    100% {
+      mask-image: linear-gradient(to right, transparent, black 2rem), linear-gradient(to left, transparent, black 2rem);
+      mask-size: calc(100% + 2rem) 100%;
+      mask-repeat: no-repeat;
+      mask-composite: intersect;
+    }
+    0% {
+      mask-position:
+        -2rem 0,
+        -2rem 0;
+    }
+    10%,
+    90% {
+      mask-position:
+        0 0,
+        -2rem 0;
+    }
+    100% {
+      mask-position:
+        0 0,
+        0 0;
+    }
   }
 }

@@ -224,15 +224,16 @@ function account(extra = "") {
   );
 }
 
-test("the account row is one named button with the picture, the name and the second line", () => {
+test("the account row is a sidebar row: one named button with the picture, the name and the second line", () => {
   const html = account();
-  assert.match(html, /data-slot="sidebar-account-trigger"/);
+  assert.match(html, /<button[^>]*class="fui-sidebar-menu-button fui-sidebar-account-trigger"/);
+  assert.equal(attribute(html, "data-size"), "lg");
   assert.equal(attribute(html, "aria-label"), "Account menu for Ada Lovelace");
   assert.equal(attribute(html, "type"), "button");
   assert.match(html, /data-slot="avatar"/);
   assert.match(html, /Ada Lovelace/);
   assert.match(html, /ada@harbour\.test/);
-  assert.match(html, /fui-sidebar-account-chevron/);
+  assert.match(html, /lucide-chevrons-up-down/);
   // The name takes its own direction and the row is not the current page.
   assert.match(html, /class="fui-sidebar-account-name" dir="auto" title=/);
   assert.doesNotMatch(html, /data-active/);
@@ -252,7 +253,7 @@ test("the account row without a name says it is an account, and takes the curren
       <SidebarAccount active email="beacon@harbour.test" name="Beacon Operations" />
     </SidebarProvider>,
   );
-  assert.match(active, /data-active="true"/);
+  assert.equal(attribute(active, "aria-current"), "page");
   // With no second line to add, the email is not repeated under the name.
   assert.equal((active.match(/>beacon@harbour\.test</g) ?? []).length, 1);
   // The row cuts a long address: its title has it whole.
@@ -336,9 +337,15 @@ test("the pencil is a named key, and the text is a tab stop only when it starts 
   const withTrigger = renderToStaticMarkup(<EditableText label="Rename chat" onCommit={() => undefined} showTrigger triggerLabel="Rename the chat" value="Harbour" />);
   assert.match(withTrigger, /aria-label="Rename the chat"/);
   assert.match(withTrigger, /data-slot="editable-text-trigger"/);
-  assert.match(withTrigger, /tabindex="-1"/);
+  // Beside the pencil the text is only text, even when a double click on it opens the field too.
+  for (const startOn of ["none", "doubleClick"] as const)
+    assert.match(
+      renderToStaticMarkup(<EditableText onCommit={() => undefined} showTrigger startOn={startOn} truncate={false} value="Harbour" />),
+      /<span class="fui-editable-text-value" dir="auto">Harbour<\/span>/,
+    );
+  // With none it is the keyboard's way in, so it is a button, and it says what it does.
   const byDouble = renderToStaticMarkup(<EditableText label="Rename chat" onCommit={() => undefined} startOn="doubleClick" value="Harbour" />);
-  assert.match(byDouble, /tabindex="0"/);
+  assert.match(byDouble, /<span class="fui-editable-text-value" dir="auto" role="button" tabindex="0" aria-description="Rename chat">/);
 });
 
 test("the keyboard is one toolbar with one tab stop and a name for every key", () => {
@@ -379,31 +386,23 @@ test("a dither canvas is an empty, hidden canvas until it paints", () => {
 // ------------------------------------------------------------------------------------------------------- the styles
 
 test("the stylesheet carries the shell pieces, each once", () => {
-  for (const piece of [".fui-dither-canvas[data-failed]", ".fui-sidebar-account-trigger", ".fui-sidebar-inset-header", ".fui-editable-text", ".fui-keyboard"])
+  for (const piece of [".fui-dither-canvas[data-failed]", ".fui-sidebar-account-menu", ".fui-sidebar-inset-header", ".fui-editable-text", ".fui-keyboard"])
     assert.equal(styleRules(styles).filter((rule) => rule.at.length === 0 && rule.selectors.includes(piece)).length, 1, piece);
   assert.ok(styles.trimEnd().endsWith("}"), "the sheet is closed");
 });
 
-test("the account row is 44 px, 48 px on a phone, and the folded sidebar keeps only the picture", () => {
-  const row = ".fui-sidebar-account-trigger";
-  const folded = '.fui-sidebar[data-collapsible="icon"]';
-  assert.equal(declared(styles, row)["min-block-size"], "var(--fui-control-height-lg)");
-  assert.equal(declared(styles, row, "(max-width: 767px)")["min-block-size"], "3rem");
-  assert.equal(declared(styles, `${folded} :is(.fui-sidebar-account-text, .fui-sidebar-account-chevron)`).display, "none");
-  assert.equal(declared(styles, `${folded} ${row}`)["inline-size"], "2.5rem");
-  assert.equal(declared(styles, `${row}:focus-visible`)["outline-offset"], "-2px");
-  assert.equal(declared(styles, `${row}[data-active]`).background, "var(--fui-sidebar-active)");
-  assert.equal(declared(styles, `${row}[data-popup-open]`).background, "color-mix(in oklab, var(--sidebar-foreground) 8%, transparent)");
-  assert.equal(declared(styles, ".fui-sidebar-account-email")["text-overflow"], "ellipsis");
-  // A plate is a fill and a shadow: in system colours it is an edge.
-  assert.equal(declared(styles, `${row}[data-active]`, "(forced-colors: active)").outline, "2px solid Highlight");
+test("the account row has no rules of its own: its height, its plate and its rail are the large row's, and long words are cut", () => {
+  assert.ok(!styleRules(styles).some((rule) => rule.selectors.some((selector) => selector.includes(".fui-sidebar-account-trigger"))));
+  assert.equal(declared(styles, '.fui-sidebar-menu-button[data-size="lg"]').height, "3rem");
+  assert.equal(declared(styles, '.fui-sidebar[data-collapsible="icon"] .fui-sidebar-menu-button[data-size="lg"]').width, "2.5rem");
+  for (const words of [".fui-sidebar-account-name", ".fui-sidebar-account-email"]) assert.equal(declared(styles, words)["text-overflow"], "ellipsis", words);
 });
 
 test("the inset's header is 56 px with the safe area above it, and hides below the phone width unless asked", () => {
   const header = declared(styles, ".fui-sidebar-inset-header");
   assert.equal(header["min-block-size"], "calc(3.5rem + env(safe-area-inset-top, 0px))");
   assert.equal(header["padding-block-start"], "env(safe-area-inset-top, 0px)");
-  assert.equal(header["border-block-end"], "1px solid var(--border)");
+  assert.equal(header["border-block-end"], "1px solid var(--fui-separator)");
   // The bar does not blur.
   assert.doesNotMatch(JSON.stringify(header), /backdrop-filter/);
   const title = declared(styles, ".fui-sidebar-inset-title");
@@ -429,12 +428,17 @@ test("the keyboard's keys never shrink past their floor, and give way to the gap
   assert.equal(declared(styles, ".fui-keyboard-key:focus-visible", "(forced-colors: active)")["outline-color"], "Highlight");
 });
 
-test("the title renamed in place draws its field on the surface, with the ring inside", () => {
+test("the title renamed in place is one of the library's fields, in the title's own type and on its own line", () => {
   assert.equal(declared(styles, ".fui-editable-text").display, "inline-flex");
   assert.equal(declared(styles, ".fui-editable-text-value")["min-inline-size"], "0");
-  const field = declared(styles, ".fui-editable-text-field");
-  assert.equal(field["border-radius"], "var(--fui-radius-md)");
-  assert.equal(field["font-size"], "var(--fui-text-sm)");
+  assert.match(renderToStaticMarkup(<EditableText defaultEditing label="Rename chat" onCommit={() => undefined} value="Night shift" />), /<input class="fui-input fui-editable-text-field"/);
+  const field = declared(styles, ".fui-input.fui-editable-text-field");
+  assert.equal(field.font, "inherit");
+  // What the well takes over the line it gives back, so the line keeps its height.
+  assert.equal(field["min-height"], "var(--fui-editable-height)");
+  assert.equal(field["margin-block"], "calc((1lh - var(--fui-editable-height)) / 2)");
+  assert.equal(declared(styles, ".fui-editable-text-trigger.fui-button")["margin-block"], "calc((1lh - var(--fui-size)) / 2)");
+  // iOS zooms into a field under 16 px.
+  assert.equal(declared(styles, ".fui-input.fui-editable-text-field", "(max-width: 767px), (pointer: coarse)")["font-size"], "max(1rem, 1em)");
   assert.equal(declared(styles, ".fui-editable-text[data-pending] .fui-editable-text-value").color, "var(--muted-foreground)");
-  assert.equal(declared(styles, ".fui-editable-text-field:focus-visible", "(forced-colors: active)")["outline-color"], "Highlight");
 });

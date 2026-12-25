@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  Disclosure,
-  DisclosurePanel,
-  DisclosureSummary,
+  Checkbox,
+  ChoiceGroup,
+  ChoiceOption,
   FieldGroup,
   FieldLegend,
   FieldSet,
@@ -14,6 +14,10 @@ import {
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
+  Radio,
+  RadioGroup,
+  Slider,
+  Switch,
   ThemeSwitcher,
   ToggleGroup,
   ToggleGroupItem,
@@ -30,7 +34,7 @@ const styles = uiStyles();
 test("icon button is named by aria-label, or by a hidden text node, never both", () => {
   const named = renderToStaticMarkup(<IconButton label="Rename" tooltip={false}><svg /></IconButton>);
   assert.match(named, /aria-label="Rename"/);
-  assert.match(named, /data-size="icon-lg"/);
+  assert.match(named, /data-size="icon"/);
   assert.match(named, /data-variant="ghost"/);
   assert.doesNotMatch(named, /title=/);
   const text = renderToStaticMarkup(<IconButton label="Rename" textName tooltip={false}><svg /></IconButton>);
@@ -89,23 +93,36 @@ test("file input shows its own label, never the browser's, and wires the descrip
   assert.doesNotMatch(bare, /fui-file-input-name|aria-describedby|Remove file/);
 });
 
-test("disclosure is a details element with a summary, chevron, count and a panel, exact on the server", () => {
-  const html = renderToStaticMarkup(
-    <Disclosure open>
-      <DisclosureSummary count="12" chevron="start" size="lg">Conversation</DisclosureSummary>
-      <DisclosurePanel>Messages</DisclosurePanel>
-    </Disclosure>,
+test("a field set that is off turns off every control in it, except what stands in its legend", () => {
+  const inside = (
+    <>
+      <Checkbox aria-label="copy" />
+      <NativeCheckbox aria-label="weekends" />
+      <RadioGroup aria-label="when">
+        <Radio aria-label="morning" value="morning" />
+      </RadioGroup>
+      <Slider aria-label="volume" />
+      <ChoiceGroup aria-label="answer">
+        <ChoiceOption value="a">Harbour</ChoiceOption>
+      </ChoiceGroup>
+    </>
   );
-  assert.match(html, /^<details data-slot="disclosure" class="fui-disclosure" open="">/);
-  assert.match(html, /<summary data-slot="disclosure-summary" data-size="lg" data-chevron="start" class="fui-disclosure-summary">/);
-  assert.match(html, /<svg[^>]*class="[^"]*fui-disclosure-chevron/);
-  assert.match(html, /<span class="fui-disclosure-label">Conversation<\/span><span class="fui-disclosure-count">12<\/span>/);
-  assert.ok(html.indexOf("fui-disclosure-chevron") < html.indexOf("Conversation"), "a start chevron comes first");
-  const end = renderToStaticMarkup(<Disclosure><DisclosureSummary>More</DisclosureSummary><p>Hidden but mounted</p></Disclosure>);
-  assert.ok(end.indexOf("More") < end.indexOf("fui-disclosure-chevron"));
-  assert.match(end, /Hidden but mounted/);
-  assert.doesNotMatch(end, /open=/);
-  assert.doesNotMatch(renderToStaticMarkup(<DisclosureSummary chevron="none">Plain</DisclosureSummary>), /<svg/);
+  /** The names of the controls that are off, in the order they are written. */
+  const off = (html: string) => [...html.matchAll(/<(?:span|input|div)[^>]*aria-label="(\w+)"[^>]*>/g)].filter(([tag]) => /\sdata-disabled=|\sdisabled=|aria-disabled="true"/.test(tag)).map(([, name]) => name);
+  const set = (props: { disabled?: boolean }, legend: string, children: React.ReactNode) => (
+    <FieldSet {...props}>
+      <FieldLegend>
+        <Switch aria-label={legend} />
+      </FieldLegend>
+      {children}
+    </FieldSet>
+  );
+  assert.deepEqual(new Set(off(renderToStaticMarkup(set({ disabled: true }, "reminders", inside)))), new Set(["copy", "weekends", "when", "morning", "volume", "answer"]));
+  assert.deepEqual(off(renderToStaticMarkup(set({}, "reminders", inside))), []);
+  // A set inside: off with the outer one, its legend too; off on its own, its legend stays.
+  const nested = (outer: boolean, inner: boolean) => new Set(off(renderToStaticMarkup(set({ disabled: outer }, "outer", set({ disabled: inner }, "inner", <Checkbox aria-label="copy" />)))));
+  assert.deepEqual(nested(true, false), new Set(["inner", "copy"]));
+  assert.deepEqual(nested(false, true), new Set(["copy"]));
 });
 
 test("field sets are real fieldsets and legends, and radios are native inputs a disabled fieldset covers", () => {
@@ -130,7 +147,7 @@ test("field sets are real fieldsets and legends, and radios are native inputs a 
   assert.match(group, /<fieldset[^>]*class="fui-fieldset fui-native-radio-group"/);
   assert.match(group, /<legend[^>]*>Label colour<\/legend>/);
   assert.match(group, /type="radio"[^>]*name="colour"|name="colour"[^>]*type="radio"/);
-  assert.match(group, /<label class="fui-native-choice"><input class="fui-native-radio"/);
+  assert.match(group, /<label class="fui-choice fui-native-choice"><input class="fui-native-radio"/);
   assert.match(group, /data-layout="grid"/);
   assert.match(renderToStaticMarkup(<NativeRadioGroup legend="Hidden" hideLegend><i /></NativeRadioGroup>), /class="fui-field-legend fui-sr-only"/);
 });
@@ -161,11 +178,20 @@ test("multi-select sums up its value in the trigger: the placeholder, one name, 
   assert.match(several, /<span class="fui-multi-select-first">Grok<\/span><span aria-hidden="true" class="fui-multi-select-more">\+1<\/span><span class="fui-sr-only"> and 1 more<\/span>/);
 });
 
-test("multi-select styles: as wide as its summary within 10rem and 20rem, a popup at least as wide, the checkbox's own tick", () => {
+test("a multi-select is a Select with a name over it: the same trigger and list, and none of the classes it drew its own with", () => {
   const field = declared(styles, ".fui-multi-select");
   assert.deepEqual([field["inline-size"], field["min-inline-size"], field["max-inline-size"]], ["fit-content", "10rem", "min(100%, 20rem)"]);
-  assert.equal(declared(styles, ".fui-menu.fui-multi-select-popup")["min-width"], "max(10rem, var(--anchor-width, 0px))");
-  assert.equal(declared(styles, ".fui-menu-item .fui-checkbox.fui-multi-select-box svg").color, "var(--brand-foreground)");
+  assert.match(declared(styles, ".fui-menu")["min-width"], /var\(--anchor-width/);
+  const html = renderToStaticMarkup(<MultiSelect id="p" label="Providers" options={[{ value: "a", label: "A" }]} size="sm" value={["a"]} onValueChange={() => undefined} />);
+  assert.match(html, /<button [^>]*class="fui-input fui-select-trigger fui-multi-select-trigger"/);
+  assert.match(html, /data-size="sm"/);
+  assert.match(html, /<span aria-hidden="true" class="fui-select-icon">/);
+  assert.doesNotMatch(styles, /fui-multi-select-(?:popup|list|item|box|name|icon|clear|footer)/);
+  // Its rows tick a box at their start, so none keeps room for a tick at its end.
+  assert.equal(declared(styles, '.fui-select-list[aria-multiselectable="true"] .fui-menu-item')["padding-inline-end"], "var(--fui-space-2)");
+  // A value that is no longer an option still shows, and with nothing to choose the field is off.
+  assert.match(renderToStaticMarkup(<MultiSelect id="p" label="Providers" options={[{ value: "a", label: "A" }]} value={["gone"]} onValueChange={() => undefined} />), /class="fui-multi-select-first">gone</);
+  assert.match(renderToStaticMarkup(<MultiSelect id="p" label="Providers" options={[]} value={[]} onValueChange={() => undefined} />), /<button [^>]*disabled=""/);
 });
 
 test("segmented plates are placed by their four edges and slide leading edge first, only without reduced motion", () => {
@@ -173,9 +199,10 @@ test("segmented plates are placed by their four edges and slide leading edge fir
   assert.deepEqual([toggles.top, toggles.left, toggles.right, toggles.height], ["var(--fui-toggle-y)", "var(--fui-toggle-x)", "var(--fui-toggle-r)", "var(--fui-toggle-h)"]);
   const tabs = declared(styles, ".fui-tabs-plate");
   assert.deepEqual([tabs.top, tabs.left, tabs.right, tabs.height], ["var(--active-tab-top)", "var(--active-tab-left)", "var(--active-tab-right)", "var(--active-tab-height)"]);
-  for (const [way, delay] of [["right", "40ms, 0ms, 0ms, 0ms, 0ms"], ["left", "0ms, 40ms, 0ms, 0ms, 0ms"]])
-    for (const plate of [`.fui-toggle-group[data-indicator="ready"][data-direction="${way}"]::before`, `.fui-tabs-plate[data-activation-direction="${way}"]`]) {
-      assert.equal(declared(styles, plate, "(prefers-reduced-motion: no-preference)")["transition-delay"], delay, plate);
+  for (const [way, delay] of [["right", "40ms, 0ms"], ["left", "0ms, 40ms"]])
+    for (const plate of [`.fui-toggle-group[data-direction="${way}"]::before`, `.fui-tabs-plate[data-activation-direction="${way}"]`]) {
+      // The first two are the plate's start and end edges.
+      assert.equal(declared(styles, plate, "(prefers-reduced-motion: no-preference)")["transition-delay"]?.split(", ").slice(0, 2).join(", "), delay, plate);
       assert.equal(declared(styles, plate)["transition-delay"], undefined, plate);
     }
   const segmented = renderToStaticMarkup(
@@ -203,26 +230,31 @@ test("native checkbox keeps its bare markup, gains a mixed hook and an optional 
   const mixed = renderToStaticMarkup(<NativeCheckbox name="a" indeterminate />);
   assert.match(mixed, /data-indeterminate=""/);
   assert.doesNotMatch(mixed, /aria-checked/);
-  assert.match(renderToStaticMarkup(<NativeCheckbox label="Select page" />), /<label class="fui-native-choice"><input[^>]*type="checkbox"[^>]*\/><span>Select page<\/span><\/label>/);
+  assert.match(
+    renderToStaticMarkup(<NativeCheckbox label="Select page" />),
+    /<label class="fui-choice fui-native-choice"><input[^>]*type="checkbox"[^>]*\/><span class="fui-choice-words"><span id="[^"]+">Select page<\/span><\/span><\/label>/,
+  );
 });
 
-test("toggle groups and the theme switcher take a size; lg paints a whole control height and the others extend their hit area", () => {
-  const group = renderToStaticMarkup(<ToggleGroup size="lg" aria-label="View"><ToggleGroupItem value="a">A</ToggleGroupItem></ToggleGroup>);
-  assert.match(group, /data-size="lg"/);
+test("the theme switcher is a small group unless it is given a size", () => {
   assert.match(renderToStaticMarkup(<ThemeSwitcher value="system" onValueChange={() => undefined} />), /data-size="sm"/);
   assert.match(renderToStaticMarkup(<ThemeSwitcher size="lg" value="dark" onValueChange={() => undefined} />), /data-size="lg"/);
-  // The group's own 3 px of padding above and below complete the height of a large control.
-  assert.equal(declared(styles, '.fui-toggle-group[data-size="lg"] .fui-toggle')["min-height"], "calc(var(--fui-control-height-lg) - 6px)");
 });
 
-test("loading turns native choices into neutral shapes without a tick, dash or dot", () => {
+test("loading turns native choices into neutral shapes without a tick, dash or dot, and a slider into its bare track", () => {
   const shape = declared(styles, '[data-fui-loading] > .fui-loading-content :is(.fui-native-checkbox, .fui-native-radio):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))');
   assert.equal(shape.appearance, "none !important");
   assert.equal(shape["background-color"], "var(--fui-skeleton-surface) !important");
+  // The rule of the neutral shapes, and the one that empties them.
+  const shapes = styleRules(styles).flatMap(({ selectors }) => selectors).filter((selector) => selector.includes('[data-skeleton="fill"]'));
+  assert.deepEqual(shapes.map((selector) => selector.includes(".fui-slider-track,")), [true, true]);
 });
 
-test("the toolbar's targets are pinned in px, and tiers and reveals answer to a container", () => {
-  assert.equal(declared(styles, ".fui-toolbar")["--fui-control-height-lg"], "44px");
+test("a toolbar's heights are in px, 44 for a finger, and tiers and reveals answer to a container", () => {
+  const heights = (selector: string, ...context: string[]) => ["-xs", "-sm", "", "-lg"].map((size) => declared(styles, selector, ...context)[`--fui-control-height${size}`]);
+  assert.deepEqual(heights(".fui-toolbar"), ["28px", "32px", "40px", "44px"]);
+  // The density says the token to the page's text; the toolbar says it again in px, and a finger wins over both.
+  for (const bar of [".fui-toolbar", '[data-density="compact"] .fui-toolbar']) assert.deepEqual(heights(bar, "(pointer: coarse)").slice(0, 3), ["44px", "44px", "44px"], bar);
   const narrow = "@container (max-width: 33.99rem)";
   assert.equal(declared(styles, '.fui-toolbar-button[data-tier="low"]', narrow).display, "none");
   // Without any size container the overflow trigger stays hidden, so the low items and the menu are never both shown; in a narrow
@@ -234,41 +266,27 @@ test("the toolbar's targets are pinned in px, and tiers and reveals answer to a 
   assert.deepEqual(declared(styles, ".fui-toolbar[data-contain]"), { container: "fui-toolbar / inline-size", "inline-size": "100%" });
 });
 
-// Request 6. The cascade itself is checked in a real browser (tests/visual/structure.spec.ts); this keeps the rule that makes it work from being reworded away.
-test("a toolbar's px pin out-ranks the package's own touch rule", () => {
-  assert.deepEqual(declared(styles, '.fui-toolbar .fui-button:is([data-size], [class*="fui-button-size"])'), { "min-block-size": "44px", "min-inline-size": "44px" });
+test("the menu row label rule costs no specificity and skips a count, a state, a tag and a picture", () => {
+  const label = `:where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-status, .fui-avatar, [data-slot="badge"]))`;
+  assert.equal(declared(styles, label)["text-overflow"], "ellipsis");
 });
 
-// Request 7.
-test("the menu row label rule costs no specificity and skips a trailing count or tag", () => {
-  const tag = '.fui-sidebar-menu-badge, .fui-badge, [data-slot="badge"]';
-  const row = `.fui-sidebar-menu-button > span:last-child:not(${tag}), .fui-sidebar-menu-button > span:has(+ :is(${tag}))`;
-  for (const label of [row, `.fui-sidebar-menu-sub-button > span:last-child:not(${tag})`]) assert.equal(declared(styles, `:where(${label})`)["text-overflow"], "ellipsis", label);
-});
-
-// Request 11.
-test("the rows accordion is not underlined on hover", () => {
-  assert.equal(declared(styles, '.fui-accordion[data-variant="rows"] .fui-accordion-trigger:hover', "(hover: hover) and (pointer: fine)")["text-decoration"], "none");
-});
-
-test("native select: the chevron follows --muted-foreground, flips for rtl, survives disabled and gives way to the native arrow in forced colors", () => {
+test("native select: the chevron is the control's quiet ink, flips for rtl, survives being off and gives way to the native arrow in forced colors", () => {
   const select = ".fui-input.fui-native-select";
   const base = declared(styles, select);
-  // Two strokes of linear-gradient in the theme's secondary ink: a data URI cannot read a custom property, so the old chevron
-  // was a fixed warm grey in both themes.
-  const painted = Object.values(base).join(" ");
-  assert.equal(painted.match(/linear-gradient\(/g)?.length, 2);
-  assert.match(base["background-image"], /var\(--muted-foreground\)/);
-  assert.doesNotMatch(painted, /url\(/);
-  assert.equal(base["background-position"], "right 1.25rem center, right 0.9375rem center");
-  // The control's end is physical in background-position: rtl places it again, at the inline end (the left).
-  assert.equal(declared(styles, `${select}:dir(rtl)`)["background-position"], "left 0.9375rem center, left 1.25rem center");
-  // `.fui-input:disabled { background: … }` resets every background longhand and ties the chevron's rule at two classes:
-  // the chevron's rule must be the last of them to paint or a disabled select loses its chevron.
-  const fills = [".fui-input:disabled", ".fui-input[data-disabled]", ".fui-input[readonly]"];
-  for (const fill of fills) assert.equal(declared(styles, fill).background, "var(--fui-fill)", fill);
-  const last = styleRules(styles).findLast(({ at, selectors, declarations }) => at.length === 0 && [select, ...fills].some((one) => selectors.includes(one)) && declarations.some(([property]) => /^background(-image)?$/.test(property)));
-  assert.deepEqual(last?.selectors, [select], "the chevron's rule follows the disabled and read-only fills");
+  // Two strokes of linear-gradient, because a data URI cannot read a token.
+  assert.equal(base["background-image"].match(/linear-gradient\(/g)?.length, 2);
+  assert.equal(base["--fui-chevron"], "var(--fui-quiet, var(--muted-foreground))");
+  assert.doesNotMatch(Object.values(base).join(" "), /url\(/);
+  // The control's end is physical in background-position: rtl places the two strokes again, at the inline end (the left).
+  const strokes = (selector: string) => declared(styles, selector)["background-position"].split(", ");
+  assert.deepEqual(strokes(select), ["right calc(var(--fui-chevron-end) + 0.3125rem) center", "right var(--fui-chevron-end) center"]);
+  assert.deepEqual(strokes(`${select}:dir(rtl)`), ["left var(--fui-chevron-end) center", "left calc(var(--fui-chevron-end) + 0.3125rem) center"]);
+  // What is off or only read changes the colour of the fill and nothing else: the shorthand would take the chevron with it.
+  for (const fill of [".fui-input:is(:disabled, [data-disabled])", ".fui-input[readonly]"]) {
+    assert.equal(declared(styles, fill)["background-color"], "var(--fui-fill)", fill);
+    assert.equal(declared(styles, fill).background, undefined, fill);
+  }
   // Forced colors keep a gradient's own colors on a Canvas fill, so the browser draws its native arrow.
   assert.deepEqual(declared(styles, select, "(forced-colors: active)"), { appearance: "auto", "background-image": "none" });
 });

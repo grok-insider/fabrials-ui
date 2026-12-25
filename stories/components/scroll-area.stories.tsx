@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { scrollAreaExamples } from "../../apps/site/components/examples/scroll-area";
 
 const description =
-  "A region that scrolls inside while the page stays: a slim round thumb that deepens under the pointer, its own focus ring, and edges that fade where there is more.";
+  "A region that scrolls inside while the page stays: a slim thumb that is quiet until it scrolls, its own focus ring, and edges that fade where there is more.";
 
 const meta = {
   title: "Components/Scroll area",

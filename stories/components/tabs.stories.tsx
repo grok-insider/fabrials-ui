@@ -5,7 +5,7 @@ import { Showcase } from "../showcase";
 import { tabsExamples } from "../../apps/site/components/examples/structure";
 
 const description =
-  "Views of one subject: an underline that slides, segments in a well, or a vertical rail of sections.";
+  "Views of one subject: a line under the current one, segments in a track, or a column beside the panel.";
 
 const meta = {
   title: "Components/Tabs",
@@ -32,8 +32,8 @@ export const Playground: Story = {
         <TabsTrigger value="models">Models</TabsTrigger>
         <TabsTrigger value="keys">Proxy keys</TabsTrigger>
       </TabsList>
-      <TabsContent value="models" style={{ padding: "0.75rem 0" }}>Usage grouped by model.</TabsContent>
-      <TabsContent value="keys" style={{ padding: "0.75rem 0" }}>Usage grouped by proxy key.</TabsContent>
+      <TabsContent value="models">Usage grouped by model.</TabsContent>
+      <TabsContent value="keys">Usage grouped by proxy key.</TabsContent>
     </Tabs>
   ),
 };

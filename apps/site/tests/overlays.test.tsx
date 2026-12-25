@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // Behaviour of the overlay, command and auth pieces: dialogs with a fixed footer, keepMounted, the non-modal Sheet, the
-// IME guard, accordion rows, the command launcher, BulkActions kept mounted, AuthLayout order.
+// IME guard, the accordion, the command launcher, BulkActions kept mounted, AuthLayout order.
 // Markup and CSS hooks are asserted in tests/unit/overlays.test.tsx (bun); this file needs a DOM, so it lives with the site's
 // jsdom suite and runs against the built package (bun run build first).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRef, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -20,7 +20,6 @@ import {
   AlertDialogFooter,
   AlertDialogTitle,
   AuthLayout,
-  Badge,
   BulkActions,
   Button,
   CommandTrigger,
@@ -570,81 +569,20 @@ describe("Drawer", () => {
   });
 });
 
-describe("Accordion rows", () => {
-  function Tools({ headingRef }: { headingRef?: React.Ref<HTMLHeadingElement> }) {
-    return (
-      <Accordion variant="rows" multiple defaultValue={["a"]}>
-        <AccordionItem value="a">
-          <AccordionTrigger headingLevel={2} headingRef={headingRef} icon={<span data-testid="icon" />} aside={<Badge>3</Badge>}>
-            Reminders
-          </AccordionTrigger>
-          <AccordionContent>
-            <Input aria-label="Reminder" />
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="b">
-          <AccordionTrigger headingLevel={2} aside={<Badge>12</Badge>}>
-            Labels
-          </AccordionTrigger>
-          <AccordionContent>
-            <Input aria-label="Label" />
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    );
-  }
-
-  it("names the trigger by the title only, describes it by the aside, and puts the heading at the given level", () => {
-    render(<Tools />);
-    const trigger = screen.getByRole("button", { name: "Reminders" });
-    expect(trigger.getAttribute("aria-describedby")).toBeTruthy();
-    expect(document.getElementById(trigger.getAttribute("aria-describedby")!)?.textContent).toBe("3");
-    expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(["Reminders", "Labels"]);
-    // the tags and the chevron are outside the trigger
-    expect(trigger.textContent).toBe("Reminders");
-  });
-
-  it("keeps the body of a closed row mounted and hidden, so what was typed survives", async () => {
-    const user = userEvent.setup();
-    render(<Tools />);
-    const closedBody = document.querySelector<HTMLInputElement>('input[aria-label="Label"]');
-    expect(closedBody).toBeTruthy();
-    expect(closedBody!.closest("[hidden]")).toBeTruthy();
-    const trigger = screen.getByRole("button", { name: "Reminders" });
-    await user.type(screen.getByLabelText("Reminder"), "typed");
-    await user.click(trigger);
-    await waitFor(() => expect(screen.getByLabelText("Reminder", { selector: "input" }).closest("[hidden]")).toBeTruthy());
-    await user.click(trigger);
-    expect((screen.getByLabelText("Reminder") as HTMLInputElement).value).toBe("typed");
-  });
-
-  it("focusing the heading lands on the trigger; Enter and Space toggle", async () => {
-    const user = userEvent.setup();
-    const heading = createRef<HTMLHeadingElement>();
-    render(<Tools headingRef={heading} />);
-    act(() => heading.current!.focus());
-    const trigger = screen.getByRole("button", { name: "Reminders" });
-    expect(document.activeElement).toBe(trigger);
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    await user.keyboard("{Enter}");
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    await user.keyboard(" ");
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
-  });
-
-  it("the default variant keeps its markup: the chevron is inside the trigger and the panel unmounts when closed", () => {
-    render(
-      <Accordion>
+describe("Accordion", () => {
+  it("drops the text of a closed item from the page, unless it is kept mounted", () => {
+    const Items = ({ keepMounted }: { keepMounted?: boolean }) => (
+      <Accordion keepMounted={keepMounted}>
         <AccordionItem value="a">
           <AccordionTrigger>Plain</AccordionTrigger>
           <AccordionContent>Body</AccordionContent>
         </AccordionItem>
-      </Accordion>,
+      </Accordion>
     );
-    const trigger = screen.getByRole("button", { name: "Plain" });
-    expect(trigger.querySelector(".fui-accordion-chevron")).toBeTruthy();
-    expect(document.querySelector(".fui-accordion-head")).toBeNull();
+    const { rerender } = render(<Items />);
     expect(screen.queryByText("Body")).toBeNull();
+    rerender(<Items keepMounted />);
+    expect(screen.getByText("Body").closest("[hidden]")).toBeTruthy();
   });
 });
 

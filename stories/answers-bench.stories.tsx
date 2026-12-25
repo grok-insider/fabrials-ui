@@ -7,13 +7,11 @@ import {
   ChoiceOption,
   Input,
   MarkedText,
-  Progress,
   RatingBar,
   RevealCard,
   StepControls,
   TextDiff,
   useStepPlayer,
-  type ProgressSegment,
   type TextRange,
 } from "@fabrials/ui";
 import { Block, Frame, Page } from "./story-frame";
@@ -57,35 +55,6 @@ function Evening() {
         Picked: {value ?? "nothing yet"}
       </p>
       <Input aria-label="Notes" placeholder="Notes" />
-    </div>
-  );
-}
-
-const SESSION: ProgressSegment[] = [
-  { id: "warm", label: "Warm-up", weight: 2, state: "done" },
-  { id: "new", label: "New words", weight: 5, state: "done" },
-  { id: "listen", label: "Listening", weight: 4, state: "current" },
-  { id: "speak", label: "Speaking", weight: 3 },
-  { id: "review", label: "Review", weight: 6 },
-];
-
-const QUIZ: ProgressSegment[] = [
-  { id: "q1", label: "Question 1", state: "correct" },
-  { id: "q2", label: "Question 2", state: "incorrect" },
-  { id: "q3", label: "Question 3", state: "skipped" },
-  { id: "q4", label: "Question 4", state: "current" },
-  { id: "q5", label: "Question 5" },
-  { id: "q6", label: "Question 6" },
-];
-
-function Quiz() {
-  const [picked, setPicked] = useState<number | null>(null);
-  return (
-    <div style={stack}>
-      <Progress hint="Go back to any question." label="Questions" onSegmentSelect={setPicked} segments={QUIZ} />
-      <p data-testid="quiz-picked" style={note}>
-        Opened: {picked == null ? "none" : QUIZ[picked]!.label}
-      </p>
     </div>
   );
 }
@@ -253,12 +222,6 @@ function Bench() {
               previous={() => {}}
               toggle={() => {}}
             />
-            <Progress
-              aria-label="الاختبار"
-              hint="أقصر اختبار ينتهي عند العلامة."
-              marks={[{ value: 40, label: "أقصر اختبار", caption: true }]}
-              value={25}
-            />
           </div>
         </Frame>
       </Block>
@@ -312,27 +275,6 @@ function Bench() {
         </Frame>
         <Frame width={640}>
           <LivePlayer />
-        </Frame>
-      </Block>
-      <Block title="Progress in segments" description="The blocks of a session, each as wide as its minutes; the questions of a quiz as buttons; and a mark on an ordinary bar.">
-        <Frame width={520}>
-          <div style={stack}>
-            <Progress hint="About 12 minutes left" label="Today's session" segments={SESSION} />
-            <Progress aria-label="Session, small" segments={SESSION} size="sm" tone="success" />
-            <Progress aria-label="Session, done" segments={SESSION.map((segment) => ({ ...segment, state: "done" as const }))} size="lg" />
-            <Quiz />
-            <Progress
-              hint="The test stops when it is sure, between 10 and 25 questions."
-              label="Placement test"
-              marks={[
-                { value: 10, label: "The shortest test ends here", caption: true },
-                { value: 20, label: "Most tests are over by here" },
-              ]}
-              max={25}
-              showValue={false}
-              value={6}
-            />
-          </div>
         </Frame>
       </Block>
       <Block title="A marked text" description="Three kinds of mark, numbered like the notes under the text; then what changed between two versions.">

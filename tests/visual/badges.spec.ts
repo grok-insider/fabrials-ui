@@ -1,5 +1,5 @@
-// Badge 0.11 in a real browser: the count shape, icon sizes, the live dot and a tag that is a button or a link. Engine-agnostic:
-// assertions read state and geometry, never pixels.
+// Tags and states in a real browser: the count shape, icon sizes, the live mark, the line their words share with the text beside
+// them, and a tag that is a button or a link. Engine-agnostic: assertions read state and geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
 
 const open = async (page: Page) => {
@@ -24,13 +24,44 @@ test("a count sits centred in a tag at least as wide as it is tall, and an icon 
   expect((await page.locator('.fui-badge[data-size="lg"]').first().boundingBox())!.height).toBeCloseTo(24, 0);
 });
 
-test("a live dot breathes only without reduced motion, and never in a skeleton", async ({ page }) => {
+test("a live mark breathes only without reduced motion, and never in a skeleton", async ({ page }) => {
   await open(page);
   // The suite runs under reduced motion.
-  expect(await breath(page, ".fui-badge-dot[data-pulse]")).toBe("none");
+  expect(await breath(page, ".fui-status-dot[data-pulse]")).toBe("none");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  expect(await breath(page, ".fui-badge-dot[data-pulse]")).toBe("fui-live");
-  expect(await breath(page, "[data-fui-loading] .fui-badge-dot[data-pulse]")).toBe("none");
+  expect(await breath(page, ".fui-status-dot[data-pulse]")).toBe("fui-live");
+  expect(await breath(page, "[data-fui-loading] .fui-status-dot[data-pulse]")).toBe("none");
+});
+
+test("a state shares the line of the text around it, and its mark centres on the first line of its words", async ({ page }) => {
+  await open(page);
+  // The foot of the text itself, not of its box: two texts of one size with the same foot stand on the same baseline.
+  const feet = await page.evaluate(() => {
+    const foot = (node: Node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return range.getClientRects()[0]!.bottom;
+    };
+    const words = (node: Element) => [...node.childNodes].filter((child) => child.nodeType === Node.TEXT_NODE).at(-1)!;
+    const sentence = [...document.querySelectorAll("p")].find((node) => node.textContent!.startsWith("In a sentence"))!;
+    // A tag with a mark, one with an icon and one with neither, in a row that aligns on the baseline.
+    const row = document.createElement("div");
+    row.style.cssText = "display: flex; align-items: baseline";
+    for (const kind of [".fui-badge:not(:has(> *))", '.fui-badge[data-variant="outline"]:has(> .fui-status-dot)', ".fui-badge:not([data-size]):has(> svg)"]) row.append(document.querySelector(kind)!.cloneNode(true));
+    document.body.append(row);
+    return { text: foot(sentence.firstChild!), state: foot(sentence.querySelector(".fui-status-label")!.firstChild!), tags: [...row.children].map((tag) => foot(words(tag))) };
+  });
+  expect(Math.abs(feet.state - feet.text)).toBeLessThan(0.5);
+  expect(Math.max(...feet.tags) - Math.min(...feet.tags)).toBeLessThan(0.5);
+  const long = await page.locator(".fui-status", { hasText: "A state with a long name" }).evaluate((status) => {
+    const mark = status.querySelector(".fui-status-dot")!.getBoundingClientRect();
+    const label = status.querySelector(".fui-status-label")!;
+    const line = parseFloat(getComputedStyle(label).lineHeight);
+    const box = label.getBoundingClientRect();
+    return { lines: Math.round(box.height / line), offset: mark.top + mark.height / 2 - (box.top + line / 2) };
+  });
+  expect(long.lines).toBeGreaterThan(1);
+  expect(Math.abs(long.offset)).toBeLessThan(0.75);
 });
 
 test("a tag that is a button takes the keyboard, says whether it is pressed, and deepens under the pointer", async ({ page }) => {

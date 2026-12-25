@@ -176,7 +176,7 @@ function TruncatedDemo() {
 function SettingsDemo() {
   return (
     <Frame title="Settings sections" description="Title, description and status on the left, controls on the right. Stacks on narrow screens.">
-      <div className="catalogue-stack" style={{ gap: "1.5rem" }}>
+      <div>
         <SettingsSection
           description="How other members see you in shared conversations."
           id="profile"

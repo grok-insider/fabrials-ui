@@ -1,53 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Spinner, Tooltip, TooltipContent, TooltipTrigger, formatDuration, useLabels, useLocale, useRecorder } from "@fabrials/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  SignalMeter,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  formatDuration,
+  useLabels,
+  useLocale,
+  useRecorder,
+  type Recorder,
+  type RecorderFailure,
+} from "@fabrials/ui";
 import { MicIcon } from "./chat-icons";
 import { classes } from "./shared";
-
-export type VoiceInputStatus = "idle" | "requesting" | "recording" | "transcribing" | "error";
-
-export const DEFAULT_MAX_RECORDING_MS = 120_000;
-
-export const RECORDER_MIME_CANDIDATES = [
-  "audio/webm;codecs=opus",
-  "audio/webm",
-  "audio/mp4",
-  "audio/ogg;codecs=opus",
-];
-
-export function pickRecorderMimeType(isTypeSupported: ((type: string) => boolean) | undefined): string | undefined {
-  if (!isTypeSupported) return undefined;
-  return RECORDER_MIME_CANDIDATES.find((type) => {
-    try {
-      return isTypeSupported(type);
-    } catch {
-      return false;
-    }
-  });
-}
-
-export function describeMicError(error: unknown, labels: VoiceInputLabels = {}): string {
-  const text = { ...DEFAULT_LABELS, ...labels };
-  const name = error instanceof Error || (typeof error === "object" && error && "name" in error) ? String((error as { name: unknown }).name) : "";
-  switch (name) {
-    case "NotAllowedError":
-    case "PermissionDeniedError":
-    case "SecurityError":
-      return text.denied;
-    case "NotFoundError":
-    case "DevicesNotFoundError":
-    case "OverconstrainedError":
-      return text.noMicrophone;
-    case "NotReadableError":
-    case "TrackStartError":
-      return text.busy;
-    case "AbortError":
-      return text.interrupted;
-    default:
-      return text.micFailed;
-  }
-}
 
 export function insertDictation(
   value: string,
@@ -67,21 +34,15 @@ export function insertDictation(
   return { value: `${before}${insert}${trail}${after}`, caret: before.length + insert.length };
 }
 
-export function isVoiceInputSupported(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof MediaRecorder !== "undefined" &&
-    typeof navigator !== "undefined" &&
-    typeof navigator.mediaDevices?.getUserMedia === "function"
-  );
-}
-
 export type VoiceInputLabels = {
   idle?: string;
   requesting?: string;
+  /** The key's name while it records. */
   recording?: string;
   transcribing?: string;
+  /** What the tooltip says while it records, before the time that is left. */
   stopHint?: string;
+  remaining?: (time: string) => string;
   empty?: string;
   noSpeech?: string;
   failed?: string;
@@ -98,212 +59,165 @@ export type VoiceInputLabels = {
 
 const DEFAULT_LABELS: Required<VoiceInputLabels> = {
   idle: "Dictate",
-  requesting: "Waiting for microphone",
+  requesting: "Waiting for the microphone",
   recording: "Stop recording",
   transcribing: "Transcribing",
   stopHint: "Stop and transcribe",
+  remaining: (time) => `${time} left`,
   empty: "Nothing was recorded.",
-  noSpeech: "Didn't catch that — try again a little closer to the mic.",
-  failed: "Transcription failed.",
-  denied: "Microphone access is blocked. Allow it in your browser's site settings to dictate.",
+  noSpeech: "Didn't catch that. Try again.",
+  failed: "The transcription failed.",
+  denied: "The microphone is blocked. Allow it in the browser settings.",
   noMicrophone: "No microphone was found.",
-  busy: "The microphone is busy in another app.",
-  interrupted: "Recording was interrupted.",
-  micFailed: "Couldn't start the microphone.",
-  recordingFailed: "Recording failed.",
+  busy: "The microphone is in use. Close the app that uses it.",
+  interrupted: "The recording was interrupted.",
+  micFailed: "The microphone did not start.",
+  recordingFailed: "The recording failed.",
 };
 
-export type VoiceInputButtonViewProps = {
-  status: VoiceInputStatus;
-  elapsedMs?: number;
-  maxDurationMs?: number;
-  level?: number;
-  error?: string;
-  disabled?: boolean;
-  labels?: VoiceInputLabels;
-  onPress?: () => void;
-  className?: string;
-};
+const START_FAILURES = { denied: "denied", "no-microphone": "noMicrophone", busy: "busy", error: "micFailed" } as const;
 
-export function VoiceInputButtonView({
-  status,
-  elapsedMs = 0,
-  maxDurationMs,
-  level,
-  error,
-  disabled = false,
-  labels: labelOverrides,
-  onPress,
-  className,
-}: VoiceInputButtonViewProps) {
-  const labels = useLabels("voiceInput", DEFAULT_LABELS, labelOverrides);
-  const locale = useLocale();
-  const recording = status === "recording";
-  const busy = status === "transcribing" || status === "requesting";
-  const label = recording ? labels.recording : status === "transcribing" ? labels.transcribing : status === "requesting" ? labels.requesting : labels.idle;
-  const remaining = maxDurationMs ? Math.max(0, maxDurationMs - elapsedMs) : undefined;
-  const hint = status === "error" && error ? error : recording ? labels.stopHint : label;
-  const button = (
-    <button
-      aria-busy={busy || undefined}
-      aria-disabled={busy || disabled || undefined}
-      aria-label={label}
-      aria-pressed={recording}
-      className={classes("fui-voice-button", className)}
-      data-status={status}
-      onClick={() => {
-        if (busy || disabled) return;
-        onPress?.();
-      }}
-      style={level === undefined ? undefined : ({ "--fui-voice-level": Math.max(0, Math.min(1, level)).toFixed(3) } as CSSProperties)}
-      type="button"
-    >
-      {status === "transcribing" || status === "requesting" ? (
-        <Spinner aria-hidden />
-      ) : (
-        <span className="fui-voice-icon">
-          <MicIcon />
-          <span aria-hidden className="fui-voice-dot" />
-        </span>
-      )}
-      {recording ? (
-        <span className="fui-voice-timer" title={remaining !== undefined ? `${formatDuration(remaining, { locale })} left` : undefined}>
-          {formatDuration(elapsedMs, { locale })}
-        </span>
-      ) : null}
-      {status === "transcribing" ? <span className="fui-voice-text">{labels.transcribing}…</span> : null}
-    </button>
-  );
-  return (
-    <>
-      <Tooltip>
-        <TooltipTrigger render={button} />
-        <TooltipContent>{hint}</TooltipContent>
-      </Tooltip>
-      <span aria-live="polite" className="fui-sr-only" role="status">
-        {status === "error" && error ? error : ""}
-      </span>
-    </>
-  );
+/** The sentence of a failure. An interruption has no status of its own in the recorder: the browser names it. */
+function failureLabel({ status, during, cause }: RecorderFailure) {
+  if (during === "recording") return "recordingFailed";
+  return (cause as { name?: unknown } | null)?.name === "AbortError" ? "interrupted" : START_FAILURES[status];
 }
 
+/** The recorder's statuses that are states of the key. In any other it is idle, or says what went wrong. */
+const STATUS: Partial<Record<Recorder["status"], "requesting" | "recording" | "transcribing">> = {
+  requesting: "requesting",
+  recording: "recording",
+  recorded: "transcribing",
+};
+/** What the bars do in each state but `idle`, where the microphone stands. */
+const METER = { requesting: "idle", recording: "listening", transcribing: "working", error: "failed" } as const;
+
 export type VoiceInputButtonProps = {
+  /** Turns the recording into words. */
   onRecorded: (blob: Blob) => Promise<string>;
   onTranscript: (text: string) => void;
+  /** Hears the sentence of a failure, to say it elsewhere too: in a narrow row the key cuts it. */
   onError?: (message: string, error?: unknown) => void;
+  /** Hears what is not a failure, such as that nothing was heard. Without it the key says it itself. */
   onNotice?: (message: string) => void;
+  /** The host's own `useRecorder`, to give it another stream or to draw its voice elsewhere too. Its limit is the one that counts. */
+  recorder?: Recorder;
   maxDurationMs?: number;
-  showLevel?: boolean;
   disabled?: boolean;
   labels?: VoiceInputLabels;
-  /** What stands in the button's place in a browser that cannot record. Nothing by default. */
+  /** What stands in the key's place in a browser that cannot record. Nothing by default. */
   unsupportedFallback?: ReactNode;
   className?: string;
 };
 
 /**
- * Dictation on the house recorder (`useRecorder` of `@fabrials/ui`): press to record, press again to stop, and the take
- * goes to `onRecorded` at once. While it records it holds the page's sound, so a clip or a player stops.
+ * Dictation in one key: press to record, press again to stop, and the recording goes to `onRecorded` at once. The bars follow the
+ * voice, then wave while the words come. A failure is said beside the key, and pressing it tries again. While it records it holds
+ * the page's sound, so a clip or a player stops.
  */
 export function VoiceInputButton({
   onRecorded,
   onTranscript,
   onError,
   onNotice,
-  maxDurationMs = DEFAULT_MAX_RECORDING_MS,
-  showLevel = false,
-  disabled,
-  labels: labelOverrides,
+  recorder: given,
+  maxDurationMs,
+  disabled = false,
+  labels: ownLabels,
   unsupportedFallback = null,
   className,
 }: VoiceInputButtonProps) {
-  const labels = useLabels("voiceInput", DEFAULT_LABELS, labelOverrides);
-  const [error, setError] = useState<string | undefined>();
-  const mountedRef = useRef(true);
-  const handled = useRef<Blob | null>(null);
-  const callbacks = useRef({ onRecorded, onTranscript, onError, onNotice, labels });
-  useEffect(() => {
-    callbacks.current = { onRecorded, onTranscript, onError, onNotice, labels };
-  });
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
+  const labels = useLabels("voiceInput", DEFAULT_LABELS, ownLabels);
+  const locale = useLocale();
+  // Dictation keeps whatever was said, however short; only an empty take is dropped.
+  const own = useRecorder({ maxDurationMs, minDurationMs: 0 });
+  const recorder = given ?? own;
+  const { blob, tooShort, failure } = recorder;
+  // What went wrong after the recorder had done its part. A new recording leaves it behind.
+  const [problem, setProblem] = useState<string>();
+  if (problem && recorder.status !== "idle") setProblem(undefined);
 
-  const fail = useCallback((message: string, cause?: unknown) => {
-    setError(message);
-    callbacks.current.onError?.(message, cause);
-  }, []);
-
-  const recorder = useRecorder({
-    maxDurationMs,
-    // Dictation keeps whatever was said, however short; only an empty take is dropped.
-    minDurationMs: 0,
-    mimeTypes: RECORDER_MIME_CANDIDATES,
-    constraints: true,
-    level: showLevel,
-    onError: (failure) => {
-      const text = callbacks.current.labels;
-      fail(failure.during === "recording" ? text.recordingFailed : describeMicError(failure.cause, text), failure.cause);
-    },
+  const latest = useRef({ onRecorded, onTranscript, onError, onNotice, labels, reset: recorder.reset });
+  useEffect(() => {
+    latest.current = { onRecorded, onTranscript, onError, onNotice, labels, reset: recorder.reset };
   });
-  const { blob, tooShort, reset } = recorder;
+
+  useEffect(() => {
+    if (failure) latest.current.onError?.(latest.current.labels[failureLabel(failure)], failure.cause);
+  }, [failure]);
+
+  useEffect(() => {
+    if (tooShort) (latest.current.onNotice ?? setProblem)(latest.current.labels.empty);
+  }, [tooShort]);
 
   // The take goes straight to the host: there is no listening back in a dictation key.
   useEffect(() => {
-    if (!blob || handled.current === blob) return;
-    handled.current = blob;
-    const { onRecorded: record, onTranscript: deliver, onNotice: notice, labels: text } = callbacks.current;
+    if (!blob) return;
+    let gone = false;
     void (async () => {
       try {
-        const transcript = (await record(blob)).trim();
-        if (!mountedRef.current) return;
-        if (!transcript) notice?.(text.noSpeech);
-        else deliver(transcript);
-        reset();
+        const transcript = (await latest.current.onRecorded(blob)).trim();
+        if (gone) return;
+        if (transcript) latest.current.onTranscript(transcript);
+        else (latest.current.onNotice ?? setProblem)(latest.current.labels.noSpeech);
       } catch (cause) {
-        if (!mountedRef.current) return;
-        reset();
-        fail(cause instanceof Error && cause.message ? cause.message : text.failed, cause);
+        if (gone) return;
+        const message = cause instanceof Error && cause.message ? cause.message : latest.current.labels.failed;
+        setProblem(message);
+        latest.current.onError?.(message, cause);
       }
+      latest.current.reset();
     })();
-  }, [blob, fail, reset]);
-
-  useEffect(() => {
-    if (tooShort) callbacks.current.onNotice?.(callbacks.current.labels.empty);
-  }, [tooShort]);
+    return () => {
+      gone = true;
+    };
+  }, [blob]);
 
   if (recorder.status === "unsupported") return <>{unsupportedFallback}</>;
   if (!recorder.supported) return null;
 
-  const status: VoiceInputStatus =
-    recorder.status === "requesting" || recorder.status === "recording"
-      ? recorder.status
-      : recorder.status === "recorded"
-        ? "transcribing"
-        : error
-          ? "error"
-          : "idle";
-
+  const wrong = failure ? labels[failureLabel(failure)] : problem;
+  const status = STATUS[recorder.status] ?? (wrong ? "error" : "idle");
+  const busy = status === "requesting" || status === "transcribing";
+  // Whatever else the host is doing, a microphone that listens can be stopped.
+  const off = busy || (disabled && status !== "recording");
+  const name = status === "error" ? labels.idle : labels[status];
+  const clock = (ms: number) => formatDuration(ms, { locale, hours: "never" });
+  const left = labels.remaining(clock(Math.max(0, recorder.maxDurationMs - recorder.elapsedMs)));
   return (
-    <VoiceInputButtonView
-      className={className}
-      disabled={disabled}
-      elapsedMs={recorder.elapsedMs}
-      error={error}
-      labels={labelOverrides}
-      level={showLevel && status === "recording" ? recorder.level : undefined}
-      maxDurationMs={maxDurationMs}
-      onPress={() => {
-        if (status === "recording") recorder.stop();
-        else {
-          setError(undefined);
-          void recorder.start();
-        }
-      }}
-      status={status}
-    />
+    <span className={classes("fui-voice", className)}>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              aria-busy={busy || undefined}
+              aria-disabled={off || undefined}
+              aria-label={name}
+              className="fui-voice-button"
+              data-status={status}
+              onClick={() => {
+                if (off) return;
+                if (status === "recording") recorder.stop();
+                else void recorder.start();
+              }}
+              type="button"
+            >
+              {status === "idle" ? <MicIcon /> : <SignalMeter level={recorder.level} state={METER[status]} />}
+              {status === "recording" ? <span className="fui-voice-text">{clock(recorder.elapsedMs)}</span> : null}
+              {status === "transcribing" ? <span className="fui-voice-text">{labels.transcribing}</span> : null}
+            </button>
+          }
+        />
+        <TooltipContent>{status === "error" ? wrong : status === "recording" ? `${labels.stopHint} · ${left}` : name}</TooltipContent>
+      </Tooltip>
+      {status === "error" ? (
+        <span aria-hidden="true" className="fui-voice-said">
+          {wrong}
+        </span>
+      ) : null}
+      <span className="fui-sr-only" role="status">
+        {status === "error" ? wrong : null}
+      </span>
+    </span>
   );
 }

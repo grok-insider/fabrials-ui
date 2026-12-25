@@ -1,22 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type ReactNode, type Ref } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode, type Ref } from "react";
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { canonicalSize } from "./canonical-size";
+import { canonicalSize, type SizeWord } from "./canonical-size";
+import { FieldContext, useFieldControl } from "./field-context";
 import { useLabels } from "./labels";
-import { assignRef, classes, type StyledProps } from "./shared";
+import { assignRef, classes, isInvalid, type StyledProps } from "./shared";
 import { toggleVariants, type ToggleSize, type ToggleVariant } from "./variants";
 
 export { toggleVariants, type ToggleSize, type ToggleVariant } from "./variants";
 
+/** Inside a `ToggleGroup` a `Toggle` is one of its keys: the track and the size are the group's. */
+const InGroup = createContext(false);
+
 /**
- * Keeps one indicator under the pressed item of a single-choice group and lets it slide when the choice changes (0.10). It
- * sets `--fui-toggle-x/r/y/w/h` on the group (the item's left, right, top, width and height inside it); with two or more
- * pressed items (a multiple group) there is no indicator and each pressed item paints its own fill, as before. The first
- * placement does not animate; after it, `data-direction` (left or right) says which way the last move went, so the leading
- * edge can go first (0.11).
+ * Keeps one plate under the pressed item of a single-choice group. It sets `--fui-toggle-x/r/y/h` on the group (the item's
+ * left, right, top and height inside it); with two or more pressed items (a multiple group) there is no plate and each pressed
+ * item paints its own fill. A choice made with a pointer slides, and `data-direction` (left or right) says which way, so the
+ * leading edge can go first. What was there first, what a key chose and a choice measured again are there at once.
  */
 function useSlidingIndicator(ref?: Ref<HTMLDivElement>) {
   const node = useRef<HTMLDivElement | null>(null);
@@ -30,7 +33,6 @@ function useSlidingIndicator(ref?: Ref<HTMLDivElement>) {
   useEffect(() => {
     const group = node.current;
     if (!group) return;
-    let frame = 0;
     let last: { item: HTMLElement; left: number } | undefined;
     const place = () => {
       const pressed = group.querySelectorAll<HTMLElement>(":scope > [data-pressed]");
@@ -40,27 +42,15 @@ function useSlidingIndicator(ref?: Ref<HTMLDivElement>) {
         return;
       }
       const item = pressed[0]!;
-      const left = item.offsetLeft;
-      // A new choice sets the direction; the same choice measured again (fonts, a resize) does not.
-      if (last && last.item !== item) group.dataset.direction = left > last.left ? "right" : "left";
+      // Every number is read before the first is written, so placing the plate costs one layout.
+      const { offsetLeft: left, offsetTop: top, offsetWidth: width, offsetHeight: height } = item;
+      const right = group.clientWidth - left - width;
+      // The same choice measured again (fonts, a resize) is not a move, and what a key does is there at once.
+      if (last && last.item !== item && !item.matches(":focus-visible")) group.dataset.direction = left > last.left ? "right" : "left";
+      else delete group.dataset.direction;
       last = { item, left };
-      group.style.setProperty("--fui-toggle-x", `${left}px`);
-      group.style.setProperty("--fui-toggle-r", `${group.clientWidth - left - item.offsetWidth}px`);
-      group.style.setProperty("--fui-toggle-y", `${item.offsetTop}px`);
-      group.style.setProperty("--fui-toggle-w", `${item.offsetWidth}px`);
-      group.style.setProperty("--fui-toggle-h", `${item.offsetHeight}px`);
-      // Ready a frame after the first placement. Checked against "ready", not set once: an effect that runs twice (React's
-      // strict mode) cancels the first frame, and the indicator would otherwise never slide.
-      if (group.dataset.indicator !== "ready") {
-        group.dataset.indicator = "";
-        const ready = () => {
-          group.dataset.indicator = "ready";
-        };
-        if (typeof requestAnimationFrame === "function") {
-          cancelAnimationFrame(frame);
-          frame = requestAnimationFrame(ready);
-        } else ready();
-      }
+      for (const [name, value] of Object.entries({ x: left, r: right, y: top, h: height })) group.style.setProperty(`--fui-toggle-${name}`, `${value}px`);
+      group.dataset.indicator = "";
     };
     place();
     const mutations = new MutationObserver(place);
@@ -69,7 +59,6 @@ function useSlidingIndicator(ref?: Ref<HTMLDivElement>) {
     const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
     sizes?.observe(group);
     return () => {
-      if (frame) cancelAnimationFrame(frame);
       mutations.disconnect();
       sizes?.disconnect();
     };
@@ -83,19 +72,24 @@ export function ToggleGroup({
   ref,
   ...props
 }: StyledProps<BaseToggleGroup.Props> & {
-  /** `sm` 26 px, `default` 34 px, `lg` 44 px painted on every pointer (the large control height); `sm` and `default` are 44 px on touch and narrow screens. `md` is `default`. */
-  size?: "default" | "md" | "sm" | "lg";
+  /** The height of the whole group: `sm` 32 px, `default` 40, `lg` 44. */
+  size?: SizeWord;
   ref?: Ref<HTMLDivElement>;
 }) {
   const setNode = useSlidingIndicator(ref);
+  // A group has no `aria-invalid`: its edge says it, and the words that describe it.
+  const { "aria-invalid": wrong, ...control } = useFieldControl(props, { byId: true, takes: ["id", "aria-describedby", "aria-invalid", "disabled"] });
   return (
-    <BaseToggleGroup
-      data-slot="toggle-group"
-      data-size={canonicalSize(size, "default")}
-      className={classes("fui-toggle-group", className)}
-      ref={setNode}
-      {...props}
-    />
+    <InGroup value>
+      <BaseToggleGroup
+        data-slot="toggle-group"
+        data-size={canonicalSize(size, "default")}
+        data-invalid={isInvalid(wrong) ? "" : undefined}
+        className={classes("fui-toggle-group", className)}
+        ref={setNode}
+        {...control}
+      />
+    </InGroup>
   );
 }
 
@@ -115,23 +109,24 @@ export function ToggleGroupItem({
 export type ToggleProps = StyledProps<BaseToggle.Props> & {
   /** `default` sits on the page as a control; `outline` draws only its hairline; `plain` has no look of its own. */
   variant?: ToggleVariant;
-  /** `sm` 26 px, `default` 34 px, `lg` 44 px on every pointer. */
+  /** `sm` 32 px, `default` 40, `lg` 44. */
   size?: ToggleSize;
 };
 
 /**
- * One key that stays on, on its own: the look of a `ToggleGroupItem` for a screen that has only one mode to switch. Its
- * state is `pressed` (or `defaultPressed` when the host does not hold it) and a screen reader hears "pressed"; inside a
- * `ToggleGroup` use `ToggleGroupItem`, which takes its value from the group. `variant="plain"` keeps none of the look, for
- * a key that is a mode inside something else (the composer's pills are one).
+ * One key that stays on, for a screen that has only one mode to switch. Its state is `pressed` (or `defaultPressed` when
+ * the host does not hold it) and a screen reader hears "pressed". Inside a `ToggleGroup` it is one of the group's keys, the
+ * same as a `ToggleGroupItem`. `variant="plain"` keeps none of the look, for a key that is a mode inside something else (the
+ * composer's pills are one).
  */
 export function Toggle({ className, variant = "default", size = "default", ...props }: ToggleProps) {
-  return <BaseToggle data-slot="toggle" className={toggleVariants({ variant, size, className })} {...props} />;
+  const grouped = useContext(InGroup) && variant !== "plain";
+  return <BaseToggle data-slot="toggle" className={grouped ? classes("fui-toggle", className) : toggleVariants({ variant, size, className })} {...props} />;
 }
 
 export type ThemePreference = "system" | "light" | "dark";
 
-const THEME_LABELS: Record<ThemePreference, ReactNode> = { system: "System", light: "Light", dark: "Dark" };
+const THEME_LABELS: Record<ThemePreference, ReactNode> & { label: string } = { label: "Theme", system: "System", light: "Light", dark: "Dark" };
 
 const themeOptions: Array<{ value: ThemePreference; icon: typeof Sun }> = [
   { value: "system", icon: Monitor },
@@ -147,7 +142,7 @@ export function ThemeSwitcher({
   onValueChange,
   labels: ownLabels,
   showLabels = false,
-  label = "Theme",
+  label,
   size = "sm",
   className,
 }: {
@@ -155,15 +150,17 @@ export function ThemeSwitcher({
   onValueChange: (value: ThemePreference) => void;
   labels?: Record<ThemePreference, ReactNode>;
   showLabels?: boolean;
+  /** What it chooses, for a screen reader: "Theme", or the label of the `Field` around it. */
   label?: string;
-  /** As `ToggleGroup`; `lg` paints 44 px on every pointer, for a row of primary 44 px targets. `md` is `default`. */
-  size?: "default" | "md" | "sm" | "lg";
+  /** The height of the whole group: `sm` 32 px (the default), `default` 40, `lg` 44. */
+  size?: SizeWord;
   className?: string;
 }) {
   const labels = useLabels("themeSwitcher", THEME_LABELS, ownLabels);
+  const named = useContext(FieldContext)?.labelledBy;
   return (
     <ToggleGroup
-      aria-label={label}
+      aria-label={label ?? (named ? undefined : labels.label)}
       size={size}
       value={[value]}
       onValueChange={(next) => {

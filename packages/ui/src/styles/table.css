@@ -1,12 +1,11 @@
 /* Table, DescriptionList and Timeline. */
 @layer components {
   .fui-table-scroll {
-    /* Positioned so visually hidden text in a cell (a caption, an "Actions" header) stays inside the scroll region instead of
-       widening the page on a phone (Palanaeum, 0.9). */
+    /* Positioned so that hidden text in a cell (a caption, an "Actions" head) stays inside the region instead of widening the
+       page on a phone. */
     position: relative;
     max-width: 100%;
     overflow-x: auto;
-    border: 0;
     border-radius: var(--fui-radius-plate);
     background: var(--card);
   }
@@ -17,75 +16,71 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    text-align: start;
     font-size: var(--fui-text-sm);
-    background: var(--card);
   }
   .fui-table caption {
-    padding: var(--fui-space-3) var(--fui-space-4);
+    padding-block: var(--fui-space-3);
     color: var(--muted-foreground);
     font-size: var(--fui-text-control);
     text-align: start;
-    caption-side: top;
   }
-  .fui-table th,
-  .fui-table td {
+  /* A cell is a cell whether it is a `td` or the name of its row, a `th` in the body. */
+  .fui-table :is(th, td) {
     padding: var(--fui-row-padding) var(--fui-space-4);
-    border-bottom: 1px solid var(--fui-separator);
+    border-block-end: 1px solid var(--fui-separator);
+    font-weight: var(--fui-weight-regular);
     text-align: start;
     vertical-align: middle;
   }
-  /* The head is a band inside the plate, not a row under a line. */
-  .fui-table th {
-    padding-block: var(--fui-space-2);
-    border-bottom-color: var(--border);
+  .fui-table > :last-child > tr:last-child > * {
+    border-block-end: 0;
+  }
+  /* The first column starts, and the last one ends, on the line of the text in the plates above. */
+  .fui-table :is(caption, tr > :first-child) {
+    padding-inline-start: var(--fui-space-5);
+  }
+  .fui-table :is(caption, tr > :last-child) {
+    padding-inline-end: var(--fui-space-5);
+  }
+  .fui-table :is(th, td)[data-numeric] {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .fui-table :is(thead, tfoot) :is(th, td) {
     background: var(--fui-surface-inset);
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-table thead th {
+    padding-block: var(--fui-space-2);
     color: var(--muted-foreground);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
-    font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-label);
     letter-spacing: var(--fui-tracking-label);
     white-space: nowrap;
-  }
-  /* A header cell in the body (a row's name) reads as a cell. */
-  .fui-table tbody th {
-    border-bottom-color: var(--fui-separator);
-    background: transparent;
   }
   .fui-table-scroll[data-sticky-header] thead th {
     position: sticky;
     top: 0;
     z-index: 1;
   }
-  .fui-table :is(th, td)[data-numeric] {
-    text-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-  .fui-table tbody tr:last-child td {
-    border-bottom: 0;
-  }
-  .fui-table tfoot td {
-    border-top: 1px solid var(--border);
-    border-bottom: 0;
-    background: var(--fui-surface-inset);
-    font-weight: var(--fui-weight-medium);
-  }
-  .fui-table tr[data-selected] :is(td, th) {
-    background: color-mix(in oklab, var(--brand) var(--fui-tint-strength), var(--card));
+  .fui-table tr[data-selected] > * {
+    background: var(--brand-soft);
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-table tbody tr:not([data-selected]):hover :is(td, th) {
+    .fui-table tbody tr:not([data-selected]):hover > * {
       background: var(--fui-surface-hover);
     }
-  }
-  /* Tables: whisper-quiet single-axis rule under inset header band. */
-  .fui-table thead th {
-    border-block-end: 1px solid var(--fui-separator);
   }
   @media (forced-colors: active) {
     .fui-table-scroll {
       border: 1px solid CanvasText;
+    }
+    /* The tint is gone: a chosen row is the bar at its start. */
+    .fui-table tr[data-selected] > :first-child {
+      border-inline-start: 3px solid Highlight;
+      padding-inline-start: calc(var(--fui-space-5) - 3px);
     }
   }
   .fui-timeline {
@@ -94,14 +89,24 @@
     padding: 0;
     list-style: none;
   }
+  .fui-card-content > .fui-timeline {
+    margin: calc(-1 * var(--fui-space-2-5)) calc(-1 * var(--fui-space-2));
+  }
+  /* One event: its marker in a column of 16 px, on the line of the title. --fui-timeline-gap is where the rail stops, above and
+     below the middle of the marker: it runs up to a mark, and leaves an icon or a face some air. */
   .fui-timeline-item {
+    --fui-timeline-color: var(--muted-foreground);
+    --fui-timeline-gap: 0.1875rem;
+    --fui-timeline-middle: calc(var(--fui-space-2-5) + var(--fui-leading-sm) / 2);
     position: relative;
     display: grid;
-    grid-template-columns: 1.75rem minmax(0, 1fr);
+    grid-template-columns: 1rem minmax(0, 1fr);
     gap: var(--fui-space-3);
     padding: var(--fui-space-2-5) var(--fui-space-2);
-    border-radius: var(--fui-radius-md);
-    --fui-timeline-color: var(--muted-foreground);
+    border-radius: var(--fui-radius-sm);
+  }
+  .fui-timeline-item[data-icon] {
+    --fui-timeline-gap: 0.75rem;
   }
   .fui-timeline-item[data-tone="info"] {
     --fui-timeline-color: var(--fui-info-ink);
@@ -115,46 +120,41 @@
   .fui-timeline-item[data-tone="danger"] {
     --fui-timeline-color: var(--fui-danger-ink);
   }
-  .fui-timeline-item:not(:last-child)::before {
+  /* The rail: each event draws its two halves, so it joins the next one at any height and has no loose end. */
+  .fui-timeline-item:not(:first-child)::before,
+  .fui-timeline-item:not(:last-child)::after {
     content: "";
     position: absolute;
-    top: calc(var(--fui-space-2-5) + 1.75rem + 2px);
-    bottom: calc(-1 * var(--fui-space-2-5) + 2px);
-    inset-inline-start: calc(var(--fui-space-2) + 0.875rem - 0.5px);
-    width: 1px;
-    background: var(--border);
+    inset-block: 0 calc(100% - var(--fui-timeline-middle) + var(--fui-timeline-gap));
+    inset-inline-start: calc(var(--fui-space-2) + 0.5rem - 0.5px);
+    border-inline-start: 1px solid var(--border);
+  }
+  .fui-timeline-item:not(:last-child)::after {
+    inset-block: calc(var(--fui-timeline-middle) + var(--fui-timeline-gap)) 0;
   }
   .fui-timeline-marker {
+    --fui-status-color: var(--fui-timeline-color);
     display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    overflow: hidden;
-    border-radius: var(--fui-radius-xs);
-    background: color-mix(in oklab, var(--fui-timeline-color) 14%, var(--card));
+    place-content: center;
+    height: var(--fui-leading-sm);
     color: var(--fui-timeline-color);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fui-timeline-color) 30%, transparent);
   }
   .fui-timeline-marker > svg {
-    width: 0.875rem;
-    height: 0.875rem;
+    width: 1rem;
+    height: 1rem;
   }
   .fui-timeline-marker > img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .fui-timeline-dot {
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
     border-radius: var(--fui-radius-full);
-    background: currentColor;
+    object-fit: cover;
   }
   .fui-timeline-body {
     display: grid;
     gap: var(--fui-space-1);
     min-width: 0;
-    padding-top: 0.25rem;
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
   }
   .fui-timeline-header {
     display: flex;
@@ -162,12 +162,10 @@
     align-items: baseline;
     gap: var(--fui-space-1) var(--fui-space-2);
     min-width: 0;
-    font-size: var(--fui-text-sm);
   }
   .fui-timeline-title {
     min-width: 0;
     font-weight: var(--fui-weight-medium);
-    min-inline-size: 0;
     overflow-wrap: anywhere;
   }
   .fui-timeline-time {
@@ -175,48 +173,39 @@
     font-size: var(--fui-text-xs);
     white-space: nowrap;
   }
+  /* As tall as the line it ends, so that a key of any size keeps the title beside its mark. */
   .fui-timeline-actions {
-    display: inline-flex;
+    display: flex;
+    align-items: center;
     gap: var(--fui-space-1);
+    height: var(--fui-leading-sm);
     margin-inline-start: auto;
   }
   .fui-timeline-content {
     min-width: 0;
     color: var(--muted-foreground);
-    font-size: var(--fui-text-sm);
     overflow-wrap: anywhere;
   }
-  .fui-timeline-item[data-fresh] {
-    background: color-mix(in oklab, var(--brand) 7%, transparent);
-  }
+  /* A new event arrives like anything else and keeps a tint for a moment. Both end, so it is then an event like the others,
+     which under reduced motion it is from the start. */
   @media (prefers-reduced-motion: no-preference) {
     .fui-timeline-item[data-fresh] {
-      animation: fui-timeline-fresh 2.4s var(--fui-ease) both;
+      animation:
+        fui-rise var(--fui-duration-slow) var(--fui-ease-out),
+        fui-timeline-fresh 2.4s var(--fui-ease);
     }
   }
-  @media (forced-colors: active) {
-    .fui-timeline-dot {
-      forced-color-adjust: none;
-      outline: 1px solid CanvasText;
-      outline-offset: -1px;
-      /* The dot paints with currentColor, and the marker around it has its color forced; the dot's own is its tone. */
-      color: var(--fui-timeline-color);
-    }
-    .fui-timeline-marker {
-      outline: 1px solid CanvasText;
-      outline-offset: -1px;
-    }
-  }
+  /* The terms are one column. A long one takes two fifths of the list at most and wraps there, so that a term from data leaves
+     its details a column. */
   .fui-description-list {
     display: grid;
-    grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
     margin: 0;
   }
   .fui-description-list[data-layout="stacked"] {
     grid-template-columns: minmax(0, 1fr);
   }
   .fui-description-list[data-layout="stacked"] .fui-description-item {
-    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-0-5);
   }
   /* layout="auto" follows the list's own width. The list is the container and the items are what it lays out, so the term
@@ -225,9 +214,8 @@
     display: block;
     container: fui-description-list / inline-size;
   }
-  /* The column gap is stated here, where it applies whatever the query says: with one column it has nothing to separate, and from
-     30rem it is the space between the term and its details. A host reported (Firefox) that a column-gap declared only inside the
-     query stayed at the 2 px row gap; the query now changes the tracks and nothing else. */
+  /* The column gap is said here, though it separates nothing until there are two columns: said only inside the query, Firefox has
+     kept the gap of the rows. */
   .fui-description-list[data-layout="auto"] .fui-description-item {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-0-5) var(--fui-space-4);
@@ -237,29 +225,27 @@
       grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr);
     }
   }
-  /* A long term takes two fifths of the list at most and wraps there; the details keep the rest. Before, the term's
-     column grew with the term, and a term from data left its details a column one letter wide. */
-  .fui-description-list:not([data-layout]),
-  .fui-description-list[data-layout="grid"] {
-    grid-template-columns: fit-content(40%) minmax(0, 1fr);
-  }
-  :is(.fui-description-list:not([data-layout]), .fui-description-list[data-layout="grid"]) .fui-description-term {
-    /* The 8rem a term always had, less the half of the gap between the columns that an item's own gap takes from its cell. */
-    min-inline-size: calc(8rem - var(--fui-space-3));
-    overflow-wrap: anywhere;
-  }
   .fui-description-item {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
+    align-items: baseline;
     column-gap: var(--fui-space-6);
     padding: var(--fui-space-2-5) 0;
     border-top: 1px solid var(--fui-separator);
   }
+  /* The list starts and ends with its words: the space round it is the parent's. */
   .fui-description-item:first-child {
     border-top: 0;
+    padding-top: 0;
   }
+  .fui-description-item:last-child {
+    padding-bottom: 0;
+  }
+  /* 8rem at least, less the half of the gap between the columns that the gap of an item takes from its cell. */
   .fui-description-term {
+    min-inline-size: calc(8rem - var(--fui-space-3));
+    overflow-wrap: anywhere;
     color: var(--muted-foreground);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
@@ -272,17 +258,9 @@
     overflow-wrap: anywhere;
   }
   @keyframes fui-timeline-fresh {
-    0% {
-      background: color-mix(in oklab, var(--brand) 18%, transparent);
-      transform: translateY(-4px);
-      opacity: 0;
-    }
-    15% {
-      opacity: 1;
-      transform: none;
-    }
-    100% {
-      background: transparent;
+    from,
+    50% {
+      background: color-mix(in oklab, var(--brand) 14%, transparent);
     }
   }
 }

@@ -1,19 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Switch } from "@fabrials/ui";
-import { Label } from "@fabrials/ui";
 import { Showcase } from "../showcase";
 import { switchExamples } from "../../apps/site/components/examples/forms";
 
 const description =
-  "A setting that applies at once: a sunken track that fills with Stormlight, and a thumb that springs across.";
+  "A setting that applies at once: an outline when it is off, filled with Stormlight when it is on. With a label the switch and its words are one target.";
 
 const meta = {
   title: "Components/Switch",
   component: Switch,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { defaultChecked: true, disabled: false },
-  argTypes: {},
+  args: { label: "Quota resets", description: "A desktop notice when a quota resets.", labelPosition: "end", defaultChecked: true, disabled: false },
+  argTypes: { label: { control: "text" }, description: { control: "text" }, labelPosition: { control: "inline-radio", options: ["start", "end"] } },
 } satisfies Meta<typeof Switch>;
 
 export default meta;
@@ -27,8 +26,8 @@ export const Overview: Story = {
 export const Playground: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
-    <Label className="fui-choice">
-      <Switch {...args} /> Quota resets
-    </Label>
+    <div style={{ maxWidth: "26rem" }}>
+      <Switch {...args} />
+    </div>
   ),
 };

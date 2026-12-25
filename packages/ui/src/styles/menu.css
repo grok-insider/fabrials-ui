@@ -1,22 +1,5 @@
 /* Menu and ContextMenu, whose plate and rows the lists of Select, Combobox and MultiSelect wear, Command and its launcher. */
 @layer components {
-  .fui-menu.fui-multi-select-popup {
-    display: grid;
-    min-width: max(10rem, var(--anchor-width, 0px));
-    padding: 0;
-    overflow: hidden;
-  }
-  .fui-menu-item.fui-multi-select-item {
-    gap: var(--fui-space-2-5);
-    padding-inline-end: var(--fui-space-3);
-    cursor: pointer;
-  }
-  /* A row's icons are muted 16 px glyphs; the tick is the checkbox's own 12 px mark in the key's ink. */
-  .fui-menu-item .fui-checkbox.fui-multi-select-box svg {
-    width: 0.75rem;
-    height: 0.75rem;
-    color: var(--brand-foreground);
-  }
   .fui-menu {
     min-width: max(11rem, var(--anchor-width, 0px));
     max-width: min(24rem, calc(100vw - 2rem));

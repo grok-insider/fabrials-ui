@@ -24,7 +24,6 @@ import {
   Swatch,
   Textarea,
   Toggle,
-  useField,
 } from "@fabrials/ui";
 import { GenerationFrame } from "@fabrials/ai-ui";
 import { Block, Frame, Page } from "./story-frame";
@@ -90,21 +89,6 @@ function ToggleableLegend() {
         pattern="dither"
       />
     </ChartLegend>
-  );
-}
-
-/** The parts of a field, wired through the field's own ids. */
-function PartsEmail() {
-  const field = useField();
-  return (
-    <>
-      <FieldLabel required>Work email</FieldLabel>
-      <FieldContent>
-        <Input aria-describedby={field.describedBy} aria-invalid={field.invalid || undefined} defaultValue="ops@example.org" id={field.id} />
-        <FieldDescription>We only write when a deployment fails.</FieldDescription>
-      </FieldContent>
-      <FieldError>That address is not reachable.</FieldError>
-    </>
   );
 }
 
@@ -181,7 +165,7 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block title="A field's parts, and the render prop beside them" description="The same plate, label, description and error: one drawn by a function child, one assembled from parts.">
+      <Block title="A field's parts, and the render prop beside them" description="The same label, description and error: one drawn by a function child, one assembled from parts that find each other.">
         <Frame width={520}>
           <div style={stack}>
             <Field error="That address is not reachable." label="Work email" required>
@@ -191,8 +175,13 @@ function Bench() {
               {(props) => <Input {...props} defaultValue="key_2f9c" />}
             </Field>
             <div data-testid="parts-email">
-              <Field id="parts-field">
-                <PartsEmail />
+              <Field id="parts-field" required>
+                <FieldLabel>Work email</FieldLabel>
+                <FieldContent>
+                  <Input defaultValue="ops@example.org" />
+                  <FieldDescription>We only write when a deployment fails.</FieldDescription>
+                </FieldContent>
+                <FieldError>That address is not reachable.</FieldError>
               </Field>
             </div>
             <FieldSeparator>or</FieldSeparator>

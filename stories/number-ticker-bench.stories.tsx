@@ -4,23 +4,26 @@ import { Button, NumberTicker, Stat } from "@fabrials/ui";
 import { Block, Frame, Page } from "./story-frame";
 
 // Every way a number rolls, in fixed values, for the visual suite: the pictures are taken under reduced motion, so each one
-// shows the value at rest. The block marked `ticker-live` is the one the behaviour test drives.
+// shows the value at rest. The behaviour tests drive the two numbers that change, one in each direction.
 const row = { display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "var(--fui-space-6)" } as const;
 const figure = { fontFamily: "var(--fui-font-display)", fontSize: "2rem", fontWeight: 600, lineHeight: 1.1, margin: 0 } as const;
 
-function Changing() {
+function Changing({ id }: { id: string }) {
   const [value, setValue] = useState(48_210);
   return (
-    <div id="ticker-live" style={{ display: "grid", gap: "var(--fui-space-3)", justifyItems: "start" }}>
+    <div id={id} style={{ display: "grid", gap: "var(--fui-space-3)", justifyItems: "start" }}>
       <span style={figure}>
-        <NumberTicker locale="en" startOnView={false} value={value} />
+        <NumberTicker locale="en" value={value} />
       </span>
-      <div style={{ display: "flex", gap: "var(--fui-space-2)" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-2)" }}>
         <Button onClick={() => setValue(12_840)} size="sm" variant="outline">
           Set 12,840
         </Button>
         <Button onClick={() => setValue(48_210)} size="sm" variant="outline">
           Set 48,210
+        </Button>
+        <Button onClick={() => setValue(48_910)} size="sm" variant="outline">
+          Set 48,910
         </Button>
         <Button onClick={() => setValue(960)} size="sm" variant="ghost">
           Set 960
@@ -37,10 +40,10 @@ function Bench() {
         <Frame width={480}>
           <div style={row}>
             <p id="ticker-plain" style={figure}>
-              <NumberTicker startOnView={false} value={12480} />
+              <NumberTicker value={12480} />
             </p>
             <p id="ticker-grouped" style={figure}>
-              <NumberTicker locale="en" startOnView={false} value={12480} />
+              <NumberTicker locale="en" value={12480} />
             </p>
           </div>
         </Frame>
@@ -49,16 +52,16 @@ function Bench() {
         <Frame width={480}>
           <div style={row}>
             <p id="ticker-decimals" style={figure}>
-              <NumberTicker format={(value) => value.toFixed(2)} startOnView={false} value={12.5} />
+              <NumberTicker format={(value) => value.toFixed(2)} value={12.5} />
             </p>
             <p id="ticker-pad" style={figure}>
-              <NumberTicker pad={4} startOnView={false} value={42} />
+              <NumberTicker pad={4} value={42} />
             </p>
             <p id="ticker-affixes" style={figure}>
-              <NumberTicker prefix="$" startOnView={false} suffix=" kg" value={7} />
+              <NumberTicker prefix="$" suffix=" kg" value={7} />
             </p>
             <p id="ticker-negative" style={figure}>
-              <NumberTicker startOnView={false} value={-3} />
+              <NumberTicker value={-3} />
             </p>
           </div>
         </Frame>
@@ -66,18 +69,18 @@ function Bench() {
       <Block title="A large number" description="Grouped for a reader of English, six digits wider than the frame's own scale.">
         <Frame width={480}>
           <p id="ticker-large" style={{ ...figure, fontSize: "2.5rem" }}>
-            <NumberTicker locale="en" startOnView={false} value={1_284_050} />
+            <NumberTicker locale="en" value={1_284_050} />
           </p>
         </Frame>
       </Block>
       <Block title="Its own digits" description="Arabic for Egypt writes Arabic-Indic digits and its own separator; those digits are not the rolling ones.">
         <Frame width={480}>
           <p id="ticker-arabic" lang="ar" style={{ ...figure, fontSize: "2.5rem" }}>
-            <NumberTicker locale="ar-EG" startOnView={false} value={12480} />
+            <NumberTicker locale="ar-EG" value={12480} />
           </p>
         </Frame>
       </Block>
-      <Block title="Inside a figure" description="A total that counts up once it is seen, with its label, its change and a hint.">
+      <Block title="Inside a figure" description="A total with its label, its change and a hint.">
         <Frame width={420}>
           <div id="ticker-stat">
             <Stat
@@ -85,21 +88,32 @@ function Bench() {
               hint="vs last 7 days"
               label="Requests this week"
               trend="up"
-              value={<NumberTicker locale="en" startOnView={false} value={12840} />}
+              value={<NumberTicker locale="en" value={12840} />}
             />
           </div>
         </Frame>
       </Block>
-      <Block title="One that changes" description="A new value rolls from wherever the digits are, and leaving it half way starts the next roll from there.">
+      <Block title="One that changes" description="Only the digits that changed turn, from wherever they are: leaving a roll half way starts the next one there.">
         <Frame width={420}>
-          <Changing />
+          <Changing id="ticker-live" />
         </Frame>
       </Block>
-      <Block title="Right to left" description="The same number in a right-to-left frame, with the digits of Arabic for Egypt.">
-        <Frame dir="rtl" width={358}>
-          <p id="ticker-rtl" lang="ar" style={{ ...figure, margin: 0 }}>
-            <NumberTicker locale="ar-EG" startOnView={false} value={48210} />
-          </p>
+      <Block title="Right to left" description="A number reads the same on a right-to-left page, with its sign and its unit on their sides, and with the digits of Arabic for Egypt.">
+        <Frame dir="rtl" width={420}>
+          <div style={{ display: "grid", gap: "var(--fui-space-4)" }}>
+            <Changing id="ticker-live-rtl" />
+            <div style={row}>
+              <p id="ticker-rtl-affixes" style={figure}>
+                <NumberTicker prefix="$" suffix=" kg" value={7} />
+              </p>
+              <p id="ticker-rtl-negative" style={figure}>
+                <NumberTicker value={-3} />
+              </p>
+              <p id="ticker-rtl" lang="ar" style={figure}>
+                <NumberTicker locale="ar-EG" value={48210} />
+              </p>
+            </div>
+          </div>
         </Frame>
       </Block>
     </Page>

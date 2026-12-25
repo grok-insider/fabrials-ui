@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Button, ClipButton, ClipError, ClipNote, RecorderPanel, RecorderPanelView, SpeedToggle, Textarea, useClipPlayer, useRecorder, type ClipLoader } from "@fabrials/ui";
+import { useState } from "react";
+import { Button, ClipButton, ClipError, ClipNote, RecorderPanel, SpeedToggle, Textarea, useClipPlayer, useRecorder, type ClipLoader } from "@fabrials/ui";
+import { stillRecorder } from "./still-recorder";
 import type { ExampleSet } from "./types";
 
 // Synthetic sound: tones built in the page, so nothing is a person's voice, nothing comes from the network and no
@@ -32,33 +33,6 @@ function toneWav(frequency = 440, seconds = 1, sampleRate = 8000): Blob {
     view.setInt16(44 + at * 2, Math.round(Math.sin((2 * Math.PI * frequency * at) / sampleRate) * 0.2 * envelope * 32767), true);
   }
   return new Blob([buffer], { type: "audio/wav" });
-}
-
-/** The same tone as a data URI: a source that needs no object URL, for a state shown at first paint. */
-function toneDataUri(frequency = 440, seconds = 1, sampleRate = 4000): string {
-  const count = Math.round(seconds * sampleRate);
-  const bytes = new Uint8Array(44 + count);
-  const view = new DataView(bytes.buffer);
-  const write = (offset: number, text: string) => {
-    for (let at = 0; at < text.length; at += 1) bytes[offset + at] = text.charCodeAt(at);
-  };
-  write(0, "RIFF");
-  view.setUint32(4, 36 + count, true);
-  write(8, "WAVE");
-  write(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate, true);
-  view.setUint16(32, 1, true);
-  view.setUint16(34, 8, true);
-  write(36, "data");
-  view.setUint32(40, count, true);
-  for (let at = 0; at < count; at += 1) bytes[44 + at] = 128 + Math.round(Math.sin((2 * Math.PI * frequency * at) / sampleRate) * 24);
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return `data:audio/wav;base64,${btoa(binary)}`;
 }
 
 /** A stream that stands in for the microphone: an oscillator, which makes no sound on the speakers. */
@@ -214,59 +188,71 @@ export function Words({
   ],
 };
 
+const typeInstead = <Button variant="link">Type instead</Button>;
+
 // The stream is an oscillator, so the page records a tone and never asks for a microphone.
 function SpokenAnswer() {
   const recorder = useRecorder({ getStream: fakeMicrophone, maxDurationMs: 20_000 });
   const [pending, setPending] = useState(false);
-  const [heard, setHeard] = useState<string | null>(null);
+  const [sent, setSent] = useState<Blob | null>(null);
   const [typing, setTyping] = useState(false);
   if (typing)
     return (
-      <div style={{ display: "grid", gap: "var(--fui-space-2)", inlineSize: "100%", maxInlineSize: "26rem", justifyItems: "start" }}>
+      <div style={{ display: "grid", gap: "var(--fui-space-2)", inlineSize: "100%", maxInlineSize: "28rem", justifyItems: "start" }}>
         <Textarea aria-label="Your answer" placeholder="Type your answer" rows={3} />
-        <Button onClick={() => setTyping(false)} variant="ghost">
+        <Button onClick={() => setTyping(false)} variant="link">
           Use the microphone
         </Button>
       </div>
     );
+  const done = sent !== null && sent === recorder.blob;
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-3)", inlineSize: "100%", maxInlineSize: "26rem" }}>
+    <div style={{ display: "grid", gap: "var(--fui-space-3)", inlineSize: "100%", maxInlineSize: "28rem" }}>
       <RecorderPanel
-        action={heard ? null : undefined}
+        action={done ? null : undefined}
         fallback={
           <Button
             onClick={() => {
               recorder.reset();
               setTyping(true);
             }}
-            variant="ghost"
+            variant="link"
           >
             Type instead
           </Button>
         }
-        onAgain={() => setHeard(null)}
         onSubmit={(blob) => {
           setPending(true);
           setTimeout(() => {
             setPending(false);
-            setHeard(`A take of ${Math.max(1, Math.round(blob.size / 1024))} KB reached the host.`);
-          }, 1200);
+            setSent(blob);
+          }, 1800);
         }}
         pending={pending}
         recorder={recorder}
         submitLabel="Transcribe"
       />
-      {heard ? <p style={{ margin: 0, fontSize: "var(--fui-text-sm)" }}>{heard}</p> : null}
+      {done ? <p style={{ margin: 0, fontSize: "var(--fui-text-sm)" }}>{`A take of ${Math.max(1, Math.round(sent.size / 1024))} KB reached the host.`}</p> : null}
+    </div>
+  );
+}
+
+function StillPanels({ statuses }: { statuses: readonly Parameters<typeof stillRecorder>[0][] }) {
+  const [recorders] = useState(() => statuses.map((status) => stillRecorder(status)));
+  return (
+    <div style={{ display: "grid", gap: "var(--fui-space-4)", inlineSize: "100%", maxInlineSize: "28rem" }}>
+      {recorders.map((recorder) => (
+        <RecorderPanel aria-label={`Recorder, ${recorder.status}`} fallback={typeInstead} key={recorder.status} recorder={recorder} />
+      ))}
     </div>
   );
 }
 
 function SlowTake() {
-  const [take, setTake] = useState<string | null>(null);
-  useEffect(() => setTake(toneDataUri(330, 1)), []);
+  const [recorder] = useState(() => stillRecorder("recorded"));
   return (
-    <div style={{ inlineSize: "100%", maxInlineSize: "26rem" }}>
-      <RecorderPanelView durationMs={7_400} onSubmit={() => {}} pending slow status="recorded" submitLabel="Transcribe" takeUrl={take} />
+    <div style={{ inlineSize: "100%", maxInlineSize: "28rem" }}>
+      <RecorderPanel onSubmit={() => {}} pending recorder={recorder} slowAfterMs={2_000} submitLabel="Transcribe" />
     </div>
   );
 }
@@ -280,24 +266,23 @@ export function SpokenAnswer({
   transcribe,
   typeInstead,
 }: {
-  transcribe: (blob: Blob) => Promise<string>;
+  transcribe: (audio: Blob) => Promise<void>;
   typeInstead: () => void;
 }) {
   const recorder = useRecorder({ maxDurationMs: 40_000 });
   const [pending, setPending] = useState(false);
-  const [text, setText] = useState("");
   return (
     <RecorderPanel
       recorder={recorder}
       submitLabel="Transcribe"
       pending={pending}
-      onSubmit={async (blob) => {
+      onSubmit={async (audio) => {
         setPending(true);
-        setText(await transcribe(blob));
+        await transcribe(audio);
         setPending(false);
       }}
       fallback={
-        <Button variant="ghost" onClick={typeInstead}>
+        <Button variant="link" onClick={typeInstead}>
           Type instead
         </Button>
       }
@@ -309,24 +294,28 @@ export function SpokenAnswer({
       id: "failures",
       title: "When the microphone gives nothing",
       description:
-        "Blocked, missing, held by another app or not there at all: each status has its own sentence and a key to try again, and the `fallback` stays beside it. `RecorderPanelView` draws a status it is given, which is how these are shown without a microphone.",
-      code: `<RecorderPanelView status="denied" fallback={<Button variant="ghost">Type instead</Button>} />
-<RecorderPanelView status="no-microphone" fallback={<Button variant="ghost">Type instead</Button>} />
-<RecorderPanelView status="unsupported" fallback={<Button variant="ghost">Type instead</Button>} />`,
-      render: () => (
-        <div style={{ display: "grid", gap: "var(--fui-space-5)", inlineSize: "100%", maxInlineSize: "26rem" }}>
-          <RecorderPanelView aria-label="Recorder, blocked" fallback={<Button variant="ghost">Type instead</Button>} status="denied" />
-          <RecorderPanelView aria-label="Recorder, no microphone" fallback={<Button variant="ghost">Type instead</Button>} status="no-microphone" />
-          <RecorderPanelView aria-label="Recorder, unsupported" fallback={<Button variant="ghost">Type instead</Button>} status="unsupported" />
-        </div>
-      ),
+        "Blocked, missing, or a browser that cannot record: the row says what happened, the line under it what to do, and the `fallback` stays beside it. A `recorder` is a plain object, so a story or a test writes the one it wants to see, as these are.",
+      code: `const blocked: Recorder = { ...recorder, status: "denied" };
+
+<RecorderPanel
+  recorder={blocked}
+  fallback={<Button variant="link">Type instead</Button>}
+/>`,
+      render: () => <StillPanels statuses={["denied", "no-microphone", "unsupported"]} />,
       align: "start",
     },
     {
       id: "slow",
       title: "A take the host is working on",
-      description: "`pending` makes the primary key busy and holds the take; after `slowAfterMs` (8 seconds) the status says the work is still going.",
-      code: `<RecorderPanel recorder={recorder} pending={pending} slowAfterMs={8000} onSubmit={send} submitLabel="Transcribe" />`,
+      description:
+        "`pending` puts the working light on the row and takes its keys away. After `slowAfterMs` (8 seconds, and 2 here) the line under it says that the work is still going, and the `fallback` comes back.",
+      code: `<RecorderPanel
+  recorder={recorder}
+  pending={pending}
+  slowAfterMs={8000}
+  onSubmit={send}
+  submitLabel="Transcribe"
+/>`,
       render: () => <SlowTake />,
       align: "start",
     },

@@ -11,12 +11,18 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
   Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
   Command,
   CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
+  Field,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -24,7 +30,6 @@ import {
   InputGroupAddon,
   InputGroupInput,
   Kbd,
-  Label,
   NavigationMenu,
   NavigationMenuContent,
   NavigationMenuItem,
@@ -165,24 +170,21 @@ function CatalogueGallery() {
           </Carousel>
         </div>
         <Separator />
-        <Label htmlFor="catalogue-workspace">Workspace</Label>
-        <Combobox.Root items={["North", "South"]}>
-          <Combobox.Input id="catalogue-workspace" placeholder="Filter workspaces" className="catalogue-combobox" />
-          <Combobox.Portal>
-            <Combobox.Positioner>
-              <Combobox.Popup>
-                <Combobox.Empty>No matching workspace.</Combobox.Empty>
-                <Combobox.List>
-                  {(item: string) => (
-                    <Combobox.Item key={item} value={item}>
-                      {item}
-                    </Combobox.Item>
-                  )}
-                </Combobox.List>
-              </Combobox.Popup>
-            </Combobox.Positioner>
-          </Combobox.Portal>
-        </Combobox.Root>
+        <Field label="Workspace">
+          <Combobox items={["North", "South"]}>
+            <ComboboxInput placeholder="Filter workspaces" />
+            <ComboboxContent>
+              <ComboboxEmpty>No matching workspace.</ComboboxEmpty>
+              <ComboboxList>
+                {(item: string) => (
+                  <ComboboxItem key={item} value={item}>
+                    {item}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </Field>
         <Button type="button" variant="outline" onClick={() => toast("Account saved")}>
           Show notice
         </Button>

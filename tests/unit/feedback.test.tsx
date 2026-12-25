@@ -14,6 +14,7 @@ import {
   KbdGroup,
   RelativeTime,
   StatePanel,
+  StatusDot,
   Toolbar,
   ToolbarButton,
   avatarInitials,
@@ -51,14 +52,26 @@ test("state panel keeps its default markup and gains size, variant and fill hook
   assert.match(renderToStaticMarkup(<StatePanel state="stale" title="Old" role="region" aria-label="Folders" />), /role="region"[^>]*aria-label="Folders"/);
 });
 
-test("state panel size and variant beat the error and centred rules, and fill centres in a definite region", () => {
+test("a state panel is one neutral plate in every state: the icon carries the colour, inline has no surface, fill takes the region", () => {
   const panel = (hooks: string) => declared(styles, `.fui-state-panel${hooks}`);
-  // What there is to beat: the error's tint and the centred panel's wide padding. The selector that names both hooks outranks them.
-  assert.match(panel('[data-state="error"]').background, /var\(--destructive\)/);
-  assert.equal(panel('[data-align="center"]').padding, "var(--fui-space-10) var(--fui-space-6)");
-  for (const inline of ['[data-variant="inline"]', '[data-variant="inline"][data-state="error"]']) assert.deepEqual(panel(inline), { border: "0", background: "transparent" }, inline);
-  for (const small of ['[data-size="sm"]', '[data-size="sm"][data-align="center"]']) assert.deepEqual(panel(small), { padding: "var(--fui-space-4)" }, small);
+  assert.equal(panel("").background, "var(--card)");
+  for (const rule of styleRules(styles)) {
+    if (!/^\.fui-state-panel.*data-state/.test(String(rule.selectors))) continue;
+    assert.deepEqual(rule.declarations.map(([property]) => property), ["color"], String(rule.selectors));
+  }
+  assert.equal(panel('[data-state="error"] > .fui-state-icon').color, "var(--fui-danger-ink)");
+  assert.deepEqual(panel('[data-variant="inline"]'), { background: "transparent" });
+  assert.deepEqual(panel('[data-size="sm"]'), { padding: "var(--fui-space-4)" });
   assert.equal(panel("[data-fill]")["min-block-size"], "100%");
+  // Where a surface is nothing, the panel keeps an edge; inline has none to keep.
+  assert.equal(declared(styles, '.fui-state-panel:not([data-variant="inline"])', "(forced-colors: active)").border, "1px solid CanvasText");
+});
+
+test("every state draws one icon in one place, and a host's own takes it", () => {
+  const icon = (html: string) => html.match(/<span aria-hidden="true" class="fui-state-icon">(.*?)<\/span><div class="fui-state-body">/)?.[1] ?? "";
+  for (const state of ["empty", "error", "stale", "offline", "success"] as const) assert.match(icon(renderToStaticMarkup(<StatePanel state={state} title="A" />)), /^<svg [^>]*aria-hidden="true"/, state);
+  assert.match(icon(renderToStaticMarkup(<StatePanel state="loading" title="A" />)), /^<span data-slot="spinner" class="fui-spinner" aria-hidden="true">/);
+  assert.equal(icon(renderToStaticMarkup(<StatePanel icon={<i />} state="empty" title="A" />)), "<i></i>");
 });
 
 test("confirm dialog closed renders nothing and its description is optional", () => {
@@ -148,6 +161,12 @@ test("kbd: mod prints the server default and a sequence puts a translatable word
   const sequence = renderToStaticMarkup(<KbdGroup sequence><Kbd>g</Kbd><Kbd>i</Kbd></KbdGroup>);
   assert.match(sequence, /data-sequence="true"/);
   assert.match(sequence, /<kbd class="fui-kbd">g<\/kbd><span class="fui-kbd-separator">then<\/span><kbd class="fui-kbd">i<\/kbd>/);
+  // On a solid button the page's fill and its muted ink cannot be seen: the letters are the label's, and the cap keeps them readable.
+  const solid = '.fui-button:is([data-variant="default"], [data-variant="accent"], [data-variant="destructive"], .fui-button-default, .fui-button-accent, .fui-button-destructive)';
+  const colour = '.fui-button:is([data-variant="accent"], [data-variant="destructive"], .fui-button-accent, .fui-button-destructive):not(:disabled, [data-disabled])';
+  assert.equal(declared(styles, `${solid} :is(.fui-kbd, .fui-kbd-separator)`).color, "inherit");
+  assert.equal(declared(styles, `${solid} .fui-kbd`).background, "color-mix(in oklab, currentColor 13%, transparent)");
+  assert.equal(declared(styles, `${colour} .fui-kbd`).background, "color-mix(in oklab, var(--fui-shade) 16%, transparent)");
   const translated = renderToStaticMarkup(<KbdGroup sequence separator="luego"><Kbd>g</Kbd><Kbd>i</Kbd><Kbd>x</Kbd></KbdGroup>);
   assert.equal((translated.match(/luego/g) ?? []).length, 2);
 });
@@ -228,8 +247,8 @@ test("badge: data colour hooks, truncation and a hollow dot", () => {
 
   const tag = renderToStaticMarkup(<Badge dot dotColor="var(--label-tone)" style={{ color: "red" }}>Work</Badge>);
   assert.match(tag, /style="--fui-badge-dot:var\(--label-tone\);color:red"/);
-  assert.match(tag, /<span aria-hidden="true" class="fui-badge-dot"><\/span>/);
-  assert.match(renderToStaticMarkup(<Badge dot="hollow">Archived</Badge>), /class="fui-badge-dot" data-hollow="true"/);
+  assert.match(tag, /<span aria-hidden="true" class="fui-status-dot"><\/span>/);
+  assert.match(renderToStaticMarkup(<Badge dot="hollow">Archived</Badge>), /class="fui-status-dot" data-hollow="true"/);
 
   const cut = renderToStaticMarkup(<Badge truncate>A very long label</Badge>);
   assert.match(cut, /data-truncate="true"/);
@@ -245,44 +264,72 @@ test("a badge: sizes, a count shape for a number on its own, a live dot, and a t
   assert.doesNotMatch(renderToStaticMarkup(<Badge size="default">Team</Badge>), /data-size/);
   for (const count of [3, "12", "99+", "1,204", "+3"]) assert.match(renderToStaticMarkup(<Badge>{count}</Badge>), /data-count="true"/, String(count));
   for (const text of ["v0.11.0", "3 h old", "Team", "12 rows"]) assert.doesNotMatch(renderToStaticMarkup(<Badge>{text}</Badge>), /data-count/, text);
-  assert.match(renderToStaticMarkup(<Badge dot pulse tone="info">Syncing</Badge>), /<span aria-hidden="true" class="fui-badge-dot" data-pulse="true"><\/span>Syncing/);
-  assert.doesNotMatch(renderToStaticMarkup(<Badge pulse>No dot</Badge>), /fui-badge-dot/);
+  assert.match(renderToStaticMarkup(<Badge dot pulse tone="info">Syncing</Badge>), /<span aria-hidden="true" class="fui-status-dot" data-pulse="true"><\/span>Syncing/);
+  assert.doesNotMatch(renderToStaticMarkup(<Badge pulse>No dot</Badge>), /fui-status-dot/);
   const link = renderToStaticMarkup(<Badge render={<a href="/labels/travel" />} dot className="host">Travel</Badge>);
   assert.match(link, /^<a href="\/labels\/travel" data-slot="badge" class="fui-badge host" data-tone="neutral" data-variant="soft">/);
   const button = renderToStaticMarkup(<Badge render={<button type="button" aria-pressed="true" />}>Receipts</Badge>);
   assert.match(button, /^<button type="button" aria-pressed="true" data-slot="badge" class="fui-badge"/);
   // The words carry the tag's type in a span of their own, out of reach of a host's button reset.
-  assert.match(link, /<span aria-hidden="true" class="fui-badge-dot"><\/span><span class="fui-badge-label">Travel<\/span><\/a>$/);
+  assert.match(link, /<span aria-hidden="true" class="fui-status-dot"><\/span><span class="fui-badge-label">Travel<\/span><\/a>$/);
   const words = declared(styles, ".fui-badge-label");
   assert.equal(words["font-size"], "var(--fui-badge-text)");
   assert.equal(words["font-weight"], "var(--fui-weight-medium)");
-  assert.equal(words["line-height"], "1");
+  assert.equal(words["line-height"], "var(--fui-badge-size)");
+});
+
+test("a soft tag with a dot is a state without a plate; an outline, a solid tag, a link and a button keep theirs", () => {
+  const bare = (element: React.ReactElement) => /data-bare="true"/.test(renderToStaticMarkup(element));
+  assert.equal(bare(<Badge dot tone="success">Synced</Badge>), true);
+  assert.equal(bare(<Badge dot="hollow" truncate>Paused</Badge>), true);
+  assert.equal(bare(<Badge tone="success">Synced</Badge>), false);
+  assert.equal(bare(<Badge dot variant="outline">Synced</Badge>), false);
+  assert.equal(bare(<Badge dot variant="solid">Synced</Badge>), false);
+  assert.equal(bare(<Badge dot render={<a href="#labels" />}>Synced</Badge>), false);
+  const { background, "padding-inline": padding } = declared(styles, ".fui-badge[data-bare]");
+  assert.deepEqual([background, padding], ["transparent", "0"]);
+  // It is still a tag for whoever looks for one, and its mark is StatusDot's.
+  assert.match(renderToStaticMarkup(<Badge dot tone="success">Synced</Badge>), /^<span data-slot="badge" class="fui-badge"[^>]*><span aria-hidden="true" class="fui-status-dot"><\/span>Synced<\/span>$/);
+});
+
+test("a status is a mark and its word: hollow, live, small in the ink of its tone, or in a colour that is data", () => {
+  const html = renderToStaticMarkup(<StatusDot hollow label="Paused" size="sm" tone="warning" />);
+  assert.match(html, /^<span data-slot="status" data-tone="warning" data-size="sm" class="fui-status"><span aria-hidden="true" class="fui-status-dot" data-hollow="true"><\/span><span class="fui-status-label">Paused<\/span><\/span>$/);
+  assert.doesNotMatch(renderToStaticMarkup(<StatusDot label="Online" size="default" />), /data-size|data-hollow|data-pulse/);
+  const small = declared(styles, '.fui-status[data-size="sm"]');
+  assert.deepEqual([small["font-size"], small.color], ["0.6875rem", "var(--fui-status-ink)"]);
+  assert.equal(declared(styles, '.fui-status[data-tone="warning"]')["--fui-status-ink"], "var(--fui-warning-ink)");
+  assert.equal(declared(styles, ".fui-status-dot").background, "var(--fui-status-color)");
+  assert.match(renderToStaticMarkup(<StatusDot label="Travel" style={{ "--fui-status-color": "teal" } as React.CSSProperties} />), /style="--fui-status-color:teal"/);
+  // Its words are its baseline, and the mark is centred on their first line.
+  assert.equal(declared(styles, ".fui-status")["align-items"], "baseline");
+  assert.equal(declared(styles, ".fui-status > .fui-status-dot")["align-self"], "flex-start");
 });
 
 test("badge styles: a 12 px icon, sizes, the count shape, a dot that breathes only where motion is welcome", () => {
   for (const icon of [".fui-badge.fui-badge > svg", ".fui-badge .fui-badge-label > svg"]) for (const side of ["width", "height"]) assert.equal(declared(styles, icon)[side], "0.75rem", icon);
-  assert.equal(declared(styles, '.fui-badge[data-size="sm"]')["min-height"], "1.125rem");
-  assert.equal(declared(styles, '.fui-badge[data-size="lg"]')["min-height"], "1.5rem");
+  assert.equal(declared(styles, ".fui-badge")["min-height"], "var(--fui-badge-size)");
+  assert.equal(declared(styles, '.fui-badge:is([data-size="sm"], .fui-badge-size-sm)')["--fui-badge-size"], "1.125rem");
+  assert.equal(declared(styles, '.fui-badge:is([data-size="lg"], .fui-badge-size-lg)')["--fui-badge-size"], "1.5rem");
   const count = declared(styles, ".fui-badge[data-count]");
   assert.equal(count["justify-content"], "center");
   assert.equal(count["min-inline-size"], "1.25rem");
   // What happens now breathes, in a status and in a tag alike, and sends out no rings.
-  for (const live of [".fui-status[data-pulse] .fui-status-dot", ".fui-badge-dot[data-pulse]"]) {
-    assert.equal(declared(styles, live, "(prefers-reduced-motion: no-preference)").animation, "fui-live var(--fui-duration-loop) ease-in-out infinite", live);
-    assert.deepEqual(declared(styles, live), {}, live);
-  }
+  const live = ".fui-status-dot[data-pulse]";
+  assert.equal(declared(styles, live, "(prefers-reduced-motion: no-preference)").animation, "fui-live var(--fui-duration-loop) ease-in-out infinite");
+  assert.deepEqual(declared(styles, live), {});
   // In a view that loads there is one pulse, the view's: what moves by itself holds still inside it.
   const inside = '[data-fui-loading] > .fui-loading-content > * *:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))';
   for (const part of ["", "::before", "::after"]) assert.equal(declared(styles, inside + part).animation, "none !important", part);
   // A tag that takes the pointer deepens under it only on a fine pointer.
-  const hover = ':is(a, button).fui-badge:not([data-variant="solid"]):hover';
+  const hover = '.fui-badge:is(a, button):not([data-variant="solid"], .fui-badge-solid):hover';
   assert.equal(declared(styles, hover, "(hover: hover) and (pointer: fine)").background, "color-mix(in oklab, var(--fui-badge-solid) var(--fui-tint-edge), var(--card))");
   assert.deepEqual(declared(styles, hover), {});
 });
 
-test("the badge dot follows --fui-badge-solid on every tone, so a neutral data tag colours its dot", () => {
-  assert.doesNotMatch(styles, /\.fui-badge\[data-tone="neutral"\] \.fui-badge-dot/);
-  assert.equal(declared(styles, ".fui-badge-dot").background, "var(--fui-badge-dot, var(--fui-badge-solid))");
+test("the mark of a tag follows --fui-badge-solid on every tone, so a neutral data tag colours it; on a solid tag it takes the text's ink", () => {
+  assert.equal(declared(styles, ".fui-badge > .fui-status-dot")["--fui-status-color"], "var(--fui-badge-dot, var(--fui-badge-solid))");
+  assert.equal(declared(styles, '.fui-badge:is([data-variant="solid"], .fui-badge-solid) > .fui-status-dot')["--fui-status-color"], "var(--fui-badge-dot, currentColor)");
   assert.equal(declared(styles, ".fui-badge[data-truncate]")["max-inline-size"], "var(--fui-badge-max, 100%)");
 });
 

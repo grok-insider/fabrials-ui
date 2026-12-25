@@ -94,17 +94,18 @@ test("a select's list is the scroller between its keys, and the keys are not row
   const select = source("select.tsx");
   // The keys are picked out of the children and put either side of the list, where Base UI draws them while they are needed.
   assert.match(select, /child\.type === SelectScrollUpButton/);
-  assert.match(select, /\{up\}\s*<BaseSelect\.List className="fui-select-list">\{rows\}<\/BaseSelect\.List>\s*\{down\}/);
+  assert.match(select, /\{up\}\s*<BaseSelect\.List [^\n]*className="fui-select-list">\s*\{rows\}\s*<\/BaseSelect\.List>\s*\{down\}/);
   assert.match(select, /data-slot="select-scroll-up"/);
   assert.match(select, /data-slot="select-scroll-down"/);
   assert.match(select, /className=\{classes\("fui-menu", "fui-select-popup", className\)\} data-slot="select-content"/);
   // The box does not scroll; the list does, bounded by the room the popup was given.
   const popup = declared(styles, ".fui-menu.fui-select-popup");
   assert.deepEqual([popup.overflow, popup.position], ["hidden", "relative"]);
-  const list = declared(styles, ".fui-select-list");
-  assert.deepEqual([list["max-block-size"], list["overflow-y"]], ["calc(var(--available-height, 60vh) - 2 * var(--fui-space-1))", "auto"]);
-  // The keys sit over the ends of the list, on the menu's own surface.
-  const key = declared(styles, ".fui-select-popup .fui-menu-scroll-arrow");
+  assert.equal(declared(styles, ".fui-select-list")["overflow-y"], "auto");
+  // The keys sit over the ends of the list, on the menu's own surface, and what is under the rows stays under them.
+  assert.match(select, /<div className="fui-select-rows">\s*\{up\}/);
+  assert.equal(declared(styles, ".fui-select-rows").position, "relative");
+  const key = declared(styles, ".fui-select-rows > .fui-menu-scroll-arrow");
   assert.deepEqual([key["inset-inline"], key.background], ["0", "var(--fui-overlay-surface)"]);
   assert.equal(declared(styles, ".fui-menu-scroll-arrow-up").top, "0");
   assert.equal(declared(styles, ".fui-menu-scroll-arrow-down").bottom, "0");

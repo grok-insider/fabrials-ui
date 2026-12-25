@@ -121,16 +121,9 @@ export {
 } from "./attachments";
 export {
   VoiceInputButton,
-  VoiceInputButtonView,
-  DEFAULT_MAX_RECORDING_MS,
-  describeMicError,
   insertDictation,
-  isVoiceInputSupported,
-  pickRecorderMimeType,
   type VoiceInputButtonProps,
-  type VoiceInputButtonViewProps,
   type VoiceInputLabels,
-  type VoiceInputStatus,
 } from "./voice-input";
 export {
   ChatMessage,

@@ -323,32 +323,6 @@ test("kept-mounted content survives closing: what was typed is there when it ope
   await expect(page.getByLabel("New name")).toHaveValue("kept name");
 });
 
-test("tool rows: Tab moves between the triggers; the row is one 44 px target; typed text survives", async ({ page }) => {
-  await open(page, "tests-commands--tools");
-  const first = page.getByRole("button", { name: "Reminders" }).first();
-  await first.focus();
-  // Base UI's accordion has no arrow-key roving: every trigger is a tab stop. With the first row closed, Tab goes to the next trigger.
-  await page.keyboard.press("Enter");
-  await expect(first).toHaveAttribute("aria-expanded", "false");
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Labels" }).first()).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(first).toBeFocused();
-  await page.keyboard.press("Space");
-  await expect(first).toHaveAttribute("aria-expanded", "true");
-  // the trigger's ::after covers the whole row, so a click on the aside (tags) toggles it
-  const head = first.locator("xpath=ancestor::div[contains(@class,'fui-accordion-head')]");
-  const box = (await head.boundingBox())!;
-  expect(box.height).toBeGreaterThanOrEqual(44);
-  const note = page.getByLabel("Note").first();
-  await first.click();
-  expect(await note.evaluate((element) => element.closest("[hidden]") !== null)).toBe(true);
-  await first.click();
-  await expect(note).toBeVisible();
-  const ring = await first.evaluate((element) => ({ after: getComputedStyle(element, "::after").position, inset: getComputedStyle(element, "::after").top }));
-  expect(ring).toEqual({ after: "absolute", inset: "0px" });
-});
-
 test("the launcher is as high as the buttons beside it and is the one that gives way; in a command container under 12rem it is a square with its name", async ({ page }) => {
   for (const [width, heights] of [[1440, [32, 40, 44]], [390, [44, 44, 44]]] as const) {
     await open(page, "tests-commands--launcher", width);
@@ -391,11 +365,11 @@ test("the launcher in a site header is the width of its content and the header s
   // A phone: brand, launcher, appearance and menu on one row; the launcher is its icon, a 44 px target.
   await open(page, "tests-commands--in-the-site-header", 390);
   const phone = await read();
-  expect(phone).toEqual({ header: 61, width: 44, height: 44, label: "none", sideways: false });
+  expect(phone).toEqual({ header: 60, width: 44, height: 44, label: "none", sideways: false });
   // A wide screen: the same markup shows its label and keys, in the width of its content, still one row.
   await open(page, "tests-commands--in-the-site-header", 2560, 1315);
   const wide = await read();
-  expect(wide.header).toBe(57);
+  expect(wide.header).toBe(60);
   expect(wide.label).not.toBe("none");
   expect(wide.width).toBeGreaterThan(120);
   expect(wide.width).toBeLessThan(260);

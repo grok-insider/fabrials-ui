@@ -138,17 +138,6 @@ function localeCases(ui: UI, ai: AI): Array<[string, ReactElement]> {
     ["Progress", createElement(ui.Progress, { label: "Indexing", value: 1240, max: 1940 })],
     ["Progress ring", createElement(ui.Progress, { "aria-label": "Quota", value: 42, variant: "ring", size: "lg" })],
     ["Progress steps", createElement(ui.Progress, { "aria-label": "Steps", value: 3, steps: 5 })],
-    [
-      "Progress segments",
-      createElement(ui.Progress, {
-        "aria-label": "Session",
-        segments: [
-          { id: "a", label: "Words", state: "done" },
-          { id: "b", label: "Reading", state: "current" },
-          { id: "c", label: "Writing", state: "todo" },
-        ],
-      }),
-    ],
     ["Meter", createElement(ui.Meter, { label: "Storage", max: 1940, value: 1240 })],
     ["Meter ruler", createElement(ui.Meter, { label: "Quota", max: 1940, value: 1240, variant: "ruler" })],
     ["Slider", createElement(ui.Slider, { "aria-label": "Budget", defaultValue: 1240, label: "Budget", max: 1940, unit: "USD" })],

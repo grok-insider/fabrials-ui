@@ -16,6 +16,7 @@ import {
   useCountdown,
   useInlineConfirm,
   useTheme,
+  buttonVariants,
   useViewportInsets,
 } from "@fabrials/ui";
 import { Block, Frame, Page } from "./story-frame";
@@ -208,13 +209,13 @@ function Bench() {
           <ThemeIsland storageKey="fui-bench-theme" />
         </Frame>
       </Block>
-      <Block title="State page" description="A page outside the shell: the brand, a code, the title, what to do. Anchored to the gutter, and centred on request.">
+      <Block title="State page" description="A page outside the shell: the brand, the title and its code, what to do. Anchored to the gutter, and centred on request.">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))", gap: "var(--fui-space-4)" }}>
           <div style={{ border: "1px solid var(--border)", borderRadius: "var(--fui-radius-plate)", overflow: "clip" }}>
             <StatePage
               actions={
                 <>
-                  <a className="fui-button" data-size="default" href="#home">
+                  <a className={buttonVariants()} href="#home">
                     Back to chats
                   </a>
                   <BackButton fallbackHref="#home" />
@@ -238,7 +239,6 @@ function Bench() {
               actions={<Button variant="outline">Try again</Button>}
               align="center"
               as="div"
-              code="Offline"
               description="Your drafts are kept on this device and sent when you are back."
               headingLevel={3}
               style={{ "--fui-state-page-size": "26rem" } as CSSProperties}

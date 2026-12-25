@@ -1,16 +1,29 @@
 "use client";
-// Origin: shadcn/ui, copied 2026-09-22. Restyled with fui- classes in 0.4 so it renders without Tailwind.
+// Origin: shadcn/ui, copied 2026-09-22, restyled with fui- classes so it renders without Tailwind.
 
-import type * as React from "react";
+import * as React from "react";
 import { classes as cn } from "./shared";
 import { Button } from "./button";
+import { canonicalSize, type SizeWord } from "./canonical-size";
+import { FieldContext } from "./field-context";
 import { Input } from "./input";
 import { Textarea } from "./textarea";
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+function InputGroup({
+  className,
+  size,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** `sm` is 32 px, `default` 40, `lg` 44. The field and the keys inside follow it. */
+  size?: SizeWord;
+}) {
+  // The words beside the control are part of it, and off with it.
+  const off = React.useContext(FieldContext)?.disabled;
   return (
     <div
+      aria-disabled={off || undefined}
       data-slot="input-group"
+      data-size={canonicalSize(size, "default")}
       role="group"
       className={cn("fui-input-group", className)}
       {...props}
@@ -27,7 +40,6 @@ function InputGroupAddon({
 }: React.ComponentProps<"div"> & { align?: AddonAlign | null }) {
   return (
     <div
-      role="group"
       data-slot="input-group-addon"
       data-align={align ?? "inline-start"}
       className={cn("fui-input-group-addon", className)}

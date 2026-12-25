@@ -6,6 +6,7 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { XIcon } from "lucide-react";
 import { Button } from "./button";
 import { useCloseLabel } from "./dialog-parts";
+import { OutOfField } from "./field-context";
 import { classes, type StyledProps } from "./shared";
 
 export const Popover = BasePopover.Root;
@@ -16,6 +17,7 @@ export function PopoverTrigger(props: BasePopover.Trigger.Props) {
 
 export function PopoverContent({
   className,
+  children,
   align = "center",
   alignOffset = 0,
   side = "bottom",
@@ -30,7 +32,9 @@ export function PopoverContent({
   return (
     <BasePopover.Portal keepMounted={keepMounted}>
       <BasePopover.Positioner align={align} alignOffset={alignOffset} side={side} sideOffset={sideOffset} className="fui-positioner">
-        <BasePopover.Popup data-slot="popover-content" className={classes("fui-popover", className)} {...props} />
+        <BasePopover.Popup data-slot="popover-content" className={classes("fui-popover", className)} {...props}>
+          <OutOfField>{children}</OutOfField>
+        </BasePopover.Popup>
       </BasePopover.Positioner>
     </BasePopover.Portal>
   );

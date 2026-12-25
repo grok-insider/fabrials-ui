@@ -2,22 +2,10 @@
 // what the account menu does, how the inset's bar and frame behave, a title renamed in place and the keyboard for a script
 // the device lacks. Assertions read state, geometry and the canvas's own pixels, never a picture of them.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const STORY = "/iframe.html?id=tests-shell-0-12--pieces&viewMode=story";
 const RENAME = "/iframe.html?id=tests-shell-0-12--rename-behaviour&viewMode=story";
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
 
 async function open(page: Page, theme = "light", story = STORY) {
   await page.goto(`${story}&globals=theme:${theme}`);
@@ -41,22 +29,14 @@ const box = async (locator: Locator) => {
   return { ...rect, right: rect.x + rect.width, bottom: rect.y + rect.height, cx: rect.x + rect.width / 2, cy: rect.y + rect.height / 2 };
 };
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`shell 0.12 ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      // The pictures load and paint; the one that does not load still keeps its surface.
-      await expect(page.locator('[data-testid="dither-source-ramp"] canvas[data-painted]')).toBeVisible();
-      await expect(page.locator('[data-testid="dither-source-broken"] canvas[data-failed]')).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`shell-012-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("shell-012", "tests-shell-0-12--pieces", {
+  ready: "#storybook-root h1",
+  look: async (page) => {
+    // The pictures load and paint; the one that does not load still keeps its surface.
+    await expect(page.locator('[data-testid="dither-source-ramp"] canvas[data-painted]')).toBeVisible();
+    await expect(page.locator('[data-testid="dither-source-broken"] canvas[data-failed]')).toBeVisible();
+  },
+});
 
 // --- the dither canvas ------------------------------------------------------------------------------------------------
 
@@ -227,12 +207,16 @@ test("a sidebar folded to icons keeps only the picture, and its menu still opens
   await stage.getByRole("button", { name: "Toggle navigation" }).click();
   await expect(sidebar).toHaveAttribute("data-state", "collapsed");
   await expect(sidebar).toHaveAttribute("data-collapsible", "icon");
-  await expect(trigger.locator(".fui-sidebar-account-text")).toBeHidden();
-  await expect(trigger.locator(".fui-sidebar-account-chevron")).toBeHidden();
-  await expect(trigger.locator('[data-slot="avatar"]')).toBeVisible();
   const folded = await box(trigger);
   expect(folded.width).toBeLessThan(60);
   expect(folded.height).toBeGreaterThanOrEqual(39);
+  // The picture is whole in the row; the words and the chevrons are past its lower edge, which cuts them.
+  const picture = await box(trigger.locator('[data-slot="avatar"]'));
+  expect(picture.y).toBeGreaterThanOrEqual(folded.y);
+  expect(picture.bottom).toBeLessThanOrEqual(folded.bottom);
+  expect((await box(trigger.locator(".fui-sidebar-account-text"))).y).toBeGreaterThanOrEqual(folded.bottom);
+  expect((await box(trigger.locator("svg"))).y).toBeGreaterThanOrEqual(folded.bottom);
+  await expect(trigger).toHaveCSS("overflow", "hidden");
 
   await trigger.click();
   await expect(page.getByRole("menu")).toBeVisible();
@@ -306,6 +290,21 @@ test("a rename takes the field with its text selected, commits once, and gives t
   await expect(renameState(page)).toHaveText("Commits: 1. Refusals: 0. Value: Harbour by day");
   // The focus goes back to the pencil that opened the field, which is drawn again now.
   await expect(starter).toBeFocused();
+});
+
+test("the field opens on the text it replaces, with everything around it where it was", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page, "light", RENAME);
+  const words = await box(page.locator(".fui-editable-text-value").first());
+  const under = await box(page.getByRole("button", { name: "Rename the refused chat" }));
+  await page.getByRole("button", { name: "Rename the chat" }).click();
+  const input = field(page);
+  await expect(input).toBeFocused();
+  const from = await input.evaluate((node) => parseFloat(getComputedStyle(node).borderLeftWidth) + parseFloat(getComputedStyle(node).paddingLeft));
+  const opened = await box(input);
+  expect(Math.abs(opened.x + from - words.x)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(opened.cy - words.cy)).toBeLessThanOrEqual(0.5);
+  expect(await box(page.getByRole("button", { name: "Rename the refused chat" }))).toEqual(under);
 });
 
 test("Escape cancels the rename, and a row that is a link keeps its navigation", async ({ page }) => {
@@ -518,19 +517,21 @@ test("a right-to-left keyboard puts its first key at the right", async ({ page }
 
 // --- system colours ---------------------------------------------------------------------------------------------------
 
-test("in system colours the current account row and a key's focus are edges, not fills", async ({ page }) => {
+test("in system colours the current account row keeps the bar of a current row, and a key's focus is an edge", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
   await page.emulateMedia({ forcedColors: "active" });
-  const plate = page.getByTestId("account-active").getByRole("button", { name: "Account menu for Beacon Operations" });
-  const drawn = await plate.evaluate((node) => {
-    const style = getComputedStyle(node);
-    return { outline: style.outlineStyle, width: style.outlineWidth, shadow: style.boxShadow, colour: style.outlineColor };
+  const current = page.getByTestId("account-active").getByRole("button", { name: "Account menu for Beacon Operations" });
+  await expect(current).toHaveAttribute("aria-current", "page");
+  const drawn = await current.evaluate((node) => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.backgroundColor = "Highlight";
+    const highlight = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return { bar: getComputedStyle(node, "::before").backgroundColor === highlight, outline: getComputedStyle(node).outlineStyle };
   });
-  expect(drawn.outline).toBe("solid");
-  expect(drawn.width).toBe("2px");
-  expect(drawn.shadow).toBe("none");
-  expect(drawn.colour).not.toBe("rgba(0, 0, 0, 0)");
+  // The bar says where the person is; an outline would say that the keyboard is there.
+  expect(drawn).toEqual({ bar: true, outline: "none" });
   const key = page.getByTestId("keyboard-latin").locator('[data-slot="on-screen-key"]').first();
   await key.focus();
   const ring = await key.evaluate((node) => {

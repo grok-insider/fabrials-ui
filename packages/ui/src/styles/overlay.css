@@ -90,17 +90,6 @@
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-semibold);
   }
-  .fui-popover.fui-nav-switcher-popover {
-    --sidebar-accent: var(--accent);
-    --sidebar-accent-foreground: var(--foreground);
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    inline-size: max(var(--anchor-width, 0px), 15rem);
-    max-block-size: min(24rem, var(--available-height, 24rem));
-    padding: var(--fui-space-1) 0;
-    overflow: hidden;
-  }
   .fui-popover.fui-date-picker-popover {
     width: auto;
     max-width: calc(100vw - 1rem);

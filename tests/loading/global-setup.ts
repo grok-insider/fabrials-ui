@@ -1,7 +1,7 @@
 import { chromium, type FullConfig } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { SLUGS_FILE } from "./slugs";
+import { sample, SLUGS_FILE } from "./slugs";
 
 /**
  * Collects every docs slug listed on /components, so a component added to the
@@ -20,6 +20,8 @@ export default async function globalSetup(config: FullConfig) {
     );
     const slugs = [...new Set(hrefs)].sort();
     if (slugs.length === 0) throw new Error(`No component links on ${baseURL}/components`);
+    const gone = sample.filter((slug) => !slugs.includes(slug));
+    if (gone.length) throw new Error(`The sample for Firefox and WebKit (tests/loading/slugs.ts) names previews the site does not have: ${gone.join(", ")}`);
     mkdirSync(dirname(SLUGS_FILE), { recursive: true });
     writeFileSync(SLUGS_FILE, JSON.stringify(slugs, null, 2));
   } finally {

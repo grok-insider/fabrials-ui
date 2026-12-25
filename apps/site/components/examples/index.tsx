@@ -35,7 +35,7 @@ import { imageExamples } from "./image";
 import { sourceTallyExamples } from "./source-tally";
 import { chatMessageExamples } from "./chat-message";
 import { codeBlockExamples } from "./code-block";
-import { scrambleTextExamples, shimmerTextExamples } from "./text";
+import { shimmerTextExamples } from "./text";
 import {
   checkboxExamples,
   fieldExamples,
@@ -61,6 +61,7 @@ import {
   revealCardExamples,
   stepControlsExamples,
 } from "./answers";
+import { livePillExamples, voiceInputExamples } from "./live";
 import { clipButtonExamples, recorderPanelExamples } from "./sound";
 import {
   comboboxExamples,
@@ -124,7 +125,6 @@ export const exampleSets: Record<string, ExampleSet> = {
   "source-tally": sourceTallyExamples,
   "chat-message": chatMessageExamples,
   "code-block": codeBlockExamples,
-  "scramble-text": scrambleTextExamples,
   "shimmer-text": shimmerTextExamples,
   table: tableExamples,
   avatar: avatarExamples,
@@ -150,6 +150,8 @@ export const exampleSets: Record<string, ExampleSet> = {
   "step-controls": stepControlsExamples,
   "clip-button": clipButtonExamples,
   "recorder-panel": recorderPanelExamples,
+  "live-pill": livePillExamples,
+  "voice-input": voiceInputExamples,
   popover: popoverExamples,
   "hover-card": hoverCardExamples,
   combobox: comboboxExamples,

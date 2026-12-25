@@ -19,7 +19,7 @@ test("cards and feedback retain host heading levels and alert semantics", () => 
   const html = renderToStaticMarkup(<Card><CardHeader><CardTitle as="h3">Account</CardTitle></CardHeader><CardContent><Alert tone="danger"><AlertTitle>Unavailable</AlertTitle></Alert><StatePanel headingLevel={4} state="empty" title="Sin mensajes" /></CardContent></Card>);
   assert.match(html, /<h3[^>]*>Account<\/h3>/);
   assert.match(html, /role="alert"/);
-  assert.match(html, /<h4>Sin mensajes<\/h4>/);
+  assert.match(html, /<h4 class="fui-state-title">Sin mensajes<\/h4>/);
 });
 
 test("collection labels are localizable without changing native table semantics", () => {
@@ -42,13 +42,10 @@ test("server link styles have no client boundary and a host picks the theme with
 
 test("a toggle answers over the whole height of its group, whichever its size", () => {
   const styles = uiStyles();
-  const touch = "(max-width: 767px), (pointer: coarse)";
   assert.equal(declared(styles, ".fui-toggle-group").padding, "3px");
   // The group is as tall as its neighbours in a row, so a key is that less the group's padding.
-  assert.equal(declared(styles, ".fui-toggle")["min-height"], "calc(var(--fui-control-height) - 6px)");
-  for (const size of ["sm", "lg"])
-    assert.equal(declared(styles, `.fui-toggle-group[data-size="${size}"] .fui-toggle`)["min-height"], `calc(var(--fui-control-height-${size}) - 6px)`);
-  // The key reaches 3 px past itself with a pseudo-element, for a mouse as for a finger; a segmented tab does it for a finger.
+  assert.equal(declared(styles, ".fui-toggle")["min-height"], "calc(var(--fui-size, var(--fui-control-height)) - 6px)");
+  // The key reaches 3 px past itself with a pseudo-element, for a mouse as for a finger, and so does a segmented tab.
   assert.equal(declared(styles, ".fui-toggle::before")["inset-block"], "-3px");
-  assert.equal(declared(styles, '.fui-tabs-list[data-variant="segmented"] .fui-tab::before', touch)["inset-block"], "-3px");
+  assert.equal(declared(styles, ".fui-tabs-list-segmented > .fui-tab::before").inset, "-3px -1px");
 });

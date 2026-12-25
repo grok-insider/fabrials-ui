@@ -155,7 +155,7 @@ export const TableAndItem: Story = {
   name: "Table foot and caption, item header, control and foot",
   render: () => (
     <Page description="The labelled foot of a table, its caption, and the three slots of a row that otherwise has none." title="Table and item parts">
-      <Block title="Table with a caption and a foot" description="A caption below the grid and a foot that carries the total.">
+      <Block title="Table with a caption and a foot" description="A caption above the head and a foot that carries the total, on the band of the head.">
         <Frame width={560}>
           <Table>
             <TableCaption>Invoices issued in October 2026, before tax.</TableCaption>
@@ -163,26 +163,26 @@ export const TableAndItem: Story = {
               <TableRow>
                 <TableHead>Invoice</TableHead>
                 <TableHead>Client</TableHead>
-                <TableHead>Amount</TableHead>
+                <TableHead numeric>Amount</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow>
-                <TableCell>2025-0412</TableCell>
+                <TableHead scope="row">2025-0412</TableHead>
                 <TableCell>Northwind</TableCell>
-                <TableCell>€1,240.00</TableCell>
+                <TableCell numeric>€1,240.00</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>2025-0413</TableCell>
+                <TableHead scope="row">2025-0413</TableHead>
                 <TableCell>Contoso</TableCell>
-                <TableCell>€860.00</TableCell>
+                <TableCell numeric>€860.00</TableCell>
               </TableRow>
             </TableBody>
             <TableFooter>
               <TableRow>
-                <TableCell>Total</TableCell>
+                <TableHead scope="row">Total</TableHead>
                 <TableCell>2 invoices</TableCell>
-                <TableCell>€2,100.00</TableCell>
+                <TableCell numeric>€2,100.00</TableCell>
               </TableRow>
             </TableFooter>
           </Table>
@@ -194,7 +194,7 @@ export const TableAndItem: Story = {
             <Item>
               <ItemHeader>
                 <ItemTitle>Northwind Weekly</ItemTitle>
-                <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>09:12</span>
+                <span>09:12</span>
               </ItemHeader>
               <ItemContent>
                 <ItemDescription>Your October summary is ready. Two invoices are still open.</ItemDescription>
@@ -208,13 +208,13 @@ export const TableAndItem: Story = {
                 <Badge tone="warning">Unread</Badge>
               </ItemControl>
               <ItemFooter>
-                <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>Invoices · Finance</span>
+                <span>Invoices · Finance</span>
               </ItemFooter>
             </Item>
             <Item>
               <ItemHeader>
                 <ItemTitle>Contoso Deals</ItemTitle>
-                <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>Yesterday</span>
+                <span>Yesterday</span>
               </ItemHeader>
               <ItemContent>
                 <ItemDescription>Your quote was accepted.</ItemDescription>
@@ -232,7 +232,7 @@ export const TableAndItem: Story = {
             <Item>
               <ItemHeader>
                 <ItemTitle>نورث ويند الأسبوعية</ItemTitle>
-                <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>٠٩:١٢</span>
+                <span>٠٩:١٢</span>
               </ItemHeader>
               <ItemContent>
                 <ItemDescription>ملخص أكتوبر جاهز. فاتورتان ما زالتا مفتوحتين.</ItemDescription>
@@ -241,7 +241,7 @@ export const TableAndItem: Story = {
                 <Badge tone="warning">غير مقروء</Badge>
               </ItemControl>
               <ItemFooter>
-                <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>الفواتير · المالية</span>
+                <span>الفواتير · المالية</span>
               </ItemFooter>
             </Item>
           </ItemGroup>

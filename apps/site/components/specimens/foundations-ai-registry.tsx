@@ -24,7 +24,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { Badge, Button, Kbd, StatusDot, WorkingLight } from "@fabrials/ui";
+import { Badge, Button, Kbd, SignalMeter, StatusDot, WorkingLight } from "@fabrials/ui";
 import {
   AgentThinking,
   ChatMessage,
@@ -270,10 +270,15 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
   ),
 
   "voice-input": () => (
-    <div className="inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1.5 text-xs font-medium text-brand-ink">
-      <Mic size={13} />
-      <span>Listening…</span>
-      <span className="size-2 rounded-full bg-brand-ink" />
+    <div className="flex w-full max-w-[12rem] items-center gap-2 rounded-lg bg-card p-2 pl-3 text-xs font-medium text-foreground">
+      <Paperclip size={14} className="text-muted-foreground" />
+      <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-muted px-2 tabular-nums">
+        <SignalMeter level={0.7} state="listening" />
+        0:07
+      </span>
+      <span className="ml-auto inline-flex size-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
+        <Send size={13} />
+      </span>
     </div>
   ),
 
@@ -290,7 +295,7 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
   ),
 
   "working-light": () => (
-    <div className="relative flex h-16 w-full max-w-[13.5rem] items-center justify-center overflow-hidden rounded-xl bg-card px-3 text-xs text-muted-foreground">
+    <div className="relative flex h-16 w-full max-w-[13.5rem] items-center justify-center rounded-xl bg-card px-3 text-xs text-muted-foreground [--fui-light-inset:0px]">
       <span>Agent running</span>
       <WorkingLight />
     </div>
@@ -673,7 +678,7 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
 
   "support-badge": () => (
     <div className="flex items-center gap-2">
-      <Badge tone="success" dot>
+      <Badge variant="outline" tone="success" dot>
         WebMCP native
       </Badge>
     </div>
