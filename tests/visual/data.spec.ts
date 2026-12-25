@@ -517,6 +517,18 @@ test("while it loads a field shows one bar and a face is a plain disc, whatever 
   }
 });
 
+test("while it loads faces named as one picture are discs on the plate, and so is their count", async ({ page }) => {
+  await open(page, { story: "tests-data--facts" });
+  const drawn = await half(page, "ltr").locator('.fui-avatar-group[role="img"]').evaluate((group) => {
+    group.parentElement!.classList.add("fui-loading-content");
+    group.parentElement!.parentElement!.dataset.fuiLoading = "";
+    return { ground: getComputedStyle(group).backgroundColor, corners: [...group.children].map((face) => getComputedStyle(face).borderRadius) };
+  });
+  expect(drawn.ground).toBe("rgba(0, 0, 0, 0)");
+  expect(drawn.corners.length).toBeGreaterThan(5);
+  expect(new Set(drawn.corners).size).toBe(1);
+});
+
 test("while it loads a bar of unknown length is one plain shape, and one that is kept shows its line", async ({ page }) => {
   await open(page, { story: "tests-feedback--progress-bars" });
   const bar = page.locator("[data-fui-loading] .fui-progress").nth(1);

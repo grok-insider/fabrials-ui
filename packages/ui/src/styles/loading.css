@@ -66,9 +66,12 @@
   [data-fui-loading] > .fui-loading-content > * {
     mix-blend-mode: luminosity;
   }
+  /* Faces named as one picture are still discs (listed below), and so is their count. */
   [data-fui-loading]
     > .fui-loading-content
-    :is(svg, img, video, picture, [role="img"]):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    :is(svg, img, video, picture, [role="img"]):not(
+      :where(.fui-avatar, .fui-avatar-group, [data-skeleton="keep"], [data-skeleton="keep"] *)
+    ) {
     background-color: var(--fui-skeleton) !important;
     border-radius: var(--fui-radius-xs);
     box-shadow: none !important;
