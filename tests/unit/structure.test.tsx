@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   AppHeader,
@@ -400,32 +401,30 @@ test("BulkActions parts: one count for a status and an actions group that sit in
   assert.ok(!styleRules(styles).some(({ selectors }) => selectors.join().includes(".fui-bulk-actions-root"))); // no look of its own: the layout is the consumer's
 });
 
-test("tabs: the root has a class, a strip is data-scrollable, a vertical rail has its own rules and the indicator follows the active tab", () => {
-  const html = renderToStaticMarkup(
-    <Tabs defaultValue="a" orientation="vertical">
-      <TabsList aria-label="Sections" scrollable="narrow"><TabsTrigger value="a">A</TabsTrigger></TabsList>
-    </Tabs>,
-  );
-  assert.match(html, /class="fui-tabs"/);
-  assert.match(html, /data-scrollable="narrow"/);
-  assert.match(renderToStaticMarkup(<Tabs defaultValue="a"><TabsList aria-label="s" scrollable><TabsTrigger value="a">A</TabsTrigger></TabsList></Tabs>), /data-scrollable="always"/);
-  assert.doesNotMatch(renderToStaticMarkup(<Tabs defaultValue="a"><TabsList aria-label="s"><TabsTrigger value="a">A</TabsTrigger></TabsList></Tabs>), /data-scrollable/);
-  const rail = declared(styles, '.fui-tabs-list[data-orientation="vertical"]');
-  assert.equal(rail["flex-direction"], "column");
-  assert.equal(rail["border-inline-end"], "1px solid var(--sidebar-border)");
-  assert.equal(declared(styles, '.fui-tabs-list[data-orientation="vertical"] .fui-tab[data-active]').background, "var(--fui-sidebar-active)");
-  const bar = declared(styles, '.fui-tabs-list[data-orientation="vertical"] .fui-tabs-indicator');
-  assert.equal(bar["inset-inline-start"], "0");
-  assert.equal(bar.width, "var(--fui-bar)");
-  assert.equal(bar.background, "var(--brand-ink)");
-  const strip = declared(styles, '.fui-tabs-list[data-scrollable="always"]');
-  assert.equal(strip["flex-wrap"], "nowrap");
-  assert.equal(strip["overflow-x"], "auto");
-  assert.equal(strip["scroll-snap-type"], "x proximity");
-  assert.equal(declared(styles, '.fui-tabs-list[data-scrollable="always"] .fui-tab:focus-visible')["outline-offset"], "-2px");
-  assert.deepEqual(declared(styles, '.fui-tabs-list[data-scrollable="narrow"]', "@media (max-width: 47.99rem)"), strip);
-  // The indicator is anchored to the active tab, so a wrapped list still underlines the right row.
-  const indicator = declared(styles, ".fui-tabs-indicator");
-  assert.equal(indicator.top, "calc(var(--active-tab-top) + var(--active-tab-height) - 1px)");
-  assert.equal(indicator.bottom, undefined);
+test("tabs: the word is on the line of its panel, the line is as wide as the word, and the target is a control's", () => {
+  const tabs = (list: Partial<ComponentProps<typeof TabsList>>) =>
+    renderToStaticMarkup(
+      <Tabs defaultValue="a">
+        <TabsList aria-label="Sections" {...list}>
+          <TabsTrigger value="a">A</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    );
+  // A strip that scrolls is a box of its own around the list, as the links of NavTabs have.
+  assert.doesNotMatch(tabs({}), /fui-tabs-strip/);
+  assert.match(tabs({ scrollable: true }), /<div class="fui-tabs-strip"><div [^>]*class="fui-tabs-list"/);
+  assert.match(tabs({ scrollable: "narrow" }), /<div class="fui-tabs-strip" data-narrow="true">/);
+  // Before it runs, a page has the indicator hidden: the chosen tab draws its own mark, so there is one in every frame.
+  assert.match(tabs({}), /<span [^>]*hidden=""[^>]*class="fui-tabs-indicator"[^>]*><\/span><button/);
+  const line = declared(styles, ".fui-tabs-indicator");
+  assert.deepEqual([line.top, line.width, line.height], ["calc(var(--active-tab-top) + var(--active-tab-height) + 3px)", "var(--active-tab-width)", "2px"]);
+  const own = declared(styles, ".fui-tab[data-active]::after");
+  assert.deepEqual([own["inset-block-end"], own["inset-inline"], own["block-size"], own.background], ["-5px", "0", "2px", line.background]);
+  assert.equal(declared(styles, ".fui-tabs-indicator:not([hidden]) ~ .fui-tab::after").content, "none");
+  assert.equal(declared(styles, ".fui-tab").padding, "0");
+  // A column says the current tab with a fill: no line, no surface, no edge.
+  const column = '.fui-tabs-list[data-orientation="vertical"]';
+  assert.equal(declared(styles, `${column} > .fui-tab[data-active]`).background, "var(--fui-fill)");
+  assert.equal(declared(styles, `${column} > .fui-tabs-indicator`).display, "none");
+  assert.deepEqual([declared(styles, column).border, declared(styles, column).background], ["0", undefined]);
 });

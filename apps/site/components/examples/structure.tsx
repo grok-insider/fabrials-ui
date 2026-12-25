@@ -45,8 +45,6 @@ import {
 } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 
-const panel = { padding: "var(--fui-space-3) 0", color: "var(--muted-foreground)" } as const;
-
 export const tabsExamples: ExampleSet = {
   examples: [
     {
@@ -69,15 +67,9 @@ export const tabsExamples: ExampleSet = {
             <TabsTrigger value="keys">Proxy keys</TabsTrigger>
             <TabsTrigger value="accounts">Accounts</TabsTrigger>
           </TabsList>
-          <TabsContent style={panel} value="models">
-            Usage grouped by model.
-          </TabsContent>
-          <TabsContent style={panel} value="keys">
-            Usage grouped by proxy key.
-          </TabsContent>
-          <TabsContent style={panel} value="accounts">
-            Usage grouped by account.
-          </TabsContent>
+          <TabsContent value="models">Usage grouped by model.</TabsContent>
+          <TabsContent value="keys">Usage grouped by proxy key.</TabsContent>
+          <TabsContent value="accounts">Usage grouped by account.</TabsContent>
         </Tabs>
       ),
       align: "start",
@@ -85,7 +77,7 @@ export const tabsExamples: ExampleSet = {
     {
       id: "segmented",
       title: "Segmented",
-      description: "`variant=\"segmented\"` on the list draws the tabs as segments in a well, for a small switch of view inside a panel.",
+      description: "`variant=\"segmented\"` on the list draws the tabs as parts of a track, for a small switch of view inside a panel.",
       code: `<TabsList variant="segmented" aria-label="Chart">…</TabsList>`,
       render: () => (
         <Tabs defaultValue="day">
@@ -99,8 +91,8 @@ export const tabsExamples: ExampleSet = {
     },
     {
       id: "vertical",
-      title: "A rail of sections",
-      description: "`orientation=\"vertical\"` is a settings rail: the current section is a raised row with the Stormlight bar, and the arrows move up and down.",
+      title: "Beside the panel",
+      description: "`orientation=\"vertical\"` puts the tabs in a column beside the panel, for the sections of a settings page. The arrows move up and down; on a phone the column is above the panel.",
       code: `<Tabs defaultValue="identity" orientation="vertical">
   <TabsList aria-label="Settings sections">
     <TabsTrigger value="mailboxes">Mailboxes</TabsTrigger>
@@ -110,25 +102,15 @@ export const tabsExamples: ExampleSet = {
   <TabsContent value="identity">…</TabsContent>
 </Tabs>`,
       render: () => (
-        <Tabs
-          defaultValue="identity"
-          orientation="vertical"
-          style={{ width: "min(100%, 30rem)", border: "1px solid var(--border)", borderRadius: "var(--fui-radius-plate)", overflow: "hidden", background: "var(--card)" }}
-        >
+        <Tabs defaultValue="identity" orientation="vertical" style={{ width: "min(100%, 26rem)" }}>
           <TabsList aria-label="Settings sections">
             <TabsTrigger value="mailboxes">Mailboxes</TabsTrigger>
             <TabsTrigger value="identity">Identity</TabsTrigger>
             <TabsTrigger value="privacy">Privacy</TabsTrigger>
           </TabsList>
-          <TabsContent style={{ padding: "var(--fui-space-4)" }} value="mailboxes">
-            Three mailboxes.
-          </TabsContent>
-          <TabsContent style={{ padding: "var(--fui-space-4)" }} value="identity">
-            How you appear when you send.
-          </TabsContent>
-          <TabsContent style={{ padding: "var(--fui-space-4)" }} value="privacy">
-            What leaves this device.
-          </TabsContent>
+          <TabsContent value="mailboxes">Three mailboxes.</TabsContent>
+          <TabsContent value="identity">How you appear when you send.</TabsContent>
+          <TabsContent value="privacy">What leaves this device.</TabsContent>
         </Tabs>
       ),
       align: "start",

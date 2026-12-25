@@ -241,26 +241,6 @@
     gap: var(--fui-space-1);
     min-width: 0;
   }
-  .fui-site-nav :is(a, button):not(.fui-button):not(.fui-nav-menu-trigger):not(
-      .fui-nav-menu-link
-    ) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.25rem;
-    padding: 0 var(--fui-space-2-5);
-    border-radius: var(--fui-radius-md);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-sm);
-    font-weight: var(--fui-weight-medium);
-    text-decoration: none;
-    transition:
-      color var(--fui-duration) var(--fui-ease),
-      background-color var(--fui-duration) var(--fui-ease);
-  }
-  .fui-site-nav [aria-current="page"] {
-    background: var(--fui-surface-hover);
-    color: var(--foreground);
-  }
   .fui-site-actions {
     display: flex;
     align-items: center;
@@ -283,47 +263,12 @@
   .fui-site-actions .fui-button.fui-command-trigger {
     inline-size: auto;
   }
-  @media (hover: hover) and (pointer: fine) {
-    .fui-site-nav :is(a, button):hover {
-      color: var(--foreground);
-    }
-    .fui-site-nav :is(a, button):not(.fui-button):hover {
-      background: var(--accent);
-      color: var(--foreground);
-    }
-  }
   @media (max-width: 767px), (pointer: coarse) {
     .fui-site-nav {
       display: none;
     }
     .fui-site-mobile-menu {
       display: flex;
-    }
-  }
-  /* Site navigation: crisp active indicator and hover affordance so headers read as finished product chrome. */
-  .fui-site-nav :is(a, button):not(.fui-button):not(.fui-nav-menu-trigger):not(.fui-nav-menu-link) {
-    position: relative;
-  }
-  .fui-site-nav [aria-current="page"]::after {
-    content: "";
-    position: absolute;
-    inset-inline: var(--fui-space-2-5);
-    inset-block-end: 0;
-    block-size: var(--fui-bar);
-    border-radius: var(--fui-radius-full);
-    background: var(--brand-ink);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    /* Interactive buttons and borderless tonal plates: smooth tonal shift on hover instead of heavy perimeter boxes. */
-    .fui-site-nav :is(a, button):not(.fui-button):not(.fui-nav-menu-trigger):not(.fui-nav-menu-link):hover {
-      background: var(--fui-surface-hover);
-      color: var(--foreground);
-    }
-  }
-  @media (forced-colors: active) {
-    /* Forced-colors: borderless tonal containers recover a crisp 1px CanvasText boundary in Windows high contrast. */
-    .fui-site-nav [aria-current="page"]::after {
-      background: Highlight;
     }
   }
   .fui-workspace a:focus-visible {

@@ -81,6 +81,8 @@ const stories: Record<string, string> = {
   "feedback-tags": "tests-feedback--tags",
   "feedback-progress": "tests-feedback--progress-bars",
   "feedback-text": "tests-feedback--text",
+  "navigation-tabs": "tests-navigation--tabs",
+  "navigation-bars": "tests-navigation--bars",
   "structure-items": "tests-structure--items",
   "structure-header": "tests-structure--application-header",
   "structure-header-full": "tests-structure--full-width-header",

@@ -1,301 +1,224 @@
 /* Tabs, NavTabs, NavigationMenu, NavSwitcher, Breadcrumb, Pagination and SkipLink. */
 @layer components {
+  /* Tabs. A line tab is as wide as its word: the word starts where the panel starts and the line under it is no wider. The
+     target is a control's: it reaches into the gap beside the word and to the edges of the row, which the focus ring fills. */
   .fui-tabs-list {
     position: relative;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--fui-space-1);
-    border-bottom: 1px solid var(--border);
+    column-gap: var(--fui-space-6);
+    border-block-end: 1px solid var(--border);
   }
-  .fui-tabs-list:not(:has(.fui-tabs-indicator)) .fui-tab[data-active] {
-    box-shadow: inset 0 -2px 0 var(--brand);
-  }
-  .fui-tabs-indicator {
-    position: absolute;
-    pointer-events: none;
-    /* it sits over the edge of the active tab: it must not take the pointer, or the tab's real target is short */
-    /* Anchored to the active tab's own bottom edge (not the list's), so a list that wraps onto two rows still underlines the right one. */
-    top: calc(var(--active-tab-top) + var(--active-tab-height) - 1px);
-    left: 0;
-    height: 2px;
-    width: var(--active-tab-width);
-    translate: var(--active-tab-left) 0;
-    background: var(--brand);
-    /* A line 2 px high: at 240 ms the eye is on the new tab before it is. */
-    transition:
-      translate var(--fui-duration-fast) var(--fui-ease),
-      width var(--fui-duration-fast) var(--fui-ease);
-  }
-  .fui-tabs-list[data-variant="segmented"] {
-    /* As wide as its items in any parent (a grid or flex column would stretch it and leave an empty track on the right). */
-    inline-size: fit-content;
-    max-inline-size: 100%;
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border: 0;
-    border-radius: var(--fui-radius-md);
-    background: var(--fui-fill);
+  .fui-tab {
     position: relative;
-    isolation: isolate;
-  }
-  .fui-tabs-list[data-variant="segmented"] .fui-tab {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: var(--fui-space-1-5);
-    min-height: calc(var(--fui-control-height) - 6px);
-    padding: 0 var(--fui-space-3);
+    gap: var(--fui-space-2);
+    min-block-size: calc(var(--fui-control-height) - 8px);
+    margin-block: 4px;
+    padding: 0;
     border: 0;
-    border-radius: calc(var(--fui-radius-md) - 2px);
+    border-radius: var(--fui-radius-sm);
     background: transparent;
     color: var(--muted-foreground);
     font: inherit;
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-sm);
+    text-decoration: none;
     cursor: pointer;
-    transition:
-      background-color var(--fui-duration) var(--fui-ease),
-      color var(--fui-duration) var(--fui-ease);
+    transition: color var(--fui-duration-fast) var(--fui-ease);
   }
-  .fui-tabs-list[data-variant="segmented"] .fui-tab[data-active] {
-    background: var(--fui-segment);
+  .fui-tab::before {
+    content: "";
+    position: absolute;
+    inset-block: -4px;
+    inset-inline: calc(var(--fui-space-6) / -2);
+  }
+  .fui-tab svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  .fui-tab[data-active] {
     color: var(--foreground);
   }
-  /* Tabs for a vertical rail and a one-line strip that scrolls. The rail sits on the sidebar surface (its current
-     row is --sidebar-accent, a 2 px Stormlight bar on the inline-start edge); the strip keeps the underline. */
-  .fui-tabs[data-orientation="vertical"] {
-    display: grid;
-    grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+  @media (hover: hover) {
+    .fui-tab:not([data-active], [data-disabled]):hover {
+      color: var(--foreground);
+    }
+  }
+  /* The line lies over the hairline. It is the indicator, which moves to the next tab; or the tab's own, where nothing moves:
+     links, a strip a host draws itself, a page that is not running yet. */
+  .fui-tabs-indicator {
+    position: absolute;
+    top: calc(var(--active-tab-top) + var(--active-tab-height) + 3px);
+    left: 0;
+    width: var(--active-tab-width);
+    height: 2px;
+    translate: var(--active-tab-left) 0;
+    background: var(--brand);
+    pointer-events: none;
+    transition:
+      translate var(--fui-duration-fast) var(--fui-ease),
+      width var(--fui-duration-fast) var(--fui-ease);
+  }
+  .fui-tab[data-active]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -5px;
+    block-size: 2px;
+    background: var(--brand);
+  }
+  .fui-tabs-indicator:not([hidden]) ~ .fui-tab::after {
+    content: none;
+  }
+  .fui-tab-panel {
+    padding-block-start: var(--fui-space-5);
+    outline: none;
+  }
+  /* One line that scrolls. The strip is 4 px wider than its column on both sides, so that the ring of its first tab is whole;
+     the tabs and the hairline stay on the column. */
+  .fui-tabs-strip {
     min-inline-size: 0;
-    min-block-size: 0;
-  }
-  .fui-tabs-list[data-orientation="vertical"] {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-content: start;
-    gap: 2px;
-    padding: var(--fui-space-3);
-    border-bottom: 0;
-    border-inline-end: 1px solid var(--sidebar-border);
-    background: var(--sidebar);
-    overflow-y: auto;
-  }
-  .fui-tabs-list[data-orientation="vertical"] .fui-tab {
-    justify-content: flex-start;
-    inline-size: 100%;
-    min-block-size: var(--fui-control-height-lg);
-    border-radius: var(--fui-radius-md);
-    text-align: start;
-    white-space: nowrap;
-  }
-  .fui-tabs-list[data-orientation="vertical"] .fui-tab:focus-visible {
-    outline-offset: -2px;
-  }
-  .fui-tabs-list[data-orientation="vertical"] .fui-tab[data-active] {
-    background: var(--fui-sidebar-active);
-    color: var(--sidebar-accent-foreground);
-  }
-  .fui-tabs-list[data-orientation="vertical"] .fui-tabs-indicator {
-    top: 0;
-    bottom: auto;
-    left: auto;
-    inset-inline-start: 0;
-    width: var(--fui-bar);
-    height: calc(var(--active-tab-height) - 1.125rem);
-    translate: 0 calc(var(--active-tab-top) + 0.5625rem);
-    border-radius: var(--fui-radius-full);
-    background: var(--brand-ink);
-  }
-  .fui-tabs-list[data-scrollable="always"] {
-    flex-wrap: nowrap;
+    margin-inline: -4px;
+    padding-inline: 4px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
   }
-  .fui-tabs-list[data-scrollable="always"]::-webkit-scrollbar {
-    display: none;
+  .fui-tabs-strip > .fui-tabs-list {
+    flex-wrap: nowrap;
+    inline-size: max-content;
+    min-inline-size: 100%;
   }
-  .fui-tabs-list[data-scrollable="always"] .fui-tab {
+  .fui-tabs-strip .fui-tab {
     flex: none;
     scroll-snap-align: center;
     white-space: nowrap;
   }
-  /* The list scrolls, so the indicator moves inside its box and the ring stays inside the tab (an outline would be clipped). */
-  .fui-tabs-list[data-scrollable="always"] .fui-tabs-indicator {
-    top: calc(var(--active-tab-top) + var(--active-tab-height) - 2px);
+  /* What it reaches past the last word is not something to scroll to. */
+  .fui-tabs-strip .fui-tab:last-child::before {
+    inset-inline-end: 0;
   }
-  .fui-tabs-list[data-scrollable="always"] .fui-tab:focus-visible {
-    outline-offset: -2px;
+  .fui-nav-tab-count {
+    color: var(--muted-foreground);
+    font-weight: var(--fui-weight-regular);
+    font-variant-numeric: tabular-nums;
   }
-  @media (max-width: 47.99rem) {
-    .fui-tabs-list[data-scrollable="narrow"] {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x proximity;
-      scrollbar-width: none;
+  @media (min-width: 48rem) {
+    .fui-tabs-strip[data-narrow] {
+      overflow: visible;
     }
-    .fui-tabs-list[data-scrollable="narrow"]::-webkit-scrollbar {
-      display: none;
-    }
-    .fui-tabs-list[data-scrollable="narrow"] .fui-tab {
-      flex: none;
-      scroll-snap-align: center;
-      white-space: nowrap;
-    }
-    .fui-tabs-list[data-scrollable="narrow"] .fui-tabs-indicator {
-      top: calc(var(--active-tab-top) + var(--active-tab-height) - 2px);
-    }
-    .fui-tabs-list[data-scrollable="narrow"] .fui-tab:focus-visible {
-      outline-offset: -2px;
+    .fui-tabs-strip[data-narrow] > .fui-tabs-list {
+      flex-wrap: wrap;
+      inline-size: auto;
     }
   }
-  @media (max-width: 767px), (pointer: coarse) {
-    .fui-tabs-list[data-variant="segmented"] .fui-tab {
-      position: relative;
-    }
-    .fui-tabs-list[data-variant="segmented"] .fui-tab::before {
-      content: "";
-      position: absolute;
-      inset-block: -3px;
-      inset-inline: 0;
-    }
-  }
-  @media (forced-colors: active) {
-    /* The tabs' underline, and the bar of a vertical list (whose own rule has three classes of specificity). */
-    .fui-tabs-list .fui-tabs-indicator.fui-tabs-indicator {
-      background: Highlight;
-    }
-    .fui-tabs-list:not([data-variant="segmented"]):not(:has(.fui-tabs-indicator)) .fui-tab[data-active]::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      inset-block-end: 0;
-      block-size: 2px;
-      background: Highlight;
-    }
-    .fui-tabs-list[data-variant="segmented"] {
-      outline: 1px solid CanvasText;
-      outline-offset: -1px;
-    }
-    .fui-tabs-list[data-variant="segmented"] .fui-tab[data-active],
-    .fui-tabs-list:not([data-variant="segmented"]):not(:has(.fui-tabs-indicator)) .fui-tab[data-active] {
-      position: relative;
-    }
-    .fui-tabs-list[data-variant="segmented"] .fui-tab[data-active]::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0.25rem;
-      inset-block-end: 2px;
-      block-size: 3px;
-      background: Highlight;
-    }
-  }
-  .fui-tabs-plate {
-    content: "";
-    position: absolute;
-    z-index: 0;
-    border-radius: calc(var(--fui-radius-md) - 2px);
-    background: var(--fui-segment);
-    pointer-events: none;
-    top: var(--active-tab-top);
-    left: var(--active-tab-left);
-    right: var(--active-tab-right);
-    height: var(--active-tab-height);
-  }
-  /* A list that scrolls measures its right edge from its scroll width, which the plate cannot use: it keeps a width. */
-  .fui-tabs-list[data-scrollable] > .fui-tabs-plate {
-    right: auto;
-    width: var(--active-tab-width);
-  }
-  .fui-tabs-list[data-variant="segmented"]:has(> .fui-tabs-plate) > .fui-tab {
-    position: relative;
-    z-index: 1;
-  }
-  @media (forced-colors: none) {
-    .fui-tabs-list[data-variant="segmented"]:has(> .fui-tabs-plate) > .fui-tab[data-active] {
-      background: transparent;
-      box-shadow: none;
-    }
-  }
-  @media (forced-colors: active) {
-    .fui-tabs-plate {
-      display: none;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-tabs-plate {
-      transition:
-        left var(--fui-duration-slow) var(--fui-ease-out),
-        right var(--fui-duration-slow) var(--fui-ease-out),
-        top var(--fui-duration-slow) var(--fui-ease-out),
-        width var(--fui-duration-slow) var(--fui-ease-out),
-        height var(--fui-duration-slow) var(--fui-ease-out);
-    }
-    .fui-tabs-plate[data-activation-direction="right"] {
-      transition-delay: 40ms, 0ms, 0ms, 0ms, 0ms;
-    }
-    .fui-tabs-plate[data-activation-direction="left"] {
-      transition-delay: 0ms, 40ms, 0ms, 0ms, 0ms;
-    }
-    .fui-tabs-list[data-variant="segmented"]:has(> .fui-tabs-plate) > .fui-tab {
-      transition-duration: var(--fui-duration-slow);
-    }
-  }
-  .fui-tabs-list-segmented:not([data-variant]) {
+  /* A track with a plate under the chosen part. As wide as its parts in any parent: a grid would stretch it and leave an empty
+     end. Where nothing moves, the chosen tab paints the plate itself. */
+  .fui-tabs-list-segmented {
+    display: inline-flex;
+    gap: 2px;
     inline-size: fit-content;
     max-inline-size: 100%;
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px;
     padding: 3px;
     border: 0;
     border-radius: var(--fui-radius-md);
     background: var(--fui-fill);
   }
-  .fui-tabs-list-segmented:not([data-variant]) :is(.fui-tab, [role="tab"])[data-active] {
-    background: var(--fui-segment);
-    color: var(--foreground);
+  .fui-tabs-strip > .fui-tabs-list-segmented {
+    min-inline-size: 0;
+    max-inline-size: none;
   }
-  @media (forced-colors: active) {
-    .fui-tabs-list-segmented:not([data-variant]) {
-      outline: 1px solid CanvasText;
-      outline-offset: -1px;
-      box-shadow: none;
+  .fui-tabs-list-segmented > .fui-tab {
+    justify-content: center;
+    gap: var(--fui-space-1-5);
+    min-block-size: calc(var(--fui-control-height) - 6px);
+    margin-block: 0;
+    padding-inline: var(--fui-space-3);
+  }
+  .fui-tabs-list-segmented > .fui-tab::before {
+    inset: -3px -1px;
+  }
+  .fui-tabs-list-segmented > .fui-tab[data-active] {
+    background: var(--fui-segment);
+  }
+  .fui-tabs-list-segmented > .fui-tab::after {
+    content: none;
+  }
+  .fui-tabs-plate {
+    position: absolute;
+    top: var(--active-tab-top);
+    left: var(--active-tab-left);
+    right: var(--active-tab-right);
+    height: var(--active-tab-height);
+    border-radius: var(--fui-radius-sm);
+    background: var(--fui-segment);
+    pointer-events: none;
+  }
+  .fui-tabs-plate:not([hidden]) ~ .fui-tab[data-active] {
+    background: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The edge that goes ahead leaves first, so the plate stretches towards the new part and closes behind. */
+    .fui-tabs-plate {
+      transition:
+        left var(--fui-duration-slow) var(--fui-ease-out),
+        right var(--fui-duration-slow) var(--fui-ease-out),
+        top var(--fui-duration-slow) var(--fui-ease-out),
+        height var(--fui-duration-slow) var(--fui-ease-out);
+    }
+    .fui-tabs-plate[data-activation-direction="right"] {
+      transition-delay: 40ms, 0ms, 0ms, 0ms;
+    }
+    .fui-tabs-plate[data-activation-direction="left"] {
+      transition-delay: 0ms, 40ms, 0ms, 0ms;
     }
   }
-  .fui-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-height: var(--fui-control-height);
-    padding: 0 var(--fui-space-3);
+  /* A column of tabs beside the panel, as rows of a navigation: the current one is a fill. */
+  .fui-tabs[data-orientation="vertical"] {
+    display: grid;
+    grid-template-columns: fit-content(13rem) minmax(0, 1fr);
+    column-gap: var(--fui-space-8);
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .fui-tabs-list[data-orientation="vertical"] {
+    flex-flow: column;
+    row-gap: 2px;
     border: 0;
-    border-radius: var(--fui-radius-sm) var(--fui-radius-sm) 0 0;
-    background: transparent;
-    color: var(--muted-foreground);
-    font: inherit;
-    font-size: var(--fui-text-sm);
-    font-weight: var(--fui-weight-medium);
-    cursor: pointer;
-    transition: color var(--fui-duration) var(--fui-ease);
+    overflow-y: auto;
   }
-  .fui-tab svg {
-    width: 1rem;
-    height: 1rem;
+  .fui-tabs-list[data-orientation="vertical"] > .fui-tab {
+    min-block-size: var(--fui-control-height-sm);
+    margin-block: 0;
+    padding: var(--fui-space-1-5) var(--fui-space-3);
+    text-align: start;
   }
-  .fui-tab[data-active] {
-    color: var(--foreground);
+  .fui-tabs-list[data-orientation="vertical"] > .fui-tab::before,
+  .fui-tabs-list[data-orientation="vertical"] > .fui-tab::after {
+    content: none;
   }
-  .fui-tab-panel {
-    padding-top: var(--fui-space-5);
-    outline: none;
+  .fui-tabs-list[data-orientation="vertical"] > .fui-tab:focus-visible {
+    outline-offset: -2px;
+  }
+  .fui-tabs-list[data-orientation="vertical"] > .fui-tab[data-active] {
+    background: var(--fui-fill);
+  }
+  .fui-tabs-list[data-orientation="vertical"] > .fui-tabs-indicator {
+    display: none;
+  }
+  /* The first line of the panel is on the line of the first tab. */
+  .fui-tabs[data-orientation="vertical"] > .fui-tab-panel {
+    padding-block-start: calc((var(--fui-control-height-sm) - var(--fui-leading-sm)) / 2);
+  }
+  @media (max-width: 47.99rem) {
+    .fui-tabs[data-orientation="vertical"] {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--fui-space-3);
+    }
   }
   .fui-nav-switcher-trigger {
     display: flex;
@@ -438,30 +361,26 @@
     background: var(--border);
     list-style: none;
   }
-  .fui-nav-menu {
-    position: relative;
-    display: flex;
-    align-items: center;
-    max-width: max-content;
-  }
+  /* What a bar of navigation holds: the triggers and links of NavigationMenu, and the plain links of a SiteHeader. The page you
+     are on, and the trigger whose panel is open, are a fill; the pointer only brings the ink up, so they are never confused. */
   .fui-nav-menu-list {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--fui-space-1);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .fui-nav-menu-item {
-    position: relative;
-  }
   .fui-nav-menu-trigger,
-  .fui-nav-menu-list > .fui-nav-menu-item > .fui-nav-menu-link {
+  :where(.fui-nav-menu-list > .fui-nav-menu-item) > .fui-nav-menu-link,
+  :where(.fui-site-nav) :is(a, button):not([class*="fui-"]) {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--fui-space-1);
-    min-height: 2.25rem;
-    padding: 0 var(--fui-space-2-5);
+    min-block-size: var(--fui-control-height-sm);
+    /* The word is on the line of the words in the panel under it: its edge, its padding and a row's. */
+    padding: 0 calc(var(--fui-space-3) + 1px);
     border: 0;
     border-radius: var(--fui-radius-md);
     background: transparent;
@@ -469,67 +388,74 @@
     font: inherit;
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
     transition:
-      background-color var(--fui-duration) var(--fui-ease),
-      color var(--fui-duration) var(--fui-ease);
-  }
-  .fui-nav-menu-trigger[data-popup-open] {
-    background: var(--accent);
-    color: var(--foreground);
+      background-color var(--fui-duration-fast) var(--fui-ease),
+      color var(--fui-duration-fast) var(--fui-ease);
   }
   .fui-nav-menu-chevron {
-    width: 0.75rem;
-    height: 0.75rem;
-    transition: rotate var(--fui-duration) var(--fui-ease);
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
   }
-  .fui-nav-menu-trigger[data-popup-open] .fui-nav-menu-chevron {
-    rotate: 180deg;
-  }
-  .fui-nav-menu-link[data-active],
-  .fui-nav-menu-link[aria-current="page"] {
+  :where(.fui-nav-menu-content) .fui-nav-menu-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+    min-block-size: var(--fui-control-height-sm);
+    padding: var(--fui-space-1-5) var(--fui-space-2);
+    border-radius: var(--fui-radius-sm);
     color: var(--foreground);
+    text-decoration: none;
+  }
+  .fui-nav-menu-link svg {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    color: var(--muted-foreground);
+  }
+  @media (hover: hover) {
+    .fui-nav-menu-trigger:hover,
+    .fui-nav-menu-link:hover,
+    .fui-site-nav :is(a, button):not([class*="fui-"]):hover {
+      color: var(--foreground);
+    }
+    .fui-nav-menu-content .fui-nav-menu-link:hover {
+      background: var(--fui-fill);
+    }
+  }
+  .fui-nav-menu-trigger:is([data-popup-open], [aria-current="true"]),
+  .fui-nav-menu-link:is([data-active], [aria-current="page"]),
+  .fui-site-nav [aria-current="page"]:not([class*="fui-"]) {
+    background: var(--fui-fill);
+    color: var(--foreground);
+  }
+  /* In a panel the rows are in ink and a hovered one is a fill, so the current one is a stronger fill. */
+  .fui-nav-menu-content .fui-nav-menu-link:is([data-active], [aria-current="page"]) {
+    background: var(--fui-fill-hover);
+  }
+  .fui-nav-menu-trigger:active,
+  .fui-nav-menu-link:active,
+  .fui-site-nav :is(a, button):not([class*="fui-"]):active {
+    background: var(--fui-fill-hover);
+    transition: none;
+  }
+  .fui-nav-menu-content .fui-nav-menu-link:focus-visible {
+    outline-offset: -2px;
   }
   .fui-nav-menu-content {
     display: grid;
     gap: 2px;
-    min-width: 14rem;
-    padding: var(--fui-space-1-5);
-    transition:
-      opacity var(--fui-duration) var(--fui-ease),
-      transform var(--fui-duration) var(--fui-ease);
-  }
-  .fui-nav-menu-content:is([data-starting-style], [data-ending-style]) {
-    opacity: 0;
-  }
-  .fui-nav-menu-content .fui-nav-menu-link {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-height: 2.25rem;
-    padding: var(--fui-space-2) var(--fui-space-2-5);
-    border-radius: var(--fui-radius-lg);
-    color: var(--foreground);
-    text-decoration: none;
-    transition: background-color var(--fui-duration) var(--fui-ease);
-  }
-  .fui-nav-menu-link svg {
-    width: 1rem;
-    height: 1rem;
-    color: var(--muted-foreground);
+    min-inline-size: 14rem;
+    padding: var(--fui-space-1);
   }
   .fui-nav-menu-positioner {
     width: var(--positioner-width);
     height: var(--positioner-height);
     max-width: var(--available-width);
-    transition:
-      top var(--fui-duration-slow) var(--fui-ease),
-      left var(--fui-duration-slow) var(--fui-ease);
-  }
-  .fui-nav-menu-positioner[data-instant] {
-    transition: none;
   }
   .fui-nav-menu-popup {
     position: relative;
@@ -542,18 +468,51 @@
     color: var(--popover-foreground);
     box-shadow: var(--fui-overlay-shadow);
     backdrop-filter: var(--fui-overlay-filter);
-    transform-origin: var(--transform-origin);
-    transition:
-      opacity var(--fui-duration) var(--fui-ease),
-      transform var(--fui-duration) var(--fui-ease),
-      width var(--fui-duration-slow) var(--fui-ease),
-      height var(--fui-duration-slow) var(--fui-ease);
   }
   .fui-nav-menu-viewport {
     position: relative;
     width: 100%;
     height: 100%;
-    overflow: hidden;
+  }
+  /* It arrives and leaves as every overlay does. Once open it is one plate that goes from trigger to trigger: it takes the place
+     and the size of the next panel with the spring, while the words of one fade into the words of the other. */
+  .fui-nav-menu-popup,
+  .fui-nav-menu-content {
+    transition: opacity var(--fui-duration-fade) var(--fui-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-nav-menu-positioner {
+      transition:
+        top var(--fui-duration-spring) var(--fui-ease-spring),
+        left var(--fui-duration-spring) var(--fui-ease-spring);
+    }
+    .fui-nav-menu-popup {
+      transition:
+        opacity var(--fui-duration-fade) var(--fui-ease-out),
+        translate var(--fui-duration) var(--fui-ease-out),
+        width var(--fui-duration-spring) var(--fui-ease-spring),
+        height var(--fui-duration-spring) var(--fui-ease-spring);
+    }
+    .fui-nav-menu-popup:is([data-starting-style], [data-ending-style]) {
+      translate: 0 -4px;
+    }
+    .fui-nav-menu-popup[data-side="top"]:is([data-starting-style], [data-ending-style]) {
+      translate: 0 4px;
+    }
+  }
+  .fui-nav-menu-popup:is([data-starting-style], [data-ending-style]),
+  .fui-nav-menu-content[data-activation-direction]:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  .fui-nav-menu-popup[data-ending-style],
+  .fui-nav-menu-content[data-ending-style] {
+    transition-duration: var(--fui-duration-fade-exit);
+  }
+  /* Base UI marks the frames in which its place is not a movement: the first one, and while the window changes size. Opened,
+     changed or closed with a key, nothing of it moves or fades. */
+  .fui-nav-menu-positioner:is([data-instant], [data-keyed]),
+  .fui-nav-menu-positioner[data-keyed] :is(.fui-nav-menu-popup, .fui-nav-menu-content) {
+    transition: none;
   }
   .fui-nav-menu-indicator {
     display: flex;
@@ -568,47 +527,7 @@
     rotate: 45deg;
     background: var(--border);
   }
-  @media (hover: hover) and (pointer: fine) {
-    .fui-nav-menu-trigger:hover,
-    .fui-nav-menu-list > .fui-nav-menu-item > .fui-nav-menu-link:hover {
-      background: var(--accent);
-      color: var(--foreground);
-    }
-  }
-  .fui-nav-tabs {
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .fui-nav-tabs > .fui-tabs-list {
-    flex-wrap: nowrap;
-    min-width: max-content;
-  }
-  .fui-nav-tab {
-    color: var(--muted-foreground);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .fui-nav-tab:focus-visible {
-    outline: 2px solid var(--fui-focus);
-    outline-offset: -2px;
-  }
-  .fui-nav-tab-count {
-    min-width: 1.25rem;
-    padding: 0 var(--fui-space-1-5);
-    border-radius: var(--fui-radius-xs);
-    background: var(--muted);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.25rem;
-    text-align: center;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-nav-tab:not([data-active]):hover {
-      color: var(--foreground);
-    }
-  }
+  /* Breadcrumb: the way here in muted text, this page in ink. */
   .fui-breadcrumb-list {
     display: flex;
     flex-wrap: wrap;
@@ -619,51 +538,51 @@
     list-style: none;
     color: var(--muted-foreground);
     font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
   }
   .fui-breadcrumb-item {
     display: inline-flex;
     align-items: center;
     gap: var(--fui-space-1-5);
-    min-width: 0;
+    min-inline-size: 0;
   }
-  .fui-breadcrumb-link {
-    color: inherit;
-    text-decoration: none;
-    border-radius: var(--fui-radius-xs);
-    transition: color var(--fui-duration) var(--fui-ease);
-  }
-  .fui-breadcrumb-page {
-    color: var(--foreground);
-    font-weight: var(--fui-weight-medium);
-  }
-  .fui-breadcrumb-separator {
-    display: inline-flex;
-    color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
-  }
-  .fui-breadcrumb-slash {
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-control);
-  }
-  .fui-breadcrumb-separator svg,
-  .fui-breadcrumb-ellipsis svg {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-  .fui-breadcrumb-ellipsis {
-    display: inline-flex;
-    align-items: center;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .fui-tab:not([data-active]):hover,
-    .fui-breadcrumb-link:hover,
-    .fui-nav-menu-trigger:hover {
-      color: var(--foreground);
-    }
+  /* Two steps with no separator between them get one; it is not read out. */
+  .fui-breadcrumb-item + .fui-breadcrumb-item::before {
+    content: "/";
+    content: "/" / "";
   }
   .fui-breadcrumb-link,
   .fui-breadcrumb-page {
     min-inline-size: 0;
     overflow-wrap: anywhere;
+  }
+  .fui-breadcrumb-link {
+    position: relative;
+    border-radius: var(--fui-radius-xs);
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--fui-duration-fast) var(--fui-ease);
+  }
+  .fui-breadcrumb-page {
+    color: var(--foreground);
+  }
+  .fui-breadcrumb-separator svg {
+    display: block;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+  @media (hover: hover) {
+    .fui-breadcrumb-link:hover {
+      color: var(--foreground);
+    }
+  }
+  @media (pointer: coarse) {
+    .fui-breadcrumb-link::before {
+      content: "";
+      position: absolute;
+      inset-block: -12px;
+      inset-inline: -3px;
+    }
   }
   .fui-pagination-content {
     display: flex;
@@ -674,78 +593,106 @@
     padding: 0;
     list-style: none;
   }
-  .fui-pagination-link {
+  .fui-pagination-link,
+  .fui-pagination-ellipsis {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--fui-space-1);
-    min-width: var(--fui-control-height-sm);
-    min-height: var(--fui-control-height-sm);
-    padding: 0 var(--fui-space-2);
-    border: 1px solid transparent;
+    min-inline-size: var(--fui-control-height-sm);
+    min-block-size: var(--fui-control-height-sm);
+    padding-inline: var(--fui-space-2);
     border-radius: var(--fui-radius-md);
     color: var(--muted-foreground);
     font-size: var(--fui-text-control);
     font-weight: var(--fui-weight-medium);
     font-variant-numeric: tabular-nums;
+    line-height: var(--fui-leading-sm);
+  }
+  .fui-pagination-link {
+    position: relative;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--fui-duration) var(--fui-ease);
+    transition:
+      background-color var(--fui-duration-fast) var(--fui-ease),
+      color var(--fui-duration-fast) var(--fui-ease);
   }
   .fui-pagination-link svg {
-    width: 1rem;
-    height: 1rem;
+    inline-size: 1rem;
+    block-size: 1rem;
   }
-  /* Page numbers are readings (mono); Previous and Next stay words. */
-  .fui-pagination-link:not(:has(svg)) {
-    font-family: var(--fui-font-label);
+  .fui-pagination-step svg:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  /* On a phone the row keeps to one line: the two steps are their arrows, and keep their names. */
+  @media (max-width: 39.99rem) {
+    .fui-pagination-step > span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @media (hover: hover) {
+    .fui-pagination-link:hover {
+      color: var(--foreground);
+    }
   }
   .fui-pagination-link[aria-current="page"] {
-    position: relative;
+    background: var(--fui-fill);
     color: var(--foreground);
   }
-  .fui-pagination-link[aria-current="page"]::after {
-    content: "";
-    position: absolute;
-    inset-inline: var(--fui-space-1-5);
-    bottom: 0.1875rem;
-    height: 2px;
-    background: var(--brand);
+  .fui-pagination-link:active {
+    background: var(--fui-fill-hover);
+    transition: none;
   }
   .fui-pagination-link[aria-disabled="true"] {
     opacity: 0.5;
     pointer-events: none;
   }
-  .fui-pagination-ellipsis {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: var(--fui-control-height-sm);
-    color: var(--muted-foreground);
-  }
-  .fui-pagination-ellipsis svg {
-    width: 1rem;
-    height: 1rem;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .fui-nav-menu-content .fui-nav-menu-link:hover,
-    .fui-pagination-link:not([aria-current="page"]):hover {
-      background: var(--accent);
+  /* A fill is nothing in forced colours: what is current is a bar under its words, and a row of a column has it at its start. An
+     outline would be the focus ring. */
+  @media (forced-colors: active) {
+    .fui-tabs-indicator,
+    .fui-tab[data-active]::after {
+      background: Highlight;
     }
-  }
-  @media (max-width: 767px), (pointer: coarse) {
-    .fui-pagination-link,
-    .fui-nav-menu-trigger {
-      min-height: 2.75rem;
+    .fui-tabs-plate {
+      display: none;
     }
-  }
-  /* Glyphs that point along the line turn with it. */
-  .fui-pagination-step svg:dir(rtl) {
-    transform: scaleX(-1);
+    .fui-tabs-list-segmented {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .fui-tabs-list-segmented > .fui-tab[data-active]::after {
+      content: "";
+      inset-inline: 0.25rem;
+      inset-block-end: 2px;
+      block-size: 3px;
+    }
+    .fui-tabs-list[data-orientation="vertical"] > .fui-tab[data-active]::after {
+      content: "";
+      inset-block: 0.375rem;
+      inset-inline: 0 auto;
+      inline-size: 2px;
+      block-size: auto;
+    }
+    .fui-nav-menu-trigger:is([data-popup-open], [aria-current="true"])::after,
+    .fui-nav-menu-link:is([data-active], [aria-current="page"])::after,
+    .fui-site-nav [aria-current="page"]:not([class*="fui-"])::after,
+    .fui-pagination-link[aria-current="page"]::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0.5rem;
+      inset-block-end: 0;
+      block-size: 2px;
+      background: Highlight;
+    }
   }
   .fui-skip-link {
     position: fixed;
-    top: var(--fui-space-2);
+    inset-block-start: var(--fui-space-2);
     inset-inline-start: var(--fui-space-2);
     z-index: 100;
     padding: var(--fui-space-2) var(--fui-space-3);
@@ -754,9 +701,9 @@
     color: var(--primary-foreground);
     font-weight: var(--fui-weight-medium);
     text-decoration: none;
-    transform: translateY(-200%);
+    translate: 0 -200%;
   }
   .fui-skip-link:focus {
-    transform: translateY(0);
+    translate: none;
   }
 }

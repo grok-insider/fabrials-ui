@@ -383,18 +383,18 @@ const demos: Record<string, () => ReactNode> = {
           <TabsTrigger value="usage">Usage</TabsTrigger>
           <TabsTrigger value="cost">Cost</TabsTrigger>
         </TabsList>
-        <TabsContent value="usage" className="pt-3 text-sm">420 requests in June.</TabsContent>
-        <TabsContent value="cost" className="pt-3 text-sm">18 in June.</TabsContent>
+        <TabsContent value="usage">420 requests in June.</TabsContent>
+        <TabsContent value="cost">18 in June.</TabsContent>
       </Tabs>
-      <Tabs defaultValue="identity" orientation="vertical" className="overflow-hidden rounded-md border">
+      <Tabs defaultValue="identity" orientation="vertical">
         <TabsList aria-label="Settings sections">
           <TabsTrigger value="accounts">Mailboxes</TabsTrigger>
           <TabsTrigger value="identity">Identity</TabsTrigger>
           <TabsTrigger value="privacy">Privacy</TabsTrigger>
         </TabsList>
-        <TabsContent value="accounts" className="p-3 text-sm">Mailboxes.</TabsContent>
-        <TabsContent value="identity" className="p-3 text-sm">A vertical rail: the current row has a Stormlight bar.</TabsContent>
-        <TabsContent value="privacy" className="p-3 text-sm">Privacy.</TabsContent>
+        <TabsContent value="accounts">Three mailboxes.</TabsContent>
+        <TabsContent value="identity">How you appear when you send.</TabsContent>
+        <TabsContent value="privacy">What leaves this device.</TabsContent>
       </Tabs>
       <Tabs defaultValue="assistant" className="max-w-xs">
         <TabsList aria-label="Sections" scrollable>

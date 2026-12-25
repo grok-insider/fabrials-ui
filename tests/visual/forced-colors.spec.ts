@@ -155,12 +155,6 @@ for (const scheme of ["light", "dark"] as const) {
       expect(both).toEqual({ ring: "solid 2px", bar: system.Highlight, color: system.CanvasText });
     });
 
-    test("a vertical tab list's bar is Highlight too (its own rule paints --brand-ink with three classes of specificity)", async ({ page }) => {
-      await open(page, "tests-structure--sections", scheme);
-      const system = await palette(page);
-      expect(await style(page, '.fui-tabs-list[data-orientation="vertical"] .fui-tabs-indicator', ["backgroundColor"])).toEqual({ backgroundColor: system.Highlight });
-    });
-
     test("controls: the switch, checked and mixed checkboxes, progress and the native select", async ({ page }) => {
       await open(page, "tests-foundation--controls", scheme);
       const system = await palette(page);

@@ -93,29 +93,6 @@ test("the resizable handle moves with the arrows, Home and End, and a disabled h
   await expect(page.getByRole("separator", { name: "Resize the reader", exact: true })).toHaveAttribute("data-separator", "disabled");
 });
 
-test("a scrolling strip keeps the selected tab in view without moving the page, and a rail follows the arrow keys", async ({ page }) => {
-  await open(page, "tests-structure--sections", 390);
-  const strip = page.getByRole("tablist", { name: "Settings sections" }).nth(1);
-  const inside = () => strip.evaluate((list) => {
-    const tab = list.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
-    const box = list.getBoundingClientRect();
-    return tab.left >= box.left - 1 && tab.right <= box.right + 1;
-  });
-  await strip.scrollIntoViewIfNeeded();
-  await expect.poll(inside).toBe(true);
-  // A programmatic selection from a button outside the list (Playwright's own click would scroll its target into view and prove nothing).
-  await page.getByRole("button", { name: "Select Mailboxes from outside" }).click();
-  const before = await page.evaluate(() => scrollY); // after the click's own scrolling; the reveal must not move the page
-  await expect(strip.getByRole("tab", { name: "Mailboxes" })).toHaveAttribute("aria-selected", "true");
-  await expect.poll(inside).toBe(true);
-  expect(await strip.evaluate((list) => Math.abs(list.scrollLeft))).toBeLessThan(4);
-  expect(await page.evaluate(() => scrollY)).toBe(before);
-  const rail = page.getByRole("tablist", { name: "Settings sections" }).first();
-  await rail.getByRole("tab", { name: "Identity" }).focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(rail.getByRole("tab", { name: "Privacy" })).toBeFocused();
-});
-
 test("the switcher opens on the current link and Escape returns focus to its trigger", async ({ page }) => {
   await open(page, "tests-structure--navigation");
   const trigger = page.getByRole("button", { name: /Switch mailbox/ }).first();

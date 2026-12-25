@@ -314,8 +314,8 @@ test.describe("Pagination and Breadcrumb", () => {
     await expect(pagination.getByRole("link", { name: "1", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(pagination.getByRole("link", { name: "2", exact: true })).not.toHaveAttribute("aria-current", "page");
     // The ellipsis carries a name for a screen reader.
-    await expect(breadcrumb.locator(".fui-breadcrumb-ellipsis")).toHaveText("More pages");
-    await expect(pagination.locator(".fui-pagination-ellipsis")).toHaveText("More pages");
+    await expect(breadcrumb.locator(".fui-breadcrumb-ellipsis .fui-sr-only")).toHaveText("More pages");
+    await expect(pagination.locator(".fui-pagination-ellipsis .fui-sr-only")).toHaveText("More pages");
   });
 
   test("a step with no page is not a dead link in the tab order, and the trail is walked in order", async ({ page }) => {

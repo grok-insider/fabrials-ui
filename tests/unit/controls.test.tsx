@@ -173,9 +173,10 @@ test("segmented plates are placed by their four edges and slide leading edge fir
   assert.deepEqual([toggles.top, toggles.left, toggles.right, toggles.height], ["var(--fui-toggle-y)", "var(--fui-toggle-x)", "var(--fui-toggle-r)", "var(--fui-toggle-h)"]);
   const tabs = declared(styles, ".fui-tabs-plate");
   assert.deepEqual([tabs.top, tabs.left, tabs.right, tabs.height], ["var(--active-tab-top)", "var(--active-tab-left)", "var(--active-tab-right)", "var(--active-tab-height)"]);
-  for (const [way, delay] of [["right", "40ms, 0ms, 0ms, 0ms, 0ms"], ["left", "0ms, 40ms, 0ms, 0ms, 0ms"]])
+  for (const [way, delay] of [["right", "40ms, 0ms"], ["left", "0ms, 40ms"]])
     for (const plate of [`.fui-toggle-group[data-indicator="ready"][data-direction="${way}"]::before`, `.fui-tabs-plate[data-activation-direction="${way}"]`]) {
-      assert.equal(declared(styles, plate, "(prefers-reduced-motion: no-preference)")["transition-delay"], delay, plate);
+      // The first two are the plate's start and end edges.
+      assert.equal(declared(styles, plate, "(prefers-reduced-motion: no-preference)")["transition-delay"]?.split(", ").slice(0, 2).join(", "), delay, plate);
       assert.equal(declared(styles, plate)["transition-delay"], undefined, plate);
     }
   const segmented = renderToStaticMarkup(

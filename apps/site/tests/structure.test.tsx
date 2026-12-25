@@ -68,6 +68,7 @@ window.matchMedia ??= ((query: string) => ({ matches: false, media: query, oncha
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("Item", () => {
@@ -383,11 +384,20 @@ describe("Tabs", () => {
       </Tabs>
     );
   }
-  /** Layout for jsdom: the list is 100 px wide from x=0 (or from x=300 when `rtl`), the selected tab is where the test says. */
+  /**
+   * Layout for jsdom: the strip is 100 px wide from x=0 (or from x=300 when `rtl`), the selected tab is where the test says, and
+   * the strip hears its size once, as a real observer reports it when it starts.
+   */
   function layout(box: { left: number; width: number }, tabAt: (label: string) => { left: number; width: number }) {
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private readonly report: () => void) {}
+      observe() { queueMicrotask(this.report); }
+      unobserve() {}
+      disconnect() {}
+    });
     const rect = ({ left, width }: { left: number; width: number }) => ({ left, right: left + width, width, top: 0, bottom: 40, height: 40, x: left, y: 0, toJSON() {} }) as DOMRect;
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-      if (this.getAttribute("role") === "tablist") return rect(box);
+      if (this.className === "fui-tabs-strip") return rect(box);
       if (this.getAttribute("role") === "tab") return rect(tabAt(this.textContent ?? ""));
       return rect({ left: 0, width: 0 });
     });
@@ -396,11 +406,11 @@ describe("Tabs", () => {
     return scrollBy;
   }
 
-  it("keeps the selected tab in view by scrolling the list's own box, only when it is out of view, and never on other renders", async () => {
+  it("keeps the selected tab in view by scrolling the strip's own box, only when it is out of view, and never on other renders", async () => {
     const scrollBy = layout({ left: 0, width: 100 }, (label) => (label === "Privacy" ? { left: 140, width: 60 } : { left: 10, width: 60 }));
     const view = render(<Strip start="Privacy" />);
     await waitFor(() => expect(scrollBy).toHaveBeenCalledTimes(1));
-    // Physical centre of the tab (170) minus centre of the list (50): the same delta serves left-to-right and right-to-left lists.
+    // Physical centre of the tab (170) minus centre of the strip (50): the same delta serves both writing directions.
     expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 120 }));
     view.rerender(<Strip start="Privacy" />);
     await new Promise((resolve) => setTimeout(resolve, 30));

@@ -27,6 +27,7 @@ import {
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
+  BreadcrumbSeparator,
   Button,
   Card,
   CardContent,
@@ -175,6 +176,7 @@ function ConsoleDemo() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>relay_7f3a2c</BreadcrumbItem>
+              <BreadcrumbSeparator />
               <BreadcrumbItem>
                 <BreadcrumbPage>Overview</BreadcrumbPage>
               </BreadcrumbItem>

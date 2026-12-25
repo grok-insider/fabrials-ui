@@ -61,10 +61,6 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   StatePanel,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
   TooltipProvider,
   placeholderList,
   placeholderText,
@@ -725,35 +721,6 @@ function SectionRows() {
   );
 }
 
-const tabLabels = ["Mailboxes", "Appearance", "Identity", "Privacy", "Assistant", "Notifications", "Keyboard", "Advanced"];
-
-function TabsDemo({ orientation, scrollable, start = "Assistant", dir, external }: { orientation?: "vertical"; scrollable?: boolean | "narrow"; start?: string; dir?: "rtl"; external?: string }) {
-  const [value, setValue] = useState(start);
-  return (
-    <>
-    {external ? (
-      <Button variant="secondary" size="sm" style={{ margin: "var(--fui-space-2)" }} onClick={() => setValue(external)}>
-        Select {external} from outside
-      </Button>
-    ) : null}
-    <Tabs value={value} onValueChange={(next) => setValue(String(next))} orientation={orientation ?? "horizontal"} dir={dir}>
-      <TabsList aria-label="Settings sections" scrollable={scrollable}>
-        {tabLabels.map((label) => (
-          <TabsTrigger key={label} value={label}>
-            {label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {tabLabels.map((label) => (
-        <TabsContent key={label} value={label}>
-          <p style={{ margin: 0, padding: "var(--fui-space-3)" }}>{label} settings.</p>
-        </TabsContent>
-      ))}
-    </Tabs>
-    </>
-  );
-}
-
 function HeadingDemo() {
   const page = useRef<HTMLHeadingElement>(null);
   const section = useRef<HTMLHeadingElement>(null);
@@ -778,7 +745,7 @@ function HeadingDemo() {
 
 function SectionsPage() {
   return (
-    <Page title="Sections and tabs" description="Sections that follow their container, tabs for a rail and a one-line strip, and heading controls.">
+    <Page title="Sections" description="Sections that follow their container, and heading controls.">
       <Block title="A section follows its container" description="Two columns from 36rem of the section's own width, one column below it, whatever the viewport is.">
         <Frame width={416}>
           <SectionRows />
@@ -790,22 +757,6 @@ function SectionsPage() {
           <SettingsSection title="Stacked on purpose" description="layout=stacked keeps one column at any width." layout="stacked" headingLevel={3}>
             <Button variant="outline">Choose</Button>
           </SettingsSection>
-        </Frame>
-      </Block>
-      <Block title="Vertical tabs, a rail" description="The current row is the sidebar accent with a 2 px Stormlight bar on the inline-start edge. Arrow keys move through the rail.">
-        <Frame flush width={720}>
-          <TabsDemo orientation="vertical" start="Identity" />
-        </Frame>
-      </Block>
-      <Block title="Scrollable tabs, one line" description="No scrollbar, snap to the tabs, and the selected tab is kept in view (here the fifth of eight starts selected). true is always; narrow only below 48rem.">
-        <Frame flush width={358}>
-          <TabsDemo scrollable start="Notifications" external="Mailboxes" />
-        </Frame>
-        <Frame flush width={358} dir="rtl">
-          <TabsDemo scrollable start="Notifications" dir="rtl" />
-        </Frame>
-        <Frame flush width={358}>
-          <TabsDemo scrollable="narrow" start="Keyboard" />
         </Frame>
       </Block>
       <Block title="Heading controls" description="A level for the outline of the page, a ref and an id for code that moves focus. A focused heading shows a ring.">

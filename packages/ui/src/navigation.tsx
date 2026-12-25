@@ -3,7 +3,7 @@
 import type { ComponentProps } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { classes } from "./shared";
 
 export function Breadcrumb({
@@ -63,7 +63,7 @@ export function BreadcrumbSeparator({
       className={classes("fui-breadcrumb-separator", className)}
       {...props}
     >
-      {children ?? <span className="fui-breadcrumb-slash">/</span>}
+      {children ?? "/"}
     </li>
   );
 }
@@ -75,7 +75,7 @@ export function BreadcrumbEllipsis({
 }: ComponentProps<"span"> & { label?: string }) {
   return (
     <span className={classes("fui-breadcrumb-ellipsis", className)} {...props}>
-      <Ellipsis aria-hidden />
+      <span aria-hidden>…</span>
       <span className="fui-sr-only">{label}</span>
     </span>
   );
@@ -164,7 +164,7 @@ export function PaginationEllipsis({
 }: ComponentProps<"span"> & { label?: string }) {
   return (
     <span className={classes("fui-pagination-ellipsis", className)} {...props}>
-      <Ellipsis aria-hidden />
+      <span aria-hidden>…</span>
       <span className="fui-sr-only">{label}</span>
     </span>
   );

@@ -184,7 +184,7 @@ test("the variants helpers return the classes the components render", () => {
   // reach a Badge.
   assert.equal(badgeVariants({ variant: "outline", tone: "warning", size: "lg" }), "fui-badge fui-badge-tone-warning fui-badge-outline fui-badge-size-lg");
   assert.equal(badgeVariants({}), "fui-badge fui-badge-tone-neutral fui-badge-soft");
-  for (const hook of [".fui-badge-outline:not([data-variant])", ".fui-badge-solid:not([data-variant])", ".fui-badge-size-lg:not([data-size])", ".fui-badge-tone-danger:not([data-tone])", ".fui-tabs-list-segmented:not([data-variant])"]) {
+  for (const hook of [".fui-badge-outline:not([data-variant])", ".fui-badge-solid:not([data-variant])", ".fui-badge-size-lg:not([data-size])", ".fui-badge-tone-danger:not([data-tone])", ".fui-tabs-list-segmented"]) {
     assert.notDeepEqual(declared(styles, hook), {}, `${hook} has a rule`);
   }
 });
