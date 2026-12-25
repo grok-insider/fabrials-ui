@@ -167,7 +167,7 @@ function Installation({ slug }: { slug: string }) {
     );
   return (
     <>
-      {item.package === "@fabrials/ai-ui" && (
+      {item.package.startsWith("@fabrials/ai-ui") && (
         <>
           <p>Chat, agents and accounts are a package of their own, which needs the other one.</p>
           <CodeBlock variant="command" code="npm install @fabrials/ui @fabrials/ai-ui" label="Terminal" />

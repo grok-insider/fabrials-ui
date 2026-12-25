@@ -12,7 +12,7 @@ export type UiGroup =
   | "AI";
 
 /** What a page writes after `from`. */
-export type UiPackage = "@fabrials/ui" | "@fabrials/ui/export" | "@fabrials/ai-ui";
+export type UiPackage = "@fabrials/ui" | "@fabrials/ui/export" | "@fabrials/ai-ui" | "@fabrials/ai-ui/markdown";
 
 export interface UiCatalogItem {
   slug: string;
@@ -2142,9 +2142,10 @@ export const uiCatalog: UiCatalogItem[] = [
     ],
     "A neutral plate with its words in ink, as every notice. Only the mark has the ink of its tone: success for a tip and a summary, info for an important point and a definition, warning, and danger for a caution. A note, an example and a question stay muted, so that a warning is seen. Each has role=note and is named by its title. In forced colors and on paper it has an edge, and it stays on one page.",
   ),
-  aiUi(
+  ui(
     "markdown-helpers",
     "Markdown helpers",
+    "AI",
     "Three pure functions a host wires into its own markdown pipeline, and the list of callout kinds. No React and no dependency.",
     ["calloutOf", "calloutKind", "CALLOUT_KINDS", "textDirection", "normalizeMath"],
     [
@@ -2155,6 +2156,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["normalizeMath(markdown)", "string", "Rewrites \\(…\\) to $…$, and \\[…\\] or a bare \\begin{align} to $$…$$: never inside code, never for a currency and never for an escaped citation. Running it twice changes nothing more."],
     ],
     "The subpath imports nothing at all, not even @fabrials/ui, so a Node renderer can use it without React. textDirection keeps its own reading of the first strong letter on purpose: scriptDirection counts the letters of inline code, which is exactly what a paragraph's direction must not do. speakableText, for reading an answer aloud, is in @fabrials/ui.",
+    "@fabrials/ai-ui/markdown",
   ),
   aiUi(
     "suggestion-chips",

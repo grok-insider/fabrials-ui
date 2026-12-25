@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { formatLocalTime, LabelsProvider } from "@fabrials/ui";
-import { CALLOUT_KINDS, EditableMessage, EditMessageAction, MarkdownCallout, MessageActions, MessageTimestamp } from "../../packages/ai-ui/src/index";
+import { EditableMessage, EditMessageAction, MarkdownCallout, MessageActions, MessageTimestamp } from "../../packages/ai-ui/src/index";
+import { CALLOUT_KINDS } from "../../packages/ai-ui/src/markdown";
 import { aiStyles, declared, styleRules } from "./read-styles";
 
 const styles = aiStyles();
