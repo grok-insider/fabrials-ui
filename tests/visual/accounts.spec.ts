@@ -203,14 +203,18 @@ test("the breakdown is read by one thing at a time, chosen from the keyboard, an
   const table = consumption.getByRole("table", { name: "Consumption breakdown", exact: true });
   await expect(table.getByRole("columnheader")).toHaveText(["Model", "Requests", "Tokens", "Known cost"]);
   await expect(table.getByRole("rowheader")).toHaveText(["grok-4.7-fast", "gpt-6-sol", "grok-4.7"]);
-  const ends = await table.locator("tbody td:last-child").evaluateAll((cells) =>
-    cells.map((cell) => {
+  const ends = (side: "left" | "right") =>
+    table.locator("tbody td:last-child").evaluateAll((cells, side) => {
       const range = document.createRange();
-      range.selectNodeContents(cell.lastChild!);
-      return Math.round(range.getBoundingClientRect().right);
-    }),
-  );
-  expect(new Set(ends).size).toBe(1);
+      return cells.map((cell) => {
+        range.selectNodeContents(cell.lastChild!);
+        return Math.round(range.getBoundingClientRect()[side]);
+      });
+    }, side);
+  expect(new Set(await ends("right")).size).toBe(1);
+  // From right to left they share the other edge, whatever the script of the word that stands before one of them.
+  await table.evaluate((node) => node.setAttribute("dir", "rtl"));
+  expect(new Set(await ends("left")).size).toBe(1);
 });
 
 for (const part of Object.keys(arrived) as Part[])
@@ -314,6 +318,69 @@ test("the right-to-left frame mirrors the rows and the labels", async ({ page })
   const meter = frame.getByRole("meter").first();
   const [track, fill] = await meter.locator(".fui-meter-track").evaluate((node) => [node.getBoundingClientRect().right, node.firstElementChild!.getBoundingClientRect().right]);
   expect(fill!).toBeCloseTo(track!, 0);
+  // What was not written in the language of the page keeps its own order: a sentence ends in its full stop, an address in its slash.
+  const lastAfterFirst = (node: Element, words: string) => {
+    node.textContent = words;
+    const letter = (index: number) => {
+      const range = document.createRange();
+      range.setStart(node.firstChild!, index);
+      range.setEnd(node.firstChild!, index + 1);
+      return range.getBoundingClientRect().left;
+    };
+    return letter(words.length - 1) > letter(0);
+  };
+  expect(await frame.locator(".fb-notice > span").first().evaluate(lastAfterFirst, "The provider did not answer.")).toBe(true);
+  expect(await frame.locator("code.fb-mono").first().evaluate(lastAfterFirst, "10.0.0.7:4096/spanreed/")).toBe(true);
+  expect(await frame.locator(".fb-row-name bdi").first().evaluate(lastAfterFirst, "/home/ada/site/")).toBe(true);
+});
+
+test("on a phone whose text is twice as large, words stay inside their card and their line, and a choice can be read", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const enlarge = () => page.evaluate(() => void (document.documentElement.style.fontSize = "200%"));
+  await open(page, "accounts");
+  await enlarge();
+  // A language of long words has one that is wider than the card.
+  await page.locator(".fb-muted").evaluateAll((lines) => lines.forEach((line) => (line.textContent = "Kontingentaktualisierungsinformationen")));
+  const over = await page.locator(".fui-card-content").evaluateAll((contents) =>
+    contents.flatMap((content) => {
+      const { left, right } = content.getBoundingClientRect();
+      const margin = parseFloat(getComputedStyle(content).paddingInlineStart) - 1;
+      const parts = [...content.querySelectorAll("p, span, strong, time, dt, dd, summary")].filter((part) => !part.closest(".fui-table-scroll"));
+      const boxes = parts.map((part) => ({ words: part.textContent, box: part.getBoundingClientRect() }));
+      return boxes.filter(({ box }) => box.width > 1 && (box.left < left + margin || box.right > right - margin)).map(({ words }) => words);
+    }),
+  );
+  expect(over).toEqual([]);
+  // A line that stands on the page breaks it too.
+  const beyond = await page.locator(".fb-muted").evaluateAll((lines) =>
+    lines.filter((line) => {
+      const words = document.createRange();
+      words.selectNodeContents(line);
+      return words.getBoundingClientRect().right > line.getBoundingClientRect().right + 1;
+    }).length,
+  );
+  expect(beyond).toBe(0);
+  // A list to choose from goes under its name, and keeps its words, where there is no room beside it.
+  await open(page, "consumption");
+  const list = page.locator(".fb-picker > select").first();
+  const start = () => list.evaluate((node) => Math.round(node.getBoundingClientRect().left - node.parentElement!.getBoundingClientRect().left));
+  expect(await start()).toBeGreaterThan(0);
+  await enlarge();
+  expect(await start()).toBe(0);
+});
+
+test("what explains a source and what identifies a session are read whole, however long they are", async ({ page }) => {
+  const cut = (place: Locator) =>
+    place.locator(".fui-item-description").evaluateAll((lines) => {
+      for (const line of lines) line.firstElementChild!.textContent = "Cannot read one of the logs of this client. ".repeat(12);
+      return lines.map((line) => line.scrollHeight - line.clientHeight);
+    });
+  await open(page, "consumption");
+  const consumption = block(page, "Consumption").locator(".fb-consumption").first();
+  await consumption.getByText("Source status", { exact: true }).click();
+  expect(await cut(consumption)).toEqual([0]);
+  await open(page, "keys");
+  expect(await cut(page.locator(".fb-sessions").first())).toEqual([0, 0]);
 });
 
 test("forced colors: a limit and a warning keep their marks, and what is in a plate has no edge of its own", async ({ page }) => {

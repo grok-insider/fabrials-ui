@@ -182,7 +182,7 @@ export function SynchronizedConsumption({
           {failure.reason}
         </Notice>
       )}
-      {(snapshots || awaited) && (
+      {(snapshots || awaited === "first") && (
         <Loading label={text.loading} when={!snapshots}>
           {device === undefined ? (
             <StatePanel description={text.emptyDescription} headingLevel={levelUnder(headingLevel)} state="empty" title={text.empty} />

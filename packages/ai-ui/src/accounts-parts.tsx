@@ -88,19 +88,17 @@ export function Upcoming({
   const iso = localTimeIso(value);
   if (!iso) return null;
   const at = Date.parse(iso);
-  // The day is written here and the hour by `LocalTime`: both in the same zone, which until the page has hydrated is UTC.
-  const zone = timeZone ?? (hydrated ? undefined : "UTC");
+  // The day is written here and the hour by `LocalTime`, in one zone. Until it is known they are of UTC, and neither is seen.
+  const known = timeZone !== undefined || hydrated;
   const dayOf = (moment: number, format: Intl.DateTimeFormatOptions | "date" | "shortDate") =>
-    formatDate(moment, { format, locale, timeZone: zone, now: now ?? undefined });
+    formatDate(moment, { format, locale, timeZone: known ? timeZone : "UTC", now: now ?? undefined });
   const near = now !== null && at >= now && at - now < 6 * DAY;
   const today = near && dayOf(at, "date") === dayOf(now, "date");
   const day = today ? null : dayOf(at, near ? { weekday: "long" } : now === null ? DATE : "shortDate");
-  const [before, after] = say(day, HERE).split(HERE);
   return (
-    <>
-      <LocalTime format="time" locale={locale} prefix={before} timeZone={timeZone} value={iso} />
-      {after}
-    </>
+    <span style={known ? undefined : { visibility: "hidden" }}>
+      {sentence((time) => say(day, time), <LocalTime format="time" locale={locale} timeZone={timeZone} value={iso} />)}
+    </span>
   );
 }
 
@@ -125,13 +123,13 @@ export function Fact({ term, children }: { term: ReactNode; children: ReactNode 
   );
 }
 
-/** A failure or a warning, in one line of plain ink with a glyph in the ink of its tone. */
+/** A failure or a warning, in one line of plain ink with a glyph in the ink of its tone. The words may be a server's, in any language. */
 export function Notice({ tone = "danger", className, children, ...props }: ComponentProps<"p"> & { tone?: "danger" | "warning" }) {
   const Glyph = tone === "danger" ? OctagonX : TriangleAlert;
   return (
     <p {...props} className={classes("fb-notice", className)} data-tone={tone}>
       <Glyph aria-hidden />
-      <span>{children}</span>
+      <span dir="auto">{children}</span>
     </p>
   );
 }
