@@ -254,6 +254,12 @@ for (const story of ["sheet-with-footer", "sheet-with-long-body"] as const) {
   });
 }
 
+test("a sheet that fills a phone has the same room at both sides, with its hairline out of the window", async ({ page }) => {
+  await open(page, "tests-overlays--sheet-with-footer", 390, 844);
+  const room = await page.locator(".fui-dialog .fui-input").first().evaluate((field) => { const box = field.getBoundingClientRect(); return [box.left, innerWidth - box.right]; });
+  expect(room).toEqual([20, 20]);
+});
+
 test("on a phone with a notch a padded sheet keeps clear of it, and so does a dialog that is the whole screen", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "the insets of a notch can only be set through CDP");
   const session = await page.context().newCDPSession(page);

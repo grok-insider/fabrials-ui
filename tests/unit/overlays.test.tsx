@@ -303,7 +303,7 @@ test("a sheet is placed by four public custom properties whose defaults are the 
   const sheet = declared(styles, ".fui-dialog[data-side]");
   assert.equal(sheet.top, "var(--fui-sheet-inset-block-start, 0px)");
   assert.equal(sheet.height, "calc(100dvh - var(--fui-sheet-inset-block-start, 0px) - var(--fui-sheet-inset-block-end, 0px))");
-  assert.equal(sheet.width, "min(var(--fui-sheet-width, 26rem), 100vw)");
+  assert.equal(sheet.width, "min(var(--fui-sheet-width, 26rem), 100vw + 1px)");
   // The level stays on the one-class base rule (an override with one class keeps working); the property moves it.
   assert.equal(sheet["z-index"], undefined);
   assert.doesNotMatch(String(Object.values(sheet)), /!important/);

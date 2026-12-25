@@ -129,12 +129,13 @@
   }
 
   /* A sheet: a whole edge of the window. Its place is four public custom properties, all optional: the block offsets, the level and
-     the width. `left` and `right` are the same edge in every writing direction, `start` and `end` follow it. */
+     the width. `left` and `right` are the same edge in every writing direction, `start` and `end` follow it. One that fills the
+     window is a pixel wider, so its hairline is outside. */
   .fui-dialog[data-side] {
     --fui-sheet-safe-block-start: max(0px, calc(env(safe-area-inset-top, 0px) - var(--fui-sheet-inset-block-start, 0px)));
     --fui-sheet-safe-block-end: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--fui-sheet-inset-block-end, 0px)));
     top: var(--fui-sheet-inset-block-start, 0px);
-    width: min(var(--fui-sheet-width, 26rem), 100vw);
+    width: min(var(--fui-sheet-width, 26rem), 100vw + 1px);
     height: calc(100dvh - var(--fui-sheet-inset-block-start, 0px) - var(--fui-sheet-inset-block-end, 0px));
     max-height: none;
     border-block: 0;
