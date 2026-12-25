@@ -18,6 +18,12 @@ import { aiStyles, declared, styleRules } from "./read-styles";
 
 const styles = aiStyles();
 
+/** True when the animation runs, and only for people who allow motion. */
+function movesOnlyWithMotion(name: string) {
+  const running = styleRules(styles).filter((rule) => rule.declarations.some(([property, value]) => property === "animation" && value.startsWith(`${name} `)));
+  return running.length > 0 && running.every((rule) => rule.at.includes("@media (prefers-reduced-motion: no-preference)"));
+}
+
 test("work time reads short: tenths under ten seconds, then seconds, minutes and hours", () => {
   const short = (ms: number) => formatDuration(ms, { style: "short" });
   assert.deepEqual([0, 2_849, 12_400, 64_000, 3_720_000, -5].map(short), ["0.0s", "2.8s", "12s", "1m 04s", "1h 02m", "0.0s"]);
@@ -39,26 +45,43 @@ test("the working light is decorative, and the light on a label is opt-in", () =
   assert.doesNotMatch(renderToStaticMarkup(<ShimmerText>Loading</ShimmerText>), /data-tone/);
 });
 
-test("agent thinking is a polite status whose time is hidden from assistive technology", () => {
+test("an agent that thinks is a polite status: its mark moves, its words are still and its time is not read", () => {
   const html = renderToStaticMarkup(<AgentThinking label="Reading the schema" variant="orbit" />);
-  assert.match(html, /^<div class="fui-agent-thinking" data-tone="light" role="status">/);
-  assert.match(html, /<svg aria-hidden="true" class="fui-agent-mark" data-tone="light" data-variant="orbit"/);
-  assert.match(html, /Reading the schema/);
-  assert.match(html, /<span aria-hidden="true" class="fui-agent-thinking-time"><\/span>/);
-  const still = renderToStaticMarkup(<AgentThinking shimmer={false} timer={false} />);
-  assert.doesNotMatch(still, /fui-shimmer-text|fui-agent-thinking-time/);
+  assert.match(html, /^<div [^>]*data-status="running" role="status"[^>]*class="fui-collapsible fui-activity fui-agent-thinking">/);
+  assert.match(html, /<span aria-hidden="true" class="fui-agent-mark" data-tone="light" data-variant="orbit"/);
+  assert.match(html, /<span class="fui-activity-label">Reading the schema<\/span><span aria-hidden="true" class="fui-activity-time"><\/span>/);
+  // It holds nothing, so it is a line and not a key.
+  assert.doesNotMatch(html, /<button|fui-shimmer-text/);
+  assert.doesNotMatch(renderToStaticMarkup(<AgentThinking timer={false} />), /fui-activity-time/);
 });
 
-test("each mark is square cells in the dither's voice", () => {
+test("a mark is one element that the sheet draws: a light under a still grid of cells", () => {
+  assert.equal(renderToStaticMarkup(<AgentMark />), '<span aria-hidden="true" class="fui-agent-mark" data-tone="light" data-variant="wave"></span>');
+  for (const variant of ["wave", "orbit"]) {
+    const grid = declared(styles, variant === "wave" ? '.fui-agent-mark:is([data-variant="wave"], [data-variant="orbit"])' : '.fui-agent-mark[data-variant="orbit"]').mask;
+    assert.match(grid, /conic-gradient\(transparent 75%, var\(--foreground\) 0\) 0 0 \/ 40% 40% content-box/, variant);
+    // The light moves under the grid by itself, and only in the properties the compositor moves without painting.
+    const light = `.fui-agent-mark[data-variant="${variant}"]::before`;
+    assert.equal(declared(styles, light, "(prefers-reduced-motion: no-preference)").animation, `fui-agent-${variant} var(--fui-duration-loop) linear infinite`);
+    assert.equal(declared(styles, light).animation, undefined);
+    const frames = new RegExp(`@keyframes fui-agent-${variant} \\{(?:[^{}]*\\{[^{}]*\\})+`).exec(styles)![0];
+    assert.deepEqual([...new Set(frames.match(/^\s+([\w-]+):/gm)!.map((property) => property.trim()))], [variant === "wave" ? "translate:" : "rotate:"]);
+  }
+  // Read from the right, it crosses from the other corner.
+  assert.equal(declared(styles, '.fui-agent-mark:is([data-variant="wave"], [data-variant="scan"], [data-variant="lines"], [data-variant="type"]):dir(rtl)').scale, "-1 1");
+});
+
+test("the older marks are sixteen square cells", () => {
   const count = (variant: Parameters<typeof AgentMark>[0]["variant"]) => (renderToStaticMarkup(<AgentMark variant={variant} />).match(/<rect /g) ?? []).length;
-  assert.equal(count("wave"), 9);
-  assert.equal(count("orbit"), 9);
-  assert.equal(count("dither"), 16);
-  for (const variant of ["scan", "lines", "type", "raster", "fill"] as const) assert.equal(count(variant), 16, variant);
-  assert.match(renderToStaticMarkup(<AgentMark />), /shape-rendering="crispEdges"/);
+  for (const variant of ["dither", "scan", "lines", "type", "raster", "fill"] as const) assert.equal(count(variant), 16, variant);
+  // Every cell of a scan holds a still frame; a filling mark's cells carry their place in the order.
+  assert.equal((renderToStaticMarkup(<AgentMark variant="scan" />).match(/--fui-agent-still:1"/g) ?? []).length, 4);
+  assert.match(renderToStaticMarkup(<AgentMark variant="fill" />), /<rect data-band="1" height="2" style="--fui-agent-step:3"/);
+  assert.match(renderToStaticMarkup(<AgentMark variant="lines" />), /--fui-agent-step:5;--fui-agent-row:1/);
+  for (const animation of ["fui-agent-dither", "fui-agent-hop", "fui-agent-lines", "fui-agent-cells", "fui-agent-rows"]) assert.ok(movesOnlyWithMotion(animation), animation);
 });
 
-test("each kind of work has its own mark and words, and a step that runs shows its kind", () => {
+test("each kind of work has its mark and its words, and a step that runs shows its kind", () => {
   assert.deepEqual(
     Object.fromEntries(Object.entries(agentActivities).map(([activity, kind]) => [activity, kind.variant])),
     { thinking: "wave", searching: "scan", reading: "lines", writing: "type", running: "orbit", rendering: "raster", uploading: "fill" },
@@ -66,32 +89,39 @@ test("each kind of work has its own mark and words, and a step that runs shows i
   const searching = renderToStaticMarkup(<AgentThinking activity="searching" />);
   assert.match(searching, /data-variant="scan"/);
   assert.match(searching, />Searching</);
-  assert.match(renderToStaticMarkup(<AgentThinking activity="reading" label="Reading 14 files" variant="dither" />), /data-variant="dither"[\s\S]*Reading 14 files/);
-  // Every cell of a scan holds a still frame; a filling mark's cells carry their place in the order.
-  const scan = renderToStaticMarkup(<AgentMark variant="scan" />);
-  assert.equal((scan.match(/--fui-agent-still:1"/g) ?? []).length, 4);
-  assert.match(renderToStaticMarkup(<AgentMark variant="fill" />), /<rect data-band="1" height="2" style="--fui-agent-step:3"/);
-  assert.match(renderToStaticMarkup(<AgentMark variant="lines" />), /--fui-agent-step:5;--fui-agent-row:1/);
-  const plan = renderToStaticMarkup(<TaskList label="Plan" tasks={[{ id: "a", title: "Search the docs", status: "running", activity: "searching" }]} />);
-  assert.match(plan, /class="fui-agent-mark fui-task-mark-running"[^>]*data-variant="scan"/);
-  assert.match(renderToStaticMarkup(<TaskList label="Plan" tasks={[{ id: "a", title: "Copy", status: "running" }]} />), /data-variant="orbit"/);
+  assert.match(renderToStaticMarkup(<AgentThinking activity="reading" label="Reading 14 files" variant="orbit" />), /data-variant="orbit"[\s\S]*Reading 14 files/);
+  const running = (task: object) => renderToStaticMarkup(<TaskList label="Plan" tasks={[{ id: "a", title: "Copy", status: "running", ...task }]} />);
+  assert.match(running({ activity: "searching" }), /class="fui-agent-mark"[^>]*data-variant="scan"/);
+  assert.match(running({}), /data-variant="orbit"/);
 });
 
-test("a settled line keeps its status, puts the light out and holds a tick or a cross with its time", () => {
-  const done = renderToStaticMarkup(
-    <AgentThinking activity="searching" endedAt={Date.UTC(2026, 10, 8, 9, 0, 12)} label="Searched 12 sources" startedAt={Date.UTC(2026, 10, 8, 9, 0, 0)} status="done" />,
-  );
-  assert.match(done, /^<div class="fui-agent-thinking" data-status="done" data-tone="light" role="status">/);
-  assert.match(done, /<svg aria-hidden="true" class="fui-agent-mark" data-outcome="done" data-tone="light" focusable="false"/);
-  assert.doesNotMatch(done, /data-variant|fui-shimmer-text/);
-  assert.match(done, /<span class="fui-agent-thinking-label">Searched 12 sources<\/span>/);
-  assert.match(done, /<span aria-hidden="true" class="fui-agent-thinking-time">12s<\/span>/);
-  // The tick and the cross are drawn in the same 16 cells.
-  const lit = (outcome: "done" | "failed") => (renderToStaticMarkup(<AgentMark outcome={outcome} />).match(/data-on="true"/g) ?? []).length;
-  assert.equal(lit("done"), 4);
-  assert.equal(lit("failed"), 8);
-  // Settled without a start, it shows no invented time.
-  assert.match(renderToStaticMarkup(<AgentThinking label="Done" status="done" />), /<span aria-hidden="true" class="fui-agent-thinking-time"><\/span>/);
+test("a line that ended puts the light out and holds a tick or a cross with the time it took", () => {
+  const ended = (props: object) => renderToStaticMarkup(<AgentThinking activity="searching" label="Searched 12 sources" status="done" {...props} />);
+  const done = ended({ endedAt: Date.UTC(2026, 10, 8, 9, 0, 12), startedAt: Date.UTC(2026, 10, 8, 9, 0, 0) });
+  assert.match(done, /data-status="done" role="status"/);
+  assert.doesNotMatch(done, /fui-agent-mark/);
+  assert.match(done, /<span class="fui-activity-icon"><svg [^>]*><path d="M20 6 9 17l-5-5"><\/path><\/svg><\/span><span class="fui-activity-label">Searched 12 sources</);
+  assert.match(done, /<span aria-hidden="true" class="fui-activity-time">12s<\/span>/);
+  assert.match(ended({ status: "failed" }), /data-status="failed"[\s\S]*<path d="M18 6 6 18">/);
+  // It was over before it was shown, and nobody says when it ended: no time is made up.
+  assert.match(ended({ startedAt: Date.UTC(2020, 0, 1) }), /class="fui-activity-time"><\/span>/);
+});
+
+test("a row is quiet when it is over and in ink while it works, waits, asks or has failed, and only the sign of a failure has a colour", () => {
+  assert.equal(declared(styles, ".fui-activity").color, "var(--muted-foreground)");
+  assert.equal(declared(styles, '.fui-activity:not([data-status="done"]) > .fui-activity-row').color, "var(--foreground)");
+  assert.equal(declared(styles, '.fui-activity[data-status="failed"] > .fui-activity-row > .fui-activity-icon').color, "var(--fui-danger-ink)");
+  assert.equal(declared(styles, '.fui-activity:is([data-status="pending"], [data-status="denied"]) > .fui-activity-row > .fui-activity-icon').color, "var(--muted-foreground)");
+  assert.equal(declared(styles, '.fui-task:is([data-status="running"], [data-status="pending"], [data-status="failed"])').color, "var(--foreground)");
+  assert.equal(declared(styles, '.fui-task[data-status="failed"] > .fui-task-mark').color, "var(--fui-danger-ink)");
+  // One box for a line, a key and a link: 32 px, 44 where a finger presses it.
+  assert.equal(declared(styles, ".fui-activity-row")["min-block-size"], "2rem");
+  assert.equal(declared(styles, ".fui-activity-row", "(max-width: 767px), (pointer: coarse)")["min-block-size"], "2.75rem");
+  // In an answer the rows that follow one another have no gap between them: what one takes back is what the message puts there.
+  const gap = declared(styles, ".fui-chat-message-body").gap;
+  assert.equal(declared(styles, ".fui-chat-message-body > .fui-activity + .fui-activity")["margin-block-start"], `calc(-1 * ${gap})`);
+  // What a model thinks is quieter than what it says: the markdown sheet is in a later layer, and so is this.
+  assert.match(styles, /@layer utilities \{\s*\.fui-reasoning \.fui-markdown \{\s*color: inherit;/);
 });
 
 test("a task list says each state in words, marks the running step and announces it", () => {
@@ -106,17 +136,26 @@ test("a task list says each state in words, marks the running step and announces
     />,
   );
   assert.match(html, /<section aria-labelledby="[^"]+" class="fui-task-list">/);
-  assert.match(html, /<span class="fui-sr-only">Done: <\/span>Read/);
+  assert.match(html, /<span class="fui-task-mark"><svg [^>]*>.*?<\/svg><span class="fui-sr-only">Done<\/span><\/span><span class="fui-task-body"><span class="fui-task-title">Read</);
   assert.match(html, /<li aria-current="step" class="fui-task" data-status="running">/);
   assert.match(html, /<span class="fui-task-list-count">1 of 3<\/span>/);
   assert.match(html, /<p class="fui-sr-only" role="status">In progress: Copy<\/p>/);
   assert.match(html, /<span class="fui-task-detail">Batch 7 of 12<\/span>/);
+  // The step that runs has the one mark that moves.
+  assert.equal((html.match(/fui-agent-mark/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /fui-shimmer-text/);
   const settled = renderToStaticMarkup(<TaskList label="Steps" tasks={[{ id: "a", title: "Read", status: "done" }]} />);
   assert.match(settled, /aria-label="Steps"/);
   assert.match(settled, /data-settled="true"/);
   assert.match(settled, /role="status">All 1 task settled</);
   const failed = renderToStaticMarkup(<TaskList tasks={[{ id: "a", title: "Upload", status: "failed" }, { id: "b", title: "Tag", status: "pending" }]} />);
   assert.match(failed, /role="status">Failed: Upload</);
+});
+
+test("the bar over a plan has a part for each step", () => {
+  const bar = /<span aria-hidden="true" class="fui-task-list-bar"><span data-status="done"><\/span><span data-status="running"><\/span><\/span>/;
+  assert.match(renderToStaticMarkup(<TaskList tasks={[{ id: "a", title: "Read", status: "done" }, { id: "b", title: "Copy", status: "running" }]} title="Plan" />), bar);
+  assert.ok(movesOnlyWithMotion("fui-task-running"));
 });
 
 test("the context meter is one meter that reads in full and turns at its thresholds", () => {
@@ -172,27 +211,16 @@ test("the composer carries the working light while busy, unless told not to", ()
   assert.doesNotMatch(renderToStaticMarkup(<ChatComposer onSubmit={() => {}} />), /fui-working-light/);
 });
 
-test("the agent pieces move only without reduced motion and keep a form in forced colors", () => {
-  for (const animation of [
-    "fui-agent-wave",
-    "fui-agent-orbit",
-    "fui-agent-dither",
-    "fui-agent-hop",
-    "fui-agent-lines",
-    "fui-agent-cells",
-    "fui-agent-rows",
-    "fui-generation-ripple",
-    "fui-task-running",
-  ]) {
-    const moving = styleRules(styles).filter((rule) => rule.declarations.some(([property, value]) => property === "animation" && value.startsWith(`${animation} `)));
-    assert.ok(moving.length > 0, animation);
-    for (const rule of moving) assert.ok(rule.at.includes("@media (prefers-reduced-motion: no-preference)"), animation);
-  }
-  assert.equal(declared(styles, ".fui-agent-mark rect", "(forced-colors: active)").fill, "CanvasText");
-  // Gradients in the whole sheet are the dot field, the ripple and a mask: all working light, all in the light tokens. The
-  // conversation's edge is a mask gradient too: it lets the last lines fade into the dock without painting anything.
+test("a gradient in this sheet draws a light or a mask, never a surface", () => {
+  // The marks' light and their grid, the fields of a picture, and the edge of the conversation, which lets the last lines fade
+  // into the dock without painting anything.
   const shaded = styleRules(styles).filter((rule) => rule.declarations.some(([, value]) => value.includes("gradient(")));
-  assert.ok(shaded.length > 0, "the dot field is drawn with a gradient");
+  assert.ok(shaded.length > 0, "the marks are drawn with gradients");
   for (const selector of shaded.flatMap((rule) => rule.selectors))
-    assert.match(selector, /^\.fui-generation-(field|ripple|refine|band|scan|page)\b|^\.fui-conversation:has\(> \.fui-conversation-footer\[data-fade\]\) > \.fui-conversation-content$/);
+    assert.match(
+      selector,
+      /^\.fui-agent-mark[:[]|^\.fui-generation-(field|ripple|refine|band|scan|page)\b|^\.fui-conversation:has\(> \.fui-conversation-footer\[data-fade\]\) > \.fui-conversation-content$/,
+    );
+  const forced = declared(styles, '.fui-agent-mark:is([data-variant="wave"], [data-variant="orbit"])', "(forced-colors: active)");
+  assert.deepEqual([forced.background, forced["--fui-light-1"], forced["forced-color-adjust"]], ["color-mix(in srgb, CanvasText 24%, transparent)", "CanvasText", "none"]);
 });

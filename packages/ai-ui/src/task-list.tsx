@@ -1,9 +1,10 @@
 "use client";
 
 import { useId, type ComponentProps, type ReactNode } from "react";
-import { ShimmerText, formatCount, plural, useLabels, useLocale } from "@fabrials/ui";
-import { AgentMark, agentActivities, type AgentActivity } from "./agent-mark";
+import { formatCount, plural, useLabels, useLocale } from "@fabrials/ui";
+import { agentActivities, type AgentActivity } from "./agent-mark";
 import { classes } from "./shared";
+import { WorkMark } from "./work-row";
 import { arrival, useArrivals } from "./work-time";
 
 export type TaskStatus = "pending" | "running" | "done" | "failed" | "skipped";
@@ -16,7 +17,7 @@ export type TaskItem = {
   detail?: ReactNode;
   /** A short reading at the end of the row ("3 files", "1.2s"). */
   meta?: ReactNode;
-  /** The kind of work the step is (`searching`, `reading`, `writing`…): its mark while it runs. A tool's orbit by default. */
+  /** The kind of work the step is (`searching`, `writing`…), which picks its mark while it runs. `running` by default. */
   activity?: AgentActivity;
 };
 
@@ -26,6 +27,8 @@ export type TaskListLabels = {
   done: string;
   failed: string;
   skipped: string;
+  /** What is read out when a step starts or fails, given its title and the word of its state. */
+  announce: (title: string, state: string) => string;
   /** The count in the header and the summary read out when everything has settled. Both are given the list's locale. */
   progress: (done: number, total: number, locale?: Intl.LocalesArgument) => string;
   complete: (total: number, locale?: Intl.LocalesArgument) => string;
@@ -37,21 +40,10 @@ const TASK_LABELS: TaskListLabels = {
   done: "Done",
   failed: "Failed",
   skipped: "Skipped",
+  announce: (title, state) => `${state}: ${title}`,
   progress: (done, total, locale) => `${formatCount(done, locale)} of ${formatCount(total, locale)}`,
   complete: (total, locale) => plural(total, { one: "All {count} task settled", other: "All {count} tasks settled" }, locale),
 };
-
-function TaskMark({ status, activity }: { status: TaskStatus; activity?: AgentActivity }) {
-  if (status === "running") return <AgentMark className="fui-task-mark-running" variant={activity ? (agentActivities[activity]?.variant ?? "orbit") : "orbit"} />;
-  return (
-    <svg aria-hidden="true" className="fui-task-mark-icon" focusable="false" viewBox="0 0 16 16">
-      <circle className="fui-task-mark-disc" cx={8} cy={8} r={7.25} />
-      {status === "done" ? <path className="fui-task-mark-tick" d="M4.75 8.25 7 10.5l4.25-4.75" pathLength={1} /> : null}
-      {status === "failed" ? <path className="fui-task-mark-tick" d="M5.5 5.5l5 5m0-5-5 5" pathLength={1} /> : null}
-      {status === "skipped" ? <path className="fui-task-mark-tick" d="M5 8h6" pathLength={1} /> : null}
-    </svg>
-  );
-}
 
 export type TaskListProps = Omit<ComponentProps<"section">, "title" | "children"> & {
   /** The steps in order: an id, a title, a status (`pending`, `running`, `done`, `failed`, `skipped`), and optionally a
@@ -68,9 +60,9 @@ export type TaskListProps = Omit<ComponentProps<"section">, "title" | "children"
 };
 
 /**
- * The steps of an agent's plan as they are worked through. Each row says its state in words to assistive technology and by
- * its mark to the eye; the running row carries the working light and `aria-current="step"`. Rows that arrive after the list
- * is shown rise into place, a done tick is drawn, and one polite status announces the step that started, failed or the end.
+ * The steps of an agent's plan as they are worked through. Each row says its state by its mark and in words to a screen
+ * reader; the one that runs has the light and `aria-current="step"`. Steps that arrive later rise into place, and one polite
+ * status says the step that started, the one that failed, or the end.
  */
 export function TaskList({ tasks, title, label = "Tasks", labels: labelOverrides, locale: ownLocale, className, ...props }: TaskListProps) {
   const titleId = useId();
@@ -82,9 +74,9 @@ export function TaskList({ tasks, title, label = "Tasks", labels: labelOverrides
   const failed = [...tasks].reverse().find((task) => task.status === "failed");
   const allSettled = tasks.length > 0 && tasks.every((task) => task.status !== "pending" && task.status !== "running");
   const announcement = running
-    ? `${labels.running}: ${running.title}`
+    ? labels.announce(running.title, labels.running)
     : failed
-      ? `${labels.failed}: ${failed.title}`
+      ? labels.announce(failed.title, labels.failed)
       : allSettled
         ? labels.complete(tasks.length, locale)
         : "";
@@ -110,33 +102,28 @@ export function TaskList({ tasks, title, label = "Tasks", labels: labelOverrides
         </header>
       ) : null}
       <ol className="fui-task-list-items">
-        {tasks.map((task) => (
-          <li
-            aria-current={task.status === "running" ? "step" : undefined}
-            className={classes("fui-task", stagger.has(task.id) && "fui-rise")}
-            data-status={task.status}
-            key={task.id}
-            style={arrival(stagger, task.id)}
-          >
-            <span className="fui-task-mark">
-              <TaskMark activity={task.activity} status={task.status} />
-            </span>
-            <span className="fui-task-body">
-              <span className="fui-task-title">
-                <span className="fui-sr-only">{`${labels[task.status]}: `}</span>
-                {task.status === "running" ? (
-                  <ShimmerText as="span" tone="light">
-                    {task.title}
-                  </ShimmerText>
-                ) : (
-                  task.title
-                )}
+        {tasks.map((task) => {
+          const { className: rise, style } = arrival(stagger, task.id);
+          return (
+            <li
+              aria-current={task.status === "running" ? "step" : undefined}
+              className={classes("fui-task", rise)}
+              data-status={task.status}
+              key={task.id}
+              style={style}
+            >
+              <span className="fui-task-mark">
+                <WorkMark mark={agentActivities[task.activity ?? "running"]?.variant ?? "orbit"} status={task.status} />
+                <span className="fui-sr-only">{labels[task.status]}</span>
               </span>
-              {task.detail ? <span className="fui-task-detail">{task.detail}</span> : null}
-            </span>
-            {task.meta ? <span className="fui-task-meta">{task.meta}</span> : null}
-          </li>
-        ))}
+              <span className="fui-task-body">
+                <span className="fui-task-title">{task.title}</span>
+                {task.detail ? <span className="fui-task-detail">{task.detail}</span> : null}
+              </span>
+              {task.meta ? <span className="fui-task-meta">{task.meta}</span> : null}
+            </li>
+          );
+        })}
       </ol>
       <p className="fui-sr-only" role="status">
         {announcement}

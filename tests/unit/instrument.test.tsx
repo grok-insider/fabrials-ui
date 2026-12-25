@@ -156,6 +156,7 @@ const drawings = [
   /^\.fui-live-pill-light::before$/,
   /^\.fui-progress(\[data-working\] \.fui-progress)?-(indicator|ring-light)\b/,
   /^\.fui-spinner$/,
+  /^\.fui-agent-mark\[/,
   /^\.fui-generation-/,
   /^\.fui-input\.fui-native-select$/,
   /^\[data-fui-loading\]/,

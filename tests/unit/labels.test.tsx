@@ -998,9 +998,17 @@ test("TaskList: the closing summary goes through plural rules and the provider r
       progress: (done: number, total: number) => `${done} de ${total}`,
       complete: (total: number, locale?: Intl.LocalesArgument) => plural(total, { one: "La tarea ha terminado", other: "Las {count} tareas han terminado" }, locale),
     },
-    english: ["Done: ", "Skipped: ", "2 of 2", "All 2 tasks settled"],
-    translated: ["Hecho: ", "Omitido: ", "2 de 2", "Las 2 tareas han terminado"],
+    english: ["Done", "Skipped", "2 of 2", "All 2 tasks settled"],
+    translated: ["Hecho", "Omitido", "2 de 2", "Las 2 tareas han terminado"],
     draw: (labels) => <TaskList labels={labels} tasks={TASKS} title="Plan" />,
+  });
+  // What is said when a step starts is one sentence, which puts the state where the language wants it.
+  translates({
+    scope: "taskList",
+    labels: { running: "en curso", announce: (title: string, state: string) => `«${title}», ${state}` },
+    english: ["In progress: Copiar facturas"],
+    translated: ["«Copiar facturas», en curso"],
+    draw: (labels) => <TaskList labels={labels} tasks={[{ ...TASKS[1]!, status: "running" }]} title="Plan" />,
   });
 });
 

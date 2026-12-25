@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { prefersReducedMotion, subscribeTick } from "@fabrials/ui";
+import { formatDuration, subscribeTick, useLocale } from "@fabrials/ui";
 
-export function toTime(value: number | Date | undefined) {
-  return value instanceof Date ? value.getTime() : value;
-}
+const toTime = (value: number | Date | undefined) => (value instanceof Date ? value.getTime() : value);
 
 /**
- * Milliseconds since `startedAt` (or since the first effect), ticking while `running`. Null until mounted, so the server and
- * the first client render agree. Under reduced motion it ticks once a second instead of ten times.
+ * Milliseconds since `startedAt` (or since the first effect), read once a second while `running`. Null until mounted, so the
+ * server and the first client render agree.
  */
 export function useWorkTime(startedAt?: number | Date, running = true): number | null {
   const start = toTime(startedAt);
@@ -20,10 +18,36 @@ export function useWorkTime(startedAt?: number | Date, running = true): number |
     else if (origin.current === null) origin.current = Date.now();
     setNow(Date.now());
     if (!running) return;
-    return subscribeTick(prefersReducedMotion() ? 1000 : 100, () => setNow(Date.now()));
+    return subscribeTick(1000, () => setNow(Date.now()));
   }, [start, running]);
   if (now === null || origin.current === null) return null;
   return Math.max(0, now - origin.current);
+}
+
+export type WorkTimeProps = {
+  startedAt?: number | Date;
+  endedAt?: number | Date;
+  running?: boolean;
+};
+
+/**
+ * How long the work has taken, in whole seconds from the first one on. The clock ticks in here, so nothing around it is drawn
+ * again, and it is not read out. Work that ended keeps the time it reached; work that was over before it was shown has a time
+ * only when both its ends are known.
+ */
+export function WorkTime({ startedAt, endedAt, running = true }: WorkTimeProps) {
+  const locale = useLocale();
+  const counted = useWorkTime(startedAt, running);
+  const [seen, setSeen] = useState(running);
+  if (running && !seen) setSeen(true);
+  const start = toTime(startedAt);
+  const end = toTime(endedAt);
+  const time = !running && start !== undefined && end !== undefined ? end - start : seen ? counted : null;
+  return (
+    <span aria-hidden="true" className="fui-activity-time">
+      {time !== null && time >= 1000 ? formatDuration(time, { style: "short", tenths: false, locale }) : null}
+    </span>
+  );
 }
 
 /**
@@ -43,7 +67,8 @@ export function useArrivals(ids: readonly string[]): ReadonlyMap<string, number>
   return stagger;
 }
 
-export function arrival(stagger: ReadonlyMap<string, number>, id: string) {
+/** The class and the style of an item of a list: one that arrived later rises into its place. */
+export function arrival(stagger: ReadonlyMap<string, number>, id: string): { className?: string; style?: CSSProperties } {
   const index = stagger.get(id);
-  return index === undefined ? undefined : ({ "--fui-stagger": index } as CSSProperties);
+  return index === undefined ? {} : { className: "fui-rise", style: { "--fui-stagger": index } as CSSProperties };
 }
