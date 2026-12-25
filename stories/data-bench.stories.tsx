@@ -191,7 +191,7 @@ function Plates({ words }: { words: Words }) {
 
 function BothWays({ start, end }: { start: ReactNode; end: ReactNode }) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 32rem), 1fr))", columnGap: "var(--fui-space-8)" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 32rem), 1fr))", gap: "var(--fui-space-8)" }}>
       <Block title="Left to right" description="Every text starts on the line of the plate above.">{start}</Block>
       <Block title="Right to left" description="The same line, on the other side.">
         <div className="catalogue-stack" dir="rtl" lang="ar">

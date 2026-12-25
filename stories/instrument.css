@@ -147,7 +147,7 @@
   align-items: start;
 }
 .ins-accounts {
-  margin: var(--fui-space-4) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -159,8 +159,7 @@
   color: var(--muted-foreground);
   font-size: var(--fui-text-xs);
 }
-.ins-accounts .fui-status-label {
-  color: var(--foreground);
+.ins-accounts .fui-status {
   font-size: var(--fui-text-sm);
   font-weight: var(--fui-weight-medium);
 }

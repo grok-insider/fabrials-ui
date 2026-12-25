@@ -163,7 +163,7 @@ function ListsPage() {
             items={[] as Sender[]}
             getKey={(sender) => sender.id}
             renderItem={(sender) => <SenderRow sender={sender} />}
-            empty={<StatePanel size="sm" state="empty" title="No blocked senders" description="Senders you block appear here." />}
+            empty={<StatePanel size="sm" state="empty" variant="inline" title="No blocked senders" description="Senders you block appear here." />}
           />
         </Frame>
       </Block>
