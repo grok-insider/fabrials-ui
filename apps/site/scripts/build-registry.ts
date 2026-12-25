@@ -11,7 +11,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { catalog } from "../lib/catalog";
 import { guides } from "../lib/guides";
-import { uiCatalog } from "../lib/ui-catalog";
+import { uiCatalog, uiLibraries } from "../lib/ui-catalog";
 import { readTokens } from "../../../scripts/tokens.mjs";
 
 const args = process.argv.slice(2);
@@ -182,6 +182,7 @@ for (const entry of catalog) {
 // ---------------------------------------------------------------- shims
 for (const name of [...shims].sort()) {
   const doc = uiCatalog.find((entry) => entry.slug === name);
+  const library = doc && uiLibraries[doc.package];
   items.push({
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name,
@@ -189,7 +190,7 @@ for (const name of [...shims].sort()) {
     title: doc?.title ?? name.replace(/(^|-)(\w)/g, (_, dash: string, c: string) => `${dash ? " " : ""}${c.toUpperCase()}`),
     description: `shadcn's ${name}, backed by @fabrials/ui. ${doc?.description ?? ""}`.trim(),
     author: "Fabrials <admin@grokinsider.net>",
-    dependencies: [fabrialsUi],
+    dependencies: library ? [fabrialsUi, library] : [fabrialsUi],
     registryDependencies: [url("styles")],
     files: [{ path: `registry/shims/${name}.tsx`, type: "registry:ui", content: await readFile(`registry/shims/${name}.tsx`, "utf8") }],
     meta: { source: "shim", license: "MIT", category: "Shims", shadcn: name },

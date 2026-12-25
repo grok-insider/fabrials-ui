@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { subpaths } from "../../scripts/subpaths.mjs";
 import {
   BackButton,
   Breadcrumb,
@@ -12,11 +13,6 @@ import {
   BulkActionsRoot,
   BulkActionsStatus,
   Calendar,
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
   CodePanel,
   CodeTabs,
   CollectionToolbar,
@@ -56,6 +52,7 @@ import {
   type FabrialsLabels,
   type PluralForms,
 } from "../../packages/ui/src/index";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@fabrials/ui/carousel";
 import { localeTag } from "../../packages/ui/src/format";
 import { useProvidedLocale } from "../../packages/ui/src/labels";
 import { firstDayOfWeek } from "../../packages/ui/src/dates";
@@ -248,8 +245,8 @@ test("useLabels: the default, then the provider, then the component's own", () =
 test("the words of every scope have a type that a product can import", () => {
   const source = (name: string) => readFileSync(new URL(`../../packages/ui/src/${name}`, import.meta.url), "utf8");
   const file = (module: string) => (existsSync(new URL(`../../packages/ui/src/${module}.tsx`, import.meta.url)) ? `${module}.tsx` : `${module}.ts`);
-  const index = source("index.ts");
-  const published = [index, ...[...index.matchAll(/^export \* from "\.\/(.+)";$/gm)].map(([, module]) => source(file(module!)))];
+  const addresses = subpaths("ui").map(({ module }) => source(file(module)));
+  const published = addresses.flatMap((text) => [text, ...[...text.matchAll(/^export \* from "\.\/(.+)";$/gm)].map(([, module]) => source(file(module!)))]);
   const scopes = [...source("labels.tsx").matchAll(/^import type \{ (.+) \} from "\.\/(.+)";$/gm)];
   assert.ok(scopes.length > 20, "the scopes import their types one module to a line");
   for (const [, names, module] of scopes) {

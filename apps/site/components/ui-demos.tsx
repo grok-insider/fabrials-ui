@@ -50,11 +50,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
   Checkbox,
   Collapsible,
   CollapsibleContent,
@@ -174,6 +169,7 @@ import {
   useConfirm,
   type ConfirmResult,
 } from "@fabrials/ui";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@fabrials/ui/carousel";
 
 const requests = [
   { day: "Mon", date: "Monday 21 September", harbour: 540, lantern: 330 },

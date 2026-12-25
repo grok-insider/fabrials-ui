@@ -59,7 +59,6 @@ export type { CellValue, SheetCell, SheetMerge, Workbook, Worksheet } from "./sp
 export * from "./spreadsheet";
 export * from "./command";
 export * from "./command-parts";
-export * from "./carousel";
 export * from "./sidebar";
 export * from "./spinner";
 export * from "./toaster";

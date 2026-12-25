@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import ts from "typescript";
+import { subpaths } from "../../scripts/subpaths.mjs";
 
 test("generic source only depends on presentation libraries and local modules", async () => {
   const directory = resolve(import.meta.dirname, "../../packages/ui/src");
@@ -54,6 +55,21 @@ test("generic source only depends on presentation libraries and local modules", 
       ts.forEachChild(node, visit);
     }
     visit(source);
+  }
+});
+
+test("a library that a product installs itself is behind an address of its own, which nothing else of ours reaches", async () => {
+  // A bundler looks for every library a module names before it drops what nobody uses, so the index cannot name one of these.
+  const directory = resolve(import.meta.dirname, "../../packages/ui/src");
+  const { peerDependenciesMeta } = JSON.parse(await readFile(resolve(directory, "../package.json"), "utf8"));
+  const files = (await readdir(directory)).filter((file) => /\.tsx?$/.test(file));
+  const texts = await Promise.all(files.map(async (file) => [file.replace(/\.tsx?$/, ""), await readFile(resolve(directory, file), "utf8")]));
+  const importers = (specifier: string) => texts.filter(([, text]) => text!.includes(`from "${specifier}"`)).map(([module]) => module!);
+  for (const library of Object.keys(peerDependenciesMeta)) {
+    const modules = importers(library);
+    assert.equal(modules.length, 1, `${library} is imported by ${modules.join(", ")}`);
+    assert.ok(subpaths("ui").some(({ module }) => module === modules[0]), `${modules[0]} is not an address`);
+    assert.deepEqual(importers(`./${modules[0]}`), []);
   }
 });
 

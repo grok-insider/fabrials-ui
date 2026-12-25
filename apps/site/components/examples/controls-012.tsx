@@ -5,11 +5,6 @@
 import { useRef, useState, type CSSProperties } from "react";
 import {
   Button,
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
   EditableText,
   Field,
   FieldContent,
@@ -27,6 +22,7 @@ import {
   useOnScreenKeyboard,
   type OnScreenKey,
 } from "@fabrials/ui";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@fabrials/ui/carousel";
 import type { ExampleSet } from "./types";
 
 const column = {

@@ -2,11 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Button,
   ButtonGroup,
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -56,6 +51,7 @@ import {
   Toaster,
   toast,
 } from "@fabrials/ui";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@fabrials/ui/carousel";
 
 const meta = {
   title: "Tests/Catalogue",

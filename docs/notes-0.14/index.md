@@ -71,6 +71,16 @@ An index publishes what a product writes in its own code: components, hooks, the
 | --- | --- |
 | `parseXml`, `XmlNode`, `unzip`, `isDateFormat`, `formatNumber`, `serialToDate`, `detectDelimiter`, `csvNumber`, `parseCsv`, of `@fabrials/ui/spreadsheet` | `readSpreadsheet`, `readXlsx` and `csvToSheet`, which stay there with `SpreadsheetError` and the types |
 
+### What stands on a library you install
+
+What stands on a library that few apps need has an address of its own, and the app that uses it installs the library: it is an optional peer, so nothing asks for it until something imports the address.
+
+| Import from | What | Install with it |
+| --- | --- | --- |
+| `@fabrials/ui/carousel` | `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselPrevious`, `CarouselNext`, `useCarousel`, and the types `CarouselApi` and `CarouselLabels` | `embla-carousel-react@^8.6.0` |
+
+The styles are in `@fabrials/ui/styles.css` as before. If you installed the shim, install it again, which brings the library too: `npx shadcn@latest add @fabrials/carousel`. The index cannot keep the old name as an alias: a bundler looks for a library before it drops what nobody uses, so every app would need it.
+
 ### What has one address now
 
 These were in the index and on a subpath. Only the subpath is left.

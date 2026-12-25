@@ -12,7 +12,17 @@ export type UiGroup =
   | "AI";
 
 /** What a page writes after `from`. */
-export type UiPackage = "@fabrials/ui" | "@fabrials/ui/export" | "@fabrials/ai-ui" | "@fabrials/ai-ui/markdown";
+export type UiPackage =
+  | "@fabrials/ui"
+  | "@fabrials/ui/carousel"
+  | "@fabrials/ui/export"
+  | "@fabrials/ai-ui"
+  | "@fabrials/ai-ui/markdown";
+
+/** The library an app installs beside the packages to use what is at that address: an optional peer of @fabrials/ui. */
+export const uiLibraries: Partial<Record<UiPackage, string>> = {
+  "@fabrials/ui/carousel": "embla-carousel-react@^8.6.0",
+};
 
 export interface UiCatalogItem {
   slug: string;
@@ -1416,6 +1426,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["useCarousel()", "{ api, scrollPrev, scrollNext, canScrollPrev, canScrollNext, … }", "For a piece of the host's own inside the region, such as a line that says the place."],
     ],
     "The carousel answers the arrow keys only while the region itself or one of its keys has focus: a field, a slider, tabs or a nested carousel inside a slide keep theirs. A row answers Left and Right, the other way round in right to left; a column answers Up and Down; Home and End go to the first and last slide, and a key with a modifier is left to the browser. What a key does is there at once; a slide travels for a pointer, unless the reader asked for less motion. At the ends the key is off but keeps focus, so nobody is dropped out of the carousel.",
+    "@fabrials/ui/carousel",
   ),
   ui(
     "spinner",

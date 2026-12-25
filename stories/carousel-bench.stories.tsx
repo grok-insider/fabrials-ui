@@ -1,17 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-  DirectionProvider,
-  Input,
-  ToggleGroup,
-  ToggleGroupItem,
-  type CarouselLabels,
-} from "@fabrials/ui";
+import { DirectionProvider, Input, ToggleGroup, ToggleGroupItem } from "@fabrials/ui";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselLabels } from "@fabrials/ui/carousel";
 import { Block, Page } from "./story-frame";
 
 const meta = {

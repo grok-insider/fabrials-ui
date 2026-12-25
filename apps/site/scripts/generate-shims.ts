@@ -4,11 +4,10 @@
  * shims people install. `--check` fails when a file is missing or stale.
  */
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
-import * as ui from "@fabrials/ui";
-import { coveredPrimitives, shimSource } from "../lib/shims";
+import { coveredPrimitives, fabrialsModules, shimSource } from "../lib/shims";
 
 const check = process.argv.includes("--check");
-const shims = coveredPrimitives(Object.keys(ui));
+const shims = coveredPrimitives(await fabrialsModules());
 // Real shadcn components the site keeps because Fabrials has no equivalent (none today).
 const keep = new Set<string>();
 const stale: string[] = [];
@@ -20,10 +19,10 @@ async function sync(path: string, content: string) {
   else await writeFile(path, content);
 }
 
-for (const { name, names } of shims) {
-  const source = shimSource(name, names);
-  await sync(`registry/shims/${name}.tsx`, source);
-  await sync(`components/ui/${name}.tsx`, source);
+for (const shim of shims) {
+  const source = shimSource(shim);
+  await sync(`registry/shims/${shim.name}.tsx`, source);
+  await sync(`components/ui/${shim.name}.tsx`, source);
 }
 await sync(
   "lib/shims-index.generated.ts",
