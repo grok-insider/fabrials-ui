@@ -19,6 +19,9 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `numberFormat`, `dateFormat`, `relativeFormat`, `pluralRules` | `formatCount`, `formatMoney`, `formatDate`, `formatRelativeTime`, `plural`. They arrived in the notes of the formatters, for components of your own, and are taken back: a component of yours calls those five, or `Intl` |
 | `localeTag`, `useProvidedLocale` | `useLocale(own)`, which every formatter takes |
 | `localTimeIso(value)` | `<LocalTime>` writes its `dateTime`; `new Date(value).toISOString()` for a `time` of your own |
+| `FieldCount`, `FieldCountProps`, `countId`, `countLimit`, `countLevel`, `CountLevel`, `countMilestone`, `CountMilestone`, `countReading`, `countWords`, `countGraphemes`, `canSegment`, `COUNT_LABELS`, `COUNT_NEAR`, `mergeDescribedBy` | `count` on `Input` and `Textarea` is the counter under a field. For another control, write `countText(value, unit, locale)` in its `description` |
+| `sliderDecimals` | `Slider` works its decimals out from `step` |
+| `canonicalSize` | every `size` takes `md` and `default` for the middle one. The types `ControlSize` and `SizeWord` stay, because the props name them |
 | `formatClock(seconds)` | `formatDuration(seconds * 1000)`. The note of the formatters gave it until 0.15 |
 
 ### What has one address now

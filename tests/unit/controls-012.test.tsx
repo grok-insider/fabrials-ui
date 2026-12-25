@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   badgeVariants,
-  countLevel,
-  countMilestone,
   countText,
   Field,
   FieldContent,
@@ -24,6 +22,7 @@ import {
   tabsListVariants,
   toggleVariants,
 } from "../../packages/ui/src/index";
+import { countLevel, countMilestone } from "../../packages/ui/src/count";
 import { GenerationFrame } from "../../packages/ai-ui/src/index";
 import { sliderDecimals } from "../../packages/ui/src/slider";
 import { countLimit } from "../../packages/ui/src/field-count";

@@ -40,7 +40,7 @@ export * from "./input-group";
 export * from "./search-input";
 export * from "./password-input";
 export * from "./number-field";
-export * from "./slider";
+export { Slider, SliderGroup, type SliderFormat, type SliderGroupProps, type SliderMark, type SliderProps } from "./slider";
 export * from "./direction";
 export * from "./input-otp";
 export * from "./calendar";
@@ -218,8 +218,8 @@ export * from "./editable-text";
 export * from "./caret";
 export * from "./key-nav";
 export * from "./on-screen-keyboard";
-export * from "./count";
-export { FieldCount, countId, countLimit, mergeDescribedBy, type CountProps, type FieldCountProps } from "./field-count";
+export { countText, type CountLabels, type CountUnit } from "./count";
+export type { CountProps } from "./field-count";
 export * from "./variants";
 export {
   FieldContent,
@@ -235,6 +235,6 @@ export {
 } from "./field-parts";
 export { useField } from "./field-context";
 export * from "./ticker";
-export { canonicalSize, type ControlSize, type SizeWord } from "./canonical-size";
+export type { ControlSize, SizeWord } from "./canonical-size";
 export * from "./use-copy";
 export * from "./copy-status";
