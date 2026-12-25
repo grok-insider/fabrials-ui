@@ -241,7 +241,7 @@ test("a toolbar's px pin out-ranks the package's own touch rule", () => {
 
 // Request 7.
 test("the menu row label rule costs no specificity and skips a trailing count or tag", () => {
-  const tag = '.fui-sidebar-menu-badge, .fui-badge, [data-slot="badge"]';
+  const tag = '.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"]';
   const row = `.fui-sidebar-menu-button > span:last-child:not(${tag}), .fui-sidebar-menu-button > span:has(+ :is(${tag}))`;
   for (const label of [row, `.fui-sidebar-menu-sub-button > span:last-child:not(${tag})`]) assert.equal(declared(styles, `:where(${label})`)["text-overflow"], "ellipsis", label);
 });

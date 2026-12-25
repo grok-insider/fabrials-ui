@@ -33,7 +33,7 @@ test("work of unknown length: a still dashed line under reduced motion, a band o
   expect(await computed(page, "Ring, unknown", ".fui-progress-ring-light", ["display", "animation-name"])).toEqual(["block", "fui-turn"]);
   // One set of keyframes serves both ways: a moment into the crossing the band stands before the track's start, whichever side that is.
   const offset = (name: string) =>
-    page.getByRole("progressbar", { name, exact: true }).locator(".fui-progress-indicator").evaluate((node) => {
+    page.getByRole("progressbar", { name, exact: true }).locator(".fui-progress-indicator").first().evaluate((node) => {
       const [band] = node.getAnimations({ subtree: true });
       band!.pause();
       band!.currentTime = 1;

@@ -1,14 +1,18 @@
 /* Badge, StatusDot and Kbd. */
 @layer components {
-  /* A short fact or a state: 2 px corners and a tint, no edge. With a dot it is a status and has no plate at all. */
+  /* A short fact: 2 px corners and a tint, no edge. A tag a host draws itself takes the classes of `badgeVariants` where a Badge
+     carries attributes. --fui-badge-solid (the dot, and the tint of a tag that takes the pointer) and --fui-badge-ink (the text)
+     are public. A tag whose colour is data sets them on itself: the badge declares them, so an ancestor's value does not reach it,
+     and a tone inside a coloured row keeps its own. */
   .fui-badge {
     --fui-badge-ink: var(--muted-foreground);
     --fui-badge-solid: var(--muted-foreground);
     --fui-badge-text: var(--fui-text-label);
+    --fui-badge-size: 1.25rem;
     display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    min-height: 1.25rem;
+    align-items: baseline;
+    gap: var(--fui-space-1-5);
+    min-height: var(--fui-badge-size);
     padding: 0 0.4375rem;
     border-radius: var(--fui-radius-xs);
     background: var(--fui-fill);
@@ -17,59 +21,36 @@
     font-size: var(--fui-badge-text);
     font-weight: var(--fui-weight-medium);
     font-variant-numeric: tabular-nums;
-    line-height: 1;
+    line-height: var(--fui-badge-size);
     white-space: nowrap;
   }
-  .fui-badge[data-tone="info"] {
+  .fui-badge:is([data-tone="info"], .fui-badge-tone-info, .fui-badge-tone-accent) {
     --fui-badge-ink: var(--brand-ink);
     --fui-badge-solid: var(--brand);
     background: color-mix(in oklab, var(--brand) var(--fui-tint-strong), transparent);
   }
-  .fui-badge[data-tone="success"] {
+  .fui-badge:is([data-tone="success"], .fui-badge-tone-success) {
     --fui-badge-ink: var(--fui-success-ink);
     --fui-badge-solid: var(--success);
     background: color-mix(in oklab, var(--success) var(--fui-tint-strong), transparent);
   }
-  .fui-badge[data-tone="warning"] {
+  .fui-badge:is([data-tone="warning"], .fui-badge-tone-warning) {
     --fui-badge-ink: var(--fui-warning-ink);
     --fui-badge-solid: var(--warning);
     background: color-mix(in oklab, var(--warning) var(--fui-tint-strong), transparent);
   }
-  .fui-badge[data-tone="danger"] {
+  .fui-badge:is([data-tone="danger"], .fui-badge-tone-danger) {
     --fui-badge-ink: var(--fui-danger-ink);
     --fui-badge-solid: var(--destructive);
     background: color-mix(in oklab, var(--destructive) var(--fui-tint-strong), transparent);
   }
-  .fui-badge:has(> .fui-badge-dot):not([data-variant="solid"]):not([data-variant="outline"]):not(a):not(button) {
-    gap: 0.4375rem;
-    padding-inline: 0;
-    background: transparent;
-  }
-  .fui-badge[data-variant="outline"] {
+  .fui-badge:is([data-variant="outline"], .fui-badge-outline) {
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--fui-separator);
   }
-  .fui-badge[data-variant="solid"] {
+  .fui-badge:is([data-variant="solid"], .fui-badge-solid) {
     background: var(--fui-badge-ink);
-    box-shadow: none;
     color: var(--background);
-  }
-  /* --fui-badge-solid (tint, hairline, dot) and --fui-badge-ink (text) are public: a tag whose colour is data sets
-     them on the badge itself (a class or style; the badge declares them, so an ancestor's value does not reach it, which also keeps
-     tone badges nested in a coloured row untouched). --fui-badge-dot recolours the dot alone (Badge dotColor) and is not
-     declared on the badge, so it also works from an ancestor. The neutral dot used to be
-     hard-coded, which defeated --fui-badge-solid on a neutral tag; its default is the same muted ink. */
-  .fui-badge-dot {
-    position: relative;
-    flex: none;
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: 1px;
-    background: var(--fui-badge-dot, var(--fui-badge-solid));
-  }
-  .fui-badge-dot[data-hollow] {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--fui-badge-dot, var(--fui-badge-solid));
   }
   .fui-badge[data-truncate] {
     min-inline-size: 0;
@@ -80,6 +61,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* A tag's baseline is its words', so it lines up with the text beside it; a mark and an icon centre on them. */
+  .fui-badge > :is(svg, .fui-status-dot),
+  .fui-badge-label > svg {
+    align-self: center;
   }
   /* An icon is a 12 px glyph in the tag's ink, also inside a menu row, which sizes its own icons (hence the class twice); a
      count sits centred in a tag at least as wide as it is tall; sm is a dense row's 18 px, lg a heading's 24 px. */
@@ -93,51 +79,52 @@
   /* The words of a tag that is a link or a button, with the tag's type on them (see Badge's render). */
   .fui-badge-label {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: inherit;
     min-inline-size: 0;
     font-size: var(--fui-badge-text);
     font-weight: var(--fui-weight-medium);
-    line-height: 1;
+    line-height: var(--fui-badge-size);
   }
   .fui-badge[data-count] {
     justify-content: center;
     min-inline-size: 1.25rem;
     padding-inline: 0.3125rem;
   }
-  .fui-badge[data-size="sm"] {
+  .fui-badge:is([data-size="sm"], .fui-badge-size-sm) {
     --fui-badge-text: 0.6875rem;
-    gap: 0.25rem;
-    min-height: 1.125rem;
-    padding-inline: 0.375rem;
+    --fui-badge-size: 1.125rem;
+    gap: var(--fui-space-1);
+    padding-inline: var(--fui-space-1-5);
   }
   .fui-badge[data-size="sm"][data-count] {
     min-inline-size: 1.125rem;
-    padding-inline: 0.25rem;
+    padding-inline: var(--fui-space-1);
   }
-  .fui-badge[data-size="sm"] > svg,
+  .fui-badge:is([data-size="sm"], .fui-badge-size-sm) > svg,
   .fui-badge[data-size="sm"] .fui-badge-label > svg {
     width: 0.6875rem;
     height: 0.6875rem;
   }
-  .fui-badge[data-size="lg"] {
+  .fui-badge:is([data-size="lg"], .fui-badge-size-lg) {
     --fui-badge-text: 0.8125rem;
-    gap: 0.375rem;
-    min-height: 1.5rem;
+    --fui-badge-size: 1.5rem;
     padding-inline: 0.5625rem;
   }
   .fui-badge[data-size="lg"][data-count] {
     min-inline-size: 1.5rem;
-    padding-inline: 0.375rem;
+    padding-inline: var(--fui-space-1-5);
   }
-  .fui-badge[data-size="lg"] > svg,
+  .fui-badge:is([data-size="lg"], .fui-badge-size-lg) > svg,
   .fui-badge[data-size="lg"] .fui-badge-label > svg {
     width: 0.875rem;
     height: 0.875rem;
   }
-  .fui-badge[data-size="lg"] .fui-badge-dot {
-    width: 0.4375rem;
-    height: 0.4375rem;
+  /* A soft tag with a dot is a state, and a state stands straight on the surface: the mark and the word, with no plate. */
+  .fui-badge[data-bare] {
+    gap: var(--fui-space-1-5);
+    padding-inline: 0;
+    background: transparent;
   }
   /* A tag that is a link or a button: the pointer, a deeper tint under it, the focus ring from the base rule. */
   :is(a, button).fui-badge {
@@ -148,35 +135,33 @@
     cursor: pointer;
     transition: background-color var(--fui-duration) var(--fui-ease);
   }
-  /* The selected tint can come from data. Muted text loses contrast on it. */
-  :is(a, button).fui-badge:is(:not([data-tone]), [data-tone="neutral"]):not([data-variant="solid"]) {
+  /* Its tint can come from data, and muted text loses its contrast on it. */
+  :is(a, button).fui-badge:is([data-tone="neutral"], .fui-badge-tone-neutral):not([data-variant="solid"], .fui-badge-solid) {
     --fui-badge-ink: var(--foreground);
   }
   @media (hover: hover) and (pointer: fine) {
-    :is(a, button).fui-badge:not([data-variant="solid"]):hover {
+    :is(a, button).fui-badge:not([data-variant="solid"], .fui-badge-solid):hover {
       background: color-mix(in oklab, var(--fui-badge-solid) var(--fui-tint-edge), var(--card));
     }
-    :is(a, button).fui-badge[data-variant="solid"]:hover {
+    :is(a, button).fui-badge:is([data-variant="solid"], .fui-badge-solid):hover {
       background: color-mix(in oklab, var(--fui-badge-ink) 86%, var(--card));
     }
   }
   /* A pressed or current tag (a label filter that is on) keeps the deeper tint and draws its edge in its colour. */
-  button.fui-badge:not([data-variant="solid"])[aria-pressed="true"],
-  a.fui-badge:not([data-variant="solid"])[aria-current]:not([aria-current="false"]) {
+  button.fui-badge:not([data-variant="solid"], .fui-badge-solid)[aria-pressed="true"],
+  a.fui-badge:not([data-variant="solid"], .fui-badge-solid)[aria-current]:not([aria-current="false"]) {
     background: color-mix(in oklab, var(--fui-badge-solid) var(--fui-tint-edge), var(--card));
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fui-badge-solid) 60%, transparent);
   }
   @media (forced-colors: active) {
-    /* 3. Hairlines that were a box-shadow become an outline; pressed and active become a Highlight bar under the label, drawn
-       on a pseudo-element like the current item of a list. Not an outline: that is the focus ring's own shape, and a focused
-       pressed segment must still be told from an unpressed one. Not a Highlight fill behind the label either: Chromium paints
-       a Canvas backplate behind text over any author background unless the element opts out of forcing, so the label would be
-       HighlightText on a white box. */
-    .fui-badge {
+    /* The plate is gone and an edge says where the tag ends. */
+    .fui-badge:not([data-bare]) {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
-    /* A pressed or current tag (its tint is gone): a Highlight bar under its label, like a pressed segment. */
+    /* A pressed or current tag: a Highlight bar under its label, like a pressed segment. Not an outline, which is the focus ring's
+       own shape, and not a Highlight fill behind the label: Chromium paints a Canvas backplate behind text over any background of
+       the author's, so the label would be HighlightText on a white box. */
     button.fui-badge[aria-pressed="true"],
     a.fui-badge[aria-current]:not([aria-current="false"]) {
       position: relative;
@@ -191,92 +176,65 @@
       background: Highlight;
     }
   }
-  /* What `badgeVariants` and `tabsListVariants` return, for a tag or a strip of tabs a host draws itself (a link, a cell, a
-     router's own tab). A Badge and a TabsList carry the attributes, so these never reach them. */
-  .fui-badge-tone-info:not([data-tone]) {
-    --fui-badge-ink: var(--brand-ink);
-    --fui-badge-solid: var(--brand);
-  }
-  .fui-badge-tone-success:not([data-tone]) {
-    --fui-badge-ink: var(--fui-success-ink);
-    --fui-badge-solid: var(--success);
-  }
-  .fui-badge-tone-warning:not([data-tone]) {
-    --fui-badge-ink: var(--fui-warning-ink);
-    --fui-badge-solid: var(--warning);
-  }
-  .fui-badge-tone-danger:not([data-tone]) {
-    --fui-badge-ink: var(--fui-danger-ink);
-    --fui-badge-solid: var(--destructive);
-  }
-  :is(
-    .fui-badge-tone-info:not([data-tone]),
-    .fui-badge-tone-success:not([data-tone]),
-    .fui-badge-tone-warning:not([data-tone]),
-    .fui-badge-tone-danger:not([data-tone])
-  ):not(.fui-badge-solid):not(.fui-badge-outline) {
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fui-badge-solid) 14%, transparent);
-  }
-  .fui-badge-outline:not([data-variant]) {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--border);
-  }
-  .fui-badge-solid:not([data-variant]) {
-    background: var(--fui-badge-ink);
-    box-shadow: none;
-    color: var(--card);
-  }
-  .fui-badge-size-sm:not([data-size]) {
-    --fui-badge-text: 0.6875rem;
-    gap: 0.25rem;
-    min-height: 1.125rem;
-    padding-inline: 0.375rem;
-  }
-  .fui-badge-size-sm:not([data-size]) > svg {
-    width: 0.6875rem;
-    height: 0.6875rem;
-  }
-  .fui-badge-size-lg:not([data-size]) {
-    --fui-badge-text: 0.8125rem;
-    gap: 0.375rem;
-    min-height: 1.5rem;
-    padding-inline: 0.5625rem;
-  }
-  .fui-badge-size-lg:not([data-size]) > svg {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
+  /* A state: its mark and its word. --fui-status-color is public, for a colour that is data, and goes on the element itself. */
   .fui-status {
     --fui-status-color: var(--muted-foreground);
+    --fui-status-ink: var(--muted-foreground);
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--fui-space-2);
     color: var(--foreground);
   }
   .fui-status[data-tone="info"] {
     --fui-status-color: var(--brand);
+    --fui-status-ink: var(--brand-ink);
   }
   .fui-status[data-tone="success"] {
     --fui-status-color: var(--success);
+    --fui-status-ink: var(--fui-success-ink);
   }
   .fui-status[data-tone="warning"] {
     --fui-status-color: var(--warning);
+    --fui-status-ink: var(--fui-warning-ink);
   }
   .fui-status[data-tone="danger"] {
     --fui-status-color: var(--destructive);
+    --fui-status-ink: var(--fui-danger-ink);
   }
+  .fui-status[data-size="sm"] {
+    gap: var(--fui-space-1-5);
+    color: var(--fui-status-ink);
+    font-size: 0.6875rem;
+    font-weight: var(--fui-weight-medium);
+    font-variant-numeric: tabular-nums;
+    line-height: 1rem;
+  }
+  /* The mark: a square in the state's colour, or its outline while nothing happens. */
   .fui-status-dot {
-    position: relative;
-    flex-shrink: 0;
+    flex: none;
     width: 0.375rem;
     height: 0.375rem;
     border-radius: 1px;
     background: var(--fui-status-color);
   }
+  .fui-status-dot[data-hollow] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--fui-status-color);
+  }
+  /* It centres on the first line of its words, and the baseline of the two is the words'. */
+  .fui-status > .fui-status-dot {
+    align-self: flex-start;
+    margin-block-start: calc((1lh - 0.375rem) / 2);
+  }
+  .fui-badge > .fui-status-dot {
+    --fui-status-color: var(--fui-badge-dot, var(--fui-badge-solid));
+  }
+  .fui-badge:is([data-variant="solid"], .fui-badge-solid) > .fui-status-dot {
+    --fui-status-color: var(--fui-badge-dot, currentColor);
+  }
   /* A state that is happening now breathes; it does not send out rings. */
   @media (prefers-reduced-motion: no-preference) {
-    .fui-status[data-pulse] .fui-status-dot,
-    .fui-badge-dot[data-pulse] {
+    .fui-status-dot[data-pulse] {
       animation: fui-live var(--fui-duration-loop) ease-in-out infinite;
     }
   }
@@ -285,15 +243,14 @@
       opacity: 0.35;
     }
   }
+  /* A shape and not a colour: filled, or an outline. The word beside it says which state it is. */
   @media (forced-colors: active) {
-    .fui-badge-dot,
     .fui-status-dot {
-      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    .fui-status-dot[data-hollow] {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
-    }
-    .fui-status-dot {
-      box-shadow: none;
     }
   }
   .fui-kbd-group {

@@ -10,12 +10,12 @@ const forced = (selector: string) => declared(styles, selector, active);
 
 const selectors = [
   // 1. marks that keep their colour
-  ".fui-badge-dot",
   ".fui-chart-frame .recharts-surface text",
   ".fui-chart-swatch",
-  ".fui-status-dot",
   ".fui-timeline-dot",
   // 2. fills
+  ".fui-status-dot",
+  ".fui-status-dot[data-hollow]",
   ".fui-activity-cell",
   '.fui-activity-cell[data-level="1"]',
   '.fui-activity-cell[data-level="2"]',
@@ -44,7 +44,7 @@ const selectors = [
   '.fui-tabs-list:not([data-variant="segmented"]):not(:has(.fui-tabs-indicator)) .fui-tab[data-active]::after',
   // 3. hairlines and pressed
   ".fui-avatar",
-  ".fui-badge",
+  ".fui-badge:not([data-bare])",
   'a.fui-badge[aria-current]:not([aria-current="false"])',
   'a.fui-badge[aria-current]:not([aria-current="false"])::after',
   'button.fui-badge[aria-pressed="true"]',
@@ -85,11 +85,14 @@ test("the parts of the four groups have exactly these selectors in forced colors
 
 test("group 1 marks keep their own colour and get a CanvasText edge", () => {
   const marks = selectors.filter((selector) => forced(selector)["forced-color-adjust"] === "none" && forced(selector).outline);
-  assert.deepEqual(marks, [".fui-badge-dot", ".fui-chart-swatch", ".fui-status-dot", ".fui-timeline-dot"]);
+  assert.deepEqual(marks, [".fui-chart-swatch", ".fui-timeline-dot"]);
   for (const mark of marks) {
     assert.equal(forced(mark).outline, "1px solid CanvasText", mark);
     assert.equal(forced(mark)["outline-offset"], "-1px", mark);
   }
+  // The mark of a state is a shape and not a colour: filled, or its outline.
+  assert.deepEqual(forced(".fui-status-dot"), { background: "CanvasText" });
+  assert.equal(forced(".fui-status-dot[data-hollow]").outline, "1px solid CanvasText");
   // Important, because recharts writes the axis text's own fill into its style attribute.
   assert.equal(forced(".fui-chart-frame .recharts-surface text").fill, "CanvasText !important");
 });

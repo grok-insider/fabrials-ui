@@ -218,7 +218,7 @@ test("sidebar menu: rows render without a provider (expanded), the count is a sp
   assert.equal(bar["inset-inline-start"], "0");
   assert.equal(bar.width, "var(--fui-bar)");
   // The name ellipsizes, not the count that follows it, and the rule costs no specificity (a consumer's bare class wins).
-  assert.equal(declared(styles, ':where(.fui-sidebar-menu-button > span:has(+ :is(.fui-sidebar-menu-badge, .fui-badge, [data-slot="badge"])))').flex, "1 1 auto");
+  assert.equal(declared(styles, ':where(.fui-sidebar-menu-button > span:has(+ :is(.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"])))').flex, "1 1 auto");
 });
 
 // ------------------------------------------------------------------------------ Resizable

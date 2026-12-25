@@ -83,28 +83,17 @@ for (const scheme of ["light", "dark"] as const) {
         borderTopColor: system.CanvasText,
       });
 
-      // 1. A status dot keeps its tone, with an edge, so two tones are still two colours and none is Canvas.
-      const dots = await page.evaluate(() =>
-        [...document.querySelectorAll(".fui-status-dot")].map((dot) => {
-          const computed = getComputedStyle(dot);
-          return { fca: computed.forcedColorAdjust, bg: computed.backgroundColor, edge: `${computed.outlineStyle} ${computed.outlineWidth} ${computed.outlineColor}` };
-        }),
-      );
+      // 1. The mark of a state is a shape and not a colour: every tone is the same filled square, and the word says which it is.
+      const dots = await page.evaluate(() => [...document.querySelectorAll(".fui-status-dot:not([data-hollow])")].map((dot) => getComputedStyle(dot).backgroundColor));
       expect(dots.length).toBeGreaterThan(3);
-      for (const dot of dots) {
-        expect(dot.fca).toBe("none");
-        expect(dot.edge).toBe(`solid 1px ${system.CanvasText}`);
-        expect(dot.bg).not.toBe(system.Canvas);
-      }
-      expect(new Set(dots.map((dot) => dot.bg)).size).toBeGreaterThan(2);
+      expect(new Set(dots)).toEqual(new Set([system.CanvasText]));
 
-      // 3. A badge's hairline was a box-shadow; it is an outline now. A badge's dot keeps its colour.
+      // 3. A badge has lost its plate: an outline says where it ends.
       expect(await style(page, ".fui-badge", ["outlineStyle", "outlineWidth", "outlineColor"])).toEqual({
         outlineStyle: "solid",
         outlineWidth: "1px",
         outlineColor: system.CanvasText,
       });
-      expect(await style(page, ".fui-badge-dot", ["forcedColorAdjust"])).toEqual({ forcedColorAdjust: "none" });
 
       // 2. The dot of the checked radio, and its edge, are Highlight; the unchecked ones show no dot.
       expect(await style(page, ".fui-radio[data-checked] .fui-radio-indicator", ["backgroundColor"])).toEqual({ backgroundColor: system.Highlight });
@@ -223,13 +212,13 @@ for (const scheme of ["light", "dark"] as const) {
       expect(dot.backgroundColor).not.toBe(system.Canvas);
     });
 
-    test("tags: a hollow badge dot is an edge with no fill", async ({ page }) => {
+    test("states: a hollow mark is an edge with no fill, and a state without a plate gets no box", async ({ page }) => {
       await open(page, "tests-feedback--tags", scheme);
       const system = await palette(page);
-      const hollow = await style(page, ".fui-badge-dot[data-hollow]", ["forcedColorAdjust", "outlineColor", "backgroundColor"]);
-      expect(hollow.forcedColorAdjust).toBe("none");
-      expect(hollow.outlineColor).toBe(system.CanvasText);
-      expect(hollow.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      const hollow = await style(page, ".fui-status-dot[data-hollow]", ["outlineStyle", "outlineColor", "backgroundColor"]);
+      expect(hollow).toMatchObject({ outlineStyle: "solid", outlineColor: system.CanvasText });
+      expect(hollow.backgroundColor).toMatch(/, 0\)$/);
+      expect(await style(page, ".fui-badge[data-bare]", ["outlineStyle"])).toEqual({ outlineStyle: "none" });
     });
 
     test("progress: segments and a ring in Highlight; work of unknown length is a still dashed line, even with motion", async ({ page }) => {

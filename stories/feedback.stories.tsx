@@ -25,7 +25,9 @@ import {
   RelativeTime,
   SectionHeader,
   StatePanel,
+  StatusDot,
   avatarInitials,
+  badgeVariants,
   formatBytes,
   useConfirm,
   useModifierKey,
@@ -467,6 +469,14 @@ function NoticesPage() {
 
 // ------------------------------------------------------------------ Badge
 
+const tones = [
+  { tone: "neutral", words: "Not verified" },
+  { tone: "info", words: "Syncing" },
+  { tone: "success", words: "Connected" },
+  { tone: "warning", words: "3 h old" },
+  { tone: "danger", words: "Password refused" },
+] as const;
+
 const labelTones = [
   { name: "Receipts", tone: "var(--chart-1)" },
   { name: "Travel", tone: "var(--chart-2)" },
@@ -480,8 +490,42 @@ function TagsPage() {
   return (
     <Page
       title="Tags"
-      description="A tag whose colour is data: --fui-badge-solid tints the tag and its dot, --fui-badge-ink is the text, dotColor recolours the dot alone, and truncate keeps a long name in its row."
+      description="A tag is a short fact and a state is a mark with its word. Every tone, size and variant of both, and tags whose colour is data."
     >
+      <Block title="Tones" description="Soft, outline and solid; the tag a host draws itself with badgeVariants looks the same.">
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <Badge key={tone} tone={tone}>{words}</Badge>)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <Badge key={tone} tone={tone} variant="outline" dot>{words}</Badge>)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <Badge key={tone} tone={tone} variant="solid" dot>{words}</Badge>)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <a className={badgeVariants({ tone })} href="#tags" key={tone}>{words}</a>)}
+        </div>
+      </Block>
+      <Block title="States" description="StatusDot in the size of the text around it, hollow, and small in the ink of its tone. A soft tag with a dot is drawn the same way.">
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <StatusDot key={tone} label={words} tone={tone} />)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <StatusDot hollow key={tone} label={words} tone={tone} />)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <StatusDot key={tone} label={words} size="sm" tone={tone} />)}
+        </div>
+        <div className="catalogue-row">
+          {tones.map(({ tone, words }) => <Badge dot key={tone} size="sm" tone={tone}>{words}</Badge>)}
+        </div>
+        <Frame width={220}>
+          <StatusDot label="A state with a long name keeps its mark on the first line" tone="warning" />
+        </Frame>
+        <p style={{ margin: 0 }}>
+          In a sentence the relay is <StatusDot label="online" tone="success" />, and its words share the line with <Badge>12</Badge> others.
+        </p>
+      </Block>
       <Block title="Sizes, icons and counts" description="sm 18 px, the default 20 px, lg 24 px; an icon is a 12 px glyph (14 px in lg) in the tag's ink; a number on its own sits centred in a tag at least as wide as it is tall.">
         <div className="catalogue-row" style={{ alignItems: "center" }}>
           <Badge size="sm" variant="outline">Team</Badge>
@@ -503,12 +547,11 @@ function TagsPage() {
           <Badge size="lg" tone="success"><CircleCheck aria-hidden /> Connected</Badge>
         </div>
       </Block>
-      <Block title="A live dot" description="pulse makes the dot breathe while the state is live; it holds still under reduced motion and in a skeleton.">
+      <Block title="A live mark" description="pulse makes the mark breathe while the state is live; it holds still under reduced motion and in a skeleton.">
         <div className="catalogue-row">
-          <Badge dot pulse tone="info">Syncing</Badge>
-          <Badge dot pulse tone="danger">Recording</Badge>
-          <Badge dot="hollow" pulse>Waiting</Badge>
-          <Badge size="lg" dot pulse tone="success">Live</Badge>
+          <StatusDot label="Syncing" pulse tone="info" />
+          <StatusDot label="Recording" pulse size="sm" tone="danger" />
+          <Badge dot pulse tone="success" variant="outline">Live</Badge>
         </div>
       </Block>
       <Block title="Links and buttons" description="render makes the tag a link or a button: it takes the pointer, deepens its tint under it and shows the focus ring; a pressed or current one keeps the deeper tint and draws its edge in its colour.">
@@ -528,26 +571,16 @@ function TagsPage() {
           <Badge render={<button type="button" />} variant="solid" tone="info">New</Badge>
         </div>
       </Block>
-      <Block title="--fui-badge-solid on a neutral tag" description="The marker follows the data colour. The text stays neutral.">
+      <Block title="Colours that are data" description="--fui-status-color on a state, dotColor or --fui-badge-solid on a tag. The mark takes the colour and the text stays neutral.">
         <div className="catalogue-row">
           {labelTones.map(({ name, tone }) => (
-            <Badge key={name} dot style={{ "--fui-badge-solid": tone } as React.CSSProperties}>{name}</Badge>
+            <StatusDot key={name} label={name} style={{ "--fui-status-color": tone } as React.CSSProperties} />
           ))}
         </div>
-      </Block>
-      <Block title="dotColor: the dot alone">
         <div className="catalogue-row">
           {labelTones.map(({ name, tone }) => (
-            <Badge key={name} variant="outline" dot dotColor={tone}>{name}</Badge>
+            <Badge key={name} variant="outline" dot={name === "Family" ? "hollow" : true} dotColor={tone}>{name === "Family" ? "Family, archived" : name}</Badge>
           ))}
-        </div>
-      </Block>
-      <Block title="Hollow dot and states" description='dot="hollow" is an outline dot: an archived or inactive item, said in words as well.'>
-        <div className="catalogue-row">
-          <Badge dot dotColor="var(--chart-2)">Travel</Badge>
-          <Badge variant="outline" dot="hollow" dotColor="var(--chart-2)">Travel · archived</Badge>
-          <Badge tone="success" dot>Connected</Badge>
-          <Badge tone="warning" dot="hollow">Paused</Badge>
         </div>
       </Block>
       <Block title="truncate" description="The tag shrinks to its container and cuts long text with an ellipsis; the full text is in the title. --fui-badge-max caps it.">
@@ -571,8 +604,9 @@ function TagsPage() {
       <Block title="Right to left">
         <Frame width={358} dir="rtl">
           <div className="catalogue-row">
-            <Badge dot dotColor="var(--chart-1)" truncate>إيصالات وفواتير السفر والإقامة والمشتريات الطويلة جدا</Badge>
+            <Badge dot dotColor="var(--chart-1)" truncate variant="outline">إيصالات وفواتير السفر والإقامة والمشتريات الطويلة جدا</Badge>
             <Badge variant="outline" dot="hollow" dotColor="var(--chart-2)">سفر · مؤرشف</Badge>
+            <StatusDot label="تمت المزامنة" tone="success" />
           </div>
         </Frame>
       </Block>
@@ -580,8 +614,9 @@ function TagsPage() {
         <Loading when label="Loading labels">
           <div className="catalogue-row">
             {labelTones.slice(0, 3).map(({ name, tone }) => (
-              <Badge key={name} dot pulse dotColor={tone} style={{ "--fui-badge-solid": tone } as React.CSSProperties}>{name}</Badge>
+              <Badge key={name} dot pulse dotColor={tone} variant="outline">{name}</Badge>
             ))}
+            <StatusDot label="Connected" pulse tone="success" />
           </div>
         </Loading>
       </Block>

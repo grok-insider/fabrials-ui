@@ -253,20 +253,20 @@
   }
   /* The name of a row cuts itself with an ellipsis. The rule costs no specificity (:where), so any consumer rule wins without
      an !important (a touch screen has no tooltip: a host can let the name wrap), and it leaves a trailing count or tag alone
-     (a SidebarMenuBadge, a Badge), which keeps its own width. */
+     (a SidebarMenuBadge, a Badge, a StatusDot), which keeps its own width. */
   :where(
-      .fui-sidebar-menu-button > span:last-child:not(.fui-sidebar-menu-badge, .fui-badge, [data-slot="badge"]),
-      .fui-sidebar-menu-button > span:has(+ :is(.fui-sidebar-menu-badge, .fui-badge, [data-slot="badge"]))
+      .fui-sidebar-menu-button > span:last-child:not(.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"]),
+      .fui-sidebar-menu-button > span:has(+ :is(.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"]))
     ) {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :where(.fui-sidebar-menu-button > span:has(+ :is(.fui-sidebar-menu-badge, .fui-badge, [data-slot="badge"]))) {
+  :where(.fui-sidebar-menu-button > span:has(+ :is(.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"]))) {
     flex: 1 1 auto;
   }
-  .fui-sidebar-menu-button > .fui-badge {
+  .fui-sidebar-menu-button > :is(.fui-badge, .fui-status) {
     flex: none;
   }
   .fui-sidebar-menu-item:has(> .fui-sidebar-menu-action) > .fui-sidebar-menu-button {
@@ -469,7 +469,7 @@
     color: var(--sidebar-accent-foreground);
     font-weight: var(--fui-weight-medium);
   }
-  :where(.fui-sidebar-menu-sub-button > span:last-child:not(.fui-sidebar-menu-badge, .fui-badge, [data-slot="badge"])) {
+  :where(.fui-sidebar-menu-sub-button > span:last-child:not(.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"])) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
