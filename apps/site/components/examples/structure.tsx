@@ -206,7 +206,9 @@ function RenameDialog() {
           <DialogTitle>Rename account</DialogTitle>
           <DialogDescription>The new name shows in the account list and in reports.</DialogDescription>
         </DialogHeader>
-        <Field label="Account alias">{(props) => <Input {...props} onChange={(event) => setName(event.currentTarget.value)} value={name} />}</Field>
+        <Field label="Account alias">
+          <Input onChange={(event) => setName(event.currentTarget.value)} value={name} />
+        </Field>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
           <DialogClose render={<Button />}>Save name</DialogClose>
@@ -240,7 +242,7 @@ function ContactDialog() {
           >
             {contactFields.map((label) => (
               <Field key={label} label={label}>
-                {(props) => <Input {...props} />}
+                <Input />
               </Field>
             ))}
           </form>
@@ -286,7 +288,7 @@ export const dialogExamples: ExampleSet = {
         The new name shows in the account list and in reports.
       </DialogDescription>
     </DialogHeader>
-    <Field label="Account alias">{(props) => <Input {...props} />}</Field>
+    <Field label="Account alias"><Input /></Field>
     <DialogFooter>
       <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
       <DialogClose render={<Button />}>Save name</DialogClose>
@@ -456,7 +458,7 @@ export const itemExamples: ExampleSet = {
     <ItemMedia variant="icon"><Mail aria-hidden /></ItemMedia>
     <ItemContent>
       <ItemTitle><a href="/accounts/personal">Personal</a></ItemTitle>
-      <ItemDescription>ana@proton.example · synced 2 minutes ago</ItemDescription>
+      <ItemDescription>ana@proton.example, synced 2 minutes ago</ItemDescription>
     </ItemContent>
     <ItemActions><StatusDot size="sm" tone="success" label="Synced" /></ItemActions>
   </Item>
@@ -464,9 +466,9 @@ export const itemExamples: ExampleSet = {
       render: () => (
         <ItemGroup aria-label="Accounts" bordered style={{ width: "min(100%, 30rem)" }}>
           {[
-            { name: "Personal", detail: "ana@proton.example · synced 2 minutes ago", state: <StatusDot label="Synced" size="sm" tone="success" /> },
-            { name: "Work", detail: "ana@work.example · reading INBOX, 61%", state: <StatusDot label="Syncing" pulse size="sm" tone="info" /> },
-            { name: "Old", detail: "ana.old@mail.example · password rejected", state: <StatusDot label="Password refused" size="sm" tone="danger" /> },
+            { name: "Personal", detail: "ana@proton.example, synced 2 minutes ago", state: <StatusDot label="Synced" size="sm" tone="success" /> },
+            { name: "Work", detail: "ana@work.example, reading INBOX, 61%", state: <StatusDot label="Syncing" pulse size="sm" tone="info" /> },
+            { name: "Old", detail: "ana.old@mail.example, password rejected", state: <StatusDot label="Password refused" size="sm" tone="danger" /> },
           ].map((account, index) => (
             <Item current={index === 0} key={account.name} stretch>
               <ItemMedia variant="icon">

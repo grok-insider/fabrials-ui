@@ -1,41 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@fabrials/ui";
 
 export type Frame<T> = { at: number; state: T };
 
 /**
- * Plays a scripted sequence of states, as a stream would deliver them: each frame lands `at` milliseconds after the start.
- * `replay` starts it again; `done` is true once the last frame has landed. A demo that plays this way shows the component
- * as people see it, arriving piece by piece.
+ * Plays a scripted sequence of states once, as a stream would deliver them: each frame lands `at` milliseconds after the
+ * start, and `replay` starts it again. It is over within five seconds, so nothing goes on moving that a reader cannot stop.
  */
-export function useScript<T>(frames: readonly Frame<T>[], { autoplay = true }: { autoplay?: boolean } = {}) {
-  const [index, setIndex] = useState(autoplay ? 0 : frames.length - 1);
-  const [run, setRun] = useState(autoplay ? 1 : 0);
-  const timers = useRef<number[]>([]);
+export function useScript<T>(frames: readonly Frame<T>[]) {
+  const [index, setIndex] = useState(0);
+  const [run, setRun] = useState(0);
   useEffect(() => {
-    if (run === 0) return;
-    const pending = timers.current;
-    frames.forEach((frame, i) => {
-      pending.push(window.setTimeout(() => setIndex(i), frame.at));
-    });
-    return () => {
-      for (const timer of pending) window.clearTimeout(timer);
-      pending.length = 0;
-    };
+    const timers = frames.map((frame, i) => window.setTimeout(() => setIndex(i), frame.at));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [frames, run]);
-  const replay = useCallback(() => {
+  const replay = () => {
     setIndex(0);
-    setRun((value) => value + 1);
-  }, []);
-  return { state: frames[index]!.state, replay, done: index === frames.length - 1, run };
+    setRun(run + 1);
+  };
+  return { state: frames[index]!.state, replay };
 }
 
-export function ReplayButton({ onClick, label = "Replay" }: { onClick: () => void; label?: string }) {
+/** Always there, so nothing makes room for it when the script ends. */
+export function ReplayButton({ label = "Replay", ...props }: { onClick: () => void; label?: string; disabled?: boolean }) {
   return (
-    <Button onClick={onClick} size="sm" variant="ghost">
+    <Button size="sm" style={{ justifySelf: "start" }} variant="ghost" {...props}>
       <RotateCcw aria-hidden="true" /> {label}
     </Button>
   );

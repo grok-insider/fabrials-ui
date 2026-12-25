@@ -15,6 +15,7 @@ import {
   ProgressLabel,
   ProgressValue,
   SearchInput,
+  formatCount,
 } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 import { ReplayButton, useScript, type Frame } from "./replay";
@@ -25,9 +26,9 @@ const row = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var
 type Mailbox = { name: string; value: number | null; hint: string; tone?: "success" };
 
 const MAILBOXES: Mailbox[] = [
-  { name: "North workspace", value: 62, hint: "Indexing headers · 1,204 of 1,940 messages · about 1 min left" },
-  { name: "Relay staging", value: null, hint: "Counting messages · the total arrives with the first page" },
-  { name: "Archive", value: 100, hint: "3,412 messages · synced 2 min ago", tone: "success" },
+  { name: "North workspace", value: 62, hint: "1,204 of 1,940 messages, about 1 min left" },
+  { name: "Relay staging", value: null, hint: "Counting messages" },
+  { name: "Archive", value: 100, hint: "3,412 messages, synced 2 min ago", tone: "success" },
 ];
 
 function Imports() {
@@ -56,11 +57,11 @@ type Job = { done: number; total: number | null };
 
 const IMPORT: readonly Frame<Job>[] = [
   { at: 0, state: { done: 0, total: null } },
-  { at: 2200, state: { done: 180, total: 1940 } },
-  { at: 2900, state: { done: 610, total: 1940 } },
-  { at: 3600, state: { done: 1204, total: 1940 } },
-  { at: 4300, state: { done: 1690, total: 1940 } },
-  { at: 5000, state: { done: 1940, total: 1940 } },
+  { at: 2000, state: { done: 180, total: 1940 } },
+  { at: 2700, state: { done: 610, total: 1940 } },
+  { at: 3400, state: { done: 1204, total: 1940 } },
+  { at: 4100, state: { done: 1690, total: 1940 } },
+  { at: 4800, state: { done: 1940, total: 1940 } },
 ];
 
 function ImportDemo() {
@@ -69,7 +70,7 @@ function ImportDemo() {
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-3)", width: "min(100%, 26rem)", justifyItems: "start" }}>
       <Progress
-        hint={state.total === null ? "Counting messages" : `${state.done.toLocaleString("en")} of ${state.total.toLocaleString("en")} messages`}
+        hint={state.total === null ? "Counting messages" : `${formatCount(state.done)} of ${formatCount(state.total)} messages`}
         label={done ? "Imported" : "Importing"}
         max={state.total ?? undefined}
         style={{ width: "100%" }}
@@ -102,9 +103,7 @@ function SearchDemo() {
           </Item>
         ))}
       </ItemGroup>
-      <div style={row}>
-        <ReplayButton label="Search again" onClick={replay} />
-      </div>
+      <ReplayButton label="Search again" onClick={replay} />
     </div>
   );
 }
@@ -187,11 +186,11 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
       title: "Label, value and hint",
       description:
         "`label` names the bar and puts the value at the end of its row, a percentage of `max` (100 unless you say otherwise); `hint` is the line under it: counts, the time left. Assistive technology hears the label, the value and the hint. A bar with no words beside it takes an `aria-label`.",
-      code: `<Progress label="Indexing headers" value={62} hint="1,204 of 1,940 messages · about 1 min left" />
+      code: `<Progress label="Indexing headers" value={62} hint="1,204 of 1,940 messages, about 1 min left" />
 <Progress aria-label="Weekly export" value={0.4} max={1} />`,
       render: () => (
         <div style={stack}>
-          <Progress hint="1,204 of 1,940 messages · about 1 min left" label="Indexing headers" value={62} />
+          <Progress hint="1,204 of 1,940 messages, about 1 min left" label="Indexing headers" value={62} />
           <Progress aria-label="Weekly export" max={1} value={0.4} />
         </div>
       ),
@@ -217,12 +216,12 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
       title: "How it ended",
       description:
         "`tone` repeats what the words say: `success` when it is done, `warning` when it is slow, `danger` when it failed. A task that failed keeps its bar where it stopped, and the hint says what to do next.",
-      code: `<Progress label="Archive" tone="success" value={100} hint="3,412 messages · synced 2 min ago" />
+      code: `<Progress label="Archive" tone="success" value={100} hint="3,412 messages, synced 2 min ago" />
 <Progress label="Relay staging" tone="warning" value={33} hint="Slow: the server asked us to wait 30 s" />
 <Progress label="Harbour lab" tone="danger" value={48} hint="Stopped at 48%: update the password and try again" />`,
       render: () => (
         <div style={stack}>
-          <Progress hint="3,412 messages · synced 2 min ago" label="Archive" tone="success" value={100} />
+          <Progress hint="3,412 messages, synced 2 min ago" label="Archive" tone="success" value={100} />
           <Progress hint="Slow: the server asked us to wait 30 s" label="Relay staging" tone="warning" value={33} />
           <Progress hint="Stopped at 48%: update the password and try again" label="Harbour lab" tone="danger" value={48} />
         </div>
@@ -274,13 +273,13 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
       description:
         "`variant=\"ring\"` is a circle that closes clockwise, with its label and hint beside it, for a small place: a file in a list, a card's corner. It is 16, 24 or 48 px (`sm`, the default, `lg`); at `lg` the value sits inside. Without a value the light turns round it.",
       code: `<Progress variant="ring" size="sm" label="report-q3.pdf" value={40} />
-<Progress variant="ring" label="Uploading 3 files" value={40} hint="2.4 of 6 MB · about 20 s left" />
+<Progress variant="ring" label="Uploading 3 files" value={40} hint="2.4 of 6 MB, about 20 s left" />
 <Progress variant="ring" size="lg" label="Profile" value={60} hint="Add a photo and a time zone to finish" />
 <Progress variant="ring" label="Preparing" hint="Checking the files" />`,
       render: () => (
         <div style={{ display: "grid", gap: "var(--fui-space-4)", justifyItems: "start" }}>
           <Progress label="report-q3.pdf" size="sm" value={40} variant="ring" />
-          <Progress hint="2.4 of 6 MB · about 20 s left" label="Uploading 3 files" value={40} variant="ring" />
+          <Progress hint="2.4 of 6 MB, about 20 s left" label="Uploading 3 files" value={40} variant="ring" />
           <Progress hint="Add a photo and a time zone to finish" label="Profile" size="lg" value={60} variant="ring" />
           <Progress hint="Checking the files" label="Preparing" variant="ring" />
         </div>
@@ -294,13 +293,13 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
         "Progress composes the way shadcn's does: put `ProgressLabel` and `ProgressValue` inside it and it draws the track after them. A function child of `ProgressValue` writes the value itself, here a count instead of a percentage, and `getAriaValueText` says the same to assistive technology. For units, `format` takes `Intl.NumberFormat` options; `locale` the page's language.",
       code: `<Progress value={1204} max={3000} getAriaValueText={(_, value) => \`\${value} of 3,000 messages\`}>
   <ProgressLabel>Importing</ProgressLabel>
-  <ProgressValue>{(_, value) => \`\${value?.toLocaleString("en")} of 3,000\`}</ProgressValue>
+  <ProgressValue>{(_, value) => \`\${formatCount(value ?? 0)} of 3,000\`}</ProgressValue>
 </Progress>`,
       render: () => (
         <div style={stack}>
           <Progress getAriaValueText={(_, value) => `${value} of 3,000 messages`} max={3000} value={1204}>
             <ProgressLabel>Importing</ProgressLabel>
-            <ProgressValue>{(_, value) => `${value?.toLocaleString("en")} of 3,000`}</ProgressValue>
+            <ProgressValue>{(_, value) => `${formatCount(value ?? 0)} of 3,000`}</ProgressValue>
           </Progress>
         </div>
       ),

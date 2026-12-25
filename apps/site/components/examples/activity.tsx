@@ -23,22 +23,18 @@ type Research = { phase: SearchPhase; steps: SearchStep[] };
 
 const FRAMES: Frame<Research>[] = [
   { at: 0, state: { phase: "searching", steps: [] } },
-  { at: 1100, state: { phase: "searching", steps: QUERIES.slice(0, 1) } },
-  { at: 2300, state: { phase: "searching", steps: QUERIES.slice(0, 2) } },
-  { at: 3300, state: { phase: "reading", steps: QUERIES } },
-  { at: 5200, state: { phase: "done", steps: QUERIES } },
+  { at: 1000, state: { phase: "searching", steps: QUERIES.slice(0, 1) } },
+  { at: 2100, state: { phase: "searching", steps: QUERIES.slice(0, 2) } },
+  { at: 3100, state: { phase: "reading", steps: QUERIES } },
+  { at: 4800, state: { phase: "done", steps: QUERIES } },
 ];
 
 function LiveResearch() {
-  const { state, replay, done } = useScript(FRAMES);
+  const { state, replay } = useScript(FRAMES);
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-3)", width: "min(100%, 34rem)" }}>
       <SearchStepsDisclosure defaultOpen phase={state.phase} sourceCount={5} steps={state.steps} />
-      {done ? (
-        <div>
-          <ReplayButton onClick={replay} />
-        </div>
-      ) : null}
+      <ReplayButton onClick={replay} />
     </div>
   );
 }

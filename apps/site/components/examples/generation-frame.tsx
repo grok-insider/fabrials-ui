@@ -19,7 +19,7 @@ const FRAMES: Frame<Picture>[] = [
 ];
 
 function LiveGeneration() {
-  const { state, replay, done } = useScript(FRAMES);
+  const { state, replay } = useScript(FRAMES);
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-3)", width: "min(100%, 22rem)" }}>
       <GenerationFrame
@@ -29,11 +29,7 @@ function LiveGeneration() {
         src={HARBOUR}
         status={state.status}
       />
-      {done ? (
-        <div>
-          <ReplayButton onClick={replay} />
-        </div>
-      ) : null}
+      <ReplayButton onClick={replay} />
     </div>
   );
 }

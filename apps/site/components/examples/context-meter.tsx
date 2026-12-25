@@ -1,6 +1,7 @@
 "use client";
 
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, ShimmerText, WorkingLight, formatCount } from "@fabrials/ui";
+import { useEffect, useState } from "react";
+import { Button, Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle, WorkingLight, formatCount } from "@fabrials/ui";
 import { ContextMeter } from "@fabrials/ai-ui";
 import type { ExampleSet } from "./types";
 
@@ -132,55 +133,83 @@ export function Session() {
   ],
 };
 
-export const workingLightExamples: ExampleSet = {
-  previewWidth: "field",
-  preview: () => (
+/** The light has a cause that a person can end. */
+function Summary() {
+  const [working, setWorking] = useState(true);
+  return (
     <Card style={{ position: "relative", width: "min(100%, 24rem)" }}>
       <CardHeader>
         <CardTitle>Weekly summary</CardTitle>
-        <CardDescription>
-          <ShimmerText as="span" tone="light">
-            Reading 1,206 senders
-          </ShimmerText>
-        </CardDescription>
+        <CardDescription>{working ? "Reading 1,206 senders" : "Stopped after 412 senders"}</CardDescription>
+        <CardAction>
+          <Button onClick={() => setWorking(!working)} size="sm" variant="secondary">
+            {working ? "Stop" : "Go on"}
+          </Button>
+        </CardAction>
       </CardHeader>
-      <CardContent>
-        <Badge tone="info">Agent at work</Badge>
-      </CardContent>
-      <WorkingLight />
+      {working ? <WorkingLight /> : null}
     </Card>
-  ),
+  );
+}
+
+function NightlyCopy() {
+  const [state, setState] = useState<"working" | "failed" | null>(null);
+  useEffect(() => {
+    if (state !== "working") return;
+    const timer = window.setTimeout(() => setState("failed"), 1800);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+  return (
+    <Card style={{ position: "relative", width: "min(100%, 24rem)" }}>
+      <CardHeader>
+        <CardTitle>Nightly copy</CardTitle>
+        <CardDescription>
+          {state === "working" ? "Copying 3,412 messages" : state === "failed" ? "The disk is full. Free 2 GB and try again." : "Last copied yesterday at 02:00"}
+        </CardDescription>
+        <CardAction>
+          <Button disabled={state === "working"} focusableWhenDisabled onClick={() => setState("working")} size="sm" variant="secondary">
+            {state === null ? "Copy now" : "Try again"}
+          </Button>
+        </CardAction>
+      </CardHeader>
+      {state ? <WorkingLight state={state} /> : null}
+    </Card>
+  );
+}
+
+export const workingLightExamples: ExampleSet = {
+  previewWidth: "field",
+  preview: () => <Summary />,
   previewCode: `import {
-  Badge,
+  Button,
   Card,
-  CardContent,
+  CardAction,
   CardDescription,
   CardHeader,
   CardTitle,
-  ShimmerText,
   WorkingLight,
 } from "@fabrials/ui";
 
-// The light shows only while the summary is being written;
-// the card says so in words too.
-export function WeeklySummary({ working }: { working: boolean }) {
+export function WeeklySummary({
+  working,
+  status,
+  onToggle,
+}: {
+  working: boolean;
+  status: string;
+  onToggle: () => void;
+}) {
   return (
     <Card style={{ position: "relative" }}>
       <CardHeader>
         <CardTitle>Weekly summary</CardTitle>
-        <CardDescription>
-          {working ? (
-            <ShimmerText as="span" tone="light">
-              Reading 1,206 senders
-            </ShimmerText>
-          ) : (
-            "Ready to read"
-          )}
-        </CardDescription>
+        <CardDescription>{status}</CardDescription>
+        <CardAction>
+          <Button size="sm" variant="secondary" onClick={onToggle}>
+            {working ? "Stop" : "Go on"}
+          </Button>
+        </CardAction>
       </CardHeader>
-      <CardContent>
-        <Badge tone="info">{working ? "Agent at work" : "Done"}</Badge>
-      </CardContent>
       {working ? <WorkingLight /> : null}
     </Card>
   );
@@ -190,40 +219,30 @@ export function WeeklySummary({ working }: { working: boolean }) {
       id: "surface",
       title: "On the surface it works on",
       description:
-        "Render `WorkingLight` as the last child of a positioned surface while something works on it, and remove it when the work ends. It takes the surface's corners, turns along its edge and blooms softly outside it. Say the state in words as well: the light is decorative.",
+        "Render `WorkingLight` as the last child of a positioned surface while something works on it, and take it away when the work ends. It has the surface's corners and turns along its edge. Say the state in words as well: the light is decorative.",
       code: `<Card style={{ position: "relative" }}>
   …
   {summary.status === "working" ? <WorkingLight /> : null}
 </Card>`,
       render: () => (
-        <div style={{ display: "grid", gap: "var(--fui-space-4)", width: "min(100%, 24rem)" }}>
-          <Card style={{ position: "relative" }}>
-            <CardHeader>
-              <CardTitle>Draft reply</CardTitle>
-              <CardDescription>Writing from the last 3 messages</CardDescription>
-            </CardHeader>
-            <WorkingLight />
-          </Card>
-          <Button variant="outline" style={{ position: "relative", justifySelf: "start" }}>
-            Summarising
-            <WorkingLight />
-          </Button>
-        </div>
+        <Card style={{ position: "relative", width: "min(100%, 24rem)" }}>
+          <CardHeader>
+            <CardTitle>Draft reply</CardTitle>
+            <CardDescription>Writing from the last 3 messages</CardDescription>
+          </CardHeader>
+          <WorkingLight />
+        </Card>
       ),
     },
     {
-      id: "text",
-      title: "Light in a label",
-      description:
-        "`ShimmerText tone=\"light\"` crosses a short label with the same light, for the words that name the work. The default `tone=\"ink\"` is quieter, for a pending label that is not an agent.",
-      code: `<ShimmerText tone="light">Reading 1,206 senders</ShimmerText>
-<ShimmerText>Loading folders</ShimmerText>`,
-      render: () => (
-        <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
-          <ShimmerText tone="light">Reading 1,206 senders</ShimmerText>
-          <ShimmerText>Loading folders</ShimmerText>
-        </div>
-      ),
+      id: "failed",
+      title: "When the work fails",
+      description: "With `state=\"failed\"` the light gutters once and goes out in under a second, and the words say what went wrong and what to do. Press the key to see it.",
+      code: `<Card style={{ position: "relative" }}>
+  …
+  {copy.state === "working" || copy.state === "failed" ? <WorkingLight state={copy.state} /> : null}
+</Card>`,
+      render: () => <NightlyCopy />,
     },
   ],
 };

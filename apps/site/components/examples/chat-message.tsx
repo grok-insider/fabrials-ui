@@ -61,9 +61,7 @@ function Answer({ fading = false }: { fading?: boolean }) {
           <p style={{ gridArea: "1 / 1" }}>{fades ? <FadingWords key={run} text={shown} /> : shown}</p>
         </div>
       </ChatMessage>
-      <div>
-        <ReplayButton label="Ask again" onClick={() => setRun((value) => value + 1)} />
-      </div>
+      <ReplayButton label="Ask again" onClick={() => setRun((value) => value + 1)} />
     </div>
   );
 }

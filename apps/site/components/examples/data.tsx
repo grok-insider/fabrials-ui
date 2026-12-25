@@ -29,6 +29,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  formatCount,
 } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 import { PORTRAITS } from "./fixtures";
@@ -49,8 +50,6 @@ const SENDERS = [
   { name: "Forum digest", address: "digest@forum.example", messages: 929, unread: 412, unsubscribe: "By email" },
 ];
 
-const grouped = new Intl.NumberFormat("en");
-
 function ChosenSenders() {
   const [chosen, setChosen] = useState<string[]>([SENDERS[0]!.address]);
   return (
@@ -66,15 +65,13 @@ function ChosenSenders() {
         {SENDERS.map(({ address, messages, name }) => (
           <TableRow data-selected={chosen.includes(address) || undefined} key={address}>
             <TableHead scope="row">
-              <label style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-3)" }}>
-                <Checkbox
-                  checked={chosen.includes(address)}
-                  onCheckedChange={(checked) => setChosen((now) => (checked ? [...now, address] : now.filter((item) => item !== address)))}
-                />
-                {name}
-              </label>
+              <Checkbox
+                checked={chosen.includes(address)}
+                label={name}
+                onCheckedChange={(checked) => setChosen((now) => (checked ? [...now, address] : now.filter((item) => item !== address)))}
+              />
             </TableHead>
-            <TableCell numeric>{grouped.format(messages)}</TableCell>
+            <TableCell numeric>{formatCount(messages)}</TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -90,7 +87,7 @@ export const cardExamples: ExampleSet = {
       id: "parts",
       title: "Header, content and footer",
       description:
-        "A card is one plate. `CardHeader` holds the `CardTitle` and its `CardDescription`, with `CardAction` at the end of the header; `CardContent` is the body; `CardFooter` sits on the plate with no line above it.",
+        "A card is one plate. `CardHeader` holds the `CardTitle` and its `CardDescription`, with `CardAction` at the end of the header; `CardContent` is the body; `CardFooter` has what can be done with it.",
       code: `<Card>
   <CardHeader>
     <CardTitle>Routing</CardTitle>
@@ -157,7 +154,7 @@ export const cardExamples: ExampleSet = {
       code: `<Card interactive>
   <CardHeader>
     <CardTitle><a className="fui-card-link" href="/accounts/personal">Personal</a></CardTitle>
-    <CardDescription>ana@proton.example · synced 2 minutes ago</CardDescription>
+    <CardDescription>ana@proton.example, synced 2 minutes ago</CardDescription>
     <CardAction><ArrowUpRight aria-hidden size={16} /></CardAction>
   </CardHeader>
 </Card>`,
@@ -169,7 +166,7 @@ export const cardExamples: ExampleSet = {
                 Personal
               </a>
             </CardTitle>
-            <CardDescription>ana@proton.example · synced 2 minutes ago</CardDescription>
+            <CardDescription>ana@proton.example, synced 2 minutes ago</CardDescription>
             <CardAction>
               <ArrowUpRight aria-hidden size={16} />
             </CardAction>
@@ -298,8 +295,8 @@ export const tableExamples: ExampleSet = {
                       <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-xs)" }}>{sender.address}</span>
                     </div>
                   </TableHead>
-                  <TableCell numeric>{grouped.format(sender.messages)}</TableCell>
-                  <TableCell numeric>{grouped.format(sender.unread)}</TableCell>
+                  <TableCell numeric>{formatCount(sender.messages)}</TableCell>
+                  <TableCell numeric>{formatCount(sender.unread)}</TableCell>
                   <TableCell>
                     <Badge tone={sender.unsubscribe === "One-click" ? "success" : "neutral"}>{sender.unsubscribe}</Badge>
                   </TableCell>
@@ -317,10 +314,7 @@ export const tableExamples: ExampleSet = {
       description: "`data-selected` tints a row that is chosen. The check box in the row says it too, so the choice is not only a colour.",
       code: `<TableRow data-selected={chosen.has(sender.id) || undefined}>
   <TableHead scope="row">
-    <label>
-      <Checkbox checked={chosen.has(sender.id)} onCheckedChange={(checked) => choose(sender.id, checked)} />
-      {sender.name}
-    </label>
+    <Checkbox label={sender.name} checked={chosen.has(sender.id)} onCheckedChange={(checked) => choose(sender.id, checked)} />
   </TableHead>
   <TableCell numeric>{sender.messages}</TableCell>
 </TableRow>`,

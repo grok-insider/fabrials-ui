@@ -11,6 +11,7 @@ import {
   ScrollBar,
   Timeline,
   TimelineItem,
+  formatCount,
 } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 
@@ -37,7 +38,7 @@ function Activity() {
     <Card style={{ width: "min(100%, 30rem)" }}>
       <CardHeader>
         <CardTitle>Activity</CardTitle>
-        <CardDescription>North workspace · today</CardDescription>
+        <CardDescription>North workspace, today</CardDescription>
       </CardHeader>
       <CardContent>
         <ScrollArea aria-label="Activity" fade style={{ height: "17rem" }}>
@@ -78,7 +79,7 @@ function Labels({ fade = false, name }: { fade?: boolean; name: string }) {
         {LABELS.map(([label, count]) => (
           <li key={label} style={{ display: "flex", justifyContent: "space-between", gap: "var(--fui-space-3)", padding: "var(--fui-space-2) 0", fontSize: "var(--fui-text-sm)" }}>
             <span>{label}</span>
-            <span style={{ color: "var(--muted-foreground)", fontVariantNumeric: "tabular-nums" }}>{count.toLocaleString("en")}</span>
+            <span style={{ color: "var(--muted-foreground)", fontVariantNumeric: "tabular-nums" }}>{formatCount(count)}</span>
           </li>
         ))}
       </ul>
@@ -128,7 +129,7 @@ export function Activity({ events }: { events: Event[] }) {
     <Card>
       <CardHeader>
         <CardTitle>Activity</CardTitle>
-        <CardDescription>North workspace · today</CardDescription>
+        <CardDescription>North workspace, today</CardDescription>
       </CardHeader>
       <CardContent>
         <ScrollArea aria-label="Activity" fade style={{ height: "17rem" }}>

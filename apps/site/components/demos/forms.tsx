@@ -209,7 +209,7 @@ function CalendarDemo() {
     <Frame width="fit">
       <Calendar mode="single" selected={day} onSelect={(_, chosen) => setDay(chosen)} required today={CALENDAR_TODAY} />
       <p className="text-center text-sm text-muted-foreground" role="status">
-        Chosen: {formatDate(day)}
+        Chosen: {formatDate(day, { format: "date" })}
       </p>
     </Frame>
   );

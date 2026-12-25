@@ -43,11 +43,7 @@ function Asking() {
         output={state === "done" ? "48,210 rows copied in 12 batches" : undefined}
         state={state}
       />
-      {state === "done" || state === "denied" ? (
-        <div>
-          <ReplayButton label="Ask again" onClick={() => setState("approval")} />
-        </div>
-      ) : null}
+      <ReplayButton disabled={state === "approval"} label="Ask again" onClick={() => setState("approval")} />
     </div>
   );
 }

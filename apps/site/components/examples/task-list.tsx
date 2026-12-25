@@ -21,7 +21,7 @@ const FRAMES: Frame<TaskItem[]>[] = [
   { at: 900, state: step(["done", "running"], { read: { meta: "0.9s" } }, 3) },
   { at: 1900, state: step(["done", "done", "running"], { read: { meta: "0.9s" }, plan: { meta: "12 batches" } }, 5) },
   {
-    at: 3600,
+    at: 2900,
     state: step(["done", "done", "done", "running"], {
       read: { meta: "0.9s" },
       plan: { meta: "12 batches" },
@@ -29,7 +29,7 @@ const FRAMES: Frame<TaskItem[]>[] = [
     }),
   },
   {
-    at: 4700,
+    at: 3900,
     state: step(["done", "done", "done", "done", "running"], {
       read: { meta: "0.9s" },
       plan: { meta: "12 batches" },
@@ -38,7 +38,7 @@ const FRAMES: Frame<TaskItem[]>[] = [
     }),
   },
   {
-    at: 5800,
+    at: 4800,
     state: step(["done", "done", "done", "done", "done"], {
       read: { meta: "0.9s" },
       plan: { meta: "12 batches" },
@@ -50,15 +50,11 @@ const FRAMES: Frame<TaskItem[]>[] = [
 ];
 
 function LivePlan() {
-  const { state, replay, done } = useScript(FRAMES);
+  const { state, replay } = useScript(FRAMES);
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-3)", width: "min(100%, 30rem)" }}>
       <TaskList tasks={state} title="Move invoices to the new schema" />
-      {done ? (
-        <div>
-          <ReplayButton onClick={replay} />
-        </div>
-      ) : null}
+      <ReplayButton onClick={replay} />
     </div>
   );
 }

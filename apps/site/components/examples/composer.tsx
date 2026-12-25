@@ -43,13 +43,13 @@ const FRAMES: Frame<Turn>[] = [
   { at: 1650, state: { files: [photo(1, "ready"), sheet(0.68), notes(0.52)], status: "ready", value: "Compare these with last quarter" } },
   { at: 2150, state: { files: [photo(1, "ready"), sheet(1, "ready"), notes(0.9)], status: "ready", value: "Compare these with last quarter" } },
   { at: 2500, state: { files: [photo(1, "ready"), sheet(1, "ready"), notes(1, "ready")], status: "ready", value: "Compare these with last quarter" } },
-  { at: 3400, state: { files: [], status: "submitting", value: "" } },
-  { at: 5000, state: { files: [], status: "streaming", value: "" } },
-  { at: 7600, state: { files: [], status: "ready", value: "" } },
+  { at: 3000, state: { files: [], status: "submitting", value: "" } },
+  { at: 3900, state: { files: [], status: "streaming", value: "" } },
+  { at: 4900, state: { files: [], status: "ready", value: "" } },
 ];
 
 function LiveComposer() {
-  const { state, replay, done } = useScript(FRAMES);
+  const { state, replay } = useScript(FRAMES);
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
       <ChatComposer
@@ -61,11 +61,7 @@ function LiveComposer() {
         tools={<ComposerButton icon={<Paperclip />} label="Attach files" />}
         value={state.value}
       />
-      {done ? (
-        <div>
-          <ReplayButton onClick={replay} />
-        </div>
-      ) : null}
+      <ReplayButton onClick={replay} />
     </div>
   );
 }

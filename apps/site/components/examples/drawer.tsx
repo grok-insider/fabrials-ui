@@ -15,9 +15,8 @@ import {
   DrawerTrigger,
   Field,
   Input,
-  Label,
+  Radio,
   RadioGroup,
-  RadioGroupItem,
   Switch,
   useIsMobile,
 } from "@fabrials/ui";
@@ -39,7 +38,9 @@ function RenameTask() {
           <DrawerTitle>Rename account</DrawerTitle>
           <DrawerDescription>The new name shows in the account list and in reports.</DrawerDescription>
         </DrawerHeader>
-        <Field label="Account alias">{(props) => <Input {...props} defaultValue="Engineering" />}</Field>
+        <Field label="Account alias">
+          <Input defaultValue="Engineering" />
+        </Field>
         <DrawerFooter>
           <DrawerClose render={<Button variant="outline" />}>Cancel</DrawerClose>
           <DrawerClose render={<Button />}>Save name</DrawerClose>
@@ -63,7 +64,7 @@ export const drawerExamples: ExampleSet = {
       <DrawerTitle>Filter messages</DrawerTitle>
       <DrawerDescription>Only the ones that match stay in the list.</DrawerDescription>
     </DrawerHeader>
-    <Field label="Sender">{(props) => <Input {...props} />}</Field>
+    <Field label="Sender"><Input /></Field>
     <DrawerFooter>
       <DrawerClose render={<Button variant="outline" />}>Clear</DrawerClose>
       <DrawerClose render={<Button />}>Show messages</DrawerClose>
@@ -79,12 +80,11 @@ export const drawerExamples: ExampleSet = {
               <DrawerDescription>Only the ones that match stay in the list.</DrawerDescription>
             </DrawerHeader>
             <div style={stack}>
-              <Field label="Sender">{(props) => <Input {...props} />}</Field>
-              {["Only unread", "With attachments"].map((label) => (
-                <Label key={label} style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  {label} <Switch />
-                </Label>
-              ))}
+              <Field label="Sender">
+                <Input />
+              </Field>
+              <Switch label="Only unread" labelPosition="start" />
+              <Switch label="With attachments" labelPosition="start" />
             </div>
             <DrawerFooter>
               <DrawerClose render={<Button variant="outline" />}>Clear</DrawerClose>
@@ -106,7 +106,9 @@ export const drawerExamples: ExampleSet = {
       <DrawerTitle>Move to a folder</DrawerTitle>
     </DrawerHeader>
     <DrawerBody>
-      <RadioGroup defaultValue="Receipts" aria-label="Folder">…</RadioGroup>
+      <RadioGroup defaultValue="Receipts" aria-label="Folder">
+        {folders.map((folder) => <Radio key={folder} value={folder} label={folder} />)}
+      </RadioGroup>
     </DrawerBody>
     <DrawerFooter>
       <DrawerClose render={<Button variant="outline" />}>Cancel</DrawerClose>
@@ -124,9 +126,7 @@ export const drawerExamples: ExampleSet = {
             <DrawerBody>
               <RadioGroup aria-label="Folder" defaultValue="Receipts">
                 {folders.map((folder) => (
-                  <Label className="fui-choice" key={folder}>
-                    <RadioGroupItem value={folder} /> {folder}
-                  </Label>
+                  <Radio key={folder} label={folder} value={folder} />
                 ))}
               </RadioGroup>
             </DrawerBody>
@@ -156,7 +156,7 @@ const Content = phone ? DrawerContent : DialogContent;
         The new name shows in the account list and in reports.
       </DrawerDescription>
     </DrawerHeader>
-    <Field label="Account alias">{(props) => <Input {...props} />}</Field>
+    <Field label="Account alias"><Input /></Field>
     <DrawerFooter>
       <DrawerClose render={<Button variant="outline" />}>Cancel</DrawerClose>
       <DrawerClose render={<Button />}>Save name</DrawerClose>

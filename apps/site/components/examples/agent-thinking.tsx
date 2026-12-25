@@ -1,27 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AgentMark, AgentThinking, ChatMessage, type AgentActivity } from "@fabrials/ai-ui";
+import { AgentMark, AgentThinking, ChatMessage, type AgentActivity, type AgentThinkingProps } from "@fabrials/ai-ui";
 import type { ExampleSet } from "./types";
-import { ReplayButton } from "./replay";
+import { ReplayButton, useScript, type Frame } from "./replay";
 
-const STEPS: { activity: AgentActivity; label: string }[] = [
-  { activity: "thinking", label: "Thinking" },
-  { activity: "reading", label: "Reading the schema" },
-  { activity: "searching", label: "Searching the migration notes" },
-  { activity: "writing", label: "Drafting the change" },
+const FRAMES: Frame<Pick<AgentThinkingProps, "activity" | "label" | "status">>[] = [
+  { at: 0, state: { activity: "thinking", label: "Thinking" } },
+  { at: 1200, state: { activity: "reading", label: "Reading the schema" } },
+  { at: 2400, state: { activity: "searching", label: "Searching the migration notes" } },
+  { at: 3600, state: { activity: "writing", label: "Drafting the change" } },
+  { at: 4800, state: { activity: "writing", label: "Drafted the change", status: "done" } },
 ];
 
 function Thread() {
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    const timer = window.setInterval(() => setStep((value) => (value + 1) % STEPS.length), 2600);
-    return () => window.clearInterval(timer);
-  }, []);
+  const { state, replay } = useScript(FRAMES);
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-4)", width: "min(100%, 34rem)" }}>
       <ChatMessage from="user">Can you move the invoices table to the new schema without downtime?</ChatMessage>
-      <AgentThinking activity={STEPS[step]!.activity} label={STEPS[step]!.label} />
+      <AgentThinking {...state} />
+      <ReplayButton label="Ask again" onClick={replay} />
     </div>
   );
 }
@@ -65,22 +63,23 @@ export const agentThinkingExamples: ExampleSet = {
   previewCode: `import {
   AgentThinking,
   ChatMessage,
-  type AgentActivity,
+  type AgentThinkingProps,
 } from "@fabrials/ai-ui";
 
 // \`step\` is what the agent is doing now, from your stream:
 // { activity: "reading", label: "Reading the schema" }.
+// The last one says how it ended: { …, status: "done" }.
 export function Thread({
   question,
   step,
 }: {
   question: string;
-  step: { activity: AgentActivity; label: string };
+  step: Pick<AgentThinkingProps, "activity" | "label" | "status">;
 }) {
   return (
     <>
       <ChatMessage from="user">{question}</ChatMessage>
-      <AgentThinking activity={step.activity} label={step.label} />
+      <AgentThinking {...step} />
     </>
   );
 }`,

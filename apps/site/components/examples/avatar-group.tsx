@@ -61,7 +61,7 @@ function Members() {
     <Card>
       <CardHeader>
         <CardTitle>North workspace</CardTitle>
-        <CardDescription>7 members · 3 online</CardDescription>
+        <CardDescription>7 members, 3 online</CardDescription>
         <CardAction>
           <AvatarGroup aria-label="7 members" max={4} role="img">
             {MEMBERS.map((member) => (
@@ -84,7 +84,7 @@ function Members() {
               <ItemActions>
                 <span style={muted}>
                   {PRESENCE[member.presence].word}
-                  {member.seen ? ` · ${member.seen}` : ""}
+                  {member.seen ? `, ${member.seen}` : ""}
                 </span>
               </ItemActions>
             </Item>
