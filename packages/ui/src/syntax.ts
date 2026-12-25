@@ -15,13 +15,12 @@ export type SyntaxKind =
   | "tag"
   | "attribute"
   | "property"
-  | "variable"
   | "inserted"
   | "deleted";
 
 /**
- * What to look for, what it is (nothing is plain text), and where to read on: into a place inside this one, by its name, or `out` to the
- * one around it, more than one step at a time if need be. No rule starts with a blank: the reader steps over those.
+ * What to look for, what it is (nothing is plain text, as a name is), and where to read on: into a place inside this one, by its name, or
+ * `out` to the one around it, more than one step at a time if need be. No rule starts with a blank: the reader steps over those.
  */
 type Rule = [pattern: RegExp, kind?: SyntaxKind | ((match: RegExpExecArray) => SyntaxToken[]), places?: string];
 
@@ -77,7 +76,7 @@ const script: Language = {
     [/\b(?:0x[\da-f_]+|\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?)n?\b/iy, "number"],
     [/[A-Za-z_$][\w$]*(?=(?:<[^()<>]*(?:<[^()<>]*>[^()<>]*)*>)?\s*\()/y, "function"],
     [/\b[A-Z][\w$]*/y, "type"],
-    [/[A-Za-z_$][\w$]*/y, "variable"],
+    [/[A-Za-z_$][\w$]*/y],
     [/[</]/y, "punctuation"],
   ],
   tag: [
@@ -124,7 +123,6 @@ const shellRules: Rule[] = [
   [/"(?:[^"\\\n]|\\.)*"|'[^'\n]*'/y, "string"],
   [/(^|(?<=[\n|;&]\s*))(?:npx|pnpm|yarn|bunx|bun|npm|node|git|curl|docker|cd|export|sudo|cargo|nix)\b/y, "function"],
   [/(?<=\s)--?[\w-]+/y, "attribute"],
-  [/\$[\w{}]+/y, "variable"],
   [/[|;&<>\\]/y, "punctuation"],
 ];
 
@@ -132,7 +130,7 @@ const cssRules: Rule[] = [
   [/\/\*[\s\S]*?(?:\*\/|$)/y, "comment"],
   QUOTED,
   [/@[\w-]+/y, "keyword"],
-  [/--[\w-]+/y, "variable"],
+  [/--[\w-]+/y],
   [/[\w-]+(?=\s*:[^:{}]*;)/y, "property"],
   [/#[\da-f]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|ms|s|deg)?\b/iy, "number"],
   [/[\w-]+(?=\()/y, "function"],
@@ -150,7 +148,7 @@ const pythonRules: Rule[] = [
   [/\b\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?j?\b/iy, "number"],
   [/[A-Za-z_]\w*(?=\s*\()/y, "function"],
   [/\b[A-Z]\w*/y, "type"],
-  [/[A-Za-z_]\w*/y, "variable"],
+  [/[A-Za-z_]\w*/y],
   PUNCTUATION,
 ];
 
@@ -170,7 +168,7 @@ const rustRules: Rule[] = [
   [/[A-Za-z_]\w*!(?!=)/y, "function"],
   [/[A-Za-z_]\w*(?=\s*(?:::<[^()]*>)?\()/y, "function"],
   [/\b[A-Z]\w*/y, "type"],
-  [/[A-Za-z_]\w*/y, "variable"],
+  [/[A-Za-z_]\w*/y],
   PUNCTUATION,
 ];
 
@@ -187,7 +185,7 @@ const goRules: Rule[] = [
   [/\b\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?\b/iy, "number"],
   [/[A-Za-z_]\w*(?=\s*\()/y, "function"],
   [/\b[A-Z]\w*/y, "type"],
-  [/[A-Za-z_]\w*/y, "variable"],
+  [/[A-Za-z_]\w*/y],
   PUNCTUATION,
 ];
 
@@ -202,8 +200,7 @@ const sqlRules: Rule[] = [
   [/\b\d+(?:\.\d+)?\b/y, "number"],
   [/[A-Za-z_]\w*(?=\s*\()/y, "function"],
   [/::/y, "punctuation"],
-  [/[$:@]\w+/y, "variable"],
-  [/[A-Za-z_]\w*/y, "variable"],
+  [/[$:@]?\w+/y],
   [/[(),;.*=<>+\-/%!|]/y, "punctuation"],
 ];
 
@@ -211,7 +208,7 @@ const yamlRules: Rule[] = [
   [/(?<![^\s])#[^\n]*/y, "comment"],
   [/"(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'/y, "string"],
   [/[\w.$/-]+(?=\s*:(?:\s|$))/my, "property"],
-  [/[&*][\w-]+/y, "variable"],
+  [/[&*][\w-]+/y],
   [/\b(?:true|false|yes|no|on|off|null)\b|~/y, "keyword"],
   [/-?\b\d+(?:\.\d+)?\b/y, "number"],
   [/[-:|>?[\]{},]/y, "punctuation"],
@@ -234,7 +231,7 @@ const diffRules: Rule[] = [
   [/^@@[^\n]*/my, "keyword"],
   [/^\+[^\n]*/my, "inserted"],
   [/^-[^\n]*/my, "deleted"],
-  [/[^\n]+/y, "variable"],
+  [/[^\n]+/y],
 ];
 
 const LANGUAGES: Record<string, Rule[] | Language> = {

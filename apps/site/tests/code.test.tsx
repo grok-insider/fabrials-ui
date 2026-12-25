@@ -1,0 +1,43 @@
+// @vitest-environment jsdom
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import { CodeLines } from "@fabrials/ui";
+
+/** How many memoized pieces React drew in its last commit. It marks each for its developer tools, which is where this listens. */
+const drawn = vi.hoisted(() => {
+  type Fiber = { tag: number; flags: number; alternate: Fiber | null; child: Fiber | null; sibling: Fiber | null };
+  const MEMO = 14;
+  const PERFORMED_WORK = 1;
+  const isDrawn = (fiber: Fiber) => !fiber.alternate || (fiber.flags & PERFORMED_WORK) > 0;
+  const count = (fiber: Fiber | null): number => (fiber ? (fiber.tag === MEMO ? Number(isDrawn(fiber)) : count(fiber.child)) + count(fiber.sibling) : 0);
+  const found = { last: 0 };
+  Object.assign(globalThis, {
+    __REACT_DEVTOOLS_GLOBAL_HOOK__: {
+      supportsFiber: true,
+      checkDCE() {},
+      inject: () => 1,
+      onCommitFiberUnmount() {},
+      onCommitFiberRoot: (_: number, root: { current: Fiber }) => void (found.last = count(root.current)),
+    },
+  });
+  return found;
+});
+
+afterEach(cleanup);
+
+const lines = ["const total = 3;", "// a note", "send(total);"];
+
+test("while code is written, only the lines that changed are drawn again", () => {
+  const { rerender } = render(<CodeLines code={lines.join("\n")} highlightWords={["total"]} language="ts" />);
+  expect(drawn.last).toBe(3);
+  rerender(<CodeLines code={[...lines, "do"].join("\n")} highlightWords={["total"]} language="ts" />);
+  expect(drawn.last).toBe(1);
+  rerender(<CodeLines code={[...lines, "done();"].join("\n")} highlightWords={["total"]} language="ts" />);
+  expect(drawn.last).toBe(1);
+  // The same words in a new array are the same words.
+  rerender(<CodeLines addedLines={[1]} code={[...lines, "done();"].join("\n")} highlightWords={["total"]} language="ts" />);
+  expect(drawn.last).toBe(1);
+  // A comment that opens on the second line changes that one and what is under it.
+  rerender(<CodeLines addedLines={[1]} code={[lines[0], "/* a note", lines[2], "done();"].join("\n")} highlightWords={["total"]} language="ts" />);
+  expect(drawn.last).toBe(3);
+});

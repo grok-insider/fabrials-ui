@@ -60,6 +60,7 @@
   .fui-code-panel-body code {
     display: grid;
     min-width: max-content;
+    color: var(--fui-syntax-variable);
     font: inherit;
     counter-reset: fui-code-line;
   }
@@ -165,9 +166,6 @@
   }
   .fui-token-tag {
     color: var(--fui-syntax-tag);
-  }
-  .fui-token-variable {
-    color: var(--fui-syntax-variable);
   }
   .fui-token-punctuation {
     color: var(--fui-syntax-punctuation);

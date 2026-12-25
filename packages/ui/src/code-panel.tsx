@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { useLabels } from "./labels";
 import { LanguageIcon } from "./language-icon";
 import { CopyStatus } from "./copy-status";
 import { CopyButton } from "./snippet";
 import { classes } from "./shared";
-import { highlightCode, packageCommand, PACKAGE_MANAGERS, type PackageManager } from "./syntax";
+import { highlightCode, packageCommand, PACKAGE_MANAGERS, type PackageManager, type SyntaxToken } from "./syntax";
 import { useCopy } from "./use-copy";
 import { useOverflowTabStop } from "./use-overflow";
 
@@ -71,26 +71,49 @@ export type CodePanelProps = Omit<ComponentProps<"figure">, "title" | "children"
   labels?: Partial<CodePanelLabels>;
 };
 
-// A name is boxed where it stands on its own: never the c inside const, nor a name inside a longer one.
-function Words({ text, words, type }: { text: string; words?: string[]; type?: string }) {
-  if (!words?.length) return <span className={type ? `fui-token-${type}` : undefined}>{text}</span>;
-  const names = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-  const pattern = new RegExp(`(?<![\\w$])(${names})(?![\\w$])`, "g");
-  return (
-    <span className={type ? `fui-token-${type}` : undefined}>
-      {text.split(pattern).map((part, index) =>
-        // split puts each match at an odd index, between the text around it.
-        index % 2 === 1 ? (
-          <mark key={index} className="fui-code-word">
-            {part}
-          </mark>
-        ) : (
-          part
-        ),
-      )}
-    </span>
+type CodeLineProps = { tokens: SyntaxToken[]; change?: "added" | "removed"; highlighted: boolean; names?: RegExp };
+
+const sameLine = (before: CodeLineProps, after: CodeLineProps) =>
+  before.change === after.change &&
+  before.highlighted === after.highlighted &&
+  before.names === after.names &&
+  before.tokens.length === after.tokens.length &&
+  before.tokens.every(({ text, type }, index) => text === after.tokens[index]!.text && type === after.tokens[index]!.type);
+
+/** The text with the boxed names in it: `split` puts each at an odd place, between what stands around it. */
+const box = (text: string, names: RegExp) =>
+  text.split(names).map((part, index) =>
+    index % 2 ? (
+      <mark key={index} className="fui-code-word">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
   );
-}
+
+// While an answer is written, all its code is read again with every piece that arrives, and only the lines that came out different are drawn.
+const CodeLine = memo(function CodeLine({ tokens, change, highlighted, names }: CodeLineProps) {
+  // Changed lines are <ins> and <del>, so assistive technology hears the change, not just a colour.
+  const Line = change === "added" ? "ins" : change === "removed" ? "del" : "span";
+  return (
+    <Line className="fui-code-line" data-highlighted={highlighted || undefined} data-diff={change}>
+      {tokens.length
+        ? tokens.map(({ text, type }, index) => {
+            const words = names ? box(text, names) : text;
+            return type ? (
+              <span key={index} className={`fui-token-${type}`}>
+                {words}
+              </span>
+            ) : (
+              words
+            );
+          })
+        : // A plain space keeps an empty line's height; a zero-width space would paste into code as an invalid character.
+          " "}
+    </Line>
+  );
+}, sameLine);
 
 export type CodeLinesProps = Pick<CodePanelProps, "code" | "language" | "highlightLines" | "addedLines" | "removedLines" | "highlightWords">;
 
@@ -100,30 +123,16 @@ export type CodeLinesProps = Pick<CodePanelProps, "code" | "language" | "highlig
  * `@fabrials/ai-ui` does) to share the highlighter and the inks.
  */
 export function CodeLines({ code, language, highlightLines, addedLines, removedLines, highlightWords }: CodeLinesProps) {
-  const lines = highlightCode(code.replace(/\n$/, ""), language);
-  const diff = Boolean(addedLines?.length || removedLines?.length);
+  const lines = useMemo(() => highlightCode(code.replace(/\n$/, ""), language), [code, language]);
+  const list = highlightWords?.filter(Boolean).join("\n");
+  // A name is boxed where it stands on its own: never the c inside const, nor a name inside a longer one.
+  const names = useMemo(() => (list ? new RegExp(`(?<![\\w$])(${list.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll("\n", "|")})(?![\\w$])`) : undefined), [list]);
   return (
-    <code data-diff-gutter={diff || undefined}>
+    <code data-diff-gutter={Boolean(addedLines?.length || removedLines?.length) || undefined}>
       {lines.map((tokens, index) => {
-        const n = index + 1;
-        const mark = addedLines?.includes(n) ? "added" : removedLines?.includes(n) ? "removed" : undefined;
-        // Changed lines are <ins> and <del>, so assistive technology hears the change, not just a colour.
-        const Line = mark === "added" ? "ins" : mark === "removed" ? "del" : "span";
-        return (
-          <Line
-            key={index}
-            className="fui-code-line"
-            data-highlighted={highlightLines?.includes(n) || undefined}
-            data-diff={mark}
-          >
-            {tokens.length ? (
-              tokens.map((token, t) => <Words key={t} text={token.text} words={highlightWords} type={token.type} />)
-            ) : (
-              // A plain space keeps an empty line's height; a zero-width space would paste into code as an invalid character.
-              " "
-            )}
-          </Line>
-        );
+        const line = index + 1;
+        const change = addedLines?.includes(line) ? "added" : removedLines?.includes(line) ? "removed" : undefined;
+        return <CodeLine key={index} tokens={tokens} change={change} highlighted={Boolean(highlightLines?.includes(line))} names={names} />;
       })}
     </code>
   );

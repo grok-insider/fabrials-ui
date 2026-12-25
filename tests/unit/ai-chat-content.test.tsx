@@ -70,7 +70,7 @@ test("a code block highlights in CodePanel's tokens, heads a file with its name 
   assert.match(html, /data-wrap="true"/);
   assert.match(html, /<pre><code data-diff-gutter="true"><span class="fui-code-line" data-highlighted="true"><span class="fui-token-keyword">const<\/span>/);
   // A boxed name stands on its own: the c of const is not boxed.
-  assert.match(html, /<span class="fui-token-variable"><mark class="fui-code-word">c<\/mark><\/span>/);
+  assert.match(html, /<span class="fui-token-keyword">const<\/span> <mark class="fui-code-word">c<\/mark> /);
   // Changed lines are inserted and deleted text, so the change is heard as well as seen.
   assert.match(html, /<del class="fui-code-line" data-diff="removed">/);
   assert.match(html, /<ins class="fui-code-line" data-diff="added">/);

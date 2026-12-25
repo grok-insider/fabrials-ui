@@ -2,10 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { highlightCode } from "../../packages/ui/src/syntax";
 
-const kinds = (code: string, language: string) =>
+const kinds = (code: string, language = "tsx") =>
   highlightCode(code, language)
     .flat()
-    .filter((token) => token.type && token.type !== "punctuation" && token.type !== "variable")
+    .filter((token) => token.type && token.type !== "punctuation")
     .map((token) => `${token.type}:${token.text}`);
 
 test("the highlighter classifies TypeScript, JSX, JSON and shell", () => {
@@ -115,33 +115,26 @@ test("tokens that cross lines are split per line, and unknown languages stay pla
   assert.deepEqual(highlightCode("plain text", "cobol"), [[{ text: "plain text", type: undefined }]]);
 });
 
-/** What a reader sees: every coloured piece in order, names among them, but the punctuation. Prose has no kind, so it is not here. */
-const pieces = (code: string, language = "tsx") =>
-  highlightCode(code, language)
-    .flat()
-    .filter((token) => token.type && token.type !== "punctuation")
-    .map((token) => `${token.type}:${token.text}`);
-
 const samples: [what: string, code: string, expected: string[]][] = [
-  ["a type argument is not a tag", "const [n, setN] = useState<number>(0);", ["keyword:const", "variable:n", "variable:setN", "function:useState", "type:number", "number:0"]],
-  ["two type arguments", "const m = new Map<string, number>();", ["keyword:const", "variable:m", "keyword:new", "function:Map", "type:string", "type:number"]],
+  ["a type argument is not a tag", "const [n, setN] = useState<number>(0);", ["keyword:const", "function:useState", "type:number", "number:0"]],
+  ["two type arguments", "const m = new Map<string, number>();", ["keyword:const", "keyword:new", "function:Map", "type:string", "type:number"]],
   [
     "TypeScript's own types",
     "function f(x: Promise<string>): boolean { return x as unknown as boolean }",
-    ["keyword:function", "function:f", "variable:x", "type:Promise", "type:string", "type:boolean", "keyword:return", "variable:x", "keyword:as", "type:unknown", "keyword:as", "type:boolean"],
+    ["keyword:function", "function:f", "type:Promise", "type:string", "type:boolean", "keyword:return", "keyword:as", "type:unknown", "keyword:as", "type:boolean"],
   ],
-  ["a comparison", "if (a < b && c > d) return a<b>c;", ["keyword:if", "variable:a", "variable:b", "variable:c", "variable:d", "keyword:return", "variable:a", "variable:b", "variable:c"]],
+  ["a comparison", "if (a < b && c > d) return a<b>c;", ["keyword:if", "keyword:return"]],
   [
     "a regular expression with a quote and slashes, and a division",
     'const re = /https?:\\/\\/[^"]+/g; const s = "after"; const q = a / b / c;',
-    ["keyword:const", "variable:re", 'string:/https?:\\/\\/[^"]+/g', "keyword:const", "variable:s", 'string:"after"', "keyword:const", "variable:q", "variable:a", "variable:b", "variable:c"],
+    ["keyword:const", 'string:/https?:\\/\\/[^"]+/g', "keyword:const", 'string:"after"', "keyword:const"],
   ],
-  ["a template inside a template", "const t = `hello ${name + `x`} there`;", ["keyword:const", "variable:t", "string:`hello ", "variable:name", "string:`x`", "string:there`"]],
+  ["a template inside a template", "const t = `hello ${name + `x`} there`;", ["keyword:const", "string:`hello ", "string:`x`", "string:there`"]],
   ["keywords in the text of a tag", '<Button variant="ghost">Type instead of this</Button>', ["type:Button", "attribute:variant", 'string:"ghost"', "type:Button"]],
   [
     "an apostrophe in the text of a tag, and the code after it",
     "<p>Don't stop {count} for 3 days</p>;\nconst after = 1;",
-    ["tag:p", "variable:count", "tag:p", "keyword:const", "variable:after", "number:1"],
+    ["tag:p", "tag:p", "keyword:const", "number:1"],
   ],
   [
     "attributes with the names of keywords",
@@ -151,41 +144,41 @@ const samples: [what: string, code: string, expected: string[]][] = [
   [
     "the parameters of a generic arrow function",
     "const f = (a: string) => a; const g = <T,>(x: T) => x;",
-    ["keyword:const", "variable:f", "variable:a", "type:string", "variable:a", "keyword:const", "variable:g", "type:T", "variable:x", "type:T", "variable:x"],
+    ["keyword:const", "type:string", "keyword:const", "type:T", "type:T"],
   ],
   [
     "an object in an attribute, and tags inside tags",
     '<Card style={{ position: "relative" }}>\n  <CardTitle>Weekly summary</CardTitle>\n</Card>',
-    ["type:Card", "attribute:style", "variable:position", 'string:"relative"', "type:CardTitle", "type:CardTitle", "type:Card"],
+    ["type:Card", "attribute:style", 'string:"relative"', "type:CardTitle", "type:CardTitle", "type:Card"],
   ],
   [
     "a tag that an arrow returns",
     "rows.map((row) => <li key={row.id}>{row.name} left</li>)",
-    ["variable:rows", "function:map", "variable:row", "tag:li", "attribute:key", "variable:row", "variable:id", "variable:row", "variable:name", "tag:li"],
+    ["function:map", "tag:li", "attribute:key", "tag:li"],
   ],
 ];
 
-for (const [what, code, expected] of samples) test(`the reader of TSX: ${what}`, () => assert.deepEqual(pieces(code), expected));
+for (const [what, code, expected] of samples) test(`the reader of TSX: ${what}`, () => assert.deepEqual(kinds(code), expected));
 
 test("a word is a keyword only where it is one", () => {
-  assert.deepEqual(pieces('const button = { type: "button", default: 1 };'), ["keyword:const", "variable:button", "variable:type", 'string:"button"', "variable:default", "number:1"]);
-  assert.deepEqual(pieces("Array.from(x); map.delete(k); props.type"), ["type:Array", "function:from", "variable:x", "variable:map", "function:delete", "variable:k", "variable:props", "variable:type"]);
-  assert.deepEqual(pieces("switch (a) {\n  default:\n}"), ["keyword:switch", "variable:a", "keyword:default"]);
-  assert.deepEqual(pieces("void copy(value); let f: () => void;"), ["keyword:void", "function:copy", "variable:value", "keyword:let", "variable:f", "type:void"]);
-  assert.deepEqual(pieces('declare module "x" { let module; }'), ["keyword:declare module", 'string:"x"', "keyword:let", "variable:module"]);
+  assert.deepEqual(kinds('const button = { type: "button", default: 1 };'), ["keyword:const", 'string:"button"', "number:1"]);
+  assert.deepEqual(kinds("Array.from(x); map.delete(k); props.type"), ["type:Array", "function:from", "function:delete"]);
+  assert.deepEqual(kinds("switch (a) {\n  default:\n}"), ["keyword:switch", "keyword:default"]);
+  assert.deepEqual(kinds("void copy(value); let f: () => void;"), ["keyword:void", "function:copy", "keyword:let", "type:void"]);
+  assert.deepEqual(kinds('declare module "x" { let module; }'), ["keyword:declare module", 'string:"x"', "keyword:let"]);
 });
 
 test("an answer that is still being written has its colours before its last quote, bracket or tag arrives", () => {
-  assert.deepEqual(pieces('const s = "unfinished'), ["keyword:const", "variable:s", 'string:"unfinished']);
-  assert.deepEqual(pieces("/** A comment that\n * goes on"), ["comment:/** A comment that", "comment: * goes on"]);
-  assert.deepEqual(pieces("const t = `a ${b"), ["keyword:const", "variable:t", "string:`a ", "variable:b"]);
-  assert.deepEqual(pieces("<Card>\n  <CardTitle>Not finis"), ["type:Card", "type:CardTitle"]);
-  assert.deepEqual(pieces('{ "a": "unfin', "json"), ['property:"a"', 'string:"unfin']);
+  assert.deepEqual(kinds('const s = "unfinished'), ["keyword:const", 'string:"unfinished']);
+  assert.deepEqual(kinds("/** A comment that\n * goes on"), ["comment:/** A comment that", "comment: * goes on"]);
+  assert.deepEqual(kinds("const t = `a ${b"), ["keyword:const", "string:`a "]);
+  assert.deepEqual(kinds("<Card>\n  <CardTitle>Not finis"), ["type:Card", "type:CardTitle"]);
+  assert.deepEqual(kinds('{ "a": "unfin', "json"), ['property:"a"', 'string:"unfin']);
 });
 
 test("text between the tags of HTML is plain, and JSON with comments has comments", () => {
-  assert.deepEqual(pieces('<a href="x" hidden>Don\'t miss the Class of "2024"</a><!-- c -->', "html"), ["tag:a", "attribute:href", 'string:"x"', "attribute:hidden", "tag:a", "comment:<!-- c -->"]);
-  assert.deepEqual(pieces('{ // the root\n  "a": 1 }', "jsonc"), ["comment:// the root", 'property:"a"', "number:1"]);
+  assert.deepEqual(kinds('<a href="x" hidden>Don\'t miss the Class of "2024"</a><!-- c -->', "html"), ["tag:a", "attribute:href", 'string:"x"', "attribute:hidden", "tag:a", "comment:<!-- c -->"]);
+  assert.deepEqual(kinds('{ // the root\n  "a": 1 }', "jsonc"), ["comment:// the root", 'property:"a"', "number:1"]);
 });
 
 test("a reader never loses, adds or moves a character, and is quick with hostile text", () => {
@@ -201,6 +194,7 @@ test("a reader never loses, adds or moves a character, and is quick with hostile
 });
 
 test("neighbours of one kind are one piece, so a page draws no element it can save", () => {
+  assert.deepEqual(highlightCode("rows.length", "ts"), [[{ text: "rows", type: undefined }, { text: ".", type: "punctuation" }, { text: "length", type: undefined }]]);
   for (const language of ["tsx", "json", "css", "bash", "python", "rust", "go", "sql", "yaml", "toml"]) {
     for (const line of highlightCode('f([{ "a": 1 }], () => {}); --x: 1px || a::b;', language)) {
       for (let index = 1; index < line.length; index += 1) assert.notEqual(line[index]!.type, line[index - 1]!.type, language);
