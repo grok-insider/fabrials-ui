@@ -8,7 +8,6 @@ import {
   KeyRound,
   Menu,
   Route,
-  Search,
   Settings,
   Users,
 } from "lucide-react";
@@ -20,8 +19,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   AuthLayout,
-  Avatar,
-  AvatarFallback,
   Badge,
   Breadcrumb,
   BreadcrumbItem,
@@ -36,11 +33,11 @@ import {
   CardTitle,
   Checkbox,
   CollectionToolbar,
+  CommandTrigger,
   DialogFooter,
   DialogHeader,
   Field,
   Input,
-  Kbd,
   Label,
   NativeSelect,
   PageHeader,
@@ -49,6 +46,7 @@ import {
   SeriesChart,
   SettingsSection,
   Sidebar,
+  SidebarAccount,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -156,22 +154,14 @@ function ConsoleDemo() {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton size="lg" tooltip="fixture-operator">
-                <Avatar size="sm">
-                  <AvatarFallback>FO</AvatarFallback>
-                </Avatar>
-                <span className="catalogue-user">
-                  <strong>fixture-operator</strong>
-                  <span>Desktop relay</span>
-                </span>
-              </SidebarMenuButton>
+              <SidebarAccount name="Fixture operator" email="operator@relay.example" theme={theme} onThemeChange={setTheme} />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
-        <header className="catalogue-console-header">
+        <header className="fui-workspace-header">
           <SidebarTrigger />
           <Breadcrumb>
             <BreadcrumbList>
@@ -182,13 +172,9 @@ function ConsoleDemo() {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <span className="catalogue-topbar-spacer" />
-          <Button variant="outline" size="sm" className="catalogue-search-button">
-            <Search aria-hidden />
-            Search
-            <Kbd>Ctrl K</Kbd>
-          </Button>
-          <ThemeSwitcher value={theme} onValueChange={setTheme} />
+          <div className="catalogue-launcher">
+            <CommandTrigger label="Search" keys={["mod", "K"]} />
+          </div>
         </header>
         <div className="catalogue-console-body">
           <PageHeader
@@ -200,7 +186,7 @@ function ConsoleDemo() {
             label="Overview filters"
             filters={
               <>
-                <NativeSelect aria-label="Range" defaultValue="7d" data-density="compact">
+                <NativeSelect aria-label="Range" defaultValue="7d">
                   <option value="24h">Last 24 hours</option>
                   <option value="7d">Last 7 days</option>
                   <option value="30d">Last 30 days</option>

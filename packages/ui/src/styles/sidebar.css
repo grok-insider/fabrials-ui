@@ -78,6 +78,11 @@
   .fui-sidebar-trigger-icon:dir(rtl) {
     transform: scaleX(-1);
   }
+  /* First in a bar, it is the glyph that stands on the page's edge, with the words of the page under it; its target reaches into the
+     gutter. */
+  .fui-workspace-header > .fui-sidebar-trigger:first-child {
+    margin-inline-start: calc((1rem - var(--fui-control-height-sm)) / 2);
+  }
 
   /* ---- its regions ---- */
   .fui-sidebar-header,
@@ -554,7 +559,7 @@
     gap: var(--fui-space-1);
     min-block-size: calc(3.5rem + env(safe-area-inset-top, 0px));
     padding-block-start: env(safe-area-inset-top, 0px);
-    padding-inline: var(--fui-space-1-5);
+    padding-inline: calc(var(--fui-page-padding) - (var(--fui-control-height-lg) - 1rem) / 2);
     border-block-end: 1px solid var(--fui-separator);
     background: var(--background);
     color: var(--foreground);
