@@ -403,5 +403,9 @@
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
+    /* A drawing with a colour of its own is not repainted: without it, it has that of its words. */
+    .fui-countdown-icon {
+      color: inherit;
+    }
   }
 }

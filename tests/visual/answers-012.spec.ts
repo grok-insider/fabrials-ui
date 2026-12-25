@@ -188,6 +188,20 @@ test("the verdict stands on the ground of its answers, with no plate, in forced 
   expect(await drawn()).toEqual([bare, bare]);
 });
 
+test("forced colors: a drawing is in the ink of the words beside it, in a page whose theme is not that of the system", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  for (const [id, drawings, least] of [
+    ["tests-answers-and-steps--pieces", "#storybook-root svg", 25],
+    ["tests-states-and-time--pieces", ".fui-countdown svg", 4],
+  ] as const) {
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:dark`);
+    await expect(page.locator(drawings).first()).toBeVisible();
+    const inks = await page.locator(drawings).evaluateAll((all) => all.map((svg) => [svg.getAttribute("class"), getComputedStyle(svg).color, getComputedStyle(svg.parentElement!).color]));
+    expect(inks.length, id).toBeGreaterThanOrEqual(least);
+    expect(inks.filter(([, own, words]) => own !== words), id).toEqual([]);
+  }
+});
+
 test("forced colors: the pick has a bar, a verdict the shape of its glyph, and what is off the grey of the system", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await open(page);

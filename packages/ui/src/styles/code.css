@@ -568,6 +568,10 @@
     .fui-annotation-number {
       border-color: currentColor;
     }
+    /* A drawing with a colour of its own is not repainted. */
+    .fui-annotation-arrow {
+      color: inherit;
+    }
     .fui-text-diff del,
     .fui-text-diff ins {
       text-decoration-color: currentColor;
