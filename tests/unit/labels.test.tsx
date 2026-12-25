@@ -38,7 +38,6 @@ import {
   PaginationNext,
   PaginationPrevious,
   RelativeTime,
-  RepoInfo,
   SeriesChart,
   SidebarAccount,
   SidebarProvider,
@@ -473,44 +472,6 @@ test("MultiSelect: the placeholder and the spoken count come from labels; the ey
     <MultiSelect id="m" label="الحالة" labels={{ more: (count, locale) => plural(count, { two: "واثنان آخران", other: "و{count} أخرى" }, locale) }} locale="ar-EG" onValueChange={() => {}} options={OPTIONS} value={["a", "b", "c"]} />,
   );
   assert.match(arabic, /\+٢<\/span><span class="fui-sr-only"> واثنان آخران<\/span>/);
-});
-
-test("RepoInfo: counts are spoken through plural rules and written compactly in the locale", () => {
-  const html = render(<RepoInfo forks={1} owner="grok-insider" repo="fabrials-ui" stars={1204} />);
-  assert.match(html, /aria-label="1,204 stars"/);
-  assert.match(html, /aria-label="1 fork"/);
-  assert.match(html, /<\/svg> 1\.2K<\/span>/);
-  assert.match(render(<RepoInfo owner="a" repo="b" stars={1} />), /aria-label="1 star"/);
-  const labels = {
-    stars: (count: number, locale: Intl.LocalesArgument) => plural(count, { one: "{count} estrella", other: "{count} estrellas" }, locale),
-    forks: (count: number, locale: Intl.LocalesArgument) => plural(count, { one: "{count} bifurcación", other: "{count} bifurcaciones" }, locale),
-  };
-  translates({
-    scope: "repoInfo",
-    labels,
-    english: ["stars", "fork"],
-    translated: ["estrellas", "1 bifurcación"],
-    draw: (own) => <RepoInfo forks={1} labels={own} owner="grok-insider" repo="fabrials-ui" stars={12480} />,
-  });
-  const spanish = render(
-    <LabelsProvider labels={{ repoInfo: labels }} locale="es">
-      <RepoInfo forks={2} owner="grok-insider" repo="fabrials-ui" stars={12480} />
-    </LabelsProvider>,
-  );
-  assert.match(spanish, /aria-label="12\.480 estrellas"/);
-  assert.match(spanish, /aria-label="2 bifurcaciones"/);
-  assert.match(spanish, /12,5(\s| )mil/);
-  const arabic = (stars: number) =>
-    render(
-      <RepoInfo
-        labels={{ stars: (count, locale) => plural(count, { zero: "لا نجوم", one: "نجمة واحدة", two: "نجمتان", few: "{count} نجوم", many: "{count} نجمة", other: "{count} نجمة" }, locale) }}
-        locale="ar-u-nu-latn"
-        owner="a"
-        repo="b"
-        stars={stars}
-      />,
-    ).match(/aria-label="([^"]*)"/)?.[1];
-  assert.deepEqual([0, 1, 2, 3, 11, 100].map(arabic), ["لا نجوم", "نجمة واحدة", "نجمتان", "3 نجوم", "11 نجمة", "100 نجمة"]);
 });
 
 test("FilterChip: the clear key's name lowercases the label only in the English default", () => {

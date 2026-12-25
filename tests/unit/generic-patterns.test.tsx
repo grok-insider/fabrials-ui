@@ -130,6 +130,9 @@ test("file thumb shows an image for image sources and a typed tile otherwise", (
   const labelled = renderToStaticMarkup(<FileThumb alt="Archive" mime="application/zip" size={56} />);
   assert.match(labelled, /role="img" aria-label="Archive"/);
   assert.match(labelled, /--fui-file-thumb-size:56px/);
+  // Two lines need 36 px: under that the tile is its icon.
+  assert.match(renderToStaticMarkup(<FileThumb filename="report.pdf" size={36} />), /fui-file-thumb-ext/);
+  assert.doesNotMatch(renderToStaticMarkup(<FileThumb filename="report.pdf" size={35} />), /fui-file-thumb-ext/);
   assert.equal(fileTypeLabel(null, "application/vnd.ms-excel"), "XLS");
   assert.equal(fileTypeLabel("notes", "text/markdown; charset=utf-8"), "MARK");
   assert.equal(fileTypeLabel(undefined, undefined), "FILE");

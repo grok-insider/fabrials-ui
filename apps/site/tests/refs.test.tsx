@@ -3,7 +3,9 @@ import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, expect, test } from "vitest";
 import {
+  AudioPlayer,
   ChoiceGroup,
+  Image,
   Input,
   ListBox,
   OnScreenKeyboard,
@@ -12,6 +14,7 @@ import {
   StepControls,
   SuggestionGrid,
   Textarea,
+  VideoPlayer,
   VirtualList,
 } from "@fabrials/ui";
 import {
@@ -47,6 +50,9 @@ const pieces: [string, (ref: Attach) => ReactElement][] = [
   ["RatingBar", (ref) => <RatingBar onRate={() => undefined} options={[{ value: "good", label: "Good" }]} ref={ref} />],
   ["StepControls", (ref) => <StepControls count={3} index={0} next={() => undefined} previous={() => undefined} ref={ref} />],
   ["OnScreenKeyboard", (ref) => <OnScreenKeyboard label="Letters" ref={ref} rows={[[{ value: "a" }]]} />],
+  ["Image", (ref) => <Image alt="The harbour" src="/harbour.jpg" ref={ref} />],
+  ["VideoPlayer", (ref) => <VideoPlayer label="The harbour" src="/harbour.webm" ref={ref} />],
+  ["AudioPlayer", (ref) => <AudioPlayer label="A voice note" src="/note.webm" ref={ref} />],
   ["ListBox", (ref) => <ListBox aria-label="People" getKey={String} items={["Ana"]} ref={ref} renderItem={String} />],
   ["VirtualList", (ref) => <VirtualList aria-label="Log" estimateSize={20} getKey={String} items={["Synced"]} ref={ref} renderItem={String} />],
   ["SuggestionGrid", (ref) => <SuggestionGrid ref={ref} />],

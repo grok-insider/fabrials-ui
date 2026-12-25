@@ -109,14 +109,6 @@ test("the bus: a holder that claims from inside its own stop does not loop", () 
   silenceAll();
 });
 
-test("the players pause each other through the bus, not through a list of their own", () => {
-  const source = read("ui/src/media-player.tsx");
-  assert.match(source, /if \(options\.exclusive\) claimSound\(element, \(\) => element\.pause\(\)\);/);
-  assert.match(source, /releaseSound\(element\);\s*setState\(\(now\) => \(\{ \.\.\.now, playing: false \}\)\);/);
-  assert.doesNotMatch(source, /let playing\b/);
-  for (const file of ["clip-player.tsx", "recorder.tsx", "speech.ts"]) assert.match(read(`ui/src/${file}`), /claimSound\(owner, stop\)/, file);
-});
-
 // ---------------------------------------------------------------- clips
 
 const request = (state: ClipState, ref: string, speed = state.speed) => clipReducer(state, { type: "request", ref, speed });
@@ -219,16 +211,12 @@ test("clips: what a failed load means", () => {
   assert.equal(clipRetryable("unavailable"), false);
   assert.equal(clipRetryable("quota"), false);
   assert.equal(clipRetryable("rateLimited"), true);
-  const aborted = Object.assign(new Error("gone"), { name: "AbortError" });
-  // The player gave the load up itself: nothing to tell.
-  assert.equal(classifyClipFailure(aborted, { aborted: true }), null);
-  // The host's own timeout is a failure to ask about again.
-  assert.deepEqual(classifyClipFailure(aborted), { kind: "failed", retryable: true });
-  assert.deepEqual(classifyClipFailure(new TypeError("Failed to fetch"), { online: false }), { kind: "offline", retryable: true });
-  assert.deepEqual(classifyClipFailure(new TypeError("Failed to fetch"), { online: true }), { kind: "failed", retryable: true });
+  // The host's own timeout is a failure to ask about again, like whatever else went wrong.
+  assert.deepEqual(classifyClipFailure(new DOMException("Too slow.", "AbortError")), { kind: "failed", retryable: true });
   assert.deepEqual(classifyClipFailure("nope"), { kind: "failed", retryable: true });
+  assert.deepEqual(classifyClipFailure(new TypeError("Failed to fetch"), false), { kind: "offline", retryable: true });
   // A ClipError wins over the connection: the host knows better.
-  assert.deepEqual(classifyClipFailure(new ClipError("quota"), { online: false }), { kind: "quota", retryable: false });
+  assert.deepEqual(classifyClipFailure(new ClipError("quota"), false), { kind: "quota", retryable: false });
   assert.equal(clipFailureOfStatus(503), "unavailable");
   assert.equal(clipFailureOfStatus(404), "unavailable");
   assert.equal(clipFailureOfStatus(429), "rateLimited");
@@ -258,7 +246,7 @@ test("a clip's button: three looks, one name, pressed only while it plays", () =
   assert.match(idle, /class="fui-button fui-clip-button"/);
   assert.match(idle, /data-state="idle"/);
   assert.match(idle, /aria-pressed="false"/);
-  assert.match(idle, /<span class="fui-clip-button-label">Listen<\/span>/);
+  assert.match(idle, /<span>Listen<\/span>/);
   assert.match(idle, /lucide-volume-2/);
   assert.doesNotMatch(idle, /aria-busy|aria-label/);
   assert.match(idle, /data-variant="outline"/);
@@ -267,7 +255,7 @@ test("a clip's button: three looks, one name, pressed only while it plays", () =
   assert.match(loading, /data-state="loading"/);
   assert.match(loading, /aria-busy="true"/);
   assert.match(loading, /aria-pressed="false"/);
-  assert.match(loading, /class="fui-spinner"/);
+  assert.match(loading, /class="fui-spinner fui-button-spinner"/);
   // It stays a key that can be pressed: pressing it gives the load up.
   assert.doesNotMatch(loading, /disabled/);
 
@@ -288,8 +276,7 @@ test("a clip's button as an icon: named by a label, or by markup that keeps its 
   const icon = renderToStaticMarkup(<ClipButton clip="a" iconOnly label="Listen to line 1" player={fixedPlayer()} size="lg" />);
   assert.match(icon, /aria-label="Listen to line 1"/);
   assert.match(icon, /data-size="icon-lg"/);
-  assert.match(icon, /data-icon-only="true"/);
-  assert.doesNotMatch(icon, /fui-clip-button-label|fui-sr-only/);
+  assert.doesNotMatch(icon, /<span/);
   const foreign = renderToStaticMarkup(
     <ClipButton
       clip="a"
@@ -309,14 +296,14 @@ test("a clip's button as an icon: named by a label, or by markup that keeps its 
 
 test("the speed switch: one pressed key, or a segment a speed", () => {
   const off = renderToStaticMarkup(<SpeedToggle player={fixedPlayer()} />);
-  assert.match(off, /class="fui-button fui-speed-toggle"/);
+  assert.match(off, /class="fui-toggle fui-toggle-outline"/);
   assert.match(off, /aria-pressed="false"/);
-  assert.match(off, /<span>Slow<\/span>/);
+  assert.match(off, /<\/svg>Slow<\/button>/);
   assert.match(renderToStaticMarkup(<SpeedToggle player={fixedPlayer({ speed: "slow" })} />), /aria-pressed="true"/);
   assert.match(renderToStaticMarkup(<SpeedToggle labels={{ slow: "Despacio" }} player={fixedPlayer()} />), /Despacio/);
   const segments = renderToStaticMarkup(<SpeedToggle player={fixedPlayer({ speed: "slow" })} variant="segmented" />);
   assert.match(segments, /aria-label="Speed"/);
-  assert.match(segments, /fui-toggle-group fui-speed-toggle/);
+  assert.match(segments, /role="group"[^>]*class="fui-toggle-group"|class="fui-toggle-group"[^>]*role="group"/);
   assert.match(segments, /Normal/);
   assert.match(segments, /aria-pressed="true"[^>]*>Slow|data-pressed[^>]*>Slow/);
   // A clip with one rendering has nothing to switch.
@@ -338,6 +325,9 @@ test("the note under a clip: a polite status from the start, a retry only when i
     assert.doesNotMatch(html, /<button/, kind);
   }
   assert.match(renderToStaticMarkup(<ClipNote player={fixedPlayer({ failure: "unavailable" })} />), /There is no audio for this\./);
+  // The sentence says what happened; to try again is what the key says, once.
+  assert.match(renderToStaticMarkup(<ClipNote player={fixedPlayer({ failure: "offline" })} />), />You are offline\. Check the connection\.</);
+  assert.match(renderToStaticMarkup(<ClipNote player={fixedPlayer({ failure: "rateLimited" })} />), />Too many requests at once\. Wait a moment\.</);
   assert.match(renderToStaticMarkup(<ClipNote labels={{ quota: "Límite alcanzado.", retry: "Reintentar" }} player={fixedPlayer({ failure: "quota" })} />), /Límite alcanzado\./);
 });
 
@@ -535,7 +525,9 @@ test("the recorder: each step says itself in one row, with its key, and under it
 test("the recorder: a take is heard, recorded again or used, and what uses it is the host's", () => {
   const recorded = panel("recorded");
   assert.match(recorded, /aria-label="Your recording"[^>]*aria-roledescription="audio player"/);
-  assert.match(recorded, /<audio src="blob:take"/);
+  assert.match(recorded, /<audio[^>]* src="blob:take"/);
+  // The short form of the player: play, the line of time, the clock.
+  assert.doesNotMatch(recorded, /aria-label="(?:Mute|Volume|Speed)"/);
   assert.match(recorded, /<button[^>]*aria-label="Record again"/);
   assert.deepEqual(keysOf(panel("recorded", {}, { submitLabel: "Transcribe" })), ["Transcribe", "Type instead"]);
   assert.deepEqual(keysOf(panel("recorded", {}, { onSubmit: undefined })), ["Type instead"]);
@@ -709,12 +701,12 @@ test("the reader renders on the server as silent", () => {
 });
 
 test("no address is written into the sound modules: the host passes its loaders", () => {
-  for (const file of ["sound-bus.ts", "clip-logic.ts", "clip-player.tsx", "recorder-logic.ts", "recorder.tsx", "signal.ts", "live-text-logic.ts", "live-pill.tsx", "speech-text.ts", "speech.ts"]) {
+  for (const file of ["sound-bus.ts", "sound-source.ts", "clip-logic.ts", "clip-player.tsx", "recorder-logic.ts", "recorder.tsx", "signal.ts", "live-text-logic.ts", "live-pill.tsx", "speech-text.ts", "speech.ts"]) {
     const source = read(`ui/src/${file}`);
     assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|["'`]\/api\/|https?:\/\//, file);
   }
   // The pure halves carry no directive, so a server component can call them.
-  for (const file of ["sound-bus.ts", "clip-logic.ts", "recorder-logic.ts", "signal.ts", "live-text-logic.ts", "spring.ts", "speech-text.ts"]) assert.doesNotMatch(read(`ui/src/${file}`), /^"use client"/, file);
+  for (const file of ["sound-bus.ts", "sound-source.ts", "clip-logic.ts", "recorder-logic.ts", "signal.ts", "live-text-logic.ts", "spring.ts", "speech-text.ts"]) assert.doesNotMatch(read(`ui/src/${file}`), /^"use client"/, file);
   for (const file of ["clip-player.tsx", "recorder.tsx", "speech.ts"]) assert.match(read(`ui/src/${file}`), /^"use client";/, file);
 });
 
@@ -757,10 +749,8 @@ test("the clock of the recorder is the sans in figures of one width, and a failu
   assert.doesNotMatch(sound.slice(sound.indexOf(".fui-recorder {"), sound.indexOf(".fui-signal-meter {")), /danger|destructive|font-mono|font-label/);
 });
 
-test("under a finger every key is 44 px, and a word in a line gets a 44 px target without growing the line", () => {
+test("under a finger a word in a line gets a 44 px target without growing the line", () => {
   const coarse = (selector: string) => declared(styles, selector, "@media (pointer: coarse)");
-  for (const key of [".fui-clip-button.fui-button", ".fui-speed-toggle.fui-button"]) assert.equal(coarse(key)["min-block-size"], "2.75rem", key);
-  assert.equal(coarse(".fui-clip-button[data-icon-only].fui-button")["min-inline-size"], "2.75rem");
   assert.equal(coarse(".fui-clip-note-retry::after")["inset-block"], "calc((100% - 2.75rem) / 2)");
   // The line of 20 px, 4 above it and 20 below.
   assert.equal(coarse(".fui-recorder-note .fui-button::after").inset, "-0.25rem -0.5rem -1.25rem");

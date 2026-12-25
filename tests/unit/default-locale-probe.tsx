@@ -134,7 +134,6 @@ function localeCases(ui: UI, ai: AI): Array<[string, ReactElement]> {
     ["LocalTime", createElement(ui.LocalTime, { format: "dateTime", value: DATE })],
     ["LocalTime message", createElement(ui.LocalTime, { format: "message", now: DATE, value: DATE })],
     ["FileSize", createElement(ui.FileSize, { bytes: 26_214_400 })],
-    ["RepoInfo", createElement(ui.RepoInfo, { forks: 128, owner: "grok-insider", repo: "fabrials-ui", stars: 12_480 })],
     ["Progress", createElement(ui.Progress, { label: "Indexing", value: 1240, max: 1940 })],
     ["Progress ring", createElement(ui.Progress, { "aria-label": "Quota", value: 42, variant: "ring", size: "lg" })],
     ["Progress steps", createElement(ui.Progress, { "aria-label": "Steps", value: 3, steps: 5 })],

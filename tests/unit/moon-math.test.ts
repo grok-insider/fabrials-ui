@@ -1,10 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderToStaticMarkup } from "react-dom/server";
 import {
   MOON_VARIANTS,
-  MoonPhase,
-  Starfield,
   isMoonVariantId,
   lunarPhase,
   lunarPhaseName,
@@ -16,7 +13,7 @@ import {
   moonVariantCaption,
   moonVariantStrength,
   pickMoonVariant,
-} from "../../packages/ui/src/index";
+} from "../../packages/ui/src/moon-math";
 
 test("moon shadow covers the disc at new moon and vanishes at full moon", () => {
   assert.equal(moonShadowPath(0), "M256,84 A172 172 0 0 0 256,428 A172.00 172 0 0 0 256,84 Z");
@@ -65,15 +62,4 @@ test("variants are weighted by rarity and appear at their phase", () => {
   assert.equal(moonVariantCaption(MOON_VARIANTS[0]), "");
   assert.ok(isMoonVariantId("blue"));
   assert.ok(!isMoonVariantId("green"));
-});
-
-test("moon phase is decorative unless it has a label", () => {
-  assert.match(renderToStaticMarkup(<MoonPhase phase={0.3} />), /aria-hidden="true"/);
-  const labelled = renderToStaticMarkup(<MoonPhase label="First quarter" phase={0.25} size={48} />);
-  assert.match(labelled, /role="img"/);
-  assert.match(labelled, /aria-label="First quarter"/);
-  assert.match(labelled, /width:48px/);
-  assert.equal(renderToStaticMarkup(<MoonPhase halo={false} />).match(/glow-outer-/g)?.length, 1);
-  assert.match(renderToStaticMarkup(<MoonPhase caption phase={0.5} variant="blood" />), /Blood moon · Rare/);
-  assert.match(renderToStaticMarkup(<Starfield twinkle={false} />), /fui-starfield-far"/);
 });

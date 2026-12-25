@@ -7,9 +7,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
 import { Button } from "./button";
 import { carouselKeyMove, carouselNameProblem, carouselOffKey, carouselOwnsKey, type CarouselLabels } from "./carousel-logic";
+import { useReducedMotion } from "./device";
 import { useDirection, type TextDirection } from "./direction";
 import { useLabels } from "./labels";
-import { useReducedMotion } from "./reduced-motion";
 import { assignRef, classes } from "./shared";
 
 export type { CarouselLabels } from "./carousel-logic";

@@ -174,9 +174,10 @@ function OverlayTokensDemo() {
 
 const WEEK = [18, 26, 21, 34, 29, 12, 31, 24, 38, 27, 19, 33];
 
+// Wider than the frame, so that it opens smaller than it is.
 function ZoomPlan() {
   return (
-    <svg aria-hidden="true" height={180} viewBox="0 0 600 180" width={600}>
+    <svg aria-hidden="true" height={360} viewBox="0 0 600 180" width={1200}>
       <line stroke="var(--border)" x1="0" x2="600" y1="179" y2="179" />
       {WEEK.map((value, index) => (
         <rect fill="var(--brand)" height={value * 4} key={index} width={30} x={14 + index * 48} y={179 - value * 4} />
@@ -188,18 +189,12 @@ function ZoomPlan() {
 function ZoomPanDemo() {
   return (
     <Frame width="wide">
-      <div
-        style={{
-          blockSize: "18rem",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--fui-radius-lg)",
-          overflow: "hidden",
-        }}
+      <ZoomPan
+        label="Sessions per day"
+        style={{ blockSize: "18rem", padding: "var(--fui-space-3)", background: "var(--card)", borderRadius: "var(--fui-radius-plate)" }}
       >
-        <ZoomPan label="Sessions per day">
-          <ZoomPlan />
-        </ZoomPan>
-      </div>
+        <ZoomPlan />
+      </ZoomPan>
       <p style={note}>
         Ctrl with the wheel, or a pinch, zooms around the pointer; a drag moves the plan; the keys under it work from the
         keyboard, and Fit brings the whole of it back.

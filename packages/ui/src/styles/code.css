@@ -1,4 +1,4 @@
-/* CodePanel, CodeTabs, PackageInstall, Snippet, Files, RepoInfo, FileSize, LanguageIcon, MarkedText, AnnotationList and
+/* CodePanel, CodeTabs, PackageInstall, Snippet, FileSize, LanguageIcon, MarkedText, AnnotationList and
    TextDiff. */
 @layer components {
   .fui-code {
@@ -364,120 +364,8 @@
   .fui-snippet-line[data-comment] {
     color: var(--muted-foreground);
   }
-  .fui-files {
-    min-width: 0;
-    padding: var(--fui-space-2);
-    border: 0;
-    border-radius: var(--fui-radius-lg);
-    background: var(--card);
-    font-size: var(--fui-text-sm);
-  }
-  .fui-files ul {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .fui-files-row {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-1-5);
-    width: 100%;
-    min-height: 1.875rem;
-    padding: 0.125rem var(--fui-space-2);
-    padding-inline-start: calc(var(--fui-space-2) + var(--fui-files-depth, 0) * 1.125rem);
-    border: 0;
-    border-radius: var(--fui-radius-sm);
-    background: none;
-    color: var(--foreground);
-    font: inherit;
-    text-align: start;
-  }
-  button.fui-files-row {
-    cursor: pointer;
-  }
-  button.fui-files-row:hover {
-    background: var(--accent);
-  }
-  .fui-files-row[data-highlighted] {
-    background: color-mix(in oklab, var(--foreground) 7%, transparent);
-    font-weight: var(--fui-weight-medium);
-  }
-  .fui-files-chevron {
-    flex: none;
-    width: 14px;
-    color: var(--muted-foreground);
-    transition: transform var(--fui-duration-fast) var(--fui-ease);
-  }
-  .fui-files-row[aria-expanded="true"] .fui-files-chevron {
-    transform: rotate(90deg);
-  }
-  .fui-files-icon {
-    flex: none;
-    color: var(--muted-foreground);
-  }
-  .fui-files-name {
-    font-family: var(--fui-font-mono);
-    font-size: var(--fui-text-control);
-  }
-  .fui-files-note {
-    margin-inline-start: auto;
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-  }
-  .fui-files-row:not([aria-expanded="true"]) .fui-files-chevron:dir(rtl) {
-    transform: scaleX(-1);
-  }
-  .fui-repo-info {
-    display: inline-grid;
-    gap: var(--fui-space-1);
-    min-width: 0;
-    padding: var(--fui-space-2) var(--fui-space-3);
-    border: 0;
-    border-radius: var(--fui-radius-md);
-    background: var(--card);
-    color: var(--foreground);
-    font-size: var(--fui-text-sm);
-    text-decoration: none;
-    transition: background var(--fui-duration-fast) var(--fui-ease);
-  }
-  .fui-repo-info:hover {
-    background: var(--accent);
-  }
-  .fui-repo-info-name {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-width: 0;
-  }
-  .fui-repo-info-name > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .fui-repo-info-name strong {
-    font-weight: var(--fui-weight-semibold);
-  }
-  .fui-repo-info-description {
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-  }
-  .fui-repo-info-stats {
-    display: flex;
-    gap: var(--fui-space-3);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    font-variant-numeric: tabular-nums;
-  }
-  .fui-repo-info-stats > span {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--fui-space-1);
-  }
   @media (forced-colors: active) {
     .fui-code-panel,
-    .fui-files,
-    .fui-repo-info,
     .fui-snippet {
       border: 1px solid CanvasText;
     }

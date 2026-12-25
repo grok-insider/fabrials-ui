@@ -6,8 +6,6 @@ import { ComponentPreview } from "@/components/landing/component-preview";
 import { InstrumentLabDemo } from "@/components/playground/showcase-demos";
 
 beforeAll(() => {
-  // jsdom has no scrolling for the viewer to reset when changing pictures.
-  HTMLElement.prototype.scrollTo ??= () => {};
   if (typeof globalThis.ResizeObserver === "undefined") {
     globalThis.ResizeObserver = class ResizeObserver {
       observe() {}

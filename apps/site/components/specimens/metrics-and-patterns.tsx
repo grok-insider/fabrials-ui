@@ -5,23 +5,17 @@ import {
   Bell,
   ChevronRight,
   Copy,
-  FileCode2,
-  Folder,
-  Globe,
   Search,
   Sparkles,
-  Star,
   X,
 } from "lucide-react";
 import {
   ActivityStrip,
-  Badge,
   Button,
   ChartLegend,
   Countdown,
   LegendItem,
   Meter,
-  MoonPhase,
   NumberTicker,
   Sparkline,
   Stat,
@@ -377,45 +371,6 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
         <Copy size={10} className="text-muted-foreground" />
       </div>
       <div className="px-2.5 py-2 text-foreground">$ bun add @fabrials/ui</div>
-    </div>
-  ),
-
-  files: () => (
-    <div className="grid w-full max-w-[13rem] gap-1 rounded-lg bg-card p-2 text-left font-mono text-[11px]">
-      <div className="flex items-center gap-1.5 text-foreground">
-        <Folder size={12} className="text-muted-foreground" />
-        <span>packages/ui</span>
-      </div>
-      <div className="flex items-center gap-1.5 pl-4 text-muted-foreground">
-        <FileCode2 size={12} />
-        <span>tokens.css</span>
-      </div>
-    </div>
-  ),
-
-  "repo-info": () => (
-    <div className="flex items-center gap-2 rounded-md bg-card px-3 py-2 text-xs">
-      <Globe size={13} className="text-muted-foreground" />
-      <span className="font-medium text-foreground">fabrials-ui</span>
-      <span className="inline-flex items-center gap-0.5 font-mono text-[10px] text-muted-foreground">
-        <Star size={10} />
-        1.4k
-      </span>
-      <Badge size="sm">MIT</Badge>
-    </div>
-  ),
-
-  /* -------------------------------------------------------------- Effects */
-  "moon-phase": () => <MoonPhase size={44} />,
-
-  starfield: () => (
-    <div className="relative flex h-20 w-full max-w-[13.5rem] items-center justify-center overflow-hidden rounded-lg bg-card">
-      <span className="absolute left-5 top-4 size-1 rounded-full bg-foreground/60" />
-      <span className="absolute left-16 top-10 size-0.5 rounded-full bg-foreground/45" />
-      <span className="absolute right-10 top-5 size-1 rounded-full bg-brand-ink/80" />
-      <span className="absolute bottom-5 left-12 size-0.5 rounded-full bg-foreground/50" />
-      <span className="absolute bottom-6 right-14 size-1 rounded-full bg-foreground/55" />
-      <span className="font-mono text-[10px] text-muted-foreground">Night sky</span>
     </div>
   ),
 };

@@ -17,15 +17,13 @@ import {
 import {
   BAYER_8,
   ditherChannels,
-  ditherToRamp,
+  ditherLumaToRamp,
   hexToRgb,
   luma,
   mixHex,
-  paintField,
   rgbToHex,
   seeded,
   seedFrom,
-  sortByLuma,
   type Rgb,
 } from "../../packages/ui/src/dither";
 import { declared, uiStyles } from "./read-styles";
@@ -53,20 +51,21 @@ test("the Bayer matrix covers every threshold once", () => {
   assert.ok(Math.min(...BAYER_8) > 0 && Math.max(...BAYER_8) < 1);
 });
 
-test("dithering onto a ramp only uses ramp colours and keeps the average", () => {
+test("dithering onto a ramp only uses ramp colours, and as much of each as its brightness asks for", () => {
   const data = gray(64, 8, (x) => x * 4);
-  ditherToRamp(data, 64, RAMP);
+  ditherLumaToRamp(data, 64, RAMP);
   const allowed = new Set(RAMP.map((c) => c.join()));
   for (let i = 0; i < data.length; i += 4) {
     assert.ok(allowed.has(`${data[i]},${data[i + 1]},${data[i + 2]}`));
     assert.equal(data[i + 3], 255);
   }
-  const mid = gray(8, 8, () => 96);
-  ditherToRamp(mid, 8, RAMP);
-  let sum = 0;
-  for (let i = 0; i < mid.length; i += 4) sum += mid[i]!;
-  assert.ok(Math.abs(sum / 64 - 96) < 2);
-  assert.throws(() => ditherToRamp(mid, 8, [[0, 0, 0]]));
+  // A quarter of the way from the second colour to the third: 48 dots in 64 of one, 16 of the other.
+  const mid = gray(8, 8, () => 0);
+  mid.fill((255 / 3) * 1.25);
+  ditherLumaToRamp(mid, 8, RAMP);
+  const dots = (color: Rgb) => Array.from({ length: 64 }, (_, i) => mid[i * 4]).filter((red) => red === color[0]).length;
+  assert.deepEqual([dots(RAMP[1]!), dots(RAMP[2]!)], [48, 16]);
+  assert.throws(() => ditherLumaToRamp(mid, 8, [[0, 0, 0]]));
 });
 
 test("per-channel dithering lands every channel on a level within range", () => {
@@ -74,6 +73,12 @@ test("per-channel dithering lands every channel on a level within range", () => 
   ditherChannels(data, 16, 4, 10, 100);
   const levels = new Set([10, 40, 70, 100]);
   for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) assert.ok(levels.has(data[i + c]!));
+  // Round a contained picture there is nothing, and half of what is half there is dots.
+  for (const [alpha, dots] of [[0, 0], [128, 32], [255, 64]] as const) {
+    const veil = gray(8, 8, () => 90).map((value, i) => (i % 4 === 3 ? alpha : value));
+    ditherChannels(veil, 8, 4, 10, 100);
+    assert.deepEqual([255, 0].map((there) => veil.filter((value, i) => i % 4 === 3 && value === there).length), [dots, 64 - dots]);
+  }
 });
 
 test("colour helpers and seeds are stable", () => {
@@ -81,7 +86,6 @@ test("colour helpers and seeds are stable", () => {
   assert.equal(rgbToHex([92, 198, 160]), "#5cc6a0");
   assert.equal(mixHex("#000000", "#ffffff", 0.5), "#808080");
   assert.equal(luma([100, 100, 100]), 100);
-  assert.deepEqual(sortByLuma([[255, 255, 255], [0, 0, 0]]), [[0, 0, 0], [255, 255, 255]]);
   const a = seeded(7);
   const b = seeded(7);
   assert.equal(a(), b());
@@ -89,17 +93,9 @@ test("colour helpers and seeds are stable", () => {
   assert.notEqual(seedFrom("1000"), seedFrom("1001"));
 });
 
-test("a field is painted on the ramp's range: dark where the field is 0, light where it is 1", () => {
-  const data = new Uint8ClampedArray(8 * 2 * 4);
-  paintField(data, 8, 2, (u) => (u < 0.5 ? 0 : 1), RAMP);
-  assert.equal(data[0], 0);
-  assert.equal(data[(8 - 1) * 4], 255);
-});
-
 test("the dither canvas renders a decorative, hidden canvas", () => {
-  const html = renderToStaticMarkup(<DitherCanvas ramp={["#000000", "#ffffff"]} field={() => () => 0.5} fixed />);
+  const html = renderToStaticMarkup(<DitherCanvas ramp={["#000000", "#ffffff"]} field={() => () => 0.5} />);
   assert.match(html, /<canvas[^>]*aria-hidden="true"/);
-  assert.match(html, /data-fixed/);
   assert.match(html, /fui-dither-canvas/);
 });
 

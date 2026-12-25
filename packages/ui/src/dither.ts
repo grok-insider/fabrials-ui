@@ -5,6 +5,17 @@
  * canvas component is DitherCanvas.
  */
 
+export {
+  DITHER_BACKGROUND,
+  STORM_RAMP,
+  fbm,
+  stormBandField,
+  stormField,
+  valueNoise,
+  type StormOptions,
+  type ThemeRamp,
+} from "./dither-presets";
+
 export type Rgb = [number, number, number];
 
 /** 8×8 Bayer thresholds, normalised to (0, 1). */
@@ -21,9 +32,6 @@ export const BAYER_8 = (() => {
   ];
   return Float32Array.from(m.flat(), (v) => (v + 0.5) / 64);
 })();
-
-/** Bayer thresholds as integer ranks 0–63, for the per-pixel comparison. */
-const BAYER_RANK = Uint8Array.from(BAYER_8, (v) => Math.floor(v * 64));
 
 export function hexToRgb(hex: string): Rgb {
   const n = Number.parseInt(hex.replace("#", ""), 16);
@@ -47,47 +55,14 @@ export function luma(color: Rgb | number, green?: number, blue?: number): number
   return (r * 2 + g * 5 + b) >> 3;
 }
 
-export function sortByLuma(colors: Rgb[]): Rgb[] {
-  return [...colors].sort((a, b) => luma(a) - luma(b));
-}
-
-/**
- * Rewrites RGBA pixels in place: each pixel's brightness picks a spot on the
- * ramp (sorted dark → light) and the Bayer threshold decides between the two
- * neighbouring ramp colours. Output is opaque and uses ramp colours only.
- */
-export function ditherToRamp(data: Uint8ClampedArray, width: number, ramp: Rgb[]): void {
-  if (ramp.length < 2) throw new Error("ditherToRamp needs at least two colours");
-  const levels = ramp.map((color) => luma(color));
-  const last = ramp.length - 1;
-  // Per brightness: the lower ramp step and how far toward the next (0–64),
-  // so the hot loop is two table reads and a compare.
-  const lower = new Uint8Array(256);
-  const toward = new Uint8Array(256);
-  for (let v = 0, step = 0; v < 256; v++) {
-    while (step < last - 1 && v >= levels[step + 1]!) step++;
-    const span = levels[step + 1]! - levels[step]!;
-    lower[v] = step;
-    toward[v] = span > 0 ? Math.max(0, Math.min(64, Math.round(((v - levels[step]!) / span) * 64))) : 0;
-  }
-  // Ramp colours as whole opaque pixels, in the platform's byte order.
-  const packed = new Uint32Array(ramp.length);
-  new Uint8Array(packed.buffer).set(ramp.flatMap(([r, g, b]) => [r, g, b, 255]));
-  const pixels = new Uint32Array(data.buffer, data.byteOffset, data.length >> 2);
-  const height = pixels.length / width;
-  for (let y = 0, p = 0, i = 0; y < height; y++) {
-    const row = (y & 7) << 3;
-    for (let x = 0; x < width; x++, p++, i += 4) {
-      const v = (data[i]! * 2 + data[i + 1]! * 5 + data[i + 2]!) >> 3;
-      pixels[p] = packed[lower[v]! + (toward[v]! > BAYER_RANK[row | (x & 7)]! ? 1 : 0)]!;
-    }
-  }
-}
+/** Bayer thresholds as integer ranks 0–63, for the per-pixel comparison. */
+const BAYER_RANK = Uint8Array.from(BAYER_8, (v) => Math.floor(v * 64));
 
 /**
  * Per-channel ordered dithering for images that keep their hues: each
  * channel is mapped into `lo…hi` (0–255), then quantised to `levels` evenly
  * spaced values, with the Bayer threshold choosing between the two nearest.
+ * Transparency has two levels: a dot is there or it is not.
  */
 export function ditherChannels(data: Uint8ClampedArray, width: number, levels: number, lo: number, hi: number): void {
   const steps = Math.max(2, Math.round(levels)) - 1;
@@ -110,7 +85,7 @@ export function ditherChannels(data: Uint8ClampedArray, width: number, levels: n
         const v = data[i + c]!;
         data[i + c] = value[lower[v]! + (toward[v]! > rank ? 1 : 0)]!;
       }
-      data[i + 3] = 255;
+      data[i + 3] = data[i + 3]! > rank * 4 ? 255 : 0;
     }
   }
 }
@@ -137,66 +112,48 @@ export function seedFrom(text: string): number {
   return h >>> 0;
 }
 
+/** The brightness (0–1) at a place of the canvas, across and down from 0 to 1. */
 export type BrightnessField = (u: number, v: number) => number;
 
-/**
- * Renders a brightness field (0–1 at unit coordinates) into RGBA pixels on
- * the ramp's luma range, dithered onto the ramp. Pure: DitherCanvas calls it
- * with ImageData, tests with a plain array.
- */
-export function paintField(data: Uint8ClampedArray, width: number, height: number, field: BrightnessField, ramp: Rgb[]): void {
-  const sorted = sortByLuma(ramp);
-  const low = luma(sorted[0]!);
-  const span = luma(sorted[sorted.length - 1]!) - low;
-  for (let y = 0, i = 0; y < height; y++) {
-    const v = height > 1 ? y / (height - 1) : 0;
-    for (let x = 0; x < width; x++, i += 4) {
-      const b = field(width > 1 ? x / (width - 1) : 0, v);
-      const g = Math.round(low + span * Math.min(1, Math.max(0, Number.isFinite(b) ? b : 0)));
-      data[i] = data[i + 1] = data[i + 2] = g;
-      data[i + 3] = 255;
-    }
-  }
-  ditherToRamp(data, width, sorted);
-}
+const unit = (value: number, fallback: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback);
 
-/**
- * Like `paintField`, but the ramp keeps its order: field 0 is `ramp[0]` (the
- * surface behind the canvas) and 1 is the last colour (the brightest light).
- * Brand scenes use it because in the light theme the "light" is darker than
- * the background, which a brightness-sorted ramp cannot express.
- */
-export function paintRampField(data: Uint8ClampedArray, width: number, height: number, field: BrightnessField, ramp: Rgb[]): void {
-  if (ramp.length < 2) throw new Error("paintRampField needs at least two colours");
+/** Writes a ramp colour on every dot: its brightness (0–1) falls between two of them, and the Bayer threshold says which. */
+function paintDots(data: Uint8ClampedArray, width: number, height: number, ramp: Rgb[], brightness: (x: number, y: number, at: number) => number): void {
+  if (ramp.length < 2) throw new Error("A dither ramp needs at least two colours");
   const last = ramp.length - 1;
   for (let y = 0, i = 0; y < height; y++) {
     const row = (y & 7) << 3;
-    const v = height > 1 ? y / (height - 1) : 0;
     for (let x = 0; x < width; x++, i += 4) {
-      const b = field(width > 1 ? x / (width - 1) : 0, v);
-      const t = Math.min(1, Math.max(0, Number.isFinite(b) ? b : 0)) * last;
+      const t = unit(brightness(x, y, i), 0) * last;
       const lo = Math.min(last - 1, Math.floor(t));
-      const [r, g, bl] = ramp[t - lo > BAYER_8[row | (x & 7)]! ? lo + 1 : lo]!;
+      const [r, g, b] = ramp[t - lo > BAYER_8[row | (x & 7)]! ? lo + 1 : lo]!;
       data[i] = r;
       data[i + 1] = g;
-      data[i + 2] = bl;
+      data[i + 2] = b;
       data[i + 3] = 255;
     }
   }
 }
 
-export * from "./dither-presets";
+/** Paints a field onto a ramp: a brightness of 0 is `ramp[0]` (the surface behind the canvas), of 1 the last colour (the brightest light). */
+export function paintRampField(data: Uint8ClampedArray, width: number, height: number, field: BrightnessField, ramp: Rgb[]): void {
+  paintDots(data, width, height, ramp, (x, y) => field(width > 1 ? x / (width - 1) : 0, height > 1 ? y / (height - 1) : 0));
+}
 
-/* 0.12: a picture, or a scene the host paints, dithered onto the ramp. */
+/** The same for a picture, whose pixels arrive as grey: 0 is `ramp[0]` and 255 the last colour. */
+export function ditherLumaToRamp(data: Uint8ClampedArray, width: number, ramp: Rgb[]): void {
+  paintDots(data, width, data.length / 4 / width, ramp, (_x, _y, at) => data[at]! / 255);
+}
 
 export type DitherSize = { width: number; height: number };
 
 /**
  * The brightness a picture is mapped into before it is dithered, so that
- * text over it keeps its contrast. `min` and `max` are luminances 0–255,
- * `contrast` stretches (above 1) or flattens (below 1) around the middle
- * first, and `desaturate` (0–1) is how far every pixel is pulled toward its
- * own grey, used by the colour mode.
+ * text over it keeps its contrast. `min` and `max` go from 0 (the first
+ * colour of the ramp) to 255 (the last), or are the least and the most of
+ * each channel in the colour mode; `contrast` stretches (above 1) or
+ * flattens (below 1) around the middle first. `desaturate` (0–1) is how far
+ * the colour mode pulls every pixel toward its own grey.
  */
 export type DitherTone = {
   min?: number;
@@ -204,8 +161,6 @@ export type DitherTone = {
   contrast?: number;
   desaturate?: number;
 };
-
-const unit = (value: number, fallback: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback);
 
 /** One luminance through a `DitherTone`. With no tone it is the value itself. */
 export function toneLuma(value: number, tone: DitherTone = {}): number {
@@ -239,27 +194,4 @@ export function containFit(source: DitherSize, target: DitherSize): { dx: number
   const dw = source.width * scale;
   const dh = source.height * scale;
   return { dx: (target.width - dw) / 2, dy: (target.height - dh) / 2, dw, dh };
-}
-
-/**
- * Like `ditherToRamp`, for a ramp whose order is the picture's brightness
- * itself: 0 is `ramp[0]` (the surface behind the canvas) and 255 the last
- * colour. The pixels arrive as grey; they leave as ramp colours only.
- */
-export function ditherLumaToRamp(data: Uint8ClampedArray, width: number, ramp: Rgb[]): void {
-  if (ramp.length < 2) throw new Error("ditherLumaToRamp needs at least two colours");
-  const last = ramp.length - 1;
-  const height = data.length / 4 / width;
-  for (let y = 0, i = 0; y < height; y++) {
-    const row = (y & 7) << 3;
-    for (let x = 0; x < width; x++, i += 4) {
-      const t = (data[i]! / 255) * last;
-      const lo = Math.min(last - 1, Math.floor(t));
-      const [r, g, b] = ramp[t - lo > BAYER_8[row | (x & 7)]! ? lo + 1 : lo]!;
-      data[i] = r;
-      data[i + 1] = g;
-      data[i + 2] = b;
-      data[i + 3] = 255;
-    }
-  }
 }

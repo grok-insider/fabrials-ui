@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Card, CodePanel, CodeTabs, File, Files, Folder, LanguageIcon, PackageInstall, PageHeader, RepoInfo, SectionHeader, Snippet } from "@fabrials/ui";
+import { Card, CodePanel, CodeTabs, LanguageIcon, PackageInstall, PageHeader, SectionHeader, Snippet } from "@fabrials/ui";
 
 const meta = {
   title: "Tests/Docs pieces",
@@ -18,7 +18,7 @@ export default function Page() {
 function Pieces() {
   return (
     <main className="catalogue">
-      <PageHeader title="Docs pieces" description="Code, commands, file trees and repositories, for documentation and developer tools." />
+      <PageHeader title="Docs pieces" description="Code and commands, for documentation and developer tools." />
       <section className="catalogue-stack" aria-labelledby="docs-code">
         <SectionHeader title={<span id="docs-code">Code panel</span>} />
         <CodePanel title="app/page.tsx" language="tsx" code={page} highlightLines={[4]} highlightWords={["label"]} lineNumbers />
@@ -80,24 +80,6 @@ function Pieces() {
             { value: "go", label: "Go", language: "go", code: "headers, err := FetchHeaders(mailboxID)" },
           ]}
         />
-      </section>
-      <section className="catalogue-stack" aria-labelledby="docs-files">
-        <SectionHeader title={<span id="docs-files">Files and repositories</span>} />
-        <div className="catalogue-row" style={{ alignItems: "flex-start" }}>
-          <Files style={{ minWidth: "18rem" }}>
-            <Folder name="components" defaultOpen>
-              <Folder name="ui" defaultOpen>
-                <File name="button.tsx" note="shim" highlighted />
-              </Folder>
-              <Folder name="webmcp">
-                <File name="mcp-dashboard.tsx" />
-              </Folder>
-            </Folder>
-            <File name="components.json" />
-          </Files>
-          <RepoInfo owner="grok-insider" repo="fabrials-ui" stars={1284} forks={37} />
-          <RepoInfo owner="example" repo="instrument-kit" description="Gauges and readouts for dashboards." stars={19400} />
-        </div>
       </section>
     </main>
   );
