@@ -14,9 +14,10 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type Ref,
   type RefObject,
 } from "react";
-import { classes } from "./shared";
+import { assignRef, classes } from "./shared";
 import { partAt, useScrollWindow } from "./use-scroll-window";
 
 export type VirtualOptions = {
@@ -25,6 +26,19 @@ export type VirtualOptions = {
   /** Rows drawn beyond each edge of the view. */
   overscan?: number;
 };
+
+/** The scroller of a list, and a ref that hands it to the host as well. */
+function useScroller(ref: Ref<HTMLDivElement> | undefined) {
+  const scroller = useRef<HTMLDivElement | null>(null);
+  const attach = useCallback(
+    (node: HTMLDivElement | null) => {
+      scroller.current = node;
+      return assignRef(ref, node);
+    },
+    [ref],
+  );
+  return [scroller, attach] as const;
+}
 
 /** Which rows to draw and where, for a scroller of rows that are measured as they appear. */
 function useRows(keys: string[], options: VirtualOptions | undefined, scroller: RefObject<HTMLElement | null>) {
@@ -183,10 +197,11 @@ export function ListBox<T>({
   style,
   onKeyDown,
   onFocus,
+  ref,
   ...props
 }: ListBoxProps<T>) {
   const id = useId();
-  const scroller = useRef<HTMLDivElement | null>(null);
+  const [scroller, attach] = useScroller(ref);
   const keys = useMemo(() => items.map((item, index) => getKey(item, index)), [items, getKey]);
   const indexOf = useMemo(() => new Map(keys.map((key, index) => [key, index])), [keys]);
   const [ownSelected, setOwnSelected] = useState<readonly string[]>(defaultSelected);
@@ -358,7 +373,7 @@ export function ListBox<T>({
   return (
     <div
       {...props}
-      ref={scroller}
+      ref={attach}
       role="listbox"
       tabIndex={0}
       aria-multiselectable={multiple || undefined}
@@ -414,9 +429,10 @@ export function VirtualList<T>({
   className,
   style,
   "aria-label": label,
+  ref,
   ...props
 }: VirtualListProps<T>) {
-  const scroller = useRef<HTMLDivElement | null>(null);
+  const [scroller, attach] = useScroller(ref);
   const keys = useMemo(() => items.map((item, index) => getKey(item, index)), [items, getKey]);
   const rows = useRows(keys, { estimateSize, overscan }, scroller);
   const drawn: ReactNode[] = [];
@@ -439,7 +455,7 @@ export function VirtualList<T>({
   return (
     <div
       {...props}
-      ref={scroller}
+      ref={attach}
       role="region"
       aria-label={label}
       tabIndex={0}

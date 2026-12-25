@@ -33,6 +33,7 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
+  SuggestionGrid,
   Table,
   Tabs,
   TabsContent,
@@ -257,6 +258,14 @@ describe("ListBox", () => {
     rerender(list(rows));
     expect(screen.queryByRole("option", { name: "Row 0" })).not.toBeNull();
   });
+});
+
+it("a row of suggestions that overflows is a tab stop, also when the host takes its ref", () => {
+  vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(900);
+  const ref = createRef<HTMLUListElement>();
+  render(<SuggestionGrid ref={ref} />);
+  expect(ref.current).toBe(screen.getByRole("list", { name: "Suggestions" }));
+  expect(ref.current!.tabIndex).toBe(0);
 });
 
 describe("Table", () => {
