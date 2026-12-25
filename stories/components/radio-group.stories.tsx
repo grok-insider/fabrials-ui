@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RadioGroup } from "@fabrials/ui";
-import { Label, Radio } from "@fabrials/ui";
+import { Radio } from "@fabrials/ui";
 import { Showcase } from "../showcase";
 import { radioGroupExamples } from "../../apps/site/components/examples/forms";
 
@@ -28,12 +28,8 @@ export const Playground: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
     <RadioGroup {...args}>
-      <Label className="fui-choice">
-        <Radio value="balanced" /> Balanced across accounts
-      </Label>
-      <Label className="fui-choice">
-        <Radio value="drain" /> Drain one account at a time
-      </Label>
+      <Radio label="Balanced across accounts" value="balanced" />
+      <Radio description="The next one starts when this one is spent." label="Drain one account at a time" value="drain" />
     </RadioGroup>
   ),
 };

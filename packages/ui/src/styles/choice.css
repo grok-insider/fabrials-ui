@@ -1,14 +1,47 @@
 /* Checkbox, Radio, RadioGroup, Switch, Toggle, ToggleGroup, FilterChip and the theme control. */
 @layer components {
+  /* A mark and its words are one label, so all of it answers. The mark stands on the first line of the name, however many it has. */
   .fui-choice {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--fui-space-2);
-    min-height: 1.5rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding-block: 0.125rem;
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
     cursor: pointer;
   }
-  /* One drawing for the Base UI marks and for the browser's own. The tick of a native box is a clipped fill, not an image: a
-     data URI is stopped by a strict Content-Security-Policy and cannot read a token. */
+  .fui-choice > :is(.fui-checkbox, .fui-radio, .fui-native-checkbox, .fui-native-radio) {
+    margin-block-start: 0.125rem;
+  }
+  .fui-choice-words {
+    display: grid;
+    gap: 0.125rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  /* The words first: a row of settings, with the switch at its end. */
+  .fui-choice[data-words="start"] {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--fui-space-4);
+  }
+  /* The browser's own marks belong to a form, where the whole row is the target. */
+  .fui-native-choice {
+    display: flex;
+    padding-block: var(--fui-space-3);
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-choice {
+      padding-block: var(--fui-space-3);
+    }
+  }
+  .fui-choice:has(> :is([data-disabled], :disabled)) {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+  /* One drawing for the Base UI marks and for the browser's own. A mark is all edge, so its edge is always the strong one. */
   .fui-checkbox,
   .fui-radio,
   .fui-native-checkbox,
@@ -22,50 +55,85 @@
     block-size: 1rem;
     margin: 0;
     padding: 0;
-    border: 1px solid var(--fui-control-border-strong);
+    border: 1px solid var(--fui-mark-edge, var(--fui-control-border-strong));
     border-radius: var(--fui-radius-xs);
     background: var(--fui-field);
     color: var(--brand-foreground);
     vertical-align: middle;
     cursor: pointer;
+    print-color-adjust: exact;
     transition:
       background-color var(--fui-duration-fast) var(--fui-ease),
       border-color var(--fui-duration-fast) var(--fui-ease);
   }
+  .fui-radio,
+  .fui-native-radio {
+    border-radius: var(--fui-radius-full);
+  }
+  /* A switch that is off is an outline with a flat knob of the same ink; on, the track fills. */
+  .fui-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 2px;
+    border: 1px solid var(--fui-mark-edge, var(--fui-control-border-strong));
+    border-radius: var(--fui-radius-full);
+    background: transparent;
+    cursor: pointer;
+    print-color-adjust: exact;
+    transition:
+      background-color var(--fui-duration) var(--fui-ease),
+      border-color var(--fui-duration) var(--fui-ease);
+  }
+  .fui-switch-thumb {
+    display: block;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: var(--fui-radius-full);
+    background: var(--fui-control-border-strong);
+  }
+  /* What changes the edge, each over the one before: the pointer, on the mark or on its words, being on, being wrong, being off
+     limits. */
+  @media (hover: hover) and (pointer: fine) {
+    .fui-choice:hover,
+    .fui-checkbox:hover,
+    .fui-radio:hover,
+    .fui-switch:hover,
+    .fui-native-checkbox:hover,
+    .fui-native-radio:hover {
+      --fui-mark-edge: color-mix(in oklab, var(--fui-control-border-strong) 60%, var(--foreground));
+    }
+  }
   .fui-checkbox:is([data-checked], [data-indeterminate]),
+  .fui-menu-item[data-selected] > .fui-checkbox,
   .fui-radio[data-checked],
+  .fui-switch[data-checked],
   .fui-native-checkbox:is(:checked, :indeterminate),
   .fui-native-radio:checked {
     border-color: var(--brand);
     background: var(--brand);
   }
-  :is(.fui-checkbox, .fui-radio, .fui-native-checkbox, .fui-native-radio, .fui-switch)[aria-invalid="true"] {
+  .fui-checkbox[aria-invalid="true"],
+  .fui-radio[aria-invalid="true"],
+  .fui-radio-group[aria-invalid="true"] .fui-radio,
+  .fui-switch[aria-invalid="true"],
+  .fui-native-checkbox[aria-invalid="true"],
+  .fui-native-radio[aria-invalid="true"] {
     border-color: var(--fui-danger-ink);
   }
-  @media (forced-colors: active) {
-    .fui-checkbox[data-checked],
-    .fui-checkbox[data-indeterminate] {
-      background: Highlight;
-      color: HighlightText;
-    }
+  .fui-checkbox[data-disabled],
+  .fui-radio[data-disabled],
+  .fui-switch[data-disabled],
+  .fui-native-checkbox:disabled,
+  .fui-native-radio:disabled {
+    border-color: var(--fui-control-border);
+    background: var(--fui-fill);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    /* The check is drawn, not switched on. */
-    .fui-checkbox .fui-control-indicator svg path {
-      stroke-dasharray: 24;
-      stroke-dashoffset: 0;
-      transition: stroke-dashoffset var(--fui-duration) var(--fui-ease);
-    }
-    /* Drawn when it is checked, not when the page is: Base UI marks the tick that has just been mounted by a change
-       (data-starting-style) and not the one that was there at first render. @starting-style would draw every box that
-       loads checked. A MultiSelect's box has no such mark; its ticks are drawn as its list opens. */
-    .fui-checkbox .fui-control-indicator[data-starting-style] svg path {
-      stroke-dashoffset: 24;
-    }
-  }
-  .fui-radio,
-  .fui-native-radio {
-    border-radius: var(--fui-radius-full);
+  .fui-control-indicator {
+    display: flex;
   }
   .fui-native-radio:checked::before,
   .fui-radio-indicator {
@@ -79,30 +147,137 @@
   .fui-radio-indicator[data-unchecked] {
     display: none;
   }
-  .fui-radio-group {
-    display: grid;
-    gap: var(--fui-space-2);
+  /* The tick of a native box is a clipped fill, not an image: a data URI is stopped by a strict Content-Security-Policy and cannot
+     read a token. */
+  .fui-native-checkbox::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    background: currentColor;
+    clip-path: polygon(17% 50%, 9% 58%, 37% 84%, 92% 25%, 83% 17%, 37% 67%);
+    opacity: 0;
+  }
+  .fui-native-checkbox:is(:checked, :indeterminate)::before {
+    opacity: 1;
+  }
+  .fui-native-checkbox:indeterminate::before {
+    clip-path: inset(44% 12% 44% 12%);
+  }
+  .fui-switch[data-checked] .fui-switch-thumb {
+    transform: translateX(1rem);
+    background: var(--brand-foreground);
+  }
+  /* The thumb rests at the inline start, so it travels the other way. */
+  .fui-switch[data-checked] .fui-switch-thumb:dir(rtl) {
+    transform: translateX(-1rem);
+  }
+  .fui-switch[data-disabled] .fui-switch-thumb {
+    background: currentColor;
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-checkbox::after,
+    .fui-radio::after,
+    .fui-switch::after {
+      content: "";
+      position: absolute;
+      inset: calc((100% - 2.75rem) / 2);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* A pointer draws the tick, grows the dot and sends the thumb across; what a key does (the mark shows the ring) is there at once.
+       Base UI marks a tick that a change has just mounted (data-starting-style) and not the one that was there at first render:
+       @starting-style would draw every box that loads checked. It does not mark the tick of a row in a list, so there it is the row
+       under the pointer that draws its own. */
+    .fui-checkbox:not(:focus-visible) .fui-control-indicator svg path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--fui-duration) var(--fui-ease);
+    }
+    .fui-checkbox .fui-control-indicator[data-starting-style] svg path {
+      stroke-dashoffset: 24;
+    }
+    @starting-style {
+      .fui-menu-item:hover:not(:focus-visible) > .fui-checkbox .fui-control-indicator svg path {
+        stroke-dashoffset: 24;
+      }
+    }
+    .fui-radio:not(:focus-visible) .fui-radio-indicator {
+      transition: scale var(--fui-duration) var(--fui-ease-out);
+    }
+    .fui-radio:not(:focus-visible) .fui-radio-indicator[data-starting-style] {
+      scale: 0.6;
+    }
+    .fui-switch:not(:focus-visible) .fui-switch-thumb {
+      transition:
+        transform var(--fui-duration-slow) var(--fui-ease-out),
+        width var(--fui-duration) var(--fui-ease-out);
+    }
+    /* The thumb stretches while it is held, as a finger squashes it. */
+    .fui-switch:active:not([data-disabled]) .fui-switch-thumb {
+      width: 1.125rem;
+    }
+    .fui-switch[data-checked]:active:not([data-disabled]) .fui-switch-thumb {
+      transform: translateX(0.75rem);
+    }
+    .fui-switch[data-checked]:active:not([data-disabled]) .fui-switch-thumb:dir(rtl) {
+      transform: translateX(-0.75rem);
+    }
   }
   @media (forced-colors: active) {
     .fui-checkbox[data-checked],
     .fui-checkbox[data-indeterminate],
+    .fui-menu-item[data-selected] > .fui-checkbox {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
     .fui-radio[data-checked] {
       border-color: Highlight;
     }
     .fui-radio-indicator {
       background: Highlight;
     }
+    .fui-native-checkbox,
+    .fui-native-radio {
+      appearance: auto;
+    }
+    .fui-native-checkbox::before,
+    .fui-native-radio::before {
+      display: none;
+    }
+    /* The thumb is a fill: CanvasText when off (a dot at the start), HighlightText on a Highlight track when on. */
+    .fui-switch-thumb {
+      background: CanvasText;
+    }
+    .fui-switch[data-checked] {
+      border-color: Highlight;
+      background: Highlight;
+    }
+    .fui-switch[data-checked] .fui-switch-thumb {
+      background: HighlightText;
+    }
+    .fui-checkbox[aria-invalid="true"],
+    .fui-radio[aria-invalid="true"],
+    .fui-radio-group[aria-invalid="true"] .fui-radio,
+    .fui-switch[aria-invalid="true"] {
+      border-style: dashed;
+    }
+    .fui-checkbox[data-disabled],
+    .fui-radio[data-disabled],
+    .fui-switch[data-disabled] {
+      border-color: GrayText;
+      background: Canvas;
+      color: GrayText;
+    }
+    .fui-radio[data-disabled] .fui-radio-indicator,
+    .fui-switch[data-disabled] .fui-switch-thumb {
+      background: GrayText;
+    }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    /* A tick pops in when it is checked. One that is there at first render is there at rest (see the drawn check). */
-    .fui-checkbox .fui-control-indicator[data-starting-style],
-    .fui-radio .fui-radio-indicator[data-starting-style] {
-      scale: 0.6;
-    }
-    .fui-checkbox .fui-control-indicator,
-    .fui-radio .fui-radio-indicator {
-      transition: scale var(--fui-duration) var(--fui-ease-out);
-    }
+  .fui-radio-group {
+    display: grid;
+    align-content: start;
+    gap: var(--fui-space-2);
   }
   .fui-native-radio-group {
     gap: var(--fui-space-1);
@@ -116,138 +291,6 @@
   .fui-native-radio-options[data-layout="grid"] {
     column-gap: var(--fui-space-3);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fui-native-radio-min, 9rem)), 1fr));
-  }
-  .fui-native-checkbox::before {
-    content: "";
-    inline-size: 0.75rem;
-    block-size: 0.75rem;
-    background: currentColor;
-    clip-path: polygon(17% 50%, 9% 58%, 37% 84%, 92% 25%, 83% 17%, 37% 67%);
-    opacity: 0;
-  }
-  .fui-native-checkbox:is(:checked, :indeterminate)::before {
-    opacity: 1;
-  }
-  .fui-native-checkbox:indeterminate::before {
-    clip-path: inset(44% 12% 44% 12%);
-  }
-  @media (forced-colors: active) {
-    .fui-native-checkbox,
-    .fui-native-radio {
-      appearance: auto;
-    }
-    .fui-native-checkbox::before,
-    .fui-native-radio::before {
-      display: none;
-    }
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :is(.fui-checkbox, .fui-radio, .fui-switch):not([data-checked], [data-indeterminate], [data-disabled], [aria-invalid="true"]):hover,
-    .fui-native-checkbox:not(:checked, :indeterminate, :disabled, [aria-invalid="true"]):hover,
-    .fui-native-radio:not(:checked, :disabled, [aria-invalid="true"]):hover {
-      border-color: color-mix(in oklab, var(--fui-control-border-strong) 60%, var(--foreground));
-    }
-  }
-  /* A native choice in its own label: the whole row is the target and the box stays 16 px. */
-  .fui-native-choice {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-block-size: var(--fui-control-height-lg);
-    min-inline-size: 0;
-    cursor: pointer;
-  }
-  .fui-native-choice > span {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
-  .fui-native-choice:has(input:disabled) {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  .fui-native-choice > input:disabled {
-    opacity: 1;
-  }
-  /* A switch keeps its 3:1 edge while it is off: an outline and a flat knob of the same ink; on, the track fills. */
-  .fui-switch {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0;
-    width: 2.25rem;
-    height: 1.25rem;
-    padding: 2px;
-    border: 1px solid var(--fui-control-border-strong);
-    border-radius: var(--fui-radius-full);
-    background: transparent;
-    cursor: pointer;
-    transition:
-      background-color var(--fui-duration) var(--fui-ease),
-      border-color var(--fui-duration) var(--fui-ease);
-  }
-  .fui-switch-thumb {
-    display: block;
-    width: 0.875rem;
-    height: 0.875rem;
-    border-radius: var(--fui-radius-full);
-    background: var(--fui-control-border-strong);
-    transition: transform var(--fui-duration) var(--fui-ease);
-  }
-  .fui-switch[data-checked] {
-    border-color: var(--brand);
-    background: var(--brand);
-  }
-  .fui-switch[data-checked] .fui-switch-thumb {
-    transform: translateX(1rem);
-    background: var(--brand-foreground);
-  }
-  @media (max-width: 767px), (pointer: coarse) {
-    .fui-checkbox::after,
-    .fui-radio::after,
-    .fui-switch::after {
-      content: "";
-      position: absolute;
-      inset: -0.75rem;
-    }
-  }
-  @media (forced-colors: active) {
-    /* The thumb is a fill: CanvasText when off (a dot at the start), HighlightText on a Highlight track when on. */
-    .fui-switch-thumb {
-      background: CanvasText;
-    }
-    .fui-switch[data-checked] {
-      border-color: Highlight;
-      background: Highlight;
-    }
-    .fui-switch[data-checked] .fui-switch-thumb {
-      background: HighlightText;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    /* The thumb stretches while held, as a finger squashes it, and springs across. */
-    .fui-switch-thumb {
-      transition:
-        transform var(--fui-duration-slow) var(--fui-ease-out),
-        width var(--fui-duration) var(--fui-ease-out);
-    }
-    .fui-switch:active:not([data-disabled]) .fui-switch-thumb {
-      width: 1.125rem;
-    }
-    .fui-switch[data-checked]:active:not([data-disabled]) .fui-switch-thumb {
-      transform: translateX(0.75rem);
-    }
-  }
-  /* The thumb rests at the inline start, so it travels the other way. */
-  .fui-switch[data-checked] .fui-switch-thumb:dir(rtl) {
-    transform: translateX(-1rem);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-switch[data-checked]:active:not([data-disabled]) .fui-switch-thumb:dir(rtl) {
-      transform: translateX(-0.75rem);
-    }
-  }
-  .fui-control-indicator {
-    display: flex;
   }
   /* One plate under the pressed item of a single-choice group (a toggle group, a theme switcher) or the active tab of a
      segmented list. It is placed by its four edges, so each edge can move on its own (0.11). */

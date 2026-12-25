@@ -467,7 +467,7 @@ test("an error is an alert inside the question; an acknowledgement is an empty, 
   assert.match(box, /type="checkbox"/);
   assert.match(box, /aria-required="true"/);
   assert.doesNotMatch(box, /checked=""|aria-invalid|aria-describedby| required=""/);
-  assert.match(html, /<label class="fui-native-choice"><input [^>]*\/><span>I agree to keep it for 30 days<\/span><\/label>/);
+  assert.match(html, /<label class="fui-choice fui-native-choice"><input [^>]*\/><span class="fui-choice-words"><span id="[^"]+">I agree to keep it for 30 days<\/span><\/span><\/label>/);
   const answer = [...html.matchAll(/<button ([^>]*)>/g)][1]![1]!;
   assert.doesNotMatch(answer, /disabled/);
   assert.doesNotMatch(html, /role="alert"/);
