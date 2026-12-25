@@ -1,15 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-  galleryLayout,
-  Image,
-  ImageViewerProvider,
-  MediaGrid,
-  preloadTargets,
-  ZoomableImage,
-  type MediaGridItem,
-} from "@fabrials/ui";
+import { Image, ImageViewerProvider, MediaGrid, ZoomableImage, type MediaGridItem } from "@fabrials/ui";
+import { galleryLayout, preloadTargets } from "../../packages/ui/src/media-logic";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();

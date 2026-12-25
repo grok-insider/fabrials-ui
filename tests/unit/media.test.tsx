@@ -7,19 +7,13 @@ import {
   AvatarBadge,
   AvatarFallback,
   AvatarGroup,
-  bufferedEnd,
-  formatClock,
   formatDuration,
   Image,
-  keyAction,
   MediaGrid,
-  stepSpeed,
 } from "@fabrials/ui";
+import { bufferedEnd, keyAction, stepSpeed } from "../../packages/ui/src/media-logic";
 
-test("player logic: clocks, spoken times, buffered ranges, speeds and the keys people know", () => {
-  assert.equal(formatClock(65), "1:05");
-  assert.equal(formatClock(3725), "1:02:05");
-  assert.equal(formatClock(Number.NaN), "0:00");
+test("player logic: spoken times, buffered ranges, speeds and the keys people know", () => {
   assert.equal(formatDuration(65_000, { style: "spoken" }), "1 minute 5 seconds");
   assert.equal(formatDuration(0, { style: "spoken" }), "0 seconds");
   const ranges = { length: 2, start: (i: number) => [0, 30][i]!, end: (i: number) => [10, 50][i]! };

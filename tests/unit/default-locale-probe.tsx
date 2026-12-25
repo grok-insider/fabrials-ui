@@ -260,7 +260,6 @@ function helperCalls(ui: UI, ai: AI, spreadsheet: Spreadsheet): Array<[string, (
     ["recencyGroupFor", () => ui.recencyGroupFor(new Date(Date.UTC(2026, 7, 1)), new Date(DATE))],
     ["groupByRecency", () => ui.groupByRecency([{ at: DATE }], (item: { at: Date }) => item.at, DATE)],
     ["avatarInitials", () => ui.avatarInitials("istanbul ada")],
-    ["formatClock", () => ui.formatClock(65)],
     ["formatCountdown", () => ui.formatCountdown(299_000)],
     ["segmentText", () => ui.segmentText("élan vital", [{ end: 4, severity: "error", start: 0 }])],
     ["speakableText", () => ui.speakableText("# A title\n\nSome **words**.")],
