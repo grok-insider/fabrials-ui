@@ -1040,15 +1040,13 @@ test("ContextMeter: the reading, the spoken value, the legend's free row and the
   assert.match(spanish, /aria-label="Memoria"[^>]*aria-valuetext="42\.100 de 200\.000 unidades/, "label and unit props win");
 });
 
-test("GenerationFrame: each status sentence comes from labels; label and doneLabel still win", () => {
+test("GenerationFrame: each status sentence comes from labels, and label still wins", () => {
   const es = {
     queued: "En cola",
     image: "Creando la imagen",
     document: "Escribiendo el documento",
     imageFailed: "No se pudo crear la imagen",
     documentFailed: "No se pudo escribir el documento",
-    imageReady: "Imagen lista",
-    documentReady: "Documento listo",
   };
   const cases: Array<[ReactElement, string, string]> = [
     [<GenerationFrame alt="" key="1" status="queued" />, "Waiting to start", es.queued],
@@ -1056,8 +1054,6 @@ test("GenerationFrame: each status sentence comes from labels; label and doneLab
     [<GenerationFrame alt="" key="3" kind="document" status="generating" />, "Writing the document", es.document],
     [<GenerationFrame alt="" key="4" status="failed" />, "The image could not be made", es.imageFailed],
     [<GenerationFrame alt="" key="5" kind="document" status="failed" />, "The document could not be written", es.documentFailed],
-    [<GenerationFrame alt="" key="6" status="done" />, "Image ready", es.imageReady],
-    [<GenerationFrame alt="" key="7" kind="document" status="done" />, "Document ready", es.documentReady],
   ];
   for (const [frame, english, spanish] of cases) {
     assert.ok(words(render(frame)).includes(english), english);
@@ -1067,7 +1063,6 @@ test("GenerationFrame: each status sentence comes from labels; label and doneLab
   }
   assert.match(render(<GenerationFrame alt="" labels={es} progress={0.35} status="generating" />), />Creando la imagen<.*>35%</s);
   assert.match(render(<GenerationFrame alt="" label="Mine" labels={es} status="generating" />), />Mine</);
-  assert.match(render(<GenerationFrame alt="" doneLabel="Lista" labels={es} status="done" />), />Lista</);
   assert.match(
     render(
       <LabelsProvider locale="fr">

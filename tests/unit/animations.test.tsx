@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Spinner } from "../../packages/ui/src/index";
-import { ChatMessage, GenerationFrame, SourceTally } from "../../packages/ai-ui/src/index";
-import { uiStyles as uiSheet, aiStyles as aiSheet, declared, standsIn, styleRules } from "./read-styles";
+import { ChatMessage, SourceTally } from "../../packages/ai-ui/src/index";
+import { uiStyles as uiSheet, aiStyles as aiSheet, standsIn, styleRules } from "./read-styles";
 
 const uiStyles = uiSheet();
 const aiStyles = aiSheet();
@@ -47,30 +47,4 @@ test("a source tally counts each source once and draws a tile for each, up to it
   assert.equal((html.match(/class="fui-source-tally-tile"/g) ?? []).length, 2);
   assert.match(html, /<span aria-hidden="true" class="fui-source-tally-tiles">/);
   assert.doesNotMatch(renderToStaticMarkup(<SourceTally sources={[]} />), /fui-source-tally-tiles/);
-});
-
-test("a picture can refine or scan, a document is written row by row, and a known progress places the field", () => {
-  const refine = renderToStaticMarkup(<GenerationFrame alt="A harbour" effect="refine" status="generating" />);
-  assert.match(refine, /data-effect="refine"/);
-  assert.match(refine, /<span aria-hidden="true" class="fui-generation-refine"><span data-layer="coarse"><\/span><span data-layer="fine"><\/span><span class="fui-generation-band"><\/span><\/span>/);
-  assert.match(refine, /data-variant="raster"/);
-  const scan = renderToStaticMarkup(<GenerationFrame alt="A harbour" effect="scan" progress={0.5} status="generating" />);
-  assert.match(scan, /<span aria-hidden="true" class="fui-generation-scan" data-progress="true" style="[^"]*--fui-scan-band:50%/);
-  const page = renderToStaticMarkup(<GenerationFrame alt="Release notes" kind="document" progress={0.5} status="generating" />);
-  assert.match(page, /data-kind="document"/);
-  assert.equal((page.match(/--length:/g) ?? []).length, 17);
-  assert.match(page, /class="fui-generation-page" data-progress="true" style="--fui-page-t:8.5"/);
-  assert.match(page, /data-variant="type"/);
-  assert.match(page, /Writing the document/);
-  // Done without a picture, the frame holds what the host gives it, and says so.
-  const done = renderToStaticMarkup(
-    <GenerationFrame alt="Release notes" kind="document" status="done">
-      <p>Release notes</p>
-    </GenerationFrame>,
-  );
-  assert.match(done, /<div class="fui-generation-content"><p>Release notes<\/p><\/div>/);
-  assert.match(done, /Document ready/);
-  for (const name of ["fui-refine-pass", "fui-scan-band", "fui-page-write"]) assert.ok(movesOnlyWithMotion(aiStyles, name), name);
-  // A field, a line and a page drawn with fills are nothing in forced colors: they go, and the words that say what is under way stay.
-  for (const drawn of ["refine", "scan", "page"]) assert.equal(declared(aiStyles, `.fui-generation-${drawn}`, "(forced-colors: active)").display, "none", drawn);
 });

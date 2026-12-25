@@ -1,14 +1,10 @@
-/* GenerationFrame. */
-/* 0.11 agent pieces. They carry the working light (--fui-light-1 to -3) only while they work: the mark, the light on a
-   label, the ring of an upload, the field of a picture being made, the edge of the composer. Everything holds still under
-   reduced motion (each mark keeps a still pattern), and in forced colors the marks are drawn in system colours. */
+/* GenerationFrame: a picture or a video being made. */
 @property --fui-generation-ripple {
   syntax: "<percentage>";
   inherits: false;
   initial-value: 0%;
 }
-/* A picture being refined: which pass (0 to 2, the cells halving each time) and how far down the band is. A scan's band,
-   and how far a page being written has gone, in rows. All registered so they can be animated. */
+/* Which pass a refined picture is in (0 to 2, the cells halving each time), how far down its band is, and a scan's band. */
 @property --fui-refine-pass {
   syntax: "<integer>";
   inherits: true;
@@ -24,11 +20,6 @@
   inherits: true;
   initial-value: 40%;
 }
-@property --fui-page-t {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 9;
-}
 @layer components {
   /* One column that never grows past the figure, rows from the top: a figure stretched taller by its row (beside one with a
      caption) would otherwise widen the frame through its aspect ratio. */
@@ -37,38 +28,208 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--fui-space-2);
-    min-width: 0;
+    min-inline-size: 0;
     margin: 0;
   }
+  /* The shape of the result from the start. What it says stands at its foot, and a long reason makes it taller. */
   .fui-generation-frame {
+    --fui-light-inset: 0px;
     position: relative;
-    isolation: isolate;
-    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    inline-size: 100%;
     aspect-ratio: var(--fui-generation-ratio, 1);
     border-radius: var(--fui-radius-plate);
-    background: var(--fui-surface-inset);
-    box-shadow: inset 0 0 0 1px var(--border);
+    background: var(--fui-fill);
   }
-  .fui-generation[data-status="done"] .fui-generation-frame {
+  .fui-generation-prompt {
+    display: -webkit-box;
+    margin: var(--fui-space-4) var(--fui-space-4) auto;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-sm);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
-  .fui-generation-image {
+  .fui-generation-frame > .fui-generation-status {
+    --fui-progress-fill: var(--foreground);
+    --fui-progress-thickness: 2px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--fui-space-1-5) var(--fui-space-2);
+    padding: var(--fui-space-4);
+    color: var(--foreground);
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
+  }
+  .fui-generation-status > .fui-progress-label {
+    font-weight: inherit;
+  }
+  .fui-generation-status > .fui-progress-value {
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
+  }
+  .fui-generation-status > .fui-activity-icon {
+    color: var(--fui-danger-ink);
+  }
+  .fui-generation-error {
+    display: grid;
+    flex: 1 0 100%;
+    gap: var(--fui-space-3);
+    justify-items: start;
+    padding-inline-start: var(--fui-space-6);
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .fui-generation-error > * {
+    margin: 0;
+  }
+  .fui-generation-caption {
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
+  }
+  .fui-generation-picture {
     position: absolute;
     inset: 0;
     display: block;
-    width: 100%;
-    height: 100%;
+    inline-size: 100%;
+    block-size: 100%;
     border-radius: inherit;
     object-fit: cover;
   }
-  .fui-generation-image[data-fui-reveal="pending"] {
+  .fui-generation-picture[data-fui-reveal="pending"] {
     opacity: 0;
   }
-  /* The field: square dots on a 6 px pitch, the dither's grain. The ripple is the same field in the working light, shown only
-     inside a ring that grows from the centre. */
-  .fui-generation-field,
-  .fui-generation-ripple {
+  .fui-generation-open {
     position: absolute;
     inset: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    cursor: zoom-in;
+  }
+  /* `kind="document"`, under the words. */
+  .fui-generation-frame {
+    isolation: isolate;
+  }
+  .fui-generation-page,
+  .fui-generation-content {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+  /* A document: the rows of a page, written from the top in square cells; the row being written is in the light, the rows
+     written are ink. Still, half the page is written. */
+  .fui-generation-page {
+    inset: 10% 10% 24%;
+    display: grid;
+    grid-template-rows: repeat(17, minmax(0, 1fr));
+    align-items: center;
+    justify-items: start;
+  }
+  .fui-generation-page > span {
+    --fui-fill: clamp(0, var(--fui-page-t) - var(--i), 1);
+    --fui-active: calc(
+      clamp(0, (var(--fui-page-t) - var(--i)) * 1000, 1) - clamp(0, (var(--fui-page-t) - var(--i) - 1) * 1000, 1)
+    );
+    width: calc(var(--length) * var(--fui-fill) * 100%);
+    width: round(down, var(--length) * var(--fui-fill) * 100%, 6px);
+    height: 4px;
+    background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 6px);
+    color: color-mix(
+      in oklab,
+      var(--fui-light-1) calc(var(--fui-active) * 100%),
+      color-mix(in oklab, var(--muted-foreground) 42%, transparent)
+    );
+  }
+  .fui-generation-page > span:first-child {
+    height: 6px;
+  }
+  .fui-generation-page > span:dir(rtl) {
+    background: repeating-linear-gradient(270deg, currentColor 0 4px, transparent 4px 6px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-generation-page:not([data-progress]) {
+      animation: fui-page-write 10.45s steps(229, jump-none) infinite;
+    }
+    .fui-generation-page[data-progress] {
+      transition: --fui-page-t var(--fui-duration-slow) var(--fui-ease-out);
+    }
+  @keyframes fui-page-write {
+    from {
+      --fui-page-t: 0;
+    }
+    to {
+      --fui-page-t: 19;
+    }
+  }
+  }
+  @media (forced-colors: active) {
+    .fui-generation-page {
+      display: none;
+    }
+  }
+  /* The keys over a finished picture, there while the pointer is on it or the keyboard is in it. */
+  .fui-generation-actions {
+    position: absolute;
+    inset-block-start: var(--fui-space-2);
+    inset-inline-end: var(--fui-space-2);
+    display: flex;
+    border-radius: var(--fui-radius-md);
+    background: var(--fui-media-scrim-strong);
+    opacity: 0;
+    transition: opacity var(--fui-duration) var(--fui-ease);
+  }
+  .fui-generation-frame:focus-within > .fui-generation-actions {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .fui-generation-frame:hover > .fui-generation-actions {
+      opacity: 1;
+    }
+  }
+  @media (hover: none), (forced-colors: active) {
+    .fui-generation-actions {
+      opacity: 1;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-generation-frame,
+    .fui-generation-actions {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    /* The track gets an edge there, which leaves no room for a fill in a line this thin. */
+    .fui-generation-frame > .fui-generation-status {
+      --fui-progress-thickness: 0.375rem;
+    }
+  }
+  @media print {
+    .fui-generation-actions {
+      display: none;
+    }
+  }
+
+  /* The fields of `effect`, under the words. */
+  .fui-generation-frame {
+    isolation: isolate;
+  }
+  .fui-generation-field,
+  .fui-generation-ripple,
+  .fui-generation-refine,
+  .fui-generation-scan {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
     border-radius: inherit;
     pointer-events: none;
   }
@@ -87,20 +248,6 @@
   }
   /* Refine: square cells in the working light that grow finer, pass after pass (16, 8, 4 and 2 px), behind a band moving
      down: finer above it, coarser below. Still, the second pass rests near the middle. */
-  .fui-generation-refine,
-  .fui-generation-scan,
-  .fui-generation-page,
-  .fui-generation-content {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    border-radius: inherit;
-  }
-  .fui-generation-refine,
-  .fui-generation-scan,
-  .fui-generation-page {
-    pointer-events: none;
-  }
   .fui-generation-refine {
     --fui-refine-cell: calc(16px / (1 + var(--fui-refine-pass) + var(--fui-refine-pass) * (var(--fui-refine-pass) - 1) / 2));
   }
@@ -156,109 +303,6 @@
     translate: 0 -100%;
     background: linear-gradient(90deg, transparent, var(--fui-light-1) 18%, var(--fui-light-3) 82%, transparent);
   }
-  /* A document: the rows of a page, written from the top in square cells; the row being written is in the light, the rows
-     written are ink. Still, half the page is written. */
-  .fui-generation-page {
-    inset: 10% 10% 24%;
-    display: grid;
-    grid-template-rows: repeat(17, minmax(0, 1fr));
-    align-items: center;
-    justify-items: start;
-  }
-  .fui-generation-page > span {
-    --fui-fill: clamp(0, var(--fui-page-t) - var(--i), 1);
-    --fui-active: calc(
-      clamp(0, (var(--fui-page-t) - var(--i)) * 1000, 1) - clamp(0, (var(--fui-page-t) - var(--i) - 1) * 1000, 1)
-    );
-    width: calc(var(--length) * var(--fui-fill) * 100%);
-    width: round(down, var(--length) * var(--fui-fill) * 100%, 6px);
-    height: 4px;
-    background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 6px);
-    color: color-mix(
-      in oklab,
-      var(--fui-light-1) calc(var(--fui-active) * 100%),
-      color-mix(in oklab, var(--muted-foreground) 42%, transparent)
-    );
-  }
-  .fui-generation-page > span:first-child {
-    height: 6px;
-  }
-  .fui-generation-status {
-    position: absolute;
-    z-index: 2;
-    inset-inline-start: var(--fui-space-3);
-    bottom: var(--fui-space-3);
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--fui-space-1) var(--fui-space-2);
-    max-width: calc(100% - var(--fui-space-6));
-    padding: var(--fui-space-1-5) var(--fui-space-2-5);
-    border-radius: var(--fui-radius-md);
-    background: color-mix(in oklab, var(--card) 92%, transparent);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-  }
-  .fui-generation-status > .fui-agent-mark {
-    width: 0.75rem;
-    height: 0.75rem;
-  }
-  .fui-generation-words {
-    min-width: 0;
-    overflow: hidden;
-    color: var(--foreground);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .fui-generation-reading {
-    color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: var(--fui-tracking-label);
-  }
-  .fui-generation-progress {
-    grid-column: 1 / -1;
-    height: 2px;
-    overflow: hidden;
-    border-radius: var(--fui-radius-full);
-    background: var(--muted);
-  }
-  .fui-generation-progress > span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--fui-light-1);
-    transition: inline-size var(--fui-duration-slow) var(--fui-ease-out);
-  }
-  .fui-generation-failed {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: var(--fui-space-2);
-    padding: var(--fui-space-6);
-    border-radius: inherit;
-    background: color-mix(in oklab, var(--destructive) var(--fui-tint-strength), var(--card));
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--destructive) var(--fui-tint-edge), var(--card));
-    text-align: center;
-  }
-  .fui-generation-failed .fui-generation-words {
-    color: var(--fui-danger-ink);
-    font-weight: var(--fui-weight-medium);
-    white-space: normal;
-  }
-  .fui-generation-error {
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-  }
-  .fui-generation-caption {
-    color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    letter-spacing: var(--fui-tracking-label);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .fui-generation-ripple {
       animation: fui-generation-ripple 2.2s var(--fui-ease-out) infinite;
@@ -271,9 +315,6 @@
     .fui-generation-scan:not([data-progress]) {
       animation: fui-scan-band 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
     }
-    .fui-generation-page:not([data-progress]) {
-      animation: fui-page-write 10.45s steps(229, jump-none) infinite;
-    }
     /* A known progress moves the field to its new place instead of running on its own. */
     .fui-generation-refine[data-progress] {
       transition: --fui-refine-band var(--fui-duration-slow) var(--fui-ease-out);
@@ -281,133 +322,6 @@
     .fui-generation-scan[data-progress] {
       transition: --fui-scan-band var(--fui-duration-slow) var(--fui-ease-out);
     }
-    .fui-generation-page[data-progress] {
-      transition: --fui-page-t var(--fui-duration-slow) var(--fui-ease-out);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .fui-generation-ripple {
-      --fui-generation-ripple: 36%;
-    }
-  }
-  @media (forced-colors: active) {
-    .fui-generation-field,
-    .fui-generation-ripple,
-    .fui-generation-refine,
-    .fui-generation-scan,
-    .fui-generation-page {
-      display: none;
-    }
-    .fui-generation-status {
-      border: 1px solid CanvasText;
-    }
-  }
-  .fui-generation-page > span:dir(rtl) {
-    background: repeating-linear-gradient(270deg, currentColor 0 4px, transparent 4px 6px);
-  }
-  /* What a finished picture offers over it, a video in the frame, and the prompt while it is made. A picture that is
-     also a button keeps the frame's size, and the keys over it show when the pointer is on it or the keyboard is in it. */
-  .fui-generation-open {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    padding: 0;
-    border: 0;
-    border-radius: inherit;
-    background: none;
-    color: inherit;
-    cursor: zoom-in;
-  }
-  .fui-generation-open:focus-visible {
-    outline-offset: -2px;
-  }
-  .fui-generation-video {
-    position: absolute;
-    inset: 0;
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    border-radius: inherit;
-    background: var(--fui-surface-inset);
-    object-fit: cover;
-  }
-  .fui-generation-actions {
-    position: absolute;
-    z-index: 3;
-    inset-block-start: var(--fui-space-2);
-    inset-inline-end: var(--fui-space-2);
-    display: flex;
-    gap: var(--fui-space-1);
-    opacity: 0;
-    transition: opacity var(--fui-duration) var(--fui-ease);
-  }
-  .fui-generation-frame:focus-within .fui-generation-actions {
-    opacity: 1;
-  }
-  .fui-generation-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    padding: 0;
-    border: 1px solid var(--fui-overlay-border);
-    border-radius: var(--fui-radius-sm);
-    background: var(--fui-overlay-surface);
-    color: var(--foreground);
-    cursor: pointer;
-  }
-  .fui-generation-prompt {
-    position: absolute;
-    z-index: 2;
-    inset-block-start: var(--fui-space-3);
-    inset-inline: var(--fui-space-3);
-    display: -webkit-box;
-    margin: 0;
-    overflow: hidden;
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    line-height: var(--fui-leading-sm);
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    text-align: start;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .fui-generation-frame:hover .fui-generation-actions {
-      opacity: 1;
-    }
-  }
-  @media (hover: none) {
-    /* No pointer to hover with: the keys are simply there. */
-    .fui-generation-actions {
-      opacity: 1;
-    }
-  }
-  @media (pointer: coarse) {
-    .fui-generation-action {
-      inline-size: 2.75rem;
-      block-size: 2.75rem;
-    }
-  }
-  @media (forced-colors: active) {
-    .fui-generation-action {
-      border-color: CanvasText;
-      background: Canvas;
-      color: CanvasText;
-      forced-color-adjust: none;
-    }
-    .fui-generation-actions {
-      opacity: 1;
-    }
-  }
-  @media print {
-    .fui-generation-actions,
-    .fui-generation-prompt {
-      display: none;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
   @keyframes fui-generation-ripple {
     from {
       --fui-generation-ripple: 0%;
@@ -446,13 +360,24 @@
       --fui-scan-band: 104%;
     }
   }
-  @keyframes fui-page-write {
-    from {
-      --fui-page-t: 0;
-    }
-    to {
-      --fui-page-t: 19;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fui-generation-ripple {
+      --fui-generation-ripple: 36%;
     }
   }
+  @media (forced-colors: active) {
+    .fui-generation-field,
+    .fui-generation-ripple,
+    .fui-generation-refine,
+    .fui-generation-scan {
+      display: none;
+    }
   }
+}
+/* How far a page being written has gone, in rows. */
+@property --fui-page-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 9;
 }

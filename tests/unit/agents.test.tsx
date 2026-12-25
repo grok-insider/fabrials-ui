@@ -169,22 +169,38 @@ test("the context meter is one meter that reads in full and turns at its thresho
   assert.match(renderToStaticMarkup(<ContextMeter limit={100} parts={[{ label: "a", value: 99 }]} />), /data-tone="danger"/);
 });
 
-test("a picture being made is a status while it works, an alert when it fails, and an image when done", () => {
-  const working = renderToStaticMarkup(<GenerationFrame alt="Harbour" progress={0.42} status="generating" />);
-  assert.doesNotMatch(working, /fui-generation-field|data-variant="dither"/);
-  const ripple = renderToStaticMarkup(<GenerationFrame alt="Harbour" effect="ripple" status="generating" />);
-  assert.match(ripple, /fui-generation-ripple/);
-  assert.match(working, /class="fui-generation-status" role="status"/);
-  assert.match(working, /Making the image/);
-  assert.match(working, /<span class="fui-sr-only">42%<\/span>/);
-  assert.match(working, /fui-working-light/);
-  const done = renderToStaticMarkup(<GenerationFrame alt="Harbour" src="/harbour.png" status="done" />);
+test("a picture being made says what it does and how far it got, a failure says why, and the finished one is the picture", () => {
+  const frame = (props: object) => renderToStaticMarkup(<GenerationFrame alt="Harbour" status="generating" {...props} />);
+  const known = frame({ progress: 0.42 });
+  // One bar with a name and a value. Nothing in a live region changes with the percentage.
+  assert.match(known, /aria-valuenow="42" aria-valuetext="42%" role="progressbar"/);
+  assert.match(known, /class="fui-progress-label">Making the image</);
+  assert.doesNotMatch(known, /role="status"|aria-live/);
+  assert.match(known, /fui-working-light/);
+  // Without a progress it counts its time, which is not read.
+  assert.match(frame({}), /<span class="fui-activity-label">Making the image<\/span><span aria-hidden="true" class="fui-activity-time"><\/span>/);
+  assert.doesNotMatch(frame({}), /progressbar/);
+  // What waits is not at work: no light, and no clock.
+  assert.match(frame({ status: "queued" }), /Waiting to start/);
+  assert.doesNotMatch(frame({ status: "queued" }), /fui-working-light|fui-activity-time/);
+  // The light goes out only where it was seen: a failure that is part of a page's past has none.
+  const failed = frame({ error: "Edit the prompt", status: "failed" });
+  assert.match(failed, /class="fui-generation-status" role="alert"><span class="fui-activity-icon">.*The image could not be made<\/span><div class="fui-generation-error">Edit the prompt</);
+  assert.doesNotMatch(failed, /fui-working-light/);
+  const done = frame({ src: "/harbour.png", status: "done" });
   // The server's markup never hides the image: only the client marks one still on its way.
-  assert.match(done, /<img alt="Harbour" class="fui-generation-image" decoding="async" src="\/harbour\.png"\/>/);
-  assert.match(done, /class="fui-sr-only" role="status">Image ready</);
-  assert.doesNotMatch(done, /fui-working-light/);
-  const failed = renderToStaticMarkup(<GenerationFrame alt="Harbour" error="Edit the prompt" status="failed" />);
-  assert.match(failed, /role="alert"/);
+  assert.match(done, /<img alt="Harbour" class="fui-generation-picture" decoding="async" src="\/harbour\.png"\/>/);
+  assert.doesNotMatch(done, /fui-working-light|fui-generation-status/);
+});
+
+test("the field of a picture can ripple, refine or scan, and a known progress places it", () => {
+  const frame = (props: object) => renderToStaticMarkup(<GenerationFrame alt="A harbour" status="generating" {...props} />);
+  assert.doesNotMatch(frame({}), /fui-generation-(field|ripple|refine|scan)/);
+  assert.match(frame({ effect: "ripple" }), /<span aria-hidden="true" class="fui-generation-ripple">/);
+  assert.match(frame({ effect: "refine" }), /<span aria-hidden="true" class="fui-generation-refine"><span data-layer="coarse"><\/span><span data-layer="fine"><\/span><span class="fui-generation-band"><\/span><\/span>/);
+  assert.match(frame({ effect: "scan", progress: 0.5 }), /<span aria-hidden="true" class="fui-generation-scan" data-progress="true" style="[^"]*--fui-scan-band:50%/);
+  for (const name of ["fui-generation-ripple", "fui-refine-pass", "fui-scan-band"]) assert.ok(movesOnlyWithMotion(name), name);
+  for (const drawn of ["ripple", "refine", "scan"]) assert.equal(declared(styles, `.fui-generation-${drawn}`, "(forced-colors: active)").display, "none", drawn);
 });
 
 test("an upload with a progress is a progressbar with a ring; a finished one fades its count", () => {
@@ -203,6 +219,21 @@ test("an upload with a progress is a progressbar with a ring; a finished one fad
   assert.match(renderToStaticMarkup(<Attachments items={[{ id: "a", name: "a.pdf", mediaType: "application/pdf" }]} size="sm" variant="grid" />), /data-size="sm"/);
 });
 
+test("a document is written row by row, and when it is done it is in the frame", () => {
+  const page = renderToStaticMarkup(<GenerationFrame alt="Release notes" kind="document" progress={0.5} status="generating" />);
+  assert.equal((page.match(/--length:/g) ?? []).length, 17);
+  assert.match(page, /class="fui-generation-page" data-progress="true" style="--fui-page-t:8.5"/);
+  assert.match(page, /Writing the document/);
+  const done = renderToStaticMarkup(
+    <GenerationFrame alt="Release notes" kind="document" status="done">
+      <p>Release notes</p>
+    </GenerationFrame>,
+  );
+  assert.match(done, /<div class="fui-generation-content"><p>Release notes<\/p><\/div>/);
+  assert.ok(movesOnlyWithMotion("fui-page-write"));
+  assert.equal(declared(styles, ".fui-generation-page", "(forced-colors: active)").display, "none");
+});
+
 test("the composer carries the working light while busy, unless told not to", () => {
   const busy = renderToStaticMarkup(<ChatComposer onSubmit={() => {}} status="streaming" />);
   assert.match(busy, /data-working="true"/);
@@ -212,15 +243,16 @@ test("the composer carries the working light while busy, unless told not to", ()
 });
 
 test("a gradient in this sheet draws a light or a mask, never a surface", () => {
-  // The marks' light and their grid, the fields of a picture, and the edge of the conversation, which lets the last lines fade
-  // into the dock without painting anything.
+  const drawings = [
+    /^\.fui-generation-(field|ripple|refine|band|scan)\b/,
+    /^\.fui-agent-mark[:[]/,
+    /^\.fui-generation-page\b/,
+    // The edge of the conversation, which lets the last lines fade into the dock without painting anything.
+    /^\.fui-conversation:has\(> \.fui-conversation-footer\[data-fade\]\) > \.fui-conversation-content$/,
+  ];
   const shaded = styleRules(styles).filter((rule) => rule.declarations.some(([, value]) => value.includes("gradient(")));
   assert.ok(shaded.length > 0, "the marks are drawn with gradients");
-  for (const selector of shaded.flatMap((rule) => rule.selectors))
-    assert.match(
-      selector,
-      /^\.fui-agent-mark[:[]|^\.fui-generation-(field|ripple|refine|band|scan|page)\b|^\.fui-conversation:has\(> \.fui-conversation-footer\[data-fade\]\) > \.fui-conversation-content$/,
-    );
+  for (const selector of shaded.flatMap((rule) => rule.selectors)) assert.ok(drawings.some((drawing) => drawing.test(selector)), selector);
   const forced = declared(styles, '.fui-agent-mark:is([data-variant="wave"], [data-variant="orbit"])', "(forced-colors: active)");
   assert.deepEqual([forced.background, forced["--fui-light-1"], forced["forced-color-adjust"]], ["color-mix(in srgb, CanvasText 24%, transparent)", "CanvasText", "none"]);
 });

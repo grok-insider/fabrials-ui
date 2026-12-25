@@ -335,15 +335,15 @@
       .fui-generation-ripple,
       .fui-generation-refine,
       .fui-generation-scan,
-      .fui-generation-page,
       .fui-attachment-ring,
+      .fui-generation-page,
       .fui-stream-caret
     ) {
     visibility: hidden !important;
   }
   [data-fui-loading]
     > .fui-loading-content
-    :is(.fui-context-meter-part, .fui-context-meter-swatch, .fui-task-list-bar > span, .fui-generation-progress > span):not(
+    :is(.fui-context-meter-part, .fui-context-meter-swatch, .fui-task-list-bar > span):not(
       :where([data-skeleton="keep"], [data-skeleton="keep"] *)
     ) {
     background-color: var(--fui-skeleton) !important;

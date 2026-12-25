@@ -394,22 +394,17 @@ test("a ramp is painted in cells sampled from its stops, not in a gradient", () 
 // ------------------------------------------------------------------ what a finished picture offers
 
 test("a finished picture offers keys over it, plays a video, and opens", () => {
-  const actions = renderToStaticMarkup(<GenerationFrame actions={["download", "copy"]} alt="A harbour" downloadName="harbour.png" src="/harbour.png" status="done" />);
-  const frame = actions.slice(actions.indexOf("<figure"));
-  assert.match(frame, /<img alt="A harbour" class="fui-generation-image" decoding="async" src="\/harbour.png"\/><div class="fui-generation-actions">/);
-  assert.match(frame, /<a aria-label="Download" class="fui-generation-action" download="harbour.png" href="\/harbour.png" rel="noopener">/);
+  const frame = renderToStaticMarkup(<GenerationFrame actions={["download", "copy"]} alt="A harbour" downloadName="harbour.png" src="/harbour.png" status="done" />);
+  assert.match(frame, /<img alt="A harbour" class="fui-generation-picture" decoding="async" src="\/harbour.png"\/><div class="dark fui-generation-actions" data-theme="dark">/);
+  assert.match(frame, /<a download="harbour.png" href="\/harbour.png" rel="noopener" role="link"[^>]*data-size="icon-sm" aria-label="Download"/);
   // No clipboard in a server render, and no copy key: it appears where the browser has one.
   assert.doesNotMatch(frame, /aria-label="Copy the picture"/);
   const video = renderToStaticMarkup(<GenerationFrame alt="A film" kind="video" poster="/p.png" src="/v.mp4" status="done" />);
-  assert.match(video, /<figure class="fui-generation" data-kind="video" data-status="done"/);
-  assert.match(video, /<video aria-label="A film" class="fui-generation-video" controls="" playsInline="" poster="\/p.png" preload="metadata" src="\/v.mp4">/);
-  assert.match(video, /role="status">Video ready</);
-  assert.match(
-    renderToStaticMarkup(<GenerationFrame alt="A film" kind="video" src="/v.mp4" status="generating" />),
-    /class="fui-generation-words">Making the video</,
-  );
+  assert.match(video, /<video aria-label="A film" class="fui-generation-picture" controls="" playsInline="" poster="\/p.png" preload="metadata" src="\/v.mp4">/);
+  assert.match(renderToStaticMarkup(<GenerationFrame alt="A film" kind="video" src="/v.mp4" status="generating" />), />Making the video</);
+  // Opening keeps the picture's own words in the name of the key.
   const open = renderToStaticMarkup(<GenerationFrame alt="A harbour" onOpen={() => undefined} src="/h.png" status="done" />);
-  assert.match(open, /<button aria-label="Open" class="fui-generation-open" type="button"><img alt="A harbour"/);
+  assert.match(open, /<button class="fui-generation-open" type="button"><span class="fui-sr-only">Open<\/span><img alt="A harbour"/);
   // The prompt shows while it works, cut to two lines and in its own direction.
   const prompt = renderToStaticMarkup(<GenerationFrame alt="A harbour" prompt="a harbour at dusk" progress={0.4} showPrompt status="generating" />);
   assert.match(prompt, /<p class="fui-generation-prompt" dir="auto">a harbour at dusk<\/p>/);
@@ -418,10 +413,11 @@ test("a finished picture offers keys over it, plays a video, and opens", () => {
   const plain = renderToStaticMarkup(<GenerationFrame alt="A harbour" status="generating" />);
   assert.doesNotMatch(plain, /fui-generation-actions|fui-generation-prompt|fui-generation-open/);
   const ai = aiStyles();
-  assert.equal(declared(ai, ".fui-generation-actions").opacity, "0");
-  assert.equal(declared(ai, ".fui-generation-frame:hover .fui-generation-actions", "@media (hover: hover) and (pointer: fine)").opacity, "1");
-  assert.equal(declared(ai, ".fui-generation-frame:focus-within .fui-generation-actions").opacity, "1");
-  assert.equal(declared(ai, ".fui-generation-actions", "@media (hover: none)").opacity, "1");
-  assert.equal(declared(ai, ".fui-generation-action", "@media (pointer: coarse)")["inline-size"], "2.75rem");
+  const keys = ".fui-generation-actions";
+  assert.equal(declared(ai, keys).opacity, "0");
+  assert.equal(declared(ai, keys).background, "var(--fui-media-scrim-strong)");
+  assert.equal(declared(ai, `.fui-generation-frame:hover > ${keys}`, "@media (hover: hover)").opacity, "1");
+  assert.equal(declared(ai, `.fui-generation-frame:focus-within > ${keys}`).opacity, "1");
+  assert.equal(declared(ai, keys, "@media (hover: none), (forced-colors: active)").opacity, "1");
   assert.equal(declared(ai, ".fui-generation-prompt")["-webkit-line-clamp"], "2");
 });

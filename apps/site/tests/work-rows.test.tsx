@@ -2,8 +2,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { Announcer } from "@fabrials/ui";
-import { AgentThinking, ReasoningDisclosure, SearchStepsDisclosure, TaskList, ToolCall } from "@fabrials/ai-ui";
+import { Announcer, LabelsProvider } from "@fabrials/ui";
+import { AgentThinking, GenerationFrame, ReasoningDisclosure, SearchStepsDisclosure, TaskList, ToolCall } from "@fabrials/ai-ui";
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => {
@@ -125,7 +125,7 @@ test("a row that a host holds open or closed goes where the host says", () => {
 
 const steps = [{ type: "search" as const, query: "move a table without downtime", sources: ["https://example.com/a"] }];
 
-test("a screen reader hears each label once, never the body that grows or the clock", async () => {
+test("a screen reader hears each label once, never the body that grows, the clock or a percentage", async () => {
   const words = ["The", "table", "is", "written", "to", "all", "day."];
   const answer = (at: number) => (
     <Announcer>
@@ -134,11 +134,12 @@ test("a screen reader hears each label once, never the body that grows or the cl
       </ReasoningDisclosure>
       {at >= 8 ? <SearchStepsDisclosure defaultOpen phase={at < 9 ? "searching" : at < 10 ? "reading" : "done"} sourceCount={2} steps={steps} /> : null}
       {at >= 11 ? <ToolCall duration={1_200} input="bun test" name="run_tests" output="18 passed" state={at < 12 ? "running" : "done"} /> : null}
+      {at >= 13 ? <GenerationFrame alt="A diagram" progress={(at - 13) / 4} src="/a.png" status={at < 17 ? "generating" : "done"} /> : null}
     </Announcer>
   );
   const { heard, stop } = listen();
   const { rerender } = render(answer(0));
-  for (let at = 1; at <= 12; at += 1) {
+  for (let at = 1; at <= 17; at += 1) {
     await wait(700);
     rerender(answer(at));
   }
@@ -152,6 +153,8 @@ test("a screen reader hears each label once, never the body that grows or the cl
     "Searched the web · 1 search · 2 sources",
     "Running run_tests",
     "Ran run_tests in 1.2s",
+    "Making the image",
+    "Image ready",
   ]);
 });
 
@@ -162,11 +165,50 @@ test("an answer that was over before it was shown says nothing", async () => {
       <Thought durationSeconds={4} />
       <SearchStepsDisclosure phase="done" steps={steps} />
       <ToolCall input="x" name="run" state="error" />
+      <GenerationFrame alt="A diagram" src="/a.png" status="done" />
     </Announcer>,
   );
   await wait(100);
   stop();
   expect(heard).toEqual([]);
+});
+
+test("a picture that fails is one alert with its reason, and its light goes out only if it was seen working", async () => {
+  const frame = (status: "generating" | "failed") => (
+    <Announcer>
+      <GenerationFrame alt="A harbour" error="The prompt asks for a real person's face." status={status} />
+    </Announcer>
+  );
+  const { heard, stop } = listen();
+  const { container, rerender } = render(frame("generating"));
+  await wait(50);
+  rerender(frame("failed"));
+  await wait(50);
+  stop();
+  expect(heard).toEqual(["Making the image", "The image could not be madeThe prompt asks for a real person's face."]);
+  expect(container.querySelector(".fui-working-light")!.getAttribute("data-state")).toBe("failed");
+  cleanup();
+  expect(render(frame("failed")).container.querySelector(".fui-working-light")).toBeNull();
+});
+
+test("a frame says it is ready in the words it is given", async () => {
+  const frame = (props: object, status: "generating" | "done") => (
+    <LabelsProvider labels={{ generation: { videoReady: "Vídeo listo", video: "Creando el vídeo" } }}>
+      <Announcer>
+        <GenerationFrame alt="" kind="video" src="/a.mp4" status={status} {...props} />
+      </Announcer>
+    </LabelsProvider>
+  );
+  for (const [props, ready] of [[{}, "Vídeo listo"], [{ doneLabel: "Lista" }, "Lista"]] as const) {
+    const { heard, stop } = listen();
+    const { rerender } = render(frame(props, "generating"));
+    await wait(50);
+    rerender(frame(props, "done"));
+    await wait(50);
+    stop();
+    expect(heard).toEqual(["Creando el vídeo", ready]);
+    cleanup();
+  }
 });
 
 /* -------------------------------------------------------------------------------------------------- a call that asks */
