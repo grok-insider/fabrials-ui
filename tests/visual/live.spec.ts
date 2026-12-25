@@ -56,6 +56,29 @@ for (const { hand, options, width, expected } of [
     });
   });
 
+test("the words of a row and those of its key stand on one baseline, and so does the clock of a take", async ({ page }) => {
+  await open(page, PIECES);
+  await takesAreRead(page);
+  // Text of one size has its baseline as far from its foot, and is drawn on whole pixels.
+  const feet = await page.locator(".fui-recorder-row, .fui-live-pill").evaluateAll((rows) =>
+    rows.flatMap((row) => {
+      const texts = [...row.querySelectorAll(".fui-recorder-words, .fui-player-clock, .fui-live-pill-line, .fui-recorder-end .fui-button, .fui-live-pill-action .fui-button")].filter((part) => part.textContent);
+      if (texts.length < 2 || row.getBoundingClientRect().height > 44) return [];
+      return [
+        texts.map((part) => {
+          const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+          walk.nextNode();
+          const range = document.createRange();
+          range.selectNodeContents(walk.currentNode);
+          return `${getComputedStyle(walk.currentNode.parentElement!).fontSize} at ${Math.round(range.getClientRects()[0]!.bottom - row.getBoundingClientRect().top)}`;
+        }),
+      ];
+    }),
+  );
+  expect(feet.length).toBeGreaterThan(12);
+  for (const row of feet) expect(new Set(row).size, row.join(", ")).toBe(1);
+});
+
 test("words that do not fit make the recorder taller, and nothing of it is cut: in German, in 280 px, at twice the text", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await open(page, PIECES);

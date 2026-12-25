@@ -79,7 +79,8 @@
     }
   }
   /* RecorderPanel: a row that keeps its height from the microphone to the take, and a line under it. Its start is as wide as a key,
-     so the microphone, the meter and Play stand on one centre and the words never begin anywhere else. */
+     so the microphone, the meter and Play stand on one centre and the words never begin anywhere else. They are the size of the
+     key's words, and share their baseline. */
   .fui-recorder {
     --fui-recorder-pad: 0.375rem;
     display: grid;
@@ -103,6 +104,8 @@
     padding: var(--fui-recorder-pad);
     border-radius: var(--fui-radius-md);
     background: var(--card);
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
   }
   .fui-recorder-start {
     display: grid;
@@ -119,17 +122,15 @@
   .fui-recorder-words {
     flex: 1 1 8rem;
     min-inline-size: 0;
-    font-size: var(--fui-text-sm);
     font-variant-numeric: tabular-nums;
     font-weight: var(--fui-weight-medium);
-    line-height: var(--fui-leading-sm);
     overflow-wrap: anywhere;
   }
   /* A block, so a limit that does not fit beside the words goes under them whole. */
   .fui-recorder-words > small {
     display: inline-block;
     color: var(--muted-foreground);
-    font-size: var(--fui-text-control);
+    font-size: inherit;
     font-weight: var(--fui-weight-regular);
     line-height: 1;
   }
@@ -166,11 +167,11 @@
   }
   .fui-recorder-take .fui-player-clock {
     color: var(--muted-foreground);
-    font-size: var(--fui-text-control);
+    font-size: inherit;
   }
   .fui-recorder-take .fui-player-problem-inline {
     color: inherit;
-    font-size: var(--fui-text-sm);
+    font-size: inherit;
   }
   .fui-recorder-take .fui-slider-track {
     block-size: 3px;
@@ -339,7 +340,8 @@
   .fui-live-pill > .fui-working-light::before {
     animation-timing-function: linear(0, 0.125 20.5%, 0.375 29.5%, 0.625 70.5%, 0.875 79.5%, 1);
   }
-  /* A key at the end is round because it sits in the round end of the plate. It is 32 px under a finger too, where only its target grows. */
+  /* A key at the end is round because it sits in the round end of the plate, and its words are the size of the pill's, on their
+     baseline. It is 32 px under a finger too, where only its target grows. */
   .fui-live-pill-action {
     display: inline-flex;
     flex: none;
@@ -349,6 +351,7 @@
     min-inline-size: 2rem;
     min-block-size: 2rem;
     border-radius: var(--fui-radius-full);
+    font-size: inherit;
   }
   @media (pointer: coarse) {
     .fui-live-pill-action > .fui-button::after {
