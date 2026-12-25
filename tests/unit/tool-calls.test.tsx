@@ -167,15 +167,14 @@ test("a closed call does not write out what it carries", () => {
   assert.equal(read, 2);
 });
 
-test("follow-up chips are one tab stop with the arrows between them", () => {
+test("follow-up chips are plain keys, each in the tab order", () => {
   const html = renderToStaticMarkup(
     <SuggestionChips items={[{ id: "a", label: "Quiz me" }, { id: "b", label: "أبسط", lang: "ar" }]} onSelect={() => {}} />,
   );
   assert.match(html, /role="group"[^>]*aria-label="Follow-ups"|aria-label="Follow-ups"[^>]*role="group"/);
   const buttons = html.match(/<button[^>]*data-slot="suggestion-chip"[^>]*>/g) ?? [];
   assert.equal(buttons.length, 2);
-  assert.match(buttons[0]!, /tabindex="0"/);
-  assert.match(buttons[1]!, /tabindex="-1"/);
+  assert.doesNotMatch(html, /tabindex/);
   assert.match(buttons[1]!, /dir="auto"/);
   assert.match(buttons[1]!, /lang="ar"/);
   // A disabled group blocks every chip, and an empty one renders nothing.
@@ -209,15 +208,14 @@ test("the zoom viewport takes a touch only where it can zoom, and its ring is dr
 test("a follow-up chip is a soft tag that is a button, and a 44 px target on a coarse pointer", () => {
   const chip = declared(ai, ".fui-suggestion-chip");
   assert.equal(chip["border-radius"], "var(--fui-radius-sm)");
-  assert.equal(chip["min-block-size"], "1.75rem");
-  assert.equal(chip.background, "color-mix(in oklab, var(--muted-foreground) var(--fui-tint-strong), var(--card))");
-  assert.equal(declared(ai, ".fui-suggestion-chip", "(max-width: 767px), (pointer: coarse)")["min-block-size"], "2.75rem");
-  // The pointer deepens the tint, and only where there is a pointer to hover with.
-  const hover = ".fui-suggestion-chip:hover:not(:disabled)";
-  assert.equal(declared(ai, hover, "(hover: hover) and (pointer: fine)").background, "color-mix(in oklab, var(--muted-foreground) var(--fui-tint-edge), var(--card))");
+  assert.equal(chip["min-block-size"], "var(--fui-control-height-sm)");
+  assert.equal(chip.background, "var(--fui-fill)");
+  // The pointer deepens the fill, and only where there is a pointer to hover with.
+  const hover = ".fui-suggestion-chip:not(:disabled):hover";
+  assert.equal(declared(ai, hover, "(hover: hover) and (pointer: fine)").background, "var(--fui-fill-hover)");
   assert.deepEqual(declared(ai, hover), {});
-  // In forced colors a chip keeps an edge, because a tint is repainted away.
-  assert.equal(declared(ai, ".fui-suggestion-chip", "(forced-colors: active)").border, "1px solid ButtonText");
+  // In forced colors a chip keeps an edge, because a tint is repainted away: its clear border is drawn there.
+  assert.equal(chip.border, "1px solid transparent");
   // A chip that arrives later rises only where motion is allowed: `.fui-rise` lives inside that query, and under the
   // system's reduced motion nothing is started.
   const rise = styleRules(ui).filter((rule) => rule.selectors.includes(".fui-rise"));

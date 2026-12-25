@@ -1,6 +1,5 @@
-// Origin: Fabrials, 0.12 (from Radiant's lib/markdown/{callouts,bidi,normalize-math} and its segments). No directive and
-// no import at all: a host wires these into a remark or a string pipeline, in the browser or in a Node renderer, without
-// pulling the design system in. `@fabrials/ai-ui/markdown`.
+// No directive and no import at all: a host wires these into a remark or a string pipeline, in the browser or in a Node renderer,
+// without pulling the design system in. `@fabrials/ai-ui/markdown`.
 
 /* ---------------------------------------------------------------------------------------------- callouts */
 
@@ -19,10 +18,7 @@ export const CALLOUT_KINDS = [
 
 export type CalloutKind = (typeof CALLOUT_KINDS)[number];
 
-/**
- * Other names for the same kinds, so a document written elsewhere still reads. Radiant writes `[!KEY-IDEA]` and
- * `[!COMMON-MISTAKE]`; GitHub's "info" and "hint" are common too.
- */
+/** Other names for the same kinds, so that a document written elsewhere still reads. */
 const ALIASES: Record<string, CalloutKind> = {
   info: "note",
   hint: "tip",

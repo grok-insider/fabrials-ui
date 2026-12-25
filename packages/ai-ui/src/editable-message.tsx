@@ -1,16 +1,20 @@
 "use client";
-// Origin: Fabrials, 0.12 (from Radiant's components/chat/chat-thread.tsx, where a sent message is edited in place).
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from "react";
-import { Button, Textarea, useLabels } from "@fabrials/ui";
-import { MessageAction, type MessageActionProps } from "./chat-message";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { Button, useLabels } from "@fabrials/ui";
+import { MESSAGE_ACTIONS_LABELS, MessageAction, MessageFailure, type MessageActionProps } from "./chat-message";
 import { PencilIcon } from "./chat-icons";
+import { MessageField } from "./composer";
 import { classes } from "./shared";
 
 export type EditableMessageLabels = {
-  /** Why the send key is unavailable while the field holds nothing. */
+  /** The field's name. */
+  label: string;
+  submit: string;
+  cancel: string;
+  /** Why the send key is off while the field holds nothing. */
   empty: string;
-  /** Why it is unavailable while the field holds what was already sent. */
+  /** Why it is off while the field holds what was already sent. */
   unchanged: string;
   /** Said while the host is sending. */
   pending: string;
@@ -19,6 +23,9 @@ export type EditableMessageLabels = {
 };
 
 const LABELS: EditableMessageLabels = {
+  label: "Edit message",
+  submit: "Save and send",
+  cancel: "Cancel",
   empty: "Type a message to send.",
   unchanged: "Change the message to send it.",
   pending: "Sending your message.",
@@ -32,7 +39,7 @@ function reasonOf(error: unknown, fallback: string): string {
 }
 
 export type EditableMessageProps = Omit<ComponentProps<"form">, "children" | "onSubmit" | "onError" | "onReset"> & {
-  /** The message as it was sent: the draft starts from it and sending it back unchanged is not a change. */
+  /** The message as it was sent: the draft starts from it, and sending it back unchanged is not a change. */
   value: string;
   /**
    * Sends `next`. It may return a promise: the key waits then, and a rejection keeps the draft and says why. The host
@@ -40,38 +47,39 @@ export type EditableMessageProps = Omit<ComponentProps<"form">, "children" | "on
    */
   onSubmit: (next: string) => void | Promise<void>;
   onCancel: () => void;
-  /** The field's name. Default "Edit message". */
+  /** The field's name. */
   label?: string;
-  /** A line under the field, in the host's words. There is no default: what sending costs is the host's to say. */
+  /** Under the field, in the host's words: what sending again costs. There is no default. */
   hint?: ReactNode;
   submitLabel?: string;
   cancelLabel?: string;
   /** The host is sending: the key is busy and the field holds still. */
   pending?: boolean;
+  /** The most characters the field takes. */
   maxLength?: number;
   /** A failure the host already knows about, shown where a refused send is. */
   error?: ReactNode;
   /** Where focus goes when the editor closes after a cancel or a send. */
   returnFocusRef?: RefObject<HTMLElement | null>;
-  /** Take focus with the caret at the end when it appears. A host that keeps several editors open turns it off. */
+  /** Takes the focus with the caret at the end when it appears. A host that keeps several editors open turns it off. */
   autoFocus?: boolean;
+  /** The words of this one, over the provider's (scope `editableMessage`). `label`, `submitLabel` and `cancelLabel` win over both. */
   labels?: Partial<EditableMessageLabels>;
 };
 
 /**
- * A sent message edited where it stands: the same bubble, a field that grows with the words instead of reflowing the
- * thread. Escape cancels and Ctrl or Cmd with Enter sends; Enter is a new line, and a key pressed while an input method is
- * composing never sends. An empty draft, or the message as it was, cannot be sent, and the hint says so in words rather
- * than leaving a key greyed out without a reason.
+ * A sent message edited where it stands, in a field that grows with the words. Escape cancels and Ctrl or Cmd with Enter sends; Enter
+ * is a new line, and a key pressed while an input method is composing does neither. An empty draft, or the message as it was, cannot be
+ * sent, and the line under the field says so.
  */
 export function EditableMessage({
   value,
   onSubmit,
   onCancel,
-  label = "Edit message",
+  label,
   hint,
-  submitLabel = "Save and send",
-  cancelLabel = "Cancel",
+  submitLabel,
+  cancelLabel,
   pending = false,
   maxLength,
   error,
@@ -83,58 +91,46 @@ export function EditableMessage({
 }: EditableMessageProps) {
   const text = useLabels("editableMessage", LABELS, labels);
   const field = useRef<HTMLTextAreaElement | null>(null);
-  const restore = useRef(false);
-  const done = useRef(false);
+  const closed = useRef<"sent" | "cancelled" | null>(null);
   const [draft, setDraft] = useState(value);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const id = useId();
   const working = pending || sending;
-
   const next = draft.trim();
-  const empty = next.length === 0;
-  const unchanged = !empty && next === value.trim();
-  const ready = !empty && !unchanged && !working;
+  const why = working ? text.pending : !next ? text.empty : next === value.trim() ? text.unchanged : null;
 
   useLayoutEffect(() => {
-    if (!autoFocus) return;
     const node = field.current;
-    if (!node) return;
+    if (!autoFocus || !node) return;
     node.focus();
     node.setSelectionRange(node.value.length, node.value.length);
   }, [autoFocus]);
 
-  // The editor closes after a cancel or a send: the key that opened it takes the focus back, once its own ref is attached.
+  // The key that opened the editor takes the focus back, once its own ref is attached.
   const target = useRef(returnFocusRef);
   target.current = returnFocusRef;
   useEffect(
     () => () => {
-      if (restore.current) target.current?.current?.focus();
+      if (closed.current) target.current?.current?.focus();
     },
     [],
   );
 
   // A host that keeps the editor open after a send hands it the new message: the next draft is a new send.
   useEffect(() => {
-    done.current = false;
+    closed.current = null;
   }, [value]);
 
   const send = async () => {
-    if (!ready || done.current) return;
+    if (why || closed.current === "sent") return;
+    closed.current = "sent";
     setFailure(null);
-    const result = onSubmit(next);
-    if (!result || typeof result.then !== "function") {
-      done.current = true;
-      restore.current = true;
-      return;
-    }
     setSending(true);
     try {
-      await result;
-      done.current = true;
-      restore.current = true;
+      await onSubmit(next);
     } catch (reason) {
-      restore.current = false;
+      closed.current = null;
       setFailure(reasonOf(reason, text.failed));
     } finally {
       setSending(false);
@@ -142,13 +138,24 @@ export function EditableMessage({
   };
 
   const cancel = () => {
-    restore.current = true;
+    closed.current = "cancelled";
     onCancel();
   };
 
-  const why = working ? text.pending : empty ? text.empty : unchanged ? text.unchanged : null;
-  const said = [hint, why].filter((part) => part !== undefined && part !== null && part !== "").map(String).join(" ");
+  const onKeyDown = (event: KeyboardEvent) => {
+    // Safari sends the key that ends a composition once it is over, as key 229.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      cancel();
+    } else if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      void send();
+    }
+  };
 
+  const failed = failure ?? error;
   return (
     <form
       {...props}
@@ -160,64 +167,49 @@ export function EditableMessage({
         void send();
       }}
     >
-      <Textarea
-        aria-describedby={said ? id : undefined}
-        aria-label={label}
-        autoResize
-        className="fui-editable-message-field"
+      <MessageField
+        aria-describedby={hint || why ? id : undefined}
+        aria-label={label ?? text.label}
         dir="auto"
         maxLength={maxLength}
-        maxRows={10}
-        minRows={2}
-        onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing) return;
-          if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            cancel();
-            return;
-          }
-          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-            event.preventDefault();
-            void send();
-          }
-        }}
         onChange={(event) => setDraft(event.currentTarget.value)}
+        onKeyDown={onKeyDown}
         readOnly={working}
         ref={field}
         value={draft}
       />
-      {failure ?? error ? (
-        <p className="fui-editable-message-error" role="alert">
-          {failure ?? error}
-        </p>
-      ) : null}
+      {failed ? <MessageFailure>{failed}</MessageFailure> : null}
       <div className="fui-editable-message-bar">
-        {said ? (
+        {hint || why ? (
           <p className="fui-editable-message-hint" id={id}>
-            {said}
+            {hint}
+            {hint && why ? " " : null}
+            {why}
           </p>
         ) : null}
-        <Button onClick={cancel} size="sm" type="button" variant="ghost">
-          {cancelLabel}
-        </Button>
-        <Button aria-disabled={ready ? undefined : true} loading={working} size="sm" type="submit">
-          {submitLabel}
-        </Button>
+        <div className="fui-editable-message-keys">
+          <Button onClick={cancel} size="sm" type="button" variant="ghost">
+            {cancelLabel ?? text.cancel}
+          </Button>
+          <Button disabled={why !== null} focusableWhenDisabled loading={working} size="sm" type="submit">
+            {submitLabel ?? text.submit}
+          </Button>
+        </div>
       </div>
     </form>
   );
 }
 
 export type EditMessageActionProps = Omit<MessageActionProps, "label" | "children"> & {
-  /** Default "Edit". */
+  /** The key's name. Default: `edit` of the scope `messageActions`. */
   label?: string;
 };
 
 /** The key of a message's action row that opens the editor in place. */
-export function EditMessageAction({ label = "Edit", ...props }: EditMessageActionProps) {
+export function EditMessageAction({ label, ...props }: EditMessageActionProps) {
+  const labels = useLabels("messageActions", MESSAGE_ACTIONS_LABELS);
   return (
-    <MessageAction {...props} label={label}>
+    <MessageAction {...props} label={label ?? labels.edit}>
       <PencilIcon />
     </MessageAction>
   );

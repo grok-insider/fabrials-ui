@@ -1,28 +1,16 @@
-// The pieces of an answer in 0.12, in a real browser: the callouts of a markdown answer, a sent message edited in place, and
-// a stamp in the reader's own zone. The clock is fixed so the stamps read the same on every run, and the pictures are the six
-// references of the bench.
+// The pieces of an answer in a real browser: its callouts and its sources, a sent message edited in place, and a stamp in the
+// reader's own zone. The clock is fixed so the stamps read the same on every run, and the pictures are the six references of the
+// bench.
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const BENCH = "/iframe.html?id=tests-answer-0-12--pieces&viewMode=story";
 const HYDRATION = "/iframe.html?id=tests-answer-0-12--stamp-hydration&viewMode=story";
 // The bench draws its stamps from this instant: 03:31 UTC is 04:31 in Madrid, and three days back is another day.
-const NOW = new Date("2026-11-10T03:31:00Z");
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
+const NOW = "2026-11-10T03:31:00Z";
 
 async function open(page: Page, theme = "light", story = BENCH) {
-  await page.clock.setFixedTime(NOW);
+  await page.clock.setFixedTime(new Date(NOW));
   await page.goto(`${story}&globals=theme:${theme}`);
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
@@ -46,19 +34,7 @@ async function palette(page: Page) {
   });
 }
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`answer 0.12 ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`answer-012-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("answer-012", "tests-answer-0-12--pieces", { now: NOW });
 
 // --- callouts ---------------------------------------------------------------------------------------------------------
 
@@ -73,15 +49,22 @@ test("each callout is a note named by its title, and a kind of its own", async (
     await expect(callout).toHaveAccessibleName(name);
     await expect(callout.locator(".fui-callout-title")).toHaveText(name);
   }
-  // The kinds this package uses in the house tones: a warning is warning, a caution is danger.
   await expect(kinds.nth(3)).toHaveAttribute("data-kind", "warning");
   await expect(kinds.nth(4)).toHaveAttribute("data-kind", "caution");
-  // A callout has no coloured side bar: the four edges thin and alike.
-  const edges = await kinds.first().evaluate((node) => {
-    const style = getComputedStyle(node);
-    return [style.borderTopWidth, style.borderBottomWidth, style.borderInlineStartWidth, style.borderInlineEndWidth];
-  });
-  expect(edges).toEqual(["1px", "1px", "1px", "1px"]);
+  // One plate and one ink for the words: only the mark tells a warning from a note by its colour, and there is no edge.
+  const look = (index: number) =>
+    kinds.nth(index).evaluate((node) => {
+      const { backgroundColor, borderInlineStartWidth, boxShadow } = getComputedStyle(node);
+      const ink = (part: string) => getComputedStyle(node.querySelector(part)!).color;
+      return { plate: { backgroundColor, borderInlineStartWidth, boxShadow, title: ink(".fui-callout-title"), words: ink("p:not([class])") }, mark: ink(".fui-callout-icon svg") };
+    });
+  const [note, warning, caution, example] = [await look(0), await look(3), await look(4), await look(5)];
+  expect(warning.plate).toEqual(note.plate);
+  expect(caution.plate).toEqual(note.plate);
+  expect(note.plate).toMatchObject({ borderInlineStartWidth: "0px", boxShadow: "none" });
+  expect(note.plate.title).toBe(note.plate.words);
+  expect(new Set([note.mark, warning.mark, caution.mark]).size).toBe(3);
+  expect(example.mark).toBe(note.mark);
 });
 
 test("a title of your own names it, and the words inside keep the answer's own type", async ({ page }) => {
@@ -98,25 +81,24 @@ test("a title of your own names it, and the words inside keep the answer's own t
   expect(indent).toBeGreaterThan(16);
 });
 
-test("an Arabic callout mirrors: its mark sits on the right of the title, beside the words", async ({ page }) => {
+test("an Arabic callout mirrors: its mark sits on the right, beside a title of its own or the untranslated word of its kind", async ({ page }) => {
   await open(page);
-  const arabic = block(page, "Right to left").locator('.fui-callout[data-kind="tip"]');
-  await expect(arabic).toHaveAccessibleName("ابدأ من الوحدات");
-  const placement = await arabic.evaluate((node) => {
-    const icon = node.querySelector(".fui-callout-icon")!.getBoundingClientRect();
-    const title = node.querySelector(".fui-callout-title")!.lastChild as Text;
-    const range = document.createRange();
-    range.setStart(title, 0);
-    range.setEnd(title, title.length);
-    const words = range.getBoundingClientRect();
-    return { iconLeft: icon.left, iconRight: icon.right, wordsLeft: words.left, wordsRight: words.right };
-  });
-  // The mark is the first thing in the row, and in a right-to-left row that is the right-hand side.
-  expect(placement.iconLeft).toBeGreaterThan(placement.wordsRight);
-  expect(placement.iconRight).toBeGreaterThan(placement.wordsRight);
+  for (const [kind, name] of [
+    ["tip", "ابدأ من الوحدات"],
+    ["warning", "Warning"],
+  ] as const) {
+    const callout = block(page, "Right to left").locator(`.fui-callout[data-kind="${kind}"]`);
+    await expect(callout).toHaveAccessibleName(name);
+    const placement = await callout.evaluate((node) => {
+      const icon = node.querySelector(".fui-callout-icon")!.getBoundingClientRect();
+      const words = node.querySelector(".fui-callout-title > :last-child")!.getBoundingClientRect();
+      return { air: icon.left - words.right, edge: node.getBoundingClientRect().right - icon.right };
+    });
+    expect(placement, kind).toEqual({ air: 8, edge: 16 });
+  }
 });
 
-test("forced colors keep the edge of a callout and the ink of its mark", async ({ page }) => {
+test("forced colors give a callout an edge, and its mark the ink of the words", async ({ page }) => {
   await open(page);
   const system = await palette(page);
   await page.emulateMedia({ forcedColors: "active" });
@@ -124,12 +106,9 @@ test("forced colors keep the edge of a callout and the ink of its mark", async (
   const look = await warning.evaluate((node) => {
     const style = getComputedStyle(node);
     const icon = getComputedStyle(node.querySelector(".fui-callout-icon svg")!);
-    return { background: style.backgroundColor, edge: style.borderTopColor, width: style.borderTopWidth, icon: icon.color };
+    return { edge: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`, icon: icon.color };
   });
-  expect(look.background).toBe(system.Canvas);
-  expect(look.edge).toBe(system.CanvasText);
-  expect(look.width).toBe("1px");
-  expect(look.icon).toBe(system.CanvasText);
+  expect(look).toEqual({ edge: `solid 1px ${system.CanvasText}`, icon: system.CanvasText });
 });
 
 // --- the editor -------------------------------------------------------------------------------------------------------
@@ -142,6 +121,16 @@ async function openEditor(page: Page) {
   await expect(field).toBeFocused();
   return { live, field };
 }
+
+test("in a list of sources a long title gives way before an address, and a short one leaves it whole", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/iframe.html?id=tests-ai-chat--citations-and-sources&viewMode=story");
+  await expect(page.locator(".fui-source-card").first()).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => document.fonts.ready);
+  const cut = (part: string) => page.locator(part).evaluateAll((all) => all.map((node) => node.scrollWidth > node.clientWidth));
+  expect(await cut(".fui-source-meta")).toEqual([false, false, false, false, false]);
+  expect(await cut(".fui-source-title")).toEqual([false, false, false, true, false]);
+});
 
 test("the editor takes focus with the caret at the end of the message", async ({ page }) => {
   await open(page);
@@ -219,9 +208,14 @@ test("an unchanged or empty draft cannot be sent, and the hint says why in words
   await expect(send).toHaveAttribute("aria-disabled", "true");
   await field.fill("Send the invoice to Ana before noon.");
   await expect(hint).toHaveText("Sending this replaces what came after it.");
-  await expect(send).not.toHaveAttribute("aria-disabled", /.*/);
-  // And the key that cannot be pressed is still reachable from the keyboard.
+  await expect(send).toBeEnabled();
+  // The key keeps the focus when it cannot be pressed any more.
   await send.focus();
+  await field.evaluate((node: HTMLTextAreaElement) => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(node, "");
+    node.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(send).toHaveAttribute("aria-disabled", "true");
   await expect(send).toBeFocused();
   // Pressed anyway, it sends nothing and leaves the editor where it is.
   const live = page.getByTestId("edit-live");
@@ -259,23 +253,38 @@ test("a host's own failure is shown the same way, and pending locks the field", 
   await expect(pending.locator(".fui-editable-message-hint")).toHaveText("Sending your message.");
 });
 
-test("the editor wears the bubble it replaces and is as wide, so the thread does not reflow", async ({ page }) => {
+test("the editor stands where the bubble stood: at the reader's edge, with its first line at the same height", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
-  const editing = block(page, "Editing a message");
-  const bubble = await editing.locator('.fui-chat-message[data-role="user"] > .fui-chat-message-body').first().evaluate((node) => getComputedStyle(node).borderRadius);
-  const form = await page.getByTestId("edit-hint").locator("form").evaluate((node) => {
-    const style = getComputedStyle(node);
-    const box = node.getBoundingClientRect();
-    let end = box.right;
-    for (let parent = node.parentElement; parent; parent = parent.parentElement) end = Math.max(end, parent.getBoundingClientRect().right);
-    return { radius: style.borderRadius, background: style.backgroundColor, right: box.right, end, marginStart: Number.parseFloat(style.marginInlineStart) };
-  });
-  expect(form.radius).toBe(bubble);
-  // The same muted fill as the reader's own message.
-  const fill = await editing.locator('.fui-chat-message[data-role="user"] > .fui-chat-message-body').first().evaluate((node) => getComputedStyle(node).backgroundColor);
-  expect(form.background).toBe(fill);
-  // It sits at the reader's side of the thread, where the message it replaces sits.
-  expect(form.marginStart).toBeGreaterThan(0);
+  const read = (selector: string) =>
+    page.locator(selector).first().evaluate((node) => {
+      const words = node.querySelector("textarea") ?? node;
+      const box = node.getBoundingClientRect();
+      const inset = (side: "Top" | "Left") => Number.parseFloat(getComputedStyle(node)[`border${side}Width`]) + Number.parseFloat(getComputedStyle(words)[`padding${side}`]);
+      return { right: box.right, width: box.width, top: inset("Top"), left: inset("Left"), line: Math.round(Number.parseFloat(getComputedStyle(words).lineHeight)) };
+    });
+  const bubble = await read('.fui-chat-message[data-role="user"] > .fui-chat-message-body');
+  const editor = await read(".fui-editable-message");
+  expect(editor).toEqual({ ...bubble, width: 576 });
+  // What is under the words starts where they do.
+  const words = (await page.locator(".fui-editable-message").first().boundingBox())!.x + editor.left;
+  const hint = page.locator(".fui-editable-message-hint").first();
+  expect(await hint.evaluate((node) => node.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(node).paddingLeft))).toBeCloseTo(words, 1);
+  const failure = page.getByTestId("edit-error").getByRole("alert").locator("svg");
+  expect((await failure.boundingBox())!.x).toBeCloseTo(words, 1);
+});
+
+test("on a phone the two keys of the editor go under the hint together", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const editor = page.getByTestId("edit-hint");
+  const box = async (name: string) => (await editor.getByRole("button", { name }).boundingBox())!;
+  const [cancel, send] = [await box("Cancel"), await box("Save and send")];
+  const hint = (await editor.locator(".fui-editable-message-hint").boundingBox())!;
+  expect(cancel.y).toBe(send.y);
+  expect(cancel.height).toBe(44);
+  expect(cancel.y).toBeGreaterThanOrEqual(hint.y + hint.height);
+  expect(send.x).toBeCloseTo(cancel.x + cancel.width + 4, 1);
 });
 
 // --- the stamp --------------------------------------------------------------------------------------------------------

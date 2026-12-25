@@ -43,14 +43,15 @@ const FRAMES: Frame<Turn>[] = [
   { at: 1650, state: { files: [photo(1, "ready"), sheet(0.68), notes(0.52)], status: "ready", value: "Compare these with last quarter" } },
   { at: 2150, state: { files: [photo(1, "ready"), sheet(1, "ready"), notes(0.9)], status: "ready", value: "Compare these with last quarter" } },
   { at: 2500, state: { files: [photo(1, "ready"), sheet(1, "ready"), notes(1, "ready")], status: "ready", value: "Compare these with last quarter" } },
-  { at: 3400, state: { files: [], status: "streaming", value: "" } },
+  { at: 3400, state: { files: [], status: "submitting", value: "" } },
+  { at: 5000, state: { files: [], status: "streaming", value: "" } },
   { at: 7600, state: { files: [], status: "ready", value: "" } },
 ];
 
 function LiveComposer() {
   const { state, replay, done } = useScript(FRAMES);
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-3)", width: "min(100%, 36rem)" }}>
+    <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
       <ChatComposer
         attachments={state.files.length ? <Attachments items={state.files} onRemove={() => {}} size="sm" variant="grid" /> : null}
         onStop={() => {}}
@@ -154,17 +155,16 @@ export function AskAboutInvoices({
   examples: [
     {
       id: "working",
-      title: "The working light",
+      title: "On its way, and answered",
       description:
-        "While `status` is `submitting` or `streaming`, the working light turns along the composer's edge and the send key becomes Stop when you pass `onStop`. `working={false}` keeps the edge still; `queueWhileBusy` keeps Send for a follow-up.",
-      code: `<ChatComposer
-  status={isStreaming ? "streaming" : "ready"}
-  onStop={stop}
-  onSubmit={send}
-/>`,
+        "While `status` is `submitting` the message is on its way, and the working light turns along the composer's edge. While it is `streaming` the answer says that it works, and here the send key is Stop, when you pass `onStop`. With `queueWhileBusy` Send stays beside it for a follow-up.",
+      code: `<ChatComposer status="submitting" onStop={stop} onSubmit={send} />
+
+<ChatComposer status="streaming" queueWhileBusy onStop={stop} onSubmit={send} />`,
       render: () => (
-        <div style={{ width: "min(100%, 34rem)" }}>
-          <ChatComposer onStop={() => {}} onSubmit={() => {}} placeholder="Ask a follow-up" status="streaming" />
+        <div style={{ display: "grid", gap: "var(--fui-space-4)", width: "min(100%, 34rem)" }}>
+          <ChatComposer label="Sending" onStop={() => {}} onSubmit={() => {}} placeholder="Ask a follow-up" status="submitting" />
+          <ChatComposer label="Answering" onStop={() => {}} onSubmit={() => {}} placeholder="Ask a follow-up" queueWhileBusy status="streaming" />
         </div>
       ),
       align: "start",
@@ -173,7 +173,7 @@ export function AskAboutInvoices({
       id: "uploads",
       title: "Files that count up",
       description:
-        "Give each attachment a `progress` from 0 to 1 while its `status` is `uploading`: the tile draws a ring that closes as the file goes up and counts the percentage, which is a progressbar to assistive technology. At 100 % the count fades out. `size=\"sm\"` makes the 56 px tiles a composer wants.",
+        "Give each attachment a `progress` from 0 to 1 while its `status` is `uploading`: a ring closes along the edge of its tile and the percentage counts, a progressbar to assistive technology. Without one a spinner says that it goes up. `size=\"sm\"` makes the 56 px tiles a composer wants.",
       code: `<ChatComposer
   attachments={
     <Attachments
@@ -275,21 +275,27 @@ export function Files({ onRemove }: { onRemove: (id: string) => void }) {
       id: "grid",
       title: "Tiles",
       description:
-        "`variant=\"grid\"` shows each file as a tile: the picture itself, or the kind of file. A tile that is uploading with a `progress` draws its ring and counts; without one it shows the busy mark. On a fine pointer the remove key appears on hover and on keyboard focus; on a touch screen it stays in view, so an upload can be cancelled.",
+        "`variant=\"grid\"` shows each file as a tile: the picture itself, or the kind of file. A tile that goes up with a `progress` draws its ring and counts. One that fails is a chip among them, with room for its reason. The remove key comes with a pointer or the focus, and on a touch screen it stays in view.",
       code: `<Attachments variant="grid" items={files} onRemove={remove} />`,
-      render: () => <Attachments items={[photo(1, "ready"), sheet(0.36), notes(1, "ready")]} onRemove={() => {}} variant="grid" />,
+      render: () => (
+        <Attachments
+          items={[photo(1, "ready"), sheet(0.36), notes(1, "ready"), { ...notes(0, "error"), id: "scan", name: "scan-0042.tiff", mediaType: "image/tiff", error: "Larger than 20 MB" }]}
+          onRemove={() => {}}
+          variant="grid"
+        />
+      ),
     },
     {
       id: "inline",
       title: "Chips",
-      description: "`variant=\"inline\"` (the default) is a row of chips with the name and the size, for a message or a narrow composer. An upload says its percentage in the chip.",
+      description: "`variant=\"inline\"` (the default) is a row of chips with the name, the kind and the size, for a message or a narrow composer. An upload says in words how far it is.",
       code: `<Attachments items={files} onRemove={remove} />`,
       render: () => <Attachments items={[photo(1, "ready"), sheet(0.36)]} onRemove={() => {}} />,
     },
     {
       id: "list",
       title: "A list",
-      description: "`variant=\"list\"` gives each file a row with room for its details, such as a review before sending. An error says what went wrong in the row and is announced.",
+      description: "`variant=\"list\"` gives each file a row, for a review before sending. What went wrong is said in the row, and read out.",
       code: `<Attachments variant="list" items={files} onRemove={remove} />`,
       render: () => (
         <div style={{ width: "min(100%, 26rem)" }}>

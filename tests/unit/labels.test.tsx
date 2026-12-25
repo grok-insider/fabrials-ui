@@ -72,9 +72,13 @@ import {
   ContextMeter,
   Conversation,
   ConversationContent,
+  ConversationEmpty,
   ConversationScrollButton,
+  CopyMessageAction,
+  EditMessageAction,
   EditableMessage,
   GenerationFrame,
+  MessageActions,
   ReadAloudAction,
   ReasoningDisclosure,
   SearchStepList,
@@ -952,8 +956,8 @@ test("Attachments: uploads, failures, the remove key and the list's name are tra
     translates({
       scope: "attachments",
       labels: ATTACHMENTS_ES,
-      english: ["Attachments", "Uploading 36%", "Uploading…", "Uploading clip.mov", "Upload failed", "Remove report.pdf"],
-      translated: ["Adjuntos", "Subiendo, 36%", "Subiendo…", "Subiendo clip.mov", "No se pudo subir", "Quitar report.pdf"],
+      english: ["Attachments", "Uploading 36%", "Uploading…", "Upload failed", "Remove report.pdf"],
+      translated: ["Adjuntos", "Subiendo, 36%", "Subiendo…", "No se pudo subir", "Quitar report.pdf"],
       draw: (labels) => <Attachments items={FILES} labels={labels} onRemove={() => {}} variant={variant} />,
     });
   }
@@ -961,7 +965,7 @@ test("Attachments: uploads, failures, the remove key and the list's name are tra
     scope: "attachments",
     labels: ATTACHMENTS_ES,
     english: ["Attachments", "Uploading sheet.xlsx", "Uploading clip.mov", "Upload failed", "Remove scan.tiff"],
-    translated: ["Adjuntos", "Subiendo sheet.xlsx", "Subiendo clip.mov", "scan.tiff: No se pudo subir", "Quitar scan.tiff"],
+    translated: ["Adjuntos", "Subiendo sheet.xlsx", "Subiendo clip.mov", "No se pudo subir", "Quitar scan.tiff"],
     draw: (labels) => <Attachments items={FILES} labels={labels} onRemove={() => {}} variant="grid" />,
   });
   assert.match(render(<Attachments items={FILES} label="Mine" labels={ATTACHMENTS_ES} />), /aria-label="Mine"/, "the label prop wins");
@@ -973,9 +977,9 @@ test("Attachments: uploads, failures, the remove key and the list's name are tra
 });
 
 test("an attachment's size and percentage: as always without a locale, the locale's with one", () => {
-  assert.equal(attachmentDetail(FILES[0]!), "PDF · 1.5 MB");
-  assert.equal(attachmentDetail(FILES[0]!, "es"), "PDF · 1,5 MB");
-  assert.match(render(<AttachmentChip item={FILES[0]!} />), />PDF · 1\.5 MB</);
+  assert.equal(attachmentDetail(FILES[0]!), "PDF 1.5 MB");
+  assert.equal(attachmentDetail(FILES[0]!, "es"), "PDF 1,5 MB");
+  assert.match(render(<AttachmentChip item={FILES[0]!} />), />PDF <bdi>1\.5 MB</);
   assert.match(render(<AttachmentChip item={FILES[1]!} />), />Uploading 36%</);
   assert.match(render(<AttachmentChip item={FILES[1]!} variant="grid" />), /role="progressbar">36%</);
   const french = render(
@@ -984,7 +988,7 @@ test("an attachment's size and percentage: as always without a locale, the local
       <AttachmentChip item={FILES[1]!} variant="grid" />
     </LabelsProvider>,
   );
-  assert.match(french, />PDF · 1,5\sMo</);
+  assert.match(french, />PDF <bdi>1,5\sMo</);
   assert.match(french, /role="progressbar">36\s%</);
   assert.equal(formatPercent(36), "36%");
   // Arabic's ratio sign carries an invisible mark after it.
@@ -1143,11 +1147,37 @@ test("the composer, its select and an edited message take the provider's words u
 
   translates({
     scope: "editableMessage",
-    labels: { unchanged: "Cambia el mensaje para enviarlo." },
-    english: ["Change the message to send it."],
-    translated: ["Cambia el mensaje para enviarlo."],
+    labels: { label: "Editar el mensaje", submit: "Guardar y enviar", cancel: "Dejarlo", unchanged: "Cambia el mensaje para enviarlo." },
+    english: ["Edit message", "Save and send", "Cancel", "Change the message to send it."],
+    translated: ["Editar el mensaje", "Guardar y enviar", "Dejarlo", "Cambia el mensaje para enviarlo."],
     draw: (labels) => <EditableMessage labels={labels} onCancel={() => {}} onSubmit={() => {}} value="Hola" />,
   });
+  assert.match(render(<EditableMessage labels={{ submit: "Guardar" }} onCancel={() => {}} onSubmit={() => {}} submitLabel="Reenviar" value="Hola" />), />Reenviar</, "the prop wins");
+});
+
+test("the keys under a message take the provider's names, and their own props win", () => {
+  const keys = (
+    <MessageActions>
+      <CopyMessageAction text="Hola" />
+      <EditMessageAction />
+    </MessageActions>
+  );
+  const english = words(render(keys));
+  assert.ok(["Copy", "Edit"].every((word) => english.includes(word)));
+  const spanish = words(render(<LabelsProvider labels={{ messageActions: { copy: "Copiar", edit: "Editar" } }}>{keys}</LabelsProvider>));
+  assert.ok(["Copiar", "Editar"].every((word) => spanish.includes(word)));
+  assert.doesNotMatch(spanish, /Copy|Edit\b/);
+  assert.match(render(<LabelsProvider labels={{ messageActions: { copy: "Copiar" } }}><CopyMessageAction label="Copiar la tabla" text="Hola" /></LabelsProvider>), /aria-label="Copiar la tabla"/);
+});
+
+test("the log and an empty conversation take the provider's words, and their own props win", () => {
+  const es = { conversation: { log: "Conversación", empty: "Aún no hay mensajes" } };
+  const drawn = (log: ReactElement) => <Conversation>{log}</Conversation>;
+  assert.match(render(drawn(<ConversationContent />)), /aria-label="Conversation"/);
+  assert.match(render(<LabelsProvider labels={es}>{drawn(<ConversationContent />)}</LabelsProvider>), /aria-label="Conversación"/);
+  assert.match(render(<LabelsProvider labels={es}>{drawn(<ConversationContent label="Hilo" />)}</LabelsProvider>), /aria-label="Hilo"/);
+  assert.match(render(<LabelsProvider labels={es}>{drawn(<ConversationEmpty />)}</LabelsProvider>), />Aún no hay mensajes</);
+  assert.match(render(<LabelsProvider labels={es}>{drawn(<ConversationEmpty title="Pregunta" />)}</LabelsProvider>), />Pregunta</);
 });
 
 test("the jump key, reading aloud, follow-ups and dictation say the provider's words", () => {
@@ -1171,7 +1201,10 @@ test("the jump key, reading aloud, follow-ups and dictation say the provider's w
     draw: (labels) => <ReadAloudAction labels={labels} loadClip={async () => new Blob()} text="Hola" />,
   });
   const chips = <SuggestionChips items={[{ id: "a", label: "Sigue" }]} onSelect={() => {}} />;
-  assert.match(render(<LabelsProvider labels={{ suggestionChips: { added: (count) => `${count} idea más` } }}>{chips}</LabelsProvider>), />1 idea más</);
+  assert.match(render(chips), /aria-label="Follow-ups"/);
+  const suggested = render(<LabelsProvider labels={{ suggestionChips: { label: "Para seguir", added: (count) => `${count} idea más` } }}>{chips}</LabelsProvider>);
+  assert.match(suggested, /aria-label="Para seguir"/);
+  assert.match(suggested, />1 idea más</);
   translates({
     scope: "voiceInput",
     labels: { idle: "Dictar" },

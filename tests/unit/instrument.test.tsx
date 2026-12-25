@@ -174,7 +174,7 @@ test("the filament is what is alive now: only something at work wears it, it tur
     /^\.fui-progress$/,
     /^\.fui-stream-caret\b/,
     /^\.fui-agent-mark\b/,
-    /^\.fui-attachment-ring-fill\b/,
+    /^\.fui-attachment-ring$/,
   ];
   for (const { selectors, declarations } of styleRules(everywhere))
     if (declarations.some(([, value]) => /--fui-light-([123]|ink)\b/.test(value))) for (const selector of selectors) assert.ok(alive.some((piece) => piece.test(selector)), selector);

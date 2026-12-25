@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   AttachmentsError,
+  ChatComposer,
   ComposerMenu,
   ComposerSelect,
   DEFAULT_ATTACHMENT_LABELS,
@@ -24,8 +25,6 @@ import { aiStyles, declared, uiStyles } from "./read-styles";
 
 const ui = uiStyles();
 const ai = aiStyles();
-/** The trigger of a select, wearing the pill. */
-const PICKER = ".fui-composer-select.fui-select-trigger";
 const attribute = (html: string, name: string) => html.match(new RegExp(`${name}="([^"]*)"`))?.[1];
 
 const png = (name = "harbour.png") => new File([new Uint8Array([1, 2, 3])], name, { type: "image/png" });
@@ -292,7 +291,7 @@ test("the overlay covers its own area and is hidden from assistive technology un
   assert.doesNotMatch(refused, /fui-drop-overlay-description/, "the line that says what may be dropped goes with a healthy drag");
 });
 
-test("the pill that picks tells its name with the value in it and is tinted away from the usual one", () => {
+test("the key that picks tells its name with the value in it and is on away from the usual one", () => {
   const options = [
     { value: "low", label: "Low", hint: "Fastest replies" },
     { value: "high", label: "High", hint: "Deeper reasoning, slower" },
@@ -301,7 +300,7 @@ test("the pill that picks tells its name with the value in it and is tinted away
   assert.match(usual, /^<button [^>]*role="combobox"/);
   assert.equal(attribute(usual, "aria-label"), "Reasoning effort: Low");
   assert.equal(attribute(usual, "data-state"), "off");
-  assert.match(usual, /class="fui-input fui-select-trigger fui-composer-pill fui-composer-select"/);
+  assert.match(usual, /class="fui-button fui-select-trigger fui-composer-pill fui-composer-select"/, "a key beside the others, and nothing of a field");
   assert.match(usual, /class="fui-composer-select-value">Low</);
   const chosen = renderToStaticMarkup(<ComposerSelect defaultValue="low" label="Reasoning effort" onValueChange={() => {}} options={options} value="high" />);
   assert.equal(attribute(chosen, "data-state"), "on");
@@ -323,23 +322,42 @@ test("the pill that picks tells its name with the value in it and is tinted away
   assert.match(formatted, />LOW</);
 });
 
-test("the menu pill is a named trigger, alone or with words", () => {
-  const alone = renderToStaticMarkup(
-    <ComposerMenu icon={<svg />} label="More controls">
-      <DropdownMenuItem>Clear the conversation</DropdownMenuItem>
-    </ComposerMenu>,
-  );
-  assert.match(alone, /^<button aria-label="More controls" class="fui-composer-pill fui-composer-menu" data-icon-only="true"/);
-  assert.equal(attribute(alone, "aria-haspopup"), "menu");
-  assert.equal(attribute(alone, "aria-expanded"), "false");
-  const withWords = renderToStaticMarkup(
-    <ComposerMenu icon={<svg />} label="Settings" text="Settings">
-      <DropdownMenuItem>Clear the conversation</DropdownMenuItem>
-    </ComposerMenu>,
-  );
-  assert.doesNotMatch(withWords, /data-icon-only/);
-  assert.match(withWords, /<span>Settings<\/span>/);
-  assert.equal(attribute(withWords, "title"), undefined);
+test("the key of a menu is a named trigger, alone or with words", () => {
+  const menu = (text?: string) =>
+    renderToStaticMarkup(
+      <ComposerMenu icon={<svg />} label="More controls" text={text}>
+        <DropdownMenuItem>Clear the conversation</DropdownMenuItem>
+      </ComposerMenu>,
+    );
+  for (const html of [menu(), menu("Settings")]) {
+    assert.match(html, /class="fui-button fui-composer-pill fui-composer-menu"/);
+    assert.equal(attribute(html, "aria-label"), "More controls");
+    assert.equal(attribute(html, "aria-haspopup"), "menu");
+    assert.equal(attribute(html, "aria-expanded"), "false");
+    assert.equal(attribute(html, "title"), undefined);
+  }
+  assert.equal(attribute(menu(), "data-size"), "icon-sm");
+  assert.equal(attribute(menu("Settings"), "data-size"), "sm");
+  assert.match(menu("Settings"), /<svg><\/svg>Settings<\/button>/);
+});
+
+test("the composer shines only for its own work, and the stop key says that an answer arrives", () => {
+  const composer = (props: Partial<Parameters<typeof ChatComposer>[0]> = {}) => renderToStaticMarkup(<ChatComposer onStop={() => {}} onSubmit={() => {}} value="Hi" {...props} />);
+  const shown = (html: string) => ({ light: /fui-working-light/.test(html), stop: /aria-label="Stop"/.test(html), send: html.match(/type="submit"[^>]*/) !== null });
+  assert.deepEqual(shown(composer()), { light: false, stop: false, send: true });
+  assert.deepEqual(shown(composer({ status: "submitting" })), { light: true, stop: true, send: false });
+  assert.deepEqual(shown(composer({ status: "streaming" })), { light: false, stop: true, send: false });
+  assert.deepEqual(shown(composer({ status: "streaming", queueWhileBusy: true })), { light: false, stop: true, send: true });
+  assert.deepEqual(shown(composer({ status: "streaming", working: true })), { light: true, stop: true, send: false });
+  // With nothing to press, the key that sent says that the message is on its way.
+  const alone = composer({ onStop: undefined, status: "submitting" });
+  assert.match(alone, /data-slot="spinner"/);
+  assert.match(alone, /aria-label="Queue message"/);
+});
+
+test("the key of an on-screen keyboard says what Enter does", () => {
+  const hint = (submitOnEnter?: boolean) => attribute(renderToStaticMarkup(<ChatComposer onSubmit={() => {}} submitOnEnter={submitOnEnter} />), "enterKeyHint");
+  assert.deepEqual([hint(), hint(true), hint(false)], ["send", "send", "enter"]);
 });
 
 test("the read-aloud key is not drawn before it can read, and then says what it does now", () => {
@@ -349,7 +367,6 @@ test("the read-aloud key is not drawn before it can read, and then says what it 
     <ReadAloudAction speech={{ speaking: false, loading: false, currentId: null, speak: async () => {}, stop: () => {} }} text="Hi" />,
   );
   assert.equal(attribute(idle, "aria-label"), "Read aloud");
-  assert.equal(attribute(idle, "aria-pressed"), "false");
   assert.match(idle, /class="fui-button fui-message-action"/);
   const reading = renderToStaticMarkup(
     <ReadAloudAction
@@ -358,12 +375,13 @@ test("the read-aloud key is not drawn before it can read, and then says what it 
       text="Hola"
     />,
   );
+  // The name says what a press does now, so the key is not a toggle too.
   assert.equal(attribute(reading, "aria-label"), "Dejar de leer");
-  assert.equal(attribute(reading, "aria-pressed"), "true");
-  assert.equal(attribute(reading, "data-reading"), "");
+  assert.equal(attribute(reading, "data-reading"), "true");
+  assert.doesNotMatch(idle + reading, /aria-pressed/);
   // While the first piece loads the key keeps its name and shows a spinner instead of a mark.
   const loading = renderToStaticMarkup(
-    <ReadAloudAction speech={{ speaking: true, loading: true, currentId: null, speak: async () => {}, stop: () => {} }} text="Hola" />,
+    <ReadAloudAction speech={{ speaking: true, loading: true, currentId: "read-aloud", speak: async () => {}, stop: () => {} }} text="Hola" />,
   );
   assert.equal(attribute(loading, "aria-label"), "Stop reading");
   assert.match(loading, /data-slot="spinner" class="fui-spinner" aria-hidden="true"/);
@@ -372,21 +390,21 @@ test("the read-aloud key is not drawn before it can read, and then says what it 
 
 // ------------------------------------------------------------------ the rules they stand on
 
-test("the picker wears the pill and not the field, and draws its own focus", () => {
-  const trigger = declared(ai, `${PICKER}:not(.fui-button)`);
-  assert.equal(trigger["inline-size"], "auto");
-  assert.equal(trigger["block-size"], "2rem");
-  assert.equal(trigger.border, "1px solid transparent");
-  assert.equal(trigger.background, "transparent");
-  assert.equal(trigger["box-shadow"], "none");
-  assert.equal(trigger["border-radius"], "var(--fui-radius-md)");
-  assert.equal(trigger["font-size"], "var(--fui-text-xs)");
-  // Three compounds: it wins over the field rule wherever the two sheets are loaded in either order.
-  for (const state of [":not(.fui-button):focus-visible", "[data-popup-open]"]) {
-    const focus = declared(ai, `${PICKER}${state}`);
-    assert.equal(focus["border-color"], "var(--fui-focus)", state);
-    assert.equal(focus["box-shadow"], "0 0 0 1px var(--fui-focus), 0 0 0 4px color-mix(in oklab, var(--fui-focus) 18%, transparent)", state);
-  }
+test("the composer is one plate, and with the focus only its edge answers", () => {
+  const plate = declared(ai, ".fui-composer");
+  assert.equal(plate.border, "1px solid var(--fui-control-border)");
+  assert.equal(plate.background, "var(--fui-field)");
+  assert.equal(plate["border-radius"], "var(--fui-radius-2xl)");
+  assert.deepEqual(declared(ai, ".fui-composer:has(> .fui-composer-input:focus-visible)"), { "border-color": "var(--fui-focus)" });
+  assert.equal(declared(ai, ".fui-composer:has(> .fui-composer-input:focus-visible)", "(forced-colors: active)").outline, "2px solid Highlight");
+  const off = declared(ai, ".fui-composer[data-disabled]");
+  assert.deepEqual([off.background, off["border-color"], off.opacity], ["var(--fui-fill)", "transparent", undefined]);
+});
+
+test("a key that is on has a fill and ink, and no edge or colour of its own", () => {
+  const on = declared(ai, '.fui-button.fui-composer-pill[data-state="on"]');
+  assert.deepEqual(on, { "--fui-button-bg": "var(--fui-fill-press)", "--fui-button-hover": "var(--fui-fill-press)" });
+  assert.equal(declared(ai, '.fui-button.fui-composer-pill:is([data-state="on"], :active):not(:disabled, [data-disabled])').color, "var(--foreground)");
 });
 
 test("the options read on two lines, and the list is as wide as a model name needs", () => {
@@ -395,23 +413,16 @@ test("the options read on two lines, and the list is as wide as a model name nee
   assert.equal(declared(ai, ".fui-composer-option-hint").color, "var(--muted-foreground)");
 });
 
-test("a narrow composer keeps the pill's mark alone, by its own width and not the window's", () => {
+test("a narrow composer keeps the mark of a key that picks, by its own width and not the window's", () => {
   assert.equal(declared(ai, ".fui-composer").container, "fui-composer / inline-size");
-  const [pill, narrow, touch] = [`${PICKER}:not(.fui-button)`, "@container fui-composer (max-width: 22rem)", "@media (max-width: 767px), (pointer: coarse)"];
-  assert.equal(declared(ai, pill, narrow)["inline-size"], "2rem");
-  for (const words of [`${pill} > span:last-child`, ".fui-composer-select-value"]) assert.equal(declared(ai, words, narrow).display, "none", words);
-  // Touch keeps a 44 px target for the pill, folded or not: where both hold, touch has the last word.
-  const target = declared(ai, pill, touch);
-  assert.deepEqual([target["min-inline-size"], target["block-size"]], ["2.75rem", "2.75rem"]);
-  assert.equal(declared(ai, pill, touch, narrow)["inline-size"], "2.75rem");
+  const narrow = "@container fui-composer (max-width: 22rem)";
+  // Without a mark there would be nothing left of it, so its words stay.
+  for (const words of [".fui-composer-select-value:not(:first-child)", ".fui-composer-select-value:not(:first-child) ~ .fui-select-icon"])
+    assert.equal(declared(ai, words, narrow).display, "none", words);
 });
 
-test("forced colors: the tinted pill and the key that reads keep a form", () => {
-  const forced = (selector: string) => declared(ai, selector, "(forced-colors: active)");
-  const on = forced(`${PICKER}[data-state="on"]`);
-  assert.deepEqual([on.position, on.outline], ["relative", "2px solid Highlight"]);
-  assert.equal(forced(`${PICKER}[data-state="on"]::after`).background, "Highlight");
-  assert.equal(forced(".fui-message-action[data-reading]").outline, "2px solid Highlight");
+test("forced colors: a key that is on keeps a form", () => {
+  assert.equal(declared(ai, '.fui-composer-pill[data-state="on"]::after', "(forced-colors: active)").background, "Highlight");
 });
 
 test("the panel is a tinted plate with a dashed Stormlight edge, over its own area, without a blur", () => {

@@ -168,10 +168,10 @@ function Bench() {
           />
         </Frame>
       </Block>
-      <Block title="The composer at work" description="Streaming with the working light, and files uploading in 56 px tiles.">
+      <Block title="The composer at work" description="Sending with the working light, and files uploading in 56 px tiles.">
         <Frame width={560}>
           <div style={{ display: "grid", gap: "var(--fui-space-6)", padding: "var(--fui-space-3)" }}>
-            <ChatComposer onStop={() => {}} onSubmit={() => {}} placeholder="Ask a follow-up" status="streaming" />
+            <ChatComposer onStop={() => {}} onSubmit={() => {}} placeholder="Ask a follow-up" status="submitting" />
             <ChatComposer
               attachments={
                 <Attachments

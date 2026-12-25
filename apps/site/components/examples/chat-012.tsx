@@ -1,13 +1,14 @@
 "use client";
 
-// Ways of using what 0.12 added to the chat pieces: the log, the files of a composer, the callouts, the two pills and the
-// message edited in place. Synthetic data, fixed dates, and nothing runs until a person presses.
-import { useRef, useState, type ReactNode } from "react";
+// Ways of using the log, the files of a composer, the callouts, the keys of a composer that open, and the message edited in place.
+// Synthetic data, fixed dates, and nothing runs until a person presses.
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import { Paperclip, Terminal } from "lucide-react";
 import {
   Attachments,
   ChatComposer,
   ChatMessage,
+  ComposerButton,
   ComposerMenu,
   ComposerSelect,
   Conversation,
@@ -21,7 +22,9 @@ import {
   EditMessageAction,
   MarkdownCallout,
   MessageActions,
+  SuggestionChips,
   useAttachments,
+  type ConversationProps,
 } from "@fabrials/ai-ui";
 import {
   Button,
@@ -36,8 +39,15 @@ import type { ExampleSet } from "./types";
 const note = { margin: 0, color: "var(--muted-foreground)" } as const;
 const rows = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--fui-space-2)" } as const;
 
-const PROSE =
-  "An answer is as wide as its text, up to the measure, and the whole column the moment it holds a table. A reader asked for prose, not for a wall.";
+/** An answer in six paragraphs. The first, the second and the fourth answer a question on their own. */
+const LAYERS = [
+  "Three, and their order is the point: base, then components, then utilities. A product adds its own sheet after them, so nothing it says is lost.",
+  "The tokens live in the base layer. A theme sets them on an element, and everything under it follows.",
+  "The components read those tokens and write no colour of their own, so a product that changes one of them changes every piece at once.",
+  "What one page needs, a width or a margin, is a utility: that layer comes last, so it wins without a longer selector.",
+  "Inside a layer the usual rules hold: the more exact selector wins, and between two that are equal, the later one.",
+  "A rule outside every layer wins over all of them, so a reset of your own belongs in the base layer.",
+];
 
 function Markdown({ children }: { children: ReactNode }) {
   return <div className="fui-markdown">{children}</div>;
@@ -66,44 +76,86 @@ const TABLE = (
 
 /* ---------------------------------------------------------------- conversation */
 
-function Board({ children, height = 300 }: { children: ReactNode; height?: number }) {
+function Board({ height = 300, ...props }: ConversationProps & { height?: number }) {
   return (
-    <div style={{ blockSize: `${height}px`, display: "flex", inlineSize: "100%" }}>
-      <Conversation>{children}</Conversation>
+    <div style={{ blockSize: `${height}px`, inlineSize: "100%" }}>
+      <Conversation {...props} />
     </div>
   );
 }
 
 function MeasureExample() {
   return (
-    <Board>
+    <Board height={460}>
       <ConversationContent measure>
-        <ChatMessage from="user">Where should a product import the shared styles?</ChatMessage>
+        <ChatMessage from="user">Which layers does the cascade use?</ChatMessage>
         <ChatMessage from="assistant">
           <Markdown>
-            <p>{PROSE}</p>
-          </Markdown>
-        </ChatMessage>
-        <ChatMessage from="assistant">
-          <Markdown>
-            <p>And a table takes the whole of it:</p>
+            <p>{LAYERS[0]}</p>
             {TABLE}
           </Markdown>
         </ChatMessage>
       </ConversationContent>
       <ConversationFooter>
-        <ChatComposer onSubmit={() => undefined} placeholder="Message" />
+        <ChatComposer onSubmit={() => undefined} placeholder="Ask a follow-up" />
       </ConversationFooter>
     </Board>
   );
 }
 
-function EmptyExample() {
+/** A question that was just sent, and the answer that fills the screen under it. */
+function TurnExample() {
+  const [asked, setAsked] = useState(0);
   return (
-    <Board height={260}>
-      <ConversationEmpty description="Ask about the billing schema, or paste an invoice." />
+    <Board height={420} stickKey={asked} turnAnchor="start">
+      <ConversationContent measure>
+        {Array.from({ length: asked + 1 }, (_, turn) => (
+          <Fragment key={turn}>
+            <ChatMessage from="user">{turn === 0 ? "Which layers does the cascade use?" : "And what does each one hold?"}</ChatMessage>
+            <ChatMessage from="assistant">
+              <Markdown>
+                {LAYERS.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </Markdown>
+            </ChatMessage>
+          </Fragment>
+        ))}
+      </ConversationContent>
+      <ConversationScrollButton />
       <ConversationFooter>
-        <ChatComposer onSubmit={() => undefined} placeholder="Ask anything" />
+        <ChatComposer defaultValue="And what does each one hold?" onSubmit={() => setAsked((count) => count + 1)} />
+      </ConversationFooter>
+    </Board>
+  );
+}
+
+const STARTERS = [
+  { id: "overdue", label: "Which invoices are overdue?" },
+  { id: "compare", label: "Compare this quarter with the last" },
+];
+
+function EmptyExample() {
+  const [asked, setAsked] = useState<string[]>([]);
+  const ask = (text: string) => setAsked((questions) => [...questions, text]);
+  return (
+    <Board height={420} stickKey={asked.length}>
+      <ConversationContent align="center" measure>
+        {asked.length ? (
+          asked.map((question, index) => (
+            <Fragment key={index}>
+              <ChatMessage from="user">{question}</ChatMessage>
+              <ChatMessage from="assistant">Q3-0148 and Q3-0150 are overdue. The rest of the quarter is paid, as it was in the last one.</ChatMessage>
+            </Fragment>
+          ))
+        ) : (
+          <ConversationEmpty description="Ask about the invoices of this workspace, or paste one." title="What do you want to know?">
+            <SuggestionChips items={STARTERS} label="Questions to start with" onSelect={(item) => ask(item.label)} />
+          </ConversationEmpty>
+        )}
+      </ConversationContent>
+      <ConversationFooter>
+        <ChatComposer onSubmit={ask} placeholder="Ask anything" />
       </ConversationFooter>
     </Board>
   );
@@ -111,14 +163,22 @@ function EmptyExample() {
 
 function StartExample() {
   return (
-    <Board>
-      <ConversationContent label="Transcript" live="polite">
-        <ChatMessage from="user">Let us start from the beginning.</ChatMessage>
-        <ChatMessage from="assistant">
-          <Markdown>
-            <p>{PROSE}</p>
-          </Markdown>
-        </ChatMessage>
+    <Board anchor="start">
+      <ConversationContent label="Transcript">
+        {[
+          ["Which layers does the cascade use?", LAYERS[0]],
+          ["And where do the tokens live?", LAYERS[1]],
+          ["And a margin that one page needs?", LAYERS[3]],
+        ].map(([question, answer]) => (
+          <Fragment key={question}>
+            <ChatMessage from="user">{question}</ChatMessage>
+            <ChatMessage from="assistant">
+              <Markdown>
+                <p>{answer}</p>
+              </Markdown>
+            </ChatMessage>
+          </Fragment>
+        ))}
       </ConversationContent>
       <ConversationScrollButton />
     </Board>
@@ -126,42 +186,27 @@ function StartExample() {
 }
 
 function RailExample() {
-  const [turns, setTurns] = useState(1);
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-2)", inlineSize: "100%" }}>
-      <Board>
-        <ConversationContent>
-          <ConversationCheckpoint label="The first question">
-            <ChatMessage from="user">Which layers does the cascade use?</ChatMessage>
+    <Board>
+      <ConversationContent>
+        {[
+          ["The layers of the cascade", LAYERS[0]],
+          ["Where the tokens live", LAYERS[1]],
+          ["What the components read", LAYERS[2]],
+          ["What one page needs", LAYERS[3]],
+        ].map(([chapter, text]) => (
+          <ConversationCheckpoint key={chapter} label={chapter}>
+            <ChatMessage from="assistant">
+              <Markdown>
+                <h3>{chapter}</h3>
+                <p>{text}</p>
+              </Markdown>
+            </ChatMessage>
           </ConversationCheckpoint>
-          <ChatMessage from="assistant">
-            <Markdown>
-              <p>{PROSE}</p>
-            </Markdown>
-          </ChatMessage>
-          {Array.from({ length: turns }, (_, index) => (
-            <ConversationCheckpoint key={index} label={`Question ${index + 2}`}>
-              <ChatMessage from="user">Question {index + 2}</ChatMessage>
-            </ConversationCheckpoint>
-          ))}
-          <ChatMessage from="assistant">
-            <Markdown>
-              <p>A rail with fewer than two checkpoints is not drawn, so this one arrives as the turns are added.</p>
-            </Markdown>
-          </ChatMessage>
-        </ConversationContent>
-        <ConversationCheckpoints selector={null} />
-        <ConversationFooter>
-          <ChatComposer onSubmit={() => undefined} placeholder="Message" />
-        </ConversationFooter>
-      </Board>
-      <div style={rows}>
-        <Button onClick={() => setTurns((count) => count + 1)} size="sm" variant="outline">
-          Add a question
-        </Button>
-        <span style={note}>With selector still at its default, a ChatMessage from=&quot;user&quot; registers itself.</span>
-      </div>
-    </div>
+        ))}
+      </ConversationContent>
+      <ConversationCheckpoints labels={{ rail: "Chapters" }} selector={null} />
+    </Board>
   );
 }
 
@@ -169,15 +214,15 @@ export const conversationExamples: ExampleSet = {
   examples: [
     {
       id: "measure",
-      title: "The reading measure on",
+      title: "The reading measure",
       description:
-        "Prose keeps to the measure (52rem) and a table takes the whole column. The composer docks at the end, and its height is published for the keys above it.",
-      code: `import { ChatComposer, Conversation, ConversationContent, ConversationFooter } from "@fabrials/ai-ui";
+        "With `measure` what is read keeps to 52rem, and a table, code or a figure takes the whole column. The composer keeps the edges of the words. The conversation fills any parent that has a height.",
+      code: `import { ChatComposer, ChatMessage, Conversation, ConversationContent, ConversationFooter } from "@fabrials/ai-ui";
 
-export function Thread({ messages }: { messages: Message[] }) {
+export function Thread({ messages, onSend }: { messages: Message[]; onSend: (text: string) => void }) {
   return (
-    <div style={{ blockSize: "32rem", display: "flex" }}>
-      <Conversation>
+    <div style={{ blockSize: "32rem" }}>
+      <Conversation stickKey={messages.length}>
         <ConversationContent measure>
           {messages.map((message) => (
             <ChatMessage from={message.role} key={message.id}>
@@ -186,7 +231,7 @@ export function Thread({ messages }: { messages: Message[] }) {
           ))}
         </ConversationContent>
         <ConversationFooter>
-          <ChatComposer onSubmit={send} />
+          <ChatComposer onSubmit={onSend} />
         </ConversationFooter>
       </Conversation>
     </div>
@@ -196,22 +241,58 @@ export function Thread({ messages }: { messages: Message[] }) {
       align: "start",
     },
     {
+      id: "turn",
+      title: "A question at the top of the screen",
+      description:
+        "With `turnAnchor=\"start\"` the question that was just sent goes near the top and its answer fills the screen under it. Nothing moves while it is read, and the key to the end comes when there is more below. Send the question to see it.",
+      code: `<Conversation stickKey={sent} turnAnchor="start">
+  <ConversationContent>…</ConversationContent>
+  <ConversationScrollButton />
+  <ConversationFooter>
+    <ChatComposer onSubmit={send} />
+  </ConversationFooter>
+</Conversation>`,
+      render: () => <TurnExample />,
+      align: "start",
+    },
+    {
       id: "empty",
       title: "An empty conversation",
       description:
-        "What a thread shows before its first message: a line, a description and the composer, with nothing announced and no log to scroll.",
-      code: `import { ChatComposer, Conversation, ConversationEmpty, ConversationFooter } from "@fabrials/ai-ui";
+        "What a thread shows before its first message: a line, what can be asked here, and `SuggestionChips` as children for a first question. It stands in the log, where the messages will be, so the composer does not move when the first one comes.",
+      code: `import {
+  ChatComposer,
+  ChatMessage,
+  Conversation,
+  ConversationContent,
+  ConversationEmpty,
+  ConversationFooter,
+  SuggestionChips,
+  type SuggestionItem,
+} from "@fabrials/ai-ui";
 
-export function First() {
+type Turn = { id: string; from: "user" | "assistant"; text: string };
+
+export function Chat({ turns, questions, onSend }: { turns: Turn[]; questions: SuggestionItem[]; onSend: (text: string) => void }) {
   return (
-    <div style={{ blockSize: "20rem", display: "flex" }}>
-      <Conversation>
-        <ConversationEmpty description="Ask about the billing schema, or paste an invoice." />
-        <ConversationFooter>
-          <ChatComposer onSubmit={send} placeholder="Ask anything" />
-        </ConversationFooter>
-      </Conversation>
-    </div>
+    <Conversation stickKey={turns.length}>
+      <ConversationContent align="center" measure>
+        {turns.length ? (
+          turns.map((turn) => (
+            <ChatMessage from={turn.from} key={turn.id}>
+              {turn.text}
+            </ChatMessage>
+          ))
+        ) : (
+          <ConversationEmpty description="Ask about the invoices of this workspace, or paste one." title="What do you want to know?">
+            <SuggestionChips items={questions} label="Questions to start with" onSelect={(item) => onSend(item.label)} />
+          </ConversationEmpty>
+        )}
+      </ConversationContent>
+      <ConversationFooter>
+        <ChatComposer onSubmit={onSend} placeholder="Ask anything" />
+      </ConversationFooter>
+    </Conversation>
   );
 }`,
       render: () => <EmptyExample />,
@@ -221,23 +302,21 @@ export function First() {
       id: "from-the-start",
       title: "A transcript read from the start",
       description:
-        "anchor=\"start\" makes it an ordinary scroller for a log read from its first line, as a transcript or an export is. The way back still works, because it is the reader's, not the answer's.",
-      code: `import { Conversation, ConversationContent, ConversationScrollButton } from "@fabrials/ai-ui";
+        "`anchor=\"start\"` makes it an ordinary scroller for something read from its first line, as a transcript or an export is. The key to the end still works.",
+      code: `import { ChatMessage, Conversation, ConversationContent, ConversationScrollButton } from "@fabrials/ai-ui";
 
 export function Transcript({ turns }: { turns: Turn[] }) {
   return (
-    <div style={{ blockSize: "28rem", display: "flex" }}>
-      <Conversation anchor="start">
-        <ConversationContent label="Transcript" live="polite">
-          {turns.map((turn) => (
-            <ChatMessage from={turn.role} key={turn.id}>
-              {turn.body}
-            </ChatMessage>
-          ))}
-        </ConversationContent>
-        <ConversationScrollButton />
-      </Conversation>
-    </div>
+    <Conversation anchor="start">
+      <ConversationContent label="Transcript">
+        {turns.map((turn) => (
+          <ChatMessage from={turn.role} key={turn.id}>
+            {turn.body}
+          </ChatMessage>
+        ))}
+      </ConversationContent>
+      <ConversationScrollButton />
+    </Conversation>
   );
 }`,
       render: () => <StartExample />,
@@ -245,22 +324,22 @@ export function Transcript({ turns }: { turns: Turn[] }) {
     },
     {
       id: "rail",
-      title: "The rail of registered checkpoints",
+      title: "A rail of your own marks",
       description:
-        "With selector={null} only what registered itself is on the rail: ConversationCheckpoint wraps a turn, or useConversationCheckpoint gives a ref for your own element.",
-      code: `import { ConversationCheckpoint, ConversationCheckpoints } from "@fabrials/ai-ui";
+        "The rail lists the reader's messages. With `selector={null}` it lists only what registers itself: `ConversationCheckpoint` wraps a turn, and `useConversationCheckpoint` gives a ref for an element of your own.",
+      code: `import { ConversationCheckpoint, ConversationCheckpoints, ConversationContent } from "@fabrials/ai-ui";
 
-export function Rail({ turns }: { turns: Turn[] }) {
+export function Chapters({ chapters }: { chapters: Chapter[] }) {
   return (
     <>
       <ConversationContent>
-        {turns.map((turn) => (
-          <ConversationCheckpoint key={turn.id} label={turn.preview}>
-            <ChatMessage from={turn.role}>{turn.body}</ChatMessage>
+        {chapters.map((chapter) => (
+          <ConversationCheckpoint key={chapter.id} label={chapter.title}>
+            <ChatMessage from="assistant">{chapter.body}</ChatMessage>
           </ConversationCheckpoint>
         ))}
       </ConversationContent>
-      <ConversationCheckpoints selector={null} />
+      <ConversationCheckpoints labels={{ rail: "Chapters" }} selector={null} />
     </>
   );
 }`,
@@ -272,53 +351,70 @@ export function Rail({ turns }: { turns: Turn[] }) {
 
 /* ---------------------------------------------------------------- the files of a composer */
 
-type Waiting = { resolve: () => void; reject: (error: Error) => void };
+type Waiting = { finish: () => void; fail: () => void };
 
-function Uploads({ mode }: { mode: "upload" | "send" | "refuse" | "retry" }) {
+const picture = () => new File(["harbour"], "harbour.png", { type: "image/png" });
+const paper = () => new File(["notes"], "notes.pdf", { type: "application/pdf" });
+
+/** A composer whose uploads wait for a key of the demo. */
+function Uploads({ mode }: { mode: "add" | "send" | "fail" }) {
   const waiting = useRef<Waiting[]>([]);
-  const [said, setSaid] = useState("Nothing added yet.");
-  const [refused, setRefused] = useState("");
+  const [said, setSaid] = useState("");
   const files = useAttachments<{ id: string }>({
     accept: "image/*",
-    maxSize: 1_000_000,
-    onReject: (rejection) => setRefused(`${rejection.file.name}: that kind of file is not accepted.`),
-    upload: (file) => new Promise((resolve, reject) => waiting.current.push({ resolve: () => resolve({ id: file.name }), reject })),
+    onReject: ({ file }) => setSaid(`${file.name} was not added: only pictures are.`),
+    upload: (file) =>
+      new Promise((resolve, reject) => {
+        waiting.current.push({ finish: () => resolve({ id: file.name }), fail: () => reject(new Error("The connection closed.")) });
+      }),
   });
-  const add = (bad = false) => {
-    files.add([new File(["harbour"], bad ? "notes.pdf" : "harbour.png", { type: bad ? "application/pdf" : "image/png" })]);
-    setSaid(bad ? "Nothing was added." : "A file is queued. Nothing has left this page.");
+  const failed = files.items.filter((item) => item.status === "error");
+  const settle = (how: keyof Waiting) => {
+    for (const upload of waiting.current.splice(0)) upload[how]();
+  };
+  const send = async () => {
+    setSaid("Waiting for the files.");
+    const { ids, items } = await files.waitForUploads();
+    setSaid(`Sent with ${items.map((item) => item.name).join(", ")}.`);
+    for (const id of ids) files.remove(id);
   };
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-3)", inlineSize: "100%" }}>
       <ChatComposer
+        allowEmptySubmit={files.items.length > 0}
         attachments={files.items.length > 0 ? <Attachments items={files.items} onRemove={files.remove} size="sm" variant="grid" /> : undefined}
-        onSubmit={() => setSaid("Sent.")}
+        onRemoveLastAttachment={files.removeLast}
+        onSubmit={() => void send()}
         placeholder="Ask about this file"
+        submitDisabled={failed.length > 0}
         tools={
-          <Button onClick={() => add(mode === "refuse")} size="sm" variant="outline">
-            <Paperclip aria-hidden="true" size={14} /> Attach
-          </Button>
+          <ComposerButton
+            icon={<Paperclip />}
+            label="Attach a file"
+            onClick={() => files.add(mode === "fail" ? [picture(), paper()] : [picture()])}
+          />
         }
       />
       <div style={rows}>
-        <Button
-          onClick={() => {
-            if (mode === "send") void files.waitForUploads().then((sent) => setSaid(`Sent ${sent.items.length} file.`));
-            for (const upload of waiting.current.splice(0)) {
-              if (mode === "retry") upload.reject(new Error("The connection closed."));
-              else upload.resolve();
-            }
-            if (mode === "retry") setSaid("It failed; the key beside it tries again.");
-            else if (mode !== "send") setSaid("Uploaded.");
-          }}
-          size="sm"
-          variant="outline"
-        >
-          {mode === "send" ? "Send now" : mode === "retry" ? "Let it fail" : "Upload it"}
+        <Button disabled={!files.uploading} onClick={() => settle(mode === "fail" ? "fail" : "finish")} size="sm" variant="outline">
+          {mode === "fail" ? "Let the upload fail" : "Finish the upload"}
         </Button>
-        <span style={note}>{said}</span>
+        {mode === "fail" ? (
+          <Button
+            disabled={failed.length === 0}
+            onClick={() => {
+              for (const item of failed) files.retry(item.id);
+            }}
+            size="sm"
+            variant="outline"
+          >
+            Try again
+          </Button>
+        ) : null}
+        <span role="status" style={note}>
+          {said}
+        </span>
       </div>
-      {refused ? <p style={note}>{refused}</p> : null}
     </div>
   );
 }
@@ -329,29 +425,32 @@ export const useAttachmentsExamples: ExampleSet = {
       id: "adding",
       title: "A file goes up as it is added",
       description:
-        "The picker, the drop and the paste all add a file the same way, and the upload starts at once; three go at a time.",
+        "The picker, a drop and a paste add a file the same way, and its upload starts at once; three go at a time. Backspace in the empty field takes the last one away.",
       code: `const files = useAttachments({
   upload: (file, { signal, onProgress }) => api.upload(file, { signal, onProgress }),
   accept: "image/*",
   maxSize: 1_000_000,
 });
 
+<input {...files.inputProps} />
 <ChatComposer
-  attachments={<Attachments items={files.items} onRemove={files.remove} size="sm" />}
+  attachments={<Attachments items={files.items} onRemove={files.remove} size="sm" variant="grid" />}
+  onPasteFiles={files.add}
+  onRemoveLastAttachment={files.removeLast}
   onSubmit={send}
-  tools={<ComposerButton icon={<Paperclip />} label="Attach" onClick={files.openPicker} />}
+  tools={<ComposerButton icon={<Paperclip />} label="Attach a file" onClick={files.openPicker} />}
 />`,
-      render: () => <Uploads mode="upload" />,
+      render: () => <Uploads mode="add" />,
       align: "start",
     },
     {
       id: "send",
       title: "Sending waits for the files",
       description:
-        "waitForUploads takes the files there are at that moment, and the message goes with them or with none of them: never half.",
+        "`waitForUploads` takes the files there are at that moment, and the message goes with all of them or not at all. Attach one, send, and then finish its upload.",
       code: `const send = async (text: string) => {
-  const { ids, items } = await files.waitForUploads();
-  await api.send(text, items);
+  const { ids, results } = await files.waitForUploads();
+  await api.send(text, results);
   for (const id of ids) files.remove(id);
 };`,
       render: () => <Uploads mode="send" />,
@@ -359,19 +458,18 @@ export const useAttachmentsExamples: ExampleSet = {
     },
     {
       id: "refused-failed",
-      title: "A refused file, and one that failed",
+      title: "A file that is refused, and one that fails",
       description:
-        "onReject says why a file was not added (type, size or count) and onError is the host's chance to toast a failure; the item says it too, with the key that tries again.",
-      code: `<ChatComposer
-  attachments={
-    <Attachments items={files.items} onRemove={files.remove} />
-  }
-  onPasteFiles={(pasted) => {
-    const { rejected } = files.add(pasted);
-    for (const rejection of rejected) toast(reasonOf(rejection));
-  }}
-/>`,
-      render: () => <Uploads mode="retry" />,
+        "`onReject` says why a file was not added: its type, its size or how many there are. One that failed says why in its place, and `retry` sends it again.",
+      code: `const files = useAttachments({
+  upload,
+  accept: "image/*",
+  onReject: ({ file, reason }) => say(reasonOf(file, reason)),
+});
+const failed = files.items.filter((item) => item.status === "error");
+
+<Button onClick={() => failed.forEach((item) => files.retry(item.id))}>Try again</Button>`,
+      render: () => <Uploads mode="fail" />,
       align: "start",
     },
   ],
@@ -402,9 +500,9 @@ export const markdownCalloutExamples: ExampleSet = {
   examples: [
     {
       id: "every-kind",
-      title: "Every kind, and its tone",
+      title: "Every kind",
       description:
-        "Nine kinds, each a tint of one house tone: note, example and question stay neutral, so colour keeps meaning something.",
+        "Nine kinds on one neutral plate, and only the mark has the ink of its tone. A note, an example and a question stay muted, so that a warning is seen.",
       code: `import { MarkdownCallout } from "@fabrials/ai-ui";
 
 export function Notes() {
@@ -423,7 +521,7 @@ export function Notes() {
         <div style={{ display: "grid", gap: "var(--fui-space-2)", inlineSize: "100%" }}>
           {KINDS.map((callout) => (
             <MarkdownCallout key={callout.kind} kind={callout.kind}>
-              <p style={note}>{callout.body}</p>
+              <p>{callout.body}</p>
             </MarkdownCallout>
           ))}
         </div>
@@ -434,22 +532,24 @@ export function Notes() {
       id: "title",
       title: "A title, and what goes inside",
       description:
-        "A title of your own names the callout for a screen reader too. The body keeps the answer's own typography, so a list or a code block inside looks like the rest of the answer.",
+        "A title of your own names the callout for a screen reader too. What is inside keeps the typography of the answer: a list, a command, a block of code.",
       code: `<MarkdownCallout kind="warning" title="Check the deployment first">
-  <p>Three steps, in this order:</p>
+  <p>Two steps, in this order:</p>
   <ol>
     <li>Drain the queue.</li>
     <li>Run the migration.</li>
   </ol>
 </MarkdownCallout>`,
       render: () => (
-        <MarkdownCallout kind="warning" title="Check the deployment first">
-          <p>Three steps, in this order:</p>
-          <ol>
-            <li>Drain the queue.</li>
-            <li>Run the migration.</li>
-          </ol>
-        </MarkdownCallout>
+        <div className="fui-markdown" style={{ inlineSize: "100%" }}>
+          <MarkdownCallout kind="warning" title="Check the deployment first">
+            <p>Two steps, in this order:</p>
+            <ol>
+              <li>Drain the queue.</li>
+              <li>Run the migration.</li>
+            </ol>
+          </MarkdownCallout>
+        </div>
       ),
       align: "start",
     },
@@ -470,7 +570,7 @@ export function Notes() {
   ],
 };
 
-/* ---------------------------------------------------------------- the pills */
+/* ---------------------------------------------------------------- the keys that open */
 
 const EFFORTS = [
   { value: "low", label: "Low", hint: "Fastest replies" },
@@ -478,36 +578,24 @@ const EFFORTS = [
   { value: "high", label: "High", hint: "Deeper reasoning, slower" },
 ];
 
-function PickPill() {
+function PickKey() {
   const [effort, setEffort] = useState("low");
-  return (
-    <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
-      <ComposerSelect label="Reasoning effort" onValueChange={setEffort} options={EFFORTS} value={effort} />
-      <p style={note} role="status">
-        Effort {effort}. Its name is &ldquo;Reasoning effort: {effort}&rdquo;, and away from the usual value the pill is tinted.
-      </p>
-    </div>
-  );
+  return <ComposerSelect label="Reasoning effort" onValueChange={setEffort} options={EFFORTS} value={effort} />;
 }
 
-function MenuPill() {
+function MenuKey() {
   const [web, setWeb] = useState(true);
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
-      <ComposerMenu icon={<Terminal aria-hidden="true" size={16} />} label="More controls" menuLabel="Chat controls">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Workspace</DropdownMenuLabel>
-          <DropdownMenuCheckboxItem checked={web} onCheckedChange={setWeb}>
-            Search the web
-          </DropdownMenuCheckboxItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>Clear the conversation</DropdownMenuItem>
-      </ComposerMenu>
-      <p style={note} role="status">
-        Web search {web ? "on" : "off"}. A setting stays in the menu; an action closes it.
-      </p>
-    </div>
+    <ComposerMenu icon={<Terminal aria-hidden="true" />} label="More controls" menuLabel="Chat controls">
+      <DropdownMenuGroup>
+        <DropdownMenuLabel>Workspace</DropdownMenuLabel>
+        <DropdownMenuCheckboxItem checked={web} onCheckedChange={setWeb}>
+          Search the web
+        </DropdownMenuCheckboxItem>
+      </DropdownMenuGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem>Clear the conversation</DropdownMenuItem>
+    </ComposerMenu>
   );
 }
 
@@ -515,9 +603,9 @@ export const composerSelectExamples: ExampleSet = {
   examples: [
     {
       id: "value",
-      title: "A pill that picks a value",
+      title: "A key that picks a value",
       description:
-        "The pill says what is chosen; the list shows two lines a row, with the mark and a tick on the one in use. The arrows, Home, End and typeahead come from Select.",
+        "The key says what is chosen, and is filled away from the usual value. The list has a line and a hint for each option, and a tick on the one in use. The arrows, Home, End and typeahead come from Select.",
       code: `const [effort, setEffort] = useState("low");
 
 <ComposerSelect
@@ -529,14 +617,14 @@ export const composerSelectExamples: ExampleSet = {
   ]}
   value={effort}
 />`,
-      render: () => <PickPill />,
+      render: () => <PickKey />,
       align: "center",
     },
     {
       id: "menu",
-      title: "A pill that opens a menu",
+      title: "A key that opens a menu",
       description:
-        "For settings that stay and actions that happen once: a checkbox item keeps the menu open, an item closes it and runs.",
+        "For settings that stay and actions that happen once: a checkbox item keeps the menu open, and an item closes it and runs.",
       code: `<ComposerMenu label="More controls" menuLabel="Chat controls" icon={<Terminal />}>
   <DropdownMenuGroup>
     <DropdownMenuLabel>Workspace</DropdownMenuLabel>
@@ -547,7 +635,7 @@ export const composerSelectExamples: ExampleSet = {
   <DropdownMenuSeparator />
   <DropdownMenuItem>Clear the conversation</DropdownMenuItem>
 </ComposerMenu>`,
-      render: () => <MenuPill />,
+      render: () => <MenuKey />,
       align: "center",
     },
   ],
@@ -559,35 +647,28 @@ const SENT = "Ship the reading measure with the release.";
 
 function Editor({ fail = false }: { fail?: boolean }) {
   const [text, setText] = useState(SENT);
-  const [editing, setEditing] = useState(true);
-  const [said, setSaid] = useState("");
+  // Open from the start, without taking the focus of the page; the pencil opens it again, and then it does.
+  const [editing, setEditing] = useState<"at first" | "again" | null>("at first");
   const pencil = useRef<HTMLButtonElement>(null);
+  if (!editing)
+    return (
+      <ChatMessage actions={<MessageActions><EditMessageAction onClick={() => setEditing("again")} ref={pencil} /></MessageActions>} from="user" pinActions>
+        {text}
+      </ChatMessage>
+    );
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-2)", inlineSize: "100%" }}>
-      {editing ? (
-        <EditableMessage
-          hint="Sending it again replaces the answers after it."
-          onCancel={() => setEditing(false)}
-          onSubmit={async (next) => {
-            if (fail) throw new Error("The message could not be sent. Check the connection and try again.");
-            setText(next);
-            setEditing(false);
-            setSaid(`Sent again as “${next}”.`);
-          }}
-          returnFocusRef={pencil}
-          value={text}
-        />
-      ) : (
-        <ChatMessage actions={<MessageActions><EditMessageAction onClick={() => setEditing(true)} ref={pencil} /></MessageActions>} from="user" pinActions>
-          {text}
-        </ChatMessage>
-      )}
-      {said ? (
-        <p style={note} role="status">
-          {said}
-        </p>
-      ) : null}
-    </div>
+    <EditableMessage
+      autoFocus={editing === "again"}
+      hint="Sending it again replaces the answers after it."
+      onCancel={() => setEditing(null)}
+      onSubmit={async (next) => {
+        if (fail) throw new Error("The message could not be sent. Check the connection and try again.");
+        setText(next);
+        setEditing(null);
+      }}
+      returnFocusRef={pencil}
+      value={text}
+    />
   );
 }
 
@@ -597,7 +678,7 @@ export const editableMessageExamples: ExampleSet = {
       id: "in-place",
       title: "Edited where it stands",
       description:
-        "The editor is the bubble: the same fill, the same corners and the same cap, so opening it does not reflow the thread. Ctrl or Command with Enter sends.",
+        "The editor stands where the bubble stood, with its first word where the first word was. Ctrl or Command with Enter sends, Escape leaves the message as it was, and the focus goes back to the pencil.",
       code: `{editing ? (
   <EditableMessage
     hint="Sending it again replaces the answers after it."
@@ -621,7 +702,7 @@ export const editableMessageExamples: ExampleSet = {
       id: "refused",
       title: "A send that fails",
       description:
-        "A rejection keeps the draft, says the reason it gave in a role=alert and leaves the editor open, so nothing typed is lost.",
+        "A promise that is rejected keeps the draft and the editor open, and its reason is said under the field. Change the message and send it to see one.",
       code: `onSubmit={async (next) => {
   const answer = await api.edit(message.id, next);
   if (!answer.ok) throw new Error(answer.reason);

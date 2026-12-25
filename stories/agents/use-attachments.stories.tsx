@@ -89,7 +89,7 @@ function Refused() {
         Choose pictures
       </Button>
       <Attachments items={attachments.items} onRemove={attachments.remove} size="sm" variant="grid" />
-      <p data-slot="refused" role="status" style={{ margin: 0, color: "var(--fui-danger-ink)", fontSize: "var(--fui-text-xs)" }}>
+      <p data-slot="refused" role="status" style={{ margin: 0, fontSize: "var(--fui-text-xs)" }}>
         {lines.join(" ")}
       </p>
     </div>
