@@ -3,11 +3,13 @@
  * is read by hand and inflated with DecompressionStream, and the SpreadsheetML is read by a small XML reader. What it reads:
  * values, shared and inline strings, formula results (not formulas' recalculation), dates in both date systems, the common
  * number formats, several sheets (hidden ones are left out), column widths, merged cells and frozen panes. What it does
- * not: the old binary .xls, .ods, password-protected workbooks, charts, pictures, styles and conditional formats.
+ * not: the old binary .xls, .ods, password-protected workbooks, charts, pictures, styles, conditional formats, and that a
+ * row is hidden, so it is shown.
  * What a product takes from here is in `workbook.ts`.
  */
 
 import type { Worksheet, SheetCell, SheetMerge, Workbook } from "./spreadsheet-data";
+import { formatDuration } from "./format";
 import { parseAddress } from "./spreadsheet-data";
 import { dateFormat, numberFormat } from "./intl";
 
@@ -310,7 +312,9 @@ export function serialToDate(serial: number, date1904 = false): Date {
   return new Date(Math.round((days - 25569) * 86_400_000));
 }
 
-function formatDate(date: Date, code: string, locale: string = "en"): string {
+/** A date as the format code shows it, or nothing for a value that is past every calendar, which a workbook may well have. */
+function dateCell(date: Date, code: string, locale: string): SheetCell | undefined {
+  if (Number.isNaN(date.getTime())) return undefined;
   const bare = code.replace(/"[^"]*"/g, "").replace(/\[[^\]]*\]/g, "");
   const hasDate = /[dy]/i.test(bare) || /m{3,}/i.test(bare) || (/m/i.test(bare) && !/[hs]/i.test(bare));
   const hasTime = /[hs]/i.test(bare);
@@ -319,7 +323,15 @@ function formatDate(date: Date, code: string, locale: string = "en"): string {
   if (hasDate) options.dateStyle = "medium";
   if (hasTime) options.timeStyle = seconds ? "medium" : "short";
   if (!hasDate && !hasTime) options.dateStyle = "medium";
-  return dateFormat(locale, options).format(date);
+  return { value: date, text: dateFormat(locale, options).format(date) };
+}
+
+/** A length of time, and nothing for the time of a day: the format counts hours past a day (`[h]:mm`), or has none (`mm:ss`). */
+function lengthCell(days: number, code: string, locale: string): SheetCell | undefined {
+  const bare = code.replace(/"[^"]*"|\\./g, "");
+  if (!/\[[hms]+\]/i.test(bare) && !/^m+:?s/i.test(bare)) return undefined;
+  const text = formatDuration(Math.round(Math.abs(days) * 86_400) * 1000, { locale, hours: /h/i.test(bare) ? "always" : "never" });
+  return { value: days, text: days < 0 ? `-${text}` : text };
 }
 
 // ------------------------------------------------------------------ XLSX
@@ -397,13 +409,11 @@ export async function readXlsx(data: ArrayBuffer | Uint8Array, { locale = "en", 
         else if (type === "e") value = { value: null, error: raw ?? "#ERROR!" };
         else if (type === "d" && raw) {
           const date = new Date(raw.endsWith("Z") || /[+-]\d\d:\d\d$/.test(raw) ? raw : `${raw}Z`);
-          value = { value: date, text: formatDate(date, format, locale) };
+          value = dateCell(date, format, locale) ?? { value: raw };
         } else if (raw !== undefined && raw !== "") {
           const number = Number(raw);
-          if (isDateFormat(format)) {
-            const date = serialToDate(number, date1904);
-            value = { value: date, text: formatDate(date, format, locale) };
-          } else value = { value: number, text: formatNumber(number, format, locale) };
+          if (isDateFormat(format)) value = lengthCell(number, format, locale) ?? dateCell(serialToDate(number, date1904), format, locale);
+          value ??= { value: number, text: formatNumber(number, format, locale) };
         }
         if (!value && formula) value = { value: null };
         if (!value) continue;

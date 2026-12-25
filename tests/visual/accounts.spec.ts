@@ -140,7 +140,7 @@ test("a migration goes by keyboard from the invitation to the approval, and the 
   await press("Tab", "Space");
   await expect(secret).toHaveAttribute("type", "text");
   await press("Tab", "Enter");
-  await expect(key("Copied")).toBeFocused();
+  await expect(key("Copy invitation secret")).toBeFocused();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("secret-ada-0000-1111");
   await key("Hide invitation").focus();
   await press("Enter");

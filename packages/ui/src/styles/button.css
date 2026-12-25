@@ -211,8 +211,11 @@
     --fui-button-hover: color-mix(in oklab, var(--destructive) 90%, var(--fui-shade));
     --fui-button-press: color-mix(in oklab, var(--destructive) 80%, var(--fui-shade));
   }
+  /* A key is a square of its size: a grid or a column that stretches its items would make it as tall as they are wide. */
   .fui-button:is([data-size^="icon"], [class*="fui-button-size-icon"]) {
     aspect-ratio: 1;
+    block-size: fit-content;
+    inline-size: fit-content;
     min-inline-size: var(--fui-size);
     padding: 0;
   }
@@ -222,17 +225,6 @@
     --fui-button-border: transparent;
     --fui-button-hover: var(--fui-fill-press);
     --fui-button-press: var(--fui-fill-press);
-  }
-  @media (forced-colors: active) {
-    /* Pressed is a fill, which a forced palette takes away: a bar under the words says it, as in every toggle. */
-    .fui-button[aria-pressed="true"]::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0.25rem;
-      inset-block-end: 2px;
-      block-size: 3px;
-      background: Highlight;
-    }
   }
   .fui-button:is(
       [data-variant="default"],
@@ -403,6 +395,7 @@
   .fui-toolbar[data-orientation="vertical"] {
     flex-direction: column;
     align-items: stretch;
+    inline-size: fit-content;
   }
   [data-density="compact"] .fui-toolbar {
     --fui-control-height-xs: 24px;

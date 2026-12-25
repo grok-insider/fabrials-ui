@@ -155,8 +155,9 @@ test("sidebar menu: rows render without a provider (expanded), the count is a sp
   const bar = declared(styles, ".fui-sidebar-menu-button[data-active]::before");
   assert.equal(bar["inset-inline-start"], "0");
   assert.equal(bar.width, "var(--fui-bar)");
-  // A count, a state or a tag keeps its width at the end of the row, and the name is what gives way.
-  assert.deepEqual(declared(styles, '.fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"]):not(:first-child)'), { flex: "none", "margin-inline-start": "auto" });
+  // A count, a state or a tag keeps its width, and the name is what gives way.
+  assert.equal(declared(styles, ".fui-sidebar-menu-badge").flex, "none");
+  assert.equal(declared(styles, '.fui-sidebar-menu-button > :is(.fui-badge, .fui-status, [data-slot="badge"])').flex, "none");
 });
 
 // ------------------------------------------------------------------------------ Resizable
@@ -169,8 +170,16 @@ test("resizable handle: a hairline, stronger under a pointer, Stormlight only wi
   assert.equal(declared(styles, '.fui-resizable-handle[data-separator="focus"]')["box-shadow"], "0 0 0 1px var(--ring)");
   assert.equal(declared(styles, '.fui-resizable-handle[data-separator="disabled"]').background, "transparent");
   assert.equal(declared(styles, '.fui-resizable-handle[aria-orientation="horizontal"]')["block-size"], "1px");
+  // Its line is a background, which forced colours take away.
+  assert.equal(declared(styles, '.fui-resizable-handle:not([data-separator="disabled"])', "@media (forced-colors: active)").background, "CanvasText");
   assert.equal(declared(styles, '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"])', "@media (forced-colors: active)").outline, "3px solid Highlight");
   assert.equal(typeof ResizableHandle, "function");
+});
+
+test("description list auto: the column gap is stated outside the query, which only changes the tracks", () => {
+  const item = '.fui-description-list[data-layout="auto"] .fui-description-item';
+  assert.deepEqual(declared(styles, item), { "grid-template-columns": "minmax(0, 1fr)", gap: "var(--fui-space-0-5) var(--fui-space-4)" });
+  assert.deepEqual(declared(styles, item, "@container fui-description-list (min-width: 30rem)"), { "grid-template-columns": "minmax(8rem, 11rem) minmax(0, 1fr)" });
 });
 
 // -------------------------------------------------------------------------- SettingsSection
@@ -222,10 +231,10 @@ test("PageHeader: the way back is a slot of its own over the title, and a header
     renderToStaticMarkup(<PageHeader breadcrumb={<nav>Machines</nav>} title="studio-01" description="d" actions={<i>a</i>} />),
     '<header class="fui-page-header"><div class="fui-page-breadcrumb"><nav>Machines</nav></div><div class="fui-page-heading"><h1 class="fui-page-title">studio-01</h1><p class="fui-description">d</p></div><div class="fui-actions"><i>a</i></div></header>',
   );
-  // eyebrow is on its way out, and until then it draws what it drew.
+  // eyebrow is on its way out. Until then it is over the title like the way back, so the actions are on the title's line with it too.
   assert.equal(
     renderToStaticMarkup(<PageHeader eyebrow="September" title="Usage" />),
-    '<header class="fui-page-header"><div class="fui-page-heading"><div class="fui-eyebrow">September</div><h1 class="fui-page-title">Usage</h1></div></header>',
+    '<header class="fui-page-header"><div class="fui-eyebrow">September</div><div class="fui-page-heading"><h1 class="fui-page-title">Usage</h1></div></header>',
   );
 });
 
@@ -241,6 +250,7 @@ test("page chrome is flat: the headers are the page's own tone and the sign-in c
   assert.equal(card.background, "var(--card)");
   assert.equal(card["border-radius"], "var(--fui-radius-plate)");
   for (const sign of ["border", "box-shadow"]) assert.equal(card[sign], undefined, `the card has no ${sign}: its tone is what sets it apart`);
+  assert.equal(declared(styles, ".fui-auth-card", "(forced-colors: active)").border, "1px solid CanvasText");
 });
 
 test("SectionHeader aside: beside the title, outside the heading; without it there is no row around the title", () => {
@@ -304,7 +314,16 @@ test("tabs: the word is on the line of its panel, the line is as wide as the wor
   assert.equal(declared(styles, ".fui-tab").padding, "0");
   // A column says the current tab with a fill: no line, no surface, no edge.
   const column = '.fui-tabs-list[data-orientation="vertical"]';
-  assert.equal(declared(styles, `${column} > .fui-tab[data-active]`).background, "var(--fui-fill)");
+  assert.equal(declared(styles, `:where(${column}) > .fui-tab[data-active]`).background, "var(--fui-fill)");
   assert.equal(declared(styles, `${column} > .fui-tabs-indicator`).display, "none");
   assert.deepEqual([declared(styles, column).border, declared(styles, column).background], ["0", undefined]);
+});
+
+test("what is off: a row, a tab, a step and a page fade as far as the ink of a control that is off", () => {
+  const faded = styleRules(styles).flatMap(({ selectors, declarations }) =>
+    declarations.filter(([property]) => property === "opacity" && selectors.join().includes("disabled")).map(([, value]) => [selectors.join(", "), value]),
+  );
+  assert.ok(faded.length >= 6);
+  for (const [selector, value] of faded) assert.equal(value, "0.45", selector);
+  assert.match(declared(styles, ".fui-button:is(:disabled, [data-disabled]):not([data-loading])").color, /var\(--foreground\) 45%/);
 });

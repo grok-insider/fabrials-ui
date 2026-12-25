@@ -686,6 +686,7 @@ test("forced colors: a glyph is in the ink of the words beside it, in a page who
     ["tests-behaviour--menu-rows", ".fui-menu-item", 6],
     ["tests-commands--palette", ".fui-command-item", 2],
     ["tests-commands--palette", ".fui-command-input-wrapper", 1],
+    ["tests-documents--sheets", ".fui-spreadsheet-note", 1],
   ] as const) {
     await openTheme(page, id, "dark");
     const inks = await page.locator(`${beside} > svg:visible`).evaluateAll((all) =>

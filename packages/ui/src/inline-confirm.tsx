@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type RefObject } from "react";
+import type { HeadingLevel } from "./page-header";
 import { assignRef, classes } from "./shared";
 import {
   ConfirmAnswers,
@@ -15,7 +16,7 @@ export type InlineConfirmAcknowledgement = ConfirmAcknowledgement;
 type QuestionProps = ConfirmQuestionProps &
   Omit<ComponentProps<"div">, keyof ConfirmQuestionProps> & {
     /** Makes the title a heading. Without it the title is a paragraph that names the group. */
-    headingLevel?: 2 | 3 | 4 | 5 | 6;
+    headingLevel?: HeadingLevel;
     /** The safe answer was given: the cancel button or Escape. */
     onCancel?: () => void;
     /** `false` shows the question without moving the focus or scrolling: one that is already on the page when it loads. */

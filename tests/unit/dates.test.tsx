@@ -70,6 +70,8 @@ test("a range marks its ends, and its plate and its days run between them; disab
   assert.equal(html.match(/aria-selected="true"/g)?.length, 4);
   assert.equal(html.match(/data-selected=""/g)?.length, 2);
   for (const end of ["2026-11-09", "2026-11-12"]) assert.match(cell(html, end).button, /data-selected=""/);
+  // While it loads an end is a grey shape as a key is, and not the one dark plate of the skeleton.
+  assert.equal(html.match(/data-selected="" data-skeleton="fill"/g)?.length, 2);
   assert.match(cell(html, "2026-11-10").around, /aria-selected="true" data-in-range=""/);
   assert.match(cell(html, "2026-11-15").button, /data-disabled=""[^>]*aria-disabled="true"/);
   const half = render(<Calendar mode="range" selected={{ from: NOV_12 }} today={TODAY} />);
@@ -112,6 +114,14 @@ test("pickers: a field-like trigger, the placeholder while empty, a hidden yyyy-
   assert.match(range, /name="trip" value="2026-12-21"/);
   assert.match(range, /name="tripEnd" value="2027-01-04"/);
   assert.match(render(<DateRangePicker aria-label="Trip" defaultValue={{ from: NOV_12 }} locale="es" />), /<span>12 nov 2026 –<\/span>/);
+});
+
+test("a date that is not one, as of a field without a value, is no date", () => {
+  const none = new Date("");
+  assert.equal(render(<Calendar selected={none} today={TODAY} />), render(<Calendar selected={undefined} today={TODAY} />));
+  assert.equal(render(<Calendar mode="range" selected={{ from: NOV_12, to: none }} today={TODAY} />), render(<Calendar mode="range" selected={{ from: NOV_12 }} today={TODAY} />));
+  assert.equal(render(<DatePicker aria-label="Due" clearable name="due" value={none} />), render(<DatePicker aria-label="Due" clearable name="due" value={null} />));
+  assert.equal(render(<DateRangePicker aria-label="Trip" name="trip" value={{ from: none, to: none }} />), render(<DateRangePicker aria-label="Trip" name="trip" value={null} />));
 });
 
 test("a picker that is off posts nothing and cannot be cleared", () => {

@@ -67,6 +67,7 @@ export function cellText(cell: SheetCell | CellValue | undefined, locale: Intl.L
   if (typeof value === "number") return numberFormat(locale, { maximumFractionDigits: 10, useGrouping: false }).format(value);
   if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
   if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return "";
     const midnight = value.getUTCHours() === 0 && value.getUTCMinutes() === 0 && value.getUTCSeconds() === 0;
     return dateFormat(locale, midnight ? { dateStyle: "medium", timeZone: "UTC" } : { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(value);
   }

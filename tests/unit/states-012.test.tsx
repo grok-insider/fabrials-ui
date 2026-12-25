@@ -573,6 +573,12 @@ test("an error state shows only what it is given, in the host's words", () => {
   assert.match(html, /href="\/chats">Retour aux discussions<\/a><a href="\/status">Status<\/a>/);
 });
 
+test("the reference of an error is in the mono face once, whatever the host's words do with it", () => {
+  const words = (reference: (id: string) => string) => renderToStaticMarkup(<ErrorState labels={{ reference }} reference="ref" />).match(/reference"><span>(.*?)<\/span>/)![1];
+  assert.equal(words((id) => `Your ref is ${id}.`), "Your ref is <code>ref</code>.");
+  assert.equal(words((id) => `Case ${id.slice(0, 2)}`), "Case re");
+});
+
 test("a back button is a button with an arrow that is not read; as a link it keeps the link's own semantics", () => {
   const html = renderToStaticMarkup(<BackButton />);
   assert.match(html, /^<button type="button" class="fui-button fui-back-button" data-slot="back-button" data-variant="outline" data-size="default">/);

@@ -71,8 +71,10 @@
     overscroll-behavior-x: contain;
     outline: none;
   }
+  /* Moved by nothing: without it, Firefox leaves out the lines between the rows while the page stands at some fractions of a pixel. */
   .fui-spreadsheet-canvas {
     position: relative;
+    translate: 0;
   }
   .fui-spreadsheet-head {
     position: sticky;
@@ -109,8 +111,10 @@
     border-block-end: 1px solid var(--fui-separator);
     text-align: center;
   }
+  /* Under a number, as much as the line under a cell: without it, in Firefox and Safari it stands 1 px lower than the words. */
   .fui-spreadsheet-rowheader {
     inline-size: var(--fui-spreadsheet-gutter);
+    padding-block-end: 1px;
     border-inline-end: 1px solid var(--fui-separator);
     text-align: end;
   }
@@ -175,6 +179,9 @@
   @media (forced-colors: active) {
     .fui-spreadsheet {
       border: 1px solid CanvasText;
+    }
+    .fui-spreadsheet-note svg {
+      color: inherit;
     }
     .fui-spreadsheet-letter[data-active] {
       padding-block-start: 2px;

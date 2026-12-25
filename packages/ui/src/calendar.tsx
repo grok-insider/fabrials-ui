@@ -17,6 +17,8 @@ import {
   matchesDate,
   monthIndex,
   parseISODate,
+  realDate,
+  realRange,
   startOfDay,
   startOfMonth,
   toISODate,
@@ -100,9 +102,9 @@ export function CalendarDayButton({ className, ...props }: ComponentProps<"butto
   return <button type="button" data-slot="calendar-day" className={classes("fui-calendar-day", className)} {...props} />;
 }
 
-function nextRange(range: DateRange | undefined, day: Date): DateRange {
-  if (!range?.from || range.to) return { from: day, to: undefined };
-  return compareDays(day, range.from) < 0 ? { from: day, to: range.from } : { from: range.from, to: day };
+function nextRange({ from, to }: DateRange, day: Date): DateRange {
+  if (!from || to) return { from: day, to: undefined };
+  return compareDays(day, from) < 0 ? { from: day, to: from } : { from, to: day };
 }
 
 const mark = (on: boolean) => (on ? "" : undefined);
@@ -135,6 +137,7 @@ const Day = /* @__PURE__ */ memo(function Day({ iso, number, name, outside, toda
         data-outside={mark(outside)}
         data-today={mark(today)}
         data-selected={mark(picked)}
+        data-skeleton={picked ? "fill" : undefined}
         data-disabled={mark(off)}
         aria-current={today ? "date" : undefined}
         aria-disabled={off || undefined}
@@ -186,9 +189,9 @@ export function Calendar(props: CalendarProps) {
   const controlled = "selected" in props;
   const [ownSelection, setOwnSelection] = useState<Date | DateRange | undefined>(defaultSelected);
   const selection = controlled ? selected : ownSelection;
-  const single = range ? undefined : (selection as Date | undefined);
-  const span = range ? (selection as DateRange | undefined) : undefined;
-  const anchor = startOfDay(single ?? span?.from ?? today);
+  const single = range ? undefined : realDate(selection as Date | undefined);
+  const span = realRange(range ? (selection as DateRange | undefined) : undefined);
+  const anchor = startOfDay(single ?? span.from ?? today);
   const [ownMonth, setOwnMonth] = useState(defaultMonth ?? anchor);
   const [focused, setFocused] = useState(anchor);
   const [looked, setLooked] = useState<string>();
@@ -203,7 +206,7 @@ export function Calendar(props: CalendarProps) {
   const isShown = (date: Date) => monthIndex(date) >= at && monthIndex(date) < at + numberOfMonths;
   const isOff = (date: Date) => matchesDate(date, disabled) || monthIndex(date) < earliest || monthIndex(date) > latest;
   // The focused day while it is on show, else the selection, today or the 1st.
-  const tabStop = [focused, single, span?.from, today].find((date) => date && isShown(date)) ?? shown;
+  const tabStop = [focused, single, span.from, today].find((date) => date && isShown(date)) ?? shown;
 
   useEffect(() => {
     if (!moved.current) return;
@@ -255,9 +258,9 @@ export function Calendar(props: CalendarProps) {
   };
 
   // With one end chosen, the plate runs to the day under the pointer or the keyboard.
-  const unfinished = !!span?.from && !span.to;
+  const unfinished = !!span.from && !span.to;
   const look = parseISODate(unfinished ? looked : undefined);
-  const preview = look && !isOff(look) && !isSameDay(look, span?.from) ? nextRange(span, look) : undefined;
+  const preview = look && !isOff(look) && !isSameDay(look, span.from) ? nextRange(span, look) : undefined;
 
   const caption = dateFormat(locale, { month: "long", year: "numeric" });
   const full = dateFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -278,7 +281,7 @@ export function Calendar(props: CalendarProps) {
       }}
       data-slot="calendar"
       data-mode={mode}
-      data-range={span?.from ? (span.to || preview ? "complete" : "partial") : undefined}
+      data-range={span.from ? (span.to || preview ? "complete" : "partial") : undefined}
       data-preview={mark(!!preview)}
       className={classes("fui-calendar", className)}
     >
@@ -338,7 +341,7 @@ export function Calendar(props: CalendarProps) {
                         const iso = toISODate(day);
                         const outside = monthIndex(day) !== at + offset;
                         if (outside && !showOutsideDays) return <td key={iso} role="presentation" />;
-                        const picked = isSameDay(day, single) || isSameDay(day, span?.from) || isSameDay(day, span?.to);
+                        const picked = isSameDay(day, single) || isSameDay(day, span.from) || isSameDay(day, span.to);
                         return (
                           <Day
                             key={iso}
@@ -524,7 +527,8 @@ export function DatePicker({
 }: DatePickerProps) {
   const locale = gridLocale(useLocale(ownLocale));
   const labels = useLabels("datePicker", DATE_PICKER_LABELS, { placeholder, clear: clearLabel });
-  const [date, setDate] = useValue(value, defaultValue, onValueChange);
+  const [own, setDate] = useValue(value, defaultValue, onValueChange);
+  const date = realDate(own);
   return (
     <Picker
       {...props}
@@ -534,7 +538,7 @@ export function DatePicker({
       text={date ? dateFormat(locale, format).format(date) : undefined}
       days={[date]}
       selection={(close) => ({
-        selected: date ?? undefined,
+        selected: date,
         required: true,
         onSelect: (next) => {
           setDate(next ?? null);
@@ -569,9 +573,9 @@ export function DateRangePicker({
 }: DateRangePickerProps) {
   const locale = gridLocale(useLocale(ownLocale));
   const labels = useLabels("datePicker", DATE_PICKER_LABELS, { rangePlaceholder: placeholder, clearRange: clearLabel });
-  const [range, setRange] = useValue(value, defaultValue, onValueChange);
+  const [own, setRange] = useValue(value, defaultValue, onValueChange);
   const narrow = useIsMobile();
-  const { from, to } = range ?? {};
+  const { from, to } = realRange(own);
   const written = dateFormat(locale, format);
   return (
     <Picker
@@ -584,7 +588,7 @@ export function DateRangePicker({
       days={[from, to]}
       selection={(close) => ({
         mode: "range",
-        selected: range ?? undefined,
+        selected: { from, to },
         onSelect: (next) => {
           setRange(next ?? null);
           if (next?.to) close();

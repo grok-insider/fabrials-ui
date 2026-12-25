@@ -91,7 +91,7 @@ const arabic: Rows = [1204, 1310, 980, 1475, 1530, 610, 420].map((value, index) 
   errors: 40 + index * 9,
 }));
 
-const spanish: Rows = [1204.5, 11310.25, 9800, 14750.75, 15300, 6100, 4200].map((value, index) => ({ day: `${14 + index} sept`, cost: value }));
+const german: Rows = [1204.5, 11310.25, 9800, 14750.75, 15300, 6100, 4200].map((value, index) => ({ day: `${14 + index}. Sept.`, own: value, shared: Math.round(value / 4) }));
 
 function Pair({ children }: { children: ReactNode }) {
   return <div style={{ display: "grid", gap: "var(--fui-space-4)", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 26rem), 1fr))" }}>{children}</div>;
@@ -102,7 +102,7 @@ function FormsPage() {
     <Page
       wide
       title="Charts"
-      description="Every form of a plot with fixed data. The pointer, or the arrows once a plot has focus, moves the crosshair; Escape lets it go. A key of the legend leaves its series alone and brings the others back."
+      description="Every form of a plot with fixed data. The pointer, or the arrows once a plot has focus, moves the crosshair; Escape lets it go. A key of the legend shows its series by itself, and brings the others back."
     >
       <Block title="Bars">
         <Pair>
@@ -205,7 +205,7 @@ function FormsPage() {
           </Frame>
         </Pair>
       </Block>
-      <Block title="Other languages" description="The scale reads from left to right in every one.">
+      <Block title="Other languages" description="The scale reads from left to right in every one, and a long name goes on in another line of the tip.">
         <Pair>
           <Frame dir="rtl">
             <SeriesChart
@@ -224,7 +224,19 @@ function FormsPage() {
             />
           </Frame>
           <Frame>
-            <SeriesChart caption="Coste por día" data={spanish} height={240} labels={{ label: "Día" }} locale="es" series={[{ key: "cost", label: "Coste" }]} xKey="day" />
+            <SeriesChart
+              caption="Kosten je Tag nach Umgebung"
+              data={german}
+              height={208}
+              labels={{ label: "Tag", noValue: "Kein Wert", total: "Gesamtkosten" }}
+              locale="de"
+              series={[
+                { key: "own", label: "Eigene Entwicklungsumgebungen" },
+                { key: "shared", label: "Gemeinsam genutzte Bereitstellungsumgebungen" },
+              ]}
+              stacked
+              xKey="day"
+            />
           </Frame>
         </Pair>
       </Block>

@@ -149,6 +149,30 @@ test("XLSX by hand: shared and rich strings, styles, a formula's cached result, 
   }
 });
 
+test("a cell with the format of a date and a value past every calendar keeps its value, and the workbook opens", async () => {
+  const cells = '<c r="A1" s="2"><v>34600123456</v></c><c r="B1" s="2" t="d"><v>soon</v></c><c r="C1" s="2" t="d"><v>2026-01-05</v></c>';
+  const { sheets } = await readXlsx(zip(workbookFiles(`<worksheet><sheetData><row r="1">${cells}</row></sheetData></worksheet>`)), { locale: "en-GB" });
+  assert.deepEqual(sheets[0]!.rows, [[{ value: 34600123456, text: "34600123456" }, { value: "soon" }, { value: new Date(Date.UTC(2026, 0, 5)), text: "5 Jan 2026" }]]);
+  // A sheet the host makes may have a date that is not one.
+  assert.equal(cellText(new Date("")), "");
+});
+
+test("a length of time is not a time of the day", async () => {
+  // Three of the format codes every workbook has, one of its own, and a time of the day beside them.
+  const cells: [format: number, days: number, text: string][] = [
+    [46, 1.5, "36:00:00"],
+    [45, 330 / 86_400, "5:30"],
+    [47, 90 / 1440, "90:00"],
+    [170, -0.25, "-6:00:00"],
+    [20, 0.5, "12:00"],
+  ];
+  const styles = `<styleSheet><numFmts><numFmt numFmtId="170" formatCode="[h]:mm"/></numFmts><cellXfs>${cells.map(([format]) => `<xf numFmtId="${format}"/>`).join("")}</cellXfs></styleSheet>`;
+  const row = cells.map(([, days], style) => `<c s="${style}"><v>${days}</v></c>`).join("");
+  const { sheets } = await readXlsx(zip(workbookFiles(`<worksheet><sheetData><row>${row}</row></sheetData></worksheet>`, { "xl/styles.xml": styles })), { locale: "en-GB" });
+  assert.deepEqual(sheets[0]!.rows[0]!.map((cell) => cellText(cell)), cells.map(([, , text]) => text));
+  assert.deepEqual(sheets[0]!.rows[0]![0], { value: 1.5, text: "36:00:00" });
+});
+
 test("a workbook made by another program (openpyxl) reads: visible sheets only, formats, dates, merges, frozen panes", async () => {
   const book = await readXlsx(readFileSync(new URL("../fixtures/workbook.xlsx", import.meta.url)), { locale: "en-GB" });
   assert.deepEqual(book.sheets.map((sheet) => sheet.name), ["Usage", "Notes"]);
@@ -236,7 +260,8 @@ test("the viewer: a read-only grid with letters, row numbers, the address bar, t
   assert.match(html, /data-kind="number"[^>]*>3</);
   assert.match(html, /data-kind="boolean"[^>]*>TRUE</);
   assert.ok(element(html, 'role="gridcell"', 'aria-colspan="2"', 'aria-selected="true"'));
-  assert.match(html, /role="tablist" aria-label="Sheets"/);
+  // Firefox stops Tab at whatever scrolls, and here the tabs are the stops.
+  assert.match(html, /<div class="fui-tabs-strip fui-spreadsheet-tabs" tabindex="-1"><div role="tablist" aria-label="Sheets"/);
   assert.match(html, /role="tab" aria-selected="true"/);
   const empty = renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Blank", rows: [] }] }} />);
   assert.match(empty, /This sheet is empty\./);
@@ -276,4 +301,21 @@ test("what a file brings: a hidden column, merged cells once, a formula in words
   assert.ok(element(html, 'aria-description="=SUM(C2:C3)"', 'data-kind="number"'));
   assert.match(html, /data-kind="error"[^>]*>#REF!</);
   assert.match(html, /only its first part is shown/);
+});
+
+test("a sheet with every column hidden says that it is empty, and has no active cell", () => {
+  const html = renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Plan", columnWidths: [0, 0], rows: [["a", "b"]] }] }} />);
+  assert.match(html, /class="fui-spreadsheet-address"><\/span>.*This sheet is empty\./);
+  assert.doesNotMatch(html, /role="grid"/);
+});
+
+test("merged cells that go past the last value are part of the sheet, and those that start there are not", () => {
+  const rows = [["Rounds"], ["What to look at"]];
+  const merges = [
+    { top: 1, left: 0, bottom: 3, right: 1 },
+    { top: 8, left: 0, bottom: 9, right: 0 },
+  ];
+  const html = renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Plan", merges, rows }] }} />);
+  assert.ok(element(html, 'role="grid"', 'aria-rowcount="5"'));
+  assert.deepEqual([...html.matchAll(/role="rowheader"[^>]*>(\d+)</g)].map(([, number]) => number), ["1", "2", "3", "4"]);
 });
