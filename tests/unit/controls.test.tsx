@@ -10,6 +10,8 @@ import {
   FieldSet,
   FileInput,
   IconButton,
+  InputGroup,
+  InputGroupText,
   MultiSelect,
   NativeCheckbox,
   NativeRadio,
@@ -44,6 +46,18 @@ test("icon button is named by aria-label, or by a hidden text node, never both",
   assert.match(keyed, /aria-keyshortcuts="Meta\+K"/);
   assert.equal(keyShortcutsValue("Esc"), "Escape");
   assert.equal(keyShortcutsValue(undefined), undefined);
+});
+
+test("a pressed button looks the same in every variant, at rest, under a pointer, while it is held and while it is off", () => {
+  const pressed = declared(styles, '.fui-button[aria-pressed="true"]');
+  assert.equal(pressed["--fui-button-press"], pressed["--fui-button-bg"]);
+  for (const variant of ["accent", "outline", "secondary", "ghost", "link", "destructive"])
+    for (const colour of Object.keys(declared(styles, `.fui-button:is([data-variant="${variant}"], .fui-button-${variant})`)).filter((name) => name.startsWith("--")))
+      assert.ok(colour in pressed, `${colour} of ${variant} comes back when it is pressed`);
+  // Being off takes the ink. What it says about the fill and the edge of a variant is for a button that is not pressed.
+  const off = styleRules(styles).filter(({ selectors, declarations }) => /^\.fui-button.*:is\(:disabled, /.test(selectors[0]!) && declarations.some(([name]) => name.startsWith("--fui-button")));
+  assert.equal(off.length, 2);
+  for (const { selectors } of off) assert.match(selectors[0]!, /:not\(\[data-loading\], \[aria-pressed="true"\]\)$/);
 });
 
 test("toolbar renders one named toolbar with labelled groups, separators and text-node names", () => {
@@ -105,6 +119,9 @@ test("a field set that is off turns off every control in it, except what stands 
       <ChoiceGroup aria-label="answer">
         <ChoiceOption value="a">Harbour</ChoiceOption>
       </ChoiceGroup>
+      <InputGroup aria-label="address">
+        <InputGroupText>https://</InputGroupText>
+      </InputGroup>
     </>
   );
   /** The names of the controls that are off, in the order they are written. */
@@ -117,7 +134,7 @@ test("a field set that is off turns off every control in it, except what stands 
       {children}
     </FieldSet>
   );
-  assert.deepEqual(new Set(off(renderToStaticMarkup(set({ disabled: true }, "reminders", inside)))), new Set(["copy", "weekends", "when", "morning", "volume", "answer"]));
+  assert.deepEqual(new Set(off(renderToStaticMarkup(set({ disabled: true }, "reminders", inside)))), new Set(["copy", "weekends", "when", "morning", "volume", "answer", "address"]));
   assert.deepEqual(off(renderToStaticMarkup(set({}, "reminders", inside))), []);
   // A set inside: off with the outer one, its legend too; off on its own, its legend stays.
   const nested = (outer: boolean, inner: boolean) => new Set(off(renderToStaticMarkup(set({ disabled: outer }, "outer", set({ disabled: inner }, "inner", <Checkbox aria-label="copy" />)))));
@@ -278,6 +295,8 @@ test("native select: the chevron is the control's quiet ink, flips for rtl, surv
   assert.equal(base["background-image"].match(/linear-gradient\(/g)?.length, 2);
   assert.equal(base["--fui-chevron"], "var(--fui-quiet, var(--muted-foreground))");
   assert.doesNotMatch(Object.values(base).join(" "), /url\(/);
+  // Every measure of it grows with the text, the weight of its line too.
+  assert.doesNotMatch(Object.values(base).join(" "), /px/);
   // The control's end is physical in background-position: rtl places the two strokes again, at the inline end (the left).
   const strokes = (selector: string) => declared(styles, selector)["background-position"].split(", ");
   assert.deepEqual(strokes(select), ["right calc(var(--fui-chevron-end) + 0.3125rem) center", "right var(--fui-chevron-end) center"]);
@@ -287,6 +306,6 @@ test("native select: the chevron is the control's quiet ink, flips for rtl, surv
     assert.equal(declared(styles, fill)["background-color"], "var(--fui-fill)", fill);
     assert.equal(declared(styles, fill).background, undefined, fill);
   }
-  // Forced colors keep a gradient's own colors on a Canvas fill, so the browser draws its native arrow.
+  // A forced palette has no ink for a gradient, so the browser draws its native arrow.
   assert.deepEqual(declared(styles, select, "(forced-colors: active)"), { appearance: "auto", "background-image": "none" });
 });

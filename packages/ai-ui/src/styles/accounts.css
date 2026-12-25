@@ -139,9 +139,14 @@
   .fb-form > .fui-section-header {
     margin-block-end: 0;
   }
-  /* A check box answers 12 px over and under its words. That is room for a finger, not air between two fields. */
+  /* A check box answers 2 px over and under its words, and 12 on touch. That is room for a hand, not air between two fields. */
   .fb-form > .fui-native-choice {
-    margin-block: calc(-1 * var(--fui-space-3));
+    margin-block: -0.125rem;
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fb-form > .fui-native-choice {
+      margin-block: calc(-1 * var(--fui-space-3));
+    }
   }
   /* A value to copy, and its key beside it. */
   .fb-copied {

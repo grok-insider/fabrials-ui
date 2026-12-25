@@ -5,7 +5,7 @@ import * as React from "react";
 import { classes as cn } from "./shared";
 import { Button } from "./button";
 import { canonicalSize, type SizeWord } from "./canonical-size";
-import { FieldContext } from "./field-context";
+import { useAroundOff } from "./field-context";
 import { Input } from "./input";
 import { Textarea } from "./textarea";
 
@@ -18,7 +18,7 @@ function InputGroup({
   size?: SizeWord;
 }) {
   // The words beside the control are part of it, and off with it.
-  const off = React.useContext(FieldContext)?.disabled;
+  const off = useAroundOff();
   return (
     <div
       aria-disabled={off || undefined}

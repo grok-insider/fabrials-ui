@@ -70,7 +70,7 @@ function FieldRequired({ label }: { label: string }) {
 }
 
 function FieldOptional({ label }: { label: string }) {
-  return <span className="fui-field-optional">{label}</span>;
+  return <span className="fui-field-optional">{` ${label}`}</span>;
 }
 
 /** Holds the control and what belongs with it, so a field can put a description between two pieces. */

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { Profiler, useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { Announcer, LabelsProvider } from "@fabrials/ui";
+import { Announcer, LabelsProvider, Loading } from "@fabrials/ui";
 import { AgentThinking, GenerationFrame, ReasoningDisclosure, SearchStepsDisclosure, TaskList, ToolCall } from "@fabrials/ai-ui";
 
 beforeEach(() => void vi.useFakeTimers());
@@ -158,6 +158,21 @@ test("a screen reader hears each label once, never the body that grows, the cloc
   ]);
 });
 
+test("the line that thinks is a status of its own, so nothing says its words a second time", async () => {
+  const line = (label: string) => (
+    <Announcer>
+      <AgentThinking label={label} timer={false} />
+    </Announcer>
+  );
+  const { heard, stop } = listen();
+  const { rerender } = render(line("Reading the schema"));
+  await wait(50);
+  rerender(line("Copying the invoices"));
+  await wait(50);
+  stop();
+  expect(heard).toEqual(["Reading the schema", "Copying the invoices"]);
+});
+
 test("an answer that was over before it was shown says nothing", async () => {
   const { heard, stop } = listen();
   render(
@@ -171,6 +186,24 @@ test("an answer that was over before it was shown says nothing", async () => {
   await wait(100);
   stop();
   expect(heard).toEqual([]);
+});
+
+test("a skeleton says nothing, and what it stood for is said once it is there", async () => {
+  const page = (loading: boolean) => (
+    <Announcer>
+      <Loading when={loading}>
+        <ToolCall name="run" state="running" />
+      </Loading>
+    </Announcer>
+  );
+  const { heard, stop } = listen();
+  const { rerender } = render(page(true));
+  await wait(100);
+  expect(heard).toEqual(["Loading"]);
+  rerender(page(false));
+  await wait(100);
+  stop();
+  expect(heard).toEqual(["Loading", "Running run"]);
 });
 
 test("a picture that fails is one alert with its reason, and its light goes out only if it was seen working", async () => {
@@ -240,13 +273,34 @@ test("asking is said once and does not take the focus", async () => {
   expect(document.activeElement).toBe(screen.getByLabelText("Message"));
 });
 
-test("the answer that disappears leaves the focus on the row it answered", async () => {
+test("the answer that disappears leaves the focus on the row it answered, which is not announced as well", async () => {
   render(<Asking after={<ToolCall input="bun run migrate" name="run_command" state="running" />} />);
+  await wait(50);
+  const { heard, stop } = listen();
   const key = screen.getByRole("button", { name: "Allow once" });
   key.focus();
   fireEvent.click(key);
   await wait(50);
+  stop();
   expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Running run_command/ }));
+  expect(heard).toEqual([]);
+});
+
+test("a key turned off while its answer travels has not lost the focus, and one the reader left has", () => {
+  const call = (state: "approval" | "running", sending: boolean) => (
+    <ToolCall actions={state === "approval" ? <button disabled={sending}>Allow once</button> : null} input="x" name="run" state={state} />
+  );
+  for (const sending of [true, false]) {
+    const { rerender } = render(call("approval", false));
+    const key = screen.getByRole("button", { name: "Allow once" });
+    key.focus();
+    rerender(call("approval", sending));
+    // What a browser does with a focused key that is turned off, and what a click beside it does.
+    act(() => key.blur());
+    rerender(call("running", false));
+    expect(document.activeElement === screen.getByRole("button", { name: /^Running run/ })).toBe(sending);
+    cleanup();
+  }
 });
 
 test("a row without a body takes the focus itself, and an answer that moved the focus keeps it there", async () => {
@@ -256,16 +310,15 @@ test("a row without a body takes the focus itself, and an answer that moved the 
   await wait(50);
   expect(document.activeElement).toBe(screen.getByTestId("row"));
   cleanup();
-  const sends = (
+  const call = (asks: boolean) => (
     <>
-      <input aria-label="Message" ref={(node) => node?.focus()} />
-      <ToolCall input="x" name="run_command" state="running" />
+      {asks ? null : <input aria-label="Message" ref={(node) => node?.focus()} />}
+      <ToolCall actions={asks ? <button>Allow once</button> : null} input="x" key="call" name="run_command" state={asks ? "approval" : "running"} />
     </>
   );
-  render(<Asking after={sends} />);
+  const { rerender } = render(call(true));
   screen.getByRole("button", { name: "Allow once" }).focus();
-  press("Allow once");
-  await wait(50);
+  rerender(call(false));
   expect(document.activeElement).toBe(screen.getByLabelText("Message"));
 });
 
@@ -289,6 +342,19 @@ test("the clock shows whole seconds from the first one on, and nothing but the c
   expect(time(container)).toBe("1m 04s");
   observer.disconnect();
   expect([...changed]).toEqual(["fui-activity-time"]);
+});
+
+test("a row at work is drawn once a second", async () => {
+  let drawn = 0;
+  render(
+    <Profiler id="row" onRender={() => (drawn += 1)}>
+      <AgentThinking />
+    </Profiler>,
+  );
+  await wait(10);
+  drawn = 0;
+  for (let tenth = 0; tenth < 30; tenth += 1) await wait(100);
+  expect(drawn).toBe(3);
 });
 
 test("the clock counts from when the work began and stops where it ended", async () => {

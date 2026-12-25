@@ -57,9 +57,10 @@
   .fui-slider[data-disabled] :is(.fui-slider-label, .fui-slider-value) {
     color: var(--muted-foreground);
   }
+  /* A tick stands under the middle of the cap, which goes from one end of the track to the other. */
   .fui-slider-marks {
     position: absolute;
-    inset-inline: 0.3125rem;
+    inset-inline: 0;
     top: calc(50% + 0.5rem);
     height: 0.375rem;
     pointer-events: none;
@@ -74,6 +75,9 @@
   .fui-slider-mark[data-labelled] {
     height: 0.4375rem;
     background: var(--muted-foreground);
+  }
+  .fui-slider-mark[data-edge="end"] {
+    margin-inline-start: -1px;
   }
   /* A label is centred on its tick, except at the ends of the track, where it turns inward so it never leaves the slider.
      Logical like Base UI's thumbs, so a right-to-left slider mirrors its ruler. */
@@ -117,16 +121,19 @@
     flex-direction: column;
     min-height: 10rem;
     min-width: 1.75rem;
-    padding: 0.375rem 0;
+    padding: 0.3125rem 0;
   }
   .fui-slider[data-orientation="vertical"] .fui-slider-track {
-    width: 0.375rem;
+    width: 0.25rem;
     height: 100%;
     min-height: 9rem;
   }
   .fui-slider[data-orientation="vertical"] .fui-slider-thumb {
-    width: 1.25rem;
-    height: 0.75rem;
+    width: 1.125rem;
+    height: 0.625rem;
+  }
+  .fui-slider[data-orientation="vertical"] .fui-slider-thumb::before {
+    inset: -0.5625rem -0.8125rem;
   }
   @media (prefers-reduced-motion: no-preference) {
     /* A value set from elsewhere slides there. Under a finger or the arrow keys the cap is where they put it, at once. */
@@ -154,8 +161,9 @@
       background: GrayText;
     }
   }
+  /* A long name wraps at half of the row, so there is a track to drag. */
   .fui-slider[data-label] {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr) auto;
   }
   .fui-slider-label {
     min-inline-size: 0;
@@ -173,7 +181,7 @@
   }
   .fui-slider-group {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr) auto;
     align-items: center;
     column-gap: var(--fui-space-3);
     row-gap: var(--fui-space-3);
@@ -182,7 +190,7 @@
   .fui-slider-group > .fui-slider {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr) auto;
     align-items: center;
   }
   @supports (grid-template-columns: subgrid) {

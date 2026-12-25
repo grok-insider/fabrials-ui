@@ -122,5 +122,10 @@ test("fields and slots are flat wells with the quiet edge, the slider's cap is a
   const cap = declared(styles, ".fui-slider-thumb");
   assert.equal(cap["box-shadow"], undefined);
   assert.equal(cap["background-color"], "var(--foreground)");
+  // Upright, it is the same cap on the same track, turned.
+  const upright = '.fui-slider[data-orientation="vertical"]';
+  const turned = declared(styles, `${upright} .fui-slider-thumb`);
+  assert.deepEqual([turned.height, turned.width], [cap.width, cap.height]);
+  assert.equal(declared(styles, `${upright} .fui-slider-track`).width, declared(styles, ".fui-slider-track").height);
   assert.equal(declared(styles, ".fui-slider-indicator", "(forced-colors: active)").background, "Highlight");
 });

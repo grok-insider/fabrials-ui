@@ -342,6 +342,7 @@ test("words that run against the page still show their newest end, as far from t
     await page.evaluate((side) => (document.documentElement.dir = side), dir);
     await say(page, "");
     await say(page, VERSIONS[language]);
+    await expect(pill.locator(".fui-live-pill-words")).toHaveAttribute("data-overflowing", "");
     const seen = await pill.evaluate((node) => {
       const box = (element: Element) => element.getBoundingClientRect();
       const [bars, room] = [box(node.querySelector(".fui-signal-meter")!), box(node.querySelector(".fui-live-pill-words")!)];

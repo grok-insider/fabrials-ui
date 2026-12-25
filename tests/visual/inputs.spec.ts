@@ -43,9 +43,15 @@ test("password: the eye is a toggle, Caps Lock is said, and a submitted form hid
   const field = page.getByLabel("Account password");
   const toggle = page.getByRole("form", { name: "Sign in" }).getByRole("button", { name: "Show password" });
   await expect(field).toHaveAttribute("type", "password");
+  const eye = await toggle.innerHTML();
   await toggle.click();
   await expect(field).toHaveAttribute("type", "text");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  // A pressed key says it once: a fill, in full ink, under the same eye.
+  await page.mouse.move(0, 0);
+  expect(await toggle.innerHTML()).toBe(eye);
+  const ink = (node: Element) => getComputedStyle(node).color;
+  await expect.poll(() => toggle.evaluate(ink)).toBe(await field.evaluate(ink));
   await field.focus();
   await page.keyboard.press("Enter");
   await expect(field).toHaveAttribute("type", "password");
@@ -103,6 +109,15 @@ test("slider: a thumb takes focus, arrows and End move it, a range names both th
   await quality.focus();
   await page.keyboard.press("ArrowRight");
   await expect(quality).toHaveAttribute("aria-valuenow", "4");
+  // Each step has its tick under the middle of the cap.
+  for (const [step, key] of ["Home", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight"].entries()) {
+    await page.keyboard.press(key);
+    const off = await page.locator(".fui-slider[data-marks]").evaluate((slider, index) => {
+      const middle = (node: Element) => node.getBoundingClientRect().left + node.getBoundingClientRect().width / 2;
+      return Math.abs(middle(slider.querySelectorAll(".fui-slider-mark")[index]!) - middle(slider.querySelector(".fui-slider-thumb")!));
+    }, step);
+    expect(off, `step ${step + 1}`).toBeLessThan(1);
+  }
 });
 
 test("right to left, with the direction provider: Left raises the value and the thumb sits on the end of the fill", async ({ page }) => {

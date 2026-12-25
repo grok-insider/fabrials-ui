@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
-import { Eye, EyeOff, TriangleAlert } from "lucide-react";
+import { Eye, TriangleAlert } from "lucide-react";
 import { canonicalSize, type SizeWord } from "./canonical-size";
 import { useFieldControl } from "./field-context";
 import { IconKey } from "./icon-key";
@@ -97,7 +97,7 @@ export function PasswordInput({
           className="fui-password-input-toggle"
           onClick={() => setVisible((shown) => !shown)}
         >
-          {visible ? <EyeOff /> : <Eye />}
+          <Eye />
         </IconKey>
       </div>
       {warn ? (
