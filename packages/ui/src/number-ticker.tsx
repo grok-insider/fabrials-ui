@@ -1,14 +1,13 @@
 "use client";
 // The idea and the props come from the number ticker of Spectrum UI (beUI, Apache-2.0), copied 2026-09-22.
 
-import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import { formatCount } from "./format";
 import { useProvidedLocale } from "./labels";
 import { classes } from "./shared";
 
 export type NumberTickerProps = Omit<ComponentProps<"span">, "children"> & {
   value: number;
-  digitClassName?: string;
   /**
    * The locale the number is grouped in ("12,480", "12.480"). Without one, here or from a `LabelsProvider`, the digits are
    * plain; `false` keeps them plain inside a provider.
@@ -37,30 +36,13 @@ function leaving(was: string, text: string) {
   return from;
 }
 
-/** `text` with each digit as `draw` returns it. What stands between two digits stays in one piece: a symbol can be two characters. */
-const eachDigit = (text: string, draw: (digit: string, place: number) => ReactNode) => {
-  let left = text.length;
-  return text.split(/([0-9])/).map((part) => {
-    const place = left;
-    left -= part.length;
-    return DIGIT.test(part) ? draw(part, place) : part;
-  });
-};
-
 /**
  * A number that rolls to a new value like an odometer. What is in the page is the number itself, as text, from the first paint
  * and from the first frame of a change: it is read, selected and found as any other. Only the digits that changed turn, each a
  * column of 0 to 9 drawn over the text until the roll ends; a change half way starts from where the columns are. It reads left
  * to right whatever the page does.
  */
-export function NumberTicker({
-  value,
-  className,
-  digitClassName,
-  locale: ownLocale,
-  format,
-  ...props
-}: NumberTickerProps) {
+export function NumberTicker({ value, className, locale: ownLocale, format, ...props }: NumberTickerProps) {
   const locale = useProvidedLocale(typeof ownLocale === "boolean" ? undefined : ownLocale);
   const row = useRef<HTMLSpanElement>(null);
 
@@ -88,18 +70,21 @@ export function NumberTicker({
     };
   }, [turning]);
 
+  let left = text.length;
   return (
     <span className={classes("fui-ticker", className)} data-rolling={turning ? true : undefined} {...props}>
-      {digitClassName ? eachDigit(text, (digit, place) => <span className={digitClassName} key={place}>{digit}</span>) : text}
+      {text}
       {turning && (
         <span aria-hidden="true" className="fui-ticker-row" ref={row}>
-          {eachDigit(text, (digit, place) => {
-            const from = turning[place];
-            if (from === undefined) return digitClassName ? <span className={digitClassName} key={place}>{digit}</span> : digit;
+          {/* What stands between two digits stays in one piece: a symbol can be two characters. */}
+          {text.split(/([0-9])/).map((part) => {
+            const place = left;
+            left -= part.length;
+            if (!DIGIT.test(part) || turning[place] === undefined) return part;
             return (
-              <span className={classes("fui-ticker-digit", digitClassName)} key={place}>
-                {digit}
-                <span className="fui-ticker-column" style={{ "--fui-ticker-from": from, "--fui-ticker-to": digit } as CSSProperties} />
+              <span className="fui-ticker-digit" key={place}>
+                {part}
+                <span className="fui-ticker-column" style={{ "--fui-ticker-from": turning[place], "--fui-ticker-to": part } as CSSProperties} />
               </span>
             );
           })}

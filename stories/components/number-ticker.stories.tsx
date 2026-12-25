@@ -102,7 +102,6 @@ const meta = {
     value: { control: "number" },
     locale: { control: "text" },
     format: { control: false },
-    digitClassName: { control: false },
   },
 } satisfies Meta<typeof NumberTicker>;
 

@@ -33,8 +33,6 @@ test("it takes the props of the span it is, and its class names merge", () => {
     html(<NumberTicker className="big" data-slot="total" id="total" style={{ color: "red" }} value={5} />),
     '<span class="fui-ticker big" data-slot="total" id="total" style="color:red">5</span>',
   );
-  // A class for the digits wants a box round each, at rest too.
-  assert.equal(html(<NumberTicker digitClassName="x" format={(value) => `${value}%`} value={42} />), '<span class="fui-ticker"><span class="x">4</span><span class="x">2</span>%</span>');
 });
 
 test("the number reads left to right on any page, in figures of one width that no kerned pair draws together", () => {
