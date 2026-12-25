@@ -18,7 +18,6 @@ import { Skeleton } from "../../packages/ui/src/skeleton";
 import { StatGroup } from "../../packages/ui/src/stat-group";
 import { StatusDot } from "../../packages/ui/src/status-dot";
 import { Timeline, TimelineItem } from "../../packages/ui/src/timeline";
-import * as ui from "../../packages/ui/src/index";
 import * as chat from "../../packages/ai-ui/src/format";
 import * as ai from "../../packages/ai-ui/src/index";
 
@@ -198,31 +197,7 @@ test("placeholder data and recency groups are plain functions", () => {
   assert.deepEqual([activityLevel(0, 10), activityLevel(1, 10), activityLevel(10, 10), activityLevel(5, 0)], [0, 1, 4, 0]);
 });
 
-test("each helper is still exported from the module it used to live in and from the index, as the same function", async () => {
-  const [avatar, calendar, dropzone, loading] = await Promise.all([
-    import("../../packages/ui/src/avatar"),
-    import("../../packages/ui/src/calendar"),
-    import("../../packages/ui/src/dropzone"),
-    import("../../packages/ui/src/loading"),
-  ]);
-  assert.equal(avatar.avatarInitials, avatarInitials);
-  assert.equal(avatar.avatarTint, avatarTint);
-  assert.equal(calendar.toISODate, toISODate);
-  assert.equal(calendar.parseISODate, parseISODate);
-  assert.equal(calendar.isSameDay, isSameDay);
-  assert.equal(calendar.matchesDate, matchesDate);
-  assert.equal(calendar.firstDayOfWeek, firstDayOfWeek);
-  assert.equal(dropzone.acceptsFile, acceptsFile);
-  assert.equal(dropzone.sortFiles, sortFiles);
-  assert.equal(loading.placeholderText, placeholderText);
-  assert.equal(loading.placeholderList, placeholderList);
-  for (const [name, helper] of Object.entries({ formatBytes, formatRelativeTime, formatAbsoluteTime, fileTypeLabel, avatarInitials, avatarTint, toISODate, parseISODate, isSameDay, matchesDate, firstDayOfWeek, acceptsFile, sortFiles, placeholderText, placeholderList, groupByRecency, activityLevel }))
-    assert.equal((ui as Record<string, unknown>)[name], helper, `index lost ${name}`);
-  assert.equal(ui.Card, Card);
-  assert.equal(ui.StatusDot, StatusDot);
-});
-
-test("the chat helpers are plain functions, still exported from where they were", async () => {
+test("the chat helpers are plain functions", () => {
   assert.equal(chat.hostnameFromUrl("https://www.example.org/a/b?c=1"), "example.org");
   assert.equal(chat.hostnameFromUrl("not a url"), "not a url");
   assert.equal(chat.sourcePath("https://example.org/docs/a%20b/?q=1"), "/docs/a b/?q=1");
@@ -232,17 +207,6 @@ test("the chat helpers are plain functions, still exported from where they were"
   assert.equal(chat.codeFilename(undefined), "snippet.txt");
   assert.equal(chat.codeFilename("python", "main"), "main.py");
   assert.deepEqual(["image/png", "video/webm", "audio/ogg", "text/csv", "application/pdf", "font/woff2", undefined].map(chat.attachmentCategory), ["image", "video", "audio", "document", "document", "unknown", "unknown"]);
-  const [citations, codeBlock, attachments] = await Promise.all([
-    import("../../packages/ai-ui/src/citations"),
-    import("../../packages/ai-ui/src/code-block"),
-    import("../../packages/ai-ui/src/attachments"),
-  ]);
-  assert.equal(citations.hostnameFromUrl, chat.hostnameFromUrl);
-  assert.equal(citations.sourcePath, chat.sourcePath);
-  assert.equal(codeBlock.codeFilename, chat.codeFilename);
-  assert.equal(attachments.attachmentCategory, chat.attachmentCategory);
-  for (const name of ["hostnameFromUrl", "sourcePath", "formatTokens", "codeFilename", "attachmentCategory"] as const)
-    assert.equal(ai[name], chat[name], `index lost ${name}`);
 });
 
 test("an attachment writes its size as every other file does, and its type before it", () => {

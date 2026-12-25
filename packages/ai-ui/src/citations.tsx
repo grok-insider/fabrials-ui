@@ -82,8 +82,6 @@ export function useLinkPreview(url: string | undefined, loader: LinkPreviewLoade
   return { preview: null, loading: Boolean(url && loader && enabled) };
 }
 
-export { hostnameFromUrl, sourcePath } from "./format";
-
 export type SourcesLabels = {
   /** A source by its number: "Source 3". */
   source: (number: number) => string;

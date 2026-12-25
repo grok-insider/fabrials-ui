@@ -31,8 +31,6 @@ import { useLabels, useLocale } from "./labels";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { assignRef, classes } from "./shared";
 
-export { firstDayOfWeek, isSameDay, matchesDate, parseISODate, toISODate, type DateMatcher, type DateRange } from "./dates";
-
 export type CalendarLabels = { previousMonth: string; nextMonth: string };
 
 const CALENDAR_LABELS: CalendarLabels = { previousMonth: "Previous month", nextMonth: "Next month" };

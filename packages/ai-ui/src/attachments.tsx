@@ -8,8 +8,6 @@ import { useArrivals } from "./work-time";
 import { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
 import { FileTextIcon, ImageIcon, MusicIcon, OctagonXIcon, PaperclipIcon, VideoIcon, XIcon } from "./chat-icons";
 
-export { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
-
 export type AttachmentItem = {
   id: string;
   name: string;

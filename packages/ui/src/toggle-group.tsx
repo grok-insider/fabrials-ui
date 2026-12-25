@@ -10,8 +10,6 @@ import { useLabels } from "./labels";
 import { assignRef, classes, isInvalid, type StyledProps } from "./shared";
 import { toggleVariants, type ToggleSize, type ToggleVariant } from "./variants";
 
-export { toggleVariants, type ToggleSize, type ToggleVariant } from "./variants";
-
 /** Inside a `ToggleGroup` a `Toggle` is one of its keys: the track and the size are the group's. */
 const InGroup = createContext(false);
 

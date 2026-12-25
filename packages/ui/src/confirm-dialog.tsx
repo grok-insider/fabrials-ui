@@ -13,8 +13,6 @@ import {
 import { classes } from "./shared";
 import { ConfirmAnswers, useConfirmAction, type ConfirmOutcome, type ConfirmQuestionProps } from "./use-confirm-action";
 
-export type { ConfirmAcknowledgement, ConfirmFinalFocus, ConfirmLabels, ConfirmOutcome, ConfirmResult } from "./use-confirm-action";
-
 export type ConfirmDialogProps = ConfirmQuestionProps & {
   open: boolean;
   onOpenChange: (open: boolean) => void;

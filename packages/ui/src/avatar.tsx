@@ -5,8 +5,6 @@ import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import { avatarTint } from "./avatar-initials";
 import { classes, type StyledProps } from "./shared";
 
-export { avatarInitials, avatarTint } from "./avatar-initials";
-
 export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 const GroupSize = createContext<AvatarSize | undefined>(undefined);

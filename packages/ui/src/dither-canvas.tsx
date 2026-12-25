@@ -24,7 +24,6 @@ import { classes } from "./shared";
 import { documentTheme, subscribeDocumentTheme, themeOf } from "./theme";
 
 export type DitherTheme = "light" | "dark";
-export type { DitherSize, DitherTone } from "./dither";
 
 /**
  * Builds the brightness field for one paint; called again on resize and theme

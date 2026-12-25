@@ -39,7 +39,6 @@ import {
 } from "./accounts-labels";
 import { levelUnder, useWords } from "./accounts-parts";
 
-export type { ConsumptionTotal } from "./contracts";
 export type ConsumptionSource = SourceStatus;
 export type ConsumptionReport = Omit<Report, "records" | "records_truncated">;
 

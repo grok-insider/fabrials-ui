@@ -7,8 +7,6 @@ import { Button, type ButtonProps } from "./button";
 import { CloseContext, CloseScope, guardComposition, useCloseLabel, type CloseProps } from "./dialog-parts";
 import { assignRef, classes, type StyledProps } from "./shared";
 
-export type { DialogLabels } from "./dialog-parts";
-
 /** The dialog root. Escape during an IME composition does not close it. */
 export function Dialog<Payload = unknown>({ onOpenChange, ...props }: BaseDialog.Root.Props<Payload>) {
   return <BaseDialog.Root<Payload> {...props} onOpenChange={guardComposition(onOpenChange)} />;

@@ -29,13 +29,13 @@ export {
   ConsumptionView,
   type ConsumptionReport,
   type ConsumptionSource,
-  type ConsumptionTotal,
 } from "./consumption";
 export {
   SynchronizedConsumption,
   type ConsumptionSnapshot,
 } from "./synchronized-consumption";
 export type {
+  ConsumptionTotal,
   SynchronizedAccount,
   Observation,
   CreditBalance,
@@ -60,7 +60,6 @@ export type {
 } from "./contracts";
 export {
   CodeBlock,
-  codeFilename,
   useCopyToClipboard,
   type CodeBlockProps,
 } from "./code-block";
@@ -70,9 +69,7 @@ export {
   SourceCard,
   SourceFavicon,
   Sources,
-  hostnameFromUrl,
   sourceLabel,
-  sourcePath,
   sourcesLabel,
   useCitation,
   useLinkPreview,
@@ -110,10 +107,7 @@ export {
 export {
   AttachmentChip,
   Attachments,
-  attachmentCategory,
   attachmentDetail,
-  formatPercent,
-  type AttachmentCategory,
   type AttachmentChipProps,
   type AttachmentItem,
   type AttachmentVariant,
@@ -151,7 +145,7 @@ export { TaskList, type TaskItem, type TaskListLabels, type TaskListProps, type 
 export { ContextMeter, type ContextMeterProps, type ContextPart } from "./context-meter";
 export { GenerationFrame, type GenerationFrameProps, type GenerationStatus } from "./generation-frame";
 export { useArrivals, useWorkTime } from "./work-time";
-export { formatTokens } from "./format";
+export { attachmentCategory, codeFilename, formatPercent, formatTokens, hostnameFromUrl, sourcePath, type AttachmentCategory } from "./format";
 export {
   ChatComposer,
   ComposerButton,

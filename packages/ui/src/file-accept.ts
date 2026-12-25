@@ -1,5 +1,4 @@
-// What a dropzone keeps and what it refuses, as pure functions: no directive, so a server action can apply the same rules
-// to the files it receives. Still exported from "./dropzone".
+// What a dropzone keeps and what it refuses.
 
 export type FileRejection = { file: File; reason: "type" | "size" | "count" };
 

@@ -8,8 +8,6 @@ import { classes, useOverflowTabStop } from "@fabrials/ui/internal";
 import { CheckIcon, CopyIcon, DownloadIcon, OctagonXIcon } from "./chat-icons";
 import { codeFilename } from "./format";
 
-export { codeFilename } from "./format";
-
 export type CodeBlockLabels = {
   /** The name of the copy key. */
   copy: string;

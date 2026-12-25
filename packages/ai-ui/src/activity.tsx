@@ -5,7 +5,8 @@ import { useEffect, useState, type ComponentProps, type CSSProperties, type Reac
 import { Collapsible, CollapsibleContent, CollapsibleTrigger, formatDuration, plural, useLabels, useLocale } from "@fabrials/ui";
 import { classes } from "@fabrials/ui/internal";
 import { BrainIcon, ChevronDownIcon, ExternalLinkIcon, FileTextIcon, GlobeIcon, SearchIcon } from "./chat-icons";
-import { SourceFavicon, hostnameFromUrl, sourcePath, type FaviconResolver } from "./citations";
+import { SourceFavicon, type FaviconResolver } from "./citations";
+import { hostnameFromUrl, sourcePath } from "./format";
 import { WorkMark, WorkRow, type WorkRowProps } from "./work-row";
 import { arrival, useArrivals } from "./work-time";
 

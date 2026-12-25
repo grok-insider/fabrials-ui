@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Button, Loading, NativeSelect, StatePanel, placeholderList } from "@fabrials/ui";
 import { classes, subscribeTick } from "@fabrials/ui/internal";
-import { ConsumptionView, type ConsumptionReport, type ConsumptionTotal } from "./consumption";
-import type { LocalUsageSnapshotV2 } from "./contracts";
+import { ConsumptionView, type ConsumptionReport } from "./consumption";
+import type { ConsumptionTotal, LocalUsageSnapshotV2 } from "./contracts";
 import {
   accountsReason,
   synchronizedConsumptionLabels,
