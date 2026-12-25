@@ -35,7 +35,7 @@ function Changing({ id }: { id: string }) {
 
 function Bench() {
   return (
-    <Page description="Fixed values, at rest: an integer, a grouped number, a decimal, a pad, a sign, a locale with its own digits, one inside a figure, one that changes, and a right-to-left frame." title="Number ticker">
+    <Page description="Fixed values, at rest: an integer, a grouped number, a decimal, a unit, a sign, a locale with its own digits, one inside a figure, one that changes, and a right-to-left frame." title="Number ticker">
       <Block title="A value" description="Digits in the display voice, and the same number grouped for a reader of English.">
         <Frame width={480}>
           <div style={row}>
@@ -48,17 +48,17 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block title="Decimals, a pad and a sign" description="A formatter writes the decimals, a pad keeps four places, a proxy number in front, and a negative.">
+      <Block title="Decimals, a unit and a sign" description="A formatter writes the decimals, the zeros in front, the currency and the unit; and a negative.">
         <Frame width={480}>
           <div style={row}>
             <p id="ticker-decimals" style={figure}>
               <NumberTicker format={(value) => value.toFixed(2)} value={12.5} />
             </p>
             <p id="ticker-pad" style={figure}>
-              <NumberTicker pad={4} value={42} />
+              <NumberTicker format={(value) => String(value).padStart(4, "0")} value={42} />
             </p>
             <p id="ticker-affixes" style={figure}>
-              <NumberTicker prefix="$" suffix=" kg" value={7} />
+              <NumberTicker format={(value) => `$${value} kg`} value={7} />
             </p>
             <p id="ticker-negative" style={figure}>
               <NumberTicker value={-3} />
@@ -104,7 +104,7 @@ function Bench() {
             <Changing id="ticker-live-rtl" />
             <div style={row}>
               <p id="ticker-rtl-affixes" style={figure}>
-                <NumberTicker prefix="$" suffix=" kg" value={7} />
+                <NumberTicker format={(value) => `$${value} kg`} value={7} />
               </p>
               <p id="ticker-rtl-negative" style={figure}>
                 <NumberTicker value={-3} />

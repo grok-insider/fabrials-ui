@@ -8,9 +8,6 @@ import { classes } from "./shared";
 
 export type NumberTickerProps = Omit<ComponentProps<"span">, "children"> & {
   value: number;
-  pad?: number;
-  prefix?: string;
-  suffix?: string;
   digitClassName?: string;
   /**
    * The locale the number is grouped in ("12,480", "12.480"). Without one, here or from a `LabelsProvider`, the digits are
@@ -20,6 +17,7 @@ export type NumberTickerProps = Omit<ComponentProps<"span">, "children"> & {
    * hydrates. Pass a locale, or set one in a `LabelsProvider`.
    */
   locale?: Intl.LocalesArgument | boolean;
+  /** Writes the number yourself, with all that goes with it: decimals, a currency, a unit, zeros in front. */
   format?: (value: number) => string;
 };
 
@@ -57,9 +55,6 @@ const eachDigit = (text: string, draw: (digit: string, place: number) => ReactNo
  */
 export function NumberTicker({
   value,
-  pad,
-  prefix = "",
-  suffix = "",
   className,
   digitClassName,
   locale: ownLocale,
@@ -71,7 +66,7 @@ export function NumberTicker({
 
   const rounded = Math.round(value);
   const digits = ownLocale === true ? rounded.toLocaleString() : ownLocale === false || !locale ? String(rounded) : formatCount(rounded, locale);
-  const text = `${prefix}${format ? format(value) : digits.padStart(pad ?? 0, "0")}${suffix}`;
+  const text = format ? format(value) : digits;
 
   const [shown, setShown] = useState(text);
   /** The digits that turn, and nothing at rest. */

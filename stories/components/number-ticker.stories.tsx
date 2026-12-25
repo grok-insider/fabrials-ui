@@ -48,17 +48,13 @@ const examples: ExampleSet = {
       id: "words-and-locale",
       title: "Words around it, and the reader's digits",
       description:
-        "`prefix` and `suffix` stand on their sides of the number in either direction of the page. `locale` groups the number the reader's way, and a locale with its own digits writes them; `format` writes the whole number itself, decimals and all. `pad` keeps a fixed width with zeros.",
-      code: `<NumberTicker prefix="$" suffix=" kg" value={7} />
-<NumberTicker locale="de" value={12480} />
+        "`locale` groups the number the reader's way, and a locale with its own digits writes them. `format` writes the whole of it: decimals, a currency, a unit, zeros in front. They stand on their sides of the number in either direction of the page.",
+      code: `<NumberTicker locale="de" value={12480} />
 <NumberTicker locale="ar-EG" value={12480} />
 <NumberTicker format={(value) => value.toFixed(2)} value={12.5} />
-<NumberTicker pad={4} value={42} />`,
+<NumberTicker format={(value) => \`$\${value} kg\`} value={7} />`,
       render: () => (
         <div style={row}>
-          <p style={figure}>
-            <NumberTicker prefix="$" suffix=" kg" value={7} />
-          </p>
           <p style={figure}>
             <NumberTicker locale="de" value={12480} />
           </p>
@@ -69,7 +65,7 @@ const examples: ExampleSet = {
             <NumberTicker format={(value) => value.toFixed(2)} value={12.5} />
           </p>
           <p style={figure}>
-            <NumberTicker pad={4} value={42} />
+            <NumberTicker format={(value) => `$${value} kg`} value={7} />
           </p>
         </div>
       ),
@@ -106,9 +102,6 @@ const meta = {
     value: { control: "number" },
     locale: { control: "text" },
     format: { control: false },
-    pad: { control: "number" },
-    prefix: { control: "text" },
-    suffix: { control: "text" },
     digitClassName: { control: false },
   },
 } satisfies Meta<typeof NumberTicker>;

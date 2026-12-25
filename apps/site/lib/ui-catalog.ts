@@ -1477,11 +1477,8 @@ export const uiCatalog: UiCatalogItem[] = [
     ["NumberTicker"],
     [
       ["value", "number", "The number to show, as text. When it changes, the digits that are different turn to the new ones and the others stay where they are."],
-      ["prefix", "string", "Written before the digits and read with them: a currency, a sign."],
-      ["suffix", "string", "Written after the digits and read with them: a unit, with its space (\" kg\")."],
-      ["format", "(value) => string", "Writes the whole number yourself: decimals, a compact form."],
+      ["format", "(value) => string", "Writes the whole of it yourself: decimals, a currency, a unit, a compact form, zeros in front."],
       ["locale", "Intl.LocalesArgument | boolean", "The grouping and the digits: this prop, else a LabelsProvider's, else plain digits. true is the deprecated request for the device's locale, which a server cannot know."],
-      ["pad", "number", "The fewest digits to show, with zeros in front."],
       ["digitClassName", "string", "A class for each digit, which then has a box of its own."],
     ],
     "What is in the page is the number itself, at rest and while it rolls, so it is read once, selected and found with the browser's search. The columns are drawn over it and only where something may move: with reduced motion, in forced colours, on paper and without scripts the number is all there is. It reads left to right on any page.",

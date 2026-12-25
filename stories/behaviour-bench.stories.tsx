@@ -407,13 +407,13 @@ function TickerDemo() {
 export const NumberTicker: Story = {
   name: "Number ticker",
   render: () => (
-    <Page description="Rolling numbers: a plain one, a formatted one, a padded one with a prefix and suffix, and one a button changes." title="Number ticker">
+    <Page description="Rolling numbers: a plain one, a grouped one, one that a formatter writes, and one a button changes." title="Number ticker">
       <Block title="Values" description="The readable text is the final value, at every moment of the roll.">
         <Frame width={420}>
           <div style={{ display: "grid", gap: "0.75rem" }}>
             <NumberTickerPart value={128} />
             <NumberTickerPart locale value={48210} />
-            <NumberTickerPart pad={5} prefix="$" suffix=".00" value={42} />
+            <NumberTickerPart format={(value) => `$${value.toFixed(2).padStart(8, "0")}`} value={42} />
             <TickerDemo />
           </div>
         </Frame>

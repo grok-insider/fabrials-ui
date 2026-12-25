@@ -14,7 +14,7 @@ const html = (element: React.ReactElement) => renderToStaticMarkup(element);
 test("at rest a number is its text and nothing else, with what stands around it", () => {
   assert.equal(html(<NumberTicker value={7} />), '<span class="fui-ticker">7</span>');
   assert.equal(html(<NumberTicker locale="en" value={12_480} />), '<span class="fui-ticker">12,480</span>');
-  assert.equal(html(<NumberTicker prefix="$" suffix=" kg" value={42} />), '<span class="fui-ticker">$42 kg</span>');
+  assert.equal(html(<NumberTicker format={(value) => `$${value} kg`} value={42} />), '<span class="fui-ticker">$42 kg</span>');
   assert.equal(html(<NumberTicker locale="ar-EG" value={12_480} />), '<span class="fui-ticker">١٢٬٤٨٠</span>');
 });
 
@@ -23,7 +23,6 @@ test("the number is written by format, or in the reader's locale, or plain", () 
   assert.equal(read(<NumberTicker locale="de" value={48_210} />), "48.210");
   assert.equal(read(<NumberTicker value={12_480} />), "12480");
   assert.equal(read(<NumberTicker value={-3} />), "-3");
-  assert.equal(read(<NumberTicker pad={4} value={42} />), "0042");
   assert.equal(read(<NumberTicker format={(value) => value.toFixed(2)} value={12.5} />), "12.50");
   assert.equal(read(<LabelsProvider locale="de"><NumberTicker value={12_480} /></LabelsProvider>), "12.480");
   assert.equal(read(<LabelsProvider locale="de"><NumberTicker locale={false} value={12_480} /></LabelsProvider>), "12480");
@@ -35,7 +34,7 @@ test("it takes the props of the span it is, and its class names merge", () => {
     '<span class="fui-ticker big" data-slot="total" id="total" style="color:red">5</span>',
   );
   // A class for the digits wants a box round each, at rest too.
-  assert.equal(html(<NumberTicker digitClassName="x" suffix="%" value={42} />), '<span class="fui-ticker"><span class="x">4</span><span class="x">2</span>%</span>');
+  assert.equal(html(<NumberTicker digitClassName="x" format={(value) => `${value}%`} value={42} />), '<span class="fui-ticker"><span class="x">4</span><span class="x">2</span>%</span>');
 });
 
 test("the number reads left to right on any page, in figures of one width that no kerned pair draws together", () => {
