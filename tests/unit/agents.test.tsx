@@ -191,16 +191,6 @@ test("a picture being made says what it does and how far it got, a failure says 
   assert.doesNotMatch(done, /fui-working-light|fui-generation-status/);
 });
 
-test("the field of a picture can ripple, refine or scan, and a known progress places it", () => {
-  const frame = (props: object) => renderToStaticMarkup(<GenerationFrame alt="A harbour" status="generating" {...props} />);
-  assert.doesNotMatch(frame({}), /fui-generation-(field|ripple|refine|scan)/);
-  assert.match(frame({ effect: "ripple" }), /<span aria-hidden="true" class="fui-generation-ripple">/);
-  assert.match(frame({ effect: "refine" }), /<span aria-hidden="true" class="fui-generation-refine"><span data-layer="coarse"><\/span><span data-layer="fine"><\/span><span class="fui-generation-band"><\/span><\/span>/);
-  assert.match(frame({ effect: "scan", progress: 0.5 }), /<span aria-hidden="true" class="fui-generation-scan" data-progress="true" style="[^"]*--fui-scan-band:50%/);
-  for (const name of ["fui-generation-ripple", "fui-refine-pass", "fui-scan-band"]) assert.ok(movesOnlyWithMotion(name), name);
-  for (const drawn of ["ripple", "refine", "scan"]) assert.equal(declared(styles, `.fui-generation-${drawn}`, "(forced-colors: active)").display, "none", drawn);
-});
-
 test("an upload with a progress is a progressbar with a ring; a finished one fades its count", () => {
   const uploading = renderToStaticMarkup(
     <AttachmentChip item={{ id: "a", name: "q3.xlsx", mediaType: "application/vnd.ms-excel", status: "uploading", progress: 0.64 }} variant="grid" />,
@@ -242,7 +232,6 @@ test("the composer carries the working light while busy, unless told not to", ()
 
 test("a gradient in this sheet draws a light or a mask, never a surface", () => {
   const drawings = [
-    /^\.fui-generation-(field|ripple|refine|band|scan)\b/,
     /^\.fui-agent-mark[:[]/,
     /^\.fui-generation-page\b/,
     // The edge of the conversation, which lets the last lines fade into the dock without painting anything.

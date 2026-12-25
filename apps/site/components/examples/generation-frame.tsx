@@ -121,22 +121,6 @@ export function Picture({
       ),
     },
     {
-      id: "effects",
-      title: "Three ways to make a picture",
-      description:
-        "`effect` sets how the field moves while it works. Without it, the background stays plain. `ripple`: light ripples through square dots. `refine`: square cells in the working light grow finer, pass after pass, behind a band moving down, as a picture resolves. `scan`: a band of light sweeps down the dots. With a `progress`, the band and the passes follow it instead of running on their own. All three hold still under reduced motion.",
-      code: `<GenerationFrame status="generating" effect="ripple" alt={prompt} />
-<GenerationFrame status="generating" effect="refine" alt={prompt} />
-<GenerationFrame status="generating" effect="scan" alt={prompt} />`,
-      render: () => (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(9rem, 1fr))", gap: "var(--fui-space-4)", width: "min(100%, 34rem)" }}>
-          <GenerationFrame alt="A harbour at dusk" effect="ripple" label="Ripple" status="generating" />
-          <GenerationFrame alt="A harbour at dusk" effect="refine" label="Refine" status="generating" />
-          <GenerationFrame alt="A harbour at dusk" effect="scan" label="Scan" status="generating" />
-        </div>
-      ),
-    },
-    {
       id: "done",
       title: "The picture arrives",
       description:

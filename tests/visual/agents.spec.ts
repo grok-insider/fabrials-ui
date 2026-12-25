@@ -160,13 +160,6 @@ test("a picture being made says what it does and how far it got, and a failure i
   await expect(done!.getByRole("img", { name: "Orchard terraces" })).toBeVisible();
 });
 
-test("a picture can refine or scan", async ({ page }) => {
-  await open(page);
-  const frames = block(page, "The field of a picture");
-  await expect(frames.locator(".fui-generation-refine > [data-layer]")).toHaveCount(2);
-  await expect(frames.locator(".fui-generation", { has: page.locator(".fui-generation-scan") }).getByRole("progressbar", { name: "Making the image" })).toHaveAttribute("aria-valuenow", "62");
-});
-
 test("the keys over a finished picture are there for a pointer on it and for the keyboard in it", async ({ page }) => {
   await open(page);
   const done = block(page, "A picture being made").locator('.fui-generation[data-status="done"]');

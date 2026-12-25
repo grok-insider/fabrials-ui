@@ -2068,7 +2068,6 @@ export const uiCatalog: UiCatalogItem[] = [
       ["poster", "string", "A frame of the video, shown until it plays."],
       ["alt", "string", "What the picture shows, in words: usually the prompt."],
       ["aspectRatio", "number | string", "The shape of the frame before and after, as a number or a CSS ratio (\"4 / 3\"). 1 by default."],
-      ["effect", "ripple | refine | scan", "Optional field behind the status (plain by default): light ripples through square dots; cells in the working light grow finer, pass after pass, behind a band moving down; or a band sweeps down the dots."],
       ["label", "string", "What the frame is doing, in your words."],
       ["doneLabel", "string", "What a screen reader is told when the result is ready."],
       ["error", "ReactNode", "When it failed: why, and what to do about it (a key that tries again)."],

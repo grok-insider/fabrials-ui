@@ -32,11 +32,6 @@ export type GenerationFrameProps = Omit<ComponentProps<"figure">, "children"> & 
   alt: string;
   /** Width over height (a number) or a CSS ratio ("4 / 3"). Default 1. */
   aspectRatio?: number | string;
-  /**
-   * Optional field behind the status. By default the surface is plain. `ripple`: light through square dots; `refine`: square
-   * cells that grow finer, pass after pass, behind a band moving down; `scan`, a band of light sweeping down the field.
-   */
-  effect?: "ripple" | "refine" | "scan";
   /** What the frame is doing, in words. */
   label?: string;
   /** Shown under the picture. */
@@ -121,7 +116,6 @@ export function GenerationFrame({
   poster,
   alt,
   aspectRatio = 1,
-  effect,
   label,
   caption,
   error,
@@ -219,7 +213,6 @@ export function GenerationFrame({
           </>
         ) : (
           <>
-            {effect && working ? <GenerationField effect={effect} progress={progress} /> : null}
             {working && showPrompt && prompt ? (
               <p className="fui-generation-prompt" dir="auto">
                 {prompt}
@@ -251,31 +244,6 @@ export function GenerationFrame({
       </div>
       {caption ? <figcaption className="fui-generation-caption">{caption}</figcaption> : null}
     </figure>
-  );
-}
-
-/** A known progress places the field instead of the clock: which pass it is in and how far down the band is. */
-function GenerationField({ effect, progress }: { effect: "ripple" | "refine" | "scan"; progress?: number }) {
-  const share = progress === undefined ? undefined : Math.min(1, Math.max(0, progress));
-  const pass = share === undefined ? undefined : Math.min(2, Math.floor(share * 3));
-  const field =
-    share === undefined
-      ? undefined
-      : ({ "--fui-refine-pass": pass, "--fui-refine-band": `${(share * 3 - pass!) * 100}%`, "--fui-scan-band": `${share * 100}%` } as CSSProperties);
-  if (effect === "refine") {
-    return (
-      <span aria-hidden="true" className="fui-generation-refine" data-progress={share !== undefined || undefined} style={field}>
-        <span data-layer="coarse" />
-        <span data-layer="fine" />
-        <span className="fui-generation-band" />
-      </span>
-    );
-  }
-  return (
-    <>
-      <span aria-hidden="true" className="fui-generation-field" />
-      <span aria-hidden="true" className={`fui-generation-${effect}`} data-progress={share !== undefined || undefined} style={field} />
-    </>
   );
 }
 

@@ -234,7 +234,6 @@ export function AgentWorkbenchDemo() {
   const [stepIndex, setStepIndex] = useState(1);
   const [autoRun, setAutoRun] = useState(true);
   const [extraContext, setExtraContext] = useState(0);
-  const [genEffect, setGenEffect] = useState<"plain" | "ripple" | "refine" | "scan">("plain");
   const [genStatus, setGenStatus] = useState<"generating" | "done">("done");
   const [pickedFollowUp, setPickedFollowUp] = useState<string | null>(null);
 
@@ -434,36 +433,13 @@ export function AgentWorkbenchDemo() {
           <div className="pg-well">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="pg-section-label">Image generation</span>
-              <div className="flex items-center gap-2">
-                <ToggleGroup
-                  aria-label="Generation effect"
-                  size="sm"
-                  value={[genEffect]}
-                  onValueChange={(next) => {
-                    if (next[0]) {
-                      setGenEffect(next[0] as typeof genEffect);
-                      setGenStatus("generating");
-                    }
-                  }}
-                >
-                  <ToggleGroupItem value="plain">Plain</ToggleGroupItem>
-                  <ToggleGroupItem value="ripple">Ripple</ToggleGroupItem>
-                  <ToggleGroupItem value="refine">Refine</ToggleGroupItem>
-                  <ToggleGroupItem value="scan">Scan</ToggleGroupItem>
-                </ToggleGroup>
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => setGenStatus((s) => (s === "generating" ? "done" : "generating"))}
-                >
-                  <Sparkles />
-                  {genStatus === "generating" ? "Finish" : "Generate"}
-                </Button>
-              </div>
+              <Button size="xs" variant="outline" onClick={() => setGenStatus((s) => (s === "generating" ? "done" : "generating"))}>
+                <Sparkles />
+                {genStatus === "generating" ? "Finish" : "Generate"}
+              </Button>
             </div>
             <GenerationFrame
               status={genStatus}
-              effect={genEffect === "plain" ? undefined : genEffect}
               aspectRatio="16 / 10"
               alt="Orchard terraces at sunset"
               src={genStatus === "done" ? ORCHARD : undefined}

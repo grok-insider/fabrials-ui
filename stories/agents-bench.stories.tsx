@@ -228,12 +228,6 @@ function Bench() {
           />
         </div>
       </Block>
-      <Block title="The field of a picture" description="Refine and scan at rest.">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 14rem), 1fr))", gap: "var(--fui-space-6)" }}>
-          <GenerationFrame alt="A harbour at dusk" effect="refine" startedAt={started} status="generating" />
-          <GenerationFrame alt="A harbour at dusk" effect="scan" progress={0.62} status="generating" />
-        </div>
-      </Block>
       <Block title="Context" description="A quarter full with its legend, then past the warning and the danger thresholds.">
         <Frame width={420}>
           <div style={{ display: "grid", gap: "var(--fui-space-5)" }}>

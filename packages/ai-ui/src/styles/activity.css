@@ -331,10 +331,6 @@
   [data-fui-loading]
     > .fui-loading-content
     :is(
-      .fui-generation-field,
-      .fui-generation-ripple,
-      .fui-generation-refine,
-      .fui-generation-scan,
       .fui-attachment-ring,
       .fui-generation-page,
       .fui-stream-caret
