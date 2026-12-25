@@ -110,11 +110,11 @@ On 8 November the owner asked for varieties of animation (`a01b49a`), and on 25 
 
 ## Catalogue
 
-Done in this branch: `agent-thinking`, `activity`, `tool-call`, `task-list`, `generation-frame` and `context-meter`, each prop in a row of its own. `tool-call` has a set of examples now (`apps/site/components/examples/tool-call.tsx`), one of them a command that asks, and a page in Storybook, Agents/Tool call. It said that a call closes with Escape; it never did, and the sentence is gone.
+Done in this branch: `agent-thinking`, `activity-disclosure`, `tool-call`, `task-list`, `generation-frame` and `context-meter`, each prop in a row of its own. `tool-call` has a set of examples now (`apps/site/components/examples/tool-call.tsx`), one of them a command that asks, and a page in Storybook, Agents/Tool call. It said that a call closes with Escape; it never did, and the sentence is gone.
 
 `/docs/source-tally` disappears. The site has no redirects for the routes that go (`apps/site/next.config.ts`).
 
-Stale in this branch, and made again by `bun run registry:build` and `bun run registry:demo-code`: `apps/site/public/llms.txt` and `apps/site/lib/demo-code.generated.ts`.
+Stale in this branch, and made again by `bun run registry:build`: `apps/site/lib/demo-code.generated.ts`, which loses the code of `activity-disclosure` and `tool-call`: the pages of both show their examples, and the demos are gone.
 
 ## Skill
 
@@ -174,6 +174,6 @@ None to add and none to remove. Two things to know:
 
 - **Lines that wrap.** *code* gives `.fui-code-panel-body[data-wrap]` its own rules. With them, `ToolPart` passes `data-wrap={part === "input"}` and `activity.css` loses the two rules that start with `.fui-tool-call-part[data-part="input"]`, and `.fui-tool-call-code:focus-visible`, which the panel's body has too.
 - **The gap of a message.** `.fui-chat-message-body > .fui-activity + .fui-activity` takes back the 12 px that the body puts between its parts. A unit test in `tests/unit/agents.test.tsx` holds the two together; if *chat* changes that gap, it says so.
-- **Rules of mine in the sheets of *chat*.** `sources.css` may bring back `.fui-source-tally*`, the chevron of `:is(.fui-sources-trigger, .fui-activity-trigger)` and `.fui-search-result-host` and `-path`: nothing draws them. The rule for `Loading` left at the end of `activity.css` is for `.fui-attachment-ring` and `.fui-stream-caret`, which are *chat*'s.
+- **Rules of mine in the sheets of *chat*.** `sources.css` names `.fui-activity-trigger` in the two rules of its chevron, which `activity.css` has for itself, and `.fui-search-result-host` and `-path`, which nothing draws. *chat*'s copy also has the rules of `.fui-source-tally`. All of them go. The one rule for `Loading` left at the end of `activity.css` is for `.fui-attachment-ring` and `.fui-stream-caret`, which are *chat*'s.
 - Two sentences of other notes no longer hold: in `foundation.md`, "`AgentThinking`: `shimmer` keeps its meaning", and in `data.md`, "The count of `SourceTally` is plain text now".
 - **Helpers that may leave the index**, which no product uses: `ActivityIcon`, `reasoningLabel`, `searchDoneLabel`, `searchLabel`, `countSearches` (nothing in the package uses it either), `searchStepLabel`, `searchStepKindLabel`, `agentActivities`, `useWorkTime`, `formatTokens`, `toolCallLabel`, `toolPayload` and the type `ToolPayload`. Radiant uses `searchPhase`; `useArrivals` and `SearchStepList` are worth keeping for a host that draws rows of its own.
