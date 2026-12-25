@@ -24,6 +24,7 @@ import {
   FieldSet,
   FieldLegend,
   FileInput,
+  FilterChip,
   IconButton,
   Input,
   InputGroup,
@@ -95,9 +96,9 @@ function Options({ none }: { none: string }) {
   );
 }
 
-function PlaceSelect({ size, label }: { size?: ControlSize; label?: string }) {
+function PlaceSelect({ size, label, readOnly }: { size?: ControlSize; label?: string; readOnly?: boolean }) {
   return (
-    <Select defaultValue="Harbour">
+    <Select defaultValue="Harbour" readOnly={readOnly}>
       <SelectTrigger aria-label={label} size={size}>
         <SelectValue />
       </SelectTrigger>
@@ -235,6 +236,44 @@ function Sized({ size }: { size: ControlSize }) {
   );
 }
 
+/** Rows as a host writes them: the pieces are its children, nothing has a width, and it does not wrap. */
+function Beside() {
+  const row = { display: "flex", gap: "var(--fui-space-2)" } as const;
+  return (
+    <div style={{ display: "grid", gap: "var(--fui-space-3)", gridTemplateColumns: "minmax(0, 1fr)", maxInlineSize: "24rem" }}>
+      <div data-beside style={row}>
+        <Input aria-label="Name" placeholder="Name" />
+        <NativeSelect aria-label="Region">
+          <option>Harbour</option>
+        </NativeSelect>
+        <Button>Add</Button>
+      </div>
+      <div data-beside style={row}>
+        <SearchInput aria-label="Accounts" placeholder="Search accounts" />
+        <Button variant="outline">New account</Button>
+      </div>
+      <div data-beside style={row}>
+        <ToggleGroup aria-label="View" defaultValue={["list"]}>
+          <ToggleGroupItem value="list">List</ToggleGroupItem>
+          <ToggleGroupItem value="board">Board</ToggleGroupItem>
+        </ToggleGroup>
+        <Combobox items={PLACES}>
+          <ComboboxInput aria-label="Berth" placeholder="Berth" />
+          <Options none="No berth matches." />
+        </Combobox>
+      </div>
+      <div data-beside style={row}>
+        <Slider aria-label="Zoom" defaultValue={40} />
+        <Toggle variant="outline">Fit to width</Toggle>
+      </div>
+      <div data-beside style={{ ...row, alignItems: "center" }}>
+        <span>The ledger of October holds 148 entries that nobody has reviewed yet</span>
+        <Button variant="outline">Open</Button>
+      </div>
+    </div>
+  );
+}
+
 export const Sizes: Story = {
   render: () => (
     <Page wide title="Control rows" description="Every control at each of the three sizes. In a line they are equally tall and their words share a baseline.">
@@ -243,6 +282,9 @@ export const Sizes: Story = {
           <Sized size={size} />
         </Block>
       ))}
+      <Block title="Beside a field a key keeps its words">
+        <Beside />
+      </Block>
     </Page>
   ),
 };
@@ -274,23 +316,25 @@ function Fields({ readOnly, ...state }: FieldState) {
       )}
       {field("Code", <InputOTP defaultValue="4720" length={4} readOnly={readOnly} />)}
       {field("Notes", <Textarea defaultValue="Open from March to October." readOnly={readOnly} rows={2} />)}
-      {readOnly ? null : (
-        <>
-          {field("Place", <PlaceSelect />)}
-          {field(
+      {field("Place", <PlaceSelect readOnly={readOnly} />)}
+      {readOnly
+        ? null
+        : field(
             "Country",
             <NativeSelect defaultValue="Portugal">
               <option>Portugal</option>
               <option>Norway</option>
             </NativeSelect>,
           )}
-          {field(
-            "Nearest place",
-            <Combobox defaultValue="Harbour" items={PLACES}>
-              <ComboboxInput showClear />
-              <Options none="No place matches." />
-            </Combobox>,
-          )}
+      {field(
+        "Nearest place",
+        <Combobox defaultValue="Harbour" items={PLACES} readOnly={readOnly}>
+          <ComboboxInput showClear />
+          <Options none="No place matches." />
+        </Combobox>,
+      )}
+      {readOnly ? null : (
+        <>
           {field("Opens", <DatePicker defaultValue={new Date(2026, 2, 9)} />)}
           {field("Tags", <TagsCombobox chosen={["fees", "invoices"]} />)}
           {field("Volume", <Slider defaultValue={40} showValue />)}
@@ -429,7 +473,7 @@ export const Words: Story = {
           <div style={{ display: "grid", gap: "var(--fui-space-5)" }}>
             <FieldSet>
               <FieldLegend divider={false}>Receipts</FieldLegend>
-              <div>
+              <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
                 <NativeCheckbox defaultChecked description="To the address of the account." label="Send a copy" />
                 <NativeCheckbox label={LONG} />
                 <NativeCheckbox description="Ask an owner of the workspace." disabled label="Print them" />
@@ -453,6 +497,68 @@ export const Words: Story = {
           </div>
         </Frame>
       </Block>
+    </Page>
+  ),
+};
+
+// ------------------------------------------------------------------ words longer than their control
+
+const NAME = "Benachrichtigungseinstellungen für Vertragsverlängerungen";
+/** Two words with no place to break them. */
+const ADDRESS = "renewals_and_notices_of_the_northern_quay@contracts.harbour.example";
+const FILE = "renewals_and_notices_of_the_northern_quay_countersigned.pdf";
+
+export const Long: Story = {
+  render: () => (
+    <Page title="Long words" description="In the column of a phone, words that do not fit wrap or are cut. Nothing leaves the column.">
+      <section>
+        <div style={{ display: "grid", gap: "var(--fui-space-5)", gridTemplateColumns: "minmax(0, 1fr)", maxInlineSize: "20rem" }}>
+          <Piece name="Field">
+            <Field error={`Nobody answers at ${ADDRESS}`} label={NAME} required>
+              <Input defaultValue={ADDRESS} />
+            </Field>
+          </Piece>
+          <Piece name="NativeSelect">
+            <NativeSelect aria-label="Notice">
+              <option>{NAME}</option>
+            </NativeSelect>
+          </Piece>
+          <Piece name="FilterChip">
+            <FilterChip label={NAME} onRemove={nothing} value={ADDRESS} />
+          </Piece>
+          <Piece name="ToggleGroup">
+            <ToggleGroup aria-label="Notice" defaultValue={["all"]}>
+              <ToggleGroupItem value="all">Benachrichtigungen</ToggleGroupItem>
+              <ToggleGroupItem value="some">Vertragsverlängerungen</ToggleGroupItem>
+              <ToggleGroupItem value="address">{ADDRESS}</ToggleGroupItem>
+            </ToggleGroup>
+          </Piece>
+          <Piece name="Slider">
+            <Slider defaultValue={40} label={NAME} unit="Verträge" />
+          </Piece>
+          <Piece name="Button">
+            <Button>{NAME}</Button>
+          </Piece>
+          <Piece name="ButtonGroup">
+            <ButtonGroup aria-label="Notice">
+              <Input aria-label="Notice" defaultValue={ADDRESS} />
+              <Button variant="outline">Benachrichtigen</Button>
+            </ButtonGroup>
+          </Piece>
+          <Piece name="FileInput">
+            <FileInput description={ADDRESS} fileName={FILE} label={`${NAME} auswählen`} onClear={nothing} />
+          </Piece>
+          <Piece name="Dropzone">
+            <Dropzone description={NAME} error={`Nobody answers at ${ADDRESS}`} label={ADDRESS} />
+          </Piece>
+          <Piece name="FieldSet">
+            <FieldSet>
+              <FieldLegend>{ADDRESS}</FieldLegend>
+              <Checkbox description={NAME} label={ADDRESS} />
+            </FieldSet>
+          </Piece>
+        </div>
+      </section>
     </Page>
   ),
 };

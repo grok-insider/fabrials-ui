@@ -44,10 +44,10 @@ test("what logical properties cannot say is placed again under :dir(rtl)", () =>
   const bar = (field: string, side = "") =>
     declared(styles, `[data-fui-loading] > .fui-loading-content ${field}:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))${side}`)["background-position"];
   const field = ':is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), textarea, select)';
-  assert.equal(bar(field), "0.75rem center !important");
-  assert.equal(bar(field, ":dir(rtl)"), "right 0.75rem center !important");
-  assert.equal(bar("textarea"), "0.75rem 0.7rem !important");
-  assert.equal(bar("textarea", ":dir(rtl)"), "right 0.75rem top 0.7rem !important");
+  assert.equal(bar(field), "left center !important");
+  assert.equal(bar(field, ":dir(rtl)"), "right center !important");
+  assert.equal(bar("textarea"), "left calc((1lh - 0.8em) / 2) !important");
+  assert.equal(bar("textarea", ":dir(rtl)"), "right calc((1lh - 0.8em) / 2) !important");
 });
 
 test("a command is left to right in any page, so its physical padding and copy key are right", () => {

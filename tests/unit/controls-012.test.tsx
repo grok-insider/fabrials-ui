@@ -143,7 +143,7 @@ test("a group of sliders is one grid of rows", () => {
   assert.match(auto, /<div class="fui-slider-group" data-columns="auto">/);
   const group = declared(styles, ".fui-slider-group");
   assert.equal(group.display, "grid");
-  assert.equal(group["grid-template-columns"], "auto minmax(0, 1fr) auto");
+  assert.equal(group["grid-template-columns"], "fit-content(50%) minmax(0, 1fr) auto");
   assert.equal(declared(styles, ".fui-slider-group > .fui-slider", "@supports (grid-template-columns: subgrid)")["grid-template-columns"], "subgrid");
   assert.equal(declared(styles, ".fui-slider-group", "@container fui-slider-group (max-width: 28rem)")["grid-template-columns"], "minmax(0, 1fr)");
   assert.equal(declared(styles, '.fui-slider-group[data-columns="auto"]')["grid-template-columns"], "repeat(auto-fit, minmax(14rem, 1fr))");
@@ -242,7 +242,8 @@ test("a field marks what it needs, and its parts draw the same plate", () => {
       {(props) => <Input {...props} />}
     </Field>,
   );
-  assert.match(optional, /Name<span class="fui-field-optional">optional<\/span><\/label>/);
+  // A word of its own: the name of the control is "Name optional".
+  assert.match(optional, /Name<span class="fui-field-optional"> optional<\/span><\/label>/);
   // Required wins when both are given, and the words are the host's.
   const both = renderToStaticMarkup(
     <Field id="name" label="Name" labels={{ required: "obligatoire", optional: "facultatif" }} optional required>
@@ -273,7 +274,7 @@ test("a field marks what it needs, and its parts draw the same plate", () => {
   assert.match(renderToStaticMarkup(<FieldSeparator />), /^<div class="fui-field-separator" data-slot="field-separator" role="none"><\/div>$/);
   assert.equal(declared(styles, ".fui-field-separator:not(:has(.fui-field-separator-word))").gap, "0");
   const word = declared(styles, ".fui-field-optional");
-  assert.equal(word["margin-inline-start"], "var(--fui-space-1-5)");
+  assert.equal(word["margin-inline-start"], "var(--fui-space-0-5)");
   assert.equal(word.color, "var(--muted-foreground)");
 });
 

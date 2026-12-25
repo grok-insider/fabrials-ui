@@ -256,7 +256,8 @@ test.describe("Tooltip", () => {
     await open(page, id);
     await page.getByRole("button", { name: "Rename workspace" }).click();
     const dialog = page.getByRole("dialog", { name: "Rename workspace" });
-    await expect(dialog).toBeVisible();
+    // It is seen a moment before it takes the focus, and a Tab in between would belong to the page.
+    await expect.poll(() => dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
     // Opening by pointer does not count as keyboard focus: come back to the button with the keyboard.
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
@@ -595,7 +596,18 @@ test.describe("InputGroup and ButtonGroup", () => {
     });
     expect(ring.outline).toBe("solid");
     expect(ring.z).toBe("1");
-    expect(await range.locator(".fui-button-group-text").textContent()).toContain("Updated 2 min ago");
+    const text = range.locator(".fui-button-group-text");
+    expect(await text.textContent()).toContain("Updated 2 min ago");
+    // On a phone the text wraps before a key breaks its word.
+    const lines = (node: Element) => {
+      const words = document.createRange();
+      words.selectNodeContents(node);
+      return words.getClientRects().length;
+    };
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect.poll(() => text.evaluate(lines)).toBe(2);
+    expect(await keys.evaluateAll((all) => all.map((key) => key.clientHeight))).toEqual(Array(3).fill(await text.evaluate((node) => node.clientHeight)));
+    for (const key of await keys.all()) expect(await key.evaluate(lines)).toBe(1);
   });
 });
 

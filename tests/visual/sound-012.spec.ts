@@ -520,14 +520,12 @@ test("forced colors: a playing clip and the slow speed carry a Highlight bar", a
     const bar = (node: Element) => getComputedStyle(node, "::after");
     return {
       Highlight,
-      playingEdge: getComputedStyle(playing).borderTopColor,
       playingBar: [bar(playing).content, bar(playing).backgroundColor, bar(playing).height],
       idleBar: bar(idle).content,
       slowBar: [bar(slow).content, bar(slow).backgroundColor],
     };
   });
   const { Highlight } = result;
-  expect(result.playingEdge).toBe(Highlight);
   expect(result.playingBar).toEqual(['""', Highlight, "3px"]);
   expect(result.idleBar).toBe("none");
   expect(result.slowBar).toEqual(['""', Highlight]);

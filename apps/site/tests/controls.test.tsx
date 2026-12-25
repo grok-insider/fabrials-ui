@@ -3,7 +3,7 @@
 // The markup and class hooks are asserted in tests/unit/controls.test.tsx (bun); this file needs a DOM, so it lives
 // with the site's jsdom suite and runs against the built package.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useState } from "react";
+import { Profiler, useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -42,6 +42,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  Textarea,
   ThemeSwitcher,
   Toolbar,
   ToolbarButton,
@@ -55,6 +56,38 @@ const icon = <svg aria-hidden="true" width="16" height="16" />;
 // Base UI's tooltip popup has no role; it is the only .fui-tooltip in the document.
 const tooltip = () => document.querySelector<HTMLElement>(".fui-tooltip");
 const openTooltip = () => waitFor(() => expect(tooltip()).not.toBeNull()).then(() => tooltip()!);
+
+describe("Button", () => {
+  it("is still a link when it draws one, and a button when it draws anything else", () => {
+    const sent = { $$typeof: Symbol.for("react.lazy"), _payload: <a href="/sent" />, _init: (element: unknown) => element };
+    render(
+      <>
+        <Button render={<a href="/install" />}>Install</Button>
+        <Button render={sent as never}>Sent by a Server Component</Button>
+        <IconButton label="Manual" render={<a href="/manual" />}>{icon}</IconButton>
+        <Button nativeButton={false} render={<span />}>Open</Button>
+        <Button render={<a href="/tab" />} role="tab">Tab</Button>
+      </>,
+    );
+    for (const name of ["Install", "Sent by a Server Component", "Manual"]) expect(screen.getByRole("link", { name }).hasAttribute("type")).toBe(false);
+    expect(screen.getByRole("button").textContent).toBe("Open");
+    expect(screen.getByRole("tab").textContent).toBe("Tab");
+  });
+});
+
+describe("Textarea", () => {
+  it("draws once for each value, unless it counts them", () => {
+    let commits = 0;
+    const draw = (value: string) => (
+      <Profiler id="field" onRender={() => (commits += 1)}>
+        <Textarea aria-label="Notes" onChange={() => undefined} value={value} />
+      </Profiler>
+    );
+    const { rerender } = render(draw(""));
+    for (const value of ["a", "ab", "abc"]) rerender(draw(value));
+    expect(commits).toBe(4);
+  });
+});
 
 describe("IconButton", () => {
   it("is named by aria-label, shows its tooltip on keyboard focus and closes it with Escape", async () => {

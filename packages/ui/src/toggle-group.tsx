@@ -52,12 +52,21 @@ function useSlidingIndicator(ref?: Ref<HTMLDivElement>) {
       for (const [name, value] of Object.entries({ x: left, r: right, y: top, h: height })) group.style.setProperty(`--fui-toggle-${name}`, `${value}px`);
       group.dataset.indicator = "";
     };
-    place();
-    const mutations = new MutationObserver(place);
-    mutations.observe(group, { subtree: true, attributes: true, attributeFilter: ["data-pressed"], childList: true });
     // Test environments (jsdom) and old engines have no ResizeObserver: the indicator then follows choices, not resizes.
     const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
-    sizes?.observe(group);
+    // The keys as well: once they wrap, the group keeps its width while a font that arrives or a longer word moves them.
+    const watch = () => {
+      for (const box of [group, ...group.children]) sizes?.observe(box);
+    };
+    place();
+    watch();
+    const mutations = new MutationObserver((changes) => {
+      place();
+      if (changes.some((change) => change.type === "childList" && change.target === group)) watch();
+    });
+    mutations.observe(group, { subtree: true, attributes: true, attributeFilter: ["data-pressed"], childList: true });
+    // A page that turns the other way mirrors the keys and changes no size.
+    mutations.observe(group.ownerDocument.documentElement, { attributeFilter: ["dir"] });
     return () => {
       mutations.disconnect();
       sizes?.disconnect();

@@ -34,6 +34,9 @@ const selectors = [
   ".fui-progress-track:not([data-steps]):not(.fui-progress-ring)",
   ".fui-radio-indicator",
   ".fui-scrollbar-thumb",
+  ".fui-spinner",
+  ".fui-spinner::after",
+  ".fui-spinner::before",
   ".fui-radio[data-checked]",
   ".fui-radio[data-disabled]",
   ".fui-radio[data-disabled] .fui-radio-indicator",
@@ -51,6 +54,9 @@ const selectors = [
   ".fui-input-group:has(:where(.fui-input-group-control):disabled)",
   '.fui-input-group:has([aria-invalid="true"])',
   // 3. hairlines and pressed
+  '.fui-button[aria-pressed="true"]::after',
+  '.fui-button[aria-pressed="true"]:is(:disabled, [data-disabled]):not([data-loading])::after',
+  ".fui-button[data-disabled]:not([data-loading])",
   ".fui-avatar",
   ".fui-badge:not([data-bare])",
   'a.fui-badge[aria-current]:not([aria-current="false"])',
@@ -115,10 +121,10 @@ test("pressed and active are never a Highlight fill behind a label, and never an
     assert.doesNotMatch(own, /background: Highlight|HighlightText/, `${selector} must not fill its label's background`);
     if (/data-pressed|data-active/.test(selector)) assert.doesNotMatch(own, /outline/, `${selector} must not use an outline`);
   }
-  // A bar of its own says it instead, on a toggle and on a segmented tab alike, placed inside the key.
-  for (const key of [".fui-toggle", ".fui-tab"]) assert.equal(declared(styles, key).position, "relative", key);
-  for (const key of [".fui-toggle[data-pressed]", ".fui-tabs-list-segmented > .fui-tab[data-active]"]) assert.equal(forced(`${key}::after`)["block-size"], "3px", key);
-  for (const key of [".fui-toggle[data-pressed]", ".fui-tab[data-active]"]) assert.equal(forced(`${key}::after`).background, "Highlight", key);
+  // A bar of its own says it instead, on a button, a toggle and a segmented tab alike, placed inside the key.
+  for (const key of [".fui-button", ".fui-toggle", ".fui-tab"]) assert.equal(declared(styles, key).position, "relative", key);
+  for (const key of ['.fui-button[aria-pressed="true"]', ".fui-toggle[data-pressed]", ".fui-tabs-list-segmented > .fui-tab[data-active]"]) assert.equal(forced(`${key}::after`)["block-size"], "3px", key);
+  for (const key of ['.fui-button[aria-pressed="true"]', ".fui-toggle[data-pressed]", ".fui-tab[data-active]"]) assert.equal(forced(`${key}::after`).background, "Highlight", key);
 });
 
 test("HighlightText only where text or a glyph sits on a Highlight fill that is not a label", () => {
