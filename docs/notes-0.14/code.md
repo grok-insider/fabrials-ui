@@ -7,6 +7,7 @@
 Seen on upgrading, without touching code.
 
 - **One flat surface.** `CodePanel`, `CodeTabs`, `PackageInstall`, `CodeBlock` and `Snippet` are a plate of `--fui-code`, with no edge, no line and no band under the head. In forced colours each has an edge.
+- **Code on a plate takes the next tone.** In a `Card`, a `SidePanel`, a `StatePanel` and the plate of an `AuthLayout` it stands on `--fui-surface-inset`. On a plate of your own with the tone of a card, set `--fui-code: var(--fui-surface-inset)`.
 - **All of it starts 20 px in, 16 in an answer:** the title, the tabs, the numbers and the code. A line to look at has a neutral fill from edge to edge, and a line of a change its tint and its sign, without the bar both had at the left.
 - **The head says one thing:** the file, or the language when there is no file. `CodeBlock` no longer adds the language beside a file's name. A path is in mono; the name of a language, or a title in words, is in the sans.
 - **Code tabs that do not fit** fade towards the ones that wait, as every strip of tabs does.
@@ -42,12 +43,13 @@ Seen on upgrading, without touching code.
 
 - **A mark leads to its note, and the note leads back.** A range with an `id` is a link, reached with Tab, and so is the number of its note. The focus goes to the other end and the address of the page stays as it was. In the markup such a mark is `a.fui-mark` around a `mark`; one without an `id` is still a `mark.fui-mark`.
 - **Quieter.** A removal is muted and struck through, an addition is in ink and underlined. A mark of `severity="note"` is neutral.
+- The number of a mark stays in its tint on a page with Tailwind, whose reset lifts every `sup`.
 - `MarkedText`, `AnnotationList` and `TextDiff` are client components now.
 
 ### The answers and steps kit
 
 - **Flat, in the pieces of the set.** An answer is a neutral fill with its letter in muted ink. The one that was picked has an edge, and once the group is judged its verdict is one glyph at the end. The verdict of `ChoiceFeedback` is in ink and its glyph has the colour.
-- **`RevealCard` is a `Card`** and its key a `Button`; the answer fades in after a press of the pointer and is there at once after a key. **A `RatingBar` is made of `Button`s**: `tone` is a square before the word, no longer the colour of the word.
+- **`RevealCard` is a `Card`** and its key a `Button`; the answer fades in after a press of the pointer and is there at once after a key. **A `RatingBar` is made of `Button`s**: `tone` is a square before the word, no longer the colour of the word. Without numbers (`shortcuts={false}`, or a finger) the words stand in the middle.
 - **`StepControls` never moves its keys.** The play key and the counter keep the room of the longest thing they can say, and the key that goes back to the start is the first. The speeds are a `ToggleGroup`: each keeps `aria-pressed`, a press on the one that is on changes nothing, and they are at the end of the bar, after your `children`. `speed` is 1 when it is not given.
 - **`OnScreenKeyboard`** has keys of one size, with no plate behind them, and a row that fits any screen. Its glyphs are 20 px and nothing cuts them, a press between two keys types one of them, and Shift has a glyph and a name.
 - **An answer in another script** reads in its own direction and stands beside its letter, in a `bdi`.
@@ -89,7 +91,7 @@ They are in the index and no product imports them. The catalogue and the rows be
 
 ## Design
 
-- `DESIGN.md:30`, the role of `--fui-surface-inset`: "Band inside a plate (a table head)". A code bar is no band.
+- `DESIGN.md:30`, the role of `--fui-surface-inset`: "Band inside a plate (a table head), and code on a plate". A code bar is no band.
 - `DESIGN.md:47`, at the end: "The logos of the languages that are highlighted come with the panel; any other is fetched when it is drawn, and a file stands in its place until then."
 - `DESIGN.md:199` (Answers and steps): "ChoiceGroup with ChoiceOption (a fill, its letter, and an edge on the one that was picked), ChoiceFeedback, RevealCard with RatingBar, StepControls, MarkedText with AnnotationList (a mark leads to its note and the note back) and TextDiff", and the rest as it is.
 - `DESIGN.md:200` (Docs pieces): "CodePanel, CodeTabs, PackageInstall and Snippet share one flat plate, with the title and the code on one line 20 px in and one key that copies. Syntax uses the muted `--fui-syntax-*` inks, never Stormlight, and a plain name has none."
@@ -99,7 +101,9 @@ They are in the index and no product imports them. The catalogue and the rows be
 
 ## Catalogue
 
-Rewritten in `ui-catalog.ts`, with a row and a sentence for each prop: code-block, code-panel, code-tabs, snippet, package-install, choice-group, reveal-card, step-controls, on-screen-keyboard, countdown, marked-text and foreign-text. No route is new and none disappears. The drawings of the gallery (`components/specimens`) are as they were, except the one of `Countdown`, which is the component now. In "Code panel", "Code tabs" and "Code block" the code is still drawn by hand, with words in Stormlight, which no code of ours has.
+Rewritten in `ui-catalog.ts`, with a row and a sentence for each prop: code-block, code-panel, code-tabs, snippet, package-install, choice-group, reveal-card, step-controls, on-screen-keyboard, countdown, marked-text and foreign-text. No route is new and none disappears. The drawings of the gallery (`components/specimens`) are as they were, except the one of `Countdown`, which is the component now. They still show the look of 0.13, with signs that none of these pieces has now: a line under the head and words in Stormlight in "Code panel", "Code tabs", "Package install" and "Code block", and a tint of Stormlight in "Choice group", "Reveal card", "Marked text" and "Foreign text". Each can be the piece itself, at rest.
+
+The demos of countdown, choice-group, reveal-card and step-controls are gone from `ui-demos-012.tsx`: a page whose example set has a preview draws that one, and never the demo. Six more are never drawn, for the same reason: alert, attachments, chat-composer, clip-button, inline-confirm and local-time.
 
 ## Skill
 
@@ -143,9 +147,7 @@ None to add and none to remove.
 
 ## After the merge
 
-- **With *chat*.** Git stops at `packages/ai-ui/src/styles/markdown.css`, `packages/ai-ui/src/chat-icons.tsx` and `tests/unit/ai-rtl.test.ts`. The icons are *chat*'s: they have the octagon, the one that mine adds. In the sheet, three places: *chat*'s three rules for a bare `pre` with mine after them; mine; and my rule for `.token.deleted` with *chat*'s comment over the table. In its rule for forced colours, `pre:not(.fui-code-block pre, …)` becomes `pre:not(.fui-code-panel pre, .fui-snippet pre, …)`, or a panel in an answer has two edges: `code-block.spec.ts` says so. Its bare `pre` has lines of 22 px and a panel of 20: `1.25rem`. In the test, *chat*'s line for the message of the user, and mine for the code.
+- **With *chat*.** Git stops at `packages/ai-ui/src/styles/markdown.css`, `packages/ai-ui/src/chat-icons.tsx`, `tests/unit/ai-rtl.test.ts` and `tests/unit/ai-chat-content.test.tsx`. The icons are *chat*'s: they have the octagon, the one that mine adds. In the sheet, three places: *chat*'s three rules for a bare `pre` with mine after them; mine; and my rule for `.token.deleted` with *chat*'s comment over the table. In its rule for forced colours, `pre:not(.fui-code-block pre, …)` becomes `pre:not(.fui-code-panel pre, .fui-snippet pre, …)`, or a panel in an answer has two edges: `code-block.spec.ts` says so. Its bare `pre` has lines of 22 px and a panel of 20: `1.25rem`. In `ai-rtl.test.ts`, *chat*'s line for the message of the user, and mine for the code; in `ai-chat-content.test.tsx`, mine.
 - **With *media*.** In `code.css` both sides of the one place go. `labels.tsx` and `refs.test.tsx` keep both, without `repoInfo`. The imports of `docs-pieces.stories.tsx` and `code.test.tsx` are mine without `File`, `Files`, `Folder` and `RepoInfo`. `speed-group.tsx` is the same file in both.
-- **With *controls*.** `learning.css` and `answers-012.test.tsx` are mine: the one rule it took out is not there any more.
-- **Of *work*'s list**, "The inks of JSON" and "Lines that wrap" are done.
 - **Pictures.** These references hold a piece of mine: `answers`, `code-markdown`, `docs-pieces`, `parts-display`, `tool-calls`, `surfaces`, `labels`, `ai-rtl`, `shell-012`, `states`, `ai-chat-streamdown-output`, `components`, `public-site` and `instrument`.
-- **Generated files.** `apps/site/lib/demo-code.generated.ts` is stale until `bun run registry:build`.
+- **Generated files.** Two are stale until `bun run registry:build`: `apps/site/lib/demo-code.generated.ts`, and `apps/site/public/r/init.json` since `tokens.css` changed in the base (`9bc7df35`).
