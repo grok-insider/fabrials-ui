@@ -20,12 +20,17 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   InlineConfirm,
   Kbd,
   KbdGroup,
   LabelsProvider,
   RelativeTime,
   StatePanel,
+  Textarea,
   Toaster,
   toast,
   useClock,
@@ -284,6 +289,39 @@ it("an inline question in a dialog keeps its Escape to itself", async () => {
   expect(screen.getByRole("dialog", { name: "Session" })).toBeTruthy();
 });
 
+it("an Escape that ends a composition, or closes a menu opened from it, is no answer to an inline question", async () => {
+  const user = userEvent.setup();
+  render(
+    <InlineConfirm
+      defaultOpen
+      title="End it early?"
+      confirmLabel="End"
+      onConfirm={() => undefined}
+      details={
+        <>
+          <Textarea aria-label="Reason" />
+          <DropdownMenu>
+            <DropdownMenuTrigger>Reasons</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>It is late</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </>
+      }
+    />,
+  );
+  fireEvent.keyDown(screen.getByLabelText("Reason"), { key: "Escape", isComposing: true });
+  expect(screen.getByText("End it early?")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Reasons" }));
+  await screen.findByRole("menu");
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  expect(screen.getByText("End it early?")).toBeTruthy();
+  await user.click(screen.getByLabelText("Reason"));
+  await user.keyboard("{Escape}");
+  expect(screen.queryByText("End it early?")).toBeNull();
+});
+
 describe("useConfirm", () => {
   function Asker({ options, onAnswer }: { options?: Parameters<ConfirmFunction>[0]; onAnswer: (value: boolean) => void }) {
     const confirm = useConfirm();
@@ -385,30 +423,31 @@ describe("useConfirm", () => {
   it("with onConfirm the dialog stays for the work and for its failure, and the answer is true when it is done", async () => {
     const user = userEvent.setup();
     const answers: boolean[] = [];
-    let attempts = 0;
+    let work = Promise.withResolvers<void>();
     const options = {
       title: "Discard this draft?",
       confirmLabel: "Discard",
       pendingLabel: "Discarding",
-      onConfirm: async () => {
-        attempts += 1;
-        await new Promise((resolve) => setTimeout(resolve, 20));
-        if (attempts === 1) throw new Error("The connection dropped.");
-      },
+      onConfirm: () => work.promise,
     };
     render(<ConfirmProvider><Asker options={options} onAnswer={(value) => answers.push(value)} /></ConfirmProvider>);
     await user.click(screen.getByRole("button", { name: "Ask" }));
     await user.click(await screen.findByRole("button", { name: "Discard" }));
     expect(screen.getByRole("button", { name: "Discarding" }).getAttribute("aria-busy")).toBe("true");
+    work.reject(new Error("The connection dropped."));
     expect((await screen.findByRole("alert")).textContent).toBe("The connection dropped.");
     expect(answers).toEqual([]);
+    work = Promise.withResolvers();
     await user.click(screen.getByRole("button", { name: "Discard" }));
+    expect(answers).toEqual([]);
+    work.resolve();
     await waitFor(() => expect(answers).toEqual([true]));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     // Given up after a failure, it was not confirmed.
-    attempts = 0;
+    work = Promise.withResolvers();
     await user.click(screen.getByRole("button", { name: "Ask" }));
     await user.click(await screen.findByRole("button", { name: "Discard" }));
+    work.reject(new Error("The connection dropped."));
     await screen.findByRole("alert");
     await user.keyboard("{Escape}");
     await waitFor(() => expect(answers).toEqual([true, false]));
@@ -770,6 +809,36 @@ describe("toast", () => {
     expect(notice("Could not copy")).toBeTruthy();
     act(() => toast.dismiss());
     await waitFor(() => expect(notice("Could not copy")).toBeNull());
+  });
+
+  it("an error with the same title and another reason stands beside the first; said again whole it does not", async () => {
+    render(<Toaster />);
+    const say = (reason: string) => act(() => void toast.error("Could not save", { description: reason }));
+    say("Key one is locked.");
+    say("Key two has expired.");
+    expect(await screen.findByText("Key two has expired.")).toBeTruthy();
+    expect(screen.getByText("Key one is locked.")).toBeTruthy();
+    say("Key two has expired.");
+    await waitFor(() => expect(screen.getAllByText("Key two has expired.")).toHaveLength(1));
+    expect(screen.getAllByRole("dialog")).toHaveLength(2);
+  });
+
+  it("work that throws before it runs throws to whom starts it and leaves no notice", () => {
+    render(<Toaster />);
+    act(() => {
+      expect(() => toast.promise(() => { throw new Error("no key"); }, { loading: "Revoking", success: "Revoked", error: "Not revoked" })).toThrow("no key");
+    });
+    expect(notice("Revoking")).toBeNull();
+  });
+
+  it("the focus on the list goes to the newest notice, also when the host listens to it", async () => {
+    const onFocus = vi.fn();
+    render(<Toaster onFocus={onFocus} />);
+    act(() => void toast.error("Could not save"));
+    const failed = await screen.findByRole("dialog", { name: "Could not save" });
+    act(() => screen.getByRole("region", { name: "Notifications" }).focus());
+    expect(document.activeElement).toBe(failed);
+    expect(onFocus).toHaveBeenCalled();
   });
 
   it("closes after its action unless the action prevents that, and has no X beside a key that closes it", async () => {

@@ -304,7 +304,7 @@ const demos: Record<string, () => ReactNode> = {
             <SheetTitle>Filters</SheetTitle>
             <SheetDescription>Narrow this collection.</SheetDescription>
           </SheetHeader>
-          <Label className="flex items-center gap-2">
+          <Label className="fui-choice">
             <Checkbox /> Needs attention only
           </Label>
           <SheetFooter>
@@ -333,7 +333,7 @@ const demos: Record<string, () => ReactNode> = {
             <DrawerTitle>Filter messages</DrawerTitle>
             <DrawerDescription>On a phone a finger pulls this down to close it.</DrawerDescription>
           </DrawerHeader>
-          <Label className="flex items-center gap-2">
+          <Label className="fui-choice">
             <Checkbox /> Only unread
           </Label>
           <DrawerFooter>
@@ -380,7 +380,7 @@ const demos: Record<string, () => ReactNode> = {
         <PopoverContent>
           <PopoverTitle>Columns</PopoverTitle>
           {["Owner", "Size", "Last change"].map((column) => (
-            <Label key={column} className="flex items-center gap-2">
+            <Label key={column} className="fui-choice">
               <Checkbox defaultChecked /> {column}
             </Label>
           ))}

@@ -536,7 +536,7 @@ function NavigationPage() {
           <Switcher current="ana" />
         </Frame>
       </Block>
-      <Block title="Resizable panes" description="A 1 px hairline; a 3 px Stormlight line on hover, drag and keyboard focus. The third handle is disabled and transparent. The second group holds touch menu rows in its navigation pane: drag the line to see them at a narrow width.">
+      <Block title="Resizable panes" description="A 1 px hairline: 2 px and stronger under the pointer and while it is dragged, Stormlight with the keyboard's focus. The third handle is disabled and transparent. The second group holds touch menu rows in its navigation pane: drag the line to see them at a narrow width.">
         <Frame flush>
           <ResizeDemo />
         </Frame>

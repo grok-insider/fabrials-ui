@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Dialog } from "@fabrials/ui";
-import { Button, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@fabrials/ui";
+import { Button, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Field, Input } from "@fabrials/ui";
 import { Showcase } from "../showcase";
 import { dialogExamples } from "../../apps/site/components/examples/structure";
 
@@ -34,6 +34,7 @@ export const Playground: Story = {
           <DialogTitle>Rename account</DialogTitle>
           <DialogDescription>The new name shows in the account list.</DialogDescription>
         </DialogHeader>
+        <Field label="Account alias">{(props) => <Input {...props} defaultValue="Engineering" />}</Field>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
           <DialogClose render={<Button />}>Save name</DialogClose>

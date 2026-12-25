@@ -69,18 +69,22 @@ test("the popover's close key sticks to the corner, out of the flow, on the popo
   assert.equal(host.display, "flex");
   assert.equal(host["flex-direction"], "column");
   assert.equal(host["scroll-padding-block-start"], "calc(var(--fui-popover-close-size) + var(--fui-space-2))");
+  // Half of what the key is taller than a line of the title: 6 px, and 12 on a phone.
+  assert.equal(host["--fui-popover-close-over"], "calc((var(--fui-popover-close-size) - var(--fui-leading-sm)) / 2)");
   const key = declared(styles, ".fui-popover > .fui-popover-close");
   assert.equal(key["--fui-button-bg"], "var(--fui-overlay-surface)");
-  // A sticky inset counts from the scroller's content edge: minus 6 px is 6 px inside the popover's 12 px padding.
   assert.equal(key.position, "sticky");
-  assert.equal(key["inset-block-start"], "calc(-1 * var(--fui-space-1-5))");
+  assert.equal(key["inset-block-start"], "calc(-1 * var(--fui-popover-close-over))");
   assert.equal(key.order, "-1");
   assert.equal(key["align-self"], "flex-end");
   // Its height and the gap are given back, so the content starts where it would without the key.
-  assert.equal(key["margin-block"], "calc(-1 * var(--fui-space-1-5)) calc(-1 * (var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2)))");
-  assert.equal(key["margin-inline-end"], "calc(-1 * var(--fui-space-1-5))");
+  assert.equal(
+    key["margin-block"],
+    "calc(-1 * var(--fui-popover-close-over)) calc(-1 * (var(--fui-popover-close-size) - var(--fui-popover-close-over) + var(--fui-space-2)))",
+  );
+  assert.equal(key["margin-inline-end"], "calc(-1 * var(--fui-popover-close-over))");
   const header = declared(styles, ".fui-popover:has(> .fui-popover-close) > .fui-popover-header");
-  assert.equal(header["padding-inline-end"], "calc(var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2))");
+  assert.equal(header["padding-inline-end"], "calc(var(--fui-popover-close-size) - var(--fui-popover-close-over) + var(--fui-space-2))");
 });
 
 // ------------------------------------------------------------ scroll regions

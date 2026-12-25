@@ -11,7 +11,6 @@
   }
   .fui-image-frame {
     position: relative;
-    display: block;
     width: 100%;
     aspect-ratio: var(--fui-aspect-ratio, auto);
     overflow: hidden;
@@ -130,9 +129,6 @@
   }
   .fui-media-grid-tile {
     position: relative;
-    display: block;
-    min-width: 0;
-    min-height: 0;
     padding: 0;
     overflow: hidden;
     border: 0;
@@ -339,7 +335,6 @@
     padding: 0;
   }
   .fui-viewer-image {
-    display: block;
     max-width: 100%;
     max-height: 100%;
     width: auto;
@@ -668,22 +663,12 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
-  @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-    /* A small cluster under the drawing: 32 px keys where a pointer is precise, the toolbar's 44 px everywhere else. */
-    .fui-zoom-pan-controls .fui-button:is([data-size], [class*="fui-button-size"]) {
-      min-block-size: 2rem;
-      min-inline-size: 2rem;
-      block-size: 2rem;
-    }
-  }
   @media print {
     .fui-zoom-pan-controls {
       display: none;
     }
   }
-  /* A picture that opens a viewer is a button: the frame keeps its shape, and nothing about it looks like a form key. */
   .fui-zoomable {
-    display: block;
     min-inline-size: 0;
   }
   /* Players: a video, a recording and the take of a recorder */
@@ -737,7 +722,7 @@
     scale: var(--fui-player-loaded) 1;
     transform-origin: left;
   }
-  /* Where the last second left it. While something plays its own animation says it (useGlide). */
+  /* Where the sound stands. While it goes on an animation says it (useGlide). */
   .fui-player-line-run {
     translate: calc((var(--fui-player-at) - 1) * 100%);
   }
@@ -856,7 +841,6 @@
     }
   }
   .fui-video-player {
-    display: block;
     inline-size: 100%;
     aspect-ratio: var(--fui-aspect-ratio, 16 / 9);
     overflow: hidden;
@@ -1081,7 +1065,6 @@
     min-height: 0;
   }
   .fui-animated-image-frame > :is(.fui-animated-image-media, .fui-animated-image-still) {
-    display: block;
     grid-area: 1 / 1;
     width: 100%;
     height: 100%;

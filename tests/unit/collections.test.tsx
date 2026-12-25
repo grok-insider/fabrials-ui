@@ -92,12 +92,14 @@ test("side panel: a server keeps the room of an open one, on a window wide enoug
   // It is one popup in a portal, which a server cannot draw. The panel itself is tested in a browser and in the site's tests.
   assert.equal(
     renderToStaticMarkup(<SidePanel defaultWidth={320}>Body</SidePanel>),
-    '<div class="fui-side-panel-slot" data-open="" style="--fui-side-panel-width:320px"></div>',
+    '<div class="fui-side-panel-slot" data-open="" style="--fui-side-panel-below:768px;--fui-side-panel-width:320px"></div>',
   );
-  const room = declared(styles, ".fui-side-panel-slot[data-open]:empty", "@media (min-width: 48rem)");
-  assert.deepEqual([room.display, room.flex, room.width], ["block", "none", "var(--fui-side-panel-width)"]);
+  assert.match(renderToStaticMarkup(<SidePanel sheetBelow={false}>Body</SidePanel>), /--fui-side-panel-below:0px/);
+  const room = declared(styles, ".fui-side-panel-slot[data-open]:empty");
+  assert.deepEqual([room.display, room.flex, room.width], ["block", "none", "clamp(0px, (100vw - var(--fui-side-panel-below) + 1px) * 9999, var(--fui-side-panel-width))"]);
   assert.match(renderToStaticMarkup(<SidePanel open={false}>Body</SidePanel>), /^<div class="fui-side-panel-slot" style="[^"]*"><\/div>$/);
-  assert.equal(declared(styles, ".fui-side-panel-slot").display, "contents");
+  // What it is drawn in, and the portal of a menu opened in it, are no items of the row either.
+  for (const boxless of [".fui-side-panel-slot", ".fui-side-panel-slot [data-base-ui-portal]"]) assert.equal(declared(styles, boxless).display, "contents");
 });
 
 test("context menu: the trigger is a plain region; the menu renders only when opened", () => {

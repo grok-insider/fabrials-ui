@@ -11,6 +11,7 @@ import {
   DropOverlay,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -108,15 +109,17 @@ function OverlaySample({ title }: { title: string }) {
             <PopoverHeader>
               <PopoverTitle>This week</PopoverTitle>
             </PopoverHeader>
-            <p style={{ ...note, marginBlockEnd: "var(--fui-space-3)" }}>Four sessions and one shared key.</p>
+            <p style={note}>Four sessions and one shared key.</p>
             <PopoverClose />
           </PopoverContent>
         </Popover>
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="outline" />}>Menu</DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuLabel>Session</DropdownMenuLabel>
-            <DropdownMenuItem>Rename</DropdownMenuItem>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Session</DropdownMenuLabel>
+              <DropdownMenuItem>Rename</DropdownMenuItem>
+            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem>End session</DropdownMenuItem>
           </DropdownMenuContent>
