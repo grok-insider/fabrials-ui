@@ -53,6 +53,7 @@ test("reasoning labels", () => {
   assert.equal(reasoningLabel(true, undefined), "Thinking…");
   assert.equal(reasoningLabel(false, undefined), "Thought for a few seconds");
   assert.equal(reasoningLabel(false, 0), "Thought for a few seconds");
+  assert.equal(reasoningLabel(false, 0.4), "Thought for 1s");
   assert.equal(reasoningLabel(false, 4), "Thought for 4s");
   assert.equal(reasoningLabel(false, 64), "Thought for 1m 04s");
   assert.equal(reasoningLabel(false, 4, { thoughtFor: (s) => `Pensó ${s} s` }), "Pensó 4 s");
@@ -113,7 +114,7 @@ test("the steps of a search are rows of the same box, and only the row above the
     />,
   );
   // What kind of step it is is drawn by its icon and said to a screen reader; the query is what is read on the screen.
-  assert.match(list, /<span class="fui-sr-only">Searched web<\/span><span class="fui-activity-label">moon phases<\/span><span class="fui-activity-meta">2 sources<\/span>/);
+  assert.match(list, /<span class="fui-sr-only">Searched web<\/span><span class="fui-activity-label" dir="auto">moon phases<\/span><span class="fui-activity-meta">2 sources<\/span>/);
   assert.match(list, /<button [^>]*aria-expanded="false"[^>]*class="fui-collapsible-trigger fui-activity-row fui-search-step-head"/);
   // A search that found nothing has nothing to open.
   assert.match(list, /<li [^>]*data-live="true"[^>]*><div class="fui-activity-row fui-search-step-head">/);
@@ -126,7 +127,7 @@ test("the steps of a search are rows of the same box, and only the row above the
     />,
   );
   assert.match(page, /<a class="fui-activity-row fui-search-step-head" href="https:\/\/en.wikipedia.org\/wiki\/Lunar_phase"/);
-  assert.match(page, /<span class="fui-sr-only">Read page<\/span><span class="fui-activity-label">Lunar phase - Wikipedia<\/span><span class="fui-activity-meta" dir="ltr">en.wikipedia.org</);
+  assert.match(page, /<span class="fui-sr-only">Read page<\/span><span class="fui-activity-label" dir="auto">Lunar phase - Wikipedia<\/span><span class="fui-activity-meta" dir="ltr">en.wikipedia.org</);
 });
 
 test("reasoning opens while streaming and reports duration when done", () => {

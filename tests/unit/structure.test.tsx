@@ -164,15 +164,15 @@ test("sidebar menu: rows render without a provider (expanded), the count is a sp
 
 // ------------------------------------------------------------------------------ Resizable
 
-test("resizable handle: a hairline with a Stormlight line on hover, drag and focus, transparent when disabled", () => {
+test("resizable handle: a hairline, stronger under a pointer, Stormlight only with the keyboard's focus, transparent when disabled", () => {
   const handle = declared(styles, ".fui-resizable-handle");
   assert.equal(handle["inline-size"], "1px");
   assert.equal(handle.outline, "0");
-  const held = '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"])';
-  assert.equal(declared(styles, held)["box-shadow"], "0 0 0 1px var(--ring)");
+  assert.equal(declared(styles, '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"])').background, "var(--fui-control-border-strong)");
+  assert.equal(declared(styles, '.fui-resizable-handle[data-separator="focus"]')["box-shadow"], "0 0 0 1px var(--ring)");
   assert.equal(declared(styles, '.fui-resizable-handle[data-separator="disabled"]').background, "transparent");
   assert.equal(declared(styles, '.fui-resizable-handle[aria-orientation="horizontal"]')["block-size"], "1px");
-  assert.equal(declared(styles, held, "@media (forced-colors: active)").outline, "3px solid Highlight");
+  assert.equal(declared(styles, '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"])', "@media (forced-colors: active)").outline, "3px solid Highlight");
   assert.equal(typeof ResizableHandle, "function");
 });
 

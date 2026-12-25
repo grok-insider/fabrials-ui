@@ -109,7 +109,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: var(--fui-space-3);
-    padding: var(--fui-space-6);
+    padding: var(--fui-space-5);
     border-radius: var(--fui-radius-plate);
     background: var(--card);
   }
@@ -121,7 +121,7 @@
     text-align: center;
   }
   .fui-state-panel[data-size="sm"] {
-    padding: var(--fui-space-4);
+    padding: var(--fui-space-4) var(--fui-space-5);
   }
   .fui-state-panel[data-variant="inline"] {
     background: transparent;

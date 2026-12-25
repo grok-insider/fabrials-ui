@@ -221,7 +221,10 @@ test("the bar keeps its height published as it wraps, and its actions share a ro
   const row = (await strip.boundingBox())!;
   const end = (await actions.boundingBox())!;
   expect(end.width).toBeGreaterThan(row.width - 40);
-  for (const button of await actions.getByRole("button").all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // They are as tall as the one whose words need two lines.
+  const heights = await actions.getByRole("button").evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().height));
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+  expect(new Set(heights).size).toBe(1);
   // useViewportInsets publishes the keyboard's inset on the root: nothing covers the page here.
   expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--fui-keyboard-inset"))).toBe("0px");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

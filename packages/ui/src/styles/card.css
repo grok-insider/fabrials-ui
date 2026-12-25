@@ -608,7 +608,14 @@
     inline-size: auto;
     block-size: 1px;
   }
-  .fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"]) {
+  .fui-resizable-handle:is([data-separator="hover"], [data-separator="active"]) {
+    background: var(--fui-control-border-strong);
+    box-shadow: 1px 0 0 var(--fui-control-border-strong);
+  }
+  .fui-resizable-handle[aria-orientation="horizontal"]:is([data-separator="hover"], [data-separator="active"]) {
+    box-shadow: 0 1px 0 var(--fui-control-border-strong);
+  }
+  .fui-resizable-handle[data-separator="focus"] {
     background: var(--ring);
     box-shadow: 0 0 0 1px var(--ring);
   }

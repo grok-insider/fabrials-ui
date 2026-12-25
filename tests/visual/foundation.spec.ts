@@ -112,7 +112,7 @@ test("native preference controls retain form submission semantics", async ({ pag
   await page.getByLabel("Density").selectOption("compact");
   await page.getByLabel("Notifications", { exact: true }).uncheck();
   await page.getByRole("button", { name: "Save preferences" }).click();
-  await expect(page.getByRole("status")).toContainText("compact · notifications disabled");
+  await expect(page.getByRole("status")).toContainText("Compact density, notifications off.");
 });
 
 test("dialog traps focus, validates and restores the trigger", async ({

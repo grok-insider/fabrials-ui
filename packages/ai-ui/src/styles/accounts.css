@@ -1,289 +1,303 @@
 /* ProviderCard, ConsumptionView, SynchronizedAccounts, ApiKeyForm, PrivateHistoryView and the migrations. */
 @layer components {
+  /* What a provider says, 16 px from one thing to the next: what failed, the limits, the facts and the reset credits. */
+  .fb-readings {
+    display: grid;
+    gap: var(--fui-space-4);
+    min-inline-size: 0;
+  }
   .fb-observation {
-    font-family: var(--fui-font-sans);
-    font-variant-numeric: tabular-nums;
     display: grid;
     gap: var(--fui-space-2);
-    font-size: var(--fui-text-sm);
+    min-inline-size: 0;
   }
-  .fb-heading {
-    margin-block-end: var(--fui-space-6);
-  }
-  .fb-heading :is(h1, h2, h3, h4, h5, h6) {
-    font-size: var(--fui-text-title);
-    font-weight: 600;
-    margin-block-end: var(--fui-space-2);
-  }
-  .fb-heading p {
-    color: var(--muted-foreground);
+  .fb-facts {
+    display: grid;
+    gap: var(--fui-space-1-5);
     margin: 0;
-    line-height: 1.6;
   }
-  .fb-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: var(--fui-space-4);
-  }
-  .fb-content-layout {
-    display: grid;
-    gap: var(--fui-space-4);
-  }
-  .fb-card-layout > .fui-disclosure-summary {
-    padding-inline: var(--fui-space-4);
-  }
-  .fb-card-layout > header :is(h1, h2, h3, h4, h5, h6) {
-    margin-block: 0;
-    font-size: var(--fui-text-md);
-    font-weight: 600;
-  }
-  details.fb-card-layout {
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-lg);
-    background: var(--card);
-  }
+  /* One line with two ends: what it is, and what it says. What does not fit beside the first goes under it, at the end. */
   .fb-row {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
     flex-wrap: wrap;
-    gap: var(--fui-space-3);
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--fui-space-4);
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--fui-text-control);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--fui-leading-sm);
+  }
+  .fb-row > * {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .fb-row > :last-child {
+    margin-inline: auto 0;
+    text-align: end;
   }
   .fb-row strong {
-    font-weight: 500;
+    font-weight: var(--fui-weight-medium);
   }
-  .fb-label {
+  .fb-facts dt {
+    color: var(--muted-foreground);
+  }
+  /* A limit is its meter and the line under it; one whose limit is not known has a line in the meter's place. */
+  .fb-limit {
+    display: grid;
+    gap: var(--fui-space-1-5);
+    min-inline-size: 0;
+    line-height: var(--fui-leading-sm);
+  }
+  .fb-limit > .fb-row {
+    color: var(--muted-foreground);
+  }
+  .fb-limit > .fb-row > strong {
+    color: var(--foreground);
+  }
+  .fb-limit > .fb-limit-foot {
     font-size: var(--fui-text-xs);
-    font-weight: 500;
+    line-height: var(--fui-leading-xs);
   }
-  .fb-muted,
-  .fb-observation-status {
+  /* Small facts side by side, and one under another where they do not fit: where a reading comes from, and how old it is. */
+  .fb-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--fui-space-1) var(--fui-space-3);
+    min-inline-size: 0;
+    margin: 0;
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
-    line-height: 1.6;
+    line-height: var(--fui-leading-xs);
   }
-  .fb-observation-status p {
-    margin: var(--fui-space-1) 0;
-  }
-  .fb-observation ul {
-    list-style: none;
-    padding: 0;
-    display: grid;
+  .fb-notice {
+    display: flex;
+    align-items: flex-start;
     gap: var(--fui-space-2);
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
   }
-  .fb-metric progress {
-    margin-block-start: var(--fui-space-3);
+  /* In a row of things it has a line of its own. */
+  :is(.fb-cluster, .fui-item) > .fb-notice {
+    flex-basis: 100%;
   }
-  .fb-metric p {
-    margin-block: var(--fui-space-2) 0;
-    margin-inline: 0;
+  .fb-cluster > .fb-notice {
+    margin-block-end: var(--fui-space-1);
+  }
+  .fb-sessions > .fb-notice {
+    margin-block-end: var(--fui-space-3);
+  }
+  .fb-notice > span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .fb-notice > svg {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: 0.125rem;
+    color: var(--fui-danger-ink);
+    forced-color-adjust: auto;
+  }
+  .fb-notice[data-tone="warning"] > svg {
+    color: var(--fui-warning-ink);
+  }
+  /* A line of text: what to do now, a quiet one, and the failure of a form that a product writes by hand, as `Field` writes them. */
+  .fb-note,
+  .fb-muted,
+  .fb-error {
+    margin: 0;
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
+  }
+  .fb-muted {
+    color: var(--muted-foreground);
   }
   .fb-error {
     color: var(--fui-danger-ink);
-    font-size: var(--fui-text-sm);
-    line-height: 1.6;
   }
-  .fb-history {
+  /* What is compared or copied letter by letter. Beside words it is a little smaller, so that it looks as large as they do. */
+  .fb-mono {
+    font-family: var(--fui-font-mono);
+    overflow-wrap: anywhere;
+  }
+  code.fb-mono {
+    font-size: 0.92em;
+  }
+  /* A form in one column, and what else is read from top to bottom at its width. A product writes its own with it too. */
+  .fb-form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-4);
+    max-inline-size: 40rem;
     min-inline-size: 0;
   }
-  .fb-log {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-lg);
-    background: var(--card);
-    overflow: hidden;
+  .fb-form > .fui-section-header {
+    margin-block-end: 0;
   }
-  .fb-log-item {
+  /* A check box answers 2 px over and under its words, and 12 on touch. That is room for a hand, not air between two fields. */
+  .fb-form > .fui-native-choice {
+    margin-block: -0.125rem;
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fb-form > .fui-native-choice {
+      margin-block: calc(-1 * var(--fui-space-3));
+    }
+  }
+  /* A value to copy, and its key beside it. */
+  .fb-copied {
+    display: flex;
+    gap: var(--fui-space-2);
+  }
+  /* A piece made of blocks, 24 px apart: the gap is the margin of its header too. */
+  .fb-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fui-space-6);
+  }
+  .fb-stack > :is(.fui-page-header, .fui-section-header) {
+    margin-block-end: 0;
+  }
+  .fb-consumption {
+    --fui-item-inset: 0px;
+    container: fb-consumption / inline-size;
+  }
+  /* Three figures in two columns: the last one takes the row that it would leave half empty, and stays as large as the two over it.
+     Stat measures a figure against its cell, and the cell of this one is as wide as both of theirs. */
+  @container fb-consumption (min-width: 19rem) and (max-width: 28.49rem) {
+    .fb-consumption > .fui-stat-group > :last-child {
+      grid-column: 1 / -1;
+    }
+    .fb-consumption > .fui-stat-group > :last-child > .fui-stat-value {
+      min-block-size: 0;
+      font-size: min(var(--fui-text-figure), (50cqi - var(--fui-space-5)) / (8 * 0.56));
+    }
+  }
+  /* What a title has at its end is 8 px over what is under it, at both of its sizes. */
+  .fb-consumption .fui-section-header,
+  .fb-sessions > .fui-section-header {
+    margin-block-end: calc(var(--fui-header-lift) + var(--fui-space-2));
+  }
+  /* A choice of what to look at: its name beside it, as quiet as a line about it, and a list as wide as its words. */
+  .fb-picker {
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--fui-space-2);
+    max-inline-size: 100%;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
+    white-space: nowrap;
+  }
+  .fb-picker > .fui-input {
+    flex: 0 1 auto;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+  /* A name with no place to break breaks anywhere, and keeps room for a date: past that, the table scrolls. */
+  .fb-row-name {
+    min-inline-size: 6rem;
+    overflow-wrap: anywhere;
+  }
+  .fb-partial {
+    margin-inline-end: var(--fui-space-2);
+    color: var(--muted-foreground);
+  }
+  .fb-table-note {
+    margin-block-start: var(--fui-space-3);
+  }
+  .fb-provider-icon {
+    display: inline-flex;
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+  .fb-provider-icon > svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  /* Accounts of other machines: a plate each. */
+  .fb-synchronized-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--fui-space-4);
+  }
+  /* The rows of an account that has its plate already: they take its text's line, and a hairline stands between two. The first one
+     starts and the last one ends where the plate's text does. A plate has an edge in forced colours, and they have none. */
+  .fb-synchronized-list[data-linked] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .fb-synchronized-list[data-linked] > .fui-card {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .fb-synchronized-list[data-linked] > .fui-card + .fui-card {
+    border-block-start: 1px solid var(--fui-separator);
+  }
+  .fb-synchronized-list[data-linked] > .fui-card > * {
+    padding-inline: 0;
+  }
+  .fb-synchronized-list[data-linked] > :first-child > .fui-card-header {
+    padding-block-start: 0;
+  }
+  .fb-synchronized-list[data-linked] > :last-child > .fui-card-caption {
+    padding-block-end: 0;
+  }
+  .fb-local-history {
+    display: grid;
+    gap: var(--fui-space-3);
+    padding-block-start: 0;
+  }
+  .fb-subtitle {
+    margin: 0;
+    font-size: var(--fui-text-control);
+    font-weight: var(--fui-weight-semibold);
+    line-height: var(--fui-leading-sm);
+  }
+  /* The days of a log are in a plate already: their table has none of its own, starts on the line of its text and is closer. */
+  .fb-days {
+    --fui-row-padding: var(--fui-space-1-5);
+  }
+  .fb-days .fui-table-scroll {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .fb-days .fui-table thead th {
+    background: none;
+  }
+  .fb-days .fui-table tr > :first-child {
+    padding-inline-start: 0;
+  }
+  .fb-days .fui-table tr > :last-child {
+    padding-inline-end: 0;
+  }
+  /* The list of a history: its rows stand on the page, on the line of the title. */
+  .fb-history {
+    gap: var(--fui-space-4);
+  }
+  .fb-history > .fui-button {
+    justify-self: start;
+  }
+  .fb-entry {
     display: grid;
     gap: var(--fui-space-1);
     padding-block: var(--fui-space-3);
-    padding-inline: var(--fui-space-4);
-    border-block-start: 1px solid var(--border);
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
   }
-  .fb-log-item:first-child {
-    border-block-start: 0;
-  }
-  .fb-log-item p {
+  .fb-entry > p {
     margin: 0;
-    line-height: 1.5;
-  }
-  .fb-log-button {
-    display: grid;
-    gap: 0.125rem;
-    inline-size: 100%;
-    min-block-size: 2.75rem;
-    padding-block: var(--fui-space-3);
-    padding-inline: var(--fui-space-4);
-    border: 0;
-    border-block-start: 1px solid var(--border);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-  }
-  .fb-log > .fb-log-button:first-child,
-  .fb-log > li:first-child .fb-log-button {
-    border-block-start: 0;
-  }
-  .fb-log-button:hover {
-    background: var(--accent);
-  }
-  .fb-mono {
-    font-family: var(--fui-font-mono);
-    font-size: 0.92em;
-  }
-  .fb-form {
-    max-inline-size: 40rem;
-    display: grid;
-    gap: var(--fui-space-4);
-    min-inline-size: 0;
-  }
-  .fb-form label {
-    display: grid;
-    gap: var(--fui-space-2);
-  }
-  .fb-form label:has(> input[type="checkbox"]) {
-    grid-template-columns: 1.25rem minmax(0, 1fr);
-    align-items: start;
-    min-block-size: 2.75rem;
-    padding-block: var(--fui-space-2);
-    line-height: 1.5;
-    cursor: pointer;
-  }
-  .fb-form label:has(> input[type="checkbox"]:disabled) {
-    cursor: default;
-    color: var(--muted-foreground);
-  }
-  .fb-table-wrap {
-    max-inline-size: 100%;
-    min-inline-size: 0;
-  }
-  .fb-reset-warning {
-    border-inline-start: 3px solid var(--warning);
-    padding-block: var(--fui-space-2);
-    padding-inline: var(--fui-space-3);
-    background: var(--muted);
-    color: var(--foreground);
-    font-size: var(--fui-text-xs);
-    line-height: 1.5;
-  }
-  .fb-reset-preview {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    margin-block-start: var(--fui-space-2);
-    color: var(--muted-foreground);
-    font-variant-numeric: tabular-nums;
-  }
-  .fb-reset-preview > svg {
-    flex: none;
-  }
-  .fb-reset-preview ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--fui-space-1) var(--fui-space-3);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .fb-reset-preview li {
-    white-space: nowrap;
-  }
-  .fb-provider-icon svg {
-    inline-size: 100%;
-    block-size: 100%;
-    fill: currentColor;
-  }
-  .fb-provider-icon svg[data-icon="fallback"] {
-    fill: none;
-    stroke: currentColor;
-  }
-  .fb-synchronized-accounts {
-    display: grid;
-    gap: var(--fui-space-4);
-    inline-size: 100%;
-    margin-block: var(--fui-space-6);
-  }
-  .fb-synchronized-accounts > header :is(h1, h2, h3, h4, h5, h6) {
-    font-size: var(--fui-text-md);
-    font-weight: 600;
-    margin-block: 0 var(--fui-space-2);
-  }
-  .fb-synchronized-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--fui-space-4);
-  }
-  .fb-synchronized-account {
-    display: grid;
-    align-content: start;
-    gap: var(--fui-space-3);
-    min-inline-size: 0;
-  }
-  .fb-synchronized-account > p {
-    font-size: var(--fui-text-xs);
     overflow-wrap: anywhere;
   }
-  .fb-synchronized-account table {
-    font-size: var(--fui-text-xs);
-  }
-  .fb-synchronized-linked {
-    display: grid;
-    gap: var(--fui-space-4);
-    min-inline-size: 0;
-  }
-  .fb-linked-account-usage {
-    font-size: var(--fui-text-xs);
-  }
-  .fb-consumption-filters {
-    display: flex;
-    align-items: end;
-    flex-wrap: wrap;
-    gap: var(--fui-space-4);
-  }
-  .fb-consumption-filters label,
-  .fb-consumption-device {
-    display: grid;
-    gap: var(--fui-space-2);
-    font-size: var(--fui-text-xs);
+  .fb-entry > .fb-row > :last-child {
     color: var(--muted-foreground);
-  }
-  .fb-consumption-device {
-    max-inline-size: 28rem;
-    margin-block: var(--fui-space-4);
-  }
-  @media (max-width: 1100px) {
-    .fb-synchronized-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 767px) {
-    .fb-synchronized-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  @media (forced-colors: active) {
-    /* The accounts and usage family in forced colors. A tint carries meaning here in one place, the hover of a row that
-       is a button, and a colour is forced to CanvasText on its own: what a person has to be able to see is said with the system's
-       own ink, and the rest is left to the system. */
-    .fb-log-button:hover,
-    .fb-log-button:focus-visible {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
-    }
-    .fb-reset-warning {
-      border-inline-start-color: CanvasText;
-      background: Canvas;
-    }
-    .fb-reset-warning,
-    .fb-error {
-      color: CanvasText;
-    }
   }
 }

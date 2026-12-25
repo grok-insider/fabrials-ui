@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { references } from "./references";
 
 // The chat pieces in a right-to-left page. The clock is fixed so nothing counts while a picture is taken.
@@ -367,6 +367,31 @@ test("the chevron of @fabrials/ui's Disclosure keeps its own size beside the cha
   );
   expect(chevrons.length).toBeGreaterThan(4);
   expect([...new Set(chevrons)]).toEqual(["16 16 1"]);
+});
+
+test("a title in another language runs its own way from the side of its icon, and a long one is cut at its end", async ({ page }) => {
+  await open(page);
+  await page.locator("button.fui-search-step-head").first().click();
+  const result = page.locator(".fui-search-result").first();
+  await expect(result).toBeVisible();
+  const ends = (row: Locator, title?: string) =>
+    row.locator(".fui-activity-label").evaluate((label, title) => {
+      if (title) label.textContent = title;
+      const text = label.firstChild as Text;
+      const box = label.getBoundingClientRect();
+      const letter = (index: number) => {
+        const range = document.createRange();
+        range.setStart(text, index);
+        range.setEnd(text, index + 1);
+        return range.getBoundingClientRect();
+      };
+      return { first: Math.round(letter(0).left - box.left), last: Math.round(box.right - letter(text.length - 1).right) };
+    }, title);
+  const opened = await ends(page.getByRole("link", { name: "CSS Cascading and Inheritance (Level 5)" }).first());
+  expect(opened.last).toBe(0);
+  expect(opened.first).toBeGreaterThan(0);
+  const cut = await ends(result, "CSS Cascading and Inheritance (Level 5), a recommendation that says how every declaration of a page is weighed against the others");
+  expect(cut.first).toBe(0);
 });
 
 test("the pieces keep their keys in a right-to-left page", async ({ page }) => {

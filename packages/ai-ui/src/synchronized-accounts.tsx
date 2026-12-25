@@ -1,195 +1,193 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { Card, CardContent, CardHeader, Disclosure, DisclosureSummary, Table, numberFormat, useClock, useLocale } from "@fabrials/ui";
-import { ProviderCard } from "./providers";
-import type { SynchronizedAccount } from "./contracts";
+import {
+  CardCaption,
+  CardContent,
+  Disclosure,
+  DisclosurePanel,
+  DisclosureSummary,
+  SectionHeader,
+  StatusDot,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  formatCount,
+  formatDate,
+  formatMoney,
+  useLocale,
+} from "@fabrials/ui";
+import type { LocalUsageSnapshot, SynchronizedAccount } from "./contracts";
 import {
   linkedAccountUsageLabels,
   synchronizedAccountsLabels,
   type AccountsHeadingLevel,
   type LinkedAccountUsageLabels,
+  type SomeOf,
   type SynchronizedAccountsLabels,
 } from "./accounts-labels";
-import { classes } from "./shared";
+import { Fact, levelUnder, shortId, useNow, useWords } from "./accounts-parts";
+import { ObservationStatus, ProviderCard } from "./providers";
 
-const level = (value: AccountsHeadingLevel): AccountsHeadingLevel =>
-  Math.min(6, value + 1) as AccountsHeadingLevel;
+/** How long a reading of another machine is taken for the present one. */
+const FRESH = 15 * 60_000;
 
-const amount = (value: number, locale: Intl.LocalesArgument) =>
-  numberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
-
+/** What a person's installations say of their accounts: a card each, or the rows of an account that is on the page already. */
 export function SynchronizedAccounts({
-  accounts: allAccounts,
+  accounts: all,
   includeLinked = false,
   labels,
   locale: ownLocale,
   timeZone,
   headingLevel = 2,
   providerHeadingLevel = 2,
-  now: fixedNow,
-  className,
-  ["aria-label"]: ariaLabel,
+  now: ownNow,
+  "aria-label": ariaLabel,
   ...props
-}: ComponentProps<"section"> & {
+}: Omit<ComponentProps<"section">, "children"> & {
   accounts: SynchronizedAccount[];
+  /**
+   * The accounts that the host has too are shown as well, and all of them as rows without a title or a plate, for the inside of a
+   * card: what `LinkedAccountUsage` opens. Without it they are left out.
+   */
   includeLinked?: boolean;
-  labels?: Partial<SynchronizedAccountsLabels>;
+  labels?: SomeOf<SynchronizedAccountsLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
-  /** The zone the readings and the reset times are written in. Default: the browser's, which differs from the server's. */
+  /** The zone the moments are written in. Default: the browser's, which differs from the server's. */
   timeZone?: string;
-  /** The section's title. The log inside it follows; every level looks the same. */
+  /** The section's title. The title of a local log is one under it; every level looks the same. */
   headingLevel?: AccountsHeadingLevel;
-  /** The provider's name inside each account. Two by default, as 0.11 wrote it. */
+  /** The name of each provider. */
   providerHeadingLevel?: AccountsHeadingLevel;
-  /** The moment the readings are compared to. By default the shared clock, which the server cannot read. */
+  /** The moment that decides whether a reading is old. By default the shared clock, which the server cannot read. */
   now?: number | null;
 }) {
   const locale = useLocale(ownLocale);
-  const clockNow = useClock();
-  const now = fixedNow === undefined ? clockNow : fixedNow;
-  const text = {
-    ...synchronizedAccountsLabels,
-    ...labels,
-    provider: { ...synchronizedAccountsLabels.provider, ...labels?.provider },
-  };
-  const accounts = allAccounts.filter(
-    (account) => includeLinked || !account.linked_account_id,
-  );
-  if (!accounts.length) return null;
-  const Heading = `h${headingLevel}` as "h2";
-  const SubHeading = `h${level(headingLevel)}` as "h3";
+  const now = useNow(ownNow);
+  const text = useWords("synchronizedAccounts", synchronizedAccountsLabels, labels);
+  const accounts = includeLinked ? all : all.filter((account) => !account.linked_account_id);
+  if (accounts.length === 0) return null;
+  const reader = { locale, now, timeZone };
   return (
-    <section
-      {...props}
-      aria-label={ariaLabel ?? text.region}
-      className={classes("fb-synchronized-accounts", className)}
-    >
-      {!includeLinked && (
-        <header>
-          <Heading>{text.title}</Heading>
-          <p className="fb-muted">{text.description}</p>
-        </header>
-      )}
-      <div
-        className={
-          includeLinked ? "fb-synchronized-linked" : "fb-synchronized-grid"
-        }
-      >
-        {accounts.map((account) => (
-          <div
-            key={`${account.device}:${account.source}`}
-            className="fb-synchronized-account"
-          >
-            <div className="fb-row">
-              <strong>{account.source}</strong>
-              <span>
-                {account.linked_account_id ? text.verified : text.synchronized}
+    <section {...props} aria-label={ariaLabel ?? text.region}>
+      {!includeLinked && <SectionHeader description={text.description} headingLevel={headingLevel} title={text.title} />}
+      <div className="fb-synchronized-list" data-linked={includeLinked || undefined}>
+        {accounts.map(({ device, source, linked_account_id, observed_at_ms, output, local_usage }) => (
+          <ProviderCard {...reader} headingLevel={providerHeadingLevel} key={`${device}:${source}`} labels={text.provider} provider={output}>
+            {local_usage && <LocalHistory headingLevel={levelUnder(headingLevel)} locale={locale} text={text} usage={local_usage} />}
+            <CardCaption>
+              <span className="fb-cluster">
+                <span>{source}</span>
+                <span title={device}>{text.installation(shortId(device))}</span>
+                {includeLinked && (
+                  <StatusDot
+                    hollow={!linked_account_id}
+                    label={linked_account_id ? text.verified : text.synchronized}
+                    tone={linked_account_id ? "success" : "neutral"}
+                  />
+                )}
               </span>
-            </div>
-            <p className="fb-muted">
-              {text.installation(account.device.slice(0, 8))}{" · "}
-              {now !== null && now - account.observed_at_ms > 900_000
-                ? text.stale
-                : ""}
-              <time dateTime={new Date(account.observed_at_ms).toISOString()}>
-                {new Date(account.observed_at_ms).toLocaleString(locale, { timeZone })}
-              </time>
-            </p>
-            <ProviderCard
-              headingLevel={providerHeadingLevel}
-              labels={text.provider}
-              locale={locale}
-              timeZone={timeZone}
-              provider={account.output}
-            />
-            {account.local_usage && (
-              <Card className="fb-card-layout">
-                <CardHeader>
-                  <SubHeading>{text.localHistory}</SubHeading>
-                  <p className="fb-muted">{text.localHistoryDescription}</p>
-                </CardHeader>
-                <CardContent className="fb-content-layout">
-                  <p>
-                    {text.estimate(
-                      account.local_usage.days
-                        .reduce((sum, day) => sum + day.tokens, 0)
-                        .toLocaleString(locale),
-                      amount(
-                        account.local_usage.days.reduce(
-                          (sum, day) => sum + day.estimated_usd,
-                          0,
-                        ),
-                        locale,
-                      ),
-                    )}
-                    {account.local_usage.partial ? text.partial : ""}
-                  </p>
-                  <Disclosure>
-                    <DisclosureSummary size="sm">{text.dailyUsage}</DisclosureSummary>
-                    <Table>
-                      <thead>
-                        <tr>
-                          <th scope="col">{text.date}</th>
-                          <th scope="col">{text.tokens}</th>
-                          <th scope="col">{text.estimatedCost}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {account.local_usage.days.map((day) => (
-                          <tr key={day.date}>
-                            <td>{day.date}</td>
-                            <td>{day.tokens.toLocaleString(locale)}</td>
-                            <td>${amount(day.estimated_usd, locale)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </Table>
-                  </Disclosure>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+              <ObservationStatus
+                {...reader}
+                labels={text.status}
+                observation={{ freshness: now !== null && now - observed_at_ms > FRESH ? "stale" : "fresh", observedAtMs: observed_at_ms, error: null }}
+              />
+            </CardCaption>
+          </ProviderCard>
         ))}
       </div>
     </section>
   );
 }
 
+/** What the logs of a client on that machine add up to. They can hold several accounts, so they stand apart from the limits. */
+function LocalHistory({
+  usage: { days, partial },
+  text,
+  headingLevel,
+  locale,
+}: {
+  usage: LocalUsageSnapshot;
+  text: SynchronizedAccountsLabels;
+  headingLevel: AccountsHeadingLevel;
+  locale: Intl.LocalesArgument;
+}) {
+  const Heading = `h${headingLevel}` as "h3";
+  const tokens = days.reduce((sum, day) => sum + day.tokens, 0);
+  const usd = days.reduce((sum, day) => sum + day.estimated_usd, 0);
+  return (
+    <CardContent className="fb-local-history">
+      <div className="fb-row">
+        <Heading className="fb-subtitle">{text.localHistory}</Heading>
+        {partial && <StatusDot label={text.partial} tone="warning" />}
+      </div>
+      <dl className="fb-facts">
+        <Fact term={text.tokens}>{formatCount(tokens, locale)}</Fact>
+        <Fact term={text.estimatedCost}>{formatMoney(usd, { locale })}</Fact>
+      </dl>
+      <p className="fb-muted">{text.localHistoryDescription}</p>
+      {days.length > 0 && (
+        <Disclosure>
+          <DisclosureSummary size="sm">{text.dailyUsage}</DisclosureSummary>
+          <DisclosurePanel className="fb-days">
+            <Table aria-label={text.dailyUsage}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{text.date}</TableHead>
+                  <TableHead numeric>{text.tokens}</TableHead>
+                  <TableHead numeric>{text.estimatedCost}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {days.map((day) => (
+                  <TableRow key={day.date}>
+                    <TableHead scope="row">{formatDate(day.date, { format: "date", locale, timeZone: "UTC" }) || day.date}</TableHead>
+                    <TableCell numeric>{formatCount(day.tokens, locale)}</TableCell>
+                    <TableCell numeric>{formatMoney(day.estimated_usd, { locale })}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </DisclosurePanel>
+        </Disclosure>
+      )}
+    </CardContent>
+  );
+}
+
+/** Under an account of the host's own: what the installations that use it say, one line that opens. */
 export function LinkedAccountUsage({
   accounts,
   labels,
   accountsLabels,
   locale,
   timeZone,
-  className,
+  now,
   ...props
-}: ComponentProps<"details"> & {
+}: Omit<ComponentProps<"details">, "children"> & {
   accounts: SynchronizedAccount[];
-  labels?: Partial<LinkedAccountUsageLabels>;
+  labels?: SomeOf<LinkedAccountUsageLabels>;
   /** The words of the accounts under the summary. */
-  accountsLabels?: Partial<SynchronizedAccountsLabels>;
+  accountsLabels?: SomeOf<SynchronizedAccountsLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
-  /** The zone the readings and the reset times are written in. Default: the browser's, which differs from the server's. */
+  /** The zone the moments are written in. Default: the browser's, which differs from the server's. */
   timeZone?: string;
+  /** The moment that decides whether a reading is old. By default the shared clock, which the server cannot read. */
+  now?: number | null;
 }) {
-  const text = { ...linkedAccountUsageLabels, ...labels };
-  if (!accounts.length) return null;
+  const text = useWords("linkedAccountUsage", linkedAccountUsageLabels, labels);
+  if (accounts.length === 0) return null;
   return (
-    <Disclosure {...props} className={classes("fb-linked-account-usage", className)}>
+    <Disclosure {...props}>
       <DisclosureSummary size="sm">{text.sources(accounts.length)}</DisclosureSummary>
-      <SynchronizedAccounts
-        accounts={accounts}
-        includeLinked
-        labels={accountsLabels}
-        locale={locale}
-        timeZone={timeZone}
-      />
+      <DisclosurePanel>
+        <SynchronizedAccounts accounts={accounts} includeLinked labels={accountsLabels} locale={locale} now={now} timeZone={timeZone} />
+      </DisclosurePanel>
     </Disclosure>
   );
 }

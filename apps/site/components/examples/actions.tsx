@@ -11,6 +11,7 @@ import {
   ThemeSwitcher,
   ToggleGroup,
   ToggleGroupItem,
+  buttonVariants,
   type ThemePreference,
 } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
@@ -81,9 +82,9 @@ export const buttonExamples: ExampleSet = {
       title: "Sizes",
       description:
         "`size` is `sm` (32 px), `default` (40 px) or `lg` (44 px), the same three as every field, so a button lines up with the input beside it. All are 44 px on touch screens: pick by the density of the surface, not by the importance of the action. `xs` (28 px) is for a key inside another control.",
-      code: `<Button size="sm">Small</Button>
-<Button>Default</Button>
-<Button size="lg">Large</Button>`,
+      code: `<Button size="sm" variant="outline">Small</Button>
+<Button variant="outline">Default</Button>
+<Button size="lg" variant="outline">Large</Button>`,
       render: () => (
         <div style={row}>
           <Button size="sm" variant="outline">
@@ -129,7 +130,7 @@ export const buttonExamples: ExampleSet = {
       code: `<Button loading={saving} loadingLabel="Saving" onClick={save}>
   Save changes
 </Button>
-<Button disabled>Publish</Button>`,
+<Button disabled variant="outline">Publish</Button>`,
       render: () => (
         <div style={row}>
           <SavingButton />
@@ -143,14 +144,22 @@ export const buttonExamples: ExampleSet = {
       id: "render",
       title: "A link that looks like a button",
       description:
-        "`render` swaps the element while keeping the look: a navigation to another page is an anchor, so it opens in a new tab and shows its address. `nativeButton={false}` tells Base UI it is not a button.",
-      code: `<Button render={<a href="/docs/installation" />} nativeButton={false} variant="outline">
+        "`render` swaps the element while keeping the look: a navigation to another page is an anchor, so it opens in a new tab, shows its address and is read as a link. Where only the look is needed, `buttonVariants` gives its classes to any link.",
+      code: `<Button render={<a href="/docs/installation" />} variant="outline">
   Install
-</Button>`,
+</Button>
+<a className={buttonVariants({ variant: "ghost" })} href="/changelog">
+  What changed
+</a>`,
       render: () => (
-        <Button nativeButton={false} render={<a href="#example-render" />} variant="outline">
-          Install
-        </Button>
+        <div style={row}>
+          <Button render={<a href="#example-render" />} variant="outline">
+            Install
+          </Button>
+          <a className={buttonVariants({ variant: "ghost" })} href="#example-render">
+            What changed
+          </a>
+        </div>
       ),
     },
   ],
@@ -184,8 +193,8 @@ export const iconButtonExamples: ExampleSet = {
       id: "shortcut",
       title: "With its shortcut",
       description:
-        "`shortcut` shows the keys in the tooltip and exposes them as `aria-keyshortcuts`. A sequence pressed one key after another is `{ keys, sequence: true }`.",
-      code: `<IconButton label="Search" shortcut={["⌘", "K"]}>
+        "`shortcut` shows the keys in the tooltip and exposes them as `aria-keyshortcuts`. `mod` is ⌘ on Apple systems and Ctrl elsewhere. A sequence pressed one key after another is `{ keys, sequence: true }`.",
+      code: `<IconButton label="Search" shortcut={["mod", "K"]}>
   <Search aria-hidden />
 </IconButton>
 <IconButton label="Settings" shortcut={{ keys: ["g", "s"], sequence: true }}>
@@ -193,7 +202,7 @@ export const iconButtonExamples: ExampleSet = {
 </IconButton>`,
       render: () => (
         <div style={row}>
-          <IconButton label="Search" shortcut={["⌘", "K"]}>
+          <IconButton label="Search" shortcut={["mod", "K"]}>
             <Search aria-hidden />
           </IconButton>
           <IconButton label="Settings" shortcut={{ keys: ["g", "s"], sequence: true }}>

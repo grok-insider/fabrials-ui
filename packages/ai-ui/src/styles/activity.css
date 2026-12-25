@@ -51,9 +51,10 @@
     align-self: flex-start;
     inline-size: 1rem;
     block-size: 1rem;
-    margin-block-start: 2px;
+    margin-block-start: 0.125rem;
   }
-  .fui-activity-icon > svg {
+  .fui-activity-icon > svg,
+  .fui-task-mark > svg {
     inline-size: 100%;
     block-size: 100%;
   }
@@ -70,6 +71,13 @@
     font-variant-numeric: tabular-nums;
     line-height: var(--fui-leading-xs);
   }
+  /* The name of a site can be longer than the title before it, which is what is read. */
+  .fui-activity-meta {
+    overflow: hidden;
+    max-inline-size: 50%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .fui-activity-chevron {
     flex: none;
     inline-size: 0.875rem;
@@ -78,7 +86,7 @@
   }
   .fui-activity-row > .fui-activity-chevron {
     align-self: flex-start;
-    margin-block-start: 3px;
+    margin-block-start: 0.1875rem;
   }
   .fui-activity-row[data-panel-open] > .fui-activity-chevron {
     rotate: 180deg;
@@ -94,7 +102,8 @@
       color var(--fui-duration-fast) var(--fui-ease);
   }
   .fui-activity-row:is(a, button):active {
-    background: var(--fui-fill-press);
+    background: var(--fui-fill-hover);
+    color: var(--foreground);
     transition-duration: 0s;
   }
   @media (hover: hover) {
@@ -122,6 +131,9 @@
   .fui-activity-actions {
     padding-block: var(--fui-space-1) var(--fui-space-2-5);
     padding-inline-start: var(--fui-space-6);
+  }
+  .fui-activity-body {
+    overflow-wrap: break-word;
   }
   .fui-activity-actions {
     display: flex;
@@ -160,16 +172,14 @@
     padding: 0;
     list-style: none;
   }
+  /* A query and a title run their own way from the side of their icon, so a long one keeps its beginning. */
+  .fui-search-step .fui-activity-label {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
   .fui-search-result > .fui-activity-label {
     overflow: hidden;
     color: var(--foreground);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .fui-search-result > .fui-activity-meta {
-    flex: 0 1 auto;
-    overflow: hidden;
-    max-inline-size: 50%;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

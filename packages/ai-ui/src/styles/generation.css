@@ -44,6 +44,7 @@
     color: var(--foreground);
     font-size: var(--fui-text-sm);
     line-height: var(--fui-leading-sm);
+    overflow-wrap: anywhere;
   }
   .fui-generation-status > .fui-progress-label {
     font-weight: inherit;
@@ -62,7 +63,6 @@
     justify-items: start;
     padding-inline-start: var(--fui-space-6);
     color: var(--muted-foreground);
-    overflow-wrap: anywhere;
   }
   .fui-generation-error > * {
     margin: 0;

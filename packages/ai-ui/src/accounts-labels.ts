@@ -1,11 +1,33 @@
 import { plural } from "@fabrials/ui";
 import type { ImportState, MigrationDirection } from "./contracts";
 
-// Every word the accounts and usage family says, one object per component, the defaults in English. A host spreads one
-// object to translate a screen; a label that interpolates or counts is a function so a language can put the parts in its
-// own order. This module has no directive: a Server Component may read a default. Counts go through `plural` of `@fabrials/ui`.
+// Every word the accounts and usage family says: one object of English defaults for each piece. A label that interpolates or
+// counts is a function, so a language can put the parts in its own order.
 
 export type AccountsHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
+/** Some of a piece's words, and some of a group of them (`expiry`, `kinds`, `phases`): what is left out keeps its default. */
+export type SomeOf<Labels> = {
+  [Key in keyof Labels]?: Labels[Key] extends (...words: never[]) => unknown
+    ? Labels[Key]
+    : Labels[Key] extends object
+      ? SomeOf<Labels[Key]>
+      : Labels[Key];
+};
+
+/** Words with others laid over them. `undefined` was not given, and a group takes only the words it brings. */
+export function withWords<Labels extends object>(words: Labels, given: SomeOf<Labels> | undefined): Labels {
+  if (!given) return words;
+  const merged = { ...words } as Record<string, unknown>;
+  for (const [key, value] of Object.entries(given)) {
+    if (value === undefined) continue;
+    const under = merged[key];
+    merged[key] = isGroup(value) && isGroup(under) ? withWords(under, value) : value;
+  }
+  return merged as Labels;
+}
+
+const isGroup = (value: unknown): value is object => typeof value === "object" && value !== null;
 
 export type RoutingExplanationLabels = { text: string };
 export const routingExplanationLabels: RoutingExplanationLabels = {
@@ -31,10 +53,10 @@ export const routingPolicyFormLabels: RoutingPolicyFormLabels = {
   save: "Save routing preferences",
 };
 
-/** The two words `resetExpiryLabel` adds to a count of minutes or days. */
 export type ResetExpiryLabels = {
+  /** In place of the date of a credit that has none. */
   unavailable: string;
-  pending: string;
+  /** Before the date of a credit that has run out: "Expired Mar 11, 7:00 AM". */
   expired: string;
 };
 
@@ -42,47 +64,44 @@ export type ResetInventoryLabels = {
   title: string;
   count: (available: number, lastReported: boolean) => string;
   unavailable: string;
-  expiries: string;
+  /** Before the date of the credit that runs out first. */
+  next: string;
   expiring: (count: number) => string;
+  /** A credit has run out since the reading, so the count may be wrong. */
   expired: string;
-  stale: string;
+  /** The line that opens the list of dates. */
   details: string;
   credit: (index: number) => string;
-  expiryUnavailable: string;
   incomplete: string;
   expiry: ResetExpiryLabels;
-  status: Partial<ObservationStatusLabels>;
+  status: SomeOf<ObservationStatusLabels>;
 };
 export const resetInventoryLabels: ResetInventoryLabels = {
   title: "Limit reset credits",
   count: (available, lastReported) =>
     `${available} ${lastReported ? "last reported" : "available"}`,
   unavailable: "Unavailable",
-  expiries: "Next reported reset credit expiries",
+  next: "Next expiry",
   expiring: (count) =>
     `${count} reset ${plural(count, { one: "credit expires within 24 hours.", other: "credits expire within 24 hours." })}`,
-  expired:
-    "A reported expiry has passed. Refresh inventory to check remaining credits.",
-  stale: "Refresh inventory to check current availability.",
-  details: "View expiry dates",
+  expired: "A credit has expired since this reading. Refresh to see how many are left.",
+  details: "Expiry dates",
   credit: (index) => `Reset ${index}`,
-  expiryUnavailable: "Expiry unavailable",
   incomplete: "Some expiry dates are unavailable.",
   expiry: {
     unavailable: "Expiry unavailable",
-    pending: "…",
-    expired: "Expired · refresh inventory",
+    expired: "Expired",
   },
   status: {},
 };
 
 export type ObservationStatusLabels = {
-  /** Before the time of a reading the provider has not confirmed since: "Last known reading · " keeps its space. */
+  /** Beside the time of a reading that the provider has not confirmed since. */
   stale: string;
   updated: (time: string) => string;
 };
 export const observationStatusLabels: ObservationStatusLabels = {
-  stale: "Last known reading · ",
+  stale: "Last known reading",
   updated: (time) => `Updated ${time}`,
 };
 
@@ -91,35 +110,42 @@ export type BalanceCardLabels = {
   available: string;
   notReported: string;
   subscription: string;
+  /** What is left of the subscription, and what it gives: "$7.50 of $20.00". */
+  remainingOf: (remaining: string, limit: string) => string;
   purchased: string;
-  status: Partial<ObservationStatusLabels>;
+  status: SomeOf<ObservationStatusLabels>;
 };
 export const balanceCardLabels: BalanceCardLabels = {
   title: "Credit balance",
   available: "Available balance",
   notReported: "Not reported",
   subscription: "Subscription",
+  remainingOf: (remaining, limit) => `${remaining} of ${limit}`,
   purchased: "Purchased credits",
   status: {},
 };
 
 export type ProviderCardLabels = {
-  connectedProvider: string;
   noQuota: string;
-  /** The word before a date: "Resets 14 Mar, 10:00". */
-  resets: string;
-  /** A percentage, in the reader's digits when the host passed a `locale`. */
-  percent: (value: number) => string;
+  /** When a limit comes back: "Resets Saturday at 9:00 AM". The day is `null` when it is today. */
+  resets: (day: string | null, time: string) => string;
   /** A count and the unit the provider gives it: "42 requests". Empty unit for a bare number. */
   count: (value: string, suffix: string) => string;
-  reset: Partial<ResetInventoryLabels>;
+  /** What is used, and of how much: "460 of 500 requests". */
+  usedOf: (used: string, limit: string) => string;
+  /** Under an amount that has no bar, because the provider does not say of how much it is. */
+  noLimit: string;
+  /** In place of an amount the provider does not say. */
+  notReported: string;
+  reset: SomeOf<ResetInventoryLabels>;
 };
 export const providerCardLabels: ProviderCardLabels = {
-  connectedProvider: "Connected provider",
   noQuota: "No quota reported by this provider.",
-  resets: "Resets",
-  percent: (value) => `${Math.round(value)}%`,
+  resets: (day, time) => (day ? `Resets ${day} at ${time}` : `Resets at ${time}`),
   count: (value, suffix) => (suffix ? `${value} ${suffix}` : value),
+  usedOf: (used, limit) => `${used} of ${limit}`,
+  noLimit: "Limit not reported",
+  notReported: "Not reported",
   reset: {},
 };
 
@@ -127,19 +153,21 @@ export type SynchronizedAccountsLabels = {
   region: string;
   title: string;
   description: string;
+  /** The account is one of the host's own: both name the same person. */
   verified: string;
+  /** The account is only known from that machine. */
   synchronized: string;
   installation: (device: string) => string;
-  stale: string;
   localHistory: string;
   localHistoryDescription: string;
-  estimate: (tokens: string, usd: string) => string;
+  /** Beside the title of a log that could not be read whole. */
   partial: string;
   dailyUsage: string;
   date: string;
   tokens: string;
   estimatedCost: string;
-  provider: Partial<ProviderCardLabels>;
+  provider: SomeOf<ProviderCardLabels>;
+  status: SomeOf<ObservationStatusLabels>;
 };
 export const synchronizedAccountsLabels: SynchronizedAccountsLabels = {
   region: "Synchronized accounts",
@@ -149,17 +177,16 @@ export const synchronizedAccountsLabels: SynchronizedAccountsLabels = {
   verified: "Verified identity match",
   synchronized: "Usage synchronized",
   installation: (device) => `Installation ${device}`,
-  stale: "Last known reading · ",
   localHistory: "Local log history",
   localHistoryDescription:
-    "These logs can contain several accounts and overlap relay requests. Totals are kept separate from relay traffic.",
-  estimate: (tokens, usd) => `${tokens} tokens · ~$${usd} API list-price estimate`,
-  partial: " (partial)",
+    "These logs can contain several accounts and overlap relay requests, so they are not added to relay traffic. Costs are estimated from API list prices.",
+  partial: "Partial",
   dailyUsage: "Daily usage",
   date: "Date",
   tokens: "Tokens",
   estimatedCost: "Estimated cost",
   provider: {},
+  status: {},
 };
 
 export type LinkedAccountUsageLabels = {
@@ -188,11 +215,12 @@ export type ConsumptionViewLabels = {
   breakdown: string;
   groupBy: string;
   groupOptions: Record<ConsumptionGroup, string>;
-  /** The first column's heading per group. Its default is the group's own key, as 0.11 wrote it. */
+  /** The heading of the first column, for each group. */
   groupHeadings: Record<ConsumptionGroup, string>;
   requests: string;
   tokensColumn: string;
   knownCostColumn: string;
+  /** Before a cost that some data or prices are missing from. */
   partial: string;
   empty: string;
   sessionTotalsNote: string;
@@ -201,60 +229,49 @@ export type ConsumptionViewLabels = {
 };
 export const consumptionViewLabels: ConsumptionViewLabels = {
   tokens: "Tokens",
-  recordedBy: (incomplete) =>
-    `Recorded by your clients${incomplete ? " · token counts incomplete" : ""}`,
+  recordedBy: (incomplete) => (incomplete ? "Recorded by your clients, with some counts missing" : "Recorded by your clients"),
   knownCost: "Known cost",
-  knownCostNote: (partial) =>
-    partial
-      ? "Partial · some data or prices are unavailable"
-      : "Reported costs and list-price estimates",
+  knownCostNote: (partial) => (partial ? "Partial: some data or prices are unavailable" : "Reported costs and list-price estimates"),
   sourcesWithData: "Sources with data",
   sourcesNote: "Local consumption, separate from proxy traffic and quotas",
   breakdown: "Consumption breakdown",
   groupBy: "Group by",
   groupOptions: {
     daily: "Day",
-    period_totals: "Session / account totals",
+    period_totals: "Session and account totals",
     clients: "Client",
     models: "Model",
     sessions: "Session",
     projects: "Project",
   },
   groupHeadings: {
-    daily: "daily",
-    period_totals: "period_totals",
-    clients: "clients",
-    models: "models",
-    sessions: "sessions",
-    projects: "projects",
+    daily: "Day",
+    period_totals: "Account",
+    clients: "Client",
+    models: "Model",
+    sessions: "Session",
+    projects: "Project",
   },
   requests: "Requests",
   tokensColumn: "Tokens",
   knownCostColumn: "Known cost",
-  partial: " · partial",
-  empty: "No recorded usage in this period.",
+  partial: "partial",
+  empty: "No recorded usage in this period",
   sessionTotalsNote:
-    "Some sources report session or account totals. See “Session / account totals”; these are not split into estimated daily activity.",
+    "Some sources report a total for a session or an account instead of days. These are under “Session and account totals”.",
   sourceStatus: "Source status",
   states: {
-    ready: "ready",
-    no_activity: "no activity",
-    no_data: "no data",
-    needs_connection: "needs connection",
-    unsupported_format: "unsupported format",
-    partial: "partial",
-    error: "error",
+    ready: "Ready",
+    no_activity: "No activity",
+    no_data: "No data",
+    needs_connection: "Needs connection",
+    unsupported_format: "Unsupported format",
+    partial: "Partial",
+    error: "Error",
   },
 };
 
-export type ConsumptionViewLabelOverrides = Omit<
-  Partial<ConsumptionViewLabels>,
-  "groupOptions" | "groupHeadings" | "states"
-> & {
-  groupOptions?: Partial<Record<ConsumptionGroup, string>>;
-  groupHeadings?: Partial<Record<ConsumptionGroup, string>>;
-  states?: Partial<Record<ImportState, string>>;
-};
+export type ConsumptionViewLabelOverrides = SomeOf<ConsumptionViewLabels>;
 
 export type SynchronizedConsumptionLabels = {
   title: string;
@@ -262,6 +279,7 @@ export type SynchronizedConsumptionLabels = {
   refresh: string;
   loading: string;
   empty: string;
+  emptyDescription: string;
   device: string;
 };
 export const synchronizedConsumptionLabels: SynchronizedConsumptionLabels = {
@@ -270,51 +288,50 @@ export const synchronizedConsumptionLabels: SynchronizedConsumptionLabels = {
     "Private usage shared by your Spanreed installations. Devices are shown separately to avoid counting copied logs twice.",
   refresh: "Refresh consumption",
   loading: "Loading consumption…",
-  empty:
-    "No consumption synchronized yet. In Spanreed, enable private synchronization and select the clients you want to share.",
+  empty: "No consumption synchronized yet",
+  emptyDescription: "In Spanreed, turn on private synchronization and choose the clients you want to share.",
   device: "Device",
 };
 
 export type PrivateHistoryLabels = {
   title: string;
+  /** What the piece is called when it has no title. */
   region: string;
   loading: string;
   emptyTitle: string;
   emptyDescription: string;
+  /** Reads the first page again, after a failure. */
+  retry: string;
   loadOlder: string;
   loadingOlder: string;
-  /** The word before the installation's identifier: "machine 4f2a….", after the kind of reading. */
+  /** Before the first letters of an installation's identifier. */
   machine: string;
   kinds: { quota: string; history: string; request: string };
-  quotaPercent: (label: string, percent: string) => string;
+  /** A limit and what it reads: "Weekly limit: 42%". */
+  quotaLine: (label: string, value: string) => string;
   quotaOf: (used: string, limit: string) => string;
   quotaNotReported: string;
-  quotaLine: (label: string, value: string) => string;
   historyLine: (label: string, amount: string, resets: string | null) => string;
   requestLine: (model: string, input: string, output: string) => string;
   unknownModel: string;
-  zero: string;
 };
 export const privateHistoryLabels: PrivateHistoryLabels = {
   title: "Private history",
   region: "Private history",
   loading: "Loading private history…",
   emptyTitle: "No synchronized observations yet",
-  emptyDescription:
-    "Observations appear after a Spanreed installation shares quota or requests with this relay.",
+  emptyDescription: "Observations appear after a Spanreed installation shares quota or requests with this relay.",
+  retry: "Try again",
   loadOlder: "Load older observations",
   loadingOlder: "Loading older observations…",
-  machine: "machine",
+  machine: "Installation",
   kinds: { quota: "Quota reading", history: "Limit sample", request: "Request" },
-  quotaPercent: (label, percent) => `${label}: ${percent}%`,
+  quotaLine: (label, value) => `${label}: ${value}`,
   quotaOf: (used, limit) => `${used} of ${limit}`,
   quotaNotReported: "Quota not reported",
-  quotaLine: (label, value) => `${label}: ${value}`,
-  historyLine: (label, amount, resets) =>
-    `${label}: ${amount}.${resets ? ` Resets ${resets}.` : ""}`,
-  requestLine: (model, input, output) => `${model} · ${input} in · ${output} out`,
+  historyLine: (label, amount, resets) => `${label}: ${amount}${resets ? `, resets ${resets}` : ""}`,
+  requestLine: (model, input, output) => `${model}: ${input} tokens in, ${output} out`,
   unknownModel: "Unknown model",
-  zero: "0",
 };
 
 export type ApiKeyFormLabels = {
@@ -337,12 +354,17 @@ export const apiKeyFormLabels: ApiKeyFormLabels = {
 export type ApiKeyFieldsLabels = {
   provider: string;
   account: string;
+  /** What a name can be made of, under its field. */
+  accountHint: string;
   secret: string;
+  showSecret: string;
 };
 export const apiKeyFieldsLabels: ApiKeyFieldsLabels = {
   provider: "Provider",
   account: "Account name",
+  accountHint: "Letters, numbers, hyphens and underscores.",
   secret: "API key",
+  showSecret: "Show API key",
 };
 
 export type HostedMigrationLabels = {
@@ -353,24 +375,29 @@ export type HostedMigrationLabels = {
   directions: Record<MigrationDirection, string>;
   sessionDirections: Record<MigrationDirection, string>;
   create: string;
+  /** What to do with the three values under it, and until when they are good. */
   instructions: (expires: string) => string;
   hostedOrigin: string;
+  copyOrigin: string;
   sessionId: string;
+  copySessionId: string;
   invitationSecret: string;
-  invitationExpired: string;
+  showSecret: string;
   copySecret: string;
   secretNote: string;
+  invitationExpired: string;
   checkPairing: string;
   hideInvitation: string;
   sessionsRegion: string;
   sessions: string;
   refresh: string;
+  loading: string;
   receiptsNote: string;
   noSessions: string;
   selectedRegion: string;
   review: string;
   /** The words of the review the details block shows inside the selected session. */
-  reviewLabels: Partial<MigrationReviewLabels>;
+  reviewLabels: SomeOf<MigrationReviewLabels>;
   sessionLabel: string;
   localInstallation: string;
   waitingForPairing: string;
@@ -384,6 +411,7 @@ export type HostedMigrationLabels = {
   expiredSession: string;
   forget: string;
   forgetQuestion: string;
+  forgetNote: string;
   forgetYes: string;
   forgetNo: string;
   refreshSelected: string;
@@ -399,38 +427,39 @@ export const hostedMigrationLabels: HostedMigrationLabels = {
   createRegion: "Create migration invitation",
   direction: "Direction",
   directions: {
-    hostedToLocal: "ai-relay → Spanreed",
-    localToHosted: "Spanreed → ai-relay",
+    hostedToLocal: "ai-relay to Spanreed",
+    localToHosted: "Spanreed to ai-relay",
   },
   sessionDirections: {
     hostedToLocal: "ai-relay to Spanreed",
     localToHosted: "Spanreed to ai-relay",
   },
   create: "Create invitation",
-  instructions: (expires) =>
-    `Enter these details in Spanreed, on Account migration. The invitation expires ${expires}. The secret stays on this page until you leave it.`,
+  instructions: (expires) => `Enter these details in Spanreed, on Account migration. The invitation works until ${expires}.`,
   hostedOrigin: "Hosted origin",
+  copyOrigin: "Copy hosted origin",
   sessionId: "Session ID",
+  copySessionId: "Copy session ID",
   invitationSecret: "Invitation secret",
-  invitationExpired: "Invitation expired. Create another invitation.",
+  showSecret: "Show invitation secret",
   copySecret: "Copy invitation secret",
-  secretNote:
-    "The secret is shown only in this page session. Copy it into Spanreed before closing this page.",
+  secretNote: "The secret is only on this page. Copy it into Spanreed before you leave.",
+  invitationExpired: "Invitation expired. Create another invitation.",
   checkPairing: "Check pairing",
   hideInvitation: "Hide invitation",
   sessionsRegion: "Migration sessions",
   sessions: "Sessions",
   refresh: "Refresh sessions",
-  receiptsNote:
-    "Completed receipts stay available for 30 days after the transfer window closes.",
+  loading: "Loading migration sessions…",
+  receiptsNote: "Completed receipts stay available for 30 days after the transfer window closes.",
   noSessions: "No migration sessions yet. Create an invitation to start one.",
   selectedRegion: "Selected migration",
   review: "Review transfer",
   reviewLabels: {},
-  sessionLabel: "Session:",
-  localInstallation: "Local installation:",
-  waitingForPairing: "Waiting for pairing",
-  statusLabel: "Status:",
+  sessionLabel: "Session",
+  localInstallation: "Local installation",
+  waitingForPairing: "Not paired yet",
+  statusLabel: "Status",
   pairedNote:
     "Select accounts and create a review in Spanreed, then refresh this session.",
   confirm:
@@ -442,8 +471,8 @@ export const hostedMigrationLabels: HostedMigrationLabels = {
   connected: (id) => `Connected ${id} with a new hosted authorization.`,
   expiredSession: "This session expired.",
   forget: "Forget receipt",
-  forgetQuestion:
-    "Remove this migration receipt from ai-relay? Imported accounts remain connected. The reviewed aliases will no longer be available here for pending OAuth logins.",
+  forgetQuestion: "Remove this migration receipt from ai-relay?",
+  forgetNote: "Imported accounts remain connected. The reviewed aliases will no longer be available here for pending OAuth logins.",
   forgetYes: "Forget this receipt",
   forgetNo: "Keep receipt",
   refreshSelected: "Refresh selected session",
@@ -464,6 +493,8 @@ export type MigrationReviewLabels = {
   region: string;
   from: string;
   to: string;
+  /** One account: what it is called where it is, and what it will be called where it goes. */
+  transfer: (source: string, target: string) => string;
   copyApiKey: string;
   authorizeOAuth: string;
   note: string;
@@ -472,10 +503,30 @@ export const migrationReviewLabels: MigrationReviewLabels = {
   region: "Migration review",
   from: "From",
   to: "To",
+  transfer: (source, target) => `${source} to ${target}`,
   copyApiKey: "Copy API key. The imported account starts inactive.",
   authorizeOAuth:
     "Authorize a new OAuth connection in the destination. Existing tokens are never copied.",
   note: "Source accounts remain available. Imported accounts do not change your active account or routing.",
+};
+
+/** The words of the whole family, with a key for each piece: the scope `accounts` of a `LabelsProvider`. */
+export type AccountsLabels = {
+  apiKeyFields: ApiKeyFieldsLabels;
+  apiKeyForm: ApiKeyFormLabels;
+  balanceCard: BalanceCardLabels;
+  consumptionView: ConsumptionViewLabels;
+  hostedMigration: HostedMigrationLabels;
+  linkedAccountUsage: LinkedAccountUsageLabels;
+  migrationReview: MigrationReviewLabels;
+  observationStatus: ObservationStatusLabels;
+  privateHistory: PrivateHistoryLabels;
+  providerCard: ProviderCardLabels;
+  resetInventory: ResetInventoryLabels;
+  routingExplanation: RoutingExplanationLabels;
+  routingPolicyForm: RoutingPolicyFormLabels;
+  synchronizedAccounts: SynchronizedAccountsLabels;
+  synchronizedConsumption: SynchronizedConsumptionLabels;
 };
 
 /** The words of a failure: a thrown error's own message, not "Error: " in front of it. */
