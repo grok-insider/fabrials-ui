@@ -373,6 +373,32 @@ test("a voice moves the bars and the rim without a render, and a screen reader h
   await expect.poll(() => moving(pill)).toBe(0);
 });
 
+test("the bars sway only where they are seen", async ({ page }) => {
+  await open(page, LIVE, "no-preference");
+  /** How often a voice that holds one loudness writes on the middle bar. */
+  const writes = () =>
+    drivenPill(page)
+      .locator(".fui-signal-meter > i")
+      .nth(2)
+      .evaluate(async (bar) => {
+        let count = 0;
+        const watch = new MutationObserver((records) => (count += records.length));
+        watch.observe(bar, { attributes: true });
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        watch.disconnect();
+        return count;
+      });
+  await page.evaluate(() => window.__live!.level(1));
+  await expect.poll(writes).toBeGreaterThan(3);
+  await page.evaluate(() => {
+    document.body.style.paddingBlockEnd = "300vh";
+    scrollTo(0, document.body.scrollHeight);
+  });
+  await expect.poll(writes).toBe(0);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(writes).toBeGreaterThan(3);
+});
+
 test("what moved the bars goes with it: a failure finds them short however loud the voice was, and a number takes over from a signal", async ({ page }) => {
   await open(page, LIVE, "no-preference");
   const pill = drivenPill(page);

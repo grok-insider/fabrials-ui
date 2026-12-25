@@ -26,19 +26,30 @@ export function SignalMeter({ state = "idle", level = 0, className, ref, ...prop
     if (!signal || !own.current) return;
     const bars = [...own.current.children] as HTMLElement[];
     let frame = 0;
-    // The sway asks for frames only while there is a voice; in silence the next change of the level asks for one.
+    let shown = true;
+    // The sway asks for frames only while there is a voice and the bars are on screen; in silence the next change of the level asks for one.
     const draw = (now: number) => {
       const loud = signal.get();
       voiceBars(loud, now).forEach((bar, at) => bars[at]!.style.setProperty("--fui-signal", bar.toFixed(3)));
-      frame = loud > 0 ? requestAnimationFrame(draw) : 0;
+      frame = 0;
+      if (loud > 0) wake();
     };
     const wake = () => {
-      frame ||= requestAnimationFrame(draw);
+      if (shown) frame ||= requestAnimationFrame(draw);
     };
     const leave = signal.subscribe(wake);
+    const sight =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver((entries) => {
+            shown = entries.at(-1)!.isIntersecting;
+            wake();
+          });
+    sight?.observe(own.current);
     wake();
     return () => {
       leave();
+      sight?.disconnect();
       cancelAnimationFrame(frame);
     };
   }, [signal]);
