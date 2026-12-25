@@ -343,12 +343,17 @@ test("the key of a menu is a named trigger, alone or with words", () => {
 
 test("the composer shines only for its own work, and the stop key says that an answer arrives", () => {
   const composer = (props: Partial<Parameters<typeof ChatComposer>[0]> = {}) => renderToStaticMarkup(<ChatComposer onStop={() => {}} onSubmit={() => {}} value="Hi" {...props} />);
-  const shown = (html: string) => ({ light: /fui-working-light/.test(html), stop: /aria-label="Stop"/.test(html), send: html.match(/type="submit"[^>]*/) !== null });
-  assert.deepEqual(shown(composer()), { light: false, stop: false, send: true });
-  assert.deepEqual(shown(composer({ status: "submitting" })), { light: true, stop: true, send: false });
-  assert.deepEqual(shown(composer({ status: "streaming" })), { light: false, stop: true, send: false });
-  assert.deepEqual(shown(composer({ status: "streaming", queueWhileBusy: true })), { light: false, stop: true, send: true });
-  assert.deepEqual(shown(composer({ status: "streaming", working: true })), { light: true, stop: true, send: false });
+  const shown = (html: string) => ({
+    light: /fui-working-light/.test(html),
+    busy: /^<form aria-busy="true"/.test(html),
+    stop: /aria-label="Stop"/.test(html),
+    send: /type="submit"/.test(html),
+  });
+  assert.deepEqual(shown(composer()), { light: false, busy: false, stop: false, send: true });
+  assert.deepEqual(shown(composer({ status: "submitting" })), { light: true, busy: true, stop: true, send: false });
+  assert.deepEqual(shown(composer({ status: "streaming" })), { light: false, busy: false, stop: true, send: false });
+  assert.deepEqual(shown(composer({ status: "streaming", queueWhileBusy: true })), { light: false, busy: false, stop: true, send: true });
+  assert.deepEqual(shown(composer({ status: "streaming", working: true })), { light: true, busy: false, stop: true, send: false });
   // With nothing to press, the key that sent says that the message is on its way.
   const alone = composer({ onStop: undefined, status: "submitting" });
   assert.match(alone, /data-slot="spinner"/);

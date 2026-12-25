@@ -266,6 +266,12 @@ test("chat message separates the user bubble from the assistant column", () => {
     </ChatMessage>,
   );
   assert.match(assistant, /data-pin-actions="true" data-role="assistant"/);
+  const failed = renderToStaticMarkup(
+    <ChatMessage actions={<MessageActions />} error="Not sent: the connection was lost." from="user">
+      hi
+    </ChatMessage>,
+  );
+  assert.match(failed, /">hi<\/div><p class="fui-message-failure" role="alert"><svg .*<span>Not sent: the connection was lost\.<\/span><\/p><div class="fui-message-actions">/, "between the words and their keys");
 });
 
 test("composer shell labels the textarea and switches send to stop while busy", () => {
