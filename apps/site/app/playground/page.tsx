@@ -58,7 +58,7 @@ export default function Playground() {
               ["loading", "Loading"],
               ["stat", "Stat"],
               ["progress", "Progress"],
-              ["readout", "Readout"],
+              ["number-ticker", "Number ticker"],
             ]}
           />
           <PlaygroundSandbox>

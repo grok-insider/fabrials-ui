@@ -56,7 +56,7 @@ test("a source tally counts each source once and draws a tile for each, up to it
   const urls = ["https://a.example.org/1", "https://b.example.org/2", "https://a.example.org/1", "https://c.example.org/3"];
   const html = renderToStaticMarkup(<SourceTally max={2} sources={urls} />);
   assert.match(html, /<span class="fui-source-tally-label">Reviewing sources<\/span>/);
-  assert.match(html, /<span class="fui-sr-only">3<\/span>/);
+  assert.match(html, /<span class="fui-source-tally-count">3<\/span>/);
   assert.equal((html.match(/class="fui-source-tally-tile"/g) ?? []).length, 2);
   assert.match(html, /<span aria-hidden="true" class="fui-source-tally-tiles">/);
   assert.doesNotMatch(renderToStaticMarkup(<SourceTally sources={[]} />), /fui-source-tally-tiles/);

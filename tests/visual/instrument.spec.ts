@@ -55,29 +55,9 @@ test("a single-choice toggle group slides one indicator to the pressed item, fro
   expect(await page.locator(".fui-toggle-group[data-indicator] > .fui-toggle[data-pressed]").count()).toBe(1);
 });
 
-test("a readout settles on its new value and assistive technology only ever reads the final text", async ({ page }) => {
-  await page.goto(pieces);
-  const readout = page.locator(".fui-readout").first();
-  await expect(readout.locator(".fui-sr-only")).toHaveText("14:32 UTC");
-  await page.getByRole("button", { name: "Sync now" }).click();
-  await expect(readout.locator(".fui-sr-only")).toHaveText("14:47 UTC");
-  await expect(readout.locator('[aria-hidden="true"]')).toHaveText("14:47 UTC");
-});
-
-test("under reduced motion a readout changes at once and the busy mark holds still", async ({ page }) => {
+test("under reduced motion the busy mark and the plate of a toggle group hold still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(pieces);
-  // Every text the visible readout shows on its way, recorded: under reduced motion there is none between the two values
-  // (reading the text right after the click raced React's render and failed under load).
-  await page.locator('.fui-readout [aria-hidden="true"]').first().evaluate((node) => {
-    const seen: string[] = [node.textContent ?? ""];
-    (window as unknown as { readoutTexts: string[] }).readoutTexts = seen;
-    new MutationObserver(() => seen.push(node.textContent ?? "")).observe(node, { childList: true, characterData: true, subtree: true });
-  });
-  await page.getByRole("button", { name: "Sync now" }).click();
-  await expect(page.locator('.fui-readout [aria-hidden="true"]').first()).toHaveText("14:47 UTC");
-  const texts = await page.evaluate(() => (window as unknown as { readoutTexts: string[] }).readoutTexts);
-  expect([...new Set(texts)]).toEqual(["14:32 UTC", "14:47 UTC"]);
   const spinner = page.locator('.fui-spinner[aria-label="Reading INBOX"]');
   expect(await spinner.evaluate((node) => getComputedStyle(node, "::before").animationName)).toBe("none");
   expect(await page.locator(".fui-toggle-group[data-indicator]").evaluate((group) => getComputedStyle(group, "::before").transitionDuration)).toMatch(/^0s/);

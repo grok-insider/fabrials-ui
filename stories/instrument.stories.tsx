@@ -21,7 +21,6 @@ import {
   Meter,
   PageHeader,
   ProductLockup,
-  Readout,
   SeriesChart,
   Sidebar,
   SidebarContent,
@@ -352,7 +351,7 @@ function Motion() {
           Sync now
         </Button>
         <span className="ins-label">
-          Last sync <Readout value={readings[step % 3]!} />
+          Last sync {readings[step % 3]}
         </span>
       </div>
       <Meter variant="ruler" label="Weekly quota" value={level} />

@@ -203,6 +203,7 @@
   .fui-source-tally-count {
     min-inline-size: 2ch;
     color: var(--foreground);
+    font-variant-numeric: tabular-nums;
   }
   .fui-source-tally-tiles {
     display: inline-flex;

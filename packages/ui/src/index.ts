@@ -20,7 +20,6 @@ export { Separator } from "./separator";
 export { Skeleton } from "./skeleton";
 export * from "./progress";
 export * from "./instrument";
-export * from "./readout";
 export * from "./page-header";
 export * from "./bulk-actions";
 export * from "./state-panel";

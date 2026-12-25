@@ -15,7 +15,6 @@ import {
   Meter,
   NumberTicker,
   PageHeader,
-  Readout,
   Slider,
   Switch,
   ToggleGroup,
@@ -61,13 +60,11 @@ function Level() {
 
 function Numbers() {
   const [value, setValue] = useState(48210);
-  const reading = `Synced ${value % 2 === 0 ? "14:32" : "14:37"} UTC`;
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-3)", justifyItems: "start" }}>
       <span style={{ fontFamily: "var(--fui-font-display)", fontSize: "2.5rem", fontWeight: 600, lineHeight: 1 }}>
         <NumberTicker startOnView={false} value={value} />
       </span>
-      <Readout value={reading} />
       <Button onClick={() => setValue((current) => current + 1137)} size="sm" variant="outline">
         New data
       </Button>
@@ -143,8 +140,8 @@ const moments = [
     demo: () => <Level />,
   },
   {
-    title: "A number or a reading changes",
-    cause: "Digits roll like an odometer; a reading cycles its characters for 240 ms and settles left to right.",
+    title: "A number changes",
+    cause: "Its digits roll to the new value.",
     demo: () => <Numbers />,
   },
   {

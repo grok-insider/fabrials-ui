@@ -9,7 +9,6 @@ import {
   Loading,
   NumberTicker,
   Progress,
-  Readout,
   Slider,
   Stat,
   StatusDot,
@@ -508,7 +507,7 @@ export function InstrumentLabDemo() {
         <div className="pg-well">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <StatusDot tone={nearLimit ? "warning" : "success"} label={quota === 100 ? "Limit reached" : nearLimit ? "Approaching limit" : "Within limits"} />
-            <Readout value={`${100 - quota}% left`} />
+            <span className="text-xs text-muted-foreground tabular-nums">{100 - quota}% left</span>
           </div>
           <Stat label="Requests used" value={<NumberTicker value={quota * 1000} locale="en" />} hint="of 100,000 this month" />
           <Progress label="Quota used" value={quota} tone={nearLimit ? "warning" : "info"} showValue />

@@ -118,7 +118,7 @@ test("a search is a strip of cells and its sources are counted once; an answer e
   expect(await scan.locator(".fui-progress-scan > span").count()).toBeGreaterThan(20);
   const tally = page.locator(".fui-source-tally");
   await expect(tally).toContainText("Reviewing sources");
-  await expect(tally.locator(".fui-readout .fui-sr-only")).toHaveText("4");
+  await expect(tally.locator(".fui-source-tally-count")).toHaveText("4");
   await expect(tally.locator(".fui-source-tally-tile")).toHaveCount(4);
   await expect(page.getByRole("status", { name: "Loading", exact: true })).toBeVisible();
   const answer = page.locator('.fui-chat-message[data-streaming]');

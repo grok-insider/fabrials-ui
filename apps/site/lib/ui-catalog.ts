@@ -2486,17 +2486,6 @@ export const uiCatalog: UiCatalogItem[] = [
     "Shape only; put the number next to it.",
   ),
   ui(
-    "readout",
-    "Readout",
-    "Metrics",
-    "A reading in the label voice that settles when it changes.",
-    ["Readout"],
-    [
-      ["value", "string", "The reading: a sync time, a version, a peak, an identifier."],
-    ],
-    "The characters cycle for 240 ms and settle left to right when value changes; the first render and reduced motion show it at once. Assistive technology reads the final text; it is not a live region.",
-  ),
-  ui(
     "meter",
     "Meter",
     "Metrics",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger, Readout, ShimmerText, formatCount, formatDuration, plural, useLabels, useLocale } from "@fabrials/ui";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger, ShimmerText, formatCount, formatDuration, plural, useLabels, useLocale } from "@fabrials/ui";
 import {
   BrainIcon,
   ChevronDownIcon,
@@ -544,9 +544,9 @@ export type SourceTallyProps = Omit<ComponentProps<"div">, "children"> & {
 };
 
 /**
- * The sources a search has found so far, as Perplexity shows them: what the agent is doing with them, how many (a reading
- * whose digits settle when it changes) and a tile for each, its site's mark or initial. A tile that arrives after the line is
- * shown rises into place; nothing moves between arrivals. Not a live region: say the state in an `AgentThinking` beside it.
+ * The sources a search has found so far, as Perplexity shows them: what the agent is doing with them, how many
+ * and a tile for each, its site's mark or initial. A tile that arrives after the line is shown rises into place; nothing
+ * moves between arrivals. Not a live region: say the state in an `AgentThinking` beside it.
  */
 export function SourceTally({ sources, label, locale: ownLocale, max = 8, faviconUrl, className, ...props }: SourceTallyProps) {
   const labels = useLabels("search", SEARCH_LABELS);
@@ -556,7 +556,7 @@ export function SourceTally({ sources, label, locale: ownLocale, max = 8, favico
   return (
     <div className={classes("fui-source-tally", className)} {...props}>
       <span className="fui-source-tally-label">{label ?? labels.reviewing}</span>
-      <Readout className="fui-source-tally-count" value={formatCount(unique.length, locale)} />
+      <span className="fui-source-tally-count">{formatCount(unique.length, locale)}</span>
       {unique.length > 0 ? (
         <span aria-hidden="true" className="fui-source-tally-tiles">
           {unique.slice(0, Math.max(0, max)).map((url) => (
