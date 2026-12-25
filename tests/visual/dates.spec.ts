@@ -7,8 +7,17 @@ const day = (scope: Locator, iso: string) => scope.locator(`[data-day="${iso}"]:
 const popover = (page: Page) => page.locator(".fui-date-picker-popover");
 const picker = (page: Page, name: string) => page.getByRole("combobox", { name });
 
-const open = async (page: Page, id: string) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
+/** How far the month keys are from the middle of the last two columns of days. */
+const keysOff = (calendar: Locator) =>
+  calendar.evaluate((node) => {
+    const middles = (selector: string) =>
+      [...node.querySelectorAll(selector)].map((element) => element.getBoundingClientRect()).map((box) => box.left + box.width / 2);
+    const columns = middles(".fui-calendar-month:last-child th").slice(-2);
+    return Math.max(...middles(".fui-calendar-nav button").map((key, at) => Math.abs(key - columns[at]!)));
+  });
+
+const open = async (page: Page, id: string, width = 1440, height = 1000) => {
+  await page.setViewportSize({ width, height });
   await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:light`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
@@ -87,12 +96,7 @@ test("a month key that reaches the last month turns off and keeps the focus, and
 
 test("each month key stands over the middle of a column, and a month is as tall with its neighbours' days as without", async ({ page }) => {
   await open(page, "tests-dates--calendars");
-  const middles = (nodes: Element[]) => nodes.map((node) => node.getBoundingClientRect()).map((box) => box.left + box.width / 2);
-  for (const calendar of [page.locator(".fui-calendar").first(), page.locator(".fui-calendar").nth(3)]) {
-    const keys = await calendar.locator(".fui-calendar-nav button").evaluateAll(middles);
-    const heads = await calendar.locator(".fui-calendar-month").last().locator("th").evaluateAll(middles);
-    expect(keys).toEqual(heads.slice(-2));
-  }
+  for (const calendar of await page.locator(".fui-calendar").all()) expect(await keysOff(calendar)).toBeLessThan(0.1);
   const heights = await page.locator(".fui-calendar-grid").evaluateAll((grids) => grids.map((grid) => grid.getBoundingClientRect().height));
   expect(new Set(heights).size).toBe(1);
 });
@@ -229,6 +233,27 @@ test("date range picker: the second choice ends the range and closes; the trigge
   await day(popover(page), "2026-11-14").click();
   await expect(popover(page)).toBeHidden();
   await expect(trigger).toHaveText(/10\s?–\s?14 Nov 2026/);
+});
+
+test("on touch a day is 44 px, and in a card or a window with less room the days and the month keys give way together", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  const over = (locator: Locator) => locator.evaluate((node) => node.scrollWidth - node.clientWidth);
+  await open(page, "tests-dates--calendars", 390, 844);
+  const calendars = page.locator(".fui-calendar");
+  const size = (at: number) => calendars.nth(at).locator("[data-day]").first().evaluate((node) => [node.clientWidth, node.clientHeight]);
+  // The one with two months has the room of the page; the others stand in plates of 312 px.
+  expect(await size(3)).toEqual([44, 44]);
+  expect(await size(0)).toEqual([37, 44]);
+  for (const calendar of await calendars.all()) {
+    expect(await over(calendar)).toBe(0);
+    expect(await keysOff(calendar)).toBeLessThan(0.1);
+  }
+  await open(page, "tests-dates--pickers", 320, 640);
+  await picker(page, "Trip").click();
+  await expect(popover(page)).toBeVisible();
+  expect(await over(popover(page))).toBe(0);
+  await context.close();
 });
 
 test("a narrow window has room for one month of the range, and the range goes on in the next", async ({ page }) => {

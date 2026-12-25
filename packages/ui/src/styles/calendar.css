@@ -4,19 +4,20 @@
     --fui-calendar-day: 2.25rem;
     position: relative;
     inline-size: fit-content;
+    min-inline-size: 0;
     max-inline-size: 100%;
     padding: var(--fui-space-3);
     font-size: var(--fui-text-sm);
   }
+  /* Each key stands over the middle of a column of days: the last two of the week. */
   .fui-calendar-nav {
     position: absolute;
     inset-block-start: var(--fui-space-3);
     inset-inline-end: var(--fui-space-3);
-    display: flex;
-  }
-  /* Each key stands over the middle of a column of days. */
-  .fui-calendar-nav > .fui-button {
-    margin-inline: calc((var(--fui-calendar-day) - var(--fui-size)) / 2);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    inline-size: min(2 * var(--fui-calendar-day), (100% - 2 * var(--fui-space-3)) * 2 / 7);
   }
   .fui-calendar-nav svg:dir(rtl) {
     scale: -1 1;
@@ -26,27 +27,31 @@
     flex-wrap: wrap;
     gap: var(--fui-space-6);
   }
+  /* In a place narrower than its seven days, such as a card on a phone, a month gives way. */
   .fui-calendar-month {
     display: grid;
     align-content: start;
     gap: var(--fui-space-2);
+    inline-size: calc(7 * var(--fui-calendar-day));
+    max-inline-size: 100%;
   }
   .fui-calendar-caption {
     display: flex;
     align-items: center;
     min-block-size: var(--fui-control-height-sm);
-    padding-inline: calc((var(--fui-calendar-day) - 1.5rem) / 2); /* where the first short weekday starts */
+    padding-inline: calc((100% / 7 - 1.5rem) / 2); /* where the first short weekday starts */
     font-weight: var(--fui-weight-semibold);
   }
   .fui-calendar-grid {
+    inline-size: 100%;
     border-collapse: separate;
     border-spacing: 0 2px;
+    table-layout: fixed;
   }
   .fui-calendar-grid :is(th, td) {
     padding: 0;
   }
   .fui-calendar-grid td {
-    inline-size: var(--fui-calendar-day);
     block-size: var(--fui-calendar-day);
   }
   .fui-calendar-grid th {
@@ -76,7 +81,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    inline-size: var(--fui-calendar-day, 2.25rem);
+    inline-size: 100%;
     block-size: var(--fui-calendar-day, 2.25rem);
     padding: 0;
     border: 0;
