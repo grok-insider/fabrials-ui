@@ -25,6 +25,7 @@ import {
   classifyMicError,
   DEFAULT_MAX_RECORDING_MS,
   DEFAULT_MIN_RECORDING_MS,
+  followLevel,
   initialRecorderState,
   isTake,
   pickRecordingMimeType,
@@ -40,6 +41,7 @@ import {
 import { formatDuration } from "./format";
 import { useLocale } from "./labels";
 import { assignRef, classes } from "./shared";
+import { createSignal, type Signal } from "./signal";
 import { claimSound, releaseSound } from "./sound-bus";
 
 /** Why the microphone gave nothing: which status it led to, whether it happened on the way in or mid-take, and what the browser threw. */
@@ -64,9 +66,10 @@ export type UseRecorderOptions = {
 
 export type Recorder = {
   status: RecorderStatus;
+  /** How long the take is: in whole seconds while it records, so a host renders once for each, and exactly once there is a take. */
   elapsedMs: number;
-  /** The loudness now, 0 to 1. */
-  level: number;
+  /** How loud the voice is, 0 to 1, smoothed. The same signal for as long as the hook lives; it renders nothing by itself: hand it to a `SignalMeter`. */
+  level: Signal;
   /** The take, once there is one. It stays on the device: the host decides what leaves it. */
   blob: Blob | null;
   /** An object URL of the take, to listen back. Revoked when the take is dropped. */
@@ -90,6 +93,62 @@ const notKnownYet = () => null;
 
 function stopTracks(stream: MediaStream | null) {
   for (const track of stream?.getTracks() ?? []) track.stop();
+}
+
+/** Runs `begin` while the page is on screen, and what it returned as the page is hidden. */
+function whileShown(begin: () => () => void): () => void {
+  let end: (() => void) | undefined;
+  const follow = () => {
+    end?.();
+    end = document.visibilityState === "hidden" ? undefined : begin();
+  };
+  follow();
+  document.addEventListener("visibilitychange", follow);
+  return () => {
+    document.removeEventListener("visibilitychange", follow);
+    end?.();
+  };
+}
+
+/** Hears how loud a stream is, once a frame while there is a voice to follow. In silence it asks for no frame: it looks ten times a second. */
+function listen(stream: MediaStream, hear: (level: number) => void): () => void {
+  let context: AudioContext | undefined;
+  let analyser: AnalyserNode;
+  try {
+    context = new AudioContext();
+    analyser = context.createAnalyser();
+    // 43 ms of sound: several turns of the deepest voice, so a steady one measures the same at every look.
+    analyser.fftSize = 2048;
+    context.createMediaStreamSource(stream).connect(analyser);
+  } catch {
+    // Nothing to measure with, or nothing to measure: a take does not need its level.
+    void context?.close();
+    return () => {};
+  }
+  const samples = new Uint8Array(analyser.fftSize);
+  let level = 0;
+  let seen = performance.now();
+  const end = whileShown(() => {
+    let frame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const look = (now: number) => {
+      analyser.getByteTimeDomainData(samples);
+      level = followLevel(level, soundLevel(samples), now - seen);
+      seen = now;
+      hear(level);
+      if (level > 0) frame = requestAnimationFrame(look);
+      else timer = setTimeout(() => look(performance.now()), 100);
+    };
+    look(performance.now());
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  });
+  return () => {
+    end();
+    void context.close();
+  };
 }
 
 /**
@@ -116,10 +175,10 @@ export function useRecorder({
   );
   const [state, setState] = useState<RecorderState>(initialRecorderState);
   const live = useRef(state);
-  const [level, setLevel] = useState(0);
+  const [level] = useState(() => createSignal());
   const [failure, setFailure] = useState<RecorderFailure | null>(null);
   const [owner] = useState(() => ({}));
-  const options = { maxDurationMs, minDurationMs, mimeTypes, constraints, getStream, measure, onLevel, onError };
+  const options = { minDurationMs, mimeTypes, constraints, getStream, onLevel, onError };
   const latest = useRef(options);
   useEffect(() => {
     latest.current = options;
@@ -129,8 +188,6 @@ export function useRecorder({
   const streamRef = useRef<MediaStream | null>(null);
   const chunks = useRef<Blob[]>([]);
   const startedAt = useRef(0);
-  const tick = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
-  const meterRef = useRef<{ context?: AudioContext; frame?: number }>({});
   const urlRef = useRef<string | null>(null);
   const alive = useRef(true);
   const attempt = useRef(0);
@@ -149,16 +206,10 @@ export function useRecorder({
   }, []);
 
   const teardown = useCallback(() => {
-    clearInterval(tick.current);
-    tick.current = undefined;
-    if (meterRef.current.frame !== undefined) cancelAnimationFrame(meterRef.current.frame);
-    void meterRef.current.context?.close().catch(() => undefined);
-    meterRef.current = {};
     stopTracks(streamRef.current);
     streamRef.current = null;
     recorderRef.current = null;
     releaseSound(owner);
-    if (alive.current) setLevel(0);
   }, [owner]);
 
   const fail = useCallback(
@@ -210,27 +261,43 @@ export function useRecorder({
     }
   }, [abandon, fail]);
 
-  const meter = useCallback((stream: MediaStream) => {
-    const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Context) return;
-    try {
-      const context = new Context();
-      const analyser = context.createAnalyser();
-      analyser.fftSize = 256;
-      context.createMediaStreamSource(stream).connect(analyser);
-      const data = new Uint8Array(analyser.fftSize);
-      const read = () => {
-        analyser.getByteTimeDomainData(data);
-        const value = soundLevel(data);
-        setLevel(value);
-        latest.current.onLevel?.(value);
-        meterRef.current.frame = requestAnimationFrame(read);
+  const recording = state.status === "recording";
+  useEffect(() => {
+    if (!recording) return;
+    return whileShown(() => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const tick = () => {
+        const elapsed = performance.now() - startedAt.current;
+        send({ type: "tick", elapsedMs: Math.floor(elapsed / 1000) * 1000 });
+        timer = setTimeout(tick, 1000 - (elapsed % 1000));
       };
-      meterRef.current = { context, frame: requestAnimationFrame(read) };
-    } catch {
-      setLevel(0);
-    }
-  }, []);
+      tick();
+      return () => clearTimeout(timer);
+    });
+  }, [recording, send]);
+
+  useEffect(() => {
+    if (!recording) return;
+    const reached = () => {
+      send({ type: "limit" });
+      stop();
+    };
+    const timer = setTimeout(reached, maxDurationMs - (performance.now() - startedAt.current));
+    return () => clearTimeout(timer);
+  }, [maxDurationMs, recording, send, stop]);
+
+  useEffect(() => {
+    const stream = streamRef.current;
+    if (!recording || !measure || !stream) return;
+    const end = listen(stream, (heard) => {
+      level.set(heard);
+      latest.current.onLevel?.(heard);
+    });
+    return () => {
+      end();
+      level.set(0);
+    };
+  }, [level, measure, recording]);
 
   const start = useCallback(async () => {
     if (!canStartRecording(live.current.status)) return;
@@ -310,17 +377,7 @@ export function useRecorder({
     send({ type: "recording" });
     // Whatever began to sound while the browser asked for the microphone stops now that it listens.
     claimSound(owner, stop);
-    if (asked.measure) meter(stream);
-    tick.current = setInterval(() => {
-      const limit = latest.current.maxDurationMs;
-      const elapsed = performance.now() - startedAt.current;
-      send({ type: "tick", elapsedMs: Math.round(Math.min(elapsed, limit)) });
-      if (elapsed >= limit) {
-        send({ type: "limit" });
-        stop();
-      }
-    }, 200);
-  }, [abandon, fail, meter, owner, revokeUrl, send, stop, teardown]);
+  }, [abandon, fail, owner, revokeUrl, send, stop, teardown]);
 
   const reset = useCallback(() => {
     abandon();
@@ -639,6 +696,7 @@ export function RecorderPanel({ recorder, onSubmit, onAgain, action, pending = f
   const actionRef = useRef<HTMLSpanElement | null>(null);
   const slow = useSlow(pending, slowAfterMs);
   const { status } = recorder;
+  const level = useSyncExternalStore(recorder.level.subscribe, recorder.level.get, recorder.level.get);
   const primary = action !== undefined ? action !== null : onSubmit !== undefined;
   const seen = useRef({ status, primary });
 
@@ -666,7 +724,7 @@ export function RecorderPanel({ recorder, onSubmit, onAgain, action, pending = f
       autoStopped={recorder.autoStopped}
       durationMs={durationMs}
       elapsedMs={recorder.elapsedMs}
-      level={showLevel ? recorder.level : undefined}
+      level={showLevel ? level : undefined}
       maxDurationMs={recorder.maxDurationMs}
       onAgain={() => {
         recorder.reset();

@@ -458,7 +458,6 @@ test("recorder: what it takes to record, which container, what counts as a take,
   assert.equal(soundLevel(new Uint8Array(256).fill(255)), 1);
   const quiet = soundLevel(Uint8Array.from({ length: 256 }, (_, at) => 128 + Math.round(Math.sin(at / 4) * 12)));
   assert.ok(quiet > 0 && quiet < 0.5, String(quiet));
-  assert.equal(Math.round(quiet * 20), quiet * 20);
 });
 
 test("recorder: the clock reads minutes and seconds in the locale's digits", () => {
@@ -570,7 +569,7 @@ test("the recorder hook renders on the server as idle, not as a browser that can
     const slow = useSlow(true);
     return (
       <>
-        <output>{[recorder.status, String(recorder.supported), recorder.elapsedMs, recorder.level, String(recorder.blob), String(recorder.url), String(recorder.tooShort), String(slow)].join(" ")}</output>
+        <output>{[recorder.status, String(recorder.supported), recorder.elapsedMs, recorder.level.get(), String(recorder.blob), String(recorder.url), String(recorder.tooShort), String(slow)].join(" ")}</output>
         <RecorderPanel recorder={recorder} />
       </>
     );
@@ -708,12 +707,12 @@ test("the reader renders on the server as silent", () => {
 });
 
 test("no address is written into the sound modules: the host passes its loaders", () => {
-  for (const file of ["sound-bus.ts", "clip-logic.ts", "clip-player.tsx", "recorder-logic.ts", "recorder.tsx", "speech-text.ts", "speech.ts"]) {
+  for (const file of ["sound-bus.ts", "clip-logic.ts", "clip-player.tsx", "recorder-logic.ts", "recorder.tsx", "signal.ts", "speech-text.ts", "speech.ts"]) {
     const source = read(`ui/src/${file}`);
     assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|["'`]\/api\/|https?:\/\//, file);
   }
   // The pure halves carry no directive, so a server component can call them.
-  for (const file of ["sound-bus.ts", "clip-logic.ts", "recorder-logic.ts", "speech-text.ts"]) assert.doesNotMatch(read(`ui/src/${file}`), /^"use client"/, file);
+  for (const file of ["sound-bus.ts", "clip-logic.ts", "recorder-logic.ts", "signal.ts", "speech-text.ts"]) assert.doesNotMatch(read(`ui/src/${file}`), /^"use client"/, file);
   for (const file of ["clip-player.tsx", "recorder.tsx", "speech.ts"]) assert.match(read(`ui/src/${file}`), /^"use client";/, file);
 });
 

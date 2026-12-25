@@ -41,6 +41,7 @@ test("the modules of the pure helpers and the hook-free components carry no dire
     "card.tsx",
     "alert.tsx",
     "separator.tsx",
+    "signal.ts",
     "skeleton.tsx",
     "stat-group.tsx",
     "status-dot.tsx",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { Spinner, Tooltip, TooltipContent, TooltipTrigger, formatDuration, useLabels, useLocale, useRecorder } from "@fabrials/ui";
 import { MicIcon } from "./chat-icons";
 import { classes } from "./shared";
@@ -250,6 +250,7 @@ export function VoiceInputButton({
     },
   });
   const { blob, tooShort, reset } = recorder;
+  const level = useSyncExternalStore(recorder.level.subscribe, recorder.level.get, recorder.level.get);
 
   // The take goes straight to the host: there is no listening back in a dictation key.
   useEffect(() => {
@@ -294,7 +295,7 @@ export function VoiceInputButton({
       elapsedMs={recorder.elapsedMs}
       error={error}
       labels={labelOverrides}
-      level={showLevel && status === "recording" ? recorder.level : undefined}
+      level={showLevel && status === "recording" ? level : undefined}
       maxDurationMs={maxDurationMs}
       onPress={() => {
         if (status === "recording") recorder.stop();

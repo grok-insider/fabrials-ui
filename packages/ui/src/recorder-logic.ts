@@ -130,10 +130,23 @@ export function recorderReducer(state: RecorderState, event: RecorderEvent): Rec
 /** Whether what was recorded counts as a take: long enough, and not empty. */
 export const isTake = (durationMs: number, size: number, minDurationMs: number): boolean => size > 0 && durationMs >= minDurationMs;
 
-/** The loudness of a block of 8-bit time-domain samples, 0 to 1, in steps of a twentieth so a meter does not repaint for noise. */
+/** Under this a room is quiet. A silent microphone does not measure 0: eight-bit samples flicker between two values, which reads as 0.02. */
+const QUIET = 0.03;
+
+/** The loudness of a block of 8-bit time-domain samples, 0 to 1. A quiet room is 0. */
 export function soundLevel(samples: ArrayLike<number>): number {
-  if (samples.length === 0) return 0;
   let sum = 0;
   for (let at = 0; at < samples.length; at += 1) sum += ((samples[at]! - 128) / 128) ** 2;
-  return Math.round(Math.min(1, Math.sqrt(sum / samples.length) * 3) * 20) / 20;
+  const level = sum === 0 ? 0 : Math.min(1, Math.sqrt(sum / samples.length) * 3);
+  return level < QUIET ? 0 : level;
+}
+
+/** How long a meter takes to go two thirds of the way to a louder voice, and to a quieter one. */
+const ATTACK_MS = 45;
+const RELEASE_MS = 160;
+
+/** The level to show `elapsedMs` after `shown`, given how loud it is now. A voice that ends comes to rest: the last hundredth is not walked. */
+export function followLevel(shown: number, heard: number, elapsedMs: number): number {
+  const next = shown + (heard - shown) * (1 - Math.exp(-Math.max(0, elapsedMs) / (heard > shown ? ATTACK_MS : RELEASE_MS)));
+  return heard === 0 && next < 0.01 ? 0 : next;
 }
