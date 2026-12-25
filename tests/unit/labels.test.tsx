@@ -74,7 +74,6 @@ import {
   SearchStepList,
   SearchStepsDisclosure,
   SourceCard,
-  SourceTally,
   Sources,
   SuggestionChips,
   TaskList,
@@ -794,7 +793,6 @@ const SEARCH_ES = {
   opened: (host: string) => `Abrió ${host}`,
   showQueries: "Mostrar las búsquedas",
   hideQueries: "Ocultar las búsquedas",
-  reviewing: "Revisando fuentes",
 };
 
 test("the search helpers keep their English and take labels and a locale", () => {
@@ -846,20 +844,6 @@ test("SearchStepsDisclosure and SearchStepList: the row, its key and each step's
     draw: (labels) => <SearchStepList labels={labels} steps={STEPS} />,
   });
   assert.match(render(<SearchStepsDisclosure label="Mine" labels={SEARCH_ES} phase="done" steps={STEPS} />), /Mine/, "the label prop wins");
-});
-
-test("SourceTally: its words come from the label prop, then the provider, then English; the count takes the locale", () => {
-  const tally = <SourceTally sources={["https://docs.example.org/a", "https://docs.example.org/b"]} />;
-  assert.match(render(tally), />Reviewing sources</);
-  assert.match(render(<SourceTally label="Read" sources={["https://docs.example.org/a"]} />), />Read</);
-  const arabic = render(
-    <LabelsProvider labels={{ search: { reviewing: "مراجعة المصادر" } }} locale="ar-EG">
-      {tally}
-    </LabelsProvider>,
-  );
-  assert.match(arabic, />مراجعة المصادر</);
-  assert.doesNotMatch(arabic, /Reviewing/);
-  assert.match(arabic, /٢/);
 });
 
 test("ReasoningDisclosure reads the provider under its own labels", () => {

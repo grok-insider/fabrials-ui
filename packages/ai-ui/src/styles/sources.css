@@ -1,4 +1,4 @@
-/* CitationChip, Sources, SourceCard, LinkPreviewCard and SourceTally. */
+/* CitationChip, Sources, SourceCard and LinkPreviewCard. */
 @layer components {
   .fui-citation-chip {
     position: relative;
@@ -189,29 +189,6 @@
   .fui-source-card .fui-source-meta {
     min-width: 3rem;
     flex: 1 1 0;
-  }
-  .fui-source-tally {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--fui-space-1) var(--fui-space-2);
-    min-width: 0;
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    line-height: var(--fui-leading-xs);
-  }
-  .fui-source-tally-count {
-    min-inline-size: 2ch;
-    color: var(--foreground);
-    font-variant-numeric: tabular-nums;
-  }
-  .fui-source-tally-tiles {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 3px;
-  }
-  .fui-source-tally-tile {
-    display: inline-flex;
   }
   /* A host and a path are parts of an address: they read left to right in any page, the host before the path, and stay
      beside what they belong to. */

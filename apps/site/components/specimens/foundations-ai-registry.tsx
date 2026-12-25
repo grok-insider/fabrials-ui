@@ -34,19 +34,12 @@ import {
   ProviderIcon,
   ReasoningDisclosure,
   SearchStepsDisclosure,
-  SourceTally,
   SuggestionChips,
   TaskList,
   ToolCall,
 } from "@fabrials/ai-ui";
 
 const NOOP = () => {};
-
-const DEMO_SOURCES = [
-  "https://ui.fabrials.com/docs/tokens",
-  "https://ui.fabrials.com/docs/stat",
-  "https://ui.fabrials.com/docs/meter",
-] as const;
 
 const DEMO_TASKS = [
   { id: "t1", title: "Parse tokens", status: "done" as const },
@@ -308,8 +301,6 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
   ),
 
   "suggestion-chips": () => <SuggestionChips items={DEMO_CHIPS} onSelect={NOOP} />,
-
-  "source-tally": () => <SourceTally sources={DEMO_SOURCES} label="Read" />,
 
   "task-list": () => (
     <div className="w-full max-w-[14rem] scale-95">

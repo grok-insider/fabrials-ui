@@ -33,7 +33,6 @@ import { progressExamples } from "./progress";
 import { scrollAreaExamples } from "./scroll-area";
 import { avatarGroupExamples } from "./avatar-group";
 import { imageExamples } from "./image";
-import { sourceTallyExamples } from "./source-tally";
 import { chatMessageExamples } from "./chat-message";
 import { codeBlockExamples } from "./code-block";
 import { shimmerTextExamples } from "./text";
@@ -122,7 +121,6 @@ export const exampleSets: Record<string, ExampleSet> = {
   "scroll-area": scrollAreaExamples,
   "avatar-group": avatarGroupExamples,
   image: imageExamples,
-  "source-tally": sourceTallyExamples,
   "chat-message": chatMessageExamples,
   "code-block": codeBlockExamples,
   "shimmer-text": shimmerTextExamples,

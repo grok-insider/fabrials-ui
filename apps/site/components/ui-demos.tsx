@@ -1154,7 +1154,6 @@ const previewWidths: Record<string, FrameWidth> = {
   "scroll-area": "form",
   "avatar-group": "form",
   image: "form",
-  "source-tally": "form",
   "chat-message": "wide",
   "code-block": "wide",
   "shimmer-text": "field",

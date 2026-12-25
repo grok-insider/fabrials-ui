@@ -27,7 +27,6 @@ export const exampleSlugs = [
   "scroll-area",
   "avatar-group",
   "image",
-  "source-tally",
   "chat-message",
   "code-block",
   "shimmer-text",

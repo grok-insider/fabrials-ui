@@ -170,7 +170,6 @@ export const SPANISH: FabrialsLabels = {
     opened: (host) => `Abrió ${host}`,
     showQueries: "Mostrar las búsquedas",
     hideQueries: "Ocultar las búsquedas",
-    reviewing: "Revisando fuentes",
   },
   sources: { source: (number) => `Fuente ${number}`, citation: (number, title) => `Fuente ${number}: ${title}`, count: (count) => `${count} ${count === 1 ? "fuente" : "fuentes"}` },
   attachments: {
@@ -231,7 +230,6 @@ export const ARABIC: FabrialsLabels = {
     opened: (host) => `فتح ${host}`,
     showQueries: "إظهار الاستعلامات",
     hideQueries: "إخفاء الاستعلامات",
-    reviewing: "يراجع المصادر",
   },
   sources: {
     source: (number) => `المصدر ${number}`,

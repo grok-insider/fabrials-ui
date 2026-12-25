@@ -1924,19 +1924,6 @@ export const uiCatalog: UiCatalogItem[] = [
     ],
     "One row that opens with a press, Enter or Space; the reader's choice stands whatever the call does next. A screen reader hears the sentence when it changes, never what the call carries, and the focus does not move when a call asks. Nothing is written out while the row is closed. toolCallLabel and toolPayload are for a host that draws its own row.",
   ),
-  aiUi(
-    "source-tally",
-    "Source tally",
-    "The sources a search has found so far: what the agent does with them, how many, and a tile for each.",
-    ["SourceTally"],
-    [
-      ["sources", "string[]", "URLs in the order they arrived; a URL found twice counts once."],
-      ["label", "string", "What the agent is doing with them: Reviewing sources (default) while it searches, Read once it has."],
-      ["max", "number", "Tiles drawn; the count covers the rest. 8 by default."],
-      ["faviconUrl", "(url) => string | null", "Your favicon service. Without it, or when an icon fails, a tile shows the site's initial."],
-    ],
-    "A tile that arrives after the line is shown rises into place and the count settles like a reading; nothing moves between arrivals. Not a live region: say the state in an AgentThinking beside it.",
-  ),
   ui(
     "task-list",
     "Task list",

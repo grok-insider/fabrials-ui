@@ -92,7 +92,6 @@ export {
   ReasoningDisclosure,
   SearchStepList,
   SearchStepsDisclosure,
-  SourceTally,
   countSearches,
   reasoningLabel,
   searchDoneLabel,
@@ -105,7 +104,6 @@ export {
   type SearchPhase,
   type SearchStep,
   type SearchStepsDisclosureProps,
-  type SourceTallyProps,
 } from "./activity";
 export {
   AttachmentChip,

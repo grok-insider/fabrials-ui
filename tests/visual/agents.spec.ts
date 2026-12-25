@@ -192,13 +192,9 @@ test("each kind of work has its mark, a settled line keeps its status and its ti
   await expect(rows.locator('.fui-agent-thinking[data-status="failed"] .fui-activity-time')).toHaveText("41s");
 });
 
-test("a search has no invented percentage and its sources are counted once; an answer ends in a caret that is never read", async ({ page }) => {
+test("a search has no invented percentage; an answer ends in a caret that is never read", async ({ page }) => {
   await open(page);
   await expect(page.getByRole("progressbar", { name: "Searching the docs" })).not.toHaveAttribute("aria-valuenow", /.*/);
-  const tally = page.locator(".fui-source-tally");
-  await expect(tally).toContainText("Reviewing sources");
-  await expect(tally.locator(".fui-source-tally-count")).toHaveText("4");
-  await expect(tally.locator(".fui-source-tally-tile")).toHaveCount(4);
   await expect(page.getByRole("status", { name: "Loading", exact: true })).toBeVisible();
   const answer = page.locator('.fui-chat-message[data-streaming]');
   await expect(answer).toHaveAttribute("aria-busy", "true");

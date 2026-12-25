@@ -106,7 +106,6 @@ const CHAT: FabrialsLabels = {
     opened: (host) => `فتح ${host}`,
     showQueries: "إظهار الاستعلامات",
     hideQueries: "إخفاء الاستعلامات",
-    reviewing: "يراجع المصادر",
   },
   sources: {
     source: (number) => `المصدر ${number}`,

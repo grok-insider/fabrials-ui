@@ -2,7 +2,7 @@
 /*! Adapted from the reasoning of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import { useEffect, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger, formatCount, formatDuration, plural, useLabels, useLocale } from "@fabrials/ui";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger, formatDuration, plural, useLabels, useLocale } from "@fabrials/ui";
 import { BrainIcon, ChevronDownIcon, ExternalLinkIcon, FileTextIcon, GlobeIcon, SearchIcon } from "./chat-icons";
 import { SourceFavicon, hostnameFromUrl, sourcePath, type FaviconResolver } from "./citations";
 import { classes } from "./shared";
@@ -146,8 +146,6 @@ export type SearchLabels = {
   /** What the row's key does, said after its label. */
   showQueries: string;
   hideQueries: string;
-  /** The words of `SourceTally` while sources arrive. */
-  reviewing: string;
 };
 
 const SEARCH_LABELS: SearchLabels = {
@@ -161,7 +159,6 @@ const SEARCH_LABELS: SearchLabels = {
   opened: (host) => `Opened ${host}`,
   showQueries: "Show search queries",
   hideQueries: "Hide search queries",
-  reviewing: "Reviewing sources",
 };
 
 export function searchDoneLabel(sourceCount: number, labels: Partial<SearchLabels> = {}, locale: Intl.LocalesArgument = "en"): string {
@@ -364,48 +361,5 @@ export function SearchStepsDisclosure({
         <SearchStepList faviconUrl={faviconUrl} labels={ownLabels} live={live} locale={ownLocale} steps={steps} titleFor={titleFor} />
       ) : null}
     </ActivityDisclosure>
-  );
-}
-
-export type SourceTallyProps = Omit<ComponentProps<"div">, "children"> & {
-  /** The sources found so far, as URLs, in the order they arrived: each is a tile, and the count says how many. */
-  sources: readonly string[];
-  /** What the agent is doing with them: "Reviewing sources" while it searches, "Read" once it has. */
-  label?: string;
-  /** The locale of the count. */
-  locale?: Intl.LocalesArgument;
-  /** How many tiles to draw; the count covers the rest. 8 by default. */
-  max?: number;
-  faviconUrl?: FaviconResolver;
-};
-
-/**
- * The sources a search has found so far, as Perplexity shows them: what the agent is doing with them, how many
- * and a tile for each, its site's mark or initial. A tile that arrives after the line is shown rises into place; nothing
- * moves between arrivals. Not a live region: say the state in an `AgentThinking` beside it.
- */
-export function SourceTally({ sources, label, locale: ownLocale, max = 8, faviconUrl, className, ...props }: SourceTallyProps) {
-  const labels = useLabels("search", SEARCH_LABELS);
-  const locale = useLocale(ownLocale);
-  const unique = uniqueUrls(sources);
-  const stagger = useArrivals(unique);
-  return (
-    <div className={classes("fui-source-tally", className)} {...props}>
-      <span className="fui-source-tally-label">{label ?? labels.reviewing}</span>
-      <span className="fui-source-tally-count">{formatCount(unique.length, locale)}</span>
-      {unique.length > 0 ? (
-        <span aria-hidden="true" className="fui-source-tally-tiles">
-          {unique.slice(0, Math.max(0, max)).map((url) => (
-            <span
-              className={stagger.has(url) ? "fui-source-tally-tile fui-rise" : "fui-source-tally-tile"}
-              key={url}
-              style={arrival(stagger, url).style}
-            >
-              <SourceFavicon faviconUrl={faviconUrl} url={url} />
-            </span>
-          ))}
-        </span>
-      ) : null}
-    </div>
   );
 }

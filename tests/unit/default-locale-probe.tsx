@@ -217,7 +217,6 @@ function localeCases(ui: UI, ai: AI): Array<[string, ReactElement]> {
     ],
     ["TaskList", createElement(ai.TaskList, { label: "Plan", tasks: [{ id: "a", title: "Search the docs", status: "running" }, { id: "b", title: "Read", status: "done" }] })],
     ["AgentThinking", createElement(ai.AgentThinking, { label: "Searched 12 sources", startedAt: NOW - 12_000, endedAt: NOW, status: "done" })],
-    ["SourceTally", createElement(ai.SourceTally, { sources: ["https://a.example/x", "https://b.example/y"] })],
     ["ToolCall", createElement(ai.ToolCall, { duration: 1_200, input: { q: "x" }, name: "search_docs", output: { n: 2 }, state: "done" })],
     ["MessageTimestamp", createElement(ai.MessageTimestamp, { date: DATE })],
     [
