@@ -16,7 +16,7 @@ import {
   LinkPreviewCard,
   LinkWithPreview,
 } from "../../packages/ai-ui/src/index";
-import { aiStyles as aiSheet } from "./read-styles";
+import { aiStyles as aiSheet, declared } from "./read-styles";
 
 test("code block renders language, one line per span and accessible actions", () => {
   const html = renderToStaticMarkup(
@@ -29,7 +29,7 @@ test("code block renders language, one line per span and accessible actions", ()
   assert.equal(html.match(/class="fui-code-line"/g)?.length, 2);
   assert.match(html, /aria-label="Copy code"/);
   assert.match(html, /aria-label="Download file"/);
-  // A tab stop only once it is measured to overflow (0.12): the server has no tab stop.
+  // A tab stop only once it is measured to overflow: the server has none.
   assert.match(html, /class="fui-code-block-body" role="region" aria-label="ts code">/);
 });
 
@@ -98,11 +98,12 @@ test("code in an answer uses CodePanel's inks and plate; lines it draws carry th
 });
 
 test("markdown styles keys, marks, task lists, footnotes and details, and leave a code block's own marks alone", () => {
-  assert.match(aiStyles, /\.fui-markdown kbd \{[^}]*border-bottom-width: 2px;[^}]*font-family: var\(--fui-font-label\);/);
+  const key = declared(aiStyles, ".fui-markdown kbd");
+  assert.deepEqual([key.background, key["font-family"], key.border], ["var(--fui-fill)", "var(--fui-font-label)", undefined], "a key is a fill, as Kbd is");
   assert.match(aiStyles, /\.fui-markdown mark:not\(\.fui-code-word\) \{/);
   assert.match(aiStyles, /\.fui-markdown :is\(del, s\):not\(\.fui-code-line\) \{/);
   assert.match(aiStyles, /\.fui-markdown li:is\(\.task-list-item, :has\(> input\[type="checkbox"\]\), :has\(> label > input\[type="checkbox"\]\)\) \{\s*list-style: none;/);
-  assert.match(aiStyles, /\.fui-markdown \[data-footnotes\] \{[^}]*border-top: 1px solid var\(--border\);/);
+  assert.match(aiStyles, /\.fui-markdown \[data-footnotes\] \{[^}]*border-top: 1px solid var\(--fui-separator\);/);
   assert.match(aiStyles, /\.fui-markdown summary:focus-visible \{\s*outline: 2px solid var\(--fui-focus\);/);
 });
 
@@ -147,7 +148,8 @@ test("source card shows number, label and secondary line; active is reflected", 
     <SourceCard active number={2} url="https://example.com/docs/start" />,
   );
   assert.match(html, /data-active="true"/);
-  assert.match(html, /aria-label="Source 2"/);
+  // The number is for the eye; what a screen reader hears before the title is a sentence.
+  assert.match(html, /class="fui-source-number"><span aria-hidden="true">2<\/span><span class="fui-sr-only">Source 2<\/span>/);
   assert.match(html, /fui-source-title">example.com</);
   assert.match(html, /fui-source-meta">\/docs\/start</);
 });
@@ -164,7 +166,7 @@ test("sources render a collapsed count trigger and nothing when empty", () => {
   );
   assert.match(html, /2 sources/);
   assert.match(html, /aria-expanded="false"/);
-  assert.equal(html.match(/fui-sources-preview-item/g)?.length, 2);
+  assert.equal(html.match(/class="fui-source-favicon/g)?.length, 2);
   const open = renderToStaticMarkup(
     <Sources defaultOpen sources={[{ url: "https://a.test/1", title: "First" }]} />,
   );
@@ -179,9 +181,9 @@ test("link previews fall back to the host until a loader is provided", () => {
   const plain = renderToStaticMarkup(<LinkWithPreview href="https://news.example/story">story</LinkWithPreview>);
   assert.match(plain, /<a[^>]*href="https:\/\/news.example\/story"[^>]*>story<\/a>/);
   const card = renderToStaticMarkup(
-    <LinkPreviewCard meta="Source 2 · news.example" url="https://news.example/story" />,
+    <LinkPreviewCard meta="Source 2" url="https://news.example/story" />,
   );
   assert.match(card, /news.example/);
-  assert.match(card, /Source 2 · news.example/);
+  assert.match(card, />Source 2</);
   assert.doesNotMatch(card, /fui-link-preview-image/);
 });

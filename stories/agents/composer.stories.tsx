@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { composerExamples } from "../../apps/site/components/examples/composer";
 
 const description =
-  "Where a person writes to an agent: the message, the files it is given (each counting up as it uploads), tools, and the working light along its edge while the agent answers.";
+  "Where a person writes to an agent: the message, the files that go with it, the tools, and one key that sends and stops. It keeps quiet under the conversation: its light is on only while the message is being sent.";
 
 const meta = {
   title: "Agents/Composer",

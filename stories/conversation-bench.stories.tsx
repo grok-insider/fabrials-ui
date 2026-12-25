@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   ChatComposer,
@@ -10,10 +10,14 @@ import {
   ConversationFooter,
   ConversationScrollButton,
   CopyMessageAction,
+  EditMessageAction,
   MessageActions,
+  MessageTimestamp,
+  SuggestionChips,
   useConversation,
 } from "@fabrials/ai-ui";
-import { Block, Frame, Page } from "./story-frame";
+import { DirectionProvider } from "@fabrials/ui";
+import { Block, Page } from "./story-frame";
 import { PHOTOS } from "./media-fixtures";
 
 // A conversation in fixed states, for the visual suite: no timers, no network, and a thread long enough to scroll. The
@@ -136,8 +140,8 @@ const ENGLISH: Turn[] = [
     body: (
       <Markdown>
         <p>
-          An answer is as wide as its text, up to 52rem, and the whole column for a table, code or a figure. A reader asked
-          for prose, not for a wall.
+          Prose stops at 52rem, and a table, code or a figure takes the whole column. A reader asked for prose, not for a
+          wall.
         </p>
         <figure data-wide>
           <img
@@ -165,32 +169,25 @@ const ENGLISH: Turn[] = [
   },
 ];
 
-/** Two answers and a question: short prose, which keeps its measure, and a table, which takes the column. */
+/** A question and its answer: prose, which keeps its measure, and a table and code, which take the column. */
 const MEASURE: Turn[] = [
-  { id: "m-1", from: "user", body: "Which layers, and where do the tokens live?" },
+  { id: "m-1", from: "user", body: "Which layers does the cascade use, and what did November cost?" },
   {
     id: "m-2",
     from: "assistant",
     body: (
       <Markdown>
-        <p>Three, in this order:</p>
-        <ul>
-          <li>base, where the tokens live;</li>
-          <li>components, which read them.</li>
-        </ul>
-      </Markdown>
-    ),
-  },
-  {
-    id: "m-3",
-    from: "assistant",
-    body: (
-      <Markdown>
-        <p>November, by account:</p>
+        <p>
+          Three, and the order is the point: base, then components, then utilities. A product adds its own sheet as a fourth
+          layer above them, so nothing the system ships is overridden by accident, and a token that is set on an element is
+          followed by everything under it.
+        </p>
         {TABLE}
+        <pre>
+          <code>{QUERY}</code>
+        </pre>
       </Markdown>
     ),
-    wide: true,
   },
 ];
 
@@ -231,18 +228,23 @@ const ARABIC: Turn[] = [
   },
 ];
 
+/** The keys under a message, as a product has them: they wait in the gap for a pointer, and the last answer keeps its own. */
+function Keys({ from }: { from: Turn["from"] }) {
+  return (
+    <MessageActions>
+      <CopyMessageAction text="The words of the message." />
+      {from === "user" ? <EditMessageAction /> : null}
+      <MessageTimestamp dateTime="2026-11-10T09:31:00Z" label="09:31" />
+    </MessageActions>
+  );
+}
+
 function Thread({ turns, dir, idPrefix = "" }: { turns: Turn[]; dir?: "rtl"; idPrefix?: string }) {
   return (
     <>
       {turns.map((turn, index) => (
         <ChatMessage
-          actions={
-            turn.from === "assistant" && index === turns.length - 1 ? (
-              <MessageActions>
-                <CopyMessageAction text="Any time. The migration note lists what a product can delete once it adopts this." />
-              </MessageActions>
-            ) : undefined
-          }
+          actions={<Keys from={turn.from} />}
           from={turn.from}
           id={`${idPrefix}${turn.id}`}
           key={turn.id}
@@ -255,12 +257,32 @@ function Thread({ turns, dir, idPrefix = "" }: { turns: Turn[]; dir?: "rtl"; idP
   );
 }
 
-/** A thread in a frame of a fixed height: the conversation fills it and the composer docks at its end. */
+/** The page a conversation fills, cut to `width` and `height`. */
+function Stage({ width, height, dir, children }: { width?: number; height: number; dir?: "rtl"; children: ReactNode }) {
+  return (
+    <div
+      dir={dir}
+      style={{
+        blockSize: `${height}px`,
+        maxInlineSize: width ? `${width}px` : undefined,
+        overflow: "hidden",
+        border: "1px solid var(--border)",
+        borderRadius: "var(--fui-radius-lg)",
+        background: "var(--background)",
+      }}
+    >
+      <DirectionProvider direction={dir ?? "ltr"}>{children}</DirectionProvider>
+    </div>
+  );
+}
+
+/** A thread that fills its page, with the composer docked at its end. */
 function Board({
   turns,
   height = 420,
   width,
   measure = false,
+  align,
   dir,
   unread,
   scrollTo,
@@ -270,27 +292,63 @@ function Board({
   height?: number;
   width?: number;
   measure?: boolean;
+  align?: "start" | "center";
   dir?: "rtl";
   unread?: number;
   scrollTo?: string;
   idPrefix?: string;
 }) {
   return (
-    <Frame dir={dir} width={width}>
-      <div style={{ blockSize: `${height}px`, display: "flex" }}>
-        <Conversation>
-          <ConversationContent measure={measure}>
-            <Thread dir={dir} idPrefix={idPrefix} turns={turns} />
-          </ConversationContent>
-          {scrollTo ? <ScrolledAway to={scrollTo} /> : null}
-          {turns.length > 2 ? <ConversationCheckpoints /> : null}
-          <ConversationScrollButton unread={unread} />
-          <ConversationFooter>
-            <ChatComposer onSubmit={() => {}} placeholder={dir === "rtl" ? "اكتب رسالة" : "Message"} />
-          </ConversationFooter>
-        </Conversation>
-      </div>
-    </Frame>
+    <Stage dir={dir} height={height} width={width}>
+      <Conversation>
+        <ConversationContent align={align} measure={measure}>
+          <Thread dir={dir} idPrefix={idPrefix} turns={turns} />
+        </ConversationContent>
+        {scrollTo ? <ScrolledAway to={scrollTo} /> : null}
+        {turns.length > 2 ? <ConversationCheckpoints /> : null}
+        <ConversationScrollButton unread={unread} />
+        <ConversationFooter>
+          <ChatComposer onSubmit={() => {}} placeholder={dir === "rtl" ? "اكتب رسالة" : "Message"} />
+        </ConversationFooter>
+      </Conversation>
+    </Stage>
+  );
+}
+
+/** A conversation before and after its first message, typed or pressed. */
+function First() {
+  const [asked, setAsked] = useState<string[]>([]);
+  const ask = (text: string) => setAsked((questions) => [...questions, text]);
+  return (
+    <Stage height={400}>
+      <Conversation stickKey={asked.length}>
+        <ConversationContent align="center" measure>
+          {asked.length ? (
+            asked.map((question, index) => (
+              <Fragment key={index}>
+                <ChatMessage from="user">{question}</ChatMessage>
+                <ChatMessage from="assistant">Two invoices are due this week, both of North quay, and none is late.</ChatMessage>
+              </Fragment>
+            ))
+          ) : (
+            <ConversationEmpty description="It reads your invoices and changes nothing." title="Ask about November">
+              <SuggestionChips
+                items={[
+                  { id: "due", label: "What is due this week?" },
+                  { id: "late", label: "Who pays late?" },
+                  { id: "sum", label: "Sum November by account" },
+                ]}
+                label="Suggestions"
+                onSelect={(item) => ask(item.label)}
+              />
+            </ConversationEmpty>
+          )}
+        </ConversationContent>
+        <ConversationFooter>
+          <ChatComposer onSubmit={ask} placeholder="Ask anything" />
+        </ConversationFooter>
+      </Conversation>
+    </Stage>
   );
 }
 
@@ -306,60 +364,65 @@ function ScrolledAway({ to }: { to: string }) {
 function Bench() {
   return (
     <Page
-      description="A conversation that follows the end while an answer arrives, lets go when the reader scrolls away, keeps a rail of their messages and reserves the measure for prose."
+      description="A log that follows the end while an answer arrives, lets go when the reader scrolls away, keeps a rail of their messages and the measure for prose."
       title="Conversation"
     >
       <Block
         title="Twelve turns"
-        description="Opens at the latest message. The rail on the end side lists the reader's own messages; a table and code take the whole column."
+        description="Opens at the latest message. A question is nearer to its answer than one turn is to the next, the rail on the end side lists the reader's own messages, and the composer keeps the edges of the words."
       >
-        <Board turns={ENGLISH} />
+        <Board height={560} turns={ENGLISH} />
       </Block>
       <Block
         title="The way back"
-        description="The reader went up: the key appears at the end edge with what arrived meanwhile, and the rail says which message they are on."
+        description="The reader went up: the key over the composer counts what arrived meanwhile, and the rail says which message they are on."
       >
         <Board idPrefix="away-" scrollTo="away-turn-9" turns={ENGLISH} unread={3} />
       </Block>
-      <Block title="The measure on" description="Prose keeps to 52rem, a table takes the column, and the reader's bubble stops at 80%.">
-        <Board height={420} measure turns={MEASURE} width={720} />
+      <Block title="The measure on" description="Prose keeps to 52rem, and a table and code take the column.">
+        <Board height={480} measure turns={MEASURE} width={1100} />
       </Block>
-      <Block title="The measure off" description="As it ships today: an answer is as wide as its column.">
-        <Board height={420} turns={MEASURE} width={720} />
+      <Block title="The measure off" description="The default: an answer is as wide as its column.">
+        <Board height={480} idPrefix="off-" turns={MEASURE} width={1100} />
       </Block>
       <Block title="A thread that fits" description="Two turns in a short frame: nothing overflows, so the log is not a tab stop and there is no rail.">
-        <Frame width={520}>
-          <div style={{ blockSize: "220px", display: "flex" }}>
-            <Conversation>
-              <ConversationContent>
-                <ChatMessage from="user" id="fit-1">
-                  Just one question.
-                </ChatMessage>
-                <ChatMessage from="assistant" id="fit-2">
-                  <Markdown>
-                    <p>And one answer, short enough to stay in view.</p>
-                  </Markdown>
-                </ChatMessage>
-              </ConversationContent>
-              <ConversationCheckpoints />
-            </Conversation>
-          </div>
-        </Frame>
+        <Stage height={220} width={520}>
+          <Conversation>
+            <ConversationContent>
+              <ChatMessage from="user" id="fit-1">
+                Just one question.
+              </ChatMessage>
+              <ChatMessage from="assistant" id="fit-2">
+                <Markdown>
+                  <p>And one answer, short enough to stay in view.</p>
+                </Markdown>
+              </ChatMessage>
+            </ConversationContent>
+            <ConversationCheckpoints />
+          </Conversation>
+        </Stage>
       </Block>
       <Block title="Nothing yet" description="What a conversation shows before its first message, with the composer ready.">
-        <Frame width={520}>
-          <div style={{ blockSize: "260px", display: "flex" }}>
-            <Conversation>
-              <ConversationEmpty description="Ask about the billing schema, or paste an invoice." />
-              <ConversationFooter>
-                <ChatComposer onSubmit={() => {}} placeholder="Ask anything" />
-              </ConversationFooter>
-            </Conversation>
-          </div>
-        </Frame>
+        <Stage height={280} width={520}>
+          <Conversation>
+            <ConversationEmpty description="Ask about the billing schema, or paste an invoice." />
+            <ConversationFooter>
+              <ChatComposer onSubmit={() => {}} placeholder="Ask anything" />
+            </ConversationFooter>
+          </Conversation>
+        </Stage>
       </Block>
       <Block title="Right to left" description="The rail moves to the left edge, the composer runs the other way, and code inside an answer keeps its own direction.">
         <Board dir="rtl" height={380} idPrefix="ar-" turns={ARABIC} width={700} />
+      </Block>
+      <Block title="Centred" description="For a product that centres its chat: the column and the composer keep the same 52rem.">
+        <Board align="center" height={420} idPrefix="centre-" measure turns={ENGLISH.slice(0, 4)} />
+      </Block>
+      <Block
+        title="Nothing yet, with suggestions"
+        description="A first question to press. It stands in the log, so the composer has its place before the first message."
+      >
+        <First />
       </Block>
     </Page>
   );
@@ -384,7 +447,7 @@ const STREAM_CHUNKS = [
 ];
 
 const STREAM_START = (
-  <Markdown>
+  <>
     <p>Here is the shape of it:</p>
     <ul>
       <li>the log follows the end;</li>
@@ -395,7 +458,7 @@ const STREAM_START = (
       A long answer follows, to have something to scroll past. The end of it is written a chunk at a time by the buttons
       beside this frame.
     </p>
-  </Markdown>
+  </>
 );
 
 function LateImage({ src, alt }: { src: string; alt: string }) {
@@ -456,65 +519,157 @@ function StreamingBench() {
           Send a message
         </button>
       </div>
-      <Frame>
-        <div style={{ blockSize: "440px", display: "flex" }}>
-          <Conversation stickKey={stick}>
-            <ConversationContent>
-              <ChatMessage from="user" id="stream-question">
-                How does the lock work?
+      <Stage height={440}>
+        <Conversation stickKey={stick}>
+          <ConversationContent>
+            <ChatMessage from="user" id="stream-question">
+              How does the lock work?
+            </ChatMessage>
+            <ChatMessage from="assistant" id="stream-answer-above">
+              <Markdown>
+                <p>It watches its own content instead of a timer: any growth while it holds the end is followed.</p>
+                <div data-testid="late-slot">{lateImage ? <LateImage alt="Orchard terraces on the north side" src={PHOTOS[1]!.src} /> : null}</div>
+              </Markdown>
+            </ChatMessage>
+            <ChatMessage from="user" id="stream-question-2">
+              And when I scroll up?
+            </ChatMessage>
+            <ChatMessage from="assistant" id="stream-answer">
+              <Markdown>
+                {STREAM_START}
+                {chunks > 0 ? (
+                  <>
+                    <p data-testid="stream-text">{text}</p>
+                    <p>
+                      A further paragraph, so that what arrives pushes the end far enough to be measured, not just a line
+                      inside the same box.
+                    </p>
+                  </>
+                ) : null}
+              </Markdown>
+            </ChatMessage>
+            {Array.from({ length: sent }, (_, index) => (
+              <ChatMessage from="user" id={`sent-${index + 1}`} key={`sent-${index + 1}`}>
+                Sent message {index + 1}
               </ChatMessage>
-              <ChatMessage from="assistant" id="stream-answer-above">
-                <Markdown>
-                  <p>It watches its own content instead of a timer: any growth while it holds the end is followed.</p>
-                  <div data-testid="late-slot">{lateImage ? <LateImage alt="Orchard terraces on the north side" src={PHOTOS[1]!.src} /> : null}</div>
-                </Markdown>
-              </ChatMessage>
-              <ChatMessage from="user" id="stream-question-2">
-                And when I scroll up?
-              </ChatMessage>
-              <ChatMessage from="assistant" id="stream-answer">
-                <Markdown>
-                  <p>{STREAM_START}</p>
-                  {chunks > 0 ? (
-                    <>
-                      <p data-testid="stream-text">{text}</p>
-                      <p>
-                        A further paragraph, so that what arrives pushes the end far enough to be measured, not just a line
-                        inside the same box.
-                      </p>
-                    </>
-                  ) : null}
-                </Markdown>
-              </ChatMessage>
-              {Array.from({ length: sent }, (_, index) => (
-                <ChatMessage from="user" id={`sent-${index + 1}`} key={`sent-${index + 1}`}>
-                  Sent message {index + 1}
-                </ChatMessage>
-              ))}
-              <ChatMessage from="assistant" id="stream-tail">
-                <Markdown>
-                  <p>
-                    The tail of the thread, so that the end is a sentence rather than a picture, and the last turn of the
-                    frame is an answer.
-                  </p>
-                </Markdown>
-              </ChatMessage>
-            </ConversationContent>
-            <ConversationCheckpoints />
-            <ConversationScrollButton />
-            <ConversationFooter>
-              <ChatComposer onSubmit={() => {}} placeholder="Message" />
-            </ConversationFooter>
-          </Conversation>
-        </div>
-      </Frame>
+            ))}
+            <ChatMessage from="assistant" id="stream-tail">
+              <Markdown>
+                <p>
+                  The tail of the thread, so that the end is a sentence rather than a picture, and the last turn of the
+                  frame is an answer.
+                </p>
+              </Markdown>
+            </ChatMessage>
+          </ConversationContent>
+          <ConversationCheckpoints />
+          <ConversationScrollButton />
+          <ConversationFooter>
+            <ChatComposer onSubmit={() => {}} placeholder="Message" />
+          </ConversationFooter>
+        </Conversation>
+      </Stage>
       <p data-testid="stream-state" style={{ color: "var(--muted-foreground)", font: "inherit" }}>
-        {streaming ? `streaming ${chunks} of ${STREAM_CHUNKS.length}` : "idle"} · {repeat} runs · {sent} sent · late image{" "}
+        {streaming ? `streaming ${chunks} of ${STREAM_CHUNKS.length}` : "idle"}, {repeat} runs, {sent} sent, late image{" "}
         {lateImage ? "in" : "out"}
       </p>
     </div>
   );
 }
+
+const EARLIER = 20;
+const REPLY = Array.from(
+  { length: 24 },
+  (_, line) => `Line ${line + 1} of an answer that grows down the screen, a sentence at a time, while its question stays where it is.`,
+);
+
+/** Earlier turns that load above the reader, and a question whose answer fills the screen under it. */
+function TurnsBench() {
+  const [first, setFirst] = useState(EARLIER);
+  const [asked, setAsked] = useState(0);
+  const [lines, setLines] = useState(0);
+  useEffect(() => {
+    if (!asked || lines >= REPLY.length) return;
+    const timer = window.setTimeout(() => setLines((count) => count + 1), 50);
+    return () => window.clearTimeout(timer);
+  }, [asked, lines]);
+  return (
+    <div style={{ display: "grid", gap: "var(--fui-space-6)" }}>
+      <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
+        <button data-testid="load-earlier" onClick={() => setFirst(0)} style={{ justifySelf: "start" }} type="button">
+          Load twenty earlier turns
+        </button>
+        <Stage height={400} width={720}>
+          <Conversation>
+            <ConversationContent>
+              {Array.from({ length: 40 - first }, (_, index) => first + index).map((turn) => (
+                <ChatMessage from={turn % 2 ? "assistant" : "user"} id={`earlier-${turn}`} key={turn}>
+                  Turn {turn + 1}. The words of a turn that is long enough to take a line or two of the column it is read in.
+                </ChatMessage>
+              ))}
+            </ConversationContent>
+            <ConversationScrollButton />
+          </Conversation>
+        </Stage>
+      </div>
+      <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
+        <button
+          data-testid="ask"
+          onClick={() => {
+            setAsked((count) => count + 1);
+            setLines(0);
+          }}
+          style={{ justifySelf: "start" }}
+          type="button"
+        >
+          Ask a question
+        </button>
+        <Stage height={440} width={720}>
+          <Conversation stickKey={asked} turnAnchor="start">
+            <ConversationContent>
+              <Thread idPrefix="before-" turns={ENGLISH.slice(0, 4)} />
+              {asked ? (
+                <>
+                  <ChatMessage from="user" id={`asked-${asked}`} key={`asked-${asked}`}>
+                    Question {asked}: how does a long answer read?
+                  </ChatMessage>
+                  <ChatMessage from="assistant" key={`answer-${asked}`} streaming={lines < REPLY.length}>
+                    <Markdown>
+                      {REPLY.slice(0, lines).map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
+                    </Markdown>
+                  </ChatMessage>
+                </>
+              ) : null}
+            </ConversationContent>
+            <ConversationScrollButton />
+            <ConversationFooter>
+              <ChatComposer onSubmit={() => {}} placeholder="Message" />
+            </ConversationFooter>
+          </Conversation>
+        </Stage>
+        <p data-testid="reply" style={{ color: "var(--muted-foreground)", font: "inherit" }}>
+          {lines} of {REPLY.length} lines
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export const Turns: Story = {
+  name: "Turns",
+  render: () => (
+    <Page description="Where the reader is when turns are added above them, and where a question goes with turnAnchor." title="Conversation, turns">
+      <Block
+        title="A test drives it"
+        description="Scroll the first log to the top and load twenty turns: nothing moves. Ask in the second: the question goes near the top and its answer fills the screen under it."
+      >
+        <TurnsBench />
+      </Block>
+    </Page>
+  ),
+};
 
 export const Streaming: Story = {
   name: "Streaming",

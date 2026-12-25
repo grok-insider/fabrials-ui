@@ -305,15 +305,6 @@
   .fui-task-meta {
     flex: none;
   }
-  /* Inside Loading what only decorates goes. */
-  [data-fui-loading]
-    > .fui-loading-content
-    :is(
-      .fui-attachment-ring,
-      .fui-stream-caret
-    ) {
-    visibility: hidden !important;
-  }
 }
 /* An answer's own sheet is in this layer: what the agent thought is quieter than what it says. */
 @layer utilities {

@@ -1,9 +1,8 @@
 "use client";
-// Origin: Fabrials, 0.12, from Radiant's composer controls: a pill that picks a model, an effort or a mode, with the value
-// in its name, built on the library's Select so typeahead, the arrows and Escape come with it.
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
@@ -11,8 +10,12 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
   useLabels,
 } from "@fabrials/ui";
+import { ComposerButton, type ComposerButtonProps } from "./composer";
 import { classes } from "./shared";
 
 export type ComposerOption = {
@@ -24,40 +27,37 @@ export type ComposerOption = {
 };
 
 export type ComposerSelectLabels = {
-  /** The pill's name, from what is being picked and its value: "Reasoning effort: High". */
-  name?: (label: string, value: string) => string;
+  /** The key's name, from what is being picked and its value: "Reasoning effort: High". */
+  name: (label: string, value: string) => string;
 };
 
-export type ComposerSelectProps = {
+export type ComposerSelectProps = Omit<
+  ComponentProps<typeof SelectTrigger>,
+  "aria-label" | "children" | "defaultValue" | "name" | "render" | "size" | "value"
+> & {
   value: string;
   onValueChange: (value: string) => void;
   options: readonly ComposerOption[];
-  /** What is being picked, in words: "Reasoning effort". The pill's name says it and the value: "Reasoning effort: High". */
+  /** What is being picked, in words: "Reasoning effort". */
   label: string;
-  /** The mark before the value, on the pill and in every option that has none of its own. */
+  /** The mark before the value, on the key and in every option that has none of its own. */
   icon?: ReactNode;
-  /** The value that is usual: at it the pill is plain, away from it the pill is tinted as a pressed toggle is. Default: the
-   * first option. */
+  /** The value that is usual. Away from it the key is filled, as a toggle that is on. Default: the first option. */
   defaultValue?: string;
-  disabled?: boolean;
-  /** Open on first paint, with no one having pressed it: a bench, or a composer whose list is already out. */
+  /** Open on first paint, with no one having pressed it. */
   defaultOpen?: boolean;
-  /** How the value reads on the pill. Default: the option's label. */
+  /** How the value reads on the key. Default: the option's label. */
   formatValue?: (option: ComposerOption) => string;
-  labels?: ComposerSelectLabels;
+  labels?: Partial<ComposerSelectLabels>;
   /** The name of the value in a form. */
   name?: string;
-  /** The id of the pill, for a label or a test. */
-  id?: string;
-  className?: string;
 };
 
-const NO_LABELS: ComposerSelectLabels = {};
+const LABELS: ComposerSelectLabels = { name: (label, value) => `${label}: ${value}` };
 
 /**
- * A composer pill that picks one of a few: a model, a reasoning effort, a mode. It looks and measures like `ComposerToggle`,
- * but it opens a list instead of toggling, its accessible name says what is chosen now, and away from the usual value it
- * carries the pressed pill's tint. In a narrow composer the value folds away and the mark stays.
+ * Picks one of a few for the next message: a model, a reasoning effort, a mode. It looks like the keys beside it and opens a list. Its
+ * name, and what a pointer reads over it, say what is picked and its value. In a narrow composer the value folds away and the mark stays.
  */
 export function ComposerSelect({
   value,
@@ -65,40 +65,47 @@ export function ComposerSelect({
   options,
   label,
   icon,
-  defaultValue,
+  defaultValue = options[0]?.value,
   defaultOpen = false,
   disabled = false,
   formatValue,
   labels: ownLabels,
   name,
-  id,
   className,
+  ...props
 }: ComposerSelectProps) {
-  const labels = useLabels("composerSelect", NO_LABELS, ownLabels);
+  const labels = useLabels("composerSelect", LABELS, ownLabels);
   const chosen = options.find((option) => option.value === value);
-  const valueLabel = chosen ? (formatValue?.(chosen) ?? chosen.label) : value;
-  const usual = defaultValue ?? options[0]?.value;
-  const named = labels.name?.(label, valueLabel) ?? `${label}: ${valueLabel}`;
+  const said = chosen ? (formatValue?.(chosen) ?? chosen.label) : value;
+  const named = labels.name(label, said);
   return (
     <Select
       defaultOpen={defaultOpen}
       disabled={disabled}
       name={name}
       onValueChange={(next) => {
-        if (next !== null && next !== undefined) onValueChange(String(next));
+        if (next !== null) onValueChange(next);
       }}
       value={value}
     >
-      <SelectTrigger
-        aria-label={named}
-        id={id}
-        className={classes("fui-composer-pill", "fui-composer-select", className)}
-        data-state={value === usual ? "off" : "on"}
-        title={named}
-      >
-        {chosen?.icon ?? icon}
-        <span className="fui-composer-select-value">{valueLabel}</span>
-      </SelectTrigger>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <SelectTrigger
+              {...props}
+              aria-label={named}
+              className={classes("fui-composer-pill", "fui-composer-select", className)}
+              data-state={value === defaultValue ? "off" : "on"}
+              render={<Button variant="ghost" />}
+              size="sm"
+            >
+              {chosen?.icon ?? icon}
+              <span className="fui-composer-select-value">{said}</span>
+            </SelectTrigger>
+          }
+        />
+        <TooltipContent>{named}</TooltipContent>
+      </Tooltip>
       <SelectContent align="start" className="fui-composer-select-menu">
         {options.map((option) => {
           const mark = option.icon ?? icon;
@@ -117,52 +124,26 @@ export function ComposerSelect({
   );
 }
 
-export type ComposerMenuProps = {
-  /** The pill's name. Without `text` it is also what a pointer sees on hover. */
-  label: string;
-  icon?: ReactNode;
-  /** Words beside the mark. Without them the pill is the mark alone, as a "More" key is. */
+export type ComposerMenuProps = Omit<ComposerButtonProps, "tooltip"> & {
+  /** Words beside the mark. Without them the key is the mark alone, as a "More" key is. */
   text?: ReactNode;
-  /** The menu's own name, when the pill's is not enough: "More controls". */
+  /** The menu's own name, when the key's is not enough: "More controls". */
   menuLabel?: string;
   align?: "start" | "center" | "end";
   side?: "top" | "bottom" | "left" | "right";
-  disabled?: boolean;
   /** Menu items: `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioItem`, separators and labels. */
   children: ReactNode;
-  className?: string;
 };
 
-/**
- * The same pill, opening a menu: checkbox and radio items for settings that stay, plain items for what happens once. The
- * pill is the trigger, so the menu opens with Enter, Space or the down arrow and closes with Escape, as every menu here.
- */
-export function ComposerMenu({
-  label,
-  icon,
-  text,
-  menuLabel,
-  align = "start",
-  side = "top",
-  disabled = false,
-  children,
-  className,
-}: ComposerMenuProps) {
+/** The same key, opening a menu: checkbox and radio items for settings that stay, plain items for what happens once. */
+export function ComposerMenu({ label, text, menuLabel, align = "start", side = "top", children, className, ...props }: ComposerMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <button
-            aria-label={label}
-            className={classes("fui-composer-pill", "fui-composer-menu", className)}
-            data-icon-only={text ? undefined : true}
-            disabled={disabled}
-            title={text ? undefined : label}
-            type="button"
-          >
-            {icon}
-            {text ? <span>{text}</span> : null}
-          </button>
+          <ComposerButton {...props} className={classes("fui-composer-menu", className)} label={label} tooltip={text ? undefined : label}>
+            {text}
+          </ComposerButton>
         }
       />
       <DropdownMenuContent align={align} aria-label={menuLabel} side={side}>

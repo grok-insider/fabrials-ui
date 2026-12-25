@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { attachmentsExamples } from "../../apps/site/components/examples/composer";
 
 const description =
-  "Files given to an agent, as tiles, chips or rows. An upload with a progress draws a ring round its tile and counts; at 100 % the count fades out. Files that arrive rise into place.";
+  "Files given to an agent, as tiles, chips or rows. An upload with a progress draws a ring along the edge of its tile and counts, and a file that fails says why. Files that arrive rise into place.";
 
 const meta = {
   title: "Agents/Attachments",

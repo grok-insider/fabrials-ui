@@ -245,7 +245,7 @@ test("the chat helpers are plain functions, still exported from where they were"
 });
 
 test("an attachment writes its size as every other file does, and its type before it", () => {
-  assert.equal(ai.attachmentDetail({ id: "a", name: "report.pdf", mediaType: "application/pdf", size: 15_872 }), `PDF · ${formatBytes(15_872)}`);
+  assert.equal(ai.attachmentDetail({ id: "a", name: "report.pdf", mediaType: "application/pdf", size: 15_872 }), `PDF ${formatBytes(15_872)}`);
   assert.equal(formatBytes(15_872), "15.5 kB");
 });
 

@@ -5,7 +5,7 @@ import { Block, Frame, Page } from "../story-frame";
 // The callout as a page: what a kind says, how a host writes the same markup without React, and a playground of its props.
 
 const description =
-  "A note, a tip or a warning inside an answer, from GitHub's `> [!NOTE]` blockquote and the four kinds a lesson adds. A tint of its tone with the title and the mark in that tone's ink, read as a note named by its title. Never a coloured side bar.";
+  "A note, a tip or a warning inside an answer, from GitHub's `> [!NOTE]` blockquote and the four kinds a lesson adds. A neutral plate with its words in ink: only the mark has the ink of its tone, and the title names it for a screen reader.";
 
 function PageBody() {
   return (
@@ -13,7 +13,7 @@ function PageBody() {
       description="Notes, tips and warnings in an answer: five GitHub kinds, four teaching kinds, and the same classes a host's own renderer writes."
       title="Markdown callout"
     >
-      <Block description="Nine kinds over five tones: a note, an example and a question stay neutral, so a warning is still the loudest thing on the page." title="Kinds">
+      <Block description="Nine kinds share five inks: a note, an example and a question stay muted, so that a warning is seen." title="Kinds">
         <Frame width={620}>
           <div style={{ display: "grid", gap: "var(--fui-space-1)" }}>
             <MarkdownCallout kind="note">
@@ -55,7 +55,7 @@ function PageBody() {
       <Block description="A parser of your own writes the classes; the renderer needs no React at all." title="Written by a host">
         <Frame width={620}>
           <aside aria-label="Note" className="fui-callout" data-kind="note" role="note">
-            <p className="fui-callout-title" dir="auto">
+            <p className="fui-callout-title">
               <span aria-hidden="true" className="fui-callout-icon">
                 <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
                   <circle cx="12" cy="12" r="10" />
@@ -66,7 +66,9 @@ function PageBody() {
               Note
             </p>
             <div className="fui-callout-body">
-              <p>`calloutOf` reads the first line of the quote and hands back the kind, the title and the rest.</p>
+              <p>
+                <code>calloutOf</code> reads the first line of the quote and hands back the kind, the title and the rest.
+              </p>
             </div>
           </aside>
         </Frame>

@@ -125,8 +125,7 @@ export type ToggleProps = StyledProps<BaseToggle.Props> & {
 /**
  * One key that stays on, for a screen that has only one mode to switch. Its state is `pressed` (or `defaultPressed` when
  * the host does not hold it) and a screen reader hears "pressed". Inside a `ToggleGroup` it is one of the group's keys, the
- * same as a `ToggleGroupItem`. `variant="plain"` keeps none of the look, for a key that is a mode inside something else (the
- * composer's pills are one).
+ * same as a `ToggleGroupItem`. `variant="plain"` keeps none of the look, for a key that is a mode inside something else.
  */
 export function Toggle({ className, variant = "default", size = "default", ...props }: ToggleProps) {
   const grouped = useContext(InGroup) && variant !== "plain";

@@ -1,10 +1,10 @@
 "use client";
 
-// Previews for what 0.12 added to @fabrials/ai-ui — the conversation, the follow-ups, the files a composer
-// uploads, the pills that pick and open a menu, reading an answer aloud, callouts, the pure markdown helpers and a message
-// edited where it stands — and for the accounts and usage family, which had no page at all.
-// Synthetic data only, every date fixed, and nothing runs until a person presses something.
-import { useRef, useState, type ReactNode } from "react";
+// Previews of the conversation, the follow-ups, the files a composer uploads, its keys that pick a value and open a menu, reading an
+// answer aloud, callouts, the pure markdown helpers, a message edited where it stands, and the accounts and usage family.
+// Synthetic data only, every date fixed, and nothing runs until a person presses something. The page shows the source of a preview as
+// its code, so each has only what a reader would copy.
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Paperclip, Terminal } from "lucide-react";
 import {
   Attachments,
@@ -12,6 +12,7 @@ import {
   BalanceCard,
   ChatComposer,
   ChatMessage,
+  ComposerButton,
   ComposerMenu,
   ComposerSelect,
   ConsumptionView,
@@ -37,7 +38,6 @@ import {
   SuggestionChips,
   SynchronizedAccounts,
   useAttachments,
-  type AttachmentItem,
   type ConsumptionReport,
   type CreditBalance,
   type HostedMigrationApi,
@@ -62,18 +62,11 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   useReducedMotion,
 } from "@fabrials/ui";
 import { Frame } from "@/components/demo-frame";
 
-const column = {
-  display: "grid",
-  gap: "var(--fui-space-3)",
-  inlineSize: "100%",
-} as const;
 const rows = {
   display: "flex",
   flexWrap: "wrap",
@@ -123,7 +116,7 @@ const THREAD: Turn[] = [
   {
     id: "t8",
     from: "assistant",
-    body: "It steps aside: below a 40rem container, and on a coarse pointer, the rail is not drawn, because a 3 px tick cannot be hit.",
+    body: "It steps aside: below a 40rem container, and on a coarse pointer, the rail is not drawn, because its marks are too small for a finger.",
   },
 ];
 
@@ -135,54 +128,69 @@ function Answer({ children }: { children: ReactNode }) {
   );
 }
 
-function TurnList({ turns }: { turns: Turn[] }) {
-  return (
-    <>
-      {turns.map((turn) =>
-        turn.from === "assistant" ? (
-          <ChatMessage from="assistant" key={turn.id}>
-            <Answer>{turn.body}</Answer>
-          </ChatMessage>
-        ) : (
-          <ChatMessage from="user" key={turn.id}>
-            {turn.body}
-          </ChatMessage>
-        ),
-      )}
-    </>
-  );
-}
+const REPLY =
+  "It arrives a few words at a time, and the log stays at its end while it does. Scroll up and it lets go: a key takes you back, and says what came in meanwhile.";
 
 function ConversationDemo() {
-  const [turns, setTurns] = useState<Turn[]>(THREAD);
+  const [turns, setTurns] = useState(THREAD);
   const [draft, setDraft] = useState("");
-  const sent = useRef(0);
-  const send = (text: string) => {
-    const body = text.trim();
-    if (!body) return;
-    sent.current += 1;
-    setTurns((list) => [...list, { id: `sent-${sent.current}`, from: "user", body }]);
+  // The words of the answer that have not arrived yet.
+  const [coming, setComing] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (coming.length === 0) return;
+    const timer = window.setTimeout(() => {
+      setTurns((list) => list.map((turn, index) => (index === list.length - 1 ? { ...turn, body: `${turn.body} ${coming[0]}`.trim() } : turn)));
+      setComing(coming.slice(1));
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [coming]);
+
+  const send = (body: string) => {
+    const next = turns.length + 1;
+    setTurns([...turns, { id: `t${next}`, from: "user", body }, { id: `t${next + 1}`, from: "assistant", body: "" }]);
+    setComing(REPLY.split(" "));
     setDraft("");
   };
+
   return (
     <Frame width="wide">
-      <div style={{ blockSize: "26rem", display: "flex" }}>
+      <div style={{ blockSize: "28rem" }}>
         <Conversation stickKey={turns.length}>
           <ConversationContent measure>
-            <TurnList turns={turns} />
+            {turns.map((turn, index) => {
+              const last = index === turns.length - 1;
+              const arriving = last && coming.length > 0;
+              return (
+                <ChatMessage
+                  actions={
+                    <MessageActions>
+                      <CopyMessageAction text={turn.body} />
+                    </MessageActions>
+                  }
+                  from={turn.from}
+                  key={turn.id}
+                  pinActions={last && !arriving}
+                  streaming={arriving}
+                >
+                  {turn.from === "user" ? turn.body : <Answer>{turn.body}</Answer>}
+                </ChatMessage>
+              );
+            })}
           </ConversationContent>
           <ConversationCheckpoints />
           <ConversationScrollButton />
           <ConversationFooter>
-            <ChatComposer onValueChange={setDraft} onSubmit={send} placeholder="Message" value={draft} />
+            <ChatComposer
+              onStop={() => setComing([])}
+              onSubmit={send}
+              onValueChange={setDraft}
+              placeholder="Ask a follow-up"
+              status={coming.length > 0 ? "streaming" : "ready"}
+              value={draft}
+            />
           </ConversationFooter>
         </Conversation>
-      </div>
-      <div style={rows}>
-        <Button onClick={() => send(`Message ${sent.current + 1}: what else should I know?`)} size="sm" variant="outline">
-          Send a message
-        </Button>
-        <span style={note}>A sent message locks the end again, even from up here. The rail lists your own turns.</span>
       </div>
     </Frame>
   );
@@ -191,121 +199,87 @@ function ConversationDemo() {
 /* ---------------------------------------------------------------- the follow-ups */
 
 const FOLLOW_UPS = [
-  { id: "quiz", label: "Quiz me", value: "quiz" },
-  { id: "visual", label: "Show it visually", value: "visual" },
-  { id: "longer", label: "Turn this into a five-question quiz with the answers at the end" },
-  { id: "simpler", label: "Simpler", value: "simpler" },
+  { id: "quiz", label: "Quiz me", value: "Ask me five questions about this answer." },
+  { id: "simpler", label: "Say it in simpler words" },
+  { id: "table", label: "Put the four tides of tomorrow in a table, with the height of each" },
 ];
 
 function SuggestionChipsDemo() {
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [sent, setSent] = useState("");
   return (
     <Frame width="form">
-      <SuggestionChips items={FOLLOW_UPS} onSelect={(item) => setChosen((list) => [...list, item.value ?? item.label])} />
-      <p style={note} role="status">
-        {chosen.length ? `Chosen: ${chosen.join(", ")}.` : "Nothing chosen yet. One tab stop; the arrows move between chips."}
-      </p>
-      <SuggestionChips disabled items={FOLLOW_UPS.slice(0, 3)} onSelect={() => undefined} />
-      <p style={note}>A disabled group blocks every chip without removing them from the page.</p>
+      <ChatMessage from="assistant">
+        <Answer>The tide turns about four times a day, because the earth goes round under the pull of the moon.</Answer>
+      </ChatMessage>
+      <SuggestionChips items={FOLLOW_UPS} onSelect={(item) => setSent(item.value ?? item.label)} />
+      {sent ? <ChatMessage from="user">{sent}</ChatMessage> : null}
     </Frame>
   );
 }
 
 /* ---------------------------------------------------------------- the files of a composer */
 
-type Upload = { progress: (value: number) => void; resolve: () => void; reject: (error: Error) => void };
-
-// The four states a file can be in, held still for the picture: they are the view the hook's items give.
-const HELD: AttachmentItem[] = [
-  { id: "a", name: "harbour.png", mediaType: "image/png", size: 41_000, status: "uploading" },
-  { id: "b", name: "invoices-q3.xlsx", mediaType: "application/vnd.ms-excel", size: 1_240_000, status: "uploading", progress: 0.36 },
-  { id: "c", name: "notes.txt", mediaType: "text/plain", size: 2_100, status: "ready" },
-  { id: "d", name: "scan.png", mediaType: "image/png", size: 9_400_000, status: "error", error: "Too large: the limit is 2 MB" },
-];
+type Upload = { finish: () => void; fail: () => void };
 
 function UseAttachmentsDemo() {
+  // The uploads that wait for the keys under the composer. Nothing leaves this page.
   const waiting = useRef<Upload[]>([]);
-  const [held, setHeld] = useState<AttachmentItem[]>(HELD);
-  const [rejected, setRejected] = useState<string[]>([]);
-  const [said, setSaid] = useState("Nothing added yet. The uploader here waits for you.");
   const files = useAttachments<{ id: string }>({
     accept: "image/*,.txt",
-    maxFiles: 4,
     maxSize: 2_000_000,
-    onReject: (rejection) =>
-      setRejected((list) => [...list, `${rejection.file.name}: ${rejection.reason === "count" ? "the composer is full." : "that kind of file is not accepted."}`]),
-    upload: (file) => new Promise((resolve, reject) => waiting.current.push({ progress: () => undefined, resolve: () => resolve({ id: file.name }), reject })),
+    upload: (file, { onProgress }) =>
+      new Promise((resolve, reject) => {
+        onProgress(0.36);
+        waiting.current.push({ finish: () => resolve({ id: file.name }), fail: () => reject(new Error("The connection closed.")) });
+      }),
   });
-  const add = () => {
-    const made = [
-      new File(["harbour"], "harbour.png", { type: "image/png" }),
-      new File(["notes"], "release-notes.txt", { type: "text/plain" }),
-      new File(["scan"], "scan.png", { type: "image/png" }),
-    ];
-    files.add(made);
-    setSaid(`${made.length} files queued. Nothing has left this page.`);
-  };
-  const finish = (fail: boolean) => {
-    const queue = waiting.current.splice(0);
-    for (const [index, upload] of queue.entries()) {
-      upload.progress(index === 0 ? 0.36 : 1);
-      if (fail && index === queue.length - 1) upload.reject(new Error("The connection closed before the file was sent."));
-      else upload.resolve();
-    }
-    setSaid(fail ? "The last file failed and says why; retry sends it again." : "Every file reached the server. Send waits for them.");
+  const failed = files.items.filter((item) => item.status === "error");
+  const settle = (how: keyof Upload) => {
+    for (const upload of waiting.current.splice(0)) upload[how]();
   };
   return (
-    <Frame width="wide">
-      <div style={column}>
-        <ChatComposer
-          attachments={
-            files.items.length > 0 ? (
-              <Attachments items={files.items} onRemove={files.remove} size="sm" variant="grid" />
-            ) : undefined
-          }
-          onSubmit={() => setSaid("Sending waits for the files there are; a file added meanwhile goes with the next message.")}
-          placeholder="Ask about these files"
-          tools={
-            <Button onClick={add} size="sm" variant="outline">
-              <Paperclip aria-hidden="true" size={14} /> Add three files
-            </Button>
-          }
-        />
-        <div style={rows}>
-          <Button onClick={() => finish(false)} size="sm" variant="outline">
-            Finish the uploads
-          </Button>
-          <Button onClick={() => finish(true)} size="sm" variant="outline">
-            Fail the last one
-          </Button>
-        </div>
-        <p style={note} role="status">
-          {said}
-        </p>
-        {rejected.length > 0 ? <p style={note}>{rejected.join(" ")}</p> : null}
-        <div style={plate}>
-          <p style={mono}>the four states, held still</p>
-          <Attachments items={held} onRemove={(id) => setHeld((list) => list.filter((item) => item.id !== id))} />
-          {held.some((item) => item.status === "error") ? (
-            <div style={rows}>
-              <Button
-                onClick={() => setHeld((list) => list.map((item) => (item.status === "error" ? { ...item, error: undefined, progress: 0.12, status: "uploading" } : item)))}
-                size="sm"
-                variant="outline"
-              >
-                Retry scan.png
-              </Button>
-              <span style={note}>The retry key is the host&apos;s: the hook only says which file failed and why.</span>
-            </div>
-          ) : null}
-          <p style={note}>Queued, on its way at 36 %, done, and failed with its reason and the way back.</p>
-        </div>
+    <Frame width="form">
+      <input {...files.inputProps} />
+      <ChatComposer
+        allowEmptySubmit={files.items.length > 0}
+        attachments={files.items.length > 0 ? <Attachments items={files.items} onRemove={files.remove} size="sm" variant="grid" /> : null}
+        onPasteFiles={files.add}
+        onRemoveLastAttachment={files.removeLast}
+        onSubmit={files.clear}
+        placeholder="Ask about these files"
+        submitDisabled={files.uploading || failed.length > 0}
+        tools={<ComposerButton icon={<Paperclip />} label="Attach files" onClick={files.openPicker} tooltip="Attach files" />}
+      />
+      <div style={rows}>
+        <Button
+          onClick={() => files.add([new File(["harbour"], "harbour.png", { type: "image/png" }), new File(["notes"], "release-notes.txt", { type: "text/plain" })])}
+          size="sm"
+          variant="outline"
+        >
+          Add two files
+        </Button>
+        <Button disabled={!files.uploading} onClick={() => settle("finish")} size="sm" variant="outline">
+          Finish them
+        </Button>
+        <Button disabled={!files.uploading} onClick={() => settle("fail")} size="sm" variant="outline">
+          Make them fail
+        </Button>
+        <Button
+          disabled={failed.length === 0}
+          onClick={() => {
+            for (const item of failed) files.retry(item.id);
+          }}
+          size="sm"
+          variant="outline"
+        >
+          Try again
+        </Button>
       </div>
     </Frame>
   );
 }
 
-/* ---------------------------------------------------------------- the pills of a composer */
+/* ---------------------------------------------------------------- the keys of a composer that open */
 
 const EFFORTS = [
   { value: "low", label: "Low", hint: "Fastest replies" },
@@ -323,11 +297,11 @@ function ComposerSelectDemo() {
   const [effort, setEffort] = useState("low");
   const [mode, setMode] = useState("tutor");
   const [web, setWeb] = useState(true);
+  const [sources, setSources] = useState(false);
   return (
-    <Frame width="wide">
+    <Frame width="form">
       <ChatComposer
         onSubmit={() => undefined}
-        placeholder="Message"
         tools={
           <>
             <ComposerSelect label="Reasoning effort" onValueChange={setEffort} options={EFFORTS} value={effort} />
@@ -338,18 +312,9 @@ function ComposerSelectDemo() {
                 <DropdownMenuCheckboxItem checked={web} onCheckedChange={setWeb}>
                   Search the web
                 </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={false}>Quote sources</DropdownMenuCheckboxItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Effort</DropdownMenuLabel>
-                <DropdownMenuRadioGroup value={effort}>
-                  {EFFORTS.map((option) => (
-                    <DropdownMenuRadioItem key={option.value} onSelect={() => setEffort(option.value)} value={option.value}>
-                      {option.label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
+                <DropdownMenuCheckboxItem checked={sources} onCheckedChange={setSources}>
+                  Quote the sources
+                </DropdownMenuCheckboxItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem>Clear the conversation</DropdownMenuItem>
@@ -357,10 +322,6 @@ function ComposerSelectDemo() {
           </>
         }
       />
-      <p style={note} role="status">
-        Effort {effort}, mode {mode}, web search {web ? "on" : "off"}. A pill away from its usual value carries the pressed
-        tint, and its name says what is chosen.
-      </p>
     </Frame>
   );
 }
@@ -412,10 +373,7 @@ function ReadAloudDemo() {
       >
         <Answer>{ANSWER}</Answer>
       </ChatMessage>
-      <p style={note}>
-        The clip is a made-up tone, built in this page: no voice, no file and no network. The same key stops it, and a second
-        key elsewhere would stop it too, because one reader sounds at a time.
-      </p>
+      <p style={note}>What sounds is a tone made in this page: no voice, no file and no network.</p>
     </Frame>
   );
 }
@@ -454,10 +412,6 @@ function MarkdownCalloutDemo() {
       <MarkdownCallout kind="tip" title="Start from the units">
         <p>A title of your own names the callout for a screen reader too, so nothing else is needed.</p>
       </MarkdownCallout>
-      <p style={note}>
-        Each kind is a tint of its tone with the title and the mark in that tone&apos;s ink. A host that renders its own
-        markdown writes the same classes by hand; the example set shows the markup.
-      </p>
     </Frame>
   );
 }
@@ -465,9 +419,9 @@ function MarkdownCalloutDemo() {
 /* ---------------------------------------------------------------- the markdown helpers */
 
 const MARKDOWN_SAMPLES: { input: string; note: string }[] = [
-  { input: "> [!TIP]\n> Start from the units.", note: "kind, no title, one line left" },
-  { input: "> [!warning] Check the deployment first\n> Three steps.", note: "kind and a title" },
-  { input: "> Just a quote.", note: "not a callout at all" },
+  { input: "> [!TIP]\n> Start from the units.", note: "a kind without a title" },
+  { input: "> [!warning] Check the deployment first\n> Three steps.", note: "a kind and a title" },
+  { input: "> Just a quote.", note: "not a callout" },
 ];
 
 function MarkdownHelpersDemo() {
@@ -487,8 +441,8 @@ function MarkdownHelpersDemo() {
                     {parsed
                       ? `{ kind: "${parsed.kind}", title: ${parsed.title === null ? "null" : `"${parsed.title}"`}, rest: "${parsed.rest}" }`
                       : "null"}
-                  </code>{" "}
-                  — {sample.note}.
+                  </code>
+                  : {sample.note}.
                 </li>
               );
             })}
@@ -501,7 +455,7 @@ function MarkdownHelpersDemo() {
               <code>&quot;{mine}&quot;</code> is <code>{JSON.stringify(textDirection(mine))}</code>.
             </li>
             <li>
-              <code>&quot;2026 · release notes&quot;</code> is <code>{JSON.stringify(textDirection("2026 · release notes"))}</code>.
+              <code>&quot;2026 release notes&quot;</code> is <code>{JSON.stringify(textDirection("2026 release notes"))}</code>.
             </li>
             <li>
               <code>&quot;`const a = 1` is code&quot;</code> is <code>{JSON.stringify(textDirection("`const a = 1` is code"))}</code>, because a
@@ -534,65 +488,44 @@ function MarkdownHelpersDemo() {
 
 /* ---------------------------------------------------------------- a message edited where it stands */
 
-const SENT = "Ship the reading measure with the release.";
-
 function EditableMessageDemo() {
-  const [text, setText] = useState(SENT);
+  const [text, setText] = useState("Ship the reading measure with the release.");
   const [editing, setEditing] = useState(false);
-  const [said, setSaid] = useState("Sent as it was.");
   const pencil = useRef<HTMLButtonElement>(null);
   return (
     <Frame width="wide">
-      <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
-        {editing ? (
-          <EditableMessage
-            hint="Sending it again replaces the answers after it."
-            onCancel={() => {
-              setEditing(false);
-              setSaid("Cancelled: the message is as it was sent.");
-            }}
-            onSubmit={(next) => {
-              setText(next);
-              setEditing(false);
-              setSaid(`Sent again as “${next}”.`);
-            }}
-            returnFocusRef={pencil}
-            value={text}
-          />
-        ) : (
-          <ChatMessage
-            actions={
-              <MessageActions>
-                <EditMessageAction onClick={() => setEditing(true)} ref={pencil} />
-                <CopyMessageAction text={text} />
-              </MessageActions>
-            }
-            from="user"
-            pinActions
-          >
-            {text}
-          </ChatMessage>
-        )}
-        <p style={note} role="status">
-          {said}
-        </p>
-        <div style={line}>
-          <span style={note}>A turn with its stamp, in a fixed zone so the server and the browser agree:</span>
-          <MessageTimestamp date="2026-03-12T09:31:00Z" format="message" locale="en" timeZone="UTC" />
-          <span style={note}>
-            Alt: <MessageTimestamp date="2026-03-12T09:31:00Z" format="dateTime" locale="en" timeZone="UTC" />
-          </span>
-        </div>
-        <p style={note}>
-          Enter is a new line and Ctrl or ⌘ with Enter sends; Escape stops propagating, so an editor inside a sheet does not
-          close it too. The draft that came back empty or unchanged cannot be sent, and the hint says why.
-        </p>
-      </div>
+      {editing ? (
+        <EditableMessage
+          hint="Sending it again replaces the answer."
+          onCancel={() => setEditing(false)}
+          onSubmit={(next) => {
+            setText(next);
+            setEditing(false);
+          }}
+          returnFocusRef={pencil}
+          value={text}
+        />
+      ) : (
+        <ChatMessage
+          actions={
+            <MessageActions>
+              <MessageTimestamp date="2026-03-12T09:31:00Z" locale="en" timeZone="UTC" />
+              <CopyMessageAction text={text} />
+              <EditMessageAction onClick={() => setEditing(true)} ref={pencil} />
+            </MessageActions>
+          }
+          from="user"
+          pinActions
+        >
+          {text}
+        </ChatMessage>
+      )}
+      <ChatMessage from="assistant">
+        <Answer>It goes out on Friday, with the note that says how a product turns it on.</Answer>
+      </ChatMessage>
     </Frame>
   );
 }
-
-const line = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--fui-space-2)" } as const;
 
 /* ---------------------------------------------------------------- the accounts and usage family */
 

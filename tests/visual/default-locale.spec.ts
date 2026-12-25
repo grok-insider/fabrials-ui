@@ -76,11 +76,11 @@ test.describe("a reader whose browser is Spanish", () => {
     const spanish = page.locator('[data-labels-frame="spanish"]');
     // A count in the compact form, a size and a percentage in the English shape.
     await expect(english).toContainText("12.5K");
-    await expect(english).toContainText("PDF · 2.3 MB");
+    await expect(english).toContainText("PDF 2.3 MB");
     await expect(english).toContainText("29%");
     // The provider's Spanish.
     await expect(spanish).toContainText("12,5 mil");
-    await expect(spanish).toContainText("PDF · 2,3 MB");
+    await expect(spanish).toContainText("PDF 2,3 MB");
     await expect(spanish).toContainText("29 %");
 
     // A calendar with no locale: English names and the English week, in a Spanish browser.
