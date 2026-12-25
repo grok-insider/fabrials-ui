@@ -86,7 +86,9 @@ test("a month key that reaches the last month turns off and keeps the focus, and
   await next!.focus();
   await page.keyboard.press("Enter");
   await expect(calendar.getByText("December 2026")).toBeVisible();
-  await expect(next!).toBeDisabled();
+  // Not `disabled`: Chrome alone leaves the focus on a button that is.
+  await expect(next!).toHaveAttribute("aria-disabled", "true");
+  await expect(next!).not.toHaveAttribute("disabled");
   await expect(next!).toBeFocused();
   await expect(before!).toBeEnabled();
   await page.keyboard.press("Tab");
@@ -144,7 +146,7 @@ test("a range is one plate between its two ends, and follows the pointer while i
   await expect(calendar).toHaveAttribute("data-preview", "");
   await expect(plate).toHaveCount(11);
   await expect(calendar.locator("td[aria-selected=true]")).toHaveCount(1);
-  // The next day the pointer crosses is the only one drawn again.
+  // Of the next day the pointer crosses, and of no other, something is written.
   await calendar.evaluate((node) => {
     const seen = new Set<Node>();
     new MutationObserver((records) => records.forEach((record) => seen.add(record.target))).observe(node, { subtree: true, childList: true, characterData: true, attributes: true });

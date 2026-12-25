@@ -110,7 +110,7 @@ export const chartLegendExamples: ExampleSet = {
   min={0}
   max={100}
   label="Sessions per day"
-  stops={["var(--muted)", "var(--chart-1)", "var(--brand-ink)"]}
+  stops={["var(--muted)", "var(--chart-1)"]}
   marks={[{ value: 0, label: "none" }, { value: 60, label: "busy" }]}
 />`,
       render: () => (
@@ -123,7 +123,7 @@ export const chartLegendExamples: ExampleSet = {
             ]}
             max={100}
             min={0}
-            stops={["var(--muted)", "var(--chart-1)", "var(--brand-ink)"]}
+            stops={["var(--muted)", "var(--chart-1)"]}
           />
           <div
             style={{

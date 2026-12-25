@@ -88,8 +88,8 @@ function CalendarDemo() {
   return (
     <Frame width="fit">
       <Calendar mode="single" selected={day} onSelect={setDay} required today={CALENDAR_TODAY} />
-      <p className="fui-description" role="status">
-        {day ? `Chosen: ${day.toDateString()}` : "No day chosen."}
+      <p className="fui-description" role="status" style={{ textAlign: "center" }}>
+        Chosen: {day?.toLocaleDateString("en", { dateStyle: "medium" })}
       </p>
     </Frame>
   );

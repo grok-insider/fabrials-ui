@@ -151,8 +151,8 @@ test("a Stat says how many digits wide its figure is, so a group can fit it to i
   assert.equal(declared(styles, ".fui-stat-group > .fui-stat").container, "fui-stat / inline-size");
   assert.doesNotMatch(properties(".fui-stat"), /container/);
   const fitted = declared(styles, ".fui-stat-value", "fui-stat (min-width: 0)");
-  assert.equal(fitted["font-size"], "clamp(1.25rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure))");
-  assert.equal(fitted["--fui-figure-line"], "min(1em * max(var(--fui-figure-digits), 8) / 8, clamp(1.25rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure)))");
+  assert.equal(fitted["font-size"], "clamp(1rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure))");
+  assert.equal(fitted["--fui-figure-line"], "min(1em * max(var(--fui-figure-digits), 8) / 8, clamp(1rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure)))");
   assert.equal(declared(styles, ".fui-stat-group")["grid-template-columns"], "repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr))");
 });
 

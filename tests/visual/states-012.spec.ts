@@ -1,49 +1,28 @@
 // States and time in a real browser: questions asked in place, a clock that counts to a deadline, the theme choice, the
 // back key and the sticky bar. Assertions read state, focus and geometry; the six references are of the bench.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
 import { themeInitScript } from "../../packages/ui/src/theme-script";
+import { references } from "./references";
 
-const story = (name: string, theme = "light") => `/iframe.html?id=tests-states-and-time--${name}&viewMode=story&globals=theme:${theme}`;
+const story = (name: string) => `/iframe.html?id=tests-states-and-time--${name}&viewMode=story&globals=theme:light`;
 // The same moment the bench reads its clocks against.
 const NOW = Date.UTC(2026, 10, 10, 9, 0, 0);
 
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
-
-async function open(page: Page, name: string, theme = "light") {
-  await page.goto(story(name, theme));
+async function open(page: Page, name: string) {
+  await page.goto(story(name));
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const theme of ["light", "dark"] as const) {
-  for (const width of [390, 768, 1440]) {
-    test(`states ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await page.clock.setFixedTime(new Date(NOW));
-      // The theme island follows the device, as the page does.
-      await page.emulateMedia({ colorScheme: theme });
-      await open(page, "pieces", theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      await expect(page.getByTestId("theme-island")).toHaveClass(theme);
-      await expect(page.getByRole("alert").filter({ hasText: "Tick the box to continue" })).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`states-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("states", "tests-states-and-time--pieces", {
+  now: new Date(NOW).toISOString(),
+  look: async (page, theme) => {
+    // The box with a theme of its own follows the device, as a page does.
+    await page.emulateMedia({ colorScheme: theme });
+    await expect(page.getByTestId("theme-island")).toHaveClass(theme);
+    await expect(page.getByRole("alert").filter({ hasText: "Tick the box to continue" })).toBeVisible();
+  },
+});
 
 // ------------------------------------------------------------------ inline confirm
 
