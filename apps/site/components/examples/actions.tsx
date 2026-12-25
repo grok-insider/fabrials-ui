@@ -193,8 +193,8 @@ export const iconButtonExamples: ExampleSet = {
       id: "shortcut",
       title: "With its shortcut",
       description:
-        "`shortcut` shows the keys in the tooltip and exposes them as `aria-keyshortcuts`. A sequence pressed one key after another is `{ keys, sequence: true }`.",
-      code: `<IconButton label="Search" shortcut={["⌘", "K"]}>
+        "`shortcut` shows the keys in the tooltip and exposes them as `aria-keyshortcuts`. `mod` is ⌘ on Apple systems and Ctrl elsewhere. A sequence pressed one key after another is `{ keys, sequence: true }`.",
+      code: `<IconButton label="Search" shortcut={["mod", "K"]}>
   <Search aria-hidden />
 </IconButton>
 <IconButton label="Settings" shortcut={{ keys: ["g", "s"], sequence: true }}>
@@ -202,7 +202,7 @@ export const iconButtonExamples: ExampleSet = {
 </IconButton>`,
       render: () => (
         <div style={row}>
-          <IconButton label="Search" shortcut={["⌘", "K"]}>
+          <IconButton label="Search" shortcut={["mod", "K"]}>
             <Search aria-hidden />
           </IconButton>
           <IconButton label="Settings" shortcut={{ keys: ["g", "s"], sequence: true }}>

@@ -452,7 +452,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
   ),
   "icon-button": () => (
     <Frame inline>
-      <IconButton label="Search" shortcut={["Ctrl", "K"]}><Search aria-hidden /></IconButton>
+      <IconButton label="Search" shortcut={["mod", "K"]}><Search aria-hidden /></IconButton>
       <IconButton label="Star" variant="outline"><Star aria-hidden /></IconButton>
       <IconButton label="Archive" variant="outline" textName><Archive aria-hidden /></IconButton>
       <IconButton label="Delete" variant="destructive" disabled><Trash2 aria-hidden /></IconButton>
