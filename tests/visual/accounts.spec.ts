@@ -1,21 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { references } from "./references";
-import { es } from "../../stories/accounts-es";
-import {
-  apiKeyFieldsLabels,
-  apiKeyFormLabels,
-  balanceCardLabels,
-  consumptionViewLabels,
-  linkedAccountUsageLabels,
-  migrationReviewLabels,
-  observationStatusLabels,
-  privateHistoryLabels,
-  providerCardLabels,
-  resetInventoryLabels,
-  routingExplanationLabels,
-  routingPolicyFormLabels,
-  synchronizedAccountsLabels,
-} from "../../packages/ai-ui/src/accounts-labels";
+import { heard, leftInEnglish } from "../unit/accounts-words";
 
 // The accounts and usage family in fixed states. The clock is fixed so every "Updated 09:58" and every reset credit reads the
 // same on every run, and the proposals that come from a promise are awaited before the picture is taken.
@@ -252,44 +237,18 @@ test("what an account's installations say opens from the keyboard, on the line o
   expect(new Set(plates)).toEqual(new Set(["rgba(0, 0, 0, 0)"]));
 });
 
-test("the Spanish frame says nothing in the defaults' English", async ({ page }) => {
+test("a page in Spanish has no English word of ours left in it, nor when a migration is under way", async ({ page }) => {
   await open(page);
-  const frame = block(page, "En español");
-  const spoken = [
-    (await frame.innerText()).replace(/\s+/g, " "),
-    (await frame.evaluate((node) =>
-      [...node.querySelectorAll("[aria-label], [title], [placeholder]")]
-        .map((element) => ["aria-label", "title", "placeholder"].map((name) => element.getAttribute(name)).filter(Boolean).join(" "))
-        .join(" "),
-    )).replace(/\s+/g, " "),
-  ].join(" ");
-  const pairs = [
-    [routingExplanationLabels, es.routingExplanation],
-    [routingPolicyFormLabels, es.routingPolicyForm],
-    [resetInventoryLabels, es.resetInventory],
-    [observationStatusLabels, es.observationStatus],
-    [balanceCardLabels, es.balanceCard],
-    [providerCardLabels, es.providerCard],
-    [linkedAccountUsageLabels, es.linkedAccountUsage],
-    [consumptionViewLabels, es.consumptionView],
-    [apiKeyFormLabels, es.apiKeyForm],
-    [apiKeyFieldsLabels, es.apiKeyFields],
-    [migrationReviewLabels, es.migrationReview],
-    [synchronizedAccountsLabels, es.synchronizedAccounts],
-    [privateHistoryLabels, es.privateHistory],
-  ] as const;
-  const left: string[] = [];
-  for (const [english, spanish] of pairs) {
-    const translated = new Set(words(spanish));
-    for (const word of words(english)) {
-      // "Tokens" is the same word in both languages: only a word that the Spanish keeps in English is a leak.
-      if (word.length > 3 && !translated.has(word) && whole(spoken, word)) left.push(word);
-    }
-  }
-  expect([...new Set(left)]).toEqual([]);
-  // And the numbers follow the language too: a Spanish total writes its thousands with a dot.
-  await expect(frame.getByText("322.560")).toBeVisible();
-  await expect(frame.getByText("12,34 US$")).toBeVisible();
+  const frame = block(page, "En español").locator('[lang="es"]');
+  expect(leftInEnglish(heard(await frame.innerHTML()))).toEqual([]);
+  // The numbers follow the language too: a Spanish total writes its thousands with a dot.
+  await expect(frame.getByText("280.460")).toBeVisible();
+  await expect(frame.getByText("2,20 US$")).toBeVisible();
+  await frame.getByRole("button", { name: "Crear invitación" }).click();
+  await expect(frame.getByRole("button", { name: "Copiar el secreto de la invitación" })).toBeVisible();
+  await frame.getByRole("button", { name: /migration-ada-review$/ }).click();
+  await expect(frame.getByRole("heading", { name: "Revisar el traslado" })).toBeFocused();
+  expect(leftInEnglish(heard(await frame.innerHTML()))).toEqual([]);
 });
 
 test("the right-to-left frame mirrors the rows and the labels", async ({ page }) => {
@@ -321,22 +280,3 @@ test("forced colors: a limit and a warning keep their marks", async ({ page }) =
   const track = await page.locator(".fui-meter-track").nth(1).evaluate((node) => getComputedStyle(node).backgroundColor);
   expect(fill).not.toBe(track);
 });
-
-/** The word on its own, never the front of a longer one: "Client" is not inside "Cliente". */
-function whole(text: string, word: string) {
-  return new RegExp(`(^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\p{L}\\p{N}]|$)`, "u").test(text);
-}
-
-/** Every default string inside a labels object, so a whole frame can be checked against all of them at once. */
-function words(value: unknown, found: string[] = []): string[] {
-  if (typeof value === "string") found.push(value);
-  else if (typeof value === "function") {
-    try {
-      const text = (value as (...args: string[]) => unknown)("1", "2");
-      if (typeof text === "string") found.push(text);
-    } catch {
-      // A label that needs a number says nothing with two words.
-    }
-  } else if (value !== null && typeof value === "object") for (const child of Object.values(value)) words(child, found);
-  return found;
-}

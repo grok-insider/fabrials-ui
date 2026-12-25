@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   ApiKeyFields,
@@ -7,9 +8,9 @@ import {
   HostedMigration,
   LinkedAccountUsage,
   MigrationReviewDetails,
-  ObservationStatus,
   PrivateHistoryView,
   ProviderCard,
+  ProviderIcon,
   ResetInventory,
   RoutingExplanation,
   RoutingPolicyForm,
@@ -19,8 +20,8 @@ import {
   type MigrationAuthorization,
   type MigrationSessionView,
 } from "@fabrials/ai-ui";
-import { Button, Card, LabelsProvider } from "@fabrials/ui";
-import { Block, Frame, Page } from "./story-frame";
+import { Button, Card, CardContent, DirectionProvider, LabelsProvider } from "@fabrials/ui";
+import { Block, Page } from "./story-frame";
 import { es } from "./accounts-es";
 import {
   BALANCE,
@@ -33,6 +34,7 @@ import {
   MIGRATION_REVIEW,
   MIGRATION_SESSIONS,
   NOUS_PROVIDER,
+  NOW,
   PRIVATE_PAGE,
   PROVIDER_STEPS,
   PROVIDER_WITH_ERROR,
@@ -91,8 +93,69 @@ const LONG_ACCOUNT = [
   },
 ];
 
+/** A provider for each mark there is, and one without. */
+const MARKS = [
+  "openai",
+  "anthropic",
+  "cursor",
+  "grok",
+  "opencode",
+  "nous",
+  "amp",
+  "zai",
+  "minimax",
+  "kimi",
+  "copilot",
+  "devin",
+  "kiro",
+  "antigravity",
+  "perplexity",
+  "factory",
+  "synthetic",
+  "jetbrains",
+  "mystery",
+];
+
 const COLUMNS = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 24rem), 1fr))", gap: "var(--fui-space-8)", alignItems: "start" } as const;
 const CARDS = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 20rem), 1fr))", gap: "var(--fui-space-4)" } as const;
+
+/** A plate of the host's, for a piece that has none of its own. */
+const Plate = ({ children }: { children: ReactNode }) => (
+  <Card>
+    <CardContent>{children}</CardContent>
+  </Card>
+);
+
+/** Every piece once: for a page in another language, and for one that reads from right to left. */
+function Family() {
+  return (
+    <>
+      <div style={CARDS}>
+        <ProviderCard provider={{ ...GROK_PROVIDER, resetInventory: RESET_CREDITS }} />
+        <Plate>
+          <BalanceCard observation={BALANCE_UNREPORTED} />
+        </Plate>
+        <Plate>
+          <RoutingPolicyForm enabled onSave={async () => {}} pending={false} provider="Grok" threshold={80} />
+        </Plate>
+      </div>
+      <RoutingExplanation />
+      <SynchronizedAccounts accounts={UNLINKED} headingLevel={3} providerHeadingLevel={4} />
+      <Card>
+        <LinkedAccountUsage accounts={SYNCHRONIZED} />
+      </Card>
+      <SynchronizedConsumption headingLevel={3} load={snapshots} />
+      <div style={COLUMNS}>
+        <ApiKeyForm headingLevel={3} onSave={async () => {}} />
+        <HostedMigration api={pairing} authorize={authorize} headingLevel={3} origin="https://relay.example.com" />
+        <div>
+          <PrivateHistoryView fetchPage={firstPage} headingLevel={3} />
+        </div>
+        <MigrationReviewDetails review={MIGRATION_REVIEW} />
+      </div>
+    </>
+  );
+}
 
 function Bench() {
   return (
@@ -114,35 +177,46 @@ function Bench() {
           <ProviderCard provider={NOUS_PROVIDER} />
         </div>
       </Block>
-      <Block title="Credits, balance and how old the reading is" description="Two credits expiring, a stale reading, a balance the provider reports and one it does not.">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", gap: "var(--fui-space-4)", alignItems: "start" }}>
-          <Frame>
-            <ResetInventory now={Date.parse("2026-03-12T09:00:00Z")} observation={RESET_CREDITS} />
-          </Frame>
-          <Frame>
-            <ResetInventory now={Date.parse("2026-03-12T09:00:00Z")} observation={RESET_CREDITS_STALE} />
-          </Frame>
-          <Frame>
-            <BalanceCard observation={BALANCE} />
-            <ObservationStatus observation={BALANCE} />
-          </Frame>
-          <Frame>
-            <BalanceCard observation={BALANCE_UNREPORTED} />
-          </Frame>
+      <Block title="The mark of a provider" description="In the ink of the text, or in the colours of its owner. The last one stands for a provider without a mark here.">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-4)" }}>
+          {MARKS.map((provider) => (
+            <ProviderIcon key={provider} provider={provider} />
+          ))}
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--fui-space-4)" }}>
+          {[14, 20, 32, 64].map((size) => (
+            <ProviderIcon key={size} provider="opencode" size={size} />
+          ))}
         </div>
       </Block>
-      <Block title="Routing" description="The explanation, the preference off, on and saving.">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))", gap: "var(--fui-space-4)", alignItems: "start" }}>
-          <Frame>
-            <RoutingExplanation />
+      <Block title="Credits, balance and how old the reading is" description="Two credits, one of them about to expire, and a stale reading. Then a balance the provider reports and one it does not.">
+        <div style={CARDS}>
+          <Plate>
+            <ResetInventory now={NOW} observation={RESET_CREDITS} />
+          </Plate>
+          <Plate>
+            <ResetInventory now={NOW} observation={RESET_CREDITS_STALE} />
+          </Plate>
+          <Plate>
+            <BalanceCard observation={BALANCE} />
+          </Plate>
+          <Plate>
+            <BalanceCard observation={BALANCE_UNREPORTED} />
+          </Plate>
+        </div>
+      </Block>
+      <Block title="Routing" description="The explanation, and the preference off, on and being saved.">
+        <RoutingExplanation />
+        <div style={CARDS}>
+          <Plate>
             <RoutingPolicyForm enabled={false} onSave={async () => {}} pending={false} provider="Grok" threshold={80} />
-          </Frame>
-          <Frame>
+          </Plate>
+          <Plate>
             <RoutingPolicyForm enabled onSave={async () => {}} pending={false} provider="Grok" threshold={80} />
-          </Frame>
-          <Frame>
+          </Plate>
+          <Plate>
             <RoutingPolicyForm enabled onSave={async () => {}} pending provider="Grok" threshold={80} />
-          </Frame>
+          </Plate>
         </div>
       </Block>
       <Block title="Synchronized accounts" description="A card for each account that the host does not have. The reading of the third one is of yesterday.">
@@ -215,41 +289,24 @@ function Bench() {
       <Block title="What a migration will do" description="The review on its own, as the installation that sends the accounts shows it.">
         <MigrationReviewDetails review={MIGRATION_REVIEW} />
       </Block>
-      <Block title="En español" description="The same pieces in one LabelsProvider that says the family's words and the language once.">
+      <Block title="En español" description="Every piece in one LabelsProvider, which says the family's words and the language once.">
         <LabelsProvider labels={{ accounts: es }} locale="es">
-          <Frame width={1080}>
-            <div lang="es" style={{ display: "grid", gap: "var(--fui-space-5)" }}>
-              <RoutingExplanation />
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", gap: "var(--fui-space-4)", alignItems: "start" }}>
-                <ProviderCard provider={{ ...GROK_PROVIDER, resetInventory: RESET_CREDITS }} />
-                <ResetInventory now={Date.parse("2026-03-12T09:00:00Z")} observation={RESET_CREDITS} />
-                <BalanceCard observation={BALANCE} />
-              </div>
-              <ConsumptionView report={REPORT} />
-              <SynchronizedAccounts accounts={SYNCHRONIZED} headingLevel={3} />
-              <LinkedAccountUsage accounts={SYNCHRONIZED} />
-              <ApiKeyForm onSave={async () => {}} />
-              <MigrationReviewDetails review={MIGRATION_REVIEW} />
-              <PrivateHistoryView description="" fetchPage={firstPage} heading={false} />
-            </div>
-          </Frame>
+          <div className="catalogue-stack" lang="es">
+            <Family />
+          </div>
         </LabelsProvider>
       </Block>
-      <Block title="من اليمين إلى اليسار" description="The same pieces in a right-to-left frame: the rows, the dates and the labels mirror.">
-        <Frame dir="rtl" width={1080}>
-          <div lang="ar" style={{ display: "grid", gap: "var(--fui-space-5)" }}>
-            <ProviderCard provider={{ ...GROK_PROVIDER, resetInventory: RESET_CREDITS }} />
-            <ResetInventory now={Date.parse("2026-03-12T09:00:00Z")} observation={RESET_CREDITS} />
-            <BalanceCard observation={BALANCE} />
-            <ApiKeyFields alias="" onAliasChange={() => {}} onProviderChange={() => {}} provider="openai" />
-            <MigrationReviewDetails review={MIGRATION_REVIEW} />
+      <Block title="من اليمين إلى اليسار" description="Every piece in a page that reads from right to left.">
+        <DirectionProvider direction="rtl">
+          <div className="catalogue-stack" dir="rtl">
+            <Family />
           </div>
-        </Frame>
+        </DirectionProvider>
       </Block>
       <Block title="A host's own headings and classes" description="The provider inside a level-three outline, with the host's class name on its root.">
-        <Frame width={420}>
+        <div style={{ maxWidth: "26rem" }}>
           <ProviderCard className="host-card" headingLevel={3} provider={GROK_PROVIDER} />
-        </Frame>
+        </div>
       </Block>
     </Page>
   );

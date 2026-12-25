@@ -109,7 +109,7 @@ export const PROVIDER_WITH_ERROR: ProviderOutput = {
   displayName: "Codex",
   plan: "Team",
   lines: [
-    { type: "text", kind: "error", label: "Quota", value: "The provider did not answer. Try again in a minute." },
+    { type: "text", kind: "error", label: "Quota", value: "The provider did not answer. Check its status page." },
     { type: "progress", kind: "cost", label: "Monthly spend", used: 18.5, limit: 120, format: { kind: "dollars" } },
   ],
 };
