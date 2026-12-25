@@ -53,7 +53,7 @@ import {
   RESET_CREDITS,
   SYNCHRONIZED,
 } from "../../stories/accounts-fixtures";
-import { aiStyles, declared, family, styleRules } from "./read-styles";
+import { aiStyles, family, styleRules } from "./read-styles";
 
 // The markup of every piece in its states, frozen byte for byte, so that a change to one is seen in the diff of a file. The
 // files under __baselines__/accounts are written from what is rendered, in UTC, when a change is meant.
@@ -130,9 +130,9 @@ test("a heading level a host asks for is the one it gets, and the headings insid
   assert.match(html(<SynchronizedConsumption headingLevel={2} load={never} />), /<h2 class="fui-section-title">Local consumption<\/h2>.*<h3 [^>]*>Consumption breakdown/);
   assert.match(html(<PrivateHistoryView description="" fetchPage={never} headingLevel={3} />), /<h3 class="fui-section-title">Private history<\/h3>/);
   assert.match(html(<ApiKeyForm onSave={async () => {}} headingLevel={4} />), /<h4>Connect with an API key<\/h4>/);
+  assert.match(html(CASE("hosted-migration")), /<h1 class="fui-page-title">Account migration<\/h1>.*<h2 [^>]*>Sessions<\/h2>/);
   const migration = <HostedMigration api={hostedApi} authorize={() => null} headingLevel={2} origin="https://relay.example.com" />;
-  assert.match(html(migration), /<h2 class="fui-page-title">Account migration<\/h2>/);
-  assert.match(html(migration), /<h3>Sessions<\/h3>/);
+  assert.match(html(migration), /<h2 class="fui-section-title">Account migration<\/h2>.*<h3 [^>]*>Sessions<\/h3>/);
 });
 
 test("a class name and any other prop reach the root, merged with the piece's own", () => {
@@ -379,7 +379,7 @@ test("every word is a label: a marked set of labels leaves no English behind", (
   }
 });
 
-test("the accounts rules are logical, the dead ones are gone, and forced colors has its own block", () => {
+test("the accounts rules are logical, and the dead ones are gone", () => {
   const styles = aiStyles();
   // The whole family file: every rule in it is of the accounts and usage pieces.
   const accounts = family("ai-ui", "accounts");
@@ -388,7 +388,6 @@ test("the accounts rules are logical, the dead ones are gone, and forced colors 
   assert.deepEqual(lines.filter((line) => /^(((margin|padding)-)?(left|right)|(max|min)-(width|height)|border-top):|^text-align: (left|right)/.test(line)), []);
   for (const dead of [".fb-empty", ".fb-table-scroll", ".fb-source-selection"])
     assert.equal(styles.includes(dead), false, `${dead} is still declared`);
-  assert.equal(declared(styles, ".fb-log-button:focus-visible", "(forced-colors: active)").outline, "2px solid Highlight");
   assert.doesNotMatch(accounts, /#[0-9a-fA-F]{3,8}\b|rgba?\(|oklch\(/);
 });
 

@@ -345,6 +345,13 @@ export const MIGRATION_SESSIONS: Array<MigrationSessionView> = [
   },
 ];
 
+/** The two sessions in the phases that a person meets later: approved, done with an account that is to be authorized, and run out. */
+export const MIGRATION_LATER: Array<MigrationSessionView> = [
+  { ...MIGRATION_SESSIONS[0]!, phase: "approved" },
+  { ...MIGRATION_SESSIONS[0]!, id: "migration-ada-receipt", direction: "localToHosted", phase: "completed", expiresAtMs: NOW - HOUR },
+  { ...MIGRATION_SESSIONS[0]!, id: "migration-ada-expired", expiresAtMs: NOW - MINUTE },
+];
+
 export const MIGRATION_INVITATION: MigrationInvitation = {
   id: "invitation-ada-01",
   secret: "secret-ada-0000-1111",

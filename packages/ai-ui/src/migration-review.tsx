@@ -1,50 +1,42 @@
 "use client";
 
-import * as React from "react";
+import type { ComponentProps } from "react";
+import { Item, ItemGroup, ItemTitle } from "@fabrials/ui";
 import type { MigrationReview } from "./contracts";
-import {
-  migrationReviewLabels,
-  type MigrationReviewLabels,
-  type SomeOf,
-} from "./accounts-labels";
-import { useWords } from "./accounts-parts";
+import { migrationReviewLabels, type MigrationReviewLabels, type SomeOf } from "./accounts-labels";
+import { Fact, useWords } from "./accounts-parts";
 import { classes } from "./shared";
 
+/** What a transfer will do, to be read before it is approved: from where to where, and what happens to each account. */
 export function MigrationReviewDetails({
   review,
   labels,
   className,
-  ["aria-label"]: ariaLabel,
+  "aria-label": ariaLabel,
   ...props
-}: React.ComponentProps<"section"> & {
+}: Omit<ComponentProps<"section">, "children"> & {
   review: MigrationReview;
   labels?: SomeOf<MigrationReviewLabels>;
 }) {
   const text = useWords("migrationReview", migrationReviewLabels, labels);
   return (
-    <section
-      {...props}
-      aria-label={ariaLabel ?? text.region}
-      className={classes("fb-form", className)}
-    >
-      <p>
-        <strong>{text.from}</strong> <code>{review.sourceEnvironment}</code>
-        <br />
-        <strong>{text.to}</strong> <code>{review.destinationEnvironment}</code>
-      </p>
-      <ul>
-        {review.items.map((item) => (
-          <li key={item.sourceId} style={{ overflowWrap: "anywhere" }}>
-            <strong>{item.sourceId}</strong> →{" "}
-            <strong>
-              {item.provider}/{item.targetAlias}
-            </strong>
-            <p className="fb-muted">
-              {item.action === "copyApiKey" ? text.copyApiKey : text.authorizeOAuth}
-            </p>
-          </li>
+    <section {...props} aria-label={ariaLabel ?? text.region} className={classes("fb-form", className)}>
+      <dl className="fb-facts">
+        <Fact term={text.from}>
+          <code className="fb-mono">{review.sourceEnvironment}</code>
+        </Fact>
+        <Fact term={text.to}>
+          <code className="fb-mono">{review.destinationEnvironment}</code>
+        </Fact>
+      </dl>
+      <ItemGroup bordered>
+        {review.items.map(({ sourceId, provider, targetAlias, action }) => (
+          <Item className="fb-entry" key={sourceId}>
+            <ItemTitle>{text.transfer(sourceId, `${provider}/${targetAlias}`)}</ItemTitle>
+            <p className="fb-muted">{action === "copyApiKey" ? text.copyApiKey : text.authorizeOAuth}</p>
+          </Item>
         ))}
-      </ul>
+      </ItemGroup>
       <p className="fb-muted">{text.note}</p>
     </section>
   );

@@ -1,16 +1,30 @@
 // @vitest-environment jsdom
 // The accounts pieces at work: what a clock, an answer that does not come and a person do to them. What they are made of is in
 // tests/unit/accounts.test.tsx (bun); this file needs a DOM and runs against the built package.
+import type { ComponentProps } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PrivateHistoryView, SynchronizedConsumption, type ConsumptionSnapshot, type PrivateRecentPage } from "@fabrials/ai-ui";
+import {
+  HostedMigration,
+  PrivateHistoryView,
+  SynchronizedConsumption,
+  type ConsumptionSnapshot,
+  type HostedMigrationApi,
+  type MigrationAuthorization,
+  type MigrationSessionView,
+  type PrivateRecentPage,
+} from "@fabrials/ai-ui";
 
 const NOW = Date.parse("2026-03-12T09:00:00Z");
 const MINUTE = 60_000;
 
-beforeEach(() => void vi.useFakeTimers({ now: NOW }));
+beforeEach(() => {
+  vi.useFakeTimers({ now: NOW });
+  Element.prototype.scrollIntoView ??= () => {};
+});
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -37,6 +51,22 @@ function watch(node: Node) {
     changes = 0;
     return since;
   };
+}
+
+/** How many intervals run. It is asked for before anything is rendered. */
+function intervals() {
+  const running = new Set<unknown>();
+  const { setInterval: start, clearInterval: stop } = globalThis;
+  vi.spyOn(globalThis, "setInterval").mockImplementation(((...asked: Parameters<typeof setInterval>) => {
+    const timer = start(...asked);
+    running.add(timer);
+    return timer;
+  }) as typeof setInterval);
+  vi.spyOn(globalThis, "clearInterval").mockImplementation((timer) => {
+    running.delete(timer);
+    stop(timer);
+  });
+  return () => running.size;
 }
 
 const pass = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
@@ -260,5 +290,227 @@ describe("PrivateHistoryView", () => {
     await three.answer(page(request1(3, "right")));
     await two.answer(page(request1(4, "late")));
     expect(screen.getByRole("listitem").textContent).toContain("right");
+  });
+});
+
+describe("HostedMigration", () => {
+  const HOUR = 60 * MINUTE;
+  const review = {
+    sourceEnvironment: "spanreed@workstation-ada-01",
+    destinationEnvironment: "https://relay.example.com",
+    items: [
+      { sourceId: "account-ada-01", sourceGeneration: "1", provider: "grok", targetAlias: "ada-work", action: "copyApiKey" as const },
+      { sourceId: "account-ada-02", sourceGeneration: "1", provider: "codex", targetAlias: "ada-codex", action: "authorizeOAuth" as const },
+    ],
+  };
+  const session = (id: string, own: Partial<MigrationSessionView> = {}): MigrationSessionView => ({
+    id,
+    ownerId: "owner-ada",
+    direction: "hostedToLocal",
+    hostedEnvironment: "https://relay.example.com",
+    localEnvironment: "spanreed@workstation-ada-01",
+    phase: "reviewing",
+    review,
+    revision: "rev-1",
+    expiresAtMs: NOW + HOUR,
+    ...own,
+  });
+
+  /** A relay that answers at once with what it holds, which a test changes under it. */
+  function relay(...sessions: MigrationSessionView[]) {
+    const held = new Map(sessions.map((one) => [one.id, one]));
+    const api = {
+      sessions: vi.fn(async () => ({ sessions: [...held.values()] })),
+      create: vi.fn(async () => {
+        held.set("invited", session("invited", { phase: "pairing", localEnvironment: null, review: null, revision: null }));
+        return { id: "invited", secret: "secret-ada-0000-1111", expiresAtMs: NOW + HOUR };
+      }),
+      status: vi.fn(async ({ id }: { id: string }) => held.get(id)!),
+      approve: vi.fn(async ({ id }: { id: string }) => void held.set(id, { ...held.get(id)!, phase: "approved" })),
+      authorizations: vi.fn(async (): Promise<string[]> => []),
+      forget: vi.fn(async ({ id }: { id: string }) => held.delete(id)),
+      cancel: vi.fn(async ({ id }: { id: string }) => held.delete(id)),
+    };
+    return { api, held };
+  }
+  const authorize = ({ provider, alias, onConnected }: MigrationAuthorization) => (
+    <button onClick={() => void onConnected()} type="button">
+      Authorize {provider}/{alias}
+    </button>
+  );
+  const view = (api: HostedMigrationApi, own: Partial<ComponentProps<typeof HostedMigration>> = {}) => (
+    <HostedMigration api={api} authorize={authorize} origin="https://relay.example.com" timeZone="UTC" {...own} />
+  );
+  const show = async (api: HostedMigrationApi, own?: Partial<ComponentProps<typeof HostedMigration>>) => {
+    const page = render(view(api, own));
+    await pass(1_000);
+    return page;
+  };
+  const press = (name: string | RegExp) => {
+    const key = screen.getByRole("button", { name });
+    key.focus();
+    return act(async () => void fireEvent.click(key));
+  };
+  const title = () => screen.getByRole("heading", { name: "Review transfer" });
+
+  it("reads the clock only while a deadline is on screen", async () => {
+    const { api } = relay(session("one"), session("receipt", { phase: "completed", expiresAtMs: NOW - HOUR }));
+    const running = intervals();
+    await show(api);
+    expect(running()).toBe(0);
+    await press("Create invitation");
+    expect(screen.getByText(/Enter these details/).textContent).toBe("Enter these details in Spanreed, on Account migration. The invitation works until 10:00 AM.");
+    expect(running()).toBe(1);
+    await press("Hide invitation");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Create invitation" }));
+    expect(running()).toBe(0);
+    await press(/receipt/);
+    expect(running()).toBe(0);
+    await press(/one$/);
+    expect(running()).toBe(1);
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(screen.getByRole("button", { name: "Approve review" }).hasAttribute("disabled")).toBe(false);
+    await pass(HOUR);
+    expect(screen.getByRole("alert").textContent).toBe("This session expired.");
+    expect(screen.getByRole("button", { name: "Approve review" }).hasAttribute("disabled")).toBe(true);
+    expect(running()).toBe(0);
+  });
+
+  it("never reads it when the host says what time it is", async () => {
+    const { api } = relay(session("one"));
+    const running = intervals();
+    const { rerender } = await show(api, { now: NOW });
+    await press("Create invitation");
+    await press(/one$/);
+    expect(running()).toBe(0);
+    await pass(2 * HOUR);
+    expect(screen.queryByRole("alert")).toBeNull();
+    rerender(view(api, { now: NOW + HOUR }));
+    expect(screen.getAllByRole("alert").map((line) => line.textContent)).toEqual(["Invitation expired. Create another invitation.", "This session expired."]);
+    expect(screen.queryByLabelText("Invitation secret")).toBeNull();
+  });
+
+  it("opens the session that is pressed at its title, and says its phase in words", async () => {
+    const { api, held } = relay(session("one"), session("two", { phase: "weighing" }));
+    await show(api);
+    const row = screen.getByRole("button", { name: "ai-relay to Spanreed, Ready to review, one" });
+    row.focus();
+    let answer = () => {};
+    api.status.mockImplementationOnce(({ id }) => new Promise((resolve) => void (answer = () => resolve(held.get(id)!))));
+    fireEvent.click(row);
+    expect(row.getAttribute("aria-busy")).toBe("true");
+    expect(document.activeElement).toBe(row);
+    await act(async () => answer());
+    expect(document.activeElement).toBe(title());
+    expect(row.getAttribute("aria-current")).toBe("true");
+    const facts = () => within(screen.getByRole("region", { name: "Selected migration" })).getAllByRole("definition").map((fact) => fact.textContent);
+    expect(facts().slice(0, 3)).toEqual(["one", "spanreed@workstation-ada-01", "Ready to review"]);
+    // A phase that has no words is said as it came.
+    await press(/two$/);
+    expect(facts()[2]).toBe("weighing");
+  });
+
+  it("goes back to the title when there is something new to read, and stays on the key when there is not", async () => {
+    const { api, held } = relay(session("one", { phase: "paired", review: null, revision: null }));
+    const { rerender } = await show(api);
+    await press(/one$/);
+    await press("Refresh selected session");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Refresh selected session" }));
+    held.set("one", session("one"));
+    await press("Refresh selected session");
+    expect(document.activeElement).toBe(title());
+    // When it is the host that asks again, what is read changes under the person and the focus stays with them.
+    const key = screen.getByRole("button", { name: "Cancel migration" });
+    key.focus();
+    held.set("one", session("one", { phase: "approved" }));
+    await act(async () => rerender(view({ ...api })));
+    expect(screen.getByText("Approved. Confirm and execute the transfer in Spanreed.")).toBeTruthy();
+    expect(document.activeElement).toBe(key);
+  });
+
+  it("approves the review that was read and no other", async () => {
+    const { api, held } = relay(session("one"));
+    await show(api);
+    await press(/one$/);
+    const box = () => screen.getByRole<HTMLInputElement>("checkbox");
+    fireEvent.click(box());
+    expect(box().checked).toBe(true);
+    // Spanreed sends another review before the answer is given.
+    held.set("one", session("one", { revision: "rev-2" }));
+    await press("Refresh selected session");
+    expect(box().checked).toBe(false);
+    expect(screen.getByRole("button", { name: "Approve review" }).hasAttribute("disabled")).toBe(true);
+    fireEvent.click(box());
+    await press("Approve review");
+    expect(api.approve).toHaveBeenCalledExactlyOnceWith({ id: "one", revision: "rev-2" });
+    expect(document.activeElement).toBe(title());
+    expect(screen.getByText("Approved. Confirm and execute the transfer in Spanreed.")).toBeTruthy();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
+  it("keeps the secret of an invitation while another session is read, and takes it away once its own is paired", async () => {
+    const { api, held } = relay(session("one"));
+    await show(api);
+    await press("Create invitation");
+    await press(/one$/);
+    expect(screen.getByLabelText<HTMLInputElement>("Invitation secret").value).toBe("secret-ada-0000-1111");
+    await press("Check pairing");
+    expect(screen.getByLabelText("Invitation secret")).toBeTruthy();
+    held.set("invited", session("invited", { phase: "paired", review: null, revision: null }));
+    await press("Check pairing");
+    expect(screen.queryByLabelText("Invitation secret")).toBeNull();
+    expect(document.activeElement).toBe(title());
+  });
+
+  it("hands the focus to the title of the list when a session goes", async () => {
+    const { api } = relay(session("one"), session("receipt", { phase: "completed" }));
+    await show(api);
+    await press(/one$/);
+    await press("Cancel migration");
+    const list = screen.getByRole("heading", { name: "Sessions" });
+    expect(document.activeElement).toBe(list);
+    expect(screen.queryByRole("button", { name: /one$/ })).toBeNull();
+    await press(/receipt$/);
+    await press("Forget receipt");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Keep receipt" }));
+    api.forget.mockRejectedValueOnce(new Error("The relay did not answer."));
+    await press("Forget this receipt");
+    expect(within(screen.getByRole("group", { name: "Remove this migration receipt from ai-relay?" })).getByRole("alert").textContent).toBe("The relay did not answer.");
+    await press("Forget this receipt");
+    expect(document.activeElement).toBe(list);
+    expect(screen.getByText("No migration sessions yet. Create an invitation to start one.")).toBeTruthy();
+  });
+
+  it("says a failure beside what was asked, and does not take the first answer for an empty one", async () => {
+    const { api } = relay(session("one"));
+    api.sessions.mockRejectedValueOnce(new Error("The relay did not answer."));
+    await show(api);
+    const region = (name: string) => within(screen.getByRole("region", { name }));
+    expect(region("Migration sessions").getByRole("alert").textContent).toBe("The relay did not answer.");
+    expect(screen.queryByText(/No migration sessions yet/)).toBeNull();
+    api.create.mockRejectedValueOnce(new Error("Too many invitations."));
+    await press("Create invitation");
+    expect(region("Create migration invitation").getByRole("alert").textContent).toBe("Too many invitations.");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Create invitation" }));
+    expect(screen.queryByText("Loading migration sessions…")).toBeNull();
+    await press("Refresh sessions");
+    expect(screen.queryByRole("alert")).toBeNull();
+    api.status.mockRejectedValueOnce(new Error("This session is not here any more."));
+    await press(/one$/);
+    expect(within(screen.getByRole("listitem")).getByRole("alert").textContent).toBe("This session is not here any more.");
+  });
+
+  it("asks which accounts are connected before it offers to connect them", async () => {
+    const { api } = relay(session("receipt", { phase: "completed", direction: "localToHosted" }));
+    let answer: (accounts: string[]) => void = () => {};
+    api.authorizations.mockImplementationOnce(() => new Promise((resolve) => void (answer = resolve)));
+    await show(api);
+    await press(/receipt$/);
+    expect(screen.queryByRole("button", { name: /^Authorize/ })).toBeNull();
+    await act(async () => answer([]));
+    api.authorizations.mockResolvedValue(["codex/ada-codex"]);
+    await press("Authorize codex/ada-codex");
+    expect(screen.queryByRole("button", { name: /^Authorize/ })).toBeNull();
+    expect(screen.getByText("Connected codex/ada-codex with a new hosted authorization.")).toBeTruthy();
   });
 });

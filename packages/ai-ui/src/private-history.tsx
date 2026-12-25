@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import { Button, Item, ItemGroup, ItemTitle, Loading, StatePanel, formatCount, numberFormat, placeholderList, useLocale } from "@fabrials/ui";
 import type { PrivateRecentPage, PrivateStoredObservation, ProviderOutput } from "./contracts";
 import { accountsReason, privateHistoryLabels, type AccountsHeadingLevel, type PrivateHistoryLabels, type SomeOf } from "./accounts-labels";
-import { Moment, Notice, PieceHeader, amountOf, levelUnder, sentence, shortId, useNow, useWords, type Reader } from "./accounts-parts";
+import { Moment, Notice, PieceHeader, amountOf, levelUnder, sentence, shortId, takeFocus, useNow, useWords, type Reader } from "./accounts-parts";
 import { classes } from "./shared";
 
 /** What stands in the place of the first page, under the skeleton. Its time is the start of a clock that is set to it. */
@@ -13,8 +13,6 @@ const STAND_IN: PrivateStoredObservation[] = placeholderList(4, (index) => ({
   device: "00000000",
   observation: { source: "Provider", event: { kind: "history", sample: { ts_ms: 0, provider: "", label: "Weekly limit", used: 42, limit: 100, kind: "" } } },
 }));
-
-const takeFocus = (node: HTMLElement | null) => node?.focus();
 
 /** What the installations of a person have shared, newest first, a page at a time. */
 export function PrivateHistoryView({

@@ -16,8 +16,10 @@ import {
   SynchronizedAccounts,
   SynchronizedConsumption,
   type HostedMigrationApi,
+  type MigrationAuthorization,
+  type MigrationSessionView,
 } from "@fabrials/ai-ui";
-import { Card, LabelsProvider } from "@fabrials/ui";
+import { Button, Card, LabelsProvider } from "@fabrials/ui";
 import { Block, Frame, Page } from "./story-frame";
 import { es } from "./accounts-es";
 import {
@@ -26,6 +28,8 @@ import {
   CONSUMPTION_SNAPSHOTS,
   EMPTY_REPORT,
   GROK_PROVIDER,
+  MIGRATION_INVITATION,
+  MIGRATION_LATER,
   MIGRATION_REVIEW,
   MIGRATION_SESSIONS,
   NOUS_PROVIDER,
@@ -43,19 +47,28 @@ import {
 // The accounts and usage family in fixed states: the clock is the one the suite fixes, so every time and count reads the same
 // on every run. The Spanish frame and the right-to-left frame carry the same pieces.
 
-const hostedApi: HostedMigrationApi = {
-  sessions: async () => ({ sessions: MIGRATION_SESSIONS }),
-  create: async () => ({
-    id: "invitation-ada-01",
-    secret: "secret-ada-0000-1111",
-    expiresAtMs: Date.parse("2026-03-12T10:00:00Z"),
-  }),
-  status: async () => MIGRATION_SESSIONS[0]!,
-  approve: async () => ({}),
-  authorizations: async () => [],
-  forget: async () => ({}),
-  cancel: async () => ({}),
-};
+/** A relay with these sessions. An approved one is approved from then on. */
+function relay(sessions: MigrationSessionView[]): HostedMigrationApi {
+  const views = new Map(sessions.map((session) => [session.id, session]));
+  return {
+    sessions: async () => ({ sessions: [...views.values()] }),
+    create: async () => MIGRATION_INVITATION,
+    status: async ({ id }) => views.get(id) ?? { ...MIGRATION_SESSIONS[1]!, id },
+    approve: async ({ id }) => views.set(id, { ...views.get(id)!, phase: "approved" }),
+    authorizations: async () => [],
+    forget: async ({ id }) => views.delete(id),
+    cancel: async ({ id }) => views.delete(id),
+  };
+}
+const pairing = relay(MIGRATION_SESSIONS);
+const later = relay(MIGRATION_LATER);
+const noSessions = relay([]);
+
+const authorize = ({ provider, alias }: MigrationAuthorization) => (
+  <Button size="sm" variant="outline">
+    Authorize {provider}/{alias}
+  </Button>
+);
 
 const snapshots = async () => ({ snapshots: CONSUMPTION_SNAPSHOTS });
 const noSnapshots = async () => ({ snapshots: [] });
@@ -188,13 +201,17 @@ function Bench() {
           </Frame>
         </div>
       </Block>
-      <Block title="A migration" description="The review with both kinds of entry, and the sessions with an identifier longer than its column.">
-        <Frame width={560}>
-          <MigrationReviewDetails review={MIGRATION_REVIEW} />
-        </Frame>
-        <Frame width={560}>
-          <HostedMigration api={hostedApi} authorize={() => null} origin="https://relay.example.com" />
-        </Frame>
+      <Block title="A migration" description="The sessions to come and the ones that have been, none yet, the first ones on their way, and an answer that did not come.">
+        <div style={COLUMNS}>
+          <HostedMigration api={pairing} authorize={authorize} headingLevel={3} origin="https://relay.example.com" />
+          <HostedMigration api={later} authorize={authorize} heading={false} headingLevel={3} origin="https://relay.example.com" />
+          <HostedMigration api={noSessions} authorize={authorize} heading={false} headingLevel={3} origin="https://relay.example.com" />
+          <HostedMigration api={{ ...noSessions, sessions: noAnswer }} authorize={authorize} heading={false} headingLevel={3} origin="https://relay.example.com" />
+          <HostedMigration api={{ ...noSessions, sessions: fails }} authorize={authorize} heading={false} headingLevel={3} origin="https://relay.example.com" />
+        </div>
+      </Block>
+      <Block title="What a migration will do" description="The review on its own, as the installation that sends the accounts shows it.">
+        <MigrationReviewDetails review={MIGRATION_REVIEW} />
       </Block>
       <Block title="En español" description="The same pieces in one LabelsProvider that says the family's words and the language once.">
         <LabelsProvider labels={{ accounts: es }} locale="es">

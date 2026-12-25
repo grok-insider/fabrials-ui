@@ -109,6 +109,9 @@ export function amountOf(value: number, format: ProgressFormat, locale: Intl.Loc
   return format.kind === "dollars" ? formatMoney(value, { locale }) : formatCount(Math.round(value), locale);
 }
 
+/** For the `ref` of what takes the focus as soon as it is there. */
+export const takeFocus = (node: HTMLElement | null) => node?.focus();
+
 /** An installation's identifier, as far as a person compares it. */
 export const shortId = (device: string) => device.slice(0, 8);
 

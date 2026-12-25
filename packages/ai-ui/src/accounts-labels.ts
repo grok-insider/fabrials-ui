@@ -370,18 +370,23 @@ export type HostedMigrationLabels = {
   directions: Record<MigrationDirection, string>;
   sessionDirections: Record<MigrationDirection, string>;
   create: string;
+  /** What to do with the three values under it, and until when they are good. */
   instructions: (expires: string) => string;
   hostedOrigin: string;
+  copyOrigin: string;
   sessionId: string;
+  copySessionId: string;
   invitationSecret: string;
-  invitationExpired: string;
+  showSecret: string;
   copySecret: string;
   secretNote: string;
+  invitationExpired: string;
   checkPairing: string;
   hideInvitation: string;
   sessionsRegion: string;
   sessions: string;
   refresh: string;
+  loading: string;
   receiptsNote: string;
   noSessions: string;
   selectedRegion: string;
@@ -401,6 +406,7 @@ export type HostedMigrationLabels = {
   expiredSession: string;
   forget: string;
   forgetQuestion: string;
+  forgetNote: string;
   forgetYes: string;
   forgetNo: string;
   refreshSelected: string;
@@ -416,38 +422,39 @@ export const hostedMigrationLabels: HostedMigrationLabels = {
   createRegion: "Create migration invitation",
   direction: "Direction",
   directions: {
-    hostedToLocal: "ai-relay → Spanreed",
-    localToHosted: "Spanreed → ai-relay",
+    hostedToLocal: "ai-relay to Spanreed",
+    localToHosted: "Spanreed to ai-relay",
   },
   sessionDirections: {
     hostedToLocal: "ai-relay to Spanreed",
     localToHosted: "Spanreed to ai-relay",
   },
   create: "Create invitation",
-  instructions: (expires) =>
-    `Enter these details in Spanreed, on Account migration. The invitation expires ${expires}. The secret stays on this page until you leave it.`,
+  instructions: (expires) => `Enter these details in Spanreed, on Account migration. The invitation works until ${expires}.`,
   hostedOrigin: "Hosted origin",
+  copyOrigin: "Copy hosted origin",
   sessionId: "Session ID",
+  copySessionId: "Copy session ID",
   invitationSecret: "Invitation secret",
-  invitationExpired: "Invitation expired. Create another invitation.",
+  showSecret: "Show invitation secret",
   copySecret: "Copy invitation secret",
-  secretNote:
-    "The secret is shown only in this page session. Copy it into Spanreed before closing this page.",
+  secretNote: "The secret is only on this page. Copy it into Spanreed before you leave.",
+  invitationExpired: "Invitation expired. Create another invitation.",
   checkPairing: "Check pairing",
   hideInvitation: "Hide invitation",
   sessionsRegion: "Migration sessions",
   sessions: "Sessions",
   refresh: "Refresh sessions",
-  receiptsNote:
-    "Completed receipts stay available for 30 days after the transfer window closes.",
+  loading: "Loading migration sessions…",
+  receiptsNote: "Completed receipts stay available for 30 days after the transfer window closes.",
   noSessions: "No migration sessions yet. Create an invitation to start one.",
   selectedRegion: "Selected migration",
   review: "Review transfer",
   reviewLabels: {},
-  sessionLabel: "Session:",
-  localInstallation: "Local installation:",
-  waitingForPairing: "Waiting for pairing",
-  statusLabel: "Status:",
+  sessionLabel: "Session",
+  localInstallation: "Local installation",
+  waitingForPairing: "Not paired yet",
+  statusLabel: "Status",
   pairedNote:
     "Select accounts and create a review in Spanreed, then refresh this session.",
   confirm:
@@ -459,8 +466,8 @@ export const hostedMigrationLabels: HostedMigrationLabels = {
   connected: (id) => `Connected ${id} with a new hosted authorization.`,
   expiredSession: "This session expired.",
   forget: "Forget receipt",
-  forgetQuestion:
-    "Remove this migration receipt from ai-relay? Imported accounts remain connected. The reviewed aliases will no longer be available here for pending OAuth logins.",
+  forgetQuestion: "Remove this migration receipt from ai-relay?",
+  forgetNote: "Imported accounts remain connected. The reviewed aliases will no longer be available here for pending OAuth logins.",
   forgetYes: "Forget this receipt",
   forgetNo: "Keep receipt",
   refreshSelected: "Refresh selected session",
@@ -481,6 +488,8 @@ export type MigrationReviewLabels = {
   region: string;
   from: string;
   to: string;
+  /** One account: what it is called where it is, and what it will be called where it goes. */
+  transfer: (source: string, target: string) => string;
   copyApiKey: string;
   authorizeOAuth: string;
   note: string;
@@ -489,6 +498,7 @@ export const migrationReviewLabels: MigrationReviewLabels = {
   region: "Migration review",
   from: "From",
   to: "To",
+  transfer: (source, target) => `${source} to ${target}`,
   copyApiKey: "Copy API key. The imported account starts inactive.",
   authorizeOAuth:
     "Authorize a new OAuth connection in the destination. Existing tokens are never copied.",

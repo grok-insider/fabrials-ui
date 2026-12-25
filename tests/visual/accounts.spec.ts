@@ -29,13 +29,13 @@ async function open(page: Page, theme = "light") {
   await settle(page);
 }
 
-/** Everything a promise brings: the consumption, the three history states and the migration's sessions. One of each never answers. */
+/** Everything a promise brings: the consumption, the history and the sessions of a migration. One of each never answers. */
 async function settle(page: Page) {
   await expect(page.getByText("Loading consumption…")).toHaveCount(1);
   await expect(page.getByText("No consumption synchronized yet")).toBeVisible();
   await expect(page.getByText("No synchronized observations yet")).toBeVisible();
-  await expect(page.getByText("The relay did not answer. Try again in a minute.")).toHaveCount(2);
-  await expect(page.locator(".fb-log-button")).toHaveCount(2);
+  await expect(page.getByText("The relay did not answer. Try again in a minute.")).toHaveCount(3);
+  await expect(page.getByText("migration-ada-expired")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -105,27 +105,50 @@ test("routing is a checkbox, a number and a button that waits for a change", asy
   await expect(pending.getByRole("checkbox")).toBeDisabled();
 });
 
-test("a migration invites, copies, and only approves a review the person has read", async ({ page }) => {
+test("a migration goes by keyboard from the invitation to the approval, and the focus is where there is something new to read", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page);
-  const migration = block(page, "A migration");
-  const create = migration.getByRole("button", { name: "Create invitation" });
-  await create.click();
-  const secret = migration.getByLabel("Invitation secret");
+  const migration = block(page, "A migration").locator(".fb-stack").first();
+  const key = (name: string | RegExp) => migration.getByRole("button", { name });
+  const press = async (...keys: string[]) => {
+    for (const one of keys) await page.keyboard.press(one);
+  };
+  await key("Create invitation").focus();
+  await press("Enter");
+  // What there is to copy comes next, each value and then its key. The secret is a password until a person asks to see it.
+  await expect(migration.getByText("The invitation works until 10:00 AM.")).toBeVisible();
+  await press("Tab");
+  await expect(migration.getByLabel("Hosted origin", { exact: true })).toBeFocused();
+  await press("Tab", "Tab");
+  await expect(migration.getByLabel("Session ID", { exact: true })).toBeFocused();
+  await expect(migration.getByLabel("Session ID", { exact: true })).toHaveValue("invitation-ada-01");
+  await press("Tab", "Tab");
+  const secret = migration.getByLabel("Invitation secret", { exact: true });
+  await expect(secret).toBeFocused();
   await expect(secret).toHaveAttribute("type", "password");
-  await expect(secret).toHaveValue("secret-ada-0000-1111");
-  await expect(migration.getByRole("button", { name: "Copy invitation secret" })).toBeVisible();
-  await expect(migration.getByLabel("Session ID")).toHaveValue("invitation-ada-01");
-  // Hide it again: the secret is gone from the page.
-  await migration.getByRole("button", { name: "Hide invitation" }).click();
-  await expect(migration.getByLabel("Invitation secret")).toHaveCount(0);
-  // A session in review: the check comes first, then the key.
-  await migration.locator(".fb-log-button").first().click();
-  const approve = migration.getByRole("button", { name: "Approve review" });
+  await press("Tab", "Space");
+  await expect(secret).toHaveAttribute("type", "text");
+  await press("Tab", "Enter");
+  await expect(key("Copied")).toBeFocused();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("secret-ada-0000-1111");
+  await key("Hide invitation").focus();
+  await press("Enter");
+  await expect(secret).toHaveCount(0);
+  await expect(key("Create invitation")).toBeFocused();
+  // A session is opened at its title. The box comes before the key that it unlocks.
+  await key(/migration-ada-review$/).focus();
+  await press("Enter");
+  const title = migration.getByRole("heading", { name: "Review transfer" });
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  const approve = key("Approve review");
   await expect(approve).toBeDisabled();
-  const confirm = migration.getByRole("checkbox");
-  await confirm.focus();
-  await page.keyboard.press("Space");
-  await expect(approve).toBeEnabled();
+  await press("Tab", "Space", "Tab");
+  await expect(approve).toBeFocused();
+  await press("Enter");
+  await expect(migration.getByText("Approved. Confirm and execute the transfer in Spanreed.")).toBeVisible();
+  await expect(title).toBeFocused();
+  await expect(migration.getByRole("listitem").first()).toContainText("Approved");
 });
 
 test("a disclosure opens from the keyboard and the table under it is reachable", async ({ page }) => {
@@ -277,16 +300,9 @@ test("the right-to-left frame mirrors the rows and the labels", async ({ page })
   expect(fill!).toBeCloseTo(track!, 0);
 });
 
-test("forced colors: a row that is a button draws an edge, and a limit and a warning keep their marks", async ({ page }) => {
+test("forced colors: a limit and a warning keep their marks", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await open(page);
-  const row = page.locator(".fb-log-button").first();
-  await row.hover();
-  const edge = await row.evaluate((node) => {
-    const style = getComputedStyle(node);
-    return { width: style.outlineWidth, style: style.outlineStyle, offset: style.outlineOffset };
-  });
-  expect(edge).toEqual({ width: "2px", style: "solid", offset: "-2px" });
   const ink = await page.locator(".fb-notice").first().evaluate((node) => [getComputedStyle(node).color, getComputedStyle(node.querySelector("svg")!).color]);
   expect(ink[0]).toBe(ink[1]);
   const fill = await page.locator(".fui-meter-indicator").nth(1).evaluate((node) => getComputedStyle(node).backgroundColor);
