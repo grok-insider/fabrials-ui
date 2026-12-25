@@ -21,10 +21,6 @@ const animations = (page: Page) =>
     return {
       wave: name('.fui-agent-mark[data-variant="wave"]', "::before"),
       orbit: name('.fui-agent-mark[data-variant="orbit"]', "::before"),
-      scan: name('.fui-agent-mark[data-variant="scan"] rect'),
-      lines: name('.fui-agent-mark[data-variant="lines"]'),
-      type: name('.fui-agent-mark[data-variant="type"]'),
-      fill: name('.fui-agent-mark[data-variant="fill"]'),
       spinner: name(".fui-spinner", "::before"),
       refine: name(".fui-generation-refine"),
       sweep: name(".fui-progress-indicator[data-indeterminate]", "::before"),
@@ -41,10 +37,6 @@ test("without reduced motion each piece at work moves, a settled mark stays stil
   expect(running).toEqual({
     wave: "fui-agent-wave",
     orbit: "fui-agent-orbit",
-    scan: "fui-agent-hop",
-    lines: "fui-agent-lines",
-    type: "fui-agent-cells",
-    fill: "fui-agent-rows",
     spinner: "fui-spinner-turn",
     refine: "fui-refine-pass, fui-refine-band",
     sweep: "fui-progress-sweep",
@@ -52,10 +44,10 @@ test("without reduced motion each piece at work moves, a settled mark stays stil
     words: "fui-breathe",
     settled: "none",
   });
-  // The writing mark really steps: its cells light differently a moment later.
-  const lit = () => page.locator('.fui-agent-thinking .fui-agent-mark[data-variant="type"] rect').evaluateAll((cells) => cells.map((cell) => getComputedStyle(cell).opacity).join(","));
-  const before = await lit();
-  await expect.poll(lit, { timeout: 3000 }).not.toBe(before);
+  // The light really goes: a moment later it is somewhere else.
+  const light = () => page.locator('.fui-agent-mark[data-variant="wave"]').first().evaluate((node) => getComputedStyle(node, "::before").translate);
+  const before = await light();
+  await expect.poll(light, { timeout: 3000 }).not.toBe(before);
   await close();
 });
 

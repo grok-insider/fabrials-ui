@@ -238,11 +238,11 @@ test("the composer turns: tools at the right, send at the left, and beside it th
 test("marks that draw a direction are mirrored; a tick is not", async ({ page }) => {
   await open(page);
   const scale = (selector: string) => page.locator(selector).first().evaluate((node) => getComputedStyle(node).scale);
-  for (const variant of ["scan", "lines", "type"]) expect(await scale(`.fui-agent-mark[data-variant="${variant}"]`)).toBe("-1 1");
+  expect(await scale('.fui-agent-mark[data-variant="wave"]')).toBe("-1 1");
   expect(await scale('.fui-task[data-status="done"] > .fui-task-mark > svg')).toBe("none");
   // The same marks in a left-to-right page are as they were.
   await open(page, "light", "/iframe.html?id=tests-agents--pieces&viewMode=story");
-  for (const variant of ["scan", "lines", "type"]) expect(await scale(`.fui-agent-mark[data-variant="${variant}"]`)).toBe("none");
+  expect(await scale('.fui-agent-mark[data-variant="wave"]')).toBe("none");
 });
 
 test("a page is written from the right: its rows start at the right edge and their cells are drawn from there", async ({ page }) => {

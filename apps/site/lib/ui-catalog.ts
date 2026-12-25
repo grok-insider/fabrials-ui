@@ -1864,7 +1864,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["startedAt", "number | Date", "When the work began, so a reload does not start the time again. By default, when the line first appeared."],
       ["endedAt", "number | Date", "When the work ended, so a settled line shows the same time after a reload."],
       ["timer", "boolean", "The time the agent has been at it, at the end of the line (\"12s\"). It is never read out. Default true."],
-      ["variant", "wave | orbit | dither | scan | lines | type | raster | fill", "The mark, when it should differ from the activity's."],
+      ["variant", "wave | orbit", "The mark, when it should differ from the activity's: the light crosses the grid, or goes round it."],
       ["tone", "light | ink", "`light` (default) is for the line a person waits on; `ink` is a muted line, for work in the background."],
       ["shimmer", "boolean", "Deprecated in 0.14. The mark is what moves and the words are always still, so it does nothing."],
       ["AgentMark", "variant, tone, outcome", "The mark alone, decorative, for a dense row or a key; outcome (done or failed) settles it on a tick or a cross."],

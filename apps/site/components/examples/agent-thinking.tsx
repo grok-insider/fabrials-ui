@@ -87,9 +87,9 @@ export function Thread({
   examples: [
     {
       id: "activities",
-      title: "One mark per kind of work",
+      title: "The kind of work",
       description:
-        "`activity` picks the mark and, without a `label`, the words. Each moves its own way, so a person can tell the work apart at a glance: thinking stays in place, searching sweeps sideways, reading runs down the lines, writing fills in reading order, a tool runs round, rendering resolves from the top and an upload fills up.",
+        "`activity` picks the mark and, without a `label`, the words. There are two marks: the light crosses the grid while the agent thinks or writes, and goes round it while it uses a tool. The words say the rest.",
       code: `<AgentThinking activity="thinking" />
 <AgentThinking activity="searching" label="Searching the docs" />
 <AgentThinking activity="reading" label="Reading 14 files in src/billing" />
@@ -159,9 +159,9 @@ export function Thread({
       id: "mark",
       title: "The mark on its own",
       description:
-        "`AgentMark` is the indicator without words, for a dense row or a button: `variant` is the mark of a kind of work (`wave`, `scan`, `lines`, `type`, `orbit`, `raster`, `fill`, or the `dither`), and `outcome` settles it on a tick or a cross. It is decorative: put the state in the row's text or in a visually hidden label next to it.",
+        "`AgentMark` is the indicator without words, for a dense row or a button: `variant` is `wave` (the default) or `orbit`, and `outcome` settles it on a tick or a cross. It is decorative: put the state in the row's text or in a visually hidden label next to it.",
       code: `<span className="row">
-  <AgentMark variant="type" />
+  <AgentMark />
   Release notes
   <span className="sr-only">An agent is writing this</span>
 </span>
@@ -169,7 +169,7 @@ export function Thread({
       render: () => (
         <div style={{ display: "grid", gap: "var(--fui-space-2)", fontSize: "var(--fui-text-sm)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)" }}>
-            <AgentMark variant="type" />
+            <AgentMark />
             <span>Release notes</span>
             <span className="fui-sr-only">An agent is writing this</span>
           </div>

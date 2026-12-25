@@ -134,16 +134,15 @@ function Bench() {
           <Answer />
         </Frame>
       </Block>
-      <Block title="Each kind of work" description="The mark of each activity in its still frame, a mark of its own, a line without its time, the mark alone and settled, and a plan whose running step is a search.">
+      <Block title="Each kind of work" description="The mark of each activity in its still frame, a line without its time, the mark alone and settled, and a plan whose running step is a search.">
         <Frame width={480}>
           <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
             {(["thinking", "searching", "reading", "writing", "running", "rendering", "uploading"] as const).map((activity) => (
               <AgentThinking activity={activity} key={activity} startedAt={started} />
             ))}
-            <AgentThinking label="Rendering the chart" startedAt={started} variant="dither" />
             <AgentThinking activity="uploading" label="Uploading 3 files" timer={false} />
             <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--fui-space-3)" }}>
-              <AgentMark variant="orbit" /> <AgentMark tone="ink" variant="type" /> <AgentMark outcome="done" /> <AgentMark outcome="failed" />
+              <AgentMark variant="orbit" /> <AgentMark tone="ink" /> <AgentMark outcome="done" /> <AgentMark outcome="failed" />
             </span>
             <TaskList
               label="Research plan"

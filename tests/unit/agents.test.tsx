@@ -58,40 +58,30 @@ test("an agent that thinks is a polite status: its mark moves, its words are sti
 test("a mark is one element that the sheet draws: a light under a still grid of cells", () => {
   assert.equal(renderToStaticMarkup(<AgentMark />), '<span aria-hidden="true" class="fui-agent-mark" data-tone="light" data-variant="wave"></span>');
   for (const variant of ["wave", "orbit"]) {
-    const grid = declared(styles, variant === "wave" ? '.fui-agent-mark:is([data-variant="wave"], [data-variant="orbit"])' : '.fui-agent-mark[data-variant="orbit"]').mask;
+    const grid = declared(styles, variant === "wave" ? ".fui-agent-mark[data-variant]" : '.fui-agent-mark[data-variant="orbit"]').mask;
     assert.match(grid, /conic-gradient\(transparent 75%, var\(--foreground\) 0\) 0 0 \/ 40% 40% content-box/, variant);
     // The light moves under the grid by itself, and only in the properties the compositor moves without painting.
     const light = `.fui-agent-mark[data-variant="${variant}"]::before`;
     assert.equal(declared(styles, light, "(prefers-reduced-motion: no-preference)").animation, `fui-agent-${variant} var(--fui-duration-loop) linear infinite`);
-    assert.equal(declared(styles, light).animation, undefined);
+    assert.ok(movesOnlyWithMotion(`fui-agent-${variant}`));
     const frames = new RegExp(`@keyframes fui-agent-${variant} \\{(?:[^{}]*\\{[^{}]*\\})+`).exec(styles)![0];
     assert.deepEqual([...new Set(frames.match(/^\s+([\w-]+):/gm)!.map((property) => property.trim()))], [variant === "wave" ? "translate:" : "rotate:"]);
   }
   // Read from the right, it crosses from the other corner.
-  assert.equal(declared(styles, '.fui-agent-mark:is([data-variant="wave"], [data-variant="scan"], [data-variant="lines"], [data-variant="type"]):dir(rtl)').scale, "-1 1");
-});
-
-test("the older marks are sixteen square cells", () => {
-  const count = (variant: Parameters<typeof AgentMark>[0]["variant"]) => (renderToStaticMarkup(<AgentMark variant={variant} />).match(/<rect /g) ?? []).length;
-  for (const variant of ["dither", "scan", "lines", "type", "raster", "fill"] as const) assert.equal(count(variant), 16, variant);
-  // Every cell of a scan holds a still frame; a filling mark's cells carry their place in the order.
-  assert.equal((renderToStaticMarkup(<AgentMark variant="scan" />).match(/--fui-agent-still:1"/g) ?? []).length, 4);
-  assert.match(renderToStaticMarkup(<AgentMark variant="fill" />), /<rect data-band="1" height="2" style="--fui-agent-step:3"/);
-  assert.match(renderToStaticMarkup(<AgentMark variant="lines" />), /--fui-agent-step:5;--fui-agent-row:1/);
-  for (const animation of ["fui-agent-dither", "fui-agent-hop", "fui-agent-lines", "fui-agent-cells", "fui-agent-rows"]) assert.ok(movesOnlyWithMotion(animation), animation);
+  assert.equal(declared(styles, '.fui-agent-mark[data-variant="wave"]:dir(rtl)').scale, "-1 1");
 });
 
 test("each kind of work has its mark and its words, and a step that runs shows its kind", () => {
   assert.deepEqual(
     Object.fromEntries(Object.entries(agentActivities).map(([activity, kind]) => [activity, kind.variant])),
-    { thinking: "wave", searching: "scan", reading: "lines", writing: "type", running: "orbit", rendering: "raster", uploading: "fill" },
+    { thinking: "wave", searching: "orbit", reading: "orbit", writing: "wave", running: "orbit", rendering: "orbit", uploading: "orbit" },
   );
   const searching = renderToStaticMarkup(<AgentThinking activity="searching" />);
-  assert.match(searching, /data-variant="scan"/);
+  assert.match(searching, /data-variant="orbit"/);
   assert.match(searching, />Searching</);
-  assert.match(renderToStaticMarkup(<AgentThinking activity="reading" label="Reading 14 files" variant="orbit" />), /data-variant="orbit"[\s\S]*Reading 14 files/);
+  assert.match(renderToStaticMarkup(<AgentThinking activity="reading" label="Reading 14 files" variant="wave" />), /data-variant="wave"[\s\S]*Reading 14 files/);
   const running = (task: object) => renderToStaticMarkup(<TaskList label="Plan" tasks={[{ id: "a", title: "Copy", status: "running", ...task }]} />);
-  assert.match(running({ activity: "searching" }), /class="fui-agent-mark"[^>]*data-variant="scan"/);
+  assert.match(running({ activity: "writing" }), /class="fui-agent-mark"[^>]*data-variant="wave"/);
   assert.match(running({}), /data-variant="orbit"/);
 });
 
@@ -261,6 +251,6 @@ test("a gradient in this sheet draws a light or a mask, never a surface", () => 
   const shaded = styleRules(styles).filter((rule) => rule.declarations.some(([, value]) => value.includes("gradient(")));
   assert.ok(shaded.length > 0, "the marks are drawn with gradients");
   for (const selector of shaded.flatMap((rule) => rule.selectors)) assert.ok(drawings.some((drawing) => drawing.test(selector)), selector);
-  const forced = declared(styles, '.fui-agent-mark:is([data-variant="wave"], [data-variant="orbit"])', "(forced-colors: active)");
+  const forced = declared(styles, ".fui-agent-mark[data-variant]", "(forced-colors: active)");
   assert.deepEqual([forced.background, forced["--fui-light-1"], forced["forced-color-adjust"]], ["color-mix(in srgb, CanvasText 24%, transparent)", "CanvasText", "none"]);
 });

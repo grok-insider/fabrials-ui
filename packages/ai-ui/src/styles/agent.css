@@ -1,10 +1,4 @@
 /* AgentMark and ContextMeter. */
-/* How far a filling mark has gone: one cell, or one row, per step. Registered so it can be animated in steps. */
-@property --fui-agent-t {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
 @layer components {
   .fui-agent-mark {
     position: relative;
@@ -29,13 +23,13 @@
   }
   /* One light that walks a still grid of cells: across it (wave), or round it, with no cell in the middle (orbit). The grid is
      a mask and the light a picture that moves under it, so nothing is painted while it runs. Reduced motion holds it still. */
-  .fui-agent-mark:is([data-variant="wave"], [data-variant="orbit"]) {
+  .fui-agent-mark[data-variant] {
     padding: 0.1875rem;
     overflow: hidden;
     background: var(--fui-fill-press);
     mask: conic-gradient(transparent 75%, var(--foreground) 0) 0 0 / 40% 40% content-box;
   }
-  .fui-agent-mark:is([data-variant="wave"], [data-variant="orbit"])::before {
+  .fui-agent-mark[data-variant]::before {
     content: "";
     position: absolute;
     inset: -25%;
@@ -51,59 +45,6 @@
   .fui-agent-mark[data-variant="wave"]::before {
     background: linear-gradient(135deg, transparent 28%, var(--fui-light-3) 40%, var(--fui-light-1) 50%, var(--fui-light-2) 56%, transparent 66%);
   }
-  .fui-agent-mark rect {
-    fill: currentColor;
-    opacity: 0.22;
-  }
-  .fui-agent-mark[data-tone="light"] rect[data-band="1"] {
-    fill: var(--fui-light-1);
-  }
-  .fui-agent-mark[data-tone="light"] rect[data-band="2"] {
-    fill: var(--fui-light-2);
-  }
-  .fui-agent-mark[data-tone="light"] rect[data-band="3"] {
-    fill: var(--fui-light-3);
-  }
-  /* The still patterns: what reduced motion shows, and the frame every animation starts from. */
-  .fui-agent-mark[data-variant="dither"] rect[data-on] {
-    opacity: 1;
-  }
-  /* A scan's columns take turns and hold their head and trail. The other new marks read how far the work has gone from one
-     number, --fui-agent-t, that steps through the cycle a cell or a row at a time: writing keeps what it has filled, the
-     newest cell brightest; reading lights the line it is on up to its head, and the lines it has read go faint; raster dims
-     the rows behind its band; an upload fills from the bottom. */
-  .fui-agent-mark[data-variant="scan"] rect {
-    opacity: var(--fui-agent-still);
-  }
-  .fui-agent-mark[data-variant="type"] {
-    --fui-agent-t: 9;
-  }
-  .fui-agent-mark[data-variant="lines"] {
-    --fui-agent-t: 6;
-  }
-  .fui-agent-mark[data-variant="lines"] rect {
-    --fui-agent-passed: clamp(0, (var(--fui-agent-t) - var(--fui-agent-step) - 0.5) * 1000, 1);
-    --fui-agent-head: calc(var(--fui-agent-passed) - clamp(0, (var(--fui-agent-t) - var(--fui-agent-step) - 1.5) * 1000, 1));
-    --fui-agent-on-line: calc(
-      clamp(0, (var(--fui-agent-t) - var(--fui-agent-row) * 4 - 0.5) * 1000, 1) *
-        clamp(0, (var(--fui-agent-row) * 4 + 4.5 - var(--fui-agent-t)) * 1000, 1)
-    );
-    --fui-agent-read: clamp(0, (var(--fui-agent-t) - var(--fui-agent-row) * 4 - 4.5) * 1000, 1);
-    opacity: calc(
-      0.14 + var(--fui-agent-read) * 0.12 + var(--fui-agent-passed) * var(--fui-agent-on-line) * 0.5 + var(--fui-agent-head) * 0.36
-    );
-  }
-  .fui-agent-mark:is([data-variant="raster"], [data-variant="fill"]) {
-    --fui-agent-t: 2;
-  }
-  .fui-agent-mark:is([data-variant="type"], [data-variant="raster"], [data-variant="fill"]) rect {
-    --fui-agent-lit: clamp(0, (var(--fui-agent-t) - var(--fui-agent-step) - 0.5) * 1000, 1);
-    --fui-agent-behind: clamp(0, (var(--fui-agent-t) - var(--fui-agent-step) - 1.5) * 1000, 1);
-    opacity: calc(0.14 + var(--fui-agent-lit) * 0.86 - var(--fui-agent-behind) * 0.3);
-  }
-  .fui-agent-mark[data-variant="raster"] rect {
-    opacity: calc(0.14 + var(--fui-agent-lit) * 0.86 - var(--fui-agent-behind) * 0.46);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .fui-agent-mark[data-variant="orbit"]::before {
       animation: fui-agent-orbit var(--fui-duration-loop) linear infinite;
@@ -111,26 +52,9 @@
     .fui-agent-mark[data-variant="wave"]::before {
       animation: fui-agent-wave var(--fui-duration-loop) linear infinite;
     }
-    .fui-agent-mark[data-variant="dither"] rect {
-      animation: fui-agent-dither 2.4s linear infinite;
-      animation-delay: calc(var(--fui-agent-step) * 75ms - 2.4s);
-    }
-    .fui-agent-mark[data-variant="scan"] rect {
-      animation: fui-agent-hop 1s steps(1, end) infinite;
-      animation-delay: calc(var(--fui-agent-step) * 250ms - 1s);
-    }
-    .fui-agent-mark[data-variant="lines"] {
-      animation: fui-agent-lines 1.62s steps(18, jump-none) infinite;
-    }
-    .fui-agent-mark[data-variant="type"] {
-      animation: fui-agent-cells 2.1s steps(21, jump-none) infinite;
-    }
-    .fui-agent-mark:is([data-variant="raster"], [data-variant="fill"]) {
-      animation: fui-agent-rows 1.68s steps(7, jump-none) infinite;
-    }
   }
   @media (forced-colors: active) {
-    .fui-agent-mark:is([data-variant="wave"], [data-variant="orbit"]) {
+    .fui-agent-mark[data-variant] {
       --fui-light-1: CanvasText;
       --fui-light-2: CanvasText;
       --fui-light-3: CanvasText;
@@ -138,12 +62,8 @@
       background: color-mix(in srgb, CanvasText 24%, transparent);
       forced-color-adjust: none;
     }
-    .fui-agent-mark rect {
-      fill: CanvasText;
-    }
   }
-  /* What draws a direction turns with the page. */
-  .fui-agent-mark:is([data-variant="wave"], [data-variant="scan"], [data-variant="lines"], [data-variant="type"]):dir(rtl) {
+  .fui-agent-mark[data-variant="wave"]:dir(rtl) {
     scale: -1 1;
   }
   [data-fui-loading] > .fui-loading-content .fui-agent-mark:not([data-outcome], [data-skeleton="keep"], [data-skeleton="keep"] *) {
@@ -243,72 +163,18 @@
     background-color: var(--fui-skeleton) !important;
   }
   @media (prefers-reduced-motion: no-preference) {
-  @keyframes fui-agent-orbit {
-    to {
-      rotate: 1turn;
+    @keyframes fui-agent-orbit {
+      to {
+        rotate: 1turn;
+      }
     }
-  }
-  @keyframes fui-agent-wave {
-    from {
-      translate: -50% -50%;
+    @keyframes fui-agent-wave {
+      from {
+        translate: -50% -50%;
+      }
+      to {
+        translate: 50% 50%;
+      }
     }
-    to {
-      translate: 50% 50%;
-    }
-  }
-  @keyframes fui-agent-dither {
-    0%,
-    4% {
-      opacity: 0.14;
-    }
-    12%,
-    50% {
-      opacity: 1;
-    }
-    58%,
-    100% {
-      opacity: 0.14;
-    }
-  }
-  /* The head hops a whole cell at a time, leaving a trail of two. */
-  @keyframes fui-agent-hop {
-    0% {
-      opacity: 1;
-    }
-    25% {
-      opacity: 0.5;
-    }
-    50% {
-      opacity: 0.25;
-    }
-    75%,
-    100% {
-      opacity: 0.14;
-    }
-  }
-  @keyframes fui-agent-cells {
-    from {
-      --fui-agent-t: 0;
-    }
-    to {
-      --fui-agent-t: 20;
-    }
-  }
-  @keyframes fui-agent-rows {
-    from {
-      --fui-agent-t: 0;
-    }
-    to {
-      --fui-agent-t: 6;
-    }
-  }
-  @keyframes fui-agent-lines {
-    from {
-      --fui-agent-t: 0;
-    }
-    to {
-      --fui-agent-t: 17;
-    }
-  }
   }
 }

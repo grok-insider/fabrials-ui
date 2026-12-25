@@ -182,12 +182,12 @@ test("the keys over a finished picture are there for a pointer on it and for the
   await expect(keys).toHaveCSS("opacity", "1");
 });
 
-test("each kind of work has its own mark, a settled line keeps its status and its time, and a step shows its kind", async ({ page }) => {
+test("each kind of work has its mark, a settled line keeps its status and its time, and a step shows its kind", async ({ page }) => {
   await open(page);
   const kinds = block(page, "Each kind of work");
   const variants = await kinds.locator(".fui-agent-thinking .fui-agent-mark").evaluateAll((marks) => marks.map((mark) => mark.getAttribute("data-variant")));
-  expect(variants).toEqual(["wave", "scan", "lines", "type", "orbit", "raster", "fill", "dither", "fill"]);
-  await expect(page.getByRole("region", { name: "Research plan" }).locator('[aria-current="step"] .fui-agent-mark')).toHaveAttribute("data-variant", "scan");
+  expect(variants).toEqual(["wave", "orbit", "orbit", "wave", "orbit", "orbit", "orbit", "orbit"]);
+  await expect(page.getByRole("region", { name: "Research plan" }).locator('[aria-current="step"] .fui-agent-mark')).toHaveAttribute("data-variant", "orbit");
   const rows = block(page, "Every row in every state");
   const done = rows.locator('.fui-agent-thinking[data-status="done"]');
   await expect(done).toHaveAttribute("role", "status");

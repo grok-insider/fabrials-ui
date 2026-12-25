@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { agentThinkingExamples } from "../../apps/site/components/examples/agent-thinking";
 
 const description =
-  "The line that says an agent is working on a reply: a mark for the kind of work, words, and the time it has taken. The mark is what moves. When the work ends the line settles on a tick or a cross. A polite status: the words are read when they change, the time is not.";
+  "The line that says an agent is working on a reply: a mark, words, and the time it has taken. The mark is what moves. When the work ends the line settles on a tick or a cross. A polite status: the words are read when they change, the time is not.";
 
 const meta = {
   title: "Agents/Agent thinking",
@@ -15,7 +15,7 @@ const meta = {
   argTypes: {
     activity: { control: "select", options: ["thinking", "searching", "reading", "writing", "running", "rendering", "uploading"] },
     status: { control: "inline-radio", options: ["working", "done", "failed"] },
-    variant: { control: "select", options: [undefined, "wave", "orbit", "dither", "scan", "lines", "type", "raster", "fill"] },
+    variant: { control: "select", options: [undefined, "wave", "orbit"] },
     tone: { control: "inline-radio", options: ["light", "ink"] },
     startedAt: { control: false },
     endedAt: { control: false },
