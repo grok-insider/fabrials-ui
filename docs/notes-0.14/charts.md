@@ -141,7 +141,7 @@ With the four, every check passes on the four surfaces but one, which does not a
 ## After the merge
 
 - **Pictures.** New: `charts-*` (six) and `date-range-picker-*` in six sizes, in place of `date-range-picker-light` and `-dark`, which go. Every picture with a chart, a legend, a calendar, a date picker, a sheet or a carousel changes, and so do those of a drop overlay in the site's examples.
-- **Generated files** are stale until `bun run registry:build`: the catalogue, the demos and the examples changed.
+- **Generated files.** One is stale until `bun run registry:build`: `apps/site/lib/demo-code.generated.ts`.
 - **index** (the exports that leave at the end of the release). Read by no product and by nothing here outside their own module and its tests: `rampColors`, `COLOR_RAMP_LABELS`; `isSameDay`, `matchesDate`, `firstDayOfWeek` (`toISODate`, `parseISODate`, `DateMatcher` and `DateRange` stay); `columnName`, `cellAddress`, `parseAddress`, `asCell`, `cellText`, `cellKind` (the types stay); and from `@fabrials/ui/spreadsheet`, `parseXml`, `XmlNode`, `unzip`, `isDateFormat`, `formatNumber`, `serialToDate`, `detectDelimiter`, `csvNumber` and `parseCsv`. The catalogue lists `rampColors`, `COLOR_RAMP_LABELS`, `cellText`, `cellAddress` and `columnName`, and its lines go with them.
 - **`docs/notes-0.14/controls.md`**: in its list of the controls that a `Field` reaches, add `DatePicker` and `DateRangePicker`.
 - **`Carousel` in a subpath.** `labels.tsx` takes the type of its words from `carousel-logic.ts`, which does not import Embla, so the types of the root need nothing from it when the carousel leaves.
