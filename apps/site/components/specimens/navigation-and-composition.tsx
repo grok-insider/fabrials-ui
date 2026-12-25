@@ -8,7 +8,6 @@ import {
   ChevronsUpDown,
   Copy,
   GripVertical,
-  Pause,
   Play,
   Search,
   Square,
@@ -16,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  AnimatedImage,
   Avatar,
   AvatarFallback,
   AvatarGroup,
@@ -28,17 +28,22 @@ import {
   BreadcrumbSeparator,
   Button,
   ButtonGroup,
+  ClipButton,
+  Image,
   Kbd,
   KbdGroup,
   LivePill,
+  MediaGrid,
   ShimmerText,
   SignalMeter,
+  SpeedToggle,
   Spinner,
   StatusDot,
   Tabs,
   TabsList,
   TabsTrigger,
 } from "@fabrials/ui";
+import { HARBOUR, ORCHARD, PHOTO, QUARRY } from "@/components/examples/fixtures";
 
 export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> = {
   /* ----------------------------------------------------------- Navigation */
@@ -207,40 +212,11 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
     </AvatarGroup>
   ),
 
-  image: () => (
-    <div className="relative flex h-20 w-full max-w-[13.5rem] items-end justify-between overflow-hidden rounded-lg bg-card p-2">
-      <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-brand-soft/80 to-transparent" />
-      <span className="relative z-10 font-mono text-[9px] text-muted-foreground">horizon.avif</span>
-      <span className="relative z-10 rounded-xs bg-background/80 px-1.5 py-0.5 font-mono text-[9px] text-foreground">
-        16:9
-      </span>
-    </div>
-  ),
+  image: () => <Image alt="" caption="The harbour at dusk" className="w-36" ratio="16 / 9" src={HARBOUR} />,
 
-  "media-grid": () => (
-    <div className="grid h-20 w-full max-w-[13rem] grid-cols-2 grid-rows-2 gap-1">
-      <span className="rounded-sm bg-card" />
-      <span className="rounded-sm bg-brand-soft/70" />
-      <span className="rounded-sm bg-muted" />
-      <span className="flex items-center justify-center rounded-sm bg-foreground/85 font-mono text-[11px] font-semibold text-background">
-        +3
-      </span>
-    </div>
-  ),
+  "media-grid": () => <MediaGrid className="w-44" items={[HARBOUR, ORCHARD, QUARRY, PHOTO, HARBOUR, ORCHARD, QUARRY].map((src) => ({ alt: "", src }))} />,
 
-  "animated-image": () => (
-    <div className="relative flex h-20 w-full max-w-[13.5rem] items-center justify-center overflow-hidden rounded-lg bg-card">
-      <div className="flex items-center gap-1">
-        {[10, 18, 14, 22, 12].map((h, i) => (
-          <span key={i} style={{ height: `${h}px` }} className="w-1.5 rounded-xs bg-muted-foreground/45" />
-        ))}
-      </div>
-      <span className="absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 rounded-sm bg-foreground px-1.5 py-0.5 font-mono text-[9px] text-background">
-        <Pause size={8} />
-        GIF
-      </span>
-    </div>
-  ),
+  "animated-image": () => <AnimatedImage alt="" className="w-40" height={90} src={ORCHARD} type="image" width={160} />,
 
   direction: () => (
     <div className="grid w-full max-w-[13.5rem] gap-1.5 text-[11px]">
@@ -368,47 +344,29 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
   ),
 
   "video-player": () => (
-    <div className="grid w-full max-w-[13.5rem] overflow-hidden rounded-lg bg-foreground/90 text-background">
-      <div className="relative flex h-12 items-center justify-center">
-        <span className="inline-flex size-7 items-center justify-center rounded-full bg-background/90 text-foreground">
-          <Play size={12} />
-        </span>
-        <span className="absolute right-1.5 top-1.5 rounded-xs bg-background/20 px-1 font-mono text-[8px]">CC</span>
-      </div>
-      <div className="flex items-center gap-2 bg-foreground px-2 py-1">
-        <div className="h-1 flex-1 overflow-hidden rounded-full bg-background/25">
-          <div className="h-full w-2/5 bg-brand" />
-        </div>
-        <span className="font-mono text-[9px] tabular-nums opacity-80">01:08</span>
-      </div>
+    <div className="relative w-40">
+      <Image alt="" ratio="16 / 9" src={HARBOUR} />
+      <span className="absolute inset-0 m-auto grid size-9 place-items-center rounded-full bg-(--fui-media-scrim-strong) text-(--fui-media-ink)">
+        <Play fill="currentColor" size={16} strokeWidth={0} />
+      </span>
     </div>
   ),
 
   "audio-player": () => (
-    <div className="flex w-full max-w-[14rem] items-center gap-2 rounded-lg bg-card px-2.5 py-2">
-      <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <Play size={10} />
+    <div className="flex w-full max-w-[13.5rem] items-center gap-2.5 text-xs text-foreground">
+      <Play className="shrink-0" fill="currentColor" size={16} strokeWidth={0} />
+      <span className="relative h-[3px] flex-1 rounded-full bg-foreground/25">
+        <span className="absolute inset-y-0 start-0 w-2/5 rounded-full bg-foreground" />
+        <span className="absolute start-2/5 top-1/2 size-3 -translate-1/2 rounded-full bg-foreground" />
       </span>
-      <div className="flex flex-1 items-center gap-0.5">
-        {[6, 12, 9, 15, 11, 14, 8, 12, 7, 10, 6].map((h, i) => (
-          <span
-            key={i}
-            style={{ height: `${h}px` }}
-            className={`w-1 rounded-full ${i < 5 ? "bg-brand" : "bg-muted-foreground/35"}`}
-          />
-        ))}
-      </div>
-      <span className="shrink-0 font-mono text-[9px] tabular-nums text-muted-foreground">01:14 / 03:20</span>
+      <span className="shrink-0 tabular-nums text-muted-foreground">0:13 / 0:32</span>
     </div>
   ),
 
   "clip-button": () => (
-    <div className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground">
-      <span className="inline-flex size-5 items-center justify-center rounded-full bg-brand text-brand-foreground">
-        <Play size={9} />
-      </span>
-      <span>Play clip</span>
-      <span className="font-mono text-[10px] text-muted-foreground">1.5×</span>
+    <div className="flex items-center gap-2">
+      <ClipButton clip="harbour" size="sm" />
+      <SpeedToggle player={{ setSpeed: () => {}, speed: "slow", speeds: ["normal", "slow"] }} size="sm" />
     </div>
   ),
 
@@ -428,17 +386,12 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
   "live-pill": () => <LivePill label="Listening" level={0.7} state="listening" text="Move the review" />,
 
   speech: () => (
-    <div className="flex w-full max-w-[14rem] items-center justify-between gap-2 rounded-lg bg-card px-2.5 py-2">
-      <span className="flex items-center gap-1.5 text-[11px] font-medium text-foreground">
-        <Volume2 size={13} className="text-brand-ink" />
-        <span>Voice</span>
-      </span>
-      <div className="flex items-center gap-0.5">
-        {[6, 12, 16, 10, 14, 8].map((h, i) => (
-          <span key={i} style={{ height: `${h}px` }} className="w-1 rounded-full bg-brand/80" />
-        ))}
-      </div>
-      <span className="font-mono text-[9px] text-muted-foreground">2 / 5</span>
+    <div className="grid w-full max-w-[13.5rem] justify-items-start gap-2 text-xs text-foreground">
+      <p className="m-0">The harbour opens at six. Bring a warm coat.</p>
+      <Button size="xs" variant="outline">
+        <Volume2 aria-hidden />
+        Read aloud
+      </Button>
     </div>
   ),
 };

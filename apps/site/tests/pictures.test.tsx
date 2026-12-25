@@ -34,7 +34,7 @@ test("a tile whose picture failed before hydration is reported once, and leaves 
 });
 
 test("a picture that failed before hydration says what it was", () => {
-  const tree = <Image {...HARBOUR} />;
+  const tree = <Image alt={HARBOUR.alt} src={HARBOUR.src} />;
   render(tree, { container: served(tree, HARBOUR.src), hydrate: true });
   expect(screen.getByRole("img", { name: HARBOUR.alt }).tagName).toBe("SPAN");
 });

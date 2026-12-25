@@ -277,7 +277,7 @@ export const zoomPanExamples: ExampleSet = {
       id: "diagram",
       title: "A drawing, read closer",
       description:
-        '`ZoomPan` holds anything: a diagram, a canvas, a wide table. In a page that scrolls it stays a plain box (`interactive={false}`) and becomes interactive in the full-screen view; `wheel="zoom"` gives it the wheel for a view that owns the screen.',
+        '`ZoomPan` holds anything: a diagram, a canvas, a wide table. It opens with all of it in view and lets the wheel scroll the page; with Ctrl or ⌘, or two fingers, the wheel zooms. In a view that has the screen to itself, `wheel="zoom"` gives it the wheel.',
       code: `<div style={{ blockSize: "18rem", overflow: "hidden" }}>
   <ZoomPan label="Sessions per day">
     <Plan />
@@ -302,10 +302,10 @@ export const zoomPanExamples: ExampleSet = {
     },
     {
       id: "still",
-      title: "A box that does not take the page's gestures",
+      title: "A still one, inside a page",
       description:
-        "`interactive={false}` draws the content as it is: no key, no wheel, no touch and no controls. Use it for a drawing inside a page that scrolls, and make it interactive in the full-screen view of a frame.",
-      code: `<ZoomPan interactive={false} controls={false} label="Sessions per day">
+        "`interactive={false}` shows the content fitted to its frame and takes nothing from the page: no key, no wheel, no touch, no controls. Use it for a drawing in a page that scrolls, and the interactive one in its full-screen view.",
+      code: `<ZoomPan interactive={false}>
   <Plan />
 </ZoomPan>`,
       render: () => (
@@ -318,7 +318,7 @@ export const zoomPanExamples: ExampleSet = {
             overflow: "hidden",
           }}
         >
-          <ZoomPan controls={false} interactive={false} label="Sessions per day, still">
+          <ZoomPan interactive={false}>
             <Plan />
           </ZoomPan>
         </div>

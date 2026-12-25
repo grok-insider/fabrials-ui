@@ -334,12 +334,8 @@ function tile(hue: string): string {
 }
 
 const HARBOUR: MediaGridItem[] = [
-  { src: tile("#2459b3"), alt: "The harbour at dawn" },
-  {
-    src: tile("#2f6f63"),
-    alt: "A moored boat",
-    caption: "Moored at the north quay",
-  },
+  { src: tile("#2459b3"), alt: "The harbour at dawn", credit: "Ada Rivera", sourceUrl: "https://example.com/harbour" },
+  { src: tile("#2f6f63"), alt: "A moored boat", caption: "Moored at the north quay", credit: "Ada Rivera", sourceUrl: "https://example.com/harbour" },
   { src: tile("#7a6a3a"), alt: "Rope on the pier" },
   { src: tile("#5a4a72"), alt: "The lighthouse", caption: "Lighthouse, 06:10" },
   { src: tile("#3d4a5c"), alt: "Gulls over the water" },
@@ -394,30 +390,16 @@ export const imageViewerExamples: ExampleSet = {
     },
     {
       id: "gallery",
-      title: "A gallery, its captions and its credits",
+      title: "A gallery that opens it",
       description:
-        '`ImageViewerGroup` makes the pictures of one message page into each other, and each `ZoomableImage` takes the credit and the download name the viewer shows. A tap of a finger on a fitted picture drags it down to close; with `zoomOn="double"` one tap shows and hides the bars, as a phone gallery does.',
-      code: `<ImageViewerProvider compact dragToClose>
-  <ImageViewerGroup name="market">
-    {photos.map((photo) => (
-      <ZoomableImage
-        key={photo.src}
-        src={photo.src}
-        full={photo.full}
-        alt={photo.alt}
-        credit="Ada Rivera"
-        sourceUrl="https://example.com/market"
-        downloadName={\`harbour-\${photo.id}.png\`}
-      />
-    ))}
-  </ImageViewerGroup>
+        '`MediaGrid openWith="viewer"` opens the viewer on the picture pressed, with the others around it. Under each stand its `caption`, its `credit` and a link to where it comes from. With `zoomOn="double"` one tap of a finger puts the bars away, as in the gallery of a phone.',
+      code: `<ImageViewerProvider label="Harbour" zoomOn="double">
+  <MediaGrid items={photos} layout="gallery" openWith="viewer" />
 </ImageViewerProvider>`,
       render: () => (
-        <ImageViewerProvider compact dragToClose label="Harbour">
+        <ImageViewerProvider label="Harbour" zoomOn="double">
           <div style={{ inlineSize: "min(100%, 34rem)" }}>
-            <ImageViewerGroup name="market">
-              <MediaGrid items={HARBOUR.slice(0, 5)} layout="gallery" openWith="viewer" />
-            </ImageViewerGroup>
+            <MediaGrid items={HARBOUR.slice(0, 5)} layout="gallery" openWith="viewer" />
           </div>
         </ImageViewerProvider>
       ),
@@ -432,7 +414,7 @@ export const mediaGridExamples: ExampleSet = {
       id: "gallery",
       title: "Up to eight, with a lead tile",
       description:
-        '`layout="gallery"` draws up to eight tiles: one, two or three in a row; four as two by two; five around a large lead one; six as three by two; seven and eight in four columns. Under 30rem of its own width it uses two columns.',
+        '`layout="gallery"` draws up to eight tiles and leaves no hole: one, two or three in a row, four as two by two, five beside a large first one, six as three by two, seven and eight in four columns. Under 30rem of its own width it has two columns.',
       code: `<MediaGrid items={photos} layout="gallery" caption="Photos of the harbour" />`,
       render: () => (
         <div style={{ inlineSize: "min(100%, 34rem)" }}>
@@ -445,7 +427,7 @@ export const mediaGridExamples: ExampleSet = {
       id: "captions",
       title: "Captions, a footer and broken tiles",
       description:
-        "A tile's `caption` sits over its foot, on a scrim, under the pointer and on keyboard focus and always on a touch screen; `footer` is the figcaption under the grid. `hideBroken` takes a picture that failed out of the grid, the count and the viewer's set instead of leaving a hole, and `empty` is what is left when every tile failed.",
+        "The `caption` of a tile stands over its foot where there is room for it: under the pointer, with the focus, and always on a touch screen. `footer` is a line under the grid. With `hideBroken` a picture that fails leaves the grid and the viewer's set instead of a hole, and `empty` is what stands there when all of them did.",
       code: `<ImageViewerProvider compact label="Harbour">
   <MediaGrid
     items={photos}

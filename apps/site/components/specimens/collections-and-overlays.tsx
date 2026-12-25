@@ -8,9 +8,7 @@ import {
   ChevronRight,
   FileCode2,
   Image as ImageIcon,
-  Minus,
   MousePointer2,
-  Plus,
   Search,
   X,
 } from "lucide-react";
@@ -27,6 +25,7 @@ import {
   CardDescription,
   CardTitle,
   FileThumb,
+  Image,
   Kbd,
   Loading,
   Progress,
@@ -38,7 +37,9 @@ import {
   Tabs,
   TabsList,
   TabsTrigger,
+  ZoomPan,
 } from "@fabrials/ui";
+import { HARBOUR, ORCHARD, QUARRY } from "@/components/examples/fixtures";
 
 export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = {
   /* ---------------------------------------------------------- Collections */
@@ -471,27 +472,25 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   ),
 
   "image-viewer": () => (
-    <div className="grid w-full max-w-[13.5rem] gap-1.5 rounded-lg bg-foreground/90 p-2 text-background">
-      <div className="relative flex h-11 items-center justify-center rounded-sm bg-background/10">
-        <ImageIcon size={16} className="opacity-80" />
-        <span className="absolute right-1.5 top-1 rounded-xs bg-background/20 px-1 font-mono text-[8px]">1.5×</span>
-      </div>
+    <div className="dark grid w-40 gap-2 rounded-md bg-background p-2 text-foreground">
+      <Image alt="" ratio="16 / 9" src={HARBOUR} />
       <div className="flex justify-center gap-1">
-        <span className="h-2.5 w-4 rounded-xs bg-background/25" />
-        <span className="h-2.5 w-4 rounded-xs bg-brand ring-1 ring-background" />
-        <span className="h-2.5 w-4 rounded-xs bg-background/25" />
+        {[QUARRY, HARBOUR, ORCHARD].map((src) => (
+          <span key={src} className={src === HARBOUR ? "w-5 border-b-2 border-current pb-0.5" : "w-5"}>
+            <Image alt="" ratio={1} src={src} />
+          </span>
+        ))}
       </div>
     </div>
   ),
 
   "zoom-pan": () => (
-    <div className="relative flex h-20 w-full max-w-[13.5rem] items-center justify-center overflow-hidden rounded-lg bg-card">
-      <div className="size-10 rounded-md border border-dashed border-brand-ink/60 bg-brand-soft/60" />
-      <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded-md border border-border bg-popover px-1.5 py-0.5 font-mono text-[9px] text-foreground shadow-xs">
-        <Minus size={9} />
-        <span>125%</span>
-        <Plus size={9} />
-      </div>
-    </div>
+    <ZoomPan className="w-44" label="Sessions per day">
+      <svg className="block w-full" viewBox="0 0 176 48">
+        {[18, 30, 22, 44, 34, 14, 38].map((height, index) => (
+          <rect fill="var(--brand)" height={height} key={index} width="16" x={index * 25 + 5} y={48 - height} />
+        ))}
+      </svg>
+    </ZoomPan>
   ),
 };

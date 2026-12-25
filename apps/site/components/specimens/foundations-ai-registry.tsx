@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
+  Download,
   FileText,
   Image as ImageIcon,
   KeyRound,
@@ -104,35 +105,34 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
   ),
 
   export: () => (
-    <div className="grid w-full max-w-[13.5rem] gap-1.5">
-      <div className="h-8 rounded-md bg-card" />
-      <div className="flex items-center justify-center gap-1 font-mono text-[10px]">
-        <span className="rounded-sm bg-primary px-2 py-0.5 text-primary-foreground">PNG</span>
-        <span className="rounded-sm bg-card px-2 py-0.5 text-foreground">SVG</span>
-        <span className="rounded-sm bg-card px-2 py-0.5 text-muted-foreground">Copy</span>
+    <div className="grid w-full max-w-[12rem] gap-2">
+      <svg className="block w-full" viewBox="0 0 192 36">
+        {[14, 26, 20, 36, 28, 10, 32, 22].map((height, index) => (
+          <rect fill="var(--brand)" height={height} key={index} width="16" x={index * 24 + 4} y={36 - height} />
+        ))}
+      </svg>
+      <div className="flex gap-1">
+        <Button size="xs" variant="outline">
+          <Download aria-hidden />
+          SVG
+        </Button>
+        <Button size="xs" variant="outline">
+          <Copy aria-hidden />
+          Copy as PNG
+        </Button>
       </div>
     </div>
   ),
 
   "resolved-tokens": () => (
-    <div className="grid w-full max-w-[13.5rem] grid-cols-2 gap-1.5 font-mono text-[9px]">
-      <div className="flex items-center gap-1.5 rounded-sm bg-card px-1.5 py-1">
-        <span className="size-3 rounded-xs bg-brand" />
-        <span className="text-foreground">--brand</span>
-      </div>
-      <div className="flex items-center gap-1.5 rounded-sm bg-card px-1.5 py-1">
-        <span className="size-3 rounded-xs bg-success-ink" />
-        <span className="text-foreground">--ok</span>
-      </div>
-      <div className="flex items-center gap-1.5 rounded-sm bg-card px-1.5 py-1">
-        <span className="size-3 rounded-xs bg-foreground" />
-        <span className="text-foreground">--ink</span>
-      </div>
-      <div className="flex items-center gap-1.5 rounded-sm bg-card px-1.5 py-1">
-        <span className="size-3 rounded-xs bg-muted-foreground" />
-        <span className="text-foreground">--muted</span>
-      </div>
-    </div>
+    <ul className="m-0 grid list-none gap-1.5 p-0 font-mono text-xs text-foreground">
+      {["--chart-1", "--chart-2", "--chart-3"].map((name) => (
+        <li className="flex items-center gap-2" key={name}>
+          <span className="size-3 rounded-xs" style={{ background: `var(${name})` }} />
+          {name}
+        </li>
+      ))}
+    </ul>
   ),
 
   "foreign-text": () => (
