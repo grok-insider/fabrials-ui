@@ -12,6 +12,7 @@ The Fabrials design system and ui.fabrials.com. Independent git repository; `mas
 ## Layout
 
 - `packages/ui`, `packages/ai-ui`: the packages. Change them here and build with `bun run build`. Products take them from npm or from a verified copy made by `bun run vendor <product> --write`; never edit a product's `vendor/` copy.
+- `crates/fabrials-theme`: the look for native Rust apps, which pin it by revision. `node scripts/theme-rs.mjs` writes its `src/tokens.rs` from `packages/ui/src/tokens.css`; a unit test fails while it is stale.
 - `apps/site`: ui.fabrials.com (Next.js, Tailwind 4, fumadocs) and the registry. Its own rules are in `apps/site/AGENTS.md`.
 - `stories`, `tests/unit`, `tests/visual`: Storybook, unit tests, and the Playwright suite that photographs the `Tests/*` stories and drives components by keyboard.
 - `skills/fabrials-design-system`: the agent skill (`SKILL.md` and `references/`). Agents' skill folders link to it by that name, so keep the folder where it is.

@@ -11,6 +11,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { catalog, guides } from "../lib/catalog";
 import { uiCatalog } from "../lib/ui-catalog";
+import { readTokens } from "../../../scripts/tokens.mjs";
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
@@ -68,24 +69,12 @@ const SHADCN_TOKENS = [
   "chart-5", "sidebar", "sidebar-foreground", "sidebar-primary", "sidebar-primary-foreground", "sidebar-accent",
   "sidebar-accent-foreground", "sidebar-border", "sidebar-ring",
 ];
-const tokens = (await readFile("../../packages/ui/src/tokens.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
-const declared: Record<string, string> = {};
-for (const [, body] of tokens.matchAll(/^:root,[^{]*\{([\s\S]*?)^\}/gm))
-  for (const [, name, value] of body!.matchAll(/--([\w-]+):\s*([^;]+);/g)) declared[name!] ??= value!.replace(/\s+/g, " ").trim();
-/** A token in one theme. The sheet writes a colour once, `light-dark(light, dark)`; shadcn wants it in two lists. */
-function inTheme(value: string, theme: "light" | "dark"): string {
-  if (!value.startsWith("light-dark(")) return value;
-  const pair = value.slice("light-dark(".length, -1);
-  let depth = 0;
-  const comma = [...pair].findIndex((character) => {
-    if (character === "(") depth += 1;
-    if (character === ")") depth -= 1;
-    return character === "," && depth === 0;
-  });
-  return (theme === "light" ? pair.slice(0, comma) : pair.slice(comma + 1)).trim();
-}
-const palette = (theme: "light" | "dark") =>
-  Object.fromEntries(SHADCN_TOKENS.filter((name) => declared[name]).map((name) => [name, inTheme(declared[name]!, theme)]));
+const tokensCss = await readFile("../../packages/ui/src/tokens.css", "utf8");
+/** shadcn's names in one theme, in its order. */
+const palette = (theme: "light" | "dark") => {
+  const tokens = readTokens(tokensCss, theme);
+  return Object.fromEntries(SHADCN_TOKENS.filter((name) => tokens[name]).map((name) => [name, tokens[name]!]));
+};
 items.push({
   $schema: "https://ui.shadcn.com/schema/registry-item.json",
   name: "init",
@@ -108,7 +97,7 @@ items.push({
       "font-mono": "var(--fui-font-mono)",
       "font-display": "var(--fui-font-display)",
     },
-    light: { ...palette("light"), radius: declared.radius! },
+    light: { ...palette("light"), radius: readTokens(tokensCss, "light").radius! },
     dark: palette("dark"),
   },
   docs: "Fabrials UI is set up. Add components by name, for example: npx shadcn@latest add @fabrials/button @fabrials/mcp-dashboard",

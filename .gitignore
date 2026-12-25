@@ -15,3 +15,4 @@ packages/ui/verify.mjs
 packages/ui/integrity.mjs
 
 crates/*/target/
+crates/*/Cargo.lock
