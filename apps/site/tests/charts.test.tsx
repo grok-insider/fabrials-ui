@@ -29,3 +29,13 @@ it("with a width and no canvas the scale and the names are drawn, and the canvas
   expect(words(container)).toEqual(expect.arrayContaining(["0", "10", "Mon", "Tue"]));
   expect(canvas).toHaveBeenCalledTimes(1);
 });
+
+// The browser suite runs the production React, which says nothing of two children with one key.
+it("two rows of one name are two names under the plot", () => {
+  const said = vi.spyOn(console, "error");
+  vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(600);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  const { container } = render(<SeriesChart caption="Requests per day" data={[...days, ...days]} series={[{ key: "requests" }]} xKey="day" />);
+  expect(words(container).filter((word) => word === "Mon")).toHaveLength(2);
+  expect(said).not.toHaveBeenCalled();
+});

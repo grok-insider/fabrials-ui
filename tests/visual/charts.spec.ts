@@ -177,10 +177,6 @@ test("with the reader's text at twice its size, on a phone, the words keep off t
 });
 
 test("two rows of one name are two points, each with its whole name", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
   await open(page, { story: "tests-catalogue--charts" });
   const frame = plot(page, "Synthetic requests and errors over two weeks");
   await frame.focus();
@@ -189,5 +185,4 @@ test("two rows of one name are two points, each with its whole name", async ({ p
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect(frame.locator(".fui-chart-tip-title")).toHaveText("Mon 8 Jun");
-  expect(errors.filter((text) => /same key|unique "key"/i.test(text))).toEqual([]);
 });
