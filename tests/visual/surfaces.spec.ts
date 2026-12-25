@@ -196,6 +196,14 @@ test("a loading button says its loading label, which is its name, and cannot be 
   const [still, busy] = await page.getByRole("button", { name: "Listen again" }).all();
   await expect(busy!).toHaveAttribute("aria-busy", "true");
   expect((await busy!.boundingBox())!.width).toBeCloseTo((await still!.boundingBox())!.width, 1);
+  // Words with no icon lend it theirs: the mark stands in the middle, the button does not grow and keeps its name.
+  const [save, held] = await page.getByRole("button", { name: "Save", exact: true }).all();
+  await expect(held!).toHaveAttribute("aria-busy", "true");
+  await expect(held!).toHaveCSS("-webkit-text-fill-color", "rgba(0, 0, 0, 0)");
+  const [plain, around, mark] = await Promise.all([save!, held!, held!.locator(".fui-button-spinner")].map(async (part) => (await part.boundingBox())!));
+  expect(around!.width).toBeCloseTo(plain!.width, 1);
+  expect(mark!.x + mark!.width / 2).toBeCloseTo(around!.x + around!.width / 2, 0);
+  expect(mark!.y + mark!.height / 2).toBeCloseTo(around!.y + around!.height / 2, 0);
 });
 
 // ------------------------------------------------------------ overlay tokens

@@ -505,6 +505,23 @@
     :is(.fui-sidebar-group-action, .fui-sidebar-menu-action, .fui-sidebar-menu-sub, .fui-sidebar-search, .fui-sidebar-input, .fui-sidebar-menu-item > .fui-sidebar-menu-badge) {
     display: none;
   }
+  /* The rows under it are not there, so the row that holds the current one says where the person is. */
+  .fui-sidebar[data-collapsible="icon"] .fui-sidebar-menu-item:has(> .fui-sidebar-menu-sub [data-active]) > .fui-sidebar-menu-button {
+    background: var(--fui-sidebar-active);
+  }
+  .fui-sidebar[data-collapsible="icon"] .fui-sidebar-menu-item:has(> .fui-sidebar-menu-sub [data-active]) > .fui-sidebar-menu-button svg:first-child {
+    color: var(--fui-sidebar-active-icon, var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground)));
+  }
+  @media (forced-colors: active) {
+    .fui-sidebar[data-collapsible="icon"] .fui-sidebar-menu-item:has(> .fui-sidebar-menu-sub [data-active]) > .fui-sidebar-menu-button::before {
+      content: "";
+      position: absolute;
+      inset-block: var(--fui-space-1-5);
+      inset-inline-start: 0;
+      width: var(--fui-bar);
+      background: Highlight;
+    }
+  }
 
   /* ---- the account at the foot ---- */
   .fui-sidebar-account-text,

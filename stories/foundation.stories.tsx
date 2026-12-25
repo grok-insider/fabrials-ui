@@ -99,7 +99,9 @@ function ControlsDemo() {
           <Button disabled>Unavailable</Button>
           <Button variant="link">Read documentation</Button>
           <Button variant="accent">Connect</Button>
-          <Button loading>Saving…</Button>
+          <Button loading loadingLabel="Saving">
+            Save
+          </Button>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger

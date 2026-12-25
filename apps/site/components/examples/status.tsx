@@ -613,8 +613,8 @@ export const spinnerExamples: ExampleSet = {
       id: "button",
       title: "In a button",
       description: "For an action in progress, use the button's own `loading` instead: it keeps the button's size and blocks repeated presses.",
-      code: `<Button loading>Saving</Button>`,
-      render: () => <Button loading>Saving</Button>,
+      code: `<Button loading>Save</Button>`,
+      render: () => <Button loading>Save</Button>,
     },
   ],
 };

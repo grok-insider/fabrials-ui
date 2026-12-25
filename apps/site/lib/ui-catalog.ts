@@ -190,7 +190,7 @@ export const uiCatalog: UiCatalogItem[] = [
     [
       ["variant", "default | accent | outline | secondary | ghost | destructive | link", "Visual weight of the action. default is ink, the primary; accent (Stormlight) only when one action must stand out."],
       ["size", "sm | default | lg", "32, 40 or 44 px, as tall as a field or a toggle group of the same size; on touch all three are 44. md is default and touch is lg. xs, 28 px, is for a key inside another control, and icon, icon-sm, icon-lg and icon-xs are the same heights as squares."],
-      ["loading", "boolean", "Keeps the label, puts a spinner where the icon is and blocks repeated activation, while the button stays in the tab order. Default false."],
+      ["loading", "boolean", "Puts a spinner where the icon is, or over the words when there is none, and blocks repeated activation. The button keeps its width, its name and its place in the tab order. Default false."],
       ["loadingLabel", "ReactNode", "What the button says while `loading` (\"Saving\"), in place of its children."],
       ["disabled", "boolean", "For an action that cannot happen yet: say why beside it. A solid button steps back to the neutral fill, so it is not the loudest thing on the page."],
       ["type", "button | submit | reset", "submit inside a form. Default button."],
@@ -1136,7 +1136,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["ComboboxClear", "component", "The key that empties the field, for a field you compose yourself. Name it."],
       ["useComboboxAnchor()", "() => ref", "A ref for the element the list opens under, to give to ComboboxContent anchor as well."],
     ],
-    "Typing filters; ArrowDown opens the list and the arrows move the highlight while focus stays in the input; Enter chooses and closes, or with multiple and no query ticks the row and keeps the list open; Escape closes the list and keeps the value, and again with the list closed empties the field. In a multiple combobox ArrowLeft walks the chips (ArrowRight in right to left) and Backspace removes one. While the list is open Base UI hides everything but the input and the list from assistive technology, a label element included: an input with a placeholder, an aria-label or an aria-labelledby passes an automated check either way. The list is a portal in the body, so it reads right to left when the direction is on the root element. The dotted parts (Combobox.Input, Combobox.Popup and the rest) are deprecated and leave in 0.15.",
+    "Typing filters; ArrowDown opens the list and the arrows move the highlight while focus stays in the input; Enter chooses and closes, or with multiple and no query ticks the row and keeps the list open; Escape closes the list and keeps the value; with the list closed the key goes on to what is around the field, a dialog for one. In a multiple combobox ArrowLeft walks the chips (ArrowRight in right to left) and Backspace removes one. While the list is open Base UI hides everything but the input and the list from assistive technology, a label element included: an input with a placeholder, an aria-label or an aria-labelledby passes an automated check either way. The list is a portal in the body, so it reads right to left when the direction is on the root element. The dotted parts (Combobox.Input, Combobox.Popup and the rest) are deprecated and leave in 0.15.",
   ),
   ui(
     "collapsible",
@@ -2508,7 +2508,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["NativeRadio.label", "ReactNode", "A whole-row label, a 44 px target."],
       ["NativeRadio.description", "ReactNode", "A line under the label, read after the name."],
     ],
-    "The arrow keys move within a name group natively. A Base UI RadioGroup is spans that a disabled fieldset does not disable; use these when the form must submit natively.",
+    "The arrow keys move within a name group natively. Use these when the form must work before React does, and RadioGroup everywhere else.",
   ),
   ui(
     "field-set",
@@ -2517,7 +2517,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "Grouped form fields on a real fieldset: a titled subsection with a hairline above, and fields laid out with one gap.",
     ["FieldSet", "FieldLegend", "FieldGroup"],
     [
-      ["FieldSet.disabled", "boolean", "Turns off every native control inside. Base UI's checkboxes, radios and switches are not native: disable those yourself, or put them in a Field that is disabled."],
+      ["FieldSet.disabled", "boolean", "Turns off every control inside, except those in its legend: put the switch that turns the rest on there."],
       ["FieldLegend.variant", "title | label", "A subsection title (16px) or a small group name (14px)."],
       ["FieldLegend.divider", "boolean", "The hairline above, drawn on the legend and left out when the fieldset is the first of its container. On by default."],
       ["FieldGroup.layout", "stack | columns", "columns flows fields into as many columns of at least 15rem as the container has room for; in a wide container two fields keep that width and the free room stays at the end."],

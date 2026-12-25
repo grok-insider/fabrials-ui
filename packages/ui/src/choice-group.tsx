@@ -21,6 +21,7 @@ import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Check, CircleCheck, CircleHelp, CircleX, Info } from "lucide-react";
 import { choiceKey, choiceMarker, hotkeyAllowed, matchesChoiceKey, outsideDialog, type ChoiceMarkers } from "./choice-keys";
 import { Alert, AlertTitle } from "./alert";
+import { useAroundOff } from "./field-context";
 import { classes } from "./shared";
 
 export type ChoiceResult = "correct" | "incorrect" | "missed";
@@ -141,7 +142,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
     size = "default",
     result,
     readOnly: readOnlyProp = false,
-    disabled = false,
+    disabled: ownDisabled = false,
     required,
     name,
     locale,
@@ -149,6 +150,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
     style,
     ...rest
   } = props;
+  const disabled = useAroundOff() || ownDisabled;
   const root = useRef<HTMLDivElement | null>(null);
   const [inner, setInner] = useState<readonly string[]>(() => (defaultValue == null ? [] : typeof defaultValue === "string" ? [defaultValue] : defaultValue));
   const selected = useMemo<readonly string[]>(

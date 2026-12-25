@@ -163,6 +163,23 @@ test("folded to icons, everything stands on one line and every icon is a target 
   }
 });
 
+test("folded to icons, the row that holds the current one stands for it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await open(page, "light", SHAPES);
+  const row = (shape: string, name: string) => page.getByTestId(shape).getByRole("button", { name, exact: true });
+  const fill = (locator: Locator) => locator.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const current = await fill(row("shape-folded-to-icons", "Overview"));
+  const holds = row("shape-icons-around-the-page", "Projects");
+  expect(await fill(holds)).toBe(current);
+  const icon = (locator: Locator) => locator.locator("svg").evaluate((node) => getComputedStyle(node).color);
+  expect(await icon(holds)).toBe(await icon(row("shape-folded-to-icons", "Overview")));
+  expect(await fill(row("shape-icons-around-the-page", "Invoices"))).not.toBe(current);
+  // Open, the row under it says so itself.
+  expect(await fill(row("shape-around-the-page-on-the-right", "Projects"))).not.toBe(current);
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await holds.evaluate((node) => getComputedStyle(node, "::before").width)).toBe("2px");
+});
+
 test("the inset page is a plate with 8 px on every side, wherever the sidebar stands", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page, "light", SHAPES);

@@ -38,6 +38,12 @@ export function useField() {
   return field;
 }
 
+/**
+ * What a `FieldSet` says to the controls in it: whether it is off, and whether the one outside it is. The browser turns off its
+ * own controls; ours read it here, and what stands in the legend reads the outer one, as the browser has it.
+ */
+export const FieldSetContext = createContext({ off: false, outside: false });
+
 type ControlProps = {
   id?: string;
   "aria-label"?: string;
@@ -56,17 +62,26 @@ const ALL: readonly Taken[] = ["id", "aria-describedby", "aria-invalid", "requir
 export const HOLDS_VALUE: readonly Taken[] = ["required", "disabled"];
 export const IS_OPERATED: readonly Taken[] = ["id", "aria-describedby", "aria-invalid"];
 
+/** Whether what is around it is off, the field or the fieldset: for a piece that takes nothing else from them. */
+export function useAroundOff() {
+  const field = useContext(FieldContext);
+  return useContext(FieldSetContext).off || (field?.disabled ?? false);
+}
+
 /**
- * A control's props, with what they leave out filled in by the field around it. What the control was given wins. One with a
- * name of its own (an `aria-label`, or the words beside it: `named`) does not take the id, so the field's label names the
- * other one; the rest goes for every control in the field. `byId` is for a control that a `<label for>` does not name on its
- * own, or not before it hydrates. `takes` is for one that has no use for the rest: a slider is never empty, and never wrong.
+ * A control's props, with what they leave out filled in by the field around it. What the control was given wins, except inside
+ * a fieldset that is off, which turns everything off. One with a name of its own (an `aria-label`, or the words beside it:
+ * `named`) does not take the id, so the field's label names the other one; the rest goes for every control in the field. `byId`
+ * is for a control that a `<label for>` does not name on its own, or not before it hydrates. `takes` is for one that has no use
+ * for the rest: a slider is never empty, and never wrong.
  */
 export function useFieldControl<Props extends ControlProps>(
   props: Props,
   { named = false, byId = false, takes = ALL }: { named?: boolean; byId?: boolean; takes?: readonly Taken[] } = {},
 ): Props {
   const field = useContext(FieldContext);
+  const { off } = useContext(FieldSetContext);
+  if (off && takes.includes("disabled")) props = { ...props, disabled: true };
   if (!field) return props;
   const own = named || props["aria-label"] != null || props["aria-labelledby"] != null;
   // A function child has put the ids where it means them. That the field is required or off still goes for what is inside.
