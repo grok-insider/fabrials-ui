@@ -17,7 +17,7 @@ import {
   SynchronizedConsumption,
   type HostedMigrationApi,
 } from "@fabrials/ai-ui";
-import { LabelsProvider } from "@fabrials/ui";
+import { Card, LabelsProvider } from "@fabrials/ui";
 import { Block, Frame, Page } from "./story-frame";
 import { es } from "./accounts-es";
 import {
@@ -37,6 +37,7 @@ import {
   RESET_CREDITS,
   RESET_CREDITS_STALE,
   SYNCHRONIZED,
+  UNLINKED,
 } from "./accounts-fixtures";
 
 // The accounts and usage family in fixed states: the clock is the one the suite fixes, so every time and count reads the same
@@ -68,12 +69,11 @@ const refusesTheKey = async () => {
   throw new Error("The provider refused the key. Check it and try again.");
 };
 
-/** A device whose name is longer than the column that shows it. */
+/** A client whose name is longer than the column that shows it. */
 const LONG_ACCOUNT = [
   {
     ...SYNCHRONIZED[0]!,
     linked_account_id: null,
-    device: "workstation-of-a-person-with-a-very-long-name-01",
     source: "grok-cli-from-a-workstation-with-a-name-that-has-to-wrap",
   },
 ];
@@ -131,14 +131,23 @@ function Bench() {
           </Frame>
         </div>
       </Block>
-      <Block title="Accounts from your machines" description="The grid, then the linked account with its local log, then a name too long for its column.">
-        <Frame>
-          <SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked />
-        </Frame>
-        <Frame width={520}>
-          <LinkedAccountUsage accounts={SYNCHRONIZED} />
-        </Frame>
-        <SynchronizedAccounts accounts={LONG_ACCOUNT} />
+      <Block title="Synchronized accounts" description="A card for each account that the host does not have. The reading of the third one is of yesterday.">
+        <SynchronizedAccounts accounts={UNLINKED} headingLevel={3} providerHeadingLevel={4} />
+      </Block>
+      <Block title="What an account's installations say" description="The line that opens under an account of the host's, and what it holds.">
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 24rem), 1fr))", gap: "var(--fui-space-4)", alignItems: "start" }}>
+          <Card>
+            <LinkedAccountUsage accounts={SYNCHRONIZED} />
+          </Card>
+          <Card>
+            <SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked />
+          </Card>
+        </div>
+      </Block>
+      <Block title="A name longer than its column" description="A client that has to wrap, in a pane of 320 px.">
+        <div style={{ maxWidth: "20rem" }}>
+          <SynchronizedAccounts accounts={LONG_ACCOUNT} headingLevel={3} providerHeadingLevel={4} />
+        </div>
       </Block>
       <Block title="Consumption" description="Three figures, the breakdown by one thing at a time and the state of each source. Then a period without anything.">
         <ConsumptionView report={REPORT} />

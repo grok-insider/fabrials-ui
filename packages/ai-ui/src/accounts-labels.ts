@@ -153,19 +153,23 @@ export type SynchronizedAccountsLabels = {
   region: string;
   title: string;
   description: string;
+  /** The account is one of the host's own: both name the same person. */
   verified: string;
+  /** The account is only known from that machine. */
   synchronized: string;
   installation: (device: string) => string;
   stale: string;
   localHistory: string;
   localHistoryDescription: string;
   estimate: (tokens: string, usd: string) => string;
+  /** Beside the title of a log that could not be read whole. */
   partial: string;
   dailyUsage: string;
   date: string;
   tokens: string;
   estimatedCost: string;
   provider: SomeOf<ProviderCardLabels>;
+  status: SomeOf<ObservationStatusLabels>;
 };
 export const synchronizedAccountsLabels: SynchronizedAccountsLabels = {
   region: "Synchronized accounts",
@@ -178,14 +182,15 @@ export const synchronizedAccountsLabels: SynchronizedAccountsLabels = {
   stale: "Last known reading · ",
   localHistory: "Local log history",
   localHistoryDescription:
-    "These logs can contain several accounts and overlap relay requests. Totals are kept separate from relay traffic.",
+    "These logs can contain several accounts and overlap relay requests, so they are not added to relay traffic. Costs are estimated from API list prices.",
   estimate: (tokens, usd) => `${tokens} tokens · ~$${usd} API list-price estimate`,
-  partial: " (partial)",
+  partial: "Partial",
   dailyUsage: "Daily usage",
   date: "Date",
   tokens: "Tokens",
   estimatedCost: "Estimated cost",
   provider: {},
+  status: {},
 };
 
 export type LinkedAccountUsageLabels = {

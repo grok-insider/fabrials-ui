@@ -282,53 +282,57 @@
     fill: none;
     stroke: currentColor;
   }
-  .fb-synchronized-accounts {
+  /* Accounts of other machines: a plate each. */
+  .fb-synchronized-list {
     display: grid;
-    gap: var(--fui-space-4);
-    inline-size: 100%;
-    margin-block: var(--fui-space-6);
-  }
-  .fb-synchronized-accounts > header :is(h1, h2, h3, h4, h5, h6) {
-    font-size: var(--fui-text-md);
-    font-weight: 600;
-    margin-block: 0 var(--fui-space-2);
-  }
-  .fb-synchronized-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
     gap: var(--fui-space-4);
   }
-  .fb-synchronized-account {
+  /* The rows of an account that has its plate already: they take its text's line, and a hairline stands between two. */
+  .fb-synchronized-list[data-linked] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .fb-synchronized-list[data-linked] > .fui-card {
+    border-radius: 0;
+    background: none;
+  }
+  .fb-synchronized-list[data-linked] > .fui-card + .fui-card {
+    border-block-start: 1px solid var(--fui-separator);
+  }
+  .fb-synchronized-list[data-linked] > .fui-card > * {
+    padding-inline: 0;
+  }
+  .fb-local-history {
     display: grid;
-    align-content: start;
     gap: var(--fui-space-3);
-    min-inline-size: 0;
+    padding-block-start: 0;
   }
-  .fb-synchronized-account > p {
-    font-size: var(--fui-text-xs);
-    overflow-wrap: anywhere;
+  .fb-subtitle {
+    margin: 0;
+    font-size: var(--fui-text-control);
+    font-weight: var(--fui-weight-semibold);
+    line-height: var(--fui-leading-sm);
   }
-  .fb-synchronized-account table {
-    font-size: var(--fui-text-xs);
+  /* The days of a log are in a plate already: their table has none of its own, starts on the line of its text and is closer. */
+  .fb-days {
+    --fui-row-padding: var(--fui-space-1-5);
   }
-  .fb-synchronized-linked {
-    display: grid;
-    gap: var(--fui-space-4);
-    min-inline-size: 0;
+  .fb-days .fui-table-scroll,
+  .fb-days .fui-table thead th {
+    border-radius: 0;
+    background: none;
   }
-  .fb-linked-account-usage {
-    font-size: var(--fui-text-xs);
+  .fb-days .fui-table tr > :first-child {
+    padding-inline-start: 0;
   }
-  @media (max-width: 1100px) {
-    .fb-synchronized-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .fb-days .fui-table tr > :last-child {
+    padding-inline-end: 0;
   }
-  @media (max-width: 767px) {
-    .fb-synchronized-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .fb-origin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fui-space-1) var(--fui-space-3);
   }
   @media (forced-colors: active) {
     /* The accounts and usage family in forced colors. A tint carries meaning here in one place, the hover of a row that

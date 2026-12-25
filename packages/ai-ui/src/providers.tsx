@@ -243,7 +243,7 @@ export function ObservationStatus({
   className,
   ...props
 }: ComponentProps<"div"> & {
-  observation: Observation<unknown>;
+  observation: Pick<Observation<unknown>, "freshness" | "observedAtMs" | "error">;
   labels?: SomeOf<ObservationStatusLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;

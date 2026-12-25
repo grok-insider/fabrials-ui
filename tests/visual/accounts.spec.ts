@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { references } from "./references";
 import { es } from "../../stories/accounts-es";
 import {
@@ -194,6 +194,27 @@ test("the three figures fill their plate at every width", async ({ page }) => {
     });
     expect(short, `a row of figures ends early at ${width}`).toEqual([]);
   }
+});
+
+test("what an account's installations say opens from the keyboard, on the line of the card's text and without a plate of its own", async ({ page }) => {
+  await open(page);
+  const card = block(page, "What an account's installations say").locator(".fui-card").first();
+  const line = card.locator("summary", { hasText: "Usage from 2 local sources" });
+  await line.focus();
+  await page.keyboard.press("Enter");
+  const names = card.getByRole("heading", { level: 2 });
+  await expect(names).toHaveText(["Grok", "Nous"]);
+  await expect(names.first()).toBeVisible();
+  const start = (locator: Locator) => locator.evaluate((node) => Math.round(node.getBoundingClientRect().left));
+  const edge = await start(line);
+  const days = card.locator("summary", { hasText: "Daily usage" });
+  await days.focus();
+  await page.keyboard.press("Enter");
+  const day = card.getByRole("rowheader").first();
+  await expect(day).toBeVisible();
+  for (const piece of [names.first(), card.getByText("Weekly limit"), day, card.getByText("grok-cli", { exact: true })]) expect(await start(piece)).toBe(edge);
+  const plates = await card.locator(".fui-card, .fui-table-scroll").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+  expect(new Set(plates)).toEqual(new Set(["rgba(0, 0, 0, 0)"]));
 });
 
 test("the Spanish frame says nothing in the defaults' English", async ({ page }) => {

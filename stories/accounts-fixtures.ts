@@ -170,15 +170,19 @@ export const BALANCE_UNREPORTED: Observation<CreditBalance> = {
   error: "The provider reports no balance for this account.",
 };
 
+/** The identifiers that two installations made up for themselves. */
+const DESK = "4f2a9c1e6b0d4c7f";
+const LAPTOP = "b81d03a27e5f4a90";
+
 export const SYNCHRONIZED: Array<SynchronizedAccount> = [
   {
     linked_account_id: "linked-ada",
-    device: "workstation-ada-01",
+    device: DESK,
     source: "grok-cli",
     observed_at_ms: NOW - 4 * MINUTE,
     output: GROK_PROVIDER,
     local_usage: {
-      device: "workstation-ada-01",
+      device: DESK,
       source: "grok-cli",
       observed_at_ms: NOW - 4 * MINUTE,
       partial: true,
@@ -191,12 +195,19 @@ export const SYNCHRONIZED: Array<SynchronizedAccount> = [
   },
   {
     linked_account_id: null,
-    device: "laptop-ada-02",
+    device: LAPTOP,
     source: "codex-cli",
     observed_at_ms: NOW - 26 * HOUR,
     output: NOUS_PROVIDER,
     local_usage: null,
   },
+];
+
+/** Three machines, none of them with an account of the host's: a card each. */
+export const UNLINKED: Array<SynchronizedAccount> = [
+  { ...SYNCHRONIZED[0]!, linked_account_id: null },
+  { linked_account_id: null, device: LAPTOP, source: "copilot-cli", observed_at_ms: NOW - 12 * MINUTE, output: PROVIDER_WITH_COUNT, local_usage: null },
+  { linked_account_id: null, device: "9c6e21f4a0b84d35", source: "codex-cli", observed_at_ms: NOW - 26 * HOUR, output: PROVIDER_WITH_ERROR, local_usage: null },
 ];
 
 export const CONSUMPTION_SNAPSHOTS: Array<LocalUsageSnapshotV2> = [
@@ -234,7 +245,7 @@ export const PRIVATE_PAGE: PrivateRecentPage = {
   observations: [
     {
       cursor: 3,
-      device: "workstation-ada-01",
+      device: DESK,
       observation: {
         source: "grok-cli",
         event: { kind: "quota", at_ms: NOW - 4 * MINUTE, output: GROK_PROVIDER },
@@ -242,7 +253,7 @@ export const PRIVATE_PAGE: PrivateRecentPage = {
     },
     {
       cursor: 2,
-      device: "laptop-ada-02",
+      device: LAPTOP,
       observation: {
         source: "codex-cli",
         event: {
@@ -264,7 +275,7 @@ export const PRIVATE_PAGE: PrivateRecentPage = {
     },
     {
       cursor: 1,
-      device: "workstation-ada-01",
+      device: DESK,
       observation: {
         source: "grok-cli",
         event: {

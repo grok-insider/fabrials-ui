@@ -118,8 +118,8 @@ test("a heading level a host asks for is the one it gets, and the headings insid
   const html = (element: ReactElement) => renderToStaticMarkup(element);
   assert.match(html(CASE("provider-card")), /<h2 [^>]*>Grok<\/h2>/);
   assert.match(html(<ProviderCard headingLevel={4} provider={GROK_PROVIDER} />), /<h4 [^>]*>Grok<\/h4>/);
-  assert.match(html(<SynchronizedAccounts headingLevel={3} accounts={SYNCHRONIZED} />), /<h3>Accounts from your machines<\/h3>/);
-  assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} headingLevel={3} includeLinked />), /<h4>Local log history<\/h4>/);
+  assert.match(html(<SynchronizedAccounts headingLevel={3} accounts={SYNCHRONIZED} />), /<h3 class="fui-section-title">Accounts from your machines<\/h3>/);
+  assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} headingLevel={3} includeLinked />), /<h4 class="fb-subtitle">Local log history<\/h4>/);
   // The provider is at two unless it is told otherwise, whatever the section's own level.
   assert.match(html(<SynchronizedAccounts headingLevel={3} accounts={SYNCHRONIZED} includeLinked />), /<h2 [^>]*>Grok<\/h2>/);
   assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked providerHeadingLevel={3} />), /<h3 [^>]*>Grok<\/h3>/);
@@ -143,8 +143,8 @@ test("a class name and any other prop reach the root, merged with the piece's ow
     ["reset-inventory", "fb-observation"],
     ["balance-card", "fb-observation"],
     ["provider-card", "fui-card"],
-    ["synchronized-accounts", "fb-synchronized-accounts"],
-    ["linked-account-usage", "fb-linked-account-usage"],
+    ["synchronized-accounts", ""],
+    ["linked-account-usage", "fui-disclosure"],
     ["consumption-view", "fb-consumption"],
     ["synchronized-consumption", "fb-stack"],
     ["private-history-view", "fb-history"],
@@ -168,8 +168,8 @@ test("a locale the host gives is the one every number and date is written in", (
   assert.match(html(<ConsumptionView report={REPORT} />), />322,560</);
   assert.match(html(<ConsumptionView locale="es" report={REPORT} />), />322\.560</);
   assert.match(html(<ConsumptionView locale="es" report={REPORT} />), /2,56\sUS\$/);
-  assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked />), /293,260 tokens/);
-  assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked locale="es" />), /293\.260 tokens/);
+  assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked />), />293,260<.*>\$2\.31<.*>Mar 10, 2026</);
+  assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked locale="es" />), />293\.260<.*>2,31\sUS\$<.*>10 mar 2026</);
   assert.match(html(<ProviderCard provider={GROK_PROVIDER} {...UTC} />), />Resets Saturday at 9:00 AM</);
   assert.match(html(<ProviderCard locale="es" provider={GROK_PROVIDER} {...UTC} />), /sábado at 09:00</);
   assert.match(html(<ProviderCard locale="es" provider={GROK_PROVIDER} {...UTC} />), />42\s%</);
@@ -221,6 +221,21 @@ test("a reset goes by the hour today, by its day in the week ahead, and by its d
   assert.equal(resets(-HOUR), "Resets Mar 12 at 8:00 AM");
   assert.equal(resets(5 * HOUR, "UTC", null), "Resets Mar 12 at 2:00 PM");
   assert.doesNotMatch(renderToStaticMarkup(<ProviderCard provider={{ ...GROK_PROVIDER, lines: [{ ...GROK_PROVIDER.lines[0]!, resetsAt: "soon" } as MetricLine] }} />), /Resets/);
+});
+
+test("an account of another machine says where its reading comes from, how old it is, and only among linked ones whose it is", () => {
+  const text = (element: ReactElement) => renderToStaticMarkup(element).replace(/<svg.*?<\/svg>/g, "").replace(/<[^>]*>/g, "|").replace(/\|+/g, "|");
+  const [linked, unlinked] = SYNCHRONIZED;
+  assert.match(text(<SynchronizedAccounts accounts={[linked!, unlinked!]} includeLinked {...UTC} />), /\|grok-cli\|Installation 4f2a9c1e\|Verified identity match\|Updated \|8:56 AM\|/);
+  // On its own the section leaves out what the host has, and then nobody has to be told that the others are not linked.
+  const alone = text(<SynchronizedAccounts accounts={[linked!, unlinked!]} {...UTC} />);
+  assert.doesNotMatch(alone, /Grok|Verified identity match|Usage synchronized/);
+  assert.match(alone, /\|codex-cli\|Installation b81d03a2\|Last known reading\|Updated \|Mar 11, 7:00 AM\|/);
+  const after = (minutes: number) => text(<SynchronizedAccounts accounts={[unlinked!]} now={unlinked!.observed_at_ms + minutes * 60_000} timeZone="UTC" />);
+  assert.doesNotMatch(after(15), /Last known reading/);
+  assert.match(after(16), /Last known reading/);
+  assert.doesNotMatch(text(<SynchronizedAccounts accounts={[unlinked!]} />), /Last known reading/, "a server has no clock to say it by");
+  assert.equal(renderToStaticMarkup(<SynchronizedAccounts accounts={[linked!]} />), "");
 });
 
 test("the days of a local log are a table with a name for each column", () => {
@@ -315,6 +330,7 @@ test("some of a group of words can be given, and the ones left out keep their de
     "BalanceCard.status",
     "ProviderCard.reset",
     "SynchronizedAccounts.provider",
+    "SynchronizedAccounts.status",
     "ConsumptionView.groupOptions",
     "ConsumptionView.groupHeadings",
     "ConsumptionView.states",
