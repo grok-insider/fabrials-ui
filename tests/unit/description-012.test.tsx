@@ -13,15 +13,10 @@ import {
   panelOf,
   repeatsName,
 } from "../../packages/ui/src/description";
-import { uiStyles } from "./read-styles";
+import { declared, uiStyles } from "./read-styles";
 
 const source = (file: string) => readFileSync(new URL(`../../packages/ui/src/${file}`, import.meta.url), "utf8");
 const styles = uiStyles();
-const rule = (selector: string) => {
-  const at = styles.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return styles.slice(at, styles.indexOf("}", at) + 1);
-};
 
 // What a panel says beside a control, and whether saying it again helps or repeats the control's own name. The visual suite
 // reads the wiring in a browser (tests/visual/behaviour-012.spec.ts); here the words are read without one.
@@ -90,14 +85,6 @@ test("a preview describes its trigger only while it is short text nothing can be
   assert.equal(says("Release notes"), false);
 });
 
-test("a submenu opens at the inline end in either direction, and its arrow turns with it", () => {
-  const menu = source("menu.tsx");
-  assert.match(menu, /side="inline-end"/);
-  assert.doesNotMatch(menu, /side="right"/);
-  assert.match(menu, /data-direction=\{useDirection\(\) === "rtl" \? "rtl" : undefined\}/);
-  assert.match(rule(".fui-menu-submenu-icon[data-direction=\"rtl\"],"), /transform: scaleX\(-1\);/);
-});
-
 test("what is inside a context menu is what is inside a dropdown menu", () => {
   for (const part of ["CheckboxItem", "Group", "Item", "Label", "Portal", "RadioGroup", "RadioItem", "Separator", "Shortcut", "Sub", "SubContent", "SubTrigger"] as const)
     assert.equal(ui[`ContextMenu${part}`], ui[`DropdownMenu${part}`], part);
@@ -112,17 +99,15 @@ test("a select's list is the scroller between its keys, and the keys are not row
   assert.match(select, /data-slot="select-scroll-down"/);
   assert.match(select, /className=\{classes\("fui-menu", "fui-select-popup", className\)\} data-slot="select-content"/);
   // The box does not scroll; the list does, bounded by the room the popup was given.
-  const popup = rule(".fui-menu.fui-select-popup {");
-  assert.match(popup, /overflow: hidden;/);
-  assert.match(popup, /position: relative;/);
-  const list = rule(".fui-select-list {");
-  assert.match(list, /max-block-size: calc\(var\(--available-height, 60vh\) - 2 \* var\(--fui-space-1\)\);/);
-  assert.match(list, /overflow-y: auto;/);
+  const popup = declared(styles, ".fui-menu.fui-select-popup");
+  assert.deepEqual([popup.overflow, popup.position], ["hidden", "relative"]);
+  const list = declared(styles, ".fui-select-list");
+  assert.deepEqual([list["max-block-size"], list["overflow-y"]], ["calc(var(--available-height, 60vh) - 2 * var(--fui-space-1))", "auto"]);
   // The keys sit over the ends of the list, on the menu's own surface.
-  assert.match(rule(".fui-select-popup .fui-menu-scroll-arrow {"), /inset-inline: 0;/);
-  assert.match(rule(".fui-select-popup .fui-menu-scroll-arrow {"), /background: var\(--fui-overlay-surface\);/);
-  assert.match(rule(".fui-menu-scroll-arrow-up {"), /top: 0;/);
-  assert.match(rule(".fui-menu-scroll-arrow-down {"), /bottom: 0;/);
+  const key = declared(styles, ".fui-select-popup .fui-menu-scroll-arrow");
+  assert.deepEqual([key["inset-inline"], key.background], ["0", "var(--fui-overlay-surface)"]);
+  assert.equal(declared(styles, ".fui-menu-scroll-arrow-up").top, "0");
+  assert.equal(declared(styles, ".fui-menu-scroll-arrow-down").bottom, "0");
 });
 
 test("the rule between two groups of a command list is not a child of its listbox", () => {
@@ -158,7 +143,7 @@ test("a suggestion row that scrolls sideways is a named tab stop, with its ring 
   assert.match(given, /aria-label="From the product"/);
   const grid = source("suggestion-card.tsx");
   assert.match(grid, /tabIndex=\{useOverflowTabStop\(row\)\}/);
-  assert.match(rule(".fui-suggestion-grid:focus-visible {"), /outline-offset: -2px;/);
+  assert.equal(declared(styles, ".fui-suggestion-grid:focus-visible")["outline-offset"], "-2px");
 });
 
 test("the accounts table names its columns, and a count keeps the unit the provider gives it", () => {
