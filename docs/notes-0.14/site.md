@@ -6,7 +6,7 @@ Nothing here changes a package, but links into the playground did move.
 
 - `/playground` is one page per scenario: `/playground/agent-workbench`, `/instrument-lab`, `/comparison`, `/explorer`, `/reservation`, `/console`, `/travel`, `/support`, `/onboarding`. The old `/playground#travel` still finds its page.
 - `/api/github` is gone. The site used it for its own star count.
-- The site no longer uses `fumadocs-ui`, `fumadocs-core` or `next-themes`. The theme is `ThemeProvider` and `themeInitScript` from `@fabrials/ui`, under the same storage key, so nobody loses their choice; the search dialog is `CommandDialog`. `fumadocs-core` stays for the search index and the headings of a page.
+- The site no longer uses `fumadocs-ui`, `fumadocs-core` or `next-themes`. The theme is `ThemeProvider` and `themeInitScript` from `@fabrials/ui`, under the same storage key, so nobody loses their choice. The search is `CommandDialog` over an index the browser asks for once (`/search.json`), and `/api/search` is gone.
 
 ## What it costs now
 
