@@ -119,8 +119,8 @@ export function SynchronizedConsumption({
 }) {
   const text = useWords("synchronizedConsumption", synchronizedConsumptionLabels, labels);
   const [snapshots, setSnapshots] = useState<ConsumptionSnapshot[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  // What a person waits for. A reading that nobody asked for is not here, and leaves what is said as it is until it has an answer.
+  const [failure, setFailure] = useState<{ reason: string; turn: number } | null>(null);
+  // What a person waits for. A reading that nobody asked for is not here.
   const [awaited, setAwaited] = useState<"first" | "refresh" | null>("first");
   const [chosen, setChosen] = useState("");
   const read = useRef<(awaited: "first" | "refresh" | null) => void>(null);
@@ -134,20 +134,19 @@ export function SynchronizedConsumption({
       const mine = ++turn;
       reading = true;
       since = Date.now();
-      if (awaited) {
-        setAwaited(awaited);
-        setError(null);
-      }
-      let failure: string | null = null;
+      if (awaited) setAwaited(awaited);
       try {
         const answer = await load();
-        if (mine === turn) setSnapshots(answer.snapshots);
-      } catch (reason) {
-        failure = accountsReason(reason);
+        if (mine !== turn) return;
+        setSnapshots(answer.snapshots);
+        setFailure(null);
+      } catch (error) {
+        if (mine !== turn) return;
+        const reason = accountsReason(error);
+        // A failure that the clock finds again is the one that is said already; one that a person asked about is said again.
+        setFailure((known) => (!awaited && known?.reason === reason ? known : { reason, turn: mine }));
       }
-      if (mine !== turn) return;
       reading = false;
-      setError(failure);
       setAwaited(null);
     };
     read.current("first");
@@ -178,7 +177,11 @@ export function SynchronizedConsumption({
         headingLevel={headingLevel}
         title={text.title}
       />
-      {error && <Notice role="alert">{error}</Notice>}
+      {failure && (
+        <Notice key={failure.turn} role="alert">
+          {failure.reason}
+        </Notice>
+      )}
       {(snapshots || awaited) && (
         <Loading label={text.loading} when={!snapshots}>
           {device === undefined ? (

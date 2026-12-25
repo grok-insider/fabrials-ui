@@ -108,7 +108,8 @@ describe("SynchronizedConsumption", () => {
     fireEvent.click(key);
     expect(key.getAttribute("aria-busy")).toBe("true");
     expect(document.activeElement).toBe(key);
-    expect(screen.queryByRole("alert")).toBeNull();
+    // What was wrong is still what is known: it stays in its place until there is an answer.
+    expect(screen.getByRole("alert")).toBe(first);
     // Pressing it again asks nothing more, and neither does the clock while an answer is on its way.
     fireEvent.click(key);
     await pass(MINUTE);
