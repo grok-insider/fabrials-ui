@@ -1,8 +1,9 @@
 "use client";
-// Origin: shadcn/ui (Base UI render helpers), copied 2026-09-22. Restyled with fui- classes in 0.4 so it renders without Tailwind.
+// Origin: shadcn/ui (Base UI render helpers), copied 2026-09-22, restyled with fui- classes so it renders without Tailwind.
 import type * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { canonicalSize, type SizeWord } from "./canonical-size";
 import { classes as cn } from "./shared";
 import { Separator } from "./separator";
 
@@ -18,12 +19,18 @@ function buttonGroupVariants({
 function ButtonGroup({
   className,
   orientation = "horizontal",
+  size,
   ...props
-}: React.ComponentProps<"div"> & { orientation?: ButtonGroupOrientation | null }) {
+}: React.ComponentProps<"div"> & {
+  orientation?: ButtonGroupOrientation | null;
+  /** The size of every button and field in it: `sm` 32 px, `default` 40, `lg` 44. Without it each keeps its own. */
+  size?: SizeWord;
+}) {
   return (
     <div
       role="group"
       data-slot="button-group"
+      data-size={canonicalSize(size, "default")}
       data-orientation={orientation ?? "horizontal"}
       className={buttonGroupVariants({ orientation, className })}
       {...props}

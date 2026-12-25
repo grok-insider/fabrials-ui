@@ -25,25 +25,18 @@ const tokens = read("packages/ui/src/tokens.css");
 
 // ------------------------------------------------------------------- buttons
 
-test('size="touch" is 44 px on every pointer: a fixed length, outside every pointer and width query', () => {
-  const html = renderToStaticMarkup(<Button size="touch">Check</Button>);
-  assert.match(html, /data-size="touch"/);
-  assert.match(buttonVariants({ size: "touch" }), /fui-button-size-touch/);
-  // The one thing it says. No token in it: compact density and a host's control heights do not shrink it. The padding and the type
-  // are the default size's: the rule sets neither.
-  assert.deepEqual(declared(styles, ':is(.fui-button[data-size="touch"], .fui-button-size-touch)'), { "min-block-size": "2.75rem" });
-});
-
-test('an icon button of size "touch" is a 44 px square', () => {
-  const html = renderToStaticMarkup(
+test('size="touch" is another name for "lg", which is 44 px in every density', () => {
+  assert.match(renderToStaticMarkup(<Button size="touch">Check</Button>), /data-size="lg"/);
+  assert.match(buttonVariants({ size: "touch" }), /fui-button-size-lg/);
+  const square = renderToStaticMarkup(
     <IconButton label="Play" size="touch" tooltip={false}>
       <svg />
     </IconButton>,
   );
-  assert.match(html, /data-size="icon-touch"/);
-  assert.match(html, /aria-label="Play"/);
-  const square = declared(styles, ':is(.fui-button[data-size="icon-touch"], .fui-button-size-icon-touch)');
-  assert.deepEqual(square, { "min-block-size": "2.75rem", "aspect-ratio": "1", "min-inline-size": "2.75rem", padding: "0" });
+  assert.match(square, /data-size="icon-lg"/);
+  assert.match(square, /aria-label="Play"/);
+  assert.equal(declared(tokens, ":root")["--fui-control-height-lg"], "2.75rem");
+  assert.equal(declared(tokens, '[data-density="compact"]')["--fui-control-height-lg"], undefined);
 });
 
 test("loadingLabel replaces the text while loading and only then", () => {

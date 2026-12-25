@@ -1,13 +1,108 @@
-/* Button, IconButton, ButtonGroup, CopyButton, BackButton, Toolbar and ActionBar. */
+/* What every control shares, its sizes and how it looks when it is off, then Button, IconButton, ButtonGroup, CopyButton, BackButton,
+   Toolbar and ActionBar. */
 @layer components {
-  /* The cursor is said apart, with weight: every one of these sets its own `cursor: pointer` further down. */
-  :is(.fui-button, .fui-input, .fui-checkbox, .fui-radio, .fui-native-checkbox, .fui-native-radio, .fui-switch, .fui-tab, .fui-toggle):is(
-      :disabled,
-      [data-disabled]
-    ) {
+  /* The outermost piece of a control says how tall it is, how big its text is and how far that stands from its ends; what is inside
+     reads it, so a field, the keys in it and the buttons beside it agree. A field without a `size` reads the one around it (a
+     ButtonGroup's), or the middle one. */
+  .fui-button {
+    --fui-size: var(--fui-control-height);
+    --fui-size-text: var(--fui-text-sm);
+    --fui-size-pad: 0.875rem;
+    --fui-size-gap: var(--fui-space-2);
+    --fui-size-icon: 1rem;
+  }
+  .fui-button:is([data-size="sm"], [data-size="icon-sm"], .fui-button-size-sm, .fui-button-size-icon-sm),
+  .fui-button-group[data-size="sm"],
+  .fui-button-group[data-size="sm"] > .fui-button,
+  .fui-toggle-group[data-size="sm"],
+  .fui-toggle-size-sm,
+  .fui-input[data-size="sm"],
+  .fui-input-group[data-size="sm"],
+  .fui-input-otp[data-size="sm"],
+  .fui-number-field[data-size="sm"],
+  .fui-password-input[data-size="sm"],
+  .fui-search-input[data-size="sm"] {
+    --fui-size: var(--fui-control-height-sm);
+    --fui-size-text: var(--fui-text-control);
+    --fui-size-pad: 0.625rem;
+    --fui-size-gap: var(--fui-space-1-5);
+  }
+  .fui-button:is([data-size="lg"], [data-size="icon-lg"], .fui-button-size-lg, .fui-button-size-icon-lg),
+  .fui-button-group[data-size="lg"],
+  .fui-button-group[data-size="lg"] > .fui-button,
+  .fui-toggle-group[data-size="lg"],
+  .fui-toggle-size-lg,
+  .fui-input[data-size="lg"],
+  .fui-input-group[data-size="lg"],
+  .fui-input-otp[data-size="lg"],
+  .fui-number-field[data-size="lg"],
+  .fui-password-input[data-size="lg"],
+  .fui-search-input[data-size="lg"] {
+    --fui-size: var(--fui-control-height-lg);
+  }
+  .fui-button:is([data-size="lg"], .fui-button-size-lg),
+  .fui-button-group[data-size="lg"] > .fui-button {
+    --fui-size-pad: var(--fui-space-5);
+  }
+  .fui-button:is([data-size="xs"], [data-size="icon-xs"], .fui-button-size-xs, .fui-button-size-icon-xs) {
+    --fui-size: var(--fui-control-height-xs);
+    --fui-size-text: var(--fui-text-xs);
+    --fui-size-pad: var(--fui-space-2);
+    --fui-size-gap: var(--fui-space-1);
+    --fui-size-icon: 0.875rem;
+    border-radius: var(--fui-radius-sm);
+  }
+  /* A key inside a field is 28 px, 24 in a small one, and its icon stands where a select has its chevron. */
+  .fui-input-group,
+  .fui-password-input,
+  .fui-search-input {
+    --fui-size-key: min(1.75rem, calc(var(--fui-size, var(--fui-control-height)) - 0.5rem));
+    --fui-size-key-end: calc(var(--fui-size-pad, var(--fui-space-3)) + 0.5rem - var(--fui-size-key) / 2);
+  }
+  .fui-input-group .fui-button,
+  .fui-password-input .fui-button,
+  .fui-search-input .fui-button {
+    --fui-size: var(--fui-size-key);
+    --fui-size-icon: 1rem;
+  }
+  /* Off: a control that cannot be used keeps its place, steps back to the neutral fill and loses its ink, the same in every piece.
+     The ink is opaque, or an icon would be darker where its strokes cross. --fui-quiet is the muted ink inside a control (a
+     placeholder, a chevron, a unit), which goes with the rest. */
+  .fui-button:is(:disabled, [data-disabled]):not([data-loading]),
+  .fui-toggle:is(:disabled, [data-disabled]),
+  .fui-checkbox[data-disabled],
+  .fui-radio[data-disabled],
+  .fui-switch[data-disabled],
+  .fui-native-checkbox:disabled,
+  .fui-native-radio:disabled,
+  .fui-slider[data-disabled] .fui-slider-control,
+  .fui-input:is(:disabled, [data-disabled]),
+  .fui-input-group:has(:where(.fui-input-group-control):disabled),
+  .fui-search-input[data-disabled],
+  .fui-input-otp[data-disabled] .fui-input-otp-slot,
+  .fui-number-field[data-disabled] :is(.fui-number-field-group, .fui-number-field-input),
+  .fui-number-field-step[data-disabled],
+  .fui-filter-chip-remove:is(:disabled, [aria-disabled="true"]),
+  .fui-combobox-chip-remove[aria-disabled="true"],
+  .fui-dropzone[data-disabled] .fui-dropzone-icon {
+    --fui-quiet: currentColor;
+    color: color-mix(in oklab, var(--foreground) 45%, var(--background));
     cursor: not-allowed;
   }
-  /* A button is a flat fill. A pointer moves it one step of colour, holding it one more, at once: colour answers, nothing moves. */
+  @media (forced-colors: active) {
+    /* The browser greys its own controls. These stand for one, or can still be reached while they are off. */
+    .fui-button[data-disabled]:not([data-loading]),
+    .fui-search-input[data-disabled],
+    .fui-number-field-step[data-disabled],
+    .fui-filter-chip-remove[aria-disabled="true"],
+    .fui-combobox-chip-remove[aria-disabled="true"],
+    .fui-dropzone[data-disabled] .fui-dropzone-icon {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+  /* A button is a flat fill, never narrower than it is tall. A pointer moves it one step of colour, holding it one more, at once:
+     colour answers, nothing moves. */
   .fui-button {
     --fui-button-bg: var(--primary);
     --fui-button-fg: var(--primary-foreground);
@@ -18,16 +113,17 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--fui-space-2);
-    min-height: var(--fui-control-height);
+    gap: var(--fui-size-gap);
+    min-inline-size: var(--fui-size);
+    min-height: var(--fui-size);
     max-width: 100%;
-    padding: 0 0.875rem;
+    padding: 0 var(--fui-size-pad);
     border: 1px solid var(--fui-button-border);
     border-radius: var(--fui-radius-md);
     background: var(--fui-button-bg);
     color: var(--fui-button-fg);
     font: inherit;
-    font-size: var(--fui-text-sm);
+    font-size: var(--fui-size-text);
     font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-sm);
     white-space: normal;
@@ -45,50 +141,57 @@
   }
   .fui-button svg {
     flex-shrink: 0;
-    width: 1rem;
-    height: 1rem;
+    width: var(--fui-size-icon);
+    height: var(--fui-size-icon);
   }
-  :is(.fui-button[data-variant="accent"], .fui-button-accent) {
+  .fui-button:is([data-variant="accent"], .fui-button-accent) {
     --fui-button-bg: var(--brand);
     --fui-button-fg: var(--brand-foreground);
     --fui-button-hover: color-mix(in oklab, var(--brand) 90%, var(--foreground));
     --fui-button-press: color-mix(in oklab, var(--brand) 80%, var(--foreground));
   }
-  :is(.fui-button[data-variant="outline"], .fui-button-outline) {
+  .fui-button:is([data-variant="outline"], .fui-button-outline) {
     --fui-button-bg: transparent;
     --fui-button-fg: var(--foreground);
     --fui-button-border: var(--fui-control-border);
     --fui-button-hover: var(--fui-fill);
     --fui-button-press: var(--fui-fill-hover);
   }
-  :is(.fui-button[data-variant="secondary"], .fui-button-secondary) {
+  .fui-button:is([data-variant="secondary"], .fui-button-secondary) {
     --fui-button-bg: var(--fui-fill);
     --fui-button-fg: var(--foreground);
     --fui-button-hover: var(--fui-fill-hover);
     --fui-button-press: var(--fui-fill-press);
   }
-  :is(.fui-button[data-variant="ghost"], .fui-button-ghost) {
+  .fui-button:is([data-variant="ghost"], .fui-button-ghost) {
     --fui-button-bg: transparent;
     --fui-button-fg: var(--foreground);
     --fui-button-hover: var(--fui-fill);
     --fui-button-press: var(--fui-fill-hover);
   }
-  :is(.fui-button[data-variant="link"], .fui-button-link) {
+  .fui-button:is([data-variant="link"], .fui-button-link) {
     --fui-button-bg: transparent;
     --fui-button-fg: var(--brand-ink);
     --fui-button-hover: transparent;
     --fui-button-press: transparent;
+    min-inline-size: 0;
     padding-inline: 0;
+    border: 0;
     text-decoration: underline;
     text-decoration-color: color-mix(in oklab, var(--brand-ink) 40%, transparent);
     text-underline-offset: 3px;
   }
   /* The one red thing in a confirmation. It darkens under a pointer in both themes, so its white label only gains contrast. */
-  :is(.fui-button[data-variant="destructive"], .fui-button-destructive) {
+  .fui-button:is([data-variant="destructive"], .fui-button-destructive) {
     --fui-button-bg: var(--destructive);
     --fui-button-fg: var(--destructive-foreground);
     --fui-button-hover: color-mix(in oklab, var(--destructive) 90%, var(--fui-shade));
     --fui-button-press: color-mix(in oklab, var(--destructive) 80%, var(--fui-shade));
+  }
+  .fui-button:is([data-size^="icon"], [class*="fui-button-size-icon"]) {
+    aspect-ratio: 1;
+    min-inline-size: var(--fui-size);
+    padding: 0;
   }
   .fui-button[aria-pressed="true"] {
     --fui-button-bg: var(--fui-fill-press);
@@ -96,60 +199,18 @@
     --fui-button-border: transparent;
     --fui-button-hover: var(--fui-fill-press);
   }
-  /* A solid button that is off is not a dimmed block of ink: it steps back to the neutral fill. */
-  :is(
-      .fui-button[data-variant="default"],
+  .fui-button:is(
+      [data-variant="default"],
       .fui-button-default,
-      .fui-button[data-variant="accent"],
+      [data-variant="accent"],
       .fui-button-accent,
-      .fui-button[data-variant="destructive"],
+      [data-variant="destructive"],
       .fui-button-destructive
     ):is(:disabled, [data-disabled]):not([data-loading]) {
     --fui-button-bg: var(--fui-fill);
-    --fui-button-fg: color-mix(in oklab, var(--foreground) 45%, transparent);
-    opacity: 1;
   }
-  :is(.fui-button[data-size="xs"], .fui-button-size-xs),
-  :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs) {
-    min-height: var(--fui-control-height-xs);
-    padding-inline: var(--fui-space-2);
-    border-radius: var(--fui-radius-sm);
-    font-size: var(--fui-text-xs);
-    gap: var(--fui-space-1);
-  }
-  :is(.fui-button[data-size="xs"], .fui-button-size-xs) svg,
-  :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs) svg {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-  :is(.fui-button[data-size="sm"], .fui-button-size-sm),
-  :is(.fui-button[data-size="icon-sm"], .fui-button-size-icon-sm) {
-    min-height: var(--fui-control-height-sm);
-    padding-inline: 0.625rem;
-    font-size: var(--fui-text-control);
-    gap: var(--fui-space-1-5);
-  }
-  :is(.fui-button[data-size="lg"], .fui-button-size-lg) {
-    min-height: var(--fui-control-height-lg);
-    padding-inline: var(--fui-space-5);
-  }
-  :is(.fui-button[data-size="icon"], .fui-button-size-icon),
-  :is(.fui-button[data-size="icon-sm"], .fui-button-size-icon-sm),
-  :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs),
-  :is(.fui-button[data-size="icon-lg"], .fui-button-size-icon-lg) {
-    aspect-ratio: 1;
-    padding: 0;
-    min-width: var(--fui-control-height);
-  }
-  :is(.fui-button[data-size="icon-lg"], .fui-button-size-icon-lg) {
-    min-height: var(--fui-control-height-lg);
-    min-width: var(--fui-control-height-lg);
-  }
-  :is(.fui-button[data-size="icon-sm"], .fui-button-size-icon-sm) {
-    min-width: var(--fui-control-height-sm);
-  }
-  :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs) {
-    min-width: var(--fui-control-height-xs);
+  .fui-button:is([data-variant="outline"], .fui-button-outline):is(:disabled, [data-disabled]):not([data-loading]) {
+    --fui-button-border: var(--fui-separator);
   }
   .fui-button:not(:disabled):not([data-disabled]):not([data-loading]):active {
     background-color: var(--fui-button-press);
@@ -157,12 +218,14 @@
   }
   .fui-button[data-loading] {
     cursor: progress;
-    opacity: 0.85;
   }
+  /* The spinner stands where the button had its icon, in the same room. */
   .fui-button-spinner {
-    margin-inline-start: -0.125rem;
+    margin-inline: calc((var(--fui-size-icon) - 0.875rem) / 2);
   }
-  /* .fui-button[data-size] outranks a lone class, so the action names the button as well. */
+  .fui-button-spinner + svg {
+    display: none;
+  }
   .fui-button.fui-app-header-action {
     flex: 0 1 auto;
     gap: var(--fui-space-2);
@@ -223,10 +286,16 @@
   .fui-button-group-vertical {
     flex-direction: column;
   }
-  .fui-button-group > :is(.fui-button, .fui-input, .fui-button-group-text) {
+  .fui-button-group > .fui-button,
+  .fui-button-group > .fui-input,
+  .fui-button-group > .fui-input-group,
+  .fui-button-group > .fui-button-group-text {
     border-radius: 0;
   }
-  .fui-button-group > :is(.fui-button, .fui-input, .fui-button-group-text):focus-visible {
+  /* The one with the focus shows all of its edge, over its neighbours'. */
+  .fui-button-group > .fui-button:focus-visible,
+  .fui-button-group > .fui-input:focus-visible,
+  .fui-button-group > .fui-input-group:focus-within {
     position: relative;
     z-index: 1;
   }
@@ -234,7 +303,18 @@
     margin-inline-start: -1px;
   }
   .fui-button-group-vertical > :not(.fui-button-group-separator) + :not(.fui-button-group-separator) {
-    margin-top: -1px;
+    margin-block-start: -1px;
+  }
+  /* Two edges in one place are one line: a piece the page shows through leaves it to the one before. */
+  .fui-button-group-horizontal
+    > :where([data-variant="outline"], .fui-button-outline, .fui-input, .fui-input-group, .fui-button-group-text)
+    + :is([data-variant="outline"], .fui-button-outline, .fui-button-group-text) {
+    border-inline-start-color: transparent;
+  }
+  .fui-button-group-vertical
+    > :where([data-variant="outline"], .fui-button-outline, .fui-input, .fui-input-group, .fui-button-group-text)
+    + :is([data-variant="outline"], .fui-button-outline, .fui-button-group-text) {
+    border-block-start-color: transparent;
   }
   .fui-button-group-horizontal > :first-child {
     border-start-start-radius: var(--fui-radius-md);
@@ -255,12 +335,13 @@
   .fui-button-group-text {
     display: flex;
     align-items: center;
-    gap: var(--fui-space-2);
-    padding: 0 var(--fui-space-3);
+    gap: var(--fui-size-gap, var(--fui-space-2));
+    padding: 0 var(--fui-size-pad, var(--fui-space-3));
     border: 1px solid var(--fui-control-border);
     background: var(--fui-fill);
-    font-size: var(--fui-text-sm);
+    font-size: var(--fui-size-text, var(--fui-text-sm));
     font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
   }
   .fui-button-group-text svg {
     width: 1rem;
@@ -275,39 +356,38 @@
     .fui-button:not(:disabled):not([data-disabled]):hover {
       background-color: var(--fui-button-hover);
     }
-    :is(.fui-button[data-variant="link"], .fui-button-link):not(:disabled):hover {
+    .fui-button:is([data-variant="link"], .fui-button-link):not(:disabled):hover {
       text-decoration-color: currentColor;
     }
   }
   @media (max-width: 767px), (pointer: coarse) {
-    .fui-button[data-size] {
-      min-height: 2.75rem;
+    /* On touch the small height is the middle one, and so is its text. */
+    .fui-button:not([data-size="xs"], .fui-button-size-xs),
+    .fui-button-group-text {
+      font-size: var(--fui-text-sm);
     }
-    :is(.fui-button[data-size="icon"], .fui-button-size-icon),
-    :is(.fui-button[data-size="icon-sm"], .fui-button-size-icon-sm),
-    :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs),
-    :is(.fui-button[data-size="icon-lg"], .fui-button-size-icon-lg) {
-      min-width: 2.75rem;
+    /* A key inside a field keeps its square and reaches 44 px around it, up to the key before it. */
+    .fui-input-group .fui-button::before,
+    .fui-password-input .fui-button::before,
+    .fui-search-input .fui-button::before {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc((100% - 2.75rem) / 2));
+    }
+    .fui-input-group .fui-button + .fui-button::before {
+      inset-inline-start: 0;
     }
   }
   .fui-button .fui-spinner {
     width: 0.875rem;
     height: 0.875rem;
   }
-  /* Surfaces */
-  /* size="touch": 44 px on every pointer and in every density, with the padding and the type of the default size. */
-  :is(.fui-button[data-size="touch"], .fui-button-size-touch),
-  :is(.fui-button[data-size="icon-touch"], .fui-button-size-icon-touch) {
-    min-block-size: 2.75rem;
-  }
-  :is(.fui-button[data-size="icon-touch"], .fui-button-size-icon-touch) {
-    aspect-ratio: 1;
-    min-inline-size: 2.75rem;
-    padding: 0;
-  }
-  /* A toolbar: one tab stop for a row of controls. Its targets are pinned in px on purpose, the one place that
-     does: at 200 % text a rem-sized 44 px button would double and wrap the bar into a wall. */
+  /* A toolbar: one tab stop for a row of controls. It is the one place whose sizes are in px: at 200 % text a key in rem would
+     double and wrap the bar into a wall. */
   .fui-toolbar {
+    --fui-control-height-xs: 28px;
+    --fui-control-height-sm: 32px;
+    --fui-control-height: 40px;
     --fui-control-height-lg: 44px;
     display: flex;
     flex-wrap: wrap;
@@ -319,30 +399,31 @@
     flex-direction: column;
     align-items: stretch;
   }
+  [data-density="compact"] .fui-toolbar {
+    --fui-control-height-xs: 24px;
+    --fui-control-height-sm: 28px;
+    --fui-control-height: 32px;
+  }
+  @media (pointer: coarse) {
+    .fui-toolbar,
+    [data-density="compact"] .fui-toolbar {
+      --fui-control-height-xs: 44px;
+      --fui-control-height-sm: 44px;
+      --fui-control-height: 44px;
+    }
+  }
   .fui-toolbar .fui-button {
     flex: none;
-    min-block-size: 44px;
-    min-inline-size: 44px;
-  }
-  /* One attribute more specific than the touch-and-narrow block far below (min 2.75rem, 0,2,0), so the pin wins wherever the
-     two sit in the file: a rem target would double at 200 % text on a phone and wrap the bar. Every Button, ToolbarButton and
-     class-only button inside a toolbar is pinned; outside a toolbar the touch rule is untouched. */
-  .fui-toolbar .fui-button:is([data-size], [class*="fui-button-size"]) {
-    min-block-size: 44px;
-    min-inline-size: 44px;
-  }
-  .fui-toolbar .fui-button[data-size="icon-lg"] {
-    block-size: 44px;
   }
   /* A container takes its width from its parent, never from its buttons. */
   .fui-toolbar[data-contain] {
     container: fui-toolbar / inline-size;
     inline-size: 100%;
   }
-  /* bar: the page background between two hairlines. Its inline padding puts the icon of the first 44 px button
-     on the page gutter, so the toolbar's icons line up with the text above and below it. */
+  /* bar: the page background between two hairlines. Its inline padding puts the icon of the first key on the page gutter, so the
+     toolbar's icons line up with the text above and below it. */
   .fui-toolbar[data-variant="bar"] {
-    padding: 3px max(var(--fui-space-1), calc(var(--fui-page-padding) - 0.875rem));
+    padding: 3px max(var(--fui-space-1), calc(var(--fui-page-padding) - (var(--fui-control-height) - 1rem) / 2));
     border-block: 1px solid var(--border);
     background: var(--background);
   }

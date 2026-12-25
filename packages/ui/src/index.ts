@@ -199,6 +199,6 @@ export {
 } from "./field-parts";
 export * from "./reduced-motion";
 export * from "./ticker";
-export * from "./canonical-size";
+export { canonicalSize, type ControlSize, type SizeWord } from "./canonical-size";
 export * from "./use-copy";
 export * from "./copy-status";

@@ -1,7 +1,7 @@
 // The class names of a control, for the places that cannot render one: a link that is a tag, a cell that is a key. No hooks
 // and no directive, so a Server Component can call them; `@fabrials/ui/button-variants` is the same idea for `Button`.
 
-import { canonicalSize } from "./canonical-size";
+import { canonicalSize, type SizeWord } from "./canonical-size";
 import { classes } from "./shared";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
@@ -43,12 +43,12 @@ export function tabsListVariants({ variant = "underline", className }: TabsListV
 }
 
 export type ToggleVariant = "default" | "outline" | "plain";
-export type ToggleSize = "default" | "md" | "sm" | "lg";
+export type ToggleSize = SizeWord;
 
 export type ToggleVariantProps = {
   /** `default` sits on the page as a control; `outline` draws only its hairline; `plain` has no look of its own. */
   variant?: ToggleVariant;
-  /** `sm` 26 px, `default` 34 px, `lg` 44 px on every pointer. */
+  /** `sm` 32 px, `default` 40, `lg` 44. */
   size?: ToggleSize;
   className?: string;
 };

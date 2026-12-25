@@ -170,7 +170,7 @@
     flex: none;
     width: 1rem;
     height: 1rem;
-    color: var(--muted-foreground);
+    color: var(--fui-quiet, var(--muted-foreground));
   }
   .fui-date-picker-value {
     min-width: 0;
@@ -180,7 +180,7 @@
     white-space: nowrap;
   }
   .fui-date-picker[data-empty] .fui-date-picker-value {
-    color: var(--muted-foreground);
+    color: var(--fui-quiet, var(--muted-foreground));
   }
   .fui-date-picker:has(.fui-date-picker-clear) .fui-date-picker-trigger {
     padding-inline-end: 2.5rem;
