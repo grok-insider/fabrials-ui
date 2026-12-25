@@ -3512,7 +3512,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "On-screen keyboard",
     "Controls",
     "A keyboard for a script the device's own keyboard lacks, laid out as the host's data.",
-    ["OnScreenKeyboard", "useOnScreenKeyboard", "insertAtCaret", "backspaceAtCaret"],
+    ["OnScreenKeyboard", "useOnScreenKeyboard"],
     [
       ["rows", "OnScreenKey[][]", "The layout, in reading order, of { value, label?, name?, width?, kind?, lang?, id? } per key, with kind char (the default), space, enter, backspace, shift or custom. shift and custom write nothing: they call onKey. The package ships no language of its own."],
       ["target", "RefObject<HTMLInputElement | HTMLTextAreaElement>", "The field the keys type into: a key writes at the caret, replaces the selection and dispatches a real input event, so a React-controlled field updates. Without it the host does everything in onKey."],
@@ -3522,10 +3522,8 @@ export const uiCatalog: UiCatalogItem[] = [
       ["labels", "OnScreenKeyboardLabels", "Overrides visible and accessible strings (falls back to LabelsProvider defaults)."],
       ["disabled", "boolean", "Disables user interaction. Default false."],
       ["useOnScreenKeyboard({ storageKey, defaultOpen })", "() => { open, setOpen, toggle, inputProps }", "Open by itself where the pointer is a finger, held open or shut by the person from then on and remembered in localStorage (read outside render, so the server and the first paint agree). inputProps goes on the field and keeps the device's own keyboard down while this one is up."],
-      ["insertAtCaret", "(value, start, end, text) => { value, caret }", "The same editing as plain values, for a host with its own keyboard. backspaceAtCaret takes a whole cluster; backspaceAtCaretWithoutSegmenter is the plain one for a runtime without Intl.Segmenter."],
-      ["backspaceAtCaret", "(value, start, end, text) => { value, caret }", "The same editing as plain values, for a host with its own keyboard. backspaceAtCaret takes a whole cluster; backspaceAtCaretWithoutSegmenter is the plain one for a runtime without Intl.Segmenter."],
     ],
-    "It is one toolbar with one tab stop: the arrows move by where the keys are on screen (neighbourKey), Home and End stay in the row, and Enter or Space types the key in focus. A press with a finger or the pointer never takes the focus from the field, so the caret stays where the person left it, and backspace deletes a whole cluster, repeating while it is held. Keys are at least 44 px under a finger and never smaller than 32 px; the gaps give way first on a narrow keyboard.",
+    "It is one toolbar with one tab stop: the arrows move by where the keys are on screen, Home and End stay in the row, and Enter or Space types the key in focus. A press with a finger or the pointer never takes the focus from the field, so the caret stays where the person left it, and backspace deletes a whole cluster, repeating while it is held. Keys are at least 44 px under a finger and never smaller than 32 px; the gaps give way first on a narrow keyboard.",
   ),
   ui(
     "toggle",

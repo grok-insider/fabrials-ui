@@ -1,5 +1,7 @@
-// Pure text helpers of MarkedText and TextDiff: where marks fall in a text and what changed between two texts.
-// No React and no DOM, so a server can call them.
+// Whole characters, where marks fall in a text and what changed between two texts. No React and no DOM, so a server can call them.
+
+import { canSegment } from "./count";
+import { segmenter } from "./intl";
 
 export type TextRangeSeverity = "error" | "warning" | "note";
 
@@ -31,52 +33,20 @@ export type TextSegment = {
   index: number | null;
 };
 
-type Segmenter = { segment(input: string): Iterable<{ segment: string; index: number; isWordLike?: boolean }> };
-type SegmenterConstructor = new (locale?: Intl.LocalesArgument, options?: { granularity: "grapheme" | "word" }) => Segmenter;
+// A code point and what joins it, for an engine without `Intl.Segmenter`.
+const CHARACTER = /.(?:[\p{M}\u200d]|(?<=\u200d).)*/gsu;
 
-const segmenterOf = (granularity: "grapheme" | "word", locale?: Intl.LocalesArgument): Segmenter | null => {
-  const constructor = (Intl as unknown as { Segmenter?: SegmenterConstructor }).Segmenter;
-  if (typeof constructor !== "function") return null;
-  try {
-    return new constructor(locale ?? "en", { granularity });
-  } catch {
-    return null;
+/** The whole character that holds the code unit at `offset` of the text: a surrogate pair, an emoji made of several, a letter with its marks. */
+export function characterAt(text: string, offset: number): { start: number; end: number } {
+  if (canSegment()) {
+    const { index, segment } = segmenter(undefined, "grapheme").segment(text).containing(offset)!;
+    return { start: index, end: index + segment.length };
   }
-};
-
-const COMBINING = /^[\p{M}\u200d\ufe0e\ufe0f]$/u;
-
-/** Where a cut may fall without splitting what a reader sees as one character. Without `Intl.Segmenter`: never inside a
- * surrogate pair, and never before a combining mark, a joiner or a variation selector. */
-export function graphemeBoundaries(text: string): number[] {
-  const segmenter = segmenterOf("grapheme");
-  const boundaries = [0];
-  if (segmenter) {
-    for (const part of segmenter.segment(text)) if (part.index > 0) boundaries.push(part.index);
-  } else {
-    let at = 0;
-    for (const char of text) {
-      if (at > 0 && !COMBINING.test(char) && text[at - 1] !== "\u200d") boundaries.push(at);
-      at += char.length;
-    }
+  for (const { 0: character, index } of text.matchAll(CHARACTER)) {
+    const end = index + character.length;
+    if (offset < end) return { start: index, end };
   }
-  if (text.length > 0) boundaries.push(text.length);
-  return boundaries;
-}
-
-/** The last boundary at or before `offset` (`down`), or the first at or after it. `boundaries` is sorted and holds 0 and the length. */
-function snap(boundaries: readonly number[], offset: number, down: boolean): number {
-  let low = 0;
-  let high = boundaries.length - 1;
-  while (low < high) {
-    const middle = down ? Math.ceil((low + high) / 2) : Math.floor((low + high) / 2);
-    if (down) {
-      if (boundaries[middle]! <= offset) low = middle;
-      else high = middle - 1;
-    } else if (boundaries[middle]! >= offset) high = middle;
-    else low = middle + 1;
-  }
-  return boundaries[low] ?? 0;
+  return { start: offset, end: offset };
 }
 
 /**
@@ -87,16 +57,12 @@ function snap(boundaries: readonly number[], offset: number, down: boolean): num
  * others keep their `index`, so their numbers still match the list they came from.
  */
 export function placeRanges(text: string, ranges: readonly Pick<TextRange, "start" | "end">[]): PlacedRange[] {
-  const length = text.length;
-  if (length === 0) return [];
-  const boundaries = graphemeBoundaries(text);
   const placed: PlacedRange[] = [];
   ranges.forEach((range, index) => {
-    if (range == null || !Number.isFinite(range.start) || !Number.isFinite(range.end)) return;
-    const from = Math.min(length, Math.max(0, Math.trunc(range.start)));
-    const to = Math.min(length, Math.max(0, Math.trunc(range.end)));
-    if (to <= from) return;
-    placed.push({ index, start: snap(boundaries, from, true), end: snap(boundaries, to, false) });
+    if (!Number.isFinite(range.start) || !Number.isFinite(range.end)) return;
+    const from = Math.max(0, Math.trunc(range.start));
+    const to = Math.min(text.length, Math.trunc(range.end));
+    if (from < to) placed.push({ index, start: characterAt(text, from).start, end: characterAt(text, to - 1).end });
   });
   placed.sort((a, b) => a.start - b.start || b.end - a.end || a.index - b.index);
   const out: PlacedRange[] = [];
@@ -127,10 +93,8 @@ export type DiffPart = { type: "equal" | "insert" | "delete"; text: string };
 
 /** A text as the pieces a word diff compares: words, runs of spaces, and each other sign on its own. */
 export function wordTokens(text: string, locale?: Intl.LocalesArgument): string[] {
-  if (text.length === 0) return [];
-  const segmenter = segmenterOf("word", locale);
-  if (segmenter) return Array.from(segmenter.segment(text), (part) => part.segment);
-  return text.match(/\s+|[\p{L}\p{N}\p{M}_'’]+|[^\s\p{L}\p{N}\p{M}_'’]/gu) ?? [text];
+  if (canSegment()) return Array.from(segmenter(locale, "word").segment(text), (part) => part.segment);
+  return text.match(/\s+|[\p{L}\p{N}\p{M}_'’]+|[^\s\p{L}\p{N}\p{M}_'’]/gu) ?? [];
 }
 
 // Above this many cells the table of the longest common subsequence is not built: what differs between the shared start and

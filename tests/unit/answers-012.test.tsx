@@ -26,7 +26,7 @@ import {
   type KeyLike,
 } from "../../packages/ui/src/choice-keys";
 import { clampStep, lastStep, stepDelay, stepPlayerReducer, type StepPlayerAction, type StepPlayerState } from "../../packages/ui/src/step-player";
-import { graphemeBoundaries, placeRanges, wordTokens, type DiffPart } from "../../packages/ui/src/text-ranges";
+import { characterAt, placeRanges, wordTokens, type DiffPart } from "../../packages/ui/src/text-ranges";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
@@ -241,14 +241,26 @@ test("setSpeed takes a positive number and nothing else", () => {
 const FAMILY = "👨‍👩‍👧"; // one grapheme: three people joined by zero-width joiners (8 code units)
 const ACCENT = "e\u0301"; // one grapheme: e and a combining acute
 
-test("grapheme boundaries never fall inside a surrogate pair, a joined emoji or a letter and its accent", () => {
-  assert.deepEqual(graphemeBoundaries(""), [0]);
-  assert.deepEqual(graphemeBoundaries("ab"), [0, 1, 2]);
-  assert.deepEqual(graphemeBoundaries("a😀b"), [0, 1, 3, 4]);
-  assert.deepEqual(graphemeBoundaries(`a${ACCENT}b`), [0, 1, 3, 4]);
-  assert.deepEqual(graphemeBoundaries(`x${FAMILY}y`), [0, 1, 1 + FAMILY.length, 2 + FAMILY.length]);
-  // Arabic letters with their vowel marks: a mark stays with its letter.
-  assert.deepEqual(graphemeBoundaries("بَتَ"), [0, 2, 4]);
+/** Where a text may be cut: the edges of its characters. */
+const edges = (text: string) => new Set([0, ...Array.from({ length: text.length }, (_, offset) => characterAt(text, offset).end)]);
+
+test("a character is whole: a surrogate pair, a joined emoji, a letter and its marks, in an engine without Intl.Segmenter too", () => {
+  const { Segmenter } = Intl;
+  for (const engine of [Segmenter, undefined]) {
+    Object.assign(Intl, { Segmenter: engine });
+    try {
+      assert.deepEqual([...edges("")], [0]);
+      assert.deepEqual([...edges("a\nb")], [0, 1, 2, 3]);
+      assert.deepEqual([...edges("a😀b")], [0, 1, 3, 4]);
+      assert.deepEqual([...edges(`a${ACCENT}b`)], [0, 1, 3, 4]);
+      assert.deepEqual([...edges(`x${FAMILY}y`)], [0, 1, 1 + FAMILY.length, 2 + FAMILY.length]);
+      // Arabic letters with their vowel marks: a mark stays with its letter.
+      assert.deepEqual([...edges("بَتَ")], [0, 2, 4]);
+      assert.deepEqual(characterAt("a😀b", 2), { start: 1, end: 3 });
+    } finally {
+      Object.assign(Intl, { Segmenter });
+    }
+  }
 });
 
 test("placeRanges: clamped, in reading order, widened to whole characters, never overlapping; the rest dropped with indexes kept", () => {
@@ -298,7 +310,7 @@ test("a range that would cut a character is widened to hold it whole", () => {
 
 test("segmentText: the pieces join back into the text, for every pair of offsets, and no piece cuts a character", () => {
   const text = `I go 😀 to caf${ACCENT} ${FAMILY}!`;
-  const boundaries = new Set(graphemeBoundaries(text));
+  const boundaries = edges(text);
   for (let start = -1; start <= text.length + 1; start += 1) {
     for (let end = -1; end <= text.length + 1; end += 1) {
       const segments = segmentText(text, [{ start, end }]);

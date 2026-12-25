@@ -11,7 +11,7 @@ import {
   SidebarInsetHeader,
   SidebarProvider,
 } from "../../packages/ui/src/index";
-import { backspaceAtCaret, backspaceAtCaretWithoutSegmenter, insertAtCaret } from "../../packages/ui/src/caret";
+import { backspaceAtCaret, insertAtCaret } from "../../packages/ui/src/caret";
 import { commitDecision } from "../../packages/ui/src/editable-text-logic";
 import { neighbourKey, type KeyBox } from "../../packages/ui/src/key-nav";
 import {
@@ -44,36 +44,28 @@ test("a key goes in at the caret, replacing what was selected", () => {
   assert.deepEqual(insertAtCaret("كِتَاب", 0, 0, "و"), { value: "وكِتَاب", caret: 1 });
 });
 
-test("backspace takes the selection, or a whole cluster: a letter keeps its marks", () => {
-  assert.deepEqual(backspaceAtCaret("hola", 4, 4), { value: "hol", caret: 3 });
-  assert.deepEqual(backspaceAtCaret("hello", 1, 4), { value: "ho", caret: 1 });
-  assert.deepEqual(backspaceAtCaret("abc", 0, 0), { value: "abc", caret: 0 });
-  assert.deepEqual(backspaceAtCaret("", 0, 0), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaret("abc", null, null), { value: "ab", caret: 2 });
-  // A letter with a vowel mark is one cluster: both go.
-  assert.deepEqual(backspaceAtCaret("بَ", 2, 2), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaret("كِتَاب", 6, 6), { value: "كِتَا", caret: 5 });
-  // A caret inside a cluster deletes that cluster.
-  assert.deepEqual(backspaceAtCaret("بَ", 1, 1), { value: "", caret: 0 });
-  // A joined emoji, a surrogate pair and a variation selector each stay whole.
-  assert.deepEqual(backspaceAtCaret("👨‍👩‍👧", 8, 8), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaret("a😀", 3, 3), { value: "a", caret: 1 });
-  assert.deepEqual(backspaceAtCaret("❤️", 2, 2), { value: "", caret: 0 });
-});
-
-test("backspace without Intl.Segmenter walks back over marks, joiners and surrogate pairs", () => {
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("hola", 4, 4), { value: "hol", caret: 3 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("hello", 1, 4), { value: "ho", caret: 1 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("abc", 0, 0), { value: "abc", caret: 0 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("بَ", 2, 2), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("بَ", 1, 1), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("كِتَاب", 6, 6), { value: "كِتَا", caret: 5 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("👨‍👩‍👧", 8, 8), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("a😀", 3, 3), { value: "a", caret: 1 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("❤️", 2, 2), { value: "", caret: 0 });
-  // Both roads agree wherever a cluster is made of marks.
-  for (const [value, caret] of [["بَ", 2], ["كِتَاب", 6], ["a😀", 3], ["👨‍👩‍👧", 8], ["", 0]] as const)
-    assert.deepEqual(backspaceAtCaretWithoutSegmenter(value, caret, caret), backspaceAtCaret(value, caret, caret), value);
+test("backspace takes the selection, or a whole character with its marks, in an engine without Intl.Segmenter too", () => {
+  const { Segmenter } = Intl;
+  for (const engine of [Segmenter, undefined]) {
+    Object.assign(Intl, { Segmenter: engine });
+    try {
+      assert.deepEqual(backspaceAtCaret("hola", 4, 4), { value: "hol", caret: 3 });
+      assert.deepEqual(backspaceAtCaret("hello", 1, 4), { value: "ho", caret: 1 });
+      assert.deepEqual(backspaceAtCaret("abc", 0, 0), { value: "abc", caret: 0 });
+      assert.deepEqual(backspaceAtCaret("", 0, 0), { value: "", caret: 0 });
+      assert.deepEqual(backspaceAtCaret("abc", null, null), { value: "ab", caret: 2 });
+      // A letter goes with its vowel mark, and a caret between the two takes both.
+      assert.deepEqual(backspaceAtCaret("بَ", 2, 2), { value: "", caret: 0 });
+      assert.deepEqual(backspaceAtCaret("بَ", 1, 1), { value: "", caret: 0 });
+      assert.deepEqual(backspaceAtCaret("كِتَاب", 6, 6), { value: "كِتَا", caret: 5 });
+      // An emoji made of several, a surrogate pair and a variation selector each stay whole, and so does what stands after them.
+      assert.deepEqual(backspaceAtCaret("👨‍👩‍👧", 8, 8), { value: "", caret: 0 });
+      assert.deepEqual(backspaceAtCaret("a😀", 3, 3), { value: "a", caret: 1 });
+      assert.deepEqual(backspaceAtCaret("❤️\nb", 2, 2), { value: "\nb", caret: 0 });
+    } finally {
+      Object.assign(Intl, { Segmenter });
+    }
+  }
 });
 
 // -------------------------------------------------------------------------------------------------------- the picture
