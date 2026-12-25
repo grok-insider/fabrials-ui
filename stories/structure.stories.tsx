@@ -71,6 +71,7 @@ import {
   WorkspaceShell,
   placeholderList,
   placeholderText,
+  badgeVariants,
 } from "@fabrials/ui";
 
 const meta = {
@@ -890,6 +891,13 @@ function LabelRows({ wrap = false }: { wrap?: boolean }) {
         </SidebarMenuButton>
       </SidebarMenuItem>
       <SidebarMenuItem>
+        <SidebarMenuButton size="touch" render={<a href="#own-tag" />}>
+          <FolderOpen aria-hidden />
+          <span className={name}>{longName}</span>
+          <span className={badgeVariants()}>New</span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+      <SidebarMenuItem>
         <SidebarMenuButton size="touch" render={<a href="#short" />}>
           <Inbox aria-hidden />
           <span className={name}>Inbox</span>
@@ -918,7 +926,7 @@ function NavigationLabelsPage() {
       title="Navigation labels"
       description="A row cuts a long name with an ellipsis. The rule costs no specificity, so a class of your own on the name wins without !important (a touch screen has no tooltip: let it wrap), and a trailing count or tag keeps its own width."
     >
-      <Block title="Cut by default" description="The name is on one line and ends in an ellipsis; a SidebarMenuBadge and a Badge after it keep their full width. The last row is short: nothing is cut.">
+      <Block title="Cut by default" description="The name is on one line and ends in an ellipsis; a SidebarMenuBadge, a Badge and a tag of your own drawn with badgeVariants() keep their full width after it. The last row is short: nothing is cut.">
         <div className="catalogue-grid">
           <Frame width={280} surface="sidebar">
             <nav aria-label="Cut labels">

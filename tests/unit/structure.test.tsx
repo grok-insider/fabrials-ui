@@ -149,7 +149,7 @@ test("sidebar menu: rows render without a provider (expanded), the count is a sp
   assert.equal(bar["inset-inline-start"], "0");
   assert.equal(bar.width, "var(--fui-bar)");
   // A count, a state or a tag keeps its width at the end of the row, and the name is what gives way.
-  assert.deepEqual(declared(styles, '.fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, .fui-status, [data-slot="badge"]):not(:first-child)'), { flex: "none", "margin-inline-start": "auto" });
+  assert.deepEqual(declared(styles, '.fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"]):not(:first-child)'), { flex: "none", "margin-inline-start": "auto" });
 });
 
 // ------------------------------------------------------------------------------ Resizable
