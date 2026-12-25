@@ -403,7 +403,7 @@ function SidebarMenuButton({
     tooltip?: string | RowTooltip;
   }) {
   const shared = React.useContext(SidebarPlaceContext)?.tooltip;
-  return useRender({
+  const row = useRender({
     defaultTagName: "button",
     props: mergeProps<"button">(
       {
@@ -413,15 +413,13 @@ function SidebarMenuButton({
       },
       props,
     ),
-    // The row is a trigger whether or not the tooltip is there, so folding the sidebar never replaces the row that has the focus.
-    render:
-      tooltip && shared ? (
-        <BaseTooltip.Trigger handle={shared} payload={typeof tooltip === "string" ? { children: tooltip } : tooltip} render={render} />
-      ) : (
-        render
-      ),
+    render,
     state: { slot: "sidebar-menu-button", sidebar: "menu-button", size, variant, active: isActive },
   });
+  if (!tooltip || !shared) return row;
+  // A trigger whether or not the tooltip is there, so folding the sidebar never replaces the row that has the focus. It is drawn
+  // first: a `disabled` given to the trigger would turn off the tooltip and leave the row on.
+  return <BaseTooltip.Trigger handle={shared} id={props.id} payload={typeof tooltip === "string" ? { children: tooltip } : tooltip} render={row} />;
 }
 
 function SidebarMenuAction({

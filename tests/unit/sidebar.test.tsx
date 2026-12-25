@@ -86,6 +86,20 @@ test("folding changes no row: the same element, and the same markup but for the 
   assert.equal(row(renderToStaticMarkup(<Shell />)), row(renderToStaticMarkup(<Shell open={false} />)));
 });
 
+test("a row that is off stays off where it has a tooltip", () => {
+  const row = (collapsible: "icon" | "offcanvas") =>
+    renderToStaticMarkup(
+      <SidebarProvider>
+        <Sidebar aria-label="Projects" collapsible={collapsible}>
+          <SidebarMenuButton disabled tooltip="Members">
+            <span>Members</span>
+          </SidebarMenuButton>
+        </Sidebar>
+      </SidebarProvider>,
+    ).match(/<button[^>]*class="fui-sidebar-menu-button"[^>]*>/)![0];
+  for (const kind of ["icon", "offcanvas"] as const) assert.match(row(kind), / disabled=""/, kind);
+});
+
 test("the provider imports no router: the page's own value closes the phone's sheet", () => {
   assert.doesNotMatch(source, /from "next|react-router|usePathname/);
 });
