@@ -73,10 +73,10 @@
   .fui-tabs-indicator:not([hidden]) ~ .fui-tab::after {
     content: none;
   }
-  /* A panel is a stop of Tab: its ring lies on the line of its tabs, which an outline further out would cross. */
+  /* A panel is a stop of Tab: the margin is the place of its ring, between the line of the tabs and the words. */
   .fui-tab-panel {
-    padding-block-start: var(--fui-space-5);
-    outline-offset: 0;
+    margin-block-start: var(--fui-space-1-5);
+    padding-block-start: calc(var(--fui-space-5) - var(--fui-space-1-5));
   }
   /* One line that scrolls. The strip is 4 px wider than its column on both sides, so that the ring of its first tab is whole;
      the tabs and the hairline stay on the column. */
@@ -217,8 +217,8 @@
   }
   /* The first line of the panel is on the line of the first tab. */
   .fui-tabs[data-orientation="vertical"] > .fui-tab-panel {
+    margin-block-start: 0;
     padding-block-start: calc((var(--fui-control-height-sm) - var(--fui-leading-sm)) / 2);
-    outline-offset: 2px;
   }
   @media (max-width: 47.99rem) {
     .fui-tabs[data-orientation="vertical"] {
@@ -233,6 +233,7 @@
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   }
   .fui-dialog-body[data-scroll="false"] > .fui-tabs > .fui-tab-panel {
+    margin: 0;
     overflow: auto;
     outline-offset: -2px;
   }

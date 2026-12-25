@@ -86,7 +86,7 @@ test("tabs beside their panel: the current one is a fill, the first line of the 
   expect((await box(piece.getByRole("tabpanel"))).top).toBe(panel.top);
 });
 
-test("the panel is the next stop of Tab and shows it, with a ring that lies on the line of its tabs and never crosses them", async ({ page }) => {
+test("the panel is the next stop of Tab and shows it, with a ring that is clear of its tabs and of its words", async ({ page }) => {
   await open(page, "tabs");
   for (const id of ["line", "segments", "vertical"]) {
     const piece = page.getByTestId(id);
@@ -94,9 +94,10 @@ test("the panel is the next stop of Tab and shows it, with a ring that lies on t
     await piece.getByRole("tab", { selected: true }).focus();
     await page.keyboard.press("Tab");
     await expect(panel, id).toBeFocused();
-    const [around, list] = [(await ring(panel))!, await box(piece.getByRole("tablist"))];
+    const [around, list, text] = [(await ring(panel))!, await box(piece.getByRole("tablist")), await words(panel)];
     if (id === "vertical") expect(around.left).toBeGreaterThan(list.right);
-    else expect(around.top, id).toBeCloseTo(list.bottom - 2, 0);
+    else expect(around.top, id).toBeCloseTo(list.bottom + 2, 0);
+    expect(text.left - around.left, id).toBeCloseTo(4, 0);
   }
 });
 
