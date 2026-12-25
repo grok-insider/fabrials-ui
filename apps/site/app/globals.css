@@ -147,10 +147,3 @@
     opacity: 0;
   }
 }
-
-/* Room for the arrows that stand outside a carousel. */
-.fui-carousel-frame {
-  max-width: 100%;
-  overflow: hidden;
-  padding-inline: 3rem;
-}

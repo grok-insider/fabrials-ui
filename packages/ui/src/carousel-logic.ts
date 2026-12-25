@@ -1,4 +1,17 @@
-// Origin: Fabrials, 0.12. Pure rules of the carousel's keyboard, kept out of the client module so they can be tested alone.
+// The rules of the carousel's keyboard, and its words. No Embla here, so whoever sets the words does not need it.
+
+export type CarouselLabels = {
+  /** What the region is, read after its name. */
+  role: string;
+  /** What each slide is, read after its place. */
+  slideRole: string;
+  /** The name of the key that goes back. */
+  previous: string;
+  /** The name of the key that goes on. */
+  next: string;
+  /** The name of a slide, from its place and the count: "3 of 7". */
+  slide: (index: number, count: number) => string;
+};
 
 export type CarouselMove = "previous" | "next" | "first" | "last";
 

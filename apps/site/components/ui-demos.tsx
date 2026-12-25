@@ -587,19 +587,17 @@ const demos: Record<string, () => ReactNode> = {
   ),
   carousel: () => (
     <Frame>
-      <div className="fui-carousel-frame">
-        <Carousel aria-label="Citations">
-          <CarouselContent>
-            {["Usage report", "Account list", "Sync log"].map((item) => (
-              <CarouselItem key={item}>
-                <div className="rounded-lg border p-6 text-sm">{item}</div>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
-        </Carousel>
-      </div>
+      <Carousel aria-label="Citations">
+        <CarouselContent>
+          {["Usage report", "Account list", "Sync log"].map((item) => (
+            <CarouselItem key={item}>
+              <div className="rounded-sm bg-card p-6 text-sm">{item}</div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
+      </Carousel>
     </Frame>
   ),
   spinner: () => (

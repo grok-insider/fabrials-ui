@@ -11,6 +11,11 @@ import {
   BulkActionsRoot,
   BulkActionsStatus,
   Calendar,
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
   CodePanel,
   CodeTabs,
   CollectionToolbar,
@@ -316,6 +321,24 @@ test("SeriesChart: the table and the empty plot take their words from labels", (
         <SeriesChart caption="Tokens" data={DATA} labels={labels} series={SERIES} xKey="day" />
         <SeriesChart caption="Tokens" data={[]} labels={labels} series={SERIES} xKey="day" />
       </>
+    ),
+  });
+});
+
+test("Carousel: what it is, what a slide is and its two keys take their words from labels", () => {
+  translates({
+    scope: "carousel",
+    labels: { role: "carrusel", slideRole: "diapositiva", previous: "Diapositiva anterior", next: "Diapositiva siguiente" },
+    english: ["carousel", "slide", "Previous slide", "Next slide"],
+    translated: ["carrusel", "diapositiva", "Diapositiva anterior", "Diapositiva siguiente"],
+    draw: (labels) => (
+      <Carousel aria-label="Informes" labels={labels}>
+        <CarouselContent>
+          <CarouselItem>Uso</CarouselItem>
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
+      </Carousel>
     ),
   });
 });

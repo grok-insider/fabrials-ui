@@ -156,19 +156,17 @@ function CatalogueGallery() {
         <p className="catalogue-row">
           <Spinner /> Refreshing the pool
         </p>
-        <div className="fui-carousel-frame">
-          <Carousel aria-label="Citations">
-            <CarouselContent>
-              {["Usage report", "Account list"].map((item) => (
-                <CarouselItem key={item}>
-                  <div className="catalogue-slide">{item}</div>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
-          </Carousel>
-        </div>
+        <Carousel aria-label="Citations">
+          <CarouselContent>
+            {["Usage report", "Account list"].map((item) => (
+              <CarouselItem key={item}>
+                <div className="catalogue-slide">{item}</div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
         <Separator />
         <Field label="Workspace">
           <Combobox items={["North", "South"]}>
