@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { kbdExamples } from "../../apps/site/components/examples/actions";
 
 const description =
-  "Keys as keycaps in mono, alone or as a combination; the modifier key reads ⌘ on Apple systems and Ctrl elsewhere.";
+  "Keys as flat keycaps, alone, together or one after the other; the modifier key reads ⌘ on Apple systems and Ctrl elsewhere.";
 
 const meta = {
   title: "Components/Kbd",

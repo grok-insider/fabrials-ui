@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import {
   Avatar,
   AvatarFallback,
+  AvatarGroup,
+  Badge,
   Button,
   Card,
   CardAction,
@@ -11,7 +13,13 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
   DirectionProvider,
+  IconButton,
+  Separator,
   Stat,
   StatGroup,
   StatusDot,
@@ -150,7 +158,10 @@ export const Lines: Story = {
 
 type FactWords = {
   feed: { title: string; all: string; restore: string; events: { title: string; time: string; detail?: string; who?: string; removed?: boolean; tone?: Tone }[] };
+  record: { title: string; people: string; plan: string; state: string; role: string; name: string; note: string; edit: string; values: [plan: string, state: string, role: string, name: string, note: string] };
 };
+
+const PEOPLE = ["KN", "AL", "MR", "PS", "RK", "LF", "ZO"];
 
 const FACTS: FactWords = {
   feed: {
@@ -163,6 +174,17 @@ const FACTS: FactWords = {
       { title: "Bruno joined", time: "yesterday", who: "BM" },
       { title: "The name of the workspace changed, and the new one needs a second line", time: "2 days ago" },
     ],
+  },
+  record: {
+    title: "Harbour",
+    people: "7 members",
+    plan: "Plan",
+    state: "State",
+    role: "Your role",
+    name: "Address",
+    note: "A term from data that is long enough to wrap",
+    edit: "Change the address",
+    values: ["Team, 12 seats", "Reachable", "Owner", "harbour.example.test", "What it says needs more than one line of its own, so the first lines stand together and the rest runs on below."],
   },
 };
 
@@ -178,38 +200,80 @@ const FACTS_ARABIC: FactWords = {
       { title: "تغيّر اسم مساحة العمل، والاسم الجديد طويل بما يكفي ليحتاج إلى سطر ثانٍ", time: "قبل يومين" },
     ],
   },
+  record: {
+    title: "ميناء",
+    people: "7 أعضاء",
+    plan: "الخطة",
+    state: "الحالة",
+    role: "دورك",
+    name: "العنوان",
+    note: "مصطلح من البيانات طويل بما يكفي ليلتف على سطرين",
+    edit: "تغيير العنوان",
+    values: ["فريق، 12 مقعدًا", "متاح", "مالك", "harbour.example.test", "يحتاج هذا النص إلى أكثر من سطر واحد، فتقف الأسطر الأولى معًا ويستمر الباقي في الأسفل."],
+  },
 };
 
-function Records({ words: { feed } }: { words: FactWords }) {
+function Records({ words: { feed, record } }: { words: FactWords }) {
+  const [plan, state, role, name, note] = record.values;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{feed.title}</CardTitle>
-        <CardAction><a href="#all">{feed.all}</a></CardAction>
-      </CardHeader>
-      <CardContent>
-        <Timeline>
-          {feed.events.map((event) => (
-            <TimelineItem
-              actions={event.removed && <Button size="sm" variant="ghost">{feed.restore}</Button>}
-              icon={event.removed ? <Trash2 /> : event.who && <Avatar size="xs"><AvatarFallback>{event.who}</AvatarFallback></Avatar>}
-              key={event.title}
-              time={event.time}
-              title={event.title}
-              tone={event.tone}
-            >
-              {event.detail}
-            </TimelineItem>
-          ))}
-        </Timeline>
-      </CardContent>
-    </Card>
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle>{feed.title}</CardTitle>
+          <CardAction><a href="#all">{feed.all}</a></CardAction>
+        </CardHeader>
+        <CardContent>
+          <Timeline>
+            {feed.events.map((event) => (
+              <TimelineItem
+                actions={event.removed && <Button size="sm" variant="ghost">{feed.restore}</Button>}
+                icon={event.removed ? <Trash2 /> : event.who && <Avatar size="xs"><AvatarFallback>{event.who}</AvatarFallback></Avatar>}
+                key={event.title}
+                time={event.time}
+                title={event.title}
+                tone={event.tone}
+              >
+                {event.detail}
+              </TimelineItem>
+            ))}
+          </Timeline>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{record.title}</CardTitle>
+        </CardHeader>
+        <CardContent className="catalogue-stack">
+          <AvatarGroup aria-label={record.people} max={5} role="img">
+            {PEOPLE.map((who) => (
+              <Avatar key={who}>
+                <AvatarFallback>{who}</AvatarFallback>
+              </Avatar>
+            ))}
+          </AvatarGroup>
+          <Separator />
+          <DescriptionList layout="auto">
+            <DescriptionItem><DescriptionTerm>{record.plan}</DescriptionTerm><DescriptionDetails>{plan}</DescriptionDetails></DescriptionItem>
+            <DescriptionItem><DescriptionTerm>{record.state}</DescriptionTerm><DescriptionDetails><StatusDot label={state} tone="success" /></DescriptionDetails></DescriptionItem>
+            <DescriptionItem><DescriptionTerm>{record.role}</DescriptionTerm><DescriptionDetails><Badge tone="info">{role}</Badge></DescriptionDetails></DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>{record.name}</DescriptionTerm>
+              <DescriptionDetails style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-1)" }}>
+                <code dir="ltr" style={{ fontFamily: "var(--fui-font-mono)", fontSize: "var(--fui-text-xs)" }}>{name}</code>
+                <IconButton label={record.edit} size="icon-sm"><Pencil /></IconButton>
+              </DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem><DescriptionTerm>{record.note}</DescriptionTerm><DescriptionDetails>{note}</DescriptionDetails></DescriptionItem>
+          </DescriptionList>
+        </CardContent>
+      </Card>
+    </>
   );
 }
 
 export const Facts: Story = {
   render: () => (
-    <Page description="A feed, as a page shows it, and the same right to left." title="Facts and people" wide>
+    <Page description="A feed, the people of a record and its properties, and the same right to left." title="Facts and people" wide>
       <BothWays start={<Records words={FACTS} />} end={<Records words={FACTS_ARABIC} />} />
     </Page>
   ),

@@ -321,7 +321,7 @@ export const kbdExamples: ExampleSet = {
       id: "keys",
       title: "Keys and combinations",
       description:
-        "`Kbd` is one key as a keycap in mono. `KbdGroup` holds a combination; `<Kbd mod />` is ⌘ on Apple systems and Ctrl elsewhere, so one line serves both.",
+        "`Kbd` is one key. `KbdGroup` holds a combination; `<Kbd mod />` is ⌘ on Apple systems and Ctrl elsewhere, so one line serves both.",
       code: `<KbdGroup>
   <Kbd mod />
   <Kbd>K</Kbd>
@@ -352,6 +352,25 @@ export const kbdExamples: ExampleSet = {
             <Kbd>i</Kbd>
           </KbdGroup>
         </p>
+      ),
+    },
+    {
+      id: "button",
+      title: "In a button",
+      description:
+        "A keycap in a button takes the ink of a solid one. Hide the keys from a screen reader and say them once in `aria-keyshortcuts`, so the button keeps its name.",
+      code: `<Button aria-keyshortcuts="C">
+  Compose <Kbd aria-hidden>C</Kbd>
+</Button>`,
+      render: () => (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-2)" }}>
+          <Button aria-keyshortcuts="C">
+            Compose <Kbd aria-hidden>C</Kbd>
+          </Button>
+          <Button aria-keyshortcuts="/" variant="outline">
+            Search <Kbd aria-hidden>/</Kbd>
+          </Button>
+        </div>
       ),
     },
   ],

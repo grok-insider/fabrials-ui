@@ -284,4 +284,19 @@
     line-height: 1;
     white-space: nowrap;
   }
+  /* The neutral fill and the muted ink are the page's: on a solid button both come from the ink of its label. */
+  :is(.fui-button:is([data-variant="default"], [data-variant="accent"], [data-variant="destructive"]), .fui-button-default, .fui-button-accent, .fui-button-destructive)
+    :is(.fui-kbd, .fui-kbd-separator) {
+    color: inherit;
+  }
+  :is(.fui-button:is([data-variant="default"], [data-variant="accent"], [data-variant="destructive"]), .fui-button-default, .fui-button-accent, .fui-button-destructive)
+    .fui-kbd {
+    background: color-mix(in oklab, currentColor 13%, transparent);
+  }
+  @media (forced-colors: active) {
+    .fui-kbd {
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
+  }
 }

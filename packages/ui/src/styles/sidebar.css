@@ -129,9 +129,8 @@
     padding: var(--fui-space-3);
   }
   .fui-sidebar-separator.fui-separator {
-    width: auto;
-    margin: 0 var(--fui-space-3);
-    background: var(--sidebar-border);
+    margin-inline: var(--fui-space-3);
+    border-color: var(--sidebar-border);
   }
   .fui-sidebar-content {
     display: flex;

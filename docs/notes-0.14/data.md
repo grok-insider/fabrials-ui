@@ -40,6 +40,10 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `SuggestionCard`: the tone of an interactive card under the pointer, one step more while it is pressed, and an icon that keeps its colour. Its text starts 16 px in (it was 14).
 - `Timeline`: an event is a 6 px mark on the rail, in its tone. An `icon` is drawn as it is, 16 px, without the tinted box of 28 px it had, and a face (`Avatar` of size `xs`, or an `img` of 20 px) stands in the same place. The rail runs through every mark and has no loose end. The text of an event is 14/20 and starts 36 px from the edge of the list (it was 48). A button in `actions` no longer pushes the title below its mark. Straight inside a `CardContent` the feed stands on the line of the card. The class `fui-timeline-dot` is gone.
 - `TimelineItem fresh` fades in and keeps a tint for a moment, and both end in nothing. With reduced motion there was a tint that stayed for good; now the event is one like the others from the start, so say what is new in words when that matters ("3 new").
+- `AvatarGroup`: a face covers less of the one before it (4 px at 32 px, 2 at 20 and 24, 6 at 40, 8 at 56; it was 8, 4 or 6), so two letters stay whole. Without `size` the group and its count take the size of the first avatar, and `AvatarGroupCount` written by hand takes the size of the group: "+3" was 32 px beside faces of 40. A badge of any tone is drawn in forced colours; only the default one was.
+- `Kbd` in a solid button is a tint of the button's own ink; it was muted grey on ink, which could not be read. In forced colours a keycap keeps its shape.
+- `Separator` has no margin: the gap of its parent is the space on both sides (it was 8 px, which most places undid). It is drawn as a border in `--fui-separator`, so a colour of yours on it is `border-color` and not `background`, and it is still there in forced colours, in a menu too.
+- `DescriptionList`: a term stands on the baseline of the first line of its details, so a tag, a state or a row with a button in them no longer sits lower than its term. Where the details start with a picture in a row of their own, give that row `align-items: baseline`.
 
 ## Design
 
@@ -67,6 +71,7 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `references/components.md`, the row of `Item`: "Records as rows: one stretched target, controls above it, a fill for the open record and a tint for a ticked one, the focus ring inside the row; in a narrow list a lone control keeps the end of its row and several go under the text; straight in a `CardContent` the rows run from edge to edge". The row of `ListBox` adds: "one choice is filled, several are tinted".
 - `references/components.md`, the row of `Card`: "`CardAction` ends the first line of the title (a key, a tag, a link); `CardCaption` is a caption of 12 px at its foot", without "mono". The row of `Timeline`: "An event feed, newest first: a mark in the tone of the event, or its `icon`, on a rail; `fresh` tints a new item once".
 - `references/style-rules.md`, what is round by nature: take the timeline dots out; the mark of an event is the square of a state.
+- `references/components.md`, the row of `Skeleton`, `Separator`: "a hairline between two groups, with no margin of its own: the parent's gap is the space".
 
 ## Third party
 

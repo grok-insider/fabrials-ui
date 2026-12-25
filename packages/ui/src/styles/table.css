@@ -225,8 +225,7 @@
       grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr);
     }
   }
-  /* A long term takes two fifths of the list at most and wraps there; the details keep the rest. Before, the term's
-     column grew with the term, and a term from data left its details a column one letter wide. */
+  /* A long term takes two fifths of the list at most and wraps there, so that a term from data leaves its details a column. */
   .fui-description-list:not([data-layout]),
   .fui-description-list[data-layout="grid"] {
     grid-template-columns: fit-content(40%) minmax(0, 1fr);
@@ -240,6 +239,7 @@
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
+    align-items: baseline;
     column-gap: var(--fui-space-6);
     padding: var(--fui-space-2-5) 0;
     border-top: 1px solid var(--fui-separator);

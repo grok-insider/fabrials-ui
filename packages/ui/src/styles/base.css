@@ -148,18 +148,17 @@
     white-space: nowrap;
     border: 0;
   }
+  /* An edge and not a fill, so that it is still there in forced colours. The space round it is its parent's. */
   .fui-separator {
     flex-shrink: 0;
-    height: 1px;
-    margin: var(--fui-space-2) 0;
-    border: 0;
-    background: var(--border);
+    margin: 0;
+    border: 0 solid var(--fui-separator);
+    border-block-start-width: 1px;
   }
   .fui-separator[data-orientation="vertical"] {
     align-self: stretch;
-    width: 1px;
-    height: auto;
-    margin: 0 var(--fui-space-2);
+    border-block-start-width: 0;
+    border-inline-start-width: 1px;
   }
   @media (prefers-reduced-motion: no-preference) {
     .fui-rise {

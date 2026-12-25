@@ -36,6 +36,19 @@ const edges = (locator: Locator) =>
 /** The half of the bench that reads in a direction. */
 const half = (page: Page, direction: "ltr" | "rtl") => page.locator(direction === "rtl" ? '[dir="rtl"]' : "section:not(:has([dir='rtl']))").first();
 
+/** Where the letters of a text stand: the baseline of its first line. */
+const feet = (locator: Locator) =>
+  locator.evaluateAll((nodes) => {
+    const canvas = document.createElement("canvas").getContext("2d")!;
+    return nodes.map((node) => {
+      const text = document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode()!;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      canvas.font = getComputedStyle(text.parentElement!).font;
+      return range.getClientRects()[0]!.top + Math.round(canvas.measureText("x").fontBoundingBoxAscent);
+    });
+  });
+
 for (const story of ["lines", "facts"]) {
   for (const theme of ["light", "dark"]) {
     for (const width of [390, 768, 1440]) {
@@ -204,18 +217,54 @@ for (const [direction, start] of [["ltr", "left"], ["rtl", "right"]] as const) {
 
 test("the link at the end of a card's title stands on its baseline and adds nothing to the header", async ({ page }) => {
   await open(page, { story: "tests-data--facts" });
-  const header = await page.locator(".fui-card-header").first().evaluate((node) => {
-    const foot = (part: string) => {
-      const range = document.createRange();
-      range.selectNodeContents(node.querySelector(part)!);
-      return range.getBoundingClientRect().bottom;
-    };
-    // Plex Sans reaches as far under the line at 14 px as at 16, so the same foot is the same baseline.
-    return { off: foot(".fui-card-title") - foot(".fui-card-action a"), height: node.getBoundingClientRect().height };
-  });
-  expect(Math.abs(header.off)).toBeLessThan(0.5);
+  const header = page.locator(".fui-card-header").first();
+  const [title, link] = await feet(header.locator(".fui-card-title, .fui-card-action a"));
+  expect(Math.abs(title! - link!)).toBeLessThan(0.5);
   // The padding above, and one line of the title.
-  expect(header.height).toBe(20 + 24);
+  expect((await header.boundingBox())!.height).toBe(20 + 24);
+});
+
+// ---------------------------------------------------------------- people and properties
+
+test("the faces of a group leave two letters whole, in both directions, and the count is as tall as they are", async ({ page }) => {
+  await open(page, { story: "tests-data--facts" });
+  for (const direction of ["ltr", "rtl"] as const) {
+    const all = half(page, direction).locator(".fui-avatar-group > *");
+    const faces = await all.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON() as DOMRect));
+    const letters = await edges(all);
+    expect(faces.map((face) => [face.width, face.height])).toEqual(Array(6).fill([32, 32]));
+    for (const [index, next] of faces.slice(1).entries()) {
+      // The next face is drawn over this one, with a ring of 2 px round it.
+      expect(direction === "ltr" ? next.left - letters[index]!.right : letters[index]!.left - next.right, `${direction} ${index}`).toBeGreaterThanOrEqual(2);
+    }
+  }
+});
+
+test("a term stands on the baseline of its details, be they text, a state, a tag or a row with a button", async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await open(page, { story: "tests-data--facts", width });
+    const list = half(page, "ltr").locator(".fui-description-list");
+    const terms = await feet(list.locator("dt"));
+    const details = await feet(list.locator("dd"));
+    expect(terms).toHaveLength(5);
+    // On a phone the list is narrower than 30rem and each term stands over its details.
+    if (width === 390) terms.forEach((term, index) => expect(details[index]! - term).toBeGreaterThan(16));
+    else terms.forEach((term, index) => expect(Math.abs(details[index]! - term), `row ${index + 1}`).toBeLessThan(1));
+  }
+});
+
+test("a separator is a hairline with no margin of its own, and is still drawn in forced colours", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await open(page, { story: "tests-data--facts" });
+  const line = await page.locator("hr.fui-separator").first().evaluate((node) => {
+    const style = getComputedStyle(node);
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "CanvasText";
+    const ink = getComputedStyle(probe).color;
+    probe.remove();
+    return { height: node.getBoundingClientRect().height, margin: style.margin, drawn: style.borderTopColor === ink, width: node.getBoundingClientRect().width === node.parentElement!.clientWidth - 40 };
+  });
+  expect(line).toEqual({ height: 1, margin: "0px", drawn: true, width: true });
 });
 
 // ---------------------------------------------------------------- hidden tables

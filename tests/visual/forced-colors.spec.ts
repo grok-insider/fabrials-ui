@@ -208,6 +208,14 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await style(page, ".fui-timeline-marker .fui-status-dot", ["backgroundColor"])).toEqual({ backgroundColor: system.CanvasText });
     });
 
+    test("people: a badge of any tone is a shape, and a count is words in a box", async ({ page }) => {
+      await open(page, "tests-media--people", scheme);
+      const system = await palette(page);
+      const badges = await page.locator(".fui-avatar-badge").evaluateAll((nodes) => nodes.map((node) => [node.childNodes.length > 0, getComputedStyle(node).backgroundColor, getComputedStyle(node).borderTopColor]));
+      expect(new Set(badges.map(([count]) => count)).size).toBe(2);
+      for (const [count, fill, edge] of badges) expect([fill, edge]).toEqual(count ? [system.Canvas, system.CanvasText] : [system.CanvasText, system.Canvas]);
+    });
+
     test("states: a hollow mark is an edge with no fill, and a state without a plate gets no box", async ({ page }) => {
       await open(page, "tests-feedback--tags", scheme);
       const system = await palette(page);

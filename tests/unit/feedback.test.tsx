@@ -146,6 +146,10 @@ test("kbd: mod prints the server default and a sequence puts a translatable word
   const sequence = renderToStaticMarkup(<KbdGroup sequence><Kbd>g</Kbd><Kbd>i</Kbd></KbdGroup>);
   assert.match(sequence, /data-sequence="true"/);
   assert.match(sequence, /<kbd class="fui-kbd">g<\/kbd><span class="fui-kbd-separator">then<\/span><kbd class="fui-kbd">i<\/kbd>/);
+  // On a solid button the page's fill and its muted ink cannot be seen: both come from the ink of the label.
+  const solid = ':is(.fui-button:is([data-variant="default"], [data-variant="accent"], [data-variant="destructive"]), .fui-button-default, .fui-button-accent, .fui-button-destructive)';
+  assert.equal(declared(styles, `${solid} .fui-kbd`).background, "color-mix(in oklab, currentColor 13%, transparent)");
+  assert.equal(declared(styles, `${solid} :is(.fui-kbd, .fui-kbd-separator)`).color, "inherit");
   const translated = renderToStaticMarkup(<KbdGroup sequence separator="luego"><Kbd>g</Kbd><Kbd>i</Kbd><Kbd>x</Kbd></KbdGroup>);
   assert.equal((translated.match(/luego/g) ?? []).length, 2);
 });

@@ -370,11 +370,13 @@ function KeysPage() {
       </Block>
       <Block title="In a button, a tooltip and a narrow row">
         <div className="catalogue-row">
-          <Button variant="outline">
-            <Search aria-hidden />
-            Search
-            <KbdGroup aria-hidden><Kbd mod /><Kbd>K</Kbd></KbdGroup>
-          </Button>
+          {(["outline", "default", "accent", "destructive"] as const).map((variant) => (
+            <Button key={variant} variant={variant}>
+              <Search aria-hidden />
+              Search
+              <KbdGroup aria-hidden><Kbd mod /><Kbd>K</Kbd></KbdGroup>
+            </Button>
+          ))}
           <IconButton label="Go to inbox" variant="outline" shortcut={{ keys: ["g", "i"], sequence: true }}><Bell aria-hidden /></IconButton>
         </div>
         <Frame width={358}>
