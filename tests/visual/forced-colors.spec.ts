@@ -288,6 +288,21 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await style(page, ".fui-chart-plot text", ["fill"])).toEqual({ fill: system.CanvasText });
     });
 
+    test("a calendar: the chosen day is a number on Highlight, a range is two lines, today is a dot and a day off is GrayText", async ({ page }) => {
+      await open(page, "tests-dates--calendars", scheme);
+      const system = await palette(page);
+      // Without its own colours the number would have a plate of Canvas behind it, and be HighlightText on that.
+      expect(await style(page, ".fui-calendar-day[data-selected]", ["backgroundColor", "color", "forcedColorAdjust"])).toEqual({
+        backgroundColor: system.Highlight,
+        color: system.HighlightText,
+        forcedColorAdjust: "none",
+      });
+      const line = { borderTopWidth: "1px", borderTopColor: system.Highlight, borderBottomWidth: "1px", borderInlineStartWidth: "0px" };
+      expect(await style(page, "td[data-in-range] > .fui-calendar-day:not([data-selected])", Object.keys(line))).toEqual(line);
+      expect(await style(page, ".fui-calendar-day[data-today]", ["borderTopWidth", "borderTopColor"], "::after")).toEqual({ borderTopWidth: "2px", borderTopColor: system.CanvasText });
+      expect(await style(page, ".fui-calendar-day[data-disabled]", ["color"])).toEqual({ color: system.GrayText });
+    });
+
     test("focus that was only a box-shadow: an input group and the command input draw a Highlight ring", async ({ page }) => {
       await open(page, "tests-catalogue--gallery", scheme);
       const system = await palette(page);
