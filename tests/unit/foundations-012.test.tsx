@@ -132,8 +132,8 @@ test("with a zone LocalTime is deterministic: rendered at once, visible, titled 
   assert.match(renderToStaticMarkup(<LocalTime value={sent} format="message" now={now} timeZone="UTC" locale="en-GB" />), />07:31</);
 });
 
-test("a local time keeps its digits in columns and on one line", () => {
-  assert.deepEqual(declared(styles, ".fui-local-time"), { "font-variant-numeric": "tabular-nums", "white-space": "nowrap" });
+test("a local time keeps its digits in columns, on one line, and in the order its own language reads", () => {
+  assert.deepEqual(declared(styles, ".fui-local-time"), { "font-variant-numeric": "tabular-nums", "white-space": "nowrap", "unicode-bidi": "plaintext" });
 });
 
 test("useHydrated is false on the server", () => {

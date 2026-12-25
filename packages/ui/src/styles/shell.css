@@ -186,6 +186,7 @@
     font-weight: var(--fui-weight-semibold);
     line-height: var(--fui-leading-md);
     letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
   }
   /* A tag beside the section title. Only rendered with `aside`; a flex-wrap row, so it drops under the title by the
      header's own width (no container query, no containment: the header's intrinsic size is unchanged for everyone else). */
@@ -212,7 +213,6 @@
   }
   .fui-section-heading-row > .fui-section-title {
     min-width: 0;
-    overflow-wrap: anywhere;
   }
   .fui-section-aside {
     display: inline-flex;

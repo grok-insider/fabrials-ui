@@ -95,9 +95,11 @@
     }
   }
   /* Foundations */
+  /* An English time in a page that reads from right to left is "12:00 PM", not "PM 12:00". */
   .fui-local-time {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    unicode-bidi: plaintext;
   }
   .fui-relative-time {
     font-variant-numeric: tabular-nums;

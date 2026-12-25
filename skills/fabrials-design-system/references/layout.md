@@ -130,6 +130,9 @@ One column that fills its height: the log scrolls and the composer stays.
 - The parent needs a height (`h-dvh`, or `SidebarInset frame` in an application).
 - The column starts at the gutter. `measure` keeps the text of an answer at 52rem and gives a table, code or a figure the whole column. `align="center"` is the host's choice and the one column that may be centred.
 - `stickKey` is the number of messages: it brings the log back when the reader sends. Growth is followed, never animated, and a reader who scrolls or selects is let go at once.
+- `turnAnchor="start"` puts each new question near the top, for answers that are read from their beginning.
+- An empty conversation is a `ConversationEmpty` in the `ConversationContent`, with its suggestions as children: the composer does not move when the first message comes.
+- `actions` can wait until an answer is done: the room for its keys is there from its first word.
 - An answer is announced when it is finished (`useAnnounce`), never token by token.
 - Files dropped anywhere: `useAttachments({ pageDrop: true })` or `DropOverlay scope="page"`, one of the two.
 

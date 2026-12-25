@@ -39,6 +39,7 @@ What changes for a product in the pieces that show accounts, limits, usage, hist
 - A failure stands first, one line in plain ink with its glyph. Then the limits, the facts, and the reset credits.
 - The plan is muted text under the name, and a provider without a plan has no line there. The mark is 20 px at the end of the title.
 - **`children` go under the readings**: a `CardContent`, a `CardFooter` or a `CardCaption` of yours.
+- **`ProviderReadings`** is new: what the card has under its name, without a plate, for a card with a name and actions of its own.
 - `ResetInventory` says when the next credit expires, in a line of its own, and opens the dates of all of them. The clock with up to three countdowns is gone.
 - `BalanceCard` writes what is left of a subscription as "$7.50 of $20.00".
 - `ObservationStatus` says what went wrong before how old the reading is, marks an old reading with a `StatusDot`, and takes any object with `freshness`, `observedAtMs` and `error`. With none of the three it draws nothing.
