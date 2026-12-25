@@ -527,8 +527,10 @@
     background: none;
     color: inherit;
   }
-  /* The number stays inline, so it never wraps away from the last word of its passage, and without a margin, which would cut the line. */
+  /* The number stays inline, so it never wraps away from the last word of its passage, and without a margin, which would cut the line.
+     It keeps its place too: the reset of a page with Tailwind lifts every `sup`, and this one would leave the tint. */
   .fui-mark-number {
+    position: static;
     color: var(--fui-marked-ink);
     font-size: 0.625rem;
     font-weight: var(--fui-weight-medium);

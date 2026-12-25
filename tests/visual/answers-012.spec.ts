@@ -474,6 +474,15 @@ test("a marked text: numbers match the notes, each mark has its spoken prefix, a
   expect(await fragment("after")).toBe("BDI underline");
 });
 
+test("the reset of a page with Tailwind does not lift the number of a mark out of its tint", async ({ page }) => {
+  await open(page);
+  const numbers = page.locator(".fui-mark-number");
+  const tops = () => numbers.evaluateAll((all) => all.map((number) => number.getBoundingClientRect().top));
+  const before = await tops();
+  await page.addStyleTag({ content: "@layer base { sup { position: relative; top: -0.5em; font-size: 75%; line-height: 0; vertical-align: baseline; } }" });
+  expect(await tops()).toEqual(before);
+});
+
 test("from a mark Enter goes to its note and from the note's number back to the mark, and the address stays", async ({ page }) => {
   await open(page);
   const address = page.url();
