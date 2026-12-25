@@ -67,6 +67,7 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 - Put the key last in the composer's `tools`. It opens into the room its row has left, so the keys beside it keep their place, down to a phone of 320 px.
 - **`showLevel` is gone**: delete the prop. The bars always follow the voice.
 - **`recorder` is new**: your own `useRecorder`, for another stream or another limit, or to show the same voice elsewhere (a `LivePill`).
+- **`VoiceInputButtonView` is gone**, and the types `VoiceInputButtonViewProps` and `VoiceInputStatus`: pass a `recorder` you made up, as above.
 - `className` lands on the key with its sentence (`span.fui-voice`), no longer on the `<button>`.
 - The key has no `aria-pressed`: its name already changes, from "Dictate" to "Stop recording". A test that looked for it uses the name.
 - It asks for the microphone as `useRecorder` does, with echo cancellation and noise suppression. To ask for something else, give it your own `recorder`.

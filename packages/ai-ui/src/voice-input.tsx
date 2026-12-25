@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   SignalMeter,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-  createSignal,
   formatDuration,
   useLabels,
   useLocale,
@@ -218,48 +217,5 @@ export function VoiceInputButton({
         {status === "error" ? wrong : null}
       </span>
     </span>
-  );
-}
-
-export type VoiceInputStatus = "idle" | "requesting" | "recording" | "transcribing" | "error";
-
-export type VoiceInputButtonViewProps = {
-  status: VoiceInputStatus;
-  elapsedMs?: number;
-  maxDurationMs?: number;
-  level?: number;
-  error?: string;
-  disabled?: boolean;
-  labels?: VoiceInputLabels;
-  onPress?: () => void;
-  className?: string;
-};
-
-/** The key in a state it is given, for a story or a test. It records nothing. */
-export function VoiceInputButtonView({ status, elapsedMs = 0, maxDurationMs = 120_000, level = 0, error, labels, onPress, ...props }: VoiceInputButtonViewProps) {
-  const voice = useMemo(() => createSignal(level), [level]);
-  return (
-    <VoiceInputButton
-      {...props}
-      labels={error ? { ...labels, micFailed: error } : labels}
-      onRecorded={async () => ""}
-      onTranscript={() => {}}
-      recorder={{
-        status: status === "transcribing" ? "recorded" : status,
-        elapsedMs,
-        maxDurationMs,
-        durationMs: 0,
-        tooShort: false,
-        autoStopped: false,
-        level: voice,
-        blob: null,
-        url: null,
-        failure: status === "error" ? { status: "error", during: "start", cause: null } : null,
-        supported: true,
-        start: async () => onPress?.(),
-        stop: () => onPress?.(),
-        reset: () => {},
-      }}
-    />
   );
 }

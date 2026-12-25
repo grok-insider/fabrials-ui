@@ -1707,7 +1707,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "voice-input",
     "Voice input",
     "Dictation in one key: press to record, press again to stop, and the words come back.",
-    ["VoiceInputButton", "VoiceInputButtonView", "insertDictation"],
+    ["VoiceInputButton", "insertDictation"],
     [
       ["onRecorded", "(blob: Blob) => Promise<string>", "Turns the recording into words: your transcription service. It is called as soon as the person stops."],
       ["onTranscript", "(text: string) => void", "Receives the words, to put them where the person was writing."],
@@ -1718,7 +1718,6 @@ export const uiCatalog: UiCatalogItem[] = [
       ["disabled", "boolean", "The key steps back and starts nothing. It can still be reached and read. Default false."],
       ["unsupportedFallback", "ReactNode", "What stands in the key's place in a browser that cannot record. Nothing by default."],
       ["labels", "VoiceInputLabels", "The key's name in each step, the words of its tooltip, and a sentence for each way it can fail."],
-      ["VoiceInputButtonView.status", "VoiceInputStatus", "The key in a state you give it, for a story or a test: idle, requesting, recording, transcribing or error."],
       ["insertDictation(value, selectionStart, selectionEnd, text)", "{ value: string; caret: number }", "Puts the words over the selection of a field, with the spaces they need, and says where the caret goes."],
     ],
     "The microphone is asked for only after a press, and the recording leaves the device only through `onRecorded`. While it records, a clip or a player on the page stops. In a composer put it last in `tools`: it opens into the room its row has left, so the keys beside it keep their place at any width.",

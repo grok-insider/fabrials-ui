@@ -122,11 +122,8 @@ export {
 export {
   VoiceInputButton,
   insertDictation,
-  VoiceInputButtonView,
   type VoiceInputButtonProps,
-  type VoiceInputButtonViewProps,
   type VoiceInputLabels,
-  type VoiceInputStatus,
 } from "./voice-input";
 export {
   ChatMessage,

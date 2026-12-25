@@ -14,7 +14,6 @@ import {
   ReasoningDisclosure,
   SearchStepsDisclosure,
   VoiceInputButton,
-  VoiceInputButtonView,
   attachmentCategory,
   attachmentDetail,
   countSearches,
@@ -193,13 +192,6 @@ test("voice input: nothing on the server, and in each step one key with a name, 
   assert.match(off, /aria-disabled="true"/);
   assert.doesNotMatch(off + failed, /aria-pressed| disabled=""/);
   assert.equal(key({ recorder: stillRecorder("unsupported"), unsupportedFallback: <span>No microphone here</span> }), "<span>No microphone here</span>");
-});
-
-test("the voice key's view is the same key in the state it is given", () => {
-  const given = renderToStaticMarkup(<VoiceInputButtonView elapsedMs={4_000} error="No microphone was found." status="error" />);
-  assert.match(given, /<button[^>]*aria-label="Dictate"[^>]*data-status="error"/);
-  assert.match(given, /role="status">No microphone was found\.</);
-  assert.match(renderToStaticMarkup(<VoiceInputButtonView elapsedMs={4_000} status="recording" />), /class="fui-voice-text">0:04</);
 });
 
 test("chat message separates the user bubble from the assistant column", () => {
