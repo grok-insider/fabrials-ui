@@ -1,4 +1,4 @@
-// Geometry and behaviour of the 0.8 structure pieces in a real browser: what jsdom cannot see (layout, hit testing,
+// Geometry and behaviour of the structure pieces in a real browser: what jsdom cannot see (layout, hit testing,
 // the library's own event order). Engine-agnostic on purpose: the assertions read computed geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
 
@@ -99,7 +99,7 @@ test("the recipe of a switcher: it opens on the current link, Tab goes through t
   await expect(trigger).toBeFocused();
 });
 
-// ---------------------------------------------------------------------------------------- BulkActions parts (0.8.1)
+// ---------------------------------------------------------------------------------------- BulkActions parts
 
 const focusedName = (page: Page) =>
   page.evaluate(() => {
@@ -221,7 +221,7 @@ test.describe("a toolbar on a phone keeps its targets at 44 px", () => {
   }
 });
 
-// ---------------------------------------------------------------------------------------- data-hit shapes (0.8.1)
+// ---------------------------------------------------------------------------------------- data-hit shapes
 
 test("data-hit: 44 reaches four sides, y block-wise only, end block-wise and past the end edge only (LTR and RTL)", async ({ page }) => {
   await open(page, "tests-structure--hit-areas");
