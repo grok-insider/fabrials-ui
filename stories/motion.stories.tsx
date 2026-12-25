@@ -162,7 +162,7 @@ const moments = [
   },
   {
     title: "An agent works",
-    cause: "The working light turns along the edge of what it works on and its label breathes. It goes out when the work ends.",
+    cause: "The working light turns along the edge of what it works on, and walks the mark at the head of its line. It goes out when the work ends.",
     demo: () => <Work />,
   },
 ];
