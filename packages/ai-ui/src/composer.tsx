@@ -207,7 +207,7 @@ export function ChatComposer({
         placeholder={placeholder}
         ref={(node) => {
           local.current = node;
-          assignRef(textareaRef, node);
+          return assignRef(textareaRef, node);
         }}
         rows={textareaProps?.rows ?? 1}
         style={{ maxHeight, ...textareaProps?.style }}
