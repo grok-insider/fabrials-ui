@@ -222,7 +222,7 @@ export function ImageViewer({
       const now = row?.children[place]?.getBoundingClientRect();
       if (!row || !now) return;
       const box = row.getBoundingClientRect();
-      row.scrollBy({ left: now.left + now.width / 2 - (box.left + box.width / 2), behavior: "instant" });
+      row.scrollLeft += now.left + now.width / 2 - (box.left + box.width / 2);
     },
     [place],
   );

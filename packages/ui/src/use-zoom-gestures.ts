@@ -54,7 +54,11 @@ function take(node: Element, pointer: number) {
 }
 
 /** Whether there is more to see than the box shows, across and down. */
-const overflows = (node: Element) => ({ across: node.scrollWidth > node.clientWidth + 1, down: node.scrollHeight > node.clientHeight + 1 });
+const overflows = (node: Element) => {
+  const across = node.scrollWidth > node.clientWidth + 1;
+  const down = node.scrollHeight > node.clientHeight + 1;
+  return { across, down, any: across || down };
+};
 
 function createGestures() {
   let options: ZoomOptions | undefined;
@@ -70,10 +74,10 @@ function createGestures() {
   let swallow = false;
   const pointers = new Map<number, Point>();
 
-  /** Scrolls so that a point of the content is where it has to be. */
+  /** Scrolls so that a point of the content is where it has to be. With all of it in view there is nothing to scroll. */
   const put = (to: Keep | "start") => {
     const content = options?.content();
-    if (!box || !content) return;
+    if (!box || !content || !overflows(box).any) return;
     if (to === "start") return box.scrollTo({ left: 0, top: 0, behavior: "instant" });
     const frame = box.getBoundingClientRect();
     const drawn = content.getBoundingClientRect();
@@ -162,9 +166,7 @@ function createGestures() {
       const to = keep;
       keep = null;
       if (to) put(to);
-      if (!box) return;
-      const { across, down } = overflows(box);
-      box.toggleAttribute("data-pannable", across || down);
+      box?.toggleAttribute("data-pannable", overflows(box).any);
     },
     handlers: {
       onPointerDown(event: PointerEvent<HTMLElement>) {
@@ -202,8 +204,7 @@ function createGestures() {
         if (!press.moved || (options.finger === "scroll" && event.pointerType === "touch")) return;
         const node = event.currentTarget;
         if (!dragging) {
-          const { across, down } = overflows(node);
-          if (!across && !down) return;
+          if (!overflows(node).any) return;
           take(node, event.pointerId);
           drag(node, true);
         }

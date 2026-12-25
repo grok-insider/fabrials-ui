@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // Pictures where they meet the page: one that failed before the page was hydrated, a provider that arrives after its picture, and
 // the viewer, which comes with the first picture somebody opens.
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
-import { Image, ImageViewerControlContext, ImageViewerProvider, MediaGrid, ZoomableImage, type ImageViewerControl } from "@fabrials/ui";
+import { Image, ImageViewerControlContext, ImageViewerGroup, ImageViewerProvider, MediaGrid, ZoomableImage, type ImageViewerControl } from "@fabrials/ui";
 
 afterEach(() => {
   cleanup();
@@ -56,16 +56,23 @@ test("a zoomable picture is plain until a provider appears above it, and a butto
   expect(screen.queryByRole("button")).toBeNull();
 });
 
-test("the viewer comes with the first opening, and gives the focus back to the picture", async () => {
+test("the viewer comes with the first opening, goes through the set, and gives the focus back to the picture", async () => {
   const user = userEvent.setup();
   render(
     <ImageViewerProvider label="Photos">
-      <ZoomableImage {...HARBOUR} />
+      <ImageViewerGroup name="walk">
+        <ZoomableImage {...HARBOUR} />
+        <ZoomableImage {...ORCHARD} />
+      </ImageViewerGroup>
     </ImageViewerProvider>,
   );
   const picture = screen.getByRole("button", { name: "Open The harbour at dusk" });
   await user.click(picture);
-  expect(await screen.findByRole("dialog", { name: "Photos, 1 of 1" })).toBeTruthy();
+  const viewer = await screen.findByRole("dialog", { name: "Photos, 1 of 2" });
+  // A picture that has not arrived does not zoom, and there is nothing to scroll.
+  await user.click(within(viewer).getByAltText(HARBOUR.alt));
+  await user.keyboard("{ArrowRight}");
+  expect(screen.getByRole("dialog", { name: "Photos, 2 of 2" })).toBeTruthy();
   await user.keyboard("{Escape}");
   await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(document.activeElement).toBe(picture);
