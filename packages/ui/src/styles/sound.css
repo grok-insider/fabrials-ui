@@ -140,7 +140,6 @@
     max-inline-size: 100%;
     margin-inline-start: auto;
   }
-  /* The player is a part of the row here: no plate of its own, and the keys a short take can do without are left out. */
   .fui-recorder-take {
     display: flex;
     flex: 1 1 8rem;
@@ -148,54 +147,11 @@
     gap: var(--fui-space-1);
     min-inline-size: 0;
   }
-  .fui-recorder-take > .fui-button {
-    --fui-button-fg: var(--muted-foreground);
-  }
   .fui-recorder-take > .fui-audio-player {
     flex: 1 1 auto;
-    min-inline-size: 0;
-    padding: 0;
-    border: 0;
-    background: none;
   }
-  .fui-recorder-take :is(.fui-player-mute, .fui-player-volume, .fui-player-speed) {
-    display: none;
-  }
-  /* Half of the cap hangs over each end of its track: with that much beside it, it begins where the words do. */
-  .fui-recorder-take .fui-player-seek {
-    min-inline-size: 2rem;
-    margin-inline: 0.375rem;
-  }
-  .fui-recorder-take .fui-player-clock {
-    color: var(--muted-foreground);
-    font-size: inherit;
-  }
-  /* There is nothing to play then: the sentence begins where the glyph would. */
-  .fui-recorder-take .fui-player-problem-inline {
-    padding-inline: var(--fui-space-2);
-    color: inherit;
-    font-size: inherit;
-  }
-  .fui-recorder-take .fui-slider-track {
-    block-size: 3px;
-  }
-  .fui-recorder-take .fui-slider-thumb {
-    inline-size: 0.75rem;
-    block-size: 0.75rem;
-    border-radius: var(--fui-radius-full);
-  }
-  @container (min-width: 11rem) {
-    .fui-recorder-take .fui-player-clock {
-      display: inline;
-    }
-  }
-  @media (forced-colors: none) {
-    .fui-recorder-take .fui-slider-track {
-      background: color-mix(in oklab, currentColor 24%, transparent);
-    }
-    .fui-recorder-take .fui-slider-indicator {
-      background: currentColor;
-    }
+  .fui-recorder-take > .fui-button {
+    --fui-button-fg: var(--muted-foreground);
   }
   /* What to do and how else to answer. It begins under the glyph of the row, and it is there when it is empty. */
   .fui-recorder-note {

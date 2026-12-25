@@ -135,7 +135,7 @@ export function swipeStep(from: { x: number; y: number }, to: { x: number; y: nu
   return (rtl ? -step : step) as -1 | 1;
 }
 
-/** A touch must travel this far before the viewer decides whether it goes down (to close) or sideways (to a neighbour). */
+/** A touch must travel this far before it says which way it goes. */
 export const AXIS_SLOP = 10;
 /** A fitted picture dragged down this far closes the viewer when it is let go. */
 export const CLOSE_DISTANCE = 96;
@@ -150,8 +150,8 @@ export const DOUBLE_TAP_TIME = 300;
 export const DOUBLE_TAP_DISTANCE = 24;
 
 /**
- * Which way a touch on a fitted picture is going, decided once from its first `AXIS_SLOP` pixels: "y" is a drag down to
- * close (or up, which does nothing), "x" a swipe to a neighbour. Null while it has not travelled far enough to say.
+ * Which way a touch is going: on a fitted picture "y" is a drag down to close (or up, which does nothing) and "x" a swipe to a
+ * neighbour; on a line of time "y" is the page's. Null while it has not travelled far enough to say.
  */
 export function dragAxis(from: { x: number; y: number }, to: { x: number; y: number }): "x" | "y" | null {
   const dx = Math.abs(to.x - from.x);

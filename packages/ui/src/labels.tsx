@@ -20,6 +20,7 @@ import type { WorkspaceShellLabels } from "./layouts";
 import type { MultiSelectLabels } from "./multi-select";
 import type { BreadcrumbLabels, PaginationLabels } from "./navigation";
 import type { CollectionToolbarLabels } from "./page-header";
+import type { PlayerLabels } from "./player-frame";
 import type { RecorderLabels } from "./recorder";
 import type { SidebarLabels } from "./sidebar";
 import type { SidebarAccountLabels } from "./sidebar-account";
@@ -37,6 +38,7 @@ import type { ZoomPanLabels } from "./zoom-pan";
  */
 export interface FabrialsLabels {
   alert?: Partial<AlertLabels>;
+  animatedImage?: { play?: string; pause?: string };
   backButton?: Partial<BackButtonLabels>;
   breadcrumb?: Partial<BreadcrumbLabels>;
   bulkActions?: Partial<BulkActionsLabels>;
@@ -64,6 +66,7 @@ export interface FabrialsLabels {
   numberField?: { decrement?: string; increment?: string };
   pagination?: Partial<PaginationLabels>;
   passwordInput?: { show?: string; capsLock?: ReactNode };
+  player?: Partial<PlayerLabels>;
   recorder?: Partial<RecorderLabels>;
   repoInfo?: Partial<RepoInfoLabels>;
   searchInput?: { clear?: string };

@@ -32,7 +32,7 @@ const measure = (panels: Locator) =>
     nodes.map((node) => {
       const box = (element: Element) => element.getBoundingClientRect();
       const glyph = box(node.querySelector(".fui-recorder-start > *, .fui-recorder-take .fui-player-bar > .fui-button svg")!);
-      const words = box(node.querySelector(".fui-recorder-words, .fui-recorder-take .fui-slider-thumb")!);
+      const words = box(node.querySelector(".fui-recorder-words, .fui-recorder-take .fui-player-line-track")!);
       return [box(node).height, box(node.querySelector(".fui-recorder-row")!).height, glyph.left + glyph.width / 2 - box(node).left, words.left - box(node).left].map(Math.round);
     }),
   );

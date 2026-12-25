@@ -2,7 +2,7 @@
 import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, expect, test } from "vitest";
-import { Image, Input, Textarea } from "@fabrials/ui";
+import { AudioPlayer, Image, Input, Textarea, VideoPlayer } from "@fabrials/ui";
 import { ChatComposer, Conversation, ConversationCheckpoint, ConversationContent, ConversationFooter } from "@fabrials/ai-ui";
 
 afterEach(cleanup);
@@ -13,6 +13,8 @@ const pieces: [string, (ref: Attach) => ReactElement][] = [
   ["Input", (ref) => <Input aria-label="Name" ref={ref} />],
   ["Textarea", (ref) => <Textarea aria-label="Notes" ref={ref} />],
   ["Image", (ref) => <Image alt="The harbour" src="/harbour.jpg" ref={ref} />],
+  ["VideoPlayer", (ref) => <VideoPlayer label="The harbour" src="/harbour.webm" ref={ref} />],
+  ["AudioPlayer", (ref) => <AudioPlayer label="A voice note" src="/note.webm" ref={ref} />],
   ["ChatComposer", (ref) => <ChatComposer onSubmit={() => undefined} onValueChange={() => undefined} textareaRef={ref} value="" />],
   ["Conversation", (ref) => <Conversation ref={ref} />],
   ["ConversationContent", (ref) => <Conversation><ConversationContent ref={ref} /></Conversation>],

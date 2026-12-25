@@ -89,16 +89,8 @@ export function mayAnimate(state: { visibleRatio: number; tabHidden: boolean; re
   return !state.reducedMotion && !state.tabHidden && state.visibleRatio >= 0.5;
 }
 
-/** Why a video did not play (`MediaError.code`: 1 aborted, 2 network, 3 decode, 4 source not supported), in the host's words. */
-export function playbackProblem(
-  code: number | undefined,
-  words = {
-    network: "The download of the video was cut.",
-    decode: "This browser cannot decode the video.",
-    source: "The video is gone or its format cannot be played here.",
-    other: "The video could not be played.",
-  },
-): string {
+/** Why something did not play (`MediaError.code`: 1 aborted, 2 network, 3 decode, 4 source not supported), in the player's words. */
+export function playbackProblem(code: number | undefined, words: { network: string; decode: string; source: string; other: string }): string {
   if (code === 2) return words.network;
   if (code === 3) return words.decode;
   if (code === 4) return words.source;

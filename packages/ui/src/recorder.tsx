@@ -20,7 +20,7 @@ import { Button } from "./button";
 import { formatDuration } from "./format";
 import { IconButton } from "./icon-button";
 import { useLabels, useLocale } from "./labels";
-import { AudioPlayer } from "./media-player";
+import { SoundFrame } from "./player-frame";
 import {
   canRecord,
   canStartRecording,
@@ -675,7 +675,7 @@ export function RecorderPanel({
       <div className="fui-recorder-row" onFocus={(event) => (pressed.current = event.target)}>
         {status === "recorded" && !working ? (
           <div className="fui-recorder-take">
-            {url ? <AudioPlayer label={text.playback} onLoadedMetadata={measureTake} src={url} /> : null}
+            {url ? <SoundFrame label={text.playback} onLoadedMetadata={measureTake} short src={url} /> : null}
             <IconButton disabled={disabled} focusableWhenDisabled label={text.again} onClick={recorder.reset} size="icon-sm">
               <Mic aria-hidden />
             </IconButton>

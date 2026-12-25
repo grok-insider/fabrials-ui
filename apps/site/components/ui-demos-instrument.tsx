@@ -262,7 +262,7 @@ export const instrumentDemos: Record<string, () => ReactNode> = {
   ),
   "audio-player": () => (
     <Frame width="form">
-      <AudioPlayer src="/media/chime.webm" label="Three-note chime" title="Three-note chime · 0:05" />
+      <AudioPlayer src="/media/chime.webm" label="Three-note chime" title="Three-note chime" />
     </Frame>
   ),
   "animated-image": () => (

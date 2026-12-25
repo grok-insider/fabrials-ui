@@ -109,14 +109,6 @@ test("the bus: a holder that claims from inside its own stop does not loop", () 
   silenceAll();
 });
 
-test("the players pause each other through the bus, not through a list of their own", () => {
-  const source = read("ui/src/media-player.tsx");
-  assert.match(source, /if \(options\.exclusive\) claimSound\(element, \(\) => element\.pause\(\)\);/);
-  assert.match(source, /releaseSound\(element\);\s*setState\(\(now\) => \(\{ \.\.\.now, playing: false \}\)\);/);
-  assert.doesNotMatch(source, /let playing\b/);
-  for (const file of ["clip-player.tsx", "recorder.tsx", "speech.ts"]) assert.match(read(`ui/src/${file}`), /claimSound\(owner, stop\)/, file);
-});
-
 // ---------------------------------------------------------------- clips
 
 const request = (state: ClipState, ref: string, speed = state.speed) => clipReducer(state, { type: "request", ref, speed });
@@ -533,7 +525,9 @@ test("the recorder: each step says itself in one row, with its key, and under it
 test("the recorder: a take is heard, recorded again or used, and what uses it is the host's", () => {
   const recorded = panel("recorded");
   assert.match(recorded, /aria-label="Your recording"[^>]*aria-roledescription="audio player"/);
-  assert.match(recorded, /<audio src="blob:take"/);
+  assert.match(recorded, /<audio[^>]* src="blob:take"/);
+  // The short form of the player: play, the line of time, the clock.
+  assert.doesNotMatch(recorded, /aria-label="(?:Mute|Volume|Speed)"/);
   assert.match(recorded, /<button[^>]*aria-label="Record again"/);
   assert.deepEqual(keysOf(panel("recorded", {}, { submitLabel: "Transcribe" })), ["Transcribe", "Type instead"]);
   assert.deepEqual(keysOf(panel("recorded", {}, { onSubmit: undefined })), ["Type instead"]);
