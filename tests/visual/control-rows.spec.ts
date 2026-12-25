@@ -164,6 +164,25 @@ test("words longer than their control stay in its column, a file keeps a hint of
   expect(label).toBeGreaterThanOrEqual(5);
 });
 
+test("the plate stays under its key when the keys change their width and the group does not", async ({ page }) => {
+  await open(page, "long");
+  const group = page.locator('[data-piece="ToggleGroup"] .fui-toggle-group');
+  const off = () =>
+    group.evaluate((node) => {
+      const key = node.querySelector<HTMLElement>("[data-pressed]")!;
+      const plate = getComputedStyle(node, "::before");
+      return { left: Number.parseFloat(plate.left) - key.offsetLeft, width: Number.parseFloat(plate.width) - key.offsetWidth, group: node.clientWidth, key: key.offsetWidth };
+    });
+  const before = await off();
+  expect(before).toMatchObject({ left: 0, width: 0 });
+  // What a font that arrives late does to them.
+  await group.evaluate((node) => {
+    for (const key of node.children) (key as HTMLElement).style.letterSpacing = "0.06em";
+  });
+  await expect.poll(async () => (await off()).key).toBeGreaterThan(before.key);
+  await expect.poll(off).toMatchObject({ left: 0, width: 0, group: before.group });
+});
+
 test("at 200 % the icons of a control and its mark grow with its words", async ({ page }) => {
   for (const name of ["sizes", "words"]) {
     await open(page, name);
