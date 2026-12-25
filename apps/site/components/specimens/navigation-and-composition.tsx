@@ -31,7 +31,9 @@ import {
   ButtonGroup,
   Kbd,
   KbdGroup,
+  LivePill,
   ShimmerText,
+  SignalMeter,
   Spinner,
   StatusDot,
   Tabs,
@@ -437,26 +439,19 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
   ),
 
   "recorder-panel": () => (
-    <div className="flex w-full max-w-[14rem] items-center justify-between gap-2 rounded-lg bg-card px-2.5 py-2">
-      <span className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-foreground">
-        <span className="size-2 rounded-full bg-destructive" />
-        00:18
+    <div className="flex w-full max-w-[13.5rem] items-center gap-2 rounded-md bg-card p-1.5 pl-3 text-xs">
+      <SignalMeter level={0.7} state="listening" />
+      <span className="font-medium tabular-nums text-foreground">
+        0:07 <span className="font-normal text-muted-foreground">of 0:40</span>
       </span>
-      <div className="flex items-center gap-0.5">
-        {[5, 13, 9, 16, 11, 7, 12].map((h, i) => (
-          <span key={i} style={{ height: `${h}px` }} className="w-1 rounded-full bg-brand/80" />
-        ))}
-      </div>
-      <div className="flex items-center gap-1">
-        <span className="inline-flex size-5 items-center justify-center rounded-sm bg-muted text-foreground">
-          <Pause size={9} />
-        </span>
-        <span className="inline-flex size-5 items-center justify-center rounded-sm bg-destructive text-background">
-          <Square size={8} />
-        </span>
-      </div>
+      <Button className="ml-auto" size="xs">
+        <Square aria-hidden fill="currentColor" strokeWidth={0} />
+        Stop
+      </Button>
     </div>
   ),
+
+  "live-pill": () => <LivePill label="Listening" level={0.7} state="listening" text="Move the review" />,
 
   speech: () => (
     <div className="flex w-full max-w-[14rem] items-center justify-between gap-2 rounded-lg bg-card px-2.5 py-2">

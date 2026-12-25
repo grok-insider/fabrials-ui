@@ -38,7 +38,6 @@ import {
   plural,
   ProductLockup,
   RatingBar,
-  RecorderPanelView,
   RelativeTime,
   RevealCard,
   scriptDirection,
@@ -49,7 +48,6 @@ import {
   StatePage,
   StepControls,
   svgToPng,
-  Textarea,
   TextDiff,
   ThemeProvider,
   ThemeSwitcher,
@@ -751,33 +749,6 @@ function ClipButtonDemo() {
   );
 }
 
-function RecorderPanelDemo() {
-  const [typing, setTyping] = useState(false);
-  if (typing)
-    return (
-      <Frame width="form">
-        <Textarea aria-label="Your answer" placeholder="Type your answer" rows={3} />
-        <Button onClick={() => setTyping(false)} size="sm" variant="ghost">
-          Use the microphone
-        </Button>
-      </Frame>
-    );
-  return (
-    <Frame width="form">
-      <RecorderPanelView
-        fallback={
-          <Button onClick={() => setTyping(true)} variant="ghost">
-            Type instead
-          </Button>
-        }
-        maxDurationMs={40_000}
-        status="idle"
-      />
-      <p style={note}>Nothing is recorded until the record key is pressed, and the take stays on this device.</p>
-    </Frame>
-  );
-}
-
 const READ_ANSWER =
   "The harbour opens at six. Bring a warm coat: the wind comes off the water all morning, and the ferry waits for nobody.";
 
@@ -840,6 +811,5 @@ export const demos012: Record<string, () => ReactNode> = {
   "step-controls": () => <StepControlsDemo />  ,
   "marked-text": () => <MarkedTextDemo />,
   "clip-button": () => <ClipButtonDemo />,
-  "recorder-panel": () => <RecorderPanelDemo />,
   speech: () => <SpeechDemo />,
 };

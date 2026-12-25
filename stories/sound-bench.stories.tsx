@@ -8,7 +8,6 @@ import {
   ClipNote,
   clipRetryable,
   RecorderPanel,
-  RecorderPanelView,
   SpeedToggle,
   useClipPlayer,
   useRecorder,
@@ -18,12 +17,10 @@ import {
   type ClipPhase,
   type ClipPlayer,
   type ClipSpeed,
-  type RecorderLabels,
-  type RecorderPanelViewProps,
   type SpeechClipLoader,
 } from "@fabrials/ui";
 import { Block, Frame, Page } from "./story-frame";
-import { fakeMicrophone, toneDataUri, toneWav } from "./sound-fixtures";
+import { fakeMicrophone, toneWav } from "./sound-fixtures";
 
 const meta = {
   title: "Tests/Sound",
@@ -50,41 +47,14 @@ function fixedPlayer(fixed: { phase?: ClipPhase; played?: boolean; failure?: Cli
   };
 }
 
-const TAKE = toneDataUri(330, 1);
 const row = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--fui-space-2)" } as const;
 const stack = { display: "grid", gap: "var(--fui-space-2)", justifyItems: "start" } as const;
-const typeInstead = <Button variant="ghost">Type instead</Button>;
-
-function Status({ title, ...props }: RecorderPanelViewProps & { title: string }) {
-  return (
-    <Frame width={358}>
-      <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
-        <p style={{ margin: 0, color: "var(--muted-foreground)", fontFamily: "var(--fui-font-label)", fontSize: "var(--fui-text-label)" }}>{title}</p>
-        <RecorderPanelView aria-label={`Recorder, ${title}`} fallback={typeInstead} maxDurationMs={40_000} onSubmit={() => {}} {...props} />
-      </div>
-    </Frame>
-  );
-}
-
-const ARABIC: Partial<RecorderLabels> = {
-  region: "المسجّل",
-  record: "سجّل",
-  stop: "إيقاف",
-  again: "سجّل من جديد",
-  retry: "جرّب الميكروفون مرة أخرى",
-  submit: "استخدم هذا التسجيل",
-  playback: "تسجيلك",
-  recording: "جارٍ التسجيل.",
-  recorded: (duration) => `سُجّل ${duration}. استمع قبل أن تستخدمه.`,
-  limit: (limit) => `حتى ${limit}.`,
-  denied: "الميكروفون محجوب. اسمح به من إعدادات الموقع في المتصفح ثم حاول مرة أخرى.",
-};
 
 function Bench() {
   return (
     <Page
       title="Sound"
-      description="A clip's button in each state with the line that says why one did not play, the speed switch, and the recorder in every status it can be in. Fixed states: nothing here plays or listens."
+      description="A clip's button in each state with the line that says why one did not play, and the speed switch. Fixed states: nothing here plays."
     >
       <Block title="A clip's button" description="A speaker, a spinner while the clip loads, a square while it plays, and other words once it was heard. Three sizes, and the icon alone with a name in another language.">
         <Frame>
@@ -148,25 +118,7 @@ function Bench() {
         </Frame>
       </Block>
 
-      <Block title="The recorder, in every status" description="One line says where things are; the keys are those of the step the speaker is on, and another way to answer is always beside them.">
-        <div className="catalogue-grid">
-          <Status status="idle" title="Idle" />
-          <Status status="requesting" title="Asking for the microphone" />
-          <Status elapsedMs={7_400} level={0.6} status="recording" title="Recording" />
-          <Status durationMs={7_400} status="recorded" takeUrl={TAKE} title="Recorded" />
-          <Status autoStopped durationMs={40_000} status="recorded" takeUrl={TAKE} title="Stopped at the limit" />
-          <Status durationMs={7_400} pending status="recorded" takeUrl={TAKE} title="Working on the take" />
-          <Status durationMs={7_400} pending slow status="recorded" takeUrl={TAKE} title="Still working" />
-          <Status status="idle" title="Too short" tooShort />
-          <Status status="denied" title="Denied" />
-          <Status status="no-microphone" title="No microphone" />
-          <Status status="busy" title="Busy" />
-          <Status status="error" title="Error" />
-          <Status status="unsupported" title="Unsupported" />
-        </div>
-      </Block>
-
-      <Block title="Right to left" description="The keys and the lines turn with the page; the clock keeps reading minutes then seconds, in the reader's digits.">
+      <Block title="Right to left" description="The keys and the lines turn with the page.">
         <div className="catalogue-grid">
           <Frame dir="rtl" width={358}>
             <div lang="ar" style={stack}>
@@ -176,16 +128,6 @@ function Bench() {
                 <SpeedToggle labels={{ slow: "ببطء" }} player={fixedPlayer({ speed: "slow" })} />
               </div>
               <ClipNote labels={{ failed: "تعذّر تشغيل الصوت.", retry: "حاول مرة أخرى" }} player={fixedPlayer({ failure: "failed" })} />
-            </div>
-          </Frame>
-          <Frame dir="rtl" width={358}>
-            <div lang="ar">
-              <RecorderPanelView elapsedMs={7_400} fallback={<Button variant="ghost">اكتب بدلاً من ذلك</Button>} labels={ARABIC} level={0.45} locale="ar-EG" maxDurationMs={40_000} status="recording" />
-            </div>
-          </Frame>
-          <Frame dir="rtl" width={358}>
-            <div lang="ar">
-              <RecorderPanelView fallback={<Button variant="ghost">اكتب بدلاً من ذلك</Button>} labels={ARABIC} locale="ar-EG" maxDurationMs={40_000} status="denied" />
             </div>
           </Frame>
         </div>
@@ -272,7 +214,7 @@ function LiveRecorder({ limit, name }: { limit: number; name: string }) {
       <RecorderPanel
         aria-label={name}
         fallback={
-          <Button onClick={() => setTyping(true)} variant="ghost">
+          <Button onClick={() => setTyping(true)} variant="link">
             Type instead
           </Button>
         }

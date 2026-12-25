@@ -16,6 +16,7 @@ import {
   MultiSelect,
   NumberTicker,
   PackageInstall,
+  RecorderPanel,
   RelativeTime,
   RepoInfo,
   SeriesChart,
@@ -59,7 +60,7 @@ import {
   SuggestionChips,
   TaskList,
   ToolCall,
-  VoiceInputButtonView,
+  VoiceInputButton,
   attachmentDetail,
   searchDoneLabel,
   searchLabel,
@@ -69,6 +70,7 @@ import {
   type SearchStep,
 } from "../../packages/ai-ui/src/index";
 import { formatPercent } from "../../packages/ai-ui/src/format";
+import { stillRecorder } from "../../stories/sound-fixtures";
 
 const decode = (html: string) => html.replaceAll("&#x27;", "'").replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
 
@@ -1024,6 +1026,23 @@ test("the jump key, reading aloud, follow-ups and dictation say the provider's w
     labels: { idle: "Dictar" },
     english: ["Dictate"],
     translated: ["Dictar"],
-    draw: (labels) => <VoiceInputButtonView labels={labels} status="idle" />,
+    draw: (labels) => <VoiceInputButton labels={labels} onRecorded={async () => ""} onTranscript={() => {}} recorder={stillRecorder("idle")} />,
+  });
+});
+
+test("RecorderPanel: its title, its keys and both halves of a failure come from labels", () => {
+  translates({
+    scope: "recorder",
+    labels: { title: "Respuesta hablada", record: "Grabar", limit: (limit: string) => `hasta ${limit}` },
+    english: ["Spoken answer", "Record", "up to 0:40"],
+    translated: ["Respuesta hablada", "Grabar", "hasta 0:40"],
+    draw: (labels) => <RecorderPanel labels={labels} recorder={stillRecorder("idle")} />,
+  });
+  translates({
+    scope: "recorder",
+    labels: { denied: "El micrófono está bloqueado", deniedFix: "Permítelo en los ajustes.", retry: "Reintentar" },
+    english: ["The microphone is blocked", "Allow it in the browser settings.", "Try again"],
+    translated: ["El micrófono está bloqueado", "Permítelo en los ajustes.", "Reintentar"],
+    draw: (labels) => <RecorderPanel labels={labels} recorder={stillRecorder("denied")} />,
   });
 });

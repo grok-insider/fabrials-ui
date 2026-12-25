@@ -233,11 +233,6 @@
       display: none;
     }
   }
-  @keyframes fui-ai-blink {
-    50% {
-      opacity: 0.35;
-    }
-  }
   @media (prefers-reduced-motion: no-preference) {
   @keyframes fui-caret-blink {
     50% {

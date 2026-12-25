@@ -1,24 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 // The chat pieces in a right-to-left page. The clock is fixed so nothing counts while a picture is taken.
 const STORY = "/iframe.html?id=tests-ai-rtl--pieces&viewMode=story";
-const NOW = new Date("2026-11-10T10:00:00Z");
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
+const NOW = "2026-11-10T10:00:00Z";
 
 async function open(page: Page, theme = "light", story = STORY) {
-  await page.clock.setFixedTime(NOW);
+  await page.clock.setFixedTime(new Date(NOW));
   await page.goto(`${story}&globals=theme:${theme}`);
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
@@ -53,19 +41,7 @@ function style(page: Page, selector: string, properties: string[], pseudo?: stri
   );
 }
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`ai rtl ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`ai-rtl-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("ai-rtl", "tests-ai-rtl--pieces", { ready: "#storybook-root h1", now: NOW });
 
 test("markdown turns: markers and the quote's bar on the right, the table's heads read from the right, code still left to right", async ({ page }) => {
   await open(page);
@@ -250,28 +226,26 @@ test("attachments turn: the remove key is at the left of a tile and of a chip, t
   expect(layout.chipPreviewRight).toBe(7);
 });
 
-test("the composer turns: tools at the right, send at the left, the recording dot on the mic's left", async ({ page }) => {
+test("the composer turns: tools at the right, send at the left, and beside it the bars of a recording with its clock on their right", async ({ page }) => {
   await open(page);
   const layout = await page.evaluate(() => {
     const box = (element: Element) => element.getBoundingClientRect();
     const composer = document.querySelector(".fui-composer")!;
     const voice = composer.querySelector('.fui-voice-button[data-status="recording"]')!;
-    const dot = voice.querySelector(".fui-voice-dot")!;
-    const icon = voice.querySelector(".fui-voice-icon")!;
     return {
       toolsRight: box(composer).right - box(composer.querySelector(".fui-composer-tools")!).right,
       sendLeft: box(composer.querySelector(".fui-composer-send")!).left - box(composer).left,
       inputDirection: getComputedStyle(composer.querySelector("textarea")!).direction,
-      // The dot scales with the level, so compare centres: 4 px past the icon's left edge, less half its own 6 px.
-      dotCentre: box(dot).left + box(dot).width / 2 - box(icon).left,
-      timerLeftOfIcon: box(voice.querySelector(".fui-voice-timer")!).right < box(icon).left,
+      // The key opens away from the send key, so its bars stay where the microphone was.
+      sendThenBarsThenClock:
+        box(composer.querySelector(".fui-composer-send")!).right < box(voice.querySelector(".fui-signal-meter")!).left &&
+        box(voice.querySelector(".fui-signal-meter")!).right < box(voice.querySelector(".fui-voice-text")!).left,
     };
   });
   expect(layout.toolsRight).toBeLessThan(12);
   expect(layout.sendLeft).toBeLessThan(12);
   expect(layout.inputDirection).toBe("rtl");
-  expect(layout.dotCentre).toBe(-1);
-  expect(layout.timerLeftOfIcon).toBe(true);
+  expect(layout.sendThenBarsThenClock).toBe(true);
 });
 
 test("marks that draw a direction are mirrored; a tick, a wave and the page's own marks are not", async ({ page }) => {
@@ -314,7 +288,7 @@ test("an answer arriving ends in a caret at the left of its last letter", async 
     .toBe(true);
 });
 
-test("forced colors: a chip and the question have an edge, pressed and recording a Highlight bar, a failure a dashed edge", async ({ page }) => {
+test("forced colors: a chip and the question have an edge, a pressed key a Highlight bar, a voice Highlight bars, a failed file a dashed edge", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await open(page);
   const system = await palette(page);
@@ -355,13 +329,11 @@ test("forced colors: a chip and the question have an edge, pressed and recording
   expect(bar.width).toBeGreaterThan(bar.pill - 12);
   expect(bar.underLabel).toBe(true);
 
-  // Recording: the same bar, and the level dot in Highlight.
-  const recording = '.fui-voice-button[data-status="recording"]';
-  expect(await style(page, recording, ["backgroundColor", "height"], "::after")).toEqual({ backgroundColor: system.Highlight, height: "3px" });
-  expect((await style(page, recording, ["borderTopColor"])).borderTopColor).toBe(system.Highlight);
-  expect(await style(page, `${recording} .fui-voice-dot`, ["backgroundColor", "display"])).toEqual({ backgroundColor: system.Highlight, display: "block" });
+  // Recording: the bars that follow the voice in Highlight. Of a dictation that failed, the line that is cut in the colour of text.
+  const bars = (status: string) => style(page, `.fui-voice-button[data-status="${status}"] .fui-signal-meter > i`, ["backgroundColor"]);
+  expect(await bars("recording")).toEqual({ backgroundColor: system.Highlight });
+  expect(await bars("error")).toEqual({ backgroundColor: system.CanvasText });
   // What failed has a dashed edge.
-  expect((await style(page, '.fui-voice-button[data-status="error"]', ["borderTopStyle", "borderTopWidth"]))).toEqual({ borderTopStyle: "dashed", borderTopWidth: "1px" });
   expect((await style(page, '.fui-attachment[data-variant="grid"][data-status="error"]', ["borderTopStyle"])).borderTopStyle).toBe("dashed");
   expect((await style(page, '.fui-attachment[data-variant="grid"][data-status="ready"]', ["borderTopStyle"])).borderTopStyle).toBe("solid");
   // A tile's remove key is a disc over the picture: it gets an edge, and the focus ring when it has focus.

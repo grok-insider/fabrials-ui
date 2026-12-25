@@ -1,5 +1,6 @@
 // Synthetic sound for the stories: tones built in code, so nothing is a person's voice, nothing comes from the network and
 // no microphone is asked for.
+export { stillRecorder } from "../apps/site/components/examples/still-recorder";
 
 /** A sine tone as a 16-bit mono WAV, with a short fade at each end so it does not click. */
 export function toneWav(frequency = 440, seconds = 1, sampleRate = 8000): Blob {

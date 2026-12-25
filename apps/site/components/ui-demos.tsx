@@ -35,7 +35,6 @@ import {
   SearchStepsDisclosure,
   Sources,
   VoiceInputButton,
-  VoiceInputButtonView,
   type AttachmentItem,
   type CitationSource,
   type SearchStep,
@@ -807,18 +806,6 @@ const demos: Record<string, () => ReactNode> = {
     </Frame>
   ),
   attachments: () => <AttachmentsDemo />,
-  "voice-input": () => (
-    <Frame width="fit">
-      <div className="flex flex-wrap items-center gap-2">
-        <VoiceInputButtonView status="idle" />
-        <VoiceInputButtonView status="requesting" />
-        <VoiceInputButtonView elapsedMs={14_000} level={0.6} maxDurationMs={120_000} status="recording" />
-        <VoiceInputButtonView status="transcribing" />
-        <VoiceInputButtonView error="Microphone access is blocked." status="error" />
-      </div>
-      <VoiceDemo />
-    </Frame>
-  ),
 };
 
 function FieldDemo() {
@@ -1166,30 +1153,13 @@ function ComposerDemo() {
             </ComposerToggle>
           </>
         }
-        trailing={<VoiceInputButtonView status="idle" />}
+        trailing={<VoiceInputButton onRecorded={async () => "A dictated line."} onTranscript={setValue} />}
         value={value}
       />
       <p className="text-sm text-muted-foreground" role="status">
         {sent.length ? `Sent: ${sent.join(" · ")}` : "Nothing is sent. Press Enter to try it."}
       </p>
     </Frame>
-  );
-}
-
-function VoiceDemo() {
-  const [text, setText] = useState("");
-  return (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
-      <VoiceInputButton
-        maxDurationMs={10_000}
-        onRecorded={async (blob) => `Recorded ${Math.round(blob.size / 1024)} KB of audio. No transcription service is called.`}
-        onTranscript={setText}
-        showLevel
-      />
-      <span className="text-muted-foreground" role="status">
-        {text || "Press to record. The transcript here is synthetic."}
-      </span>
-    </div>
   );
 }
 
@@ -1222,6 +1192,8 @@ const previewWidths: Record<string, FrameWidth> = {
   "step-controls": "wide",
   "clip-button": "form",
   "recorder-panel": "form",
+  "live-pill": "form",
+  "voice-input": "form",
   "overlay-tokens": "wide",
   "zoom-pan": "wide",
   "drop-overlay": "wide",
