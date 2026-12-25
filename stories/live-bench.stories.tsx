@@ -176,6 +176,9 @@ function Bench() {
           <Case title="Listening, older words leave">
             <LivePill label="Listening" level={0.9} state="listening" text={SAID} />
           </Case>
+          <Case title="Listening, words that run against the page">
+            <LivePill label="Listening" level={0.9} state="listening" text={SAID_ARABIC} />
+          </Case>
           <Case title="Listening, a quiet room">
             <LivePill label="Listening" state="listening" text="Move the review" />
           </Case>

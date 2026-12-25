@@ -37,6 +37,7 @@ export function LivePill({ state, label, text = "", level = 0, action, className
   const still = useReducedMotion();
   const listening = state === "listening";
   const said = state === "failed" || (!listening && !text);
+  const words = said ? label : text;
 
   // A pill comes with its first state, and a region that comes with its words already in it is not read.
   const [heard, setHeard] = useState("");
@@ -56,8 +57,8 @@ export function LivePill({ state, label, text = "", level = 0, action, className
   // no frame shows new words in the old room. The line stands at the end of the room; a margin after it, closing on the spring,
   // is all that moves: the plate and the words follow it.
   useLayoutEffect(() => {
-    const words = line.current!;
-    const room = words.parentElement!;
+    const element = line.current!;
+    const room = element.parentElement!;
     let spring: Spring | null = null;
     let motion: Animation | undefined;
     const observer = new ResizeObserver(([entry]) => {
@@ -68,9 +69,9 @@ export function LivePill({ state, label, text = "", level = 0, action, className
       room.toggleAttribute("data-overflowing", to > room.clientWidth + 1);
       if (spring.from === to) return;
       const frames = springFrames(spring).map((width) => `${width - to}px`);
-      motion = words.animate({ marginInlineEnd: frames }, (frames.length - 1) * SPRING_FRAME_MS);
+      motion = element.animate({ marginInlineEnd: frames }, (frames.length - 1) * SPRING_FRAME_MS);
     });
-    observer.observe(words, { box: "border-box" });
+    observer.observe(element, { box: "border-box" });
     return () => {
       observer.disconnect();
       motion?.cancel();
@@ -79,6 +80,14 @@ export function LivePill({ state, label, text = "", level = 0, action, className
 
   return (
     <div data-slot="live-pill" {...props} className={classes("fui-live-pill", className)} data-state={state}>
+      <SignalMeter level={level} state={state === "done" ? "idle" : state} />
+      {/* The words read their own way, whatever the page does, or the newest would be the ones that leave. */}
+      <span className="fui-live-pill-words" dir={words ? "auto" : undefined}>
+        <span className="fui-live-pill-line" data-empty={words ? undefined : ""} ref={line}>
+          {said ? <span aria-hidden="true">{label}</span> : <LiveText done={!listening} text={text} />}
+        </span>
+      </span>
+      {action ? <span className="fui-live-pill-action">{action}</span> : null}
       {listening ? (
         <span
           aria-hidden="true"
@@ -89,13 +98,6 @@ export function LivePill({ state, label, text = "", level = 0, action, className
         />
       ) : null}
       {state === "working" || state === "failed" ? <WorkingLight state={state} /> : null}
-      <SignalMeter level={level} state={state === "done" ? "idle" : state} />
-      <span className="fui-live-pill-words">
-        <span className="fui-live-pill-line" data-empty={said || text ? undefined : ""} ref={line}>
-          {said ? <span aria-hidden="true">{label}</span> : <LiveText done={!listening} text={text} />}
-        </span>
-      </span>
-      {action ? <span className="fui-live-pill-action">{action}</span> : null}
       <span className="fui-sr-only" role="status">
         {heard}
       </span>

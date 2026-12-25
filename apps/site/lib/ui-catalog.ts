@@ -3294,7 +3294,7 @@ export const uiCatalog: UiCatalogItem[] = [
     [
       ["LivePill.state", "\"listening\" | \"working\" | \"done\" | \"failed\"", "The bars and the rim follow the voice, a light turns while its words are worked out, they are final, or there are none."],
       ["LivePill.label", "string", "The state in words: a screen reader hears it as it changes, and the pill shows it while there is no text."],
-      ["LivePill.text", "string", "All that has been understood so far, each time it changes. What does not fit leaves by the start."],
+      ["LivePill.text", "string", "All that has been understood so far, each time it changes. What does not fit leaves by the start, whichever way the words read."],
       ["LivePill.level", "number | Signal", "How loud the voice is, 0 to 1. A signal moves the bars and the rim without a render. Default 0."],
       ["LivePill.action", "ReactNode", "One key at the end, such as an `IconButton` that stops it. It is round there."],
       ["LiveText.text", "string", "All of the text so far, each time it changes. A version may correct words that are already there."],

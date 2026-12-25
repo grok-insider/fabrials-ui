@@ -235,6 +235,34 @@ test("the pill shows words from their start while they fit and their end once th
   expect(await moving(pill)).toBe(0);
 });
 
+test("words that run against the page still show their newest end, as far from the bars as any others", async ({ page }) => {
+  await open(page, LIVE);
+  const pill = drivenPill(page);
+  for (const [dir, language, way] of [
+    ["ltr", "Arabic", "to left"],
+    ["rtl", "English", "to right"],
+  ] as const) {
+    await page.evaluate((side) => (document.documentElement.dir = side), dir);
+    await say(page, "");
+    await say(page, VERSIONS[language]);
+    const seen = await pill.evaluate((node) => {
+      const box = (element: Element) => element.getBoundingClientRect();
+      const [bars, room] = [box(node.querySelector(".fui-signal-meter")!), box(node.querySelector(".fui-live-pill-words")!)];
+      const words = [...node.querySelectorAll(".fui-live-pill-line span span")].map(box);
+      const shown = (word: DOMRect) => word.left >= room.left - 0.5 && word.right <= room.right + 0.5;
+      const newest = words.at(-1)!;
+      const masks = [".fui-live-pill-words", ".fui-live-pill-light"].map((part) => getComputedStyle(node.querySelector(part)!, part.endsWith("light") ? "::after" : null).maskImage);
+      return { newest: shown(newest), oldest: shown(words[0]!), gap: Math.round(Math.max(newest.left - bars.right, bars.left - newest.right)), masks };
+    });
+    expect({ ...seen, masks: seen.masks.map((mask) => (way === "to left" ? mask.includes("to left") : !mask.includes("to left"))) }, `${language} in a page that reads ${dir}`).toEqual({
+      newest: true,
+      oldest: false,
+      gap: 10,
+      masks: [true, true],
+    });
+  }
+});
+
 test("a voice moves the bars and the rim without a render, and a screen reader hears each state once and none of the words", async ({ page }) => {
   await open(page, LIVE, "no-preference");
   const pill = drivenPill(page);

@@ -84,7 +84,7 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 
 ### New: the pieces of a voice
 
-- **`LivePill`** says what a voice is doing over the page it was called from: `state` (`"listening"`, `"working"`, `"done"`, `"failed"`), `label` (the state in words), `text` (all of it so far, each time it changes), `level` (a number or a `Signal`) and `action`, one key at its end. It keeps one height, opens as the words come and draws no frame at rest. Where it sits, the key that opens it, Escape and the focus are yours:
+- **`LivePill`** says what a voice is doing over the page it was called from: `state` (`"listening"`, `"working"`, `"done"`, `"failed"`), `label` (the state in words), `text` (all of it so far, each time it changes), `level` (a number or a `Signal`) and `action`, one key at its end. It keeps one height, opens as the words come and draws no frame at rest. The words read their own way, so Arabic in an English page still shows its newest end. Where it sits, the key that opens it, Escape and the focus are yours:
 
   ```tsx
   <LivePill

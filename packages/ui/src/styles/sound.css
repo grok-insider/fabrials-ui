@@ -272,7 +272,8 @@
     font-weight: var(--fui-weight-medium);
     line-height: 1.4375rem;
   }
-  .fui-live-pill:dir(rtl) {
+  .fui-live-pill-words:dir(rtl),
+  .fui-live-pill-words:dir(rtl) ~ .fui-live-pill-light {
     --fui-live-way: to left;
   }
   /* The line stands at the end of its room, so what does not fit leaves by the start, under a short mask. The column needs
@@ -291,6 +292,11 @@
     justify-self: end;
     padding-inline: 0.625rem 0.25rem;
     white-space: nowrap;
+  }
+  /* Words that run against the pill come in beside the bars, and keep the same distance to them. */
+  .fui-live-pill:dir(ltr) > :dir(rtl) > .fui-live-pill-line,
+  .fui-live-pill:dir(rtl) > :dir(ltr) > .fui-live-pill-line {
+    padding-inline: 0.25rem 0.625rem;
   }
   .fui-live-pill-line[data-empty] {
     padding: 0;

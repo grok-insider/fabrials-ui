@@ -341,7 +341,7 @@ test("the meter moves only by its scale: a voice, a wave, a line that is cut, an
 
 test("the pill: one sign for each state, the state in words, and nothing in it to focus", () => {
   const pill = (props: Partial<Parameters<typeof LivePill>[0]> = {}) => renderToStaticMarkup(<LivePill label="Listening" state="listening" {...props} />);
-  const line = (html: string) => html.match(/fui-live-pill-line"[^>]*>(.*?)<\/span><\/span>(?=<span class="fui-(?:live-pill-action|sr-only))/)![1]!;
+  const line = (html: string) => html.match(/fui-live-pill-line"[^>]*>(.*?)<\/span><\/span><span (?:aria-hidden|class="fui-(?:live-pill-action|sr-only)")/)![1]!;
   const listening = pill({ level: 1, text: "Move the review" });
   assert.match(listening, /^<div data-slot="live-pill" class="fui-live-pill" data-state="listening">/);
   // While a view loads there is no voice in it, so no light.
@@ -386,5 +386,5 @@ test("the pill keeps one height, floats, and gives its key the round end", () =>
   assert.equal(declared(styles, ".fui-live-pill-action > .fui-button::after", "(pointer: coarse)").inset, "-0.4375rem");
   assert.equal(declared(styles, ".fui-live-pill", forced).outline, "1px solid CanvasText");
   assert.equal(declared(styles, ".fui-live-pill-light", forced).display, "none");
-  assert.equal(declared(styles, ".fui-live-pill:dir(rtl)")["--fui-live-way"], "to left");
+  for (const turned of [".fui-live-pill-words:dir(rtl)", ".fui-live-pill-words:dir(rtl) ~ .fui-live-pill-light"]) assert.equal(declared(styles, turned)["--fui-live-way"], "to left");
 });
