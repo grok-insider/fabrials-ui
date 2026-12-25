@@ -19,51 +19,50 @@
     outline: 2px solid var(--fui-focus);
     outline-offset: -2px;
   }
+  /* A key has room round it to be pressed, so the row starts that much earlier: the first swatch stands on the edge of the plot. */
   .fui-chart-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--fui-space-1) var(--fui-space-3);
+    gap: var(--fui-space-1);
+    margin-inline-start: calc(-1 * var(--fui-space-1-5));
   }
   .fui-chart-legend-item {
     display: inline-flex;
-    align-items: center;
   }
-  .fui-chart-legend-toggle,
-  .fui-chart-legend-only,
-  .fui-chart-legend-reset {
+  .fui-chart-legend-static,
+  .fui-chart-legend-toggle {
     display: inline-flex;
     align-items: center;
-    gap: var(--fui-space-2);
-    min-height: 2rem;
+    gap: var(--fui-space-1-5);
+    min-block-size: 2rem;
     padding: 0 var(--fui-space-1-5);
     border: 0;
     border-radius: var(--fui-radius-sm);
     background: transparent;
-    color: var(--foreground);
-    font: inherit;
+    color: var(--muted-foreground);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
     letter-spacing: var(--fui-tracking-label);
+    text-align: start;
+  }
+  .fui-chart-legend-toggle {
     cursor: pointer;
   }
-  .fui-chart-legend-toggle [data-hidden] {
-    color: var(--muted-foreground);
+  .fui-chart-legend-item[data-hidden] {
     text-decoration: line-through;
   }
-  .fui-chart-legend-toggle[aria-pressed="false"] .fui-chart-swatch {
-    opacity: 0.35;
+  .fui-chart-legend-item[data-hidden] .fui-chart-swatch {
+    --fui-series: var(--fui-mark);
   }
-  .fui-chart-legend-only {
-    color: var(--muted-foreground);
-  }
-  .fui-chart-legend-reset {
-    font-weight: var(--fui-weight-medium);
-  }
+  /* A swatch and a series of the plot are drawn by the same stroke. */
   .fui-chart-swatch {
     display: block;
     flex-shrink: 0;
-    width: 0.625rem;
-    height: 0.625rem;
+    block-size: 0.625rem;
+  }
+  .fui-chart-series {
+    fill: none;
+    stroke: var(--fui-series, currentColor);
   }
   .fui-chart-tip {
     display: grid;
@@ -121,28 +120,20 @@
     font-weight: var(--fui-weight-semibold);
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-chart-legend-only:hover {
+    .fui-chart-legend-toggle:hover {
+      background: var(--fui-fill);
       color: var(--foreground);
-    }
-    .fui-chart-legend-toggle:hover,
-    .fui-chart-legend-only:hover,
-    .fui-chart-legend-reset:hover {
-      background: var(--accent);
     }
   }
   @media (max-width: 767px), (pointer: coarse) {
-    .fui-chart-legend-toggle,
-    .fui-chart-legend-only,
-    .fui-chart-legend-reset {
-      min-height: 2.75rem;
+    .fui-chart-legend-toggle {
+      min-block-size: 2.75rem;
     }
   }
   @media (forced-colors: active) {
-    /* 1. Marks whose colour is the information: they keep it, with an edge that shows on any Canvas. */
-    .fui-chart-swatch {
-      forced-color-adjust: none;
-      outline: 1px solid CanvasText;
-      outline-offset: -1px;
+    /* The colour of a series is information, and the theme's may not show on the reader's Canvas: it goes halfway to their ink. */
+    .fui-chart-series {
+      stroke: color-mix(in oklab, var(--fui-series, CanvasText), CanvasText);
     }
     /* The plot's text is SVG paint, which is not repainted either: it keeps the theme's muted ink, unreadable on a Canvas that is
        not the theme's (a light page under a dark high-contrast palette). Recharts writes that ink into the text's style attribute
@@ -150,25 +141,6 @@
     .fui-chart-frame .recharts-surface text {
       fill: CanvasText !important;
     }
-  }
-  /* A legend a host draws beside its own visual: the same row as the chart's, without the toggle. */
-  .fui-chart-legend-static {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-block-size: 2rem;
-    padding: 0 var(--fui-space-1-5);
-    color: var(--foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    letter-spacing: var(--fui-tracking-label);
-  }
-  /* A dashed series is a dashed rule, not a square: the colour is the one the host gave. */
-  .fui-chart-swatch[data-pattern="dashed"] {
-    align-self: center;
-    block-size: 0;
-    border-block-start: 2px dashed currentColor;
-    background: none;
   }
   .fui-sparkline {
     display: block;

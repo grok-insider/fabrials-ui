@@ -1,7 +1,7 @@
 "use client";
 // Origin: shadcn/ui chart (Recharts), adapted 2026-09-22 for Fabrials metric series. Restyled with fui- classes in 0.4.
 
-import { useMemo, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -13,6 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { pressSeries } from "./chart-logic";
 import { useLabels, useLocale, useProvidedLocale } from "./labels";
 import { formatCount } from "./format";
 import { classes } from "./shared";
@@ -40,22 +41,22 @@ export type ChartSeries = {
 export type SeriesChartLabels = {
   /** The heading of the first column of the table a screen reader reads. */
   label: string;
-  hide: (series: string) => string;
-  show: (series: string) => string;
-  showOnly: (series: string) => string;
-  only: string;
-  showAll: string;
   noValue: string;
   total: string;
+  /** @deprecated 0.14: a key of the legend is named by its series, and `aria-pressed` says whether it is on the chart. */
+  hide?: (series: string) => string;
+  /** @deprecated 0.14: as `hide`. */
+  show?: (series: string) => string;
+  /** @deprecated 0.14: as `hide`. */
+  showOnly?: (series: string) => string;
+  /** @deprecated 0.14: the key of a series leaves it alone on the chart, so there is no "Only" beside it. */
+  only?: string;
+  /** @deprecated 0.14: a second press on that key brings them all back. */
+  showAll?: string;
 };
 
 const CHART_LABELS: SeriesChartLabels = {
   label: "Label",
-  hide: (series) => `Hide ${series}`,
-  show: (series) => `Show ${series}`,
-  showOnly: (series) => `Show only ${series}`,
-  only: "Only",
-  showAll: "Show all",
   noValue: "No value",
   total: "Total",
 };
@@ -107,17 +108,10 @@ export function SeriesChart({
       })),
     [series],
   );
-  const visible = painted.filter((item) => !hidden.has(item.key));
-
-  function toggle(key: string) {
-    setHidden((current) => {
-      const next = new Set(current);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      if (next.size === painted.length) return new Set();
-      return next;
-    });
-  }
+  // What is hidden goes by the key, so when the host changes the series there may be nothing left to show: then all are shown.
+  const on = painted.filter((item) => !hidden.has(item.key));
+  const visible = on.length ? on : painted;
+  const press = (key: string, one: boolean) => setHidden((current) => pressSeries(current, painted.map((item) => item.key), key, one));
 
   const axes = (
     <>
@@ -156,6 +150,21 @@ export function SeriesChart({
 
   return (
     <div ref={frameRef} className={classes("fui-chart", className)}>
+      {painted.length > 1 ? (
+        <ChartLegend>
+          {painted.map((item) => (
+            <LegendItem
+              color={item.color}
+              hidden={!visible.includes(item)}
+              key={item.key}
+              label={item.label}
+              onOnly={() => press(item.key, false)}
+              onToggle={() => press(item.key, true)}
+              pattern={kind === "bar" ? "solid" : item.dashed ? "dashed" : "line"}
+            />
+          ))}
+        </ChartLegend>
+      ) : null}
       <div className="fui-chart-frame" style={{ height }}>
         {frameWidth > 0 ? (
           <ResponsiveContainer
@@ -234,39 +243,12 @@ export function SeriesChart({
           </tbody>
         </table>
       </div>
-      {painted.length > 1 ? (
-        <ChartLegend>
-          {painted.map((item) => {
-            const shown = !hidden.has(item.key);
-            return (
-              <LegendItem
-                key={item.key}
-                color={item.color}
-                hidden={!shown}
-                label={item.label}
-                labels={labels}
-                onOnly={() => setHidden(new Set(painted.filter((entry) => entry.key !== item.key).map((entry) => entry.key)))}
-                onToggle={() => toggle(item.key)}
-              />
-            );
-          })}
-          {visible.length !== painted.length ? (
-            <button
-              type="button"
-              className="fui-chart-legend-reset"
-              onClick={() => setHidden(new Set())}
-            >
-              {labels.showAll}
-            </button>
-          ) : null}
-        </ChartLegend>
-      ) : null}
     </div>
   );
 }
 
-/** How a key is painted: a solid square, or a dashed rule (a dashed line). */
-export type SwatchPattern = "solid" | "dashed";
+/** How a key is drawn: a square for a bar, a rule for a line and a dashed rule for a dashed one. */
+export type SwatchPattern = "solid" | "line" | "dashed";
 
 export type SwatchProps = {
   /** The colour of the key: a token (`var(--chart-1)`) or any CSS colour. */
@@ -275,75 +257,64 @@ export type SwatchProps = {
   className?: string;
 };
 
-/** A legend's key: a small square (or dashed rule) in a series' colour. */
+/** A series' colour on its way to whatever draws the series, so that what is hidden can lose it. */
+const inked = (color: string | undefined) => (color ? ({ "--fui-series": color } as CSSProperties) : undefined);
+
+/** The key of a series, drawn as the series is. */
 export function Swatch({ color, pattern = "solid", className }: SwatchProps) {
+  const square = pattern === "solid";
   return (
-    <span
-      aria-hidden
-      className={classes("fui-chart-swatch", className)}
-      data-pattern={pattern === "dashed" ? "dashed" : undefined}
-      style={pattern === "dashed" ? { borderColor: color } : { background: color }}
-    />
+    <svg aria-hidden className={classes("fui-chart-swatch", className)} data-pattern={pattern} style={inked(color)} viewBox={square ? "0 0 10 10" : "0 0 14 10"}>
+      <path className="fui-chart-series" d={square ? "M5 10V0" : "M0 5H14"} strokeDasharray={pattern === "dashed" ? "5 4" : undefined} strokeWidth={square ? 10 : 2} />
+    </svg>
   );
 }
 
-export type LegendItemProps = {
-  /** The series' name. A screen reader hears it in the toggle's own name ("Hide requests"). */
+export type LegendItemProps = Omit<ComponentProps<"span">, "children" | "color" | "onToggle"> & {
+  /** The series' name, and so the name of its key. */
   label: ReactNode;
   color?: string;
   pattern?: SwatchPattern;
-  /** Shown in the legend but off the chart: struck through, its key dimmed. */
+  /** Named in the legend and off the chart: struck through, with a grey key. */
   hidden?: boolean;
-  /** Given, the item toggles its series: a button with `aria-pressed`, as the chart's own legend has. */
+  /** Puts the series on the chart or takes it off. With it, or with `onOnly`, the item is a button that says in `aria-pressed` whether it is on. */
   onToggle?: (shown: boolean) => void;
-  /** Given, an "Only" key beside the toggle, which leaves this series alone on the chart. */
+  /** What a press does then: it leaves the series alone on the chart, or brings the others back. `onToggle` is left for a press with a modifier key. */
   onOnly?: () => void;
-  /** The words of the toggle and of "Only". A `LabelsProvider` sets them (scope `chart`). */
+  /** @deprecated 0.14: a key has no words but the name of its series. */
   labels?: Partial<SeriesChartLabels>;
-  className?: string;
 };
 
-/** One row of a legend: a key and a name, static or a toggle (and an "Only" beside it) as a chart's own legend is. */
-export function LegendItem({ label, color, pattern = "solid", hidden = false, onToggle, onOnly, labels: ownLabels, className }: LegendItemProps) {
-  const labels = useLabels("chart", CHART_LABELS, ownLabels);
-  const name = typeof label === "string" ? label : undefined;
-  const words = <span data-hidden={hidden ? "" : undefined}>{label}</span>;
-  if (!onToggle) {
-    return (
-      <span className={classes("fui-chart-legend-item", className)}>
-        <span className="fui-chart-legend-static">
-          <Swatch color={color} pattern={pattern} />
-          {words}
-        </span>
-      </span>
-    );
-  }
+/** One series of a legend: its key and its name, to read or to press. */
+export function LegendItem({ label, color, pattern = "solid", hidden = false, onToggle, onOnly, labels: _, className, style, ...props }: LegendItemProps) {
+  const content = (
+    <>
+      <Swatch pattern={pattern} />
+      <span>{label}</span>
+    </>
+  );
+  const press = (event: MouseEvent) => {
+    if (onOnly && !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)) onOnly();
+    else onToggle?.(hidden);
+  };
   return (
-    <span className={classes("fui-chart-legend-item", className)}>
-      <button
-        type="button"
-        aria-pressed={!hidden}
-        aria-label={name ? (hidden ? labels.show(name) : labels.hide(name)) : undefined}
-        className="fui-chart-legend-toggle"
-        onClick={() => onToggle(hidden)}
-      >
-        <Swatch color={color} pattern={pattern} />
-        {words}
-      </button>
-      {onOnly ? (
-        <button type="button" aria-label={name ? labels.showOnly(name) : undefined} className="fui-chart-legend-only" onClick={onOnly}>
-          {labels.only}
+    <span {...props} className={classes("fui-chart-legend-item", className)} data-hidden={hidden || undefined} style={{ ...inked(color), ...style }}>
+      {onToggle || onOnly ? (
+        <button aria-pressed={!hidden} className="fui-chart-legend-toggle" onClick={press} type="button">
+          {content}
         </button>
-      ) : null}
+      ) : (
+        <span className="fui-chart-legend-static">{content}</span>
+      )}
     </span>
   );
 }
 
 export type ChartLegendProps = ComponentProps<"div">;
 
-/** The legend under a chart, or beside a visual of the host's own: `LegendItem` goes inside, `Swatch` paints its key. */
+/** The legend over a chart, or beside a visual of the host's own: `LegendItem` goes inside. */
 export function ChartLegend({ className, ...props }: ChartLegendProps) {
-  return <div className={classes("fui-chart-legend", className)} {...props} />;
+  return <div role="group" {...props} className={classes("fui-chart-legend", className)} />;
 }
 
 export type ColorRampLabels = {

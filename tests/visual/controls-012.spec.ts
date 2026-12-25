@@ -219,18 +219,18 @@ test("a group under 28rem of its own width puts each name above its track", asyn
 
 // ------------------------------------------------------------------ legend, keys and a finished picture
 
-test("a legend of the host's own toggles its series with aria-pressed", async ({ page }) => {
+test("a legend of the host's own is worked as a chart's is, and says in aria-pressed what is on", async ({ page }) => {
   await open(page);
-  const legend = page.getByTestId("legend");
-  const errors = legend.getByRole("button", { name: "Show Errors" });
-  await expect(errors).toHaveAttribute("aria-pressed", "false");
+  const legend = page.getByRole("group", { name: "Series" });
+  const on = () => legend.getByRole("button").evaluateAll((keys) => keys.map((key) => `${key.textContent} ${key.getAttribute("aria-pressed")}`));
+  expect(await on()).toEqual(["Requests true", "Errors false", "P95 true"]);
+  const errors = legend.getByRole("button", { name: "Errors", exact: true });
+  await errors.click({ modifiers: ["Shift"] });
+  expect(await on()).toEqual(["Requests true", "Errors true", "P95 true"]);
   await errors.click();
-  await expect(legend.getByRole("button", { name: "Hide Errors" })).toHaveAttribute("aria-pressed", "true");
-  // "Only" leaves that series alone: the others go off.
-  const onlyErrors = legend.getByRole("button", { name: "Show only Errors" });
-  await onlyErrors.click();
-  await expect(legend.getByRole("button", { name: "Hide Errors" })).toHaveAttribute("aria-pressed", "true");
-  await expect(legend.getByRole("button", { name: "Show Requests" })).toHaveAttribute("aria-pressed", "false");
+  expect(await on()).toEqual(["Requests false", "Errors true", "P95 false"]);
+  await errors.click();
+  expect(await on()).toEqual(["Requests true", "Errors true", "P95 true"]);
   // A static legend is a row of names, not buttons.
   await expect(page.getByTestId("static-legend").getByRole("button")).toHaveCount(0);
 });

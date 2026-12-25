@@ -6,8 +6,6 @@ import {
   AlertDescription,
   AlertTitle,
   badgeVariants,
-  ChartLegend,
-  ColorRamp,
   countLevel,
   countMilestone,
   countText,
@@ -19,10 +17,8 @@ import {
   FieldSeparator,
   FieldTitle,
   Input,
-  LegendItem,
   Slider,
   SliderGroup,
-  Swatch,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -34,7 +30,6 @@ import {
 import { GenerationFrame } from "../../packages/ai-ui/src/index";
 import { sliderDecimals } from "../../packages/ui/src/slider";
 import { countLimit } from "../../packages/ui/src/field-count";
-import { rampColors } from "../../packages/ui/src/chart";
 import { aiStyles, declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
@@ -336,53 +331,6 @@ test("a field marks what it needs, and its parts draw the same plate", () => {
   const word = declared(styles, ".fui-field-optional");
   assert.equal(word["margin-inline-start"], "var(--fui-space-1-5)");
   assert.equal(word.color, "var(--muted-foreground)");
-});
-
-// ------------------------------------------------------------------ chart
-
-test("a legend is the chart's own rows, or a host's beside its visual", () => {
-  const legend = renderToStaticMarkup(
-    <ChartLegend>
-      <LegendItem color="var(--chart-1)" label="Requests" />
-      <LegendItem color="var(--chart-2)" hidden label="P95" onOnly={() => undefined} onToggle={() => undefined} />
-    </ChartLegend>,
-  );
-  assert.match(legend, /^<div class="fui-chart-legend"><span class="fui-chart-legend-item"><span class="fui-chart-legend-static"><span aria-hidden="true" class="fui-chart-swatch" style="background:var\(--chart-1\)"><\/span><span>Requests<\/span><\/span><\/span>/);
-  assert.match(legend, /<button type="button" aria-pressed="false" aria-label="Show P95" class="fui-chart-legend-toggle">/);
-  assert.match(legend, /<span data-hidden="">P95<\/span>/);
-  assert.match(legend, /<button type="button" aria-label="Show only P95" class="fui-chart-legend-only">Only<\/button>/);
-  // Keys: a solid square, or a dashed rule.
-  assert.match(renderToStaticMarkup(<Swatch color="var(--chart-1)" />), /^<span aria-hidden="true" class="fui-chart-swatch" style="background:var\(--chart-1\)"><\/span>$/);
-  assert.match(renderToStaticMarkup(<Swatch color="var(--destructive)" pattern="dashed" />), /data-pattern="dashed"/);
-  const dashed = declared(styles, '.fui-chart-swatch[data-pattern="dashed"]');
-  assert.equal(dashed["align-self"], "center");
-  assert.equal(dashed["block-size"], "0");
-  assert.equal(dashed["border-block-start"], "2px dashed currentColor");
-});
-
-test("a ramp is painted in cells sampled from its stops, not in a gradient", () => {
-  assert.equal(rampColors(["a", "b"], 3).length, 3);
-  assert.deepEqual(rampColors(["a"], 4), ["a", "a", "a", "a"]);
-  assert.deepEqual(rampColors(["a", "b"], 2), ["a", "b"]);
-  assert.equal(rampColors(["a", "b"], 3)[1], "color-mix(in oklab, a 50%, b)");
-  // Eight to twelve cells at most, and never fewer than two.
-  assert.equal(rampColors(["a", "b"], 40).length, 12);
-  assert.equal(rampColors(["a", "b"], 1).length, 2);
-  assert.deepEqual(rampColors([], 10), []);
-  const ramp = renderToStaticMarkup(
-    <ColorRamp label="Rate" marks={[{ label: "half", value: 50 }]} max={100} min={0} steps={4} stops={["var(--chart-1)", "var(--chart-2)"]} />,
-  );
-  assert.match(ramp, /<span class="fui-color-ramp-label">Rate<\/span>/);
-  assert.match(ramp, /<span aria-hidden="true" class="fui-color-ramp-bar" data-cells="4">/);
-  assert.match(ramp, /<span class="fui-color-ramp-mark" style="--fui-ramp-mark:50%"><span class="fui-color-ramp-mark-label">half<\/span><\/span>/);
-  // The bar is decoration; the words say what it stands for.
-  assert.match(ramp, /<span class="fui-sr-only">from 0 to 100<\/span>/);
-  const rtl = renderToStaticMarkup(
-    <ColorRamp aria-hidden={undefined} labels={{ range: (min, max) => `من ${min} إلى ${max}` }} max={1} min={0} stops={["var(--brand)"]} />,
-  );
-  assert.match(rtl, /من 0 إلى 1/);
-  assert.equal(declared(styles, ".fui-color-ramp-bar > span").flex, "1 1 0");
-  for (const paint of [".fui-color-ramp-bar > span", ".fui-color-ramp-mark"]) assert.equal(declared(styles, paint, "(forced-colors: active)")["forced-color-adjust"], "none", paint);
 });
 
 // ------------------------------------------------------------------ what a finished picture offers

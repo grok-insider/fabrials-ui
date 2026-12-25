@@ -260,19 +260,10 @@ for (const scheme of ["light", "dark"] as const) {
     test("charts: the legend keys keep the series' colours (the plot's SVG already does) and the axis text is CanvasText", async ({ page }) => {
       await open(page, "tests-catalogue--charts", scheme);
       const system = await palette(page);
-      const keys = await page.evaluate(() =>
-        [...document.querySelectorAll(".fui-chart-legend .fui-chart-swatch")].map((swatch) => {
-          const computed = getComputedStyle(swatch);
-          return { fca: computed.forcedColorAdjust, bg: computed.backgroundColor, edge: `${computed.outlineStyle} ${computed.outlineWidth} ${computed.outlineColor}` };
-        }),
-      );
+      const keys = await page.evaluate(() => [...document.querySelectorAll(".fui-chart-legend .fui-chart-series")].map((key) => getComputedStyle(key).stroke));
       expect(keys).toHaveLength(4);
-      for (const key of keys) {
-        expect(key.fca).toBe("none");
-        expect(key.edge).toBe(`solid 1px ${system.CanvasText}`);
-        expect(key.bg).not.toBe(system.Canvas);
-      }
-      expect(keys[0].bg).not.toBe(keys[1].bg);
+      expect(keys).not.toContain(system.Canvas);
+      expect(keys[0]).not.toBe(keys[1]);
       // The series themselves: SVG paint is not repainted, so two series stay two colours without any rule.
       const bars = await page.evaluate(() => [...document.querySelectorAll(".recharts-bar")].map((bar) => getComputedStyle(bar.querySelector("path")!).fill));
       const lines = await page.evaluate(() => [...document.querySelectorAll("path.recharts-line-curve")].map((line) => getComputedStyle(line).stroke));

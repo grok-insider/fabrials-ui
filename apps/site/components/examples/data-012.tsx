@@ -51,12 +51,13 @@ const SERIES = [
     id: "keys",
     label: "Keys",
     color: "var(--chart-3)",
-    pattern: "solid" as const,
+    pattern: "line" as const,
   },
 ];
 
 function ToggleLegend() {
   const [hidden, setHidden] = useState<readonly string[]>([]);
+  const alone = (id: string) => hidden.length === SERIES.length - 1 && !hidden.includes(id);
   return (
     <ChartLegend aria-label="Series">
       {SERIES.map((one) => (
@@ -65,7 +66,7 @@ function ToggleLegend() {
           hidden={hidden.includes(one.id)}
           key={one.id}
           label={one.label}
-          onOnly={() => setHidden(SERIES.filter((other) => other.id !== one.id).map((other) => other.id))}
+          onOnly={() => setHidden(alone(one.id) ? [] : SERIES.filter((other) => other.id !== one.id).map((other) => other.id))}
           onToggle={() => setHidden(hidden.includes(one.id) ? hidden.filter((id) => id !== one.id) : [...hidden, one.id])}
           pattern={one.pattern}
         />
@@ -78,9 +79,9 @@ export const chartLegendExamples: ExampleSet = {
   examples: [
     {
       id: "toggles",
-      title: "A legend that hides a series",
+      title: "A legend that works as a chart's does",
       description:
-        "With `onToggle` an item is a button with `aria-pressed`, named Hide requests, and `onOnly` adds an Only key beside it. A hidden series is struck through and its key dimmed, so the state reads without colour.",
+        "With `onOnly` or `onToggle` an item is a button, named by its series, that says in `aria-pressed` whether the series is on. A press calls `onOnly`; a press with Shift, Ctrl, Alt or ⌘ calls `onToggle`. What is off is struck through and its key is grey.",
       code: `<ChartLegend aria-label="Series">
   {series.map((one) => (
     <LegendItem
@@ -89,8 +90,8 @@ export const chartLegendExamples: ExampleSet = {
       color={one.color}
       pattern={one.pattern}
       hidden={hidden.includes(one.id)}
+      onOnly={() => (alone(one.id) ? showAll() : showOnly(one.id))}
       onToggle={() => toggle(one.id)}
-      onOnly={() => only(one.id)}
     />
   ))}
 </ChartLegend>`,
@@ -134,6 +135,7 @@ export const chartLegendExamples: ExampleSet = {
           >
             <span style={mono}>Swatch</span>
             <Swatch color="var(--chart-1)" />
+            <Swatch color="var(--chart-3)" pattern="line" />
             <Swatch color="var(--chart-2)" pattern="dashed" />
           </div>
         </div>

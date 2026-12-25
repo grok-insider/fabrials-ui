@@ -9,9 +9,8 @@ const active = "(forced-colors: active)";
 const forced = (selector: string) => declared(styles, selector, active);
 
 const selectors = [
-  // 1. marks that keep their colour
+  // 1. ink that is paint
   ".fui-chart-frame .recharts-surface text",
-  ".fui-chart-swatch",
   // 2. fills
   ".fui-status-dot",
   ".fui-status-dot[data-hollow]",
@@ -94,14 +93,7 @@ test("the parts of the four groups have exactly these selectors in forced colors
   assert.deepEqual([...new Set(found)].sort(), [...selectors].sort());
 });
 
-test("group 1 marks keep their own colour and get a CanvasText edge", () => {
-  const marks = selectors.filter((selector) => forced(selector)["forced-color-adjust"] === "none" && forced(selector).outline);
-  assert.deepEqual(marks, [".fui-chart-swatch"]);
-  for (const mark of marks) {
-    assert.equal(forced(mark).outline, "1px solid CanvasText", mark);
-    assert.equal(forced(mark)["outline-offset"], "-1px", mark);
-  }
-  // The mark of a state is a shape and not a colour: filled, or its outline.
+test("the mark of a state is a shape and not a colour: filled, or its outline", () => {
   assert.deepEqual(forced(".fui-status-dot"), { background: "CanvasText" });
   assert.equal(forced(".fui-status-dot[data-hollow]").outline, "1px solid CanvasText");
   // Important, because recharts writes the axis text's own fill into its style attribute.

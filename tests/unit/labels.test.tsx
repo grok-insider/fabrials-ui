@@ -232,7 +232,7 @@ test("useLabels: the default, then the provider, then the component's own", () =
   // Another scope's words do not leak in.
   assert.equal(
     render(
-      <LabelsProvider labels={{ chart: { only: "Solo" } }}>
+      <LabelsProvider labels={{ chart: { total: "Suma" } }}>
         <Probe />
       </LabelsProvider>,
     ),
@@ -261,7 +261,7 @@ test("nested providers merge by scope and by key; the inner one wins", () => {
   assert.equal(
     render(
       <LabelsProvider labels={scope({ a: "outer a" })}>
-        <LabelsProvider labels={{ chart: { only: "Solo" } }} locale="es">
+        <LabelsProvider labels={{ chart: { total: "Suma" } }} locale="es">
           <Probe />
         </LabelsProvider>
       </LabelsProvider>,
@@ -305,18 +305,12 @@ const DATA = [
   { day: "Tue", input: 1800.5, output: 650 },
 ];
 
-test("SeriesChart: the table, the legend and its keys take their words from labels", () => {
+test("SeriesChart: the table takes its words from labels", () => {
   translates({
     scope: "chart",
-    labels: {
-      label: "Etiqueta",
-      hide: (series: string) => `Ocultar ${series}`,
-      show: (series: string) => `Mostrar ${series}`,
-      showOnly: (series: string) => `Mostrar solo ${series}`,
-      only: "Solo",
-    },
-    english: ["Label", "Hide Input", "Hide Output", "Show only Input", "Only"],
-    translated: ["Etiqueta", "Ocultar Input", "Ocultar Output", "Mostrar solo Input", "Solo"],
+    labels: { label: "Etiqueta" },
+    english: ["Label"],
+    translated: ["Etiqueta"],
     draw: (labels) => <SeriesChart caption="Tokens" data={DATA} labels={labels} series={SERIES} xKey="day" />,
   });
 });
