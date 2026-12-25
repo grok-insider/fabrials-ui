@@ -121,6 +121,39 @@ test("the glyph that opens the sidebar stands on the page's edge, over the title
   }
 });
 
+test("on a phone the keys at the two ends of the bar over a framed page have their whole ring", async ({ page }) => {
+  await open(page, "tests-shell-0-12--pieces", 390);
+  const inset = page.locator(".fui-sidebar-inset-framed").first();
+  const edge = await box(inset);
+  for (const name of ["Toggle navigation", "New report"]) {
+    const key = inset.locator(".fui-sidebar-inset-header").getByRole("button", { name });
+    await key.focus();
+    const around = (await ring(key))!;
+    expect(around.left, name).toBeGreaterThanOrEqual(edge.left);
+    expect(around.right, name).toBeLessThanOrEqual(edge.right);
+  }
+});
+
+test("a name that is edited in its row has its whole ring and its whole field", async ({ page }) => {
+  await open(page, "tests-shell-0-12--pieces");
+  const button = page.locator(".fui-sidebar-menu-button:has(> .fui-editable-text)");
+  const name = button.locator("> .fui-editable-text");
+  // Its own box cuts nothing. The row does, and has room for both.
+  await expect(name).toHaveCSS("overflow-x", "visible");
+  await button.scrollIntoViewIfNeeded();
+  const row = await box(button);
+  const value = name.locator(".fui-editable-text-value");
+  await value.focus();
+  const around = (await ring(value))!;
+  await value.dblclick();
+  for (const [what, edges] of [["ring", around], ["field", await box(name.getByRole("textbox"))]] as const) {
+    expect(edges.left, what).toBeGreaterThanOrEqual(row.left);
+    expect(edges.right, what).toBeLessThanOrEqual(row.right);
+    expect(edges.top, what).toBeGreaterThanOrEqual(row.top);
+    expect(edges.bottom, what).toBeLessThanOrEqual(row.bottom);
+  }
+});
+
 test("a header that stays is on the page's own tone, with a line only while something is under it", async ({ page }) => {
   for (const [id, header] of [["patterns-product-pages--public-site", ".fui-site-header"], ["patterns-product-pages--console", ".fui-workspace-header"]] as const) {
     await open(page, id);

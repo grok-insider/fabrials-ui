@@ -79,10 +79,9 @@
     transform: scaleX(-1);
   }
   /* First in a bar, it is the glyph that stands on the page's edge, with the words of the page under it; its target reaches into the
-     gutter, where a phone leaves 2 px for its ring. */
+     gutter. */
   .fui-workspace-header > .fui-sidebar-trigger:first-child {
     margin-inline-start: calc((1rem - var(--fui-control-height-sm)) / 2);
-    outline-offset: 0;
   }
 
   /* ---- its regions ---- */
@@ -200,9 +199,9 @@
     forced-color-adjust: auto;
   }
   /* A name is cut with an ellipsis, along the line only (a tall script keeps its descenders); a count, a state, a tag and a picture
-     keep their width. The rule costs no specificity, so a class of the host's wins without an !important (a touch screen has no
-     tooltip: a host can let the name wrap). */
-  :where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-badge, .fui-status, .fui-avatar, [data-slot="badge"])) {
+     keep their width, and an EditableText cuts its own text: its ring and its field reach past it. The rule costs no specificity, so
+     a class of the host's wins without an !important (a touch screen has no tooltip: a host can let the name wrap). */
+  :where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-badge, .fui-status, .fui-avatar, .fui-editable-text, [data-slot="badge"])) {
     min-width: 0;
     overflow-x: clip;
     text-overflow: ellipsis;
@@ -392,6 +391,11 @@
   }
   .fui-sidebar-menu-button[data-size="touch"]:focus-visible {
     outline-offset: calc(-1 * (var(--fui-sidebar-inset) + 2px));
+  }
+  /* What stands at the end of a bar reaches into the gutter, and a phone leaves it 2 px. */
+  .fui-workspace-header > .fui-sidebar-trigger:focus-visible,
+  .fui-sidebar-inset-header :focus-visible {
+    outline-offset: 0;
   }
 
   /* ---- fingers ---- */
