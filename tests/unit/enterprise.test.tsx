@@ -45,9 +45,7 @@ test("a toggle answers over the whole height of its group, whichever its size", 
   const touch = "(max-width: 767px), (pointer: coarse)";
   assert.equal(declared(styles, ".fui-toggle-group").padding, "3px");
   // The group is as tall as its neighbours in a row, so a key is that less the group's padding.
-  assert.equal(declared(styles, ".fui-toggle")["min-height"], "calc(var(--fui-control-height) - 6px)");
-  for (const size of ["sm", "lg"])
-    assert.equal(declared(styles, `.fui-toggle-group[data-size="${size}"] .fui-toggle`)["min-height"], `calc(var(--fui-control-height-${size}) - 6px)`);
+  assert.equal(declared(styles, ".fui-toggle")["min-height"], "calc(var(--fui-size, var(--fui-control-height)) - 6px)");
   // The key reaches 3 px past itself with a pseudo-element, for a mouse as for a finger; a segmented tab does it for a finger.
   assert.equal(declared(styles, ".fui-toggle::before")["inset-block"], "-3px");
   assert.equal(declared(styles, '.fui-tabs-list[data-variant="segmented"] .fui-tab::before', touch)["inset-block"], "-3px");

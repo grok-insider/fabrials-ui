@@ -292,10 +292,8 @@
     column-gap: var(--fui-space-3);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fui-native-radio-min, 9rem)), 1fr));
   }
-  /* One plate under the pressed item of a single-choice group (a toggle group, a theme switcher) or the active tab of a
-     segmented list. It is placed by its four edges, so each edge can move on its own (0.11). */
+  /* A track of keys, as wide as they are in any parent: a grid or a flex column would stretch it and leave an empty end. */
   .fui-toggle-group {
-    /* As wide as its items in any parent (a grid or flex column would stretch it and leave an empty track on the right). */
     inline-size: fit-content;
     max-inline-size: 100%;
     display: inline-flex;
@@ -309,20 +307,23 @@
     position: relative;
     isolation: isolate;
   }
+  .fui-toggle-group[data-invalid] {
+    box-shadow: inset 0 0 0 1px var(--fui-danger-ink);
+  }
   .fui-toggle {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--fui-space-1-5);
-    min-height: calc(var(--fui-control-height) - 6px);
-    padding: 0 var(--fui-space-3);
+    min-height: calc(var(--fui-size, var(--fui-control-height)) - 6px);
+    padding: 0 var(--fui-size-pad, var(--fui-space-3));
     border: 0;
     border-radius: calc(var(--fui-radius-md) - 2px);
     background: transparent;
     color: var(--muted-foreground);
     font: inherit;
-    font-size: var(--fui-text-sm);
+    font-size: var(--fui-size-text, var(--fui-text-sm));
     font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-sm);
     cursor: pointer;
@@ -330,7 +331,7 @@
       background-color var(--fui-duration) var(--fui-ease),
       color var(--fui-duration) var(--fui-ease);
   }
-  /* A toggle is 6 px shorter than its group. Its target is the whole height of the group, 44 px on touch, and an icon-only theme
+  /* A key is 6 px shorter than its track. Its target is the whole height of the track, 44 px on touch, and an icon-only theme
      switcher takes the 3 px at each side too. */
   .fui-toggle::before {
     content: "";
@@ -338,14 +339,10 @@
     inset-block: -3px;
     inset-inline: 0;
   }
-  .fui-toggle-group[data-size="sm"] .fui-toggle {
-    min-height: calc(var(--fui-control-height-sm) - 6px);
-    padding: 0 var(--fui-space-2);
-    font-size: var(--fui-text-control);
-  }
-  /* lg: the group is the large control height, as tall as its large neighbours in a row. */
-  .fui-toggle-group[data-size="lg"] .fui-toggle {
-    min-height: calc(var(--fui-control-height-lg) - 6px);
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-toggle {
+      font-size: var(--fui-text-sm);
+    }
   }
   .fui-toggle svg {
     width: 1rem;
@@ -356,18 +353,14 @@
     background: var(--fui-fill);
     transition-duration: 0s;
   }
-  .fui-toggle-group[data-disabled] {
-    opacity: 0.5;
-  }
-  .fui-toggle-group[data-disabled] > .fui-toggle {
-    opacity: 1;
-  }
   .fui-toggle[data-pressed] {
     background: var(--fui-segment);
+  }
+  .fui-toggle[data-pressed]:not([data-disabled]) {
     color: var(--foreground);
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-toggle:not([data-pressed]):hover {
+    .fui-toggle:not([data-disabled]):hover {
       color: var(--foreground);
     }
   }
@@ -398,7 +391,6 @@
     height: var(--fui-toggle-h);
   }
   .fui-toggle-group[data-indicator] > .fui-toggle {
-    position: relative;
     z-index: 1;
   }
   @media (forced-colors: none) {
@@ -413,31 +405,27 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    /* The plate slides to the new choice on a quick-out curve. Its leading edge leaves first and the trailing edge follows
-       a beat later, so it stretches toward the choice and settles there; the labels change colour as it arrives. */
-    .fui-toggle-group[data-indicator="ready"]::before {
+    /* The plate slides to what a pointer chooses. Its leading edge leaves first and the other follows a beat later, so it stretches
+       toward the choice and settles there. */
+    .fui-toggle-group[data-direction]::before {
       transition:
-        left var(--fui-duration-slow) var(--fui-ease-out),
-        right var(--fui-duration-slow) var(--fui-ease-out),
-        top var(--fui-duration-slow) var(--fui-ease-out),
-        width var(--fui-duration-slow) var(--fui-ease-out),
-        height var(--fui-duration-slow) var(--fui-ease-out);
+        left var(--fui-duration) var(--fui-ease-out),
+        right var(--fui-duration) var(--fui-ease-out),
+        top var(--fui-duration) var(--fui-ease-out),
+        height var(--fui-duration) var(--fui-ease-out);
     }
-    .fui-toggle-group[data-indicator="ready"][data-direction="right"]::before {
-      transition-delay: 40ms, 0ms, 0ms, 0ms, 0ms;
+    .fui-toggle-group[data-direction="right"]::before {
+      transition-delay: 40ms, 0ms, 0ms, 0ms;
     }
-    .fui-toggle-group[data-indicator="ready"][data-direction="left"]::before {
-      transition-delay: 0ms, 40ms, 0ms, 0ms, 0ms;
-    }
-    .fui-toggle-group[data-indicator] > .fui-toggle {
-      transition-duration: var(--fui-duration-slow);
+    .fui-toggle-group[data-direction="left"]::before {
+      transition-delay: 0ms, 40ms, 0ms, 0ms;
     }
   }
-  /* A key on its own: `default` is a neutral fill like a secondary button, `outline` only its hairline. Pressed is one look
-     everywhere outside a group: the strongest neutral fill, in full ink. As tall as a button of its size. */
+  /* A key on its own is as tall as a button of its size: `default` is a neutral fill like a secondary button, `outline` only its
+     hairline. Pressed is one look for both: the strongest neutral fill, in full ink. */
   .fui-toggle-default,
   .fui-toggle-outline {
-    min-block-size: var(--fui-control-height);
+    min-height: var(--fui-size, var(--fui-control-height));
     border-radius: var(--fui-radius-md);
   }
   .fui-toggle-default {
@@ -447,19 +435,13 @@
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--fui-control-border);
   }
+  .fui-toggle-outline[data-disabled] {
+    box-shadow: inset 0 0 0 1px var(--fui-separator);
+  }
   .fui-toggle-default[data-pressed],
   .fui-toggle-outline[data-pressed] {
     background: var(--fui-fill-press);
-    color: var(--foreground);
     box-shadow: none;
-  }
-  .fui-toggle-size-sm {
-    min-block-size: var(--fui-control-height-sm);
-    padding-inline: var(--fui-space-2);
-    font-size: var(--fui-text-control);
-  }
-  .fui-toggle-size-lg {
-    min-block-size: var(--fui-control-height-lg);
   }
   @media (hover: hover) and (pointer: fine) {
     :is(.fui-toggle-default, .fui-toggle-outline):not([data-pressed], [data-disabled]):hover {
@@ -471,12 +453,22 @@
   }
   @media (forced-colors: active) {
     /* A key of its own is a fill, which a forced palette flattens: it gets its hairline back, and pressed keeps the Highlight bar
-       every toggle has (part 040). */
+       every toggle has. */
     .fui-toggle-default,
     .fui-toggle-outline {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
       box-shadow: none;
+    }
+    .fui-toggle-group[data-invalid] {
+      outline-style: dashed;
+    }
+    .fui-toggle-group[data-disabled],
+    .fui-toggle[data-disabled] {
+      outline-color: GrayText;
+    }
+    .fui-toggle[data-disabled][data-pressed]::after {
+      background: GrayText;
     }
   }
   /* A filter chip is its name and value, then a clear key of its own behind a soft divider. Only the key is
@@ -577,17 +569,15 @@
     inset-inline: -3px;
   }
   @media (prefers-reduced-motion: no-preference) {
+    /* The icon of a theme turns into place with the plate, not on the first paint. */
     .fui-theme-switcher[data-direction] > .fui-toggle[data-pressed] > svg {
       animation: fui-theme-icon var(--fui-duration-slow) var(--fui-ease-out);
     }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-  /* A theme's icon turns into place when it is chosen; not on the first paint (data-direction comes with the first move). */
-  @keyframes fui-theme-icon {
-    from {
-      rotate: -40deg;
-      scale: 0.7;
+    @keyframes fui-theme-icon {
+      from {
+        rotate: -40deg;
+        scale: 0.7;
+      }
     }
-  }
   }
 }
