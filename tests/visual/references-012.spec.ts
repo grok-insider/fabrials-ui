@@ -44,11 +44,12 @@ const stories: Story[] = [
   { id: "tests-parts--search-parts", slug: "parts-search-steps" },
 ];
 
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
+// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail. The stops that Base UI puts
+// round an open menu hand the focus on at once, and axe takes them for controls that are hidden.
 async function audit(page: Page) {
   for (let attempt = 0; ; attempt += 1) {
     try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+      return await new AxeBuilder({ page }).exclude("[data-base-ui-focus-guard]").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     } catch (error) {
       if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
       await page.waitForTimeout(200);
