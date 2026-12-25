@@ -347,7 +347,7 @@ test("on paper: no actions, no bubble, a message keeps to its page and code wrap
 
 test("the chevron of @fabrials/ui's Disclosure keeps its own size beside the chat styles", async ({ page }) => {
   await open(page, "light", "/iframe.html?id=tests-controls--disclosures&viewMode=story");
-  // Both sheets are on the page: the chat one used to shrink this chevron to 14 px and fade it.
+  // Both sheets are on the page, and the one of the chat has a chevron of its own, smaller and muted.
   const sheets = await page.evaluate(() => {
     const text = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).map((rule) => rule.cssText).join("\n");
     return { ui: text.includes(".fui-disclosure-summary"), ai: text.includes(".fui-activity-chevron") };

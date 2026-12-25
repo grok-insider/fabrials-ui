@@ -29,7 +29,7 @@ test("code block renders language, one line per span and accessible actions", ()
   assert.equal(html.match(/class="fui-code-line"/g)?.length, 2);
   assert.match(html, /aria-label="Copy code"/);
   assert.match(html, /aria-label="Download file"/);
-  // A tab stop only once it is measured to overflow (0.12): the server has no tab stop.
+  // A tab stop only once it is measured to overflow: the server has none.
   assert.match(html, /class="fui-code-block-body" role="region" aria-label="ts code">/);
 });
 
