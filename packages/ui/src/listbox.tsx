@@ -194,7 +194,8 @@ export function ListBox<T>({
   const [ownActive, setOwnActive] = useState<string | null>(null);
   const current = active !== undefined ? active : ownActive;
   const activeIndex = current !== null && indexOf.has(current) ? indexOf.get(current)! : -1;
-  const anchor = useRef<number>(-1);
+  // The row a range starts from, by its key: after a filter another row stands at its index.
+  const anchor = useRef("");
   const typed = useRef({ text: "", at: 0 });
   // There is no scroller while there are no rows, so the window opens with the first one.
   const rows = useRows(keys, keys.length > 0 ? virtual : undefined, scroller);
@@ -226,10 +227,11 @@ export function ListBox<T>({
     if (index < 0) return;
     activate(index);
     if (multiple && event.shiftKey) {
-      if (anchor.current < 0) anchor.current = Math.max(activeIndex, 0);
-      select(range(anchor.current, index));
+      const from = indexOf.get(anchor.current) ?? Math.max(activeIndex, 0);
+      anchor.current = keys[from]!;
+      select(range(from, index));
     } else {
-      anchor.current = index;
+      anchor.current = keys[index]!;
       if (!multiple && selectionFollowsFocus) select([keys[index]!]);
     }
   };
@@ -263,7 +265,7 @@ export function ListBox<T>({
         else next.add(key);
         select(next);
       } else select([key]);
-      anchor.current = from;
+      anchor.current = key;
       return;
     }
     if (event.key === "Enter" && from >= 0 && onAction && !off(from)) {
@@ -295,15 +297,16 @@ export function ListBox<T>({
     if (off(index)) return;
     activate(index);
     const key = keys[index]!;
+    const from = indexOf.get(anchor.current);
     if (!multiple) select([key]);
-    else if (event.shiftKey && anchor.current >= 0) select(range(anchor.current, index));
+    else if (event.shiftKey && from !== undefined) select(range(from, index));
     else if (event.ctrlKey || event.metaKey) {
       const next = new Set(chosen);
       if (next.has(key)) next.delete(key);
       else next.add(key);
       select(next);
     } else select([key]);
-    if (!event.shiftKey) anchor.current = index;
+    if (!event.shiftKey) anchor.current = key;
   };
 
   useEffect(() => {

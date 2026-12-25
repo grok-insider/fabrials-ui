@@ -17,6 +17,7 @@ import {
   ItemLink,
   ItemTitle,
   LabelsProvider,
+  ListBox,
   NativeCheckbox,
   PageHeader,
   ResizableHandle,
@@ -220,6 +221,23 @@ describe("Sidebar", () => {
     const rail = document.querySelector<HTMLButtonElement>("[data-slot='sidebar-rail']")!;
     expect(rail.getAttribute("aria-label")).toBe("Alternar navegación");
     expect(rail.getAttribute("title")).toBe("Alternar navegación");
+  });
+});
+
+describe("ListBox", () => {
+  const props = { "aria-label": "Senders", getKey: (name: string) => name, renderItem: (name: string) => name, selectionMode: "multiple" as const };
+  const chosen = () => screen.queryAllByRole("option", { selected: true }).map((row) => row.textContent);
+
+  it("extends the choice from the row it started on, wherever a filter has put it, and from none that has gone", () => {
+    Element.prototype.scrollIntoView ??= () => {};
+    const { rerender } = render(<ListBox {...props} items={["Ana", "Bo", "Cai", "Dee", "Eli", "Fay"]} isDisabled={(name) => name.length > 3} />);
+    fireEvent.click(screen.getByRole("option", { name: "Eli" }));
+    rerender(<ListBox {...props} items={["Bo", "Dee", "Eli"]} isDisabled={(name) => name.length > 3} />);
+    fireEvent.click(screen.getByRole("option", { name: "Bo" }), { shiftKey: true });
+    expect(chosen()).toEqual(["Bo", "Dee", "Eli"]);
+    rerender(<ListBox {...props} items={["Ana", "Bo"]} isDisabled={(name) => name.length > 3} />);
+    fireEvent.click(screen.getByRole("option", { name: "Ana" }), { shiftKey: true });
+    expect(chosen()).toEqual(["Ana"]);
   });
 });
 
