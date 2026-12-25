@@ -61,6 +61,8 @@ test("a state panel is one neutral plate in every state: the icon carries the co
   }
   assert.equal(panel('[data-state="error"] > .fui-state-icon').color, "var(--fui-danger-ink)");
   assert.deepEqual(panel('[data-variant="inline"]'), { background: "transparent" });
+  // Its words start where those of a card do, at either size.
+  assert.equal(panel("").padding, declared(styles, ".fui-card").padding);
   assert.deepEqual(panel('[data-size="sm"]'), { padding: "var(--fui-space-4) var(--fui-space-5)" });
   assert.equal(panel("[data-fill]")["min-block-size"], "100%");
   // Where a surface is nothing, the panel keeps an edge; inline has none to keep.
@@ -72,6 +74,11 @@ test("every state draws one icon in one place, and a host's own takes it", () =>
   for (const state of ["empty", "error", "stale", "offline", "success"] as const) assert.match(icon(renderToStaticMarkup(<StatePanel state={state} title="A" />)), /^<svg [^>]*aria-hidden="true"/, state);
   assert.match(icon(renderToStaticMarkup(<StatePanel state="loading" title="A" />)), /^<span data-slot="spinner" class="fui-spinner" aria-hidden="true">/);
   assert.equal(icon(renderToStaticMarkup(<StatePanel icon={<i />} state="empty" title="A" />)), "<i></i>");
+  // What failed and what went well have one glyph each, here and in a notice.
+  for (const [state, tone] of [["error", "danger"], ["success", "success"]] as const) {
+    const drawn = (html: string) => html.match(/<path[^>]*>|<circle[^>]*>/g)?.join("");
+    assert.equal(drawn(icon(renderToStaticMarkup(<StatePanel state={state} title="A" />))), drawn(renderToStaticMarkup(<Alert tone={tone}>A</Alert>)), state);
+  }
 });
 
 test("confirm dialog closed renders nothing and its description is optional", () => {
