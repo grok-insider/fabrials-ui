@@ -4,7 +4,7 @@ WebMCP augments an existing interface with named, structured actions. Start with
 
 <WebMCPSetup />
 
-Use HTTPS or localhost. If the UI says **Native WebMCP unavailable**, this page could not detect the browser API. Check the flag, relaunch Chrome and reload the app. Enabling the flag does not connect an AI agent by itself; Chrome’s tool inspector can discover and invoke your registered tools.
+Use HTTPS or localhost. If the UI says **No WebMCP in this browser**, this page could not detect the browser API. Check the flag, relaunch Chrome and reload the app. Enabling the flag does not connect an AI agent by itself; Chrome’s tool inspector can discover and invoke your registered tools.
 
 ## Install the React integration
 
@@ -56,7 +56,7 @@ export default function Page() {
 
 Registrations are removed on unmount or definition changes. Callbacks use current committed React state. Duplicate tool names fail explicitly. The provider caps in-memory activity at 100 entries.
 
-For a common activity history, route human controls through `useWebMCP().run(name, args)`. The examples do this for both search and row selection.
+For a common activity history, route human controls through `useWebMCP().run(name, args)`.
 
 ## Declarative forms
 
