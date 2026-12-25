@@ -17,8 +17,9 @@ import {
   SynchronizedConsumption,
   type HostedMigrationApi,
 } from "@fabrials/ai-ui";
+import { LabelsProvider } from "@fabrials/ui";
 import { Block, Frame, Page } from "./story-frame";
-import { es, esProvider, esReset, esStatus } from "./accounts-es";
+import { es } from "./accounts-es";
 import {
   BALANCE,
   BALANCE_UNREPORTED,
@@ -29,7 +30,9 @@ import {
   MIGRATION_SESSIONS,
   NOUS_PROVIDER,
   PRIVATE_PAGE,
+  PROVIDER_STEPS,
   PROVIDER_WITH_ERROR,
+  PROVIDER_WITHOUT_LIMIT,
   REPORT,
   RESET_CREDITS,
   RESET_CREDITS_STALE,
@@ -74,23 +77,26 @@ const LONG_ACCOUNT = [
   },
 ];
 
+const CARDS = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 20rem), 1fr))", gap: "var(--fui-space-4)" } as const;
+
 function Bench() {
   return (
     <Page
       description="The accounts and usage pieces in fixed states: a provider with its quota, credits and balance, the routing preference, synchronized accounts, consumption, private history, an API key and a migration."
       title="Accounts and usage"
     >
-      <Block title="A provider" description="Quota, plan and a falling reading, then a provider that reports nothing and one that failed.">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))", gap: "var(--fui-space-4)", alignItems: "start" }}>
-          <Frame>
-            <ProviderCard provider={{ ...GROK_PROVIDER, resetInventory: RESET_CREDITS }} />
-          </Frame>
-          <Frame>
-            <ProviderCard provider={NOUS_PROVIDER} />
-          </Frame>
-          <Frame>
-            <ProviderCard provider={PROVIDER_WITH_ERROR} />
-          </Frame>
+      <Block title="A limit at each step" description="0, 42, 78, 92 and 100 %, a limit that the provider does not say, and a reading it does not give.">
+        <div style={CARDS}>
+          {[...PROVIDER_STEPS, PROVIDER_WITHOUT_LIMIT].map((provider) => (
+            <ProviderCard key={provider.providerId} provider={provider} />
+          ))}
+        </div>
+      </Block>
+      <Block title="A provider" description="Limits, facts and reset credits, then a provider that failed and one that reports nothing.">
+        <div style={CARDS}>
+          <ProviderCard provider={{ ...GROK_PROVIDER, resetInventory: RESET_CREDITS }} />
+          <ProviderCard provider={PROVIDER_WITH_ERROR} />
+          <ProviderCard provider={NOUS_PROVIDER} />
         </div>
       </Block>
       <Block title="Credits, balance and how old the reading is" description="Two credits expiring, a stale reading, a balance the provider reports and one it does not.">
@@ -183,23 +189,25 @@ function Bench() {
           <HostedMigration api={hostedApi} authorize={() => null} origin="https://relay.example.com" />
         </Frame>
       </Block>
-      <Block title="En español" description="The same pieces with Spanish labels and locale=&quot;es&quot;: numbers, money, dates and every word follow.">
-        <Frame width={1080}>
-          <div lang="es" style={{ display: "grid", gap: "var(--fui-space-5)" }}>
-            <RoutingExplanation labels={es.routingExplanation} />
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", gap: "var(--fui-space-4)", alignItems: "start" }}>
-              <ProviderCard labels={esProvider} locale="es" provider={{ ...GROK_PROVIDER, resetInventory: RESET_CREDITS }} />
-              <ResetInventory labels={esReset} locale="es" now={Date.parse("2026-03-12T09:00:00Z")} observation={RESET_CREDITS} />
-              <BalanceCard labels={{ ...es.balance, status: esStatus }} locale="es" observation={BALANCE} />
+      <Block title="En español" description="The same pieces in one LabelsProvider that says the family's words and the language once.">
+        <LabelsProvider labels={{ accounts: es }} locale="es">
+          <Frame width={1080}>
+            <div lang="es" style={{ display: "grid", gap: "var(--fui-space-5)" }}>
+              <RoutingExplanation />
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", gap: "var(--fui-space-4)", alignItems: "start" }}>
+                <ProviderCard provider={{ ...GROK_PROVIDER, resetInventory: RESET_CREDITS }} />
+                <ResetInventory now={Date.parse("2026-03-12T09:00:00Z")} observation={RESET_CREDITS} />
+                <BalanceCard observation={BALANCE} />
+              </div>
+              <ConsumptionView report={REPORT} />
+              <SynchronizedAccounts accounts={SYNCHRONIZED} headingLevel={3} />
+              <LinkedAccountUsage accounts={SYNCHRONIZED} />
+              <ApiKeyForm onSave={async () => {}} />
+              <MigrationReviewDetails review={MIGRATION_REVIEW} />
+              <PrivateHistoryView description="" fetchPage={firstPage} heading={false} />
             </div>
-            <ConsumptionView labels={es.consumption} locale="es" report={REPORT} />
-            <SynchronizedAccounts labels={{ ...es.accounts, provider: esProvider }} locale="es" accounts={SYNCHRONIZED} headingLevel={3} />
-            <LinkedAccountUsage accountsLabels={{ ...es.accounts, provider: esProvider }} labels={es.sources} locale="es" accounts={SYNCHRONIZED} />
-            <ApiKeyForm fieldsLabels={es.apiKeyFields} labels={es.apiKeyForm} onSave={async () => {}} />
-            <MigrationReviewDetails labels={es.review} review={MIGRATION_REVIEW} />
-            <PrivateHistoryView description="" fetchPage={firstPage} labels={es.history} locale="es" heading={false} />
-          </div>
-        </Frame>
+          </Frame>
+        </LabelsProvider>
       </Block>
       <Block title="من اليمين إلى اليسار" description="The same pieces in a right-to-left frame: the rows, the dates and the labels mirror.">
         <Frame dir="rtl" width={1080}>

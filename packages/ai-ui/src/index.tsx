@@ -225,6 +225,7 @@ export {
 } from "./conversation-logic";
 export type {
   AccountsHeadingLevel,
+  AccountsLabels,
   RoutingExplanationLabels,
   RoutingPolicyFormLabels,
   ResetExpiryLabels,

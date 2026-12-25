@@ -1,9 +1,11 @@
 "use client";
-// What the pieces of the accounts and usage family share.
+// What the pieces of the accounts and usage family share: their words, their clock, and the lines they are made of.
 
-import { useMemo } from "react";
-import { useLabels, type FabrialsLabels } from "@fabrials/ui";
+import { useMemo, type ComponentProps, type ReactNode } from "react";
+import { CircleAlert, TriangleAlert } from "lucide-react";
+import { LocalTime, formatDate, localTimeIso, useClock, useHydrated, useLabels, type FabrialsLabels, type LocalTimeValue } from "@fabrials/ui";
 import { withWords, type AccountsLabels, type SomeOf } from "./accounts-labels";
+import { classes } from "./shared";
 
 const NONE: NonNullable<FabrialsLabels["accounts"]> = {};
 
@@ -15,4 +17,87 @@ export function useWords<Piece extends keyof AccountsLabels>(
 ): AccountsLabels[Piece] {
   const provided = useLabels("accounts", NONE)[piece] as SomeOf<AccountsLabels[Piece]> | undefined;
   return useMemo(() => withWords(withWords(defaults, provided), own), [defaults, provided, own]);
+}
+
+/** What decides how a moment reads: the clock, the language and the zone. */
+export type Reader = { now: number | null; locale?: Intl.LocalesArgument; timeZone?: string };
+
+/** The time a piece counts from: its own `now`, else the clock of the page. A server and the page it hydrates have none. */
+export function useNow(own?: number | null): number | null {
+  const clock = useClock();
+  const hydrated = useHydrated();
+  if (own !== undefined) return own;
+  return hydrated ? (clock ?? Date.now()) : null;
+}
+
+const DAY = 86_400_000;
+const DATE: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
+const DATE_AND_HOUR: Intl.DateTimeFormatOptions = { ...DATE, hour: "numeric", minute: "2-digit" };
+
+/** A moment: the hour alone when it is today, and with its date on any other day or while there is no clock. */
+export function Moment({ now, ...props }: Omit<ComponentProps<typeof LocalTime>, "now"> & Reader) {
+  return <LocalTime format={now === null ? DATE_AND_HOUR : "message"} now={now ?? undefined} {...props} />;
+}
+
+const HERE = "\uE000";
+
+/** A sentence round an element: the label is given a mark for it, so that each language puts it where it goes. */
+export function sentence(say: (word: string) => string, element: ReactNode): ReactNode {
+  const [before, after] = say(HERE).split(HERE);
+  return (
+    <>
+      {before}
+      {element}
+      {after}
+    </>
+  );
+}
+
+/** A moment to come, in its sentence: "Resets Saturday at 9:00 AM". The day goes by its name in the week ahead, and today by none. */
+export function Upcoming({
+  say,
+  value,
+  now,
+  locale,
+  timeZone,
+}: Reader & { say: (day: string | null, time: string) => string; value: LocalTimeValue }) {
+  const hydrated = useHydrated();
+  const iso = localTimeIso(value);
+  if (!iso) return null;
+  const at = Date.parse(iso);
+  // The day is written here and the hour by `LocalTime`: both in the same zone, which until the page has hydrated is UTC.
+  const zone = timeZone ?? (hydrated ? undefined : "UTC");
+  const dayOf = (moment: number, format: Intl.DateTimeFormatOptions | "date" | "shortDate") =>
+    formatDate(moment, { format, locale, timeZone: zone, now: now ?? undefined });
+  const near = now !== null && at >= now && at - now < 6 * DAY;
+  const today = near && dayOf(at, "date") === dayOf(now, "date");
+  const day = today ? null : dayOf(at, near ? { weekday: "long" } : now === null ? DATE : "shortDate");
+  const [before, after] = say(day, HERE).split(HERE);
+  return (
+    <>
+      <LocalTime format="time" locale={locale} prefix={before} timeZone={timeZone} value={iso} />
+      {after}
+    </>
+  );
+}
+
+/** One line of a list of facts: what it is at the start, and what it says at the end. */
+export function Fact({ term, children }: { term: ReactNode; children: ReactNode }) {
+  return (
+    <div className="fb-row">
+      <dt>{term}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+/** A failure or a warning, in one line of plain ink with a glyph in the ink of its tone. */
+export function Notice({ tone = "danger", className, children, ...props }: ComponentProps<"p"> & { tone?: "danger" | "warning" }) {
+  const Glyph = tone === "danger" ? CircleAlert : TriangleAlert;
+  return (
+    <p {...props} className={classes("fb-notice", className)} data-tone={tone}>
+      <Glyph aria-hidden />
+      <span>{children}</span>
+    </p>
+  );
 }

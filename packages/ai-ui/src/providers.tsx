@@ -1,29 +1,27 @@
 "use client";
+
+import { useState, type ComponentProps } from "react";
 import {
   Button,
   Card,
+  CardAction,
   CardContent,
+  CardDescription,
   CardHeader,
+  CardTitle,
   Disclosure,
+  DisclosurePanel,
   DisclosureSummary,
+  Field,
   Input,
-  Label,
+  Meter,
   NativeCheckbox,
-  Progress,
+  StatusDot,
+  formatCount,
   formatMoney,
-  useClock,
   useLocale,
 } from "@fabrials/ui";
-
-import * as React from "react";
-import { ProviderIcon } from "./provider-icon";
-import { Badge } from "@fabrials/ui";
-import {
-  resetExpiryLabel,
-  resetExpirySummary,
-  upcomingResetExpiries,
-  validTimestamp,
-} from "./reset-expiry";
+import type { CreditBalance, MetricLine, Observation, ProviderOutput, ResetInventory as ResetCredits } from "./contracts";
 import {
   balanceCardLabels,
   observationStatusLabels,
@@ -31,6 +29,7 @@ import {
   resetInventoryLabels,
   routingExplanationLabels,
   routingPolicyFormLabels,
+  type AccountsHeadingLevel,
   type BalanceCardLabels,
   type ObservationStatusLabels,
   type ProviderCardLabels,
@@ -39,13 +38,286 @@ import {
   type RoutingPolicyFormLabels,
   type SomeOf,
 } from "./accounts-labels";
-import { useWords } from "./accounts-parts";
+import { Fact, Moment, Notice, Upcoming, sentence, useNow, useWords, type Reader } from "./accounts-parts";
+import { ProviderIcon } from "./provider-icon";
+import { resetExpirySummary, soonestExpiry, validTimestamp } from "./reset-expiry";
+import { classes } from "./shared";
+
+/** One provider: how much is left of each limit and when it comes back, the facts it gives, and the reset credits. */
+export function ProviderCard({
+  provider,
+  labels,
+  locale: ownLocale,
+  timeZone,
+  now: ownNow,
+  headingLevel = 2,
+  children,
+  ...props
+}: ComponentProps<"section"> & {
+  provider: ProviderOutput;
+  labels?: SomeOf<ProviderCardLabels>;
+  /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
+  locale?: Intl.LocalesArgument;
+  /** The zone the moments are written in. Default: the browser's, which differs from the server's. */
+  timeZone?: string;
+  /** The moment the resets are counted from. By default the shared clock, which the server cannot read. */
+  now?: number | null;
+  /** The card's title. Nested headings follow it; every level looks the same. */
+  headingLevel?: AccountsHeadingLevel;
+}) {
+  const locale = useLocale(ownLocale);
+  const now = useNow(ownNow);
+  const text = useWords("providerCard", providerCardLabels, labels);
+  return (
+    <Card {...props}>
+      <CardHeader>
+        <CardTitle as={`h${headingLevel}` as "h2"}>{provider.displayName}</CardTitle>
+        {provider.plan && <CardDescription>{provider.plan}</CardDescription>}
+        <CardAction>
+          <ProviderIcon provider={provider.providerId} size={20} />
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <ProviderReadings locale={locale} now={now} provider={provider} text={text} timeZone={timeZone} />
+      </CardContent>
+      {children}
+    </Card>
+  );
+}
+
+type Progress = Extract<MetricLine, { type: "progress" }>;
+type Remark = Exclude<MetricLine, { type: "progress" | "barChart" }>;
+
+const remark = (line: Remark) => (line.type === "text" ? line.value : line.text);
+
+/** The provider's text lines for reset credits, which have no kind of their own: the inventory says the same, and better. */
+const isResetCredit = (line: MetricLine) => line.label.startsWith("Reset") || line.label === "Limit reset credits";
+
+/** The content of a `ProviderCard`, for a place that is a plate already. */
+export function ProviderReadings({ provider, text, ...reader }: Reader & { provider: ProviderOutput; text: ProviderCardLabels }) {
+  const failures: Remark[] = [];
+  const limits: Progress[] = [];
+  const facts: Remark[] = [];
+  for (const line of provider.lines) {
+    if (line.type === "barChart" || (provider.resetInventory && isResetCredit(line))) continue;
+    if (line.type === "progress") limits.push(line);
+    else (line.kind === "error" ? failures : facts).push(line);
+  }
+  return (
+    <div className="fb-readings">
+      {failures.map((line, index) => (
+        <Notice key={index} role="status">
+          {remark(line)}
+        </Notice>
+      ))}
+      {limits.map((line, index) => (
+        <Limit key={index} {...reader} line={line} text={text} />
+      ))}
+      {facts.length > 0 && (
+        <dl className="fb-facts">
+          {facts.map((line, index) => (
+            <Fact key={index} term={line.label}>
+              {remark(line)}
+            </Fact>
+          ))}
+        </dl>
+      )}
+      {failures.length + limits.length + facts.length === 0 && <p className="fb-muted">{text.noQuota}</p>}
+      <ResetInventory {...reader} labels={text.reset} observation={provider.resetInventory} />
+    </div>
+  );
+}
+
+/** A limit: the bar, then when it comes back at the start and the amounts at the end. Without the limit there is no bar to draw. */
+function Limit({ line, text, ...reader }: Reader & { line: Progress; text: ProviderCardLabels }) {
+  const { format } = line;
+  const amount = (value: number, unit = "") =>
+    format.kind === "dollars" ? formatMoney(value, { locale: reader.locale }) : text.count(formatCount(Math.round(value), reader.locale), unit);
+  const unit = format.kind === "count" ? format.suffix : "";
+  // What is not a number reaches here as `null`, whatever the contract says.
+  const used = Number.isFinite(line.used) ? line.used : null;
+  const max = line.limit > 0 ? line.limit : format.kind === "percent" ? 100 : null;
+  const resets = line.resetsAt ? <Upcoming {...reader} say={text.resets} value={line.resetsAt} /> : null;
+  const detail =
+    used === null || format.kind === "percent" ? null : max === null ? text.noLimit : text.usedOf(amount(used), amount(max, unit));
+  return (
+    <div className="fb-limit">
+      {used === null || max === null ? (
+        <p className="fb-row">
+          <strong>{line.label}</strong>
+          <span>{used === null ? text.notReported : amount(used, unit)}</span>
+        </p>
+      ) : (
+        <Meter dangerAt={90} label={line.label} locale={reader.locale} max={max} value={used} warnAt={75} />
+      )}
+      {(resets || detail) && (
+        <p className="fb-row fb-limit-foot">
+          <span>{resets}</span>
+          <span>{detail}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The credits that give a limit back before its time: how many there are, and when each one runs out. */
+export function ResetInventory({
+  observation,
+  now: ownNow,
+  labels,
+  locale: ownLocale,
+  timeZone,
+  className,
+  "aria-label": ariaLabel,
+  ...props
+}: ComponentProps<"section"> & {
+  observation?: Observation<ResetCredits> | null;
+  /** The moment the credits are counted from. By default the shared clock, which the server cannot read. */
+  now?: number | null;
+  labels?: SomeOf<ResetInventoryLabels>;
+  /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
+  locale?: Intl.LocalesArgument;
+  /** The zone the dates are written in. Default: the browser's, which differs from the server's. */
+  timeZone?: string;
+}) {
+  const locale = useLocale(ownLocale);
+  const now = useNow(ownNow);
+  const text = useWords("resetInventory", resetInventoryLabels, labels);
+  if (!observation || observation.availability === "unsupported") return null;
+  const reader = { now, locale, timeZone };
+  const inventory = observation.value;
+  const summary = now === null ? null : resetExpirySummary(observation, now);
+  const next = soonestExpiry(inventory, now);
+  const current = observation.availability === "available" && summary !== null && !summary.stale && !summary.expired;
+  return (
+    <section {...props} aria-label={ariaLabel ?? text.title} className={classes("fb-observation", className)}>
+      <dl className="fb-facts">
+        <Fact term={text.title}>{inventory ? text.count(inventory.available, !current) : text.unavailable}</Fact>
+        {next !== null && (
+          <Fact term={text.next}>
+            <Moment {...reader} value={next} />
+          </Fact>
+        )}
+      </dl>
+      {!!summary?.expiring && (
+        <Notice role="status" tone="warning">
+          {text.expiring(summary.expiring)}
+        </Notice>
+      )}
+      {!!summary?.expired && (
+        <p className="fb-muted" role="status">
+          {text.expired}
+        </p>
+      )}
+      {inventory && !inventory.detailsComplete && <p className="fb-muted">{text.incomplete}</p>}
+      {inventory && inventory.credits.length > 0 && (
+        <Disclosure>
+          <DisclosureSummary size="sm">{text.details}</DisclosureSummary>
+          <DisclosurePanel>
+            <dl className="fb-facts">
+              {inventory.credits.map(({ expiresAtMs }, index) => (
+                <Fact key={index} term={text.credit(index + 1)}>
+                  {validTimestamp(expiresAtMs) ? (
+                    <Moment {...reader} prefix={now !== null && expiresAtMs <= now && `${text.expiry.expired} `} value={expiresAtMs} />
+                  ) : (
+                    text.expiry.unavailable
+                  )}
+                </Fact>
+              ))}
+            </dl>
+          </DisclosurePanel>
+        </Disclosure>
+      )}
+      <ObservationStatus {...reader} labels={text.status} observation={observation} />
+    </section>
+  );
+}
+
+/** How old a reading is, and what went wrong with it. */
+export function ObservationStatus({
+  observation,
+  labels,
+  locale: ownLocale,
+  timeZone,
+  now: ownNow,
+  className,
+  ...props
+}: ComponentProps<"div"> & {
+  observation: Observation<unknown>;
+  labels?: SomeOf<ObservationStatusLabels>;
+  /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
+  locale?: Intl.LocalesArgument;
+  /** The zone the time is written in. Default: the browser's, which differs from the server's. */
+  timeZone?: string;
+  /** The moment that decides whether the reading is of today. By default the shared clock, which the server cannot read. */
+  now?: number | null;
+}) {
+  const locale = useLocale(ownLocale);
+  const now = useNow(ownNow);
+  const text = useWords("observationStatus", observationStatusLabels, labels);
+  const stale = observation.freshness === "stale";
+  const dated = validTimestamp(observation.observedAtMs);
+  if (!stale && !dated && !observation.error) return null;
+  return (
+    <div {...props} className={classes("fb-observation-status", className)}>
+      {stale && <StatusDot label={text.stale} tone="warning" />}
+      {dated && (
+        <span>{sentence(text.updated, <Moment locale={locale} now={now} timeZone={timeZone} value={observation.observedAtMs} />)}</span>
+      )}
+      {observation.error && <Notice>{observation.error}</Notice>}
+    </div>
+  );
+}
+
+/** What is left to spend with a provider, and what it is made of. */
+export function BalanceCard({
+  observation,
+  labels,
+  locale: ownLocale,
+  timeZone,
+  now: ownNow,
+  className,
+  "aria-label": ariaLabel,
+  ...props
+}: ComponentProps<"section"> & {
+  observation?: Observation<CreditBalance> | null;
+  labels?: SomeOf<BalanceCardLabels>;
+  /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
+  locale?: Intl.LocalesArgument;
+  /** The zone the time is written in. Default: the browser's, which differs from the server's. */
+  timeZone?: string;
+  /** The moment that decides whether the reading is of today. By default the shared clock, which the server cannot read. */
+  now?: number | null;
+}) {
+  const locale = useLocale(ownLocale);
+  const now = useNow(ownNow);
+  const text = useWords("balanceCard", balanceCardLabels, labels);
+  if (!observation) return null;
+  const { remainingUsd = null, subscriptionRemainingUsd = null, subscriptionLimitUsd = null, purchasedRemainingUsd = null } = observation.value ?? {};
+  const dollars = (value: number) => formatMoney(value, { locale });
+  return (
+    <section {...props} aria-label={ariaLabel ?? text.title} className={classes("fb-observation", className)}>
+      <dl className="fb-facts">
+        <Fact term={text.available}>{remainingUsd === null ? text.notReported : dollars(remainingUsd)}</Fact>
+        {subscriptionRemainingUsd !== null && (
+          <Fact term={text.subscription}>
+            {subscriptionLimitUsd === null
+              ? dollars(subscriptionRemainingUsd)
+              : text.remainingOf(dollars(subscriptionRemainingUsd), dollars(subscriptionLimitUsd))}
+          </Fact>
+        )}
+        {purchasedRemainingUsd !== null && <Fact term={text.purchased}>{dollars(purchasedRemainingUsd)}</Fact>}
+      </dl>
+      <ObservationStatus labels={text.status} locale={locale} now={now} observation={observation} timeZone={timeZone} />
+    </section>
+  );
+}
 
 export function RoutingExplanation({
   labels,
   className,
   ...props
-}: React.ComponentProps<"p"> & {
+}: ComponentProps<"p"> & {
   /** The sentence. */
   labels?: SomeOf<RoutingExplanationLabels>;
 }) {
@@ -66,7 +338,7 @@ export function RoutingPolicyForm({
   labels,
   className,
   ...props
-}: Omit<React.ComponentProps<"form">, "onSubmit"> & {
+}: Omit<ComponentProps<"form">, "onSubmit"> & {
   provider: string;
   enabled: boolean;
   threshold: number;
@@ -75,400 +347,42 @@ export function RoutingPolicyForm({
   labels?: SomeOf<RoutingPolicyFormLabels>;
 }) {
   const text = useWords("routingPolicyForm", routingPolicyFormLabels, labels);
-  const [on, setOn] = React.useState(enabled);
-  const [limit, setLimit] = React.useState(String(threshold));
-  const numeric = Number(limit);
-  const valid =
-    limit.trim() !== "" &&
-    Number.isFinite(numeric) &&
-    numeric > 0 &&
-    numeric <= 100;
-  const changed = on !== enabled || numeric !== threshold;
+  const [on, setOn] = useState(enabled);
+  const [limit, setLimit] = useState(String(threshold));
+  const percent = Number(limit);
+  const valid = limit.trim() !== "" && percent > 0 && percent <= 100;
+  const changed = on !== enabled || percent !== threshold;
   return (
     <form
       {...props}
       className={classes("fb-form", className)}
       onSubmit={(event) => {
         event.preventDefault();
-        if (valid && !pending) void onSave(on, numeric);
+        if (valid && !pending) void onSave(on, percent);
       }}
     >
-      <Label>
-        <span>
-          <NativeCheckbox
-            type="checkbox"
-            checked={on}
-            disabled={pending}
-            onChange={(event) => setOn(event.target.checked)}
-          />{" "}
-          {text.enable(provider)}
-        </span>
-      </Label>
-      <p className="fb-muted">
-        {on ? text.enabledHint : text.disabledHint}
-      </p>
-      <Label>
-        {text.threshold}
+      <NativeCheckbox
+        checked={on}
+        description={on ? text.enabledHint : text.disabledHint}
+        disabled={pending}
+        label={text.enable(provider)}
+        onChange={(event) => setOn(event.target.checked)}
+      />
+      <Field label={text.threshold}>
         <Input
-          type="number"
-          min="0.01"
-          max="100"
-          step="any"
-          required
-          value={limit}
           disabled={pending}
+          max="100"
+          min="0.01"
           onChange={(event) => setLimit(event.target.value)}
+          required
+          step="any"
+          type="number"
+          value={limit}
         />
-      </Label>
-      <Button
-        className=" "
-        disabled={pending || !valid || !changed}
-        type="submit"
-      >
-        {pending ? text.saving : text.save}
+      </Field>
+      <Button disabled={!valid || !changed} loading={pending} loadingLabel={text.saving} type="submit">
+        {text.save}
       </Button>
     </form>
-  );
-}
-
-import type {
-  Observation,
-  CreditBalance,
-  ResetInventory as ResetCredits,
-  MetricLine,
-  ProviderOutput,
-} from "./contracts";
-import { classes } from "./shared";
-
-export function ResetInventory({
-  observation,
-  now: fixedNow,
-  labels,
-  locale: ownLocale,
-  timeZone,
-  className,
-  ["aria-label"]: ariaLabel,
-  ...props
-}: React.ComponentProps<"section"> & {
-  observation?: Observation<ResetCredits> | null;
-  /** The moment the credits are counted from. By default the shared clock, which the server cannot read. */
-  now?: number | null;
-  labels?: SomeOf<ResetInventoryLabels>;
-  /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
-  locale?: Intl.LocalesArgument;
-  /** The zone the tooltips print. Default: the browser's, which differs from the server's. */
-  timeZone?: string;
-}) {
-  const locale = useLocale(ownLocale);
-  const clockNow = useClock();
-  const now = fixedNow === undefined ? clockNow : fixedNow;
-  const text = useWords("resetInventory", resetInventoryLabels, labels);
-  if (!observation || observation.availability === "unsupported") return null;
-  const inventory = observation.value;
-  const expirySummary =
-    now === null ? null : resetExpirySummary(observation, now);
-  const upcoming = upcomingResetExpiries(inventory, now);
-  const lastReported =
-    now === null ||
-    observation.availability !== "available" ||
-    expirySummary?.stale ||
-    expirySummary?.expired;
-  return (
-    <section
-      {...props}
-      className={classes("fb-observation", className)}
-      aria-label={ariaLabel ?? text.title}
-    >
-      <div className="fb-row">
-        <span className="fb-label">{text.title}</span>
-        <strong>
-          {inventory
-            ? text.count(inventory.available, Boolean(lastReported))
-            : text.unavailable}
-        </strong>
-      </div>
-      {upcoming.length > 0 && (
-        <div className="fb-reset-preview">
-          <svg
-            aria-hidden="true"
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 6v6H8" />
-          </svg>
-          <ul aria-label={text.expiries}>
-            {upcoming.map((expiry, index) => (
-              <li key={`${expiry}-${index}`}>
-                <time
-                  dateTime={new Date(expiry).toISOString()}
-                  title={new Date(expiry).toLocaleString(locale, { timeZone })}
-                >
-                  {resetExpiryLabel(expiry, now, text.expiry)}
-                </time>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {!!expirySummary?.expiring && (
-        <p className="fb-reset-warning" role="status">
-          {text.expiring(expirySummary.expiring)}
-        </p>
-      )}
-      {!!expirySummary?.expired && (
-        <p className="fb-muted" role="status">
-          {text.expired}
-        </p>
-      )}
-      {expirySummary?.stale && inventory && (
-        <p className="fb-muted">{text.stale}</p>
-      )}
-      {inventory && inventory.credits.length > 0 && (
-        <Disclosure className="fb-reset-details">
-          <DisclosureSummary size="sm">{text.details}</DisclosureSummary>
-          <ul>
-            {inventory.credits.map((credit, index) => {
-              const expiry = validTimestamp(credit.expiresAtMs)
-                ? credit.expiresAtMs
-                : null;
-              return (
-                <li key={index} className="fb-row">
-                  <span>{text.credit(index + 1)}</span>
-                  <span>
-                    {expiry === null ? (
-                      text.expiryUnavailable
-                    ) : (
-                      <time
-                        dateTime={new Date(expiry).toISOString()}
-                        title={
-                          now === null
-                            ? undefined
-                            : new Date(expiry).toLocaleString(locale, { timeZone })
-                        }
-                      >
-                        {resetExpiryLabel(expiry, now, text.expiry)}
-                      </time>
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </Disclosure>
-      )}
-      {inventory && !inventory.detailsComplete && (
-        <p className="fb-muted">{text.incomplete}</p>
-      )}
-      <ObservationStatus
-        observation={observation}
-        labels={text.status}
-        locale={locale}
-        timeZone={timeZone}
-      />
-    </section>
-  );
-}
-
-export function ObservationStatus({
-  observation,
-  labels,
-  locale: ownLocale,
-  timeZone,
-  className,
-  ...props
-}: React.ComponentProps<"div"> & {
-  observation: Observation<unknown>;
-  labels?: SomeOf<ObservationStatusLabels>;
-  /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
-  locale?: Intl.LocalesArgument;
-  /** The zone the time is written in. Default: the browser's, which differs from the server's. */
-  timeZone?: string;
-}) {
-  const locale = useLocale(ownLocale);
-  const text = useWords("observationStatus", observationStatusLabels, labels);
-  return (
-    <div
-      {...props}
-      className={classes("fb-observation-status", className)}
-    >
-      {observation.freshness === "stale" && <span>{text.stale}</span>}
-      {validTimestamp(observation.observedAtMs) && (
-        <time dateTime={new Date(observation.observedAtMs).toISOString()}>
-          {text.updated(
-            new Date(observation.observedAtMs).toLocaleTimeString(locale, {
-              hour: "2-digit",
-              minute: "2-digit",
-              timeZone,
-            }),
-          )}
-        </time>
-      )}
-      {observation.error && <p>{observation.error}</p>}
-    </div>
-  );
-}
-
-export function BalanceCard({
-  observation,
-  labels,
-  locale: ownLocale,
-  timeZone,
-  className,
-  ["aria-label"]: ariaLabel,
-  ...props
-}: React.ComponentProps<"section"> & {
-  observation?: Observation<CreditBalance> | null;
-  labels?: SomeOf<BalanceCardLabels>;
-  /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
-  locale?: Intl.LocalesArgument;
-  /** The zone the time is written in. Default: the browser's, which differs from the server's. */
-  timeZone?: string;
-}) {
-  const locale = useLocale(ownLocale);
-  const text = useWords("balanceCard", balanceCardLabels, labels);
-  const dollars = (value: number | null) =>
-    value === null ? text.notReported : formatMoney(value, { locale });
-  if (!observation) return null;
-  const value = observation.value;
-  return (
-    <section
-      {...props}
-      className={classes("fb-observation", className)}
-      aria-label={ariaLabel ?? text.title}
-    >
-      <div className="fb-row">
-        <span className="fb-label">{text.available}</span>
-        <strong>{dollars(value?.remainingUsd ?? null)}</strong>
-      </div>
-      {value?.subscriptionRemainingUsd != null && (
-        <div className="fb-row fb-muted">
-          <span>{text.subscription}</span>
-          <span>
-            {dollars(value.subscriptionRemainingUsd)}
-            {value.subscriptionLimitUsd != null
-              ? ` / ${dollars(value.subscriptionLimitUsd)}`
-              : ""}
-          </span>
-        </div>
-      )}
-      {value?.purchasedRemainingUsd != null && (
-        <div className="fb-row fb-muted">
-          <span>{text.purchased}</span>
-          <span>{dollars(value.purchasedRemainingUsd)}</span>
-        </div>
-      )}
-      <ObservationStatus
-        observation={observation}
-        labels={text.status}
-        locale={locale}
-        timeZone={timeZone}
-      />
-    </section>
-  );
-}
-
-function metricText(line: MetricLine): string {
-  return line.type === "text"
-    ? line.value
-    : line.type === "badge"
-      ? line.text
-      : "";
-}
-export function ProviderCard({
-  provider,
-  labels,
-  locale: ownLocale,
-  timeZone,
-  headingLevel = 2,
-  className,
-  ...props
-}: React.ComponentProps<"section"> & {
-  provider: ProviderOutput;
-  labels?: SomeOf<ProviderCardLabels>;
-  /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
-  locale?: Intl.LocalesArgument;
-  /** The zone the reset times are written in. Default: the browser's, which differs from the server's. */
-  timeZone?: string;
-  /** The card's title. Nested headings follow it; every level looks the same. */
-  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
-}) {
-  const locale = useLocale(ownLocale);
-  const text = useWords("providerCard", providerCardLabels, labels);
-  const Heading = `h${headingLevel}` as "h2";
-  const dollars = (value: number | null) =>
-    value === null ? balanceCardLabels.notReported : formatMoney(value, { locale });
-  const lines = provider.lines.filter(
-    (line) =>
-      line.type !== "barChart" &&
-      !(
-        provider.resetInventory &&
-        (line.label.startsWith("Reset") || line.label === "Limit reset credits")
-      ),
-  );
-  return (
-    <Card {...props} className={classes("fb-card-layout", className)}>
-      <CardHeader className="fb-row">
-        <div>
-          <Heading>{provider.displayName}</Heading>
-          <Badge>{provider.plan || text.connectedProvider}</Badge>
-        </div>
-        <ProviderIcon provider={provider.providerId} />
-      </CardHeader>
-      <CardContent className="fb-content-layout">
-        {lines.map((line, index) =>
-          line.type === "progress" ? (
-            <div className="fb-metric" key={index}>
-              <div className="fb-row">
-                <span>{line.label}</span>
-                <strong>
-                  {line.format?.kind === "dollars"
-                    ? dollars(line.used ?? null)
-                    : line.format?.kind === "percent"
-                      ? text.percent(line.used ?? 0)
-                      : text.count(
-                          String(Math.round(line.used ?? 0)),
-                          line.format?.kind === "count" ? line.format.suffix : "",
-                        )}
-                </strong>
-              </div>
-              <Progress
-                aria-label={line.label}
-                max={Math.max(1, line.limit ?? 100)}
-                value={line.used ?? 0}
-              />
-              {line.resetsAt && (
-                <p className="fb-muted">
-                  {text.resets}{" "}
-                  <time dateTime={line.resetsAt}>
-                    {new Date(line.resetsAt).toLocaleString(locale, { timeZone })}
-                  </time>
-                </p>
-              )}
-            </div>
-          ) : line.kind === "error" ? (
-            <p role="status" className="fb-error" key={index}>
-              {metricText(line)}
-            </p>
-          ) : (
-            <div className="fb-row" key={index}>
-              <span className="fb-muted">{line.label}</span>
-              <span>{metricText(line)}</span>
-            </div>
-          ),
-        )}
-        {!lines.length && <p className="fb-muted">{text.noQuota}</p>}
-        <ResetInventory
-          observation={provider.resetInventory}
-          labels={text.reset}
-          locale={locale}
-          timeZone={timeZone}
-        />
-      </CardContent>
-    </Card>
   );
 }

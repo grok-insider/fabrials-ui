@@ -1,11 +1,111 @@
 /* ProviderCard, ConsumptionView, SynchronizedAccounts, ApiKeyForm, PrivateHistoryView and the migrations. */
 @layer components {
+  /* What a provider says, 16 px from one thing to the next: what failed, the limits, the facts and the reset credits. */
+  .fb-readings {
+    display: grid;
+    gap: var(--fui-space-4);
+    min-inline-size: 0;
+  }
   .fb-observation {
-    font-family: var(--fui-font-sans);
-    font-variant-numeric: tabular-nums;
     display: grid;
     gap: var(--fui-space-2);
-    font-size: var(--fui-text-sm);
+    min-inline-size: 0;
+  }
+  .fb-facts {
+    display: grid;
+    gap: var(--fui-space-1-5);
+    margin: 0;
+  }
+  /* One line with two ends: what it is, and what it says. What does not fit beside the first goes under it, at the end. */
+  .fb-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--fui-space-4);
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--fui-text-control);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--fui-leading-sm);
+  }
+  .fb-row > * {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .fb-row > :last-child {
+    margin-inline: auto 0;
+    text-align: end;
+  }
+  .fb-row strong {
+    font-weight: var(--fui-weight-medium);
+  }
+  .fb-facts dt {
+    color: var(--muted-foreground);
+  }
+  /* A limit is its meter and the line under it; one whose limit is not known has a line in the meter's place. */
+  .fb-limit {
+    display: grid;
+    gap: var(--fui-space-1-5);
+    min-inline-size: 0;
+    line-height: var(--fui-leading-sm);
+  }
+  .fb-limit > .fb-row {
+    color: var(--muted-foreground);
+  }
+  .fb-limit > .fb-row > strong {
+    color: var(--foreground);
+  }
+  .fb-limit > .fb-limit-foot {
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
+  }
+  /* How old the reading is, and what went wrong with it. */
+  .fb-observation-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fui-space-1) var(--fui-space-3);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
+  }
+  .fb-observation-status > .fb-notice {
+    flex-basis: 100%;
+  }
+  .fb-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--fui-space-2);
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
+  }
+  .fb-notice > span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .fb-notice > svg {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: 0.125rem;
+    color: var(--fui-danger-ink);
+    forced-color-adjust: auto;
+  }
+  .fb-notice[data-tone="warning"] > svg {
+    color: var(--fui-warning-ink);
+  }
+  /* The muted line and the failure of a form a product writes by hand, as `Field` writes them. */
+  .fb-muted,
+  .fb-error {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
+  }
+  .fb-error {
+    color: var(--fui-danger-ink);
   }
   .fb-heading {
     margin-block-end: var(--fui-space-6);
@@ -41,47 +141,6 @@
     border: 1px solid var(--border);
     border-radius: var(--fui-radius-lg);
     background: var(--card);
-  }
-  .fb-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--fui-space-3);
-  }
-  .fb-row strong {
-    font-weight: 500;
-  }
-  .fb-label {
-    font-size: var(--fui-text-xs);
-    font-weight: 500;
-  }
-  .fb-muted,
-  .fb-observation-status {
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    line-height: 1.6;
-  }
-  .fb-observation-status p {
-    margin: var(--fui-space-1) 0;
-  }
-  .fb-observation ul {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: var(--fui-space-2);
-  }
-  .fb-metric progress {
-    margin-block-start: var(--fui-space-3);
-  }
-  .fb-metric p {
-    margin-block: var(--fui-space-2) 0;
-    margin-inline: 0;
-  }
-  .fb-error {
-    color: var(--fui-danger-ink);
-    font-size: var(--fui-text-sm);
-    line-height: 1.6;
   }
   .fb-history {
     display: grid;
@@ -162,37 +221,6 @@
   .fb-table-wrap {
     max-inline-size: 100%;
     min-inline-size: 0;
-  }
-  .fb-reset-warning {
-    border-inline-start: 3px solid var(--warning);
-    padding-block: var(--fui-space-2);
-    padding-inline: var(--fui-space-3);
-    background: var(--muted);
-    color: var(--foreground);
-    font-size: var(--fui-text-xs);
-    line-height: 1.5;
-  }
-  .fb-reset-preview {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    margin-block-start: var(--fui-space-2);
-    color: var(--muted-foreground);
-    font-variant-numeric: tabular-nums;
-  }
-  .fb-reset-preview > svg {
-    flex: none;
-  }
-  .fb-reset-preview ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--fui-space-1) var(--fui-space-3);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .fb-reset-preview li {
-    white-space: nowrap;
   }
   .fb-provider-icon svg {
     inline-size: 100%;
@@ -276,14 +304,6 @@
     .fb-log-button:focus-visible {
       outline: 2px solid Highlight;
       outline-offset: -2px;
-    }
-    .fb-reset-warning {
-      border-inline-start-color: CanvasText;
-      background: Canvas;
-    }
-    .fb-reset-warning,
-    .fb-error {
-      color: CanvasText;
     }
   }
 }

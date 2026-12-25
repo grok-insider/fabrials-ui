@@ -53,10 +53,11 @@ export const routingPolicyFormLabels: RoutingPolicyFormLabels = {
   save: "Save routing preferences",
 };
 
-/** The two words `resetExpiryLabel` adds to a count of minutes or days. */
 export type ResetExpiryLabels = {
+  /** In place of the date of a credit that has none. */
   unavailable: string;
   pending: string;
+  /** Before the date of a credit that has run out: "Expired Mar 11, 7:00 AM". */
   expired: string;
 };
 
@@ -65,9 +66,13 @@ export type ResetInventoryLabels = {
   count: (available: number, lastReported: boolean) => string;
   unavailable: string;
   expiries: string;
+  /** Before the date of the credit that runs out first. */
+  next: string;
   expiring: (count: number) => string;
+  /** A credit has run out since the reading, so the count may be wrong. */
   expired: string;
   stale: string;
+  /** The line that opens the list of dates. */
   details: string;
   credit: (index: number) => string;
   expiryUnavailable: string;
@@ -81,30 +86,30 @@ export const resetInventoryLabels: ResetInventoryLabels = {
     `${available} ${lastReported ? "last reported" : "available"}`,
   unavailable: "Unavailable",
   expiries: "Next reported reset credit expiries",
+  next: "Next expiry",
   expiring: (count) =>
     `${count} reset ${plural(count, { one: "credit expires within 24 hours.", other: "credits expire within 24 hours." })}`,
-  expired:
-    "A reported expiry has passed. Refresh inventory to check remaining credits.",
+  expired: "A credit has expired since this reading. Refresh to see how many are left.",
   stale: "Refresh inventory to check current availability.",
-  details: "View expiry dates",
+  details: "Expiry dates",
   credit: (index) => `Reset ${index}`,
   expiryUnavailable: "Expiry unavailable",
   incomplete: "Some expiry dates are unavailable.",
   expiry: {
     unavailable: "Expiry unavailable",
     pending: "…",
-    expired: "Expired · refresh inventory",
+    expired: "Expired",
   },
   status: {},
 };
 
 export type ObservationStatusLabels = {
-  /** Before the time of a reading the provider has not confirmed since: "Last known reading · " keeps its space. */
+  /** Beside the time of a reading that the provider has not confirmed since. */
   stale: string;
   updated: (time: string) => string;
 };
 export const observationStatusLabels: ObservationStatusLabels = {
-  stale: "Last known reading · ",
+  stale: "Last known reading",
   updated: (time) => `Updated ${time}`,
 };
 
@@ -113,6 +118,8 @@ export type BalanceCardLabels = {
   available: string;
   notReported: string;
   subscription: string;
+  /** What is left of the subscription, and what it gives: "$7.50 of $20.00". */
+  remainingOf: (remaining: string, limit: string) => string;
   purchased: string;
   status: SomeOf<ObservationStatusLabels>;
 };
@@ -121,6 +128,7 @@ export const balanceCardLabels: BalanceCardLabels = {
   available: "Available balance",
   notReported: "Not reported",
   subscription: "Subscription",
+  remainingOf: (remaining, limit) => `${remaining} of ${limit}`,
   purchased: "Purchased credits",
   status: {},
 };
@@ -128,20 +136,29 @@ export const balanceCardLabels: BalanceCardLabels = {
 export type ProviderCardLabels = {
   connectedProvider: string;
   noQuota: string;
-  /** The word before a date: "Resets 14 Mar, 10:00". */
-  resets: string;
+  /** When a limit comes back: "Resets Saturday at 9:00 AM". The day is `null` when it is today. */
+  resets: (day: string | null, time: string) => string;
   /** A percentage, in the reader's digits when the host passed a `locale`. */
   percent: (value: number) => string;
   /** A count and the unit the provider gives it: "42 requests". Empty unit for a bare number. */
   count: (value: string, suffix: string) => string;
+  /** What is used, and of how much: "460 of 500 requests". */
+  usedOf: (used: string, limit: string) => string;
+  /** Under an amount that has no bar, because the provider does not say of how much it is. */
+  noLimit: string;
+  /** In place of an amount the provider does not say. */
+  notReported: string;
   reset: SomeOf<ResetInventoryLabels>;
 };
 export const providerCardLabels: ProviderCardLabels = {
   connectedProvider: "Connected provider",
   noQuota: "No quota reported by this provider.",
-  resets: "Resets",
+  resets: (day, time) => (day ? `Resets ${day} at ${time}` : `Resets at ${time}`),
   percent: (value) => `${Math.round(value)}%`,
   count: (value, suffix) => (suffix ? `${value} ${suffix}` : value),
+  usedOf: (used, limit) => `${used} of ${limit}`,
+  noLimit: "Limit not reported",
+  notReported: "Not reported",
   reset: {},
 };
 

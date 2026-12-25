@@ -33,8 +33,8 @@ export const GROK_PROVIDER: ProviderOutput = {
       format: { kind: "percent" },
       resetsAt: new Date(NOW + 2 * DAY).toISOString(),
     },
-    { type: "text", kind: "plan", label: "Plan", value: "SuperGrok", subtitle: "renewed monthly" },
-    { type: "badge", kind: "cache", label: "Cache", text: "warm" },
+    { type: "text", kind: "plan", label: "Plan renews", value: "Mar 31" },
+    { type: "badge", kind: "plan", label: "Pay as you go", text: "Off" },
     { type: "barChart", kind: "trend", label: "Last seven days", points: [{ label: "Mon", value: 4 }], note: "requests" },
   ],
 };
@@ -46,13 +46,63 @@ export const NOUS_PROVIDER: ProviderOutput = {
 };
 
 export const PROVIDER_WITH_COUNT: ProviderOutput = {
-  providerId: "cursor",
-  displayName: "Cursor",
-  plan: "Pro",
+  providerId: "copilot",
+  displayName: "Copilot",
+  plan: "Business",
   lines: [
-    { type: "progress", kind: "quota", label: "Fast requests", used: 42.4, limit: 500, format: { kind: "count", suffix: "requests" } },
+    {
+      type: "progress",
+      kind: "quota",
+      label: "Premium requests",
+      used: 460,
+      limit: 500,
+      format: { kind: "count", suffix: "requests" },
+      resetsAt: "2026-04-01T00:00:00Z",
+    },
   ],
 };
+
+export const PROVIDER_WITHOUT_LIMIT: ProviderOutput = {
+  providerId: "kimi",
+  displayName: "Kimi",
+  plan: "Allegretto",
+  lines: [
+    { type: "progress", kind: "quota", label: "Tokens", used: 48_200, limit: 0, format: { kind: "count", suffix: "tokens" }, resetsAt: new Date(NOW + 20 * HOUR).toISOString() },
+    // A number that a provider does not send reaches the page as `null`.
+    { type: "progress", kind: "quota", label: "Mana bar", used: null as never, limit: 100, format: { kind: "percent" } },
+  ],
+};
+
+/** The steps of a limit: nothing used, some of it, past 75 %, past 90 % and all of it. */
+export const PROVIDER_STEPS: ProviderOutput[] = [
+  {
+    providerId: "claude",
+    displayName: "Claude",
+    plan: "Max",
+    lines: [{ type: "progress", kind: "quota", label: "5-hour", used: 0, limit: 100, format: { kind: "percent" }, resetsAt: new Date(NOW + 5 * HOUR).toISOString() }],
+  },
+  {
+    providerId: "grok",
+    displayName: "Grok",
+    plan: "SuperGrok",
+    lines: [{ type: "progress", kind: "quota", label: "Weekly limit", used: 42.4, limit: 100, format: { kind: "percent" }, resetsAt: new Date(NOW + 2 * DAY).toISOString() }],
+  },
+  {
+    providerId: "cursor",
+    displayName: "Cursor",
+    plan: "Pro",
+    lines: [
+      { type: "progress", kind: "quota", label: "Fast requests", used: 390, limit: 500, format: { kind: "count", suffix: "requests" }, resetsAt: "2026-03-28T00:00:00Z" },
+    ],
+  },
+  PROVIDER_WITH_COUNT,
+  {
+    providerId: "amp",
+    displayName: "Amp",
+    plan: "Team",
+    lines: [{ type: "progress", kind: "cost", label: "On-demand", used: 120, limit: 120, format: { kind: "dollars" }, resetsAt: new Date(NOW + 30 * HOUR).toISOString() }],
+  },
+];
 
 export const PROVIDER_WITH_ERROR: ProviderOutput = {
   providerId: "codex",

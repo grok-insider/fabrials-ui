@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { LabelsProvider } from "@fabrials/ui";
 import { ProviderCard } from "@fabrials/ai-ui";
-import { esProvider } from "../accounts-es";
+import { es } from "../accounts-es";
 import { GROK_PROVIDER, NOUS_PROVIDER, PROVIDER_WITH_ERROR, RESET_CREDITS } from "../accounts-fixtures";
 
 const description =
@@ -38,7 +39,9 @@ export const Overview: Story = {
       <ProviderCard provider={{ ...GROK_PROVIDER, resetInventory: RESET_CREDITS }} />
       <ProviderCard provider={NOUS_PROVIDER} />
       <ProviderCard provider={PROVIDER_WITH_ERROR} />
-      <ProviderCard labels={esProvider} locale="es" provider={GROK_PROVIDER} />
+      <LabelsProvider labels={{ accounts: es }} locale="es">
+        <ProviderCard provider={GROK_PROVIDER} />
+      </LabelsProvider>
     </div>
   ),
 };

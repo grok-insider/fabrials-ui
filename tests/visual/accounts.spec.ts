@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { references } from "./references";
-import { es, esProvider, esReset, esStatus } from "../../stories/accounts-es";
+import { es } from "../../stories/accounts-es";
 import {
   apiKeyFieldsLabels,
   apiKeyFormLabels,
@@ -130,7 +130,7 @@ test("a migration invites, copies, and only approves a review the person has rea
 test("a disclosure opens from the keyboard and the table under it is reachable", async ({ page }) => {
   await open(page);
   const provider = block(page, "A provider");
-  const expiry = provider.locator("summary", { hasText: "View expiry dates" }).first();
+  const expiry = provider.locator("summary", { hasText: "Expiry dates" }).first();
   await expiry.focus();
   await page.keyboard.press("Enter");
   await expect(expiry.locator("xpath=..")).toHaveAttribute("open", "");
@@ -170,17 +170,17 @@ test("the Spanish frame says nothing in the defaults' English", async ({ page })
   const pairs = [
     [routingExplanationLabels, es.routingExplanation],
     [routingPolicyFormLabels, es.routingPolicyForm],
-    [resetInventoryLabels, esReset],
-    [observationStatusLabels, esStatus],
-    [balanceCardLabels, es.balance],
-    [providerCardLabels, esProvider],
-    [linkedAccountUsageLabels, es.sources],
-    [consumptionViewLabels, es.consumption],
+    [resetInventoryLabels, es.resetInventory],
+    [observationStatusLabels, es.observationStatus],
+    [balanceCardLabels, es.balanceCard],
+    [providerCardLabels, es.providerCard],
+    [linkedAccountUsageLabels, es.linkedAccountUsage],
+    [consumptionViewLabels, es.consumptionView],
     [apiKeyFormLabels, es.apiKeyForm],
     [apiKeyFieldsLabels, es.apiKeyFields],
-    [migrationReviewLabels, es.review],
-    [synchronizedAccountsLabels, es.accounts],
-    [privateHistoryLabels, es.history],
+    [migrationReviewLabels, es.migrationReview],
+    [synchronizedAccountsLabels, es.synchronizedAccounts],
+    [privateHistoryLabels, es.privateHistory],
   ] as const;
   const left: string[] = [];
   for (const [english, spanish] of pairs) {
@@ -207,21 +207,16 @@ test("the right-to-left frame mirrors the rows and the labels", async ({ page })
   expect(boxes.direction).toBe("rtl");
   // In a mirrored row the first thing said sits on the right.
   expect(boxes.first).toBeGreaterThan(boxes.second);
-  // The reset credit's bar is drawn from the right edge.
-  const warning = frame.locator(".fb-reset-warning").first();
-  expect(await warning.evaluate((node) => getComputedStyle(node).borderInlineStartWidth)).toBe("3px");
-  // A credit's name and its date swap sides, and the date is written left to right inside a mirrored row.
-  const credit = await frame
-    .locator(".fb-reset-details li")
-    .first()
-    .evaluate((node) => {
-      const [name, when] = [...node.children].map((child) => child.getBoundingClientRect());
-      return { name: name!.left, when: when!.left };
-    });
-  expect(credit.name).toBeGreaterThan(credit.when);
+  // The glyph of a warning is on the right of its words, and a limit fills from the right.
+  const sides = (node: Element) => [...node.children].map((child) => child.getBoundingClientRect().left);
+  const [glyph, words] = await frame.locator(".fb-notice").first().evaluate(sides);
+  expect(glyph!).toBeGreaterThan(words!);
+  const meter = frame.getByRole("meter").first();
+  const [track, fill] = await meter.locator(".fui-meter-track").evaluate((node) => [node.getBoundingClientRect().right, node.firstElementChild!.getBoundingClientRect().right]);
+  expect(fill!).toBeCloseTo(track!, 0);
 });
 
-test("forced colors: a row that is a button draws an edge, and the warning keeps its bar", async ({ page }) => {
+test("forced colors: a row that is a button draws an edge, and a limit and a warning keep their marks", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await open(page);
   const row = page.locator(".fb-log-button").first();
@@ -231,8 +226,11 @@ test("forced colors: a row that is a button draws an edge, and the warning keeps
     return { width: style.outlineWidth, style: style.outlineStyle, offset: style.outlineOffset };
   });
   expect(edge).toEqual({ width: "2px", style: "solid", offset: "-2px" });
-  const warning = await page.locator(".fb-reset-warning").first().evaluate((node) => getComputedStyle(node).borderInlineStartWidth);
-  expect(warning).toBe("3px");
+  const ink = await page.locator(".fb-notice").first().evaluate((node) => [getComputedStyle(node).color, getComputedStyle(node.querySelector("svg")!).color]);
+  expect(ink[0]).toBe(ink[1]);
+  const fill = await page.locator(".fui-meter-indicator").nth(1).evaluate((node) => getComputedStyle(node).backgroundColor);
+  const track = await page.locator(".fui-meter-track").nth(1).evaluate((node) => getComputedStyle(node).backgroundColor);
+  expect(fill).not.toBe(track);
 });
 
 /** The word on its own, never the front of a longer one: "Client" is not inside "Cliente". */
