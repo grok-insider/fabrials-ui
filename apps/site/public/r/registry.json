@@ -1124,7 +1124,7 @@
       "name": "collapsible",
       "type": "registry:ui",
       "title": "Collapsible",
-      "description": "shadcn's collapsible, backed by @fabrials/ui. A disclosure for reasoning, sources or a long detail.",
+      "description": "shadcn's collapsible, backed by @fabrials/ui. A panel opened from somewhere else: a row that shows its work, a button of a toolbar.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1674,7 +1674,7 @@
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "Scroll area",
-      "description": "shadcn's scroll-area, backed by @fabrials/ui. A region that scrolls without moving the page: a slim round thumb, its own focus ring, and edges that fade where there is more.",
+      "description": "shadcn's scroll-area, backed by @fabrials/ui. A region that scrolls without moving the page: a slim thumb that is quiet until it scrolls, its own focus ring, and edges that fade where there is more.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
