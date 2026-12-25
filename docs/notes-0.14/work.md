@@ -131,8 +131,6 @@ Stale in this branch, and made again by `bun run registry:build`: `apps/site/lib
 
 The row of `SourceTally` goes.
 
-`references/style-rules.md`, the bullet on `SeriesChart` and dither: delete "`GenerationFrame` keeps the field plain unless an effect is requested."
-
 ## Third party
 
 - `THIRD_PARTY.md`, Vercel AI Elements: add "tool" to the list in brackets, after "reasoning". `tool-call.tsx` was rewritten from it. That module and `activity.tsx` carry the notice of the licence now.
