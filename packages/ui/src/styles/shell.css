@@ -276,7 +276,8 @@
     display: none !important;
   }
   @media (forced-colors: active) {
-    .fui-bulk-actions:not([data-empty]) {
+    .fui-bulk-actions:not([data-empty]),
+    .fui-auth-card {
       border: 1px solid CanvasText;
     }
   }

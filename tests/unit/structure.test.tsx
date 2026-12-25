@@ -247,6 +247,7 @@ test("page chrome is flat: the headers are the page's own tone and the sign-in c
   assert.equal(card.background, "var(--card)");
   assert.equal(card["border-radius"], "var(--fui-radius-plate)");
   for (const sign of ["border", "box-shadow"]) assert.equal(card[sign], undefined, `the card has no ${sign}: its tone is what sets it apart`);
+  assert.equal(declared(styles, ".fui-auth-card", "(forced-colors: active)").border, "1px solid CanvasText");
 });
 
 test("SectionHeader aside: beside the title, outside the heading; without it there is no row around the title", () => {
