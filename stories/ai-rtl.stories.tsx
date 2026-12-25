@@ -92,24 +92,20 @@ const CHAT: FabrialsLabels = {
   generation: {
     queued: "بانتظار البدء",
     image: "ينشئ الصورة",
-    document: "يكتب المستند",
     imageFailed: "تعذّر إنشاء الصورة",
-    documentFailed: "تعذّر كتابة المستند",
     imageReady: "الصورة جاهزة",
-    documentReady: "المستند جاهز",
   },
   search: {
     searching: "يبحث في الويب…",
     reading: "يقرأ النتائج…",
     searched: "بحث في الويب",
-    searches: (count) => (count === 1 ? "بحث واحد" : count === 2 ? "بحثان" : `${count} بحوث`),
+    searchedSources: (count) => `بحث في الويب، ${count === 1 ? "مصدر واحد" : count === 2 ? "مصدران" : `${count} مصادر`}`,
     sources: (count) => (count === 1 ? "مصدر واحد" : count === 2 ? "مصدران" : `${count} مصادر`),
     searchedWeb: "بحث في الويب",
     readPage: "قرأ الصفحة",
     opened: (host) => `فتح ${host}`,
     showQueries: "إظهار الاستعلامات",
     hideQueries: "إخفاء الاستعلامات",
-    reviewing: "يراجع المصادر",
   },
   sources: {
     source: (number) => `المصدر ${number}`,
@@ -204,7 +200,7 @@ function Bench() {
               كيف أستورد الأنماط المشتركة في تطبيقي؟
             </ChatMessage>
             <ChatMessage actions={<Actions copy="استورد الرموز ثم الأنماط مرة واحدة." latest />} from="assistant" pinActions>
-              <SearchStepsDisclosure defaultOpen label="بحث في الويب · ٣ مصادر" phase="done" sourceCount={3} steps={steps} />
+              <SearchStepsDisclosure defaultOpen phase="done" sourceCount={3} steps={steps} />
               <ReasoningDisclosure defaultOpen durationSeconds={4} labels={{ thoughtFor: (seconds) => `فكّر لمدة ${seconds} ثوانٍ` }}>
                 <div className="fui-markdown">
                   <p>أقارن ترتيبَي الطبقات قبل اختيار أحدهما.</p>
@@ -216,9 +212,9 @@ function Bench() {
           </CitationProvider>
         </Arabic>
       </Block>
-      <Block title="Work in progress" description="A search that is still running, a generic activity, the marks that sweep and write, a plan and a page being written.">
+      <Block title="Work in progress" description="A search that is still running, a generic activity, the marks, a plan and a picture being made.">
         <Arabic width={520}>
-          <SearchStepsDisclosure defaultOpen label="يبحث في الويب…" phase="searching" steps={steps.slice(0, 1)} timer={false} />
+          <SearchStepsDisclosure defaultOpen phase="searching" steps={steps.slice(0, 1)} timer={false} />
           <ActivityDisclosure icon={<Icon d={terminal} />} label="أجرى عملية حسابية" live={false}>
             <p style={{ margin: 0 }}>المجموع ٤٨٬٢١٠ فاتورة.</p>
           </ActivityDisclosure>
@@ -237,8 +233,8 @@ function Bench() {
             ]}
             title="الإصدار 0.12"
           />
-          <div style={{ maxWidth: "12rem" }}>
-            <GenerationFrame alt="ملاحظات الإصدار" aspectRatio="3 / 4" kind="document" label="يكتب المستند" progress={0.35} status="generating" />
+          <div style={{ maxWidth: "16rem" }}>
+            <GenerationFrame alt="ميناء عند الغروب" aspectRatio="4 / 3" progress={0.35} status="generating" />
           </div>
           <ChatMessage from="assistant" streaming>
             <div className="fui-markdown">

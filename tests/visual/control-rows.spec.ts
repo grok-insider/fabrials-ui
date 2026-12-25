@@ -26,7 +26,7 @@ for (const [theme, width] of [["light", 390], ["dark", 1440]] as const) {
 
 type Size = "sm" | "default" | "lg";
 /** Nothing to read in them, words of another size, or an icon first, which is then the baseline of the box: only their height is compared here. */
-const ONLY_HEIGHT = ["IconButton", "Toggles in a group", "ThemeSwitcher", "InputOTP", "ComboboxChips", "DatePicker"];
+const ONLY_HEIGHT = ["IconButton", "Toggles in a group", "ThemeSwitcher", "InputOTP", "ComboboxChips"];
 
 /** The outer box of every control, line by line, with the lines aligned on the baseline of their words. */
 const measured = (page: Page) =>
@@ -44,7 +44,7 @@ const measured = (page: Page) =>
 
 async function expectOneLine(page: Page, heights: Record<Size, number>) {
   const rows = await measured(page);
-  expect(rows.map((row) => row.pieces.length)).toEqual([9, 10, 9, 11, 9, 10]);
+  expect(rows.map((row) => row.pieces.length)).toEqual([9, 11, 9, 11, 9, 11]);
   for (const { size, pieces } of rows) {
     expect(pieces.filter((piece) => piece.height !== heights[size]), `${size}: a control that is not ${heights[size]} px tall`).toEqual([]);
     const spoken = pieces.filter((piece) => !ONLY_HEIGHT.includes(piece.name));
@@ -53,20 +53,6 @@ async function expectOneLine(page: Page, heights: Record<Size, number>) {
   for (const size of ["sm", "default", "lg"] as const)
     expect(await page.locator(`#places-${size}`).evaluate((node) => node.getBoundingClientRect().height), `MultiSelect ${size}`).toBe(heights[size]);
 }
-
-test("a date beside them stands on the same line, icon and all", async ({ page }) => {
-  await open(page, "sizes");
-  const [day, bold] = await page.evaluate(() =>
-    ["DatePicker", "ButtonGroup"].map((name) => {
-      const words = document.createTreeWalker(document.querySelector(`[data-row="default"] [data-piece="${name}"]`)!, NodeFilter.SHOW_TEXT).nextNode()!;
-      const range = document.createRange();
-      range.selectNodeContents(words);
-      const { top, bottom } = range.getBoundingClientRect();
-      return { top, bottom };
-    }),
-  );
-  expect(day).toEqual(bold);
-});
 
 for (const [pointer, heights] of [
   ["mouse", { sm: 32, default: 40, lg: 44 }],
@@ -191,6 +177,7 @@ const CONTROLS = [
   ["combobox", "Place"],
   ["combobox", "Country"],
   ["combobox", "Nearest place"],
+  ["combobox", "Opens"],
   ["combobox", "Tags"],
   ["slider", "Volume"],
   ["group", "Range"],
@@ -251,6 +238,13 @@ test("Tab walks the fields in order, and each control answers its own keys", asy
     }],
     ["Country"],
     ["Nearest place"],
+    ["Opens", async () => {
+      await press("ArrowDown");
+      await expect(page.locator('[data-day="2026-03-09"]')).toBeFocused();
+      await press("ArrowRight", "Enter");
+      await expect(named("combobox", "Opens")).toHaveText("Mar 10, 2026");
+      await expect(named("combobox", "Opens")).toBeFocused();
+    }],
     ["Tags"],
     ["Volume", async () => { await press("ArrowRight"); await expect(named("slider", "Volume")).toHaveValue("41"); }],
     ["24 h", async () => { await press("ArrowRight", "ArrowLeft", "Space"); await expect(named("button", "24 h")).toHaveAttribute("aria-pressed", "true"); }],
@@ -291,7 +285,7 @@ test("what a field requires, its control says, and only the controls that can be
   // A slider always has a value, a group of keys has no such state, and a zone that takes files is emptied after each one.
   const never = ["Volume", "Range", "Theme", "Title", "Pictures"];
   expect(asks).toEqual(Object.fromEntries(Object.keys(asks).map((name) => [name, !never.includes(name)])));
-  expect(Object.keys(asks)).toHaveLength(21);
+  expect(Object.keys(asks)).toHaveLength(22);
   await expect(page.locator(".fui-label").first()).toHaveText("Name*required");
 });
 
@@ -378,6 +372,7 @@ test("the red edge of what is wrong stays under the pointer and with the focus, 
     ["Place", ".fui-select-trigger", ".fui-select-trigger"],
     ["Country", ".fui-native-select", ".fui-native-select"],
     ["Nearest place", ".fui-combobox-field", "input"],
+    ["Opens", ".fui-date-picker-trigger", ".fui-date-picker-trigger"],
     ["Tags", ".fui-combobox-field", "input"],
     ["Plan", ".fui-radio >> nth=1", ".fui-radio >> nth=1"],
     ["Weekly summary", ".fui-checkbox", ".fui-checkbox"],

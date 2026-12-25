@@ -152,12 +152,12 @@ test("a Stat says how many digits wide its figure is, so a group can fit it to i
   assert.doesNotMatch(properties(".fui-stat"), /container/);
   const fitted = declared(styles, ".fui-stat-value", "fui-stat (min-width: 0)");
   assert.equal(fitted["font-size"], "clamp(1.25rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure))");
-  assert.equal(fitted["min-block-size"], "clamp(1.25rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure))");
+  assert.equal(fitted["--fui-figure-line"], "min(1em * max(var(--fui-figure-digits), 8) / 8, clamp(1.25rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure)))");
   assert.equal(declared(styles, ".fui-stat-group")["grid-template-columns"], "repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr))");
 });
 
 test("a tile has one face for the figure and its unit, and three sizes", () => {
-  assert.deepEqual(declared(styles, ".fui-stat-unit"), { "font-size": "0.5em" });
+  assert.deepEqual(declared(styles, ".fui-stat-unit"), { "font-size": "max(0.5em, var(--fui-text-xs))" });
   assert.equal(declared(styles, ".fui-stat-label")["font-size"], "var(--fui-text-label)");
   assert.equal(declared(styles, ".fui-stat-meta")["font-size"], "var(--fui-text-xs)");
   assert.equal(root["--fui-text-label"], root["--fui-text-xs"]);
@@ -188,7 +188,7 @@ test("under reduced motion what comes over the page still fades, and nothing els
 test("a term of a description list has a cell of 8rem at least, and wraps at two fifths of the list", () => {
   assert.equal(declared(styles, ".fui-description-list")["grid-template-columns"], "fit-content(40%) minmax(0, 1fr)");
   const term = declared(styles, ".fui-description-term");
-  assert.equal(term["min-inline-size"], "calc(8rem - var(--fui-space-3))");
+  assert.equal(term["min-inline-size"], "calc(min(8rem, 35vw) - var(--fui-space-3))");
   assert.equal(term["overflow-wrap"], "anywhere");
 });
 

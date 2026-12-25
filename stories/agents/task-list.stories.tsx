@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { taskListExamples } from "../../apps/site/components/examples/task-list";
 
 const description =
-  "The steps of an agent's plan as they are worked through: a mark per step, a rail between them, the running step in the working light, a tick drawn when a step settles, and a header that counts.";
+  "The steps of an agent's plan as they are worked through: a mark for each, the light on the one that runs, and a header that counts the ones that are over.";
 
 const meta = {
   title: "Agents/Task list",

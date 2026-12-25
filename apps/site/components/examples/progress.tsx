@@ -32,7 +32,7 @@ const MAILBOXES: Mailbox[] = [
 
 function Imports() {
   return (
-    <Card style={{ width: "min(100%, 30rem)" }}>
+    <Card>
       <CardHeader>
         <CardTitle>Importing mailboxes</CardTitle>
         <CardDescription>Each mailbox syncs in turn; you can keep working.</CardDescription>

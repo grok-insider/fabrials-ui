@@ -2,7 +2,7 @@
 // Run `node scripts/theme-rs.mjs` after a change of tokens.css; tests/unit/native-theme.test.ts fails while the file is stale.
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { readTokens } from "./tokens.mjs";
+import { colour, readTokens } from "./tokens.mjs";
 
 const sheet = new URL("../packages/ui/src/tokens.css", import.meta.url);
 const target = new URL("../crates/fabrials-theme/src/tokens.rs", import.meta.url);
@@ -67,21 +67,6 @@ function measure(value) {
   return float(parseFloat(value) * (value.endsWith("rem") ? 16 : value.endsWith("ms") ? 0.001 : 1));
 }
 
-/** A colour as `[lightness, a, b, alpha]` of Oklab: `oklch()`, or `color-mix()` of one with another or with `transparent`. */
-function colour(value, tokens) {
-  const token = /^var\(--([\w-]+)\)$/.exec(value);
-  if (token) return colour(tokens[token[1]], tokens);
-  const mix = /^color-mix\(in oklab, (.+) ([\d.]+)%, (.+)\)$/.exec(value);
-  if (mix) {
-    const [first, share] = [colour(mix[1], tokens), Number(mix[2]) / 100];
-    if (mix[3] === "transparent") return [...first.slice(0, 3), first[3] * share];
-    return colour(mix[3], tokens).map((part, index) => part + (first[index] - part) * share);
-  }
-  const [, l, c, h, alpha = "100"] = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+)%)?\)$/.exec(value) ?? [];
-  if (l === undefined) throw new Error(`Not a colour this script can write: ${value}`);
-  const angle = (Number(h) * Math.PI) / 180;
-  return [Number(l), Number(c) * Math.cos(angle), Number(c) * Math.sin(angle), Number(alpha) / 100];
-}
 function rust([l, a, b, alpha]) {
   const chroma = Math.hypot(a, b);
   const hue = chroma ? ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 : 0;

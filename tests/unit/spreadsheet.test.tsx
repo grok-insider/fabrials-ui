@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { renderToStaticMarkup } from "react-dom/server";
-import { cellAddress, cellText, columnName, parseAddress, Spreadsheet } from "@fabrials/ui";
+import { cellAddress, cellText, columnName, parseAddress, Spreadsheet, type Workbook } from "@fabrials/ui";
 import {
   csvNumber,
   csvToSheet,
@@ -179,6 +179,48 @@ test("files: XLSX by signature, CSV by default, an old .xls refused with a reaso
   assert.deepEqual([...files.keys()], ["b.txt"]);
 });
 
+test("a long file is cut at `maxCells` and says so, with its merged cells, whether it is a workbook or a CSV", async () => {
+  const rows = Array.from({ length: 10 }, (_, row) => `<row r="${row + 1}"><c r="A${row + 1}"><v>${row}</v></c><c r="B${row + 1}"><v>1</v></c></row>`).join("");
+  const book = zip(workbookFiles(`<worksheet><sheetData>${rows}</sheetData><mergeCells><mergeCell ref="A1:B1"/></mergeCells></worksheet>`));
+  const cut = (await readSpreadsheet(book, { maxCells: 7 })).sheets[0]!;
+  assert.equal(cut.truncated, true);
+  assert.deepEqual(cut.rows.map((row) => row.length), [2, 2, 2, 1]);
+  assert.deepEqual(cut.merges, [{ top: 0, left: 0, bottom: 0, right: 1 }]);
+  assert.equal((await readSpreadsheet(book)).sheets[0]!.truncated, undefined);
+  const csv = new File(["a,b\n1,2\n3,4\n"], "export.csv");
+  assert.deepEqual((await readSpreadsheet(csv, { maxCells: 4 })).sheets, [{ name: "export", rows: [[{ value: "a" }, { value: "b" }], [{ value: 1, text: "1" }, { value: 2, text: "2" }]], truncated: true }]);
+  assert.equal((await readSpreadsheet(csv)).sheets[0]!.truncated, undefined);
+});
+
+test("the thread is given back every 30 ms while strings and rows are read", async () => {
+  const strings = Array.from({ length: 9 }, (_, row) => `<si><t>Row ${row + 1}</t></si>`).join("");
+  const rows = Array.from({ length: 9 }, (_, row) => `<row r="${row + 1}"><c r="A${row + 1}" t="s"><v>${row}</v></c></row>`).join("");
+  const book = zip(workbookFiles(`<worksheet><sheetData>${rows}</sheetData></worksheet>`, { "xl/sharedStrings.xml": `<sst>${strings}</sst>` }), false);
+  const csv = new TextEncoder().encode("a\nb\nc\nd\ne\nf\ng\nh\ni");
+  const { now } = performance;
+  const later = globalThis.setTimeout;
+  let clock = 0;
+  let turns = 0;
+  // Every look at the clock finds 10 ms gone, so the third row of three is where the page gets its turn.
+  performance.now = () => (clock += 10);
+  globalThis.setTimeout = ((...args: Parameters<typeof setTimeout>) => {
+    turns += 1;
+    return later(...args);
+  }) as typeof setTimeout;
+  try {
+    assert.equal((await readSpreadsheet(csv)).sheets[0]!.rows.length, 9);
+    assert.equal(turns, 3);
+    assert.equal(cellText((await readSpreadsheet(book)).sheets[0]!.rows[8]![0]), "Row 9");
+    assert.equal(turns, 9);
+  } finally {
+    performance.now = now;
+    globalThis.setTimeout = later;
+  }
+});
+
+/** The first element of a markup with these attributes, whatever their order. */
+const element = (html: string, ...attributes: string[]) => html.match(/<[a-z]+ [^>]*>/g)!.find((tag) => attributes.every((attribute) => tag.includes(` ${attribute}`)));
+
 test("the viewer: a read-only grid with letters, row numbers, the address bar, tabs, and only a window of a large sheet", () => {
   const rows = Array.from({ length: 5000 }, (_, row) => [`Row ${row + 1}`, row * 3, row % 2 === 0]);
   const html = renderToStaticMarkup(
@@ -188,16 +230,52 @@ test("the viewer: a read-only grid with letters, row numbers, the address bar, t
       height={300}
     />,
   );
-  assert.match(html, /role="grid" aria-label="Usage export, Usage" aria-readonly="true" aria-rowcount="5001" aria-colcount="4"/);
-  assert.match(html, /<span class="fui-spreadsheet-address">A1<\/span>/);
+  assert.ok(element(html, 'role="grid"', 'aria-label="Usage export, Usage"', 'aria-readonly="true"', 'aria-rowcount="5001"', 'aria-colcount="4"', 'tabindex="0"'));
+  assert.match(html, /class="fui-spreadsheet-address">A1</);
   assert.match(html, /role="columnheader" aria-colindex="2"[^>]*>A</);
   assert.match(html, /role="rowheader" aria-colindex="1"[^>]*>1</);
   assert.ok((html.match(/role="row"/g)?.length ?? 0) < 60);
   assert.match(html, /data-kind="number"[^>]*>3</);
   assert.match(html, /data-kind="boolean"[^>]*>TRUE</);
-  assert.match(html, /data-merged=""/);
+  assert.ok(element(html, 'role="gridcell"', 'aria-colspan="2"', 'aria-selected="true"'));
   assert.match(html, /role="tablist" aria-label="Sheets"/);
   assert.match(html, /role="tab" aria-selected="true"/);
   const empty = renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Blank", rows: [] }] }} />);
   assert.match(empty, /This sheet is empty\./);
+  assert.doesNotMatch(empty, /tabindex/);
+});
+
+test("130,000 rows are drawn like thirty, and the margin is as wide as their longest address", () => {
+  const rows = Array.from({ length: 130_000 }, (_, row) => [row, "a"]);
+  const html = renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Log", rows }] }} />);
+  assert.ok(element(html, 'role="grid"', 'aria-rowcount="130001"'));
+  assert.ok(html.match(/role="row"/g)!.length < 30);
+  assert.match(html, /--fui-spreadsheet-gutter:67px/);
+  assert.match(renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Short", rows: [[1]] }] }} />), /--fui-spreadsheet-gutter:48px/);
+});
+
+test("what a file brings: a hidden column, merged cells once, a formula in words for a reader, an error, a cut sheet", () => {
+  const book: Workbook = {
+    sheets: [
+      {
+        name: "Plan",
+        columnWidths: [80, 0, 60],
+        merges: [{ top: 1, left: 0, bottom: 2, right: 0 }],
+        rows: [
+          ["Item", "secret", { value: 12, text: "12", formula: "SUM(C2:C3)" }],
+          ["Both", "secret", { value: null, error: "#REF!", formula: "Old!A1" }],
+          ["covered", "secret", 7],
+        ],
+        truncated: true,
+      },
+    ],
+  };
+  const html = renderToStaticMarkup(<Spreadsheet workbook={book} />);
+  assert.doesNotMatch(html, /secret|covered|>B</);
+  assert.equal(html.match(/role="columnheader"/g)!.length, 2);
+  assert.equal(html.match(/>Both</g)!.length, 1);
+  assert.ok(element(html, 'aria-rowspan="2"', "style=\"inset-block-start:0;inset-inline-start:48px;inline-size:80px;block-size:56px\""));
+  assert.ok(element(html, 'aria-description="=SUM(C2:C3)"', 'data-kind="number"'));
+  assert.match(html, /data-kind="error"[^>]*>#REF!</);
+  assert.match(html, /only its first part is shown/);
 });

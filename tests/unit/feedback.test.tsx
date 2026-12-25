@@ -61,7 +61,7 @@ test("a state panel is one neutral plate in every state: the icon carries the co
   }
   assert.equal(panel('[data-state="error"] > .fui-state-icon').color, "var(--fui-danger-ink)");
   assert.deepEqual(panel('[data-variant="inline"]'), { background: "transparent" });
-  assert.deepEqual(panel('[data-size="sm"]'), { padding: "var(--fui-space-4)" });
+  assert.deepEqual(panel('[data-size="sm"]'), { padding: "var(--fui-space-4) var(--fui-space-5)" });
   assert.equal(panel("[data-fill]")["min-block-size"], "100%");
   // Where a surface is nothing, the panel keeps an edge; inline has none to keep.
   assert.equal(declared(styles, '.fui-state-panel:not([data-variant="inline"])', "(forced-colors: active)").border, "1px solid CanvasText");
@@ -161,11 +161,10 @@ test("kbd: mod prints the server default and a sequence puts a translatable word
   const sequence = renderToStaticMarkup(<KbdGroup sequence><Kbd>g</Kbd><Kbd>i</Kbd></KbdGroup>);
   assert.match(sequence, /data-sequence="true"/);
   assert.match(sequence, /<kbd class="fui-kbd">g<\/kbd><span class="fui-kbd-separator">then<\/span><kbd class="fui-kbd">i<\/kbd>/);
-  // On a solid button the page's fill and its muted ink cannot be seen: the letters are the label's, and the cap keeps them readable.
-  const solid = '.fui-button:is([data-variant="default"], [data-variant="accent"], [data-variant="destructive"], .fui-button-default, .fui-button-accent, .fui-button-destructive)';
+  // The page's fill and its muted ink cannot be read on another fill: the letters are the label's, and the cap keeps them readable.
   const colour = '.fui-button:is([data-variant="accent"], [data-variant="destructive"], .fui-button-accent, .fui-button-destructive):not(:disabled, [data-disabled])';
-  assert.equal(declared(styles, `${solid} :is(.fui-kbd, .fui-kbd-separator)`).color, "inherit");
-  assert.equal(declared(styles, `${solid} .fui-kbd`).background, "color-mix(in oklab, currentColor 13%, transparent)");
+  assert.equal(declared(styles, ".fui-button :is(.fui-kbd, .fui-kbd-separator)").color, "inherit");
+  assert.equal(declared(styles, ".fui-button .fui-kbd").background, "color-mix(in oklab, currentColor 13%, transparent)");
   assert.equal(declared(styles, `${colour} .fui-kbd`).background, "color-mix(in oklab, var(--fui-shade) 16%, transparent)");
   const translated = renderToStaticMarkup(<KbdGroup sequence separator="luego"><Kbd>g</Kbd><Kbd>i</Kbd><Kbd>x</Kbd></KbdGroup>);
   assert.equal((translated.match(/luego/g) ?? []).length, 2);

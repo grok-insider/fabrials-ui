@@ -1,25 +1,12 @@
 // The carousel in a real browser: which keys move a slide and from where, both axes and both writing directions, the two
-// keys' names and ends, and a field in a slide that keeps its arrows. Assertions read state and geometry; the six
-// references are of the bench at rest.
+// keys' names, place and ends, and the controls in a slide that keep their arrows.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
-const STORY = "/iframe.html?id=tests-carousel--pieces&viewMode=story";
+const STORY = "tests-carousel--pieces";
 
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
-
-async function open(page: Page, theme = "light") {
-  await page.goto(`${STORY}&globals=theme:${theme}`);
+async function open(page: Page) {
+  await page.goto(`/iframe.html?id=${STORY}&viewMode=story&globals=theme:light`);
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   // Embla names the slides once it has measured them.
@@ -44,33 +31,17 @@ const box = async (locator: Locator) => {
   return { ...rect, right: rect.x + rect.width, bottom: rect.y + rect.height, cx: rect.x + rect.width / 2, cy: rect.y + rect.height / 2 };
 };
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`carousel ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`carousel-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("carousel", STORY, { ready: '[role="group"][aria-label="1 of 5"]' });
 
-test("the region is a named tab stop with its ring inside; its arrows, Home and End move a slide", async ({ page }) => {
+test("the region is a named tab stop with its ring around it; its arrows, Home and End move a slide", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
   const carousel = page.getByRole("region", { name: "Reports" });
   await expect(carousel).toHaveAttribute("aria-roledescription", "carousel");
   await page.keyboard.press("Tab");
   await expect(carousel).toBeFocused();
-  const ring = await carousel.evaluate((root) => {
-    const own = getComputedStyle(root);
-    const viewport = getComputedStyle(root.querySelector(".fui-carousel-viewport")!);
-    return { own: own.outlineStyle, style: viewport.outlineStyle, width: viewport.outlineWidth, offset: viewport.outlineOffset };
-  });
-  expect(ring).toEqual({ own: "none", style: "solid", width: "2px", offset: "-2px" });
+  await expect(carousel).toHaveCSS("outline", /^2px solid/);
+  await expect(carousel).toHaveCSS("outline-offset", "2px");
 
   expect(await current(carousel)).toBe(0);
   await page.keyboard.press("ArrowRight");
@@ -122,10 +93,15 @@ test("the two keys have names, are off at the ends without losing focus, and tak
   await expect.poll(() => current(carousel)).toBe(3);
   await expect(next).toBeEnabled();
 
-  // The keys are outside the slides, previous at the left and next at the right.
+  // The keys stand beside the slides and inside the region, so a frame that clips does not cut them.
   const viewport = await box(carousel.locator(".fui-carousel-viewport"));
-  expect((await box(previous)).right).toBeLessThanOrEqual(viewport.x);
-  expect((await box(next)).x).toBeGreaterThanOrEqual(viewport.right);
+  const region = await box(carousel);
+  const keys = { previous: await box(previous), next: await box(next) };
+  expect(keys.previous.x).toBe(region.x);
+  expect(viewport.x - keys.previous.right).toBe(8);
+  expect(keys.next.x - viewport.right).toBe(8);
+  expect(keys.next.right).toBe(region.right);
+  expect(keys.previous.cy).toBe(viewport.cy);
   expect(await previous.locator("svg").evaluate((node) => getComputedStyle(node).transform)).toBe("none");
 });
 
@@ -158,6 +134,35 @@ test("arrows typed in a field inside a slide move the caret, not the slide", asy
   await expect.poll(() => current(carousel)).toBe(1);
 });
 
+test("a control in a slide that answers the arrows itself keeps them", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  const carousel = page.getByRole("region", { name: "Onboarding" });
+  await carousel.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => current(carousel)).toBe(1);
+  await carousel.getByRole("button", { name: "Every day" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(carousel.getByRole("button", { name: "Every week" })).toBeFocused();
+  expect(await current(carousel)).toBe(1);
+});
+
+test("two at a time: the slides are half as wide, a key moves both, and the host's own line has a row under them", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  const carousel = page.getByRole("region", { name: "Exports" });
+  const slides = carousel.getByRole("group");
+  const [region, viewport, first, second, line] = await Promise.all([carousel, carousel.locator(".fui-carousel-viewport"), slides.nth(0).locator("div"), slides.nth(1).locator("div"), carousel.locator("p")].map(box));
+  expect(first!.x).toBe(viewport!.x);
+  expect(second!.right).toBe(viewport!.right);
+  expect(second!.x - first!.right).toBe(16);
+  expect(line!.y).toBeGreaterThanOrEqual(viewport!.bottom);
+  expect([line!.x, line!.right]).toEqual([region!.x, region!.right]);
+  await carousel.getByRole("button", { name: "Next slide" }).click();
+  await expect.poll(async () => (await box(slides.nth(2).locator("div"))).x).toBe(viewport!.x);
+  await expect(carousel.getByRole("button", { name: "Next slide" })).toBeDisabled();
+});
+
 test("a column answers Up and Down, and leaves Left and Right alone", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
@@ -178,10 +183,16 @@ test("a column answers Up and Down, and leaves Left and Right alone", async ({ p
   await expect.poll(() => current(carousel)).toBe(3);
   await page.keyboard.press("Home");
   await expect.poll(() => current(carousel)).toBe(0);
-  // Its keys sit above and below the slides.
+  // Its keys stand above and below the slides, in the middle, and point up and down.
   const viewport = await box(carousel.locator(".fui-carousel-viewport"));
-  expect((await box(carousel.getByRole("button", { name: "Previous slide" }))).bottom).toBeLessThanOrEqual(viewport.y);
-  expect((await box(carousel.getByRole("button", { name: "Next slide" }))).y).toBeGreaterThanOrEqual(viewport.bottom);
+  const previous = carousel.getByRole("button", { name: "Previous slide" });
+  const next = carousel.getByRole("button", { name: "Next slide" });
+  expect(viewport.y - (await box(previous)).bottom).toBe(8);
+  expect((await box(next)).y - viewport.bottom).toBe(8);
+  for (const key of [previous, next]) {
+    expect((await box(key)).cx).toBe(viewport.cx);
+    await expect(key.locator("svg")).toHaveCSS("rotate", "90deg");
+  }
 });
 
 test("right to left: the first slide is at the right, Left goes on and Right goes back, the keys change sides and turn", async ({ page }) => {
@@ -222,46 +233,41 @@ test("right to left: the first slide is at the right, Left goes on and Right goe
   await expect.poll(() => current(carousel)).toBe(0);
 });
 
-test("under reduced motion a slide arrives at once; otherwise it travels", async ({ page }) => {
+test("what a key does is there at once; for a pointer the slide travels, unless the reader asked for less motion", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const frames = (count: number) =>
-    page.evaluate(
-      (left) =>
-        new Promise<void>((done) => {
-          const tick = () => (left-- > 0 ? requestAnimationFrame(tick) : done());
-          tick();
-        }),
-      count,
-    );
-  const offset = (carousel: Locator) =>
-    carousel.evaluate((root) => {
-      const viewport = root.querySelector(".fui-carousel-viewport")!.getBoundingClientRect();
-      const second = root.querySelectorAll('[data-slot="carousel-item"]')[1]!.getBoundingClientRect();
-      return Math.round(second.left - viewport.left);
-    });
-
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await open(page);
-  let carousel = page.getByRole("region", { name: "Reports" });
-  await carousel.focus();
-  const rest = await offset(carousel);
-  expect(rest).toBeGreaterThan(100);
-  await page.keyboard.press("ArrowRight");
-  await frames(3);
-  // The second slide is where the first was: its own padding from the viewport's edge.
-  const arrived = await offset(carousel);
-  expect(arrived).toBeLessThanOrEqual(0);
-
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page);
-  carousel = page.getByRole("region", { name: "Reports" });
+  const carousel = page.getByRole("region", { name: "Reports" });
+  const next = carousel.getByRole("button", { name: "Next slide" });
+  /** How far the slide of this place is from where slides stand, three frames after `act`. */
+  const left = async (place: number, act: () => Promise<void>) => {
+    await act();
+    return carousel.evaluate(
+      (root, index) =>
+        new Promise<number>((done) => {
+          let frames = 3;
+          const tick = () => {
+            if (frames-- > 0) return void requestAnimationFrame(tick);
+            const slide = root.querySelectorAll('[data-slot="carousel-item"] > div')[index]!;
+            done(Math.round(slide.getBoundingClientRect().left - root.querySelector(".fui-carousel-viewport")!.getBoundingClientRect().left));
+          };
+          tick();
+        }),
+      place - 1,
+    );
+  };
   await carousel.focus();
-  await page.keyboard.press("ArrowRight");
-  await frames(3);
-  const travelling = await offset(carousel);
-  expect(travelling).toBeGreaterThan(arrived + 20);
-  expect(travelling).toBeLessThan(rest);
-  await expect.poll(() => offset(carousel)).toBe(arrived);
+  expect(await left(2, () => page.keyboard.press("ArrowRight"))).toBe(0);
+  await next.focus();
+  expect(await left(3, () => page.keyboard.press("Enter"))).toBe(0);
+  expect(await left(5, () => page.keyboard.press("End"))).toBe(0);
+  expect(await left(1, () => page.keyboard.press("Home"))).toBe(0);
+
+  expect(await left(2, () => next.click())).toBeGreaterThan(20);
+  await expect.poll(() => left(2, async () => {})).toBe(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await left(3, () => next.click())).toBe(0);
 });
 
 test.describe("under a finger", () => {

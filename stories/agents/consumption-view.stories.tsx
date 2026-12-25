@@ -3,7 +3,7 @@ import { ConsumptionView } from "@fabrials/ai-ui";
 import { EMPTY_REPORT, REPORT } from "../accounts-fixtures";
 
 const description =
-  "What a set of clients spent, as three readings and one table: tokens, known cost and how many sources reported, then the breakdown by day, session, client, model or project. Each row says when a figure is partial, and the sources underneath say which one stopped, so a total is never read as complete when it is not.";
+  "What a person's own clients used: the tokens, the known cost and how many sources have data, then one table by day, session, client, model or project. A cost that lacks data says so before its figure, and the state of each source is under the table, so a total is never read as complete when it is not.";
 
 const meta = {
   title: "Agents/Consumption view",

@@ -361,11 +361,11 @@ test("the launcher in a site header is the width of its content and the header s
   // A phone: brand, launcher, appearance and menu on one row; the launcher is its icon, a 44 px target.
   await open(page, "tests-commands--in-the-site-header", 390);
   const phone = await read();
-  expect(phone).toEqual({ header: 60, width: 44, height: 44, label: "none", sideways: false });
+  expect(phone).toEqual({ header: 56, width: 44, height: 44, label: "none", sideways: false });
   // A wide screen: the same markup shows its label and keys, in the width of its content, still one row.
   await open(page, "tests-commands--in-the-site-header", 2560, 1315);
   const wide = await read();
-  expect(wide.header).toBe(60);
+  expect(wide.header).toBe(56);
   expect(wide.label).not.toBe("none");
   expect(wide.width).toBeGreaterThan(120);
   expect(wide.width).toBeLessThan(260);

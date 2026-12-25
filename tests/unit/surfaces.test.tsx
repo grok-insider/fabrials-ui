@@ -174,7 +174,7 @@ test("sheets, sticky headers and the toaster keep clear of the safe areas, and n
   assert.equal(dialog["--fui-dialog-pad-bottom"], "max(var(--fui-dialog-pad), var(--fui-sheet-safe-block-end))");
   assert.equal(declared(styles, ".fui-side-panel-sheet").padding, "var(--fui-sheet-safe-block-start) var(--fui-sheet-safe-right) var(--fui-sheet-safe-block-end) var(--fui-sheet-safe-left)");
   assert.equal(declared(styles, ".fui-site-header[data-sticky]")["padding-block-start"], "env(safe-area-inset-top, 0px)");
-  assert.equal(declared(styles, ".fui-workspace-header")["padding-block-start"], "max(var(--fui-space-2), env(safe-area-inset-top, 0px))");
+  assert.equal(declared(styles, ".fui-workspace-header")["padding-block-start"], "max(var(--fui-space-1-5), env(safe-area-inset-top, 0px))");
   const notices = declared(styles, ".fui-toaster");
   assert.equal(notices["inset-block-end"], "max(var(--fui-toaster-gutter), env(safe-area-inset-bottom, 0px))");
   assert.equal(notices["inset-inline"], "max(var(--fui-toaster-gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))");
@@ -189,6 +189,12 @@ test("a card that leads somewhere and a suggestion change tone under the pointer
     const all = styleRules(styles).filter((rule) => rule.selectors.some((selector) => selector.startsWith(plate))).flatMap((rule) => rule.declarations);
     assert.deepEqual(all.filter(([property]) => /^(translate|transform|scale|box-shadow)$/.test(property)), [], plate);
   }
+});
+
+test("a suggestion that is off steps back to the neutral fill and loses its ink, like every control", () => {
+  const off = declared(styles, ".fui-suggestion-card:disabled");
+  assert.deepEqual([off.background, off.color, off.opacity], ["var(--fui-fill)", "color-mix(in oklab, var(--foreground) 45%, var(--background))", undefined]);
+  for (const part of [".fui-suggestion-card-icon", ".fui-suggestion-card-description"]) assert.equal(declared(styles, part).color, "var(--fui-quiet, var(--muted-foreground))");
 });
 
 test("a plain link at the end of a card's title is a link of the library, and one with a class keeps its own look", () => {

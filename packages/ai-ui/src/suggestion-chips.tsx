@@ -2,7 +2,7 @@
 
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { useLabels } from "@fabrials/ui";
-import { useArrivals } from "./agent";
+import { useArrivals } from "./work-time";
 import { classes } from "./shared";
 
 export type SuggestionItem = {

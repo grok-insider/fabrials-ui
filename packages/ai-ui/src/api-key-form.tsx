@@ -1,15 +1,7 @@
 "use client";
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Input,
-  Label,
-  NativeSelect,
-} from "@fabrials/ui";
 
-import * as React from "react";
+import { useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Field, Input, NativeSelect, PasswordInput } from "@fabrials/ui";
 import {
   accountsReason,
   apiKeyFieldsLabels,
@@ -17,7 +9,9 @@ import {
   type AccountsHeadingLevel,
   type ApiKeyFieldsLabels,
   type ApiKeyFormLabels,
+  type SomeOf,
 } from "./accounts-labels";
+import { useWords } from "./accounts-parts";
 import { classes } from "./shared";
 
 export interface ApiKeyEnrollment {
@@ -25,6 +19,13 @@ export interface ApiKeyEnrollment {
   alias: string;
   key: string;
 }
+
+const PROVIDERS = [
+  { id: "openai", label: "OpenAI API" },
+  { id: "nous", label: "Nous API" },
+];
+
+/** What an account with a key of its own needs, for a form of the host's: `provider`, `alias` and `api_key` are its names in it. */
 export function ApiKeyFields({
   provider,
   alias,
@@ -34,169 +35,154 @@ export function ApiKeyFields({
   onSecretChange,
   pending = false,
   lockedIdentity = false,
-  providers = [
-    { id: "openai", label: "OpenAI API" },
-    { id: "nous", label: "Nous API" },
-  ],
+  providers = PROVIDERS,
+  error,
   labels,
   className,
   ...props
-}: React.ComponentProps<"div"> & {
+}: Omit<ComponentProps<"div">, "children"> & {
   provider: string;
   alias: string;
+  /** The key, for a host that holds it. Without it the field keeps what is written, and the form reads it as `api_key`. */
   secret?: string;
   onProviderChange: (value: string) => void;
   onAliasChange: (value: string) => void;
+  /** A `secret` without it is shown and cannot be written. */
   onSecretChange?: (value: string) => void;
+  /** The form is being saved: what is written stays, and so does the focus. */
   pending?: boolean;
+  /** For a new key of an account there is: its provider and its name are not to be changed. */
   lockedIdentity?: boolean;
   providers?: readonly { id: string; label: string }[];
-  labels?: Partial<ApiKeyFieldsLabels>;
+  /** What is wrong with the key, and what to do. It is said as it appears, under the field. */
+  error?: ReactNode;
+  labels?: SomeOf<ApiKeyFieldsLabels>;
 }) {
-  const text = { ...apiKeyFieldsLabels, ...labels };
+  const text = useWords("apiKeyFields", apiKeyFieldsLabels, labels);
   return (
     <div {...props} className={classes("fb-form", className)}>
-      <Label>
-        {text.provider}
-        <NativeSelect
-          name="provider"
-          value={provider}
-          disabled={pending || lockedIdentity}
-          onChange={(event) => onProviderChange(event.target.value)}
-        >
-          {providers.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
+      <Field disabled={pending || lockedIdentity} label={text.provider}>
+        <NativeSelect name="provider" onChange={(event) => onProviderChange(event.target.value)} value={provider}>
+          {providers.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
             </option>
           ))}
         </NativeSelect>
-      </Label>
-      <Label>
-        {text.account}
+      </Field>
+      <Field description={lockedIdentity ? undefined : text.accountHint} disabled={lockedIdentity} label={text.account}>
         <Input
-          name="alias"
-          required
-          pattern="[A-Za-z0-9_-]+"
-          maxLength={40}
-          autoComplete="off"
-          value={alias}
-          disabled={pending || lockedIdentity}
-          onChange={(event) => onAliasChange(event.target.value)}
-        />
-      </Label>
-      <Label>
-        {text.secret}
-        <Input
-          name="api_key"
-          type="password"
-          required
-          maxLength={8192}
-          autoComplete="off"
           autoCapitalize="none"
+          autoComplete="off"
+          maxLength={40}
+          name="alias"
+          onChange={(event) => onAliasChange(event.target.value)}
+          pattern="[A-Za-z0-9_\-]+"
+          readOnly={pending}
+          required
           spellCheck={false}
-          value={secret}
-          disabled={pending}
-          onChange={
-            onSecretChange
-              ? (event) => onSecretChange(event.target.value)
-              : undefined
-          }
+          value={alias}
         />
-      </Label>
+      </Field>
+      <Field error={error} label={text.secret}>
+        <PasswordInput
+          autoComplete="off"
+          capsLockLabel={null}
+          inputClassName="fb-mono"
+          maxLength={8192}
+          name="api_key"
+          onChange={onSecretChange && ((event) => onSecretChange(event.target.value))}
+          readOnly={pending || (secret !== undefined && !onSecretChange)}
+          required
+          showLabel={text.showSecret}
+          value={secret}
+        />
+      </Field>
     </div>
   );
 }
 
+/**
+ * A form for an account with a key of its own. The key is in it until it is saved, and nowhere else.
+ * @deprecated 0.14: use `ApiKeyFields` in a form of your own, with `pending` while it is sent and `error` for what came back.
+ */
 export function ApiKeyForm({
   onSave,
   accounts,
   labels,
   fieldsLabels,
   headingLevel = 2,
-  className,
   ...props
-}: React.ComponentProps<"section"> & {
+}: Omit<ComponentProps<"section">, "children"> & {
   onSave: (input: ApiKeyEnrollment) => Promise<void>;
+  /** The accounts there are. The line that says which one was saved goes when it is not among them any more. */
   accounts?: readonly { provider: string; alias: string }[];
-  labels?: Partial<ApiKeyFormLabels>;
+  labels?: SomeOf<ApiKeyFormLabels>;
   /** The words of the three fields inside the form. */
-  fieldsLabels?: Partial<ApiKeyFieldsLabels>;
-  /** The form's title. Two by default, as 0.11 wrote it. */
+  fieldsLabels?: SomeOf<ApiKeyFieldsLabels>;
+  /** The title. It looks the same at every level. */
   headingLevel?: AccountsHeadingLevel;
 }) {
-  const text = { ...apiKeyFormLabels, ...labels };
-  const Heading = `h${headingLevel}` as "h2";
-  const [provider, setProvider] = React.useState("openai");
-  const [alias, setAlias] = React.useState("");
-  const [key, setKey] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-  const [saved, setSaved] = React.useState<{
-    provider: string;
-    alias: string;
-  } | null>(null);
-  const showSaved =
-    saved &&
-    (!accounts ||
-      accounts.some(
-        (account) =>
-          account.provider === saved.provider && account.alias === saved.alias,
-      ));
-  async function save(event: React.FormEvent) {
+  const text = useWords("apiKeyForm", apiKeyFormLabels, labels);
+  const [provider, setProvider] = useState("openai");
+  const [alias, setAlias] = useState("");
+  const [key, setKey] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<{ reason: string; turn: number } | null>(null);
+  const [saved, setSaved] = useState<{ provider: string; alias: string } | null>(null);
+  const there = saved && (accounts?.some((account) => account.provider === saved.provider && account.alias === saved.alias) ?? true);
+  // What was said is of what was sent: a letter more, and it is not.
+  const edit = (write: (value: string) => void) => (value: string) => {
+    write(value);
+    setFailure(null);
+    setSaved(null);
+  };
+  async function save(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
+    const account = { provider, alias: alias.trim() };
     setBusy(true);
-    setError(null);
     setSaved(null);
     try {
-      await onSave({ provider, alias: alias.trim(), key: key.trim() });
+      await onSave({ ...account, key: key.trim() });
       setKey("");
-      setSaved({ provider, alias: alias.trim() });
+      setFailure(null);
+      setSaved(account);
     } catch (error) {
-      setError(accountsReason(error));
-    } finally {
-      setBusy(false);
+      setFailure((last) => ({ reason: accountsReason(error), turn: (last?.turn ?? 0) + 1 }));
     }
+    setBusy(false);
   }
   return (
-    <Card {...props} className={classes("fb-card-layout", className)}>
+    <Card {...props}>
       <CardHeader>
-        <Heading>{text.title}</Heading>
-        <p className="fb-muted">{text.description}</p>
+        <CardTitle as={`h${headingLevel}` as "h2"}>{text.title}</CardTitle>
+        <CardDescription>{text.description}</CardDescription>
       </CardHeader>
-      <CardContent className="fb-content-layout">
+      <CardContent>
         <form className="fb-form" onSubmit={(event) => void save(event)}>
           <ApiKeyFields
-            labels={fieldsLabels}
-            provider={provider}
             alias={alias}
-            secret={key}
-            pending={busy}
-            onProviderChange={(value) => {
+            error={failure && <span key={failure.turn}>{failure.reason}</span>}
+            labels={fieldsLabels}
+            onAliasChange={edit(setAlias)}
+            onProviderChange={edit((value) => {
               setProvider(value);
               setKey("");
-              setSaved(null);
-            }}
-            onAliasChange={(value) => {
-              setAlias(value);
-              setSaved(null);
-            }}
-            onSecretChange={(value) => {
-              setKey(value);
-              setSaved(null);
-            }}
+            })}
+            onSecretChange={edit(setKey)}
+            pending={busy}
+            provider={provider}
+            secret={key}
           />
-          <Button className=" " type="submit" disabled={busy}>
-            {busy ? text.saving : text.save}
-          </Button>
-          {error && (
-            <p className="fb-error" role="alert">
-              {error}
-            </p>
-          )}
-          {showSaved && (
-            <p role="status">{text.saved(saved.provider, saved.alias)}</p>
-          )}
+          <div className="fui-actions">
+            <Button loading={busy} loadingLabel={text.saving} type="submit">
+              {text.save}
+            </Button>
+            <span className="fb-muted" role="status">
+              {there && text.saved(saved.provider, saved.alias)}
+            </span>
+          </div>
         </form>
       </CardContent>
     </Card>

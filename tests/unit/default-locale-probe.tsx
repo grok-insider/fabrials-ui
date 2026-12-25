@@ -217,7 +217,6 @@ function localeCases(ui: UI, ai: AI): Array<[string, ReactElement]> {
     ],
     ["TaskList", createElement(ai.TaskList, { label: "Plan", tasks: [{ id: "a", title: "Search the docs", status: "running" }, { id: "b", title: "Read", status: "done" }] })],
     ["AgentThinking", createElement(ai.AgentThinking, { label: "Searched 12 sources", startedAt: NOW - 12_000, endedAt: NOW, status: "done" })],
-    ["SourceTally", createElement(ai.SourceTally, { sources: ["https://a.example/x", "https://b.example/y"] })],
     ["ToolCall", createElement(ai.ToolCall, { duration: 1_200, input: { q: "x" }, name: "search_docs", output: { n: 2 }, state: "done" })],
     ["MessageTimestamp", createElement(ai.MessageTimestamp, { date: DATE })],
     [
@@ -273,7 +272,7 @@ function helperCalls(ui: UI, ai: AI, spreadsheet: Spreadsheet): Array<[string, (
     ["formatPercent", () => ai.formatPercent(0.36)],
     ["attachmentDetail", () => ai.attachmentDetail({ id: "a", mediaType: "application/pdf", name: "brief.pdf", size: 26_214_400 })],
     ["sourcesLabel", () => ai.sourcesLabel(3)],
-    ["searchDoneLabel", () => ai.searchDoneLabel(2, 1)],
+    ["searchDoneLabel", () => ai.searchDoneLabel(2)],
   ];
 }
 

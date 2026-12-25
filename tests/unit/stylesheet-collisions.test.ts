@@ -113,8 +113,8 @@ test("an ai-ui rule that names a class of @fabrials/ui carries a class of its ow
 test("the chevron of a sources or an activity trigger has its own class, and ai-ui leaves the one of Disclosure alone", () => {
   assert.equal(mentioned(ai).has("fui-disclosure-chevron"), false);
   assert.equal(mentioned(ui).has("fui-activity-chevron"), false);
-  assert.equal(declared(ai, ".fui-activity-chevron").width, "0.875rem");
-  assert.equal(declared(ai, ".fui-activity-chevron").opacity, "0.6");
+  assert.equal(declared(ai, ".fui-activity-chevron")["inline-size"], "0.875rem");
+  assert.equal(declared(ai, ".fui-activity-chevron").color, "var(--muted-foreground)");
   assert.equal(declared(ui, ".fui-disclosure-chevron")["inline-size"], "1rem");
   assert.equal(declared(ui, ".fui-disclosure-chevron")["block-size"], "1rem");
 });

@@ -10,8 +10,6 @@ const active = "(forced-colors: active)";
 
 // Every selector that gives one of the older chat pieces a form in forced colors.
 const FORCED = [
-  ".fui-activity-dot",
-  ".fui-activity-icon[data-live] .fui-activity-dot::after",
   ".fui-attachment",
   ".fui-attachment-ring",
   '.fui-chat-message[data-role="user"] > .fui-chat-message-body',
@@ -21,8 +19,6 @@ const FORCED = [
   '.fui-composer-pill[data-state="on"]::after',
   ".fui-editable-message:has(> .fui-composer-input:focus-visible)",
   ".fui-message-failure > svg",
-  ".fui-search-step-rail::before",
-  ".fui-search-step[data-live] .fui-search-step-badge",
   ".fui-source-card[data-active]::before",
 ];
 const forced = (selector: string) => declared(styles, selector, active);
@@ -127,8 +123,9 @@ test("what follows the reading direction is written from the inline start", () =
     [".fui-markdown :is(ul, ol)", { "padding-inline-start": "1.375rem" }],
     [".fui-markdown blockquote", { "padding-inline": "var(--fui-space-4) 0", "border-inline-start": "2px solid var(--border)" }],
     ['.fui-markdown :is(th, [data-streamdown="table-header-cell"])', { "text-align": "start" }],
-    [".fui-activity-trigger", { "margin-inline-start": "calc(-1 * var(--fui-space-2))", "text-align": "start" }],
-    [".fui-activity-body", { "margin-inline": "var(--fui-space-2) 0", "padding-inline-start": "var(--fui-space-3)", "border-inline-start": "1px solid var(--border)" }],
+    [".fui-activity-row", { "margin-inline-start": "calc(-1 * var(--fui-space-2))", "text-align": "start" }],
+    [".fui-activity-body", { "padding-inline-start": "var(--fui-space-6)" }],
+    [".fui-activity-actions", { "padding-inline-start": "var(--fui-space-6)" }],
     ['.fui-chat-message:not([data-role="user"]) > .fui-message-actions', { "margin-inline-start": "calc(-1 * var(--fui-message-air))" }],
     ['.fui-chat-message[data-role="user"] > .fui-message-actions', { "margin-inline-end": "calc(-1 * var(--fui-message-air))" }],
   ];
@@ -142,12 +139,10 @@ test("code and mathematics stay left to right; marks and arrows that draw a dire
   assert.equal(declared(styles, ':is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"])').direction, "ltr");
   assert.deepEqual(declared(styles, ".fui-markdown :is(.katex, .katex-display)"), { direction: "ltr", "unicode-bidi": "isolate" });
   const turned = (selector: string) => declared(styles, selector);
-  assert.deepEqual(turned('.fui-agent-mark:is([data-variant="scan"], [data-variant="lines"], [data-variant="type"]):dir(rtl)'), { scale: "-1 1" });
-  assert.deepEqual(turned(".fui-search-step-open:dir(rtl) > svg"), { scale: "-1 1" });
-  assert.equal(turned(".fui-generation-page > span:dir(rtl)").background, "repeating-linear-gradient(270deg, currentColor 0 4px, transparent 4px 6px)");
+  assert.deepEqual(turned('.fui-agent-mark[data-variant="wave"]:dir(rtl)'), { scale: "-1 1" });
+  assert.deepEqual(turned(".fui-search-step-open:dir(rtl)"), { scale: "-1 1" });
   // An address reads left to right, its host before its path.
   assert.deepEqual(turned(":is(.fui-source-card .fui-source-meta, .fui-search-result-host, .fui-search-result-path):dir(rtl)"), { direction: "ltr", "text-align": "end" });
-  assert.deepEqual(turned(".fui-search-result-host:dir(rtl)"), { order: "1" });
 });
 
 test("the older chat pieces have a form in forced colors", () => {
@@ -168,8 +163,6 @@ test("the older chat pieces have a form in forced colors", () => {
     const bar = forced(selector);
     assert.deepEqual([bar.content, bar.position, bar.background], ['""', "absolute", "Highlight"], selector);
   }
-  for (const dot of [".fui-activity-dot", ".fui-activity-icon[data-live] .fui-activity-dot::after"]) assert.equal(forced(dot).background, "Highlight", dot);
-  assert.equal(forced(".fui-search-step[data-live] .fui-search-step-badge")["border-color"], "Highlight");
   // The composer's focus is the colour of its edge, and so is the editor's.
   for (const field of ["composer", "editable-message"]) assert.equal(forced(`.fui-${field}:has(> .fui-composer-input:focus-visible)`).outline, "2px solid Highlight", field);
 });

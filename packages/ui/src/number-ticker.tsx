@@ -51,9 +51,15 @@ function leaving(was: string, text: string) {
   return from;
 }
 
-/** `text` with each digit as `draw` returns it. */
-const eachDigit = (text: string, draw: (digit: string, place: number) => ReactNode) =>
-  Array.from({ length: text.length }, (_, index) => (DIGIT.test(text[index]!) ? draw(text[index]!, text.length - index) : text[index]));
+/** `text` with each digit as `draw` returns it. What stands between two digits stays in one piece: a symbol can be two characters. */
+const eachDigit = (text: string, draw: (digit: string, place: number) => ReactNode) => {
+  let left = text.length;
+  return text.split(/([0-9])/).map((part) => {
+    const place = left;
+    left -= part.length;
+    return DIGIT.test(part) ? draw(part, place) : part;
+  });
+};
 
 /**
  * A number that rolls to a new value like an odometer. What is in the page is the number itself, as text, from the first paint

@@ -191,11 +191,9 @@ function Sized({ size }: { size: ControlSize }) {
         <Piece name="ComboboxChips" width="12rem">
           <TagsCombobox label="Tags" size={size} />
         </Piece>
-        {size === "default" ? (
-          <Piece name="DatePicker" width="9.5rem">
-            <DatePicker aria-label="Day" defaultValue={new Date(2026, 2, 9)} />
-          </Piece>
-        ) : null}
+        <Piece name="DatePicker" width={FIELD}>
+          <DatePicker aria-label="Day" defaultValue={new Date(2026, 2, 9)} size={size} />
+        </Piece>
         <Piece name="ButtonGroup">
           <ButtonGroup aria-label="Weight" size={size}>
             <Button variant="outline">Bold</Button>
@@ -293,6 +291,7 @@ function Fields({ readOnly, ...state }: FieldState) {
               <Options none="No place matches." />
             </Combobox>,
           )}
+          {field("Opens", <DatePicker defaultValue={new Date(2026, 2, 9)} />)}
           {field("Tags", <TagsCombobox chosen={["fees", "invoices"]} />)}
           {field("Volume", <Slider defaultValue={40} showValue />)}
           {field(

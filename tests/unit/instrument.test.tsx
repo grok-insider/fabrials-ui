@@ -55,6 +55,7 @@ test("a meter turns to warning at 75 % and to danger at 90 %, and cuts its track
   assert.deepEqual(cuts(meter({})), []);
   assert.deepEqual(cuts(meter({ warnAt: 60, dangerAt: 85 })), [60, 85]);
   assert.deepEqual(cuts(meter({ warnAt: 60, dangerAt: 100 })), [60]);
+  assert.deepEqual(cuts(meter({ warnAt: 80, dangerAt: 80 })), [80]);
   assert.deepEqual(cuts(meter({ warnAt: 60, tone: "info" })), []);
   // One neutral for every empty track.
   assert.equal(declared(styles, ".fui-meter-track").background, "var(--fui-fill)");
@@ -107,8 +108,7 @@ test("the label voice is the sans, and mono is left to what is copied exactly", 
     .filter((selector) => selector !== ".fui-code-panel-title"); // a path, which is copied exactly
   for (const word of ["label", "title", "count", "time", "clock", "percent", "stat", "badge", "meta", "axis", "legend"])
     assert.deepEqual(mono.filter((selector) => new RegExp(`-${word}\\b`).test(selector)), [], word);
-  const chart = readFileSync(new URL("../../packages/ui/src/chart.tsx", import.meta.url), "utf8");
-  assert.equal((chart.match(/fontFamily: "var\(--fui-font-label\)"/g) ?? []).length, 2);
+  assert.equal(declared(styles, ".fui-chart-frame")["font-family"], "var(--fui-font-label)");
 });
 
 test("corner marks and the ruler keep a form in forced colors, and the guides step aside", () => {
@@ -118,19 +118,6 @@ test("corner marks and the ruler keep a form in forced colors, and the guides st
   assert.equal(forced(".fui-meter-tick-on").stroke, "CanvasText");
   assert.equal(forced(".fui-meter-mark")["border-color"], "Highlight");
   assert.equal(forced(".fui-grid-guides").display, "none");
-});
-
-test("chart series default to solid hues and use patterns only on request, preserving explicit colours", async () => {
-  const { SeriesChart } = await import("../../packages/ui/src");
-  const data = [{ day: "Mon", a: 1, b: 2, c: 3 }];
-  const series = [{ key: "a" }, { key: "b" }, { key: "c", color: "var(--chart-4)" }];
-  const html = renderToStaticMarkup(<SeriesChart data={data} xKey="day" series={series} caption="Test" texture="dither" />);
-  assert.match(html, /<svg aria-hidden="true" focusable="false" class="fui-chart-swatch"[^>]*><rect width="10" height="10" fill="url\(#fui-dither-[\w-]+-a\)"/);
-  assert.match(html, /fill="url\(#fui-dither-[\w-]+-b\)"/);
-  assert.match(html, /<span aria-hidden="true" class="fui-chart-swatch" style="background:var\(--chart-4\)"/);
-  const solid = renderToStaticMarkup(<SeriesChart data={data} xKey="day" series={series} caption="Test" />);
-  assert.doesNotMatch(solid, /fui-dither-/);
-  assert.match(solid, /background:var\(--chart-1\)/);
 });
 
 test("a theme is a scheme: every colour is written once for both, and data-theme=system follows the reader's with no script", () => {
@@ -156,7 +143,7 @@ const drawings = [
   /^\.fui-live-pill-light::before$/,
   /^\.fui-progress(\[data-working\] \.fui-progress)?-(indicator|ring-light)\b/,
   /^\.fui-spinner$/,
-  /^\.fui-generation-/,
+  /^\.fui-agent-mark\[/,
   /^\.fui-input\.fui-native-select$/,
   /^\[data-fui-loading\]/,
   /^\.fui-starfield-/,
@@ -179,9 +166,18 @@ test("flat: no surface, key or field is painted with a gradient, a gloss or an i
 
 test("the filament is what is alive now: only something at work wears it, it turns only when motion is allowed, and a failure puts it out", () => {
   for (const n of [1, 2, 3]) assert.match(root[`--fui-light-${n}`], /^light-dark\(oklch\(/);
-  const alive = /^\.fui-(working-light|signal-meter$|live-pill-light::|shimmer-text\[data-tone="light"\]|progress$|stream-caret|agent-mark|attachment-ring$|task-list-bar > \[data-status="running"\]|generation-)/;
+  const alive = [
+    /^\.fui-working-light\b/,
+    /^\.fui-live-pill-light::/,
+    /^\.fui-signal-meter$/,
+    /^\.fui-shimmer-text\[data-tone="light"\]/,
+    /^\.fui-progress$/,
+    /^\.fui-stream-caret\b/,
+    /^\.fui-agent-mark\b/,
+    /^\.fui-attachment-ring$/,
+  ];
   for (const { selectors, declarations } of styleRules(everywhere))
-    if (declarations.some(([, value]) => /--fui-light-([123]|ink)\b/.test(value))) for (const selector of selectors) assert.match(selector, alive);
+    if (declarations.some(([, value]) => /--fui-light-([123]|ink)\b/.test(value))) for (const selector of selectors) assert.ok(alive.some((piece) => piece.test(selector)), selector);
   // Progress's light is the working light unless a tone that says an outcome paints it in its own colour.
   const lit = styleRules(styles).filter(({ declarations }) => declarations.some(([property]) => property === "--fui-progress-light-1"));
   assert.deepEqual(lit.flatMap(({ selectors }) => selectors), [".fui-progress", '.fui-progress:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"])']);

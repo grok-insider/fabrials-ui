@@ -1,44 +1,48 @@
 "use client";
 
-// Ways of using the accounts and usage family: what a provider reports, the credits that reset a limit, how old a reading
-// is, the balance, and the consumption of the reader's own clients. Made-up providers, fixed dates, and text in Spanish to
-// show that every word and every number takes the page's language.
-import { useState, type ReactNode } from "react";
+// Ways of using the accounts and usage family. Made-up accounts, and a fixed clock and zone, so that the server, the browser
+// and a picture write the same.
+import type { ReactNode } from "react";
 import {
   BalanceCard,
   ConsumptionView,
-  ObservationStatus,
   ProviderCard,
   ResetInventory,
+  SynchronizedConsumption,
   type ConsumptionReport,
+  type ConsumptionSnapshot,
   type CreditBalance,
   type Observation,
   type ProviderOutput,
+  type ResetCredits,
 } from "@fabrials/ai-ui";
+import { Card, CardContent, CardHeader, CardTitle, LabelsProvider, type FabrialsLabels } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 
-const note = { margin: 0, color: "var(--muted-foreground)" } as const;
-
-// Nothing below leaves the page, and every moment is fixed so a screenshot, a test and a server render agree.
-export const NOW = Date.parse("2026-03-12T09:00:00Z");
 const HOUR = 3_600_000;
+const NOW = Date.parse("2026-03-12T09:00:00Z");
+const FIXED = { now: NOW, timeZone: "UTC" } as const;
 
-const GROK: ProviderOutput = {
-  providerId: "grok",
-  displayName: "Grok",
-  plan: "Studio plan",
-  lines: [
-    { type: "progress", kind: "quota", label: "Weekly limit", used: 42, limit: 100, format: { kind: "percent" } },
-    { type: "progress", kind: "cost", label: "Monthly spend", used: 18.5, limit: 120, format: { kind: "dollars" } },
-    { type: "text", kind: "plan", label: "Plan", value: "Studio plan", subtitle: "renewed monthly" },
-  ],
-};
+const provider = (providerId: string, displayName: string, plan: string, lines: ProviderOutput["lines"]): ProviderOutput => ({ providerId, displayName, plan, lines });
 
-const QUIET: ProviderOutput = { providerId: "nous", displayName: "Nous", lines: [] };
+const GROK = provider("grok", "Grok", "SuperGrok", [
+  { type: "progress", kind: "quota", label: "Weekly limit", used: 42, limit: 100, format: { kind: "percent" }, resetsAt: "2026-03-14T09:00:00Z" },
+]);
+const CURSOR = provider("cursor", "Cursor", "Pro", [
+  { type: "progress", kind: "quota", label: "Fast requests", used: 390, limit: 500, format: { kind: "count", suffix: "requests" }, resetsAt: "2026-03-28T00:00:00Z" },
+]);
+const COPILOT = provider("copilot", "Copilot", "Business", [
+  { type: "progress", kind: "quota", label: "Premium requests", used: 460, limit: 500, format: { kind: "count", suffix: "requests" }, resetsAt: "2026-04-01T00:00:00Z" },
+]);
+const KIMI = provider("kimi", "Kimi", "Allegretto", [
+  { type: "progress", kind: "quota", label: "Tokens", used: 48_200, limit: 0, format: { kind: "count", suffix: "tokens" }, resetsAt: "2026-03-13T05:00:00Z" },
+]);
+const CODEX = provider("codex", "Codex", "Team", [
+  { type: "text", kind: "error", label: "Quota", value: "The provider did not answer. Check its status page." },
+  { type: "progress", kind: "cost", label: "Monthly spend", used: 18.5, limit: 120, format: { kind: "dollars" } },
+]);
 
-type Credits = { available: number; detailsComplete: boolean; credits: { validFromMs: number | null; expiresAtMs: number | null }[] };
-
-const CREDITS: Observation<Credits> = {
+const CREDITS: Observation<ResetCredits> = {
   availability: "available",
   freshness: "fresh",
   observedAtMs: NOW - 2 * 60_000,
@@ -49,12 +53,11 @@ const CREDITS: Observation<Credits> = {
     detailsComplete: true,
     credits: [
       { validFromMs: null, expiresAtMs: NOW + 3 * HOUR },
-      { validFromMs: NOW - HOUR, expiresAtMs: NOW + 30 * HOUR },
+      { validFromMs: null, expiresAtMs: NOW + 30 * HOUR },
     ],
   },
 };
-
-const CREDITS_STALE: Observation<Credits> = { ...CREDITS, freshness: "stale", observedAtMs: NOW - 3 * HOUR };
+const OLD_CREDITS: Observation<ResetCredits> = { ...CREDITS, freshness: "stale", observedAtMs: NOW - 3 * HOUR };
 
 const BALANCE: Observation<CreditBalance> = {
   availability: "available",
@@ -62,41 +65,217 @@ const BALANCE: Observation<CreditBalance> = {
   observedAtMs: NOW - 5 * 60_000,
   source: "gateway",
   error: null,
-  value: {
-    remainingUsd: 12.34,
-    subscriptionRemainingUsd: 7.5,
-    subscriptionLimitUsd: 20,
-    purchasedRemainingUsd: 4.84,
-    paidAccess: true,
+  value: { remainingUsd: 12.34, subscriptionRemainingUsd: 7.5, subscriptionLimitUsd: 20, purchasedRemainingUsd: 4.84, paidAccess: true },
+};
+
+function Cards({ children }: { children: ReactNode }) {
+  return (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 18rem), 1fr))",
+        gap: "var(--fui-space-4)",
+        alignItems: "start",
+        inlineSize: "100%",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+const es: FabrialsLabels["accounts"] = {
+  providerCard: {
+    resets: (day, time) => (day ? `Se reinicia el ${day}, ${time}` : `Se reinicia hoy, ${time}`),
+    usedOf: (used, limit) => `${used} de ${limit}`,
   },
+  resetInventory: {
+    title: "Créditos de reinicio",
+    count: (available, lastReported) => `${available} ${lastReported ? "en la última lectura" : "disponibles"}`,
+    next: "Caduca antes",
+    expiring: (count) => (count === 1 ? "1 crédito caduca en menos de 24 horas." : `${count} créditos caducan en menos de 24 horas.`),
+    details: "Fechas de caducidad",
+    credit: (index) => `Reinicio ${index}`,
+  },
+  observationStatus: { updated: (time) => `Actualizado: ${time}` },
+};
+
+export const providerCardExamples: ExampleSet = {
+  examples: [
+    {
+      id: "limits",
+      title: "How much is left, and until when",
+      description:
+        "Each limit is a bar that changes its tone at 75 and at 90 %, with what is used, of how much and when it comes back in words. The day goes by its name in the week ahead, and by its date beyond it.",
+      code: `import { ProviderCard } from "@fabrials/ai-ui";
+
+<ProviderCard
+  provider={{
+    providerId: "copilot",
+    displayName: "Copilot",
+    plan: "Business",
+    lines: [
+      {
+        type: "progress",
+        kind: "quota",
+        label: "Premium requests",
+        used: 460,
+        limit: 500,
+        format: { kind: "count", suffix: "requests" },
+        resetsAt: "2026-04-01T00:00:00Z",
+      },
+    ],
+  }}
+/>;`,
+      render: () => (
+        <Cards>
+          <ProviderCard {...FIXED} provider={GROK} />
+          <ProviderCard {...FIXED} provider={CURSOR} />
+          <ProviderCard {...FIXED} provider={COPILOT} />
+        </Cards>
+      ),
+      align: "start",
+    },
+    {
+      id: "unknown",
+      title: "What is not known, and what went wrong",
+      description:
+        "A limit that the provider does not say has no bar: a full one, or an empty one, would be a claim. A line of kind `error` comes first, in plain words, and what is still known stays under it.",
+      code: `import { ProviderCard } from "@fabrials/ai-ui";
+
+// { type: "progress", label: "Tokens", used: 48_200, limit: 0, … }
+<ProviderCard provider={kimi} />;
+
+// { type: "text", kind: "error", label: "Quota", value: "The provider did not answer. …" }
+<ProviderCard provider={codex} />;`,
+      render: () => (
+        <Cards>
+          <ProviderCard {...FIXED} provider={KIMI} />
+          <ProviderCard {...FIXED} provider={CODEX} />
+        </Cards>
+      ),
+      align: "start",
+    },
+    {
+      id: "credits",
+      title: "With the credits that reset a limit",
+      description:
+        "`resetInventory` in the provider adds how many credits there are, which one expires first and a warning on its last day. The dates of all of them open under it.",
+      code: `import { ProviderCard } from "@fabrials/ai-ui";
+
+<ProviderCard provider={{ ...provider, resetInventory: credits }} />;`,
+      render: () => (
+        <Cards>
+          <ProviderCard {...FIXED} provider={{ ...GROK, resetInventory: CREDITS }} />
+        </Cards>
+      ),
+      align: "start",
+    },
+    {
+      id: "parts",
+      title: "Its parts, in a card of yours",
+      description:
+        "`ResetInventory` and `BalanceCard` have no plate, so they go inside one that is yours. A reading that nobody has confirmed since says so, beside the time it was taken.",
+      code: `import { BalanceCard, ResetInventory } from "@fabrials/ai-ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@fabrials/ui";
+
+<Card>
+  <CardHeader>
+    <CardTitle>Balance</CardTitle>
+  </CardHeader>
+  <CardContent>
+    <BalanceCard observation={balance} />
+  </CardContent>
+</Card>;`,
+      render: () => (
+        <Cards>
+          <Card>
+            <CardHeader>
+              <CardTitle>Balance</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <BalanceCard {...FIXED} observation={BALANCE} />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Resets</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResetInventory {...FIXED} observation={OLD_CREDITS} />
+            </CardContent>
+          </Card>
+        </Cards>
+      ),
+      align: "start",
+    },
+    {
+      id: "spanish",
+      title: "In the language of the product",
+      description:
+        "A `LabelsProvider` at the root says the words of the whole family once, by piece, and `locale` writes its numbers and dates. What the provider sends is shown as it came.",
+      code: `import { ProviderCard } from "@fabrials/ai-ui";
+import { LabelsProvider, type FabrialsLabels } from "@fabrials/ui";
+
+const accounts: FabrialsLabels["accounts"] = {
+  providerCard: {
+    resets: (day, time) => (day ? \`Se reinicia el \${day}, \${time}\` : \`Se reinicia hoy, \${time}\`),
+    usedOf: (used, limit) => \`\${used} de \${limit}\`,
+  },
+  resetInventory: {
+    title: "Créditos de reinicio",
+    count: (available, lastReported) => \`\${available} \${lastReported ? "en la última lectura" : "disponibles"}\`,
+    next: "Caduca antes",
+    expiring: (count) => (count === 1 ? "1 crédito caduca en menos de 24 horas." : \`\${count} créditos caducan en menos de 24 horas.\`),
+    details: "Fechas de caducidad",
+    credit: (index) => \`Reinicio \${index}\`,
+  },
+  observationStatus: { updated: (time) => \`Actualizado: \${time}\` },
+};
+
+<LabelsProvider labels={{ accounts }} locale="es">
+  <ProviderCard provider={provider} />
+</LabelsProvider>;`,
+      render: () => (
+        <div lang="es" style={{ inlineSize: "100%" }}>
+          <LabelsProvider labels={{ accounts: es }} locale="es">
+            <Cards>
+              <ProviderCard {...FIXED} provider={{ ...GROK, resetInventory: CREDITS }} />
+              <ProviderCard {...FIXED} provider={COPILOT} />
+            </Cards>
+          </LabelsProvider>
+        </div>
+      ),
+      align: "start",
+    },
+  ],
 };
 
 const REPORT: ConsumptionReport = {
   revision: 12,
   sources: [
-    { source: "studio-ada-01", client: "studio-ada-01", state: "ready", last_success_ms: NOW - 4 * 60_000, revision: 12, records: 3, detail: null },
-    { source: "studio-ada-02", client: "studio-ada-02", state: "partial", last_success_ms: NOW - 26 * HOUR, revision: 4, records: 1, detail: "One day could not be read." },
+    { source: "grok-cli", client: "Grok CLI", state: "ready", last_success_ms: NOW, revision: 12, records: 47, detail: null },
+    { source: "codex-cli", client: "Codex CLI", state: "partial", last_success_ms: NOW, revision: 4, records: 12, detail: "One day could not be read." },
   ],
-  total: { key: "total", tokens: 322_560, unknown_token_records: 1, known_usd: 2.56, partial: true, records: 61 },
+  total: { key: "total", tokens: 322_560, unknown_token_records: 1, known_usd: 2.56, partial: true, records: 59 },
   daily: [
     { key: "2026-03-10", tokens: 184_320, unknown_token_records: 0, known_usd: 1.42, partial: false, records: 41 },
-    { key: "2026-03-11", tokens: 138_240, unknown_token_records: 1, known_usd: 1.14, partial: true, records: 20 },
+    { key: "2026-03-11", tokens: 138_240, unknown_token_records: 1, known_usd: 1.14, partial: true, records: 18 },
   ],
-  period_totals: [{ key: "studio-ada-01", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 }],
+  period_totals: [],
   clients: [
-    { key: "studio-ada-01", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 },
-    { key: "studio-ada-02", tokens: 42_100, unknown_token_records: 1, known_usd: 0.36, partial: true, records: 12 },
+    { key: "Grok CLI", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 },
+    { key: "Codex CLI", tokens: 42_100, unknown_token_records: 1, known_usd: 0.36, partial: true, records: 12 },
   ],
   models: [
-    { key: "grok-4.7-fast", tokens: 240_000, unknown_token_records: 0, known_usd: 1.9, partial: false, records: 41 },
-    { key: "gpt-6-sol", tokens: 82_560, unknown_token_records: 1, known_usd: 0.66, partial: true, records: 20 },
+    { key: "grok-4.7-fast", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 },
+    { key: "gpt-6-sol", tokens: 42_100, unknown_token_records: 1, known_usd: 0.36, partial: true, records: 12 },
   ],
-  sessions: [{ key: "session-ada", tokens: 12_480, unknown_token_records: 0, known_usd: 0.11, partial: false, records: 3 }],
-  projects: [{ key: "ledger", tokens: 96_140, unknown_token_records: 0, known_usd: 0.78, partial: false, records: 18 }],
-};
-
-const GROUP_HEADINGS = {
-  groupHeadings: { daily: "Day", period_totals: "Session total", clients: "Client", models: "Model", sessions: "Session", projects: "Project" },
+  sessions: [
+    { key: "Rate limits", tokens: 226_420, unknown_token_records: 0, known_usd: 1.78, partial: false, records: 38 },
+    { key: "Invoice export", tokens: 96_140, unknown_token_records: 1, known_usd: 0.78, partial: true, records: 21 },
+  ],
+  projects: [{ key: "ledger", tokens: 322_560, unknown_token_records: 1, known_usd: 2.56, partial: true, records: 59 }],
 };
 
 const NOTHING: ConsumptionReport = {
@@ -111,174 +290,77 @@ const NOTHING: ConsumptionReport = {
   projects: [],
 };
 
-// The words of one screen in Spanish, spread over the English defaults: a product translates the object, not every string.
-const esReset = {
-  title: "Créditos de reinicio",
-  count: (available: number, lastReported: boolean) => `${available} ${lastReported ? "de la última lectura" : "disponibles"}`,
-  unavailable: "No disponible",
-  expiries: "Próximos reinicios notificados",
-  expiring: (count: number) => `${count} crédito de reinicio caduca en 24 horas.`,
-  expired: "Un reinicio notificado ya pasó. Actualiza el inventario para ver los créditos que quedan.",
-  stale: "Actualiza el inventario para ver la disponibilidad actual.",
-  details: "Ver fechas de caducidad",
-  credit: (index: number) => `Reinicio ${index}`,
-  expiryUnavailable: "Caducidad no disponible",
-  incomplete: "Algunas fechas de caducidad no están disponibles.",
-  expiry: { unavailable: "Caducidad no disponible", pending: "…", expired: "Caducado · actualiza el inventario" },
-  status: { stale: "Última lectura conocida · ", updated: (time: string) => `Actualizado ${time}` },
-};
+const SNAPSHOTS: ConsumptionSnapshot[] = [
+  {
+    device: "workstation-ada",
+    source: "grok-cli",
+    revision: 12,
+    observed_at_ms: NOW,
+    partial: false,
+    days: [
+      { date: "2026-03-10", tokens: 184_320, estimated_usd: 1.42 },
+      { date: "2026-03-11", tokens: 96_140, estimated_usd: 0.78 },
+    ],
+    period_totals: null,
+    models: [{ model: "grok-4.7-fast", requests: 47, tokens: 280_460, estimated_usd: 2.2 }],
+  },
+  {
+    device: "laptop-ada",
+    source: "codex-cli",
+    revision: 4,
+    observed_at_ms: NOW,
+    partial: true,
+    days: [{ date: "2026-03-11", tokens: 42_100, estimated_usd: 0.36 }],
+    period_totals: null,
+    models: [{ model: "gpt-6-sol", requests: 12, tokens: 42_100, estimated_usd: 0.36 }],
+  },
+];
 
-const esProvider = {
-  connectedProvider: "Proveedor conectado",
-  noQuota: "Este proveedor no informa de cuota.",
-  resets: "Se reinicia",
-  percent: (value: number) => `${Math.round(value)} %`,
-  count: (value: string, suffix: string) => (suffix ? `${value} ${suffix}` : value),
-  reset: esReset,
-};
-
-function Plate({ children }: { children: ReactNode }) {
-  return <div style={{ display: "grid", gap: "var(--fui-space-3)", inlineSize: "100%" }}>{children}</div>;
-}
-
-export const providerCardExamples: ExampleSet = {
-  examples: [
-    {
-      id: "a-provider",
-      title: "What a provider reports",
-      description:
-        "A quota, a spend and a plan line, each in the shape the provider gave it. A provider that reports nothing says so instead of showing an empty bar.",
-      code: `import { ProviderCard } from "@fabrials/ai-ui";
-
-<ProviderCard locale="en" provider={provider} />;`,
-      render: () => (
-        <Plate>
-          <ProviderCard locale="en" provider={GROK} timeZone="UTC" />
-          <ProviderCard locale="en" provider={QUIET} timeZone="UTC" />
-        </Plate>
-      ),
-      align: "start",
-    },
-    {
-      id: "credits",
-      title: "With the credits that reset a limit",
-      description:
-        "The inventory counts what is left, lists the expiries it was told about and says when one expires within a day. now fixes the moment it counts from.",
-      code: `import { ProviderCard } from "@fabrials/ai-ui";
-
-<ProviderCard
-  locale="en"
-  provider={{ ...provider, resetInventory: credits }}
-/>;`,
-      render: () => (
-        <Plate>
-          <ProviderCard locale="en" provider={{ ...GROK, resetInventory: CREDITS }} timeZone="UTC" />
-        </Plate>
-      ),
-      align: "start",
-    },
-    {
-      id: "stale",
-      title: "A reading that has gone stale",
-      description:
-        "A stale reading is said to be stale, with the balance beside it and the hour the provider last answered, rather than passed off as fresh.",
-      code: `import { BalanceCard, ObservationStatus, ResetInventory } from "@fabrials/ai-ui";
-
-<ResetInventory locale="en" now={now} observation={staleCredits} />;
-<BalanceCard locale="en" observation={balance} />;
-<ObservationStatus locale="en" observation={balance} />;`,
-      render: () => (
-        <Plate>
-          <ResetInventory locale="en" now={NOW} observation={CREDITS_STALE} timeZone="UTC" />
-          <BalanceCard locale="en" observation={BALANCE} timeZone="UTC" />
-          <ObservationStatus locale="en" observation={BALANCE} timeZone="UTC" />
-        </Plate>
-      ),
-      align: "start",
-    },
-    {
-      id: "spanish",
-      title: "In Spanish, through labels and locale",
-      description:
-        "labels carries every visible word and locale every number: the percentage, the money and the dates all follow, and a language can put the parts of a sentence in its own order.",
-      code: `<ProviderCard
-  labels={{
-    connectedProvider: "Proveedor conectado",
-    percent: (value) => \`\${Math.round(value)} %\`,
-    // …
-  }}
-  locale="es"
-  provider={provider}
-/>;`,
-      render: () => (
-        <div lang="es" style={{ display: "grid", gap: "var(--fui-space-3)", inlineSize: "100%" }}>
-          <Plate>
-            <ProviderCard labels={esProvider} locale="es" provider={{ ...GROK, resetInventory: CREDITS }} timeZone="UTC" />
-          </Plate>
-          <p style={note}>Los mismos datos, en español: «Créditos de reinicio», «42 %» y las fechas de la tabla.</p>
-        </div>
-      ),
-      align: "start",
-    },
-  ],
-};
-
-function Groupings() {
-  const [synchronized, setSynchronized] = useState(false);
-  return (
-    <div style={{ display: "grid", gap: "var(--fui-space-2)", inlineSize: "100%" }}>
-      <ConsumptionView labels={GROUP_HEADINGS} locale="en" report={REPORT} synchronized={synchronized} />
-      <p style={note}>
-        <button onClick={() => setSynchronized((value) => !value)} style={{ all: "unset", cursor: "pointer", textDecoration: "underline" }} type="button">
-          {synchronized ? "Read by many installations" : "Read by one installation"}
-        </button>{" "}
-        — the grouping list loses the sessions and the projects a single source cannot answer.
-      </p>
-    </div>
-  );
-}
+const loadSnapshots = async () => ({ snapshots: SNAPSHOTS });
 
 export const consumptionViewExamples: ExampleSet = {
   examples: [
     {
-      id: "day",
-      title: "Grouped by day",
+      id: "report",
+      title: "What the clients used",
       description:
-        "The default grouping: what was spent each day, with the session totals counted apart and said so, because a source that reports a session cannot be split into days.",
+        "Three figures and one table, grouped by day, session, client, model or project: the first column is named for the group. A cost that lacks data says so before its figure, and the state of each source opens under the table.",
       code: `import { ConsumptionView } from "@fabrials/ai-ui";
 
-<ConsumptionView locale="en" report={report} />;`,
+<ConsumptionView report={report} />;`,
       render: () => (
-        <Plate>
-          <ConsumptionView labels={GROUP_HEADINGS} locale="en" report={REPORT} />
-        </Plate>
+        <div style={{ inlineSize: "100%" }}>
+          <ConsumptionView report={REPORT} />
+        </div>
       ),
       align: "start",
     },
     {
-      id: "client",
-      title: "Grouped by client, model or session",
+      id: "installations",
+      title: "One installation at a time",
       description:
-        "The same report by another key: the grouping is chosen in the select at the corner of the breakdown, and the column heading changes with it.",
-      code: `// The same report; the reader picks the grouping in the breakdown's own select.
-<ConsumptionView
-  labels={{ breakdown: "Where it went", groupBy: "Group by" }}
-  locale="en"
-  report={report}
-/>;`,
-      render: () => <Groupings />,
+        "`SynchronizedConsumption` reads what the installations of a person have shared, and again every minute while the page is visible. Nothing moves until there is a new answer, and only the key that a person presses says that it is busy.",
+      code: `import { SynchronizedConsumption } from "@fabrials/ai-ui";
+
+// Keep it out of the render, or in a useCallback: a new function reads everything again.
+const load = () => fetch("/api/consumption").then((answer) => answer.json());
+
+<SynchronizedConsumption headingLevel={2} load={load} />;`,
+      render: () => <SynchronizedConsumption headingLevel={3} load={loadSnapshots} style={{ inlineSize: "100%" }} />,
       align: "start",
     },
     {
       id: "empty",
       title: "Nothing recorded yet",
       description:
-        "A report with no rows says there is no recorded usage in the period instead of drawing an empty table, and the totals stay at zero.",
-      code: `<ConsumptionView locale="en" report={{ ...report, daily: [], total: zero }} />;`,
+        "A period without records says so in the place of the table, and the figures stay at zero. There is no line for the state of the sources when there are none.",
+      code: `import { ConsumptionView } from "@fabrials/ai-ui";
+
+<ConsumptionView report={emptyReport} />;`,
       render: () => (
-        <Plate>
-          <ConsumptionView labels={GROUP_HEADINGS} locale="en" report={NOTHING} />
-        </Plate>
+        <div style={{ inlineSize: "100%" }}>
+          <ConsumptionView report={NOTHING} />
+        </div>
       ),
       align: "start",
     },

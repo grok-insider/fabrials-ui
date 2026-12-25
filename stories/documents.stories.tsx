@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Dropzone, Spreadsheet, type Workbook } from "@fabrials/ui";
 import { readSpreadsheet, SpreadsheetError } from "@fabrials/ui/spreadsheet";
-import { Block, Page } from "./story-frame";
+import { Block, Frame, Page } from "./story-frame";
 
 const meta = {
   title: "Tests/Documents",
@@ -47,6 +47,36 @@ const BOOK: Workbook = {
   ],
 };
 
+// A title over every column and past the frozen one, a name that lasts six rows, a column the file hides, and a cut.
+const PLAN: Workbook = {
+  sheets: [
+    {
+      name: "Rounds",
+      frozen: { rows: 2, columns: 1 },
+      columnWidths: [96, 84, 0, 84, 84, 84, 84],
+      rows: [
+        ["Rounds of the week, by house and by day"],
+        ["House", "Mon", "Hidden", "Tue", "Wed", "Thu", "Fri"],
+        ...Array.from({ length: 12 }, (_, index) => [index % 6 ? null : ["Harbour", "Orchard"][index / 6]!, 4 + (index % 5), null, 7 - (index % 3), 5, index === 4 ? { value: null, error: "#N/A" } : 6, 3 + (index % 2)]),
+      ],
+      merges: [{ top: 0, left: 0, bottom: 0, right: 6 }, ...[2, 8].map((top) => ({ top, left: 0, bottom: top + 5, right: 0 }))],
+      truncated: true,
+    },
+  ],
+};
+
+const ARABIC: Workbook = {
+  sheets: [
+    {
+      name: "الاستخدام",
+      frozen: { rows: 1, columns: 1 },
+      columnWidths: [120, 84, 84, 84, 84, 84],
+      rows: [["الحساب", "الطلبات", "التكلفة", "الحصة", "نشط", "ملاحظات"], ...Array.from({ length: 12 }, (_, index) => [`المختبر ${index + 1}`, 900 + index * 731, { value: 27 + index * 22, text: `€${27 + index * 22}.00` }, { value: 0.1, text: "10%" }, index % 2 === 0, "—"])],
+    },
+    { name: "ملاحظات", rows: [["بيانات تجريبية."]] },
+  ],
+};
+
 function SheetsPage() {
   const [opened, setOpened] = useState<{ book: Workbook; name: string } | null>(null);
   const [problem, setProblem] = useState<string | undefined>();
@@ -57,6 +87,14 @@ function SheetsPage() {
     >
       <Block title="A workbook" description="Click a cell or use the arrows; Ctrl+Home and Ctrl+End go to the corners, Ctrl+C copies the cell.">
         <Spreadsheet workbook={BOOK} aria-label="Usage export" height={360} locale="en-GB" />
+      </Block>
+      <Block title="What a file brings" description="Merged cells that cross the frozen edge, a hidden column, an error, and a sheet that was cut. The second one reads from right to left.">
+        <div style={{ display: "grid", alignItems: "start", gap: "var(--fui-space-4)", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))" }}>
+          <Spreadsheet workbook={PLAN} aria-label="Plan" height={240} locale="en-GB" />
+          <Frame dir="rtl">
+            <Spreadsheet workbook={ARABIC} aria-label="تصدير" height={240} locale="ar-EG" labels={{ sheets: "الأوراق" }} />
+          </Frame>
+        </div>
       </Block>
       <Block title="Open a file" description="CSV, TSV and .xlsx are read in the browser with no dependency. An old .xls is refused with the reason.">
         <Dropzone
@@ -83,3 +121,26 @@ function SheetsPage() {
 }
 
 export const Sheets: Story = { render: () => <SheetsPage /> };
+
+/** As long as an export gets. Chrome holds no spread over so many rows. */
+const longBook = (): Workbook => ({
+  sheets: [
+    {
+      name: "Log",
+      frozen: { rows: 1 },
+      columnWidths: [96, 220, 84],
+      rows: [["Entry", "Event", "Size"], ...Array.from({ length: 130_000 }, (_, index) => [index + 1, `Synced ${ACCOUNTS[index % ACCOUNTS.length]}`, (index * 7919) % 4096])],
+    },
+  ],
+});
+
+function LongPage() {
+  const [book] = useState(longBook);
+  return (
+    <Page title="A long sheet" description="130,000 rows, of which the screen draws some twenty.">
+      <Spreadsheet workbook={book} aria-label="Event log" height={360} locale="en-GB" />
+    </Page>
+  );
+}
+
+export const Long: Story = { render: () => <LongPage /> };

@@ -13,6 +13,7 @@ import {
   MessageTimestamp,
   ReasoningDisclosure,
   SearchStepsDisclosure,
+  ToolCall,
   VoiceInputButton,
   attachmentCategory,
   attachmentDetail,
@@ -30,9 +31,9 @@ import { aiStyles, declared, styleRules } from "./read-styles";
 
 test("search labels and phases follow the turn", () => {
   assert.equal(searchDoneLabel(0), "Searched the web");
-  assert.equal(searchDoneLabel(5, 3), "Searched the web · 3 searches · 5 sources");
-  assert.equal(searchDoneLabel(1, 1), "Searched the web · 1 search · 1 source");
-  assert.equal(searchLabel("searching", 2, 2), "Searching the web…");
+  assert.equal(searchDoneLabel(5), "Searched the web, 5 sources");
+  assert.equal(searchDoneLabel(1), "Searched the web, 1 source");
+  assert.equal(searchLabel("searching", 2), "Searching the web…");
   assert.equal(searchLabel("reading", 3), "Reading results…");
   assert.equal(searchPhase({ pending: true, streaming: true, isLast: true }), "searching");
   assert.equal(searchPhase({ pending: false, streaming: true, isLast: true }), "reading");
@@ -50,19 +51,31 @@ test("search labels and phases follow the turn", () => {
 
 test("reasoning labels", () => {
   assert.equal(reasoningLabel(true, undefined), "Thinking…");
-  assert.equal(reasoningLabel(false, 0), "Thinking…");
   assert.equal(reasoningLabel(false, undefined), "Thought for a few seconds");
+  assert.equal(reasoningLabel(false, 0), "Thought for a few seconds");
   assert.equal(reasoningLabel(false, 4), "Thought for 4s");
+  assert.equal(reasoningLabel(false, 64), "Thought for 1m 04s");
   assert.equal(reasoningLabel(false, 4, { thoughtFor: (s) => `Pensó ${s} s` }), "Pensó 4 s");
 });
 
-test("activity without a body is a plain status row with a live dot and shimmer", () => {
-  const html = renderToStaticMarkup(<ActivityDisclosure icon={<svg />} label="Working it out…" live />);
-  assert.match(html, /role="status"/);
-  assert.match(html, /aria-live="polite"/);
-  assert.match(html, /fui-activity-icon" data-live="true"/);
-  assert.match(html, /<span class="fui-activity-label fui-shimmer-text" data-tone="light">Working it out…<\/span>/);
-  assert.doesNotMatch(html, /<button/);
+test("activity without a body is a line, with the mark in the place of its icon while it is live", () => {
+  const row = (live: boolean) => renderToStaticMarkup(<ActivityDisclosure icon={<svg />} label="Working it out…" live={live} />);
+  assert.match(row(true), /data-status="running"[\s\S]*<div class="fui-activity-row"><span class="fui-activity-icon"><span aria-hidden="true" class="fui-agent-mark"/);
+  assert.match(row(true), /<span class="fui-activity-label">Working it out…<\/span>/);
+  assert.match(row(false), /data-status="done"[\s\S]*<span class="fui-activity-icon"><svg><\/svg><\/span>/);
+  for (const html of [row(true), row(false)]) assert.doesNotMatch(html, /<button|fui-shimmer-text/);
+});
+
+test("no row that can hold a body is a live region: a screen reader is told its label, never what grows in it", () => {
+  const rows = [
+    <ReasoningDisclosure key="a" streaming>
+      <p>One thought</p>
+    </ReasoningDisclosure>,
+    <SearchStepsDisclosure defaultOpen key="b" phase="searching" steps={[{ type: "search", query: "fabrials design" }]} />,
+    <ToolCall input="bun test" key="c" name="run" state="approval" />,
+    <ActivityDisclosure key="d" icon={<svg />} label="Running the tests" live />,
+  ];
+  for (const row of rows) assert.doesNotMatch(renderToStaticMarkup(row), /aria-live|role="(status|alert|log)"/);
 });
 
 test("activity with a body is a disclosure; finished label is plain text", () => {
@@ -76,9 +89,8 @@ test("activity with a body is a disclosure; finished label is plain text", () =>
       ]}
     />,
   );
-  assert.match(html, /<button[^>]+aria-label="Searched the web · 1 search · 2 sources. Show search queries"/);
+  assert.match(html, /<button[^>]+aria-label="Searched the web, 2 sources. Show search queries"/);
   assert.match(html, /aria-expanded="false"/);
-  assert.doesNotMatch(html, /fui-shimmer-text/);
   const open = renderToStaticMarkup(
     <SearchStepsDisclosure
       defaultOpen
@@ -86,10 +98,12 @@ test("activity with a body is a disclosure; finished label is plain text", () =>
       steps={[{ type: "open_page", url: "https://example.com/page" }]}
     />,
   );
-  assert.match(open, /Searching the web…/);
-  assert.match(open, /<a class="fui-search-step-head" href="https:\/\/example.com\/page"/);
-  assert.match(open, /Read page/);
-  const timeline = renderToStaticMarkup(
+  assert.match(open, /aria-label="Searching the web… Hide search queries"/);
+  assert.match(open, /<a class="fui-activity-row fui-search-step-head" href="https:\/\/example.com\/page"/);
+});
+
+test("the steps of a search are rows of the same box, and only the row above them carries the light", () => {
+  const list = renderToStaticMarkup(
     <SearchStepList
       live
       steps={[
@@ -98,20 +112,21 @@ test("activity with a body is a disclosure; finished label is plain text", () =>
       ]}
     />,
   );
-  assert.match(timeline, /Searched web/);
-  assert.match(timeline, /<span class="fui-search-step-count">2<\/span>/);
-  assert.match(timeline, /aria-expanded="false"/);
-  assert.equal(timeline.match(/fui-shimmer-text/g)?.length, 1);
-  assert.match(timeline, /data-last="true"/);
+  // What kind of step it is is drawn by its icon and said to a screen reader; the query is what is read on the screen.
+  assert.match(list, /<span class="fui-sr-only">Searched web<\/span><span class="fui-activity-label">moon phases<\/span><span class="fui-activity-meta">2 sources<\/span>/);
+  assert.match(list, /<button [^>]*aria-expanded="false"[^>]*class="fui-collapsible-trigger fui-activity-row fui-search-step-head"/);
+  // A search that found nothing has nothing to open.
+  assert.match(list, /<li [^>]*data-live="true"[^>]*><div class="fui-activity-row fui-search-step-head">/);
+  assert.equal(list.match(/<button/g)?.length, 1);
+  assert.doesNotMatch(list, /fui-agent-mark|fui-shimmer-text/);
   const page = renderToStaticMarkup(
     <SearchStepList
       steps={[{ type: "open_page", url: "https://en.wikipedia.org/wiki/Lunar_phase", sources: ["https://en.wikipedia.org/wiki/Lunar_phase"] }]}
       titleFor={() => "Lunar phase - Wikipedia"}
     />,
   );
-  assert.match(page, /<a class="fui-search-step-head" href="https:\/\/en.wikipedia.org\/wiki\/Lunar_phase"/);
-  assert.match(page, /Lunar phase - Wikipedia/);
-  assert.doesNotMatch(page, /fui-search-step-count/);
+  assert.match(page, /<a class="fui-activity-row fui-search-step-head" href="https:\/\/en.wikipedia.org\/wiki\/Lunar_phase"/);
+  assert.match(page, /<span class="fui-sr-only">Read page<\/span><span class="fui-activity-label">Lunar phase - Wikipedia<\/span><span class="fui-activity-meta" dir="ltr">en.wikipedia.org</);
 });
 
 test("reasoning opens while streaming and reports duration when done", () => {
@@ -130,6 +145,15 @@ test("reasoning opens while streaming and reports duration when done", () => {
   );
   assert.match(done, /Thought for 7s/);
   assert.match(done, /aria-expanded="false"/);
+  assert.match(
+    renderToStaticMarkup(
+      <ReasoningDisclosure defaultOpen={false} streaming>
+        <p>step one</p>
+      </ReasoningDisclosure>,
+    ),
+    /aria-expanded="false"/,
+    "a host can keep it closed while it streams",
+  );
   const pending = renderToStaticMarkup(<ReasoningDisclosure defaultOpen={false} streaming />);
   assert.doesNotMatch(pending, /<button/);
 });

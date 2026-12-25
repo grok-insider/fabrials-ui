@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -11,6 +12,11 @@ import {
   BulkActionsRoot,
   BulkActionsStatus,
   Calendar,
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
   CodePanel,
   CodeTabs,
   CollectionToolbar,
@@ -78,7 +84,6 @@ import {
   SearchStepList,
   SearchStepsDisclosure,
   SourceCard,
-  SourceTally,
   Sources,
   SuggestionChips,
   TaskList,
@@ -236,12 +241,25 @@ test("useLabels: the default, then the provider, then the component's own", () =
   // Another scope's words do not leak in.
   assert.equal(
     render(
-      <LabelsProvider labels={{ chart: { only: "Solo" } }}>
+      <LabelsProvider labels={{ chart: { total: "Suma" } }}>
         <Probe />
       </LabelsProvider>,
     ),
     "<i>default a|default b|default c</i>",
   );
+});
+
+test("the words of every scope have a type that a product can import", () => {
+  const source = (name: string) => readFileSync(new URL(`../../packages/ui/src/${name}`, import.meta.url), "utf8");
+  const file = (module: string) => (existsSync(new URL(`../../packages/ui/src/${module}.tsx`, import.meta.url)) ? `${module}.tsx` : `${module}.ts`);
+  const index = source("index.ts");
+  const published = [index, ...[...index.matchAll(/^export \* from "\.\/(.+)";$/gm)].map(([, module]) => source(file(module!)))];
+  const scopes = [...source("labels.tsx").matchAll(/^import type \{ (.+) \} from "\.\/(.+)";$/gm)];
+  assert.ok(scopes.length > 20, "the scopes import their types one module to a line");
+  for (const [, names, module] of scopes) {
+    const missing = names!.split(", ").filter((name) => !published.some((text) => new RegExp(`^export (?:type|interface) ${name}\\b|^export (?:type )?\\{[^}]*\\b${name}\\b`, "m").test(text)));
+    assert.deepEqual(missing, [], module);
+  }
 });
 
 test("useLabels returns the defaults themselves when nothing is given", () => {
@@ -265,7 +283,7 @@ test("nested providers merge by scope and by key; the inner one wins", () => {
   assert.equal(
     render(
       <LabelsProvider labels={scope({ a: "outer a" })}>
-        <LabelsProvider labels={{ chart: { only: "Solo" } }} locale="es">
+        <LabelsProvider labels={{ chart: { total: "Suma" } }} locale="es">
           <Probe />
         </LabelsProvider>
       </LabelsProvider>,
@@ -309,26 +327,43 @@ const DATA = [
   { day: "Tue", input: 1800.5, output: 650 },
 ];
 
-test("SeriesChart: the table, the legend and its keys take their words from labels", () => {
+test("SeriesChart: the table and the empty plot take their words from labels", () => {
   translates({
     scope: "chart",
-    labels: {
-      label: "Etiqueta",
-      hide: (series: string) => `Ocultar ${series}`,
-      show: (series: string) => `Mostrar ${series}`,
-      showOnly: (series: string) => `Mostrar solo ${series}`,
-      only: "Solo",
-    },
-    english: ["Label", "Hide Input", "Hide Output", "Show only Input", "Only"],
-    translated: ["Etiqueta", "Ocultar Input", "Ocultar Output", "Mostrar solo Input", "Solo"],
-    draw: (labels) => <SeriesChart caption="Tokens" data={DATA} labels={labels} series={SERIES} xKey="day" />,
+    labels: { empty: "Sin datos.", label: "Etiqueta" },
+    english: ["No data to show.", "Label"],
+    translated: ["Sin datos.", "Etiqueta"],
+    draw: (labels) => (
+      <>
+        <SeriesChart caption="Tokens" data={DATA} labels={labels} series={SERIES} xKey="day" />
+        <SeriesChart caption="Tokens" data={[]} labels={labels} series={SERIES} xKey="day" />
+      </>
+    ),
   });
 });
 
-test("SeriesChart writes plain digits without a locale and the locale's with one; yFormat always wins", () => {
-  const plain = render(<SeriesChart caption="Tokens" data={DATA} series={SERIES} xKey="day" />);
-  assert.match(plain, /<td>1200<\/td><td>400<\/td>/);
-  assert.match(plain, /<td>1800\.5<\/td>/);
+test("Carousel: what it is, what a slide is and its two keys take their words from labels", () => {
+  translates({
+    scope: "carousel",
+    labels: { role: "carrusel", slideRole: "diapositiva", previous: "Diapositiva anterior", next: "Diapositiva siguiente" },
+    english: ["carousel", "slide", "Previous slide", "Next slide"],
+    translated: ["carrusel", "diapositiva", "Diapositiva anterior", "Diapositiva siguiente"],
+    draw: (labels) => (
+      <Carousel aria-label="Informes" labels={labels}>
+        <CarouselContent>
+          <CarouselItem>Uso</CarouselItem>
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
+      </Carousel>
+    ),
+  });
+});
+
+test("SeriesChart groups its numbers in English and in the locale it is given; yFormat always wins", () => {
+  const english = render(<SeriesChart caption="Tokens" data={DATA} series={SERIES} xKey="day" />);
+  assert.match(english, /<td>1,200<\/td><td>400<\/td>/);
+  assert.match(english, /<td>1,800\.5<\/td>/);
   const spanish = render(<SeriesChart caption="Tokens" data={DATA} locale="es" series={SERIES} xKey="day" />);
   assert.match(spanish, /<td>1200<\/td>/, "Spanish does not group four digits");
   assert.match(spanish, /<td>1800,5<\/td>/);
@@ -791,31 +826,31 @@ const SEARCH_ES = {
   searching: "Buscando en la web…",
   reading: "Leyendo los resultados…",
   searched: "Búsqueda en la web",
-  searches: (count: number, locale: Intl.LocalesArgument) => plural(count, { one: "{count} búsqueda", other: "{count} búsquedas" }, locale),
+  searchedSources: (count: number, locale: Intl.LocalesArgument) => plural(count, { one: "{count} fuente en la web", other: "{count} fuentes en la web" }, locale),
   sources: (count: number, locale: Intl.LocalesArgument) => plural(count, { one: "{count} fuente", other: "{count} fuentes" }, locale),
   searchedWeb: "Buscó en la web",
   readPage: "Leyó la página",
   opened: (host: string) => `Abrió ${host}`,
   showQueries: "Mostrar las búsquedas",
   hideQueries: "Ocultar las búsquedas",
-  reviewing: "Revisando fuentes",
 };
 
 test("the search helpers keep their English and take labels and a locale", () => {
   assert.equal(searchDoneLabel(0), "Searched the web");
-  assert.equal(searchDoneLabel(1, 1), "Searched the web · 1 search · 1 source");
-  assert.equal(searchDoneLabel(5, 2), "Searched the web · 2 searches · 5 sources");
+  assert.equal(searchDoneLabel(1), "Searched the web, 1 source");
+  assert.equal(searchDoneLabel(5), "Searched the web, 5 sources");
   assert.equal(searchLabel("searching", 0), "Searching the web…");
   assert.equal(searchLabel("reading", 0), "Reading results…");
-  assert.equal(searchLabel("done", 3, 1), "Searched the web · 1 search · 3 sources");
+  assert.equal(searchLabel("done", 3), "Searched the web, 3 sources");
   assert.equal(searchStepLabel(STEPS[1]!), "Opened example.com");
   assert.equal(sourcesLabel(1), "1 source");
   assert.equal(sourcesLabel(3), "3 sources");
 
-  assert.equal(searchDoneLabel(5, 1, SEARCH_ES, "es"), "Búsqueda en la web · 1 búsqueda · 5 fuentes");
-  assert.equal(searchLabel("searching", 0, 0, SEARCH_ES), "Buscando en la web…");
-  assert.equal(searchLabel("reading", 0, 0, { reading: "Leyendo…" }), "Leyendo…");
-  assert.equal(searchLabel("done", 12480, 2, SEARCH_ES, "es"), "Búsqueda en la web · 2 búsquedas · 12.480 fuentes");
+  assert.equal(searchDoneLabel(0, SEARCH_ES), "Búsqueda en la web");
+  assert.equal(searchDoneLabel(1, SEARCH_ES, "es"), "1 fuente en la web");
+  assert.equal(searchLabel("searching", 0, SEARCH_ES), "Buscando en la web…");
+  assert.equal(searchLabel("reading", 0, { reading: "Leyendo…" }), "Leyendo…");
+  assert.equal(searchLabel("done", 12480, SEARCH_ES, "es"), "12.480 fuentes en la web");
   assert.equal(searchStepLabel(STEPS[1]!, SEARCH_ES), "Abrió example.com");
   assert.equal(sourcesLabel(2, { count: SEARCH_ES.sources }, "es"), "2 fuentes");
   const arabic = { count: (count: number, locale: Intl.LocalesArgument) => plural(count, AR, locale) };
@@ -830,8 +865,8 @@ test("SearchStepsDisclosure and SearchStepList: the row, its key and each step's
     scope: "search",
     labels: SEARCH_ES,
     locale: "es",
-    english: ["Searched the web", "1 search", "2 sources", "Hide search queries", "Searched web", "Read page", "Opened example.com"],
-    translated: ["Búsqueda en la web · 1 búsqueda · 2 fuentes", "Ocultar las búsquedas", "Buscó en la web", "Leyó la página", "Abrió example.com"],
+    english: ["Searched the web", "2 sources", "Hide search queries", "Searched web", "Read page", "Opened example.com"],
+    translated: ["2 fuentes en la web", "2 fuentes", "Ocultar las búsquedas", "Buscó en la web", "Leyó la página", "Abrió example.com"],
     draw: (labels) => <SearchStepsDisclosure defaultOpen labels={labels} phase="done" sourceCount={2} steps={STEPS} />,
   });
   translates({
@@ -849,20 +884,6 @@ test("SearchStepsDisclosure and SearchStepList: the row, its key and each step's
     draw: (labels) => <SearchStepList labels={labels} steps={STEPS} />,
   });
   assert.match(render(<SearchStepsDisclosure label="Mine" labels={SEARCH_ES} phase="done" steps={STEPS} />), /Mine/, "the label prop wins");
-});
-
-test("SourceTally: its words come from the label prop, then the provider, then English; the count takes the locale", () => {
-  const tally = <SourceTally sources={["https://docs.example.org/a", "https://docs.example.org/b"]} />;
-  assert.match(render(tally), />Reviewing sources</);
-  assert.match(render(<SourceTally label="Read" sources={["https://docs.example.org/a"]} />), />Read</);
-  const arabic = render(
-    <LabelsProvider labels={{ search: { reviewing: "مراجعة المصادر" } }} locale="ar-EG">
-      {tally}
-    </LabelsProvider>,
-  );
-  assert.match(arabic, />مراجعة المصادر</);
-  assert.doesNotMatch(arabic, /Reviewing/);
-  assert.match(arabic, /٢/);
 });
 
 test("ReasoningDisclosure reads the provider under its own labels", () => {
@@ -1002,9 +1023,17 @@ test("TaskList: the closing summary goes through plural rules and the provider r
       progress: (done: number, total: number) => `${done} de ${total}`,
       complete: (total: number, locale?: Intl.LocalesArgument) => plural(total, { one: "La tarea ha terminado", other: "Las {count} tareas han terminado" }, locale),
     },
-    english: ["Done: ", "Skipped: ", "2 of 2", "All 2 tasks settled"],
-    translated: ["Hecho: ", "Omitido: ", "2 de 2", "Las 2 tareas han terminado"],
+    english: ["Done", "Skipped", "2 of 2", "All 2 tasks settled"],
+    translated: ["Hecho", "Omitido", "2 de 2", "Las 2 tareas han terminado"],
     draw: (labels) => <TaskList labels={labels} tasks={TASKS} title="Plan" />,
+  });
+  // What is said when a step starts is one sentence, which puts the state where the language wants it.
+  translates({
+    scope: "taskList",
+    labels: { running: "en curso", announce: (title: string, state: string) => `«${title}», ${state}` },
+    english: ["In progress: Copiar facturas"],
+    translated: ["«Copiar facturas», en curso"],
+    draw: (labels) => <TaskList labels={labels} tasks={[{ ...TASKS[1]!, status: "running" }]} title="Plan" />,
   });
 });
 
@@ -1013,47 +1042,47 @@ const PARTS = [
   { label: "Archivos", value: 29_700 },
 ];
 
+/** One sentence for the reading and for a screen reader, which puts the share and the unit where the language wants them. */
+const CONTEXT_ES = (used: string, limit: string, unit?: string, percent?: string) => (unit ? `${percent} ocupado: ${used} de ${limit} ${unit}` : `${used} de ${limit}`);
+
 test("ContextMeter: the reading, the spoken value, the legend's free row and the name are translated", () => {
   const html = render(<ContextMeter limit={200_000} parts={PARTS} />);
   assert.match(html, /aria-label="Context window"/);
   assert.match(html, /aria-valuetext="42,100 of 200,000 tokens, 21%"/);
-  assert.match(html, />42\.1k of 200k<span class="fui-context-meter-percent">21%<\/span>/);
+  assert.match(html, />42\.1K of 200K<span class="fui-context-meter-percent">21%<\/span>/);
   assert.match(html, /<span class="fui-context-meter-name">Free<\/span>/);
   translates({
     scope: "contextMeter",
-    labels: { label: "Ventana de contexto", unit: "tókenes", free: "Libre", of: (used: string, limit: string) => `${used} de ${limit}` },
+    labels: { label: "Ventana de contexto", unit: "tókenes", free: "Libre", of: CONTEXT_ES },
     english: ["Context window", "Free", " of ", "tokens"],
-    translated: ["Ventana de contexto", "Libre", "42.1k de 200k", "42,100 de 200,000 tókenes, 21%"],
+    translated: ["Ventana de contexto", "Libre", "42.1K de 200K", "21% ocupado: 42,100 de 200,000 tókenes"],
     draw: (labels) => <ContextMeter labels={labels} limit={200_000} parts={PARTS} />,
   });
   const spanish = render(
-    <LabelsProvider labels={{ contextMeter: { of: (used, limit) => `${used} de ${limit}`, unit: "tókenes" } }} locale="es">
+    <LabelsProvider labels={{ contextMeter: { of: CONTEXT_ES, unit: "tókenes" } }} locale="es">
       <ContextMeter limit={200_000} parts={PARTS} />
       <ContextMeter label="Memoria" limit={200_000} parts={PARTS} unit="unidades" />
     </LabelsProvider>,
   );
-  assert.match(spanish, /aria-valuetext="42\.100 de 200\.000 tókenes, 21\s%"/);
-  assert.match(spanish, /aria-label="Memoria"[^>]*aria-valuetext="42\.100 de 200\.000 unidades/, "label and unit props win");
+  assert.match(spanish, /aria-valuetext="21\s% ocupado: 42\.100 de 200\.000 tókenes"/);
+  assert.match(spanish, /aria-label="Memoria"[^>]*aria-valuetext="21\s% ocupado: 42\.100 de 200\.000 unidades/, "label and unit props win");
+  assert.match(spanish, />42,1\smil de 200\smil</, "the numbers are written in the provider's locale");
 });
 
-test("GenerationFrame: each status sentence comes from labels; label and doneLabel still win", () => {
+test("GenerationFrame: each status sentence comes from labels, and label still wins", () => {
   const es = {
     queued: "En cola",
     image: "Creando la imagen",
-    document: "Escribiendo el documento",
+    video: "Creando el vídeo",
     imageFailed: "No se pudo crear la imagen",
-    documentFailed: "No se pudo escribir el documento",
-    imageReady: "Imagen lista",
-    documentReady: "Documento listo",
+    videoFailed: "No se pudo crear el vídeo",
   };
   const cases: Array<[ReactElement, string, string]> = [
     [<GenerationFrame alt="" key="1" status="queued" />, "Waiting to start", es.queued],
     [<GenerationFrame alt="" key="2" status="generating" />, "Making the image", es.image],
-    [<GenerationFrame alt="" key="3" kind="document" status="generating" />, "Writing the document", es.document],
+    [<GenerationFrame alt="" key="3" kind="video" status="generating" />, "Making the video", es.video],
     [<GenerationFrame alt="" key="4" status="failed" />, "The image could not be made", es.imageFailed],
-    [<GenerationFrame alt="" key="5" kind="document" status="failed" />, "The document could not be written", es.documentFailed],
-    [<GenerationFrame alt="" key="6" status="done" />, "Image ready", es.imageReady],
-    [<GenerationFrame alt="" key="7" kind="document" status="done" />, "Document ready", es.documentReady],
+    [<GenerationFrame alt="" key="5" kind="video" status="failed" />, "The video could not be made", es.videoFailed],
   ];
   for (const [frame, english, spanish] of cases) {
     assert.ok(words(render(frame)).includes(english), english);
@@ -1063,7 +1092,6 @@ test("GenerationFrame: each status sentence comes from labels; label and doneLab
   }
   assert.match(render(<GenerationFrame alt="" labels={es} progress={0.35} status="generating" />), />Creando la imagen<.*>35%</s);
   assert.match(render(<GenerationFrame alt="" label="Mine" labels={es} status="generating" />), />Mine</);
-  assert.match(render(<GenerationFrame alt="" doneLabel="Lista" labels={es} status="done" />), />Lista</);
   assert.match(
     render(
       <LabelsProvider locale="fr">
@@ -1095,7 +1123,7 @@ test("CodeBlock: the keys and the body's name come from labels under its own pro
 test("ToolCall: its sentence and the names of its parts come from labels", () => {
   translates({
     scope: "toolCall",
-    labels: { error: (name: string) => `${name} falló`, input: "Entrada", errorTitle: "Motivo", hide: "Ocultar" },
+    labels: { error: (name: string) => `${name} falló`, input: "Entrada", hide: "Ocultar" },
     english: ["search_docs failed", "Input", "Hide details"],
     translated: ["search_docs falló", "Entrada", "Ocultar"],
     draw: (labels) => <ToolCall error="No answer." input={{ query: "tokens" }} labels={labels} name="search_docs" state="error" />,
