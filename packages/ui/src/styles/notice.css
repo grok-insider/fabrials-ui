@@ -293,10 +293,11 @@
     gap: var(--fui-space-3);
     min-inline-size: 0;
     padding: var(--fui-space-4);
-    border: 1px solid transparent;
     border-radius: var(--fui-radius-plate);
     background: var(--fui-fill);
     color: var(--foreground);
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
     overflow-wrap: anywhere;
     scroll-margin-block-start: var(--fui-space-2);
     scroll-margin-block-end: calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-2));
@@ -308,9 +309,8 @@
   }
   .fui-inline-confirm-title {
     margin: 0;
-    font-size: var(--fui-text-sm);
+    font-size: inherit;
     font-weight: var(--fui-weight-semibold);
-    line-height: var(--fui-leading-sm);
     text-wrap: balance;
   }
   .fui-inline-confirm-description {
@@ -369,7 +369,7 @@
   @media (forced-colors: active) {
     /* A tint is repainted Canvas: the block keeps an edge, and a destructive question a heavier one. */
     .fui-inline-confirm {
-      border-color: GrayText;
+      border: 1px solid GrayText;
     }
     .fui-inline-confirm[data-destructive] {
       border: 2px solid CanvasText;
