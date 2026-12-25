@@ -745,7 +745,7 @@ function ProgressPage() {
             <Progress label="Preview build" tone="info" value={70} hint="Rendering pages" />
             <Progress label="Archive" tone="success" value={100} hint="3,412 messages · synced 2 min ago" />
             <Progress label="Relay staging" tone="warning" value={33} hint="Slow: the server asked us to wait 30 s" />
-            <Progress label="Harbour lab" tone="danger" value={48} hint="Stopped at 48 %: the password was refused" />
+            <Progress label="Harbour lab" tone="danger" value={48} hint="Stopped at 48%: the password was refused" />
           </div>
         </Frame>
       </Block>

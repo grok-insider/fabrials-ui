@@ -226,15 +226,15 @@ export const meterExamples: ExampleSet = {
       id: "bar",
       title: "A level with thresholds",
       description:
-        "`Meter` shows where a value sits in a range. Without a `tone` it turns to warning from 75 % on and to danger from 90 %. Where your product has limits of its own, `warnAt` and `dangerAt` move them and the track is cut there, so a person sees the limit before crossing it. `hint` is the line under it.",
+        "`Meter` shows where a value sits in a range. Without a `tone` it turns to warning from 75% on and to danger from 90%. Where your product has limits of its own, `warnAt` and `dangerAt` move them and the track is cut there, so a person sees the limit before crossing it. `hint` is the line under it.",
       code: `<Meter label="Weekly quota" value={42} hint="Resets Friday at 09:00" />
 <Meter label="Session" value={81} hint="Resets in 2 h 10 min" />
-<Meter label="Monthly credits" value={52} warnAt={60} dangerAt={85} hint="An email goes out at 60 % and at 85 %" />`,
+<Meter label="Monthly credits" value={52} warnAt={60} dangerAt={85} hint="An email goes out at 60% and at 85%" />`,
       render: () => (
         <div style={{ display: "grid", gap: "var(--fui-space-4)", width: "min(100%, 24rem)" }}>
           <Meter hint="Resets Friday at 09:00" label="Weekly quota" value={42} />
           <Meter hint="Resets in 2 h 10 min" label="Session" value={81} />
-          <Meter dangerAt={85} hint="An email goes out at 60 % and at 85 %" label="Monthly credits" value={52} warnAt={60} />
+          <Meter dangerAt={85} hint="An email goes out at 60% and at 85%" label="Monthly credits" value={52} warnAt={60} />
         </div>
       ),
     },
