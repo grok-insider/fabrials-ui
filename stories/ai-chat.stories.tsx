@@ -21,6 +21,7 @@ import {
   VoiceInputButton,
   type AttachmentItem,
   type CitationSource,
+  type LinkPreviewLoader,
   type SearchStep,
 } from "@fabrials/ai-ui";
 import "@fabrials/ai-ui/styles.css";
@@ -39,10 +40,13 @@ function Icon({ d }: { d: string }) {
 }
 
 const pencil = "M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z";
-const retry = "M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5";
+const retry = "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5";
 const terminal = "m4 17 6-6-6-6M12 19h8";
 const globe = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20";
 const clip = "m21 12-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8";
+
+const picture =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23304a7a'/%3E%3Ccircle cx='3' cy='1' r='.6' fill='%23dfe8ff'/%3E%3C/svg%3E";
 
 const sources: CitationSource[] = [
   { url: "https://docs.example.org/guides/cascade-layers", title: "Cascade layers in practice" },
@@ -256,6 +260,14 @@ function StreamdownFixture() {
 
 export const StreamdownOutput: Story = { render: () => <Frame><StreamdownFixture /></Frame> };
 
+/** What two of the pages say of themselves; the third cannot be read. */
+const readPage: LinkPreviewLoader = async (url) => {
+  if (url === sources[3]!.url) throw new Error("The page did not answer");
+  return url === sources[0]!.url
+    ? { title: "Cascade layers in practice", description: "How a library, a bridge and a host share one cascade without a single important.", image: picture, siteName: "Example Docs" }
+    : null;
+};
+
 export const CitationsAndSources: Story = {
   render: () => (
     <Frame>
@@ -270,6 +282,18 @@ export const CitationsAndSources: Story = {
             </p>
           </div>
           <Sources defaultOpen sources={sources} />
+        </CitationProvider>
+      </Section>
+      <Section title="A page that says what it is">
+        <CitationProvider previewLoader={readPage} sources={sources}>
+          <div className="fui-markdown">
+            <p>
+              The layer order decides which rule wins
+              <CitationChip href={sources[0]!.url} number={1} />, and a mix is computed in its own space
+              <CitationChip href={sources[2]!.url} number={3} />
+              <CitationChip href={sources[3]!.url} number={4} />.
+            </p>
+          </div>
         </CitationProvider>
       </Section>
       <Section title="Collapsed, single source">
@@ -313,10 +337,17 @@ export const Activity: Story = {
 };
 
 const files: AttachmentItem[] = [
-  { id: "1", name: "moonlight.png", mediaType: "image/png", size: 248_000, url: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23304a7a'/%3E%3Ccircle cx='3' cy='1' r='.6' fill='%23dfe8ff'/%3E%3C/svg%3E" },
+  { id: "1", name: "moonlight.png", mediaType: "image/png", size: 248_000, url: picture },
   { id: "2", name: "quarterly-report-with-a-very-long-filename-final-v3.pdf", mediaType: "application/pdf", size: 3_400_000 },
   { id: "3", name: "notes.md", mediaType: "text/markdown", size: 1_200, status: "uploading" },
   { id: "4", name: "interview.mov", mediaType: "video/quicktime", status: "error", error: "Larger than 50 MB" },
+];
+
+const uploads: AttachmentItem[] = [
+  { id: "5", name: "budget.xlsx", mediaType: "application/vnd.ms-excel", status: "uploading", progress: 0.36 },
+  { id: "6", name: "harbour.png", mediaType: "image/png", status: "uploading", progress: 0.72, url: picture },
+  { id: "7", name: "orchard.png", mediaType: "image/png", status: "uploading", url: picture },
+  { id: "8", name: "minutes.txt", mediaType: "text/plain", status: "uploading" },
 ];
 
 function AttachmentsDemo() {
@@ -332,6 +363,11 @@ function AttachmentsDemo() {
       </Section>
       <Section title="List">
         <Attachments items={items} onRemove={remove} variant="list" />
+      </Section>
+      <Section title="On their way">
+        <Attachments items={uploads} onRemove={() => {}} />
+        <Attachments items={uploads} onRemove={() => {}} variant="grid" />
+        <Attachments items={uploads} onRemove={() => {}} size="sm" variant="grid" />
       </Section>
       <Section title="Read-only chip">
         <AttachmentChip item={files[1]!} />
@@ -420,7 +456,55 @@ function Transcript() {
   );
 }
 
-export const Messages: Story = { render: () => <Frame><Transcript /></Frame> };
+/** An answer that arrives, before its first word and after some; one whose words fade in, so it has no caret; and what went wrong. */
+function MessageStates() {
+  const retryKey = (label: string) => (
+    <MessageActions>
+      <MessageAction label={label}>
+        <Icon d={retry} />
+      </MessageAction>
+    </MessageActions>
+  );
+  return (
+    <div className="catalogue-stack" style={{ gap: "1.5rem" }}>
+      <ChatMessage from="assistant" streaming>
+        <div className="fui-markdown" />
+      </ChatMessage>
+      <ChatMessage from="assistant" streaming>
+        <div className="fui-markdown">
+          <p>Import the tokens, the fonts and the styles once, in that order</p>
+        </div>
+      </ChatMessage>
+      <ChatMessage caret={false} from="assistant" streaming>
+        <div className="fui-markdown">
+          <p>Tailwind hosts add the bridge last, so their utilities</p>
+        </div>
+      </ChatMessage>
+      <ChatMessage actions={retryKey("Send again")} error="Not sent: the connection was lost." from="user" pinActions>
+        And where does the bridge go?
+      </ChatMessage>
+      <ChatMessage actions={retryKey("Try again")} error="The answer stopped: the model took too long to reply." from="assistant" pinActions>
+        <div className="fui-markdown">
+          <p>The bridge goes after the styles, because it reads the tokens they</p>
+        </div>
+      </ChatMessage>
+      <ChatMessage from="system">The conversation continues with another model.</ChatMessage>
+    </div>
+  );
+}
+
+export const Messages: Story = {
+  render: () => (
+    <Frame>
+      <Section title="A turn">
+        <Transcript />
+      </Section>
+      <Section title="Arriving, and what went wrong">
+        <MessageStates />
+      </Section>
+    </Frame>
+  ),
+};
 
 function ComposerDemo({ initialStatus = "ready" as const }: { initialStatus?: "ready" | "submitting" | "streaming" }) {
   const [value, setValue] = useState("");

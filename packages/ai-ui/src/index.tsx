@@ -134,6 +134,8 @@ export {
   type ChatMessageProps,
   type ChatRole,
   type MessageActionProps,
+  type MessageActionsLabels,
+  type MessageTimestampProps,
 } from "./chat-message";
 export {
   AgentMark,
@@ -300,4 +302,3 @@ export { ReadAloudAction, type ReadAloudActionProps, type ReadAloudLabels } from
 export { MarkdownCallout, type MarkdownCalloutLabels, type MarkdownCalloutProps } from "./callout";
 export { CALLOUT_KINDS, calloutKind, calloutOf, normalizeMath, textDirection, type CalloutKind, type CalloutParse } from "./markdown";
 export { EditableMessage, EditMessageAction, type EditableMessageLabels, type EditableMessageProps, type EditMessageActionProps } from "./editable-message";
-export type { MessageTimestampProps } from "./chat-message";

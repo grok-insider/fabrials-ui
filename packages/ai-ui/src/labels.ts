@@ -4,6 +4,7 @@ import type { AgentLabels, ContextMeterLabels, GenerationLabels, TaskListLabels 
 import type { AttachmentsLabels } from "./attachments";
 import type { AttachmentLabels } from "./attachments-logic";
 import type { MarkdownCalloutLabels } from "./callout";
+import type { MessageActionsLabels } from "./chat-message";
 import type { SourcesLabels } from "./citations";
 import type { CodeBlockLabels } from "./code-block";
 import type { ChatComposerLabels } from "./composer";
@@ -28,6 +29,8 @@ declare module "@fabrials/ui" {
     editableMessage?: Partial<EditableMessageLabels>;
     generation?: Partial<GenerationLabels>;
     markdownCallout?: Partial<MarkdownCalloutLabels>;
+    /** The names of the keys under a message. */
+    messageActions?: Partial<MessageActionsLabels>;
     readAloud?: ReadAloudLabels;
     reasoning?: ReasoningLabels;
     search?: Partial<SearchLabels>;
