@@ -76,7 +76,7 @@ function Marks() {
         <li key={language} style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)" }}>
           <LanguageIcon language={language} style={{ width: "1rem", height: "1rem" }} />
           {languageMark(language)?.name ?? PLAIN[language]}
-          <code style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-label)", whiteSpace: "nowrap" }}>{language}</code>
+          <code style={{ color: "var(--muted-foreground)", font: "var(--fui-text-label) var(--fui-font-mono)", whiteSpace: "nowrap" }}>{language}</code>
         </li>
       ))}
     </ul>

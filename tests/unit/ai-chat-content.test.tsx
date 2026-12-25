@@ -88,7 +88,7 @@ test("code in an answer is a CodePanel: the sheet of the answer sets its distanc
   assert.deepEqual(declared(aiStyles, `.fui-markdown li > ${around}`), { "margin-block": "var(--fui-space-2)" });
   // The answer's rules for a caption, a bare `pre` and a button of a renderer's leave the panel's own alone.
   assert.equal(declared(aiStyles, ".fui-markdown .fui-code-panel-bar").margin, "0");
-  assert.equal(declared(aiStyles, ".fui-markdown .fui-code-panel-body")["padding-inline"], "0");
+  assert.deepEqual(declared(aiStyles, ".fui-markdown :is(.fui-code-panel-body, .fui-snippet-code)"), { padding: "revert-layer", "line-height": "revert-layer" });
   // Streamdown's own block has the same surface.
   const block = declared(aiStyles, '.fui-markdown [data-streamdown="code-block"]');
   assert.deepEqual([block.border, block["border-radius"], block.background], ["0", "var(--fui-radius-plate)", "var(--fui-code)"]);

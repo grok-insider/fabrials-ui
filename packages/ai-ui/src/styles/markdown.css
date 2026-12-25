@@ -284,9 +284,9 @@
   .fui-markdown .fui-code-panel-bar {
     margin: 0;
   }
-  .fui-markdown .fui-code-panel-body {
-    padding-inline: 0;
-    line-height: 1.25rem;
+  .fui-markdown :is(.fui-code-panel-body, .fui-snippet-code) {
+    padding: revert-layer;
+    line-height: revert-layer;
   }
   .fui-markdown .fui-code-panel button:focus-visible {
     border-radius: revert-layer;

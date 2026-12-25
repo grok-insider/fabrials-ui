@@ -213,6 +213,24 @@ test("a snippet is as tall as its commands, also in a row that a neighbour makes
   expect(room).toEqual({ over: 12, under: 12 });
 });
 
+test("a panel and a snippet are drawn in an answer as anywhere else, whatever an answer does to a plain fence", async ({ page }) => {
+  await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
+  await expect(page.locator(".fui-snippet").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const drawn = () =>
+    page.locator(".fui-code-panel, .fui-snippet").evaluateAll((plates) =>
+      plates.map((plate) => {
+        const box = plate.getBoundingClientRect();
+        const [line, key] = [".fui-code-line, .fui-snippet-line", ".fui-copy-button"].map((part) => plate.querySelector(part)!.getBoundingClientRect());
+        return [box.height, line!.y - box.y, line!.height, key!.y - box.y, box.right - key!.right, key!.width].map(Math.round);
+      }),
+    );
+  const alone = await drawn();
+  expect(alone.length).toBeGreaterThan(5);
+  await page.locator("#storybook-root").evaluate((root) => root.classList.add("fui-markdown"));
+  expect(await drawn()).toEqual(alone);
+});
+
 test("a task list has no bullets and named, read-only boxes", async ({ page }) => {
   await open(page);
   const boxes = page.locator(".fui-markdown li input[type=checkbox]");
