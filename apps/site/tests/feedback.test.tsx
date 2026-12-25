@@ -259,14 +259,14 @@ describe("RelativeTime deterministic mode", () => {
   const format = { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" } as const;
 
   /**
-   * Server-render in one zone, hydrate in another; returns every hydration problem React reported (console.error and
-   * reportError). Each side has a copy of the package of its own, as two processes have: a formatter that is kept also
-   * keeps the zone it was made in.
+   * Server-render in one zone, hydrate in another, `later` ms after; returns every hydration problem React reported
+   * (console.error and reportError). Each side has a copy of the package of its own, as two processes have: a formatter that is
+   * kept also keeps the zone it was made in.
    */
-  async function hydrateAcrossZones(tree: (Time: typeof RelativeTime) => ReactNode, serverZone: string, clientZone: string) {
-    const ownCopy = async () => {
+  async function hydrateAcrossZones(tree: (ui: typeof import("@fabrials/ui")) => ReactNode, serverZone: string, clientZone: string, later = 0) {
+    const ownCopy = () => {
       vi.resetModules();
-      return (await import("@fabrials/ui")).RelativeTime;
+      return import("@fabrials/ui");
     };
     const [server, client] = [await ownCopy(), await ownCopy()];
     const problems: string[] = [];
@@ -281,6 +281,7 @@ describe("RelativeTime deterministic mode", () => {
       process.env.TZ = serverZone;
       const html = renderToString(tree(server));
       process.env.TZ = clientZone;
+      if (later) vi.setSystemTime(Date.now() + later);
       const container = document.body.appendChild(document.createElement("div"));
       container.innerHTML = html;
       render(tree(client), { container, hydrate: true });
@@ -294,7 +295,7 @@ describe("RelativeTime deterministic mode", () => {
 
   it("hydrates a fixed zone without a warning, even when the browser's zone differs from the server's", async () => {
     const problems = await hydrateAcrossZones(
-      (Time) => <Time date={date} timeZone="Europe/Madrid" absoluteFormat={format} />,
+      (ui) => <ui.RelativeTime date={date} timeZone="Europe/Madrid" absoluteFormat={format} />,
       "Asia/Tokyo",
       "America/Los_Angeles",
     );
@@ -304,8 +305,27 @@ describe("RelativeTime deterministic mode", () => {
   });
 
   it("control: without a timeZone the same hydration does differ between zones (why the prop exists)", async () => {
-    const problems = await hydrateAcrossZones((Time) => <Time date={date} absoluteFormat={format} />, "Asia/Tokyo", "America/Los_Angeles");
+    const problems = await hydrateAcrossZones((ui) => <ui.RelativeTime date={date} absoluteFormat={format} />, "Asia/Tokyo", "America/Los_Angeles");
     expect(problems.join("\n")).toMatch(/[Hh]ydration/);
+  });
+
+  it("writes the reader's own hour and age over what a server wrote days ago in another zone, and so does a LocalTime that reads the clock", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(date) + 10 * 60_000 });
+    const problems = await hydrateAcrossZones(
+      (ui) => (
+        <>
+          <ui.RelativeTime data-testid="age" date={date} />
+          <ui.LocalTime data-testid="message" format="message" timeZone="UTC" value={date} />
+        </>
+      ),
+      "UTC",
+      "America/Lima",
+      3 * 86_400_000,
+    );
+    expect(problems).toEqual([]);
+    expect(screen.getByTestId("age").textContent).toBe("3 days ago");
+    expect(screen.getByTestId("age").getAttribute("title")).toMatch(/^Sep 29, 2026, 6:41\sPM$/);
+    expect(screen.getByTestId("message").textContent).toMatch(/^Sep 29, 11:41\sPM$/);
   });
 
   it("runs no timer when the format is absolute or the clock is a fixed number, and ticks a live one", () => {

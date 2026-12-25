@@ -5,6 +5,7 @@ import { formatDate, formatRelativeTime, type AbsoluteTimeFormat, type RelativeT
 import { useLocale } from "./labels";
 import { classes } from "./shared";
 import { subscribeTick } from "./ticker";
+import { useHydrated } from "./use-hydrated";
 
 /** How often the text can change: every few seconds for a recent time, minutes later. */
 function refreshMs(date: Date | string | number, now: number): number {
@@ -57,6 +58,7 @@ export function RelativeTime({
   ...props
 }: RelativeTimeProps) {
   const locale = useLocale(ownLocale);
+  const hydrated = useHydrated();
   const [tick, setTick] = useState(() => (typeof now === "function" ? now() : (now ?? Date.now())));
   const clock = useRef(now);
   useEffect(() => {
@@ -81,6 +83,8 @@ export function RelativeTime({
       : formatRelativeTime(date, { now: current, locale, style, absoluteAfterDays, timeZone });
   return (
     <time
+      // The server's clock and zone are not the reader's, and React keeps what a server wrote where the difference is silenced.
+      key={live && hydrated ? "browser" : "server"}
       data-slot="relative-time"
       data-mode={live ? "live" : "fixed"}
       dateTime={valid ? time.toISOString() : undefined}
