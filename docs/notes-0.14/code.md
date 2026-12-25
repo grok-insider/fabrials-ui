@@ -57,7 +57,7 @@ Seen on upgrading, without touching code.
 - Gone: `.fui-choice-feedback-body`, `.fui-step-controls-speed`, `-speeds` and `-speed-label`, the `data-row` on a row of the keyboard, and the custom properties `--fui-choice-gap`, `--fui-choice-edge`, `--fui-choice-surface`, `--fui-choice-ink`, `--fui-reveal-gap` and `--fui-rating-ink`. A group sets `--fui-choice-size`, the height of an option of one line.
 - `OnScreenKeyboard` no longer takes `onContextMenu`, `onMouseDown` or `onPointerDown`, which it overwrote.
 
-**What it costs, for the owner to decide.** Nobody uses it: Radiant asked for `ChoiceGroup`, `RevealCard`, `Countdown` and `OnScreenKeyboard`, and has since dropped the screens they were for. It is about 1,860 lines in ten modules, and 7.7 KB of the 253 KB sheet that every product loads (1.2 KB compressed); they were 1,920 and 12.5. `MarkedText` and `TextDiff` are another 430 lines. Its JavaScript costs nothing to a product that does not import it. The transport for steps is the one part somebody still draws by hand (see Requests).
+**What it costs, for the owner to decide.** Nobody uses it: Radiant asked for `ChoiceGroup`, `RevealCard`, `Countdown` and `OnScreenKeyboard`, and has since dropped the screens they were for. It is about 1,860 lines in ten modules, and 7.9 KB of the 255 KB sheet that every product loads (1.3 KB compressed); they were 1,920 and 12.5. `MarkedText` and `TextDiff` are another 430 lines. Its JavaScript costs nothing to a product that does not import it. The transport for steps is the one part somebody still draws by hand (see Requests).
 
 ### Countdown and durations
 
