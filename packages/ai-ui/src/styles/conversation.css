@@ -1,6 +1,6 @@
 /* Conversation: its viewport, its checkpoints, the jump button and the footer. */
 @layer components {
-  /* It fills whatever holds it, a flex or a grid parent or one that only has a height. */
+  /* It fills whatever holds it: a flex or a grid parent, one that puts what it holds in its middle, or one that only has a height. */
   .fui-conversation {
     --fui-conversation-gutter: var(--fui-space-4);
     --fui-conversation-gap: var(--fui-space-4);
@@ -13,6 +13,7 @@
     min-block-size: 0;
     flex: 1;
     flex-direction: column;
+    place-self: stretch;
     container-type: inline-size;
   }
   /* The scroller. Its thin bar is a tint of the ink, deeper under the pointer; it never scrolls the page behind it. */
