@@ -11,6 +11,7 @@ import {
   hexToRgb,
   luma,
   paintRampField,
+  rgbToHex,
   toneLuma,
   type BrightnessField,
   type DitherSize,
@@ -160,7 +161,7 @@ export function DitherCanvas({
     };
 
     const fill = (ctx: CanvasRenderingContext2D, size: DitherSize) => {
-      ctx.fillStyle = `rgb(${surface[0]},${surface[1]},${surface[2]})`;
+      ctx.fillStyle = rgbToHex(surface);
       ctx.fillRect(0, 0, size.width, size.height);
     };
 
@@ -216,36 +217,29 @@ export function DitherCanvas({
         if (!ctx) return;
         if (picture) {
           try {
-            delete canvas.dataset.failed;
             paintPicture(ctx, size, picture);
           } catch {
             picture = null;
             report("tainted");
-            fill(ctx, size);
-            canvas.dataset.failed = "";
           }
-        } else if (failed) {
-          fill(ctx, size);
-          canvas.dataset.failed = "";
         } else if (source) {
-          // Still loading: nothing is drawn, and the surface behind shows through.
-          delete canvas.dataset.painted;
-          return;
+          if (!failed) {
+            // Still loading: nothing is drawn, and the surface behind shows through.
+            delete canvas.dataset.painted;
+            return;
+          }
         } else if (scene) {
-          delete canvas.dataset.failed;
           ctx.save();
           scene(ctx, size, current);
           ctx.restore();
           ditherPicture(ctx, size, false);
         } else if (fieldRef.current) {
-          delete canvas.dataset.failed;
           const image = ctx.createImageData(size.width, size.height);
           paintRampField(image.data, size.width, size.height, fieldRef.current(current, size, progress), colors);
           ctx.putImageData(image, 0, 0);
-        } else {
-          fill(ctx, size);
-          delete canvas.dataset.failed;
-        }
+        } else fill(ctx, size);
+        if (failed) fill(ctx, size);
+        canvas.toggleAttribute("data-failed", failed);
         after?.(ctx, size, current);
         canvas.dataset.painted = "";
       } catch (error) {

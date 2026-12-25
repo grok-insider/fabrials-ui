@@ -91,15 +91,12 @@ for (const [sheet, text] of [
   });
 }
 
-// Canvas painting cannot read a custom property, so this file keeps literal colours by nature.
-const artFiles = new Set(["dither-canvas.tsx"]);
-
 for (const name of ["ui", "ai-ui"]) {
   test(`@fabrials/${name} components carry no literal colour`, () => {
     const directory = new URL(`${name}/src/`, packages);
     const offenders: string[] = [];
     for (const file of readdirSync(directory)) {
-      if (!file.endsWith(".tsx") || artFiles.has(file)) continue;
+      if (!file.endsWith(".tsx")) continue;
       const literals = sourceLiterals(readFileSync(new URL(file, directory), "utf8"));
       if (literals.length) offenders.push(`${file}: ${literals.join(", ")}`);
     }

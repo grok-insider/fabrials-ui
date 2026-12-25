@@ -381,7 +381,7 @@ test("a dither canvas is an empty, hidden canvas until it paints", () => {
 // ------------------------------------------------------------------------------------------------------- the styles
 
 test("the stylesheet carries the shell pieces, each once", () => {
-  for (const piece of [".fui-dither-canvas[data-failed]", ".fui-sidebar-account-menu", ".fui-sidebar-inset-header", ".fui-editable-text", ".fui-keyboard"])
+  for (const piece of [".fui-dither-canvas[data-painted]", ".fui-sidebar-account-menu", ".fui-sidebar-inset-header", ".fui-editable-text", ".fui-keyboard"])
     assert.equal(styleRules(styles).filter((rule) => rule.at.length === 0 && rule.selectors.includes(piece)).length, 1, piece);
   assert.ok(styles.trimEnd().endsWith("}"), "the sheet is closed");
 });

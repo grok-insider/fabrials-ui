@@ -34,8 +34,4 @@
       transition: opacity 600ms var(--fui-ease);
     }
   }
-  /* The canvas is at 0 opacity until it has painted; a picture that failed keeps the surface it was drawn on. */
-  .fui-dither-canvas[data-failed] {
-    opacity: 1;
-  }
 }
