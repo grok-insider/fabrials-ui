@@ -1,17 +1,17 @@
-import {
-  apiKeyFieldsLabels,
-  apiKeyFormLabels,
-  balanceCardLabels,
-  consumptionViewLabels,
-  linkedAccountUsageLabels,
-  migrationReviewLabels,
-  observationStatusLabels,
-  privateHistoryLabels,
-  providerCardLabels,
-  resetInventoryLabels,
-  routingExplanationLabels,
-  routingPolicyFormLabels,
-  synchronizedAccountsLabels,
+import type {
+  ApiKeyFieldsLabels,
+  ApiKeyFormLabels,
+  BalanceCardLabels,
+  ConsumptionViewLabels,
+  LinkedAccountUsageLabels,
+  MigrationReviewLabels,
+  ObservationStatusLabels,
+  PrivateHistoryLabels,
+  ProviderCardLabels,
+  ResetInventoryLabels,
+  RoutingExplanationLabels,
+  RoutingPolicyFormLabels,
+  SynchronizedAccountsLabels,
 } from "@fabrials/ai-ui";
 
 // The same pieces in Spanish, for the frame the visual suite reads: a translation a product would write, numbers and dates
@@ -20,7 +20,7 @@ import {
 export const esStatus = {
   stale: "Última lectura conocida · ",
   updated: (time: string) => `Actualizado ${time}`,
-} satisfies typeof observationStatusLabels;
+} satisfies ObservationStatusLabels;
 
 export const esReset = {
     title: "Créditos de reinicio",
@@ -41,7 +41,7 @@ export const esReset = {
       expired: "Caducado · actualiza el inventario",
     },
     status: esStatus,
-  } satisfies typeof resetInventoryLabels;
+  } satisfies ResetInventoryLabels;
 
 export const esProvider = {
   connectedProvider: "Proveedor conectado",
@@ -50,12 +50,12 @@ export const esProvider = {
     percent: (value: number) => `${Math.round(value)} %`,
     count: (value: string, suffix: string) => (suffix ? `${value} ${suffix}` : value),
     reset: esReset,
-  } satisfies typeof providerCardLabels;
+  } satisfies ProviderCardLabels;
 
 export const es = {
   routingExplanation: {
     text: "El piloto automático elige una cuenta apta del mismo proveedor. Las cuentas fijadas conservan la suya. No cambia de modelo ni de proveedor.",
-  } satisfies typeof routingExplanationLabels,
+  } satisfies RoutingExplanationLabels,
   routingPolicyForm: {
     enable: (provider: string) => `Activar el piloto automático de ${provider}`,
     enabledHint: "La cuenta mejor situada recibe la siguiente petición sin fijar.",
@@ -63,7 +63,7 @@ export const es = {
     threshold: "Omitir cuentas a partir de este uso de cuota (%)",
     saving: "Guardando…",
     save: "Guardar preferencias de encaminamiento",
-  } satisfies typeof routingPolicyFormLabels,
+  } satisfies RoutingPolicyFormLabels,
   balance: {
     title: "Saldo de crédito",
     available: "Saldo disponible",
@@ -71,15 +71,14 @@ export const es = {
     subscription: "Suscripción",
     purchased: "Créditos comprados",
     status: {},
-  } satisfies typeof balanceCardLabels,
+  } satisfies BalanceCardLabels,
   status: esStatus,
   reset: esReset,
   provider: esProvider,
   sources: {
     sources: (count: number) => `Uso de ${count} origen local`,
-  } satisfies typeof linkedAccountUsageLabels,
+  } satisfies LinkedAccountUsageLabels,
   consumption: {
-    ...consumptionViewLabels,
     tokens: "Tokens",
     recordedBy: (incomplete: boolean) =>
       `Registrado por tus clientes${incomplete ? " · recuento incompleto" : ""}`,
@@ -123,7 +122,7 @@ export const es = {
       partial: "parcial",
       error: "error",
     },
-  } satisfies typeof consumptionViewLabels,
+  } satisfies ConsumptionViewLabels,
   apiKeyForm: {
     title: "Conectar con una clave de API",
     description: "Usa una clave que ya tengas. Las peticiones se facturan a la API de ese proveedor.",
@@ -131,12 +130,12 @@ export const es = {
     save: "Guardar clave de API",
     saved: (provider: string, alias: string) =>
       `Guardado ${provider}/${alias}. La clave no se ha comprobado con el proveedor.`,
-  } satisfies typeof apiKeyFormLabels,
+  } satisfies ApiKeyFormLabels,
   apiKeyFields: {
     provider: "Proveedor",
     account: "Nombre de la cuenta",
     secret: "Clave de API",
-  } satisfies typeof apiKeyFieldsLabels,
+  } satisfies ApiKeyFieldsLabels,
   review: {
     region: "Revisión del traslado",
     from: "Desde",
@@ -144,7 +143,7 @@ export const es = {
     copyApiKey: "Se copia la clave de API. La cuenta importada empieza inactiva.",
     authorizeOAuth: "Autoriza una conexión OAuth nueva en el destino. Los tokens existentes nunca se copian.",
     note: "Las cuentas de origen siguen disponibles. Las importadas no cambian tu cuenta activa ni el encaminamiento.",
-  } satisfies typeof migrationReviewLabels,
+  } satisfies MigrationReviewLabels,
   accounts: {
     region: "Cuentas sincronizadas",
     title: "Cuentas de tus máquinas",
@@ -164,7 +163,7 @@ export const es = {
     tokens: "Tokens",
     estimatedCost: "Coste estimado",
     provider: {},
-  } satisfies typeof synchronizedAccountsLabels,
+  } satisfies SynchronizedAccountsLabels,
   history: {
     title: "Historial privado",
     region: "Historial privado",
@@ -185,5 +184,5 @@ export const es = {
     requestLine: (model: string, input: string, output: string) => `${model} · ${input} de entrada · ${output} de salida`,
     unknownModel: "Modelo desconocido",
     zero: "0",
-  } satisfies typeof privateHistoryLabels,
+  } satisfies PrivateHistoryLabels,
 };

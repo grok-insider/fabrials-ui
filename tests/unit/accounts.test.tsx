@@ -20,6 +20,8 @@ import {
   RoutingPolicyForm,
   SynchronizedAccounts,
   SynchronizedConsumption,
+} from "../../packages/ai-ui/src/index";
+import {
   apiKeyFieldsLabels,
   apiKeyFormLabels,
   balanceCardLabels,
@@ -35,8 +37,9 @@ import {
   routingPolicyFormLabels,
   synchronizedAccountsLabels,
   synchronizedConsumptionLabels,
-} from "../../packages/ai-ui/src/index";
-import { withWords, type AccountsLabels } from "../../packages/ai-ui/src/accounts-labels";
+  withWords,
+  type AccountsLabels,
+} from "../../packages/ai-ui/src/accounts-labels";
 import { LabelsProvider } from "../../packages/ui/src/labels";
 import { plural } from "../../packages/ui/src/format";
 import {
