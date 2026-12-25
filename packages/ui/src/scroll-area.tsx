@@ -1,5 +1,5 @@
 "use client";
-// Origin: shadcn/ui (Base UI Scroll Area), copied 2026-09-22. Restyled with fui- classes in 0.4 so it renders without Tailwind.
+// Origin: shadcn/ui (Base UI Scroll Area), copied 2026-09-22.
 
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import { classes as cn } from "./shared";
@@ -17,7 +17,7 @@ function ScrollArea({
   ...props
 }: Omit<ScrollAreaPrimitive.Root.Props, "className"> & {
   className?: string;
-  /** Fades the edges that have more behind them, up to 2rem and only as far as there is more (0.11). */
+  /** Fades the edges that have more behind them, up to 2rem and only as far as there is more. */
   fade?: boolean;
 }) {
   const named = label !== undefined || labelledBy !== undefined;

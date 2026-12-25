@@ -287,6 +287,7 @@ test("the overlay covers its own area and is hidden from assistive technology un
     </DropOverlay>,
   );
   assert.match(refused, /<div aria-hidden="false" class="fui-drop-overlay-panel" data-refused="">/);
+  assert.match(refused, /class="lucide lucide-ban fui-drop-overlay-icon" aria-hidden="true"/);
   assert.match(refused, /class="fui-drop-overlay-label">That kind of file is not accepted</);
   assert.doesNotMatch(refused, /fui-drop-overlay-description/, "the line that says what may be dropped goes with a healthy drag");
 });
@@ -425,8 +426,7 @@ test("the panel is a tinted plate with a dashed Stormlight edge, over its own ar
   assert.doesNotMatch(String(Object.entries(panel)), /blur|gradient/);
   assert.deepEqual(declared(ui, '.fui-drop-overlay-panel[aria-hidden="true"]'), { visibility: "hidden", opacity: "0" });
   assert.equal(declared(ui, ".fui-drop-overlay").position, "relative");
-  // The refused drag is not a place to drop: its edge is solid and in the danger ink.
-  const refused = declared(ui, ".fui-drop-overlay-panel[data-refused]");
-  assert.equal(refused["border-style"], "solid");
-  assert.equal(refused["border-color"], "var(--fui-danger-ink)");
+  // The refused drag is not a place to drop: a neutral plate with a plain edge, whose icon is the only thing in colour.
+  assert.deepEqual(declared(ui, ".fui-drop-overlay-panel[data-refused]"), { border: "1px solid var(--border)", background: "var(--card)" });
+  assert.equal(declared(ui, ".fui-drop-overlay-panel[data-refused] .fui-drop-overlay-icon").color, "var(--fui-danger-ink)");
 });

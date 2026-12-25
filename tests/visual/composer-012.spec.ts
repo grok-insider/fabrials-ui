@@ -251,6 +251,42 @@ test("the drop panel is announced when it appears, and a drag of the wrong kind 
   await expect(spoken).toHaveText("That kind of file is not accepted");
 });
 
+test("over one area, a drag of text is not taken, and files keep the panel up until they leave or are dropped", async ({ page }) => {
+  await open(page);
+  const area = block(page, "Dropping files").locator(".fui-drop-overlay").nth(1);
+  const panel = area.locator(".fui-drop-overlay-panel");
+  const child = area.getByText("the conversation");
+  /** Sends one event of a drag, and says whether the area took it from the browser. */
+  const drag = (type: string, what: "file" | "text" = "file", on = area) =>
+    on.evaluate(
+      (node, [type, what]) => {
+        const data = new DataTransfer();
+        if (what === "file") data.items.add(new File([new Uint8Array([1])], "plan.png", { type: "image/png" }));
+        else data.setData("text/plain", "a paragraph someone dragged in");
+        return !node.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+      },
+      [type, what] as const,
+    );
+  for (const type of ["dragenter", "dragover", "drop"]) expect(await drag(type, "text"), type).toBe(false);
+  await expect(panel).toHaveAttribute("aria-hidden", "true");
+
+  expect(await drag("dragenter")).toBe(true);
+  await expect(panel).toHaveAttribute("aria-hidden", "false");
+  // Into a child: the browser enters it before it leaves the area. A text that leaves is not the files leaving.
+  await drag("dragenter", "file", child);
+  await drag("dragleave");
+  await drag("dragleave", "text", child);
+  expect(await drag("dragover", "file", child)).toBe(true);
+  await expect(panel).toHaveAttribute("aria-hidden", "false");
+  await drag("dragleave", "file", child);
+  await expect(panel).toHaveAttribute("aria-hidden", "true");
+
+  await drag("dragenter");
+  await expect(panel).toHaveAttribute("aria-hidden", "false");
+  expect(await drag("drop")).toBe(true);
+  await expect(panel).toHaveAttribute("aria-hidden", "true");
+});
+
 test("the pill that picks opens with the keyboard, moves with the arrows, tells its new value and keeps focus on Escape", async ({ page }) => {
   await open(page);
   const pill = page.locator("#effort-pill");

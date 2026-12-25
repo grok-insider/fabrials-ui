@@ -8,6 +8,7 @@ import type { CalendarLabels, DatePickerLabels } from "./calendar";
 import type { ColorRampLabels, SeriesChartLabels } from "./chart";
 import type { CodePanelLabels } from "./code-panel";
 import type { CountLabels } from "./count";
+import type { DropOverlayLabels } from "./drop-overlay";
 import type { ErrorBoundaryLabels } from "./error-boundary";
 import type { FieldLabels } from "./field-parts";
 import type { RepoInfoLabels } from "./files";
@@ -36,6 +37,7 @@ export interface FabrialsLabels {
   copyButton?: Partial<CopyButtonLabels>;
   count?: Partial<CountLabels>;
   datePicker?: Partial<DatePickerLabels>;
+  dropOverlay?: Partial<DropOverlayLabels>;
   errorBoundary?: Partial<ErrorBoundaryLabels>;
   errorState?: Partial<ErrorStateLabels>;
   field?: Partial<FieldLabels>;
