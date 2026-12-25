@@ -78,7 +78,6 @@ const CMDK: Array<[string, Array<[row: string, typed: string, score: number, key
     ["", "", 1],
   ]],
   ["other alphabets and marks", [
-    ["Cronología", "cronologia", 0],
     ["Cronología", "cronología", 0.9999],
     ["Añadir una cuenta", "añadir", 0.989901],
     ["Straße", "strasse", 0],
@@ -110,6 +109,22 @@ for (const [what, cases] of CMDK) {
     for (const [row, typed, score, keywords] of cases) assert.equal(commandScore(row, typed, keywords), score, `${typed} in ${row}`);
   });
 }
+
+test("a word is found without its accents, a step behind the one that is written as it was typed", () => {
+  const found = (row: string, typed: string) => Number(commandScore(row, typed).toFixed(4));
+  assert.equal(found("cronología", "cronología"), 1);
+  assert.equal(found("cronología", "cronologia"), 0.9999);
+  assert.equal(found("cronologia", "cronología"), 0.9999);
+  assert.equal(found("Ελλάδα", "ελλαδα"), 0.9998);
+  assert.ok(commandScore("Ano", "ano") > commandScore("Año", "ano"));
+  // A name from a file system can keep the letter and its accent apart: it is the same name.
+  const apart = "Café menu".normalize("NFD");
+  assert.equal(commandScore(apart, "café"), commandScore("Café menu", "café"));
+  assert.equal(commandScore(apart, "menu"), commandScore("Café menu", "menu"));
+  // Only accents: the parts of a syllable and the signs of a vowel are the word.
+  assert.equal(commandScore("한국어", "하"), 0);
+  assert.equal(commandScore("कि", "का"), 0);
+});
 
 test("the order a person expects: the row itself, its start, a word of it, the letters in between", () => {
   const rows = ["Email", "Open mail settings", "Members", "Mail", "Mail rules"];

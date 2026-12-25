@@ -31,20 +31,26 @@ const PART = 0.8; // a jump to what follows a slash, a dot, a bracket
 const JUMP = 0.17; // a jump into the middle of a word
 const SWAP = 0.1; // two letters in the wrong order, or one typed twice
 const SKIPPED = 0.999; // each word or letter jumped over
-const CASE = 0.9999; // a capital for a small letter, or the reverse
+const CASE = 0.9999; // a capital for a small letter, a letter without its accent, or the reverse
 
 const SPACE = /[\s-]/;
 const MARK = /[\\/_+.#"@[({&]/;
 
-const plain = (text: string) => text.toLowerCase().replace(/[\s-]/g, " ");
+const ACCENTS = /[\u0300-\u036f]/g;
+
+/** One sign for each letter, so that a place in the text is the same place in what is compared. */
+const whole = (text: string) => text.normalize("NFC").replace(ACCENTS, "");
+/** What is compared: small letters without their accents, and a space for a hyphen. */
+const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(ACCENTS, "").normalize("NFC").replace(/[\s-]/g, " ");
 
 /**
  * How well a row answers what is typed: 1 is the row itself, 0 is no match. The letters have to appear in order, and one
  * that starts a word is worth far more than one in the middle of it.
  */
 export function commandScore(value: string, search: string, keywords: readonly string[] = []) {
-  const text = [value, ...keywords].join(" ");
+  const text = whole([value, ...keywords].join(" "));
   const letters = plain(text);
+  const asked = whole(search);
   const typed = plain(search);
   const known = new Map<number, number>();
 
@@ -67,7 +73,7 @@ export function commandScore(value: string, search: string, keywords: readonly s
           // The words before the first match cost nothing; the ones between two matches do.
           if (start > 0) score *= SKIPPED ** (edge ? text.slice(start, at - 1).split(edge).length - 1 : at - start);
         }
-        if (text[at] !== search[index]) score *= CASE;
+        if (text[at] !== asked[index]) score *= CASE;
       }
       const before = letters[at - 1];
       if ((score < SWAP && before === next) || (next === letter && before !== letter)) score = Math.max(score, best(at + 1, index + 2) * SWAP);

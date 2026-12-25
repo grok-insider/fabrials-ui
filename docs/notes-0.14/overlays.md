@@ -101,7 +101,7 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 
 ### Command palette
 
-- **The list no longer comes from cmdk.** Exports, props, the `cmdk-*` attributes and the `data-*` states are the same, and so are the scores: a row that matched still matches, with the same number. A page with a palette loads 40 KB less (12.5 compressed).
+- **The list no longer comes from cmdk.** Exports, props, the `cmdk-*` attributes and the `data-*` states are the same, and so are the scores: a row that matched still matches, with the same number. A word is found without its accents too: "cronologia" finds Cronología. A page with a palette loads 40 KB less (12.5 compressed).
 - **What it finds is in order.** The groups are sorted by their best row (they kept the order of the page), and an empty input gives the order of the page back. A row with `forceMount` keeps its place and its group shows with it.
 - **Answers that arrive late.** A row that comes while something is typed is found by its text, and the keys stay on the first row until a person moves them.
 - **The keys and the focus.** The first row is named by the input from the start (`aria-activedescendant`), `onValueChange` is told without a `value` too, a page does not scroll to a list further down it when it loads, a click on a row leaves the focus in the input, Shift+Home and Shift+End select text, and Enter on a button inside a row is that button's.
@@ -221,7 +221,6 @@ Sentences of `DESIGN.md` that change, with what to write instead.
 - "`AlertDialogAction` is a plain button and the host closes the dialog": done. Its comment and its page say so, and `closeOnClick` closes it.
 - "Move `recharts`, `embla-carousel-react`, `cmdk` and `react-resizable-panels` to optional peers or subpaths": `cmdk` is gone.
 - "Remove deprecated names": `DialogActions`, `StatusPopover`, `CommandOptionList` and `CommandOption` are gone. `variant` of `Alert`, `destructive` of `DropdownMenuItem`, and `children` and `returnFocusRef` of `InlineConfirm` are deprecated and can go in the next breaking release.
-- New, open: the search of a palette does not fold accents ("medico" does not find "médico"), as cmdk's did not.
 - New, open: a server draws only the room of a `SidePanel` that is open from the start; its content comes when the page hydrates.
 
 ## Tokens

@@ -1224,7 +1224,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["CommandDialog.title", "string", "Its name, for a screen reader. LabelsProvider sets it as labels.command.title. Default \"Command palette\"."],
       ["CommandDialog.description", "string", "What it is for, for a screen reader. LabelsProvider sets it as labels.command.description. Default \"Search for a page or an action.\"."],
     ],
-    "The focus stays in the input: the arrows move over the rows, Home and End go to the ends, Alt with an arrow goes from group to group, and Enter runs the row. A row matches when it has the letters that are typed in their order, and the best match comes first. A letter with Ctrl is the page's, so the key that opens a palette can close it. CommandDialog does not add a Command: write one inside it. It appears in place, because a key called it.",
+    "The focus stays in the input: the arrows move over the rows, Home and End go to the ends, Alt with an arrow goes from group to group, and Enter runs the row. A row matches when it has the letters that are typed in their order, with or without their accents, and the best match comes first. A letter with Ctrl is the page's, so the key that opens a palette can close it. CommandDialog does not add a Command: write one inside it. It appears in place, because a key called it.",
   ),
   ui(
     "command-trigger",
