@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CircleAlert, CircleCheck, MoreHorizontal, RefreshCw, Settings, Wrench } from "lucide-react";
+import { MoreHorizontal, Settings, Wrench } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -70,7 +70,6 @@ import {
   SidePanelFooter,
   SidePanelHeader,
   SidePanelTitle,
-  StatusPopover,
   Switch,
   Tabs,
   TabsContent,
@@ -784,41 +783,6 @@ function KeepMountedPage() {
   );
 }
 
-// ------------------------------------------------------------ Status popovers
-
-function StatusPopoversPage() {
-  const [checked, setChecked] = useState(false);
-  return (
-    <Page title="Status popovers" description="A status that is one sentence long: an icon or an icon and a word that opens a popover with what to do about it.">
-      <Block title="States" description="Ok, needs a look (warning), failed (danger), a visible word, and compact, which hides the word and keeps it in the name.">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-2)", alignItems: "center" }}>
-          <StatusPopover title="Permissions" description="You can move and label messages here." icon={<CircleCheck aria-hidden />} />
-          <StatusPopover title="Permissions" description="Some actions are unavailable on this account." icon={<CircleAlert aria-hidden />} attention="warning">
-            <Button variant="secondary" size="sm"><RefreshCw aria-hidden />Refresh</Button>
-          </StatusPopover>
-          <StatusPopover title="Permissions" description="They could not be loaded. Check the connection." icon={<CircleAlert aria-hidden />} attention label="Failed">
-            <Button variant="secondary" size="sm"><RefreshCw aria-hidden />Try again</Button>
-          </StatusPopover>
-          <StatusPopover title="Sync" description="Everything is up to date." icon={<CircleCheck aria-hidden />} label="Synced" />
-          <StatusPopover title="Sync" description="Everything is up to date." icon={<CircleCheck aria-hidden />} label="Synced" compact />
-        </div>
-      </Block>
-      <Block title="Open" description="The popup is a dialog named by its title; Escape returns focus to the trigger.">
-        <div style={{ minHeight: "12rem" }}>
-          <StatusPopover title="Permissions" description="Some actions are unavailable on this account." icon={<CircleAlert aria-hidden />} attention="warning" label="Limited" defaultOpen align="start">
-            <Switch checked={checked} onCheckedChange={setChecked} aria-label="Remember" />
-          </StatusPopover>
-        </div>
-      </Block>
-      <Block title="Right to left">
-        <div dir="rtl" style={{ display: "flex", gap: "var(--fui-space-2)" }}>
-          <StatusPopover title="الأذونات" description="بعض الإجراءات غير متاحة." icon={<CircleAlert aria-hidden />} attention="warning" label="محدود" />
-        </div>
-      </Block>
-    </Page>
-  );
-}
-
 export const FixedDialog: Story = { render: () => <FixedDialogPage /> };
 export const LongTitle: Story = { render: () => <LongTitlePage /> };
 export const TwoLineTitle: Story = { render: () => <TwoLineTitlePage /> };
@@ -841,4 +805,3 @@ export const DrawerUnderHeaderRtl: Story = { render: () => <DrawerUnderHeaderPag
 export const SidePanels: Story = { render: () => <SidePanelPage /> };
 export const SidePanelsRtl: Story = { render: () => <SidePanelPage rtl /> };
 export const KeepMounted: Story = { render: () => <KeepMountedPage /> };
-export const StatusPopovers: Story = { render: () => <StatusPopoversPage /> };

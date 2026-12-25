@@ -122,6 +122,25 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - A row that is a link (`render={<a href="…" />}`) needs no rule for its colour or its underline.
 - The classes stay. The parts of `ContextMenu`, but for its trigger and its content, are the dropdown menu's under their own names.
 
+### `StatusPopover` is gone
+
+A status that takes a sentence is a `Popover` behind a ghost button named with it. Colour the icon yourself when the state needs attention:
+
+```tsx
+<Popover>
+  <PopoverTrigger render={<Button variant="ghost" size="icon" aria-label="Permissions: some actions are not available" />}>
+    <CircleAlert aria-hidden style={{ color: "var(--fui-warning-ink)" }} />
+  </PopoverTrigger>
+  <PopoverContent>
+    <PopoverHeader>
+      <PopoverTitle>Permissions</PopoverTitle>
+      <PopoverDescription>Some actions are not available on this account.</PopoverDescription>
+    </PopoverHeader>
+    <Button variant="outline" size="sm">Ask for access</Button>
+  </PopoverContent>
+</Popover>
+```
+
 ### The launcher of a palette
 
 - **`CommandTrigger` is an outline button** of the height of the buttons and fields beside it: 40 px, or `size="sm"` and `"lg"`. It was a grey fill and always 44 px. `variant="outline"` can go: it is the default.

@@ -32,7 +32,6 @@ export * from "./collapsible";
 export * from "./scroll-area";
 export * from "./hover-card";
 export * from "./popover";
-export * from "./status-popover";
 export * from "./navigation-menu";
 export * from "./button-group";
 export * from "./input-group";

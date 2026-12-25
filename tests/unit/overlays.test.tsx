@@ -14,7 +14,6 @@ import {
   DialogBody,
   DialogFooter,
   DrawerSwipeHandle,
-  StatusPopover,
 } from "../../packages/ui/src/index";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
 
@@ -320,17 +319,6 @@ test("the corner stays anchored to the whole layout: its parent, the column, mak
 });
 
 // ------------------------------------------------------------ Status, description
-
-test("StatusPopover: an icon trigger is named by title and description, a labelled one by title and label; attention is a status ink", () => {
-  const icon = renderToStaticMarkup(<StatusPopover title="Permissions" description="Some actions are unavailable." icon={<svg />} attention="warning" />);
-  assert.match(icon, /<span class="fui-status-popover" data-attention="warning">/);
-  assert.match(icon, /aria-label="Permissions: Some actions are unavailable\."/);
-  assert.match(icon, /title="Some actions are unavailable\."/);
-  const label = renderToStaticMarkup(<StatusPopover title="Sync" description="Up to date." icon={<svg />} label="Synced" compact attention />);
-  assert.match(label, /data-attention="danger" data-compact="true"/);
-  assert.match(label, /<span class="fui-sr-only">Sync: <\/span><span class="fui-sr-only">Synced<\/span>/);
-  for (const tone of ["danger", "warning"]) assert.equal(declared(styles, `.fui-status-popover[data-attention="${tone}"]`).color, `var(--fui-${tone}-ink)`);
-});
 
 test("DescriptionList layout auto follows its own width: stacked under 30rem, a 8 to 11rem term column from it", () => {
   assert.match(renderToStaticMarkup(<DescriptionList layout="auto">x</DescriptionList>), /data-layout="auto"/);

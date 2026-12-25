@@ -3,7 +3,7 @@
 // Previews for the controls added to the catalogue in 0.7: brand, data, navigation and chrome.
 // Synthetic data only.
 import { useEffect, useState, type ReactNode } from "react";
-import { Archive, AtSign, Bell, CircleAlert, ContactRound, Ellipsis, Eye, FileText, Forward, Inbox, Layers, MailOpen, Plus, Reply, Search, Settings, Star, Trash2, UserPlus } from "lucide-react";
+import { Archive, AtSign, Bell, ContactRound, Ellipsis, Eye, FileText, Forward, Inbox, Layers, MailOpen, Plus, Reply, Search, Settings, Star, Trash2, UserPlus } from "lucide-react";
 import { ProviderIcon } from "@fabrials/ai-ui";
 import {
   Accordion,
@@ -38,7 +38,6 @@ import {
   FileSize,
   IconButton,
   Input,
-  StatusPopover,
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
@@ -960,14 +959,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
     <Frame width="field">
       <CommandTrigger label="Search or run a command" keys={["mod", "K"]} />
       <CommandTrigger label="Search or run a command" keys={["mod", "K"]} compact />
-    </Frame>
-  ),
-  "status-popover": () => (
-    <Frame inline>
-      <StatusPopover title="Permissions" description="Some actions are unavailable on this account." icon={<CircleAlert aria-hidden />} attention="warning" label="Limited">
-        <Button variant="secondary" size="sm">Refresh</Button>
-      </StatusPopover>
-      <StatusPopover title="Sync" description="Everything is up to date." icon={<Inbox aria-hidden />} />
     </Frame>
   ),
   "provider-icon": () => (

@@ -1,4 +1,4 @@
-/* Popover, Tooltip, HoverCard and StatusPopover, and how everything that comes over the page arrives and leaves. */
+/* Popover, Tooltip and HoverCard, and how everything that comes over the page arrives and leaves. */
 @layer components {
   /* It fades and comes 4 px from the side it belongs to, and leaves faster than it came. A tooltip, passed over more often than
      anything, takes the short length both ways, and so does a veil. What a key opened is there at once, as is the tooltip after the
@@ -80,9 +80,6 @@
     padding: var(--fui-space-1) 0;
     overflow: hidden;
   }
-  .fui-popover.fui-status-popover-content {
-    width: min(20rem, calc(100vw - 2rem));
-  }
   .fui-popover.fui-date-picker-popover {
     width: auto;
     max-width: calc(100vw - 1rem);
@@ -143,26 +140,5 @@
   }
   .fui-hover-card {
     width: 16rem;
-  }
-  .fui-status-popover {
-    display: inline-flex;
-    flex: none;
-    color: var(--muted-foreground);
-  }
-  .fui-status-popover[data-attention="danger"] {
-    color: var(--fui-danger-ink);
-  }
-  .fui-status-popover[data-attention="warning"] {
-    color: var(--fui-warning-ink);
-  }
-  .fui-status-popover-trigger {
-    color: inherit;
-  }
-  .fui-status-popover-trigger[data-size="lg"] {
-    padding-inline: var(--fui-space-3);
-  }
-  .fui-status-popover[data-compact] .fui-status-popover-trigger[data-size="lg"] {
-    min-inline-size: var(--fui-control-height-lg);
-    padding-inline: 0;
   }
 }

@@ -604,18 +604,6 @@ test("AuthLayout: beside help the card anchors to the start of its column, the c
   expect(Math.abs(plain.cardLeft - (plain.mainWidth - plain.cardWidth) / 2)).toBeLessThanOrEqual(1);
 });
 
-test("a status popover opens from its named trigger and Escape returns focus to it", async ({ page }) => {
-  await open(page, "tests-overlays--status-popovers");
-  const trigger = page.getByRole("button", { name: /^Permissions: Some actions are unavailable/ }).first();
-  await trigger.focus();
-  await page.keyboard.press("Enter");
-  const popup = page.getByRole("dialog", { name: "Permissions" }).first();
-  await expect(popup).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(popup).toBeHidden();
-  await expect(trigger).toBeFocused();
-});
-
 // ------------------------------------------------- a sheet under a header, the Close variant, the sticky footer
 
 const drawerId = (rtl: boolean) => `tests-overlays--drawer-under-header${rtl ? "-rtl" : ""}`;

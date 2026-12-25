@@ -32,7 +32,6 @@ import {
   Skeleton,
   Spinner,
   Stat,
-  StatusDot,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -365,25 +364,6 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
         <div className="min-w-0">
           <div className="truncate text-[11px] font-semibold text-foreground">Kaladin S.</div>
           <div className="truncate text-[10px] text-muted-foreground">Maintainer · EU-Central</div>
-        </div>
-      </div>
-    </div>
-  ),
-
-  "status-popover": () => (
-    <div className="grid w-full max-w-[13.5rem] gap-1 text-left">
-      <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-card px-2 py-0.5 text-[10px] text-foreground">
-        <StatusDot tone="success" label="Operational" hideLabel />
-        <span>Operational</span>
-      </div>
-      <div className="grid gap-0.5 rounded-lg border border-border bg-popover px-2 py-1.5 font-mono text-[10px] shadow-sm">
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">eu-central</span>
-          <span className="text-success-ink">28 ms</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">us-east</span>
-          <span className="text-success-ink">36 ms</span>
         </div>
       </div>
     </div>

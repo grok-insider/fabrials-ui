@@ -99,7 +99,6 @@ const stories: Record<string, string> = {
   "overlays-drawer-rtl": "tests-overlays--drawers-rtl",
   "overlays-side-panel": "tests-overlays--side-panels",
   "overlays-keep-mounted": "tests-overlays--keep-mounted",
-  "overlays-status-popovers": "tests-overlays--status-popovers",
   "commands-launcher": "tests-commands--launcher",
   "commands-site-header": "tests-commands--in-the-site-header",
   "commands-palette": "tests-commands--palette-dialog",

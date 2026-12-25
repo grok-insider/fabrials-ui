@@ -3,6 +3,7 @@
 // The ways of using what 0.12 added to the overlays and the media: the new parts of the combobox, the close key of a
 // popover, a viewer wired for a whole page, and a gallery. Packages only, synthetic data, nothing running by itself.
 import { useState } from "react";
+import { CircleAlert } from "lucide-react";
 import {
   Button,
   Combobox,
@@ -26,6 +27,7 @@ import {
   Popover,
   PopoverClose,
   PopoverContent,
+  PopoverDescription,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
@@ -75,10 +77,45 @@ function RangePopover() {
 export const popoverExamples: ExampleSet = {
   examples: [
     {
-      id: "close",
-      title: "A panel with its own close key",
+      id: "status",
+      title: "A status behind an icon",
       description:
-        "`PopoverClose` is the corner key a dialog has: a ghost X named Close, which stays in the corner while the popover scrolls. Put it last in `PopoverContent`, so focus lands on the content first, and a `PopoverHeader` leaves it room.",
+        "In a header or a toolbar, a state that takes a sentence and one thing to do about it. The button has the whole status as its name, because a screen reader sees no icon, and the icon has the ink of the state.",
+      code: `<Popover>
+  <PopoverTrigger render={<Button variant="ghost" size="icon" aria-label="Permissions: some actions are not available" />}>
+    <CircleAlert aria-hidden style={{ color: "var(--fui-warning-ink)" }} />
+  </PopoverTrigger>
+  <PopoverContent align="start">
+    <PopoverHeader>
+      <PopoverTitle>Permissions</PopoverTitle>
+      <PopoverDescription>Some actions are not available on this account.</PopoverDescription>
+    </PopoverHeader>
+    <Button variant="outline" size="sm">Ask for access</Button>
+  </PopoverContent>
+</Popover>`,
+      render: () => (
+        <Popover>
+          <PopoverTrigger render={<Button variant="ghost" size="icon" aria-label="Permissions: some actions are not available" />}>
+            <CircleAlert aria-hidden style={{ color: "var(--fui-warning-ink)" }} />
+          </PopoverTrigger>
+          <PopoverContent align="start">
+            <PopoverHeader>
+              <PopoverTitle>Permissions</PopoverTitle>
+              <PopoverDescription>Some actions are not available on this account.</PopoverDescription>
+            </PopoverHeader>
+            <Button variant="outline" size="sm">
+              Ask for access
+            </Button>
+          </PopoverContent>
+        </Popover>
+      ),
+      align: "start",
+    },
+    {
+      id: "close",
+      title: "A panel with an X",
+      description:
+        "`PopoverClose` is the X of a dialog: it stays in the corner while the panel scrolls. Put it last in `PopoverContent`, so that the focus lands on the content first. A `PopoverHeader` leaves it room.",
       code: `<Popover>
   <PopoverTrigger render={<Button variant="outline" />}>Range: {range}</PopoverTrigger>
   <PopoverContent>
@@ -100,7 +137,7 @@ export const popoverExamples: ExampleSet = {
       id: "room",
       title: "Never taller than the room it has",
       description:
-        "A popover is never taller than the space Base UI measured for it (`max-block-size: var(--available-height)`) and scrolls inside. Before, a tall one ran off a short window. Here the list is long enough to scroll.",
+        "A panel takes the room there is between its button and the edge of the window, and scrolls inside it. This one has twelve rows: make the window short to see it.",
       code: `<Popover>
   <PopoverTrigger render={<Button variant="outline" />}>Long list</PopoverTrigger>
   <PopoverContent>

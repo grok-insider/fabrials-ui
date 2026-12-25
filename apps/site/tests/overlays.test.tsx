@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Behaviour of the overlay, command and auth pieces: dialogs with a fixed footer, keepMounted, the non-modal Sheet, the
-// IME guard, accordion rows, the command launcher, BulkActions kept mounted, AuthLayout order, StatusPopover.
+// IME guard, accordion rows, the command launcher, BulkActions kept mounted, AuthLayout order.
 // Markup and CSS hooks are asserted in tests/unit/overlays.test.tsx (bun); this file needs a DOM, so it lives with the site's
 // jsdom suite and runs against the built package (bun run build first).
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -51,6 +51,9 @@ import {
   LabelsProvider,
   Popover,
   PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
   PopoverTrigger,
   Sheet,
   SheetContent,
@@ -62,7 +65,6 @@ import {
   SidePanelClose,
   SidePanelHeader,
   SidePanelTitle,
-  StatusPopover,
 } from "@fabrials/ui";
 
 // Base UI keeps page-level markers (inert, scroll lock) while a modal dialog is open; a test that leaves one open would leak them
@@ -723,36 +725,31 @@ describe("AuthLayout", () => {
   });
 });
 
-describe("StatusPopover", () => {
-  it("opens a dialog named by its title from a named trigger, and Escape returns focus to it", async () => {
+describe("Popover", () => {
+  it("says a status behind an icon: the button is named with it, the panel by its title, and Escape gives the focus back", async () => {
     const user = userEvent.setup();
     render(
-      <StatusPopover title="Permissions" description="Some actions are unavailable." icon={<span />} attention="warning">
-        <Button>Refresh</Button>
-      </StatusPopover>,
+      <Popover>
+        <PopoverTrigger render={<Button variant="ghost" size="icon" aria-label="Permissions: some actions are not available" />}>
+          <svg aria-hidden />
+        </PopoverTrigger>
+        <PopoverContent>
+          <PopoverHeader>
+            <PopoverTitle>Permissions</PopoverTitle>
+            <PopoverDescription>Some actions are not available on this account.</PopoverDescription>
+          </PopoverHeader>
+          <Button>Ask for access</Button>
+        </PopoverContent>
+      </Popover>,
     );
-    const trigger = screen.getByRole("button", { name: "Permissions: Some actions are unavailable." });
-    expect(trigger.getAttribute("title")).toBe("Some actions are unavailable.");
-    expect(document.querySelector(".fui-status-popover")?.getAttribute("data-attention")).toBe("warning");
-    await user.click(trigger);
-    const dialog = await screen.findByRole("dialog", { name: "Permissions" });
-    expect(within(dialog).getByRole("button", { name: "Refresh" })).toBeTruthy();
+    const trigger = screen.getByRole("button", { name: "Permissions: some actions are not available" });
+    trigger.focus();
+    await user.keyboard("{Enter}");
+    const panel = await screen.findByRole("dialog", { name: "Permissions", description: "Some actions are not available on this account." });
+    await waitFor(() => expect(document.activeElement).toBe(within(panel).getByRole("button", { name: "Ask for access" })));
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    await waitFor(() => expect(document.activeElement).toBe(trigger));
-  });
-
-  it("with a label the name is title and label, and compact keeps that name", () => {
-    render(
-      <>
-        <StatusPopover title="Sync" description="Up to date." icon={<span />} label="Synced" attention />
-        <StatusPopover title="Sync" description="Up to date." icon={<span />} label="Later" compact />
-      </>,
-    );
-    // (the visually hidden "Sync: " part loses its trailing space in jsdom, which has no layout: the browser adds it)
-    expect(screen.getByRole("button", { name: /^Sync:\s*Synced$/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Sync:\s*Later$/ })).toBeTruthy();
-    expect(document.querySelectorAll(".fui-status-popover")[0].getAttribute("data-attention")).toBe("danger");
+    expect(document.activeElement).toBe(trigger);
   });
 });
 
