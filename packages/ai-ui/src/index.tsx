@@ -220,7 +220,6 @@ export {
 export {
   CHECKPOINT_LABELS,
   END_THRESHOLD,
-  SCROLL_BUTTON_LABELS,
   scrollButtonName,
   type ConversationAnchor,
   type ConversationCheckpointsLabels,

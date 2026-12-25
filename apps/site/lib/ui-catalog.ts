@@ -1691,7 +1691,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["ConversationEmpty.description", "ReactNode", "What a thread shows before its first message: a paragraph, not a heading, so the page keeps its own outline."],
       ["ConversationEmpty.icon", "ReactNode", "What a thread shows before its first message: a paragraph, not a heading, so the page keeps its own outline."],
       ["useConversation()", "hook", "atEnd, locked, unread, hasNew, scrollToEnd and scrollToMessage, for anything inside the conversation."],
-      ["END_THRESHOLD, SCROLL_BUTTON_LABELS, CHECKPOINT_LABELS, scrollButtonName", "constants and a function", "The pieces a host's own key or rail is drawn from: how near the end still counts as being there (48 px), the English words of the jump key and of the rail, and the sentence the key says (Jump to latest, 3 new messages, counted through Intl.PluralRules). Exported and named here rather than in the import above, which is the one a reader writes."],
+      ["END_THRESHOLD, CHECKPOINT_LABELS, scrollButtonName", "constants and a function", "For a key or a rail of your own: how near the end still counts as being there (48 px), the English words of the rail, and what a jump key says from the words you give it and the count."],
     ],
     "The parent needs a height: the conversation fills it. It opens at the end without animating there, follows growth through a ResizeObserver instead of a timer (one placement per frame, never a smooth scroll per token), and lets go the moment a wheel, a finger, PageUp, Home or a selection says the reader is reading. Under reduced motion every scroll of ours is instant.",
   ),

@@ -274,7 +274,6 @@ function helperCalls(ui: UI, ai: AI, spreadsheet: Spreadsheet): Array<[string, (
     ["attachmentDetail", () => ai.attachmentDetail({ id: "a", mediaType: "application/pdf", name: "brief.pdf", size: 26_214_400 })],
     ["sourcesLabel", () => ai.sourcesLabel(3)],
     ["searchDoneLabel", () => ai.searchDoneLabel(2, 1)],
-    ["scrollButtonName", () => ai.scrollButtonName(ai.SCROLL_BUTTON_LABELS, 2, false)],
   ];
 }
 
