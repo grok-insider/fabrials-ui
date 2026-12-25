@@ -368,12 +368,14 @@ test("a menu row cuts a long name by default, keeps a trailing count and tag at 
           height: name.getBoundingClientRect().height,
           line: parseFloat(style.lineHeight),
           tailWidth: tail === name ? 0 : Math.round(tail.getBoundingClientRect().width * 10) / 10,
+          tailEnd: Math.round(link.getBoundingClientRect().right - tail.getBoundingClientRect().right),
         };
       };
       return {
         cutPlain: info("Cut labels", "#long"),
         cutCount: info("Cut labels", "#count"),
         cutTag: info("Cut labels", "#tag"),
+        cutOwnTag: info("Cut labels", "#own-tag"),
         cutSub: info("Cut labels", "#sub-long"),
         wrapPlain: info("Wrapped labels", "#long"),
         wrapCount: info("Wrapped labels", "#count"),
@@ -381,7 +383,7 @@ test("a menu row cuts a long name by default, keeps a trailing count and tag at 
       };
     });
   const narrow = await measure();
-  for (const key of ["cutPlain", "cutCount", "cutTag", "cutSub"] as const) {
+  for (const key of ["cutPlain", "cutCount", "cutTag", "cutOwnTag", "cutSub"] as const) {
     expect(narrow[key].whiteSpace, key).toBe("nowrap");
     expect(narrow[key].ellipsis, key).toBe("ellipsis");
     expect(narrow[key].cut, key).toBe(true);
@@ -396,6 +398,8 @@ test("a menu row cuts a long name by default, keeps a trailing count and tag at 
   const wide = await measure();
   expect(narrow.cutCount.tailWidth).toBe(wide.cutCount.tailWidth);
   expect(narrow.cutTag.tailWidth).toBe(wide.cutTag.tailWidth);
+  // A tag a host draws with badgeVariants() is a tag too: as wide, and at the end of the row.
+  for (const { cutTag, cutOwnTag } of [narrow, wide]) expect([cutOwnTag.tailWidth, cutOwnTag.tailEnd]).toEqual([cutTag.tailWidth, cutTag.tailEnd]);
   expect(narrow.cutCount.tailWidth).toBeGreaterThan(0);
   expect(narrow.wrapCount.tailWidth).toBe(wide.wrapCount.tailWidth);
 });

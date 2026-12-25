@@ -24,7 +24,6 @@ import {
   CopyMessageAction,
   GenerationFrame,
   MessageActions,
-  SourceTally,
   SuggestionChips,
   TaskList,
   ToolCall,
@@ -46,7 +45,6 @@ type WorkflowStep = {
   toolOutput: Record<string, unknown>;
   durationMs: number;
   addedTokens: number;
-  source?: string;
   streamChunk: string;
 };
 
@@ -75,7 +73,6 @@ const WORKFLOWS: Record<
         toolOutput: { baselineMs: 284, spikeMs: 642, affectedRoute: "/v1/responses" },
         durationMs: 180,
         addedTokens: 14_200,
-        source: "https://ui.fabrials.com/docs/stat",
         streamChunk: "P95 latency jumped from 284 ms to 642 ms at 14:12 UTC on `/v1/responses`. ",
       },
       {
@@ -90,7 +87,6 @@ const WORKFLOWS: Record<
         toolOutput: { changed: ["retry_backoff_ms", "upstream_pool"], culprit: "upstream_pool: eu-west-2 cold start" },
         durationMs: 240,
         addedTokens: 28_600,
-        source: "https://ui.fabrials.com/docs/tool-call",
         streamChunk: "The trigger was a cold upstream pool added to `eu-west-2` with zero warm connections. ",
       },
       {
@@ -105,7 +101,6 @@ const WORKFLOWS: Record<
         toolOutput: { projectedP95Ms: 296, quotaHeadroom: "68%", safeToApply: true },
         durationMs: 310,
         addedTokens: 19_400,
-        source: "https://ui.fabrials.com/docs/working-light",
         streamChunk: "Pinning traffic back to `eu-central-1` restores projected P95 to 296 ms with 68% headroom. ",
       },
       {
@@ -120,7 +115,6 @@ const WORKFLOWS: Record<
         toolOutput: { status: "ready_for_approval", reversible: true },
         durationMs: 150,
         addedTokens: 11_800,
-        source: "https://ui.fabrials.com/docs/agent-thinking",
         streamChunk: "Rollback is staged and awaiting human approval — no production state has changed.",
       },
     ],
@@ -146,7 +140,6 @@ const WORKFLOWS: Record<
         toolOutput: { matches: 6, files: ["shell.css", "billing.css"] },
         durationMs: 210,
         addedTokens: 16_800,
-        source: "https://ui.fabrials.com/docs/design",
         streamChunk: "Found 6 legacy hex colours across `shell.css` and `billing.css`. ",
       },
       {
@@ -161,7 +154,6 @@ const WORKFLOWS: Record<
         toolOutput: { mapped: 6, contrastVerified: "WCAG AA (light + dark)" },
         durationMs: 190,
         addedTokens: 21_500,
-        source: "https://ui.fabrials.com/docs/design#colour",
         streamChunk: "All 6 map cleanly to `--background`, `--card`, and `--fui-surface-inset` with AA contrast in both themes. ",
       },
       {
@@ -176,7 +168,6 @@ const WORKFLOWS: Record<
         toolOutput: { passed: 3, warnings: 0 },
         durationMs: 270,
         addedTokens: 14_900,
-        source: "https://ui.fabrials.com/docs/installation",
         streamChunk: "Forced-colors, logical properties, and reduced-motion checks all pass with zero warnings.",
       },
     ],
@@ -202,7 +193,6 @@ const WORKFLOWS: Record<
         toolOutput: { landmarks: 4, skippedHeadings: 0 },
         durationMs: 140,
         addedTokens: 12_400,
-        source: "https://ui.fabrials.com/docs/page-header",
         streamChunk: "Landmark hierarchy and heading levels are clean across desktop and 390 px mobile. ",
       },
       {
@@ -217,7 +207,6 @@ const WORKFLOWS: Record<
         toolOutput: { checked: 24, belowMinimum: 1, element: "revoke-key-icon" },
         durationMs: 220,
         addedTokens: 18_100,
-        source: "https://ui.fabrials.com/docs/icon-button",
         streamChunk: "One icon trigger (`revoke-key-icon`) measured 32 px on touch; switching it to `size=\"touch\"` fixes it cleanly.",
       },
     ],
@@ -234,7 +223,6 @@ export function AgentWorkbenchDemo() {
   const [stepIndex, setStepIndex] = useState(1);
   const [autoRun, setAutoRun] = useState(true);
   const [extraContext, setExtraContext] = useState(0);
-  const [genEffect, setGenEffect] = useState<"plain" | "ripple" | "refine" | "scan">("plain");
   const [genStatus, setGenStatus] = useState<"generating" | "done">("done");
   const [pickedFollowUp, setPickedFollowUp] = useState<string | null>(null);
 
@@ -267,10 +255,6 @@ export function AgentWorkbenchDemo() {
   }));
 
   const completedSteps = workflow.steps.slice(0, stepIndex);
-  const sources = workflow.steps
-    .slice(0, Math.min(stepIndex + 1, totalSteps))
-    .map((s) => s.source)
-    .filter((s): s is string => Boolean(s));
 
   const toolTokens = completedSteps.reduce((sum, s) => sum + s.addedTokens, 0) + (finished ? 0 : Math.round(activeStep.addedTokens * 0.45));
   const streamText =
@@ -391,10 +375,6 @@ export function AgentWorkbenchDemo() {
               })}
             </div>
 
-            {sources.length > 0 && (
-              <SourceTally sources={sources} label={finished ? "Verified references" : "Reading references"} />
-            )}
-
             {finished && (
               <div className="grid gap-2 pt-1">
                 <SuggestionChips
@@ -434,36 +414,13 @@ export function AgentWorkbenchDemo() {
           <div className="pg-well">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="pg-section-label">Image generation</span>
-              <div className="flex items-center gap-2">
-                <ToggleGroup
-                  aria-label="Generation effect"
-                  size="sm"
-                  value={[genEffect]}
-                  onValueChange={(next) => {
-                    if (next[0]) {
-                      setGenEffect(next[0] as typeof genEffect);
-                      setGenStatus("generating");
-                    }
-                  }}
-                >
-                  <ToggleGroupItem value="plain">Plain</ToggleGroupItem>
-                  <ToggleGroupItem value="ripple">Ripple</ToggleGroupItem>
-                  <ToggleGroupItem value="refine">Refine</ToggleGroupItem>
-                  <ToggleGroupItem value="scan">Scan</ToggleGroupItem>
-                </ToggleGroup>
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => setGenStatus((s) => (s === "generating" ? "done" : "generating"))}
-                >
-                  <Sparkles />
-                  {genStatus === "generating" ? "Finish" : "Generate"}
-                </Button>
-              </div>
+              <Button size="xs" variant="outline" onClick={() => setGenStatus((s) => (s === "generating" ? "done" : "generating"))}>
+                <Sparkles />
+                {genStatus === "generating" ? "Finish" : "Generate"}
+              </Button>
             </div>
             <GenerationFrame
               status={genStatus}
-              effect={genEffect === "plain" ? undefined : genEffect}
               aspectRatio="16 / 10"
               alt="Orchard terraces at sunset"
               src={genStatus === "done" ? ORCHARD : undefined}

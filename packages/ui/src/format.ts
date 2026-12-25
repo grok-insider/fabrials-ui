@@ -21,10 +21,13 @@ export type CountOptions = {
 const isLocale = (value: Intl.LocalesArgument | object): value is Intl.LocalesArgument =>
   value === undefined || typeof value === "string" || Array.isArray(value) || value instanceof Intl.Locale;
 
+/** Three decimals or three figures, whichever says more: "1,204.375", and "0.00012" where three decimals would be 0. */
+const EXACT: Intl.NumberFormatOptions = { maximumFractionDigits: 3, maximumSignificantDigits: 3, roundingPriority: "morePrecision" };
+
 /** A count in the locale's digits and grouping: "1,204", "1.204", "١٬٢٠٤". The second argument is a locale, or options. */
 export function formatCount(count: number, options?: Intl.LocalesArgument | CountOptions): string {
   const { locale, compact }: CountOptions = isLocale(options) ? { locale: options } : options;
-  return numberFormat(locale, { signDisplay: "negative", ...(compact && { notation: "compact", maximumFractionDigits: 1 }) }).format(count);
+  return numberFormat(locale, { signDisplay: "negative", ...(compact ? { notation: "compact", maximumFractionDigits: 1 } : EXACT) }).format(count);
 }
 
 /** An amount of money: "$12.50", "12,50 €". `digits` fixes the decimals ("$13", "$0.0042"). What rounds to nothing has no sign. */
@@ -117,6 +120,8 @@ export type DurationOptions = {
   hours?: "auto" | "always" | "never";
   /** "04:59" instead of "4:59". */
   padMinutes?: boolean;
+  /** Whether `short` writes tenths under ten seconds. Off for a clock that ticks once a second: "3s". */
+  tenths?: boolean;
 };
 
 /**
@@ -125,7 +130,7 @@ export type DurationOptions = {
  */
 export function formatDuration(
   ms: number,
-  { style = "clock", locale, round = "down", hours: showHours = "auto", padMinutes = false }: DurationOptions = {},
+  { style = "clock", locale, round = "down", hours: showHours = "auto", padMinutes = false, tenths: showTenths = true }: DurationOptions = {},
 ): string {
   const length = Number.isFinite(ms) ? Math.max(0, ms) : 0;
   const whole = round === "up" ? Math.ceil : Math.floor;
@@ -148,7 +153,7 @@ export function formatDuration(
   if (style === "short") {
     // Under ten seconds the tenths still say something; from an hour up the seconds no longer do.
     const tenths = whole(length / 100) / 10;
-    if (tenths < 10) return unit(tenths, "second", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    if (showTenths && tenths < 10) return unit(tenths, "second", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     if (total < 60) return unit(total, "second");
     if (hours === 0) return `${unit(minutes, "minute")} ${unit(seconds, "second", { minimumIntegerDigits: 2 })}`;
     return `${unit(hours, "hour", { useGrouping: false })} ${unit(minutes, "minute", { minimumIntegerDigits: 2 })}`;

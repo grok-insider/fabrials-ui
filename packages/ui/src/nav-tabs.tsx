@@ -25,8 +25,9 @@ export function NavTabs({ label, className, children, ref, ...props }: NavTabsPr
     },
     [ref],
   );
+  // Firefox stops Tab at whatever scrolls. Here the links are the stops, and the strip follows them.
   return (
-    <nav ref={setStrip} aria-label={label} data-slot="nav-tabs" className={classes("fui-tabs-strip", className)} {...props}>
+    <nav ref={setStrip} aria-label={label} data-slot="nav-tabs" className={classes("fui-tabs-strip", className)} tabIndex={-1} {...props}>
       <div className="fui-tabs-list" data-variant="underline">
         {children}
       </div>

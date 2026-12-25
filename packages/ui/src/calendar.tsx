@@ -1,29 +1,35 @@
 "use client";
-// Origin: Fabrials, 0.10. Written for this system with react-day-picker's prop names (mode, selected, onSelect, month,
-// disabled, weekStartsOn, numberOfMonths, today), so code written for shadcn's calendar keeps working through the shim.
-// Dates are local calendar days: a Date at midnight in the reader's time zone, never a UTC instant.
+// The prop names are react-day-picker's (mode, selected, onSelect, month, disabled, weekStartsOn, numberOfMonths, today), so code
+// written for shadcn's calendar works through the shim. Dates are local calendar days: a Date at midnight in the reader's time
+// zone, never a UTC instant.
 
-import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { IconKey } from "./icon-key";
-import { useLabels, useLocale } from "./labels";
-import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { memo, useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type SyntheticEvent } from "react";
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { canonicalSize, type SizeWord } from "./canonical-size";
 import {
   addDays,
   addMonths,
   compareDays,
   firstDayOfWeek,
+  gridLocale,
+  isInRange,
   isSameDay,
   matchesDate,
   monthIndex,
+  parseISODate,
   startOfDay,
   startOfMonth,
   toISODate,
   type DateMatcher,
   type DateRange,
 } from "./dates";
+import { useFieldControl } from "./field-context";
+import { IconKey } from "./icon-key";
+import { dateFormat, numberFormat } from "./intl";
+import { useLabels, useLocale } from "./labels";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { assignRef, classes } from "./shared";
-import { dateFormat } from "./intl";
+import { useIsMobile } from "./use-media-query";
 
 export { firstDayOfWeek, isSameDay, matchesDate, parseISODate, toISODate, type DateMatcher, type DateRange } from "./dates";
 
@@ -61,10 +67,11 @@ type CalendarCommon = Omit<ComponentProps<"div">, "onSelect" | "defaultValue" | 
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   /**
    * The locale of month and weekday names and of the week's first day. Default: a `LabelsProvider`'s, else "en", so the
-   * server and the browser draw the same month. Until 0.11 the default was the device's locale.
+   * server and the browser draw the same month.
    */
   locale?: Intl.LocalesArgument;
   numberOfMonths?: number;
+  /** The days of the months around, which fill the first and last weeks. Default: with one month, because two would draw them twice. */
   showOutsideDays?: boolean;
   /** Today, for tests and for a host in another time zone. */
   today?: Date;
@@ -100,6 +107,51 @@ function nextRange(range: DateRange | undefined, day: Date): DateRange {
   return compareDays(day, range.from) < 0 ? { from: day, to: range.from } : { from: range.from, to: day };
 }
 
+const mark = (on: boolean) => (on ? "" : undefined);
+
+type DayProps = {
+  /** `yyyy-mm-dd`, which the grid reads back from what was pressed. */
+  iso: string;
+  number: string;
+  /** The whole date, for a reader who does not see the month around the number. */
+  name: string;
+  outside: boolean;
+  today: boolean;
+  off: boolean;
+  /** The chosen date, or an end of the chosen range. */
+  picked: boolean;
+  /** Picked, or between the two ends. */
+  chosen: boolean;
+  /** On the plate of the range, which runs to the day under the pointer until the second end is chosen. */
+  inRange: boolean;
+  /** Where Tab stops. */
+  stop: boolean;
+};
+
+/** Drawn again only when something about it changes: a range follows the pointer over every day it crosses. */
+const Day = memo(function Day({ iso, number, name, outside, today, off, picked, chosen, inRange, stop }: DayProps) {
+  return (
+    <td aria-selected={chosen || undefined} data-in-range={mark(inRange)}>
+      <CalendarDayButton
+        data-day={iso}
+        data-outside={mark(outside)}
+        data-today={mark(today)}
+        data-selected={mark(picked)}
+        data-disabled={mark(off)}
+        aria-current={today ? "date" : undefined}
+        aria-disabled={off || undefined}
+        aria-label={name}
+        tabIndex={stop ? 0 : -1}
+      >
+        {number}
+      </CalendarDayButton>
+    </td>
+  );
+});
+
+/** The day an event happened on. */
+const dayOf = (event: SyntheticEvent) => parseISODate((event.target as Element).closest<HTMLElement>("[data-day]")?.dataset.day);
+
 /**
  * A month grid for picking a date or a range. Arrows move a day or a week, Home and End go to the week's ends, Page Up
  * and Page Down change the month (with Shift, the year), Enter or Space chooses. Six weeks are always drawn, so the
@@ -121,113 +173,103 @@ export function Calendar(props: CalendarProps) {
     weekStartsOn,
     locale: ownLocale,
     numberOfMonths = 1,
-    showOutsideDays = true,
-    today: todayProp,
+    showOutsideDays = numberOfMonths === 1,
+    today = new Date(),
     autoFocus = false,
-    previousMonthLabel: ownPreviousMonthLabel,
-    nextMonthLabel: ownNextMonthLabel,
+    previousMonthLabel,
+    nextMonthLabel,
     className,
     ref,
     ...rest
   } = props;
-  const locale = useLocale(ownLocale);
-  const { previousMonth: previousMonthLabel, nextMonth: nextMonthLabel } = useLabels("calendar", CALENDAR_LABELS, {
-    previousMonth: ownPreviousMonthLabel,
-    nextMonth: ownNextMonthLabel,
-  });
+  const locale = gridLocale(useLocale(ownLocale));
+  const labels = useLabels("calendar", CALENDAR_LABELS, { previousMonth: previousMonthLabel, nextMonth: nextMonthLabel });
   const range = mode === "range";
-  const today = startOfDay(todayProp ?? new Date());
+  const controlled = "selected" in props;
   const [ownSelection, setOwnSelection] = useState<Date | DateRange | undefined>(defaultSelected);
-  const selection = selected !== undefined || "selected" in props ? selected : ownSelection;
-  const single = !range ? (selection as Date | undefined) : undefined;
+  const selection = controlled ? selected : ownSelection;
+  const single = range ? undefined : (selection as Date | undefined);
   const span = range ? (selection as DateRange | undefined) : undefined;
-  const anchor = single ?? span?.from ?? today;
-  const [ownMonth, setOwnMonth] = useState(() => startOfMonth(defaultMonth ?? anchor));
-  const shown = startOfMonth(month ?? ownMonth);
-  const [focused, setFocused] = useState<Date>(() => startOfDay(anchor));
-  const [hovered, setHovered] = useState<Date | undefined>();
+  const anchor = startOfDay(single ?? span?.from ?? today);
+  const [ownMonth, setOwnMonth] = useState(defaultMonth ?? anchor);
+  const [focused, setFocused] = useState(anchor);
+  const [looked, setLooked] = useState<string>();
   const moved = useRef(autoFocus);
   const root = useRef<HTMLDivElement | null>(null);
   const id = useId();
-  const firstWeekday = weekStartsOn ?? firstDayOfWeek(locale);
 
-  const lastShown = addMonths(shown, numberOfMonths - 1);
-  const canGoBack = !startMonth || monthIndex(shown) > monthIndex(startMonth);
-  const canGoForward = !endMonth || monthIndex(lastShown) < monthIndex(endMonth);
-  const setMonth = (next: Date) => {
-    let target = startOfMonth(next);
-    if (startMonth && monthIndex(target) < monthIndex(startMonth)) target = startOfMonth(startMonth);
-    if (endMonth && monthIndex(target) + numberOfMonths - 1 > monthIndex(endMonth)) target = addMonths(startOfMonth(endMonth), -(numberOfMonths - 1));
-    if (month === undefined) setOwnMonth(target);
-    if (monthIndex(target) !== monthIndex(shown)) onMonthChange?.(target);
-  };
-  const isDisabled = (date: Date) =>
-    matchesDate(date, disabled) ||
-    (!!startMonth && monthIndex(date) < monthIndex(startMonth)) ||
-    (!!endMonth && monthIndex(date) > monthIndex(endMonth));
-
-  // The day that holds the tab stop: the focused day while it is on show, else the selection, today or the 1st.
-  const visible = (date: Date) => monthIndex(date) >= monthIndex(shown) && monthIndex(date) <= monthIndex(lastShown);
-  const tabStop = visible(focused) ? focused : [single, span?.from, today].find((date) => date && visible(date)) ?? shown;
+  const shown = startOfMonth(month ?? ownMonth);
+  const at = monthIndex(shown);
+  const earliest = startMonth ? monthIndex(startMonth) : -Infinity;
+  const latest = endMonth ? monthIndex(endMonth) : Infinity;
+  const isShown = (date: Date) => monthIndex(date) >= at && monthIndex(date) < at + numberOfMonths;
+  const isOff = (date: Date) => matchesDate(date, disabled) || monthIndex(date) < earliest || monthIndex(date) > latest;
+  // The focused day while it is on show, else the selection, today or the 1st.
+  const tabStop = [focused, single, span?.from, today].find((date) => date && isShown(date)) ?? shown;
 
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    root.current?.querySelector<HTMLButtonElement>(`[data-day="${toISODate(tabStop)}"]:not([data-outside])`)?.focus();
+    root.current?.querySelector<HTMLElement>(`[data-day="${toISODate(tabStop)}"]:not([data-outside])`)?.focus();
   });
 
-  const choose = (day: Date) => {
-    if (isDisabled(day)) return;
+  /** Shows a month, inside the limits: the first one, when several are shown. */
+  const show = (index: number) => {
+    const next = addMonths(shown, Math.max(earliest, Math.min(index, latest - numberOfMonths + 1)) - at);
+    if (month === undefined) setOwnMonth(next);
+    if (monthIndex(next) !== at) onMonthChange?.(next);
+  };
+  const goTo = (day: Date) => {
+    moved.current = true;
     setFocused(day);
-    if (!visible(day)) setMonth(monthIndex(day) < monthIndex(shown) ? day : addMonths(day, -(numberOfMonths - 1)));
-    if (range) {
-      const next = nextRange(span, day);
-      if (selected === undefined && !("selected" in props)) setOwnSelection(next);
-      (onSelect as RangeSelection["onSelect"])?.(next, day);
-    } else {
-      const next = isSameDay(single, day) && !required ? undefined : day;
-      if (selected === undefined && !("selected" in props)) setOwnSelection(next);
-      (onSelect as SingleSelection["onSelect"])?.(next, day);
-    }
+    if (!isShown(day)) show(monthIndex(day) < at ? monthIndex(day) : monthIndex(day) - numberOfMonths + 1);
+  };
+  const choose = (day: Date | undefined) => {
+    if (!day || isOff(day)) return;
+    goTo(day);
+    const next = range ? nextRange(span, day) : isSameDay(single, day) && !required ? undefined : day;
+    if (!controlled) setOwnSelection(next);
+    (onSelect as ((next: Date | DateRange | undefined, day: Date) => void) | undefined)?.(next, day);
   };
 
+  const firstWeekday = weekStartsOn ?? firstDayOfWeek(locale);
   const move = (event: KeyboardEvent<HTMLElement>) => {
-    const from = tabStop;
-    const weekday = (from.getDay() - firstWeekday + 7) % 7;
-    const steps: Record<string, () => Date> = {
-      ArrowLeft: () => addDays(from, getComputedStyle(event.currentTarget).direction === "rtl" ? 1 : -1),
-      ArrowRight: () => addDays(from, getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1),
-      ArrowUp: () => addDays(from, -7),
-      ArrowDown: () => addDays(from, 7),
-      Home: () => addDays(from, -weekday),
-      End: () => addDays(from, 6 - weekday),
-      PageUp: () => addMonths(from, event.shiftKey ? -12 : -1),
-      PageDown: () => addMonths(from, event.shiftKey ? 12 : 1),
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const forward = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
+    const weekday = (tabStop.getDay() - firstWeekday + 7) % 7;
+    const months = event.shiftKey ? 12 : 1;
+    const steps: Record<string, Date> = {
+      ArrowLeft: addDays(tabStop, -forward),
+      ArrowRight: addDays(tabStop, forward),
+      ArrowUp: addDays(tabStop, -7),
+      ArrowDown: addDays(tabStop, 7),
+      Home: addDays(tabStop, -weekday),
+      End: addDays(tabStop, 6 - weekday),
+      PageUp: addMonths(tabStop, -months),
+      PageDown: addMonths(tabStop, months),
     };
-    const step = steps[event.key];
-    if (!step) return;
+    const next = steps[event.key];
+    if (!next) return;
     event.preventDefault();
-    let next = step();
-    if (startMonth && monthIndex(next) < monthIndex(startMonth)) next = startOfMonth(startMonth);
-    if (endMonth && monthIndex(next) > monthIndex(endMonth)) next = new Date(endMonth.getFullYear(), endMonth.getMonth() + 1, 0);
-    moved.current = true;
-    setFocused(next);
-    if (!visible(next)) setMonth(monthIndex(next) < monthIndex(shown) ? next : addMonths(next, -(numberOfMonths - 1)));
+    if (startMonth && monthIndex(next) < earliest) goTo(startOfMonth(startMonth));
+    else if (endMonth && monthIndex(next) > latest) goTo(addDays(addMonths(startOfMonth(endMonth), 1), -1));
+    else goTo(next);
   };
+
+  // With one end chosen, the plate runs to the day under the pointer or the keyboard.
+  const unfinished = !!span?.from && !span.to;
+  const look = parseISODate(unfinished ? looked : undefined);
+  const preview = look && !isOff(look) && !isSameDay(look, span?.from) ? nextRange(span, look) : undefined;
 
   const caption = dateFormat(locale, { month: "long", year: "numeric" });
   const full = dateFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  // Short names unless the locale's are long words (Arabic, Hebrew): then the narrow letter, with the full name as abbr.
-  const short = dateFormat(locale, { weekday: "short" });
-  const weekdayShort = [0, 1, 2, 3, 4, 5, 6].some((day) => short.format(new Date(2023, 0, 1 + day)).length > 4)
-    ? dateFormat(locale, { weekday: "narrow" })
-    : short;
+  const digits = numberFormat(locale, { useGrouping: false });
   const weekdayLong = dateFormat(locale, { weekday: "long" });
-  const dayNumber = dateFormat(locale, { day: "numeric" });
+  const short = dateFormat(locale, { weekday: "short" });
   // 2023-01-01 is a Sunday: day i of that week is weekday i.
   const weekdays = Array.from({ length: 7 }, (_, index) => new Date(2023, 0, 1 + ((firstWeekday + index) % 7)));
-  const preview = range && span?.from && !span.to && hovered && !isSameDay(hovered, span.from) ? nextRange(span, hovered) : undefined;
-  const shownRange = preview ?? span;
+  // Short names, unless the locale's are long words (Arabic, Hebrew): then the letter.
+  const weekdayShort = weekdays.some((day) => short.format(day).length > 4) ? dateFormat(locale, { weekday: "narrow" }) : short;
 
   return (
     <div
@@ -238,32 +280,49 @@ export function Calendar(props: CalendarProps) {
       }}
       data-slot="calendar"
       data-mode={mode}
-      data-range={range && shownRange?.from ? (shownRange.to ? "complete" : "partial") : undefined}
-      data-preview={preview ? "" : undefined}
+      data-range={span?.from ? (span.to || preview ? "complete" : "partial") : undefined}
+      data-preview={mark(!!preview)}
       className={classes("fui-calendar", className)}
-      onMouseLeave={() => setHovered(undefined)}
     >
       <div className="fui-calendar-nav">
-        <IconKey size="icon-sm" label={previousMonthLabel} disabled={!canGoBack} onClick={() => setMonth(addMonths(shown, -1))}>
-          <ChevronLeft aria-hidden="true" className="fui-calendar-chevron" />
+        <IconKey size="icon-sm" label={labels.previousMonth} disabled={at <= earliest} focusableWhenDisabled onClick={() => show(at - 1)}>
+          <ChevronLeft aria-hidden="true" />
         </IconKey>
-        <IconKey size="icon-sm" label={nextMonthLabel} disabled={!canGoForward} onClick={() => setMonth(addMonths(shown, 1))}>
-          <ChevronRight aria-hidden="true" className="fui-calendar-chevron" />
+        <IconKey
+          size="icon-sm"
+          label={labels.nextMonth}
+          disabled={at + numberOfMonths - 1 >= latest}
+          focusableWhenDisabled
+          onClick={() => show(at + 1)}
+        >
+          <ChevronRight aria-hidden="true" />
         </IconKey>
       </div>
-      <div className="fui-calendar-months">
+      <div
+        className="fui-calendar-months"
+        onClick={(event) => choose(dayOf(event))}
+        onFocus={(event) => {
+          const day = dayOf(event);
+          if (!day) return;
+          if (isShown(day)) setFocused(day);
+          setLooked(toISODate(day));
+        }}
+        onKeyDown={move}
+        onMouseLeave={() => setLooked(undefined)}
+        onMouseOver={(event) => {
+          const day = unfinished && dayOf(event);
+          if (day) setLooked(toISODate(day));
+        }}
+      >
         {Array.from({ length: numberOfMonths }, (_, offset) => {
-          const current = addMonths(shown, offset);
-          const first = startOfMonth(current);
+          const first = addMonths(shown, offset);
           const lead = (first.getDay() - firstWeekday + 7) % 7;
-          const days = Array.from({ length: 42 }, (_, index) => addDays(first, index - lead));
-          const captionId = `${id}-caption-${offset}`;
           return (
             <div key={offset} className="fui-calendar-month">
-              <div className="fui-calendar-caption" id={captionId} aria-live="polite">
+              <div className="fui-calendar-caption" id={`${id}-caption-${offset}`} aria-live="polite">
                 {caption.format(first)}
               </div>
-              <table role="grid" aria-labelledby={captionId} className="fui-calendar-grid" onKeyDown={move}>
+              <table role="grid" aria-labelledby={`${id}-caption-${offset}`} className="fui-calendar-grid">
                 <thead>
                   <tr>
                     {weekdays.map((weekday) => (
@@ -276,45 +335,26 @@ export function Calendar(props: CalendarProps) {
                 <tbody>
                   {Array.from({ length: 6 }, (_, week) => (
                     <tr key={week}>
-                      {days.slice(week * 7, week * 7 + 7).map((day) => {
-                        const outside = day.getMonth() !== first.getMonth();
-                        if (outside && !showOutsideDays) return <td key={day.getTime()} role="presentation" />;
-                        const off = isDisabled(day);
-                        // With several months the neighbours' days appear twice: only their own month marks the range.
-                        const marked = !outside || numberOfMonths === 1 ? shownRange : undefined;
-                        const start = !!marked?.from && isSameDay(day, marked.from);
-                        const end = !!marked?.to && isSameDay(day, marked.to);
-                        const between = !!marked?.from && !!marked.to && compareDays(day, marked.from) > 0 && compareDays(day, marked.to) < 0;
-                        const own = !outside || numberOfMonths === 1;
-                        const endpoint = own && (range ? isSameDay(day, span?.from) || isSameDay(day, span?.to) : isSameDay(day, single));
-                        const chosen =
-                          endpoint || (own && range && !!span?.from && !!span.to && compareDays(day, span.from) > 0 && compareDays(day, span.to) < 0);
-                        const stop = !outside && isSameDay(day, tabStop);
+                      {weekdays.map((_, column) => {
+                        const day = addDays(first, week * 7 + column - lead);
+                        const iso = toISODate(day);
+                        const outside = monthIndex(day) !== at + offset;
+                        if (outside && !showOutsideDays) return <td key={iso} role="presentation" />;
+                        const picked = isSameDay(day, single) || isSameDay(day, span?.from) || isSameDay(day, span?.to);
                         return (
-                          <td key={day.getTime()} aria-selected={chosen || undefined} data-outside={outside ? "" : undefined}>
-                            <CalendarDayButton
-                              data-day={toISODate(day)}
-                              data-outside={outside ? "" : undefined}
-                              data-today={isSameDay(day, today) ? "" : undefined}
-                              data-selected={endpoint ? "" : undefined}
-                              data-range-start={range && start ? "" : undefined}
-                              data-range-end={range && end ? "" : undefined}
-                              data-range-middle={range && between ? "" : undefined}
-                              data-disabled={off ? "" : undefined}
-                              aria-disabled={off || undefined}
-                              aria-current={isSameDay(day, today) ? "date" : undefined}
-                              aria-label={full.format(day)}
-                              tabIndex={stop ? 0 : -1}
-                              onClick={() => choose(day)}
-                              onFocus={() => {
-                                if (!outside) setFocused(day);
-                                if (range) setHovered(day);
-                              }}
-                              onMouseEnter={() => range && setHovered(day)}
-                            >
-                              {dayNumber.format(day)}
-                            </CalendarDayButton>
-                          </td>
+                          <Day
+                            key={iso}
+                            iso={iso}
+                            number={digits.format(day.getDate())}
+                            name={full.format(day)}
+                            outside={outside}
+                            today={isSameDay(day, today)}
+                            off={isOff(day)}
+                            picked={picked}
+                            chosen={picked || isInRange(day, span)}
+                            inRange={isInRange(day, preview ?? span)}
+                            stop={!outside && isSameDay(day, tabStop)}
+                          />
                         );
                       })}
                     </tr>
@@ -329,290 +369,230 @@ export function Calendar(props: CalendarProps) {
   );
 }
 
-type PickerCalendarProps = Pick<CalendarCommon, "startMonth" | "endMonth" | "weekStartsOn" | "today" | "numberOfMonths" | "showOutsideDays">;
+type PickerProps = Omit<ComponentProps<"button">, "children" | "defaultValue" | "type" | "value"> &
+  Pick<CalendarCommon, "startMonth" | "endMonth" | "weekStartsOn" | "today" | "numberOfMonths" | "showOutsideDays"> & {
+    /** `sm` is 32 px, `default` 40, `lg` 44. */
+    size?: SizeWord;
+    /** Days that cannot be chosen (the calendar's `disabled` matcher). */
+    disabledDates?: DateMatcher | DateMatcher[];
+    /** "Pick a date" (or "Pick dates") by default; a `LabelsProvider` sets it and `clearLabel` (scope `datePicker`). */
+    placeholder?: string;
+    /** The locale of the date on the trigger and of the calendar. Default: a `LabelsProvider`'s, else "en". */
+    locale?: Intl.LocalesArgument;
+    /** How the chosen date is written on the trigger. */
+    format?: Intl.DateTimeFormatOptions;
+    /** Posts the value as `yyyy-mm-dd` (a range posts `name` and `name` + "End"). */
+    name?: string;
+    /** Says that a date is needed. A form that must have one checks what it was posted. */
+    required?: boolean;
+    /** Adds a clear button while something is chosen. */
+    clearable?: boolean;
+    clearLabel?: string;
+    /** The field: the trigger and its clear button. Every other prop goes to the trigger. */
+    className?: string;
+  };
 
-type PickerBase = PickerCalendarProps & {
-  /** Days that cannot be chosen (the calendar's `disabled` matcher). */
-  disabledDates?: DateMatcher | DateMatcher[];
-  /** "Pick a date" (or "Pick dates") by default; a `LabelsProvider` sets it and `clearLabel` (scope `datePicker`). */
-  placeholder?: string;
-  /** The locale of the date on the trigger and of the calendar. Default: a `LabelsProvider`'s, else "en". */
-  locale?: Intl.LocalesArgument;
-  /** How the chosen date is written on the trigger. */
-  format?: Intl.DateTimeFormatOptions;
-  /** Posts the value as `yyyy-mm-dd` (a range posts `name` and `name` + "End"). */
-  name?: string;
-  id?: string;
-  disabled?: boolean;
-  /** Adds a clear button while something is chosen. */
-  clearable?: boolean;
-  clearLabel?: string;
-  className?: string;
-  "aria-label"?: string;
-  "aria-labelledby"?: string;
-  "aria-describedby"?: string;
-  /** Marks the field invalid (a hairline in the danger ink); say why with `aria-describedby`. */
-  "aria-invalid"?: boolean | "true" | "false";
-  ref?: Ref<HTMLButtonElement>;
-};
-
-function PickerShell({
-  text,
-  empty,
-  onClear,
-  clearable,
-  clearLabel,
-  disabled,
-  invalid,
-  id,
-  className,
-  calendar,
-  open,
-  setOpen,
-  hidden,
-  trigger,
-}: {
-  text: ReactNode;
-  empty: boolean;
-  onClear: () => void;
-  clearable: boolean;
-  clearLabel: string;
-  disabled?: boolean;
-  invalid?: boolean | "true" | "false";
-  id?: string;
-  className?: string;
-  calendar: (close: () => void, root: Ref<HTMLDivElement>) => ReactNode;
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  hidden: ReactNode;
-  trigger: Omit<ComponentProps<"button">, "children">;
-}) {
-  const calendarRoot = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  return (
-    <div
-      className={classes("fui-date-picker", className)}
-      data-empty={empty ? "" : undefined}
-      data-disabled={disabled ? "" : undefined}
-      data-invalid={invalid === true || invalid === "true" ? "" : undefined}
-    >
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          render={
-            <button
-              {...trigger}
-              ref={(node) => {
-                triggerRef.current = node;
-                const ref = trigger.ref;
-                return assignRef(ref, node);
-              }}
-              type="button"
-              id={id}
-              disabled={disabled}
-              className="fui-input fui-date-picker-trigger"
-            />
-          }
-        >
-          <CalendarDays aria-hidden="true" className="fui-date-picker-icon" />
-          <span className="fui-date-picker-value">{text}</span>
-        </PopoverTrigger>
-        <PopoverContent
-          align="start"
-          className="fui-date-picker-popover"
-          initialFocus={() => calendarRoot.current?.querySelector<HTMLElement>('[data-slot="calendar-day"][tabindex="0"]') ?? true}
-        >
-          {calendar(() => setOpen(false), calendarRoot)}
-        </PopoverContent>
-      </Popover>
-      {clearable && !empty && !disabled ? (
-        <IconKey
-          type="button"
-          size="icon-sm"
-          label={clearLabel}
-          data-hit="end"
-          className="fui-date-picker-clear"
-          onClick={() => {
-            onClear();
-            triggerRef.current?.focus();
-          }}
-        >
-          <X aria-hidden="true" />
-        </IconKey>
-      ) : null}
-      {hidden}
-    </div>
-  );
+function useValue<T>(value: T | null | undefined, initial: T | null, onChange: ((next: T | null) => void) | undefined) {
+  const [own, setOwn] = useState(initial);
+  return [
+    value === undefined ? own : value,
+    (next: T | null) => {
+      if (value === undefined) setOwn(next);
+      onChange?.(next);
+    },
+  ] as const;
 }
 
-export type DatePickerProps = PickerBase & {
-  value?: Date | null;
-  defaultValue?: Date | null;
-  onValueChange?: (date: Date | null) => void;
-};
-
-/**
- * A date field that opens a calendar. The trigger is a button that reads the date (or the placeholder); choosing a
- * day closes the calendar and returns focus to it. With `name`, the date posts as `yyyy-mm-dd`.
- */
-export function DatePicker({
-  value,
-  defaultValue = null,
-  onValueChange,
-  placeholder: ownPlaceholder,
-  locale: ownLocale,
-  format = { dateStyle: "medium" },
-  name,
-  id,
-  disabled,
-  clearable = false,
-  clearLabel: ownClearLabel,
-  className,
+/** What the two pickers share: a select whose list is a calendar. */
+function Picker({
+  text,
+  days,
+  selection,
+  onClear,
+  size,
   disabledDates,
-  ref,
+  placeholder,
+  clearLabel = "",
+  clearable = false,
+  locale,
   startMonth,
   endMonth,
   weekStartsOn,
   today,
   numberOfMonths,
   showOutsideDays,
-  "aria-invalid": invalid,
-  ...aria
-}: DatePickerProps) {
-  const locale = useLocale(ownLocale);
-  const { placeholder, clear: clearLabel } = useLabels("datePicker", DATE_PICKER_LABELS, { placeholder: ownPlaceholder, clear: ownClearLabel });
-  const [own, setOwn] = useState<Date | null>(defaultValue);
+  name,
+  className,
+  onKeyDown,
+  ref,
+  ...props
+}: Omit<PickerProps, "format"> & {
+  /** What the trigger reads, once something is chosen. */
+  text: string | undefined;
+  /** What a form gets: the date, or the two ends. */
+  days: ReadonlyArray<Date | null | undefined>;
+  selection: (close: () => void) => SingleSelection | RangeSelection;
+  onClear: () => void;
+}) {
   const [open, setOpen] = useState(false);
-  const date = value !== undefined ? value : own;
-  const set = (next: Date | null) => {
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next);
-  };
+  const { required, ...control } = useFieldControl(props);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const popup = useRef<HTMLDivElement | null>(null);
   return (
-    <PickerShell
-      text={date ? dateFormat(locale, format).format(date) : placeholder}
-      empty={!date}
-      onClear={() => set(null)}
-      clearable={clearable}
-      clearLabel={clearLabel}
-      disabled={disabled}
-      invalid={invalid}
-      id={id}
-      className={className}
-      open={open}
-      setOpen={setOpen}
-      trigger={{ ...aria, ref }}
-      hidden={name ? <input type="hidden" name={name} value={date ? toISODate(date) : ""} /> : null}
-      calendar={(close, root) => (
-        <Calendar
-          ref={root}
-          mode="single"
-          selected={date ?? undefined}
-          required
-          onSelect={(next) => {
-            if (!next) return;
-            set(next);
-            close();
+    <div className={classes("fui-date-picker", className)} data-size={canonicalSize(size, "default")}>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          {...control}
+          ref={(node: HTMLButtonElement | null) => {
+            trigger.current = node;
+            return assignRef(ref, node);
           }}
-          disabled={disabledDates}
-          locale={locale}
-          startMonth={startMonth}
-          endMonth={endMonth}
-          weekStartsOn={weekStartsOn}
-          today={today}
-          numberOfMonths={numberOfMonths}
-          showOutsideDays={showOutsideDays}
-        />
-      )}
+          // Not a plain button: a label names a button in place of what is written on it, and the date would not be read.
+          role="combobox"
+          aria-required={required || undefined}
+          data-placeholder={mark(!text)}
+          className="fui-input fui-select-trigger fui-date-picker-trigger"
+          onKeyDown={(event) => {
+            onKeyDown?.(event);
+            if (event.key !== "ArrowDown" || event.defaultPrevented || open) return;
+            event.preventDefault();
+            event.currentTarget.click();
+          }}
+        >
+          <span>{text ?? placeholder}</span>
+          <CalendarIcon aria-hidden="true" size={16} />
+        </PopoverTrigger>
+        <PopoverContent
+          ref={popup}
+          align="start"
+          aria-label={placeholder}
+          className="fui-date-picker-popover"
+          initialFocus={() => popup.current?.querySelector<HTMLElement>('[data-day][tabindex="0"]') ?? true}
+        >
+          <Calendar
+            {...selection(() => setOpen(false))}
+            disabled={disabledDates}
+            endMonth={endMonth}
+            locale={locale}
+            numberOfMonths={numberOfMonths}
+            showOutsideDays={showOutsideDays}
+            startMonth={startMonth}
+            today={today}
+            weekStartsOn={weekStartsOn}
+          />
+        </PopoverContent>
+      </Popover>
+      {clearable && text && !control.disabled ? (
+        <IconKey
+          size="xs"
+          label={clearLabel}
+          className="fui-date-picker-clear"
+          onClick={() => {
+            onClear();
+            trigger.current?.focus();
+          }}
+        >
+          <X aria-hidden="true" />
+        </IconKey>
+      ) : null}
+      {name
+        ? days.map((day, index) => (
+            <input key={index} type="hidden" name={index ? `${name}End` : name} value={day ? toISODate(day) : ""} disabled={control.disabled} />
+          ))
+        : null}
+    </div>
+  );
+}
+
+export type DatePickerProps = PickerProps & {
+  value?: Date | null;
+  defaultValue?: Date | null;
+  onValueChange?: (date: Date | null) => void;
+};
+
+/**
+ * A date field that opens a calendar, with the click, Enter, Space or the down arrow. The trigger reads the date (or the
+ * placeholder); choosing a day closes the calendar and returns focus to it. With `name`, the date posts as `yyyy-mm-dd`.
+ */
+export function DatePicker({
+  value,
+  defaultValue = null,
+  onValueChange,
+  placeholder,
+  clearLabel,
+  locale: ownLocale,
+  format = { dateStyle: "medium" },
+  ...props
+}: DatePickerProps) {
+  const locale = gridLocale(useLocale(ownLocale));
+  const labels = useLabels("datePicker", DATE_PICKER_LABELS, { placeholder, clear: clearLabel });
+  const [date, setDate] = useValue(value, defaultValue, onValueChange);
+  return (
+    <Picker
+      {...props}
+      locale={locale}
+      placeholder={labels.placeholder}
+      clearLabel={labels.clear}
+      text={date ? dateFormat(locale, format).format(date) : undefined}
+      days={[date]}
+      selection={(close) => ({
+        selected: date ?? undefined,
+        required: true,
+        onSelect: (next) => {
+          setDate(next ?? null);
+          close();
+        },
+      })}
+      onClear={() => setDate(null)}
     />
   );
 }
 
-export type DateRangePickerProps = PickerBase & {
+export type DateRangePickerProps = PickerProps & {
   value?: DateRange | null;
   defaultValue?: DateRange | null;
   onValueChange?: (range: DateRange | null) => void;
 };
 
-/** Two dates in one field: the first choice starts the range, the second ends it and closes the calendar. */
+/**
+ * Two dates in one field: the first choice starts the range, the second ends it and closes the calendar. It shows two months, or
+ * one on a narrow screen.
+ */
 export function DateRangePicker({
   value,
   defaultValue = null,
   onValueChange,
-  placeholder: ownPlaceholder,
+  placeholder,
+  clearLabel,
   locale: ownLocale,
   format = { dateStyle: "medium" },
-  name,
-  id,
-  disabled,
-  clearable = false,
-  clearLabel: ownClearLabel,
-  className,
-  disabledDates,
-  ref,
-  numberOfMonths = 2,
-  startMonth,
-  endMonth,
-  weekStartsOn,
-  today,
-  showOutsideDays,
-  "aria-invalid": invalid,
-  ...aria
+  numberOfMonths,
+  ...props
 }: DateRangePickerProps) {
-  const locale = useLocale(ownLocale);
-  const { rangePlaceholder: placeholder, clearRange: clearLabel } = useLabels("datePicker", DATE_PICKER_LABELS, {
-    rangePlaceholder: ownPlaceholder,
-    clearRange: ownClearLabel,
-  });
-  const [own, setOwn] = useState<DateRange | null>(defaultValue);
-  const [open, setOpen] = useState(false);
-  const range = value !== undefined ? value : own;
-  const set = (next: DateRange | null) => {
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next);
-  };
-  const formatter = dateFormat(locale, format);
-  const text = range?.from ? (range.to ? formatter.formatRange(range.from, range.to) : `${formatter.format(range.from)} –`) : placeholder;
+  const locale = gridLocale(useLocale(ownLocale));
+  const labels = useLabels("datePicker", DATE_PICKER_LABELS, { rangePlaceholder: placeholder, clearRange: clearLabel });
+  const [range, setRange] = useValue(value, defaultValue, onValueChange);
+  const narrow = useIsMobile();
+  const { from, to } = range ?? {};
+  const written = dateFormat(locale, format);
   return (
-    <PickerShell
-      text={text}
-      empty={!range?.from}
-      onClear={() => set(null)}
-      clearable={clearable}
-      clearLabel={clearLabel}
-      disabled={disabled}
-      invalid={invalid}
-      id={id}
-      className={className}
-      open={open}
-      setOpen={setOpen}
-      trigger={{ ...aria, ref }}
-      hidden={
-        name ? (
-          <>
-            <input type="hidden" name={name} value={range?.from ? toISODate(range.from) : ""} />
-            <input type="hidden" name={`${name}End`} value={range?.to ? toISODate(range.to) : ""} />
-          </>
-        ) : null
-      }
-      calendar={(close, root) => (
-        <Calendar
-          ref={root}
-          mode="range"
-          selected={range ?? undefined}
-          onSelect={(next) => {
-            set(next ?? null);
-            if (next?.from && next.to) close();
-          }}
-          disabled={disabledDates}
-          locale={locale}
-          numberOfMonths={numberOfMonths}
-          startMonth={startMonth}
-          endMonth={endMonth}
-          weekStartsOn={weekStartsOn}
-          today={today}
-          showOutsideDays={showOutsideDays}
-        />
-      )}
+    <Picker
+      {...props}
+      locale={locale}
+      numberOfMonths={numberOfMonths ?? (narrow ? 1 : 2)}
+      placeholder={labels.rangePlaceholder}
+      clearLabel={labels.clearRange}
+      text={from && (to ? written.formatRange(from, to) : `${written.format(from)} –`)}
+      days={[from, to]}
+      selection={(close) => ({
+        mode: "range",
+        selected: range ?? undefined,
+        onSelect: (next) => {
+          setRange(next ?? null);
+          if (next?.to) close();
+        },
+      })}
+      onClear={() => setRange(null)}
     />
   );
 }

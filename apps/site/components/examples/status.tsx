@@ -42,7 +42,7 @@ const ACCOUNT_STATES: Record<AccountState, ReactNode> = {
 
 function ConnectedAccounts() {
   return (
-    <Card style={{ width: "min(100%, 28rem)" }}>
+    <Card>
       <CardHeader>
         <CardTitle style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)" }}>
           Connected accounts <Badge>{ACCOUNTS.length}</Badge>

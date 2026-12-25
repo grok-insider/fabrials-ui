@@ -2,7 +2,7 @@
 
 // A counter under a field, a field written part by part, one pressed key, a title renamed in place, a keyboard for another
 // script, and the keys of a carousel. Packages only and fixed data.
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import {
   Button,
   Carousel,
@@ -466,6 +466,7 @@ export const onScreenKeyboardExamples: ExampleSet = {
 /* ---------------------------------------------------------------- the keys of a carousel */
 
 const SLIDES = ["North quay", "Orchard road", "Quarry lane", "Market street"];
+const SLIDE: CSSProperties = { background: "var(--card)", borderRadius: "var(--fui-radius-plate)", display: "grid", minBlockSize: "8rem", placeItems: "center" };
 
 export const carouselExamples: ExampleSet = {
   examples: [
@@ -473,7 +474,7 @@ export const carouselExamples: ExampleSet = {
       id: "keys",
       title: "Its own keys only",
       description:
-        "The carousel answers the arrow keys while its region or one of its two buttons has focus: a field or a slider inside a slide keeps its own keys. `aria-label` names the region, and `labels` says the words of the two keys and each slide's place.",
+        "The carousel answers the arrow keys while its region or one of its two buttons has focus: a field or a slider inside a slide keeps its own keys. `aria-label` names the region, and `labels` says the words of the two keys, each slide's place and what the pieces are called.",
       code: `<Carousel aria-label="Places" labels={{ previous: "Previous place", next: "Next place" }}>
   <CarouselContent>
     {places.map((place) => (
@@ -489,17 +490,7 @@ export const carouselExamples: ExampleSet = {
             <CarouselContent>
               {SLIDES.map((place) => (
                 <CarouselItem key={place}>
-                  <div
-                    style={{
-                      border: "1px solid var(--border)",
-                      borderRadius: "var(--fui-radius-lg)",
-                      display: "grid",
-                      minBlockSize: "8rem",
-                      placeItems: "center",
-                    }}
-                  >
-                    {place}
-                  </div>
+                  <div style={SLIDE}>{place}</div>
                 </CarouselItem>
               ))}
             </CarouselContent>
@@ -514,29 +505,19 @@ export const carouselExamples: ExampleSet = {
       id: "vertical",
       title: "Up and down",
       description:
-        "A vertical carousel answers Up and Down, the other way round in a right-to-left page for the horizontal one; Home and End go to the first and the last slide, and a key with a modifier is left to the browser. At the ends the key is off but keeps focus.",
+        "A column needs a height, on its content. It answers Up and Down, and its keys stand above and below. Home and End go to the first and the last slide, and a key with a modifier is left to the browser. At the ends the key is off but keeps focus.",
       code: `<Carousel orientation="vertical" aria-label="Places">
-  <CarouselContent>{…}</CarouselContent>
+  <CarouselContent style={{ blockSize: "9rem" }}>{…}</CarouselContent>
   <CarouselPrevious />
   <CarouselNext />
 </Carousel>`,
       render: () => (
         <div style={{ inlineSize: "min(100%, 18rem)" }}>
           <Carousel aria-label="Places, one above the other" orientation="vertical">
-            <CarouselContent>
+            <CarouselContent style={{ blockSize: "9rem" }}>
               {SLIDES.slice(0, 3).map((place) => (
                 <CarouselItem key={place}>
-                  <div
-                    style={{
-                      border: "1px solid var(--border)",
-                      borderRadius: "var(--fui-radius-lg)",
-                      display: "grid",
-                      minBlockSize: "4rem",
-                      placeItems: "center",
-                    }}
-                  >
-                    {place}
-                  </div>
+                  <div style={SLIDE}>{place}</div>
                 </CarouselItem>
               ))}
             </CarouselContent>

@@ -24,26 +24,22 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { Badge, Button, Kbd, SignalMeter, StatusDot, WorkingLight } from "@fabrials/ui";
+import { Announcer, Badge, Button, Kbd, SignalMeter, StatusDot, WorkingLight } from "@fabrials/ui";
 import {
   AgentThinking,
   ChatMessage,
   ContextMeter,
+  GenerationFrame,
   MarkdownCallout,
   ProviderIcon,
-  SourceTally,
+  ReasoningDisclosure,
+  SearchStepsDisclosure,
   SuggestionChips,
   TaskList,
   ToolCall,
 } from "@fabrials/ai-ui";
 
 const NOOP = () => {};
-
-const DEMO_SOURCES = [
-  "https://ui.fabrials.com/docs/tokens",
-  "https://ui.fabrials.com/docs/stat",
-  "https://ui.fabrials.com/docs/meter",
-] as const;
 
 const DEMO_TASKS = [
   { id: "t1", title: "Parse tokens", status: "done" as const },
@@ -285,12 +281,9 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
   "agent-thinking": () => <AgentThinking activity="searching" label="Reviewing tokens" timer={false} />,
 
   "activity-disclosure": () => (
-    <div className="grid w-full max-w-[14rem] gap-1 rounded-lg bg-card px-2.5 py-2 text-left">
-      <div className="flex items-center justify-between text-[11px] font-medium text-foreground">
-        <span>Worked for 6s · 4 steps</span>
-        <ChevronRight size={11} className="text-muted-foreground" />
-      </div>
-      <div className="font-mono text-[9px] text-muted-foreground">read_file · search_docs · verify</div>
+    <div className="w-full max-w-[14rem] text-left">
+      <ReasoningDisclosure durationSeconds={4} />
+      <SearchStepsDisclosure phase="done" sourceCount={5} />
     </div>
   ),
 
@@ -308,8 +301,6 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
   ),
 
   "suggestion-chips": () => <SuggestionChips items={DEMO_CHIPS} onSelect={NOOP} />,
-
-  "source-tally": () => <SourceTally sources={DEMO_SOURCES} label="Read" />,
 
   "task-list": () => (
     <div className="w-full max-w-[14rem] scale-95">
@@ -359,20 +350,13 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
     </div>
   ),
 
+  // Its own announcer: what the frame says stays in this hidden card, and out of the page's live region.
   "generation-frame": () => (
-    <div className="relative grid h-20 w-full max-w-[13.5rem] grid-cols-8 gap-1 overflow-hidden rounded-xl bg-card p-2">
-      {Array.from({ length: 24 }, (_, idx) => (
-        <span
-          key={idx}
-          className={`rounded-[2px] ${
-            idx % 5 === 0 ? "bg-brand/70" : idx % 3 === 0 ? "bg-brand-soft" : "bg-muted"
-          }`}
-        />
-      ))}
-      <span className="absolute bottom-1.5 right-2 rounded-xs bg-background/85 px-1.5 py-0.5 font-mono text-[9px] text-foreground">
-        Generating 64%
-      </span>
-    </div>
+    <Announcer>
+      <div className="w-full max-w-[13.5rem] text-left">
+        <GenerationFrame alt="" aspectRatio={2.7} progress={0.64} status="generating" />
+      </div>
+    </Announcer>
   ),
 
   citations: () => (

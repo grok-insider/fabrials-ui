@@ -61,10 +61,10 @@ export type ResizableHandleProps = Omit<ComponentProps<typeof Separator>, "class
 };
 
 /**
- * The line between two panes: a 1 px hairline; hover, drag and keyboard focus draw a 3 px Stormlight line (keyed on
- * the library's `data-separator`), and a disabled handle is transparent. Arrow keys resize by the library's fixed
- * step, Home and End jump to the limits, a double click resets. The outline is off because it would draw a 5 px rail
- * around a 1 px separator: the line is the focus indicator (forced colours get an outline back).
+ * The line between two panes: a 1 px hairline, 2 px and stronger under a pointer or while it is dragged, 3 px of Stormlight
+ * with the keyboard's focus, and nothing when it is disabled. Arrow keys resize by the library's fixed step, Home and End jump
+ * to the limits, a double click resets. The outline is off because it would draw a 5 px rail around a 1 px separator: the line
+ * is the focus indicator (forced colours get an outline back).
  */
 export function ResizableHandle({ className, label, withHandle = false, children, ...props }: ResizableHandleProps) {
   return (

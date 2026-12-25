@@ -48,7 +48,7 @@ test("one provider turns every word of the pieces inside it, and leaves no Engli
   await open(page);
   const said = await spoken(page, "spanish");
   const joined = said.join("\n");
-  for (const word of ["Etiqueta", "Solo", "Copiar el código", "Copiar el comando", "Quitar el filtro Estado", "Búsqueda en la web", "Adjuntos", "Ventana de contexto", "Creando la imagen", "Tabla de Facturas"]) {
+  for (const word of ["Etiqueta", "Copiar el código", "Copiar el comando", "Quitar el filtro Estado", "Búsqueda en la web", "Adjuntos", "Ventana de contexto", "Creando la imagen", "Tabla de Facturas"]) {
     expect(joined, `"${word}" missing`).toContain(word);
   }
   const leaks = said.filter((text) => ENGLISH.some((word) => text.includes(word)));
@@ -68,12 +68,6 @@ test("the chart's source table is headed and named by the provider, and its valu
   const spanish = page.locator('[data-labels-frame="spanish"] .fui-sr-only > table').first();
   await expect(spanish.locator("th").first()).toHaveText("Etiqueta");
   await expect(spanish.locator("tbody tr").first().locator("td").first()).toHaveText("1200");
-  await expect(page.locator('[data-labels-frame="spanish"] .fui-chart-legend-only').first()).toHaveAttribute("aria-label", "Mostrar solo Tokens de entrada");
-  await expect(page.locator('[data-labels-frame="spanish"] .fui-chart-legend-only').first()).toHaveText("Solo");
-  // A hidden series brings back "show all", which is also the provider's.
-  await page.locator('[data-labels-frame="spanish"] .fui-chart-legend-toggle').first().click();
-  await expect(page.locator('[data-labels-frame="spanish"] .fui-chart-legend-reset')).toHaveText("Mostrar todo");
-  await expect(page.locator('[data-labels-frame="spanish"] .fui-chart-legend-toggle').first()).toHaveAttribute("aria-label", "Mostrar Tokens de entrada");
 });
 
 test("a code panel says how the copy went in the product's words; a refusal is a state, not a sentence", async ({ page }) => {

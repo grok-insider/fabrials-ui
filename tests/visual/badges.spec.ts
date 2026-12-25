@@ -1,22 +1,52 @@
-// Tags and states in a real browser: the count shape, icon sizes, the live mark, the line their words share with the text beside
-// them, and a tag that is a button or a link. Engine-agnostic: assertions read state and geometry, never pixels.
-import { expect, test, type Page } from "@playwright/test";
+// Tags, states and keys in a real browser: the count shape, icon sizes, the live mark, the line their words share with the text beside
+// them, a tag that is a button or a link, and the contrast of small words on a tint. Engine-agnostic: assertions read state, geometry
+// and computed colours, never pixels.
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const open = async (page: Page) => {
+const open = async (page: Page, { story = "tests-feedback--tags", theme = "light" } = {}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/iframe.html?id=tests-feedback--tags&viewMode=story&globals=theme:light");
+  await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 };
+
+/** The lowest contrast of these words with all that is painted under them. */
+const contrast = (words: Locator) =>
+  words.evaluateAll((nodes) => {
+    const context = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
+    const paint = (colour: string) => {
+      context.fillStyle = colour;
+      context.fillRect(0, 0, 1, 1);
+      const [red, green, blue] = [...context.getImageData(0, 0, 1, 1).data].map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+    };
+    return Math.min(
+      ...nodes.map((node) => {
+        const grounds: string[] = [];
+        for (let at: Element | null = node; at; at = at.parentElement) grounds.unshift(getComputedStyle(at).backgroundColor);
+        const under = grounds.map(paint).at(-1)!;
+        const ink = paint(getComputedStyle(node).color);
+        return (Math.max(ink, under) + 0.05) / (Math.min(ink, under) + 0.05);
+      }),
+    );
+  });
 
 const breath = (page: Page, selector: string) => page.locator(selector).first().evaluate((dot) => getComputedStyle(dot).animationName);
 
 test("a count sits centred in a tag at least as wide as it is tall, and an icon is 12 px, 14 px in lg", async ({ page }) => {
   await open(page);
-  for (const size of ["sm", "default", "lg"]) {
-    const selector = size === "default" ? '.fui-badge[data-count]:not([data-size]):not([data-variant="solid"]):not([data-variant="outline"])' : `.fui-badge[data-count][data-size="${size}"]`;
-    const box = (await page.locator(selector).first().boundingBox())!;
-    expect(box.width).toBeGreaterThanOrEqual(box.height - 0.5);
+  const counts = await page.locator(".fui-badge[data-count]").evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const [box, text] = [node.getBoundingClientRect(), range.getBoundingClientRect()];
+      return { size: node.getAttribute("data-size"), spare: box.width - box.height, off: Math.abs(text.left + text.right - box.left - box.right) / 2 };
+    }),
+  );
+  expect(new Set(counts.map(({ size }) => size)).size).toBe(3);
+  for (const { spare, off } of counts) {
+    expect(spare).toBeGreaterThanOrEqual(-0.5);
+    expect(off).toBeLessThan(0.5);
   }
   const icon = (selector: string) => page.locator(selector).first().boundingBox();
   expect((await icon('.fui-badge:not([data-size]) > svg'))!.width).toBeCloseTo(12, 0);
@@ -90,3 +120,35 @@ test("a tag that is a button takes the keyboard, says whether it is pressed, and
   expect(await family.evaluate((node) => getComputedStyle(node).cursor)).toBe("pointer");
   await expect(labels.getByRole("link", { name: "Current view" })).toHaveAttribute("aria-current", "page");
 });
+
+for (const theme of ["light", "dark"]) {
+  test(`the words of a tag keep 4.5:1 on its tint, pressed, under the pointer and in a chosen row, ${theme}`, async ({ page }) => {
+    await open(page, { theme });
+    const pressed = page.getByRole("group", { name: "Pressed" }).getByRole("button");
+    const chosen = page.locator("tr[data-selected] .fui-badge");
+    for (const tags of [pressed, chosen]) {
+      await expect(tags).toHaveCount(5);
+      expect(await contrast(tags)).toBeGreaterThanOrEqual(4.5);
+    }
+    const link = page.getByRole("link", { name: "Open in Usage" });
+    await link.hover();
+    await link.evaluate((node) => Promise.all(node.getAnimations().map((move) => move.finished)));
+    expect(await contrast(link)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test(`a key can be read on every button, at rest and under the pointer, and on the row a palette is on, ${theme}`, async ({ page }) => {
+    await open(page, { story: "tests-feedback--keys", theme });
+    const buttons = page.getByRole("button", { name: "Search" });
+    await expect(buttons).toHaveCount(6);
+    for (const button of await buttons.all()) {
+      const variant = await button.getAttribute("data-variant");
+      expect(await contrast(button.locator(".fui-kbd")), `${variant}`).toBeGreaterThanOrEqual(4.5);
+      await button.hover();
+      await button.evaluate((node) => Promise.all(node.getAnimations().map((move) => move.finished)));
+      expect(await contrast(button.locator(".fui-kbd")), `${variant}, under the pointer`).toBeGreaterThanOrEqual(4.5);
+    }
+    const row = page.locator('.fui-command-item[aria-selected="true"]');
+    await expect(row).toHaveCount(1);
+    expect(await contrast(row.locator(".fui-kbd, .fui-kbd-separator"))).toBeGreaterThanOrEqual(4.5);
+  });
+}

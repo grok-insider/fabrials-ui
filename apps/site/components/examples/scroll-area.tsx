@@ -177,9 +177,9 @@ export function Activity({ events }: { events: Event[] }) {
       id: "sideways",
       title: "Sideways",
       description:
-        "A row that is wider than its place scrolls sideways: lay it out at its own width (`width: max-content`) and add `<ScrollBar orientation=\"horizontal\" />` inside. A wheel that turns over the bar moves it sideways; with `fade` the far end fades.",
+        "A row that is wider than its place scrolls sideways: lay it out at its own width (`width: max-content`) and add `<ScrollBar orientation=\"horizontal\" />` inside. A wheel that turns over the bar moves it sideways; with `fade` the far end fades. The 4 px around the row are for the focus ring of its buttons, which the region would cut.",
       code: `<ScrollArea aria-label="Suggestions" fade>
-  <div style={{ display: "flex", gap: 8, width: "max-content", paddingBlockEnd: 12 }}>
+  <div style={{ display: "flex", gap: 8, width: "max-content", padding: "4px 4px 12px" }}>
     {suggestions.map((text) => (
       <Button key={text} variant="outline" size="sm">{text}</Button>
     ))}
@@ -188,7 +188,7 @@ export function Activity({ events }: { events: Event[] }) {
 </ScrollArea>`,
       render: () => (
         <ScrollArea aria-label="Suggestions" fade style={{ width: "min(100%, 24rem)" }}>
-          <div style={{ display: "flex", gap: "var(--fui-space-2)", width: "max-content", paddingBlockEnd: "var(--fui-space-3)" }}>
+          <div style={{ display: "flex", gap: "var(--fui-space-2)", width: "max-content", padding: "var(--fui-space-1) var(--fui-space-1) var(--fui-space-3)" }}>
             {SUGGESTIONS.map((text) => (
               <Button key={text} size="sm" variant="outline">
                 {text}

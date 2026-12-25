@@ -53,8 +53,11 @@
   [data-fui-loading] > .fui-loading-content .fui-scroll-area[data-fade] > .fui-scroll-area-viewport {
     mask-image: none !important;
   }
-  /* A progress track is one neutral shape (listed below); its segments' fills are pseudo-elements, out of reach of the list. */
-  [data-fui-loading] > .fui-loading-content .fui-progress-segment::before {
+  /* A progress track is one neutral shape (listed below); the fill of a segment and the line of an unknown total are pseudo-elements,
+     out of reach of the list. */
+  [data-fui-loading]
+    > .fui-loading-content
+    :is(.fui-progress-segment, .fui-progress-indicator):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))::before {
     background: transparent !important;
   }
   /* Colour goes by blending each top-level part's luminosity onto the neutral
@@ -63,9 +66,12 @@
   [data-fui-loading] > .fui-loading-content > * {
     mix-blend-mode: luminosity;
   }
+  /* Faces named as one picture are still discs (listed below), and so is their count. */
   [data-fui-loading]
     > .fui-loading-content
-    :is(svg, img, video, picture, [role="img"]):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    :is(svg, img, video, picture, [role="img"]):not(
+      :where(.fui-avatar, .fui-avatar-group, [data-skeleton="keep"], [data-skeleton="keep"] *)
+    ) {
     background-color: var(--fui-skeleton) !important;
     border-radius: var(--fui-radius-xs);
     box-shadow: none !important;
@@ -98,8 +104,6 @@
       .fui-checkbox,
       .fui-radio,
       .fui-slider-track,
-      .fui-nav-tab-count,
-      .fui-sidebar-menu-badge,
       .fui-progress-track,
       .fui-meter-track,
       .fui-meter-ruler,
@@ -133,8 +137,6 @@
       .fui-checkbox,
       .fui-radio,
       .fui-slider-track,
-      .fui-nav-tab-count,
-      .fui-sidebar-menu-badge,
       .fui-progress-track,
       .fui-meter-track,
       .fui-meter-ruler,
@@ -163,14 +165,6 @@
   }
   [data-fui-loading] > .fui-loading-content .fui-native-radio:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
     border-radius: var(--fui-radius-full);
-  }
-  @supports (-moz-appearance: none) {
-    /* Firefox puts the baseline of a platform checkbox or radio 1 px above its lower edge, and at the edge once it is a plain
-       box, so one set inline in a line of words made that line 1 px taller while loading. The shape keeps the platform's
-       baseline; the rule has no specificity, so an alignment anyone else gives the box stands. */
-    :where([data-fui-loading] > .fui-loading-content :is(.fui-native-checkbox, .fui-native-radio):not([data-skeleton="keep"], [data-skeleton="keep"] *)) {
-      vertical-align: -1px;
-    }
   }
   /* Fields keep their frame and show a short bar where the value would be. */
   [data-fui-loading]

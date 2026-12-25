@@ -35,8 +35,9 @@ export function TabsList({
     </BaseTabs.List>
   );
   if (!scrollable) return list;
+  // Firefox stops Tab at whatever scrolls. Here the tabs are the stops, and the strip follows them.
   return (
-    <div ref={strip} className="fui-tabs-strip" data-narrow={scrollable === "narrow" || undefined}>
+    <div ref={strip} className="fui-tabs-strip" data-narrow={scrollable === "narrow" || undefined} tabIndex={-1}>
       {list}
     </div>
   );

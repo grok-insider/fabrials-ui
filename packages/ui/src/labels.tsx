@@ -6,6 +6,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { AlertLabels } from "./alert";
 import type { BulkActionsLabels } from "./bulk-actions";
 import type { CalendarLabels, DatePickerLabels } from "./calendar";
+import type { CarouselLabels } from "./carousel-logic";
 import type { ColorRampLabels, SeriesChartLabels } from "./chart";
 import type { CodePanelLabels } from "./code-panel";
 import type { CommandLabels } from "./command";
@@ -44,6 +45,7 @@ export interface FabrialsLabels {
   breadcrumb?: Partial<BreadcrumbLabels>;
   bulkActions?: Partial<BulkActionsLabels>;
   calendar?: Partial<CalendarLabels>;
+  carousel?: Partial<CarouselLabels>;
   chart?: Partial<SeriesChartLabels>;
   codePanel?: Partial<CodePanelLabels>;
   collectionToolbar?: Partial<CollectionToolbarLabels>;

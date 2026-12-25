@@ -284,7 +284,7 @@ test("a toolbar's heights are in px, 44 for a finger, and tiers and reveals answ
 });
 
 test("the menu row label rule costs no specificity and skips a count, a state, a tag and a picture", () => {
-  const label = `:where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-status, .fui-avatar, [data-slot="badge"]))`;
+  const label = `:where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-badge, .fui-status, .fui-avatar, .fui-editable-text, [data-slot="badge"]))`;
   assert.equal(declared(styles, label)["text-overflow"], "ellipsis");
 });
 

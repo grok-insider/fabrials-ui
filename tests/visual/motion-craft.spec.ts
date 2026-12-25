@@ -245,7 +245,7 @@ for (const width of [390, 1280]) {
 }
 
 async function check(page: Page) {
-  // A total of ten digits is one line inside its cell. The short figures beside it are of one size, and it stands on their foot.
+  // A total of ten digits is one line inside its cell, and no larger than the figure beside it.
   const figures = await page.locator("#craft-stats .fui-stat-value").evaluateAll((nodes) =>
     nodes.map((node) => {
       const range = document.createRange();

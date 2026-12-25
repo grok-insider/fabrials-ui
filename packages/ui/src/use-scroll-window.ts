@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 /** Where a scroller stands and how much of its content it shows, in px. */
 export type ScrollView = { left: number; top: number; width: number; height: number };
@@ -30,23 +30,27 @@ export function useScrollWindow<Parts extends readonly number[]>(
 ): Parts {
   const [view, setView] = useState(first);
   const shown = parts(view);
-  const latest = useRef({ parts, shown });
-  useEffect(() => {
-    latest.current = { parts, shown };
+  const read = () => {
+    const node = scroller.current;
+    if (!enabled || !node) return;
+    const next = { left: node.scrollLeft, top: node.scrollTop, width: node.clientWidth, height: node.clientHeight };
+    if (parts(next).some((part, index) => part !== shown[index])) setView(next);
+  };
+  // Read after every render too: rows that come or go change what stands in the view, and the browser may say nothing of it.
+  const latest = useRef(read);
+  useLayoutEffect(() => {
+    latest.current = read;
+    read();
   });
   useEffect(() => {
     const node = scroller.current;
     if (!enabled || !node) return;
-    const read = () => {
-      const next = { left: node.scrollLeft, top: node.scrollTop, width: node.clientWidth, height: node.clientHeight };
-      if (latest.current.parts(next).some((part, index) => part !== latest.current.shown[index])) setView(next);
-    };
-    read();
-    node.addEventListener("scroll", read, { passive: true });
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
+    const moved = () => latest.current();
+    node.addEventListener("scroll", moved, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(moved);
     observer?.observe(node);
     return () => {
-      node.removeEventListener("scroll", read);
+      node.removeEventListener("scroll", moved);
       observer?.disconnect();
     };
   }, [enabled, scroller]);
