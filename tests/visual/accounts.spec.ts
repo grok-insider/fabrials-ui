@@ -360,6 +360,20 @@ test("on a phone whose text is twice as large, what a card says stays inside its
   expect(await start()).toBe(0);
 });
 
+test("what explains a source and what identifies a session are read whole, however long they are", async ({ page }) => {
+  const cut = (place: Locator) =>
+    place.locator(".fui-item-description").evaluateAll((lines) => {
+      for (const line of lines) line.firstElementChild!.textContent = "Cannot read one of the logs of this client. ".repeat(12);
+      return lines.map((line) => line.scrollHeight - line.clientHeight);
+    });
+  await open(page, "consumption");
+  const consumption = block(page, "Consumption").locator(".fb-consumption").first();
+  await consumption.getByText("Source status", { exact: true }).click();
+  expect(await cut(consumption)).toEqual([0]);
+  await open(page, "keys");
+  expect(await cut(page.locator(".fb-sessions").first())).toEqual([0, 0]);
+});
+
 test("forced colors: a limit and a warning keep their marks, and what is in a plate has no edge of its own", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await open(page, "accounts");

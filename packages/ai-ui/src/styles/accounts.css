@@ -187,6 +187,11 @@
   .fb-sessions > .fui-section-header {
     margin-block-end: calc(var(--fui-header-lift) + var(--fui-space-2));
   }
+  /* What went wrong with a source and what a session is called are read whole. */
+  :is(.fb-consumption, .fb-sessions) .fui-item-description {
+    -webkit-line-clamp: none;
+    line-clamp: none;
+  }
   /* A choice of what to look at: its name beside it, as quiet as a line about it, and a list as wide as its words. Where less than 8rem
      is left for the list, it goes under its name. */
   .fb-picker {
