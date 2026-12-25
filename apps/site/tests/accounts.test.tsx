@@ -3,7 +3,9 @@
 // tests/unit/accounts.test.tsx (bun); this file needs a DOM and runs against the built package.
 import type { ComponentProps } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LabelsProvider } from "@fabrials/ui";
 import {
   ApiKeyFields,
   ApiKeyForm,
@@ -16,9 +18,12 @@ import {
   type MigrationSessionView,
   type PrivateRecentPage,
 } from "@fabrials/ai-ui";
+import { es } from "../../../stories/accounts-es";
+import { has, heard, leftInEnglish, said } from "../../../tests/unit/accounts-words";
 
 const NOW = Date.parse("2026-03-12T09:00:00Z");
 const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW });
@@ -72,6 +77,43 @@ function intervals() {
 }
 
 const pass = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
+
+describe("the family", () => {
+  /** The cases of tests/unit, made in a zone and at a time. Two sides have a copy of the packages each, as two processes have. */
+  async function side(zone: string, now: number) {
+    process.env.TZ = zone;
+    vi.setSystemTime(now);
+    vi.resetModules();
+    return (await import("../../../tests/unit/accounts-cases")).accountsCases;
+  }
+
+  it("is taken over by a browser in another zone, a day after the server wrote it, without a difference", async () => {
+    const problems: string[] = [];
+    vi.spyOn(console, "error").mockImplementation((...words) => void problems.push(words.join(" ")));
+    const onError = (event: ErrorEvent) => {
+      problems.push(event.message);
+      event.preventDefault();
+    };
+    window.addEventListener("error", onError);
+    const own = process.env.TZ;
+    try {
+      const pages = (await side("Asia/Tokyo", NOW)).map(({ element }) => renderToString(element));
+      for (const [index, { id, element }] of (await side("America/Los_Angeles", NOW + 26 * HOUR)).entries()) {
+        const container = document.body.appendChild(document.createElement("div"));
+        container.innerHTML = pages[index]!;
+        render(element, { container, hydrate: true });
+        expect(problems, id).toEqual([]);
+        // From then on it writes the hour of the place where it is read.
+        if (id === "balance-card") expect(container.querySelector("time")!.textContent).toBe("Mar 12, 1:55 AM");
+        cleanup();
+      }
+    } finally {
+      window.removeEventListener("error", onError);
+      if (own === undefined) delete process.env.TZ;
+      else process.env.TZ = own;
+    }
+  });
+});
 
 describe("SynchronizedConsumption", () => {
   const snapshot = (device: string, tokens: number, models: ConsumptionSnapshot["models"] = []): ConsumptionSnapshot => ({
@@ -365,7 +407,6 @@ describe("ApiKeyForm", () => {
 });
 
 describe("HostedMigration", () => {
-  const HOUR = 60 * MINUTE;
   const review = {
     sourceEnvironment: "spanreed@workstation-ada-01",
     destinationEnvironment: "https://relay.example.com",
@@ -569,6 +610,45 @@ describe("HostedMigration", () => {
     api.status.mockRejectedValueOnce(new Error("This session is not here any more."));
     await press(/one$/);
     expect(within(screen.getByRole("listitem")).getByRole("alert").textContent).toBe("This session is not here any more.");
+  });
+
+  it("says every step in the language of the page", async () => {
+    const steps: Array<Partial<MigrationSessionView>> = [
+      { phase: "pairing", localEnvironment: null, review: null, revision: null },
+      { phase: "paired", review: null, revision: null },
+      {},
+      { review: null },
+      { phase: "approved" },
+      { phase: "completed", direction: "localToHosted" },
+      { phase: "cancelled" },
+      { expiresAtMs: NOW - HOUR },
+    ];
+    const { api } = relay(...steps.map((step, index) => session(`step-${index}`, step)));
+    api.authorizations.mockResolvedValue(["codex/ada-codex"]);
+    const inSpanish = (api: HostedMigrationApi) => <LabelsProvider labels={{ accounts: es }} locale="es">{view(api)}</LabelsProvider>;
+    const { container, rerender } = render(inSpanish(api));
+    let spoken = "";
+    const listen = () => void (spoken += heard(container.innerHTML));
+    /** What it says while there is no answer, and then what it says with it. */
+    const listenFor = async (ms: number) => {
+      listen();
+      await pass(ms);
+      listen();
+    };
+    const choose = (name: string | RegExp) => {
+      fireEvent.click(screen.getByRole("button", { name }));
+      return listenFor(0);
+    };
+    await listenFor(1_000);
+    await choose("Crear invitación");
+    for (const index of steps.keys()) await choose(new RegExp(`step-${index}$`));
+    await choose(/step-5$/);
+    await choose("Olvidar el recibo");
+    await listenFor(HOUR);
+    rerender(inSpanish(relay().api));
+    await listenFor(1_000);
+    expect(leftInEnglish(spoken)).toEqual([]);
+    expect(said(es.hostedMigration).filter((words) => !has(spoken, words)), "a step that this walk does not reach").toEqual([]);
   });
 
   it("asks which accounts are connected before it offers to connect them", async () => {

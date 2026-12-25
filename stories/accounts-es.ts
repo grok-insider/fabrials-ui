@@ -164,7 +164,8 @@ export const es = {
   },
   providerCard: {
     noQuota: "Este proveedor no informa de su cuota.",
-    resets: (day, time) => (day ? `Se reinicia el ${day} a las ${time}` : `Se reinicia a las ${time}`),
+    // The hour comes later than the words: "a las 9:00", but "a la 1:00".
+    resets: (day, time) => (day ? `Se reinicia el ${day}, ${time}` : `Se reinicia hoy, ${time}`),
     count: (value, suffix) => (suffix ? `${value} ${suffix}` : value),
     usedOf: (used, limit) => `${used} de ${limit}`,
     noLimit: "Límite sin informar",

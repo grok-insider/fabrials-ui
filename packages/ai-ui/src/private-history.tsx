@@ -11,7 +11,7 @@ import { classes } from "./shared";
 const STAND_IN: PrivateStoredObservation[] = placeholderList(4, (index) => ({
   cursor: -index,
   device: "00000000",
-  observation: { source: "Provider", event: { kind: "history", sample: { ts_ms: 0, provider: "", label: "Weekly limit", used: 42, limit: 100, kind: "" } } },
+  observation: { source: "client-cli", event: { kind: "history", sample: { ts_ms: 0, provider: "", label: "Weekly limit", used: 42, limit: 100, kind: "" } } },
 }));
 
 /** What the installations of a person have shared, newest first, a page at a time. */

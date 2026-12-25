@@ -34,8 +34,8 @@ import {
   SYNCHRONIZED,
 } from "../../stories/accounts-fixtures";
 
-// One element per line of the family, with the props a product passes today and nothing else: this is the output 0.11 ships,
-// frozen so that everything 0.12 adds can be proven additive.
+// Every piece of the family in the states that its props allow, with what a product gives it and nothing else: for the markup that
+// is frozen under __baselines__/accounts, for the page in Spanish, and for a server and a browser in two zones.
 export const hostedApi: HostedMigrationApi = {
   sessions: async () => ({ sessions: [] }),
   create: async () => ({ id: "invitation-ada-01", secret: "secret-ada-0000-1111", expiresAtMs: Date.parse("2026-03-12T10:00:00Z") }),

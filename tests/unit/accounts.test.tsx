@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { accountsCases, hostedApi, never } from "./accounts-cases";
+import { has, heard, leftInEnglish, said } from "./accounts-words";
 import {
   ApiKeyFields,
   ApiKeyForm,
@@ -44,6 +45,7 @@ import {
 } from "../../packages/ai-ui/src/accounts-labels";
 import { LabelsProvider } from "../../packages/ui/src/labels";
 import { plural } from "../../packages/ui/src/format";
+import { es } from "../../stories/accounts-es";
 import {
   BALANCE,
   EMPTY_REPORT,
@@ -366,18 +368,19 @@ test("a provider sets the words of the whole family once, and a piece's own labe
 test("every word is a label: a marked set of labels leaves no English behind", () => {
   for (const [name, defaults, element] of labelRenders()) {
     const html = renderToStaticMarkup(element(marked(defaults)));
-    // Only the words a person hears: the text, and the attributes a screen reader reads. Between the marks, so that a mark
-    // named after its own word cannot hide a default, and never an option's `value`, which is data.
-    const spoken = [
-      html.replace(/<[^>]*>/g, " "),
-      ...[...html.matchAll(/(?:aria-label|title|placeholder|alt)="([^"]*)"/g)].map((match) => match[1]),
-    ]
-      .join(" | ")
-      .replace(/«[^»]*»/g, "«»");
-    const left = leaves(defaults).filter((text) => text.length > 3 && spoken.includes(text));
-    assert.deepEqual(left, [], `${name} still says its default`);
+    // Between the marks, so that a mark that is named as its own word cannot hide a default.
+    const text = heard(html).replace(/«[^»]*»/g, "«»");
+    assert.deepEqual(said(defaults).filter((words) => words.length > 3 && has(text, words)), [], `${name} still says its default`);
     assert.match(html, /«/, `${name} renders nothing from the labels it was given`);
   }
+});
+
+test("a page that says the family's words in Spanish, once, has no English one left in any piece", () => {
+  for (const { id, element } of accountsCases) {
+    const page = renderToStaticMarkup(<LabelsProvider labels={{ accounts: es }} locale="es">{element}</LabelsProvider>);
+    assert.deepEqual(leftInEnglish(heard(page)), [], id);
+  }
+  assert.ok(leftInEnglish(heard(renderToStaticMarkup(CASE("api-key-form")))).length > 5, "and it would be seen if it had");
 });
 
 test("a provider's mark is as large as it is asked to be, or as the host's styles say, and no rule of ours paints it", () => {
@@ -420,20 +423,6 @@ function marked<T extends object>(defaults: T): T {
       return `«${String(property)}»`;
     },
   }) as T;
-}
-
-/** Every default string inside a labels object, so a render can be checked against all of them at once. */
-function leaves(value: unknown, found: string[] = []): string[] {
-  if (typeof value === "string") found.push(value);
-  else if (typeof value === "function")
-    try {
-      const text = (value as (...args: string[]) => unknown)("«a»", "«b»");
-      if (typeof text === "string") found.push(text);
-    } catch {
-      // A label that needs a number says nothing with two words; the render check covers it.
-    }
-  else if (value !== null && typeof value === "object") for (const child of Object.values(value)) leaves(child, found);
-  return found;
 }
 
 function labelRenders(): Array<[string, object, (labels: object) => ReactElement]> {
