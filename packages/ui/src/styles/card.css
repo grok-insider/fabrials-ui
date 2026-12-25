@@ -6,6 +6,7 @@
     border-radius: var(--fui-radius-plate);
     background: var(--card);
     color: var(--card-foreground);
+    overflow-wrap: break-word;
     --fui-avatar-ring: var(--card);
   }
   .fui-card:has(> [data-slot="card-header"]),
@@ -359,6 +360,10 @@
     font-size: var(--fui-text-xs);
     line-height: var(--fui-leading-xs);
   }
+  .fui-item-header > :first-child,
+  .fui-item-footer > :first-child {
+    overflow-wrap: anywhere;
+  }
   .fui-item-separator {
     border-block-start: 1px solid var(--fui-separator);
     list-style: none;
@@ -498,6 +503,7 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
+    overflow-wrap: anywhere;
     color: var(--fui-quiet, var(--muted-foreground));
     font-size: var(--fui-text-xs);
     line-height: var(--fui-leading-xs);

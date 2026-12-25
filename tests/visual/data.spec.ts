@@ -377,6 +377,45 @@ test("figures of a group and rows of a list have a width in a parent that is as 
   }
 });
 
+// ---------------------------------------------------------------- long words and large text
+
+for (const { story, part, words } of [
+  { story: "tests-feedback--progress-bars", part: ".fui-progress:has(.fui-progress-hint)", words: ".fui-progress-label, .fui-progress-hint" },
+  { story: "components-meter--overview", part: ".fui-meter:has(.fui-meter-label)", words: ".fui-meter-label, .fui-meter-hint" },
+  { story: "components-card--playground", part: ".fui-card", words: ".fui-card-title, .fui-card-description, .fui-card-content" },
+  { story: "tests-parts--table-and-item", part: ".fui-item:has(.fui-item-footer)", words: ".fui-item-footer > :first-child" },
+  { story: "patterns-generic--suggestion-cards", part: ".fui-suggestion-card", words: ".fui-suggestion-card-description" },
+]) {
+  test(`a word that is longer than its line breaks, and stays in its ${part.match(/[\w-]+/)![0]}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await expect(page.locator(part).first()).toBeVisible();
+    const found = await page.locator(part).evaluateAll((nodes, selector) => {
+      const kept = { inside: 0, outside: [] as string[] };
+      const lines = (text: Element, words: string) => {
+        text.textContent = words;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        return [...range.getClientRects()];
+      };
+      for (const node of nodes as HTMLElement[]) {
+        node.style.inlineSize = "15rem";
+        for (const text of node.querySelectorAll(selector)) {
+          const broken = lines(text, "Kraftfahrzeughaftpflichtversicherungsbescheinigung");
+          if (broken.length > 1 && broken.every((line) => line.right <= node.getBoundingClientRect().right)) kept.inside += 1;
+          else kept.outside.push(text.className);
+        }
+        // The number beside it keeps its unit.
+        for (const value of node.querySelectorAll(".fui-meter-value")) if (lines(value, "1,284 MB").length > 1) kept.outside.push(value.className);
+        if (node.scrollWidth > node.clientWidth) kept.outside.push(node.className);
+      }
+      return kept;
+    }, words);
+    expect(found.outside).toEqual([]);
+    expect(found.inside).toBeGreaterThan(0);
+  });
+}
+
 // ---------------------------------------------------------------- hidden tables
 
 for (const { name, story, table } of [

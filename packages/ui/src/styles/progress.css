@@ -56,6 +56,7 @@
     flex: 1 1 0;
     min-width: 0;
     font-weight: var(--fui-weight-medium);
+    overflow-wrap: anywhere;
   }
   .fui-progress-value {
     flex: none;
@@ -109,6 +110,7 @@
     margin: 0;
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
+    overflow-wrap: anywhere;
   }
   .fui-progress[data-size="lg"] .fui-progress-hint {
     font-size: var(--fui-text-control);
@@ -299,8 +301,10 @@
   }
   .fui-meter-label {
     font-weight: var(--fui-weight-medium);
+    overflow-wrap: anywhere;
   }
   .fui-meter-value {
+    flex: none;
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
   }
@@ -371,6 +375,7 @@
     margin: 0;
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
+    overflow-wrap: anywhere;
   }
   @media (forced-colors: active) {
     /* 2. Fills that say a state or an amount: Highlight, on an edged track. */
