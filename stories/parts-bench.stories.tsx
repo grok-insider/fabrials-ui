@@ -199,7 +199,7 @@ export const TableAndItem: Story = {
               <ItemContent>
                 <ItemDescription>Your October summary is ready. Two invoices are still open.</ItemDescription>
               </ItemContent>
-              <ItemMedia variant="icon">
+              <ItemMedia>
                 <Avatar size="sm">
                   <AvatarFallback>NW</AvatarFallback>
                 </Avatar>
