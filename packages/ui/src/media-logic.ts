@@ -1,28 +1,37 @@
-import { formatDuration } from "./format";
+// What the players, the gallery and the viewer decide, apart from the DOM so each rule can be tested. From X Tracker's player, where the
+// rules ran in production first. The arithmetic of zooming is in `zoom-logic.ts`.
 
-/**
- * The gestures of the media viewer and the player, apart from the DOM so each rule can be tested. Assimilated from X
- * Tracker's viewer (zoom-logic) and player (player-logic), where they ran in production first.
- */
+import { formatDuration } from "./format";
+import { clamp, ZOOM_STEP } from "./zoom-logic";
+
+export {
+  AXIS_SLOP,
+  clamp,
+  CLOSE_DISTANCE,
+  closesOnRelease,
+  DOUBLE_TAP_DISTANCE,
+  DOUBLE_TAP_TIME,
+  DRAG_SLOP,
+  dragAxis,
+  dragDown,
+  FLICK_DISTANCE,
+  FLICK_SPEED,
+  focusOf,
+  isDoubleTap,
+  isDrag,
+  panDelta,
+  scrollToKeep,
+  SWIPE_DISTANCE,
+  swipeStep,
+  ZOOM_STEP,
+  zoomLimit,
+} from "./zoom-logic";
 
 /** Two touches must move this much apart (or together) before it is a pinch and not a shaky tap. */
 export const PINCH_IN = 1.25;
 export const PINCH_OUT = 0.8;
-/** A press that moves less than this many pixels is a click. */
-export const DRAG_SLOP = 4;
-/** A horizontal swipe on a fitted image must travel this far to move to the next one. */
-export const SWIPE_DISTANCE = 48;
-
 export type ZoomIntent = "in" | "out" | null;
 
-/**
- * How far a picture may be enlarged, as a multiple of its fitted size: twice its real size (`real` is the real size over the
- * fitted one), and never less than four times, so a small picture can be looked into too.
- */
-export const zoomLimit = (real: number): number => Math.max(4, (Number.isFinite(real) && real > 0 ? real : 1) * 2);
-
-/** One notch of a mouse wheel, or one press of + or −: a quarter more, or a quarter less. */
-export const ZOOM_STEP = 1.25;
 /** A turn of the wheel this long (in pixels) or longer is a notch of a mouse wheel; shorter ones come from a trackpad. */
 const NOTCH = 40;
 
@@ -51,18 +60,6 @@ export function pinchScale(startScale: number, startDistance: number, distance: 
 }
 
 /**
- * Where the stage scrolls so that the point of the picture that was under the pointer (`fx`, `fy`: fractions of the
- * picture) stays under it (`x`, `y`: where the pointer is in the stage) once the picture has its new size (`content`, in
- * the stage's scrolled content). The browser keeps the result inside what can be scrolled.
- */
-export function scrollToKeep(
-  anchor: { fx: number; fy: number; x: number; y: number },
-  content: { left: number; top: number; width: number; height: number },
-): { left: number; top: number } {
-  return { left: content.left + anchor.fx * content.width - anchor.x, top: content.top + anchor.fy * content.height - anchor.y };
-}
-
-/**
  * @deprecated 0.11: the viewer zooms by steps with the wheel (`wheelScale`). A wheel that only ever meant "real size" or
  * "fit": up (or a pinch spreading) brings the picture to its real size, a pinch closing fits it.
  */
@@ -81,24 +78,6 @@ export function pinchIntent(startDistance: number, distance: number, zoomed: boo
   return null;
 }
 
-/** Whether a pointer that went down at `from` and is now at `to` has been dragged. */
-export const isDrag = (from: { x: number; y: number }, to: { x: number; y: number }): boolean => Math.hypot(to.x - from.x, to.y - from.y) > DRAG_SLOP;
-
-/** A finished horizontal swipe: 1 for the next item, -1 for the previous, 0 for neither (in reading order). */
-export function swipeStep(from: { x: number; y: number }, to: { x: number; y: number }, rtl = false): -1 | 0 | 1 {
-  const dx = to.x - from.x;
-  if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(to.y - from.y) * 1.5) return 0;
-  const step = dx < 0 ? 1 : -1;
-  return (rtl ? -step : step) as -1 | 1;
-}
-
-/** The point of the fitted image that was pointed at, as fractions (0-1) of its width and height; the middle without one. */
-export function focusOf(box: { left: number; top: number; width: number; height: number }, at?: { x: number; y: number }): { fx: number; fy: number } {
-  if (!at || box.width <= 0 || box.height <= 0) return { fx: 0.5, fy: 0.5 };
-  const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-  return { fx: clamp01((at.x - box.left) / box.width), fy: clamp01((at.y - box.top) / box.height) };
-}
-
 /**
  * Where the stage scrolls when the image grows to its real size: the focused point goes to the middle of the stage, kept
  * inside what can be scrolled (an image smaller than the stage does not scroll, and the stage centres it).
@@ -115,31 +94,8 @@ export function scrollForFocus(
   };
 }
 
-/** How far the arrows and Page keys move a zoomed image: a tenth of the stage, or most of it for a page. */
-export function panDelta(key: string, stage: { width: number; height: number }): { dx: number; dy: number } | null {
-  const step = { x: Math.round(stage.width / 10), y: Math.round(stage.height / 10) };
-  switch (key) {
-    case "ArrowLeft":
-      return { dx: -step.x, dy: 0 };
-    case "ArrowRight":
-      return { dx: step.x, dy: 0 };
-    case "ArrowUp":
-      return { dx: 0, dy: -step.y };
-    case "ArrowDown":
-      return { dx: 0, dy: step.y };
-    case "PageUp":
-      return { dx: 0, dy: -Math.round(stage.height * 0.9) };
-    case "PageDown":
-      return { dx: 0, dy: Math.round(stage.height * 0.9) };
-    default:
-      return null;
-  }
-}
-
 /** The playback rates the player offers. */
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
-
-export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 /** @deprecated 0.14: use `formatDuration(seconds * 1000)`. */
 export const formatClock = (seconds: number): string => formatDuration(seconds * 1000);
@@ -237,55 +193,6 @@ export function playbackProblem(
   if (code === 3) return words.decode;
   if (code === 4) return words.source;
   return words.other;
-}
-
-/** A touch must travel this far before the viewer decides whether it goes down (to close) or sideways (to a neighbour). */
-export const AXIS_SLOP = 10;
-/** A fitted picture dragged down this far closes the viewer when it is let go. */
-export const CLOSE_DISTANCE = 96;
-/**
- * A flick down this fast (pixels per millisecond) closes it from a shorter drag, of at least `FLICK_DISTANCE`. It was
- * 0.6, which a short, natural flick does not reach; lower than this, letting go of almost any drag would close.
- */
-export const FLICK_SPEED = 0.3;
-export const FLICK_DISTANCE = 24;
-/** Two taps this close in time (milliseconds) and place (pixels) are a double tap. */
-export const DOUBLE_TAP_TIME = 300;
-export const DOUBLE_TAP_DISTANCE = 24;
-
-/**
- * Which way a touch on a fitted picture is going, decided once from its first `AXIS_SLOP` pixels: "y" is a drag down to
- * close (or up, which does nothing), "x" a swipe to a neighbour. Null while it has not travelled far enough to say.
- */
-export function dragAxis(from: { x: number; y: number }, to: { x: number; y: number }): "x" | "y" | null {
-  const dx = Math.abs(to.x - from.x);
-  const dy = Math.abs(to.y - from.y);
-  if (Math.hypot(dx, dy) < AXIS_SLOP) return null;
-  // A diagonal counts as vertical: closing can be undone, a swipe cannot.
-  return dy >= dx ? "y" : "x";
-}
-
-/**
- * A picture being dragged down by `dy` pixels in a stage `height` tall: how far it has moved (never up), how much of the
- * backdrop is left (1 at rest, 0.4 at the most) and how much the picture has shrunk (1 at rest, 0.88 at the most).
- */
-export function dragDown(dy: number, height: number): { offset: number; fade: number; scale: number } {
-  const offset = Number.isFinite(dy) ? Math.max(0, dy) : 0;
-  const progress = clamp(offset / Math.max(CLOSE_DISTANCE * 2.5, height > 0 ? height / 2 : 0), 0, 1);
-  return { offset, fade: 1 - progress * 0.6, scale: 1 - progress * 0.12 };
-}
-
-/** Whether letting go closes the viewer: dragged down past `CLOSE_DISTANCE`, or flicked down fast from a shorter drag. */
-export function closesOnRelease(dy: number, speed = 0): boolean {
-  if (!Number.isFinite(dy)) return false;
-  return dy >= CLOSE_DISTANCE || (dy >= FLICK_DISTANCE && speed >= FLICK_SPEED);
-}
-
-/** Whether a tap follows `previous` closely enough, in time and in place, to be the second half of a double tap. */
-export function isDoubleTap(previous: { x: number; y: number; time: number } | null | undefined, tap: { x: number; y: number; time: number }): boolean {
-  if (!previous) return false;
-  const elapsed = tap.time - previous.time;
-  return elapsed >= 0 && elapsed <= DOUBLE_TAP_TIME && Math.hypot(tap.x - previous.x, tap.y - previous.y) <= DOUBLE_TAP_DISTANCE;
 }
 
 /**

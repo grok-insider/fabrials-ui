@@ -185,20 +185,19 @@ test("the viewer clears the safe areas with max(), so nothing moves where the in
 });
 
 test("a drag down and a caption on focus are rules of the stylesheet, and motion answers only where it may", () => {
-  assert.equal(declared(styles, ".fui-viewer[data-drag-close]:not([data-zoomed]) .fui-viewer-stage")["touch-action"], "none");
+  assert.equal(declared(styles, ".fui-viewer:is([data-drag-close], [data-zoomed]) .fui-viewer-stage")["touch-action"], "none");
   // The picture follows the finger, and settles from where the finger left it.
-  for (const state of ["dragging", "settling"]) assert.equal(declared(styles, `.fui-viewer[data-${state}] .fui-viewer-canvas`).translate, "0 var(--fui-viewer-drag, 0px)", state);
+  assert.equal(declared(styles, ".fui-viewer:is([data-dragging], [data-settling]) .fui-viewer-canvas").translate, "0 var(--fui-viewer-drag, 0px)");
   assert.equal(declared(styles, "button.fui-media-grid-tile:is(:hover, :focus-visible) > .fui-media-grid-caption", "@media (hover: hover)").opacity, "1");
-  // Of the media family, every rule that names the viewer, the gallery or a picture: outside the query only three fades, older than the drag.
+  // Of the media family, every rule that names the viewer, the gallery or a picture: outside the query only the fade of what comes over the page.
   const outside: Record<string, string> = {};
   for (const { selectors, at, declarations } of styleRules(family("ui", "media"))) {
     if (at.includes("@media (prefers-reduced-motion: no-preference)") || !/\.fui-(?:viewer|media|image|zoomable)/.test(selectors.join())) continue;
     for (const [property, value] of declarations) if (property.startsWith("transition")) outside[[...at, ...selectors].join(" ")] = value;
   }
   assert.deepEqual(outside, {
-    ".fui-viewer": "opacity var(--fui-duration) var(--fui-ease)",
-    ".fui-viewer-backdrop": "opacity var(--fui-duration) var(--fui-ease)",
-    ".fui-viewer-thumb": "opacity var(--fui-duration-fast) var(--fui-ease), border-color var(--fui-duration-fast) var(--fui-ease)",
+    ".fui-viewer-backdrop .fui-viewer": "opacity var(--fui-duration-fade) var(--fui-ease-out)",
+    ":is(.fui-viewer-backdrop, .fui-viewer)[data-ending-style]": "var(--fui-duration-fade-exit)",
   });
   assert.equal(declared(styles, ".fui-viewer-under").filter, "blur(6px)");
   assert.equal(declared(styles, '.fui-media-grid[data-layout="gallery"][data-span-first] > .fui-media-grid-tile:first-child', "@container (max-width: 30rem)")["grid-column"], "span 2");
@@ -210,6 +209,7 @@ test("every state that is only a fill has a form in forced colors", () => {
   assert.equal(caption["border-block-start"], "1px solid CanvasText");
   assert.equal(caption.background, "Canvas");
   assert.equal(caption.color, "CanvasText");
+  assert.equal(forced('.fui-viewer-thumb[aria-current="true"]::after').background, "Highlight");
   const dot = forced(".fui-viewer-dot");
   assert.equal(dot.border, "1px solid CanvasText");
   assert.equal(dot.background, "Canvas");

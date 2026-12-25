@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ZoomPan } from "../../packages/ui/src/index";
-import { clampZoom, fitZoom, sameZoom, wheelZooms, zoomByPinch, zoomByStep, zoomByWheel, zoomPercent, zoomRange } from "../../packages/ui/src/zoom-pan-logic";
+import { clampZoom, fitZoom, sameZoom, wheelZooms, zoomByPinch, zoomByStep, zoomByWheel, zoomPercent, zoomRange } from "../../packages/ui/src/zoom-logic";
 import { SuggestionChips, ToolCall, toolCallLabel, toolPayload } from "../../packages/ai-ui/src/index";
 import { aiStyles, declared, family, styleRules, uiStyles } from "./read-styles";
 
@@ -148,6 +148,9 @@ test("the zoom viewport takes a touch only where it can zoom, and its ring is dr
   const live = ".fui-zoom-pan[data-interactive] > .fui-zoom-pan-viewport";
   assert.equal(declared(ui, live)["touch-action"], "pan-x pan-y");
   assert.equal(declared(ui, live).overflow, "auto");
+  // The still one clips, which makes no scroll container of it.
+  assert.equal(declared(ui, ".fui-zoom-pan-viewport").overflow, "clip");
+  assert.equal(declared(ui, ".fui-zoom-pan-viewport[data-pannable]")["overscroll-behavior"], "contain");
   assert.equal(declared(ui, `${live}:focus-visible`)["outline-offset"], "-2px");
   assert.equal(ui.match(/touch-action: pan-x pan-y/g)?.length, 1);
   // Zoomed, the scaled box is placed inside the viewport, and the content's origin follows the direction.

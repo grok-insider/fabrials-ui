@@ -28,6 +28,7 @@ import type { StatLabels } from "./stat-trend";
 import type { BackButtonLabels, ErrorStateLabels } from "./state-page";
 import type { TableLabels } from "./table";
 import type { ThemePreference } from "./toggle-group";
+import type { ZoomPanLabels } from "./zoom-pan";
 
 /**
  * The words of each component a `LabelsProvider` can set, one optional key per scope. Another package adds its own:
@@ -72,6 +73,7 @@ export interface FabrialsLabels {
   table?: Partial<TableLabels>;
   themeSwitcher?: Partial<Record<ThemePreference, ReactNode>> & { label?: string };
   workspaceShell?: Partial<WorkspaceShellLabels>;
+  zoomPan?: Partial<ZoomPanLabels>;
 }
 
 type Locale = NonNullable<Intl.LocalesArgument>;

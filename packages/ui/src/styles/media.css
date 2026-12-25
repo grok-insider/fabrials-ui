@@ -251,20 +251,24 @@
       color: CanvasText;
     }
   }
-  .fui-viewer-backdrop {
-    position: fixed;
-    z-index: var(--fui-z-overlay);
-    inset: 0;
-    background: var(--fui-viewer-backdrop);
-    transition: opacity var(--fui-duration) var(--fui-ease);
-  }
-  .fui-viewer-backdrop:is([data-starting-style], [data-ending-style]) {
-    opacity: 0;
-  }
+  /* Image viewer */
+  .fui-viewer-backdrop,
   .fui-viewer {
     position: fixed;
     z-index: var(--fui-z-overlay);
     inset: 0;
+    transition: opacity var(--fui-duration-fade) var(--fui-ease-out);
+  }
+  :is(.fui-viewer-backdrop, .fui-viewer):is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  :is(.fui-viewer-backdrop, .fui-viewer)[data-ending-style] {
+    transition-duration: var(--fui-duration-fade-exit);
+  }
+  .fui-viewer-backdrop {
+    background: var(--fui-viewer-backdrop);
+  }
+  .fui-viewer {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto auto;
@@ -272,14 +276,10 @@
     color: var(--foreground);
     color-scheme: dark;
     outline: none;
-    transition: opacity var(--fui-duration) var(--fui-ease);
     padding-block-start: max(0px, env(safe-area-inset-top, 0px));
     padding-block-end: max(0px, env(safe-area-inset-bottom, 0px));
     padding-inline-start: max(0px, env(safe-area-inset-left, 0px));
     padding-inline-end: max(0px, env(safe-area-inset-right, 0px));
-  }
-  .fui-viewer:is([data-starting-style], [data-ending-style]) {
-    opacity: 0;
   }
   .fui-viewer-bar {
     display: flex;
@@ -298,7 +298,7 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--fui-tracking-label);
   }
-  /* The zoom level beside its key, in a fixed width so the key does not move as it changes. */
+  /* In a fixed width, so the key beside it does not move as it changes. */
   .fui-viewer-zoom {
     min-width: 4.5ch;
     text-align: end;
@@ -317,15 +317,13 @@
     touch-action: pan-y;
     user-select: none;
   }
+  /* A finger that drags the picture down, and one that looks around, are the viewer's: the browser does neither. */
+  .fui-viewer:is([data-drag-close], [data-zoomed]) .fui-viewer-stage {
+    touch-action: none;
+  }
   .fui-viewer[data-zoomed] .fui-viewer-stage {
     overflow: auto;
-    /* Zoomed, one finger looks around and two zoom: the viewer follows both, so the browser does neither. */
-    touch-action: none;
     scrollbar-width: thin;
-    cursor: grab;
-  }
-  .fui-viewer[data-zoomed] .fui-viewer-stage:active {
-    cursor: grabbing;
   }
   .fui-viewer-canvas {
     position: relative;
@@ -335,8 +333,8 @@
     min-height: 0;
     padding: 0 var(--fui-space-12);
   }
-  /* Fitted, the picture's cell is the stage. Left to size itself, its row grew to the picture's height, so max-height had
-     nothing to hold it to and a picture taller than the stage was cut off at the bottom. */
+  /* Fitted, the picture's cell is the stage. A row that sizes itself grows as tall as the picture and leaves its max-height nothing to
+     hold it to. */
   .fui-viewer:not([data-zoomed]) .fui-viewer-canvas:not([data-media-keys]) {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   }
@@ -360,10 +358,28 @@
   .fui-viewer[data-zoomed] .fui-viewer-image {
     max-width: none;
     max-height: none;
-    cursor: inherit;
+    cursor: zoom-out;
+  }
+  .fui-viewer-stage[data-pannable] .fui-viewer-image {
+    cursor: grab;
+  }
+  .fui-viewer-stage[data-dragging] .fui-viewer-image {
+    cursor: grabbing;
   }
   .fui-viewer-canvas[data-state="loading"] .fui-viewer-image {
     opacity: 0;
+  }
+  /* The small copy of a picture that has not arrived, at the place and size the picture will take. */
+  .fui-viewer-under {
+    grid-area: 1 / 1;
+    place-self: center;
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: min(100%, var(--fui-viewer-under-width, 100%));
+    max-block-size: min(100%, var(--fui-viewer-under-height, 100%));
+    object-fit: contain;
+    opacity: 0.6;
+    filter: blur(6px);
   }
   .fui-viewer-loading {
     position: absolute;
@@ -377,7 +393,19 @@
     flex-direction: column;
     align-items: center;
     gap: var(--fui-space-2);
+    margin: 0;
     color: var(--muted-foreground);
+  }
+  /* A finger on the picture: it follows the finger, and the page shows through the stage as it leaves. */
+  .fui-viewer:is([data-dragging], [data-settling]) .fui-viewer-canvas {
+    translate: 0 var(--fui-viewer-drag, 0px);
+    scale: var(--fui-viewer-drag-scale, 1);
+  }
+  .fui-viewer[data-dragging] {
+    background: color-mix(in oklab, var(--background) var(--fui-viewer-drag-fade, 100%), transparent);
+  }
+  .fui-viewer-backdrop[data-dragging] {
+    opacity: var(--fui-viewer-drag-fade, 1);
   }
   .fui-viewer-previous,
   .fui-viewer-next {
@@ -397,110 +425,17 @@
   .fui-viewer[data-zoomed] :is(.fui-viewer-previous, .fui-viewer-next) {
     display: none;
   }
-  .fui-viewer-caption {
+  .fui-viewer-caption,
+  .fui-viewer-credit {
     max-inline-size: var(--fui-content-narrow, 42rem);
+    margin-block: 0;
     margin-inline: auto;
     padding: var(--fui-space-2) var(--fui-space-4) 0;
     color: var(--muted-foreground);
-    font-size: var(--fui-text-sm);
     text-align: center;
   }
-  .fui-viewer-strip {
-    display: flex;
-    gap: var(--fui-space-1);
-    justify-content: safe center;
-    padding: var(--fui-space-3) var(--fui-space-4);
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
-  .fui-viewer-thumb {
-    flex: none;
-    width: 3.5rem;
-    height: 3.5rem;
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid transparent;
-    border-radius: var(--fui-radius-sm);
-    background: var(--muted);
-    opacity: 0.55;
-    cursor: pointer;
-    transition: opacity var(--fui-duration-fast) var(--fui-ease), border-color var(--fui-duration-fast) var(--fui-ease);
-  }
-  .fui-viewer-thumb:hover {
-    opacity: 0.85;
-  }
-  .fui-viewer-thumb[aria-current="true"] {
-    border-color: var(--brand);
-    opacity: 1;
-  }
-  .fui-viewer-thumb:focus-visible {
-    outline: 2px solid var(--fui-focus);
-    outline-offset: 2px;
-  }
-  .fui-viewer-thumb img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  @media (max-width: 47.99rem) {
-    .fui-viewer-canvas {
-      padding: 0;
-    }
-    .fui-viewer-previous,
-    .fui-viewer-next {
-      display: none;
-    }
-  }
-  @media (forced-colors: active) {
-    .fui-viewer-thumb[aria-current="true"] {
-      border-color: Highlight;
-    }
-  }
-  /* Fitted, a finger (or a pen) drags the picture down: the stage follows the finger, so the browser does not pan instead. */
-  .fui-viewer[data-drag-close]:not([data-zoomed]) .fui-viewer-stage {
-    touch-action: none;
-  }
-  .fui-viewer[data-dragging] .fui-viewer-canvas,
-  .fui-viewer[data-settling] .fui-viewer-canvas {
-    translate: 0 var(--fui-viewer-drag, 0px);
-    scale: var(--fui-viewer-drag-scale, 1);
-  }
-  .fui-viewer[data-dragging] {
-    background: color-mix(in oklab, var(--background) var(--fui-viewer-drag-fade, 100%), transparent);
-  }
-  .fui-viewer-backdrop[data-dragging] {
-    opacity: var(--fui-viewer-drag-fade, 1);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-viewer[data-settling] .fui-viewer-canvas {
-      transition:
-        translate var(--fui-duration-slow) var(--fui-ease-spring),
-        scale var(--fui-duration-slow) var(--fui-ease-spring);
-    }
-    .fui-viewer[data-settling] {
-      transition:
-        background-color var(--fui-duration-slow) var(--fui-ease),
-        opacity var(--fui-duration) var(--fui-ease);
-    }
-    .fui-viewer-backdrop[data-settling] {
-      transition: opacity var(--fui-duration-slow) var(--fui-ease);
-    }
-    .fui-viewer :is(.fui-viewer-bar, .fui-viewer-caption, .fui-viewer-credit, .fui-viewer-strip) {
-      transition: opacity var(--fui-duration) var(--fui-ease);
-    }
-  }
-  /* The small copy of a picture that has not arrived, at the place and size the picture will take. */
-  .fui-viewer-under {
-    grid-area: 1 / 1;
-    place-self: center;
-    inline-size: auto;
-    block-size: auto;
-    max-inline-size: min(100%, var(--fui-viewer-under-width, 100%));
-    max-block-size: min(100%, var(--fui-viewer-under-height, 100%));
-    object-fit: contain;
-    opacity: 0.6;
-    filter: blur(6px);
+  .fui-viewer-caption {
+    font-size: var(--fui-text-sm);
   }
   .fui-viewer-credit {
     display: flex;
@@ -508,14 +443,9 @@
     align-items: baseline;
     justify-content: center;
     gap: var(--fui-space-1) var(--fui-space-2);
-    max-inline-size: var(--fui-content-narrow, 42rem);
-    margin-inline: auto;
-    padding: var(--fui-space-2) var(--fui-space-4) 0;
-    color: var(--muted-foreground);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
     letter-spacing: var(--fui-tracking-label);
-    text-align: center;
   }
   .fui-viewer-source {
     color: var(--brand-ink);
@@ -523,27 +453,56 @@
     text-decoration-color: color-mix(in oklab, var(--brand-ink) 40%, transparent);
     text-underline-offset: 3px;
   }
-  .fui-viewer-source::before {
-    content: "·";
-    margin-inline-end: var(--fui-space-1);
-    color: var(--muted-foreground);
-  }
   .fui-viewer-source:focus-visible {
     outline: 2px solid var(--fui-focus);
     outline-offset: 2px;
     border-radius: var(--fui-radius-xs);
   }
-  @media (hover: hover) {
-    .fui-viewer-source:hover {
-      text-decoration-color: var(--brand-ink);
-    }
+  .fui-viewer-strip {
+    display: flex;
+    gap: var(--fui-space-1);
+    justify-content: safe center;
+    padding: var(--fui-space-3) var(--fui-space-4) var(--fui-space-4);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .fui-viewer-thumb {
+    position: relative;
+    flex: none;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--fui-radius-sm);
+    background: var(--muted);
+    cursor: pointer;
+  }
+  .fui-viewer-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+  /* A bar under it says which one is on show. An edge around a picture is one more frame, and the focus ring's shape. */
+  .fui-viewer-thumb[aria-current="true"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -0.5rem;
+    block-size: 2px;
+    background: currentColor;
+  }
+  .fui-viewer-thumb:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
   }
   /* Dots stand for the strip on a phone of eight pictures or fewer; the strip itself stays for more. */
   .fui-viewer-dots {
     display: none;
     justify-content: center;
     gap: var(--fui-space-2);
-    padding-block: var(--fui-space-2) var(--fui-space-1);
+    padding-block: var(--fui-space-3);
   }
   .fui-viewer-dot {
     inline-size: 0.5rem;
@@ -563,6 +522,14 @@
     opacity: 1;
     pointer-events: auto;
   }
+  @media (hover: hover) {
+    .fui-viewer-thumb:hover {
+      opacity: 0.8;
+    }
+    .fui-viewer-source:hover {
+      text-decoration-color: var(--brand-ink);
+    }
+  }
   @media (pointer: coarse) {
     .fui-viewer-thumb {
       inline-size: 2.75rem;
@@ -570,9 +537,12 @@
     }
   }
   @media (max-width: 47.99rem) {
-    .fui-viewer[data-compact] .fui-viewer-zoom {
-      display: none;
+    .fui-viewer-canvas {
+      padding: 0;
     }
+    .fui-viewer-previous,
+    .fui-viewer-next,
+    .fui-viewer[data-compact] .fui-viewer-zoom,
     .fui-viewer-strip[data-dots] {
       display: none;
     }
@@ -580,7 +550,31 @@
       display: flex;
     }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-viewer[data-settling] .fui-viewer-canvas {
+      transition:
+        translate var(--fui-duration-slow) var(--fui-ease-spring),
+        scale var(--fui-duration-slow) var(--fui-ease-spring);
+    }
+    .fui-viewer[data-settling] {
+      transition:
+        background-color var(--fui-duration-slow) var(--fui-ease),
+        opacity var(--fui-duration-fade) var(--fui-ease-out);
+    }
+    .fui-viewer-backdrop[data-settling] {
+      transition: opacity var(--fui-duration-slow) var(--fui-ease);
+    }
+    .fui-viewer :is(.fui-viewer-bar, .fui-viewer-caption, .fui-viewer-credit, .fui-viewer-strip, .fui-viewer-dots) {
+      transition: opacity var(--fui-duration) var(--fui-ease);
+    }
+    .fui-viewer-thumb {
+      transition: opacity var(--fui-duration-fast) var(--fui-ease);
+    }
+  }
   @media (forced-colors: active) {
+    .fui-viewer-thumb[aria-current="true"]::after {
+      background: Highlight;
+    }
     .fui-viewer-dot {
       border: 1px solid CanvasText;
       background: Canvas;
@@ -593,9 +587,9 @@
     }
   }
   /* Zoom pan */
-  /* A viewport that zooms and pans what it holds. Zoomed, the content is a transform inside a box of the enlarged size, so
-     the scroll bars, the keys and momentum scrolling are the browser's own; the transform is not an animation and not
-     promoted to a layer of its own, so a drawing is rasterised again at the new size and stays sharp. */
+  /* A frame that zooms and pans what it holds. At another scale the content is a transform inside a box of that size, so the scroll
+     bars, the keys and momentum scrolling are the browser's own; the transform is not an animation and not promoted to a layer of
+     its own, so a drawing is rasterised again at the new size and stays sharp. */
   .fui-zoom-pan {
     display: flex;
     flex-direction: column;
@@ -603,34 +597,37 @@
     min-inline-size: 0;
     max-inline-size: 100%;
   }
+  /* The still one clips: that makes no scroll container, so the wheel over it is the page's. */
   .fui-zoom-pan-viewport {
     position: relative;
     flex: 1 1 auto;
     min-inline-size: 0;
     min-block-size: 0;
     max-inline-size: 100%;
-    border-radius: var(--fui-radius-md);
+    overflow: clip;
   }
   .fui-zoom-pan[data-interactive] > .fui-zoom-pan-viewport {
     overflow: auto;
-    overscroll-behavior: contain;
     touch-action: pan-x pan-y;
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
   .fui-zoom-pan[data-interactive] > .fui-zoom-pan-viewport:focus-visible {
+    border-radius: var(--fui-radius-xs);
     outline: 2px solid var(--fui-focus);
     outline-offset: -2px;
   }
+  /* With more to see, the end of the drawing does not hand the wheel to the page. */
   .fui-zoom-pan-viewport[data-pannable] {
+    overscroll-behavior: contain;
     cursor: grab;
   }
   .fui-zoom-pan-viewport[data-dragging] {
     cursor: grabbing;
     user-select: none;
   }
-  /* At its natural size in a viewport taller than it, the content sits in the middle like a picture in a stage; taller than
-     the viewport, it starts at the top and scrolls (`safe`). */
+  /* In a frame taller than it, the content sits in the middle like a picture in a stage; taller than the frame, it starts at the top
+     and scrolls (`safe`). */
   .fui-zoom-pan-sizer {
     position: relative;
     display: grid;
@@ -640,11 +637,12 @@
   }
   .fui-zoom-pan[data-zoomed] > .fui-zoom-pan-viewport > .fui-zoom-pan-sizer {
     position: absolute;
+    min-inline-size: 0;
+    min-block-size: 0;
   }
-  /* Keeps the height the content has at its natural size, so zooming in does not make the box grow. */
+  /* Asks for the content's own width where the frame is as wide as what it holds. */
   .fui-zoom-pan-ghost {
-    pointer-events: none;
-    visibility: hidden;
+    max-inline-size: 100%;
   }
   .fui-zoom-pan-content {
     min-inline-size: 0;
