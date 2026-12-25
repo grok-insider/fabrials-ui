@@ -45,6 +45,9 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `Separator` has no margin: the gap of its parent is the space on both sides (it was 8 px, which most places undid). It is drawn as a border in `--fui-separator`, so a colour of yours on it is `border-color` and not `background`, and it is still there in forced colours, in a menu too.
 - `DescriptionList`: a term stands on the baseline of the first line of its details, so a tag, a state or a row with a button in them no longer sits lower than its term. Where the details start with a picture in a row of their own, give that row `align-items: baseline`.
 - `TruncatedText` is a plain `<span>` while its text fits, and gains a tooltip while it is cut: it is measured when it is drawn, when the text changes and when its box does. Two hundred lines that fit mount in a third of the time they took.
+- `Loading` and `Skeleton` in forced colours: the bars and the shapes are greys mixed from the palette's own two colours, and what has an edge keeps it. A view that was loading was solid slabs in the colour of text, and a `Skeleton` was nothing at all. A part with `data-skeleton="keep"` is painted by the browser, as before.
+- A `Meter`, its ruler and the cells of an `ActivityStrip` are neutral shapes while they load, like the track of `Progress`. They showed the level of the placeholder.
+- The lines between the figures of a `StatGroup` are drawn in forced colours too.
 
 ## Design
 

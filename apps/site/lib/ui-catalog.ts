@@ -983,12 +983,12 @@ export const uiCatalog: UiCatalogItem[] = [
     "skeleton",
     "Skeleton",
     "Collections",
-    "A placeholder while the first response is still loading.",
+    "A grey block where something will be, during the first load.",
     ["Skeleton"],
     [
-      ["className", "string", "Set the height and width of the placeholder."],
+      ["style", "CSSProperties", "The size of what will stand there: a height, and a width where it does not fill the line. className does the same. 16px high without one."],
     ],
-    "Use a skeleton for the first load. A later refresh keeps the last value and says when it is stale.",
+    "For a place that has no component yet, such as a picture. To load a view that exists, wrap it in Loading, which draws every part of it at its own size. A later refresh keeps the last value and says when it is stale.",
   ),
   ui(
     "progress",
@@ -2737,11 +2737,12 @@ export const uiCatalog: UiCatalogItem[] = [
     [
       ["when", "boolean", "Shows the skeleton. The children stay mounted, so nothing moves when it turns off."],
       ["label", "string", "What assistive technology hears while it loads, e.g. Loading accounts."],
-      ["placeholderText(length, seed?)", "string", "Invisible placeholder copy that wraps like real words."],
+      ["placeholderText(length, seed?)", "string", "Invisible placeholder copy that wraps like real words. A seed gives each row a different one."],
       ["placeholderList(count, make)", "T[]", "Placeholder records for lists and tables."],
+      ["useLoading()", "boolean", "Whether the component stands inside a skeleton, so that it can leave out work nobody sees."],
       ["data-skeleton", "keep | hide | block | fill", "On any element inside: paint as usual, leave empty, one block, or a solid shape."],
     ],
-    "Only paint changes (display: contents wrappers), so any width or content matches the finished view. Content is inert while loading and a status message names what loads; the pulse follows reduced motion. See the loading states guide.",
+    "Only the paint changes, so any width and any content match the finished view: words are bars as long as they are, icons and pictures are blocks, and what carries a colour of its own (a button, a tag, a meter, the cells of a strip) is one neutral shape with no reading in it. The content is inert while it loads, and a status message says what is loading. The pulse stops under reduced motion, and in forced colours the bars and shapes are greys of the system's own two colours. See the loading states guide.",
   ),
   ui(
     "code-panel",

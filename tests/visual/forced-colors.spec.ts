@@ -225,6 +225,25 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await style(page, ".fui-badge[data-bare]", ["outlineStyle"])).toEqual({ outlineStyle: "none" });
     });
 
+    test("loading: bars and shapes are greys of the palette, quieter than the text they stand for, and plates keep their edge", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await open(page, "tests-loading--gallery", scheme);
+      const system = await palette(page);
+      const grey = (color: string) => Number(color.match(/[\d.]+/g)![0]);
+      const [paper, ink] = [grey(system.Canvas), grey(system.CanvasText)];
+      for (const selector of [".fui-card-title", ".fui-stat-value", ".fui-button", ".fui-badge", ".fui-meter-track", ".fui-sparkline"]) {
+        const [painted] = await paintedAt(page, `[data-fui-loading] ${selector}`, [selector === ".fui-card-title" ? 0.02 : 0.1]);
+        const share = (grey(painted) - paper) / (ink - paper);
+        expect(share, selector).toBeGreaterThan(0.15);
+        expect(share, selector).toBeLessThan(0.45);
+      }
+      expect(await style(page, "[data-fui-loading] .fui-card", ["borderTopColor", "borderTopWidth"])).toEqual({ borderTopColor: system.CanvasText, borderTopWidth: "1px" });
+
+      await open(page, "tests-foundation--states", scheme);
+      const [bone] = await paintedAt(page, ".fui-skeleton", [0.5]);
+      expect(bone).not.toBe(`${system.Canvas.match(/\d+/g)!.slice(0, 3).join(",")},255`);
+    });
+
     test("progress: segments and a ring in Highlight; work of unknown length is a still dashed line, even with motion", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await open(page, "tests-feedback--progress-bars", scheme);

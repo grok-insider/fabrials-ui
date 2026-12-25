@@ -286,18 +286,18 @@
   .fui-stat-group > .fui-stat::after {
     content: "";
     position: absolute;
-    background: var(--fui-separator);
+    border: 0 solid var(--fui-separator);
     pointer-events: none;
   }
   .fui-stat-group > .fui-stat::before {
     inset-block: var(--fui-space-4);
     inset-inline-start: -1px;
-    width: 1px;
+    border-inline-start-width: 1px;
   }
   .fui-stat-group > .fui-stat::after {
     inset-inline: var(--fui-space-5);
     top: -1px;
-    height: 1px;
+    border-block-start-width: 1px;
   }
   /* A figure is as large as its cell allows, down to 1.25rem, and never breaks in two. Stat counts how many digits wide it is, and
      a digit of the display face, a little over half an em, sets the size. Every figure counts as eight at least: that covers most

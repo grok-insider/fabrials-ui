@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToString } from "react-dom/server";
 import { Loading, placeholderList, placeholderText, useLoading } from "../../packages/ui/src/index";
-import { declared, uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 function Probe() {
   return <p>{useLoading() ? "skeleton" : "content"}</p>;
@@ -46,6 +46,31 @@ test("placeholder copy is deterministic and wraps like words", () => {
   assert.equal(placeholderText(0), "");
   assert.deepEqual(placeholderList(3, (i) => ({ id: i })), [{ id: 0 }, { id: 1 }, { id: 2 }]);
   assert.deepEqual(placeholderList(-1, (i) => i), []);
+});
+
+test("with forced colours a skeleton paints itself in the palette's own two colours", () => {
+  const forced = (selector: string) => declared(uiStyles(), selector, "(forced-colors: active)");
+  assert.equal(forced(".fui-skeleton")["forced-color-adjust"], "none");
+  for (const name of ["--fui-skeleton", "--fui-skeleton-surface"])
+    for (const selector of [".fui-skeleton", ".fui-loading-content"]) assert.match(forced(selector)[name]!, /^color-mix\(in srgb, CanvasText \d+%, Canvas\)$/, `${selector} ${name}`);
+  // Every part but a kept one and the boxes round it: those are painted by the browser, as they are when nothing loads.
+  const part = '[data-fui-loading] > .fui-loading-content :not(:where([data-skeleton="keep"], [data-skeleton="keep"] *, :has([data-skeleton="keep"])))';
+  assert.deepEqual(forced(part), {
+    "forced-color-adjust": "none",
+    "background-color": "transparent !important",
+    "border-color": "CanvasText !important",
+    "box-shadow": "none !important",
+  });
+});
+
+test("what becomes one neutral shape while loading paints nothing inside it", () => {
+  const lists = styleRules(uiStyles())
+    .flatMap(({ selectors }) => selectors)
+    .filter((selector) => selector.includes('[data-skeleton="fill"]'))
+    .map((selector) => selector.match(/:is\(([^)]*)\)/)![1]!.split(/\s*,\s*/));
+  assert.equal(lists.length, 2);
+  assert.deepEqual(lists[0], lists[1]);
+  for (const part of [".fui-meter-track", ".fui-meter-ruler", ".fui-activity-cell", ".fui-skeleton"]) assert.ok(lists[0]!.includes(part), part);
 });
 
 test("a platform checkbox set in a line of words keeps Firefox's baseline while loading, by a rule anyone can override", () => {
