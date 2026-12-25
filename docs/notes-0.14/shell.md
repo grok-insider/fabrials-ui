@@ -24,3 +24,32 @@
 - `SiteHeader` styles the plain `a` and `button` of its `navigation` (those with no `fui-` class): 32 px high, the current page (`aria-current="page"`) a fill instead of an underline.
 - `Breadcrumb` draws a "/" between two steps when nobody wrote a `BreadcrumbSeparator`, and its default separator is text: `.fui-breadcrumb-slash` is gone.
 - `Pagination`: the current page is a fill. On a phone "Previous" and "Next" are their arrows and keep their names.
+
+### Page chrome
+
+- **`AppHeader` and its eight parts are gone** (`AppHeaderBrand`, `AppHeaderLogo`, `AppHeaderNav`, `AppHeaderLink`, `AppHeaderPlaceholder`, `AppHeaderLabel`, `AppHeaderCaret`, `AppHeaderAction`; the type `AppHeaderProps` too). An application's bar is the `header` of `WorkspaceShell`, or your own `<header>` inside `SidebarInset`; a public site's is `SiteHeader`. A box that should shrink `CommandTrigger` to its icon says so itself. Nothing replaces the navigation that shrank to icons: on a phone the pages take a row of their own and scroll in it. The whole of it:
+
+  ```tsx
+  <WorkspaceShell
+    header={
+      <>
+        <a href="/"><ProductLockup product="Harbour" /></a>
+        <div className="app-launcher"><CommandTrigger label="Search mail" keys={["mod", "K"]} /></div>
+        <AccountMenu />
+        <NavTabs label="Pages" className="app-pages">
+          <NavTab href="/mail" current>Mail</NavTab>
+          <NavTab href="/contacts">Contacts</NavTab>
+        </NavTabs>
+      </>
+    }
+  >
+  ```
+
+  ```css
+  .app-launcher { container: command / inline-size; inline-size: 14rem; margin-inline-start: auto; }
+  .app-pages { flex: 1 0 100%; margin-block: calc(var(--fui-space-2) * -1) calc(var(--fui-space-2) * -1 - 1px); }
+  .app-pages > .fui-tabs-list { border-color: transparent; } /* the hairline is the bar's */
+  @media (max-width: 47.99rem) { .app-launcher { inline-size: var(--fui-control-height-lg); } }
+  ```
+
+  It is the story Tests/Structure › Application Bar. `AccountMenu` is a `DropdownMenu` whose trigger is a `Button variant="ghost" size="icon-sm"` with an `Avatar size="sm"`.

@@ -8,18 +8,6 @@ import { createRef, useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
-  AppHeader,
-  AppHeaderAction,
-  AppHeaderBrand,
-  AppHeaderCaret,
-  AppHeaderLabel,
-  AppHeaderLink,
-  AppHeaderNav,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  IconButton,
   Item,
   ItemActions,
   ItemCheck,
@@ -149,64 +137,6 @@ describe("Item", () => {
       </ItemGroup>,
     );
     expect(screen.getAllByRole("listitem")).toHaveLength(1); // the hidden li is out of the accessibility tree
-  });
-});
-
-describe("AppHeader", () => {
-  function Header() {
-    return (
-      <AppHeader
-        brand={<AppHeaderBrand href="#home">Open Email</AppHeaderBrand>}
-        navigation={
-          <AppHeaderNav label="Workspace">
-            <AppHeaderLink href="#mail" current><span>Mail</span></AppHeaderLink>
-            <AppHeaderLink href="#contacts"><span>Contacts</span></AppHeaderLink>
-          </AppHeaderNav>
-        }
-        command={<button type="button">Commands</button>}
-        actions={
-          <>
-            <IconButton label="Settings"><svg aria-hidden="true" /></IconButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<AppHeaderAction />}>
-                <AppHeaderLabel>alex@example.test</AppHeaderLabel>
-                <AppHeaderCaret />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem>Sign out</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
-        }
-      />
-    );
-  }
-
-  it("tabs through brand, navigation, command, settings and the account menu in that order, and marks the current link", async () => {
-    const user = userEvent.setup();
-    render(<Header />);
-    expect(screen.getByRole("banner")).toBeTruthy();
-    expect(screen.getByRole("navigation", { name: "Workspace" })).toBeTruthy();
-    const order = ["Open Email", "Mail", "Contacts", "Commands", "Settings", "alex@example.test"];
-    for (const name of order) {
-      await user.tab();
-      expect(document.activeElement?.textContent || document.activeElement?.getAttribute("aria-label")).toBe(name);
-    }
-    expect(screen.getByRole("link", { name: "Mail" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("link", { name: "Contacts" }).hasAttribute("aria-current")).toBe(false);
-  });
-
-  it("the account trigger is a menu button that opens with Enter, takes Escape and gives focus back", async () => {
-    const user = userEvent.setup();
-    render(<Header />);
-    const trigger = screen.getByRole("button", { name: "alex@example.test" });
-    expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
-    trigger.focus();
-    await user.keyboard("{Enter}");
-    expect(await screen.findByRole("menuitem", { name: "Sign out" })).toBeTruthy();
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("menuitem", { name: "Sign out" })).toBeNull());
-    expect(document.activeElement).toBe(trigger);
   });
 });
 

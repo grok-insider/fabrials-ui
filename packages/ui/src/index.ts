@@ -107,7 +107,6 @@ export * from "./use-confirm";
 export { ModifierKeyText, useModifierKey, type ModifierKey } from "./use-modifier-key";
 export * from "./file-size";
 export * from "./item";
-export * from "./app-header";
 export * from "./resizable";
 export * from "./nav-switcher";
 export * from "./use-media-query";

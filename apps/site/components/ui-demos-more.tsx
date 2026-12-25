@@ -3,7 +3,7 @@
 // Previews for the controls added to the catalogue in 0.7: brand, data, navigation and chrome.
 // Synthetic data only.
 import { useEffect, useState, type ReactNode } from "react";
-import { Archive, AtSign, Bell, CircleAlert, ContactRound, Ellipsis, Eye, FileText, Forward, Inbox, Layers, MailOpen, Plus, Reply, Search, Settings, Star, Trash2, UserPlus } from "lucide-react";
+import { Archive, AtSign, Bell, CircleAlert, Ellipsis, Eye, FileText, Forward, Inbox, Layers, MailOpen, Plus, Reply, Search, Star, Trash2, UserPlus } from "lucide-react";
 import { ProviderIcon } from "@fabrials/ai-ui";
 import {
   Accordion,
@@ -45,13 +45,6 @@ import {
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
-  AppHeader,
-  AppHeaderAction,
-  AppHeaderBrand,
-  AppHeaderCaret,
-  AppHeaderLabel,
-  AppHeaderLink,
-  AppHeaderNav,
   Item,
   ItemActions,
   ItemContent,
@@ -590,35 +583,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
           </Item>
         ))}
       </ItemGroup>
-    </Frame>
-  ),
-  "app-header": () => (
-    <Frame>
-      <div className="overflow-hidden rounded-md border">
-        <AppHeader
-          brand={
-            <AppHeaderBrand href="#app-header">
-              <ProductLockup product="Open Email" />
-            </AppHeaderBrand>
-          }
-          navigation={
-            <AppHeaderNav label="Workspace">
-              <AppHeaderLink href="#app-header" current><Inbox aria-hidden /><span>Mail</span></AppHeaderLink>
-              <AppHeaderLink href="#app-header"><ContactRound aria-hidden /><span>Contacts</span></AppHeaderLink>
-            </AppHeaderNav>
-          }
-          actions={
-            <>
-              <IconButton label="Settings"><Settings aria-hidden /></IconButton>
-              <AppHeaderAction>
-                <Avatar size="sm" aria-hidden><AvatarFallback>A</AvatarFallback></Avatar>
-                <AppHeaderLabel>ana@example.test</AppHeaderLabel>
-                <AppHeaderCaret />
-              </AppHeaderAction>
-            </>
-          }
-        />
-      </div>
     </Frame>
   ),
   "nav-switcher": () => (

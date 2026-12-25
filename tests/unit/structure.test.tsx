@@ -4,14 +4,6 @@ import { readFileSync } from "node:fs";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  AppHeader,
-  AppHeaderAction,
-  AppHeaderBrand,
-  AppHeaderCaret,
-  AppHeaderLabel,
-  AppHeaderLink,
-  AppHeaderNav,
-  AppHeaderPlaceholder,
   BulkActions,
   BulkActionsContent,
   BulkActionsRoot,
@@ -131,66 +123,6 @@ test("items: the checked native checkbox selects the row without JavaScript, and
   assert.equal(declared(styles, ".fui-item:has(> :is(.fui-item-media, .fui-item-content, .fui-item-actions, .fui-item-header, .fui-item-footer))").display, "flex");
   assert.equal(declared(styles, ".fui-item > .fui-item-actions", "@container fui-item-group (max-width: 24rem)")["flex-basis"], "100%");
   assert.match(tokens, /--fui-bar: 2px/);
-});
-
-// ---------------------------------------------------------------------------- AppHeader
-
-test("app header: banner, row, brand, navigation, then the command slot and actions at the end", () => {
-  const html = renderToStaticMarkup(
-    <AppHeader
-      sticky
-      className="extra"
-      brand={<AppHeaderBrand href="/mail">Open Email</AppHeaderBrand>}
-      navigation={<AppHeaderNav label="Workspace"><AppHeaderLink href="/mail" current>Mail</AppHeaderLink><AppHeaderLink href="/contacts">Contacts</AppHeaderLink></AppHeaderNav>}
-      command={<button type="button" id="command">Commands</button>}
-      actions={<AppHeaderAction id="account"><AppHeaderLabel>alex</AppHeaderLabel><AppHeaderCaret /></AppHeaderAction>}
-    />,
-  );
-  assert.match(html, /^<header data-slot="app-header" data-sticky="" class="fui-app-header extra">/);
-  const order = ["fui-app-header-inner", "fui-app-header-brand", "fui-app-header-nav", "fui-app-header-actions", "fui-app-header-command", "id=\"account\""].map((token) => html.indexOf(token));
-  assert.deepEqual([...order].sort((a, b) => a - b), order, "document order: row, brand, nav, actions, command slot, then the actions");
-  assert.match(html, /<nav data-slot="app-header-nav" aria-label="Workspace" class="fui-app-header-nav">/);
-  assert.match(html, /class="fui-app-header-link" data-slot="app-header-link" aria-current="page" href="\/mail"/);
-  assert.equal((html.match(/aria-current/g) ?? []).length, 1);
-  assert.match(html, /<div class="fui-app-header-command"><button type="button" id="command">/);
-  assert.doesNotMatch(renderToStaticMarkup(<AppHeader brand="x" />), /fui-app-header-command|data-sticky/);
-  assert.match(renderToStaticMarkup(<AppHeaderPlaceholder />), /aria-hidden="true"/);
-});
-
-/** Every rule that names a part of the header or answers to its width. */
-const headerRules = styleRules(styles).filter(({ selectors, at }) => [...selectors, ...at].some((text) => text.includes("app-header")));
-
-test("app header: the command slot has a DEFINITE width in every mode, never only a flex-basis (Firefox and WebKit size the actions cluster from content)", () => {
-  const base = declared(styles, ".fui-app-header-command");
-  assert.equal(base.container, "command / inline-size");
-  assert.equal(base.flex, "none");
-  assert.equal(base.width, "var(--fui-control-height-lg)");
-  // Every container-query mode that touches the slot sets `width`, and none sets a basis.
-  for (const [condition, width] of [["(min-width: 72rem)", "14rem"], ["(min-width: 90rem)", "18rem"], ["(min-width: 120rem)", "22rem"]] as const)
-    assert.deepEqual(declared(styles, ".fui-app-header-command", `@container app-header ${condition}`), { width }, condition);
-  for (const { selectors, declarations } of headerRules) assert.ok(!declarations.some(([property]) => property === "flex-basis"), selectors.join(", "));
-  // The cluster itself never shrinks, so the brand is what gives way.
-  assert.equal(declared(styles, ".fui-app-header-actions").flex, "none");
-});
-
-test("app header: modes are container queries in rem on the header, its geometry is the frame's", () => {
-  const header = declared(styles, ".fui-app-header");
-  assert.equal(header.container, "app-header / inline-size");
-  assert.equal(header.background, "var(--background)");
-  for (const { selectors, declarations } of headerRules) assert.doesNotMatch(declarations.flat().join(" "), /backdrop-filter|blur/, selectors.join(", "));
-  const inner = declared(styles, ".fui-app-header-inner");
-  assert.equal(inner["min-height"], "var(--fui-header-height)");
-  assert.equal(inner["flex-wrap"], "nowrap");
-  // As it narrows: the words go, a wide logo shrinks, the name leaves its mark, and last the row wraps.
-  const mode = (width: string, selector: string) => declared(styles, selector, `@container app-header (max-width: ${width})`);
-  assert.equal(mode("47.99rem", ".fui-app-header-link > span")["clip-path"], "inset(50%)");
-  assert.equal(mode("30rem", ".fui-app-header-logo")["max-width"], "4.5rem");
-  assert.equal(mode("24rem", ".fui-app-header-brand .fui-lockup-mark:not(:empty) + .fui-lockup-text")["clip-path"], "inset(50%)");
-  assert.equal(mode("19rem", ".fui-app-header-inner")["flex-wrap"], "wrap");
-  // The current link's bar sits on the header hairline and is the bar token.
-  assert.equal(declared(styles, '.fui-app-header-link[aria-current="page"]::after').height, "var(--fui-bar)");
-  // The header is one of the surfaces that set the type of what is in them.
-  assert.ok(headerRules.some(({ selectors, declarations }) => selectors[0]!.startsWith(":where(") && Object.fromEntries(declarations)["font-family"] === "var(--fui-font-sans)"));
 });
 
 // ------------------------------------------------------------------------------ Sidebar

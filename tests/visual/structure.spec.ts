@@ -40,30 +40,23 @@ test("the current row has a 2 px Stormlight bar and the soft fill; a checked row
   expect(checked).toBe("none");
 });
 
-test("the header keeps its command slot at a definite width in every mode and never overflows", async ({ page }) => {
-  await open(page, "tests-structure--application-header");
-  const rows = await page.evaluate(() =>
-    [...document.querySelectorAll("header.fui-app-header")].map((header) => {
-      const command = header.querySelector(".fui-app-header-command");
-      const actions = header.querySelector(".fui-app-header-actions")!;
-      const inner = header.querySelector(".fui-app-header-inner")!;
-      const children = [...actions.children].reduce((sum, child) => sum + child.getBoundingClientRect().width, 0) + (actions.children.length - 1) * 4;
-      return {
-        width: Math.round(header.getBoundingClientRect().width),
-        command: command ? Math.round(command.getBoundingClientRect().width) : null,
-        // The actions cluster is exactly as wide as its children: it is not sized from an ambiguous basis.
-        clusterMatchesChildren: Math.abs(actions.getBoundingClientRect().width - children) <= 1,
-        overflow: inner.scrollWidth - inner.clientWidth,
-        blur: getComputedStyle(header).backdropFilter,
-      };
-    }),
-  );
-  for (const row of rows) {
-    expect(row.overflow).toBe(0);
-    expect(row.clusterMatchesChildren).toBe(true);
-    expect(row.blur).toBe("none");
-    if (row.command !== null) expect(row.command).toBe(row.width >= 72 * 16 ? 224 : 44);
+test("the recipe of an application's bar: Tab goes as the eye does, the pages stand on its hairline, and on a phone the launcher is its icon", async ({ page }) => {
+  await open(page, "tests-structure--application-bar");
+  const bar = page.getByRole("banner");
+  const launcher = bar.getByRole("button", { name: "Search mail" });
+  await expect(launcher.locator(".fui-command-trigger-label")).toBeVisible();
+  for (const name of ["Skip to content", "Harbour", "Search mail", "Account: alex@example.test", "Mail12", "Contacts"]) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement!.getAttribute("aria-label") ?? document.activeElement!.textContent)).toBe(name);
   }
+  const bottom = (selector: string) => page.locator(selector).evaluate((node) => node.getBoundingClientRect().bottom);
+  expect(await bottom(".app-pages .fui-tabs-list")).toBeCloseTo(await bottom(".fui-workspace-header"), 1);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(launcher.locator(".fui-command-trigger-label")).toBeHidden();
+  expect((await launcher.boundingBox())!.width).toBe(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  // The pages keep to one line and scroll in it.
+  expect(new Set(await bar.locator(".fui-tab").evaluateAll((tabs) => tabs.map((tab) => tab.getBoundingClientRect().top))).size).toBe(1);
 });
 
 test("a double click on a handle resets the layout and is reported as a user interaction, wherever in the hit target it lands", async ({ page }) => {
@@ -101,27 +94,6 @@ test("the switcher opens on the current link and Escape returns focus to its tri
   await expect(page.getByRole("link", { name: /ana@example\.test/ }).first()).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-});
-
-test("a narrow text-only brand keeps a visible name and a keyboard target", async ({ page }) => {
-  await open(page, "tests-structure--full-width-header", 360);
-  const brand = page.getByRole("link", { name: "Open Email" });
-  await brand.focus();
-  await expect(brand).toBeFocused();
-  const name = brand.locator(".fui-lockup-product");
-  expect(await name.evaluate((node) => {
-    const text = node.getBoundingClientRect();
-    const parent = node.parentElement!.getBoundingClientRect();
-    return Math.min(text.width, parent.width);
-  })).toBeGreaterThan(16);
-});
-
-test("a header that spans the window grows its command slot to 18rem at 90rem and 22rem at 120rem", async ({ page }) => {
-  for (const [width, expected] of [[1200, 224], [1440, 288], [2560, 352]] as const) {
-    await open(page, "tests-structure--full-width-header", width);
-    const slot = await page.locator("header.fui-app-header .fui-app-header-command").evaluate((element) => Math.round(element.getBoundingClientRect().width));
-    expect(slot, `${width} px window`).toBe(expected);
-  }
 });
 
 // ---------------------------------------------------------------------------------------- BulkActions parts (0.8.1)

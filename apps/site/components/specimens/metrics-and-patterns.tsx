@@ -15,11 +15,8 @@ import {
 } from "lucide-react";
 import {
   ActivityStrip,
-  Avatar,
-  AvatarFallback,
   Badge,
   Button,
-  Kbd,
   Meter,
   MoonPhase,
   NumberTicker,
@@ -294,22 +291,6 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
         </div>
       </div>
       <ChevronRight size={12} className="text-muted-foreground" />
-    </div>
-  ),
-
-  "app-header": () => (
-    <div className="flex w-full max-w-[14.5rem] items-center justify-between gap-2 rounded-lg bg-card px-2.5 py-2">
-      <div className="flex items-center gap-2 text-[10px]">
-        <span className="size-2.5 rounded-full bg-brand" />
-        <span className="font-medium text-foreground">Relay</span>
-        <span className="text-muted-foreground">Keys</span>
-      </div>
-      <div className="flex items-center gap-1.5">
-        <Kbd>⌘K</Kbd>
-        <Avatar size="sm">
-          <AvatarFallback>KS</AvatarFallback>
-        </Avatar>
-      </div>
     </div>
   ),
 

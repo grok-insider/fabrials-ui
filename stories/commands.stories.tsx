@@ -6,8 +6,6 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  AppHeader,
-  AppHeaderBrand,
   Badge,
   BulkActions,
   BulkActionsContent,
@@ -102,7 +100,7 @@ function Block({ title, description, children }: { title: string; description?: 
 
 // ------------------------------------------------------------------ Launcher
 
-/** A slot of a given width: a container named `command`, the way the header's command slot is. */
+/** A slot of a given width: a container named `command`, as the box a header gives the launcher. */
 function Slot({ width, children }: { width: string; children: ReactNode }) {
   return (
     <div style={{ containerType: "inline-size", containerName: "command", width: `min(${width}, 100%)`, minWidth: 0 }}>{children}</div>
@@ -144,14 +142,6 @@ function LauncherPage() {
           <CommandTrigger label="ابحث أو نفّذ أمراً" keys={["mod", "K"]} />
         </Frame>
       </Block>
-      <Block title="In the application header" description="The command slot of AppHeader answers to the container: the launcher needs no prop.">
-        <Frame flush>
-          <AppHeader
-            brand={<AppHeaderBrand href="#">Open Email</AppHeaderBrand>}
-            command={<CommandTrigger label="Search or run a command" keys={["mod", "K"]} />}
-          />
-        </Frame>
-      </Block>
     </Page>
   );
 }
@@ -169,14 +159,6 @@ function LauncherVariantsPage() {
               <CommandTrigger label="Search or run a command" keys={["mod", "K"]} variant="outline" compact />
             </div>
           </div>
-        </Frame>
-      </Block>
-      <Block title="In the application header" description="The outline launcher in the command slot.">
-        <Frame flush>
-          <AppHeader
-            brand={<AppHeaderBrand href="#">Open Email</AppHeaderBrand>}
-            command={<CommandTrigger label="Search or run a command" keys={["mod", "K"]} variant="outline" />}
-          />
         </Frame>
       </Block>
     </Page>

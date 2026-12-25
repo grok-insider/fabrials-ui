@@ -1,16 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Archive, ContactRound, FileText, FolderOpen, Inbox, Layers, Plus, Search, Send, Settings, Star, Trash2, TriangleAlert, UserRound } from "lucide-react";
+import { Archive, FileText, FolderOpen, Inbox, Layers, Plus, Search, Send, Settings, Star, Trash2, TriangleAlert } from "lucide-react";
 import {
-  AppHeader,
-  AppHeaderAction,
-  AppHeaderBrand,
-  AppHeaderCaret,
-  AppHeaderLabel,
-  AppHeaderLink,
-  AppHeaderLogo,
-  AppHeaderNav,
-  AppHeaderPlaceholder,
   Avatar,
   AvatarFallback,
   Badge,
@@ -21,6 +12,11 @@ import {
   DescriptionItem,
   DescriptionList,
   DescriptionTerm,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
   Input,
   InputGroup,
   InputGroupAddon,
@@ -39,6 +35,8 @@ import {
   ItemUnread,
   Loading,
   NativeCheckbox,
+  NavTab,
+  NavTabs,
   NavSwitcher,
   NavSwitcherContent,
   NavSwitcherItem,
@@ -62,6 +60,7 @@ import {
   SidebarMenuSubItem,
   StatePanel,
   TooltipProvider,
+  WorkspaceShell,
   placeholderList,
   placeholderText,
 } from "@fabrials/ui";
@@ -301,137 +300,53 @@ function ItemsPage() {
   );
 }
 
-// ------------------------------------------------------------------ App header
+// ------------------------------------------------------------------ The bar of an application
 
-function Command() {
-  // The real launcher: it answers to the container named `command` (icon only under 12rem, then label and keys).
-  return <CommandTrigger label="Commands" keys={["mod", "K"]} />;
-}
+/** What a bar needs beyond its pieces: the launcher at the end, 14rem wide and an icon on a phone, and a row for the pages on its hairline. */
+const barStyles = `
+.app-launcher { container: command / inline-size; inline-size: 14rem; margin-inline-start: auto; }
+.app-pages { flex: 1 0 100%; margin-block: calc(var(--fui-space-2) * -1) calc(var(--fui-space-2) * -1 - 1px); }
+.app-pages > .fui-tabs-list { border-color: transparent; }
+@media (max-width: 47.99rem) { .app-launcher { inline-size: var(--fui-control-height-lg); } }
+`;
 
-function Header({ name = "Open Email", logo, current = "mail", withCommand = true, withNav = true, ...props }: { name?: string; logo?: boolean; current?: "mail" | "contacts"; withCommand?: boolean; withNav?: boolean } & Partial<React.ComponentProps<typeof AppHeader>>) {
+function ApplicationBarPage() {
   return (
-    <AppHeader
-      brand={
-        <AppHeaderBrand href="#main">
-          <ProductLockup
-            product={<bdi dir="auto">{name}</bdi>}
-            mark={logo ? <AppHeaderLogo src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='48'%3E%3Crect width='160' height='48' fill='%23888'/%3E%3C/svg%3E" width={160} height={48} /> : undefined}
-          />
-        </AppHeaderBrand>
-      }
-      navigation={
-        withNav ? (
-          <AppHeaderNav label="Workspace">
-            <AppHeaderLink href="#main" current={current === "mail"}>
-              <Inbox aria-hidden />
-              <span>Mail</span>
-            </AppHeaderLink>
-            <AppHeaderLink href="#main" current={current === "contacts"}>
-              <ContactRound aria-hidden />
-              <span>Contacts</span>
-            </AppHeaderLink>
-          </AppHeaderNav>
-        ) : undefined
-      }
-      command={withCommand ? <Command /> : undefined}
-      actions={
+    <WorkspaceShell
+      header={
         <>
-          <IconButton label="Settings">
-            <Settings aria-hidden />
-          </IconButton>
-          <AppHeaderAction>
-            <Avatar size="sm" aria-hidden>
-              <AvatarFallback>A</AvatarFallback>
-            </Avatar>
-            <AppHeaderLabel dir="auto">alex@example.test</AppHeaderLabel>
-            <AppHeaderCaret />
-          </AppHeaderAction>
+          <style>{barStyles}</style>
+          <a href="#home">
+            <ProductLockup product="Harbour" />
+          </a>
+          <div className="app-launcher">
+            <CommandTrigger label="Search mail" keys={["mod", "K"]} />
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Account: alex@example.test" />}>
+              <Avatar size="sm" aria-hidden>
+                <AvatarFallback>A</AvatarFallback>
+              </Avatar>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>Sign out</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <NavTabs label="Pages" className="app-pages">
+            <NavTab href="#mail" current count={12}>
+              Mail
+            </NavTab>
+            <NavTab href="#contacts">Contacts</NavTab>
+            <NavTab href="#calendar">Calendar</NavTab>
+            <NavTab href="#rules">Rules</NavTab>
+          </NavTabs>
         </>
       }
-      {...props}
-    />
-  );
-}
-
-function AppHeaderPage() {
-  return (
-    <Page title="Application header" description="One 56 px row, a hairline, no blur, its content on the page gutter. Every mode is a container query on the header's own width.">
-      <Block title="Wide, from 72rem" description="The command slot is 14rem here (18 at 90rem, 22 at 120rem); the current link has a Stormlight bar on the hairline.">
-        <Frame flush width={1200}>
-          <Header />
-        </Frame>
-      </Block>
-      <Block title="Medium, 48 to 72rem" description="Labels stay; the command slot is a 44 px icon (the palette trigger answers to the container named command).">
-        <Frame flush width={770}>
-          <Header current="contacts" />
-        </Frame>
-      </Block>
-      <Block title="Compact, below 48rem" description="Labels turn into screen-reader text, controls are square 44 px, the navigation keeps its place.">
-        <Frame flush width={390}>
-          <Header />
-        </Frame>
-      </Block>
-      <Block title="A 64-character installation name and a wide logo" description="The name gives way with an ellipsis; the mark and every control keep their size.">
-        <Frame flush width={1000}>
-          <Header name="Correo interno de la Dirección General de Sistemas y Comunicaciones" />
-        </Frame>
-        <Frame flush width={390}>
-          <Header name="Correo interno de la Dirección General de Sistemas y Comunicaciones" logo />
-        </Frame>
-      </Block>
-      <Block title="Very narrow boxes" description="At 24rem a logo can stand in for the name. A text-only name stays visible. At 19rem the row wraps.">
-        <Frame flush width={360}>
-          <Header name="Open Email" />
-        </Frame>
-        <Frame flush width={288}>
-          <Header name="Open Email" />
-        </Frame>
-      </Block>
-      <Block title="Public, without navigation or command" description="Sign-in, session states, the 404: the brand and a preferences menu.">
-        <Frame flush width={1000}>
-          <AppHeader
-            brand={
-              <AppHeaderBrand href="#main">
-                <ProductLockup product="Open Email" />
-              </AppHeaderBrand>
-            }
-            actions={
-              <AppHeaderAction>
-                <AppHeaderLabel>English</AppHeaderLabel>
-                <AppHeaderCaret />
-              </AppHeaderAction>
-            }
-          />
-        </Frame>
-        <Frame flush width={390}>
-          <AppHeader
-            brand={
-              <AppHeaderBrand href="#main">
-                <ProductLockup product="Open Email" />
-              </AppHeaderBrand>
-            }
-            actions={
-              <>
-                <AppHeaderPlaceholder />
-                <AppHeaderAction aria-label="Language">
-                  <UserRound aria-hidden />
-                  <AppHeaderLabel>English</AppHeaderLabel>
-                  <AppHeaderCaret />
-                </AppHeaderAction>
-              </>
-            }
-          />
-        </Frame>
-      </Block>
-      <Block title="Right to left">
-        <Frame flush width={1000} dir="rtl">
-          <Header name="البريد المفتوح" />
-        </Frame>
-        <Frame flush width={390} dir="rtl">
-          <Header name="البريد المفتوح" />
-        </Frame>
-      </Block>
-    </Page>
+    >
+      <PageHeader title="Mail" description="The bar is the header of WorkspaceShell: a lockup, a launcher, an account and the pages, which scroll on one line when they do not fit." />
+    </WorkspaceShell>
   );
 }
 
@@ -891,20 +806,7 @@ function DescriptionAutoPage() {
 }
 
 export const Items: Story = { render: () => <ItemsPage /> };
-export const ApplicationHeader: Story = { render: () => <AppHeaderPage /> };
-/** The header the way an app uses it: it spans the window, outside any page column, so every mode of the command slot is reachable. */
-function FullWidthPage() {
-  return (
-    <div>
-      <Header />
-      <main className="catalogue">
-        <PageHeader title="Full-width header" description="The header answers to the window here: the command slot is 14rem from 72rem, 18rem from 90rem and 22rem from 120rem (a 2560 px window shows the last)." />
-      </main>
-    </div>
-  );
-}
-
-export const FullWidthHeader: Story = { render: () => <FullWidthPage /> };
+export const ApplicationBar: Story = { render: () => <ApplicationBarPage /> };
 export const Navigation: Story = { render: () => <NavigationPage /> };
 export const SwitcherInPane: Story = { render: () => <SwitcherPanePage /> };
 export const SwitcherOpen: Story = { render: () => <OpenSwitcherPage /> };
