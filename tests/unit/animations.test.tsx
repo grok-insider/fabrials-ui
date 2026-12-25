@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Progress, Spinner } from "../../packages/ui/src/index";
+import { Spinner } from "../../packages/ui/src/index";
 import { ChatMessage, GenerationFrame, SourceTally } from "../../packages/ai-ui/src/index";
 import { uiStyles as uiSheet, aiStyles as aiSheet, declared, standsIn, styleRules } from "./read-styles";
 
@@ -24,19 +24,6 @@ test("the busy mark is one element with a name, drawn by the sheet and still unl
   // Hidden, it is a mark and nothing else: no status, no name.
   assert.equal(renderToStaticMarkup(<Spinner aria-hidden />), '<span data-slot="spinner" class="fui-spinner" aria-hidden="true"></span>');
   assert.ok(movesOnlyWithMotion(uiStyles, "fui-spinner-turn"));
-});
-
-test("a scan is a strip of cells while the total is unknown, and a bar once a value arrives", () => {
-  const scan = renderToStaticMarkup(<Progress aria-label="Searching the docs" variant="scan" />);
-  assert.match(scan, /role="progressbar"/);
-  assert.doesNotMatch(scan, /aria-valuenow/);
-  assert.match(scan, /data-variant="scan"/);
-  assert.match(scan, /<span aria-hidden="true" class="fui-progress-scan"/);
-  const known = renderToStaticMarkup(<Progress aria-label="Searching the docs" value={40} variant="scan" />);
-  assert.doesNotMatch(known, /data-variant="scan"|fui-progress-scan/);
-  assert.match(known, /fui-progress-indicator/);
-  assert.ok(movesOnlyWithMotion(uiStyles, "fui-progress-scan"));
-  assert.equal(declared(uiStyles, ".fui-progress-scan > span::after", "(forced-colors: active)").background, "Highlight");
 });
 
 test("a streaming answer is busy and ends in a caret that is never read", () => {

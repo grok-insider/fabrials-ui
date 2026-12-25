@@ -997,7 +997,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["showValue", "boolean", "The value at the end of the label row. Default: shown with a label, and inside a large ring."],
       ["tone", "neutral | info | success | warning | danger", "Repeats what the words say; success, warning and danger also colour the light of work of unknown length."],
       ["size", "sm | default | lg", "A bar of 4, 6 or 8px (a row, a card, a page's task); a ring of 16, 24 or 48px."],
-      ["variant", "bar | ring | scan", "ring is a circle that closes clockwise, with the label and hint beside it; at lg the value sits inside. scan, while the total is not known (a search), is a strip of square cells where a head of the working light hops across with a trail; with a value it is a bar."],
+      ["variant", "bar | ring", "ring is a circle that closes clockwise, with the label and hint beside it; at lg the value sits inside."],
       ["steps", "number", "Cuts the bar into that many segments that ink in order: a form in steps, the files of a batch."],
       ["format", "Intl.NumberFormatOptions", "How the value is written; locale defaults to en so the server and the browser agree: pass the page's language."],
       ["locale", "LocalesArgument", "The locale used by `Intl.NumberFormat` when formatting the value. Defaults to the user's runtime locale. The language the value is written in (\"62%\", \"62 %\"). Default `\"en\"`, so the server and the browser write it alike; pass the page's."],

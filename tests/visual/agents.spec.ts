@@ -111,11 +111,9 @@ test("each kind of work has its own mark, a settled line keeps its status and it
   await expect(plan.locator('[aria-current="step"] svg.fui-agent-mark')).toHaveAttribute("data-variant", "scan");
 });
 
-test("a search is a strip of cells and its sources are counted once; an answer ends in a caret that is never read", async ({ page }) => {
+test("a search has no invented percentage and its sources are counted once; an answer ends in a caret that is never read", async ({ page }) => {
   await open(page);
-  const scan = page.getByRole("progressbar", { name: "Searching the docs" });
-  await expect(scan).not.toHaveAttribute("aria-valuenow", /.*/);
-  expect(await scan.locator(".fui-progress-scan > span").count()).toBeGreaterThan(20);
+  await expect(page.getByRole("progressbar", { name: "Searching the docs" })).not.toHaveAttribute("aria-valuenow", /.*/);
   const tally = page.locator(".fui-source-tally");
   await expect(tally).toContainText("Reviewing sources");
   await expect(tally.locator(".fui-source-tally-count")).toHaveText("4");

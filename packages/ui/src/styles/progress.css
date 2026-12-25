@@ -1,11 +1,5 @@
 /* Progress, Meter, Spinner, ShimmerText and WorkingLight.
    What repeats here moves only opacity, translate or rotate: the browser's compositor does the work and the page stays idle. */
-/* Where the head of a scanning Progress is, from 0 to 1 across its strip. Registered so it can be animated in steps. */
-@property --fui-scan-p {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0.3;
-}
 @layer components {
   /* Progress: a label row (what, and how far), the track, and a hint under it. The track and its fill are round by nature;
      segments are steps; a ring closes clockwise. Without a value the track carries the working light (0.11 block). */
@@ -98,43 +92,6 @@
       color-mix(in oklab, var(--fui-progress-light-1) 60%, transparent) 0 0.375rem,
       transparent 0.375rem 0.625rem
     );
-  }
-  /* A scan (0.11): square cells as wide as the track is tall, 2 px apart. A head of the working light hops across them with a
-     trail of two, shifting from blue to violet; still, it rests a third of the way. */
-  .fui-progress[data-variant="scan"] .fui-progress-track {
-    overflow: visible;
-    border-radius: 0;
-    background: none;
-  }
-  .fui-progress-scan {
-    display: flex;
-    gap: 2px;
-    height: 100%;
-  }
-  .fui-progress-scan > span {
-    position: relative;
-    flex: none;
-    height: 100%;
-    aspect-ratio: 1;
-    border-radius: 1px;
-    background: color-mix(in oklab, var(--muted-foreground) 22%, transparent);
-  }
-  .fui-progress-scan > span::after {
-    --d: calc(var(--fui-scan-p) * (var(--fui-scan-count) + 3) - var(--i));
-    --on-0: clamp(0, (var(--d) + 0.5) * 1000, 1);
-    --on-1: clamp(0, (var(--d) - 0.5) * 1000, 1);
-    --on-2: clamp(0, (var(--d) - 1.5) * 1000, 1);
-    --on-3: clamp(0, (var(--d) - 2.5) * 1000, 1);
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: color-mix(
-      in oklab,
-      var(--fui-progress-light-1),
-      var(--fui-progress-light-3) calc(var(--i) / max(1, var(--fui-scan-count) - 1) * 100%)
-    );
-    opacity: calc(var(--on-0) - var(--on-1) + (var(--on-1) - var(--on-2)) * 0.5 + (var(--on-2) - var(--on-3)) * 0.25);
   }
   .fui-progress-hint {
     flex: 0 0 100%;
@@ -285,9 +242,6 @@
       stroke: var(--border);
       stroke-dasharray: none;
     }
-    .fui-progress-scan {
-      animation: fui-progress-scan var(--fui-scan-duration) steps(var(--fui-scan-steps), jump-none) infinite;
-    }
     .fui-progress-ring-light {
       display: block;
       position: absolute;
@@ -325,15 +279,6 @@
     }
     .fui-progress-ring-light {
       display: none;
-    }
-    .fui-progress-scan {
-      forced-color-adjust: none;
-    }
-    .fui-progress-scan > span {
-      background: GrayText;
-    }
-    .fui-progress-scan > span::after {
-      background: Highlight;
     }
   }
   .fui-meter {
@@ -631,14 +576,6 @@
     }
     to {
       translate: -240% 0;
-    }
-  }
-  @keyframes fui-progress-scan {
-    from {
-      --fui-scan-p: 0;
-    }
-    to {
-      --fui-scan-p: 1;
     }
   }
   }

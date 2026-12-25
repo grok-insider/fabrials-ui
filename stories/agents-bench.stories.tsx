@@ -147,11 +147,11 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block title="Busy, searching and words at work" description="The busy mark, a search's strip and its sources, words at work and an answer arriving with its caret.">
+      <Block title="Busy, searching and words at work" description="The busy mark, a search whose total is not known and its sources, words at work and an answer arriving with its caret.">
         <Frame width={520}>
           <div style={{ display: "grid", gap: "var(--fui-space-4)" }}>
             <Spinner label="Loading" />
-            <Progress aria-label="Searching the docs" variant="scan" />
+            <Progress aria-label="Searching the docs" size="sm" />
             <SourceTally
               sources={[
                 "https://www.postgresql.org/docs/current/sql-altertable.html",

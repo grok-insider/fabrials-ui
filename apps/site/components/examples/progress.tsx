@@ -94,7 +94,7 @@ function SearchDemo() {
     <div style={stack}>
       <div style={{ display: "grid", gap: "var(--fui-space-1-5)" }}>
         <SearchInput aria-label="Search the docs" defaultValue="virtual keys" />
-        {state.searching ? <Progress aria-label="Searching the docs" size="sm" variant="scan" /> : null}
+        {state.searching ? <Progress aria-label="Searching the docs" size="sm" /> : null}
       </div>
       {state.results.length ? (
         <ItemGroup>
@@ -245,12 +245,12 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
       render: () => <ImportDemo />,
     },
     {
-      id: "scan",
+      id: "search",
       title: "A search",
       description:
-        "`variant=\"scan\"` turns the track into square cells where a head of the working light hops across with a trail, for a search whose results have not arrived: under a search field, above a list that is filling. It runs in reading order, rests a third of the way under reduced motion, and becomes a bar if a value arrives. Name it with an `aria-label`.",
+        "A search never knows how much is left: a small bar with no `value`, under the field and above the list that is filling, says the results are on their way. It goes when they arrive. Name it with an `aria-label`.",
       code: `<SearchInput aria-label="Search the docs" value={query} onValueChange={setQuery} />
-{searching ? <Progress aria-label="Searching the docs" size="sm" variant="scan" /> : null}`,
+{searching ? <Progress aria-label="Searching the docs" size="sm" /> : null}`,
       render: () => <SearchDemo />,
       align: "start",
     },
