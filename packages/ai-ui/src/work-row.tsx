@@ -110,7 +110,7 @@ export function WorkRow({
     const trigger = row.querySelector<HTMLElement>(".fui-activity-trigger");
     if (trigger) said.current = label;
     else row.tabIndex = -1;
-    (trigger ?? row).focus();
+    (trigger ?? row).focus({ preventScroll: true });
   });
 
   const line = (
@@ -151,8 +151,9 @@ export function WorkRow({
       {actions ? (
         <div
           className="fui-activity-actions"
-          onBlur={() => {
-            held.current = null;
+          onBlur={(event) => {
+            // A key that is turned off while the answer travels drops the focus: nobody took it anywhere.
+            if (!event.target.matches(":disabled")) held.current = null;
           }}
           onFocus={(event) => {
             held.current = { key: event.target, row: event.currentTarget.parentElement! };

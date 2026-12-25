@@ -249,6 +249,23 @@ test("the answer that disappears leaves the focus on the row it answered", async
   expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Running run_command/ }));
 });
 
+test("a key turned off while its answer travels has not lost the focus, and one the reader left has", () => {
+  const call = (state: "approval" | "running", sending: boolean) => (
+    <ToolCall actions={state === "approval" ? <button disabled={sending}>Allow once</button> : null} input="x" name="run" state={state} />
+  );
+  for (const sending of [true, false]) {
+    const { rerender } = render(call("approval", false));
+    const key = screen.getByRole("button", { name: "Allow once" });
+    key.focus();
+    rerender(call("approval", sending));
+    // What a browser does with a focused key that is turned off, and what a click beside it does.
+    act(() => key.blur());
+    rerender(call("running", false));
+    expect(document.activeElement === screen.getByRole("button", { name: /^Running run/ })).toBe(sending);
+    cleanup();
+  }
+});
+
 test("a row without a body takes the focus itself, and an answer that moved the focus keeps it there", async () => {
   render(<Asking after={<ToolCall data-testid="row" name="run_command" state="running" />} input="" />);
   screen.getByRole("button", { name: "Allow once" }).focus();
