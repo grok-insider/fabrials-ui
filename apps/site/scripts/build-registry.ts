@@ -24,6 +24,19 @@ const uiVersion = (JSON.parse(await readFile("../../packages/ui/package.json", "
 const fabrialsUi = `@fabrials/ui@^${uiVersion}`;
 const shims = new Set((await readdir("registry/shims")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(/\.tsx$/, "")));
 
+// The MCP client introduces itself to every server with the version it came with: the one line of the sources that is
+// written here, so the site and whoever installs the file say the same.
+const MCP_CLIENT = "registry/mcp/client.ts";
+const mcpClient = await readFile(MCP_CLIENT, "utf8");
+const introduction = /(\{ name: "fabrials-ui", version: ")[^"]*(" \})/;
+if (!introduction.test(mcpClient)) throw new Error(`${MCP_CLIENT} no longer says { name: "fabrials-ui", version: "…" }`);
+const versionedClient = mcpClient.replace(introduction, `$1${uiVersion}$2`);
+const stale: string[] = [];
+if (versionedClient !== mcpClient) {
+  if (check) stale.push(MCP_CLIENT);
+  else await writeFile(MCP_CLIENT, versionedClient);
+}
+
 type Item = Record<string, unknown> & { name: string; type: string; title: string; description: string; meta: Record<string, unknown> };
 const items: Item[] = [];
 
@@ -228,7 +241,6 @@ ${guides.map((guide) => `- ${origin}/docs/${guide.slug}`).join("\n")}
 `,
 );
 
-const stale: string[] = [];
 for (const [path, content] of output) {
   const file = join(out, path);
   const current = await readFile(file, "utf8").catch(() => null);

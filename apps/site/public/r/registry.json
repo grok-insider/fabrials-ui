@@ -354,7 +354,7 @@
       "description": "Connect to the current protocol, with isolated legacy compatibility.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@modelcontextprotocol/client@2.4.0"
+        "@modelcontextprotocol/client@2.6.0"
       ],
       "registryDependencies": [],
       "meta": {
@@ -393,7 +393,7 @@
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
-        "@modelcontextprotocol/client@2.4.0",
+        "@modelcontextprotocol/client@2.6.0",
         "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
@@ -581,7 +581,7 @@
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
-        "@modelcontextprotocol/client@2.4.0",
+        "@modelcontextprotocol/client@2.6.0",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0"
       ],
@@ -640,7 +640,7 @@
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
-        "@modelcontextprotocol/client@2.4.0",
+        "@modelcontextprotocol/client@2.6.0",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0"
       ],
@@ -689,7 +689,7 @@
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
-        "@modelcontextprotocol/client@2.4.0",
+        "@modelcontextprotocol/client@2.6.0",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0",
         "lucide-react@^1.95.0"

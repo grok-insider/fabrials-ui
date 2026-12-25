@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { createMCPClient } from "@/registry/mcp/client";
 import { demoHandler } from "@/lib/demo-server";
@@ -45,6 +46,34 @@ describe("official SDK protocol integration", () => {
         await client.close();
       }
     });
+  it("introduces itself with the version of @fabrials/ui, in both eras", async () => {
+    const { version } = JSON.parse(
+      readFileSync("../../packages/ui/package.json", "utf8"),
+    ) as { version: string };
+    for (const protocol of ["current", "legacy"] as const) {
+      const sent: { params?: { clientInfo?: unknown; _meta?: Record<string, unknown> } }[] = [];
+      const { client, transport } = createMCPClient({
+        endpoint: "https://demo.example/mcp",
+        protocol,
+        fetch: async (input, init) => {
+          if (init?.body) sent.push(JSON.parse(String(init.body)));
+          return localFetch(input, init);
+        },
+      });
+      try {
+        await client.connect(transport);
+        await client.listTools();
+      } finally {
+        await client.close();
+      }
+      const introductions = sent
+        .map(({ params }) => params?.clientInfo ?? params?._meta?.["io.modelcontextprotocol/clientInfo"])
+        .filter(Boolean);
+      expect(introductions.length, protocol).toBeGreaterThan(0);
+      for (const introduction of introductions)
+        expect(introduction, protocol).toEqual({ name: "fabrials-ui", version });
+    }
+  });
   it("negotiates current era automatically and fulfills additional input", async () => {
     const { client, transport } = createMCPClient({
       endpoint: "https://demo.example/mcp",
