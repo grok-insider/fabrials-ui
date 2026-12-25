@@ -714,7 +714,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "Dialog",
     "Overlays",
     "A modal task with a title, an explanation and explicit actions.",
-    ["Dialog", "DialogTrigger", "DialogContent", "DialogHeader", "DialogTitle", "DialogDescription", "DialogBody", "DialogFooter", "DialogActions", "DialogClose"],
+    ["Dialog", "DialogTrigger", "DialogContent", "DialogHeader", "DialogTitle", "DialogDescription", "DialogBody", "DialogFooter", "DialogClose"],
     [
       ["open", "boolean", "Controlled open state."],
       ["onOpenChange", "(open, details) => void", "Fires on open and on every way to close, with the reason. Escape during an IME composition does not close the dialog."],
@@ -730,9 +730,8 @@ export const uiCatalog: UiCatalogItem[] = [
       ["DialogBody.scroll", "boolean", "false lets the content scroll itself, as a settings rail and its panels do. Default true."],
       ["DialogBody.padding", "\"default\" | \"none\"", "\"none\" for a body whose content reaches the edges of the dialog. Default \"default\"."],
       ["DialogFooter.showCloseButton", "boolean", "shadcn's name for close=\"footer\"."],
-      ["DialogActions", "children", "Portals the actions into the footer from a stateful child (a form under the body), after Close. Nothing renders until the footer has mounted."],
     ],
-    "Focus moves into the dialog and returns to the trigger. A dialog over a dialog, or over a sheet, takes the veil with it: what is behind steps back and the page behind both keeps its tone. On a phone two answers share the row, and the main one of three has the last row to itself. In a window under 30rem tall the dialog scrolls as a whole and only the footer stays. A body with nothing in it to focus is given tabIndex 0 and a name, so it scrolls from the keyboard.",
+    "Focus moves into the dialog and returns to the trigger. A dialog over a dialog, or over a sheet, takes the veil with it: what is behind steps back and the page behind both keeps its tone. On a phone two answers share the row, and the main one of three has the last row to itself. The submit of a form in the body is a Button type=\"submit\" in the footer, with the form's id in form. In a window under 30rem tall the dialog scrolls as a whole and only the footer stays. A body with nothing in it to focus is given tabIndex 0 and a name, so it scrolls from the keyboard.",
   ),
   ui(
     "alert-dialog",

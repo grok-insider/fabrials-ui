@@ -4,7 +4,7 @@
 // Markup and CSS hooks are asserted in tests/unit/overlays.test.tsx (bun); this file needs a DOM, so it lives with the site's
 // jsdom suite and runs against the built package (bun run build first).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRef, useState } from "react";
+import { createRef } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -31,7 +31,6 @@ import {
   DescriptionList,
   DescriptionTerm,
   Dialog,
-  DialogActions,
   DialogBody,
   DialogContent,
   DialogDescription,
@@ -117,7 +116,7 @@ describe("Dialog", () => {
     expect(screen.queryByRole("alertdialog")).toBeTruthy();
   });
 
-  it("close=footer puts Close first in the footer and no X in the corner; DialogActions follow it", async () => {
+  it("close=footer puts Close first in the footer and no X in the corner; the submit after it answers for the form in the body", async () => {
     const user = userEvent.setup();
     const submitted = vi.fn((event: { preventDefault(): void }) => event.preventDefault());
     render(
@@ -126,21 +125,19 @@ describe("Dialog", () => {
           <DialogBody>
             <form id="f" onSubmit={submitted}>
               <Input aria-label="Name" />
-              <DialogActions>
-                <Button type="submit" form="f">
-                  Save
-                </Button>
-              </DialogActions>
             </form>
           </DialogBody>
-          <DialogFooter />
+          <DialogFooter>
+            <Button type="submit" form="f">
+              Save
+            </Button>
+          </DialogFooter>
         </Simple>
       </Dialog>,
     );
     const dialog = await screen.findByRole("dialog", { name: "Title" });
     expect(dialog.querySelector(".fui-dialog-close")).toBeNull();
     const footer = dialog.querySelector(".fui-dialog-footer") as HTMLElement;
-    await waitFor(() => expect(within(footer).getByRole("button", { name: "Save" })).toBeTruthy());
     const names = within(footer).getAllByRole("button").map((button) => button.textContent);
     expect(names).toEqual(["Close it", "Save"]);
     expect(dialog.getAttribute("data-close")).toBe("footer");
@@ -156,39 +153,6 @@ describe("Dialog", () => {
     expect(submitted).toHaveBeenCalledTimes(1);
     await user.click(within(footer).getByRole("button", { name: "Close it" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  });
-
-  it("keeps the footer slot while any DialogActions is mounted: removing one leaves the other in the footer", async () => {
-    const user = userEvent.setup();
-    function Stages() {
-      const [both, setBoth] = useState(true);
-      return (
-        <Dialog defaultOpen>
-          <Simple close="footer">
-            <DialogBody>
-              <DialogActions>
-                <Button>First action</Button>
-              </DialogActions>
-              {both && (
-                <DialogActions>
-                  <Button>Second action</Button>
-                </DialogActions>
-              )}
-              <Button onClick={() => setBoth(false)}>Drop second</Button>
-            </DialogBody>
-            <DialogFooter />
-          </Simple>
-        </Dialog>
-      );
-    }
-    render(<Stages />);
-    const dialog = await screen.findByRole("dialog");
-    const footer = dialog.querySelector(".fui-dialog-footer") as HTMLElement;
-    await waitFor(() => expect(within(footer).getByRole("button", { name: "Second action" })).toBeTruthy());
-    expect(within(footer).getByRole("button", { name: "First action" })).toBeTruthy();
-    await user.click(within(dialog).getByRole("button", { name: "Drop second" }));
-    await waitFor(() => expect(within(footer).queryByRole("button", { name: "Second action" })).toBeNull());
-    expect(within(footer).getByRole("button", { name: "First action" })).toBeTruthy();
   });
 
   it("uses the corner X by default and DialogFooter showCloseButton adds a Close button (shadcn's name)", async () => {

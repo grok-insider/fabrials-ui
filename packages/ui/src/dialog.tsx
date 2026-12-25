@@ -1,7 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from "react";
-import { createPortal } from "react-dom";
+import { createContext, useCallback, useContext, useRef, type ComponentProps, type RefObject } from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 import { X } from "lucide-react";
@@ -48,19 +47,6 @@ export function DialogOverlay({ className, ...props }: StyledProps<BaseDialog.Ba
   return <BaseDialog.Backdrop forceRender className={classes("fui-backdrop", className)} {...props} />;
 }
 
-/** What DialogContent shares with its DialogFooter, and the slot a `DialogActions` portals into. */
-type DialogChrome = {
-  close: "corner" | "footer" | "none";
-  closeLabel?: string;
-  closeVariant?: ButtonProps["variant"];
-  slotWanted: boolean;
-  /** A DialogActions registers here and gets its cleanup: the footer keeps its slot while any of them is mounted. */
-  addSlotUser(): () => void;
-  slot: HTMLElement | null;
-  setSlot(element: HTMLElement | null): void;
-};
-const ChromeContext = createContext<DialogChrome | null>(null);
-
 export type DialogContentProps = StyledProps<BaseDialog.Popup.Props> & {
   /** The X on the title's line. On by default. */
   showCloseButton?: boolean;
@@ -93,6 +79,9 @@ export type DialogContentProps = StyledProps<BaseDialog.Popup.Props> & {
   backdrop?: boolean;
 };
 
+/** What a dialog says of its close key, for its footer. */
+const CloseContext = createContext<Pick<DialogContentProps, "close" | "closeLabel" | "closeVariant">>({});
+
 export function DialogContent({
   className,
   children,
@@ -109,12 +98,6 @@ export function DialogContent({
   ...props
 }: DialogContentProps) {
   const labels = useLabels("dialog", DIALOG_LABELS, { close: closeLabel });
-  const [slotUsers, setSlotUsers] = useState(0);
-  const addSlotUser = useCallback(() => {
-    setSlotUsers((count) => count + 1);
-    return () => setSlotUsers((count) => count - 1);
-  }, []);
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
   return (
     <BaseDialog.Portal keepMounted={keepMounted} container={container}>
       {backdrop && <DialogOverlay />}
@@ -127,9 +110,7 @@ export function DialogContent({
         data-close={close ?? "none"}
         {...props}
       >
-        <ChromeContext.Provider value={{ close: close ?? "none", closeLabel, closeVariant, slotWanted: slotUsers > 0, addSlotUser, slot, setSlot }}>
-          {children}
-        </ChromeContext.Provider>
+        <CloseContext.Provider value={{ close, closeLabel, closeVariant }}>{children}</CloseContext.Provider>
         {close === "corner" && (
           <DialogClose render={<IconKey label={labels.close} size="icon-sm" className="fui-dialog-close" />}>
             <X aria-hidden />
@@ -177,7 +158,8 @@ export function DialogBody({
 
 /**
  * The actions of a dialog, at the inline end with the main one last. On a phone two answers share the row, and the main one of three
- * or more has a row of its own. `showCloseButton` is shadcn's name for `close="footer"` on the content.
+ * or more has a row of its own. The submit of a form that lives in the body is a `<Button type="submit" form={id}>` here.
+ * `showCloseButton` is shadcn's name for `close="footer"` on the content.
  */
 export function DialogFooter({
   className,
@@ -187,29 +169,16 @@ export function DialogFooter({
   closeVariant,
   ...props
 }: ComponentProps<"div"> & Pick<DialogContentProps, "showCloseButton" | "closeLabel" | "closeVariant">) {
-  const chrome = useContext(ChromeContext);
-  const labels = useLabels("dialog", DIALOG_LABELS, { close: closeLabel ?? chrome?.closeLabel });
+  const content = useContext(CloseContext);
+  const labels = useLabels("dialog", DIALOG_LABELS, { close: closeLabel ?? content.closeLabel });
   return (
     <div className={classes("fui-dialog-footer", className)} {...props}>
-      {(showCloseButton ?? chrome?.close === "footer") && (
-        <DialogClose render={<Button variant={closeVariant ?? chrome?.closeVariant ?? "outline"} />}>{labels.close}</DialogClose>
+      {(showCloseButton ?? content.close === "footer") && (
+        <DialogClose render={<Button variant={closeVariant ?? content.closeVariant ?? "outline"} />}>{labels.close}</DialogClose>
       )}
       {children}
-      {chrome?.slotWanted && <span ref={chrome.setSlot} className="fui-dialog-footer-slot" />}
     </div>
   );
-}
-
-/**
- * Renders its children in the dialog's footer, after Close. For actions that belong to a stateful child under the body (a form
- * that owns the submit): the button sits in the fixed footer while the state stays where it lives. Nothing renders until the
- * footer has mounted, so the server output is empty. Needs a `DialogFooter` in the same `DialogContent`.
- */
-export function DialogActions({ children }: { children: ReactNode }) {
-  const chrome = useContext(ChromeContext);
-  const addSlotUser = chrome?.addSlotUser;
-  useEffect(() => addSlotUser?.(), [addSlotUser]);
-  return chrome?.slot ? createPortal(children, chrome.slot) : null;
 }
 
 /** What a `Sheet` shares with its `SheetContent`: whether it is modal, and the popup that Escape has to come from. */

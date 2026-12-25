@@ -14,7 +14,6 @@ import {
   Button,
   ConfirmProvider,
   Dialog,
-  DialogActions,
   DialogBody,
   DialogClose,
   DialogContent,
@@ -103,7 +102,7 @@ const paragraphs = [
   "You can remove the copy at any time from Settings; removing it does not delete anything from your mailbox.",
 ];
 
-/** The default: a fixed header, a body that is the only scroller and a fixed footer whose primary action lives in the form's state. */
+/** The default: a fixed header, a body that is the only scroller and a fixed footer whose primary action submits the form in the body. */
 function FixedDialogPage() {
   const form = useId();
   const [copies, setCopies] = useState("inbox");
@@ -146,11 +145,9 @@ function FixedDialogPage() {
             </form>
           </DialogBody>
           <DialogFooter>
-            <DialogActions>
-              <Button type="submit" form={form}>
-                Save a copy
-              </Button>
-            </DialogActions>
+            <Button type="submit" form={form}>
+              Save a copy
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

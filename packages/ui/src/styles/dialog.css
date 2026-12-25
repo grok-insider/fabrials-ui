@@ -125,9 +125,6 @@
     gap: var(--fui-space-2);
     margin-top: var(--fui-space-6);
   }
-  .fui-dialog-footer-slot {
-    display: contents;
-  }
 
   /* A sheet: a whole edge of the window. Its place is four public custom properties, all optional: the block offsets, the level and
      the width. `left` and `right` are the same edge in every writing direction, `start` and `end` follow it. */
@@ -257,12 +254,10 @@
   }
   @media (max-width: 30rem) {
     /* Two answers share the row. With three or more the main one, last as in the tab order, has the bottom row, under the thumb. */
-    .fui-dialog-footer > .fui-button,
-    .fui-dialog-footer-slot > .fui-button {
+    .fui-dialog-footer > .fui-button {
       flex: 1 1 calc(50% - var(--fui-space-2));
     }
-    .fui-dialog-footer > .fui-button[data-variant="default"]:nth-child(n + 3),
-    .fui-dialog-footer-slot > .fui-button[data-variant="default"] {
+    .fui-dialog-footer > .fui-button[data-variant="default"]:nth-child(n + 3) {
       flex-basis: 100%;
     }
   }

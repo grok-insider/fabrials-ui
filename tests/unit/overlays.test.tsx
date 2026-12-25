@@ -25,7 +25,7 @@ const LAID_OUT = ".fui-dialog:has(> .fui-dialog-body)";
 
 // ------------------------------------------------------------------ Dialog
 
-test("dialog parts: body and footer carry their hooks, and the footer has no slot or Close outside a DialogContent", () => {
+test("dialog parts: body and footer carry their hooks, and the footer draws no Close outside a DialogContent", () => {
   assert.equal(
     renderToStaticMarkup(<DialogBody scroll={false} padding="none">x</DialogBody>),
     '<div class="fui-dialog-body" data-scroll="false" data-padding="none">x</div>',

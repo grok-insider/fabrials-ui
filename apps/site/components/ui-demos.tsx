@@ -85,7 +85,6 @@ import {
   CommandItem,
   CommandList,
   Dialog,
-  DialogActions,
   DialogBody,
   DialogClose,
   DialogContent,
@@ -272,9 +271,7 @@ const demos: Record<string, () => ReactNode> = {
             </form>
           </DialogBody>
           <DialogFooter>
-            <DialogActions>
-              <Button type="submit" form="demo-copy">Save a copy</Button>
-            </DialogActions>
+            <Button type="submit" form="demo-copy">Save a copy</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
