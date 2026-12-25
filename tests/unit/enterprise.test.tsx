@@ -19,7 +19,7 @@ test("cards and feedback retain host heading levels and alert semantics", () => 
   const html = renderToStaticMarkup(<Card><CardHeader><CardTitle as="h3">Account</CardTitle></CardHeader><CardContent><Alert variant="destructive"><AlertTitle>Unavailable</AlertTitle></Alert><StatePanel headingLevel={4} state="empty" title="Sin mensajes" /></CardContent></Card>);
   assert.match(html, /<h3[^>]*>Account<\/h3>/);
   assert.match(html, /role="alert"/);
-  assert.match(html, /<h4>Sin mensajes<\/h4>/);
+  assert.match(html, /<h4 class="fui-state-title">Sin mensajes<\/h4>/);
 });
 
 test("collection labels are localizable without changing native table semantics", () => {

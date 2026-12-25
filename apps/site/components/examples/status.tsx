@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { CircleCheck, CloudOff, Inbox, Info, Lock, OctagonX, RefreshCw } from "lucide-react";
+import { CircleCheck, CloudOff, Info, Lock, OctagonX, RefreshCw } from "lucide-react";
 import {
   Alert,
   AlertAction,
@@ -485,7 +485,6 @@ export const statePanelExamples: ExampleSet = {
               </Button>
             }
             description="Create one to sort your mail."
-            icon={<Inbox size={20} />}
             state="empty"
             title="No folders yet"
           />
@@ -496,7 +495,7 @@ export const statePanelExamples: ExampleSet = {
     {
       id: "error",
       title: "Errors say how to fix them",
-      description: "An error panel is tinted and announced. Say what happened and offer the fix; never only \"Something went wrong\".",
+      description: "An error is announced as an alert, and its icon is the only thing in colour. Say what happened and offer the fix; never only \"Something went wrong\".",
       code: `<StatePanel
   state="error"
   title="Folders failed to load"

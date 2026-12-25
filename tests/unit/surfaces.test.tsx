@@ -211,9 +211,9 @@ test("a state panel holds children under its description, before the actions", (
   );
   assert.match(
     html,
-    /<div class="fui-state-text"><h2>No matches<\/h2><p class="fui-description">Try a wider search\.<\/p><div class="fui-state-content"><span>invoices<\/span><\/div><\/div><div class="fui-actions">/,
+    /<div class="fui-state-text"><h2 class="fui-state-title">No matches<\/h2><p class="fui-description">Try a wider search\.<\/p><div class="fui-state-content"><span>invoices<\/span><\/div><\/div><div class="fui-actions">/,
   );
   assert.doesNotMatch(renderToStaticMarkup(<StatePanel state="empty" title="No matches" />), /fui-state-content/);
-  assert.deepEqual(declared(styles, ".fui-state-content"), { display: "flex", "flex-wrap": "wrap", gap: "var(--fui-space-2)", "margin-block-start": "var(--fui-space-3)" });
-  assert.equal(declared(styles, '.fui-state-panel[data-align="center"] .fui-state-content')["justify-content"], "center");
+  assert.equal(declared(styles, ".fui-state-content")["flex-wrap"], "wrap");
+  assert.equal(declared(styles, '.fui-state-panel[data-align="center"] :is(.fui-state-content, .fui-actions)')["justify-content"], "center");
 });

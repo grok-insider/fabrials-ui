@@ -18,6 +18,7 @@ import type { SidebarLabels } from "./sidebar";
 import type { SidebarAccountLabels } from "./sidebar-account";
 import type { CopyButtonLabels, SnippetLabels } from "./snippet";
 import type { SpreadsheetLabels } from "./spreadsheet";
+import type { BackButtonLabels, ErrorStateLabels } from "./state-page";
 import type { TableLabels } from "./table";
 import type { ThemePreference } from "./toggle-group";
 
@@ -27,6 +28,7 @@ import type { ThemePreference } from "./toggle-group";
  */
 export interface FabrialsLabels {
   alert?: Partial<AlertLabels>;
+  backButton?: Partial<BackButtonLabels>;
   calendar?: Partial<CalendarLabels>;
   chart?: Partial<SeriesChartLabels>;
   codePanel?: Partial<CodePanelLabels>;
@@ -35,6 +37,7 @@ export interface FabrialsLabels {
   count?: Partial<CountLabels>;
   datePicker?: Partial<DatePickerLabels>;
   errorBoundary?: Partial<ErrorBoundaryLabels>;
+  errorState?: Partial<ErrorStateLabels>;
   field?: Partial<FieldLabels>;
   filterChip?: Partial<FilterChipLabels>;
   imageViewer?: Partial<ViewerLabels>;

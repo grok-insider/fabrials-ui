@@ -10,6 +10,7 @@ import {
   DatePicker,
   DateRangePicker,
   ErrorBoundaryFallback,
+  ErrorState,
   FilterChip,
   LabelsProvider,
   Meter,
@@ -621,7 +622,7 @@ test("Meter, RelativeTime and Spreadsheet read the provider's locale when given 
   assert.doesNotMatch(german, /This sheet is empty/);
 });
 
-test("ThemeSwitcher and ErrorBoundaryFallback take the provider's words under their own", () => {
+test("ThemeSwitcher and the pieces that say a failure take the provider's words under their own", () => {
   translates({
     scope: "themeSwitcher",
     labels: { system: "Sistema", light: "Claro", dark: "Oscuro" },
@@ -632,9 +633,23 @@ test("ThemeSwitcher and ErrorBoundaryFallback take the provider's words under th
   translates({
     scope: "errorBoundary",
     labels: { title: "No se pudo mostrar esta parte", description: "El resto de la página sigue funcionando.", retry: "Reintentar" },
-    english: ["This part could not be shown", "Something went wrong", "Try again"],
+    english: ["This part could not be shown", "The rest of the page", "Try again"],
     translated: ["No se pudo mostrar esta parte", "El resto de la página sigue funcionando.", "Reintentar"],
     draw: (labels) => <ErrorBoundaryFallback labels={labels} reset={() => {}} />,
+  });
+  translates({
+    scope: "errorState",
+    labels: {
+      title: "Algo ha fallado",
+      description: "No se pudo cargar esta página.",
+      retry: "Reintentar",
+      home: "Ir al inicio",
+      reference: (id: string) => `Referencia ${id}`,
+      copyReference: "Copiar la referencia",
+    },
+    english: ["Something went wrong", "This page could not load", "Try again", "Go home", "Reference", "Copy reference"],
+    translated: ["Algo ha fallado", "No se pudo cargar esta página.", "Reintentar", "Ir al inicio", "Referencia", "req_81", "Copiar la referencia"],
+    draw: (labels) => <ErrorState homeHref="/" labels={labels} onRetry={() => {}} reference="req_81" />,
   });
 });
 

@@ -133,74 +133,28 @@
     scroll-margin-block-start: calc(var(--fui-header-height, 0px) + var(--fui-space-3));
     scroll-margin-block-end: calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-3));
   }
-  .fui-state-panel :is(h2, h3, h4) {
-    margin: 0;
-    font-size: var(--fui-text-md);
-    font-weight: var(--fui-weight-semibold);
-    line-height: var(--fui-leading-md);
-    letter-spacing: -0.01em;
-  }
+  /* What a region shows instead of its content: an icon, the words and what to do, on one line. What does not fit beside the
+     words goes under them, on their edge. */
   .fui-state-panel {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--fui-space-3);
+    align-items: baseline;
+    column-gap: var(--fui-space-3);
     padding: var(--fui-space-6);
-    border: 0;
     border-radius: var(--fui-radius-plate);
-    background: var(--fui-surface-inset);
-  }
-  .fui-state-icon {
-    flex-shrink: 0;
-    margin-top: 0.125rem;
-    color: var(--muted-foreground);
-  }
-  .fui-state-panel[data-state="error"] {
-    background: color-mix(in oklab, var(--destructive) var(--fui-tint-strength), var(--card));
-  }
-  .fui-state-panel[data-state="error"] .fui-state-icon {
-    color: var(--fui-danger-ink);
-  }
-  .fui-state-panel[data-state="success"] .fui-state-icon {
-    color: var(--fui-success-ink);
-  }
-  .fui-state-panel[data-state="stale"] .fui-state-icon,
-  .fui-state-panel[data-state="offline"] .fui-state-icon {
-    color: var(--fui-warning-ink);
-  }
-  .fui-state-text,
-  .fui-state-panel > div:not(.fui-actions) {
-    flex: 1 1 14rem;
-    min-width: 0;
-  }
-  .fui-state-panel .fui-description {
-    margin-top: var(--fui-space-1);
+    background: var(--card);
   }
   .fui-state-panel[data-align="center"] {
     flex-direction: column;
     align-items: center;
-    padding: var(--fui-space-10) var(--fui-space-6);
+    row-gap: var(--fui-space-2);
+    padding-block: var(--fui-space-10);
     text-align: center;
   }
-  .fui-state-panel[data-align="center"] .fui-state-text {
-    flex: 0 1 auto;
-  }
-  .fui-state-panel[data-align="center"] .fui-description {
-    margin-inline: auto;
-  }
-  .fui-state-panel[data-align="center"] .fui-actions {
-    justify-content: center;
-  }
-  /* size="sm" is 16 px all round (also when centred: it sits in a drawer, a popover or a list slot); variant="inline"
-     drops the border and the tint, and comes after the error rule so it wins at equal specificity; fill takes the height
-     of a region with a definite height and centres the content in it. */
-  .fui-state-panel[data-size="sm"],
-  .fui-state-panel[data-size="sm"][data-align="center"] {
+  .fui-state-panel[data-size="sm"] {
     padding: var(--fui-space-4);
   }
-  .fui-state-panel[data-variant="inline"],
-  .fui-state-panel[data-variant="inline"][data-state="error"] {
-    border: 0;
+  .fui-state-panel[data-variant="inline"] {
     background: transparent;
   }
   .fui-state-panel[data-fill] {
@@ -208,9 +162,102 @@
     justify-content: center;
     min-block-size: 100%;
   }
-  .fui-state-icon.fui-spinner {
-    width: 1.25rem;
-    height: 1.25rem;
+  /* As high as the title's line and on its baseline, so the icon is in the middle of that line wherever the line is. */
+  .fui-state-icon {
+    display: flex;
+    align-items: center;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-md);
+    line-height: var(--fui-leading-md);
+  }
+  .fui-state-icon::before {
+    content: "\200b";
+  }
+  .fui-state-icon > :is(svg, .fui-spinner) {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .fui-state-panel[data-state="error"] > .fui-state-icon {
+    color: var(--fui-danger-ink);
+  }
+  .fui-state-panel[data-state="success"] > .fui-state-icon {
+    color: var(--fui-success-ink);
+  }
+  .fui-state-panel:is([data-state="stale"], [data-state="offline"]) > .fui-state-icon {
+    color: var(--fui-warning-ink);
+  }
+  /* --fui-state-lift is what a control has over the title's line, above and below. Beside the words the actions take it back, so
+     they are centred on that line and add no height; the gap gives it back when they go under the words. */
+  .fui-state-body {
+    --fui-state-lift: calc((var(--fui-control-height) - var(--fui-leading-md)) / 2);
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: calc(var(--fui-space-3) + var(--fui-state-lift)) var(--fui-space-6);
+    min-inline-size: 0;
+  }
+  .fui-state-body > .fui-actions {
+    min-block-size: calc(var(--fui-leading-md) + 2 * var(--fui-state-lift));
+    margin-block-start: calc(-1 * var(--fui-state-lift));
+  }
+  /* A title alone is centred on its actions, whatever their height. */
+  .fui-state-body:has(> .fui-state-text > .fui-state-title:only-child) {
+    --fui-state-lift: 0px;
+    align-items: center;
+  }
+  .fui-state-text {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+  }
+  .fui-state-title {
+    margin: 0;
+    font-size: var(--fui-text-md);
+    font-weight: var(--fui-weight-semibold);
+    line-height: var(--fui-leading-md);
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .fui-state-text > .fui-description {
+    margin-block-start: var(--fui-space-1);
+  }
+  .fui-state-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-2);
+    margin-block-start: var(--fui-space-3);
+  }
+  /* One column: the centred panel, and the page. */
+  .fui-state-panel[data-align="center"] > .fui-state-body,
+  .fui-state-page > .fui-state-body {
+    --fui-state-lift: 0px;
+    display: grid;
+    flex: none;
+    justify-items: start;
+    gap: var(--fui-space-4);
+  }
+  .fui-state-panel[data-align="center"] > .fui-state-body,
+  .fui-state-page[data-align="center"] > .fui-state-body {
+    justify-items: center;
+  }
+  .fui-state-panel[data-align="center"] :is(.fui-state-content, .fui-actions),
+  .fui-state-page[data-align="center"] :is(.fui-state-content, .fui-actions) {
+    justify-content: center;
+  }
+  .fui-state-panel[data-align="center"] .fui-description {
+    margin-inline: auto;
+  }
+  .fui-error-state-reference {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-1);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    overflow-wrap: anywhere;
+  }
+  .fui-error-state-reference code {
+    font-family: var(--fui-font-mono);
   }
   /* A whole page outside the shell. Rows: the brand, free space, the content, twice the free space: the content sits in
      the upper third and, like every page, at the gutter. */
@@ -238,78 +285,35 @@
     min-block-size: 4rem;
     min-inline-size: 0;
   }
-  .fui-state-page-body {
+  .fui-state-page > .fui-state-body {
     grid-row: 3;
-    display: grid;
-    justify-items: start;
-    gap: var(--fui-space-3);
+    gap: var(--fui-space-6);
     max-inline-size: 36rem;
-    min-inline-size: 0;
   }
-  .fui-state-page-code {
-    margin: 0;
-    color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    font-variant-numeric: tabular-nums;
-    line-height: var(--fui-leading-sm);
-  }
-  .fui-state-page-title {
-    margin: 0;
-    font-family: var(--fui-font-display);
-    font-size: var(--fui-text-page);
-    font-weight: var(--fui-weight-semibold);
-    line-height: var(--fui-leading-page);
-    letter-spacing: var(--fui-tracking-tight);
-    overflow-wrap: anywhere;
-    text-wrap: balance;
-  }
-  .fui-state-page-description {
-    margin: 0;
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-md);
-    line-height: var(--fui-leading-md);
-    text-wrap: pretty;
-  }
-  .fui-state-page-actions {
-    margin-block-start: var(--fui-space-3);
-  }
-  .fui-state-page[data-align="center"] .fui-state-page-body {
+  .fui-state-page[data-align="center"] > .fui-state-body {
     justify-self: center;
-    justify-items: center;
     text-align: center;
   }
-  .fui-state-page[data-align="center"] .fui-state-page-actions {
-    justify-content: center;
+  .fui-state-page .fui-state-title {
+    font-family: var(--fui-font-display);
+    font-size: var(--fui-text-page);
+    line-height: var(--fui-leading-page);
+    letter-spacing: var(--fui-tracking-tight);
+    text-wrap: balance;
   }
-  .fui-state-panel[data-align="center"] .fui-error-state-reference {
-    justify-content: center;
+  .fui-state-page-code {
+    color: var(--muted-foreground);
   }
-  /* What a state panel holds under its description: chips, a short list. */
-  .fui-state-content {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--fui-space-2);
+  .fui-state-page .fui-state-text > .fui-description {
     margin-block-start: var(--fui-space-3);
-  }
-  .fui-state-panel[data-align="center"] .fui-state-content {
-    justify-content: center;
+    font-size: var(--fui-text-md);
+    line-height: var(--fui-leading-md);
   }
   @media (forced-colors: active) {
     .fui-state-panel:not([data-variant="inline"]),
     .fui-alert {
       border: 1px solid CanvasText;
     }
-  }
-  .fui-error-state-reference {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-1);
-    margin-block-start: var(--fui-space-2);
-    color: var(--muted-foreground);
-    font-family: var(--fui-font-mono);
-    font-size: var(--fui-text-xs);
-    overflow-wrap: anywhere;
   }
   .fui-toast-icon {
     width: 1.125rem;

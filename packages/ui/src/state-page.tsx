@@ -1,27 +1,32 @@
 "use client";
-// Origin: Radiant's missing page, route error and history back button (the behaviour only). 0.12.
+// Origin: Radiant's missing page, route error and history back button (the behaviour only).
 
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { ArrowLeft, RotateCcw } from "lucide-react";
-import type { ButtonStyleProps } from "./button-variants";
+import { ArrowLeft } from "lucide-react";
+import { buttonVariants, type ButtonStyleProps } from "./button-variants";
 import { Button } from "./button";
-import { StatePanel, type StatePanelProps } from "./state-panel";
+import { useLabels } from "./labels";
+import type { HeadingLevel } from "./page-header";
 import { classes } from "./shared";
 import { CopyButton } from "./snippet";
+import { StateBody } from "./state-body";
+import { StatePanel, type StatePanelProps } from "./state-panel";
 
 export type StatePageProps = Omit<ComponentProps<"main">, "title"> & {
   /** The page's landmark. A host that already renders a `<main>` passes `"div"`. */
   as?: "main" | "div" | "section";
   /** The product's mark as a link home, at the top start. */
   brand?: ReactNode;
-  /** A short reading above the title: "404", "Offline". */
-  code?: ReactNode;
   title: ReactNode;
+  /** A short code after the title, in muted ink: "404". */
+  code?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
-  headingLevel?: 1 | 2 | 3;
+  /** More under the description and before the actions, as in `StatePanel`. */
+  children?: ReactNode;
+  headingLevel?: HeadingLevel;
   /** `start` anchors the content to the page gutter, as every page; `center` is for a product that centres its states. */
   align?: "start" | "center";
 };
@@ -33,8 +38,8 @@ export type StatePageProps = Omit<ComponentProps<"main">, "title"> & {
 export function StatePage({
   as = "main",
   brand,
-  code,
   title,
+  code,
   description,
   actions,
   headingLevel = 1,
@@ -45,17 +50,22 @@ export function StatePage({
 }: StatePageProps) {
   // One element type for the compiler: the three share every prop that is passed on.
   const Tag = as as "main";
-  const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
   return (
     <Tag data-slot="state-page" {...props} className={classes("fui-state-page", className)} data-align={align}>
       {brand ? <div className="fui-state-page-brand">{brand}</div> : null}
-      <div className="fui-state-page-body">
-        {code ? <p className="fui-state-page-code">{code}</p> : null}
-        <Heading className="fui-state-page-title">{title}</Heading>
-        {description ? <p className="fui-state-page-description">{description}</p> : null}
-        {actions ? <div className="fui-actions fui-state-page-actions">{actions}</div> : null}
+      <StateBody
+        title={
+          <>
+            {title}
+            {code ? <span className="fui-state-page-code"> {code}</span> : null}
+          </>
+        }
+        description={description}
+        actions={actions}
+        headingLevel={headingLevel}
+      >
         {children}
-      </div>
+      </StateBody>
     </Tag>
   );
 }
@@ -71,7 +81,7 @@ export type ErrorStateLabels = {
   copied: string;
 };
 
-const errorLabels: ErrorStateLabels = {
+const ERROR_LABELS: ErrorStateLabels = {
   title: "Something went wrong",
   description: "This page could not load. Try again.",
   retry: "Try again",
@@ -93,6 +103,7 @@ export type ErrorStateProps = Omit<StatePanelProps, "state" | "title" | "descrip
   retrying?: boolean;
   /** Shows a link home. */
   homeHref?: string;
+  /** What that link says, when it goes somewhere with a better name than home. */
   homeLabel?: ReactNode;
   /** More actions, after the two above. */
   actions?: ReactNode;
@@ -117,38 +128,30 @@ export function ErrorState({
   actions,
   labels,
   className,
+  children,
   ...props
 }: ErrorStateProps) {
-  const text = { ...errorLabels, ...labels };
+  const text = useLabels("errorState", ERROR_LABELS, labels);
   const id = reference ?? digestOf(error);
+  // Only the id is there to be copied exactly, so only the id is in the mono face.
+  const [before, after] = id ? text.reference(id).split(id) : [];
   return (
     <StatePanel
       {...props}
       className={classes("fui-error-state", className)}
       state="error"
       title={title ?? text.title}
-      description={
-        <>
-          {description ?? text.description}
-          {id ? (
-            <span className="fui-error-state-reference">
-              <span>{text.reference(id)}</span>
-              <CopyButton copiedLabel={text.copied} label={text.copyReference} size="icon-xs" value={id} />
-            </span>
-          ) : null}
-        </>
-      }
+      description={description ?? text.description}
       actions={
         onRetry || homeHref || actions ? (
           <>
             {onRetry ? (
               <Button loading={retrying} onClick={() => onRetry()} type="button">
-                {retrying ? null : <RotateCcw aria-hidden />}
                 {text.retry}
               </Button>
             ) : null}
             {homeHref ? (
-              <a className="fui-button" data-size="default" data-variant="outline" href={homeHref}>
+              <a className={buttonVariants({ variant: "outline" })} href={homeHref}>
                 {homeLabel ?? text.home}
               </a>
             ) : null}
@@ -156,9 +159,31 @@ export function ErrorState({
           </>
         ) : undefined
       }
-    />
+    >
+      {id ? (
+        <>
+          <span className="fui-error-state-reference">
+            <span>
+              {before}
+              <code>{id}</code>
+              {after}
+            </span>
+            <CopyButton copiedLabel={text.copied} label={text.copyReference} size="icon-xs" value={id} />
+          </span>
+          {children}
+        </>
+      ) : (
+        children
+      )}
+    </StatePanel>
   );
 }
+
+export type BackButtonLabels = {
+  back: string;
+};
+
+const BACK_LABELS: BackButtonLabels = { back: "Go back" };
 
 export type BackButtonProps = Omit<useRender.ComponentProps<"button">, "children"> &
   Omit<ButtonStyleProps, "className"> & {
@@ -166,6 +191,7 @@ export type BackButtonProps = Omit<useRender.ComponentProps<"button">, "children
     fallbackHref?: string;
     /** Follows the fallback with the host's router instead of a full page load. */
     onNavigate?: (href: string) => void;
+    /** What it says. Default "Go back". */
     children?: ReactNode;
   };
 
@@ -176,13 +202,14 @@ export type BackButtonProps = Omit<useRender.ComponentProps<"button">, "children
 export function BackButton({
   fallbackHref = "/",
   onNavigate,
-  children = "Go back",
+  children,
   variant = "outline",
   size = "default",
   className,
   render,
   ...props
 }: BackButtonProps) {
+  const text = useLabels("backButton", BACK_LABELS);
   const onClick = (event: MouseEvent<HTMLElement>) => {
     if (event.defaultPrevented) return;
     const target = event.currentTarget;
@@ -212,7 +239,7 @@ export function BackButton({
         children: (
           <>
             <ArrowLeft aria-hidden className="fui-back-button-icon" />
-            {children}
+            {children ?? text.back}
           </>
         ),
       },
