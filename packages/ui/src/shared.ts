@@ -20,6 +20,12 @@ export function assignRef<T>(ref: Ref<T> | undefined, node: T | null): ReturnTyp
   if (ref) ref.current = node;
 }
 
+/** Writes a field's value the way typing would, so React's onChange runs for controlled and uncontrolled fields alike. */
+export function setNativeValue(field: HTMLInputElement | HTMLTextAreaElement, value: string) {
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), "value")?.set?.call(field, value);
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 /** Takes the focus to a place that is not a control: the element itself, focusable for this one visit. */
 export function focusStart(element: HTMLElement) {
   if (!element.hasAttribute("tabindex")) {

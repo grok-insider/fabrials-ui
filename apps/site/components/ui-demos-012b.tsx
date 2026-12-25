@@ -324,10 +324,10 @@ const ARABIC: OnScreenKey[][] = [
     { value: "ش", name: "shin" },
     { value: "ص", name: "sad" },
     { value: "ض", name: "dad" },
-    { kind: "backspace", name: "backspace", value: "" },
+    { kind: "backspace", value: "" },
   ],
   [
-    { kind: "space", width: 4, value: " ", name: "space" },
+    { kind: "space", width: 4, value: " " },
     { value: "،", name: "Arabic comma" },
   ],
 ];
@@ -362,7 +362,6 @@ function OnScreenKeyboardDemo() {
           <OnScreenKeyboard
             dir="rtl"
             label="Arabic keyboard"
-            labels={{ backspace: "Backspace", space: "Space" }}
             rows={ARABIC}
             target={field}
           />
@@ -370,7 +369,7 @@ function OnScreenKeyboardDemo() {
       </div>
       <p style={note}>
         The layout is the host&apos;s data: the package ships no language. A press never takes the focus from the field, so the
-        caret stays where the person left it, and Backspace deletes a whole letter, repeated while it is held.
+        caret stays where the person left it, and Backspace deletes a whole letter, again and again while it is held.
       </p>
     </Frame>
   );

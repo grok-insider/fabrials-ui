@@ -20,6 +20,7 @@ import type { WorkspaceShellLabels } from "./layouts";
 import type { AnnotationLabels, MarkLabels, TextDiffLabels } from "./marked-text";
 import type { MultiSelectLabels } from "./multi-select";
 import type { BreadcrumbLabels, PaginationLabels } from "./navigation";
+import type { OnScreenKeyboardLabels } from "./on-screen-keyboard";
 import type { CollectionToolbarLabels } from "./page-header";
 import type { RecorderLabels } from "./recorder";
 import type { RevealCardLabels } from "./reveal-card";
@@ -66,6 +67,7 @@ export interface FabrialsLabels {
   markedText?: Partial<MarkLabels & AnnotationLabels>;
   multiSelect?: Partial<MultiSelectLabels>;
   numberField?: { decrement?: string; increment?: string };
+  onScreenKeyboard?: Partial<OnScreenKeyboardLabels>;
   pagination?: Partial<PaginationLabels>;
   passwordInput?: { show?: string; capsLock?: ReactNode };
   recorder?: Partial<RecorderLabels>;

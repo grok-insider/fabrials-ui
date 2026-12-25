@@ -258,72 +258,74 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  /* ---- a keyboard for a script the device's own keyboard lacks ---- */
+  /* A keyboard for a script the device's own lacks. A key is one share of its widest row, so the keys are of one size and the row
+     fits any screen; a shorter row stands in the middle, and a space bar takes what is left of its own. */
   .fui-keyboard {
+    --fui-keyboard-gap: min(1cqi, var(--fui-space-1));
     container-type: inline-size;
-    display: flex;
-    flex-direction: column;
-    gap: min(1cqi, var(--fui-space-1));
+    display: grid;
+    gap: var(--fui-keyboard-gap);
     inline-size: 100%;
-    padding: var(--fui-space-1);
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-lg);
-    background: var(--card);
+    user-select: none;
   }
   .fui-keyboard-row {
     display: flex;
-    gap: min(1cqi, var(--fui-space-1));
-  }
-  /* The gaps give way before the keys do (1cqi is a hundredth of the keyboard's own width). */
-  .fui-keyboard-key {
-    display: flex;
-    flex: var(--fui-key-width, 1) 1 0;
-    align-items: center;
     justify-content: center;
-    min-inline-size: 2rem;
-    min-block-size: 2rem;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-sm);
-    background: var(--background);
-    color: var(--foreground);
-    font: inherit;
-    font-size: var(--fui-text-sm);
-    cursor: pointer;
-    /* No transition: a key answers in the frame it is pressed. */
+    gap: var(--fui-keyboard-gap);
   }
-  .fui-keyboard-key:focus-visible {
-    outline: 2px solid var(--fui-focus);
-    outline-offset: 1px;
-    z-index: 1;
-  }
-  .fui-keyboard-key:active:not(:disabled) {
-    background: var(--accent);
-  }
-  .fui-keyboard-key:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-  /* Room for a descender and for the marks of Arabic and Devanagari: the glyph's line is as tall as they are, and nothing clips it. */
-  .fui-keyboard-key-glyph {
+  .fui-keyboard-key {
+    position: relative;
     display: flex;
+    flex: 0 1 calc((100cqi + var(--fui-keyboard-gap)) / var(--fui-keyboard-columns) * var(--fui-key-width) - var(--fui-keyboard-gap));
     align-items: center;
     justify-content: center;
     min-inline-size: 0;
+    min-block-size: var(--fui-control-height);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--fui-radius-sm);
+    background: var(--fui-fill);
+    color: var(--foreground);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fui-keyboard-key[data-kind="space"] {
+    flex-grow: 1;
+  }
+  /* The targets meet in the middle of the gaps: a finger that lands between two keys still types one. */
+  .fui-keyboard-key::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--fui-keyboard-gap) / -2 - 1px);
+  }
+  .fui-keyboard-key:focus-visible {
+    outline-offset: 1px;
+  }
+  @media (hover: hover) {
+    .fui-keyboard-key:not(:disabled):hover {
+      background: var(--fui-fill-hover);
+    }
+  }
+  .fui-keyboard-key:not(:disabled):active {
+    background: var(--fui-fill-press);
+  }
+  /* The line has room for the marks over and under a letter, and nothing cuts what goes past it. */
+  .fui-keyboard-key-glyph {
     font-size: 1.25rem;
     line-height: 1.6;
   }
-  @media (pointer: coarse) {
-    .fui-keyboard-key {
-      min-inline-size: 2.75rem;
-      min-block-size: 2.75rem;
-    }
+  .fui-keyboard-key-glyph > svg {
+    display: block;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+  .fui-keyboard-key-pointer:dir(rtl) {
+    transform: scaleX(-1);
   }
   @media (forced-colors: active) {
-    .fui-keyboard-key:focus-visible {
-      outline-color: Highlight;
-    }
-    .fui-keyboard-key:active:not(:disabled) {
+    .fui-keyboard-key:not(:disabled):active {
       background: Highlight;
       color: HighlightText;
     }

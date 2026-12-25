@@ -17,7 +17,8 @@ export function neighbourKey(boxes: KeyBox[], index: number, direction: KeyDirec
   if (direction === "next") return index + 1 < boxes.length ? index + 1 : -1;
   const keys = boxes.map((box, at) => ({
     at,
-    across: Math.abs(box.x + box.width / 2 - from.x - from.width / 2),
+    // In whole pixels: a row half a key aside puts two keys equally far, and then the first of them is meant, whatever the rounding.
+    across: Math.round(Math.abs(box.x + box.width / 2 - from.x - from.width / 2)),
     below: box.y + box.height / 2 - from.y - from.height / 2,
   }));
   // Two keys share a row while their middles are less than half a key apart.

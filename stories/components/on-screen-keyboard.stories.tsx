@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { IconButton, OnScreenKeyboard, OnScreenKeyboardProps, useOnScreenKeyboard, type OnScreenKey } from "@fabrials/ui";
+import { IconButton, OnScreenKeyboard, useOnScreenKeyboard, type OnScreenKey, type OnScreenKeyboardProps } from "@fabrials/ui";
 import { Keyboard as KeyboardIcon } from "lucide-react";
-import { Block, Frame, Page } from "../story-frame";
+import { ARABIC, DEVANAGARI, LATIN, THAI } from "../keyboard-layouts";
+import { Block, Page } from "../story-frame";
 
 const description =
   "A keyboard for a script the device's own keyboard lacks. The layout is the host's data; it is one toolbar with one tab stop, the arrows move by what is on screen, and a press leaves the caret in the field.";
@@ -16,15 +17,7 @@ const meta = {
     label: "Latin keyboard",
     dir: "ltr",
     disabled: false,
-    rows: [
-      ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"].map((value) => ({ value })),
-      ["a", "s", "d", "f", "g", "h", "j", "k", "l"].map((value) => ({ value })),
-      [{ value: "z" }, { value: "x" }, { value: "c" }, { value: "v" }, { value: "b" }, { value: "n" }, { value: "m" }],
-      [
-        { value: " ", kind: "space", width: 5 },
-        { value: "", kind: "backspace", width: 1.5 },
-      ],
-    ],
+    rows: LATIN,
   },
   argTypes: {
     label: { control: "text" },
@@ -38,21 +31,9 @@ type Story = StoryObj<typeof meta>;
 
 const note = { margin: 0, color: "var(--muted-foreground)", fontSize: "var(--fui-text-xs)" } as const;
 
-const ARABIC: OnScreenKey[][] = [
-  ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه"].map((value) => ({ value, lang: "ar" })),
-  ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن"].map((value) => ({ value, lang: "ar" })),
-  ["ئ", "ء", "ؤ", "ر", "ى", "ة", "و", "ز"].map((value) => ({ value, lang: "ar" })),
-  [
-    { value: "،", name: "Arabic comma", lang: "ar" },
-    { value: " ", kind: "space", width: 4 },
-    { value: "", kind: "backspace", width: 1.5 },
-    { value: "", kind: "enter", width: 1.5 },
-  ],
-];
-
 /** A field and the keyboard under it, with the duty the hook keeps: open by itself on a touch screen, remembered after. */
-function Dock({ dir = "ltr", rows, layout }: { dir?: "ltr" | "rtl"; rows: OnScreenKey[][]; layout: string }) {
-  const { open, toggle, inputProps } = useOnScreenKeyboard({ storageKey: `fui-keyboard-${layout}`, defaultOpen: true });
+function Dock({ dir = "ltr", label, rows }: { dir?: "ltr" | "rtl"; label: string; rows: OnScreenKey[][] }) {
+  const { open, toggle, inputProps } = useOnScreenKeyboard({ storageKey: `fui-keyboard-${label}`, defaultOpen: true });
   const field = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
   return (
@@ -73,12 +54,7 @@ function Dock({ dir = "ltr", rows, layout }: { dir?: "ltr" | "rtl"; rows: OnScre
         </IconButton>
       </div>
       {open ? (
-        <OnScreenKeyboard
-          dir={dir}
-          label={layout === "arabic" ? "Arabic keyboard" : "Latin keyboard"}
-          rows={rows}
-          target={field}
-        />
+        <OnScreenKeyboard dir={dir} label={label} rows={rows} target={field} />
       ) : null}
       <p style={note}>{value || "Nothing typed yet"}</p>
     </div>
@@ -88,18 +64,22 @@ function Dock({ dir = "ltr", rows, layout }: { dir?: "ltr" | "rtl"; rows: OnScre
 export const Overview: Story = {
   tags: ["!autodocs"],
   render: () => (
-    <Page description="A field with the keyboard under it, in each direction, and a disabled one. The layout is data: the package ships no language of its own." title="On-screen keyboard">
+    <Page description="A field with the keyboard under it, in four scripts, and a disabled one. The layout is data: the package ships no language of its own." title="On-screen keyboard">
       <Block title="A field and its keyboard" description="Type with the pointer or the keys: the field keeps the focus and the caret stays where the person left it.">
-        <Dock layout="latin" rows={meta.args!.rows as OnScreenKey[][]} />
+        <Dock label="Latin keyboard" rows={LATIN} />
       </Block>
       <Block title="A script written right to left" description="The same component with the host's Arabic rows: the first key of a row is at the right, and ArrowLeft is the next key.">
-        <Frame dir="rtl" width={440}>
-          <Dock dir="rtl" layout="arabic" rows={ARABIC} />
-        </Frame>
+        <Dock dir="rtl" label="Arabic keyboard" rows={ARABIC} />
+      </Block>
+      <Block title="Marks over and under the letters" description="Devanagari and Thai: a mark shows on a dotted circle, and nothing of a letter is cut.">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-8)" }}>
+          <Dock label="Devanagari keyboard" rows={DEVANAGARI} />
+          <Dock label="Thai keyboard" rows={THAI} />
+        </div>
       </Block>
       <Block title="A keyboard that cannot be used" description="Every key is off, and the rows keep their shape.">
         <div style={{ inlineSize: "100%", maxInlineSize: "26rem" }}>
-          <OnScreenKeyboard disabled label="Latin keyboard" rows={meta.args!.rows as OnScreenKey[][]} />
+          <OnScreenKeyboard disabled label="Latin keyboard" rows={LATIN} />
         </div>
       </Block>
     </Page>

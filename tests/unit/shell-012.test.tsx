@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   DitherCanvas,
   EditableText,
+  LabelsProvider,
   OnScreenKeyboard,
   SidebarAccount,
   SidebarInset,
@@ -188,6 +189,12 @@ test("the key below is the one nearest the middle, not the next in the markup", 
   assert.equal(neighbourKey(rows, 1, "down"), 3);
   assert.equal(neighbourKey(rows, 3, "up"), 1);
   assert.equal(neighbourKey(rows, 2, "next"), 3);
+  // A row half a key aside: two keys are equally far, and the first of them is taken, whichever way a browser rounds.
+  for (const noise of [-0.01, 0, 0.01]) {
+    const aside: KeyBox[] = [0, 40, 80].map((x) => ({ x, y: 0, width: 32, height: 32 })).concat([20 + noise, 60].map((x) => ({ x, y: 40, width: 32, height: 32 })));
+    assert.equal(neighbourKey(aside, 1, "down"), 3);
+    assert.equal(neighbourKey(aside, 3, "up"), 0);
+  }
 });
 
 // -------------------------------------------------------------------------------------------------- the commit decision
@@ -364,6 +371,23 @@ test("the keyboard is one toolbar with one tab stop and a name for every key", (
   // The one tab stop is the first key, and the glyph is not read twice.
   assert.match(html, /data-key-index="0"[^>]*tabindex="0"/);
   assert.match(html, /<span aria-hidden="true" class="fui-keyboard-key-glyph" dir="rtl">ض<\/span>/);
+  // The widest row says how wide a key is.
+  assert.match(html, /style="--fui-keyboard-columns:5"/);
+});
+
+test("a key that is not a character has a glyph and a name of its own, which the provider says and the host can replace", () => {
+  const rows = [[{ value: "", kind: "shift" as const }, { value: "", kind: "backspace" as const }, { value: "", kind: "enter" as const, name: "Send" }, { value: "x", kind: "custom" as const, label: "123" }]];
+  const names = (html: string) => [...html.matchAll(/<button [^>]*aria-label="([^"]*)"/g)].map((match) => match[1]);
+  const html = renderToStaticMarkup(<OnScreenKeyboard label="Keys" rows={rows} />);
+  assert.deepEqual(names(html), ["Shift", "Backspace", "Send", "123"]);
+  assert.deepEqual([...html.matchAll(/class="lucide lucide-([a-z-]+)/g)].map((match) => match[1]), ["arrow-big-up", "delete", "corner-down-left"]);
+  const spanish = renderToStaticMarkup(
+    <LabelsProvider labels={{ onScreenKeyboard: { shift: "Mayúsculas", backspace: "Borrar", usage: "" } }}>
+      <OnScreenKeyboard label="Teclas" labels={{ backspace: "Retroceso" }} rows={rows} />
+    </LabelsProvider>,
+  );
+  assert.deepEqual(names(spanish), ["Mayúsculas", "Retroceso", "Send", "123"]);
+  assert.doesNotMatch(spanish, /aria-describedby|fui-sr-only/, "no line to hear when it is empty");
 });
 
 test("a dither canvas is an empty, hidden canvas until it paints", () => {
@@ -409,15 +433,21 @@ test("the inset's header is 56 px with the safe area above it, and hides below t
   assert.equal(content["overscroll-behavior"], "contain");
 });
 
-test("the keyboard's keys never shrink past their floor, and give way to the gaps first", () => {
+test("a key of the keyboard is a share of the widest row and as tall as a control, and nothing cuts its letter", () => {
   const key = declared(styles, ".fui-keyboard-key");
-  assert.equal(key["min-inline-size"], "2rem");
-  assert.equal(key["min-block-size"], "2rem");
-  assert.equal(declared(styles, ".fui-keyboard-row").gap, "min(1cqi, var(--fui-space-1))");
   assert.equal(declared(styles, ".fui-keyboard")["container-type"], "inline-size");
-  assert.equal(declared(styles, ".fui-keyboard-key", "(pointer: coarse)")["min-block-size"], "2.75rem");
-  assert.equal(declared(styles, ".fui-keyboard-key:focus-visible").outline, "2px solid var(--fui-focus)");
-  assert.equal(declared(styles, ".fui-keyboard-key:focus-visible", "(forced-colors: active)")["outline-color"], "Highlight");
+  assert.match(key.flex, /^0 1 calc\(\(100cqi \+ .*var\(--fui-keyboard-columns\)/);
+  assert.equal(key["min-inline-size"], "0", "a row never grows past the screen");
+  // The height of a control is 44 px under a finger by itself.
+  assert.equal(key["min-block-size"], "var(--fui-control-height)");
+  const glyph = declared(styles, ".fui-keyboard-key-glyph");
+  assert.deepEqual([glyph["font-size"], glyph["line-height"]], ["1.25rem", "1.6"]);
+  for (const { selectors, declarations } of styleRules(styles))
+    if (/\.fui-keyboard/.test(String(selectors))) for (const [property] of declarations) assert.doesNotMatch(property, /^(overflow|clip|contain$)/, String(selectors));
+  // Flat: a neutral fill, one step more under a pointer and one more while it is pressed.
+  assert.equal(key.background, "var(--fui-fill)");
+  assert.equal(declared(styles, ".fui-keyboard-key:not(:disabled):hover", "(hover: hover)").background, "var(--fui-fill-hover)");
+  assert.equal(declared(styles, ".fui-keyboard-key:not(:disabled):active").background, "var(--fui-fill-press)");
 });
 
 test("the title renamed in place is one of the library's fields, in the title's own type and on its own line", () => {
