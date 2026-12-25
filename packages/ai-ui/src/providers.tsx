@@ -231,7 +231,7 @@ export function ResetInventory({
   );
 }
 
-/** How old a reading is, and what went wrong with it. */
+/** What went wrong with a reading, and how old it is. */
 export function ObservationStatus({
   observation,
   labels,
@@ -258,11 +258,11 @@ export function ObservationStatus({
   if (!stale && !dated && !observation.error) return null;
   return (
     <div {...props} className={classes("fb-cluster", className)}>
+      {observation.error && <Notice>{observation.error}</Notice>}
       {stale && <StatusDot label={text.stale} tone="warning" />}
       {dated && (
         <span>{sentence(text.updated, <Moment locale={locale} now={now} timeZone={timeZone} value={observation.observedAtMs} />)}</span>
       )}
-      {observation.error && <Notice>{observation.error}</Notice>}
     </div>
   );
 }
