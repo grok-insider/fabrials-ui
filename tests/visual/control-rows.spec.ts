@@ -381,6 +381,18 @@ test("a field that is off turns its control off: one ink, one cursor, no stop fo
   for (const words of await page.locator(".fui-field > .fui-description").all()) expect(await words.evaluate((node) => getComputedStyle(node).color)).toBe(quiet);
 });
 
+test("what is read only has the fill of a control and none of the keys that write", async ({ page }) => {
+  await open(page, "read-only");
+  for (const key of ["Decrease", "Increase", "Clear", "Clear search"]) await expect(said(page).named("button", key), key).toHaveCount(0);
+  await expect(said(page).named("button", "Show password")).toBeVisible();
+  const fills = await page.evaluate(() => {
+    const wells = [...document.querySelectorAll(".fui-input:not(.fui-input-group-control), .fui-input-group, .fui-input-otp-slot, .fui-number-field-group")];
+    return { wells: wells.length, fills: [...new Set(wells.map((well) => getComputedStyle(well).backgroundColor))] };
+  });
+  expect(fills.wells).toBeGreaterThanOrEqual(12);
+  expect(fills.fills).toHaveLength(1);
+});
+
 test("the red edge of what is wrong stays under the pointer and with the focus, and its words are an alert", async ({ page }) => {
   await open(page, "wrong");
   const danger = await page.evaluate(() => {

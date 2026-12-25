@@ -72,12 +72,17 @@
       0 0 0 1px var(--fui-danger-ink),
       0 0 0 4px color-mix(in oklab, var(--fui-danger-ink) 22%, transparent);
   }
-  /* To be read, not written: the fill of a control in place of the well, and all of the ink. */
+  /* To be read, not written: the fill of a control in place of the well, all of the ink, and none of the keys that write. */
   .fui-input[readonly],
+  .fui-select-trigger[data-readonly],
   .fui-input-group:has(:where(.fui-input-group-control)[readonly]),
   .fui-input-otp-slot[readonly],
   .fui-number-field[data-readonly] .fui-number-field-group {
     background-color: var(--fui-fill);
+  }
+  .fui-number-field-step[data-readonly],
+  .fui-combobox-input[readonly] ~ .fui-combobox-key[data-slot="combobox-clear"] {
+    display: none;
   }
   .fui-input:is(:disabled, [data-disabled]),
   .fui-input-group:has(:where(.fui-input-group-control):disabled),

@@ -96,9 +96,9 @@ function Options({ none }: { none: string }) {
   );
 }
 
-function PlaceSelect({ size, label }: { size?: ControlSize; label?: string }) {
+function PlaceSelect({ size, label, readOnly }: { size?: ControlSize; label?: string; readOnly?: boolean }) {
   return (
-    <Select defaultValue="Harbour">
+    <Select defaultValue="Harbour" readOnly={readOnly}>
       <SelectTrigger aria-label={label} size={size}>
         <SelectValue />
       </SelectTrigger>
@@ -277,23 +277,25 @@ function Fields({ readOnly, ...state }: FieldState) {
       )}
       {field("Code", <InputOTP defaultValue="4720" length={4} readOnly={readOnly} />)}
       {field("Notes", <Textarea defaultValue="Open from March to October." readOnly={readOnly} rows={2} />)}
-      {readOnly ? null : (
-        <>
-          {field("Place", <PlaceSelect />)}
-          {field(
+      {field("Place", <PlaceSelect readOnly={readOnly} />)}
+      {readOnly
+        ? null
+        : field(
             "Country",
             <NativeSelect defaultValue="Portugal">
               <option>Portugal</option>
               <option>Norway</option>
             </NativeSelect>,
           )}
-          {field(
-            "Nearest place",
-            <Combobox defaultValue="Harbour" items={PLACES}>
-              <ComboboxInput showClear />
-              <Options none="No place matches." />
-            </Combobox>,
-          )}
+      {field(
+        "Nearest place",
+        <Combobox defaultValue="Harbour" items={PLACES} readOnly={readOnly}>
+          <ComboboxInput showClear />
+          <Options none="No place matches." />
+        </Combobox>,
+      )}
+      {readOnly ? null : (
+        <>
           {field("Tags", <TagsCombobox chosen={["fees", "invoices"]} />)}
           {field("Volume", <Slider defaultValue={40} showValue />)}
           {field(
