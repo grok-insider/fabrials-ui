@@ -78,10 +78,11 @@ test("in the open sidebar the product, the labels and the icons share one line, 
   expect(await textStart(shape.locator(".fui-lockup-product"))).toBeCloseTo(name, 0);
   expect(await textStart(shape.locator(".fui-sidebar-menu-sub-button span").first())).toBeCloseTo(name, 1);
   expect(await textStart(shape.locator(".fui-sidebar-group").nth(1).locator(".fui-sidebar-menu-button > span:last-child").first())).toBeCloseTo(name, 1);
-  // A count that floats over its row, a count inside its row, and the dots of an action.
+  // A count that floats over its row, a count inside its row, and a state inside its row.
   const floating = await box(shape.locator(".fui-sidebar-menu-item > .fui-sidebar-menu-badge"));
   const inside = await box(shape.locator(".fui-sidebar-menu-button > .fui-sidebar-menu-badge"));
   expect(floating.right).toBeCloseTo(inside.right, 1);
+  expect((await box(shape.locator(".fui-status-dot"))).right).toBeCloseTo(inside.right, 1);
   // The product's name is on the line of the page's own bar.
   expect((await box(shape.locator(".fui-lockup"))).cy).toBeCloseTo((await box(shape.locator(".fui-sidebar-trigger"))).cy, 1);
 });

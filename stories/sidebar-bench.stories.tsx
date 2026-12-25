@@ -30,6 +30,7 @@ import {
   SidebarRail,
   SidebarSearch,
   SidebarTrigger,
+  StatusDot,
   useSidebar,
 } from "@fabrials/ui";
 
@@ -243,13 +244,14 @@ function Shape({ title, side = "left", variant, collapsible, folded = false, rou
           <SidebarGroupLabel>Accounts</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {english.projects.map((name) => (
+              {english.projects.map((name, index) => (
                 <SidebarMenuItem key={name}>
                   <SidebarMenuButton tooltip={name}>
                     <span style={{ flex: "none", inlineSize: "1rem", blockSize: "1rem", borderRadius: "var(--fui-radius-xs)", background: "var(--fui-fill-press)", fontSize: "var(--fui-text-xs)", lineHeight: "1rem", textAlign: "center" }}>
                       {name[0]}
                     </span>
                     <span>{name}</span>
+                    {index ? <StatusDot hideLabel label="Sign in again" tone="warning" /> : null}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

@@ -9,6 +9,7 @@
 - `Sidebar` takes the words of the sheet in `labels` (type `SidebarLabels`), and `LabelsProvider` has the scopes `sidebar` and `sidebarAccount`. The side is the type `SidebarSide`.
 - The row of `SidebarAccount` is a `SidebarMenuButton size="lg"`. The classes `fui-sidebar-account-chevron`, `-identity-name` and `-identity-email` are gone, and an active account has `aria-current`.
 - The box of a floating `SidebarMenuBadge` ends 8 px from the edge of the row, where a badge inside a row ends.
+- A `StatusDot` at the end of a row keeps its width and ends there too. It was cut like a second name.
 - `variant="inset"` also works on the end side and folded to icons.
 - In forced colours the icon of a row has the ink of its words. The current one was invisible when the theme and the system disagreed.
 - The shortcut goes through `useHotkeys`: Ctrl+B alone folds the sidebar (Ctrl+Shift+B did as well), and it does nothing behind an open dialog or menu.

@@ -219,8 +219,8 @@ test("a toolbar's px pin out-ranks the package's own touch rule", () => {
 });
 
 // Request 7.
-test("the menu row label rule costs no specificity and skips a count, a tag and a picture", () => {
-  const label = `:where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-avatar, [data-slot="badge"]))`;
+test("the menu row label rule costs no specificity and skips a count, a state, a tag and a picture", () => {
+  const label = `:where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-status, .fui-avatar, [data-slot="badge"]))`;
   assert.equal(declared(styles, label)["text-overflow"], "ellipsis");
 });
 

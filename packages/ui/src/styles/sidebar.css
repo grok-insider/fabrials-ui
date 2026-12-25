@@ -198,10 +198,10 @@
     color: var(--muted-foreground);
     forced-color-adjust: auto;
   }
-  /* A name is cut with an ellipsis, along the line only (a tall script keeps its descenders); a count, a tag and a picture keep
-     their width. The rule costs no specificity, so a class of the host's wins without an !important (a touch screen has no
+  /* A name is cut with an ellipsis, along the line only (a tall script keeps its descenders); a count, a state, a tag and a picture
+     keep their width. The rule costs no specificity, so a class of the host's wins without an !important (a touch screen has no
      tooltip: a host can let the name wrap). */
-  :where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-avatar, [data-slot="badge"])) {
+  :where(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) > :where(span:not(.fui-sidebar-menu-badge, .fui-status, .fui-avatar, [data-slot="badge"])) {
     min-width: 0;
     overflow-x: clip;
     text-overflow: ellipsis;
@@ -288,7 +288,7 @@
     pointer-events: none;
     user-select: none;
   }
-  .fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, [data-slot="badge"]) {
+  .fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, .fui-status, [data-slot="badge"]):not(:first-child) {
     flex: none;
     margin-inline-start: auto;
   }
