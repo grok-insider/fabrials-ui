@@ -21,8 +21,9 @@ test("a ruler meter is a meter with its value and name, and draws its mark at th
   await page.goto("/iframe.html?id=patterns-instrument--pieces-page&viewMode=story&globals=theme:light");
   const meter = page.getByRole("meter", { name: "Disk" });
   await expect(meter).toHaveAttribute("aria-valuenow", "82");
-  const ticks = meter.locator(".fui-meter-tick-on");
-  expect(await ticks.count()).toBe(34);
+  // On the tick nearest to the value: 33 of 40.
+  const [ruler, mark] = [(await meter.locator(".fui-meter-ruler").boundingBox())!, (await meter.locator(".fui-meter-mark").boundingBox())!];
+  expect(Math.abs(mark.x + mark.width - (ruler.x + ((ruler.width - 1) * 33) / 40 + 1))).toBeLessThan(0.1);
   const quota = page.getByRole("meter", { name: "Quota", exact: true });
   await expect(quota).toHaveAttribute("data-tone", "neutral");
   await expect(page.getByRole("meter", { name: "Monthly budget" })).toHaveAttribute("data-tone", "danger");
@@ -55,29 +56,9 @@ test("a single-choice toggle group keeps one plate under the pressed item, from 
   expect(await page.locator(".fui-toggle-group[data-indicator] > .fui-toggle[data-pressed]").count()).toBe(1);
 });
 
-test("a readout settles on its new value and assistive technology only ever reads the final text", async ({ page }) => {
-  await page.goto(pieces);
-  const readout = page.locator(".fui-readout").first();
-  await expect(readout.locator(".fui-sr-only")).toHaveText("14:32 UTC");
-  await page.getByRole("button", { name: "Sync now" }).click();
-  await expect(readout.locator(".fui-sr-only")).toHaveText("14:47 UTC");
-  await expect(readout.locator('[aria-hidden="true"]')).toHaveText("14:47 UTC");
-});
-
-test("under reduced motion a readout changes at once and the busy mark holds still", async ({ page }) => {
+test("under reduced motion the busy mark and the plate of a toggle group hold still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(pieces);
-  // Every text the visible readout shows on its way, recorded: under reduced motion there is none between the two values
-  // (reading the text right after the click raced React's render and failed under load).
-  await page.locator('.fui-readout [aria-hidden="true"]').first().evaluate((node) => {
-    const seen: string[] = [node.textContent ?? ""];
-    (window as unknown as { readoutTexts: string[] }).readoutTexts = seen;
-    new MutationObserver(() => seen.push(node.textContent ?? "")).observe(node, { childList: true, characterData: true, subtree: true });
-  });
-  await page.getByRole("button", { name: "Sync now" }).click();
-  await expect(page.locator('.fui-readout [aria-hidden="true"]').first()).toHaveText("14:47 UTC");
-  const texts = await page.evaluate(() => (window as unknown as { readoutTexts: string[] }).readoutTexts);
-  expect([...new Set(texts)]).toEqual(["14:32 UTC", "14:47 UTC"]);
   const spinner = page.locator('.fui-spinner[aria-label="Reading INBOX"]');
   expect(await spinner.evaluate((node) => getComputedStyle(node, "::before").animationName)).toBe("none");
   expect(await page.locator(".fui-toggle-group[data-indicator]").evaluate((group) => getComputedStyle(group, "::before").transitionDuration)).toMatch(/^0s/);

@@ -185,19 +185,22 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  /* The note takes what is left over, so the lines and the rulers of a row of figures stand on one line. */
   .fui-stat {
     position: relative;
     display: grid;
-    align-content: start;
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
     gap: var(--fui-space-1);
     min-width: 0;
     padding: var(--fui-space-4) var(--fui-space-5);
-    border: 0;
     border-radius: var(--fui-radius-plate);
     background: var(--card);
   }
   .fui-stat-label {
+    min-inline-size: 0;
     margin: 0;
+    overflow-wrap: anywhere;
     color: var(--muted-foreground);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
@@ -208,7 +211,7 @@
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: var(--fui-space-1);
+    column-gap: 0.15em;
     margin: var(--fui-space-1) 0 0;
     font-family: var(--fui-font-display);
     font-size: var(--fui-text-figure);
@@ -219,30 +222,29 @@
     overflow-wrap: anywhere;
   }
   .fui-stat-unit {
-    color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-sm);
-    font-weight: var(--fui-weight-regular);
-    letter-spacing: 0;
+    font-size: 0.5em;
   }
   .fui-stat-skeleton {
-    width: 60%;
-    height: 2.25rem;
+    width: min(100%, 4em);
+    height: 0.75em;
+    margin-block: 0.125em;
   }
   .fui-stat-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--fui-space-1) var(--fui-space-2);
+    min-inline-size: 0;
     margin: 0;
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
     line-height: var(--fui-leading-xs);
+    overflow-wrap: anywhere;
   }
   .fui-stat-delta {
     display: inline-flex;
     align-items: center;
-    gap: 0.125rem;
+    gap: var(--fui-space-1);
     font-weight: var(--fui-weight-medium);
   }
   .fui-stat-delta[data-tone="positive"] {
@@ -251,63 +253,56 @@
   .fui-stat-delta[data-tone="negative"] {
     color: var(--fui-danger-ink);
   }
-  .fui-stat-meter {
-    margin-top: var(--fui-space-2);
+  .fui-stat-meter,
+  .fui-stat-sparkline {
+    align-self: end;
+    margin-block-start: var(--fui-space-2);
   }
   .fui-stat-sparkline {
     width: 100%;
     height: 2rem;
-    margin-top: var(--fui-space-2);
   }
   .fui-stat-group {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
     overflow: hidden;
-    border: 0;
     border-radius: var(--fui-radius-plate);
     background: var(--card);
   }
   /* One plate: the figures share it and a soft line, short of the plate's edges, stands between them. Each figure draws the line
-     on its start side and above it; the plate clips the ones of the first column and the first row. */
-  /* Structural plates stay borderless and unshadowed at rest: tonal surface contrast separates them from the canvas. */
+     on its start side and above it; the plate clips the ones of the first column and the first row. A cell has a width of its
+     own, so a figure can be measured against it; a Stat laid out by a host may take its width from its figure. */
   .fui-stat-group > .fui-stat {
+    container: fui-stat / inline-size;
     border: 0;
     border-radius: 0;
     background: transparent;
-    box-shadow: none;
   }
   .fui-stat-group > .fui-stat::before,
   .fui-stat-group > .fui-stat::after {
     content: "";
     position: absolute;
-    background: var(--fui-separator);
+    border: 0 solid var(--fui-separator);
     pointer-events: none;
   }
   .fui-stat-group > .fui-stat::before {
     inset-block: var(--fui-space-4);
     inset-inline-start: -1px;
-    width: 1px;
+    border-inline-start-width: 1px;
   }
   .fui-stat-group > .fui-stat::after {
     inset-inline: var(--fui-space-5);
     top: -1px;
-    height: 1px;
+    border-block-start-width: 1px;
   }
-  .fui-stat-label,
-  .fui-stat-meta {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
-  /* A total of ten figures or more, in a group: the figure is set as large as its cell allows, down to 1.25rem, instead
-     of breaking in the middle of the number. Stat counts the figure's characters (--fui-figure-ch); a tabular digit of
-     the display face is a little over half an em wide. Only inside a group, whose cells have a width of their own: a
-     size container takes its width from outside, and a Stat laid out by a host may take its width from its figure. */
-  .fui-stat-group > .fui-stat:has(> .fui-stat-value[data-fit]) {
-    container: fui-stat / inline-size;
-  }
+  /* A figure is as large as its cell allows, down to 1.25rem, and never breaks in two. Stat counts how many digits wide it is, and
+     a digit of the display face, a little over half an em, sets the size. Every figure counts as eight at least: that covers most
+     of them, so the figures of a row are of one size, and a longer one stands on the same foot. */
   @container fui-stat (min-width: 0) {
-    .fui-stat-value[data-fit] {
-      font-size: clamp(1.25rem, calc(100cqi / (var(--fui-figure-ch) * 0.56)), var(--fui-text-figure));
+    .fui-stat-value {
+      align-content: end;
+      min-block-size: clamp(1.25rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure));
+      font-size: clamp(1.25rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure));
     }
   }
   @media (forced-colors: active) {
@@ -321,7 +316,7 @@
     gap: var(--fui-space-1-5);
     margin: 0;
     min-width: 0;
-    --fui-cell: var(--brand);
+    --fui-cell: var(--chart-1);
     --fui-cell-height: 1.5rem;
   }
   .fui-activity-strip[data-size="sm"] {
@@ -330,21 +325,21 @@
   .fui-activity-strip[data-size="lg"] {
     --fui-cell-height: 2rem;
   }
+  /* The gap is a quarter of a cell and its gap, in whole pixels, up to 2: ninety days on a phone have none and are one strip,
+     where gaps as wide as the cells would be a bar code. A corner is rounded by as much of the cell. */
   .fui-activity-cells {
     display: flex;
     gap: 2px;
+    gap: round(down, min(2px, 100% / (4 * var(--fui-activity-count, 30))), 1px);
     min-width: 0;
     height: var(--fui-cell-height);
   }
-  /* Many cells in a narrow strip shrink below the gap rather than overflow. */
   .fui-activity-cell {
     flex: 1 1 0;
     min-width: 0;
     border-radius: 2px;
+    border-radius: round(down, min(2px, 25%), 1px);
     background: color-mix(in oklab, var(--foreground) 7%, transparent);
-  }
-  .fui-activity-cell[data-tone="success"] {
-    --fui-cell: var(--success);
   }
   .fui-activity-cell[data-tone="warning"] {
     --fui-cell: var(--warning);
@@ -353,16 +348,20 @@
     --fui-cell: var(--destructive);
   }
   .fui-activity-cell[data-level="1"] {
-    background: color-mix(in oklab, var(--fui-cell) 28%, transparent);
+    background: color-mix(in oklab, var(--fui-cell) 35%, transparent);
   }
   .fui-activity-cell[data-level="2"] {
-    background: color-mix(in oklab, var(--fui-cell) 50%, transparent);
+    background: color-mix(in oklab, var(--fui-cell) 55%, transparent);
   }
   .fui-activity-cell[data-level="3"] {
-    background: color-mix(in oklab, var(--fui-cell) 75%, transparent);
+    background: color-mix(in oklab, var(--fui-cell) 78%, transparent);
   }
   .fui-activity-cell[data-level="4"] {
     background: var(--fui-cell);
+  }
+  /* What went well is grey, so that what did not is what is seen. */
+  .fui-activity-cell:is([data-tone="neutral"], [data-tone="success"]):not([data-level="0"]) {
+    background: color-mix(in oklab, var(--foreground) 16%, transparent);
   }
   .fui-activity-labels {
     display: flex;
@@ -370,28 +369,20 @@
     gap: var(--fui-space-2);
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
   }
   @media (forced-colors: active) {
-    /* An activity cell is a step of Highlight over Canvas, with an edge so an empty one still shows. */
-    .fui-activity-cell {
+    /* A cell keeps its fill, in the palette's own colours: steps of Highlight, and two greys for nothing and for nothing wrong. */
+    .fui-activity-cell,
+    .fui-activity-cell[data-tone] {
+      --fui-cell: Highlight;
       forced-color-adjust: none;
-      border: 1px solid GrayText;
-      background: Canvas;
     }
-    .fui-activity-cell[data-level]:not([data-level="0"]) {
-      border-color: CanvasText;
+    .fui-activity-cell[data-level="0"] {
+      background: color-mix(in srgb, CanvasText 20%, Canvas);
     }
-    .fui-activity-cell[data-level="1"] {
-      background: color-mix(in srgb, Highlight 25%, Canvas);
-    }
-    .fui-activity-cell[data-level="2"] {
-      background: color-mix(in srgb, Highlight 45%, Canvas);
-    }
-    .fui-activity-cell[data-level="3"] {
-      background: color-mix(in srgb, Highlight 70%, Canvas);
-    }
-    .fui-activity-cell[data-level="4"] {
-      background: Highlight;
+    .fui-activity-cell:is([data-tone="neutral"], [data-tone="success"]):not([data-level="0"]) {
+      background: color-mix(in srgb, CanvasText 45%, Canvas);
     }
   }
   /* A continuous legend, painted in cells: a ramp that encodes a value is data, so it is stepped, not a gradient. */
@@ -490,44 +481,57 @@
       color: CanvasText;
     }
   }
+  /* The number is text, and at rest there is nothing else. Its digits stand in columns, which a kerned pair would break. */
   .fui-ticker {
-    display: inline-flex;
-    align-items: center;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-kerning: none;
     font-variant-numeric: tabular-nums;
+    white-space: pre;
   }
+  /* The columns that turn: nothing on paper, without scripts, in forced colours or for a reader who asked for less motion. */
   .fui-ticker-row {
-    display: inline-flex;
-    align-items: center;
+    display: none;
   }
-  .fui-ticker-char {
-    display: inline-block;
-  }
-  .fui-ticker-digit {
-    position: relative;
-    display: inline-block;
-    overflow: hidden;
-    height: 1.1em;
-    width: 1ch;
-  }
-  .fui-ticker-column {
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    /* The roll: the column of 0-9 slides to its digit, and a change of value retargets it from where it is. */
-    .fui-ticker-column {
-      transition: transform var(--fui-ticker-duration, var(--fui-duration-slow)) var(--fui-ease-out) var(--fui-ticker-delay, 0ms);
+  @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (scripting: enabled) {
+    /* Drawn over the number in a box of the same size, line and spacing, so that nothing moves when they come or go. */
+    .fui-ticker[data-rolling] {
+      position: relative;
+      display: inline-block;
+      -webkit-text-fill-color: transparent;
     }
-  }
-  .fui-ticker-glyph {
-    display: flex;
-    height: 1.1em;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
+    .fui-ticker-row {
+      position: absolute;
+      inset: 0;
+      display: block;
+      user-select: none;
+      -webkit-text-fill-color: currentcolor;
+    }
+    .fui-ticker-digit {
+      position: relative;
+      display: inline-block;
+      clip-path: inset(0 -1ch);
+      -webkit-text-fill-color: transparent;
+    }
+    .fui-ticker-column {
+      position: absolute;
+      inset: 0 0 auto;
+      translate: 0 calc(var(--fui-ticker-to) * -10%);
+      transition:
+        translate var(--fui-ticker-duration, var(--fui-duration-slow)) var(--fui-ease-out) var(--fui-ticker-delay, 0ms),
+        filter var(--fui-ticker-duration, var(--fui-duration-slow)) var(--fui-ease-out) var(--fui-ticker-delay, 0ms);
+      -webkit-text-fill-color: currentcolor;
+    }
+    .fui-ticker-column::before {
+      content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+    }
+    @starting-style {
+      .fui-ticker-column {
+        translate: 0 calc(var(--fui-ticker-from) * -10%);
+      }
+      .fui-ticker[data-blur] .fui-ticker-column {
+        filter: blur(10px);
+      }
+    }
   }
 }

@@ -1,21 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 // The agent pieces in fixed states. The clock is fixed so the times beside the labels read the same on every run.
 const STORY = "/iframe.html?id=tests-agents--pieces&viewMode=story";
-const NOW = new Date("2026-11-07T10:00:00Z");
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
+const NOW = "2026-11-07T10:00:00Z";
 
 async function open(page: Page, theme = "light") {
   await page.clock.setFixedTime(NOW);
@@ -24,19 +12,7 @@ async function open(page: Page, theme = "light") {
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`agents ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`agents-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("agents", "tests-agents--pieces", { ready: "#storybook-root h1", now: NOW });
 
 test("thinking is a status: the label is read, the ticking time is not", async ({ page }) => {
   await open(page);
@@ -111,14 +87,12 @@ test("each kind of work has its own mark, a settled line keeps its status and it
   await expect(plan.locator('[aria-current="step"] svg.fui-agent-mark')).toHaveAttribute("data-variant", "scan");
 });
 
-test("a search is a strip of cells and its sources are counted once; an answer ends in a caret that is never read", async ({ page }) => {
+test("a search has no invented percentage and its sources are counted once; an answer ends in a caret that is never read", async ({ page }) => {
   await open(page);
-  const scan = page.getByRole("progressbar", { name: "Searching the docs" });
-  await expect(scan).not.toHaveAttribute("aria-valuenow", /.*/);
-  expect(await scan.locator(".fui-progress-scan > span").count()).toBeGreaterThan(20);
+  await expect(page.getByRole("progressbar", { name: "Searching the docs" })).not.toHaveAttribute("aria-valuenow", /.*/);
   const tally = page.locator(".fui-source-tally");
   await expect(tally).toContainText("Reviewing sources");
-  await expect(tally.locator(".fui-readout .fui-sr-only")).toHaveText("4");
+  await expect(tally.locator(".fui-source-tally-count")).toHaveText("4");
   await expect(tally.locator(".fui-source-tally-tile")).toHaveCount(4);
   await expect(page.getByRole("status", { name: "Loading", exact: true })).toBeVisible();
   const answer = page.locator('.fui-chat-message[data-streaming]');

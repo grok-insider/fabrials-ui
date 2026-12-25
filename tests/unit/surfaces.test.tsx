@@ -17,7 +17,7 @@ import {
   overflows,
 } from "../../packages/ui/src/index";
 import { CodeBlock } from "../../packages/ai-ui/src/index";
-import { declared, uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const styles = uiStyles();
@@ -62,11 +62,6 @@ test("a popover is never taller than the room its positioner measured, and scrol
   assert.equal(popover["max-block-size"], "var(--available-height)");
   assert.equal(popover["overflow-y"], "auto");
   assert.equal(popover["overscroll-behavior"], "contain");
-  // The nav switcher keeps its own limit and scrolls only its list.
-  const switcher = declared(styles, ".fui-popover.fui-nav-switcher-popover");
-  assert.equal(switcher["max-block-size"], "min(24rem, var(--available-height, 24rem))");
-  assert.equal(switcher.overflow, "hidden");
-  assert.equal(declared(styles, ".fui-nav-switcher-list")["overflow-y"], "auto");
 });
 
 test("the popover's close key sticks to the corner, out of the flow, on the popover's surface", () => {
@@ -103,7 +98,7 @@ test("a scroll region has no tab stop until it is measured to overflow: the serv
       </TableBody>
     </Table>,
   );
-  assert.match(table, /<div class="fui-table-scroll" role="region" aria-label="Accounts table">/);
+  assert.match(table, /<div class="fui-table-scroll"><table aria-label="Accounts" class="fui-table">/, "nor a role or a name: it is a region only while it scrolls");
   const panel = renderToStaticMarkup(<CodePanel code="const a = 1;" language="ts" />);
   assert.match(panel, /<pre class="fui-code-panel-body">/);
   const tabs = renderToStaticMarkup(<CodeTabs label="Install" items={[{ value: "npm", label: "npm", code: "npm i", language: "bash" }]} />);
@@ -175,7 +170,7 @@ test("sheets, sticky headers and the toaster keep clear of the safe areas, and n
   assert.equal(declared(styles, `${sheet} > .fui-dialog-close`).top, "max(var(--fui-space-3), var(--fui-sheet-safe-block-start))");
   assert.equal(declared(styles, `${sheet}:has(> .fui-dialog-body)`)["padding-block"], "var(--fui-sheet-safe-block-start) var(--fui-sheet-safe-block-end)");
   assert.equal(declared(styles, ".fui-side-panel-sheet")["padding-block"], "var(--fui-sheet-safe-block-start, 0px) var(--fui-sheet-safe-block-end, 0px)");
-  for (const header of [".fui-site-header", ".fui-app-header"]) assert.equal(declared(styles, `${header}[data-sticky]`)["padding-block-start"], "env(safe-area-inset-top, 0px)", header);
+  assert.equal(declared(styles, ".fui-site-header[data-sticky]")["padding-block-start"], "env(safe-area-inset-top, 0px)");
   assert.equal(declared(styles, ".fui-workspace-header")["padding-block-start"], "max(var(--fui-space-2), env(safe-area-inset-top, 0px))");
   for (const edge of ["top", "bottom"]) {
     const stack = `.fui-toaster[data-sonner-toaster][data-y-position="${edge}"]`;
@@ -183,6 +178,20 @@ test("sheets, sticky headers and the toaster keep clear of the safe areas, and n
     // Under 600 px Sonner places the stack with its mobile offsets; the override follows it.
     assert.equal(declared(styles, stack, "@media (max-width: 600px)")[edge], `max(var(--mobile-offset-${edge}), env(safe-area-inset-${edge}, 0px))`);
   }
+});
+
+// -------------------------------------------------------------------- cards
+
+test("a card that leads somewhere and a suggestion change tone under the pointer, and nothing of them moves", () => {
+  for (const plate of [".fui-card[data-interactive]", ".fui-suggestion-card"]) {
+    assert.deepEqual(declared(styles, `${plate}:hover`, "(hover: hover) and (pointer: fine)"), { background: "var(--fui-surface-hover)" }, plate);
+    const all = styleRules(styles).filter((rule) => rule.selectors.some((selector) => selector.startsWith(plate))).flatMap((rule) => rule.declarations);
+    assert.deepEqual(all.filter(([property]) => /^(translate|transform|scale|box-shadow)$/.test(property)), [], plate);
+  }
+});
+
+test("a plain link at the end of a card's title is a link of the library, and one with a class keeps its own look", () => {
+  assert.equal(declared(styles, ":where(.fui-card-action a:not([class]))").color, "var(--brand-ink)");
 });
 
 // -------------------------------------------------------------- housekeeping
@@ -209,9 +218,9 @@ test("a state panel holds children under its description, before the actions", (
   );
   assert.match(
     html,
-    /<div class="fui-state-text"><h2>No matches<\/h2><p class="fui-description">Try a wider search\.<\/p><div class="fui-state-content"><span>invoices<\/span><\/div><\/div><div class="fui-actions">/,
+    /<div class="fui-state-text"><h2 class="fui-state-title">No matches<\/h2><p class="fui-description">Try a wider search\.<\/p><div class="fui-state-content"><span>invoices<\/span><\/div><\/div><div class="fui-actions">/,
   );
   assert.doesNotMatch(renderToStaticMarkup(<StatePanel state="empty" title="No matches" />), /fui-state-content/);
-  assert.deepEqual(declared(styles, ".fui-state-content"), { display: "flex", "flex-wrap": "wrap", gap: "var(--fui-space-2)", "margin-block-start": "var(--fui-space-3)" });
-  assert.equal(declared(styles, '.fui-state-panel[data-align="center"] .fui-state-content')["justify-content"], "center");
+  assert.equal(declared(styles, ".fui-state-content")["flex-wrap"], "wrap");
+  assert.equal(declared(styles, '.fui-state-panel[data-align="center"] :is(.fui-state-content, .fui-actions)')["justify-content"], "center");
 });

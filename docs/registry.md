@@ -42,7 +42,7 @@ Before a version is on npm, serve a local build and a local npm registry (nothin
 
 ```sh
 bunx verdaccio@6 --listen 127.0.0.1:4873            # config: @fabrials/* publish $authenticated
-bun run stage:publish && npm publish --registry http://127.0.0.1:4873 (in packages/ui and packages/ai-ui)
+bun run stage:publish && npm publish --provenance=false --registry http://127.0.0.1:4873 (in packages/ui and packages/ai-ui)
 REGISTRY_ORIGIN=http://127.0.0.1:4390 bun run --cwd apps/site registry:build --out /tmp/r
 python3 -m http.server 4390 -d /tmp/r
 REGISTRY_ORIGIN=http://127.0.0.1:4390 FABRIALS_NPM_REGISTRY=http://127.0.0.1:4873/ bun run --cwd apps/site test:registry

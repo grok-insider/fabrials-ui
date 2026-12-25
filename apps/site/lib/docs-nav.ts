@@ -1,160 +1,78 @@
-import { catalog, guides } from "@/lib/catalog";
+import { catalog } from "@/lib/catalog";
+import { guides } from "@/lib/guides";
+import { scenarios } from "@/lib/scenarios";
 import { uiCatalog, uiGroups } from "@/lib/ui-catalog";
 
-export interface DocsNavPage {
+// This module reads the whole catalogue, so only the server imports it (tests/client-imports.test.ts): a layout or a page takes
+// what it shows from here and hands it to the browser.
+
+export interface NavPage {
   title: string;
   href: string;
-  description?: string;
 }
-
-export interface DocsNavGroup {
+export interface NavGroup {
   name: string;
-  section: "Guides" | "Components" | "Agents";
-  pages: DocsNavPage[];
+  pages: NavPage[];
+}
+/** One list of pages. The sidebar shows the one that holds the current page, with links to the others above it. */
+export interface NavRoot {
+  title: string;
+  href: string;
+  groups: NavGroup[];
 }
 
-const guideDescriptions: Record<string, string> = {
-  introduction: "Fabrials components, and shims for shadcn primitives.",
-  installation: "Set an app up, then add components by name.",
-  design: "Layout, colour, type, density and motion.",
-  shims: "shadcn primitives backed by Fabrials controls.",
-  "loading-states": "Skeletons from the real components, with no layout shift.",
-  webmcp: "Expose page actions to browser agents with WebMCP.",
-  "interactive-demo": "Follow a narrated shopping tour or try the same WebMCP tools yourself.",
-  authentication: "Connect remote MCP servers with OAuth.",
-  server: "Run the optional Node connector on your backend.",
-  compatibility: "Browsers, protocol versions and fallbacks.",
-};
+const page = (item: { slug: string; title: string }): NavPage => ({ title: item.title, href: `/docs/${item.slug}` });
+const byTitle = (a: { title: string }, b: { title: string }) => a.title.localeCompare(b.title);
 
-export const agentGroups = ["Interaction", "WebMCP", "MCP", "Foundation"] as const;
+const agentGroups = [
+  { name: "Interaction", description: "Forms, choices and actions for a shared interface." },
+  { name: "WebMCP", description: "Expose your interface to agents in the browser." },
+  { name: "MCP", description: "Discover tools, connect to servers and display results." },
+  { name: "Foundation", description: "Clients and adapters that connect everything." },
+];
 
-const byTitle = (a: DocsNavPage, b: DocsNavPage) => a.title.localeCompare(b.title);
-
-export const docsNav: DocsNavGroup[] = [
+export const docsRoots: NavRoot[] = [
+  { title: "Guides", href: "/docs/introduction", groups: [{ name: "", pages: guides.map(page) }] },
   {
-    name: "Getting started",
-    section: "Guides",
-    pages: guides.map((guide) => ({
-      title: guide.title,
-      href: `/docs/${guide.slug}`,
-      description: guideDescriptions[guide.slug],
-    })),
-  },
-  {
-    name: "Overview",
-    section: "Components",
-    pages: [
-      {
-        title: "All components",
-        href: "/components",
-        description: "Shared controls and the WebMCP registry.",
-      },
+    title: "Components",
+    href: "/components",
+    groups: [
+      { name: "", pages: [{ title: "All components", href: "/components" }] },
+      ...uiGroups.map(({ name }) => ({ name, pages: uiCatalog.filter((item) => item.group === name).map(page) })),
     ],
   },
-  ...uiGroups.map((group) => ({
-    name: group.name,
-    section: "Components" as const,
-    pages: uiCatalog
-      .filter((item) => item.group === group.name)
-      .map((item) => ({ title: item.title, href: `/docs/${item.slug}`, description: item.description })),
-  })),
-  ...agentGroups.map((category) => ({
-    name: category,
-    section: "Agents" as const,
-    pages: catalog
-      .filter((item) => item.category === category)
-      .map((item) => ({ title: item.title, href: `/docs/${item.slug}`, description: item.description }))
-      .sort(byTitle),
-  })),
-];
-
-export const docsPages = docsNav.flatMap((group) =>
-  group.pages.map((page) => ({ ...page, group: group.name, section: group.section })),
-);
-
-/**
- * The documentation roots the sidebar switches between: the guides, Fabrials'
- * own components and the agent blocks. The sidebar shows one root at a time.
- */
-export type DocsRoot = {
-  id: string;
-  title: string;
-  description: string;
-  kind: "guides" | "fabrials" | "agents";
-  href: string;
-  /** The GitHub repository the sidebar links to (owner/name). */
-  repository: string;
-  groups: DocsNavGroup[];
-};
-
-const FABRIALS_REPOSITORY = "grok-insider/fabrials-ui";
-
-export const docsRoots: DocsRoot[] = [
   {
-    id: "guides",
-    title: "Guides",
-    description: "Set up, principles and WebMCP",
-    kind: "guides",
-    href: "/docs/introduction",
-    repository: FABRIALS_REPOSITORY,
-    groups: docsNav.filter((group) => group.section === "Guides"),
-  },
-  {
-    id: "fabrials",
-    title: "Fabrials UI",
-    description: "Controls, patterns and the brand",
-    kind: "fabrials",
-    href: "/components",
-    repository: FABRIALS_REPOSITORY,
-    groups: docsNav.filter((group) => group.section === "Components"),
-  },
-  {
-    id: "agents",
-    title: "WebMCP & MCP",
-    description: "Blocks people and agents share",
-    kind: "agents",
+    title: "Agent blocks",
     href: "/docs/webmcp-provider",
-    repository: FABRIALS_REPOSITORY,
-    groups: docsNav.filter((group) => group.section === "Agents"),
+    groups: agentGroups.map(({ name }) => ({
+      name,
+      pages: catalog.filter((item) => item.category === name).sort(byTitle).map(page),
+    })),
   },
 ];
 
-/** Repositories the site shows stars for. */
-export const knownRepositories = new Set(docsRoots.map((root) => root.repository));
+export const playgroundRoots: NavRoot[] = [
+  {
+    title: "Playground",
+    href: "/playground",
+    groups: [...new Set(scenarios.map((scenario) => scenario.group))].map((name) => ({
+      name,
+      pages: scenarios
+        .filter((scenario) => scenario.group === name)
+        .map((scenario) => ({ title: scenario.title, href: `/playground/${scenario.slug}` })),
+    })),
+  },
+];
 
-/** The root a page belongs to; anything unknown opens the guides. */
-export function rootFor(path: string): DocsRoot {
-  return docsRoots.find((root) => root.groups.some((group) => group.pages.some((page) => page.href === path))) ?? docsRoots[0]!;
-}
-
+/** The pages before and after one, in the order of its list. */
 export function docsNeighbours(href: string) {
-  const pages = rootFor(href).groups.flatMap((group) => group.pages);
-  const index = pages.findIndex((page) => page.href === href);
-  return {
-    current: pages[index],
-    previous: index > 0 ? pages[index - 1] : undefined,
-    next: index >= 0 ? pages[index + 1] : undefined,
-  };
+  for (const root of docsRoots) {
+    const pages = root.groups.flatMap((group) => group.pages);
+    const index = pages.findIndex((entry) => entry.href === href);
+    if (index >= 0) return { previous: pages[index - 1], next: pages[index + 1] };
+  }
+  return {};
 }
-
-const agentGroupDescriptions = [
-  {
-    name: "Interaction",
-    description: "Forms, choices and actions for a shared interface.",
-  },
-  {
-    name: "WebMCP",
-    description: "Expose your interface to agents in the browser.",
-  },
-  {
-    name: "MCP",
-    description: "Discover tools, connect to servers and display results.",
-  },
-  {
-    name: "Foundation",
-    description: "Clients and adapters that connect everything.",
-  },
-];
 
 export type ComponentSection = {
   id: string;
@@ -163,29 +81,14 @@ export type ComponentSection = {
   items: { slug: string; title: string; description: string }[];
 };
 
+const section = (group: { name: string; description: string }, items: ComponentSection["items"]): ComponentSection => ({
+  id: group.name.toLowerCase().replace(/\s+/g, "-"),
+  ...group,
+  items: items.map(({ slug, title, description }) => ({ slug, title, description })).sort(byTitle),
+});
+
+/** The index of components: every group of the packages, then the agent blocks. */
 export const componentSections: ComponentSection[] = [
-  ...uiGroups.map((group) => ({
-    id: group.name.toLowerCase().replace(/\s+/g, "-"),
-    name: group.name,
-    description: group.description,
-    items: uiCatalog
-      .filter((item) => item.group === group.name)
-      .map((item) => ({
-        slug: item.slug,
-        title: item.title,
-        description: item.description,
-      })),
-  })),
-  ...agentGroupDescriptions.map((group) => ({
-    id: group.name.toLowerCase(),
-    name: group.name,
-    description: group.description,
-    items: catalog
-      .filter((item) => item.category === group.name)
-      .map((item) => ({
-        slug: item.slug,
-        title: item.title,
-        description: item.description,
-      })),
-  })),
+  ...uiGroups.map((group) => section(group, uiCatalog.filter((item) => item.group === group.name))),
+  ...agentGroups.map((group) => section(group, catalog.filter((item) => item.category === group.name))),
 ];

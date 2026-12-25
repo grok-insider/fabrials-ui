@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Progress, ScrambleText, Spinner, scrambleFrame } from "../../packages/ui/src/index";
+import { Spinner } from "../../packages/ui/src/index";
 import { ChatMessage, GenerationFrame, SourceTally } from "../../packages/ai-ui/src/index";
 import { uiStyles as uiSheet, aiStyles as aiSheet, declared, standsIn, styleRules } from "./read-styles";
 
@@ -26,35 +26,6 @@ test("the busy mark is one element with a name, drawn by the sheet and still unl
   assert.ok(movesOnlyWithMotion(uiStyles, "fui-spinner-turn"));
 });
 
-test("a scan is a strip of cells while the total is unknown, and a bar once a value arrives", () => {
-  const scan = renderToStaticMarkup(<Progress aria-label="Searching the docs" variant="scan" />);
-  assert.match(scan, /role="progressbar"/);
-  assert.doesNotMatch(scan, /aria-valuenow/);
-  assert.match(scan, /data-variant="scan"/);
-  assert.match(scan, /<span aria-hidden="true" class="fui-progress-scan"/);
-  const known = renderToStaticMarkup(<Progress aria-label="Searching the docs" value={40} variant="scan" />);
-  assert.doesNotMatch(known, /data-variant="scan"|fui-progress-scan/);
-  assert.match(known, /fui-progress-indicator/);
-  assert.ok(movesOnlyWithMotion(uiStyles, "fui-progress-scan"));
-  assert.equal(declared(uiStyles, ".fui-progress-scan > span::after", "(forced-colors: active)").background, "Highlight");
-});
-
-test("a scramble settles left to right in the new text's own glyphs and holds spaces and punctuation", () => {
-  const always = () => 0;
-  assert.equal(scrambleFrame("Reading the schema", 1), "Reading the schema");
-  const half = scrambleFrame("Reading the schema", 0.5, always);
-  assert.equal(Array.from(half).length, Array.from("Reading the schema").length);
-  assert.ok(half.startsWith("Reading t"), half);
-  assert.equal(half[11], " ");
-  assert.equal(scrambleFrame("a, b.", 0, always), "R, R.".replace(/R/g, "a"));
-  // Another script scrambles in its own letters.
-  const arabic = scrambleFrame("قراءة الملفات", 0, () => 0.99);
-  assert.ok(Array.from(arabic).every((char) => /[\u0600-\u06FF ]/.test(char)), arabic);
-  // The first render shows the text at once, with no frame over it.
-  assert.equal(renderToStaticMarkup(<ScrambleText>Reading the schema</ScrambleText>), '<span class="fui-scramble-text">Reading the schema</span>');
-  assert.match(uiStyles, /\.fui-scramble-text-frame \{[^}]*position: absolute;[^}]*overflow: hidden;[^}]*white-space: nowrap;/);
-});
-
 test("a streaming answer is busy and ends in a caret that is never read", () => {
   const html = renderToStaticMarkup(
     <ChatMessage from="assistant" streaming>
@@ -72,7 +43,7 @@ test("a source tally counts each source once and draws a tile for each, up to it
   const urls = ["https://a.example.org/1", "https://b.example.org/2", "https://a.example.org/1", "https://c.example.org/3"];
   const html = renderToStaticMarkup(<SourceTally max={2} sources={urls} />);
   assert.match(html, /<span class="fui-source-tally-label">Reviewing sources<\/span>/);
-  assert.match(html, /<span class="fui-sr-only">3<\/span>/);
+  assert.match(html, /<span class="fui-source-tally-count">3<\/span>/);
   assert.equal((html.match(/class="fui-source-tally-tile"/g) ?? []).length, 2);
   assert.match(html, /<span aria-hidden="true" class="fui-source-tally-tiles">/);
   assert.doesNotMatch(renderToStaticMarkup(<SourceTally sources={[]} />), /fui-source-tally-tiles/);

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BAR_TOLERANCE, openPreview, setLoading, toggle } from "./support";
+import { BAR_TOLERANCE, openPreview, picture, setLoading, toggle } from "./support";
 
 /*
  * (f) Switching the theme with the site's ThemeSwitcher while a preview is
@@ -26,10 +26,8 @@ for (const slug of ["card", "table", "chat-message", "stat"])
     const sample = async () => {
       // The theme switcher sits in the page header: clicking it scrolls up. Come back to the line.
       await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
-      await page.evaluate(() => window.__lqa.pause());
-      const png = (await page.screenshot()).toString("base64");
+      const { png, region } = await picture(page);
       const bone = await page.evaluate(() => window.__lqa.skeleton());
-      const region = await page.evaluate(() => window.__lqa.stageRect());
       // The line was found in the light theme; judge it against the bone now in force.
       const now = line.map((l) => ({ ...l, bone }));
       const { samples } = await page.evaluate(

@@ -1,9 +1,9 @@
 // Origin: Fabrials, 0.12. The behaviour of Radiant's conversation (stay at the end while an answer arrives, let go the moment
 // the reader scrolls away), written as plain functions with no dependency. No directive: nothing here touches the DOM.
 
-/** What a scroll container says about itself: where it is, how tall its content is and how much of it shows. */
 import { pluralRules } from "@fabrials/ui";
 
+/** What a scroll container says about itself: where it is, how tall its content is and how much of it shows. */
 export type ConversationMetrics = { scrollTop: number; scrollHeight: number; clientHeight: number };
 
 export type ConversationAnchor = "end" | "start";

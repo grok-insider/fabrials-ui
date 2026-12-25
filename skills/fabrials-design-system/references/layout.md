@@ -50,7 +50,7 @@ import { Menu } from "lucide-react";
 - Links are plain anchors; mark the current one with `aria-current="page"` (it turns to full ink). Do not add pills, underlines or blue to the active link.
 - Group a growing navigation by task. Use text first. Keep logos optional.
 - Actions: theme switcher, one sign-in or primary action, optionally a repository link. No icon rows.
-- Reference: `apps/site/components/site-shell.tsx`.
+- Reference: `apps/site/components/site-header.tsx` and `site-footer.tsx`.
 
 ## Choosing the first screen
 
@@ -73,17 +73,16 @@ Scan a short list by name. Add a description only to distinguish adjacent choice
 
 ## Documentation
 
-The ui.fabrials.com docs are the reference (`apps/site/components/docs/docs-shell.tsx`, `docs-toc.tsx`, `docs.css`, `apps/site/lib/docs-nav.ts`). They are site code, not package exports: adapt them, keep the structure.
+The ui.fabrials.com docs are the reference (`apps/site/components/docs/docs-frame.tsx`, `docs-page.tsx`, `docs-toc.tsx`, `docs.css`, `apps/site/lib/docs-nav.ts`). They are site code, not package exports: adapt them, keep the structure.
 
-- **Frame.** `SiteHeader` spans 100 % on top; below it a full-canvas three-column grid: `var(--docs-sidebar) minmax(0, 1fr) var(--docs-toc)` (`17.5rem` / `1fr` / `15.5rem`, widening to `19rem` / `1fr` / `17.5rem` from `1800 px`). The sidebar anchors to the left viewport edge, the page index anchors to the right viewport edge, and the main column fills the full remaining canvas with zero dead side wings. The frame (`DocsFrame`) stays mounted between pages so the sidebar keeps its scroll and open groups.
-- **Sidebar panel.** Its `--sidebar` background and right hairline sit flush at the window's left edge. Contents, top to bottom: search button (`Search` + `Kbd` Ctrl K), the library switcher, collapsible groups, a `RepoInfo` link.
-- **Library switcher.** A `DropdownMenu` with a descriptive title and a check on the current root. Add a functional icon only if it helps distinguish destinations.
-- **Navigation groups.** `Collapsible` per group; pages hang off a 1 px hairline rail; the current page has `aria-current="page"`, an `--accent` background and a 2 px Stormlight bar on the rail.
-- **Article.** Start with the title. Add context or page actions if needed. Prose and lists keep a `68ch`–`72ch` measure; code panels, API tables, previews and component grids use the full column. Use previous/next links for a sequence.
-- **Page index.** "On this page" as a thread anchored to the right edge: an SVG line that steps in for subsections with a short diagonal; the stretch covering the sections on screen is Stormlight and ends in a dot; a "Back to top" link. Below 1280 px it becomes an inline collapsible above the content.
-- **Phones.** Below 1024 px the sidebar becomes a start-side dialog opened from a sticky phone bar ("Browse docs" + search); the pager stacks below 640 px.
-- **Large screens.** From 1800 px the sidebar (`19rem`) and page index (`17.5rem`) widen slightly, reading type grows to 16 px, and the centre column continues expanding across the full viewport while prose paragraphs keep their `68ch`–`72ch` measure.
-- Code samples use `CodePanel`, `CodeTabs` and `PackageInstall`; file trees use `Files`; callouts use `Alert`. Syntax colours are the muted `--fui-syntax-*` inks, never Stormlight.
+- **Frame.** `SiteHeader` spans the whole width; below it three columns, `17rem minmax(0, 1fr) 15rem`, that reach both edges of the window. The frame (`DocsFrame`) stays mounted between pages, so the list keeps its place.
+- **List of pages.** On `--sidebar`, with no line beside it. Top to bottom: search (`CommandTrigger`), three links to the lists there are (Guides, Components, Agent blocks), and the pages in named groups that are always open. The current page is a fill and nothing else.
+- **Article.** The title, one sentence, the content. Prose keeps a `68ch` to `72ch` measure; code panels, tables, previews and grids use the whole column. Previous and next follow the order of the list.
+- **Stage.** A component is shown on the page itself, between two hairlines: a plate would hide a component that is a plate.
+- **On this page.** The headings, with the one being read in full ink. Below 1280 px it folds into a line above the content.
+- **Phones.** Below 1024 px the list opens from a bar under the header ("Browse", and search).
+- The list and the search get titles and addresses from the server, not the catalogue: a page sends what it shows. A list of a hundred links prefetches on intent (`prefetch={false}` until the pointer or the focus arrives).
+- Code samples use `CodePanel`, `CodeTabs` and `PackageInstall`; callouts use `Alert`. Syntax colours are the muted `--fui-syntax-*` inks, never Stormlight.
 
 ## App workspace
 

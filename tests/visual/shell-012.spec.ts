@@ -207,12 +207,16 @@ test("a sidebar folded to icons keeps only the picture, and its menu still opens
   await stage.getByRole("button", { name: "Toggle navigation" }).click();
   await expect(sidebar).toHaveAttribute("data-state", "collapsed");
   await expect(sidebar).toHaveAttribute("data-collapsible", "icon");
-  await expect(trigger.locator(".fui-sidebar-account-text")).toBeHidden();
-  await expect(trigger.locator(".fui-sidebar-account-chevron")).toBeHidden();
-  await expect(trigger.locator('[data-slot="avatar"]')).toBeVisible();
   const folded = await box(trigger);
   expect(folded.width).toBeLessThan(60);
   expect(folded.height).toBeGreaterThanOrEqual(39);
+  // The picture is whole in the row; the words and the chevrons are past its lower edge, which cuts them.
+  const picture = await box(trigger.locator('[data-slot="avatar"]'));
+  expect(picture.y).toBeGreaterThanOrEqual(folded.y);
+  expect(picture.bottom).toBeLessThanOrEqual(folded.bottom);
+  expect((await box(trigger.locator(".fui-sidebar-account-text"))).y).toBeGreaterThanOrEqual(folded.bottom);
+  expect((await box(trigger.locator("svg"))).y).toBeGreaterThanOrEqual(folded.bottom);
+  await expect(trigger).toHaveCSS("overflow", "hidden");
 
   await trigger.click();
   await expect(page.getByRole("menu")).toBeVisible();
@@ -513,19 +517,21 @@ test("a right-to-left keyboard puts its first key at the right", async ({ page }
 
 // --- system colours ---------------------------------------------------------------------------------------------------
 
-test("in system colours the current account row and a key's focus are edges, not fills", async ({ page }) => {
+test("in system colours the current account row keeps the bar of a current row, and a key's focus is an edge", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
   await page.emulateMedia({ forcedColors: "active" });
-  const plate = page.getByTestId("account-active").getByRole("button", { name: "Account menu for Beacon Operations" });
-  const drawn = await plate.evaluate((node) => {
-    const style = getComputedStyle(node);
-    return { outline: style.outlineStyle, width: style.outlineWidth, shadow: style.boxShadow, colour: style.outlineColor };
+  const current = page.getByTestId("account-active").getByRole("button", { name: "Account menu for Beacon Operations" });
+  await expect(current).toHaveAttribute("aria-current", "page");
+  const drawn = await current.evaluate((node) => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.backgroundColor = "Highlight";
+    const highlight = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return { bar: getComputedStyle(node, "::before").backgroundColor === highlight, outline: getComputedStyle(node).outlineStyle };
   });
-  expect(drawn.outline).toBe("solid");
-  expect(drawn.width).toBe("2px");
-  expect(drawn.shadow).toBe("none");
-  expect(drawn.colour).not.toBe("rgba(0, 0, 0, 0)");
+  // The bar says where the person is; an outline would say that the keyboard is there.
+  expect(drawn).toEqual({ bar: true, outline: "none" });
   const key = page.getByTestId("keyboard-latin").locator('[data-slot="on-screen-key"]').first();
   await key.focus();
   const ring = await key.evaluate((node) => {

@@ -10,88 +10,65 @@ const source = readFileSync(new URL("../../packages/ui/src/number-ticker.tsx", i
 const manifest = JSON.parse(readFileSync(new URL("../../packages/ui/package.json", import.meta.url), "utf8"));
 
 const html = (element: React.ReactElement) => renderToStaticMarkup(element);
-const GLYPHS = Array.from({ length: 10 }, (_, n) => `<span class="fui-ticker-glyph">${n}</span>`).join("");
-const digit = (delay: number, transform = "none") =>
-  `<span class="fui-ticker-digit" style="height:1.1em;width:1ch;--fui-ticker-delay:${delay}ms"><span class="fui-ticker-column" style="transform:${transform}">${GLYPHS}</span></span>`;
-const row = (inner: string) => `<span aria-hidden="true" class="fui-ticker-row">${inner}</span>`;
-const read = (element: React.ReactElement) => html(element).match(/<span class="fui-sr-only">([^<]*)</)?.[1];
-
-test("the first paint is the number itself, each column on its digit, and the number is what is read", () => {
-  // No length of its own: the roll takes the token's 240 ms, and nothing under reduced motion.
-  assert.equal(
-    html(<NumberTicker value={7} />),
-    `<span class="fui-ticker"><span class="fui-sr-only">7</span>${row(digit(0, "translateY(-7.7em)"))}</span>`,
+/** The columns drawn over the number: the digit each one leaves and the one it goes to, and how long it waits. */
+const columns = (markup: string) =>
+  [...markup.matchAll(/class="fui-ticker-column" style="--fui-ticker-from:(\d);--fui-ticker-to:(\d)(?:;--fui-ticker-delay:(\d+ms))?"/g)].map(
+    ([, from, to, delay]) => `${from}>${to}${delay ? ` ${delay}` : ""}`,
   );
-  // A figure that is there at first render shows at once: the columns are on 1, 2, 4, 8 and 0, with no delay to count up by.
-  const shown = html(<NumberTicker value={12480} locale="en" />);
-  assert.deepEqual(shown.match(/transform:[^"]+/g), ["transform:translateY(-1.1em)", "transform:translateY(-2.2em)", "transform:translateY(-4.4em)", "transform:translateY(-8.8em)", "transform:none"]);
-  assert.deepEqual([...new Set(shown.match(/--fui-ticker-delay:\d+ms/g))], ["--fui-ticker-delay:0ms"]);
-  // The words around it are read, and the columns are not.
-  assert.equal(read(<NumberTicker prefix="$" value={42} suffix=" kg" />), "$42 kg");
-  assert.match(html(<NumberTicker prefix="$" value={42} suffix=" kg" />), /<span>\$<\/span>/);
+
+test("at rest a number is its text and nothing else, with what stands around it", () => {
+  assert.equal(html(<NumberTicker value={7} />), '<span class="fui-ticker">7</span>');
+  assert.equal(html(<NumberTicker locale="en" value={12_480} />), '<span class="fui-ticker">12,480</span>');
+  assert.equal(html(<NumberTicker prefix="$" suffix=" kg" value={42} />), '<span class="fui-ticker">$42 kg</span>');
+  assert.equal(html(<NumberTicker locale="ar-EG" value={12_480} />), '<span class="fui-ticker">١٢٬٤٨٠</span>');
 });
 
-test("asked to count up, the first paint is a row of zeros, each column a little after the one before", () => {
-  // Every column is a stack of 0-9 at rest: the paint never guesses a position the browser would then jump from.
-  assert.equal(
-    html(<NumberTicker rollIn value={73} />),
-    `<span class="fui-ticker"><span class="fui-sr-only">73</span>${row(digit(0) + digit(20))}</span>`,
-  );
-  assert.doesNotMatch(html(<NumberTicker rollIn startOnView={false} value={12480} locale="en" />), /translateY/);
-  assert.equal(read(<NumberTicker rollIn value={73} />), "73", "what is read is the number, never the zeros");
-});
-
-test("the length, the stagger and the width ride on custom properties, and groups stay plain characters", () => {
-  const one = html(<NumberTicker duration={1.4} locale="en" rollIn stagger={0.1} startOnView={false} value={48_210} />);
-  assert.match(one, /^<span class="fui-ticker" style="--fui-ticker-duration:1400ms">/);
-  assert.match(one, /--fui-ticker-delay:0ms/);
-  assert.match(one, /--fui-ticker-delay:100ms/);
-  assert.match(one, /--fui-ticker-delay:400ms/);
-  assert.match(one, /<span class="fui-ticker-char">,<\/span>/);
-  assert.equal(one.match(/fui-ticker-digit/g)?.length, 5, "five digits, and the comma is not one of them");
-  assert.equal(read(<NumberTicker locale="en" value={48_210} />), "48,210");
+test("the number is written by format, or in the reader's locale, or plain", () => {
+  const read = (element: React.ReactElement) => html(element).match(/>([^<]*)</)?.[1];
   assert.equal(read(<NumberTicker locale="de" value={48_210} />), "48.210");
+  assert.equal(read(<NumberTicker value={12_480} />), "12480");
+  assert.equal(read(<NumberTicker value={-3} />), "-3");
   assert.equal(read(<NumberTicker pad={4} value={42} />), "0042");
   assert.equal(read(<NumberTicker format={(value) => value.toFixed(2)} value={12.5} />), "12.50");
-  assert.equal(read(<NumberTicker startOnView={false} value={-3} />), "-3");
+  assert.equal(read(<LabelsProvider locale="de"><NumberTicker value={12_480} /></LabelsProvider>), "12.480");
+  assert.equal(read(<LabelsProvider locale="de"><NumberTicker locale={false} value={12_480} /></LabelsProvider>), "12480");
 });
 
-test("a locale with its own digits writes them, and they are not the columns that turn", () => {
-  const arabic = html(<NumberTicker locale="ar-EG" value={12480} />);
-  assert.equal(read(<NumberTicker locale="ar-EG" value={12480} />), "١٢٬٤٨٠");
-  assert.doesNotMatch(arabic, /fui-ticker-digit/);
-  for (const char of "١٢٬٤٨٠") assert.ok(arabic.includes(`<span class="fui-ticker-char">${char}</span>`), `${char} is a plain character`);
-  // The provider's locale still wins over nothing, and `false` keeps them plain inside one.
-  assert.equal(read(<LabelsProvider locale="de"><NumberTicker value={12480} /></LabelsProvider>), "12.480");
-  assert.equal(read(<LabelsProvider locale="de"><NumberTicker locale={false} value={12480} /></LabelsProvider>), "12480");
+test("asked to count up, the server writes the number, and a column of zeros over each digit that is not one", () => {
+  const waiting = html(<NumberTicker locale="en" rollIn value={48_210} />);
+  assert.match(waiting, /^<span class="fui-ticker" data-rolling="true">48,210<span aria-hidden="true" class="fui-ticker-row">/, "what is read and found is the number");
+  assert.deepEqual(columns(waiting), ["0>0 0ms", "0>0 20ms", "0>0 40ms", "0>0 60ms"], "at zero until it is seen; the last 0 has nowhere to go");
+  assert.deepEqual(columns(html(<NumberTicker rollIn stagger={0.1} startOnView={false} value={73} />)), ["0>7 0ms", "0>3 100ms"]);
+  // Digits of another script are written and do not turn.
+  assert.deepEqual(columns(html(<NumberTicker locale="ar-EG" rollIn value={48_210} />)), []);
 });
 
 test("it takes the props of the span it is, and its class names merge", () => {
-  const merged = html(
-    <NumberTicker className="big" data-slot="total" digitClassName="x" id="total" style={{ color: "red" }} value={5} />,
+  assert.equal(
+    html(<NumberTicker className="big" data-slot="total" id="total" style={{ color: "red" }} value={5} />),
+    '<span class="fui-ticker big" style="color:red" data-slot="total" id="total">5</span>',
   );
-  assert.match(merged, /^<span class="fui-ticker big" style="color:red" data-slot="total" id="total">/);
-  assert.match(merged, /<span class="fui-ticker-digit x" style="height:1.1em;width:1ch;--fui-ticker-delay:0ms">/);
   assert.match(html(<NumberTicker duration={0.5} style={{ color: "red" }} value={5} />), /style="--fui-ticker-duration:500ms;color:red"/);
+  // A class for the digits wants a box round each, at rest too.
+  assert.equal(html(<NumberTicker digitClassName="x" suffix="%" value={42} />), '<span class="fui-ticker"><span class="x">4</span><span class="x">2</span>%</span>');
 });
 
-test("the roll is one transition of the column, written only for people who allow motion, with the house ease and the tokens", () => {
-  assert.equal(declared(styles, ".fui-ticker")["font-variant-numeric"], "tabular-nums");
-  const digit = declared(styles, ".fui-ticker-digit");
-  assert.deepEqual([digit.overflow, digit.height, digit.width], ["hidden", "1.1em", "1ch"]);
-  assert.equal(declared(styles, ".fui-ticker-glyph").height, "1.1em");
-  const column = declared(styles, ".fui-ticker-column");
-  assert.deepEqual([column.position, column["inset-inline"]], ["absolute", "0"]);
-  // Of all the rules of the ticker this one moves something. Nothing moves for anyone else, and nothing here loops: a finished roll
-  // leaves no animation behind.
-  const moving = styleRules(styles).filter(({ selectors, declarations }) => String(selectors).includes(".fui-ticker") && declarations.some(([property]) => /^(?:transition|animation)/.test(property)));
-  assert.deepEqual(moving, [
-    {
-      selectors: [".fui-ticker-column"],
-      at: ["@media (prefers-reduced-motion: no-preference)"],
-      declarations: [["transition", "transform var(--fui-ticker-duration, var(--fui-duration-slow)) var(--fui-ease-out) var(--fui-ticker-delay, 0ms)"]],
-    },
-  ]);
+test("the number reads left to right on any page, in figures of one width that no kerned pair draws together", () => {
+  const ticker = declared(styles, ".fui-ticker");
+  assert.deepEqual([ticker.direction, ticker["unicode-bidi"]], ["ltr", "isolate"]);
+  assert.deepEqual([ticker["font-variant-numeric"], ticker["font-kerning"], ticker["white-space"]], ["tabular-nums", "none", "pre"]);
+});
+
+test("the columns are drawn only where something may move, and the number is hidden only under them", () => {
+  assert.deepEqual(declared(styles, ".fui-ticker-row"), { display: "none" });
+  const where = "@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (scripting: enabled)";
+  const rules = styleRules(styles).filter(({ selectors }) => String(selectors).includes(".fui-ticker"));
+  const conditional = rules.filter(({ declarations }) => declarations.some(([property, value]) => property === "transition" || value === "transparent"));
+  assert.deepEqual(conditional.map(({ selectors }) => String(selectors)), [".fui-ticker[data-rolling]", ".fui-ticker-digit", ".fui-ticker-column"]);
+  for (const rule of conditional) assert.deepEqual(rule.at, [where]);
+  // One transition with the house ease and the tokens: a finished roll leaves nothing running.
+  const transition = Object.fromEntries(conditional.at(-1)!.declarations).transition!;
+  assert.match(transition, /^translate var\(--fui-ticker-duration, var\(--fui-duration-slow\)\) var\(--fui-ease-out\) var\(--fui-ticker-delay, 0ms\)/);
 });
 
 test("no animation library reaches it: the package declares none and the module imports only React and its neighbours", () => {

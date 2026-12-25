@@ -25,10 +25,6 @@ const FORCED = [
   ".fui-source-card[data-active]",
   ".fui-source-card[data-active]::before",
   ".fui-source-number",
-  ".fui-voice-dot",
-  '.fui-voice-button[data-status="error"]',
-  '.fui-voice-button[data-status="recording"]',
-  '.fui-voice-button[data-status="recording"]::after',
 ];
 const forced = (selector: string) => declared(styles, selector, active);
 
@@ -136,7 +132,6 @@ test("what follows the reading direction is written from the inline start", () =
     [".fui-activity-body", { "margin-inline": "var(--fui-space-2) 0", "padding-inline-start": "var(--fui-space-3)", "border-inline-start": "1px solid var(--border)" }],
     ['.fui-chat-message:not([data-role="user"]) > .fui-message-actions', { "margin-inline-start": "calc(-1 * var(--fui-space-2))" }],
     ['.fui-attachment[data-variant="grid"] .fui-attachment-remove', { "inset-inline-end": "var(--fui-space-1-5)" }],
-    [".fui-voice-dot", { "inset-inline-end": "-0.25rem" }],
     [".fui-sources-preview-item + .fui-sources-preview-item", { "margin-inline-start": "-0.25rem" }],
   ];
   for (const [selector, wanted] of logical)
@@ -169,21 +164,17 @@ test("the older chat pieces have a form in forced colors", () => {
   // An edge where there was a fill.
   assert.deepEqual(forced(".fui-citation-chip"), { outline: "1px solid LinkText", "outline-offset": "-1px" });
   assert.deepEqual(forced('.fui-chat-message[data-role="user"] > .fui-chat-message-body'), { outline: "1px solid CanvasText", "outline-offset": "-1px" });
-  // Pressed, recording and active: a Highlight bar on a pseudo-element.
-  for (const selector of ['.fui-composer-pill[data-state="on"]::after', '.fui-voice-button[data-status="recording"]::after', ".fui-citation-chip[data-active]::after", ".fui-source-card[data-active]::before"]) {
+  // Pressed and active: a Highlight bar on a pseudo-element.
+  for (const selector of ['.fui-composer-pill[data-state="on"]::after', ".fui-citation-chip[data-active]::after", ".fui-source-card[data-active]::before"]) {
     const bar = forced(selector);
     assert.deepEqual([bar.content, bar.position, bar.background], ['""', "absolute", "Highlight"], selector);
   }
   assert.deepEqual(forced('.fui-composer-pill[data-state="on"]'), { position: "relative", "border-color": "Highlight" });
-  for (const dot of [".fui-voice-dot", ".fui-activity-dot", ".fui-activity-icon[data-live] .fui-activity-dot::after"]) assert.equal(forced(dot).background, "Highlight", dot);
-  for (const failed of ['.fui-voice-button[data-status="error"]', '.fui-attachment[data-status="error"]']) assert.equal(forced(failed)["border-style"], "dashed", failed);
+  for (const dot of [".fui-activity-dot", ".fui-activity-icon[data-live] .fui-activity-dot::after"]) assert.equal(forced(dot).background, "Highlight", dot);
+  assert.equal(forced('.fui-attachment[data-status="error"]')["border-style"], "dashed");
   assert.equal(forced(".fui-search-step[data-live] .fui-search-step-badge")["border-color"], "Highlight");
   // The composer's focus was a border colour and a shadow.
   assert.equal(forced(".fui-composer:has(.fui-composer-input:focus-visible)").outline, "2px solid Highlight");
-});
-
-test("the key that records has the edge of a pressed pill in forced colors, over the tint it wears elsewhere", () => {
-  assert.deepEqual(forced('.fui-voice-button[data-status="recording"]'), { position: "relative", "border-color": "Highlight" });
 });
 
 test("in forced colors a pressed or active piece is never a Highlight fill behind its label nor an outline, and every colour is a system colour", () => {
@@ -193,7 +184,7 @@ test("in forced colors a pressed or active piece is never a Highlight fill behin
     const own = declarations.map((declaration) => declaration.join(": ")).join("; ");
     assert.doesNotMatch(own, /var\(--|#[0-9a-fA-F]{3,8}\b|\brgba?\(|\boklch\(|color-mix\(/, String(selectors));
     for (const selector of selectors) {
-      if (!/data-state="on"|data-status="recording"|\[data-active\]/.test(selector) || /::(?:before|after)$/.test(selector)) continue;
+      if (!/data-state="on"|\[data-active\]/.test(selector) || /::(?:before|after)$/.test(selector)) continue;
       assert.doesNotMatch(own, /background: Highlight|HighlightText|outline/, selector);
     }
   }

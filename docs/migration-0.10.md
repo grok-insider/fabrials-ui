@@ -1,6 +1,6 @@
 # Migrating to 0.10 "Instrument"
 
-0.10 keeps every 0.9 export and prop. What changes is the look: Highstorm's rules stay (one interaction colour, light only as dither, nothing centred, indexes instead of card grids) and gain a voice. Screens read like calibrated instruments: deep Stormwall neutrals, square plates with registration marks, a second voice in Plex Mono for labels and readings, rulers under figures and data drawn in dither. The reasoning and the alternatives that were not chosen are in `docs/identity-proposals.md`.
+0.10 keeps every 0.9 export and prop. What changes is the look: Highstorm's rules stay (one interaction colour, light only as dither, nothing centred, indexes instead of card grids) and gain a voice. Screens read like calibrated instruments: deep Stormwall neutrals, square plates with registration marks, a second voice in Plex Mono for labels and readings, rulers under figures and data drawn in dither.
 
 ## What changes on its own
 

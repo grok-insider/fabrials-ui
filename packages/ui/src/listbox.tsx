@@ -1,6 +1,6 @@
 "use client";
-// Origin: Fabrials, 0.10. A selectable list (the WAI-ARIA listbox pattern with aria-activedescendant) and a plain
-// virtual list, both able to draw only the rows on screen, measured as they appear. Rows use Item's geometry and slots.
+// A selectable list (the WAI-ARIA listbox pattern with aria-activedescendant) and a plain virtual list, both able to draw only
+// the rows on screen, measured as they appear. Rows use Item's geometry and slots.
 
 import {
   useCallback,
@@ -17,6 +17,7 @@ import {
   type RefObject,
 } from "react";
 import { classes } from "./shared";
+import { partAt, useScrollWindow } from "./use-scroll-window";
 
 export type VirtualOptions = {
   /** A row's height before it is drawn, in px. Rows are measured once drawn and may differ. */
@@ -25,49 +26,18 @@ export type VirtualOptions = {
   overscan?: number;
 };
 
-function indexAt(offsets: number[], y: number) {
-  let low = 0;
-  let high = offsets.length - 2;
-  while (low < high) {
-    const middle = (low + high + 1) >> 1;
-    if (offsets[middle]! <= y) low = middle;
-    else high = middle - 1;
-  }
-  return Math.max(0, low);
-}
-
 /** Which rows to draw and where, for a scroller of rows that are measured as they appear. */
 function useRows(keys: string[], options: VirtualOptions | undefined, scroller: RefObject<HTMLElement | null>) {
   const enabled = options !== undefined;
   const estimate = options?.estimateSize ?? 44;
   const overscan = options?.overscan ?? 6;
-  const sizes = useRef(new Map<string, number>());
-  const [measured, setMeasured] = useState(0);
-  const [view, setView] = useState({ top: 0, height: 0 });
+  // The heights read so far. Each reading puts the same map in a new object, so that the offsets are added up again.
+  const [heights, setHeights] = useState(() => ({ byKey: new Map<string, number>() }));
   const offsets = useMemo(() => {
-    const out = new Array<number>(keys.length + 1);
-    let total = 0;
-    for (let index = 0; index < keys.length; index += 1) {
-      out[index] = total;
-      total += sizes.current.get(keys[index]!) ?? estimate;
-    }
-    out[keys.length] = total;
-    return measured >= 0 ? out : out;
-  }, [keys, estimate, measured]);
-
-  useEffect(() => {
-    const node = scroller.current;
-    if (!enabled || !node) return;
-    const update = () => setView({ top: node.scrollTop, height: node.clientHeight });
-    update();
-    node.addEventListener("scroll", update, { passive: true });
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    observer?.observe(node);
-    return () => {
-      node.removeEventListener("scroll", update);
-      observer?.disconnect();
-    };
-  }, [enabled, scroller]);
+    const out = [0];
+    for (const key of keys) out.push(out[out.length - 1]! + (heights.byKey.get(key) ?? estimate));
+    return out;
+  }, [keys, estimate, heights]);
 
   // Created on the first row's ref, which runs before any effect: rows drawn on the first render are measured too.
   const rowObserver = useRef<ResizeObserver | null>(null);
@@ -79,12 +49,12 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
         const key = (entry.target as HTMLElement).dataset.key;
         if (key === undefined) continue;
         const size = entry.borderBoxSize?.[0]?.blockSize ?? (entry.target as HTMLElement).offsetHeight;
-        if (size > 0 && Math.abs((sizes.current.get(key) ?? -1) - size) > 0.5) {
-          sizes.current.set(key, size);
+        if (size > 0 && Math.abs(heights.byKey.get(key)! - size) > 0.05) {
+          heights.byKey.set(key, size);
           changed = true;
         }
       }
-      if (changed) setMeasured((count) => count + 1);
+      if (changed) setHeights(({ byKey }) => ({ byKey }));
     });
     return rowObserver.current;
   };
@@ -96,25 +66,37 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
     [],
   );
 
-  const measure = useCallback((node: HTMLElement | null) => {
-    if (!node) return;
-    const watcher = observer();
-    watcher?.observe(node);
-    return () => watcher?.unobserve(node);
-    // The observer is created once and kept in a ref.
-  }, []);
+  const measure = useCallback(
+    (node: HTMLElement | null) => {
+      if (!node) return;
+      // Until it is read a row is as tall as the estimate, and if it really is, nothing is drawn again.
+      const key = node.dataset.key!;
+      if (!heights.byKey.has(key)) heights.byKey.set(key, estimate);
+      const watcher = observer();
+      watcher?.observe(node);
+      return () => watcher?.unobserve(node);
+      // The map is one for the life of the list, and the observer is created once and kept in a ref.
+    },
+    [estimate, heights.byKey],
+  );
 
   const count = keys.length;
-  const height = view.height || 640;
-  const start = enabled ? Math.max(0, indexAt(offsets, view.top) - overscan) : 0;
-  const end = enabled ? Math.min(count, indexAt(offsets, view.top + height) + 1 + overscan) : count;
+  const [start, end] = useScrollWindow(
+    scroller,
+    ({ top, height }) => {
+      if (!enabled) return [0, count] as const;
+      return [Math.max(0, partAt(offsets, top) - overscan), Math.min(count, partAt(offsets, top + (height || 640)) + 1 + overscan)] as const;
+    },
+    { left: 0, top: 0, width: 0, height: 0 },
+    enabled,
+  );
 
   // A row revealed before it was measured is revealed again once the sizes settle (estimates are only estimates).
   const revealed = useRef<{ index: number; at: number } | null>(null);
   const scrollTo = useCallback(
     (index: number) => {
       const node = scroller.current;
-      if (!node || index < 0 || index >= offsets.length - 1) return;
+      if (!node || index < 0 || index >= count) return;
       if (!enabled) {
         node.querySelector<HTMLElement>(`[data-index="${index}"]`)?.scrollIntoView({ block: "nearest" });
         return;
@@ -124,7 +106,7 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
       if (top < node.scrollTop) node.scrollTop = top;
       else if (bottom > node.scrollTop + node.clientHeight) node.scrollTop = bottom - node.clientHeight;
     },
-    [enabled, offsets, scroller],
+    [enabled, offsets, count, scroller],
   );
   useEffect(() => {
     if (revealed.current && Date.now() - revealed.current.at < 1000) scrollTo(revealed.current.index);
@@ -137,7 +119,13 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
     [scrollTo],
   );
 
-  return { enabled, start, end, total: offsets[count]!, offsets, measure, reveal, pageSize: Math.max(1, Math.floor(height / estimate) - 1) };
+  /** How many rows Page Up and Page Down move: as many as the list shows, less one that stays to keep the place. */
+  const page = () => {
+    const { clientHeight = 0, scrollHeight = 0 } = scroller.current ?? {};
+    return Math.max(1, Math.floor((count * clientHeight) / (scrollHeight || 1)) - 1);
+  };
+
+  return { enabled, start, end, total: offsets[count]!, offsets, measure, reveal, page };
 }
 
 type RowState = { selected: boolean; active: boolean; disabled: boolean; index: number };
@@ -208,7 +196,8 @@ export function ListBox<T>({
   const activeIndex = current !== null && indexOf.has(current) ? indexOf.get(current)! : -1;
   const anchor = useRef<number>(-1);
   const typed = useRef({ text: "", at: 0 });
-  const rows = useRows(keys, virtual, scroller);
+  // There is no scroller while there are no rows, so the window opens with the first one.
+  const rows = useRows(keys, keys.length > 0 ? virtual : undefined, scroller);
   const multiple = selectionMode === "multiple";
   const off = (index: number) => !!isDisabled && isDisabled(items[index]!);
 
@@ -255,8 +244,8 @@ export function ListBox<T>({
       ArrowUp: () => enabledFrom(Math.max(from - 1, 0), -1),
       Home: () => enabledFrom(0, 1),
       End: () => enabledFrom(keys.length - 1, -1),
-      PageDown: () => enabledFrom(Math.min(keys.length - 1, Math.max(from, 0) + rows.pageSize), -1),
-      PageUp: () => enabledFrom(Math.max(0, from - rows.pageSize), 1),
+      PageDown: () => enabledFrom(Math.min(keys.length - 1, Math.max(from, 0) + rows.page()), -1),
+      PageUp: () => enabledFrom(Math.max(0, from - rows.page()), 1),
     };
     if (moves[event.key]) {
       event.preventDefault();
@@ -345,7 +334,7 @@ export function ListBox<T>({
         data-key={key}
         data-index={index}
         data-active={state.active ? "" : undefined}
-        data-selected={state.selected ? "" : undefined}
+        data-selected={state.selected && multiple ? "" : undefined}
         data-current={state.selected && !multiple ? "" : undefined}
         data-disabled={state.disabled ? "" : undefined}
         className="fui-item fui-listbox-option"

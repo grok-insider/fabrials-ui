@@ -9,3 +9,4 @@ test-results
 apps/site/artifacts
 apps/site/coverage
 **/.env*
+tests

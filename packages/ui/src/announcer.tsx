@@ -1,5 +1,5 @@
 "use client";
-// Origin: Fabrials, 0.12 (the one polite region Radiant's step players each kept for themselves).
+// Origin: the polite region Radiant's step players each kept for themselves.
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 

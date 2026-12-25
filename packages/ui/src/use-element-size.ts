@@ -1,5 +1,5 @@
 "use client";
-// Origin: Fabrials, 0.12 (from Radiant's use-width and the measuring SeriesChart did inline).
+// Origin: Radiant's use-width.
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 

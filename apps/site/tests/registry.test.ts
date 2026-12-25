@@ -48,6 +48,6 @@ describe("published registry", () => {
     expect(init.cssVars.dark.background).toMatch(/^oklch\(/);
     expect(init.cssVars.light.radius).toBe("0.375rem");
     expect(Object.keys(styles.css)).toContain('@import "@fabrials/ui/tokens.css"');
-    expect(styles.dependencies[0]).toMatch(/^@fabrials\/ui@\^0\.\d+\.\d+$/);
+    expect(styles.dependencies[0]).toBe(`@fabrials/ui@^${JSON.parse(readFileSync("../../packages/ui/package.json", "utf8")).version}`);
   });
 });

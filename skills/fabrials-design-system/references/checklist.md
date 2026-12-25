@@ -94,7 +94,7 @@ bun run test:visual:container  # visual and accessibility suite; update snapshot
 bun run registry:build         # when registry sources, shims, the catalogue, the version or tokens changed (tests fail if stale)
 ```
 
-In a product, run its own checks from its `AGENTS.md`, and `bun run vendor <product> --check` (from the design-system repo) when the vendored copy should match the build.
+In a product, run its own checks from its `AGENTS.md`, and `bun run vendor <folder of the product> --check` (from the design-system repo) when the vendored copy should match the build.
 
 A new public component or variant also needs a story, a keyboard test and a visual reference, and a public contract change needs a version bump and a note in `docs/migration-<version>.md`.
 

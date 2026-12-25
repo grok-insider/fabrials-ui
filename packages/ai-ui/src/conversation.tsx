@@ -409,7 +409,7 @@ export function Conversation({ anchor = "end", stickKey, threshold = END_THRESHO
   const setRoot = useCallback(
     (node: HTMLDivElement | null) => {
       engine.setRoot(node);
-      assignRef(ref, node);
+      return assignRef(ref, node);
     },
     [engine, ref],
   );
@@ -464,7 +464,7 @@ export function ConversationContent({
   const setScroller = useCallback(
     (node: HTMLDivElement | null) => {
       scroller.current = node;
-      assignRef(ref, node);
+      return assignRef(ref, node);
     },
     [ref],
   );
@@ -621,10 +621,10 @@ export function ConversationCheckpoint({ label, id, ref, ...props }: Conversatio
   const setNode = useCallback(
     (node: HTMLDivElement | null) => {
       const release = register(node);
-      assignRef(ref, node);
+      const detach = assignRef(ref, node) ?? (() => assignRef(ref, null));
       return () => {
-        if (typeof release === "function") release();
-        assignRef(ref, null);
+        release?.();
+        detach();
       };
     },
     [register, ref],
@@ -878,7 +878,7 @@ export function ConversationFooter({ fade = true, className, ref, ...props }: Co
   const setNode = useCallback(
     (element: HTMLDivElement | null) => {
       node.current = element;
-      assignRef(ref, element);
+      return assignRef(ref, element);
     },
     [ref],
   );

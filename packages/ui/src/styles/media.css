@@ -1031,6 +1031,7 @@
     opacity: 0;
   }
   .fui-drop-overlay-icon {
+    flex: none;
     inline-size: 1.25rem;
     block-size: 1.25rem;
     color: var(--brand-ink);
@@ -1049,9 +1050,8 @@
   }
   /* A drag of the wrong kind is not a place to drop: the edge stops being a promise, and the words say why. */
   .fui-drop-overlay-panel[data-refused] {
-    border-style: solid;
-    border-color: var(--fui-danger-ink);
-    background: color-mix(in oklab, var(--destructive) 8%, var(--card));
+    border: 1px solid var(--border);
+    background: var(--card);
   }
   .fui-drop-overlay-panel[data-refused] .fui-drop-overlay-icon {
     color: var(--fui-danger-ink);

@@ -1,225 +1,15 @@
-/* The frame of a page: AppHeader, SiteHeader, WorkspaceShell, PageHeader, SectionHeader, CollectionToolbar, BulkActions,
+/* The frame of a page: SiteHeader, WorkspaceShell, PageHeader, SectionHeader, CollectionToolbar, BulkActions,
    AuthLayout, SettingsSection, ProductLockup, GridGuides and CornerMarks. */
 @layer components {
-  .fui-app-header {
-    container: app-header / inline-size;
-    position: relative;
-    z-index: var(--fui-z-sticky);
-    flex-shrink: 0;
-    border-bottom: 1px solid var(--border);
-    background: var(--background);
-  }
-  .fui-app-header[data-sticky] {
-    position: sticky;
-    top: 0;
-    padding-block-start: env(safe-area-inset-top, 0px);
-  }
-  .fui-app-header-inner {
-    display: flex;
-    flex-wrap: nowrap;
-    /* wraps only in the last mode below: very large text on a phone */
-    align-items: center;
-    column-gap: var(--fui-space-1);
-    min-height: var(--fui-header-height);
-    padding-left: max(var(--fui-page-padding), env(safe-area-inset-left));
-    padding-right: max(var(--fui-page-padding), env(safe-area-inset-right));
-  }
-  /* Never shrinks: the brand name is what gives way. */
-  .fui-app-header-actions {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--fui-space-1);
-    margin-inline-start: auto;
-  }
-  /* The link grows into the gutter so the mark itself starts on it (the panes below align their icons to the same x).
-     A long name gives way with an ellipsis, the mark never does. */
-  .fui-app-header-brand {
-    display: inline-flex;
-    align-items: center;
-    flex: 0 1 auto;
-    min-width: var(--fui-control-height-lg);
-    min-height: var(--fui-control-height-lg);
-    margin-inline: calc(var(--fui-space-2) * -1) var(--fui-space-2);
-    padding-inline: var(--fui-space-2);
-    border-radius: var(--fui-radius-md);
-    color: var(--foreground);
-    text-decoration: none;
-  }
-  .fui-app-header-brand .fui-lockup {
-    min-width: 0;
-  }
-  .fui-app-header-logo {
-    display: block;
-    width: auto;
-    height: 1.5rem;
-    max-width: 9rem;
-    object-fit: contain;
-  }
-  /* Primary navigation: plain links. The current one is full ink plus a 2 px Stormlight bar that sits on the header hairline. */
-  .fui-app-header-nav {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--fui-space-0-5);
-    margin-inline-start: var(--fui-space-4);
-  }
-  .fui-app-header-link {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--fui-space-2);
-    min-height: var(--fui-control-height-lg);
-    min-width: var(--fui-control-height-lg);
-    padding-inline: var(--fui-space-3);
-    border-radius: var(--fui-radius-md);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-sm);
-    font-weight: var(--fui-weight-medium);
-    text-decoration: none;
-    white-space: nowrap;
-    transition:
-      color var(--fui-duration) var(--fui-ease),
-      background-color var(--fui-duration) var(--fui-ease);
-  }
-  .fui-app-header-link svg {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-  }
-  .fui-app-header-link[aria-current="page"] {
-    color: var(--foreground);
-  }
-  .fui-app-header-link[aria-current="page"]::after {
-    content: "";
-    position: absolute;
-    inset-inline: var(--fui-space-2);
-    bottom: calc((var(--fui-control-height-lg) - var(--fui-header-height)) / 2 - 1px);
-    height: var(--fui-bar);
-    background: var(--brand-ink);
-  }
-  @media (hover: hover) {
-    .fui-app-header-link:hover {
-      background: var(--accent);
-      color: var(--foreground);
-    }
-  }
-  @media (forced-colors: active) {
-    .fui-app-header-link[aria-current="page"]::after {
-      background: Highlight;
-    }
-  }
-  /* Command slot: the header sizes it, the palette fills it. Its width is DEFINITE, not only a flex-basis: the slot is a size
-     container, and Firefox and WebKit size the actions cluster (auto width) from the item's content, ignoring the basis, so the
-     cluster came out too narrow and the header overflowed. Every mode below sets `width`, never a basis alone. */
-  .fui-app-header-command {
-    container: command / inline-size;
-    flex: none;
-    width: var(--fui-control-height-lg);
-    min-width: 0;
-  }
-  /* The box of a control that is not there yet: same size, so nothing shifts. */
-  .fui-app-header-placeholder {
-    display: block;
-    flex: none;
-    width: var(--fui-control-height-lg);
-    height: var(--fui-control-height-lg);
-  }
-  .fui-app-header-label {
-    min-width: 0;
-    max-width: 14rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .fui-app-header-caret {
-    color: var(--muted-foreground);
-  }
-  @container app-header (max-width: 47.99rem) {
-    /* Header modes */
-    .fui-app-header-inner {
-      column-gap: 0;
-    }
-    .fui-app-header-brand {
-      margin-inline-end: 0;
-    }
-    .fui-app-header-nav {
-      margin-inline-start: 0;
-    }
-    .fui-app-header-link {
-      padding-inline: 0;
-    }
-    .fui-app-header-link > span,
-    .fui-app-header-label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-    .fui-app-header-caret {
-      display: none;
-    }
-    .fui-app-header-link[aria-current="page"]::after {
-      inset-inline: var(--fui-space-1-5);
-    }
-  }
-  @container app-header (min-width: 72rem) {
-    .fui-app-header-command {
-      width: 14rem;
-    }
-  }
-  @container app-header (min-width: 90rem) {
-    .fui-app-header-command {
-      width: 18rem;
-    }
-  }
-  @container app-header (min-width: 120rem) {
-    .fui-app-header-command {
-      width: 22rem;
-    }
-  }
-  @container app-header (max-width: 30rem) {
-    /* Phones: a wide logo gives way before the controls do (the row is nowrap and every control keeps its 44 px). */
-    .fui-app-header-logo {
-      max-width: 4.5rem;
-    }
-  }
-  @container app-header (max-width: 24rem) {
-    /* A name can collapse only if a real mark remains visible. */
-    .fui-app-header-brand .fui-lockup-mark:not(:empty) + .fui-lockup-text {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-    .fui-app-header-logo {
-      max-width: 3.5rem;
-    }
-  }
-  @container app-header (max-width: 19rem) {
-    .fui-app-header-inner {
-      flex-wrap: wrap;
-      row-gap: var(--fui-space-1);
-      padding-block: var(--fui-space-1);
-    }
-    .fui-app-header-link[aria-current="page"]::after {
-      bottom: 0;
-    }
-  }
   .fui-site-header {
-    z-index: var(--fui-z-sticky);
-    border-bottom: 1px solid var(--border);
-    background: color-mix(in oklab, var(--background) 88%, transparent);
-    backdrop-filter: blur(12px);
+    background: var(--background);
   }
   .fui-site-header[data-sticky] {
     position: sticky;
     top: 0;
+    z-index: var(--fui-z-sticky);
     padding-block-start: env(safe-area-inset-top, 0px);
+    border-bottom: 1px solid var(--fui-separator);
   }
   /* The header spans the window and anchors left, like the page under it. */
   .fui-site-header-inner {
@@ -240,26 +30,6 @@
     align-items: center;
     gap: var(--fui-space-1);
     min-width: 0;
-  }
-  .fui-site-nav :is(a, button):not(.fui-button):not(.fui-nav-menu-trigger):not(
-      .fui-nav-menu-link
-    ) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.25rem;
-    padding: 0 var(--fui-space-2-5);
-    border-radius: var(--fui-radius-md);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-sm);
-    font-weight: var(--fui-weight-medium);
-    text-decoration: none;
-    transition:
-      color var(--fui-duration) var(--fui-ease),
-      background-color var(--fui-duration) var(--fui-ease);
-  }
-  .fui-site-nav [aria-current="page"] {
-    background: var(--fui-surface-hover);
-    color: var(--foreground);
   }
   .fui-site-actions {
     display: flex;
@@ -283,47 +53,12 @@
   .fui-site-actions .fui-button.fui-command-trigger {
     inline-size: auto;
   }
-  @media (hover: hover) and (pointer: fine) {
-    .fui-site-nav :is(a, button):hover {
-      color: var(--foreground);
-    }
-    .fui-site-nav :is(a, button):not(.fui-button):hover {
-      background: var(--accent);
-      color: var(--foreground);
-    }
-  }
   @media (max-width: 767px), (pointer: coarse) {
     .fui-site-nav {
       display: none;
     }
     .fui-site-mobile-menu {
       display: flex;
-    }
-  }
-  /* Site navigation: crisp active indicator and hover affordance so headers read as finished product chrome. */
-  .fui-site-nav :is(a, button):not(.fui-button):not(.fui-nav-menu-trigger):not(.fui-nav-menu-link) {
-    position: relative;
-  }
-  .fui-site-nav [aria-current="page"]::after {
-    content: "";
-    position: absolute;
-    inset-inline: var(--fui-space-2-5);
-    inset-block-end: 0;
-    block-size: var(--fui-bar);
-    border-radius: var(--fui-radius-full);
-    background: var(--brand-ink);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    /* Interactive buttons and borderless tonal plates: smooth tonal shift on hover instead of heavy perimeter boxes. */
-    .fui-site-nav :is(a, button):not(.fui-button):not(.fui-nav-menu-trigger):not(.fui-nav-menu-link):hover {
-      background: var(--fui-surface-hover);
-      color: var(--foreground);
-    }
-  }
-  @media (forced-colors: active) {
-    /* Forced-colors: borderless tonal containers recover a crisp 1px CanvasText boundary in Windows high contrast. */
-    .fui-site-nav [aria-current="page"]::after {
-      background: Highlight;
     }
   }
   .fui-workspace a:focus-visible {
@@ -355,9 +90,28 @@
     min-height: var(--fui-header-height);
     padding: var(--fui-space-2) var(--fui-page-padding);
     padding-block-start: max(var(--fui-space-2), env(safe-area-inset-top, 0px));
-    border-bottom: 1px solid var(--border);
-    background: color-mix(in oklab, var(--background) 88%, transparent);
-    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--fui-separator);
+    background: var(--background);
+  }
+  /* Only a header that stays can have something under it, and its line is there while it does: until then the page's tone covers it,
+     behind what stands on it (the line under a tab). A browser that cannot tell keeps the line. */
+  @supports (container-type: scroll-state) {
+    .fui-site-header[data-sticky],
+    .fui-workspace-header {
+      container-type: scroll-state;
+    }
+    @container not scroll-state(stuck: top) {
+      .fui-site-header::after,
+      .fui-workspace-header::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset-inline: 0;
+        inset-block-end: -1px;
+        block-size: 1px;
+        background: var(--background);
+      }
+    }
   }
   .fui-workspace-content {
     flex: 1;
@@ -365,16 +119,31 @@
     padding: var(--fui-page-padding);
     outline: none;
   }
+  /* --fui-header-lift is what a control has over the title's line, above and below. What is at the end of a header takes it back, so a
+     button and a word are both centred on that line and add nothing to it; the gap gives it back when they go under the words. */
   .fui-page-header,
   .fui-section-header {
+    --fui-header-lift: calc((var(--fui-header-control) - var(--fui-header-line)) / 2);
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--fui-space-4);
+    gap: calc(var(--fui-space-4) + var(--fui-header-lift)) var(--fui-space-4);
   }
   .fui-page-header {
+    --fui-header-line: var(--fui-leading-page);
+    --fui-header-control: var(--fui-control-height);
     margin-bottom: var(--fui-space-6);
+  }
+  .fui-page-header > .fui-actions,
+  .fui-section-header > .fui-actions {
+    min-block-size: var(--fui-header-control);
+    margin-block: calc(-1 * var(--fui-header-lift));
+  }
+  .fui-page-breadcrumb {
+    flex: 1 0 100%;
+    min-inline-size: 0;
+    margin-block-end: calc(var(--fui-space-1) - var(--fui-space-4) - var(--fui-header-lift));
   }
   .fui-page-heading {
     flex: 1 1 16rem;
@@ -392,14 +161,62 @@
     text-wrap: balance;
   }
   /* A heading a host focuses from code (tabIndex -1) shows where focus went. */
-  :is(.fui-page-title, .fui-section-title, .fui-settings-section-title):focus-visible {
+  .fui-page-title:focus-visible,
+  .fui-section-title:focus-visible,
+  .fui-settings-section-title:focus-visible {
     outline: 2px solid var(--fui-focus);
     outline-offset: 2px;
     border-radius: var(--fui-radius-sm);
   }
-  .fui-page-heading .fui-description,
-  .fui-section-header .fui-description {
+  .fui-page-heading .fui-description {
+    margin-top: var(--fui-space-2);
+  }
+  .fui-section-header {
+    --fui-header-line: var(--fui-leading-md);
+    --fui-header-control: var(--fui-control-height-sm);
+    margin-bottom: var(--fui-space-3);
+  }
+  .fui-section-header h2,
+  .fui-section-title {
+    margin: 0;
+    font-size: var(--fui-text-md);
+    font-weight: var(--fui-weight-semibold);
+    line-height: var(--fui-leading-md);
+    letter-spacing: -0.01em;
+  }
+  /* A tag beside the section title. Only rendered with `aside`; a flex-wrap row, so it drops under the title by the
+     header's own width (no container query, no containment: the header's intrinsic size is unchanged for everyone else). */
+  .fui-section-heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-1) var(--fui-space-2);
+    min-width: 0;
+  }
+  /* The heading block takes the free width, and leaves room on a phone for one small action beside it; a title on its own is as wide as
+     its text, so a focus ring hugs it. */
+  .fui-section-heading {
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+  .fui-section-heading > .fui-section-title {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+  .fui-section-heading > .fui-description {
     margin-top: var(--fui-space-1);
+    line-height: var(--fui-leading-sm);
+  }
+  .fui-section-heading-row > .fui-section-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .fui-section-aside {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    max-width: 100%;
+    min-width: 0;
   }
   .fui-eyebrow {
     margin: 0 0 var(--fui-space-1-5);
@@ -427,14 +244,14 @@
     margin-bottom: var(--fui-space-4);
     padding: var(--fui-space-2);
     padding-inline-start: var(--fui-space-4);
-    border: 0;
     border-radius: var(--fui-radius-md);
-    background: color-mix(in oklab, var(--brand) 9%, var(--card));
+    background: var(--fui-fill);
     font-weight: var(--fui-weight-medium);
   }
   /* keepMounted at a count of 0: the region leaves the layout but not the accessibility tree, so its status can announce the first
-     selection. The actions are [hidden]. */
-  .fui-bulk-actions[data-empty] {
+     selection. The actions are [hidden]. The root of the parts has no look, so there it is the status that goes. */
+  .fui-bulk-actions[data-empty],
+  .fui-bulk-actions-status[data-empty] {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -447,19 +264,6 @@
   }
   .fui-bulk-actions > .fui-actions[hidden] {
     display: none;
-  }
-  /* The parts (BulkActionsRoot, BulkActionsStatus, BulkActionsContent). The root has no look (the consumer lays it out);
-     the status is visually hidden at a count of 0 like the one-piece region, without leaving the accessibility tree. */
-  .fui-bulk-actions-status[data-empty] {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   /* The actions stay mounted while hidden, and the consumer lays them out with its own `display` (a grid, a flex row): a rule that
      sets display must not win over hidden, or a form that is closed would still be reachable with Tab. */
@@ -532,11 +336,9 @@
     display: grid;
     gap: var(--fui-space-5);
     width: min(25rem, 100%);
-    padding: var(--fui-space-8) var(--fui-space-6) var(--fui-space-6);
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-xl);
+    padding: var(--fui-space-6);
+    border-radius: var(--fui-radius-plate);
     background: var(--card);
-    box-shadow: var(--fui-shadow-md);
   }
   .fui-auth-header {
     display: grid;
@@ -590,7 +392,7 @@
       justify-content: space-between;
       gap: var(--fui-space-8);
       padding: var(--fui-space-12);
-      border-inline-end: 1px solid var(--border);
+      border-inline-end: 1px solid var(--fui-separator);
       background: var(--sidebar);
       /* The aside can hold a DitherScene that fades into it. */
       position: relative;
@@ -643,14 +445,6 @@
   }
   .fui-lockup[data-size="lg"] .fui-lockup-product {
     font-size: var(--fui-text-lg);
-  }
-  .fui-lockup[data-size="sm"] .fui-app-header-logo {
-    height: 1.125rem;
-    max-width: 6rem;
-  }
-  .fui-lockup[data-size="lg"] .fui-app-header-logo {
-    height: 2rem;
-    max-width: 12rem;
   }
   @media (hover: hover) and (pointer: fine) {
     .fui-lockup:is(a):hover .fui-lockup-product {
@@ -732,25 +526,32 @@
       background: CanvasText;
     }
   }
-  /* The section is the size container and an inner element is the grid, so the two columns follow the space the section
-     has (a sheet, a dialog, a page) instead of the viewport. inline-size: 100% because a container with inline containment
-     has no intrinsic width. */
+  /* The section is the size container and an inner element is the grid, so the two columns follow the space the section has (a sheet,
+     a dialog, a page) instead of the viewport. inline-size: 100% because a container with inline containment has no intrinsic width.
+     A stacked section has no name to ask for, so it keeps one column. */
   .fui-settings-section {
-    container: fui-settings-section / inline-size;
+    container-type: inline-size;
     inline-size: 100%;
     min-inline-size: 0;
-    padding-top: var(--fui-space-6);
-    border-top: 1px solid var(--fui-separator);
+    padding-block: var(--fui-space-6);
     color: var(--foreground);
     font-family: var(--fui-font-sans);
+  }
+  .fui-settings-section[data-layout="auto"] {
+    container-name: fui-settings-section;
+  }
+  .fui-settings-section:not(:first-child) {
+    border-block-start: 1px solid var(--fui-separator);
+  }
+  .fui-settings-section:first-child {
+    padding-block-start: 0;
+  }
+  .fui-settings-section:last-child {
+    padding-block-end: 0;
   }
   .fui-settings-section-layout {
     display: grid;
     gap: var(--fui-space-4);
-  }
-  .fui-settings-section:first-child {
-    padding-top: 0;
-    border-top: 0;
   }
   .fui-settings-section-intro {
     display: flex;
@@ -784,52 +585,43 @@
     min-width: 0;
   }
   @container fui-settings-section (min-width: 36rem) {
-    .fui-settings-section:not([data-layout="stacked"]) > .fui-settings-section-layout {
+    .fui-settings-section-layout {
       grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
       gap: var(--fui-space-8);
     }
-  }
-  .fui-section-header {
-    margin-bottom: var(--fui-space-3);
-  }
-  .fui-section-header h2,
-  .fui-section-title {
-    margin: 0;
-    font-size: var(--fui-text-md);
-    font-weight: var(--fui-weight-semibold);
-    line-height: var(--fui-leading-md);
-    letter-spacing: -0.01em;
-  }
-  /* A tag beside the section title. Only rendered with `aside`; a flex-wrap row, so it drops under the title by the
-     header's own width (no container query, no containment: the header's intrinsic size is unchanged for everyone else). */
-  .fui-section-heading-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--fui-space-1) var(--fui-space-2);
-    min-width: 0;
-  }
-  /* The heading block takes the free width; a title on its own is as wide as its text, so a focus ring hugs it (Open Email). */
-  .fui-section-heading {
-    flex: 1 1 16rem;
-    min-width: 0;
-  }
-  .fui-section-heading > .fui-section-title {
-    inline-size: fit-content;
-    max-inline-size: 100%;
-  }
-  .fui-section-heading > .fui-description {
-    line-height: var(--fui-leading-sm);
-  }
-  .fui-section-heading-row > .fui-section-title {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .fui-section-aside {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    max-width: 100%;
-    min-width: 0;
+    /* Beside the name a text shares its baseline, a control is centred on its line, and what is taller (a card, a picture) starts where
+       it starts. The strut is that line: aligning the name itself would let a tall text push it down. */
+    .fui-settings-section-layout::before {
+      content: "\200b";
+      grid-area: 1 / 1;
+      align-self: baseline;
+      font-size: var(--fui-text-md);
+      line-height: var(--fui-leading-md);
+    }
+    .fui-settings-section-intro {
+      grid-area: 1 / 1;
+    }
+    .fui-settings-section-body {
+      align-self: baseline;
+    }
+    /* Half of what the first control has over that line goes above it. Its own baseline would not do: with an icon first, it is the
+       icon's edge. */
+    .fui-settings-section-body:has(
+      > :is(.fui-button, .fui-input, .fui-toggle-group):first-child,
+      > :first-child > :is(.fui-button, .fui-input, .fui-toggle-group):first-child
+    ) {
+      --fui-settings-control: var(--fui-control-height);
+      align-self: start;
+      margin-block-start: calc((var(--fui-leading-md) - var(--fui-settings-control)) / 2);
+    }
+    .fui-settings-section-body:has(
+      > :is([data-size="sm"], .fui-button-size-sm):first-child,
+      > :first-child > :is([data-size="sm"], .fui-button-size-sm):first-child
+    ) {
+      --fui-settings-control: var(--fui-control-height-sm);
+    }
+    .fui-settings-section-body:has(> :is(.fui-button, .fui-input, .fui-toggle-group):only-child) {
+      margin-block-end: calc((var(--fui-leading-md) - var(--fui-settings-control)) / 2);
+    }
   }
 }

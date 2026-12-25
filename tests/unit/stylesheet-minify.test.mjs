@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compileTokens, minifyStyles } from "../../scripts/build.mjs";
+import { compileTokens, minifyStyles, withExtensions } from "../../scripts/build.mjs";
 
 // What ships is the sheet minified, and a product's screens must not notice: no target is set, so nothing is lowered,
 // prefixed or reordered. These are the constructs the library depends on, each written the way a browser needs it.
@@ -107,4 +107,13 @@ test("a colour written once ships as a pair of toggles, for a browser without li
   assert.match(code, /@media \(prefers-color-scheme: dark\) \{\s*\[data-theme="system"\] \{[^}]*-light: ;[^}]*-dark: initial;/);
   // Nothing else is lowered: the colours stay in oklch.
   assert.match(shipped, /oklch\(/);
+  // A host whose build runs Lightning CSS writes that tool's names beside its own `color-scheme`; ours must be others.
+  assert.doesNotMatch(code, /--lightningcss-/);
+});
+
+test("a declaration names the file beside it with its extension, for a project on node16 or nodenext", () => {
+  assert.equal(
+    withExtensions('import type { A } from "./labels";\nexport * from "./button-variants";\nimport * as React from "react";\nexport declare const B: typeof import("./card").Card;'),
+    'import type { A } from "./labels.js";\nexport * from "./button-variants.js";\nimport * as React from "react";\nexport declare const B: typeof import("./card.js").Card;',
+  );
 });

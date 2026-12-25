@@ -11,8 +11,9 @@ The Fabrials design system and ui.fabrials.com. Independent git repository; `mas
 
 ## Layout
 
-- `packages/ui`, `packages/ai-ui`: the packages. Change them here and build with `bun run build`. Products take them from npm or from a verified copy made by `bun run vendor <product> --write`; never edit a product's `vendor/` copy.
-- `apps/site`: ui.fabrials.com (Next.js, Tailwind 4, fumadocs) and the registry. Its own rules are in `apps/site/AGENTS.md`.
+- `packages/ui`, `packages/ai-ui`: the packages. Change them here and build with `bun run build`. Products take them from npm or from a verified copy made by `bun run vendor <folder of the product> --write`, which builds first; never edit a product's `vendor/` copy.
+- `crates/fabrials-theme`: the look for native Rust apps, which pin it by revision, on a branch that holds nothing else (Releasing, step 6). `node scripts/theme-rs.mjs` writes its `src/tokens.rs` from `packages/ui/src/tokens.css`; a unit test fails while it is stale.
+- `apps/site`: ui.fabrials.com (Next.js, Tailwind 4, MDX) and the registry. Its own rules are in `apps/site/AGENTS.md`.
 - `stories`, `tests/unit`, `tests/visual`: Storybook, unit tests, and the Playwright suite that photographs the `Tests/*` stories and drives components by keyboard.
 - `skills/fabrials-design-system`: the agent skill (`SKILL.md` and `references/`). Agents' skill folders link to it by that name, so keep the folder where it is.
 - `docs/`: one migration note per version (`migration-<version>.md`), `registry.md`, `requests.md` (what products have asked of the library), and the plan of the release in progress when there is one.
@@ -28,14 +29,14 @@ The Fabrials design system and ui.fabrials.com. Independent git repository; `mas
 
 ## Adding or changing a component
 
-A piece is done when all of this is true. Recent complete examples to copy from: `scroll-area`, `progress`, `filter-chip` (in `packages/ui/src`, `stories/components`, `tests/unit`, `tests/visual`).
+A piece is done when all of this is true. Complete examples to copy from: `combobox`, `conversation`, `number-ticker` (in `packages/ui/src`, `stories/components`, `tests/unit`, `tests/visual`).
 
 1. **Source.** One module in `packages/ui/src` (generic presentation) or `packages/ai-ui/src` (chat, agents, providers). Named exports, appended to the package index. `"use client"` only in a module that uses hooks, handlers or browser APIs; pure helpers live in a module without it, so a Server Component can call them. `render` for polymorphism, `...props` and `className` on the root. No new dependency without the owner.
 2. **Words.** Every visible or spoken string is a prop with an English default (`labels` for several, `*Label` for one); counts go through `Intl.PluralRules`; no fixed heading level.
 3. **Styles.** `fui-` classes in the `components` layer of a part in `packages/<package>/src/styles/`, listed in that folder's `order.json`. A part is a family of components and holds all of its rules: a change edits the rule where it is, and a new part is a new family. Tokens only, logical properties only, every animation inside `prefers-reduced-motion: no-preference` (the one thing kept under reduced motion is the fade of overlays, at the end of `dialog.css`), a forced-colors form for every state that is otherwise a fill or a shadow, 44 px targets on coarse pointers, hover styles under `(hover: hover)`.
 4. **Unit test** in `tests/unit`: markup, the rules the piece relies on, and its pure logic.
 5. **Stories.** A `Tests/*` bench with every state side by side, fixed data and an RTL frame; for a main component also a page in `stories/components` or `stories/agents` (Overview and Playground).
-6. **Spec** in `tests/visual`: six references of the bench (light and dark at 390, 768 and 1440 px, with axe) and the behaviour by keyboard and pointer, asserting state and geometry. Run it, and look at the pictures.
+6. **Spec** in `tests/visual`: six references of the bench (`references()`: light and dark at 390, 768 and 1440 px, with axe) and the behaviour by keyboard and pointer, asserting state and geometry. Run it, and look at the pictures.
 7. **Docs.** A catalogue entry with a demo, an example set for a main component (`apps/site/AGENTS.md`), a row in `skills/fabrials-design-system/references/components.md`, a line in `DESIGN.md` › Components, and a section in the version's migration note.
 
 ## UI work
@@ -49,26 +50,31 @@ A piece is done when all of this is true. Recent complete examples to copy from:
   - Sharp architectural radii 2/4/6/8 px (`--fui-radius-plate: 4px`, dialogs `8px`), states as tints, sentence case, no uppercase eyebrows, no `→` on buttons or links, no gradient or glow except the working light while something works.
   - Motion answers a person, data or work in progress. Reduced motion keeps only in-place overlay fades.
   - Both themes and every state: first-load skeletons, empty with a next action, error with a fix, stale said as stale, long content, 390 px.
-- Reference screens: `stories/instrument.stories.tsx` (landing, product overview), `stories/highstorm.stories.tsx` (sign-in), `stories/patterns.stories.tsx` (PublicSite, Settings, Console), `stories/generic-patterns.stories.tsx`, `apps/site/app/page.tsx`, and the docs frame in `apps/site/components/docs/`.
-- Verify with `bun run check` and `bun run test:visual:container`, then look at 2560 x 1315 in an isolated headless browser. Never emulate a viewport in the owner's desktop browser window.
+- Reference screens: `stories/instrument.stories.tsx` (landing, workspace, pieces), `stories/highstorm.stories.tsx` (sign-in), `stories/patterns.stories.tsx` (PublicSite, Settings, Console), `stories/generic-patterns.stories.tsx`, `apps/site/app/page.tsx`, and the docs frame in `apps/site/components/docs/`.
+- Verify with `bun run check` and the spec your change touches, then look at 2560 x 1315 in an isolated headless browser. Never emulate a viewport in the owner's desktop browser window.
 
 ## Checks
 
 ```sh
 bun install --frozen-lockfile
 bun run check                  # packages and site: types, lint, tests, builds (about a minute)
-bun run test:visual:container  # Playwright and axe in the pinned container (about 30 minutes; pass a spec path for one)
-bun run test:loading:container # skeleton suite: every docs preview in Loading, three engines (about an hour)
+bun run test:visual:container tests/visual/overlays.spec.ts   # one spec, in Playwright's pinned container, over stories built first
+bun run test:loading:container -g "skeleton table"            # one docs preview, turned into its skeleton
 docker build -f Dockerfile.site .
 nix run nixpkgs#gitleaks -- git --config .gitleaks.toml .   # before making history public
 ```
 
 Bun 1.4.5 manages dependencies with the frozen `bun.lock` and takes no version younger than three days (`bunfig.toml`); Node 26 builds and serves Next.js. The site deploys through Coolify from `Dockerfile.site` with the repository root as the build context; secrets live only in Coolify.
 
-- `STORYBOOK_PORT` picks the Storybook the visual suite starts or reuses (default 6041). Two worktrees need two ports; the suite trusts whatever answers on its port.
-- Storybook reads `@fabrials/ui/fonts.css` from `packages/ui/dist`. In a fresh worktree run `bun run build` (or `bun run check`) before the visual suite, or every test fails with "Failed to load the Storybook preview file".
+- While you work, run the test file and the spec your change touches. The whole visual suite and the whole skeleton suite (the same commands without an argument, about a quarter of an hour each) run once, when the work is finished: a computer has other things to do.
+- `STORYBOOK_PORT` picks the Storybook the visual suite reuses, or builds and serves (default 6041). Two worktrees need two ports; the suite trusts whatever answers on its port. `STORYBOOK_SKIP_BUILD=1` serves the last build again.
+- The six references of a bench are one test and one page: `references()` in `tests/visual/references.ts`. `FRESH_PAGES=1` opens a page for each picture and must give the same ones; do it before a release.
+- The skeleton suite looks at every preview in Chromium and at a sample in Firefox and WebKit (`tests/loading/slugs.ts`); `LOADING_ENGINES=all` asks the three for everything, as the weekly run does.
+- Neither suite records what it does unless you pass `--trace on`: recording costs half as much again.
+- Storybook reads `@fabrials/ui/fonts.css` from `packages/ui/dist`. In a fresh worktree run `bun run build` (or `bun run check`) before the visual suite, or Storybook does not build.
 - The visual suite and the skeleton suite both write `test-results`: never run them at the same time in one checkout.
-- A reference changes only on purpose: regenerate with `--update-snapshots` for the spec you changed, look at the new picture, and say in the commit why it changed.
+- A reference changes only on purpose: regenerate with `--update-snapshots=all` for the spec you changed, look at the new picture, and say in the commit why it changed. Without `=all` Playwright keeps every old picture that the comparison forgives.
+- Held back on purpose: Storybook 10 (11 prints the imports of the story helpers under every story, storybookjs/storybook#38060), and with it the override of `glob`, whose older version has three advisories; `typescript` is 6.0, because typescript-eslint and eslint-config-next do not take 7 yet (the build uses 7, as `@typescript/native`); `axe-core` is one version for the Storybook addon and the suite.
 - The workflows name every action by its commit, with the version in a comment: raise both together. `nix shell nixpkgs#actionlint nixpkgs#shellcheck -c actionlint` checks them.
 - CI type-checks before it builds. A stale `dist` hides a missing path in `tsconfig.json`, so before a release run `bun install --frozen-lockfile && bun run check` in a clean worktree.
 - Stop a server by its PID. `pkill -f` with a pattern that appears in your own command kills your shell.
@@ -78,17 +84,10 @@ Bun 1.4.5 manages dependencies with the frozen `bun.lock` and takes no version y
 Only with the owner's go-ahead, and in this order:
 
 1. The version in `package.json`, `packages/ui/package.json` and `packages/ai-ui/package.json` (ai-ui pins `@fabrials/ui` to exactly the same version), `docs/migration-<version>.md`, `DESIGN.md`, the skill and `README.md` up to date, `bun run registry:build`.
-2. `bun run check`, the visual suite, the skeleton suite and gitleaks, on the commit to be tagged.
-3. Fast-forward `master` and push it; the checks run on GitHub.
-4. Push a signed tag `v<version>`. `publish.yml` publishes both packages to npm by trusted publishing (no token anywhere): one job checks, builds and packs them, and a second one, the only one that may ask for npm's trust, publishes the two tarballs. The tag must match the version of both packages.
-5. The site deploys from `master` through Coolify. Its registry entries install `@fabrials/ui@^<version>`, so the packages must be on npm before the site that names them is live: if the tag and the push go out together, check npm before telling anyone to install.
+2. `bun run check`, the visual suite (once more with `FRESH_PAGES=1`), the skeleton suite and gitleaks, on the commit to be tagged.
+3. Push the commit on a branch and open a pull request to `master`: `checks.yml` and `loading.yml` run on it. When both are green, fast-forward `master` and push it together with the signed tag: `git push --atomic origin master v<version>`. The last two versions reached npm before their checks had ended, and the checks were red.
+4. The tag starts `publish.yml`, which publishes both packages to npm by trusted publishing (no token anywhere): one job checks, builds and packs them, and a second one, the only one that may ask for npm's trust, publishes the two tarballs. The tag must match the version of both packages. A run that stopped half way can be run again. When `publish.yml` has changed since the last release, try it first with `v<version>-rc.1` on a commit that does not go to `master`, with that version and the registry prepared as for a release: it goes to npm's tag `next` and moves nobody. (The two jobs are new in 0.14 and have not run yet.)
+5. The site deploys from `master` through Coolify. Its registry entries install `@fabrials/ui@^<version>`, so check npm before telling anyone to install.
+6. If the crate changed, push it as a branch of its own, so that an app that pins it does not download the pictures of the whole repository: `git push origin "$(git subtree split -q -P crates/fabrials-theme)":refs/heads/native-theme`. Apps pin a revision of that branch; older pins go on working.
 
 Upgrading a product is that product's decision and its own change.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-<!-- END:nextjs-agent-rules -->

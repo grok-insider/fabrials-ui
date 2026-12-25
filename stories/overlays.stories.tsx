@@ -198,7 +198,7 @@ function SettingsDialogPage() {
           </DialogHeader>
           <DialogBody scroll={false} padding="none">
             <Tabs defaultValue="Identity" orientation={narrow ? "horizontal" : "vertical"} style={{ minHeight: 0, height: "100%" }}>
-              <TabsList aria-label="Settings sections" scrollable={narrow}>
+              <TabsList aria-label="Settings sections" scrollable={narrow} style={{ padding: narrow ? "0 var(--fui-space-5)" : "var(--fui-space-4) var(--fui-space-2)" }}>
                 {sections.map((label) => (
                   <TabsTrigger key={label} value={label}>
                     {label}

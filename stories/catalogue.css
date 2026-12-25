@@ -235,58 +235,21 @@ body {
 .catalogue-avatars {
   gap: 0.25rem;
 }
-.catalogue-user {
-  display: grid;
-  min-width: 0;
-  line-height: 1.2;
-}
-.catalogue-user strong {
-  overflow: hidden;
-  font-weight: 500;
-  text-overflow: ellipsis;
-}
-.catalogue-user span {
-  color: var(--muted-foreground);
-  font-size: var(--fui-text-xs);
-}
-.catalogue-console-header {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: var(--fui-header-height);
-  padding: 0.5rem var(--fui-page-padding);
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in oklab, var(--background) 88%, transparent);
-  backdrop-filter: blur(12px);
+.catalogue-launcher {
+  container: command / inline-size;
+  inline-size: 14rem;
+  margin-inline-start: auto;
 }
 .catalogue-console-body {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: var(--fui-content);
   padding: var(--fui-page-padding);
 }
-.catalogue-search-button {
-  min-width: 12rem;
-  justify-content: flex-start;
-  color: var(--muted-foreground);
-}
 @media (max-width: 767px) {
-  .catalogue-console-header {
-    flex-wrap: wrap;
+  .catalogue-launcher {
+    inline-size: var(--fui-control-height-lg);
   }
   .catalogue-topbar-spacer {
     display: none;
   }
-  .catalogue-search-button {
-    min-width: 0;
-    flex: 1 1 8rem;
-  }
-}
-.catalogue-search-button .fui-kbd {
-  margin-inline-start: auto;
 }
 .catalogue-site {
   min-height: 100dvh;
@@ -304,7 +267,6 @@ body {
   text-decoration: none;
 }
 .catalogue-site-main {
-  max-width: var(--fui-content);
   padding: 0 var(--fui-page-padding) 4rem;
 }
 .catalogue-hero {
@@ -339,7 +301,6 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  max-width: var(--fui-content);
   padding: 1.5rem var(--fui-page-padding);
   border-top: 1px solid var(--border);
 }
@@ -354,12 +315,6 @@ body {
   font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.1;
   letter-spacing: -0.02em;
-}
-.catalogue-setting {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
 }
 .catalogue-sidebar-demo {
   max-width: 18rem;

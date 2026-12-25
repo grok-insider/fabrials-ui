@@ -3,6 +3,7 @@ packages/*/dist/
 packages/*/dist.next/
 packages/*/dist.old/
 storybook-static/
+.storybook/storybook.lock
 test-results/
 playwright-report/
 *.tsbuildinfo
@@ -11,7 +12,6 @@ packages/*/LICENSE
 packages/*/THIRD_PARTY.md
 packages/*/LOBE-ICONS-LICENSE
 packages/ui/DESIGN.md
-packages/ui/verify.mjs
-packages/ui/integrity.mjs
 
 crates/*/target/
+crates/*/Cargo.lock

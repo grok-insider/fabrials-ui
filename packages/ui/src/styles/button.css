@@ -226,18 +226,6 @@
   .fui-button-spinner + svg {
     display: none;
   }
-  .fui-button.fui-app-header-action {
-    flex: 0 1 auto;
-    gap: var(--fui-space-2);
-    min-width: var(--fui-control-height-lg);
-    padding-inline: var(--fui-space-2);
-  }
-  @container app-header (max-width: 47.99rem) {
-    .fui-button.fui-app-header-action:has(> .fui-app-header-label) {
-      padding-inline: 0;
-      aspect-ratio: 1;
-    }
-  }
   /* The launcher looks like the field it opens, and its edge answers a pointer as a field's does. Two classes, because the
      button sets its colours on [data-variant]. */
   .fui-button.fui-command-trigger {
@@ -267,7 +255,7 @@
   .fui-button.fui-command-trigger[data-fit] {
     inline-size: auto;
   }
-  /* Icon only: forced with compact, or by the command slot of AppHeader (a container named "command") when it is under 12rem. */
+  /* Icon only: forced with compact, or by a container named "command" when it is under 12rem. */
   .fui-button.fui-command-trigger[data-compact] {
     justify-content: center;
     padding-inline: 0;
@@ -349,8 +337,7 @@
   }
   .fui-button-group-separator.fui-separator {
     align-self: stretch;
-    margin: 0;
-    background: color-mix(in oklab, var(--primary-foreground) 24%, transparent);
+    border-color: color-mix(in oklab, var(--primary-foreground) 24%, transparent);
   }
   @media (hover: hover) and (pointer: fine) {
     .fui-button:not(:disabled):not([data-disabled]):hover {

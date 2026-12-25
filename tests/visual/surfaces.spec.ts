@@ -64,10 +64,11 @@ test("every scroll region follows the same rule: the table, the code block and t
   const blocks = page.locator(".fui-code-block-body");
   await expect(blocks.nth(1)).toHaveAttribute("tabindex", "0");
   await expect(blocks.nth(0)).not.toHaveAttribute("tabindex");
-  // The region keeps its role and its name either way.
+  // The code block keeps its role and its name either way; a table has its own name, and its plate is a region only to scroll it.
   await expect(page.getByRole("region", { name: "fits.ts code" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Parcels that overflow table" })).toHaveAttribute("tabindex", "0");
-  await expect(page.getByRole("region", { name: "Parcels that fit table" })).not.toHaveAttribute("tabindex");
+  await expect(page.getByRole("region", { name: "Parcels that fit table" })).toHaveCount(0);
+  await expect(page.getByRole("table", { name: "Parcels that fit" })).toBeVisible();
   await expect(page.locator("pre.fui-snippet-code")).not.toHaveAttribute("tabindex");
 });
 

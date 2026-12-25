@@ -4,14 +4,14 @@ import { Showcase } from "../showcase";
 import { badgeExamples } from "../../apps/site/components/examples/status";
 
 const description =
-  "A short status or fact as a soft tag: tinted by its tone, inked in it, with a round dot for a state that changes (rippling while it is live), an icon, or a count.";
+  "A short fact as a tag: tinted by its tone and inked in it, with an icon, a count, or the mark of a state in an outline, a link or a button.";
 
 const meta = {
   title: "Components/Badge",
   component: Badge,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { children: "Connected", tone: "success", variant: "soft", size: "default", dot: true, pulse: false },
+  args: { children: "Verified", tone: "success", variant: "soft", size: "default", dot: false, pulse: false },
   argTypes: {
     tone: { control: "select", options: ["neutral", "info", "success", "warning", "danger"] },
     variant: { control: "inline-radio", options: ["soft", "outline", "solid"] },

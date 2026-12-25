@@ -1,6 +1,6 @@
 import { build } from "vite";
 import { Features, transform } from "lightningcss";
-import { cp, mkdir, readdir, copyFile, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { cp, readdir, copyFile, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -48,11 +48,18 @@ export function minifyStyles(css, filename) {
  * The token sheet as products get it. The source writes a colour once, `light-dark(light, dark)`. Here that one function
  * becomes a pair of toggle properties beside every `color-scheme`, so a browser without it still paints both themes and a
  * script that reads a token gets a colour. Nothing else is lowered, and the sheet stays readable.
+ *
+ * The pair takes our own name: a host whose build runs Lightning CSS writes that tool's names beside its own `color-scheme`, and
+ * would switch our colours with them.
  */
 export function compileTokens(css, filename) {
   const { code } = transform({ filename, code: Buffer.from(css), include: Features.LightDark });
-  return `/* Written by the build from src/tokens.css, where each colour is one light-dark(light, dark). */\n${code}`;
+  const sheet = code.toString().replaceAll("--lightningcss-", "--fui-scheme-");
+  return `/* Written by the build from src/tokens.css, where each colour is one light-dark(light, dark). */\n${sheet}`;
 }
+
+/** A declaration file with the extension on each import of a neighbour, as TypeScript asks for under `node16` and `nodenext`. */
+export const withExtensions = (declaration) => declaration.replace(/(from |import\()"(\.\/[\w-]+)"/g, '$1"$2.js"');
 
 /** Bundles one package's modules into `outDir` (relative to the package), one file per source module. */
 export async function bundle(name, outDir) {
@@ -133,6 +140,11 @@ async function distribute(name) {
     ],
     { stdio: "inherit", cwd: root },
   );
+  for (const file of await readdir(resolve(directory, staging)))
+    if (file.endsWith(".d.ts")) {
+      const target = resolve(directory, staging, file);
+      await writeFile(target, withExtensions(await readFile(target, "utf8")));
+    }
   for (const file of await readdir(resolve(directory, "src"))) {
     if (!file.endsWith(".css") || file === "styles.css") continue;
     const target = resolve(directory, staging, file);
@@ -147,17 +159,7 @@ async function distribute(name) {
     resolve(directory, staging, "styles.css"),
     minifyStyles(styles, `${name}/styles.css`),
   );
-  if (name === "ui") {
-    await mkdir(resolve(directory, staging, "fonts"), { recursive: true });
-    await cp(resolve(directory, "fonts"), resolve(directory, staging, "fonts"), {
-      recursive: true,
-    });
-  } else {
-    await copyFile(
-      resolve(directory, "src/contracts.ts"),
-      resolve(directory, staging, "contracts.source.ts"),
-    );
-  }
+  if (name === "ui") await cp(resolve(directory, "fonts"), resolve(directory, staging, "fonts"), { recursive: true });
   await rm(resolve(directory, "dist.old"), { recursive: true, force: true });
   await rename(resolve(directory, "dist"), resolve(directory, "dist.old")).catch(() => {});
   await rename(resolve(directory, staging), resolve(directory, "dist"));

@@ -64,7 +64,7 @@ The full list with checks: [references/style-rules.md](references/style-rules.md
 ## Where code belongs
 
 - Generic presentation: `@fabrials/ui`. Provider, quota, migration and chat presentation: `@fabrials/ai-ui`. Network clients, routing, authentication, theme storage, native window chrome and product policy: the host.
-- A Fabrials product consumes a verified copy made by `bun run vendor <product> --write` in the design-system repo. Never edit a `vendor/` copy; change the package, build it, re-vendor.
+- A Fabrials product consumes a verified copy made by `bun run vendor <folder of the product> --write` in the design-system repo. Never edit a `vendor/` copy; change the package and write the copy again.
 - A missing generic piece is added to the package with a story, a keyboard test and a visual reference, using shadcn's part names where shadcn has them. A product-only exception is recorded in that product's `DESIGN.md`.
 - A product's own component that is better than ours is a request, not a fork: write it down in `docs/requests.md`, then bring its behaviour into the package in the house look. The product deletes its copy when it takes the release.
 - Nothing is installed from another component library through the registry. When a product needs a component another library offers, adopt it into the package in the Fabrials style (story, keyboard test, visual reference); adapted code keeps its license notice beside it and in `THIRD_PARTY.md`.

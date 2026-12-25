@@ -111,9 +111,11 @@ export function styleRules(css: string): StyleRule[] {
   return found;
 }
 
-/** Whether a rule stands directly inside these queries, outermost first, and in no other. A query is written in full; its at-keyword may be left out. */
-export const standsIn = (rule: StyleRule, queries: string[]) =>
-  rule.at.length === queries.length && rule.at.every((at, depth) => at === queries[depth] || at.replace(/^@(?:media|container|supports) /, "") === queries[depth]);
+/** Whether an at-rule is this query. The query is written in full; its at-keyword may be left out. */
+const isQuery = (at: string, query: string) => at === query || at.replace(/^@(?:media|container|supports) /, "") === query;
+
+/** Whether a rule stands directly inside these queries, outermost first, and in no other. */
+export const standsIn = (rule: StyleRule, queries: string[]) => rule.at.length === queries.length && rule.at.every((at, depth) => isQuery(at, queries[depth]!));
 
 const sheetHas = (css: string, queries: string[]) => styleRules(css).some((rule) => standsIn(rule, queries));
 
@@ -121,9 +123,9 @@ const sheetHas = (css: string, queries: string[]) => styleRules(css).some((rule)
  * What a sheet gives a selector, written the way the sheet writes it: `declared(ui, ".fui-button")` is what the rules outside every
  * query set, `declared(ui, ".fui-button", "(forced-colors: active)")` what the rules inside that query set, and two queries are a rule
  * inside both. A narrower query is another query. Later rules win, as in the cascade, so a test says what a component gets and not
- * where the line stands: a value that a rule outside the query sets again, later or with `!important`, comes back as that rule has it.
- * Properties go by their names, so a shorthand says nothing about its longhands. An empty answer means that nothing is declared
- * there. A selector or a query that the sheet does not have is an error.
+ * where the line stands: a value that a rule outside the query, or inside one of two, sets again, later or with `!important`, comes
+ * back as that rule has it. Properties go by their names, so a shorthand says nothing about its longhands. An empty answer means that
+ * nothing is declared there. A selector or a query that the sheet does not have is an error.
  */
 export function declared(css: string, selector: string, ...context: string[]): Record<string, string> {
   const wanted = oneLine(selector);
@@ -135,7 +137,7 @@ export function declared(css: string, selector: string, ...context: string[]): R
   const set = new Set<string>();
   for (const rule of rules) {
     const inside = standsIn(rule, queries);
-    if (!inside && rule.at.length) continue;
+    if (!rule.at.every((at) => queries.some((query) => isQuery(at, query)))) continue;
     for (const [property, value] of rule.declarations) {
       if (inside) set.add(property);
       if (!result[property]?.endsWith("!important") || value.endsWith("!important")) result[property] = value;

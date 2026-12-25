@@ -224,15 +224,16 @@ function account(extra = "") {
   );
 }
 
-test("the account row is one named button with the picture, the name and the second line", () => {
+test("the account row is a sidebar row: one named button with the picture, the name and the second line", () => {
   const html = account();
-  assert.match(html, /data-slot="sidebar-account-trigger"/);
+  assert.match(html, /<button[^>]*class="fui-sidebar-menu-button fui-sidebar-account-trigger"/);
+  assert.equal(attribute(html, "data-size"), "lg");
   assert.equal(attribute(html, "aria-label"), "Account menu for Ada Lovelace");
   assert.equal(attribute(html, "type"), "button");
   assert.match(html, /data-slot="avatar"/);
   assert.match(html, /Ada Lovelace/);
   assert.match(html, /ada@harbour\.test/);
-  assert.match(html, /fui-sidebar-account-chevron/);
+  assert.match(html, /lucide-chevrons-up-down/);
   // The name takes its own direction and the row is not the current page.
   assert.match(html, /class="fui-sidebar-account-name" dir="auto" title=/);
   assert.doesNotMatch(html, /data-active/);
@@ -252,7 +253,7 @@ test("the account row without a name says it is an account, and takes the curren
       <SidebarAccount active email="beacon@harbour.test" name="Beacon Operations" />
     </SidebarProvider>,
   );
-  assert.match(active, /data-active="true"/);
+  assert.equal(attribute(active, "aria-current"), "page");
   // With no second line to add, the email is not repeated under the name.
   assert.equal((active.match(/>beacon@harbour\.test</g) ?? []).length, 1);
   // The row cuts a long address: its title has it whole.
@@ -385,31 +386,23 @@ test("a dither canvas is an empty, hidden canvas until it paints", () => {
 // ------------------------------------------------------------------------------------------------------- the styles
 
 test("the stylesheet carries the shell pieces, each once", () => {
-  for (const piece of [".fui-dither-canvas[data-failed]", ".fui-sidebar-account-trigger", ".fui-sidebar-inset-header", ".fui-editable-text", ".fui-keyboard"])
+  for (const piece of [".fui-dither-canvas[data-failed]", ".fui-sidebar-account-menu", ".fui-sidebar-inset-header", ".fui-editable-text", ".fui-keyboard"])
     assert.equal(styleRules(styles).filter((rule) => rule.at.length === 0 && rule.selectors.includes(piece)).length, 1, piece);
   assert.ok(styles.trimEnd().endsWith("}"), "the sheet is closed");
 });
 
-test("the account row is 44 px, 48 px on a phone, and the folded sidebar keeps only the picture", () => {
-  const row = ".fui-sidebar-account-trigger";
-  const folded = '.fui-sidebar[data-collapsible="icon"]';
-  assert.equal(declared(styles, row)["min-block-size"], "var(--fui-control-height-lg)");
-  assert.equal(declared(styles, row, "(max-width: 767px)")["min-block-size"], "3rem");
-  assert.equal(declared(styles, `${folded} :is(.fui-sidebar-account-text, .fui-sidebar-account-chevron)`).display, "none");
-  assert.equal(declared(styles, `${folded} ${row}`)["inline-size"], "2.5rem");
-  assert.equal(declared(styles, `${row}:focus-visible`)["outline-offset"], "-2px");
-  assert.equal(declared(styles, `${row}[data-active]`).background, "var(--fui-sidebar-active)");
-  assert.equal(declared(styles, `${row}[data-popup-open]`).background, "color-mix(in oklab, var(--sidebar-foreground) 8%, transparent)");
-  assert.equal(declared(styles, ".fui-sidebar-account-email")["text-overflow"], "ellipsis");
-  // A plate is a fill and a shadow: in system colours it is an edge.
-  assert.equal(declared(styles, `${row}[data-active]`, "(forced-colors: active)").outline, "2px solid Highlight");
+test("the account row has no rules of its own: its height, its plate and its rail are the large row's, and long words are cut", () => {
+  assert.ok(!styleRules(styles).some((rule) => rule.selectors.some((selector) => selector.includes(".fui-sidebar-account-trigger"))));
+  assert.equal(declared(styles, '.fui-sidebar-menu-button[data-size="lg"]').height, "3rem");
+  assert.equal(declared(styles, '.fui-sidebar[data-collapsible="icon"] .fui-sidebar-menu-button[data-size="lg"]').width, "2.5rem");
+  for (const words of [".fui-sidebar-account-name", ".fui-sidebar-account-email"]) assert.equal(declared(styles, words)["text-overflow"], "ellipsis", words);
 });
 
 test("the inset's header is 56 px with the safe area above it, and hides below the phone width unless asked", () => {
   const header = declared(styles, ".fui-sidebar-inset-header");
   assert.equal(header["min-block-size"], "calc(3.5rem + env(safe-area-inset-top, 0px))");
   assert.equal(header["padding-block-start"], "env(safe-area-inset-top, 0px)");
-  assert.equal(header["border-block-end"], "1px solid var(--border)");
+  assert.equal(header["border-block-end"], "1px solid var(--fui-separator)");
   // The bar does not blur.
   assert.doesNotMatch(JSON.stringify(header), /backdrop-filter/);
   const title = declared(styles, ".fui-sidebar-inset-title");

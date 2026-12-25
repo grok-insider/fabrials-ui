@@ -1,44 +1,53 @@
+import { useMemo } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, RecorderPanelView } from "@fabrials/ui";
+import { Button, RecorderPanel, type Recorder, type RecorderPanelProps } from "@fabrials/ui";
 import { Showcase } from "../showcase";
 import { recorderPanelExamples as examples } from "../../apps/site/components/examples/sound";
-import { toneDataUri } from "../sound-fixtures";
+import { stillRecorder, toneDataUri } from "../sound-fixtures";
 
 const description =
-  "The surface of a spoken answer: record, stop, listen back, then use the take or record again. Nothing leaves the device until the host takes the Blob, every way the microphone can fail has its own sentence, and another way to answer stays in reach.";
+  "The surface of a spoken answer, in one row that keeps its height: record, stop, listen back, then use the take or record again. Nothing leaves the device until the host takes the Blob, every way the microphone can fail says what happened and what to do, and another way to answer stays in reach.";
 
 const TAKE = toneDataUri(330, 1);
 
+/** The panel's own props, and what the made-up recorder says. */
+type Args = RecorderPanelProps & Pick<Recorder, "status" | "elapsedMs" | "maxDurationMs" | "durationMs" | "tooShort" | "autoStopped">;
+
 const meta = {
   title: "Components/Recorder panel",
-  component: RecorderPanelView,
+  component: RecorderPanel,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { status: "recording", elapsedMs: 7_400, maxDurationMs: 40_000, level: 0.6, durationMs: 7_400, tooShort: false, autoStopped: false, pending: false, slow: false, disabled: false, locale: "en" },
+  args: { status: "recording", elapsedMs: 7_000, maxDurationMs: 40_000, durationMs: 7_400, tooShort: false, autoStopped: false, pending: false, slowAfterMs: 8_000, disabled: false, submitLabel: "Use recording", locale: "en" },
   argTypes: {
     status: { control: "select", options: ["idle", "requesting", "recording", "recorded", "denied", "no-microphone", "unsupported", "busy", "error"] },
-    level: { control: { type: "range", min: 0, max: 1, step: 0.05 } },
     elapsedMs: { control: { type: "number", min: 0, step: 1000 } },
     locale: { control: "inline-radio", options: ["en", "ar-EG", "fa", "hi-u-nu-deva"] },
     fallback: { control: false },
     action: { control: false },
     hint: { control: false },
+    recorder: { control: false },
   },
-} satisfies Meta<typeof RecorderPanelView>;
+} satisfies Meta<Args>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Args>;
 
 export const Overview: Story = {
   tags: ["!autodocs"],
   render: () => <Showcase description={description} eyebrow="Components" set={examples} title="Recorder panel" />,
 };
 
-export const Playground: Story = {
-  parameters: { layout: "padded" },
-  render: (args) => (
+function StillPanel({ status, elapsedMs, maxDurationMs, durationMs, tooShort, autoStopped, ...props }: Args) {
+  const recorder = useMemo(
+    () => stillRecorder(status, { elapsedMs, maxDurationMs, durationMs, tooShort, autoStopped, url: TAKE, blob: new Blob(["tone"]) }),
+    [autoStopped, durationMs, elapsedMs, maxDurationMs, status, tooShort],
+  );
+  return (
     <div style={{ maxWidth: "26rem" }}>
-      <RecorderPanelView {...args} fallback={<Button variant="ghost">Type instead</Button>} onSubmit={() => {}} takeUrl={TAKE} />
+      <RecorderPanel {...props} fallback={<Button variant="link">Type instead</Button>} onSubmit={() => {}} recorder={recorder} />
     </div>
-  ),
-};
+  );
+}
+
+export const Playground: Story = { parameters: { layout: "padded" }, render: (args) => <StillPanel {...args} /> };

@@ -43,16 +43,11 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   /* ---------------------------------------------------------- Collections */
   badge: () => (
     <div className="flex flex-wrap items-center justify-center gap-1.5">
-      <Badge tone="info" dot>
-        Stormlight
-      </Badge>
-      <Badge tone="success" dot>
-        Healthy
-      </Badge>
-      <Badge tone="warning" dot>
-        Limited
-      </Badge>
-      <Badge>v0.12</Badge>
+      <Badge tone="info">Beta</Badge>
+      <Badge tone="success">Verified</Badge>
+      <Badge tone="warning">Limited</Badge>
+      <Badge variant="outline">MIT</Badge>
+      <Badge>12</Badge>
     </div>
   ),
 
@@ -207,10 +202,10 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
     <div className="grid w-full max-w-[13.5rem] gap-1 text-left">
       <div className="flex items-center justify-between rounded-md bg-card px-2.5 py-1.5 text-[11px] font-medium text-foreground">
         <span className="flex items-center gap-1.5">
-          <ChevronRight size={11} className="text-brand-ink" />
           <span>Show technical details</span>
+          <span className="font-normal text-muted-foreground">4</span>
         </span>
-        <span className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground">4</span>
+        <ChevronDown size={12} className="text-muted-foreground" />
       </div>
       <span className="px-2.5 font-mono text-[9px] text-muted-foreground">&lt;details&gt; · zero JS</span>
     </div>

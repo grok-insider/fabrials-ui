@@ -1,24 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 import { LABEL_DEFAULTS } from "../../stories/labels-bench.stories";
 
 // The same pieces as they ship, in a product's Spanish and in Arabic right to left. Nothing counts or moves here, so the
 // pictures are the same every run.
 const STORY = "/iframe.html?id=tests-labels--pieces&viewMode=story";
 const CALENDARS = "/iframe.html?id=tests-labels--calendars&viewMode=story";
-const NOW = new Date("2026-11-10T10:00:00Z");
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
+const NOW = "2026-11-10T10:00:00Z";
 
 async function open(page: Page, theme = "light", story = STORY) {
   await page.clock.setFixedTime(NOW);
@@ -48,19 +36,7 @@ function spoken(page: Page, frame: string): Promise<string[]> {
 
 const ENGLISH = LABEL_DEFAULTS.filter((word) => word !== " of ");
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`labels ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`labels-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("labels", "tests-labels--pieces", { ready: "#storybook-root h1", now: NOW });
 
 test("with nothing given, every piece says its English words", async ({ page }) => {
   await open(page);
@@ -72,7 +48,7 @@ test("one provider turns every word of the pieces inside it, and leaves no Engli
   await open(page);
   const said = await spoken(page, "spanish");
   const joined = said.join("\n");
-  for (const word of ["Etiqueta", "Solo", "Copiar el código", "Copiar el comando", "Quitar el filtro Estado", "Búsqueda en la web", "Adjuntos", "Ventana de contexto", "Creando la imagen"]) {
+  for (const word of ["Etiqueta", "Solo", "Copiar el código", "Copiar el comando", "Quitar el filtro Estado", "Búsqueda en la web", "Adjuntos", "Ventana de contexto", "Creando la imagen", "Tabla de Facturas"]) {
     expect(joined, `"${word}" missing`).toContain(word);
   }
   const leaks = said.filter((text) => ENGLISH.some((word) => text.includes(word)));
@@ -82,14 +58,14 @@ test("one provider turns every word of the pieces inside it, and leaves no Engli
 test("the Arabic frame is translated too, and reads right to left", async ({ page }) => {
   await open(page);
   const said = (await spoken(page, "arabic")).join("\n");
-  for (const word of ["بحث في الويب", "قرأ الصفحة", "المرفقات", "نافذة السياق"]) expect(said).toContain(word);
+  for (const word of ["بحث في الويب", "قرأ الصفحة", "المرفقات", "نافذة السياق", "جدول الفواتير"]) expect(said).toContain(word);
   const leaks = said.split("\n").filter((text) => ENGLISH.some((word) => text.includes(word)));
   expect(leaks).toEqual([]);
 });
 
 test("the chart's source table is headed and named by the provider, and its values are the locale's", async ({ page }) => {
   await open(page);
-  const spanish = page.locator('[data-labels-frame="spanish"] table.fui-sr-only').first();
+  const spanish = page.locator('[data-labels-frame="spanish"] .fui-sr-only > table').first();
   await expect(spanish.locator("th").first()).toHaveText("Etiqueta");
   await expect(spanish.locator("tbody tr").first().locator("td").first()).toHaveText("1200");
   await expect(page.locator('[data-labels-frame="spanish"] .fui-chart-legend-only').first()).toHaveAttribute("aria-label", "Mostrar solo Tokens de entrada");

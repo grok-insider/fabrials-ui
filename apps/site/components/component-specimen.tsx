@@ -29,13 +29,6 @@ function renderSpecimen(slug: string, title?: string): ReactNode {
   );
 }
 
-export const ComponentSpecimen = memo(function ComponentSpecimen({
-  slug,
-  title,
-}: {
-  slug: string;
-  category?: string;
-  title?: string;
-}) {
+export const ComponentSpecimen = memo(function ComponentSpecimen({ slug, title }: { slug: string; title?: string }) {
   return <div className="docs-specimen">{renderSpecimen(slug, title)}</div>;
 });

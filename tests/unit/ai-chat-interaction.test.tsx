@@ -14,13 +14,10 @@ import {
   ReasoningDisclosure,
   SearchStepsDisclosure,
   VoiceInputButton,
-  VoiceInputButtonView,
   attachmentCategory,
   attachmentDetail,
   countSearches,
-  describeMicError,
   insertDictation,
-  pickRecorderMimeType,
   reasoningLabel,
   searchDoneLabel,
   searchLabel,
@@ -28,6 +25,8 @@ import {
   searchStepLabel,
   SearchStepList,
 } from "../../packages/ai-ui/src/index";
+import { stillRecorder } from "../../stories/sound-fixtures";
+import { aiStyles, styleRules } from "./read-styles";
 
 test("search labels and phases follow the turn", () => {
   assert.equal(searchDoneLabel(0), "Searched the web");
@@ -62,7 +61,7 @@ test("activity without a body is a plain status row with a live dot and shimmer"
   assert.match(html, /role="status"/);
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /fui-activity-icon" data-live="true"/);
-  assert.match(html, /<span class="fui-activity-label fui-scramble-text fui-shimmer-text" data-tone="light"[^>]*>Working it out…<\/span>/);
+  assert.match(html, /<span class="fui-activity-label fui-shimmer-text" data-tone="light">Working it out…<\/span>/);
   assert.doesNotMatch(html, /<button/);
 });
 
@@ -168,34 +167,37 @@ test("attachments render variants, states and named remove buttons", () => {
   assert.doesNotMatch(grid, /fui-attachment-remove/);
 });
 
-test("dictation helpers", () => {
+test("dictated words go where the caret is, with the spaces they need", () => {
   assert.deepEqual(insertDictation("hello", 5, 5, "world"), { value: "hello world", caret: 11 });
   assert.deepEqual(insertDictation("ab", 1, 1, " x "), { value: "a x b", caret: 3 });
-  assert.equal(pickRecorderMimeType((type) => type === "audio/mp4"), "audio/mp4");
-  assert.equal(pickRecorderMimeType(undefined), undefined);
-  assert.match(describeMicError({ name: "NotAllowedError" }), /blocked/);
-  assert.match(describeMicError(new Error("x")), /Couldn't start/);
 });
 
-test("voice input is hidden during SSR and the view covers each state", () => {
-  assert.equal(
-    renderToStaticMarkup(<VoiceInputButton onRecorded={async () => ""} onTranscript={() => {}} />),
-    "",
-  );
-  const idle = renderToStaticMarkup(<VoiceInputButtonView status="idle" />);
-  assert.match(idle, /aria-label="Dictate"/);
-  assert.match(idle, /aria-pressed="false"/);
-  const recording = renderToStaticMarkup(<VoiceInputButtonView elapsedMs={4200} level={0.5} status="recording" />);
-  assert.match(recording, /aria-label="Stop recording"/);
-  assert.match(recording, /aria-pressed="true"/);
-  assert.match(recording, /0:04/);
-  assert.match(recording, /--fui-voice-level:0.500/);
-  const transcribing = renderToStaticMarkup(<VoiceInputButtonView status="transcribing" />);
-  assert.match(transcribing, /aria-busy="true"/);
-  assert.match(transcribing, /Transcribing…/);
-  const error = renderToStaticMarkup(<VoiceInputButtonView error="No microphone was found." status="error" />);
-  assert.match(error, /data-status="error"/);
-  assert.match(error, /role="status">No microphone was found.</);
+test("voice input: nothing on the server, and in each step one key with a name, the bars and what they need beside them", () => {
+  const key = (props: Partial<Parameters<typeof VoiceInputButton>[0]> = {}) => renderToStaticMarkup(<VoiceInputButton onRecorded={async () => ""} onTranscript={() => {}} {...props} />);
+  assert.equal(key({ unsupportedFallback: <span>No microphone here</span> }), "");
+  const step = (html: string) => ({
+    name: html.match(/<button[^>]*aria-label="([^"]*)"/)![1],
+    text: html.match(/<span class="fui-voice-text">(.*?)<\/span>/)?.[1],
+    meter: html.match(/class="fui-signal-meter" data-state="(\w+)"/)?.[1],
+    busy: /aria-busy="true"/.test(html),
+  });
+  assert.deepEqual(step(key({ recorder: stillRecorder("idle") })), { name: "Dictate", text: undefined, meter: undefined, busy: false });
+  assert.deepEqual(step(key({ recorder: stillRecorder("requesting") })), { name: "Waiting for the microphone", text: undefined, meter: "idle", busy: true });
+  assert.deepEqual(step(key({ recorder: stillRecorder("recording", { elapsedMs: 4_000 }) })), { name: "Stop recording", text: "0:04", meter: "listening", busy: false });
+  assert.deepEqual(step(key({ recorder: stillRecorder("recorded") })), { name: "Transcribing", text: "Transcribing", meter: "working", busy: true });
+  const failed = key({ recorder: stillRecorder("no-microphone", { failure: { status: "no-microphone", during: "start", cause: null } }) });
+  assert.deepEqual(step(failed), { name: "Dictate", text: undefined, meter: "failed", busy: false });
+  assert.match(failed, /<span aria-hidden="true" class="fui-voice-said">No microphone was found\.<\/span><span class="fui-sr-only" role="status">No microphone was found\.<\/span>/);
+  // The name changes with the step, so the key is not a toggle; off, it stays in the tab order.
+  const off = key({ disabled: true, recorder: stillRecorder("idle") });
+  assert.match(off, /aria-disabled="true"/);
+  assert.doesNotMatch(off + failed, /aria-pressed| disabled=""/);
+  // Off or not, a microphone that listens can be stopped.
+  assert.doesNotMatch(key({ disabled: true, recorder: stillRecorder("recording") }), /aria-disabled/);
+  assert.equal(key({ recorder: stillRecorder("unsupported"), unsupportedFallback: <span>No microphone here</span> }), "<span>No microphone here</span>");
+  // Its hover is for a pointer that hovers: a tap would leave the key lit after the words have come.
+  const hovers = styleRules(aiStyles()).filter(({ selectors }) => selectors.some((selector) => /\.fui-voice[^ ]*:hover/.test(selector)));
+  assert.deepEqual(hovers.map(({ at }) => at), [["@media (hover: hover)"], ["@media (hover: hover)"]]);
 });
 
 test("chat message separates the user bubble from the assistant column", () => {

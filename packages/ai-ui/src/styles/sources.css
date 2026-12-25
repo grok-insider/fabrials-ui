@@ -203,6 +203,7 @@
   .fui-source-tally-count {
     min-inline-size: 2ch;
     color: var(--foreground);
+    font-variant-numeric: tabular-nums;
   }
   .fui-source-tally-tiles {
     display: inline-flex;
@@ -240,15 +241,13 @@
     }
   }
   .fui-sources {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
     font-size: var(--fui-text-xs);
   }
   .fui-sources-trigger {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: var(--fui-space-2);
+    width: fit-content;
     height: 2rem;
     padding: 0 var(--fui-space-2);
     border: 1px solid var(--border);
@@ -290,25 +289,14 @@
     border-radius: 2px;
     font-size: 0.5rem;
   }
-  :is(.fui-sources-trigger, .fui-activity-trigger) > .fui-disclosure-chevron {
-    flex-shrink: 0;
-    width: 0.875rem;
-    height: 0.875rem;
-    color: var(--muted-foreground);
-    opacity: 0.6;
-    transition:
-      transform var(--fui-duration-slow) var(--fui-ease),
-      opacity var(--fui-duration) var(--fui-ease);
-  }
-  :is(.fui-sources-trigger, .fui-activity-trigger):hover > :is(.fui-activity-chevron, .fui-disclosure-chevron) {
+  :is(.fui-sources-trigger, .fui-activity-trigger):hover > .fui-activity-chevron {
     opacity: 1;
   }
-  :is(.fui-sources-trigger, .fui-activity-trigger)[data-panel-open] > :is(.fui-activity-chevron, .fui-disclosure-chevron) {
-    transform: rotate(180deg);
+  :is(.fui-sources-trigger, .fui-activity-trigger)[data-panel-open] > .fui-activity-chevron {
+    rotate: 180deg;
   }
   .fui-sources-grid {
     display: flex;
-    width: 100%;
     max-height: 15rem;
     flex-direction: column;
     margin: var(--fui-space-1-5) 0 0;
@@ -324,18 +312,6 @@
     .fui-sources-trigger {
       height: 2.75rem;
       padding: 0 var(--fui-space-3);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-sources-grid {
-      transition:
-        opacity var(--fui-duration-slow) var(--fui-ease-out),
-        translate var(--fui-duration-slow) var(--fui-ease-out);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :is(.fui-sources-trigger, .fui-activity-trigger) > .fui-disclosure-chevron {
-      transition: none;
     }
   }
 }

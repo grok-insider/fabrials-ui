@@ -1,4 +1,3 @@
-// Origin: Fabrials, 2026-09-22. A flat shortcut hint, not the Spectrum 3D keycap.
 import { Children, Fragment, type ComponentProps, type ReactNode } from "react";
 import { classes } from "./shared";
 import { ModifierKeyText } from "./use-modifier-key";

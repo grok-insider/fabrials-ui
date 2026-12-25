@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 import {
   Avatar,
   AvatarBadge,
@@ -17,6 +18,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Checkbox,
   Meter,
   SeriesChart,
   Stat,
@@ -48,6 +50,38 @@ const SENDERS = [
 ];
 
 const grouped = new Intl.NumberFormat("en");
+
+function ChosenSenders() {
+  const [chosen, setChosen] = useState<string[]>([SENDERS[0]!.address]);
+  return (
+    <Table>
+      <caption className="fui-sr-only">Senders to unsubscribe from</caption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Sender</TableHead>
+          <TableHead numeric>Messages</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {SENDERS.map(({ address, messages, name }) => (
+          <TableRow data-selected={chosen.includes(address) || undefined} key={address}>
+            <TableHead scope="row">
+              <label style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-3)" }}>
+                <Checkbox
+                  checked={chosen.includes(address)}
+                  onCheckedChange={(checked) => setChosen((now) => (checked ? [...now, address] : now.filter((item) => item !== address)))}
+                />
+                {name}
+              </label>
+            </TableHead>
+            <TableCell numeric>{grouped.format(messages)}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
 const PORTRAIT = PORTRAITS.ana;
 
 export const cardExamples: ExampleSet = {
@@ -93,7 +127,7 @@ export const cardExamples: ExampleSet = {
     {
       id: "figure",
       title: "A figure with its caption",
-      description: "A chart or a figure ends in `CardCaption`: what it shows on the start side, one reading on the end side, both in the label voice.",
+      description: "A chart or a figure ends in `CardCaption`: what it shows on the start side, one reading on the end side.",
       code: `<Card>
   <CardContent>
     <SeriesChart data={week} xKey="day" series={[{ key: "requests", label: "Requests" }]} caption="Requests per day" />
@@ -119,7 +153,7 @@ export const cardExamples: ExampleSet = {
       id: "interactive",
       title: "A card that is a link",
       description:
-        "`interactive` gives a card that leads somewhere its affordance: it lifts a pixel under the pointer and draws the focus ring round the card. Give its one link the `fui-card-link` class and the link covers the whole card, so the card is a single target.",
+        "`interactive` gives a card that leads somewhere its affordance: it changes tone under the pointer and draws the focus ring round the card. Give its one link the `fui-card-link` class and the link covers the whole card, so the card is a single target.",
       code: `<Card interactive>
   <CardHeader>
     <CardTitle><a className="fui-card-link" href="/accounts/personal">Personal</a></CardTitle>
@@ -151,7 +185,7 @@ export const statExamples: ExampleSet = {
       id: "group",
       title: "Totals as one plate",
       description:
-        "A `StatGroup` is one plate whose figures are divided by soft lines. Each `Stat` has a `label` in the label voice, a `value` and an optional `unit`; `delta` with `trend` says the change with a sign and an arrow, not only a colour.",
+        "A `StatGroup` is one plate whose figures are divided by soft lines, two in a row on a phone. Each `Stat` has a `label`, a `value` and an optional `unit`. `delta` with `trend` says the change with a sign and an arrow, and a screen reader hears its direction; `deltaTone` says whether it is good news, which for a price that grows it is not.",
       code: `<StatGroup>
   <Stat label="List price" value="$1,284.40" delta="+12.4%" trend="up" deltaTone="negative" hint="vs last 7 days" />
   <Stat label="Requests" value="48,210" delta="+3.1%" trend="up" hint="vs last 7 days" />
@@ -169,14 +203,14 @@ export const statExamples: ExampleSet = {
     {
       id: "trend",
       title: "A figure and its week",
-      description: "`sparkline` draws the recent values under the figure as a scanline area; `deltaTone` says whether going up is good news (a cost going up is not).",
+      description: "`sparkline` draws the recent values under the figure, for its shape: the line has no scale and says nothing to a screen reader.",
       code: `<Stat label="Requests" value="48,210" sparkline={[412, 538, 601, 577, 649, 318, 244]} />`,
       render: () => <Stat label="Requests" sparkline={WEEK.map((day) => day.requests)} style={{ width: "min(100%, 16rem)" }} value="48,210" />,
     },
     {
       id: "meter",
       title: "A share on a ruler",
-      description: "When the figure is a share or a level (unread of total, a quota), `meter` adds a ruler under it, inked up to the value, with a name for assistive technology.",
+      description: "When the figure is a share or a level (unread of total, a quota), `meter` adds a ruler under it, inked up to the value, and `label` says it to a screen reader. A total is not a share: its ruler would always be full.",
       code: `<Stat label="Unread" value="6,102" hint="21% of indexed" meter={{ value: 21, label: "21% of indexed messages are unread" }} />`,
       render: () => (
         <Stat hint="21% of indexed" label="Unread" meter={{ value: 21, label: "21% of indexed messages are unread" }} style={{ width: "min(100%, 16rem)" }} value="6,102" />
@@ -191,23 +225,23 @@ export const meterExamples: ExampleSet = {
       id: "bar",
       title: "A level with thresholds",
       description:
-        "`Meter` shows where a value sits in a range. Without a `tone`, it turns to warning at `warnAt` (75 %) and danger at `dangerAt` (90 %), and notches the track where they begin, so the threshold shows before it is crossed. `hint` is the line under it.",
+        "`Meter` shows where a value sits in a range. Without a `tone` it turns to warning from 75 % on and to danger from 90 %. Where your product has limits of its own, `warnAt` and `dangerAt` move them and the track is cut there, so a person sees the limit before crossing it. `hint` is the line under it.",
       code: `<Meter label="Weekly quota" value={42} hint="Resets Friday at 09:00" />
 <Meter label="Session" value={81} hint="Resets in 2 h 10 min" />
-<Meter label="Monthly credits" value={96} hint="Top up or wait for the reset" />`,
+<Meter label="Monthly credits" value={52} warnAt={60} dangerAt={85} hint="An email goes out at 60 % and at 85 %" />`,
       render: () => (
         <div style={{ display: "grid", gap: "var(--fui-space-4)", width: "min(100%, 24rem)" }}>
           <Meter hint="Resets Friday at 09:00" label="Weekly quota" value={42} />
           <Meter hint="Resets in 2 h 10 min" label="Session" value={81} />
-          <Meter hint="Top up or wait for the reset" label="Monthly credits" value={96} />
+          <Meter dangerAt={85} hint="An email goes out at 60 % and at 85 %" label="Monthly credits" value={52} warnAt={60} />
         </div>
       ),
     },
     {
       id: "ruler",
       title: "A ruler",
-      description: "`variant=\"ruler\"` draws a scale of `ticks`, inked up to the value with a Stormlight mark at it; when the value changes the ticks ink in order and the mark travels.",
-      code: `<Meter variant="ruler" label="Disk" value={412} max={2048} ticks={40} />`,
+      description: "`variant=\"ruler\"` draws a scale, inked up to the value and closed by a mark. Its ticks divide the range in forty parts, or in as many as `ticks` says; the taller ones are quarters.",
+      code: `<Meter variant="ruler" label="Header index" value={412} max={2048} />`,
       render: () => (
         <div style={{ width: "min(100%, 24rem)" }}>
           <Meter label="Header index" max={2048} value={412} variant="ruler" />
@@ -223,7 +257,7 @@ export const tableExamples: ExampleSet = {
       id: "plate",
       title: "Records as rows",
       description:
-        "A table is one plate: the head is an inset band in the label voice, rows are divided by soft lines and light under the pointer. `numeric` right-aligns a column in tabular mono.",
+        "A table is one plate: the head on an inset band, a hairline between rows, a tone under the pointer. `numeric` lines a column of figures up on its end edge, and `scope=\"row\"` names a row without changing how it reads.",
       code: `<Table>
   <TableHeader>
     <TableRow>
@@ -235,7 +269,7 @@ export const tableExamples: ExampleSet = {
   <TableBody>
     {senders.map((sender) => (
       <TableRow key={sender.address}>
-        <TableCell>{sender.name}</TableCell>
+        <TableHead scope="row">{sender.name}</TableHead>
         <TableCell numeric>{sender.messages}</TableCell>
         <TableCell><Badge tone="success">{sender.unsubscribe}</Badge></TableCell>
       </TableRow>
@@ -257,12 +291,12 @@ export const tableExamples: ExampleSet = {
             <TableBody>
               {SENDERS.map((sender) => (
                 <TableRow key={sender.address}>
-                  <TableCell>
+                  <TableHead scope="row">
                     <div style={{ display: "grid" }}>
-                      <span style={{ fontWeight: 500 }}>{sender.name}</span>
-                      <span style={{ color: "var(--muted-foreground)", fontFamily: "var(--fui-font-mono)", fontSize: "var(--fui-text-xs)" }}>{sender.address}</span>
+                      <span>{sender.name}</span>
+                      <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-xs)" }}>{sender.address}</span>
                     </div>
-                  </TableCell>
+                  </TableHead>
                   <TableCell numeric>{grouped.format(sender.messages)}</TableCell>
                   <TableCell numeric>{grouped.format(sender.unread)}</TableCell>
                   <TableCell>
@@ -278,28 +312,20 @@ export const tableExamples: ExampleSet = {
     },
     {
       id: "selected",
-      title: "Selected rows",
-      description: "`data-selected` on a row tints it in Stormlight at the state strength; pair it with a checkbox in the row so the selection is not only a colour.",
-      code: `<TableRow data-selected={selected.has(sender.id) || undefined}>…</TableRow>`,
+      title: "Chosen rows",
+      description: "`data-selected` tints a row that is chosen. The check box in the row says it too, so the choice is not only a colour.",
+      code: `<TableRow data-selected={chosen.has(sender.id) || undefined}>
+  <TableHead scope="row">
+    <label>
+      <Checkbox checked={chosen.has(sender.id)} onCheckedChange={(checked) => choose(sender.id, checked)} />
+      {sender.name}
+    </label>
+  </TableHead>
+  <TableCell numeric>{sender.messages}</TableCell>
+</TableRow>`,
       render: () => (
         <div style={{ width: "100%" }}>
-          <Table>
-            <caption className="fui-sr-only">Senders, one selected</caption>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Sender</TableHead>
-                <TableHead numeric>Messages</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {SENDERS.slice(0, 2).map((sender, index) => (
-                <TableRow data-selected={index === 0 || undefined} key={sender.address}>
-                  <TableCell>{sender.name}</TableCell>
-                  <TableCell numeric>{grouped.format(sender.messages)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <ChosenSenders />
         </div>
       ),
       align: "start",

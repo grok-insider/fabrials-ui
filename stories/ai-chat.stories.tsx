@@ -19,12 +19,12 @@ import {
   SearchStepsDisclosure,
   Sources,
   VoiceInputButton,
-  VoiceInputButtonView,
   type AttachmentItem,
   type CitationSource,
   type SearchStep,
 } from "@fabrials/ai-ui";
 import "@fabrials/ai-ui/styles.css";
+import { stillRecorder } from "./sound-fixtures";
 
 const meta = { title: "Tests/AI chat", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
@@ -342,17 +342,23 @@ function AttachmentsDemo() {
 
 export const AttachmentStates: Story = { render: () => <AttachmentsDemo /> };
 
+const VOICE_STATES = [
+  stillRecorder("idle"),
+  stillRecorder("requesting"),
+  stillRecorder("recording"),
+  stillRecorder("recorded"),
+  stillRecorder("denied", { failure: { status: "denied", during: "start", cause: null } }),
+];
+
 export const VoiceInput: Story = {
   render: () => (
     <Frame>
       <Section title="States">
         <div className="catalogue-row" style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
-          <VoiceInputButtonView status="idle" />
-          <VoiceInputButtonView status="requesting" />
-          <VoiceInputButtonView elapsedMs={14_000} level={0.6} maxDurationMs={120_000} status="recording" />
-          <VoiceInputButtonView status="transcribing" />
-          <VoiceInputButtonView error="Microphone access is blocked." status="error" />
-          <VoiceInputButtonView disabled status="idle" />
+          {VOICE_STATES.map((recorder) => (
+            <VoiceInputButton key={recorder.status} onRecorded={async () => ""} onTranscript={() => {}} recorder={recorder} />
+          ))}
+          <VoiceInputButton disabled onRecorded={async () => ""} onTranscript={() => {}} />
         </div>
       </Section>
       <Section title="Live (uses the browser microphone; the transcript is synthetic)">
@@ -360,7 +366,6 @@ export const VoiceInput: Story = {
           maxDurationMs={10_000}
           onRecorded={async (blob) => `Recorded ${Math.round(blob.size / 1024)} KB of audio.`}
           onTranscript={() => {}}
-          showLevel
         />
       </Section>
     </Frame>
@@ -446,7 +451,7 @@ function ComposerDemo({ initialStatus = "ready" as const }: { initialStatus?: "r
             </ComposerToggle>
           </>
         }
-        trailing={<VoiceInputButtonView status="idle" />}
+        trailing={<VoiceInputButton onRecorded={async () => "A dictated line."} onTranscript={setValue} />}
         value={value}
       />
       {sent.length ? <p className="fb-muted">Sent: {sent.join(" · ")}</p> : null}

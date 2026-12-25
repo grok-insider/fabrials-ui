@@ -10,13 +10,10 @@ export type NavTabsProps = ComponentProps<"nav"> & {
   label: string;
 };
 
-/**
- * Tabs that navigate: each tab is a link to its own URL, so the host's
- * router owns state and history. Looks like TabsList variant="underline".
- */
+/** Tabs that navigate: each one is a link to its own URL, so the host's router owns state and history. Drawn as line tabs. */
 export function NavTabs({ label, className, children, ...props }: NavTabsProps) {
   return (
-    <nav aria-label={label} data-slot="nav-tabs" className={classes("fui-nav-tabs", className)} {...props}>
+    <nav aria-label={label} data-slot="nav-tabs" className={classes("fui-tabs-strip", className)} {...props}>
       <div className="fui-tabs-list" data-variant="underline">
         {children}
       </div>

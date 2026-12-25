@@ -1,125 +1,46 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Button, SearchInput, StatePanel } from "@fabrials/ui";
 import { ComponentSpecimen } from "@/components/component-specimen";
-import { componentSections, type ComponentSection } from "@/lib/docs-nav";
+import { IntentLink } from "@/components/intent-link";
+import type { ComponentSection } from "@/lib/docs-nav";
 
-const BLOCK_SECTION_IDS = new Set(["interaction", "webmcp", "mcp", "foundation"]);
-
-type FilterChipDef = {
-  id: string;
-  label: string;
-  count: number;
-};
-
-const totalComponentCount = componentSections.reduce((sum, section) => sum + section.items.length, 0);
-const blocksCount = componentSections
-  .filter((section) => BLOCK_SECTION_IDS.has(section.id))
-  .reduce((sum, section) => sum + section.items.length, 0);
-
-const categoryFilters: FilterChipDef[] = [
-  { id: "all", label: "All", count: totalComponentCount },
-  ...componentSections
-    .filter((section) => !BLOCK_SECTION_IDS.has(section.id))
-    .map((section) => ({
-      id: section.id,
-      label: section.name,
-      count: section.items.length,
-    })),
-  { id: "blocks", label: "Blocks", count: blocksCount },
-];
-
-function matchesCategory(section: ComponentSection, activeCategory: string) {
-  if (activeCategory === "all") return true;
-  if (activeCategory === "blocks") return BLOCK_SECTION_IDS.has(section.id);
-  return section.id === activeCategory;
-}
-
-export function ComponentIndex() {
+/** Every component as a miniature with its name and what it is for, by group, and a search that narrows them. */
+export function ComponentIndex({ sections }: { sections: ComponentSection[] }) {
   const [query, setQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState("all");
   const needle = query.trim().toLowerCase();
-
-  const visible = componentSections
-    .filter((section) => matchesCategory(section, activeCategory))
+  const found = sections
     .map((section) => ({
       ...section,
-      items: section.items
-        .filter((item) =>
-          `${item.title} ${item.slug} ${item.description} ${section.name}`.toLowerCase().includes(needle),
-        )
-        .sort((a, b) => a.title.localeCompare(b.title)),
+      items: section.items.filter((item) => `${item.title} ${item.slug} ${item.description} ${section.name}`.toLowerCase().includes(needle)),
     }))
     .filter((section) => section.items.length > 0);
-
-  const count = visible.reduce((sum, section) => sum + section.items.length, 0);
+  const count = found.reduce((sum, section) => sum + section.items.length, 0);
 
   return (
     <>
-      <div className="docs-gallery-controls">
-        <div className="docs-index-toolbar">
-          <div className="docs-index-search">
-            <SearchInput
-              aria-label="Search components"
-              placeholder="Search components…"
-              value={query}
-              onValueChange={setQuery}
-            />
-          </div>
-          <p role="status" className="fui-description docs-index-count">
-            {count} {count === 1 ? "component" : "components"}
-          </p>
-        </div>
+      <SearchInput className="docs-index-search" aria-label="Search components" placeholder="Search components" value={query} onValueChange={setQuery} />
+      <p role="status" className="fui-sr-only">
+        {count} {count === 1 ? "component" : "components"}
+      </p>
 
-        <div className="docs-category-bar" role="group" aria-label="Filter by category">
-          {categoryFilters.map((filter) => {
-            const selected = activeCategory === filter.id;
-            return (
-              <button
-                key={filter.id}
-                type="button"
-                className="docs-category-chip"
-                aria-pressed={selected}
-                onClick={() => setActiveCategory(filter.id)}
-              >
-                <span>{filter.label}</span>
-                <span className="docs-category-count">{filter.count}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {visible.map((section) => (
-        <section key={section.id} className="docs-section docs-gallery-section" aria-labelledby={section.id}>
-          <div className="docs-gallery-section-head">
-            <h2 id={section.id} className="docs-heading">
-              <a href={`#${section.id}`} className="docs-heading-anchor">
-                {section.name}
-              </a>
-            </h2>
-            <span className="docs-gallery-section-count">{section.items.length}</span>
-          </div>
+      {found.map((section) => (
+        <section key={section.id} className="docs-index" aria-labelledby={section.id}>
+          <h2 id={section.id} className="docs-heading">
+            <a href={`#${section.id}`}>{section.name}</a>
+          </h2>
           <p>{section.description}</p>
-          <ul className="docs-gallery-grid">
+          <ul>
             {section.items.map((item) => (
-              <li key={item.slug} className="docs-gallery-item">
-                <article className="docs-gallery-tile">
-                  <div className="docs-gallery-stage" aria-hidden="true" inert>
-                    <ComponentSpecimen slug={item.slug} category={section.name} title={item.title} />
-                  </div>
-                  <div className="docs-gallery-meta">
-                    <div className="docs-gallery-title-row">
-                      <Link href={`/docs/${item.slug}`} className="docs-gallery-link">
-                        {item.title}
-                      </Link>
-                      <span className="docs-gallery-tag">{section.name}</span>
-                    </div>
-                    <p className="docs-gallery-description">{item.description}</p>
-                  </div>
-                </article>
+              <li key={item.slug}>
+                <div className="docs-index-stage" aria-hidden inert>
+                  <ComponentSpecimen slug={item.slug} title={item.title} />
+                </div>
+                <IntentLink href={`/docs/${item.slug}`} className="docs-gallery-link">
+                  {item.title}
+                </IntentLink>
+                <p>{item.description}</p>
               </li>
             ))}
           </ul>
@@ -129,25 +50,15 @@ export function ComponentIndex() {
       {!count && (
         <StatePanel
           state="empty"
-          title="No components found"
-          description="Try a name like “button”, “table” or “agent”, or switch back to All."
+          title="No component matches"
+          description="Try a name such as button, table or agent."
           actions={
-            <Button
-              variant="outline"
-              onClick={() => {
-                setQuery("");
-                setActiveCategory("all");
-              }}
-            >
-              Reset filters
+            <Button variant="outline" onClick={() => setQuery("")}>
+              Clear the search
             </Button>
           }
         />
       )}
-
-      <p className="docs-index-footer">
-        Looking for a complete flow? <Link href="/playground">Open the playground</Link>.
-      </p>
     </>
   );
 }

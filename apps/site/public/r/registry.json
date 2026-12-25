@@ -924,7 +924,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "shadcn's badge, backed by @fabrials/ui. A short status or fact with a text label: a soft tag tinted by its tone, with a dot, an icon or a count.",
+      "description": "shadcn's badge, backed by @fabrials/ui. A short fact as a tag tinted by its tone, with an icon or a count. A state on its own is a StatusDot.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1124,7 +1124,7 @@
       "name": "collapsible",
       "type": "registry:ui",
       "title": "Collapsible",
-      "description": "shadcn's collapsible, backed by @fabrials/ui. A disclosure for reasoning, sources or a long detail.",
+      "description": "shadcn's collapsible, backed by @fabrials/ui. A panel opened from somewhere else: a row that shows its work, a button of a toolbar.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1299,7 +1299,7 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "shadcn's field, backed by @fabrials/ui. Connects a label, hint and error to one control.",
+      "description": "shadcn's field, backed by @fabrials/ui. The name of a control, a line about it and what went wrong, tied to the control inside.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1424,7 +1424,7 @@
       "name": "item",
       "type": "registry:ui",
       "title": "Item",
-      "description": "shadcn's item, backed by @fabrials/ui. A record row for master-detail panes: one stretched target, controls above it, current and selected fills, unread weight.",
+      "description": "shadcn's item, backed by @fabrials/ui. A record as a row: a picture, a title and its detail, readings and controls at the end, and the states open, ticked and unread.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1449,7 +1449,7 @@
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",
-      "description": "shadcn's kbd, backed by @fabrials/ui. A flat hint for a keyboard shortcut.",
+      "description": "shadcn's kbd, backed by @fabrials/ui. A key as a small flat keycap, for the hint of a shortcut.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1674,7 +1674,7 @@
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "Scroll area",
-      "description": "shadcn's scroll-area, backed by @fabrials/ui. A region that scrolls without moving the page: a slim round thumb, its own focus ring, and edges that fade where there is more.",
+      "description": "shadcn's scroll-area, backed by @fabrials/ui. A region that scrolls without moving the page: a slim thumb that is quiet until it scrolls, its own focus ring, and edges that fade where there is more.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1699,7 +1699,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "shadcn's select, backed by @fabrials/ui. A closed list of options.",
+      "description": "shadcn's select, backed by @fabrials/ui. A closed list of options, for one of them or for several.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1724,7 +1724,7 @@
       "name": "separator",
       "type": "registry:ui",
       "title": "Separator",
-      "description": "shadcn's separator, backed by @fabrials/ui. A visual break between groups.",
+      "description": "shadcn's separator, backed by @fabrials/ui. A hairline between two groups.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1799,7 +1799,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "shadcn's skeleton, backed by @fabrials/ui. A placeholder while the first response is still loading.",
+      "description": "shadcn's skeleton, backed by @fabrials/ui. A grey block where something will be, during the first load.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1874,7 +1874,7 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
-      "description": "shadcn's spinner, backed by @fabrials/ui. An indeterminate wait, in square cells: a ring, dots, bars, a grid or a line.",
+      "description": "shadcn's spinner, backed by @fabrials/ui. The one busy mark: a light that goes round a ring of eight cells.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1924,7 +1924,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "shadcn's table, backed by @fabrials/ui. A data table with a caption and column headers.",
+      "description": "shadcn's table, backed by @fabrials/ui. Records as rows: a caption, column heads, row names and numbers that line up.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"

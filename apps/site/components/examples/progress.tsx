@@ -81,30 +81,27 @@ function ImportDemo() {
   );
 }
 
-type Search = { searching: boolean; results: string[] };
-
-const SEARCH: readonly Frame<Search>[] = [
-  { at: 0, state: { searching: true, results: [] } },
-  { at: 2400, state: { searching: false, results: ["Rotate a virtual key", "Key budgets and limits", "Revoking a key"] } },
+const SEARCHING: readonly Frame<boolean>[] = [
+  { at: 0, state: true },
+  { at: 2400, state: false },
 ];
 
 function SearchDemo() {
-  const { state, replay } = useScript(SEARCH);
+  const { state: searching, replay } = useScript(SEARCHING);
   return (
     <div style={stack}>
-      <div style={{ display: "grid", gap: "var(--fui-space-1-5)" }}>
+      {/* The bar and the results have their places from the start: nothing moves when it goes and they come. */}
+      <div style={{ display: "grid", gridTemplateRows: "auto 0.25rem", gap: "var(--fui-space-1-5)" }}>
         <SearchInput aria-label="Search the docs" defaultValue="virtual keys" />
-        {state.searching ? <Progress aria-label="Searching the docs" size="sm" variant="scan" /> : null}
+        {searching ? <Progress aria-label="Searching the docs" size="sm" /> : null}
       </div>
-      {state.results.length ? (
-        <ItemGroup>
-          {state.results.map((result) => (
-            <Item key={result}>
-              <ItemContent>{result}</ItemContent>
-            </Item>
-          ))}
-        </ItemGroup>
-      ) : null}
+      <ItemGroup style={{ visibility: searching ? "hidden" : undefined }}>
+        {["Rotate a virtual key", "Key budgets and limits", "Revoking a key"].map((result) => (
+          <Item key={result}>
+            <ItemContent>{result}</ItemContent>
+          </Item>
+        ))}
+      </ItemGroup>
       <div style={row}>
         <ReplayButton label="Search again" onClick={replay} />
       </div>
@@ -113,63 +110,6 @@ function SearchDemo() {
 }
 
 const STEPS = ["Account", "Workspace", "Billing", "Invite your team"];
-
-const PARTS = [
-  { label: "Warm-up", state: "done", weight: 1 },
-  { label: "Listening", state: "done", weight: 2 },
-  { label: "Reading", state: "current", weight: 2 },
-  { label: "Writing", state: "todo", weight: 1 },
-  { label: "Speaking", state: "todo", weight: 1 },
-] as const;
-
-const QUIZ = [
-  { label: "Where is the harbour?", state: "correct" },
-  { label: "Who wrote the note?", state: "correct" },
-  { label: "What comes after six?", state: "incorrect" },
-  { label: "How do you greet someone?", state: "skipped" },
-  { label: "What does a ferry carry?", state: "current" },
-] as const;
-
-const QUESTIONS = ["Where is the harbour?", "Who wrote the note?", "What comes after six?", "How do you greet someone?", "What does a ferry carry?"];
-
-function SegmentsDemo() {
-  const [current, setCurrent] = useState(2);
-  return (
-    <div style={stack}>
-      <Progress hint="Reading, from 6:10 to 8:00" label="Thursday's session" segments={PARTS} />
-      <Progress hint="Four questions answered, one missed" label="Quiz" segments={QUIZ} />
-      <Progress
-        hint={QUESTIONS[current]}
-        label="Questions"
-        onSegmentSelect={setCurrent}
-        segments={QUESTIONS.map((label, index) => ({ label, state: index < current ? "done" : index === current ? "current" : "todo" }))}
-      />
-      <p style={{ margin: 0, color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>
-        Question {current + 1} of {QUESTIONS.length}: the parts are keys now, one tab stop, the arrow keys between them.
-      </p>
-    </div>
-  );
-}
-
-function MarksDemo() {
-  return (
-    <div style={stack}>
-      <Progress
-        hint="38 of 60 minutes, a trial test"
-        label="Time per test"
-        marks={[
-          { caption: true, label: "A1 ends here", value: 15 },
-          { caption: true, label: "A2", value: 30 },
-          { caption: true, label: "B1", value: 45 },
-        ]}
-        max={60}
-        value={38}
-      />
-      <Progress hint="A mark with no caption is only spoken" label="Reading" marks={[{ label: "The shortest test ends here", value: 26 }]} max={60} value={26} />
-    </div>
-  );
-}
-
 
 function StepsDemo() {
   const [step, setStep] = useState(2);
@@ -291,7 +231,7 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
       id: "unknown",
       title: "Before the total is known",
       description:
-        "Leave `value` out, or pass `null`, while the total is not known yet: the working light crosses the track instead of an invented percentage, and under reduced motion it holds still as a dashed line. When the total arrives the bar fills, and it eases to each new value. Work that will never have a total takes a `Spinner`.",
+        "Leave `value` out, or pass `null`, while the total is not known yet: the working light crosses the track instead of an invented percentage, and under reduced motion it holds still as a dashed line. When the total arrives the bar grows from the start, and it eases to each new value. A task that ended without a total (`success` or `danger`) holds the line still. Work that will never have a total takes a `Spinner`.",
       code: `<Progress
   label={done ? "Imported" : "Importing"}
   value={job.total === null ? null : job.done}
@@ -302,12 +242,12 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
       render: () => <ImportDemo />,
     },
     {
-      id: "scan",
+      id: "search",
       title: "A search",
       description:
-        "`variant=\"scan\"` turns the track into square cells where a head of the working light hops across with a trail, for a search whose results have not arrived: under a search field, above a list that is filling. It runs in reading order, rests a third of the way under reduced motion, and becomes a bar if a value arrives. Name it with an `aria-label`.",
+        "A search never knows how much is left: a small bar with no `value`, under the field and above the list that is filling, says the results are on their way. It goes when they arrive. Name it with an `aria-label`.",
       code: `<SearchInput aria-label="Search the docs" value={query} onValueChange={setQuery} />
-{searching ? <Progress aria-label="Searching the docs" size="sm" variant="scan" /> : null}`,
+{searching ? <Progress aria-label="Searching the docs" size="sm" /> : null}`,
       render: () => <SearchDemo />,
       align: "start",
     },
@@ -315,7 +255,7 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
       id: "steps",
       title: "Steps",
       description:
-        "`steps` cuts the bar into that many segments, for a task made of known steps: a form in steps, the files of a batch. The segments ink in order, and a value between two steps fills part of one. Say the step in words as well.",
+        "`steps` cuts the bar into that many segments, for a task made of known steps: a form in steps, the files of a batch. A value between two steps fills part of one. Say the step in words as well.",
       code: `<Progress
   label={\`Step \${step} of 4\`}
   value={step}
@@ -363,44 +303,6 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
           </Progress>
         </div>
       ),
-    },
-    {
-      id: "segments",
-      title: "A track of named parts",
-      description:
-        "`segments` draws a plan as its parts: each is as wide as its `weight` and in its own state, `done`, `current` or `todo`, so the bar says where a session stands. With `onSegmentSelect` every part is a key: the parts become one toolbar, the arrow keys move between them, and a press says which one. A quiz uses the other ladder, `correct`, `incorrect` and `skipped`.",
-      code: `<Progress
-  label="Thursday's session"
-  segments={[
-    { label: "Warm-up", state: "done", weight: 1 },
-    { label: "Listening", state: "done", weight: 2 },
-    { label: "Reading", state: "current", weight: 2 },
-    { label: "Writing", state: "todo", weight: 1 },
-  ]}
-  hint="Reading, from 6:10 to 8:00"
-/>
-<Progress label="Questions" segments={questions} onSegmentSelect={setCurrent} hint={questions[current].label} />`,
-      render: () => <SegmentsDemo />,
-      align: "start",
-    },
-    {
-      id: "marks",
-      title: "Marks on the track",
-      description:
-        "`marks` puts ticks on an ordinary bar at their `value`, each with a `label` that is part of the bar's description and, with `caption`, a line under the tick. A right-to-left page mirrors them.",
-      code: `<Progress
-  label="Time per test"
-  value={38}
-  max={60}
-  hint="38 of 60 minutes, a trial test"
-  marks={[
-    { value: 15, label: "A1 ends here", caption: true },
-    { value: 30, label: "A2", caption: true },
-    { value: 45, label: "B1", caption: true },
-  ]}
-/>`,
-      render: () => <MarksDemo />,
-      align: "start",
     },
   ],
 };

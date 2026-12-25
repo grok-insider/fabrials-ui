@@ -31,8 +31,8 @@ export function DateRangePicker({
   const id = useId();
   return (
     <div className="space-y-2">
-      <div className="flex items-end gap-3">
-        <div className="min-w-0 flex-1 space-y-1.5">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-40 flex-1 space-y-1.5">
           <Label htmlFor={`${id}-from`}>Start date</Label>
           <Input
             id={`${id}-from`}
@@ -49,7 +49,7 @@ export function DateRangePicker({
             }
           />
         </div>
-        <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="min-w-40 flex-1 space-y-1.5">
           <Label htmlFor={`${id}-to`}>End date</Label>
           <Input
             id={`${id}-to`}

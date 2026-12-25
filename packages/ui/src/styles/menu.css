@@ -123,10 +123,7 @@
   .fui-menu-scroll-arrow-down {
     bottom: 0;
   }
-  :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-nav-menu-popup):is(
-      [data-starting-style],
-      [data-ending-style]
-    ) {
+  :is(.fui-menu, .fui-popover, .fui-tooltip):is([data-starting-style], [data-ending-style]) {
     opacity: 0;
     transform: scale(0.97);
   }

@@ -137,7 +137,7 @@ test("avatars: a group folds the rest into a named count; a badge with a label i
     </AvatarGroup>,
   );
   assert.equal(group.match(/data-slot="avatar"/g)?.length, 2);
-  assert.match(group, /class="fui-avatar fui-avatar-group-count" aria-label="2 more" role="img">\+2</);
+  assert.match(group, /class="fui-avatar fui-avatar-group-count" aria-label="2 more" role="img"><bdi>\+2<\/bdi></);
   const badge = renderToStaticMarkup(<AvatarBadge tone="danger" label="Busy" />);
   assert.match(badge, /data-tone="danger" class="fui-avatar-badge" role="img" aria-label="Busy"/);
   assert.match(renderToStaticMarkup(<AvatarBadge />), /aria-hidden="true"/);

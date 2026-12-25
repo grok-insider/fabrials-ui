@@ -35,7 +35,6 @@ import {
   SearchStepsDisclosure,
   Sources,
   VoiceInputButton,
-  VoiceInputButtonView,
   type AttachmentItem,
   type CitationSource,
   type SearchStep,
@@ -389,18 +388,18 @@ const demos: Record<string, () => ReactNode> = {
           <TabsTrigger value="usage">Usage</TabsTrigger>
           <TabsTrigger value="cost">Cost</TabsTrigger>
         </TabsList>
-        <TabsContent value="usage" className="pt-3 text-sm">420 requests in June.</TabsContent>
-        <TabsContent value="cost" className="pt-3 text-sm">18 in June.</TabsContent>
+        <TabsContent value="usage">420 requests in June.</TabsContent>
+        <TabsContent value="cost">18 in June.</TabsContent>
       </Tabs>
-      <Tabs defaultValue="identity" orientation="vertical" className="overflow-hidden rounded-md border">
+      <Tabs defaultValue="identity" orientation="vertical">
         <TabsList aria-label="Settings sections">
           <TabsTrigger value="accounts">Mailboxes</TabsTrigger>
           <TabsTrigger value="identity">Identity</TabsTrigger>
           <TabsTrigger value="privacy">Privacy</TabsTrigger>
         </TabsList>
-        <TabsContent value="accounts" className="p-3 text-sm">Mailboxes.</TabsContent>
-        <TabsContent value="identity" className="p-3 text-sm">A vertical rail: the current row has a Stormlight bar.</TabsContent>
-        <TabsContent value="privacy" className="p-3 text-sm">Privacy.</TabsContent>
+        <TabsContent value="accounts">Three mailboxes.</TabsContent>
+        <TabsContent value="identity">How you appear when you send.</TabsContent>
+        <TabsContent value="privacy">What leaves this device.</TabsContent>
       </Tabs>
       <Tabs defaultValue="assistant" className="max-w-xs">
         <TabsList aria-label="Sections" scrollable>
@@ -621,7 +620,7 @@ const demos: Record<string, () => ReactNode> = {
   "number-ticker": () => (
     <Frame width="fit">
       <p className="text-3xl font-medium tabular-nums">
-        <NumberTicker value={12840} startOnView={false} format={(n) => grouped.format(Math.round(n))} />
+        <NumberTicker value={12840} format={(n) => grouped.format(Math.round(n))} />
       </p>
       <p className="text-sm text-muted-foreground">Requests this week</p>
     </Frame>
@@ -710,26 +709,28 @@ const demos: Record<string, () => ReactNode> = {
   "recency-groups": () => <RecencyDemo />,
   "settings-section": () => (
     <Frame>
-      <SettingsSection
-        id="demo-profile"
-        title="Profile"
-        description="How other members see you in shared conversations."
-        status={<Badge tone="success">Saved</Badge>}
-      >
-        <Field label="Display name">{(props) => <Input {...props} name="display-name" defaultValue="Ada" />}</Field>
-      </SettingsSection>
-      <SettingsSection
-        id="demo-digest"
-        title="Daily digest"
-        description="Send a summary every morning in the workspace time zone."
-      >
-        <Label className="flex items-center gap-3">
-          <Switch defaultChecked /> Email me a daily digest
-        </Label>
-      </SettingsSection>
-      <SettingsSection id="demo-apps" title="Connected apps" status={<Badge>Loading</Badge>}>
-        <ShimmerText as="span">Checking connections</ShimmerText>
-      </SettingsSection>
+      <div>
+        <SettingsSection
+          id="demo-profile"
+          title="Profile"
+          description="How other members see you in shared conversations."
+          status={<Badge tone="success">Saved</Badge>}
+        >
+          <Field label="Display name">{(props) => <Input {...props} name="display-name" defaultValue="Ada" />}</Field>
+        </SettingsSection>
+        <SettingsSection
+          id="demo-digest"
+          title="Daily digest"
+          description="Send a summary every morning in the workspace time zone."
+        >
+          <Label className="flex items-center gap-3">
+            <Switch defaultChecked /> Email me a daily digest
+          </Label>
+        </SettingsSection>
+        <SettingsSection id="demo-apps" title="Connected apps" status={<Badge>Loading</Badge>}>
+          <ShimmerText as="span">Checking connections</ShimmerText>
+        </SettingsSection>
+      </div>
     </Frame>
   ),
   "suggestion-card": () => <SuggestionDemo />,
@@ -810,18 +811,6 @@ const demos: Record<string, () => ReactNode> = {
     </Frame>
   ),
   attachments: () => <AttachmentsDemo />,
-  "voice-input": () => (
-    <Frame width="fit">
-      <div className="flex flex-wrap items-center gap-2">
-        <VoiceInputButtonView status="idle" />
-        <VoiceInputButtonView status="requesting" />
-        <VoiceInputButtonView elapsedMs={14_000} level={0.6} maxDurationMs={120_000} status="recording" />
-        <VoiceInputButtonView status="transcribing" />
-        <VoiceInputButtonView error="Microphone access is blocked." status="error" />
-      </div>
-      <VoiceDemo />
-    </Frame>
-  ),
 };
 
 function FieldDemo() {
@@ -1166,30 +1155,13 @@ function ComposerDemo() {
             </ComposerToggle>
           </>
         }
-        trailing={<VoiceInputButtonView status="idle" />}
+        trailing={<VoiceInputButton onRecorded={async () => "A dictated line."} onTranscript={setValue} />}
         value={value}
       />
       <p className="text-sm text-muted-foreground" role="status">
         {sent.length ? `Sent: ${sent.join(" · ")}` : "Nothing is sent. Press Enter to try it."}
       </p>
     </Frame>
-  );
-}
-
-function VoiceDemo() {
-  const [text, setText] = useState("");
-  return (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
-      <VoiceInputButton
-        maxDurationMs={10_000}
-        onRecorded={async (blob) => `Recorded ${Math.round(blob.size / 1024)} KB of audio. No transcription service is called.`}
-        onTranscript={setText}
-        showLevel
-      />
-      <span className="text-muted-foreground" role="status">
-        {text || "Press to record. The transcript here is synthetic."}
-      </span>
-    </div>
   );
 }
 
@@ -1212,7 +1184,6 @@ const previewWidths: Record<string, FrameWidth> = {
   "source-tally": "form",
   "chat-message": "wide",
   "code-block": "wide",
-  "scramble-text": "field",
   "shimmer-text": "field",
   "local-time": "form",
   "inline-confirm": "form",
@@ -1222,6 +1193,8 @@ const previewWidths: Record<string, FrameWidth> = {
   "step-controls": "wide",
   "clip-button": "form",
   "recorder-panel": "form",
+  "live-pill": "form",
+  "voice-input": "form",
   "overlay-tokens": "wide",
   "zoom-pan": "wide",
   "drop-overlay": "wide",
@@ -1233,6 +1206,11 @@ const previewWidths: Record<string, FrameWidth> = {
   "sidebar-account": "wide",
 };
 
+const allDemos = { ...demos, ...moreDemos, ...instrumentDemos, ...demos012, ...demos012b, ...demos012c };
+
+/** Whether a page has its demo here: every component of the packages does, the agent blocks do not. */
+export const hasUiDemo = (slug: string) => Boolean(exampleSets[slug]?.preview) || slug in allDemos;
+
 export function UiDemo({ slug }: { slug: string }) {
   const Preview = exampleSets[slug]?.preview;
   if (Preview)
@@ -1241,7 +1219,6 @@ export function UiDemo({ slug }: { slug: string }) {
         <Preview />
       </Frame>
     );
-  const Demo = demos[slug] ?? moreDemos[slug] ?? instrumentDemos[slug] ?? demos012[slug] ?? demos012b[slug] ?? demos012c[slug];
-  if (!Demo) return <p className="text-sm">This preview is not available.</p>;
+  const Demo = allDemos[slug]!;
   return <Demo />;
 }

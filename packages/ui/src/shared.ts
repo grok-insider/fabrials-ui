@@ -1,4 +1,4 @@
-import type { AriaAttributes, Ref, RefCallback } from "react";
+import type { AriaAttributes, MouseEventHandler, Ref, RefCallback } from "react";
 
 export type StyledProps<T> = Omit<T, "className"> & { className?: string };
 
@@ -18,4 +18,15 @@ export const isInvalid = (value: AriaAttributes["aria-invalid"]) => value === tr
 export function assignRef<T>(ref: Ref<T> | undefined, node: T | null): ReturnType<RefCallback<T>> {
   if (typeof ref === "function") return ref(node);
   if (ref) ref.current = node;
+}
+
+/**
+ * For the root of a piece that opens in the page. What a key does is there at once, and a key presses a button with a click no
+ * pointer made: the root carries `data-instant` after one, and its styles leave the motion out.
+ */
+export function instantOnKey<E extends HTMLElement>(own: MouseEventHandler<E> | undefined): MouseEventHandler<E> {
+  return (event) => {
+    own?.(event);
+    event.currentTarget.toggleAttribute("data-instant", event.detail === 0);
+  };
 }

@@ -4,7 +4,6 @@
   :where(
     .fui-workspace,
     .fui-site-header,
-    .fui-app-header,
     .fui-auth,
     .fui-dialog,
     .fui-menu,
@@ -76,7 +75,8 @@
       animation: fui-media-in var(--fui-duration-fast) var(--fui-ease-out);
     }
   }
-  .fui-link {
+  .fui-link,
+  :where(.fui-card-action a:not([class])) {
     color: var(--brand-ink);
     text-decoration: underline;
     text-decoration-color: color-mix(in oklab, var(--brand-ink) 40%, transparent);
@@ -84,7 +84,8 @@
     transition: text-decoration-color var(--fui-duration) var(--fui-ease);
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-link:hover {
+    .fui-link:hover,
+    .fui-card-action a:not([class]):hover {
       text-decoration-color: currentColor;
     }
   }
@@ -131,18 +132,17 @@
     white-space: nowrap;
     border: 0;
   }
+  /* An edge and not a fill, so that it is still there in forced colours. The space round it is its parent's. */
   .fui-separator {
     flex-shrink: 0;
-    height: 1px;
-    margin: var(--fui-space-2) 0;
-    border: 0;
-    background: var(--border);
+    margin: 0;
+    border: 0 solid var(--fui-separator);
+    border-block-start-width: 1px;
   }
   .fui-separator[data-orientation="vertical"] {
     align-self: stretch;
-    width: 1px;
-    height: auto;
-    margin: 0 var(--fui-space-2);
+    border-block-start-width: 0;
+    border-inline-start-width: 1px;
   }
   @media (prefers-reduced-motion: no-preference) {
     .fui-rise {

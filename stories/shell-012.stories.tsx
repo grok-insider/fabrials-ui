@@ -16,6 +16,7 @@ import {
   SheetTitle,
   OnScreenKeyboard,
   Sidebar,
+  ProductLockup,
   SidebarAccount,
   SidebarContent,
   SidebarFooter,
@@ -224,7 +225,7 @@ function FullSidebar() {
     <SidebarProvider keyboardShortcut={false} persist={false} style={{ minHeight: 0, blockSize: "100%", inlineSize: "auto" }}>
       <Sidebar collapsible="icon" style={{ blockSize: "100%" }}>
         <SidebarHeader>
-          <strong style={{ paddingInline: "var(--fui-space-2)", fontSize: "var(--fui-text-sm)" }}>Harbour</strong>
+          <ProductLockup product="Harbour" />
           <SidebarSearch aria-label="Search projects" placeholder="Search projects" />
         </SidebarHeader>
         <SidebarContent>

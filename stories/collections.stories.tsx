@@ -5,7 +5,6 @@ import {
   Avatar,
   AvatarFallback,
   avatarInitials,
-  Badge,
   Button,
   ContextMenu,
   ContextMenuContent,
@@ -19,6 +18,7 @@ import {
   DescriptionTerm,
   Dropzone,
   formatBytes,
+  ItemActions,
   ItemContent,
   ItemDescription,
   ItemMedia,
@@ -66,10 +66,17 @@ function SenderRow({ sender }: { sender: Sender }) {
         <ItemTitle>{sender.name}</ItemTitle>
         <ItemDescription>{sender.address}</ItemDescription>
       </ItemContent>
-      <Badge variant="outline">{sender.count}</Badge>
+      <ItemActions>{sender.count}</ItemActions>
     </>
   );
 }
+
+const BLOCKED: Sender[] = Array.from({ length: 500 }, (_, index) => ({
+  id: `blocked-${index + 1}`,
+  name: `Bulk sender ${index + 1}`,
+  address: `offers-${index + 1}@bulk.example`,
+  count: (index * 37) % 90,
+}));
 
 const LOG = Array.from({ length: 10000 }, (_, index) => ({
   id: `line-${index + 1}`,
@@ -86,6 +93,7 @@ function ListsPage() {
   const [picked, setPicked] = useState<string[]>(["harbour"]);
   const [opened, setOpened] = useState("Nothing opened yet.");
   const [many, setMany] = useState<string[]>(["north", "field"]);
+  const [blocked, setBlocked] = useState<Sender[]>([]);
   return (
     <Page
       title="Lists"
@@ -133,9 +141,9 @@ function ListsPage() {
             items={LOG}
             getKey={(line) => line.id}
             getTextValue={(line) => line.text}
-            virtual={{ estimateSize: 44 }}
+            virtual={{ estimateSize: 45 }}
             height={288}
-            renderItem={(line) => <span className="fui-listbox-mono">{line.text}</span>}
+            renderItem={(line) => line.text}
           />
         </Frame>
       </Block>
@@ -156,14 +164,29 @@ function ListsPage() {
           />
         </Frame>
       </Block>
-      <Block title="Empty">
+      <Block title="Empty" description="What to do next stands in the place of the rows. Import a list and 500 arrive at once.">
         <Frame width={480}>
           <ListBox
             aria-label="Blocked senders"
-            items={[] as Sender[]}
+            items={blocked}
             getKey={(sender) => sender.id}
+            virtual={{ estimateSize: 63 }}
+            height={288}
             renderItem={(sender) => <SenderRow sender={sender} />}
-            empty={<StatePanel size="sm" state="empty" title="No blocked senders" description="Senders you block appear here." />}
+            empty={
+              <StatePanel
+                size="sm"
+                state="empty"
+                variant="inline"
+                title="No blocked senders"
+                description="Senders you block appear here."
+                actions={
+                  <Button size="sm" variant="outline" onClick={() => setBlocked(BLOCKED)}>
+                    Import a list
+                  </Button>
+                }
+              />
+            }
           />
         </Frame>
       </Block>
