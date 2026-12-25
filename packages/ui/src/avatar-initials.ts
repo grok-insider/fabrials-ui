@@ -19,15 +19,15 @@ function firstGrapheme(word: string): string {
   return Array.from(word)[0] ?? "";
 }
 
+/** What may follow a family name without being one. */
+const SUFFIX = /^(?:jr|sr|ii|iii|iv|phd|md|esq)\.?,?$/iu;
+
 /**
  * The text of an avatar fallback. A name gives the first letters of its first and last word; an address (no space) gives
  * the first letter of its local part. Grapheme-safe (an emoji or an accented letter is one) and upper-cased in `locale`,
  * English by default (pass it for Turkish or Lithuanian names, whose letters grow differently); `fallback` when there is
  * nothing to show.
  */
-/** What may follow a family name without being one. */
-const SUFFIX = /^(?:jr|sr|ii|iii|iv|phd|md|esq)\.?,?$/iu;
-
 export function avatarInitials(value: string, fallback = "?", locale?: string): string {
   const text = value.trim();
   if (!text) return fallback;
