@@ -5,7 +5,7 @@ import { Showcase } from "../showcase";
 import { tableExamples } from "../../apps/site/components/examples/data";
 
 const description =
-  "Records as rows in one plate: a head in the label voice on an inset band, soft lines between rows, tabular numbers.";
+  "Records as rows in one plate: a head on an inset band, a hairline between rows, and numbers that line up on their end edge.";
 
 const meta = {
   title: "Components/Table",
@@ -36,11 +36,11 @@ export const Playground: Story = {
       </TableHeader>
       <TableBody>
         <TableRow>
-          <TableCell>Personal</TableCell>
+          <TableHead scope="row">Personal</TableHead>
           <TableCell numeric>12,840</TableCell>
         </TableRow>
         <TableRow>
-          <TableCell>Work</TableCell>
+          <TableHead scope="row">Work</TableHead>
           <TableCell numeric>9,312</TableCell>
         </TableRow>
       </TableBody>

@@ -62,7 +62,7 @@ test("plates have sharp 4 px architectural corners and stay borderless and unsha
   for (const selector of plates) {
     const plate = declared(styles, selector);
     assert.equal(plate["border-radius"], "var(--fui-radius-plate)", selector);
-    assert.equal(plate.border, "0", selector);
+    assert.equal(plate.border ?? "0", "0", selector);
     assert.equal(plate["box-shadow"], undefined, selector);
   }
   const shadowed = styleRules(styles).filter(({ declarations }) => declarations.some(([property]) => property === "box-shadow")).flatMap(({ selectors }) => selectors);

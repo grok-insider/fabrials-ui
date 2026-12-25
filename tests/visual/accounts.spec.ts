@@ -173,9 +173,10 @@ test("a disclosure opens from the keyboard and the table under it is reachable",
   await expect(narrow).toHaveAttribute("tabindex", "0");
   await narrow.focus();
   await expect(narrow).toBeFocused();
-  const fits = consumption.getByRole("region", { name: "Scrollable table" }).first();
+  const fits = consumption.locator(".fui-table-scroll").first();
   expect(await fits.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(false);
-  await expect(fits).not.toHaveAttribute("tabindex", "0");
+  await expect(fits).not.toHaveAttribute("role");
+  await expect(fits).not.toHaveAttribute("tabindex");
 });
 
 test("the Spanish frame says nothing in the defaults' English", async ({ page }) => {

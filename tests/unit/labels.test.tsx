@@ -474,28 +474,12 @@ test("FilterChip: the clear key's name lowercases the label only in the English 
   );
 });
 
-test("Table: the scroll region's name comes from regionLabel, then labels, then English", () => {
-  const region = (node: ReactElement) => render(node).match(/role="region" aria-label="([^"]*)"/)?.[1];
-  assert.equal(region(<Table />), "Scrollable table");
-  assert.equal(region(<Table aria-label="Invoices" />), "Invoices table");
-  assert.equal(region(<Table aria-label="Invoices" regionLabel="Invoices, scrollable" />), "Invoices, scrollable");
-  const labels = { table: { region: (name?: string) => (name ? `Tabla ${name}` : "Tabla desplazable") } };
-  assert.equal(
-    region(
-      <LabelsProvider labels={labels}>
-        <Table />
-      </LabelsProvider>,
-    ),
-    "Tabla desplazable",
-  );
-  assert.equal(
-    region(
-      <LabelsProvider labels={labels}>
-        <Table aria-label="Facturas" />
-      </LabelsProvider>,
-    ),
-    "Tabla Facturas",
-  );
+test("Table: regionLabel names a table that has no name of its own; the region waits for a browser to see an overflow", () => {
+  const named = (node: ReactElement) => render(node).match(/<table aria-label="([^"]*)"/)?.[1];
+  assert.equal(named(<Table />), undefined);
+  assert.equal(named(<Table regionLabel="Invoices" />), "Invoices");
+  assert.equal(named(<Table aria-label="Invoices" regionLabel="Invoices, scrollable" />), "Invoices");
+  assert.doesNotMatch(render(<Table regionLabel="Invoices" />), /role=|tabindex/);
 });
 
 const TODAY = new Date(2026, 10, 10);

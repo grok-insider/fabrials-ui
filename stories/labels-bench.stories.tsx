@@ -330,20 +330,23 @@ function Sheet({ probe, words }: { probe?: boolean; words: Words }) {
         <FilterChip href="#open" label={words.status} value={words.options[0]!.label} />
         <FilterChip label={words.owner} onRemove={() => {}} value={words.ownerName} />
       </div>
-      <Table aria-label={words.invoices}>
-        <thead>
-          <tr>
-            <th>{words.invoice}</th>
-            <th>{words.status}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>INV-1042</td>
-            <td>{words.options[0]!.label}</td>
-          </tr>
-        </tbody>
-      </Table>
+      {/* Too narrow for its table: the region that scrolls it has a name only then. */}
+      <div style={{ maxWidth: "9rem" }}>
+        <Table aria-label={words.invoices}>
+          <thead>
+            <tr>
+              <th>{words.invoice}</th>
+              <th>{words.status}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>INV-1042</td>
+              <td>{words.options[0]!.label}</td>
+            </tr>
+          </tbody>
+        </Table>
+      </div>
       <SearchStepsDisclosure defaultOpen phase="done" sourceCount={3} steps={STEPS} />
       <SearchStepsDisclosure phase="searching" steps={STEPS.slice(0, 1)} timer={false} />
       <CitationProvider sources={SOURCES}>

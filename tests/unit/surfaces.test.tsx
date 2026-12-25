@@ -110,7 +110,7 @@ test("a scroll region has no tab stop until it is measured to overflow: the serv
       </TableBody>
     </Table>,
   );
-  assert.match(table, /<div class="fui-table-scroll" role="region" aria-label="Accounts table">/);
+  assert.match(table, /<div class="fui-table-scroll"><table aria-label="Accounts" class="fui-table">/, "nor a role or a name: it is a region only while it scrolls");
   const panel = renderToStaticMarkup(<CodePanel code="const a = 1;" language="ts" />);
   assert.match(panel, /<pre class="fui-code-panel-body">/);
   const tabs = renderToStaticMarkup(<CodeTabs label="Install" items={[{ value: "npm", label: "npm", code: "npm i", language: "bash" }]} />);

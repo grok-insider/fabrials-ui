@@ -72,7 +72,7 @@ test("one provider turns every word of the pieces inside it, and leaves no Engli
   await open(page);
   const said = await spoken(page, "spanish");
   const joined = said.join("\n");
-  for (const word of ["Etiqueta", "Solo", "Copiar el código", "Copiar el comando", "Quitar el filtro Estado", "Búsqueda en la web", "Adjuntos", "Ventana de contexto", "Creando la imagen"]) {
+  for (const word of ["Etiqueta", "Solo", "Copiar el código", "Copiar el comando", "Quitar el filtro Estado", "Búsqueda en la web", "Adjuntos", "Ventana de contexto", "Creando la imagen", "Tabla de Facturas"]) {
     expect(joined, `"${word}" missing`).toContain(word);
   }
   const leaks = said.filter((text) => ENGLISH.some((word) => text.includes(word)));
@@ -82,7 +82,7 @@ test("one provider turns every word of the pieces inside it, and leaves no Engli
 test("the Arabic frame is translated too, and reads right to left", async ({ page }) => {
   await open(page);
   const said = (await spoken(page, "arabic")).join("\n");
-  for (const word of ["بحث في الويب", "قرأ الصفحة", "المرفقات", "نافذة السياق"]) expect(said).toContain(word);
+  for (const word of ["بحث في الويب", "قرأ الصفحة", "المرفقات", "نافذة السياق", "جدول الفواتير"]) expect(said).toContain(word);
   const leaks = said.split("\n").filter((text) => ENGLISH.some((word) => text.includes(word)));
   expect(leaks).toEqual([]);
 });

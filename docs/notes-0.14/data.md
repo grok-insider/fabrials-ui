@@ -20,12 +20,15 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `badgeVariants` draws exactly what `Badge` draws: a tone is a tint, not a neutral plate with an edge, `accent` is a tone, and a solid one keeps its fill under the pointer.
 - The dot of a solid `Badge` takes the ink of its text. It was the colour of the plate, and could not be seen.
 - `Progress`: the first amount after an unknown one grows from the start of the track, in 240 ms; before, the bar began at 42 % and ran backwards. The segments of `steps` answer together (they queued for 40 ms each). A task whose `tone` is `success` or `danger` and that has no `value` holds its line still, because it is over; the root carries `data-working` while the light is on. Every rest (track, empty segment, ring) is `--fui-fill`. The line of an unknown amount is drawn by `.fui-progress-indicator[data-indeterminate]::before`: a rule of yours on the indicator itself moves there. A screen reader no longer hears "indeterminate progress" in English when the page is in another language.
+- `Table`: the first column starts, and the last one ends, 20 px from the edge of the plate, on the line of the text in a `Card` or a `Stat` above it (it was 16). The name of a row, `<TableHead scope="row">` or `<th scope="row">` in the body or the foot, reads as the cell beside it; it had the small muted voice of a column head, and did not wrap. `numeric` keeps a number on one line: a `whitespace-nowrap` of yours on those cells can go. One hairline separates two rows, the head and the foot included.
+- `Table` is a named region with a tab stop only while it overflows; one that fits adds no landmark to the page. So that its name is not lost, `regionLabel` also names the table when it has no `aria-label`. A test that finds a table by its region finds it by `getByRole("table", { name })`.
 
 ## Design
 
 - Components › Collections: `Progress` has no `segments` and no `marks`; `steps` is the plan of a task.
 - Components › Data: drop `Readout` from the list.
 - Components › Collections: `Badge` is a fact; Components › Data: `StatusDot` (`hollow`, `size="sm"`, `pulse`) is a state.
+- Layout, "Tables scroll inside their labelled region": add "which is a region, and a tab stop, only while they overflow". Text in plates that stand one under the other starts on one line, 20 px in: card, stat, table.
 
 ## Catalogue
 
@@ -37,6 +40,7 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `references/components.md`: delete the rows of `ScrambleText`, `useScramble` and of `Readout`.
 - `references/components.md`, "A status": "`StatusDot` (a mark and a word); `Badge` for a fact". The row of `Badge` starts "A short fact as a 2 px tag" and says of `dot`: "`dot` (`"hollow"` for something archived) on an outline or solid tag, a link or a button; a state on its own is a `StatusDot`"; `--fui-badge-solid` colours the dot and the tint of a tag that takes the pointer. The row of `StatusDot`: "A state as a mark and a word; `hollow` when nothing happens, `size="sm"` at the end of a dense row or in a card's corner, `pulse` only while something is live, `--fui-status-color` for a colour that is data". The example `<Badge tone="success" dot>Synced</Badge>` is `<StatusDot size="sm" tone="success" label="Synced" />`.
 - `references/components.md`, the row of `Progress`, its last two sentences ("`segments` is the bar of a plan…" and "One bar uses one ladder…") go; what is left ends at "pass `locale` with the page's language", with "`steps` for a task of known steps (its plan: `hint` names the current one)". The row of `SourceTally` says "`Progress` without a value under a search field while results load".
+- `references/components.md`, the row of `Table`: "`aria-label` names the table; `<TableHead scope="row">` names a row and reads as a cell; `numeric` lines figures up on the end edge and keeps each on one line; the plate is a region with a tab stop only while it overflows".
 
 ## Third party
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 import {
   Avatar,
   AvatarBadge,
@@ -17,6 +18,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Checkbox,
   Meter,
   SeriesChart,
   Stat,
@@ -48,6 +50,38 @@ const SENDERS = [
 ];
 
 const grouped = new Intl.NumberFormat("en");
+
+function ChosenSenders() {
+  const [chosen, setChosen] = useState<string[]>([SENDERS[0]!.address]);
+  return (
+    <Table>
+      <caption className="fui-sr-only">Senders to unsubscribe from</caption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Sender</TableHead>
+          <TableHead numeric>Messages</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {SENDERS.map(({ address, messages, name }) => (
+          <TableRow data-selected={chosen.includes(address) || undefined} key={address}>
+            <TableHead scope="row">
+              <label style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-3)" }}>
+                <Checkbox
+                  checked={chosen.includes(address)}
+                  onCheckedChange={(checked) => setChosen((now) => (checked ? [...now, address] : now.filter((item) => item !== address)))}
+                />
+                {name}
+              </label>
+            </TableHead>
+            <TableCell numeric>{grouped.format(messages)}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
 const PORTRAIT = PORTRAITS.ana;
 
 export const cardExamples: ExampleSet = {
@@ -223,7 +257,7 @@ export const tableExamples: ExampleSet = {
       id: "plate",
       title: "Records as rows",
       description:
-        "A table is one plate: the head is an inset band in the label voice, rows are divided by soft lines and light under the pointer. `numeric` right-aligns a column in tabular mono.",
+        "A table is one plate: the head on an inset band, a hairline between rows, a tone under the pointer. `numeric` lines a column of figures up on its end edge, and `scope=\"row\"` names a row without changing how it reads.",
       code: `<Table>
   <TableHeader>
     <TableRow>
@@ -235,7 +269,7 @@ export const tableExamples: ExampleSet = {
   <TableBody>
     {senders.map((sender) => (
       <TableRow key={sender.address}>
-        <TableCell>{sender.name}</TableCell>
+        <TableHead scope="row">{sender.name}</TableHead>
         <TableCell numeric>{sender.messages}</TableCell>
         <TableCell><Badge tone="success">{sender.unsubscribe}</Badge></TableCell>
       </TableRow>
@@ -257,12 +291,12 @@ export const tableExamples: ExampleSet = {
             <TableBody>
               {SENDERS.map((sender) => (
                 <TableRow key={sender.address}>
-                  <TableCell>
+                  <TableHead scope="row">
                     <div style={{ display: "grid" }}>
-                      <span style={{ fontWeight: 500 }}>{sender.name}</span>
-                      <span style={{ color: "var(--muted-foreground)", fontFamily: "var(--fui-font-mono)", fontSize: "var(--fui-text-xs)" }}>{sender.address}</span>
+                      <span>{sender.name}</span>
+                      <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-xs)" }}>{sender.address}</span>
                     </div>
-                  </TableCell>
+                  </TableHead>
                   <TableCell numeric>{grouped.format(sender.messages)}</TableCell>
                   <TableCell numeric>{grouped.format(sender.unread)}</TableCell>
                   <TableCell>
@@ -278,28 +312,20 @@ export const tableExamples: ExampleSet = {
     },
     {
       id: "selected",
-      title: "Selected rows",
-      description: "`data-selected` on a row tints it in Stormlight at the state strength; pair it with a checkbox in the row so the selection is not only a colour.",
-      code: `<TableRow data-selected={selected.has(sender.id) || undefined}>…</TableRow>`,
+      title: "Chosen rows",
+      description: "`data-selected` tints a row that is chosen. The check box in the row says it too, so the choice is not only a colour.",
+      code: `<TableRow data-selected={chosen.has(sender.id) || undefined}>
+  <TableHead scope="row">
+    <label>
+      <Checkbox checked={chosen.has(sender.id)} onCheckedChange={(checked) => choose(sender.id, checked)} />
+      {sender.name}
+    </label>
+  </TableHead>
+  <TableCell numeric>{sender.messages}</TableCell>
+</TableRow>`,
       render: () => (
         <div style={{ width: "100%" }}>
-          <Table>
-            <caption className="fui-sr-only">Senders, one selected</caption>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Sender</TableHead>
-                <TableHead numeric>Messages</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {SENDERS.slice(0, 2).map((sender, index) => (
-                <TableRow data-selected={index === 0 || undefined} key={sender.address}>
-                  <TableCell>{sender.name}</TableCell>
-                  <TableCell numeric>{grouped.format(sender.messages)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <ChosenSenders />
         </div>
       ),
       align: "start",

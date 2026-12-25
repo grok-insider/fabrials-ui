@@ -1,12 +1,11 @@
 /* Table, DescriptionList and Timeline. */
 @layer components {
   .fui-table-scroll {
-    /* Positioned so visually hidden text in a cell (a caption, an "Actions" header) stays inside the scroll region instead of
-       widening the page on a phone (Palanaeum, 0.9). */
+    /* Positioned so that hidden text in a cell (a caption, an "Actions" head) stays inside the region instead of widening the
+       page on a phone. */
     position: relative;
     max-width: 100%;
     overflow-x: auto;
-    border: 0;
     border-radius: var(--fui-radius-plate);
     background: var(--card);
   }
@@ -17,75 +16,71 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    text-align: start;
     font-size: var(--fui-text-sm);
-    background: var(--card);
   }
   .fui-table caption {
-    padding: var(--fui-space-3) var(--fui-space-4);
+    padding-block: var(--fui-space-3);
     color: var(--muted-foreground);
     font-size: var(--fui-text-control);
     text-align: start;
-    caption-side: top;
   }
-  .fui-table th,
-  .fui-table td {
+  /* A cell is a cell whether it is a `td` or the name of its row, a `th` in the body. */
+  .fui-table :is(th, td) {
     padding: var(--fui-row-padding) var(--fui-space-4);
-    border-bottom: 1px solid var(--fui-separator);
+    border-block-end: 1px solid var(--fui-separator);
+    font-weight: var(--fui-weight-regular);
     text-align: start;
     vertical-align: middle;
   }
-  /* The head is a band inside the plate, not a row under a line. */
-  .fui-table th {
-    padding-block: var(--fui-space-2);
-    border-bottom-color: var(--border);
+  .fui-table > :last-child > tr:last-child > * {
+    border-block-end: 0;
+  }
+  /* The first column starts, and the last one ends, on the line of the text in the plates above. */
+  .fui-table :is(caption, tr > :first-child) {
+    padding-inline-start: var(--fui-space-5);
+  }
+  .fui-table :is(caption, tr > :last-child) {
+    padding-inline-end: var(--fui-space-5);
+  }
+  .fui-table :is(th, td)[data-numeric] {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .fui-table :is(thead, tfoot) :is(th, td) {
     background: var(--fui-surface-inset);
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-table thead th {
+    padding-block: var(--fui-space-2);
     color: var(--muted-foreground);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
-    font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-label);
     letter-spacing: var(--fui-tracking-label);
     white-space: nowrap;
-  }
-  /* A header cell in the body (a row's name) reads as a cell. */
-  .fui-table tbody th {
-    border-bottom-color: var(--fui-separator);
-    background: transparent;
   }
   .fui-table-scroll[data-sticky-header] thead th {
     position: sticky;
     top: 0;
     z-index: 1;
   }
-  .fui-table :is(th, td)[data-numeric] {
-    text-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-  .fui-table tbody tr:last-child td {
-    border-bottom: 0;
-  }
-  .fui-table tfoot td {
-    border-top: 1px solid var(--border);
-    border-bottom: 0;
-    background: var(--fui-surface-inset);
-    font-weight: var(--fui-weight-medium);
-  }
-  .fui-table tr[data-selected] :is(td, th) {
-    background: color-mix(in oklab, var(--brand) var(--fui-tint-strength), var(--card));
+  .fui-table tr[data-selected] > * {
+    background: var(--brand-soft);
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-table tbody tr:not([data-selected]):hover :is(td, th) {
+    .fui-table tbody tr:not([data-selected]):hover > * {
       background: var(--fui-surface-hover);
     }
-  }
-  /* Tables: whisper-quiet single-axis rule under inset header band. */
-  .fui-table thead th {
-    border-block-end: 1px solid var(--fui-separator);
   }
   @media (forced-colors: active) {
     .fui-table-scroll {
       border: 1px solid CanvasText;
+    }
+    /* The tint is gone: a chosen row is the bar at its start. */
+    .fui-table tr[data-selected] > :first-child {
+      border-inline-start: 3px solid Highlight;
+      padding-inline-start: calc(var(--fui-space-5) - 3px);
     }
   }
   .fui-timeline {
