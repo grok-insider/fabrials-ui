@@ -12,6 +12,10 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `Progress variant="scan"` is gone: leave `value` out. A search is `<Progress aria-label="Searching" size="sm" />`, the same role and name, with the band that crosses the track while a total is not known.
 - `Progress` loses `marks` and the type `ProgressMark`: say the threshold in `hint`, which is read with the bar. A level with limits is `Meter`, with `warnAt` and `dangerAt`; a value a person sets is `Slider`, which keeps its `marks`.
 
+### Changed
+
+- `Progress`: the first amount after an unknown one grows from the start of the track, in 240 ms; before, the bar began at 42 % and ran backwards. The segments of `steps` answer together (they queued for 40 ms each). A task whose `tone` is `success` or `danger` and that has no `value` holds its line still, because it is over; the root carries `data-working` while the light is on. Every rest (track, empty segment, ring) is `--fui-fill`. The line of an unknown amount is drawn by `.fui-progress-indicator[data-indeterminate]::before`: a rule of yours on the indicator itself moves there. A screen reader no longer hears "indeterminate progress" in English when the page is in another language.
+
 ## Design
 
 - Components › Collections: `Progress` has no `segments` and no `marks`; `steps` is the plan of a task.
@@ -25,6 +29,7 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 
 - `references/layout.md`, the recipe of a session (`<Progress segments={steps} label="Session" />` and the sentence under it): `<Progress label="Session" value={done} max={steps.length} steps={steps.length} showValue={false} hint={steps[done].label} />`, and "`Progress steps` fills one segment for each step that is done; `hint` names the current one."
 - `references/components.md`: delete the rows of `ScrambleText`, `useScramble` and of `Readout`.
+- `references/components.md`, the row of `Progress`, its last two sentences ("`segments` is the bar of a plan…" and "One bar uses one ladder…") go; what is left ends at "pass `locale` with the page's language", with "`steps` for a task of known steps (its plan: `hint` names the current one)". The row of `SourceTally` says "`Progress` without a value under a search field while results load".
 
 ## Third party
 

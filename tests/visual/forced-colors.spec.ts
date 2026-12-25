@@ -237,11 +237,11 @@ for (const scheme of ["light", "dark"] as const) {
       await open(page, "tests-feedback--progress-bars", scheme);
       const system = await palette(page);
       expect(await style(page, ".fui-progress-segment", ["borderTopColor"])).toEqual({ borderTopColor: system.CanvasText });
-      expect(await style(page, '.fui-progress-segment[data-filled="true"]', ["backgroundColor"], "::before")).toEqual({ backgroundColor: system.Highlight });
+      expect(await style(page, ".fui-progress-segment", ["backgroundColor"], "::before")).toEqual({ backgroundColor: system.Highlight });
       expect(await style(page, ".fui-progress-ring-fill", ["stroke"])).toEqual({ stroke: system.Highlight });
-      expect(await style(page, ".fui-progress-ring-track", ["stroke"])).toEqual({ stroke: system.GrayText });
-      const unknown = await style(page, ".fui-progress-indicator[data-indeterminate]", ["forcedColorAdjust", "animationName", "position", "backgroundImage"]);
-      expect(unknown).toMatchObject({ forcedColorAdjust: "none", animationName: "none", position: "static" });
+      expect(await style(page, ".fui-progress-ring-track", ["stroke", "strokeWidth"])).toEqual({ stroke: system.CanvasText, strokeWidth: "1px" });
+      const unknown = await style(page, ".fui-progress-indicator[data-indeterminate]", ["forcedColorAdjust", "animationName", "backgroundImage"], "::before");
+      expect(unknown).toMatchObject({ forcedColorAdjust: "none", animationName: "none" });
       expect(unknown.backgroundImage).toContain(system.Highlight);
       expect(await style(page, ".fui-progress-ring-light", ["display"])).toEqual({ display: "none" });
     });

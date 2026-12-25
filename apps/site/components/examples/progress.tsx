@@ -234,7 +234,7 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
       id: "unknown",
       title: "Before the total is known",
       description:
-        "Leave `value` out, or pass `null`, while the total is not known yet: the working light crosses the track instead of an invented percentage, and under reduced motion it holds still as a dashed line. When the total arrives the bar fills, and it eases to each new value. Work that will never have a total takes a `Spinner`.",
+        "Leave `value` out, or pass `null`, while the total is not known yet: the working light crosses the track instead of an invented percentage, and under reduced motion it holds still as a dashed line. When the total arrives the bar grows from the start, and it eases to each new value. A task that ended without a total (`success` or `danger`) holds the line still. Work that will never have a total takes a `Spinner`.",
       code: `<Progress
   label={done ? "Imported" : "Importing"}
   value={job.total === null ? null : job.done}
@@ -258,7 +258,7 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
       id: "steps",
       title: "Steps",
       description:
-        "`steps` cuts the bar into that many segments, for a task made of known steps: a form in steps, the files of a batch. The segments ink in order, and a value between two steps fills part of one. Say the step in words as well.",
+        "`steps` cuts the bar into that many segments, for a task made of known steps: a form in steps, the files of a batch. A value between two steps fills part of one. Say the step in words as well.",
       code: `<Progress
   label={\`Step \${step} of 4\`}
   value={step}

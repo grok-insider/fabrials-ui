@@ -1,8 +1,8 @@
 /* Progress, Meter, Spinner, ShimmerText and WorkingLight.
    What repeats here moves only opacity, translate or rotate: the browser's compositor does the work and the page stays idle. */
 @layer components {
-  /* Progress: a label row (what, and how far), the track, and a hint under it. The track and its fill are round by nature;
-     segments are steps; a ring closes clockwise. Without a value the track carries the working light (0.11 block). */
+  /* Progress: a label row (what, and how far), the track, and a hint under it. Steps cut the track, a ring closes clockwise,
+     and while the total is not known the track carries the working light. */
   .fui-progress {
     --fui-progress-fill: var(--chart-1);
     --fui-progress-thickness: 0.375rem;
@@ -10,6 +10,7 @@
     --fui-progress-light-1: var(--fui-light-1);
     --fui-progress-light-2: var(--fui-light-2);
     --fui-progress-light-3: var(--fui-light-3);
+    --fui-progress-way: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -17,6 +18,9 @@
     min-width: 0;
     font-size: var(--fui-text-control);
     line-height: 1.35;
+  }
+  .fui-progress:dir(rtl) {
+    --fui-progress-way: -1;
   }
   .fui-progress[data-size="sm"] {
     --fui-progress-thickness: 0.25rem;
@@ -74,7 +78,7 @@
     height: var(--fui-progress-thickness);
     overflow: hidden;
     border-radius: var(--fui-radius-full);
-    background: var(--muted);
+    background: var(--fui-fill);
   }
   .fui-progress-indicator {
     display: block;
@@ -83,10 +87,16 @@
     background: var(--fui-progress-fill);
     transition: width var(--fui-duration-slow) var(--fui-ease);
   }
-  /* Work whose amount is not known yet, held still (reduced motion): a dashed line in the light. It moves in the 0.11 block. */
+  /* The total is not known: the fill waits at nothing, so the first amount grows from the start, and a line of its own lies on
+     the track. Held still, that line is dashed. */
   .fui-progress-indicator[data-indeterminate] {
-    width: 100%;
-    border-radius: 0;
+    width: 0;
+    transition: none;
+  }
+  .fui-progress-indicator[data-indeterminate]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
     background: repeating-linear-gradient(
       90deg,
       color-mix(in oklab, var(--fui-progress-light-1) 60%, transparent) 0 0.375rem,
@@ -103,7 +113,7 @@
   .fui-progress[data-size="lg"] .fui-progress-hint {
     font-size: var(--fui-text-control);
   }
-  /* Steps: the track is a row of segments that fill in turn. */
+  /* Steps: the track is a row of segments. */
   .fui-progress-track[data-steps] {
     display: flex;
     gap: var(--fui-progress-gap);
@@ -111,13 +121,12 @@
     border-radius: 0;
     background: none;
   }
-  /* An empty segment and the rest of a ring are drawn like a ruler's ticks: their count and extent must read. */
   .fui-progress-segment {
     flex: 1 1 0;
     min-width: 0;
     overflow: hidden;
     border-radius: var(--fui-radius-full);
-    background: var(--border);
+    background: var(--fui-fill);
   }
   .fui-progress-segment::before {
     content: "";
@@ -126,7 +135,7 @@
     height: 100%;
     border-radius: inherit;
     background: var(--fui-progress-fill);
-    transition: width var(--fui-duration-slow) var(--fui-ease) calc(var(--i, 0) * 40ms);
+    transition: width var(--fui-duration-slow) var(--fui-ease);
   }
   /* The ring: the circle beside its label and hint; at lg the value sits inside it. */
   .fui-progress[data-variant="ring"] {
@@ -185,7 +194,7 @@
   }
   .fui-progress-ring-track {
     fill: none;
-    stroke: var(--border);
+    stroke: var(--fui-fill);
   }
   .fui-progress-ring-fill {
     fill: none;
@@ -201,48 +210,27 @@
   .fui-progress-ring-light {
     display: none;
   }
-  @media (forced-colors: active) {
-    /* A ring: the rest of the circle in GrayText, the part done in Highlight. */
-    .fui-progress-ring-track {
-      stroke: GrayText;
-    }
-    .fui-progress-ring-fill {
-      stroke: Highlight;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-progress-indicator[data-indeterminate] {
-      position: absolute;
-      inset-block: 0;
-      inset-inline-start: 0;
+  /* A band crosses the track, or turns round the ring, for as long as the work goes on. */
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .fui-progress[data-working] .fui-progress-indicator::before {
+      inset-inline-end: auto;
       width: 42%;
       border-radius: inherit;
       background: linear-gradient(
-        90deg,
+        calc(var(--fui-progress-way) * 90deg),
         transparent,
         var(--fui-progress-light-3) 30%,
         var(--fui-progress-light-1) 70%,
         var(--fui-progress-light-2) 96%,
         transparent
       );
-      animation: fui-progress-sweep var(--fui-duration-loop) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      animation: fui-progress-sweep var(--fui-duration-loop) ease-in-out infinite;
     }
-    .fui-progress-indicator[data-indeterminate]:dir(rtl) {
-      background: linear-gradient(
-        270deg,
-        transparent,
-        var(--fui-progress-light-3) 30%,
-        var(--fui-progress-light-1) 70%,
-        var(--fui-progress-light-2) 96%,
-        transparent
-      );
-      animation-name: fui-progress-sweep-rtl;
-    }
-    .fui-progress-ring[data-indeterminate] .fui-progress-ring-track {
-      stroke: var(--border);
+    .fui-progress[data-working] .fui-progress-ring-track {
+      stroke: var(--fui-fill);
       stroke-dasharray: none;
     }
-    .fui-progress-ring-light {
+    .fui-progress[data-working] .fui-progress-ring-light {
       display: block;
       position: absolute;
       inset: 0;
@@ -265,20 +253,19 @@
     }
   }
   @media (forced-colors: active) {
-    .fui-progress-indicator[data-indeterminate] {
+    .fui-progress-indicator[data-indeterminate]::before {
       forced-color-adjust: none;
-      position: static;
-      width: 100%;
-      border-radius: 0;
-      background: repeating-linear-gradient(90deg, Highlight 0 0.5rem, transparent 0.5rem 0.875rem);
-      animation: none;
+      background: repeating-linear-gradient(90deg, Highlight 0 0.375rem, transparent 0.375rem 0.625rem);
     }
+    /* A ring: a thin circle, and the part done as a thick one. */
+    .fui-progress-ring-track {
+      stroke: CanvasText;
+      stroke-width: 1px;
+    }
+    .fui-progress-ring-fill,
     .fui-progress-ring[data-indeterminate] .fui-progress-ring-track {
       stroke: Highlight;
-      stroke-dasharray: 6 4;
-    }
-    .fui-progress-ring-light {
-      display: none;
+      stroke-width: var(--fui-progress-ring-stroke);
     }
   }
   .fui-meter {
@@ -564,18 +551,10 @@
   }
   @keyframes fui-progress-sweep {
     from {
-      translate: -100% 0;
+      translate: calc(var(--fui-progress-way) * -100%) 0;
     }
     to {
-      translate: 240% 0;
-    }
-  }
-  @keyframes fui-progress-sweep-rtl {
-    from {
-      translate: 100% 0;
-    }
-    to {
-      translate: -240% 0;
+      translate: calc(var(--fui-progress-way) * 240%) 0;
     }
   }
   }

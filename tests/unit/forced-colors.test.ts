@@ -60,7 +60,7 @@ const selectors = [
   ".fui-input-group:has(.fui-input-group-control:focus-visible)",
   // the same parts elsewhere: the sliding plate is gone, work of unknown length is a dashed line
   ".fui-toggle-group[data-indicator]::before",
-  ".fui-progress-indicator[data-indeterminate]",
+  ".fui-progress-indicator[data-indeterminate]::before",
   ".fui-progress-ring[data-indeterminate] .fui-progress-ring-track",
 ];
 
@@ -95,7 +95,7 @@ test("group 1 marks keep their own colour and get a CanvasText edge", () => {
 });
 
 test("every color these parts get is a system color, a mix of them, or the timeline dot's own tone", () => {
-  const values = selectors.flatMap((selector) => Object.values(forced(selector))).join("; ");
+  const values = selectors.flatMap((selector) => Object.entries(forced(selector)).flatMap(([property, value]) => (property === "stroke-width" ? [] : [value]))).join("; ");
   assert.deepEqual([...values.matchAll(/var\((--[\w-]+)/g)].map((match) => match[1]), ["--fui-timeline-color"]);
   assert.doesNotMatch(values, /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/);
   for (const mix of values.matchAll(/color-mix\(([^)]*)\)/g)) assert.match(mix[1]!, /in srgb, Highlight \d+%, Canvas/);

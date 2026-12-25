@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Progress } from "@fabrials/ui";
+import { useState } from "react";
+import { Button, Progress } from "@fabrials/ui";
 import { Showcase } from "../showcase";
 import { progressExamples } from "../../apps/site/components/examples/progress";
 
@@ -37,6 +38,27 @@ export const Playground: Story = {
       <Progress {...args} />
     </div>
   ),
+};
+
+export const TotalArrives: Story = {
+  name: "The total arrives",
+  parameters: { layout: "padded" },
+  render: function TotalArrives() {
+    const [value, setValue] = useState<number | null>(null);
+    return (
+      <div style={{ display: "grid", gap: "1rem", justifyItems: "start", maxWidth: "26rem" }}>
+        <Progress hint={value === null ? "Counting messages" : "1,204 of 1,940 messages"} label="Importing" style={{ width: "100%" }} value={value} />
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          <Button onClick={() => setValue(62)} size="sm" variant="secondary">
+            Count
+          </Button>
+          <Button onClick={() => setValue(null)} size="sm" variant="ghost">
+            Start again
+          </Button>
+        </div>
+      </div>
+    );
+  },
 };
 
 export const UnknownTotal: Story = {

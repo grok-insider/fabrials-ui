@@ -675,16 +675,17 @@ function ProgressPage() {
           </div>
         </Frame>
       </Block>
-      <Block title="Total not known yet" description="Without a value the track carries the working light (a dashed line under reduced motion); a tone that says an outcome paints it in its colour.">
+      <Block title="Total not known yet" description="Without a value the track carries the working light (a dashed line under reduced motion); a tone that says an outcome paints it in its colour, and a task that ended without a total holds it still.">
         <Frame width={480}>
           <div className="catalogue-stack" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
             <Progress label="Counting messages" hint="The total arrives with the first page" />
             <Progress aria-label="Preparing the upload" size="sm" />
             <Progress label="Retrying" tone="warning" size="lg" hint="Attempt 2 of 5" />
+            <Progress label="South workspace" tone="danger" hint="Stopped before the first page: the password was refused" />
           </div>
         </Frame>
       </Block>
-      <Block title="Steps" description="steps cuts the bar into segments that ink in order: a form in steps, the files of a batch. A value between two steps fills part of a segment.">
+      <Block title="Steps" description="steps cuts the bar into segments: a form in steps, the files of a batch. A value between two steps fills part of one.">
         <Frame width={480}>
           <div className="catalogue-stack" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
             <Progress label="Step 2 of 4" max={4} showValue={false} steps={4} value={2} hint="Account, then workspace, then billing" />

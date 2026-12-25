@@ -24,7 +24,7 @@ const animations = (page: Page) =>
       type: name('.fui-agent-thinking svg[data-variant="type"]'),
       fill: name('.fui-agent-thinking svg[data-variant="fill"]'),
       spinner: name(".fui-spinner", "::before"),
-      sweep: name(".fui-progress-indicator[data-indeterminate]"),
+      sweep: name(".fui-progress-indicator[data-indeterminate]", "::before"),
       words: name(".fui-shimmer-text"),
       refine: name(".fui-generation-refine"),
       page: name(".fui-generation-page:not([data-progress])"),

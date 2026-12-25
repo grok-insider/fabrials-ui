@@ -13,7 +13,8 @@ export type ProgressProps = Omit<BaseProgress.Root.Props, "className" | "childre
   locale?: Intl.LocalesArgument;
   /**
    * How far the task has gone, from `min` (0) to `max` (100). Leave it out, or pass `null`, while the total is not known yet:
-   * the track then carries the working light instead of an invented percentage.
+   * the track then carries the working light instead of an invented percentage. A `success` or `danger` tone holds it still,
+   * because the work has ended.
    */
   value?: number | null;
   /** What is progressing, at the start of the label row (beside a ring); it names the bar. Without it, give an `aria-label`. */
@@ -27,7 +28,7 @@ export type ProgressProps = Omit<BaseProgress.Root.Props, "className" | "childre
   size?: "sm" | "default" | "md" | "lg";
   /** `bar` (default), or `ring`: a circle that closes clockwise, with the label and hint beside it. */
   variant?: "bar" | "ring";
-  /** Cuts the bar into that many segments, for a task of known steps (a form in steps, the files of a batch); they ink in order. A bar with a value only. */
+  /** Cuts the bar into that many segments, for a task of known steps (a form in steps, the files of a batch). A bar with a value only. */
   steps?: number;
   /** Parts placed before the track, the way shadcn composes it: `ProgressLabel` and `ProgressValue`. */
   children?: ReactNode;
@@ -51,6 +52,7 @@ export function Progress({
   variant = "bar",
   steps,
   children,
+  getAriaValueText,
   "aria-describedby": describedBy,
   ...props
 }: ProgressProps) {
@@ -72,7 +74,10 @@ export function Progress({
       data-tone={tone}
       data-size={scale === "default" ? undefined : scale}
       data-variant={ring ? "ring" : undefined}
+      data-working={(!known && tone !== "success" && tone !== "danger") || undefined}
       aria-describedby={[describedBy, hint != null ? hintId : undefined].filter(Boolean).join(" ") || undefined}
+      // Base UI words an unknown amount in English. Left without words, a screen reader says it in its own language.
+      {...(known || getAriaValueText ? { getAriaValueText } : { "aria-valuetext": undefined })}
       className={classes("fui-progress", className)}
       {...props}
     >
@@ -98,13 +103,7 @@ export function Progress({
 function ProgressSegments({ count, percent }: { count: number; percent: number }) {
   const done = (percent / 100) * count;
   return Array.from({ length: count }, (_, index) => (
-    <span
-      aria-hidden
-      className="fui-progress-segment"
-      data-filled={done >= index + 1 || undefined}
-      key={index}
-      style={{ "--i": index, "--fill": clamp(done - index, 0, 1) } as CSSProperties}
-    />
+    <span aria-hidden className="fui-progress-segment" key={index} style={{ "--fill": clamp(done - index, 0, 1) } as CSSProperties} />
   ));
 }
 
@@ -119,17 +118,16 @@ function ProgressRing({ percent, size }: { percent: number | null; size: keyof t
     >
       <svg aria-hidden focusable="false" viewBox={`0 0 ${box} ${box}`}>
         <circle className="fui-progress-ring-track" cx={centre} cy={centre} pathLength={100} r={radius} strokeWidth={stroke} />
-        {percent ? (
-          <circle
-            className="fui-progress-ring-fill"
-            cx={centre}
-            cy={centre}
-            pathLength={100}
-            r={radius}
-            strokeWidth={stroke}
-            style={{ strokeDashoffset: 100 - percent }}
-          />
-        ) : null}
+        <circle
+          className="fui-progress-ring-fill"
+          cx={centre}
+          cy={centre}
+          pathLength={100}
+          r={radius}
+          strokeWidth={stroke}
+          // At nothing the stroke's round ends would still draw a dot.
+          style={{ strokeDashoffset: 100 - (percent ?? 0), visibility: percent ? undefined : "hidden" }}
+        />
       </svg>
       {percent == null ? <span aria-hidden className="fui-progress-ring-light" /> : null}
     </ProgressTrack>

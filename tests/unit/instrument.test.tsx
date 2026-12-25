@@ -134,7 +134,7 @@ const gradients = styleRules(everywhere).flatMap(({ selectors, declarations }) =
 // field's bone while it loads and a night sky.
 const drawings = [
   /^\.fui-working-light::before$/,
-  /^\.fui-progress-(indicator\[data-indeterminate\]|ring-light)/,
+  /^\.fui-progress(\[data-working\] \.fui-progress)?-(indicator|ring-light)\b/,
   /^\.fui-spinner$/,
   /^\.fui-generation-/,
   /^\.fui-input\.fui-native-select$/,
