@@ -163,13 +163,40 @@ A status that takes a sentence is a `Popover` behind a ghost button named with i
 
 ### How overlays arrive and leave
 
-- Everything that comes over the page fades and comes 4 px from the side it belongs to in 150 ms, and leaves in 100. A sheet no longer slides across its own width and a menu no longer grows. Reduced motion keeps the fade.
+- Everything that comes over the page fades in 150 ms and leaves in 100. A menu, a popover and a sheet come 4 px from the side they belong to, and a dialog grows from 98 %: a sheet no longer slides across its own width and a menu no longer grows. Reduced motion keeps the fade, in the same lengths.
+- A tooltip, a veil and the palette take 100 ms both ways. What a key opened is there at once: a menu, a list, a popover and a tooltip.
+- A drawer comes and goes as a sheet does. One that a finger lets go settles in 240 ms, or goes on down at the speed it was thrown.
+- Nothing to change in a product. One that animates `.fui-menu` or `.fui-popover` from their `data-side` can write the distance in `--fui-overlay-from` on `.fui-positioner`.
+
+### Tooltip, hover card and popover
+
+- The keys in a tooltip are words at the end of its line, a step back, and it is as high with them as without: 28 px, where it was 32.
+- `PopoverClose` says the word of every close key, `labels.dialog.close` in `LabelsProvider`. `label` still wins, and the default is still `Close`.
+
+## Design
+
+Sentences of `DESIGN.md` that change, with what to write instead.
+
+- **Surface and finish**, the table. "Menu, popover, toast, tooltip" is "Menu, popover, toast, the command palette". A row of its own: "Tooltip | Ink, the opposite of the page, and `--fui-shadow-md`". "Dialog, sheet | The same with `--fui-shadow-lg` and a veil" is "Dialog, sheet, drawer | The same with `--fui-shadow-lg` and a veil. One veil at a time: a dialog over another brings its own and the one behind goes, so the page keeps one tone". And a new row: "Notice | The neutral fill, whatever it lies on. Its glyph has the colour of the tone, and its title is ink".
+- **Motion**, the vocabulary. "It fades and comes 4 px from its trigger's side (a dialog grows from 98 %) in 150 ms, and leaves in 100" is "It fades and comes 4 px from the side it belongs to (a dialog in the middle grows from 98 %) in 150 ms, and leaves in 100. A tooltip, a veil and the command palette take 100 both ways. A drawer that a finger lets go settles in 240, or goes on down at the speed it was thrown".
+- **Components**, Overlays: "Dialog, AlertDialog, Sheet, Drawer (the sheet of a phone, which goes with the finger), DropdownMenu (with submenus), ContextMenu, ImageViewer (a dark stage in both themes), Tooltip, Popover (with `PopoverClose`), HoverCard, Command (with CommandTrigger), ConfirmDialog (and `useConfirm` for a confirm you can await), Toaster (with `toast`), ZoomPan (a viewport that zooms anything)." `StatusPopover` goes, and Drawer and Toaster come in.
+- **Components**, Patterns: "SidePanel (a docked detail pane, a sheet on a phone)" is "SidePanel (the detail of a row: docked, or a sheet on a phone, and one element at both)". "InlineConfirm (a question in place, for "End the session early?")" stays.
+- **Components**, after the lists: "Rows are one thing in every list that floats: 32 px, a neutral fill under the pointer or the keys, a tick on what is on, and one line where everything that ends a row ends."
 
 ## Third party
 
 - Remove `sonner` and `cmdk` from `packages/ui/package.json`. Nothing in `packages/` or `apps/site` imports them.
 - A row for `THIRD_PARTY.md`: cmdk 1.1.1 (the list with virtual focus) and command-score (its scores), MIT, Paco Coursey and Conrad Irwin, adapted in `packages/ui/src/command-core.ts`, which carries the notice.
 - `docs/provenance.md` still names both packages (lines 27 and 34 to 39).
+## Requests
+
+- "A tree view, a bottom drawer, a time picker, a menubar, more chart kinds": the drawer is done.
+- "`AlertDialogAction` is a plain button and the host closes the dialog": done. Its comment and its page say so, and `closeOnClick` closes it.
+- "Move `recharts`, `embla-carousel-react`, `cmdk` and `react-resizable-panels` to optional peers or subpaths": `cmdk` is gone.
+- "Remove deprecated names": `DialogActions`, `StatusPopover`, `CommandOptionList` and `CommandOption` are gone. `variant` of `Alert`, `destructive` of `DropdownMenuItem`, and `children` and `returnFocusRef` of `InlineConfirm` are deprecated and can go in the next breaking release.
+- New, open: the search of a palette does not fold accents ("medico" does not find "médico"), as cmdk's did not.
+- New, open: a server draws only the room of a `SidePanel` that is open from the start; its content comes when the page hydrates.
+
 ## Tokens
 
 - **`--fui-scrim`, light: 28 % instead of 40.** `light-dark(oklch(0.12 0 0 / 28%), oklch(0 0 0 / 72%))`. Looked at over a settings page and under a sheet: at 40 % the page turns `#989898`, darker than anything the light theme draws, and at 28 it is `#b7b7b7`, still paper, while a white dialog stands out from it as well as before. Dark stays.

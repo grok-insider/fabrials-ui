@@ -129,6 +129,7 @@ import {
   PageHeader,
   Popover,
   PopoverContent,
+  PopoverTitle,
   PopoverTrigger,
   SectionHeader,
   Select,
@@ -175,7 +176,6 @@ import {
   Toaster,
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
   TruncatedText,
   WorkspaceShell,
@@ -366,29 +366,34 @@ const demos: Record<string, () => ReactNode> = {
   ),
   tooltip: () => (
     <Frame inline>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger render={<Button variant="outline" aria-label="Refresh records" />}>Refresh</TooltipTrigger>
-          <TooltipContent>Refresh records</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger render={<Button variant="outline" />}>Sync now</TooltipTrigger>
+        <TooltipContent>Reads the new messages only</TooltipContent>
+      </Tooltip>
     </Frame>
   ),
   "hover-card": () => (
     <Frame inline>
       <HoverCard>
-        <HoverCardTrigger render={<Button variant="outline" />}>North workspace</HoverCardTrigger>
-        <HoverCardContent className="w-64 text-sm">
-          Synthetic workspace. No credentials are loaded.
-        </HoverCardContent>
+        <HoverCardTrigger className="fui-link" href="#north">
+          North workspace
+        </HoverCardTrigger>
+        <HoverCardContent className="text-sm">Three people and nine keys. Last used on 18 December.</HoverCardContent>
       </HoverCard>
     </Frame>
   ),
   popover: () => (
     <Frame inline>
       <Popover>
-        <PopoverTrigger render={<Button variant="outline" />}>Pick a range</PopoverTrigger>
-        <PopoverContent className="text-sm">Last 7 days, last 30 days.</PopoverContent>
+        <PopoverTrigger render={<Button variant="outline" />}>Columns</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Columns</PopoverTitle>
+          {["Owner", "Size", "Last change"].map((column) => (
+            <Label key={column} className="flex items-center gap-2">
+              <Checkbox defaultChecked /> {column}
+            </Label>
+          ))}
+        </PopoverContent>
       </Popover>
     </Frame>
   ),

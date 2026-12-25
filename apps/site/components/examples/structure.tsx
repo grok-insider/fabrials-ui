@@ -51,6 +51,7 @@ import {
   TabsTrigger,
   Tooltip,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
 } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
@@ -400,27 +401,45 @@ export const dropdownMenuExamples: ExampleSet = {
 export const tooltipExamples: ExampleSet = {
   examples: [
     {
-      id: "name",
-      title: "Repeat a name, never hide one",
-      description: "A tooltip repeats what a control is for, on hover and on keyboard focus. It is never the only place a name lives: an icon button keeps its `aria-label` (or use `IconButton`, which does both).",
+      id: "more",
+      title: "What a button does not say",
+      description:
+        "On hover and on keyboard focus. The button is described by its tooltip, so a screen reader says it after the name. A touch screen shows none: what a person needs to go on is written in the page.",
       code: `<Tooltip>
-  <TooltipTrigger render={<Button variant="outline" aria-label="Star sender" />}>
-    <Star aria-hidden />
-  </TooltipTrigger>
-  <TooltipContent>Star sender</TooltipContent>
+  <TooltipTrigger render={<Button variant="outline" />}>Sync now</TooltipTrigger>
+  <TooltipContent>Reads the new messages only</TooltipContent>
 </Tooltip>`,
       render: () => (
-        <div style={{ display: "flex", gap: "var(--fui-space-2)" }}>
-          <Tooltip>
-            <TooltipTrigger render={<Button aria-label="Star sender" size="icon" variant="outline" />}>
+        <Tooltip>
+          <TooltipTrigger render={<Button variant="outline" />}>Sync now</TooltipTrigger>
+          <TooltipContent>Reads the new messages only</TooltipContent>
+        </Tooltip>
+      ),
+    },
+    {
+      id: "name",
+      title: "The name of an icon",
+      description:
+        "`IconButton` brings its own: `label` is the name of the button and the words of the tooltip, and `shortcut` its keys. Inside a `TooltipProvider` the first one waits for the pointer to rest, and its neighbours open at once.",
+      code: `<TooltipProvider>
+  <IconButton label="Star" shortcut="S"><Star aria-hidden /></IconButton>
+  <IconButton label="Archive" shortcut="E"><Archive aria-hidden /></IconButton>
+  <IconButton label="Delete" shortcut="Del"><Trash2 aria-hidden /></IconButton>
+</TooltipProvider>`,
+      render: () => (
+        <TooltipProvider>
+          <div style={{ display: "flex", gap: "var(--fui-space-1)" }}>
+            <IconButton label="Star" shortcut="S">
               <Star aria-hidden />
-            </TooltipTrigger>
-            <TooltipContent>Star sender</TooltipContent>
-          </Tooltip>
-          <IconButton label="Archive all" variant="outline">
-            <Archive aria-hidden />
-          </IconButton>
-        </div>
+            </IconButton>
+            <IconButton label="Archive" shortcut="E">
+              <Archive aria-hidden />
+            </IconButton>
+            <IconButton label="Delete" shortcut="Del">
+              <Trash2 aria-hidden />
+            </IconButton>
+          </div>
+        </TooltipProvider>
       ),
     },
   ],

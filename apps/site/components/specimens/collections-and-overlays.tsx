@@ -330,8 +330,8 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   /* ------------------------------------------------------------- Overlays */
   tooltip: () => (
     <div className="flex flex-col items-center gap-1.5">
-      <span className="rounded-sm bg-foreground px-2.5 py-1 text-[11px] font-medium text-background">
-        Copy snippet · ⌘C
+      <span className="flex gap-2 rounded-sm bg-foreground px-2 py-1 text-[11px] text-background">
+        Copy snippet <span className="opacity-70">⌘ C</span>
       </span>
       <Button size="xs" variant="outline">
         Copy
@@ -340,23 +340,25 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   ),
 
   popover: () => (
-    <div className="grid w-full max-w-[13rem] gap-1 text-left">
-      <div className="flex justify-start">
-        <span className="rounded-md bg-card px-2 py-0.5 text-[10px] font-medium text-foreground">Options</span>
-      </div>
-      <div className="rounded-lg border border-border bg-popover p-2 shadow-sm">
-        <div className="flex items-center justify-between text-[11px] font-medium text-foreground">
-          <span>Display density</span>
+    <div className="grid w-full max-w-[11rem] justify-items-start gap-1 text-left">
+      <Button size="xs" variant="outline">
+        Columns
+      </Button>
+      <div className="grid w-full gap-1 rounded-lg border border-border bg-popover p-2 text-[10px] text-foreground shadow-sm">
+        <div className="flex items-center justify-between text-[11px] font-semibold">
+          <span>Columns</span>
           <X size={11} className="text-muted-foreground" />
         </div>
-        <div className="mt-1 text-[10px] text-muted-foreground">Compact rows · 36 px</div>
+        <span className="flex items-center gap-1.5">
+          <Check size={10} /> Owner
+        </span>
       </div>
     </div>
   ),
 
   "hover-card": () => (
     <div className="grid w-full max-w-[13.5rem] gap-1 text-left">
-      <span className="font-mono text-[10px] text-brand-ink underline underline-offset-2">@kaladin</span>
+      <span className="text-[11px] text-brand-ink underline underline-offset-2">Kaladin S.</span>
       <div className="flex items-center gap-2 rounded-lg border border-border bg-popover p-2 shadow-sm">
         <Avatar size="sm">
           <AvatarFallback>KS</AvatarFallback>
