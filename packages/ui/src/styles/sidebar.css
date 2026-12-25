@@ -525,8 +525,9 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+  /* A label that is a key goes with them: out of sight it would still be a stop of Tab. */
   .fui-sidebar[data-collapsible="icon"]
-    :is(.fui-sidebar-group-action, .fui-sidebar-menu-action, .fui-sidebar-menu-sub, .fui-sidebar-search, .fui-sidebar-input, .fui-sidebar-menu-item > .fui-sidebar-menu-badge) {
+    :is(.fui-sidebar-group-action, .fui-sidebar-group-label:is(a, button), .fui-sidebar-menu-action, .fui-sidebar-menu-sub, .fui-sidebar-search, .fui-sidebar-input, .fui-sidebar-menu-item > .fui-sidebar-menu-badge) {
     display: none;
   }
   /* The rows under it are not there, so the row that holds the current one says where the person is. */

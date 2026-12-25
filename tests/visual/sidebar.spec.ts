@@ -130,6 +130,28 @@ test("folded to icons, everything stands on one line and every icon is a target 
   }
 });
 
+test("folded to icons, Tab stops at the rows and at nothing that cannot be seen", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await open(page);
+  const sidebar = page.locator('.fui-sidebar[data-collapsible="icon"]').first();
+  // The group whose name folds it, as in shadcn's examples.
+  await sidebar.locator(".fui-sidebar-group-label").evaluate((node) => {
+    const name = document.createElement("button");
+    name.className = node.className;
+    name.textContent = node.textContent;
+    node.replaceWith(name);
+  });
+  await sidebar.getByRole("button", { name: "Settings" }).focus();
+  const stops: string[] = [];
+  const stop = () => page.evaluate(() => (document.activeElement?.closest(".fui-sidebar") ? document.activeElement.textContent : null));
+  for (let name = await stop(); name; name = await stop()) {
+    stops.push(name);
+    expect(await page.evaluate(() => document.activeElement!.getBoundingClientRect().width), name).toBe(36);
+    await page.keyboard.press("Shift+Tab");
+  }
+  expect(stops).toEqual(["Settings", "Reports", "Members3", "Invoices", "Projects", "Overview"]);
+});
+
 test("folded to icons, the row that holds the current one stands for it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page, SHAPES);
