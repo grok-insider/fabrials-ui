@@ -81,30 +81,27 @@ function ImportDemo() {
   );
 }
 
-type Search = { searching: boolean; results: string[] };
-
-const SEARCH: readonly Frame<Search>[] = [
-  { at: 0, state: { searching: true, results: [] } },
-  { at: 2400, state: { searching: false, results: ["Rotate a virtual key", "Key budgets and limits", "Revoking a key"] } },
+const SEARCHING: readonly Frame<boolean>[] = [
+  { at: 0, state: true },
+  { at: 2400, state: false },
 ];
 
 function SearchDemo() {
-  const { state, replay } = useScript(SEARCH);
+  const { state: searching, replay } = useScript(SEARCHING);
   return (
     <div style={stack}>
-      <div style={{ display: "grid", gap: "var(--fui-space-1-5)" }}>
+      {/* The bar and the results have their places from the start: nothing moves when it goes and they come. */}
+      <div style={{ display: "grid", gridTemplateRows: "auto 0.25rem", gap: "var(--fui-space-1-5)" }}>
         <SearchInput aria-label="Search the docs" defaultValue="virtual keys" />
-        {state.searching ? <Progress aria-label="Searching the docs" size="sm" /> : null}
+        {searching ? <Progress aria-label="Searching the docs" size="sm" /> : null}
       </div>
-      {state.results.length ? (
-        <ItemGroup>
-          {state.results.map((result) => (
-            <Item key={result}>
-              <ItemContent>{result}</ItemContent>
-            </Item>
-          ))}
-        </ItemGroup>
-      ) : null}
+      <ItemGroup style={{ visibility: searching ? "hidden" : undefined }}>
+        {["Rotate a virtual key", "Key budgets and limits", "Revoking a key"].map((result) => (
+          <Item key={result}>
+            <ItemContent>{result}</ItemContent>
+          </Item>
+        ))}
+      </ItemGroup>
       <div style={row}>
         <ReplayButton label="Search again" onClick={replay} />
       </div>
