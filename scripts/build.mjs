@@ -4,6 +4,7 @@ import { cp, readdir, copyFile, readFile, rename, rm, writeFile } from "node:fs/
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { subpaths } from "./subpaths.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Each package builds into dist.next and then replaces dist in one rename, so a
@@ -89,20 +90,8 @@ export async function bundle(name, outDir) {
       outDir,
       emptyOutDir: true,
       lib: {
-        // Subpath exports that the index does not re-export are entries of their own,
-        // or tree-shaking drops what the index does not use.
-        entry:
-          name === "ui"
-            ? {
-                index: resolve(directory, "src/index.ts"),
-                dither: resolve(directory, "src/dither.ts"),
-                "spreadsheet-read": resolve(directory, "src/spreadsheet-read.ts"),
-                export: resolve(directory, "src/export.ts"),
-              }
-            : {
-                index: resolve(directory, "src/index.tsx"),
-                markdown: resolve(directory, "src/markdown.ts"),
-              },
+        // Every published module is an entry of its own: tree-shaking drops from the others what the index does not use.
+        entry: Object.fromEntries(subpaths(name).map(({ module, source }) => [module, source])),
         formats: ["es"],
       },
       rolldownOptions: {

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import ts from "typescript";
 import { bundle, isClientSource } from "../../scripts/build.mjs";
+import { subpaths } from "../../scripts/subpaths.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const packages = ["ui", "ai-ui"] as const;
@@ -304,12 +305,25 @@ function assertBuilt(pkg: (typeof packages)[number], dist: string) {
   }
 }
 
-test("a build writes the banner on the modules whose source has the directive, and on no other", async () => {
+/** The values a built module exports, read from its text: outside the repository it cannot load the libraries it imports. */
+function builtValues(file: string) {
+  const { statements } = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest);
+  return statements.flatMap((statement) =>
+    ts.isExportDeclaration(statement) && statement.exportClause && ts.isNamedExports(statement.exportClause)
+      ? statement.exportClause.elements.map((element) => element.name.text)
+      : [],
+  );
+}
+
+test("a build writes the banner on the modules whose source has the directive, and every published module whole", async () => {
   for (const pkg of packages) {
     const out = mkdtempSync(join(tmpdir(), `fabrials-${pkg}-boundaries-`));
     try {
       await bundle(pkg, out);
       assertBuilt(pkg, out);
+      // The declarations are written from the source, so what it exports is what they promise.
+      for (const { specifier, module, source } of subpaths(pkg))
+        assert.deepEqual(builtValues(resolve(out, `${module}.js`)).sort(), Object.keys(await import(source)).sort(), specifier);
       if (pkg !== "ui") continue;
       // The built helpers are plain modules a server can load and call.
       const format = await import(resolve(out, "format.js"));

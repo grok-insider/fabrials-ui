@@ -563,8 +563,6 @@ test("the export module has no directive, reads no network and is a subpath of i
   assert.doesNotMatch(module, /\bfetch\(|XMLHttpRequest/);
   const manifest = JSON.parse(readFileSync(new URL("../../packages/ui/package.json", import.meta.url), "utf8")) as { exports: Record<string, unknown> };
   assert.deepEqual(manifest.exports["./export"], { types: "./dist/export.d.ts", import: "./dist/export.js" });
-  const build = readFileSync(new URL("../../scripts/build.mjs", import.meta.url), "utf8");
-  assert.match(build, /export: resolve\(directory, "src\/export\.ts"\)/);
 });
 
 test("the pure modules carry no client directive, and the ones with hooks do (the build marks a module by its source)", () => {
