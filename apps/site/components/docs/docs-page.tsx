@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/intent-link";
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger, PageHeader } from "@fabrials/ui";
 import { DocsToc, DocsTocLinks, type DocsTocItem } from "@/components/docs/docs-toc";

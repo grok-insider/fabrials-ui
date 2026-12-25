@@ -1,5 +1,5 @@
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/intent-link";
 import { readFile } from "node:fs/promises";
 import { notFound } from "next/navigation";
 import { Info } from "lucide-react";

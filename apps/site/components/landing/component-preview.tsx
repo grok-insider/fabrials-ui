@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/intent-link";
 import { Bot, ChartColumn, Check, Download, Gauge, Images, MessageSquare, RotateCcw } from "lucide-react";
 import {
   AudioPlayer,

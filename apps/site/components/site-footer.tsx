@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/intent-link";
 import { ProductLockup } from "@fabrials/ui";
 import { repository } from "@/lib/site";
 import uiPackage from "../../../packages/ui/package.json";
