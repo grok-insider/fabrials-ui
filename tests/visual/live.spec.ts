@@ -59,24 +59,33 @@ for (const { hand, options, width, expected } of [
 test("the words of a row and those of its key stand on one baseline, and so does the clock of a take", async ({ page }) => {
   await open(page, PIECES);
   await takesAreRead(page);
-  // Text of one size has its baseline as far from its foot, and is drawn on whole pixels.
-  const feet = await page.locator(".fui-recorder-row, .fui-live-pill").evaluateAll((rows) =>
-    rows.flatMap((row) => {
-      const texts = [...row.querySelectorAll(".fui-recorder-words, .fui-player-clock, .fui-live-pill-line, .fui-recorder-end .fui-button, .fui-live-pill-action .fui-button")].filter((part) => part.textContent);
-      if (texts.length < 2 || row.getBoundingClientRect().height > 44) return [];
-      return [
-        texts.map((part) => {
-          const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
-          walk.nextNode();
-          const range = document.createRange();
-          range.selectNodeContents(walk.currentNode);
-          return `${getComputedStyle(walk.currentNode.parentElement!).fontSize} at ${Math.round(range.getClientRects()[0]!.bottom - row.getBoundingClientRect().top)}`;
+  // A key is taller on a phone, and its words may be larger there.
+  for (const [width, height] of [
+    [1440, 44],
+    [390, 52],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    // Text of one size has its baseline as far from its foot, and is drawn on whole pixels.
+    const feet = await page.locator(".fui-recorder-row, .fui-live-pill").evaluateAll(
+      (rows, tallest) =>
+        rows.flatMap((row) => {
+          const texts = [...row.querySelectorAll(".fui-recorder-words, .fui-player-clock, .fui-live-pill-line, .fui-recorder-end .fui-button, .fui-live-pill-action .fui-button")].filter((part) => part.textContent);
+          if (texts.length < 2 || row.getBoundingClientRect().height > tallest) return [];
+          return [
+            texts.map((part) => {
+              const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+              walk.nextNode();
+              const range = document.createRange();
+              range.selectNodeContents(walk.currentNode);
+              return `${getComputedStyle(walk.currentNode.parentElement!).fontSize} at ${Math.round(range.getClientRects()[0]!.bottom - row.getBoundingClientRect().top)}`;
+            }),
+          ];
         }),
-      ];
-    }),
-  );
-  expect(feet.length).toBeGreaterThan(12);
-  for (const row of feet) expect(new Set(row).size, row.join(", ")).toBe(1);
+      height,
+    );
+    expect(feet.length, `${width} px`).toBeGreaterThan(12);
+    for (const row of feet) expect(new Set(row).size, `${width} px: ${row.join(", ")}`).toBe(1);
+  }
 });
 
 test("a take that cannot be played says so on the line where the note begins, and can still be used", async ({ page }) => {
