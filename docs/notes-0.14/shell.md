@@ -176,7 +176,7 @@
 - `Tabs`: "Peer panels on one page; not steps. A line tab has no side padding: its word starts where the panel does. `orientation="vertical"` is a column of rows beside the panel (above it below 48rem), the chosen one a fill. `TabsList scrollable` (`true`, or `"narrow"` below 48rem) is one line that scrolls and keeps the chosen tab in view."
 - `Disclosure`: "A native `details`: a 44 px row as wide as its column, the count in its name, the panel always mounted. It opens by itself for a field that is not valid. `size="sm"` is a quiet line as wide as its words."
 - `Accordion`, `Collapsible`: "`Accordion` is for questions and answers between hairlines. `Collapsible` is a panel for a button of your own: the trigger draws nothing, and `className` goes on what is inside the panel."
-- `ScrollArea`: "a slim thumb" instead of "a slim round thumb".
+- `ScrollArea`: "a slim thumb" instead of "a slim round thumb", and at the end "Buttons or links at its edges need 4 px of room, or it cuts their ring".
 - `AppHeader` and `NavSwitcher`: the rows go.
 - `NavigationMenu`: "Grouped top-level links on public sites. `active` on a link, or `aria-current="page"`, marks it and the trigger that holds it."
 - `Sidebar` family: add "Folded away, its rows leave the Tab order; `SidebarRail`, or a `SidebarTrigger` outside it, brings it back. On a phone the props of `Sidebar` are the sheet's."

@@ -74,21 +74,19 @@ function CatalogueGallery() {
       />
       <section className="catalogue-stack" aria-label="Navigation">
         <SectionHeader title="Navigation" />
-        <div style={{ maxWidth: "100%", overflowX: "auto" }}>
-          <NavigationMenu>
-            <NavigationMenuList>
-              <NavigationMenuItem>
-                <NavigationMenuLink href="#catalogue-nav">Overview</NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuTrigger>Products</NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <NavigationMenuLink href="#catalogue-nav">Spanreed</NavigationMenuLink>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
-            </NavigationMenuList>
-          </NavigationMenu>
-        </div>
+        <NavigationMenu>
+          <NavigationMenuList>
+            <NavigationMenuItem>
+              <NavigationMenuLink href="#catalogue-nav">Overview</NavigationMenuLink>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>Products</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <NavigationMenuLink href="#catalogue-nav">Spanreed</NavigationMenuLink>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+          </NavigationMenuList>
+        </NavigationMenu>
         <Command className="catalogue-command" label="Command palette">
           <CommandInput aria-label="Search destinations" placeholder="Search destinations" />
           <CommandList>
