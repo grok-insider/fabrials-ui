@@ -33,7 +33,7 @@ export type LoadingProps = Omit<ComponentProps<"div">, "children"> & {
  * says what is loading. Works on the server; motion follows reduced motion.
  */
 export function Loading({ when, label = "Loading", className, children, ...props }: LoadingProps) {
-  // For a frame after the skeleton ends, transitions stay off (see styles.css),
+  // For a frame after the skeleton ends, transitions stay off (see loading.css),
   // so the content returns at once instead of transitioning every property.
   const [previous, setPrevious] = useState(when);
   const [settling, setSettling] = useState(false);

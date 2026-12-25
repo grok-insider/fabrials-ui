@@ -1,6 +1,6 @@
 "use client";
-// Origin: Fabrials, 0.10. A selectable list (the WAI-ARIA listbox pattern with aria-activedescendant) and a plain
-// virtual list, both able to draw only the rows on screen, measured as they appear. Rows use Item's geometry and slots.
+// A selectable list (the WAI-ARIA listbox pattern with aria-activedescendant) and a plain virtual list, both able to draw only
+// the rows on screen, measured as they appear. Rows use Item's geometry and slots.
 
 import {
   useCallback,

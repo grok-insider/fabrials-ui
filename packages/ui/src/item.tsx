@@ -1,5 +1,5 @@
 "use client";
-// Origin: Fabrials, 0.8 (promoted from Open Email's record rows). Part names follow shadcn's Item.
+// Part names follow shadcn's Item.
 
 import { createContext, useContext, type ComponentProps } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
