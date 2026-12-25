@@ -157,22 +157,19 @@ export function OnScreenKeyboard({
     if (disabled) stopHold();
   }, [disabled, stopHold]);
 
-  const press = useCallback(
-    (index: number) => {
-      const { keys: list, onKey: callback, target: field } = latest.current;
-      const entry = list.flat().find((item) => item.index === index);
-      if (!entry) return;
-      const { key } = entry;
-      callback?.(key, { row: entry.row, column: entry.column });
-      const kind = key.kind ?? "char";
-      if (kind === "shift" || kind === "custom") return;
-      const node = field?.current;
-      if (!node) return;
-      if (kind === "backspace") editField(node, backspaceAtCaret);
-      else editField(node, (value, start, end) => insertAtCaret(value, start, end, keyText(key)));
-    },
-    [],
-  );
+  const press = (index: number) => {
+    const { keys: list, onKey: callback, target: field } = latest.current;
+    const entry = list.flat().find((item) => item.index === index);
+    if (!entry) return;
+    const { key } = entry;
+    callback?.(key, { row: entry.row, column: entry.column });
+    const kind = key.kind ?? "char";
+    if (kind === "shift" || kind === "custom") return;
+    const node = field?.current;
+    if (!node) return;
+    if (kind === "backspace") editField(node, backspaceAtCaret);
+    else editField(node, (value, start, end) => insertAtCaret(value, start, end, keyText(key)));
+  };
 
   const startHold = (event: PointerEvent<HTMLButtonElement>) => {
     if (disabled || (event.pointerType === "mouse" && event.button !== 0)) return;
@@ -252,7 +249,7 @@ export function OnScreenKeyboard({
         </p>
       ) : null}
       {keys.map((row, rowIndex) => (
-        <div className="fui-keyboard-row" data-row={rowIndex} key={rowIndex}>
+        <div className="fui-keyboard-row" key={rowIndex}>
           {row.map(({ key, column, index }) => {
             const kind = key.kind ?? "char";
             const word = kind === "char" || kind === "custom" ? undefined : words[kind];

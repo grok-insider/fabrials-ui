@@ -263,7 +263,7 @@ export function CodeTabs({
         </BaseTabs.List>
         {active && <CopyKey labels={labels} text={active.copyValue ?? withoutLines(active.code, active.removedLines)} />}
       </div>
-      {items.map(({ value: tab, label: _label, code, language, lineNumbers, highlightLines, addedLines, removedLines, highlightWords, children }) => (
+      {items.map(({ value: tab, code, language, lineNumbers, highlightLines, addedLines, removedLines, highlightWords, children }) => (
         // The tab panel is the box that scrolls: it has its tab's name and is a tab stop already.
         <BaseTabs.Panel key={tab} value={tab} render={<pre />} className="fui-code-panel-body" data-line-numbers={lineNumbers || undefined}>
           {children ?? (
