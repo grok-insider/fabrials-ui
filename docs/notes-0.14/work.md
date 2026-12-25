@@ -16,7 +16,7 @@ The rows of what an agent does, the tool call that can ask, the plan, the contex
 - `defaultOpen={false}` keeps a `ReasoningDisclosure` closed while it streams, and only then, so `defaultOpen={streaming}` goes on working.
 - `onOpenChange` is called for the reader, never for what a row does by itself. `ToolCall` and `SearchStepsDisclosure` take `open` and `onOpenChange` too, and every row passes `ref`, `id`, `style` and `data-*` to its root.
 - **A screen reader hears the words of a row** when they change while it works, and once as the work ends. The rows were live regions, so each word that arrived in a body had the whole of it read again: an answer with its reasoning, a search, a call and a picture was 20 sentences and 132 words, and is 9 and 25. When two rows change at the same moment only the last one is said. The rows have no `role="status"` any more, except `AgentThinking`, which has no body. A test that looked for that role in a row looks for its words instead.
-- A row at work takes 2 to 5 ms of the main thread in every second, where it took 33 to 51, and no frame is drawn when nothing works.
+- A row at work takes 2 to 6 ms of the main thread in every second, where it took 33 to 61, and no frame is drawn when nothing works.
 
 What a translation or a test changes:
 
