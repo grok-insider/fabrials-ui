@@ -260,7 +260,7 @@ test("the legend stands over the plot, one key for each series, each drawn as it
   const patterns = (html: string) => [...html.matchAll(/data-pattern="(\w+)"/g)].map((match) => match[1]);
   assert.deepEqual(patterns(drawn("bar")), ["solid", "solid"]);
   assert.deepEqual(patterns(drawn("line")), ["line", "dashed"]);
-  assert.match(drawn("bar"), /^<div class="fui-chart"><div role="group" class="fui-chart-legend">.*<\/div><div aria-label="Test" class="fui-chart-frame"/);
+  assert.match(drawn("bar"), /^<div class="fui-chart"><div role="group" aria-label="Test" class="fui-chart-legend">.*<\/div><div aria-label="Test" class="fui-chart-frame"/);
   // A series without a colour or a name takes the palette's and its key.
   assert.match(drawn("bar"), /--fui-series:var\(--chart-1\);.*<span>Requests<\/span>.*--fui-series:var\(--chart-4\);.*<span>b<\/span>/);
   // One series needs no key: the caption or the title over the chart says what it is.

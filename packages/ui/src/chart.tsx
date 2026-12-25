@@ -136,7 +136,7 @@ export function SeriesChart({
   return (
     <div {...props} className={classes("fui-chart", className)}>
       {all.length > 1 ? (
-        <ChartLegend>
+        <ChartLegend aria-label={caption}>
           {all.map((item) => (
             <LegendItem
               hidden={!shown.includes(item)}
