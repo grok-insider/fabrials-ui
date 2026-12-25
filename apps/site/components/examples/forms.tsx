@@ -197,7 +197,13 @@ export const selectExamples: ExampleSet = {
         "With `multiple` each row carries a box to tick and the list stays open. `footer` holds what is not an option: here, the key that clears the choice. `MultiSelect` is this with a label over it and a summary in the trigger.",
       code: `<Select multiple value={regions} onValueChange={setRegions}>
   <SelectTrigger aria-label="Regions"><SelectValue placeholder="Any region" /></SelectTrigger>
-  <SelectContent footer={<Button size="sm" variant="ghost" onClick={() => setRegions([])}>Clear regions</Button>}>
+  <SelectContent
+    footer={
+      <Button size="sm" variant="ghost" onClick={() => setRegions([])}>
+        Clear regions
+      </Button>
+    }
+  >
     <SelectItem value="Frankfurt">Frankfurt</SelectItem>
     <SelectItem value="Helsinki">Helsinki</SelectItem>
   </SelectContent>
