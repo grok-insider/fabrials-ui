@@ -3,6 +3,7 @@ packages/*/dist/
 packages/*/dist.next/
 packages/*/dist.old/
 storybook-static/
+.storybook/storybook.lock
 test-results/
 playwright-report/
 *.tsbuildinfo
