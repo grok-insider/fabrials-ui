@@ -222,9 +222,19 @@
   }
   @media (max-width: 47.99rem) {
     .fui-tabs[data-orientation="vertical"] {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
       row-gap: var(--fui-space-3);
     }
+  }
+  /* In a dialog whose body does not scroll, the tabs keep their height and the panel has the rest, and scrolls. The dialog cuts
+     what is outside it, so the ring of the panel is inside. */
+  .fui-dialog-body[data-scroll="false"] > .fui-tabs[data-orientation="horizontal"] {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .fui-dialog-body[data-scroll="false"] > .fui-tabs > .fui-tab-panel {
+    overflow: auto;
+    outline-offset: -2px;
   }
   /* What a bar of navigation holds: the triggers and links of NavigationMenu, and the plain links of a SiteHeader. The page you
      are on, and the trigger whose panel is open, are a fill; the pointer only brings the ink up, so they are never confused. */

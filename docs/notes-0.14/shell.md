@@ -20,6 +20,7 @@
 - `TabsList scrollable` wraps the list in `div.fui-tabs-strip`, and that is the element that scrolls. `data-scrollable` is gone. A product that set `overflow-x: auto` on `.fui-tabs-list` itself uses `scrollable`: the ring of the first tab is no longer cut and the chosen tab stays in view.
 - A tab chosen with a key has its line, or its plate, at once. For a pointer the plate of segmented tabs takes 150 ms, as the plate of a `ToggleGroup` does (it was 240).
 - The panel of a tab is a stop of Tab, and it shows the focus ring when it has the focus. It showed nothing.
+- `Tabs` in a `DialogBody scroll={false}` need no height and no `overflow` of their own: the tabs stay, and the panel has the rest and scrolls. On a phone the end of a long panel was out of reach.
 - `NavTabs` renders the same `fui-tabs-strip`. A count is plain muted text beside the word.
 - **Vertical tabs** are rows with a fill: no bar, no plate, no edge. Below 48rem they stand above the panel. In a dialog without padding, pad the list.
 - **`NavigationMenu` shows where you are.** `active` on a `NavigationMenuLink`, or a plain `aria-current="page"`, fills it. A trigger whose panel holds the current page takes `aria-current="true"`. The chevron no longer turns.
@@ -190,7 +191,7 @@
 `references/layout.md`:
 
 - Site header: "(sticky, on the tone of the page, with a hairline while something is under it)", and "mark the current one with `aria-current="page"`: it is a quiet fill. Do not add an underline or blue."
-- Workspace, the recipe for mail: "The top bar is the `header` of `WorkspaceShell` (56 px): `ProductLockup`, the `CommandTrigger` in a box that is `container: command / inline-size`, the account menu, and `NavTabs` in a row of their own." And: "which mailbox or project you are in is a `Popover` with a `nav` of the same rows. A settings dialog with many sections is `Tabs orientation="vertical"`."
+- Workspace, the recipe for mail: "The top bar is the `header` of `WorkspaceShell` (56 px): `ProductLockup`, the `CommandTrigger` in a box that is `container: command / inline-size`, the account menu, and `NavTabs` in a row of their own." And: "which mailbox or project you are in is a `Popover` with a `nav` of the same rows. A settings dialog with many sections is `Tabs orientation="vertical"` in a `DialogBody scroll={false} padding="none"`."
 - Workspace, the example: its `<header className="flex min-h-14 …">` is `<header className="fui-workspace-header">`, and the theme goes in the menu of `SidebarAccount`.
 - Page header: "Avoid repeating a breadcrumb in an eyebrow" becomes "The way back goes in `breadcrumb`".
 - Settings: "stacked below 768 px" becomes "stacked where the section itself is narrower than 36rem". The example loses `gap-6`: a section brings its own space.

@@ -81,6 +81,9 @@ test("tabs beside their panel: the current one is a fill, the first line of the 
   const [list, panel] = [await box(piece.getByRole("tablist")), await box(piece.getByRole("tabpanel"))];
   expect(panel.top).toBeGreaterThanOrEqual(list.bottom);
   expect(panel.width).toBe(list.width);
+  // In a place taller than both, the panel still follows its tabs.
+  await piece.locator(".fui-tabs").evaluate((node: HTMLElement) => (node.style.blockSize = "800px"));
+  expect((await box(piece.getByRole("tabpanel"))).top).toBe(panel.top);
 });
 
 test("the panel is the next stop of Tab and shows it, with a ring that lies on the line of its tabs and never crosses them", async ({ page }) => {
@@ -94,6 +97,24 @@ test("the panel is the next stop of Tab and shows it, with a ring that lies on t
     const [around, list] = [(await ring(panel))!, await box(piece.getByRole("tablist"))];
     if (id === "vertical") expect(around.left).toBeGreaterThan(list.right);
     else expect(around.top, id).toBeCloseTo(list.bottom - 2, 0);
+  }
+});
+
+test("in a dialog whose body does not scroll, the panel has what its tabs leave, scrolls, and shows the whole of its ring", async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [390, 700]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/iframe.html?id=tests-overlays--settings-dialog&viewMode=story&globals=theme:light");
+    const panel = page.getByRole("tabpanel");
+    await page.getByRole("tab", { selected: true }).focus();
+    await page.keyboard.press("Tab");
+    await expect(panel).toBeFocused();
+    expect(await panel.evaluate((node) => node.scrollHeight > node.clientHeight), `${width}`).toBe(true);
+    const [body, around] = [await box(page.locator(".fui-dialog-body")), (await ring(panel))!];
+    expect((await box(page.getByRole("tablist"))).top, `${width}`).toBeCloseTo(body.top, 0);
+    expect(around.top, `${width}`).toBeGreaterThanOrEqual(body.top);
+    expect(around.left, `${width}`).toBeGreaterThanOrEqual(body.left);
+    expect(around.right, `${width}`).toBeLessThanOrEqual(body.right);
+    expect(around.bottom, `${width}`).toBeLessThanOrEqual(body.bottom + 0.5);
   }
 });
 
