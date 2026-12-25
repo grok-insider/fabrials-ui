@@ -1,19 +1,9 @@
-import { isValidElement, type ComponentProps, type ReactNode } from "react";
+import { Fragment, isValidElement, type ComponentProps, type ReactNode } from "react";
 import { IntentLink as Link } from "@/components/intent-link";
 import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { notFound } from "next/navigation";
-import { Info } from "lucide-react";
-import {
-  Alert,
-  AlertDescription,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@fabrials/ui";
+import { Alert, AlertDescription, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@fabrials/ui";
 import { WebMCPSetup } from "@/components/webmcp-setup";
 import { HomeDemo } from "@/components/demos/home-demo";
 import { catalog } from "@/lib/catalog";
@@ -66,8 +56,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 function Note({ children }: { children: ReactNode }) {
   return (
-    <Alert>
-      <Info aria-hidden />
+    <Alert tone="info">
       <AlertDescription>{children}</AlertDescription>
     </Alert>
   );
@@ -75,30 +64,24 @@ function Note({ children }: { children: ReactNode }) {
 
 function ShimTable() {
   return (
-    <div className="fui-table-scroll" role="region" aria-label="Shims" tabIndex={0}>
-      <table className="fui-table">
-        <thead>
-          <tr>
-            <th>Primitive</th>
-            <th>Install</th>
-            <th>Exports</th>
-          </tr>
-        </thead>
-        <tbody>
-          {shimIndex.map((shim) => (
-            <tr key={shim.name}>
-              <td>
-                <code>{shim.name}</code>
-              </td>
-              <td>
-                <code>@fabrials/{shim.name}</code>
-              </td>
-              <td>{shim.exports.join(", ")}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Table aria-label="Shims">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Primitive</TableHead>
+          <TableHead>Exports</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {shimIndex.map((shim) => (
+          <TableRow key={shim.name}>
+            <TableCell>
+              <code>{shim.name}</code>
+            </TableCell>
+            <TableCell>{shim.exports.join(", ")}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 
@@ -126,11 +109,7 @@ const mdxComponents = {
         {children}
       </a>
     ),
-  table: ({ children }: ComponentProps<"table">) => (
-    <div className="fui-table-scroll" role="region" aria-label="Reference table" tabIndex={0}>
-      <table className="fui-table">{children}</table>
-    </div>
-  ),
+  table: ({ children }: ComponentProps<"table">) => <Table>{children}</Table>,
   pre: ({ children }: ComponentProps<"pre">) => {
     if (
       isValidElement<{ children: string; className?: string; "data-title"?: string }>(children) &&
@@ -192,6 +171,15 @@ function Installation({ slug }: { slug: string }) {
   );
 }
 
+/** Code that breaks after a dot or a bracket, so a name is never cut in two. */
+const breakable = (code: string) =>
+  code.split(/(?<=[.(<])/).map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
+
 function ApiTable({ title, props }: { title: string; props: [string, string, string][] }) {
   return (
     <Table aria-label={`${title} API`} className="docs-props">
@@ -206,9 +194,9 @@ function ApiTable({ title, props }: { title: string; props: [string, string, str
         {props.map(([name, type, description], index) => (
           <TableRow key={`${name}-${index}`}>
             <TableCell>
-              <code>{name}</code>
+              <code>{breakable(name)}</code>
             </TableCell>
-            <TableCell>{type && <code>{type}</code>}</TableCell>
+            <TableCell>{type && <code>{breakable(type)}</code>}</TableCell>
             <TableCell>
               <Prose text={description} />
             </TableCell>

@@ -262,10 +262,8 @@ h3.docs-heading {
   max-block-size: 32rem;
 }
 
-/* What each prop is. On a phone a row is a block: the name, the type, what it does. */
-.docs-props {
-  table-layout: fixed;
-}
+/* What each prop is: the first column is never narrower than its longest name. On a phone a row is a block: the name, the type,
+   what it does. */
 .docs-props th:nth-child(1) {
   inline-size: 20%;
 }
@@ -278,6 +276,10 @@ h3.docs-heading {
   overflow-wrap: anywhere;
   vertical-align: top;
   white-space: normal;
+}
+.docs .docs-props td:nth-child(1),
+.docs .docs-props td:nth-child(1) code {
+  overflow-wrap: normal;
 }
 .docs .docs-props td:nth-child(2) code {
   padding: 0;
