@@ -1,8 +1,9 @@
 // Runs the skeleton suite (playwright.loading.config.ts) in the pinned Playwright
 // image against a production build of this checkout's site, served on the host.
 //
-//   bun run test:loading:container                     all engines
-//   bun run test:loading:container --project=webkit    one engine; any Playwright argument works
+//   bun run test:loading:container                        every preview in Chromium, a sample in Firefox and WebKit
+//   bun run test:loading:container -g "skeleton table"    one preview; any Playwright argument works
+//   LOADING_ENGINES=all bun run test:loading:container    every preview in the three engines
 //
 // LOADING_PORT (default 3211) picks the port. A server already on it is reused
 // only when it serves this checkout's current build. LOADING_SKIP_BUILD=1 serves
@@ -69,6 +70,8 @@ try {
       "--network",
       "host",
       "--shm-size=2g",
+      // Whatever else this computer is doing goes first.
+      "--cpu-shares=256",
       "--user",
       `${process.getuid()}:${process.getgid()}`,
       "--mount",
@@ -79,7 +82,7 @@ try {
       "LOADING_EXTERNAL=1",
       "--env",
       `LOADING_PORT=${port}`,
-      // LOADING_WORKERS, LOADING_DEBUG and the like, and CI, reach the suite unchanged.
+      // LOADING_ENGINES, LOADING_WORKERS, LOADING_DEBUG and the like, and CI, reach the suite unchanged.
       ...Object.keys(process.env)
         .filter((key) => (key.startsWith("LOADING_") && !["LOADING_EXTERNAL", "LOADING_PORT"].includes(key)) || key === "CI")
         .flatMap((key) => ["--env", `${key}=${process.env[key]}`]),
