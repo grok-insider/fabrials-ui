@@ -18,7 +18,7 @@ import type { VoiceInputLabels } from "./voice-input";
 
 declare module "@fabrials/ui" {
   interface FabrialsLabels {
-    /** The accounts and usage pieces, a key for each: `{ providerCard: { resets: "Se reinicia" } }`. */
+    /** The accounts and usage pieces, a key for each: `{ balanceCard: { title: "Saldo" } }`. */
     accounts?: SomeOf<AccountsLabels>;
     agent?: Partial<AgentLabels>;
     attachments?: Partial<AttachmentsLabels>;

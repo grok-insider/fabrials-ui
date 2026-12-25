@@ -45,6 +45,7 @@ export type {
   Capabilities,
   ProviderDescriptor,
   MigrationCandidate,
+  MigrationReview,
   MigrationSessionView,
   MigrationSelection,
   MigrationInvitation,

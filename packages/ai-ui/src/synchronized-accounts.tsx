@@ -166,6 +166,7 @@ export function LinkedAccountUsage({
   accountsLabels,
   locale,
   timeZone,
+  now,
   ...props
 }: Omit<ComponentProps<"details">, "children"> & {
   accounts: SynchronizedAccount[];
@@ -176,6 +177,8 @@ export function LinkedAccountUsage({
   locale?: Intl.LocalesArgument;
   /** The zone the moments are written in. Default: the browser's, which differs from the server's. */
   timeZone?: string;
+  /** The moment that decides whether a reading is old. By default the shared clock, which the server cannot read. */
+  now?: number | null;
 }) {
   const text = useWords("linkedAccountUsage", linkedAccountUsageLabels, labels);
   if (accounts.length === 0) return null;
@@ -183,7 +186,7 @@ export function LinkedAccountUsage({
     <Disclosure {...props}>
       <DisclosureSummary size="sm">{text.sources(accounts.length)}</DisclosureSummary>
       <DisclosurePanel>
-        <SynchronizedAccounts accounts={accounts} includeLinked labels={accountsLabels} locale={locale} timeZone={timeZone} />
+        <SynchronizedAccounts accounts={accounts} includeLinked labels={accountsLabels} locale={locale} now={now} timeZone={timeZone} />
       </DisclosurePanel>
     </Disclosure>
   );
