@@ -88,8 +88,8 @@ test("a streaming caret blinks only once the answer pauses", async ({ browser })
 
 // A panel open on first paint used to replay its opening (a fade from nothing) when it was closed the first time.
 for (const [name, story, trigger, panel] of [
-  ["sources", "tests-ai-chat--citations-and-sources", ".fui-sources-trigger", ".fui-sources-grid"],
-  ["search steps", "tests-agents--pieces", ".fui-search-activity .fui-activity-trigger", ".fui-search-activity .fui-activity-body"],
+  ["sources", "tests-ai-chat--citations-and-sources", ".fui-sources-trigger", ".fui-sources > .fui-collapsible-panel"],
+  ["search steps", "tests-agents--pieces", ".fui-search-activity .fui-activity-trigger", ".fui-search-activity > .fui-collapsible-panel"],
 ] as const) {
   test(`closing ${name} open on first paint fades it out once, like any later close`, async ({ browser }) => {
     const { page, close } = await moving(browser, `http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:dark`);
@@ -106,7 +106,8 @@ for (const [name, story, trigger, panel] of [
               if (node && performance.now() - start < 3000) requestAnimationFrame(tick);
               else resolve(seen);
             };
-            (document.querySelector(button) as HTMLElement).click();
+            // As a pointer presses it: a click without one is a key, and closes at once.
+            document.querySelector(button)!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
             requestAnimationFrame(tick);
           }),
         [trigger, panel] as const,

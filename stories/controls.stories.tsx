@@ -5,6 +5,7 @@ import {
   ArrowDownUp,
   ArrowLeft,
   Bold,
+  ChevronsUpDown,
   Ellipsis,
   Forward,
   Italic,
@@ -21,9 +22,16 @@ import {
   Wrench,
 } from "lucide-react";
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
   Badge,
   Button,
   buttonVariants,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Disclosure,
   DisclosurePanel,
   DisclosureSummary,
@@ -356,14 +364,75 @@ function FileInputsPage() {
 
 // ------------------------------------------------------------------ Disclosure
 
+const english = {
+  options: "Advanced options",
+  field: "Reply address",
+  question: "What does sharing publish?",
+  answer: "Provider, plan and usage summaries. Never credentials or prompts.",
+  log: "Raw log",
+  line: "Connected at 09:31 and read 12 messages.",
+};
+const arabic: typeof english = {
+  options: "خيارات متقدمة",
+  field: "عنوان الرد",
+  question: "ماذا تنشر المشاركة؟",
+  answer: "ملخصات المزوّد والخطة والاستخدام فقط.",
+  log: "السجل الخام",
+  line: "تم الاتصال وقراءة ١٢ رسالة.",
+};
+
+/** The three that open in the page, one closed and one open of each, in columns of one width. */
+function SideBySide({ words, dir }: { words: typeof english; dir?: "rtl" }) {
+  const column = (name: string, children: ReactNode) => (
+    <div data-testid={name}>
+      <SectionHeader title={name} headingLevel={3} />
+      {children}
+    </div>
+  );
+  return (
+    <div dir={dir} style={{ display: "grid", gap: "var(--fui-space-8)", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 18rem), 1fr))", alignItems: "start" }}>
+      {column("Disclosure", [false, true].map((open) => (
+        <Disclosure key={String(open)} open={open}>
+          <DisclosureSummary>{words.options}</DisclosureSummary>
+          <DisclosurePanel>
+            <Field label={words.field}>{(props) => <Input {...props} defaultValue="ana@example.com" dir="ltr" />}</Field>
+          </DisclosurePanel>
+        </Disclosure>
+      )))}
+      {column("Accordion", (
+        <Accordion defaultValue={["true"]} multiple>
+          {[false, true].map((open) => (
+            <AccordionItem key={String(open)} value={String(open)}>
+              <AccordionTrigger headingLevel={4}>{words.question}</AccordionTrigger>
+              <AccordionContent>{words.answer}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      ))}
+      {column("Collapsible", [false, true].map((open) => (
+        <Collapsible key={String(open)} defaultOpen={open} style={{ paddingBlock: "0.375rem" }}>
+          <CollapsibleTrigger render={<Button variant="outline" size="sm" />}>{words.log}<ChevronsUpDown aria-hidden /></CollapsibleTrigger>
+          <CollapsibleContent style={{ marginBlockStart: "var(--fui-space-2)", padding: "var(--fui-space-3)", borderRadius: "var(--fui-radius-plate)", background: "var(--card)" }}>
+            {words.line}
+          </CollapsibleContent>
+        </Collapsible>
+      )))}
+    </div>
+  );
+}
+
 function DisclosuresPage() {
   const rows = ["Ana Lopez", "Kai Nakamura", "Priya Shah"];
   return (
     <Page
-      title="Disclosures"
-      description="A styled native details element: no JavaScript, exact on the server, and the panel stays in the page."
+      wide
+      title="What opens in the page"
+      description="Disclosure and Accordion share a row, with the chevron at its end. Collapsible is a panel for a button of your own. The three open in 150 ms with a pointer and at once with a key."
     >
-      <Block title="Sizes" description="md is the 44 px default, lg is a section title, sm a quiet line whose 44 px target is invisible.">
+      <Block title="Side by side" description="Closed and open. The button and the plate of the third are the host's.">
+        <SideBySide words={english} />
+      </Block>
+      <Block title="Sizes" description="md is a row of 44 px, lg the title of a section, sm a quiet line whose 44 px target takes no room.">
         <Frame width={640}>
           <Disclosure>
             <DisclosureSummary>Advanced options</DisclosureSummary>
@@ -383,12 +452,22 @@ function DisclosuresPage() {
           </Disclosure>
         </Frame>
       </Block>
-      <Block title="Long summary, in a 358 px pane">
+      <Block title="Long words, in a 358 px pane">
         <Frame width={358}>
           <Disclosure>
             <DisclosureSummary count={<Badge variant="outline">128</Badge>}>A summary long enough that it has to wrap inside the narrow column</DisclosureSummary>
             <DisclosurePanel>The panel keeps its content mounted while it is closed.</DisclosurePanel>
           </Disclosure>
+          <Accordion>
+            <AccordionItem value="long">
+              <AccordionTrigger headingLevel={3}>A title long enough that it has to wrap inside the narrow column</AccordionTrigger>
+              <AccordionContent>Its text.</AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="off" disabled>
+              <AccordionTrigger headingLevel={3}>Unavailable</AccordionTrigger>
+              <AccordionContent>Its text.</AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </Frame>
       </Block>
       <Block title="A stack of tools" description="One disclosure for each: it opens on its own and keeps what was typed in it. Its count is part of its name.">
@@ -424,13 +503,14 @@ function DisclosuresPage() {
         </Frame>
       </Block>
       <Block title="Right to left">
+        <SideBySide dir="rtl" words={arabic} />
         <Frame width={358} dir="rtl">
           <Disclosure>
-            <DisclosureSummary count={<Badge variant="outline">3</Badge>}>المحادثة</DisclosureSummary>
+            <DisclosureSummary size="lg" count={<Badge variant="outline">3</Badge>}>المحادثة</DisclosureSummary>
             <DisclosurePanel>نص الرسائل.</DisclosurePanel>
           </Disclosure>
           <Disclosure open>
-            <DisclosureSummary>خيارات متقدمة</DisclosureSummary>
+            <DisclosureSummary size="sm">خيارات متقدمة</DisclosureSummary>
             <DisclosurePanel>محتوى.</DisclosurePanel>
           </Disclosure>
         </Frame>

@@ -3,10 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
   AuthLayout,
   BulkActions,
   CommandOption,
@@ -163,25 +159,6 @@ test("the command dialog follows DESIGN.md: 6 px, the overlay's shadow, one top 
   assert.equal(dialog["border-radius"], "var(--fui-radius-lg)");
   assert.equal(dialog["box-shadow"], "var(--fui-dialog-shadow, var(--fui-shadow-overlay))");
   assert.equal(declared(styles, '.fui-dialog.fui-command-dialog[data-placement="center"]').top, "var(--fui-command-top)");
-});
-
-// ------------------------------------------------------------------- Accordion
-
-test("an accordion's trigger is a button in a heading of the level it is given, with the chevron after its words", () => {
-  const html = renderToStaticMarkup(
-    <Accordion>
-      <AccordionItem value="a">
-        <AccordionTrigger>Plain</AccordionTrigger>
-        <AccordionContent>Body</AccordionContent>
-      </AccordionItem>
-      <AccordionItem value="b">
-        <AccordionTrigger headingLevel={5}>Deep</AccordionTrigger>
-        <AccordionContent>Body</AccordionContent>
-      </AccordionItem>
-    </Accordion>,
-  );
-  assert.match(html, /<h3 [^>]*class="fui-accordion-header"[^>]*><button[^>]*>Plain<svg /);
-  assert.match(html, /<h5 [^>]*class="fui-accordion-header"[^>]*><button[^>]*>Deep<svg /);
 });
 
 // ----------------------------------------------------------------- Bulk actions

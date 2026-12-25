@@ -1,146 +1,168 @@
-/* Accordion, Disclosure and Collapsible. */
+/* Disclosure, Accordion and Collapsible: what opens in the page. The three open the same way. */
 @layer components {
-  .fui-accordion {
-    display: grid;
-  }
-  .fui-accordion-item {
-    border-bottom: 1px solid var(--fui-separator);
-  }
-  .fui-accordion-header {
-    margin: 0;
-    font: inherit;
-  }
+  /* The row of a disclosure and of an accordion: the words, what counts them, and the chevron at the end. */
+  .fui-disclosure-summary,
   .fui-accordion-trigger {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--fui-space-4);
-    width: 100%;
-    min-height: 3rem;
-    padding: var(--fui-space-3) 0;
+    gap: var(--fui-space-2);
+    inline-size: 100%;
+    min-block-size: var(--fui-control-height-lg);
+    padding: var(--fui-space-2) 0;
     border: 0;
-    background: transparent;
+    border-radius: var(--fui-radius-sm);
+    background: none;
     color: var(--foreground);
     font: inherit;
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
     text-align: start;
-    cursor: pointer;
-  }
-  .fui-accordion-chevron {
-    flex-shrink: 0;
-    width: 1rem;
-    height: 1rem;
-    color: var(--muted-foreground);
-    transition: rotate var(--fui-duration) var(--fui-ease);
-  }
-  .fui-accordion-trigger[data-panel-open] .fui-accordion-chevron {
-    rotate: 180deg;
-  }
-  .fui-accordion-panel {
-    height: var(--accordion-panel-height);
-    overflow: hidden;
-    transition: height var(--fui-duration-slow) var(--fui-ease);
-  }
-  .fui-accordion-panel:is([data-starting-style], [data-ending-style]) {
-    height: 0;
-  }
-  .fui-accordion-content {
-    padding-bottom: var(--fui-space-4);
-    color: var(--muted-foreground);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    /* The body opens as the panel grows: it rises out of a slight blur and settles; it closes the same way, faster. */
-    .fui-accordion-panel > .fui-accordion-content {
-      transition:
-        opacity var(--fui-duration-slow) var(--fui-ease-out),
-        filter var(--fui-duration-slow) var(--fui-ease-out),
-        translate var(--fui-duration-slow) var(--fui-ease-out);
-    }
-    .fui-accordion-panel:is([data-starting-style], [data-ending-style]) > .fui-accordion-content {
-      opacity: 0;
-      filter: blur(3px);
-      translate: 0 -0.25rem;
-    }
-    .fui-accordion-panel[data-ending-style] > .fui-accordion-content {
-      transition-duration: var(--fui-duration);
-    }
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .fui-accordion-trigger:hover {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-  }
-  @media (max-width: 767px), (pointer: coarse) {
-    .fui-accordion-trigger {
-      min-height: 2.75rem;
-    }
-  }
-  .fui-disclosure {
-    min-inline-size: 0;
-  }
-  .fui-disclosure-summary {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    inline-size: fit-content;
-    max-inline-size: 100%;
-    min-block-size: var(--fui-control-height-lg);
-    border-radius: var(--fui-radius-sm);
-    color: var(--foreground);
-    font-size: var(--fui-text-sm);
-    font-weight: var(--fui-weight-medium);
-    list-style: none;
+    overflow-wrap: anywhere;
     cursor: pointer;
   }
   .fui-disclosure-summary::-webkit-details-marker {
     display: none;
   }
+  .fui-disclosure-chevron {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-inline-start: auto;
+    color: var(--muted-foreground);
+  }
+  .fui-disclosure[open] > .fui-disclosure-summary > .fui-disclosure-chevron,
+  .fui-accordion-trigger[data-panel-open] > .fui-disclosure-chevron {
+    rotate: 180deg;
+  }
+  @media (hover: hover) {
+    .fui-disclosure-summary:hover > .fui-disclosure-chevron,
+    .fui-accordion-trigger:hover > .fui-disclosure-chevron {
+      color: var(--foreground);
+    }
+  }
+  .fui-disclosure,
   .fui-disclosure-label {
     min-inline-size: 0;
-    overflow-wrap: anywhere;
   }
   .fui-disclosure-count {
     flex: none;
     color: var(--muted-foreground);
     font-weight: var(--fui-weight-regular);
   }
-  .fui-disclosure-chevron {
-    flex: none;
-    inline-size: 1rem;
-    block-size: 1rem;
-    color: var(--muted-foreground);
-    transition: rotate var(--fui-duration-fast) var(--fui-ease);
-  }
-  .fui-disclosure[open] > .fui-disclosure-summary > .fui-disclosure-chevron {
-    rotate: 180deg;
-  }
   .fui-disclosure-summary[data-size="lg"] {
     font-size: var(--fui-text-lg);
     font-weight: var(--fui-weight-semibold);
     line-height: var(--fui-leading-lg);
   }
-  /* sm: a quiet 13 px line (a recipients summary, a "more" line). It paints small and its 44 px target is
-     invisible: the pseudo-element reaches out to the control height, never growing the layout. Do not put
-     overflow, clip or contain on it; truncate text in an inner element. */
+  /* sm: a quiet 13 px line (a recipients summary, a "more" line), as wide as its words. Its 44 px target is `data-hit`. */
   .fui-disclosure-summary[data-size="sm"] {
-    position: relative;
-    z-index: 1;
+    inline-size: fit-content;
+    max-inline-size: 100%;
     min-block-size: 0;
+    padding: 0;
     color: var(--muted-foreground);
     font-size: var(--fui-text-control);
     font-weight: var(--fui-weight-regular);
     line-height: var(--fui-leading-md);
   }
-  .fui-disclosure-summary[data-size="sm"]::before {
-    content: "";
-    position: absolute;
-    inset-block: min(0px, calc((100% - var(--fui-control-height-lg)) / 2));
-    inset-inline: min(0px, calc((100% - var(--fui-control-height-lg)) / 2));
+  @media (hover: hover) {
+    .fui-disclosure-summary[data-size="sm"]:hover {
+      color: var(--foreground);
+    }
   }
-  .fui-disclosure-panel {
-    padding-block-start: var(--fui-space-2);
+  /* An open row ends in space, so what is in it is nearer its own title than the next one. */
+  .fui-disclosure-panel,
+  .fui-accordion-content {
     min-inline-size: 0;
+    padding-block: var(--fui-space-1) var(--fui-space-4);
+  }
+  .fui-disclosure-summary[data-size="sm"] + .fui-disclosure-panel {
+    padding-block-end: 0;
+  }
+  .fui-accordion-item {
+    border-block-end: 1px solid var(--fui-separator);
+  }
+  .fui-accordion-header {
+    margin: 0;
+    font: inherit;
+  }
+  .fui-accordion-trigger[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .fui-accordion-content {
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-sm);
+  }
+  /* Whatever a host puts on the trigger wins: a class of its own, or the button it renders. */
+  :where(.fui-collapsible-trigger) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  /* The margins of the content stay inside, so the height the panel grows to is the height it keeps. */
+  .fui-collapsible-panel:not([hidden]) {
+    display: flow-root;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-disclosure,
+    .fui-accordion,
+    .fui-collapsible {
+      --fui-opening: var(--fui-duration);
+    }
+    .fui-disclosure[data-instant],
+    .fui-accordion[data-instant],
+    .fui-collapsible[data-instant] {
+      --fui-opening: 0s;
+    }
+    .fui-disclosure-chevron {
+      transition: rotate var(--fui-opening) var(--fui-ease-out);
+    }
+    /* A panel clips only while it moves: at rest the focus ring of a field at its edge shows whole. */
+    .fui-collapsible-panel {
+      height: var(--collapsible-panel-height);
+      transition:
+        height var(--fui-opening) var(--fui-ease-out),
+        opacity var(--fui-opening) var(--fui-ease-out),
+        overflow 0s var(--fui-opening) allow-discrete;
+    }
+    .fui-accordion-panel {
+      height: var(--accordion-panel-height);
+    }
+    .fui-collapsible-panel:is([data-starting-style], [data-ending-style]) {
+      height: 0;
+      overflow: hidden;
+      opacity: 0;
+    }
+    .fui-collapsible-panel[data-ending-style] {
+      transition-delay: 0s;
+    }
+    /* A browser that cannot grow to `auto` (Firefox) opens a disclosure at once. */
+    @supports (interpolate-size: allow-keywords) {
+      .fui-disclosure::details-content {
+        display: flow-root;
+        height: 0;
+        overflow: hidden;
+        opacity: 0;
+        interpolate-size: allow-keywords;
+        transition:
+          height var(--fui-opening) var(--fui-ease-out),
+          opacity var(--fui-opening) var(--fui-ease-out),
+          content-visibility var(--fui-opening) allow-discrete;
+      }
+      .fui-disclosure[open]::details-content {
+        height: auto;
+        overflow: visible;
+        opacity: 1;
+        transition:
+          height var(--fui-opening) var(--fui-ease-out),
+          opacity var(--fui-opening) var(--fui-ease-out),
+          overflow 0s var(--fui-opening) allow-discrete;
+      }
+    }
   }
 }

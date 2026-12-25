@@ -505,18 +505,20 @@ export function Sources({
         <span>{label ? label(sources.length) : labels.count(sources.length, locale)}</span>
         <ChevronDownIcon className="fui-activity-chevron" />
       </CollapsibleTrigger>
-      <CollapsibleContent className="fui-sources-grid" render={<ol />}>
-        {sources.map((source, index) => (
-          <li key={`${source.url}-${index}`}>
-            <SourceCard
-              faviconUrl={faviconUrl}
-              labels={ownLabels}
-              number={source.number ?? index + 1}
-              title={source.title}
-              url={source.url}
-            />
-          </li>
-        ))}
+      <CollapsibleContent>
+        <ol className="fui-sources-grid">
+          {sources.map((source, index) => (
+            <li key={`${source.url}-${index}`}>
+              <SourceCard
+                faviconUrl={faviconUrl}
+                labels={ownLabels}
+                number={source.number ?? index + 1}
+                title={source.title}
+                url={source.url}
+              />
+            </li>
+          ))}
+        </ol>
       </CollapsibleContent>
     </Collapsible>
   );

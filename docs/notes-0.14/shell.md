@@ -27,6 +27,14 @@
 
 ### What opens in the page
 
+- `Disclosure`, `Accordion` and `Collapsible` open the same way: 150 ms, in height and opacity, without a blur. A key opens and closes them at once, and so does a field that is not valid. In Firefox, which cannot grow to `auto` yet, a `Disclosure` always opens at once.
+- **`DisclosureSummary` is a row**, as wide as its column, with the chevron at the end. `size="sm"` stays as wide as its words. A summary that was widened by hand drops its `w-full`.
+- `DisclosurePanel` starts 4 px under the title (it was 8) and ends 16 px under its content, except after `size="sm"`. A product that wrote that space itself (`pb-3`) deletes it.
+- **`CollapsibleContent` and `AccordionContent` put `className` and `style` on an element inside the panel**, so padding, margins and edges open with the rest instead of making it jump. `render` replaces the panel, not that element: a list goes inside, as in `<CollapsibleContent><ol className="…">`.
+- `CollapsibleTrigger` is a bare button instead of the browser's grey one. It draws nothing, so the look and the chevron are yours, and any class you put on it wins.
+- A row of `Accordion` is 44 px (it was 48). Under the pointer its chevron turns to ink, and the title is not underlined. `.fui-accordion-chevron` is `.fui-disclosure-chevron`.
+- Which one: `Disclosure` for a title over its content, native and without script; `Accordion` for questions and answers between hairlines; `Collapsible` for a panel opened from somewhere else.
+- In `@fabrials/ai-ui`, what opens in `ConsumptionView`, `ResetInventory`, `SynchronizedAccounts` and `LinkedAccountUsage` is a `Disclosure`: the chevron replaces the triangle of the browser. A trigger of your own inside `.fui-activity-trigger` or `.fui-sources-trigger` names its chevron `fui-activity-chevron`; `fui-disclosure-chevron` is no longer styled there.
 - **The `chevron` of `DisclosureSummary` is gone.** There is one, after the words. No product passed the prop.
 - **`Accordion variant="rows"` is gone**, and so are the `icon`, `aside` and `headingRef` of `AccordionTrigger` and the custom property `--fui-accordion-pad`. A stack of independent tools is one `Disclosure` per tool. Three things have no replacement: tags outside the name of the trigger (a `count` is part of it), the mark on the open row (the chevron says it) and focusing the heading from code (focus the `summary`).
 

@@ -2,13 +2,13 @@
 
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { ChevronDown } from "lucide-react";
-import { createElement } from "react";
+import { createElement, type CSSProperties } from "react";
 import type { HeadingLevel } from "./page-header";
-import { classes, type StyledProps } from "./shared";
+import { classes, instantOnKey, type StyledProps } from "./shared";
 
 /** Titles that open their text in place, one at a time unless `multiple`. A stack of independent tools is one `Disclosure` per tool. */
-export function Accordion({ className, ...props }: StyledProps<BaseAccordion.Root.Props>) {
-  return <BaseAccordion.Root data-slot="accordion" className={classes("fui-accordion", className)} {...props} />;
+export function Accordion({ className, onClickCapture, ...props }: StyledProps<BaseAccordion.Root.Props>) {
+  return <BaseAccordion.Root data-slot="accordion" className={classes("fui-accordion", className)} onClickCapture={instantOnKey(onClickCapture)} {...props} />;
 }
 
 export function AccordionItem({ className, ...props }: StyledProps<BaseAccordion.Item.Props>) {
@@ -25,16 +25,24 @@ export function AccordionTrigger({ className, children, headingLevel = 3, ...pro
     <BaseAccordion.Header className="fui-accordion-header" render={createElement(`h${headingLevel}`)}>
       <BaseAccordion.Trigger data-slot="accordion-trigger" className={classes("fui-accordion-trigger", className)} {...props}>
         {children}
-        <ChevronDown aria-hidden className="fui-accordion-chevron" />
+        <ChevronDown aria-hidden className="fui-disclosure-chevron" />
       </BaseAccordion.Trigger>
     </BaseAccordion.Header>
   );
 }
 
-export function AccordionContent({ className, children, ...props }: StyledProps<BaseAccordion.Panel.Props>) {
+/** `className` and `style` go on an element inside the panel, so its padding and its edges open with the rest. */
+export function AccordionContent({
+  className,
+  style,
+  children,
+  ...props
+}: Omit<StyledProps<BaseAccordion.Panel.Props>, "style"> & { style?: CSSProperties }) {
   return (
-    <BaseAccordion.Panel data-slot="accordion-content" className={classes("fui-accordion-panel", className)} {...props}>
-      <div className="fui-accordion-content">{children}</div>
+    <BaseAccordion.Panel data-slot="accordion-content" className="fui-collapsible-panel fui-accordion-panel" {...props}>
+      <div className={classes("fui-accordion-content", className)} style={style}>
+        {children}
+      </div>
     </BaseAccordion.Panel>
   );
 }

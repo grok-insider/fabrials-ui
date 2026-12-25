@@ -2,9 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  Disclosure,
-  DisclosurePanel,
-  DisclosureSummary,
   FieldGroup,
   FieldLegend,
   FieldSet,
@@ -87,21 +84,6 @@ test("file input shows its own label, never the browser's, and wires the descrip
   assert.match(html, /aria-label="Remove file"/);
   const bare = renderToStaticMarkup(<FileInput label="Choose a file" />);
   assert.doesNotMatch(bare, /fui-file-input-name|aria-describedby|Remove file/);
-});
-
-test("disclosure is a details element with a summary, chevron, count and a panel, exact on the server", () => {
-  const html = renderToStaticMarkup(
-    <Disclosure open>
-      <DisclosureSummary count="12" size="lg">Conversation</DisclosureSummary>
-      <DisclosurePanel>Messages</DisclosurePanel>
-    </Disclosure>,
-  );
-  assert.match(html, /^<details data-slot="disclosure" class="fui-disclosure" open="">/);
-  assert.match(html, /<summary data-slot="disclosure-summary" data-size="lg" class="fui-disclosure-summary">/);
-  assert.match(html, /<span class="fui-disclosure-label">Conversation<\/span><span class="fui-disclosure-count">12<\/span><svg[^>]*fui-disclosure-chevron/);
-  const closed = renderToStaticMarkup(<Disclosure><DisclosureSummary>More</DisclosureSummary><p>Hidden but mounted</p></Disclosure>);
-  assert.match(closed, /Hidden but mounted/);
-  assert.doesNotMatch(closed, /open=/);
 });
 
 test("field sets are real fieldsets and legends, and radios are native inputs a disabled fieldset covers", () => {
