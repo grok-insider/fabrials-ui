@@ -65,7 +65,7 @@ export const uiGroups: { name: UiGroup; description: string }[] = [
   },
   {
     name: "Documentation",
-    description: "Code samples, install commands and repository links for docs and READMEs.",
+    description: "Code samples and install commands for docs and READMEs.",
   },
   {
     name: "AI",
@@ -2831,21 +2831,6 @@ export const uiCatalog: UiCatalogItem[] = [
       ["persistKey", "string | null", "Remembers the choice in this browser under that key; null forgets it."],
     ],
     "The saved choice is read after hydration, so the server and the first render agree on npm.",
-  ),
-  ui(
-    "repo-info",
-    "Repository link",
-    "Documentation",
-    "A GitHub repository as a compact link with its stars and forks.",
-    ["RepoInfo"],
-    [
-      ["owner", "string", "The repository; the link goes to github.com unless href is set."],
-      ["repo", "string", "The repository; the link goes to github.com unless href is set."],
-      ["stars", "number | null", "Fetched and cached by the host. Unknown counts are left out, never shown as zero."],
-      ["forks", "number | null", "Fetched and cached by the host. Unknown counts are left out, never shown as zero."],
-      ["description", "ReactNode", "A line under the name."],
-    ],
-    "Presentational: it never calls GitHub itself, so pages stay fast and rate limits stay the host's concern. Its words (the count of stars and of forks) and the compact digits come from labels and locale: a LabelsProvider sets them (scope repoInfo), and the labels page shows how.",
   ),
   ui(
     "local-time",

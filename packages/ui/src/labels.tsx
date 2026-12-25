@@ -13,7 +13,6 @@ import type { CountLabels } from "./count";
 import type { DropOverlayLabels } from "./drop-overlay";
 import type { ErrorBoundaryLabels } from "./error-boundary";
 import type { FieldLabels } from "./field-parts";
-import type { RepoInfoLabels } from "./files";
 import type { FilterChipLabels } from "./filter-chip";
 import type { MediaGridLabels } from "./image";
 import type { ViewerLabels } from "./image-viewer";
@@ -71,7 +70,6 @@ export interface FabrialsLabels {
   passwordInput?: { show?: string; capsLock?: ReactNode };
   player?: Partial<PlayerLabels>;
   recorder?: Partial<RecorderLabels>;
-  repoInfo?: Partial<RepoInfoLabels>;
   searchInput?: { clear?: string };
   sidebar?: Partial<SidebarLabels>;
   sidebarAccount?: SidebarAccountLabels;

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { CodePanel, CodeTabs, LanguageIcon, PackageInstall, RepoInfo, highlightCode, languageMark, packageCommand } from "../../packages/ui/src/index";
+import { CodePanel, CodeTabs, LanguageIcon, PackageInstall, highlightCode, languageMark, packageCommand } from "../../packages/ui/src/index";
 import { uiStyles as uiSheet } from "./read-styles";
 
 const uiStyles = uiSheet();
@@ -189,11 +189,8 @@ test("the code bars carry the language's logo: a panel before its title, tabs on
   assert.match(install, /<div class="fui-code-panel-bar"><svg aria-hidden="true" class="fui-language-icon fui-code-tabs-language" data-language="gnubash"/);
 });
 
-test("package install offers every manager, and a repository link renders", () => {
+test("package install offers every manager", () => {
   const install = renderToStaticMarkup(<PackageInstall command="shadcn@latest add @fabrials/button" persistKey={null} />);
   for (const name of ["npm", "pnpm", "yarn", "bun"]) assert.match(install, new RegExp(`>${name}<`));
   assert.match(install, /npx/);
-  const repo = renderToStaticMarkup(<RepoInfo owner="grok-insider" repo="fabrials-ui" stars={1234} forks={null} />);
-  assert.match(repo, /1.2K/);
-  assert.doesNotMatch(repo, /forks/);
 });

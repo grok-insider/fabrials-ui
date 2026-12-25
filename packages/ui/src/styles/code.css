@@ -1,4 +1,4 @@
-/* CodePanel, CodeTabs, PackageInstall, Snippet, RepoInfo, FileSize, LanguageIcon, MarkedText, AnnotationList and
+/* CodePanel, CodeTabs, PackageInstall, Snippet, FileSize, LanguageIcon, MarkedText, AnnotationList and
    TextDiff. */
 @layer components {
   .fui-code {
@@ -269,55 +269,8 @@
     right: 0.375rem;
     color: var(--muted-foreground);
   }
-  .fui-repo-info {
-    display: inline-grid;
-    gap: var(--fui-space-1);
-    min-width: 0;
-    padding: var(--fui-space-2) var(--fui-space-3);
-    border: 0;
-    border-radius: var(--fui-radius-md);
-    background: var(--card);
-    color: var(--foreground);
-    font-size: var(--fui-text-sm);
-    text-decoration: none;
-    transition: background var(--fui-duration-fast) var(--fui-ease);
-  }
-  .fui-repo-info:hover {
-    background: var(--accent);
-  }
-  .fui-repo-info-name {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-width: 0;
-  }
-  .fui-repo-info-name > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .fui-repo-info-name strong {
-    font-weight: var(--fui-weight-semibold);
-  }
-  .fui-repo-info-description {
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-  }
-  .fui-repo-info-stats {
-    display: flex;
-    gap: var(--fui-space-3);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    font-variant-numeric: tabular-nums;
-  }
-  .fui-repo-info-stats > span {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--fui-space-1);
-  }
   @media (forced-colors: active) {
     .fui-code-panel,
-    .fui-repo-info,
     .fui-snippet {
       border: 1px solid CanvasText;
     }

@@ -94,7 +94,6 @@ import {
   RadioGroup,
   RadioGroupItem,
   RelativeTime,
-  RepoInfo,
   SiteHeader,
   Snippet,
   Sparkline,
@@ -254,16 +253,6 @@ export default function RootLayout({ children }) {
   );
 }`;
 
-function RepoInfoDemo() {
-  return (
-    <Frame width="form">
-      <RepoInfo owner="grok-insider" repo="fabrials-ui" description="The Fabrials design system" />
-      <RepoInfo owner="example" repo="instrument-kit" stars={1840} forks={96} description="Counts given by the host" />
-      <RepoInfo owner="example" repo="field-notes" description="Counts not given: the link stays, the numbers are left out" />
-    </Frame>
-  );
-}
-
 const ACCOUNTS = [
   { id: "north", name: "North workspace", plan: "Team", status: "Current", tone: "success" as const, initials: "NW" },
   { id: "relay", name: "Relay staging", plan: "Personal", status: "Stale", tone: "warning" as const, initials: "RS" },
@@ -357,7 +346,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
       <p className="text-sm text-muted-foreground">Choose pnpm in one and the other follows.</p>
     </div>
   ),
-  "repo-info": () => <RepoInfoDemo />,
   "dither-scene": () => (
     <div className="relative min-h-72 w-full overflow-hidden rounded-(--fui-radius-lg) border bg-background p-8">
       <DitherScene />

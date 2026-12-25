@@ -5,15 +5,12 @@ import {
   Bell,
   ChevronRight,
   Copy,
-  Globe,
   Search,
   Sparkles,
-  Star,
   X,
 } from "lucide-react";
 import {
   ActivityStrip,
-  Badge,
   Button,
   Meter,
   NumberTicker,
@@ -392,18 +389,6 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
         <Copy size={10} className="text-muted-foreground" />
       </div>
       <div className="px-2.5 py-2 text-foreground">$ bun add @fabrials/ui</div>
-    </div>
-  ),
-
-  "repo-info": () => (
-    <div className="flex items-center gap-2 rounded-md bg-card px-3 py-2 text-xs">
-      <Globe size={13} className="text-muted-foreground" />
-      <span className="font-medium text-foreground">fabrials-ui</span>
-      <span className="inline-flex items-center gap-0.5 font-mono text-[10px] text-muted-foreground">
-        <Star size={10} />
-        1.4k
-      </span>
-      <Badge size="sm">MIT</Badge>
     </div>
   ),
 };
