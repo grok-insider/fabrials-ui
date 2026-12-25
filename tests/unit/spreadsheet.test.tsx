@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { renderToStaticMarkup } from "react-dom/server";
-import { cellAddress, cellText, columnName, parseAddress, Spreadsheet } from "@fabrials/ui";
+import { cellAddress, cellText, columnName, parseAddress, Spreadsheet, type Workbook } from "@fabrials/ui";
 import {
   csvNumber,
   csvToSheet,
@@ -218,6 +218,9 @@ test("the thread is given back every 30 ms while strings and rows are read", asy
   }
 });
 
+/** The first element of a markup with these attributes, whatever their order. */
+const element = (html: string, ...attributes: string[]) => html.match(/<[a-z]+ [^>]*>/g)!.find((tag) => attributes.every((attribute) => tag.includes(` ${attribute}`)));
+
 test("the viewer: a read-only grid with letters, row numbers, the address bar, tabs, and only a window of a large sheet", () => {
   const rows = Array.from({ length: 5000 }, (_, row) => [`Row ${row + 1}`, row * 3, row % 2 === 0]);
   const html = renderToStaticMarkup(
@@ -227,16 +230,52 @@ test("the viewer: a read-only grid with letters, row numbers, the address bar, t
       height={300}
     />,
   );
-  assert.match(html, /role="grid" aria-label="Usage export, Usage" aria-readonly="true" aria-rowcount="5001" aria-colcount="4"/);
-  assert.match(html, /<span class="fui-spreadsheet-address">A1<\/span>/);
+  assert.ok(element(html, 'role="grid"', 'aria-label="Usage export, Usage"', 'aria-readonly="true"', 'aria-rowcount="5001"', 'aria-colcount="4"', 'tabindex="0"'));
+  assert.match(html, /class="fui-spreadsheet-address">A1</);
   assert.match(html, /role="columnheader" aria-colindex="2"[^>]*>A</);
   assert.match(html, /role="rowheader" aria-colindex="1"[^>]*>1</);
   assert.ok((html.match(/role="row"/g)?.length ?? 0) < 60);
   assert.match(html, /data-kind="number"[^>]*>3</);
   assert.match(html, /data-kind="boolean"[^>]*>TRUE</);
-  assert.match(html, /data-merged=""/);
+  assert.ok(element(html, 'role="gridcell"', 'aria-colspan="2"', 'aria-selected="true"'));
   assert.match(html, /role="tablist" aria-label="Sheets"/);
   assert.match(html, /role="tab" aria-selected="true"/);
   const empty = renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Blank", rows: [] }] }} />);
   assert.match(empty, /This sheet is empty\./);
+  assert.doesNotMatch(empty, /tabindex/);
+});
+
+test("130,000 rows are drawn like thirty, and the margin is as wide as their longest address", () => {
+  const rows = Array.from({ length: 130_000 }, (_, row) => [row, "a"]);
+  const html = renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Log", rows }] }} />);
+  assert.ok(element(html, 'role="grid"', 'aria-rowcount="130001"'));
+  assert.ok(html.match(/role="row"/g)!.length < 30);
+  assert.match(html, /--fui-spreadsheet-gutter:67px/);
+  assert.match(renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Short", rows: [[1]] }] }} />), /--fui-spreadsheet-gutter:48px/);
+});
+
+test("what a file brings: a hidden column, merged cells once, a formula in words for a reader, an error, a cut sheet", () => {
+  const book: Workbook = {
+    sheets: [
+      {
+        name: "Plan",
+        columnWidths: [80, 0, 60],
+        merges: [{ top: 1, left: 0, bottom: 2, right: 0 }],
+        rows: [
+          ["Item", "secret", { value: 12, text: "12", formula: "SUM(C2:C3)" }],
+          ["Both", "secret", { value: null, error: "#REF!", formula: "Old!A1" }],
+          ["covered", "secret", 7],
+        ],
+        truncated: true,
+      },
+    ],
+  };
+  const html = renderToStaticMarkup(<Spreadsheet workbook={book} />);
+  assert.doesNotMatch(html, /secret|covered|>B</);
+  assert.equal(html.match(/role="columnheader"/g)!.length, 2);
+  assert.equal(html.match(/>Both</g)!.length, 1);
+  assert.ok(element(html, 'aria-rowspan="2"', "style=\"inset-block-start:0;inset-inline-start:48px;inline-size:80px;block-size:56px\""));
+  assert.ok(element(html, 'aria-description="=SUM(C2:C3)"', 'data-kind="number"'));
+  assert.match(html, /data-kind="error"[^>]*>#REF!</);
+  assert.match(html, /only its first part is shown/);
 });
