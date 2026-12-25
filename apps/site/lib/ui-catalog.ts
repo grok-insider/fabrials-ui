@@ -1715,7 +1715,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["onNotice", "((message: string) => void)", "Hears what is not a failure, such as that nothing was heard. Without it the key says it itself."],
       ["recorder", "Recorder", "Your own `useRecorder`, for another stream or to draw the same voice elsewhere. Without it the key has its own."],
       ["maxDurationMs", "number", "Where the key's own recorder stops itself. Default 120000."],
-      ["disabled", "boolean", "The key steps back and starts nothing. It can still be reached and read. Default false."],
+      ["disabled", "boolean", "No recording starts. One that is running can still be stopped, and the key can be reached and read. Default false."],
       ["unsupportedFallback", "ReactNode", "What stands in the key's place in a browser that cannot record. Nothing by default."],
       ["labels", "VoiceInputLabels", "The key's name in each step, the words of its tooltip, and a sentence for each way it can fail."],
       ["insertDictation(value, selectionStart, selectionEnd, text)", "{ value: string; caret: number }", "Puts the words over the selection of a field, with the spaces they need, and says where the caret goes."],

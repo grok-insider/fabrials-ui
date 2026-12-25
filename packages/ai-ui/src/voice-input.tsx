@@ -179,6 +179,8 @@ export function VoiceInputButton({
   const wrong = failure ? labels[failureLabel(failure)] : problem;
   const status = STATUS[recorder.status] ?? (wrong ? "error" : "idle");
   const busy = status === "requesting" || status === "transcribing";
+  // Whatever else the host is doing, a microphone that listens can be stopped.
+  const off = busy || (disabled && status !== "recording");
   const name = status === "error" ? labels.idle : labels[status];
   const clock = (ms: number) => formatDuration(ms, { locale, hours: "never" });
   const left = labels.remaining(clock(Math.max(0, recorder.maxDurationMs - recorder.elapsedMs)));
@@ -189,12 +191,12 @@ export function VoiceInputButton({
           render={
             <button
               aria-busy={busy || undefined}
-              aria-disabled={busy || disabled || undefined}
+              aria-disabled={off || undefined}
               aria-label={name}
               className="fui-voice-button"
               data-status={status}
               onClick={() => {
-                if (busy || disabled) return;
+                if (off) return;
                 if (status === "recording") recorder.stop();
                 else void recorder.start();
               }}

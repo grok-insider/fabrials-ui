@@ -69,6 +69,7 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 - **`recorder` is new**: your own `useRecorder`, for another stream or another limit, or to show the same voice elsewhere (a `LivePill`).
 - **`VoiceInputButtonView` is gone**, and the types `VoiceInputButtonViewProps` and `VoiceInputStatus`: pass a `recorder` you made up, as above.
 - `className` lands on the key with its sentence (`span.fui-voice`), no longer on the `<button>`.
+- `disabled` starts no recording, and one that is running can still be stopped: it could not.
 - The key has no `aria-pressed`: its name already changes, from "Dictate" to "Stop recording". A test that looked for it uses the name.
 - It asks for the microphone as `useRecorder` does, with echo cancellation and noise suppression. To ask for something else, give it your own `recorder`.
 - Labels: `remaining` is new, `(time) => "0:46 left"`, which was fixed in English. The other keys stay, with shorter sentences.

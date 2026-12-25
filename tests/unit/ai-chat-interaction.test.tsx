@@ -191,6 +191,8 @@ test("voice input: nothing on the server, and in each step one key with a name, 
   const off = key({ disabled: true, recorder: stillRecorder("idle") });
   assert.match(off, /aria-disabled="true"/);
   assert.doesNotMatch(off + failed, /aria-pressed| disabled=""/);
+  // Off or not, a microphone that listens can be stopped.
+  assert.doesNotMatch(key({ disabled: true, recorder: stillRecorder("recording") }), /aria-disabled/);
   assert.equal(key({ recorder: stillRecorder("unsupported"), unsupportedFallback: <span>No microphone here</span> }), "<span>No microphone here</span>");
 });
 
