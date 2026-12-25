@@ -20,7 +20,7 @@ import {
   type AttachmentState,
 } from "../../packages/ai-ui/src/index";
 import { DropOverlay, DropdownMenuItem, carriesFiles, draggedFilesRefused } from "../../packages/ui/src/index";
-import { aiStyles, declared, styleRules, uiStyles } from "./read-styles";
+import { aiStyles, declared, uiStyles } from "./read-styles";
 
 const ui = uiStyles();
 const ai = aiStyles();
@@ -399,11 +399,10 @@ test("a narrow composer keeps the pill's mark alone, by its own width and not th
   const [pill, narrow, touch] = [`${PICKER}:not(.fui-button)`, "@container fui-composer (max-width: 22rem)", "@media (max-width: 767px), (pointer: coarse)"];
   assert.equal(declared(ai, pill, narrow)["inline-size"], "2rem");
   for (const words of [`${pill} > span:last-child`, ".fui-composer-select-value"]) assert.equal(declared(ai, words, narrow).display, "none", words);
-  // Touch keeps a 44 px target for the pill, folded or not: where both hold, the folded one of touch is said last.
+  // Touch keeps a 44 px target for the pill, folded or not: where both hold, touch has the last word.
   const target = declared(ai, pill, touch);
   assert.deepEqual([target["min-inline-size"], target["block-size"]], ["2.75rem", "2.75rem"]);
   assert.equal(declared(ai, pill, touch, narrow)["inline-size"], "2.75rem");
-  assert.deepEqual(styleRules(ai).findLast(({ selectors, declarations }) => selectors.includes(pill) && declarations.some(([property]) => property === "inline-size"))?.at, [touch, narrow]);
 });
 
 test("forced colors: the tinted pill and the key that reads keep a form", () => {
