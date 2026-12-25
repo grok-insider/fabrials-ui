@@ -1122,7 +1122,9 @@
   }
   .fui-dropzone-label {
     margin: 0;
+    font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
   }
   .fui-dropzone-description {
     margin: 0;

@@ -16,6 +16,7 @@ import {
   VirtualList,
 } from "@fabrials/ui";
 import { partAt } from "../../packages/ui/src/use-scroll-window";
+import { declared, uiStyles } from "./read-styles";
 
 const rows = Array.from({ length: 5 }, (_, index) => ({ id: `r${index}`, name: `Row ${index}` }));
 
@@ -93,6 +94,8 @@ test("dropzone: the real file input sits in the button, named by it and describe
   assert.match(html, /<input id="up" type="file" accept=".pdf" multiple="" class="fui-sr-only" aria-describedby="up-description up-error" aria-invalid="true"\/>Choose files<\/label>/);
   assert.match(html, /class="fui-dropzone" data-invalid=""/);
   assert.match(html, /role="alert">Too large\.<\/p>/);
+  // Its words have a size of their own, whatever the text of the page round it.
+  assert.equal(declared(uiStyles(), ".fui-dropzone-label")["font-size"], "var(--fui-text-sm)");
 });
 
 test("side panel: a named complementary landmark with a resize separator; closed, nothing", () => {
