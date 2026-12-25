@@ -61,18 +61,26 @@ export function LivePill({ state, label, text = "", level = 0, action, className
     const room = element.parentElement!;
     let spring: Spring | null = null;
     let motion: Animation | undefined;
+    const cut = () => room.toggleAttribute("data-overflowing", element.offsetWidth > room.clientWidth + 1);
+    // A window that changes size, or a phone that is turned, can take the room from words that do not change.
+    const fit = () => {
+      motion?.finish();
+      cut();
+    };
+    window.addEventListener("resize", fit);
     const observer = new ResizeObserver(([entry]) => {
       const to = entry!.borderBoxSize[0]!.inlineSize;
       spring = spring && !prefersReducedMotion() ? springTo(spring, Number(motion?.currentTime ?? 0), to) : { from: to, to, velocity: 0 };
       motion?.cancel();
       motion = undefined;
-      room.toggleAttribute("data-overflowing", to > room.clientWidth + 1);
+      cut();
       if (spring.from === to) return;
       const frames = springFrames(spring).map((width) => `${width - to}px`);
       motion = element.animate({ marginInlineEnd: frames }, (frames.length - 1) * SPRING_FRAME_MS);
     });
     observer.observe(element, { box: "border-box" });
     return () => {
+      window.removeEventListener("resize", fit);
       observer.disconnect();
       motion?.cancel();
     };

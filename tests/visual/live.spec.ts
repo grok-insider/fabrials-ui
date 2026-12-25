@@ -281,6 +281,13 @@ test("the pill shows words from their start while they fit and their end once th
   expect(await words.evaluate((room) => Math.round(room.getBoundingClientRect().right - room.firstElementChild!.getBoundingClientRect().right))).toBe(0);
   // Reduced motion: the width is there at once.
   expect(await moving(pill)).toBe(0);
+  // The same words in a window that gives them less room, and back.
+  await say(page, "Move the review to Thursday at ten");
+  await expect(words).not.toHaveAttribute("data-overflowing", /.*/);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect(words).toHaveAttribute("data-overflowing", "");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(words).not.toHaveAttribute("data-overflowing", /.*/);
 });
 
 test("a state in words that does not fit is read from its start", async ({ page }) => {
