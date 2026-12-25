@@ -94,7 +94,7 @@ type Drawn = Pick<Layout, "left" | "gutter"> & {
 };
 
 /** Drawn again only when its columns or its share of the active cell change, not when its neighbours come and go. */
-const SheetRow = memo(function SheetRow({
+const SheetRow = /* @__PURE__ */ memo(function SheetRow({
   drawn: { id, sheet, locale, left, gutter, rowHeight, frozenRows, frozenColumns, firstColumn, lastColumn },
   row,
   first,

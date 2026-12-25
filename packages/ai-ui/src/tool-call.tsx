@@ -100,7 +100,7 @@ function CommandLines({ text }: { text: string }) {
 }
 
 /** What a call was given, or what it answered. Written out and coloured once for each value, and only while the row is open. */
-const ToolPart = memo(function ToolPart({ part, label, value }: { part: "input" | "output"; label: string; value: unknown }) {
+const ToolPart = /* @__PURE__ */ memo(function ToolPart({ part, label, value }: { part: "input" | "output"; label: string; value: unknown }) {
   const well = useRef<HTMLPreElement>(null);
   const tabStop = useOverflowTabStop(well);
   const payload = toolPayload(value);

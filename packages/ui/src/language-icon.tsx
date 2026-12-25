@@ -46,7 +46,7 @@ const Mark = ({ mark, style, ...props }: MarkProps) => (
 );
 
 // A logo that cannot be fetched stays the glyph of a file: it is never worth an error.
-const FetchedMark = lazy(() =>
+const FetchedMark = /* @__PURE__ */ lazy(() =>
   import("./language-marks-more").then(
     ({ morePaths }) => ({ default: ({ mark, ...props }: MarkProps) => <Mark mark={{ ...mark, path: morePaths[mark.id] }} {...props} /> }),
     () => ({ default: ({ mark: _, ...props }: MarkProps) => <FileCode2 {...props} /> }),

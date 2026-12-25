@@ -126,7 +126,7 @@ export function ComboboxRoot<Value, Multiple extends boolean | undefined = false
  * (`Combobox.Root`, `Combobox.Input`, `Combobox.Popup`…) are deprecated and leave in 0.15: a Server Component cannot reach
  * into them, and the flat parts bring the field, the positioner and the tick with them.
  */
-export const Combobox = Object.assign(function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>(
+export const Combobox = /* @__PURE__ */ Object.assign(function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>(
   props: BaseCombobox.Root.Props<Value, Multiple, Item>,
 ) {
   return <ComboboxRoot {...props} />;

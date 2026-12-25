@@ -127,7 +127,7 @@ type DayProps = {
 };
 
 /** Drawn again only when something about it changes: a range follows the pointer over every day it crosses. */
-const Day = memo(function Day({ iso, number, name, outside, today, off, picked, chosen, inRange, stop }: DayProps) {
+const Day = /* @__PURE__ */ memo(function Day({ iso, number, name, outside, today, off, picked, chosen, inRange, stop }: DayProps) {
   return (
     <td aria-selected={chosen || undefined} data-in-range={mark(inRange)}>
       <CalendarDayButton

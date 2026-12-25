@@ -73,6 +73,15 @@ test("a library that a product installs itself is behind an address of its own, 
   }
 });
 
+test("a component that a call makes as its module loads is marked, so that a page without it leaves it out", async () => {
+  // A bundler cannot know that `memo` does nothing else: a legend alone would bring the table of the chart.
+  for (const name of ["ui", "ai-ui"]) {
+    const directory = resolve(import.meta.dirname, "../../packages", name, "src");
+    for (const file of await readdir(directory))
+      if (file.endsWith(".tsx")) assert.doesNotMatch(await readFile(resolve(directory, file), "utf8"), /^(?:export )?const \w+ = (?:memo|lazy)\(/m, file);
+  }
+});
+
 test("AI package points inward without leaking its contract into generic exports", async () => {
   const root = resolve(import.meta.dirname, "../..");
   const ui = JSON.parse(
