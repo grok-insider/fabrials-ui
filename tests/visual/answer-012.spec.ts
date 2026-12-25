@@ -317,6 +317,19 @@ test("on a phone with the text at 200 %, the keys of the editor stay in it and t
   expect((await editor.getByRole("alert").locator("svg").boundingBox())!.width).toBe(32);
 });
 
+test("on a phone with the text at 200 %, the keys of an answer take a second line before they leave the page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/iframe.html?id=tests-ai-chat--messages&viewMode=story");
+  const row = page.locator('.fui-chat-message[data-role="assistant"] > .fui-message-actions').first();
+  await expect(row).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => void (document.documentElement.style.fontSize = "200%"));
+  const end = await row.evaluate((node) => {
+    for (let more = 0; more < 3; more++) node.prepend(node.firstElementChild!.cloneNode(true));
+    return Math.max(...[...node.children].map((key) => key.getBoundingClientRect().right));
+  });
+  expect(end).toBeLessThanOrEqual(390);
+});
+
 // --- the stamp --------------------------------------------------------------------------------------------------------
 
 test("a stamp in a zone the host fixed says today, another day, and the whole date", async ({ page }) => {

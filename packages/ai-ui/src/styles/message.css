@@ -64,6 +64,7 @@
     --fui-message-air: calc((var(--fui-control-height-xs) - var(--fui-message-mark)) / 2);
     position: relative;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--fui-space-0-5);
     min-block-size: var(--fui-control-height-xs);
@@ -76,6 +77,7 @@
     margin-inline-start: calc(-1 * var(--fui-message-air));
   }
   .fui-chat-message[data-role="user"] > .fui-message-actions {
+    justify-content: flex-end;
     margin-inline-end: calc(-1 * var(--fui-message-air));
   }
   .fui-chat-message[data-role="user"] > .fui-message-actions > .fui-message-time {
