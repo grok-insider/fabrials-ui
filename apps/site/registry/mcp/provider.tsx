@@ -206,7 +206,11 @@ function useConnection() {
           {
             signal: controller.signal,
             timeout: 120_000,
-            onprogress: (progress) => update({ progress }),
+            onprogress: (progress) => {
+              // The SDK reports a question of the server as progress too, in words for whoever writes it.
+              if (!progress.message?.startsWith("Fulfilling input required"))
+                update({ progress });
+            },
           },
         );
         update({

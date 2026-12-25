@@ -65,7 +65,7 @@ export function ArgumentsForm({
       }}
     >
       {flat ? (
-        <FieldGroup>
+        <FieldGroup className="empty:hidden">
           {Object.entries(flat.properties ?? {}).map(([name, field]) => {
             if (typeof field === "boolean") return null;
             const label = field.title ?? <code className="font-mono text-[0.92em]">{name}</code>;
