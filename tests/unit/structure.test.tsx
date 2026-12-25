@@ -366,3 +366,12 @@ test("tabs: the word is on the line of its panel, the line is as wide as the wor
   assert.equal(declared(styles, `${column} > .fui-tabs-indicator`).display, "none");
   assert.deepEqual([declared(styles, column).border, declared(styles, column).background], ["0", undefined]);
 });
+
+test("what is off: a row, a tab, a step and a page fade as far as the ink of a control that is off", () => {
+  const faded = styleRules(styles).flatMap(({ selectors, declarations }) =>
+    declarations.filter(([property]) => property === "opacity" && selectors.join().includes("disabled")).map(([, value]) => [selectors.join(", "), value]),
+  );
+  assert.ok(faded.length >= 6);
+  for (const [selector, value] of faded) assert.equal(value, "0.45", selector);
+  assert.match(declared(styles, ".fui-button:is(:disabled, [data-disabled]):not([data-loading])").color, /var\(--foreground\) 45%/);
+});

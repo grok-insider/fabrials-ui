@@ -240,7 +240,7 @@
   }
   .fui-sidebar-menu-button:disabled,
   .fui-sidebar-menu-button[aria-disabled="true"] {
-    opacity: 0.5;
+    opacity: 0.45;
     pointer-events: none;
   }
   /* The guide line hangs from the middle of the parent's icon, and a sub row's text starts where the parent's does. */

@@ -534,7 +534,7 @@
     transition: none;
   }
   .fui-pagination-link[aria-disabled="true"] {
-    opacity: 0.5;
+    opacity: 0.45;
     pointer-events: none;
   }
   /* A fill is nothing in forced colours: what is current is a bar under its words, and a row of a column has it at its start. An
