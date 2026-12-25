@@ -192,6 +192,8 @@ test("a picture being made says what it does and how far it got, a failure says 
   assert.doesNotMatch(done, /fui-working-light|fui-generation-status/);
   const offers = frame({ actions: ["download", <button key="edit">Edit</button>, <button key="share">Share</button>], src: "/harbour.png", status: "done" });
   assert.match(offers, /download=""[^>]*href="\/harbour\.png"[\s\S]*<button>Edit<\/button><button>Share<\/button><\/div>/);
+  // Its own keys are plain ones with a name: a tooltip is 25 KB for a page that only shows pictures.
+  assert.doesNotMatch(offers, /tooltip/);
 });
 
 test("an upload with a progress is a progressbar with a ring; a finished one fades its count", () => {

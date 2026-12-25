@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { IconButton, Progress, WorkingLight, copyImage, useAnnounce, useCopy, useHydrated, useLabels, useLocale } from "@fabrials/ui";
+import { Button, Progress, WorkingLight, copyImage, useAnnounce, useCopy, useHydrated, useLabels, useLocale } from "@fabrials/ui";
 import { CheckIcon, CopyIcon, DownloadIcon, XIcon } from "./chat-icons";
 import { classes } from "./shared";
 import { WorkTime } from "./work-time";
@@ -181,15 +181,16 @@ export function GenerationFrame({
                   ? actions.map((action) =>
                       action === "download" ? (
                         // Still a link: it can be opened or saved from its own menu, and it is announced as one.
-                        <IconButton
+                        <Button
+                          aria-label={labels.download}
                           key="download"
-                          label={labels.download}
                           nativeButton={false}
                           render={<a download={downloadName ?? ""} href={src} rel="noopener" role="link" />}
-                          size="sm"
+                          size="icon-sm"
+                          variant="ghost"
                         >
                           <DownloadIcon />
-                        </IconButton>
+                        </Button>
                       ) : action !== "copy" ? (
                         action
                       ) : kind === "image" ? (
@@ -242,13 +243,8 @@ function CopyPicture({ src, labels }: { src: string; labels: GenerationLabels })
   const hydrated = useHydrated();
   if (!hydrated || typeof ClipboardItem === "undefined") return null;
   return (
-    <IconButton
-      label={labels.copy}
-      onClick={() => void copy(src, copyImage)}
-      size="sm"
-      tooltip={status === "copied" ? labels.copied : status === "failed" ? labels.copyFailed : true}
-    >
+    <Button aria-label={labels.copy} onClick={() => void copy(src, copyImage)} size="icon-sm" variant="ghost">
       {status === "copied" ? <CheckIcon /> : status === "failed" ? <XIcon /> : <CopyIcon />}
-    </IconButton>
+    </Button>
   );
 }
