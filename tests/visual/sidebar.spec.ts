@@ -407,6 +407,30 @@ test("the action and the floating count sit centred on their row at its inline e
   expect(await sub.evaluate((node) => getComputedStyle(node).marginLeft)).toBe("0px");
 });
 
+test("a touch row paints 40 px of its 44, where the person is and under the pointer too, so two fills never touch; its corner and its ring are those of the band", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await open(page);
+  const rows = page.getByTestId("still-touch");
+  for (const name of ["Projects", "Invoices"]) {
+    const row = rows.getByRole("button", { name, exact: name === "Projects" });
+    if (name === "Invoices") await row.hover();
+    await expect(row).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    const painted = await row.evaluate((node) => (getComputedStyle(node).backgroundClip === "padding-box" ? node.clientHeight : node.getBoundingClientRect().height));
+    expect([(await box(row)).height, painted], name).toEqual([44, 40]);
+  }
+
+  // The 2 px over the band are a border: a corner of 6 px across and 8 down is one of 6 px in the band, like that of any other row.
+  const current = rows.getByRole("button", { name: "Projects", exact: true });
+  await expect(page.getByTestId("still-default").getByRole("button", { name: "Projects", exact: true })).toHaveCSS("border-top-left-radius", "6px");
+  await expect(current).toHaveCSS("border-top-left-radius", "6px 8px");
+  await current.focus();
+  await expect(current).toHaveCSS("box-shadow", /0px 0px 0px 2px inset$/);
+  await expect(current).toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(current).toHaveCSS("box-shadow", "none");
+  await expect(current).not.toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+});
+
 test("a start sidebar in a right-to-left page is at the right edge: border, rail, trigger icon and off-canvas side follow", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);

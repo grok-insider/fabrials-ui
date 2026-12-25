@@ -11,6 +11,7 @@
 - The box of a floating `SidebarMenuBadge` ends 8 px from the edge of the row, where a badge inside a row ends.
 - A `StatusDot` at the end of a row keeps its width and ends there too. It was cut like a second name.
 - `variant="inset"` also works on the end side and folded to icons.
+- The corner and the focus ring of a `size="touch"` row are those of the 40 px it paints, as in the other sizes. They were those of its 44 px target.
 - In forced colours the icon of a row has the ink of its words. The current one was invisible when the theme and the system disagreed.
 - The shortcut goes through `useHotkeys`: Ctrl+B alone folds the sidebar (Ctrl+Shift+B did as well), and it does nothing behind an open dialog or menu.
 
