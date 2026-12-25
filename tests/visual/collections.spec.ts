@@ -92,9 +92,11 @@ test("a virtual listbox and a spreadsheet render when their rows change, not at 
         },
         { steps, by },
       );
-    await scroll(1, row * 20 + 2);
-    expect(await scroll(8, 2), story).toBe(0);
-    expect(await scroll(4, row), story).toBeGreaterThan(0);
+    await scroll(2, row * 10);
+    // In the height of a row, the first and the last one drawn change once each, and what comes in is measured.
+    const commits = await scroll(Math.ceil(row / 2), 2);
+    expect(commits, story).toBeGreaterThan(0);
+    expect(commits, story).toBeLessThanOrEqual(4);
   }
 });
 

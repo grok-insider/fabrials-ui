@@ -45,10 +45,11 @@ const drawn = (selector: string) => {
   const ticker = document.querySelector(`${selector} .fui-ticker`)!;
   const row = ticker.querySelector(".fui-ticker-row");
   const range = document.createRange();
-  const characters = (root: Node) => {
+  const characters = (over: boolean) => {
     const found: { x: number; character: string }[] = [];
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(ticker, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+      if (Boolean(row?.contains(node)) !== over) continue;
       const column = node.nextElementSibling?.matches(".fui-ticker-column") ? getComputedStyle(node.nextElementSibling).translate : undefined;
       for (let index = 0; index < node.data.length; index += 1) {
         range.setStart(node, index);
@@ -59,11 +60,20 @@ const drawn = (selector: string) => {
     }
     return found.sort((one, other) => one.x - other.x);
   };
-  const text = characters(ticker.firstChild!);
-  const over = row && getComputedStyle(row).display !== "none" ? characters(row) : text;
+  const text = characters(false);
+  const over = row && getComputedStyle(row).display !== "none" ? characters(true) : text;
   return { read: over.map(({ character }) => character).join(""), places: over.map(({ x }) => x), text: text.map(({ x }) => x), columns: ticker.querySelectorAll(".fui-ticker-column").length };
 };
 const seen = async (page: Page, selector: string) => (await page.evaluate(drawn, selector)).read;
+
+/** What a copy of the number takes. */
+const selected = (page: Page, selector: string) =>
+  page.locator(`${selector} .fui-ticker`).evaluate((node) => {
+    getSelection()!.selectAllChildren(node);
+    const text = getSelection()!.toString();
+    getSelection()!.removeAllRanges();
+    return text;
+  });
 
 /** Holds the roll at a time of its own: a round trip to the runner can take longer than all of it on a busy machine. */
 async function pauseRoll(page: Page, selector: string, button: string, milliseconds: number) {
@@ -95,7 +105,7 @@ test.describe("the roll", () => {
       expect(await seen(page, live)).toBe("48,210");
       const width = (await ticker.boundingBox())!.width;
 
-      await pauseRoll(page, live, "Set 12,840", 100);
+      await pauseRoll(page, live, "Set 12,840", 50);
       await expect(ticker).toHaveText(/^12,840/);
       const half = await page.evaluate(drawn, live);
       expect(half.read, `the columns are on their way: ${half.read}`).toMatch(/^\d\d,\d\d0$/);
@@ -146,7 +156,8 @@ test.describe("the roll", () => {
     await open(page, { story: ON_VIEW });
     const ticker = page.locator("#ticker-on-view .fui-ticker");
     expect(await seen(page, "#ticker-on-view")).toBe("00,000");
-    await expect(ticker).toHaveText("48,210");
+    await expect(ticker).toHaveText(/^48,210/);
+    expect(await selected(page, "#ticker-on-view")).toBe("48,210");
     // On paper, where nothing turns, it is the number.
     await page.emulateMedia({ media: "print" });
     expect(await seen(page, "#ticker-on-view")).toBe("48,210");
@@ -191,12 +202,7 @@ test("at rest it is a text like any other: read, selected and found", async ({ p
   await open(page);
   const ticker = page.locator("#ticker-affixes .fui-ticker");
   expect(await ticker.ariaSnapshot()).toBe("- text: $7 kg");
-  expect(await ticker.evaluate((node) => {
-    getSelection()!.selectAllChildren(node);
-    const selected = getSelection()!.toString();
-    getSelection()!.removeAllRanges();
-    return selected;
-  })).toBe("$7 kg");
+  expect(await selected(page, "#ticker-affixes")).toBe("$7 kg");
   const found = await page.evaluate(() => {
     const at = (window as unknown as { find(text: string): boolean }).find("1,284,050");
     return at && Boolean(getSelection()!.anchorNode?.parentElement?.closest("#ticker-large"));

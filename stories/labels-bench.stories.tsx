@@ -331,7 +331,7 @@ function Sheet({ probe, words }: { probe?: boolean; words: Words }) {
         <FilterChip label={words.owner} onRemove={() => {}} value={words.ownerName} />
       </div>
       {/* Too narrow for its table: the region that scrolls it has a name only then. */}
-      <div style={{ maxWidth: "9rem" }}>
+      <div style={{ maxWidth: "7rem" }}>
         <Table aria-label={words.invoices}>
           <thead>
             <tr>

@@ -508,6 +508,7 @@
       position: absolute;
       inset: 0;
       display: block;
+      user-select: none;
       -webkit-text-fill-color: currentcolor;
     }
     .fui-ticker-digit {

@@ -313,8 +313,11 @@
     top: 0;
     transform: translateY(var(--fui-row-offset));
   }
-  /* An option is an Item. The fill moves with the arrow keys, with no fade to trail behind a held key. */
+  /* An option is an Item, and plain text in it is the title of one. The fill moves with the arrow keys, with no fade to trail
+     behind a held key. */
   .fui-listbox-option {
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
     transition: none;
     cursor: default;
     user-select: none;

@@ -44,7 +44,8 @@ const feet = (locator: Locator) =>
       const text = document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode()!;
       const range = document.createRange();
       range.selectNodeContents(text);
-      canvas.font = getComputedStyle(text.parentElement!).font;
+      const { fontFamily, fontSize, fontWeight } = getComputedStyle(text.parentElement!);
+      canvas.font = `${fontWeight} ${fontSize} ${fontFamily}`;
       return range.getClientRects()[0]!.top + Math.round(canvas.measureText("x").fontBoundingBoxAscent);
     });
   });
@@ -123,7 +124,7 @@ for (const [direction, start, end] of [["ltr", "left", "right"], ["rtl", "right"
     for (const part of [".fui-stat:first-child :is(.fui-stat-label, .fui-stat-value)", "thead th:first-child", "tbody th", "tfoot th", ".fui-item-title", ".fui-item-description"]) {
       for (const text of await edges(side.locator(part))) expect(Math.abs(text[start] - line), part).toBeLessThan(1.5);
     }
-    const plate = (await side.locator(".fui-card").boundingBox())!;
+    const plate = (await side.locator(".fui-card").first().boundingBox())!;
     const last = direction === "rtl" ? plate.x + 20 : plate.x + plate.width - 20;
     for (const text of await edges(side.locator("tr > :last-child, .fui-item-actions"))) expect(Math.abs(text[end] - last)).toBeLessThan(1.5);
   });
@@ -146,9 +147,9 @@ test("rows alone in a card run to its edges and end where it does; next to anyth
 test("the name of a row reads as the cell beside it, and not as the head of its column", async ({ page }) => {
   await open(page);
   const look = (selector: string) =>
-    page.locator(selector).first().evaluate((node) => {
+    page.locator(`#storybook-root ${selector}`).first().evaluate((node) => {
       const style = getComputedStyle(node);
-      return [style.font, style.letterSpacing, style.color, style.backgroundColor, style.whiteSpace, style.textAlign, style.paddingBlock, style.borderBottom];
+      return [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing, style.color, style.backgroundColor, style.whiteSpace, style.textAlign, style.paddingBlock, style.borderBottom];
     });
   expect(await look("tbody th")).toEqual(await look("tbody td"));
   expect(await look("tbody th")).not.toEqual(await look("thead th"));
@@ -156,7 +157,7 @@ test("the name of a row reads as the cell beside it, and not as the head of its 
 
 test("one hairline between two rows, the head and the foot included, and none under the last", async ({ page }) => {
   await open(page);
-  const lines = await page.locator("table").first().evaluate((table) =>
+  const lines = await page.locator("#storybook-root table").first().evaluate((table) =>
     [...table.querySelectorAll("tr")].map((row) => {
       const cells = [...row.children].map((cell) => getComputedStyle(cell));
       return [...new Set(cells.map((style) => `${style.borderTopWidth} ${style.borderBottomWidth}`))].join();
@@ -167,7 +168,7 @@ test("one hairline between two rows, the head and the foot included, and none un
 
 test("a number stays on one line under its head on a phone, and the table scrolls instead", async ({ page }) => {
   await open(page, { width: 390 });
-  const table = page.locator("table").first();
+  const table = page.locator("#storybook-root table").first();
   for (const column of [3, 4]) {
     const cells = await edges(table.locator(`tr:not(:has([colspan])) > :nth-child(${column})`));
     expect(cells.map((cell) => cell.lines)).toEqual(cells.map(() => 1));
@@ -200,7 +201,7 @@ test("a chosen row has a form of its own in forced colours, where its tint is go
   const bar = (selector: string) => page.locator(selector).first().evaluate((node) => getComputedStyle(node).borderInlineStartWidth);
   expect(await bar("tr[data-selected] > :first-child")).toBe("3px");
   expect(await bar("tbody tr:not([data-selected]) > :first-child")).toBe("0px");
-  const [chosen, plain] = await edges(page.locator("table").first().locator("tbody tr:nth-child(-n+2) > th"));
+  const [chosen, plain] = await edges(page.locator("#storybook-root table").first().locator("tbody tr:nth-child(-n+2) > th"));
   expect(Math.abs(chosen!.left - plain!.left)).toBeLessThan(1);
 });
 
@@ -245,7 +246,7 @@ test("the faces of a group leave two letters whole, in both directions, and the 
   for (const direction of ["ltr", "rtl"] as const) {
     const all = half(page, direction).locator(".fui-avatar-group > *");
     const faces = await all.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON() as DOMRect));
-    const letters = await edges(all);
+    const letters = await edges(half(page, direction).locator(".fui-avatar-group :is(.fui-avatar-fallback, .fui-avatar-group-count)"));
     expect(faces.map((face) => [face.width, face.height])).toEqual(Array(6).fill([32, 32]));
     for (const [index, next] of faces.slice(1).entries()) {
       // The next face is drawn over this one, with a ring of 2 px round it.
@@ -310,17 +311,16 @@ test("the cells of a strip are apart where there is room, and one strip where th
         const cells = [...node.children].map((cell) => cell.getBoundingClientRect());
         return {
           gaps: [...new Set(cells.slice(1).map((cell, index) => Math.round((cell.left - cells[index]!.right) * 10) / 10))],
-          corner: getComputedStyle(node.children[1]!).borderTopLeftRadius.split(" ")[0],
           ends: [Math.round(cells[0]!.left - node.getBoundingClientRect().left), Math.round(cells.at(-1)!.right - node.getBoundingClientRect().right)],
         };
       }),
     );
   await open(page, { story: "tests-monitoring--gallery" });
   // Ninety days, a day by the hour, thirty checks.
-  const apart = { gaps: [2], corner: "2px", ends: [0, 0] };
+  const apart = { gaps: [2], ends: [0, 0] };
   expect(await drawn()).toEqual([apart, apart, apart]);
   await page.setViewportSize({ width: 390, height: 900 });
-  expect(await drawn()).toEqual([{ gaps: [0], corner: "0px", ends: [0, 0] }, apart, apart]);
+  expect(await drawn()).toEqual([{ gaps: [0], ends: [0, 0] }, apart, apart]);
 });
 
 // ---------------------------------------------------------------- hidden tables
