@@ -121,7 +121,7 @@ Rewritten in `ui-catalog.ts`, with a row and a sentence for each prop: code-bloc
 
 ## Third party
 
-`THIRD_PARTY.md:11-17`: Simple Icons is in two files, `packages/ui/src/language-marks.ts` and `packages/ui/src/language-marks-more.ts`. Rust, Git, JavaScript and GNU Bash are still in the first. The NixOS snowflake, OpenJDK's Duke, the Markdown mark and the .NET logo are now in `language-marks-more.ts`. Both files carry the notice in a comment that survives the build.
+`THIRD_PARTY.md:11-17`: Simple Icons is in two files, `packages/ui/src/language-marks.ts` and `packages/ui/src/language-marks-more.ts`. Rust, Git, JavaScript and GNU Bash are still in the first. The NixOS snowflake, OpenJDK's Duke, the Markdown mark and the .NET logo are now in `language-marks-more.ts`. Both files carry the notice in a comment that survives the build. So does `packages/ai-ui/src/code-block.tsx` now, for Vercel AI Elements, whose row does not change.
 
 ## Requests
 

@@ -1,4 +1,5 @@
 "use client";
+/*! Adapted from the code block of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import { useRef, type HTMLAttributes, type ReactNode } from "react";
 import { Button, CodeLines, CopyStatus, LanguageIcon, useCopy, useLabels, useOverflowTabStop } from "@fabrials/ui";
