@@ -157,6 +157,10 @@ test("the context meter is one meter that reads in full and turns at its thresho
   assert.doesNotMatch(html, /data-tone=/);
   assert.match(renderToStaticMarkup(<ContextMeter limit={100} parts={[{ label: "a", value: 85 }]} />), /data-tone="warning"/);
   assert.match(renderToStaticMarkup(<ContextMeter limit={100} parts={[{ label: "a", value: 99 }]} />), /data-tone="danger"/);
+  // A provider that does not report a usage gives NaN: that part takes nothing and the rest still reads.
+  const unknown = renderToStaticMarkup(<ContextMeter limit={100} parts={[{ label: "a", value: 40 }, { label: "b", value: Number.NaN }]} />);
+  assert.doesNotMatch(unknown, /NaN/);
+  assert.match(unknown, /aria-valuetext="40 of 100 tokens, 40%"/);
   // A part and its row in the legend have the colour a chart gives its series; the room left has the track's.
   assert.equal((html.match(/background:var\(--chart-2\)/g) ?? []).length, 2);
   // Where colours are forced the parts keep theirs, which is all that tells them apart, with an edge that shows on any page.

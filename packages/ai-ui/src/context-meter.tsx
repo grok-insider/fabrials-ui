@@ -54,6 +54,9 @@ const CONTEXT_METER_LABELS: ContextMeterLabels = {
 /** The colours of a chart, in the order it gives them. */
 const series = (index: number) => `var(--chart-${(index % 6) + 1})`;
 
+/** What a part takes: nothing until somebody has counted it. */
+const amount = (part: ContextPart) => (part.value > 0 ? part.value : 0);
+
 /**
  * How full an agent's context window is: a bar of what fills it, a legend, and a reading ("42.1K of 200K", "21%") whose share
  * turns to the warning and the danger ink as the window fills. It is one `meter` for assistive technology.
@@ -76,7 +79,7 @@ export function ContextMeter({
   const locale = useLocale(ownLocale);
   const format = ownFormat ?? ((value: number) => formatCount(value, { compact: true, locale }));
   const label = ownLabel ?? labels.label;
-  const used = parts.reduce((sum, part) => sum + Math.max(0, part.value), 0);
+  const used = parts.reduce((sum, part) => sum + amount(part), 0);
   const safeLimit = Math.max(1, limit);
   const share = Math.min(1, used / safeLimit);
   const tone = share >= dangerAt ? "danger" : share >= warnAt ? "warning" : undefined;
@@ -103,8 +106,8 @@ export function ContextMeter({
           <span
             className="fui-context-meter-part"
             key={part.label}
-            style={{ background: series(index), inlineSize: `${(Math.max(0, part.value) / safeLimit) * 100}%` }}
-            title={`${part.label}: ${format(part.value)}`}
+            style={{ background: series(index), inlineSize: `${(amount(part) / safeLimit) * 100}%` }}
+            title={`${part.label}: ${format(amount(part))}`}
           />
         ))}
       </div>
@@ -114,7 +117,7 @@ export function ContextMeter({
             <li key={part.label}>
               <span aria-hidden="true" className="fui-context-meter-swatch" style={{ background: series(index) }} />
               <span className="fui-context-meter-name">{part.label}</span>
-              <span className="fui-context-meter-value">{format(part.value)}</span>
+              <span className="fui-context-meter-value">{format(amount(part))}</span>
             </li>
           ))}
           <li>
