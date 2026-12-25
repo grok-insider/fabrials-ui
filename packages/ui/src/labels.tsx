@@ -54,7 +54,10 @@ function layer<T extends object>(...layers: Array<Partial<T> | undefined>): T {
 }
 
 export type LabelsProviderProps = {
-  /** The words, by component scope. A scope given here is merged over the same scope of a provider further out. */
+  /**
+   * The words, by component scope. A scope given here is merged over the same scope of a provider further out. Keep the object in a
+   * constant: a new one on every render draws again whatever reads it.
+   */
   labels?: FabrialsLabels;
   /** The locale for numbers, dates and plurals of every component inside that is not given its own. */
   locale?: Locale;

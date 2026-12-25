@@ -200,7 +200,7 @@ export const sidebarExamples: ExampleSet = {
       id: "tokens",
       title: "The current row, painted by tokens",
       description:
-        "The current row reads `--fui-sidebar-active-ink`, `-icon`, `-shadow` and `-bar`, with a fallback each, so a product sets them on the page, the provider or one sidebar and they follow the theme. `none` flattens the shadow and `transparent` hides the 2 px bar; forced colors always show it.",
+        "The current row reads `--fui-sidebar-active-ink`, `-icon` and `-bar`, with a fallback each, so a product sets them on the page, the provider or one sidebar and they follow the theme.",
       code: `<div style={{ "--fui-sidebar-active-ink": "var(--brand-ink)", "--fui-sidebar-active-bar": "transparent" }}>
   <SidebarProvider>
     <Sidebar>…rows…</Sidebar>
@@ -214,7 +214,6 @@ export const sidebarExamples: ExampleSet = {
               inlineSize: "min(100%, 16rem)",
               "--fui-sidebar-active-bar": "transparent",
               "--fui-sidebar-active-ink": "var(--brand-ink)",
-              "--fui-sidebar-active-shadow": "none",
             } as CSSProperties
           }
         >

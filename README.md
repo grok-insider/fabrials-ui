@@ -25,11 +25,11 @@ Read [DESIGN.md](DESIGN.md) before changing anything visible.
 bun add @fabrials/ui @fabrials/ai-ui
 ```
 
-**As a verified copy.** A Fabrials product that builds without the registry keeps the same packages in its `vendor/` folder, never edited by hand:
+**As a verified copy.** A Fabrials product that builds without the registry keeps the same packages in its `vendor/` folder, never edited by hand. The argument is the folder with the product's `package.json`:
 
 ```sh
-bun run vendor radiant --write   # writes radiant/vendor/fabrials-{ui,ai-ui}-<version>
-bun run vendor radiant --check   # fails if the copy differs from the build
+bun run vendor ../../radiant --write   # builds, then writes vendor/fabrials-{ui,ai-ui}-<version> there
+bun run vendor ../../radiant --check   # fails if the copy differs from the build
 ```
 
 **As a registry.** Any shadcn app installs from ui.fabrials.com:
@@ -50,24 +50,13 @@ bun install --frozen-lockfile
 bun run check                  # types, lint, unit tests, package build, site checks and tests
 bun run storybook              # http://127.0.0.1:6041
 bun run dev:site               # http://127.0.0.1:3210
-bun run test:visual:container  # visual and accessibility suite
+bun run test:visual:container  # visual and accessibility suite; a path runs one spec
 bun run registry:build         # regenerate the shims and public/r
 ```
 
 `bun run build:site` builds the packages and the site. The site's Docker image builds from the repository root: `docker build -f Dockerfile.site .`.
 
-## Who consumes which version
-
-Read on 2026-11-10 from each product's deployed branch. Nobody is on 0.10 or later yet.
-
-| Product | Version | How |
-| --- | --- | --- |
-| ui.fabrials.com (this repository) | workspace | workspace |
-| fabrials.com, X Tracker, Aion Companion | 0.9.0 | vendored copy |
-| AI Relay dashboard, Palanaeum, Wyndle | 0.9.0 | npm |
-| admin.fabrials.com, Radiant, Open Email | 0.8.2 | vendored copy |
-| Ditox | 0.8.2 | vendored copy |
-| Spanreed desktop | 0.8.2 on `dev`; the last release (`master`) still carries 0.4.0 | vendored copy |
+## Upgrading
 
 Upgrading a product is that product's decision. Read the migration notes from its version up: [0.9](docs/migration-0.9.md) (lists the hosts that must change a line), [0.10](docs/migration-0.10.md), [0.11](docs/migration-0.11.md), [0.12](docs/migration-0.12.md) and [0.13](docs/migration-0.13.md). **0.13 removes the placeholder identity API**; see the [design audit](docs/design-audit-0.13.md). What products have asked of the library, and what they can delete once they upgrade, is in [docs/requests.md](docs/requests.md).
 

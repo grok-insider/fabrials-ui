@@ -471,8 +471,8 @@ const labelTones = [
   { name: "Receipts", tone: "var(--chart-1)" },
   { name: "Travel", tone: "var(--chart-2)" },
   { name: "Family", tone: "var(--chart-3)" },
-  { name: "Red", tone: "var(--chart-4)" },
-  { name: "Purple", tone: "var(--chart-5)" },
+  { name: "Birthdays", tone: "var(--chart-4)" },
+  { name: "Garden", tone: "var(--chart-5)" },
 ] as const;
 
 function TagsPage() {
