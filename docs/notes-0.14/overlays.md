@@ -31,8 +31,8 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 
 ### Side panel
 
-- **One panel at every width.** Crossing `sheetBelow` no longer mounts the content again: a draft, the scroll, the selection and the focus stay, and so do `id`, `style`, `data-*` and `ref`, which the sheet used to drop.
-- **Focus.** Docked, it takes none when it opens, as before. Closing it with the X or Escape gives the focus back to where it came in from; it was left on the body. `finalFocus`, a ref, says otherwise.
+- **One panel at every width.** Crossing `sheetBelow` no longer mounts the content again: a draft, the scroll, the selection and the focus stay, and so do `id`, `style`, `data-*` and `ref`, which the sheet used to drop. Safari has no `moveBefore`, so an `iframe` in the panel loads again there.
+- **Focus.** Docked, it takes none when it opens, as before. When it closes, or its host stops drawing it (`{row && <SidePanel … />}`), the focus goes back to where it came in from; docked, it was left on the body. `finalFocus`, a ref, says otherwise. Keep the button that opens it on the page and enabled: one that goes when it is pressed takes the focus with it. A drag of its edge leaves the focus where it is.
 - It is a `<div role="complementary">`, no longer an `<aside>`, so a `ref` is an `HTMLDivElement`. The classes stay: `fui-side-panel` docked, `fui-side-panel-sheet` over the page.
 - Docked, it is drawn in its place in the row; as a sheet it is last in the page, so nothing that the row is in covers it or cuts it. Both go through a portal, which a server does not draw: a panel that is open from the start appears when the page hydrates, and until then its room is kept on a window wide enough to dock it.
 - `onWidthChange` is called when a drag lets go and at each key, no longer at every pixel of a drag, so it can write to storage as it is.
