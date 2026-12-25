@@ -79,6 +79,22 @@ test("the words of a row and those of its key stand on one baseline, and so does
   for (const row of feet) expect(new Set(row).size, row.join(", ")).toBe(1);
 });
 
+test("a take that cannot be played says so on the line where the note begins, and can still be used", async ({ page }) => {
+  await open(page, PIECES);
+  await takesAreRead(page);
+  const panel = page.getByRole("group", { name: "Recorder, recorded" });
+  await panel.locator("audio").evaluate((audio) => ((audio as HTMLAudioElement).src = "data:audio/wav;base64,AAAA"));
+  const start = (part: Locator) =>
+    part.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return Math.round(range.getClientRects()[0]!.left);
+    });
+  await expect(panel.getByRole("alert")).toBeVisible();
+  expect(await start(panel.getByRole("alert"))).toBe(await start(panel.locator(".fui-recorder-note")));
+  await expect(panel.getByRole("button", { name: "Use recording" })).toBeEnabled();
+});
+
 test("words that do not fit make the recorder taller, and nothing of it is cut: in German, in 280 px, at twice the text", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await open(page, PIECES);

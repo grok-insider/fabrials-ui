@@ -169,7 +169,9 @@
     color: var(--muted-foreground);
     font-size: inherit;
   }
+  /* There is nothing to play then: the sentence begins where the glyph would. */
   .fui-recorder-take .fui-player-problem-inline {
+    padding-inline: var(--fui-space-2);
     color: inherit;
     font-size: inherit;
   }
