@@ -178,7 +178,7 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await style(page, ".fui-tabs-indicator", ["backgroundColor"])).toEqual({ backgroundColor: system.Highlight });
     });
 
-    test("monitoring: activity cells step through Highlight, timeline markers have an edge and the dot keeps its tone", async ({ page }) => {
+    test("monitoring: activity cells step through Highlight, and the mark of an event is a shape", async ({ page }) => {
       await open(page, "tests-monitoring--gallery", scheme);
       const system = await palette(page);
       const cells = await page.evaluate(() => {
@@ -205,11 +205,7 @@ for (const scheme of ["light", "dark"] as const) {
       });
       expect(await style(page, ".fui-nav-tab:not([data-active])", ["content"], "::after")).toEqual({ content: "none" });
 
-      expect(await style(page, ".fui-timeline-marker", ["outlineStyle", "outlineColor"])).toEqual({ outlineStyle: "solid", outlineColor: system.CanvasText });
-      const dot = await style(page, ".fui-timeline-dot", ["forcedColorAdjust", "outlineColor", "backgroundColor"]);
-      expect(dot.forcedColorAdjust).toBe("none");
-      expect(dot.outlineColor).toBe(system.CanvasText);
-      expect(dot.backgroundColor).not.toBe(system.Canvas);
+      expect(await style(page, ".fui-timeline-marker .fui-status-dot", ["backgroundColor"])).toEqual({ backgroundColor: system.CanvasText });
     });
 
     test("states: a hollow mark is an edge with no fill, and a state without a plate gets no box", async ({ page }) => {

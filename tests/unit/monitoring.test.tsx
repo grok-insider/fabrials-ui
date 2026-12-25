@@ -28,6 +28,7 @@ import {
   sortByLuma,
   type Rgb,
 } from "../../packages/ui/src/dither";
+import { declared, uiStyles } from "./read-styles";
 
 const RAMP: Rgb[] = [
   [0, 0, 0],
@@ -129,20 +130,28 @@ test("the activity strip backs its colours with a table", () => {
   assert.match(html, /3 days ago/);
 });
 
-test("timeline items carry tone, time and a one-off fresh marker", () => {
+test("an event is a mark on the rail, or the icon it was given, with what happened and when", () => {
   const html = renderToStaticMarkup(
     <Timeline>
       <TimelineItem tone="danger" title="Post deleted" time="now" fresh>
         text
       </TimelineItem>
-      <TimelineItem title="Followed @a" />
+      <TimelineItem icon={<svg />} title="Followed @a" />
     </Timeline>,
   );
-  assert.match(html, /<ol[^>]*fui-timeline/);
-  assert.match(html, /data-tone="danger" data-fresh="true"/);
-  assert.doesNotMatch(html.split("</li>")[1]!, /data-fresh/);
-  assert.match(html, /Post deleted/);
-  assert.equal((html.match(/<li/g) ?? []).length, 2);
+  const [deleted, followed] = html.split("</li>");
+  assert.match(deleted!, /^<ol[^>]*fui-timeline[^>]*><li data-slot="timeline-item" data-tone="danger" data-fresh="true" class="fui-timeline-item"><span class="fui-timeline-marker" aria-hidden="true"><span[^>]* class="fui-status-dot"><\/span><\/span>/);
+  assert.match(deleted!, /<span class="fui-timeline-title">Post deleted<\/span><span class="fui-timeline-time">now<\/span>/);
+  assert.match(followed!, /data-tone="neutral" data-icon="" class="fui-timeline-item"><span class="fui-timeline-marker" aria-hidden="true"><svg><\/svg><\/span>/);
+});
+
+test("a fresh event ends as an event like the others, and is one from the start when motion is not welcome", () => {
+  const styles = uiStyles();
+  const fresh = ".fui-timeline-item[data-fresh]";
+  assert.deepEqual(declared(styles, fresh), {});
+  // Once, and with no fill mode that would keep the tint or hold the row back.
+  assert.equal(declared(styles, fresh, "(prefers-reduced-motion: no-preference)").animation, "fui-rise var(--fui-duration-slow) var(--fui-ease-out), fui-timeline-fresh 2.4s var(--fui-ease)");
+  assert.doesNotMatch(styles.match(/@keyframes fui-timeline-fresh \{[\s\S]*?\n {2}\}/)![0], /\bto\b|100%/);
 });
 
 test("relative time reads naturally and falls back to a date", () => {

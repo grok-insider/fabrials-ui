@@ -92,7 +92,8 @@
       animation: fui-media-in var(--fui-duration-fast) var(--fui-ease-out);
     }
   }
-  .fui-link {
+  .fui-link,
+  :where(.fui-card-action a:not([class])) {
     color: var(--brand-ink);
     text-decoration: underline;
     text-decoration-color: color-mix(in oklab, var(--brand-ink) 40%, transparent);
@@ -100,7 +101,7 @@
     transition: text-decoration-color var(--fui-duration) var(--fui-ease);
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-link:hover {
+    :is(.fui-link, .fui-card-action a:not([class])):hover {
       text-decoration-color: currentColor;
     }
   }

@@ -38,20 +38,20 @@ test("a switch's thumb rests at the inline start and travels to the inline end",
   }
 });
 
-test("the timeline's rail runs under its markers on the inline start", async ({ page }) => {
+test("the timeline's rail runs through its markers on the inline start", async ({ page }) => {
   for (const dir of ["ltr", "rtl"] as const) {
     await open(page, "tests-monitoring--gallery", dir);
     const item = page.locator(".fui-timeline-item").first();
     const rail = await item.evaluate((node) => {
-      const style = getComputedStyle(node, "::before");
-      return { left: style.left, right: style.right, width: style.width };
+      const style = getComputedStyle(node, "::after");
+      return { left: style.left, right: style.right, line: style.borderInlineStartWidth };
     });
     const box = await rect(page, ".fui-timeline-item");
     const marker = await rect(page, ".fui-timeline-item .fui-timeline-marker");
     const middle = (marker.left + marker.right) / 2;
     const offset = parseFloat(dir === "ltr" ? rail.left : rail.right);
-    expect(rail.width).toBe("1px");
-    expect(offset).toBeCloseTo(21.5, 1);
+    expect(rail.line).toBe("1px");
+    expect(offset).toBeCloseTo(15.5, 1);
     // The 1 px rail is centred on the marker.
     const railMiddle = dir === "ltr" ? box.left + offset + 0.5 : box.right - offset - 0.5;
     expect(Math.abs(railMiddle - middle), dir).toBeLessThanOrEqual(0.5);

@@ -33,15 +33,20 @@ const edges = (locator: Locator) =>
     }),
   );
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`data ${theme} ${width}`, async ({ page }) => {
-      await open(page, { theme, width });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`data-${theme}-${width}.png`, { fullPage: true });
-    });
+/** The half of the bench that reads in a direction. */
+const half = (page: Page, direction: "ltr" | "rtl") => page.locator(direction === "rtl" ? '[dir="rtl"]' : "section:not(:has([dir='rtl']))").first();
+
+for (const story of ["lines", "facts"]) {
+  for (const theme of ["light", "dark"]) {
+    for (const width of [390, 768, 1440]) {
+      test(`data ${story} ${theme} ${width}`, async ({ page }) => {
+        await open(page, { story: `tests-data--${story}`, theme, width });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        const result = await audit(page);
+        expect(result.violations).toEqual([]);
+        await expect(page).toHaveScreenshot(`data-${story}-${theme}-${width}.png`, { fullPage: true });
+      });
+    }
   }
 }
 
@@ -100,7 +105,7 @@ test("every tick of a ruler is one pixel wide at any width, in both directions, 
 for (const [direction, start, end] of [["ltr", "left", "right"], ["rtl", "right", "left"]] as const) {
   test(`a table starts and ends its text on the lines of the plates above it, ${direction}`, async ({ page }) => {
     await open(page);
-    const side = page.locator(direction === "rtl" ? '[dir="rtl"]' : "section:not(:has([dir='rtl']))").first();
+    const side = half(page, direction);
     const line = (await edges(side.locator(".fui-card-title")))[0]![start];
     for (const part of [".fui-stat:first-child :is(.fui-stat-label, .fui-stat-value)", "thead th:first-child", "tbody th", "tfoot th"]) {
       for (const text of await edges(side.locator(part))) expect(Math.abs(text[start] - line), part).toBeLessThan(1.5);
@@ -170,6 +175,47 @@ test("a chosen row has a form of its own in forced colours, where its tint is go
   expect(await bar("tbody tr:not([data-selected]) > :first-child")).toBe("0px");
   const [chosen, plain] = await edges(page.locator("table").first().locator("tbody tr:nth-child(-n+2) > th"));
   expect(Math.abs(chosen!.left - plain!.left)).toBeLessThan(1);
+});
+
+// ---------------------------------------------------------------- feeds
+
+for (const [direction, start] of [["ltr", "left"], ["rtl", "right"]] as const) {
+  test(`an event starts on the line of its card, and its mark, icon or face is on the rail and on the middle of its title, ${direction}`, async ({ page }) => {
+    await open(page, { story: "tests-data--facts" });
+    const side = half(page, direction);
+    const line = (await edges(side.locator(".fui-card-title")))[0]![start];
+    const events = await side.locator(".fui-timeline-item").evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node.querySelector(".fui-timeline-title")!);
+        const title = range.getClientRects()[0]!;
+        const marker = node.querySelector(".fui-timeline-marker")!.getBoundingClientRect();
+        const mark = node.querySelector(".fui-timeline-marker > *")!.getBoundingClientRect();
+        return { left: marker.left, right: marker.right, off: [(mark.left + mark.right - marker.left - marker.right) / 2, (mark.top + mark.bottom - title.top - title.bottom) / 2] };
+      }),
+    );
+    expect(events).toHaveLength(4);
+    for (const event of events) {
+      expect(Math.abs(event[start] - line)).toBeLessThan(1);
+      for (const off of event.off) expect(Math.abs(off)).toBeLessThanOrEqual(0.5);
+    }
+  });
+}
+
+test("the link at the end of a card's title stands on its baseline and adds nothing to the header", async ({ page }) => {
+  await open(page, { story: "tests-data--facts" });
+  const header = await page.locator(".fui-card-header").first().evaluate((node) => {
+    const foot = (part: string) => {
+      const range = document.createRange();
+      range.selectNodeContents(node.querySelector(part)!);
+      return range.getBoundingClientRect().bottom;
+    };
+    // Plex Sans reaches as far under the line at 14 px as at 16, so the same foot is the same baseline.
+    return { off: foot(".fui-card-title") - foot(".fui-card-action a"), height: node.getBoundingClientRect().height };
+  });
+  expect(Math.abs(header.off)).toBeLessThan(0.5);
+  // The padding above, and one line of the title.
+  expect(header.height).toBe(20 + 24);
 });
 
 // ---------------------------------------------------------------- hidden tables

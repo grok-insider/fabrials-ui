@@ -68,7 +68,7 @@ function MonitoringGallery() {
             @old_fixture → @fixture
           </TimelineItem>
           <TimelineItem icon={<UserPlus aria-hidden />} tone="success" title="@fixture followed @someone" time={<RelativeTime date={ago(60 * 30)} />} />
-          {/* No icon: the marker is the tone's dot. */}
+          {/* No icon: the mark of its tone stands on the rail. */}
           <TimelineItem tone="success" title="Backfill finished" time={<RelativeTime date={ago(60 * 40)} />} />
         </Timeline>
       </section>

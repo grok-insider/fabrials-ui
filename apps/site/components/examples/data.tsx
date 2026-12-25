@@ -127,7 +127,7 @@ export const cardExamples: ExampleSet = {
     {
       id: "figure",
       title: "A figure with its caption",
-      description: "A chart or a figure ends in `CardCaption`: what it shows on the start side, one reading on the end side, both in the label voice.",
+      description: "A chart or a figure ends in `CardCaption`: what it shows on the start side, one reading on the end side.",
       code: `<Card>
   <CardContent>
     <SeriesChart data={week} xKey="day" series={[{ key: "requests", label: "Requests" }]} caption="Requests per day" />
@@ -153,7 +153,7 @@ export const cardExamples: ExampleSet = {
       id: "interactive",
       title: "A card that is a link",
       description:
-        "`interactive` gives a card that leads somewhere its affordance: it lifts a pixel under the pointer and draws the focus ring round the card. Give its one link the `fui-card-link` class and the link covers the whole card, so the card is a single target.",
+        "`interactive` gives a card that leads somewhere its affordance: it changes tone under the pointer and draws the focus ring round the card. Give its one link the `fui-card-link` class and the link covers the whole card, so the card is a single target.",
       code: `<Card interactive>
   <CardHeader>
     <CardTitle><a className="fui-card-link" href="/accounts/personal">Personal</a></CardTitle>

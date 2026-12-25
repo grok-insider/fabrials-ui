@@ -1,6 +1,12 @@
+import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Trash2 } from "lucide-react";
 import {
+  Avatar,
+  AvatarFallback,
+  Button,
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -16,6 +22,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Timeline,
+  TimelineItem,
   type Tone,
 } from "@fabrials/ui";
 import { Block, Page } from "./story-frame";
@@ -119,19 +127,90 @@ function Plates({ words }: { words: Words }) {
   );
 }
 
+function BothWays({ start, end }: { start: ReactNode; end: ReactNode }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 32rem), 1fr))", columnGap: "var(--fui-space-8)" }}>
+      <Block title="Left to right" description="Every text starts on the line of the plate above.">{start}</Block>
+      <Block title="Right to left" description="The same line, on the other side.">
+        <div className="catalogue-stack" dir="rtl" lang="ar">
+          <DirectionProvider direction="rtl">{end}</DirectionProvider>
+        </div>
+      </Block>
+    </div>
+  );
+}
+
 export const Lines: Story = {
   render: () => (
     <Page description="Figures, a card and a table one under the other, as a page stacks them, and the same right to left." title="Data on one line" wide>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 32rem), 1fr))", columnGap: "var(--fui-space-8)" }}>
-        <Block title="Left to right" description="Every text starts on the line of the plate above.">
-          <Plates words={ENGLISH} />
-        </Block>
-        <Block title="Right to left" description="The same line, on the other side.">
-          <div className="catalogue-stack" dir="rtl" lang="ar">
-            <DirectionProvider direction="rtl"><Plates words={ARABIC} /></DirectionProvider>
-          </div>
-        </Block>
-      </div>
+      <BothWays start={<Plates words={ENGLISH} />} end={<Plates words={ARABIC} />} />
+    </Page>
+  ),
+};
+
+type FactWords = {
+  feed: { title: string; all: string; restore: string; events: { title: string; time: string; detail?: string; who?: string; removed?: boolean; tone?: Tone }[] };
+};
+
+const FACTS: FactWords = {
+  feed: {
+    title: "Activity in the workspace",
+    all: "View all",
+    restore: "Restore",
+    events: [
+      { title: "Import finished", time: "4 min ago", tone: "success", detail: "1,204 messages from two mailboxes, in the order in which they were sent." },
+      { title: "A key was removed", time: "12 min ago", tone: "danger", removed: true },
+      { title: "Bruno joined", time: "yesterday", who: "BM" },
+      { title: "The name of the workspace changed, and the new one needs a second line", time: "2 days ago" },
+    ],
+  },
+};
+
+const FACTS_ARABIC: FactWords = {
+  feed: {
+    title: "نشاط مساحة العمل",
+    all: "عرض الكل",
+    restore: "استعادة",
+    events: [
+      { title: "اكتمل الاستيراد", time: "قبل 4 دقائق", tone: "success", detail: "1,204 رسالة من صندوقي بريد، بالترتيب الذي أُرسلت به." },
+      { title: "حُذف مفتاح", time: "قبل 12 دقيقة", tone: "danger", removed: true },
+      { title: "انضم برونو", time: "أمس", who: "BM" },
+      { title: "تغيّر اسم مساحة العمل، والاسم الجديد طويل بما يكفي ليحتاج إلى سطر ثانٍ", time: "قبل يومين" },
+    ],
+  },
+};
+
+function Records({ words: { feed } }: { words: FactWords }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{feed.title}</CardTitle>
+        <CardAction><a href="#all">{feed.all}</a></CardAction>
+      </CardHeader>
+      <CardContent>
+        <Timeline>
+          {feed.events.map((event) => (
+            <TimelineItem
+              actions={event.removed && <Button size="sm" variant="ghost">{feed.restore}</Button>}
+              icon={event.removed ? <Trash2 /> : event.who && <Avatar size="xs"><AvatarFallback>{event.who}</AvatarFallback></Avatar>}
+              key={event.title}
+              time={event.time}
+              title={event.title}
+              tone={event.tone}
+            >
+              {event.detail}
+            </TimelineItem>
+          ))}
+        </Timeline>
+      </CardContent>
+    </Card>
+  );
+}
+
+export const Facts: Story = {
+  render: () => (
+    <Page description="A feed, as a page shows it, and the same right to left." title="Facts and people" wide>
+      <BothWays start={<Records words={FACTS} />} end={<Records words={FACTS_ARABIC} />} />
     </Page>
   ),
 };
