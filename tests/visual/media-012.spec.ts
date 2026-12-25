@@ -1,7 +1,7 @@
 // The 0.12 media pieces in a real browser: a gallery's columns, the line over a tile, a picture that opens the viewer from
 // its group, a broken tile dropped, a finger dragging the picture down, a double click that zooms where it landed, the small
 // copy under a picture that is loading, the neighbours asked for, and the name a download saves.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { painted, tokenColour } from "./pixels";
 import { references } from "./references";
 
@@ -11,6 +11,7 @@ const PIECES = "/iframe.html?id=tests-media-0-12--pieces&viewMode=story";
 const VIEWER = "/iframe.html?id=tests-media-0-12--viewer&viewMode=story";
 const REMOTE = "/iframe.html?id=tests-media-0-12--viewer-remote&viewMode=story";
 const DOUBLE = "/iframe.html?id=tests-media-0-12--double-click&viewMode=story";
+const BARE = "/iframe.html?id=tests-media-0-12--viewer-without-strip&viewMode=story";
 
 // The full pictures of the remote stories are served here, at the size of the small copies, so the two boxes can be compared.
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500"><rect width="2400" height="1500" fill="#2f4a63"/><circle cx="1700" cy="450" r="180" fill="#e9d8a6"/></svg>`;
@@ -297,8 +298,56 @@ test("the small copy stands under the picture until the full one arrives, in the
   expect(Math.abs(after.y - before.y)).toBeLessThan(1);
 });
 
-test("on a phone the two arrows are out of sight, and there for a screen reader and the keyboard", async ({ page }) => {
-  await open(page, VIEWER, 390);
+test.describe("on a phone, for who does not swipe", () => {
+  test.use({ hasTouch: true, isMobile: true });
+  const step = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+
+  test("the two arrows stand at the two ends of the dots, which say where one is", async ({ page }) => {
+    await open(page, VIEWER, 390);
+    await showing(page, "Photos, 1 of 6");
+    await expect(page.getByRole("group", { name: "All items" })).toBeHidden();
+    const [previous, next] = [step(page, "Previous"), step(page, "Next")];
+    const box = async (piece: Locator) => (await piece.boundingBox())!;
+    const places = async () => [await box(previous), await box(page.locator(".fui-viewer-dots")), await box(next)] as const;
+    const at = await places();
+    const [before, dots, after] = at;
+    for (const key of [before, after]) expect(key).toMatchObject({ width: 44, height: 44, y: before.y });
+    expect(dots.x - (before.x + 44)).toBe(8);
+    expect(after.x - (dots.x + dots.width)).toBe(8);
+    expect(before.x + after.x + 44).toBe(390);
+    expect(before.y + 22).toBe(dots.y + dots.height / 2);
+
+    const here = () => page.locator(".fui-viewer-dot").evaluateAll((all) => all.map((dot) => (dot.hasAttribute("data-current") ? "o" : ".")).join(""));
+    await expect(previous).toBeDisabled();
+    await next.tap();
+    await expect(page.getByRole("dialog", { name: "Photos, 2 of 6" })).toBeVisible();
+    expect(await here()).toBe(".o....");
+    await previous.tap();
+    await expect(page.getByRole("dialog", { name: "Photos, 1 of 6" })).toBeVisible();
+    expect(await here()).toBe("o.....");
+    // A picture that is zoomed keeps them where they were, and the next one is fitted.
+    await page.getByRole("img", { name: "A harbour at dusk under a pale sun" }).tap();
+    await expect(page.locator(".fui-viewer")).toHaveAttribute("data-zoomed", "");
+    expect(await places()).toEqual(at);
+    for (let press = 0; press < 5; press += 1) await next.tap();
+    await expect(page.getByRole("dialog", { name: "Photos, 6 of 6" })).toBeVisible();
+    await expect(page.locator(".fui-viewer")).not.toHaveAttribute("data-zoomed", "");
+    expect(await here()).toBe(".....o");
+    await expect(next).toBeDisabled();
+  });
+
+  test("a viewer without its strip has them under the picture", async ({ page }) => {
+    await open(page, BARE, 390);
+    await showing(page, "Photos, 1 of 6");
+    await step(page, "Next").tap();
+    await expect(page.getByRole("dialog", { name: "Photos, 2 of 6" })).toBeVisible();
+    const [stage, key] = [(await page.locator(".fui-viewer-stage").boundingBox())!, (await step(page, "Next").boundingBox())!];
+    expect(key.y).toBeGreaterThan(stage.y + stage.height);
+  });
+});
+
+test("with a strip on a phone the two arrows are out of sight, and there for a screen reader and the keyboard", async ({ page }) => {
+  await open(page, DOUBLE, 390);
   await showing(page, "Photos, 1 of 6");
   const next = page.getByRole("button", { name: "Next", exact: true });
   /** Whether a finger in its middle would find it. */

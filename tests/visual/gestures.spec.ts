@@ -230,6 +230,7 @@ test.describe("only the viewer", () => {
     };
     await tap();
     await expect(page.locator(".fui-viewer")).toHaveAttribute("data-chrome", "hidden");
+    for (const bar of ["bar", "steps", "strip"]) await expect(page.locator(`.fui-viewer-${bar}`)).toHaveCSS("opacity", "0");
     expect((await width(content)) / fitted).toBeCloseTo(1, 2);
     await tap();
     await expect(page.locator(".fui-viewer")).not.toHaveAttribute("data-chrome", "hidden");

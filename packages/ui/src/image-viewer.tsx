@@ -95,7 +95,10 @@ export type ImageViewerProps = {
   onClose: () => void;
   /** The viewer's name, said with the position ("Photos, 3 of 8"). */
   label?: string;
-  /** The strip of neighbours; on by default with more than one item. */
+  /**
+   * The strip of neighbours; on by default with more than one item. Without it, a narrow window has Previous and Next under the
+   * picture.
+   */
   thumbnails?: boolean;
   labels?: Partial<ViewerLabels>;
   /** Draws an item that is not an image (a video or a GIF): `VideoPlayer` and `AnimatedImage` fit here. */
@@ -109,10 +112,7 @@ export type ImageViewerProps = {
   zoomOn?: "click" | "double";
   /** The keys of the bar that act on the picture, in order. `"copy"` shows only where the browser can copy a picture. */
   actions?: readonly ViewerAction[];
-  /**
-   * In a narrow window the zoom level leaves the bar and, with eight items or fewer, dots stand for the strip. Previous and Next
-   * stay for assistive technology and the keyboard.
-   */
+  /** In a narrow window the zoom level leaves the bar, and the strip of eight items or fewer is as many dots, between Previous and Next. */
   compact?: boolean;
   /** A finger (or a pen) drags a fitted picture down to close the viewer. On by default. */
   dragToClose?: boolean;
@@ -431,6 +431,7 @@ export function ImageViewer({
           data-zoomed={zoomed ? "" : undefined}
           data-drag-close={dragToClose ? "" : undefined}
           data-compact={compact ? "" : undefined}
+          data-steps={showStrip && !showDots ? undefined : ""}
           data-chrome={bare ? "hidden" : undefined}
           finalFocus={returnFocus ? () => (returnFocus.current?.isConnected ? returnFocus.current : true) : undefined}
           initialFocus={() => stage.current?.querySelector<HTMLElement>("[data-media-keys] [tabindex='0']") ?? stage.current}
@@ -525,14 +526,21 @@ export function ImageViewer({
                 )}
               </div>
               {total > 1 ? (
-                <>
-                  <IconButton label={text.previous} className="fui-viewer-previous" disabled={place === 0} focusableWhenDisabled onClick={() => go(place - 1)}>
+                <div className="fui-viewer-steps">
+                  <IconButton label={text.previous} disabled={place === 0} focusableWhenDisabled onClick={() => go(place - 1)}>
                     <ChevronLeft aria-hidden="true" className="fui-viewer-chevron" />
                   </IconButton>
-                  <IconButton label={text.next} className="fui-viewer-next" disabled={place === total - 1} focusableWhenDisabled onClick={() => go(place + 1)}>
+                  {showDots ? (
+                    <span className="fui-viewer-dots" aria-hidden="true">
+                      {items.map((item, position) => (
+                        <span key={`${item.src}-${position}`} className="fui-viewer-dot" data-current={position === place ? "" : undefined} />
+                      ))}
+                    </span>
+                  ) : null}
+                  <IconButton label={text.next} disabled={place === total - 1} focusableWhenDisabled onClick={() => go(place + 1)}>
                     <ChevronRight aria-hidden="true" className="fui-viewer-chevron" />
                   </IconButton>
-                </>
+                </div>
               ) : null}
               {current.caption ? <div className="fui-viewer-caption">{current.caption}</div> : null}
               {current.credit || current.sourceUrl ? (
@@ -545,18 +553,11 @@ export function ImageViewer({
                   ) : null}
                 </p>
               ) : null}
-              {showDots ? (
-                <div className="fui-viewer-dots" aria-hidden="true">
-                  {items.map((item, position) => (
-                    <span key={`${item.src}-${position}`} className="fui-viewer-dot" data-current={position === place ? "" : undefined} />
-                  ))}
-                </div>
-              ) : null}
               <span className="fui-sr-only" role="status">
                 {copiedNow ? (copiedNow.done ? text.copied : text.copyFailed) : ""}
               </span>
               {showStrip ? (
-                <div ref={strip} className="fui-viewer-strip" role="group" aria-label={text.thumbnails} data-dots={showDots ? "" : undefined}>
+                <div ref={strip} className="fui-viewer-strip" role="group" aria-label={text.thumbnails}>
                   {items.map((item, position) => (
                     <button
                       key={`${item.src}-${position}`}

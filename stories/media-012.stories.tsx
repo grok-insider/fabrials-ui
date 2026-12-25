@@ -116,7 +116,7 @@ function PiecesPage() {
   );
 }
 
-function ViewerPage({ remote = false }: { remote?: boolean }) {
+function ViewerPage({ remote = false, thumbnails }: { remote?: boolean; thumbnails?: boolean }) {
   const [index, setIndex] = useState<number | null>(0);
   const sources = remote
     ? ["/media/held.svg", "/media/photo-2.svg", "/media/photo-3.svg", "/media/photo-4.svg"]
@@ -124,7 +124,16 @@ function ViewerPage({ remote = false }: { remote?: boolean }) {
   const items: ViewerItem[] = PHOTOGRAPHS.map((photo, position) => ({ ...photo, src: sources[position] ?? photo.src, thumb: photo.src }));
   return (
     <Page title="Viewer" description="Open on a picture with a credit, its source and the small copy under it while the full one arrives.">
-      <ImageViewer items={items} index={index} onIndexChange={setIndex} onClose={() => setIndex(null)} label="Photos" compact actions={["download", "copy"]} />
+      <ImageViewer
+        items={items}
+        index={index}
+        onIndexChange={setIndex}
+        onClose={() => setIndex(null)}
+        label="Photos"
+        compact
+        thumbnails={thumbnails}
+        actions={["download", "copy"]}
+      />
     </Page>
   );
 }
@@ -141,4 +150,5 @@ function DoubleClickPage() {
 export const Pieces: Story = { render: () => <PiecesPage /> };
 export const Viewer: Story = { render: () => <ViewerPage /> };
 export const ViewerRemote: Story = { render: () => <ViewerPage remote /> };
+export const ViewerWithoutStrip: Story = { render: () => <ViewerPage thumbnails={false} /> };
 export const DoubleClick: Story = { render: () => <DoubleClickPage /> };

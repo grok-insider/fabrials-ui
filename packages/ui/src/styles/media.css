@@ -401,23 +401,21 @@
   .fui-viewer-backdrop[data-dragging] {
     opacity: var(--fui-viewer-drag-fade, 1);
   }
-  .fui-viewer-previous,
-  .fui-viewer-next {
+  /* Previous and Next stand at the two sides of the stage. Their row has no height there: what is between them is the picture's. */
+  .fui-viewer-steps {
     position: absolute;
-    top: 50%;
-    translate: 0 -50%;
+    inset-block-start: 50%;
+    inset-inline: var(--fui-space-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    block-size: 0;
   }
-  .fui-viewer-previous {
-    inset-inline-start: var(--fui-space-2);
-  }
-  .fui-viewer-next {
-    inset-inline-end: var(--fui-space-2);
+  .fui-viewer[data-zoomed] .fui-viewer-steps {
+    display: none;
   }
   .fui-viewer-chevron:dir(rtl) {
     transform: scaleX(-1);
-  }
-  .fui-viewer[data-zoomed] :is(.fui-viewer-previous, .fui-viewer-next) {
-    display: none;
   }
   .fui-viewer-caption,
   .fui-viewer-credit {
@@ -491,12 +489,10 @@
     outline: 2px solid var(--fui-focus);
     outline-offset: 2px;
   }
-  /* Dots stand for the strip on a phone of eight pictures or fewer; the strip itself stays for more. */
+  /* On a phone the strip of eight pictures or fewer is as many dots, between the two keys. */
   .fui-viewer-dots {
     display: none;
-    justify-content: center;
     gap: var(--fui-space-2);
-    padding-block: var(--fui-space-3);
   }
   .fui-viewer-dot {
     inline-size: 0.5rem;
@@ -508,11 +504,11 @@
     background: var(--fui-media-ink);
   }
   /* A tap of a finger shows and hides the bars (`zoomOn="double"`). A key brings them back: focus inside one shows it. */
-  .fui-viewer[data-chrome="hidden"] :is(.fui-viewer-bar, .fui-viewer-caption, .fui-viewer-credit, .fui-viewer-strip, .fui-viewer-dots) {
+  .fui-viewer[data-chrome="hidden"] :is(.fui-viewer-bar, .fui-viewer-steps, .fui-viewer-caption, .fui-viewer-credit, .fui-viewer-strip) {
     opacity: 0;
     pointer-events: none;
   }
-  .fui-viewer[data-chrome="hidden"] :is(.fui-viewer-bar, .fui-viewer-strip):focus-within {
+  .fui-viewer[data-chrome="hidden"] :is(.fui-viewer-bar, .fui-viewer-steps, .fui-viewer-strip):focus-within {
     opacity: 1;
     pointer-events: auto;
   }
@@ -535,17 +531,26 @@
       padding: 0;
     }
     .fui-viewer[data-compact] .fui-viewer-zoom,
-    .fui-viewer-strip[data-dots] {
+    .fui-viewer[data-steps] .fui-viewer-strip {
       display: none;
     }
     .fui-viewer-dots {
       display: flex;
     }
-    /* A finger swipes. The two keys are there for a screen reader, and for the keyboard, which sees the one it is on over the picture. */
-    .fui-viewer :is(.fui-viewer-previous, .fui-viewer-next) {
+    /* Who does not swipe has something to press: the strip or, where there is none, the two keys in a row as tall as the bar. */
+    .fui-viewer[data-steps] .fui-viewer-steps {
+      position: static;
+      order: 1;
+      display: flex;
+      justify-content: center;
+      gap: var(--fui-space-2);
+      block-size: var(--fui-header-height);
+    }
+    /* With a strip they are there for a screen reader, and for the keyboard, which sees the one it is on over the picture. */
+    .fui-viewer:not([data-steps]) .fui-viewer-steps > button {
       --fui-button-bg: var(--fui-media-scrim-strong);
     }
-    .fui-viewer :is(.fui-viewer-previous, .fui-viewer-next):not(:focus-visible) {
+    .fui-viewer:not([data-steps]) .fui-viewer-steps > button:not(:focus-visible) {
       clip-path: inset(50%);
     }
   }
@@ -563,7 +568,7 @@
     .fui-viewer-backdrop[data-settling] {
       transition: opacity var(--fui-duration-slow) var(--fui-ease);
     }
-    .fui-viewer :is(.fui-viewer-bar, .fui-viewer-caption, .fui-viewer-credit, .fui-viewer-strip, .fui-viewer-dots) {
+    .fui-viewer :is(.fui-viewer-bar, .fui-viewer-steps, .fui-viewer-caption, .fui-viewer-credit, .fui-viewer-strip) {
       transition: opacity var(--fui-duration) var(--fui-ease);
     }
     .fui-viewer-thumb {
