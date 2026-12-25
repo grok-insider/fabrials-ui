@@ -98,7 +98,8 @@ test("group 1 marks keep their own colour and get a CanvasText edge", () => {
   assert.match(group.body, /forced-color-adjust: none;/);
   assert.match(group.body, /outline: 1px solid CanvasText;/);
   assert.match(group.body, /outline-offset: -1px;/);
-  assert.match(declared(rules, ".fui-chart-frame .recharts-surface text"), /fill: CanvasText;/);
+  // Important, because recharts writes the axis text's own fill into its style attribute.
+  assert.match(declared(rules, ".fui-chart-frame .recharts-surface text"), /fill: CanvasText !important;/);
 });
 
 test("every color in the block is a system color, a mix of them, or the timeline dot's own tone", () => {

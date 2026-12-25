@@ -8,7 +8,7 @@
   "dependencies": [
     "@fabrials/ui@^0.13.0",
     "@modelcontextprotocol/client@2.4.0",
-    "lucide-react@^1.68.0"
+    "lucide-react@^1.95.0"
   ],
   "registryDependencies": [
     "https://ui.fabrials.com/r/styles.json"

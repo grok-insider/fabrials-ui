@@ -173,7 +173,7 @@
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
-        "lucide-react@^1.68.0"
+        "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -241,7 +241,7 @@
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
-        "lucide-react@^1.68.0"
+        "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -267,7 +267,7 @@
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
-        "lucide-react@^1.68.0"
+        "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/calendar.json",
@@ -294,7 +294,7 @@
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
-        "lucide-react@^1.68.0"
+        "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -394,7 +394,7 @@
       "dependencies": [
         "@fabrials/ui@^0.13.0",
         "@modelcontextprotocol/client@2.4.0",
-        "lucide-react@^1.68.0"
+        "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -432,7 +432,7 @@
         "@fabrials/ui@^0.13.0",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0",
-        "lucide-react@^1.68.0"
+        "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",
@@ -476,7 +476,7 @@
         "@fabrials/ui@^0.13.0",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0",
-        "lucide-react@^1.68.0"
+        "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",
@@ -544,7 +544,7 @@
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
-        "lucide-react@^1.68.0"
+        "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",
@@ -692,7 +692,7 @@
         "@modelcontextprotocol/client@2.4.0",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0",
-        "lucide-react@^1.68.0"
+        "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",

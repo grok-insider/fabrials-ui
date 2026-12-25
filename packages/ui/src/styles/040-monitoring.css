@@ -273,9 +273,10 @@
       box-shadow: none;
     }
     /* The plot's text is SVG paint, which is not repainted either: it keeps the theme's muted ink, unreadable on a Canvas that is
-       not the theme's (a light page under a dark high-contrast palette). */
+       not the theme's (a light page under a dark high-contrast palette). Recharts writes that ink into the text's style attribute
+       (since 3.11), which only an important rule reaches. */
     .fui-chart-frame .recharts-surface text {
-      fill: CanvasText;
+      fill: CanvasText !important;
     }
     .fui-timeline-dot {
       /* The dot paints with currentColor, and the marker around it has its color forced; the dot's own is its tone. */

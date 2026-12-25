@@ -2681,7 +2681,7 @@ export const uiCatalog: UiCatalogItem[] = [
     [
       ["ResizablePanelGroup orientation", "horizontal | vertical", "direction is accepted as shadcn's name."],
       ["ResizablePanelGroup resizeTargetMinimumSize", "{ fine, coarse }", "The hit target of a handle, 10 px for a mouse and 24 px for touch by default: bigger than the 1 px line."],
-      ["ResizablePanelGroup onLayoutChanged", "(layout, meta) => void", "Save the layout here when meta.isUserInteraction is true. A double click on a handle resets the layout anywhere in its hit target; the library does not call that a user interaction, so the wrapper reports it as one."],
+      ["ResizablePanelGroup onLayoutChanged", "(layout, meta) => void", "Save the layout here when meta.isUserInteraction is true: a drag, an arrow key, or a double click, which resets the layout anywhere in the hit target of a handle."],
       ["ResizablePanel.defaultSize", "number | string", "Percent, or a string with a unit such as 18rem."],
       ["ResizablePanel.minSize", "number | string", "Percent, or a string with a unit such as 18rem."],
       ["ResizablePanel.maxSize", "number | string", "Percent, or a string with a unit such as 18rem."],
