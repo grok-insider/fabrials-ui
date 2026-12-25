@@ -158,6 +158,9 @@ test("the crosshair is a hairline with a dot on each line, or the band of the ba
   const line = plot({ series: [[1000, null, 2000], [500, 500, 500]] })!;
   assert.deepEqual([line.cross(1).band, line.cross(1).dots[0], line.cross(1).dots[1]], [undefined, "", "M221.5,158h0"]);
   assert.deepEqual([line.cross(0).edge, line.cross(2).edge], ["left", "right"]);
+  // A step stands on a whole pixel, and so does its dot.
+  const level = (lineType: PlotOptions["lineType"]) => plot({ lineType, series: [[1000, 1003, 2000]] })!.cross(1).dots[0];
+  assert.deepEqual([level("linear"), level("step")], ["M221.5,107.7h0", "M221.5,108h0"]);
   const bars = plot({ kind: "bar" })!;
   assert.equal(bars.cross(1).band, 119);
   assert.deepEqual(bars.cross(1).dots, []);

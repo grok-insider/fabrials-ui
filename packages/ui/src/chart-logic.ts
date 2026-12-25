@@ -250,7 +250,7 @@ export function layOut({ height, kind, lineType, names, series, stacked, textWid
       return {
         path: `M${middle},0V${foot}`,
         band,
-        dots: kind === "bar" ? [] : series.map((values) => (values[point] == null ? "" : `M${middle},${round(y(values[point]))}h0`)),
+        dots: kind === "bar" ? [] : series.map((values) => (values[point] == null ? "" : `M${middle},${(stepped ? Math.round : round)(y(values[point]))}h0`)),
         edge: middle > width / 2 ? ("right" as const) : ("left" as const),
         beside: Math.min(middle, width - middle) + (kind === "bar" ? bars.group / 2 : 4),
       };
