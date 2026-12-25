@@ -1,8 +1,8 @@
 "use client";
 
-// Previews for the pieces added in 0.12: the foundations a page is built on, the states and the clock of a screen, the
-// answers and steps of a lesson, and sound. Synthetic data only, and nothing runs until a person presses something.
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+// Previews for the pieces added in 0.12: the foundations a page is built on, the states and the clock of a screen, a
+// text with its corrections, and sound. Synthetic data only, and nothing runs until a person presses something.
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ClipboardCopy, Download } from "lucide-react";
 import {
   ActionBar,
@@ -12,14 +12,11 @@ import {
   BackButton,
   Bdi,
   Button,
-  ChoiceGroup,
-  ChoiceOption,
   ClipButton,
   ClipError,
   ClipNote,
   copyImage,
   copyText,
-  Countdown,
   dirOf,
   downloadFile,
   ErrorBoundary,
@@ -37,16 +34,13 @@ import {
   MultiSelect,
   plural,
   ProductLockup,
-  RatingBar,
   RelativeTime,
-  RevealCard,
   scriptDirection,
   serializeSvg,
   speakableText,
   speechChunks,
   SpeedToggle,
   StatePage,
-  StepControls,
   svgToPng,
   TextDiff,
   ThemeProvider,
@@ -55,14 +49,12 @@ import {
   ToggleGroupItem,
   useAnnounce,
   useClipPlayer,
-  useCountdown,
   useElementSize,
   useHotkeys,
   useIsMobile,
   useMediaQuery,
   useResolvedTokens,
   useSpeech,
-  useStepPlayer,
   useTheme,
   useViewportInsets,
   type ClipLoader,
@@ -280,10 +272,10 @@ function ForeignTextDemo() {
           meaning: "book",
         })}
       </p>
-      <dl style={{ display: "grid", gap: "var(--fui-space-1)", margin: 0 }}>
+      <dl style={{ display: "grid", gridTemplateColumns: "auto minmax(0, 1fr)", alignItems: "baseline", gap: "var(--fui-space-1) var(--fui-space-4)", margin: 0 }}>
         {WORD_FACTS.map(([call, answer]) => (
-          <div key={call} style={{ display: "flex", gap: "var(--fui-space-2)" }}>
-            <dt style={mono}>{call}</dt>
+          <div key={call} style={{ display: "contents" }}>
+            <dt style={{ ...mono, fontFamily: "var(--fui-font-mono)" }}>{call}</dt>
             <dd style={{ margin: 0, fontSize: "var(--fui-text-sm)" }}>{answer}</dd>
           </div>
         ))}
@@ -468,33 +460,6 @@ function InlineConfirmDemo() {
   );
 }
 
-const COUNT_DEADLINE = Date.UTC(2026, 10, 10, 9, 5, 8);
-const COUNT_NOW = Date.UTC(2026, 10, 10, 9, 0, 0);
-
-function CountdownDemo() {
-  const [started, setStarted] = useState(false);
-  return (
-    <Frame width="form">
-      <Countdown deadline={COUNT_DEADLINE} label="Section 2" now={COUNT_NOW} />
-      <Countdown deadline={COUNT_DEADLINE - 245_000} now={COUNT_NOW} />
-      <Countdown deadline={COUNT_DEADLINE - 260_000} hideLabel label="Section 3 closes in" now={COUNT_NOW} size="sm" />
-      <div style={rows}>
-        <Button onClick={() => setStarted(true)} size="sm" variant="secondary">
-          Start a real countdown
-        </Button>
-        <span style={note}>{started ? "It runs from this press, in the reader's own digits." : "The clocks above hold still at a fixed moment."}</span>
-      </div>
-      {started ? <RunningCountdown /> : null}
-    </Frame>
-  );
-}
-
-function RunningCountdown() {
-  const [deadline] = useState(() => Date.now() + 90_000);
-  const { seconds, done } = useCountdown(deadline);
-  return <p style={{ margin: 0 }}>{done ? "Time is up." : `${seconds ?? 0} seconds left.`}</p>;
-}
-
 function StatePageDemo() {
   return (
     <Frame width="wide">
@@ -568,100 +533,12 @@ function ActionBarDemo() {
   );
 }
 
-/* ---------------------------------------------------------------- answers and steps */
-
-const ANSWERS = [
-  { value: "orchard", label: "orchard", description: "a place where fruit trees grow" },
-  { value: "harbour", label: "harbour", description: "a place where ships shelter" },
-  { value: "quarry", label: "quarry", description: "a place where stone is cut" },
-  { value: "bridge", label: "bridge" },
-];
-
-function ChoiceGroupDemo() {
-  const question = useId();
-  const [picked, setPicked] = useState<string | null>(null);
-  return (
-    <Frame width="form">
-      <p id={question} style={{ margin: 0 }}>
-        Which of these is a place where ships shelter?
-      </p>
-      <ChoiceGroup aria-labelledby={question} onValueChange={setPicked} value={picked}>
-        {ANSWERS.map((answer) => (
-          <ChoiceOption description={answer.description} key={answer.value} value={answer.value}>
-            {answer.label}
-          </ChoiceOption>
-        ))}
-      </ChoiceGroup>
-      <p style={note}>{picked ? `You picked “${picked}”.` : "Pick one: the arrow keys move between the answers."}</p>
-    </Frame>
-  );
-}
-
-const RATINGS = [
-  { value: "again", label: "Again", hint: "In a minute", tone: "danger" as const },
-  { value: "hard", label: "Hard", hint: "In 2 days", tone: "warning" as const },
-  { value: "good", label: "Good", hint: "In 4 days" },
-  { value: "easy", label: "Easy", hint: "In 9 days", tone: "success" as const },
-];
-
-function RevealCardDemo() {
-  const [revealed, setRevealed] = useState(false);
-  const [rating, setRating] = useState<string | null>(null);
-  return (
-    <Frame width="form">
-      <RevealCard
-        back={
-          <>
-            <span lang="ar" dir="rtl" style={{ fontSize: "var(--fui-text-xl)" }}>
-              مَرْفَأ
-            </span>
-            <p style={{ margin: 0 }}>harbour: a place where ships shelter from weather.</p>
-          </>
-        }
-        front={
-          <p style={{ margin: 0, fontSize: "var(--fui-text-xl)" }} lang="ar" dir="rtl">
-            مَرْفَأ
-          </p>
-        }
-        label="Card 3 of 20"
-        onRevealedChange={setRevealed}
-        revealed={revealed}
-      >
-        <RatingBar label="How well did you know it?" onRate={setRating} options={RATINGS} />
-      </RevealCard>
-      <p style={note}>
-        {rating ? `Rated ${rating}.` : revealed ? "Rate it, or go on to the next card." : "Press Space, or the button, to see the answer."}
-      </p>
-    </Frame>
-  );
-}
-
-const FRAMES = [
-  "Compare 4 and 7: they are in order.",
-  "Swap them: 7, 4.",
-  "Compare 7 and 2: swap.",
-  "Now 4, 2: compare again.",
-  "Nothing left to swap: the list is sorted.",
-];
-
-function StepControlsDemo() {
-  const player = useStepPlayer({ count: FRAMES.length, defaultIndex: 0, interval: 1400 });
-  return (
-    <Frame width="form">
-      <div style={plate}>
-        <p style={mono}>Frame {player.index + 1}</p>
-        <p style={{ margin: 0 }}>{FRAMES[player.index]}</p>
-      </div>
-      <StepControls {...player} aria-label="Frames of the sort" reset speeds={[0.5, 1, 2]} />
-      <p style={note}>Play runs from a press; a step taken by hand pauses it.</p>
-    </Frame>
-  );
-}
+/* ---------------------------------------------------------------- a marked text */
 
 const WRITTEN = "Je suis allé au marché et j'ai achete des pommes.";
 const MARKED = [
-  { id: "agreement", start: WRITTEN.indexOf("achete"), end: WRITTEN.indexOf("achete") + "achete".length, severity: "error" as const, label: "Mistake" },
-  { id: "style", start: WRITTEN.indexOf("marché"), end: WRITTEN.indexOf("marché") + "marché".length, severity: "note" as const, label: "Note" },
+  { id: "agreement", start: WRITTEN.indexOf("achete"), end: WRITTEN.indexOf("achete") + "achete".length, severity: "error" as const },
+  { id: "style", start: WRITTEN.indexOf("marché"), end: WRITTEN.indexOf("marché") + "marché".length, severity: "note" as const },
 ];
 const ANNOTATIONS = [
   {
@@ -804,12 +681,8 @@ export const demos012: Record<string, () => ReactNode> = {
   labels: () => <LabelsDemo />,
   "theme-provider": () => <ThemeProviderDemo />,
   "inline-confirm": () => <InlineConfirmDemo />,
-  countdown: () => <CountdownDemo />,
   "state-page": () => <StatePageDemo />,
   "action-bar": () => <ActionBarDemo />,
-  "choice-group": () => <ChoiceGroupDemo />,
-  "reveal-card": () => <RevealCardDemo />,
-  "step-controls": () => <StepControlsDemo />  ,
   "marked-text": () => <MarkedTextDemo />,
   "clip-button": () => <ClipButtonDemo />,
   speech: () => <SpeechDemo />,

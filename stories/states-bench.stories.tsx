@@ -181,7 +181,7 @@ function Bench() {
           </Frame>
         </div>
       </Block>
-      <Block title="Countdown" description="Calm, low under five minutes, urgent under one, and up; the small size, the clock alone, an hour, another script's digits, and no deadline.">
+      <Block title="Countdown" description="Calm, low at five minutes, urgent at one, and up; the small size, the clock alone, an hour, days, another script's digits, and no deadline.">
         <Frame>
           <div style={row}>
             <Countdown deadline={NOW + 754_000} now={NOW} />
@@ -198,6 +198,7 @@ function Bench() {
           <div style={{ ...row, marginBlockStart: "var(--fui-space-3)" }}>
             <Countdown deadline={NOW + 240_000} hideLabel label="Section 2 closes in" now={NOW} />
             <Countdown deadline={NOW + 5_025_000} label="Exam" now={NOW} />
+            <Countdown deadline={NOW + 93_784_000} label="Quota resets in" now={NOW} />
             <Countdown deadline={NOW + 600_000} format="mm:ss" label="Break" now={NOW} />
             <Countdown deadline={NOW + 299_000} label="الوقت المتبقي" lang="ar" locale="ar-EG" now={NOW} />
             <Countdown deadline={null} label="No limit" now={NOW} />
@@ -279,6 +280,7 @@ function Bench() {
             <div style={row}>
               <BackButton fallbackHref="#home">رجوع</BackButton>
               <Countdown deadline={NOW + 299_000} label="الوقت المتبقي" labels={{ done: "انتهى الوقت", left: () => "الوقت المتبقي" }} locale="ar-EG" now={NOW} />
+              <Countdown deadline={NOW + 93_784_000} label="يفتح بعد" labels={{ done: "مفتوح", left: () => "يفتح بعد يوم وساعتين" }} locale="ar-EG" now={NOW} />
             </div>
             <InlineConfirm
               acknowledgement={{ label: "أوافق على حفظ التسجيل لمدة ٣٠ يومًا." }}

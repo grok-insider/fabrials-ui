@@ -1153,7 +1153,7 @@ const previewWidths: Record<string, FrameWidth> = {
   countdown: "form",
   "choice-group": "form",
   "reveal-card": "form",
-  "step-controls": "wide",
+  "step-controls": "form",
   "clip-button": "form",
   "recorder-panel": "form",
   "live-pill": "form",

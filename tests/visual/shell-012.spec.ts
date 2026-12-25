@@ -408,11 +408,8 @@ test("the keyboard is one tab stop, and the arrows take the focus by what is on 
       .filter(({ box }) => box.top + box.height / 2 - centreY > current.height / 2);
     const nearest = Math.min(...others.map(({ box }) => box.top + box.height / 2 - centreY));
     const row = others.filter(({ box }) => box.top + box.height / 2 - centreY - nearest < current.height / 2);
-    row.sort(
-      (a, b) =>
-        Math.abs(a.box.left + a.box.width / 2 - centreX) - Math.abs(b.box.left + b.box.width / 2 - centreX),
-    );
-    return row[0]!.at;
+    const away = ({ box }: (typeof row)[number]) => Math.round(Math.abs(box.left + box.width / 2 - centreX));
+    return row.sort((a, b) => away(a) - away(b))[0]!.at;
   }, 2);
   await page.keyboard.press("ArrowDown");
   expect(await keys.evaluateAll((nodes) => nodes.findIndex((node) => node === document.activeElement))).toBe(expected);
@@ -513,6 +510,42 @@ test("a right-to-left keyboard puts its first key at the right", async ({ page }
   await keyboard.getByRole("button", { name: "ض", exact: true }).click();
   await expect(input).toHaveValue("ض");
   await expect(input).toBeFocused();
+});
+
+test("the letters of four scripts are whole, the keys of a keyboard are of one size, and no row is wider than a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  for (const layout of ["latin", "arabic", "devanagari", "thai"]) {
+    const keyboard = page.getByTestId(`keyboard-${layout}`);
+    const read = await keyboard.locator(".fui-keyboard").evaluate((node) => {
+      const outer = node.getBoundingClientRect();
+      const keys = [...node.querySelectorAll<HTMLElement>(".fui-keyboard-key")];
+      const letters = keys.filter((key) => key.dataset.kind === "char").map((key) => key.getBoundingClientRect());
+      return {
+        fits: keys.every((key) => key.getBoundingClientRect().left >= outer.left - 0.5 && key.getBoundingClientRect().right <= outer.right + 0.5) && outer.right <= innerWidth,
+        widths: [...new Set(letters.map((box) => Math.round(box.width * 2) / 2))],
+        cut: [...node.querySelectorAll(".fui-keyboard-row, .fui-keyboard-key, .fui-keyboard-key-glyph")].filter((part) => getComputedStyle(part).overflow !== "visible").length,
+        // The line of the letter, which has room for its marks, stands inside its key.
+        lines: keys.every((key) => key.firstElementChild!.getBoundingClientRect().height <= key.getBoundingClientRect().height),
+      };
+    });
+    expect({ layout, fits: read.fits, cut: read.cut, lines: read.lines }).toEqual({ layout, fits: true, cut: 0, lines: true });
+    expect(Math.max(...read.widths) - Math.min(...read.widths), `${layout}: ${read.widths}`).toBeLessThanOrEqual(0.5);
+  }
+});
+
+test("a press between two keys types one of them, beside it or below it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  const keyboard = page.getByTestId("keyboard-latin");
+  await keyboard.scrollIntoViewIfNeeded();
+  const [q, w, a] = [await box(key(keyboard, "q")), await box(key(keyboard, "w")), await box(key(keyboard, "a"))];
+  const [aside, below] = [w.x - q.right, a.y - q.bottom];
+  expect(Math.min(aside, below)).toBeGreaterThan(2);
+  await page.mouse.click(q.right + aside / 2, q.cy);
+  await expect(page.getByTestId("keyboard-field-latin")).toHaveValue(/^[qw]$/);
+  await page.mouse.click(a.x + 4, q.bottom + below / 2);
+  await expect(page.getByTestId("keyboard-field-latin")).toHaveValue(/^[qw][qa]$/);
 });
 
 // --- system colours ---------------------------------------------------------------------------------------------------

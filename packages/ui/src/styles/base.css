@@ -162,7 +162,7 @@
      a key is in it its ring has to be whole. A browser without scroll timelines shows the cut. */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-      :is(.fui-tabs-strip, .fui-table-scroll):not(:focus-visible, :has(:focus-visible)) {
+      :is(.fui-tabs-strip, .fui-code-tabs-list, .fui-table-scroll):not(:focus-visible, :has(:focus-visible)) {
         /* Not the shorthand: Lightning CSS folds the timeline into it, and no browser reads that. */
         animation-name: fui-more;
         animation-duration: 1ms;
@@ -170,7 +170,7 @@
         animation-fill-mode: both;
         animation-timeline: scroll(self inline);
       }
-      :is(.fui-tabs-strip, .fui-table-scroll):dir(rtl) {
+      :is(.fui-tabs-strip, .fui-code-tabs-list, .fui-table-scroll):dir(rtl) {
         animation-direction: reverse;
       }
     }

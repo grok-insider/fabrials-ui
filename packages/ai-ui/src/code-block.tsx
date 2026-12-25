@@ -1,28 +1,37 @@
 "use client";
+/*! Adapted from the code block of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import { useRef, type HTMLAttributes, type ReactNode } from "react";
-import { CodeLines, LanguageIcon, useCopy, useOverflowTabStop } from "@fabrials/ui";
-import { CheckIcon, CopyIcon, DownloadIcon } from "./chat-icons";
+import { Button, CodeLines, CopyStatus, LanguageIcon, useCopy, useLabels, useOverflowTabStop } from "@fabrials/ui";
+import { downloadFile } from "@fabrials/ui/export";
+import { CheckIcon, CopyIcon, DownloadIcon, OctagonXIcon } from "./chat-icons";
 import { codeFilename } from "./format";
-import { useLabels } from "@fabrials/ui";
 import { classes } from "./shared";
 
 export { codeFilename } from "./format";
 
 export type CodeBlockLabels = {
+  /** The name of the copy key. */
   copy: string;
+  /** Spoken when the code is copied. */
   copied: string;
+  /** Shown beside the key, and spoken, when the clipboard refuses: how to copy by hand. */
+  copyFailed: string;
+  /** The name of the download key. */
   download: string;
-  /** The name of the scrolling body, given the file's name or the language. */
+  /** The name of the code while it scrolls, given the file's name or the language. */
   region: (name: string) => string;
 };
 
 const CODE_BLOCK_LABELS: CodeBlockLabels = {
   copy: "Copy code",
   copied: "Copied",
+  copyFailed: "Couldn't copy. Select the code and copy it.",
   download: "Download file",
   region: (name) => `${name} code`,
 };
+
+const COPY_GLYPHS = { idle: CopyIcon, copied: CheckIcon, failed: OctagonXIcon };
 
 /**
  * "Copied" for a key of your own, for `resetMs` (2000 by default). Its `copy(text, write)` takes a `write` that REPLACES the
@@ -33,16 +42,6 @@ export function useCopyToClipboard(resetMs = 2000) {
   return { copied: status === "copied", copy };
 }
 
-function downloadText(text: string, filename: string, mediaType = "text/plain") {
-  if (typeof document === "undefined") return;
-  const url = URL.createObjectURL(new Blob([text], { type: mediaType }));
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-}
-
 export type CodeBlockProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onCopy"> & {
   code: string;
   /**
@@ -50,7 +49,7 @@ export type CodeBlockProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "
    * highlighted in the same inks as CodePanel; anything else is plain text.
    */
   language?: string;
-  /** Code highlighted elsewhere (Shiki, Prism, highlight.js) replaces the built-in highlighter. */
+  /** Code highlighted elsewhere (Shiki, Prism, highlight.js) replaces the built-in highlighter: one element for each line. */
   children?: ReactNode;
   lineNumbers?: boolean;
   /** 1-based lines to draw attention to. */
@@ -58,30 +57,36 @@ export type CodeBlockProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "
   /** 1-based lines shown as added or removed, for a change. Copy leaves the removed lines out. */
   addedLines?: number[];
   removedLines?: number[];
-  /** Names boxed wherever they stand on their own (never inside a longer word), to point at them. */
+  /** Names to point at, marked wherever they stand on their own and never inside a longer word. */
   highlightWords?: string[];
   /** Long lines wrap instead of scrolling sideways. */
   wrap?: boolean;
+  /** Puts the code where it goes, in place of the clipboard. A promise that rejects is a copy that failed. */
   onCopy?: (code: string) => void | Promise<void>;
+  /** The copy key; on by default. */
   copyable?: boolean;
   /** What Copy puts on the clipboard, when it differs from the code. */
   copyValue?: string;
+  /** A key that saves the code as a file, or hands it to your function. */
   download?: boolean | ((code: string) => void);
-  /** The file's name: the header shows it, with the language beside it, and a download takes it. */
+  /** The file's name: it heads the block in place of the language, and a download takes it. */
   filename?: string;
+  /** The name of the copy key; it wins over `labels.copy`. */
   copyLabel?: string;
+  /** What is said once the code is copied; it wins over `labels.copied`. */
   copiedLabel?: string;
+  /** The name of the download key; it wins over `labels.download`. */
   downloadLabel?: string;
-  /** The words of the keys and the body's name; the three props above win. A `LabelsProvider` sets them (scope `codeBlock`). */
+  /** The words of the keys and the name of the code. A `LabelsProvider` sets them for every block (scope `codeBlock`). */
   labels?: Partial<CodeBlockLabels>;
+  /** Keys of your own, before download and copy. */
   actions?: ReactNode;
 };
 
 /**
- * A code sample in an answer, highlighted in the same inks as CodePanel and headed by its language's logo and name (or its
- * file's name), with copy and download keys and, when asked, line numbers, marked lines, a change's added and removed lines,
- * boxed words and soft wrapping. The body is a region, and a tab stop while a line is longer than it, so a long line can be
- * scrolled from the keyboard.
+ * A code sample in an answer, on the surface and in the inks of `CodePanel`: the logo and the name of its language or its file, keys to
+ * copy and download it and, when asked, line numbers, marked lines, a change's lines, marked names and soft wrapping. While a line is
+ * longer than the block, the code is a region with a name and a tab stop, so the keyboard scrolls it.
  */
 export function CodeBlock({
   code,
@@ -106,82 +111,74 @@ export function CodeBlock({
   className,
   ...props
 }: CodeBlockProps) {
-  const { copied, copy } = useCopyToClipboard();
-  const body = useRef<HTMLDivElement | null>(null);
-  const tabStop = useOverflowTabStop(body);
-  const label = language?.trim() || "text";
+  const { status, copy } = useCopy({ resetAfter: 2000 });
+  const body = useRef<HTMLPreElement | null>(null);
+  const scrolls = useOverflowTabStop(body) === 0;
+  const labels = useLabels("codeBlock", CODE_BLOCK_LABELS, ownLabels);
+  const name = language?.trim() || "text";
   // A change copies and downloads as it ends up: without its removed lines.
   const kept = removedLines?.length ? code.split("\n").filter((_, index) => !removedLines.includes(index + 1)).join("\n") : code;
-  const text = copyValue ?? kept;
-  const labels = useLabels("codeBlock", CODE_BLOCK_LABELS, ownLabels);
-  const copyLabel = ownCopyLabel ?? labels.copy;
-  const copiedLabel = ownCopiedLabel ?? labels.copied;
-  const downloadLabel = ownDownloadLabel ?? labels.download;
+  const CopyGlyph = COPY_GLYPHS[status];
   return (
     <div
-      className={classes("fui-code-block", className)}
-      data-language={label}
-      data-line-numbers={lineNumbers || undefined}
-      data-wrap={wrap || undefined}
+      className={classes("fui-code-panel", "fui-code-block", className)}
+      data-language={name}
       {...props}
     >
-      <div className="fui-code-block-header">
-        <LanguageIcon language={language} />
-        {filename ? (
-          <span className="fui-code-block-title">
-            <span className="fui-code-block-filename">{filename}</span>
-            <span className="fui-code-block-language">{label}</span>
-          </span>
-        ) : (
-          <span className="fui-code-block-language">{label}</span>
-        )}
-        <div className="fui-code-block-actions">
+      <div className="fui-code-panel-bar fui-code-block-header">
+        <span className="fui-code-panel-title">
+          <LanguageIcon language={language} />
+          <span className={filename ? "fui-code-panel-file" : undefined}>{filename ?? name}</span>
+        </span>
+        <span className="fui-code-panel-keys">
           {actions}
           {download ? (
-            <button
-              aria-label={downloadLabel}
-              className="fui-code-block-action"
-              onClick={() =>
-                typeof download === "function"
-                  ? download(kept)
-                  : downloadText(kept, filename ?? codeFilename(language))
-              }
-              title={downloadLabel}
-              type="button"
+            <Button
+              aria-label={ownDownloadLabel ?? labels.download}
+              size="icon-sm"
+              variant="ghost"
+              onClick={() => (typeof download === "function" ? download(kept) : downloadFile(filename ?? codeFilename(language), kept))}
             >
               <DownloadIcon />
-            </button>
+            </Button>
           ) : null}
           {copyable ? (
-            <button
-              aria-label={copied ? copiedLabel : copyLabel}
-              className="fui-code-block-action"
-              data-copied={copied || undefined}
-              onClick={() => void copy(text, onCopy)}
-              title={copied ? copiedLabel : copyLabel}
-              type="button"
-            >
-              {copied ? <CheckIcon /> : <CopyIcon />}
-            </button>
+            <span className="fui-copy-key" data-state={status === "idle" ? undefined : status}>
+              <CopyStatus failedClassName="fui-copy-key-failure" labels={{ copied: ownCopiedLabel ?? labels.copied, failed: labels.copyFailed }} status={status} />
+              <Button
+                aria-label={ownCopyLabel ?? labels.copy}
+                className="fui-copy-button"
+                data-copied={status === "copied" || undefined}
+                size="icon-sm"
+                variant="ghost"
+                onClick={() => void copy(copyValue ?? kept, onCopy)}
+              >
+                <CopyGlyph />
+              </Button>
+            </span>
           ) : null}
-        </div>
+        </span>
       </div>
-      <div ref={body} className="fui-code-block-body" role="region" aria-label={labels.region(filename ?? label)} tabIndex={tabStop}>
-        <pre>
-          {children ? (
-            <code>{children}</code>
-          ) : (
-            <CodeLines
-              addedLines={addedLines}
-              code={code}
-              highlightLines={highlightLines}
-              highlightWords={highlightWords}
-              language={label}
-              removedLines={removedLines}
-            />
-          )}
-        </pre>
-      </div>
+      <pre
+        ref={body}
+        className="fui-code-panel-body"
+        data-line-numbers={lineNumbers || undefined}
+        data-wrap={wrap || undefined}
+        {...(scrolls && { role: "region", tabIndex: 0, "aria-label": labels.region(filename ?? name) })}
+      >
+        {children ? (
+          <code>{children}</code>
+        ) : (
+          <CodeLines
+            addedLines={addedLines}
+            code={code}
+            highlightLines={highlightLines}
+            highlightWords={highlightWords}
+            language={name}
+            removedLines={removedLines}
+          />
+        )}
+      </pre>
     </div>
   );
 }

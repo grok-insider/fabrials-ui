@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CodePanel, CodeTabs, File, Files, Folder, LanguageIcon, PackageInstall, PageHeader, RepoInfo, SectionHeader } from "@fabrials/ui";
+import { Card, CodePanel, CodeTabs, File, Files, Folder, LanguageIcon, PackageInstall, PageHeader, RepoInfo, SectionHeader, Snippet } from "@fabrials/ui";
 
 const meta = {
   title: "Tests/Docs pieces",
@@ -36,6 +36,24 @@ function Pieces() {
           ]}
         />
         <PackageInstall command="shadcn@latest add @fabrials/button" persistKey={null} />
+        <CodePanel bare code={'export const endpoint = "https://api.example.test/v1/mailboxes/north/headers?since=2026-11-01&fields=subject,from,date&limit=200";'} language="ts" />
+        <Snippet label="Install and check">{"# Linux and macOS\ncurl -fsSL https://fabrials.example/install/spanreed.sh | sh\nspanreed doctor --verbose"}</Snippet>
+        <Card data-testid="on-a-card">
+          <Snippet label="Base URL" prompt={false}>
+            http://127.0.0.1:8787/v1
+          </Snippet>
+        </Card>
+      </section>
+      <section aria-label="Right to left" className="catalogue-stack" dir="rtl">
+        <CodePanel title="مزامنة البريد" language="ts" code={"const old = await fetch(url);\nconst next = await withRetry(() => fetch(url));"} removedLines={[1]} addedLines={[2]} lineNumbers />
+        <CodeTabs
+          label="الأمثلة"
+          items={[
+            { value: "py", label: "بايثون", language: "py", code: "headers = fetch_headers(mailbox_id)" },
+            { value: "go", label: "جو", language: "go", code: "headers, err := FetchHeaders(mailboxID)" },
+          ]}
+        />
+        <Snippet label="التثبيت">bun add @fabrials/ui</Snippet>
       </section>
       <section className="catalogue-stack" aria-labelledby="docs-marks">
         <SectionHeader title={<span id="docs-marks">Language marks</span>} />

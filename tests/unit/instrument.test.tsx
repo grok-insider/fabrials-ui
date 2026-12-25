@@ -105,7 +105,7 @@ test("the label voice is the sans, and mono is left to what is copied exactly", 
   const mono = styleRules(everywhere)
     .filter(({ declarations }) => declarations.some(([property, value]) => /^font(-family)?$/.test(property) && value.includes("--fui-font-mono")))
     .flatMap(({ selectors }) => selectors)
-    .filter((selector) => selector !== ".fui-code-panel-title"); // a path, which is copied exactly
+    .filter((selector) => selector !== ".fui-code-panel-file"); // a path, which is copied exactly
   for (const word of ["label", "title", "count", "time", "clock", "percent", "stat", "badge", "meta", "axis", "legend"])
     assert.deepEqual(mono.filter((selector) => new RegExp(`-${word}\\b`).test(selector)), [], word);
   assert.equal(declared(styles, ".fui-chart-frame")["font-family"], "var(--fui-font-label)");

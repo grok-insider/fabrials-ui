@@ -389,10 +389,10 @@ const LETTERS: OnScreenKey[][] = [
     { value: "ش", name: "shin" },
     { value: "ص", name: "sad" },
     { value: "ض", name: "dad" },
-    { kind: "backspace", name: "backspace", value: "" },
+    { kind: "backspace", value: "" },
   ],
   [
-    { kind: "space", name: "space", value: " ", width: 4 },
+    { kind: "space", value: " ", width: 4 },
     { value: "،", name: "Arabic comma" },
   ],
 ];

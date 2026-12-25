@@ -2,7 +2,18 @@
 import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, expect, test } from "vitest";
-import { Input, ListBox, SuggestionGrid, Textarea, VirtualList } from "@fabrials/ui";
+import {
+  ChoiceGroup,
+  Input,
+  ListBox,
+  OnScreenKeyboard,
+  RatingBar,
+  RevealCard,
+  StepControls,
+  SuggestionGrid,
+  Textarea,
+  VirtualList,
+} from "@fabrials/ui";
 import {
   ActivityDisclosure,
   AgentMark,
@@ -31,6 +42,11 @@ type Attach = (node: HTMLElement | null) => () => void;
 const pieces: [string, (ref: Attach) => ReactElement][] = [
   ["Input", (ref) => <Input aria-label="Name" ref={ref} />],
   ["Textarea", (ref) => <Textarea aria-label="Notes" ref={ref} />],
+  ["ChoiceGroup", (ref) => <ChoiceGroup aria-label="Capital" ref={ref} />],
+  ["RevealCard", (ref) => <RevealCard back="the harbour" front="le port" label="Card 1 of 3" ref={ref} />],
+  ["RatingBar", (ref) => <RatingBar onRate={() => undefined} options={[{ value: "good", label: "Good" }]} ref={ref} />],
+  ["StepControls", (ref) => <StepControls count={3} index={0} next={() => undefined} previous={() => undefined} ref={ref} />],
+  ["OnScreenKeyboard", (ref) => <OnScreenKeyboard label="Letters" ref={ref} rows={[[{ value: "a" }]]} />],
   ["ListBox", (ref) => <ListBox aria-label="People" getKey={String} items={["Ana"]} ref={ref} renderItem={String} />],
   ["VirtualList", (ref) => <VirtualList aria-label="Log" estimateSize={20} getKey={String} items={["Synced"]} ref={ref} renderItem={String} />],
   ["SuggestionGrid", (ref) => <SuggestionGrid ref={ref} />],

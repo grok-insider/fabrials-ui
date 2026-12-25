@@ -213,17 +213,7 @@
     background: var(--fui-fill);
     color: var(--foreground);
   }
-  .fui-tool-call-code:focus-visible {
-    outline-offset: -2px;
-  }
   /* What would run is read whole before it is allowed: its lines wrap instead of hiding their end, and never inside a flag. */
-  .fui-tool-call-part[data-part="input"] code {
-    min-inline-size: 0;
-  }
-  .fui-tool-call-part[data-part="input"] .fui-code-line {
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-  }
   .fui-tool-call-word {
     display: inline-block;
     max-inline-size: 100%;
