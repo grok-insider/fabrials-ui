@@ -3,7 +3,6 @@
 
 import {
   useCallback,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -29,8 +28,6 @@ import {
 } from "@fabrials/ui";
 import { ArrowUpIcon, SquareIcon } from "./chat-icons";
 import { assignRef, classes } from "./shared";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export type ChatComposerStatus = "ready" | "submitting" | "streaming";
 
@@ -103,6 +100,29 @@ export type ChatComposerProps = Omit<ComponentProps<"form">, "children" | "defau
   working?: boolean;
 };
 
+/** The field a message is written in, as tall as its words. The composer's, and that of an `EditableMessage`. Internal. */
+export function MessageField({ value, className, ref, ...props }: ComponentProps<"textarea">) {
+  const field = useRef<HTMLTextAreaElement | null>(null);
+  useLayoutEffect(() => {
+    const node = field.current;
+    if (!node || typeof CSS === "undefined" || CSS.supports?.("field-sizing", "content")) return;
+    node.style.height = "auto";
+    node.style.height = `${node.scrollHeight}px`;
+  }, [value]);
+  return (
+    <textarea
+      rows={1}
+      {...props}
+      className={classes("fui-composer-input", className)}
+      ref={(node) => {
+        field.current = node;
+        return assignRef(ref, node);
+      }}
+      value={value}
+    />
+  );
+}
+
 /**
  * Where a message is written: one plate that grows with its text, with the files over it, the tools under it and one key to send. The
  * host owns the draft, the files and the request.
@@ -156,13 +176,6 @@ export function ChatComposer({
     [valueProp, onValueChange],
   );
 
-  useIsomorphicLayoutEffect(() => {
-    const node = local.current;
-    if (!node || typeof CSS === "undefined" || CSS.supports?.("field-sizing", "content")) return;
-    node.style.height = "auto";
-    node.style.height = `${node.scrollHeight}px`;
-  }, [value]);
-
   // The key that sends turns off with an empty field and the one that stops goes away, and the focus would go with them. Who pressed
   // one from the keyboard is back in the field.
   const handBack = (key: Element | null | undefined) => {
@@ -215,13 +228,11 @@ export function ChatComposer({
       onSubmit={submit}
     >
       {attachments ? <div className="fui-composer-attachments">{attachments}</div> : null}
-      <textarea
+      <MessageField
         enterKeyHint={enterSends ? "send" : "enter"}
         name="message"
-        rows={1}
         {...textareaProps}
         aria-label={label ?? labels.label}
-        className={classes("fui-composer-input", textareaProps?.className)}
         disabled={disabled}
         onChange={(event) => setValue(event.currentTarget.value)}
         onCompositionEnd={(event) => {

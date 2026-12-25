@@ -55,10 +55,9 @@ export type MarkdownCalloutProps = Omit<ComponentProps<"aside">, "title"> & {
 };
 
 /**
- * A note, a tip or a warning in an answer: a tinted plate of its kind's tone with the title and the icon in that tone's
- * ink, read as a note (`role="note"`) named by its title, with the words inside in the markdown's own typography. A host
- * that renders markdown itself writes the same markup with `.fui-callout` (see the migration note). Always a plate, never
- * a coloured side bar.
+ * A note, a tip or a warning in an answer: a neutral plate with the mark of its kind, read as a note (`role="note"`) named by its
+ * title. The words inside keep the markdown's own typography. A host that renders markdown itself writes the same markup: `.fui-callout`
+ * with its `data-kind`, and in it `.fui-callout-title` (with `.fui-callout-icon`) and `.fui-callout-body`.
  */
 export function MarkdownCallout({ kind, title, icon: own, labels, className, children, role = "note", ...props }: MarkdownCalloutProps) {
   const resolved = calloutKind(kind) ?? "note";
@@ -74,8 +73,12 @@ export function MarkdownCallout({ kind, title, icon: own, labels, className, chi
       role={role}
     >
       <p className="fui-callout-title" dir="auto" id={id}>
-        {own === false ? null : <span aria-hidden="true" className="fui-callout-icon">{own ?? <Icon />}</span>}
-        {title ?? text[resolved]}
+        {own === false ? null : (
+          <span aria-hidden="true" className="fui-callout-icon">
+            {own ?? <Icon />}
+          </span>
+        )}
+        <span>{title ?? text[resolved]}</span>
       </p>
       {children == null ? null : <div className="fui-callout-body">{children}</div>}
     </aside>

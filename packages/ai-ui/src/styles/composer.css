@@ -1,13 +1,11 @@
-/* ChatComposer and its keys, SuggestionChips and VoiceInputButton. */
+/* ChatComposer and its keys, EditableMessage, SuggestionChips and VoiceInputButton. */
 @layer components {
-  /* One plate and one edge. It is the largest field on a screen and has the focus nearly all the time, so only its edge answers, and
-     nothing shines round it. It is a container: what is in it folds by its width, whatever the window's is. */
-  .fui-composer {
-    container: fui-composer / inline-size;
-    position: relative;
+  /* Where a message is written, for the first time or again: one plate and one edge. It is the largest field on a screen and has the
+     focus nearly all the time, so only its edge answers, and nothing shines round it. */
+  .fui-composer,
+  .fui-editable-message {
     display: flex;
     flex-direction: column;
-    inline-size: 100%;
     min-inline-size: 0;
     border: 1px solid var(--fui-control-border);
     border-radius: var(--fui-radius-2xl);
@@ -15,12 +13,20 @@
     transition: border-color var(--fui-duration) var(--fui-ease);
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-composer:hover {
+    .fui-composer:hover,
+    .fui-editable-message:hover {
       border-color: var(--fui-control-border-strong);
     }
   }
-  .fui-composer:has(> .fui-composer-input:focus-visible) {
+  .fui-composer:has(> .fui-composer-input:focus-visible),
+  .fui-editable-message:has(> .fui-composer-input:focus-visible) {
     border-color: var(--fui-focus);
+  }
+  /* A container: what is in it folds by its width, whatever the window's is. */
+  .fui-composer {
+    container: fui-composer / inline-size;
+    position: relative;
+    inline-size: 100%;
   }
   .fui-composer[data-disabled] {
     --fui-quiet: currentColor;
@@ -168,7 +174,8 @@
     }
   }
   @media (forced-colors: active) {
-    .fui-composer:has(> .fui-composer-input:focus-visible) {
+    .fui-composer:has(> .fui-composer-input:focus-visible),
+    .fui-editable-message:has(> .fui-composer-input:focus-visible) {
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }
@@ -184,6 +191,49 @@
       background: Highlight;
     }
   }
+  /* EditableMessage stands where the bubble stood, and its first word where the first word was. */
+  .fui-editable-message {
+    inline-size: min(100%, 36rem);
+    margin-inline-start: auto;
+  }
+  .fui-editable-message > .fui-composer-input {
+    min-block-size: 0;
+    max-block-size: min(40vh, 16rem);
+    padding: calc(var(--fui-space-2) - 1px) calc(var(--fui-space-4) - 1px) var(--fui-space-2);
+  }
+  .fui-editable-message > .fui-message-failure {
+    margin: 0;
+    padding: 0 calc(var(--fui-space-4) - 1px) var(--fui-space-2);
+  }
+  /* The two keys go to a line of their own together. */
+  .fui-editable-message-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-1);
+    padding: 0 var(--fui-space-2) var(--fui-space-2);
+  }
+  .fui-editable-message-keys {
+    display: flex;
+    gap: var(--fui-space-1);
+    margin-inline-start: auto;
+  }
+  .fui-editable-message-hint {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding-inline: calc(var(--fui-space-2) - 1px);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
+    text-wrap: pretty;
+  }
+  @media print {
+    .fui-editable-message-bar {
+      display: none;
+    }
+  }
+  /* It holds what it hides for a screen reader. */
   .fui-suggestion-chips {
     display: flex;
     flex-wrap: wrap;

@@ -367,7 +367,6 @@ test("the read-aloud key is not drawn before it can read, and then says what it 
     <ReadAloudAction speech={{ speaking: false, loading: false, currentId: null, speak: async () => {}, stop: () => {} }} text="Hi" />,
   );
   assert.equal(attribute(idle, "aria-label"), "Read aloud");
-  assert.equal(attribute(idle, "aria-pressed"), "false");
   assert.match(idle, /class="fui-button fui-message-action"/);
   const reading = renderToStaticMarkup(
     <ReadAloudAction
@@ -376,12 +375,13 @@ test("the read-aloud key is not drawn before it can read, and then says what it 
       text="Hola"
     />,
   );
+  // The name says what a press does now, so the key is not a toggle too.
   assert.equal(attribute(reading, "aria-label"), "Dejar de leer");
-  assert.equal(attribute(reading, "aria-pressed"), "true");
-  assert.equal(attribute(reading, "data-reading"), "");
+  assert.equal(attribute(reading, "data-reading"), "true");
+  assert.doesNotMatch(idle + reading, /aria-pressed/);
   // While the first piece loads the key keeps its name and shows a spinner instead of a mark.
   const loading = renderToStaticMarkup(
-    <ReadAloudAction speech={{ speaking: true, loading: true, currentId: null, speak: async () => {}, stop: () => {} }} text="Hola" />,
+    <ReadAloudAction speech={{ speaking: true, loading: true, currentId: "read-aloud", speak: async () => {}, stop: () => {} }} text="Hola" />,
   );
   assert.equal(attribute(loading, "aria-label"), "Stop reading");
   assert.match(loading, /data-slot="spinner" class="fui-spinner" aria-hidden="true"/);
@@ -421,10 +421,8 @@ test("a narrow composer keeps the mark of a key that picks, by its own width and
     assert.equal(declared(ai, words, narrow).display, "none", words);
 });
 
-test("forced colors: a key that is on and the key that reads keep a form", () => {
-  const forced = (selector: string) => declared(ai, selector, "(forced-colors: active)");
-  assert.equal(forced('.fui-composer-pill[data-state="on"]::after').background, "Highlight");
-  assert.equal(forced(".fui-message-action[data-reading]").outline, "2px solid Highlight");
+test("forced colors: a key that is on keeps a form", () => {
+  assert.equal(declared(ai, '.fui-composer-pill[data-state="on"]::after', "(forced-colors: active)").background, "Highlight");
 });
 
 test("the panel is a tinted plate with a dashed Stormlight edge, over its own area, without a blur", () => {

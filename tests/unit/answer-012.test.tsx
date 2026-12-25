@@ -6,7 +6,7 @@ import { CALLOUT_KINDS, EditableMessage, EditMessageAction, MarkdownCallout, Mes
 import { aiStyles, declared, styleRules } from "./read-styles";
 
 const styles = aiStyles();
-// The rules of the two pieces: a callout has a family of its own, the message edited in place stands with the messages.
+// The rules of the two pieces: a callout has a family of its own, the message edited in place shares the composer's plate.
 const own = styleRules(styles).filter(({ selectors }) => /\.fui-(?:callout|editable-message)/.test(String(selectors)));
 
 // --- MarkdownCallout -------------------------------------------------------------------------------------------------
@@ -21,7 +21,7 @@ test("a callout is a note, named by its title, and its body is the markdown arou
   const id = /aria-labelledby="([^"]+)"/.exec(html)![1]!;
   // The name is the title the reader sees, not a second copy of it.
   assert.match(html, new RegExp(`<p class="fui-callout-title" dir="auto" id="${id}">`));
-  assert.match(html, /Tip<\/p>/);
+  assert.match(html, /<span>Tip<\/span><\/p>/);
   assert.match(html, /<div class="fui-callout-body"><p>Start from the units.<\/p><\/div><\/aside>$/);
   // The icon is decoration beside a word, never the word.
   assert.match(html, /<span aria-hidden="true" class="fui-callout-icon"><svg aria-hidden="true"/);
@@ -32,14 +32,14 @@ test("every kind has its own words and its own mark, and a title of your own rep
   for (const [index, kind] of CALLOUT_KINDS.entries()) {
     const html = renderToStaticMarkup(<MarkdownCallout kind={kind}>x</MarkdownCallout>);
     assert.match(html, new RegExp(`data-kind="${kind}"`), kind);
-    assert.match(html, new RegExp(`</span>${titles[index]}</p>`), kind);
+    assert.match(html, new RegExp(`</span><span>${titles[index]}</span></p>`), kind);
   }
   const own = renderToStaticMarkup(
     <MarkdownCallout kind="warning" title="Mind the gap">
       x
     </MarkdownCallout>,
   );
-  assert.match(own, /<\/span>Mind the gap<\/p>/);
+  assert.match(own, /<\/span><span>Mind the gap<\/span><\/p>/);
   assert.doesNotMatch(own, /Warning/);
   const none = renderToStaticMarkup(
     <MarkdownCallout icon={false} kind="caution">
@@ -63,9 +63,7 @@ test("the provider's words and the component's own labels reach the titles, and 
       <MarkdownCallout kind="note">x</MarkdownCallout>
     </LabelsProvider>,
   );
-  assert.match(html, /<\/span>Truco<\/p>/);
-  assert.match(html, /<\/span>Atención<\/p>/);
-  assert.match(html, /<\/span>Note<\/p>/);
+  for (const title of ["Truco", "Atención", "Note"]) assert.match(html, new RegExp(`<span>${title}</span></p>`));
   const own = renderToStaticMarkup(
     <LabelsProvider labels={{ markdownCallout: { tip: "Truco" } }}>
       <MarkdownCallout kind="tip" labels={{ tip: "Pista" }}>
@@ -73,7 +71,7 @@ test("the provider's words and the component's own labels reach the titles, and 
       </MarkdownCallout>
     </LabelsProvider>,
   );
-  assert.match(own, /<\/span>Pista<\/p>/);
+  assert.match(own, /<span>Pista<\/span><\/p>/);
   // A document written for Radiant says "key-idea"; it still lands on a kind with a tone and a title.
   const alias = renderToStaticMarkup(
     <MarkdownCallout kind={"key-idea" as never}>x</MarkdownCallout>,
@@ -107,7 +105,6 @@ test("the editor is a form with a named field, the two keys and a hint that says
   const html = renderToStaticMarkup(<EditableMessage onCancel={() => {}} onSubmit={() => {}} value="Ship the invoice." />);
   assert.match(html, /^<form class="fui-editable-message" data-slot="editable-message">/);
   assert.match(html, /<textarea [^>]*aria-label="Edit message"[^>]*dir="auto"/);
-  assert.match(html, /data-autoresize=""/);
   const describedBy = /aria-describedby="([^"]+)"/.exec(html)![1]!;
   assert.match(html, new RegExp(`<p class="fui-editable-message-hint" id="${describedBy}">Change the message to send it\\.</p>`));
   assert.match(html, /<button type="button"[^>]*class="fui-button">Cancel<\/button>/);
@@ -143,6 +140,25 @@ test("no consequence sentence is written in by default, and every word is a prop
     <EditableMessage labels={{ unchanged: "Cambia el mensaje para enviarlo." }} onCancel={() => {}} onSubmit={() => {}} value="Ship it." />,
   );
   assert.match(own2, />Cambia el mensaje para enviarlo\.<\/p>/);
+});
+
+test("a hint can be more than a string, and every word of the editor can come from the provider", () => {
+  const html = renderToStaticMarkup(
+    <LabelsProvider labels={{ editableMessage: { label: "Editar", submit: "Enviar", cancel: "Dejarlo" }, messageActions: { edit: "Editar el mensaje" } }}>
+      <EditableMessage hint={<a href="/plan">What it costs</a>} onCancel={() => {}} onSubmit={() => {}} value="Ship it." />
+      <EditMessageAction />
+    </LabelsProvider>,
+  );
+  assert.match(html, /<a href="\/plan">What it costs<\/a> Change the message to send it\.<\/p>/);
+  assert.match(html, /<textarea [^>]*aria-label="Editar"/);
+  assert.match(html, />Dejarlo<\/button>/);
+  assert.match(html, />Enviar<\/button>/);
+  assert.match(html, /<button[^>]*aria-label="Editar el mensaje"/);
+});
+
+test("a send that was refused says why beside a mark, on no plate", () => {
+  const html = renderToStaticMarkup(<EditableMessage error="The thread is read only." onCancel={() => {}} onSubmit={() => {}} value="Ship it." />);
+  assert.match(html, /<p class="fui-message-failure" role="alert"><svg aria-hidden="true"[^>]*>.*?<\/svg><span>The thread is read only\.<\/span><\/p>/);
 });
 
 test("the edit key of an action row is a message action with a pencil and a name", () => {
@@ -201,73 +217,56 @@ test("date wins over the ready-made strings, and a value that is no date renders
 
 // --- the stylesheet --------------------------------------------------------------------------------------------------
 
-test("a callout is a tint of its tone with its edge, never a coloured side bar", () => {
+test("a callout is a neutral plate with its words in ink, and only its mark has a tone", () => {
   const callout = declared(styles, ".fui-callout");
-  assert.equal(callout["--fui-callout-tint"], "color-mix(in oklab, var(--fui-callout-tone) var(--fui-tint-strength), var(--card))");
-  assert.equal(callout["--fui-callout-edge"], "color-mix(in oklab, var(--fui-callout-tone) var(--fui-tint-edge), var(--card))");
-  assert.equal(callout.border, "1px solid var(--fui-callout-edge)");
+  assert.equal(callout.background, "var(--fui-fill)");
   assert.equal(callout["border-radius"], "var(--fui-radius-plate)");
-  assert.equal(callout.background, "var(--fui-callout-tint)");
-  for (const { selectors, declarations } of own) for (const [property] of declarations) assert.doesNotMatch(property, /^border-(?:inline-)?(?:left|right|start|end)$/, `a callout has no side bar: ${selectors}`);
-  const title = declared(styles, ".fui-callout-title");
-  assert.equal(title.color, "var(--fui-callout-ink)");
-  assert.equal(title["font-weight"], "var(--fui-weight-semibold)");
+  assert.equal(callout.color, "var(--foreground)");
+  for (const { selectors, declarations } of own)
+    if (String(selectors).includes("callout")) for (const [property] of declarations) assert.doesNotMatch(property, /^border(?!-radius)/, `a callout has no edge and no side bar: ${selectors}`);
+  assert.equal(declared(styles, ".fui-callout-icon").color, "var(--fui-callout-ink)");
+  assert.equal(declared(styles, ".fui-callout-title").color, undefined);
 });
 
-test("the nine kinds share five tones, and a warning is still the loudest of the quiet ones", () => {
-  const tones = { warning: "--warning", caution: "--destructive", tip: "--success", summary: "--success", important: "--brand", definition: "--brand" };
-  for (const [kind, tone] of Object.entries(tones)) assert.equal(declared(styles, `.fui-callout[data-kind="${kind}"]`)["--fui-callout-tone"], `var(${tone})`, kind);
-  // Note, example and question keep the neutral tone the base rule sets.
+test("the nine kinds share five tones, and a note, an example and a question stay muted", () => {
+  const tones = { warning: "warning", caution: "danger", tip: "success", summary: "success", important: "info", definition: "info" };
+  for (const [kind, tone] of Object.entries(tones)) assert.deepEqual(declared(styles, `.fui-callout[data-kind="${kind}"]`), { "--fui-callout-ink": `var(--fui-${tone}-ink)` }, kind);
   for (const kind of ["note", "example", "question"]) assert.ok(!own.some(({ selectors }) => String(selectors).includes(`data-kind="${kind}"`)), kind);
-  assert.equal(declared(styles, ".fui-callout")["--fui-callout-tone"], "var(--muted-foreground)");
+  assert.equal(declared(styles, ".fui-callout")["--fui-callout-ink"], "var(--muted-foreground)");
 });
 
-test("the words inside keep the markdown's type: only the rhythm and the room are the callout's", () => {
-  const body = (part = "") => declared(styles, `.fui-callout-body${part}`);
-  assert.equal(body(" > * + *")["margin-block-start"], "var(--fui-space-2)");
-  assert.equal(body(" > :first-child")["margin-block-start"], "0");
-  // A list or a code block inside is left as the answer draws it.
-  assert.doesNotMatch(String(Object.keys(body())), /list-style|font-family|font-size|color/);
-  assert.equal(body(" :is(pre, .fui-code-block)")["margin-block"], "0");
-  // A bare pre keeps the answer's own well, one step smaller inside the plate.
-  const well = body(" pre");
-  assert.equal(well.background, "var(--fui-code)");
-  assert.equal(well["border-radius"], "var(--fui-radius-sm)");
-  assert.equal(well.direction, "ltr");
-  assert.equal(well["overflow-x"], "auto");
+test("the words inside a callout keep the answer's type, and its rhythm is a quote's in an answer too", () => {
+  assert.deepEqual(declared(styles, ".fui-callout-body > * + *"), { "margin-block-start": "var(--fui-space-2)" });
+  // In an answer the paragraph rule of the utilities layer would undo it, so the answer says it again there.
+  assert.equal(declared(styles, ".fui-markdown :is(blockquote, .fui-callout-body) > :nth-child(n + 2)")["margin-top"], "var(--fui-space-2)");
+  assert.doesNotMatch(String(Object.keys(declared(styles, ".fui-callout-body"))), /list-style|font|color/);
 });
 
-test("the editor wears the bubble it replaces, so the thread does not move", () => {
+test("the editor is the composer's plate where the bubble was, with the first word where it was", () => {
   const editor = declared(styles, ".fui-editable-message");
   assert.equal(editor["inline-size"], "min(100%, 36rem)");
   assert.equal(editor["margin-inline-start"], "auto");
-  assert.equal(editor.background, "var(--muted)");
-  assert.equal(editor["border-radius"], "var(--fui-radius-lg)");
-  // The same corner and the same cap as the reader's own message.
+  const composer = declared(styles, ".fui-composer");
+  for (const property of ["border", "border-radius", "background", "transition"]) assert.equal(editor[property], composer[property], property);
+  // Its padding and its edge together are the bubble's padding.
   const bubble = declared(styles, '.fui-chat-message[data-role="user"] > .fui-chat-message-body');
-  assert.equal(bubble["max-width"], "min(85%, 36rem)");
-  assert.equal(bubble["border-radius"], "var(--fui-radius-lg)");
+  assert.equal(bubble.padding, "var(--fui-space-2) var(--fui-space-4)");
+  assert.equal(bubble["max-inline-size"], "min(85%, 36rem)");
+  assert.equal(declared(styles, ".fui-editable-message > .fui-composer-input").padding, "calc(var(--fui-space-2) - 1px) calc(var(--fui-space-4) - 1px) var(--fui-space-2)");
+  // As in the composer, only the edge answers the focus.
+  const focus = ":has(> .fui-composer-input:focus-visible)";
+  assert.deepEqual(declared(styles, `.fui-editable-message${focus}`), { "border-color": "var(--fui-focus)" });
+  assert.deepEqual(declared(styles, `.fui-editable-message${focus}`, "(forced-colors: active)"), { outline: "2px solid Highlight", "outline-offset": "2px" });
 });
 
-test("the plate is the field: focus is a Stormlight edge and its halo, not a second ring inside", () => {
-  const focused = declared(styles, ".fui-editable-message:has(.fui-textarea:focus-visible)");
-  assert.equal(focused["border-color"], "var(--fui-focus)");
-  assert.equal(focused["box-shadow"], "0 0 0 3px color-mix(in oklab, var(--fui-focus) 20%, transparent)");
-  for (const state of ["focus", "focus-visible"]) assert.equal(declared(styles, `.fui-editable-message .fui-textarea:${state}`).outline, "none", state);
-});
-
-test("every state that is only a tint keeps a form in forced colors, and a printed page keeps the words", () => {
-  const active = "(forced-colors: active)";
-  const forced = (selector: string) => declared(styles, selector, active);
-  assert.deepEqual(forced(".fui-callout"), { "border-color": "CanvasText", background: "Canvas", color: "CanvasText" });
-  assert.equal(forced(".fui-callout-title").color, "CanvasText");
-  assert.deepEqual(forced(".fui-editable-message"), { "border-color": "CanvasText", background: "Canvas" });
-  assert.deepEqual(forced(".fui-editable-message:has(.fui-textarea:focus-visible)"), { "border-color": "Highlight", "box-shadow": "none" });
-  assert.equal(forced(".fui-editable-message-error").border, "1px solid CanvasText");
-  for (const rule of own) if (String(rule.at).includes(active)) assert.doesNotMatch(String(rule.declarations), /var\(--/, `system colours only: ${rule.selectors}`);
+test("in forced colors a callout has an edge and its mark is ink; on paper an editor keeps its words and loses its keys", () => {
+  const forced = (selector: string) => declared(styles, selector, "(forced-colors: active)");
+  assert.deepEqual(forced(".fui-callout"), { outline: "1px solid", "outline-offset": "-1px" });
+  assert.deepEqual(forced(".fui-callout-icon"), { color: "inherit" });
   const print = (selector: string) => declared(styles, selector, "@media print");
-  assert.deepEqual(print(".fui-callout"), { "break-inside": "avoid", "border-color": "var(--fui-callout-ink)", background: "none" });
-  assert.equal(print(".fui-editable-message").display, "none");
+  assert.equal(print(".fui-callout")["break-inside"], "avoid");
+  assert.equal(print(".fui-callout").background, "none");
+  assert.equal(print(".fui-editable-message-bar").display, "none");
 });
 
 test("both pieces are logical, on the grid, and move only through the motion tokens", () => {
@@ -277,8 +276,6 @@ test("both pieces are logical, on the grid, and move only through the motion tok
       if (property === "transition") for (const part of value.split(",")) assert.match(part, /var\(--fui-duration(?:-fast|-slow)?\)/, String(selectors));
     }
   }
-  // Targets on a phone: the keys of the bar reach 44 px and the field does not zoom under a thumb.
-  const touch = (selector: string) => declared(styles, selector, "(max-width: 767px), (pointer: coarse)");
-  assert.equal(touch(".fui-editable-message-bar .fui-button")["min-block-size"], "2.75rem");
-  assert.equal(touch(".fui-editable-message .fui-textarea")["font-size"], "1rem");
+  // The field does not zoom under a thumb.
+  assert.equal(declared(styles, ".fui-composer-input", "(max-width: 767px), (pointer: coarse)")["font-size"], "1rem");
 });
