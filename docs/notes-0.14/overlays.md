@@ -181,6 +181,10 @@ A status that takes a sentence is a `Popover` behind a ghost button named with i
 - The keys in a tooltip are words at the end of its line, a step back, and it is as high with them as without: 28 px, where it was 32.
 - `PopoverClose` says the word of every close key, `labels.dialog.close` in `LabelsProvider`. `label` still wins, and the default is still `Close`.
 
+### New types
+
+`DrawerProps`, `DrawerContentProps`, `ToastOptions`, `ToastAction` and `ConfirmAcknowledgement`, and the words of each new scope of `LabelsProvider`: `CommandLabels`, `ConfirmLabels`, `DialogLabels`, `SidePanelLabels` and `ToasterLabels`.
+
 ## Design
 
 Sentences of `DESIGN.md` that change, with what to write instead.
