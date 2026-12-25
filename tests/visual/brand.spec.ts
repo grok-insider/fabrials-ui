@@ -58,6 +58,17 @@ test("the guides are drawn from 768 px up, and nothing decorative is announced o
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("IFRAME");
 });
 
+test("a lockup is a whole number of pixels high, as high as a small key with its tagline, and only the end of a name is ever cut", async ({ page }) => {
+  await open(page);
+  const lockups = page.getByTestId("lockups").locator(".fui-lockup");
+  const heights = await lockups.evaluateAll((all) => all.map((one) => [one.getAttribute("data-size"), one.getBoundingClientRect().height]));
+  const of = (size: string) => [...new Set(heights.filter(([one]) => one === size).map(([, height]) => height))];
+  expect(of("sm")).toEqual([16, 30]);
+  expect(of("md")).toEqual([18, 32]);
+  expect(of("lg")).toEqual([20, 34]);
+  for (const part of [".fui-lockup-product", ".fui-lockup-tagline"]) await expect(lockups.locator(part).first()).toHaveCSS("overflow-y", "visible");
+});
+
 test("a name with no room is cut on one line, and what it is cut to is inside its box", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 960 });
   await open(page);

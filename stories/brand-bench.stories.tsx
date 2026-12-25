@@ -43,7 +43,7 @@ function Shown({ says, children }: { says: string; children: ReactNode }) {
 function Scenes() {
   return (
     <>
-      <Shown says="It comes from the end side. The text has the calm one.">
+      <Shown says="It comes in from the right, and the text has the calm side.">
         <div style={box} data-testid="hero">
           <DitherScene />
           <p style={{ position: "relative", margin: 0, maxInlineSize: "30%", paddingBlockStart: "var(--fui-space-6)", fontSize: "var(--fui-text-lg)" }}>
@@ -148,7 +148,9 @@ function Bench() {
         </div>
       </Block>
       <Block title="Product lockup" description="Three sizes, alone, with a line under the name and with a logo; the last one has no room.">
-        <div style={row}>{LOCKUPS}</div>
+        <div style={row} data-testid="lockups">
+          {LOCKUPS}
+        </div>
         <div style={{ inlineSize: "9rem" }} data-testid="lockup-narrow">
           <ProductLockup mark={<Anchor aria-hidden size={24} />} product="The northern harbour office" tagline="Reports by the tide, twice a day" />
         </div>
