@@ -9,7 +9,6 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-  Badge,
   Button,
   Calendar,
   Checkbox,
@@ -25,6 +24,7 @@ import {
   SeriesChart,
   Slider,
   Sparkline,
+  StatusDot,
   Switch,
   TextDiff,
   ToggleGroup,
@@ -455,9 +455,7 @@ function Release() {
       <section className="landing-pad">
         <div className="landing-row">
           <h2>Launch checklist</h2>
-          <Badge tone={complete ? "success" : "warning"} dot>
-            {complete ? "Complete" : `${count} of ${tasks.length}`}
-          </Badge>
+          <StatusDot label={complete ? "Complete" : `${count} of ${tasks.length}`} size="sm" tone={complete ? "success" : "warning"} />
         </div>
         <Progress
           aria-label="Launch progress"

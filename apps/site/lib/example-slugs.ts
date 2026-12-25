@@ -29,7 +29,6 @@ export const exampleSlugs = [
   "source-tally",
   "chat-message",
   "code-block",
-  "scramble-text",
   "shimmer-text",
   "table",
   "avatar",

@@ -84,7 +84,7 @@ test("a settled line keeps its status, puts the light out and holds a tick or a 
   assert.match(done, /^<div class="fui-agent-thinking" data-status="done" data-tone="light" role="status">/);
   assert.match(done, /<svg aria-hidden="true" class="fui-agent-mark" data-outcome="done" data-tone="light" focusable="false"/);
   assert.doesNotMatch(done, /data-variant|fui-shimmer-text/);
-  assert.match(done, /<span class="fui-agent-thinking-label fui-scramble-text">Searched 12 sources<\/span>/);
+  assert.match(done, /<span class="fui-agent-thinking-label">Searched 12 sources<\/span>/);
   assert.match(done, /<span aria-hidden="true" class="fui-agent-thinking-time">12s<\/span>/);
   // The tick and the cross are drawn in the same 16 cells.
   const lit = (outcome: "done" | "failed") => (renderToStaticMarkup(<AgentMark outcome={outcome} />).match(/data-on="true"/g) ?? []).length;

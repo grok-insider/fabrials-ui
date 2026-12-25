@@ -6,8 +6,11 @@ import { classes } from "./shared";
 import { useOverflowTabStop } from "./use-overflow";
 
 export type SuggestionCardProps = Omit<ComponentProps<"button">, "title" | "children"> & {
+  /** What would be asked, in the words of a person. */
   title: ReactNode;
+  /** What it is for, under the title. It is cut after two lines. */
   description?: ReactNode;
+  /** A mark of 16 px before the title. Decorative: the title says it. */
   icon?: ReactNode;
 };
 
@@ -37,6 +40,7 @@ export function SuggestionCard({
 }
 
 export type SuggestionGridProps = ComponentProps<"ul"> & {
+  /** How many stand side by side from 768 px. */
   columns?: 1 | 2 | 3 | 4;
   /** The name of the row, for a screen reader: it shows one suggestion at a time on a phone and scrolls sideways. */
   label?: string;
@@ -59,7 +63,7 @@ export function SuggestionGrid({
     <ul
       className={classes("fui-suggestion-grid", className)}
       style={{ "--fui-suggestion-columns": columns, ...style } as CSSProperties}
-      aria-label={props["aria-label"] ?? label}
+      aria-label={label}
       ref={row}
       tabIndex={useOverflowTabStop(row)}
       {...props}

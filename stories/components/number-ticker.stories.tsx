@@ -5,7 +5,7 @@ import { Showcase } from "../showcase";
 import type { ExampleSet } from "../../apps/site/components/examples/types";
 
 const description =
-  "A number that rolls to its value like an odometer: each digit is a column of 0-9 that slides into place, the columns a little apart. It rolls once when it is first seen and again whenever the value changes; the first paint shows the value at rest, and reduced motion jumps with no roll at all.";
+  "A number that rolls to its new value like an odometer. At rest it is text, to read, select and find; when the value changes, the digits that are different turn over it, each a column of 0 to 9, and the others stay where they are.";
 
 const figure = { fontFamily: "var(--fui-font-display)", fontSize: "2rem", fontWeight: 600, lineHeight: 1.1, margin: 0 } as const;
 const row = { display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "var(--fui-space-6)" } as const;
@@ -19,7 +19,7 @@ function Weekly() {
         hint="vs last 7 days"
         label="Requests this week"
         trend="up"
-        value={<NumberTicker locale="en" startOnView={false} value={requests} />}
+        value={<NumberTicker locale="en" value={requests} />}
       />
       <Button onClick={() => setRequests((current) => current + 1_137)} size="sm" variant="outline">
         A day of traffic arrives
@@ -54,7 +54,7 @@ const examples: ExampleSet = {
       id: "words-and-locale",
       title: "Words around it, and the reader's digits",
       description:
-        "`prefix` and `suffix` are part of what is read aloud but do not roll. `locale` groups the number the reader's way, and a locale with its own digits writes them; `format` writes the whole number itself, decimals and all. `pad` keeps a fixed width with zeros.",
+        "`prefix` and `suffix` stand on their sides of the number in either direction of the page. `locale` groups the number the reader's way, and a locale with its own digits writes them; `format` writes the whole number itself, decimals and all. `pad` keeps a fixed width with zeros.",
       code: `<NumberTicker prefix="$" suffix=" kg" value={7} />
 <NumberTicker locale="de" value={12480} />
 <NumberTicker locale="ar-EG" value={12480} />
@@ -63,19 +63,19 @@ const examples: ExampleSet = {
       render: () => (
         <div style={row}>
           <p style={figure}>
-            <NumberTicker prefix="$" startOnView={false} suffix=" kg" value={7} />
+            <NumberTicker prefix="$" suffix=" kg" value={7} />
           </p>
           <p style={figure}>
-            <NumberTicker locale="de" startOnView={false} value={12480} />
+            <NumberTicker locale="de" value={12480} />
           </p>
           <p style={figure}>
-            <NumberTicker locale="ar-EG" startOnView={false} value={12480} />
+            <NumberTicker locale="ar-EG" value={12480} />
           </p>
           <p style={figure}>
-            <NumberTicker format={(value) => value.toFixed(2)} startOnView={false} value={12.5} />
+            <NumberTicker format={(value) => value.toFixed(2)} value={12.5} />
           </p>
           <p style={figure}>
-            <NumberTicker pad={4} startOnView={false} value={42} />
+            <NumberTicker pad={4} value={42} />
           </p>
         </div>
       ),
@@ -84,7 +84,7 @@ const examples: ExampleSet = {
       id: "blur",
       title: "A blur as it lands",
       description: "`blur` softens each column as it turns and brings it into focus. With `rollIn` it is how a figure arrives.",
-      code: `<NumberTicker blur rollIn value={12840} startOnView={false} />`,
+      code: `<NumberTicker blur rollIn value={12840} />`,
       render: () => (
         <p style={figure}>
           <NumberTicker blur locale="en" rollIn startOnView={false} value={12840} />
@@ -99,13 +99,13 @@ const examples: ExampleSet = {
       render: () => (
         <div style={row}>
           <p style={{ ...figure, fontSize: "1rem" }}>
-            <NumberTicker locale="en" startOnView={false} value={960} />
+            <NumberTicker locale="en" value={960} />
           </p>
           <p style={{ ...figure, fontSize: "2rem" }}>
-            <NumberTicker locale="en" startOnView={false} value={960} />
+            <NumberTicker locale="en" value={960} />
           </p>
           <p style={{ ...figure, fontSize: "3rem" }}>
-            <NumberTicker locale="en" startOnView={false} value={960} />
+            <NumberTicker locale="en" value={960} />
           </p>
         </div>
       ),

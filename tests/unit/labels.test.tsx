@@ -21,6 +21,7 @@ import {
   RepoInfo,
   SeriesChart,
   Snippet,
+  Stat,
   Spreadsheet,
   Table,
   ThemeSwitcher,
@@ -476,28 +477,12 @@ test("FilterChip: the clear key's name lowercases the label only in the English 
   );
 });
 
-test("Table: the scroll region's name comes from regionLabel, then labels, then English", () => {
-  const region = (node: ReactElement) => render(node).match(/role="region" aria-label="([^"]*)"/)?.[1];
-  assert.equal(region(<Table />), "Scrollable table");
-  assert.equal(region(<Table aria-label="Invoices" />), "Invoices table");
-  assert.equal(region(<Table aria-label="Invoices" regionLabel="Invoices, scrollable" />), "Invoices, scrollable");
-  const labels = { table: { region: (name?: string) => (name ? `Tabla ${name}` : "Tabla desplazable") } };
-  assert.equal(
-    region(
-      <LabelsProvider labels={labels}>
-        <Table />
-      </LabelsProvider>,
-    ),
-    "Tabla desplazable",
-  );
-  assert.equal(
-    region(
-      <LabelsProvider labels={labels}>
-        <Table aria-label="Facturas" />
-      </LabelsProvider>,
-    ),
-    "Tabla Facturas",
-  );
+test("Table: regionLabel names a table that has no name of its own; the region waits for a browser to see an overflow", () => {
+  const named = (node: ReactElement) => render(node).match(/<table aria-label="([^"]*)"/)?.[1];
+  assert.equal(named(<Table />), undefined);
+  assert.equal(named(<Table regionLabel="Invoices" />), "Invoices");
+  assert.equal(named(<Table aria-label="Invoices" regionLabel="Invoices, scrollable" />), "Invoices");
+  assert.doesNotMatch(render(<Table regionLabel="Invoices" />), /role=|tabindex/);
 });
 
 const TODAY = new Date(2026, 10, 10);
@@ -563,7 +548,7 @@ test("DatePicker and DateRangePicker: placeholder, clear key and the written dat
 });
 
 test("NumberTicker: plain digits unless a locale is chosen; false keeps them plain inside a provider", () => {
-  const read = (node: ReactElement) => render(node).match(/<span class="fui-sr-only">([^<]*)</)?.[1];
+  const read = (node: ReactElement) => render(node).match(/<span class="fui-ticker">([^<]*)</)?.[1];
   assert.equal(read(<NumberTicker value={12480} />), "12480");
   assert.equal(read(<NumberTicker locale="en" value={12480} />), "12,480");
   assert.equal(read(<NumberTicker locale="de" value={12480} />), "12.480");
@@ -1044,5 +1029,20 @@ test("RecorderPanel: its title, its keys and both halves of a failure come from 
     english: ["The microphone is blocked", "Allow it in the browser settings.", "Try again"],
     translated: ["El micrófono está bloqueado", "Permítelo en los ajustes.", "Reintentar"],
     draw: (labels) => <RecorderPanel labels={labels} recorder={stillRecorder("denied")} />,
+  });
+});
+
+test("a figure says which way it went in the product's words", () => {
+  translates({
+    scope: "stat",
+    labels: { up: "Sube", down: "Baja" },
+    english: ["Up", "Down"],
+    translated: ["Sube", "Baja"],
+    draw: (labels) => (
+      <>
+        <Stat delta="+4 %" label="Peticiones" labels={labels} trend="up" value="48.210" />
+        <Stat delta="−2 %" label="Coste" labels={labels} trend="down" value="1.284" />
+      </>
+    ),
   });
 });

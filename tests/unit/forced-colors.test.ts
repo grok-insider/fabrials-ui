@@ -10,18 +10,15 @@ const forced = (selector: string) => declared(styles, selector, active);
 
 const selectors = [
   // 1. marks that keep their colour
-  ".fui-badge-dot",
   ".fui-chart-frame .recharts-surface text",
   ".fui-chart-swatch",
-  ".fui-status-dot",
-  ".fui-timeline-dot",
   // 2. fills
+  ".fui-status-dot",
+  ".fui-status-dot[data-hollow]",
   ".fui-activity-cell",
-  '.fui-activity-cell[data-level="1"]',
-  '.fui-activity-cell[data-level="2"]',
-  '.fui-activity-cell[data-level="3"]',
-  '.fui-activity-cell[data-level="4"]',
-  '.fui-activity-cell[data-level]:not([data-level="0"])',
+  ".fui-activity-cell[data-tone]",
+  '.fui-activity-cell[data-level="0"]',
+  '.fui-activity-cell:is([data-tone="neutral"], [data-tone="success"]):not([data-level="0"])',
   ".fui-checkbox[data-checked]",
   ".fui-checkbox[data-indeterminate]",
   ".fui-meter-indicator",
@@ -44,7 +41,7 @@ const selectors = [
   '.fui-tabs-list:not([data-variant="segmented"]):not(:has(.fui-tabs-indicator)) .fui-tab[data-active]::after',
   // 3. hairlines and pressed
   ".fui-avatar",
-  ".fui-badge",
+  ".fui-badge:not([data-bare])",
   'a.fui-badge[aria-current]:not([aria-current="false"])',
   'a.fui-badge[aria-current]:not([aria-current="false"])::after',
   'button.fui-badge[aria-pressed="true"]',
@@ -52,7 +49,6 @@ const selectors = [
   '.fui-tabs-list[data-variant="segmented"]',
   '.fui-tabs-list[data-variant="segmented"] .fui-tab[data-active]',
   '.fui-tabs-list[data-variant="segmented"] .fui-tab[data-active]::after',
-  ".fui-timeline-marker",
   ".fui-toggle-group",
   ".fui-toggle[data-pressed]::after",
   // 4. focus
@@ -60,7 +56,7 @@ const selectors = [
   ".fui-input-group:has(.fui-input-group-control:focus-visible)",
   // the same parts elsewhere: the sliding plate is gone, work of unknown length is a dashed line
   ".fui-toggle-group[data-indicator]::before",
-  ".fui-progress-indicator[data-indeterminate]",
+  ".fui-progress-indicator[data-indeterminate]::before",
   ".fui-progress-ring[data-indeterminate] .fui-progress-ring-track",
 ];
 
@@ -85,20 +81,22 @@ test("the parts of the four groups have exactly these selectors in forced colors
 
 test("group 1 marks keep their own colour and get a CanvasText edge", () => {
   const marks = selectors.filter((selector) => forced(selector)["forced-color-adjust"] === "none" && forced(selector).outline);
-  assert.deepEqual(marks, [".fui-badge-dot", ".fui-chart-swatch", ".fui-status-dot", ".fui-timeline-dot"]);
+  assert.deepEqual(marks, [".fui-chart-swatch"]);
   for (const mark of marks) {
     assert.equal(forced(mark).outline, "1px solid CanvasText", mark);
     assert.equal(forced(mark)["outline-offset"], "-1px", mark);
   }
+  // The mark of a state is a shape and not a colour: filled, or its outline.
+  assert.deepEqual(forced(".fui-status-dot"), { background: "CanvasText" });
+  assert.equal(forced(".fui-status-dot[data-hollow]").outline, "1px solid CanvasText");
   // Important, because recharts writes the axis text's own fill into its style attribute.
   assert.equal(forced(".fui-chart-frame .recharts-surface text").fill, "CanvasText !important");
 });
 
-test("every color these parts get is a system color, a mix of them, or the timeline dot's own tone", () => {
-  const values = selectors.flatMap((selector) => Object.values(forced(selector))).join("; ");
-  assert.deepEqual([...values.matchAll(/var\((--[\w-]+)/g)].map((match) => match[1]), ["--fui-timeline-color"]);
-  assert.doesNotMatch(values, /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/);
-  for (const mix of values.matchAll(/color-mix\(([^)]*)\)/g)) assert.match(mix[1]!, /in srgb, Highlight \d+%, Canvas/);
+test("every color these parts get is a system color or a mix of them", () => {
+  const values = selectors.flatMap((selector) => Object.entries(forced(selector)).flatMap(([property, value]) => (property === "stroke-width" ? [] : [value]))).join("; ");
+  assert.doesNotMatch(values, /\bvar\(|#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/);
+  for (const mix of values.matchAll(/color-mix\(([^)]*)\)/g)) assert.match(mix[1]!, /in srgb, (Highlight|CanvasText) \d+%, Canvas/);
 });
 
 test("pressed and active are never a Highlight fill behind a label, and never an outline", () => {
@@ -131,7 +129,7 @@ test("the tabs' bar outranks the vertical list's own rule, which has three class
 });
 
 test("what forced colors set comes after every component rule it overrides", () => {
-  for (const selector of [".fui-meter-indicator", ".fui-switch-thumb", ".fui-activity-cell", ".fui-timeline-marker", ".fui-badge"]) assert.notDeepEqual(declared(styles, selector), {}, `${selector} has a rule to override`);
+  for (const selector of [".fui-meter-indicator", ".fui-switch-thumb", ".fui-activity-cell", ".fui-badge"]) assert.notDeepEqual(declared(styles, selector), {}, `${selector} has a rule to override`);
   // `forced` already says what an element ends up with; here the value is read where the query sets it, and nothing may come after it.
   const inQuery = styleRules(styles).filter((rule) => standsIn(rule, [active]));
   for (const selector of selectors) {

@@ -9,6 +9,8 @@ import {
   NavTab,
   NavTabs,
   RelativeTime,
+  Sparkline,
+  Stat,
   Timeline,
   TimelineItem,
 } from "../../packages/ui/src/index";
@@ -26,6 +28,7 @@ import {
   sortByLuma,
   type Rgb,
 } from "../../packages/ui/src/dither";
+import { declared, uiStyles } from "./read-styles";
 
 const RAMP: Rgb[] = [
   [0, 0, 0],
@@ -125,22 +128,42 @@ test("the activity strip backs its colours with a table", () => {
   assert.match(html, /data-level="4"[^>]*title="Tue: 4"/);
   assert.match(html, /data-tone="warning"/);
   assert.match(html, /3 days ago/);
+  // How many cells there are sets the gap between them, so the strip needs the count.
+  assert.match(html, /<div class="fui-activity-cells" aria-hidden="true" style="--fui-activity-count:3">/);
 });
 
-test("timeline items carry tone, time and a one-off fresh marker", () => {
+test("a cell is a step of the colour of data, and one that went well is grey at any value", () => {
+  const styles = uiStyles();
+  assert.equal(declared(styles, ".fui-activity-strip")["--fui-cell"], "var(--chart-1)");
+  const steps = ["1", "2", "3"].map((level) => Number(declared(styles, `.fui-activity-cell[data-level="${level}"]`).background!.match(/var\(--fui-cell\) (\d+)%/)![1]));
+  assert.deepEqual(steps, [...steps].sort((a, b) => a - b));
+  const well = '.fui-activity-cell:is([data-tone="neutral"], [data-tone="success"]):not([data-level="0"])';
+  assert.match(declared(styles, well).background!, /var\(--foreground\)/);
+  assert.match(declared(styles, well, "(forced-colors: active)").background!, /CanvasText/);
+});
+
+test("an event is a mark on the rail, or the icon it was given, with what happened and when", () => {
   const html = renderToStaticMarkup(
     <Timeline>
       <TimelineItem tone="danger" title="Post deleted" time="now" fresh>
         text
       </TimelineItem>
-      <TimelineItem title="Followed @a" />
+      <TimelineItem icon={<svg />} title="Followed @a" />
     </Timeline>,
   );
-  assert.match(html, /<ol[^>]*fui-timeline/);
-  assert.match(html, /data-tone="danger" data-fresh="true"/);
-  assert.doesNotMatch(html.split("</li>")[1]!, /data-fresh/);
-  assert.match(html, /Post deleted/);
-  assert.equal((html.match(/<li/g) ?? []).length, 2);
+  const [deleted, followed] = html.split("</li>");
+  assert.match(deleted!, /^<ol[^>]*fui-timeline[^>]*><li data-slot="timeline-item" data-tone="danger" data-fresh="true" class="fui-timeline-item"><span class="fui-timeline-marker" aria-hidden="true"><span[^>]* class="fui-status-dot"><\/span><\/span>/);
+  assert.match(deleted!, /<span class="fui-timeline-title">Post deleted<\/span><span class="fui-timeline-time">now<\/span>/);
+  assert.match(followed!, /data-tone="neutral" data-icon="" class="fui-timeline-item"><span class="fui-timeline-marker" aria-hidden="true"><svg><\/svg><\/span>/);
+});
+
+test("a fresh event ends as an event like the others, and is one from the start when motion is not welcome", () => {
+  const styles = uiStyles();
+  const fresh = ".fui-timeline-item[data-fresh]";
+  assert.deepEqual(declared(styles, fresh), {});
+  // Once, and with no fill mode that would keep the tint or hold the row back.
+  assert.equal(declared(styles, fresh, "(prefers-reduced-motion: no-preference)").animation, "fui-rise var(--fui-duration-slow) var(--fui-ease-out), fui-timeline-fresh 2.4s var(--fui-ease)");
+  assert.doesNotMatch(styles.match(/@keyframes fui-timeline-fresh \{[\s\S]*?\n {2}\}/)![0], /\bto\b|100%/);
 });
 
 test("relative time reads naturally and falls back to a date", () => {
@@ -183,4 +206,24 @@ test("the built dither entry keeps every export of its source", async () => {
     return; // not built yet; `bun run check` builds after testing
   }
   for (const name of names) assert.match(built, new RegExp(`\\b${name}\\b[,\\n]`), `dist/dither.js lost ${name}`);
+});
+
+test("a sparkline is a line of the readings there are: none is made up, and what does not change runs along the middle", () => {
+  const paths = (data: number[]) => [...renderToStaticMarkup(<Sparkline data={data} />).matchAll(/ d="([^"]+)"/g)].map(([, path]) => path);
+  assert.deepEqual(paths([1, 3, 2]), ["M0.00 30.00L60.00 2.00L120.00 16.00V32H0.00Z", "M0.00 30.00L60.00 2.00L120.00 16.00"]);
+  assert.deepEqual(paths([3, 3]), ["M0.00 16.00L120.00 16.00V32H0.00Z", "M0.00 16.00L120.00 16.00"]);
+  // A reading that is missing leaves its place empty: the next one stays where it was, and the area begins under the first.
+  assert.deepEqual(paths([Number.NaN, 1, 3, Number.POSITIVE_INFINITY, 1])[1], "M30.00 30.00L60.00 2.00L120.00 30.00");
+  assert.match(paths([Number.NaN, 1, 3])[0]!, /V32H60\.00Z$/);
+  for (const none of [[], [5], [Number.NaN, 5]]) assert.equal(renderToStaticMarkup(<Sparkline data={none} label="Requests" />), "");
+  assert.match(renderToStaticMarkup(<Sparkline data={[1, 2]} style={{ width: 160 }} />), / style="color:var\(--chart-1\);width:160px"/);
+});
+
+test("a figure that rose or fell says so in a word; one that did not leaves it to its own text", () => {
+  // The numbers are read apart from the page's direction, so that a sign stays before each.
+  const said = (trend?: "up" | "down" | "flat") => renderToStaticMarkup(<Stat delta="+4%" label="Balance" trend={trend} value="-12" />).match(/<bdi>-12<\/bdi>[^]*data-tone="(\w+)">(?:<svg[^]*?<\/svg>)?([^]*?)<bdi>\+4%<\/bdi>/)!.slice(1);
+  assert.deepEqual(said("up"), ["positive", '<span class="fui-sr-only">Up </span>']);
+  assert.deepEqual(said("down"), ["negative", '<span class="fui-sr-only">Down </span>']);
+  assert.deepEqual(said("flat"), ["neutral", ""]);
+  assert.deepEqual(said(), ["neutral", ""]);
 });

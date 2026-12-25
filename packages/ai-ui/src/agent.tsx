@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { ShimmerText, WorkingLight, copyImage, formatCount, formatDuration, plural, prefersReducedMotion, subscribeTick, useAnnounce, useLabels, useLocale, useScramble } from "@fabrials/ui";
+import { ShimmerText, WorkingLight, copyImage, formatCount, formatDuration, plural, prefersReducedMotion, subscribeTick, useAnnounce, useLabels, useLocale } from "@fabrials/ui";
 import { CopyIcon, DownloadIcon } from "./chat-icons";
 import { formatPercent, formatTokens } from "./format";
 import { classes } from "./shared";
@@ -249,12 +249,10 @@ export function AgentThinking({
   const start = toTime(startedAt);
   const end = toTime(endedAt);
   const time = !working && start !== undefined && end !== undefined ? Math.max(0, end - start) : working || worked.current || start !== undefined ? elapsed : null;
-  // A new label (the next step, or the words of the end) scrambles into place; the light on it waits until it has settled.
-  const frame = useScramble(words);
   return (
     <div className={classes("fui-agent-thinking", className)} data-status={working ? undefined : status} data-tone={tone} role="status" {...props}>
       <AgentMark outcome={working ? undefined : status} tone={tone} variant={variant ?? kind.variant} />
-      <WorkLabel className="fui-agent-thinking-label" frame={frame} shimmer={shimmer && working} tone={tone}>
+      <WorkLabel className="fui-agent-thinking-label" shimmer={shimmer && working} tone={tone}>
         {words}
       </WorkLabel>
       {timer ? (
@@ -267,34 +265,26 @@ export function AgentThinking({
 }
 
 /**
- * The words of a piece at work: the light crosses them while it works (`shimmer`), and a new text scrambles into place
- * (`frame`, from `useScramble`). One element throughout, so a label that changes as the work ends still settles in.
+ * The words of a piece at work, which breathe while it works (`shimmer`). When the label changes, a word that is new fades
+ * in and a word that was already in its place does not move. The status around it stays the same element, so a screen reader
+ * hears each label once.
  */
-export function WorkLabel({
-  children,
-  frame,
-  shimmer,
-  tone = "light",
-  className,
-}: {
-  children: string;
-  frame: string | null;
-  shimmer: boolean;
-  tone?: AgentTone;
-  className?: string;
-}) {
+export function WorkLabel({ children, shimmer, tone = "light", className }: { children: string; shimmer: boolean; tone?: AgentTone; className?: string }) {
+  const [label, setLabel] = useState({ now: children, before: children });
+  if (label.now !== children) setLabel({ now: children, before: label.now });
+  const before = label.before.split(" ");
   return (
-    <span
-      className={classes(className, "fui-scramble-text", shimmer && "fui-shimmer-text")}
-      data-scrambling={frame !== null || undefined}
-      data-tone={shimmer && tone === "light" ? "light" : undefined}
-    >
-      {children}
-      {frame !== null ? (
-        <span aria-hidden="true" className="fui-scramble-text-frame">
-          {frame}
-        </span>
-      ) : null}
+    <span className={classes(className, shimmer && "fui-shimmer-text")} data-tone={shimmer && tone === "light" ? "light" : undefined}>
+      {label.before === children
+        ? children
+        : children.split(" ").map((word, index) => {
+            const text = index > 0 ? ` ${word}` : word;
+            return word === before[index] ? text : (
+              <span className="fui-work-word" key={`${index} ${word}`}>
+                {text}
+              </span>
+            );
+          })}
     </span>
   );
 }

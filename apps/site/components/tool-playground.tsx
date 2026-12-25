@@ -25,9 +25,11 @@ export function ToolPlayground() {
           <Badge tone="neutral" size="sm">
             {mcp.tools.length} {mcp.tools.length === 1 ? "tool" : "tools"}
           </Badge>
-          <Badge tone={mcp.support === "native" ? "success" : "info"} dot size="sm">
-            {mcp.support === "native" ? "Native WebMCP" : "Local WebMCP runner"}
-          </Badge>
+          <StatusDot
+            label={mcp.support === "native" ? "Native WebMCP" : "Local WebMCP runner"}
+            size="sm"
+            tone={mcp.support === "native" ? "success" : "info"}
+          />
         </div>
       </div>
 

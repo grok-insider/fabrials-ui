@@ -30,8 +30,7 @@ it("keeps the selected quota through a loading cycle", async () => {
   await user.click(loading);
   expect(screen.getByText("Loading quota")).toBeTruthy();
   await user.click(loading);
-  // The reading's text for assistive technology: its visible twin still cycles for 240 ms, and says the same once it settles.
-  expect(screen.getByText("0% left", { selector: ".fui-sr-only" })).toBeTruthy();
+  expect(screen.getByText("0% left")).toBeTruthy();
 });
 
 it("keeps the landscape, download and copyable code in sync while other examples are in use", async () => {

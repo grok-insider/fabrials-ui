@@ -17,7 +17,7 @@ import {
   overflows,
 } from "../../packages/ui/src/index";
 import { CodeBlock } from "../../packages/ai-ui/src/index";
-import { declared, uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const styles = uiStyles();
@@ -110,7 +110,7 @@ test("a scroll region has no tab stop until it is measured to overflow: the serv
       </TableBody>
     </Table>,
   );
-  assert.match(table, /<div class="fui-table-scroll" role="region" aria-label="Accounts table">/);
+  assert.match(table, /<div class="fui-table-scroll"><table aria-label="Accounts" class="fui-table">/, "nor a role or a name: it is a region only while it scrolls");
   const panel = renderToStaticMarkup(<CodePanel code="const a = 1;" language="ts" />);
   assert.match(panel, /<pre class="fui-code-panel-body">/);
   const tabs = renderToStaticMarkup(<CodeTabs label="Install" items={[{ value: "npm", label: "npm", code: "npm i", language: "bash" }]} />);
@@ -190,6 +190,20 @@ test("sheets, sticky headers and the toaster keep clear of the safe areas, and n
     // Under 600 px Sonner places the stack with its mobile offsets; the override follows it.
     assert.equal(declared(styles, stack, "@media (max-width: 600px)")[edge], `max(var(--mobile-offset-${edge}), env(safe-area-inset-${edge}, 0px))`);
   }
+});
+
+// -------------------------------------------------------------------- cards
+
+test("a card that leads somewhere and a suggestion change tone under the pointer, and nothing of them moves", () => {
+  for (const plate of [".fui-card[data-interactive]", ".fui-suggestion-card"]) {
+    assert.deepEqual(declared(styles, `${plate}:hover`, "(hover: hover) and (pointer: fine)"), { background: "var(--fui-surface-hover)" }, plate);
+    const all = styleRules(styles).filter((rule) => rule.selectors.some((selector) => selector.startsWith(plate))).flatMap((rule) => rule.declarations);
+    assert.deepEqual(all.filter(([property]) => /^(translate|transform|scale|box-shadow)$/.test(property)), [], plate);
+  }
+});
+
+test("a plain link at the end of a card's title is a link of the library, and one with a class keeps its own look", () => {
+  assert.equal(declared(styles, ":where(.fui-card-action a:not([class]))").color, "var(--brand-ink)");
 });
 
 // -------------------------------------------------------------- housekeeping

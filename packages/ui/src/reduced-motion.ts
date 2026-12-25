@@ -1,6 +1,6 @@
 "use client";
-// One reading of the motion preference (0.12): a DitherCanvas reveal, a moon's orbit, a scramble and a work timer all ask
-// the same question through here, and a component that draws as the reader changes it asks the hook.
+// One reading of the motion preference: a DitherCanvas reveal, a moon's orbit and a work timer all ask the same question
+// through here, and a component that draws as the reader changes it asks the hook.
 
 import { useSyncExternalStore } from "react";
 

@@ -22,7 +22,6 @@ import {
   AuthLayout,
   Avatar,
   AvatarFallback,
-  Badge,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
@@ -403,11 +402,7 @@ function SettingsDemo() {
         <SettingsSection
           title="Sharing"
           description="Each option is independent. A Fabrials sign-in is also required."
-          status={
-            <Badge tone="success" dot>
-              Saved
-            </Badge>
-          }
+          status={<StatusDot label="Saved" size="sm" tone="success" />}
         >
           <div className="catalogue-stack">
             <Label className="fui-choice">

@@ -678,7 +678,7 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
 
   "support-badge": () => (
     <div className="flex items-center gap-2">
-      <Badge tone="success" dot>
+      <Badge variant="outline" tone="success" dot>
         WebMCP native
       </Badge>
     </div>

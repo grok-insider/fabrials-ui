@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Progress, ScrambleText, ShimmerText, Spinner, WorkingLight } from "@fabrials/ui";
+import { Button, Progress, ShimmerText, Spinner, WorkingLight } from "@fabrials/ui";
 import {
   AgentMark,
   AgentThinking,
@@ -147,11 +147,11 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block title="Busy, searching and words at work" description="The busy mark, a search's strip and its sources, words at work, a scramble at rest and an answer arriving with its caret.">
+      <Block title="Busy, searching and words at work" description="The busy mark, a search whose total is not known and its sources, words at work and an answer arriving with its caret.">
         <Frame width={520}>
           <div style={{ display: "grid", gap: "var(--fui-space-4)" }}>
             <Spinner label="Loading" />
-            <Progress aria-label="Searching the docs" variant="scan" />
+            <Progress aria-label="Searching the docs" size="sm" />
             <SourceTally
               sources={[
                 "https://www.postgresql.org/docs/current/sql-altertable.html",
@@ -163,7 +163,6 @@ function Bench() {
             <ShimmerText as="span" tone="light">
               Reading the release notes
             </ShimmerText>
-            <ScrambleText>Comparing the two migrations</ScrambleText>
             <ChatMessage from="assistant" streaming>
               <div className="fui-markdown">
                 <p>Import the tokens, the fonts and the styles once, in that order</p>

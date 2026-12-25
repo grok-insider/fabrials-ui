@@ -86,7 +86,6 @@ import {
   DitherBand,
   DitherCanvas,
   CornerMarks,
-  Readout,
   DitherScene,
   GridGuides,
   File,
@@ -143,6 +142,7 @@ const ago = (minutes: number) => new Date(NOW - minutes * 60_000);
 let seed = 11;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const days = Array.from({ length: 60 }, (_, i) => ({ label: `Day ${i + 1}`, value: Math.round(random() * random() * 14) }));
+const checks = Array.from({ length: 30 }, (_, i) => ({ label: `Check ${i + 1}`, value: 1, tone: i === 17 ? ("warning" as const) : i === 18 ? ("danger" as const) : ("success" as const) }));
 
 const TELEMETRY_RAMP = {
   dark: ["background", "#11141a", "#1b2029", "#3a4351", "#6f7d92", "#9cc4ff"],
@@ -328,31 +328,12 @@ function LoadingDemo() {
                 <span className="truncate text-sm font-medium">{account.name}</span>
                 <span className="text-xs text-muted-foreground">{account.plan}</span>
               </span>
-              <Badge dot tone={account.tone}>
-                {account.status}
-              </Badge>
+              <StatusDot label={account.status} size="sm" tone={account.tone} />
             </li>
           ))}
         </ul>
       </Loading>
       <p className="text-xs text-muted-foreground">Synthetic data. Refresh shows the same list as its skeleton for two seconds.</p>
-    </Frame>
-  );
-}
-
-function ReadoutDemo() {
-  const times = ["14:32 UTC", "14:47 UTC", "15:02 UTC"];
-  const [step, setStep] = useState(0);
-  return (
-    <Frame width="fit">
-      <div className="flex flex-wrap items-center gap-4">
-        <Button variant="outline" size="sm" onClick={() => setStep((n) => n + 1)}>
-          Sync now
-        </Button>
-        <span className="font-label text-[11px] text-muted-foreground">
-          Last sync <Readout value={times[step % times.length]!} />
-        </span>
-      </div>
     </Frame>
   );
 }
@@ -436,7 +417,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
       </div>
     </div>
   ),
-  readout: () => <ReadoutDemo />,
   "corner-marks": () => (
     <Frame>
       <CornerMarks className="w-full max-w-md">
@@ -553,7 +533,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
   ),
   item: () => (
     <Frame width="wide">
-      <ItemGroup bordered aria-label="Messages" className="rounded-md border-x">
+      <ItemGroup bordered aria-label="Messages">
         {[
           { id: "a", from: "Ana Ruiz", subject: "Quarterly planning notes", preview: "Attached are the notes from Tuesday.", unread: true },
           { id: "b", from: "Build server", subject: "Nightly build 4182 passed", preview: "All 1,204 checks passed.", current: true },
@@ -614,7 +594,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
           <NavSwitcherContent label="Switch mailbox">
             <NavSwitcherItem render={<a href="#all" />} mark={<Layers aria-hidden />}>All inboxes</NavSwitcherItem>
             <NavSwitcherItem render={<a href="#ana" />} current mark={<Avatar size="sm"><AvatarFallback>A</AvatarFallback></Avatar>}>ana@example.test</NavSwitcherItem>
-            <NavSwitcherItem render={<a href="#work" />} mark={<Avatar size="sm"><AvatarFallback>W</AvatarFallback></Avatar>} description={<Badge tone="warning" dot>Needs authorization</Badge>}>ana@work.example.test</NavSwitcherItem>
+            <NavSwitcherItem render={<a href="#work" />} mark={<Avatar size="sm"><AvatarFallback>W</AvatarFallback></Avatar>} description={<StatusDot label="Needs authorization" size="sm" tone="warning" />}>ana@work.example.test</NavSwitcherItem>
             <NavSwitcherSeparator />
             <NavSwitcherItem render={<a href="#link" />} mark={<Plus aria-hidden />}>Link a mailbox</NavSwitcherItem>
           </NavSwitcherContent>
@@ -723,7 +703,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
       </Accordion>
       <Accordion variant="rows" multiple defaultValue={["reminders"]} className="overflow-hidden rounded-md border">
         <AccordionItem value="reminders">
-          <AccordionTrigger headingLevel={3} icon={<Bell aria-hidden />} aside={<><Badge tone="warning" dot>Needs review</Badge><Badge>3</Badge></>}>Reminders</AccordionTrigger>
+          <AccordionTrigger headingLevel={3} icon={<Bell aria-hidden />} aside={<><StatusDot label="Needs review" size="sm" tone="warning" /><Badge>3</Badge></>}>Reminders</AccordionTrigger>
           <AccordionContent><Input aria-label="Remind me about" defaultValue="Renewal quote" /></AccordionContent>
         </AccordionItem>
         <AccordionItem value="labels">
@@ -872,7 +852,8 @@ export const moreDemos: Record<string, () => ReactNode> = {
   ),
   "activity-strip": () => (
     <Frame>
-      <ActivityStrip caption="Posts per day, last 60 days" cells={days} startLabel="60 days ago" endLabel="today" />
+      <ActivityStrip caption="Posts per day, last 60 days" cells={days} startLabel="60 days ago" endLabel="Today" />
+      <ActivityStrip caption="Relay, last 30 checks" cells={checks} size="sm" startLabel="30 checks ago" endLabel="Now" />
     </Frame>
   ),
   timeline: () => (

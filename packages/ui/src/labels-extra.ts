@@ -5,6 +5,7 @@ import type { CountLabels } from "./count";
 import type { ColorRampLabels } from "./chart";
 import type { FieldLabels } from "./field-parts";
 import type { RecorderLabels } from "./recorder";
+import type { StatLabels } from "./stat-trend";
 
 declare module "@fabrials/ui" {
   interface FabrialsLabels {
@@ -13,7 +14,8 @@ declare module "@fabrials/ui" {
     count?: Partial<CountLabels>;
     field?: Partial<FieldLabels>;
     recorder?: Partial<RecorderLabels>;
+    stat?: Partial<StatLabels>;
   }
 }
 
-export type { AlertLabels, ColorRampLabels, CountLabels, FieldLabels };
+export type { AlertLabels, ColorRampLabels, CountLabels, FieldLabels, StatLabels };

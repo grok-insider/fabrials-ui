@@ -11,7 +11,7 @@ export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 const GroupSize = createContext<AvatarSize | undefined>(undefined);
 
-/** A person or an account. Inside an `AvatarGroup` with a `size`, it takes the group's size unless it has its own. */
+/** A person or an account. Inside an `AvatarGroup` it takes the group's size unless it has its own. */
 export function Avatar({
   className,
   size,
@@ -43,8 +43,8 @@ export function AvatarImage({
 
 /**
  * What shows until the picture loads, and if it fails: usually `avatarInitials(name)`. Initials sit on a tint of one of the
- * five data hues, picked from the initials themselves, so the people in a group tell apart (0.11); `tint={false}` keeps the
- * neutral surface, and `--fui-avatar-tint` on the avatar sets the hue yourself.
+ * five data hues, picked from the initials themselves, so the people in a group tell apart; `tint={false}` keeps the neutral
+ * surface, and `--fui-avatar-tint` on the avatar sets the hue yourself.
  */
 export function AvatarFallback({
   className,
@@ -89,16 +89,21 @@ export function AvatarBadge({
   );
 }
 
-/** "+3" at the end of a group: the people not drawn. */
-export function AvatarGroupCount({ className, ...props }: ComponentProps<"span">) {
-  return <span data-slot="avatar-group-count" className={classes("fui-avatar", "fui-avatar-group-count", className)} {...props} />;
+/** "+3" at the end of a group: the people not drawn, as tall as the faces beside it. */
+export function AvatarGroupCount({ className, children, ...props }: ComponentProps<"span">) {
+  return (
+    <span data-slot="avatar-group-count" data-size={useContext(GroupSize)} className={classes("fui-avatar", "fui-avatar-group-count", className)} {...props}>
+      {/* Apart from the page's direction, which would put the sign after the number in a right-to-left one. */}
+      <bdi>{children}</bdi>
+    </span>
+  );
 }
 
 /**
  * Avatars that overlap, each ringed in the colour of the surface they sit on (`--fui-avatar-ring`: the page, or a card). With
  * `max`, the rest become a count ("+3", named in full by `countLabel`); a count of one would take a face's place, so that face
- * is shown instead. `size` sizes the avatars inside it. Put the names somewhere readable: a group of faces is not a list of
- * people.
+ * is shown instead. `size` sizes the avatars inside it; without it, the first one's own size is the group's. Put the names
+ * somewhere readable: a group of faces is not a list of people.
  */
 export function AvatarGroup({
   max,
@@ -111,12 +116,13 @@ export function AvatarGroup({
   const all = Children.toArray(children).filter((child): child is ReactElement => isValidElement(child));
   const shown = max !== undefined && all.length > Math.max(1, max) + 1 ? all.slice(0, Math.max(1, max)) : all;
   const hidden = all.length - shown.length;
+  const own = size ?? (all[0]?.props as { size?: AvatarSize } | undefined)?.size;
   return (
-    <GroupSize.Provider value={size}>
-      <div data-slot="avatar-group" data-size={size} className={classes("fui-avatar-group", className)} {...props}>
+    <GroupSize.Provider value={own}>
+      <div data-slot="avatar-group" data-size={own} className={classes("fui-avatar-group", className)} {...props}>
         {shown as ReactNode}
         {hidden > 0 ? (
-          <AvatarGroupCount data-size={size} aria-label={countLabel(hidden)} role="img">
+          <AvatarGroupCount aria-label={countLabel(hidden)} role="img">
             +{hidden}
           </AvatarGroupCount>
         ) : null}

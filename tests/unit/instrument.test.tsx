@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Card, CardCaption, CornerMarks, GridGuides, Meter, Stat } from "../../packages/ui/src";
 import { aiStyles, declared, styleRules, uiStyles } from "./read-styles";
@@ -30,17 +31,33 @@ test("grid guides are hidden from assistive technology and draw one column per g
   assert.equal((html.match(/<span><\/span>/g) ?? []).length, 6);
 });
 
-test("a ruler meter keeps the meter role and inks its ticks up to the value", () => {
-  const html = renderToStaticMarkup(<Meter variant="ruler" label="Quota" value={25} ticks={20} />);
+test("a ruler is a meter: one path for the scale, and the same in ink, open up to the tick of the value", () => {
+  const html = renderToStaticMarkup(<Meter variant="ruler" label="Quota" value={26} ticks={20} />);
   assert.match(html, /role="meter"/);
-  assert.match(html, /aria-valuenow="25"/);
+  assert.match(html, /aria-valuenow="26"/);
   assert.match(html, /data-variant="ruler"/);
-  assert.equal((html.match(/fui-meter-tick-on/g) ?? []).length, 6);
-  assert.equal((html.match(/class="fui-meter-tick"/g) ?? []).length, 15);
-  assert.equal((html.match(/fui-meter-mark/g) ?? []).length, 1);
-  assert.doesNotMatch(html, /fui-meter-indicator/);
-  const empty = renderToStaticMarkup(<Meter variant="ruler" label="Quota" value={0} ticks={20} />);
-  assert.equal((empty.match(/fui-meter-tick-on/g) ?? []).length, 0);
+  const scales = [...html.matchAll(/<path d="([^"]+)" vector-effect="non-scaling-stroke">/g)].map(([, path]) => path!);
+  assert.equal(scales.length, 2);
+  assert.equal(scales[0], scales[1]);
+  assert.equal(scales[0]!.match(/M/g)!.length, 21);
+  // Taller every five, and taller still every ten.
+  assert.ok(scales[0]!.startsWith("M0 0V10M1 5V10") && scales[0]!.includes("M5 3V10") && scales[0]!.endsWith("M20 0V10"));
+  assert.match(html, /width:calc\(\(100% - 1px\) \* 0\.25 \+ 1px\)" class="fui-meter-mark"><svg class="fui-meter-tick-on"/);
+  assert.doesNotMatch(html, /fui-meter-(track|indicator|notch)/);
+});
+
+test("a meter turns to warning at 75 % and to danger at 90 %, and cuts its track only where the host says that they begin", () => {
+  const meter = (props: Partial<ComponentProps<typeof Meter>>) => renderToStaticMarkup(<Meter label="Quota" value={50} {...props} />);
+  const cuts = (html: string) => [...html.matchAll(/class="fui-meter-notch" style="inset-inline-start:(\d+)%"/g)].map(([, at]) => Number(at));
+  for (const [value, tone] of [[74, "neutral"], [75, "warning"], [90, "danger"]] as const) assert.match(meter({ value }), new RegExp(`data-tone="${tone}"`), String(value));
+  assert.match(meter({ warnAt: 40 }), /data-tone="warning"/);
+  assert.match(meter({ warnAt: 20, dangerAt: 45 }), /data-tone="danger"/);
+  assert.deepEqual(cuts(meter({})), []);
+  assert.deepEqual(cuts(meter({ warnAt: 60, dangerAt: 85 })), [60, 85]);
+  assert.deepEqual(cuts(meter({ warnAt: 60, dangerAt: 100 })), [60]);
+  assert.deepEqual(cuts(meter({ warnAt: 60, tone: "info" })), []);
+  // One neutral for every empty track.
+  assert.equal(declared(styles, ".fui-meter-track").background, "var(--fui-fill)");
 });
 
 test("a stat can carry a ruler with its own accessible name, and drops it while loading", () => {
@@ -62,7 +79,7 @@ test("plates have sharp 4 px architectural corners and stay borderless and unsha
   for (const selector of plates) {
     const plate = declared(styles, selector);
     assert.equal(plate["border-radius"], "var(--fui-radius-plate)", selector);
-    assert.equal(plate.border, "0", selector);
+    assert.equal(plate.border ?? "0", "0", selector);
     assert.equal(plate["box-shadow"], undefined, selector);
   }
   const shadowed = styleRules(styles).filter(({ declarations }) => declarations.some(([property]) => property === "box-shadow")).flatMap(({ selectors }) => selectors);
@@ -77,8 +94,9 @@ test("a stat group is one plate: the figures are divided by soft lines short of 
   const line = declared(styles, ".fui-stat-group > .fui-stat::before");
   assert.equal(line["inset-block"], "var(--fui-space-4)");
   assert.equal(line["inset-inline-start"], "-1px");
-  assert.equal(line.width, "1px");
-  for (const side of ["before", "after"]) assert.equal(declared(styles, `.fui-stat-group > .fui-stat::${side}`).background, "var(--fui-separator)", side);
+  assert.equal(line["border-inline-start-width"], "1px");
+  // Borders, so that forced colours, which take every fill away, draw them too.
+  for (const side of ["before", "after"]) assert.equal(declared(styles, `.fui-stat-group > .fui-stat::${side}`).border, "0 solid var(--fui-separator)", side);
 });
 
 test("the label voice is the sans, and mono is left to what is copied exactly", () => {
@@ -97,7 +115,8 @@ test("corner marks and the ruler keep a form in forced colors, and the guides st
   const forced = (selector: string) => declared(styles, selector, "(forced-colors: active)");
   assert.equal(forced(".fui-corner-mark::before").background, "CanvasText");
   assert.equal(forced(".fui-corner-mark::after").background, "CanvasText");
-  assert.equal(forced(".fui-meter-tick-on").fill, "CanvasText");
+  assert.equal(forced(".fui-meter-tick-on").stroke, "CanvasText");
+  assert.equal(forced(".fui-meter-mark")["border-color"], "Highlight");
   assert.equal(forced(".fui-grid-guides").display, "none");
 });
 
@@ -135,7 +154,7 @@ const gradients = styleRules(everywhere).flatMap(({ selectors, declarations }) =
 const drawings = [
   /^\.fui-working-light::before$/,
   /^\.fui-live-pill-light::before$/,
-  /^\.fui-progress-(indicator\[data-indeterminate\]|ring-light|part\[data-state)/,
+  /^\.fui-progress(\[data-working\] \.fui-progress)?-(indicator|ring-light)\b/,
   /^\.fui-spinner$/,
   /^\.fui-generation-/,
   /^\.fui-input\.fui-native-select$/,

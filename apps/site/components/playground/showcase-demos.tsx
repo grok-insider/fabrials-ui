@@ -3,13 +3,11 @@
 import { useEffect, useState } from "react";
 import { Pause, Play, RefreshCw, SkipForward, Sparkles } from "lucide-react";
 import {
-  Badge,
   Button,
   Label,
   Loading,
   NumberTicker,
   Progress,
-  Readout,
   Slider,
   Stat,
   StatusDot,
@@ -349,9 +347,11 @@ export function AgentWorkbenchDemo() {
               ) : (
                 <AgentThinking activity={activeStep.activity} label={activeStep.thinkingLabel} timer={false} />
               )}
-              <Badge tone={finished ? "success" : "info"} dot size="sm">
-                {finished ? "Settled" : `Step ${stepIndex + 1} of ${totalSteps}`}
-              </Badge>
+              <StatusDot
+                label={finished ? "Settled" : `Step ${stepIndex + 1} of ${totalSteps}`}
+                size="sm"
+                tone={finished ? "success" : "info"}
+              />
             </div>
 
             <ChatMessage from="user">
@@ -508,7 +508,7 @@ export function InstrumentLabDemo() {
         <div className="pg-well">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <StatusDot tone={nearLimit ? "warning" : "success"} label={quota === 100 ? "Limit reached" : nearLimit ? "Approaching limit" : "Within limits"} />
-            <Readout value={`${100 - quota}% left`} />
+            <span className="text-xs text-muted-foreground tabular-nums">{100 - quota}% left</span>
           </div>
           <Stat label="Requests used" value={<NumberTicker value={quota * 1000} locale="en" />} hint="of 100,000 this month" />
           <Progress label="Quota used" value={quota} tone={nearLimit ? "warning" : "info"} showValue />

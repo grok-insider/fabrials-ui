@@ -8,6 +8,7 @@ import { asCell, cellAddress, cellKind, cellText, columnName, type Worksheet, ty
 import { useCopy } from "./use-copy";
 import { useLabels, useLocale } from "./labels";
 import { classes } from "./shared";
+import { partAt, useScrollWindow } from "./use-scroll-window";
 
 export type SpreadsheetLabels = {
   sheets: string;
@@ -42,17 +43,6 @@ export type SpreadsheetProps = Omit<ComponentProps<"div">, "children"> & {
 const HEADER_HEIGHT = 28;
 const ROW_HEADER_WIDTH = 48;
 const OVERSCAN = 4;
-
-function bisect(offsets: number[], value: number) {
-  let low = 0;
-  let high = offsets.length - 2;
-  while (low < high) {
-    const middle = (low + high + 1) >> 1;
-    if (offsets[middle]! <= value) low = middle;
-    else high = middle - 1;
-  }
-  return Math.max(0, low);
-}
 
 type Merges = { anchors: Map<string, SheetMerge>; covered: Map<string, SheetMerge> };
 
@@ -95,7 +85,6 @@ export function Spreadsheet({
   const index = Math.min(Math.max(sheetProp ?? ownSheet, 0), Math.max(workbook.sheets.length - 1, 0));
   const sheet: Worksheet | undefined = workbook.sheets[index];
   const scroller = useRef<HTMLDivElement | null>(null);
-  const [view, setView] = useState({ left: 0, top: 0, width: 960, height: 420 });
   const [active, setActive] = useState({ row: 0, column: 0 });
   const [announce, setAnnounce] = useState("");
   const copyCell = useCopy();
@@ -119,29 +108,22 @@ export function Spreadsheet({
   const totalHeight = HEADER_HEIGHT + rowCount * rowHeight;
 
   useEffect(() => {
-    const node = scroller.current;
-    if (!node) return;
-    const update = () => setView({ left: node.scrollLeft, top: node.scrollTop, width: node.clientWidth, height: node.clientHeight });
-    update();
-    node.addEventListener("scroll", update, { passive: true });
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    observer?.observe(node);
-    return () => {
-      node.removeEventListener("scroll", update);
-      observer?.disconnect();
-    };
-  }, [index]);
-
-  useEffect(() => {
     setActive({ row: 0, column: 0 });
     scroller.current?.scrollTo(0, 0);
   }, [index]);
 
   // The scrolling window: rows and columns under the sticky headers and frozen panes.
-  const firstRow = Math.max(frozenRows, Math.floor(view.top / rowHeight) + frozenRows - OVERSCAN);
-  const lastRow = Math.min(rowCount, Math.ceil((view.top + view.height) / rowHeight) + OVERSCAN);
-  const firstColumn = Math.max(frozenColumns, bisect(left, view.left + frozenWidth) - OVERSCAN + 0);
-  const lastColumn = Math.min(columnCount, bisect(left, view.left + view.width) + 1 + OVERSCAN);
+  const [firstRow, lastRow, firstColumn, lastColumn] = useScrollWindow(
+    scroller,
+    (view) =>
+      [
+        Math.max(frozenRows, Math.floor(view.top / rowHeight) + frozenRows - OVERSCAN),
+        Math.min(rowCount, Math.ceil((view.top + view.height) / rowHeight) + OVERSCAN),
+        Math.max(frozenColumns, partAt(left, view.left + frozenWidth) - OVERSCAN),
+        Math.min(columnCount, partAt(left, view.left + view.width) + 1 + OVERSCAN),
+      ] as const,
+    { left: 0, top: 0, width: 960, height: 420 },
+  );
 
   const anchorOf = (row: number, column: number) => merges.covered.get(`${row}:${column}`) ?? merges.anchors.get(`${row}:${column}`);
   const cellAt = (row: number, column: number): SheetCell | undefined => asCell(sheet?.rows[row]?.[column]);
@@ -177,7 +159,7 @@ export function Spreadsheet({
   const keydown = (event: KeyboardEvent<HTMLDivElement>) => {
     const command = event.ctrlKey || event.metaKey;
     const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-    const page = Math.max(1, Math.floor((view.height - stickyHeight) / rowHeight) - 1);
+    const page = Math.max(1, Math.floor((event.currentTarget.clientHeight - stickyHeight) / rowHeight) - 1);
     const merge = anchorOf(active.row, active.column);
     const steps: Record<string, () => [number, number]> = {
       ArrowUp: () => [(merge ? merge.top : active.row) - 1, active.column],

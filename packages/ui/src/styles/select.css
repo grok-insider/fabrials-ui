@@ -302,9 +302,6 @@
     overscroll-behavior: contain;
     outline: none;
   }
-  .fui-listbox {
-    border-block-start: 1px solid var(--border);
-  }
   .fui-listbox-canvas {
     position: relative;
     width: 100%;
@@ -316,24 +313,19 @@
     top: 0;
     transform: translateY(var(--fui-row-offset));
   }
+  /* An option is an Item, and plain text in it is the title of one. The fill moves with the arrow keys, with no fade to trail
+     behind a held key. */
   .fui-listbox-option {
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
+    transition: none;
     cursor: default;
     user-select: none;
   }
-  .fui-listbox-option:hover:not([data-disabled], [data-selected]) {
-    background: var(--accent);
-  }
-  .fui-listbox-option[data-selected] {
-    background: var(--brand-soft);
-  }
-  .fui-listbox-option[data-current]::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    inline-size: var(--fui-bar);
-    background: var(--brand-ink);
-    pointer-events: none;
+  /* A row is measured wherever the window begins, so each has the same line and the same height, the first one drawn too. */
+  .fui-listbox[data-virtual] .fui-listbox-option {
+    border-block: 0 solid var(--fui-separator);
+    border-block-end-width: 1px;
   }
   .fui-listbox:focus-visible .fui-listbox-option[data-active] {
     outline: 2px solid var(--fui-focus);
@@ -344,31 +336,15 @@
     outline-offset: -2px;
   }
   .fui-listbox-option[data-disabled] {
-    color: var(--muted-foreground);
+    opacity: 0.5;
     cursor: not-allowed;
   }
-  .fui-listbox-mono {
-    font-family: var(--fui-font-mono);
-    font-size: var(--fui-text-xs);
-    font-variant-numeric: tabular-nums;
-    white-space: pre;
-  }
-  .fui-listbox[data-virtual] .fui-listbox-option:not(:has(> :is(.fui-item-media, .fui-item-content, .fui-item-actions))) {
-    display: flex;
-    align-items: center;
-    padding-inline: var(--fui-space-4);
-  }
   .fui-listbox-empty {
-    padding: var(--fui-space-6) var(--fui-space-4);
+    padding: var(--fui-space-6) var(--fui-space-5);
   }
-  @media (forced-colors: active) {
-    .fui-listbox-option[data-selected] {
-      outline: 1px solid Highlight;
-      outline-offset: -1px;
-    }
-    .fui-listbox-option[data-current]::before {
-      background: Highlight;
-    }
+  /* What stands there starts on the line of the rows, so a StatePanel adds no space of its own. */
+  .fui-listbox[data-empty] .fui-state-panel[data-variant="inline"] {
+    padding: 0;
   }
   .fui-virtual-list:focus-visible {
     outline: 2px solid var(--fui-focus);

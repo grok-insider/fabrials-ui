@@ -35,7 +35,7 @@ import { imageExamples } from "./image";
 import { sourceTallyExamples } from "./source-tally";
 import { chatMessageExamples } from "./chat-message";
 import { codeBlockExamples } from "./code-block";
-import { scrambleTextExamples, shimmerTextExamples } from "./text";
+import { shimmerTextExamples } from "./text";
 import {
   checkboxExamples,
   fieldExamples,
@@ -123,7 +123,6 @@ export const exampleSets: Record<string, ExampleSet> = {
   "source-tally": sourceTallyExamples,
   "chat-message": chatMessageExamples,
   "code-block": codeBlockExamples,
-  "scramble-text": scrambleTextExamples,
   "shimmer-text": shimmerTextExamples,
   table: tableExamples,
   avatar: avatarExamples,

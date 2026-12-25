@@ -37,8 +37,10 @@ test("a menu's row has no transition, and the rows a pointer browses keep theirs
   const rows = styleRules(styles).filter(({ selectors }) => String(selectors).includes(".fui-menu-item"));
   assert.ok(rows.length > 0, ".fui-menu-item is gone");
   assert.deepEqual(rows.filter(({ declarations }) => declarations.some(([property]) => property.startsWith("transition"))), []);
-  for (const row of [".fui-item", ".fui-sidebar-menu-button"])
-    assert.equal(declared(styles, row).transition, "background-color var(--fui-duration-fast) var(--fui-ease), color var(--fui-duration-fast) var(--fui-ease)", row);
+  assert.equal(declared(styles, ".fui-sidebar-menu-button").transition, "background-color var(--fui-duration-fast) var(--fui-ease), color var(--fui-duration-fast) var(--fui-ease)");
+  assert.equal(declared(styles, ".fui-item").transition, "background-color var(--fui-duration-fast) var(--fui-ease)");
+  // An option of a list box is an Item the arrow keys move through.
+  assert.equal(declared(styles, ".fui-listbox-option").transition, "none");
 });
 
 test("the command palette only fades, in 100 ms, and its veil with it", () => {
@@ -85,25 +87,31 @@ test("every field a person types into is 16 px on a phone", () => {
   for (const field of fields) assert.equal(gets([field], "font-size", phone), "1rem", field);
 });
 
-test("a long figure of a Stat says how long it is, so a group can fit it; a short one and an element do not", () => {
+test("a Stat says how many digits wide its figure is, so a group can fit it to its cell", () => {
   const html = renderToStaticMarkup(
     <StatGroup>
       <Stat label="Energy" unit="kWh" value="12,345,678.90" />
       <Stat label="Members" value={1284} />
+      <Stat label="Price" value="$1,284.40" />
       <Stat label="Custom" value={<b>12,345,678.90</b>} />
-      <Stat label="Count" value={1234567890} />
     </StatGroup>,
   );
-  const figures = html.match(/<p class="fui-stat-value"[^>]*>/g) ?? [];
-  assert.deepEqual(figures, [
-    '<p class="fui-stat-value" data-fit="" style="--fui-figure-ch:13">',
-    '<p class="fui-stat-value">',
-    '<p class="fui-stat-value">',
-    '<p class="fui-stat-value" data-fit="" style="--fui-figure-ch:10">',
-  ]);
-  // Only inside a group, whose cells have a width of their own.
-  assert.equal(declared(styles, ".fui-stat-group > .fui-stat:has(> .fui-stat-value[data-fit])").container, "fui-stat / inline-size");
+  // A point, a comma or a space is half a digit; a unit is half as large, after a space; an element does not say.
+  assert.deepEqual([...html.matchAll(/--fui-figure-digits:([\d.]+)/g)].map(([, digits]) => Number(digits)), [13.5, 4, 8, 0]);
+  // Only inside a group, whose cells have a width of their own, and never larger there than eight digits would be.
+  assert.equal(declared(styles, ".fui-stat-group > .fui-stat").container, "fui-stat / inline-size");
   assert.doesNotMatch(properties(".fui-stat"), /container/);
+  const fitted = declared(styles, ".fui-stat-value", "fui-stat (min-width: 0)");
+  assert.equal(fitted["font-size"], "clamp(1.25rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure))");
+  assert.equal(fitted["min-block-size"], "clamp(1.25rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure))");
+  assert.equal(declared(styles, ".fui-stat-group")["grid-template-columns"], "repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr))");
+});
+
+test("a tile has one face for the figure and its unit, and three sizes", () => {
+  assert.deepEqual(declared(styles, ".fui-stat-unit"), { "font-size": "0.5em" });
+  assert.equal(declared(styles, ".fui-stat-label")["font-size"], "var(--fui-text-label)");
+  assert.equal(declared(styles, ".fui-stat-meta")["font-size"], "var(--fui-text-xs)");
+  assert.equal(root["--fui-text-label"], root["--fui-text-xs"]);
 });
 
 test("what leaves uses the quick-out curve of what arrives, not one that holds it still first", () => {
@@ -136,8 +144,9 @@ test("under reduced motion what comes over the page still fades, and nothing els
   assert.equal(gets([`${surfaces}[data-ending-style]`, instant], "transition-duration", reduce), "0ms");
 });
 
-test("a term of a description list keeps the cell it always had", () => {
-  const term = declared(styles, ':is(.fui-description-list:not([data-layout]), .fui-description-list[data-layout="grid"]) .fui-description-term');
+test("a term of a description list has a cell of 8rem at least, and wraps at two fifths of the list", () => {
+  assert.equal(declared(styles, ".fui-description-list")["grid-template-columns"], "fit-content(40%) minmax(0, 1fr)");
+  const term = declared(styles, ".fui-description-term");
   assert.equal(term["min-inline-size"], "calc(8rem - var(--fui-space-3))");
   assert.equal(term["overflow-wrap"], "anywhere");
 });

@@ -15,6 +15,7 @@ import {
   sortFiles,
   VirtualList,
 } from "@fabrials/ui";
+import { partAt } from "../../packages/ui/src/use-scroll-window";
 
 const rows = Array.from({ length: 5 }, (_, index) => ({ id: `r${index}`, name: `Row ${index}` }));
 
@@ -31,12 +32,15 @@ test("listbox: one tab stop, options with their selection, Item geometry, disabl
   );
   assert.match(html, /<div aria-label="Rows" role="listbox" tabindex="0"/);
   assert.equal(html.match(/role="option"/g)?.length, 5);
-  assert.match(html, /aria-selected="true"[^>]*data-key="r1"[^>]*data-selected=""[^>]*data-current=""/);
+  assert.match(html, /aria-selected="true"[^>]*data-key="r1"[^>]*data-current=""/);
+  assert.doesNotMatch(html, /data-selected/);
   assert.match(html, /aria-disabled="true"[^>]*data-key="r3"/);
   assert.match(html, /class="fui-item fui-listbox-option"/);
   assert.doesNotMatch(html, /aria-multiselectable/);
-  const many = renderToStaticMarkup(<ListBox aria-label="Rows" selectionMode="multiple" items={rows} getKey={(row) => row.id} renderItem={(row) => row.name} />);
+  // One choice is the open row; several are chosen ones: two states of Item, never both.
+  const many = renderToStaticMarkup(<ListBox aria-label="Rows" selectionMode="multiple" defaultSelected={["r1"]} items={rows} getKey={(row) => row.id} renderItem={(row) => row.name} />);
   assert.match(many, /aria-multiselectable="true"/);
+  assert.match(many, /aria-selected="true"[^>]*data-key="r1"[^>]*data-selected=""/);
   assert.doesNotMatch(many, /data-current/);
 });
 
@@ -54,6 +58,12 @@ test("a virtual listbox draws a window of rows on a canvas as tall as all of the
   assert.match(list, /role="region" aria-label="Feed" tabindex="0" class="fui-virtual-list"/);
   assert.match(list, /<div role="list" class="fui-listbox-canvas"/);
   assert.ok((list.match(/role="listitem"/g)?.length ?? 0) < 40);
+});
+
+test("the row that holds a point of the scroll is the last one that starts at it or before it", () => {
+  const offsets = [0, 40, 100, 130];
+  assert.deepEqual([-5, 0, 39.9, 40, 99, 100, 129, 130, 999].map((point) => partAt(offsets, point)), [0, 0, 0, 1, 1, 2, 2, 2, 2]);
+  assert.equal(partAt([0], 50), 0);
 });
 
 test("an empty listbox shows what the host gives it", () => {

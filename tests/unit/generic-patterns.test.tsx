@@ -47,15 +47,13 @@ test("confirm action button renders only its trigger until opened", () => {
   );
 });
 
-test("truncated text renders the full text in a truncating trigger without an open tooltip", () => {
+test("truncated text is the whole text and nothing else until it is measured to be cut", () => {
   const html = renderToStaticMarkup(
     <div>
       <TruncatedText className="row-title">A very long conversation title that overflows</TruncatedText>
     </div>,
   );
-  assert.match(html, /<span[^>]*class="fui-truncated-text row-title"/);
-  assert.match(html, /A very long conversation title that overflows/);
-  assert.doesNotMatch(html, /fui-truncated-text-tooltip/);
+  assert.equal(html, '<div><span class="fui-truncated-text row-title">A very long conversation title that overflows</span></div>');
 });
 
 test("settings section labels itself with its heading and description", () => {

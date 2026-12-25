@@ -43,6 +43,7 @@ import {
   TooltipProvider,
   placeholderText,
   type ThemePreference,
+  StatusDot,
 } from "@fabrials/ui";
 
 const meta = {
@@ -342,7 +343,7 @@ function Tool({ value, title, icon, aside, disabled, children }: { value: string
 function ToolRows() {
   return (
     <Accordion variant="rows" multiple defaultValue={["reminders"]}>
-      <Tool value="reminders" title="Reminders" icon={<Bell aria-hidden />} aside={<><Badge tone="warning" dot>Needs review</Badge><Badge>3</Badge></>}>
+      <Tool value="reminders" title="Reminders" icon={<Bell aria-hidden />} aside={<><StatusDot label="Needs review" size="sm" tone="warning" /><Badge>3</Badge></>}>
         <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
           <Field label="Remind me about">{(props) => <Input {...props} defaultValue="Renewal quote" />}</Field>
           <Field label="Note">{(props) => <Textarea {...props} rows={3} defaultValue="Typed text stays when the row closes." />}</Field>
@@ -351,7 +352,7 @@ function ToolRows() {
       <Tool value="labels" title="Labels" icon={<Folder aria-hidden />} aside={<Badge>12</Badge>}>
         <p style={{ margin: 0 }}>Twelve labels. Rename one from its row.</p>
       </Tool>
-      <Tool value="rules" title="Rules that move messages between folders as they arrive, with a very long name" icon={<Wrench aria-hidden />} aside={<Badge tone="danger" dot>Failed</Badge>}>
+      <Tool value="rules" title="Rules that move messages between folders as they arrive, with a very long name" icon={<Wrench aria-hidden />} aside={<StatusDot label="Failed" size="sm" tone="danger" />}>
         <p style={{ margin: 0 }}>The last run failed at 09:31.</p>
       </Tool>
       <Tool value="import" title="Import" icon={<Archive aria-hidden />} disabled>

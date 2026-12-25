@@ -54,6 +54,7 @@ import {
   SheetContent,
   Skeleton,
   StatePanel,
+  StatusDot,
   Switch,
   Table,
   Tabs,
@@ -657,7 +658,7 @@ function ThemeIslandsDemo() {
       <div style={{ display: "flex", gap: "var(--fui-space-2)", flexWrap: "wrap" }}>
         <Button>Primary</Button>
         <Button variant="outline">Outline</Button>
-        <Badge tone="success" dot>Connected</Badge>
+        <StatusDot label="Connected" tone="success" />
       </div>
     </section>
   );

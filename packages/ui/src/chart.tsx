@@ -230,28 +230,31 @@ export function SeriesChart({
           </ResponsiveContainer>
         ) : null}
       </div>
-      <table className="fui-sr-only">
-        <caption>{caption}</caption>
-        <thead>
-          <tr>
-            <th>{labels.label}</th>
-            {painted.map((item) => (
-              <th key={item.key}>{item.label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((row, index) => (
-            // By position: two rows can share a label (two weeks, a repeated date) and a duplicate key makes React reuse the wrong row.
-            <tr key={index}>
-              <th>{String(titleKey ? row[titleKey] ?? row[xKey] : row[xKey] ?? "")}</th>
+      {/* Hidden by a box round it: a table ignores a height of 1 px and would lengthen the page by all its rows. */}
+      <div className="fui-sr-only">
+        <table>
+          <caption>{caption}</caption>
+          <thead>
+            <tr>
+              <th>{labels.label}</th>
               {painted.map((item) => (
-                <td key={item.key}>{yFormat(numeric(row[item.key]))}</td>
+                <th key={item.key}>{item.label}</th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((row, index) => (
+              // By position: two rows can share a label (two weeks, a repeated date) and a duplicate key makes React reuse the wrong row.
+              <tr key={index}>
+                <th>{String(titleKey ? row[titleKey] ?? row[xKey] : row[xKey] ?? "")}</th>
+                {painted.map((item) => (
+                  <td key={item.key}>{yFormat(numeric(row[item.key]))}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {painted.length > 1 ? (
         <ChartLegend>
           {painted.map((item) => {

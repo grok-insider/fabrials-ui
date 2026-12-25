@@ -2,21 +2,9 @@
 // stops, what a popover does in a short window, how tall a touch button is under a fine pointer, and what every floating
 // surface computes when a host sets the overlay tokens. Assertions read state and geometry, never pixels.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const STORY = "/iframe.html?id=tests-surfaces--pieces&viewMode=story";
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
 
 async function open(page: Page, { theme = "light", width = 1440, height = 960 } = {}) {
   await page.setViewportSize({ width, height });
@@ -47,20 +35,11 @@ const computed = (page: Page, declarations: Record<string, string>) =>
     return result;
   }, declarations);
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`surfaces ${theme} ${width}`, async ({ page }) => {
-      await open(page, { theme, width });
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      // The overflowing regions have been measured.
-      await expect(page.locator("pre.fui-code-panel-body").nth(1)).toHaveAttribute("tabindex", "0");
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`surfaces-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("surfaces", "tests-surfaces--pieces", {
+  ready: "#storybook-root h1",
+  // The overflowing regions have been measured.
+  look: (page) => expect(page.locator("pre.fui-code-panel-body").nth(1)).toHaveAttribute("tabindex", "0"),
+});
 
 // ------------------------------------------------------------ scroll regions
 
@@ -85,10 +64,11 @@ test("every scroll region follows the same rule: the table, the code block and t
   const blocks = page.locator(".fui-code-block-body");
   await expect(blocks.nth(1)).toHaveAttribute("tabindex", "0");
   await expect(blocks.nth(0)).not.toHaveAttribute("tabindex");
-  // The region keeps its role and its name either way.
+  // The code block keeps its role and its name either way; a table has its own name, and its plate is a region only to scroll it.
   await expect(page.getByRole("region", { name: "fits.ts code" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Parcels that overflow table" })).toHaveAttribute("tabindex", "0");
-  await expect(page.getByRole("region", { name: "Parcels that fit table" })).not.toHaveAttribute("tabindex");
+  await expect(page.getByRole("region", { name: "Parcels that fit table" })).toHaveCount(0);
+  await expect(page.getByRole("table", { name: "Parcels that fit" })).toBeVisible();
   await expect(page.locator("pre.fui-snippet-code")).not.toHaveAttribute("tabindex");
 });
 

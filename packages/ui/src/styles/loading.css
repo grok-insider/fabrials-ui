@@ -44,7 +44,9 @@
      of milliseconds of work on a large view. Loading keeps
      data-fui-loading-settle for a frame after it ends, so turning off is
      instant too. */
-  :is([data-fui-loading], [data-fui-loading-settle]) > .fui-loading-content :is(*, *::before, *::after) {
+  :is([data-fui-loading], [data-fui-loading-settle]) > .fui-loading-content *,
+  :is([data-fui-loading], [data-fui-loading-settle]) > .fui-loading-content *::before,
+  :is([data-fui-loading], [data-fui-loading-settle]) > .fui-loading-content *::after {
     transition-property: none !important;
   }
   /* A skeleton draws every line whole: a scroll area's fade would thin the bars at its edges. */
@@ -68,7 +70,9 @@
     border-radius: var(--fui-radius-xs);
     box-shadow: none !important;
   }
-  [data-fui-loading] > .fui-loading-content svg:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) * {
+  /* Initials go too: a bar painted over in the colour of the disc would still show its two ends. */
+  [data-fui-loading] > .fui-loading-content svg:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) *,
+  [data-fui-loading] > .fui-loading-content .fui-avatar-fallback:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
     visibility: hidden !important;
   }
   [data-fui-loading] > .fui-loading-content :is(img, video):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
@@ -96,6 +100,10 @@
       .fui-nav-tab-count,
       .fui-sidebar-menu-badge,
       .fui-progress-track,
+      .fui-meter-track,
+      .fui-meter-ruler,
+      .fui-activity-cell,
+      .fui-skeleton,
       [data-skeleton="fill"]
     ):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
     background-color: var(--fui-skeleton-surface) !important;
@@ -126,6 +134,10 @@
       .fui-nav-tab-count,
       .fui-sidebar-menu-badge,
       .fui-progress-track,
+      .fui-meter-track,
+      .fui-meter-ruler,
+      .fui-activity-cell,
+      .fui-skeleton,
       [data-skeleton="fill"]
     ):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))
     * {
@@ -169,6 +181,17 @@
     background-size: min(9rem, 45%) 0.8em !important;
     background-position: 0.75rem center !important;
     text-decoration-color: transparent !important;
+  }
+  /* The value itself goes out of its box: a field laid out as a block (a grid item) receives the bars of the boxes round it,
+     and the words would carry one behind the short one. Only where the words do not size the field, as a date does. */
+  [data-fui-loading]
+    > .fui-loading-content
+    :is(
+      input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="url"], [type="tel"], [type="password"], [type="number"]),
+      textarea,
+      select:not([multiple], [size])
+    ):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    text-indent: -100vw !important;
   }
   [data-fui-loading] > .fui-loading-content textarea:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
     background-position: 0.75rem 0.7rem !important;
@@ -228,6 +251,31 @@
   @keyframes fui-loading-pulse {
     50% {
       opacity: 0.6;
+    }
+  }
+  /* With forced colours the browser repaints a bar, which is the underline of transparent text, in the colour of text, and
+     every shape in the colour of the page: a view that loads is solid slabs and a skeleton is nothing. The skeleton paints
+     itself instead, in mixes of the palette's own two colours, and draws edges and no fills, as the mode does. */
+  @media (forced-colors: active) {
+    .fui-loading-content,
+    .fui-skeleton {
+      --fui-skeleton: color-mix(in srgb, CanvasText 34%, Canvas);
+      --fui-skeleton-surface: color-mix(in srgb, CanvasText 22%, Canvas);
+    }
+    .fui-skeleton {
+      forced-color-adjust: none;
+    }
+    [data-fui-loading]
+      > .fui-loading-content
+      :not(:where([data-skeleton="keep"], [data-skeleton="keep"] *, :has([data-skeleton="keep"]))) {
+      forced-color-adjust: none;
+      background-color: transparent !important;
+      border-color: CanvasText !important;
+      box-shadow: none !important;
+    }
+    [data-fui-loading] > .fui-loading-content :not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))::before,
+    [data-fui-loading] > .fui-loading-content :not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))::after {
+      border-color: CanvasText !important;
     }
   }
 }

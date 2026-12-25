@@ -23,7 +23,6 @@ import {
   Meter,
   MoonPhase,
   NumberTicker,
-  Readout,
   Sparkline,
   Stat,
   StatGroup,
@@ -91,8 +90,6 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
       <NumberTicker value={128490} locale="en" />
     </div>
   ),
-
-  readout: () => <Readout value="Synced 14:32 UTC" />,
 
   timeline: () => (
     <div className="w-full max-w-[13.5rem] scale-95">

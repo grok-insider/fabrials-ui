@@ -281,7 +281,7 @@ export const instrumentDemos: Record<string, () => ReactNode> = {
   "list-box": () => <ListBoxDemo />,
   "virtual-list": () => (
     <Frame width="form">
-      <VirtualList aria-label="Sync events" items={LINES} getKey={(line) => line.id} estimateSize={36} height={240} renderItem={(line) => <p className="border-b py-2 font-mono text-xs">{line.text}</p>} />
+      <VirtualList aria-label="Sync events" items={LINES} getKey={(line) => line.id} estimateSize={36} height={240} renderItem={(line) => <p className="border-b py-2 text-xs tabular-nums">{line.text}</p>} />
     </Frame>
   ),
   "context-menu": () => (

@@ -167,13 +167,13 @@ function ComponentsGallery() {
       </section>
 
       <section className="catalogue-stack" aria-labelledby="gallery-labels">
-        <SectionHeader title={<span id="gallery-labels">Badges</span>} description="Pills are passive labels. Rectangles are for actions." />
+        <SectionHeader title={<span id="gallery-labels">Badges</span>} description="A short fact. A state with a mark is a status dot." />
         <div className="catalogue-row">
           <Badge>Configured</Badge>
           <Badge tone="info">Syncing</Badge>
-          <Badge tone="success" dot>Connected</Badge>
-          <Badge tone="warning" dot>Stale</Badge>
-          <Badge tone="danger" dot>Needs attention</Badge>
+          <Badge tone="success">Verified</Badge>
+          <Badge tone="warning">3 h old</Badge>
+          <Badge tone="danger">Over limit</Badge>
         </div>
         <div className="catalogue-row">
           <Badge variant="outline">Outline</Badge>

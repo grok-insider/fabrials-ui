@@ -67,7 +67,7 @@ test("items: a group is a ul, an item a li inside it and a div alone, with the s
   assert.match(inside, /<li class="fui-item row" data-slot="item" data-variant="default" data-current="" data-selected="" data-unread="" data-stretch="">/);
   assert.match(inside, /<h3 class="fui-item-title" data-slot="item-title">/);
   assert.match(inside, /<a class="fui-item-link" data-slot="item-link" aria-current="true" href="\/m\/1">/);
-  assert.match(inside, /<span class="fui-item-unread" data-slot="item-unread" aria-hidden="true">/);
+  assert.match(inside, /<span class="fui-status-dot fui-item-unread" data-slot="item-unread" aria-hidden="true">/);
   const alone = renderToStaticMarkup(<Item variant="outline" size="sm">x</Item>);
   assert.match(alone, /^<div class="fui-item" data-slot="item" data-variant="outline" data-size="sm">x<\/div>$/);
   assert.doesNotMatch(alone, /data-current|data-stretch|data-selected|data-unread/);
@@ -89,21 +89,30 @@ test("items: a separator inside a group is an empty hidden li (a separator role 
   assert.match(renderToStaticMarkup(<ItemCheck>x</ItemCheck>), /^<label class="fui-item-check"/);
 });
 
-test("items: the root carries only the row, the stretched target and the bar never share a pseudo-element", () => {
+test("items: the root carries only the row, and the stretched target is the link's own pseudo-element", () => {
   const root = declared(styles, ".fui-item");
   for (const property of Object.keys(root)) assert.doesNotMatch(property, /\b(display|padding|gap|flex|grid)\b/, `the row root must not set ${property}`);
   assert.equal(root["min-block-size"], "var(--fui-control-height-lg)");
-  assert.equal(root["border-block-end"], "1px solid var(--fui-separator)");
-  // The bar is the ROW's ::before; the stretched target and its ring are the LINK's ::after.
-  const bar = declared(styles, ".fui-item[data-current]::before");
-  assert.equal(bar["inline-size"], "var(--fui-bar)");
-  assert.equal(bar.background, "var(--brand-ink)");
   const link = ".fui-item[data-stretch] :is(.fui-item-link, .fui-item-title :is(a, button))";
   const target = declared(styles, `${link}::after`);
   assert.equal(target.position, "absolute");
   assert.equal(target.inset, "0");
   assert.equal(declared(styles, `${link}:focus-visible::after`)["outline-offset"], "-2px");
   assert.equal(declared(styles, `${link}:focus-visible`).outline, "0");
+});
+
+test("items: the open row is a fill and a ticked one a tint; without colours a bar marks what has no tick of its own", () => {
+  const ticked = ":is([data-selected], :has(.fui-item-check :checked))";
+  assert.deepEqual(declared(styles, ".fui-item[data-current]"), { background: "var(--fui-fill)" });
+  assert.deepEqual(declared(styles, `.fui-item${ticked}`), { background: "var(--brand-soft)" });
+  assert.match(declared(styles, `.fui-item[data-current]${ticked}`).background!, /var\(--foreground\).*var\(--brand-soft\)/);
+  const bars = styleRules(styles).filter(({ selectors }) => selectors.some((selector) => /\.fui-(item|listbox-option)\b.*::before$/.test(selector)));
+  assert.deepEqual(bars.map(({ selectors, at }) => [selectors, at.includes("@media (forced-colors: active)")]), [
+    [[".fui-item:is([data-current], [data-selected]:not(:has(.fui-item-check)))::before"], true],
+  ]);
+  // An option is drawn by the same rules, so its own say nothing about a state but the keyboard's ring and what is off.
+  const own = styleRules(styles).filter(({ selectors }) => selectors.some((selector) => selector.includes(".fui-listbox-option") && !selector.includes(".fui-item")));
+  assert.deepEqual(own.flatMap(({ declarations }) => declarations.map(([property]) => property)).filter((property) => /background|color/.test(property)), []);
 });
 
 test("items: content and title never become a containing block, or the stretched target would shrink to them", () => {
@@ -120,15 +129,15 @@ test("items: content and title never become a containing block, or the stretched
   assert.equal(declared(styles, ".fui-item-check")["inline-size"], "var(--fui-control-height-lg)");
 });
 
-test("items: the checked native checkbox selects the row without JavaScript, and the group does not double the last hairline", () => {
-  assert.equal(declared(styles, ".fui-item:has(.fui-item-check :checked)").background, "var(--brand-soft)");
+test("items: a hairline stands between two rows, and a bordered list closes both of its ends", () => {
   const group = declared(styles, ".fui-item-group");
   assert.equal(group.container, "fui-item-group / inline-size");
   assert.doesNotMatch(Object.keys(group).join(" "), /border/);
-  assert.deepEqual(declared(styles, ".fui-item-group[data-bordered]"), { "border-block-start": "1px solid var(--fui-separator)" });
+  assert.doesNotMatch(Object.keys(declared(styles, ".fui-item")).join(" "), /border/);
+  assert.equal(declared(styles, ".fui-item + .fui-item")["border-block-start"], "1px solid var(--fui-separator)");
+  assert.deepEqual(declared(styles, ".fui-item-group[data-bordered]"), { "border-block": "1px solid var(--fui-separator)" });
   // The layout of the slots is opt-in: only when a slot is a direct child.
   assert.equal(declared(styles, ".fui-item:has(> :is(.fui-item-media, .fui-item-content, .fui-item-actions, .fui-item-header, .fui-item-footer))").display, "flex");
-  assert.equal(declared(styles, ".fui-item > .fui-item-actions", "@container fui-item-group (max-width: 24rem)")["flex-basis"], "100%");
   assert.match(tokens, /--fui-bar: 2px/);
 });
 
@@ -218,7 +227,7 @@ test("sidebar menu: rows render without a provider (expanded), the count is a sp
   assert.equal(bar["inset-inline-start"], "0");
   assert.equal(bar.width, "var(--fui-bar)");
   // The name ellipsizes, not the count that follows it, and the rule costs no specificity (a consumer's bare class wins).
-  assert.equal(declared(styles, ':where(.fui-sidebar-menu-button > span:has(+ :is(.fui-sidebar-menu-badge, .fui-badge, [data-slot="badge"])))').flex, "1 1 auto");
+  assert.equal(declared(styles, ':where(.fui-sidebar-menu-button > span:has(+ :is(.fui-sidebar-menu-badge, .fui-badge, .fui-status, [data-slot="badge"])))').flex, "1 1 auto");
 });
 
 // ------------------------------------------------------------------------------ Resizable

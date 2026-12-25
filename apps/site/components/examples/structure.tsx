@@ -35,6 +35,8 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
+  ItemUnread,
+  StatusDot,
   Tabs,
   TabsContent,
   TabsList,
@@ -343,15 +345,15 @@ export const itemExamples: ExampleSet = {
       <ItemTitle><a href="/accounts/personal">Personal</a></ItemTitle>
       <ItemDescription>ana@proton.example · synced 2 minutes ago</ItemDescription>
     </ItemContent>
-    <ItemActions><Badge tone="success" dot>Synced</Badge></ItemActions>
+    <ItemActions><StatusDot size="sm" tone="success" label="Synced" /></ItemActions>
   </Item>
 </ItemGroup>`,
       render: () => (
         <ItemGroup aria-label="Accounts" bordered style={{ width: "min(100%, 30rem)" }}>
           {[
-            { name: "Personal", detail: "ana@proton.example · synced 2 minutes ago", badge: <Badge dot tone="success">Synced</Badge> },
-            { name: "Work", detail: "ana@work.example · reading INBOX, 61%", badge: <Badge dot tone="info">Syncing</Badge> },
-            { name: "Old", detail: "ana.old@mail.example · password rejected", badge: <Badge dot tone="danger">Fix</Badge> },
+            { name: "Personal", detail: "ana@proton.example · synced 2 minutes ago", state: <StatusDot label="Synced" size="sm" tone="success" /> },
+            { name: "Work", detail: "ana@work.example · reading INBOX, 61%", state: <StatusDot label="Syncing" pulse size="sm" tone="info" /> },
+            { name: "Old", detail: "ana.old@mail.example · password rejected", state: <StatusDot label="Password refused" size="sm" tone="danger" /> },
           ].map((account, index) => (
             <Item current={index === 0} key={account.name} stretch>
               <ItemMedia variant="icon">
@@ -363,7 +365,7 @@ export const itemExamples: ExampleSet = {
                 </ItemTitle>
                 <ItemDescription>{account.detail}</ItemDescription>
               </ItemContent>
-              <ItemActions>{account.badge}</ItemActions>
+              <ItemActions>{account.state}</ItemActions>
             </Item>
           ))}
         </ItemGroup>
@@ -373,7 +375,7 @@ export const itemExamples: ExampleSet = {
     {
       id: "states",
       title: "Current, selected and unread",
-      description: "`current` marks the open record with a soft fill and the Stormlight bar, `selected` tints a chosen one, and `unread` weighs its title.",
+      description: "`current` fills the record that is open, `selected` tints one chosen for a bulk action, and `unread` weighs its title. `ItemUnread` hangs in the margin, so every title starts on the same line.",
       code: `<Item current>…</Item>
 <Item selected>…</Item>
 <Item unread>…</Item>`,
@@ -393,7 +395,10 @@ export const itemExamples: ExampleSet = {
           </Item>
           <Item unread>
             <ItemContent>
-              <ItemTitle>Invitation: design review</ItemTitle>
+              <ItemTitle>
+                <ItemUnread />
+                Invitation: design review
+              </ItemTitle>
               <ItemDescription>Unread: the title weighs more.</ItemDescription>
             </ItemContent>
           </Item>
