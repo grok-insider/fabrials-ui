@@ -64,12 +64,12 @@ describe("Button", () => {
       <>
         <Button render={<a href="/install" />}>Install</Button>
         <Button render={sent as never}>Sent by a Server Component</Button>
-        <IconButton label="Docs" render={<a href="/docs" />}>{icon}</IconButton>
+        <IconButton label="Manual" render={<a href="/manual" />}>{icon}</IconButton>
         <Button nativeButton={false} render={<span />}>Open</Button>
         <Button render={<a href="/tab" />} role="tab">Tab</Button>
       </>,
     );
-    for (const name of ["Install", "Sent by a Server Component", "Docs"]) expect(screen.getByRole("link", { name }).hasAttribute("type")).toBe(false);
+    for (const name of ["Install", "Sent by a Server Component", "Manual"]) expect(screen.getByRole("link", { name }).hasAttribute("type")).toBe(false);
     expect(screen.getByRole("button").textContent).toBe("Open");
     expect(screen.getByRole("tab").textContent).toBe("Tab");
   });
