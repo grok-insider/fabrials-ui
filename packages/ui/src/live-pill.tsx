@@ -57,6 +57,7 @@ export function LivePill({ state, label, text = "", level = 0, action, className
   // no frame shows new words in the old room. The line stands at the end of the room; a margin after it, closing on the spring,
   // is all that moves: the plate and the words follow it.
   useLayoutEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
     const element = line.current!;
     const room = element.parentElement!;
     let spring: Spring | null = null;
