@@ -8,6 +8,7 @@ import { useLabels, useLocale } from "./labels";
 import { classes } from "./shared";
 import { asCell, cellAddress, cellKind, cellText, columnName, type SheetMerge, type Workbook, type Worksheet } from "./spreadsheet-data";
 import { useCopy } from "./use-copy";
+import { useRevealSelected } from "./use-reveal-selected";
 import { partAt, useScrollWindow } from "./use-scroll-window";
 
 export type SpreadsheetLabels = {
@@ -389,6 +390,8 @@ export function Spreadsheet({
   const index = Math.max(0, Math.min(ownSheet ?? chosen, sheets.length - 1));
   const sheet = sheets[index] ?? NO_SHEET;
   const layout = useMemo(() => layOut(sheet, columnWidth), [sheet, columnWidth]);
+  const strip = useRef<HTMLDivElement>(null);
+  useRevealSelected(strip, sheets.length > 1);
   const show = (next: number) => {
     if (next === index) return;
     if (ownSheet === undefined) setChosen(next);
@@ -398,7 +401,7 @@ export function Spreadsheet({
     <div {...props} data-slot="spreadsheet" className={classes("fui-spreadsheet", className)} style={{ "--fui-spreadsheet-gutter": `${layout.gutter}px`, ...style } as CSSProperties}>
       <SheetView key={index} id={id} name={name ? `${name}, ${sheet.name}` : sheet.name} sheet={sheet} layout={layout} locale={locale} height={height} rowHeight={rowHeight} text={text} />
       {sheets.length > 1 ? (
-        <div className="fui-tabs-strip fui-spreadsheet-tabs">
+        <div ref={strip} className="fui-tabs-strip fui-spreadsheet-tabs" tabIndex={-1}>
           <div
             role="tablist"
             aria-label={text.sheets}

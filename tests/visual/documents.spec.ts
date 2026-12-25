@@ -170,6 +170,14 @@ test("sheet tabs: a click or the arrows change the sheet; an empty sheet says so
   await expect(page.getByText("This sheet is empty.")).toBeVisible();
 });
 
+test("the tab of the sheet on show is in view from the start, however many there are before it", async ({ page }) => {
+  await open(page);
+  const plan = sheetOf(page, page.getByRole("grid", { name: "Plan, Rounds" }));
+  const strip = plan.locator(".fui-tabs-strip");
+  expect(await strip.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeGreaterThan(100);
+  await expect.poll(async () => (await box(strip)).right - (await box(plan.getByRole("tab", { name: "Rounds" }))).right).toBeGreaterThanOrEqual(0);
+});
+
 test("files: an .xlsx opens in the browser; an old .xls is refused with the reason", async ({ page }) => {
   await open(page);
   const input = page.getByLabel("Choose a spreadsheet");

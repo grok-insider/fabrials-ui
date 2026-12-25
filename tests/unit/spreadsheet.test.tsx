@@ -238,7 +238,8 @@ test("the viewer: a read-only grid with letters, row numbers, the address bar, t
   assert.match(html, /data-kind="number"[^>]*>3</);
   assert.match(html, /data-kind="boolean"[^>]*>TRUE</);
   assert.ok(element(html, 'role="gridcell"', 'aria-colspan="2"', 'aria-selected="true"'));
-  assert.match(html, /role="tablist" aria-label="Sheets"/);
+  // Firefox stops Tab at whatever scrolls, and here the tabs are the stops.
+  assert.match(html, /<div class="fui-tabs-strip fui-spreadsheet-tabs" tabindex="-1"><div role="tablist" aria-label="Sheets"/);
   assert.match(html, /role="tab" aria-selected="true"/);
   const empty = renderToStaticMarkup(<Spreadsheet workbook={{ sheets: [{ name: "Blank", rows: [] }] }} />);
   assert.match(empty, /This sheet is empty\./);
