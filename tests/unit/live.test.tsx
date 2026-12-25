@@ -18,9 +18,13 @@ test("a signal is read, and calls whoever listens only when it changes", () => {
   const level = createSignal();
   const heard: number[] = [];
   const leave = level.subscribe(() => heard.push(level.get()));
-  // One that leaves while it is called does not take the next one's turn.
-  const once = level.subscribe(() => once());
+  // One that leaves while it is called does not take the next one's turn, and one that has left is not called.
+  const once = level.subscribe(() => {
+    once();
+    gone();
+  });
   const late = level.subscribe(() => heard.push(-level.get()));
+  const gone = level.subscribe(() => heard.push(Number.NaN));
   assert.equal(level.get(), 0);
   level.set(0.5);
   level.set(0.5);

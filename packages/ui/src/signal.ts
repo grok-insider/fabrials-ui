@@ -17,7 +17,7 @@ export function createSignal(initial = 0): Signal & { set: (value: number) => vo
     set: (next) => {
       if (Object.is(next, value)) return;
       value = next;
-      for (const listener of [...listeners]) listener();
+      for (const listener of listeners) listener();
     },
     subscribe: (onChange) => {
       listeners.add(onChange);
