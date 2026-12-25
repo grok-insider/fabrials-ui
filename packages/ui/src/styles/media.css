@@ -1292,11 +1292,10 @@
   }
   .fui-file-thumb {
     flex: none;
-    width: var(--fui-file-thumb-size, 2.5rem);
-    height: var(--fui-file-thumb-size, 2.5rem);
-    border: 0;
+    width: var(--fui-file-thumb-size);
+    height: var(--fui-file-thumb-size);
     border-radius: var(--fui-radius-md);
-    background: var(--muted);
+    background: var(--fui-fill);
   }
   .fui-file-thumb-image {
     display: block;
@@ -1308,7 +1307,6 @@
     align-items: center;
     justify-content: center;
     gap: var(--fui-space-0-5);
-    background: color-mix(in oklab, var(--muted) 50%, var(--card));
     color: var(--muted-foreground);
   }
   .fui-file-thumb-icon {
@@ -1322,12 +1320,5 @@
     font-size: var(--fui-text-xs);
     font-weight: var(--fui-weight-medium);
     line-height: 1;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-  @keyframes fui-media-in {
-    from {
-      opacity: 0;
-    }
-  }
   }
 }

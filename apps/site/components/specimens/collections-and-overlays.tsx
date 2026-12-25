@@ -26,6 +26,7 @@ import {
   Card,
   CardDescription,
   CardTitle,
+  FileThumb,
   Kbd,
   Loading,
   Progress,
@@ -313,14 +314,8 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
 
   "file-thumb": () => (
     <div className="flex items-center gap-2">
-      <div className="flex size-10 flex-col items-center justify-center rounded-md bg-card font-mono text-[10px] text-muted-foreground">
-        <FileCode2 size={14} />
-        <span>TSX</span>
-      </div>
-      <div className="flex size-10 flex-col items-center justify-center rounded-md bg-card font-mono text-[10px] text-muted-foreground">
-        <ImageIcon size={14} className="text-brand-ink" />
-        <span>PNG</span>
-      </div>
+      <FileThumb filename="notes.tsx" icon={<FileCode2 />} />
+      <FileThumb filename="harbour.png" icon={<ImageIcon />} />
     </div>
   ),
 

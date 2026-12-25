@@ -117,7 +117,7 @@ test("corner marks and the ruler keep a form in forced colors, and the guides st
   assert.equal(forced(".fui-corner-mark::after").background, "CanvasText");
   assert.equal(forced(".fui-meter-tick-on").stroke, "CanvasText");
   assert.equal(forced(".fui-meter-mark")["border-color"], "Highlight");
-  assert.equal(forced(".fui-grid-guides").display, "none");
+  assert.equal(declared(styles, ".fui-grid-guides", "(max-width: 767px), print, (forced-colors: active)").display, "none");
 });
 
 test("chart series default to solid hues and use patterns only on request, preserving explicit colours", async () => {
