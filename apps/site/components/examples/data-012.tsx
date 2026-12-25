@@ -17,8 +17,7 @@ import {
 import type { ExampleSet } from "./types";
 
 const plate = {
-  border: "1px solid var(--border)",
-  borderRadius: "var(--fui-radius-lg)",
+  borderRadius: "var(--fui-radius-plate)",
   display: "grid",
   gap: "var(--fui-space-4)",
   padding: "var(--fui-space-4)",

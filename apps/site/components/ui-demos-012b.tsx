@@ -447,7 +447,7 @@ function ChartLegendDemo() {
   ];
   return (
     <Frame width="wide">
-      <div style={{ ...plate, gap: "var(--fui-space-4)" }}>
+      <div style={{ display: "grid", gap: "var(--fui-space-4)" }}>
         <ChartLegend aria-label="Series">
           {series.map((one) => (
             <LegendItem
