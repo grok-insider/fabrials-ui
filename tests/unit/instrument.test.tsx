@@ -107,8 +107,7 @@ test("the label voice is the sans, and mono is left to what is copied exactly", 
     .filter((selector) => selector !== ".fui-code-panel-title"); // a path, which is copied exactly
   for (const word of ["label", "title", "count", "time", "clock", "percent", "stat", "badge", "meta", "axis", "legend"])
     assert.deepEqual(mono.filter((selector) => new RegExp(`-${word}\\b`).test(selector)), [], word);
-  const chart = readFileSync(new URL("../../packages/ui/src/chart.tsx", import.meta.url), "utf8");
-  assert.equal((chart.match(/fontFamily: "var\(--fui-font-label\)"/g) ?? []).length, 2);
+  assert.equal(declared(styles, ".fui-chart-frame")["font-family"], "var(--fui-font-label)");
 });
 
 test("corner marks and the ruler keep a form in forced colors, and the guides step aside", () => {

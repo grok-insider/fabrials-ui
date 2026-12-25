@@ -305,20 +305,25 @@ const DATA = [
   { day: "Tue", input: 1800.5, output: 650 },
 ];
 
-test("SeriesChart: the table takes its words from labels", () => {
+test("SeriesChart: the table and the empty plot take their words from labels", () => {
   translates({
     scope: "chart",
-    labels: { label: "Etiqueta" },
-    english: ["Label"],
-    translated: ["Etiqueta"],
-    draw: (labels) => <SeriesChart caption="Tokens" data={DATA} labels={labels} series={SERIES} xKey="day" />,
+    labels: { empty: "Sin datos.", label: "Etiqueta" },
+    english: ["No data to show.", "Label"],
+    translated: ["Sin datos.", "Etiqueta"],
+    draw: (labels) => (
+      <>
+        <SeriesChart caption="Tokens" data={DATA} labels={labels} series={SERIES} xKey="day" />
+        <SeriesChart caption="Tokens" data={[]} labels={labels} series={SERIES} xKey="day" />
+      </>
+    ),
   });
 });
 
-test("SeriesChart writes plain digits without a locale and the locale's with one; yFormat always wins", () => {
-  const plain = render(<SeriesChart caption="Tokens" data={DATA} series={SERIES} xKey="day" />);
-  assert.match(plain, /<td>1200<\/td><td>400<\/td>/);
-  assert.match(plain, /<td>1800\.5<\/td>/);
+test("SeriesChart groups its numbers in English and in the locale it is given; yFormat always wins", () => {
+  const english = render(<SeriesChart caption="Tokens" data={DATA} series={SERIES} xKey="day" />);
+  assert.match(english, /<td>1,200<\/td><td>400<\/td>/);
+  assert.match(english, /<td>1,800\.5<\/td>/);
   const spanish = render(<SeriesChart caption="Tokens" data={DATA} locale="es" series={SERIES} xKey="day" />);
   assert.match(spanish, /<td>1200<\/td>/, "Spanish does not group four digits");
   assert.match(spanish, /<td>1800,5<\/td>/);

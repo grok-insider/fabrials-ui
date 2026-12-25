@@ -176,10 +176,14 @@ import {
   type ConfirmResult,
 } from "@fabrials/ui";
 
-const series = [
-  { month: "Jun", requests: 420, cost: 18 },
-  { month: "Jul", requests: 610, cost: 24 },
-  { month: "Aug", requests: 540, cost: 21 },
+const requests = [
+  { day: "Mon", date: "Monday 21 September", harbour: 540, lantern: 330 },
+  { day: "Tue", date: "Tuesday 22 September", harbour: 600, lantern: 290 },
+  { day: "Wed", date: "Wednesday 23 September", harbour: 580, lantern: 360 },
+  { day: "Thu", date: "Thursday 24 September", harbour: 470, lantern: 340 },
+  { day: "Fri", date: "Friday 25 September", harbour: 640, lantern: 380 },
+  { day: "Sat", date: "Saturday 26 September", harbour: 210, lantern: 120 },
+  { day: "Sun", date: "Sunday 27 September", harbour: 180, lantern: 100 },
 ];
 
 const grouped = new Intl.NumberFormat("en");
@@ -628,14 +632,16 @@ const demos: Record<string, () => ReactNode> = {
   "series-chart": () => (
     <Frame>
       <SeriesChart
-        data={series}
-        xKey="month"
-        series={[
-          { key: "requests", label: "Requests" },
-          { key: "cost", label: "Cost" },
-        ]}
-        caption="Synthetic requests and cost by month"
+        caption="Requests per day by provider"
+        data={requests}
         height={220}
+        series={[
+          { key: "harbour", label: "Harbour" },
+          { key: "lantern", label: "Lantern" },
+        ]}
+        stacked
+        titleKey="date"
+        xKey="day"
       />
     </Frame>
   ),

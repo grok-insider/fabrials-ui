@@ -257,21 +257,27 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await style(page, ".fui-scroll-area", ["outlineStyle"])).toEqual({ outlineStyle: "solid" });
     });
 
-    test("charts: the legend keys keep the series' colours (the plot's SVG already does) and the axis text is CanvasText", async ({ page }) => {
-      await open(page, "tests-catalogue--charts", scheme);
+    test("charts: each series has a colour and a form of its own, the same on its key, and the axis text is CanvasText", async ({ page }) => {
+      await open(page, "tests-charts--forms", scheme);
       const system = await palette(page);
-      const keys = await page.evaluate(() => [...document.querySelectorAll(".fui-chart-legend .fui-chart-series")].map((key) => getComputedStyle(key).stroke));
-      expect(keys).toHaveLength(4);
-      expect(keys).not.toContain(system.Canvas);
-      expect(keys[0]).not.toBe(keys[1]);
-      // The series themselves: SVG paint is not repainted, so two series stay two colours without any rule.
-      const bars = await page.evaluate(() => [...document.querySelectorAll(".recharts-bar")].map((bar) => getComputedStyle(bar.querySelector("path")!).fill));
-      const lines = await page.evaluate(() => [...document.querySelectorAll("path.recharts-line-curve")].map((line) => getComputedStyle(line).stroke));
-      expect(bars).toHaveLength(2);
-      expect(lines).toHaveLength(2);
-      expect(new Set(bars).size).toBe(2);
-      expect(new Set(lines).size).toBe(2);
-      expect(await style(page, ".fui-chart-frame .recharts-surface text", ["fill"])).toEqual({ fill: system.CanvasText });
+      const drawn = await page.evaluate(() =>
+        [...document.querySelectorAll(".fui-chart:has(.fui-chart-legend)")].map((chart) => {
+          const looks = (selector: string) =>
+            [...chart.querySelectorAll(selector)].map((path) => {
+              const { stroke, strokeDasharray } = getComputedStyle(path);
+              return { stroke, form: strokeDasharray };
+            });
+          return { keys: looks(".fui-chart-legend .fui-chart-series"), marks: looks(".fui-chart-plot .fui-chart-series") };
+        }),
+      );
+      expect(drawn.length).toBeGreaterThan(6);
+      for (const { keys, marks } of drawn) {
+        expect(marks).toEqual(keys);
+        expect(new Set(keys.map(({ form }) => form)).size).toBe(keys.length);
+        expect(keys.map(({ stroke }) => stroke)).not.toContain(system.Canvas);
+      }
+      expect(Math.max(...drawn.map(({ keys }) => keys.length))).toBe(6);
+      expect(await style(page, ".fui-chart-plot text", ["fill"])).toEqual({ fill: system.CanvasText });
     });
 
     test("the axis text is readable when the page's theme is not the palette's", async ({ page }) => {
@@ -279,7 +285,7 @@ for (const scheme of ["light", "dark"] as const) {
       const other: Scheme = scheme === "light" ? "dark" : "light";
       await open(page, "tests-catalogue--charts", scheme, other);
       const system = await palette(page);
-      expect(await style(page, ".fui-chart-frame .recharts-surface text", ["fill"])).toEqual({ fill: system.CanvasText });
+      expect(await style(page, ".fui-chart-plot text", ["fill"])).toEqual({ fill: system.CanvasText });
     });
 
     test("focus that was only a box-shadow: an input group and the command input draw a Highlight ring", async ({ page }) => {

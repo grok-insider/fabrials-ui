@@ -133,7 +133,7 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
           </div>
         ))}
       </div>
-      <div className="flex justify-between px-2 font-mono text-[8px] text-muted-foreground">
+      <div className="flex justify-between px-2 text-[8px] text-muted-foreground">
         <span>Mon</span>
         <span>Thu</span>
         <span>Sun</span>

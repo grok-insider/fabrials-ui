@@ -10,7 +10,7 @@ const forced = (selector: string) => declared(styles, selector, active);
 
 const selectors = [
   // 1. ink that is paint
-  ".fui-chart-frame .recharts-surface text",
+  ".fui-chart-plot text",
   // 2. fills
   ".fui-status-dot",
   ".fui-status-dot[data-hollow]",
@@ -96,8 +96,8 @@ test("the parts of the four groups have exactly these selectors in forced colors
 test("the mark of a state is a shape and not a colour: filled, or its outline", () => {
   assert.deepEqual(forced(".fui-status-dot"), { background: "CanvasText" });
   assert.equal(forced(".fui-status-dot[data-hollow]").outline, "1px solid CanvasText");
-  // Important, because recharts writes the axis text's own fill into its style attribute.
-  assert.equal(forced(".fui-chart-frame .recharts-surface text").fill, "CanvasText !important");
+  // The words of a drawing are paint, which nothing repaints.
+  assert.equal(forced(".fui-chart-plot text").fill, "CanvasText");
 });
 
 test("every color these parts get is a system color or a mix of them", () => {
