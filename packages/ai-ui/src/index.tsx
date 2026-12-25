@@ -180,14 +180,11 @@ export {
   type ConversationScrollButtonProps,
   type ConversationScrollOptions,
 } from "./conversation";
-export {
-  END_THRESHOLD,
-  scrollButtonName,
-  type ConversationAnchor,
-  type ConversationCheckpointsLabels,
-  type ConversationLabels,
-  type ConversationMetrics,
-  type ConversationScrollButtonLabels,
+export type {
+  ConversationAnchor,
+  ConversationCheckpointsLabels,
+  ConversationLabels,
+  ConversationScrollButtonLabels,
 } from "./conversation-logic";
 export type {
   AccountsHeadingLevel,

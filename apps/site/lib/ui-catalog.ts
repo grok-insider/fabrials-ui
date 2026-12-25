@@ -1792,7 +1792,6 @@ export const uiCatalog: UiCatalogItem[] = [
       ["ConversationEmpty.icon", "ReactNode", "A mark over the title. None by default."],
       ["ConversationEmpty.children", "ReactNode", "What comes under the words, such as SuggestionChips for a first message."],
       ["useConversation()", "hook", "atEnd, locked, unread, hasNew, scrollToEnd and scrollToMessage, for anything inside the conversation."],
-      ["END_THRESHOLD, scrollButtonName", "constant and function", "For a jump key of your own: how near the end still counts as being there (48 px), and what the key says from the words you give it and the count."],
     ],
     "It fills a parent that has a height, whatever its display. It opens at the end without animating there, places itself once per frame while an answer grows, and lets go the moment a wheel, a finger, PageUp, Home or a selection says the reader is reading. Earlier turns that load above do not move what is being read. The name of the log and the words of an empty conversation come from a LabelsProvider too (scope conversation). Under reduced motion every scroll of ours is instant.",
   ),
