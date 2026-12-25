@@ -69,6 +69,8 @@ test("a range marks its ends, and its plate and its days run between them; disab
   assert.equal(html.match(/aria-selected="true"/g)?.length, 4);
   assert.equal(html.match(/data-selected=""/g)?.length, 2);
   for (const end of ["2026-11-09", "2026-11-12"]) assert.match(cell(html, end).button, /data-selected=""/);
+  // While it loads an end is a grey shape as a key is, and not the one dark plate of the skeleton.
+  assert.equal(html.match(/data-selected="" data-skeleton="fill"/g)?.length, 2);
   assert.match(cell(html, "2026-11-10").around, /aria-selected="true" data-in-range=""/);
   assert.match(cell(html, "2026-11-15").button, /data-disabled=""[^>]*aria-disabled="true"/);
   const half = render(<Calendar mode="range" selected={{ from: NOV_12 }} today={TODAY} />);

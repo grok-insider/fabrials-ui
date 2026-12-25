@@ -139,6 +139,7 @@ const Day = memo(function Day({ iso, number, name, outside, today, off, picked, 
         data-outside={mark(outside)}
         data-today={mark(today)}
         data-selected={mark(picked)}
+        data-skeleton={picked ? "fill" : undefined}
         data-disabled={mark(off)}
         aria-current={today ? "date" : undefined}
         aria-disabled={off || undefined}
