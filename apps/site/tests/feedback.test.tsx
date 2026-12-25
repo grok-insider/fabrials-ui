@@ -348,6 +348,22 @@ describe("RelativeTime deterministic mode", () => {
     expect(timers).toHaveBeenCalledTimes(1); // one interval for everyone who follows the same period
   });
 
+  it("compares a date that changes with the time it is, not with the time of the last tick", () => {
+    vi.useFakeTimers({ now: Date.parse(date) + 2 * 3_600_000 });
+    const { rerender } = render(<RelativeTime date={date} />);
+    expect(screen.getByText("2 hours ago")).toBeTruthy();
+    act(() => {
+      vi.advanceTimersByTime(290_000);
+    });
+    rerender(<RelativeTime date={Date.now()} />);
+    expect(screen.getByText("now")).toBeTruthy();
+    // A recent time is looked at every five seconds, a far one every five minutes.
+    act(() => {
+      vi.advanceTimersByTime(65_000);
+    });
+    expect(screen.getByText("1 minute ago")).toBeTruthy();
+  });
+
   it("reads a clock function at every tick without restarting when its identity changes", () => {
     vi.useFakeTimers();
     let instant = Date.parse("2026-09-29T23:41:30Z");

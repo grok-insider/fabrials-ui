@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useReducer, type ComponentProps } from "react";
 import { formatDate, formatRelativeTime, type AbsoluteTimeFormat, type RelativeTimeStyle } from "./format";
 import { useLocale } from "./labels";
 import { classes } from "./shared";
@@ -59,19 +59,12 @@ export function RelativeTime({
 }: RelativeTimeProps) {
   const locale = useLocale(ownLocale);
   const hydrated = useHydrated();
-  const [tick, setTick] = useState(() => (typeof now === "function" ? now() : (now ?? Date.now())));
-  const clock = useRef(now);
-  useEffect(() => {
-    clock.current = now;
-  });
-  const fixed = typeof now === "number";
-  const live = absoluteFormat === undefined && !fixed;
-  const period = refreshMs(date, tick);
-  useEffect(() => {
-    if (!live) return;
-    return subscribeTick(period, () => setTick(typeof clock.current === "function" ? clock.current() : Date.now()));
-  }, [live, period]);
-  const current = fixed ? now : tick;
+  const [, draw] = useReducer((times: number) => times + 1, 0);
+  const live = absoluteFormat === undefined && typeof now !== "number";
+  // Read at each render and never kept: a date that has just changed is compared with the time it is.
+  const current = typeof now === "function" ? now() : (now ?? Date.now());
+  const period = refreshMs(date, current);
+  useEffect(() => (live ? subscribeTick(period, draw) : undefined), [live, period]);
   const time = new Date(date);
   const valid = Number.isFinite(time.getTime());
   const formatZone = typeof absoluteFormat === "function" ? (valid ? absoluteFormat(time, current).timeZone : undefined) : absoluteFormat?.timeZone;
