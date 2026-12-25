@@ -292,6 +292,13 @@
     + :is([data-variant="outline"], .fui-button-outline, .fui-button-group-text) {
     border-block-start-color: transparent;
   }
+  /* The words of a key stay whole: a field takes the room they leave, and a text beside them wraps first. */
+  .fui-button-group-horizontal > :is(.fui-input, .fui-input-group) {
+    flex: 1 1 0;
+  }
+  .fui-button-group-horizontal > .fui-button-group-text {
+    flex-shrink: 9999;
+  }
   .fui-button-group-horizontal > :first-child {
     border-start-start-radius: var(--fui-radius-md);
     border-end-start-radius: var(--fui-radius-md);
@@ -312,7 +319,7 @@
     display: flex;
     align-items: center;
     gap: var(--fui-size-gap, var(--fui-space-2));
-    padding: 0 var(--fui-size-pad, var(--fui-space-3));
+    padding: 0.25rem var(--fui-size-pad, var(--fui-space-3));
     border: 1px solid var(--fui-control-border);
     background: var(--fui-fill);
     font-size: var(--fui-size-text, var(--fui-text-sm));

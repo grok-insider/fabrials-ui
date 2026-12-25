@@ -162,6 +162,8 @@ test("words longer than their control stay in its column, a file keeps a hint of
     return words.getBoundingClientRect().top - node.getBoundingClientRect().top;
   });
   expect(label).toBeGreaterThanOrEqual(5);
+  // A field in a group leaves its button the room for its word.
+  expect(await page.locator('[data-piece="ButtonGroup"] .fui-button').evaluate((node) => node.getBoundingClientRect().height)).toBe(40);
   // The name of a file gives way before the words of the button do.
   await page.goto("/iframe.html?id=tests-controls--file-inputs&viewMode=story");
   const button = page.locator(".fui-file-input", { hasText: "a-very-long-file-name" }).locator(".fui-file-input-button");

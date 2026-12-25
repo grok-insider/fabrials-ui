@@ -497,6 +497,12 @@ export const Long: Story = {
           <Piece name="Button">
             <Button>{NAME}</Button>
           </Piece>
+          <Piece name="ButtonGroup">
+            <ButtonGroup aria-label="Notice">
+              <Input aria-label="Notice" defaultValue={ADDRESS} />
+              <Button variant="outline">Benachrichtigen</Button>
+            </ButtonGroup>
+          </Piece>
           <Piece name="FileInput">
             <FileInput description={ADDRESS} fileName={ADDRESS} label={`${NAME} auswählen`} onClear={nothing} />
           </Piece>
