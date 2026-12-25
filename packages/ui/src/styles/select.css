@@ -1,0 +1,385 @@
+/* Select, MultiSelect, Combobox, Listbox and VirtualList. */
+@layer components {
+  .fui-select-trigger[data-popup-open] {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow:
+      0 0 0 1px var(--fui-focus),
+      0 0 0 4px color-mix(in oklab, var(--fui-focus) 18%, transparent);
+  }
+  .fui-select-trigger[data-popup-open]:where(:not([aria-invalid="true"])) {
+    border-color: var(--fui-focus);
+  }
+  .fui-select-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fui-space-3);
+    text-align: start;
+    cursor: pointer;
+  }
+  .fui-select-trigger > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-select-trigger svg {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+  .fui-select-list {
+    max-block-size: calc(var(--available-height, 60vh) - 2 * var(--fui-space-1));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+  .fui-select-popup .fui-menu-scroll-arrow {
+    inset-inline: 0;
+    z-index: 1;
+    background: var(--fui-overlay-surface);
+  }
+  .fui-select-trigger:not(.fui-button) {
+    box-shadow: var(--fui-shadow-well);
+  }
+  .fui-select-trigger[data-popup-open] {
+    box-shadow: var(--fui-shadow-well), var(--fui-focus-halo);
+  }
+  /* As wide as its summary (10rem to 20rem), never stretched by a grid or column; the popup is at least as wide as the
+     trigger. The summary is the placeholder, one name, or the first name and a soft count of the others. */
+  .fui-multi-select {
+    display: grid;
+    gap: var(--fui-space-1);
+    inline-size: fit-content;
+    min-inline-size: 10rem;
+    max-inline-size: min(100%, 20rem);
+  }
+  .fui-multi-select-label {
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .fui-multi-select-trigger {
+    width: 100%;
+    min-width: 0;
+  }
+  .fui-multi-select-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-1-5);
+    min-width: 0;
+  }
+  .fui-multi-select-first {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-multi-select-trigger[data-placeholder] .fui-multi-select-first {
+    color: var(--muted-foreground);
+  }
+  .fui-multi-select-more {
+    flex: none;
+    padding: 0 var(--fui-space-1-5);
+    border-radius: var(--fui-radius-xs);
+    background: var(--fui-surface-inset);
+    box-shadow: inset 0 0 0 1px var(--fui-separator);
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-mono);
+    font-size: var(--fui-text-xs);
+    line-height: 1.25rem;
+  }
+  .fui-multi-select-icon {
+    display: flex;
+    transition: rotate var(--fui-duration) var(--fui-ease);
+  }
+  .fui-multi-select-trigger[data-popup-open] .fui-multi-select-icon {
+    rotate: 180deg;
+  }
+  .fui-multi-select-list {
+    display: grid;
+    max-height: min(16rem, var(--available-height, 16rem));
+    padding: var(--fui-space-1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+  .fui-multi-select-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-multi-select-footer {
+    padding: var(--fui-space-1);
+    border-top: 1px solid var(--fui-separator);
+  }
+  .fui-multi-select-clear {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+    inline-size: 100%;
+    min-height: 2rem;
+    padding: var(--fui-space-1-5) var(--fui-space-2);
+    border: 0;
+    border-radius: var(--fui-radius-sm);
+    background: transparent;
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: var(--fui-text-sm);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--fui-duration) var(--fui-ease),
+      color var(--fui-duration) var(--fui-ease);
+  }
+  .fui-multi-select-clear:hover,
+  .fui-multi-select-clear:focus-visible {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-multi-select-clear {
+      min-height: 2.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      .fui-multi-select-box .fui-control-indicator svg path {
+        stroke-dashoffset: 24;
+      }
+      .fui-multi-select-box .fui-control-indicator {
+        scale: 0.6;
+      }
+    }
+  }
+  .fui-combobox-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-1-5);
+  }
+  .fui-combobox-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fui-space-1);
+    min-height: 1.5rem;
+    padding: 0 var(--fui-space-2);
+    border-radius: var(--fui-radius-xs);
+    background: var(--muted);
+    font-size: var(--fui-text-xs);
+    font-weight: var(--fui-weight-medium);
+  }
+  /* Combobox. The flat parts: the field (an input group the list opens under), its keys, the empty line, and the
+     box of chips of a multiple one. The list and its rows are the menu's. */
+  .fui-combobox-input,
+  .fui-combobox-chips-input {
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+  }
+  .fui-combobox-key {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    margin: 0;
+    margin-inline-end: var(--fui-space-1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--fui-radius-sm);
+    background: transparent;
+    color: var(--muted-foreground);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--fui-duration-fast) var(--fui-ease),
+      color var(--fui-duration-fast) var(--fui-ease);
+  }
+  .fui-combobox-key + .fui-combobox-key {
+    margin-inline-start: calc(var(--fui-space-1) * -1);
+  }
+  .fui-combobox-key svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  .fui-combobox-key:not(:disabled):active {
+    background: color-mix(in oklab, var(--foreground) 10%, var(--card));
+    color: var(--foreground);
+  }
+  .fui-combobox-key:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .fui-combobox-list {
+    outline: none;
+  }
+  .fui-combobox-list:empty {
+    display: none;
+  }
+  .fui-combobox-empty:not(:empty) {
+    padding: var(--fui-space-1-5) var(--fui-space-2);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
+  }
+  .fui-combobox-field > .fui-combobox-chips {
+    flex: 1;
+    min-inline-size: 0;
+    padding: var(--fui-space-1);
+    cursor: text;
+  }
+  .fui-combobox-field .fui-combobox-chip {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    outline: none;
+    cursor: default;
+    overflow-wrap: anywhere;
+  }
+  .fui-combobox-chip:has(> .fui-combobox-chip-remove) {
+    padding-inline-end: var(--fui-space-0-5);
+  }
+  .fui-combobox-chip:is([data-highlighted], :focus-visible) {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 1px;
+  }
+  .fui-combobox-chip-remove {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--fui-radius-xs);
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .fui-combobox-chip-remove svg {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+  }
+  @media (hover: hover) {
+    .fui-combobox-key:not(:disabled):hover {
+      background: var(--accent);
+      color: var(--foreground);
+    }
+    .fui-combobox-chip-remove:hover {
+      background: color-mix(in oklab, var(--foreground) 10%, transparent);
+      color: var(--foreground);
+    }
+  }
+  @media (pointer: coarse) {
+    /* On touch each key reaches 44 px around its square; the field and the chip keep their size. */
+    .fui-combobox-key::before {
+      content: "";
+      position: absolute;
+      inset: -0.5rem;
+    }
+    .fui-combobox-chip-remove::before {
+      content: "";
+      position: absolute;
+      inset: -0.8125rem;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-combobox-item[data-highlighted],
+    .fui-combobox-chip:is([data-highlighted], :focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+    .fui-combobox-field .fui-combobox-chip {
+      border: 1px solid CanvasText;
+    }
+    .fui-combobox-key:not(:disabled):is(:hover, :active),
+    .fui-combobox-chip-remove:is(:hover, :active) {
+      color: Highlight;
+    }
+  }
+  .fui-listbox,
+  .fui-virtual-list {
+    position: relative;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+  .fui-listbox {
+    border-block-start: 1px solid var(--border);
+  }
+  .fui-listbox-canvas {
+    position: relative;
+    width: 100%;
+  }
+  .fui-listbox[data-virtual] .fui-listbox-option,
+  .fui-virtual-row {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    transform: translateY(var(--fui-row-offset));
+  }
+  .fui-listbox-option {
+    cursor: default;
+    user-select: none;
+  }
+  .fui-listbox-option:hover:not([data-disabled], [data-selected]) {
+    background: var(--accent);
+  }
+  .fui-listbox-option[data-selected] {
+    background: var(--brand-soft);
+  }
+  .fui-listbox-option[data-current]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--fui-bar);
+    background: var(--brand-ink);
+    pointer-events: none;
+  }
+  .fui-listbox:focus-visible .fui-listbox-option[data-active] {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: -2px;
+  }
+  .fui-listbox:focus-visible:not(:has([data-active])) {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: -2px;
+  }
+  .fui-listbox-option[data-disabled] {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+  .fui-listbox-mono {
+    font-family: var(--fui-font-mono);
+    font-size: var(--fui-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: pre;
+  }
+  .fui-listbox[data-virtual] .fui-listbox-option:not(:has(> :is(.fui-item-media, .fui-item-content, .fui-item-actions))) {
+    display: flex;
+    align-items: center;
+    padding-inline: var(--fui-space-4);
+  }
+  .fui-listbox-empty {
+    padding: var(--fui-space-6) var(--fui-space-4);
+  }
+  @media (forced-colors: active) {
+    .fui-listbox-option[data-selected] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+    .fui-listbox-option[data-current]::before {
+      background: Highlight;
+    }
+  }
+  .fui-virtual-list:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+}

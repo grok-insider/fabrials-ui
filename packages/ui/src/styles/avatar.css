@@ -1,0 +1,177 @@
+/* Avatar, its group and its badge. */
+@layer components {
+  .fui-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    overflow: hidden;
+    border-radius: var(--fui-radius-full);
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    font-weight: var(--fui-weight-semibold);
+    user-select: none;
+    vertical-align: middle;
+  }
+  .fui-avatar[data-size="sm"] {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.625rem;
+  }
+  .fui-avatar[data-size="lg"] {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: var(--fui-text-sm);
+  }
+  .fui-avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fui-avatar-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+  @media (forced-colors: active) {
+    .fui-avatar {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+  .fui-avatar[data-size="xs"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 0.5625rem;
+  }
+  .fui-avatar[data-size="xl"] {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: var(--fui-text-lg);
+  }
+  .fui-avatar-image,
+  .fui-avatar-fallback {
+    border-radius: inherit;
+  }
+  .fui-avatar:has(> .fui-avatar-badge) {
+    overflow: visible;
+  }
+  .fui-avatar:has(> .fui-avatar-badge) > :is(.fui-avatar-image, .fui-avatar-fallback) {
+    overflow: hidden;
+  }
+  .fui-avatar-badge {
+    position: absolute;
+    inset-block-end: -1px;
+    inset-inline-end: -1px;
+    display: grid;
+    place-items: center;
+    min-width: 0.625rem;
+    height: 0.625rem;
+    padding: 0;
+    border: 2px solid var(--fui-avatar-ring, var(--background));
+    border-radius: var(--fui-radius-full);
+    background: var(--success);
+    color: var(--brand-foreground);
+    font-size: 0.5625rem;
+    font-weight: var(--fui-weight-semibold);
+    line-height: 1;
+  }
+  .fui-avatar-badge:not(:empty) {
+    min-width: 1rem;
+    height: 1rem;
+    padding-inline: 0.1875rem;
+    inset-block-end: auto;
+    inset-block-start: -0.3125rem;
+    inset-inline-end: -0.3125rem;
+  }
+  .fui-avatar-badge[data-tone="warning"] {
+    background: var(--warning);
+  }
+  .fui-avatar-badge[data-tone="danger"] {
+    background: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+  .fui-avatar-badge[data-tone="neutral"] {
+    background: var(--muted-foreground);
+  }
+  .fui-avatar-badge[data-tone="info"] {
+    background: var(--brand);
+  }
+  .fui-avatar-group {
+    display: inline-flex;
+    align-items: center;
+    isolation: isolate;
+  }
+  .fui-avatar-group > .fui-avatar {
+    box-shadow: 0 0 0 2px var(--fui-avatar-ring, var(--background));
+  }
+  .fui-avatar-group > .fui-avatar + .fui-avatar {
+    margin-inline-start: -0.5rem;
+  }
+  .fui-avatar-group[data-size="sm"] > .fui-avatar + .fui-avatar {
+    margin-inline-start: -0.375rem;
+  }
+  .fui-avatar-group[data-size="xs"] > .fui-avatar + .fui-avatar {
+    margin-inline-start: -0.25rem;
+  }
+  .fui-avatar-group-count {
+    background: var(--secondary);
+    color: var(--foreground);
+    font-family: var(--fui-font-label);
+    letter-spacing: var(--fui-tracking-label);
+  }
+  /* Initials on a tint of one of the five data hues, picked from the initials (AvatarFallback), inked and edged in it, so
+     the people of a group tell apart. A card is the surface its avatars cut their ring and their badge's edge out of. */
+  .fui-avatar-fallback[data-tint="1"] {
+    --fui-avatar-hue: var(--chart-1);
+  }
+  .fui-avatar-fallback[data-tint="2"] {
+    --fui-avatar-hue: var(--chart-2);
+  }
+  .fui-avatar-fallback[data-tint="3"] {
+    --fui-avatar-hue: var(--chart-3);
+  }
+  .fui-avatar-fallback[data-tint="4"] {
+    --fui-avatar-hue: var(--chart-4);
+  }
+  .fui-avatar-fallback[data-tint="5"] {
+    --fui-avatar-hue: var(--chart-5);
+  }
+  .fui-avatar-fallback[data-tint] {
+    --fui-avatar-ink: var(--fui-avatar-tint, var(--fui-avatar-hue));
+    background: color-mix(in oklab, var(--fui-avatar-ink) var(--fui-tint-edge), var(--card));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fui-avatar-ink) 24%, transparent);
+    color: color-mix(in oklab, var(--fui-avatar-ink) 62%, var(--foreground));
+  }
+  @media (forced-colors: active) {
+    .fui-avatar-badge {
+      border-color: Canvas;
+      background: CanvasText;
+    }
+  }
+  /* "+1,280" is wider than a face: the count grows into a pill instead of being cut by its circle. */
+  .fui-avatar.fui-avatar-group-count {
+    inline-size: auto;
+    min-inline-size: 2rem;
+    padding-inline: 0.3em;
+  }
+  .fui-avatar.fui-avatar-group-count[data-size="xs"] {
+    min-inline-size: 1.25rem;
+  }
+  .fui-avatar.fui-avatar-group-count[data-size="sm"] {
+    min-inline-size: 1.5rem;
+  }
+  .fui-avatar.fui-avatar-group-count[data-size="lg"] {
+    min-inline-size: 2.5rem;
+  }
+  .fui-avatar.fui-avatar-group-count[data-size="xl"] {
+    min-inline-size: 3.5rem;
+  }
+}

@@ -1,0 +1,533 @@
+/* The chart frame and its legend, Stat, Sparkline, ActivityStrip, ColorRamp and NumberTicker. */
+@layer components {
+  .fui-chart {
+    display: grid;
+    gap: var(--fui-space-3);
+    min-width: 0;
+  }
+  .fui-chart-frame {
+    width: 100%;
+    min-width: 0;
+  }
+  /* Recharts 3 paints the plot as an svg with role="application" and tabindex="0" (its keyboard layer: the arrows move the
+     tooltip). A mouse click focuses it too, and there the ring is noise; for the keyboard it is the only sign of where focus is.
+     The ring is inset because the panels that hold a chart clip their overflow. */
+  .fui-chart-frame :is(.recharts-surface, .recharts-wrapper):focus:not(:focus-visible) {
+    outline: none;
+  }
+  .fui-chart-frame :is(.recharts-surface, .recharts-wrapper):focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: -2px;
+  }
+  .fui-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fui-space-1) var(--fui-space-3);
+  }
+  .fui-chart-legend-item {
+    display: inline-flex;
+    align-items: center;
+  }
+  .fui-chart-legend-toggle,
+  .fui-chart-legend-only,
+  .fui-chart-legend-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+    min-height: 2rem;
+    padding: 0 var(--fui-space-1-5);
+    border: 0;
+    border-radius: var(--fui-radius-sm);
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    letter-spacing: var(--fui-tracking-label);
+    cursor: pointer;
+  }
+  .fui-chart-legend-toggle [data-hidden] {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+  .fui-chart-legend-toggle[aria-pressed="false"] .fui-chart-swatch {
+    opacity: 0.35;
+  }
+  .fui-chart-legend-only {
+    color: var(--muted-foreground);
+  }
+  .fui-chart-legend-reset {
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-chart-swatch {
+    display: block;
+    flex-shrink: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+  .fui-chart-tip {
+    display: grid;
+    gap: var(--fui-space-2);
+    min-width: 12rem;
+    padding: var(--fui-space-2) var(--fui-space-3);
+    border: 1px solid var(--fui-overlay-border);
+    border-radius: var(--fui-radius-md);
+    background: var(--fui-overlay-surface);
+    color: var(--popover-foreground);
+    box-shadow: var(--fui-chart-tip-shadow, var(--fui-shadow-md));
+    backdrop-filter: var(--fui-overlay-filter);
+    font-family: var(--fui-font-sans);
+    font-size: var(--fui-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .fui-chart-tip-title {
+    margin: 0;
+    font-weight: var(--fui-weight-semibold);
+  }
+  .fui-chart-tip-list {
+    display: grid;
+    gap: var(--fui-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fui-chart-tip-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fui-space-4);
+  }
+  .fui-chart-tip-name {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+    min-width: 0;
+  }
+  .fui-chart-tip-name > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-chart-tip-value {
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-chart-tip-total {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--fui-space-4);
+    margin: 0;
+    padding-top: var(--fui-space-2);
+    border-top: 1px solid var(--border);
+    font-weight: var(--fui-weight-semibold);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fui-chart-legend-only:hover {
+      color: var(--foreground);
+    }
+    .fui-chart-legend-toggle:hover,
+    .fui-chart-legend-only:hover,
+    .fui-chart-legend-reset:hover {
+      background: var(--accent);
+    }
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-chart-legend-toggle,
+    .fui-chart-legend-only,
+    .fui-chart-legend-reset {
+      min-height: 2.75rem;
+    }
+  }
+  @media (forced-colors: active) {
+    /* 1. Marks whose colour is the information: they keep it, with an edge that shows on any Canvas. */
+    .fui-chart-swatch {
+      forced-color-adjust: none;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    /* The plot's text is SVG paint, which is not repainted either: it keeps the theme's muted ink, unreadable on a Canvas that is
+       not the theme's (a light page under a dark high-contrast palette). Recharts writes that ink into the text's style attribute
+       (since 3.11), which only an important rule reaches. */
+    .fui-chart-frame .recharts-surface text {
+      fill: CanvasText !important;
+    }
+  }
+  /* A legend a host draws beside its own visual: the same row as the chart's, without the toggle. */
+  .fui-chart-legend-static {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+    min-block-size: 2rem;
+    padding: 0 var(--fui-space-1-5);
+    color: var(--foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    letter-spacing: var(--fui-tracking-label);
+  }
+  /* A dashed series is a dashed rule, not a square: the colour is the one the host gave. */
+  .fui-chart-swatch[data-pattern="dashed"] {
+    align-self: center;
+    block-size: 0;
+    border-block-start: 2px dashed currentColor;
+    background: none;
+  }
+  .fui-sparkline {
+    display: block;
+    overflow: visible;
+  }
+  /* The area under the line is drawn as horizontal scanlines (1 px every 3), which stay crisp however wide the line is. */
+  .fui-sparkline-hatched {
+    opacity: 0.5;
+  }
+  .fui-sparkline-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .fui-stat {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--fui-space-1);
+    min-width: 0;
+    padding: var(--fui-space-4) var(--fui-space-5);
+    border: 0;
+    border-radius: var(--fui-radius-plate);
+    background: var(--card);
+  }
+  .fui-stat-label {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    line-height: var(--fui-leading-label);
+    letter-spacing: var(--fui-tracking-label);
+  }
+  .fui-stat-value {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--fui-space-1);
+    margin: var(--fui-space-1) 0 0;
+    font-family: var(--fui-font-display);
+    font-size: var(--fui-text-figure);
+    font-weight: var(--fui-weight-semibold);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .fui-stat-unit {
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-sm);
+    font-weight: var(--fui-weight-regular);
+    letter-spacing: 0;
+  }
+  .fui-stat-skeleton {
+    width: 60%;
+    height: 2.25rem;
+  }
+  .fui-stat-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-1) var(--fui-space-2);
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
+  }
+  .fui-stat-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-stat-delta[data-tone="positive"] {
+    color: var(--fui-success-ink);
+  }
+  .fui-stat-delta[data-tone="negative"] {
+    color: var(--fui-danger-ink);
+  }
+  .fui-stat-meter {
+    margin-top: var(--fui-space-2);
+  }
+  .fui-stat-sparkline {
+    width: 100%;
+    height: 2rem;
+    margin-top: var(--fui-space-2);
+  }
+  .fui-stat-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--fui-radius-plate);
+    background: var(--card);
+  }
+  /* One plate: the figures share it and a soft line, short of the plate's edges, stands between them. Each figure draws the line
+     on its start side and above it; the plate clips the ones of the first column and the first row. */
+  /* Structural plates stay borderless and unshadowed at rest: tonal surface contrast separates them from the canvas. */
+  .fui-stat-group > .fui-stat {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .fui-stat-group > .fui-stat::before,
+  .fui-stat-group > .fui-stat::after {
+    content: "";
+    position: absolute;
+    background: var(--fui-separator);
+    pointer-events: none;
+  }
+  .fui-stat-group > .fui-stat::before {
+    inset-block: var(--fui-space-4);
+    inset-inline-start: -1px;
+    width: 1px;
+  }
+  .fui-stat-group > .fui-stat::after {
+    inset-inline: var(--fui-space-5);
+    top: -1px;
+    height: 1px;
+  }
+  .fui-stat-label,
+  .fui-stat-meta {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  /* A total of ten figures or more, in a group: the figure is set as large as its cell allows, down to 1.25rem, instead
+     of breaking in the middle of the number. Stat counts the figure's characters (--fui-figure-ch); a tabular digit of
+     the display face is a little over half an em wide. Only inside a group, whose cells have a width of their own: a
+     size container takes its width from outside, and a Stat laid out by a host may take its width from its figure. */
+  .fui-stat-group > .fui-stat:has(> .fui-stat-value[data-fit]) {
+    container: fui-stat / inline-size;
+  }
+  @container fui-stat (min-width: 0) {
+    .fui-stat-value[data-fit] {
+      font-size: clamp(1.25rem, calc(100cqi / (var(--fui-figure-ch) * 0.56)), var(--fui-text-figure));
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-stat,
+    .fui-stat-group {
+      border: 1px solid CanvasText;
+    }
+  }
+  .fui-activity-strip {
+    display: grid;
+    gap: var(--fui-space-1-5);
+    margin: 0;
+    min-width: 0;
+    --fui-cell: var(--brand);
+    --fui-cell-height: 1.5rem;
+  }
+  .fui-activity-strip[data-size="sm"] {
+    --fui-cell-height: 1rem;
+  }
+  .fui-activity-strip[data-size="lg"] {
+    --fui-cell-height: 2rem;
+  }
+  .fui-activity-cells {
+    display: flex;
+    gap: 2px;
+    min-width: 0;
+    height: var(--fui-cell-height);
+  }
+  /* Many cells in a narrow strip shrink below the gap rather than overflow. */
+  .fui-activity-cell {
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--foreground) 7%, transparent);
+  }
+  .fui-activity-cell[data-tone="success"] {
+    --fui-cell: var(--success);
+  }
+  .fui-activity-cell[data-tone="warning"] {
+    --fui-cell: var(--warning);
+  }
+  .fui-activity-cell[data-tone="danger"] {
+    --fui-cell: var(--destructive);
+  }
+  .fui-activity-cell[data-level="1"] {
+    background: color-mix(in oklab, var(--fui-cell) 28%, transparent);
+  }
+  .fui-activity-cell[data-level="2"] {
+    background: color-mix(in oklab, var(--fui-cell) 50%, transparent);
+  }
+  .fui-activity-cell[data-level="3"] {
+    background: color-mix(in oklab, var(--fui-cell) 75%, transparent);
+  }
+  .fui-activity-cell[data-level="4"] {
+    background: var(--fui-cell);
+  }
+  .fui-activity-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--fui-space-2);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+  }
+  @media (forced-colors: active) {
+    /* An activity cell is a step of Highlight over Canvas, with an edge so an empty one still shows. */
+    .fui-activity-cell {
+      forced-color-adjust: none;
+      border: 1px solid GrayText;
+      background: Canvas;
+    }
+    .fui-activity-cell[data-level]:not([data-level="0"]) {
+      border-color: CanvasText;
+    }
+    .fui-activity-cell[data-level="1"] {
+      background: color-mix(in srgb, Highlight 25%, Canvas);
+    }
+    .fui-activity-cell[data-level="2"] {
+      background: color-mix(in srgb, Highlight 45%, Canvas);
+    }
+    .fui-activity-cell[data-level="3"] {
+      background: color-mix(in srgb, Highlight 70%, Canvas);
+    }
+    .fui-activity-cell[data-level="4"] {
+      background: Highlight;
+    }
+  }
+  /* A continuous legend, painted in cells: a ramp that encodes a value is data, so it is stepped, not a gradient. */
+  .fui-color-ramp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fui-space-1);
+    min-inline-size: 0;
+  }
+  .fui-color-ramp-label {
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    letter-spacing: var(--fui-tracking-label);
+  }
+  .fui-color-ramp-scale {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--fui-space-2);
+    min-inline-size: 0;
+  }
+  .fui-color-ramp-end {
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--fui-tracking-label);
+    white-space: nowrap;
+  }
+  .fui-color-ramp-bar {
+    grid-column: 2;
+    display: flex;
+    min-inline-size: 4rem;
+    block-size: 0.5rem;
+    overflow: hidden;
+    border-radius: var(--fui-radius-xs);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fui-control-border) 45%, transparent);
+  }
+  .fui-color-ramp-bar > span {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+  .fui-color-ramp-marks {
+    position: relative;
+    grid-column: 2;
+    display: block;
+    block-size: 1.375rem;
+  }
+  .fui-color-ramp-mark {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--fui-ramp-mark);
+    inline-size: 1px;
+    block-size: 0.25rem;
+    background: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  }
+  .fui-color-ramp-mark-label {
+    position: absolute;
+    inset-block-start: 0.375rem;
+    inset-inline-start: 0;
+    translate: -50% 0;
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    letter-spacing: var(--fui-tracking-label);
+    white-space: nowrap;
+  }
+  .fui-color-ramp-mark-label:dir(rtl) {
+    translate: 50% 0;
+  }
+  /* As on a slider's ruler: a label at either end of the bar turns inward, so it never leaves the ramp. */
+  .fui-color-ramp-mark[data-edge="start"] .fui-color-ramp-mark-label {
+    translate: 0 0;
+  }
+  .fui-color-ramp-mark[data-edge="end"] .fui-color-ramp-mark-label {
+    translate: -100% 0;
+  }
+  .fui-color-ramp-mark[data-edge="end"] .fui-color-ramp-mark-label:dir(rtl) {
+    translate: 100% 0;
+  }
+  @media (forced-colors: active) {
+    /* The ramp's cells are the data, so they keep their colour and the bar takes a CanvasText edge. */
+    .fui-color-ramp-bar {
+      box-shadow: none;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .fui-color-ramp-bar > span,
+    .fui-color-ramp-mark {
+      forced-color-adjust: none;
+    }
+    .fui-color-ramp-label,
+    .fui-color-ramp-end,
+    .fui-color-ramp-mark-label {
+      color: CanvasText;
+    }
+  }
+  .fui-ticker {
+    display: inline-flex;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .fui-ticker-row {
+    display: inline-flex;
+    align-items: center;
+  }
+  .fui-ticker-char {
+    display: inline-block;
+  }
+  .fui-ticker-digit {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    height: 1.1em;
+    width: 1ch;
+  }
+  .fui-ticker-column {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The roll: the column of 0-9 slides to its digit, and a change of value retargets it from where it is. */
+    .fui-ticker-column {
+      transition: transform var(--fui-ticker-duration, var(--fui-duration-slow)) var(--fui-ease-out) var(--fui-ticker-delay, 0ms);
+    }
+  }
+  .fui-ticker-glyph {
+    display: flex;
+    height: 1.1em;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+}

@@ -27,14 +27,9 @@ import {
 import { keyShortcutsValue } from "../../packages/ui/src/icon-tooltip";
 import * as ui from "../../packages/ui/src/index";
 import { isApplePlatform } from "../../packages/ui/src/use-modifier-key";
-import { uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
-const rule = (selector: string) => {
-  const at = styles.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return styles.slice(at, styles.indexOf("}", at) + 1);
-};
 
 test("state panel keeps its default markup and gains size, variant and fill hooks", () => {
   const base = renderToStaticMarkup(<StatePanel state="empty" title="Nothing here" />);
@@ -57,16 +52,13 @@ test("state panel keeps its default markup and gains size, variant and fill hook
 });
 
 test("state panel size and variant beat the error and centred rules, and fill centres in a definite region", () => {
-  const error = styles.indexOf('.fui-state-panel[data-state="error"] {');
-  const inline = styles.indexOf('.fui-state-panel[data-variant="inline"],');
-  const centred = styles.indexOf('.fui-state-panel[data-align="center"] {');
-  const small = styles.indexOf('.fui-state-panel[data-size="sm"],');
-  assert.ok(error > 0 && inline > error, "inline comes after the error rule");
-  assert.ok(centred > 0 && small > centred, "sm comes after the centred rule");
-  assert.match(styles.slice(small, small + 200), /\[data-size="sm"\]\[data-align="center"\]/);
-  assert.match(rule('.fui-state-panel[data-size="sm"],\n  .fui-state-panel[data-size="sm"][data-align="center"] {'), /padding: var\(--fui-space-4\)/);
-  assert.match(rule('.fui-state-panel[data-variant="inline"][data-state="error"] {'), /border: 0;\s*background: transparent/);
-  assert.match(rule(".fui-state-panel[data-fill] {"), /min-block-size: 100%/);
+  const panel = (hooks: string) => declared(styles, `.fui-state-panel${hooks}`);
+  // What there is to beat: the error's tint and the centred panel's wide padding. The selector that names both hooks outranks them.
+  assert.match(panel('[data-state="error"]').background, /var\(--destructive\)/);
+  assert.equal(panel('[data-align="center"]').padding, "var(--fui-space-10) var(--fui-space-6)");
+  for (const inline of ['[data-variant="inline"]', '[data-variant="inline"][data-state="error"]']) assert.deepEqual(panel(inline), { border: "0", background: "transparent" }, inline);
+  for (const small of ['[data-size="sm"]', '[data-size="sm"][data-align="center"]']) assert.deepEqual(panel(small), { padding: "var(--fui-space-4)" }, small);
+  assert.equal(panel("[data-fill]")["min-block-size"], "100%");
 });
 
 test("confirm dialog closed renders nothing and its description is optional", () => {
@@ -171,10 +163,12 @@ test("alert inline wraps its children in a body that answers to the alert's own 
   assert.match(inline, /data-layout="inline"/);
   assert.match(inline, /<div class="fui-alert-body"><div class="fui-alert-title">Offline<\/div>/);
   assert.match(inline, /role="status"/);
-  assert.match(rule('.fui-alert[data-layout="inline"] {'), /container: fui-alert \/ inline-size/);
-  assert.match(rule('.fui-alert[data-layout="inline"] {'), /inline-size: 100%/);
-  assert.match(styles, /@container fui-alert \(min-width: 48rem\) \{\s*\.fui-alert-body \{\s*display: flex/);
-  assert.match(styles, /\.fui-alert-body > \.fui-alert-action \{[^}]*margin-inline-start: auto/);
+  const alert = declared(styles, '.fui-alert[data-layout="inline"]');
+  assert.equal(alert.container, "fui-alert / inline-size");
+  assert.equal(alert["inline-size"], "100%");
+  const wide = "@container fui-alert (min-width: 48rem)";
+  assert.equal(declared(styles, ".fui-alert-body", wide).display, "flex");
+  assert.equal(declared(styles, ".fui-alert-body > .fui-alert-action", wide)["margin-inline-start"], "auto");
 });
 
 test("badge: data colour hooks, truncation and a hollow dot", () => {
@@ -208,31 +202,35 @@ test("badge 0.11: sizes, a count shape for a number on its own, a live dot, and 
   assert.match(button, /^<button type="button" aria-pressed="true" data-slot="badge" class="fui-badge"/);
   // The words carry the tag's type in a span of their own, out of reach of a host's button reset.
   assert.match(link, /<span aria-hidden="true" class="fui-badge-dot"><\/span><span class="fui-badge-label">Travel<\/span><\/a>$/);
-  assert.match(rule(".fui-badge-label {"), /font-size: var\(--fui-badge-text\);[^}]*font-weight: var\(--fui-weight-medium\);[^}]*line-height: 1;/);
+  const words = declared(styles, ".fui-badge-label");
+  assert.equal(words["font-size"], "var(--fui-badge-text)");
+  assert.equal(words["font-weight"], "var(--fui-weight-medium)");
+  assert.equal(words["line-height"], "1");
 });
 
 test("badge 0.11 styles: a 12 px icon, sizes, the count shape, a ripple only without reduced motion and never in a skeleton", () => {
-  assert.match(rule(".fui-badge-label > svg {"), /width: 0\.75rem;[^}]*height: 0\.75rem;/);
-  assert.match(styles, /\.fui-badge > svg,\s*\.fui-badge-label > svg \{/);
-  assert.match(rule('.fui-badge[data-size="sm"] {'), /min-height: 1\.125rem;/);
-  assert.match(rule('.fui-badge[data-size="lg"] {'), /min-height: 1\.5rem;/);
-  assert.match(rule(".fui-badge[data-count] {"), /justify-content: center;[^}]*min-inline-size: 1\.25rem;/);
-  assert.match(rule(".fui-badge-dot[data-pulse]::after {"), /animation: fui-pulse 2s/);
-  // Beside the live StatusDot's ripple, inside the same no-preference block.
-  const status = styles.indexOf(".fui-status[data-pulse] .fui-status-dot::after {");
-  const badge = styles.indexOf(".fui-badge-dot[data-pulse]::after {");
-  assert.ok(badge > status && !styles.slice(status, badge).includes("@media"), "the badge ripple sits in the no-preference block");
-  assert.ok(styles.lastIndexOf("@media (prefers-reduced-motion: no-preference) {", status) > styles.lastIndexOf("@media (prefers-reduced-motion: reduce)", status));
-  assert.match(styles, /\[data-fui-loading\] > \.fui-loading-content :is\(\.fui-badge-dot, \.fui-status-dot\)::after \{\s*content: none !important;/);
+  for (const icon of [".fui-badge.fui-badge > svg", ".fui-badge .fui-badge-label > svg"]) for (const side of ["width", "height"]) assert.equal(declared(styles, icon)[side], "0.75rem", icon);
+  assert.equal(declared(styles, '.fui-badge[data-size="sm"]')["min-height"], "1.125rem");
+  assert.equal(declared(styles, '.fui-badge[data-size="lg"]')["min-height"], "1.5rem");
+  const count = declared(styles, ".fui-badge[data-count]");
+  assert.equal(count["justify-content"], "center");
+  assert.equal(count["min-inline-size"], "1.25rem");
+  // The live StatusDot's ripple, and like it only where motion is welcome.
+  for (const ripple of [".fui-status[data-pulse] .fui-status-dot::after", ".fui-badge-dot[data-pulse]::after"]) {
+    assert.equal(declared(styles, ripple, "(prefers-reduced-motion: no-preference)").animation, "fui-pulse 2s var(--fui-ease) infinite", ripple);
+    assert.deepEqual(declared(styles, ripple), {}, ripple);
+  }
+  assert.equal(declared(styles, "[data-fui-loading] > .fui-loading-content :is(.fui-badge-dot, .fui-status-dot)::after").content, "none !important");
   // A tag that takes the pointer deepens under it only on a fine pointer.
-  const hover = styles.indexOf(':is(a, button).fui-badge:not([data-variant="solid"]):hover');
-  assert.ok(hover > styles.lastIndexOf("@media (hover: hover) and (pointer: fine) {", hover));
+  const hover = ':is(a, button).fui-badge:not([data-variant="solid"]):hover';
+  assert.equal(declared(styles, hover, "(hover: hover) and (pointer: fine)").background, "color-mix(in oklab, var(--fui-badge-solid) var(--fui-tint-edge), var(--card))");
+  assert.deepEqual(declared(styles, hover), {});
 });
 
 test("the badge dot follows --fui-badge-solid on every tone, so a neutral data tag colours its dot", () => {
   assert.doesNotMatch(styles, /\.fui-badge\[data-tone="neutral"\] \.fui-badge-dot/);
-  assert.match(rule(".fui-badge-dot {"), /background: var\(--fui-badge-dot, var\(--fui-badge-solid\)\)/);
-  assert.match(rule(".fui-badge[data-truncate] {"), /max-inline-size: var\(--fui-badge-max, 100%\)/);
+  assert.equal(declared(styles, ".fui-badge-dot").background, "var(--fui-badge-dot, var(--fui-badge-solid))");
+  assert.equal(declared(styles, ".fui-badge[data-truncate]")["max-inline-size"], "var(--fui-badge-max, 100%)");
 });
 
 test("text helpers: sizes as people read them, initials by grapheme, and a size that never throws while rendering", () => {
@@ -259,20 +257,21 @@ test("text helpers: sizes as people read them, initials by grapheme, and a size 
   assert.equal(avatarInitials("istanbul", "?", "tr"), "İ");
 });
 
+/** How far a target reaches past each of two edges: half of what the element lacks to the control height. */
+const reach = "min(0px, calc((100% - var(--fui-control-height-lg)) / 2))";
+
 test("data-hit grows the target to the control height with a pseudo-element, never the layout", () => {
-  assert.match(rule('[data-hit="44"] {'), /position: relative;\s*z-index: 1/);
-  assert.match(rule('[data-hit="44"]::before {'), /inset-block: min\(0px, calc\(\(100% - var\(--fui-control-height-lg\)\) \/ 2\)\)/);
+  assert.deepEqual(declared(styles, '[data-hit="44"]'), { position: "relative", "z-index": "1" });
+  assert.equal(declared(styles, '[data-hit="44"]::before')["inset-block"], reach);
 });
 
 test("data-hit has two more shapes: block-wise only (y) and block-wise plus past the end edge only (end), same stacking as 44", () => {
-  assert.match(rule('[data-hit="y"],\n  [data-hit="end"] {'), /position: relative;\s*z-index: 1/);
-  const shared = rule('[data-hit="y"]::before,\n  [data-hit="end"]::before {');
-  assert.match(shared, /position: absolute/);
-  assert.match(shared, /inset-block: min\(0px, calc\(\(100% - var\(--fui-control-height-lg\)\) \/ 2\)\)/);
-  assert.match(shared, /inset-inline: 0;/);
-  assert.match(styles, /\n  \[data-hit="end"\]::before \{\n    inset-inline: 0 min\(0px, calc\(100% - var\(--fui-control-height-lg\)\)\);/);
+  for (const [hit, inline] of [["y", "0"], ["end", "0 min(0px, calc(100% - var(--fui-control-height-lg)))"]]) {
+    assert.deepEqual(declared(styles, `[data-hit="${hit}"]`), { position: "relative", "z-index": "1" }, hit);
+    assert.deepEqual(declared(styles, `[data-hit="${hit}"]::before`), { content: '""', position: "absolute", "inset-block": reach, "inset-inline": inline }, hit);
+  }
   // "44" is untouched: the same four-sided reach it always had.
-  assert.match(rule('[data-hit="44"]::before {'), /inset-inline: min\(0px, calc\(\(100% - var\(--fui-control-height-lg\)\) \/ 2\)\)/);
+  assert.equal(declared(styles, '[data-hit="44"]::before')["inset-inline"], reach);
 });
 
 test("a shortcut can be a sequence: no aria-keyshortcuts (it cannot express steps), together keys still do", () => {
@@ -302,16 +301,16 @@ test("the modifier key is the Apple one for every string an Apple browser report
 test("a toast's cancel button outranks Sonner's own dark rule, which would paint it a 30 % white fill and sink its contrast", () => {
   // Sonner injects its sheet after ours; its dark rule is `[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast][data-styled=true] [data-cancel]`
   // (five attributes). Ours had five too and lost by coming first: it needs the sixth, `[data-sonner-theme]`, which the Toaster always sets.
-  const selector = '.fui-toaster[data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-cancel] {';
-  assert.match(rule(selector), /background: transparent/);
-  assert.match(rule(selector), /color: var\(--foreground\)/);
-  // Selector lines only: the comment above the rule names the attribute too.
-  const bare = styles.split("\n").filter((line) => /^\.fui-toaster.*\[data-cancel\]/.test(line) && !/\[data-sonner-theme\]/.test(line));
+  const cancel = declared(styles, '.fui-toaster[data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-cancel]');
+  assert.equal(cancel.background, "transparent");
+  assert.equal(cancel.color, "var(--foreground)");
+  const bare = styleRules(styles).flatMap(({ selectors }) => selectors).filter((selector) => selector.includes("[data-cancel]") && !selector.includes("[data-sonner-theme]"));
   assert.deepEqual(bare, [], "every rule on the cancel button carries the theme attribute");
 });
 
 test("the transparent block borders of a touch navigation row are Canvas in forced colors, not a line above and below every row", () => {
-  const forced = styles.slice(styles.indexOf('.fui-sidebar-menu-button[data-active]::before {\n      background: Highlight;'));
-  const block = forced.slice(0, forced.indexOf("\n  }\n  .fui-sidebar-menu-button:disabled"));
-  assert.match(block, /\.fui-sidebar-menu-button\[data-size="touch"\] \{\s*border-block-color: Canvas;/);
+  const forced = (part: string) => declared(styles, `.fui-sidebar-menu-button${part}`, "(forced-colors: active)");
+  assert.equal(forced('[data-size="touch"]')["border-block-color"], "Canvas");
+  // The mark that shows is the current row's own.
+  assert.equal(forced("[data-active]::before").background, "Highlight");
 });

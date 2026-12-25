@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToString } from "react-dom/server";
 import { Loading, placeholderList, placeholderText, useLoading } from "../../packages/ui/src/index";
-import { uiStyles } from "./read-styles";
+import { declared, uiStyles } from "./read-styles";
 
 function Probe() {
   return <p>{useLoading() ? "skeleton" : "content"}</p>;
@@ -49,11 +49,7 @@ test("placeholder copy is deterministic and wraps like words", () => {
 });
 
 test("a platform checkbox set in a line of words keeps Firefox's baseline while loading, by a rule anyone can override", () => {
-  const styles = uiStyles();
-  const at = styles.indexOf("@supports (-moz-appearance: none) {\n    :where([data-fui-loading] > .fui-loading-content :is(.fui-native-checkbox, .fui-native-radio)");
-  assert.notEqual(at, -1);
-  const rule = styles.slice(at, styles.indexOf("\n  }\n", at));
-  assert.match(rule, /vertical-align: -1px;/);
-  assert.doesNotMatch(rule, /!important/);
-  assert.match(rule, /:not\(\[data-skeleton="keep"\], \[data-skeleton="keep"\] \*\)/);
+  // All of it in `:where()` and without `!important`, so any other alignment wins; a choice with data-skeleton="keep" is left out.
+  const choices = ':where([data-fui-loading] > .fui-loading-content :is(.fui-native-checkbox, .fui-native-radio):not([data-skeleton="keep"], [data-skeleton="keep"] *))';
+  assert.deepEqual(declared(uiStyles(), choices, "@supports (-moz-appearance: none)"), { "vertical-align": "-1px" });
 });

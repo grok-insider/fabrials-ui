@@ -1,0 +1,292 @@
+/* Table, DescriptionList and Timeline. */
+@layer components {
+  .fui-table-scroll {
+    /* Positioned so visually hidden text in a cell (a caption, an "Actions" header) stays inside the scroll region instead of
+       widening the page on a phone (Palanaeum, 0.9). */
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 0;
+    border-radius: var(--fui-radius-plate);
+    background: var(--card);
+  }
+  .fui-table-scroll[data-sticky-header] {
+    overflow: auto;
+  }
+  .fui-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: start;
+    font-size: var(--fui-text-sm);
+    background: var(--card);
+  }
+  .fui-table caption {
+    padding: var(--fui-space-3) var(--fui-space-4);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    text-align: start;
+    caption-side: top;
+  }
+  .fui-table th,
+  .fui-table td {
+    padding: var(--fui-row-padding) var(--fui-space-4);
+    border-bottom: 1px solid var(--fui-separator);
+    text-align: start;
+    vertical-align: middle;
+  }
+  /* The head is a band inside the plate, not a row under a line. */
+  .fui-table th {
+    padding-block: var(--fui-space-2);
+    border-bottom-color: var(--border);
+    background: var(--fui-surface-inset);
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    font-weight: var(--fui-weight-regular);
+    line-height: var(--fui-leading-label);
+    letter-spacing: var(--fui-tracking-label);
+    white-space: nowrap;
+  }
+  /* A header cell in the body (a row's name) reads as a cell. */
+  .fui-table tbody th {
+    border-bottom-color: var(--fui-separator);
+    background: transparent;
+  }
+  .fui-table-scroll[data-sticky-header] thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .fui-table :is(th, td)[data-numeric] {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .fui-table td[data-numeric] {
+    font-family: var(--fui-font-label);
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .fui-table tfoot td {
+    border-top: 1px solid var(--border);
+    border-bottom: 0;
+    background: var(--fui-surface-inset);
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-table tr[data-selected] :is(td, th) {
+    background: color-mix(in oklab, var(--brand) var(--fui-tint-strength), var(--card));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fui-table tbody tr:not([data-selected]):hover :is(td, th) {
+      background: var(--fui-surface-hover);
+    }
+  }
+  /* Tables: whisper-quiet single-axis rule under inset header band. */
+  .fui-table thead th {
+    border-block-end: 1px solid var(--fui-separator);
+  }
+  @media (forced-colors: active) {
+    .fui-table-scroll {
+      border: 1px solid CanvasText;
+    }
+  }
+  .fui-timeline {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fui-timeline-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: var(--fui-space-3);
+    padding: var(--fui-space-2-5) var(--fui-space-2);
+    border-radius: var(--fui-radius-md);
+    --fui-timeline-color: var(--muted-foreground);
+  }
+  .fui-timeline-item[data-tone="info"] {
+    --fui-timeline-color: var(--fui-info-ink);
+  }
+  .fui-timeline-item[data-tone="success"] {
+    --fui-timeline-color: var(--fui-success-ink);
+  }
+  .fui-timeline-item[data-tone="warning"] {
+    --fui-timeline-color: var(--fui-warning-ink);
+  }
+  .fui-timeline-item[data-tone="danger"] {
+    --fui-timeline-color: var(--fui-danger-ink);
+  }
+  .fui-timeline-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--fui-space-2-5) + 1.75rem + 2px);
+    bottom: calc(-1 * var(--fui-space-2-5) + 2px);
+    inset-inline-start: calc(var(--fui-space-2) + 0.875rem - 0.5px);
+    width: 1px;
+    background: var(--border);
+  }
+  .fui-timeline-marker {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    overflow: hidden;
+    border-radius: var(--fui-radius-xs);
+    background: color-mix(in oklab, var(--fui-timeline-color) 14%, var(--card));
+    color: var(--fui-timeline-color);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fui-timeline-color) 30%, transparent);
+  }
+  .fui-timeline-marker > svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .fui-timeline-marker > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fui-timeline-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--fui-radius-full);
+    background: currentColor;
+  }
+  .fui-timeline-body {
+    display: grid;
+    gap: var(--fui-space-1);
+    min-width: 0;
+    padding-top: 0.25rem;
+  }
+  .fui-timeline-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--fui-space-1) var(--fui-space-2);
+    min-width: 0;
+    font-size: var(--fui-text-sm);
+  }
+  .fui-timeline-title {
+    min-width: 0;
+    font-weight: var(--fui-weight-medium);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .fui-timeline-time {
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    white-space: nowrap;
+  }
+  .fui-timeline-actions {
+    display: inline-flex;
+    gap: var(--fui-space-1);
+    margin-inline-start: auto;
+  }
+  .fui-timeline-content {
+    min-width: 0;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-sm);
+    overflow-wrap: anywhere;
+  }
+  .fui-timeline-item[data-fresh] {
+    background: color-mix(in oklab, var(--brand) 7%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-timeline-item[data-fresh] {
+      animation: fui-timeline-fresh 2.4s var(--fui-ease) both;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-timeline-dot {
+      forced-color-adjust: none;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+      /* The dot paints with currentColor, and the marker around it has its color forced; the dot's own is its tone. */
+      color: var(--fui-timeline-color);
+    }
+    .fui-timeline-marker {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+  .fui-description-list {
+    display: grid;
+    grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+    margin: 0;
+  }
+  .fui-description-list[data-layout="stacked"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fui-description-list[data-layout="stacked"] .fui-description-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fui-space-0-5);
+  }
+  /* layout="auto" follows the list's own width. The list is the container and the items are what it lays out, so the term
+     column is a fixed 8 to 11rem (no subgrid: the container cannot size its own tracks). */
+  .fui-description-list[data-layout="auto"] {
+    display: block;
+    container: fui-description-list / inline-size;
+  }
+  /* The column gap is stated here, where it applies whatever the query says: with one column it has nothing to separate, and from
+     30rem it is the space between the term and its details. A host reported (Firefox) that a column-gap declared only inside the
+     query stayed at the 2 px row gap; the query now changes the tracks and nothing else. */
+  .fui-description-list[data-layout="auto"] .fui-description-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fui-space-0-5) var(--fui-space-4);
+  }
+  @container fui-description-list (min-width: 30rem) {
+    .fui-description-list[data-layout="auto"] .fui-description-item {
+      grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr);
+    }
+  }
+  /* A long term takes two fifths of the list at most and wraps there; the details keep the rest. Before, the term's
+     column grew with the term, and a term from data left its details a column one letter wide. */
+  .fui-description-list:not([data-layout]),
+  .fui-description-list[data-layout="grid"] {
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  }
+  :is(.fui-description-list:not([data-layout]), .fui-description-list[data-layout="grid"]) .fui-description-term {
+    /* The 8rem a term always had, less the half of the gap between the columns that an item's own gap takes from its cell. */
+    min-inline-size: calc(8rem - var(--fui-space-3));
+    overflow-wrap: anywhere;
+  }
+  .fui-description-item {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: var(--fui-space-6);
+    padding: var(--fui-space-2-5) 0;
+    border-top: 1px solid var(--fui-separator);
+  }
+  .fui-description-item:first-child {
+    border-top: 0;
+  }
+  .fui-description-term {
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    line-height: var(--fui-leading-sm);
+    letter-spacing: var(--fui-tracking-label);
+  }
+  .fui-description-details {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  @keyframes fui-timeline-fresh {
+    0% {
+      background: color-mix(in oklab, var(--brand) 18%, transparent);
+      transform: translateY(-4px);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      background: transparent;
+    }
+  }
+}

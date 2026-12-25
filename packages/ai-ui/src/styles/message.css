@@ -1,0 +1,248 @@
+/* ChatMessage, its actions, EditableMessage and the caret of an answer that is arriving. */
+@layer components {
+  .fui-chat-message {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--fui-space-1-5);
+  }
+  .fui-chat-message[data-role="user"] {
+    align-items: flex-end;
+  }
+  .fui-chat-message[data-role="assistant"],
+  .fui-chat-message[data-role="system"] {
+    align-items: stretch;
+  }
+  .fui-chat-message-body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--fui-space-3);
+    color: var(--foreground);
+    font-size: var(--fui-text-sm);
+  }
+  .fui-chat-message[data-role="user"] > .fui-chat-message-body {
+    width: fit-content;
+    max-width: min(85%, 36rem);
+    gap: var(--fui-space-2);
+    padding: var(--fui-space-2-5) var(--fui-space-4);
+    border-radius: var(--fui-radius-lg);
+    background: var(--muted);
+    line-height: 1.625;
+    overflow-wrap: anywhere;
+  }
+  .fui-chat-message[data-role="assistant"] > .fui-chat-message-body {
+    width: 100%;
+  }
+  .fui-chat-message[data-role="system"] > .fui-chat-message-body {
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+  }
+  .fui-chat-message[data-role="user"] > .fui-message-actions {
+    flex-direction: row-reverse;
+  }
+  .fui-chat-message:not([data-role="user"]) > .fui-message-actions {
+    margin-inline-start: calc(-1 * var(--fui-space-2));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fui-chat-message:not([data-pin-actions]) > .fui-message-actions {
+      opacity: 0;
+    }
+    .fui-chat-message:is(:hover, :focus-within) > .fui-message-actions {
+      opacity: 1;
+    }
+  }
+  /* A block caret of the working light at the end of the text while it streams: solid while words arrive, blinking only
+     when the stream waits, still under reduced motion. The script places it; it never moves the text. */
+  .fui-chat-message[data-streaming] .fui-chat-message-body {
+    position: relative;
+  }
+  @media (forced-colors: active) {
+    .fui-chat-message[data-role="user"] > .fui-chat-message-body {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+  @media print {
+    .fui-chat-message {
+      break-inside: avoid;
+    }
+    .fui-chat-message[data-role="user"] > .fui-chat-message-body {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+  }
+  .fui-message-actions {
+    /* The containing block of what the row hides for a screen reader (a copy's status): without it that 1 px box is placed
+       against the page, outside any scroller the message is in, and lengthens the page by the scroller's hidden height. */
+    position: relative;
+    display: flex;
+    min-height: 2rem;
+    align-items: center;
+    gap: 0.125rem;
+    color: var(--muted-foreground);
+    transition: opacity var(--fui-duration) var(--fui-ease);
+  }
+  .fui-message-action.fui-button {
+    color: var(--muted-foreground);
+  }
+  @media (hover: hover) {
+    .fui-message-action.fui-button:hover {
+      color: var(--foreground);
+    }
+  }
+  .fui-message-action[data-copied] {
+    color: var(--success);
+  }
+  .fui-message-time {
+    width: fit-content;
+    padding: 0 var(--fui-space-2);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fui-message-actions {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-message-action[data-reading] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+  .fui-stream-caret {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0.5em;
+    height: 1em;
+    border-radius: 1px;
+    background: var(--fui-light-1);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-stream-caret[data-stalled] {
+      animation: fui-caret-blink 1.06s steps(1, end) infinite;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-stream-caret {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+  @media print {
+    /* On paper a conversation is its words: no actions, no bubble, and a message stays on one page when it fits. */
+    .fui-message-actions,
+    .fui-stream-caret {
+      display: none;
+    }
+  }
+  /* A sent message edited in place: the same bubble, sized like the one it replaces so the thread does not reflow. */
+  .fui-editable-message {
+    display: flex;
+    inline-size: min(100%, 36rem);
+    margin-inline-start: auto;
+    flex-direction: column;
+    gap: var(--fui-space-2);
+    padding: var(--fui-space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--fui-radius-lg);
+    background: var(--muted);
+    transition:
+      border-color var(--fui-duration) var(--fui-ease),
+      box-shadow var(--fui-duration) var(--fui-ease);
+  }
+  /* The plate is the field: focus is the Stormlight edge and its halo, as the composer draws it. */
+  .fui-editable-message:has(.fui-textarea:focus-visible) {
+    border-color: var(--fui-focus);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--fui-focus) 20%, transparent);
+  }
+  .fui-editable-message .fui-textarea {
+    margin: 0;
+    padding: var(--fui-space-1-5) var(--fui-space-2);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--foreground);
+    font-size: var(--fui-text-sm);
+  }
+  .fui-editable-message .fui-textarea:focus,
+  .fui-editable-message .fui-textarea:focus-visible {
+    outline: none;
+  }
+  .fui-editable-message .fui-textarea:read-only {
+    color: var(--muted-foreground);
+  }
+  .fui-editable-message-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--fui-space-2);
+  }
+  .fui-editable-message-hint {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding-inline-start: var(--fui-space-2);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-sm);
+    text-wrap: pretty;
+  }
+  .fui-editable-message-error {
+    margin: 0;
+    padding: var(--fui-space-1-5) var(--fui-space-2);
+    border-radius: var(--fui-radius-sm);
+    background: color-mix(in oklab, var(--destructive) var(--fui-tint-strength), var(--card));
+    color: var(--fui-danger-ink);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-sm);
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-editable-message .fui-textarea {
+      font-size: 1rem;
+    }
+    .fui-editable-message-bar .fui-button {
+      min-block-size: 2.75rem;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-editable-message {
+      border-color: CanvasText;
+      background: Canvas;
+    }
+    .fui-editable-message:has(.fui-textarea:focus-visible) {
+      border-color: Highlight;
+      box-shadow: none;
+    }
+    .fui-editable-message-error {
+      border: 1px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
+  @media print {
+    .fui-editable-message {
+      display: none;
+    }
+  }
+  @keyframes fui-ai-blink {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+  @keyframes fui-caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  }
+}

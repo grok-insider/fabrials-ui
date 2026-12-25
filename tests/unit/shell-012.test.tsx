@@ -24,29 +24,9 @@ import {
   toneLuma,
   type Rgb,
 } from "../../packages/ui/src/dither";
-import { uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
-const BLOCK_MARK = "/* 0.12: the shell pieces";
-const block = styles.slice(styles.lastIndexOf("@layer components {", styles.indexOf(BLOCK_MARK)));
-const rule = (selector: string) => {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const at = block.search(new RegExp(`(?:^|\\n)  ${escaped} \\{`));
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  const open = block.indexOf("{", at);
-  return block.slice(at, block.indexOf("}", open) + 1);
-};
-/** The body of the first `@media (…)` block that follows `after` in the 0.12 block. */
-const media = (query: string, after = "") => {
-  const start = block.indexOf(`@media ${query} {`, after ? block.indexOf(after) : 0);
-  assert.ok(start >= 0, `missing @media ${query}`);
-  let depth = 0;
-  for (let at = block.indexOf("{", start); at < block.length; at += 1) {
-    if (block[at] === "{") depth += 1;
-    if (block[at] === "}" && --depth === 0) return block.slice(start, at + 1);
-  }
-  throw new Error("unbalanced block");
-};
 const attribute = (html: string, name: string) => html.match(new RegExp(`${name}="([^"]*)"`))?.[1];
 
 // ------------------------------------------------------------------------------------------------------------- the caret
@@ -398,55 +378,63 @@ test("a dither canvas is an empty, hidden canvas until it paints", () => {
 
 // ------------------------------------------------------------------------------------------------------- the styles
 
-test("the stylesheet carries the shell block, once", () => {
-  assert.ok(styles.indexOf(BLOCK_MARK) >= 0, "the block carries its marker");
-  assert.equal(styles.indexOf(BLOCK_MARK, styles.indexOf(BLOCK_MARK) + 1), -1, "there is one such block");
-  assert.ok(styles.trimEnd().endsWith("}"), "the block is closed");
+test("the stylesheet carries the shell pieces, each once", () => {
+  for (const piece of [".fui-dither-canvas[data-failed]", ".fui-sidebar-account-trigger", ".fui-sidebar-inset-header", ".fui-editable-text", ".fui-keyboard"])
+    assert.equal(styleRules(styles).filter((rule) => rule.at.length === 0 && rule.selectors.includes(piece)).length, 1, piece);
+  assert.ok(styles.trimEnd().endsWith("}"), "the sheet is closed");
 });
 
 test("the account row is 44 px, 48 px on a phone, and the folded sidebar keeps only the picture", () => {
-  assert.match(rule(".fui-sidebar-account-trigger"), /min-block-size: var\(--fui-control-height-lg\);/);
-  assert.match(media("(max-width: 767px)"), /\.fui-sidebar-account-trigger \{\n      min-block-size: 3rem;/);
-  assert.match(rule('.fui-sidebar[data-collapsible="icon"] :is(.fui-sidebar-account-text, .fui-sidebar-account-chevron)'), /display: none;/);
-  assert.match(rule('.fui-sidebar[data-collapsible="icon"] .fui-sidebar-account-trigger'), /inline-size: 2.5rem;/);
-  assert.match(rule(".fui-sidebar-account-trigger:focus-visible"), /outline-offset: -2px;/);
-  assert.match(rule(".fui-sidebar-account-trigger[data-active]"), /background: var\(--fui-sidebar-active\);/);
-  assert.match(rule(".fui-sidebar-account-trigger[data-popup-open]"), /background: color-mix\(in oklab, var\(--sidebar-foreground\) 8%, transparent\);/);
-  assert.match(rule(".fui-sidebar-account-email"), /text-overflow: ellipsis;/);
+  const row = ".fui-sidebar-account-trigger";
+  const folded = '.fui-sidebar[data-collapsible="icon"]';
+  assert.equal(declared(styles, row)["min-block-size"], "var(--fui-control-height-lg)");
+  assert.equal(declared(styles, row, "(max-width: 767px)")["min-block-size"], "3rem");
+  assert.equal(declared(styles, `${folded} :is(.fui-sidebar-account-text, .fui-sidebar-account-chevron)`).display, "none");
+  assert.equal(declared(styles, `${folded} ${row}`)["inline-size"], "2.5rem");
+  assert.equal(declared(styles, `${row}:focus-visible`)["outline-offset"], "-2px");
+  assert.equal(declared(styles, `${row}[data-active]`).background, "var(--fui-sidebar-active)");
+  assert.equal(declared(styles, `${row}[data-popup-open]`).background, "color-mix(in oklab, var(--sidebar-foreground) 8%, transparent)");
+  assert.equal(declared(styles, ".fui-sidebar-account-email")["text-overflow"], "ellipsis");
   // A plate is a fill and a shadow: in system colours it is an edge.
-  assert.match(media("(forced-colors: active)", ".fui-sidebar-account-trigger[data-active]"), /\.fui-sidebar-account-trigger\[data-active\] \{[^}]*outline: 2px solid Highlight;/);
+  assert.equal(declared(styles, `${row}[data-active]`, "(forced-colors: active)").outline, "2px solid Highlight");
 });
 
 test("the inset's header is 56 px with the safe area above it, and hides below the phone width unless asked", () => {
-  assert.match(rule(".fui-sidebar-inset-header"), /min-block-size: calc\(3\.5rem \+ env\(safe-area-inset-top, 0px\)\);/);
-  assert.match(rule(".fui-sidebar-inset-header"), /padding-block-start: env\(safe-area-inset-top, 0px\);/);
-  assert.match(rule(".fui-sidebar-inset-header"), /border-block-end: 1px solid var\(--border\);/);
-  assert.match(rule(".fui-sidebar-inset-title"), /text-overflow: ellipsis;/);
-  assert.match(rule(".fui-sidebar-inset-title"), /margin: 0;/);
-  assert.match(media("(min-width: 768px)"), /\.fui-sidebar-inset-header\[data-visibility="mobile"\] \{\n      display: none;/);
+  const header = declared(styles, ".fui-sidebar-inset-header");
+  assert.equal(header["min-block-size"], "calc(3.5rem + env(safe-area-inset-top, 0px))");
+  assert.equal(header["padding-block-start"], "env(safe-area-inset-top, 0px)");
+  assert.equal(header["border-block-end"], "1px solid var(--border)");
   // The bar does not blur.
-  assert.doesNotMatch(rule(".fui-sidebar-inset-header"), /backdrop-filter/);
-  assert.match(rule(".fui-sidebar-inset-framed"), /block-size: 100dvh;/);
-  assert.match(rule(".fui-sidebar-inset-framed"), /overflow: hidden;/);
-  assert.match(rule(".fui-sidebar-inset-content"), /overflow-y: auto;/);
-  assert.match(rule(".fui-sidebar-inset-content"), /overscroll-behavior: contain;/);
+  assert.doesNotMatch(JSON.stringify(header), /backdrop-filter/);
+  const title = declared(styles, ".fui-sidebar-inset-title");
+  assert.equal(title["text-overflow"], "ellipsis");
+  assert.equal(title.margin, "0");
+  assert.equal(declared(styles, '.fui-sidebar-inset-header[data-visibility="mobile"]', "(min-width: 768px)").display, "none");
+  const framed = declared(styles, ".fui-sidebar-inset-framed");
+  assert.equal(framed["block-size"], "100dvh");
+  assert.equal(framed.overflow, "hidden");
+  const content = declared(styles, ".fui-sidebar-inset-content");
+  assert.equal(content["overflow-y"], "auto");
+  assert.equal(content["overscroll-behavior"], "contain");
 });
 
 test("the keyboard's keys never shrink past their floor, and give way to the gaps first", () => {
-  assert.match(rule(".fui-keyboard-key"), /min-inline-size: 2rem;/);
-  assert.match(rule(".fui-keyboard-key"), /min-block-size: 2rem;/);
-  assert.match(rule(".fui-keyboard-row"), /gap: min\(1cqi, var\(--fui-space-1\)\);/);
-  assert.match(rule(".fui-keyboard"), /container-type: inline-size;/);
-  assert.match(media("(pointer: coarse)"), /min-block-size: 2.75rem;/);
-  assert.match(rule(".fui-keyboard-key:focus-visible"), /outline: 2px solid var\(--fui-focus\);/);
-  assert.match(media("(forced-colors: active)", ".fui-keyboard-key:focus-visible"), /outline-color: Highlight;/);
+  const key = declared(styles, ".fui-keyboard-key");
+  assert.equal(key["min-inline-size"], "2rem");
+  assert.equal(key["min-block-size"], "2rem");
+  assert.equal(declared(styles, ".fui-keyboard-row").gap, "min(1cqi, var(--fui-space-1))");
+  assert.equal(declared(styles, ".fui-keyboard")["container-type"], "inline-size");
+  assert.equal(declared(styles, ".fui-keyboard-key", "(pointer: coarse)")["min-block-size"], "2.75rem");
+  assert.equal(declared(styles, ".fui-keyboard-key:focus-visible").outline, "2px solid var(--fui-focus)");
+  assert.equal(declared(styles, ".fui-keyboard-key:focus-visible", "(forced-colors: active)")["outline-color"], "Highlight");
 });
 
 test("the title renamed in place draws its field on the surface, with the ring inside", () => {
-  assert.match(rule(".fui-editable-text"), /display: inline-flex;/);
-  assert.match(rule(".fui-editable-text-value"), /min-inline-size: 0;/);
-  assert.match(rule(".fui-editable-text-field"), /border-radius: var\(--fui-radius-md\);/);
-  assert.match(rule(".fui-editable-text-field"), /font-size: var\(--fui-text-sm\);/);
-  assert.match(rule(".fui-editable-text[data-pending] .fui-editable-text-value"), /color: var\(--muted-foreground\);/);
-  assert.match(media("(forced-colors: active)", ".fui-editable-text-field:focus-visible"), /outline-color: Highlight;/);
+  assert.equal(declared(styles, ".fui-editable-text").display, "inline-flex");
+  assert.equal(declared(styles, ".fui-editable-text-value")["min-inline-size"], "0");
+  const field = declared(styles, ".fui-editable-text-field");
+  assert.equal(field["border-radius"], "var(--fui-radius-md)");
+  assert.equal(field["font-size"], "var(--fui-text-sm)");
+  assert.equal(declared(styles, ".fui-editable-text[data-pending] .fui-editable-text-value").color, "var(--muted-foreground)");
+  assert.equal(declared(styles, ".fui-editable-text-field:focus-visible", "(forced-colors: active)")["outline-color"], "Highlight");
 });

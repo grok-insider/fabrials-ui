@@ -2,14 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Avatar, AvatarFallback, AvatarGroup, avatarTint } from "../../packages/ui/src/index";
-import { uiStyles } from "./read-styles";
+import { declared, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
-const rule = (selector: string) => {
-  const at = styles.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return styles.slice(at, styles.indexOf("}", at) + 1);
-};
 
 test("initials pick one of five hues from themselves: the same text, the same hue, on the server and in the browser", () => {
   assert.deepEqual(["AL", "KN", "PS", "RK", "LF"].map(avatarTint), [3, 2, 1, 4, 5]);
@@ -53,11 +48,11 @@ test("a group sizes the avatars in it unless they have their own size, and a cou
 });
 
 test("a tinted fallback is painted from its hue; the ring and a badge's edge are the surface's colour, a card's inside a card", () => {
-  const paint = rule(".fui-avatar-fallback[data-tint] {");
-  assert.match(paint, /--fui-avatar-ink: var\(--fui-avatar-tint, var\(--fui-avatar-hue\)\);/);
-  assert.match(paint, /background: color-mix\(in oklab, var\(--fui-avatar-ink\) var\(--fui-tint-edge\), var\(--card\)\);/);
-  for (const n of [1, 2, 3, 4, 5]) assert.match(rule(`.fui-avatar-fallback[data-tint="${n}"] {`), new RegExp(`--fui-avatar-hue: var\\(--chart-${n}\\);`));
-  assert.match(rule(".fui-avatar-group > .fui-avatar {"), /box-shadow: 0 0 0 2px var\(--fui-avatar-ring, var\(--background\)\);/);
-  assert.match(rule(".fui-avatar-badge {"), /border: 2px solid var\(--fui-avatar-ring, var\(--background\)\);/);
-  assert.match(styles, /\.fui-card \{\s*--fui-avatar-ring: var\(--card\);/);
+  const paint = declared(styles, ".fui-avatar-fallback[data-tint]");
+  assert.equal(paint["--fui-avatar-ink"], "var(--fui-avatar-tint, var(--fui-avatar-hue))");
+  assert.equal(paint.background, "color-mix(in oklab, var(--fui-avatar-ink) var(--fui-tint-edge), var(--card))");
+  for (const n of [1, 2, 3, 4, 5]) assert.equal(declared(styles, `.fui-avatar-fallback[data-tint="${n}"]`)["--fui-avatar-hue"], `var(--chart-${n})`);
+  assert.equal(declared(styles, ".fui-avatar-group > .fui-avatar")["box-shadow"], "0 0 0 2px var(--fui-avatar-ring, var(--background))");
+  assert.equal(declared(styles, ".fui-avatar-badge").border, "2px solid var(--fui-avatar-ring, var(--background))");
+  assert.equal(declared(styles, ".fui-card")["--fui-avatar-ring"], "var(--card)");
 });

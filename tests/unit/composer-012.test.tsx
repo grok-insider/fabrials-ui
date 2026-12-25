@@ -20,31 +20,12 @@ import {
   type AttachmentState,
 } from "../../packages/ai-ui/src/index";
 import { DropOverlay, DropdownMenuItem, carriesFiles, draggedFilesRefused } from "../../packages/ui/src/index";
-import { uiStyles as uiSheet, aiStyles as aiSheet } from "./read-styles";
+import { aiStyles, declared, styleRules, uiStyles } from "./read-styles";
 
-const uiStyles = uiSheet();
-const aiStyles = aiSheet();
-
-// One of the blocks 0.12 appends: its marker, then the declarations of a selector inside it, up to the closing brace.
-function block(css: string, marker: string) {
-  const at = css.indexOf(marker);
-  assert.ok(at >= 0, `missing block ${marker}`);
-  const open = css.lastIndexOf("@layer components {", at);
-  const start = css.indexOf("{", open);
-  let depth = 0;
-  for (let cursor = start; cursor < css.length; cursor += 1) {
-    if (css[cursor] === "{") depth += 1;
-    if (css[cursor] === "}" && --depth === 0) return css.slice(start + 1, cursor);
-  }
-  throw new Error(`unbalanced block ${marker}`);
-}
-const ai = block(aiStyles, "/* 0.12: the composer pill that picks");
-const ui = block(uiStyles, "/* 0.12: the panel that says files can be dropped here");
-const rule = (text: string, selector: string) => {
-  const at = text.indexOf(`${selector} {`);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return text.slice(at, text.indexOf("}", at) + 1);
-};
+const ui = uiStyles();
+const ai = aiStyles();
+/** The trigger of a select, wearing the pill. */
+const PICKER = ".fui-composer-select.fui-select-trigger";
 const attribute = (html: string, name: string) => html.match(new RegExp(`${name}="([^"]*)"`))?.[1];
 
 const png = (name = "harbour.png") => new File([new Uint8Array([1, 2, 3])], name, { type: "image/png" });
@@ -391,60 +372,61 @@ test("the read-aloud key is not drawn before it can read, and then says what it 
 // ------------------------------------------------------------------ the rules they stand on
 
 test("the picker wears the pill and not the field, and draws its own focus", () => {
-  const trigger = rule(ai, ".fui-composer-select.fui-select-trigger:not(.fui-button)");
-  assert.match(trigger, /inline-size: auto;/);
-  assert.match(trigger, /block-size: 2rem;/);
-  assert.match(trigger, /border: 1px solid transparent;/);
-  assert.match(trigger, /background: transparent;/);
-  assert.match(trigger, /box-shadow: none;/);
-  assert.match(trigger, /border-radius: var\(--fui-radius-md\);/);
-  assert.match(trigger, /font-size: var\(--fui-text-xs\);/);
+  const trigger = declared(ai, `${PICKER}:not(.fui-button)`);
+  assert.equal(trigger["inline-size"], "auto");
+  assert.equal(trigger["block-size"], "2rem");
+  assert.equal(trigger.border, "1px solid transparent");
+  assert.equal(trigger.background, "transparent");
+  assert.equal(trigger["box-shadow"], "none");
+  assert.equal(trigger["border-radius"], "var(--fui-radius-md)");
+  assert.equal(trigger["font-size"], "var(--fui-text-xs)");
   // Three compounds: it wins over the field rule wherever the two sheets are loaded in either order.
-  assert.match(ai, /\.fui-composer-select\.fui-select-trigger:not\(\.fui-button\):focus-visible,\s*\.fui-composer-select\.fui-select-trigger\[data-popup-open\] \{[^}]*box-shadow:/);
-  assert.match(rule(ai, ".fui-composer-select.fui-select-trigger[data-popup-open]"), /border-color: var\(--fui-focus\);/);
+  for (const state of [":not(.fui-button):focus-visible", "[data-popup-open]"]) {
+    const focus = declared(ai, `${PICKER}${state}`);
+    assert.equal(focus["border-color"], "var(--fui-focus)", state);
+    assert.equal(focus["box-shadow"], "0 0 0 1px var(--fui-focus), 0 0 0 4px color-mix(in oklab, var(--fui-focus) 18%, transparent)", state);
+  }
 });
 
 test("the options read on two lines, and the list is as wide as a model name needs", () => {
-  assert.match(rule(ai, ".fui-composer-select-menu"), /min-inline-size: 15rem;/);
-  const text = rule(ai, ".fui-composer-option-text");
-  assert.match(text, /flex-direction: column;/);
-  assert.match(rule(ai, ".fui-composer-option-hint"), /color: var\(--muted-foreground\);/);
+  assert.equal(declared(ai, ".fui-composer-select-menu")["min-inline-size"], "15rem");
+  assert.equal(declared(ai, ".fui-composer-option-text")["flex-direction"], "column");
+  assert.equal(declared(ai, ".fui-composer-option-hint").color, "var(--muted-foreground)");
 });
 
 test("a narrow composer keeps the pill's mark alone, by its own width and not the window's", () => {
-  assert.match(ai, /\.fui-composer \{\s*container: fui-composer \/ inline-size;/);
-  const narrow = ai.slice(ai.indexOf("@container fui-composer (max-width: 22rem)"));
-  const inside = narrow.slice(0, narrow.indexOf("}\n  }") + 1);
-  assert.match(inside, /inline-size: 2rem;/);
-  assert.match(inside, /\.fui-composer-select-value \{\s*display: none;/);
-  assert.match(inside, /> span:last-child,\s*\.fui-composer-select-value \{\s*display: none;/);
-  // Touch keeps a 44 px target for the pill, folded or not.
-  const coarse = ai.slice(ai.indexOf("@media (max-width: 767px), (pointer: coarse)"));
-  assert.match(coarse, /min-inline-size: 2\.75rem;/);
-  assert.match(coarse, /block-size: 2\.75rem;/);
-  assert.match(coarse, /@container fui-composer \(max-width: 22rem\) \{\s*\.fui-composer-select\.fui-select-trigger:not\(\.fui-button\) \{\s*inline-size: 2\.75rem;/);
+  assert.equal(declared(ai, ".fui-composer").container, "fui-composer / inline-size");
+  const [pill, narrow, touch] = [`${PICKER}:not(.fui-button)`, "@container fui-composer (max-width: 22rem)", "@media (max-width: 767px), (pointer: coarse)"];
+  assert.equal(declared(ai, pill, narrow)["inline-size"], "2rem");
+  for (const words of [`${pill} > span:last-child`, ".fui-composer-select-value"]) assert.equal(declared(ai, words, narrow).display, "none", words);
+  // Touch keeps a 44 px target for the pill, folded or not: where both hold, the folded one of touch is said last.
+  const target = declared(ai, pill, touch);
+  assert.deepEqual([target["min-inline-size"], target["block-size"]], ["2.75rem", "2.75rem"]);
+  assert.equal(declared(ai, pill, touch, narrow)["inline-size"], "2.75rem");
+  assert.deepEqual(styleRules(ai).findLast(({ selectors, declarations }) => selectors.includes(pill) && declarations.some(([property]) => property === "inline-size"))?.at, [touch, narrow]);
 });
 
 test("forced colors: the tinted pill and the key that reads keep a form", () => {
-  const forced = ai.slice(ai.indexOf("@media (forced-colors: active) {"));
-  assert.match(forced, /\.fui-composer-select\.fui-select-trigger\[data-state="on"\] \{\s*position: relative;\s*outline: 2px solid Highlight;/);
-  assert.match(forced, /\[data-state="on"\]::after \{[^}]*background: Highlight;/);
-  assert.match(forced, /\.fui-message-action\[data-reading\] \{\s*outline: 2px solid Highlight;/);
+  const forced = (selector: string) => declared(ai, selector, "(forced-colors: active)");
+  const on = forced(`${PICKER}[data-state="on"]`);
+  assert.deepEqual([on.position, on.outline], ["relative", "2px solid Highlight"]);
+  assert.equal(forced(`${PICKER}[data-state="on"]::after`).background, "Highlight");
+  assert.equal(forced(".fui-message-action[data-reading]").outline, "2px solid Highlight");
 });
 
 test("the panel is a tinted plate with a dashed Stormlight edge, over its own area, without a blur", () => {
-  const panel = rule(ui, ".fui-drop-overlay-panel");
-  assert.match(panel, /position: absolute;/);
-  assert.match(panel, /inset: 0;/);
-  assert.match(panel, /border: 2px dashed var\(--brand\);/);
-  assert.match(panel, /background: var\(--brand-soft\);/);
-  assert.match(panel, /border-radius: var\(--fui-radius-plate\);/);
-  assert.match(panel, /pointer-events: none;/);
-  assert.doesNotMatch(panel, /blur|gradient/);
-  assert.match(rule(ui, '.fui-drop-overlay-panel[aria-hidden="true"]'), /visibility: hidden;\s*opacity: 0;/);
-  assert.match(rule(ui, ".fui-drop-overlay"), /position: relative;/);
+  const panel = declared(ui, ".fui-drop-overlay-panel");
+  assert.equal(panel.position, "absolute");
+  assert.equal(panel.inset, "0");
+  assert.equal(panel.border, "2px dashed var(--brand)");
+  assert.equal(panel.background, "var(--brand-soft)");
+  assert.equal(panel["border-radius"], "var(--fui-radius-plate)");
+  assert.equal(panel["pointer-events"], "none");
+  assert.doesNotMatch(String(Object.entries(panel)), /blur|gradient/);
+  assert.deepEqual(declared(ui, '.fui-drop-overlay-panel[aria-hidden="true"]'), { visibility: "hidden", opacity: "0" });
+  assert.equal(declared(ui, ".fui-drop-overlay").position, "relative");
   // The refused drag is not a place to drop: its edge is solid and in the danger ink.
-  const refused = rule(ui, ".fui-drop-overlay-panel[data-refused]");
-  assert.match(refused, /border-style: solid;/);
-  assert.match(refused, /border-color: var\(--fui-danger-ink\);/);
+  const refused = declared(ui, ".fui-drop-overlay-panel[data-refused]");
+  assert.equal(refused["border-style"], "solid");
+  assert.equal(refused["border-color"], "var(--fui-danger-ink)");
 });

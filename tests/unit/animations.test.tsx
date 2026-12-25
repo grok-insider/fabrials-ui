@@ -3,17 +3,16 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Progress, ScrambleText, ShimmerText, Spinner, scrambleFrame } from "../../packages/ui/src/index";
 import { ChatMessage, GenerationFrame, SourceTally } from "../../packages/ai-ui/src/index";
-import { uiStyles as uiSheet, aiStyles as aiSheet } from "./read-styles";
+import { uiStyles as uiSheet, aiStyles as aiSheet, declared, standsIn, styleRules } from "./read-styles";
 
 const uiStyles = uiSheet();
 const aiStyles = aiSheet();
 
-/** True when the first `animation: name` in `styles` sits inside a block for people who allow motion. */
+/** True when every rule that runs the animation stands in a query for people who allow motion; there has to be one. */
 function movesOnlyWithMotion(styles: string, name: string) {
-  const at = styles.search(new RegExp(`animation:\\s+(?:[^;]*,\\s+)?${name} [\\dv]`));
-  assert.ok(at > 0, name);
-  const before = styles.slice(0, at);
-  return before.lastIndexOf("@media (prefers-reduced-motion: no-preference)") > before.lastIndexOf("@media (prefers-reduced-motion: reduce)");
+  const running = styleRules(styles).filter(({ declarations }) => declarations.some(([property, value]) => /^animation(?:-name)?$/.test(property) && value.split(/[\s,]+/).includes(name)));
+  assert.ok(running.length > 0, name);
+  return running.every((rule) => standsIn(rule, ["(prefers-reduced-motion: no-preference)"]));
 }
 
 test("five busy marks in square cells, each named once and holding a still frame", () => {
@@ -43,7 +42,7 @@ test("a scan is a strip of cells while the total is unknown, and a bar once a va
   assert.doesNotMatch(known, /data-variant="scan"|fui-progress-scan/);
   assert.match(known, /fui-progress-indicator/);
   assert.ok(movesOnlyWithMotion(uiStyles, "fui-progress-scan"));
-  assert.match(uiStyles, /@media \(forced-colors: active\) \{[\s\S]*?\.fui-progress-scan > span::after \{\s*background: Highlight;/);
+  assert.equal(declared(uiStyles, ".fui-progress-scan > span::after", "(forced-colors: active)").background, "Highlight");
 });
 
 test("a scramble settles left to right in the new text's own glyphs and holds spaces and punctuation", () => {
@@ -118,5 +117,6 @@ test("a picture can refine or scan, a document is written row by row, and a know
   assert.match(done, /<div class="fui-generation-content"><p>Release notes<\/p><\/div>/);
   assert.match(done, /Document ready/);
   for (const name of ["fui-refine-pass", "fui-scan-band", "fui-page-write"]) assert.ok(movesOnlyWithMotion(aiStyles, name), name);
-  assert.match(aiStyles, /@media \(forced-colors: active\) \{[\s\S]*?\.fui-generation-refine,\n\s*\.fui-generation-scan,\n\s*\.fui-generation-page,/);
+  // A field, a line and a page drawn with fills are nothing in forced colors: they go, and the words that say what is under way stay.
+  for (const drawn of ["refine", "scan", "page"]) assert.equal(declared(aiStyles, `.fui-generation-${drawn}`, "(forced-colors: active)").display, "none", drawn);
 });

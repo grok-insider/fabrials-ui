@@ -39,28 +39,10 @@ import {
   TabsList,
   TabsTrigger,
 } from "../../packages/ui/src/index";
-import { uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 const tokens = readFileSync(new URL("../../packages/ui/src/tokens.css", import.meta.url), "utf8");
-
-/** The declarations of the first rule whose selector list contains `selector` exactly as written (up to its closing brace). */
-const rule = (selector: string, from = 0) => {
-  const at = styles.indexOf(selector, from);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return styles.slice(at, styles.indexOf("}", at) + 1);
-};
-/** Everything inside `@container <name> (<condition>) { ... }` (balanced braces). */
-const container = (header: string) => {
-  const at = styles.indexOf(`@container ${header}`);
-  assert.ok(at >= 0, `missing @container ${header}`);
-  let depth = 0;
-  for (let i = styles.indexOf("{", at); i < styles.length; i += 1) {
-    if (styles[i] === "{") depth += 1;
-    if (styles[i] === "}" && --depth === 0) return styles.slice(at, i + 1);
-  }
-  throw new Error("unbalanced");
-};
 
 // -------------------------------------------------------------------------------- Item
 
@@ -108,41 +90,45 @@ test("items: a separator inside a group is an empty hidden li (a separator role 
 });
 
 test("items: the root carries only the row, the stretched target and the bar never share a pseudo-element", () => {
-  const root = rule(".fui-item {");
-  for (const property of ["display", "padding", "gap", "flex", "grid"]) assert.doesNotMatch(root, new RegExp(`\\b${property}\\b`), `the row root must not set ${property}`);
-  assert.match(root, /min-block-size: var\(--fui-control-height-lg\)/);
-  assert.match(root, /border-block-end: 1px solid var\(--fui-separator\)/);
+  const root = declared(styles, ".fui-item");
+  for (const property of Object.keys(root)) assert.doesNotMatch(property, /\b(display|padding|gap|flex|grid)\b/, `the row root must not set ${property}`);
+  assert.equal(root["min-block-size"], "var(--fui-control-height-lg)");
+  assert.equal(root["border-block-end"], "1px solid var(--fui-separator)");
   // The bar is the ROW's ::before; the stretched target and its ring are the LINK's ::after.
-  assert.match(rule(".fui-item[data-current]::before"), /inline-size: var\(--fui-bar\)/);
-  assert.match(rule(".fui-item[data-current]::before"), /background: var\(--brand-ink\)/);
-  const stretch = rule(".fui-item[data-stretch] :is(.fui-item-link, .fui-item-title :is(a, button))::after");
-  assert.match(stretch, /position: absolute/);
-  assert.match(stretch, /inset: 0/);
-  const ring = rule(".fui-item[data-stretch] :is(.fui-item-link, .fui-item-title :is(a, button)):focus-visible::after");
-  assert.match(ring, /outline-offset: -2px/);
-  assert.match(rule(".fui-item[data-stretch] :is(.fui-item-link, .fui-item-title :is(a, button)):focus-visible {"), /outline: 0/);
+  const bar = declared(styles, ".fui-item[data-current]::before");
+  assert.equal(bar["inline-size"], "var(--fui-bar)");
+  assert.equal(bar.background, "var(--brand-ink)");
+  const link = ".fui-item[data-stretch] :is(.fui-item-link, .fui-item-title :is(a, button))";
+  const target = declared(styles, `${link}::after`);
+  assert.equal(target.position, "absolute");
+  assert.equal(target.inset, "0");
+  assert.equal(declared(styles, `${link}:focus-visible::after`)["outline-offset"], "-2px");
+  assert.equal(declared(styles, `${link}:focus-visible`).outline, "0");
 });
 
 test("items: content and title never become a containing block, or the stretched target would shrink to them", () => {
-  for (const selector of [".fui-item-content {", ".fui-item-title {", ".fui-item-description {"]) {
-    const block = rule(selector);
-    assert.doesNotMatch(block, /\b(position|transform|contain|filter|perspective|will-change|container)\b\s*:/, `${selector} must stay static`);
+  for (const selector of [".fui-item-content", ".fui-item-title", ".fui-item-description"]) {
+    const properties = Object.keys(declared(styles, selector));
+    assert.ok(properties.length > 0, `missing rule ${selector}`);
+    for (const property of properties) assert.doesNotMatch(property, /\b(position|transform|contain|filter|perspective|will-change|container)$/, `${selector} must stay static, without ${property}`);
   }
   // Controls of the row sit above the stretched target.
-  assert.match(rule(".fui-item-actions {"), /position: relative;\s*z-index: 1/);
-  assert.match(rule(".fui-item-check {"), /position: relative;\s*z-index: 1/);
-  assert.match(rule(".fui-item-check {"), /inline-size: var\(--fui-control-height-lg\)/);
+  for (const selector of [".fui-item-actions", ".fui-item-check"]) {
+    assert.equal(declared(styles, selector).position, "relative", selector);
+    assert.equal(declared(styles, selector)["z-index"], "1", selector);
+  }
+  assert.equal(declared(styles, ".fui-item-check")["inline-size"], "var(--fui-control-height-lg)");
 });
 
 test("items: the checked native checkbox selects the row without JavaScript, and the group does not double the last hairline", () => {
-  assert.match(styles, /\.fui-item:has\(\.fui-item-check :checked\)/);
-  assert.match(rule(".fui-item-group {"), /container: fui-item-group \/ inline-size/);
-  assert.doesNotMatch(rule(".fui-item-group {"), /border/);
-  assert.match(rule(".fui-item-group[data-bordered]"), /border-block-start/);
-  assert.doesNotMatch(rule(".fui-item-group[data-bordered]"), /border-block-end/);
+  assert.equal(declared(styles, ".fui-item:has(.fui-item-check :checked)").background, "var(--brand-soft)");
+  const group = declared(styles, ".fui-item-group");
+  assert.equal(group.container, "fui-item-group / inline-size");
+  assert.doesNotMatch(Object.keys(group).join(" "), /border/);
+  assert.deepEqual(declared(styles, ".fui-item-group[data-bordered]"), { "border-block-start": "1px solid var(--fui-separator)" });
   // The layout of the slots is opt-in: only when a slot is a direct child.
-  assert.match(styles, /\.fui-item:has\(\s*> :is\(\.fui-item-media, \.fui-item-content, \.fui-item-actions, \.fui-item-header, \.fui-item-footer\)\s*\) \{\s*display: flex/);
-  assert.match(container("fui-item-group (max-width: 24rem)"), /\.fui-item > \.fui-item-actions/);
+  assert.equal(declared(styles, ".fui-item:has(> :is(.fui-item-media, .fui-item-content, .fui-item-actions, .fui-item-header, .fui-item-footer))").display, "flex");
+  assert.equal(declared(styles, ".fui-item > .fui-item-actions", "@container fui-item-group (max-width: 24rem)")["flex-basis"], "100%");
   assert.match(tokens, /--fui-bar: 2px/);
 });
 
@@ -170,38 +156,40 @@ test("app header: banner, row, brand, navigation, then the command slot and acti
   assert.match(renderToStaticMarkup(<AppHeaderPlaceholder />), /aria-hidden="true"/);
 });
 
+/** Every rule that names a part of the header or answers to its width. */
+const headerRules = styleRules(styles).filter(({ selectors, at }) => [...selectors, ...at].some((text) => text.includes("app-header")));
+
 test("app header: the command slot has a DEFINITE width in every mode, never only a flex-basis (Firefox and WebKit size the actions cluster from content)", () => {
-  const base = rule(".fui-app-header-command {");
-  assert.match(base, /container: command \/ inline-size/);
-  assert.match(base, /flex: none/);
-  assert.match(base, /width: var\(--fui-control-height-lg\)/);
-  assert.doesNotMatch(base, /flex-basis|flex: [^n]/);
+  const base = declared(styles, ".fui-app-header-command");
+  assert.equal(base.container, "command / inline-size");
+  assert.equal(base.flex, "none");
+  assert.equal(base.width, "var(--fui-control-height-lg)");
   // Every container-query mode that touches the slot sets `width`, and none sets a basis.
-  for (const [condition, width] of [["(min-width: 72rem)", "14rem"], ["(min-width: 90rem)", "18rem"], ["(min-width: 120rem)", "22rem"]] as const) {
-    const block = container(`app-header ${condition}`);
-    assert.match(block, /\.fui-app-header-command \{\s*width: /);
-    assert.ok(block.includes(`width: ${width}`), `${condition} sets width ${width}`);
-    assert.doesNotMatch(block, /flex-basis/);
-  }
-  const headerCss = styles.slice(styles.indexOf(".fui-app-header {"), styles.indexOf(".fui-auth {")).replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.doesNotMatch(headerCss, /flex-basis/);
+  for (const [condition, width] of [["(min-width: 72rem)", "14rem"], ["(min-width: 90rem)", "18rem"], ["(min-width: 120rem)", "22rem"]] as const)
+    assert.deepEqual(declared(styles, ".fui-app-header-command", `@container app-header ${condition}`), { width }, condition);
+  for (const { selectors, declarations } of headerRules) assert.ok(!declarations.some(([property]) => property === "flex-basis"), selectors.join(", "));
   // The cluster itself never shrinks, so the brand is what gives way.
-  assert.match(rule(".fui-app-header-actions {"), /flex: none/);
+  assert.equal(declared(styles, ".fui-app-header-actions").flex, "none");
 });
 
 test("app header: modes are container queries in rem on the header, its geometry is the frame's", () => {
-  const header = rule(".fui-app-header {");
-  assert.match(header, /container: app-header \/ inline-size/);
-  assert.match(header, /background: var\(--background\)/);
-  assert.doesNotMatch(styles.slice(styles.indexOf(".fui-app-header {"), styles.indexOf(".fui-app-header-inner")), /backdrop-filter|blur/);
-  assert.match(rule(".fui-app-header-inner {"), /min-height: var\(--fui-header-height\)/);
-  assert.match(rule(".fui-app-header-inner {"), /flex-wrap: nowrap/);
-  for (const condition of ["(max-width: 47.99rem)", "(max-width: 30rem)", "(max-width: 24rem)", "(max-width: 19rem)"]) container(`app-header ${condition}`);
-  assert.match(container("app-header (max-width: 19rem)"), /flex-wrap: wrap/);
-  assert.match(container("app-header (max-width: 24rem)"), /\.fui-lockup-text/);
+  const header = declared(styles, ".fui-app-header");
+  assert.equal(header.container, "app-header / inline-size");
+  assert.equal(header.background, "var(--background)");
+  for (const { selectors, declarations } of headerRules) assert.doesNotMatch(declarations.flat().join(" "), /backdrop-filter|blur/, selectors.join(", "));
+  const inner = declared(styles, ".fui-app-header-inner");
+  assert.equal(inner["min-height"], "var(--fui-header-height)");
+  assert.equal(inner["flex-wrap"], "nowrap");
+  // As it narrows: the words go, a wide logo shrinks, the name leaves its mark, and last the row wraps.
+  const mode = (width: string, selector: string) => declared(styles, selector, `@container app-header (max-width: ${width})`);
+  assert.equal(mode("47.99rem", ".fui-app-header-link > span")["clip-path"], "inset(50%)");
+  assert.equal(mode("30rem", ".fui-app-header-logo")["max-width"], "4.5rem");
+  assert.equal(mode("24rem", ".fui-app-header-brand .fui-lockup-mark:not(:empty) + .fui-lockup-text")["clip-path"], "inset(50%)");
+  assert.equal(mode("19rem", ".fui-app-header-inner")["flex-wrap"], "wrap");
   // The current link's bar sits on the header hairline and is the bar token.
-  assert.match(rule('.fui-app-header-link[aria-current="page"]::after'), /height: var\(--fui-bar\)/);
-  assert.match(styles.slice(0, 400), /\.fui-app-header,/);
+  assert.equal(declared(styles, '.fui-app-header-link[aria-current="page"]::after').height, "var(--fui-bar)");
+  // The header is one of the surfaces that set the type of what is in them.
+  assert.ok(headerRules.some(({ selectors, declarations }) => selectors[0]!.startsWith(":where(") && Object.fromEntries(declarations)["font-family"] === "var(--fui-font-sans)"));
 });
 
 // ------------------------------------------------------------------------------ Sidebar
@@ -221,26 +209,29 @@ test("sidebar menu: rows render without a provider (expanded), the count is a sp
   assert.match(html, /aria-current="page"/);
   assert.match(html, /--fui-sidebar-depth:2/);
   assert.match(html, /<span[^>]*data-slot="sidebar-menu-badge"[^>]*>12<\/span>/);
-  const rules = rule('.fui-sidebar-menu-button[data-size="touch"] {');
-  assert.match(rules, /min-block-size: var\(--fui-control-height-lg\)/);
-  assert.match(rules, /border-width: var\(--fui-sidebar-inset\) 0/);
-  assert.match(rules, /background-clip: padding-box/);
+  const touch = declared(styles, '.fui-sidebar-menu-button[data-size="touch"]');
+  assert.equal(touch["min-block-size"], "var(--fui-control-height-lg)");
+  assert.equal(touch["border-width"], "var(--fui-sidebar-inset) 0");
+  assert.equal(touch["background-clip"], "padding-box");
   // The active bar is the 2 px Stormlight ink bar everywhere, inline-start (RTL-correct).
-  assert.match(rule('.fui-sidebar-menu-button[data-active]::before'), /inset-inline-start: 0/);
-  assert.match(rule('.fui-sidebar-menu-button[data-active]::before'), /var\(--fui-bar\)/);
+  const bar = declared(styles, ".fui-sidebar-menu-button[data-active]::before");
+  assert.equal(bar["inset-inline-start"], "0");
+  assert.equal(bar.width, "var(--fui-bar)");
   // The name ellipsizes, not the count that follows it, and the rule costs no specificity (a consumer's bare class wins).
-  assert.match(styles, /:where\(\.fui-sidebar-menu-button > span:has\(\+ :is\(\.fui-sidebar-menu-badge, \.fui-badge, \[data-slot="badge"\]\)\)\) \{\s*flex: 1 1 auto;/);
+  assert.equal(declared(styles, ':where(.fui-sidebar-menu-button > span:has(+ :is(.fui-sidebar-menu-badge, .fui-badge, [data-slot="badge"])))').flex, "1 1 auto");
 });
 
 // ------------------------------------------------------------------------------ Resizable
 
 test("resizable handle: a hairline with a Stormlight line on hover, drag and focus, transparent when disabled", () => {
-  assert.match(rule(".fui-resizable-handle {"), /inline-size: 1px/);
-  assert.match(rule(".fui-resizable-handle {"), /outline: 0/);
-  assert.match(rule('.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"]) {'), /box-shadow: 0 0 0 1px var\(--ring\)/);
-  assert.match(rule('.fui-resizable-handle[data-separator="disabled"]'), /background: transparent/);
-  assert.match(rule('.fui-resizable-handle[aria-orientation="horizontal"]'), /block-size: 1px/);
-  assert.match(styles, /forced-colors: active\) \{\s*\.fui-resizable-handle/);
+  const handle = declared(styles, ".fui-resizable-handle");
+  assert.equal(handle["inline-size"], "1px");
+  assert.equal(handle.outline, "0");
+  const held = '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"])';
+  assert.equal(declared(styles, held)["box-shadow"], "0 0 0 1px var(--ring)");
+  assert.equal(declared(styles, '.fui-resizable-handle[data-separator="disabled"]').background, "transparent");
+  assert.equal(declared(styles, '.fui-resizable-handle[aria-orientation="horizontal"]')["block-size"], "1px");
+  assert.equal(declared(styles, held, "@media (forced-colors: active)").outline, "3px solid Highlight");
   assert.equal(typeof ResizableHandle, "function");
 });
 
@@ -259,9 +250,9 @@ test("nav switcher: the trigger is named by its words, the title and the detail,
   assert.match(html, /<span class="fui-nav-switcher-tag"><b>2<\/b><\/span>/);
   assert.match(html, /class="[^"]*fui-nav-switcher-chevron[^"]*"[^>]*aria-hidden="true"/);
   // Block is a size container for the mark; the popover only scrolls its list.
-  assert.match(rule('\n  .fui-nav-switcher-trigger[data-layout="block"] {'), /container: nav-switcher \/ inline-size/);
-  assert.match(rule(".fui-nav-switcher-list {"), /overflow-y: auto/);
-  assert.match(rule(".fui-popover.fui-nav-switcher-popover {"), /--sidebar-accent: var\(--accent\)/);
+  assert.equal(declared(styles, '.fui-nav-switcher-trigger[data-layout="block"]').container, "nav-switcher / inline-size");
+  assert.equal(declared(styles, ".fui-nav-switcher-list")["overflow-y"], "auto");
+  assert.equal(declared(styles, ".fui-popover.fui-nav-switcher-popover")["--sidebar-accent"], "var(--accent)");
 });
 
 test("nav switcher: contain is on by default (markup unchanged); contain={false} marks the trigger so it makes no container", () => {
@@ -272,19 +263,19 @@ test("nav switcher: contain is on by default (markup unchanged); contain={false}
   assert.equal(renderToStaticMarkup(<NavSwitcher contain>{trigger}</NavSwitcher>), base);
   const open = renderToStaticMarkup(<NavSwitcher contain={false}>{trigger}</NavSwitcher>);
   assert.match(open, /data-layout="block"[^>]*data-contain="false"/);
-  assert.match(rule('.fui-nav-switcher-trigger[data-layout="block"][data-contain="false"] {'), /container: none/);
+  assert.equal(declared(styles, '.fui-nav-switcher-trigger[data-layout="block"][data-contain="false"]').container, "none");
   // The mark rules keep reading the name nav-switcher, on the trigger or on an ancestor the host names.
-  assert.match(styles, /@container nav-switcher \(max-width: 17\.5rem\)/);
-  assert.match(styles, /@container nav-switcher \(max-width: 15rem\)/);
+  assert.equal(declared(styles, ".fui-nav-switcher-mark:has(~ .fui-nav-switcher-tag)", "@container nav-switcher (max-width: 17.5rem)").display, "none");
+  assert.equal(declared(styles, ".fui-nav-switcher-mark", "@container nav-switcher (max-width: 15rem)").display, "none");
 });
 
 test("description list auto: the column gap is stated outside the query, which only changes the tracks", () => {
-  const base = styles.slice(styles.indexOf('.fui-description-list[data-layout="auto"] .fui-description-item {'));
-  assert.match(base.slice(0, base.indexOf("}")), /grid-template-columns: minmax\(0, 1fr\);\s*gap: var\(--fui-space-0-5\) var\(--fui-space-4\);/);
-  const query = base.slice(base.indexOf("@container fui-description-list (min-width: 30rem) {"));
-  const inner = query.slice(0, query.indexOf("\n  }\n") + 5);
-  assert.match(inner, /grid-template-columns: minmax\(8rem, 11rem\) minmax\(0, 1fr\);/);
-  assert.doesNotMatch(inner, /gap/);
+  const item = '.fui-description-list[data-layout="auto"] .fui-description-item';
+  assert.equal(declared(styles, item)["grid-template-columns"], "minmax(0, 1fr)");
+  assert.equal(declared(styles, item).gap, "var(--fui-space-0-5) var(--fui-space-4)");
+  const query = "@container fui-description-list (min-width: 30rem)";
+  assert.equal(declared(styles, item, query)["grid-template-columns"], "minmax(8rem, 11rem) minmax(0, 1fr)");
+  for (const { at, declarations } of styleRules(styles)) if (at.includes(query)) assert.doesNotMatch(declarations.flat().join(" "), /gap/);
 });
 
 // -------------------------------------------------------------------------- SettingsSection
@@ -301,14 +292,14 @@ test("settings section: the section is the size container, an inner grid answers
   const auto = renderToStaticMarkup(<SettingsSection title="Theme">x</SettingsSection>);
   assert.match(auto, /data-layout="auto"/);
   assert.match(auto, /aria-labelledby="[^"]+-heading"/);
-  const section = rule(".fui-settings-section {");
-  assert.match(section, /container: fui-settings-section \/ inline-size/);
-  assert.match(section, /inline-size: 100%/); // a container with inline containment has no intrinsic width
-  assert.doesNotMatch(section, /display: grid/);
-  const query = container("fui-settings-section (min-width: 36rem)");
-  assert.match(query, /:not\(\[data-layout="stacked"\]\) > \.fui-settings-section-layout/);
-  assert.match(query, /grid-template-columns: minmax\(0, 13rem\) minmax\(0, 1fr\)/);
-  assert.doesNotMatch(styles, /@media \(min-width: 768px\) \{\s*\.fui-settings-section \{/);
+  const section = declared(styles, ".fui-settings-section");
+  assert.equal(section.container, "fui-settings-section / inline-size");
+  assert.equal(section["inline-size"], "100%"); // a container with inline containment has no intrinsic width
+  assert.notEqual(section.display, "grid");
+  const layout = '.fui-settings-section:not([data-layout="stacked"]) > .fui-settings-section-layout';
+  assert.equal(declared(styles, layout, "@container fui-settings-section (min-width: 36rem)")["grid-template-columns"], "minmax(0, 13rem) minmax(0, 1fr)");
+  // It answers to its own width, never the viewport's.
+  for (const { at, selectors } of styleRules(styles)) if (selectors.includes(".fui-settings-section")) assert.doesNotMatch(String(at), /@media [^{]*width/);
 });
 
 // ---------------------------------------------------------------------- Headings and tabs
@@ -318,10 +309,12 @@ test("headings: a level, a ref target and attributes on PageHeader and SectionHe
   assert.match(renderToStaticMarkup(<PageHeader title="Tools" headingLevel={2} headingProps={{ id: "t", tabIndex: -1 }} />), /<h2 id="t" tabindex="-1" class="fui-page-title">/);
   assert.match(renderToStaticMarkup(<SectionHeader title="Runs" />), /<h2 class="fui-section-title">Runs<\/h2>/);
   assert.match(renderToStaticMarkup(<SectionHeader title="Runs" headingLevel={4} />), /<h4 class="fui-section-title">/);
-  assert.match(styles, /\.fui-page-heading h1,\s*\.fui-page-title \{/);
-  assert.match(styles, /\.fui-section-header h2,\s*\.fui-section-title,/);
+  assert.equal(declared(styles, ".fui-page-title")["font-size"], "var(--fui-text-page)");
+  assert.deepEqual(declared(styles, ".fui-page-title"), declared(styles, ".fui-page-heading h1"));
+  assert.equal(declared(styles, ".fui-section-title")["font-size"], "var(--fui-text-md)");
+  assert.deepEqual(declared(styles, ".fui-section-title"), declared(styles, ".fui-section-header h2"));
   // A heading a host focuses from code shows a ring (the global rule only covers elements it can select by class prefix at zero specificity).
-  assert.match(rule(":is(.fui-page-title, .fui-section-title, .fui-settings-section-title):focus-visible"), /outline: 2px solid var\(--fui-focus\)/);
+  assert.equal(declared(styles, ":is(.fui-page-title, .fui-section-title, .fui-settings-section-title):focus-visible").outline, "2px solid var(--fui-focus)");
 });
 
 test("SectionHeader aside: beside the title, outside the heading; without it the markup is the 0.8.0 markup (plus the 0.10 heading class)", () => {
@@ -340,10 +333,13 @@ test("SectionHeader aside: beside the title, outside the heading; without it the
   assert.doesNotMatch(html, /<h3[^>]*>[^<]*<[^/]/);
   assert.doesNotMatch(html, /<h3[^>]*>[^<]*3 of 10/);
   // The row wraps by the header's own width and adds no containment (a size container would change every existing header).
-  assert.match(rule(".fui-section-heading-row {"), /flex-wrap: wrap/);
-  assert.match(rule(".fui-section-heading-row {"), /align-items: center/);
-  assert.doesNotMatch(rule(".fui-section-heading-row {"), /container/);
-  assert.doesNotMatch(rule(".fui-section-header {"), /container/);
+  const row = declared(styles, ".fui-section-heading-row");
+  const header = declared(styles, ".fui-section-header");
+  assert.equal(row["align-items"], "center");
+  for (const wrapping of [row, header]) {
+    assert.equal(wrapping["flex-wrap"], "wrap");
+    assert.doesNotMatch(Object.keys(wrapping).join(" "), /container/);
+  }
 });
 
 test("SectionHeader aside: a count of 0 is content (a tag), while false, null and an empty string mean no aside", () => {
@@ -399,9 +395,9 @@ test("BulkActions parts: one count for a status and an actions group that sit in
   assert.throws(() => renderToStaticMarkup(<BulkActionsStatus />), /must be inside BulkActionsRoot/);
   assert.throws(() => renderToStaticMarkup(<BulkActionsContent>x</BulkActionsContent>), /must be inside BulkActionsRoot/);
   // CSS: the status is visually hidden at 0 without leaving the tree; a hidden group wins over the layout's display.
-  assert.match(rule(".fui-bulk-actions-status[data-empty] {"), /clip-path: inset\(50%\)/);
-  assert.match(rule(".fui-bulk-actions-content[hidden] {"), /display: none !important/);
-  assert.doesNotMatch(styles, /\.fui-bulk-actions-root\s*\{/); // no look of its own: the layout is the consumer's
+  assert.equal(declared(styles, ".fui-bulk-actions-status[data-empty]")["clip-path"], "inset(50%)");
+  assert.equal(declared(styles, ".fui-bulk-actions-content[hidden]").display, "none !important");
+  assert.ok(!styleRules(styles).some(({ selectors }) => selectors.join().includes(".fui-bulk-actions-root"))); // no look of its own: the layout is the consumer's
 });
 
 test("tabs: the root has a class, a strip is data-scrollable, a vertical rail has its own rules and the indicator follows the active tab", () => {
@@ -414,21 +410,22 @@ test("tabs: the root has a class, a strip is data-scrollable, a vertical rail ha
   assert.match(html, /data-scrollable="narrow"/);
   assert.match(renderToStaticMarkup(<Tabs defaultValue="a"><TabsList aria-label="s" scrollable><TabsTrigger value="a">A</TabsTrigger></TabsList></Tabs>), /data-scrollable="always"/);
   assert.doesNotMatch(renderToStaticMarkup(<Tabs defaultValue="a"><TabsList aria-label="s"><TabsTrigger value="a">A</TabsTrigger></TabsList></Tabs>), /data-scrollable/);
-  const rail = rule('.fui-tabs-list[data-orientation="vertical"] {');
-  assert.match(rail, /flex-direction: column/);
-  assert.match(rail, /border-inline-end: 1px solid var\(--sidebar-border\)/);
-  assert.match(rule('.fui-tabs-list[data-orientation="vertical"] .fui-tab[data-active]'), /background: var\(--fui-sidebar-active\)/);
-  const indicator = rule('.fui-tabs-list[data-orientation="vertical"] .fui-tabs-indicator');
-  assert.match(indicator, /inset-inline-start: 0/);
-  assert.match(indicator, /width: var\(--fui-bar\)/);
-  assert.match(indicator, /background: var\(--brand-ink\)/);
-  const strip = rule('.fui-tabs-list[data-scrollable="always"] {');
-  assert.match(strip, /flex-wrap: nowrap/);
-  assert.match(strip, /overflow-x: auto/);
-  assert.match(strip, /scroll-snap-type: x proximity/);
-  assert.match(rule('.fui-tabs-list[data-scrollable="always"] .fui-tab:focus-visible'), /outline-offset: -2px/);
-  assert.match(styles, /@media \(max-width: 47\.99rem\) \{\s*\.fui-tabs-list\[data-scrollable="narrow"\]/);
+  const rail = declared(styles, '.fui-tabs-list[data-orientation="vertical"]');
+  assert.equal(rail["flex-direction"], "column");
+  assert.equal(rail["border-inline-end"], "1px solid var(--sidebar-border)");
+  assert.equal(declared(styles, '.fui-tabs-list[data-orientation="vertical"] .fui-tab[data-active]').background, "var(--fui-sidebar-active)");
+  const bar = declared(styles, '.fui-tabs-list[data-orientation="vertical"] .fui-tabs-indicator');
+  assert.equal(bar["inset-inline-start"], "0");
+  assert.equal(bar.width, "var(--fui-bar)");
+  assert.equal(bar.background, "var(--brand-ink)");
+  const strip = declared(styles, '.fui-tabs-list[data-scrollable="always"]');
+  assert.equal(strip["flex-wrap"], "nowrap");
+  assert.equal(strip["overflow-x"], "auto");
+  assert.equal(strip["scroll-snap-type"], "x proximity");
+  assert.equal(declared(styles, '.fui-tabs-list[data-scrollable="always"] .fui-tab:focus-visible')["outline-offset"], "-2px");
+  assert.deepEqual(declared(styles, '.fui-tabs-list[data-scrollable="narrow"]', "@media (max-width: 47.99rem)"), strip);
   // The indicator is anchored to the active tab, so a wrapped list still underlines the right row.
-  assert.match(rule(".fui-tabs-indicator {"), /top: calc\(var\(--active-tab-top\) \+ var\(--active-tab-height\) - 1px\)/);
-  assert.doesNotMatch(rule(".fui-tabs-indicator {"), /bottom:/);
+  const indicator = declared(styles, ".fui-tabs-indicator");
+  assert.equal(indicator.top, "calc(var(--active-tab-top) + var(--active-tab-height) - 1px)");
+  assert.equal(indicator.bottom, undefined);
 });

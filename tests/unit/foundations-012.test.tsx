@@ -30,7 +30,7 @@ import {
   type HotkeyEvent,
 } from "../../packages/ui/src/index";
 import { copyImage, copyText, downloadFile, ExportError, fileStem, serializeSvg, svgToPng } from "@fabrials/ui/export";
-import { uiStyles } from "./read-styles";
+import { declared, selectorList, uiStyles } from "./read-styles";
 
 const source = (file: string) => readFileSync(new URL(`../../packages/ui/src/${file}`, import.meta.url), "utf8");
 const styles = uiStyles();
@@ -133,7 +133,7 @@ test("with a zone LocalTime is deterministic: rendered at once, visible, titled 
 });
 
 test("a local time keeps its digits in columns and on one line", () => {
-  assert.match(styles, /\/\* 0\.12: foundations \*\/\s*\.fui-local-time \{\s*font-variant-numeric: tabular-nums;\s*white-space: nowrap;\s*\}/);
+  assert.deepEqual(declared(styles, ".fui-local-time"), { "font-variant-numeric": "tabular-nums", "white-space": "nowrap" });
 });
 
 test("useHydrated is false on the server", () => {
@@ -235,26 +235,9 @@ test("a digit or a symbol is the character the layout produced, however it was r
 
 type Fake = { tag: string; attributes: Record<string, string>; isContentEditable?: boolean; closest: (selector: string) => Fake | null };
 
-/** The top-level parts of a selector list. */
-function parts(list: string): string[] {
-  const out: string[] = [];
-  let depth = 0;
-  let from = 0;
-  for (let at = 0; at < list.length; at += 1) {
-    const char = list[at];
-    if (char === "(" || char === "[") depth += 1;
-    else if (char === ")" || char === "]") depth -= 1;
-    else if (char === "," && depth === 0) {
-      out.push(list.slice(from, at).trim());
-      from = at + 1;
-    }
-  }
-  return [...out, list.slice(from).trim()];
-}
-
 /** Enough of CSS for the selectors the guards use: a tag, attributes, `:not()` and `:is()`. Anything else throws. */
 function matches(element: Pick<Fake, "tag" | "attributes">, list: string): boolean {
-  return parts(list).some((part) => {
+  return selectorList(list).some((part) => {
     let rest = part;
     const name = /^[a-z]+/.exec(rest)?.[0];
     if (name) {
@@ -614,9 +597,14 @@ test("the announcer renders one polite and one assertive region, always in the p
     html,
     '<p>Page</p><div data-slot="announcer" data-live="polite" class="fui-sr-only" role="status" aria-live="polite" aria-atomic="true"></div><div data-slot="announcer" data-live="assertive" class="fui-sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>',
   );
-  const clipped = styles.slice(styles.indexOf(".fui-sr-only {"), styles.indexOf("}", styles.indexOf(".fui-sr-only {")));
-  assert.match(clipped, /position: absolute;[\s\S]*width: 1px;[\s\S]*height: 1px;[\s\S]*overflow: hidden;[\s\S]*clip: rect\(0, 0, 0, 0\);/);
-  assert.doesNotMatch(clipped, /display: none|visibility: hidden/);
+  const clipped = declared(styles, ".fui-sr-only");
+  assert.equal(clipped.position, "absolute");
+  assert.equal(clipped.width, "1px");
+  assert.equal(clipped.height, "1px");
+  assert.equal(clipped.overflow, "hidden");
+  assert.equal(clipped.clip, "rect(0, 0, 0, 0)");
+  assert.equal(clipped.display, undefined);
+  assert.equal(clipped.visibility, undefined);
   // Without a provider the hook still returns a function, and calling it where there is no page does nothing.
   let announce: ReturnType<typeof useAnnounce> | undefined;
   const Alone = () => {

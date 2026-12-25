@@ -15,9 +15,9 @@ import {
   formatTokens,
   formatWorkTime,
 } from "../../packages/ai-ui/src/index";
-import { aiStyles as aiSheet } from "./read-styles";
+import { aiStyles, declared, styleRules } from "./read-styles";
 
-const aiStyles = aiSheet();
+const styles = aiStyles();
 
 test("work time reads short: tenths under ten seconds, then seconds, minutes and hours", () => {
   assert.equal(formatWorkTime(0), "0.0s");
@@ -178,7 +178,6 @@ test("the composer carries the working light while busy, unless told not to", ()
 });
 
 test("the agent pieces move only without reduced motion and keep a form in forced colors", () => {
-  const block = aiStyles.slice(aiStyles.indexOf("/* 0.11 agent pieces."));
   for (const animation of [
     "fui-agent-wave",
     "fui-agent-orbit",
@@ -190,19 +189,15 @@ test("the agent pieces move only without reduced motion and keep a form in force
     "fui-generation-ripple",
     "fui-task-running",
   ]) {
-    const at = block.indexOf(`animation: ${animation}`);
-    assert.ok(at > 0, animation);
-    const before = block.slice(0, at);
-    assert.ok(before.lastIndexOf("@media (prefers-reduced-motion: no-preference)") > before.lastIndexOf("@media (prefers-reduced-motion: reduce)"), animation);
+    const moving = styleRules(styles).filter((rule) => rule.declarations.some(([property, value]) => property === "animation" && value.startsWith(`${animation} `)));
+    assert.ok(moving.length > 0, animation);
+    for (const rule of moving) assert.ok(rule.at.includes("@media (prefers-reduced-motion: no-preference)"), animation);
   }
-  assert.match(block, /@media \(forced-colors: active\) \{[\s\S]*\.fui-agent-mark rect \{\s*fill: CanvasText;/);
-  // Gradients in the agent pieces are the dot field, the ripple and a mask: all working light, all in the light tokens. The
-  // conversation's edge is a mask gradient too (0.12): it lets the last lines fade into the dock without painting anything.
-  for (const match of block.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*gradient\([^{}]*)\}/g)) {
-    assert.match(
-      match[1]!.trim(),
-      /\.fui-generation-(field|ripple|refine|band|scan|page)|\.fui-generation-refine > \[data-layer\]|\.fui-conversation:has\(> \.fui-conversation-footer\[data-fade\]\) > \.fui-conversation-content/,
-      match[1],
-    );
-  }
+  assert.equal(declared(styles, ".fui-agent-mark rect", "(forced-colors: active)").fill, "CanvasText");
+  // Gradients in the whole sheet are the dot field, the ripple and a mask: all working light, all in the light tokens. The
+  // conversation's edge is a mask gradient too: it lets the last lines fade into the dock without painting anything.
+  const shaded = styleRules(styles).filter((rule) => rule.declarations.some(([, value]) => value.includes("gradient(")));
+  assert.ok(shaded.length > 0, "the dot field is drawn with a gradient");
+  for (const selector of shaded.flatMap((rule) => rule.selectors))
+    assert.match(selector, /^\.fui-generation-(field|ripple|refine|band|scan|page)\b|^\.fui-conversation:has\(> \.fui-conversation-footer\[data-fade\]\) > \.fui-conversation-content$/);
 });

@@ -28,38 +28,10 @@ import {
 } from "../../packages/ui/src/choice-keys";
 import { clampStep, lastStep, stepDelay, stepPlayerReducer, type StepPlayerAction, type StepPlayerState } from "../../packages/ui/src/step-player";
 import { graphemeBoundaries, placeRanges, wordTokens, type DiffPart } from "../../packages/ui/src/text-ranges";
-import { uiStyles } from "./read-styles";
+import { declared, family, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
-const BLOCK_MARK = "/* 0.12: answers and steps */";
-const blockAt = styles.lastIndexOf("@layer components {", styles.indexOf(BLOCK_MARK));
-const closeOf = (text: string, from: number) => {
-  let depth = 0;
-  for (let at = text.indexOf("{", from); at >= 0 && at < text.length; at += 1) {
-    if (text[at] === "{") depth += 1;
-    if (text[at] === "}" && --depth === 0) return at + 1;
-  }
-  return text.length;
-};
-const block = styles.slice(blockAt, closeOf(styles, blockAt));
-const rule = (selector: string, from = block) => {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const at = from.search(new RegExp(`(?:^|\\n)  ${escaped} \\{`));
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  const open = from.indexOf("{", at);
-  return from.slice(at, from.indexOf("}", open) + 1);
-};
-/** The body of the first `@media (…)` block that follows `after` in the 0.12 block. */
-const media = (query: string, after = "") => {
-  const start = block.indexOf(`@media ${query} {`, after ? block.indexOf(after) : 0);
-  assert.ok(start >= 0, `missing @media ${query}`);
-  let depth = 0;
-  for (let at = block.indexOf("{", start); at < block.length; at += 1) {
-    if (block[at] === "{") depth += 1;
-    if (block[at] === "}" && --depth === 0) return block.slice(start, at + 1);
-  }
-  throw new Error("unbalanced block");
-};
+const forced = (selector: string) => declared(styles, selector, "(forced-colors: active)");
 const attribute = (html: string, name: string) => html.match(new RegExp(`${name}="([^"]*)"`))?.[1];
 const tags = (html: string, pattern: RegExp) => [...html.matchAll(pattern)].map((match) => match[0]);
 
@@ -984,116 +956,131 @@ test("TextDiff: del and ins with spoken prefixes, from two texts or from parts, 
 
 // ----------------------------------------------------------------------------------------------------------- stylesheet
 
-test("the 0.12 block is one layer block, in logical properties and tokens", () => {
-  assert.equal(styles.split(BLOCK_MARK).length, 2, "one block carries the marker");
-  assert.equal(block.trimEnd().endsWith("}"), true);
-  let depth = 0;
-  let closed = -1;
-  for (let at = block.indexOf("{"); at < block.length; at += 1) {
-    if (block[at] === "{") depth += 1;
-    if (block[at] === "}" && --depth === 0) {
-      closed = at;
-      break;
+/** The rules that name a class of these components, in whichever family they stand. */
+const OWN = /\.fui-(choice-|reveal-card|rating|step-controls|progress-(part|rail|mark)|mark|annotation|text-diff)/;
+const own = styleRules(styles).filter((rule) => rule.selectors.some((selector) => OWN.test(selector)));
+
+test("the rules of answers and steps are in logical properties and tokens, and each of their families is one layer block", () => {
+  // The reader leaves `@layer` out; under another name it shows that every rule of a family file sits in its first layer block.
+  for (const name of ["learning", "progress", "code"])
+    for (const { at, selectors } of styleRules(family("ui", name).replace("@layer components", "@in"))) assert.equal(at[0], "@in", `${name}: ${selectors}`);
+  // The rest is about the rules of these components, not the whole files: older ones there have physical sizes and free transitions.
+  for (const { selectors, at, declarations } of own)
+    for (const [property, value] of declarations) {
+      const where = `${selectors} { ${property}: ${value} }`;
+      assert.doesNotMatch(property, /^(left|right|top|bottom|((min|max)-)?(width|height))$/, `sizes and sides are logical: ${where}`);
+      assert.doesNotMatch(property, /(margin|padding|border)-(left|right|top|bottom)\b/, where);
+      if (property === "text-align") assert.doesNotMatch(value, /left|right/, where);
+      assert.doesNotMatch(value, /#[0-9a-fA-F]{3,8}\b|\b(rgb|hsl|oklch)a?\(/, `no literal colour: ${where}`);
+      assert.doesNotMatch(property, /\banimation/, `nothing here animates on its own: ${where}`);
+      if (property === "border-radius") assert.match(value, /^(?:var\(--fui-radius-[a-z0-9]+\)|1px)$/, `a radius from the scale: ${where}`);
+      if (property.includes("transition")) assert.ok(at.includes("@media (prefers-reduced-motion: no-preference)"), `every transition sits inside the reduced-motion guard: ${where}`);
     }
-  }
-  assert.equal(block.slice(closed + 1).replace(/\/\*[\s\S]*?\*\//g, "").trim(), "", "nothing follows the block");
-  const css = block.replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.doesNotMatch(css, /(^|[\s;{])(left|right|top|bottom|width|height|min-width|max-width|min-height|max-height)\s*:/m, "sizes and sides are logical");
-  assert.doesNotMatch(css, /(margin|padding|border)-(left|right|top|bottom)\b/);
-  assert.doesNotMatch(css, /text-align:\s*(left|right)/);
-  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|\b(rgb|hsl|oklch)a?\(/, "no literal colour");
-  assert.doesNotMatch(css, /\banimation(-name)?\s*:/, "nothing here animates on its own");
-  for (const [, value] of css.matchAll(/border-radius:\s*([^;]+);/g)) assert.match(value!, /^(?:var\(--fui-radius-[a-z0-9]+\)|1px)$/, `a radius from the scale: ${value}`);
-  // Every transition sits inside the reduced-motion guard.
-  const guarded = media("(prefers-reduced-motion: no-preference)");
-  assert.equal(css.split("transition").length, guarded.split("transition").length);
 });
 
 test("choice tiles: a pick, a verdict and a ruled-out option each have a form that does not rest on colour", () => {
-  assert.match(rule(".fui-choice-option"), /min-block-size: 2\.75rem;/);
-  assert.match(rule(".fui-choice-option"), /border: 1px solid var\(--fui-choice-edge\);/);
-  assert.match(rule(".fui-choice-option"), /border-radius: var\(--fui-radius-md\);/);
-  assert.match(rule(".fui-choice-option[data-checked]"), /--fui-choice-surface: color-mix\(in oklab, var\(--brand\) var\(--fui-tint-strength\), var\(--card\)\);/);
-  assert.match(rule(".fui-choice-option[data-checked] .fui-choice-marker"), /background: var\(--brand\);/);
-  assert.match(rule('.fui-choice-option[data-result="correct"]'), /var\(--success\) var\(--fui-tint-strength\).*--fui-choice-ink: var\(--fui-success-ink\);/s);
-  assert.match(rule('.fui-choice-option[data-result="incorrect"]'), /var\(--destructive\) var\(--fui-tint-strength\).*--fui-choice-ink: var\(--fui-danger-ink\);/s);
-  assert.match(rule('.fui-choice-option[data-result="missed"]'), /border-style: dashed;/);
-  assert.match(rule(".fui-choice-option[data-ruled-out] .fui-choice-label"), /text-decoration: line-through;/);
-  assert.match(rule(".fui-choice-marker"), /border-radius: var\(--fui-radius-xs\);.*font-family: var\(--fui-font-label\);/s);
-  assert.match(rule(".fui-choice-state"), /inline-size: 1\.125rem;/, "the tick's room is kept, so a pick moves nothing");
+  const option = declared(styles, ".fui-choice-option");
+  assert.equal(option["min-block-size"], "2.75rem");
+  assert.equal(option.border, "1px solid var(--fui-choice-edge)");
+  assert.equal(option["border-radius"], "var(--fui-radius-md)");
+  assert.equal(declared(styles, ".fui-choice-option[data-checked]")["--fui-choice-surface"], "color-mix(in oklab, var(--brand) var(--fui-tint-strength), var(--card))");
+  assert.equal(declared(styles, ".fui-choice-option[data-checked] .fui-choice-marker").background, "var(--brand)");
+  for (const [result, tone, ink] of [["correct", "--success", "--fui-success-ink"], ["incorrect", "--destructive", "--fui-danger-ink"]]) {
+    const verdict = declared(styles, `.fui-choice-option[data-result="${result}"]`);
+    assert.equal(verdict["--fui-choice-surface"], `color-mix(in oklab, var(${tone}) var(--fui-tint-strength), var(--card))`);
+    assert.equal(verdict["--fui-choice-ink"], `var(${ink})`);
+  }
+  assert.equal(declared(styles, '.fui-choice-option[data-result="missed"]')["border-style"], "dashed");
+  assert.equal(declared(styles, ".fui-choice-option[data-ruled-out] .fui-choice-label")["text-decoration"], "line-through");
+  const marker = declared(styles, ".fui-choice-marker");
+  assert.equal(marker["border-radius"], "var(--fui-radius-xs)");
+  assert.equal(marker["font-family"], "var(--fui-font-label)");
+  assert.equal(declared(styles, ".fui-choice-state")["inline-size"], "1.125rem", "the tick's room is kept, so a pick moves nothing");
   // Columns: as many as fit, never more than asked for.
-  assert.match(rule(".fui-choice-group[data-columns]"), /repeat\(\s*auto-fit,/);
-  assert.match(rule(".fui-choice-group[data-columns]"), /var\(--fui-choice-columns\)/);
+  const columns = declared(styles, ".fui-choice-group[data-columns]")["grid-template-columns"];
+  assert.match(columns, /^repeat\(auto-fit, /);
+  assert.match(columns, /var\(--fui-choice-columns\)/);
   // Hover only where there is a pointer that hovers, and not on a group that can no longer change.
-  assert.match(media("(hover: hover)"), /\.fui-choice-group:not\(\[data-readonly\]\) \.fui-choice-option:not\(\[data-disabled\], \[data-checked\]\):hover/);
-  assert.match(media("(pointer: coarse)"), /\.fui-choice-group\[data-size="sm"\] \.fui-choice-option \{\s*min-block-size: 2\.75rem;/);
-  const forced = media("(forced-colors: active)");
-  assert.match(forced, /\.fui-choice-option\[data-checked\] \{\s*border: 2px solid Highlight;/);
-  assert.match(forced, /\.fui-choice-option\[data-checked\] \.fui-choice-marker \{\s*forced-color-adjust: none;\s*border-color: Highlight;\s*background: Highlight;\s*color: HighlightText;/);
-  assert.match(forced, /\.fui-choice-option\[data-result="correct"\] \{\s*border: 2px solid CanvasText;/);
-  assert.match(forced, /\.fui-choice-option\[data-result="incorrect"\] \{\s*border: 3px double CanvasText;/);
-  assert.match(forced, /\.fui-choice-option\[data-result="missed"\] \{\s*border: 2px dashed CanvasText;/);
-  assert.doesNotMatch(forced, /var\(--/, "only system colours in forced colors");
+  const hovered = ".fui-choice-group:not([data-readonly]) .fui-choice-option:not([data-disabled], [data-checked]):hover";
+  assert.equal(declared(styles, hovered, "(hover: hover)")["--fui-choice-surface"], "var(--fui-surface-hover)");
+  assert.equal(declared(styles, '.fui-choice-group[data-size="sm"] .fui-choice-option', "(pointer: coarse)")["min-block-size"], "2.75rem");
+  assert.equal(forced(".fui-choice-option[data-checked]").border, "2px solid Highlight");
+  assert.deepEqual(forced(".fui-choice-option[data-checked] .fui-choice-marker"), { "forced-color-adjust": "none", "border-color": "Highlight", background: "Highlight", color: "HighlightText" });
+  assert.equal(forced('.fui-choice-option[data-result="correct"]').border, "2px solid CanvasText");
+  assert.equal(forced('.fui-choice-option[data-result="incorrect"]').border, "3px double CanvasText");
+  assert.equal(forced('.fui-choice-option[data-result="missed"]').border, "2px dashed CanvasText");
+  for (const { selectors, at, declarations } of own)
+    if (at.includes("@media (forced-colors: active)")) assert.doesNotMatch(String(declarations), /var\(--/, `only system colours in forced colors: ${selectors}`);
 });
 
 test("the card and its ratings: the empty live region takes no gap, keys go where nothing hovers, targets reach 44 px", () => {
-  assert.match(rule(".fui-reveal-card"), /border-radius: var\(--fui-radius-plate\);/);
-  assert.match(rule(".fui-reveal-card-back:empty"), /margin-block-end: calc\(-1 \* var\(--fui-reveal-gap\)\);/);
-  assert.doesNotMatch(rule(".fui-reveal-card-back:empty"), /display: none/, "a live region that is not rendered announces nothing");
-  assert.match(rule(".fui-reveal-card-show"), /min-block-size: var\(--fui-control-height-lg\);/);
-  assert.match(rule(".fui-rating"), /min-block-size: var\(--fui-control-height-lg\);/);
-  assert.match(rule(".fui-rating-bar"), /container: fui-rating-bar \/ inline-size;/);
-  assert.match(block, /@container fui-rating-bar \(max-width: 22rem\) \{[^@]*\.fui-rating-hint \{\s*display: none;/);
-  const touch = media("(hover: none)");
-  assert.match(touch, /\.fui-rating-key,\s*\.fui-reveal-card-key \{\s*display: none;/);
-  assert.match(media("(pointer: coarse)", ".fui-rating-key,"), /\.fui-rating \{\s*min-block-size: 2\.75rem;/);
-  assert.match(rule('.fui-rating[aria-disabled="true"]'), /cursor: not-allowed;/);
+  assert.equal(declared(styles, ".fui-reveal-card")["border-radius"], "var(--fui-radius-plate)");
+  const empty = declared(styles, ".fui-reveal-card-back:empty");
+  assert.equal(empty["margin-block-end"], "calc(-1 * var(--fui-reveal-gap))");
+  assert.equal(empty.display, undefined, "a live region that is not rendered announces nothing");
+  assert.equal(declared(styles, ".fui-reveal-card-show")["min-block-size"], "var(--fui-control-height-lg)");
+  assert.equal(declared(styles, ".fui-rating")["min-block-size"], "var(--fui-control-height-lg)");
+  assert.equal(declared(styles, ".fui-rating-bar").container, "fui-rating-bar / inline-size");
+  assert.equal(declared(styles, ".fui-rating-hint", "fui-rating-bar (max-width: 22rem)").display, "none");
+  for (const key of [".fui-rating-key", ".fui-reveal-card-key"]) assert.equal(declared(styles, key, "(hover: none)").display, "none", key);
+  assert.equal(declared(styles, ".fui-rating", "(pointer: coarse)")["min-block-size"], "2.75rem");
+  assert.equal(declared(styles, '.fui-rating[aria-disabled="true"]').cursor, "not-allowed");
 });
 
 test("step controls: the play key shows its word, the chevrons turn with the page, a pressed speed has a bar in forced colors", () => {
-  assert.match(rule(".fui-step-controls-play .fui-toolbar-label"), /position: static;.*clip-path: none;/s);
-  assert.match(rule(".fui-step-controls .fui-button.fui-step-controls-play"), /aspect-ratio: auto;/);
-  assert.match(rule(".fui-step-controls-chevron:dir(rtl)"), /transform: scaleX\(-1\);/);
-  assert.match(rule(".fui-step-controls-count"), /font-family: var\(--fui-font-label\);.*font-size: var\(--fui-text-label\);.*font-variant-numeric: tabular-nums;/s);
-  assert.match(rule(".fui-step-controls-speeds"), /margin-inline-start: auto;/);
-  assert.match(media("(forced-colors: active)"), /\.fui-step-controls-speed\[aria-pressed="true"\]::after \{[^}]*background: Highlight;/);
+  const word = declared(styles, ".fui-step-controls-play .fui-toolbar-label");
+  assert.equal(word.position, "static");
+  assert.equal(word["clip-path"], "none");
+  assert.equal(declared(styles, ".fui-step-controls .fui-button.fui-step-controls-play")["aspect-ratio"], "auto");
+  assert.equal(declared(styles, ".fui-step-controls-chevron:dir(rtl)").transform, "scaleX(-1)");
+  const count = declared(styles, ".fui-step-controls-count");
+  assert.equal(count["font-family"], "var(--fui-font-label)");
+  assert.equal(count["font-size"], "var(--fui-text-label)");
+  assert.equal(count["font-variant-numeric"], "tabular-nums");
+  assert.equal(declared(styles, ".fui-step-controls-speeds")["margin-inline-start"], "auto");
+  assert.equal(forced('.fui-step-controls-speed[aria-pressed="true"]::after').background, "Highlight");
 });
 
 test("progress parts and marks: states read apart without colour, buttons are targets, marks are placed from the start", () => {
-  assert.match(rule(".fui-progress-part::before"), /inset-block: calc\(50% - var\(--fui-progress-thickness\) \/ 2 - var\(--fui-progress-part-rise\)\);.*background: var\(--border\);/s);
-  assert.match(rule('.fui-progress-part[data-state="done"]::before'), /background: var\(--fui-progress-fill\);/);
-  assert.match(rule('.fui-progress-part[data-state="correct"]::before'), /background: var\(--success\);/);
-  const incorrect = rule('.fui-progress-part[data-state="incorrect"]::before');
-  const skipped = rule('.fui-progress-part[data-state="skipped"]::before');
-  assert.match(incorrect, /repeating-linear-gradient\(90deg, var\(--destructive\) 0 0\.375rem, transparent/);
-  assert.match(skipped, /repeating-linear-gradient\(90deg, var\(--muted-foreground\) 0 0\.125rem, transparent/);
-  assert.match(rule('.fui-progress-part[data-state="current"]'), /--fui-progress-part-rise: 2px;/);
-  assert.match(rule('.fui-progress-part[data-state="current"]::before'), /border: 1\.5px solid var\(--foreground\);/);
-  assert.match(rule("button.fui-progress-part"), /block-size: 1\.5rem;/);
-  assert.match(media("(pointer: coarse)", "button.fui-progress-part:hover"), /button\.fui-progress-part \{\s*block-size: 2\.75rem;/);
-  assert.match(rule(".fui-progress-mark"), /inset-inline-start: var\(--fui-progress-mark-at\);.*inline-size: 0;/s);
-  assert.match(rule(".fui-progress-mark-tick"), /block-size: calc\(var\(--fui-progress-thickness\) \+ 0\.375rem\);/);
-  assert.match(rule('.fui-progress-mark[data-align="start"] .fui-progress-mark-caption'), /align-self: flex-start;/);
-  assert.match(rule('.fui-progress-mark[data-align="end"] .fui-progress-mark-caption'), /align-self: flex-end;/);
-  assert.match(rule(".fui-progress-rail[data-captions]"), /padding-block-end:/);
-  const forced = media("(forced-colors: active)");
-  assert.match(forced, /\.fui-progress-part:is\(\[data-state="done"\], \[data-state="correct"\]\)::before \{\s*background: Highlight;/);
-  assert.match(forced, /\.fui-progress-part\[data-state="incorrect"\]::before \{\s*forced-color-adjust: none;[^}]*repeating-linear-gradient\(90deg, CanvasText/);
-  assert.match(forced, /\.fui-progress-part\[data-state="current"\]::before \{\s*border: 2px solid Highlight;/);
-  assert.match(forced, /\.fui-progress-mark-tick \{\s*background: CanvasText;/);
+  const line = declared(styles, ".fui-progress-part::before");
+  assert.equal(line["inset-block"], "calc(50% - var(--fui-progress-thickness) / 2 - var(--fui-progress-part-rise))");
+  assert.equal(line.background, "var(--border)");
+  const state = (name: string) => `.fui-progress-part[data-state="${name}"]::before`;
+  assert.equal(declared(styles, state("done")).background, "var(--fui-progress-fill)");
+  assert.equal(declared(styles, state("correct")).background, "var(--success)");
+  assert.equal(declared(styles, state("incorrect")).background, "repeating-linear-gradient(90deg, var(--destructive) 0 0.375rem, transparent 0.375rem 0.5625rem)");
+  assert.equal(declared(styles, state("skipped")).background, "repeating-linear-gradient(90deg, var(--muted-foreground) 0 0.125rem, transparent 0.125rem 0.375rem)");
+  assert.equal(declared(styles, '.fui-progress-part[data-state="current"]')["--fui-progress-part-rise"], "2px");
+  assert.equal(declared(styles, state("current")).border, "1.5px solid var(--foreground)");
+  assert.equal(declared(styles, "button.fui-progress-part")["block-size"], "1.5rem");
+  assert.equal(declared(styles, "button.fui-progress-part", "(pointer: coarse)")["block-size"], "2.75rem");
+  const mark = declared(styles, ".fui-progress-mark");
+  assert.equal(mark["inset-inline-start"], "var(--fui-progress-mark-at)");
+  assert.equal(mark["inline-size"], "0");
+  assert.equal(declared(styles, ".fui-progress-mark-tick")["block-size"], "calc(var(--fui-progress-thickness) + 0.375rem)");
+  for (const align of ["start", "end"]) assert.equal(declared(styles, `.fui-progress-mark[data-align="${align}"] .fui-progress-mark-caption`)["align-self"], `flex-${align}`);
+  assert.ok(declared(styles, ".fui-progress-rail[data-captions]")["padding-block-end"]);
+  assert.equal(forced('.fui-progress-part:is([data-state="done"], [data-state="correct"])::before').background, "Highlight");
+  assert.equal(forced(state("incorrect"))["forced-color-adjust"], "none");
+  assert.equal(forced(state("incorrect")).background, "repeating-linear-gradient(90deg, CanvasText 0 0.375rem, transparent 0.375rem 0.5625rem)");
+  assert.equal(forced(state("current")).border, "2px solid Highlight");
+  assert.equal(forced(".fui-progress-mark-tick").background, "CanvasText");
 });
 
 test("marks, notes and diffs: the line's style is the severity, and a removal and an addition differ by their line", () => {
-  assert.match(rule(".fui-mark"), /text-decoration: underline solid var\(--fui-marked-ink\) 2px;/);
-  assert.match(rule('.fui-mark[data-severity="warning"]'), /text-decoration-style: dashed;/);
-  assert.match(rule('.fui-mark[data-severity="note"]'), /text-decoration-style: dotted;/);
-  assert.doesNotMatch(rule(".fui-mark-number"), /display: inline-block/, "an inline number cannot wrap away from its word");
-  assert.match(rule('.fui-annotation[data-severity="warning"] .fui-annotation-number'), /border-style: dashed;/);
-  assert.match(rule('.fui-annotation[data-severity="note"] .fui-annotation-number'), /border-style: dotted;/);
-  assert.match(rule('.fui-annotation-fragment[data-kind="before"]'), /text-decoration: line-through;/);
-  assert.match(rule('.fui-annotation-fragment[data-kind="after"]'), /text-decoration: underline;/);
-  assert.match(rule(".fui-annotation-arrow:dir(rtl)"), /transform: scaleX\(-1\);/);
-  assert.match(rule(".fui-text-diff del"), /text-decoration: line-through;/);
-  assert.match(rule(".fui-text-diff ins"), /text-decoration: underline 2px;/);
-  assert.match(media("(forced-colors: active)"), /\.fui-mark \{\s*background: Mark;\s*color: MarkText;/);
+  assert.equal(declared(styles, ".fui-mark")["text-decoration"], "underline solid var(--fui-marked-ink) 2px");
+  for (const [severity, line] of [["warning", "dashed"], ["note", "dotted"]]) {
+    assert.equal(declared(styles, `.fui-mark[data-severity="${severity}"]`)["text-decoration-style"], line);
+    assert.equal(declared(styles, `.fui-annotation[data-severity="${severity}"] .fui-annotation-number`)["border-style"], line);
+  }
+  const number = declared(styles, ".fui-mark-number");
+  assert.ok(number["vertical-align"]);
+  assert.equal(number.display, undefined, "an inline number cannot wrap away from its word");
+  assert.equal(declared(styles, '.fui-annotation-fragment[data-kind="before"]')["text-decoration"], "line-through");
+  assert.equal(declared(styles, '.fui-annotation-fragment[data-kind="after"]')["text-decoration"], "underline");
+  assert.equal(declared(styles, ".fui-annotation-arrow:dir(rtl)").transform, "scaleX(-1)");
+  assert.equal(declared(styles, ".fui-text-diff del")["text-decoration"], "line-through");
+  assert.equal(declared(styles, ".fui-text-diff ins")["text-decoration"], "underline 2px");
+  assert.equal(forced(".fui-mark").background, "Mark");
+  assert.equal(forced(".fui-mark").color, "MarkText");
 });

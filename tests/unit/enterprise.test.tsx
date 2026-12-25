@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { Alert, AlertTitle, Card, CardHeader, CardTitle, CardContent, NativeCheckbox, NativeSelect, StatePanel, Table, TableHeader, TableHead, TableBody, TableRow, TableCell, BulkActions } from "../../packages/ui/src/index";
 import { buttonVariants } from "../../packages/ui/src/button-variants";
-import { uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 test("native controls preserve form names, values and disabled semantics", () => {
   const html = renderToStaticMarkup(<form><NativeSelect name="account" defaultValue="support" required><option value="support">Support</option></NativeSelect><NativeCheckbox name="confirmed" value="yes" defaultChecked disabled /></form>);
@@ -41,11 +41,13 @@ test("server link styles have no client boundary and dark mode supports either h
 
 test("segmented toggles get a 44 px hit area on touch and narrow screens without growing their group", () => {
   const styles = uiStyles();
-  const at = styles.indexOf(".fui-toggle::before");
-  assert.ok(at > 0, "the toggle extends its hit area with a pseudo-element");
-  assert.match(styles.slice(styles.lastIndexOf("@media", at), at), /^@media \(max-width: 767px\), \(pointer: coarse\)/);
-  assert.match(styles.slice(at, at + 200), /inset-block: -3px/);
-  // A painted 44 px default would make a theme switcher three 44 px squares and break a 390 px site header: only size="lg" paints the whole height.
-  assert.doesNotMatch(styles.slice(styles.lastIndexOf("@media", at), at + 900), /\.fui-toggle,\s*\.fui-toggle-group\[data-size\] \.fui-toggle/);
-  assert.match(styles.slice(at, at + 900), /\.fui-toggle-group\[data-size="lg"\] \.fui-toggle::before \{\s*content: none;/);
+  const touch = "(max-width: 767px), (pointer: coarse)";
+  // The key reaches 3 px past itself with a pseudo-element, a segmented tab as well as a toggle.
+  for (const key of [".fui-toggle", '.fui-tabs-list[data-variant="segmented"] .fui-tab']) {
+    assert.deepEqual(declared(styles, `${key}::before`, touch), { content: '""', position: "absolute", "inset-block": "-3px", "inset-inline": "0" }, key);
+    // A painted 44 px default would make a theme switcher three 44 px squares and break a 390 px site header: only size="lg" paints the whole height.
+    assert.deepEqual(declared(styles, key, touch), { position: "relative" }, key);
+  }
+  assert.ok(!styleRules(styles).some(({ selectors }) => selectors.includes(".fui-toggle-group[data-size] .fui-toggle")));
+  assert.equal(declared(styles, '.fui-toggle-group[data-size="lg"] .fui-toggle::before', touch).content, "none");
 });

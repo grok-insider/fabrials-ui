@@ -3,40 +3,34 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ActivityDisclosure, Sources } from "../../packages/ai-ui/src/index";
-import { aiStyles } from "./read-styles";
+import { aiStyles, declared, standsIn, styleRules } from "./read-styles";
 
-const source = aiStyles();
-const styles = source.replace(/\/\*[\s\S]*?\*\//g, "");
+const styles = aiStyles();
+const active = "(forced-colors: active)";
 
-/** The body of the block that opens at `marker`, between its braces. */
-function blockAt(css: string, marker: string, from = 0): string {
-  const start = css.indexOf(marker, from);
-  assert.ok(start >= 0, `missing ${marker}`);
-  const open = css.indexOf("{", start);
-  let depth = 0;
-  for (let at = open; at < css.length; at += 1) {
-    if (css[at] === "{") depth += 1;
-    if (css[at] === "}" && --depth === 0) return css.slice(open + 1, at);
-  }
-  throw new Error(`unbalanced block at ${marker}`);
-}
-
-type Rule = { selectors: string[]; body: string };
-function rulesOf(block: string): Rule[] {
-  return [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({
-    selectors: match[1]!.split(/,(?![^(]*\))/).map((selector) => selector.replace(/\s+/g, " ").trim()),
-    body: match[2]!.replace(/\s+/g, " ").trim(),
-  }));
-}
-const declared = (rules: Rule[], selector: string) => {
-  const bodies = rules.filter((rule) => rule.selectors.includes(selector)).map((rule) => rule.body);
-  assert.ok(bodies.length > 0, `no rule for ${selector}`);
-  return bodies.join(" ");
-};
-
-// The chat pieces' own block of 0.12, in the components layer, and the markdown one, in utilities.
-const pieces = blockAt(source, "@layer components {\n  /* 0.12: right to left, forced colors and print for the chat pieces */").replace(/\/\*[\s\S]*?\*\//g, "");
-const markdown = blockAt(source, "@layer utilities {\n  /* 0.12: markdown right to left and in print */").replace(/\/\*[\s\S]*?\*\//g, "");
+// Every selector that gives one of the older chat pieces a form in forced colors.
+const FORCED = [
+  ".fui-activity-dot",
+  ".fui-activity-icon[data-live] .fui-activity-dot::after",
+  '.fui-attachment[data-status="error"]',
+  '.fui-attachment[data-variant="grid"] .fui-attachment-remove:not(:focus-visible)',
+  '.fui-chat-message[data-role="user"] > .fui-chat-message-body',
+  ".fui-citation-chip",
+  ".fui-citation-chip[data-active]::after",
+  ".fui-composer:has(.fui-composer-input:focus-visible)",
+  '.fui-composer-pill[data-state="on"]',
+  '.fui-composer-pill[data-state="on"]::after',
+  ".fui-search-step-rail::before",
+  ".fui-search-step[data-live] .fui-search-step-badge",
+  ".fui-source-card[data-active]",
+  ".fui-source-card[data-active]::before",
+  ".fui-source-number",
+  ".fui-voice-dot",
+  '.fui-voice-button[data-status="error"]',
+  '.fui-voice-button[data-status="recording"]',
+  '.fui-voice-button[data-status="recording"]::after',
+];
+const forced = (selector: string) => declared(styles, selector, active);
 
 // A declaration that names a side of the screen. The only one left is the streaming caret, which a script places from
 // getBoundingClientRect, in the screen's own coordinates, in either direction.
@@ -124,7 +118,7 @@ test("the scan for physical declarations finds each kind", () => {
 });
 
 test("no declaration of the ai-ui sheet names a side of the screen", () => {
-  const found = physicalDeclarations(source);
+  const found = physicalDeclarations(styles);
   assert.deepEqual(
     found.filter((declaration) => !Object.hasOwn(PHYSICAL_ON_PURPOSE, declaration)),
     [],
@@ -134,103 +128,92 @@ test("no declaration of the ai-ui sheet names a side of the screen", () => {
 });
 
 test("what follows the reading direction is written from the inline start", () => {
-  const rule = (selector: string) => {
-    const at = styles.indexOf(selector);
-    assert.ok(at >= 0, `missing rule ${selector}`);
-    return styles.slice(at, styles.indexOf("}", at) + 1).replace(/\s+/g, " ");
-  };
-  assert.match(rule(".fui-markdown :is(ul, ol) {"), /padding-inline-start: 1\.375rem;/);
-  assert.match(rule(".fui-markdown blockquote {"), /padding-inline: var\(--fui-space-4\) 0; border-inline-start: 2px solid var\(--border\);/);
-  assert.match(rule('.fui-markdown :is(th, [data-streamdown="table-header-cell"]) {'), /text-align: start;/);
-  assert.match(rule(".fui-activity-trigger {"), /margin-inline-start: calc\(-1 \* var\(--fui-space-2\)\);[^}]*text-align: start;/);
-  assert.match(rule(".fui-activity-body {"), /margin-inline: var\(--fui-space-2\) 0; padding-inline-start: var\(--fui-space-3\); border-inline-start: 1px solid var\(--border\);/);
-  assert.match(rule('.fui-chat-message:not([data-role="user"]) > .fui-message-actions {'), /margin-inline-start: calc\(-1 \* var\(--fui-space-2\)\);/);
-  assert.match(rule('.fui-attachment[data-variant="grid"] .fui-attachment-remove {'), /inset-inline-end: var\(--fui-space-1-5\);/);
-  assert.match(rule(".fui-voice-dot {"), /inset-inline-end: -0\.25rem;/);
-  assert.match(rule(".fui-sources-preview-item + .fui-sources-preview-item {"), /margin-inline-start: -0\.25rem;/);
+  const logical: Array<[string, Record<string, string>]> = [
+    [".fui-markdown :is(ul, ol)", { "padding-inline-start": "1.375rem" }],
+    [".fui-markdown blockquote", { "padding-inline": "var(--fui-space-4) 0", "border-inline-start": "2px solid var(--border)" }],
+    ['.fui-markdown :is(th, [data-streamdown="table-header-cell"])', { "text-align": "start" }],
+    [".fui-activity-trigger", { "margin-inline-start": "calc(-1 * var(--fui-space-2))", "text-align": "start" }],
+    [".fui-activity-body", { "margin-inline": "var(--fui-space-2) 0", "padding-inline-start": "var(--fui-space-3)", "border-inline-start": "1px solid var(--border)" }],
+    ['.fui-chat-message:not([data-role="user"]) > .fui-message-actions', { "margin-inline-start": "calc(-1 * var(--fui-space-2))" }],
+    ['.fui-attachment[data-variant="grid"] .fui-attachment-remove', { "inset-inline-end": "var(--fui-space-1-5)" }],
+    [".fui-voice-dot", { "inset-inline-end": "-0.25rem" }],
+    [".fui-sources-preview-item + .fui-sources-preview-item", { "margin-inline-start": "-0.25rem" }],
+  ];
+  for (const [selector, wanted] of logical)
+    for (const [property, value] of Object.entries(wanted)) assert.equal(declared(styles, selector)[property], value, `${selector} { ${property} }`);
 });
 
 test("code and mathematics stay left to right; marks and arrows that draw a direction turn with the page", () => {
-  assert.match(styles, /\.fui-markdown :is\(\[data-streamdown="inline-code"\], :not\(pre\) > code\) \{\s*direction: ltr;\s*unicode-bidi: isolate;/);
-  assert.match(styles, /:is\(\.fui-code-block-body, \.fui-markdown \[data-streamdown="code-block-body"\]\) \{\s*direction: ltr;/);
-  const rtl = rulesOf(markdown);
-  assert.equal(declared(rtl, ".fui-markdown :is(.katex, .katex-display)"), "direction: ltr; unicode-bidi: isolate;");
-  const turned = rulesOf(pieces);
-  assert.equal(declared(turned, '.fui-agent-mark:is([data-variant="scan"], [data-variant="lines"], [data-variant="type"]):dir(rtl)'), "scale: -1 1;");
-  assert.equal(declared(turned, ".fui-search-step-open:dir(rtl) > svg"), "scale: -1 1;");
-  assert.match(declared(turned, ".fui-generation-page > span:dir(rtl)"), /repeating-linear-gradient\(270deg, currentColor 0 4px, transparent 4px 6px\)/);
+  const inline = declared(styles, '.fui-markdown :is([data-streamdown="inline-code"], :not(pre) > code)');
+  assert.deepEqual([inline.direction, inline["unicode-bidi"]], ["ltr", "isolate"]);
+  assert.equal(declared(styles, ':is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"])').direction, "ltr");
+  assert.deepEqual(declared(styles, ".fui-markdown :is(.katex, .katex-display)"), { direction: "ltr", "unicode-bidi": "isolate" });
+  const turned = (selector: string) => declared(styles, selector);
+  assert.deepEqual(turned('.fui-agent-mark:is([data-variant="scan"], [data-variant="lines"], [data-variant="type"]):dir(rtl)'), { scale: "-1 1" });
+  assert.deepEqual(turned(".fui-search-step-open:dir(rtl) > svg"), { scale: "-1 1" });
+  assert.equal(turned(".fui-generation-page > span:dir(rtl)").background, "repeating-linear-gradient(270deg, currentColor 0 4px, transparent 4px 6px)");
   // An address reads left to right, its host before its path.
-  assert.equal(declared(turned, ":is(.fui-source-card .fui-source-meta, .fui-search-result-host, .fui-search-result-path):dir(rtl)"), "direction: ltr; text-align: end;");
-  assert.equal(declared(turned, ".fui-search-result-host:dir(rtl)"), "order: 1;");
+  assert.deepEqual(turned(":is(.fui-source-card .fui-source-meta, .fui-search-result-host, .fui-search-result-path):dir(rtl)"), { direction: "ltr", "text-align": "end" });
+  assert.deepEqual(turned(".fui-search-result-host:dir(rtl)"), { order: "1" });
 });
 
 test("the older chat pieces have a form in forced colors", () => {
-  const rules = rulesOf(blockAt(pieces, "@media (forced-colors: active)"));
-  assert.deepEqual(
-    rules.flatMap((rule) => rule.selectors).sort(),
-    [
-      ".fui-activity-dot",
-      ".fui-activity-icon[data-live] .fui-activity-dot::after",
-      '.fui-attachment[data-status="error"]',
-      '.fui-attachment[data-variant="grid"] .fui-attachment-remove:not(:focus-visible)',
-      '.fui-chat-message[data-role="user"] > .fui-chat-message-body',
-      ".fui-citation-chip",
-      ".fui-citation-chip[data-active]::after",
-      ".fui-composer:has(.fui-composer-input:focus-visible)",
-      '.fui-composer-pill[data-state="on"]',
-      '.fui-composer-pill[data-state="on"]::after',
-      ".fui-search-step-rail::before",
-      ".fui-search-step[data-live] .fui-search-step-badge",
-      ".fui-source-card[data-active]",
-      ".fui-source-card[data-active]::before",
-      ".fui-source-number",
-      ".fui-voice-dot",
-      '.fui-voice-button[data-status="error"]',
-      '.fui-voice-button[data-status="recording"]',
-      '.fui-voice-button[data-status="recording"]::after',
-    ].sort(),
-  );
+  const classes = (selector: string) => selector.match(/\.fui-[\w-]+/g) ?? [];
+  const pieces = new Set(FORCED.flatMap(classes));
+  // A rule of theirs in another query for forced colors, a narrower one, comes with that query in front.
+  const found = styleRules(styles)
+    .filter(({ at }) => String(at).includes(active))
+    .flatMap((rule) => rule.selectors.map((selector) => (standsIn(rule, [active]) ? selector : `${rule.at.join(" ")} ${selector}`)))
+    .filter((selector) => classes(selector).some((name) => pieces.has(name)));
+  assert.deepEqual(found.sort(), [...FORCED].sort());
   // An edge where there was a fill.
-  assert.match(declared(rules, ".fui-citation-chip"), /outline: 1px solid LinkText; outline-offset: -1px;/);
-  assert.match(declared(rules, '.fui-chat-message[data-role="user"] > .fui-chat-message-body'), /outline: 1px solid CanvasText; outline-offset: -1px;/);
+  assert.deepEqual(forced(".fui-citation-chip"), { outline: "1px solid LinkText", "outline-offset": "-1px" });
+  assert.deepEqual(forced('.fui-chat-message[data-role="user"] > .fui-chat-message-body'), { outline: "1px solid CanvasText", "outline-offset": "-1px" });
   // Pressed, recording and active: a Highlight bar on a pseudo-element.
   for (const selector of ['.fui-composer-pill[data-state="on"]::after', '.fui-voice-button[data-status="recording"]::after', ".fui-citation-chip[data-active]::after", ".fui-source-card[data-active]::before"]) {
-    assert.match(declared(rules, selector), /content: ""; position: absolute;[^}]*background: Highlight;/, selector);
+    const bar = forced(selector);
+    assert.deepEqual([bar.content, bar.position, bar.background], ['""', "absolute", "Highlight"], selector);
   }
-  assert.match(declared(rules, '.fui-composer-pill[data-state="on"]'), /position: relative; border-color: Highlight;/);
-  assert.match(declared(rules, ".fui-voice-dot"), /background: Highlight;/);
-  assert.match(declared(rules, '.fui-attachment[data-status="error"]'), /border-style: dashed;/);
-  assert.match(declared(rules, ".fui-search-step[data-live] .fui-search-step-badge"), /border-color: Highlight;/);
+  assert.deepEqual(forced('.fui-composer-pill[data-state="on"]'), { position: "relative", "border-color": "Highlight" });
+  for (const dot of [".fui-voice-dot", ".fui-activity-dot", ".fui-activity-icon[data-live] .fui-activity-dot::after"]) assert.equal(forced(dot).background, "Highlight", dot);
+  for (const failed of ['.fui-voice-button[data-status="error"]', '.fui-attachment[data-status="error"]']) assert.equal(forced(failed)["border-style"], "dashed", failed);
+  assert.equal(forced(".fui-search-step[data-live] .fui-search-step-badge")["border-color"], "Highlight");
   // The composer's focus was a border colour and a shadow.
-  assert.match(declared(rules, ".fui-composer:has(.fui-composer-input:focus-visible)"), /outline: 2px solid Highlight;/);
+  assert.equal(forced(".fui-composer:has(.fui-composer-input:focus-visible)").outline, "2px solid Highlight");
+});
+
+test("the key that records has the edge of a pressed pill in forced colors, over the tint it wears elsewhere", () => {
+  assert.deepEqual(forced('.fui-voice-button[data-status="recording"]'), { position: "relative", "border-color": "Highlight" });
 });
 
 test("in forced colors a pressed or active piece is never a Highlight fill behind its label nor an outline, and every colour is a system colour", () => {
-  const block = blockAt(pieces, "@media (forced-colors: active)");
-  assert.doesNotMatch(block, /var\(--|#[0-9a-fA-F]{3,8}\b|\brgba?\(|\boklch\(|color-mix\(/);
-  for (const rule of rulesOf(block)) {
-    for (const selector of rule.selectors) {
+  const rules = styleRules(styles).filter(({ at, selectors }) => String(at).includes(active) && selectors.some((selector) => FORCED.includes(selector)));
+  assert.ok(rules.length > 0);
+  for (const { selectors, declarations } of rules) {
+    const own = declarations.map((declaration) => declaration.join(": ")).join("; ");
+    assert.doesNotMatch(own, /var\(--|#[0-9a-fA-F]{3,8}\b|\brgba?\(|\boklch\(|color-mix\(/, String(selectors));
+    for (const selector of selectors) {
       if (!/data-state="on"|data-status="recording"|\[data-active\]/.test(selector) || /::(?:before|after)$/.test(selector)) continue;
-      assert.doesNotMatch(rule.body, /background: Highlight|HighlightText|outline/, selector);
+      assert.doesNotMatch(own, /background: Highlight|HighlightText|outline/, selector);
     }
   }
 });
 
 test("on paper a conversation has no actions and no bubble, a message keeps to one page and code wraps", () => {
-  const paper = rulesOf(blockAt(pieces, "@media print"));
-  assert.equal(declared(paper, ".fui-message-actions"), "display: none;");
-  assert.match(declared(paper, ".fui-chat-message"), /break-inside: avoid;/);
-  assert.match(declared(paper, '.fui-chat-message[data-role="user"] > .fui-chat-message-body'), /border: 0;[^}]*background: none;/);
-  const code = rulesOf(blockAt(markdown, "@media print"));
-  assert.match(declared(code, ".fui-code-block .fui-code-line"), /overflow-wrap: anywhere; white-space: pre-wrap;/);
-  assert.match(declared(code, ':is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"]) pre'), /width: auto;/);
-  assert.match(declared(code, ':is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"], .fui-markdown > pre)'), /overflow: visible;/);
+  const paper = (selector: string) => declared(styles, selector, "@media print");
+  for (const keys of [".fui-message-actions", ':is(.fui-code-block-actions, .fui-markdown [data-streamdown="code-block-actions"])']) assert.deepEqual(paper(keys), { display: "none" }, keys);
+  assert.equal(paper(".fui-chat-message")["break-inside"], "avoid");
+  const words = paper('.fui-chat-message[data-role="user"] > .fui-chat-message-body');
+  assert.deepEqual([words.border, words.background], ["0", "none"]);
+  assert.deepEqual(paper(".fui-code-block .fui-code-line"), { "overflow-wrap": "anywhere", "white-space": "pre-wrap" });
+  assert.equal(paper(':is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"]) pre').width, "auto");
+  assert.equal(paper(':is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"], .fui-markdown > pre)').overflow, "visible");
 });
 
 test("the message actions brighten under the pointer only where there is one", () => {
-  const hover = blockAt(styles, "@media (hover: hover) {\n    .fui-message-action.fui-button:hover");
-  assert.match(hover, /\.fui-message-action\.fui-button:hover \{\s*color: var\(--foreground\);/);
-  assert.equal(styles.match(/\.fui-message-action\.fui-button:hover/g)?.length, 1);
+  const hover = ".fui-message-action.fui-button:hover";
+  assert.equal(declared(styles, hover, "(hover: hover)").color, "var(--foreground)");
+  assert.equal(styleRules(styles).filter(({ selectors }) => String(selectors).includes(hover)).length, 1);
 });
 
 test("a sources and an activity trigger draw the chevron with its own class", () => {

@@ -1,0 +1,492 @@
+/* Dialog, AlertDialog, ConfirmDialog, the veil behind them and SidePanel. */
+@layer components {
+  .fui-dialog {
+    position: fixed;
+    /* one class, as it always was: an override with one class keeps working. --fui-sheet-z is the documented way to move a sheet. */
+    z-index: var(--fui-sheet-z, calc(var(--fui-z-overlay) + 1));
+    width: min(32rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--fui-space-6);
+    border: 1px solid var(--fui-dialog-border, var(--fui-overlay-border));
+    border-radius: var(--fui-radius-2xl);
+    background: var(--fui-dialog-surface, var(--fui-overlay-surface));
+    color: var(--popover-foreground);
+    box-shadow: var(--fui-dialog-shadow, var(--fui-shadow-lg), var(--fui-highlight));
+    backdrop-filter: var(--fui-dialog-filter, var(--fui-overlay-filter));
+    outline: none;
+    transition:
+      opacity var(--fui-duration-slow) var(--fui-ease),
+      transform var(--fui-duration-slow) var(--fui-ease);
+    transition-timing-function: var(--fui-ease-out);
+  }
+  .fui-dialog[data-placement="center"] {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .fui-dialog[data-placement="center"]:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+  /* A sheet. Its placement is four public custom properties, all optional (a drawer under a header sets the first): the block
+     offsets, the stacking level and the width. Their defaults are the full-height panel a sheet has always been. */
+  .fui-dialog:is([data-placement="start"], [data-placement="end"]) {
+    top: var(--fui-sheet-inset-block-start, 0px);
+    height: calc(100dvh - var(--fui-sheet-inset-block-start, 0px) - var(--fui-sheet-inset-block-end, 0px));
+    max-height: calc(100dvh - var(--fui-sheet-inset-block-start, 0px) - var(--fui-sheet-inset-block-end, 0px));
+    width: min(var(--fui-sheet-width, 26rem), 100vw);
+    border-radius: 0;
+    border-block: 0;
+    /* What the notch and the home indicator take from this sheet, less what its own offsets already leave free. Read
+       them in a sheet that draws its own padding (padding="none"). */
+    --fui-sheet-safe-block-start: max(0px, calc(env(safe-area-inset-top, 0px) - var(--fui-sheet-inset-block-start, 0px)));
+    --fui-sheet-safe-block-end: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--fui-sheet-inset-block-end, 0px)));
+  }
+  /* A padded sheet keeps its content clear of them, and of the side inset on the edge it is docked to (a phone on its side).
+     :where keeps these at one class: padding="none", a DialogBody layout and a host's class still decide the padding. */
+  .fui-dialog:where([data-placement="start"], [data-placement="end"]) {
+    padding-block: max(var(--fui-space-6), var(--fui-sheet-safe-block-start)) max(var(--fui-space-6), var(--fui-sheet-safe-block-end));
+  }
+  .fui-dialog:where([data-placement="end"]:not([data-side="end"]), [data-side="end"]:dir(ltr), [data-side="start"]:dir(rtl)) {
+    padding-right: max(var(--fui-space-6), env(safe-area-inset-right, 0px));
+  }
+  .fui-dialog:where([data-placement="start"]:not([data-side="start"]), [data-side="start"]:dir(ltr), [data-side="end"]:dir(rtl)) {
+    padding-left: max(var(--fui-space-6), env(safe-area-inset-left, 0px));
+  }
+  .fui-dialog[data-placement="end"] {
+    right: 0;
+    border-inline-end: 0;
+  }
+  .fui-dialog[data-placement="start"] {
+    left: 0;
+    border-inline-start: 0;
+  }
+  .fui-dialog[data-placement="end"]:is([data-starting-style], [data-ending-style]) {
+    transform: translateX(100%);
+  }
+  .fui-dialog[data-placement="start"]:is([data-starting-style], [data-ending-style]) {
+    transform: translateX(-100%);
+  }
+  /* A logical side (SheetContent side="start" | "end"): the inline start or end edge, so the other one when the page reads right to
+     left. The physical sides above are untouched. */
+  .fui-dialog[data-side="start"],
+  .fui-dialog[data-side="end"] {
+    left: auto;
+    right: auto;
+  }
+  .fui-dialog[data-side="start"] {
+    inset-inline-start: 0;
+  }
+  .fui-dialog[data-side="end"] {
+    inset-inline-end: 0;
+  }
+  .fui-dialog[data-side="start"]:dir(rtl):is([data-starting-style], [data-ending-style]),
+  .fui-dialog[data-side="end"]:dir(ltr):is([data-starting-style], [data-ending-style]) {
+    transform: translateX(100%);
+  }
+  .fui-dialog[data-side="start"]:dir(ltr):is([data-starting-style], [data-ending-style]),
+  .fui-dialog[data-side="end"]:dir(rtl):is([data-starting-style], [data-ending-style]) {
+    transform: translateX(-100%);
+  }
+  .fui-dialog-header {
+    display: grid;
+    gap: var(--fui-space-1-5);
+    padding-inline-end: var(--fui-space-8);
+    margin-bottom: var(--fui-space-5);
+  }
+  .fui-dialog-title {
+    margin: 0;
+    font-size: var(--fui-text-lg);
+    font-weight: var(--fui-weight-semibold);
+    line-height: var(--fui-leading-lg);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .fui-dialog-close {
+    position: absolute;
+    top: var(--fui-space-3);
+    inset-inline-end: var(--fui-space-3);
+    color: var(--muted-foreground);
+  }
+  .fui-dialog:is([data-placement="start"], [data-placement="end"]) > .fui-dialog-close {
+    top: max(var(--fui-space-3), var(--fui-sheet-safe-block-start));
+  }
+  .fui-dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--fui-space-2);
+    margin-top: var(--fui-space-6);
+  }
+  /* Kept mounted while closed (keepMounted): Base UI sets [hidden] on the popup, the scrim and the positioner, and a rule that
+     sets display would beat the user agent's. */
+  .fui-dialog[hidden],
+  .fui-backdrop[hidden] {
+    display: none !important;
+  }
+  .fui-dialog[data-padding="none"] {
+    padding: 0;
+  }
+  .fui-dialog-footer-slot {
+    display: contents;
+  }
+  /* Sizes. A wide or settings dialog is the whole screen on a phone, the way a sheet is: a viewport query, because a dialog is
+     placed against the window, and rem, so a larger text size gives way earlier. */
+  .fui-dialog[data-size="wide"] {
+    width: min(46rem, calc(100vw - 2rem));
+    max-height: min(50rem, calc(100dvh - 3rem));
+  }
+  .fui-dialog[data-size="settings"] {
+    width: min(62rem, calc(100vw - 3rem));
+    height: min(42rem, calc(100dvh - 3rem));
+    max-height: none;
+    border-radius: var(--fui-radius-lg);
+  }
+  @media (min-width: 100rem) {
+    .fui-dialog[data-size="settings"] {
+      width: min(72rem, calc(100vw - 6rem));
+      height: min(48rem, calc(100dvh - 6rem));
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .fui-dialog[data-placement="center"]:is(
+        [data-size="wide"],
+        [data-size="settings"],
+        [data-size="full-narrow"]
+      ) {
+      top: 0;
+      left: 0;
+      width: 100vw;
+      max-width: none;
+      height: 100dvh;
+      max-height: 100dvh;
+      border: 0;
+      border-radius: 0;
+      transform: none;
+    }
+    .fui-dialog[data-placement="center"]:is(
+        [data-size="wide"],
+        [data-size="settings"],
+        [data-size="full-narrow"]
+      ):is([data-starting-style], [data-ending-style]) {
+      transform: none;
+    }
+  }
+  /* A dialog with a DialogBody: fixed header, one scroller, fixed footer. Only a direct DialogBody switches it on, so every dialog
+     without one keeps the plain padded box. The dialog is a size container for its footer. */
+  .fui-dialog:has(> .fui-dialog-body) {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    container: fui-dialog / inline-size;
+  }
+  .fui-dialog:has(> .fui-dialog-body) > .fui-dialog-header {
+    flex: none;
+    margin: 0;
+    padding-block: var(--fui-space-5) var(--fui-space-4);
+    padding-inline: var(--fui-space-5);
+    border-block-end: 1px solid var(--border);
+  }
+  /* The corner X sits in the header row: its title never runs under it. */
+  .fui-dialog[data-close="corner"]:has(> .fui-dialog-body) > .fui-dialog-header {
+    padding-inline-end: calc(var(--fui-control-height-lg) + var(--fui-space-4));
+  }
+  .fui-dialog:has(> .fui-dialog-body) .fui-dialog-title,
+  .fui-dialog:has(> .fui-dialog-body) .fui-dialog-header .fui-description {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .fui-dialog-body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    padding: var(--fui-space-4) var(--fui-space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* A body that scrolls and is a tab stop draws its ring inside: the dialog clips whatever is outside it. */
+  .fui-dialog-body:focus-visible {
+    outline-offset: -2px;
+  }
+  .fui-dialog-body[data-padding="none"] {
+    padding: 0;
+  }
+  .fui-dialog-body[data-scroll="false"] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .fui-dialog:has(> .fui-dialog-body) > .fui-dialog-footer {
+    flex: none;
+    margin: 0;
+    padding: var(--fui-space-3) var(--fui-space-5);
+    border-block-start: 1px solid var(--border);
+  }
+  .fui-dialog:has(> .fui-dialog-body) > .fui-dialog-footer > .fui-button,
+  .fui-dialog:has(> .fui-dialog-body) > .fui-dialog-footer > .fui-dialog-footer-slot > .fui-button {
+    min-block-size: var(--fui-control-height-lg);
+  }
+  @container fui-dialog (max-width: 34rem) {
+    /* A narrow dialog wraps its footer: the secondary buttons share rows and the ink action, last as in the tab order, takes the
+       full row at the bottom, under the thumb. */
+    .fui-dialog-footer {
+      justify-content: stretch;
+    }
+    .fui-dialog-footer > .fui-button,
+    .fui-dialog-footer-slot > .fui-button {
+      flex: 1 1 calc(50% - var(--fui-space-2));
+      min-inline-size: 0;
+    }
+    .fui-dialog-footer > .fui-button[data-variant="default"],
+    .fui-dialog-footer-slot > .fui-button[data-variant="default"] {
+      flex-basis: 100%;
+    }
+  }
+  @media (max-height: 30rem) {
+    /* A short window (a landscape phone): header and body scroll together and only the footer stays, so the text under the title
+       is never squeezed to a few lines. */
+    .fui-dialog:has(> .fui-dialog-body) {
+      display: block;
+      overflow-y: auto;
+      /* The footer sticks over the bottom of this scroller: a focused field is scrolled into view above it, not under it.
+         DialogFooter publishes its height, plus a little air (WebKit reveals the text line of a field, not its box). With no
+         footer the variable is missing, the declaration is invalid at computed-value time and there is no padding. */
+      scroll-padding-block-end: calc(var(--fui-dialog-footer-size) + var(--fui-space-4));
+    }
+    .fui-dialog:has(> .fui-dialog-body) > .fui-dialog-body {
+      overflow: visible;
+    }
+    .fui-dialog:has(> .fui-dialog-body) > .fui-dialog-footer {
+      position: sticky;
+      inset-block-end: 0;
+      z-index: 1;
+      padding-block: var(--fui-space-2) max(var(--fui-space-2), calc(env(safe-area-inset-bottom, 0px) - 1rem));
+      background: var(--fui-dialog-surface, var(--fui-overlay-surface));
+      backdrop-filter: var(--fui-dialog-filter, var(--fui-overlay-filter));
+    }
+  }
+  @media (max-width: 47.99rem) {
+    /* A full-screen dialog keeps its bars clear of the notch and the home indicator. */
+    .fui-dialog[data-size]:has(> .fui-dialog-body) > .fui-dialog-header {
+      padding-block-start: max(var(--fui-space-5), env(safe-area-inset-top, 0px));
+      padding-inline-start: max(var(--fui-space-5), env(safe-area-inset-left, 0px));
+    }
+    /* With the X in the corner the header is a shorter row: the X sits at the top edge and the title beside it. */
+    .fui-dialog[data-size][data-close="corner"]:has(> .fui-dialog-body) > .fui-dialog-header {
+      padding-block-start: max(var(--fui-space-3), env(safe-area-inset-top, 0px));
+    }
+    .fui-dialog[data-size]:has(> .fui-dialog-body) > .fui-dialog-footer {
+      padding-block-end: max(var(--fui-space-3), env(safe-area-inset-bottom, 0px));
+    }
+    .fui-dialog[data-size][data-close="corner"] > .fui-dialog-close {
+      top: max(var(--fui-space-1), env(safe-area-inset-top, 0px));
+      inset-inline-end: max(var(--fui-space-2), env(safe-area-inset-right, 0px));
+    }
+  }
+  /* Inside a dialog or a popover the surface under it is already the overlay's: a see-through surface is not laid twice. */
+  :is(.fui-dialog, .fui-popover) .fui-command {
+    background: transparent;
+  }
+  /* One top for the placement and the height, so they cannot drift apart. The overlay shadow and the highlight are the house
+     recipe for a menu-sized overlay; the corners are a container's (6 px), not a dialog's. */
+  .fui-dialog.fui-command-dialog {
+    --fui-command-top: min(14dvh, 9rem);
+    width: min(36rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - var(--fui-command-top) - 1.5rem);
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--fui-radius-lg);
+    box-shadow: var(--fui-dialog-shadow, var(--fui-shadow-overlay), var(--fui-highlight));
+  }
+  .fui-dialog.fui-command-dialog[data-placement="center"] {
+    top: var(--fui-command-top);
+    transform: translateX(-50%);
+  }
+  /* The command palette is opened by a key, a hundred times a day: it does not travel or grow. It and its veil fade in
+     100 ms, and that is all. */
+  .fui-dialog.fui-command-dialog[data-placement="center"]:is(
+      [data-starting-style],
+      [data-ending-style]
+    ) {
+    transform: translateX(-50%);
+  }
+  .fui-dialog.fui-command-dialog,
+  .fui-dialog.fui-command-dialog[data-ending-style] {
+    transition-duration: var(--fui-duration-fast);
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-dialog {
+      padding: var(--fui-space-5);
+    }
+    .fui-dialog-footer > .fui-button {
+      flex: 1 1 auto;
+    }
+  }
+  .fui-dialog[data-ending-style] {
+    transition-duration: var(--fui-duration);
+    transition-timing-function: var(--fui-ease-exit);
+  }
+  .fui-dialog[data-placement="center"]:is([data-starting-style], [data-ending-style]) {
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+  /* A sheet laid out with a DialogBody has no padding of its own: the safe areas are added around its bars. The docked edge
+     gives up only what the bars' own inset does not already cover. */
+  .fui-dialog:is([data-placement="start"], [data-placement="end"]):has(> .fui-dialog-body) {
+    padding-block: var(--fui-sheet-safe-block-start) var(--fui-sheet-safe-block-end);
+  }
+  .fui-dialog:is([data-placement="end"]:not([data-side="end"]), [data-side="end"]:dir(ltr), [data-side="start"]:dir(rtl)):has(> .fui-dialog-body) {
+    padding-right: max(0px, calc(env(safe-area-inset-right, 0px) - var(--fui-space-5)));
+  }
+  .fui-dialog:is([data-placement="start"]:not([data-side="start"]), [data-side="start"]:dir(ltr), [data-side="end"]:dir(rtl)):has(> .fui-dialog-body) {
+    padding-left: max(0px, calc(env(safe-area-inset-left, 0px) - var(--fui-space-5)));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* A sheet slides and does not fade when motion is allowed; here the fade is all it has. */
+    :root .fui-dialog:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+  }
+  .fui-backdrop {
+    position: fixed;
+    z-index: var(--fui-z-overlay);
+    inset: 0;
+    background: var(--fui-scrim);
+    transition: opacity var(--fui-duration-slow) var(--fui-ease);
+  }
+  .fui-backdrop:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  /* The veil leaves with its panel (150 ms), not 90 ms after it. */
+  .fui-backdrop[data-ending-style] {
+    transition-duration: var(--fui-duration);
+  }
+  .fui-backdrop:has(~ .fui-command-dialog) {
+    transition-duration: var(--fui-duration-fast);
+  }
+  .fui-confirm-dialog-title {
+    overflow-wrap: anywhere;
+  }
+  .fui-confirm-dialog-body {
+    display: grid;
+    gap: var(--fui-space-3);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .fui-side-panel {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: var(--fui-side-panel-width, 22.5rem);
+    max-width: 100%;
+    min-height: 0;
+    background: var(--card);
+    border-inline-start: 1px solid var(--border);
+  }
+  .fui-side-panel[data-side="start"] {
+    border-inline-start: 0;
+    border-inline-end: 1px solid var(--border);
+  }
+  .fui-side-panel-handle {
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-start: -0.25rem;
+    width: 0.5rem;
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+  }
+  .fui-side-panel[data-side="start"] .fui-side-panel-handle {
+    inset-inline: auto -0.25rem;
+  }
+  .fui-side-panel-handle::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: calc(50% - 1px);
+    width: 2px;
+    background: transparent;
+    transition: background-color var(--fui-duration) var(--fui-ease);
+  }
+  .fui-side-panel-handle:hover::after,
+  .fui-side-panel-handle:active::after {
+    background: var(--fui-control-border);
+  }
+  .fui-side-panel-handle:focus-visible::after {
+    background: var(--fui-focus);
+  }
+  .fui-side-panel-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--fui-space-2);
+    min-height: var(--fui-header-height, 3.5rem);
+    padding: var(--fui-space-2);
+    padding-inline-start: var(--fui-space-4);
+    border-block-end: 1px solid var(--border);
+  }
+  .fui-side-panel-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--fui-text-md, 1rem);
+    font-weight: var(--fui-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-side-panel-close {
+    flex: none;
+  }
+  .fui-side-panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--fui-space-4);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .fui-side-panel-footer {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--fui-space-2);
+    padding: var(--fui-space-3) var(--fui-space-4);
+    border-block-start: 1px solid var(--border);
+  }
+  .fui-side-panel-sheet {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    padding-block: var(--fui-sheet-safe-block-start, 0px) var(--fui-sheet-safe-block-end, 0px);
+  }
+  @media (forced-colors: active) {
+    .fui-side-panel-handle:focus-visible::after {
+      background: Highlight;
+    }
+  }
+  /* The menus and what floats beside them are here too: these rules come after every other length of the three families. */
+  @media (prefers-reduced-motion: reduce) {
+    :root :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop) {
+      transition: opacity var(--fui-duration-fade) var(--fui-ease-out);
+    }
+    /* Arriving, it is placed in the frame it is still transparent. Leaving, it stays where it is while it fades and is
+       put away when the fade ends (step-end), so a sheet does not vanish in the frame it is asked to close. */
+    :root :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop)[data-ending-style] {
+      transition:
+        opacity var(--fui-duration-fade-exit) var(--fui-ease-out),
+        transform var(--fui-duration-fade-exit) step-end,
+        translate var(--fui-duration-fade-exit) step-end,
+        scale var(--fui-duration-fade-exit) step-end;
+    }
+    :root :is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant] {
+      transition-duration: 0ms;
+    }
+  }
+}

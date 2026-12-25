@@ -21,34 +21,11 @@ import {
   ComboboxTrigger,
   ComboboxValue,
 } from "../../packages/ui/src/index";
-import { uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
-const blockStart = styles.indexOf("/* 0.12: combobox.");
-const closeOf = (text: string, from: number) => {
-  let depth = 0;
-  for (let at = text.indexOf("{", from); at >= 0 && at < text.length; at += 1) {
-    if (text[at] === "{") depth += 1;
-    if (text[at] === "}" && --depth === 0) return at + 1;
-  }
-  return text.length;
-};
-const block = styles.slice(blockStart, closeOf(styles, styles.lastIndexOf("@layer components {", blockStart)));
-const rule = (selector: string) => {
-  const at = block.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return block.slice(at, block.indexOf("}", at) + 1);
-};
-const media = (query: string) => {
-  const at = block.indexOf(`@media ${query} {`);
-  assert.ok(at >= 0, `missing @media ${query}`);
-  let depth = 0;
-  for (let index = block.indexOf("{", at); index < block.length; index += 1) {
-    if (block[index] === "{") depth += 1;
-    if (block[index] === "}" && --depth === 0) return block.slice(at, index + 1);
-  }
-  throw new Error("unbalanced block");
-};
+/** The rules that name a part of the combobox, in whichever family they stand. */
+const own = styleRules(styles).filter((rule) => rule.selectors.some((selector) => selector.includes(".fui-combobox")));
 const tag = (html: string, pattern: RegExp) => {
   const found = html.match(pattern);
   assert.ok(found, `no ${pattern} in ${html}`);
@@ -239,30 +216,37 @@ test("the package exports every name of shadcn's combobox, so a shim covers it",
 });
 
 test("the keys are quiet squares with a 44 px reach on touch, and nothing is a fill alone in forced colors", () => {
-  const key = rule(".fui-combobox-key {");
-  assert.match(key, /inline-size: 1\.75rem;/);
-  assert.match(key, /block-size: 1\.75rem;/);
-  assert.match(key, /border-radius: var\(--fui-radius-sm\);/);
-  assert.match(key, /background: transparent;/);
-  const coarse = media("(pointer: coarse)");
+  const key = declared(styles, ".fui-combobox-key");
+  assert.equal(key["inline-size"], "1.75rem");
+  assert.equal(key["block-size"], "1.75rem");
+  assert.equal(key["border-radius"], "var(--fui-radius-sm)");
+  assert.equal(key.background, "transparent");
+  assert.equal(declared(styles, ".fui-combobox-chip-remove")["inline-size"], "1.125rem");
   // 1.75rem + 2 × 0.5rem and 1.125rem + 2 × 0.8125rem are both 2.75rem.
-  assert.match(coarse, /\.fui-combobox-key::before \{[^}]*inset: -0\.5rem;/);
-  assert.match(coarse, /\.fui-combobox-chip-remove::before \{[^}]*inset: -0\.8125rem;/);
-  assert.match(rule(".fui-combobox-chip-remove {"), /inline-size: 1\.125rem;/);
-  const hover = media("(hover: hover)");
-  assert.match(hover, /\.fui-combobox-key:not\(:disabled\):hover \{[^}]*background: var\(--accent\);/);
-  assert.doesNotMatch(block.replace(hover, ""), /:hover \{[^}]*background/);
-  const forced = media("(forced-colors: active)");
-  assert.match(forced, /\.fui-combobox-item\[data-highlighted\],\s*\.fui-combobox-chip:is\(\[data-highlighted\], :focus-visible\) \{[^}]*outline: 2px solid Highlight;/);
-  assert.match(forced, /\.fui-combobox-field \.fui-combobox-chip \{[^}]*border: 1px solid CanvasText;/);
+  assert.equal(declared(styles, ".fui-combobox-key::before", "(pointer: coarse)").inset, "-0.5rem");
+  assert.equal(declared(styles, ".fui-combobox-chip-remove::before", "(pointer: coarse)").inset, "-0.8125rem");
+  assert.equal(declared(styles, ".fui-combobox-key:not(:disabled):hover", "(hover: hover)").background, "var(--accent)");
+  for (const { selectors, at, declarations } of own)
+    if (String(selectors).includes(":hover") && !at.includes("@media (hover: hover)")) assert.doesNotMatch(String(declarations), /background/, `${selectors} fills where nothing hovers`);
+  for (const marked of [".fui-combobox-item[data-highlighted]", ".fui-combobox-chip:is([data-highlighted], :focus-visible)"])
+    assert.equal(declared(styles, marked, "(forced-colors: active)").outline, "2px solid Highlight", marked);
+  assert.equal(declared(styles, ".fui-combobox-field .fui-combobox-chip", "(forced-colors: active)").border, "1px solid CanvasText");
 });
 
 test("the chips box grows by wrapping, its input keeps room to type, and the empty line only takes space when it speaks", () => {
-  assert.match(rule(".fui-combobox-field > .fui-combobox-chips {"), /flex: 1;[^}]*min-inline-size: 0;/);
-  assert.match(rule(".fui-input.fui-combobox-chips-input {"), /flex: 1 1 4rem;[^}]*min-inline-size: 4rem;/);
-  assert.match(rule(".fui-combobox-chip:is([data-highlighted], :focus-visible) {"), /outline: 2px solid var\(--fui-focus\);/);
-  assert.match(rule(".fui-combobox-empty:not(:empty) {"), /padding: var\(--fui-space-1-5\) var\(--fui-space-2\);[^}]*color: var\(--muted-foreground\);/);
-  assert.doesNotMatch(block, /\.fui-combobox-empty \{/);
-  // Logical properties only.
-  assert.doesNotMatch(block, /\b(margin|padding|border)-(left|right|top|bottom)\b|(?<![-\w])(left|right|width|height):/);
+  const chips = declared(styles, ".fui-combobox-field > .fui-combobox-chips");
+  assert.equal(chips.flex, "1");
+  assert.equal(chips["min-inline-size"], "0");
+  const input = declared(styles, ".fui-input.fui-combobox-chips-input");
+  assert.equal(input.flex, "1 1 4rem");
+  assert.equal(input["min-inline-size"], "4rem");
+  assert.equal(declared(styles, ".fui-combobox-chip:is([data-highlighted], :focus-visible)").outline, "2px solid var(--fui-focus)");
+  const empty = declared(styles, ".fui-combobox-empty:not(:empty)");
+  assert.equal(empty.padding, "var(--fui-space-1-5) var(--fui-space-2)");
+  assert.equal(empty.color, "var(--muted-foreground)");
+  for (const { selectors, declarations } of own) {
+    assert.ok(!selectors.includes(".fui-combobox-empty"), "the line has no rule that holds while it is empty");
+    // Logical properties only, in every rule that names a part of the combobox.
+    for (const [property] of declarations) assert.doesNotMatch(property, /\b(margin|padding|border)-(left|right|top|bottom)\b|^(left|right|width|height)$/, String(selectors));
+  }
 });

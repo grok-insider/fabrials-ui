@@ -1,19 +1,17 @@
 /*
  * The development entry point of the stylesheet: the parts in `styles/`, in the
- * order the build concatenates them. Add a part to `styles/order.json` and to this
+ * order the build concatenates them. A file is a family of components: a rule is
+ * written in the file of the component it styles. Add a family to `styles/order.json` and to this
  * list; the build writes the shipped `dist/styles.css` from the same parts.
  */
-@import "./styles/000-observation.css";
-@import "./styles/010-markdown.css";
-@import "./styles/020-citations-and-chat-pieces.css";
-@import "./styles/030-agent-properties.css";
-@import "./styles/040-agent-pieces.css";
-@import "./styles/050-0.12-right-to-left.css";
-@import "./styles/060-katex.css";
-@import "./styles/070-tool-calls-and-follow-ups.css";
-@import "./styles/080-conversation.css";
-@import "./styles/090-0.12-accounts-forced-colors.css";
-@import "./styles/100-0.12-composer.css";
-@import "./styles/110-0.12-generation.css";
-@import "./styles/120-0.12-callout.css";
-@import "./styles/130-polish.css";
+@import "./styles/markdown.css";
+@import "./styles/conversation.css";
+@import "./styles/message.css";
+@import "./styles/composer.css";
+@import "./styles/attachment.css";
+@import "./styles/sources.css";
+@import "./styles/agent.css";
+@import "./styles/activity.css";
+@import "./styles/generation.css";
+@import "./styles/callout.css";
+@import "./styles/accounts.css";

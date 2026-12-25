@@ -6,82 +6,83 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Stat, StatGroup, avatarInitials } from "../../packages/ui/src/index";
-import { uiStyles } from "./read-styles";
+import { declared, standsIn, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 const tokens = readFileSync(new URL("../../packages/ui/src/tokens.css", import.meta.url), "utf8");
-const rule = (selector: string) => {
-  const start = styles.indexOf(`${selector} {`);
-  assert.ok(start >= 0, `${selector} is gone`);
-  // Without its comments: several say in words what the rule no longer declares.
-  return styles.slice(start, styles.indexOf("}", start) + 1).replace(/\/\*[\s\S]*?\*\//g, "");
+const root = declared(tokens, ":root");
+/** The names of what a selector sets outside every at-rule; it has to have a rule. */
+const properties = (selector: string) => Object.keys(declared(styles, selector)).join(" ") || assert.fail(`${selector} is gone`);
+/** What an element gets for a property: the last word on it, shorthand and longhands included, of the selectors it matches (all of one weight), outside every at-rule or inside the context. */
+const gets = (matched: string[], property: string, ...context: string[]) => {
+  const rules = styleRules(styles).filter((rule) => (standsIn(rule, []) || standsIn(rule, context)) && rule.selectors.some((selector) => matched.includes(selector)));
+  return rules.flatMap((rule) => rule.declarations).filter(([name]) => name.startsWith(property) || property.startsWith(name)).at(-1)?.[1];
 };
 
 test("a toast held by a finger has no transition on its transform, with enough attributes to win over the rule that sets one", () => {
-  const base = '.fui-toaster[data-sonner-toaster] [data-sonner-toast] {';
-  const held = '.fui-toaster[data-sonner-toaster] [data-sonner-toast][data-swiping="true"] {';
-  assert.ok(styles.indexOf(held) > styles.indexOf(base), "the held rule comes after the one it overrides");
-  assert.match(rule(held.slice(0, -2)), /transition-property: opacity, height, box-shadow;/);
-  assert.match(rule(base.slice(0, -2)), /transform var\(--fui-duration\)/);
+  const toast = ".fui-toaster[data-sonner-toaster] [data-sonner-toast]";
+  assert.match(declared(styles, toast).transition, /transform var\(--fui-duration\)/);
+  assert.equal(declared(styles, `${toast}[data-swiping="true"]`)["transition-property"], "opacity, height, box-shadow");
 });
 
 test("overlays take 150 ms, a tooltip 100, and the ones Base UI marks as instant take none", () => {
-  assert.match(styles, /\.fui-menu,\s*\.fui-popover,\s*\.fui-tooltip \{\s*transition-duration: var\(--fui-duration\);/);
-  assert.match(styles, /\n  \.fui-tooltip \{\s*transition-duration: var\(--fui-duration-fast\);\s*\}/);
-  const instant = styles.indexOf(":is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant] {");
-  const leaving = styles.indexOf(":is(.fui-menu, .fui-popover, .fui-tooltip)[data-ending-style] {");
-  assert.ok(instant > leaving && leaving > 0, "instant is said last, so it also wins over the exit");
-  assert.match(styles.slice(instant, instant + 120), /transition-duration: 0ms;/);
+  for (const overlay of [".fui-menu", ".fui-popover"]) assert.equal(gets([overlay], "transition-duration"), "var(--fui-duration)", overlay);
+  assert.equal(gets([".fui-tooltip"], "transition-duration"), "var(--fui-duration-fast)");
+  const [leaving, instant] = ["ending-style", "instant"].map((state) => `:is(.fui-menu, .fui-popover, .fui-tooltip)[data-${state}]`);
+  assert.equal(gets([leaving], "transition-duration"), "var(--fui-duration-fast)");
+  assert.equal(gets([leaving, instant], "transition-duration"), "0ms", "instant also wins over the exit");
 });
 
 test("a menu's row has no transition, and the rows a pointer browses keep theirs", () => {
-  assert.doesNotMatch(styles, /\.fui-menu-item[^{}]*\{[^}]*transition:/);
-  assert.match(styles, /\.fui-item,\s*\.fui-sidebar-menu-button \{\s*transition: background-color var\(--fui-duration-fast\)/);
+  const rows = styleRules(styles).filter(({ selectors }) => String(selectors).includes(".fui-menu-item"));
+  assert.ok(rows.length > 0, ".fui-menu-item is gone");
+  assert.deepEqual(rows.filter(({ declarations }) => declarations.some(([property]) => property.startsWith("transition"))), []);
+  for (const row of [".fui-item", ".fui-sidebar-menu-button"])
+    assert.equal(declared(styles, row).transition, "background-color var(--fui-duration-fast) var(--fui-ease), color var(--fui-duration-fast) var(--fui-ease)", row);
 });
 
 test("the command palette only fades, in 100 ms, and its veil with it", () => {
-  assert.match(
-    styles,
-    /\.fui-dialog\.fui-command-dialog\[data-placement="center"\]:is\(\s*\[data-starting-style\],\s*\[data-ending-style\]\s*\) \{\s*transform: translateX\(-50%\);\s*\}/,
-  );
+  const palette = ".fui-dialog.fui-command-dialog";
+  assert.deepEqual(declared(styles, `${palette}[data-placement="center"]:is([data-starting-style], [data-ending-style])`), { transform: "translateX(-50%)" });
   // Coming and going: the exit is named too, or the dialog's own exit of 150 ms would outrank it.
-  assert.match(
-    styles,
-    /\.fui-dialog\.fui-command-dialog,\s*\.fui-dialog\.fui-command-dialog\[data-ending-style\],\s*\.fui-backdrop:has\(~ \.fui-command-dialog\) \{\s*transition-duration: var\(--fui-duration-fast\);/,
-  );
+  const veil = ".fui-backdrop:has(~ .fui-command-dialog)";
+  for (const selector of [palette, `${palette}[data-ending-style]`, veil]) assert.equal(gets([selector], "transition-duration"), "var(--fui-duration-fast)", selector);
   // Every other veil leaves with its panel.
-  assert.match(rule(".fui-backdrop[data-ending-style]"), /transition-duration: var\(--fui-duration\);/);
+  assert.equal(gets([".fui-backdrop[data-ending-style]"], "transition-duration"), "var(--fui-duration)");
+  assert.equal(gets([".fui-backdrop[data-ending-style]", veil], "transition-duration"), "var(--fui-duration-fast)", "the palette's veil leaves with the palette");
 });
 
 test("folding the sidebar has no transition of size, and its labels fade in 100 ms", () => {
-  assert.doesNotMatch(rule("  .fui-sidebar-gap"), /transition[a-z-]*:/);
-  assert.doesNotMatch(rule("  .fui-sidebar-container"), /transition[a-z-]*:/);
-  assert.match(rule("  .fui-sidebar-group-label"), /transition: opacity var\(--fui-duration-fast\) var\(--fui-ease\);/);
+  for (const part of [".fui-sidebar-gap", ".fui-sidebar-container"]) assert.doesNotMatch(properties(part), /transition/, part);
+  assert.equal(declared(styles, ".fui-sidebar-group-label").transition, "opacity var(--fui-duration-fast) var(--fui-ease)");
 });
 
 test("a list's items arrive 30 ms apart up to the eighth, from a token", () => {
-  assert.match(tokens, /--fui-stagger-step: 30ms;/);
-  assert.match(rule("    .fui-rise"), /animation-delay: calc\(min\(var\(--fui-stagger, 0\), 8\) \* var\(--fui-stagger-step\)\);/);
+  assert.equal(root["--fui-stagger-step"], "30ms");
+  assert.equal(declared(styles, ".fui-rise", "(prefers-reduced-motion: no-preference)")["animation-delay"], "calc(min(var(--fui-stagger, 0), 8) * var(--fui-stagger-step))");
   // The last item starts within the 300 ms a group may take.
   assert.ok(8 * 30 <= 300);
 });
 
 test("a key of the on-screen keyboard answers in the frame it is pressed, and the tabs' underline is quick", () => {
-  assert.doesNotMatch(rule("  .fui-keyboard-key"), /transition[a-z-]*:/);
-  assert.match(rule("  .fui-tabs-indicator"), /translate var\(--fui-duration-fast\) var\(--fui-ease\),\s*width var\(--fui-duration-fast\) var\(--fui-ease\);/);
+  assert.doesNotMatch(properties(".fui-keyboard-key"), /transition/);
+  assert.equal(declared(styles, ".fui-tabs-indicator").transition, "translate var(--fui-duration-fast) var(--fui-ease), width var(--fui-duration-fast) var(--fui-ease)");
 });
 
 test("a tick is drawn when Base UI says it has just been checked, never by @starting-style, which also runs on the first paint", () => {
-  assert.match(styles, /\.fui-checkbox \.fui-control-indicator\[data-starting-style\],\s*\.fui-radio \.fui-radio-indicator\[data-starting-style\] \{\s*scale: 0\.6;/);
-  assert.match(styles, /\.fui-checkbox \.fui-control-indicator\[data-starting-style\] svg path \{\s*stroke-dashoffset: 24;/);
-  for (const block of styles.match(/@starting-style \{[\s\S]*?\n    \}/g) ?? [])
-    assert.doesNotMatch(block, /\.fui-checkbox \.fui-control-indicator|\.fui-radio /, "a tick is back under @starting-style");
+  const checked = (selector: string) => declared(styles, selector, "(prefers-reduced-motion: no-preference)");
+  for (const mark of [".fui-checkbox .fui-control-indicator", ".fui-radio .fui-radio-indicator"]) assert.equal(checked(`${mark}[data-starting-style]`).scale, "0.6", mark);
+  assert.equal(checked(".fui-checkbox .fui-control-indicator[data-starting-style] svg path")["stroke-dashoffset"], "24");
+  for (const { at, selectors } of styleRules(styles))
+    if (at.includes("@starting-style")) assert.doesNotMatch(String(selectors), /\.fui-checkbox \.fui-control-indicator|\.fui-radio /, "a tick is back under @starting-style");
 });
 
 test("every field a person types into is 16 px on a phone", () => {
-  const phone = styles.slice(styles.lastIndexOf("@media (max-width: 767px), (pointer: coarse) {"));
-  assert.match(phone, /\.fui-number-field-input,\s*\.fui-editable-text-field \{\s*font-size: 1rem;/);
-  assert.match(styles, /\.fui-input,\s*\.fui-command-input \{\s*font-size: 1rem;/);
+  const phone = "@media (max-width: 767px), (pointer: coarse)";
+  const fields = [".fui-input", ".fui-command-input", ".fui-number-field-input", ".fui-editable-text-field"];
+  // The phone's own rule names each of them, and nothing after it takes the size back.
+  for (const field of fields) assert.ok(styleRules(styles).some((rule) => standsIn(rule, [phone]) && rule.selectors.includes(field) && Object.fromEntries(rule.declarations)["font-size"] === "1rem"), field);
+  for (const field of fields) assert.equal(gets([field], "font-size", phone), "1rem", field);
 });
 
 test("a long figure of a Stat says how long it is, so a group can fit it; a short one and an element do not", () => {
@@ -101,39 +102,44 @@ test("a long figure of a Stat says how long it is, so a group can fit it; a shor
     '<p class="fui-stat-value" data-fit="" style="--fui-figure-ch:10">',
   ]);
   // Only inside a group, whose cells have a width of their own.
-  assert.match(styles, /\.fui-stat-group > \.fui-stat:has\(> \.fui-stat-value\[data-fit\]\) \{\s*container: fui-stat \/ inline-size;/);
-  assert.doesNotMatch(styles, /\n  \.fui-stat \{[^}]*container/);
+  assert.equal(declared(styles, ".fui-stat-group > .fui-stat:has(> .fui-stat-value[data-fit])").container, "fui-stat / inline-size");
+  assert.doesNotMatch(properties(".fui-stat"), /container/);
 });
 
 test("what leaves uses the quick-out curve of what arrives, not one that holds it still first", () => {
-  const curve = (name: string) => tokens.match(new RegExp(`${name}: (cubic-bezier\\([^)]*\\));`))?.[1];
-  assert.equal(curve("--fui-ease-exit"), "cubic-bezier(0.16, 1, 0.3, 1)");
-  assert.equal(curve("--fui-ease-exit"), curve("--fui-ease-out"));
+  assert.equal(root["--fui-ease-exit"], "cubic-bezier(0.16, 1, 0.3, 1)");
+  assert.equal(root["--fui-ease-exit"], root["--fui-ease-out"]);
   // The one exit written in script (a filter chip leaving) is the same curve.
   assert.match(readFileSync(new URL("../../packages/ui/src/filter-chip.tsx", import.meta.url), "utf8"), /easing: "cubic-bezier\(0\.16, 1, 0\.3, 1\)"/);
 });
 
 test("under reduced motion what comes over the page still fades, and nothing else moves", () => {
+  const reduce = "(prefers-reduced-motion: reduce)";
   // The three lengths are 0; the fade has lengths of its own, which that block does not touch.
-  const reduced = tokens.slice(tokens.indexOf("@media (prefers-reduced-motion: reduce)"));
-  assert.match(reduced, /--fui-duration-fast: 0ms;\s*--fui-duration: 0ms;\s*--fui-duration-slow: 0ms;/);
-  assert.doesNotMatch(reduced, /--fui-duration-fade/);
-  assert.match(tokens, /--fui-duration-fade: 150ms;\s*--fui-duration-fade-exit: 100ms;/);
-  const block = styles.slice(styles.lastIndexOf("@media (prefers-reduced-motion: reduce) {"));
+  const reduced = styleRules(tokens).filter(({ at }) => String(at).includes(reduce));
+  assert.deepEqual(reduced, [{ selectors: [":root"], at: [`@media ${reduce}`], declarations: [["--fui-duration-fast", "0ms"], ["--fui-duration", "0ms"], ["--fui-duration-slow", "0ms"]] }]);
+  assert.deepEqual([root["--fui-duration-fade"], root["--fui-duration-fade-exit"]], ["150ms", "100ms"]);
+  // The palette and its veil have a length of their own, which weighs the same and is 0 here: the fade has the last word on them too.
   const surfaces = ":root :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop)";
+  const [palette, veil] = [".fui-dialog.fui-command-dialog", ".fui-backdrop:has(~ .fui-command-dialog)"];
+  const instant = ":root :is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant]";
   // Arriving: opacity only, so the place it comes from is taken in the frame it is still transparent.
-  assert.ok(block.includes(`${surfaces} {\n      transition: opacity var(--fui-duration-fade) var(--fui-ease-out);`));
+  const arrives = "opacity var(--fui-duration-fade) var(--fui-ease-out)";
   // Leaving: it holds its place until the fade ends.
-  const leaving = block.slice(block.indexOf(`${surfaces}[data-ending-style] {`));
-  assert.match(leaving, /opacity var\(--fui-duration-fade-exit\) var\(--fui-ease-out\),\s*transform var\(--fui-duration-fade-exit\) step-end,\s*translate var\(--fui-duration-fade-exit\) step-end,\s*scale var\(--fui-duration-fade-exit\) step-end;/);
-  // A sheet has no fade of its own to keep; and what Base UI marks as instant is still instant.
-  assert.match(block, /:root \.fui-dialog:is\(\[data-starting-style\], \[data-ending-style\]\) \{\s*opacity: 0;/);
-  assert.match(block, /:root :is\(\.fui-menu, \.fui-popover, \.fui-tooltip\)\[data-instant\] \{\s*transition-duration: 0ms;/);
-  assert.ok(block.indexOf("[data-instant]") > block.indexOf("[data-ending-style]"), "instant is said last");
+  const leaves = ["opacity var(--fui-duration-fade-exit) var(--fui-ease-out)", ...["transform", "translate", "scale"].map((name) => `${name} var(--fui-duration-fade-exit) step-end`)].join(", ");
+  // Said inside the query: anyone else keeps the motion.
+  assert.deepEqual([surfaces, `${surfaces}[data-ending-style]`, instant].map((selector) => declared(styles, selector, reduce)), [{ transition: arrives }, { transition: leaves }, { "transition-duration": "0ms" }]);
+  for (const own of [surfaces, palette, veil]) assert.equal(gets([surfaces, own], "transition", reduce), arrives, own);
+  for (const own of [surfaces, palette]) assert.equal(gets([`${surfaces}[data-ending-style]`, `${own}[data-ending-style]`], "transition", reduce), leaves, own);
+  // A sheet has no fade of its own to keep; and what Base UI marks as instant is still instant, also when it leaves.
+  assert.equal(declared(styles, ":root .fui-dialog:is([data-starting-style], [data-ending-style])", reduce).opacity, "0");
+  assert.equal(gets([`${surfaces}[data-ending-style]`, instant], "transition-duration", reduce), "0ms");
 });
 
 test("a term of a description list keeps the cell it always had", () => {
-  assert.match(styles, /\.fui-description-term \{\s*(?:\/\*[^*]*\*\/\s*)?min-inline-size: calc\(8rem - var\(--fui-space-3\)\);\s*overflow-wrap: anywhere;/);
+  const term = declared(styles, ':is(.fui-description-list:not([data-layout]), .fui-description-list[data-layout="grid"]) .fui-description-term');
+  assert.equal(term["min-inline-size"], "calc(8rem - var(--fui-space-3))");
+  assert.equal(term["overflow-wrap"], "anywhere");
 });
 
 test("initials skip what follows a family name, and keep it when it is all there is", () => {

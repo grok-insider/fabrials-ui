@@ -1,0 +1,180 @@
+/*! The enter motion of what floats follows Base UI's popup examples (MIT); the depth recipes (bevel, sheen, well) are adapted from
+   Radix Themes (https://github.com/radix-ui/themes, MIT, Copyright (c) 2023 WorkOS). */
+/* What every component leans on: the type and the focus ring of a surface, links, `data-hit` targets, Separator, the arrival of a
+   list (`.fui-rise`) and text for screen readers only. */
+@layer components {
+  :where(
+    .fui-workspace,
+    .fui-site-header,
+    .fui-app-header,
+    .fui-auth,
+    .fui-dialog,
+    .fui-menu,
+    .fui-tooltip,
+    .fui-popover,
+    .fui-nav-menu-popup,
+    .fui-command,
+    .fui-sidebar-sheet,
+    .fui-sidebar-wrapper
+  ) {
+    font-family: var(--fui-font-sans);
+    font-size: var(--fui-text-sm);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  :where([class^="fui-"], [class*=" fui-"]) {
+    box-sizing: border-box;
+  }
+  :where([class^="fui-"], [class*=" fui-"]):focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+  :where(
+    .fui-button,
+    .fui-input,
+    .fui-checkbox,
+    .fui-radio,
+    .fui-switch,
+    .fui-tab,
+    .fui-toggle
+  ):disabled,
+  :where(
+    .fui-button,
+    .fui-input,
+    .fui-checkbox,
+    .fui-radio,
+    .fui-switch,
+    .fui-tab,
+    .fui-toggle,
+    .fui-menu-item
+  )[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* data-hit="44" grows the target of something that paints smaller (an inline control in a dense line) to the
+     control height without growing the layout: the pseudo-element follows borders because percentages resolve against the
+     padding box. Buttons take size="lg" or "icon-lg" instead. Do not combine it with overflow, clip or contain on the same
+     element (they clip the extension; truncate in an inner span), and leave room around it: a later positioned neighbour
+     with its own ::after can cover it. */
+  [data-hit="44"] {
+    position: relative;
+    z-index: 1;
+  }
+  [data-hit="44"]::before {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc((100% - var(--fui-control-height-lg)) / 2));
+    inset-inline: min(0px, calc((100% - var(--fui-control-height-lg)) / 2));
+  }
+  /* Two more shapes of the same extension. Block-wise only, for a control whose inline neighbours (an input, the
+     next segment) keep their own targets: data-hit="y". Block-wise, and inline only past the END edge where the control is
+     narrower than 44 px, for an icon-only button at the end of an input group: data-hit="end". The inline start is 0, so
+     nothing reaches over the field beside it; percentages resolve against the padding box, as for "44". */
+  [data-hit="y"],
+  [data-hit="end"] {
+    position: relative;
+    z-index: 1;
+  }
+  [data-hit="y"]::before,
+  [data-hit="end"]::before {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc((100% - var(--fui-control-height-lg)) / 2));
+    inset-inline: 0;
+  }
+  [data-hit="end"]::before {
+    inset-inline: 0 min(0px, calc(100% - var(--fui-control-height-lg)));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-fui-reveal="in"] {
+      animation: fui-media-in var(--fui-duration-fast) var(--fui-ease-out);
+    }
+  }
+  .fui-link {
+    color: var(--brand-ink);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--brand-ink) 40%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--fui-duration) var(--fui-ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fui-link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  /* Foundations */
+  .fui-local-time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .fui-relative-time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .fui-truncated-text {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-truncated-text-tooltip {
+    pointer-events: none;
+    overflow-wrap: anywhere;
+  }
+  .fui-aspect-ratio {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--fui-aspect-ratio, 1);
+    overflow: hidden;
+  }
+  .fui-aspect-ratio > :is(img, video, iframe) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fui-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .fui-separator {
+    flex-shrink: 0;
+    height: 1px;
+    margin: var(--fui-space-2) 0;
+    border: 0;
+    background: var(--border);
+  }
+  .fui-separator[data-orientation="vertical"] {
+    align-self: stretch;
+    width: 1px;
+    height: auto;
+    margin: 0 var(--fui-space-2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-rise {
+      animation: fui-rise var(--fui-duration-slow) var(--fui-ease-out) both;
+      /* 30 ms apart up to the eighth: the last of a list starts 240 ms in, inside the 300 ms a group may take. */
+      animation-delay: calc(min(var(--fui-stagger, 0), 8) * var(--fui-stagger-step));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+  @keyframes fui-rise {
+    from {
+      opacity: 0;
+      translate: 0 0.25rem;
+      filter: blur(3px);
+    }
+  }
+  }
+}

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AnimatedImage, AudioPlayer, mayAnimate, playbackProblem, VideoPlayer } from "@fabrials/ui";
-import { uiStyles } from "./read-styles";
+import { declared, family, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 
@@ -50,11 +50,10 @@ test("rules: animations move only on screen, in front and with motion allowed; f
 });
 
 test("the player bar rests as a solid scrim, never a gradient, and gives way under narrow containers", () => {
-  const block = styles.slice(styles.indexOf("/* 0.10 players:"), styles.indexOf("/* 0.10 spreadsheet:"));
-  assert.match(block, /\.fui-video-player \.fui-player-bar \{[^}]*background: var\(--fui-media-scrim\);/);
-  assert.doesNotMatch(block.replace(/var\(--fui-sheen(-soft)?\)/g, ""), /gradient\(/);
-  assert.match(block, /@container \(max-width: 30rem\) \{\s+\.fui-player-volume \{\s+display: none;/);
+  assert.equal(declared(styles, ".fui-video-player .fui-player-bar").background, "var(--fui-media-scrim)");
+  assert.doesNotMatch(family("ui", "media"), /gradient\(/); // the whole media family: the viewer and the gallery keep to it too
+  assert.equal(declared(styles, ".fui-player-volume", "@container (max-width: 30rem)").display, "none");
   // A narrow video breaks the bar into rows with a full-width pseudo-element, and shows only the play key before playing.
-  assert.match(block, /@container \(max-width: 36rem\) \{[\s\S]*?\.fui-video-player \.fui-player-bar::after \{[^}]*flex-basis: 100%;/);
-  assert.match(block, /\.fui-video-player\[data-state="idle"\] \.fui-player-bar \{\s+display: none;/);
+  assert.equal(declared(styles, ".fui-video-player .fui-player-bar::after", "@container (max-width: 36rem)")["flex-basis"], "100%");
+  assert.equal(declared(styles, '.fui-video-player[data-state="idle"] .fui-player-bar', "@container (max-width: 36rem)").display, "none");
 });

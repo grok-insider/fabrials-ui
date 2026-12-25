@@ -20,22 +20,10 @@ import {
   useMediaQuery,
 } from "../../packages/ui/src/index";
 import { sidebarEdge, sidebarTooltipSide } from "../../packages/ui/src/sidebar-side";
-import { uiStyles } from "./read-styles";
+import { declared, family, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 const source = readFileSync(new URL("../../packages/ui/src/sidebar.tsx", import.meta.url), "utf8");
-const rule = (selector: string) => {
-  const at = styles.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return styles.slice(at, styles.indexOf("}", at) + 1);
-};
-/** The whole sidebar section and the 0.12 block, where a physical declaration must not come back. */
-const sidebarRules = () => {
-  const from = styles.indexOf("/* ---------------------------------------------------------------- sidebar */");
-  const to = styles.indexOf("/* --------------------------------------------------------------- command */");
-  assert.ok(from >= 0 && to > from);
-  return styles.slice(from, to);
-};
 
 function Probe() {
   return (
@@ -123,59 +111,64 @@ test("the provider closes the phone sheet when the navigation key changes, and i
 });
 
 test("the focus ring is drawn inside every row and both action keys, where the scroll area cannot clip it", () => {
-  const ring = styles.match(/\.fui-sidebar-menu-button:focus-visible,\s*\.fui-sidebar-menu-sub-button:focus-visible,\s*\.fui-sidebar-menu-action:focus-visible,\s*\.fui-sidebar-group-action:focus-visible,\s*\.fui-sidebar-group-label:focus-visible \{([^}]*)\}/);
-  assert.ok(ring, "missing the inside ring rule");
-  assert.match(ring[1]!, /outline-offset: -2px;/);
-  assert.match(rule('.fui-sidebar-menu-button[data-size="touch"]:focus-visible {'), /outline-offset: calc\(-1 \* \(var\(--fui-sidebar-inset\) \+ 2px\)\);/);
+  for (const part of ["menu-button", "menu-sub-button", "menu-action", "group-action", "group-label"])
+    assert.equal(declared(styles, `.fui-sidebar-${part}:focus-visible`)["outline-offset"], "-2px", part);
+  assert.equal(declared(styles, '.fui-sidebar-menu-button[data-size="touch"]:focus-visible')["outline-offset"], "calc(-1 * (var(--fui-sidebar-inset) + 2px))");
 });
 
 test("the action and the floating count are centred on the row, whatever its height, at the inline end", () => {
-  const item = rule(".fui-sidebar-menu-item {");
-  assert.match(item, /position: relative;/);
-  assert.match(item, /display: grid;/);
-  assert.match(item, /grid-template-columns: minmax\(0, 1fr\);/);
-  for (const selector of ["\n  .fui-sidebar-menu-action {", "\n  .fui-sidebar-menu-badge {"]) {
-    const part = rule(selector);
-    assert.match(part, /position: absolute;/);
-    assert.match(part, /grid-area: 1 \/ 1 \/ 2 \/ 2;/);
-    assert.match(part, /top: calc\(50% - 0\.625rem\);/);
-    assert.match(part, /inset-inline-end: var\(--fui-space-1\);/);
+  const item = declared(styles, ".fui-sidebar-menu-item");
+  assert.equal(item.position, "relative");
+  assert.equal(item.display, "grid");
+  assert.equal(item["grid-template-columns"], "minmax(0, 1fr)");
+  for (const selector of [".fui-sidebar-menu-action", ".fui-sidebar-menu-badge"]) {
+    const part = declared(styles, selector);
+    assert.equal(part.position, "absolute", selector);
+    assert.equal(part["grid-area"], "1 / 1 / 2 / 2", selector);
+    assert.equal(part.top, "calc(50% - 0.625rem)", selector);
+    assert.equal(part["inset-inline-end"], "var(--fui-space-1)", selector);
   }
-  assert.match(rule(".fui-sidebar-group-action {"), /inset-inline-end: var\(--fui-space-4\);/);
+  assert.equal(declared(styles, ".fui-sidebar-group-action")["inset-inline-end"], "var(--fui-space-4)");
   // The per-size offsets are gone with the fixed top.
   assert.doesNotMatch(styles, /\.fui-sidebar-menu-button\[data-size="(sm|lg)"\] ~ \.fui-sidebar-menu-action/);
-  const coarse = styles.match(/@media \(pointer: coarse\) \{\s*\.fui-sidebar-menu-action::after,\s*\.fui-sidebar-group-action::after \{([^}]*)\}/);
-  assert.ok(coarse, "missing the coarse-pointer target of the action keys");
-  assert.match(coarse[1]!, /inset: calc\(\(100% - var\(--fui-control-height-lg\)\) \/ 2\);/);
+  // Under a finger both action keys have a 44 px target, centred on them.
+  for (const selector of [".fui-sidebar-menu-action::after", ".fui-sidebar-group-action::after"])
+    assert.equal(declared(styles, selector, "(pointer: coarse)").inset, "calc((100% - var(--fui-control-height-lg)) / 2)", selector);
 });
 
-test("every side has its edge, border, off-canvas offset and rail; the sidebar section has no physical inset left but the two physical sides", () => {
-  assert.match(rule('.fui-sidebar-container[data-side="start"] {'), /inset-inline-start: 0;/);
-  assert.match(rule('.fui-sidebar-container[data-side="end"] {'), /inset-inline-end: 0;/);
-  assert.match(rule('.fui-sidebar[data-variant="sidebar"] .fui-sidebar-container[data-side="start"] {'), /border-inline-end:/);
-  assert.match(rule('.fui-sidebar[data-variant="sidebar"] .fui-sidebar-container[data-side="end"] {'), /border-inline-start:/);
-  // A physical side keeps its border on the inner edge in a right-to-left page too.
-  assert.match(rule('.fui-sidebar[data-variant="sidebar"] .fui-sidebar-container[data-side="left"] {'), /border-right:/);
-  assert.match(rule('.fui-sidebar[data-variant="sidebar"] .fui-sidebar-container[data-side="right"] {'), /border-left:/);
-  assert.match(rule('.fui-sidebar[data-collapsible="offcanvas"] .fui-sidebar-container[data-side="start"] {'), /inset-inline-start: calc\(var\(--sidebar-width\) \* -1\);/);
-  assert.match(rule('.fui-sidebar[data-collapsible="offcanvas"] .fui-sidebar-container[data-side="end"] {'), /inset-inline-end: calc\(var\(--sidebar-width\) \* -1\);/);
-  assert.match(rule(".fui-sidebar-rail {"), /inset-inline-end: -0\.5rem;/);
-  assert.match(rule('.fui-sidebar[data-side="end"] .fui-sidebar-rail {'), /inset-inline: -0\.5rem auto;/);
-  assert.match(rule('.fui-sidebar[data-side="left"] .fui-sidebar-rail {'), /right: -0\.5rem;/);
-  assert.match(rule('.fui-sidebar[data-side="right"] .fui-sidebar-rail {'), /left: -0\.5rem;/);
-  const sub = rule(".fui-sidebar-menu-sub {");
-  assert.match(sub, /margin-inline-start: 1\.125rem;/);
-  assert.match(sub, /padding-inline-start: 0\.625rem;/);
-  const physical = [...sidebarRules().matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter(([, , body]) => /(^|[\s;])(left|right|margin-left|margin-right|padding-left|padding-right|border-left|border-right)\s*:/.test(body!))
-    .map(([, selector]) => selector!.replace(/\/\*[\s\S]*?\*\//g, "").trim().replace(/\s+/g, " "));
+test("every side has its edge, border, off-canvas offset and rail; the sidebar family has no physical inset left but the two physical sides", () => {
+  const container = (side: string) => `.fui-sidebar-container[data-side="${side}"]`;
+  const bordered = '.fui-sidebar[data-variant="sidebar"]';
+  const away = '.fui-sidebar[data-collapsible="offcanvas"]';
+  for (const [selector, property, value] of [
+    [container("start"), "inset-inline-start", "0"],
+    [container("end"), "inset-inline-end", "0"],
+    [`${bordered} ${container("start")}`, "border-inline-end", "1px solid var(--sidebar-border)"],
+    [`${bordered} ${container("end")}`, "border-inline-start", "1px solid var(--sidebar-border)"],
+    // A physical side keeps its border on the inner edge in a right-to-left page too.
+    [`${bordered} ${container("left")}`, "border-right", "1px solid var(--sidebar-border)"],
+    [`${bordered} ${container("right")}`, "border-left", "1px solid var(--sidebar-border)"],
+    [`${away} ${container("start")}`, "inset-inline-start", "calc(var(--sidebar-width) * -1)"],
+    [`${away} ${container("end")}`, "inset-inline-end", "calc(var(--sidebar-width) * -1)"],
+    [".fui-sidebar-rail", "inset-inline-end", "-0.5rem"],
+    ['.fui-sidebar[data-side="end"] .fui-sidebar-rail', "inset-inline", "-0.5rem auto"],
+    ['.fui-sidebar[data-side="left"] .fui-sidebar-rail', "right", "-0.5rem"],
+    ['.fui-sidebar[data-side="right"] .fui-sidebar-rail', "left", "-0.5rem"],
+    [".fui-sidebar-menu-sub", "margin-inline-start", "1.125rem"],
+    [".fui-sidebar-menu-sub", "padding-inline-start", "0.625rem"],
+  ] as const)
+    assert.equal(declared(styles, selector)[property], value, `${selector} ${property}`);
+  // The whole family file: every rule in it is the sidebar's own.
+  const physical = styleRules(family("ui", "sidebar"))
+    .filter((rule) => rule.declarations.some(([property]) => /^((margin|padding|border)-)?(left|right)$/.test(property)))
+    .flatMap((rule) => rule.selectors);
   assert.deepEqual(physical, [
-    '.fui-sidebar-container[data-side="left"]',
-    '.fui-sidebar-container[data-side="right"]',
-    '.fui-sidebar[data-variant="sidebar"] .fui-sidebar-container[data-side="left"]',
-    '.fui-sidebar[data-variant="sidebar"] .fui-sidebar-container[data-side="right"]',
-    '.fui-sidebar[data-collapsible="offcanvas"] .fui-sidebar-container[data-side="left"]',
-    '.fui-sidebar[data-collapsible="offcanvas"] .fui-sidebar-container[data-side="right"]',
+    container("left"),
+    container("right"),
+    `${bordered} ${container("left")}`,
+    `${bordered} ${container("right")}`,
+    `${away} ${container("left")}`,
+    `${away} ${container("right")}`,
     '.fui-sidebar[data-side="left"] .fui-sidebar-rail',
     '.fui-sidebar[data-side="right"] .fui-sidebar-rail',
     ".fui-sidebar-rail::after",
@@ -183,23 +176,27 @@ test("every side has its edge, border, off-canvas offset and rail; the sidebar s
 });
 
 test("the current row reads four tokens whose fallbacks are what it has always drawn; forced colors shows the bar whatever the token says", () => {
-  const active = rule(".fui-sidebar-menu-button[data-active] {");
-  assert.match(active, /background: var\(--fui-sidebar-active\);/);
-  assert.match(active, /box-shadow: var\(--fui-sidebar-active-shadow, var\(--fui-shadow-xs\), var\(--fui-highlight\)\);/);
-  assert.match(active, /color: var\(--fui-sidebar-active-ink, var\(--sidebar-accent-foreground\)\);/);
-  assert.match(rule(".fui-sidebar-menu-button[data-active] svg {"), /color: var\(--fui-sidebar-active-icon, var\(--fui-sidebar-active-ink, var\(--sidebar-accent-foreground\)\)\);/);
-  assert.match(rule(".fui-sidebar-menu-button[data-active]::before {"), /background: var\(--fui-sidebar-active-bar, var\(--brand-ink\)\);/);
-  assert.match(
-    rule('.fui-sidebar-menu-button[data-size="touch"][data-active] {'),
-    /box-shadow: var\(\s*--fui-sidebar-active-shadow,\s*inset 0 0 0 1px color-mix\(in oklab, var\(--foreground\) 7%, transparent\),\s*var\(--fui-highlight\)\s*\);/,
+  const current = ".fui-sidebar-menu-button[data-active]";
+  const touch = '.fui-sidebar-menu-button[data-size="touch"][data-active]';
+  const row = declared(styles, current);
+  assert.equal(row.background, "var(--fui-sidebar-active)");
+  assert.equal(row["box-shadow"], "var(--fui-sidebar-active-shadow, var(--fui-shadow-xs), var(--fui-highlight))");
+  assert.equal(row.color, "var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground))");
+  assert.equal(declared(styles, `${current} svg`).color, "var(--fui-sidebar-active-icon, var(--fui-sidebar-active-ink, var(--sidebar-accent-foreground)))");
+  assert.equal(declared(styles, `${current}::before`).background, "var(--fui-sidebar-active-bar, var(--brand-ink))");
+  assert.equal(
+    declared(styles, touch)["box-shadow"],
+    "var(--fui-sidebar-active-shadow, inset 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent), var(--fui-highlight))",
   );
-  assert.match(rule('.fui-sidebar-menu-button[data-size="touch"][data-active] svg {'), /color: var\(--fui-sidebar-active-icon, var\(--muted-foreground\)\);/);
-  assert.match(styles, /@media \(forced-colors: active\) \{\s*\.fui-sidebar-menu-button\[data-active\]::before \{\s*background: Highlight;/);
+  assert.equal(declared(styles, `${touch} svg`).color, "var(--fui-sidebar-active-icon, var(--muted-foreground))");
+  assert.equal(declared(styles, `${current}::before`, "(forced-colors: active)").background, "Highlight");
 });
 
 test("the sheet's close row, the search and the trigger's icon", () => {
-  assert.match(rule(".fui-sidebar-sheet-bar {"), /justify-content: flex-end;/);
-  assert.match(rule(".fui-sidebar-search .fui-input {"), /background: var\(--background\);\s*box-shadow: none;/);
-  assert.match(rule('.fui-sidebar[data-collapsible="icon"] .fui-sidebar-search {'), /display: none;/);
-  assert.match(rule(".fui-sidebar-trigger-icon:dir(rtl) {"), /transform: scaleX\(-1\);/);
+  assert.equal(declared(styles, ".fui-sidebar-sheet-bar")["justify-content"], "flex-end");
+  const search = declared(styles, ".fui-sidebar-search .fui-input");
+  assert.equal(search.background, "var(--background)");
+  assert.equal(search["box-shadow"], "none");
+  assert.equal(declared(styles, '.fui-sidebar[data-collapsible="icon"] .fui-sidebar-search').display, "none");
+  assert.equal(declared(styles, ".fui-sidebar-trigger-icon:dir(rtl)").transform, "scaleX(-1)");
 });

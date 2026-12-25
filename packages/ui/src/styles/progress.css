@@ -1,0 +1,981 @@
+/* Progress, Meter, Spinner, PixelSpinner, ShimmerText, ScrambleText and WorkingLight.
+   The working light is the only light in the system. It shows while an agent works or something loads and at no other time, it
+   is painted from --fui-light-1, -2 and -3, and it is gone under reduced motion (a still edge in the first colour says the same)
+   and in forced colors. A surface carries it with <WorkingLight> as its last child; the surface must be positioned, and the light
+   takes its corners. */
+/* 0.11 "Instrument with life": arrivals, lifts and the working light.
+   - Arrivals: what streams in (a row, a step, a tile, a message) rises 4 px out of a slight blur. A list staggers its children
+     by giving each one --fui-stagger (its index); the delay stops growing after the eighth, so a long list never keeps anyone
+     waiting. Under reduced motion everything is simply there.
+   - The working light is the only light in the system. It shows while an agent works or something loads and at no other
+     time, it is painted from three colours (--fui-light-1, -2 and -3), and it is gone under reduced motion (a still edge in the
+     first colour says the same) and in forced colors. A surface carries it with <WorkingLight> as its last child; the surface
+     must be positioned (and must not clip its overflow, or the bloom is cut), and the light takes its corners. */
+/* Where the light of a letter-by-letter ShimmerText is, from 0 to 1 across the text; -1 lights nothing. */
+@property --fui-shimmer-p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: -1;
+}
+/* Where the head of a scanning Progress is, from 0 to 1 across its strip. Registered so it can be animated in steps. */
+@property --fui-scan-p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.3;
+}
+/* How far the line spinner has filled: one cell per step. Registered so it can be animated in steps. */
+@property --fui-spinner-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --fui-light-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@layer components {
+  /* Progress: a label row (what, and how far), the track, and a hint under it. The track and its fill are round by nature;
+     segments are steps; a ring closes clockwise. Without a value the track carries the working light (0.11 block). */
+  .fui-progress {
+    --fui-progress-fill: var(--chart-1);
+    --fui-progress-thickness: 0.375rem;
+    --fui-progress-gap: 3px;
+    --fui-progress-light-1: var(--fui-light-1);
+    --fui-progress-light-2: var(--fui-light-2);
+    --fui-progress-light-3: var(--fui-light-3);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--fui-space-1-5) var(--fui-space-3);
+    min-width: 0;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .fui-progress[data-size="sm"] {
+    --fui-progress-thickness: 0.25rem;
+    --fui-progress-gap: 2px;
+    row-gap: var(--fui-space-1);
+    font-size: var(--fui-text-xs);
+  }
+  .fui-progress[data-size="lg"] {
+    --fui-progress-thickness: 0.5rem;
+    --fui-progress-gap: 4px;
+    row-gap: var(--fui-space-2);
+    font-size: var(--fui-text-sm);
+  }
+  .fui-progress[data-tone="success"] {
+    --fui-progress-fill: var(--success);
+  }
+  .fui-progress[data-tone="warning"] {
+    --fui-progress-fill: var(--warning);
+  }
+  .fui-progress[data-tone="danger"] {
+    --fui-progress-fill: var(--destructive);
+  }
+  .fui-progress[data-tone="info"] {
+    --fui-progress-fill: var(--brand);
+  }
+  /* A tone that says an outcome (done, slow, failing) paints work of unknown length in its own colour, not the light. */
+  .fui-progress:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"]) {
+    --fui-progress-light-1: var(--fui-progress-fill);
+    --fui-progress-light-2: var(--fui-progress-fill);
+    --fui-progress-light-3: var(--fui-progress-fill);
+  }
+  .fui-progress-label {
+    flex: 1 1 0;
+    min-width: 0;
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-progress-value {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .fui-progress[data-tone="success"] .fui-progress-value {
+    color: var(--fui-success-ink);
+  }
+  .fui-progress[data-tone="warning"] .fui-progress-value {
+    color: var(--fui-warning-ink);
+  }
+  .fui-progress[data-tone="danger"] .fui-progress-value {
+    color: var(--fui-danger-ink);
+  }
+  .fui-progress-track {
+    position: relative;
+    flex: 0 0 100%;
+    height: var(--fui-progress-thickness);
+    overflow: hidden;
+    border-radius: var(--fui-radius-full);
+    background: var(--muted);
+  }
+  .fui-progress-indicator {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--fui-progress-fill);
+    transition: width var(--fui-duration-slow) var(--fui-ease);
+  }
+  /* Work whose amount is not known yet, held still (reduced motion): a dashed line in the light. It moves in the 0.11 block. */
+  .fui-progress-indicator[data-indeterminate] {
+    width: 100%;
+    border-radius: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--fui-progress-light-1) 60%, transparent) 0 0.375rem,
+      transparent 0.375rem 0.625rem
+    );
+  }
+  /* A scan (0.11): square cells as wide as the track is tall, 2 px apart. A head of the working light hops across them with a
+     trail of two, shifting from blue to violet; still, it rests a third of the way. */
+  .fui-progress[data-variant="scan"] .fui-progress-track {
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+  }
+  .fui-progress-scan {
+    display: flex;
+    gap: 2px;
+    height: 100%;
+  }
+  .fui-progress-scan > span {
+    position: relative;
+    flex: none;
+    height: 100%;
+    aspect-ratio: 1;
+    border-radius: 1px;
+    background: color-mix(in oklab, var(--muted-foreground) 22%, transparent);
+  }
+  .fui-progress-scan > span::after {
+    --d: calc(var(--fui-scan-p) * (var(--fui-scan-count) + 3) - var(--i));
+    --on-0: clamp(0, (var(--d) + 0.5) * 1000, 1);
+    --on-1: clamp(0, (var(--d) - 0.5) * 1000, 1);
+    --on-2: clamp(0, (var(--d) - 1.5) * 1000, 1);
+    --on-3: clamp(0, (var(--d) - 2.5) * 1000, 1);
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(
+      in oklab,
+      var(--fui-progress-light-1),
+      var(--fui-progress-light-3) calc(var(--i) / max(1, var(--fui-scan-count) - 1) * 100%)
+    );
+    opacity: calc(var(--on-0) - var(--on-1) + (var(--on-1) - var(--on-2)) * 0.5 + (var(--on-2) - var(--on-3)) * 0.25);
+  }
+  .fui-progress-hint {
+    flex: 0 0 100%;
+    min-width: 0;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+  }
+  .fui-progress[data-size="lg"] .fui-progress-hint {
+    font-size: 0.8125rem;
+  }
+  /* Steps: the track is a row of segments that fill in turn. */
+  .fui-progress-track[data-steps] {
+    display: flex;
+    gap: var(--fui-progress-gap);
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+  }
+  /* An empty segment and the rest of a ring are drawn like a ruler's ticks: their count and extent must read. */
+  .fui-progress-segment {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--fui-radius-full);
+    background: var(--border);
+  }
+  .fui-progress-segment::before {
+    content: "";
+    display: block;
+    width: calc(var(--fill, 0) * 100%);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--fui-progress-fill);
+    transition: width var(--fui-duration-slow) var(--fui-ease) calc(var(--i, 0) * 40ms);
+  }
+  /* The ring: the circle beside its label and hint; at lg the value sits inside it. */
+  .fui-progress[data-variant="ring"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas:
+      "track . ."
+      "track label value"
+      "track hint hint"
+      "track . .";
+    align-items: baseline;
+    gap: 0;
+    width: fit-content;
+    max-width: 100%;
+  }
+  /* Padding, not margin, keeps the words off the ring when a host resets the margins of its paragraphs. */
+  .fui-progress[data-variant="ring"] > .fui-progress-label {
+    grid-area: label;
+    padding-inline-start: 0.625rem;
+  }
+  .fui-progress[data-variant="ring"] > .fui-progress-value {
+    grid-area: value;
+    padding-inline-start: var(--fui-space-2);
+  }
+  .fui-progress[data-variant="ring"] > .fui-progress-hint {
+    grid-area: hint;
+    padding-block-start: 0.125rem;
+    padding-inline-start: 0.625rem;
+  }
+  .fui-progress[data-variant="ring"][data-size="lg"] > .fui-progress-value {
+    grid-area: track;
+    place-self: center;
+    margin: 0;
+    padding: 0;
+    color: var(--foreground);
+    font-size: var(--fui-text-xs);
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-progress-track.fui-progress-ring {
+    grid-area: track;
+    align-self: center;
+    flex: none;
+    width: var(--fui-progress-ring-size);
+    height: var(--fui-progress-ring-size);
+    overflow: visible;
+    border-radius: var(--fui-radius-full);
+    background: none;
+  }
+  .fui-progress-ring svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    rotate: -90deg;
+  }
+  .fui-progress-ring-track {
+    fill: none;
+    stroke: var(--border);
+  }
+  .fui-progress-ring-fill {
+    fill: none;
+    stroke: var(--fui-progress-fill);
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    transition: stroke-dashoffset var(--fui-duration-slow) var(--fui-ease);
+  }
+  .fui-progress-ring[data-indeterminate] .fui-progress-ring-track {
+    stroke: color-mix(in oklab, var(--fui-progress-light-1) 75%, transparent);
+    stroke-dasharray: 6 4;
+  }
+  .fui-progress-ring-light {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    /* A ring: the rest of the circle in GrayText, the part done in Highlight. */
+    .fui-progress-ring-track {
+      stroke: GrayText;
+    }
+    .fui-progress-ring-fill {
+      stroke: Highlight;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-progress-indicator[data-indeterminate] {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 42%;
+      border-radius: inherit;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--fui-progress-light-1) 38%,
+        var(--fui-progress-light-2) 68%,
+        var(--fui-progress-light-3) 92%,
+        transparent
+      );
+      animation: fui-progress-sweep 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+    .fui-progress-indicator[data-indeterminate]:dir(rtl) {
+      background: linear-gradient(
+        270deg,
+        transparent,
+        var(--fui-progress-light-1) 38%,
+        var(--fui-progress-light-2) 68%,
+        var(--fui-progress-light-3) 92%,
+        transparent
+      );
+      animation-name: fui-progress-sweep-rtl;
+    }
+    .fui-progress-ring[data-indeterminate] .fui-progress-ring-track {
+      stroke: var(--border);
+      stroke-dasharray: none;
+    }
+    .fui-progress-scan {
+      animation: fui-progress-scan var(--fui-scan-duration) steps(var(--fui-scan-steps), jump-none) infinite;
+    }
+    .fui-progress-ring-light {
+      display: block;
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: conic-gradient(
+        from var(--fui-light-angle),
+        transparent 0% 46%,
+        var(--fui-progress-light-1) 64%,
+        var(--fui-progress-light-2) 78%,
+        var(--fui-progress-light-3) 90%,
+        transparent 100%
+      );
+      mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - var(--fui-progress-ring-stroke) - 0.5px),
+        var(--foreground) calc(100% - var(--fui-progress-ring-stroke)),
+        var(--foreground) calc(100% - 0.5px),
+        transparent
+      );
+      animation: fui-progress-turn 1.4s linear infinite;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-progress-indicator[data-indeterminate] {
+      forced-color-adjust: none;
+      position: static;
+      width: 100%;
+      border-radius: 0;
+      background: repeating-linear-gradient(90deg, Highlight 0 0.5rem, transparent 0.5rem 0.875rem);
+      animation: none;
+    }
+    .fui-progress-ring[data-indeterminate] .fui-progress-ring-track {
+      stroke: Highlight;
+      stroke-dasharray: 6 4;
+    }
+    .fui-progress-ring-light {
+      display: none;
+    }
+    .fui-progress-scan {
+      forced-color-adjust: none;
+    }
+    .fui-progress-scan > span {
+      background: GrayText;
+    }
+    .fui-progress-scan > span::after {
+      background: Highlight;
+    }
+  }
+  /* Progress, segments: a track of named parts, each as wide as its weight. A part is drawn by its ::before, so a part that
+     is a button can be taller than the line it shows. Done is the fill; to do is the empty track; current stands taller with
+     an edge; correct is the success fill; incorrect is dashed and skipped dotted, so the three read apart without colour. */
+  .fui-progress-parts {
+    display: flex;
+    flex: 0 0 100%;
+    align-items: center;
+    gap: var(--fui-progress-gap);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fui-progress-part {
+    --fui-progress-part-rise: 0px;
+    position: relative;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: var(--fui-progress-thickness);
+  }
+  .fui-progress-part::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc(50% - var(--fui-progress-thickness) / 2 - var(--fui-progress-part-rise));
+    border-radius: var(--fui-radius-full);
+    background: var(--border);
+  }
+  .fui-progress-part[data-state="done"]::before {
+    background: var(--fui-progress-fill);
+  }
+  .fui-progress-part[data-state="correct"]::before {
+    background: var(--success);
+  }
+  .fui-progress-part[data-state="incorrect"]::before {
+    border-radius: 1px;
+    background: repeating-linear-gradient(90deg, var(--destructive) 0 0.375rem, transparent 0.375rem 0.5625rem);
+  }
+  .fui-progress-part[data-state="skipped"]::before {
+    border-radius: 1px;
+    background: repeating-linear-gradient(90deg, var(--muted-foreground) 0 0.125rem, transparent 0.125rem 0.375rem);
+  }
+  .fui-progress-part[data-state="current"] {
+    --fui-progress-part-rise: 2px;
+  }
+  .fui-progress-part[data-state="current"]::before {
+    border: 1.5px solid var(--foreground);
+    background: color-mix(in oklab, var(--fui-progress-fill) 45%, var(--card));
+  }
+  /* Segments that are buttons: the button is the target, the line stays as thin as the bar. */
+  button.fui-progress-part {
+    block-size: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--fui-radius-xs);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) {
+    button.fui-progress-part:hover {
+      --fui-progress-part-rise: 1px;
+    }
+    button.fui-progress-part[data-state="current"]:hover {
+      --fui-progress-part-rise: 3px;
+    }
+  }
+  @media (pointer: coarse) {
+    button.fui-progress-part {
+      block-size: 2.75rem;
+    }
+  }
+  /* Progress, marks: ticks across the track at their value, measured from the start so a right-to-left page mirrors them.
+     The rail holds the track and the marks, since the track clips what it holds. */
+  .fui-progress-rail {
+    position: relative;
+    flex: 0 0 100%;
+    min-inline-size: 0;
+  }
+  .fui-progress-rail[data-captions] {
+    padding-block-end: calc(var(--fui-space-1) + 0.1875rem + 1rem);
+  }
+  .fui-progress-marks {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: var(--fui-progress-thickness);
+    pointer-events: none;
+  }
+  .fui-progress-mark {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--fui-progress-mark-at);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 0;
+  }
+  .fui-progress-mark-tick {
+    flex: none;
+    inline-size: 2px;
+    block-size: calc(var(--fui-progress-thickness) + 0.375rem);
+    margin-block-start: -0.1875rem;
+    border-radius: 1px;
+    background: var(--foreground);
+  }
+  .fui-progress-mark-caption {
+    flex: none;
+    margin-block-start: var(--fui-space-1);
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+  .fui-progress-mark[data-align="start"] .fui-progress-mark-caption {
+    align-self: flex-start;
+  }
+  .fui-progress-mark[data-align="end"] .fui-progress-mark-caption {
+    align-self: flex-end;
+  }
+  @media (forced-colors: active) {
+    .fui-progress-part::before {
+      border: 1px solid CanvasText;
+    }
+    .fui-progress-part:is([data-state="done"], [data-state="correct"])::before {
+      background: Highlight;
+    }
+    .fui-progress-part[data-state="incorrect"]::before {
+      forced-color-adjust: none;
+      border: 0;
+      background: repeating-linear-gradient(90deg, CanvasText 0 0.375rem, transparent 0.375rem 0.5625rem);
+    }
+    .fui-progress-part[data-state="skipped"]::before {
+      forced-color-adjust: none;
+      border: 0;
+      background: repeating-linear-gradient(90deg, GrayText 0 0.125rem, transparent 0.125rem 0.375rem);
+    }
+    .fui-progress-part[data-state="current"]::before {
+      border: 2px solid Highlight;
+    }
+    .fui-progress-mark-tick {
+      background: CanvasText;
+    }
+  }
+  .fui-meter {
+    --fui-meter-fill: var(--chart-1);
+    display: grid;
+    gap: var(--fui-space-1-5);
+    min-width: 0;
+  }
+  .fui-meter[data-variant="ruler"] {
+    --fui-meter-fill: var(--brand);
+  }
+  .fui-meter[data-tone="success"] {
+    --fui-meter-fill: var(--success);
+  }
+  .fui-meter[data-tone="warning"] {
+    --fui-meter-fill: var(--warning);
+  }
+  .fui-meter[data-tone="danger"] {
+    --fui-meter-fill: var(--destructive);
+  }
+  .fui-meter[data-tone="info"] {
+    --fui-meter-fill: var(--brand);
+  }
+  .fui-meter-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--fui-space-3);
+    font-size: 0.8125rem;
+  }
+  .fui-meter-label {
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-meter-value {
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .fui-meter[data-tone="warning"] .fui-meter-value {
+    color: var(--fui-warning-ink);
+  }
+  .fui-meter[data-tone="danger"] .fui-meter-value {
+    color: var(--fui-danger-ink);
+  }
+  .fui-meter-track {
+    position: relative;
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: var(--fui-radius-full);
+    background: var(--muted);
+  }
+  /* Where the warning and danger inks begin: a 1 px notch across the track, so the threshold is visible before it is crossed. */
+  .fui-meter-notch {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    width: 1px;
+    background: var(--background);
+  }
+  .fui-meter-indicator {
+    display: block;
+    height: 100%;
+    background: var(--fui-meter-fill);
+    transition: width var(--fui-duration-slow) var(--fui-ease);
+  }
+  .fui-meter-ruler {
+    display: block;
+    height: 10px;
+  }
+  .fui-meter-ruler svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    shape-rendering: crispEdges;
+  }
+  .fui-meter-tick {
+    fill: var(--border);
+  }
+  .fui-meter-tick-on {
+    fill: var(--foreground);
+  }
+  .fui-meter-mark {
+    fill: var(--fui-meter-fill);
+  }
+  .fui-meter[data-variant="ruler"] .fui-meter-header {
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+  }
+  .fui-meter-hint {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+  }
+  @media (forced-colors: active) {
+    /* 2. Fills that say a state or an amount: Highlight, on an edged track. */
+    .fui-meter-track,
+    .fui-progress-track:not([data-steps]):not(.fui-progress-ring),
+    .fui-progress-segment {
+      border: 1px solid CanvasText;
+    }
+    .fui-meter-indicator,
+    .fui-progress-indicator,
+    .fui-progress-segment::before {
+      background: Highlight;
+    }
+    .fui-meter-tick {
+      fill: GrayText;
+    }
+    .fui-meter-tick-on {
+      fill: CanvasText;
+    }
+    .fui-meter-mark {
+      fill: Highlight;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* A ruler inks its ticks in order and its mark travels to the new value. */
+    .fui-meter-ruler rect:is(.fui-meter-tick, .fui-meter-tick-on) {
+      transition: fill var(--fui-duration-fast) var(--fui-ease) calc(var(--i, 0) * 6ms);
+    }
+    .fui-meter-mark {
+      transition: transform var(--fui-duration-slow) var(--fui-ease);
+    }
+  }
+  .fui-spinner {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+  }
+  /* The busy mark: a ring of eight square cells, one lit at a time. */
+  .fui-pixel-spinner {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    color: currentColor;
+  }
+  .fui-pixel-spinner rect {
+    fill: currentColor;
+    opacity: 0.22;
+  }
+  .fui-pixel-spinner rect:first-child {
+    opacity: 1;
+  }
+  /* The other busy marks hold a still frame (what reduced motion shows); the line is five cells, as wide as a word. */
+  .fui-pixel-spinner[data-variant] rect {
+    opacity: var(--fui-spinner-still);
+  }
+  .fui-pixel-spinner[data-variant="line"] {
+    width: 1.75rem;
+    height: auto;
+    aspect-ratio: 19 / 3;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-pixel-spinner rect,
+    .fui-pixel-spinner rect:first-child {
+      animation: fui-pixel 800ms steps(1, end) infinite;
+      animation-timing-function: linear;
+    }
+    .fui-pixel-spinner[data-variant="dots"] rect {
+      animation: fui-pixel-dot 1.05s steps(1, end) infinite;
+      animation-delay: calc(var(--fui-spinner-step) * 350ms - 1.05s);
+    }
+    .fui-pixel-spinner[data-variant="bars"] rect[data-level="1"] {
+      animation: none;
+      opacity: 1;
+    }
+    .fui-pixel-spinner[data-variant="bars"] rect[data-level="2"] {
+      animation: fui-pixel-bar-2 1s steps(1, end) infinite;
+      animation-delay: calc(var(--fui-spinner-step) * -250ms);
+    }
+    .fui-pixel-spinner[data-variant="bars"] rect[data-level="3"] {
+      animation: fui-pixel-bar-3 1s steps(1, end) infinite;
+      animation-delay: calc(var(--fui-spinner-step) * -250ms);
+    }
+    .fui-pixel-spinner[data-variant="grid"] rect {
+      animation: fui-pixel-grid 1.25s steps(1, end) infinite;
+      animation-delay: calc(var(--fui-spinner-step) * 125ms - 1.25s);
+    }
+    .fui-pixel-spinner[data-variant="line"] {
+      animation: fui-pixel-line 1.2s steps(8, jump-none) infinite;
+    }
+    .fui-pixel-spinner[data-variant="line"] rect {
+      animation: none;
+      opacity: calc(0.22 + clamp(0, (var(--fui-spinner-t) - var(--fui-spinner-step) - 0.5) * 1000, 1) * 0.78);
+    }
+  }
+  .fui-shimmer-text {
+    position: relative;
+    display: inline-block;
+    color: var(--muted-foreground);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-shimmer-text {
+      background-image:
+        linear-gradient(
+          90deg,
+          transparent calc(50% - var(--fui-shimmer-spread, 32px)),
+          var(--foreground),
+          transparent calc(50% + var(--fui-shimmer-spread, 32px))
+        ),
+        linear-gradient(var(--muted-foreground), var(--muted-foreground));
+      background-size: 250% 100%, auto;
+      background-repeat: no-repeat, padding-box;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: fui-shimmer-text var(--fui-shimmer-duration, 2s) linear infinite;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-shimmer-text {
+      background: none;
+      color: CanvasText;
+      animation: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Light in words: a band of the working light crosses the muted ink. */
+    .fui-shimmer-text[data-tone="light"] {
+      background-image:
+        linear-gradient(
+          90deg,
+          transparent calc(50% - var(--fui-shimmer-spread, 32px)),
+          var(--fui-light-1) calc(50% - var(--fui-shimmer-spread, 32px) / 3),
+          var(--fui-light-3) calc(50% + var(--fui-shimmer-spread, 32px) / 3),
+          transparent calc(50% + var(--fui-shimmer-spread, 32px))
+        ),
+        linear-gradient(var(--muted-foreground), var(--muted-foreground));
+    }
+  }
+  /* Letter by letter (0.11): the light steps one letter at a time with a trail of two, like a cursor reading the line. The
+     place of the light is one number for the whole text; still, it lights nothing. */
+  .fui-shimmer-text[data-variant="letters"] {
+    --fui-letter-head: var(--foreground);
+    --fui-letter-trail: var(--foreground);
+    --fui-shimmer-p: -1;
+    background-image: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--muted-foreground);
+    animation: none;
+  }
+  .fui-shimmer-text[data-variant="letters"][data-tone="light"] {
+    --fui-letter-head: var(--fui-light-1);
+    --fui-letter-trail: var(--fui-light-3);
+  }
+  .fui-shimmer-text[data-variant="letters"] > [aria-hidden] > span {
+    --d: calc(var(--fui-shimmer-p) * (var(--fui-shimmer-count) + 2) - var(--i));
+    --on-0: clamp(0, (var(--d) + 0.5) * 1000, 1);
+    --on-1: clamp(0, (var(--d) - 0.5) * 1000, 1);
+    --on-2: clamp(0, (var(--d) - 1.5) * 1000, 1);
+    --on-3: clamp(0, (var(--d) - 2.5) * 1000, 1);
+    color: color-mix(
+      in oklab,
+      var(--fui-letter-head) calc((var(--on-0) - var(--on-1)) * 100%),
+      color-mix(
+        in oklab,
+        var(--fui-letter-trail) calc((var(--on-1) - var(--on-2)) * 70% + (var(--on-2) - var(--on-3)) * 35%),
+        var(--muted-foreground)
+      )
+    );
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-shimmer-text[data-variant="letters"] {
+      animation: fui-shimmer-letters var(--fui-shimmer-duration, 2s) steps(var(--fui-shimmer-steps), jump-none) infinite;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-shimmer-text[data-variant="letters"] > [aria-hidden] > span {
+      color: CanvasText;
+    }
+  }
+  .fui-shimmer-text[data-scrambling] {
+    background-image: none;
+  }
+  .fui-shimmer-text > .fui-scramble-text-frame {
+    color: var(--muted-foreground);
+  }
+  .fui-shimmer-text[data-tone="light"] > .fui-scramble-text-frame {
+    color: var(--fui-light-1);
+  }
+  /* A text that scrambles into place (0.11): the real text keeps its place and width, unseen, and the scramble is drawn over
+     it, clipped to it. In a shimmer the light waits until the text has settled. */
+  .fui-scramble-text {
+    position: relative;
+  }
+  :is(.fui-scramble-text, .fui-shimmer-text, [data-fui-scramble])[data-scrambling] {
+    -webkit-text-fill-color: transparent;
+  }
+  .fui-scramble-text-frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: inherit;
+    -webkit-text-fill-color: currentColor;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .fui-working-light,
+  .fui-working-light-bloom {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  /* The bloom: the same band, blurred by its parent (a filter on the band itself would be cut back by its own mask). */
+  .fui-working-light-bloom {
+    filter: blur(7px);
+    opacity: 0.55;
+  }
+  .fui-working-light::before,
+  .fui-working-light-bloom::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--fui-light-angle),
+      transparent 0% 46%,
+      var(--fui-light-1) 64%,
+      var(--fui-light-2) 78%,
+      var(--fui-light-3) 90%,
+      transparent 100%
+    );
+    mask:
+      linear-gradient(var(--foreground) 0 0) content-box exclude,
+      linear-gradient(var(--foreground) 0 0);
+  }
+  .fui-working-light-bloom::before {
+    padding: 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-working-light::before,
+    .fui-working-light-bloom::before {
+      animation: fui-light-turn 3.2s linear infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fui-working-light::before {
+      background: color-mix(in oklab, var(--fui-light-1) 70%, transparent);
+    }
+    .fui-working-light-bloom {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-working-light {
+      display: none;
+    }
+  }
+  @keyframes fui-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes fui-shimmer-text {
+    from {
+      background-position: 100% center;
+    }
+    to {
+      background-position: 0% center;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+  @keyframes fui-pixel {
+    0%,
+    12% {
+      opacity: 1;
+    }
+    40%,
+    100% {
+      opacity: 0.22;
+    }
+  }
+  @keyframes fui-pixel-dot {
+    0% {
+      opacity: 1;
+    }
+    33.333% {
+      opacity: 0.22;
+    }
+  }
+  @keyframes fui-pixel-bar-2 {
+    0% {
+      opacity: 0.22;
+    }
+    25%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes fui-pixel-bar-3 {
+    0%,
+    75%,
+    100% {
+      opacity: 0.22;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes fui-pixel-grid {
+    0% {
+      opacity: 1;
+    }
+    20% {
+      opacity: 0.5;
+    }
+    40%,
+    100% {
+      opacity: 0.22;
+    }
+  }
+  @keyframes fui-pixel-line {
+    from {
+      --fui-spinner-t: 0;
+    }
+    to {
+      --fui-spinner-t: 7;
+    }
+  }
+  @keyframes fui-shimmer-letters {
+    from {
+      --fui-shimmer-p: 0;
+    }
+    to {
+      --fui-shimmer-p: 1;
+    }
+  }
+  @keyframes fui-light-turn {
+    to {
+      --fui-light-angle: 360deg;
+    }
+  }
+  @keyframes fui-progress-sweep {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 240% 0;
+    }
+  }
+  @keyframes fui-progress-sweep-rtl {
+    from {
+      translate: 100% 0;
+    }
+    to {
+      translate: -240% 0;
+    }
+  }
+  @keyframes fui-progress-turn {
+    to {
+      --fui-light-angle: 360deg;
+    }
+  }
+  @keyframes fui-progress-scan {
+    from {
+      --fui-scan-p: 0;
+    }
+    to {
+      --fui-scan-p: 1;
+    }
+  }
+  }
+}

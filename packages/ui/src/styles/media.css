@@ -1,0 +1,1183 @@
+/* Image, MediaGrid, ImageViewer, ZoomPan, VideoPlayer, AudioPlayer, AnimatedImage, Carousel, Dropzone, DropOverlay and FileThumb.
+   The viewer and the video player carry the dark theme's tokens, so they read the same in both themes. No gradient scrims: the
+   bar over a video is a solid media scrim. */
+@layer components {
+  .fui-image {
+    display: grid;
+    gap: var(--fui-space-2);
+    min-width: 0;
+    margin: 0;
+  }
+  .fui-image-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--fui-aspect-ratio, auto);
+    overflow: hidden;
+    border-radius: var(--fui-radius-md);
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+  .fui-image-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fui-image[data-fit="contain"] .fui-image-img {
+    object-fit: contain;
+  }
+  .fui-image[data-state="loading"] .fui-image-img {
+    color: transparent;
+  }
+  .fui-image-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fui-space-2);
+    padding: var(--fui-space-4);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    text-align: center;
+  }
+  .fui-image-fallback svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .fui-image-caption {
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs, 1.5);
+  }
+  button.fui-image-frame {
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: zoom-in;
+    text-align: start;
+  }
+  button.fui-image-frame:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+  @media (pointer: coarse) {
+    button.fui-image-frame {
+      min-block-size: 2.75rem;
+    }
+  }
+  @media (forced-colors: active) {
+    button.fui-image-frame:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+  .fui-media-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 2px;
+    width: 100%;
+    aspect-ratio: var(--fui-aspect-ratio, 16 / 9);
+    overflow: hidden;
+    border-radius: var(--fui-radius-lg);
+    background: var(--border);
+  }
+  .fui-media-grid[data-count="1"] {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+  .fui-media-grid[data-count="2"] {
+    grid-template-rows: 1fr;
+  }
+  .fui-media-grid[data-count="3"] > :first-child {
+    grid-row: span 2;
+  }
+  .fui-media-grid-tile {
+    position: relative;
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: var(--muted);
+  }
+  button.fui-media-grid-tile {
+    cursor: zoom-in;
+  }
+  button.fui-media-grid-tile:focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--fui-focus);
+    outline-offset: -2px;
+  }
+  .fui-media-grid-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fui-media-grid-kind {
+    position: absolute;
+    inset-block-end: var(--fui-space-2);
+    inset-inline-start: var(--fui-space-2);
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--fui-radius-xs);
+    background: var(--fui-media-scrim-strong);
+    color: var(--fui-media-ink);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    letter-spacing: var(--fui-tracking-label);
+  }
+  .fui-media-grid-more {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--fui-media-scrim);
+    color: var(--fui-media-ink);
+    font-family: var(--fui-font-mono);
+    font-size: var(--fui-text-xl, 1.25rem);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-media-grid-caption {
+      transition: opacity var(--fui-duration-fast) var(--fui-ease);
+    }
+  }
+  .fui-media {
+    display: grid;
+    gap: var(--fui-space-2);
+    min-inline-size: 0;
+    margin: 0;
+    container-type: inline-size;
+  }
+  .fui-media-footer {
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs, 1.5);
+  }
+  .fui-media-grid[data-layout="gallery"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    aspect-ratio: auto;
+  }
+  .fui-media-grid[data-layout="gallery"][data-columns="1"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fui-media-grid[data-layout="gallery"][data-columns="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fui-media-grid[data-layout="gallery"][data-columns="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .fui-media-grid[data-layout="gallery"] > .fui-media-grid-tile {
+    aspect-ratio: 4 / 3;
+  }
+  .fui-media-grid[data-layout="gallery"][data-lead] > .fui-media-grid-tile:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+    aspect-ratio: auto;
+  }
+  @container (max-width: 30rem) {
+    .fui-media-grid[data-layout="gallery"],
+    .fui-media-grid[data-layout="gallery"][data-columns="3"],
+    .fui-media-grid[data-layout="gallery"][data-columns="4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fui-media-grid[data-layout="gallery"][data-columns="1"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fui-media-grid[data-layout="gallery"][data-span-first] > .fui-media-grid-tile:first-child {
+      grid-column: span 2;
+      aspect-ratio: 16 / 9;
+    }
+  }
+  .fui-media-grid-caption {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    display: grid;
+    gap: var(--fui-space-1);
+    padding: var(--fui-space-2);
+    background: var(--fui-media-scrim);
+    color: var(--fui-media-ink);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs, 1.5);
+    text-align: start;
+  }
+  .fui-media-grid-caption-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-media-grid-credit {
+    display: block;
+    overflow: hidden;
+    color: color-mix(in oklab, var(--fui-media-ink) 72%, transparent);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    letter-spacing: var(--fui-tracking-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (hover: hover) {
+    /* A tile that is a button keeps its line for the pointer and the keyboard; a still one has no other way to show it. */
+    button.fui-media-grid-tile > .fui-media-grid-caption {
+      opacity: 0;
+    }
+    button.fui-media-grid-tile:is(:hover, :focus-visible) > .fui-media-grid-caption {
+      opacity: 1;
+    }
+  }
+  .fui-media-grid-empty {
+    grid-column: 1 / -1;
+    display: grid;
+    place-items: center;
+    padding: var(--fui-space-4);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    text-align: center;
+  }
+  @media (forced-colors: active) {
+    .fui-media-grid-caption {
+      border-block-start: 1px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
+  .fui-viewer-backdrop {
+    position: fixed;
+    z-index: var(--fui-z-overlay);
+    inset: 0;
+    background: var(--fui-viewer-backdrop);
+    transition: opacity var(--fui-duration) var(--fui-ease);
+  }
+  .fui-viewer-backdrop:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  .fui-viewer {
+    position: fixed;
+    z-index: var(--fui-z-overlay);
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    background: var(--background);
+    color: var(--foreground);
+    color-scheme: dark;
+    outline: none;
+    transition: opacity var(--fui-duration) var(--fui-ease);
+    padding-block-start: max(0px, env(safe-area-inset-top, 0px));
+    padding-block-end: max(0px, env(safe-area-inset-bottom, 0px));
+    padding-inline-start: max(0px, env(safe-area-inset-left, 0px));
+    padding-inline-end: max(0px, env(safe-area-inset-right, 0px));
+  }
+  .fui-viewer:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  .fui-viewer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fui-space-3);
+    min-height: var(--fui-header-height);
+    padding: var(--fui-space-1) var(--fui-space-2);
+    padding-inline-start: var(--fui-space-4);
+  }
+  .fui-viewer-count,
+  .fui-viewer-zoom {
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--fui-tracking-label);
+  }
+  /* The zoom level beside its key, in a fixed width so the key does not move as it changes. */
+  .fui-viewer-zoom {
+    min-width: 4.5ch;
+    text-align: end;
+  }
+  .fui-viewer-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-1);
+  }
+  .fui-viewer-stage {
+    position: relative;
+    display: grid;
+    min-height: 0;
+    overflow: hidden;
+    outline: none;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .fui-viewer[data-zoomed] .fui-viewer-stage {
+    overflow: auto;
+    /* Zoomed, one finger looks around and two zoom: the viewer follows both, so the browser does neither. */
+    touch-action: none;
+    scrollbar-width: thin;
+    cursor: grab;
+  }
+  .fui-viewer[data-zoomed] .fui-viewer-stage:active {
+    cursor: grabbing;
+  }
+  .fui-viewer-canvas {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 var(--fui-space-12);
+  }
+  /* Fitted, the picture's cell is the stage. Left to size itself, its row grew to the picture's height, so max-height had
+     nothing to hold it to and a picture taller than the stage was cut off at the bottom. */
+  .fui-viewer:not([data-zoomed]) .fui-viewer-canvas:not([data-media-keys]) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .fui-viewer[data-zoomed] .fui-viewer-canvas {
+    width: max-content;
+    min-width: 100%;
+    min-height: 100%;
+    padding: 0;
+  }
+  .fui-viewer-image {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  .fui-viewer-stage[data-zoomable] .fui-viewer-image {
+    cursor: zoom-in;
+  }
+  .fui-viewer[data-zoomed] .fui-viewer-image {
+    max-width: none;
+    max-height: none;
+    cursor: inherit;
+  }
+  .fui-viewer-canvas[data-state="loading"] .fui-viewer-image {
+    opacity: 0;
+  }
+  .fui-viewer-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--muted-foreground);
+  }
+  .fui-viewer-failed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--fui-space-2);
+    color: var(--muted-foreground);
+  }
+  .fui-viewer-previous,
+  .fui-viewer-next {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .fui-viewer-previous {
+    inset-inline-start: var(--fui-space-2);
+  }
+  .fui-viewer-next {
+    inset-inline-end: var(--fui-space-2);
+  }
+  .fui-viewer-chevron:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  .fui-viewer[data-zoomed] :is(.fui-viewer-previous, .fui-viewer-next) {
+    display: none;
+  }
+  .fui-viewer-caption {
+    max-inline-size: var(--fui-content-narrow, 42rem);
+    margin-inline: auto;
+    padding: var(--fui-space-2) var(--fui-space-4) 0;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-sm);
+    text-align: center;
+  }
+  .fui-viewer-strip {
+    display: flex;
+    gap: var(--fui-space-1);
+    justify-content: safe center;
+    padding: var(--fui-space-3) var(--fui-space-4);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .fui-viewer-thumb {
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: var(--fui-radius-sm);
+    background: var(--muted);
+    opacity: 0.55;
+    cursor: pointer;
+    transition: opacity var(--fui-duration-fast) var(--fui-ease), border-color var(--fui-duration-fast) var(--fui-ease);
+  }
+  .fui-viewer-thumb:hover {
+    opacity: 0.85;
+  }
+  .fui-viewer-thumb[aria-current="true"] {
+    border-color: var(--brand);
+    opacity: 1;
+  }
+  .fui-viewer-thumb:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+  .fui-viewer-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 47.99rem) {
+    .fui-viewer-canvas {
+      padding: 0;
+    }
+    .fui-viewer-previous,
+    .fui-viewer-next {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-viewer-thumb[aria-current="true"] {
+      border-color: Highlight;
+    }
+  }
+  /* Fitted, a finger (or a pen) drags the picture down: the stage follows the finger, so the browser does not pan instead. */
+  .fui-viewer[data-drag-close]:not([data-zoomed]) .fui-viewer-stage {
+    touch-action: none;
+  }
+  .fui-viewer[data-dragging] .fui-viewer-canvas,
+  .fui-viewer[data-settling] .fui-viewer-canvas {
+    translate: 0 var(--fui-viewer-drag, 0px);
+    scale: var(--fui-viewer-drag-scale, 1);
+  }
+  .fui-viewer[data-dragging] {
+    background: color-mix(in oklab, var(--background) var(--fui-viewer-drag-fade, 100%), transparent);
+  }
+  .fui-viewer-backdrop[data-dragging] {
+    opacity: var(--fui-viewer-drag-fade, 1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-viewer[data-settling] .fui-viewer-canvas {
+      transition:
+        translate var(--fui-duration-slow) var(--fui-ease-spring),
+        scale var(--fui-duration-slow) var(--fui-ease-spring);
+    }
+    .fui-viewer[data-settling] {
+      transition:
+        background-color var(--fui-duration-slow) var(--fui-ease),
+        opacity var(--fui-duration) var(--fui-ease);
+    }
+    .fui-viewer-backdrop[data-settling] {
+      transition: opacity var(--fui-duration-slow) var(--fui-ease);
+    }
+    .fui-viewer :is(.fui-viewer-bar, .fui-viewer-caption, .fui-viewer-credit, .fui-viewer-strip) {
+      transition: opacity var(--fui-duration) var(--fui-ease);
+    }
+  }
+  /* The small copy of a picture that has not arrived, at the place and size the picture will take. */
+  .fui-viewer-under {
+    grid-area: 1 / 1;
+    place-self: center;
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: min(100%, var(--fui-viewer-under-width, 100%));
+    max-block-size: min(100%, var(--fui-viewer-under-height, 100%));
+    object-fit: contain;
+    opacity: 0.6;
+    filter: blur(6px);
+  }
+  .fui-viewer-credit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--fui-space-1) var(--fui-space-2);
+    max-inline-size: var(--fui-content-narrow, 42rem);
+    margin-inline: auto;
+    padding: var(--fui-space-2) var(--fui-space-4) 0;
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    letter-spacing: var(--fui-tracking-label);
+    text-align: center;
+  }
+  .fui-viewer-source {
+    color: var(--brand-ink);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--brand-ink) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+  .fui-viewer-source::before {
+    content: "·";
+    margin-inline-end: var(--fui-space-1);
+    color: var(--muted-foreground);
+  }
+  .fui-viewer-source:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+    border-radius: var(--fui-radius-xs);
+  }
+  @media (hover: hover) {
+    .fui-viewer-source:hover {
+      text-decoration-color: var(--brand-ink);
+    }
+  }
+  /* Dots stand for the strip on a phone of eight pictures or fewer; the strip itself stays for more. */
+  .fui-viewer-dots {
+    display: none;
+    justify-content: center;
+    gap: var(--fui-space-2);
+    padding-block: var(--fui-space-2) var(--fui-space-1);
+  }
+  .fui-viewer-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: var(--fui-radius-full);
+    background: color-mix(in oklab, var(--fui-media-ink) 32%, transparent);
+  }
+  .fui-viewer-dot[data-current] {
+    background: var(--fui-media-ink);
+  }
+  /* A tap of a finger shows and hides the bars (`zoomOn="double"`). A key brings them back: focus inside one shows it. */
+  .fui-viewer[data-chrome="hidden"] :is(.fui-viewer-bar, .fui-viewer-caption, .fui-viewer-credit, .fui-viewer-strip, .fui-viewer-dots) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .fui-viewer[data-chrome="hidden"] :is(.fui-viewer-bar, .fui-viewer-strip):focus-within {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  @media (pointer: coarse) {
+    .fui-viewer-thumb {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .fui-viewer[data-compact] .fui-viewer-zoom {
+      display: none;
+    }
+    .fui-viewer-strip[data-dots] {
+      display: none;
+    }
+    .fui-viewer-dots {
+      display: flex;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-viewer-dot {
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+    .fui-viewer-dot[data-current] {
+      background: CanvasText;
+    }
+    .fui-viewer-source {
+      color: LinkText;
+    }
+  }
+  /* Zoom pan */
+  /* A viewport that zooms and pans what it holds. Zoomed, the content is a transform inside a box of the enlarged size, so
+     the scroll bars, the keys and momentum scrolling are the browser's own; the transform is not an animation and not
+     promoted to a layer of its own, so a drawing is rasterised again at the new size and stays sharp. */
+  .fui-zoom-pan {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fui-space-2);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .fui-zoom-pan-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-inline-size: 100%;
+    border-radius: var(--fui-radius-md);
+  }
+  .fui-zoom-pan[data-interactive] > .fui-zoom-pan-viewport {
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .fui-zoom-pan[data-interactive] > .fui-zoom-pan-viewport:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: -2px;
+  }
+  .fui-zoom-pan-viewport[data-pannable] {
+    cursor: grab;
+  }
+  .fui-zoom-pan-viewport[data-dragging] {
+    cursor: grabbing;
+    user-select: none;
+  }
+  /* At its natural size in a viewport taller than it, the content sits in the middle like a picture in a stage; taller than
+     the viewport, it starts at the top and scrolls (`safe`). */
+  .fui-zoom-pan-sizer {
+    position: relative;
+    display: grid;
+    align-content: safe center;
+    min-inline-size: 100%;
+    min-block-size: 100%;
+  }
+  .fui-zoom-pan[data-zoomed] > .fui-zoom-pan-viewport > .fui-zoom-pan-sizer {
+    position: absolute;
+  }
+  /* Keeps the height the content has at its natural size, so zooming in does not make the box grow. */
+  .fui-zoom-pan-ghost {
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .fui-zoom-pan-content {
+    min-inline-size: 0;
+    transform-origin: 0 0;
+  }
+  .fui-zoom-pan-content:dir(rtl) {
+    transform-origin: 100% 0;
+  }
+  .fui-zoom-pan-controls {
+    justify-content: flex-end;
+  }
+  .fui-zoom-pan-level {
+    min-inline-size: 3.25rem;
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+    /* A small cluster under the drawing: 32 px keys where a pointer is precise, the toolbar's 44 px everywhere else. */
+    .fui-zoom-pan-controls .fui-button:is([data-size], [class*="fui-button-size"]) {
+      min-block-size: 2rem;
+      min-inline-size: 2rem;
+      block-size: 2rem;
+    }
+  }
+  @media print {
+    .fui-zoom-pan-controls {
+      display: none;
+    }
+  }
+  /* A picture that opens a viewer is a button: the frame keeps its shape, and nothing about it looks like a form key. */
+  .fui-zoomable {
+    display: block;
+    min-inline-size: 0;
+  }
+  .fui-player {
+    position: relative;
+    container-type: inline-size;
+    outline: none;
+  }
+  .fui-player:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+  .fui-player-start {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: auto;
+    padding: 0;
+    border: 1px solid color-mix(in oklab, var(--fui-media-ink) 18%, transparent);
+    border-radius: var(--fui-radius-full);
+    background: var(--fui-media-scrim-strong);
+    box-shadow: var(--fui-shadow-md);
+    color: var(--fui-media-ink);
+    cursor: pointer;
+  }
+  .fui-player-start svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-inline-start: 2px;
+    fill: currentColor;
+  }
+  .fui-player-start:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+  .fui-player-waiting {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--fui-media-ink);
+    pointer-events: none;
+  }
+  .fui-player-problem {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: var(--fui-space-2);
+    padding: var(--fui-space-6);
+    color: var(--fui-media-ink);
+    text-align: center;
+  }
+  .fui-player-problem p {
+    margin: 0;
+  }
+  .fui-player-problem a {
+    color: var(--brand-ink);
+  }
+  .fui-player-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-1);
+    min-width: 0;
+  }
+  .fui-player-seek {
+    flex: 1 1 auto;
+    min-width: 4rem;
+  }
+  .fui-player-seek .fui-slider-track::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--fui-player-buffered, 0%);
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--foreground) 20%, transparent);
+  }
+  .fui-player-clock {
+    padding-inline: var(--fui-space-1);
+    font-family: var(--fui-font-mono);
+    font-size: var(--fui-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .fui-player-volume {
+    flex: none;
+    width: 4.5rem;
+  }
+  .fui-player-rate {
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    font-variant-numeric: tabular-nums;
+  }
+  @container (max-width: 30rem) {
+    .fui-player-volume {
+      display: none;
+    }
+  }
+  .fui-player-problem-inline {
+    margin: 0;
+    color: var(--fui-danger-ink);
+    font-size: var(--fui-text-xs);
+  }
+  @media (forced-colors: active) {
+    .fui-player-seek .fui-slider-track::before {
+      background: GrayText;
+    }
+  }
+  .fui-video-player {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--fui-aspect-ratio, 16 / 9);
+    overflow: hidden;
+    border-radius: var(--fui-radius-lg);
+    background: var(--background);
+    color: var(--foreground);
+    color-scheme: dark;
+  }
+  .fui-video-player[data-fullscreen] {
+    border-radius: 0;
+  }
+  .fui-video-player-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .fui-video-player[data-resting] {
+    cursor: none;
+  }
+  .fui-video-player .fui-player-bar {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: var(--fui-space-1) var(--fui-space-2);
+    background: var(--fui-media-scrim);
+    color: var(--fui-media-ink);
+    transition: opacity var(--fui-duration) var(--fui-ease);
+  }
+  .fui-video-player[data-resting] .fui-player-bar {
+    opacity: 0;
+    pointer-events: none;
+  }
+  @container (max-width: 36rem) {
+    /* A narrow video (a phone, a side panel) gives the seek bar and the clock the top row of the bar and puts the keys under
+       them: play and sound at the start, the rest at the end. A full-width pseudo-element breaks the row, so the break does
+       not depend on how wide the clock is. Before the first play only the play key shows. 36rem is where the 44 px touch
+       keys stop fitting in one row; picture in picture and then the speed menu (still on < and >) give way below that. */
+    .fui-video-player .fui-player-bar {
+      flex-wrap: wrap;
+      column-gap: 0;
+    }
+    .fui-video-player .fui-player-bar::after {
+      content: "";
+      order: -1;
+      flex-basis: 100%;
+      height: 0;
+    }
+    .fui-video-player :is(.fui-player-seek, .fui-player-clock) {
+      order: -2;
+    }
+    .fui-video-player .fui-player-seek {
+      flex: 1 1 0;
+      padding-inline-start: var(--fui-space-1);
+    }
+    .fui-video-player .fui-player-volume {
+      display: none;
+    }
+    .fui-video-player .fui-player-mute {
+      margin-inline-end: auto;
+    }
+    .fui-video-player[data-state="idle"] .fui-player-bar {
+      display: none;
+    }
+  }
+  @container (max-width: 18rem) {
+    .fui-video-player .fui-player-pip {
+      display: none;
+    }
+  }
+  @container (max-width: 15rem) {
+    .fui-video-player .fui-player-speed {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-video-player .fui-player-bar {
+      background: Canvas;
+      border-top: 1px solid CanvasText;
+    }
+  }
+  @container (max-width: 21rem) {
+    .fui-audio-player .fui-player-clock {
+      display: none;
+    }
+  }
+  .fui-audio-player {
+    display: grid;
+    gap: var(--fui-space-1);
+    padding: var(--fui-space-2) var(--fui-space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--fui-radius-lg);
+    background: var(--card);
+    box-shadow: var(--fui-shadow-sm), var(--fui-highlight);
+  }
+  .fui-audio-player-title {
+    padding-inline: var(--fui-space-1);
+    font-size: var(--fui-text-sm);
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-animated-image {
+    position: relative;
+    display: grid;
+    width: 100%;
+    aspect-ratio: var(--fui-aspect-ratio, auto);
+    overflow: hidden;
+    border-radius: var(--fui-radius-md);
+    background: var(--muted);
+  }
+  .fui-animated-image-frame {
+    display: grid;
+    grid-area: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+  }
+  .fui-animated-image-frame > :is(.fui-animated-image-media, .fui-animated-image-still) {
+    display: block;
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fui-animated-image [data-hidden] {
+    visibility: hidden;
+  }
+  .fui-animated-image-badge {
+    position: absolute;
+    inset-block-end: var(--fui-space-2);
+    inset-inline-start: var(--fui-space-2);
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--fui-radius-xs);
+    background: var(--fui-media-scrim-strong);
+    color: var(--fui-media-ink);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    letter-spacing: var(--fui-tracking-label);
+    pointer-events: none;
+  }
+  .fui-animated-image-toggle.fui-button {
+    --fui-button-bg: var(--fui-media-scrim-strong);
+    --fui-button-fg: var(--fui-media-ink);
+    --fui-button-hover: var(--fui-media-scrim);
+    --fui-button-image: none;
+    position: absolute;
+    inset-block-end: var(--fui-space-1);
+    inset-inline-end: var(--fui-space-1);
+    border-radius: var(--fui-radius-full);
+  }
+  .fui-carousel {
+    position: relative;
+  }
+  .fui-carousel-viewport {
+    overflow: hidden;
+  }
+  .fui-carousel-track {
+    display: flex;
+    margin-inline-start: calc(var(--fui-space-4) * -1);
+  }
+  .fui-carousel-track[data-orientation="vertical"] {
+    flex-direction: column;
+    margin-inline-start: 0;
+    margin-top: calc(var(--fui-space-4) * -1);
+  }
+  .fui-carousel-item {
+    flex: 0 0 100%;
+    min-width: 0;
+    padding-inline-start: var(--fui-space-4);
+  }
+  .fui-carousel-item[data-orientation="vertical"] {
+    padding-inline-start: 0;
+    padding-top: var(--fui-space-4);
+  }
+  .fui-carousel-control.fui-button {
+    position: absolute;
+  }
+  .fui-carousel-previous[data-orientation="horizontal"] {
+    top: 50%;
+    inset-inline-start: -3rem;
+    translate: 0 -50%;
+  }
+  .fui-carousel-next[data-orientation="horizontal"] {
+    top: 50%;
+    inset-inline-end: -3rem;
+    translate: 0 -50%;
+  }
+  .fui-carousel-previous[data-orientation="vertical"] {
+    top: -3rem;
+    left: 50%;
+    translate: -50% 0;
+    rotate: 90deg;
+  }
+  .fui-carousel-next[data-orientation="vertical"] {
+    bottom: -3rem;
+    left: 50%;
+    translate: -50% 0;
+    rotate: 90deg;
+  }
+  .fui-carousel-control[data-orientation="horizontal"] svg:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  /* The carousel region takes focus for its arrow keys; its ring is drawn inside the viewport, where no frame clips it. */
+  .fui-carousel:focus-visible {
+    outline: none;
+  }
+  .fui-carousel:focus-visible > .fui-carousel-viewport {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: -2px;
+  }
+  /* The panel that says files can be dropped here */
+  .fui-drop-overlay {
+    position: relative;
+    min-inline-size: 0;
+  }
+  /* It covers its own area only, takes no pointer events (the pointer keeps crossing what it covers), and goes away with
+     visibility so its words are never read while they are not there. */
+  .fui-drop-overlay-panel {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fui-space-2);
+    padding: var(--fui-space-4);
+    border: 2px dashed var(--brand);
+    border-radius: var(--fui-radius-plate);
+    background: var(--brand-soft);
+    color: var(--foreground);
+    text-align: center;
+    pointer-events: none;
+    opacity: 1;
+    transition:
+      opacity var(--fui-duration) var(--fui-ease),
+      visibility var(--fui-duration) var(--fui-ease);
+  }
+  .fui-drop-overlay-panel[aria-hidden="true"] {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .fui-drop-overlay-icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    color: var(--brand-ink);
+  }
+  .fui-drop-overlay-label {
+    margin: 0;
+    font-size: var(--fui-text-sm);
+    font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
+  }
+  .fui-drop-overlay-description {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
+  }
+  /* A drag of the wrong kind is not a place to drop: the edge stops being a promise, and the words say why. */
+  .fui-drop-overlay-panel[data-refused] {
+    border-style: solid;
+    border-color: var(--fui-danger-ink);
+    background: color-mix(in oklab, var(--destructive) 8%, var(--card));
+  }
+  .fui-drop-overlay-panel[data-refused] .fui-drop-overlay-icon {
+    color: var(--fui-danger-ink);
+  }
+  @media (forced-colors: active) {
+    .fui-drop-overlay-panel {
+      border-color: Highlight;
+      background: Canvas;
+      outline: 1px solid CanvasText;
+      outline-offset: -3px;
+    }
+    .fui-drop-overlay-panel[data-refused] {
+      border-color: CanvasText;
+    }
+    .fui-drop-overlay-icon {
+      color: Highlight;
+    }
+    .fui-drop-overlay-panel[data-refused] .fui-drop-overlay-icon {
+      color: CanvasText;
+    }
+  }
+  .fui-dropzone-field {
+    display: grid;
+    gap: var(--fui-space-2);
+    min-width: 0;
+  }
+  .fui-dropzone {
+    display: grid;
+    justify-items: center;
+    gap: var(--fui-space-2);
+    padding: var(--fui-space-6) var(--fui-space-4);
+    border: 1px dashed var(--fui-control-border);
+    border-radius: var(--fui-radius-lg);
+    background: var(--muted);
+    box-shadow: var(--fui-shadow-well);
+    text-align: center;
+    transition:
+      border-color var(--fui-duration) var(--fui-ease),
+      background-color var(--fui-duration) var(--fui-ease);
+  }
+  .fui-dropzone[data-dragging] {
+    border-style: solid;
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .fui-dropzone[data-invalid] {
+    border-color: var(--fui-danger-ink);
+  }
+  .fui-dropzone[data-disabled] {
+    border-style: solid;
+    box-shadow: none;
+  }
+  .fui-dropzone-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+  .fui-dropzone[data-dragging] .fui-dropzone-icon {
+    color: var(--brand-ink);
+  }
+  .fui-dropzone-label {
+    margin: 0;
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-dropzone-description {
+    margin: 0;
+  }
+  .fui-dropzone-button {
+    margin-block-start: var(--fui-space-1);
+    cursor: pointer;
+  }
+  .fui-dropzone-button:has(input:focus-visible) {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+  .fui-dropzone-button:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  @media (forced-colors: active) {
+    .fui-dropzone[data-dragging] {
+      border-color: Highlight;
+    }
+  }
+  .fui-file-thumb {
+    flex: none;
+    width: var(--fui-file-thumb-size, 2.5rem);
+    height: var(--fui-file-thumb-size, 2.5rem);
+    border: 0;
+    border-radius: var(--fui-radius-md);
+    background: var(--muted);
+  }
+  .fui-file-thumb-image {
+    display: block;
+    object-fit: cover;
+  }
+  .fui-file-thumb-tile {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fui-space-0-5);
+    background: color-mix(in oklab, var(--muted) 50%, var(--card));
+    color: var(--muted-foreground);
+  }
+  .fui-file-thumb-icon {
+    display: flex;
+  }
+  .fui-file-thumb-icon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .fui-file-thumb-ext {
+    font-family: var(--fui-font-mono);
+    font-size: var(--fui-text-xs);
+    line-height: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+  @keyframes fui-media-in {
+    from {
+      opacity: 0;
+    }
+  }
+  }
+}

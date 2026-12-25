@@ -1,0 +1,466 @@
+/* Menu, ContextMenu, Command and its launcher. */
+@layer components {
+  .fui-menu.fui-multi-select-popup {
+    display: grid;
+    min-width: max(10rem, var(--anchor-width, 0px));
+    padding: 0;
+    overflow: hidden;
+  }
+  .fui-menu-item.fui-multi-select-item {
+    gap: var(--fui-space-2-5);
+    padding-inline-end: var(--fui-space-3);
+    cursor: pointer;
+  }
+  .fui-menu-item.fui-multi-select-item[data-selected] {
+    font-weight: var(--fui-weight-regular);
+  }
+  /* A row's icons are muted 16 px glyphs; the tick is the checkbox's own 12 px mark in the key's ink. */
+  .fui-menu-item .fui-checkbox.fui-multi-select-box svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    color: var(--brand-foreground);
+  }
+  /* Overlays come from their trigger's side and settle on a quick-out curve; they leave faster than they came.
+     A menu is opened tens of times a day: 150 ms. A tooltip is passed over more often still: 100 ms. */
+  .fui-menu {
+    min-width: max(11rem, var(--anchor-width, 0px));
+    max-width: min(24rem, calc(100vw - 2rem));
+    max-height: var(--available-height, 60vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--fui-space-1);
+    border: 1px solid var(--fui-overlay-border);
+    border-radius: var(--fui-radius-lg);
+    background: var(--fui-overlay-surface);
+    color: var(--popover-foreground);
+    box-shadow: var(--fui-overlay-shadow);
+    backdrop-filter: var(--fui-overlay-filter);
+    outline: none;
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--fui-duration) var(--fui-ease),
+      transform var(--fui-duration) var(--fui-ease);
+    transition-duration: var(--fui-duration);
+    transition-timing-function: var(--fui-ease-out);
+    transition-property: opacity, transform, translate;
+  }
+  .fui-menu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+    min-height: 2rem;
+    padding: var(--fui-space-1-5) var(--fui-space-2);
+    padding-inline-end: 2rem;
+    border-radius: var(--fui-radius-sm);
+    font: inherit;
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
+    outline: none;
+    cursor: default;
+    user-select: none;
+  }
+  .fui-menu-item svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+  .fui-menu-item[data-highlighted] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .fui-menu-item[data-highlighted] svg {
+    color: currentColor;
+  }
+  .fui-menu-item[data-destructive],
+  .fui-menu-item[data-destructive] svg {
+    color: var(--fui-danger-ink);
+  }
+  .fui-menu-item[data-destructive][data-highlighted] {
+    background: color-mix(in oklab, var(--destructive) 12%, var(--popover));
+  }
+  .fui-menu-item[data-selected],
+  .fui-menu-item[data-checked] {
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-menu-indicator {
+    position: absolute;
+    inset-inline-end: var(--fui-space-2);
+    display: flex;
+    color: var(--brand-ink);
+  }
+  .fui-menu-indicator svg {
+    color: var(--brand-ink);
+  }
+  .fui-menu-shortcut {
+    margin-inline-start: auto;
+    padding-inline-start: var(--fui-space-4);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    letter-spacing: 0.04em;
+  }
+  .fui-menu-label {
+    display: block;
+    padding: var(--fui-space-2) var(--fui-space-2) var(--fui-space-1);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-menu-separator,
+  .fui-menu .fui-separator {
+    margin: var(--fui-space-1) calc(var(--fui-space-1) * -1);
+  }
+  /* Submenus, select scroll arrows, alert dialog media, key groups */
+  .fui-menu-item .fui-menu-submenu-icon {
+    margin-inline-start: auto;
+    color: var(--muted-foreground);
+  }
+  /* The submenu opens at the inline end, so in a right-to-left page its chevron points the other way. The menu is portaled
+     out of the page's `dir`, so the direction arrives as an attribute from Base UI's provider. */
+  .fui-menu-submenu-icon[data-direction="rtl"],
+  .fui-menu-submenu-icon:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  .fui-menu-scroll-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.5rem;
+    color: var(--muted-foreground);
+    cursor: default;
+  }
+  /* A select's rows scroll inside its box, between its two keys: the box itself stays put, and the keys are drawn over the
+     ends of the list (Base UI positions them absolutely) on the menu's own surface.
+     0.12: before this the popup scrolled and the keys, written among the rows, never rendered. */
+  .fui-menu.fui-select-popup {
+    position: relative;
+    overflow: hidden;
+  }
+  .fui-menu-scroll-arrow-up {
+    top: 0;
+  }
+  .fui-menu-scroll-arrow-down {
+    bottom: 0;
+  }
+  :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-nav-menu-popup):is(
+      [data-starting-style],
+      [data-ending-style]
+    ) {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  .fui-menu[hidden] {
+    display: none !important;
+  }
+  @media (forced-colors: active) {
+    /* A row of a menu, a context menu or a select is marked by a tint that is gone: an outline in Highlight, as a row of the
+       combobox and of a command list. */
+    .fui-menu-item[data-highlighted] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-ending-style] {
+    transition-duration: var(--fui-duration-fast);
+    transition-timing-function: var(--fui-ease-exit);
+  }
+  /* Base UI says when one of these should not animate: the tooltip after the first one of a toolbar, a menu opened or
+     closed with a key, a menu of a menubar after its neighbour. Those are there, or gone, at once. */
+  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant] {
+    transition-duration: 0ms;
+  }
+  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="bottom"]:is([data-starting-style], [data-ending-style]) {
+    translate: 0 -4px;
+  }
+  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="top"]:is([data-starting-style], [data-ending-style]) {
+    translate: 0 4px;
+  }
+  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="right"]:is([data-starting-style], [data-ending-style]),
+  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="inline-end"]:is([data-starting-style], [data-ending-style]) {
+    translate: -4px 0;
+  }
+  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="left"]:is([data-starting-style], [data-ending-style]),
+  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="inline-start"]:is([data-starting-style], [data-ending-style]) {
+    translate: 4px 0;
+  }
+  .fui-menu-item,
+  .fui-menu-label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  /* The entry's words give way; its shortcut stays whole beside them. */
+  .fui-menu-shortcut {
+    flex: none;
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+  .fui-context-menu-trigger {
+    -webkit-touch-callout: none;
+  }
+  .fui-command {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--fui-radius-lg);
+    background: var(--fui-overlay-surface);
+    color: var(--popover-foreground);
+  }
+  .fui-command-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+    padding: 0 var(--fui-space-3);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow var(--fui-duration) var(--fui-ease);
+  }
+  .fui-command-input-wrapper:focus-within {
+    box-shadow: inset 0 -1px 0 var(--fui-focus);
+  }
+  .fui-command-input-icon {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    color: var(--muted-foreground);
+  }
+  .fui-command-input {
+    flex: 1;
+    min-width: 0;
+    height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fui-text-sm);
+    outline: none;
+  }
+  .fui-command-input::placeholder {
+    color: var(--muted-foreground);
+  }
+  .fui-command-list {
+    max-height: 20rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--fui-space-1);
+    scroll-padding-block: var(--fui-space-1);
+  }
+  .fui-command-empty {
+    padding: var(--fui-space-6) var(--fui-space-3);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-sm);
+    text-align: center;
+  }
+  .fui-command-group [cmdk-group-heading] {
+    padding: var(--fui-space-2) var(--fui-space-2) var(--fui-space-1);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-command-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+    min-height: 2.25rem;
+    padding: 0 var(--fui-space-2);
+    border-radius: var(--fui-radius-sm);
+    font-size: var(--fui-text-sm);
+    cursor: default;
+    user-select: none;
+  }
+  .fui-command-item svg {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    color: var(--muted-foreground);
+  }
+  /* The active row: cmdk's selection, or the virtual focus of a listbox that is not cmdk (data-active, aria-selected). The fill
+     and the 2 px Stormlight bar are the house mark of the current row (0.8; before it the fill alone). */
+  .fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"]) {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"])::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--fui-bar);
+    background: var(--brand-ink);
+    pointer-events: none;
+  }
+  @media (forced-colors: active) {
+    .fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+  .fui-command-item[data-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  /* aria-disabled without data-disabled (a row that is not cmdk's, or one that must stay selectable so that activating it can
+     say why): muted, still a target. cmdk's own disabled item keeps the rule above. */
+  .fui-command-item[aria-disabled="true"]:not([data-disabled="true"]) {
+    cursor: not-allowed;
+  }
+  .fui-command-item[aria-disabled="true"]:not([data-disabled="true"]) .fui-command-option-label {
+    color: var(--muted-foreground);
+  }
+  .fui-command-check {
+    margin-inline-start: auto;
+    opacity: 0;
+  }
+  .fui-command-item[data-checked="true"] .fui-command-check {
+    opacity: 1;
+    color: var(--brand-ink);
+  }
+  .fui-command-item:has(.fui-command-shortcut) .fui-command-check {
+    display: none;
+  }
+  .fui-command-shortcut {
+    margin-inline-start: auto;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    letter-spacing: 0.04em;
+  }
+  .fui-command-separator {
+    height: 1px;
+    margin: var(--fui-space-1) calc(var(--fui-space-1) * -1);
+    background: var(--border);
+  }
+  .fui-command-dialog .fui-command {
+    border-radius: 0;
+  }
+  .fui-command-trigger-label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-command-trigger-keys {
+    flex: none;
+    margin-inline-start: auto;
+  }
+  @media (pointer: coarse) {
+    .fui-command-trigger-keys {
+      display: none;
+    }
+  }
+  .fui-command-trigger[data-compact] :is(.fui-command-trigger-label, .fui-command-trigger-keys) {
+    display: none;
+  }
+  @container command (max-width: 11.99rem) {
+    .fui-command-trigger-label,
+    .fui-command-trigger-keys {
+      display: none;
+    }
+  }
+  .fui-command-options {
+    --fui-command-list-max: 20rem;
+    container: fui-command-options / inline-size;
+    max-block-size: var(--fui-command-list-max);
+    margin: 0;
+    padding: var(--fui-space-1);
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--fui-space-1);
+  }
+  .fui-command-options[hidden] {
+    display: none;
+  }
+  .fui-command-item.fui-command-option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--fui-space-3);
+    min-block-size: var(--fui-control-height-lg);
+    padding: var(--fui-space-1-5) var(--fui-space-3);
+    cursor: pointer;
+    user-select: auto;
+  }
+  .fui-command-option[data-icon] {
+    grid-template-columns: 1rem minmax(0, 1fr) var(--fui-command-keys-width, auto);
+  }
+  .fui-command-option-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--fui-space-3);
+    align-items: baseline;
+    min-inline-size: 0;
+  }
+  .fui-command-option-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--fui-space-2);
+    min-inline-size: 0;
+  }
+  .fui-command-option-label {
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-command-detail,
+  .fui-command-option-group,
+  .fui-command-reason {
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+  }
+  .fui-command-option-group {
+    white-space: nowrap;
+    text-align: end;
+  }
+  .fui-command-reason {
+    grid-column: 1 / -1;
+  }
+  .fui-command-option-keys {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fui-space-1);
+    justify-self: end;
+  }
+  @container fui-command-options (max-width: 31.99rem) {
+    /* A narrow list: the label on its own line, then detail and group, then the reason. */
+    .fui-command-option-text {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: var(--fui-space-3);
+    }
+    .fui-command-option-main {
+      display: contents;
+    }
+    .fui-command-option-label,
+    .fui-command-reason {
+      flex: 1 0 100%;
+    }
+    .fui-command-option-group {
+      white-space: normal;
+      text-align: start;
+    }
+    .fui-command-option[data-icon] {
+      grid-template-columns: 1rem minmax(0, 1fr) auto;
+    }
+  }
+  [data-density="compact"] .fui-command-option {
+    padding-block: var(--fui-space-1);
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-menu-item,
+    .fui-command-item {
+      min-height: 2.75rem;
+    }
+    .fui-command-input {
+      font-size: 1rem;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-command-input-wrapper:focus-within {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

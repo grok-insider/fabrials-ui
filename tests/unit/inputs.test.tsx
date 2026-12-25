@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { DirectionProvider, InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, NumberField, PasswordInput, SearchInput, Slider, Textarea, useDirection } from "@fabrials/ui";
-import { uiStyles } from "./read-styles";
+import { declared, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 
@@ -109,13 +109,11 @@ test("a growing textarea carries its row limits; a plain one is unchanged", () =
   assert.match(html, /--fui-textarea-min-rows:2/);
   assert.match(html, /--fui-textarea-max-rows:6/);
   assert.doesNotMatch(renderToStaticMarkup(<Textarea aria-label="Notes" />), /data-autoresize|--fui-textarea/);
-  assert.match(styles, /\.fui-textarea\[data-autoresize\] \{\n\s+field-sizing: content;/);
+  assert.equal(declared(styles, ".fui-textarea[data-autoresize]")["field-sizing"], "content");
 });
 
 test("the inputs reuse the material: wells for fields and slots, a raised fader cap, and forced colors keep their edges", () => {
-  const block = styles.slice(styles.indexOf("/* 0.10 inputs:"));
-  assert.match(block, /\.fui-number-field-group \{[^}]*box-shadow: var\(--fui-shadow-well\)/);
-  assert.match(block, /\.fui-input-otp-slot \{[^}]*box-shadow: var\(--fui-shadow-well\)/);
-  assert.match(block, /\.fui-slider-thumb \{[^}]*box-shadow: var\(--fui-shadow-xs\), var\(--fui-highlight\)/);
-  assert.match(block, /@media \(forced-colors: active\) \{[\s\S]*\.fui-slider-indicator \{\n\s+background: Highlight;/);
+  for (const well of [".fui-number-field-group", ".fui-input-otp-slot"]) assert.equal(declared(styles, well)["box-shadow"], "var(--fui-shadow-well)", well);
+  assert.equal(declared(styles, ".fui-slider-thumb")["box-shadow"], "var(--fui-shadow-xs), var(--fui-highlight)");
+  assert.equal(declared(styles, ".fui-slider-indicator", "(forced-colors: active)").background, "Highlight");
 });

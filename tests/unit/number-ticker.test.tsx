@@ -3,20 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LabelsProvider, NumberTicker } from "../../packages/ui/src/index";
-import { uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 const source = readFileSync(new URL("../../packages/ui/src/number-ticker.tsx", import.meta.url), "utf8");
 const manifest = JSON.parse(readFileSync(new URL("../../packages/ui/package.json", import.meta.url), "utf8"));
-
-/** The rules this component reads: from its own marker to the next block of the sheet, never to the end of the file. */
-const start = styles.indexOf("/* ---------------------------------------------------------------- ticker */");
-assert.ok(start >= 0, "the ticker block is gone");
-const end = styles.indexOf("/* ---", start + 10);
-const block = styles.slice(start, end === -1 ? styles.length : end);
-const media = /@media \(prefers-reduced-motion: no-preference\) \{([\s\S]*?)\n  \}/;
-const motion = block.match(media)?.[1] ?? "";
-const still = block.replace(media, "");
 
 const html = (element: React.ReactElement) => renderToStaticMarkup(element);
 const GLYPHS = Array.from({ length: 10 }, (_, n) => `<span class="fui-ticker-glyph">${n}</span>`).join("");
@@ -85,17 +76,22 @@ test("it takes the props of the span it is, and its class names merge", () => {
 });
 
 test("the roll is one transition of the column, written only for people who allow motion, with the house ease and the tokens", () => {
-  assert.match(block, /\.fui-ticker \{[^}]*font-variant-numeric: tabular-nums;/);
-  assert.match(block, /\.fui-ticker-digit \{[^}]*overflow: hidden;[^}]*height: 1\.1em;[^}]*width: 1ch;/);
-  assert.match(block, /\.fui-ticker-glyph \{[^}]*height: 1\.1em;/);
-  assert.match(block, /\.fui-ticker-column \{[^}]*position: absolute;[^}]*inset-inline: 0;/);
-  assert.match(
-    motion,
-    /\.fui-ticker-column \{\s*transition: transform var\(--fui-ticker-duration, var\(--fui-duration-slow\)\) var\(--fui-ease-out\) var\(--fui-ticker-delay, 0ms\);/,
-  );
-  // Nothing moves for anyone else, and nothing here loops: a finished roll leaves no animation behind.
-  assert.doesNotMatch(still, /transition:|animation:/);
-  assert.doesNotMatch(block, /animation:/);
+  assert.equal(declared(styles, ".fui-ticker")["font-variant-numeric"], "tabular-nums");
+  const digit = declared(styles, ".fui-ticker-digit");
+  assert.deepEqual([digit.overflow, digit.height, digit.width], ["hidden", "1.1em", "1ch"]);
+  assert.equal(declared(styles, ".fui-ticker-glyph").height, "1.1em");
+  const column = declared(styles, ".fui-ticker-column");
+  assert.deepEqual([column.position, column["inset-inline"]], ["absolute", "0"]);
+  // Of all the rules of the ticker this one moves something. Nothing moves for anyone else, and nothing here loops: a finished roll
+  // leaves no animation behind.
+  const moving = styleRules(styles).filter(({ selectors, declarations }) => String(selectors).includes(".fui-ticker") && declarations.some(([property]) => /^(?:transition|animation)/.test(property)));
+  assert.deepEqual(moving, [
+    {
+      selectors: [".fui-ticker-column"],
+      at: ["@media (prefers-reduced-motion: no-preference)"],
+      declarations: [["transition", "transform var(--fui-ticker-duration, var(--fui-duration-slow)) var(--fui-ease-out) var(--fui-ticker-delay, 0ms)"]],
+    },
+  ]);
 });
 
 test("no animation library reaches it: the package declares none and the module imports only React and its neighbours", () => {

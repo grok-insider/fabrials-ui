@@ -35,18 +35,9 @@ import { GenerationFrame } from "../../packages/ai-ui/src/index";
 import { sliderDecimals } from "../../packages/ui/src/slider";
 import { countLimit } from "../../packages/ui/src/field-count";
 import { rampColors } from "../../packages/ui/src/chart";
-import { uiStyles, aiStyles as aiSheet } from "./read-styles";
+import { aiStyles, declared, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
-const aiStyles = aiSheet();
-
-/** The 0.12 block of a stylesheet, up to the next one: another package appends its own after it. */
-function block(sheet: string, marker: string) {
-  const start = sheet.indexOf(`/* ${marker}`);
-  assert.ok(start >= 0, `the block "${marker}" is in the stylesheet`);
-  const end = sheet.indexOf("\n@layer", start + 1);
-  return sheet.slice(start, end === -1 ? sheet.length : end);
-}
 
 // ------------------------------------------------------------------ counting
 
@@ -158,15 +149,16 @@ test("a group of sliders is one grid of rows", () => {
   assert.equal(html.match(/data-label=""/g)?.length, 2);
   const auto = renderToStaticMarkup(<SliderGroup columns="auto"><Slider label="Rows" defaultValue={1} /></SliderGroup>);
   assert.match(auto, /<div class="fui-slider-group" data-columns="auto">/);
-  const css = block(styles, "0.12: what a notice, a count");
-  assert.match(css, /\.fui-slider-group \{\s*display: grid;\s*grid-template-columns: auto minmax\(0, 1fr\) auto;/);
-  assert.match(css, /@supports \(grid-template-columns: subgrid\) \{\s*\.fui-slider-group > \.fui-slider \{\s*grid-template-columns: subgrid;/);
-  assert.match(css, /@container fui-slider-group \(max-width: 28rem\) \{/);
-  assert.match(css, /\.fui-slider-group\[data-columns="auto"\] \{\s*grid-template-columns: repeat\(auto-fit, minmax\(14rem, 1fr\)\);/);
-  assert.match(styles, /\.fui-slider-group-wrap \{\s*container: fui-slider-group \/ inline-size;/);
+  const group = declared(styles, ".fui-slider-group");
+  assert.equal(group.display, "grid");
+  assert.equal(group["grid-template-columns"], "auto minmax(0, 1fr) auto");
+  assert.equal(declared(styles, ".fui-slider-group > .fui-slider", "@supports (grid-template-columns: subgrid)")["grid-template-columns"], "subgrid");
+  assert.equal(declared(styles, ".fui-slider-group", "@container fui-slider-group (max-width: 28rem)")["grid-template-columns"], "minmax(0, 1fr)");
+  assert.equal(declared(styles, '.fui-slider-group[data-columns="auto"]')["grid-template-columns"], "repeat(auto-fit, minmax(14rem, 1fr))");
+  assert.equal(declared(styles, ".fui-slider-group-wrap").container, "fui-slider-group / inline-size");
   // A disabled slider dims its track, not its words: 50 % of the muted ink is under the contrast a value keeps.
-  assert.match(styles, /\.fui-slider\[data-disabled\] \.fui-slider-control \{\s*opacity: 0\.5;/);
-  assert.doesNotMatch(styles, /\.fui-slider\[data-disabled\] \{\s*opacity: 0\.5;/);
+  assert.equal(declared(styles, ".fui-slider[data-disabled] .fui-slider-control").opacity, "0.5");
+  assert.doesNotMatch(styles, /\.fui-slider\[data-disabled\] \{[^}]*opacity:/);
 });
 
 // ------------------------------------------------------------------ classes and shapes
@@ -192,9 +184,8 @@ test("the variants helpers return the classes the components render", () => {
   // reach a Badge.
   assert.equal(badgeVariants({ variant: "outline", tone: "warning", size: "lg" }), "fui-badge fui-badge-tone-warning fui-badge-outline fui-badge-size-lg");
   assert.equal(badgeVariants({}), "fui-badge fui-badge-tone-neutral fui-badge-soft");
-  const css = block(styles, "0.12: what a notice, a count");
   for (const hook of [".fui-badge-outline:not([data-variant])", ".fui-badge-solid:not([data-variant])", ".fui-badge-size-lg:not([data-size])", ".fui-badge-tone-danger:not([data-tone])", ".fui-tabs-list-segmented:not([data-variant])"]) {
-    assert.ok(css.includes(hook), `${hook} is in the block`);
+    assert.notDeepEqual(declared(styles, hook), {}, `${hook} has a rule`);
   }
 });
 
@@ -256,8 +247,9 @@ test("a tone is a variant under the name 0.12 gives a status, and it wins", () =
   assert.match(both, /data-tone="info"/);
   // An alert with no tone carries no tone attribute: what a host puts there is its own.
   assert.doesNotMatch(renderToStaticMarkup(<Alert variant="info">Body</Alert>), /data-tone/);
-  const css = block(styles, "0.12: what a notice, a count");
-  assert.match(css, /\.fui-alert\[data-reveal\] \{\s*scroll-margin-block-start: calc\(var\(--fui-header-height, 0px\) \+ var\(--fui-space-3\)\);\s*scroll-margin-block-end: calc\(var\(--fui-action-bar-size, 0px\) \+ var\(--fui-keyboard-inset, 0px\) \+ var\(--fui-space-3\)\);/);
+  const reveal = declared(styles, ".fui-alert[data-reveal]");
+  assert.equal(reveal["scroll-margin-block-start"], "calc(var(--fui-header-height, 0px) + var(--fui-space-3))");
+  assert.equal(reveal["scroll-margin-block-end"], "calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-3))");
 });
 
 // ------------------------------------------------------------------ fields and counts
@@ -285,10 +277,11 @@ test("a count is a row under the field, named by it", () => {
   // `true` is a bare counter.
   const bare = renderToStaticMarkup(<Textarea count={true} defaultValue="four" />);
   assert.match(bare, /<span class="fui-count-value">4<\/span>/);
-  const css = block(styles, "0.12: what a notice, a count");
-  assert.match(css, /\.fui-count \{[^}]*color: var\(--muted-foreground\);[^}]*font-family: var\(--fui-font-label\);/);
-  assert.match(css, /\.fui-count-over \{\s*color: var\(--fui-danger-ink\);/);
-  assert.match(css, /\.fui-count-field:has\(\.fui-count\[data-level="over"\]\) \.fui-input \{\s*border-color: color-mix\(in oklab, var\(--destructive\) 55%, var\(--fui-control-border\)\);/);
+  const row = declared(styles, ".fui-count");
+  assert.equal(row.color, "var(--muted-foreground)");
+  assert.equal(row["font-family"], "var(--fui-font-label)");
+  assert.equal(declared(styles, ".fui-count-over").color, "var(--fui-danger-ink)");
+  assert.equal(declared(styles, '.fui-count-field:has(.fui-count[data-level="over"]) .fui-input')["border-color"], "color-mix(in oklab, var(--destructive) 55%, var(--fui-control-border))");
 });
 
 test("a field marks what it needs, and its parts draw the same plate", () => {
@@ -334,9 +327,10 @@ test("a field marks what it needs, and its parts draw the same plate", () => {
   const separator = renderToStaticMarkup(<FieldSeparator>or</FieldSeparator>);
   assert.match(separator, /^<div class="fui-field-separator" data-slot="field-separator" role="none"><span class="fui-field-separator-word">or<\/span><\/div>$/);
   assert.match(renderToStaticMarkup(<FieldSeparator />), /^<div class="fui-field-separator" data-slot="field-separator" role="none"><\/div>$/);
-  const css = block(styles, "0.12: what a notice, a count");
-  assert.match(css, /\.fui-field-separator:not\(:has\(\.fui-field-separator-word\)\) \{\s*gap: 0;/);
-  assert.match(css, /\.fui-field-optional \{\s*margin-inline-start: var\(--fui-space-1-5\);\s*color: var\(--muted-foreground\);/);
+  assert.equal(declared(styles, ".fui-field-separator:not(:has(.fui-field-separator-word))").gap, "0");
+  const word = declared(styles, ".fui-field-optional");
+  assert.equal(word["margin-inline-start"], "var(--fui-space-1-5)");
+  assert.equal(word.color, "var(--muted-foreground)");
 });
 
 // ------------------------------------------------------------------ chart
@@ -361,8 +355,10 @@ test("a legend is the chart's own rows, or a host's beside its visual", () => {
   assert.match(dither, /<rect width="10" height="10" fill="url\(#fui-swatch-[^"]+\)"><\/rect>/);
   // A paint the chart itself defines is drawn as it is, so a legend beside a chart matches the series.
   assert.match(renderToStaticMarkup(<Swatch color="url(#fui-dither-1-a)" />), /<rect width="10" height="10" fill="url\(#fui-dither-1-a\)"><\/rect>/);
-  const css = block(styles, "0.12: what a notice, a count");
-  assert.match(css, /\.fui-chart-swatch\[data-pattern="dashed"\] \{\s*align-self: center;\s*block-size: 0;\s*border-block-start: 2px dashed currentColor;/);
+  const dashed = declared(styles, '.fui-chart-swatch[data-pattern="dashed"]');
+  assert.equal(dashed["align-self"], "center");
+  assert.equal(dashed["block-size"], "0");
+  assert.equal(dashed["border-block-start"], "2px dashed currentColor");
 });
 
 test("a ramp is painted in cells sampled from its stops, not in a gradient", () => {
@@ -386,9 +382,8 @@ test("a ramp is painted in cells sampled from its stops, not in a gradient", () 
     <ColorRamp aria-hidden={undefined} labels={{ range: (min, max) => `من ${min} إلى ${max}` }} max={1} min={0} stops={["var(--brand)"]} />,
   );
   assert.match(rtl, /من 0 إلى 1/);
-  const css = block(styles, "0.12: what a notice, a count");
-  assert.match(css, /\.fui-color-ramp-bar > span \{\s*flex: 1 1 0;/);
-  assert.match(css, /@media \(forced-colors: active\) \{[\s\S]*?\.fui-color-ramp-bar > span,\s*\.fui-color-ramp-mark \{\s*forced-color-adjust: none;/);
+  assert.equal(declared(styles, ".fui-color-ramp-bar > span").flex, "1 1 0");
+  for (const paint of [".fui-color-ramp-bar > span", ".fui-color-ramp-mark"]) assert.equal(declared(styles, paint, "(forced-colors: active)")["forced-color-adjust"], "none", paint);
 });
 
 // ------------------------------------------------------------------ what a finished picture offers
@@ -417,11 +412,11 @@ test("a finished picture offers keys over it, plays a video, and opens", () => {
   // Nothing of this reaches a frame that was given none of it.
   const plain = renderToStaticMarkup(<GenerationFrame alt="A harbour" status="generating" />);
   assert.doesNotMatch(plain, /fui-generation-actions|fui-generation-prompt|fui-generation-open/);
-  const css = block(aiStyles, "0.12: what a finished picture offers");
-  assert.match(css, /\.fui-generation-actions \{[^}]*opacity: 0;/);
-  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.fui-generation-frame:hover \.fui-generation-actions \{\s*opacity: 1;/);
-  assert.match(css, /\.fui-generation-frame:focus-within \.fui-generation-actions \{\s*opacity: 1;/);
-  assert.match(css, /@media \(hover: none\) \{\s*\.fui-generation-actions \{\s*opacity: 1;/);
-  assert.match(css, /@media \(pointer: coarse\) \{\s*\.fui-generation-action \{\s*inline-size: 2\.75rem;/);
-  assert.match(css, /-webkit-line-clamp: 2;/);
+  const ai = aiStyles();
+  assert.equal(declared(ai, ".fui-generation-actions").opacity, "0");
+  assert.equal(declared(ai, ".fui-generation-frame:hover .fui-generation-actions", "@media (hover: hover) and (pointer: fine)").opacity, "1");
+  assert.equal(declared(ai, ".fui-generation-frame:focus-within .fui-generation-actions").opacity, "1");
+  assert.equal(declared(ai, ".fui-generation-actions", "@media (hover: none)").opacity, "1");
+  assert.equal(declared(ai, ".fui-generation-action", "@media (pointer: coarse)")["inline-size"], "2.75rem");
+  assert.equal(declared(ai, ".fui-generation-prompt")["-webkit-line-clamp"], "2");
 });

@@ -15,35 +15,9 @@ import {
   ZoomableImage,
   type MediaGridItem,
 } from "@fabrials/ui";
-import { uiStyles } from "./read-styles";
+import { declared, family, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
-// The block this package appends, so a rule of 0.10 with the same selector is not the one read.
-const ownAt = styles.indexOf("/* 0.12: the viewer and the gallery.");
-const own = styles.slice(ownAt, (() => {
-  let depth = 0;
-  for (let at = styles.indexOf("{", ownAt); at < styles.length; at += 1) {
-    if (styles[at] === "{") depth += 1;
-    if (styles[at] === "}" && --depth === 0) return at + 1;
-  }
-  return styles.length;
-})());
-const rule = (selector: string) => {
-  const at = own.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return own.slice(at, own.indexOf("}", at) + 1);
-};
-const media = (query: string, last = false) => {
-  const marker = `@media ${query} {`;
-  const at = last ? own.lastIndexOf(marker) : own.indexOf(marker);
-  assert.ok(at >= 0, `missing @media ${query}`);
-  let depth = 0;
-  for (let index = own.indexOf("{", at); index < own.length; index += 1) {
-    if (own[index] === "{") depth += 1;
-    if (own[index] === "}" && --depth === 0) return own.slice(at, index + 1);
-  }
-  throw new Error("unbalanced block");
-};
 
 const photo = (index: number): MediaGridItem => ({ src: `p${index}.png`, alt: `Photo ${index}` });
 
@@ -203,26 +177,42 @@ test("a picture that opens the viewer is a button with a name; outside a provide
 });
 
 test("the viewer clears the safe areas with max(), so nothing moves where the inset is zero", () => {
-  const viewer = rule(".fui-viewer {");
-  assert.match(viewer, /padding-block-start: max\(0px, env\(safe-area-inset-top, 0px\)\);/);
-  assert.match(viewer, /padding-block-end: max\(0px, env\(safe-area-inset-bottom, 0px\)\);/);
-  assert.match(viewer, /padding-inline-start: max\(0px, env\(safe-area-inset-left, 0px\)\);/);
-  assert.match(viewer, /padding-inline-end: max\(0px, env\(safe-area-inset-right, 0px\)\);/);
+  const viewer = declared(styles, ".fui-viewer");
+  assert.equal(viewer["padding-block-start"], "max(0px, env(safe-area-inset-top, 0px))");
+  assert.equal(viewer["padding-block-end"], "max(0px, env(safe-area-inset-bottom, 0px))");
+  assert.equal(viewer["padding-inline-start"], "max(0px, env(safe-area-inset-left, 0px))");
+  assert.equal(viewer["padding-inline-end"], "max(0px, env(safe-area-inset-right, 0px))");
 });
 
 test("a drag down and a caption on focus are rules of the stylesheet, and motion answers only where it may", () => {
-  assert.match(rule(".fui-viewer[data-drag-close]:not([data-zoomed]) .fui-viewer-stage {"), /touch-action: none;/);
-  assert.match(rule(".fui-viewer[data-dragging] .fui-viewer-canvas,"), /translate: 0 var\(--fui-viewer-drag, 0px\);/);
-  assert.match(media("(hover: hover)", true), /button\.fui-media-grid-tile:is\(:hover, :focus-visible\) > \.fui-media-grid-caption \{\s*opacity: 1;/);
-  assert.doesNotMatch(own.replace(media("(prefers-reduced-motion: no-preference)"), ""), /transition:/);
-  assert.match(rule(".fui-viewer-under {"), /filter: blur\(6px\);/);
-  assert.match(own, /@container \(max-width: 30rem\) \{[\s\S]*?data-span-first\][\s\S]*?grid-column: span 2;/);
+  assert.equal(declared(styles, ".fui-viewer[data-drag-close]:not([data-zoomed]) .fui-viewer-stage")["touch-action"], "none");
+  // The picture follows the finger, and settles from where the finger left it.
+  for (const state of ["dragging", "settling"]) assert.equal(declared(styles, `.fui-viewer[data-${state}] .fui-viewer-canvas`).translate, "0 var(--fui-viewer-drag, 0px)", state);
+  assert.equal(declared(styles, "button.fui-media-grid-tile:is(:hover, :focus-visible) > .fui-media-grid-caption", "@media (hover: hover)").opacity, "1");
+  // Of the media family, every rule that names the viewer, the gallery or a picture: outside the query only three fades, older than the drag.
+  const outside: Record<string, string> = {};
+  for (const { selectors, at, declarations } of styleRules(family("ui", "media"))) {
+    if (at.includes("@media (prefers-reduced-motion: no-preference)") || !/\.fui-(?:viewer|media|image|zoomable)/.test(selectors.join())) continue;
+    for (const [property, value] of declarations) if (property.startsWith("transition")) outside[[...at, ...selectors].join(" ")] = value;
+  }
+  assert.deepEqual(outside, {
+    ".fui-viewer": "opacity var(--fui-duration) var(--fui-ease)",
+    ".fui-viewer-backdrop": "opacity var(--fui-duration) var(--fui-ease)",
+    ".fui-viewer-thumb": "opacity var(--fui-duration-fast) var(--fui-ease), border-color var(--fui-duration-fast) var(--fui-ease)",
+  });
+  assert.equal(declared(styles, ".fui-viewer-under").filter, "blur(6px)");
+  assert.equal(declared(styles, '.fui-media-grid[data-layout="gallery"][data-span-first] > .fui-media-grid-tile:first-child', "@container (max-width: 30rem)")["grid-column"], "span 2");
 });
 
 test("every state that is only a fill has a form in forced colors", () => {
-  const forced = media("(forced-colors: active)");
-  assert.match(forced, /\.fui-media-grid-caption \{[^}]*border-block-start: 1px solid CanvasText;[^}]*background: Canvas;[^}]*color: CanvasText;/);
-  assert.match(forced, /\.fui-viewer-dot \{[^}]*border: 1px solid CanvasText;[^}]*background: Canvas;/);
-  assert.match(forced, /\.fui-viewer-dot\[data-current\] \{[^}]*background: CanvasText;/);
-  assert.match(forced, /\.fui-viewer-source \{[^}]*color: LinkText;/);
+  const forced = (selector: string) => declared(styles, selector, "@media (forced-colors: active)");
+  const caption = forced(".fui-media-grid-caption");
+  assert.equal(caption["border-block-start"], "1px solid CanvasText");
+  assert.equal(caption.background, "Canvas");
+  assert.equal(caption.color, "CanvasText");
+  const dot = forced(".fui-viewer-dot");
+  assert.equal(dot.border, "1px solid CanvasText");
+  assert.equal(dot.background, "Canvas");
+  assert.equal(forced(".fui-viewer-dot[data-current]").background, "CanvasText");
+  assert.equal(forced(".fui-viewer-source").color, "LinkText");
 });

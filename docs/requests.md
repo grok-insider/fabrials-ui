@@ -84,14 +84,13 @@ Seen by the packages of 0.12 and left alone, because the fix changes what a prod
 | `Attachments` draws its own upload ring and file preview instead of `Progress variant="ring"` and `FileThumb`: the shapes differ (a ring that hugs a square tile, a 96 px preview) | `packages/ai-ui/src/attachments.tsx` | owner: it changes pixels |
 | `@fabrials/ai-ui` copies its icons from Lucide instead of importing `lucide-react` | `packages/ai-ui/src/chat-icons.tsx` | owner: a dependency of the package |
 | `RelativeTime` keeps its own timer: its period changes with the age of the date, and the shared ticker has one period per subscriber | `packages/ui/src/relative-time.tsx` | open |
-| The first part of the `@fabrials/ui` stylesheet is one `@layer components` block of 6,500 lines; cutting it per component changes the bytes of the sheet | `packages/ui/src/styles/000-base-and-components.css` | open: with the visual suite per component |
 | `references/components.md` of the skill is one table of 74 KB | `skills/fabrials-design-system/references/components.md` | open: split by area or generate it from the catalogue |
 | The accounts family prints dates in the runtime's zone unless given `timeZone` (added in 0.12, and the docs previews pass `timeZone="UTC"`): the default is still 0.11's, so a page rendered on a server in UTC and read elsewhere differs until the host says which zone | `packages/ai-ui/src/providers.tsx`, `synchronized-accounts.tsx`, `private-history.tsx`, `hosted-migration.tsx` | open: default to a zone the host sets once (a provider, like `locale`) |
 | `ApiKeyFields` with a `secret` and no `onSecretChange` renders a controlled input with no handler (React warns); it should be read-only | `packages/ai-ui/src/api-key-form.tsx` | open |
 | `HostedMigration` keeps its one-second interval when `now` is given | `packages/ai-ui/src/hosted-migration.tsx` | open |
-| `ConsumptionView`: three summary cards leave an empty cell at about 670 px, and the "Group by" label and the breakdown heading wrap into a tall empty band | `.fb-grid`, `.fb-consumption-filters` in `packages/ai-ui/src/styles/000-observation.css` | open: with the restyle of the family |
+| `ConsumptionView`: three summary cards leave an empty cell at about 670 px, and the "Group by" label and the breakdown heading wrap into a tall empty band | `.fb-grid`, `.fb-consumption-filters` in `packages/ai-ui/src/styles/accounts.css` | open: with the restyle of the family |
 | `MigrationReviewDetails` prints a literal arrow between source and target, which keeps its direction in a right-to-left page | `packages/ai-ui/src/migration-review.tsx` | open |
-| The loading stand-in of `ImageViewer` carries a 6 px blur, the one blur outside a reveal | `packages/ui/src/styles/240-0.12-viewer-and-gallery.css` (`.fui-viewer-under`) | owner |
+| The loading stand-in of `ImageViewer` carries a 6 px blur, the one blur outside a reveal | `packages/ui/src/styles/media.css` (`.fui-viewer-under`) | owner |
 
 ## What Radiant can adopt today
 

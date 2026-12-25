@@ -35,28 +35,9 @@ import {
   type ConversationMetrics,
   type LockState,
 } from "../../packages/ai-ui/src/conversation-logic";
-import { aiStyles } from "./read-styles";
+import { aiStyles, declared, family, styleRules } from "./read-styles";
 
 const styles = aiStyles();
-// A top-level rule of the block, at two spaces of indentation (a selector repeated inside a query is not this one).
-const rule = (selector: string) => {
-  const at = styles.indexOf(`\n  ${selector}`);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  const open = styles.indexOf("{", at);
-  return styles.slice(at, styles.indexOf("}", open) + 1);
-};
-/** Everything under a block opener, up to its matching brace. */
-function blockAt(marker: string) {
-  const start = styles.indexOf(marker);
-  assert.ok(start >= 0, `missing ${marker}`);
-  const open = styles.indexOf("{", start);
-  let depth = 0;
-  for (let at = open; at < styles.length; at += 1) {
-    if (styles[at] === "{") depth += 1;
-    if (styles[at] === "}" && --depth === 0) return styles.slice(open + 1, at);
-  }
-  throw new Error(`unbalanced block at ${marker}`);
-}
 
 /* ---------------------------------------------------------------- the maths */
 
@@ -440,97 +421,94 @@ test("the parts that need a conversation say so", () => {
 
 /* -------------------------------------------------------------------- style */
 
-const conversation = blockAt("@layer components {\n  /* 0.12: conversation");
+// The family file: every rule of the conversation and nothing else.
+const conversation = family("ai-ui", "conversation");
 
 test("the log scrolls itself, keeps its bar thin and its gutter reserved, and never takes the page with it", () => {
-  const content = rule(".fui-conversation-content {");
-  assert.match(content, /overflow-y: auto;/);
-  assert.match(content, /overscroll-behavior: contain;/);
-  assert.match(content, /scrollbar-gutter: stable;/);
-  assert.match(content, /scrollbar-width: thin;/);
-  assert.match(content, /outline: none;/);
-  assert.doesNotMatch(content, /scroll-behavior: smooth/, "an eased scroll is the engine's, not the browser's");
+  const content = declared(styles, ".fui-conversation-content");
+  assert.equal(content["overflow-y"], "auto");
+  assert.equal(content["overscroll-behavior"], "contain");
+  assert.equal(content["scrollbar-gutter"], "stable");
+  assert.equal(content["scrollbar-width"], "thin");
+  assert.equal(content.outline, "none");
+  assert.notEqual(content["scroll-behavior"], "smooth", "an eased scroll is the engine's, not the browser's");
 });
 
 test("while it overflows the log's ring is drawn on the conversation, inside, above the content", () => {
-  const ring = rule(".fui-conversation::after {");
-  assert.match(ring, /position: absolute;/);
-  assert.match(ring, /outline: 2px solid var\(--fui-focus\);/);
-  assert.match(ring, /outline-offset: -2px;/);
-  assert.match(ring, /opacity: 0;/);
-  assert.match(rule(".fui-conversation:has(> .fui-conversation-content:focus-visible)::after {"), /opacity: 1;/);
+  const ring = declared(styles, ".fui-conversation::after");
+  assert.equal(ring.position, "absolute");
+  assert.equal(ring.outline, "2px solid var(--fui-focus)");
+  assert.equal(ring["outline-offset"], "-2px");
+  assert.equal(ring.opacity, "0");
+  assert.equal(declared(styles, ".fui-conversation:has(> .fui-conversation-content:focus-visible)::after").opacity, "1");
 });
 
 test("the measure is opt-in, and only then do answers and bubbles change width", () => {
-  const prose = rule(".fui-conversation-content[data-measure] .fui-chat-message[data-role=\"assistant\"] > .fui-chat-message-body {");
-  assert.match(prose, /inline-size: fit-content;/);
-  assert.match(prose, /max-inline-size: min\(100%, var\(--fui-chat-measure\)\);/);
-  const wide = rule(
-    ".fui-conversation-content[data-measure]\n    .fui-chat-message[data-role=\"assistant\"]\n    > .fui-chat-message-body:is(:has(table), :has(pre), :has(figure), :has(.katex-display), :has([data-wide]), [data-wide]) {",
-  );
-  assert.match(wide, /inline-size: 100%;/);
-  assert.match(wide, /max-inline-size: 100%;/);
-  assert.match(rule(".fui-conversation-content[data-measure] .fui-chat-message[data-role=\"user\"] > .fui-chat-message-body {"), /max-inline-size: min\(80%, 40rem\);/);
-  assert.match(conversation, /@container \(max-width: 29\.99rem\) \{[\s\S]*?max-inline-size: 88%;/);
-  assert.match(rule(".fui-conversation {"), /--fui-chat-measure: 52rem;/);
+  const body = (role: string) => `.fui-conversation-content[data-measure] .fui-chat-message[data-role="${role}"] > .fui-chat-message-body`;
+  const prose = declared(styles, body("assistant"));
+  assert.equal(prose["inline-size"], "fit-content");
+  assert.equal(prose["max-inline-size"], "min(100%, var(--fui-chat-measure))");
+  const wide = declared(styles, `${body("assistant")}:is(:has(table), :has(pre), :has(figure), :has(.katex-display), :has([data-wide]), [data-wide])`);
+  assert.equal(wide["inline-size"], "100%");
+  assert.equal(wide["max-inline-size"], "100%");
+  assert.equal(declared(styles, body("user"))["max-inline-size"], "min(80%, 40rem)");
+  assert.equal(declared(styles, body("user"), "@container (max-width: 29.99rem)")["max-inline-size"], "88%");
+  assert.equal(declared(styles, ".fui-conversation")["--fui-chat-measure"], "52rem");
   // Nothing in the sheet widens an answer without the measure.
-  const without = styles.replace(/\.fui-conversation-content\[data-measure\][^{]*\{[^}]*\}/g, "");
-  assert.doesNotMatch(without, /inline-size: fit-content;[\s\S]{0,80}fui-chat-message-body/);
+  const fitted = styleRules(styles).filter(({ selectors, declarations }) => String(selectors).includes(".fui-chat-message-body") && declarations.some((line) => line.join(": ") === "inline-size: fit-content"));
+  assert.deepEqual(fitted.flatMap(({ selectors }) => selectors), [body("assistant")]);
 });
 
 test("the way back is hidden until it is needed, and it rises rather than jumps", () => {
-  const hidden = rule(".fui-conversation-jump.fui-button {");
-  assert.match(hidden, /visibility: hidden;/);
-  assert.match(hidden, /opacity: 0;/);
-  assert.match(rule(".fui-conversation-jump.fui-button[data-visible] {"), /visibility: visible;/);
-  assert.match(rule(".fui-conversation-jump.fui-button[data-align=\"center\"] {"), /inset-inline: 0;\s*margin-inline: auto;/);
-  assert.match(rule(".fui-conversation-jump.fui-button[data-align=\"end\"] {"), /inset-inline-end: calc\(var\(--fui-conversation-scrollbar, 0px\) \+ var\(--fui-space-2\)\);/);
-  assert.match(rule(".fui-conversation-jump.fui-button {"), /inset-block-end: calc\(var\(--fui-conversation-footer-size\) \+ var\(--fui-space-3\)\);/);
-  const motion = blockAt("@media (prefers-reduced-motion: no-preference) {\n    .fui-conversation-jump.fui-button {");
-  assert.match(motion, /transition:/);
-  const reduced = blockAt("@media (prefers-reduced-motion: no-preference) {\n    .fui-conversation-marker-tick {");
-  assert.match(reduced, /transition:/);
-  // Neither transition sits outside the block that only people who allow motion read.
-  const outside = conversation.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n  \}\n/g, "");
-  assert.doesNotMatch(outside, /transition:[\s\S]{0,60}fui-conversation-jump|transition:[\s\S]{0,60}marker-tick/);
+  const jump = ".fui-conversation-jump.fui-button";
+  const hidden = declared(styles, jump);
+  assert.equal(hidden.visibility, "hidden");
+  assert.equal(hidden.opacity, "0");
+  assert.equal(hidden["inset-block-end"], "calc(var(--fui-conversation-footer-size) + var(--fui-space-3))");
+  assert.equal(declared(styles, `${jump}[data-visible]`).visibility, "visible");
+  assert.deepEqual(declared(styles, `${jump}[data-align="center"]`), { "inset-inline": "0", "margin-inline": "auto" });
+  assert.equal(declared(styles, `${jump}[data-align="end"]`)["inset-inline-end"], "calc(var(--fui-conversation-scrollbar, 0px) + var(--fui-space-2))");
+  // It and the ticks of the rail are all that has a transition, and only people who allow motion read it.
+  const motion = "@media (prefers-reduced-motion: no-preference)";
+  const moving = styleRules(conversation).filter(({ declarations }) => declarations.some(([property]) => property.startsWith("transition")));
+  assert.deepEqual(moving.map(({ at, selectors }) => [...at, ...selectors]), [[motion, jump], [motion, `${jump}[data-visible]`], [motion, ".fui-conversation-marker-tick"]]);
 });
 
 test("the rail keeps to the end side, to 70% of the height, and away where it would cover the text", () => {
-  const rail = rule(".fui-conversation-rail {");
+  const rail = declared(styles, ".fui-conversation-rail");
   // Clear of the log's scrollbar, which the conversation measures: 8 px inside it, or inside the edge where scrollbars take no room.
-  assert.match(rail, /inset-inline-end: calc\(var\(--fui-conversation-scrollbar, 0px\) \+ var\(--fui-space-2\)\);/);
-  assert.match(rail, /max-block-size: 70%;/);
-  assert.match(rail, /display: none;/);
-  assert.match(rail, /translate: 0 -50%;/);
-  const shows = blockAt("@media (pointer: fine) {\n    @container (min-width: 40rem) {");
-  assert.match(shows, /\.fui-conversation-rail \{\s*display: flex;/);
-  assert.match(shows, /padding-inline-end: calc\(var\(--fui-conversation-gutter\) \+ var\(--fui-space-6\) \+ var\(--fui-space-1\)\);/);
-  assert.match(rule(".fui-conversation-marker {"), /block-size: var\(--fui-conversation-slot, 22px\);/);
-  assert.match(rule(".fui-conversation-marker[aria-current=\"true\"] .fui-conversation-marker-tick {"), /background: var\(--fui-focus\);/);
+  assert.equal(rail["inset-inline-end"], "calc(var(--fui-conversation-scrollbar, 0px) + var(--fui-space-2))");
+  assert.equal(rail["max-block-size"], "70%");
+  assert.equal(rail.display, "none");
+  assert.equal(rail.translate, "0 -50%");
+  const roomy = (selector: string) => declared(styles, selector, "@media (pointer: fine)", "@container (min-width: 40rem)");
+  assert.equal(roomy(".fui-conversation-rail").display, "flex");
+  assert.equal(
+    roomy(".fui-conversation:has(> .fui-conversation-rail) > .fui-conversation-content > .fui-conversation-column")["padding-inline-end"],
+    "calc(var(--fui-conversation-gutter) + var(--fui-space-6) + var(--fui-space-1))",
+  );
+  assert.equal(declared(styles, ".fui-conversation-marker")["block-size"], "var(--fui-conversation-slot, 22px)");
+  assert.equal(declared(styles, '.fui-conversation-marker[aria-current="true"] .fui-conversation-marker-tick').background, "var(--fui-focus)");
 });
 
 test("the dock sits under the log, clear of the safe area, and the log fades into it", () => {
-  assert.match(rule(".fui-conversation-footer {"), /padding-block: var\(--fui-space-2\) max\(var\(--fui-space-3\), env\(safe-area-inset-bottom, 0px\)\);/);
-  const fade = rule(".fui-conversation:has(> .fui-conversation-footer[data-fade]) > .fui-conversation-content {");
-  assert.match(fade, /mask-image: linear-gradient\(to bottom, var\(--foreground\) calc\(100% - var\(--fui-conversation-fade\)\), transparent\);/);
-  assert.match(
-    rule(".fui-conversation:has(> .fui-conversation-footer[data-fade]) .fui-conversation-column {"),
-    /padding-block-end: var\(--fui-conversation-fade\);/,
-    "the last line is never under the fade",
-  );
+  assert.equal(declared(styles, ".fui-conversation-footer")["padding-block"], "var(--fui-space-2) max(var(--fui-space-3), env(safe-area-inset-bottom, 0px))");
+  const fading = ".fui-conversation:has(> .fui-conversation-footer[data-fade])";
+  assert.equal(declared(styles, `${fading} > .fui-conversation-content`)["mask-image"], "linear-gradient(to bottom, var(--foreground) calc(100% - var(--fui-conversation-fade)), transparent)");
+  assert.equal(declared(styles, `${fading} .fui-conversation-column`)["padding-block-end"], "var(--fui-conversation-fade)", "the last line is never under the fade");
 });
 
 test("the states that are only a tint have a form in forced colors, and nothing scrolls on paper", () => {
-  const forced = blockAt("@media (forced-colors: active) {\n    .fui-conversation-marker-tick {");
-  assert.match(forced, /\.fui-conversation-marker-tick \{\s*background: CanvasText;/);
-  assert.match(forced, /\.fui-conversation-marker\[aria-current="true"\] \.fui-conversation-marker-tick,\s*\.fui-conversation-jump-dot \{\s*background: Highlight;/);
-  assert.match(forced, /\.fui-conversation-jump-count \{[^}]*background: Canvas;[^}]*color: CanvasText;/);
-  const print = blockAt("@media print {\n    .fui-conversation-content {");
-  assert.match(print, /overflow: visible;/);
-  assert.match(print, /:is\(\.fui-conversation-jump, \.fui-conversation-rail, \.fui-conversation-footer\) \{\s*display: none;/);
+  const forced = (selector: string) => declared(styles, selector, "(forced-colors: active)");
+  assert.equal(forced(".fui-conversation-marker-tick").background, "CanvasText");
+  for (const mark of ['.fui-conversation-marker[aria-current="true"] .fui-conversation-marker-tick', ".fui-conversation-jump-dot"]) assert.equal(forced(mark).background, "Highlight", mark);
+  const count = forced(".fui-conversation-jump-count");
+  assert.deepEqual([count.background, count.color], ["Canvas", "CanvasText"]);
+  assert.equal(declared(styles, ".fui-conversation-content", "@media print").overflow, "visible");
+  assert.equal(declared(styles, ":is(.fui-conversation-jump, .fui-conversation-rail, .fui-conversation-footer)", "@media print").display, "none");
 });
 
-test("the whole block is logical and reads its colours from tokens", () => {
+test("the whole family is logical and reads its colours from tokens", () => {
   assert.doesNotMatch(conversation, /(?:margin|padding|inset|border)-(?:left|right)/);
   assert.doesNotMatch(conversation, /(?:^|[\s;{])(?:left|right):/m);
   assert.doesNotMatch(conversation, /text-align: (?:left|right);/);

@@ -1,0 +1,529 @@
+/* Button, IconButton, ButtonGroup, CopyButton, BackButton, Toolbar and ActionBar. */
+@layer components {
+  /* Buttons: solid fills are keys (bevel and sheen), outline buttons are raised plates, ghost and link stay flat. */
+  .fui-button {
+    --fui-button-bg: var(--primary);
+    --fui-button-fg: var(--primary-foreground);
+    --fui-button-border: transparent;
+    --fui-button-hover: color-mix(in oklab, var(--primary) 86%, var(--background));
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fui-space-2);
+    min-height: var(--fui-control-height);
+    max-width: 100%;
+    padding: 0 0.875rem;
+    border: 1px solid var(--fui-button-border);
+    border-radius: var(--fui-radius-md);
+    background: var(--fui-button-bg);
+    color: var(--fui-button-fg);
+    box-shadow: var(--fui-button-shadow);
+    font: inherit;
+    font-size: var(--fui-text-sm);
+    font-weight: var(--fui-weight-medium);
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--fui-duration) var(--fui-ease),
+      border-color var(--fui-duration) var(--fui-ease),
+      color var(--fui-duration) var(--fui-ease),
+      box-shadow var(--fui-duration) var(--fui-ease),
+      transform var(--fui-duration-fast) var(--fui-ease);
+    --fui-button-shadow: var(--fui-shadow-xs), var(--fui-bevel);
+    --fui-button-image: var(--fui-sheen);
+    background-image: var(--fui-button-image);
+  }
+  .fui-button svg {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+  }
+  :is(.fui-button[data-variant="accent"], .fui-button-accent) {
+    --fui-button-bg: var(--brand);
+    --fui-button-fg: var(--brand-foreground);
+    --fui-button-hover: color-mix(in oklab, var(--brand) 86%, var(--foreground));
+    --fui-button-shadow: var(--fui-shadow-xs), inset 0 1px 0 oklch(1 0 0 / 18%);
+  }
+  :is(.fui-button[data-variant="outline"], .fui-button-outline) {
+    --fui-button-bg: var(--card);
+    --fui-button-fg: var(--foreground);
+    --fui-button-border: color-mix(in oklab, var(--foreground) 16%, transparent);
+    --fui-button-hover: var(--accent);
+    --fui-button-shadow: var(--fui-shadow-xs), var(--fui-highlight);
+  }
+  :is(.fui-button[data-variant="secondary"], .fui-button-secondary) {
+    --fui-button-bg: var(--secondary);
+    --fui-button-fg: var(--secondary-foreground);
+    --fui-button-hover: var(--accent);
+    --fui-button-shadow: none;
+  }
+  :is(.fui-button[data-variant="ghost"], .fui-button-ghost) {
+    --fui-button-bg: transparent;
+    --fui-button-fg: var(--foreground);
+    --fui-button-hover: var(--accent);
+    --fui-button-shadow: none;
+  }
+  :is(.fui-button[data-variant="link"], .fui-button-link) {
+    --fui-button-bg: transparent;
+    --fui-button-fg: var(--brand-ink);
+    --fui-button-hover: transparent;
+    --fui-button-shadow: none;
+    padding-inline: var(--fui-space-1);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--brand-ink) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+  :is(.fui-button[data-variant="destructive"], .fui-button-destructive) {
+    --fui-button-bg: color-mix(in oklab, var(--destructive) 9%, var(--card));
+    --fui-button-fg: var(--fui-danger-ink);
+    --fui-button-border: color-mix(in oklab, var(--fui-danger-ink) 32%, transparent);
+    --fui-button-hover: color-mix(in oklab, var(--destructive) 16%, var(--card));
+    --fui-button-shadow: var(--fui-shadow-xs);
+  }
+  .fui-button[aria-pressed="true"] {
+    --fui-button-bg: var(--accent);
+    --fui-button-fg: var(--foreground);
+    --fui-button-border: color-mix(in oklab, var(--foreground) 28%, transparent);
+    --fui-button-shadow: inset 0 1px 2px oklch(0 0 0 / 8%);
+  }
+  :is(.fui-button[data-size="xs"], .fui-button-size-xs),
+  :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs) {
+    min-height: var(--fui-control-height-xs);
+    padding-inline: var(--fui-space-2);
+    border-radius: var(--fui-radius-sm);
+    font-size: var(--fui-text-xs);
+    gap: var(--fui-space-1);
+  }
+  :is(.fui-button[data-size="xs"], .fui-button-size-xs) svg,
+  :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs) svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  :is(.fui-button[data-size="sm"], .fui-button-size-sm),
+  :is(.fui-button[data-size="icon-sm"], .fui-button-size-icon-sm) {
+    min-height: var(--fui-control-height-sm);
+    padding-inline: 0.625rem;
+    font-size: 0.8125rem;
+    gap: var(--fui-space-1-5);
+  }
+  :is(.fui-button[data-size="lg"], .fui-button-size-lg) {
+    min-height: var(--fui-control-height-lg);
+    padding-inline: var(--fui-space-5);
+  }
+  :is(.fui-button[data-size="icon"], .fui-button-size-icon),
+  :is(.fui-button[data-size="icon-sm"], .fui-button-size-icon-sm),
+  :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs),
+  :is(.fui-button[data-size="icon-lg"], .fui-button-size-icon-lg) {
+    aspect-ratio: 1;
+    padding: 0;
+    min-width: var(--fui-control-height);
+  }
+  :is(.fui-button[data-size="icon-lg"], .fui-button-size-icon-lg) {
+    min-height: var(--fui-control-height-lg);
+    min-width: var(--fui-control-height-lg);
+  }
+  :is(.fui-button[data-size="icon-sm"], .fui-button-size-icon-sm) {
+    min-width: var(--fui-control-height-sm);
+  }
+  :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs) {
+    min-width: var(--fui-control-height-xs);
+  }
+  .fui-button:not(:disabled):not([data-disabled]):active {
+    transform: scale(0.98);
+  }
+  .fui-button[data-loading] {
+    cursor: progress;
+    opacity: 0.85;
+  }
+  .fui-button-spinner {
+    margin-inline-start: -0.125rem;
+  }
+  /* .fui-button[data-size] outranks a lone class, so the action names the button as well. */
+  .fui-button.fui-app-header-action {
+    flex: 0 1 auto;
+    gap: var(--fui-space-2);
+    min-width: var(--fui-control-height-lg);
+    padding-inline: var(--fui-space-2);
+  }
+  @container app-header (max-width: 47.99rem) {
+    .fui-button.fui-app-header-action:has(> .fui-app-header-label) {
+      padding-inline: 0;
+      aspect-ratio: 1;
+    }
+  }
+  /* The launcher looks like the field it opens: a secondary button with the 3:1 control boundary. Two classes, because the
+     button sets --fui-button-border on [data-variant]. */
+  .fui-button.fui-command-trigger {
+    --command-target: var(--fui-control-height-lg);
+    --fui-button-border: var(--fui-control-border);
+    justify-content: flex-start;
+    gap: var(--fui-space-2);
+    inline-size: 100%;
+    min-inline-size: var(--command-target);
+    min-block-size: var(--command-target);
+    padding-inline: var(--fui-space-3);
+    color: var(--muted-foreground);
+    font-weight: var(--fui-weight-regular);
+  }
+  @media (hover: hover) {
+    .fui-button.fui-command-trigger:hover:not(:disabled) {
+      color: var(--foreground);
+    }
+  }
+  /* fit: the width of its content. The launcher's 100% is cyclic in a group of automatic width (a flex row that sizes itself from
+     its children): the header of fabrials.com went from 57 to 105 px wide. The actions of SiteHeader are such a group, so the
+     launcher there is fit without the prop. */
+  .fui-button.fui-command-trigger[data-fit] {
+    inline-size: auto;
+  }
+  /* Icon only: forced with compact, or by the command slot of AppHeader (a container named "command") when it is under 12rem. */
+  .fui-button.fui-command-trigger[data-compact] {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  @container command (max-width: 11.99rem) {
+    .fui-button.fui-command-trigger {
+      justify-content: center;
+      padding-inline: 0;
+    }
+  }
+  .fui-button-group {
+    display: inline-flex;
+    align-items: stretch;
+    width: fit-content;
+  }
+  .fui-button-group-vertical {
+    flex-direction: column;
+  }
+  .fui-button-group > :is(.fui-button, .fui-input, .fui-button-group-text) {
+    border-radius: 0;
+  }
+  .fui-button-group > :is(.fui-button, .fui-input, .fui-button-group-text):focus-visible {
+    position: relative;
+    z-index: 1;
+  }
+  .fui-button-group-horizontal > :not(.fui-button-group-separator) + :not(.fui-button-group-separator) {
+    margin-inline-start: -1px;
+  }
+  .fui-button-group-vertical > :not(.fui-button-group-separator) + :not(.fui-button-group-separator) {
+    margin-top: -1px;
+  }
+  .fui-button-group-horizontal > :first-child {
+    border-start-start-radius: var(--fui-radius-md);
+    border-end-start-radius: var(--fui-radius-md);
+  }
+  .fui-button-group-horizontal > :last-child {
+    border-start-end-radius: var(--fui-radius-md);
+    border-end-end-radius: var(--fui-radius-md);
+  }
+  .fui-button-group-vertical > :first-child {
+    border-start-start-radius: var(--fui-radius-md);
+    border-start-end-radius: var(--fui-radius-md);
+  }
+  .fui-button-group-vertical > :last-child {
+    border-end-start-radius: var(--fui-radius-md);
+    border-end-end-radius: var(--fui-radius-md);
+  }
+  .fui-button-group-text {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+    padding: 0 var(--fui-space-3);
+    border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
+    background: var(--muted);
+    font-size: var(--fui-text-sm);
+    font-weight: var(--fui-weight-medium);
+  }
+  .fui-button-group-text svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .fui-button-group-separator.fui-separator {
+    align-self: stretch;
+    margin: 0;
+    background: color-mix(in oklab, var(--primary-foreground) 24%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fui-button:not(:disabled):not([data-disabled]):hover {
+      background-color: var(--fui-button-hover);
+    }
+    :is(.fui-button[data-variant="link"], .fui-button-link):not(:disabled):hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-button[data-size] {
+      min-height: 2.75rem;
+    }
+    :is(.fui-button[data-size="icon"], .fui-button-size-icon),
+    :is(.fui-button[data-size="icon-sm"], .fui-button-size-icon-sm),
+    :is(.fui-button[data-size="icon-xs"], .fui-button-size-icon-xs),
+    :is(.fui-button[data-size="icon-lg"], .fui-button-size-icon-lg) {
+      min-width: 2.75rem;
+    }
+  }
+  .fui-button .fui-pixel-spinner {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* A key goes down when it is pressed. */
+    .fui-button:active:not(:disabled, [aria-disabled="true"], [data-loading]) {
+      transform: translateY(1px);
+    }
+  }
+  :is(.fui-button[data-variant="accent"], .fui-button-accent) {
+    --fui-button-shadow: var(--fui-shadow-xs), var(--fui-bevel);
+  }
+  :is(.fui-button[data-variant="outline"], .fui-button-outline),
+  :is(.fui-button[data-variant="destructive"], .fui-button-destructive) {
+    --fui-button-shadow: var(--fui-shadow-xs), var(--fui-highlight);
+    --fui-button-image: var(--fui-sheen-soft);
+  }
+  :is(.fui-button[data-variant="secondary"], .fui-button-secondary) {
+    --fui-button-shadow: var(--fui-highlight);
+    --fui-button-image: var(--fui-sheen-soft);
+  }
+  :is(.fui-button[data-variant="ghost"], .fui-button-ghost),
+  :is(.fui-button[data-variant="link"], .fui-button-link) {
+    --fui-button-image: none;
+  }
+  .fui-button[aria-pressed="true"] {
+    --fui-button-shadow: var(--fui-pressed);
+    --fui-button-image: none;
+  }
+  /* A pressed key: the bevel turns into an inner shadow and the key goes down. */
+  .fui-button:not(:disabled):not([data-disabled]):not([data-loading]):active {
+    transform: translateY(1px);
+    box-shadow: var(--fui-pressed);
+    background-image: none;
+  }
+  :is(.fui-button[data-variant="ghost"], .fui-button-ghost, .fui-button[data-variant="link"], .fui-button-link):not(:disabled):active {
+    box-shadow: none;
+  }
+  @media (forced-colors: active) {
+    .fui-button {
+      background-image: none;
+    }
+  }
+  /* Surfaces */
+  /* size="touch": 44 px on every pointer and in every density, with the padding and the type of the default size. */
+  :is(.fui-button[data-size="touch"], .fui-button-size-touch),
+  :is(.fui-button[data-size="icon-touch"], .fui-button-size-icon-touch) {
+    min-block-size: 2.75rem;
+  }
+  :is(.fui-button[data-size="icon-touch"], .fui-button-size-icon-touch) {
+    aspect-ratio: 1;
+    min-inline-size: 2.75rem;
+    padding: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.fui-button[data-variant="outline"], .fui-button-outline):not(:disabled):not([data-disabled]):hover {
+      border-color: color-mix(in oklab, var(--foreground) 26%, transparent);
+    }
+  }
+  /* A toolbar: one tab stop for a row of controls. Its targets are pinned in px on purpose, the one place that
+     does: at 200 % text a rem-sized 44 px button would double and wrap the bar into a wall. */
+  .fui-toolbar {
+    --fui-control-height-lg: 44px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .fui-toolbar[data-orientation="vertical"] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fui-toolbar .fui-button {
+    flex: none;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+  /* One attribute more specific than the touch-and-narrow block far below (min 2.75rem, 0,2,0), so the pin wins wherever the
+     two sit in the file: a rem target would double at 200 % text on a phone and wrap the bar. Every Button, ToolbarButton and
+     class-only button inside a toolbar is pinned; outside a toolbar the touch rule is untouched. */
+  .fui-toolbar .fui-button:is([data-size], [class*="fui-button-size"]) {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+  .fui-toolbar .fui-button[data-size="icon-lg"] {
+    block-size: 44px;
+  }
+  /* A container takes its width from its parent, never from its buttons. */
+  .fui-toolbar[data-contain] {
+    container: fui-toolbar / inline-size;
+    inline-size: 100%;
+  }
+  /* bar: the page background between two hairlines. Its inline padding puts the icon of the first 44 px button
+     on the page gutter, so the toolbar's icons line up with the text above and below it. */
+  .fui-toolbar[data-variant="bar"] {
+    padding: 3px max(var(--fui-space-1), calc(var(--fui-page-padding) - 0.875rem));
+    border-block: 1px solid var(--border);
+    background: var(--background);
+  }
+  [data-density="compact"] .fui-toolbar[data-variant="bar"] {
+    padding-block: 2px;
+  }
+  .fui-toolbar[data-sticky] {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--fui-z-sticky);
+  }
+  @media (max-height: 30rem) {
+    .fui-toolbar[data-sticky] {
+      position: static;
+    }
+  }
+  .fui-toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .fui-toolbar-separator {
+    flex: none;
+    inline-size: 1px;
+    block-size: 1.5rem;
+    margin-inline: var(--fui-space-1);
+    background: var(--border);
+  }
+  .fui-toolbar-separator[data-orientation="horizontal"] {
+    inline-size: auto;
+    block-size: 1px;
+    margin: var(--fui-space-1) 0;
+  }
+  /* The name is a text node, hidden until the toolbar is wide enough to show it. */
+  .fui-toolbar-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Tiers and reveals answer to the nearest size container: the toolbar itself (bar) or a pane around it. */
+  /* The overflow trigger is hidden until a container says the row is narrow, so a toolbar with no size container
+     around it shows the whole row and no menu, never both. */
+  .fui-toolbar-button[data-tier="overflow"] {
+    display: none;
+  }
+  @container (max-width: 33.99rem) {
+    .fui-toolbar-button[data-tier="low"],
+    .fui-toolbar-separator[data-tier="low"] {
+      display: none;
+    }
+    .fui-toolbar-button[data-tier="overflow"] {
+      display: inline-flex;
+    }
+  }
+  @container (min-width: 40rem) {
+    .fui-toolbar-button[data-reveal="early"] {
+      aspect-ratio: auto;
+      padding-inline: var(--fui-space-3);
+    }
+    .fui-toolbar-button[data-reveal="early"] .fui-toolbar-label {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+  @container (min-width: 52rem) {
+    .fui-toolbar-button[data-reveal="middle"] {
+      aspect-ratio: auto;
+      padding-inline: var(--fui-space-3);
+    }
+    .fui-toolbar-button[data-reveal="middle"] .fui-toolbar-label {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+  @container (min-width: 76rem) {
+    .fui-toolbar-button[data-reveal="late"] {
+      aspect-ratio: auto;
+      padding-inline: var(--fui-space-3);
+    }
+    .fui-toolbar-button[data-reveal="late"] .fui-toolbar-label {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+  /* Sticky inside the nearest scroll container. A card around it clips with `overflow: clip`: `hidden` would make the card
+     that container and the bar could not stick to the page. */
+  .fui-action-bar {
+    container: fui-action-bar / inline-size;
+    position: sticky;
+    z-index: var(--fui-z-sticky);
+    inset-block-end: var(--fui-keyboard-inset, 0px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-2);
+    min-inline-size: 0;
+    padding-block: var(--fui-space-3) max(var(--fui-space-3), env(safe-area-inset-bottom, 0px));
+    padding-inline: max(var(--fui-space-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    border-block-start: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+  }
+  .fui-action-bar-start,
+  .fui-action-bar-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-2);
+    min-inline-size: 0;
+  }
+  .fui-action-bar-end {
+    margin-inline-start: auto;
+  }
+  @container fui-action-bar (max-width: 26rem) {
+    .fui-action-bar-end {
+      flex: 1 1 100%;
+    }
+    .fui-action-bar-end > .fui-button {
+      flex: 1 1 0;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-action-bar {
+      border-block-start-color: CanvasText;
+    }
+  }
+  .fui-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-2);
+    max-width: 100%;
+    min-width: 0;
+  }
+  .fui-copy-button[data-copied] {
+    color: var(--fui-success-ink);
+  }
+  .fui-back-button-icon:dir(rtl) {
+    scale: -1 1;
+  }
+}

@@ -4,27 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ZoomPan } from "../../packages/ui/src/index";
 import { clampZoom, fitZoom, sameZoom, wheelZooms, zoomByPinch, zoomByStep, zoomByWheel, zoomPercent, zoomRange } from "../../packages/ui/src/zoom-pan-logic";
 import { SuggestionChips, ToolCall, toolCallLabel, toolPayload } from "../../packages/ai-ui/src/index";
-import { uiStyles, aiStyles } from "./read-styles";
+import { aiStyles, declared, family, styleRules, uiStyles } from "./read-styles";
 
 const ui = uiStyles();
 const ai = aiStyles();
-const rule = (sheet: string, selector: string) => {
-  const at = sheet.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return sheet.slice(at, sheet.indexOf("}", at) + 1);
-};
-/** The body of a block that opens at `marker`. */
-const blockAt = (sheet: string, marker: string) => {
-  const start = sheet.indexOf(marker);
-  assert.ok(start >= 0, `missing ${marker}`);
-  const open = sheet.indexOf("{", start);
-  let depth = 0;
-  for (let at = open; at < sheet.length; at += 1) {
-    if (sheet[at] === "{") depth += 1;
-    if (sheet[at] === "}" && --depth === 0) return sheet.slice(open + 1, at);
-  }
-  throw new Error(`unbalanced block at ${marker}`);
-};
 
 /* ------------------------------------------------------------ the rules */
 
@@ -162,48 +145,50 @@ test("follow-up chips are one tab stop with the arrows between them", () => {
 /* --------------------------------------------------------------- the styles */
 
 test("the zoom viewport takes a touch only where it can zoom, and its ring is drawn inside", () => {
-  assert.match(rule(ui, ".fui-zoom-pan[data-interactive] > .fui-zoom-pan-viewport {"), /touch-action: pan-x pan-y;/);
-  assert.match(rule(ui, ".fui-zoom-pan[data-interactive] > .fui-zoom-pan-viewport {"), /overflow: auto;/);
-  assert.match(rule(ui, ".fui-zoom-pan[data-interactive] > .fui-zoom-pan-viewport:focus-visible {"), /outline-offset: -2px;/);
+  const live = ".fui-zoom-pan[data-interactive] > .fui-zoom-pan-viewport";
+  assert.equal(declared(ui, live)["touch-action"], "pan-x pan-y");
+  assert.equal(declared(ui, live).overflow, "auto");
+  assert.equal(declared(ui, `${live}:focus-visible`)["outline-offset"], "-2px");
   assert.equal(ui.match(/touch-action: pan-x pan-y/g)?.length, 1);
   // Zoomed, the scaled box is placed inside the viewport, and the content's origin follows the direction.
-  assert.match(rule(ui, ".fui-zoom-pan[data-zoomed] > .fui-zoom-pan-viewport > .fui-zoom-pan-sizer {"), /position: absolute;/);
-  assert.match(rule(ui, ".fui-zoom-pan-content {"), /transform-origin: 0 0;/);
-  assert.match(rule(ui, ".fui-zoom-pan-content:dir(rtl) {"), /transform-origin: 100% 0;/);
-  assert.match(ui, /\.fui-zoom-pan-controls \.fui-button:is\(\[data-size\], \[class\*="fui-button-size"\]\)/);
-  assert.match(ui, /@media \(hover: hover\) and \(pointer: fine\) and \(min-width: 768px\) \{/);
-  // No transition or animation of its own: a zoom shows at once, and reduced motion has nothing to turn off.
-  const zoomBlock = blockAt(ui, "@layer components {\n  /* 0.12: zoom pan */");
-  assert.doesNotMatch(zoomBlock, /animation:/);
-  assert.doesNotMatch(zoomBlock, /transition:/);
+  assert.equal(declared(ui, ".fui-zoom-pan[data-zoomed] > .fui-zoom-pan-viewport > .fui-zoom-pan-sizer").position, "absolute");
+  assert.equal(declared(ui, ".fui-zoom-pan-content")["transform-origin"], "0 0");
+  assert.equal(declared(ui, ".fui-zoom-pan-content:dir(rtl)")["transform-origin"], "100% 0");
+  // Its keys are 32 px where a pointer is precise and the window is wider than a phone.
+  const key = '.fui-zoom-pan-controls .fui-button:is([data-size], [class*="fui-button-size"])';
+  assert.equal(declared(ui, key, "(hover: hover) and (pointer: fine) and (min-width: 768px)")["block-size"], "2rem");
+  // No transition or animation of its own: a zoom shows at once, and reduced motion has nothing to turn off. The media family
+  // has older pieces that move, so this is about its rules that name a zoom pan's classes.
+  const zoom = styleRules(family("ui", "media")).filter((rule) => rule.selectors.some((selector) => selector.includes(".fui-zoom-pan")));
+  assert.ok(zoom.length > 0, "the media family has no zoom pan");
+  assert.deepEqual(zoom.flatMap((rule) => rule.declarations).filter(([property]) => /^(animation|transition)/.test(property)), []);
 });
 
 test("a follow-up chip is a soft tag that is a button, and a 44 px target on a coarse pointer", () => {
-  const chip = rule(ai, ".fui-suggestion-chip {");
-  assert.match(chip, /border-radius: var\(--fui-radius-sm\);/);
-  assert.match(chip, /min-block-size: 1.75rem;/);
-  assert.match(chip, /background: color-mix\(in oklab, var\(--muted-foreground\) var\(--fui-tint-strong\), var\(--card\)\);/);
-  assert.match(ai, /@media \(max-width: 767px\), \(pointer: coarse\) \{\s*\.fui-suggestion-chip \{\s*min-block-size: 2\.75rem;/);
+  const chip = declared(ai, ".fui-suggestion-chip");
+  assert.equal(chip["border-radius"], "var(--fui-radius-sm)");
+  assert.equal(chip["min-block-size"], "1.75rem");
+  assert.equal(chip.background, "color-mix(in oklab, var(--muted-foreground) var(--fui-tint-strong), var(--card))");
+  assert.equal(declared(ai, ".fui-suggestion-chip", "(max-width: 767px), (pointer: coarse)")["min-block-size"], "2.75rem");
   // The pointer deepens the tint, and only where there is a pointer to hover with.
-  const hover = blockAt(ai, "@media (hover: hover) and (pointer: fine) {\n    .fui-suggestion-chip:hover");
-  assert.match(hover, /--fui-tint-edge/);
+  const hover = ".fui-suggestion-chip:hover:not(:disabled)";
+  assert.equal(declared(ai, hover, "(hover: hover) and (pointer: fine)").background, "color-mix(in oklab, var(--muted-foreground) var(--fui-tint-edge), var(--card))");
+  assert.deepEqual(declared(ai, hover), {});
   // A call that has not started holds its mark still.
-  assert.match(rule(ai, '.fui-tool-call[data-state="pending"] .fui-agent-mark rect {'), /animation: none !important;/);
+  assert.equal(declared(ai, '.fui-tool-call[data-state="pending"] .fui-agent-mark rect').animation, "none !important");
   // A long payload stops at 14rem and scrolls inside, and its tab stop draws the ring inside.
-  assert.match(rule(ai, ".fui-tool-call-code {"), /max-block-size: 14rem;/);
-  assert.match(rule(ai, ".fui-tool-call-code:focus-visible {"), /outline-offset: -2px;/);
+  assert.equal(declared(ai, ".fui-tool-call-code")["max-block-size"], "14rem");
+  assert.equal(declared(ai, ".fui-tool-call-code:focus-visible")["outline-offset"], "-2px");
   // In forced colors a chip and a failed call keep an edge, because a tint is repainted away.
-  const forced = blockAt(ai, "@media (forced-colors: active) {\n    .fui-suggestion-chip {");
-  assert.match(forced, /\.fui-suggestion-chip \{\s*border: 1px solid ButtonText;/);
-  assert.match(forced, /\.fui-tool-call-error \{[\s\S]*?border: 1px solid CanvasText;/);
-  assert.match(forced, /\.fui-tool-call-code \{[\s\S]*?outline: 1px solid CanvasText;/);
+  assert.equal(declared(ai, ".fui-suggestion-chip", "(forced-colors: active)").border, "1px solid ButtonText");
+  assert.equal(declared(ai, ".fui-tool-call-error", "(forced-colors: active)").border, "1px solid CanvasText");
+  assert.equal(declared(ai, ".fui-tool-call-code", "(forced-colors: active)").outline, "1px solid CanvasText");
   // On paper the payload is shown whole.
-  const print = blockAt(ai, "@media print {\n    .fui-tool-call-code {");
-  assert.match(print, /max-block-size: none;[\s\S]*?overflow: visible;/);
+  const printed = declared(ai, ".fui-tool-call-code", "@media print");
+  assert.equal(printed["max-block-size"], "none");
+  assert.equal(printed.overflow, "visible");
   // A chip that arrives later rises only where motion is allowed: `.fui-rise` lives inside that query, and under the
   // system's reduced motion nothing is started.
-  const rise = ui.indexOf(".fui-rise {");
-  const motion = ui.lastIndexOf("@media (prefers-reduced-motion: no-preference) {", rise);
-  assert.ok(motion > -1 && motion < rise, "the rise rule sits inside a no-preference query");
-  assert.equal(ui.slice(motion, rise).split("{").length - ui.slice(motion, rise).split("}").length, 1);
+  const rise = styleRules(ui).filter((rule) => rule.selectors.includes(".fui-rise"));
+  assert.deepEqual(rise.map((rule) => rule.at), [["@media (prefers-reduced-motion: no-preference)"]]);
 });

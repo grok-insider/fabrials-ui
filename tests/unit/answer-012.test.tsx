@@ -3,39 +3,11 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { formatLocalTime, LabelsProvider } from "@fabrials/ui";
 import { CALLOUT_KINDS, EditableMessage, EditMessageAction, MarkdownCallout, MessageActions, MessageTimestamp } from "../../packages/ai-ui/src/index";
-import { aiStyles } from "./read-styles";
+import { aiStyles, declared, styleRules } from "./read-styles";
 
 const styles = aiStyles();
-
-// The block this package appends, bounded: the stylesheet is a union of everyone's blocks and others come after it.
-const MARKER = "/* 0.12: a callout in an answer, and a sent message edited in place */";
-const start = styles.indexOf(MARKER);
-assert.ok(start >= 0, "the 0.12 block carries its marker comment");
-const after = styles.indexOf("\n@layer", start + 1);
-const block = styles.slice(start, after === -1 ? styles.length : after);
-
-/** The body of the `at` media query inside `scope`, braces balanced. */
-function mediaBlock(at: string, scope = block) {
-  const open = scope.indexOf("{", scope.indexOf(at));
-  assert.ok(open >= 0, `missing ${at}`);
-  let depth = 0;
-  for (let position = open; position < scope.length; position += 1) {
-    if (scope[position] === "{") depth += 1;
-    if (scope[position] === "}" && --depth === 0) return scope.slice(open + 1, position);
-  }
-  throw new Error(`unbalanced ${at}`);
-}
-
-const rule = (selector: string, scope = block) => {
-  const at = scope.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return scope.slice(at, scope.indexOf("}", at) + 1);
-};
-
-const forced = mediaBlock("@media (forced-colors: active)");
-const print = mediaBlock("@media print");
-const coarse = mediaBlock("@media (max-width: 767px), (pointer: coarse)");
-const withoutMedia = block.replace(forced, "").replace(print, "").replace(coarse, "");
+// The rules of the two pieces: a callout has a family of its own, the message edited in place stands with the messages.
+const own = styleRules(styles).filter(({ selectors }) => /\.fui-(?:callout|editable-message)/.test(String(selectors)));
 
 // --- MarkdownCallout -------------------------------------------------------------------------------------------------
 
@@ -230,79 +202,83 @@ test("date wins over the ready-made strings, and a value that is no date renders
 // --- the stylesheet --------------------------------------------------------------------------------------------------
 
 test("a callout is a tint of its tone with its edge, never a coloured side bar", () => {
-  const callout = rule(".fui-callout {");
-  assert.match(callout, /--fui-callout-tint: color-mix\(in oklab, var\(--fui-callout-tone\) var\(--fui-tint-strength\), var\(--card\)\);/);
-  assert.match(callout, /--fui-callout-edge: color-mix\(in oklab, var\(--fui-callout-tone\) var\(--fui-tint-edge\), var\(--card\)\);/);
-  assert.match(callout, /border: 1px solid var\(--fui-callout-edge\);/);
-  assert.match(callout, /border-radius: var\(--fui-radius-plate\);/);
-  assert.match(callout, /background: var\(--fui-callout-tint\);/);
-  assert.doesNotMatch(block, /border-(?:inline-)?(?:left|right|start|end)\s*:/, "a callout has no side bar");
-  assert.match(rule(".fui-callout-title {"), /color: var\(--fui-callout-ink\);[^}]*font-weight: var\(--fui-weight-semibold\);/);
+  const callout = declared(styles, ".fui-callout");
+  assert.equal(callout["--fui-callout-tint"], "color-mix(in oklab, var(--fui-callout-tone) var(--fui-tint-strength), var(--card))");
+  assert.equal(callout["--fui-callout-edge"], "color-mix(in oklab, var(--fui-callout-tone) var(--fui-tint-edge), var(--card))");
+  assert.equal(callout.border, "1px solid var(--fui-callout-edge)");
+  assert.equal(callout["border-radius"], "var(--fui-radius-plate)");
+  assert.equal(callout.background, "var(--fui-callout-tint)");
+  for (const { selectors, declarations } of own) for (const [property] of declarations) assert.doesNotMatch(property, /^border-(?:inline-)?(?:left|right|start|end)$/, `a callout has no side bar: ${selectors}`);
+  const title = declared(styles, ".fui-callout-title");
+  assert.equal(title.color, "var(--fui-callout-ink)");
+  assert.equal(title["font-weight"], "var(--fui-weight-semibold)");
 });
 
 test("the nine kinds share five tones, and a warning is still the loudest of the quiet ones", () => {
-  const tone = (selector: string) => /--fui-callout-tone: var\((--[\w-]+)\);/.exec(rule(selector))?.[1];
-  assert.equal(tone('.fui-callout[data-kind="warning"] {'), "--warning");
-  assert.equal(tone('.fui-callout[data-kind="caution"] {'), "--destructive");
-  assert.equal(tone('.fui-callout[data-kind="tip"],\n  .fui-callout[data-kind="summary"] {'), "--success");
-  assert.equal(tone('.fui-callout[data-kind="important"],\n  .fui-callout[data-kind="definition"] {'), "--brand");
+  const tones = { warning: "--warning", caution: "--destructive", tip: "--success", summary: "--success", important: "--brand", definition: "--brand" };
+  for (const [kind, tone] of Object.entries(tones)) assert.equal(declared(styles, `.fui-callout[data-kind="${kind}"]`)["--fui-callout-tone"], `var(${tone})`, kind);
   // Note, example and question keep the neutral tone the base rule sets.
-  for (const kind of ["note", "example", "question"]) assert.doesNotMatch(block, new RegExp(`data-kind="${kind}"`), kind);
-  assert.match(rule(".fui-callout {"), /--fui-callout-tone: var\(--muted-foreground\);/);
+  for (const kind of ["note", "example", "question"]) assert.ok(!own.some(({ selectors }) => String(selectors).includes(`data-kind="${kind}"`)), kind);
+  assert.equal(declared(styles, ".fui-callout")["--fui-callout-tone"], "var(--muted-foreground)");
 });
 
 test("the words inside keep the markdown's type: only the rhythm and the room are the callout's", () => {
-  assert.match(rule(".fui-callout-body > * + * {"), /margin-block-start: var\(--fui-space-2\);/);
-  assert.match(rule(".fui-callout-body > :first-child {"), /margin-block-start: 0;/);
+  const body = (part = "") => declared(styles, `.fui-callout-body${part}`);
+  assert.equal(body(" > * + *")["margin-block-start"], "var(--fui-space-2)");
+  assert.equal(body(" > :first-child")["margin-block-start"], "0");
   // A list or a code block inside is left as the answer draws it.
-  assert.doesNotMatch(standalone(".fui-callout-body"), /list-style|font-family|font-size|color:/);
-  assert.match(rule(".fui-callout-body :is(pre, .fui-code-block) {"), /margin-block: 0;/);
+  assert.doesNotMatch(String(Object.keys(body())), /list-style|font-family|font-size|color/);
+  assert.equal(body(" :is(pre, .fui-code-block)")["margin-block"], "0");
   // A bare pre keeps the answer's own well, one step smaller inside the plate.
-  const well = rule(".fui-callout-body pre {");
-  assert.match(well, /background: var\(--fui-code\);/);
-  assert.match(well, /border-radius: var\(--fui-radius-sm\);/);
-  assert.match(well, /direction: ltr;/);
-  assert.match(well, /overflow-x: auto;/);
+  const well = body(" pre");
+  assert.equal(well.background, "var(--fui-code)");
+  assert.equal(well["border-radius"], "var(--fui-radius-sm)");
+  assert.equal(well.direction, "ltr");
+  assert.equal(well["overflow-x"], "auto");
 });
 
-function standalone(selector: string) {
-  const scope = block.slice(block.indexOf(selector));
-  return scope.slice(0, scope.indexOf("}"));
-}
-
 test("the editor wears the bubble it replaces, so the thread does not move", () => {
-  const editor = rule(".fui-editable-message {");
-  assert.match(editor, /inline-size: min\(100%, 36rem\);/);
-  assert.match(editor, /margin-inline-start: auto;/);
-  assert.match(editor, /background: var\(--muted\);/);
-  assert.match(editor, /border-radius: var\(--fui-radius-lg\);/);
+  const editor = declared(styles, ".fui-editable-message");
+  assert.equal(editor["inline-size"], "min(100%, 36rem)");
+  assert.equal(editor["margin-inline-start"], "auto");
+  assert.equal(editor.background, "var(--muted)");
+  assert.equal(editor["border-radius"], "var(--fui-radius-lg)");
   // The same corner and the same cap as the reader's own message.
-  const bubble = styles.slice(styles.indexOf('.fui-chat-message[data-role="user"] > .fui-chat-message-body {'));
-  assert.match(bubble.slice(0, bubble.indexOf("}")), /max-width: min\(85%, 36rem\);[^}]*border-radius: var\(--fui-radius-lg\);/);
+  const bubble = declared(styles, '.fui-chat-message[data-role="user"] > .fui-chat-message-body');
+  assert.equal(bubble["max-width"], "min(85%, 36rem)");
+  assert.equal(bubble["border-radius"], "var(--fui-radius-lg)");
 });
 
 test("the plate is the field: focus is a Stormlight edge and its halo, not a second ring inside", () => {
-  assert.match(rule(".fui-editable-message:has(.fui-textarea:focus-visible) {"), /border-color: var\(--fui-focus\);[^}]*box-shadow: 0 0 0 3px color-mix\(in oklab, var\(--fui-focus\) 20%, transparent\);/);
-  assert.match(rule(".fui-editable-message .fui-textarea:focus,\n  .fui-editable-message .fui-textarea:focus-visible {"), /outline: none;/);
+  const focused = declared(styles, ".fui-editable-message:has(.fui-textarea:focus-visible)");
+  assert.equal(focused["border-color"], "var(--fui-focus)");
+  assert.equal(focused["box-shadow"], "0 0 0 3px color-mix(in oklab, var(--fui-focus) 20%, transparent)");
+  for (const state of ["focus", "focus-visible"]) assert.equal(declared(styles, `.fui-editable-message .fui-textarea:${state}`).outline, "none", state);
 });
 
 test("every state that is only a tint keeps a form in forced colors, and a printed page keeps the words", () => {
-  assert.match(rule(".fui-callout {", forced), /border-color: CanvasText;[^}]*background: Canvas;[^}]*color: CanvasText;/);
-  assert.match(rule(".fui-callout-title {", forced), /color: CanvasText;/);
-  assert.match(rule(".fui-editable-message {", forced), /border-color: CanvasText;[^}]*background: Canvas;/);
-  assert.match(rule(".fui-editable-message-error {", forced), /border: 1px solid CanvasText;/);
-  assert.doesNotMatch(forced, /var\(--/, "system colours only");
-  assert.match(rule(".fui-callout {", print), /break-inside: avoid;[^}]*border-color: var\(--fui-callout-ink\);[^}]*background: none;/);
-  assert.match(rule(".fui-editable-message {", print), /display: none;/);
+  const active = "(forced-colors: active)";
+  const forced = (selector: string) => declared(styles, selector, active);
+  assert.deepEqual(forced(".fui-callout"), { "border-color": "CanvasText", background: "Canvas", color: "CanvasText" });
+  assert.equal(forced(".fui-callout-title").color, "CanvasText");
+  assert.deepEqual(forced(".fui-editable-message"), { "border-color": "CanvasText", background: "Canvas" });
+  assert.deepEqual(forced(".fui-editable-message:has(.fui-textarea:focus-visible)"), { "border-color": "Highlight", "box-shadow": "none" });
+  assert.equal(forced(".fui-editable-message-error").border, "1px solid CanvasText");
+  for (const rule of own) if (String(rule.at).includes(active)) assert.doesNotMatch(String(rule.declarations), /var\(--/, `system colours only: ${rule.selectors}`);
+  const print = (selector: string) => declared(styles, selector, "@media print");
+  assert.deepEqual(print(".fui-callout"), { "break-inside": "avoid", "border-color": "var(--fui-callout-ink)", background: "none" });
+  assert.equal(print(".fui-editable-message").display, "none");
 });
 
-test("the block is logical, on the grid, and moves only through the motion tokens", () => {
-  assert.doesNotMatch(withoutMedia, /(?:^|[\s;{])(?:padding|margin|border)-(?:left|right)\s*:/);
-  assert.doesNotMatch(withoutMedia, /(?:^|[\s;{])text-align:\s*(?:left|right)\s*;/);
-  assert.doesNotMatch(withoutMedia, /(?:^|[\s;{])(?:left|right)\s*:/);
-  for (const transition of withoutMedia.matchAll(/transition:([^;]*);/g))
-    for (const part of transition[1]!.split(",")) assert.match(part, /var\(--fui-duration(?:-fast|-slow)?\)/);
+test("both pieces are logical, on the grid, and move only through the motion tokens", () => {
+  for (const { selectors, declarations } of own) {
+    for (const [property, value] of declarations) {
+      assert.doesNotMatch(`${property}: ${value}`, /^(?:(?:padding|margin|border)-)?(?:left|right):|^text-align: (?:left|right)$/, String(selectors));
+      if (property === "transition") for (const part of value.split(",")) assert.match(part, /var\(--fui-duration(?:-fast|-slow)?\)/, String(selectors));
+    }
+  }
   // Targets on a phone: the keys of the bar reach 44 px and the field does not zoom under a thumb.
-  assert.match(rule(".fui-editable-message-bar .fui-button {", coarse), /min-block-size: 2.75rem;/);
-  assert.match(rule(".fui-editable-message .fui-textarea {", coarse), /font-size: 1rem;/);
+  const touch = (selector: string) => declared(styles, selector, "(max-width: 767px), (pointer: coarse)");
+  assert.equal(touch(".fui-editable-message-bar .fui-button")["min-block-size"], "2.75rem");
+  assert.equal(touch(".fui-editable-message .fui-textarea")["font-size"], "1rem");
 });

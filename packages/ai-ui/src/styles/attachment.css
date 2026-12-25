@@ -1,0 +1,303 @@
+/* Attachments and AttachmentChip. */
+@layer components {
+  .fui-attachment {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    color: var(--foreground);
+    font-size: var(--fui-text-sm);
+  }
+  .fui-attachment[data-variant="grid"] {
+    width: 6rem;
+    height: 6rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--fui-radius-lg);
+  }
+  .fui-attachment[data-variant="inline"] {
+    gap: var(--fui-space-2);
+    height: 2.5rem;
+    max-width: 16rem;
+    padding-block: 0;
+    padding-inline: var(--fui-space-1-5) var(--fui-space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--fui-radius-md);
+    background: var(--background);
+    user-select: none;
+  }
+  .fui-attachment[data-variant="list"] {
+    width: 100%;
+    gap: var(--fui-space-3);
+    padding: var(--fui-space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--fui-radius-lg);
+    background: var(--card);
+  }
+  .fui-attachment[data-status="error"] {
+    border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
+  }
+  .fui-attachment-preview {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--muted);
+    color: var(--muted-foreground);
+  }
+  .fui-attachment-preview > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .fui-attachment-preview > :is(img, video) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fui-attachment[data-variant="grid"] .fui-attachment-preview {
+    width: 100%;
+    height: 100%;
+  }
+  .fui-attachment[data-variant="inline"] .fui-attachment-preview {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--fui-radius-sm);
+  }
+  .fui-attachment[data-variant="list"] .fui-attachment-preview {
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--fui-radius-sm);
+  }
+  .fui-attachment[data-status="error"] .fui-attachment-preview {
+    background: color-mix(in oklab, var(--destructive) 10%, var(--card));
+    color: var(--fui-danger-ink);
+  }
+  .fui-attachment-busy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in oklab, var(--background) 60%, transparent);
+    color: var(--foreground);
+  }
+  .fui-attachment-busy svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .fui-attachment[data-status="uploading"] .fui-attachment-preview > :is(img, video) {
+    opacity: 0.6;
+  }
+  .fui-attachment-info {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+  .fui-attachment[data-variant="inline"] .fui-attachment-info {
+    line-height: 1.2;
+  }
+  .fui-attachment-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-attachment-detail {
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-attachment[data-variant="inline"] .fui-attachment-detail {
+    font-size: 0.6875rem;
+  }
+  .fui-attachment[data-status="error"] .fui-attachment-detail {
+    color: var(--fui-danger-ink);
+  }
+  .fui-attachment-remove {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--fui-radius-sm);
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition:
+      background-color var(--fui-duration) var(--fui-ease),
+      color var(--fui-duration) var(--fui-ease),
+      opacity var(--fui-duration) var(--fui-ease);
+  }
+  .fui-attachment-remove svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .fui-attachment-remove:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .fui-attachment[data-variant="list"] .fui-attachment-remove {
+    width: 2rem;
+    height: 2rem;
+  }
+  .fui-attachment[data-variant="grid"] .fui-attachment-remove {
+    position: absolute;
+    top: var(--fui-space-1-5);
+    inset-inline-end: var(--fui-space-1-5);
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--fui-radius-full);
+    background: color-mix(in oklab, var(--background) 85%, transparent);
+    color: var(--foreground);
+    box-shadow: var(--fui-shadow-xs);
+    transition:
+      opacity var(--fui-duration) var(--fui-ease),
+      filter var(--fui-duration) var(--fui-ease),
+      background-color var(--fui-duration) var(--fui-ease);
+  }
+  .fui-attachment[data-variant="grid"] .fui-attachment-remove svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  .fui-attachment[data-variant="grid"] .fui-attachment-remove::after {
+    content: "";
+    position: absolute;
+    inset: -0.625rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fui-attachment[data-variant="grid"] .fui-attachment-remove {
+      opacity: 0;
+    }
+    .fui-attachment[data-variant="grid"]:is(:hover, :focus-within) .fui-attachment-remove {
+      opacity: 1;
+    }
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-attachment[data-variant="inline"] {
+      height: 2.75rem;
+    }
+    .fui-attachment:is([data-variant="inline"], [data-variant="list"]) .fui-attachment-remove {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fui-attachment-remove {
+      transition: none;
+    }
+  }
+  .fui-attachment-ring {
+    position: absolute;
+    z-index: 2;
+    inset: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .fui-attachment-ring rect {
+    fill: none;
+    stroke-width: 2;
+  }
+  .fui-attachment-ring-track {
+    stroke: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .fui-attachment-ring-fill {
+    stroke: var(--fui-light-1);
+    stroke-dasharray: 100;
+    stroke-linecap: round;
+    transition: stroke-dashoffset var(--fui-duration-slow) var(--fui-ease-out);
+  }
+  .fui-attachment-percent {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: var(--fui-space-1);
+    inset-inline-end: var(--fui-space-1);
+    padding: 0.0625rem 0.3125rem;
+    border-radius: var(--fui-radius-xs);
+    background: color-mix(in oklab, var(--card) 88%, transparent);
+    color: var(--foreground);
+    font-family: var(--fui-font-label);
+    font-size: 0.625rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1rem;
+    transition:
+      opacity var(--fui-duration-slow) var(--fui-ease),
+      filter var(--fui-duration-slow) var(--fui-ease);
+  }
+  .fui-attachment-percent[data-done] {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    /* On a fine pointer the remove key waits out of focus until the tile is hovered or focused, an upload included; on a touch
+       screen it stays in view, so an upload can be cancelled. */
+    .fui-attachment[data-variant="grid"]:not(:hover, :focus-within) .fui-attachment-remove {
+      filter: blur(4px);
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-attachment-ring {
+      display: none;
+    }
+    .fui-attachment[data-status="error"] {
+      border-style: dashed;
+    }
+    .fui-attachment[data-variant="grid"] .fui-attachment-remove:not(:focus-visible) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+  }
+  .fui-attachments {
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--fui-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fui-attachments[data-variant="list"] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+  .fui-attachments > li {
+    min-width: 0;
+  }
+  .fui-attachments-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--fui-space-4);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-sm);
+  }
+  /* A composer's tiles: 56 px, the ring a little tighter. */
+  .fui-attachments[data-size="sm"] .fui-attachment[data-variant="grid"] {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .fui-attachments[data-size="sm"] .fui-attachment[data-variant="grid"] .fui-attachment-remove {
+    top: var(--fui-space-1);
+    inset-inline-end: var(--fui-space-1);
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .fui-attachments[data-size="sm"] .fui-attachment-percent {
+    inset-block-end: 0.1875rem;
+    inset-inline-end: 0.1875rem;
+    padding-inline: 0.25rem;
+  }
+}

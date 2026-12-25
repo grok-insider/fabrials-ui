@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "../../packages/ui/src/index";
-import { uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 const rule = (selector: string, from = 0) => {
@@ -130,10 +130,12 @@ test("progress styles: tones, sizes, segments and a ring from tokens; the light 
   assert.match(rule(".fui-progress-track {"), /height: var\(--fui-progress-thickness\);[^}]*border-radius: var\(--fui-radius-full\);[^}]*background: var\(--muted\);/);
   assert.match(rule(".fui-progress-indicator {"), /transition: width var\(--fui-duration-slow\) var\(--fui-ease\);/);
   // Held still (the base rule) it is a dashed line in the light; the sweep lives only in a no-preference block.
-  assert.match(rule(".fui-progress-indicator[data-indeterminate] {"), /repeating-linear-gradient\(/);
-  const sweep = styles.indexOf("animation: fui-progress-sweep ");
-  assert.ok(sweep > 0);
-  assert.ok(styles.lastIndexOf("@media (prefers-reduced-motion: no-preference) {", sweep) > styles.lastIndexOf("}\n}", sweep), "the sweep sits in a no-preference block");
+  assert.match(declared(styles, ".fui-progress-indicator[data-indeterminate]").background, /^repeating-linear-gradient\(/);
+  const sweeping = styleRules(styles).filter(({ declarations }) => /fui-progress-sweep/.test(String(declarations)));
+  assert.deepEqual(sweeping.map(({ at, selectors }) => [...at, ...selectors]), [
+    ["@media (prefers-reduced-motion: no-preference)", ".fui-progress-indicator[data-indeterminate]"],
+    ["@media (prefers-reduced-motion: no-preference)", ".fui-progress-indicator[data-indeterminate]:dir(rtl)"],
+  ]);
   assert.match(rule(".fui-progress-segment::before {"), /width: calc\(var\(--fill, 0\) \* 100%\);[^}]*transition: width var\(--fui-duration-slow\) var\(--fui-ease\) calc\(var\(--i, 0\) \* 40ms\);/);
   assert.match(rule(".fui-progress-ring-fill {"), /stroke-dasharray: 100;[^}]*transition: stroke-dashoffset/);
   // An outcome tone paints work of unknown length in its own colour.
@@ -147,8 +149,17 @@ test("in a skeleton the track is one neutral shape and the segments' fills are n
 });
 
 test("forced colors: the light holds still as a dashed line in Highlight, and the ring keeps its two strokes", () => {
-  const after = styles.indexOf("0.11: Progress in motion");
-  const block = styles.slice(styles.indexOf("@media (forced-colors: active) {", after));
-  assert.match(block, /\.fui-progress-indicator\[data-indeterminate\] \{[^}]*forced-color-adjust: none;[^}]*repeating-linear-gradient\(90deg, Highlight[^}]*animation: none;/);
-  assert.match(block, /\.fui-progress-ring-light \{\s*display: none;/);
+  const forced = (selector: string) => declared(styles, selector, "(forced-colors: active)");
+  const line = forced(".fui-progress-indicator[data-indeterminate]");
+  assert.equal(line["forced-color-adjust"], "none");
+  assert.match(line.background, /^repeating-linear-gradient\(90deg, Highlight /);
+  assert.equal(line.animation, "none");
+  assert.equal(forced(".fui-progress-ring-light").display, "none");
+  assert.equal(forced(".fui-progress-ring-track").stroke, "GrayText");
+  assert.equal(forced(".fui-progress-ring-fill").stroke, "Highlight");
+  // Where motion is welcome too, both queries hold: the one for forced colors has the last word.
+  for (const [selector, property] of [[".fui-progress-indicator[data-indeterminate]", "animation"], [".fui-progress-ring-light", "display"]] as const) {
+    const last = styleRules(styles).findLast(({ selectors, declarations }) => selectors.includes(selector) && declarations.some(([name]) => name === property));
+    assert.deepEqual(last?.at, ["@media (forced-colors: active)"], selector);
+  }
 });

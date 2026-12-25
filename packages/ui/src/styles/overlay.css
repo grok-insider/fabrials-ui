@@ -1,0 +1,151 @@
+/* Popover, Tooltip, HoverCard and StatusPopover. */
+@layer components {
+  .fui-positioner {
+    z-index: var(--fui-z-popover);
+    outline: none;
+  }
+  .fui-positioner[hidden],
+  .fui-popover[hidden] {
+    display: none !important;
+  }
+  .fui-positioner:has(> .fui-truncated-text-tooltip) {
+    pointer-events: none;
+  }
+  .fui-popover {
+    display: grid;
+    gap: var(--fui-space-2);
+    width: 18rem;
+    max-width: calc(100vw - 2rem);
+    padding: var(--fui-space-3);
+    border: 1px solid var(--fui-overlay-border);
+    border-radius: var(--fui-radius-lg);
+    background: var(--fui-overlay-surface);
+    color: var(--popover-foreground);
+    box-shadow: var(--fui-overlay-shadow);
+    backdrop-filter: var(--fui-overlay-filter);
+    outline: none;
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--fui-duration) var(--fui-ease),
+      transform var(--fui-duration) var(--fui-ease);
+    /* Never taller than the room its positioner measured (Base UI's --available-height); the rest scrolls inside. With
+       no positioner the variable is missing and there is no limit. */
+    max-block-size: var(--available-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .fui-popover-header {
+    display: grid;
+    gap: var(--fui-space-0-5);
+  }
+  .fui-popover-title {
+    margin: 0;
+    font-size: var(--fui-text-sm);
+    font-weight: var(--fui-weight-semibold);
+  }
+  .fui-popover.fui-nav-switcher-popover {
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--foreground);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    inline-size: max(var(--anchor-width, 0px), 15rem);
+    max-block-size: min(24rem, var(--available-height, 24rem));
+    padding: var(--fui-space-1) 0;
+    overflow: hidden;
+  }
+  .fui-popover.fui-status-popover-content {
+    width: min(20rem, calc(100vw - 2rem));
+  }
+  .fui-popover {
+    transition-duration: var(--fui-duration);
+    transition-timing-function: var(--fui-ease-out);
+    transition-property: opacity, transform, translate;
+  }
+  .fui-popover.fui-date-picker-popover {
+    width: auto;
+    max-width: calc(100vw - 1rem);
+    padding: 0;
+  }
+  /* The popover's close key. The popover becomes a column, where a key can stick: it holds the corner while the content
+     scrolls under it, on the popover's own surface. Its margins take it out of the flow (its height and the gap are given
+     back), so the content starts where it would without it; a header leaves it room. A sticky inset is measured from the
+     scroller's content edge, so the one that holds the key 6 px from the popover's edge is negative, like its margin. */
+  .fui-popover:has(> .fui-popover-close) {
+    --fui-popover-close-size: var(--fui-control-height-sm);
+    display: flex;
+    flex-direction: column;
+    scroll-padding-block-start: calc(var(--fui-popover-close-size) + var(--fui-space-2));
+  }
+  .fui-popover > .fui-popover-close {
+    --fui-button-bg: var(--fui-overlay-surface);
+    position: sticky;
+    inset-block-start: calc(-1 * var(--fui-space-1-5));
+    z-index: 1;
+    order: -1;
+    flex: none;
+    align-self: flex-end;
+    block-size: var(--fui-popover-close-size);
+    margin-block: calc(-1 * var(--fui-space-1-5)) calc(-1 * (var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2)));
+    margin-inline-end: calc(-1 * var(--fui-space-1-5));
+    color: var(--muted-foreground);
+  }
+  .fui-popover:has(> .fui-popover-close) > .fui-popover-header {
+    padding-inline-end: calc(var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2));
+  }
+  /* Flat keys inside a tooltip take the tooltip's own ink. */
+  .fui-tooltip .fui-icon-button-keys {
+    margin-inline-start: var(--fui-space-2);
+    vertical-align: middle;
+  }
+  .fui-tooltip .fui-kbd {
+    border-color: color-mix(in oklab, var(--fui-tooltip-foreground) 35%, transparent);
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+  }
+  .fui-tooltip .fui-kbd-separator {
+    color: inherit;
+  }
+  .fui-tooltip-positioner {
+    z-index: var(--fui-z-tooltip);
+  }
+  .fui-tooltip {
+    max-width: 18rem;
+    padding: var(--fui-space-1-5) var(--fui-space-2);
+    border-radius: var(--fui-radius-sm);
+    background: var(--fui-tooltip);
+    color: var(--fui-tooltip-foreground);
+    box-shadow: var(--fui-shadow-md);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
+    transform-origin: var(--transform-origin);
+    transition-property: opacity, transform, translate;
+    transition-duration: var(--fui-duration-fast);
+    transition-timing-function: var(--fui-ease-out);
+  }
+  .fui-hover-card {
+    width: 16rem;
+  }
+  .fui-status-popover {
+    display: inline-flex;
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .fui-status-popover[data-attention="danger"] {
+    color: var(--fui-danger-ink);
+  }
+  .fui-status-popover[data-attention="warning"] {
+    color: var(--fui-warning-ink);
+  }
+  .fui-status-popover-trigger {
+    color: inherit;
+  }
+  .fui-status-popover-trigger[data-size="lg"] {
+    padding-inline: var(--fui-space-3);
+  }
+  .fui-status-popover[data-compact] .fui-status-popover-trigger[data-size="lg"] {
+    min-inline-size: var(--fui-control-height-lg);
+    padding-inline: 0;
+  }
+}

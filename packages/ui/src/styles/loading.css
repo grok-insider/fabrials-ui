@@ -1,0 +1,255 @@
+/* Loading and Skeleton. */
+@layer components {
+  /* Loading paints what it wraps as a skeleton. Only paint changes here —
+     nothing may alter a box — so the view does not move when loading ends.
+     !important beats host utilities and inline colours; it never touches layout.
+     Text: a bar per line, as long as the text (a thick underline raised onto it).
+     Media: blocks. Colour: none (luminosity blend), so no tone leaks through.
+     Coloured controls: neutral solid shapes. Borders and surfaces: structure.
+     A part marked data-skeleton="keep" is left out of every rule below, and
+     so are the boxes that contain it: their colour is what the kept part
+     inherits, and their bars would reach into it (decorations propagate). */
+  .fui-loading,
+  .fui-loading-content {
+    display: contents;
+  }
+  [data-fui-loading]
+    > .fui-loading-content
+    :not(:where([data-skeleton="keep"], [data-skeleton="keep"] *, :has([data-skeleton="keep"]))) {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    caret-color: transparent !important;
+    text-shadow: none !important;
+    /* An underline raised 0.74em, from just above cap height to the baseline:
+       a line-through inside an anonymous box (text directly in a flex or grid
+       container or a button) is drawn 1px thin by WebKit, which honours the
+       underline's thickness everywhere, and all engines place it alike. */
+    text-decoration-line: underline !important;
+    text-decoration-style: solid !important;
+    text-decoration-color: var(--fui-skeleton) !important;
+    text-decoration-thickness: 0.8em !important;
+    text-decoration-skip-ink: none !important;
+    text-underline-position: auto !important;
+    text-underline-offset: -0.74em !important;
+    background-image: none !important;
+    scrollbar-color: transparent transparent !important;
+    cursor: progress;
+  }
+  [data-fui-loading] > .fui-loading-content :not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))::placeholder {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+  }
+  /* The skeleton comes and goes at once. Hosts that transition every property
+     (a reduced-motion rule setting transition-duration on *) would otherwise
+     start a transition for each changed property of each element, hundreds
+     of milliseconds of work on a large view. Loading keeps
+     data-fui-loading-settle for a frame after it ends, so turning off is
+     instant too. */
+  :is([data-fui-loading], [data-fui-loading-settle]) > .fui-loading-content :is(*, *::before, *::after) {
+    transition-property: none !important;
+  }
+  /* A skeleton holds still: a live dot's ripple is not drawn. */
+  [data-fui-loading] > .fui-loading-content :is(.fui-badge-dot, .fui-status-dot)::after {
+    content: none !important;
+  }
+  /* A skeleton draws every line whole: a scroll area's fade would thin the bars at its edges. */
+  [data-fui-loading] > .fui-loading-content .fui-scroll-area[data-fade] > .fui-scroll-area-viewport {
+    mask-image: none !important;
+  }
+  /* A progress track is one neutral shape (listed below); its segments' fills are pseudo-elements, out of reach of the list. */
+  [data-fui-loading] > .fui-loading-content .fui-progress-segment::before {
+    background: transparent !important;
+  }
+  /* Colour goes by blending each top-level part's luminosity onto the neutral
+     surface behind it. Not a filter: filter makes an element the containing
+     block of its fixed and absolute descendants, and they would move. */
+  [data-fui-loading] > .fui-loading-content > * {
+    mix-blend-mode: luminosity;
+  }
+  [data-fui-loading]
+    > .fui-loading-content
+    :is(svg, img, video, picture, [role="img"]):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    background-color: var(--fui-skeleton) !important;
+    border-radius: var(--fui-radius-xs);
+    box-shadow: none !important;
+  }
+  [data-fui-loading] > .fui-loading-content svg:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) * {
+    visibility: hidden !important;
+  }
+  [data-fui-loading] > .fui-loading-content :is(img, video):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    object-position: -300vw 0 !important;
+  }
+  [data-fui-loading] > .fui-loading-content canvas:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    visibility: hidden !important;
+  }
+  /* Controls that carry their own fill become one solid, neutral shape, and
+     nothing inside them paints: no bars, dots, thumbs, icons or inner fills. */
+  [data-fui-loading]
+    > .fui-loading-content
+    :is(
+      .fui-button,
+      .fui-badge,
+      .fui-filter-chip,
+      .fui-combobox-chip,
+      .fui-toggle,
+      .fui-avatar,
+      .fui-kbd,
+      .fui-status-dot,
+      .fui-switch,
+      .fui-checkbox,
+      .fui-radio,
+      .fui-nav-tab-count,
+      .fui-sidebar-menu-badge,
+      .fui-progress-track,
+      [data-skeleton="fill"]
+    ):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    background-color: var(--fui-skeleton-surface) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    outline-color: transparent !important;
+    /* A shape laid out as a block (a flex item) still receives the bars of
+       the boxes around it: decorations propagate and cannot be removed. Its
+       own band, wider and in its own colour, is painted over them. */
+    text-decoration-color: var(--fui-skeleton-surface) !important;
+    text-decoration-thickness: 1.15em !important;
+    text-underline-offset: -0.95em !important;
+  }
+  [data-fui-loading]
+    > .fui-loading-content
+    :is(
+      .fui-button,
+      .fui-badge,
+      .fui-filter-chip,
+      .fui-combobox-chip,
+      .fui-toggle,
+      .fui-avatar,
+      .fui-kbd,
+      .fui-status-dot,
+      .fui-switch,
+      .fui-checkbox,
+      .fui-radio,
+      .fui-nav-tab-count,
+      .fui-sidebar-menu-badge,
+      .fui-progress-track,
+      [data-skeleton="fill"]
+    ):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))
+    * {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    text-decoration-color: transparent !important;
+  }
+  /* A native checkbox or radio has no CSS box to paint until it stops using the platform's control: it
+     becomes the same neutral shape as the Base UI one, with no tick, dash or dot. */
+  [data-fui-loading]
+    > .fui-loading-content
+    :is(.fui-native-checkbox, .fui-native-radio):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background-color: var(--fui-skeleton-surface) !important;
+    border: 0 !important;
+    border-radius: var(--fui-radius-xs);
+    box-shadow: none !important;
+    accent-color: var(--fui-skeleton-surface);
+  }
+  [data-fui-loading] > .fui-loading-content .fui-native-radio:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    border-radius: var(--fui-radius-full);
+  }
+  @supports (-moz-appearance: none) {
+    /* Firefox puts the baseline of a platform checkbox or radio 1 px above its lower edge, and at the edge once it is a plain
+       box, so one set inline in a line of words made that line 1 px taller while loading. The shape keeps the platform's
+       baseline; the rule has no specificity, so an alignment anyone else gives the box stands. */
+    :where([data-fui-loading] > .fui-loading-content :is(.fui-native-checkbox, .fui-native-radio):not([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+      vertical-align: -1px;
+    }
+  }
+  /* Fields keep their frame and show a short bar where the value would be. */
+  [data-fui-loading]
+    > .fui-loading-content
+    :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), textarea, select):not(
+      :where([data-skeleton="keep"], [data-skeleton="keep"] *)
+    ) {
+    background-image: linear-gradient(var(--fui-skeleton), var(--fui-skeleton)) !important;
+    background-repeat: no-repeat !important;
+    background-size: min(9rem, 45%) 0.8em !important;
+    background-position: 0.75rem center !important;
+    text-decoration-color: transparent !important;
+  }
+  [data-fui-loading] > .fui-loading-content textarea:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    background-position: 0.75rem 0.7rem !important;
+  }
+  /* Hosts tune a part: keep = paint as usual (left out above), hide = leave the space empty, block = one bone. */
+  [data-fui-loading] > .fui-loading-content [data-skeleton="hide"] {
+    visibility: hidden !important;
+  }
+  [data-fui-loading] > .fui-loading-content [data-skeleton="block"] {
+    background-color: var(--fui-skeleton-surface) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    text-decoration-color: var(--fui-skeleton-surface) !important;
+    text-decoration-thickness: 1.15em !important;
+    text-underline-offset: -0.95em !important;
+  }
+  [data-fui-loading] > .fui-loading-content [data-skeleton="block"] * {
+    visibility: hidden !important;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-fui-loading] > .fui-loading-content > * {
+      animation: fui-loading-pulse 1.8s ease-in-out infinite;
+    }
+  }
+  /* A view that is loading is a skeleton: there is no work in it to light. */
+  [data-fui-loading] > .fui-loading-content .fui-working-light {
+    visibility: hidden !important;
+  }
+  /* The bar a loading field shows where its value would be starts at the inline start (background-position has no logical keyword). */
+  [data-fui-loading]
+    > .fui-loading-content
+    :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), textarea, select):not(
+      :where([data-skeleton="keep"], [data-skeleton="keep"] *)
+    ):dir(rtl) {
+    background-position: right 0.75rem center !important;
+  }
+  [data-fui-loading] > .fui-loading-content textarea:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)):dir(rtl) {
+    background-position: right 0.75rem top 0.7rem !important;
+  }
+  .fui-skeleton {
+    display: block;
+    min-height: 1rem;
+    border-radius: var(--fui-radius-sm);
+    background: var(--fui-skeleton-surface);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-skeleton {
+      background: linear-gradient(
+          90deg,
+          var(--fui-skeleton-surface) 0%,
+          color-mix(in oklab, var(--fui-skeleton-surface) 45%, var(--card)) 50%,
+          var(--fui-skeleton-surface) 100%
+        )
+        0 0 / 200% 100%;
+      animation: fui-shimmer 1.6s linear infinite;
+    }
+  }
+  @keyframes fui-shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes fui-pulse {
+    0% {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    80%,
+    100% {
+      opacity: 0;
+      transform: scale(2.6);
+    }
+  }
+  @keyframes fui-loading-pulse {
+    50% {
+      opacity: 0.6;
+    }
+  }
+}

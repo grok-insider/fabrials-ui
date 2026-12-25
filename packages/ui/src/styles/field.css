@@ -1,0 +1,741 @@
+/* Input, Textarea, InputGroup, InputOTP, Field and its parts, FieldSet, Label, NativeSelect, NumberField, PasswordInput,
+   SearchInput, FileInput, EditableText and FieldCount. */
+@layer components {
+  .fui-label {
+    color: var(--foreground);
+    font-size: var(--fui-text-sm);
+    font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
+  }
+  .fui-input {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--fui-control-height);
+    padding: 0 var(--fui-space-3);
+    border: 1px solid var(--fui-control-border);
+    border-radius: var(--fui-radius-md);
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--fui-shadow-xs);
+    font: inherit;
+    font-size: var(--fui-text-sm);
+    line-height: 1.25;
+    transition:
+      border-color var(--fui-duration) var(--fui-ease),
+      box-shadow var(--fui-duration) var(--fui-ease);
+  }
+  .fui-input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  .fui-input:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: var(--fui-focus);
+    box-shadow:
+      0 0 0 1px var(--fui-focus),
+      0 0 0 4px color-mix(in oklab, var(--fui-focus) 18%, transparent);
+  }
+  .fui-input[aria-invalid="true"] {
+    border-color: var(--fui-danger-ink);
+  }
+  .fui-input[aria-invalid="true"]:focus-visible {
+    box-shadow:
+      0 0 0 1px var(--fui-danger-ink),
+      0 0 0 4px color-mix(in oklab, var(--fui-danger-ink) 18%, transparent);
+  }
+  .fui-input:disabled,
+  .fui-input[data-disabled] {
+    background: var(--muted);
+    box-shadow: none;
+  }
+  .fui-input[readonly] {
+    background: var(--muted);
+  }
+  /* The chevron is two 1.4 px diagonal strokes drawn with linear-gradient in --muted-foreground, not an svg url(): a data URI
+     cannot read a custom property, so the old one was a fixed warm grey that ignored the theme and the host's retint. Each stroke
+     is a 0.25 rem square whose 50 % line runs corner to corner ("to top right" is the line from top-left to bottom-right); the
+     two meet at the bottom centre. The control's end is physical here (background-position has no logical keyword), so the
+     chevron is placed again for rtl, where it sits at the inline end, the left. The selector carries .fui-input so it outranks
+     the input's disabled and read-only fills (`background: var(--muted)` resets every background longhand, the chevron's
+     included, and they have two classes' worth of specificity). */
+  .fui-input.fui-native-select {
+    appearance: none;
+    padding-inline-end: 2.25rem;
+    background-image:
+      linear-gradient(
+        to top right,
+        transparent calc(50% - 0.9px),
+        var(--muted-foreground) calc(50% - 0.45px),
+        var(--muted-foreground) calc(50% + 0.45px),
+        transparent calc(50% + 0.9px)
+      ),
+      linear-gradient(
+        to bottom right,
+        transparent calc(50% - 0.9px),
+        var(--muted-foreground) calc(50% - 0.45px),
+        var(--muted-foreground) calc(50% + 0.45px),
+        transparent calc(50% + 0.9px)
+      );
+    background-repeat: no-repeat;
+    background-position:
+      right 1.25rem center,
+      right 1rem center;
+    background-size: 0.25rem 0.25rem;
+    cursor: pointer;
+  }
+  .fui-input.fui-native-select:dir(rtl) {
+    background-position:
+      left 1rem center,
+      left 1.25rem center;
+  }
+  @media (forced-colors: active) {
+    /* Forced colors repaint backgrounds in system colors but leave a gradient's own colors alone, so the chevron would keep the
+       theme's grey on Canvas: the browser draws its native arrow instead. */
+    .fui-input.fui-native-select {
+      appearance: auto;
+      background-image: none;
+    }
+  }
+  .fui-input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--fui-control-height);
+    border: 1px solid var(--fui-control-border);
+    border-radius: var(--fui-radius-md);
+    background: var(--card);
+    box-shadow: var(--fui-shadow-xs);
+    transition:
+      border-color var(--fui-duration) var(--fui-ease),
+      box-shadow var(--fui-duration) var(--fui-ease);
+  }
+  .fui-input-group:has(> textarea),
+  .fui-input-group:has(> [data-align="block-start"]),
+  .fui-input-group:has(> [data-align="block-end"]) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fui-input-group:has(.fui-input-group-control:focus-visible) {
+    border-color: var(--fui-focus);
+    box-shadow:
+      0 0 0 1px var(--fui-focus),
+      0 0 0 4px color-mix(in oklab, var(--fui-focus) 18%, transparent);
+  }
+  .fui-input-group:has([aria-invalid="true"]) {
+    border-color: var(--fui-danger-ink);
+  }
+  .fui-input-group:has(.fui-input-group-control:disabled) {
+    background: var(--muted);
+    opacity: 0.6;
+  }
+  .fui-input.fui-input-group-control {
+    flex: 1;
+    min-height: calc(var(--fui-control-height) - 2px);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .fui-input.fui-input-group-control:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .fui-input-group-addon {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-1-5);
+    padding: 0 var(--fui-space-3);
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: 0.8125rem;
+    cursor: text;
+    user-select: none;
+  }
+  .fui-input-group-addon[data-align="inline-start"] {
+    order: -1;
+    padding-inline-end: 0;
+  }
+  .fui-input-group-addon[data-align="inline-end"] {
+    order: 1;
+    padding-inline-start: 0;
+  }
+  .fui-input-group-addon[data-align="block-start"] {
+    order: -1;
+    padding-block: var(--fui-space-2) 0;
+  }
+  .fui-input-group-addon[data-align="block-end"] {
+    order: 1;
+    padding-block: 0 var(--fui-space-2);
+  }
+  .fui-input-group-addon:has(> .fui-button) {
+    padding-inline: var(--fui-space-1);
+  }
+  .fui-input-group-addon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .fui-input-group-text {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-sm);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fui-input:not(:disabled):not(:focus-visible):not([aria-invalid="true"]):hover,
+    .fui-input-group:not(:has(:focus-visible)):hover {
+      border-color: color-mix(in oklab, var(--fui-control-border) 70%, var(--foreground));
+    }
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-input {
+      font-size: 1rem;
+    }
+  }
+  @media (forced-colors: active) {
+    /* 4. Focus that was only a box-shadow (the control inside draws no ring of its own): the ring every other control gets in
+       forced colors, Highlight. */
+    .fui-input-group:has(.fui-input-group-control:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+  /* Fields are wells: a hairline edge and a soft inner shadow from the top. */
+  .fui-input,
+  .fui-input-group {
+    box-shadow: var(--fui-shadow-well);
+  }
+  .fui-input:focus-visible {
+    box-shadow: var(--fui-shadow-well), var(--fui-focus-halo);
+  }
+  .fui-input:hover:not(:focus-visible, :disabled, [data-disabled]) {
+    border-color: color-mix(in oklab, var(--fui-control-border) 70%, var(--foreground));
+  }
+  /* One-time code: slots are small wells; grouped slots share their hairlines. */
+  .fui-input-otp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-2);
+  }
+  .fui-input-otp-group {
+    display: flex;
+  }
+  .fui-input-otp-slot {
+    width: 2.5rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--fui-control-border);
+    border-radius: var(--fui-radius-md);
+    background: var(--card);
+    box-shadow: var(--fui-shadow-well);
+    color: var(--foreground);
+    caret-color: var(--brand);
+    font-family: var(--fui-font-mono);
+    font-size: var(--fui-text-lg);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    transition:
+      border-color var(--fui-duration) var(--fui-ease),
+      box-shadow var(--fui-duration) var(--fui-ease);
+  }
+  .fui-input-otp-group > .fui-input-otp-slot {
+    border-radius: 0;
+  }
+  .fui-input-otp-group > .fui-input-otp-slot + .fui-input-otp-slot {
+    margin-inline-start: -1px;
+  }
+  .fui-input-otp-group > .fui-input-otp-slot:first-child {
+    border-start-start-radius: var(--fui-radius-md);
+    border-end-start-radius: var(--fui-radius-md);
+  }
+  .fui-input-otp-group > .fui-input-otp-slot:last-child {
+    border-start-end-radius: var(--fui-radius-md);
+    border-end-end-radius: var(--fui-radius-md);
+  }
+  .fui-input-otp-slot:focus-visible {
+    position: relative;
+    z-index: 1;
+    border-color: var(--fui-focus);
+    outline: 2px solid transparent;
+    box-shadow: var(--fui-shadow-well), var(--fui-focus-halo);
+  }
+  .fui-input-otp[data-invalid] .fui-input-otp-slot,
+  .fui-input-otp-slot[aria-invalid="true"] {
+    border-color: var(--fui-danger-ink);
+  }
+  .fui-input-otp[data-disabled] .fui-input-otp-slot {
+    background: var(--muted);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .fui-input-otp-separator {
+    flex: none;
+    width: 0.625rem;
+    height: 1px;
+    background: var(--muted-foreground);
+  }
+  @media (forced-colors: active) {
+    .fui-input-otp-separator {
+      background: CanvasText;
+    }
+  }
+  .fui-input.fui-combobox-chips-input {
+    flex: 1 1 4rem;
+    inline-size: auto;
+    min-inline-size: 4rem;
+    min-block-size: 1.75rem;
+    padding-block: 0;
+    padding-inline: var(--fui-space-1-5);
+  }
+  .fui-textarea {
+    min-height: 6rem;
+    padding-block: var(--fui-space-2);
+    line-height: 1.5;
+    resize: vertical;
+  }
+  /* A textarea that grows with its text, then scrolls. */
+  .fui-textarea[data-autoresize] {
+    field-sizing: content;
+    resize: none;
+    min-height: calc(var(--fui-textarea-min-rows, 2) * 1lh + 2 * var(--fui-space-2) + 2px);
+    max-height: calc(var(--fui-textarea-max-rows, 12) * 1lh + 2 * var(--fui-space-2) + 2px);
+    overflow-y: auto;
+  }
+  .fui-field {
+    display: grid;
+    gap: var(--fui-space-1-5);
+    min-width: 0;
+  }
+  .fui-field > .fui-description {
+    font-size: 0.8125rem;
+  }
+  .fui-field-error {
+    margin: 0;
+    color: var(--fui-danger-ink);
+    font-size: 0.8125rem;
+    line-height: var(--fui-leading-sm);
+  }
+  .fui-field-legend {
+    padding: 0;
+    margin-block-end: var(--fui-space-2);
+    color: var(--foreground);
+    font-size: var(--fui-text-sm);
+    font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
+  }
+  .fui-field-legend[data-variant="title"] {
+    font-size: var(--fui-text-md);
+    font-weight: var(--fui-weight-semibold);
+    line-height: var(--fui-leading-md);
+  }
+  /* The hairline is the legend's own border: a fieldset's border would run through the legend's text. */
+  .fui-field-legend[data-divider] {
+    inline-size: 100%;
+    padding-block-start: var(--fui-space-5);
+    border-block-start: 1px solid var(--border);
+  }
+  .fui-field-legend[data-variant="label"][data-divider] {
+    padding-block-start: var(--fui-space-4);
+  }
+  .fui-field-group {
+    display: grid;
+    gap: var(--fui-space-3);
+    min-inline-size: 0;
+  }
+  /* As many 15rem columns as fit (0.11: auto-fill, was auto-fit): in a wide form two fields keep a field's width and the free
+     room stays at the end, instead of each stretching to half the row. */
+  .fui-field-group[data-layout="columns"] {
+    gap: var(--fui-space-3) var(--fui-space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  }
+  .fui-field-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fui-space-1-5);
+    min-inline-size: 0;
+  }
+  .fui-field-title {
+    font-weight: var(--fui-weight-semibold);
+  }
+  /* The mark of a required field, and the word after an optional one: neither is colour alone (the asterisk has the word for
+     a screen reader, and "optional" is a word). */
+  .fui-field-required {
+    margin-inline-start: 0.125rem;
+    color: var(--fui-danger-ink);
+  }
+  .fui-field-optional {
+    margin-inline-start: var(--fui-space-1-5);
+    color: var(--muted-foreground);
+    font-weight: var(--fui-weight-regular);
+  }
+  .fui-field-separator {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-3);
+    min-inline-size: 0;
+  }
+  .fui-field-separator:not(:has(.fui-field-separator-word)) {
+    gap: 0;
+  }
+  .fui-field-separator::before,
+  .fui-field-separator::after {
+    content: "";
+    flex: 1 1 0;
+    block-size: 1px;
+    background: var(--border);
+  }
+  .fui-field-separator-word {
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    letter-spacing: var(--fui-tracking-label);
+    white-space: nowrap;
+  }
+  @media (forced-colors: active) {
+    .fui-field-separator::before,
+    .fui-field-separator::after {
+      background: CanvasText;
+    }
+  }
+  .fui-fieldset {
+    display: grid;
+    gap: var(--fui-space-3);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .fui-fieldset:is(:first-child, legend + .fui-fieldset) > .fui-field-legend[data-divider] {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+  .fui-native-select option {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+  /* NumberField: the group is the well; the steppers are keys set into its end, split by a hairline. */
+  .fui-number-field {
+    min-width: 0;
+  }
+  .fui-number-field-group {
+    display: flex;
+    align-items: stretch;
+    min-height: var(--fui-control-height);
+    border: 1px solid var(--fui-control-border);
+    border-radius: var(--fui-radius-md);
+    background: var(--card);
+    box-shadow: var(--fui-shadow-well);
+    overflow: hidden;
+    transition:
+      border-color var(--fui-duration) var(--fui-ease),
+      box-shadow var(--fui-duration) var(--fui-ease);
+  }
+  .fui-number-field-group:hover:not(:focus-within) {
+    border-color: color-mix(in oklab, var(--fui-control-border) 70%, var(--foreground));
+  }
+  .fui-number-field-group:focus-within {
+    border-color: var(--fui-focus);
+    box-shadow: var(--fui-shadow-well), var(--fui-focus-halo);
+  }
+  .fui-number-field-group[data-invalid] {
+    border-color: var(--fui-danger-ink);
+  }
+  .fui-number-field-input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 3ch;
+    padding: 0 var(--fui-space-3);
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--fui-font-mono);
+    font-size: var(--fui-text-sm);
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .fui-number-field-input::placeholder {
+    color: var(--muted-foreground);
+  }
+  .fui-number-field-unit {
+    display: flex;
+    align-items: center;
+    padding-inline-end: var(--fui-space-2-5);
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    letter-spacing: var(--fui-tracking-label);
+    white-space: nowrap;
+  }
+  .fui-number-field-step {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: background-color var(--fui-duration-fast) var(--fui-ease), color var(--fui-duration-fast) var(--fui-ease);
+  }
+  .fui-number-field-step svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .fui-number-field-step:hover:not([data-disabled]) {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+  .fui-number-field-step:active:not([data-disabled]) {
+    box-shadow: var(--fui-pressed);
+  }
+  .fui-number-field-step[data-disabled] {
+    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+    cursor: not-allowed;
+  }
+  .fui-number-field:is([data-disabled], [data-readonly]) .fui-number-field-group {
+    background: var(--muted);
+    box-shadow: none;
+  }
+  .fui-number-field[data-size="sm"] .fui-number-field-group {
+    min-height: var(--fui-control-height-sm);
+  }
+  @media (pointer: coarse) {
+    .fui-number-field-step {
+      width: 2.75rem;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-number-field-group {
+      border-color: ButtonText;
+    }
+    .fui-number-field-step {
+      color: ButtonText;
+      border-color: ButtonText;
+    }
+  }
+  .fui-search-input,
+  .fui-password-input-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+  }
+  .fui-password-input {
+    width: 100%;
+    min-width: 0;
+  }
+  .fui-search-input-clear,
+  .fui-password-input-toggle {
+    position: absolute;
+    inset-inline-end: var(--fui-space-1);
+    color: var(--muted-foreground);
+  }
+  .fui-search-input-clear:hover,
+  .fui-password-input-toggle:hover {
+    color: var(--foreground);
+  }
+  .fui-password-input .fui-password-input-control {
+    padding-inline-end: 2.75rem;
+  }
+  .fui-password-input-control::-ms-reveal {
+    display: none;
+  }
+  .fui-password-input-caps {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-1-5);
+    margin: var(--fui-space-1-5) 0 0;
+    color: var(--fui-warning-ink);
+    font-size: var(--fui-text-xs);
+  }
+  .fui-password-input-caps svg {
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .fui-search {
+    flex: 1 1 16rem;
+    min-width: 0;
+    max-width: 32rem;
+  }
+  .fui-search-input-icon {
+    position: absolute;
+    inset-inline-start: var(--fui-space-3);
+    display: inline-flex;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .fui-search-input-icon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .fui-search-input .fui-search-input-control {
+    padding-inline: 2.25rem 2.5rem;
+  }
+  .fui-search-input-control::-webkit-search-cancel-button,
+  .fui-search-input-control::-webkit-search-decoration {
+    appearance: none;
+    display: none;
+  }
+  .fui-search-input-shortcut {
+    position: absolute;
+    inset-inline-end: var(--fui-space-2-5);
+    display: inline-flex;
+    pointer-events: none;
+  }
+  :is(.fui-search-input, .fui-password-input)[data-size="sm"] .fui-input {
+    min-height: var(--fui-control-height-sm);
+  }
+  :is(.fui-search-input, .fui-password-input)[data-size="sm"] :is(.fui-search-input-clear, .fui-password-input-toggle) {
+    min-height: calc(var(--fui-control-height-sm) - 0.5rem);
+  }
+  /* A file picker is a label styled as a button over a hidden input: the label draws the input's focus. */
+  .fui-file-input {
+    display: grid;
+    gap: var(--fui-space-1-5);
+    min-inline-size: 0;
+  }
+  .fui-file-input-row {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+    min-inline-size: 0;
+  }
+  .fui-file-input-button {
+    flex: none;
+    cursor: pointer;
+  }
+  .fui-file-input-button:has(input:focus-visible) {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+  .fui-file-input-button:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .fui-file-input[data-invalid] .fui-file-input-button {
+    border-color: var(--fui-danger-ink);
+  }
+  .fui-file-input-name {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-file-input-name .fui-truncated-text {
+    display: block;
+  }
+  /* ---- a title renamed where it is read ---- */
+  .fui-editable-text {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fui-space-1);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .fui-editable-text-value {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    border-radius: var(--fui-radius-xs);
+  }
+  .fui-editable-text-value:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+  .fui-editable-text-field {
+    flex: 1 1 auto;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--fui-control-height-sm);
+    padding-inline: var(--fui-space-2);
+    border: 1px solid var(--input-border, var(--border));
+    border-radius: var(--fui-radius-md);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    font-size: var(--fui-text-sm);
+  }
+  .fui-editable-text-field:focus-visible {
+    border-color: var(--fui-focus);
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 0;
+  }
+  .fui-editable-text[data-pending] .fui-editable-text-value {
+    color: var(--muted-foreground);
+  }
+  .fui-editable-text-trigger.fui-button {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .fui-editable-text-spinner.fui-pixel-spinner {
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+  @media (forced-colors: active) {
+    .fui-editable-text-field:focus-visible,
+    .fui-editable-text-value:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    /* iOS zooms the page into a field set under 16 px and does not zoom back. `.fui-input` is 1rem on a phone since 0.7;
+       these two came later and were not. */
+    .fui-number-field-input,
+    .fui-editable-text-field {
+      font-size: 1rem;
+    }
+  }
+  .fui-count-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fui-space-1-5);
+    min-inline-size: 0;
+  }
+  .fui-count {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--fui-space-2);
+    min-inline-size: 0;
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--fui-tracking-label);
+    line-height: var(--fui-leading-sm);
+  }
+  .fui-count-value {
+    white-space: nowrap;
+  }
+  .fui-count-over {
+    color: var(--fui-danger-ink);
+    font-weight: var(--fui-weight-medium);
+    white-space: nowrap;
+  }
+  .fui-count[data-level="over"] .fui-count-value {
+    color: var(--fui-danger-ink);
+  }
+  .fui-count-field:has(.fui-count[data-level="over"]) .fui-input {
+    border-color: color-mix(in oklab, var(--destructive) 55%, var(--fui-control-border));
+  }
+  @media (forced-colors: active) {
+    .fui-count-over,
+    .fui-count[data-level="over"] .fui-count-value,
+    .fui-field-required {
+      color: CanvasText;
+      font-weight: var(--fui-weight-semibold);
+    }
+  }
+}

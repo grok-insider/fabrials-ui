@@ -30,36 +30,12 @@ import {
   type ThemeWindow,
   type UseCountdownOptions,
 } from "../../packages/ui/src/index";
-import { uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
-const marker = styles.indexOf("0.12: states and time");
-assert.ok(marker > 0, "the block carries its marker comment");
-// The block's own text: from its marker to the brace that closes its layer.
-const block = (() => {
-  const open = styles.lastIndexOf("@layer components {", marker);
-  let depth = 0;
-  for (let at = styles.indexOf("{", open); at < styles.length; at += 1) {
-    if (styles[at] === "{") depth += 1;
-    if (styles[at] === "}" && --depth === 0) return styles.slice(open, at + 1);
-  }
-  throw new Error("unbalanced block");
-})();
-const rule = (selector: string, within = block) => {
-  const at = within.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return within.slice(at, within.indexOf("}", at) + 1);
-};
-const mediaBlock = (query: string) => {
-  const open = block.indexOf(query);
-  assert.ok(open >= 0, `missing ${query}`);
-  let depth = 0;
-  for (let at = block.indexOf("{", open); at < block.length; at += 1) {
-    if (block[at] === "{") depth += 1;
-    if (block[at] === "}" && --depth === 0) return block.slice(open, at + 1);
-  }
-  throw new Error("unbalanced media block");
-};
+// The rules of these pieces (InlineConfirm, Countdown, StatePage, ErrorState, BackButton, ActionBar): they stand in the families of
+// the notices, the lessons and the buttons, beside rules that are not theirs.
+const own = styleRules(styles).filter(({ selectors }) => /\.fui-(?:inline-confirm|countdown|state-page|error-state|back-button|action-bar)/.test(String(selectors)));
 
 const T0 = Date.UTC(2026, 10, 10, 9, 0, 0);
 
@@ -619,8 +595,8 @@ test("the keyboard's inset is what the visual viewport lost at the bottom, and a
 
 // ------------------------------------------------------------------ styles
 
-test("the block is logical: no physical side, no fixed width or height property", () => {
-  const declarations = block.replace(/\/\*[\s\S]*?\*\//g, "");
+test("the pieces are logical: no physical side, no fixed width or height property", () => {
+  const declarations = own.flatMap((rule) => rule.declarations.map((line) => `${line.join(": ")};`)).join("\n");
   assert.doesNotMatch(declarations, /(?<!-)(?:margin|padding|border|inset)-(?:left|right|top|bottom)\b/);
   assert.doesNotMatch(declarations, /^\s*(?:left|right|top|bottom|width|height|min-width|max-width|min-height|max-height)\s*:/m);
   assert.doesNotMatch(declarations, /text-align:\s*(?:left|right)/);
@@ -628,86 +604,92 @@ test("the block is logical: no physical side, no fixed width or height property"
 });
 
 test("the action bar sticks to the block end, above the keyboard and the safe area, over a hairline", () => {
-  const bar = rule(".fui-action-bar {");
-  assert.match(bar, /position: sticky;/);
-  assert.match(bar, /inset-block-end: var\(--fui-keyboard-inset, 0px\);/);
-  assert.match(bar, /z-index: var\(--fui-z-sticky\);/);
-  assert.match(bar, /border-block-start: 1px solid var\(--border\);/);
-  assert.match(bar, /background: var\(--card\);/);
-  assert.match(bar, /padding-block: var\(--fui-space-3\) max\(var\(--fui-space-3\), env\(safe-area-inset-bottom, 0px\)\);/);
-  assert.match(bar, /container: fui-action-bar \/ inline-size;/);
-  assert.match(rule("  .fui-action-bar-end {\n    margin"), /margin-inline-start: auto;/);
+  const bar = declared(styles, ".fui-action-bar");
+  assert.equal(bar.position, "sticky");
+  assert.equal(bar["inset-block-end"], "var(--fui-keyboard-inset, 0px)");
+  assert.equal(bar["z-index"], "var(--fui-z-sticky)");
+  assert.equal(bar["border-block-start"], "1px solid var(--border)");
+  assert.equal(bar.background, "var(--card)");
+  assert.equal(bar["padding-block"], "var(--fui-space-3) max(var(--fui-space-3), env(safe-area-inset-bottom, 0px))");
+  assert.equal(bar.container, "fui-action-bar / inline-size");
+  assert.equal(declared(styles, ".fui-action-bar-end")["margin-inline-start"], "auto");
   // On a narrow bar the actions that move on take a full row and share it.
-  const narrow = mediaBlock("@container fui-action-bar (max-width: 26rem)");
-  assert.match(rule(".fui-action-bar-end {", narrow), /flex: 1 1 100%;/);
-  assert.match(rule(".fui-action-bar-end > .fui-button {", narrow), /flex: 1 1 0;/);
+  const narrow = "@container fui-action-bar (max-width: 26rem)";
+  assert.equal(declared(styles, ".fui-action-bar-end", narrow).flex, "1 1 100%");
+  assert.equal(declared(styles, ".fui-action-bar-end > .fui-button", narrow).flex, "1 1 0");
 });
 
 test("an inline confirm is a tint, not a plate, and scrolls clear of the bar and the keyboard", () => {
-  const confirm = rule(".fui-inline-confirm {");
-  assert.match(confirm, /scroll-margin-block-end: calc\(var\(--fui-action-bar-size, 0px\) \+ var\(--fui-keyboard-inset, 0px\) \+ var\(--fui-space-2\)\);/);
-  assert.match(confirm, /background: var\(--fui-surface-inset\);/);
-  assert.match(confirm, /border-radius: var\(--fui-radius-plate\);/);
-  assert.doesNotMatch(confirm, /box-shadow/);
-  const destructive = rule(".fui-inline-confirm[data-destructive] {");
-  assert.match(destructive, /background: color-mix\(in oklab, var\(--destructive\) var\(--fui-tint-strength\), var\(--card\)\);/);
-  assert.match(destructive, /border-color: color-mix\(in oklab, var\(--destructive\) var\(--fui-tint-edge\), var\(--card\)\);/);
-  assert.match(rule(".fui-inline-confirm-error {"), /color: var\(--fui-danger-ink\);/);
+  const confirm = declared(styles, ".fui-inline-confirm");
+  assert.equal(confirm["scroll-margin-block-end"], "calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-2))");
+  assert.equal(confirm.background, "var(--fui-surface-inset)");
+  assert.equal(confirm["border-radius"], "var(--fui-radius-plate)");
+  assert.equal(confirm["box-shadow"], undefined);
+  const destructive = declared(styles, ".fui-inline-confirm[data-destructive]");
+  assert.equal(destructive.background, "color-mix(in oklab, var(--destructive) var(--fui-tint-strength), var(--card))");
+  assert.equal(destructive["border-color"], "color-mix(in oklab, var(--destructive) var(--fui-tint-edge), var(--card))");
+  assert.equal(declared(styles, ".fui-inline-confirm-error").color, "var(--fui-danger-ink)");
 });
 
 test("the countdown reads in the label voice with tabular figures, and each tone is a tint with an edge", () => {
-  const countdown = rule(".fui-countdown {");
-  assert.match(countdown, /font-family: var\(--fui-font-label\);/);
-  assert.match(countdown, /font-size: var\(--fui-text-label\);/);
-  assert.match(countdown, /font-variant-numeric: tabular-nums;/);
-  assert.match(countdown, /border-radius: var\(--fui-radius-sm\);/);
-  assert.match(rule('.fui-countdown[data-tone="low"] {'), /--fui-countdown-tone: var\(--warning\);\s*--fui-countdown-ink: var\(--fui-warning-ink\);/);
-  assert.match(rule('.fui-countdown[data-tone="urgent"] {'), /--fui-countdown-tone: var\(--destructive\);\s*--fui-countdown-ink: var\(--fui-danger-ink\);/);
-  const tinted = rule('.fui-countdown:is([data-tone="low"], [data-tone="urgent"]) {');
-  assert.match(tinted, /border-color: color-mix\(in oklab, var\(--fui-countdown-tone\) var\(--fui-tint-edge\), var\(--card\)\);/);
-  assert.match(tinted, /background: color-mix\(in oklab, var\(--fui-countdown-tone\) var\(--fui-tint-strength\), var\(--card\)\);/);
+  const countdown = declared(styles, ".fui-countdown");
+  assert.equal(countdown["font-family"], "var(--fui-font-label)");
+  assert.equal(countdown["font-size"], "var(--fui-text-label)");
+  assert.equal(countdown["font-variant-numeric"], "tabular-nums");
+  assert.equal(countdown["border-radius"], "var(--fui-radius-sm)");
+  for (const [tone, color, ink] of [["low", "--warning", "--fui-warning-ink"], ["urgent", "--destructive", "--fui-danger-ink"]]) {
+    const colors = declared(styles, `.fui-countdown[data-tone="${tone}"]`);
+    assert.equal(colors["--fui-countdown-tone"], `var(${color})`, tone);
+    assert.equal(colors["--fui-countdown-ink"], `var(${ink})`, tone);
+  }
+  const tinted = declared(styles, '.fui-countdown:is([data-tone="low"], [data-tone="urgent"])');
+  assert.equal(tinted["border-color"], "color-mix(in oklab, var(--fui-countdown-tone) var(--fui-tint-edge), var(--card))");
+  assert.equal(tinted.background, "color-mix(in oklab, var(--fui-countdown-tone) var(--fui-tint-strength), var(--card))");
 });
 
 test("a state page fills the viewport, keeps to the gutter and the safe areas, and sets its content in the upper third", () => {
-  const page = rule(".fui-state-page {");
-  assert.match(page, /--fui-state-page-size: 100dvh;/);
-  assert.match(page, /min-block-size: var\(--fui-state-page-size\);/);
-  assert.match(page, /grid-template-rows: auto minmax\(var\(--fui-space-8\), 1fr\) auto minmax\(var\(--fui-space-8\), 2fr\);/);
-  assert.match(page, /padding-inline: max\(var\(--fui-page-padding\), env\(safe-area-inset-left, 0px\), env\(safe-area-inset-right, 0px\)\);/);
-  assert.match(page, /padding-block: env\(safe-area-inset-top, 0px\) env\(safe-area-inset-bottom, 0px\);/);
-  const body = rule(".fui-state-page-body {");
-  assert.match(body, /grid-row: 3;/);
-  assert.match(body, /justify-items: start;/);
-  assert.match(body, /max-inline-size: 36rem;/);
-  assert.match(rule(".fui-state-page-title {"), /font-family: var\(--fui-font-display\);[^}]*text-wrap: balance;/);
-  const code = rule(".fui-state-page-code {");
-  assert.match(code, /font-family: var\(--fui-font-label\);/);
-  assert.doesNotMatch(code, /uppercase|letter-spacing/);
+  const page = declared(styles, ".fui-state-page");
+  assert.equal(page["--fui-state-page-size"], "100dvh");
+  assert.equal(page["min-block-size"], "var(--fui-state-page-size)");
+  assert.equal(page["grid-template-rows"], "auto minmax(var(--fui-space-8), 1fr) auto minmax(var(--fui-space-8), 2fr)");
+  assert.equal(page["padding-inline"], "max(var(--fui-page-padding), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))");
+  assert.equal(page["padding-block"], "env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px)");
+  const body = declared(styles, ".fui-state-page-body");
+  assert.equal(body["grid-row"], "3");
+  assert.equal(body["justify-items"], "start");
+  assert.equal(body["max-inline-size"], "36rem");
+  const title = declared(styles, ".fui-state-page-title");
+  assert.equal(title["font-family"], "var(--fui-font-display)");
+  assert.equal(title["text-wrap"], "balance");
+  const code = declared(styles, ".fui-state-page-code");
+  assert.equal(code["font-family"], "var(--fui-font-label)");
+  assert.doesNotMatch(String(Object.entries(code)), /uppercase|letter-spacing/);
   // Centring is asked for, never the default.
-  assert.match(rule('.fui-state-page[data-align="center"] .fui-state-page-body {'), /justify-self: center;/);
+  assert.equal(declared(styles, '.fui-state-page[data-align="center"] .fui-state-page-body')["justify-self"], "center");
 });
 
 test("the back arrow turns round in right to left", () => {
-  assert.match(rule(".fui-back-button-icon:dir(rtl) {"), /scale: -1 1;/);
+  assert.equal(declared(styles, ".fui-back-button-icon:dir(rtl)").scale, "-1 1");
 });
 
 test("forced colors: every tint keeps an edge, and destructive and each tone a shape of its own", () => {
-  const forced = mediaBlock("@media (forced-colors: active)");
-  assert.match(rule(".fui-inline-confirm {", forced), /border-color: GrayText;/);
-  assert.match(rule(".fui-inline-confirm[data-destructive] {", forced), /border: 2px solid CanvasText;/);
-  assert.match(rule(".fui-countdown {", forced), /border-color: CanvasText;/);
-  assert.match(rule('.fui-countdown[data-tone="low"] {', forced), /border-style: dashed;/);
-  assert.match(rule('.fui-countdown[data-tone="urgent"] {', forced), /border-width: 2px;/);
-  assert.doesNotMatch(forced, /var\(--(?!fui-space)/);
+  const active = "(forced-colors: active)";
+  const forced = (selector: string) => declared(styles, selector, active);
+  assert.equal(forced(".fui-inline-confirm")["border-color"], "GrayText");
+  assert.equal(forced(".fui-inline-confirm[data-destructive]").border, "2px solid CanvasText");
+  assert.equal(forced(".fui-countdown")["border-color"], "CanvasText");
+  assert.equal(forced('.fui-countdown[data-tone="low"]')["border-style"], "dashed");
+  assert.equal(forced('.fui-countdown[data-tone="urgent"]')["border-width"], "2px");
+  for (const rule of own) if (String(rule.at).includes(active)) assert.doesNotMatch(String(rule.declarations), /var\(--(?!fui-space)/, String(rule.selectors));
 });
 
-test("the one animation of the block runs only when motion is welcome, and tone changes ride the motion tokens", () => {
-  const motion = mediaBlock("@media (prefers-reduced-motion: no-preference)");
-  assert.match(motion, /\.fui-inline-confirm \{\s*animation: fui-inline-confirm-in var\(--fui-duration-slow\) var\(--fui-ease-out\) both;/);
-  const outside = block.replace(motion, "");
-  assert.doesNotMatch(outside, /animation|@keyframes/);
+test("the one animation of the pieces runs only when motion is welcome, and tone changes ride the motion tokens", () => {
+  const sets = (name: string) => own.filter(({ declarations }) => declarations.some(([property]) => property.startsWith(name)));
+  assert.deepEqual(sets("animation"), [
+    { selectors: [".fui-inline-confirm"], at: ["@media (prefers-reduced-motion: no-preference)"], declarations: [["animation", "fui-inline-confirm-in var(--fui-duration-slow) var(--fui-ease-out) both"]] },
+  ]);
+  assert.match(styles, /@keyframes fui-inline-confirm-in \{\s*from \{\s*opacity: 0;\s*translate: 0 4px;\s*\}\s*\}/);
   // Transitions take their length from the tokens, which are 0 under reduced motion.
-  for (const transition of block.matchAll(/transition:([^;]*);/g)) {
-    for (const part of transition[1]!.split(",")) assert.match(part, /var\(--fui-duration(?:-fast|-slow)?\)/);
-  }
+  assert.deepEqual(sets("transition").flatMap(({ selectors }) => selectors), [".fui-countdown"]);
+  for (const part of declared(styles, ".fui-countdown").transition.split(",")) assert.match(part, /var\(--fui-duration(?:-fast|-slow)?\)/);
 });

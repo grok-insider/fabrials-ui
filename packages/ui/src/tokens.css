@@ -93,7 +93,7 @@
      in less time. It used to be an accelerating curve, which held the thing still for its first frames. */
   --fui-ease-exit: cubic-bezier(0.16, 1, 0.3, 1);
   /* The fade of what comes over the page. Not set to 0 under reduced motion, where it is the only movement left
-     (300-reduced-motion.css). */
+     (the end of styles/dialog.css). */
   --fui-duration-fade: 150ms;
   --fui-duration-fade-exit: 100ms;
   /* A small overshoot for things a hand moves: a thumb, a tick, a tile landing. */

@@ -1,0 +1,563 @@
+/* Card, Item, SuggestionCard, ScrollArea and the resizable panels. */
+@layer components {
+  .fui-card {
+    min-width: 0;
+    padding: var(--fui-space-5);
+    border: 0;
+    border-radius: var(--fui-radius-plate);
+    background: var(--card);
+    color: var(--card-foreground);
+    --fui-avatar-ring: var(--card);
+  }
+  .fui-card:has(> [data-slot="card-header"]),
+  .fui-card:has(> [data-slot="card-content"]) {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+  /* A card stretched by its row (two cards side by side) keeps its footer and caption on its bottom edge. */
+  .fui-card > :is(.fui-card-footer, .fui-card-caption):not(:is(.fui-card-footer, .fui-card-caption) ~ *) {
+    margin-top: auto;
+  }
+  .fui-card[data-interactive] {
+    position: relative;
+    transition: background-color var(--fui-duration) var(--fui-ease);
+  }
+  .fui-card[data-interactive]:has(:focus-visible) {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+  /* The card's one link, stretched over the whole card, so the card is a single target. The card draws the ring. */
+  .fui-card-link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .fui-card[data-interactive] .fui-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .fui-card-link:focus-visible {
+    outline: none;
+  }
+  .fui-card-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--fui-space-1) var(--fui-space-4);
+    padding: var(--fui-space-5) var(--fui-space-5) 0;
+    min-width: 0;
+  }
+  .fui-card-header > :not(.fui-card-action) {
+    grid-column: 1;
+  }
+  .fui-card-header:not(:has(+ .fui-card-content, + .fui-card-footer)) {
+    padding-bottom: var(--fui-space-5);
+  }
+  .fui-card-action {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+  }
+  .fui-card-title {
+    margin: 0;
+    font-size: var(--fui-text-md);
+    font-weight: var(--fui-weight-semibold);
+    line-height: var(--fui-leading-md);
+    letter-spacing: -0.01em;
+  }
+  .fui-card-content {
+    padding: var(--fui-space-5);
+    min-width: 0;
+  }
+  .fui-card-header + .fui-card-content {
+    padding-top: var(--fui-space-4);
+  }
+  .fui-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-2);
+    min-width: 0;
+    padding: var(--fui-space-4) var(--fui-space-5);
+  }
+  /* The footer belongs to the plate: no line above it, the content's own padding is the space between them. */
+  .fui-card-content + .fui-card-footer {
+    padding-top: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fui-card[data-interactive]:hover {
+      background: color-mix(in oklab, var(--accent) 72%, var(--card));
+    }
+  }
+  .fui-card-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--fui-space-1) var(--fui-space-4);
+    padding: var(--fui-space-2-5) var(--fui-space-5) var(--fui-space-3);
+    color: var(--muted-foreground);
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    line-height: var(--fui-leading-label);
+    letter-spacing: var(--fui-tracking-label);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-card[data-interactive] {
+      transition:
+        background-color var(--fui-duration) var(--fui-ease),
+        translate var(--fui-duration) var(--fui-ease-out);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    /* A card that is a link lifts a pixel toward the pointer. */
+    .fui-card[data-interactive]:hover {
+      translate: 0 -1px;
+    }
+  }
+  /* Words with no place to break break anywhere rather than run out of their plate, their menu or the page. */
+  .fui-card-caption > * {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .fui-item-group {
+    container: fui-item-group / inline-size;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fui-item-group[data-bordered] {
+    border-block-start: 1px solid var(--fui-separator);
+  }
+  /* A menu's highlighted row is where the arrow keys are: it moves with them, with no fade to trail behind a held key. */
+  .fui-item {
+    position: relative;
+    box-sizing: border-box;
+    min-block-size: var(--fui-control-height-lg);
+    border-block-end: 1px solid var(--fui-separator);
+    color: var(--foreground);
+    transition: background-color var(--fui-duration-fast) var(--fui-ease), color var(--fui-duration-fast) var(--fui-ease);
+  }
+  .fui-item:is([data-current], [data-selected]),
+  .fui-item:has(.fui-item-check :checked) {
+    background: var(--brand-soft);
+  }
+  .fui-item[data-current]::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--fui-space-2);
+    inset-inline-start: 0;
+    inline-size: var(--fui-bar);
+    border-radius: var(--fui-radius-full);
+    background: var(--brand-ink);
+    pointer-events: none;
+  }
+  .fui-item[data-variant="outline"] {
+    border: 1px solid var(--border);
+    border-radius: var(--fui-radius-md);
+  }
+  .fui-item[data-variant="muted"] {
+    border-color: transparent;
+    border-radius: var(--fui-radius-md);
+    background: var(--fui-surface-inset);
+  }
+  .fui-item-link {
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  button.fui-item-link {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .fui-item[data-stretch] :is(.fui-item-link, .fui-item-title :is(a, button))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  /* The ring is drawn on the pseudo-element, inside the row, so a scroll container can never clip it. */
+  .fui-item[data-stretch] :is(.fui-item-link, .fui-item-title :is(a, button)):focus-visible {
+    outline: 0;
+  }
+  .fui-item[data-stretch] :is(.fui-item-link, .fui-item-title :is(a, button)):focus-visible::after {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: -2px;
+  }
+  .fui-item:has(
+      > :is(.fui-item-media, .fui-item-content, .fui-item-actions, .fui-item-header, .fui-item-footer)
+    ) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-1) var(--fui-space-3);
+    padding: var(--fui-row-padding) var(--fui-space-4);
+  }
+  .fui-item[data-size="sm"]:has(> :is(.fui-item-media, .fui-item-content, .fui-item-actions)) {
+    gap: var(--fui-space-1) var(--fui-space-2);
+    padding: var(--fui-space-2) var(--fui-space-3);
+  }
+  .fui-item-media {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+  /* An icon tile: a soft square of the inset surface, no edge. */
+  .fui-item-media[data-variant="icon"] {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--fui-radius-md);
+    background: color-mix(in oklab, var(--foreground) 6%, var(--card));
+    color: color-mix(in oklab, var(--foreground) 70%, var(--muted-foreground));
+  }
+  .fui-item-media[data-variant="icon"] svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  .fui-item-media[data-variant="image"] {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    overflow: hidden;
+    border-radius: var(--fui-radius-md);
+  }
+  .fui-item-media[data-variant="image"] img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .fui-item-content {
+    display: grid;
+    flex: 1 1 0;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .fui-item-title {
+    min-inline-size: 0;
+    margin: 0;
+    /* a heading rendered as the title has no browser margins */
+    font-size: var(--fui-text-sm);
+    font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
+    overflow-wrap: anywhere;
+  }
+  .fui-item[data-unread] .fui-item-title {
+    font-weight: var(--fui-weight-semibold);
+  }
+  .fui-item-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    margin: 0;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
+    overflow-wrap: anywhere;
+  }
+  .fui-item-control {
+    position: relative;
+    z-index: 1;
+  }
+  .fui-item-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--fui-space-1);
+  }
+  .fui-item-check {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: var(--fui-control-height-lg);
+    min-block-size: var(--fui-control-height-lg);
+    cursor: pointer;
+  }
+  .fui-item-unread {
+    flex: none;
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: var(--fui-radius-full);
+    background: var(--foreground);
+  }
+  .fui-item-header,
+  .fui-item-footer {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fui-space-2);
+  }
+  .fui-item-separator {
+    block-size: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--fui-separator);
+    list-style: none;
+  }
+  .fui-item:has(+ .fui-item-separator) {
+    border-block-end: 0;
+  }
+  @container fui-item-group (max-width: 24rem) {
+    /* A narrow list (a phone pane, 200 % text): the actions wrap under the text instead of squeezing it. */
+    .fui-item > .fui-item-actions {
+      flex-basis: 100%;
+      justify-content: flex-start;
+    }
+  }
+  @media (hover: hover) {
+    .fui-item[data-stretch]:not([data-current], [data-selected]):not(:has(.fui-item-check :checked)):hover {
+      background: var(--fui-surface-hover);
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-item[data-current]::before {
+      background: Highlight;
+    }
+  }
+  .fui-suggestion-grid {
+    display: flex;
+    gap: var(--fui-space-2);
+    margin: 0;
+    padding: 0 0 var(--fui-space-1);
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .fui-suggestion-grid-item {
+    display: flex;
+    flex: none;
+    width: min(15rem, 70vw);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  /* On a phone the row scrolls sideways and takes focus to be scrolled: its ring is drawn inside, where the row's own clip
+     cannot cut it off. It is a tab stop only while it overflows (see `useOverflowTabStop`). */
+  .fui-suggestion-grid:focus-visible {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: -2px;
+  }
+  @media (min-width: 768px) {
+    .fui-suggestion-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--fui-suggestion-columns, 2), minmax(0, 1fr));
+      padding-bottom: 0;
+      overflow: visible;
+      scroll-snap-type: none;
+    }
+    .fui-suggestion-grid-item {
+      width: auto;
+    }
+  }
+  .fui-suggestion-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--fui-space-3);
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: var(--fui-space-3) 0.875rem;
+    border: 0;
+    border-radius: var(--fui-radius-md);
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+    font-family: var(--fui-font-sans);
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--fui-duration) var(--fui-ease);
+  }
+  .fui-suggestion-card:hover:not(:disabled) {
+    background: var(--accent);
+  }
+  .fui-suggestion-card:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .fui-suggestion-card-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.125rem;
+    color: var(--muted-foreground);
+    transition: color var(--fui-duration) var(--fui-ease);
+  }
+  .fui-suggestion-card-icon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .fui-suggestion-card:hover:not(:disabled) .fui-suggestion-card-icon {
+    color: var(--foreground);
+  }
+  .fui-suggestion-card-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fui-space-0-5);
+    min-width: 0;
+  }
+  .fui-suggestion-card-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--fui-text-sm);
+    font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
+  }
+  .fui-suggestion-card-description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: 1.625;
+  }
+  @media (forced-colors: active) {
+    .fui-card,
+    .fui-suggestion-card {
+      border: 1px solid CanvasText;
+    }
+  }
+  .fui-scroll-area {
+    position: relative;
+    overflow: hidden;
+  }
+  .fui-scroll-area-viewport {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    outline: none;
+  }
+  /* While it overflows, the ends of the lines keep clear of the bar that sits over them. */
+  .fui-scroll-area-viewport[data-has-overflow-y] {
+    padding-inline-end: 0.75rem;
+  }
+  /* The viewport is a tab stop while it overflows. Its ring is drawn on the region, inside its edge: the region clips what is
+     outside it, and a faded viewport would fade its own ring. */
+  .fui-scroll-area:has(> .fui-scroll-area-viewport:focus-visible) {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: -2px;
+  }
+  /* fade: the edges with more behind them fade out, up to 2rem and only as far as there is more (Base UI measures it). */
+  .fui-scroll-area[data-fade] > .fui-scroll-area-viewport {
+    --fui-scroll-fade: 2rem;
+    --fui-scroll-fade-x: to right;
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent,
+        var(--foreground) min(var(--fui-scroll-fade), var(--scroll-area-overflow-y-start, 0px)),
+        var(--foreground) calc(100% - min(var(--fui-scroll-fade), var(--scroll-area-overflow-y-end, 0px))),
+        transparent
+      ),
+      linear-gradient(
+        var(--fui-scroll-fade-x),
+        transparent,
+        var(--foreground) min(var(--fui-scroll-fade), var(--scroll-area-overflow-x-start, 0px)),
+        var(--foreground) calc(100% - min(var(--fui-scroll-fade), var(--scroll-area-overflow-x-end, 0px))),
+        transparent
+      );
+    mask-composite: intersect;
+  }
+  .fui-scroll-area[data-fade] > .fui-scroll-area-viewport:dir(rtl) {
+    --fui-scroll-fade-x: to left;
+  }
+  /* A slim round thumb, quiet at rest; it deepens while the pointer is over the region or it scrolls, and again under the pointer. */
+  .fui-scrollbar {
+    display: flex;
+    padding: 2px;
+    touch-action: none;
+    user-select: none;
+    transition: opacity var(--fui-duration) var(--fui-ease);
+  }
+  .fui-scrollbar[data-orientation="vertical"] {
+    width: 0.625rem;
+    height: 100%;
+  }
+  .fui-scrollbar[data-orientation="horizontal"] {
+    flex-direction: column;
+    height: 0.625rem;
+  }
+  .fui-scrollbar-thumb {
+    --fui-scrollbar-ink: 18%;
+    position: relative;
+    flex: 1;
+    border-radius: var(--fui-radius-full);
+    background: color-mix(in oklab, var(--foreground) var(--fui-scrollbar-ink), transparent);
+    transition: background-color var(--fui-duration) var(--fui-ease);
+  }
+  .fui-scrollbar:is([data-hovering], [data-scrolling]) > .fui-scrollbar-thumb {
+    --fui-scrollbar-ink: 30%;
+  }
+  .fui-scrollbar > .fui-scrollbar-thumb:is(:hover, :active) {
+    --fui-scrollbar-ink: 44%;
+  }
+  @media (forced-colors: active) {
+    /* A scrollbar's thumb says where the view is: CanvasText (its tint would be forced to nothing). */
+    .fui-scrollbar-thumb {
+      background: CanvasText;
+    }
+  }
+  .fui-resizable-group {
+    min-height: 0;
+    min-width: 0;
+  }
+  .fui-resizable-handle {
+    position: relative;
+    flex: none;
+    inline-size: 1px;
+    background: var(--border);
+    outline: 0;
+  }
+  .fui-resizable-handle[aria-orientation="horizontal"] {
+    inline-size: auto;
+    block-size: 1px;
+  }
+  .fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"]) {
+    background: var(--ring);
+    box-shadow: 0 0 0 1px var(--ring);
+  }
+  .fui-resizable-handle[data-separator="disabled"] {
+    background: transparent;
+  }
+  .fui-resizable-grip {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 0.75rem;
+    block-size: 1.5rem;
+    translate: -50% -50%;
+    border: 1px solid var(--fui-control-border);
+    border-radius: var(--fui-radius-xs);
+    background: var(--card);
+  }
+  .fui-resizable-handle[aria-orientation="horizontal"] .fui-resizable-grip {
+    inline-size: 1.5rem;
+    block-size: 0.75rem;
+  }
+  @media (forced-colors: active) {
+    .fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"]) {
+      outline: 3px solid Highlight;
+    }
+  }
+}

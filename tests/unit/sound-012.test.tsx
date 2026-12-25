@@ -43,25 +43,12 @@ import {
 } from "../../packages/ui/src/clip-logic";
 import { canStartRecording, initialRecorderState, isTake, recorderReducer, soundLevel, type RecorderState, type RecorderTake } from "../../packages/ui/src/recorder-logic";
 import { VoiceInputButton, describeMicError } from "../../packages/ai-ui/src/index";
-import { uiStyles } from "./read-styles";
+import { declared, family, styleRules, uiStyles } from "./read-styles";
 
 const read = (path: string) => readFileSync(new URL(`../../packages/${path}`, import.meta.url), "utf8");
 const styles = uiStyles();
-const blockAt = styles.indexOf("/* 0.12: sound */");
-const closeOf = (text: string, from: number) => {
-  let depth = 0;
-  for (let at = text.indexOf("{", from); at >= 0 && at < text.length; at += 1) {
-    if (text[at] === "{") depth += 1;
-    if (text[at] === "}" && --depth === 0) return at + 1;
-  }
-  return text.length;
-};
-const block = styles.slice(blockAt, closeOf(styles, styles.lastIndexOf("@layer components {", blockAt)));
-const rule = (selector: string, from = block) => {
-  const at = from.indexOf(selector);
-  assert.ok(at >= 0, `missing rule ${selector}`);
-  return from.slice(at, from.indexOf("}", at) + 1);
-};
+// The family file, comments aside: ClipButton, SpeedToggle, ClipNote and RecorderPanel, with nothing older in it.
+const sound = family("ui", "sound").replace(/\/\*[\s\S]*?\*\//g, "");
 
 // ---------------------------------------------------------------- the bus
 
@@ -741,58 +728,65 @@ test("no address is written into the sound modules: the host passes its loaders"
 // ---------------------------------------------------------------- styles
 
 test("the sound styles are one block of the components layer", () => {
-  const start = styles.lastIndexOf("@layer components {", blockAt);
-  assert.match(styles.slice(start, start + 60), /@layer components \{\s*\/\* 0\.12: sound \*\//);
-  assert.equal(styles.indexOf("/* 0.12: sound */"), styles.lastIndexOf("/* 0.12: sound */"));
+  assert.deepEqual(sound.match(/^\S.*/gm), ["@layer components {", "}"]);
+  // And no other family styles a clip, a speed switch or a recorder.
+  const named = styleRules(styles).filter(({ selectors }) => selectors.some((selector) => /\.fui-(?:clip|speed|recorder)/.test(selector)));
+  assert.deepEqual(named, styleRules(sound));
 });
 
 test("an empty note and an empty status leave the flow but stay in the page, so their sentence is announced when it comes", () => {
-  assert.match(rule(".fui-clip-note:empty {"), /position: absolute;/);
-  assert.match(rule(".fui-recorder-status:empty {"), /position: absolute;/);
-  assert.doesNotMatch(block, /:empty \{[^}]*display: none/);
-  assert.match(rule(".fui-clip-note {"), /color: var\(--muted-foreground\);[^}]*font-size: var\(--fui-text-xs\);/);
+  assert.equal(declared(styles, ".fui-clip-note:empty").position, "absolute");
+  assert.equal(declared(styles, ".fui-recorder-status:empty").position, "absolute");
+  assert.doesNotMatch(sound, /:empty \{[^}]*display: none/);
+  const note = declared(styles, ".fui-clip-note");
+  assert.equal(note.color, "var(--muted-foreground)");
+  assert.equal(note["font-size"], "var(--fui-text-xs)");
 });
 
 test("a failure is the danger ink with its words; the clock is the label voice and reads left to right", () => {
-  assert.match(rule('.fui-recorder-status[data-tone="problem"] {'), /color: var\(--fui-danger-ink\);/);
-  const clock = rule(".fui-recorder-clock {");
-  assert.match(clock, /font-family: var\(--fui-font-label\);/);
-  assert.match(clock, /font-size: var\(--fui-text-label\);/);
-  assert.match(clock, /font-variant-numeric: tabular-nums;/);
-  assert.match(clock, /unicode-bidi: isolate;/);
+  assert.equal(declared(styles, '.fui-recorder-status[data-tone="problem"]').color, "var(--fui-danger-ink)");
+  const clock = declared(styles, ".fui-recorder-clock");
+  assert.equal(clock["font-family"], "var(--fui-font-label)");
+  assert.equal(clock["font-size"], "var(--fui-text-label)");
+  assert.equal(clock["font-variant-numeric"], "tabular-nums");
+  assert.equal(clock["unicode-bidi"], "isolate");
 });
 
 test("the level fills from the inline start by the measured loudness", () => {
-  const fill = rule(".fui-recorder-meter-fill {");
-  assert.match(fill, /inline-size: calc\(var\(--fui-recorder-level, 0\) \* 100%\);/);
-  assert.match(fill, /transition: inline-size var\(--fui-duration-fast\) linear;/);
-  assert.match(rule(".fui-recorder-meter {"), /border-radius: var\(--fui-radius-full\);[^}]*background: var\(--muted\);/);
-  assert.match(rule(".fui-recorder-actions {"), /flex-wrap: wrap;/);
-  assert.match(rule(".fui-recorder-action {"), /display: contents;/);
+  const fill = declared(styles, ".fui-recorder-meter-fill");
+  assert.equal(fill["inline-size"], "calc(var(--fui-recorder-level, 0) * 100%)");
+  assert.equal(fill.transition, "inline-size var(--fui-duration-fast) linear");
+  const meter = declared(styles, ".fui-recorder-meter");
+  assert.equal(meter["border-radius"], "var(--fui-radius-full)");
+  assert.equal(meter.background, "var(--muted)");
+  assert.equal(declared(styles, ".fui-recorder-actions")["flex-wrap"], "wrap");
+  assert.equal(declared(styles, ".fui-recorder-action").display, "contents");
 });
 
 test("under a finger every key is 44 px, and the retry word gets a 44 px target without growing its line", () => {
-  const coarse = block.slice(block.indexOf("@media (pointer: coarse)"), block.indexOf("@media (forced-colors: active)"));
-  assert.match(coarse, /\.fui-clip-button\.fui-button,\s*\.fui-speed-toggle\.fui-button,\s*\.fui-recorder-actions \.fui-button \{\s*min-block-size: 2\.75rem;/);
-  assert.match(coarse, /\.fui-clip-button\[data-icon-only\]\.fui-button \{\s*min-inline-size: 2\.75rem;/);
-  assert.match(rule(".fui-clip-note-retry::after {", coarse), /inset-block: calc\(\(100% - 2\.75rem\) \/ 2\);/);
-  assert.match(rule(".fui-clip-note-retry {"), /position: relative;/);
-  assert.match(rule(".fui-clip-note-retry:focus-visible {"), /outline: 2px solid var\(--fui-focus\);/);
+  const coarse = (selector: string) => declared(styles, selector, "@media (pointer: coarse)");
+  for (const key of [".fui-clip-button.fui-button", ".fui-speed-toggle.fui-button", ".fui-recorder-actions .fui-button"]) assert.equal(coarse(key)["min-block-size"], "2.75rem", key);
+  assert.equal(coarse(".fui-clip-button[data-icon-only].fui-button")["min-inline-size"], "2.75rem");
+  assert.equal(coarse(".fui-clip-note-retry::after")["inset-block"], "calc((100% - 2.75rem) / 2)");
+  assert.equal(declared(styles, ".fui-clip-note-retry").position, "relative");
+  assert.equal(declared(styles, ".fui-clip-note-retry:focus-visible").outline, "2px solid var(--fui-focus)");
 });
 
 test("forced colors: a playing clip and the slow speed carry a Highlight bar, the dot and the level are Highlight", () => {
-  const forced = block.slice(block.indexOf("@media (forced-colors: active)"));
-  assert.match(forced, /\.fui-clip-button\[aria-pressed="true"\],\s*\.fui-speed-toggle\.fui-button\[aria-pressed="true"\] \{\s*border-color: Highlight;/);
-  assert.match(forced, /\.fui-clip-button\[aria-pressed="true"\]::after,\s*\.fui-speed-toggle\.fui-button\[aria-pressed="true"\]::after \{[^}]*block-size: 3px;\s*background: Highlight;/);
-  assert.match(forced, /\.fui-recorder-dot,\s*\.fui-recorder-meter-fill \{\s*background: Highlight;/);
-  assert.match(rule(".fui-recorder-meter {", forced), /outline: 1px solid CanvasText;/);
+  const forced = (selector: string) => declared(styles, selector, "@media (forced-colors: active)");
+  for (const pressed of ['.fui-clip-button[aria-pressed="true"]', '.fui-speed-toggle.fui-button[aria-pressed="true"]']) {
+    assert.equal(forced(pressed)["border-color"], "Highlight", pressed);
+    assert.equal(forced(`${pressed}::after`)["block-size"], "3px", pressed);
+    assert.equal(forced(`${pressed}::after`).background, "Highlight", pressed);
+  }
+  for (const mark of [".fui-recorder-dot", ".fui-recorder-meter-fill"]) assert.equal(forced(mark).background, "Highlight", mark);
+  assert.equal(forced(".fui-recorder-meter").outline, "1px solid CanvasText");
 });
 
-test("the block is logical, tokens only, and its hover is for pointers that hover", () => {
-  const css = block.replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.doesNotMatch(css, /\b(?:margin|padding|border|inset)-(?:left|right|top|bottom)\b|(?:^|[\s;{])(?:left|right|top|bottom|width|height|min-width|min-height|max-width|max-height)\s*:/m);
-  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/);
-  assert.doesNotMatch(css, /\banimation\b/);
-  assert.match(css, /@media \(hover: hover\) \{\s*\.fui-clip-note-retry:hover \{/);
-  assert.equal([...css.matchAll(/:hover/g)].length, 1);
+test("the sound family is logical, tokens only, and its hover is for pointers that hover", () => {
+  assert.doesNotMatch(sound, /\b(?:margin|padding|border|inset)-(?:left|right|top|bottom)\b|(?:^|[\s;{])(?:left|right|top|bottom|width|height|min-width|min-height|max-width|max-height)\s*:/m);
+  assert.doesNotMatch(sound, /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/);
+  assert.doesNotMatch(sound, /\banimation\b/);
+  assert.equal(declared(styles, ".fui-clip-note-retry:hover", "@media (hover: hover)")["text-decoration-color"], "currentColor");
+  assert.equal([...sound.matchAll(/:hover/g)].length, 1);
 });

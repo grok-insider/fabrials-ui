@@ -47,7 +47,7 @@ import {
   RESET_CREDITS,
   SYNCHRONIZED,
 } from "../../stories/accounts-fixtures";
-import { aiStyles } from "./read-styles";
+import { aiStyles, declared, family, styleRules } from "./read-styles";
 
 // What 0.11 shipped for the accounts and usage family, frozen byte for byte. Every change of 0.12 is additive, so a default
 // render that moves is a regression, not a new look: the files under __baselines__/accounts were written from the sources of
@@ -220,22 +220,20 @@ test("every word is a label: a marked set of labels leaves no English behind", (
 
 test("the accounts rules are logical, the dead ones are gone, and forced colors has its own block", () => {
   const styles = aiStyles();
-  const family = styles.slice(0, styles.indexOf("\n@layer utilities"));
-  assert.doesNotMatch(family, /(^|[\s;{])(left|right|margin-(left|right)|padding-(left|right)|min-(width|height)|border-top)\s*:/);
-  assert.doesNotMatch(family, /text-align:\s*(left|right)/);
+  // The whole family file: every rule in it is of the accounts and usage pieces.
+  const accounts = family("ai-ui", "accounts");
+  const lines = styleRules(accounts).flatMap((rule) => rule.declarations.map((declaration) => declaration.join(": ")));
   // A media query has no logical form: the breakpoints keep their own, and nothing else stays physical.
-  assert.doesNotMatch(family.replace(/@media \(max-width: \d+px\)/g, "@media"), /(^|[\s;{])(max|min)-(width|height)\s*:/);
+  assert.deepEqual(lines.filter((line) => /^(((margin|padding)-)?(left|right)|(max|min)-(width|height)|border-top):|^text-align: (left|right)/.test(line)), []);
   for (const dead of [".fb-empty", ".fb-table-scroll", ".fb-source-selection"])
-    assert.equal(family.includes(dead), false, `${dead} is still declared`);
-  assert.match(family, /\.fb-table-wrap \{/);
+    assert.equal(styles.includes(dead), false, `${dead} is still declared`);
+  assert.equal(declared(styles, ".fb-table-wrap")["max-inline-size"], "100%");
   // A class a piece writes and the sheet never styles: listed, so nobody assumes it does something.
   assert.match(CONSUMPTION_SOURCE, /className="fb-table-layout"/);
-  assert.equal(family.includes(".fb-table-layout"), false);
-  const forced = styles.slice(styles.indexOf("the accounts and usage family in forced colors"));
-  assert.match(forced, /@media \(forced-colors: active\)/);
-  assert.match(forced, /\.fb-log-button:focus-visible \{\s*outline: 2px solid Highlight;/);
-  assert.match(forced, /\.fb-reset-warning \{\s*border-inline-start-color: CanvasText;/);
-  assert.doesNotMatch(forced, /#[0-9a-fA-F]{3,8}\b|rgba?\(|oklch\(/);
+  assert.equal(styles.includes(".fb-table-layout"), false);
+  assert.equal(declared(styles, ".fb-log-button:focus-visible", "(forced-colors: active)").outline, "2px solid Highlight");
+  assert.equal(declared(styles, ".fb-reset-warning", "(forced-colors: active)")["border-inline-start-color"], "CanvasText");
+  assert.doesNotMatch(accounts, /#[0-9a-fA-F]{3,8}\b|rgba?\(|oklch\(/);
 });
 
 // ---------------------------------------------------------------- helpers

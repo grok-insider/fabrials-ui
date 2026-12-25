@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { uiStyles, aiStyles } from "./read-styles";
+import { aiStyles, declared, selectorList, styleRules, uiStyles } from "./read-styles";
 
 // @fabrials/ui and @fabrials/ai-ui are loaded on the same page, in the same layer, so a class both of them define on its own
 // is styled by whichever sheet comes last. That is how ai-ui's chevron once shrank and faded the chevron of Disclosure.
@@ -10,58 +10,8 @@ const ai = aiStyles();
 // A class may be defined on its own in both sheets only with a reason.
 const SHARED_ON_PURPOSE: Record<string, string> = {};
 
-/** The selector lists of every style rule in a sheet, at any depth of @media, @layer or @supports; never a keyframe's steps. */
-function selectorLists(css: string): string[] {
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  const lists: string[] = [];
-  const stack: ("rule" | "group" | "skip")[] = [];
-  let prelude = "";
-  let quote = "";
-  for (const char of text) {
-    if (quote) {
-      prelude += char;
-      if (char === quote) quote = "";
-    } else if (char === '"' || char === "'") {
-      quote = char;
-      prelude += char;
-    } else if (char === "{") {
-      const head = prelude.trim();
-      const skipped = stack.includes("skip") || /^@(?:-webkit-)?keyframes|^@property|^@font-face/.test(head);
-      if (!skipped && !head.startsWith("@")) lists.push(head);
-      stack.push(skipped ? "skip" : head.startsWith("@") ? "group" : "rule");
-      prelude = "";
-    } else if (char === "}") {
-      stack.pop();
-      prelude = "";
-    } else if (char === ";") {
-      prelude = "";
-    } else {
-      prelude += char;
-    }
-  }
-  return lists;
-}
-
-/** Splits on commas that are not inside brackets or a string. */
-function splitList(list: string): string[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let quote = "";
-  let current = "";
-  for (const char of list) {
-    if (quote) {
-      if (char === quote) quote = "";
-    } else if (char === '"' || char === "'") quote = char;
-    else if (char === "(" || char === "[") depth += 1;
-    else if (char === ")" || char === "]") depth -= 1;
-    if (char === "," && depth === 0 && !quote) {
-      parts.push(current);
-      current = "";
-    } else current += char;
-  }
-  parts.push(current);
-  return parts.map((part) => part.replace(/\s+/g, " ").trim()).filter(Boolean);
-}
+/** Every selector of a sheet, at any depth of @media, @layer or @supports; never a keyframe's steps. */
+const selectorsOf = (css: string) => styleRules(css).flatMap((rule) => rule.selectors);
 
 /** `:is(a, b) c` and `:where(a, b) c` written out as `a c` and `b c`, so each alternative is judged on its own. */
 function alternatives(selector: string): string[] {
@@ -78,7 +28,7 @@ function alternatives(selector: string): string[] {
   }
   assert.notEqual(end, -1, `unbalanced selector ${selector}`);
   const inner = selector.slice(match.index + match[0].length, end);
-  return splitList(inner).flatMap((alternative) => alternatives(selector.slice(0, match.index) + alternative + selector.slice(end + 1)));
+  return selectorList(inner).flatMap((alternative) => alternatives(selector.slice(0, match.index) + alternative + selector.slice(end + 1)));
 }
 
 const classesIn = (selector: string) => [...new Set([...selector.replace(/\[[^\]]*\]/g, "").matchAll(/\.([A-Za-z][\w-]*)/g)].map((match) => match[1]!))];
@@ -100,18 +50,16 @@ function bareClass(selector: string): string | null {
 
 function bareClasses(css: string): Map<string, string[]> {
   const found = new Map<string, string[]>();
-  for (const list of selectorLists(css)) {
-    for (const selector of splitList(list)) {
-      for (const alternative of alternatives(selector)) {
-        const name = bareClass(alternative);
-        if (name) found.set(name, [...(found.get(name) ?? []), selector]);
-      }
+  for (const selector of selectorsOf(css)) {
+    for (const alternative of alternatives(selector)) {
+      const name = bareClass(alternative);
+      if (name) found.set(name, [...(found.get(name) ?? []), selector]);
     }
   }
   return found;
 }
 
-const mentioned = (css: string) => new Set(selectorLists(css).flatMap((list) => classesIn(list)));
+const mentioned = (css: string) => new Set(selectorsOf(css).flatMap((selector) => classesIn(selector)));
 
 test("the reader of selectors tells a class on its own from one that is scoped", () => {
   assert.equal(bareClass(".fui-x"), "fui-x");
@@ -123,10 +71,10 @@ test("the reader of selectors tells a class on its own from one that is scoped",
   assert.equal(bareClass(".fui-a > .fui-x"), null);
   assert.equal(bareClass("[data-open] > .fui-x"), null);
   assert.deepEqual(alternatives(":is(.fui-a, .fui-b .fui-c):hover"), [".fui-a:hover", ".fui-b .fui-c:hover"]);
-  assert.deepEqual(splitList('.a, :is(.b, .c) > .d, [title="x, y"]'), [".a", ":is(.b, .c) > .d", '[title="x, y"]']);
+  assert.deepEqual(selectorList('.a, :is(.b, .c) > .d, [title="x, y"]'), [".a", ":is(.b, .c) > .d", '[title="x, y"]']);
   assert.deepEqual(
-    selectorLists("@layer x { .a, .b { color: red; } @media print { .c { top: 0; } } @keyframes k { from { top: 0; } to { top: 1px; } } }"),
-    [".a, .b", ".c"],
+    styleRules("@layer x { .a, .b { color: red; } @media print { .c { top: 0; } } @keyframes k { from { top: 0; } to { top: 1px; } } }").map((rule) => rule.selectors),
+    [[".a", ".b"], [".c"]],
   );
   // A sheet that defines the same class on its own as the other is caught.
   const clash = [...bareClasses(".fui-disclosure-chevron { width: 1rem; }").keys()].filter((name) => bareClasses(ui).has(name));
@@ -153,25 +101,24 @@ test("an ai-ui rule that names a class of @fabrials/ui carries a class of its ow
   const own = (name: string) => /^(?:fui|fb)-/.test(name) && !uiNames.has(name);
   const shared = [...mentioned(ai)].filter((name) => uiNames.has(name));
   assert.ok(shared.includes("fui-code-line") && shared.includes("fui-button") && shared.includes("fui-token-keyword"), "the shared names were read");
-  const loose: string[] = [];
-  for (const list of selectorLists(ai)) {
-    for (const selector of splitList(list)) {
-      for (const alternative of alternatives(selector)) {
-        const names = classesIn(alternative);
-        if (names.some((name) => uiNames.has(name)) && !names.some(own)) loose.push(selector);
-      }
-    }
-  }
+  const loose = selectorsOf(ai).filter((selector) =>
+    alternatives(selector).some((alternative) => {
+      const names = classesIn(alternative);
+      return names.some((name) => uiNames.has(name)) && !names.some(own);
+    }),
+  );
   assert.deepEqual([...new Set(loose)], []);
 });
 
 test("the chevron of a sources or an activity trigger has its own class, and the old one is styled only inside those triggers", () => {
-  const chevronRules = selectorLists(ai)
-    .flatMap(splitList)
-    .filter((selector) => selector.includes("fui-disclosure-chevron"));
+  const chevronRules = selectorsOf(ai).filter((selector) => selector.includes("fui-disclosure-chevron"));
   assert.ok(chevronRules.length >= 3);
   for (const selector of chevronRules) assert.match(selector, /^:is\(\.fui-sources-trigger, \.fui-activity-trigger\)(?::hover|\[data-panel-open\])? > /, selector);
-  assert.match(ai, /\.fui-activity-chevron,\s*:is\(\.fui-sources-trigger, \.fui-activity-trigger\) > \.fui-disclosure-chevron \{[^}]*width: 0\.875rem;[^}]*opacity: 0\.6;/);
+  for (const chevron of [".fui-activity-chevron", ":is(.fui-sources-trigger, .fui-activity-trigger) > .fui-disclosure-chevron"]) {
+    assert.equal(declared(ai, chevron).width, "0.875rem", chevron);
+    assert.equal(declared(ai, chevron).opacity, "0.6", chevron);
+  }
   assert.equal(bareClasses(ui).has("fui-activity-chevron"), false);
-  assert.match(ui, /\.fui-disclosure-chevron \{[^}]*inline-size: 1rem;[^}]*block-size: 1rem;/);
+  assert.equal(declared(ui, ".fui-disclosure-chevron")["inline-size"], "1rem");
+  assert.equal(declared(ui, ".fui-disclosure-chevron")["block-size"], "1rem");
 });
