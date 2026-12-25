@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { CodeLines, LanguageIcon } from "@fabrials/ui";
+import { AnnotationList, CodeLines, LanguageIcon, MarkedText } from "@fabrials/ui";
 
 /** How many memoized pieces React drew in its last commit. It marks each for its developer tools, which is where this listens. */
 const drawn = vi.hoisted(() => {
@@ -48,4 +48,18 @@ test("a logo that does not come with every panel is fetched, the glyph of a file
   expect(icon().classList).toContain("lucide-file-code-corner");
   await waitFor(() => expect(icon().getAttribute("data-language")).toBe("swift"));
   expect(container.querySelectorAll("svg")).toHaveLength(1);
+});
+
+test("a press on a mark goes to its note, and one with a modifier is the browser's", () => {
+  const { container } = render(
+    <>
+      <MarkedText ranges={[{ start: 0, end: 2, id: "tense" }]} text="go home" />
+      <AnnotationList items={[{ id: "tense", after: "went" }]} />
+    </>,
+  );
+  const mark = container.querySelector(".fui-mark")!;
+  expect(fireEvent.click(mark, { ctrlKey: true })).toBe(true);
+  expect(document.activeElement).toBe(document.body);
+  expect(fireEvent.click(mark)).toBe(false);
+  expect(document.activeElement).toBe(container.querySelector("li"));
 });

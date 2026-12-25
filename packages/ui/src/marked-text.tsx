@@ -26,10 +26,14 @@ const LABELS: MarkLabels & AnnotationLabels = {
 
 const useDigits = (locale?: Intl.LocalesArgument) => numberFormat(useLocale(locale), { useGrouping: false });
 
-/** A link to a place on this page that takes the focus there and leaves the address alone, which an app may route by. */
+/**
+ * A link to a place on this page that takes the focus there and leaves the address alone, which an app may route by. A press with
+ * a modifier is the browser's: a new tab.
+ */
 const linkTo = (id: string) => ({
   href: `#${id}`,
   onClick(event: MouseEvent) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const place = document.getElementById(id);
     if (place) focusStart(place);
