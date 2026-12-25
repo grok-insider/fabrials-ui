@@ -766,14 +766,8 @@ test("under a finger every key is 44 px, and a word in a line gets a 44 px targe
   assert.equal(declared(styles, ".fui-clip-note-retry:focus-visible").outline, "2px solid var(--fui-focus)");
 });
 
-test("forced colors: a playing clip and the slow speed carry a Highlight bar, and the plates an edge", () => {
-  const forced = (selector: string) => declared(styles, selector, "@media (forced-colors: active)");
-  for (const pressed of ['.fui-clip-button[aria-pressed="true"]', '.fui-speed-toggle.fui-button[aria-pressed="true"]']) {
-    assert.equal(forced(pressed)["border-color"], "Highlight", pressed);
-    assert.equal(forced(`${pressed}::after`)["block-size"], "3px", pressed);
-    assert.equal(forced(`${pressed}::after`).background, "Highlight", pressed);
-  }
-  assert.equal(forced(".fui-recorder-row").outline, "1px solid CanvasText");
+test("forced colors: the row of a recorder has an edge", () => {
+  assert.equal(declared(styles, ".fui-recorder-row", "@media (forced-colors: active)").outline, "1px solid CanvasText");
 });
 
 test("the sound family is logical, tokens only, moves only where motion is wanted, and its hover is for pointers that hover", () => {

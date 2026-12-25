@@ -61,23 +61,6 @@
       min-block-size: 2.75rem;
     }
   }
-  @media (forced-colors: active) {
-    /* Forced colors: a clip that plays and the slow speed lose their tint, so each carries a Highlight edge and a bar under
-       its label. */
-    .fui-clip-button[aria-pressed="true"],
-    .fui-speed-toggle.fui-button[aria-pressed="true"] {
-      border-color: Highlight;
-    }
-    .fui-clip-button[aria-pressed="true"]::after,
-    .fui-speed-toggle.fui-button[aria-pressed="true"]::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0.25rem;
-      inset-block-end: 2px;
-      block-size: 3px;
-      background: Highlight;
-    }
-  }
   /* RecorderPanel: a row that keeps its height from the microphone to the take, and a line under it. Its start is as wide as a key,
      so the microphone, the meter and Play stand on one centre and the words never begin anywhere else. They are the size of the
      key's words, and share their baseline. */

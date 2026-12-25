@@ -369,14 +369,6 @@
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
-    .fui-toggle[data-pressed]::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0.25rem;
-      inset-block-end: 2px;
-      block-size: 3px;
-      background: Highlight;
-    }
   }
   .fui-toggle-group[data-indicator]::before {
     content: "";
@@ -452,8 +444,7 @@
     background: var(--fui-fill-press);
   }
   @media (forced-colors: active) {
-    /* A key of its own is a fill, which a forced palette flattens: it gets its hairline back, and pressed keeps the Highlight bar
-       every toggle has. */
+    /* A key of its own is a fill, which a forced palette flattens: it gets its hairline back. */
     .fui-toggle-default,
     .fui-toggle-outline {
       outline: 1px solid CanvasText;
@@ -466,9 +457,6 @@
     .fui-toggle-group[data-disabled],
     .fui-toggle[data-disabled] {
       outline-color: GrayText;
-    }
-    .fui-toggle[data-disabled][data-pressed]::after {
-      background: GrayText;
     }
   }
   /* A chip is a value that can be taken back: a filter that is on, one of the values of a Combobox. Only the key at its end

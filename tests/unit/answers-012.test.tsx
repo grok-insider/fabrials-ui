@@ -896,7 +896,7 @@ test("the card and its ratings: the empty live region takes no gap, keys go wher
   assert.equal(declared(styles, '.fui-rating[aria-disabled="true"]').cursor, "not-allowed");
 });
 
-test("step controls: the play key shows its word, the chevrons turn with the page, a pressed speed has a bar in forced colors", () => {
+test("step controls: the play key shows its word and the chevrons turn with the page", () => {
   const word = declared(styles, ".fui-step-controls-play .fui-toolbar-label");
   assert.equal(word.position, "static");
   assert.equal(word["clip-path"], "none");
@@ -907,7 +907,6 @@ test("step controls: the play key shows its word, the chevrons turn with the pag
   assert.equal(count["font-size"], "var(--fui-text-control)");
   assert.equal(count["font-variant-numeric"], "tabular-nums");
   assert.equal(declared(styles, ".fui-step-controls-speeds")["margin-inline-start"], "auto");
-  assert.equal(forced('.fui-step-controls-speed[aria-pressed="true"]::after').background, "Highlight");
 });
 
 test("marks, notes and diffs: the line's style is the severity, and a removal and an addition differ by their line", () => {

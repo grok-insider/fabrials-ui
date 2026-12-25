@@ -100,6 +100,20 @@
       border-color: GrayText;
       color: GrayText;
     }
+    /* Pressed is a fill, which a forced palette flattens: a bar inside the key says it. */
+    .fui-button[aria-pressed="true"]::after,
+    .fui-toggle[data-pressed]::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0.25rem;
+      inset-block-end: 2px;
+      block-size: 3px;
+      background: Highlight;
+    }
+    .fui-button[aria-pressed="true"]:is(:disabled, [data-disabled]):not([data-loading])::after,
+    .fui-toggle[data-disabled][data-pressed]::after {
+      background: GrayText;
+    }
   }
   /* A button is a flat fill, never narrower than it is tall. A pointer moves it one step of colour, holding it one more, at once:
      colour answers, nothing moves. */
