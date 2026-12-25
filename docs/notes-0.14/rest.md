@@ -21,6 +21,7 @@
 
 - **`NavTabs` keeps the current page in view** in a strip that does not fit, as `Tabs` does. A product that scrolled it by hand can delete that code.
 - **A sidebar folded to icons marks the row that holds the current one.** The rows under it are not there, so nothing said where the person was.
+- **A strip of tabs and a table that scroll sideways fade towards the side where there is more**, so a cut between two columns is not taken for the end. At the end, and where everything fits, nothing fades. It is CSS alone (a scroll timeline: Chrome and Edge 115, Safari 26); another browser shows the cut, as before.
 
 ## Catalogue
 
@@ -29,4 +30,4 @@ Done in this branch: `Button` (`loading`), `Combobox` (Escape), `FieldSet` (`dis
 ## Requests
 
 - `FieldSet disabled` and the checks, switches and radios (asked in `controls.md`): answered.
-- x-tracker's `TabScroll` (`users/[id]/page.tsx`): `NavTabs` brings the current page into view by itself.
+- x-tracker's `TabScroll` (`users/[id]/page.tsx`): `NavTabs` brings the current page into view and fades the edge that hides more. The product deletes it, with the rules on `data-fade`.

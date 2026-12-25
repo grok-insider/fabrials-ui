@@ -169,6 +169,31 @@ test("a strip of links keeps the current page in view, where it begins and when 
   await expect.poll(() => strip.evaluate((node) => node.scrollLeft)).toBe(0);
 });
 
+test("a strip fades towards the side where there is more of it, not where it fits and not while a key is in it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page, "tabs", 390);
+  const strip = page.getByTestId("strip").locator(".fui-tabs-strip");
+  /** How much of each fade stands in the strip, the left one and the right one. */
+  const fades = (target: Locator) =>
+    target.evaluate((node) => {
+      const { maskImage, maskPosition } = getComputedStyle(node);
+      if (maskImage === "none") return null;
+      const [left, right] = maskPosition.split(", ").map((at) => Math.abs(parseFloat(at)) / 32);
+      return [1 - left!, right!];
+    });
+  for (const [share, seen] of [[0, [0, 1]], [0.5, [1, 1]], [1, [1, 0]]] as const) {
+    await strip.evaluate((node, share) => {
+      node.style.scrollSnapType = "none";
+      node.scrollTo({ left: share * (node.scrollWidth - node.clientWidth), behavior: "instant" });
+    }, share);
+    await expect.poll(() => fades(strip), `${share} of the way`).toEqual(seen);
+  }
+  expect(await fades(page.getByTestId("links").locator(".fui-tabs-strip"))).toBeNull();
+  await strip.getByRole("tab", { selected: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => fades(strip)).toBeNull();
+});
+
 test("a strip whose tabs fit has nothing to scroll", async ({ page }) => {
   await open(page, "tabs");
   const links = page.getByTestId("links").locator(".fui-tabs-strip");
