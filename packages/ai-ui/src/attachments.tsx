@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { Spinner, canonicalSize, formatBytes, useLabels, useLocale } from "@fabrials/ui";
-import { useArrivals } from "./agent";
+import { useArrivals } from "./work-time";
 import { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
 import {
   AlertIcon,

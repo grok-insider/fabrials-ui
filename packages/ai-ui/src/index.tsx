@@ -137,29 +137,19 @@ export {
 } from "./chat-message";
 export {
   AgentMark,
-  AgentThinking,
   agentActivities,
-  ContextMeter,
-  GenerationFrame,
-  TaskList,
-  formatTokens,
-  useArrivals,
-  useWorkTime,
   type AgentActivity,
   type AgentMarkProps,
   type AgentMarkVariant,
   type AgentOutcome,
-  type AgentThinkingProps,
   type AgentTone,
-  type ContextMeterProps,
-  type ContextPart,
-  type GenerationFrameProps,
-  type GenerationStatus,
-  type TaskItem,
-  type TaskListLabels,
-  type TaskListProps,
-  type TaskStatus,
-} from "./agent";
+} from "./agent-mark";
+export { AgentThinking, type AgentThinkingProps } from "./agent-thinking";
+export { TaskList, type TaskItem, type TaskListLabels, type TaskListProps, type TaskStatus } from "./task-list";
+export { ContextMeter, type ContextMeterProps, type ContextPart } from "./context-meter";
+export { GenerationFrame, type GenerationFrameProps, type GenerationStatus } from "./generation-frame";
+export { useArrivals, useWorkTime } from "./work-time";
+export { formatTokens } from "./format";
 export {
   ChatComposer,
   ComposerButton,

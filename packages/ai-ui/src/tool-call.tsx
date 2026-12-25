@@ -4,7 +4,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { ActivityDisclosure } from "./activity";
-import { AgentMark } from "./agent";
+import { AgentMark } from "./agent-mark";
 import { CodeLines, formatDuration, useLabels, useLocale } from "@fabrials/ui";
 import { classes } from "./shared";
 

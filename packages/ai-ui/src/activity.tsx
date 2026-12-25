@@ -11,8 +11,9 @@ import {
   SearchIcon,
 } from "./chat-icons";
 import { SourceFavicon, hostnameFromUrl, sourcePath, type FaviconResolver } from "./citations";
-import { WorkLabel, useArrivals, useWorkTime } from "./agent";
 import { classes } from "./shared";
+import { WorkLabel } from "./work-label";
+import { useArrivals, useWorkTime } from "./work-time";
 
 export function ActivityIcon({ icon, live, className }: { icon: ReactNode; live: boolean; className?: string }) {
   return (
