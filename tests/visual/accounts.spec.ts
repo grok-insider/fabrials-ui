@@ -145,7 +145,7 @@ test("a disclosure opens from the keyboard and the table under it is reachable",
   // A table that fits is not a tab stop; one in a pane too narrow for it is, and the keyboard can reach it.
   const narrow = page.locator('[data-testid="narrow-table"] .fui-table-scroll');
   await expect(narrow).toHaveAttribute("role", "region");
-  await expect(narrow).toHaveAttribute("aria-label", "Scrollable table");
+  await expect(narrow).toHaveAttribute("aria-label", "Consumption breakdown table");
   expect(await narrow.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
   await expect(narrow).toHaveAttribute("tabindex", "0");
   await narrow.focus();
@@ -154,6 +154,45 @@ test("a disclosure opens from the keyboard and the table under it is reachable",
   expect(await fits.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(false);
   await expect(fits).not.toHaveAttribute("role");
   await expect(fits).not.toHaveAttribute("tabindex");
+});
+
+test("the breakdown is read by one thing at a time, chosen from the keyboard, and its figures share their edge", async ({ page }) => {
+  await open(page);
+  const consumption = block(page, "Consumption").locator(".fb-consumption").first();
+  const group = consumption.getByRole("combobox", { name: "Group by", exact: true });
+  await expect(group).toHaveValue("daily");
+  await group.focus();
+  await page.keyboard.press("m");
+  await expect(group).toHaveValue("models");
+  const table = consumption.getByRole("table", { name: "Consumption breakdown", exact: true });
+  await expect(table.getByRole("columnheader")).toHaveText(["Model", "Requests", "Tokens", "Known cost"]);
+  await expect(table.getByRole("rowheader")).toHaveText(["grok-4.7-fast", "gpt-6-sol", "grok-4.7"]);
+  const ends = await table.locator("tbody td:last-child").evaluateAll((cells) =>
+    cells.map((cell) => {
+      const range = document.createRange();
+      range.selectNodeContents(cell.lastChild!);
+      return Math.round(range.getBoundingClientRect().right);
+    }),
+  );
+  expect(new Set(ends).size).toBe(1);
+});
+
+test("the three figures fill their plate at every width", async ({ page }) => {
+  await open(page);
+  const figures = block(page, "Consumption").locator(".fui-stat-group").first();
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const short = await figures.evaluate((plate) => {
+      const ends = new Map<number, number>();
+      for (const cell of plate.children) {
+        const { top, right } = cell.getBoundingClientRect();
+        ends.set(Math.round(top), right);
+      }
+      const { right } = plate.getBoundingClientRect();
+      return [...ends.values()].filter((end) => right - end > 24);
+    });
+    expect(short, `a row of figures ends early at ${width}`).toEqual([]);
+  }
 });
 
 test("the Spanish frame says nothing in the defaults' English", async ({ page }) => {

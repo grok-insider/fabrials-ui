@@ -210,7 +210,7 @@ export const CONSUMPTION_SNAPSHOTS: Array<LocalUsageSnapshotV2> = [
       { date: "2026-03-10", tokens: 184_320, estimated_usd: 1.42 },
       { date: "2026-03-11", tokens: 96_140, estimated_usd: 0.78 },
     ],
-    period_totals: { tokens: 280_460, known_usd: 2.2, partial: false },
+    period_totals: null,
     models: [
       { model: "grok-4.7-fast", requests: 41, tokens: 240_000, estimated_usd: 1.9 },
       { model: "grok-4.7", requests: 6, tokens: 40_460, estimated_usd: 0.3 },
@@ -222,8 +222,8 @@ export const CONSUMPTION_SNAPSHOTS: Array<LocalUsageSnapshotV2> = [
     revision: 4,
     observed_at_ms: NOW - 26 * HOUR,
     partial: true,
-    days: [{ date: "2026-03-11", tokens: 42_100, estimated_usd: 0.36 }],
-    period_totals: null,
+    days: [{ date: "2026-03-11", tokens: 30_000, estimated_usd: 0.26 }],
+    period_totals: { tokens: 12_100, known_usd: 0.1, partial: true },
     models: [{ model: "gpt-6-sol", requests: 12, tokens: 42_100, estimated_usd: 0.36 }],
   },
 ];
@@ -340,45 +340,34 @@ export const MIGRATION_INVITATION: MigrationInvitation = {
   expiresAtMs: NOW + HOUR,
 };
 
-export const REPORT = (() => {
-  const total = {
-    key: "total",
-    tokens: 322_560,
-    unknown_token_records: 1,
-    known_usd: 2.56,
-    partial: true,
-    records: 61,
-  };
-  return {
-    revision: 12,
-    sources: [
-      { source: "workstation-ada-01", client: "workstation-ada-01", state: "ready" as const, last_success_ms: NOW - 4 * MINUTE, revision: 12, records: 3, detail: null },
-      { source: "laptop-ada-02", client: "laptop-ada-02", state: "partial" as const, last_success_ms: NOW - 26 * HOUR, revision: 4, records: 1, detail: "One day could not be read." },
-      { source: "server-ada-03", client: "server-ada-03", state: "needs_connection" as const, last_success_ms: null, revision: 0, records: 0, detail: null },
-    ],
-    total,
-    daily: [
-      { key: "2026-03-10", tokens: 184_320, unknown_token_records: 0, known_usd: 1.42, partial: false, records: 41 },
-      { key: "2026-03-11", tokens: 138_240, unknown_token_records: 1, known_usd: 1.14, partial: true, records: 20 },
-    ],
-    period_totals: [
-      { key: "workstation-ada-01", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 },
-      { key: "laptop-ada-02", tokens: 42_100, unknown_token_records: 1, known_usd: 0.36, partial: true, records: 12 },
-    ],
-    clients: [
-      { key: "workstation-ada-01", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 },
-      { key: "laptop-ada-02", tokens: 42_100, unknown_token_records: 1, known_usd: 0.36, partial: true, records: 12 },
-    ],
-    models: [
-      { key: "grok-4.7-fast", tokens: 240_000, unknown_token_records: 0, known_usd: 1.9, partial: false, records: 41 },
-      { key: "gpt-6-sol", tokens: 82_560, unknown_token_records: 1, known_usd: 0.66, partial: true, records: 20 },
-    ],
-    sessions: [{ key: "session-ada", tokens: 12_480, unknown_token_records: 0, known_usd: 0.11, partial: false, records: 3 }],
-    projects: [{ key: "palanaeum", tokens: 96_140, unknown_token_records: 0, known_usd: 0.78, partial: false, records: 18 }],
-    records: [],
-    records_truncated: false,
-  };
-})();
+/** What three clients did. The Codex totals come without days, so they are in `period_totals` and in no row of `daily`. */
+export const REPORT = {
+  revision: 12,
+  sources: [
+    { source: "grok-cli", client: "grok-cli", state: "ready" as const, last_success_ms: NOW - 4 * MINUTE, revision: 12, records: 49, detail: null },
+    { source: "codex-cli", client: "codex-cli", state: "partial" as const, last_success_ms: NOW - 26 * HOUR, revision: 4, records: 12, detail: "One day could not be read." },
+    { source: "antigravity", client: "antigravity", state: "needs_connection" as const, last_success_ms: null, revision: 0, records: 0, detail: null },
+  ],
+  total: { key: "total", tokens: 322_560, unknown_token_records: 1, known_usd: 2.56, partial: true, records: 61 },
+  daily: [
+    { key: "2026-03-10", tokens: 184_320, unknown_token_records: 0, known_usd: 1.42, partial: false, records: 31 },
+    { key: "2026-03-11", tokens: 96_140, unknown_token_records: 1, known_usd: 0.78, partial: true, records: 18 },
+  ],
+  period_totals: [{ key: "codex-cli", tokens: 42_100, unknown_token_records: 0, known_usd: 0.36, partial: true, records: 12 }],
+  clients: [
+    { key: "grok-cli", tokens: 280_460, unknown_token_records: 1, known_usd: 2.2, partial: true, records: 49 },
+    { key: "codex-cli", tokens: 42_100, unknown_token_records: 0, known_usd: 0.36, partial: true, records: 12 },
+  ],
+  models: [
+    { key: "grok-4.7-fast", tokens: 240_000, unknown_token_records: 0, known_usd: 1.9, partial: false, records: 41 },
+    { key: "gpt-6-sol", tokens: 42_100, unknown_token_records: 0, known_usd: 0.36, partial: true, records: 12 },
+    { key: "grok-4.7", tokens: 40_460, unknown_token_records: 1, known_usd: 0.3, partial: true, records: 8 },
+  ],
+  sessions: [{ key: "session-ada", tokens: 12_480, unknown_token_records: 0, known_usd: 0.11, partial: false, records: 3 }],
+  projects: [{ key: "example-app", tokens: 96_140, unknown_token_records: 1, known_usd: 0.78, partial: true, records: 18 }],
+  records: [],
+  records_truncated: false,
+};
 
 export const EMPTY_REPORT = {
   revision: 0,

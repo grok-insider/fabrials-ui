@@ -218,9 +218,51 @@
     cursor: default;
     color: var(--muted-foreground);
   }
-  .fb-table-wrap {
+  .fb-consumption {
+    --fui-item-inset: 0px;
+    container: fb-consumption / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fui-space-6);
+  }
+  /* Three figures in two columns: the last one takes the row that it would leave half empty. */
+  @container fb-consumption (min-width: 19rem) and (max-width: 28.49rem) {
+    .fb-consumption > .fui-stat-group > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+  /* The key of the picker is 8 px over the table at both of its sizes. */
+  .fb-consumption .fui-section-header {
+    margin-block-end: calc(var(--fui-header-lift) + var(--fui-space-2));
+  }
+  /* A choice of what to look at: its name beside it, as quiet as a line about it, and a list as wide as its words. */
+  .fb-picker {
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--fui-space-2);
     max-inline-size: 100%;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
+    white-space: nowrap;
+  }
+  .fb-picker > .fui-input {
+    flex: 0 1 auto;
+    inline-size: auto;
     min-inline-size: 0;
+  }
+  /* A name with no place to break breaks anywhere, and keeps room for a date: past that, the table scrolls. */
+  .fb-row-name {
+    min-inline-size: 6rem;
+    overflow-wrap: anywhere;
+  }
+  .fb-partial {
+    margin-inline-end: var(--fui-space-2);
+    color: var(--muted-foreground);
+  }
+  .fb-table-note {
+    margin-block-start: var(--fui-space-3);
   }
   .fb-provider-icon svg {
     inline-size: 100%;
@@ -269,20 +311,11 @@
   .fb-linked-account-usage {
     font-size: var(--fui-text-xs);
   }
-  .fb-consumption-filters {
-    display: flex;
-    align-items: end;
-    flex-wrap: wrap;
-    gap: var(--fui-space-4);
-  }
-  .fb-consumption-filters label,
   .fb-consumption-device {
     display: grid;
     gap: var(--fui-space-2);
     font-size: var(--fui-text-xs);
     color: var(--muted-foreground);
-  }
-  .fb-consumption-device {
     max-inline-size: 28rem;
     margin-block: var(--fui-space-4);
   }

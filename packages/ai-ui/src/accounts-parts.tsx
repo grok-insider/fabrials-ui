@@ -3,8 +3,17 @@
 
 import { useMemo, type ComponentProps, type ReactNode } from "react";
 import { CircleAlert, TriangleAlert } from "lucide-react";
-import { LocalTime, formatDate, localTimeIso, useClock, useHydrated, useLabels, type FabrialsLabels, type LocalTimeValue } from "@fabrials/ui";
-import { withWords, type AccountsLabels, type SomeOf } from "./accounts-labels";
+import {
+  LocalTime,
+  formatDate,
+  localTimeIso,
+  useClock,
+  useHydrated,
+  useLabels,
+  type FabrialsLabels,
+  type LocalTimeValue,
+} from "@fabrials/ui";
+import { withWords, type AccountsHeadingLevel, type AccountsLabels, type SomeOf } from "./accounts-labels";
 import { classes } from "./shared";
 
 const NONE: NonNullable<FabrialsLabels["accounts"]> = {};
@@ -18,6 +27,9 @@ export function useWords<Piece extends keyof AccountsLabels>(
   const provided = useLabels("accounts", NONE)[piece] as SomeOf<AccountsLabels[Piece]> | undefined;
   return useMemo(() => withWords(withWords(defaults, provided), own), [defaults, provided, own]);
 }
+
+/** The heading level of what stands under a title. */
+export const levelUnder = (level: AccountsHeadingLevel) => Math.min(6, level + 1) as AccountsHeadingLevel;
 
 /** What decides how a moment reads: the clock, the language and the zone. */
 export type Reader = { now: number | null; locale?: Intl.LocalesArgument; timeZone?: string };

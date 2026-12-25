@@ -57,6 +57,7 @@ const hostedApi: HostedMigrationApi = {
 };
 
 const snapshots = async () => ({ snapshots: CONSUMPTION_SNAPSHOTS });
+const noSnapshots = async () => ({ snapshots: [] });
 const firstPage = async () => PRIVATE_PAGE;
 const emptyPage = async () => ({ observations: [], before: null, has_more: false });
 const noAnswer = () => new Promise<never>(() => {});
@@ -139,20 +140,18 @@ function Bench() {
         </Frame>
         <SynchronizedAccounts accounts={LONG_ACCOUNT} />
       </Block>
-      <Block title="Consumption" description="Reported, empty, and the synchronized view with its device picker.">
-        <Frame width={720}>
-          <ConsumptionView report={REPORT} />
-        </Frame>
-        <Frame width={720}>
-          <ConsumptionView report={EMPTY_REPORT} synchronized />
-        </Frame>
-        <Frame width={720}>
-          <SynchronizedConsumption load={snapshots} />
-        </Frame>
-        {/* A pane too narrow for the table: the region scrolls, and only then is it a tab stop. */}
+      <Block title="Consumption" description="Three figures, the breakdown by one thing at a time and the state of each source. Then a period without anything.">
+        <ConsumptionView report={REPORT} />
+        <ConsumptionView report={EMPTY_REPORT} synchronized />
+      </Block>
+      <Block title="Consumption in a narrow pane" description="Too narrow for the table: its region scrolls, and only then is it a tab stop.">
         <div data-testid="narrow-table" lang="en" style={{ width: "230px" }}>
           <ConsumptionView report={REPORT} synchronized />
         </div>
+      </Block>
+      <Block title="Consumption of your installations" description="What they share, one device at a time.">
+        <SynchronizedConsumption headingLevel={3} load={snapshots} />
+        <SynchronizedConsumption headingLevel={3} load={noSnapshots} />
       </Block>
       <Block title="Private history" description="A page with the three kinds of reading, an empty one, a failure, and the loading state a server shows.">
         <Frame width={640}>

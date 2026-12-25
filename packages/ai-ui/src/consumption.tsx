@@ -1,33 +1,61 @@
 "use client";
 
+import { useState, type ComponentProps } from "react";
 import {
-  Card,
-  CardContent,
-  CardHeader,
   Disclosure,
+  DisclosurePanel,
   DisclosureSummary,
-  Label,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
   NativeSelect,
+  SectionHeader,
+  Stat,
+  StatGroup,
+  StatePanel,
+  StatusDot,
   Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  formatCount,
+  formatDate,
   formatMoney,
-  numberFormat,
   useLocale,
+  type Tone,
 } from "@fabrials/ui";
-import * as React from "react";
-
-import type { ConsumptionReport as Report, SourceStatus } from "./contracts";
+import type { ConsumptionReport as Report, ImportState, SourceStatus } from "./contracts";
 import {
   consumptionViewLabels,
   type AccountsHeadingLevel,
   type ConsumptionGroup,
   type ConsumptionViewLabelOverrides,
 } from "./accounts-labels";
-import { useWords } from "./accounts-parts";
+import { levelUnder, useWords } from "./accounts-parts";
 import { classes } from "./shared";
+
 export type { ConsumptionTotal } from "./contracts";
 export type ConsumptionSource = SourceStatus;
 export type ConsumptionReport = Omit<Report, "records" | "records_truncated">;
 
+const GROUPS: ConsumptionGroup[] = ["daily", "period_totals", "clients", "models", "sessions", "projects"];
+
+const STATE_TONE: Record<ImportState, Tone> = {
+  ready: "success",
+  no_activity: "neutral",
+  no_data: "neutral",
+  needs_connection: "warning",
+  unsupported_format: "warning",
+  partial: "warning",
+  error: "danger",
+};
+
+/** What a set of clients used: three figures, the breakdown by one thing at a time, and how each source is doing. */
 export function ConsumptionView({
   report,
   synchronized = false,
@@ -36,137 +64,102 @@ export function ConsumptionView({
   headingLevel = 2,
   className,
   ...props
-}: Omit<React.ComponentProps<"div">, "children"> & {
+}: Omit<ComponentProps<"div">, "children"> & {
   report: ConsumptionReport;
+  /** The report comes from a synchronized installation, which shares neither sessions nor projects. */
   synchronized?: boolean;
   labels?: ConsumptionViewLabelOverrides;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
-  /** The title of each block. Two by default, as 0.11 wrote it. */
+  /** The title of the breakdown. What is under it follows; every level looks the same. */
   headingLevel?: AccountsHeadingLevel;
 }) {
   const locale = useLocale(ownLocale);
   const text = useWords("consumptionView", consumptionViewLabels, labels);
-  const number = numberFormat(locale);
-  const Heading = `h${headingLevel}` as "h2";
-  const [group, setGroup] = React.useState<ConsumptionGroup>("daily");
-  const body = (
-    <>
-      <div className="fb-grid">
-        <Card className="fb-card-layout">
-          <CardHeader>
-            <Heading>{text.tokens}</Heading>
-          </CardHeader>
-          <CardContent className="fb-content-layout">
-            <strong>{number.format(report.total.tokens)}</strong>
-            <p className="fb-muted">
-              {text.recordedBy(report.total.unknown_token_records > 0)}
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="fb-card-layout">
-          <CardHeader>
-            <Heading>{text.knownCost}</Heading>
-          </CardHeader>
-          <CardContent className="fb-content-layout">
-            <strong>{formatMoney(report.total.known_usd, { locale })}</strong>
-            <p className="fb-muted">{text.knownCostNote(report.total.partial)}</p>
-          </CardContent>
-        </Card>
-        <Card className="fb-card-layout">
-          <CardHeader>
-            <Heading>{text.sourcesWithData}</Heading>
-          </CardHeader>
-          <CardContent className="fb-content-layout">
-            <strong>
-              {report.sources.filter((source) => source.records > 0).length}
-            </strong>
-            <p className="fb-muted">{text.sourcesNote}</p>
-          </CardContent>
-        </Card>
-      </div>
-      <Card className="fb-card-layout">
-        <CardHeader className="fb-row fb-consumption-filters">
-          <Heading>{text.breakdown}</Heading>
-          <Label>
-            {text.groupBy}{" "}
-            <NativeSelect
-              value={group}
-              onChange={(event) => setGroup(event.target.value as typeof group)}
-            >
-              <option value="daily">{text.groupOptions.daily}</option>
-              <option value="period_totals">
-                {text.groupOptions.period_totals}
-              </option>
-              <option value="clients">{text.groupOptions.clients}</option>
-              {(!synchronized || report.models.length > 0) && (
-                <option value="models">{text.groupOptions.models}</option>
-              )}
-              {!synchronized && (
-                <>
-                  <option value="sessions">{text.groupOptions.sessions}</option>
-                  <option value="projects">{text.groupOptions.projects}</option>
-                </>
-              )}
-            </NativeSelect>
-          </Label>
-        </CardHeader>
-        {group === "daily" && report.period_totals.length > 0 && (
-          <p className="fb-content-layout">{text.sessionTotalsNote}</p>
-        )}
-        <div className="fb-table-wrap">
-          <Table className="fb-table-layout">
-            <thead>
-              <tr>
-                <th scope="col">{text.groupHeadings[group]}</th>
-                {group === "models" && (
-                  <th scope="col">{text.requests}</th>
-                )}
-                <th scope="col">{text.tokensColumn}</th>
-                <th scope="col">{text.knownCostColumn}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report[group].map((row) => (
-                <tr key={row.key}>
-                  <th scope="row" style={{ overflowWrap: "anywhere" }}>
-                    {row.key}
-                  </th>
-                  {group === "models" && <td>{number.format(row.records)}</td>}
-                  <td>{number.format(row.tokens)}</td>
-                  <td>
-                    {formatMoney(row.known_usd, { locale })}
-                    {row.partial ? text.partial : ""}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
-        {!report[group].length && (
-          <p className="fb-content-layout">{text.empty}</p>
-        )}
-      </Card>
-      <Disclosure className="fb-card-layout">
-        <DisclosureSummary>{text.sourceStatus}</DisclosureSummary>
-        <CardContent className="fb-content-layout">
-          {report.sources.map((source) => (
-            <p key={source.client}>
-              <strong>{source.client}</strong> · {text.states[source.state]}
-              {source.detail && <> — {source.detail}</>}
-            </p>
-          ))}
-        </CardContent>
-      </Disclosure>
-    </>
-  );
-  // Without a class name or any other prop the blocks sit where the host put them, as they did in 0.11; a host that passes one
-  // gets them inside a single element that carries it.
-  const carries = className !== undefined || Object.keys(props).length > 0;
-  if (!carries) return body;
+  const [chosen, setChosen] = useState<ConsumptionGroup>("daily");
+  const groups = synchronized
+    ? GROUPS.filter((name) => name !== "sessions" && name !== "projects" && (name !== "models" || report.models.length > 0))
+    : GROUPS;
+  // Another device may not have the group that was chosen for the last one.
+  const group = groups.includes(chosen) ? chosen : "daily";
+  const { total, sources, [group]: rows } = report;
+  // A day is a date of the calendar and not a moment: it is the same one in every zone.
+  const nameOf = (key: string) => (group === "daily" && formatDate(key, { format: "date", locale, timeZone: "UTC" })) || key;
   return (
     <div {...props} className={classes("fb-consumption", className)}>
-      {body}
+      <StatGroup>
+        <Stat hint={text.recordedBy(total.unknown_token_records > 0)} label={text.tokens} value={formatCount(total.tokens, locale)} />
+        <Stat hint={text.knownCostNote(total.partial)} label={text.knownCost} value={formatMoney(total.known_usd, { locale })} />
+        <Stat hint={text.sourcesNote} label={text.sourcesWithData} value={formatCount(sources.filter(({ records }) => records > 0).length, locale)} />
+      </StatGroup>
+      <div>
+        <SectionHeader
+          actions={
+            <label className="fb-picker">
+              {text.groupBy}
+              <NativeSelect onChange={(event) => setChosen(event.target.value as ConsumptionGroup)} size="sm" value={group}>
+                {groups.map((name) => (
+                  <option key={name} value={name}>
+                    {text.groupOptions[name]}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+          }
+          headingLevel={headingLevel}
+          title={text.breakdown}
+        />
+        {rows.length > 0 ? (
+          <Table aria-label={text.breakdown}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{text.groupHeadings[group]}</TableHead>
+                {group === "models" && <TableHead numeric>{text.requests}</TableHead>}
+                <TableHead numeric>{text.tokensColumn}</TableHead>
+                <TableHead numeric>{text.knownCostColumn}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.key}>
+                  <TableHead className="fb-row-name" scope="row">
+                    {nameOf(row.key)}
+                  </TableHead>
+                  {group === "models" && <TableCell numeric>{formatCount(row.records, locale)}</TableCell>}
+                  <TableCell numeric>{formatCount(row.tokens, locale)}</TableCell>
+                  <TableCell numeric>
+                    {row.partial && <span className="fb-partial">{text.partial}</span>}
+                    {formatMoney(row.known_usd, { locale })}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        ) : (
+          <StatePanel headingLevel={levelUnder(headingLevel)} size="sm" state="empty" title={text.empty} />
+        )}
+        {group === "daily" && report.period_totals.length > 0 && <p className="fb-muted fb-table-note">{text.sessionTotalsNote}</p>}
+      </div>
+      {sources.length > 0 && (
+        <Disclosure>
+          <DisclosureSummary>{text.sourceStatus}</DisclosureSummary>
+          <DisclosurePanel>
+            <ItemGroup>
+              {sources.map(({ source, client, state, detail }) => (
+                <Item key={`${source}:${client}`}>
+                  <ItemContent>
+                    <ItemTitle>{client}</ItemTitle>
+                    {detail && <ItemDescription>{detail}</ItemDescription>}
+                  </ItemContent>
+                  <ItemActions>
+                    <StatusDot hollow={state === "no_activity" || state === "no_data"} label={text.states[state]} tone={STATE_TONE[state]} />
+                  </ItemActions>
+                </Item>
+              ))}
+            </ItemGroup>
+          </DisclosurePanel>
+        </Disclosure>
+      )}
     </div>
   );
 }

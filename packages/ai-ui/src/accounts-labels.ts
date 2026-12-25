@@ -214,11 +214,12 @@ export type ConsumptionViewLabels = {
   breakdown: string;
   groupBy: string;
   groupOptions: Record<ConsumptionGroup, string>;
-  /** The first column's heading per group. Its default is the group's own key, as 0.11 wrote it. */
+  /** The heading of the first column, for each group. */
   groupHeadings: Record<ConsumptionGroup, string>;
   requests: string;
   tokensColumn: string;
   knownCostColumn: string;
+  /** Before a cost that some data or prices are missing from. */
   partial: string;
   empty: string;
   sessionTotalsNote: string;
@@ -227,49 +228,45 @@ export type ConsumptionViewLabels = {
 };
 export const consumptionViewLabels: ConsumptionViewLabels = {
   tokens: "Tokens",
-  recordedBy: (incomplete) =>
-    `Recorded by your clients${incomplete ? " · token counts incomplete" : ""}`,
+  recordedBy: (incomplete) => (incomplete ? "Recorded by your clients, with some counts missing" : "Recorded by your clients"),
   knownCost: "Known cost",
-  knownCostNote: (partial) =>
-    partial
-      ? "Partial · some data or prices are unavailable"
-      : "Reported costs and list-price estimates",
+  knownCostNote: (partial) => (partial ? "Partial: some data or prices are unavailable" : "Reported costs and list-price estimates"),
   sourcesWithData: "Sources with data",
   sourcesNote: "Local consumption, separate from proxy traffic and quotas",
   breakdown: "Consumption breakdown",
   groupBy: "Group by",
   groupOptions: {
     daily: "Day",
-    period_totals: "Session / account totals",
+    period_totals: "Session and account totals",
     clients: "Client",
     models: "Model",
     sessions: "Session",
     projects: "Project",
   },
   groupHeadings: {
-    daily: "daily",
-    period_totals: "period_totals",
-    clients: "clients",
-    models: "models",
-    sessions: "sessions",
-    projects: "projects",
+    daily: "Day",
+    period_totals: "Account",
+    clients: "Client",
+    models: "Model",
+    sessions: "Session",
+    projects: "Project",
   },
   requests: "Requests",
   tokensColumn: "Tokens",
   knownCostColumn: "Known cost",
-  partial: " · partial",
-  empty: "No recorded usage in this period.",
+  partial: "partial",
+  empty: "No recorded usage in this period",
   sessionTotalsNote:
-    "Some sources report session or account totals. See “Session / account totals”; these are not split into estimated daily activity.",
+    "Some sources report a total for a session or an account instead of days. These are under “Session and account totals”.",
   sourceStatus: "Source status",
   states: {
-    ready: "ready",
-    no_activity: "no activity",
-    no_data: "no data",
-    needs_connection: "needs connection",
-    unsupported_format: "unsupported format",
-    partial: "partial",
-    error: "error",
+    ready: "Ready",
+    no_activity: "No activity",
+    no_data: "No data",
+    needs_connection: "Needs connection",
+    unsupported_format: "Unsupported format",
+    partial: "Partial",
+    error: "Error",
   },
 };
 

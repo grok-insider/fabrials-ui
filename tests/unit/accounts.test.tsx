@@ -60,7 +60,6 @@ import { aiStyles, declared, family, styleRules } from "./read-styles";
 const directory = new URL("./__baselines__/accounts/", import.meta.url);
 /** A clock and a zone, for what is written with them. */
 const UTC = { now: NOW, timeZone: "UTC" } as const;
-const CONSUMPTION_SOURCE = readFileSync(new URL("../../packages/ai-ui/src/consumption.tsx", import.meta.url), "utf8");
 
 test("every piece of the family renders what its file under __baselines__ holds", () => {
   assert.equal(Intl.DateTimeFormat().resolvedOptions().timeZone, "UTC", "the baselines were written in UTC");
@@ -124,7 +123,8 @@ test("a heading level a host asks for is the one it gets, and the headings insid
   // The provider is at two unless it is told otherwise, whatever the section's own level.
   assert.match(html(<SynchronizedAccounts headingLevel={3} accounts={SYNCHRONIZED} includeLinked />), /<h2 [^>]*>Grok<\/h2>/);
   assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked providerHeadingLevel={3} />), /<h3 [^>]*>Grok<\/h3>/);
-  assert.match(html(<ConsumptionView headingLevel={3} report={EMPTY_REPORT} />), /<h3>Tokens<\/h3>/);
+  assert.match(html(<ConsumptionView headingLevel={3} report={REPORT} />), /<h3 [^>]*>Consumption breakdown<\/h3>/);
+  assert.match(html(<ConsumptionView headingLevel={3} report={EMPTY_REPORT} />), /<h4 [^>]*>No recorded usage in this period<\/h4>/);
   assert.match(html(<PrivateHistoryView description="" fetchPage={never} headingLevel={3} />), /<h3>Private history<\/h3>/);
   assert.match(html(<ApiKeyForm onSave={async () => {}} headingLevel={4} />), /<h4>Connect with an API key<\/h4>/);
   const migration = <HostedMigration api={hostedApi} authorize={() => null} headingLevel={2} origin="https://relay.example.com" />;
@@ -154,13 +154,6 @@ test("a class name and any other prop reach the root, merged with the piece's ow
     assert.match(html, new RegExp(`class="[^"]*${own}[^"]*mine`), `${id} does not merge the class name`);
     assert.match(html, /data-testid="root"/, `${id} drops the rest of the props`);
   }
-  // The two that render several blocks keep their shape until a host has something to give them.
-  assert.ok(renderToStaticMarkup(<ConsumptionView report={EMPTY_REPORT} />).startsWith('<div class="fb-grid">'));
-  assert.ok(
-    renderToStaticMarkup(<ConsumptionView className="mine" report={EMPTY_REPORT} />).startsWith(
-      '<div class="fb-consumption mine"><div class="fb-grid">',
-    ),
-  );
 });
 
 test("a locale the host gives is the one every number and date is written in", () => {
@@ -231,6 +224,27 @@ test("the days of a local log are a table with a name for each column", () => {
   const html = renderToStaticMarkup(CASE("synchronized-accounts-linked"));
   assert.deepEqual([...html.matchAll(/<th scope="col"[^>]*>([^<]*)</g)].map((match) => match[1]), ["Date", "Tokens", "Estimated cost"]);
   assert.doesNotMatch(html, /<th>/);
+});
+
+test("the breakdown names its columns for what it groups by, its rows are headings, and a day is the same one in every zone", () => {
+  const table = (report = REPORT) => renderToStaticMarkup(<ConsumptionView report={report} />).match(/<table.*<\/table>/)![0];
+  assert.deepEqual([...table().matchAll(/<th scope="col"[^>]*>([^<]*)</g)].map((match) => match[1]), ["Day", "Tokens", "Known cost"]);
+  assert.deepEqual([...table().matchAll(/<th scope="row"[^>]*>([^<]*)</g)].map((match) => match[1]), ["Mar 10, 2026", "Mar 11, 2026"]);
+  assert.match(table(), /^<table[^>]*aria-label="Consumption breakdown"/);
+  // A cost that lacks data says so before the figure, so that the figures share their edge.
+  assert.match(table(), />partial<\/span>\$0\.78</);
+  assert.equal(table().match(/>partial</g)!.length, 1);
+  // A key that is no date is shown as it came.
+  assert.match(table({ ...REPORT, daily: [{ ...REPORT.daily[0]!, key: "Unknown" }] }), />Unknown</);
+});
+
+test("the state of a source is a word with its tone, and only a source that says more has a second line", () => {
+  const html = renderToStaticMarkup(<ConsumptionView report={REPORT} />);
+  const states = [...html.matchAll(/data-tone="(\w+)"[^>]*>(?:<[^>]*>)*([^<]+)</g)].map(([, tone, word]) => [tone, word]);
+  assert.deepEqual(states, [["success", "Ready"], ["warning", "Partial"], ["warning", "Needs connection"]]);
+  assert.equal(html.match(/One day could not be read\./g)!.length, 1);
+  assert.doesNotMatch(html, /[—·]/);
+  assert.doesNotMatch(renderToStaticMarkup(<ConsumptionView report={EMPTY_REPORT} />), /Source status/, "a list of nothing has no line to open it");
 });
 
 test("the provider's own lines about reset credits go when the inventory says the same", () => {
@@ -309,7 +323,7 @@ test("some of a group of words can be given, and the ones left out keep their de
   ]);
   const html = renderToStaticMarkup(<ConsumptionView labels={{ states: { partial: "a medias" } }} report={REPORT} />);
   assert.match(html, /a medias/);
-  assert.match(html, /needs connection/);
+  assert.match(html, /Needs connection/);
 });
 
 test("a provider sets the words of the whole family once, and a piece's own labels win over it", () => {
@@ -355,10 +369,6 @@ test("the accounts rules are logical, the dead ones are gone, and forced colors 
   assert.deepEqual(lines.filter((line) => /^(((margin|padding)-)?(left|right)|(max|min)-(width|height)|border-top):|^text-align: (left|right)/.test(line)), []);
   for (const dead of [".fb-empty", ".fb-table-scroll", ".fb-source-selection"])
     assert.equal(styles.includes(dead), false, `${dead} is still declared`);
-  assert.equal(declared(styles, ".fb-table-wrap")["max-inline-size"], "100%");
-  // A class a piece writes and the sheet never styles: listed, so nobody assumes it does something.
-  assert.match(CONSUMPTION_SOURCE, /className="fb-table-layout"/);
-  assert.equal(styles.includes(".fb-table-layout"), false);
   assert.equal(declared(styles, ".fb-log-button:focus-visible", "(forced-colors: active)").outline, "2px solid Highlight");
   assert.doesNotMatch(accounts, /#[0-9a-fA-F]{3,8}\b|rgba?\(|oklch\(/);
 });
