@@ -51,6 +51,7 @@ type Story = StoryObj<typeof meta>;
 const stack = { display: "grid", gap: "var(--fui-space-3)", minWidth: 0 } as const;
 const pair = { display: "flex", flexWrap: "wrap", gap: "var(--fui-space-3)", alignItems: "flex-start" } as const;
 const note = { margin: 0, color: "var(--muted-foreground)", fontSize: "var(--fui-text-xs)" } as const;
+const state = { ...note, minInlineSize: "6rem" } as const;
 // The sidebar's container is fixed to the window: a stage of its own keeps it in its box, as the sidebar bench does.
 const stage = {
   position: "relative",
@@ -314,11 +315,11 @@ function RenameExamples() {
         Commits: {calls}. Navigations: {navigations}
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)", fontSize: "var(--fui-text-sm)" }}>
-        <span style={note}>reading</span>
+        <span style={state}>reading</span>
         <EditableText label="Rename chat" onCommit={setTitle} value={title} />
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)", fontSize: "var(--fui-text-sm)" }}>
-        <span style={note}>with a pencil</span>
+        <span style={state}>with a pencil</span>
         <EditableText
           label="Rename chat"
           onCommit={(next) => {
@@ -330,11 +331,11 @@ function RenameExamples() {
         />
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)", fontSize: "var(--fui-text-sm)", minInlineSize: "18rem" }}>
-        <span style={note}>editing</span>
+        <span style={state}>editing</span>
         <EditableText defaultEditing label="Rename chat" onCommit={() => undefined} value="Harbour at night" />
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)", fontSize: "var(--fui-text-sm)" }}>
-        <span style={note}>pending</span>
+        <span style={state}>pending</span>
         <EditableText label="Rename chat" onCommit={() => undefined} pending value="Harbour at night" />
       </div>
       <div style={{ inlineSize: "16rem", border: "1px solid var(--sidebar-border)", borderRadius: "var(--fui-radius-lg)", overflow: "hidden" }}>

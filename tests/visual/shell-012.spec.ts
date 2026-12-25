@@ -2,22 +2,10 @@
 // what the account menu does, how the inset's bar and frame behave, a title renamed in place and the keyboard for a script
 // the device lacks. Assertions read state, geometry and the canvas's own pixels, never a picture of them.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const STORY = "/iframe.html?id=tests-shell-0-12--pieces&viewMode=story";
 const RENAME = "/iframe.html?id=tests-shell-0-12--rename-behaviour&viewMode=story";
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
 
 async function open(page: Page, theme = "light", story = STORY) {
   await page.goto(`${story}&globals=theme:${theme}`);
@@ -41,22 +29,14 @@ const box = async (locator: Locator) => {
   return { ...rect, right: rect.x + rect.width, bottom: rect.y + rect.height, cx: rect.x + rect.width / 2, cy: rect.y + rect.height / 2 };
 };
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`shell 0.12 ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      // The pictures load and paint; the one that does not load still keeps its surface.
-      await expect(page.locator('[data-testid="dither-source-ramp"] canvas[data-painted]')).toBeVisible();
-      await expect(page.locator('[data-testid="dither-source-broken"] canvas[data-failed]')).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`shell-012-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("shell-012", "tests-shell-0-12--pieces", {
+  ready: "#storybook-root h1",
+  look: async (page) => {
+    // The pictures load and paint; the one that does not load still keeps its surface.
+    await expect(page.locator('[data-testid="dither-source-ramp"] canvas[data-painted]')).toBeVisible();
+    await expect(page.locator('[data-testid="dither-source-broken"] canvas[data-failed]')).toBeVisible();
+  },
+});
 
 // --- the dither canvas ------------------------------------------------------------------------------------------------
 
@@ -306,6 +286,21 @@ test("a rename takes the field with its text selected, commits once, and gives t
   await expect(renameState(page)).toHaveText("Commits: 1. Refusals: 0. Value: Harbour by day");
   // The focus goes back to the pencil that opened the field, which is drawn again now.
   await expect(starter).toBeFocused();
+});
+
+test("the field opens on the text it replaces, with everything around it where it was", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page, "light", RENAME);
+  const words = await box(page.locator(".fui-editable-text-value").first());
+  const under = await box(page.getByRole("button", { name: "Rename the refused chat" }));
+  await page.getByRole("button", { name: "Rename the chat" }).click();
+  const input = field(page);
+  await expect(input).toBeFocused();
+  const from = await input.evaluate((node) => parseFloat(getComputedStyle(node).borderLeftWidth) + parseFloat(getComputedStyle(node).paddingLeft));
+  const opened = await box(input);
+  expect(Math.abs(opened.x + from - words.x)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(opened.cy - words.cy)).toBeLessThanOrEqual(0.5);
+  expect(await box(page.getByRole("button", { name: "Rename the refused chat" }))).toEqual(under);
 });
 
 test("Escape cancels the rename, and a row that is a link keeps its navigation", async ({ page }) => {

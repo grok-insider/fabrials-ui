@@ -485,7 +485,8 @@
   .fui-file-input-name .fui-truncated-text {
     display: block;
   }
-  /* ---- a title renamed where it is read ---- */
+  /* A title renamed where it is read. The pencil adds nothing to the line, and the field is that line, in its own type and in its
+     place, with the well drawn around it: nothing moves when the edit begins. */
   .fui-editable-text {
     display: inline-flex;
     align-items: center;
@@ -494,38 +495,24 @@
     max-inline-size: 100%;
   }
   .fui-editable-text-value {
-    flex: 1 1 auto;
     min-inline-size: 0;
     border-radius: var(--fui-radius-xs);
   }
-  .fui-editable-text-value:focus-visible {
-    outline: 2px solid var(--fui-focus);
-    outline-offset: 2px;
-  }
-  .fui-editable-text-field {
+  .fui-input.fui-editable-text-field {
+    --fui-editable-height: max(1lh + 0.75rem, var(--fui-control-height-sm));
     flex: 1 1 auto;
-    inline-size: 100%;
-    min-inline-size: 0;
-    block-size: var(--fui-control-height-sm);
-    padding-inline: var(--fui-space-2);
-    border: 1px solid var(--fui-control-border);
-    border-radius: var(--fui-radius-md);
-    background: var(--fui-field);
-    color: var(--foreground);
+    min-height: var(--fui-editable-height);
+    margin-block: calc((1lh - var(--fui-editable-height)) / 2);
+    margin-inline-start: calc(-1px - var(--fui-space-1-5));
+    padding: 0 var(--fui-space-1-5);
     font: inherit;
-    font-size: var(--fui-text-sm);
-  }
-  .fui-editable-text-field:focus-visible {
-    border-color: var(--fui-focus);
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    box-shadow: var(--fui-focus-halo);
   }
   .fui-editable-text[data-pending] .fui-editable-text-value {
     color: var(--muted-foreground);
   }
   .fui-editable-text-trigger.fui-button {
     flex: none;
+    margin-block: calc((1lh - var(--fui-size)) / 2);
     color: var(--muted-foreground);
   }
   .fui-editable-text-spinner.fui-spinner {
@@ -534,18 +521,9 @@
     block-size: 0.875rem;
     color: var(--muted-foreground);
   }
-  @media (forced-colors: active) {
-    .fui-editable-text-field:focus-visible,
-    .fui-editable-text-value:focus-visible {
-      outline-color: Highlight;
-    }
-  }
   @media (max-width: 767px), (pointer: coarse) {
-    /* iOS zooms the page into a field set under 16 px and does not zoom back. `.fui-input` is 1rem on a phone since 0.7;
-       these two came later and were not. */
-    .fui-number-field-input,
-    .fui-editable-text-field {
-      font-size: 1rem;
+    .fui-input.fui-editable-text-field {
+      font-size: max(1rem, 1em);
     }
   }
   .fui-count-field {

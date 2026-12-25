@@ -1,13 +1,17 @@
 "use client";
-// Origin: Radiant's rename-in-place of a sidebar chat title (the behaviour only). 0.12.
 
-import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent } from "react";
+import { useContext, useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type SyntheticEvent } from "react";
 import { Pencil } from "lucide-react";
 import { commitDecision } from "./editable-text-logic";
+import { FieldContext } from "./field-context";
 import { IconButton } from "./icon-button";
+import { Input } from "./input";
+import { useLabels } from "./labels";
 import { Spinner } from "./spinner";
 import { classes } from "./shared";
 import { TruncatedText } from "./truncated-text";
+
+const LABELS = { trigger: "Rename", pending: "Saving" };
 
 export type EditableTextProps = Omit<ComponentProps<"span">, "children" | "onChange" | "onError" | "onBlur"> & {
   value: string;
@@ -27,7 +31,7 @@ export type EditableTextProps = Omit<ComponentProps<"span">, "children" | "onCha
   showTrigger?: boolean;
   /** The pencil's name ("Rename"). */
   triggerLabel?: string;
-  /** The field's name for a screen reader ("Rename chat"). */
+  /** The field's name for a screen reader ("Rename chat"). Left out, it is the label of the `Field` around it, or `triggerLabel`. */
   label?: string;
   placeholder?: string;
   maxLength?: number;
@@ -45,8 +49,8 @@ export type EditableTextProps = Omit<ComponentProps<"span">, "children" | "onCha
 /**
  * A title renamed where it is read: Enter commits, Escape cancels, leaving the field commits, and a text that did not
  * change or came out empty calls nobody. The pencil or the text itself (`startOn`) opens the field, which takes focus with
- * its text selected; when editing ends, focus goes back to what started it. Put it inside a row that is a link and it
- * keeps the row from navigating while it is edited.
+ * its text selected; Enter and Escape give the focus back to what opened it. Put it inside a row that is a link and it keeps
+ * the row from navigating while it is edited.
  */
 export function EditableText({
   value,
@@ -58,18 +62,19 @@ export function EditableText({
   onEditingChange,
   startOn = "none",
   showTrigger = false,
-  triggerLabel = "Rename",
+  triggerLabel,
   label,
   placeholder,
   maxLength,
   selectOnEdit = true,
   dir = "auto",
   truncate = true,
-  pendingLabel = "Saving",
+  pendingLabel,
   className,
   fieldClassName,
   ...props
 }: EditableTextProps) {
+  const labels = useLabels("editableText", LABELS, { trigger: triggerLabel, pending: pendingLabel });
   const [uncontrolled, setUncontrolled] = useState(defaultEditing);
   const editing = editingProp ?? uncontrolled;
   const [draft, setDraft] = useState(value);
@@ -77,12 +82,16 @@ export function EditableText({
   const waiting = pendingProp === true || pendingValue !== null;
   const field = useRef<HTMLInputElement>(null);
   const display = useRef<HTMLSpanElement>(null);
-  const starter = useRef<HTMLElement | null>(null);
+  const root = useRef<HTMLSpanElement>(null);
   const ignoreBlur = useRef(false);
   const settled = useRef(0);
-  const root = useRef<HTMLSpanElement>(null);
-  const returnTo = useRef<{ node: HTMLElement | null; kind: "starter" | "text" } | null>(null);
+  /** The edit began here, so the pencil or the text gets the focus back when a key ends it. */
+  const goBack = useRef(false);
   const text = pendingValue ?? value;
+  const around = useContext(FieldContext);
+  const off = around?.disabled;
+  // With no pencil beside it the text is the keyboard's way in: a button that says what it does. Otherwise it is only text.
+  const textIsKey = startOn !== "none" && !showTrigger && !off;
 
   const setEditing = (next: boolean) => {
     if (editingProp === undefined) setUncontrolled(next);
@@ -97,21 +106,18 @@ export function EditableText({
     if (selectOnEdit) node.select();
   }, [editing, selectOnEdit]);
 
-  // The field is not mounted yet when editing ends, so the focus goes back on the frame after it does.
+  // What opened the field is drawn again when editing ends, so the focus goes back after that render.
   useEffect(() => {
-    if (editing) return;
-    const back = returnTo.current;
-    if (!back) return;
-    returnTo.current = null;
-    const node = back.node?.isConnected ? back.node : null;
-    const target =
-      back.kind === "text" ? display.current : (node ?? root.current?.querySelector<HTMLElement>('[data-slot="editable-text-trigger"]') ?? display.current);
-    target?.focus({ preventScroll: true });
+    if (editing || !goBack.current) return;
+    goBack.current = false;
+    (root.current?.querySelector<HTMLElement>('[data-slot="editable-text-trigger"]') ?? display.current)?.focus({ preventScroll: true });
   }, [editing]);
 
-  const start = (from: HTMLElement | null = null, kind: "starter" | "text" = "starter") => {
-    starter.current = kind === "text" ? null : (from ?? (typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null)));
-    returnTo.current = { node: starter.current, kind };
+  const start = (event: SyntheticEvent) => {
+    // What opens the field is the field's, not the row's: a link around it stays put.
+    event.preventDefault();
+    event.stopPropagation();
+    goBack.current = true;
     ignoreBlur.current = false;
     setDraft(value);
     setEditing(true);
@@ -178,11 +184,9 @@ export function EditableText({
     event.stopPropagation();
   };
 
-  // While the field is open the row around it (a link, a menu row) stays out of the way.
-  const swallow = (event: MouseEvent<HTMLInputElement>) => {
-    event.preventDefault();
-    event.stopPropagation();
-  };
+  // While the field is open the row around it (a link, a menu row) stays out of the way. A press keeps its default, which puts
+  // the caret where the pointer is.
+  const own = (event: SyntheticEvent) => event.stopPropagation();
 
   return (
     <span
@@ -195,9 +199,9 @@ export function EditableText({
       {...props}
     >
       {editing ? (
-        <input
+        <Input
           ref={field}
-          aria-label={label}
+          aria-label={label ?? (around?.labelledBy ? undefined : labels.trigger)}
           className={classes("fui-editable-text-field", fieldClassName)}
           dir={dir}
           maxLength={maxLength}
@@ -208,49 +212,39 @@ export function EditableText({
               ignoreBlur.current = false;
               return;
             }
+            // The person has gone somewhere else: the text is kept and the focus stays with them.
+            goBack.current = false;
             commit();
           }}
           onChange={(event) => setDraft(event.currentTarget.value)}
-          onClick={swallow}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }}
           onKeyDown={onKeyDown}
-          onMouseDown={swallow}
-          onPointerDown={swallow}
+          onMouseDown={own}
+          onPointerDown={own}
         />
       ) : (
         <span
           ref={display}
           className="fui-editable-text-value"
           dir={dir}
-          tabIndex={startOn === "none" ? -1 : 0}
+          {...(textIsKey ? { role: "button", tabIndex: 0, "aria-description": label ?? labels.trigger } : undefined)}
           onClick={
-            startOn === "none"
+            startOn === "none" || off
               ? undefined
               : (event) => {
                   if (event.detail === 1 && startOn === "doubleClick") return;
-                  // The click that opens the field is the field's, not the row's: a link around it stays put.
-                  event.preventDefault();
-                  event.stopPropagation();
-                  start(event.currentTarget, "text");
+                  start(event);
                 }
-          }
-          onDoubleClick={
-            startOn === "doubleClick"
-              ? (event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  start(event.currentTarget, "text");
-                }
-              : undefined
           }
           onKeyDown={
-            startOn === "none"
-              ? undefined
-              : (event) => {
-                  if (event.key !== "Enter" && event.key !== "F2") return;
-                  event.preventDefault();
-                  event.stopPropagation();
-                  start(event.currentTarget, "text");
+            textIsKey
+              ? (event) => {
+                  if (event.key === "Enter" || event.key === " " || event.key === "F2") start(event);
                 }
+              : undefined
           }
         >
           {truncate ? <TruncatedText>{text}</TruncatedText> : text}
@@ -260,19 +254,20 @@ export function EditableText({
         <IconButton
           className="fui-editable-text-trigger"
           data-slot="editable-text-trigger"
-          label={triggerLabel}
-          onClick={(event) => start(event.currentTarget)}
+          disabled={off}
+          label={labels.trigger}
+          onClick={start}
           size="icon-xs"
           variant="ghost"
         >
-          <Pencil aria-hidden size={14} />
+          {waiting ? <Spinner aria-hidden className="fui-editable-text-spinner" /> : <Pencil aria-hidden size={14} />}
         </IconButton>
       ) : null}
       {waiting ? (
         <>
-          <Spinner aria-hidden className="fui-editable-text-spinner" />
+          {showTrigger && !editing ? null : <Spinner aria-hidden className="fui-editable-text-spinner" />}
           <span className="fui-sr-only" role="status">
-            {pendingLabel}
+            {labels.pending}
           </span>
         </>
       ) : null}
