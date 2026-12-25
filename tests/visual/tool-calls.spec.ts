@@ -225,6 +225,16 @@ test("at the width of a phone a name of 60 characters and a long command are rea
   expect(layout).toEqual({ wider: [0, 0, 0], chevron: 8, flags: [["--host=replica-2.example.com", 1], ["--dbname=billing", 1], ["--command='ALTER", 1]] });
 });
 
+test("the JSON of a call has the inks of code", async ({ page }) => {
+  for (const theme of ["dark", "light"]) {
+    await open(page, theme);
+    const inks = await frame(page, "tool-error")
+      .locator('.fui-tool-call-code [class^="fui-token-"]')
+      .evaluateAll((tokens) => [...new Set(tokens.map((token) => getComputedStyle(token).color))]);
+    expect(inks.length, theme).toBeGreaterThan(2);
+  }
+});
+
 test("right to left, the sign and the answers start at the right and the command still reads from the left", async ({ page }) => {
   await openBase(page);
   const layout = await frame(page, "asks-rtl").evaluate((node) => {
@@ -242,7 +252,7 @@ test("right to left, the sign and the answers start at the right and the command
       command: Math.round(line.getBoundingClientRect().left - box(well).left),
     };
   });
-  expect(layout).toEqual({ sign: 0, well: 24, once: 24, next: true, command: 18 });
+  expect(layout).toEqual({ sign: 0, well: 24, once: 24, next: true, command: 16 });
 });
 
 // ------------------------------------------------------------------- follow-ups

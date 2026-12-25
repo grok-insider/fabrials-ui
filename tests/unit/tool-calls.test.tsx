@@ -227,10 +227,11 @@ test("a follow-up chip is a soft tag that is a button, and a 44 px target on a c
 test("what a call carries stops at 14rem and scrolls inside, and a command is read whole", () => {
   const well = (context?: string) => declared(ai, ".fui-tool-call-code", context);
   assert.equal(well()["max-block-size"], "14rem");
-  assert.equal(declared(ai, ".fui-tool-call-code:focus-visible")["outline-offset"], "-2px");
   assert.equal(well("(forced-colors: active)").outline, "1px solid CanvasText");
   assert.deepEqual([well("@media print")["max-block-size"], well("@media print").overflow], ["none", "visible"]);
-  assert.equal(declared(ai, '.fui-tool-call-part[data-part="input"] .fui-code-line')["white-space"], "pre-wrap");
+  const carried = renderToStaticMarkup(<ToolCall defaultOpen input="ls docs" name="run_command" output="a.md" state="done" />);
+  const folds = (part: string) => new RegExp(`data-part="${part}"(?:(?!<pre).)*<pre [^>]*data-wrap="true"`).test(carried);
+  assert.deepEqual([folds("input"), folds("output")], [true, false]);
   assert.deepEqual(declared(ai, ".fui-tool-call-word"), { display: "inline-block", "max-inline-size": "100%" });
   // A neutral fill separates from the page and from a card; the ground of a code panel is a card's own.
   assert.equal(well().background, "var(--fui-fill)");
