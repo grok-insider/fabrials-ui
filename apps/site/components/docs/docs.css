@@ -328,8 +328,7 @@ h3.docs-heading {
   border-inline-start: 2px solid var(--fui-separator);
 }
 
-/* The index of components: miniatures on the page, ruled apart. Each draws its own lines, so a row that is not full ends in nothing.
-   A miniature is the component itself, with rows and paragraphs of its own, so the rules stop at its tile. */
+/* The index of components: miniatures on the page, ruled apart. Each draws its own lines, so a row that is not full ends in nothing. */
 .docs-main > .docs-index-search {
   max-inline-size: 24rem;
 }
