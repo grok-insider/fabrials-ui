@@ -72,9 +72,6 @@ import {
   CornerMarks,
   DitherScene,
   GridGuides,
-  File,
-  Files,
-  Folder,
   Loading,
   Meter,
   MultiSelect,
@@ -355,31 +352,10 @@ export const moreDemos: Record<string, () => ReactNode> = {
   ),
   "package-install": () => (
     <div className="grid w-full gap-4">
-      <PackageInstall command="shadcn@latest add @fabrials/button @fabrials/files" persistKey={null} />
+      <PackageInstall command="shadcn@latest add @fabrials/button @fabrials/dialog" persistKey={null} />
       <PackageInstall command="@fabrials/ui" kind="install" persistKey={null} />
       <p className="text-sm text-muted-foreground">Choose pnpm in one and the other follows.</p>
     </div>
-  ),
-  files: () => (
-    <Frame width="form">
-      <Files>
-        <Folder name="app" defaultOpen>
-          <File name="layout.tsx" highlighted note="edited" />
-          <File name="page.tsx" />
-          <File name="globals.css" note="Fabrials styles" />
-        </Folder>
-        <Folder name="components" defaultOpen>
-          <Folder name="ui" defaultOpen note="shims">
-            <File name="button.tsx" />
-            <File name="dialog.tsx" />
-          </Folder>
-          <Folder name="webmcp">
-            <File name="mcp-dashboard.tsx" />
-          </Folder>
-        </Folder>
-        <File name="components.json" />
-      </Files>
-    </Frame>
   ),
   "repo-info": () => <RepoInfoDemo />,
   "dither-scene": () => (

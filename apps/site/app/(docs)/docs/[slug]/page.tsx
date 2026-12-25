@@ -6,9 +6,6 @@ import { Info } from "lucide-react";
 import {
   Alert,
   AlertDescription,
-  File,
-  Files,
-  Folder,
   Table,
   TableBody,
   TableCell,
@@ -23,6 +20,7 @@ import { guides } from "@/lib/guides";
 import { guideText } from "@/lib/guide-text";
 import { uiCatalog, uiCatalogItem } from "@/lib/ui-catalog";
 import { DocsPage } from "@/components/docs/docs-page";
+import { File, Files, Folder } from "@/components/docs/file-tree";
 import { ComponentPreview } from "@/components/component-preview";
 import { ComponentExamples } from "@/components/component-examples";
 import { Prose } from "@/components/examples/prose";

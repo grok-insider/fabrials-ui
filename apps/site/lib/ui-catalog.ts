@@ -65,7 +65,7 @@ export const uiGroups: { name: UiGroup; description: string }[] = [
   },
   {
     name: "Documentation",
-    description: "Code samples, install commands, file trees and repository links for docs and READMEs.",
+    description: "Code samples, install commands and repository links for docs and READMEs.",
   },
   {
     name: "AI",
@@ -2831,22 +2831,6 @@ export const uiCatalog: UiCatalogItem[] = [
       ["persistKey", "string | null", "Remembers the choice in this browser under that key; null forgets it."],
     ],
     "The saved choice is read after hydration, so the server and the first render agree on npm.",
-  ),
-  ui(
-    "files",
-    "Files",
-    "Documentation",
-    "A file tree: what a command creates or what a package contains. Folders open and close.",
-    ["Files", "Folder", "File"],
-    [
-      ["Folder.name", "string", "Form field name submitted with native form data."],
-      ["Folder.defaultOpen", "boolean", "Initial uncontrolled open state. Default false."],
-      ["File.name", "string", "Form field name submitted with native form data."],
-      ["File.icon", "ReactNode", "The icon defaults to a plain file."],
-      ["note", "ReactNode", "A short remark on the right: new, generated, a license."],
-      ["highlighted", "boolean", "Marks the file the text is about."],
-    ],
-    "Folders are buttons with aria-expanded; indentation comes from the depth, not from nesting margins.",
   ),
   ui(
     "repo-info",

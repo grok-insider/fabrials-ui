@@ -1,81 +1,11 @@
 "use client";
 
-import { createContext, useContext, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { ChevronRight, File as FileIcon, Folder as FolderIcon, FolderOpen, GitFork, Star } from "lucide-react";
+import type { ComponentProps, ReactNode } from "react";
+import { GitFork, Star } from "lucide-react";
 import { useLabels, useLocale } from "./labels";
 import { plural } from "./format";
 import { classes } from "./shared";
 import { numberFormat } from "./intl";
-
-const Depth = createContext(0);
-
-/** A file tree: what a command creates, what a package contains. Folders open and close. */
-export function Files({ className, children, ...props }: ComponentProps<"ul">) {
-  return (
-    <div data-slot="files" className={classes("fui-files", className)}>
-      <ul role="list" {...props}>
-        {children}
-      </ul>
-    </div>
-  );
-}
-
-export function Folder({
-  name,
-  defaultOpen = false,
-  note,
-  children,
-}: {
-  name: string;
-  defaultOpen?: boolean;
-  /** A short remark after the name, such as "new" or "generated". */
-  note?: ReactNode;
-  children?: ReactNode;
-}) {
-  const depth = useContext(Depth);
-  const [open, setOpen] = useState(defaultOpen);
-  const Icon = open ? FolderOpen : FolderIcon;
-  return (
-    <li className="fui-files-item" style={{ "--fui-files-depth": depth } as CSSProperties}>
-      <button type="button" className="fui-files-row" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <ChevronRight aria-hidden size={14} className="fui-files-chevron" />
-        <Icon aria-hidden size={15} className="fui-files-icon" />
-        <span className="fui-files-name">{name}</span>
-        {note ? <span className="fui-files-note">{note}</span> : null}
-      </button>
-      {open && children ? (
-        <Depth.Provider value={depth + 1}>
-          <ul role="list">{children}</ul>
-        </Depth.Provider>
-      ) : null}
-    </li>
-  );
-}
-
-export function File({
-  name,
-  icon,
-  note,
-  highlighted = false,
-}: {
-  name: string;
-  icon?: ReactNode;
-  note?: ReactNode;
-  /** Marks the file the text is about. */
-  highlighted?: boolean;
-}) {
-  const depth = useContext(Depth);
-  return (
-    <li className="fui-files-item" style={{ "--fui-files-depth": depth } as CSSProperties}>
-      <span className="fui-files-row" data-highlighted={highlighted || undefined}>
-        <span className="fui-files-chevron" aria-hidden />
-        {icon ?? <FileIcon aria-hidden size={15} className="fui-files-icon" />}
-        <span className="fui-files-name">{name}</span>
-        {note ? <span className="fui-files-note">{note}</span> : null}
-      </span>
-    </li>
-  );
-}
 
 export type RepoInfoLabels = {
   /** The spoken form of each count: "1,204 stars". */

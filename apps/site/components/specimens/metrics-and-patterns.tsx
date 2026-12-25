@@ -5,8 +5,6 @@ import {
   Bell,
   ChevronRight,
   Copy,
-  FileCode2,
-  Folder,
   Globe,
   Search,
   Sparkles,
@@ -394,19 +392,6 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
         <Copy size={10} className="text-muted-foreground" />
       </div>
       <div className="px-2.5 py-2 text-foreground">$ bun add @fabrials/ui</div>
-    </div>
-  ),
-
-  files: () => (
-    <div className="grid w-full max-w-[13rem] gap-1 rounded-lg bg-card p-2 text-left font-mono text-[11px]">
-      <div className="flex items-center gap-1.5 text-foreground">
-        <Folder size={12} className="text-muted-foreground" />
-        <span>packages/ui</span>
-      </div>
-      <div className="flex items-center gap-1.5 pl-4 text-muted-foreground">
-        <FileCode2 size={12} />
-        <span>tokens.css</span>
-      </div>
     </div>
   ),
 
