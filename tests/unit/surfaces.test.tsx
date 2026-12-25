@@ -93,9 +93,6 @@ test("the popover's close key sticks to the corner, out of the flow, on the popo
   assert.equal(key["margin-inline-end"], "calc(-1 * var(--fui-space-1-5))");
   const header = declared(styles, ".fui-popover:has(> .fui-popover-close) > .fui-popover-header");
   assert.equal(header["padding-inline-end"], "calc(var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2))");
-  const source = read("packages/ui/src/popover.tsx");
-  assert.match(source, /label = "Close"/);
-  assert.match(source, /<PopoverPrimitive\.Close/);
 });
 
 // ------------------------------------------------------------ scroll regions

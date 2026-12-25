@@ -1,114 +1,111 @@
-// Origin: Fabrials, 0.12. What a panel says beside a control, read from its React children: the words it holds, whether
-// anything in it can be used with the keyboard, and whether it only tells the control's own name again. A screen reader
-// hears a description after the name, so a panel that repeats the name would be read twice and a panel that is a place of
-// its own (a link, a form) is not a description at all.
+"use client";
 
-import { isValidElement, type ReactNode } from "react";
+// What a tooltip or a preview says of the control it opens from. A screen reader says a description after the name, so a panel that
+// repeats the name would be read twice, and one that is a place of its own, with a link or a form, is not a description.
+import { Children, createContext, isValidElement, useContext, useId, useState, type ReactNode } from "react";
 
 export type Panel = {
-  /** The words of the panel, with icons, shortcuts and `aria-hidden` parts left out. Empty when its words are not visible from here. */
+  /** Its words, with icons, keys and `aria-hidden` parts left out. */
   text: string;
-  /** Whether something inside answers the keyboard: a preview with a link or a key is a place, not a description. */
+  /** Something in it answers the keyboard. */
   interactive: boolean;
 };
 
-/** The longest panel a description may repeat: beyond it the reader is told a paragraph after every Tab. */
+/** Beyond it a preview is a paragraph after every Tab. */
 export const DESCRIPTION_LIMIT = 200;
 
-// Host elements a person can operate. A wrapper written elsewhere may render one and cannot be seen into.
 const OPERABLE = new Set(["a", "button", "input", "select", "textarea", "details", "summary", "audio", "video"]);
 
-function isHidden(props: Record<string, unknown>): boolean {
-  return props["aria-hidden"] === true || props["aria-hidden"] === "true";
+const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
+
+function read(node: ReactNode, panel: Panel) {
+  if (typeof node === "string" || typeof node === "number") panel.text += ` ${node}`;
+  else if (Array.isArray(node)) for (const child of node) read(child, panel);
+  else if (isValidElement<Record<string, unknown>>(node)) {
+    const { type, props } = node;
+    // A key says itself in `aria-keyshortcuts`, and what another component draws is not known here.
+    if (type === "kbd" || typeof type === "function" || typeof type === "object" || String(props["aria-hidden"]) === "true") return;
+    if (OPERABLE.has(String(type)) || props.onClick !== undefined || props.href !== undefined) panel.interactive = true;
+    read(props.children as ReactNode, panel);
+  }
 }
 
-function reads(node: ReactNode, words: string[], panel: Panel) {
-  if (node === null || node === undefined || typeof node === "boolean") return;
-  if (typeof node === "string" || typeof node === "number") {
-    words.push(String(node));
-    return;
-  }
-  if (Array.isArray(node)) {
-    for (const child of node) reads(child, words, panel);
-    return;
-  }
-  if (!isValidElement(node)) return;
-  const props = node.props as Record<string, unknown>;
-  if (isHidden(props)) return;
-  // A shortcut's keys are not a description: the control says them in `aria-keyshortcuts`.
-  if (node.type === "kbd") return;
-  const children = props.children as ReactNode;
-  // A component's output is not known here, and reading it would mean guessing.
-  if (typeof node.type === "function" || typeof node.type === "object") return;
-  if (OPERABLE.has(String(node.type)) || props.onClick !== undefined || props.href !== undefined) panel.interactive = true;
-  reads(children, words, panel);
-}
-
-/** What a panel holds, read from its children. `undefined` when nothing readable is there to describe. */
-export function panelOf(children: ReactNode): Panel | undefined {
+/** What a panel holds, read from its children. */
+export function panelOf(children: ReactNode): Panel {
   const panel: Panel = { text: "", interactive: false };
-  const words: string[] = [];
-  reads(children, words, panel);
-  const text = words.join(" ").replace(/\s+/g, " ").trim();
-  if (!text && !panel.interactive) return undefined;
-  return { text, interactive: panel.interactive };
-}
-
-function plain(text: string): string {
-  // Punctuation does not make two names different: "Jump to message 3 of 6: the plan" and "Message 3 of 6 the plan" say one thing.
-  return text
-    .toLocaleLowerCase("en")
-    .replace(/[\p{P}\p{S}]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/** Whether a panel only tells the control's own name (in any part of it): hearing it again says nothing new. */
-export function repeatsName(name: string | undefined, panel: Panel | undefined): boolean {
-  if (!name || !panel || !panel.text) return false;
-  const name_ = plain(name);
-  const text = plain(panel.text);
-  return name_.length > 0 && text.length > 0 && name_.includes(text);
+  read(children, panel);
+  return { ...panel, text: oneLine(panel.text) };
 }
 
 /**
  * The name a control answers to: its `aria-label`, else the words it shows. `undefined` when it is named elsewhere
- * (`aria-labelledby`), which this module cannot read; the render element of a Base UI trigger is read first because the
- * label is usually on it.
+ * (`aria-labelledby`). The element a trigger renders comes first, because the label is usually on it.
  */
-export function controlName(...sources: Array<Record<string, unknown> | undefined>): string | undefined {
+export function controlName(...sources: (Record<string, unknown> | undefined)[]): string | undefined {
   for (const source of sources) {
-    if (!source) continue;
-    if (source["aria-labelledby"] !== undefined) return undefined;
-    const label = source["aria-label"];
+    if (source?.["aria-labelledby"] !== undefined) return undefined;
+    const label = source?.["aria-label"];
     if (typeof label === "string" && label.trim()) return label.trim();
   }
   for (const source of sources) {
-    const panel = source ? panelOf(source.children as ReactNode) : undefined;
-    if (panel?.text) return panel.text;
+    const { text } = panelOf(source?.children as ReactNode);
+    if (text) return text;
   }
-  return undefined;
 }
 
-/**
- * Whether a tooltip should describe its trigger. A tooltip that repeats the control's name adds nothing a screen reader
- * does not already say (the icon keys of this library are named by `aria-label` and their tooltip repeats it), and one
- * whose words cannot be read from here is left out rather than guessed at.
- */
-export function describesControl(name: string | undefined, panel: Panel | undefined, override?: boolean): boolean {
-  if (override !== undefined) return override;
-  if (!panel) return false;
-  return !panel.interactive && !repeatsName(name, panel);
+/** Punctuation and case do not make two names different: "Jump to message 3 of 6: the plan" says "Message 3 of 6 the plan". */
+const plain = (text: string) => oneLine(text.toLocaleLowerCase("en").replace(/[\p{P}\p{S}]/gu, " "));
+
+/** Whether a panel only tells a part of the control's own name. */
+export function repeatsName(name: string | undefined, { text }: Panel): boolean {
+  const words = plain(text);
+  return words !== "" && name !== undefined && plain(name).includes(words);
 }
 
-/**
- * Whether a preview card should describe its trigger. Only short text that nothing can be done with: WAI-ARIA asks a
- * description to be a brief text, and a preview holding a link is a place whose content must also be reachable another
- * way (the trigger's own link, or the page it announces).
- */
-export function describesPreview(name: string | undefined, panel: Panel | undefined, override?: boolean): boolean {
-  if (override !== undefined) return override;
-  if (!panel || panel.interactive || !panel.text) return false;
-  if (panel.text.length > DESCRIPTION_LIMIT) return false;
-  return !repeatsName(name, panel);
+/** Whether a tooltip says something new. One with words that another component draws does, as far as can be told from here. */
+export const describesControl = (name: string | undefined, panel: Panel) => !panel.interactive && !repeatsName(name, panel);
+
+/** Whether a preview does. WAI-ARIA asks a description to be brief, and what a longer one holds has to be reachable another way. */
+export const describesPreview = (name: string | undefined, panel: Panel) =>
+  describesControl(name, panel) && panel.text !== "" && panel.text.length <= DESCRIPTION_LIMIT;
+
+type Described = { id: string; open: boolean; panel: Panel | undefined; describe: boolean | undefined };
+type Root<Details> = {
+  children?: unknown;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean, details: Details) => void;
+};
+
+/** A trigger that is described by its panel while the panel is open. `describe` on the root decides either way. */
+export function describedPair(piece: string, describes: typeof describesControl) {
+  const Pair = createContext<Described | null>(null);
+  return {
+    Pair,
+    /** For the root: what its parts share, and its `onOpenChange`. The panel is read while it is closed, from the part that will hold it. */
+    usePair<Details>(Content: unknown, { children, open, defaultOpen = false, onOpenChange }: Root<Details>, describe?: boolean) {
+      const [shown, setShown] = useState(defaultOpen);
+      // Only letters, digits, - and _, so that `#id` is a selector.
+      const id = `fui-${piece}-${useId().replace(/[^\w-]/g, "")}`;
+      const content = Children.toArray(children as ReactNode).find((child) => isValidElement<{ children?: ReactNode }>(child) && child.type === Content);
+      const panel = isValidElement<{ children?: ReactNode }>(content) ? panelOf(content.props.children) : undefined;
+      const pair: Described = { id, open: open ?? shown, panel, describe };
+      return [
+        pair,
+        (next: boolean, details: Details) => {
+          setShown(next);
+          onOpenChange?.(next, details);
+        },
+      ] as const;
+    },
+    /** For the trigger: its `aria-describedby`, with the host's own first. */
+    useDescribedBy({ render, ...props }: { render?: unknown; "aria-describedby"?: string }) {
+      const pair = useContext(Pair);
+      const own = props["aria-describedby"];
+      if (!pair?.open) return own;
+      const name = controlName(isValidElement<Record<string, unknown>>(render) ? render.props : undefined, props);
+      if (!(pair.describe ?? (pair.panel !== undefined && describes(name, pair.panel)))) return own;
+      return own ? `${own} ${pair.id}` : pair.id;
+    },
+  };
 }

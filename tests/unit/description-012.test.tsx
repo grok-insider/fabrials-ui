@@ -38,19 +38,18 @@ test("a panel's words are its text, with icons, keys and hidden parts left out",
     interactive: false,
   });
   // Whitespace is one space, and there is nothing to describe when there is nothing to read.
-  assert.equal(panelOf(["  Fetch ", " headers  only "])?.text, "Fetch headers only");
-  assert.equal(panelOf(<svg aria-hidden />), undefined);
-  assert.equal(panelOf([]), undefined);
+  assert.equal(panelOf(["  Fetch ", " headers  only "]).text, "Fetch headers only");
+  for (const nothing of [<svg aria-hidden key="icon" />, [], undefined]) assert.deepEqual(panelOf(nothing), { text: "", interactive: false });
 });
 
 test("a panel with something to operate in it is a place, not a description", () => {
-  assert.equal(panelOf(<a href="#open">Open the article</a>)?.interactive, true);
-  assert.equal(panelOf(<button type="button">Run</button>)?.interactive, true);
-  assert.equal(panelOf(<span onClick={() => undefined}>Run</span>)?.interactive, true);
-  assert.equal(panelOf(<div><a href="#x">A link</a></div>)?.interactive, true);
+  assert.equal(panelOf(<a href="#open">Open the article</a>).interactive, true);
+  assert.equal(panelOf(<button type="button">Run</button>).interactive, true);
+  assert.equal(panelOf(<span onClick={() => undefined}>Run</span>).interactive, true);
+  assert.equal(panelOf(<div><a href="#x">A link</a></div>).interactive, true);
   // A wrapper written elsewhere cannot be seen into: what it renders is not guessed at.
   const Wrapper = ({ children }: { children?: ReactNode }) => <span>{children}</span>;
-  assert.equal(panelOf(<Wrapper>Hidden words</Wrapper>), undefined);
+  assert.deepEqual(panelOf(<Wrapper>Hidden words</Wrapper>), { text: "", interactive: false });
 });
 
 test("a control's name is its aria-label, else the words it shows", () => {
@@ -65,52 +64,30 @@ test("a control's name is its aria-label, else the words it shows", () => {
 });
 
 test("a panel that only tells the control's name again is not a description", () => {
-  const copy = panelOf(<>Copy the reference</>)!;
+  const copy = panelOf(<>Copy the reference</>);
   assert.equal(repeatsName("Copy the reference", copy), true);
   // Punctuation and case do not make two names different.
-  const preview = panelOf(<>Message 3 of 6 the plan</>)!;
-  assert.equal(repeatsName("Jump to message 3 of 6: the plan", preview), true);
-  assert.equal(repeatsName("Copy the reference", panelOf(<>Fetch new headers only</>)!), false);
+  assert.equal(repeatsName("Jump to message 3 of 6: the plan", panelOf(<>Message 3 of 6 the plan</>)), true);
+  assert.equal(repeatsName("Copy the reference", panelOf(<>Fetch new headers only</>)), false);
   assert.equal(repeatsName(undefined, copy), false);
-  assert.equal(repeatsName("Copy", panelOf(<> </>) ?? { text: "", interactive: false }), false);
+  assert.equal(repeatsName("Copy", panelOf(<> </>)), false);
 });
 
-test("a tooltip describes its trigger unless it repeats it, and when the words cannot be read it stays silent", () => {
-  const same = panelOf(<>Copy the reference</>)!;
-  assert.equal(describesControl("Copy the reference", same), false);
-  assert.equal(describesControl("Sync now", panelOf(<>Fetch new headers only</>)!), true);
-  assert.equal(describesControl("Sync now", undefined), false);
-  // A product may decide either way.
-  assert.equal(describesControl("Copy the reference", same, true), true);
-  assert.equal(describesControl("Sync now", panelOf(<>Fetch new headers only</>)!, false), false);
+test("a tooltip describes its trigger unless it repeats it, and one drawn by another component does", () => {
+  assert.equal(describesControl("Copy the reference", panelOf(<>Copy the reference</>)), false);
+  assert.equal(describesControl("Sync now", panelOf(<>Fetch new headers only</>)), true);
+  const Wrapper = () => <>Fetch new headers only</>;
+  assert.equal(describesControl("Sync now", panelOf(<Wrapper />)), true);
 });
 
-test("a preview card describes its trigger only while it is short text nothing can be done with", () => {
-  const text = panelOf(<>Nine fixes, one new panel. Thursday.</>)!;
-  assert.equal(describesPreview("Release notes 2.4", text), true);
-  assert.equal(describesPreview("Release notes 2.4", panelOf(<a href="#open">Open the article</a>)!), false);
-  assert.equal(describesPreview("Release notes 2.4", panelOf(<>{"x".repeat(DESCRIPTION_LIMIT + 1)}</>)!), false);
-  assert.equal(describesPreview("Release notes 2.4", panelOf(<>{"x".repeat(DESCRIPTION_LIMIT)}</>)!), true);
-  assert.equal(describesPreview("Release notes 2.4", undefined), false);
-  assert.equal(describesPreview("Release notes 2.4", text, false), false);
-  assert.equal(describesPreview("Release notes 2.4", text, true), true);
-});
-
-test("the tooltip is a role=tooltip with an id, and the trigger is described by it while it is open", () => {
-  const tooltip = source("tooltip.tsx");
-  assert.match(tooltip, /role="tooltip"/);
-  assert.match(tooltip, /id=\{pair\?\.id\}/);
-  assert.match(tooltip, /aria-describedby=\{describedBy\}/);
-  assert.match(tooltip, /describesControl\(controlName\(rendered, props as Record<string, unknown>\), pair\.panel, pair\.describe\)/);
-  // The id is made of letters, digits, `-` and `_` only, so `#<id>` is a selector a test (or a product) can use.
-  assert.match(tooltip, /`fui-tooltip-\$\{reactId\.replace\(\/\[\^A-Za-z0-9_-\]\/g, ""\)\}`/);
-});
-
-test("the hover card is described by its own panel id, and the panel is not a dialog", () => {
-  const card = source("hover-card.tsx");
-  assert.match(card, /describesPreview\(controlName\(rendered, props as Record<string, unknown>\), pair\.panel, pair\.describe\)/);
-  assert.match(card, /id=\{pair\?\.id\}/);
-  assert.doesNotMatch(card, /role="dialog"/);
+test("a preview describes its trigger only while it is short text nothing can be done with", () => {
+  const says = (panel: ReactNode) => describesPreview("Release notes 2.4", panelOf(panel));
+  assert.equal(says("Nine fixes, one new panel. Thursday."), true);
+  assert.equal(says(<a href="#open">Open the article</a>), false);
+  assert.equal(says("x".repeat(DESCRIPTION_LIMIT)), true);
+  assert.equal(says("x".repeat(DESCRIPTION_LIMIT + 1)), false);
+  assert.equal(says(<svg aria-hidden />), false);
+  assert.equal(says("Release notes"), false);
 });
 
 test("a submenu opens at the inline end in either direction, and its arrow turns with it", () => {

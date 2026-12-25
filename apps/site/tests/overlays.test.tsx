@@ -4,7 +4,7 @@
 // Markup and CSS hooks are asserted in tests/unit/overlays.test.tsx (bun); this file needs a DOM, so it lives with the site's
 // jsdom suite and runs against the built package (bun run build first).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRef, useState } from "react";
+import { createRef, useState, type ReactElement } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -47,9 +47,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
   Input,
   LabelsProvider,
   Popover,
+  PopoverClose,
   PopoverContent,
   PopoverDescription,
   PopoverHeader,
@@ -65,6 +69,9 @@ import {
   SidePanelClose,
   SidePanelHeader,
   SidePanelTitle,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from "@fabrials/ui";
 
 // Base UI keeps page-level markers (inert, scroll lock) while a modal dialog is open; a test that leaves one open would leak them
@@ -726,6 +733,26 @@ describe("AuthLayout", () => {
 });
 
 describe("Popover", () => {
+  it("closes with its X, in the word of the dialogs, and gives the focus back", async () => {
+    const user = userEvent.setup();
+    render(
+      <LabelsProvider labels={{ dialog: { close: "Cerrar" } }}>
+        <Popover>
+          <PopoverTrigger render={<Button />}>Filters</PopoverTrigger>
+          <PopoverContent>
+            <Input aria-label="Sender" />
+            <PopoverClose />
+          </PopoverContent>
+        </Popover>
+      </LabelsProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Filters" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Sender" })));
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Filters" }));
+  });
+
   it("says a status behind an icon: the button is named with it, the panel by its title, and Escape gives the focus back", async () => {
     const user = userEvent.setup();
     render(
@@ -750,6 +777,57 @@ describe("Popover", () => {
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(document.activeElement).toBe(trigger);
+  });
+});
+
+describe("Tooltip and HoverCard", () => {
+  type Pair = (open: boolean, words: string, describe?: boolean) => ReactElement;
+  const trigger = <a href="#notes">Release notes</a>;
+  const pairs: Record<string, Pair> = {
+    "a tooltip": (open, words, describe) => (
+      <Tooltip describe={describe} open={open}>
+        <TooltipTrigger aria-describedby="own" render={trigger} />
+        <TooltipContent>{words}</TooltipContent>
+      </Tooltip>
+    ),
+    "a preview": (open, words, describe) => (
+      <HoverCard describe={describe} open={open}>
+        <HoverCardTrigger aria-describedby="own" render={trigger} />
+        <HoverCardContent>{words}</HoverCardContent>
+      </HoverCard>
+    ),
+  };
+
+  it.each(Object.entries(pairs))("%s describes its trigger while it is open and says something new, after the host's own words", (_, pair) => {
+    const { rerender } = render(pair(false, "Nine fixes"));
+    const link = screen.getByRole("link", { name: "Release notes" });
+    const said = () => link.getAttribute("aria-describedby")!.split(" ").map((id) => document.getElementById(id)?.textContent ?? id);
+    expect(said()).toEqual(["own"]);
+    rerender(pair(true, "Nine fixes"));
+    expect(said()).toEqual(["own", "Nine fixes"]);
+    rerender(pair(true, "Nine fixes", false));
+    expect(said()).toEqual(["own"]);
+    rerender(pair(true, "Release notes"));
+    expect(said()).toEqual(["own"]);
+    rerender(pair(true, "Release notes", true));
+    expect(said()).toEqual(["own", "Release notes"]);
+  });
+
+  it("tells the host when it opens and closes, and follows by itself", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <Tooltip onOpenChange={onOpenChange}>
+        <TooltipTrigger render={<Button />}>Sync now</TooltipTrigger>
+        <TooltipContent>Fetch new headers only</TooltipContent>
+      </Tooltip>,
+    );
+    const key = screen.getByRole("button", { name: "Sync now" });
+    await user.tab();
+    await waitFor(() => expect(document.getElementById(key.getAttribute("aria-describedby") ?? "")?.textContent).toBe("Fetch new headers only"));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(key.hasAttribute("aria-describedby")).toBe(false));
+    expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true, false]);
   });
 });
 
