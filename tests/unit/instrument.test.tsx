@@ -177,7 +177,7 @@ test("the filament is what is alive now: only something at work wears it, it tur
 test("a mark a person sets always wears the 3:1 edge, and a field has the quiet one until the pointer or the reader asks", () => {
   for (const mark of [".fui-checkbox", ".fui-radio", ".fui-native-checkbox", ".fui-native-radio", ".fui-switch"]) assert.match(declared(styles, mark).border, /var\(--fui-control-border-strong\)/, mark);
   assert.match(declared(styles, ".fui-input").border, /var\(--fui-control-border\)/);
-  const hovered = styleRules(styles).filter(({ at, selectors }) => at.join().includes("hover: hover") && selectors.some((selector) => /^\.fui-input:not\(.*\):hover$/.test(selector)));
+  const hovered = styleRules(styles).filter(({ at, selectors }) => at.join().includes("hover: hover") && selectors.includes(".fui-input:hover"));
   assert.equal(hovered.flatMap(({ declarations }) => declarations).find(([property]) => property === "border-color")?.[1], "var(--fui-control-border-strong)");
   assert.equal(declared(tokens, ":root", "(prefers-contrast: more)")["--fui-control-border"], "var(--fui-control-border-strong)");
 });

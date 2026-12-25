@@ -1,4 +1,4 @@
-// Origin: Fabrials, 0.8. Grouped form fields on native fieldsets (shadcn's Field family names).
+// Grouped form fields on native fieldsets, under shadcn's names for the Field family.
 import type { ComponentProps, ReactNode } from "react";
 import { classes } from "./shared";
 

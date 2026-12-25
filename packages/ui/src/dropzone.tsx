@@ -1,14 +1,17 @@
 "use client";
-// Origin: Fabrials, 0.10. Replaces Kibo UI's dropzone (react-dropzone) with a dependency-free one built on FileInput's
-// approach: the browser's file input underneath, our surface on top.
+// The browser's file input underneath and our surface on top, as in `FileInput`.
 
 import { useId, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { Upload } from "lucide-react";
 import { buttonVariants } from "./button-variants";
+import { useFieldControl } from "./field-context";
 import { sortFiles, type FileRejection } from "./file-accept";
-import { classes } from "./shared";
+import { useLabels } from "./labels";
+import { classes, idList } from "./shared";
 
 export { acceptsFile, sortFiles, type FileRejection } from "./file-accept";
+
+const LABELS: Record<"label" | "button" | "drop", ReactNode> = { label: "Drop files here", button: "Choose files", drop: "Drop to add" };
 
 export type DropzoneProps = {
   /** The visible text, in the interface's language. */
@@ -34,28 +37,33 @@ export type DropzoneProps = {
   id?: string;
 };
 
+type DropzoneControl = Pick<DropzoneProps, "id" | "disabled"> & { "aria-describedby"?: string; "aria-invalid"?: boolean };
+
 /**
  * Where files are dropped or chosen. The zone is a large target for a drag; the keyboard reaches the real file input
  * through the button inside it. Files that do not match `accept`, `maxSize` or `maxFiles` are reported, not kept.
  */
 export function Dropzone({
-  label = "Drop files here",
-  buttonLabel = "Choose files",
+  label,
+  buttonLabel,
   description,
-  dropLabel = "Drop to add",
+  dropLabel,
   accept,
   multiple = true,
   maxSize,
   maxFiles,
-  disabled = false,
   name,
   onFilesChange,
   onFilesRejected,
   error,
   children,
   className,
-  id,
+  ...props
 }: DropzoneProps) {
+  const labels = useLabels("dropzone", LABELS, { label, button: buttonLabel, drop: dropLabel });
+  // Not `required`: the input is emptied after each choice, so the browser would hold back a form that has its files.
+  const { id, disabled, "aria-describedby": describedBy, "aria-invalid": wrong } = useFieldControl<DropzoneControl>(props);
+  const invalid = !!error || wrong === true;
   const generated = useId();
   const base = id ?? generated;
   const [dragging, setDragging] = useState(false);
@@ -71,14 +79,13 @@ export function Dropzone({
     depth.current += 1;
     setDragging(true);
   };
-  const described = [description ? `${base}-description` : undefined, error ? `${base}-error` : undefined].filter(Boolean).join(" ");
   return (
     <div className={classes("fui-dropzone-field", className)}>
       <div
         className="fui-dropzone"
         data-dragging={dragging ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
-        data-invalid={error ? "" : undefined}
+        data-invalid={invalid ? "" : undefined}
         onDragEnter={enter}
         onDragOver={(event) => {
           if (disabled || !Array.from(event.dataTransfer.types).includes("Files")) return;
@@ -98,13 +105,18 @@ export function Dropzone({
         }}
       >
         <Upload aria-hidden="true" className="fui-dropzone-icon" />
-        <p className="fui-dropzone-label">{dragging ? dropLabel : label}</p>
+        <p className="fui-dropzone-label">{dragging ? labels.drop : labels.label}</p>
         {description ? (
           <p className="fui-description fui-dropzone-description" id={`${base}-description`}>
             {description}
           </p>
         ) : null}
-        <label className={classes(buttonVariants({ variant: "outline", size: "sm" }), "fui-dropzone-button")} data-variant="outline" data-size="sm">
+        <label
+          className={classes(buttonVariants({ variant: "outline", size: "sm" }), "fui-dropzone-button")}
+          data-variant="outline"
+          data-size="sm"
+          data-disabled={disabled ? "" : undefined}
+        >
           <input
             id={base}
             type="file"
@@ -113,14 +125,14 @@ export function Dropzone({
             multiple={multiple}
             disabled={disabled}
             className="fui-sr-only"
-            aria-describedby={described || undefined}
-            aria-invalid={error ? true : undefined}
+            aria-describedby={idList(describedBy, !!description && `${base}-description`, !!error && `${base}-error`)}
+            aria-invalid={invalid || undefined}
             onChange={(event) => {
               take(Array.from(event.currentTarget.files ?? []));
               event.currentTarget.value = "";
             }}
           />
-          {buttonLabel}
+          {labels.button}
         </label>
       </div>
       {error ? (

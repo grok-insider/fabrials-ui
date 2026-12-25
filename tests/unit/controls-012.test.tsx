@@ -35,7 +35,7 @@ import { GenerationFrame } from "../../packages/ai-ui/src/index";
 import { sliderDecimals } from "../../packages/ui/src/slider";
 import { countLimit } from "../../packages/ui/src/field-count";
 import { rampColors } from "../../packages/ui/src/chart";
-import { aiStyles, declared, uiStyles } from "./read-styles";
+import { aiStyles, declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 
@@ -156,9 +156,10 @@ test("a group of sliders is one grid of rows", () => {
   assert.equal(declared(styles, ".fui-slider-group", "@container fui-slider-group (max-width: 28rem)")["grid-template-columns"], "minmax(0, 1fr)");
   assert.equal(declared(styles, '.fui-slider-group[data-columns="auto"]')["grid-template-columns"], "repeat(auto-fit, minmax(14rem, 1fr))");
   assert.equal(declared(styles, ".fui-slider-group-wrap").container, "fui-slider-group / inline-size");
-  // A disabled slider dims its track, not its words: 50 % of the muted ink is under the contrast a value keeps.
-  assert.equal(declared(styles, ".fui-slider[data-disabled] .fui-slider-control").opacity, "0.5");
-  assert.doesNotMatch(styles, /\.fui-slider\[data-disabled\] \{[^}]*opacity:/);
+  // A slider that is off loses its colour and keeps its level, solid; its words are still read, in the muted ink.
+  assert.equal(declared(styles, ".fui-slider[data-disabled] :is(.fui-slider-indicator, .fui-slider-thumb)").background, "var(--fui-control-border-strong)");
+  assert.equal(declared(styles, ".fui-slider[data-disabled] :is(.fui-slider-label, .fui-slider-value)").color, "var(--muted-foreground)");
+  assert.ok(!styleRules(styles).some(({ selectors, declarations }) => /fui-slider\[data-disabled\]/.test(String(selectors)) && declarations.some(([property]) => property === "opacity")));
 });
 
 // ------------------------------------------------------------------ classes and shapes
@@ -283,13 +284,15 @@ test("a count is a row under the field, named by it", () => {
   assert.equal(row["font-family"], undefined);
   assert.equal(row["font-variant-numeric"], "tabular-nums");
   assert.equal(declared(styles, ".fui-count-over").color, "var(--fui-danger-ink)");
-  // The field says it too, and gives way to the focus ring while a person is typing.
-  assert.equal(declared(styles, '.fui-count-field:has(.fui-count[data-level="over"]) .fui-input:not(:focus-visible)')["border-color"], "var(--fui-danger-ink)");
+  // The field says it too, and goes on saying it while a person is typing.
+  const past = '.fui-count-field:has(> .fui-count[data-level="over"]) > .fui-input';
+  assert.equal(declared(styles, past)["border-color"], "var(--fui-danger-ink)");
+  assert.match(declared(styles, `${past}:focus-visible`)["box-shadow"], /var\(--fui-danger-ink\)/);
 });
 
 test("a field marks what it needs, and its parts draw the same plate", () => {
   const plain = renderToStaticMarkup(<Field id="name" label="Name">{(props) => <Input {...props} />}</Field>);
-  assert.equal(plain, '<div class="fui-field"><label class="fui-label" for="name">Name</label><input class="fui-input" id="name"/></div>');
+  assert.equal(plain, '<div class="fui-field" data-slot="field"><label class="fui-label" id="name-label" for="name">Name</label><input class="fui-input" id="name"/></div>');
   const required = renderToStaticMarkup(
     <Field id="name" label="Name" required>
       {(props) => <Input {...props} />}
@@ -311,7 +314,7 @@ test("a field marks what it needs, and its parts draw the same plate", () => {
   assert.match(both, />obligatoire<\/span>/);
   assert.doesNotMatch(both, /facultatif/);
   // The root takes a class, and a field whose parts are written out keeps the same plate.
-  assert.match(renderToStaticMarkup(<Field className="host" label="Name">{(props) => <Input {...props} />}</Field>), /^<div class="fui-field host">/);
+  assert.match(renderToStaticMarkup(<Field className="host" label="Name">{(props) => <Input {...props} />}</Field>), /^<div class="fui-field host" data-slot="field">/);
   const parts = renderToStaticMarkup(
     <Field id="parts">
       <FieldLabel required>Work email</FieldLabel>
@@ -322,8 +325,8 @@ test("a field marks what it needs, and its parts draw the same plate", () => {
       <FieldError>Not reachable.</FieldError>
     </Field>,
   );
-  assert.match(parts, /^<div class="fui-field" data-slot="field"><label class="fui-label fui-field-label" for="parts">Work email<span aria-hidden="true" class="fui-field-required">\*<\/span>/);
-  assert.match(parts, /<div class="fui-field-content"><input class="fui-input" id="parts"\/><p class="fui-description fui-field-description" id="parts-description">Only when a deployment fails.<\/p><\/div>/);
+  assert.match(parts, /^<div class="fui-field" data-slot="field"><label class="fui-label" id="parts-label" for="parts">Work email<span aria-hidden="true" class="fui-field-required">\*<\/span>/);
+  assert.match(parts, /<div class="fui-field-content"><input class="fui-input" id="parts"\/><p class="fui-description" id="parts-description">Only when a deployment fails.<\/p><\/div>/);
   assert.match(parts, /<p class="fui-field-error" id="parts-error" role="alert">Not reachable.<\/p>/);
   // A title is a label that is not a form label; a separator is a line that can hold a word.
   assert.match(renderToStaticMarkup(<FieldTitle>Deploy key</FieldTitle>), /^<div class="fui-label fui-field-title">Deploy key<\/div>$/);

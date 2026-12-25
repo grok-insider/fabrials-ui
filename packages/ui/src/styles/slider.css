@@ -40,7 +40,6 @@
     height: 1.125rem;
     border-radius: var(--fui-radius-sm);
     background-color: var(--foreground);
-    transition: background-color var(--fui-duration) var(--fui-ease);
   }
   .fui-slider-thumb::before {
     content: "";
@@ -51,11 +50,9 @@
     outline: 2px solid var(--fui-focus);
     outline-offset: 2px;
   }
-  /* A disabled slider dims its track, not its words: the value of a control that is off is still read, and 50 % of the muted
-     ink over a card is under the contrast a value has to keep (0.12). */
-  .fui-slider[data-disabled] .fui-slider-control {
-    opacity: 0.5;
-    cursor: not-allowed;
+  /* Off, it loses its colour and keeps its level, and its words are still read. */
+  .fui-slider[data-disabled] :is(.fui-slider-indicator, .fui-slider-thumb) {
+    background: var(--fui-control-border-strong);
   }
   .fui-slider[data-disabled] :is(.fui-slider-label, .fui-slider-value) {
     color: var(--muted-foreground);
@@ -105,8 +102,9 @@
   .fui-slider-value {
     min-width: 3ch;
     color: var(--foreground);
-    font-size: var(--fui-text-control);
+    font-size: var(--fui-text-sm);
     font-variant-numeric: tabular-nums;
+    line-height: var(--fui-leading-sm);
     text-align: end;
     white-space: nowrap;
   }
@@ -130,19 +128,11 @@
     width: 1.25rem;
     height: 0.75rem;
   }
-  .fui-slider[data-orientation="vertical"] .fui-slider-thumb::after {
-    inset-block: auto;
-    inset-inline: 0.3125rem;
-    top: calc(50% - 0.5px);
-    left: 0.3125rem;
-    width: auto;
-    height: 1px;
-  }
   @media (prefers-reduced-motion: no-preference) {
-    .fui-slider:not([data-dragging]) :is(.fui-slider-thumb, .fui-slider-indicator) {
-      transition-property: left, right, bottom, top, width, height, box-shadow, border-color;
-      transition-duration: var(--fui-duration);
-      transition-timing-function: var(--fui-ease-out);
+    /* A value set from elsewhere slides there. Under a finger or the arrow keys the cap is where they put it, at once. */
+    .fui-slider:not([data-dragging], :has(:focus-visible)) :is(.fui-slider-thumb, .fui-slider-indicator) {
+      transition: var(--fui-duration) var(--fui-ease-out);
+      transition-property: left, right, bottom, top, width, height;
     }
   }
   @media (forced-colors: active) {
@@ -156,8 +146,12 @@
     .fui-slider-thumb {
       background: ButtonText;
     }
-    .fui-slider-mark {
+    .fui-slider-mark,
+    .fui-slider-mark[data-labelled] {
       background: CanvasText;
+    }
+    .fui-slider[data-disabled] :is(.fui-slider-indicator, .fui-slider-thumb) {
+      background: GrayText;
     }
   }
   .fui-slider[data-label] {
@@ -168,6 +162,7 @@
     color: var(--foreground);
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
     overflow-wrap: anywhere;
   }
   /* A panel of sliders whose names and values line up: one grid, each slider a subgrid row. The wrapper is the container the

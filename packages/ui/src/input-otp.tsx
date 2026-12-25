@@ -1,22 +1,28 @@
 "use client";
-// Origin: Fabrials, 0.10, on Base UI's OTP Field, under shadcn's names (InputOTP, InputOTPGroup, InputOTPSlot,
-// InputOTPSeparator) so a shim covers them.
+// On Base UI's OTP Field, under shadcn's names (InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator) so a shim covers them.
 
 import { OTPField } from "@base-ui/react/otp-field";
 import { createContext, useContext, useId, type ComponentProps } from "react";
-import { classes, type StyledProps } from "./shared";
+import { canonicalSize, type SizeWord } from "./canonical-size";
+import { useFieldControl } from "./field-context";
+import { useLabels } from "./labels";
+import { classes, idList, isInvalid, type StyledProps } from "./shared";
 
 type SlotLabel = (position: number, length: number) => string;
 
-const OTPContext = createContext<{ length: number; slotLabel: SlotLabel; labelledBy?: string }>({
+const LABELS: { slot: SlotLabel } = { slot: (position, length) => `Character ${position} of ${length}` };
+
+const OTPContext = createContext<{ length: number; slotLabel: SlotLabel; labelledBy?: string; invalid?: boolean }>({
   length: 6,
-  slotLabel: (position, length) => `Character ${position} of ${length}`,
+  slotLabel: LABELS.slot,
 });
 
 export type InputOTPProps = Omit<StyledProps<OTPField.Root.Props>, "length"> & {
   /** How many characters the code has. `maxLength` is shadcn's name for the same thing. */
   length?: number;
   maxLength?: number;
+  /** The side of a slot: `sm` is 32 px, `default` 40, `lg` 44. */
+  size?: SizeWord;
   /** The name of every slot after the first (the first takes the field's label). */
   slotLabel?: SlotLabel;
   /** Without a `<label for>`, names the code. Base UI ignores `aria-label` on the first slot, so the name is a visually
@@ -33,24 +39,27 @@ export type InputOTPProps = Omit<StyledProps<OTPField.Root.Props>, "length"> & {
 export function InputOTP({
   length,
   maxLength,
-  slotLabel = (position, total) => `Character ${position} of ${total}`,
-  "aria-label": label,
-  "aria-labelledby": labelledBy,
+  size,
+  slotLabel,
   className,
   children,
   ...props
 }: InputOTPProps) {
+  const labels = useLabels("inputOtp", LABELS, { slot: slotLabel });
+  // The slots are what is wrong: `aria-invalid` says nothing on the group around them.
+  const { "aria-label": label, "aria-labelledby": labelledBy, "aria-invalid": wrong, ...control } = useFieldControl(props, { byId: true });
   const total = length ?? maxLength ?? 6;
-  const invalid = props["aria-invalid"] === true || props["aria-invalid"] === "true";
+  const invalid = isInvalid(wrong);
   const nameId = useId();
-  const named = [label ? nameId : undefined, labelledBy].filter(Boolean).join(" ") || undefined;
+  const named = idList(label && nameId, labelledBy);
   return (
-    <OTPContext.Provider value={{ length: total, slotLabel, labelledBy: named }}>
+    <OTPContext.Provider value={{ length: total, slotLabel: labels.slot, labelledBy: named, invalid }}>
       <OTPField.Root
-        {...props}
+        {...control}
         length={total}
         aria-labelledby={named}
         className={classes("fui-input-otp", className)}
+        data-size={canonicalSize(size, "default")}
         data-invalid={invalid ? "" : undefined}
       >
         {label ? (
@@ -77,10 +86,11 @@ export function InputOTPSlot({
   "aria-label": ariaLabel,
   ...props
 }: StyledProps<OTPField.Input.Props> & { index?: number }) {
-  const { length, slotLabel, labelledBy } = useContext(OTPContext);
+  const { length, slotLabel, labelledBy, invalid } = useContext(OTPContext);
   const first = index === undefined || index === 0;
   return (
     <OTPField.Input
+      aria-invalid={invalid || undefined}
       {...props}
       aria-label={first ? undefined : (ariaLabel ?? slotLabel(index + 1, length))}
       aria-labelledby={first ? labelledBy : undefined}

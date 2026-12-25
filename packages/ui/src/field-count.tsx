@@ -1,6 +1,6 @@
 "use client";
-// The counter under a field (0.12). The count itself is `count.ts`; this is the row a person reads and the region a screen
-// reader hears, with the limit crossing said once.
+// The counter under a field. The count itself is `count.ts`; this is the row a person reads and the region a screen reader hears,
+// with the limit crossing said once.
 
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import {
@@ -54,8 +54,8 @@ export function countLimit(count: CountProps | undefined) {
 const SAY_AFTER = 400;
 
 /**
- * The counter under a field, in the label voice, with the words past the limit beside it and a polite region that says a
- * crossing once ("18 of 20 used", "12 over", "Under the limit again"). The field names it with `aria-describedby`.
+ * The counter under a field, with the words past the limit beside it and a polite region that says a crossing once
+ * ("18 of 20 used", "12 over", "Under the limit again"). The field names it with `aria-describedby`.
  */
 export function FieldCount({ id, value, count, labels: ownLabels, locale: ownLocale, className }: FieldCountProps) {
   const labels = useLabels("count", COUNT_LABELS, ownLabels);
@@ -107,9 +107,7 @@ export function countId(id: string | undefined, generated: string) {
 }
 
 /** The described-by a field ends up with: its own, then the counter's. */
-export function mergeDescribedBy(own: string | undefined, added: string | undefined) {
-  return [own, added].filter(Boolean).join(" ") || undefined;
-}
+export { idList as mergeDescribedBy } from "./shared";
 
 /** What a field holds, whether the host holds it or the field does, and the value the counter reads a frame later. */
 export function useCountedValue(value: string | number | readonly string[] | undefined, defaultValue: string | number | readonly string[] | undefined) {

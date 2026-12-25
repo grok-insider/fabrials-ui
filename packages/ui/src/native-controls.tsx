@@ -3,18 +3,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { classes } from "./shared";
 
-export function NativeSelect({
-  className,
-  ...props
-}: ComponentProps<"select">) {
-  return (
-    <select
-      className={classes("fui-input", "fui-native-select", className)}
-      {...props}
-    />
-  );
-}
-
 /** shadcn's names for the native select's options. */
 export function NativeSelectOption(props: ComponentProps<"option">) {
   return <option {...props} />;
