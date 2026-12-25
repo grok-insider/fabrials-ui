@@ -206,7 +206,9 @@ function SearchResults({ urls, titleFor, faviconUrl }: { urls: readonly string[]
               <span className="fui-activity-icon">
                 <SourceFavicon faviconUrl={faviconUrl} url={url} />
               </span>
-              <span className="fui-activity-label">{title || host}</span>
+              <span className="fui-activity-label" dir="auto">
+                {title || host}
+              </span>
               <span className="fui-activity-meta" dir="ltr">
                 {title ? host : sourcePath(url)}
               </span>
@@ -237,7 +239,9 @@ function SearchStepItem({ step, live, titleFor, faviconUrl, labels, locale, clas
     <>
       <span className="fui-activity-icon">{step.type === "search" ? <SearchIcon /> : <FileTextIcon />}</span>
       <span className="fui-sr-only">{searchStepKindLabel(step, labels)}</span>
-      <span className="fui-activity-label">{title || searchStepLabel(step, labels)}</span>
+      <span className="fui-activity-label" dir="auto">
+        {title || searchStepLabel(step, labels)}
+      </span>
     </>
   );
   return (

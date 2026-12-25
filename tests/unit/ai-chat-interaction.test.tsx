@@ -114,7 +114,7 @@ test("the steps of a search are rows of the same box, and only the row above the
     />,
   );
   // What kind of step it is is drawn by its icon and said to a screen reader; the query is what is read on the screen.
-  assert.match(list, /<span class="fui-sr-only">Searched web<\/span><span class="fui-activity-label">moon phases<\/span><span class="fui-activity-meta">2 sources<\/span>/);
+  assert.match(list, /<span class="fui-sr-only">Searched web<\/span><span class="fui-activity-label" dir="auto">moon phases<\/span><span class="fui-activity-meta">2 sources<\/span>/);
   assert.match(list, /<button [^>]*aria-expanded="false"[^>]*class="fui-collapsible-trigger fui-activity-row fui-search-step-head"/);
   // A search that found nothing has nothing to open.
   assert.match(list, /<li [^>]*data-live="true"[^>]*><div class="fui-activity-row fui-search-step-head">/);
@@ -127,7 +127,7 @@ test("the steps of a search are rows of the same box, and only the row above the
     />,
   );
   assert.match(page, /<a class="fui-activity-row fui-search-step-head" href="https:\/\/en.wikipedia.org\/wiki\/Lunar_phase"/);
-  assert.match(page, /<span class="fui-sr-only">Read page<\/span><span class="fui-activity-label">Lunar phase - Wikipedia<\/span><span class="fui-activity-meta" dir="ltr">en.wikipedia.org</);
+  assert.match(page, /<span class="fui-sr-only">Read page<\/span><span class="fui-activity-label" dir="auto">Lunar phase - Wikipedia<\/span><span class="fui-activity-meta" dir="ltr">en.wikipedia.org</);
 });
 
 test("reasoning opens while streaming and reports duration when done", () => {

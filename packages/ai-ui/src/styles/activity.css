@@ -171,6 +171,11 @@
     padding: 0;
     list-style: none;
   }
+  /* A query and a title run their own way from the side of their icon, so a long one keeps its beginning. */
+  .fui-search-step .fui-activity-label {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
   .fui-search-result > .fui-activity-label {
     overflow: hidden;
     color: var(--foreground);
