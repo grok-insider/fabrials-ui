@@ -15,13 +15,9 @@ import {
   ClipButton,
   ClipError,
   ClipNote,
-  copyImage,
-  copyText,
   dirOf,
-  downloadFile,
   ErrorBoundary,
   ErrorState,
-  fileStem,
   ForeignText,
   formatCount,
   InlineConfirm,
@@ -36,12 +32,10 @@ import {
   ProductLockup,
   RelativeTime,
   scriptDirection,
-  serializeSvg,
   speakableText,
   speechChunks,
   SpeedToggle,
   StatePage,
-  svgToPng,
   TextDiff,
   ThemeProvider,
   ThemeSwitcher,
@@ -60,6 +54,7 @@ import {
   type ClipLoader,
   type ThemePreference,
 } from "@fabrials/ui";
+import { copyImage, copyText, downloadFile, fileStem, serializeSvg, svgToPng } from "@fabrials/ui/export";
 import { Frame } from "@/components/demo-frame";
 
 const column = { display: "grid", gap: "var(--fui-space-3)", inlineSize: "100%" } as const;

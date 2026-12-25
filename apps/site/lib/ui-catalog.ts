@@ -11,7 +11,8 @@ export type UiGroup =
   | "Documentation"
   | "AI";
 
-export type UiPackage = "@fabrials/ui" | "@fabrials/ai-ui";
+/** What a page writes after `from`. */
+export type UiPackage = "@fabrials/ui" | "@fabrials/ui/export" | "@fabrials/ai-ui";
 
 export interface UiCatalogItem {
   slug: string;
@@ -3124,7 +3125,8 @@ export const uiCatalog: UiCatalogItem[] = [
       ["copyText(text)", "(text: string) => Promise<void>", "Puts a text on the clipboard, also on a page without a secure connection."],
       ["ExportError.code", "\"no-dom\" | \"unsupported\" | \"refused\" | \"invalid\"", "Why it failed: there is no browser, the browser cannot do it, it said no, or the picture could not be read."],
     ],
-    "Call a copy from the press itself: a browser refuses one made after a wait. Web fonts and the HTML inside a foreignObject do not travel into the file, and a picture from another site has to allow its reading (CORS). The same functions are at @fabrials/ui/export, which a Server Component can import. Say what happened: a polite line for \"Saved\", and the reason when it failed.",
+    "Call a copy from the press itself: a browser refuses one made after a wait. Web fonts and the HTML inside a foreignObject do not travel into the file, and a picture from another site has to allow its reading (CORS). A Server Component can import the module. Say what happened: a polite line for \"Saved\", and the reason when it failed.",
+    "@fabrials/ui/export",
   ),
   ui(
     "resolved-tokens",

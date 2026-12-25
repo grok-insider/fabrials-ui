@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { Button, Progress, WorkingLight, copyImage, useAnnounce, useCopy, useHydrated, useLabels, useLocale } from "@fabrials/ui";
+import { Button, Progress, WorkingLight, useAnnounce, useCopy, useHydrated, useLabels, useLocale } from "@fabrials/ui";
+import { copyImage } from "@fabrials/ui/export";
 import { classes } from "@fabrials/ui/internal";
 import { CheckIcon, CopyIcon, DownloadIcon, XIcon } from "./chat-icons";
 import { WorkTime } from "./work-time";

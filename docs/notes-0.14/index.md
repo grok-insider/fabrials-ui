@@ -21,3 +21,4 @@ These were in the index and on a subpath. Only the subpath is left.
 | Import from | What |
 | --- | --- |
 | `@fabrials/ui/moon` | `lunarPhase`, `lunarPhaseName`, `moonIllumination`, `moonFrame`, `moonLitPath`, `moonShadowPath`, `moonVariant`, `moonVariantCaption`, `moonVariantStrength`, `pickMoonVariant`, `isMoonVariantId`, `MOON_VARIANTS`, `MOON_CX`, `MOON_CY`, `MOON_R`, and the types `LunarPhaseName`, `MoonFrame`, `MoonRarity`, `MoonVariant`, `MoonVariantId`. Radiant imports them from here already |
+| `@fabrials/ui/export` | `downloadFile`, `fileStem`, `serializeSvg`, `svgToPng`, `copyImage`, `copyText`, `ExportError`, and the types `ExportErrorCode`, `SerializeSvgOptions`, `SvgToPngOptions` |

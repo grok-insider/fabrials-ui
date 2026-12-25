@@ -25,7 +25,7 @@ const SOURCES = [
   ["components/ui-demos-012c.tsx", "demos012c"],
 ] as const;
 const FRAME = "Frame";
-const MODULE_ORDER = ["react", "lucide-react", "@fabrials/ui", "@fabrials/ui/dither", "@fabrials/ai-ui"];
+const MODULE_ORDER = ["react", "lucide-react", "@fabrials/ui", "@fabrials/ai-ui"];
 
 const program = ts.createProgram(
   SOURCES.map(([file]) => file),
@@ -181,7 +181,11 @@ async function demosOf(file: string, mapName: string) {
       byModule.set(from, [...(byModule.get(from) ?? []), specifier]);
     }
     const modules = [...byModule.keys()].sort((a, b) => {
-      const rank = (from: string) => (MODULE_ORDER.includes(from) ? MODULE_ORDER.indexOf(from) : MODULE_ORDER.length);
+      // A subpath goes with its package.
+      const rank = (from: string) => {
+        const at = MODULE_ORDER.findIndex((name) => from === name || from.startsWith(`${name}/`));
+        return at < 0 ? MODULE_ORDER.length : at;
+      };
       return rank(a) - rank(b) || a.localeCompare(b);
     });
     const lines = modules.map((from) => `import { ${byModule.get(from)!.join(", ")} } from "${from}";`);
