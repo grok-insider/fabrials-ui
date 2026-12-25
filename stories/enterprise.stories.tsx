@@ -64,7 +64,7 @@ function EnterpriseDemo() {
             <AlertTitle>{saved ? "Preferences saved" : "Ready to configure"}</AlertTitle>
             <AlertDescription>{saved || "Changes remain local to the component preview."}</AlertDescription>
           </Alert>
-          <Alert variant="destructive">
+          <Alert tone="danger">
             <AlertTitle>Connection unavailable</AlertTitle>
             <AlertDescription>Your existing data has not been changed. Reconnect before trying again.</AlertDescription>
           </Alert>

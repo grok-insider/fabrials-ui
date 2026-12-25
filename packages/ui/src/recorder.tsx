@@ -30,6 +30,7 @@ import {
   followLevel,
   initialRecorderState,
   isTake,
+  LEVEL_SAMPLES,
   pickRecordingMimeType,
   RECORDER_MIME_TYPES,
   recorderReducer,
@@ -120,8 +121,7 @@ function listen(stream: MediaStream, hear: (level: number) => void): () => void 
   try {
     context = new AudioContext();
     analyser = context.createAnalyser();
-    // 43 ms of sound: several turns of the deepest voice, so a steady one measures the same at every look.
-    analyser.fftSize = 2048;
+    analyser.fftSize = LEVEL_SAMPLES;
     context.createMediaStreamSource(stream).connect(analyser);
   } catch {
     // Nothing to measure with, or nothing to measure: a take does not need its level.
@@ -548,7 +548,7 @@ export type RecorderPanelProps = Omit<ComponentProps<"div">, "children" | "onSub
   pending?: boolean;
   /** After how long `pending` is said to be slow. */
   slowAfterMs?: number;
-  /** Another way to answer, as a link or a `Button variant="link"` ("Type instead"). It is in reach in every step. */
+  /** Another way to answer, as a link or a `Button variant="link"` ("Type instead"). It is in reach in every step, and while the take is worked on once that is slow. */
   fallback?: ReactNode;
   /** What stands beside the title before the first take. By default the limit; `null` for nothing. */
   hint?: ReactNode;

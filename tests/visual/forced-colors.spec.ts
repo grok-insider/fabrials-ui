@@ -346,8 +346,8 @@ for (const scheme of ["light", "dark"] as const) {
       // And a command list's own active row.
       await open(page, "tests-parts--commands", scheme);
       await page.keyboard.press("ArrowDown");
-      await expect(page.locator(".fui-command-item:is([data-selected='true'], [data-active], [aria-selected='true'])").first()).toBeVisible();
-      expect(await style(page, ".fui-command-item:is([data-selected='true'], [data-active], [aria-selected='true'])", ["outlineColor", "outlineOffset"])).toEqual({
+      await expect(page.locator(".fui-command-item[data-selected='true']").first()).toBeVisible();
+      expect(await style(page, ".fui-command-item[data-selected='true']", ["outlineColor", "outlineOffset"])).toEqual({
         outlineColor: system.Highlight,
         outlineOffset: "-2px",
       });

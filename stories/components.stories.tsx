@@ -281,22 +281,22 @@ function ComponentsGallery() {
       <section className="catalogue-stack" aria-labelledby="gallery-feedback">
         <SectionHeader title={<span id="gallery-feedback">Feedback</span>} description="Say what happened and what to do next." />
         <div className="catalogue-grid">
-          <Alert variant="info">
+          <Alert tone="info">
             <Info aria-hidden />
             <AlertTitle>History sync is paused</AlertTitle>
             <AlertDescription>Resume it in Settings when this machine is linked.</AlertDescription>
           </Alert>
-          <Alert variant="success">
+          <Alert tone="success">
             <CircleCheck aria-hidden />
             <AlertTitle>Account connected</AlertTitle>
             <AlertDescription>Quota appears after the first observation.</AlertDescription>
           </Alert>
-          <Alert variant="warning">
+          <Alert tone="warning">
             <TriangleAlert aria-hidden />
             <AlertTitle>Budget is a soft guard</AlertTitle>
             <AlertDescription>Parallel requests can settle after the threshold.</AlertDescription>
           </Alert>
-          <Alert variant="destructive">
+          <Alert tone="danger">
             <CircleAlert aria-hidden />
             <AlertTitle>Authorization expired</AlertTitle>
             <AlertDescription>Sign in with the provider again to resume routing.</AlertDescription>

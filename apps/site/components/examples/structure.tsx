@@ -1,15 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Archive, Copy, Mail, MoreHorizontal, Pencil, Star, Trash2 } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   Badge,
   Button,
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -46,6 +56,7 @@ import {
   TabsTrigger,
   Tooltip,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
 } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
@@ -205,6 +216,60 @@ function RenameDialog() {
   );
 }
 
+const contactFields = ["Name", "Company", "Street", "City", "Region", "Postal code", "Country", "Phone", "Website"];
+
+/** A form longer than the window: the title and the actions stay, and leaving it asks first. */
+function ContactDialog() {
+  const form = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog onOpenChange={setOpen} open={open}>
+      <DialogTrigger render={<Button variant="outline" />}>New contact</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>New contact</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <form
+            id={form}
+            onSubmit={(event) => {
+              event.preventDefault();
+              setOpen(false);
+            }}
+            style={{ display: "grid", gap: "var(--fui-space-4)" }}
+          >
+            {contactFields.map((label) => (
+              <Field key={label} label={label}>
+                {(props) => <Input {...props} />}
+              </Field>
+            ))}
+          </form>
+        </DialogBody>
+        <DialogFooter>
+          <AlertDialog>
+            <AlertDialogTrigger render={<Button variant="outline" />}>Discard</AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Discard this contact?</AlertDialogTitle>
+                <AlertDialogDescription>What you have written is not saved anywhere else.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep writing</AlertDialogCancel>
+                <AlertDialogAction onClick={() => setOpen(false)} variant="destructive">
+                  Discard
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+          <Button form={form} type="submit">
+            Add contact
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export const dialogExamples: ExampleSet = {
   examples: [
     {
@@ -217,7 +282,9 @@ export const dialogExamples: ExampleSet = {
   <DialogContent>
     <DialogHeader>
       <DialogTitle>Rename account</DialogTitle>
-      <DialogDescription>The new name shows in the account list and in reports.</DialogDescription>
+      <DialogDescription>
+        The new name shows in the account list and in reports.
+      </DialogDescription>
     </DialogHeader>
     <Field label="Account alias">{(props) => <Input {...props} />}</Field>
     <DialogFooter>
@@ -227,6 +294,43 @@ export const dialogExamples: ExampleSet = {
   </DialogContent>
 </Dialog>`,
       render: () => <RenameDialog />,
+    },
+    {
+      id: "long",
+      title: "Longer than the window, with a question over it",
+      description:
+        "Between a `DialogHeader` and a `DialogFooter`, a `DialogBody` is the only thing that scrolls. The submit belongs to the form in the body through `form={id}`. An `AlertDialog` inside takes the veil with it: the form steps back, and the answer that keeps it returns to where you were.",
+      code: `<Dialog open={open} onOpenChange={setOpen}>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>New contact</DialogTitle>
+    </DialogHeader>
+    <DialogBody>
+      <form id={form} onSubmit={add}>…</form>
+    </DialogBody>
+    <DialogFooter>
+      <AlertDialog>
+        <AlertDialogTrigger render={<Button variant="outline" />}>Discard</AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Discard this contact?</AlertDialogTitle>
+            <AlertDialogDescription>
+              What you have written is not saved anywhere else.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep writing</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={() => setOpen(false)}>
+              Discard
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <Button type="submit" form={form}>Add contact</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>`,
+      render: () => <ContactDialog />,
     },
   ],
 };
@@ -270,13 +374,22 @@ export const dropdownMenuExamples: ExampleSet = {
       description:
         "A menu of actions on what it belongs to. `DropdownMenuLabel` names the subject, `DropdownMenuShortcut` shows a key, `DropdownMenuCheckboxItem` keeps a state, `DropdownMenuSeparator` groups, and `variant=\"destructive\"` marks the action that removes.",
       code: `<DropdownMenu>
-  <DropdownMenuTrigger render={<Button variant="outline" />}>Sender actions</DropdownMenuTrigger>
+  <DropdownMenuTrigger render={<Button variant="outline" />}>
+    <MoreHorizontal aria-hidden /> Sender actions
+  </DropdownMenuTrigger>
   <DropdownMenuContent>
     <DropdownMenuLabel>Northwind Weekly</DropdownMenuLabel>
-    <DropdownMenuItem>Open messages <DropdownMenuShortcut>O</DropdownMenuShortcut></DropdownMenuItem>
-    <DropdownMenuCheckboxItem checked={starred} onCheckedChange={setStarred}>Starred</DropdownMenuCheckboxItem>
+    <DropdownMenuItem>
+      <Mail aria-hidden /> Open messages
+      <DropdownMenuShortcut>O</DropdownMenuShortcut>
+    </DropdownMenuItem>
+    <DropdownMenuCheckboxItem checked={starred} onCheckedChange={setStarred}>
+      Starred
+    </DropdownMenuCheckboxItem>
     <DropdownMenuSeparator />
-    <DropdownMenuItem variant="destructive">Delete all</DropdownMenuItem>
+    <DropdownMenuItem variant="destructive">
+      <Trash2 aria-hidden /> Delete all
+    </DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>`,
       render: () => <SenderMenu />,
@@ -287,27 +400,45 @@ export const dropdownMenuExamples: ExampleSet = {
 export const tooltipExamples: ExampleSet = {
   examples: [
     {
-      id: "name",
-      title: "Repeat a name, never hide one",
-      description: "A tooltip repeats what a control is for, on hover and on keyboard focus. It is never the only place a name lives: an icon button keeps its `aria-label` (or use `IconButton`, which does both).",
+      id: "more",
+      title: "What a button does not say",
+      description:
+        "On hover and on keyboard focus. The button is described by its tooltip, so a screen reader says it after the name. A touch screen shows none: what a person needs to go on is written in the page.",
       code: `<Tooltip>
-  <TooltipTrigger render={<Button variant="outline" aria-label="Star sender" />}>
-    <Star aria-hidden />
-  </TooltipTrigger>
-  <TooltipContent>Star sender</TooltipContent>
+  <TooltipTrigger render={<Button variant="outline" />}>Sync now</TooltipTrigger>
+  <TooltipContent>Reads the new messages only</TooltipContent>
 </Tooltip>`,
       render: () => (
-        <div style={{ display: "flex", gap: "var(--fui-space-2)" }}>
-          <Tooltip>
-            <TooltipTrigger render={<Button aria-label="Star sender" size="icon" variant="outline" />}>
+        <Tooltip>
+          <TooltipTrigger render={<Button variant="outline" />}>Sync now</TooltipTrigger>
+          <TooltipContent>Reads the new messages only</TooltipContent>
+        </Tooltip>
+      ),
+    },
+    {
+      id: "name",
+      title: "The name of an icon",
+      description:
+        "`IconButton` brings its own: `label` is the name of the button and the words of the tooltip, and `shortcut` its keys. Inside a `TooltipProvider` the first one waits for the pointer to rest, and its neighbours open at once.",
+      code: `<TooltipProvider>
+  <IconButton label="Star" shortcut="S"><Star aria-hidden /></IconButton>
+  <IconButton label="Archive" shortcut="E"><Archive aria-hidden /></IconButton>
+  <IconButton label="Delete" shortcut="Del"><Trash2 aria-hidden /></IconButton>
+</TooltipProvider>`,
+      render: () => (
+        <TooltipProvider>
+          <div style={{ display: "flex", gap: "var(--fui-space-1)" }}>
+            <IconButton label="Star" shortcut="S">
               <Star aria-hidden />
-            </TooltipTrigger>
-            <TooltipContent>Star sender</TooltipContent>
-          </Tooltip>
-          <IconButton label="Archive all" variant="outline">
-            <Archive aria-hidden />
-          </IconButton>
-        </div>
+            </IconButton>
+            <IconButton label="Archive" shortcut="E">
+              <Archive aria-hidden />
+            </IconButton>
+            <IconButton label="Delete" shortcut="Del">
+              <Trash2 aria-hidden />
+            </IconButton>
+          </div>
+        </TooltipProvider>
       ),
     },
   ],

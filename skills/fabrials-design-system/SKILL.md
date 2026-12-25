@@ -1,117 +1,97 @@
 ---
 name: fabrials-design-system
-description: Build, restyle or review React interfaces with Fabrials UI 0.13 in products that use @fabrials/ui or @fabrials/ai-ui and apps that install from the ui.fabrials.com shadcn registry. Use for task-specific page layouts, components, tokens, theming, on-screen copy and UI QA. Not for backend-only work or a product whose own DESIGN.md or owner has chosen a different look.
+description: Build, restyle or review React interfaces with Fabrials UI 0.14 in products that use @fabrials/ui or @fabrials/ai-ui and apps that install from the ui.fabrials.com shadcn registry. Use for task-specific page layouts, components, tokens, theming, on-screen copy and UI QA. Not for backend-only work or a product whose own DESIGN.md or owner has chosen a different look.
 ---
 
 # Fabrials design system
 
-Fabrials UI 0.13 shares typography, semantic colours, spacing and interaction across products. It does not prescribe one page silhouette. Start with the user's job and representative content. This file is the operating guide; `references/` holds details.
+Fabrials UI shares type, colour, spacing and interaction across products. It does not prescribe a page. Start with the person's job and with real content; this file says how to work, and `references/` holds the detail.
 
 ## Sources of truth
 
-Resolve this skill directory's real path (`readlink -f`, it is usually a symlink). The design-system repository is two directories above it. Read from that repository:
+This directory is usually a link: resolve it (`readlink -f`). The design-system repository is two directories above it.
 
 | What | Where |
 | --- | --- |
-| The brief: principles, colour, type, shape, dithering, motion, layout, voice | `DESIGN.md` |
-| Token values (oklch, both themes, density, breakpoints, reduced motion) | `packages/ui/src/tokens.css` |
-| Component source and exports | `packages/ui/src/*.tsx`, `packages/ui/src/index.ts`, `packages/ai-ui/src/index.tsx` |
-| Catalogue: what each component is for, its exports and notes | `apps/site/lib/ui-catalog.ts` (packages), `apps/site/lib/catalog.ts` (registry blocks) |
-| Reference layouts | `stories/instrument.stories.tsx` + `instrument.css` (landing, product overview, pieces), `stories/highstorm.stories.tsx` + `highstorm.css` (sign-in), `apps/site/app/page.tsx`, `apps/site/components/docs/` |
-| Component usage in context | Storybook (`bun run storybook`, port 6041), `apps/site/components/ui-demos*.tsx` |
-| Upgrading | `docs/migration-<version>.md`, one per version from 0.7 to 0.13 |
-| Why defaults changed | `docs/design-audit-0.13.md` |
-| What products have asked for, and what a product can delete after upgrading | `docs/requests.md` |
-| Registry, shims, adopting a component from another library | `docs/registry.md` |
+| The brief: principles, colour, type, shape, motion, layout, voice | `DESIGN.md` |
+| Token values | `packages/ui/src/tokens.css` |
+| Components and their props | `packages/ui/src/*.tsx`, `packages/ai-ui/src/*.tsx`, and the `index` of each |
+| What each component is for | `apps/site/lib/ui-catalog.ts`, and its live examples in `apps/site/components/examples/` |
+| Reference pages | `stories/patterns.stories.tsx`, `stories/instrument.stories.tsx`, `stories/highstorm.stories.tsx`, `apps/site/app/page.tsx` |
+| Upgrading | `docs/migration-<version>.md`, one per version |
+| What products have asked for | `docs/requests.md` |
 
-Examples demonstrate particular tasks, not templates. Compare the directory in `stories/highstorm.stories.tsx`, installation in `stories/instrument.stories.tsx` and interactive catalogue in `apps/site/app/page.tsx`. Borrow a control or interaction without reproducing a page.
+Precedence: the user's explicit instruction, the product's `AGENTS.md` and `DESIGN.md`, the system's `DESIGN.md`, this skill. For a value, the code wins over any prose. Report a conflict; do not work around it.
 
-Precedence: the user's explicit instruction, then the product's own `AGENTS.md` and `DESIGN.md`, then the design-system `DESIGN.md`, then this skill. When this skill and `DESIGN.md` disagree, `DESIGN.md` wins; say so in your report. Code wins over prose for values: read the token or the component instead of guessing.
+Without a checkout: the repository is public at https://github.com/grok-insider/fabrials-ui. Also https://ui.fabrials.com/docs/design (the same `DESIGN.md`), https://ui.fabrials.com/llms.txt and https://ui.fabrials.com/r/registry.json.
 
-Without a local checkout (an outside app), the repository is public at https://github.com/grok-insider/fabrials-ui (same paths as above); also read https://ui.fabrials.com/docs/design (the same `DESIGN.md`), https://ui.fabrials.com/llms.txt and https://ui.fabrials.com/r/registry.json. Registry entries install `@fabrials/ui` from npm.
+## The look, in twelve rules
 
-## Instrument in operational rules
+1. **One interaction colour.** Stormlight marks focus, links and checked controls. Primary buttons are ink. Red fills a button only where the next click destroys something.
+2. **Flat.** A surface is one tone, an edge is one line. No gradient, bevel, glow, glass or resting shadow; only what floats casts one.
+3. **Group by space, then by tone, then by one hairline.** No perimeter borders and no panel in a panel.
+4. **One sign per state.** The current row has a fill, and nothing else. A state in words is a `StatusDot`; a `Badge` is a fact.
+5. **Light has a cause.** The filament (`WorkingLight`, `ShimmerText tone="light"`) is on the one thing that works, and goes out when it ends.
+6. **Movement answers a person, data or work.** No entrances, nothing on scroll, nothing at rest. What a key does is there at once.
+7. **The whole width.** A page fills the viewport with the shared gutters. Prose has a measure; the page has not.
+8. **Three heights.** 32, 40 and 44 px with one `size` prop on every control: one size per row. Everything is 44 px under a finger.
+9. **Sharp corners.** Tags 2 px, plates 4, controls and menus 6, dialogs 8.
+10. **Mono means "copy this exactly".** Code, commands, identifiers. Numbers, dates and amounts are in the sans.
+11. **Plain words, in sentence case.** No label over a title, no arrow after a link, no badge around a count. An error says what happened and what to do.
+12. **Ornament is off.** No hero, strip of metrics, illustration, ruler, corner marks or caption unless the task asks for one.
 
-1. **One interaction colour.** Stormlight (`--brand-ink`, `--ring`, `--brand`) marks focus, links, checked controls and the current navigation item. Data series use `--chart-*`. Primary buttons are ink (`variant="default"`); `variant="accent"` only when one action must stand out.
-2. **No default ornament.** Leave `DitherScene`, `DitherBand`, `GridGuides`, `CornerMarks` and entrance effects out unless the brief gives them a job. `DitherScene` is static by default. Working light is for real work only.
-3. **Full canvas.** Use the viewport with shared gutters (`clamp(1.25rem, 2.5vw, 3rem)` or `--fui-page-padding`). Cap long prose at 65–72ch and size fields to their content. Do not clamp the whole shell or fill spare space with widgets.
-4. **Group by space.** Use tonal groups or single-axis `--fui-separator` hairlines where needed. No structural perimeter borders, resting shadows or nested panels. Controls, overlays, focus and forced colours retain their boundaries.
-5. **Choose by information.** A list for scanning, a table for comparing, a split for inspection, a canvas for editing. Use a specimen grid only when seeing peers together helps. No repeated filler cards.
-6. **Geometry.** Keys and badges 2 px, plates 4 px, controls and menus 6 px, dialogs 8 px. Controls 40 px, 44 px on phones and coarse pointers. Body 14 px in apps, metadata 12 px.
-7. **Plain text first.** A badge is a short fact or status, not a wrapper for every count. A passive status can use a small square marker next to the word.
-8. **Sentence case, plain words.** No tracked uppercase eyebrows, no word of a headline in another colour, no `→` or arrow icons appended to buttons or links. Plex Sans Condensed 600 is for hero headlines, page titles, marketing section titles, figures and the wordmark only.
-9. **Identity belongs to the product.** `ProductLockup` is text by default. Use `mark` for an existing logo only. No placeholder icons. Keep charts solid and media free of patterns unless the brief calls for them.
-10. **Motion gives feedback.** 100/150/240 ms. Frequent or keyboard actions show at once. Reduced motion keeps only overlay fades. No entrance by default. Stop activity indicators when work ends.
-11. **Say what happened.** Stale is not fresh, configured is not reachable. Errors say what went wrong and what to do; empty states offer the next action; every pattern covers loading, empty, error and long content.
-12. **Accessible by default.** Every control has a name, a visible 2 px Stormlight focus and a keyboard path; colour always travels with a word or symbol; AA contrast in both themes.
-13. **Both themes are designed.** Light (crisp paper `#fbfbfb`, white `#ffffff` plates, `#f7f7f7` sidebar) and dark (pure neutral carbon obsidian `#050505`, `#0a0a0a` plates, `#030303` sidebar, zero blue tint on chrome) are each checked; no literal colours, only tokens.
-14. **Omit unnecessary chrome.** No required hero, eyebrow, KPI strip, chart, ruler or caption. A summary should change a decision, a chart reveal a trend, a caption add context, a meter have a real maximum. Use Plex Mono for technical readings, not every label.
-15. **Words and time belong to the host (0.12).** Every word a shared component says is a prop with an English default, and a product that is not in English sets `LabelsProvider` once (`labels`, `locale`) instead of replacing sentences; a component's own `labels` prop still wins. A time the server also renders is `LocalTime`; nothing reads the clock, `localStorage` or the browser's locale while rendering.
-16. **A better piece is a request, not a fork (0.12).** When a product's own component does its job better than ours, write it in `docs/requests.md` and bring the behaviour into the package in the house look; the product deletes its copy with the release. Floating surfaces are restyled through `--fui-overlay-*`, never by overriding `.fui-menu` or `.fui-popover`.
+With their tokens and checks: [references/style-rules.md](references/style-rules.md).
 
-The full list with checks: [references/style-rules.md](references/style-rules.md).
+## How to work
 
-## Decision flow for a UI task
-
-1. **Read the context.** The product's `AGENTS.md` and `DESIGN.md`; the installed version (`vendor/fabrials-ui-<version>` in a Fabrials product, `package.json` elsewhere). An older version is not permission to migrate; migrating is the product's decision and follows the migration notes from its version up (`docs/migration-<version>.md`, one per version). Until then the product follows the `DESIGN.md` shipped inside its vendored copy.
-2. **Name the task and first useful object.** For a new page compare two different arrangements, such as a filterable directory and an inline tool. Choose based on what a person will do first on a phone. Preserve an established product flow when editing.
-3. **Compose the fewest pieces that serve it.** A heading can be enough. Reuse shared controls and semantics from [references/components.md](references/components.md); [references/layout.md](references/layout.md) describes options. If exchanging the title could make this another product's page, reconsider the structure.
-4. **Compose with tokens.** Spacing on the 4 px grid (`--fui-space-*`), radii from `--fui-radius-*`, colours from roles. In Tailwind hosts use the bridge (`bg-card`, `text-muted-foreground`, `text-brand-ink`, `font-display`, `font-label`, `rounded-md`, `rounded-plate`, `px-(--fui-page-padding)`).
-5. **Write the copy.** Sentence case, names people recognise, an action keeps its name through the flow ("Revoke key", then "Key revoked"). English unless the product decides otherwise; then the product's strings go through `LabelsProvider` and its locale with them, rather than into a copy of every component's sentence.
-6. **Cover the states.** Loading (a first load is the real view inside `<Loading when label>` with placeholder data; a refresh keeps the last value), empty, error, stale, offline, long content, narrow screen.
-7. **Verify** with [references/checklist.md](references/checklist.md). Report what you did not test.
+1. **Read the context.** The product's `AGENTS.md` and `DESIGN.md`, and the version it has installed (`package.json`, or `vendor/fabrials-ui-<version>`). An older version is not a permission to upgrade: that is the product's decision, by its migration notes. Until then the product follows the `DESIGN.md` of its own copy.
+2. **Name the task and the first useful thing on the screen.** For a new page compare two different arrangements and choose by what a person does first, on a phone too. In a product that exists, keep its flow. [references/layout.md](references/layout.md) has starting points.
+3. **Use the fewest pieces.** [references/components.md](references/components.md) says which component does which job. A heading and a list can be enough. If another title would make this another product's page, look at the structure again.
+4. **Compose with tokens**, on the 4 px grid. In a Tailwind host use the bridge: `bg-card`, `bg-field`, `text-muted-foreground`, `text-brand-ink`, `border-separator`, `font-display`, `rounded-plate`, `px-(--fui-page-padding)`.
+5. **Write the words.** Names people recognise. An action keeps its name through the flow ("Revoke key", then "Key revoked").
+6. **Cover the states**: first load (`Loading` around the real view), refresh, empty, error, stale, long content, a narrow screen.
+7. **Verify** with [references/checklist.md](references/checklist.md) and say what you did not test.
 
 ## Where code belongs
 
-- Generic presentation: `@fabrials/ui`. Provider, quota, migration and chat presentation: `@fabrials/ai-ui`. Network clients, routing, authentication, theme storage, native window chrome and product policy: the host.
-- A Fabrials product consumes a verified copy made by `bun run vendor <folder of the product> --write` in the design-system repo. Never edit a `vendor/` copy; change the package and write the copy again.
-- A missing generic piece is added to the package with a story, a keyboard test and a visual reference, using shadcn's part names where shadcn has them. A product-only exception is recorded in that product's `DESIGN.md`.
-- A product's own component that is better than ours is a request, not a fork: write it down in `docs/requests.md`, then bring its behaviour into the package in the house look. The product deletes its copy when it takes the release.
-- Nothing is installed from another component library through the registry. When a product needs a component another library offers, adopt it into the package in the Fabrials style (story, keyboard test, visual reference); adapted code keeps its license notice beside it and in `THIRD_PARTY.md`.
+- Generic presentation in `@fabrials/ui`; chat, agents, providers and quotas in `@fabrials/ai-ui`. Requests, routing, authentication, storage and product policy stay in the host.
+- A host styles a shared component through its tokens and `className`, for a documented need of the product, not to restyle it. A floating surface through `--fui-overlay-*`.
+- A copy in `vendor/` is never edited. Change the package, build it, and copy it again (`bun run vendor <folder of the product> --write`).
+- A product's own piece that does its job better than ours is a request, not a fork: write it in `docs/requests.md`, bring its behaviour into the package in the house look, and the product deletes its copy with the release.
+- Nothing is installed from another component library. A piece one of them has is rewritten into the package, with a story, a keyboard test and a picture; adapted code keeps its notice beside it and a row in `THIRD_PARTY.md`.
 
-## Setting an app up
+## Setting up an application
 
-Fabrials products import the vendored packages. Any other React 19 app with shadcn uses the registry:
+A Fabrials product takes both packages from npm at one version. Any other React 19 application can use the registry:
 
 ```sh
-npx shadcn@latest init https://ui.fabrials.com/r/init.json      # new app: Base UI style, @fabrials registry, palette, styles
-npx shadcn@latest add https://ui.fabrials.com/r/styles.json     # existing app: styles only, palette unchanged
+npx shadcn@latest init https://ui.fabrials.com/r/init.json      # a new application: palette, styles and the @fabrials registry
+npx shadcn@latest add https://ui.fabrials.com/r/styles.json     # an existing one: the styles, with its palette as it is
 npx shadcn@latest add @fabrials/button @fabrials/mcp-dashboard  # shims and blocks by name
 ```
 
-CSS, once, in this order; theme on the root element:
+The styles once, in this order:
 
 ```css
-@import "@fabrials/ui/layers.css";   /* 0.12: only in a Tailwind 4 host, and FIRST: @layer theme, base, components, utilities */
+@import "@fabrials/ui/layers.css";    /* only with Tailwind 4, and first */
 @import "@fabrials/ui/tokens.css";
 @import "@fabrials/ui/fonts.css";
 @import "@fabrials/ui/styles.css";
 @import "@fabrials/ai-ui/styles.css"; /* only with AI pieces */
-@import "@fabrials/ui/tailwind.css";  /* only in Tailwind 4 hosts, after tokens */
+@import "@fabrials/ui/tailwind.css";  /* only with Tailwind 4, after the tokens */
 ```
 
-```html
-<html class="dark">
-```
-
-`layers.css` declares the layer order the styles assume, so a bundler that emits the imports in another order cannot put `base` above `components`. `--fui-font-fallback` is the slot inside `--fui-font-sans`, `-display`, `-mono` and `-label` for a script Plex lacks: set it on the root (`:root { --fui-font-fallback: "IBM Plex Sans Arabic"; }`), not per component. Unset, the stacks are the ones of 0.11.
-
-Shared components use `fui-` classes in the `components` layer and work without Tailwind. Host overrides come after them and express a documented product requirement, not a restyle. Do not read `localStorage` or browser globals while rendering shared components; 0.12 marks a module as a client module by its own `"use client"`, so a pure helper or a hook-free component can be called from a Server Component. New code imports from `@fabrials/ui` directly, even where a shim exists.
+- The theme is `class="dark"` on the root, or `data-theme="system"` to follow the system with no script.
+- A script that Plex lacks goes in `--fui-font-fallback` on the root (`:root { --fui-font-fallback: "IBM Plex Sans Arabic"; }`).
+- Words in another language, numbers and dates: one `LabelsProvider` with `labels` and `locale`, the same on the server and in the browser.
+- Import from `@fabrials/ui` in new code, even where a shim exists. A piece without `"use client"` renders in a Server Component.
 
 ## Other design skills
 
-Generic skills (`shadcn-ui`, `frontend-design`, `ui-ux-pro-max`, `taste-design` and similar) are supporting material only. Their defaults lose to this system wherever they conflict. Common conflicts to reject: narrow clamped or centred page shells (`max-w-6xl`/`1200px`/`1440px`/`1520px` + `mx-auto`) leaving dead horizontal wings, centred heroes, bento or feature-card grids, rounded-2xl cards, pill badges, gradient or glow accents, perpetual micro-motion, uppercase eyebrows, a second accent colour, arrow-suffixed calls to action, looser padding than the tokens.
+General skills (`shadcn-ui`, `frontend-design`, `ui-ux-pro-max`, `taste-design`…) are extra reading. Where their defaults differ, this system wins: no centred page of 1200 px, no bento of cards, no pill badges, no gradient, no second accent, no uppercase eyebrow, no arrow after a call to action, no movement for its own sake.
 
 ## Safety and scope
 
-- Stories, docs, previews, screenshots and test data are synthetic. Never show real mail, credentials, keys or account records.
-- Approval to style a screen is not approval to mutate accounts, publish to npm, push or deploy. Commit only what the task asks.
-- Visual checks run in an isolated browser (the pinned Playwright container, or a clean headless context). Never resize or emulate a viewport in the owner's desktop browser window.
-- For headed tests on the owner's Hyprland host, inspect workspaces first and use an empty one; do not move existing windows; close your test windows and return to the previous workspace unless the owner has moved elsewhere.
-
-## References
-
-- [references/layout.md](references/layout.md): how to choose a starting point, with examples and responsive rules.
-- [references/components.md](references/components.md): which component for which job, with imports, including `@fabrials/ai-ui` and the registry's WebMCP and MCP blocks.
-- [references/style-rules.md](references/style-rules.md): tokens and the anti-slop rules as checks.
-- [references/checklist.md](references/checklist.md): QA before calling UI work done.
+- Stories, docs, pictures and tests use synthetic data. Never real mail, credentials, keys or account records.
+- Permission to style a screen is not permission to change accounts, publish, push or deploy. Commit only what was asked.
+- Look at pages in an isolated headless browser. Never resize or emulate a viewport in the owner's browser, and never raise windows on their desktop.

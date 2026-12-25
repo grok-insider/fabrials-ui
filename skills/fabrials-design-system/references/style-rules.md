@@ -1,164 +1,147 @@
 # Style rules
 
-Values live in `packages/ui/src/tokens.css`; the reasons in `DESIGN.md`. This file turns both into rules you can check in a diff or a screenshot. Use tokens (or the Tailwind bridge names in brackets); never literal colours, radii or shadows in product code.
+The rules of `DESIGN.md`, written so that you can check them in a diff or in a picture. Values live in `packages/ui/src/tokens.css`. Product code uses tokens (or the Tailwind names in brackets) and never a literal colour, radius, shadow or font stack.
 
 ## Colour roles
 
 | Role | Token [Tailwind] | Light | Dark |
 | --- | --- | --- | --- |
-| Page | `--background` [`bg-background`] | Crisp paper `#fbfbfb` | Carbon obsidian `#050505` |
-| Surface: borderless plates (cards, stats, tables), panels | `--card` [`bg-card`] | `#ffffff` | `#0a0a0a` |
-| Overlay: menus, dialogs | `--popover` [`bg-popover`] | `#ffffff` | `#0e0e0e` |
-| Sunken: code, wells | `--muted`, `--fui-code` [`bg-muted`] | `#eeeeee`, `#f2f2f2` | `#0e0e0e`, `#070707` |
-| Hover | `--accent` [`bg-accent`] | `#e9e9e9` | `#151515` |
-| Hairline: overlays, inputs | `--border` [`border-border`] | `#dbdbdb` | `#1f1f1f` (`oklch(0.24 0 0)`) |
-| Architectural hairline: rows, flush grids, section splits | `--fui-separator` | `oklch(0 0 0 / 9%)` | `oklch(1 0 0 / 8%)` |
-| Inset band, hover fill | `--fui-surface-inset`, `--fui-surface-hover` | ink at 3.5 % and 4.5 % on the surface | the same |
-| Working light (only while something works) | `--fui-light-1`, `-2`, `-3` | Blue, cyan, violet | Lighter variants |
-| Control boundary | `--fui-control-border` [`border-control-border`] | `#868686` | `#636363` |
-| Off switch thumb | `--fui-switch-thumb` | the surface | ink at 66 % on the track (about 6:1) |
-| Corner marks, grid guides (brand moments) | `--fui-mark`, `--fui-guide` | ink at half; hairline at 75 % | the same |
-| Ink, primary button | `--foreground`, `--primary` [`text-foreground`, `bg-primary`] | `#090909` | Crisp bone `#f0f0f0` |
-| Secondary ink | `--muted-foreground` [`text-muted-foreground`] | `#585858` | `#8c8c8c` |
-| Stormlight ink: links, focus, current item | `--brand-ink`, `--ring` [`text-brand-ink`] | `#2359b3` | `#98c7ff` |
-| Stormlight fill: checked controls, accent button | `--brand` [`bg-brand`] | `#2963c4` | `#8fb8f5` |
-| Selection and quiet Stormlight tints | `--brand-soft` [`bg-brand-soft`] | 10 % brand on card | 16 % brand on card |
-| Status inks (text, icons) | `--fui-success-ink`, `--fui-warning-ink`, `--fui-danger-ink` [`text-success-ink`, `text-warning-ink`, `text-danger-ink`] | | |
+| Page | `--background` [`bg-background`] | `#fbfbfb` | `#050505` |
+| Plate, sidebar | `--card` [`bg-card`], `--sidebar` [`bg-sidebar`] | `#f4f4f4` | `#111111`, `#0a0a0a` |
+| Field: what a person fills in | `--fui-field` [`bg-field`] | `#ffffff` | `#0a0a0a` |
+| What floats: menus, dialogs, toasts | `--popover` [`bg-popover`] | `#ffffff` | `#181818` |
+| Fill of a control: at rest, under a pointer, held | `--fui-fill`, `-hover`, `-press` [`bg-fill`, `bg-fill-hover`, `bg-fill-press`] | ink at 6, 10, 15 % | ink at 9, 14, 20 % |
+| The chosen part of a track | `--fui-segment` | `#ffffff` | `#333333` |
+| A solid neutral surface | `--accent`, `--muted`, `--secondary` [`bg-accent`, `bg-muted`] | `#e8e8e8` | `#202020` |
+| Band inside a plate (a table head, a code bar) | `--fui-surface-inset` | ink at 3.5 % | the same |
+| Hairline between peers | `--fui-separator` [`border-separator`] | black at 9 % | white at 8 % |
+| Edge of what floats | `--border` [`border-border`] | black at 12 % | white at 10 % |
+| Edge of a field, of an outline button | `--fui-control-border` [`border-control-border`] | black at 20 % | white at 16 % |
+| Edge that carries the control by itself | `--fui-control-border-strong` [`border-control-border-strong`] | `#808080` | `#6c6c6c` |
+| Ink, and the primary button | `--foreground`, `--primary` [`text-foreground`, `bg-primary`] | `#090909` | `#f0f0f0` |
+| Secondary ink | `--muted-foreground` [`text-muted-foreground`] | `#585858` | `#989898` |
+| Stormlight as ink: links, focus | `--brand-ink`, `--ring` [`text-brand-ink`] | `#2359b3` | `#98c7ff` |
+| Stormlight as a fill: checked controls, the accent button | `--brand` [`bg-brand`] | `#2963c4` | `#8fb8f5` |
+| Filament: what is working now | `--fui-light-1` to `-3`, `--fui-light-ink` | ember | amber |
+| Status words and icons | `--fui-success-ink`, `--fui-warning-ink`, `--fui-danger-ink` [`text-success-ink`, `text-warning-ink`, `text-danger-ink`] | | |
 | Status fills | `--success`, `--warning`, `--destructive` | | |
-| Series | `--chart-1` … `--chart-6` | | |
-| Sidebar surface | `--sidebar` and `--sidebar-*` [`bg-sidebar`] | `#f7f7f7` | `#030303` |
-| Code syntax | `--fui-syntax-*` (muted inks) | | |
+| Series | `--chart-1` to `--chart-6` [`text-chart-1`…] | | |
+| Code | `--fui-code`, `--fui-syntax-*` | | |
 
-Rules:
-
-- **Stormlight is the only interaction colour.** It marks focus, links, checked controls and the current navigation item (a 2 px `--fui-bar` bar on the inline-start edge, or on the header hairline for the current link of `AppHeader`). Use `--chart-*` for data and avoid decorative blue.
-- **Primary is ink.** `Button variant="default"` is ink on paper (paper on ink in dark). `variant="accent"` (Stormlight fill) at most once per view, only when one action must stand out.
-- **Status travels with a word or icon.** Use the appropriate status ink. Do not assign arbitrary amounts of screen space to each colour.
-- **Contrast.** Body and control text meet WCAG AA on the real surface in both themes. Hierarchy comes from size, weight and `--muted-foreground`, never from fading essential text further.
-- **Both themes are designed.** Dark is not inverted light: the tokens differ per theme. A product that retints (Radiant's night sky) does it in its global CSS for both themes and records it in its `DESIGN.md`.
+- **Stormlight is the only interaction colour**: focus, links, checked controls and the line under the chosen tab. The current item of a navigation is a neutral fill. No decorative blue.
+- **Primary is ink.** `variant="accent"` at most once per view, when one action must stand out. Red fills a button only where the next click destroys something; the button that opens that question is an outline.
+- **A state is a word with a mark.** `StatusDot` for a passive state, `Badge` for a fact, never a colour alone. A healthy record has no colour to announce it.
+- **The filament is not a warning and not a brand.** It belongs to `WorkingLight`, `ShimmerText tone="light"`, the caret of an answer and a live signal, and only while they work.
+- **A tint** is a tone at `--fui-tint-strength` (10 %), a tag at `--fui-tint-strong` (16 %), its edge at `--fui-tint-edge` (28 %).
+- **Contrast.** Words meet WCAG AA on the surface they are really on, hovered and selected too. Hierarchy comes from size, weight and `--muted-foreground`, never from fading essential text.
+- **Both themes are designed.** A product that retints sets the tokens in its global CSS for both themes and records it in its own `DESIGN.md`.
 
 ## Typography
 
-IBM Plex, served locally by `fonts.css`.
-
 | Face | Token [Tailwind] | Use |
 | --- | --- | --- |
-| Plex Sans Condensed 600 | `--fui-font-display` [`font-display`] | Hero headlines 40 to 96 px (line height 0.94 to 0.98, tracking -0.02em), page titles 32 px (`--fui-text-page`; documentation articles 36 px, 44 px from 1800 px), marketing section titles 28 to 30 px, figures 40 px (`--fui-text-figure`), index row names 22 px, the wordmark |
-| Plex Sans | `--fui-font-sans` [`font-sans`] | Body and controls 14 px, metadata 12 px, subsections 16 px semibold |
-| Plex Mono, label voice | `--fui-font-label` [`font-label`] at `--fui-text-label` 11 px | Short technical readings, units, identifiers, axes and numeric columns. Muted ink, sentence case |
-| Plex Mono | `--fui-font-mono` [`font-mono`] | Code, commands, keys |
+| Plex Sans Condensed 600 | `--fui-font-display` [`font-display`] | Hero headlines (40 to 96 px, line height 0.94 to 0.98), page titles 32 px, marketing section titles 28 to 30 px, figures 40 px, the wordmark |
+| Plex Sans | `--fui-font-sans` [`font-sans`], `--fui-font-label` [`font-label`] | Everything else: body and controls 14 px, small controls 13 px, labels and metadata 12 px, subsections 16 px semibold |
+| Plex Mono 13 px | `--fui-font-mono` [`font-mono`] | What a person copies exactly: code, commands, addresses, identifiers, keys, paths, one-time codes |
 | Plex Serif | `--fui-font-serif` [`font-serif`] | Quotations only |
 
-Scale tokens: `--fui-text-label` 11, `xs` 12, `sm` 14, `md` 16, `lg` 18, `xl` 20, `title` 24, `2xl` 30, `page` 32, `3xl` 36, `figure` 40, `display` 48, `display-lg` 60 px. Weights 400, 500, 600.
+Sizes, `--fui-text-*`: `label` and `xs` 12, `control` 13, `sm` 14, `md` 16, `lg` 18, `xl` 20, `title` 24, `2xl` 30, `page` 32, `figure` 40, `display` 48 px. Weights 400, 500, 600.
 
-- Use interface type for form labels and navigation. Use position, size or weight to distinguish a value from its label.
-- Numbers use tabular figures (shared components already do; add `tabular-nums` to hand-made figures).
-- Headings use `text-wrap: balance` (`text-balance`).
-- Sentence case everywhere: headings, buttons, menu items, table headers.
-- Prose measure: constrain line length **only** on individual prose blocks (`max-inline-size: 65ch`–`72ch`; `.fui-description` stops at `68ch`, a hero lead near `50ch`–`62ch`). Never shrink the page container to cap prose width.
+- Dates, amounts, percentages, durations and columns of numbers are Plex Sans, whose figures are tabular already. Mono for texture is a defect.
+- Sentence case everywhere. Headings wrap with `text-wrap: balance`.
+- Cap the measure of prose (`65ch` to `72ch`), never the page.
+- Do not make a word heavier to say it is selected, and do not set one word of a headline in another colour.
 
-## Space and density
+## Space and size
 
-- 4 px grid: `--fui-space-0-5` (2 px) to `--fui-space-24` (96 px). Tailwind's default spacing scale is also 4 px based; stay on it.
-- Controls: 40 px (`--fui-control-height`), `sm` 32, `xs` 28, `lg` 44. Below 768 px or with a coarse pointer every control is 44 px, including segmented toggles and tabs, which keep their painted size and get a 44 px hit area there (an invisible pseudo-element: their group and a header holding a theme switcher do not grow; `size="lg"` paints the whole 44 px). A `Toolbar` pins its 44 px targets in px so 200 % text does not wrap it. Anything else that paints smaller than 44 px (an inline control in a dense line) takes `data-hit="44"` (`"y"` block-wise only, for a control between two fields; `"end"` block-wise and past the end edge only, for an icon button at the end of a group): an invisible pseudo-element grows the target, never the layout (no `overflow`, clip or contain on the same element). A screen whose every action is a learner's or a phone's takes `Button size="touch"` or `IconButton size="touch"` (44 px on every pointer and in every density) instead of a class of the product's own.
-- `data-density="compact"` on a container: controls 32 px, row padding 8 px. A composition choice for dense tables, not a stored preference.
-- Header 56 px (`--fui-header-height`), sidebar 16rem (icon rail 3.5rem), page gutter 24 px (16 px below 768 px).
-- Working sizes: body 14 px in apps; an operational page shows its data above the fold at 1440 x 900. Loose padding (48 px inside a panel, 24 px gaps between every control) is a defect.
+- A 4 px grid: `--fui-space-0-5` (2 px) to `--fui-space-20` (80 px), or Tailwind's own scale.
+- **Three heights, one `size` prop** on every button, field and group: `sm` 32, `default` 40, `lg` 44 px. Give one size to every control of a row. `xs` (28) is for a key inside another control.
+- Below 768 px and on a coarse pointer every control is 44 px. Something that paints smaller takes `data-hit="44"` (`"y"` in the block direction only, `"end"` in the block direction and past the end edge): the target grows and the layout does not.
+- A screen for a learner or a phone uses `size="lg"`, which is 44 px on every pointer and in every density.
+- `data-density="compact"` on a container: 32 px controls and 8 px rows. A choice of the composition, not a preference to store.
+- Header 56 px, sidebar 16rem (3.5rem folded), page gutter 24 px (16 below 768 px).
+- An operational page shows its data above the fold at 1440 x 900. 48 px of padding inside a panel is a defect.
 
 ## Shape
 
 | Radius | Token [Tailwind] | For |
 | --- | --- | --- |
-| 2 px | `--fui-radius-xs` [`rounded-xs`] | Keys, badges, small marks |
-| 4 px | `--fui-radius-sm` [`rounded-sm`], `--fui-radius-plate` [`rounded-plate`] | Filter chips, menu items, tooltips, small buttons, and borderless plates (`Card`, `Stat`, `StatGroup`, `Table`, code panels, alerts, state panels, toasts) |
-| 6 px | `--fui-radius-md` [`rounded-md`], `--fui-radius-lg` [`rounded-lg`], `--radius` | Controls (buttons, inputs, selects, segments), dropdown menus, popovers, the command palette |
-| 8 px | `--fui-radius-2xl` [`rounded-2xl`] | Dialogs and sheets, the sign-in card |
+| 2 px | `--fui-radius-xs` [`rounded-xs`] | Keys, tags, small marks |
+| 4 px | `--fui-radius-sm` [`rounded-sm`], `--fui-radius-plate` [`rounded-plate`] | Chips, menu items, small buttons, plates (cards, tables, code, notices) |
+| 6 px | `--fui-radius-md` [`rounded-md`] | Controls, menus, popovers, toasts |
+| 8 px | `--fui-radius-2xl` [`rounded-2xl`] | Dialogs, sheets, drawers, the sign-in card |
 
-- Round (`--fui-radius-full`) only what is round by nature: radio, switch, avatar, progress and meter tracks, timeline dots, scrollbar thumbs, the play key.
-- Flush architectural hairline grid cells use `border-radius: 0`.
-- Check: no `rounded-3xl`, `rounded-4xl`, no `rounded-full` on buttons, inputs, badges, chips or containers, no `border-radius` literal above 8 px.
+Round (`--fui-radius-full`) only what is round by nature: radios, switches, avatars, the tracks of progress and sliders, the live pill, the play key. Cells of a flush grid have no radius. No `rounded-3xl`, `rounded-4xl` or `rounded-full` on buttons, inputs, tags or containers.
 
-## Surfaces and elevation
+## Surface
 
-- **Group with space first.** A divider separates peers; a change of tone groups a region. Use a flush grid when it aids comparison. Do not box sections or nest framed panels. Enclosed edges are for controls that need boundaries, overlays, explicit outlines, focus and forced colours.
-- A state is a soft tint of its tone mixed into the card (`--fui-tint-strength`, tags `--fui-tint-strong`), with the tone's ink for its text and icon. No outer box border or coloured side bars.
-- A band inside a plate (a table head, a toolbar well) is `--fui-surface-inset`; a hover fill is `--fui-surface-hover` or `--accent`. Interactive cards shift tonally on hover instead of highlighting a border.
-- Depth comes from the material tokens only (`DESIGN.md` › Material): elevation `--fui-shadow-xs/sm/md/lg` (on tactile controls, active segments and floating overlays — never resting structural plates), keys `--fui-bevel` + `--fui-sheen`, raised controls `--fui-highlight` + `--fui-sheen-soft`, wells `--fui-shadow-well`, `--fui-pressed`, `--fui-focus-halo`. Check: no hand-made `box-shadow` or gradient in product code.
-- A floating surface is restyled through the overlay tokens (`--fui-overlay-surface`, `-border`, `-shadow`, `-filter`; `--fui-dialog-*` and `--fui-toast-*` fall back to them), never by overriding `.fui-menu`, `.fui-popover`, `.fui-dialog` or `.fui-command`. A product that frosts its menus sets them once per theme, where it sets its colours, and records it in its own `DESIGN.md`.
-- Do not box every label and control. A form is fields on a surface, not a card per field.
+The finish is flat. A surface is one tone, an edge is one line, depth is the step between two tones.
+
+- Group with space first, then with tone, then with one hairline. Never a perimeter border, a resting shadow or a panel in a panel.
+- **One sign per state.** The current row is a fill: not a fill, a bar, a heavier weight and a shadow.
+- Two shadows, both for what floats: `--fui-shadow-md` and, for a dialog, `--fui-shadow-lg`. No gradient, bevel, gloss, inner shadow, glow or glass. The working light is the one exception, and only while something works.
+- A press darkens or lightens the fill one step. What is off keeps its place and loses its ink.
+- A floating surface is restyled through `--fui-overlay-surface`, `-border`, `-shadow` and `-filter` (`--fui-dialog-*` and `--fui-toast-*` fall back to them), never by overriding `.fui-menu`, `.fui-popover`, `.fui-dialog` or `.fui-command`.
+- Forced colours drop every fill and shadow: a state keeps a form in system colours.
 
 ## Motion
 
-- Durations `--fui-duration-fast` 100 ms, `--fui-duration` 150 ms, `--fui-duration-slow` 240 ms; eases `--fui-ease` (a state changing in place), `--fui-ease-out` (arriving), `--fui-ease-exit` (leaving) and `--fui-ease-spring` for what a hand moves. All become 0 under `prefers-reduced-motion: reduce`, where the only thing kept is the fade of what comes over the page (`--fui-duration-fade`, at the end of `dialog.css`): no travel, no scale.
-- How often it is seen decides: nothing for what is done with a key or a hundred times a day (Base UI's `data-instant` is honoured), 100 to 150 ms for tooltips, menus and popovers, 240 ms for dialogs and sheets. A group that arrives together is done inside 300 ms (`.fui-rise` steps by `--fui-stagger-step`, 30 ms). What a finger holds has no transition.
-- Motion answers an action, a data change or work in progress. A press can depress a key; a check can draw a tick. Reserve `.fui-rise` and `data-fui-reveal` for content that arrives after the view. Interactive cards change tone on hover.
-- No enter animations on the first paint of a screen people repeat all day; no scroll-triggered reveals.
-- No entrance motion by default. An explicit `DitherScene` reveal is a one-off illustration, skipped under reduced motion.
-- Continuous motion only for real loading and an agent at work: `Spinner` (the pixel ring), the `Loading` pulse, `Skeleton` shimmer, `ShimmerText`, `Button loading`, `WorkingLight`, a `Progress` with no value yet, the agent indicators of `@fabrials/ai-ui`. `StatusDot pulse` only while something is live or in progress. `MoonPhase` and `Starfield` only on sign-in and landing.
-- Custom keyframes sit inside `@media (prefers-reduced-motion: no-preference)` or stop under `reduce`.
+| Token | For |
+| --- | --- |
+| `--fui-duration-fast` 100 ms | A colour, a press, and anything that leaves |
+| `--fui-duration` 150 ms | What fades in: a menu, a popover, a dialog |
+| `--fui-duration-slow` 240 ms | What changes place or size |
+| `--fui-duration-loop` 1.6 s | The one beat of what repeats while something works |
+| `--fui-ease`, `--fui-ease-out` | A change in place; what arrives or leaves |
 
-## Dithering
+- Motion answers a person, data or work in progress. One thing moves per cause. At rest nothing moves and the page costs nothing.
+- What repeats moves only `opacity`, `translate`, `rotate` or `scale`, and stops off screen and when the work ends.
+- What a key does is there at once. What a finger holds has no transition. What has not changed does not animate again.
+- No entrance on first paint, nothing on scroll, no blur, lift, glow or overshoot. `.fui-rise` is for content that arrives after the view; a list is done inside 300 ms.
+- Every custom animation sits inside `@media (prefers-reduced-motion: no-preference)`. Under reduced motion only the fade of overlays is left.
 
-- For an explicit illustration, `@fabrials/ui/dither` provides 8×8 Bayer patterns, dots 2 to 4 CSS px, fading into the surface behind the canvas (`--fui-dither-bg`, else `--background`).
-- `DitherScene` and `DitherBand` are optional illustrations, never required for a page type. Start without either.
-- Text sits on the calm side of a scene or on a solid surface, never on dense dither. Dithering stays off controls and body text.
-- A canvas repaints only on resize, theme change or new data. It never loops.
-- `SeriesChart` uses solid colours. Reserve `texture="dither"` for cases where greyscale differentiation matters. Image loads use a short fade. `GenerationFrame` keeps the field plain unless an effect is requested.
+## Optional pieces
 
-## Instrument details
-
-- `CornerMarks` only for an explicitly requested technical drawing. Check: none on product screens, two per page at most, never around controls, never nested.
-- `GridGuides` only to illustrate the grid, first child of a positioned section. Check: no text or control sits under a guide without its own surface or enough contrast.
-- Add `CardCaption` only for missing context such as a source or time range.
-- Use a named `Meter` for a meaningful limit. Add ticks only if the subdivisions help someone read it.
-
-## Copy
-
-- Plain verbs in sentence case, from the user's side. An action keeps its name through the flow ("Revoke key", then "Key revoked").
-- Errors: what happened and how to fix it, no apology. Empty states: what to do next. Stale data says it is stale; a configured connection is not called reachable.
-- No marketing filler in product screens; one line of description under a title is enough.
+Leave these out unless the brief gives them a job: `CornerMarks`, `GridGuides` (once per page, on a public page), `CardCaption` (a source, a period or a finding that the title does not say), `Meter variant="ruler"` (a figure with a real maximum), a dithered illustration from `@fabrials/ui/dither` (static, behind no text).
 
 ## Words, language and time
 
-- Every visible or spoken word of a shared component comes from its own prop or from `LabelsProvider`; a product that is not in English sets the provider once instead of retyping sentences. Check: no interpolated English in product code where a `labels` key exists.
-- A right-to-left product sets both `dir="rtl"` on the root and `DirectionProvider direction="rtl"`, and `@fabrials/ai-ui` mirrors with them. Check: no `[dir="rtl"] .fui-…` overrides of your own; a fragment in another language is `ForeignText` (a `<bdi lang dir>`), never loose in a sentence.
-- A time that a server also renders is `LocalTime` (or `MessageTimestamp date`), not `toLocaleTimeString()` while rendering and not the server's own clock. Check: no `Intl.DateTimeFormat` in product render code; `timeZone` where a screenshot, a transcript or an export must be fixed.
-- Nothing reads the clock, `localStorage`, `matchMedia`, the viewport or the browser's locale while rendering. Check: `useSyncExternalStore` or an effect, `useHydrated` for what only the device knows, `now` props for a story or a test.
-- English is the default language of numbers, dates, times and case-changed words, and the runtime's locale is never read: a component falls back to the `LabelsProvider`'s `locale` and then to `"en"`, a pure helper defaults to `"en"`, and the host asks for the reader's language once. A zone is the exception: a clock time is the reader's unless `timeZone` says which.
+- Write from the user's side, in plain verbs. An action keeps its name through the flow ("Revoke key", then "Key revoked").
+- An error says what happened and how to fix it, with no apology. An empty state says what to do next. A stale value says that it is stale, and a configured connection is not called reachable.
+- Every word a shared component says is a prop with an English default. A product in another language sets `LabelsProvider` once (`labels`, `locale`). No count glued together by hand: `plural`.
+- Nothing reads the clock, `localStorage`, `matchMedia` or the browser's language while rendering. A time that a server also renders is `LocalTime`; a story or a test fixes it with `now` and `timeZone`.
+- A right-to-left product sets `dir="rtl"` and `DirectionProvider direction="rtl"`. A fragment in another language is `ForeignText`.
 
-## Confirmations
+## Questions
 
-- A question inside a flow ("End the session early?", "Skip this step?") is `InlineConfirm`: not modal, the safe answer takes focus, Escape is the safe answer, focus returns to the control that asked.
-- A destructive action that leaves the screen is `ConfirmDialog` (or `AlertDialog`), and its confirm names the consequence. `window.confirm` only for a guard that must answer synchronously (back, forward, unload).
-- A required tick ("I understand this deletes the history") is `InlineConfirm` `acknowledgement`: the answer stays pressable and says what is missing instead of going grey.
+- Inside a flow: `InlineConfirm`. Not modal, the safe answer takes the focus, Escape is the safe answer.
+- For something that is lost: `ConfirmDialog`, whose confirm names the consequence. `window.confirm` only for a guard that must answer at once (leaving the page).
+- A required tick is `acknowledgement`: the answer stays pressable and says what is missing.
 
-## Anti-slop rules
+## What makes a page look generated
 
-The owner rejects the generic AI-generated look. Each rule has a check.
+The owner rejects the generic look. Each rule has its check.
 
-1. **Full-canvas layout — no narrow clamped or centred page shells.** Page shells, headers, footers, landings, playgrounds, docs and dashboards fill 100 % of the viewport width with disciplined edge gutters (`clamp(1.25rem, 2.5vw, 3rem)` or `--fui-page-padding`). Check: no `max-width: 1200px / 1440px / 1520px`, `max-w-6xl`/`max-w-7xl`, `mx-auto`, `margin-inline: auto`, `margin: 0 auto` or `text-center` on a page shell, header, hero or section leaving dead horizontal wings on `2560×1440` displays. Constrain measure (`max-inline-size: 65ch`–`72ch`) only on individual prose blocks or intentionally small modal/auth cards; centring is allowed only inside a bounded component (an empty state, a toast on a phone).
-2. **No pill clutter.** Use a short tag only for a fact or status that benefits from emphasis.
-3. **Select by content.** Rows help scanning; aligned columns help comparison. Avoid repeated interchangeable marketing cards.
-4. **No cards in cards.** Check: a `Card` or bordered box never contains another bordered box; group with space and soft dividers inside one plate.
-5. **No eyebrow ALL-CAPS labels.** Check: no `uppercase`, no `tracking-wide`/`wider`/`widest`, no small coloured label above a heading. `PageHeader` `eyebrow` is sentence-case context (a period, a source, a breadcrumb) in the label voice and secondary ink.
-6. **No `→` appended to buttons or links.** Check: no `→`, `↗`, `»` or trailing `ArrowRight`/`ArrowUpRight`/`ChevronRight` icons in button or link labels; the label names the destination. Arrows that carry meaning are fine: previous/next pager, back to top, a trend in `Stat`, a disclosure chevron.
-7. **No gradient or glow decoration.** Check: no `bg-gradient-*`, `linear-gradient`/`radial-gradient` backgrounds, gradient text (`bg-clip-text text-transparent`), blurred colour blobs, coloured `drop-shadow` or neon borders. The exceptions are the package's material tokens (`--fui-sheen`, `--fui-sheen-soft`) inside controls, the skeleton shimmer, and the working light (`WorkingLight`, `ShimmerText tone="light"`, the agent indicators), which shows only while something works.
-8. **Borderless structural surfaces.** Check: no perimeter, resting shadow or nested frame. Forms still have legible field boundaries.
-9. **No automatic entrance.** Check: no stagger on first paint, parallax, looping marquees or self-animating text outside a working state. Use motion tokens for feedback.
-10. **Reduced motion respected.** Check: with `prefers-reduced-motion: reduce` overlays may fade in place; nothing travels; every custom animation has a reduced-motion path.
-11. **Both themes designed.** Check: screenshots of light and dark both read well; no literal `#hex`, `rgb()`, `hsl()` or Tailwind palette colours (`bg-slate-900`, `text-blue-600`) in product code.
-12. **One radius scale.** Check: radii only from the table above.
-13. **One accent.** No second interaction colour or single headline word in another colour.
-14. **Density.** Check that related items fit together at the chosen density. Default controls are 40 px; body text is 14 px in apps. Keep touch targets at least 44 px.
+1. **A page clamped to the middle.** Shells, headers, landings, playgrounds, docs and dashboards fill the viewport with gutters of `clamp(1.25rem, 2.5vw, 3rem)` or `--fui-page-padding`. Check: no `max-width: 1200px`, `max-w-6xl`, `mx-auto` or `text-center` on a page, a header or a section.
+2. **A template instead of a task.** A hero with artwork, a strip of metrics, a grid of equal cards. Check: with another title, could this be another product's page?
+3. **Cards in cards.** Check: no plate or bordered box inside another.
+4. **A label over every title.** No uppercase or tracked eyebrow, no coloured kicker. The way back goes in the `breadcrumb` of `PageHeader`, a fact in its `description`.
+5. **Badges and pills everywhere.** A tag is for a fact that needs to be found. A count is text.
+6. **Arrows after links.** No `→`, `↗` or trailing chevron on a button or a link. Previous and next, a trend and a disclosure keep theirs.
+7. **Gradients, glows and glass**, and text filled with a gradient.
+8. **Texture without information**: mono for small print, middle dots between every fact, numbered headings, a drawn grid.
+9. **Movement for its own sake**: staggered entrances, cards that lift, marquees, a loop at rest.
+10. **A second accent.** One interaction colour.
+11. **Everything explained.** One line under a title is enough, and often none.
 
-A quick scan (hits are candidates to review, not verdicts; `ChevronRight` in a file tree or `text-center` inside a `StatePanel` is fine):
+A quick scan. A hit is something to look at, not a verdict:
 
 ```sh
 rg -n --glob '*.{tsx,jsx,ts,css}' \
   -e 'mx-auto|margin-inline:\s*auto|margin:\s*0 auto|text-center' \
   -e 'rounded-(3xl|4xl|full)' \
   -e 'uppercase|tracking-(wide|wider|widest)' \
-  -e 'gradient|bg-clip-text|drop-shadow|blur-(xl|2xl|3xl)' \
+  -e 'gradient|bg-clip-text|drop-shadow|box-shadow|blur-' \
   -e 'animate-(pulse|bounce|ping)|infinite' \
   -e '→|↗|»|ArrowRight|ArrowUpRight' \
   -e '#[0-9a-fA-F]{6}\b|rgb\(|hsl\(|(bg|text|border)-(slate|gray|zinc|blue|indigo|violet|purple|sky)-[0-9]' \
