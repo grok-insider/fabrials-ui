@@ -62,7 +62,8 @@
       display: flex;
     }
   }
-  .fui-workspace a:focus-visible {
+  /* The plain links of the page. It costs no more than the ring every piece has, so a row that draws its own inside keeps it. */
+  :where(.fui-workspace a):focus-visible {
     outline: 2px solid var(--fui-focus);
     outline-offset: 2px;
   }

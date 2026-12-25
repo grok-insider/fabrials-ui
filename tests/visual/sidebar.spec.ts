@@ -361,6 +361,13 @@ test("the focus ring is drawn inside every row, the sub rows and the action keys
     await expect(row).toHaveAttribute("data-size", size);
     expect(await ring(row), size).toEqual({ style: "solid", width: "2px", offset });
   }
+
+  // WorkspaceShell draws the ring of the plain links in it, and leaves that of a row alone.
+  const framed = page.getByTestId("still-default");
+  await framed.evaluate((node) => node.classList.add("fui-workspace"));
+  const link = framed.getByRole("link", { name: "Lighthouse" });
+  await link.focus();
+  expect(await ring(link)).toEqual({ style: "solid", width: "2px", offset: -2 });
 });
 
 test("the action and the floating count sit centred on their row at its inline end, above a sub menu too", async ({ page }) => {
