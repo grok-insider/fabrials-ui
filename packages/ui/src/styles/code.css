@@ -144,42 +144,41 @@
     top: 0.375rem;
     right: 0.375rem;
   }
-  .fui-code-panel .fui-token-keyword {
+  /* The inks of highlighted code, on the token itself: code has them wherever it stands, in a panel, an answer, a tool call or a `pre` of the
+     host's own. */
+  .fui-token-keyword {
     color: var(--fui-syntax-keyword);
   }
-  .fui-code-panel .fui-token-string {
+  .fui-token-string {
     color: var(--fui-syntax-string);
   }
-  .fui-code-panel .fui-token-number {
+  .fui-token-number {
     color: var(--fui-syntax-number);
   }
-  .fui-code-panel .fui-token-function {
+  .fui-token-function,
+  .fui-token-attribute,
+  .fui-token-property {
     color: var(--fui-syntax-function);
   }
-  .fui-code-panel .fui-token-type {
+  .fui-token-type {
     color: var(--fui-syntax-type);
   }
-  .fui-code-panel .fui-token-tag {
+  .fui-token-tag {
     color: var(--fui-syntax-tag);
   }
-  .fui-code-panel .fui-token-attribute,
-  .fui-code-panel .fui-token-property {
-    color: var(--fui-syntax-function);
-  }
-  .fui-code-panel .fui-token-variable {
+  .fui-token-variable {
     color: var(--fui-syntax-variable);
   }
-  .fui-code-panel .fui-token-punctuation {
+  .fui-token-punctuation {
     color: var(--fui-syntax-punctuation);
   }
-  .fui-code-panel .fui-token-comment {
+  .fui-token-comment {
     color: var(--fui-syntax-comment);
-    font-style: italic;
   }
-  .fui-code-panel .fui-token-inserted {
+  .fui-token-inserted {
     color: var(--fui-syntax-inserted);
   }
-  .fui-code-panel .fui-token-deleted {
+  .fui-token-deleted {
     color: var(--fui-syntax-deleted);
   }
   :is(.fui-code-panel-title, .fui-code-tab) > .fui-language-icon {

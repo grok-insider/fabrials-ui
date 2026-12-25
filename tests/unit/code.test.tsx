@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CodePanel, CodeTabs, File, Files, Folder, LanguageIcon, PackageInstall, RepoInfo, languageMark, packageCommand } from "../../packages/ui/src/index";
-import { uiStyles as uiSheet } from "./read-styles";
+import { aiStyles, declared, styleRules, uiStyles as uiSheet } from "./read-styles";
 
 const uiStyles = uiSheet();
 
@@ -24,6 +24,18 @@ test("a code panel shows its file, marks lines and copies without removed lines"
   // Only the name c is boxed, not the c of each const.
   assert.equal(html.match(/<mark class="fui-code-word">/g)?.length, 1);
   assert.match(html, /data-line-numbers="true"/);
+});
+
+test("the inks of code are written once, on the token, so code has them wherever it stands", () => {
+  const inks = { attribute: "function", property: "function" } as Record<string, string>;
+  for (const kind of ["keyword", "string", "number", "function", "type", "comment", "punctuation", "tag", "attribute", "property", "inserted", "deleted"]) {
+    const token = `.fui-token-${kind}`;
+    assert.deepEqual(declared(uiStyles, token), { color: `var(--fui-syntax-${inks[kind] ?? kind})` }, token);
+    assert.equal(styleRules(uiStyles).filter((rule) => rule.selectors.some((selector) => selector.includes(token))).length, 1, token);
+  }
+  // The markdown sheet names other highlighters' classes only, in the same inks.
+  assert.doesNotMatch(aiStyles(), /fui-token-/);
+  for (const name of [".token.keyword", ".hljs-keyword"]) assert.equal(declared(aiStyles(), `.fui-markdown ${name}`).color, "var(--fui-syntax-keyword)");
 });
 
 test("a language's logo answers to its names and extensions, in its own colour, and is never read", () => {

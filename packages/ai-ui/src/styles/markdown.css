@@ -488,42 +488,88 @@
     color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
     font-size: var(--fui-text-xs);
   }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-keyword, .token.keyword, .hljs-keyword) {
+  /* Code that Prism or highlight.js coloured takes the inks of ours. */
+  .fui-markdown .token.keyword,
+  .fui-markdown .hljs-keyword,
+  .fui-code-block .token.keyword,
+  .fui-code-block .hljs-keyword {
     color: var(--fui-syntax-keyword);
   }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-string, .token.string, .hljs-string) {
+  .fui-markdown .token.string,
+  .fui-markdown .hljs-string,
+  .fui-code-block .token.string,
+  .fui-code-block .hljs-string {
     color: var(--fui-syntax-string);
   }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-number, .token.number, .hljs-number, .token.boolean, .hljs-literal) {
+  .fui-markdown .token.number,
+  .fui-markdown .token.boolean,
+  .fui-markdown .hljs-number,
+  .fui-markdown .hljs-literal,
+  .fui-code-block .token.number,
+  .fui-code-block .token.boolean,
+  .fui-code-block .hljs-number,
+  .fui-code-block .hljs-literal {
     color: var(--fui-syntax-number);
   }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-function, .token.function, .hljs-title) {
+  .fui-markdown .token.function,
+  .fui-markdown .token.attr-name,
+  .fui-markdown .token.property,
+  .fui-markdown .hljs-title,
+  .fui-markdown .hljs-attr,
+  .fui-markdown .hljs-property,
+  .fui-code-block .token.function,
+  .fui-code-block .token.attr-name,
+  .fui-code-block .token.property,
+  .fui-code-block .hljs-title,
+  .fui-code-block .hljs-attr,
+  .fui-code-block .hljs-property {
     color: var(--fui-syntax-function);
   }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-type, .token.class-name, .hljs-type, .hljs-built_in) {
+  .fui-markdown .token.class-name,
+  .fui-markdown .hljs-type,
+  .fui-markdown .hljs-built_in,
+  .fui-code-block .token.class-name,
+  .fui-code-block .hljs-type,
+  .fui-code-block .hljs-built_in {
     color: var(--fui-syntax-type);
   }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-variable, .token.variable, .hljs-variable) {
-    color: var(--fui-syntax-variable);
-  }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-tag, .token.tag, .hljs-tag, .hljs-name) {
+  .fui-markdown .token.tag,
+  .fui-markdown .hljs-tag,
+  .fui-markdown .hljs-name,
+  .fui-code-block .token.tag,
+  .fui-code-block .hljs-tag,
+  .fui-code-block .hljs-name {
     color: var(--fui-syntax-tag);
   }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-attribute, .fui-token-property, .token.attr-name, .token.property, .hljs-attr, .hljs-property) {
-    color: var(--fui-syntax-function);
+  .fui-markdown .token.variable,
+  .fui-markdown .hljs-variable,
+  .fui-code-block .token.variable,
+  .fui-code-block .hljs-variable {
+    color: var(--fui-syntax-variable);
   }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-comment, .token.comment, .hljs-comment) {
-    color: var(--fui-syntax-comment);
-    font-style: italic;
-  }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-punctuation, .token.punctuation, .token.operator) {
+  .fui-markdown .token.punctuation,
+  .fui-markdown .token.operator,
+  .fui-code-block .token.punctuation,
+  .fui-code-block .token.operator {
     color: var(--fui-syntax-punctuation);
   }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-deleted, .token.deleted, .hljs-deletion) {
-    color: var(--fui-syntax-deleted);
+  .fui-markdown .token.comment,
+  .fui-markdown .hljs-comment,
+  .fui-code-block .token.comment,
+  .fui-code-block .hljs-comment {
+    color: var(--fui-syntax-comment);
   }
-  :is(.fui-markdown, .fui-code-block) :is(.fui-token-inserted, .token.inserted, .hljs-addition) {
+  .fui-markdown .token.inserted,
+  .fui-markdown .hljs-addition,
+  .fui-code-block .token.inserted,
+  .fui-code-block .hljs-addition {
     color: var(--fui-syntax-inserted);
+  }
+  .fui-markdown .token.deleted,
+  .fui-markdown .hljs-deletion,
+  .fui-code-block .token.deleted,
+  .fui-code-block .hljs-deletion {
+    color: var(--fui-syntax-deleted);
   }
   .fui-markdown > table,
   .fui-markdown .fui-table-scroll > table {
