@@ -9,6 +9,16 @@ import userEvent from "@testing-library/user-event";
 import {
   Button,
   Checkbox,
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+  ComboboxValue,
+  Dialog,
+  DialogContent,
+  DialogTitle,
   Disclosure,
   DisclosurePanel,
   DisclosureSummary,
@@ -29,6 +39,9 @@ import {
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Textarea,
   ThemeSwitcher,
   Toolbar,
@@ -486,6 +499,58 @@ describe("Field", () => {
     await user.click(screen.getByText("Weekly summary"));
     expect(box.getAttribute("aria-checked")).toBe("true");
     expect(box.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("says nothing to the controls of what opens over the page from inside it", () => {
+    render(
+      <FieldSet disabled>
+        <Field description="They answer for it." error="Choose someone." label="Owner" required>
+          <Popover open>
+            <PopoverTrigger>Choose</PopoverTrigger>
+            <PopoverContent>
+              <Input placeholder="In a popover" />
+            </PopoverContent>
+          </Popover>
+          <Dialog open modal={false}>
+            <DialogContent>
+              <DialogTitle>Invite</DialogTitle>
+              <Input placeholder="In a dialog" />
+            </DialogContent>
+          </Dialog>
+          <Input />
+        </Field>
+      </FieldSet>,
+    );
+    const said = (input: Element) => ["id", "aria-describedby", "aria-invalid", "required", "disabled"].filter((name) => input.hasAttribute(name));
+    expect(said(screen.getByLabelText(/^Owner/))).toEqual(["id", "aria-describedby", "aria-invalid", "required", "disabled"]);
+    for (const place of ["In a popover", "In a dialog"]) expect(said(screen.getByPlaceholderText(place)), place).toEqual([]);
+  });
+
+  it("names the key that opens a list whose search is inside it", async () => {
+    const user = userEvent.setup();
+    render(
+      <Field description="It is cloned once." error="Choose one." label="Repository">
+        <Combobox items={["harbour", "lighthouse"]}>
+          <ComboboxTrigger render={<Button variant="outline" />}>
+            <ComboboxValue placeholder="Choose" />
+          </ComboboxTrigger>
+          <ComboboxContent>
+            <ComboboxInput aria-label="Search repositories" showTrigger={false} />
+            <ComboboxList>{(name: string) => <ComboboxItem key={name} value={name}>{name}</ComboboxItem>}</ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </Field>,
+    );
+    const key = screen.getByLabelText("Repository");
+    expect(key.tagName).toBe("BUTTON");
+    expect(key.getAttribute("aria-invalid")).toBe("true");
+    expect(key.getAttribute("aria-describedby")!.split(" ")).toHaveLength(2);
+    await user.click(key);
+    const search = await screen.findByLabelText("Search repositories");
+    for (const name of ["aria-describedby", "aria-invalid"]) expect(search.hasAttribute(name), name).toBe(false);
+    await user.type(search, "light");
+    await user.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(screen.getByLabelText("Repository").textContent).toBe("lighthouse"));
   });
 });
 

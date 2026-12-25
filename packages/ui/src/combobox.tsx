@@ -4,7 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Check, ChevronDown, X } from "lucide-react";
 import { canonicalSize, type SizeWord } from "./canonical-size";
-import { HOLDS_VALUE, IS_OPERATED, useFieldControl } from "./field-context";
+import { HOLDS_VALUE, IS_OPERATED, OutOfField, useFieldControl } from "./field-context";
 import { useLabels } from "./labels";
 import { classes, type StyledProps } from "./shared";
 
@@ -144,10 +144,14 @@ const LABELS = { trigger: "Show options", clear: "Clear", remove: "Remove" };
 const fieldKey = (className: string | undefined, render: unknown) =>
   render ? { className } : { "data-size": "icon-xs", "data-variant": "ghost", className: classes("fui-button", "fui-combobox-key", className) };
 
-/** The key at the end of the field that opens the list. Pointer only: the arrow keys open it from the input. */
+/**
+ * The key at the end of the field that opens the list. Pointer only: the arrow keys open it from the input. Rendered as a `Button`,
+ * with the `ComboboxInput` inside the `ComboboxContent`, it is the control that a `Field` around it names.
+ */
 export function ComboboxTrigger({ className, children, ...props }: StyledProps<BaseCombobox.Trigger.Props>) {
+  const control = useFieldControl(props, { takes: IS_OPERATED });
   return (
-    <BaseCombobox.Trigger data-slot="combobox-trigger" {...fieldKey(className, props.render)} {...props}>
+    <BaseCombobox.Trigger data-slot="combobox-trigger" {...fieldKey(className, props.render)} {...(props.render ? control : props)}>
       {children ?? <ChevronDown aria-hidden />}
     </BaseCombobox.Trigger>
   );
@@ -220,6 +224,7 @@ export function ComboboxContent({
   align = "start",
   alignOffset = 0,
   anchor,
+  children,
   ...props
 }: StyledProps<BaseCombobox.Popup.Props> &
   Pick<BaseCombobox.Positioner.Props, "side" | "align" | "sideOffset" | "alignOffset" | "anchor">) {
@@ -233,7 +238,9 @@ export function ComboboxContent({
         alignOffset={alignOffset}
         anchor={anchor}
       >
-        <BaseCombobox.Popup data-slot="combobox-content" className={classes("fui-menu", "fui-combobox-content", className)} {...props} />
+        <BaseCombobox.Popup data-slot="combobox-content" className={classes("fui-menu", "fui-combobox-content", className)} {...props}>
+          <OutOfField>{children}</OutOfField>
+        </BaseCombobox.Popup>
       </BaseCombobox.Positioner>
     </BaseCombobox.Portal>
   );
