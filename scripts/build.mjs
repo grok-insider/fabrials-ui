@@ -140,8 +140,8 @@ async function distribute(name) {
     if (file === "tokens.css") await writeFile(target, compileTokens(await readFile(resolve(directory, "src", file), "utf8"), file));
     else await copyFile(resolve(directory, "src", file), target);
   }
-  // What ships is one sheet, minified; the same bytes unminified sit beside it for
-  // whoever reads a rule in a browser's inspector and wants it readable.
+  // What ships is one sheet, minified. The readable copy beside it goes when X Tracker is past 0.12: its tests read the rules
+  // of the library as text.
   const styles = await stylesheet(directory);
   await writeFile(resolve(directory, staging, "styles.readable.css"), styles);
   await writeFile(
