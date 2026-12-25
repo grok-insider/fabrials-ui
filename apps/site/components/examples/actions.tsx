@@ -358,7 +358,7 @@ export const kbdExamples: ExampleSet = {
       id: "button",
       title: "In a button",
       description:
-        "A keycap in a button takes the ink of a solid one. Hide the keys from a screen reader and say them once in `aria-keyshortcuts`, so the button keeps its name.",
+        "On a solid button a key takes the ink of the label. Hide the keys from a screen reader and say them once in `aria-keyshortcuts`, so the button keeps its name.",
       code: `<Button aria-keyshortcuts="C">
   Compose <Kbd aria-hidden>C</Kbd>
 </Button>`,

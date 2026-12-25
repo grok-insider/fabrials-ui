@@ -68,6 +68,8 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 ## Catalogue
 
 - Docs routes that disappear: `/docs/scramble-text`, `/docs/readout`.
+- Rewritten, with a row and a sentence for each prop: Table, Badge, Card, Item, List box, Virtual list, Progress, Kbd, Separator, Skeleton, Description list, Avatar, Avatar group, Stat, Sparkline, Meter, Status dot, Activity strip, Timeline, Number ticker, Truncated text, Suggestion card, Loading. The rows of what left are gone, and what arrived has one: `hollow`, `size` and `--fui-status-color` of `StatusDot`, `labels` of `Stat`, `style` and `absoluteAfterDays` of `RelativeTime`.
+- Spinner, Shimmer text and Working light still described what they did before the foundation, the first two with props that are gone; they say what they do now. In Agent thinking, `label` says what a new label does; in Local time, `title` and `titleFormat` no longer share a sentence.
 
 ## Skill
 
@@ -94,3 +96,6 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - 0.12 audit, "A `done` and a `correct` segment of `Progress` are both a solid fill": closed, the segments are gone.
 
 ## Tokens
+
+- None needed and none freed: every token the rules of this area read before is still read.
+- Nothing in the packages, the stories or the site reads `--fui-duration-spring`, `--fui-space-24`, `--fui-text-3xl`, `--fui-text-display-lg` or `--fui-z-sidebar`, here or on the base this branch was made from.
