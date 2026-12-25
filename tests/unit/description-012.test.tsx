@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import * as ui from "../../packages/ui/src/index";
 import { Command, CommandSeparator, SuggestionCard, SuggestionGrid } from "../../packages/ui/src/index";
 import {
   DESCRIPTION_LIMIT,
@@ -112,14 +113,17 @@ test("the hover card is described by its own panel id, and the panel is not a di
   assert.doesNotMatch(card, /role="dialog"/);
 });
 
-test("a submenu opens at the inline end in either direction, and its chevron turns with it", () => {
-  for (const file of ["menu.tsx", "context-menu.tsx"]) {
-    assert.match(source(file), /side="inline-end"/, `${file} asks for the inline end`);
-    assert.doesNotMatch(source(file), /side="right"/, `${file} keeps no physical side`);
-    assert.match(source(file), /data-direction=\{useDirection\(\) === "rtl" \? "rtl" : undefined\}/);
-  }
-  const mirror = rule(".fui-menu-submenu-icon[data-direction=\"rtl\"],");
-  assert.match(mirror, /transform: scaleX\(-1\);/);
+test("a submenu opens at the inline end in either direction, and its arrow turns with it", () => {
+  const menu = source("menu.tsx");
+  assert.match(menu, /side="inline-end"/);
+  assert.doesNotMatch(menu, /side="right"/);
+  assert.match(menu, /data-direction=\{useDirection\(\) === "rtl" \? "rtl" : undefined\}/);
+  assert.match(rule(".fui-menu-submenu-icon[data-direction=\"rtl\"],"), /transform: scaleX\(-1\);/);
+});
+
+test("what is inside a context menu is what is inside a dropdown menu", () => {
+  for (const part of ["CheckboxItem", "Group", "Item", "Label", "Portal", "RadioGroup", "RadioItem", "Separator", "Shortcut", "Sub", "SubContent", "SubTrigger"] as const)
+    assert.equal(ui[`ContextMenu${part}`], ui[`DropdownMenu${part}`], part);
 });
 
 test("a select's list is the scroller between its keys, and the keys are not rows of it", () => {

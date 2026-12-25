@@ -356,10 +356,11 @@ export const uiCatalog: UiCatalogItem[] = [
     "The actions of a row or an object, at the pointer.",
     ["ContextMenu", "ContextMenuTrigger", "ContextMenuContent", "ContextMenuItem", "ContextMenuCheckboxItem", "ContextMenuRadioGroup", "ContextMenuRadioItem", "ContextMenuLabel", "ContextMenuSeparator", "ContextMenuShortcut", "ContextMenuGroup", "ContextMenuPortal", "ContextMenuSub", "ContextMenuSubTrigger", "ContextMenuSubContent"],
     [
-      ["ContextMenuTrigger", "Base UI trigger", "The area that answers a right-click, a long press, the Menu key or Shift+F10."],
-      ["ContextMenuItem variant", "default | destructive", "The dropdown menu's items and classes."],
+      ["ContextMenuTrigger", "component", "The area that answers a right-click, a long press, the Menu key or Shift+F10. It is a div, and render makes it a row, a card or a canvas."],
+      ["ContextMenuContent.keepMounted", "boolean", "Keeps the menu in the page, hidden, while it is closed. Default false."],
+      ["ContextMenuItem.variant", "\"default\" | \"destructive\"", "destructive writes the row in the danger ink. Default \"default\"."],
     ],
-    "On Base UI's context menu, under shadcn's names (the context-menu shim). Nobody finds a context menu by looking: put the same actions somewhere visible too.",
+    "What goes inside is the dropdown menu's, part for part, so one list of rows can serve the button and the right-click. Nobody finds a context menu by looking: put the same actions somewhere visible too.",
   ),
   ui(
     "side-panel",
