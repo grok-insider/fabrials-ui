@@ -423,30 +423,31 @@ describe("useConfirm", () => {
   it("with onConfirm the dialog stays for the work and for its failure, and the answer is true when it is done", async () => {
     const user = userEvent.setup();
     const answers: boolean[] = [];
-    let attempts = 0;
+    let work = Promise.withResolvers<void>();
     const options = {
       title: "Discard this draft?",
       confirmLabel: "Discard",
       pendingLabel: "Discarding",
-      onConfirm: async () => {
-        attempts += 1;
-        await new Promise((resolve) => setTimeout(resolve, 20));
-        if (attempts === 1) throw new Error("The connection dropped.");
-      },
+      onConfirm: () => work.promise,
     };
     render(<ConfirmProvider><Asker options={options} onAnswer={(value) => answers.push(value)} /></ConfirmProvider>);
     await user.click(screen.getByRole("button", { name: "Ask" }));
     await user.click(await screen.findByRole("button", { name: "Discard" }));
     expect(screen.getByRole("button", { name: "Discarding" }).getAttribute("aria-busy")).toBe("true");
+    work.reject(new Error("The connection dropped."));
     expect((await screen.findByRole("alert")).textContent).toBe("The connection dropped.");
     expect(answers).toEqual([]);
+    work = Promise.withResolvers();
     await user.click(screen.getByRole("button", { name: "Discard" }));
+    expect(answers).toEqual([]);
+    work.resolve();
     await waitFor(() => expect(answers).toEqual([true]));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     // Given up after a failure, it was not confirmed.
-    attempts = 0;
+    work = Promise.withResolvers();
     await user.click(screen.getByRole("button", { name: "Ask" }));
     await user.click(await screen.findByRole("button", { name: "Discard" }));
+    work.reject(new Error("The connection dropped."));
     await screen.findByRole("alert");
     await user.keyboard("{Escape}");
     await waitFor(() => expect(answers).toEqual([true, false]));
