@@ -192,7 +192,7 @@ const typeInstead = <Button variant="link">Type instead</Button>;
 
 // The stream is an oscillator, so the page records a tone and never asks for a microphone.
 function SpokenAnswer() {
-  const recorder = useRecorder({ getStream: fakeMicrophone, maxDurationMs: 20_000 });
+  const recorder = useRecorder({ getStream: fakeMicrophone, maxDurationMs: 40_000 });
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState<Blob | null>(null);
   const [typing, setTyping] = useState(false);
