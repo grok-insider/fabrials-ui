@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 // What the chat keeps from one render to the next. Keys, geometry and scrolling are in tests/visual, in a browser.
-import { useRef, useState } from "react";
+import { Activity, useRef, useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { EditableMessage } from "@fabrials/ai-ui";
+import { ChatMessage, Conversation, ConversationContent, EditableMessage } from "@fabrials/ai-ui";
 
 afterEach(() => {
   cleanup();
@@ -62,4 +62,24 @@ describe("EditableMessage, with a host that returns nothing from onSubmit", () =
     expect(screen.getByText("At eleven")).toBeTruthy();
     expect(document.activeElement?.textContent).toBe("Edit");
   });
+});
+
+test("a conversation that was hidden and comes back has no room left over from its last turn", () => {
+  vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(600);
+  const chat = (mode: "visible" | "hidden", sent: number) => (
+    <Activity mode={mode}>
+      <Conversation stickKey={sent} turnAnchor="start">
+        <ConversationContent>
+          <ChatMessage from="user">Where do the tokens live?</ChatMessage>
+        </ConversationContent>
+      </Conversation>
+    </Activity>
+  );
+  const { rerender } = render(chat("visible", 1));
+  const room = () => document.querySelector<HTMLElement>(".fui-conversation-column")!.style.getPropertyValue("--fui-conversation-room");
+  rerender(chat("visible", 2));
+  expect(room()).toBe("600px");
+  rerender(chat("hidden", 2));
+  rerender(chat("visible", 2));
+  expect(room()).toBe("");
 });
