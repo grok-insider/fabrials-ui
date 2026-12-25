@@ -60,7 +60,7 @@ Seen on upgrading, without touching code.
 - Gone: `.fui-choice-feedback-body`, `.fui-step-controls-speed`, `-speeds` and `-speed-label`, the `data-row` on a row of the keyboard, and the custom properties `--fui-choice-gap`, `--fui-choice-edge`, `--fui-choice-surface`, `--fui-choice-ink`, `--fui-reveal-gap` and `--fui-rating-ink`. A group sets `--fui-choice-size`, the height of an option of one line.
 - `OnScreenKeyboard` no longer takes `onContextMenu`, `onMouseDown` or `onPointerDown`, which it overwrote.
 
-**What it costs, for the owner to decide.** Nobody uses it: Radiant asked for `ChoiceGroup`, `RevealCard`, `Countdown` and `OnScreenKeyboard`, and has since dropped the screens they were for. It is about 1,860 lines in ten modules, and 7.9 KB of the 255 KB sheet that every product loads (1.3 KB compressed); they were 1,920 and 12.5. `MarkedText` and `TextDiff` are another 430 lines. Its JavaScript costs nothing to a product that does not import it. The transport for steps is the one part somebody still draws by hand (see Requests).
+**What it costs, for the owner to decide.** Nobody uses it: Radiant asked for `ChoiceGroup`, `RevealCard`, `Countdown` and `OnScreenKeyboard`, and has since dropped the screens they were for. It is about 1,860 lines in ten modules, and 7.9 KB of the 254 KB sheet that every product loads (1.3 KB compressed); they were 1,920 and 12.5. `MarkedText` and `TextDiff` are another 440 lines. Its JavaScript costs nothing to a product that does not import it. The transport for steps is the one part somebody still draws by hand (see Requests).
 
 ### Countdown and durations
 
@@ -94,19 +94,13 @@ They are in the index and no product imports them. The catalogue and the rows be
 
 ## Design
 
-- `DESIGN.md:30`, the role of `--fui-surface-inset`: "Band inside a plate (a table head), and code on a plate". A code bar is no band.
-- `DESIGN.md:47`, at the end: "The logos of the languages that are highlighted come with the panel; any other is fetched when it is drawn, and a file stands in its place until then."
-- `DESIGN.md:199` (Answers and steps): "ChoiceGroup with ChoiceOption (a fill, its letter, and an edge on the one that was picked), ChoiceFeedback (a glyph and words under them, with no plate), RevealCard with RatingBar, StepControls, MarkedText with AnnotationList (a mark leads to its note and the note back) and TextDiff", and the rest as it is.
-- `DESIGN.md:200` (Docs pieces): "CodePanel, CodeTabs, PackageInstall and Snippet share one flat plate, with the title and the code on one line 20 px in and one key that copies. Syntax uses the muted `--fui-syntax-*` inks, never Stormlight, and a plain name has none."
-- `DESIGN.md:202` (Brand and chrome): Snippet goes, since it is named with the docs pieces.
-- `DESIGN.md:203` (Patterns): "Countdown (days, then a clock; its tone is the ink of the glyph and the figure)".
-- `DESIGN.md:206`: "CodeBlock (CodePanel in an answer) with `.fui-markdown` for the rest of it".
+One line is left: `DESIGN.md:201` (Answers and steps) says only "ChoiceFeedback", and it is "ChoiceFeedback (a glyph and words under them, with no plate)". The rest of this area is in `DESIGN.md` since `f81762fb`.
 
 ## Catalogue
 
 Rewritten in `ui-catalog.ts`, with a row and a sentence for each prop: code-block, code-panel, code-tabs, snippet, package-install, choice-group, reveal-card, step-controls, on-screen-keyboard, countdown, marked-text and foreign-text. No route is new and none disappears. The drawings of the gallery (`components/specimens`) are as they were, except the one of `Countdown`, which is the component now. They still show the look of 0.13, with signs that none of these pieces has now: a line under the head and words in Stormlight in "Code panel", "Code tabs", "Package install" and "Code block", and a tint of Stormlight in "Choice group", "Reveal card", "Marked text" and "Foreign text". Each can be the piece itself, at rest.
 
-The demos of countdown, choice-group, reveal-card and step-controls are gone from `ui-demos-012.tsx`: a page whose example set has a preview draws that one, and never the demo. Six more are never drawn, for the same reason: alert, attachments, chat-composer, clip-button, inline-confirm and local-time.
+The demos of countdown, choice-group, reveal-card and step-controls are gone from `ui-demos-012.tsx`: a page whose example set has a preview draws that one, and never the demo. Four more are never drawn, for the same reason: alert, clip-button, inline-confirm and local-time.
 
 ## Skill
 
@@ -122,9 +116,9 @@ The demos of countdown, choice-group, reveal-card and step-controls are gone fro
 - `:328`: "Something shown in steps | `StepControls {...player}` with `useStepPlayer({ count })` (`reset`, `speeds`) | It waits while the page is hidden, and a step taken by hand pauses it".
 - `:329`: "Corrections, and what changed | `MarkedText` (`text`, `ranges`) with `AnnotationList` (`items`), `TextDiff` (`before`, `after`, `legend`) | Give a range and its note the same `id`: each leads to the other". The five helpers go.
 - `:346`: "A sample of code | `CodePanel` (`code`, `language`, `title`, `lineNumbers`, `highlightLines`, `addedLines`, `removedLines`, `highlightWords`, `copyValue`, `bare`) | `title` is the file. Shiki's lines go in as children, in a `code` with one element for each. `CodeLines` is the code alone, for a frame of your own".
-- `:347` and `:348` stay. `:351` goes.
-- `:352`: "The logo of a language | `LanguageIcon language={…}` | Decorative: the name or the file goes beside it. A plain glyph for SQL, JSON and languages without a logo".
-- `:391`: "Code in an answer | `CodeBlock` (`code`, `language`, `filename`, `wrap`, `download`, `actions`, and what marks lines in `CodePanel`), and the class `.fui-markdown` | Map the fenced code of your renderer to it. `.fui-markdown` styles the rest: task lists, keys, tables, footnotes".
+- `:347` and `:348` stay. `:350` goes.
+- `:351`: "The logo of a language | `LanguageIcon language={…}` | Decorative: the name or the file goes beside it. A plain glyph for SQL, JSON and languages without a logo".
+- `:390`: "Code in an answer | `CodeBlock` (`code`, `language`, `filename`, `wrap`, `download`, `actions`, and what marks lines in `CodePanel`), and the class `.fui-markdown` | Map the fenced code of your renderer to it. `.fui-markdown` styles the rest: task lists, keys, tables, footnotes".
 - `:317` (the server-safe helpers): `languageMark` stays.
 
 ## Third party
@@ -133,10 +127,7 @@ The demos of countdown, choice-group, reveal-card and step-controls are gone fro
 
 ## Requests
 
-- `docs/requests.md:29` (no timer), `:35` (no answer options), `:36` (no flashcard) and `:51` (no on-screen keyboard): answered in 0.12, and Radiant has since dropped the screens that asked (its commits `8db6bff` and `68e013a`).
-- `docs/requests.md:37` (no transport for steps) stays open, with `StepControls` as the answer: Radiant still draws one in `features/algorithm/view.tsx` and `features/simulation/view.tsx`.
-- `docs/requests.md:83` (the glyphs of `OnScreenKeyboard` are small): answered. They are 20 px on a line of 32.
-- For the copy keys: done. `CopyButton` keeps its name as the keys on code do, its mark says what came of the copy, and a clipboard that refuses is said ("Couldn't copy", `failedLabel`).
+Every row of this area is out of `docs/requests.md` since `af7ba169`. One of them has work left in a product: Radiant still draws a transport for steps by hand, in `features/algorithm/view.tsx` and `features/simulation/view.tsx`, and `StepControls` is the answer. The timer, the answers, the card and the keyboard that it asked for were made in 0.12, and it has since dropped the screens they were for (its commits `8db6bff` and `68e013a`).
 
 ## Tokens
 
@@ -150,7 +141,5 @@ None to add and none to remove.
 
 ## After the merge
 
-- **With *chat*.** Git stops at `packages/ai-ui/src/styles/markdown.css`, `packages/ai-ui/src/chat-icons.tsx`, `tests/unit/ai-rtl.test.ts` and `tests/unit/ai-chat-content.test.tsx`. The icons are *chat*'s: they have the octagon, the one that mine adds. In the sheet, three places: *chat*'s three rules for a bare `pre` with mine after them; mine; and my rule for `.token.deleted` with *chat*'s comment over the table. In its rule for forced colours, `pre:not(.fui-code-block pre, …)` becomes `pre:not(.fui-code-panel pre, .fui-snippet pre, …)`, or a panel in an answer has two edges: `code-block.spec.ts` says so. Its bare `pre` has lines of 22 px and a panel of 20: `1.25rem`. In `ai-rtl.test.ts`, *chat*'s line for the message of the user, and mine for the code; in `ai-chat-content.test.tsx`, mine.
-- **With *media*.** In `code.css` both sides of the one place go. `labels.tsx` and `refs.test.tsx` keep both, without `repoInfo`. The imports of `docs-pieces.stories.tsx` and `code.test.tsx` are mine without `File`, `Files`, `Folder` and `RepoInfo`. `speed-group.tsx` is the same file in both.
-- **Pictures.** These references hold a piece of mine: `answers`, `code-markdown`, `docs-pieces`, `parts-display`, `tool-calls`, `surfaces`, `labels`, `ai-rtl`, `shell-012`, `states`, `ai-chat-streamdown-output`, `components`, `public-site` and `instrument`.
-- **Generated files.** Two are stale until `bun run registry:build`: `apps/site/lib/demo-code.generated.ts`, and `apps/site/public/r/init.json` since `tokens.css` changed in the base (`9bc7df35`).
+- **Pictures.** These references hold a piece of this area: `answers`, `code-markdown`, `docs-pieces`, `parts-display`, `tool-calls`, `surfaces`, `labels`, `ai-rtl`, `shell-012`, `states`, `ai-chat-streamdown-output`, `components`, `public-site` and `instrument`. "By hand", of `stories/code-bench.stories.tsx`, has none: its test copies code with the mouse in the three engines.
+- **Generated files.** `apps/site/lib/demo-code.generated.ts` is stale until `bun run registry:build`: the examples of `ChoiceGroup` changed after it was made.
