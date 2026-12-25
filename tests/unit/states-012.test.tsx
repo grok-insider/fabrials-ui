@@ -633,7 +633,9 @@ test("an inline confirm is a neutral fill, destructive or not, and scrolls clear
   assert.deepEqual(declared(styles, ".fui-inline-confirm[data-destructive]"), {});
   assert.equal(declared(styles, ".fui-inline-confirm", "(forced-colors: active)")["border-color"], "GrayText");
   assert.equal(declared(styles, ".fui-inline-confirm[data-destructive]", "(forced-colors: active)").border, "2px solid CanvasText");
-  assert.equal(declared(styles, ".fui-confirm-error").color, "var(--fui-danger-ink)");
+  // What went wrong is said in the ink of the question, and only its glyph is red.
+  assert.equal(declared(styles, ".fui-confirm-error").color, undefined);
+  assert.equal(declared(styles, ".fui-confirm-error > svg").color, "var(--fui-danger-ink)");
 });
 
 test("the countdown reads in the label voice with tabular figures, and each tone is a tint with an edge", () => {

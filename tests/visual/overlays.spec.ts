@@ -169,6 +169,10 @@ test("an awaited question with its action, by the keyboard: it stays for the wor
   await page.keyboard.press("Enter");
   await page.keyboard.press("Escape");
   await expect(question.getByRole("alert")).toHaveText("The connection dropped. Try again.");
+  // It is said in the ink of the title, and its glyph is what is red.
+  const inks = await question.evaluate((dialog) => ["h2", "[role=alert] > span", "[role=alert] > svg"].map((part) => getComputedStyle(dialog.querySelector(part)!).color));
+  expect(inks[1]).toBe(inks[0]);
+  expect(inks[2]).not.toBe(inks[0]);
   await expect(question.getByRole("button", { name: "Empty the trash" })).toBeFocused();
   // Asked again it says nothing of the last time.
   await page.keyboard.press("Escape");

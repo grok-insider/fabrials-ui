@@ -81,7 +81,7 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 
   Without `onConfirm` nothing changes. Without a `ConfirmProvider` the browser asks, and a failure of `onConfirm` rejects, because there is no dialog to say it in.
 - **"Are you sure?" is gone.** The title is the host's; a question without one says "Continue?".
-- A failure is one line in red ink with its glyph, over the answers, in both. In `ConfirmDialog` it was a coloured plate.
+- A failure is one line over the answers, in both: its words are ink and its glyph is red. In `ConfirmDialog` it was a coloured plate, and in `InlineConfirm` the words were red too.
 - The words of both are the scope `confirm` of `LabelsProvider`: `cancel`, `confirm`, `question`, `failed` and `acknowledge`.
 - `.fui-confirm-dialog` and `.fui-inline-confirm` stay. `.fui-inline-confirm-error` and `-acknowledgement` are `.fui-confirm-error` and `.fui-confirm-acknowledgement`; `.fui-confirm-dialog-title` is gone, as every dialog title breaks a long name now.
 - An answer that destroys is solid red and the button that asks is an outline: `ConfirmActionButton buttonProps={{ variant: "outline" }}`.
