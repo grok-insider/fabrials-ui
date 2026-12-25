@@ -185,13 +185,15 @@
   }
   /* With no head the key stands at the right of the first line, where lines end in any page, over a strip as tall as the line: what scrolls
      passes under it. The words of a failure ask to select the code, so they go below it and cover nothing. */
-  :is(.fui-code-panel[data-bare], .fui-snippet) > .fui-copy-key > .fui-button {
+  .fui-code-panel[data-bare] > .fui-copy-key > .fui-button,
+  .fui-snippet > .fui-copy-key > .fui-button {
     position: absolute;
     z-index: 1;
     top: calc(var(--fui-space-3) + 0.625rem - var(--fui-size) / 2);
     right: var(--fui-space-1);
   }
-  :is(.fui-code-panel[data-bare], .fui-snippet) > .fui-copy-key > .fui-copy-key-failure {
+  .fui-code-panel[data-bare] > .fui-copy-key > .fui-copy-key-failure,
+  .fui-snippet > .fui-copy-key > .fui-copy-key-failure {
     padding: 0 var(--fui-code-inset) var(--fui-space-3);
     text-align: start;
   }
