@@ -1,5 +1,5 @@
 "use client";
-// The idea and the props come from the number ticker of Spectrum UI (beUI, Apache-2.0), copied 2026-09-22.
+/*! After the number ticker of beUI (beui.dev), MIT License, Copyright (c) 2026 Saurabh Chauhan, as Spectrum UI has it (Apache License 2.0). Written anew for Fabrials UI. */
 
 import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import { formatCount } from "./format";

@@ -286,6 +286,9 @@ function assertBuilt(pkg: (typeof packages)[number], dist: string) {
       module.client,
       `${pkg}/dist/${file} ${module.client ? "lost" : "gained"} the directive of its source`,
     );
+    const text = readFileSync(resolve(dist, file), "utf8").replace(/\s+/g, " ");
+    for (const [notice] of readFileSync(module.path, "utf8").matchAll(/\/\*![\s\S]*?\*\//g))
+      assert.ok(text.includes(notice.replace(/\s+/g, " ")), `${pkg}/dist/${file} lost the notice of the project it is adapted from`);
   }
   const index = readFileSync(resolve(dist, "index.js"), "utf8");
   assert.doesNotMatch(index, /["']use client["']/, `${pkg}/dist/index.js must stay directive-free`);

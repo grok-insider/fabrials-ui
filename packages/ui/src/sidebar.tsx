@@ -1,5 +1,6 @@
 "use client";
-// Origin: shadcn/ui sidebar, copied 2026-09-22. Its part names are kept, so a shim covers them.
+/*! Adapted from the sidebar of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
+// Its part names are kept, so a shim covers them.
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";

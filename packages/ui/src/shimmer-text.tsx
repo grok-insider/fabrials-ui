@@ -1,3 +1,5 @@
+/*! Adapted from the shimmer of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
+
 import type { ComponentPropsWithoutRef, ElementType } from "react";
 import { classes } from "./shared";
 

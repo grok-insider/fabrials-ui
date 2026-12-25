@@ -1,5 +1,5 @@
 "use client";
-// Origin: Vercel AI Elements suggestion (ai-sdk.dev/elements) via Radiant, copied 2026-09-26. Restyled with fui- classes and made product-agnostic.
+/*! Adapted from the suggestion of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import { Children, useRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { assignRef, classes } from "./shared";

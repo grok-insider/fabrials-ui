@@ -1,5 +1,5 @@
 "use client";
-// Origin: shadcn/ui (Base UI render helpers), copied 2026-09-22, restyled with fui- classes so it renders without Tailwind.
+/*! Adapted from the button group of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
 import type * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";

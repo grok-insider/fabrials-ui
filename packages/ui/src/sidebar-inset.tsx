@@ -1,6 +1,6 @@
 "use client";
-// Origin: shadcn/ui sidebar (`SidebarInset`), copied 2026-09-22; its header and frame are Radiant's mobile header and app
-// layout (the behaviour only).
+/*! Adapted from the sidebar of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
+// Its header and its frame are Radiant's mobile header and app layout (the behaviour only).
 
 import { createContext, useContext, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { createPortal } from "react-dom";

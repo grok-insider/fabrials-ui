@@ -1,5 +1,5 @@
 /*! The logos of Simple Icons 16.37.0 (CC0-1.0, https://simpleicons.org), which draws each in one colour. NixOS: CC BY 4.0, NixOS Foundation. OpenJDK's
-    Duke: BSD-3-Clause. Markdown and .NET: CC0-1.0. They are trademarks of their owners, shown only to say which language a sample is in. */
+    Duke: BSD-3-Clause, Sun Microsystems, Inc. Markdown and .NET: CC0-1.0. They are trademarks of their owners, shown only to say which language a sample is in. */
 import type { LanguageId } from "./language-marks";
 
 /** The paths of the logos that do not come with every panel: `LanguageIcon` fetches this module for the first of these languages it draws. */

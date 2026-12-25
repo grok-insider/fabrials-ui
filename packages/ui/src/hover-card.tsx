@@ -1,5 +1,5 @@
 "use client";
-// Origin: shadcn/ui (Base UI Preview Card), MIT.
+/*! Adapted from the hover card of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
 
 import { useContext } from "react";
 import { PreviewCard as BasePreview } from "@base-ui/react/preview-card";

@@ -1,5 +1,6 @@
 "use client";
-// Origin: shadcn/ui, whose part names it keeps. The `cmdk-*` attributes are cmdk's: products and tests select by them.
+/*! Adapted from the command of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
+// Its part names are kept, so a shim covers them. The `cmdk-*` attributes are cmdk's: products and tests select by them.
 
 import {
   createContext,

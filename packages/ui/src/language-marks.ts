@@ -1,5 +1,5 @@
 /*! The logos of Simple Icons 16.37.0 (CC0-1.0, https://simpleicons.org), which draws each in one colour. Rust: CC BY 4.0, Rust Foundation. Git: CC BY 3.0,
-    Jason Long. JavaScript and GNU Bash: MIT. They are trademarks of their owners, shown only to say which language a sample is in. */
+    Jason Long. JavaScript: MIT, Copyright (c) 2011 Christopher Williams. GNU Bash: MIT, Copyright (c) 2016 ol' dirty bashnerds. They are trademarks of their owners, shown only to say which language a sample is in. */
 // The languages the reader highlights bring the path of their logo with them; `language-marks-more.ts` has the others. A logo that is shared only
 // share-alike or non-commercially (Ruby, PHP, Zig, R) is in neither: those languages get the glyph of a file.
 
