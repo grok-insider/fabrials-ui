@@ -1,6 +1,7 @@
 // Drawer in a real browser: a finger that pulls it and lets go, a list that scrolls first, the keys, a mouse that leaves it alone, and
 // the room it leaves for the home indicator. Assertions read state and geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
+import { references } from "./references";
 
 const open = async (page: Page, id: string, width = 390, height = 844) => {
   await page.setViewportSize({ width, height });
@@ -59,6 +60,8 @@ test.describe("under a finger", () => {
     expect(held.top).toBeLessThan(rest.top);
     // Its surface goes on for 32 px under it.
     expect(rest.top - held.top).toBeLessThan(32);
+    const [under, surface] = await page.locator(".fui-drawer").evaluate((node) => [getComputedStyle(node).boxShadow, getComputedStyle(node).backgroundColor]);
+    expect(under.startsWith(`${surface} 0px 32px 0px 0px`), under).toBe(true);
     await letGo();
     await expect.poll(async () => (await box(page)).top).toBe(rest.top);
   });
@@ -154,14 +157,4 @@ test("a drawer whose content is longer than the window keeps its title and its a
   await expect(page.getByRole("radio", { name: "Archive" })).toBeInViewport();
 });
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 1440]) {
-    test(`visual: a list in a drawer ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 844 });
-      await page.goto(`/iframe.html?id=tests-overlays--drawer-with-long-body&viewMode=story&globals=theme:${theme}`);
-      await expect(page.getByRole("dialog")).toBeVisible();
-      await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`drawer-list-${theme}-${width}.png`);
-    });
-  }
-}
+references("drawer-list", "tests-overlays--drawer-with-long-body", { ready: ".fui-drawer" });

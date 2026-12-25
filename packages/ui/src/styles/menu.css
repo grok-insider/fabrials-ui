@@ -244,8 +244,8 @@
   .fui-button.fui-command-trigger[data-compact] {
     flex-shrink: 0;
     justify-content: center;
-    inline-size: auto;
-    aspect-ratio: 1;
+    inline-size: var(--fui-size);
+    min-inline-size: var(--fui-size);
     padding-inline: 0;
   }
   .fui-command-trigger[data-compact] > .fui-command-trigger-label,
@@ -256,8 +256,8 @@
     .fui-button.fui-command-trigger {
       flex-shrink: 0;
       justify-content: center;
-      inline-size: auto;
-      aspect-ratio: 1;
+      inline-size: var(--fui-size);
+      min-inline-size: var(--fui-size);
       padding-inline: 0;
     }
     .fui-command-trigger-label,
@@ -278,6 +278,14 @@
     .fui-command-input-wrapper:focus-within {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+    /* An svg with a colour of its own is not repainted: these take that of the words beside them. */
+    .fui-menu-item svg,
+    .fui-menu-item[data-destructive] svg,
+    .fui-command-item svg,
+    .fui-command-item .fui-command-check,
+    .fui-command-input-icon {
+      color: inherit;
     }
   }
 }

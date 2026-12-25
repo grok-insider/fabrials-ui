@@ -119,6 +119,23 @@ test("the close key sits in the corner and takes no room: the content starts whe
   expect(title.x + title.width).toBeLessThanOrEqual(key.x);
 });
 
+test("on a phone the close key is 44 px and still on the title's line, inside the edge with its focus ring", async ({ page }) => {
+  await open(page, { width: 390, height: 844 });
+  await page.getByRole("button", { name: "Parcel details" }).click();
+  const popover = page.getByRole("dialog", { name: "Shipping to Lisbon" });
+  const close = popover.getByRole("button", { name: "Close" });
+  await expect(close).toBeVisible();
+  const outer = await box(popover);
+  const key = await box(close);
+  const title = await box(popover.locator(".fui-popover-title"));
+  expect(key.height).toBeCloseTo(44, 0);
+  expect(Math.abs(key.y + key.height / 2 - (title.y + title.height / 2))).toBeLessThanOrEqual(1);
+  expect(title.x + title.width).toBeLessThanOrEqual(key.x);
+  expect(key.y).toBeGreaterThanOrEqual(outer.y);
+  expect(key.x + key.width).toBeLessThanOrEqual(outer.x + outer.width);
+  expect(await close.evaluate((node) => parseFloat(getComputedStyle(node).outlineOffset))).toBeLessThan(0);
+});
+
 test("right to left, the close key is in the other corner", async ({ page }) => {
   await open(page);
   const popover = page.locator('[data-sample="popover-inline"][dir="rtl"]');

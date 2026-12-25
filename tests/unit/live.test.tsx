@@ -253,6 +253,60 @@ test("a long text does not become an element for each word", () => {
   assert.equal(corrected.pieces.filter((piece) => piece.delay !== null).length, 1);
 });
 
+const inks = (script: LiveScript) => script.pieces.map(({ text, ink }) => [text, ink]);
+
+test("a word that can still be corrected is a draft, and settles in its own element", () => {
+  const first = writeScript(wholeScript(""), "Move the review", 0, false, 0);
+  assert.deepEqual(inks(first), [["Move", "draft"], [" the", "draft"], [" review", "draft"]]);
+  const second = writeScript(first, "Move the review to", 100, false, "Move the".length);
+  assert.deepEqual(inks(second), [["Move", "settled"], [" the", "settled"], [" review", "draft"], [" to", "draft"]]);
+  assert.deepEqual(second.pieces.slice(0, 3).map((piece) => piece.id), first.pieces.map((piece) => piece.id));
+  // Only what is settled changed: the time between versions is not what it measures.
+  const third = writeScript(second, "Move the review to", 5000, false, "Move the review to".length);
+  assert.deepEqual([third.gap, third.heard, third.pieces.map((piece) => piece.ink)], [second.gap, second.heard, ["settled", "settled", "settled", "settled"]]);
+  assert.equal(writeScript(third, "Move the review to", 5100, false, "Move the review to".length), third);
+  // The last version settles all of it, and a host that says nothing about it has no drafts.
+  assert.deepEqual(writeScript(second, "Move the review to", 200, true, 0).pieces.map((piece) => piece.ink), ["settled", "settled", "settled", "settled"]);
+  assert.ok(heard(["Move the", 0], ["Move the review", 100]).pieces.every((piece) => piece.ink === undefined));
+});
+
+test("a word has one ink: it is a draft until all of it is settled, and the space before it goes with it", () => {
+  const draftOf = (text: string, settled: number) => wholeScript(text, settled).pieces.filter((piece) => piece.ink === "draft").map((piece) => piece.text).join("");
+  assert.equal(draftOf("Move the review", "Move the re".length), " review");
+  assert.equal(draftOf("Move the review", "Move the ".length), " review");
+  assert.equal(draftOf("Move the review", "Move the".length), " review");
+  assert.equal(draftOf("Move the review", 2), "Move the review");
+  assert.equal(draftOf("Move the review", 99), "");
+  assert.equal(draftOf("Move the review", -1), "Move the review");
+  // Where words have no spaces it is each written character, and never the half of one.
+  assert.equal(draftOf("会議を木曜日", 3), "木曜日");
+  assert.equal(draftOf("会議をGPT-5に", 5), "GPT-5に");
+  assert.equal(draftOf("ภาษาที่", 5), "ที่");
+  assert.equal(draftOf("انقل المراجعة", 7), " المراجعة");
+  assert.equal(draftOf("cafe\u0301 solo", 4), "cafe\u0301 solo");
+  // Two pieces of one word change together.
+  const cut = writeScript(writeScript(wholeScript(""), "hablan", 0, false, 0), "hablando claro", 60, false, "hablan".length);
+  assert.deepEqual(inks(cut), [["hablan", "draft"], ["do", "draft"], [" claro", "draft"]]);
+});
+
+test("a long draft is folded too, and what settles inside a fold is cut from it", () => {
+  const words = Array.from({ length: 400 }, (_, at) => `word${at}`);
+  let script = wholeScript("");
+  let most = 0;
+  let settled = 0;
+  for (let count = 1; count <= words.length; count += 1) {
+    const text = words.slice(0, count).join(" ");
+    // Two words settle at first and nothing more for a long time; then all of it but the last ten.
+    if (count === 20) settled = words.slice(0, 2).join(" ").length;
+    if (count > 300) settled = words.slice(0, count - 10).join(" ").length;
+    script = writeScript(script, text, count * 200, false, settled);
+    most = Math.max(most, script.pieces.length);
+    assert.equal(says(script), text);
+    assert.equal(script.pieces.filter((piece) => piece.ink === "draft").map((piece) => piece.text).join(""), text.slice(settled), `${count} words`);
+  }
+  assert.ok(most < 160, `${most} pieces`);
+});
+
 test("4,000 random edits always say the text, with every element its own", () => {
   let seed = 7;
   const roll = (sides: number) => (seed = (seed * 1_103_515_245 + 12_345) & 0x7fffffff) % sides;
@@ -269,8 +323,15 @@ test("4,000 random edits always say the text, with every element its own", () =>
     if (words.length > 30) words = words.slice(-10);
     const text = words.join(" ");
     const kept = new Map(script.pieces.map((piece) => [piece.id, piece]));
-    script = writeScript(script, text, now, roll(12) === 0);
+    const settled = roll(3) === 0 ? undefined : roll(text.length + 1);
+    const whole = roll(12) === 0;
+    script = writeScript(script, text, now, whole, settled);
     assert.equal(says(script), text, `edit ${edit}`);
+    // The draft is the end of the text: what is not settled, and the start of the word that is settled in part.
+    const draft = script.pieces.filter((piece) => piece.ink === "draft").map((piece) => piece.text).join("");
+    const first = script.pieces.findIndex((piece) => piece.ink === "draft");
+    assert.ok(first < 0 || script.pieces.slice(first).every((piece) => piece.ink === "draft"), `edit ${edit}: a settled word after a draft`);
+    assert.ok(whole || settled === undefined ? draft === "" : draft.length >= text.slice(settled).trimStart().length, `edit ${edit}: ${draft}`);
     assert.equal(new Set(script.pieces.map((piece) => piece.id)).size, script.pieces.length, `edit ${edit}`);
     for (const { id, delay, text: piece } of script.pieces) {
       assert.ok(piece.length > 0 && (delay === null || delay <= LIVE_HOLD_MS), `edit ${edit}: ${piece} waits ${delay}`);
@@ -285,6 +346,19 @@ test("the words are plain inline text: nothing isolates them, and the fade is th
   assert.deepEqual(declared(styles, ".fui-live-word"), {});
   assert.equal(renderToStaticMarkup(<LiveText lang="en" text="Move the review" />), '<span data-slot="live-text" lang="en"><span>Move the review</span></span>');
   assert.equal(renderToStaticMarkup(<LiveText text="" />), '<span data-slot="live-text"></span>');
+  assert.equal(
+    renderToStaticMarkup(<LiveText settled={8} text="Move the review" />),
+    '<span data-slot="live-text"><span>Move the</span><span class="fui-live-draft"> review</span></span>',
+  );
+  assert.equal(renderToStaticMarkup(<LiveText done settled={8} text="Move the review" />), '<span data-slot="live-text"><span>Move the review</span></span>');
+});
+
+test("a draft is quieter and settles where it stands: only its ink changes, at once under reduced motion, and forced colours underline it", () => {
+  assert.deepEqual(declared(styles, ".fui-live-draft"), { color: "var(--muted-foreground)" });
+  assert.deepEqual(declared(styles, ".fui-live-draft", moving), { transition: "color var(--fui-duration) var(--fui-ease)" });
+  assert.deepEqual(declared(styles, ".fui-live-settled", moving), { transition: "color var(--fui-duration) var(--fui-ease)" });
+  assert.deepEqual(declared(styles, ".fui-live-settled"), {});
+  assert.deepEqual(declared(styles, ".fui-live-draft", forced), { "text-decoration": "underline dotted", "text-underline-offset": "3px" });
 });
 
 // ---------------------------------------------------------------- the spring
