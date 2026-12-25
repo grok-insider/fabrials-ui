@@ -191,6 +191,12 @@ test("a card that leads somewhere and a suggestion change tone under the pointer
   }
 });
 
+test("a suggestion that is off steps back to the neutral fill and loses its ink, like every control", () => {
+  const off = declared(styles, ".fui-suggestion-card:disabled");
+  assert.deepEqual([off.background, off.color, off.opacity], ["var(--fui-fill)", "color-mix(in oklab, var(--foreground) 45%, var(--background))", undefined]);
+  for (const part of [".fui-suggestion-card-icon", ".fui-suggestion-card-description"]) assert.equal(declared(styles, part).color, "var(--fui-quiet, var(--muted-foreground))");
+});
+
 test("a plain link at the end of a card's title is a link of the library, and one with a class keeps its own look", () => {
   assert.equal(declared(styles, ":where(.fui-card-action a:not([class]))").color, "var(--brand-ink)");
 });

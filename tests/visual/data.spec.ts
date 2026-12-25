@@ -92,6 +92,22 @@ test("the figures of a row are of one size and on one foot, two in a row on a ph
   }
 });
 
+test("a long figure is smaller than the ones beside it and stands on their baseline", async ({ page }) => {
+  await open(page, { story: "tests-motion-craft--pieces" });
+  await page.locator("#craft-stats").evaluate((node) => (node.style.inlineSize = "640px"));
+  const figures = page.locator("#craft-stats .fui-stat-value");
+  const [long, short] = await figures.evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)));
+  expect(long!).toBeLessThan(short! * 0.7);
+  const lines = await feet(figures);
+  for (const line of lines) expect(Math.abs(line - lines[0]!)).toBeLessThan(1);
+});
+
+test("figures that a host makes smaller get no gap over them", async ({ page }) => {
+  await open(page);
+  await page.addStyleTag({ content: ".fui-stat-group .fui-stat-value { font-size: 1.375rem }" });
+  expect(await page.locator(".fui-stat-group").first().locator(".fui-stat-value").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))).toEqual([22, 22]);
+});
+
 test("a rise is read before the change, and its arrow starts where the label does", async ({ page }) => {
   await open(page);
   const tile = page.locator(".fui-stat").first();
@@ -143,6 +159,10 @@ for (const [direction, start, end] of [["ltr", "left", "right"], ["rtl", "right"
     const plate = (await side.locator(".fui-card").first().boundingBox())!;
     const last = direction === "rtl" ? plate.x + 20 : plate.x + plate.width - 20;
     for (const text of await edges(side.locator("tr > :last-child, .fui-item-actions"))) expect(Math.abs(text[end] - last)).toBeLessThan(1.5);
+    // The list again, straight on the page.
+    await side.locator(".fui-item-group").evaluate((node) => node.closest(".fui-card")!.after(node));
+    for (const text of await edges(side.locator(".fui-item-title"))) expect(Math.abs(text[start] - line)).toBeLessThan(1.5);
+    for (const text of await edges(side.locator(".fui-item-actions"))) expect(Math.abs(text[end] - last)).toBeLessThan(1.5);
   });
 }
 
@@ -275,6 +295,8 @@ test("a term stands on the baseline of its details, be they text, a state, a tag
   for (const width of [390, 1440]) {
     await open(page, { story: "tests-data--facts", width });
     const list = half(page, "ltr").locator(".fui-description-list");
+    // The last details take more lines than their term.
+    await list.locator("dd").last().evaluate((node) => node.append(` ${node.textContent}`));
     const terms = await feet(list.locator("dt"));
     const details = await feet(list.locator("dd"));
     expect(terms).toHaveLength(5);
@@ -303,7 +325,7 @@ test("a separator is a hairline with no margin of its own, and is still drawn in
     probe.style.color = "CanvasText";
     const ink = getComputedStyle(probe).color;
     probe.remove();
-    return { height: node.getBoundingClientRect().height, margin: style.margin, drawn: style.borderTopColor === ink, width: node.getBoundingClientRect().width === node.parentElement!.clientWidth - 40 };
+    return { height: node.getBoundingClientRect().height, margin: style.margin, drawn: style.borderTopWidth === "1px" && style.borderTopColor === ink, width: node.getBoundingClientRect().width === node.parentElement!.clientWidth - 40 };
   });
   expect(line).toEqual({ height: 1, margin: "0px", drawn: true, width: true });
 });
@@ -349,6 +371,125 @@ test("the cells of a strip are apart where there is room, and one strip where th
   expect(await drawn()).toEqual([{ gaps: [0], ends: [0, 0] }, apart, apart]);
 });
 
+test("a strip in a row that centres what is in it takes the width there is", async ({ page }) => {
+  await open(page, { story: "tests-monitoring--gallery" });
+  const strip = page.locator(".fui-activity-strip").first();
+  const wide = await strip.evaluate((node) => {
+    const row = document.createElement("div");
+    row.style.cssText = "display: flex; justify-content: center; inline-size: 20rem";
+    node.before(row);
+    row.append(node);
+    return [node.getBoundingClientRect().width, node.querySelector(".fui-activity-cell")!.getBoundingClientRect().width];
+  });
+  expect(wide[0]).toBe(320);
+  expect(wide[1]).toBeGreaterThan(3);
+});
+
+/** How wide a piece is one level down in a box of that style, as in a section of a page. */
+const widthIn = (piece: Locator, style: string) =>
+  piece.evaluate((node, css) => {
+    const box = document.createElement("div");
+    box.style.cssText = css;
+    node.before(box);
+    box.appendChild(document.createElement("div")).append(node);
+    return node.getBoundingClientRect().width;
+  }, style);
+
+test("figures of a group have a width in a parent that is as wide as what it holds", async ({ page }) => {
+  await open(page, { story: "components-stat--overview" });
+  expect(await widthIn(page.locator(".fui-stat-group").first(), "inline-size: fit-content")).toBe(152);
+});
+
+test("figures of a group and rows of a list give way in a narrow pane, with text twice as large", async ({ page }) => {
+  for (const [story, part] of [["components-stat--overview", ".fui-stat-group"], ["tests-structure--items", ".fui-item-group"]] as const) {
+    await open(page, { story });
+    await page.evaluate(() => void (document.documentElement.style.fontSize = "200%"));
+    // The track of a grid is at least as wide as what it holds says it needs.
+    expect(await widthIn(page.locator(part).first(), "display: grid; inline-size: 240px"), part).toBe(240);
+  }
+});
+
+// ---------------------------------------------------------------- long words and large text
+
+for (const { story, part, words } of [
+  { story: "tests-feedback--progress-bars", part: ".fui-progress:has(.fui-progress-hint)", words: ".fui-progress-label, .fui-progress-hint" },
+  { story: "components-meter--overview", part: ".fui-meter:has(.fui-meter-label)", words: ".fui-meter-label, .fui-meter-hint" },
+  { story: "components-card--playground", part: ".fui-card", words: ".fui-card-title, .fui-card-description, .fui-card-content" },
+  { story: "tests-parts--table-and-item", part: ".fui-item:has(.fui-item-footer)", words: ".fui-item-footer > :first-child" },
+  { story: "patterns-generic--suggestion-cards", part: ".fui-suggestion-card", words: ".fui-suggestion-card-description" },
+]) {
+  test(`a word that is longer than its line breaks, and stays in its ${part.match(/[\w-]+/)![0]}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await expect(page.locator(part).first()).toBeVisible();
+    const found = await page.locator(part).evaluateAll((nodes, selector) => {
+      const kept = { inside: 0, outside: [] as string[] };
+      const lines = (text: Element, words: string) => {
+        text.textContent = words;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        return [...range.getClientRects()];
+      };
+      for (const node of nodes as HTMLElement[]) {
+        node.style.inlineSize = "15rem";
+        for (const text of node.querySelectorAll(selector)) {
+          const broken = lines(text, "Kraftfahrzeughaftpflichtversicherungsbescheinigung");
+          if (broken.length > 1 && broken.every((line) => line.right <= node.getBoundingClientRect().right)) kept.inside += 1;
+          else kept.outside.push(text.className);
+        }
+        // The number beside it keeps its unit.
+        for (const value of node.querySelectorAll(".fui-meter-value")) if (lines(value, "1,284 MB").length > 1) kept.outside.push(value.className);
+        if (node.scrollWidth > node.clientWidth) kept.outside.push(node.className);
+      }
+      return kept;
+    }, words);
+    expect(found.outside).toEqual([]);
+    expect(found.inside).toBeGreaterThan(0);
+  });
+}
+
+test("with text twice as large a ring still holds its value, and a list of terms keeps a column for its details", async ({ page }) => {
+  const large = () => page.addStyleTag({ content: "html { font-size: 200% }" });
+  await open(page, { story: "tests-feedback--progress-bars", width: 390 });
+  await large();
+  const done = page.getByRole("progressbar", { name: "Done" });
+  const [ring, value] = [(await done.locator(".fui-progress-ring").boundingBox())!, (await done.locator(".fui-progress-value").boundingBox())!];
+  expect(value.width).toBeLessThan(ring.width - 16);
+  await open(page, { story: "tests-motion-craft--pieces", width: 390 });
+  await large();
+  const list = page.locator("#craft-terms");
+  const [whole, details] = [(await list.boundingBox())!, (await list.locator("dd").boundingBox())!];
+  expect(details.width).toBeGreaterThan(whole.width / 3);
+});
+
+test("controls that do not fit side by side under a narrow row take another line, with their words whole", async ({ page }) => {
+  await open(page, { story: "tests-structure--items", width: 390 });
+  const kept = await page.locator("ul[aria-label='Messages'] .fui-item-actions").first().evaluate((node) => {
+    node.innerHTML = ["Zurücknehmen", "Weiterleiten", "Archivieren"].map((words) => `<button class="fui-button">${words}</button>`).join("");
+    const row = node.closest(".fui-item")!.getBoundingClientRect();
+    return [...node.children].map((button) => {
+      const range = document.createRange();
+      range.selectNodeContents(button);
+      return { lines: range.getClientRects().length, inside: button.getBoundingClientRect().right <= row.right };
+    });
+  });
+  expect(kept).toEqual(Array(3).fill({ lines: 1, inside: true }));
+});
+
+test("a button in a table keeps its words on one line, also where the table scrolls", async ({ page }) => {
+  await open(page, { story: "components-table--overview", width: 390 });
+  const lines = await page.locator(".fui-table").first().evaluate((table) =>
+    [...table.querySelectorAll("tbody tr")].map((row) => {
+      const cell = row.appendChild(document.createElement("td"));
+      cell.innerHTML = '<button class="fui-button">Open the invoice</button>';
+      const range = document.createRange();
+      range.selectNodeContents(cell.firstChild!);
+      return range.getClientRects().length;
+    }),
+  );
+  expect(new Set(lines)).toEqual(new Set([1]));
+});
+
 // ---------------------------------------------------------------- hidden tables
 
 for (const { name, story, table } of [
@@ -374,6 +515,27 @@ test("while it loads a field shows one bar and a face is a plain disc, whatever 
     const middle = (await painted(face))[12]!;
     expect(new Set(middle.slice(3, 21)).size).toBe(1);
   }
+});
+
+test("while it loads faces named as one picture are discs on the plate, and so is their count", async ({ page }) => {
+  await open(page, { story: "tests-data--facts" });
+  const drawn = await half(page, "ltr").locator('.fui-avatar-group[role="img"]').evaluate((group) => {
+    group.parentElement!.classList.add("fui-loading-content");
+    group.parentElement!.parentElement!.dataset.fuiLoading = "";
+    return { ground: getComputedStyle(group).backgroundColor, corners: [...group.children].map((face) => getComputedStyle(face).borderRadius) };
+  });
+  expect(drawn.ground).toBe("rgba(0, 0, 0, 0)");
+  expect(drawn.corners.length).toBeGreaterThan(5);
+  expect(new Set(drawn.corners).size).toBe(1);
+});
+
+test("while it loads a bar of unknown length is one plain shape, and one that is kept shows its line", async ({ page }) => {
+  await open(page, { story: "tests-feedback--progress-bars" });
+  const bar = page.locator("[data-fui-loading] .fui-progress").nth(1);
+  const colours = async () => new Set((await painted(bar.locator(".fui-progress-track")))[3]!.slice(4, -4)).size;
+  expect(await colours()).toBe(1);
+  await bar.evaluate((node) => node.setAttribute("data-skeleton", "keep"));
+  expect(await colours()).toBeGreaterThan(1);
 });
 
 test("a field keeps its size while it loads, also one that is as wide as its words", async ({ page }) => {

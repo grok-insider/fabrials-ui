@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import { useRef } from "react";
 import Link from "next/link";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -170,6 +171,17 @@ it("a search narrows the index, says how many are left, and can be cleared", asy
   await user.type(search, "nothing is called this");
   await user.click(screen.getByRole("button", { name: "Clear the search" }));
   expect(screen.getByRole("status").textContent).toBe(`${every} components`);
+});
+
+// A miniature is the component itself: a list or a paragraph in it is not the index's.
+it("the rules of the index of components stop at its tiles", () => {
+  render(<ComponentIndex sections={componentSections} />);
+  const selectors = (readFileSync("components/docs/docs.css", "utf8").match(/^\s*\.docs-index [^{,:]+/gm) ?? []).map((selector) => selector.trim());
+  expect(selectors).toContain(".docs-index > ul > li");
+  for (const selector of selectors) {
+    const reached = [...document.querySelectorAll(selector)].filter((node) => node.closest(".docs-index-stage"));
+    expect(reached.map((node) => node.className), selector).toEqual([]);
+  }
 });
 
 it("the search offers the guides, asks for the pages once, and Enter goes to the one that is found", async () => {

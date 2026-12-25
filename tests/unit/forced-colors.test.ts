@@ -72,6 +72,7 @@ const selectors = [
   // the same parts elsewhere: the sliding plate is gone, work of unknown length is a dashed line
   ".fui-toggle-group[data-indicator]::before",
   ".fui-progress-indicator[data-indeterminate]::before",
+  ".fui-progress-ring:not([data-indeterminate]) .fui-progress-ring-track",
   ".fui-progress-ring[data-indeterminate] .fui-progress-ring-track",
 ];
 

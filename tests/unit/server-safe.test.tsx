@@ -122,6 +122,27 @@ test("avatarInitials and avatarTint give the same answer on the server and in th
   for (const text of ["", "A", "ZZ", "é", "山田"]) assert.ok([1, 2, 3, 4, 5].includes(avatarTint(text)));
 });
 
+test("a segmenter is made for the first name that is cut, not when the library is loaded", async () => {
+  const { Segmenter } = Intl;
+  let made = 0;
+  Intl.Segmenter = new Proxy(Segmenter, {
+    construct(target, args) {
+      made += 1;
+      return Reflect.construct(target, args) as object;
+    },
+  });
+  try {
+    // The query makes Bun load it again: this file already holds it.
+    const again = "../../packages/ui/src/avatar-initials.ts?again";
+    const fresh = (await import(again)) as { avatarInitials: typeof avatarInitials };
+    assert.notEqual(fresh.avatarInitials, avatarInitials);
+    assert.equal(made, 0);
+    assert.equal(fresh.avatarInitials("👩‍🚀 Ruiz"), "👩‍🚀R");
+  } finally {
+    Intl.Segmenter = Segmenter;
+  }
+});
+
 test("the date helpers are local calendar days", () => {
   assert.equal(toISODate(new Date(2026, 0, 5)), "2026-01-05");
   assert.equal(toISODate(parseISODate("2026-11-10")!), "2026-11-10");

@@ -2,7 +2,7 @@
 import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, expect, test } from "vitest";
-import { Input, Textarea } from "@fabrials/ui";
+import { Input, ListBox, SuggestionGrid, Textarea, VirtualList } from "@fabrials/ui";
 import { ChatComposer, Conversation, ConversationCheckpoint, ConversationContent, ConversationFooter } from "@fabrials/ai-ui";
 
 afterEach(cleanup);
@@ -12,6 +12,9 @@ type Attach = (node: HTMLElement | null) => () => void;
 const pieces: [string, (ref: Attach) => ReactElement][] = [
   ["Input", (ref) => <Input aria-label="Name" ref={ref} />],
   ["Textarea", (ref) => <Textarea aria-label="Notes" ref={ref} />],
+  ["ListBox", (ref) => <ListBox aria-label="People" getKey={String} items={["Ana"]} ref={ref} renderItem={String} />],
+  ["VirtualList", (ref) => <VirtualList aria-label="Log" estimateSize={20} getKey={String} items={["Synced"]} ref={ref} renderItem={String} />],
+  ["SuggestionGrid", (ref) => <SuggestionGrid ref={ref} />],
   ["ChatComposer", (ref) => <ChatComposer onSubmit={() => undefined} onValueChange={() => undefined} textareaRef={ref} value="" />],
   ["Conversation", (ref) => <Conversation ref={ref} />],
   ["ConversationContent", (ref) => <Conversation><ConversationContent ref={ref} /></Conversation>],

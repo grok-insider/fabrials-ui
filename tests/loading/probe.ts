@@ -92,8 +92,8 @@ export function installProbe() {
     ".fui-radio",
     '[data-skeleton="fill"]',
   ].join(",");
-  // Pictures and drawings: one block of the bone colour.
-  const SOLID = `${FILLED}, svg, img, video, [role="img"]`;
+  // Pictures and drawings: one block of the bone colour. Faces named as one picture are judged one by one.
+  const SOLID = `${FILLED}, svg, img, video, [role="img"]:not(.fui-avatar-group)`;
   // Things painted as one shape (or kept, or hidden) in the skeleton: their text has no bar.
   const NO_BAR = [
     "svg",

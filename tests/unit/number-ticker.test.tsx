@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { LabelsProvider, NumberTicker } from "../../packages/ui/src/index";
 import { declared, styleRules, uiStyles } from "./read-styles";
 
@@ -41,6 +41,8 @@ test("asked to count up, the server writes the number, and a column of zeros ove
   assert.deepEqual(columns(html(<NumberTicker rollIn stagger={0.1} startOnView={false} value={73} />)), ["0>7 0ms", "0>3 100ms"]);
   // Digits of another script are written and do not turn.
   assert.deepEqual(columns(html(<NumberTicker locale="ar-EG" rollIn value={48_210} />)), []);
+  // A server sends each text by itself, and half of a symbol is nothing that can be read.
+  assert.match(renderToString(<NumberTicker rollIn suffix=" 🔥" value={1} />), /<\/span><\/span> 🔥<\/span><\/span>$/);
 });
 
 test("it takes the props of the span it is, and its class names merge", () => {

@@ -55,6 +55,7 @@ test("a meter turns to warning at 75 % and to danger at 90 %, and cuts its track
   assert.deepEqual(cuts(meter({})), []);
   assert.deepEqual(cuts(meter({ warnAt: 60, dangerAt: 85 })), [60, 85]);
   assert.deepEqual(cuts(meter({ warnAt: 60, dangerAt: 100 })), [60]);
+  assert.deepEqual(cuts(meter({ warnAt: 80, dangerAt: 80 })), [80]);
   assert.deepEqual(cuts(meter({ warnAt: 60, tone: "info" })), []);
   // One neutral for every empty track.
   assert.equal(declared(styles, ".fui-meter-track").background, "var(--fui-fill)");

@@ -184,7 +184,7 @@
   margin: 0;
   font: var(--fui-weight-semibold) var(--fui-text-page) / var(--fui-leading-page) var(--fui-font-display);
 }
-.ins-pieces h2 {
+.ins-pieces > section > h2 {
   margin: 0 0 var(--fui-space-4);
   font-size: var(--fui-text-md);
 }
