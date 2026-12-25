@@ -686,6 +686,17 @@ test("forced colors: a glyph is in the ink of the words beside it, in a page who
   }
 });
 
+test("forced colors: a tooltip has an edge, and its keys are words with no box round them", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await open(page, "tests-behaviour--tooltip");
+  await page.keyboard.press("Tab");
+  const tip = page.getByRole("tooltip");
+  await expect(tip).toBeVisible();
+  const outlines = (all: Element[]) => all.map((node) => getComputedStyle(node).outlineStyle);
+  expect(await tip.evaluateAll(outlines)).toEqual(["solid"]);
+  expect(await tip.locator(".fui-kbd").evaluateAll(outlines)).toEqual(["none", "none"]);
+});
+
 test("AuthLayout: beside help the card anchors to the start of its column, the corner action sits at the top end, the email field is the first stop", async ({ page }) => {
   await open(page, "patterns-sign-in--aside-auto");
   const geometry = async () =>
