@@ -46,11 +46,11 @@ test("a box and a radio that load checked are at rest, and a tick is drawn when 
   expect(await page.evaluate(() => (window as unknown as { craftSeen: string[] }).craftSeen)).toEqual([]);
   expect(await page.locator("#craft-box-on .fui-control-indicator").evaluate((node) => getComputedStyle(node).scale)).toBe("none");
 
-  // Checked by a person, the tick pops and its stroke is drawn.
+  // Checked by a person, the tick is drawn and nothing else of it moves; a radio's dot grows.
   await page.locator("#craft-box-off .fui-checkbox").click();
   const tick = page.locator("#craft-box-off .fui-control-indicator");
   await expect(tick).toBeVisible();
-  await expect.poll(() => running(tick), { timeout: 1000, intervals: [10, 20, 20, 30] }).toEqual(expect.arrayContaining(["scale", "stroke-dashoffset"]));
+  await expect.poll(() => running(tick), { timeout: 1000, intervals: [10, 20, 20, 30] }).toEqual(["stroke-dashoffset"]);
   await page.locator("#craft-radio-off .fui-radio").click();
   await expect.poll(() => running(page.locator("#craft-radio-off .fui-radio-indicator")), { timeout: 1000, intervals: [10, 20, 20, 30] }).toContain("scale");
   await context.close();

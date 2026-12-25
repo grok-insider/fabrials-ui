@@ -89,7 +89,7 @@ export const Overview: Story = {
       <Block title="A rename in a live session" description="Type and press Enter: the commit wakes up, and the counter says how many the host received.">
         <Rename />
       </Block>
-      <Block title="Inside a row" description="A row that is a link is still a link: a double click opens the field, and from then on the row is left alone.">
+      <Block title="Inside a row" description="A row that is a link is still a link: a double click on the text opens the field, and from then on the row is left alone.">
         <div style={{ inlineSize: "16rem", border: "1px solid var(--sidebar-border)", borderRadius: "var(--fui-radius-lg)", overflow: "hidden" }}>
           <SidebarProvider keyboardShortcut={false} persist={false} style={{ minHeight: 0, inlineSize: "auto" }}>
             <SidebarMenu>

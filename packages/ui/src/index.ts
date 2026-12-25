@@ -2,8 +2,10 @@ export * from "./button";
 export { buttonVariants } from "./button-variants";
 export * from "./input";
 export * from "./textarea";
-export { Label, NativeRadio, NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "./native-controls";
+export * from "./native-controls";
+export * from "./native-select";
 export * from "./native-checkbox";
+export * from "./native-radio";
 export * from "./checkbox";
 export * from "./switch";
 export * from "./select";
@@ -192,12 +194,12 @@ export {
   FieldRequiredMark,
   FieldSeparator,
   FieldTitle,
-  useField,
   type FieldLabelProps,
   type FieldLabels,
 } from "./field-parts";
+export { useField } from "./field-context";
 export * from "./reduced-motion";
 export * from "./ticker";
-export * from "./canonical-size";
+export { canonicalSize, type ControlSize, type SizeWord } from "./canonical-size";
 export * from "./use-copy";
 export * from "./copy-status";

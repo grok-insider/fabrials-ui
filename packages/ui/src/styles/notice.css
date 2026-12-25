@@ -371,13 +371,6 @@
     display: grid;
     min-inline-size: 0;
   }
-  .fui-inline-confirm-acknowledgement > .fui-native-choice {
-    align-items: flex-start;
-    padding-block: var(--fui-space-3);
-  }
-  .fui-inline-confirm-acknowledgement .fui-native-checkbox {
-    margin-block-start: 0.1875rem;
-  }
   .fui-inline-confirm-error {
     display: flex;
     align-items: flex-start;

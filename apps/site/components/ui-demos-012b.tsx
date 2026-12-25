@@ -295,8 +295,8 @@ function EditableTextDemo() {
         </p>
       </div>
       <p style={note}>
-        Enter saves, Escape cancels, leaving the field saves, and a title that came back empty or unchanged calls nobody. The
-        focus returns to the pencil, or to the text.
+        Enter saves and Escape cancels, and the focus returns to the pencil, or to the text. Leaving the field saves too. A title
+        that came back empty or unchanged calls nobody.
       </p>
     </Frame>
   );
@@ -385,7 +385,7 @@ function ToggleDemo() {
     <Frame width="form">
       <div style={column}>
         <div style={rows}>
-          <Toggle aria-label="Bookmark this key" onPressedChange={setSaved} pressed={saved}>
+          <Toggle onPressedChange={setSaved} pressed={saved}>
             Bookmark
           </Toggle>
           <Toggle onPressedChange={setWrapping} pressed={wrapping} variant="outline">
@@ -405,7 +405,7 @@ function ToggleDemo() {
           </Toggle>
           <Toggle pressed>Default</Toggle>
           <Toggle pressed size="lg">
-            Large, 44 px
+            Large
           </Toggle>
           <Toggle size="sm" variant="outline">
             Off
@@ -413,8 +413,8 @@ function ToggleDemo() {
         </div>
       </div>
       <p style={note}>
-        One tab stop, Space or Enter toggles it, and a screen reader hears that it is pressed. Inside a group, use ToggleGroupItem
-        instead.
+        One tab stop, Space or Enter toggles it, and a screen reader hears that it is pressed. Inside a ToggleGroup it is one of the
+        group&apos;s keys.
       </p>
     </Frame>
   );
@@ -490,29 +490,25 @@ function ChartLegendDemo() {
 function FieldPartsDemo() {
   return (
     <Frame width="form">
-      <Field>
-        <FieldLabel required htmlFor="key-name">
-          Key name
-        </FieldLabel>
+      <Field required>
+        <FieldLabel>Key name</FieldLabel>
         <FieldContent>
-          <Input aria-describedby="key-name-note key-name-error" aria-invalid defaultValue="Harbour" id="key-name" />
+          <Input defaultValue="Harbour" />
+          <FieldDescription>Shown in the panel and in every request&apos;s usage.</FieldDescription>
         </FieldContent>
-        <FieldDescription id="key-name-note">Shown in the panel and in every request&apos;s usage.</FieldDescription>
-        <FieldError id="key-name-error">A key with this name already exists.</FieldError>
+        <FieldError>A key with this name already exists.</FieldError>
       </Field>
-      <FieldSeparator>Or keep it private</FieldSeparator>
+      <FieldSeparator>or</FieldSeparator>
       <Field>
-        <FieldLabel htmlFor="key-scope" optional>
-          Scope
-        </FieldLabel>
+        <FieldLabel optional>Scope</FieldLabel>
         <FieldContent>
-          <Input defaultValue="chat, models" id="key-scope" />
+          <Input defaultValue="chat, models" />
+          <FieldDescription>Without one the key may call everything the account may.</FieldDescription>
         </FieldContent>
-        <FieldDescription>Optional. Without one the key may call everything the account may.</FieldDescription>
       </Field>
       <p style={note}>
-        The same plate the render-prop Field draws, with the ids read from the field they sit in: a control is described by the
-        parts that are really there.
+        The same field written out, for when something stands between its parts. They find each other: the control is named by the
+        label and described by the parts that are there.
       </p>
     </Frame>
   );

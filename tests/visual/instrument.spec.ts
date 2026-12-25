@@ -41,10 +41,10 @@ test("the chart legend still toggles a dithered series from the keyboard", async
 
 const pieces = "/iframe.html?id=patterns-instrument--pieces-page&viewMode=story&globals=theme:dark";
 
-test("a single-choice toggle group slides one indicator to the pressed item, from the keyboard too", async ({ page }) => {
+test("a single-choice toggle group keeps one plate under the pressed item, from the keyboard too", async ({ page }) => {
   await page.goto(pieces);
   const group = page.getByRole("group", { name: "Range" });
-  await expect(group).toHaveAttribute("data-indicator", "ready");
+  await expect(group).toHaveAttribute("data-indicator");
   const x = () => group.evaluate((element) => (element as HTMLElement).style.getPropertyValue("--fui-toggle-x"));
   const seven = await page.getByRole("button", { name: "7 days" }).evaluate((element) => `${(element as HTMLElement).offsetLeft}px`);
   expect(await x()).toBe(seven);

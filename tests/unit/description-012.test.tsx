@@ -126,7 +126,7 @@ test("a select's list is the scroller between its keys, and the keys are not row
   const select = source("select.tsx");
   // The keys are picked out of the children and put either side of the list, where Base UI draws them while they are needed.
   assert.match(select, /child\.type === SelectScrollUpButton/);
-  assert.match(select, /\{up\}\s*<BaseSelect\.List className="fui-select-list">\{rows\}<\/BaseSelect\.List>\s*\{down\}/);
+  assert.match(select, /\{up\}\s*<BaseSelect\.List [^\n]*className="fui-select-list">\s*\{rows\}\s*<\/BaseSelect\.List>\s*\{down\}/);
   assert.match(select, /data-slot="select-scroll-up"/);
   assert.match(select, /data-slot="select-scroll-down"/);
   assert.match(select, /className=\{classes\("fui-menu", "fui-select-popup", className\)\} data-slot="select-content"/);
@@ -134,12 +134,13 @@ test("a select's list is the scroller between its keys, and the keys are not row
   const popup = rule(".fui-menu.fui-select-popup {");
   assert.match(popup, /overflow: hidden;/);
   assert.match(popup, /position: relative;/);
-  const list = rule(".fui-select-list {");
-  assert.match(list, /max-block-size: calc\(var\(--available-height, 60vh\) - 2 \* var\(--fui-space-1\)\);/);
-  assert.match(list, /overflow-y: auto;/);
-  // The keys sit over the ends of the list, on the menu's own surface.
-  assert.match(rule(".fui-select-popup .fui-menu-scroll-arrow {"), /inset-inline: 0;/);
-  assert.match(rule(".fui-select-popup .fui-menu-scroll-arrow {"), /background: var\(--fui-overlay-surface\);/);
+  assert.match(rule(".fui-select-popup,\n  .fui-select-rows {"), /min-block-size: 0;/);
+  assert.match(rule(".fui-select-list {"), /overflow-y: auto;/);
+  // The keys sit over the ends of the list, on the menu's own surface, and what is under the rows stays under them.
+  assert.match(select, /<div className="fui-select-rows">\s*\{up\}/);
+  assert.match(rule(".fui-select-rows {\n    position"), /position: relative;/);
+  assert.match(rule(".fui-select-rows > .fui-menu-scroll-arrow {"), /inset-inline: 0;/);
+  assert.match(rule(".fui-select-rows > .fui-menu-scroll-arrow {"), /background: var\(--fui-overlay-surface\);/);
   assert.match(rule(".fui-menu-scroll-arrow-up {"), /top: 0;/);
   assert.match(rule(".fui-menu-scroll-arrow-down {"), /bottom: 0;/);
 });

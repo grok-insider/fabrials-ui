@@ -1,45 +1,19 @@
-// The pieces 0.12 added to what existed: a notice that can ask again and brings itself into view, a count under a field,
-// the parts of a field, a slider's row and group, a legend of the host's own, a key that stays on, and what a finished
-// picture offers. Assertions read state, focus and geometry; the six pictures are of the bench.
+// A notice that can ask again and brings itself into view, a count under a field, the parts of a field, a slider's row and
+// group, a legend of the host's own, a key that stays on, and what a finished picture offers. Assertions read state, focus and
+// geometry; the six pictures are of the bench.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const BENCH = "/iframe.html?id=tests-controls-0-12--pieces&viewMode=story";
 const REVEAL = "/iframe.html?id=tests-controls-0-12--reveal&viewMode=story";
 
-const story = (path: string, theme = "light") => `${path}${path.includes("?") ? "&" : "?"}globals=theme:${theme}`;
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
-
-async function open(page: Page, path = BENCH, theme = "light", ready = "#storybook-root h1") {
-  await page.goto(story(path, theme));
+async function open(page: Page, path = BENCH, ready = "#storybook-root h1") {
+  await page.goto(`${path}&globals=theme:light`);
   await expect(page.locator(ready).first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const theme of ["light", "dark"] as const) {
-  for (const width of [390, 768, 1440]) {
-    test(`controls 0.12 ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, BENCH, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`controls-012-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("controls-012", "tests-controls-0-12--pieces", { ready: "#storybook-root h1" });
 
 // ------------------------------------------------------------------ asking again
 
@@ -69,7 +43,7 @@ test("a retry runs once while it is pending, keeps its focus and the notice says
 
 test("an alert that arrives late brings itself into view below the header and above the bar", async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 720 });
-  await open(page, REVEAL, "light", '[data-slot="action-bar"]');
+  await open(page, REVEAL, '[data-slot="action-bar"]');
   const send = page.getByTestId("reveal-send");
   await send.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
@@ -172,9 +146,10 @@ test("the parts of a field name its control, describe it with the error, and mar
   await expect(input).not.toBeFocused();
   await label.click();
   await expect(input).toBeFocused();
-  const described = await input.getAttribute("aria-describedby");
-  expect(described).toContain("parts-field-description");
-  expect(described).toContain("parts-field-error");
+  // No id is written in the story: the control takes its own, its description and its state from the field.
+  await expect(input).toHaveAttribute("aria-describedby", "parts-field-description parts-field-error");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(input).toHaveAttribute("required", "");
   const error = parts.locator('[role="alert"]');
   await expect(error).toHaveAttribute("id", "parts-field-error");
   await expect(error).toHaveText("That address is not reachable.");

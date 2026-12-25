@@ -43,26 +43,34 @@ export interface FabrialsLabels {
   codePanel?: Partial<CodePanelLabels>;
   collectionToolbar?: Partial<CollectionToolbarLabels>;
   colorRamp?: Partial<ColorRampLabels>;
+  combobox?: { trigger?: string; clear?: string; remove?: string };
   copyButton?: Partial<CopyButtonLabels>;
   count?: Partial<CountLabels>;
   datePicker?: Partial<DatePickerLabels>;
   dropOverlay?: Partial<DropOverlayLabels>;
+  dropzone?: { label?: ReactNode; button?: ReactNode; drop?: ReactNode };
+  editableText?: { trigger?: string; pending?: string };
   errorBoundary?: Partial<ErrorBoundaryLabels>;
   errorState?: Partial<ErrorStateLabels>;
   field?: Partial<FieldLabels>;
+  fileInput?: { clear?: string };
   filterChip?: Partial<FilterChipLabels>;
   imageViewer?: Partial<ViewerLabels>;
+  inputOtp?: { slot?: (position: number, length: number) => string };
   multiSelect?: Partial<MultiSelectLabels>;
+  numberField?: { decrement?: string; increment?: string };
   pagination?: Partial<PaginationLabels>;
+  passwordInput?: { show?: string; capsLock?: ReactNode };
   recorder?: Partial<RecorderLabels>;
   repoInfo?: Partial<RepoInfoLabels>;
+  searchInput?: { clear?: string };
   sidebar?: Partial<SidebarLabels>;
   sidebarAccount?: SidebarAccountLabels;
   snippet?: Partial<SnippetLabels>;
   spreadsheet?: Partial<SpreadsheetLabels>;
   stat?: Partial<StatLabels>;
   table?: Partial<TableLabels>;
-  themeSwitcher?: Partial<Record<ThemePreference, ReactNode>>;
+  themeSwitcher?: Partial<Record<ThemePreference, ReactNode>> & { label?: string };
   workspaceShell?: Partial<WorkspaceShellLabels>;
 }
 

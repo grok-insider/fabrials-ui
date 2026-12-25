@@ -1,14 +1,11 @@
 "use client";
-// Multi-value filter. The closed summary (the placeholder, one name, or the first name and how many more) and the checkbox
-// rows follow the Adobe Spectrum Picker with multiple selection: https://react-spectrum.adobe.com/react-spectrum/Picker.html
-// Since 0.11 it is a Base UI Select with `multiple` (https://base-ui.com/react/components/select): a listbox the arrow keys,
-// Home, End and typing move through, where Enter or Space ticks a row and the popup stays open. Not a copy of either
-// library's markup.
 
-import { Select as BaseSelect } from "@base-ui/react/select";
-import { Check, ChevronDown, X } from "lucide-react";
+import { X } from "lucide-react";
+import { Button } from "./button";
+import type { SizeWord } from "./canonical-size";
 import { useLabels, useLocale } from "./labels";
 import { formatCount } from "./format";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "./select";
 import { classes } from "./shared";
 
 export type MultiSelectOption = { value: string; label: string };
@@ -28,6 +25,11 @@ const MULTI_SELECT_LABELS: MultiSelectLabels = {
   clear: (label) => `Clear ${label.toLocaleLowerCase("en")}`,
 };
 
+/**
+ * A filter that takes several values: a `Select multiple` with its name over it, a summary of what is chosen (the
+ * placeholder, one name, or the first and how many more) and a key under the list that clears it. A chosen value that is no
+ * longer among the options still shows, and with no options it is off.
+ */
 export function MultiSelect({
   id,
   label,
@@ -35,7 +37,8 @@ export function MultiSelect({
   value,
   onValueChange,
   placeholder,
-  disabled = false,
+  size,
+  disabled,
   labels: ownLabels,
   locale: ownLocale,
   className,
@@ -46,6 +49,8 @@ export function MultiSelect({
   value: readonly string[];
   onValueChange: (value: string[]) => void;
   placeholder?: string;
+  /** `sm` is 32 px, `default` 40, `lg` 44. */
+  size?: SizeWord;
   disabled?: boolean;
   /** The words of the summary and the clear key. A `LabelsProvider` sets them for every field (scope `multiSelect`). */
   labels?: Partial<MultiSelectLabels>;
@@ -66,18 +71,8 @@ export function MultiSelect({
       <span className="fui-multi-select-label" id={labelId}>
         {label}
       </span>
-      <BaseSelect.Root
-        multiple
-        value={value}
-        onValueChange={(next) => onValueChange([...(next as string[])])}
-        disabled={disabled || options.length === 0}
-      >
-        <BaseSelect.Trigger
-          aria-labelledby={labelId}
-          className="fui-input fui-select-trigger fui-multi-select-trigger"
-          data-placeholder={names.length === 0 ? "" : undefined}
-          id={id}
-        >
+      <Select multiple value={value} onValueChange={onValueChange} disabled={disabled || options.length === 0 || undefined}>
+        <SelectTrigger aria-labelledby={labelId} className="fui-multi-select-trigger" id={id} size={size}>
           <span className="fui-multi-select-summary">
             <span className="fui-multi-select-first">{names[0] ?? placeholder ?? labels.placeholder}</span>
             {more > 0 ? (
@@ -89,42 +84,25 @@ export function MultiSelect({
               </>
             ) : null}
           </span>
-          <BaseSelect.Icon className="fui-multi-select-icon">
-            <ChevronDown aria-hidden size={16} />
-          </BaseSelect.Icon>
-        </BaseSelect.Trigger>
-        <BaseSelect.Portal>
-          <BaseSelect.Positioner align="start" alignItemWithTrigger={false} className="fui-positioner" sideOffset={6}>
-            <BaseSelect.Popup className="fui-menu fui-multi-select-popup">
-              <BaseSelect.List aria-labelledby={labelId} className="fui-multi-select-list">
-                {options.map((option) => {
-                  const ticked = value.includes(option.value);
-                  return (
-                    <BaseSelect.Item className="fui-menu-item fui-multi-select-item" key={option.value} value={option.value}>
-                      <span aria-hidden="true" className="fui-checkbox fui-multi-select-box" data-checked={ticked || undefined}>
-                        {ticked ? (
-                          <span className="fui-control-indicator">
-                            <Check aria-hidden size={12} strokeWidth={3} />
-                          </span>
-                        ) : null}
-                      </span>
-                      <BaseSelect.ItemText className="fui-multi-select-name">{option.label}</BaseSelect.ItemText>
-                    </BaseSelect.Item>
-                  );
-                })}
-              </BaseSelect.List>
-              {value.length > 0 ? (
-                <div className="fui-multi-select-footer">
-                  <button className="fui-multi-select-clear" onClick={() => onValueChange([])} type="button">
-                    <X aria-hidden size={14} />
-                    {labels.clear(label)}
-                  </button>
-                </div>
-              ) : null}
-            </BaseSelect.Popup>
-          </BaseSelect.Positioner>
-        </BaseSelect.Portal>
-      </BaseSelect.Root>
+        </SelectTrigger>
+        <SelectContent
+          aria-labelledby={labelId}
+          footer={
+            value.length > 0 ? (
+              <Button onClick={() => onValueChange([])} size="sm" variant="ghost">
+                <X aria-hidden />
+                {labels.clear(label)}
+              </Button>
+            ) : null
+          }
+        >
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }

@@ -3,14 +3,19 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { Eye, EyeOff, TriangleAlert } from "lucide-react";
 import { canonicalSize, type SizeWord } from "./canonical-size";
+import { useFieldControl } from "./field-context";
 import { IconKey } from "./icon-key";
-import { assignRef, classes } from "./shared";
+import { useLabels } from "./labels";
+import { assignRef, classes, idList } from "./shared";
+
+const LABELS: { show: string; capsLock: ReactNode } = { show: "Show password", capsLock: "Caps Lock is on" };
 
 export type PasswordInputProps = Omit<ComponentProps<"input">, "type" | "size" | "className"> & {
   /** The reveal button's name; it is a toggle (`aria-pressed`), so the name does not change. */
   showLabel?: string;
   /** Said under the field while Caps Lock is on and the field has focus. `null` turns the warning off. */
   capsLockLabel?: ReactNode | null;
+  /** `sm` is 32 px, `default` 40, `lg` 44. */
   size?: SizeWord;
   className?: string;
   inputClassName?: string;
@@ -21,21 +26,20 @@ export type PasswordInputProps = Omit<ComponentProps<"input">, "type" | "size" |
  * submitted, so a browser or password manager never stores the revealed field as plain text.
  */
 export function PasswordInput({
-  showLabel = "Show password",
-  capsLockLabel = "Caps Lock is on",
-  size = "default",
+  showLabel,
+  capsLockLabel,
+  size,
   className,
   inputClassName,
   autoComplete = "current-password",
-  disabled,
   onKeyDown,
   onKeyUp,
   onBlur,
   ref,
-  id,
-  "aria-describedby": describedBy,
   ...props
 }: PasswordInputProps) {
+  const labels = useLabels("passwordInput", LABELS, { show: showLabel, capsLock: capsLockLabel });
+  const { id, disabled, "aria-describedby": describedBy, ...control } = useFieldControl(props);
   const generated = useId();
   const base = id ?? generated;
   const own = useRef<HTMLInputElement | null>(null);
@@ -48,20 +52,19 @@ export function PasswordInput({
     form.addEventListener("submit", hide);
     return () => form.removeEventListener("submit", hide);
   }, []);
-  const warn = capsLock && capsLockLabel !== null;
-  const ids = [describedBy, warn ? `${base}-caps` : undefined].filter(Boolean).join(" ");
+  const warn = capsLock && labels.capsLock !== null;
   const readCaps = (event: KeyboardEvent<HTMLInputElement>) => {
     if (typeof event.getModifierState === "function") setCapsLock(event.getModifierState("CapsLock"));
   };
   return (
-    <div className={classes("fui-password-input", className)} data-size={canonicalSize(size, "default") ?? "default"} data-disabled={disabled ? "" : undefined}>
+    <div className={classes("fui-password-input", className)} data-size={canonicalSize(size, "default")} data-disabled={disabled ? "" : undefined}>
       <div className="fui-password-input-row">
         <input
-          {...props}
+          {...control}
           id={base}
           ref={(node) => {
             own.current = node;
-            assignRef(ref, node);
+            return assignRef(ref, node);
           }}
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
@@ -69,7 +72,7 @@ export function PasswordInput({
           autoCorrect="off"
           spellCheck={false}
           disabled={disabled}
-          aria-describedby={ids || undefined}
+          aria-describedby={idList(describedBy, warn && `${base}-caps`)}
           className={classes("fui-input", "fui-password-input-control", inputClassName)}
           onKeyDown={(event) => {
             readCaps(event);
@@ -86,12 +89,11 @@ export function PasswordInput({
         />
         <IconKey
           type="button"
-          size="icon-sm"
-          label={showLabel}
+          size="xs"
+          label={labels.show}
           aria-pressed={visible}
           aria-controls={base}
           disabled={disabled}
-          data-hit="end"
           className="fui-password-input-toggle"
           onClick={() => setVisible((shown) => !shown)}
         >
@@ -101,7 +103,7 @@ export function PasswordInput({
       {warn ? (
         <p className="fui-password-input-caps" id={`${base}-caps`} aria-live="polite">
           <TriangleAlert aria-hidden="true" />
-          {capsLockLabel}
+          {labels.capsLock}
         </p>
       ) : null}
     </div>

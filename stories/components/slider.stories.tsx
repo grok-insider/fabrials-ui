@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { sliderExamples } from "../../apps/site/components/examples/forms";
 
 const description =
-  "A value on a track: a sunken well, a Stormlight fill and a raised cap per thumb, with an optional ruler and reading.";
+  "A value on a track: a Stormlight fill and a solid cap per thumb, with an optional ruler and the value beside it.";
 
 const meta = {
   title: "Components/Slider",

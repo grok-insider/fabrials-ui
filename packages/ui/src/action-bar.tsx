@@ -1,5 +1,4 @@
 "use client";
-// Origin: Radiant's session bar and conversation dock (the behaviour only). 0.12.
 
 import { useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode, type RefObject } from "react";
 import { assignRef, classes } from "./shared";

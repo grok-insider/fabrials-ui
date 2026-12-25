@@ -1,4 +1,4 @@
-// Filter chips and the multi-select in a real browser (0.11): the clear key, the exit, where focus goes, and the multi-select
+// Filter chips and the multi-select in a real browser: the clear key, the exit, where focus goes, and the multi-select
 // as a listbox the keyboard drives. Engine-agnostic: assertions read state and geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
 
@@ -68,6 +68,12 @@ test("without reduced motion a cleared chip fades out before its host removes it
   // The owner chip was marked as leaving (and out of reach of the pointer) before it went, and it went once.
   expect(record.leaving).toEqual(["Owner:ada@example.org none"]);
   expect(record.counts).toEqual([2]);
+  // A key is answered at once: that chip goes without leaving first.
+  await row.getByRole("button", { name: /^Clear type filter/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(row.locator(".fui-filter-chip")).toHaveCount(1);
+  const after = await page.evaluate(() => (window as unknown as { chipRecord: { counts: number[]; leaving: string[] } }).chipRecord);
+  expect(after).toEqual({ leaving: record.leaving, counts: [2, 1] });
 });
 
 test("the multi-select is a listbox: arrows move, Enter ticks and keeps it open, Tab reaches Clear, Escape returns to the trigger", async ({ page }) => {
@@ -82,7 +88,7 @@ test("the multi-select is a listbox: arrows move, Enter ticks and keeps it open,
   await expect(list.getByRole("option", { name: "Grok" })).toHaveAttribute("aria-selected", "true");
   await expect(list.getByRole("option", { name: "Claude Code" })).toHaveAttribute("aria-selected", "false");
   // The popup is at least as wide as its trigger and starts at its edge.
-  const [t, l] = [await trigger.boundingBox(), await list.locator("xpath=..").boundingBox()];
+  const [t, l] = [await trigger.boundingBox(), await page.locator(".fui-select-popup[data-open]").boundingBox()];
   expect(l!.width).toBeGreaterThanOrEqual(t!.width - 0.5);
   expect(Math.abs(l!.x - t!.x)).toBeLessThan(1);
   await page.keyboard.press("End");
@@ -112,13 +118,13 @@ test("a multi-select is as wide as its summary within 10rem and 20rem, and a dis
   await expect(off).toBeDisabled();
 });
 
-test("segmented plates: a toggle group's plate moves its leading edge first and says which way it went; a segmented tab list has one", async ({ page }) => {
+test("segmented plates: a toggle group's plate moves its leading edge first under a pointer and is there at once behind a key; a segmented tab list has one", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/iframe.html?id=tests-controls--toggles&viewMode=story&globals=theme:light");
   await page.evaluate(() => document.fonts.ready);
   const group = page.getByRole("group", { name: "Range, default" });
-  await expect(group).toHaveAttribute("data-indicator", "ready");
+  await expect(group).toHaveAttribute("data-indicator");
   // Nothing has been chosen yet: measuring the same choice again (fonts, layout) gives no direction.
   await expect(group).not.toHaveAttribute("data-direction");
   // Slowed twenty times, so the transitions are still running when they are read.
@@ -140,6 +146,22 @@ test("segmented plates: a toggle group's plate moves its leading edge first and 
   await group.getByRole("button", { name: "24 h" }).click();
   await expect(group).toHaveAttribute("data-direction", "left");
   await expect.poll(transitions).toEqual(expect.arrayContaining(["left 0", "right 40"]));
+  // What a key chooses is there at once, from wherever the plate had got to.
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(group.getByRole("button", { name: "7 days" })).toHaveAttribute("aria-pressed", "true");
+  await expect(group).not.toHaveAttribute("data-direction");
+  const slides = async () => (await transitions()).filter((one) => /^(?:left|right|top|height) /.test(one));
+  expect(await slides()).toEqual([]);
+  // Nor does the plate slide after its item when the group changes size.
+  await group.getByRole("button", { name: "24 h" }).click();
+  await expect(group).toHaveAttribute("data-direction", "left");
+  await group.evaluate((node) => {
+    node.getAnimations({ subtree: true }).forEach((animation) => animation.finish());
+    node.style.setProperty("--fui-size-text", "1.5rem");
+  });
+  await expect(group).not.toHaveAttribute("data-direction");
+  expect(await slides()).toEqual([]);
   await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
 
   const tabs = page.getByRole("tablist", { name: "Mailbox" });

@@ -1,0 +1,84 @@
+"use client";
+// What a field says to the control inside it. Every control reads this module, so it brings nothing with it.
+
+import { createContext, useContext, type AriaAttributes } from "react";
+import type { FieldLabels } from "./field-parts";
+
+export type FieldPart = "label" | "description" | "error";
+
+export type FieldContextValue = {
+  /** The control's id, which the field's label points at. */
+  id: string;
+  labelId: string;
+  descriptionId: string;
+  errorId: string;
+  /** The id of the label, while there is one: the name of what a `<label for>` cannot name, such as a group. */
+  labelledBy: string | undefined;
+  /** The ids of the description and the error that are there: the control's `aria-describedby`. */
+  describedBy: string | undefined;
+  /** Whether the field says what went wrong: the control's `aria-invalid`. */
+  invalid: boolean;
+  required: boolean;
+  disabled: boolean;
+  labels: FieldLabels;
+  claim: (part: FieldPart) => () => void;
+  /** The ids went to a function child, which puts them on the control it means. */
+  handed: boolean;
+};
+
+export const FieldContext = createContext<FieldContextValue | null>(null);
+
+/**
+ * What the field around it says: the ids of its parts, `describedBy` for the parts that are there, and whether it is
+ * `invalid`, `required` or `disabled`. For a control of your own; the library's controls read it by themselves.
+ */
+export function useField() {
+  const field = useContext(FieldContext);
+  if (!field) throw new Error("useField must be called inside a Field.");
+  return field;
+}
+
+type ControlProps = {
+  id?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: AriaAttributes["aria-invalid"];
+  required?: boolean;
+  disabled?: boolean;
+};
+
+type Taken = "id" | "aria-describedby" | "aria-invalid" | "required" | "disabled";
+
+const ALL: readonly Taken[] = ["id", "aria-describedby", "aria-invalid", "required", "disabled"];
+
+/** For what holds the value (the root of a select) and for the element a person operates (its trigger), when they are two. */
+export const HOLDS_VALUE: readonly Taken[] = ["required", "disabled"];
+export const IS_OPERATED: readonly Taken[] = ["id", "aria-describedby", "aria-invalid"];
+
+/**
+ * A control's props, with what they leave out filled in by the field around it. What the control was given wins. One with a
+ * name of its own (an `aria-label`, or the words beside it: `named`) does not take the id, so the field's label names the
+ * other one; the rest goes for every control in the field. `byId` is for a control that a `<label for>` does not name on its
+ * own, or not before it hydrates. `takes` is for one that has no use for the rest: a slider is never empty, and never wrong.
+ */
+export function useFieldControl<Props extends ControlProps>(
+  props: Props,
+  { named = false, byId = false, takes = ALL }: { named?: boolean; byId?: boolean; takes?: readonly Taken[] } = {},
+): Props {
+  const field = useContext(FieldContext);
+  if (!field) return props;
+  const own = named || props["aria-label"] != null || props["aria-labelledby"] != null;
+  // A function child has put the ids where it means them. That the field is required or off still goes for what is inside.
+  const said: Record<Taken, unknown> = {
+    id: own || field.handed ? undefined : field.id,
+    "aria-describedby": field.handed ? undefined : field.describedBy,
+    "aria-invalid": (!field.handed && field.invalid) || undefined,
+    required: field.required || undefined,
+    disabled: field.disabled || undefined,
+  };
+  const filled: Record<string, unknown> = { ...props };
+  for (const name of takes) filled[name] ??= said[name];
+  if (byId && !own && filled.id === field.id) filled["aria-labelledby"] = field.labelledBy;
+  return filled as Props;
+}

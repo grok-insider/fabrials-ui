@@ -1,16 +1,16 @@
 "use client";
-// Origin: Fabrials, 0.8 (promoted from Open Email's ui/icon-button.tsx).
 // A client module although it has no hook: a Base UI trigger clones it (`render={<IconButton />}`) and the merged props
 // must reach the inner Button. Rendered on the server, the clone would be of the tooltip root, which drops them.
 
 import type { ReactNode } from "react";
 import { Button, type ButtonProps } from "./button";
+import { iconButtonSize, type SizeWord } from "./canonical-size";
 import { keyShortcutsValue, type ControlShortcut } from "./shortcut";
 import { IconTooltipContent, Tooltip, TooltipTrigger } from "./tooltip";
 
 export type { ControlShortcut } from "./shortcut";
 
-export type IconButtonSize = "icon" | "icon-xs" | "icon-sm" | "icon-lg";
+export type IconButtonSize = SizeWord | "xs" | "touch" | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
 
 export type IconButtonProps = Omit<ButtonProps, "aria-label" | "title" | "size" | "variant" | "loadingLabel"> & {
   /** The control's name: `aria-label`, or a visually hidden text node with `textName`. Required: an icon is not a name. */
@@ -22,13 +22,13 @@ export type IconButtonProps = Omit<ButtonProps, "aria-label" | "title" | "size" 
   /** The name is a text node inside the button (for toolbars whose tests, voice control or find-in-page read
    * `textContent`) instead of `aria-label`. It is visually hidden. */
   textName?: boolean;
-  /** `touch` is 44 px on every pointer and in every density, whatever the control tokens say. */
-  size?: IconButtonSize | "touch";
+  /** The side of the square: `sm` 32 px, `default` 40, `lg` 44 (`touch` is `lg`), and `xs` 28 for a key inside a field. */
+  size?: IconButtonSize;
   variant?: ButtonProps["variant"];
 };
 
 /**
- * An icon-only button that always has a name: 44 px, ghost, named by `label`, with a tooltip on hover and on focus.
+ * An icon-only button that always has a name: 40 px, ghost, named by `label`, with a tooltip on hover and on focus.
  * Do not add `title` (it would announce the name twice). It spreads its props on the `Button`, so a Base UI trigger
  * can render it: `<DialogTrigger render={<IconButton label="Rename"><Pencil /></IconButton>} />`.
  * The tooltip wrapper is always mounted, so a control that becomes disabled keeps its identity.
@@ -39,7 +39,7 @@ export function IconButton({
   tooltip = true,
   shortcut,
   textName = false,
-  size = "icon-lg",
+  size = "default",
   variant = "ghost",
   loading = false,
   children,
@@ -50,7 +50,7 @@ export function IconButton({
       aria-keyshortcuts={keyShortcutsValue(shortcut)}
       {...props}
       variant={variant}
-      size={size === "touch" ? "icon-touch" : size}
+      size={iconButtonSize(size)}
       loading={loading}
       aria-label={textName ? undefined : label}
     >

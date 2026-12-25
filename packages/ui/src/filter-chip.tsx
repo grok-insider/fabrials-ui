@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ComponentProps, type ReactNode, type Ref } from "react";
+import { useEffect, useRef, type ComponentProps, type MouseEvent, type ReactNode, type Ref } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { X } from "lucide-react";
@@ -93,12 +93,13 @@ function neighbour(chip: HTMLElement) {
   return keys[at + 1] ?? keys[at - 1] ?? null;
 }
 
-/** The exit length in ms, from the motion tokens: 0 under reduced motion (the tokens are 0 there) or without animations. */
-function exitDuration(chip: HTMLElement) {
-  if (typeof chip.animate !== "function" || typeof getComputedStyle !== "function") return 0;
-  const token = getComputedStyle(chip).getPropertyValue("--fui-duration").trim();
-  const length = Number.parseFloat(token) * (token.endsWith("ms") ? 1 : 1000);
-  return Number.isFinite(length) ? length : 0;
+/** How a chip leaves, from the motion tokens. Nothing where there are no animations or the reader wants none (the length is 0 then). */
+function exitTiming(chip: HTMLElement) {
+  if (typeof chip.animate !== "function" || typeof getComputedStyle !== "function") return undefined;
+  const style = getComputedStyle(chip);
+  const length = style.getPropertyValue("--fui-duration-fast").trim();
+  const duration = Number.parseFloat(length) * (length.endsWith("ms") ? 1 : 1000);
+  return duration > 0 ? { duration, easing: style.getPropertyValue("--fui-ease-out").trim() || "ease-out", fill: "forwards" as const } : undefined;
 }
 
 function FilterChipButton({ label, value, clearLabel, labels: ownLabels, className, onRemove, ...props }: FilterChipButtonProps) {
@@ -118,20 +119,17 @@ function FilterChipButton({ label, value, clearLabel, labels: ownLabels, classNa
       clearTimeout(restore.current);
     };
   }, []);
-  const remove = () => {
+  const remove = (event: MouseEvent) => {
     const node = chip.current;
     if (!node) return onRemove();
     if (node.dataset.leaving !== undefined) return;
     // Focus moves on to the next chip before this one goes, so a keyboard user keeps their place in the row.
     if (node.contains(document.activeElement)) neighbour(node)?.focus();
-    const duration = exitDuration(node);
-    if (!duration) return onRemove();
+    // What a key takes away is gone at once (a click that no pointer made has no detail).
+    const timing = event.detail === 0 ? undefined : exitTiming(node);
+    if (!timing) return onRemove();
     node.dataset.leaving = "";
-    const exit = node.animate([{ opacity: 1, scale: "1" }, { opacity: 0, scale: "0.9" }], {
-      duration,
-      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-      fill: "forwards",
-    });
+    const exit = node.animate([{ opacity: 1, scale: "1" }, { opacity: 0, scale: "0.9" }], timing);
     const finish = () => {
       if (!mounted.current) return;
       latest.current();
@@ -161,7 +159,7 @@ function FilterChipButton({ label, value, clearLabel, labels: ownLabels, classNa
 
 /**
  * An active filter: its name and value, and a key that clears it. The key is a link (`href`, or `render` for a router link)
- * or a button (`onRemove`). A removed button chip fades out first, and focus moves on to the next chip in its row.
+ * or a button (`onRemove`). A chip removed with a pointer fades out first, and focus moves on to the next chip in its row.
  */
 export function FilterChip(props: FilterChipProps) {
   if (props.onRemove) return <FilterChipButton {...props} />;

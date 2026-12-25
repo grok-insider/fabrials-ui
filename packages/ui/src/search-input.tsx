@@ -3,9 +3,13 @@
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
 import { canonicalSize, type SizeWord } from "./canonical-size";
+import { useFieldControl } from "./field-context";
 import { IconKey } from "./icon-key";
+import { useLabels } from "./labels";
 import { assignRef, classes } from "./shared";
 import { Spinner } from "./spinner";
+
+const LABELS = { clear: "Clear search" };
 
 /** Sets a field's value the way typing would, so React's onChange runs for controlled and uncontrolled fields alike. */
 function setNativeValue(input: HTMLInputElement, value: string) {
@@ -24,6 +28,7 @@ export type SearchInputProps = Omit<ComponentProps<"input">, "type" | "size" | "
   shortcut?: ReactNode;
   /** Results are on their way: the magnifier becomes the spinner and the field is `aria-busy`. */
   loading?: boolean;
+  /** `sm` is 32 px, `default` 40, `lg` 44. */
   size?: SizeWord;
   /** The wrapper. */
   className?: string;
@@ -38,23 +43,23 @@ export type SearchInputProps = Omit<ComponentProps<"input">, "type" | "size" | "
 export function SearchInput({
   onValueChange,
   onClear,
-  clearLabel = "Clear search",
+  clearLabel,
   shortcut,
   loading = false,
-  size = "default",
+  size,
   className,
   inputClassName,
   value,
   defaultValue,
   onChange,
   onKeyDown,
-  disabled,
   readOnly,
   ref,
   ...props
 }: SearchInputProps) {
+  const labels = useLabels("searchInput", LABELS, { clear: clearLabel });
+  const { disabled, ...control } = useFieldControl(props);
   const own = useRef<HTMLInputElement | null>(null);
-  const scale = canonicalSize(size, "default") ?? "default";
   const [typed, setTyped] = useState(String(defaultValue ?? ""));
   const text = value !== undefined ? String(value ?? "") : typed;
   const clearable = text.length > 0 && !disabled && !readOnly;
@@ -68,7 +73,7 @@ export function SearchInput({
   return (
     <div
       className={classes("fui-search-input", className)}
-      data-size={scale}
+      data-size={canonicalSize(size, "default")}
       data-loading={loading ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
     >
@@ -76,10 +81,10 @@ export function SearchInput({
         {loading ? <Spinner aria-hidden /> : <Search />}
       </span>
       <input
-        {...props}
+        {...control}
         ref={(node) => {
           own.current = node;
-          assignRef(ref, node);
+          return assignRef(ref, node);
         }}
         type="search"
         value={value}
@@ -107,7 +112,7 @@ export function SearchInput({
         </span>
       ) : null}
       {clearable ? (
-        <IconKey type="button" size="icon-sm" label={clearLabel} data-hit="end" className="fui-search-input-clear" onClick={clear}>
+        <IconKey type="button" size="xs" label={labels.clear} className="fui-search-input-clear" onClick={clear}>
           <X aria-hidden="true" />
         </IconKey>
       ) : null}

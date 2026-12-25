@@ -2,7 +2,7 @@
 
 // Previews for the controls added to the catalogue in 0.7: brand, data, navigation and chrome.
 // Synthetic data only.
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Archive, AtSign, CircleAlert, Ellipsis, Eye, FileText, Forward, Inbox, MailOpen, Reply, Search, Star, Trash2, UserPlus } from "lucide-react";
 import { ProviderIcon } from "@fabrials/ai-ui";
 import {
@@ -33,6 +33,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Field,
   FieldGroup,
   FieldLegend,
   FieldSet,
@@ -74,7 +75,6 @@ import {
   File,
   Files,
   Folder,
-  Label,
   Loading,
   Meter,
   MultiSelect,
@@ -449,15 +449,9 @@ export const moreDemos: Record<string, () => ReactNode> = {
   "radio-group": () => (
     <Frame width="fit">
       <RadioGroup defaultValue="balanced" aria-label="Routing mode">
-        <Label className="fui-choice">
-          <RadioGroupItem value="balanced" /> Balanced across accounts
-        </Label>
-        <Label className="fui-choice">
-          <RadioGroupItem value="drain" /> Drain one account at a time
-        </Label>
-        <Label className="fui-choice">
-          <RadioGroupItem value="manual" /> Manual only
-        </Label>
+        <RadioGroupItem value="balanced" label="Balanced across accounts" />
+        <RadioGroupItem value="drain" label="Drain one account at a time" />
+        <RadioGroupItem value="manual" label="Manual only" description="Nothing moves until you say so." />
       </RadioGroup>
     </Frame>
   ),
@@ -557,13 +551,13 @@ export const moreDemos: Record<string, () => ReactNode> = {
         <FieldSet>
           <FieldLegend>Name</FieldLegend>
           <FieldGroup layout="columns">
-            <div className="grid gap-1.5"><Label htmlFor="demo-given">Given name</Label><Input id="demo-given" defaultValue="Ana" /></div>
-            <div className="grid gap-1.5"><Label htmlFor="demo-family">Family name</Label><Input id="demo-family" defaultValue="Lopez" /></div>
+            <Field label="Given name"><Input defaultValue="Ana" /></Field>
+            <Field label="Family name"><Input defaultValue="Lopez" /></Field>
           </FieldGroup>
         </FieldSet>
         <FieldSet>
           <FieldLegend>Email addresses</FieldLegend>
-          <div className="grid gap-1.5"><Label htmlFor="demo-email">Address</Label><Input id="demo-email" type="email" defaultValue="ana@example.com" /></div>
+          <Field label="Address"><Input type="email" defaultValue="ana@example.com" /></Field>
         </FieldSet>
       </form>
     </Frame>
@@ -602,17 +596,18 @@ export const moreDemos: Record<string, () => ReactNode> = {
     </Frame>
   ),
   "native-select": () => (
-    <Frame width="fit">
-      <Label htmlFor="region">Region</Label>
-      <NativeSelect id="region" name="region" defaultValue="fra" className="w-64 max-w-full">
-        <NativeSelectOptGroup label="Europe">
-          <NativeSelectOption value="fra">Frankfurt</NativeSelectOption>
-          <NativeSelectOption value="hel">Helsinki</NativeSelectOption>
-        </NativeSelectOptGroup>
-        <NativeSelectOptGroup label="United States">
-          <NativeSelectOption value="ash">Ashburn</NativeSelectOption>
-        </NativeSelectOptGroup>
-      </NativeSelect>
+    <Frame width="field">
+      <Field label="Region">
+        <NativeSelect name="region" defaultValue="fra">
+          <NativeSelectOptGroup label="Europe">
+            <NativeSelectOption value="fra">Frankfurt</NativeSelectOption>
+            <NativeSelectOption value="hel">Helsinki</NativeSelectOption>
+          </NativeSelectOptGroup>
+          <NativeSelectOptGroup label="United States">
+            <NativeSelectOption value="ash">Ashburn</NativeSelectOption>
+          </NativeSelectOptGroup>
+        </NativeSelect>
+      </Field>
     </Frame>
   ),
   accordion: () => (

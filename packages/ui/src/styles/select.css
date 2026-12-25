@@ -1,21 +1,5 @@
 /* Select, MultiSelect, Combobox, Listbox and VirtualList. */
 @layer components {
-  .fui-select-trigger[data-popup-open] {
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    box-shadow: var(--fui-focus-halo);
-  }
-  .fui-select-trigger[data-popup-open]:where(:not([aria-invalid="true"])) {
-    border-color: var(--fui-focus);
-  }
-  :is(.fui-select-icon, .fui-multi-select-icon),
-  .fui-select-trigger > span[aria-hidden="true"]:last-child {
-    display: flex;
-    transition: rotate var(--fui-duration) var(--fui-ease);
-  }
-  .fui-select-trigger[data-popup-open] > span[aria-hidden="true"]:last-child {
-    rotate: 180deg;
-  }
   .fui-select-trigger {
     display: inline-flex;
     align-items: center;
@@ -29,23 +13,68 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .fui-select-trigger[data-placeholder] > span:first-child,
+  .fui-select-trigger svg {
+    color: var(--fui-quiet, var(--muted-foreground));
+  }
   .fui-select-trigger svg {
     flex-shrink: 0;
-    color: var(--muted-foreground);
+  }
+  @media (forced-colors: active) {
+    /* An icon with an ink of its own would keep it here: the theme's grey, on Canvas. */
+    .fui-select-trigger svg {
+      color: inherit;
+    }
+  }
+  .fui-select-icon {
+    display: flex;
+  }
+  /* The rows scroll between their two keys, and the footer stays under them. */
+  .fui-select-popup,
+  .fui-select-rows {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+  .fui-select-rows {
+    position: relative;
   }
   .fui-select-list {
-    max-block-size: calc(var(--available-height, 60vh) - 2 * var(--fui-space-1));
     overflow-y: auto;
     overscroll-behavior: contain;
     outline: none;
   }
-  .fui-select-popup .fui-menu-scroll-arrow {
+  .fui-select-rows > .fui-menu-scroll-arrow {
     inset-inline: 0;
     z-index: 1;
     background: var(--fui-overlay-surface);
   }
-  /* As wide as its summary (10rem to 20rem), never stretched by a grid or column; the popup is at least as wide as the
-     trigger. The summary is the placeholder, one name, or the first name and a soft count of the others. */
+  .fui-select-footer {
+    margin: var(--fui-space-1) calc(var(--fui-space-1) * -1) 0;
+    padding: var(--fui-space-1) var(--fui-space-1) 0;
+    border-block-start: 1px solid var(--fui-separator);
+  }
+  /* A key under the rows reads as one of them: their text, their inset and their column of marks. */
+  .fui-select-footer > .fui-button {
+    --fui-size-text: var(--fui-text-sm);
+    --fui-size-pad: calc(var(--fui-space-2) - 1px);
+    --fui-size-gap: var(--fui-space-2);
+    --fui-size-icon: 1rem;
+    justify-content: flex-start;
+    inline-size: 100%;
+    font-weight: var(--fui-weight-regular);
+    text-align: start;
+  }
+  /* In a select of several a row carries the box it ticks, and keeps no room at its end for a tick. */
+  .fui-select-list[aria-multiselectable="true"] .fui-menu-item {
+    padding-inline-end: var(--fui-space-2);
+  }
+  .fui-menu-item > .fui-checkbox svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    color: inherit;
+  }
+  /* As wide as its summary, between 10rem and 20rem, and never stretched by a grid or a column. */
   .fui-multi-select {
     display: grid;
     gap: var(--fui-space-1);
@@ -56,7 +85,7 @@
   .fui-multi-select-label {
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
-    font-weight: 500;
+    font-weight: var(--fui-weight-medium);
     line-height: 1.25;
   }
   .fui-multi-select-trigger {
@@ -75,9 +104,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .fui-multi-select-trigger[data-placeholder] .fui-multi-select-first {
-    color: var(--muted-foreground);
-  }
   .fui-multi-select-more {
     flex: none;
     padding: 0 var(--fui-space-1-5);
@@ -88,61 +114,31 @@
     font-variant-numeric: tabular-nums;
     line-height: 1.25rem;
   }
-  .fui-multi-select-list {
-    display: grid;
-    max-height: min(16rem, var(--available-height, 16rem));
-    padding: var(--fui-space-1);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    outline: none;
+  /* Combobox. The field is an input group the list opens under, or a box of chips with the input at the end; the list and its rows
+     are the menu's. A chip and a key stand in the middle of a line, which is as tall as a field: the room over each is worked out
+     here, because inside a key --fui-size is the key's own. */
+  .fui-combobox-field {
+    --fui-line: calc(var(--fui-size, var(--fui-control-height)) - 2px);
+    --fui-chip-inset: calc((var(--fui-line) - 1.5rem) / 2);
+    --fui-key-inset: calc((var(--fui-line) - var(--fui-size-key)) / 2);
   }
-  .fui-multi-select-name {
-    min-width: 0;
-    overflow: hidden;
+  .fui-combobox-input,
+  .fui-combobox-chips-input {
+    min-inline-size: 0;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
-  .fui-multi-select-footer {
-    padding: var(--fui-space-1);
-    border-top: 1px solid var(--fui-separator);
+  /* The key that empties the field, then the one that opens the list. */
+  .fui-combobox-key {
+    flex: none;
+    margin-inline-end: var(--fui-size-key-end);
+    color: var(--fui-quiet, var(--muted-foreground));
   }
-  .fui-multi-select-clear {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    inline-size: 100%;
-    min-height: 2rem;
-    padding: var(--fui-space-1-5) var(--fui-space-2);
-    border: 0;
-    border-radius: var(--fui-radius-sm);
-    background: transparent;
-    color: var(--muted-foreground);
-    font: inherit;
-    font-size: var(--fui-text-sm);
-    text-align: start;
-    cursor: pointer;
-    transition:
-      background-color var(--fui-duration) var(--fui-ease),
-      color var(--fui-duration) var(--fui-ease);
+  .fui-combobox-key + .fui-combobox-key {
+    margin-inline-start: calc(var(--fui-size-key-end) * -1);
   }
-  .fui-multi-select-clear:hover,
-  .fui-multi-select-clear:focus-visible {
-    background: var(--accent);
-    color: var(--foreground);
-  }
-  @media (max-width: 767px), (pointer: coarse) {
-    .fui-multi-select-clear {
-      min-height: 2.75rem;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    @starting-style {
-      .fui-multi-select-box .fui-control-indicator svg path {
-        stroke-dashoffset: 24;
-      }
-      .fui-multi-select-box .fui-control-indicator {
-        scale: 0.6;
-      }
+  @media (hover: hover) and (pointer: fine) {
+    .fui-combobox-key:not(:disabled):hover {
+      color: var(--foreground);
     }
   }
   .fui-combobox-chips {
@@ -151,59 +147,42 @@
     align-items: center;
     gap: var(--fui-space-1-5);
   }
-  .fui-combobox-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--fui-space-1);
-    min-height: 1.5rem;
-    padding: 0 var(--fui-space-2);
-    border-radius: var(--fui-radius-sm);
-    background: var(--fui-fill);
-    font-size: var(--fui-text-xs);
-    font-weight: var(--fui-weight-medium);
-  }
-  /* Combobox. The flat parts: the field (an input group the list opens under), its keys, the empty line, and the
-     box of chips of a multiple one. The list and its rows are the menu's. */
-  .fui-combobox-input,
-  .fui-combobox-chips-input {
+  /* The box of chips: a line more is a chip and a gap more, and the chips stand as far from its top as from its start. */
+  .fui-combobox-field > .fui-combobox-chips {
+    flex: 1;
     min-inline-size: 0;
-    text-overflow: ellipsis;
+    padding: var(--fui-chip-inset);
+    cursor: text;
   }
-  .fui-combobox-key {
-    position: relative;
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
-    margin: 0;
-    margin-inline-end: 0.375rem;
-    padding: 0;
-    border: 0;
-    border-radius: var(--fui-radius-sm);
-    background: transparent;
-    color: var(--muted-foreground);
-    font: inherit;
-    cursor: pointer;
-    transition:
-      background-color var(--fui-duration-fast) var(--fui-ease),
-      color var(--fui-duration-fast) var(--fui-ease);
+  .fui-input.fui-combobox-chips-input {
+    flex: 1 1 4rem;
+    inline-size: auto;
+    min-inline-size: 4rem;
+    min-block-size: 1.5rem;
+    padding-block: 0;
+    padding-inline: calc(var(--fui-size-pad, var(--fui-space-3)) - var(--fui-chip-inset)) 0;
   }
-  .fui-combobox-key + .fui-combobox-key {
-    margin-inline-start: calc(var(--fui-space-1) * -1);
+  /* With nothing to say while it is empty, the input needs room for its caret only: where a field can be as wide as its text, it
+     leaves the line of the chips when what is typed no longer fits there. */
+  @supports (field-sizing: content) {
+    .fui-input.fui-combobox-chips-input:not([placeholder]) {
+      field-sizing: content;
+      flex-basis: auto;
+      min-inline-size: 1.5rem;
+    }
   }
-  .fui-combobox-key svg {
-    inline-size: 1rem;
-    block-size: 1rem;
+  /* The key stays on the first line. */
+  .fui-combobox-chips + .fui-combobox-key {
+    align-self: flex-start;
+    margin-block-start: var(--fui-key-inset);
   }
-  .fui-combobox-key:not(:disabled):active {
-    background: var(--fui-fill-hover);
-    color: var(--foreground);
+  .fui-combobox-chip {
+    outline: none;
+    overflow-wrap: anywhere;
   }
-  .fui-combobox-key:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+  .fui-combobox-chip:is([data-highlighted], :focus-visible) {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 1px;
   }
   .fui-combobox-list {
     outline: none;
@@ -217,81 +196,11 @@
     font-size: var(--fui-text-sm);
     line-height: var(--fui-leading-sm);
   }
-  .fui-combobox-field > .fui-combobox-chips {
-    flex: 1;
-    min-inline-size: 0;
-    padding: 3px;
-    cursor: text;
-  }
-  .fui-combobox-field .fui-combobox-chip {
-    max-inline-size: 100%;
-    min-inline-size: 0;
-    outline: none;
-    cursor: default;
-    overflow-wrap: anywhere;
-  }
-  .fui-combobox-chip:has(> .fui-combobox-chip-remove) {
-    padding-inline-end: var(--fui-space-0-5);
-  }
-  .fui-combobox-chip:is([data-highlighted], :focus-visible) {
-    outline: 2px solid var(--fui-focus);
-    outline-offset: 1px;
-  }
-  .fui-combobox-chip-remove {
-    position: relative;
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    inline-size: 1.125rem;
-    block-size: 1.125rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: var(--fui-radius-xs);
-    background: transparent;
-    color: var(--muted-foreground);
-    cursor: pointer;
-  }
-  .fui-combobox-chip-remove svg {
-    inline-size: 0.75rem;
-    block-size: 0.75rem;
-  }
-  @media (hover: hover) {
-    .fui-combobox-key:not(:disabled):hover {
-      background: var(--fui-fill);
-      color: var(--foreground);
-    }
-    .fui-combobox-chip-remove:hover {
-      background: color-mix(in oklab, var(--foreground) 10%, transparent);
-      color: var(--foreground);
-    }
-  }
-  @media (pointer: coarse) {
-    /* On touch each key reaches 44 px around its square; the field and the chip keep their size. */
-    .fui-combobox-key::before {
-      content: "";
-      position: absolute;
-      inset: -0.5rem;
-    }
-    .fui-combobox-chip-remove::before {
-      content: "";
-      position: absolute;
-      inset: -0.8125rem;
-    }
-  }
   @media (forced-colors: active) {
     .fui-combobox-item[data-highlighted],
     .fui-combobox-chip:is([data-highlighted], :focus-visible) {
       outline: 2px solid Highlight;
       outline-offset: -2px;
-    }
-    .fui-combobox-field .fui-combobox-chip {
-      border: 1px solid CanvasText;
-    }
-    .fui-combobox-key:not(:disabled):is(:hover, :active),
-    .fui-combobox-chip-remove:is(:hover, :active) {
-      color: Highlight;
     }
   }
   .fui-listbox,

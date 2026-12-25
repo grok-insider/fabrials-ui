@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Keyboard and behaviour of the 0.8 controls: IconButton, Toolbar, FileInput, Disclosure and the native choices.
+// Keyboard and behaviour of the controls: IconButton, Toolbar, FileInput, Disclosure, the native choices, a field and a text edited in place.
 // The markup and class hooks are asserted in tests/unit/controls.test.tsx (bun); this file needs a DOM, so it lives
 // with the site's jsdom suite and runs against the built package.
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +7,7 @@ import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
+  Checkbox,
   Disclosure,
   DisclosurePanel,
   DisclosureSummary,
@@ -14,9 +15,16 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  EditableText,
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
   FieldSet,
   FileInput,
   IconButton,
+  Input,
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
@@ -378,5 +386,119 @@ describe("ThemeSwitcher and toggle sizes", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Light" }));
     await user.keyboard("{Enter}");
     expect(onValueChange).toHaveBeenCalledWith("light");
+  });
+});
+
+describe("Field", () => {
+  it("says an error once, as it appears, and nothing when the same words are drawn again", () => {
+    const draw = (error?: string) => (
+      <Field error={error} label="Name">
+        <Input />
+      </Field>
+    );
+    const { rerender } = render(draw());
+    const input = screen.getByRole("textbox", { name: "Name" });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(input.hasAttribute("aria-invalid")).toBe(false);
+    rerender(draw("Use a name the team knows."));
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toBe("Use a name the team knows.");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe(alert.id);
+    const observer = new MutationObserver(() => undefined);
+    observer.observe(alert, { attributes: true, characterData: true, childList: true, subtree: true });
+    rerender(draw("Use a name the team knows."));
+    expect(screen.getByRole("alert")).toBe(alert);
+    expect(observer.takeRecords()).toEqual([]);
+    rerender(draw());
+    expect(input.hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  it("finds the parts a host writes out, and forgets the ones that go", () => {
+    const draw = (wrong: boolean) => (
+      <Field id="email" required>
+        <FieldLabel>Work email</FieldLabel>
+        <FieldContent>
+          <Input />
+          <FieldDescription>Only when a deployment fails.</FieldDescription>
+        </FieldContent>
+        {wrong ? <FieldError>That address is not reachable.</FieldError> : null}
+      </Field>
+    );
+    const { rerender } = render(draw(false));
+    const input = document.getElementById("email")!;
+    expect(input.getAttribute("aria-describedby")).toBe("email-description");
+    expect(input.hasAttribute("required")).toBe(true);
+    rerender(draw(true));
+    expect(input.getAttribute("aria-describedby")).toBe("email-description email-error");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    rerender(draw(false));
+    expect(input.getAttribute("aria-describedby")).toBe("email-description");
+    expect(input.hasAttribute("aria-invalid")).toBe(false);
+  });
+
+  it("names a mark by its label, which ticks it, and is off with the field", async () => {
+    const user = userEvent.setup();
+    const draw = (disabled: boolean) => (
+      <Field description="On Mondays." disabled={disabled} label="Weekly summary">
+        <Checkbox />
+      </Field>
+    );
+    const { rerender } = render(draw(false));
+    const box = screen.getByRole("checkbox", { name: "Weekly summary" });
+    await user.click(screen.getByText("Weekly summary"));
+    expect(box.getAttribute("aria-checked")).toBe("true");
+    rerender(draw(true));
+    await user.click(screen.getByText("Weekly summary"));
+    expect(box.getAttribute("aria-checked")).toBe("true");
+    expect(box.getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+describe("EditableText", () => {
+  it("is only text beside its pencil, and a button that Enter, Space and F2 press when it is the only way in", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<EditableText onCommit={() => undefined} showTrigger startOn="doubleClick" value="Harbour" />);
+    expect(screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Rename"]);
+    rerender(<EditableText onCommit={() => undefined} startOn="doubleClick" value="Harbour" />);
+    const text = screen.getByRole("button", { name: "Harbour" });
+    for (const key of ["{Enter}", " ", "{F2}"]) {
+      screen.getByRole("button", { name: "Harbour" }).focus();
+      await user.keyboard(key);
+      expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Rename" }));
+      await user.keyboard("{Escape}");
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Harbour" }));
+    }
+    expect(text.getAttribute("aria-description")).toBe("Rename");
+  });
+
+  it("keeps the text of a person who goes somewhere else, and leaves the focus where they went", async () => {
+    const user = userEvent.setup();
+    const onCommit = vi.fn();
+    render(
+      <>
+        <EditableText onCommit={onCommit} showTrigger value="Harbour" />
+        <button type="button">Next</button>
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "Rename" }));
+    await user.keyboard("Lighthouse");
+    const next = screen.getByRole("button", { name: "Next" });
+    await user.click(next);
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(onCommit).toHaveBeenCalledWith("Lighthouse");
+    expect(document.activeElement).toBe(next);
+  });
+
+  it("does not open in a field that is off", async () => {
+    const user = userEvent.setup();
+    render(
+      <Field disabled label="Title">
+        <EditableText onCommit={() => undefined} startOn="click" value="Harbour" />
+      </Field>,
+    );
+    await user.click(screen.getByText("Harbour"));
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

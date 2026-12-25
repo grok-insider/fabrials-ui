@@ -74,6 +74,11 @@ import {
   KbdGroup,
   CollectionToolbar,
   Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
   Command,
   CommandEmpty,
   CommandGroup,
@@ -191,14 +196,16 @@ const demos: Record<string, () => ReactNode> = {
   ),
   input: () => (
     <Frame width="field">
-      <Label htmlFor="account-alias">Account alias</Label>
-      <Input id="account-alias" name="alias" placeholder="Engineering" />
+      <Field label="Account alias">
+        <Input name="alias" placeholder="Engineering" />
+      </Field>
     </Frame>
   ),
   textarea: () => (
     <Frame width="field">
-      <Label htmlFor="note">Note</Label>
-      <Textarea id="note" name="note" autoResize minRows={2} maxRows={8} placeholder="What should the operator know?" />
+      <Field label="Note">
+        <Textarea name="note" autoResize minRows={2} maxRows={8} placeholder="What should the operator know?" />
+      </Field>
     </Frame>
   ),
   label: () => (
@@ -210,25 +217,24 @@ const demos: Record<string, () => ReactNode> = {
   field: () => <FieldDemo />,
   checkbox: () => (
     <Frame width="fit">
-      <Label className="flex items-center gap-2">
-        <Checkbox defaultChecked />
-        Include archived records
-      </Label>
+      <Checkbox defaultChecked label="Include archived records" />
+      <Checkbox label="Notify the owner" description="One message when the export is ready." />
     </Frame>
   ),
   switch: () => <SwitchDemo />,
   select: () => (
-    <Frame width="fit">
-      <Label htmlFor="density">Density</Label>
-      <Select defaultValue="standard" items={{ standard: "Standard", compact: "Compact" }}>
-        <SelectTrigger id="density" className="w-48">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="standard">Standard</SelectItem>
-          <SelectItem value="compact">Compact</SelectItem>
-        </SelectContent>
-      </Select>
+    <Frame width="field">
+      <Field label="Density">
+        <Select defaultValue="standard" items={{ standard: "Standard", compact: "Compact" }}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="standard">Standard</SelectItem>
+            <SelectItem value="compact">Compact</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
     </Frame>
   ),
   dialog: () => (
@@ -448,24 +454,21 @@ const demos: Record<string, () => ReactNode> = {
   ),
   combobox: () => (
     <Frame width="field">
-      <Combobox.Root items={["North", "South", "East"]}>
-        <Label htmlFor="workspace-filter">Workspace</Label>
-        <Combobox.Input id="workspace-filter" placeholder="Filter workspaces" className="fui-input mt-2 w-full max-w-xs" />
-        <Combobox.Portal>
-          <Combobox.Positioner>
-            <Combobox.Popup>
-              <Combobox.Empty>No matching workspace.</Combobox.Empty>
-              <Combobox.List>
-                {(item: string) => (
-                  <Combobox.Item key={item} value={item}>
-                    {item}
-                  </Combobox.Item>
-                )}
-              </Combobox.List>
-            </Combobox.Popup>
-          </Combobox.Positioner>
-        </Combobox.Portal>
-      </Combobox.Root>
+      <Field label="Workspace">
+        <Combobox items={["North", "South", "East"]}>
+          <ComboboxInput placeholder="Choose a workspace" showClear />
+          <ComboboxContent>
+            <ComboboxEmpty>No matching workspace.</ComboboxEmpty>
+            <ComboboxList>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </Field>
     </Frame>
   ),
   collapsible: () => (
@@ -815,7 +818,7 @@ function FieldDemo() {
   return (
     <Frame width="field">
       <Field label="Account alias" description="Shown in the account list." error={alias.trim() ? undefined : "Enter an alias."}>
-        {(props) => <Input {...props} name="alias" value={alias} onChange={(event) => setAlias(event.currentTarget.value)} />}
+        <Input name="alias" value={alias} onChange={(event) => setAlias(event.currentTarget.value)} />
       </Field>
     </Frame>
   );
@@ -825,10 +828,7 @@ function SwitchDemo() {
   const [on, setOn] = useState(true);
   return (
     <Frame width="fit">
-      <Label className="flex items-center gap-2">
-        <Switch checked={on} onCheckedChange={setOn} />
-        Email a stale-sync notice
-      </Label>
+      <Switch checked={on} label="Email a stale-sync notice" onCheckedChange={setOn} />
     </Frame>
   );
 }

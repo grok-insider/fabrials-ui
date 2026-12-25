@@ -337,9 +337,15 @@ test("the pencil is a named key, and the text is a tab stop only when it starts 
   const withTrigger = renderToStaticMarkup(<EditableText label="Rename chat" onCommit={() => undefined} showTrigger triggerLabel="Rename the chat" value="Harbour" />);
   assert.match(withTrigger, /aria-label="Rename the chat"/);
   assert.match(withTrigger, /data-slot="editable-text-trigger"/);
-  assert.match(withTrigger, /tabindex="-1"/);
+  // Beside the pencil the text is only text, even when a double click on it opens the field too.
+  for (const startOn of ["none", "doubleClick"] as const)
+    assert.match(
+      renderToStaticMarkup(<EditableText onCommit={() => undefined} showTrigger startOn={startOn} truncate={false} value="Harbour" />),
+      /<span class="fui-editable-text-value" dir="auto">Harbour<\/span>/,
+    );
+  // With none it is the keyboard's way in, so it is a button, and it says what it does.
   const byDouble = renderToStaticMarkup(<EditableText label="Rename chat" onCommit={() => undefined} startOn="doubleClick" value="Harbour" />);
-  assert.match(byDouble, /tabindex="0"/);
+  assert.match(byDouble, /<span class="fui-editable-text-value" dir="auto" role="button" tabindex="0" aria-description="Rename chat">/);
 });
 
 test("the keyboard is one toolbar with one tab stop and a name for every key", () => {
@@ -422,12 +428,17 @@ test("the keyboard's keys never shrink past their floor, and give way to the gap
   assert.equal(declared(styles, ".fui-keyboard-key:focus-visible", "(forced-colors: active)")["outline-color"], "Highlight");
 });
 
-test("the title renamed in place draws its field on the surface, with the ring inside", () => {
+test("the title renamed in place is one of the library's fields, in the title's own type and on its own line", () => {
   assert.equal(declared(styles, ".fui-editable-text").display, "inline-flex");
   assert.equal(declared(styles, ".fui-editable-text-value")["min-inline-size"], "0");
-  const field = declared(styles, ".fui-editable-text-field");
-  assert.equal(field["border-radius"], "var(--fui-radius-md)");
-  assert.equal(field["font-size"], "var(--fui-text-sm)");
+  assert.match(renderToStaticMarkup(<EditableText defaultEditing label="Rename chat" onCommit={() => undefined} value="Night shift" />), /<input class="fui-input fui-editable-text-field"/);
+  const field = declared(styles, ".fui-input.fui-editable-text-field");
+  assert.equal(field.font, "inherit");
+  // What the well takes over the line it gives back, so the line keeps its height.
+  assert.equal(field["min-height"], "var(--fui-editable-height)");
+  assert.equal(field["margin-block"], "calc((1lh - var(--fui-editable-height)) / 2)");
+  assert.equal(declared(styles, ".fui-editable-text-trigger.fui-button")["margin-block"], "calc((1lh - var(--fui-size)) / 2)");
+  // iOS zooms into a field under 16 px.
+  assert.equal(declared(styles, ".fui-input.fui-editable-text-field", "(max-width: 767px), (pointer: coarse)")["font-size"], "max(1rem, 1em)");
   assert.equal(declared(styles, ".fui-editable-text[data-pending] .fui-editable-text-value").color, "var(--muted-foreground)");
-  assert.equal(declared(styles, ".fui-editable-text-field:focus-visible", "(forced-colors: active)")["outline-color"], "Highlight");
 });

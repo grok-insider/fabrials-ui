@@ -1,12 +1,16 @@
 "use client";
-// Origin: Fabrials, 0.8 (promoted from Open Email's ui/file-button.tsx).
 
 import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { buttonVariants, type ButtonStyleProps } from "./button-variants";
+import { buttonSize } from "./canonical-size";
+import { useFieldControl } from "./field-context";
 import { IconButton } from "./icon-button";
-import { assignRef, classes } from "./shared";
+import { useLabels } from "./labels";
+import { assignRef, classes, idList, isInvalid } from "./shared";
 import { TruncatedText } from "./truncated-text";
+
+const LABELS = { clear: "Remove file" };
 
 export type FileInputProps = Omit<
   ComponentProps<"input">,
@@ -43,7 +47,7 @@ export function FileInput({
   onFilesChange,
   fileName,
   onClear,
-  clearLabel = "Remove file",
+  clearLabel,
   description,
   error,
   variant = "outline",
@@ -51,33 +55,30 @@ export function FileInput({
   className,
   buttonClassName,
   onChange,
-  id,
-  disabled,
   ref,
-  "aria-describedby": describedBy,
-  ...input
+  ...props
 }: FileInputProps) {
+  const labels = useLabels("fileInput", LABELS, { clear: clearLabel });
+  const { id, disabled, "aria-describedby": describedBy, "aria-invalid": wrong, ...input } = useFieldControl(props);
+  const invalid = error ? true : wrong;
   const generated = useId();
   const base = id ?? generated;
   const own = useRef<HTMLInputElement | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const shown = fileName !== undefined ? fileName : picked;
   const hasName = shown !== null && shown !== undefined && shown !== false && shown !== "";
-  const ids = [
-    describedBy,
-    hasName ? `${base}-name` : undefined,
-    description ? `${base}-description` : undefined,
-    error ? `${base}-error` : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
   return (
-    <div className={classes("fui-file-input", className)} data-invalid={error ? "" : undefined} data-disabled={disabled ? "" : undefined}>
+    <div
+      className={classes("fui-file-input", className)}
+      data-invalid={isInvalid(invalid) ? "" : undefined}
+      data-disabled={disabled ? "" : undefined}
+    >
       <div className="fui-file-input-row">
         <label
           className={classes(buttonVariants({ variant, size }), "fui-file-input-button", buttonClassName)}
           data-variant={variant}
-          data-size={size}
+          data-size={buttonSize(size)}
+          data-disabled={disabled ? "" : undefined}
         >
           <input
             {...input}
@@ -85,8 +86,8 @@ export function FileInput({
             type="file"
             disabled={disabled}
             className="fui-sr-only"
-            aria-describedby={ids || undefined}
-            aria-invalid={error ? true : input["aria-invalid"]}
+            aria-describedby={idList(describedBy, hasName && `${base}-name`, !!description && `${base}-description`, !!error && `${base}-error`)}
+            aria-invalid={invalid}
             ref={(node) => {
               own.current = node;
               return assignRef(ref, node);
@@ -109,7 +110,7 @@ export function FileInput({
           <IconButton
             type="button"
             size="icon-sm"
-            label={clearLabel}
+            label={labels.clear}
             disabled={disabled}
             onClick={() => {
               if (own.current) own.current.value = "";
