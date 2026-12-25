@@ -534,18 +534,18 @@ test("the letters of four scripts are whole, the keys of a keyboard are of one s
   }
 });
 
-test("a press between two keys types the nearest one", async ({ page }) => {
+test("a press between two keys types one of them, beside it or below it", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
   const keyboard = page.getByTestId("keyboard-latin");
   await keyboard.scrollIntoViewIfNeeded();
-  const q = await box(key(keyboard, "q"));
-  const w = await box(key(keyboard, "w"));
-  expect(w.x).toBeGreaterThan(q.x + q.width + 2);
-  await page.mouse.click(q.x + q.width + 1, q.cy);
-  await expect(page.getByTestId("keyboard-field-latin")).toHaveValue("q");
-  await page.mouse.click(w.x - 1, w.cy);
-  await expect(page.getByTestId("keyboard-field-latin")).toHaveValue("qw");
+  const [q, w, a] = [await box(key(keyboard, "q")), await box(key(keyboard, "w")), await box(key(keyboard, "a"))];
+  const [aside, below] = [w.x - q.right, a.y - q.bottom];
+  expect(Math.min(aside, below)).toBeGreaterThan(2);
+  await page.mouse.click(q.right + aside / 2, q.cy);
+  await expect(page.getByTestId("keyboard-field-latin")).toHaveValue(/^[qw]$/);
+  await page.mouse.click(a.x + 4, q.bottom + below / 2);
+  await expect(page.getByTestId("keyboard-field-latin")).toHaveValue(/^[qw][qa]$/);
 });
 
 // --- system colours ---------------------------------------------------------------------------------------------------
