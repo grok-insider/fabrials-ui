@@ -35,7 +35,6 @@
     padding: 0;
     width: 2rem;
   }
-  .fui-voice-button:hover,
   .fui-composer-pill:hover {
     background: var(--muted);
     color: var(--foreground);
@@ -400,13 +399,18 @@
     background: var(--fui-fill);
     color: var(--foreground);
   }
-  .fui-voice-button[data-status="recording"]:hover {
-    background: var(--fui-fill-hover);
-  }
   .fui-voice-button[aria-busy] {
-    background: none;
     color: var(--foreground);
     cursor: progress;
+  }
+  @media (hover: hover) {
+    .fui-voice-button:not([aria-disabled]):hover {
+      background: var(--muted);
+      color: var(--foreground);
+    }
+    .fui-voice-button[data-status="recording"]:hover {
+      background: var(--fui-fill-hover);
+    }
   }
   .fui-voice-button[data-status="transcribing"] {
     justify-content: flex-start;

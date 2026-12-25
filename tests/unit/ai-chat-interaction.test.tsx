@@ -26,6 +26,7 @@ import {
   SearchStepList,
 } from "../../packages/ai-ui/src/index";
 import { stillRecorder } from "../../stories/sound-fixtures";
+import { aiStyles, styleRules } from "./read-styles";
 
 test("search labels and phases follow the turn", () => {
   assert.equal(searchDoneLabel(0), "Searched the web");
@@ -194,6 +195,9 @@ test("voice input: nothing on the server, and in each step one key with a name, 
   // Off or not, a microphone that listens can be stopped.
   assert.doesNotMatch(key({ disabled: true, recorder: stillRecorder("recording") }), /aria-disabled/);
   assert.equal(key({ recorder: stillRecorder("unsupported"), unsupportedFallback: <span>No microphone here</span> }), "<span>No microphone here</span>");
+  // Its hover is for a pointer that hovers: a tap would leave the key lit after the words have come.
+  const hovers = styleRules(aiStyles()).filter(({ selectors }) => selectors.some((selector) => /\.fui-voice[^ ]*:hover/.test(selector)));
+  assert.deepEqual(hovers.map(({ at }) => at), [["@media (hover: hover)"], ["@media (hover: hover)"]]);
 });
 
 test("chat message separates the user bubble from the assistant column", () => {
