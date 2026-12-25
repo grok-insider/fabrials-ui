@@ -292,12 +292,15 @@
     flex: none;
     margin-inline-start: auto;
   }
-  /* Beside the button the count floats over the row's end, on the line of the counts inside the other rows. */
+  /* Beside the button the count floats over the row's end, on the line of the counts inside the other rows. It is no taller than
+     they are: while the row loads, that is the shape it leaves. */
   .fui-sidebar-menu-item > .fui-sidebar-menu-badge {
     position: absolute;
     grid-area: 1 / 1 / 2 / 2;
     inset-block: 0;
     inset-inline-end: var(--fui-space-2);
+    block-size: fit-content;
+    margin-block: auto;
   }
   .fui-sidebar-menu-action,
   .fui-sidebar-group-action {
