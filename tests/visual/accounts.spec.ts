@@ -198,6 +198,33 @@ test("the breakdown is read by one thing at a time, chosen from the keyboard, an
   expect(new Set(ends).size).toBe(1);
 });
 
+test("nothing has the margins of the browser, nor the size of the text round it", async ({ page }) => {
+  await open(page);
+  const found = await page.locator("#storybook-root").evaluate((root) => {
+    const name = (node: Element) => `<${node.localName} class="${node.className}">${node.textContent!.slice(0, 40)}`;
+    const found: string[] = [];
+    for (const node of root.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd")) {
+      const { style } = node;
+      const margins = () => {
+        const { marginBlockStart, marginBlockEnd, marginInlineStart } = getComputedStyle(node);
+        return [marginBlockStart, marginBlockEnd, marginInlineStart].join(" ");
+      };
+      const own = margins();
+      style.margin = "revert";
+      if (margins() === own && own !== "0px 0px 0px") found.push(name(node));
+      style.margin = "";
+    }
+    const texts = [...root.querySelectorAll("*")].filter(
+      (node) => [...node.childNodes].some((child) => child.nodeType === Node.TEXT_NODE && child.textContent!.trim()) && node.getBoundingClientRect().width > 1,
+    );
+    const size = (node: Element) => getComputedStyle(node).fontSize;
+    const before = texts.map(size);
+    for (const around of [root, ...root.querySelectorAll("section, .catalogue-stack")]) (around as HTMLElement).style.fontSize = "31px";
+    return [...found, ...texts.filter((node, index) => size(node) !== before[index]).map(name)];
+  });
+  expect(found).toEqual([]);
+});
+
 test("the three figures fill their plate at every width", async ({ page }) => {
   await open(page);
   const figures = block(page, "Consumption").locator(".fui-stat-group").first();
