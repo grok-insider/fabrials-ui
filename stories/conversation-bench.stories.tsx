@@ -555,10 +555,21 @@ function StreamingBench() {
 }
 
 const EARLIER = 20;
+const REPLY = Array.from(
+  { length: 24 },
+  (_, line) => `Line ${line + 1} of an answer that grows down the screen, a sentence at a time, while its question stays where it is.`,
+);
 
-/** Earlier turns that load above the reader. */
+/** Earlier turns that load above the reader, and a question whose answer fills the screen under it. */
 function TurnsBench() {
   const [first, setFirst] = useState(EARLIER);
+  const [asked, setAsked] = useState(0);
+  const [lines, setLines] = useState(0);
+  useEffect(() => {
+    if (!asked || lines >= REPLY.length) return;
+    const timer = window.setTimeout(() => setLines((count) => count + 1), 50);
+    return () => window.clearTimeout(timer);
+  }, [asked, lines]);
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-6)" }}>
       <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
@@ -578,6 +589,47 @@ function TurnsBench() {
           </Conversation>
         </Stage>
       </div>
+      <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
+        <button
+          data-testid="ask"
+          onClick={() => {
+            setAsked((count) => count + 1);
+            setLines(0);
+          }}
+          style={{ justifySelf: "start" }}
+          type="button"
+        >
+          Ask a question
+        </button>
+        <Stage height={440} width={720}>
+          <Conversation stickKey={asked} turnAnchor="start">
+            <ConversationContent>
+              <Thread idPrefix="before-" turns={ENGLISH.slice(0, 4)} />
+              {asked ? (
+                <>
+                  <ChatMessage from="user" id={`asked-${asked}`} key={`asked-${asked}`}>
+                    Question {asked}: how does a long answer read?
+                  </ChatMessage>
+                  <ChatMessage from="assistant" key={`answer-${asked}`} streaming={lines < REPLY.length}>
+                    <Markdown>
+                      {REPLY.slice(0, lines).map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
+                    </Markdown>
+                  </ChatMessage>
+                </>
+              ) : null}
+            </ConversationContent>
+            <ConversationScrollButton />
+            <ConversationFooter>
+              <ChatComposer onSubmit={() => {}} placeholder="Message" />
+            </ConversationFooter>
+          </Conversation>
+        </Stage>
+        <p data-testid="reply" style={{ color: "var(--muted-foreground)", font: "inherit" }}>
+          {lines} of {REPLY.length} lines
+        </p>
+      </div>
     </div>
   );
 }
@@ -585,10 +637,10 @@ function TurnsBench() {
 export const Turns: Story = {
   name: "Turns",
   render: () => (
-    <Page description="Where the reader is when turns are added above them." title="Conversation, turns">
+    <Page description="Where the reader is when turns are added above them, and where a question goes with turnAnchor." title="Conversation, turns">
       <Block
         title="A test drives it"
-        description="Scroll the first log to the top and load twenty turns: nothing moves."
+        description="Scroll the first log to the top and load twenty turns: nothing moves. Ask in the second: the question goes near the top and its answer fills the screen under it."
       >
         <TurnsBench />
       </Block>

@@ -389,6 +389,38 @@ test("earlier turns that load above the reader move nothing, at the very top too
   }
 });
 
+test("with turnAnchor a question goes near the top and stays there while its answer fills the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page, "light", TURNS);
+  const board = boards(page).nth(1);
+  const log = logOf(board);
+  for (const turn of [1, 2]) {
+    await page.getByTestId("ask").click();
+    const question = page.locator(`#asked-${turn}`);
+    await expect(question).toBeVisible();
+    // Where it is in every frame until the answer ends, from the top of the log.
+    const places = await question.evaluate(
+      (node, state) =>
+        new Promise<number[]>((resolve) => {
+          const content = node.closest(".fui-conversation-content")!;
+          const seen: number[] = [];
+          const look = () => {
+            seen.push(node.getBoundingClientRect().top - content.getBoundingClientRect().top);
+            if (state?.textContent?.startsWith("24 of")) resolve(seen);
+            else requestAnimationFrame(look);
+          };
+          requestAnimationFrame(look);
+        }),
+      await page.getByTestId("reply").elementHandle(),
+    );
+    expect(places.length).toBeGreaterThan(20);
+    for (const place of places) expect(place).toBeCloseTo(16, 0);
+    await expect(jump(board)).toBeVisible();
+  }
+  await jump(board).click();
+  await expect.poll(() => distance(log)).toBeLessThan(1);
+});
+
 test("the page and its playground: the pieces in their page, and a message sent that the log follows", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, "light", PAGE);

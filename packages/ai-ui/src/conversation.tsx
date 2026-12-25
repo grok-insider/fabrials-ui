@@ -109,6 +109,9 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
   let version = 0;
   // The last item that starts on the screen while the reader is away from the end: what is loaded above it must not move it.
   let held: { item: Element; index: number; start: number } | null = null;
+  // With `turnAnchor="start"`: the question just sent, whether it is still where it was put, and the px of room under it.
+  let turn: { question: Element; kept: boolean } | null = null;
+  let room = 0;
   const subscribers = new Set<() => void>();
   const watchers = new Set<() => void>();
   const checkpoints = new Map<HTMLElement, CheckpointOptions>();
@@ -161,6 +164,7 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
     const step = conversationStep(state, event);
     state = step.state;
     if (chase && step.user && (chase.kind === "jump" || !state.locked)) chase = null;
+    if (turn && step.user) turn.kept = false;
     // An eased scroll to the end already follows an end that moves: it is not cut short by the growth it is chasing.
     if (step.scroll === "end" && chase?.kind !== "end") {
       chase = null;
@@ -197,6 +201,7 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
   }
 
   function start(kind: Chase["kind"], target: Chase["target"], behavior: "smooth" | "instant") {
+    if (turn) turn.kept = false;
     if (behavior === "smooth" && !prefersReducedMotion()) {
       chase = { kind, target, at: performance.now() };
       request();
@@ -210,6 +215,38 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
     if (!scroller) return;
     start("end", endOf, behavior);
     dispatch({ type: "stick", anchor: options.anchor });
+  }
+
+  /** Where the question of the turn goes: near the top, or its last lines when it is long, so that its answer has the screen. */
+  function turnTop(question: Element, node: HTMLElement) {
+    const start = startOf(question, node);
+    return Math.max(0, start - 16, start + question.getBoundingClientRect().height - node.clientHeight / 3);
+  }
+
+  /** The room under the last turn: what its answer does not fill yet of a screen with the question at its top. */
+  function makeRoom() {
+    if (!scroller || !column) return;
+    if (!turn?.question.isConnected) turn = null;
+    const content = column.getBoundingClientRect().height - room;
+    const next = turn ? Math.max(0, Math.ceil(turnTop(turn.question, scroller) + scroller.clientHeight - content)) : 0;
+    if (next === room) return;
+    room = next;
+    column.style.setProperty("--fui-conversation-room", `${room}px`);
+  }
+
+  function keepTurn() {
+    if (scroller && turn?.kept && place(turnTop(turn.question, scroller))) dispatch({ type: "scroll", metrics: read() });
+  }
+
+  /** The question that was just sent goes near the top, and the end is not followed: its answer grows down the screen. */
+  function startTurn() {
+    const question = [...(column?.querySelectorAll('[data-role="user"]') ?? [])].at(-1);
+    if (!question) return scrollToEnd({ behavior: "instant" });
+    turn = { question, kept: true };
+    chase = null;
+    makeRoom();
+    dispatch({ type: "stick", anchor: "start" });
+    keepTurn();
   }
 
   function find(id: string): Element | null {
@@ -275,9 +312,11 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
         : new ResizeObserver((entries) => {
             applyScrollbar();
             const added = above();
+            makeRoom();
             if (entries.some((entry) => entry.target === scroller)) dispatch({ type: "resize", metrics: read() });
             if (column && entries.some((entry) => entry.target === column))
               dispatch({ type: "grow", metrics: read(), items: column.childElementCount, above: added });
+            keepTurn();
           });
     observer?.observe(nextScroller);
     observer?.observe(nextColumn);
@@ -303,6 +342,8 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
       frame = 0;
       chase = null;
       scrolled = false;
+      turn = null;
+      room = 0;
       if (scroller === nextScroller) {
         scroller = null;
         column = null;
@@ -332,6 +373,7 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
     attach,
     scrollToEnd,
     scrollToMessage,
+    startTurn,
     read,
     configure(next: { anchor: ConversationAnchor; threshold: number }) {
       options = next;
@@ -409,6 +451,12 @@ export type ConversationProps = ComponentProps<"div"> & {
    * if they had scrolled away.
    */
   stickKey?: unknown;
+  /**
+   * Where a message that was just sent goes. `end` (default): the conversation follows its answer as it grows. `start`: the message
+   * goes near the top and its answer fills the screen under it; nothing moves after that, and the jump key comes when the answer
+   * goes past the end of the screen.
+   */
+  turnAnchor?: ConversationAnchor;
   /** How near the end still counts as being there, in px. Default 48. */
   threshold?: number;
   /** Receives `scrollToEnd` and `scrollToMessage`. */
@@ -422,6 +470,7 @@ export type ConversationProps = ComponentProps<"div"> & {
 export function Conversation({
   anchor = "end",
   stickKey,
+  turnAnchor = "end",
   threshold = END_THRESHOLD,
   actionsRef,
   className,
@@ -435,8 +484,9 @@ export function Conversation({
   useLayoutEffect(() => {
     if (Object.is(stuck.current, stickKey)) return;
     stuck.current = stickKey;
-    engine.scrollToEnd({ behavior: "instant" });
-  }, [engine, stickKey]);
+    if (turnAnchor === "start") engine.startTurn();
+    else engine.scrollToEnd({ behavior: "instant" });
+  }, [engine, stickKey, turnAnchor]);
   useImperativeHandle(actionsRef, () => ({ scrollToEnd: engine.scrollToEnd, scrollToMessage: engine.scrollToMessage }), [engine]);
   const setRoot = useCallback(
     (node: HTMLDivElement | null) => {

@@ -564,7 +564,8 @@ test("the dock sits under the log, clear of the safe area, and the log fades int
   assert.equal(declared(styles, ".fui-conversation-footer")["padding-block"], "var(--fui-space-2) max(var(--fui-space-3), env(safe-area-inset-bottom, 0px))");
   const fading = ".fui-conversation:has(> .fui-conversation-footer[data-fade])";
   assert.equal(declared(styles, `${fading} > .fui-conversation-content`)["mask-image"], "linear-gradient(to bottom, var(--foreground) calc(100% - var(--fui-conversation-fade)), transparent)");
-  assert.equal(declared(styles, ".fui-conversation-column")["padding-block"], "var(--fui-space-4) var(--fui-conversation-fade)", "the last line is never under the fade");
+  const [, end] = declared(styles, ".fui-conversation-column")["padding-block"]!.split(/ (?=calc)/);
+  assert.equal(end, "calc(var(--fui-conversation-fade) + var(--fui-conversation-room, 0px))", "the last line is never under the fade");
 });
 
 test("the states that are only a tint have a form in forced colors, and nothing scrolls on paper", () => {

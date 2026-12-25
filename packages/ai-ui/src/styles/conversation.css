@@ -63,7 +63,7 @@
     min-inline-size: 0;
     flex-direction: column;
     gap: var(--fui-conversation-gap);
-    padding-block: var(--fui-space-4) var(--fui-conversation-fade);
+    padding-block: var(--fui-space-4) calc(var(--fui-conversation-fade) + var(--fui-conversation-room, 0px));
     padding-inline: var(--fui-conversation-gutter);
   }
   /* A question is nearer to its answer than one turn is to the next: the row of its keys takes the place of the gap. The row of the
@@ -317,10 +317,13 @@
     }
   }
   @media print {
-    /* On paper the log is its words: no keys, no rail, no dock and no edge to fade. */
+    /* On paper the log is its words: no keys, no rail, no dock, no edge to fade and no room to fill. */
     .fui-conversation-content {
       overflow: visible;
       mask-image: none;
+    }
+    .fui-conversation-column {
+      padding-block-end: 0;
     }
     :is(.fui-conversation-jump, .fui-conversation-rail, .fui-conversation-footer) {
       display: none;

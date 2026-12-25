@@ -31,6 +31,13 @@ const QA: Array<[string, ReactNode]> = [
   ],
   ["What is read out loud?", "Nothing by itself. An answer read a token at a time is noise: announce it from the host when it is finished."],
   ["Does the keyboard reach the log?", "While it overflows. It is one tab stop then, and Page Up, End and the arrows scroll it."],
+  [
+    "Where does a new question go?",
+    <>
+      To the end, and the log follows its answer. With <code>turnAnchor="start"</code> it goes near the top, its answer fills the screen
+      under it, and nothing moves while it is read.
+    </>,
+  ],
 ];
 
 const TURNS: Array<{ from: "user" | "assistant"; body: ReactNode }> = [
@@ -221,9 +228,10 @@ const meta = {
   component: Conversation,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { anchor: "end", threshold: 48 },
+  args: { anchor: "end", threshold: 48, turnAnchor: "end" },
   argTypes: {
     anchor: { control: "inline-radio", options: ["end", "start"] },
+    turnAnchor: { control: "inline-radio", options: ["end", "start"] },
     threshold: { control: { type: "range", min: 0, max: 200, step: 8 } },
     stickKey: { control: false },
     actionsRef: { control: false },
