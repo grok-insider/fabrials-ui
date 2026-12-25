@@ -26,7 +26,7 @@ import {
   SearchStepList,
 } from "../../packages/ai-ui/src/index";
 import { stillRecorder } from "../../stories/sound-fixtures";
-import { aiStyles, styleRules } from "./read-styles";
+import { aiStyles, declared, styleRules } from "./read-styles";
 
 test("search labels and phases follow the turn", () => {
   assert.equal(searchDoneLabel(0), "Searched the web");
@@ -192,6 +192,10 @@ test("voice input: nothing on the server, and in each step one key with a name, 
   const off = key({ disabled: true, recorder: stillRecorder("idle") });
   assert.match(off, /aria-disabled="true"/);
   assert.doesNotMatch(off + failed, /aria-pressed| disabled=""/);
+  // Its ink steps back; the ring of the focus it can still take does not.
+  const dim = ".fui-voice-button[aria-disabled]:not([aria-busy])";
+  assert.deepEqual([declared(aiStyles(), dim).opacity, declared(aiStyles(), dim).color], [undefined, "color-mix(in oklab, var(--foreground) 45%, var(--background))"]);
+  assert.equal(declared(aiStyles(), dim, "(forced-colors: active)").color, "GrayText");
   // Off or not, a microphone that listens can be stopped.
   assert.doesNotMatch(key({ disabled: true, recorder: stillRecorder("recording") }), /aria-disabled/);
   assert.equal(key({ recorder: stillRecorder("unsupported"), unsupportedFallback: <span>No microphone here</span> }), "<span>No microphone here</span>");

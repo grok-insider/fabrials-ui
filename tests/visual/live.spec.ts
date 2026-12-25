@@ -450,10 +450,16 @@ test("a sentence that does not fit beside the key is cut where its column ends, 
   const voice = page.getByText("Failed, in 240 px", { exact: true }).locator("xpath=..").locator(".fui-voice");
   const said = await voice.evaluate((node) => {
     const words = node.querySelector(".fui-voice-said")!;
-    return { end: Math.round(node.parentElement!.getBoundingClientRect().right - words.getBoundingClientRect().right), cut: words.scrollWidth > words.clientWidth, how: getComputedStyle(words).textOverflow };
+    const [key, column, sentence] = [node.firstElementChild!, node.parentElement!, words].map((element) => element.getBoundingClientRect());
+    return {
+      gap: Math.round(sentence!.left - key!.right),
+      end: Math.round(column!.right - sentence!.right),
+      cut: words.scrollWidth > words.clientWidth,
+      how: getComputedStyle(words).textOverflow,
+    };
   });
-  // 4 px of margin after the words.
-  expect(said).toEqual({ end: 4, cut: true, how: "ellipsis" });
+  // 8 px from the key: its focus ring takes 4 of them.
+  expect(said).toEqual({ gap: 8, end: 0, cut: true, how: "ellipsis" });
   await expect(voice.getByRole("status")).toHaveText("The microphone is blocked. Allow it in the browser settings.");
 });
 
