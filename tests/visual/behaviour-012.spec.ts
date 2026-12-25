@@ -256,7 +256,8 @@ test.describe("Tooltip", () => {
     await open(page, id);
     await page.getByRole("button", { name: "Rename workspace" }).click();
     const dialog = page.getByRole("dialog", { name: "Rename workspace" });
-    await expect(dialog).toBeVisible();
+    // It is seen a moment before it takes the focus, and a Tab in between would belong to the page.
+    await expect.poll(() => dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
     // Opening by pointer does not count as keyboard focus: come back to the button with the keyboard.
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
