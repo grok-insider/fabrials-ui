@@ -9,7 +9,7 @@ import { classes, type StyledProps } from "./shared";
 
 export type ProgressProps = Omit<BaseProgress.Root.Props, "className" | "children" | "value"> & {
   className?: string;
-  /** The language the value is written in ("62%", "62 %"). Default `"en"`, so the server and the browser write it alike; pass the page's. */
+  /** The language the value is written in ("62%", "62 %"): this prop, else a `LabelsProvider`'s, else English. */
   locale?: Intl.LocalesArgument;
   /**
    * How far the task has gone, from `min` (0) to `max` (100). Leave it out, or pass `null`, while the total is not known yet:

@@ -66,4 +66,3 @@ export function Loading({ when, label = "Loading", className, children, ...props
     </div>
   );
 }
-

@@ -936,11 +936,11 @@ function DescriptionAutoPage() {
   return (
     <Page title="Description list, auto layout" description='layout="auto" follows the list&apos;s own width: stacked under 30rem, and from 30rem the term in a column of 8 to 11rem with a 1 rem gap (space-4) between the term and its details.'>
       <Block title="Container widths" description="Each list is a different width (the list is the container). 29.9rem is stacked, 30rem and up has the term beside its details.">
-        <div style={{ display: "grid", gap: "var(--fui-space-5)", justifyItems: "start" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--fui-space-5)" }}>
           {["20rem", "29.9rem", "30rem", "30.1rem", "44rem"].map((width) => (
-            <div key={width} style={{ display: "grid", gap: "var(--fui-space-2)", alignContent: "start" }}>
+            <div key={width} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--fui-space-2)" }}>
               <strong style={{ fontSize: "var(--fui-text-sm)" }}>{width}</strong>
-              <div data-desc={width} style={{ inlineSize: width, maxInlineSize: "100%", outline: "1px solid var(--border)", background: "var(--card)" }}>
+              <div data-desc={width} style={{ boxSizing: "content-box", inlineSize: width, maxInlineSize: "calc(100% - 2 * var(--fui-space-5))", padding: "var(--fui-space-5)", background: "var(--card)" }}>
                 <DescriptionList layout="auto" style={{ inlineSize: "100%" }}>{rows}</DescriptionList>
               </div>
             </div>
