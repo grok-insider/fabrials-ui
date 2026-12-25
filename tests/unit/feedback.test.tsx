@@ -214,7 +214,9 @@ test("an inline notice answers to its own width, and one that arrives late stops
   assert.match(inline, /data-layout="inline"/);
   assert.doesNotMatch(renderToStaticMarkup(<Alert layout="stacked">Body</Alert>), /data-layout/);
   assert.equal(declared(styles, '.fui-alert[data-layout="inline"]').container, "fui-alert / inline-size");
-  assert.equal(declared(styles, ".fui-alert-body", "@container fui-alert (min-width: 48rem)").display, "flex");
+  // A container answers with the room inside its padding: 46rem and 1rem at each end are the 48rem the documents say.
+  assert.equal(declared(styles, ".fui-alert").padding, "var(--fui-space-3) var(--fui-space-4)");
+  assert.equal(declared(styles, ".fui-alert-body", "@container fui-alert (min-width: 46rem)").display, "flex");
   const late = declared(styles, ".fui-alert[data-reveal]");
   assert.equal(late["scroll-margin-block-start"], "calc(var(--fui-header-height, 0px) + var(--fui-space-3))");
   assert.equal(late["scroll-margin-block-end"], "calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-3))");

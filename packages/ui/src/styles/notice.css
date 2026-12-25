@@ -63,13 +63,13 @@
   .fui-alert-body > .fui-alert-action {
     margin-block-start: var(--fui-space-3);
   }
-  /* An element cannot answer to its own width, so the alert is the container and its body answers. A container has no width of
-     its own content, and takes what there is. */
+  /* An element cannot answer to its own width, so the alert is the container and its body answers: 46rem inside is a plate of
+     48. A container has no width of its own content, and takes what there is. */
   .fui-alert[data-layout="inline"] {
     container: fui-alert / inline-size;
     inline-size: 100%;
   }
-  @container fui-alert (min-width: 48rem) {
+  @container fui-alert (min-width: 46rem) {
     .fui-alert-body {
       display: flex;
       column-gap: var(--fui-space-3);
