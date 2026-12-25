@@ -80,6 +80,8 @@ No product, story or page wrote any of these, unless a line says so.
 | --- | --- |
 | `Toggle variant="plain"`, `toggleVariants({ variant: "plain" })` | `ComposerToggle` was its one user and is a `ComposerButton` now. For a pressed key with a look of your own, `Toggle` from `@base-ui/react/toggle` |
 
+| `NumberTicker` `rollIn`, `startOnView`, `stagger`, `duration`, `blur` | A number that is there when the page opens is there at once, and one that changes rolls in 240 ms. A figure that counts up to itself moves with no cause, which `DESIGN.md` rules out; 0.12 kept it behind `rollIn` and nobody asked for it. `--fui-ticker-duration` and `--fui-ticker-delay` do nothing now |
+
 ### What stands on a library you install
 
 What stands on a library that few apps need has an address of its own, and the app that uses it installs the library: it is an optional peer, so nothing asks for it until something imports the address.

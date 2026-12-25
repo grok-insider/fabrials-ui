@@ -4,10 +4,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { references } from "./references";
 
 const STORY = "/iframe.html?id=tests-number-ticker--pieces&viewMode=story";
-const ON_VIEW = "/iframe.html?id=tests-number-ticker--on-view&viewMode=story";
 
-async function open(page: Page, { story = STORY, theme = "light" } = {}) {
-  await page.goto(`${story}&globals=theme:${theme}`);
+async function open(page: Page) {
+  await page.goto(`${STORY}&globals=theme:light`);
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -138,25 +137,12 @@ test.describe("the roll", () => {
     expect(await seen(page, "#ticker-live")).toBe("960");
   });
 
-  test("asked to count up, a number below the fold does it when it is seen, and is found in the page before", async ({ page }) => {
-    await open(page, { story: ON_VIEW });
-    const ticker = page.locator("#ticker-on-view .fui-ticker");
-    expect(await seen(page, "#ticker-on-view")).toBe("00,000");
-    await expect(ticker).toHaveText(/^48,210/);
-    expect(await selected(page, "#ticker-on-view")).toBe("48,210");
-    // On paper, where nothing turns, it is the number.
+  test("half way through a roll the number is copied whole, and paper has nothing else", async ({ page }) => {
+    await open(page);
+    await pauseRoll(page, "#ticker-live", "Set 12,840", 80);
+    expect(await selected(page, "#ticker-live")).toBe("12,840");
     await page.emulateMedia({ media: "print" });
-    expect(await seen(page, "#ticker-on-view")).toBe("48,210");
-    await page.emulateMedia({ media: "screen" });
-    await page.evaluate(() => {
-      const rolled: string[] = [];
-      (window as unknown as { rolled: string[] }).rolled = rolled;
-      document.addEventListener("transitionrun", (event) => rolled.push(event.propertyName));
-    });
-    await ticker.scrollIntoViewIfNeeded();
-    await expect(ticker.locator(".fui-ticker-row")).toHaveCount(0);
-    expect(await seen(page, "#ticker-on-view")).toBe("48,210");
-    expect(await page.evaluate(() => (window as unknown as { rolled: string[] }).rolled.filter((property) => property === "translate"))).toHaveLength(4);
+    expect(await seen(page, "#ticker-live")).toBe("12,840");
   });
 
   test("a number that is there at first paint is at rest: it does not count up to itself", async ({ page }) => {
@@ -175,13 +161,11 @@ test.describe("the roll", () => {
   });
 });
 
-test("under reduced motion the value is there at once, also the one that was asked to count up", async ({ page }) => {
+test("under reduced motion the value is there at once", async ({ page }) => {
   await open(page);
   await page.locator("#ticker-live").getByRole("button", { name: "Set 12,840" }).click();
   expect(await seen(page, "#ticker-live")).toBe("12,840");
   await expect(page.locator("#ticker-live .fui-ticker-row")).toHaveCount(0);
-  await open(page, { story: ON_VIEW });
-  expect(await seen(page, "#ticker-on-view")).toBe("48,210");
 });
 
 test("at rest it is a text like any other: read, selected and found", async ({ page }) => {

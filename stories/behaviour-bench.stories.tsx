@@ -395,7 +395,7 @@ function TickerDemo() {
   return (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       <span className="fui-stat-value" style={{ fontSize: "var(--fui-text-xl)" }}>
-        <NumberTickerPart startOnView={false} value={value} />
+        <NumberTickerPart value={value} />
       </span>
       <Button onClick={() => setValue((current) => current + 1000)} size="sm" variant="outline">
         Add a thousand
@@ -411,9 +411,9 @@ export const NumberTicker: Story = {
       <Block title="Values" description="The readable text is the final value, at every moment of the roll.">
         <Frame width={420}>
           <div style={{ display: "grid", gap: "0.75rem" }}>
-            <NumberTickerPart startOnView={false} value={128} />
-            <NumberTickerPart locale startOnView={false} value={48210} />
-            <NumberTickerPart pad={5} prefix="$" startOnView={false} suffix=".00" value={42} />
+            <NumberTickerPart value={128} />
+            <NumberTickerPart locale value={48210} />
+            <NumberTickerPart pad={5} prefix="$" suffix=".00" value={42} />
             <TickerDemo />
           </div>
         </Frame>

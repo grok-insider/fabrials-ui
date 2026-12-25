@@ -553,9 +553,7 @@
       position: absolute;
       inset: 0 0 auto;
       translate: 0 calc(var(--fui-ticker-to) * -10%);
-      transition:
-        translate var(--fui-ticker-duration, var(--fui-duration-slow)) var(--fui-ease-out) var(--fui-ticker-delay, 0ms),
-        filter var(--fui-ticker-duration, var(--fui-duration-slow)) var(--fui-ease-out) var(--fui-ticker-delay, 0ms);
+      transition: translate var(--fui-duration-slow) var(--fui-ease-out);
       -webkit-text-fill-color: currentcolor;
     }
     .fui-ticker-column::before {
@@ -564,9 +562,6 @@
     @starting-style {
       .fui-ticker-column {
         translate: 0 calc(var(--fui-ticker-from) * -10%);
-      }
-      .fui-ticker[data-blur] .fui-ticker-column {
-        filter: blur(10px);
       }
     }
   }

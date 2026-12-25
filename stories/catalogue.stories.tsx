@@ -185,7 +185,7 @@ function CatalogueGallery() {
       <section className="catalogue-stack" aria-label="Metrics">
         <SectionHeader title="Metrics" />
         <p className="catalogue-ticker">
-          <NumberTicker value={12840} startOnView={false} />
+          <NumberTicker value={12840} />
         </p>
         <SeriesChart
           data={series}
