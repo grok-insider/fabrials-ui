@@ -232,7 +232,7 @@ test("a card reveals once on Space, announces its answer and takes the focus", a
   // What follows the answer is there now: the ratings, here without keys. One click rates; a second rates nothing more.
   const bar = hidden.getByRole("group", { name: "How well did you know it?" });
   await expect(bar.getByRole("button")).toHaveCount(3);
-  await expect(bar.locator("kbd")).toHaveCount(0);
+  await expect(bar.locator(".fui-rating-key")).toHaveCount(0);
   await bar.getByRole("button", { name: /Good/ }).click();
   await bar.getByRole("button", { name: /Hard/ }).click();
   await expect(page.getByTestId("ratings-hidden")).toHaveText("Ratings given: 1");
@@ -263,8 +263,8 @@ test("a rating's key rates once from anywhere but a field, and a second press be
   const given = page.getByTestId("ratings-shown");
   const good = bar.getByRole("button", { name: /Good/ });
   await expect(good).toHaveAttribute("aria-keyshortcuts", "3");
-  await expect(good.locator("kbd")).toHaveText("3");
-  await expect(good.locator("kbd")).toHaveAttribute("aria-hidden", "true");
+  await expect(good.locator(".fui-rating-key")).toHaveText("3");
+  await expect(good.locator(".fui-rating-key")).toHaveAttribute("aria-hidden", "true");
   await expect(good).toHaveAccessibleName("Good In 5 days");
 
   const notes = page.getByRole("textbox", { name: "Notes" });
@@ -478,14 +478,22 @@ test("a diff reads without colour: removed is struck through, added is underline
   await expect(page.locator(".fui-text-diff-legend")).toHaveAttribute("aria-hidden", "true");
 });
 
-test("nothing moves under reduced motion, and the answer rises in without it", async ({ page }) => {
+test("the answer fades in after a press, is there at once after a key, and nothing moves under reduced motion", async ({ page }) => {
+  const animation = () => card(page).locator(".fui-reveal-card-answer").evaluate((node) => getComputedStyle(node).animationName);
   await open(page);
   await card(page).getByRole("button", { name: "Show answer" }).click();
-  const answer = card(page).locator(".fui-reveal-card-answer");
-  expect(await answer.evaluate((node) => getComputedStyle(node).animationName)).toBe("none");
+  expect(await animation()).toBe("none");
   expect(await evening(page).getByRole("radio").first().evaluate((node) => getComputedStyle(node).transitionDuration)).toBe("0s");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  expect(await answer.evaluate((node) => getComputedStyle(node).animationName)).toBe("fui-rise");
+  expect(await animation()).toBe("fui-media-in");
+  // The key of the card, and Enter on its button.
+  for (const key of ["Space", "Enter"]) {
+    await open(page);
+    await card(page).getByRole("button", { name: "Show answer" }).focus();
+    await page.keyboard.press(key);
+    await expect(card(page).locator(".fui-reveal-card-back")).toHaveText("the lighthouse");
+    expect(await animation(), key).toBe("none");
+  }
 });
 
 test("the component pages draw: the choice group in context, the reveal card's playground and its session", async ({ page }) => {

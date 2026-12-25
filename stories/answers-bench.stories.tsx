@@ -289,6 +289,14 @@ function Bench() {
           </div>
         </div>
       </Block>
+      <Block title="Ratings that take no press" description="Off, and while the last one is saved: those keep their look, as a button does while it loads.">
+        <Frame width={420}>
+          <div style={stack}>
+            <RatingBar disabled label="Off" onRate={() => {}} options={RATINGS} shortcuts={false} />
+            <RatingBar label="Being saved" onRate={() => {}} options={RATINGS} pending shortcuts={false} />
+          </div>
+        </Frame>
+      </Block>
       <Block title="Step controls" description="At the start, playing in the middle, at the end; then one that runs, with reset and speeds.">
         <Frame width={640}>
           <div style={stack}>

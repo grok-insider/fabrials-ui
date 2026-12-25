@@ -22,6 +22,7 @@ import type { MultiSelectLabels } from "./multi-select";
 import type { BreadcrumbLabels, PaginationLabels } from "./navigation";
 import type { CollectionToolbarLabels } from "./page-header";
 import type { RecorderLabels } from "./recorder";
+import type { RevealCardLabels } from "./reveal-card";
 import type { SidebarLabels } from "./sidebar";
 import type { SidebarAccountLabels } from "./sidebar-account";
 import type { CopyButtonLabels, SnippetLabels } from "./snippet";
@@ -68,6 +69,7 @@ export interface FabrialsLabels {
   passwordInput?: { show?: string; capsLock?: ReactNode };
   recorder?: Partial<RecorderLabels>;
   repoInfo?: Partial<RepoInfoLabels>;
+  revealCard?: Partial<RevealCardLabels>;
   searchInput?: { clear?: string };
   sidebar?: Partial<SidebarLabels>;
   sidebarAccount?: SidebarAccountLabels;

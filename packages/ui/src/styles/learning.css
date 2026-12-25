@@ -146,40 +146,20 @@
       background: GrayText;
     }
   }
-  /* RevealCard: a plate with the question, then the answer under a soft line once it is asked for. The answer's region is
-     there from the start (it is the live region), so it must not take a gap while it is empty. */
-  .fui-reveal-card {
-    --fui-reveal-gap: var(--fui-space-4);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--fui-reveal-gap);
-    min-inline-size: 0;
-    padding: var(--fui-space-5);
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-plate);
-    background: var(--card);
-    color: var(--card-foreground);
-  }
-  .fui-reveal-card-front,
-  .fui-reveal-card-back,
-  .fui-reveal-card-after {
-    min-inline-size: 0;
-  }
-  .fui-reveal-card-back:empty {
-    margin-block-end: calc(-1 * var(--fui-reveal-gap));
-  }
+  /* A card's plate with a question on it. The answer comes under it, past a line, in a live region that is empty until then. */
   .fui-reveal-card-answer {
-    padding-block-start: var(--fui-reveal-gap);
+    margin-block-start: var(--fui-space-4);
+    padding-block-start: var(--fui-space-4);
     border-block-start: 1px solid var(--fui-separator);
+  }
+  .fui-reveal-card-after,
+  .fui-reveal-card-show {
+    margin-block-start: var(--fui-space-5);
   }
   .fui-reveal-card-show {
     inline-size: 100%;
-    min-block-size: var(--fui-control-height-lg);
   }
-  .fui-reveal-card-key {
-    flex: none;
-  }
-  /* RatingBar: one key per rating, in a row of equal columns: its number, its word and, where there is room, what it means. */
+  /* The ratings: equal keys in a row, each with its word, its number at the end and, where there is room, what it means. */
   .fui-rating-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -190,9 +170,8 @@
   .fui-rating-bar-label {
     margin: 0;
     color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    line-height: var(--fui-leading-label);
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
   }
   .fui-rating-bar-options {
     display: grid;
@@ -201,72 +180,28 @@
     gap: var(--fui-space-2);
   }
   .fui-rating {
-    --fui-rating-ink: var(--foreground);
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "key label"
-      "key hint";
+    grid-template-columns: minmax(0, 1fr) auto;
     align-content: center;
-    align-items: center;
     column-gap: var(--fui-space-2);
-    min-inline-size: 0;
-    min-block-size: var(--fui-control-height-lg);
-    margin: 0;
+    row-gap: 0;
     padding: var(--fui-space-1-5) var(--fui-space-3);
-    border: 1px solid var(--fui-control-border);
-    border-radius: var(--fui-radius-md);
-    background: var(--card);
-    color: var(--foreground);
-    font: inherit;
     text-align: start;
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
   }
-  .fui-rating[data-tone="success"] {
-    --fui-rating-ink: var(--fui-success-ink);
+  .fui-rating .fui-status {
+    color: inherit;
   }
-  .fui-rating[data-tone="warning"] {
-    --fui-rating-ink: var(--fui-warning-ink);
-  }
-  .fui-rating[data-tone="danger"] {
-    --fui-rating-ink: var(--fui-danger-ink);
-  }
-  .fui-rating-key {
-    grid-area: key;
-  }
-  .fui-rating-label {
-    grid-area: label;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-    color: var(--fui-rating-ink);
-    font-size: var(--fui-text-sm);
-    font-weight: var(--fui-weight-medium);
-    line-height: var(--fui-leading-sm);
-  }
+  .fui-rating-key,
   .fui-rating-hint {
-    grid-area: hint;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-    color: var(--muted-foreground);
+    color: var(--fui-quiet, var(--muted-foreground));
     font-size: var(--fui-text-xs);
+    font-weight: var(--fui-weight-regular);
     line-height: var(--fui-leading-xs);
   }
-  .fui-rating[aria-disabled="true"] {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  @media (hover: hover) {
-    .fui-rating:not([aria-disabled="true"]):hover {
-      background: var(--fui-surface-hover);
-    }
-  }
-  .fui-rating:not([aria-disabled="true"]):active {
-    background: color-mix(in oklab, var(--foreground) 9%, var(--card));
+  .fui-rating-hint {
+    grid-column: 1 / -1;
   }
   @container fui-rating-bar (max-width: 22rem) {
-    /* A narrow bar keeps the words of the ratings and drops what they mean; the word sits in the middle of its key. */
     .fui-rating {
       padding-inline: var(--fui-space-2);
     }
@@ -274,23 +209,15 @@
       display: none;
     }
   }
+  /* Where nothing hovers there is no keyboard to speak of: the names of the keys go, and the words stand in the middle. */
   @media (hover: none) {
-    /* Where nothing hovers there is no keyboard to speak of: the key hints go. */
     .fui-rating-key,
     .fui-reveal-card-key {
       display: none;
     }
     .fui-rating {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        "label"
-        "hint";
       text-align: center;
-    }
-  }
-  @media (pointer: coarse) {
-    .fui-rating {
-      min-block-size: 2.75rem;
     }
   }
   /* StepControls: a toolbar whose play key shows its word, a counter in the label voice, and chevrons that follow the page. */

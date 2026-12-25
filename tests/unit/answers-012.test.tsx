@@ -658,10 +658,10 @@ test("RevealCard: the answer's live region is there before the answer, and the c
       <i>ratings</i>
     </RevealCard>,
   );
-  assert.match(hidden, /^<article aria-label="Card 3 of 20" tabindex="-1" data-slot="reveal-card" class="fui-reveal-card">/);
+  assert.match(hidden, /^<article aria-label="Card 3 of 20" tabindex="-1" data-slot="reveal-card" class="fui-card fui-reveal-card">/);
   assert.match(hidden, /<div class="fui-reveal-card-front">the question<\/div><div aria-live="polite" class="fui-reveal-card-back"><\/div>/);
   assert.doesNotMatch(hidden, /the answer|ratings|data-revealed/);
-  assert.match(hidden, /<button aria-keyshortcuts="Space" class="fui-button fui-reveal-card-show" data-slot="button" data-variant="outline" type="button"><span>Show answer<\/span><kbd class="fui-kbd fui-reveal-card-key" aria-hidden="true">Space<\/kbd><\/button>/);
+  assert.match(hidden, /<button [^>]*data-variant="secondary" data-size="lg" aria-keyshortcuts="Space" class="fui-button fui-reveal-card-show"><span>Show answer<\/span><kbd class="fui-kbd fui-reveal-card-key" aria-hidden="true">Space<\/kbd><\/button>/);
 
   const shown = renderToStaticMarkup(
     <RevealCard back={<b>the answer</b>} defaultRevealed front="the question">
@@ -669,17 +669,25 @@ test("RevealCard: the answer's live region is there before the answer, and the c
     </RevealCard>,
   );
   assert.match(shown, /data-revealed=""/);
-  assert.match(shown, /<div aria-live="polite" class="fui-reveal-card-back"><div class="fui-reveal-card-answer fui-rise"><b>the answer<\/b><\/div><\/div><div class="fui-reveal-card-after"><i>ratings<\/i><\/div>/);
+  // Nobody pressed anything: an answer that is there from the start does not come in.
+  assert.match(shown, /<div aria-live="polite" class="fui-reveal-card-back"><div class="fui-reveal-card-answer"><b>the answer<\/b><\/div><\/div><div class="fui-reveal-card-after"><i>ratings<\/i><\/div>/);
   assert.doesNotMatch(shown, /<button/);
   // Controlled wins over the default; without shortcuts there is no key to print or announce.
   assert.doesNotMatch(renderToStaticMarkup(<RevealCard back="b" defaultRevealed front="f" revealed={false} />), /data-revealed/);
   const quiet = renderToStaticMarkup(<RevealCard back="b" front="f" revealKeyLabel="Leertaste" revealLabel="Antwort zeigen" shortcuts={false} />);
   assert.match(quiet, /<span>Antwort zeigen<\/span><\/button>/);
   assert.doesNotMatch(quiet, /aria-keyshortcuts|<kbd/);
-  assert.match(renderToStaticMarkup(<RevealCard back="b" front="f" revealKeyLabel="Leertaste" />), />Leertaste<\/kbd>/);
+  // A product says them once; a card's own words win.
+  const provided = renderToStaticMarkup(
+    <LabelsProvider labels={{ revealCard: { reveal: "Antwort zeigen", key: "Leertaste" } }}>
+      <RevealCard back="b" front="f" />
+      <RevealCard back="b" front="f" revealLabel="Lösung" />
+    </LabelsProvider>,
+  );
+  assert.deepEqual(tags(provided, /<span>[^<]*<\/span><kbd [^>]*>[^<]*/g).map((tag) => tag.replace(/<[^>]+>/g, " ").trim()), ["Antwort zeigen  Leertaste", "Lösung  Leertaste"]);
 });
 
-test("RatingBar: a named group of buttons, each with its key, its word and what it means", () => {
+test("RatingBar: a named group of buttons, each with its word, its key and what it means", () => {
   const html = renderToStaticMarkup(
     <RatingBar
       label="How well did you know it?"
@@ -696,22 +704,31 @@ test("RatingBar: a named group of buttons, each with its key, its word and what 
   assert.match(html, new RegExp(`^<div aria-labelledby="${id}" role="group" data-slot="rating-bar" class="fui-rating-bar">`));
   const buttons = tags(html, /<button [^>]*>/g);
   assert.equal(buttons.length, 4);
-  assert.match(buttons[0]!, /aria-keyshortcuts="1" class="fui-rating" data-tone="danger" type="button"/);
-  assert.doesNotMatch(buttons[1]!, /data-tone/);
-  assert.match(buttons[2]!, /aria-keyshortcuts="E"/);
-  assert.doesNotMatch(buttons[3]!, /aria-keyshortcuts/);
-  assert.match(html, /<kbd class="fui-kbd fui-rating-key" aria-hidden="true">1<\/kbd><span class="fui-rating-label">Again<\/span><span class="fui-rating-hint">In 1 minute<\/span>/);
-  assert.equal(tags(html, /<kbd /g).length, 3);
+  for (const button of buttons) assert.match(button, /data-variant="secondary" data-size="lg".* class="fui-button fui-rating"/);
+  assert.deepEqual(buttons.map((button) => attribute(button, "aria-keyshortcuts")), ["1", "2", "E", undefined]);
+  // The tone is the square of a state, and only where there is one.
+  assert.deepEqual(tags(html, /<span class="fui-rating-label">.*?<\/span>(?=<span aria-hidden="true" class="fui-rating-key"|<\/button>)/g).map((tag) => [attribute(tag, "data-tone"), tag.replace(/<[^>]+>/g, "")]), [
+    ["danger", "Again"],
+    [undefined, "Good"],
+    [undefined, "Easy"],
+    [undefined, "Skip"],
+  ]);
+  assert.match(html, /<span aria-hidden="true" class="fui-rating-key">1<\/span><span class="fui-rating-hint">In 1 minute<\/span><\/button>/);
+  assert.equal(tags(html, /class="fui-rating-key"/g).length, 3);
   assert.equal(tags(html, /fui-rating-hint/g).length, 1);
-  // Blocked buttons stay focusable: aria-disabled, never the disabled attribute.
-  for (const blocked of [<RatingBar aria-label="Rate" disabled onRate={() => {}} options={[{ value: "a", label: "A" }]} />, <RatingBar aria-label="Rate" onRate={() => {}} options={[{ value: "a", label: "A" }]} pending />]) {
-    const markup = renderToStaticMarkup(blocked);
-    assert.match(markup, /<button aria-disabled="true"/);
+  assert.doesNotMatch(renderToStaticMarkup(<RatingBar aria-label="Rate" onRate={() => {}} options={[{ value: "a", label: "A" }]} shortcuts={false} />), /fui-rating-key|aria-keyshortcuts/);
+});
+
+test("RatingBar: ratings that are off or being saved stay focusable; only the first look off", () => {
+  const draw = (state: { disabled?: boolean; pending?: boolean }) => renderToStaticMarkup(<RatingBar aria-label="Rate" onRate={() => {}} options={[{ value: "a", label: "A" }]} {...state} />);
+  for (const markup of [draw({ disabled: true }), draw({ pending: true })]) {
+    assert.match(markup, /<button [^>]*data-disabled="" tabindex="0" aria-disabled="true"/);
     assert.doesNotMatch(markup, / disabled=""/);
-    assert.match(markup, /^<div role="group" aria-label="Rate"/);
+    assert.equal(attribute(markup, "aria-label"), "Rate");
   }
-  assert.match(renderToStaticMarkup(<RatingBar aria-label="Rate" onRate={() => {}} options={[{ value: "a", label: "A" }]} pending />), /data-pending=""/);
-  assert.doesNotMatch(renderToStaticMarkup(<RatingBar aria-label="Rate" onRate={() => {}} options={[{ value: "a", label: "A" }]} shortcuts={false} />), /<kbd|aria-keyshortcuts/);
+  // A key that is busy keeps its look, as a Button does while it loads.
+  assert.match(draw({ pending: true }), /^<div aria-busy="true" [^>]*data-pending="".*<button [^>]*data-loading="true"/);
+  assert.doesNotMatch(draw({ disabled: true }), /aria-busy|data-pending|data-loading/);
 });
 
 const noop = () => {};
@@ -932,18 +949,14 @@ test("an answer: a fill without an edge, one sign for the pick, and only the gly
     if (at.includes("@media (forced-colors: active)")) assert.doesNotMatch(String(declarations), /var\(--/, `only system colours in forced colors: ${selectors}`);
 });
 
-test("the card and its ratings: the empty live region takes no gap, keys go where nothing hovers, targets reach 44 px", () => {
-  assert.equal(declared(styles, ".fui-reveal-card")["border-radius"], "var(--fui-radius-plate)");
-  const empty = declared(styles, ".fui-reveal-card-back:empty");
-  assert.equal(empty["margin-block-end"], "calc(-1 * var(--fui-reveal-gap))");
-  assert.equal(empty.display, undefined, "a live region that is not rendered announces nothing");
-  assert.equal(declared(styles, ".fui-reveal-card-show")["min-block-size"], "var(--fui-control-height-lg)");
-  assert.equal(declared(styles, ".fui-rating")["min-block-size"], "var(--fui-control-height-lg)");
+test("the card and its ratings: the line belongs to the answer, and the names of the keys go where nothing hovers", () => {
+  // The live region is there while it is empty, so it has no rule: what parts the answer from the question stands on the answer.
+  assert.deepEqual(own.filter(({ selectors }) => String(selectors).includes(".fui-reveal-card-back")), []);
+  assert.equal(declared(styles, ".fui-reveal-card-answer")["border-block-start"], "1px solid var(--fui-separator)");
   assert.equal(declared(styles, ".fui-rating-bar").container, "fui-rating-bar / inline-size");
   assert.equal(declared(styles, ".fui-rating-hint", "fui-rating-bar (max-width: 22rem)").display, "none");
   for (const key of [".fui-rating-key", ".fui-reveal-card-key"]) assert.equal(declared(styles, key, "(hover: none)").display, "none", key);
-  assert.equal(declared(styles, ".fui-rating", "(pointer: coarse)")["min-block-size"], "2.75rem");
-  assert.equal(declared(styles, '.fui-rating[aria-disabled="true"]').cursor, "not-allowed");
+  assert.equal(declared(styles, ".fui-rating .fui-status").color, "inherit", "the word of a rating that is off steps back with the rest");
 });
 
 test("step controls: the play key shows its word, the chevrons turn with the page, a pressed speed has a bar in forced colors", () => {
