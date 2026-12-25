@@ -21,7 +21,7 @@ export interface ComparisonRow {
 }
 
 // The names of the rows stay in sight while a table wider than its place scrolls.
-const NAME = "sticky start-0 z-1 align-top text-muted-foreground";
+const NAME = "sticky start-0 z-1 align-top break-words text-muted-foreground";
 
 /** Options side by side. The host decides which one to recommend and which rows to point at. */
 export function Comparison({
@@ -45,7 +45,7 @@ export function Comparison({
       <Table aria-label={caption} className="table-fixed" style={{ minWidth: `${(columns.length + 1) * 7}rem` }}>
         <TableHeader>
           <TableRow>
-            <TableCell className={cn(NAME, "w-28 sm:w-40")} />
+            <TableCell className={cn(NAME, "w-32 sm:w-40")} />
             {columns.map((column) => (
               <TableHead
                 key={column.id}

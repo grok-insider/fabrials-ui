@@ -99,7 +99,7 @@ function WorkspaceSetup() {
               label="Workspace name"
               description={
                 <>
-                  Its address will be <code className="font-mono">{addressOf(name)}</code>
+                  Its address will be <code className="font-mono text-xs">{addressOf(name)}</code>
                 </>
               }
               required

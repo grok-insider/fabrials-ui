@@ -198,7 +198,7 @@ h3.docs-heading {
 .docs-prose a:not(.docs-heading a):hover {
   text-decoration-color: currentColor;
 }
-.docs :is(p, li, td, dd, blockquote) > code {
+.docs :is(p, li, td, dd, blockquote) > code:not([class]) {
   padding: 0.0625rem 0.3125rem;
   border-radius: var(--fui-radius-xs);
   background: var(--fui-fill);

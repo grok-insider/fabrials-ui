@@ -17,6 +17,8 @@ import { ArgumentsForm } from "@/registry/components/arguments-form";
 import type { ToolDefinition } from "@/registry/mcp/types";
 import { cn } from "@/lib/utils";
 
+const titleOf = ({ title, name }: ToolDefinition) => title ?? <code className="font-mono text-[0.92em]">{name}</code>;
+
 /** The tools of a server: search them, and go through them with the arrows. */
 export function ToolCatalog({
   tools,
@@ -50,7 +52,7 @@ export function ToolCatalog({
         renderItem={(tool) => (
           <>
             <ItemContent>
-              <ItemTitle>{tool.title ?? <code className="font-mono text-[13px]">{tool.name}</code>}</ItemTitle>
+              <ItemTitle>{titleOf(tool)}</ItemTitle>
               {tool.description && <ItemDescription>{tool.description}</ItemDescription>}
               {tool.title && <code className="font-mono text-xs text-muted-foreground">{tool.name}</code>}
             </ItemContent>
@@ -80,7 +82,7 @@ export function ToolDetail({
     <section className="grid gap-4" aria-label={tool.title ?? tool.name}>
       <header className="grid gap-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="m-0 text-base font-semibold">{tool.title ?? tool.name}</h3>
+          <h3 className="m-0 text-base font-semibold">{titleOf(tool)}</h3>
           {tool.annotations?.readOnlyHint && <Badge>Read-only</Badge>}
         </div>
         {tool.title && <code className="font-mono text-xs text-muted-foreground">{tool.name}</code>}

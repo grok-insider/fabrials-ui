@@ -119,7 +119,7 @@ function TravelPlanner() {
         rows={[
           row("budget", "Your budget", ({ price }) => (price > budget ? `${euros(price - budget)} over` : "Within it")),
           row("night", "At night", ({ night }) => night),
-          row("area", "Neighbourhood", ({ area }) => area),
+          row("area", "Area", ({ area }) => area),
           row("tram", "Walk to the tram", ({ tram }) => tram),
         ]}
       />

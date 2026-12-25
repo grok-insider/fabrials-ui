@@ -20,7 +20,7 @@ export const euros = (value: number) => formatMoney(value, { currency: "EUR", di
 /** What is about to be done, or what is known: a name and its value on each line. */
 export function Facts({ facts }: { facts: Record<string, ReactNode> }) {
   return (
-    <DescriptionList layout="auto">
+    <DescriptionList>
       {Object.entries(facts).map(([term, details]) => (
         <DescriptionItem key={term}>
           <DescriptionTerm>{term}</DescriptionTerm>

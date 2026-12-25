@@ -120,7 +120,7 @@ function AgentSeat({ playground, asks, onStartOver }: ScenarioProps & { asks: As
             <DisclosureSummary count={mcp.tools.length}>Call a tool yourself</DisclosureSummary>
             <DisclosurePanel className="grid gap-4">
               <Field label="Tool" description={tool.description}>
-                <NativeSelect className="font-mono text-[13px]" value={tool.name} onChange={(event) => setChosen(event.target.value)}>
+                <NativeSelect className="font-mono" value={tool.name} onChange={(event) => setChosen(event.target.value)}>
                   {mcp.tools.map(({ name }) => (
                     <option key={name}>{name}</option>
                   ))}

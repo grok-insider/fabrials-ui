@@ -38,27 +38,29 @@ export function DateRangePicker({
   const reversed = value.to !== "" && value.from > value.to;
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <Field label="Start date" required={required} className="min-w-40 flex-1">
-        <Input
-          name="from"
-          type="date"
-          className={PLAIN}
-          value={value.from}
-          min={min}
-          onChange={({ target }) => onChange({ from: target.value, to: value.to < target.value ? "" : value.to })}
-        />
-      </Field>
-      <Field label="End date" required={required} className="min-w-40 flex-1">
-        <Input
-          name="to"
-          type="date"
-          className={PLAIN}
-          value={value.to}
-          min={value.from || min}
-          aria-invalid={reversed || undefined}
-          onChange={({ target }) => onChange({ ...value, to: target.value })}
-        />
-      </Field>
+      <div className="flex min-w-0 flex-1 flex-wrap gap-3">
+        <Field label="Start date" required={required} className="min-w-40 flex-1">
+          <Input
+            name="from"
+            type="date"
+            className={PLAIN}
+            value={value.from}
+            min={min}
+            onChange={({ target }) => onChange({ from: target.value, to: value.to < target.value ? "" : value.to })}
+          />
+        </Field>
+        <Field label="End date" required={required} className="min-w-40 flex-1">
+          <Input
+            name="to"
+            type="date"
+            className={PLAIN}
+            value={value.to}
+            min={value.from || min}
+            aria-invalid={reversed || undefined}
+            onChange={({ target }) => onChange({ ...value, to: target.value })}
+          />
+        </Field>
+      </div>
       <Popover>
         <PopoverTrigger
           render={
