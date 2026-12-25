@@ -14,7 +14,7 @@ import {
   type InputHTMLAttributes,
   type RefObject,
 } from "react";
-import { carriesFiles, sortFiles, type FileRejection } from "@fabrials/ui";
+import { carriesFiles, sortFiles, useLabels, type FileRejection } from "@fabrials/ui";
 import {
   AttachmentsError,
   createLimiter,
@@ -24,6 +24,7 @@ import {
   reduceAttachments,
   toAttachmentItems,
   uploadErrorText,
+  DEFAULT_ATTACHMENT_LABELS,
   EMPTY_ATTACHMENTS,
   type AttachmentAction,
   type AttachmentEntry,
@@ -134,9 +135,10 @@ export function useAttachments<TResult>({
   onReject,
   onError,
   pageDrop = false,
-  labels,
+  labels: ownLabels,
   name,
 }: UseAttachmentsOptions<TResult>): UseAttachmentsResult<TResult> {
+  const labels = useLabels("uploads", DEFAULT_ATTACHMENT_LABELS, ownLabels);
   const [state, apply] = useReducer(reduceAttachments<TResult>, EMPTY_ATTACHMENTS as AttachmentState<TResult>);
   const stateRef = useRef(state);
   useEffect(() => {

@@ -19,12 +19,12 @@ import type {
   MigrationSessionView,
 } from "./contracts";
 import {
-  accountsClasses,
   accountsReason,
   hostedMigrationLabels,
   type AccountsHeadingLevel,
   type HostedMigrationLabels,
 } from "./accounts-labels";
+import { classes } from "./shared";
 export interface HostedMigrationApi {
   sessions(): Promise<{ sessions: MigrationSessionView[] }>;
   create(request: {
@@ -148,7 +148,7 @@ export function HostedMigration({
     if (view.phase !== "pairing") setInvitation(null);
   }
   return (
-    <div {...props} className={accountsClasses("fb-form", className)}>
+    <div {...props} className={classes("fb-form", className)}>
       {heading ? (
         <PageHeader
           title={text.title}

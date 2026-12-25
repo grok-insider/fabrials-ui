@@ -2,7 +2,9 @@
 // Origin: Fabrials, 0.12 (from Radiant's features/core/study-chips.tsx: the follow-ups it offered under a long answer).
 
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useLabels } from "@fabrials/ui";
 import { useArrivals } from "./agent";
+import { classes } from "./shared";
 
 export type SuggestionItem = {
   id: string;
@@ -18,6 +20,8 @@ export type SuggestionChipsLabels = {
   /** What a screen reader hears after the chips were added, when the group changes. */
   added?: (count: number) => string;
 };
+
+const LABELS: SuggestionChipsLabels = {};
 
 export type SuggestionChipsProps = {
   items: readonly SuggestionItem[];
@@ -36,7 +40,8 @@ export type SuggestionChipsProps = {
  * The follow-ups offered under an answer: a wrapping row of soft tags that are buttons, one tab stop with the arrow keys
  * between them, Home and End at the ends, and a rise into place for the chips that arrive after the answer is shown.
  */
-export function SuggestionChips({ items, onSelect, disabled = false, label = "Follow-ups", labels, className, icon }: SuggestionChipsProps) {
+export function SuggestionChips({ items, onSelect, disabled = false, label = "Follow-ups", labels: ownLabels, className, icon }: SuggestionChipsProps) {
+  const labels = useLabels("suggestionChips", LABELS, ownLabels);
   const [active, setActive] = useState(0);
   const row = useRef<HTMLDivElement | null>(null);
   const stagger = useArrivals(items.map((item) => item.id));
@@ -62,7 +67,7 @@ export function SuggestionChips({ items, onSelect, disabled = false, label = "Fo
   return (
     <div
       aria-label={label}
-      className={["fui-suggestion-chips", className].filter(Boolean).join(" ")}
+      className={classes("fui-suggestion-chips", className)}
       data-slot="suggestion-chips"
       onKeyDown={keydown}
       ref={row}
@@ -94,7 +99,7 @@ export function SuggestionChips({ items, onSelect, disabled = false, label = "Fo
         );
       })}
       <span className="fui-sr-only" role="status">
-        {labels?.added?.(items.length) ?? ""}
+        {labels.added?.(items.length) ?? ""}
       </span>
     </div>
   );

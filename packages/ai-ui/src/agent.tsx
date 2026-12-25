@@ -4,10 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, t
 import { ShimmerText, WorkingLight, copyImage, formatCount, formatDuration, plural, prefersReducedMotion, subscribeTick, useAnnounce, useLabels, useLocale, useScramble } from "@fabrials/ui";
 import { CopyIcon, DownloadIcon } from "./chat-icons";
 import { formatPercent, formatTokens } from "./format";
-
-function join(...values: Array<string | false | null | undefined>) {
-  return values.filter(Boolean).join(" ");
-}
+import { classes } from "./shared";
 
 /* ------------------------------------------------------------------ time */
 
@@ -175,7 +172,7 @@ export function AgentMark({ variant = "wave", tone = "light", outcome, className
   return (
     <svg
       aria-hidden="true"
-      className={join("fui-agent-mark", className)}
+      className={classes("fui-agent-mark", className)}
       data-outcome={outcome}
       data-tone={tone}
       data-variant={outcome ? undefined : variant}
@@ -255,7 +252,7 @@ export function AgentThinking({
   // A new label (the next step, or the words of the end) scrambles into place; the light on it waits until it has settled.
   const frame = useScramble(words);
   return (
-    <div className={join("fui-agent-thinking", className)} data-status={working ? undefined : status} data-tone={tone} role="status" {...props}>
+    <div className={classes("fui-agent-thinking", className)} data-status={working ? undefined : status} data-tone={tone} role="status" {...props}>
       <AgentMark outcome={working ? undefined : status} tone={tone} variant={variant ?? kind.variant} />
       <WorkLabel className="fui-agent-thinking-label" frame={frame} shimmer={shimmer && working} tone={tone}>
         {words}
@@ -288,7 +285,7 @@ export function WorkLabel({
 }) {
   return (
     <span
-      className={join(className, "fui-scramble-text", shimmer && "fui-shimmer-text")}
+      className={classes(className, "fui-scramble-text", shimmer && "fui-shimmer-text")}
       data-scrambling={frame !== null || undefined}
       data-tone={shimmer && tone === "light" ? "light" : undefined}
     >
@@ -414,7 +411,7 @@ export function TaskList({ tasks, title, label = "Tasks", labels: labelOverrides
     <section
       aria-label={title ? undefined : label}
       aria-labelledby={title ? titleId : undefined}
-      className={join("fui-task-list", className)}
+      className={classes("fui-task-list", className)}
       data-settled={allSettled || undefined}
       {...props}
     >
@@ -435,7 +432,7 @@ export function TaskList({ tasks, title, label = "Tasks", labels: labelOverrides
         {tasks.map((task) => (
           <li
             aria-current={task.status === "running" ? "step" : undefined}
-            className={join("fui-task", stagger.has(task.id) && "fui-rise")}
+            className={classes("fui-task", stagger.has(task.id) && "fui-rise")}
             data-status={task.status}
             key={task.id}
             style={arrival(stagger, task.id)}
@@ -546,7 +543,7 @@ export function ContextMeter({
   const percent = formatPercent(Math.round(share * 100), locale);
   const reading = labels.of(format(used), format(limit));
   return (
-    <div className={join("fui-context-meter", className)} data-tone={tone} {...props}>
+    <div className={classes("fui-context-meter", className)} data-tone={tone} {...props}>
       <div className="fui-context-meter-head">
         <span className="fui-context-meter-label">{label}</span>
         <span className="fui-context-meter-reading">
@@ -805,7 +802,7 @@ export function GenerationFrame({
     ) : null;
   return (
     <figure
-      className={join("fui-generation", className)}
+      className={classes("fui-generation", className)}
       data-effect={page ? undefined : effect}
       data-kind={page ? "document" : motion ? "video" : undefined}
       data-status={status}

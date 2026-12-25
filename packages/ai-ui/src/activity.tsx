@@ -12,14 +12,11 @@ import {
 } from "./chat-icons";
 import { SourceFavicon, hostnameFromUrl, sourcePath, type FaviconResolver } from "./citations";
 import { WorkLabel, useArrivals, useWorkTime } from "./agent";
-
-function join(...values: Array<string | false | null | undefined>) {
-  return values.filter(Boolean).join(" ");
-}
+import { classes } from "./shared";
 
 export function ActivityIcon({ icon, live, className }: { icon: ReactNode; live: boolean; className?: string }) {
   return (
-    <span className={join("fui-activity-icon", className)} data-live={live || undefined}>
+    <span className={classes("fui-activity-icon", className)} data-live={live || undefined}>
       {icon}
       <span aria-hidden className="fui-activity-dot" />
     </span>
@@ -87,7 +84,7 @@ export function ActivityDisclosure({
   );
   if (children == null || children === false) {
     return (
-      <div aria-live="polite" className={join("fui-activity", className)} data-live={live || undefined} role="status">
+      <div aria-live="polite" className={classes("fui-activity", className)} data-live={live || undefined} role="status">
         <div className="fui-activity-row">
           <ActivityIcon icon={icon} live={live} />
           {text}
@@ -98,7 +95,7 @@ export function ActivityDisclosure({
   return (
     <Collapsible
       aria-live="polite"
-      className={join("fui-activity", className)}
+      className={classes("fui-activity", className)}
       data-live={live || undefined}
       onOpenChange={setOpen}
       open={open}
@@ -205,7 +202,7 @@ export function ReasoningDisclosure({
   const seconds = durationSeconds ?? measured;
   return (
     <ActivityDisclosure
-      className={join("fui-reasoning", className)}
+      className={classes("fui-reasoning", className)}
       icon={icon}
       label={reasoningLabel(streaming, seconds, labels)}
       live={streaming}
@@ -519,7 +516,7 @@ export function SearchStepsDisclosure({
   const text = label ?? searchLabel(phase, sourceCount, countSearches(steps), labels, locale);
   return (
     <ActivityDisclosure
-      className={join("fui-search-activity", className)}
+      className={classes("fui-search-activity", className)}
       defaultOpen={defaultOpen}
       icon={icon}
       label={text}
@@ -558,7 +555,7 @@ export function SourceTally({ sources, label, locale: ownLocale, max = 8, favico
   const unique = uniqueUrls(sources);
   const stagger = useArrivals(unique);
   return (
-    <div className={join("fui-source-tally", className)} {...props}>
+    <div className={classes("fui-source-tally", className)} {...props}>
       <span className="fui-source-tally-label">{label ?? labels.reviewing}</span>
       <Readout className="fui-source-tally-count" value={formatCount(unique.length, locale)} />
       {unique.length > 0 ? (

@@ -171,6 +171,7 @@ export {
   ChatComposer,
   ComposerButton,
   ComposerToggle,
+  type ChatComposerLabels,
   type ChatComposerProps,
   type ChatComposerStatus,
 } from "./composer";

@@ -10,13 +10,13 @@ import {
 
 import type { LocalUsageSnapshotV2 } from "./contracts";
 import {
-  accountsClasses,
   accountsReason,
   synchronizedConsumptionLabels,
   type AccountsHeadingLevel,
   type ConsumptionViewLabelOverrides,
   type SynchronizedConsumptionLabels,
 } from "./accounts-labels";
+import { classes } from "./shared";
 export type ConsumptionSnapshot = LocalUsageSnapshotV2;
 const empty = (key: string): ConsumptionTotal => ({
   key,
@@ -204,7 +204,7 @@ export function SynchronizedConsumption({
   const carries = className !== undefined || Object.keys(props).length > 0;
   if (!carries) return body;
   return (
-    <div {...props} className={accountsClasses("fb-consumption", className)}>
+    <div {...props} className={classes("fb-consumption", className)}>
       {body}
     </div>
   );

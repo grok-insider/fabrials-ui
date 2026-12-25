@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Spinner, Tooltip, TooltipContent, TooltipTrigger, formatDuration, useLocale, useRecorder } from "@fabrials/ui";
+import { Spinner, Tooltip, TooltipContent, TooltipTrigger, formatDuration, useLabels, useLocale, useRecorder } from "@fabrials/ui";
 import { MicIcon } from "./chat-icons";
+import { classes } from "./shared";
 
 export type VoiceInputStatus = "idle" | "requesting" | "recording" | "transcribing" | "error";
 
@@ -135,7 +136,7 @@ export function VoiceInputButtonView({
   onPress,
   className,
 }: VoiceInputButtonViewProps) {
-  const labels = { ...DEFAULT_LABELS, ...labelOverrides };
+  const labels = useLabels("voiceInput", DEFAULT_LABELS, labelOverrides);
   const locale = useLocale();
   const recording = status === "recording";
   const busy = status === "transcribing" || status === "requesting";
@@ -148,7 +149,7 @@ export function VoiceInputButtonView({
       aria-disabled={busy || disabled || undefined}
       aria-label={label}
       aria-pressed={recording}
-      className={["fui-voice-button", className].filter(Boolean).join(" ")}
+      className={classes("fui-voice-button", className)}
       data-status={status}
       onClick={() => {
         if (busy || disabled) return;
@@ -216,7 +217,7 @@ export function VoiceInputButton({
   unsupportedFallback = null,
   className,
 }: VoiceInputButtonProps) {
-  const labels = { ...DEFAULT_LABELS, ...labelOverrides };
+  const labels = useLabels("voiceInput", DEFAULT_LABELS, labelOverrides);
   const [error, setError] = useState<string | undefined>();
   const mountedRef = useRef(true);
   const handled = useRef<Blob | null>(null);

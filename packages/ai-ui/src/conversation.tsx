@@ -21,7 +21,7 @@ import {
   type Ref,
   type RefCallback,
 } from "react";
-import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, prefersReducedMotion } from "@fabrials/ui";
+import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, prefersReducedMotion, useLabels } from "@fabrials/ui";
 import {
   CHECKPOINT_LABELS,
   END_THRESHOLD,
@@ -49,17 +49,9 @@ import {
   type JumpAlign,
   type LockEvent,
 } from "./conversation-logic";
+import { assignRef, classes } from "./shared";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-function join(...values: Array<string | false | null | undefined>) {
-  return values.filter(Boolean).join(" ");
-}
-
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) (ref as { current: T | null }).current = value;
-}
 
 /** Whether something between `target` and the conversation would take a scroll toward its start itself (a tall code block). */
 function scrollsInside(target: EventTarget | null, scroller: HTMLElement) {
@@ -423,7 +415,7 @@ export function Conversation({ anchor = "end", stickKey, threshold = END_THRESHO
   );
   return (
     <EngineContext.Provider value={engine}>
-      <div className={join("fui-conversation", className)} data-anchor={anchor} data-slot="conversation" ref={setRoot} {...props} />
+      <div className={classes("fui-conversation", className)} data-anchor={anchor} data-slot="conversation" ref={setRoot} {...props} />
     </EngineContext.Provider>
   );
 }
@@ -480,7 +472,7 @@ export function ConversationContent({
     <div
       aria-label={props["aria-labelledby"] ? undefined : label}
       aria-live={live}
-      className={join("fui-conversation-content", className)}
+      className={classes("fui-conversation-content", className)}
       data-align={measure && align === "center" ? "center" : undefined}
       data-measure={measure || undefined}
       data-slot="conversation-content"
@@ -489,7 +481,7 @@ export function ConversationContent({
       {...props}
       ref={setScroller}
     >
-      <div className={join("fui-conversation-column", columnClassName)} ref={column}>
+      <div className={classes("fui-conversation-column", columnClassName)} ref={column}>
         {children}
       </div>
     </div>
@@ -541,7 +533,7 @@ export type ConversationScrollButtonProps = Omit<ComponentProps<typeof Button>, 
  */
 export function ConversationScrollButton({
   align = "center",
-  labels,
+  labels: ownLabels,
   behavior,
   unread: unreadProp,
   tooltip = true,
@@ -553,7 +545,7 @@ export function ConversationScrollButton({
 }: ConversationScrollButtonProps) {
   const engine = useEngine("ConversationScrollButton");
   const snapshot = useSnapshot(engine);
-  const text = { ...SCROLL_BUTTON_LABELS, ...labels };
+  const text = useLabels("conversationScrollButton", SCROLL_BUTTON_LABELS, ownLabels);
   const unread = unreadProp === false ? 0 : (unreadProp ?? snapshot.unread);
   const hasNew = unreadProp === false ? false : snapshot.hasNew;
   const name = scrollButtonName(text, unread, hasNew);
@@ -569,7 +561,7 @@ export function ConversationScrollButton({
   const button = (
     <Button
       aria-label={name}
-      className={join("fui-conversation-jump", className)}
+      className={classes("fui-conversation-jump", className)}
       data-align={align}
       data-slot="conversation-scroll-button"
       data-visible={visible || undefined}
@@ -677,7 +669,7 @@ export type ConversationCheckpointsProps = Omit<ComponentProps<"div">, "children
  */
 export function ConversationCheckpoints({
   selector = '[data-role="user"]',
-  labels,
+  labels: ownLabels,
   behavior,
   offset,
   className,
@@ -687,7 +679,7 @@ export function ConversationCheckpoints({
 }: ConversationCheckpointsProps) {
   const engine = useEngine("ConversationCheckpoints");
   const version = useSyncExternalStore(engine.subscribe, engine.version, () => 0);
-  const text = { ...CHECKPOINT_LABELS, ...labels };
+  const text = useLabels("conversationCheckpoints", CHECKPOINT_LABELS, ownLabels);
   const [checkpoints, setCheckpoints] = useState<Checkpoint[]>([]);
   const [active, setActive] = useState(-1);
   const [viewport, setViewport] = useState(0);
@@ -793,7 +785,7 @@ export function ConversationCheckpoints({
       <div
         aria-label={text.rail}
         aria-orientation="vertical"
-        className={join("fui-conversation-rail", className)}
+        className={classes("fui-conversation-rail", className)}
         data-slot="conversation-checkpoints"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(null);
@@ -847,7 +839,7 @@ export type ConversationEmptyProps = Omit<ComponentProps<"div">, "title"> & {
 /** What a conversation shows before its first message, centred in it. Render it in place of `ConversationContent`. */
 export function ConversationEmpty({ title = "No messages yet", description, icon, className, children, ...props }: ConversationEmptyProps) {
   return (
-    <div className={join("fui-conversation-empty", className)} data-slot="conversation-empty" {...props}>
+    <div className={classes("fui-conversation-empty", className)} data-slot="conversation-empty" {...props}>
       {children ?? (
         <>
           {icon ? <div className="fui-conversation-empty-icon">{icon}</div> : null}
@@ -890,5 +882,5 @@ export function ConversationFooter({ fade = true, className, ref, ...props }: Co
     },
     [ref],
   );
-  return <div className={join("fui-conversation-footer", className)} data-fade={fade || undefined} data-slot="conversation-footer" ref={setNode} {...props} />;
+  return <div className={classes("fui-conversation-footer", className)} data-fade={fade || undefined} data-slot="conversation-footer" ref={setNode} {...props} />;
 }

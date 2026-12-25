@@ -5,6 +5,7 @@ import { CodeLines, LanguageIcon, useCopy, useOverflowTabStop } from "@fabrials/
 import { CheckIcon, CopyIcon, DownloadIcon } from "./chat-icons";
 import { codeFilename } from "./format";
 import { useLabels } from "@fabrials/ui";
+import { classes } from "./shared";
 
 export { codeFilename } from "./format";
 
@@ -118,7 +119,7 @@ export function CodeBlock({
   const downloadLabel = ownDownloadLabel ?? labels.download;
   return (
     <div
-      className={["fui-code-block", className].filter(Boolean).join(" ")}
+      className={classes("fui-code-block", className)}
       data-language={label}
       data-line-numbers={lineNumbers || undefined}
       data-wrap={wrap || undefined}

@@ -11,7 +11,9 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  useLabels,
 } from "@fabrials/ui";
+import { classes } from "./shared";
 
 export type ComposerOption = {
   value: string;
@@ -50,7 +52,7 @@ export type ComposerSelectProps = {
   className?: string;
 };
 
-const joined = (...values: Array<string | false | null | undefined>) => values.filter(Boolean).join(" ");
+const NO_LABELS: ComposerSelectLabels = {};
 
 /**
  * A composer pill that picks one of a few: a model, a reasoning effort, a mode. It looks and measures like `ComposerToggle`,
@@ -67,15 +69,16 @@ export function ComposerSelect({
   defaultOpen = false,
   disabled = false,
   formatValue,
-  labels,
+  labels: ownLabels,
   name,
   id,
   className,
 }: ComposerSelectProps) {
+  const labels = useLabels("composerSelect", NO_LABELS, ownLabels);
   const chosen = options.find((option) => option.value === value);
   const valueLabel = chosen ? (formatValue?.(chosen) ?? chosen.label) : value;
   const usual = defaultValue ?? options[0]?.value;
-  const named = labels?.name?.(label, valueLabel) ?? `${label}: ${valueLabel}`;
+  const named = labels.name?.(label, valueLabel) ?? `${label}: ${valueLabel}`;
   return (
     <Select
       defaultOpen={defaultOpen}
@@ -89,7 +92,7 @@ export function ComposerSelect({
       <SelectTrigger
         aria-label={named}
         id={id}
-        className={joined("fui-composer-pill", "fui-composer-select", className)}
+        className={classes("fui-composer-pill", "fui-composer-select", className)}
         data-state={value === usual ? "off" : "on"}
         title={named}
       >
@@ -151,7 +154,7 @@ export function ComposerMenu({
         render={
           <button
             aria-label={label}
-            className={joined("fui-composer-pill", "fui-composer-menu", className)}
+            className={classes("fui-composer-pill", "fui-composer-menu", className)}
             data-icon-only={text ? undefined : true}
             disabled={disabled}
             title={text ? undefined : label}

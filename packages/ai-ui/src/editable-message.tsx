@@ -2,9 +2,10 @@
 // Origin: Fabrials, 0.12 (from Radiant's components/chat/chat-thread.tsx, where a sent message is edited in place).
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from "react";
-import { Button, Textarea } from "@fabrials/ui";
+import { Button, Textarea, useLabels } from "@fabrials/ui";
 import { MessageAction, type MessageActionProps } from "./chat-message";
 import { PencilIcon } from "./chat-icons";
+import { classes } from "./shared";
 
 export type EditableMessageLabels = {
   /** Why the send key is unavailable while the field holds nothing. */
@@ -23,10 +24,6 @@ const LABELS: EditableMessageLabels = {
   pending: "Sending your message.",
   failed: "The message could not be sent.",
 };
-
-function join(...values: Array<string | false | null | undefined>) {
-  return values.filter(Boolean).join(" ");
-}
 
 function reasonOf(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message) return error.message;
@@ -84,7 +81,7 @@ export function EditableMessage({
   className,
   ...props
 }: EditableMessageProps) {
-  const text = { ...LABELS, ...labels };
+  const text = useLabels("editableMessage", LABELS, labels);
   const field = useRef<HTMLTextAreaElement | null>(null);
   const restore = useRef(false);
   const done = useRef(false);
@@ -156,7 +153,7 @@ export function EditableMessage({
     <form
       {...props}
       aria-busy={working || undefined}
-      className={join("fui-editable-message", className)}
+      className={classes("fui-editable-message", className)}
       data-slot="editable-message"
       onSubmit={(event) => {
         event.preventDefault();

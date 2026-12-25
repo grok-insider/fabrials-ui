@@ -482,12 +482,3 @@ export const migrationReviewLabels: MigrationReviewLabels = {
 export function accountsReason(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
-
-/** Class names without the empty ones, in the order they were given. */
-export function accountsClasses(
-  ...values: Array<string | false | null | undefined>
-) {
-  return values
-    .filter((value): value is string => typeof value === "string" && value.length > 0)
-    .join(" ");
-}

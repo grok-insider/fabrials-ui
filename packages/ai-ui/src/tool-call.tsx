@@ -5,7 +5,8 @@
 import type { ComponentProps, ReactNode } from "react";
 import { ActivityDisclosure } from "./activity";
 import { AgentMark } from "./agent";
-import { CodeLines, formatDuration, useLocale } from "@fabrials/ui";
+import { CodeLines, formatDuration, useLabels, useLocale } from "@fabrials/ui";
+import { classes } from "./shared";
 
 export type ToolCallState = "pending" | "running" | "done" | "error" | "denied";
 
@@ -99,21 +100,21 @@ const MARK_VARIANTS: Record<ToolCallState, "orbit" | undefined> = { pending: "or
  * given and what it answered. Failed and denied calls open by themselves, since their reason is what a reader wants first.
  */
 export function ToolCall({ name, state, input, output, error, duration, icon, defaultOpen, labels, className, ...props }: ToolCallProps) {
-  const text = { ...LABELS, ...labels };
-  const said = toolCallLabel(state, name, duration, labels, useLocale());
+  const text = useLabels("toolCall", LABELS, labels);
+  const said = toolCallLabel(state, name, duration, text, useLocale());
   const mark = icon ?? <AgentMark outcome={state === "done" ? "done" : state === "error" || state === "denied" ? "failed" : undefined} variant={MARK_VARIANTS[state]} />;
   const payload = toolPayload(input);
   const result = toolPayload(output);
   const hasBody = Boolean(payload || result || (state === "error" && error));
   if (!hasBody) {
     return (
-      <div {...props} className={["fui-tool-call", className].filter(Boolean).join(" ")} data-slot="tool-call" data-state={state}>
+      <div {...props} className={classes("fui-tool-call", className)} data-slot="tool-call" data-state={state}>
         <ActivityDisclosure icon={<span className="fui-tool-call-mark">{mark}</span>} label={said} live={state === "running"} timer={state === "running"} />
       </div>
     );
   }
   return (
-    <div {...props} className={["fui-tool-call", className].filter(Boolean).join(" ")} data-slot="tool-call" data-state={state}>
+    <div {...props} className={classes("fui-tool-call", className)} data-slot="tool-call" data-state={state}>
       <ActivityDisclosure
         defaultOpen={defaultOpen ?? state === "error"}
         icon={<span className="fui-tool-call-mark">{mark}</span>}

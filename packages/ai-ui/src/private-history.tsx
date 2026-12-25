@@ -4,12 +4,12 @@ import { Button, StatePanel, useLocale, dateFormat, numberFormat } from "@fabria
 import * as React from "react";
 import type { PrivateRecentPage, PrivateStoredObservation, ProviderOutput } from "./contracts";
 import {
-  accountsClasses,
   accountsReason,
   privateHistoryLabels,
   type AccountsHeadingLevel,
   type PrivateHistoryLabels,
 } from "./accounts-labels";
+import { classes } from "./shared";
 
 export function PrivateHistoryView({
   fetchPage,
@@ -81,7 +81,7 @@ export function PrivateHistoryView({
   return (
     <section
       {...props}
-      className={accountsClasses("fb-history", className)}
+      className={classes("fb-history", className)}
       aria-label={ariaLabel ?? (heading ? undefined : text.region)}
     >
       {heading ? (

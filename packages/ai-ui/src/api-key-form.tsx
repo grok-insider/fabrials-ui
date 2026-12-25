@@ -11,7 +11,6 @@ import {
 
 import * as React from "react";
 import {
-  accountsClasses,
   accountsReason,
   apiKeyFieldsLabels,
   apiKeyFormLabels,
@@ -19,6 +18,7 @@ import {
   type ApiKeyFieldsLabels,
   type ApiKeyFormLabels,
 } from "./accounts-labels";
+import { classes } from "./shared";
 
 export interface ApiKeyEnrollment {
   provider: string;
@@ -55,7 +55,7 @@ export function ApiKeyFields({
 }) {
   const text = { ...apiKeyFieldsLabels, ...labels };
   return (
-    <div {...props} className={accountsClasses("fb-form", className)}>
+    <div {...props} className={classes("fb-form", className)}>
       <Label>
         {text.provider}
         <NativeSelect
@@ -159,7 +159,7 @@ export function ApiKeyForm({
     }
   }
   return (
-    <Card {...props} className={accountsClasses("fb-card-layout", className)}>
+    <Card {...props} className={classes("fb-card-layout", className)}>
       <CardHeader>
         <Heading>{text.title}</Heading>
         <p className="fb-muted">{text.description}</p>

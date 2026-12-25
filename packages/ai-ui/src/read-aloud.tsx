@@ -3,7 +3,7 @@
 // time, the browser's when there is no loader. The reader itself is the library's `useSpeech`.
 
 import type { ReactNode } from "react";
-import { Spinner, useHydrated, useSpeech, speakableText, type Speech, type SpeechClipLoader } from "@fabrials/ui";
+import { Spinner, useHydrated, useLabels, useSpeech, speakableText, type Speech, type SpeechClipLoader } from "@fabrials/ui";
 import { MessageAction } from "./chat-message";
 
 // Lucide (ISC, lucide.dev) path data, copied so @fabrials/ai-ui stays free of an icon dependency.
@@ -44,6 +44,8 @@ export type ReadAloudLabels = {
   stop?: string;
 };
 
+const LABELS: Required<ReadAloudLabels> = { read: "Read aloud", stop: "Stop reading" };
+
 export type ReadAloudActionProps = {
   /** The answer as markdown: read as plain words, without code, maths or marks. */
   text: string;
@@ -66,12 +68,13 @@ export type ReadAloudActionProps = {
  */
 export function ReadAloudAction({ text, lang, loadClip, labels, speech, id = "read-aloud", className }: ReadAloudActionProps) {
   const hydrated = useHydrated();
+  const words = useLabels("readAloud", LABELS, labels);
   const own = useSpeech({ loadClip, lang });
   const reader = speech ?? own;
   if (!hydrated && loadClip === undefined && speech === undefined) return null;
   if (loadClip === undefined && speech === undefined && !canSpeak()) return null;
   const reading = reader.speaking;
-  const name = reading ? (labels?.stop ?? "Stop reading") : (labels?.read ?? "Read aloud");
+  const name = reading ? words.stop : words.read;
   const toggle = () => {
     if (reading) {
       reader.stop();

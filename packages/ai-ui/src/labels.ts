@@ -2,22 +2,42 @@
 import type { ReasoningLabels, SearchLabels } from "./activity";
 import type { AgentLabels, ContextMeterLabels, GenerationLabels, TaskListLabels } from "./agent";
 import type { AttachmentsLabels } from "./attachments";
+import type { AttachmentLabels } from "./attachments-logic";
 import type { MarkdownCalloutLabels } from "./callout";
 import type { SourcesLabels } from "./citations";
 import type { CodeBlockLabels } from "./code-block";
+import type { ChatComposerLabels } from "./composer";
+import type { ComposerSelectLabels } from "./composer-select";
+import type { ConversationCheckpointsLabels, ConversationScrollButtonLabels } from "./conversation-logic";
+import type { EditableMessageLabels } from "./editable-message";
+import type { ReadAloudLabels } from "./read-aloud";
+import type { SuggestionChipsLabels } from "./suggestion-chips";
+import type { ToolCallLabels } from "./tool-call";
+import type { VoiceInputLabels } from "./voice-input";
 
 declare module "@fabrials/ui" {
   interface FabrialsLabels {
     agent?: Partial<AgentLabels>;
     attachments?: Partial<AttachmentsLabels>;
     codeBlock?: Partial<CodeBlockLabels>;
+    composer?: Partial<ChatComposerLabels>;
+    composerSelect?: ComposerSelectLabels;
     contextMeter?: Partial<ContextMeterLabels>;
+    conversationCheckpoints?: Partial<ConversationCheckpointsLabels>;
+    conversationScrollButton?: Partial<ConversationScrollButtonLabels>;
+    editableMessage?: Partial<EditableMessageLabels>;
     generation?: Partial<GenerationLabels>;
     markdownCallout?: Partial<MarkdownCalloutLabels>;
+    readAloud?: ReadAloudLabels;
     reasoning?: ReasoningLabels;
     search?: Partial<SearchLabels>;
     sources?: Partial<SourcesLabels>;
+    suggestionChips?: SuggestionChipsLabels;
     taskList?: Partial<TaskListLabels>;
+    toolCall?: Partial<ToolCallLabels>;
+    /** The words of `useAttachments`: why an upload failed. */
+    uploads?: AttachmentLabels;
+    voiceInput?: VoiceInputLabels;
   }
 }
 

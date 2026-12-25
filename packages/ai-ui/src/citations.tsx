@@ -23,6 +23,7 @@ import {
 } from "@fabrials/ui";
 import { ChevronDownIcon } from "./chat-icons";
 import { hostnameFromUrl, sourcePath } from "./format";
+import { classes } from "./shared";
 
 export type CitationSource = {
   url: string;
@@ -177,10 +178,6 @@ export function useCitation(n: number | null | undefined) {
   };
 }
 
-function join(...values: Array<string | false | null | undefined>) {
-  return values.filter(Boolean).join(" ");
-}
-
 export function SourceFavicon({
   url,
   faviconUrl,
@@ -197,7 +194,7 @@ export function SourceFavicon({
   if (!src || failed === src) {
     const letter = hostnameFromUrl(url).replace(/[^\p{L}\p{N}]/gu, "").charAt(0).toUpperCase() || "?";
     return (
-      <span aria-hidden className={join("fui-source-favicon", "fui-source-favicon-letter", className)}>
+      <span aria-hidden className={classes("fui-source-favicon", "fui-source-favicon-letter", className)}>
         {letter}
       </span>
     );
@@ -206,7 +203,7 @@ export function SourceFavicon({
     <img
       alt=""
       aria-hidden
-      className={join("fui-source-favicon", className)}
+      className={classes("fui-source-favicon", className)}
       height={16}
       loading="lazy"
       onError={() => setFailed(src)}
@@ -259,7 +256,7 @@ export function CitationChip({
           <a
             {...rest}
             aria-label={labels.citation(number, label)}
-            className={join("fui-citation-chip", className)}
+            className={classes("fui-citation-chip", className)}
             data-active={isActive || undefined}
             data-citation={number}
             href={href}
@@ -412,7 +409,7 @@ export function SourceCard({
   return (
     <a
       {...props}
-      className={join("fui-source-card", className)}
+      className={classes("fui-source-card", className)}
       data-active={isActive || undefined}
       data-citation={number}
       href={url}
@@ -488,7 +485,7 @@ export function Sources({
   const preview = sources.slice(0, previewCount);
   return (
     <Collapsible
-      className={join("fui-sources", className)}
+      className={classes("fui-sources", className)}
       onOpenChange={(next) => {
         setOpenState(next);
         onOpenChange?.(next);

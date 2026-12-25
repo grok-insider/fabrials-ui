@@ -1,10 +1,10 @@
 import * as React from "react";
 import type { MigrationReview } from "./contracts";
 import {
-  accountsClasses,
   migrationReviewLabels,
   type MigrationReviewLabels,
 } from "./accounts-labels";
+import { classes } from "./shared";
 
 export function MigrationReviewDetails({
   review,
@@ -21,7 +21,7 @@ export function MigrationReviewDetails({
     <section
       {...props}
       aria-label={ariaLabel ?? text.region}
-      className={accountsClasses("fb-form", className)}
+      className={classes("fb-form", className)}
     >
       <p>
         <strong>{text.from}</strong> <code>{review.sourceEnvironment}</code>

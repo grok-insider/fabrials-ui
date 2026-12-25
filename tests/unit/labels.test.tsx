@@ -39,17 +39,27 @@ import {
   AgentThinking,
   AttachmentChip,
   Attachments,
+  ChatComposer,
   CitationChip,
   CodeBlock,
+  ComposerSelect,
   ContextMeter,
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+  EditableMessage,
   GenerationFrame,
+  ReadAloudAction,
   ReasoningDisclosure,
   SearchStepList,
   SearchStepsDisclosure,
   SourceCard,
   SourceTally,
   Sources,
+  SuggestionChips,
   TaskList,
+  ToolCall,
+  VoiceInputButtonView,
   attachmentDetail,
   searchDoneLabel,
   searchLabel,
@@ -951,4 +961,69 @@ test("CodeBlock: the keys and the body's name come from labels under its own pro
     ),
     /aria-label="Copiar esto"/,
   );
+});
+
+test("ToolCall: its sentence and the names of its parts come from labels", () => {
+  translates({
+    scope: "toolCall",
+    labels: { error: (name: string) => `${name} falló`, input: "Entrada", errorTitle: "Motivo", hide: "Ocultar" },
+    english: ["search_docs failed", "Input", "Hide details"],
+    translated: ["search_docs falló", "Entrada", "Ocultar"],
+    draw: (labels) => <ToolCall error="No answer." input={{ query: "tokens" }} labels={labels} name="search_docs" state="error" />,
+  });
+});
+
+test("the composer, its select and an edited message take the provider's words under their own props", () => {
+  const es = { label: "Mensaje", placeholder: "Escribe aquí", send: "Enviar mensaje", queue: "Dejar en cola", stop: "Detener" };
+  const composer = (props: Partial<Parameters<typeof ChatComposer>[0]> = {}) => <ChatComposer onSubmit={() => {}} {...props} />;
+  const spanish = (node: ReactElement) => words(render(<LabelsProvider labels={{ composer: es }}>{node}</LabelsProvider>));
+  for (const word of ["Message", "Send message"]) assert.ok(words(render(composer())).includes(word), word);
+  assert.ok(["Mensaje", "Escribe aquí", "Enviar mensaje"].every((word) => spanish(composer()).includes(word)));
+  assert.doesNotMatch(spanish(composer()), /Message|Send/);
+  const busy = spanish(composer({ onStop: () => {}, queueWhileBusy: true, status: "streaming" }));
+  assert.ok(busy.includes("Detener") && busy.includes("Dejar en cola") && !busy.includes("Stop"));
+  assert.match(spanish(composer({ sendLabel: "Preguntar" })), /Preguntar/, "the prop wins");
+
+  const select = <ComposerSelect label="Modelo" onValueChange={() => {}} options={[{ label: "Alto", value: "high" }]} value="high" />;
+  assert.match(render(select), /aria-label="Modelo: Alto"/);
+  assert.match(render(<LabelsProvider labels={{ composerSelect: { name: (label, value) => `${label}, ahora ${value}` } }}>{select}</LabelsProvider>), /aria-label="Modelo, ahora Alto"/);
+
+  translates({
+    scope: "editableMessage",
+    labels: { unchanged: "Cambia el mensaje para enviarlo." },
+    english: ["Change the message to send it."],
+    translated: ["Cambia el mensaje para enviarlo."],
+    draw: (labels) => <EditableMessage labels={labels} onCancel={() => {}} onSubmit={() => {}} value="Hola" />,
+  });
+});
+
+test("the jump key, reading aloud, follow-ups and dictation say the provider's words", () => {
+  translates({
+    scope: "conversationScrollButton",
+    labels: { jump: "Ir al final" },
+    english: ["Jump to latest"],
+    translated: ["Ir al final"],
+    draw: (labels) => (
+      <Conversation>
+        <ConversationContent>Hola</ConversationContent>
+        <ConversationScrollButton labels={labels} tooltip={false} />
+      </Conversation>
+    ),
+  });
+  translates({
+    scope: "readAloud",
+    labels: { read: "Leer en voz alta" },
+    english: ["Read aloud"],
+    translated: ["Leer en voz alta"],
+    draw: (labels) => <ReadAloudAction labels={labels} loadClip={async () => new Blob()} text="Hola" />,
+  });
+  const chips = <SuggestionChips items={[{ id: "a", label: "Sigue" }]} onSelect={() => {}} />;
+  assert.match(render(<LabelsProvider labels={{ suggestionChips: { added: (count) => `${count} idea más` } }}>{chips}</LabelsProvider>), />1 idea más</);
+  translates({
+    scope: "voiceInput",
+    labels: { idle: "Dictar" },
+    english: ["Dictate"],
+    translated: ["Dictar"],
+    draw: (labels) => <VoiceInputButtonView labels={labels} status="idle" />,
+  });
 });

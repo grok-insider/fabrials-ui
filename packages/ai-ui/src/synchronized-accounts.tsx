@@ -5,13 +5,13 @@ import { Card, CardContent, CardHeader, Table, numberFormat, useClock, useLocale
 import { ProviderCard } from "./providers";
 import type { SynchronizedAccount } from "./contracts";
 import {
-  accountsClasses,
   linkedAccountUsageLabels,
   synchronizedAccountsLabels,
   type AccountsHeadingLevel,
   type LinkedAccountUsageLabels,
   type SynchronizedAccountsLabels,
 } from "./accounts-labels";
+import { classes } from "./shared";
 
 const level = (value: AccountsHeadingLevel): AccountsHeadingLevel =>
   Math.min(6, value + 1) as AccountsHeadingLevel;
@@ -67,7 +67,7 @@ export function SynchronizedAccounts({
     <section
       {...props}
       aria-label={ariaLabel ?? text.region}
-      className={accountsClasses("fb-synchronized-accounts", className)}
+      className={classes("fb-synchronized-accounts", className)}
     >
       {!includeLinked && (
         <header>
@@ -183,7 +183,7 @@ export function LinkedAccountUsage({
   return (
     <details
       {...props}
-      className={accountsClasses("fb-linked-account-usage", className)}
+      className={classes("fb-linked-account-usage", className)}
     >
       <summary>{text.sources(accounts.length)}</summary>
       <SynchronizedAccounts

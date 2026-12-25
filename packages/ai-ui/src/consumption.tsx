@@ -15,13 +15,13 @@ import * as React from "react";
 
 import type { ConsumptionReport as Report, SourceStatus } from "./contracts";
 import {
-  accountsClasses,
   consumptionViewLabels,
   type AccountsHeadingLevel,
   type ConsumptionGroup,
   type ConsumptionViewLabelOverrides,
   type ConsumptionViewLabels,
 } from "./accounts-labels";
+import { classes } from "./shared";
 export type { ConsumptionTotal } from "./contracts";
 export type ConsumptionSource = SourceStatus;
 export type ConsumptionReport = Omit<Report, "records" | "records_truncated">;
@@ -175,7 +175,7 @@ export function ConsumptionView({
   const carries = className !== undefined || Object.keys(props).length > 0;
   if (!carries) return body;
   return (
-    <div {...props} className={accountsClasses("fb-consumption", className)}>
+    <div {...props} className={classes("fb-consumption", className)}>
       {body}
     </div>
   );

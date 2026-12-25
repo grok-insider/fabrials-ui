@@ -3,12 +3,9 @@
 import { useLayoutEffect, useRef, type ComponentProps, type HTMLAttributes, type ReactNode } from "react";
 import { Button, CopyStatus, LocalTime, Tooltip, TooltipContent, TooltipTrigger, useCopy } from "@fabrials/ui";
 import { CheckIcon, CopyIcon } from "./chat-icons";
+import { classes } from "./shared";
 
 export type ChatRole = "user" | "assistant" | "system";
-
-function join(...values: Array<string | false | null | undefined>) {
-  return values.filter(Boolean).join(" ");
-}
 
 export type ChatMessageProps = HTMLAttributes<HTMLDivElement> & {
   from: ChatRole;
@@ -108,13 +105,13 @@ export function ChatMessage({
   return (
     <div
       aria-busy={streaming || undefined}
-      className={join("fui-chat-message", className)}
+      className={classes("fui-chat-message", className)}
       data-pin-actions={pinActions || undefined}
       data-role={from}
       data-streaming={streaming || undefined}
       {...props}
     >
-      <div className={join("fui-chat-message-body", bodyClassName)} ref={body}>
+      <div className={classes("fui-chat-message-body", bodyClassName)} ref={body}>
         {children}
         {streaming ? <span aria-hidden="true" className="fui-stream-caret" ref={caret} /> : null}
       </div>
@@ -124,7 +121,7 @@ export function ChatMessage({
 }
 
 export function MessageActions({ className, ...props }: ComponentProps<"div">) {
-  return <div className={join("fui-message-actions", className)} {...props} />;
+  return <div className={classes("fui-message-actions", className)} {...props} />;
 }
 
 export type MessageActionProps = Omit<ComponentProps<typeof Button>, "children"> & {
@@ -137,7 +134,7 @@ export function MessageAction({ label, tooltip, children, className, ...props }:
   const button = (
     <Button
       aria-label={label}
-      className={join("fui-message-action", className)}
+      className={classes("fui-message-action", className)}
       size="icon-sm"
       type="button"
       variant="ghost"
@@ -213,13 +210,13 @@ export type MessageTimestampProps = {
 
 export function MessageTimestamp({ dateTime, label, detail, date, locale, timeZone, format = "message", className }: MessageTimestampProps) {
   if (date !== undefined && date !== null) {
-    return <LocalTime className={join("fui-message-time", className)} format={format} locale={locale} timeZone={timeZone} titleFormat="dateTime" value={date} />;
+    return <LocalTime className={classes("fui-message-time", className)} format={format} locale={locale} timeZone={timeZone} titleFormat="dateTime" value={date} />;
   }
   if (dateTime === undefined || label === undefined) return null;
-  const time = <time className={join("fui-message-time", className)} dateTime={dateTime} />;
+  const time = <time className={classes("fui-message-time", className)} dateTime={dateTime} />;
   if (!detail) {
     return (
-      <time className={join("fui-message-time", className)} dateTime={dateTime}>
+      <time className={classes("fui-message-time", className)} dateTime={dateTime}>
         {label}
       </time>
     );

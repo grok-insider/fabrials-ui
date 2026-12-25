@@ -13,12 +13,31 @@ import {
   type Ref,
   type TextareaHTMLAttributes,
 } from "react";
-import { Button, Spinner, Toggle, Tooltip, TooltipContent, TooltipTrigger, WorkingLight } from "@fabrials/ui";
+import { Button, Spinner, Toggle, Tooltip, TooltipContent, TooltipTrigger, WorkingLight, useLabels } from "@fabrials/ui";
 import { ArrowUpIcon, SquareIcon } from "./chat-icons";
+import { assignRef, classes } from "./shared";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export type ChatComposerStatus = "ready" | "submitting" | "streaming";
+
+/** The composer's words, as a `LabelsProvider` sets them (scope `composer`). The props of the same meaning win over them. */
+export type ChatComposerLabels = {
+  /** The field's name. */
+  label: string;
+  placeholder: string;
+  send: string;
+  queue: string;
+  stop: string;
+};
+
+const COMPOSER_LABELS: ChatComposerLabels = {
+  label: "Message",
+  placeholder: "Message",
+  send: "Send message",
+  queue: "Queue message",
+  stop: "Stop",
+};
 
 export type ChatComposerProps = {
   value?: string;
@@ -51,11 +70,6 @@ export type ChatComposerProps = {
   className?: string;
 };
 
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) (ref as { current: T | null }).current = value;
-}
-
 export function ChatComposer({
   value: valueProp,
   defaultValue = "",
@@ -67,11 +81,11 @@ export function ChatComposer({
   disabled = false,
   submitDisabled = false,
   allowEmptySubmit = false,
-  placeholder = "Message",
-  label = "Message",
-  sendLabel = "Send message",
-  queueLabel = "Queue message",
-  stopLabel = "Stop",
+  placeholder: ownPlaceholder,
+  label: ownLabel,
+  sendLabel: ownSendLabel,
+  queueLabel: ownQueueLabel,
+  stopLabel: ownStopLabel,
   attachments,
   tools,
   trailing,
@@ -84,6 +98,12 @@ export function ChatComposer({
   working,
   className,
 }: ChatComposerProps) {
+  const labels = useLabels("composer", COMPOSER_LABELS);
+  const placeholder = ownPlaceholder ?? labels.placeholder;
+  const label = ownLabel ?? labels.label;
+  const sendLabel = ownSendLabel ?? labels.send;
+  const queueLabel = ownQueueLabel ?? labels.queue;
+  const stopLabel = ownStopLabel ?? labels.stop;
   const [inner, setInner] = useState(defaultValue);
   const value = valueProp ?? inner;
   const local = useRef<HTMLTextAreaElement | null>(null);
@@ -160,7 +180,7 @@ export function ChatComposer({
   return (
     <form
       aria-busy={busy || undefined}
-      className={["fui-composer", className].filter(Boolean).join(" ")}
+      className={classes("fui-composer", className)}
       data-disabled={disabled || undefined}
       data-status={status}
       data-working={(working ?? busy) || undefined}

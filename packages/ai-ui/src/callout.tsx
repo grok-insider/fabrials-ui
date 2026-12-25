@@ -6,12 +6,9 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { useLabels } from "@fabrials/ui";
 import { calloutKind, type CalloutKind } from "./markdown";
+import { classes } from "./shared";
 
 type IconProps = ComponentProps<"svg">;
-
-function join(...values: Array<string | false | null | undefined>) {
-  return values.filter(Boolean).join(" ");
-}
 
 function icon(paths: ReactNode) {
   return function Icon(props: IconProps) {
@@ -141,7 +138,7 @@ export function MarkdownCallout({ kind, title, icon: own, labels, className, chi
     <aside
       {...props}
       aria-labelledby={props["aria-labelledby"] ?? id}
-      className={join("fui-callout", className)}
+      className={classes("fui-callout", className)}
       data-kind={resolved}
       role={role}
     >

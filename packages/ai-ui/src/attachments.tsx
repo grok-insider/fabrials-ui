@@ -13,6 +13,7 @@ import {
   VideoIcon,
   XIcon,
 } from "./chat-icons";
+import { classes } from "./shared";
 
 export type AttachmentItem = {
   id: string;
@@ -146,7 +147,7 @@ export function AttachmentChip({
   return (
     <div
       aria-busy={uploading || undefined}
-      className={["fui-attachment", className].filter(Boolean).join(" ")}
+      className={classes("fui-attachment", className)}
       data-status={item.status ?? "ready"}
       data-variant={variant}
       title={variant === "grid" ? `${item.name}${detail ? ` · ${detail}` : ""}` : undefined}
@@ -240,7 +241,7 @@ export function Attachments({
   return (
     <ul
       aria-label={label ?? labels.label}
-      className={["fui-attachments", className].filter(Boolean).join(" ")}
+      className={classes("fui-attachments", className)}
       data-size={variant === "grid" && (canonicalSize(size, "md") ?? "md") === "sm" ? "sm" : undefined}
       data-variant={variant}
     >

@@ -23,7 +23,6 @@ import {
   validTimestamp,
 } from "./reset-expiry";
 import {
-  accountsClasses,
   balanceCardLabels,
   observationStatusLabels,
   providerCardLabels,
@@ -48,7 +47,7 @@ export function RoutingExplanation({
 }) {
   const text = { ...routingExplanationLabels, ...labels };
   return (
-    <p {...props} className={accountsClasses("fb-muted", className)}>
+    <p {...props} className={classes("fb-muted", className)}>
       {text.text}
     </p>
   );
@@ -84,7 +83,7 @@ export function RoutingPolicyForm({
   return (
     <form
       {...props}
-      className={accountsClasses("fb-form", className)}
+      className={classes("fb-form", className)}
       onSubmit={(event) => {
         event.preventDefault();
         if (valid && !pending) void onSave(on, numeric);
@@ -135,6 +134,7 @@ import type {
   MetricLine,
   ProviderOutput,
 } from "./contracts";
+import { classes } from "./shared";
 
 export function ResetInventory({
   observation,
@@ -176,7 +176,7 @@ export function ResetInventory({
   return (
     <section
       {...props}
-      className={accountsClasses("fb-observation", className)}
+      className={classes("fb-observation", className)}
       aria-label={ariaLabel ?? text.title}
     >
       <div className="fb-row">
@@ -294,7 +294,7 @@ export function ObservationStatus({
   return (
     <div
       {...props}
-      className={accountsClasses("fb-observation-status", className)}
+      className={classes("fb-observation-status", className)}
     >
       {observation.freshness === "stale" && <span>{text.stale}</span>}
       {validTimestamp(observation.observedAtMs) && (
@@ -342,7 +342,7 @@ export function BalanceCard({
   return (
     <section
       {...props}
-      className={accountsClasses("fb-observation", className)}
+      className={classes("fb-observation", className)}
       aria-label={ariaLabel ?? text.title}
     >
       <div className="fb-row">
@@ -419,7 +419,7 @@ export function ProviderCard({
       ),
   );
   return (
-    <Card {...props} className={accountsClasses("fb-card-layout", className)}>
+    <Card {...props} className={classes("fb-card-layout", className)}>
       <CardHeader className="fb-row">
         <div>
           <Heading>{provider.displayName}</Heading>
