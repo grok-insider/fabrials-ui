@@ -392,15 +392,14 @@ function SettingsDemo() {
     <main className="catalogue catalogue-settings">
       <PageHeader title="Workspace settings" description="Appearance, notifications and how this machine connects to Fabrials." />
       {/* One page of sections split by hairlines, not a column of cards. */}
-      <div className="catalogue-stack">
+      <div>
         <SettingsSection title="Appearance" description="Follow the system or choose a theme for Spanreed.">
           <ThemeSwitcher value={theme} onValueChange={setTheme} showLabels />
         </SettingsSection>
         <SettingsSection title="Notifications" description="Desktop notices when a quota resets or an account needs attention.">
-          <div className="catalogue-setting">
-            <Label htmlFor="settings-reset">Quota resets</Label>
-            <Switch id="settings-reset" checked={notify} onCheckedChange={setNotify} />
-          </div>
+          <Label className="fui-choice">
+            <Switch checked={notify} onCheckedChange={setNotify} /> Tell me when a quota resets
+          </Label>
         </SettingsSection>
         <SettingsSection
           title="Sharing"
@@ -426,7 +425,7 @@ function SettingsDemo() {
         <SettingsSection title="Remove this machine" description="Local history stays on disk; the link to Fabrials is revoked.">
           <div>
             <AlertDialog>
-              <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>Unlink machine</AlertDialogTrigger>
+              <AlertDialogTrigger render={<Button variant="outline" size="sm" />}>Unlink machine</AlertDialogTrigger>
               <AlertDialogContent>
                 <DialogHeader>
                   <AlertDialogTitle>Unlink this machine?</AlertDialogTitle>

@@ -707,26 +707,28 @@ const demos: Record<string, () => ReactNode> = {
   "recency-groups": () => <RecencyDemo />,
   "settings-section": () => (
     <Frame>
-      <SettingsSection
-        id="demo-profile"
-        title="Profile"
-        description="How other members see you in shared conversations."
-        status={<Badge tone="success">Saved</Badge>}
-      >
-        <Field label="Display name">{(props) => <Input {...props} name="display-name" defaultValue="Ada" />}</Field>
-      </SettingsSection>
-      <SettingsSection
-        id="demo-digest"
-        title="Daily digest"
-        description="Send a summary every morning in the workspace time zone."
-      >
-        <Label className="flex items-center gap-3">
-          <Switch defaultChecked /> Email me a daily digest
-        </Label>
-      </SettingsSection>
-      <SettingsSection id="demo-apps" title="Connected apps" status={<Badge>Loading</Badge>}>
-        <ShimmerText as="span">Checking connections</ShimmerText>
-      </SettingsSection>
+      <div>
+        <SettingsSection
+          id="demo-profile"
+          title="Profile"
+          description="How other members see you in shared conversations."
+          status={<Badge tone="success">Saved</Badge>}
+        >
+          <Field label="Display name">{(props) => <Input {...props} name="display-name" defaultValue="Ada" />}</Field>
+        </SettingsSection>
+        <SettingsSection
+          id="demo-digest"
+          title="Daily digest"
+          description="Send a summary every morning in the workspace time zone."
+        >
+          <Label className="flex items-center gap-3">
+            <Switch defaultChecked /> Email me a daily digest
+          </Label>
+        </SettingsSection>
+        <SettingsSection id="demo-apps" title="Connected apps" status={<Badge>Loading</Badge>}>
+          <ShimmerText as="span">Checking connections</ShimmerText>
+        </SettingsSection>
+      </div>
     </Frame>
   ),
   "suggestion-card": () => <SuggestionDemo />,

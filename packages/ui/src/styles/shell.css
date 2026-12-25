@@ -523,25 +523,32 @@
       background: CanvasText;
     }
   }
-  /* The section is the size container and an inner element is the grid, so the two columns follow the space the section
-     has (a sheet, a dialog, a page) instead of the viewport. inline-size: 100% because a container with inline containment
-     has no intrinsic width. */
+  /* The section is the size container and an inner element is the grid, so the two columns follow the space the section has (a sheet,
+     a dialog, a page) instead of the viewport. inline-size: 100% because a container with inline containment has no intrinsic width.
+     A stacked section has no name to ask for, so it keeps one column. */
   .fui-settings-section {
-    container: fui-settings-section / inline-size;
+    container-type: inline-size;
     inline-size: 100%;
     min-inline-size: 0;
-    padding-top: var(--fui-space-6);
-    border-top: 1px solid var(--fui-separator);
+    padding-block: var(--fui-space-6);
     color: var(--foreground);
     font-family: var(--fui-font-sans);
+  }
+  .fui-settings-section[data-layout="auto"] {
+    container-name: fui-settings-section;
+  }
+  .fui-settings-section:not(:first-child) {
+    border-block-start: 1px solid var(--fui-separator);
+  }
+  .fui-settings-section:first-child {
+    padding-block-start: 0;
+  }
+  .fui-settings-section:last-child {
+    padding-block-end: 0;
   }
   .fui-settings-section-layout {
     display: grid;
     gap: var(--fui-space-4);
-  }
-  .fui-settings-section:first-child {
-    padding-top: 0;
-    border-top: 0;
   }
   .fui-settings-section-intro {
     display: flex;
@@ -575,9 +582,43 @@
     min-width: 0;
   }
   @container fui-settings-section (min-width: 36rem) {
-    .fui-settings-section:not([data-layout="stacked"]) > .fui-settings-section-layout {
+    .fui-settings-section-layout {
       grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
       gap: var(--fui-space-8);
+    }
+    /* Beside the name a text shares its baseline, a control is centred on its line, and what is taller (a card, a picture) starts where
+       it starts. The strut is that line: aligning the name itself would let a tall text push it down. */
+    .fui-settings-section-layout::before {
+      content: "\200b";
+      grid-area: 1 / 1;
+      align-self: baseline;
+      font-size: var(--fui-text-md);
+      line-height: var(--fui-leading-md);
+    }
+    .fui-settings-section-intro {
+      grid-area: 1 / 1;
+    }
+    .fui-settings-section-body {
+      align-self: baseline;
+    }
+    /* Half of what the first control has over that line goes above it. Its own baseline would not do: with an icon first, it is the
+       icon's edge. */
+    .fui-settings-section-body:has(
+      > :is(.fui-button, .fui-input, .fui-toggle-group):first-child,
+      > :first-child > :is(.fui-button, .fui-input, .fui-toggle-group):first-child
+    ) {
+      --fui-settings-control: var(--fui-control-height);
+      align-self: start;
+      margin-block-start: calc((var(--fui-leading-md) - var(--fui-settings-control)) / 2);
+    }
+    .fui-settings-section-body:has(
+      > :is([data-size="sm"], .fui-button-size-sm):first-child,
+      > :first-child > :is([data-size="sm"], .fui-button-size-sm):first-child
+    ) {
+      --fui-settings-control: var(--fui-control-height-sm);
+    }
+    .fui-settings-section-body:has(> :is(.fui-button, .fui-input, .fui-toggle-group):only-child) {
+      margin-block-end: calc((var(--fui-leading-md) - var(--fui-settings-control)) / 2);
     }
   }
 }

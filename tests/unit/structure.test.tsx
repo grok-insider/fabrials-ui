@@ -181,11 +181,16 @@ test("settings section: the section is the size container, an inner grid answers
   assert.match(auto, /data-layout="auto"/);
   assert.match(auto, /aria-labelledby="[^"]+-heading"/);
   const section = declared(styles, ".fui-settings-section");
-  assert.equal(section.container, "fui-settings-section / inline-size");
+  assert.equal(section["container-type"], "inline-size");
   assert.equal(section["inline-size"], "100%"); // a container with inline containment has no intrinsic width
   assert.notEqual(section.display, "grid");
-  const layout = '.fui-settings-section:not([data-layout="stacked"]) > .fui-settings-section-layout';
-  assert.equal(declared(styles, layout, "@container fui-settings-section (min-width: 36rem)")["grid-template-columns"], "minmax(0, 13rem) minmax(0, 1fr)");
+  // The query asks for a name that only a section with two layouts has, so a stacked one keeps one column.
+  assert.equal(section["container-name"], undefined);
+  assert.equal(declared(styles, '.fui-settings-section[data-layout="auto"]')["container-name"], "fui-settings-section");
+  assert.equal(declared(styles, ".fui-settings-section-layout", "@container fui-settings-section (min-width: 36rem)")["grid-template-columns"], "minmax(0, 13rem) minmax(0, 1fr)");
+  // The line between two sections has the same space over it and under it, whatever holds them.
+  assert.equal(section["padding-block"], "var(--fui-space-6)");
+  assert.deepEqual(declared(styles, ".fui-settings-section:not(:first-child)"), { "border-block-start": "1px solid var(--fui-separator)" });
   // It answers to its own width, never the viewport's.
   for (const { at, selectors } of styleRules(styles)) if (selectors.includes(".fui-settings-section")) assert.doesNotMatch(String(at), /@media [^{]*width/);
 });

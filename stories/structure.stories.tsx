@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Archive, ChevronsUpDown, FileText, FolderOpen, Inbox, Plus, Search, Send, Settings, Star, Trash2, TriangleAlert } from "lucide-react";
 import {
@@ -23,6 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Field,
   Input,
   InputGroup,
   InputGroupAddon,
@@ -62,6 +63,9 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  Switch,
+  Textarea,
+  ThemeSwitcher,
   StatePanel,
   TooltipProvider,
   WorkspaceShell,
@@ -547,6 +551,41 @@ function SectionRows() {
   );
 }
 
+/** One of each thing a row holds: a control, a control with no words of its own, several, a text, a field, and what is taller than a line. */
+function RowKinds() {
+  const id = useId();
+  return (
+    <>
+      <SettingsSection title="Appearance" description="Follows your system unless you choose a theme." headingLevel={3}>
+        <ThemeSwitcher label="Theme" value="system" onValueChange={() => {}} showLabels />
+      </SettingsSection>
+      <SettingsSection title="Display name" headingLevel={3} headingProps={{ id: `${id}-name` }}>
+        <Input aria-labelledby={`${id}-name`} autoComplete="off" defaultValue="Ana Ruiz" name="display-name" />
+      </SettingsSection>
+      <SettingsSection title="Weekly summary" description="Every Monday morning, in your time zone." headingLevel={3} headingProps={{ id: `${id}-weekly` }}>
+        <Switch aria-labelledby={`${id}-weekly`} defaultChecked />
+      </SettingsSection>
+      <SettingsSection title="Sessions" description="Three devices are signed in." status={<Badge tone="success">Verified</Badge>} headingLevel={3}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-2)" }}>
+          <Button variant="outline"><Settings aria-hidden />Review devices</Button>
+          <Button variant="ghost">Sign out everywhere</Button>
+        </div>
+      </SettingsSection>
+      <SettingsSection title="Storage" description="Mail, attachments and backups." headingLevel={3}>
+        <p style={{ margin: 0, fontSize: "var(--fui-text-sm)", lineHeight: "var(--fui-leading-sm)" }}>12.4 GB of 50 GB</p>
+      </SettingsSection>
+      <SettingsSection title="Signature" description="Added under every message you write." headingLevel={3}>
+        <Field label="Text">{(props) => <Textarea {...props} defaultValue="Ana Ruiz, planning" name="signature" rows={2} />}</Field>
+      </SettingsSection>
+      <SettingsSection title="Connected apps" description="They read your mail until you remove them." headingLevel={3}>
+        <div style={{ padding: "var(--fui-space-4)", borderRadius: "var(--fui-radius-plate)", background: "var(--fui-fill)", fontSize: "var(--fui-text-sm)", lineHeight: "var(--fui-leading-sm)" }}>
+          Calendar, since 4 March
+        </div>
+      </SettingsSection>
+    </>
+  );
+}
+
 function HeadingDemo() {
   const page = useRef<HTMLHeadingElement>(null);
   const section = useRef<HTMLHeadingElement>(null);
@@ -573,20 +612,32 @@ function SectionsPage() {
   return (
     <Page title="Sections" description="Sections that follow their container, and heading controls.">
       <Block title="A section follows its container" description="Two columns from 36rem of the section's own width, one column below it, whatever the viewport is.">
-        <Frame width={416}>
+        <Frame roomy width={416}>
           <SectionRows />
         </Frame>
-        <Frame width={992}>
+        <Frame roomy width={992}>
           <SectionRows />
         </Frame>
-        <Frame width={992}>
+        <Frame roomy width={992}>
           <SettingsSection title="Stacked on purpose" description="layout=stacked keeps one column at any width." layout="stacked" headingLevel={3}>
             <Button variant="outline">Choose</Button>
           </SettingsSection>
         </Frame>
       </Block>
+      <Block title="What a row can hold" description="Beside the name, a control is centred on its line, a text shares its baseline, and what is taller starts where it starts. The line between two rows has the same space over it and under it.">
+        <Frame roomy width={992}>
+          <div data-testid="rows-wide">
+            <RowKinds />
+          </div>
+        </Frame>
+        <Frame roomy width={358}>
+          <div data-testid="rows-narrow">
+            <RowKinds />
+          </div>
+        </Frame>
+      </Block>
       <Block title="Heading controls" description="A level for the outline of the page, a ref and an id for code that moves focus. A focused heading shows a ring.">
-        <Frame>
+        <Frame roomy>
           <HeadingDemo />
         </Frame>
       </Block>
