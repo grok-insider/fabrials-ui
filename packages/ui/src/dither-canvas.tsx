@@ -193,12 +193,13 @@ export function DitherCanvas({
 
     const paintPicture = (ctx: CanvasRenderingContext2D, size: DitherSize, image: CanvasImageSource) => {
       const natural = pictureSize(image);
-      if (mode === "channels") fill(ctx, size);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       if (fit === "contain") {
-        const rect = containFit(natural, size);
-        ctx.drawImage(image, rect.dx, rect.dy, rect.dw, rect.dh);
+        // On whole dots, so that its edges are straight.
+        const { dx, dy } = containFit(natural, size);
+        const [left, top] = [Math.round(dx), Math.round(dy)];
+        ctx.drawImage(image, left, top, size.width - 2 * left, size.height - 2 * top);
       } else {
         const rect = coverFit(natural, size);
         ctx.drawImage(image, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, size.width, size.height);

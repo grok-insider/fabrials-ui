@@ -62,6 +62,7 @@ const BAYER_RANK = Uint8Array.from(BAYER_8, (v) => Math.floor(v * 64));
  * Per-channel ordered dithering for images that keep their hues: each
  * channel is mapped into `lo…hi` (0–255), then quantised to `levels` evenly
  * spaced values, with the Bayer threshold choosing between the two nearest.
+ * Transparency has two levels: a dot is there or it is not.
  */
 export function ditherChannels(data: Uint8ClampedArray, width: number, levels: number, lo: number, hi: number): void {
   const steps = Math.max(2, Math.round(levels)) - 1;
@@ -84,7 +85,7 @@ export function ditherChannels(data: Uint8ClampedArray, width: number, levels: n
         const v = data[i + c]!;
         data[i + c] = value[lower[v]! + (toward[v]! > rank ? 1 : 0)]!;
       }
-      data[i + 3] = 255;
+      data[i + 3] = data[i + 3]! > rank * 4 ? 255 : 0;
     }
   }
 }

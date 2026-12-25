@@ -73,6 +73,12 @@ test("per-channel dithering lands every channel on a level within range", () => 
   ditherChannels(data, 16, 4, 10, 100);
   const levels = new Set([10, 40, 70, 100]);
   for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) assert.ok(levels.has(data[i + c]!));
+  // Round a contained picture there is nothing, and half of what is half there is dots.
+  for (const [alpha, dots] of [[0, 0], [128, 32], [255, 64]] as const) {
+    const veil = gray(8, 8, () => 90).map((value, i) => (i % 4 === 3 ? alpha : value));
+    ditherChannels(veil, 8, 4, 10, 100);
+    assert.deepEqual([255, 0].map((there) => veil.filter((value, i) => i % 4 === 3 && value === there).length), [dots, 64 - dots]);
+  }
 });
 
 test("colour helpers and seeds are stable", () => {
