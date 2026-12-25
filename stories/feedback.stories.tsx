@@ -100,7 +100,7 @@ function StatePanelsPage() {
       title="State panels"
       description="A compact size and an inline variant for embedded regions: drawers, popovers, sidebars, list slots and palettes."
     >
-      <Block title="Every state, size sm (16 px padding)" description="The same icon and text as the default; only the padding changes.">
+      <Block title="Every state, size sm" description="The same icon and text as the default; only the padding changes.">
         <Frame bare width={358}>
           <div className="catalogue-stack">
             {states.map((item) => (
@@ -127,7 +127,7 @@ function StatePanelsPage() {
           <StatePanel state="empty" align="center" title="No folders yet" description="Create one to sort your mail." actions={<Button variant="secondary" size="sm">New folder</Button>} />
         </div>
       </Block>
-      <Block title="Centred and filling a region" description="fill takes the height of a region that has one: an empty reader pane. inline has no surface; sm keeps 16 px.">
+      <Block title="Centred and filling a region" description="fill takes the height of a region that has one: an empty reader pane. inline has no surface; sm keeps its padding.">
         <div className="catalogue-grid">
           <Frame height={220}>
             <StatePanel state="empty" align="center" variant="inline" size="sm" fill title="Select a message" description="Its content shows here." />

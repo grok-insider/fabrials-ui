@@ -91,6 +91,10 @@ What changes for a product in the pieces that show accounts, limits, usage, hist
 - It is one element with the mark in it, and it takes `style` and every other prop of a `span`.
 - A mark of one ink takes the ink of the text and the others keep their owner's colours: no rule of ours paints one.
 
+### `StatePanel`
+
+- `size="sm"` starts its words 20 px in (it was 16), on the line of a card, a table and a `Stat`. It is still 16 px over and under them.
+
 ### Classes
 
 - `.fb-form`, `.fb-muted`, `.fb-error` and `.fb-provider-icon` are still for your own markup. `.fb-muted` and `.fb-error` are 13 px on a line of 20 and have no margin (they were 12 and 14 px, with the margin of the browser). `.fb-form` still puts 16 px between its children, in one column of 40rem at most. It no longer lays out the `<label>`s in it: a box with its words is a `NativeCheckbox`, and a field with its name is a `Field`.
@@ -124,12 +128,14 @@ What changes for a product in the pieces that show accounts, limits, usage, hist
 
 - Rewritten, with a row and a sentence for each prop, under the name of its component where a page has several: Provider icon, Provider card, Routing policy and explanation, Synchronized accounts, Consumption view, Private history, API key form and Hosted migration. No route is new and none goes.
 - Their demos (`ui-demos-012c.tsx`) and examples (`examples/accounts-012.tsx`) have one clock, one zone and one language, so the server, the browser and a picture write the same.
+- The entry of `StatePanel` (`ui-catalog.ts:1560`) is not of this family and still says that "sm is 16 px of padding": it is 16 over and under, and 20 at the sides.
 
 ## Skill
 
 `references/components.md`:
 
 - `:34`, the row of a quota: "`Meter` (`variant="ruler"` under a figure), or `ProviderCard` for the limits of an account".
+- `:268`, the row of `StatePanel`: "`size="sm"` (16 px over and under and 20 at the sides, for embedded regions)".
 - `:406`: "`ProviderIcon` (`size`, or as large as your CSS says), `providerBrand` | Marks of AI providers and coding agents, in the ink of the text or in their owner's colours; hidden from a screen reader, so write the name beside it".
 - `:407`: "`ProviderCard` (`provider`, `children`), `ResetInventory`, `BalanceCard`, `ObservationStatus` | How much is left of each limit and when it comes back; the reset credits, the balance and the age of a reading on their own, without a plate, for a card of yours". `RoutingExplanation` and `RoutingPolicyForm` leave the row: they are deprecated.
 - `:408`: "`SynchronizedAccounts`, `LinkedAccountUsage` (the same as rows, inside the card of an account), `ConsumptionView`, `SynchronizedConsumption` (`load`, read again every minute), `PrivateHistoryView` (`fetchPage`) | What other machines report, what was used, and the readings one by one".
