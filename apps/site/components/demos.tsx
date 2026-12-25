@@ -312,13 +312,11 @@ function Explorer({
             key: "status",
             label: "Status",
             render: (p) => (
-              <Badge
+              <StatusDot
+                label={p.status}
                 size="sm"
                 tone={p.status === "Stable" ? "success" : "warning"}
-                dot
-              >
-                {p.status}
-              </Badge>
+              />
             ),
           },
         ]}

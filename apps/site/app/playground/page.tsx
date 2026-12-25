@@ -23,7 +23,7 @@ export default function Playground() {
           eyebrow={`Interactive lab · @fabrials/ui ${uiPackage.version}`}
           title="Playground"
           description="Explore live @fabrials/ai-ui agent runs, display settings, first-load skeletons, and shared WebMCP workflows. Every sandbox runs locally with synthetic data."
-          actions={<Badge tone="info" dot>9 interactive scenarios</Badge>}
+          actions={<Badge>9 interactive scenarios</Badge>}
         />
       </div>
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowUpRight } from "lucide-react";
-import { Badge, ShimmerText, WorkingLight } from "@fabrials/ui";
+import { ShimmerText, StatusDot, WorkingLight } from "@fabrials/ui";
 import { AgentThinking, ContextMeter, TaskList } from "@fabrials/ai-ui";
 import "./overview.css";
 
@@ -61,9 +61,7 @@ function WelcomePage() {
         <div className="ov-run" aria-label="An agent at work, synthetic">
           <div className="ov-run-head">
             <span className="ov-run-title">Migration run</span>
-            <Badge dot tone="info">
-              Live
-            </Badge>
+            <StatusDot label="Live" size="sm" tone="info" />
           </div>
           <AgentThinking label="Copying invoices in batches" startedAt={Date.now() - 74_000} variant="orbit" />
           <TaskList

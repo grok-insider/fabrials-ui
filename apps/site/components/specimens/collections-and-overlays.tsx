@@ -43,16 +43,11 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   /* ---------------------------------------------------------- Collections */
   badge: () => (
     <div className="flex flex-wrap items-center justify-center gap-1.5">
-      <Badge tone="info" dot>
-        Stormlight
-      </Badge>
-      <Badge tone="success" dot>
-        Healthy
-      </Badge>
-      <Badge tone="warning" dot>
-        Limited
-      </Badge>
-      <Badge>v0.12</Badge>
+      <Badge tone="info">Beta</Badge>
+      <Badge tone="success">Verified</Badge>
+      <Badge tone="warning">Limited</Badge>
+      <Badge variant="outline">MIT</Badge>
+      <Badge>12</Badge>
     </div>
   ),
 

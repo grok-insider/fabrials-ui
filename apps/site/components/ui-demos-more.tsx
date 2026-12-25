@@ -342,9 +342,7 @@ function LoadingDemo() {
                 <span className="truncate text-sm font-medium">{account.name}</span>
                 <span className="text-xs text-muted-foreground">{account.plan}</span>
               </span>
-              <Badge dot tone={account.tone}>
-                {account.status}
-              </Badge>
+              <StatusDot label={account.status} size="sm" tone={account.tone} />
             </li>
           ))}
         </ul>
@@ -610,7 +608,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
           <NavSwitcherContent label="Switch mailbox">
             <NavSwitcherItem render={<a href="#all" />} mark={<Layers aria-hidden />}>All inboxes</NavSwitcherItem>
             <NavSwitcherItem render={<a href="#ana" />} current mark={<Avatar size="sm"><AvatarFallback>A</AvatarFallback></Avatar>}>ana@example.test</NavSwitcherItem>
-            <NavSwitcherItem render={<a href="#work" />} mark={<Avatar size="sm"><AvatarFallback>W</AvatarFallback></Avatar>} description={<Badge tone="warning" dot>Needs authorization</Badge>}>ana@work.example.test</NavSwitcherItem>
+            <NavSwitcherItem render={<a href="#work" />} mark={<Avatar size="sm"><AvatarFallback>W</AvatarFallback></Avatar>} description={<StatusDot label="Needs authorization" size="sm" tone="warning" />}>ana@work.example.test</NavSwitcherItem>
             <NavSwitcherSeparator />
             <NavSwitcherItem render={<a href="#link" />} mark={<Plus aria-hidden />}>Link a mailbox</NavSwitcherItem>
           </NavSwitcherContent>
@@ -719,7 +717,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
       </Accordion>
       <Accordion variant="rows" multiple defaultValue={["reminders"]} className="overflow-hidden rounded-md border">
         <AccordionItem value="reminders">
-          <AccordionTrigger headingLevel={3} icon={<Bell aria-hidden />} aside={<><Badge tone="warning" dot>Needs review</Badge><Badge>3</Badge></>}>Reminders</AccordionTrigger>
+          <AccordionTrigger headingLevel={3} icon={<Bell aria-hidden />} aside={<><StatusDot label="Needs review" size="sm" tone="warning" /><Badge>3</Badge></>}>Reminders</AccordionTrigger>
           <AccordionContent><Input aria-label="Remind me about" defaultValue="Renewal quote" /></AccordionContent>
         </AccordionItem>
         <AccordionItem value="labels">

@@ -476,9 +476,9 @@ function SupportQueue() {
                     <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                       {t.id}
                     </span>
-                    <Badge
+                    <StatusDot
+                      label={isResolved ? "Resolved" : t.priority}
                       size="sm"
-                      dot
                       tone={
                         isResolved
                           ? "success"
@@ -486,9 +486,7 @@ function SupportQueue() {
                             ? "danger"
                             : "neutral"
                       }
-                    >
-                      {isResolved ? "Resolved" : t.priority}
-                    </Badge>
+                    />
                     <span className="font-mono text-[11px] text-muted-foreground">
                       {t.org} · {t.sla}
                     </span>
@@ -900,9 +898,11 @@ function WorkspaceSetup() {
         >
           <div className="pg-well-head">
             <span className="pg-section-label">Live workspace blueprint</span>
-            <Badge tone={done ? "success" : "info"} dot size="sm">
-              {done ? "Active" : `Step ${step + 1} / 3`}
-            </Badge>
+            <StatusDot
+              label={done ? "Active" : `Step ${step + 1} of 3`}
+              size="sm"
+              tone={done ? "success" : "info"}
+            />
           </div>
 
           <div className="flex items-center gap-3">

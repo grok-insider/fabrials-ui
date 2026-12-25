@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Pause, Play, RefreshCw, SkipForward, Sparkles } from "lucide-react";
 import {
-  Badge,
   Button,
   Label,
   Loading,
@@ -348,9 +347,11 @@ export function AgentWorkbenchDemo() {
               ) : (
                 <AgentThinking activity={activeStep.activity} label={activeStep.thinkingLabel} timer={false} />
               )}
-              <Badge tone={finished ? "success" : "info"} dot size="sm">
-                {finished ? "Settled" : `Step ${stepIndex + 1} of ${totalSteps}`}
-              </Badge>
+              <StatusDot
+                label={finished ? "Settled" : `Step ${stepIndex + 1} of ${totalSteps}`}
+                size="sm"
+                tone={finished ? "success" : "info"}
+              />
             </div>
 
             <ChatMessage from="user">

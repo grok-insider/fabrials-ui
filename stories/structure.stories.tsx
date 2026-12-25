@@ -60,6 +60,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  StatusDot,
   StatePanel,
   Tabs,
   TabsContent,
@@ -483,7 +484,7 @@ function Rows({ withState = true }: { withState?: boolean }) {
           <SidebarMenuButton size="touch" render={<a href="#archive" />}>
             <Archive aria-hidden />
             <span>Archive</span>
-            {withState ? <Badge tone="warning" dot>Needs review</Badge> : null}
+            {withState ? <StatusDot label="Needs review" size="sm" tone="warning" /> : null}
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
@@ -522,7 +523,7 @@ function Switcher({ layout = "block", open = false, current = "ana", many = fals
             render={<a href={`#${entry.id}`} />}
             current={entry.id === current}
             mark={<Avatar size="sm"><AvatarFallback>{entry.label.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar>}
-            description={entry.state === "reauth" ? <Badge tone="warning" dot>Needs authorization</Badge> : entry.state === "down" ? <Badge tone="danger" dot>Unavailable</Badge> : undefined}
+            description={entry.state === "reauth" ? <StatusDot label="Needs authorization" size="sm" tone="warning" /> : entry.state === "down" ? <StatusDot label="Unavailable" size="sm" tone="danger" /> : undefined}
           >
             {entry.label}
           </NavSwitcherItem>
