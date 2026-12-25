@@ -165,10 +165,10 @@
     /* The edge that goes ahead leaves first, so the plate stretches towards the new part and closes behind. */
     .fui-tabs-plate {
       transition:
-        left var(--fui-duration-slow) var(--fui-ease-out),
-        right var(--fui-duration-slow) var(--fui-ease-out),
-        top var(--fui-duration-slow) var(--fui-ease-out),
-        height var(--fui-duration-slow) var(--fui-ease-out);
+        left var(--fui-duration) var(--fui-ease-out),
+        right var(--fui-duration) var(--fui-ease-out),
+        top var(--fui-duration) var(--fui-ease-out),
+        height var(--fui-duration) var(--fui-ease-out);
     }
     .fui-tabs-plate[data-activation-direction="right"] {
       transition-delay: 40ms, 0ms, 0ms, 0ms;
@@ -176,6 +176,10 @@
     .fui-tabs-plate[data-activation-direction="left"] {
       transition-delay: 0ms, 40ms, 0ms, 0ms;
     }
+  }
+  /* What a key chooses has the line, or the plate, at once. */
+  .fui-tabs-list:has(> .fui-tab:focus-visible) > :is(.fui-tabs-indicator, .fui-tabs-plate) {
+    transition: none;
   }
   /* A column of tabs beside the panel, as rows of a navigation: the current one is a fill. */
   .fui-tabs[data-orientation="vertical"] {

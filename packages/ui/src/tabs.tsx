@@ -11,9 +11,6 @@ export function Tabs({ className, ...props }: StyledProps<BaseTabs.Root.Props>) 
   return <BaseTabs.Root data-slot="tabs" className={classes("fui-tabs", className)} {...props} />;
 }
 
-/** A selection this soon after the last one (milliseconds) is a key held down or a quick run of presses. */
-const REVEAL_REST = 400;
-
 /**
  * Keeps the selected tab of a strip that scrolls in view: when a new selection, or a new width, leaves it (partly) outside, the
  * strip scrolls its own box, never the page or a dialog, until the tab is centred. Between those it leaves a scroll by hand alone.
@@ -22,18 +19,14 @@ function useRevealSelectedTab(ref: RefObject<HTMLDivElement | null>, enabled: bo
   useEffect(() => {
     const strip = ref.current;
     if (!enabled || !strip) return;
-    // A placement is not a movement, and an arrow key held down asks for a new one every few milliseconds: both go straight
-    // there, so smooth scrolls never queue behind the keyboard.
-    let last = Number.NEGATIVE_INFINITY;
     const reveal = (place: boolean) => {
       const tab = strip.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
       if (!tab) return;
       const box = strip.getBoundingClientRect();
       const at = tab.getBoundingClientRect();
       if (at.left >= box.left && at.right <= box.right) return;
-      const now = performance.now();
-      const instant = place || now - last < REVEAL_REST || prefersReducedMotion();
-      last = now;
+      // A placement is not a movement, and what a key chooses is there at once.
+      const instant = place || tab.matches(":focus-visible") || prefersReducedMotion();
       // Physical geometry, so the same delta is right in left-to-right and right-to-left lists.
       strip.scrollBy({ left: at.left + at.width / 2 - (box.left + box.width / 2), behavior: instant ? "auto" : "smooth" });
     };

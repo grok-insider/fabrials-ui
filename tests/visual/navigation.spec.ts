@@ -83,6 +83,32 @@ test("tabs beside their panel: the current one is a fill, the first line of the 
   expect(panel.width).toBe(list.width);
 });
 
+test("the mark of the chosen tab goes to what a pointer chooses, and is there at once for a key", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page, "tabs");
+  for (const [id, length] of [["line", 100], ["segments", 150]] as const) {
+    const list = page.getByTestId(id).getByRole("tablist");
+    const tab = (name: string) => list.getByRole("tab", { name });
+    const mark = list.locator(".fui-tabs-indicator, .fui-tabs-plate");
+    // How long each movement of the mark is meant to take, noted when it starts.
+    const moves = await mark.evaluateHandle((node) => {
+      const seen: unknown[] = [];
+      node.addEventListener("transitionrun", () => seen.push(node.getAnimations()[0]?.effect?.getTiming().duration));
+      return seen;
+    });
+    await tab("Appearance").focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    await expect(tab("Identity")).toHaveAttribute("aria-selected", "true");
+    expect((await box(mark)).left, id).toBeCloseTo((await box(tab("Identity"))).left, 0);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    expect(await moves.jsonValue(), id).toEqual([]);
+    await tab("Mailboxes").click();
+    await expect.poll(async () => [...new Set(await moves.jsonValue())], id).toEqual([length]);
+    await expect.poll(async () => Math.abs((await box(mark)).left - (await box(tab("Mailboxes"))).left), id).toBeLessThan(1);
+  }
+});
+
 test("a strip keeps the chosen tab in view without moving the page, also when it gets narrower, and leaves room for the ring", async ({ page }) => {
   await open(page, "tabs", 390);
   const strip = page.getByTestId("strip").locator(".fui-tabs-strip");
