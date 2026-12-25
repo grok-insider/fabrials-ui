@@ -59,6 +59,11 @@
     z-index: var(--fui-z-popover);
     outline: none;
   }
+  /* A dialog opened from it, or asked for by it, comes later in the page: on one level it stands over it, and so does its veil. The
+     portal of the dialog is beside it, beside the portal it is in, or at the end of a page that it is drawn in itself. */
+  .fui-positioner:is(:has(~ [data-base-ui-portal] > .fui-backdrop:not([hidden])), [data-base-ui-portal]:has(~ [data-base-ui-portal] > .fui-backdrop:not([hidden])) *, body:has(> [data-base-ui-portal] > .fui-backdrop:not([hidden])) > :not([data-base-ui-portal]) *) {
+    z-index: var(--fui-z-overlay);
+  }
   .fui-positioner:has(> .fui-truncated-text-tooltip) {
     pointer-events: none;
   }

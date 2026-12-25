@@ -134,6 +134,22 @@ test("a dialog over a dialog: one veil, under the top one; Escape closes the que
   await expect(report).toBeVisible();
 });
 
+test("a popover gives way to the dialog that comes over it, its veil included, and is in front again when that goes", async ({ page }) => {
+  await open(page, "tests-overlays--keep-mounted");
+  await page.getByRole("button", { name: "Popover" }).click();
+  const popover = page.locator(".fui-popover");
+  await expect(popover).toBeVisible();
+  const inFront = () => popover.evaluate((node) => { const { left, top } = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(left + 8, top + 8)); });
+  expect(await inFront()).toBe(true);
+  for (const from of ["it", "the page"]) {
+    // Base UI puts the portal of a dialog opened from the popover beside it, and the one of any other dialog at the end of the body.
+    await popover.evaluate((node, from) => (from === "it" ? node.closest("[data-base-ui-portal]")! : document.body).insertAdjacentHTML("beforeend", '<div data-base-ui-portal="" id="over"><div class="fui-backdrop" data-open=""></div></div>'), from);
+    expect(await inFront(), from).toBe(false);
+    await page.evaluate(() => document.querySelector("#over")!.remove());
+    expect(await inFront(), from).toBe(true);
+  }
+});
+
 test("a question over a sheet, asked with useConfirm: beside it in the page and still over it, with one veil", async ({ page }) => {
   await open(page, "tests-overlays--question-over-sheet");
   const sheet = page.getByRole("dialog", { name: "Members" });
@@ -814,14 +830,19 @@ test("side panel: the sheet is over the page and not in the row, whatever the ro
   await expect.poll(() => veils(page)).toEqual(["0", "1"]);
 });
 
-test("side panel: a menu opened in a docked one takes no room in the row", async ({ page }) => {
+test("side panel: a menu opened in a docked one takes no room in the row, and gives way to a question", async ({ page }) => {
   await open(page, "tests-overlays--side-panels", 1100, 900);
   const main = page.locator(".fui-side-panel-slot").locator("xpath=preceding-sibling::*[1]");
   await main.evaluate((node) => (node.parentElement!.style.gap = "24px"));
   const width = (await main.boundingBox())!.width;
   await panel(page).getByRole("button", { name: "More actions" }).click();
-  await expect(page.getByRole("menu")).toBeVisible();
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
   expect((await main.boundingBox())!.width).toBe(width);
+  const inFront = () => menu.evaluate((node) => { const { left, top } = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(left + 8, top + 8)); });
+  expect(await inFront()).toBe(true);
+  await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", '<div data-base-ui-portal=""><div class="fui-backdrop" data-open=""></div></div>'));
+  expect(await inFront()).toBe(false);
 });
 
 test("side panel: docked it takes no focus and hears only its own Escape; it gives the focus back to where it came in from", async ({ page }) => {

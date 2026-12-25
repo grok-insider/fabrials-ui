@@ -85,6 +85,13 @@ test("every veil and every dialog is on one level, and the veil below goes when 
   for (const below of [nested, beside]) assert.equal(declared(styles, below).opacity, "0", below);
 });
 
+test("a dialog opened from a popover stands over it: while its veil is there the popover is on its level, and comes earlier in the page", () => {
+  const veil = "~ [data-base-ui-portal] > .fui-backdrop:not([hidden])";
+  assert.equal(declared(styles, ".fui-positioner")["z-index"], "var(--fui-z-popover)");
+  const inThePage = "body:has(> [data-base-ui-portal] > .fui-backdrop:not([hidden])) > :not([data-base-ui-portal]) *";
+  assert.equal(declared(styles, `.fui-positioner:is(:has(${veil}), [data-base-ui-portal]:has(${veil}) *, ${inThePage})`)["z-index"], "var(--fui-z-overlay)");
+});
+
 test("a header that is said and not shown is the clipped pixel and nothing else", () => {
   const reset = declared(styles, ".fui-dialog .fui-dialog-header.fui-sr-only");
   assert.deepEqual(reset, { margin: "-1px", padding: "0", border: "0" });
