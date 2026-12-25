@@ -51,8 +51,8 @@ export function PrivateHistoryView({
   const [failure, setFailure] = useState<{ reason: string; turn: number } | null>(null);
   // Who waits: the page for its first answer, or a person who pressed the key.
   const [awaited, setAwaited] = useState<"first" | "key" | null>("first");
-  // The key goes with the last page. The focus it had goes on to the first row that the page brought.
-  const [next, setNext] = useState<number | null>(null);
+  // The key goes with the last page. Whether it had the focus, which then goes on to what the page brought.
+  const [handed, setHanded] = useState(false);
   const key = useRef<HTMLButtonElement>(null);
   const read = useRef<(before: number | null, awaited: "first" | "key") => void>(null);
   useEffect(() => {
@@ -63,8 +63,7 @@ export function PrivateHistoryView({
       try {
         const page = await fetchPage(before);
         if (mine !== turn) return;
-        const held = key.current !== null && key.current === document.activeElement;
-        setNext(held && !page.has_more ? (page.observations[0]?.cursor ?? null) : null);
+        setHanded(!page.has_more && key.current !== null && key.current === document.activeElement);
         setPages((previous) => (before === null ? [page] : [...previous, page]));
         setFailure(null);
       } catch (error) {
@@ -81,6 +80,9 @@ export function PrivateHistoryView({
   const last = pages.at(-1);
   const waiting = !last && awaited === "first";
   const observations = waiting ? STAND_IN : pages.flatMap((page) => page.observations);
+  const landing = handed ? { ref: takeFocus, tabIndex: -1 } : undefined;
+  // It lands on the first new row, or on the last one there is when no more came.
+  const row = last?.observations[0] ?? observations.at(-1);
   return (
     <section {...props} aria-label={ariaLabel ?? (heading ? undefined : text.region)} className={classes("fb-stack fb-history", className)}>
       {heading ? (
@@ -93,13 +95,13 @@ export function PrivateHistoryView({
           {observations.length > 0 ? (
             <ItemGroup bordered>
               {observations.map((item) => (
-                <Item className="fb-entry" key={item.cursor} ref={item.cursor === next ? takeFocus : undefined} tabIndex={item.cursor === next ? -1 : undefined}>
+                <Item className="fb-entry" key={item.cursor} {...(item === row ? landing : undefined)}>
                   <Observation item={item} locale={locale} now={waiting ? 0 : now} text={text} timeZone={timeZone} />
                 </Item>
               ))}
             </ItemGroup>
           ) : (
-            <StatePanel description={text.emptyDescription} headingLevel={levelUnder(headingLevel)} state="empty" title={text.emptyTitle} />
+            <StatePanel description={text.emptyDescription} headingLevel={levelUnder(headingLevel)} state="empty" title={text.emptyTitle} {...landing} />
           )}
         </Loading>
       )}
