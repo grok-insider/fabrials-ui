@@ -178,6 +178,19 @@ test("the tab of the sheet on show is in view from the start, however many there
   await expect.poll(async () => (await box(strip)).right - (await box(plan.getByRole("tab", { name: "Rounds" }))).right).toBeGreaterThanOrEqual(0);
 });
 
+test("the sheet grows with the reader's text, so that no number or word is cut", async ({ page }) => {
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = "200%")));
+  await open(page);
+  const cut = await page.locator(".fui-spreadsheet :is([role=rowheader], [role=columnheader], [role=gridcell])").evaluateAll((parts) =>
+    parts.filter((part) => part.scrollWidth > part.clientWidth || part.scrollHeight > part.clientHeight).map((part) => part.textContent),
+  );
+  expect(cut).toEqual([]);
+  const grid = page.getByRole("grid", { name: "Usage export, Usage" });
+  await grid.focus();
+  await page.keyboard.press("ControlOrMeta+End");
+  await expect(grid.locator("[aria-selected=true]")).toBeInViewport({ ratio: 1 });
+});
+
 test("files: an .xlsx opens in the browser; an old .xls is refused with the reason", async ({ page }) => {
   await open(page);
   const input = page.getByLabel("Choose a spreadsheet");

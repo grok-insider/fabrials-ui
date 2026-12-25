@@ -2,7 +2,7 @@
 // A workbook to read. Only the cells on screen are drawn, so a sheet of a hundred thousand rows scrolls like a short one. Files are
 // read by "@fabrials/ui/spreadsheet".
 
-import { memo, useId, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { memo, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { TriangleAlert } from "lucide-react";
 import { useLabels, useLocale } from "./labels";
 import { classes } from "./shared";
@@ -35,6 +35,7 @@ export type SpreadsheetProps = Omit<ComponentProps<"div">, "children"> & {
   locale?: Intl.LocalesArgument;
   /** The grid's height: a CSS length or px. */
   height?: number | string;
+  /** In px, as the widths of the columns are. All of them grow with the text of a reader who has made it larger. */
   rowHeight?: number;
   /** For columns the file gives no width. */
   columnWidth?: number;
@@ -49,6 +50,9 @@ const NO_SHEET: Worksheet = { name: "", rows: [] };
 type Layout = {
   rows: number;
   columns: number;
+  /** How high a row is, and the one of the letters, in px. */
+  rowHeight: number;
+  letters: number;
   /** Where each column starts, and where the last one ends, in px. A hidden column ends where it starts. */
   left: number[];
   /** The column of the row numbers, as wide as the sheet's longest address: the bar writes the active one over it. */
@@ -57,7 +61,7 @@ type Layout = {
   empty: boolean;
 };
 
-function layOut({ rows, merges = [], columnWidths }: Worksheet, columnWidth: number): Layout {
+function layOut({ rows, merges = [], columnWidths }: Worksheet, columnWidth: number, rowHeight: number, scale: number): Layout {
   let columns = 1;
   let valued = false;
   for (const row of rows) {
@@ -70,9 +74,25 @@ function layOut({ rows, merges = [], columnWidths }: Worksheet, columnWidth: num
     columns = Math.max(columns, right + 1);
     if (top < rows.length) count = Math.max(count, bottom + 1);
   }
+  const scaled = (size: number) => Math.round(size * scale);
   const left = [0];
-  for (let column = 0; column < columns; column += 1) left.push(left[column]! + (columnWidths?.[column] ?? columnWidth));
-  return { rows: count, columns, left, gutter: Math.max(48, Math.ceil(cellAddress(count - 1, columns - 1).length * 7.2) + 16), empty: !valued || !left[columns] };
+  for (let column = 0; column < columns; column += 1) left.push(left[column]! + scaled(columnWidths?.[column] ?? columnWidth));
+  return {
+    rows: count,
+    columns,
+    rowHeight: scaled(rowHeight),
+    letters: scaled(LETTERS),
+    left,
+    gutter: scaled(Math.max(48, Math.ceil(cellAddress(count - 1, columns - 1).length * 7.2) + 16)),
+    empty: !valued || !left[columns],
+  };
+}
+
+/** The size of the reader's text: 1 at 16 px to the rem. */
+function useTextScale() {
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => setScale(parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1), []);
+  return scale;
 }
 
 /** The merged cells that hold a place, or the one cell there. */
@@ -88,11 +108,10 @@ function nearest(start: number, end: number, at: number, size: number) {
 
 const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from) }, (_, index) => from + index);
 
-type Drawn = Pick<Layout, "left" | "gutter"> & {
+type Drawn = Pick<Layout, "left" | "gutter" | "letters" | "rowHeight"> & {
   id: string;
   sheet: Worksheet;
   locale: Intl.LocalesArgument;
-  rowHeight: number;
   frozenRows: number;
   frozenColumns: number;
   firstColumn: number;
@@ -101,7 +120,7 @@ type Drawn = Pick<Layout, "left" | "gutter"> & {
 
 /** Drawn again only when its columns or its share of the active cell change, not when its neighbours come and go. */
 const SheetRow = memo(function SheetRow({
-  drawn: { id, sheet, locale, left, gutter, rowHeight, frozenRows, frozenColumns, firstColumn, lastColumn },
+  drawn: { id, sheet, locale, left, gutter, letters, rowHeight, frozenRows, frozenColumns, firstColumn, lastColumn },
   row,
   first,
   active,
@@ -151,7 +170,7 @@ const SheetRow = memo(function SheetRow({
     return out;
   };
   return (
-    <div role="row" aria-rowindex={row + 2} className="fui-spreadsheet-row" style={{ insetBlockStart: LETTERS + row * rowHeight, blockSize: rowHeight }}>
+    <div role="row" aria-rowindex={row + 2} className="fui-spreadsheet-row" style={{ insetBlockStart: letters + row * rowHeight, blockSize: rowHeight }}>
       <div className="fui-spreadsheet-pinned" style={{ inlineSize: gutter + left[frozenColumns]! }}>
         <div role="rowheader" aria-colindex={1} data-active={active < 0 ? undefined : ""} className="fui-spreadsheet-rowheader">
           {row + 1}
@@ -168,10 +187,9 @@ function SheetView({
   id,
   name,
   sheet,
-  layout: { rows, columns, left, gutter, empty },
+  layout: { rows, columns, left, gutter, letters, rowHeight, empty },
   locale,
   height,
-  rowHeight,
   text,
 }: {
   id: string;
@@ -180,7 +198,6 @@ function SheetView({
   layout: Layout;
   locale: Intl.LocalesArgument;
   height: number | string;
-  rowHeight: number;
   text: SpreadsheetLabels;
 }) {
   const scroller = useRef<HTMLDivElement | null>(null);
@@ -194,7 +211,7 @@ function SheetView({
       // What the file freezes stays in view for as long as it leaves a third of the window to the rest.
       const down = Math.min(sheet.frozen?.rows ?? 0, rows - 1);
       const across = Math.min(sheet.frozen?.columns ?? 0, columns - 1);
-      const above = LETTERS + down * rowHeight <= (view.height * 2) / 3 ? down : 0;
+      const above = letters + down * rowHeight <= (view.height * 2) / 3 ? down : 0;
       const before = gutter + left[across]! <= (view.width * 2) / 3 ? across : 0;
       const from = Math.abs(view.left); // from right to left a scroller counts down from 0
       return [
@@ -210,8 +227,8 @@ function SheetView({
     !empty,
   );
   const drawn = useMemo(
-    () => ({ id, sheet, locale, left, gutter, rowHeight, frozenRows, frozenColumns, firstColumn, lastColumn }),
-    [id, sheet, locale, left, gutter, rowHeight, frozenRows, frozenColumns, firstColumn, lastColumn],
+    () => ({ id, sheet, locale, left, gutter, letters, rowHeight, frozenRows, frozenColumns, firstColumn, lastColumn }),
+    [id, sheet, locale, left, gutter, letters, rowHeight, frozenRows, frozenColumns, firstColumn, lastColumn],
   );
 
   /** A place of the sheet: inside it, and past a hidden column or, with nothing on show beyond, back from it. */
@@ -237,7 +254,7 @@ function SheetView({
     const edge = left[frozenColumns]!;
     const forward = getComputedStyle(node).direction === "rtl" ? -1 : 1;
     if (top >= frozenRows)
-      node.scrollTop = nearest((top - frozenRows) * rowHeight, (bottom + 1 - frozenRows) * rowHeight, node.scrollTop, node.clientHeight - LETTERS - frozenRows * rowHeight);
+      node.scrollTop = nearest((top - frozenRows) * rowHeight, (bottom + 1 - frozenRows) * rowHeight, node.scrollTop, node.clientHeight - letters - frozenRows * rowHeight);
     if (start >= frozenColumns) node.scrollLeft = forward * nearest(left[start]! - edge, left[right + 1]! - edge, forward * node.scrollLeft, node.clientWidth - gutter - edge);
   };
   const move = (toRow: number, toColumn: number, by?: number) => {
@@ -258,7 +275,7 @@ function SheetView({
       return;
     }
     const node = event.currentTarget;
-    const page = Math.max(1, Math.floor((node.clientHeight - LETTERS) / rowHeight) - frozenRows - 1);
+    const page = Math.max(1, Math.floor((node.clientHeight - letters) / rowHeight) - frozenRows - 1);
     const rtl = getComputedStyle(node).direction === "rtl";
     const steps: Record<string, [row: number, column: number, by?: number]> = {
       ArrowUp: [active.top - 1, column],
@@ -278,7 +295,7 @@ function SheetView({
     if (command && event.key === "Home") node.scrollTo(0, 0);
   };
 
-  const letters = (from: number, to: number) =>
+  const heads = (from: number, to: number) =>
     range(from, to).map((at) =>
       left[at] === left[at + 1] ? null : (
         <div
@@ -345,13 +362,13 @@ function SheetView({
             move(Number(pressed.closest("[aria-rowindex]")!.getAttribute("aria-rowindex")) - 2, Number(pressed.getAttribute("aria-colindex")) - 2);
           }}
         >
-          <div className="fui-spreadsheet-canvas" style={{ inlineSize: gutter + left[columns]!, blockSize: LETTERS + rows * rowHeight }}>
-            <div className="fui-spreadsheet-head" style={{ blockSize: LETTERS + frozenRows * rowHeight }}>
-              <div role="row" aria-rowindex={1} className="fui-spreadsheet-row" style={{ blockSize: LETTERS }}>
+          <div className="fui-spreadsheet-canvas" style={{ inlineSize: gutter + left[columns]!, blockSize: letters + rows * rowHeight }}>
+            <div className="fui-spreadsheet-head" style={{ blockSize: letters + frozenRows * rowHeight }}>
+              <div role="row" aria-rowindex={1} className="fui-spreadsheet-row" style={{ blockSize: letters }}>
                 <div className="fui-spreadsheet-pinned" style={{ inlineSize: gutter + left[frozenColumns]! }}>
-                  {letters(0, frozenColumns)}
+                  {heads(0, frozenColumns)}
                 </div>
-                {letters(firstColumn, lastColumn)}
+                {heads(firstColumn, lastColumn)}
               </div>
               {lines(0, frozenRows)}
             </div>
@@ -389,7 +406,8 @@ export function Spreadsheet({
   const [chosen, setChosen] = useState(defaultSheet);
   const index = Math.max(0, Math.min(ownSheet ?? chosen, sheets.length - 1));
   const sheet = sheets[index] ?? NO_SHEET;
-  const layout = useMemo(() => layOut(sheet, columnWidth), [sheet, columnWidth]);
+  const scale = useTextScale();
+  const layout = useMemo(() => layOut(sheet, columnWidth, rowHeight, scale), [sheet, columnWidth, rowHeight, scale]);
   const strip = useRef<HTMLDivElement>(null);
   useRevealSelected(strip, sheets.length > 1);
   const show = (next: number) => {
@@ -399,7 +417,7 @@ export function Spreadsheet({
   };
   return (
     <div {...props} data-slot="spreadsheet" className={classes("fui-spreadsheet", className)} style={{ "--fui-spreadsheet-gutter": `${layout.gutter}px`, ...style } as CSSProperties}>
-      <SheetView key={index} id={id} name={name ? `${name}, ${sheet.name}` : sheet.name} sheet={sheet} layout={layout} locale={locale} height={height} rowHeight={rowHeight} text={text} />
+      <SheetView key={index} id={id} name={name ? `${name}, ${sheet.name}` : sheet.name} sheet={sheet} layout={layout} locale={locale} height={height} text={text} />
       {sheets.length > 1 ? (
         <div ref={strip} className="fui-tabs-strip fui-spreadsheet-tabs" tabIndex={-1}>
           <div
