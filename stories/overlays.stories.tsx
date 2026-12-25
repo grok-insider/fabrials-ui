@@ -26,12 +26,22 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
   Field,
   Input,
+  Label,
   NativeSelect,
   PageHeader,
   Popover,
@@ -40,6 +50,8 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
+  RadioGroup,
+  RadioGroupItem,
   SectionHeader,
   Sheet,
   SheetBody,
@@ -434,6 +446,76 @@ function SheetWithFooterPage({ long }: { long?: boolean }) {
   );
 }
 
+// ------------------------------------------------------------------- Drawer
+
+const drawerWords = {
+  en: { title: "Drawer", about: "On a phone a finger pulls it down from any part of it. Escape, the X and a press on the veil close it too.", open: "Filter messages", more: "Only the ones that match stay in the list.", sender: "Sender", unread: "Only unread", files: "With attachments", clear: "Clear", show: "Show messages" },
+  ar: { title: "درج", about: "على الهاتف يسحبه الإصبع إلى الأسفل من أي جزء منه.", open: "تصفية الرسائل", more: "تبقى في القائمة الرسائل المطابقة فقط.", sender: "المرسل", unread: "غير المقروءة فقط", files: "مع مرفقات", clear: "مسح", show: "عرض الرسائل" },
+};
+
+/** As tall as what it holds: two fields and its actions. */
+function DrawerPage({ rtl = false }: { rtl?: boolean }) {
+  const words = rtl ? drawerWords.ar : drawerWords.en;
+  return (
+    <div dir={rtl ? "rtl" : undefined}>
+      <Page title={words.title} description={words.about}>
+        <Drawer defaultOpen>
+          <DrawerTrigger render={<Button variant="outline" style={{ justifySelf: "start" }}>{words.open}</Button>} />
+          <DrawerContent dir={rtl ? "rtl" : undefined}>
+            <DrawerHeader>
+              <DrawerTitle>{words.open}</DrawerTitle>
+              <DrawerDescription>{words.more}</DrawerDescription>
+            </DrawerHeader>
+            <div style={grid}>
+              <Field label={words.sender}>{(props) => <Input {...props} />}</Field>
+              {[words.unread, words.files].map((label) => (
+                <Label key={label} style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  {label} <Switch />
+                </Label>
+              ))}
+            </div>
+            <DrawerFooter>
+              <DrawerClose render={<Button variant="outline">{words.clear}</Button>} />
+              <DrawerClose render={<Button>{words.show}</Button>} />
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </Page>
+    </div>
+  );
+}
+
+const folders = ["Inbox", "Starred", "Receipts", "Travel", "House", "School", "Harbour", "Cranes", "Suppliers", "Payroll", "Insurance", "Taxes", "Recipes", "Photos", "Newsletters", "Garden", "Bicycles", "Concerts", "Library", "Neighbours", "Permits", "Old accounts", "Drafts to read", "Archive"];
+
+/** Longer than the window: the list scrolls between the header and the actions, and the pull begins when it is at its top. */
+function DrawerLongBodyPage() {
+  return (
+    <Page title="Drawer with a list" description="The list scrolls first. Pulled down from its top, the drawer goes with the finger.">
+      <Drawer defaultOpen>
+        <DrawerTrigger render={<Button variant="outline" style={{ justifySelf: "start" }}>Move message</Button>} />
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Move to a folder</DrawerTitle>
+          </DrawerHeader>
+          <DrawerBody>
+            <RadioGroup defaultValue="Receipts" aria-label="Folder">
+              {folders.map((folder) => (
+                <Label key={folder} className="fui-choice">
+                  <RadioGroupItem value={folder} /> {folder}
+                </Label>
+              ))}
+            </RadioGroup>
+          </DrawerBody>
+          <DrawerFooter>
+            <DrawerClose render={<Button variant="outline">Cancel</Button>} />
+            <DrawerClose render={<Button>Move message</Button>} />
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    </Page>
+  );
+}
+
 // ------------------------------------------------------------ Close variant
 
 /** `closeVariant` on the content sets the footer's Close once; a `closeVariant` on the footer wins over it. */
@@ -718,6 +800,9 @@ export const NonModalSheet: Story = { render: () => <NonModalSheetPage /> };
 export const ModalSheet: Story = { render: () => <ModalSheetPage /> };
 export const SheetWithFooter: Story = { render: () => <SheetWithFooterPage /> };
 export const SheetWithLongBody: Story = { render: () => <SheetWithFooterPage long /> };
+export const Drawers: Story = { render: () => <DrawerPage /> };
+export const DrawersRtl: Story = { render: () => <DrawerPage rtl /> };
+export const DrawerWithLongBody: Story = { render: () => <DrawerLongBodyPage /> };
 export const CloseVariant: Story = { render: () => <CloseVariantPage /> };
 export const LongFormDialog: Story = { render: () => <LongFormDialogPage /> };
 export const DrawerUnderHeader: Story = { render: () => <DrawerUnderHeaderPage /> };

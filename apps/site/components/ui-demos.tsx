@@ -93,6 +93,14 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -323,6 +331,26 @@ const demos: Record<string, () => ReactNode> = {
           </SheetHeader>
         </SheetContent>
       </Sheet>
+    </Frame>
+  ),
+  drawer: () => (
+    <Frame inline>
+      <Drawer>
+        <DrawerTrigger render={<Button variant="outline" />}>Filter messages</DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Filter messages</DrawerTitle>
+            <DrawerDescription>On a phone a finger pulls this down to close it.</DrawerDescription>
+          </DrawerHeader>
+          <Label className="flex items-center gap-2">
+            <Checkbox /> Only unread
+          </Label>
+          <DrawerFooter>
+            <DrawerClose render={<Button variant="outline" />}>Clear</DrawerClose>
+            <DrawerClose render={<Button />}>Show messages</DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
     </Frame>
   ),
   "dropdown-menu": () => (

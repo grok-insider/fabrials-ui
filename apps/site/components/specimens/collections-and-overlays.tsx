@@ -447,6 +447,19 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
     </div>
   ),
 
+  drawer: () => (
+    <div className="relative h-20 w-full max-w-[13.5rem] overflow-hidden rounded-lg bg-muted/50">
+      <div className="absolute inset-x-8 bottom-0 grid gap-1.5 rounded-t-lg border border-b-0 border-border bg-popover p-2.5 pt-1.5 shadow-md">
+        <span className="mx-auto h-0.5 w-6 rounded-full bg-foreground/25" />
+        <div className="flex items-center justify-between">
+          <span className="h-2 w-12 rounded-xs bg-foreground/30" />
+          <X size={10} className="text-muted-foreground" />
+        </div>
+        <span className="h-1.5 w-20 rounded-xs bg-muted-foreground/35" />
+      </div>
+    </div>
+  ),
+
   "dropdown-menu": () => (
     <div className="grid w-full max-w-[12.5rem] gap-1 text-left">
       <div className="inline-flex w-fit items-center gap-1 rounded-md bg-card px-2 py-0.5 text-[10px] font-medium text-foreground">

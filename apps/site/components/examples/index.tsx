@@ -52,6 +52,7 @@ import {
   tabsExamples,
   tooltipExamples,
 } from "./structure";
+import { drawerExamples } from "./drawer";
 import { localTimeExamples } from "./foundations";
 import { countdownExamples, inlineConfirmExamples } from "./states";
 import {
@@ -135,6 +136,7 @@ export const exampleSets: Record<string, ExampleSet> = {
   tabs: tabsExamples,
   accordion: accordionExamples,
   dialog: dialogExamples,
+  drawer: drawerExamples,
   "dropdown-menu": dropdownMenuExamples,
   tooltip: tooltipExamples,
   item: itemExamples,

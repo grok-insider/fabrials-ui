@@ -3,33 +3,11 @@
 import { createContext, useCallback, useContext, useRef, type ComponentProps, type RefObject } from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
-import { X } from "lucide-react";
 import { Button, type ButtonProps } from "./button";
-import { IconKey } from "./icon-key";
-import { useLabels } from "./labels";
+import { CloseContext, CloseScope, guardComposition, useCloseLabel, type CloseProps } from "./dialog-parts";
 import { assignRef, classes, type StyledProps } from "./shared";
 
-export type DialogLabels = {
-  /** The Close of the footer, and what a screen reader says for the X. */
-  close: string;
-};
-const DIALOG_LABELS: DialogLabels = { close: "Close" };
-
-type OpenChangeDetails = { reason: string; event: Event; cancel(): void };
-
-/**
- * A key press that is part of an input method composition (a Japanese or Chinese IME, an accent dead key) must not
- * close a dialog: Escape there cancels the composition, and closing would lose what the person was typing.
- */
-function guardComposition<Details extends OpenChangeDetails>(onOpenChange: ((open: boolean, details: Details) => void) | undefined) {
-  return (open: boolean, details: Details) => {
-    if (!open && details.reason === "escape-key" && "isComposing" in details.event && details.event.isComposing) {
-      details.cancel();
-      return;
-    }
-    onOpenChange?.(open, details);
-  };
-}
+export type { DialogLabels } from "./dialog-parts";
 
 /** The dialog root. Escape during an IME composition does not close it. */
 export function Dialog<Payload = unknown>({ onOpenChange, ...props }: BaseDialog.Root.Props<Payload>) {
@@ -47,40 +25,32 @@ export function DialogOverlay({ className, ...props }: StyledProps<BaseDialog.Ba
   return <BaseDialog.Backdrop forceRender className={classes("fui-backdrop", className)} {...props} />;
 }
 
-export type DialogContentProps = StyledProps<BaseDialog.Popup.Props> & {
-  /** The X on the title's line. On by default. */
-  showCloseButton?: boolean;
-  /** `"footer"` puts a Close first in the `DialogFooter`, so the main action ends the row, and draws no X. `"corner"` is `showCloseButton`. */
-  close?: "corner" | "footer";
-  /** The word of the close key, for this dialog. */
-  closeLabel?: string;
-  /** The `Button` variant of the Close in the footer. */
-  closeVariant?: ButtonProps["variant"];
-  /**
-   * Where the dialog is portalled: an element, a ref to one, or `null` to wait until there is one. The default is the document
-   * body. Hold the element in state (`useState` with the setter as its `ref`) when the dialog can be open on the first render: a
-   * ref object is still empty then, and the dialog falls back to the body. Put a sheet next to its trigger and the tab order is
-   * trigger, then the sheet, with nothing between them. A position-fixed popup is placed against the window whatever the container
-   * is, unless the container is itself a containing block (`transform`, `contain: paint`).
-   */
-  container?: BaseDialog.Portal.Props["container"];
-  placement?: "center" | "start" | "end";
-  /**
-   * `default` is 32rem, and 26rem for a question or a dialog over another. `wide` is 46rem. `settings` is a 62 by 42rem workspace
-   * (72 by 48rem from 100rem) for a dialog that holds a rail and panels. `full-narrow` keeps the default width and takes the whole
-   * screen below 48rem, as `wide` and `settings` do.
-   */
-  size?: "default" | "wide" | "settings" | "full-narrow";
-  /** `none` removes the padding, for content that draws its own: `--fui-dialog-pad` is what lines it up with a title and with the X. */
-  padding?: "default" | "none";
-  /** Keep the dialog in the DOM, hidden, while it is closed: what was typed in it is still there when it opens again. */
-  keepMounted?: boolean;
-  /** Draw the veil. A non-modal Sheet has none. */
-  backdrop?: boolean;
-};
-
-/** What a dialog says of its close key, for its footer. */
-const CloseContext = createContext<Pick<DialogContentProps, "close" | "closeLabel" | "closeVariant">>({});
+export type DialogContentProps = StyledProps<BaseDialog.Popup.Props> &
+  CloseProps & {
+    /** The X on the title's line. On by default. */
+    showCloseButton?: boolean;
+    /**
+     * Where the dialog is portalled: an element, a ref to one, or `null` to wait until there is one. The default is the document
+     * body. Hold the element in state (`useState` with the setter as its `ref`) when the dialog can be open on the first render: a
+     * ref object is still empty then, and the dialog falls back to the body. Put a sheet next to its trigger and the tab order is
+     * trigger, then the sheet, with nothing between them. A position-fixed popup is placed against the window whatever the container
+     * is, unless the container is itself a containing block (`transform`, `contain: paint`).
+     */
+    container?: BaseDialog.Portal.Props["container"];
+    placement?: "center" | "start" | "end";
+    /**
+     * `default` is 32rem, and 26rem for a question or a dialog over another. `wide` is 46rem. `settings` is a 62 by 42rem workspace
+     * (72 by 48rem from 100rem) for a dialog that holds a rail and panels. `full-narrow` keeps the default width and takes the whole
+     * screen below 48rem, as `wide` and `settings` do.
+     */
+    size?: "default" | "wide" | "settings" | "full-narrow";
+    /** `none` removes the padding, for content that draws its own: `--fui-dialog-pad` is what lines it up with a title and with the X. */
+    padding?: "default" | "none";
+    /** Keep the dialog in the DOM, hidden, while it is closed: what was typed in it is still there when it opens again. */
+    keepMounted?: boolean;
+    /** Draw the veil. A non-modal Sheet has none. */
+    backdrop?: boolean;
+  };
 
 export function DialogContent({
   className,
@@ -97,7 +67,6 @@ export function DialogContent({
   backdrop = true,
   ...props
 }: DialogContentProps) {
-  const labels = useLabels("dialog", DIALOG_LABELS, { close: closeLabel });
   return (
     <BaseDialog.Portal keepMounted={keepMounted} container={container}>
       {backdrop && <DialogOverlay />}
@@ -110,12 +79,9 @@ export function DialogContent({
         data-close={close ?? "none"}
         {...props}
       >
-        <CloseContext.Provider value={{ close, closeLabel, closeVariant }}>{children}</CloseContext.Provider>
-        {close === "corner" && (
-          <DialogClose render={<IconKey label={labels.close} size="icon-sm" className="fui-dialog-close" />}>
-            <X aria-hidden />
-          </DialogClose>
-        )}
+        <CloseScope close={close} closeLabel={closeLabel} closeVariant={closeVariant}>
+          {children}
+        </CloseScope>
       </BaseDialog.Popup>
     </BaseDialog.Portal>
   );
@@ -170,11 +136,11 @@ export function DialogFooter({
   ...props
 }: ComponentProps<"div"> & Pick<DialogContentProps, "showCloseButton" | "closeLabel" | "closeVariant">) {
   const content = useContext(CloseContext);
-  const labels = useLabels("dialog", DIALOG_LABELS, { close: closeLabel ?? content.closeLabel });
+  const label = useCloseLabel(closeLabel ?? content.closeLabel);
   return (
     <div className={classes("fui-dialog-footer", className)} {...props}>
       {(showCloseButton ?? content.close === "footer") && (
-        <DialogClose render={<Button variant={closeVariant ?? content.closeVariant ?? "outline"} />}>{labels.close}</DialogClose>
+        <DialogClose render={<Button variant={closeVariant ?? content.closeVariant ?? "outline"} />}>{label}</DialogClose>
       )}
       {children}
     </div>

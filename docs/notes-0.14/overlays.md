@@ -40,6 +40,29 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - What a docked panel opens (a menu, a select, a tooltip) is drawn in its place in the row, no longer at the end of the body, so an ancestor that clips keeps it within its edges.
 - The words are `labels.sidePanel.resize` and `labels.sidePanel.close` in `LabelsProvider`; the props still win.
 
+### Drawer, new
+
+- **`Drawer`** is the sheet of a phone: it comes from the bottom edge, goes with the finger that pulls it, and leaves past half its height or with a flick. The X, Escape, a press on the veil and the back gesture of Android close it too. The parts are `Drawer`, `DrawerTrigger`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`, `DrawerDescription`, `DrawerBody`, `DrawerFooter`, `DrawerClose`, `DrawerSwipeHandle`, `DrawerPortal` and `DrawerOverlay`; there is a shim for shadcn's `drawer`.
+
+  ```tsx
+  <Drawer>
+    <DrawerTrigger render={<Button variant="outline" />}>Filter messages</DrawerTrigger>
+    <DrawerContent>
+      <DrawerHeader>
+        <DrawerTitle>Filter messages</DrawerTitle>
+      </DrawerHeader>
+      <Field label="Sender">{(props) => <Input {...props} />}</Field>
+      <DrawerFooter>
+        <DrawerClose render={<Button />}>Show messages</DrawerClose>
+      </DrawerFooter>
+    </DrawerContent>
+  </Drawer>
+  ```
+
+- Every part but `Drawer` and `DrawerContent` is the dialog's, so one body serves a drawer on a phone and a `Dialog` where there is room.
+- It has less than shadcn's: no `showSwipeHandle` (the handle is drawn where there is a touch screen), no `swipeDirection` (a `Sheet` stands at the sides), no `snapPoints` and no `modal={false}`.
+- Base UI's `VirtualKeyboardProvider`, which moves a drawer over the keyboard of a phone, is not used: it is 37 KB of source and a phone is needed to judge it. The browser scrolls the field that takes the focus into view, as it does in a dialog.
+
 ### How overlays arrive and leave
 
 - Everything that comes over the page fades and comes 4 px from the side it belongs to in 150 ms, and leaves in 100. A sheet no longer slides across its own width and a menu no longer grows. Reduced motion keeps the fade.

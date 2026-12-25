@@ -8,6 +8,7 @@ export * from "./checkbox";
 export * from "./switch";
 export * from "./select";
 export * from "./dialog";
+export * from "./drawer";
 export * from "./menu";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 export * from "./badge";

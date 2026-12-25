@@ -34,10 +34,32 @@ test("what comes over the page takes 150 ms and leaves in 100, a tooltip and a v
   assert.equal(gets([ARRIVING], "transition"), "opacity var(--fui-duration-fade) var(--fui-ease-out)");
   for (const quick of [LEAVING, ".fui-tooltip", ".fui-backdrop"]) assert.equal(gets([ARRIVING, quick], "transition-duration"), "var(--fui-duration-fade-exit)", quick);
   assert.equal(gets([LEAVING, INSTANT], "transition-duration"), "0ms", "instant also wins over the exit");
-  // One rule for all of them: no family sets the lengths of its own surface.
+  // One rule for all of them: no family sets the lengths of its own surface. What a finger holds or has just let go is the finger's.
   const own = styleRules(styles).filter(({ selectors, declarations }) =>
-    selectors.some((selector) => /^\.fui-(menu|popover|tooltip|dialog|backdrop)(\[[^\]]*\])*$/.test(selector) && !/^\.fui-(tooltip|backdrop)$/.test(selector)) && declarations.some(([property]) => property.startsWith("transition")));
+    selectors.some((selector) => /^\.fui-(menu|popover|tooltip|dialog|backdrop)(\[(?!data-swip)[^\]]*\])*$/.test(selector) && !/^\.fui-(tooltip|backdrop)$/.test(selector)) && declarations.some(([property]) => property.startsWith("transition")));
   assert.deepEqual(own, []);
+});
+
+test("a drawer and its veil go with the finger; let go, the drawer settles in 240 ms or leaves in 100 to 240, and without motion it is gone", () => {
+  // Base UI writes the transform of the drawer while it is held, and the progress that the veil reads.
+  assert.equal(declared(styles, ".fui-backdrop").opacity, "calc(1 - var(--drawer-swipe-progress, 0))");
+  assert.equal(declared(styles, ".fui-backdrop[data-swiping]").transition, "none");
+  assert.deepEqual(declared(styles, ".fui-backdrop[data-swipe-dismiss]"), { opacity: "0" });
+  const settles = declared(styles, ".fui-drawer", MOTION);
+  assert.equal(settles["transition-duration"].split(", ")[1], "var(--fui-duration-slow)", "the second is transform, as in the shared list");
+  const LET_GO = ".fui-drawer[data-swipe-dismiss][data-ending-style]";
+  // Never shorter than the veil's, which goes when the drawer has gone.
+  assert.equal(declared(styles, LET_GO, MOTION)["transition-duration"], "max(var(--fui-duration-fade-exit), calc(var(--drawer-swipe-strength, 1) * var(--fui-duration-slow)))");
+  // Outside every query, so under reduced motion it does not go back to its place to fade there.
+  assert.deepEqual(declared(styles, LET_GO), { opacity: "1", transform: "translateY(100%)" });
+});
+
+test("no rule writes transform beside translate, scale or rotate: Lightning CSS, which builds the products, folds them into one", () => {
+  const both = styleRules(styles).filter(({ declarations }) => {
+    const names = declarations.map(([property]) => property);
+    return names.includes("transform") && names.some((name) => ["translate", "scale", "rotate"].includes(name));
+  });
+  assert.deepEqual(both.map(({ selectors }) => String(selectors)), []);
 });
 
 test("the movement is 4 px from the side it comes from, or a dialog from 98 %, and only where motion is wanted", () => {

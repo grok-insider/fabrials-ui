@@ -38,6 +38,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -432,6 +439,101 @@ describe("Sheet", () => {
       </Sheet>,
     );
     expect((await screen.findByRole("dialog")).getAttribute("data-padding")).toBe("none");
+  });
+});
+
+describe("Drawer", () => {
+  const Filters = ({ children, ...props }: Partial<React.ComponentProps<typeof DrawerContent>>) => (
+    <DrawerContent {...props}>
+      <DrawerHeader>
+        <DrawerTitle>Filters</DrawerTitle>
+        <DrawerDescription>Only the ones that match stay.</DrawerDescription>
+      </DrawerHeader>
+      {children}
+    </DrawerContent>
+  );
+
+  it("is a dialog with a name and a description, takes the focus itself, and Escape during a composition leaves it open", async () => {
+    const user = userEvent.setup();
+    const changes: boolean[] = [];
+    render(
+      <Drawer onOpenChange={(open) => changes.push(open)}>
+        <DrawerTrigger render={<Button>Open</Button>} />
+        <Filters>
+          <Input aria-label="Sender" />
+        </Filters>
+      </Drawer>,
+    );
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    const drawer = await screen.findByRole("dialog", { name: "Filters" });
+    expect(document.getElementById(drawer.getAttribute("aria-describedby")!)?.textContent).toBe("Only the ones that match stay.");
+    await waitFor(() => expect(document.activeElement).toBe(drawer));
+    fireEvent.keyDown(drawer, { key: "Escape", isComposing: true });
+    await act(async () => {});
+    expect(changes).toEqual([true]);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(changes).toEqual([true, false]);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open" }));
+  });
+
+  it("closes with the X or with a Close in its footer, in the words of the provider, and never with the Close of a dialog under it", async () => {
+    const user = userEvent.setup();
+    render(
+      <LabelsProvider labels={{ dialog: { close: "Cerrar" } }}>
+        <Dialog defaultOpen>
+          <Simple close="footer">
+            <DialogFooter />
+            <Drawer>
+              <DrawerTrigger render={<Button>Filters</Button>} />
+              <Filters>
+                <DrawerFooter>
+                  <Button>Show</Button>
+                </DrawerFooter>
+              </Filters>
+            </Drawer>
+            <Drawer>
+              <DrawerTrigger render={<Button>Sort</Button>} />
+              <Filters close="footer" closeLabel="Volver">
+                <DrawerFooter>
+                  <Button>Sort now</Button>
+                </DrawerFooter>
+              </Filters>
+            </Drawer>
+          </Simple>
+        </Dialog>
+      </LabelsProvider>,
+    );
+    await user.click(await screen.findByRole("button", { name: "Filters" }));
+    let drawer = await screen.findByRole("dialog", { name: "Filters" });
+    expect(within(drawer).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent)).toEqual(["Show", "Cerrar"]);
+    await user.click(within(drawer).getByRole("button", { name: "Cerrar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Filters" })).toBeNull());
+    await user.click(screen.getByRole("button", { name: "Sort" }));
+    drawer = await screen.findByRole("dialog", { name: "Filters" });
+    expect(within(drawer).getAllByRole("button").map((button) => button.textContent)).toEqual(["Volver", "Sort now"]);
+    await user.click(within(drawer).getByRole("button", { name: "Volver" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Filters" })).toBeNull());
+    expect(screen.getByRole("dialog", { name: "Title" })).toBeTruthy();
+  });
+
+  it("keepMounted keeps what was typed for the next time it opens", async () => {
+    const user = userEvent.setup();
+    render(
+      <Drawer>
+        <DrawerTrigger render={<Button>Open</Button>} />
+        <Filters keepMounted>
+          <Input aria-label="Sender" />
+        </Filters>
+      </Drawer>,
+    );
+    expect(document.querySelector(".fui-drawer")?.hasAttribute("hidden")).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    await user.type(await screen.findByLabelText("Sender"), "ada");
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(document.querySelector(".fui-drawer")?.hasAttribute("hidden")).toBe(true));
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    expect((await screen.findByLabelText("Sender") as HTMLInputElement).value).toBe("ada");
   });
 });
 

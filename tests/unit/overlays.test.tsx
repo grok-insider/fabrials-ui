@@ -15,6 +15,7 @@ import {
   DescriptionList,
   DialogBody,
   DialogFooter,
+  DrawerSwipeHandle,
   StatusPopover,
 } from "../../packages/ui/src/index";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
@@ -365,9 +366,26 @@ test("left and right are the same edge in every writing direction, start and end
 });
 
 test("the actions of a sheet are on its bottom edge without a SheetBody too", () => {
-  const column = declared(styles, ".fui-dialog[data-side]:has(> .fui-dialog-footer):not(:has(> .fui-dialog-body))");
+  const sheets = ".fui-dialog:is([data-side], .fui-drawer)";
+  const column = declared(styles, `${sheets}:has(> .fui-dialog-footer):not(:has(> .fui-dialog-body))`);
   assert.deepEqual(column, { display: "flex", "flex-direction": "column" });
-  const footer = declared(styles, ".fui-dialog[data-side]:not(:has(> .fui-dialog-body)) > .fui-dialog-footer");
+  const footer = declared(styles, `${sheets}:not(:has(> .fui-dialog-body)) > .fui-dialog-footer`);
   assert.equal(footer.position, "sticky");
   assert.match(footer.margin, /^auto /);
+});
+
+// ------------------------------------------------------------------ Drawer
+
+test("a drawer is on the bottom edge, 40rem at the most, with a strip of the page over it and the room of the home indicator under it", () => {
+  const drawer = declared(styles, ".fui-dialog.fui-drawer");
+  assert.equal(drawer.inset, "auto 0 0");
+  assert.equal(drawer.width, "min(var(--fui-sheet-width, 40rem), 100%)");
+  assert.equal(drawer["max-height"], "calc(100dvh - 3rem - env(safe-area-inset-top, 0px))");
+  assert.equal(drawer["--fui-sheet-safe-block-end"], "env(safe-area-inset-bottom, 0px)");
+});
+
+test("the handle of a drawer is drawn only where a finger can use it, and in forced colours in the colour of text", () => {
+  assert.equal(declared(styles, ".fui-drawer-handle", "@media not (any-pointer: coarse)").display, "none");
+  assert.equal(declared(styles, ".fui-drawer-handle", "(forced-colors: active)").background, "CanvasText");
+  assert.equal(renderToStaticMarkup(<DrawerSwipeHandle />), '<div aria-hidden="true" class="fui-drawer-handle"></div>');
 });
