@@ -16,6 +16,7 @@ import type { RepoInfoLabels } from "./files";
 import type { FilterChipLabels } from "./filter-chip";
 import type { ViewerLabels } from "./image-viewer";
 import type { WorkspaceShellLabels } from "./layouts";
+import type { AnnotationLabels, MarkLabels, TextDiffLabels } from "./marked-text";
 import type { MultiSelectLabels } from "./multi-select";
 import type { BreadcrumbLabels, PaginationLabels } from "./navigation";
 import type { CollectionToolbarLabels } from "./page-header";
@@ -57,6 +58,7 @@ export interface FabrialsLabels {
   filterChip?: Partial<FilterChipLabels>;
   imageViewer?: Partial<ViewerLabels>;
   inputOtp?: { slot?: (position: number, length: number) => string };
+  markedText?: Partial<MarkLabels & AnnotationLabels>;
   multiSelect?: Partial<MultiSelectLabels>;
   numberField?: { decrement?: string; increment?: string };
   pagination?: Partial<PaginationLabels>;
@@ -70,6 +72,7 @@ export interface FabrialsLabels {
   spreadsheet?: Partial<SpreadsheetLabels>;
   stat?: Partial<StatLabels>;
   table?: Partial<TableLabels>;
+  textDiff?: Partial<TextDiffLabels>;
   themeSwitcher?: Partial<Record<ThemePreference, ReactNode>> & { label?: string };
   workspaceShell?: Partial<WorkspaceShellLabels>;
 }

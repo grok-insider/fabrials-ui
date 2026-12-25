@@ -20,6 +20,15 @@ export function assignRef<T>(ref: Ref<T> | undefined, node: T | null): ReturnTyp
   if (ref) ref.current = node;
 }
 
+/** Takes the focus to a place that is not a control: the element itself, focusable for this one visit. */
+export function focusStart(element: HTMLElement) {
+  if (!element.hasAttribute("tabindex")) {
+    element.setAttribute("tabindex", "-1");
+    element.addEventListener("blur", () => element.removeAttribute("tabindex"), { once: true });
+  }
+  element.focus();
+}
+
 /**
  * For the root of a piece that opens in the page. What a key does is there at once, and a key presses a button with a click no
  * pointer made: the root carries `data-instant` after one, and its styles leave the motion out.

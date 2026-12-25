@@ -6,6 +6,7 @@ import {
   ChoiceFeedback,
   ChoiceGroup,
   ChoiceOption,
+  LabelsProvider,
   MarkedText,
   RatingBar,
   RevealCard,
@@ -753,7 +754,7 @@ test("StepControls: a pager without a play key, reset and speeds on request, wor
   assert.match(renderToStaticMarkup(<StepControls aria-labelledby="title" count={3} index={0} />), /aria-labelledby="title"/);
 });
 
-test("MarkedText: each range is a mark with a spoken prefix, a hidden number and the id of its note", () => {
+test("MarkedText: each range is a mark with a spoken prefix and a hidden number; one with a note is a link to it", () => {
   const text = "Yesterday I go home";
   const html = renderToStaticMarkup(
     <MarkedText
@@ -771,7 +772,7 @@ test("MarkedText: each range is a mark with a spoken prefix, a hidden number and
   assert.equal(html.replace(/<span class="fui-sr-only">[^<]*<\/span>|<sup[^>]*>[^<]*<\/sup>|<[^>]+>/g, ""), text, "without the hidden words and the numbers it is the text");
   assert.deepEqual(tags(html, /<mark [^>]*>.*?<\/mark>/g), [
     '<mark class="fui-mark" data-severity="warning"><span class="fui-sr-only">Style: </span>Yesterday<sup aria-hidden="true" class="fui-mark-number">3</sup></mark>',
-    '<mark aria-describedby="note-1" class="fui-mark" data-severity="error"><span class="fui-sr-only">Mistake 1: </span>go<sup aria-hidden="true" class="fui-mark-number">1</sup></mark>',
+    '<mark class="fui-mark" data-severity="error"><a aria-describedby="note-1" id="note-1-mark" role="doc-noteref" href="#note-1"><span class="fui-sr-only">Mistake 1: </span>go<sup aria-hidden="true" class="fui-mark-number">1</sup></a></mark>',
     '<mark class="fui-mark" data-severity="note"><span class="fui-sr-only">Note 2: </span>home<sup aria-hidden="true" class="fui-mark-number">2</sup></mark>',
   ]);
   const arabic = renderToStaticMarkup(
@@ -781,7 +782,7 @@ test("MarkedText: each range is a mark with a spoken prefix, a hidden number and
   assert.match(renderToStaticMarkup(<MarkedText className="mine" ranges={[]} text="plain" />), /^<p data-slot="marked-text" class="fui-marked-text mine"><span>plain<\/span><\/p>$/);
 });
 
-test("AnnotationList: numbered notes with ids, what was written and what is suggested, each said in words", () => {
+test("AnnotationList: numbered notes, one with an id linked back to its mark; what was written and what is suggested, each said in words", () => {
   const html = renderToStaticMarkup(
     <AnnotationList
       aria-label="Notes"
@@ -797,14 +798,18 @@ test("AnnotationList: numbered notes with ids, what was written and what is sugg
   assert.match(html, /^<ol data-slot="annotation-list" class="fui-annotation-list" aria-label="Notes">/);
   const items = tags(html, /<li [^>]*>/g);
   assert.deepEqual(items, ['<li class="fui-annotation" data-severity="error" id="note-1">', '<li class="fui-annotation" data-severity="warning">', '<li class="fui-annotation" data-severity="note">']);
-  assert.deepEqual(tags(html, /<span aria-hidden="true" class="fui-annotation-number">[^<]*/g).map((tag) => tag.split(">")[1]), ["1", "2", "7"]);
-  assert.deepEqual(tags(html, /<div class="fui-annotation-body"><span class="fui-sr-only">[^<]*/g).map((tag) => tag.split(">").pop()), ["Mistake 1. ", "Warning 2. ", "Note 7. "]);
+  assert.deepEqual(tags(html, /<(?:a|span) [^>]*class="fui-annotation-number"[^>]*>[^<]*/g), [
+    '<a aria-label="Mistake 1" class="fui-annotation-number" data-hit="44" role="doc-backlink" href="#note-1-mark">1',
+    '<span aria-hidden="true" class="fui-annotation-number">2',
+    '<span aria-hidden="true" class="fui-annotation-number">7',
+  ]);
+  assert.deepEqual(tags(html, /<div class="fui-annotation-body"><span class="fui-sr-only">[^<]*/g).map((tag) => tag.split(">").pop()), ["Warning 2. ", "Note 7. "], "the link says the name of the first");
   assert.match(
     html,
     /<p class="fui-annotation-title">Tense<\/p><p class="fui-annotation-change"><span class="fui-sr-only">Written: <\/span><bdi class="fui-annotation-fragment" data-kind="before" dir="ltr" lang="en">go<\/bdi><svg[^>]*fui-annotation-arrow[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span class="fui-sr-only">Suggested: <\/span><bdi class="fui-annotation-fragment" data-kind="after" dir="ltr" lang="en">went<\/bdi><\/p><div class="fui-annotation-note">Yesterday asks for the past\.<\/div>/,
   );
-  // A passage with no suggestion is flagged, with no arrow.
-  assert.match(html, /<bdi class="fui-annotation-fragment" data-kind="flag" dir="ltr" lang="en">at home<\/bdi><\/p>/);
+  // A passage with no suggestion is only quoted: no arrow, and nothing struck through.
+  assert.match(html, /<bdi class="fui-annotation-fragment" dir="ltr" lang="en">at home<\/bdi><\/p>/);
   assert.equal(tags(html, /fui-annotation-arrow/g).length, 1);
   const translated = renderToStaticMarkup(<AnnotationList items={[{ before: "a", after: "b" }]} labels={{ error: (number) => `Fehler ${number}`, before: "Geschrieben", after: "Besser" }} locale="ar-EG" />);
   assert.match(translated, /Fehler ١\. /);
@@ -833,6 +838,23 @@ test("TextDiff: del and ins with spoken prefixes, from two texts or from parts, 
   assert.equal(parts, '<div data-slot="text-diff" class="fui-text-diff mine"><p class="fui-text-diff-text"><span>caf</span><del><span class="fui-sr-only">Extra: </span>e</del><ins><span class="fui-sr-only">Missing: </span>é</ins></p></div>');
   assert.equal(renderToStaticMarkup(<TextDiff after="same" before="same" />), '<div data-slot="text-diff" class="fui-text-diff"><p class="fui-text-diff-text"><span>same</span></p></div>');
   assert.equal(renderToStaticMarkup(<TextDiff />), '<div data-slot="text-diff" class="fui-text-diff"><p class="fui-text-diff-text"></p></div>');
+});
+
+test("marks, notes and differences take their words and digits from the provider, and a word of their own wins", () => {
+  const html = renderToStaticMarkup(
+    <LabelsProvider
+      labels={{ markedText: { error: (number) => `خطأ ${number}`, before: "المكتوب", after: "المقترح" }, textDiff: { removed: "محذوف", added: "مضاف" } }}
+      locale="ar-EG"
+    >
+      <MarkedText ranges={[{ start: 0, end: 2, id: "n1" }]} text="ab cd" />
+      <AnnotationList items={[{ id: "n1", before: "ab", after: "ba" }]} />
+      <TextDiff after="b" before="a" labels={{ added: "Added" }} />
+    </LabelsProvider>,
+  );
+  assert.match(html, /<span class="fui-sr-only">خطأ ١: <\/span>ab<sup [^>]*>١<\/sup>/);
+  assert.match(html, /<a aria-label="خطأ ١" [^>]*>١<\/a>/);
+  assert.match(html, /المكتوب: .*المقترح: /);
+  assert.match(html, /<del><span class="fui-sr-only">محذوف: <\/span>a<\/del><ins><span class="fui-sr-only">Added: <\/span>b<\/ins>/);
 });
 
 // ----------------------------------------------------------------------------------------------------------- stylesheet
@@ -923,19 +945,19 @@ test("step controls: the play key shows its word, the chevrons turn with the pag
 });
 
 test("marks, notes and diffs: the line's style is the severity, and a removal and an addition differ by their line", () => {
-  assert.equal(declared(styles, ".fui-mark")["text-decoration"], "underline solid var(--fui-marked-ink) 2px");
-  for (const [severity, line] of [["warning", "dashed"], ["note", "dotted"]]) {
-    assert.equal(declared(styles, `.fui-mark[data-severity="${severity}"]`)["text-decoration-style"], line);
-    assert.equal(declared(styles, `.fui-annotation[data-severity="${severity}"] .fui-annotation-number`)["border-style"], line);
-  }
+  assert.equal(declared(styles, ".fui-mark")["text-decoration"], "underline var(--fui-marked-line) 2px var(--fui-marked-ink)");
+  assert.equal(declared(styles, ".fui-annotation-number")["border-block-end"], "2px var(--fui-marked-line) var(--fui-marked-ink)");
+  for (const piece of [".fui-mark", ".fui-annotation"])
+    for (const [severity, line] of [["", "solid"], ['[data-severity="warning"]', "dashed"], ['[data-severity="note"]', "dotted"]])
+      assert.equal(declared(styles, `${piece}${severity}`)["--fui-marked-line"], line, `${piece}${severity}`);
   const number = declared(styles, ".fui-mark-number");
   assert.ok(number["vertical-align"]);
   assert.equal(number.display, undefined, "an inline number cannot wrap away from its word");
   assert.equal(declared(styles, '.fui-annotation-fragment[data-kind="before"]')["text-decoration"], "line-through");
-  assert.equal(declared(styles, '.fui-annotation-fragment[data-kind="after"]')["text-decoration"], "underline");
+  assert.equal(declared(styles, '.fui-annotation-fragment[data-kind="after"]')["text-decoration"], "underline 2px var(--fui-success-ink)");
   assert.equal(declared(styles, ".fui-annotation-arrow:dir(rtl)").transform, "scaleX(-1)");
-  assert.equal(declared(styles, ".fui-text-diff del")["text-decoration"], "line-through");
-  assert.equal(declared(styles, ".fui-text-diff ins")["text-decoration"], "underline 2px");
+  assert.equal(declared(styles, ".fui-text-diff del")["text-decoration"], "line-through var(--fui-danger-ink)");
+  assert.equal(declared(styles, ".fui-text-diff ins")["text-decoration"], "underline 2px var(--fui-success-ink)");
   assert.equal(forced(".fui-mark").background, "Mark");
   assert.equal(forced(".fui-mark").color, "MarkText");
 });

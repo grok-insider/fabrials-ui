@@ -401,19 +401,46 @@ test("a marked text: numbers match the notes, each mark has its spoken prefix, a
     expect(await mark.locator(".fui-sr-only").evaluate((node) => node.textContent)).toBe(prefixes[index]);
     expect(await mark.evaluate((node) => getComputedStyle(node).textDecorationStyle)).toBe(lines[index]);
     expect(await mark.evaluate((node) => getComputedStyle(node).textDecorationLine)).toBe("underline");
-    expect(await mark.evaluate((node) => [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent).join(""))).toBe(passages[index]);
-    // The mark is described by the note that carries its number.
-    const id = await mark.getAttribute("aria-describedby");
-    const note = page.locator(`[id="${id}"]`);
-    await expect(note.locator(".fui-annotation-number")).toHaveText(String(index + 1));
+    // The passage is a link to the note that carries its number, and is described by it.
+    const link = mark.locator('[role="doc-noteref"]');
+    expect(await link.evaluate((node) => [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent).join(""))).toBe(passages[index]);
+    const id = await link.getAttribute("aria-describedby");
+    await expect(link).toHaveAttribute("href", `#${id}`);
     await expect(notes.nth(index)).toHaveAttribute("id", id!);
+    await expect(notes.nth(index).locator('[role="doc-backlink"]')).toHaveText(String(index + 1));
+    await expect(notes.nth(index).locator('[role="doc-backlink"]')).toHaveAccessibleName(prefixes[index]!.slice(0, -2));
   }
-  await expect(notes.nth(0)).toContainText("Mistake 1. Tense");
   await expect(notes.nth(0)).toContainText("Written: go");
   await expect(notes.nth(0)).toContainText("Suggested: went");
   const fragment = (kind: string) => notes.nth(0).locator(`[data-kind="${kind}"]`).evaluate((node) => `${node.tagName} ${getComputedStyle(node).textDecorationLine}`);
   expect(await fragment("before")).toBe("BDI line-through");
   expect(await fragment("after")).toBe("BDI underline");
+});
+
+test("from a mark Enter goes to its note and from the note's number back to the mark, and the address stays", async ({ page }) => {
+  await open(page);
+  const address = page.url();
+  const marks = page.locator(".fui-marked-text").locator('[role="doc-noteref"]');
+  const notes = page.getByRole("list", { name: "Notes" }).getByRole("listitem");
+  await marks.nth(0).focus();
+  await page.keyboard.press("Tab");
+  await expect(marks.nth(1)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(notes.nth(1)).toBeFocused();
+  await expect(notes.nth(1)).toBeInViewport({ ratio: 1 });
+  // Tab goes on from the note: its number is the first thing in it.
+  await page.keyboard.press("Tab");
+  await expect(notes.nth(1).locator('[role="doc-backlink"]')).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(marks.nth(1)).toBeFocused();
+  // A press does the same, and the note it leads to shows that it was reached.
+  await marks.nth(3).click();
+  await expect(notes.nth(3)).toBeFocused();
+  expect(await notes.nth(3).evaluate((node) => getComputedStyle(node).outlineStyle)).toBe("solid");
+  // The note was focusable for that visit only: it is no stop of its own.
+  await marks.nth(0).focus();
+  await expect(notes.nth(3)).not.toHaveAttribute("tabindex");
+  expect(page.url()).toBe(address);
 });
 
 test("a diff reads without colour: removed is struck through, added is underlined, each with a spoken prefix", async ({ page }) => {

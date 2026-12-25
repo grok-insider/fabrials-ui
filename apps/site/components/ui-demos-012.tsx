@@ -657,8 +657,8 @@ function StepControlsDemo() {
 
 const WRITTEN = "Je suis allé au marché et j'ai achete des pommes.";
 const MARKED = [
-  { id: "agreement", start: WRITTEN.indexOf("achete"), end: WRITTEN.indexOf("achete") + "achete".length, severity: "error" as const, label: "Mistake" },
-  { id: "style", start: WRITTEN.indexOf("marché"), end: WRITTEN.indexOf("marché") + "marché".length, severity: "note" as const, label: "Note" },
+  { id: "agreement", start: WRITTEN.indexOf("achete"), end: WRITTEN.indexOf("achete") + "achete".length, severity: "error" as const },
+  { id: "style", start: WRITTEN.indexOf("marché"), end: WRITTEN.indexOf("marché") + "marché".length, severity: "note" as const },
 ];
 const ANNOTATIONS = [
   {

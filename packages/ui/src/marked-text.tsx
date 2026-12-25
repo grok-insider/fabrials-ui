@@ -1,18 +1,42 @@
-import type { ComponentProps, ReactNode } from "react";
+"use client";
+
+import { useMemo, type ComponentProps, type MouseEvent, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { classes } from "./shared";
-import { diffWords, segmentText, type DiffPart, type TextRange, type TextRangeSeverity } from "./text-ranges";
 import { numberFormat } from "./intl";
+import { useLabels, useLocale } from "./labels";
+import { classes, focusStart } from "./shared";
+import { diffWords, segmentText, type DiffPart, type TextRange, type TextRangeSeverity } from "./text-ranges";
 
 export type MarkLabels = Record<TextRangeSeverity, (number: string) => string>;
 
-const MARK_LABELS: MarkLabels = {
+export type AnnotationLabels = {
+  /** Spoken before the passage as it was written. */
+  before: string;
+  /** Spoken before what is suggested instead. */
+  after: string;
+};
+
+const LABELS: MarkLabels & AnnotationLabels = {
   error: (number) => `Mistake ${number}`,
   warning: (number) => `Warning ${number}`,
   note: (number) => `Note ${number}`,
+  before: "Written",
+  after: "Suggested",
 };
 
-const digits = (locale: Intl.LocalesArgument) => numberFormat(locale, { useGrouping: false });
+const useDigits = (locale?: Intl.LocalesArgument) => numberFormat(useLocale(locale), { useGrouping: false });
+
+/** A link to a place on this page that takes the focus there and leaves the address alone, which an app may route by. */
+const linkTo = (id: string) => ({
+  href: `#${id}`,
+  onClick(event: MouseEvent) {
+    event.preventDefault();
+    const place = document.getElementById(id);
+    if (place) focusStart(place);
+  },
+});
+
+const markId = (noteId: string) => `${noteId}-mark`;
 
 export type MarkedTextProps = Omit<ComponentProps<"p">, "children"> & {
   /** The text as it was written. Give it its own `lang` and `dir`: it keeps the language and direction of its writer. */
@@ -23,39 +47,52 @@ export type MarkedTextProps = Omit<ComponentProps<"p">, "children"> & {
    * and where two overlap the later one keeps what is left; a range with nothing left draws no mark.
    */
   ranges: readonly TextRange[];
-  /** What a screen reader hears before each marked passage, by severity: "Mistake 1", "Warning 2", "Note 3". */
+  /** What a screen reader hears before each marked passage, by severity: "Mistake 1", "Warning 2", "Note 3". A `LabelsProvider` sets them (scope `markedText`). */
   labels?: Partial<MarkLabels>;
   /** The language and direction of those spoken words, when the text is in another (`lang="ar"` text on an English page). */
   labelLang?: string;
   labelDir?: "ltr" | "rtl";
-  /** The digits of the numbers. Default `"en"`. */
+  /** The digits of the numbers. Default: the locale of `LabelsProvider`, else `"en"`. */
   locale?: Intl.LocalesArgument;
 };
 
 /**
  * A text with passages marked in place. Each mark carries a small number that matches the note under the text (`AnnotationList`),
  * a spoken prefix before the passage, and a line whose style says how serious it is (solid, dashed, dotted), so it reads
- * without colour. A range with an `id` is described by the element of that id: give the same id to its note in `AnnotationList`.
+ * without colour. A range with an `id` is a link to the note of that id, and is described by it.
  */
-export function MarkedText({ className, text, ranges, labels, labelLang, labelDir, locale = "en", ...props }: MarkedTextProps) {
-  const words = { ...MARK_LABELS, ...labels };
-  const number = digits(locale);
+export function MarkedText({ className, text, ranges, labels, labelLang, labelDir, locale, ...props }: MarkedTextProps) {
+  const words = useLabels("markedText", LABELS, labels);
+  const digits = useDigits(locale);
+  // By where the marks stand and not by the array: a host that writes the list in place hands over a new one each time.
+  const places = ranges.map(({ start, end }) => `${start} ${end}`).join();
+  const segments = useMemo(() => segmentText(text, ranges), [text, places]);
   return (
     <p data-slot="marked-text" className={classes("fui-marked-text", className)} {...props}>
-      {segmentText(text, ranges).map((segment) => {
+      {segments.map((segment) => {
         if (segment.index == null) return <span key={segment.start}>{segment.text}</span>;
-        const range = ranges[segment.index]!;
-        const severity = range.severity ?? "error";
-        const shown = number.format(segment.index + 1);
-        return (
-          <mark aria-describedby={range.id} className="fui-mark" data-severity={severity} key={segment.start}>
+        const { id, label, severity = "error" } = ranges[segment.index]!;
+        const number = digits.format(segment.index + 1);
+        const passage = (
+          <>
             <span className="fui-sr-only" dir={labelDir} lang={labelLang}>
-              {`${range.label ?? words[severity](shown)}: `}
+              {`${label ?? words[severity](number)}: `}
             </span>
             {segment.text}
             <sup aria-hidden="true" className="fui-mark-number">
-              {shown}
+              {number}
             </sup>
+          </>
+        );
+        return (
+          <mark className="fui-mark" data-severity={severity} key={segment.start}>
+            {id ? (
+              <a aria-describedby={id} id={markId(id)} role="doc-noteref" {...linkTo(id)}>
+                {passage}
+              </a>
+            ) : (
+              passage
+            )}
           </mark>
         );
       })}
@@ -63,17 +100,8 @@ export function MarkedText({ className, text, ranges, labels, labelLang, labelDi
   );
 }
 
-export type AnnotationLabels = {
-  /** Spoken before the passage as it was written. */
-  before: string;
-  /** Spoken before what is suggested instead. */
-  after: string;
-};
-
-const ANNOTATION_LABELS: AnnotationLabels = { before: "Written", after: "Suggested" };
-
 export type Annotation = {
-  /** The id its range has, so the mark is described by this note. */
+  /** The id its range has: the mark leads to this note, and its number leads back to the mark. */
   id?: string;
   /** The number its mark carries. Default: its place in `items`, from 1. */
   number?: number;
@@ -91,12 +119,12 @@ export type Annotation = {
 export type AnnotationListProps = Omit<ComponentProps<"ol">, "children"> & {
   /** One note per mark, in the order of the ranges. */
   items: readonly Annotation[];
-  /** The spoken name of each note, by severity (the same words as `MarkedText`), and the words before a quoted passage. */
+  /** The spoken name of each note, by severity, and the words before a quoted passage. A `LabelsProvider` sets them with those of the marks (scope `markedText`). */
   labels?: Partial<MarkLabels & AnnotationLabels>;
   /** The language and direction of the quoted passages (`before`, `after`): those of the marked text. */
   textLang?: string;
   textDir?: "ltr" | "rtl";
-  /** The digits of the numbers. Default `"en"`. */
+  /** The digits of the numbers. Default: the locale of `LabelsProvider`, else `"en"`. */
   locale?: Intl.LocalesArgument;
   /** More list items after the notes. */
   children?: ReactNode;
@@ -106,44 +134,50 @@ export type AnnotationListProps = Omit<ComponentProps<"ol">, "children"> & {
  * The notes under a `MarkedText`, one per mark, each with the number its mark carries. A passage and its correction are quoted
  * in their own language and direction, with an arrow that follows the page's direction between them.
  */
-export function AnnotationList({ className, items, labels, textLang, textDir, locale = "en", children, ...props }: AnnotationListProps) {
-  const words = { ...MARK_LABELS, ...ANNOTATION_LABELS, ...labels };
-  const number = digits(locale);
+export function AnnotationList({ className, items, labels, textLang, textDir, locale, children, ...props }: AnnotationListProps) {
+  const words = useLabels("markedText", LABELS, labels);
+  const digits = useDigits(locale);
   return (
     <ol data-slot="annotation-list" className={classes("fui-annotation-list", className)} {...props}>
-      {items.map((item, index) => {
-        const severity = item.severity ?? "error";
-        const shown = number.format(item.number ?? index + 1);
+      {items.map(({ id, number: own, severity = "error", title, before, after, children: note }, index) => {
+        const number = digits.format(own ?? index + 1);
+        const name = words[severity](number);
         return (
-          <li className="fui-annotation" data-severity={severity} id={item.id} key={item.id ?? index}>
-            <span aria-hidden="true" className="fui-annotation-number">
-              {shown}
-            </span>
+          <li className="fui-annotation" data-severity={severity} id={id} key={id ?? index}>
+            {id ? (
+              <a aria-label={name} className="fui-annotation-number" data-hit="44" role="doc-backlink" {...linkTo(markId(id))}>
+                {number}
+              </a>
+            ) : (
+              <span aria-hidden="true" className="fui-annotation-number">
+                {number}
+              </span>
+            )}
             <div className="fui-annotation-body">
-              <span className="fui-sr-only">{`${words[severity](shown)}. `}</span>
-              {item.title != null ? <p className="fui-annotation-title">{item.title}</p> : null}
-              {item.before != null || item.after != null ? (
+              {id ? null : <span className="fui-sr-only">{`${name}. `}</span>}
+              {title != null ? <p className="fui-annotation-title">{title}</p> : null}
+              {before != null || after != null ? (
                 <p className="fui-annotation-change">
-                  {item.before != null ? (
+                  {before != null ? (
                     <>
                       <span className="fui-sr-only">{`${words.before}: `}</span>
-                      <bdi className="fui-annotation-fragment" data-kind={item.after != null ? "before" : "flag"} dir={textDir} lang={textLang}>
-                        {item.before}
+                      <bdi className="fui-annotation-fragment" data-kind={after != null ? "before" : undefined} dir={textDir} lang={textLang}>
+                        {before}
                       </bdi>
                     </>
                   ) : null}
-                  {item.before != null && item.after != null ? <ArrowRight aria-hidden="true" className="fui-annotation-arrow" focusable="false" /> : null}
-                  {item.after != null ? (
+                  {before != null && after != null ? <ArrowRight aria-hidden="true" className="fui-annotation-arrow" focusable="false" /> : null}
+                  {after != null ? (
                     <>
                       <span className="fui-sr-only">{`${words.after}: `}</span>
                       <bdi className="fui-annotation-fragment" data-kind="after" dir={textDir} lang={textLang}>
-                        {item.after}
+                        {after}
                       </bdi>
                     </>
                   ) : null}
                 </p>
               ) : null}
-              {item.children != null ? <div className="fui-annotation-note">{item.children}</div> : null}
+              {note != null ? <div className="fui-annotation-note">{note}</div> : null}
             </div>
           </li>
         );
@@ -171,11 +205,12 @@ export type TextDiffProps = Omit<ComponentProps<"div">, "children" | "lang" | "d
   parts?: readonly DiffPart[];
   /** A key under the text: how a removal and an addition look. */
   legend?: boolean;
+  /** The words for a removal and an addition. A `LabelsProvider` sets them for every difference (scope `textDiff`). */
   labels?: Partial<TextDiffLabels>;
   /** The language and direction of the compared text; the legend stays in the page's. */
   lang?: string;
   dir?: "ltr" | "rtl";
-  /** Where words end, for the word diff (`Intl.Segmenter`). Default: `lang`. */
+  /** Where words end, for the word diff. Default: `lang`, else the locale of `LabelsProvider`. */
   locale?: Intl.LocalesArgument;
 };
 
@@ -183,9 +218,10 @@ export type TextDiffProps = Omit<ComponentProps<"div">, "children" | "lang" | "d
  * Two texts as one, with what changed marked: a removal is struck through, an addition underlined, and a screen reader hears
  * "Removed" or "Added" before each, so the difference reads without colour.
  */
-export function TextDiff({ className, before = "", after = "", parts, legend = false, labels, lang, dir, locale, ...props }: TextDiffProps) {
-  const words = { ...DIFF_LABELS, ...labels };
-  const changes = parts ?? diffWords(before, after, locale ?? lang);
+export function TextDiff({ className, before = "", after = "", parts, legend = false, labels, lang, dir, locale: ownLocale, ...props }: TextDiffProps) {
+  const words = useLabels("textDiff", DIFF_LABELS, labels);
+  const locale = useLocale(ownLocale ?? lang);
+  const changes = useMemo(() => parts ?? diffWords(before, after, locale), [parts, before, after, locale]);
   let at = 0;
   return (
     <div data-slot="text-diff" className={classes("fui-text-diff", className)} {...props}>
