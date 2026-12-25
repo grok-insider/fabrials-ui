@@ -71,7 +71,9 @@
     border-radius: var(--fui-radius-xs);
     box-shadow: none !important;
   }
-  [data-fui-loading] > .fui-loading-content svg:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) * {
+  /* Initials go too: a bar painted over in the colour of the disc would still show its two ends. */
+  [data-fui-loading] > .fui-loading-content svg:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) *,
+  [data-fui-loading] > .fui-loading-content .fui-avatar-fallback:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
     visibility: hidden !important;
   }
   [data-fui-loading] > .fui-loading-content :is(img, video):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
@@ -180,6 +182,17 @@
     background-size: min(9rem, 45%) 0.8em !important;
     background-position: 0.75rem center !important;
     text-decoration-color: transparent !important;
+  }
+  /* The value itself goes out of its box: a field laid out as a block (a grid item) receives the bars of the boxes round it,
+     and the words would carry one behind the short one. Only where the words do not size the field, as a date does. */
+  [data-fui-loading]
+    > .fui-loading-content
+    :is(
+      input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="url"], [type="tel"], [type="password"], [type="number"]),
+      textarea,
+      select:not([multiple], [size])
+    ):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
+    text-indent: -100vw !important;
   }
   [data-fui-loading] > .fui-loading-content textarea:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
     background-position: 0.75rem 0.7rem !important;

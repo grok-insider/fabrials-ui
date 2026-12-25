@@ -59,6 +59,18 @@ const read = (locator: Locator) =>
     return places.sort((one, other) => one.left - other.left).map(({ character }) => character).join("");
   });
 
+/** The colours a piece is painted in, row by row. */
+const painted = async (locator: Locator) => {
+  const picture = (await locator.screenshot()).toString("base64");
+  return locator.page().evaluate(async (data) => {
+    const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+    context.drawImage(bitmap, 0, 0);
+    const pixels = new Uint32Array(context.getImageData(0, 0, bitmap.width, bitmap.height).data.buffer);
+    return Array.from({ length: bitmap.height }, (_, row) => [...pixels.subarray(row * bitmap.width, (row + 1) * bitmap.width)]);
+  }, picture);
+};
+
 for (const story of ["lines", "facts"]) references(`data-${story}`, `tests-data--${story}`, { ready: "#storybook-root h1" });
 
 // ---------------------------------------------------------------- figures
@@ -350,3 +362,32 @@ for (const { name, story, table } of [
     expect(past).toBeLessThan(2);
   });
 }
+
+// ---------------------------------------------------------------- loading
+
+test("while it loads a field shows one bar and a face is a plain disc, whatever the words in them", async ({ page }) => {
+  await open(page, { story: "tests-loading--gallery" });
+  const skeleton = page.locator("[data-fui-loading]");
+  // The bar is 144 px long, and the value it stands for 75.
+  for (const row of await painted(skeleton.locator(".fui-input"))) expect(row[40]).toBe(row[130]);
+  for (const face of await skeleton.locator(".fui-avatar").all()) {
+    const middle = (await painted(face))[12]!;
+    expect(new Set(middle.slice(3, 21)).size).toBe(1);
+  }
+});
+
+test("a field keeps its size while it loads, also one that is as wide as its words", async ({ page }) => {
+  await open(page, { story: "tests-loading--gallery" });
+  const changed = await page.evaluate(() => {
+    const inputs = ["text", "search", "password", "number", "date", "time", "month", "file"].map((type) => `<input type="${type}">`);
+    const others = ["<textarea></textarea>", "<select><option>Everything</option></select>", "<select multiple><option>Everything</option></select>"];
+    const view = document.createElement("div");
+    view.innerHTML = `<div class="fui-loading-content"><p>${[...inputs, ...others].join("")}</p></div>`;
+    document.body.append(view);
+    const sizes = () => [...view.querySelectorAll("p > *")].map((field) => `${field.outerHTML} ${field.getBoundingClientRect().width} x ${field.getBoundingClientRect().height}`);
+    const before = sizes();
+    view.dataset.fuiLoading = "";
+    return sizes().filter((size, index) => size !== before[index]);
+  });
+  expect(changed).toEqual([]);
+});
