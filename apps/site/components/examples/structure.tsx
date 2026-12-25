@@ -354,7 +354,7 @@ function SenderMenu() {
             <Copy aria-hidden /> Copy address
           </DropdownMenuItem>
           <DropdownMenuCheckboxItem checked={starred} onCheckedChange={setStarred}>
-            Starred
+            <Star aria-hidden /> Starred
           </DropdownMenuCheckboxItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
@@ -388,7 +388,7 @@ export const dropdownMenuExamples: ExampleSet = {
         <DropdownMenuShortcut>O</DropdownMenuShortcut>
       </DropdownMenuItem>
       <DropdownMenuCheckboxItem checked={starred} onCheckedChange={setStarred}>
-        Starred
+        <Star aria-hidden /> Starred
       </DropdownMenuCheckboxItem>
     </DropdownMenuGroup>
     <DropdownMenuSeparator />
