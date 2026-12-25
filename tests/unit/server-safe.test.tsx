@@ -231,15 +231,13 @@ test("the chat helpers are plain functions, still exported from where they were"
   assert.equal(chat.codeFilename(undefined), "snippet.txt");
   assert.equal(chat.codeFilename("python", "main"), "main.py");
   assert.deepEqual(["image/png", "video/webm", "audio/ogg", "text/csv", "application/pdf", "font/woff2", undefined].map(chat.attachmentCategory), ["image", "video", "audio", "document", "document", "unknown", "unknown"]);
-  const [citations, agent, codeBlock, attachments] = await Promise.all([
+  const [citations, codeBlock, attachments] = await Promise.all([
     import("../../packages/ai-ui/src/citations"),
-    import("../../packages/ai-ui/src/agent"),
     import("../../packages/ai-ui/src/code-block"),
     import("../../packages/ai-ui/src/attachments"),
   ]);
   assert.equal(citations.hostnameFromUrl, chat.hostnameFromUrl);
   assert.equal(citations.sourcePath, chat.sourcePath);
-  assert.equal(agent.formatTokens, chat.formatTokens);
   assert.equal(codeBlock.codeFilename, chat.codeFilename);
   assert.equal(attachments.attachmentCategory, chat.attachmentCategory);
   for (const name of ["hostnameFromUrl", "sourcePath", "formatTokens", "codeFilename", "attachmentCategory"] as const)

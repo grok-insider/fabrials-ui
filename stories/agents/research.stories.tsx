@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { activityExamples } from "../../apps/site/components/examples/activity";
 
 const description =
-  "Where an agent's work went: its reasoning, the searches it ran and the pages it read, as rows that open. While live, the label carries the working light and the time counts; steps that arrive rise into place.";
+  "Where an agent's work went: its reasoning, the searches it ran and the pages it read, as rows that open. While one is live the agent's mark stands in the place of its icon and the time counts; steps that arrive rise into place.";
 
 const meta = {
   title: "Agents/Research and reasoning",

@@ -157,7 +157,7 @@ const drawings = [
   /^\.fui-live-pill-light::before$/,
   /^\.fui-progress(\[data-working\] \.fui-progress)?-(indicator|ring-light)\b/,
   /^\.fui-spinner$/,
-  /^\.fui-generation-/,
+  /^\.fui-agent-mark\[/,
   /^\.fui-input\.fui-native-select$/,
   /^\[data-fui-loading\]/,
   /^\.fui-starfield-/,
@@ -180,9 +180,18 @@ test("flat: no surface, key or field is painted with a gradient, a gloss or an i
 
 test("the filament is what is alive now: only something at work wears it, it turns only when motion is allowed, and a failure puts it out", () => {
   for (const n of [1, 2, 3]) assert.match(root[`--fui-light-${n}`], /^light-dark\(oklch\(/);
-  const alive = /^\.fui-(working-light|signal-meter$|live-pill-light::|shimmer-text\[data-tone="light"\]|progress$|stream-caret|agent-mark|attachment-ring-fill|task-list-bar > \[data-status="running"\]|generation-)/;
+  const alive = [
+    /^\.fui-working-light\b/,
+    /^\.fui-live-pill-light::/,
+    /^\.fui-signal-meter$/,
+    /^\.fui-shimmer-text\[data-tone="light"\]/,
+    /^\.fui-progress$/,
+    /^\.fui-stream-caret\b/,
+    /^\.fui-agent-mark\b/,
+    /^\.fui-attachment-ring-fill\b/,
+  ];
   for (const { selectors, declarations } of styleRules(everywhere))
-    if (declarations.some(([, value]) => /--fui-light-([123]|ink)\b/.test(value))) for (const selector of selectors) assert.match(selector, alive);
+    if (declarations.some(([, value]) => /--fui-light-([123]|ink)\b/.test(value))) for (const selector of selectors) assert.ok(alive.some((piece) => piece.test(selector)), selector);
   // Progress's light is the working light unless a tone that says an outcome paints it in its own colour.
   const lit = styleRules(styles).filter(({ declarations }) => declarations.some(([property]) => property === "--fui-progress-light-1"));
   assert.deepEqual(lit.flatMap(({ selectors }) => selectors), [".fui-progress", '.fui-progress:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"])']);

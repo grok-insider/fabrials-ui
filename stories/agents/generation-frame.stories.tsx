@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { generationExamples } from "../../apps/site/components/examples/generation-frame";
 
 const description =
-  "A picture being made: the frame holds its shape, a status reports progress and the working light stops when the picture is ready.";
+  "A picture being made: the frame has its shape from the start, says what it does and how far it got, and carries the working light on its edge until the picture is there.";
 
 const meta = {
   title: "Agents/Generation frame",
@@ -16,6 +16,7 @@ const meta = {
     status: { control: "inline-radio", options: ["queued", "generating", "done", "failed"] },
     progress: { control: { type: "range", min: 0, max: 1, step: 0.01 } },
     error: { control: false },
+    actions: { control: false },
     caption: { control: "text" },
     startedAt: { control: false },
   },

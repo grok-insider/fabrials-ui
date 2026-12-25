@@ -159,18 +159,20 @@ it("a preview is shown as its skeleton from a switch that says so", async () => 
 
 it("a search narrows the index, says how many are left, and can be cleared", async () => {
   const user = userEvent.setup();
-  render(<ComponentIndex sections={componentSections} />);
+  const { container } = render(<ComponentIndex sections={componentSections} />);
+  // Its own status: a specimen that can speak also puts the page's live regions at the end of the body.
+  const count = () => within(container).getByRole("status").textContent;
   const every = componentSections.flatMap((section) => section.items).length;
-  expect(screen.getByRole("status").textContent).toBe(`${every} components`);
+  expect(count()).toBe(`${every} components`);
   const search = screen.getByRole("searchbox", { name: "Search components" });
   await user.type(search, "corner marks");
-  expect(screen.getByRole("status").textContent).toBe("1 component");
+  expect(count()).toBe("1 component");
   expect(screen.getByRole("link", { name: "Corner marks" })).toBeTruthy();
   expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
   await user.clear(search);
   await user.type(search, "nothing is called this");
   await user.click(screen.getByRole("button", { name: "Clear the search" }));
-  expect(screen.getByRole("status").textContent).toBe(`${every} components`);
+  expect(count()).toBe(`${every} components`);
 });
 
 // A miniature is the component itself: a list or a paragraph in it is not the index's.

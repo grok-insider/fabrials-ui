@@ -144,6 +144,8 @@ test("the mark of the chosen tab goes to what a pointer chooses, and is there at
       return seen;
     });
     await tab("Appearance").focus();
+    // A font that arrives late changes the width of a tab, and the mark goes with it: that movement is not the key's.
+    await moves.evaluate((seen) => void seen.splice(0));
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     await expect(tab("Identity")).toHaveAttribute("aria-selected", "true");
