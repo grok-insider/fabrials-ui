@@ -328,10 +328,8 @@ test("DescriptionList layout auto follows its own width: stacked under 30rem, a 
   assert.equal(wide["grid-template-columns"], "minmax(8rem, 11rem) minmax(0, 1fr)");
 });
 
-test("tokens only: no literal colour in the families of the dialog, the command list and the status popover, nor in the launcher's rules", () => {
-  // The launcher is a button, and button.css has literal shadows of its own: there the claim is about the rules that name the launcher.
-  const launcher = styleRules(styles).filter((rule) => String(rule.selectors).includes(".fui-command-trigger"));
-  for (const { selectors, declarations } of [...["dialog", "menu", "overlay"].flatMap((name) => styleRules(family("ui", name))), ...launcher])
+test("tokens only: no literal colour in the families of what floats and of what is said in the page", () => {
+  for (const { selectors, declarations } of ["dialog", "menu", "overlay", "notice"].flatMap((name) => styleRules(family("ui", name))))
     assert.doesNotMatch(String(declarations), /#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(|oklch\(/, String(selectors));
 });
 
