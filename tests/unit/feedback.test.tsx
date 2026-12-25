@@ -239,7 +239,7 @@ test("badge: data colour hooks, truncation and a hollow dot", () => {
   assert.doesNotMatch(renderToStaticMarkup(<Badge>Untouched</Badge>), /title=/);
 });
 
-test("badge 0.11: sizes, a count shape for a number on its own, a live dot, and a tag that is a link or a button", () => {
+test("a badge: sizes, a count shape for a number on its own, a live dot, and a tag that is a link or a button", () => {
   assert.match(renderToStaticMarkup(<Badge size="sm">Team</Badge>), /data-size="sm"/);
   assert.match(renderToStaticMarkup(<Badge size="lg">Beta</Badge>), /data-size="lg"/);
   assert.doesNotMatch(renderToStaticMarkup(<Badge size="default">Team</Badge>), /data-size/);

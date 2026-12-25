@@ -310,7 +310,7 @@ test("AuthLayout CSS: with an aside the card anchors to the inline start from 10
 });
 
 test("the corner stays anchored to the whole layout: its parent, the column, makes no containing block", () => {
-  // `.fui-auth-actions` is position: absolute inside `.fui-auth-main` since 0.9. Anything below on the column would re-anchor it to the
+  // `.fui-auth-actions` is position: absolute inside `.fui-auth-main`. Anything below on the column would re-anchor it to the
   // column (half the window beside an aside) and move it: a positioned box, containment, a container, a transform or a filter.
   const column = styleRules(styles).filter((rule) => rule.selectors.some((selector) => selector.includes(".fui-auth-main")));
   assert.ok(column.length > 0);

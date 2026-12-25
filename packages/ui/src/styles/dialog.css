@@ -337,7 +337,7 @@
   }
 
   /* Inside a dialog or a popover the surface under it is already the overlay's: a see-through surface is not laid twice. */
-  :is(.fui-dialog, .fui-popover) .fui-command {
+  .fui-command:is(.fui-dialog *, .fui-popover *) {
     background: transparent;
   }
   /* The command palette: a menu-sized surface, with a menu's corners and shadow. One top for its place and its height, so they cannot
