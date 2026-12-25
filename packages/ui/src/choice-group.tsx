@@ -1,28 +1,18 @@
 "use client";
 
-import {
-  Children,
-  createContext,
-  isValidElement,
-  useContext,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { Children, createContext, isValidElement, useContext, useEffect, useId, useMemo, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Check, CircleCheck, CircleHelp, CircleX, Info } from "lucide-react";
 import { choiceKey, choiceMarker, hotkeyAllowed, matchesChoiceKey, outsideDialog, type ChoiceMarkers } from "./choice-keys";
-import { Alert, AlertTitle } from "./alert";
+import { Alert, AlertDescription, AlertTitle } from "./alert";
+import { canonicalSize, type SizeWord } from "./canonical-size";
 import { useAroundOff } from "./field-context";
+import { useLabels, useLocale } from "./labels";
 import { classes } from "./shared";
+import { useOwnRef } from "./use-own-ref";
 
 export type ChoiceResult = "correct" | "incorrect" | "missed";
 
@@ -45,7 +35,7 @@ const LABELS: ChoiceGroupLabels = {
 };
 
 type Shared = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> & {
-  /** What each option shows in its keycap: `letters` (A, B, C; default), `numbers` (1, 2, 3) or `none`. */
+  /** What stands before each option: `letters` (A, B, C; default), `numbers` (1, 2, 3) or `none`. */
   markers?: ChoiceMarkers;
   /**
    * The marker's key picks its option from anywhere on the page that is not a text field (1 to 9, or A to Z beside letters):
@@ -57,7 +47,8 @@ type Shared = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> & {
   orientation?: "vertical" | "horizontal";
   /** At most this many columns, as many as fit: an option is never narrower than `--fui-choice-min` (12rem). */
   columns?: number;
-  size?: "sm" | "default" | "lg";
+  /** The height of an option of one line: `sm` 32 px, `default` 44, `lg` 56, in larger type. */
+  size?: SizeWord;
   /**
    * The verdict on what was picked. The group becomes read-only and the picked option is marked with it; give the other
    * options their own `result` (`missed` on the right one that was not picked). In a `multiple` group mark each option yourself.
@@ -70,9 +61,9 @@ type Shared = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> & {
   required?: boolean;
   /** Submits with the form: one value, or one entry per ticked option in a `multiple` group. */
   name?: string;
-  /** The digits of the `numbers` markers. Default: 1, 2, 3. */
+  /** The digits of the `numbers` markers. Default: the locale of `LabelsProvider`, else `"en"`. */
   locale?: Intl.LocalesArgument;
-  /** The words spoken after an option's name once it is marked. */
+  /** The words spoken after an option's name once it is marked. A `LabelsProvider` sets them (scope `choiceGroup`). */
   labels?: Partial<ChoiceGroupLabels>;
 };
 
@@ -94,7 +85,7 @@ export type ChoiceGroupProps =
 type ChoiceContext = {
   multiple: boolean;
   markers: ChoiceMarkers;
-  locale?: Intl.LocalesArgument;
+  locale: Intl.LocalesArgument;
   shortcuts: boolean;
   readOnly: boolean;
   result?: "correct" | "incorrect";
@@ -123,9 +114,9 @@ function indexed(children: ReactNode) {
 }
 
 /**
- * The answers to a question, as tiles. One answer is a radio group (the arrow keys move the pick, Tab enters at it); `multiple`
- * is a group of checkboxes (Tab moves between them, Space ticks). Name the group with `aria-labelledby` (the question) or
- * `aria-label`. Each option's name is its own content, so an answer in another language keeps its `lang`.
+ * The answers to a question. One answer is a radio group (the arrow keys move the pick, Tab enters at it); `multiple` is a group
+ * of checkboxes (Tab moves between them, Space ticks). Name the group with `aria-labelledby` (the question) or `aria-label`.
+ * Each option's name is its own content, so an answer in another language keeps its `lang`.
  */
 export function ChoiceGroup(props: ChoiceGroupProps) {
   const {
@@ -139,19 +130,20 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
     shortcuts = false,
     orientation = "vertical",
     columns,
-    size = "default",
+    size,
     result,
     readOnly: readOnlyProp = false,
     disabled: ownDisabled = false,
     required,
     name,
-    locale,
+    locale: ownLocale,
     labels: ownLabels,
     style,
+    ref,
     ...rest
   } = props;
   const disabled = useAroundOff() || ownDisabled;
-  const root = useRef<HTMLDivElement | null>(null);
+  const [root, attach] = useOwnRef(ref);
   const [inner, setInner] = useState<readonly string[]>(() => (defaultValue == null ? [] : typeof defaultValue === "string" ? [defaultValue] : defaultValue));
   const selected = useMemo<readonly string[]>(
     () => (value === undefined ? inner : value === null ? [] : typeof value === "string" ? [value] : value),
@@ -159,12 +151,13 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
   );
   const { nodes, marked } = indexed(children);
   const readOnly = readOnlyProp || result != null || marked;
-  const labels = useMemo(() => ({ ...LABELS, ...ownLabels }), [ownLabels]);
-  const context = useMemo<ChoiceContext>(
-    () => ({ multiple, markers, locale, shortcuts: shortcuts && !readOnly && !disabled, readOnly, result, selected, name, labels }),
-    [multiple, markers, locale, shortcuts, readOnly, disabled, result, selected, name, labels],
-  );
+  const labels = useLabels("choiceGroup", LABELS, ownLabels);
+  const locale = useLocale(ownLocale);
   const live = shortcuts && !readOnly && !disabled;
+  const context = useMemo<ChoiceContext>(
+    () => ({ multiple, markers, locale, shortcuts: live, readOnly, result, selected, name, labels }),
+    [multiple, markers, locale, live, readOnly, result, selected, name, labels],
+  );
 
   useEffect(() => {
     if (!live) return;
@@ -183,18 +176,19 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [live]);
+  }, [live, root]);
 
+  const inColumns = columns != null && columns > 1;
   const shared = {
     "data-slot": "choice-group",
     "data-orientation": orientation,
-    "data-size": size === "default" ? undefined : size,
-    "data-columns": columns != null && columns > 1 ? "" : undefined,
+    "data-size": canonicalSize(size, "default"),
+    "data-columns": inColumns ? "" : undefined,
     "data-readonly": readOnly ? "" : undefined,
     className: classes("fui-choice-group", className),
-    style: columns != null && columns > 1 ? ({ ...style, "--fui-choice-columns": Math.round(columns) } as CSSProperties) : style,
+    style: inColumns ? ({ ...style, "--fui-choice-columns": Math.round(columns) } as CSSProperties) : style,
     disabled,
-    ref: root,
+    ref: attach,
     ...rest,
   };
   return (
@@ -237,7 +231,7 @@ export type ChoiceOptionProps = Omit<ComponentProps<"span">, "value"> & {
   description?: ReactNode;
   /** A hint took this option out: it stays where it was, struck through, and the arrow keys and its shortcut pass over it. */
   ruledOut?: boolean;
-  /** Marks the option once the question is answered: an icon, a tint, and a word after its name for a screen reader. */
+  /** Marks the option once the question is answered: a glyph at its end, and a word after its name for a screen reader. */
   result?: ChoiceResult;
   disabled?: boolean;
   /** The option's place, when it is not a direct child of the group (the group counts its direct children). */
@@ -246,7 +240,7 @@ export type ChoiceOptionProps = Omit<ComponentProps<"span">, "value"> & {
 
 const RESULT_ICON = { correct: CircleCheck, incorrect: CircleX, missed: Check } as const;
 
-/** One answer of a `ChoiceGroup`: a keycap with its letter or number, the answer, and what became of it. */
+/** One answer of a `ChoiceGroup`: its letter or number, the answer in the direction it is written in, and what became of it. */
 export function ChoiceOption({ className, value, description, ruledOut = false, result: own, disabled = false, index: ownIndex, children, ...props }: ChoiceOptionProps) {
   const group = useContext(GroupContext);
   const place = useContext(IndexContext);
@@ -258,7 +252,7 @@ export function ChoiceOption({ className, value, description, ruledOut = false, 
   const marker = index == null ? "" : choiceMarker(index, group.markers, group.locale);
   const key = index == null || ruledOut || disabled ? undefined : choiceKey(index, group.markers);
   const word = result ? group.labels[result] : ruledOut ? group.labels.ruledOut : undefined;
-  const Icon = result ? RESULT_ICON[result] : checked ? Check : null;
+  const Icon = result && RESULT_ICON[result];
   const shared = {
     "data-slot": "choice-option",
     "data-result": result,
@@ -280,13 +274,14 @@ export function ChoiceOption({ className, value, description, ruledOut = false, 
           {marker}
         </span>
       ) : null}
+      {/* An answer in another script reads in its own direction, and stands beside its letter as the others do. */}
       <span className="fui-choice-body">
         <span className="fui-choice-label" id={`${id}-label`}>
-          {children}
+          <bdi>{children}</bdi>
         </span>
         {description != null ? (
           <span className="fui-choice-description" id={`${id}-description`}>
-            {description}
+            <bdi>{description}</bdi>
           </span>
         ) : null}
       </span>
@@ -311,34 +306,42 @@ export function ChoiceOption({ className, value, description, ruledOut = false, 
 
 export type ChoiceFeedbackTone = "correct" | "incorrect" | "partial" | "neutral";
 
+export type ChoiceFeedbackLabels = Record<Exclude<ChoiceFeedbackTone, "neutral">, ReactNode>;
+
+const VERDICTS: ChoiceFeedbackLabels & { neutral?: ReactNode } = { correct: "Correct", incorrect: "Not quite", partial: "Partly right" };
+
 const FEEDBACK = {
-  correct: { notice: "success", icon: CircleCheck, title: "Correct" },
-  incorrect: { notice: "danger", icon: CircleX, title: "Not quite" },
-  partial: { notice: "warning", icon: CircleHelp, title: "Partly right" },
-  neutral: { notice: "neutral", icon: Info, title: undefined },
+  correct: { notice: "success", icon: CircleCheck },
+  incorrect: { notice: "danger", icon: CircleX },
+  partial: { notice: "warning", icon: CircleHelp },
+  neutral: { notice: "neutral", icon: Info },
 } as const;
 
 export type ChoiceFeedbackProps = Omit<ComponentProps<"div">, "title"> & {
   /** `correct`, `incorrect`, `partial` (some of it right) or `neutral` (a model answer to compare with). */
   tone?: ChoiceFeedbackTone;
-  /** The verdict in words. Default: "Correct", "Not quite", "Partly right"; none for `neutral`. `null` leaves it out. */
+  /**
+   * The verdict in words. Default: "Correct", "Not quite" and "Partly right", which a `LabelsProvider` sets (scope `choiceFeedback`);
+   * none for `neutral`. `null` leaves it out.
+   */
   title?: ReactNode;
   /** Replaces the tone's icon. */
   icon?: ReactNode;
 };
 
 /**
- * What became of an answer, under its `ChoiceGroup`: an `Alert` in the tone of the verdict, with its icon and its word. It is
- * always a polite status, never an alert: a wrong answer is not an emergency. Mount it when the answer is checked.
+ * What became of an answer, under its `ChoiceGroup`: an `Alert` with the glyph of the verdict and its word. It is always a polite
+ * status, never an alert: a wrong answer is not an emergency. Mount it when the answer is checked.
  */
 export function ChoiceFeedback({ className, tone = "neutral", title, icon, children, ...props }: ChoiceFeedbackProps) {
-  const { notice, icon: Icon, title: word } = FEEDBACK[tone];
-  const heading = title === undefined ? word : title;
+  const verdicts = useLabels("choiceFeedback", VERDICTS);
+  const { notice, icon: Icon } = FEEDBACK[tone];
+  const heading = title === undefined ? verdicts[tone] : title;
   return (
     <Alert role="status" tone={notice} {...props} data-slot="choice-feedback" data-tone={tone} className={classes("fui-choice-feedback", className)}>
       {icon ?? <Icon aria-hidden="true" focusable="false" />}
       {heading != null ? <AlertTitle>{heading}</AlertTitle> : null}
-      {children != null ? <div className="fui-choice-feedback-body">{children}</div> : null}
+      {children != null ? <AlertDescription>{children}</AlertDescription> : null}
     </Alert>
   );
 }

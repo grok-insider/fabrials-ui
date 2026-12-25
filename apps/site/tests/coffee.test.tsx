@@ -3,36 +3,39 @@ import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CoffeeDemo } from "@/components/coffee-demo";
-import { coffeeMatch, coffeeProducts, compareCoffee } from "@/lib/coffee-demo";
+import { coffeeMatch, compareCoffee } from "@/lib/coffee-demo";
 afterEach(cleanup);
-it("keeps comparison, cart, manual correction and human review in the same state", async () => {
+it("keeps one cart for the person and the agent, and leaves the last word to the person", async () => {
   const user = userEvent.setup();
   render(<CoffeeDemo />);
-  await user.click(screen.getByRole("button", { name: "Find the right fit" }));
-  expect(screen.getByRole("status").textContent).toContain(
-    "Studio Dual fits your setup",
-  );
-  // Counter, accessories and milk are highlighted; the count row says who meets all three.
-  expect(document.querySelectorAll("[data-highlighted]")).toHaveLength(3);
-  expect(screen.getAllByText("Meets all three").length).toBeGreaterThan(0);
-  const studio = coffeeProducts.findIndex((p) => p.id === "studio");
-  await user.click(screen.getAllByRole("button", { name: "Choose" })[studio]!);
-  const cart = screen.getByRole("complementary");
-  await user.click(
-    within(cart).getByRole("button", { name: /Add compatible filter/ }),
-  );
-  expect(within(cart).getByText("€1,314")).toBeTruthy();
-  await user.click(within(cart).getByRole("button", { name: /Filter added/ }));
-  expect(within(cart).queryByText("€1,314")).toBeNull();
-  await user.click(
-    within(cart).getByRole("button", { name: /Review selection/ }),
-  );
-  expect(screen.getByRole("dialog").textContent).toContain("€1,290");
-  await user.click(screen.getByRole("button", { name: "Save demo selection" }));
-  expect(screen.getByText("Selection saved for this demo.")).toBeTruthy();
-  await user.click(screen.getByRole("button", { name: "Reset coffee demo" }));
-  expect(document.querySelectorAll("[data-highlighted]")).toHaveLength(0);
-  expect(screen.queryByText("Selection saved for this demo.")).toBeNull();
+  const table = within(screen.getByRole("table", { name: "Coffee machines" }));
+  expect(table.queryByText("Best fit")).toBeNull();
+  // Nothing is in the cart, so there are no tools for what is in it, and the request says what it waits for.
+  const filter = screen.getByRole("button", { name: /^Add a water filter/ });
+  expect(filter).toHaveProperty("disabled", true);
+  expect(filter.textContent).toContain("Once there is a machine in the cart");
+
+  await user.click(screen.getByRole("button", { name: "Compare" }));
+  expect(table.getByRole("columnheader", { name: /Studio Dual.*Best fit/ })).toBeTruthy();
+  expect(screen.getByText("Studio Dual fits your setup.")).toBeTruthy();
+  expect(table.getByText("9 cm too wide")).toBeTruthy();
+
+  const cart = within(screen.getByRole("region", { name: "Your selection" }));
+  await user.click(screen.getByRole("button", { name: "I'll take the Studio Dual" }));
+  expect(screen.getByRole("button", { name: "Choose Studio Dual" }).getAttribute("aria-pressed")).toBe("true");
+  await user.click(screen.getByRole("button", { name: "Add a water filter" }));
+  expect(cart.getByText("Total €1,314")).toBeTruthy();
+  await user.click(cart.getByRole("checkbox", { name: "Water filter, €24" }));
+  expect(cart.getByText("Total €1,290")).toBeTruthy();
+
+  await user.click(screen.getByRole("button", { name: "Let me check it before you save it" }));
+  const review = within(screen.getByRole("alertdialog"));
+  expect(review.getByText("Studio Dual, €1,290")).toBeTruthy();
+  await user.click(review.getByRole("button", { name: "Save selection" }));
+  expect(cart.getByText("Saved on this page")).toBeTruthy();
+  // Another choice is not saved until it is reviewed.
+  await user.click(screen.getByRole("button", { name: "Choose Nomad Lever" }));
+  expect(cart.queryByText("Saved on this page")).toBeNull();
 });
 it("recommends only a machine that meets all three requirements", () => {
   expect(coffeeMatch(32, "58 mm")?.id).toBe("studio");

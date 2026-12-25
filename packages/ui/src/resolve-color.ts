@@ -1,5 +1,5 @@
-// Origin: Fabrials, 0.12 (the reading DitherCanvas did privately, and Radiant's renderer theme). No directive: browser-only
-// functions that return `undefined` where there is no DOM.
+// CSS colours as the browser reads them, for what cannot read a token: a canvas, a renderer, a file. No directive: without a DOM the
+// functions return `undefined`.
 
 export type Rgba = [red: number, green: number, blue: number, alpha: number];
 

@@ -49,10 +49,9 @@ test.describe("a reader whose browser is Spanish", () => {
     await expect(english.locator('[data-piece="stamp"]')).toHaveText("Sep 27, 9:31 AM");
     await expect(english.locator('[data-piece="local-time"]')).toHaveText("Sep 27, 2026, 9:31 AM");
 
-    // Sizes, counts and percentages: a decimal point, a comma for the group, a bare per cent sign, no Spanish digits.
+    // Sizes, counts and percentages: a decimal point, a count with no group until a language is asked for, a bare per cent sign.
     await expect(english.locator('[data-piece="sizes"]')).toHaveText("25 MB · 1.5 kB");
-    await expect(english.locator('[data-piece="counts"]')).toContainText("12.5K");
-    await expect(english.locator('[data-piece="counts"]')).toContainText("281");
+    await expect(english.locator('[data-piece="counts"]')).toContainText("12480");
     await expect(english.locator('[data-piece="meters"]')).toContainText("64%");
     await expect(english.locator('[data-piece="accounts"]')).toContainText("$2.56");
     await expect(english.locator('[data-piece="accounts"]')).toContainText("322,560");
@@ -60,7 +59,7 @@ test.describe("a reader whose browser is Spanish", () => {
     // The provider: Spanish month, Spanish digits, a space before the per cent sign, Spanish currency.
     await expect(spanish.locator('[data-piece="calendar"]')).toContainText("noviembre de 2026");
     await expect(spanish.locator('[data-piece="relative"]')).toHaveText("27 sept 2026 · hace 3 minutos");
-    await expect(spanish.locator('[data-piece="counts"]')).toContainText("12,5 mil");
+    await expect(spanish.locator('[data-piece="counts"]')).toContainText("12.480");
     await expect(spanish.locator('[data-piece="meters"]')).toContainText("64 %");
     await expect(spanish.locator('[data-piece="accounts"]')).toContainText("2,56 US$");
     await expect(spanish.locator('[data-piece="accounts"]')).toContainText("322.560");
@@ -74,13 +73,11 @@ test.describe("a reader whose browser is Spanish", () => {
     await open(page, LABELS);
     const english = page.locator('[data-labels-frame="english"]');
     const spanish = page.locator('[data-labels-frame="spanish"]');
-    // A count in the compact form, a size and a percentage in the English shape.
-    await expect(english).toContainText("12.5K");
-    await expect(english).toContainText("PDF · 2.3 MB");
+    // A size and a percentage in the English shape.
+    await expect(english).toContainText("PDF 2.3 MB");
     await expect(english).toContainText("29%");
     // The provider's Spanish.
-    await expect(spanish).toContainText("12,5 mil");
-    await expect(spanish).toContainText("PDF · 2,3 MB");
+    await expect(spanish).toContainText("PDF 2,3 MB");
     await expect(spanish).toContainText("29 %");
 
     // A calendar with no locale: English names and the English week, in a Spanish browser.

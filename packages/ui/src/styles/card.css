@@ -263,9 +263,10 @@
     block-size: 100%;
     object-fit: cover;
   }
+  /* What stands at the end of the row goes under these words when it would leave them less than this. */
   .fui-item-content {
     display: grid;
-    flex: 1 1 0;
+    flex: 1 1 min(9rem, 50%);
     gap: var(--fui-space-0-5);
     min-inline-size: 0;
   }
@@ -306,10 +307,13 @@
     flex: none;
     align-items: center;
     gap: var(--fui-space-1);
-    margin-block: calc(-1 * var(--fui-item-pad, 0px));
+    max-inline-size: 100%;
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
     line-height: var(--fui-leading-xs);
+  }
+  .fui-item-actions:has(button, a, input, select) {
+    margin-block: calc(-1 * var(--fui-item-pad, 0px));
   }
   /* The target is 44 px, and so is the space the row gives it only as far as the box and the line of the title go. */
   .fui-item-check {
@@ -384,6 +388,9 @@
     }
     .fui-item-actions:has(> :not(input) ~ :not(input)) {
       flex-wrap: wrap;
+      margin-block-start: 0;
+    }
+    .fui-item-actions:has(> .fui-button:not([data-size^="icon"])) {
       margin-block: 0;
     }
   }

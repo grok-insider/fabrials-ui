@@ -6,17 +6,10 @@ import { canonicalSize, type SizeWord } from "./canonical-size";
 import { useFieldControl } from "./field-context";
 import { IconKey } from "./icon-key";
 import { useLabels } from "./labels";
-import { assignRef, classes } from "./shared";
+import { assignRef, classes, setNativeValue } from "./shared";
 import { Spinner } from "./spinner";
 
 const LABELS = { clear: "Clear search" };
-
-/** Sets a field's value the way typing would, so React's onChange runs for controlled and uncontrolled fields alike. */
-function setNativeValue(input: HTMLInputElement, value: string) {
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-  setter?.call(input, value);
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-}
 
 export type SearchInputProps = Omit<ComponentProps<"input">, "type" | "size" | "className"> & {
   /** Every change, as text (the input's `onChange` still runs). */

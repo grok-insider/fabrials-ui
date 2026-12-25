@@ -123,12 +123,12 @@ export function Post({
       description:
         "`AspectRatio` (shadcn's name) keeps whatever it holds in a box of one shape: a banner, an embed, a canvas. For a picture, `Image` does the same and adds the arrival and the failure.",
       code: `<AspectRatio ratio={3}>
-  <img src={banner} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+  <img src={banner} alt="" />
 </AspectRatio>`,
       render: () => (
         <div style={{ width: "min(100%, 26rem)" }}>
           <AspectRatio ratio={3} style={{ borderRadius: "var(--fui-radius-md)" }}>
-            <img alt="" src={HARBOUR} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 72%", display: "block" }} />
+            <img alt="" src={HARBOUR} style={{ objectPosition: "50% 72%" }} />
           </AspectRatio>
         </div>
       ),

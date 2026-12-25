@@ -1,6 +1,4 @@
 "use client";
-// Origin: Fabrials, 0.12. The behaviour of Radiant's conversation: it stays at the end while an answer arrives, lets go the
-// moment the reader scrolls away, and keeps a rail of the reader's own messages. Written here, with no dependency.
 
 import {
   createContext,
@@ -22,8 +20,10 @@ import {
   type RefCallback,
 } from "react";
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, prefersReducedMotion, useLabels } from "@fabrials/ui";
+import { ArrowDownIcon } from "./chat-icons";
 import {
   CHECKPOINT_LABELS,
+  CONVERSATION_LABELS,
   END_THRESHOLD,
   SCROLL_BUTTON_LABELS,
   activeCheckpoint,
@@ -42,6 +42,7 @@ import {
   rovingTarget,
   scrollButtonName,
   scrollsAway,
+  type Above,
   type ConversationAnchor,
   type ConversationCheckpointsLabels,
   type ConversationMetrics,
@@ -50,8 +51,6 @@ import {
   type LockEvent,
 } from "./conversation-logic";
 import { assignRef, classes } from "./shared";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Whether something between `target` and the conversation would take a scroll toward its start itself (a tall code block). */
 function scrollsInside(target: EventTarget | null, scroller: HTMLElement) {
@@ -106,8 +105,12 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
   let chase: Chase | null = null;
   let touchY: number | null = null;
   let footer: number | null = null;
-  let scrollbar = 0;
   let version = 0;
+  // The last item that starts on the screen while the reader is away from the end: what is loaded above it must not move it.
+  let held: { item: Element; index: number; start: number } | null = null;
+  // With `turnAnchor="start"`: the question just sent, whether it is still where it was put, and the px of room under it.
+  let turn: { question: Element; kept: boolean } | null = null;
+  let room = 0;
   const subscribers = new Set<() => void>();
   const watchers = new Set<() => void>();
   const checkpoints = new Map<HTMLElement, CheckpointOptions>();
@@ -115,7 +118,28 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
   const read = (): ConversationMetrics =>
     scroller ? { scrollTop: scroller.scrollTop, scrollHeight: scroller.scrollHeight, clientHeight: scroller.clientHeight } : UNMEASURED;
 
+  /** Where an element starts, in px of the content that scrolls. */
+  const startOf = (element: Element, node: HTMLElement) =>
+    element.getBoundingClientRect().top - node.getBoundingClientRect().top - node.clientTop + node.scrollTop;
+
+  function hold() {
+    held = null;
+    if (!scroller || !column || state.locked) return;
+    const node = scroller;
+    const items = column.children;
+    const index = activeCheckpoint(items.length, (at) => startOf(items[at]!, node), node.scrollTop + node.clientHeight);
+    const item = items[index];
+    if (item) held = { item, index, start: startOf(item, node) };
+  }
+
+  /** What came in above the item that is held, since it was. */
+  function above(): Above | undefined {
+    if (!held || !scroller || !column?.contains(held.item)) return undefined;
+    return { items: Array.prototype.indexOf.call(column.children, held.item) - held.index, height: startOf(held.item, scroller) - held.start };
+  }
+
   function publish() {
+    hold();
     const next: Snapshot = { atEnd: state.atEnd, locked: state.locked, unread: state.unread, hasNew: state.hasNew, overflowing: overflows(read()) };
     const same = (Object.keys(next) as Array<keyof Snapshot>).every((key) => next[key] === snapshot[key]);
     if (!same) snapshot = next;
@@ -139,11 +163,13 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
     const step = conversationStep(state, event);
     state = step.state;
     if (chase && step.user && (chase.kind === "jump" || !state.locked)) chase = null;
+    if (turn && step.user) turn.kept = false;
     // An eased scroll to the end already follows an end that moves: it is not cut short by the growth it is chasing.
     if (step.scroll === "end" && chase?.kind !== "end") {
       chase = null;
       place(endOf(read()));
     }
+    if (typeof step.scroll === "number") place(scroller.scrollTop + step.scroll);
     publish();
   }
 
@@ -154,9 +180,12 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
   // One read of the scroll position per frame, however many scroll events arrived, then one step of a scroll of ours.
   function tick(now: number) {
     frame = 0;
-    if (!scroller) return;
+    if (!scroller || !column) return;
     if (scrolled) {
       scrolled = false;
+      // Items that came in since the last look, which the observer has not told of yet.
+      if (held && column.childElementCount !== state.items)
+        dispatch({ type: "grow", metrics: read(), items: column.childElementCount, above: above() });
       dispatch({ type: "scroll", metrics: read() });
     }
     if (!chase) return;
@@ -171,6 +200,7 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
   }
 
   function start(kind: Chase["kind"], target: Chase["target"], behavior: "smooth" | "instant") {
+    if (turn) turn.kept = false;
     if (behavior === "smooth" && !prefersReducedMotion()) {
       chase = { kind, target, at: performance.now() };
       request();
@@ -183,7 +213,39 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
   function scrollToEnd({ behavior = "smooth" }: ConversationScrollOptions = {}) {
     if (!scroller) return;
     start("end", endOf, behavior);
-    dispatch({ type: "stick" });
+    dispatch({ type: "stick", anchor: options.anchor });
+  }
+
+  /** Where the question of the turn goes: near the top, or its last lines when it is long, so that its answer has the screen. */
+  function turnTop(question: Element, node: HTMLElement) {
+    const start = startOf(question, node);
+    return Math.max(0, start - 16, start + question.getBoundingClientRect().height - node.clientHeight / 3);
+  }
+
+  /** The room under the last turn: what its answer does not fill yet of a screen with the question at its top. */
+  function makeRoom() {
+    if (!scroller || !column) return;
+    if (!turn?.question.isConnected) turn = null;
+    const content = column.getBoundingClientRect().height - room;
+    const next = turn ? Math.max(0, Math.ceil(turnTop(turn.question, scroller) + scroller.clientHeight - content)) : 0;
+    if (next === room) return;
+    room = next;
+    column.style.setProperty("--fui-conversation-room", `${room}px`);
+  }
+
+  function keepTurn() {
+    if (scroller && turn?.kept && place(turnTop(turn.question, scroller))) dispatch({ type: "scroll", metrics: read() });
+  }
+
+  /** The question that was just sent goes near the top, and the end is not followed: its answer grows down the screen. */
+  function startTurn() {
+    const question = [...(column?.querySelectorAll('[data-role="user"]') ?? [])].at(-1);
+    if (!question) return scrollToEnd({ behavior: "instant" });
+    turn = { question, kept: true };
+    chase = null;
+    makeRoom();
+    dispatch({ type: "stick", anchor: "start" });
+    keepTurn();
   }
 
   function find(id: string): Element | null {
@@ -195,11 +257,8 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
     const node = scroller;
     const element = typeof target === "string" ? find(target) : target;
     if (!node || !element || !node.contains(element)) return;
-    const goal = (metrics: ConversationMetrics) => {
-      const box = element.getBoundingClientRect();
-      const start = box.top - node.getBoundingClientRect().top - node.clientTop + metrics.scrollTop;
-      return jumpTarget({ start, size: box.height, metrics, align, offset });
-    };
+    const goal = (metrics: ConversationMetrics) =>
+      jumpTarget({ start: startOf(element, node), size: element.getBoundingClientRect().height, metrics, align, offset });
     dispatch({ type: "leave" });
     if (start("jump", goal, behavior)) return;
     place(goal(read()));
@@ -250,14 +309,15 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
       typeof ResizeObserver === "undefined"
         ? null
         : new ResizeObserver((entries) => {
-            applyScrollbar();
-            const grew = entries.some((entry) => entry.target === column);
+            const added = above();
+            makeRoom();
             if (entries.some((entry) => entry.target === scroller)) dispatch({ type: "resize", metrics: read() });
-            if (grew && column) dispatch({ type: "grow", metrics: read(), items: column.childElementCount });
+            if (column && entries.some((entry) => entry.target === column))
+              dispatch({ type: "grow", metrics: read(), items: column.childElementCount, above: added });
+            keepTurn();
           });
     observer?.observe(nextScroller);
     observer?.observe(nextColumn);
-    applyScrollbar();
     const passive = { passive: true } as const;
     nextScroller.addEventListener("scroll", onScroll, passive);
     nextScroller.addEventListener("wheel", onWheel, passive);
@@ -279,6 +339,9 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
       frame = 0;
       chase = null;
       scrolled = false;
+      turn = null;
+      room = 0;
+      nextColumn.style.removeProperty("--fui-conversation-room");
       if (scroller === nextScroller) {
         scroller = null;
         column = null;
@@ -287,16 +350,6 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
       }
     };
   }
-
-  // What the log's own scrollbar takes of its width (nothing where scrollbars lie over the content): the rail stands clear of it.
-  const applyScrollbar = () => {
-    if (!root) return;
-    const size = scroller ? Math.max(0, scroller.offsetWidth - scroller.clientWidth) : 0;
-    if (size === scrollbar) return;
-    scrollbar = size;
-    if (size === 0) root.style.removeProperty("--fui-conversation-scrollbar");
-    else root.style.setProperty("--fui-conversation-scrollbar", `${size}px`);
-  };
 
   const applyFooter = () => {
     if (!root) return;
@@ -308,6 +361,7 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
     attach,
     scrollToEnd,
     scrollToMessage,
+    startTurn,
     read,
     configure(next: { anchor: ConversationAnchor; threshold: number }) {
       options = next;
@@ -315,9 +369,7 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
     },
     setRoot(node: HTMLElement | null) {
       root = node;
-      scrollbar = 0;
       applyFooter();
-      applyScrollbar();
     },
     setFooter(size: number | null) {
       footer = size;
@@ -385,6 +437,12 @@ export type ConversationProps = ComponentProps<"div"> & {
    * if they had scrolled away.
    */
   stickKey?: unknown;
+  /**
+   * Where a message that was just sent goes. `end` (default): the conversation follows its answer as it grows. `start`: the message
+   * goes near the top and its answer fills the screen under it; nothing moves after that, and the jump key comes when the answer
+   * goes past the end of the screen.
+   */
+  turnAnchor?: ConversationAnchor;
   /** How near the end still counts as being there, in px. Default 48. */
   threshold?: number;
   /** Receives `scrollToEnd` and `scrollToMessage`. */
@@ -395,16 +453,26 @@ export type ConversationProps = ComponentProps<"div"> & {
  * A conversation that fills its parent: a positioned column holding `ConversationContent` (the log that scrolls), and
  * around it the jump key, the rail of the reader's messages and the composer's dock. Give the parent a height.
  */
-export function Conversation({ anchor = "end", stickKey, threshold = END_THRESHOLD, actionsRef, className, ref, ...props }: ConversationProps) {
+export function Conversation({
+  anchor = "end",
+  stickKey,
+  turnAnchor = "end",
+  threshold = END_THRESHOLD,
+  actionsRef,
+  className,
+  ref,
+  ...props
+}: ConversationProps) {
   const [engine] = useState(() => createEngine({ anchor, threshold }));
-  useIsomorphicLayoutEffect(() => engine.configure({ anchor, threshold }), [engine, anchor, threshold]);
+  useLayoutEffect(() => engine.configure({ anchor, threshold }), [engine, anchor, threshold]);
   const stuck = useRef(stickKey);
   // A layout effect: the message that was just sent is in the page, and the jump happens before it is painted.
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (Object.is(stuck.current, stickKey)) return;
     stuck.current = stickKey;
-    engine.scrollToEnd({ behavior: "instant" });
-  }, [engine, stickKey]);
+    if (turnAnchor === "start") engine.startTurn();
+    else engine.scrollToEnd({ behavior: "instant" });
+  }, [engine, stickKey, turnAnchor]);
   useImperativeHandle(actionsRef, () => ({ scrollToEnd: engine.scrollToEnd, scrollToMessage: engine.scrollToMessage }), [engine]);
   const setRoot = useCallback(
     (node: HTMLDivElement | null) => {
@@ -428,10 +496,7 @@ export type ConversationContentProps = Omit<ComponentProps<"div">, "aria-live"> 
    * answer from the host instead. `polite` hands every addition to the screen reader.
    */
   live?: "off" | "polite";
-  /**
-   * The reading measure: an answer is as wide as its text up to `--fui-chat-measure` (52rem) and takes the whole column
-   * for a table, code, a figure or display maths; the reader's bubble is at most 80% of it.
-   */
+  /** What is read keeps to `--fui-chat-measure` (52rem), and a table, code, a figure or display maths takes the whole column. */
   measure?: boolean;
   /** With `measure`: `start` (default) keeps the column at the start edge; `center` is for a product that centres its chat. */
   align?: "start" | "center";
@@ -444,7 +509,7 @@ export type ConversationContentProps = Omit<ComponentProps<"div">, "aria-live"> 
  * scrolls away. A tab stop only while it overflows, so the keyboard can scroll it.
  */
 export function ConversationContent({
-  label = "Conversation",
+  label,
   live = "off",
   measure = false,
   align = "start",
@@ -456,9 +521,10 @@ export function ConversationContent({
 }: ConversationContentProps) {
   const engine = useEngine("ConversationContent");
   const { overflowing } = useSnapshot(engine);
+  const { log } = useLabels("conversation", CONVERSATION_LABELS, { log: label });
   const scroller = useRef<HTMLDivElement | null>(null);
   const column = useRef<HTMLDivElement | null>(null);
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (scroller.current && column.current) return engine.attach(scroller.current, column.current);
   }, [engine]);
   const setScroller = useCallback(
@@ -470,7 +536,7 @@ export function ConversationContent({
   );
   return (
     <div
-      aria-label={props["aria-labelledby"] ? undefined : label}
+      aria-label={props["aria-labelledby"] ? undefined : log}
       aria-live={live}
       className={classes("fui-conversation-content", className)}
       data-align={measure && align === "center" ? "center" : undefined}
@@ -504,14 +570,6 @@ export function useConversation(): ConversationActions & {
   return useMemo(
     () => ({ atEnd, locked, unread, hasNew, scrollToEnd: engine.scrollToEnd, scrollToMessage: engine.scrollToMessage }),
     [engine, atEnd, locked, unread, hasNew],
-  );
-}
-
-function ArrowDownIcon() {
-  return (
-    <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
-      <path d="M12 5v14M6 13l6 6 6-6" />
-    </svg>
   );
 }
 
@@ -571,7 +629,7 @@ export function ConversationScrollButton({
         (onMouseDown as ((event: MouseEvent<HTMLButtonElement>) => void) | undefined)?.(event);
         event.preventDefault();
       }}
-      size="icon"
+      size="icon-sm"
       type="button"
       variant="outline"
       {...props}
@@ -766,8 +824,6 @@ export function ConversationCheckpoints({
     else if (marker.offsetTop + marker.offsetHeight > node.scrollTop + node.clientHeight) node.scrollTop = marker.offsetTop + marker.offsetHeight - node.clientHeight;
   }, [active, checkpoints.length]);
 
-  if (checkpoints.length < 2) return null;
-
   const count = checkpoints.length;
   const stop = focused !== null && focused < count ? focused : Math.max(0, active);
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -787,6 +843,7 @@ export function ConversationCheckpoints({
         aria-orientation="vertical"
         className={classes("fui-conversation-rail", className)}
         data-slot="conversation-checkpoints"
+        hidden={count < 2}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(null);
         }}
@@ -796,7 +853,7 @@ export function ConversationCheckpoints({
         style={{ "--fui-conversation-slot": `${markerSlot(count, viewport)}px`, maxBlockSize: viewport ? `${railLimit(viewport)}px` : undefined, ...style } as CSSProperties}
         {...props}
       >
-        {checkpoints.map((checkpoint, index) => (
+        {(count < 2 ? [] : checkpoints).map((checkpoint, index) => (
           <Tooltip key={checkpoint.key}>
             <TooltipTrigger
               render={
@@ -830,23 +887,27 @@ export function ConversationCheckpoints({
 }
 
 export type ConversationEmptyProps = Omit<ComponentProps<"div">, "title"> & {
-  /** Default "No messages yet". A paragraph, not a heading: the page decides its outline. */
+  /** Default "No messages yet", unless there are `children`. A paragraph, not a heading: the page decides its outline. */
   title?: ReactNode;
   description?: ReactNode;
   icon?: ReactNode;
+  /** What comes under the words, suggestions for a first message for instance. */
+  children?: ReactNode;
 };
 
-/** What a conversation shows before its first message, centred in it. Render it in place of `ConversationContent`. */
-export function ConversationEmpty({ title = "No messages yet", description, icon, className, children, ...props }: ConversationEmptyProps) {
+/**
+ * What a conversation shows before its first message, centred in it. It takes the place of the messages: inside
+ * `ConversationContent`, where the composer already has the edges it will keep, or instead of it.
+ */
+export function ConversationEmpty({ title, description, icon, className, children, ...props }: ConversationEmptyProps) {
+  const { empty } = useLabels("conversation", CONVERSATION_LABELS);
+  const words = title === undefined && !children ? empty : title;
   return (
     <div className={classes("fui-conversation-empty", className)} data-slot="conversation-empty" {...props}>
-      {children ?? (
-        <>
-          {icon ? <div className="fui-conversation-empty-icon">{icon}</div> : null}
-          <p className="fui-conversation-empty-title">{title}</p>
-          {description ? <p className="fui-conversation-empty-description">{description}</p> : null}
-        </>
-      )}
+      {icon}
+      {words ? <p className="fui-conversation-empty-title">{words}</p> : null}
+      {description ? <p className="fui-conversation-empty-description">{description}</p> : null}
+      {children}
     </div>
   );
 }
@@ -863,7 +924,7 @@ export type ConversationFooterProps = ComponentProps<"div"> & {
 export function ConversationFooter({ fade = true, className, ref, ...props }: ConversationFooterProps) {
   const engine = useEngine("ConversationFooter");
   const node = useRef<HTMLDivElement | null>(null);
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     const element = node.current;
     if (!element) return;
     const measure = () => engine.setFooter(element.offsetHeight);

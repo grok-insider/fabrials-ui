@@ -95,7 +95,7 @@ export function MachineFigure({
   }
 
   return (
-    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className={className} aria-hidden="true">
+    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} preserveAspectRatio="xMidYMax" className={className} aria-hidden="true">
       {counter ? (
         <g>
           <rect x={c0} y={FLOOR} width={cw} height={4} rx={1} fill="currentColor" opacity={0.28} />

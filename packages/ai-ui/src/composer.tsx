@@ -1,23 +1,33 @@
 "use client";
+/*! Adapted from the prompt input of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import {
   useCallback,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
   type ClipboardEvent,
+  type ComponentProps,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
   type Ref,
   type TextareaHTMLAttributes,
 } from "react";
-import { Button, Spinner, Toggle, Tooltip, TooltipContent, TooltipTrigger, WorkingLight, useLabels } from "@fabrials/ui";
+import {
+  Button,
+  IconButton,
+  Spinner,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  WorkingLight,
+  useLabels,
+  useMediaQuery,
+  type ButtonProps,
+} from "@fabrials/ui";
 import { ArrowUpIcon, SquareIcon } from "./chat-icons";
 import { assignRef, classes } from "./shared";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export type ChatComposerStatus = "ready" | "submitting" | "streaming";
 
@@ -39,37 +49,84 @@ const COMPOSER_LABELS: ChatComposerLabels = {
   stop: "Stop",
 };
 
-export type ChatComposerProps = {
+export type ChatComposerProps = Omit<ComponentProps<"form">, "children" | "defaultValue" | "onSubmit"> & {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
+  /** Sends what is written, as it is written. The field is the host's to empty. */
   onSubmit: (value: string) => void;
+  /** With it, a stop key stands in the send key's place while the host is busy, or beside it with `queueWhileBusy`. */
   onStop?: () => void;
+  /** `submitting` while the message is on its way, `streaming` while its answer arrives. */
   status?: ChatComposerStatus;
+  /** Whether a message can be sent while an answer arrives. The host keeps it until its turn. */
   queueWhileBusy?: boolean;
+  /**
+   * Whether Enter sends. By default it does where the first pointer is a mouse or a trackpad, and writes a line where it is a finger,
+   * as the keyboard of a phone expects. Shift with Enter always writes a line, and Ctrl or Cmd with Enter always sends.
+   */
+  submitOnEnter?: boolean;
   disabled?: boolean;
+  /** Nothing can be sent yet (a file is still going up), and the field can be written in. */
   submitDisabled?: boolean;
+  /** Whether an empty field can be sent, for a message that is only files. */
   allowEmptySubmit?: boolean;
   placeholder?: string;
+  /** The field's name. */
   label?: string;
   sendLabel?: string;
+  /** The send key's name while the host is busy and the message would wait. */
   queueLabel?: string;
   stopLabel?: string;
+  /** Over the field: the files that go with the message (`Attachments`). */
   attachments?: ReactNode;
+  /** Under the field, at the start: `ComposerButton`, `ComposerToggle`, `ComposerSelect`, `ComposerMenu`, and last a `VoiceInputButton`. */
   tools?: ReactNode;
+  /** Beside the send key, before it. */
   trailing?: ReactNode;
+  /** A line under everything: what it costs, what it may read. */
   footer?: ReactNode;
   onPasteFiles?: (files: File[]) => void;
+  /** Called by Backspace in an empty field. */
   onRemoveLastAttachment?: () => void;
   textareaRef?: Ref<HTMLTextAreaElement>;
   textareaProps?: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "defaultValue" | "onChange" | "placeholder" | "disabled">;
+  /** How tall the field grows before it scrolls. */
   maxHeight?: string;
-  /** The working light along the composer's edge while the agent answers. Defaults to on while `status` is "submitting" or
-   * "streaming"; pass false to keep the composer still. */
+  /**
+   * The working light along the composer's edge. By default it is on only while the message is being sent: while the answer arrives, the
+   * answer shows that it works, and here the stop key does.
+   */
   working?: boolean;
-  className?: string;
 };
 
+/** The field a message is written in, as tall as its words. The composer's, and that of an `EditableMessage`. Internal. */
+export function MessageField({ value, className, ref, ...props }: ComponentProps<"textarea">) {
+  const field = useRef<HTMLTextAreaElement | null>(null);
+  useLayoutEffect(() => {
+    const node = field.current;
+    if (!node || typeof CSS === "undefined" || CSS.supports?.("field-sizing", "content")) return;
+    node.style.height = "auto";
+    node.style.height = `${node.scrollHeight}px`;
+  }, [value]);
+  return (
+    <textarea
+      rows={1}
+      {...props}
+      className={classes("fui-composer-input", className)}
+      ref={(node) => {
+        field.current = node;
+        return assignRef(ref, node);
+      }}
+      value={value}
+    />
+  );
+}
+
+/**
+ * Where a message is written: one plate that grows with its text, with the files over it, the tools under it and one key to send. The
+ * host owns the draft, the files and the request.
+ */
 export function ChatComposer({
   value: valueProp,
   defaultValue = "",
@@ -78,14 +135,15 @@ export function ChatComposer({
   onStop,
   status = "ready",
   queueWhileBusy = false,
+  submitOnEnter,
   disabled = false,
   submitDisabled = false,
   allowEmptySubmit = false,
-  placeholder: ownPlaceholder,
-  label: ownLabel,
-  sendLabel: ownSendLabel,
-  queueLabel: ownQueueLabel,
-  stopLabel: ownStopLabel,
+  placeholder,
+  label,
+  sendLabel,
+  queueLabel,
+  stopLabel,
   attachments,
   tools,
   trailing,
@@ -95,20 +153,18 @@ export function ChatComposer({
   textareaRef,
   textareaProps,
   maxHeight = "min(40vh, 16rem)",
-  working,
+  working = status === "submitting",
   className,
+  ...props
 }: ChatComposerProps) {
   const labels = useLabels("composer", COMPOSER_LABELS);
-  const placeholder = ownPlaceholder ?? labels.placeholder;
-  const label = ownLabel ?? labels.label;
-  const sendLabel = ownSendLabel ?? labels.send;
-  const queueLabel = ownQueueLabel ?? labels.queue;
-  const stopLabel = ownStopLabel ?? labels.stop;
+  const byFinger = useMediaQuery("(pointer: coarse)");
+  const enterSends = submitOnEnter ?? !byFinger;
   const [inner, setInner] = useState(defaultValue);
   const value = valueProp ?? inner;
   const local = useRef<HTMLTextAreaElement | null>(null);
   const composing = useRef(false);
-  const busy = status === "submitting" || status === "streaming";
+  const busy = status !== "ready";
   const empty = value.trim().length === 0;
   const blocked = disabled || submitDisabled || (empty && !allowEmptySubmit) || (busy && !queueWhileBusy);
 
@@ -120,16 +176,16 @@ export function ChatComposer({
     [valueProp, onValueChange],
   );
 
-  useIsomorphicLayoutEffect(() => {
-    const node = local.current;
-    if (!node || typeof CSS === "undefined" || CSS.supports?.("field-sizing", "content")) return;
-    node.style.height = "auto";
-    node.style.height = `${node.scrollHeight}px`;
-  }, [value]);
+  // The key that sends turns off with an empty field and the one that stops goes away, and the focus would go with them. Who pressed
+  // one from the keyboard is back in the field.
+  const handBack = (key: Element | null | undefined) => {
+    if (key?.matches(":focus-visible")) local.current?.focus();
+  };
 
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
     if (blocked) return;
+    handBack((event?.nativeEvent as SubmitEvent | undefined)?.submitter);
     onSubmit(value);
   };
 
@@ -137,12 +193,15 @@ export function ChatComposer({
     textareaProps?.onKeyDown?.(event);
     if (event.defaultPrevented) return;
     if (event.key === "Enter" && !event.shiftKey) {
-      if (composing.current || event.nativeEvent.isComposing) return;
+      // The Enter that ends a composition belongs to the input method. Safari sends it once the composition is over, as key 229.
+      if (composing.current || event.nativeEvent.isComposing || event.keyCode === 229) return;
+      if (!enterSends && !event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       submit();
       return;
     }
-    if (event.key === "Backspace" && event.currentTarget.value === "" && onRemoveLastAttachment) {
+    // A Backspace that is held down empties the field and stops there.
+    if (event.key === "Backspace" && !event.repeat && event.currentTarget.value === "" && onRemoveLastAttachment) {
       event.preventDefault();
       onRemoveLastAttachment();
     }
@@ -151,48 +210,30 @@ export function ChatComposer({
   const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
     textareaProps?.onPaste?.(event);
     if (event.defaultPrevented || !onPasteFiles) return;
-    const files: File[] = [];
-    for (const item of Array.from(event.clipboardData?.items ?? [])) {
-      if (item.kind !== "file") continue;
-      const file = item.getAsFile();
-      if (file) files.push(file);
-    }
+    const files = Array.from(event.clipboardData?.items ?? [], (item) => (item.kind === "file" ? item.getAsFile() : null)).filter((file) => file !== null);
     if (files.length > 0) {
       event.preventDefault();
       onPasteFiles(files);
     }
   };
 
-  const sendButton = (
-    <Button
-      aria-label={busy ? queueLabel : sendLabel}
-      className="fui-composer-send"
-      data-busy={busy || undefined}
-      disabled={blocked}
-      size="icon-sm"
-      type="submit"
-      variant="default"
-    >
-      {status === "submitting" && !onStop ? <Spinner aria-hidden /> : <ArrowUpIcon />}
-    </Button>
-  );
-
   return (
     <form
-      aria-busy={busy || undefined}
+      {...props}
+      aria-busy={status === "submitting" || undefined}
       className={classes("fui-composer", className)}
       data-disabled={disabled || undefined}
       data-status={status}
-      data-working={(working ?? busy) || undefined}
+      data-working={working || undefined}
       onSubmit={submit}
     >
       {attachments ? <div className="fui-composer-attachments">{attachments}</div> : null}
-      <textarea
+      <MessageField
+        enterKeyHint={enterSends ? "send" : "enter"}
+        name="message"
         {...textareaProps}
-        aria-label={label}
-        className="fui-composer-input"
+        aria-label={label ?? labels.label}
         disabled={disabled}
-        name={textareaProps?.name ?? "message"}
         onChange={(event) => setValue(event.currentTarget.value)}
         onCompositionEnd={(event) => {
           composing.current = false;
@@ -204,12 +245,11 @@ export function ChatComposer({
         }}
         onKeyDown={onKeyDown}
         onPaste={onPaste}
-        placeholder={placeholder}
+        placeholder={placeholder ?? labels.placeholder}
         ref={(node) => {
           local.current = node;
           return assignRef(textareaRef, node);
         }}
-        rows={textareaProps?.rows ?? 1}
         style={{ maxHeight, ...textareaProps?.style }}
         value={value}
       />
@@ -218,103 +258,72 @@ export function ChatComposer({
         <div className="fui-composer-actions">
           {trailing}
           {busy && onStop ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button aria-label={stopLabel} className="fui-composer-stop" onClick={onStop} size="icon-sm" type="button" variant="outline">
-                    <SquareIcon />
-                  </Button>
-                }
-              />
-              <TooltipContent>{stopLabel}</TooltipContent>
-            </Tooltip>
+            <IconButton
+              className="fui-composer-stop"
+              label={stopLabel ?? labels.stop}
+              onClick={(event) => {
+                handBack(event.currentTarget);
+                onStop();
+              }}
+              size="sm"
+              variant="outline"
+            >
+              <SquareIcon />
+            </IconButton>
           ) : null}
-          {busy && onStop && !queueWhileBusy ? null : sendButton}
+          {busy && onStop && !queueWhileBusy ? null : (
+            <Button
+              aria-label={busy ? (queueLabel ?? labels.queue) : (sendLabel ?? labels.send)}
+              className="fui-composer-send"
+              data-busy={busy || undefined}
+              disabled={blocked}
+              size="icon-sm"
+              type="submit"
+            >
+              {status === "submitting" && !onStop ? <Spinner aria-hidden /> : <ArrowUpIcon />}
+            </Button>
+          )}
         </div>
       </div>
       {footer ? <div className="fui-composer-footer">{footer}</div> : null}
-      {(working ?? busy) ? <WorkingLight /> : null}
+      {working ? <WorkingLight /> : null}
     </form>
   );
 }
 
-export function ComposerToggle({
-  pressed,
-  onPressedChange,
-  icon,
-  children,
-  label,
-  tooltip,
-  disabled,
-}: {
-  pressed: boolean;
-  onPressedChange: (pressed: boolean) => void;
-  icon?: ReactNode;
-  children?: ReactNode;
+export type ComposerButtonProps = Omit<ButtonProps, "aria-label" | "loading" | "loadingLabel" | "size" | "variant"> & {
+  /** The key's name. */
   label: string;
+  icon?: ReactNode;
+  /** Words beside the mark. Without them the key is a square with the mark alone. */
+  children?: ReactNode;
+  /** What a pointer or the focus reads over the key. */
   tooltip?: ReactNode;
-  disabled?: boolean;
-}) {
-  // A single key that stays on, in the composer's own pill look: `plain` keeps only the classes below, as the hand-made
-  // button it replaces had, and `data-state` stays for the hosts that style the pill by it (0.12).
-  const button = (
-    <Toggle
-      aria-label={label}
-      className="fui-composer-pill"
-      data-icon-only={children ? undefined : true}
-      data-state={pressed ? "on" : "off"}
-      disabled={disabled}
-      onPressedChange={onPressedChange}
-      pressed={pressed}
-      type="button"
-      variant="plain"
-    >
+};
+
+/** A key under the field: a mark, words, or both. */
+export function ComposerButton({ label, icon, children, tooltip, className, ...props }: ComposerButtonProps) {
+  const key = (
+    <Button {...props} aria-label={label} className={classes("fui-composer-pill", className)} size={children ? "sm" : "icon-sm"} variant="ghost">
       {icon}
-      {children ? <span>{children}</span> : null}
-    </Toggle>
+      {children}
+    </Button>
   );
-  if (!tooltip) return button;
+  if (!tooltip) return key;
   return (
     <Tooltip>
-      <TooltipTrigger render={button} />
+      <TooltipTrigger render={key} />
       <TooltipContent>{tooltip}</TooltipContent>
     </Tooltip>
   );
 }
 
-export function ComposerButton({
-  icon,
-  children,
-  label,
-  tooltip,
-  disabled,
-  onClick,
-}: {
-  icon?: ReactNode;
-  children?: ReactNode;
-  label: string;
-  tooltip?: ReactNode;
-  disabled?: boolean;
-  onClick?: () => void;
-}) {
-  const button = (
-    <button
-      aria-label={label}
-      className="fui-composer-pill"
-      data-icon-only={children ? undefined : true}
-      disabled={disabled}
-      onClick={onClick}
-      type="button"
-    >
-      {icon}
-      {children ? <span>{children}</span> : null}
-    </button>
-  );
-  if (!tooltip) return button;
-  return (
-    <Tooltip>
-      <TooltipTrigger render={button} />
-      <TooltipContent>{tooltip}</TooltipContent>
-    </Tooltip>
-  );
+export type ComposerToggleProps = Omit<ComposerButtonProps, "onClick"> & {
+  pressed: boolean;
+  onPressedChange: (pressed: boolean) => void;
+};
+
+/** A key that stays on: something the next message is sent with. */
+export function ComposerToggle({ pressed, onPressedChange, ...props }: ComposerToggleProps) {
+  return <ComposerButton {...props} aria-pressed={pressed} data-state={pressed ? "on" : "off"} onClick={() => onPressedChange(!pressed)} />;
 }

@@ -163,7 +163,7 @@ function LiveComposer() {
 // The voices a demo reads with: one long tone, so a key stays pressed while the test looks at it. Nothing is a person.
 const readClip = async () => toneDataUri(440, 8);
 
-/** A pill that picks, wired to state, so the test can watch its name and its tint change. */
+/** A pill that picks, wired to state, so the test can watch its name and its fill change. */
 function LiveSelect() {
   const [effort, setEffort] = useState("low");
   const [mode, setMode] = useState("tutor");
@@ -180,7 +180,7 @@ function Bench() {
   composerBench().auto = false;
   return (
     <Page
-      description="Uploads in a composer — queued, on their way, done and failed — the panel that says files can be dropped, a pill that picks a value, a pill that opens a menu, and a key that reads an answer aloud. Fixed states: nothing here uploads, plays or listens."
+      description="Files in a composer, the panel that says they can be dropped, a pill that picks a value, a pill that opens a menu, and a key that reads an answer aloud. Fixed states: nothing here uploads, plays or listens."
       title="Composer 0.12"
     >
       <Block
@@ -257,7 +257,9 @@ function Bench() {
           </Frame>
           <Frame width={280}>
             <div style={sheet}>
-              <ComposerSelect defaultValue="low" disabled label="Effort (disabled)" onValueChange={() => {}} options={EFFORTS} value="high" />
+              <div style={row}>
+                <ComposerSelect defaultValue="low" disabled label="Effort (disabled)" onValueChange={() => {}} options={EFFORTS} value="high" />
+              </div>
             </div>
           </Frame>
         </div>

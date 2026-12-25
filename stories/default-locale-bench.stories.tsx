@@ -11,7 +11,6 @@ import {
   NumberTicker,
   Progress,
   RelativeTime,
-  RepoInfo,
   Spreadsheet,
   countText,
 } from "@fabrials/ui";
@@ -79,8 +78,7 @@ function EveryPiece() {
         <FileSize bytes={26_214_400} /> · <FileSize bytes={1536} />
       </p>
       <p data-piece="counts">
-        <NumberTicker startOnView={false} value={12_480} /> · <span>{countText("four words in here", "words")}</span> ·{" "}
-        <RepoInfo forks={281} owner="grok-insider" repo="fabrials-ui" stars={12_480} />
+        <NumberTicker startOnView={false} value={12_480} /> · <span>{countText("four words in here", "words")}</span>
       </p>
       <div data-piece="meters" style={{ display: "grid", gap: "var(--fui-space-2)", maxInlineSize: "22rem" }}>
         <Progress label="Indexing headers" max={1940} value={1240} />

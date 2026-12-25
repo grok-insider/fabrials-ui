@@ -1,27 +1,20 @@
 // The 0.12 media pieces in a real browser: a gallery's columns, the line over a tile, a picture that opens the viewer from
 // its group, a broken tile dropped, a finger dragging the picture down, a double click that zooms where it landed, the small
 // copy under a picture that is loading, the neighbours asked for, and the name a download saves.
-import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { painted, tokenColour } from "./pixels";
+import { references } from "./references";
+
+references("media-012", "tests-media-0-12--pieces");
 
 const PIECES = "/iframe.html?id=tests-media-0-12--pieces&viewMode=story";
 const VIEWER = "/iframe.html?id=tests-media-0-12--viewer&viewMode=story";
 const REMOTE = "/iframe.html?id=tests-media-0-12--viewer-remote&viewMode=story";
 const DOUBLE = "/iframe.html?id=tests-media-0-12--double-click&viewMode=story";
+const BARE = "/iframe.html?id=tests-media-0-12--viewer-without-strip&viewMode=story";
 
 // The full pictures of the remote stories are served here, at the size of the small copies, so the two boxes can be compared.
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500"><rect width="2400" height="1500" fill="#2f4a63"/><circle cx="1700" cy="450" r="180" fill="#e9d8a6"/></svg>`;
-
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
 
 async function open(page: Page, story = PIECES, width = 1440, theme = "light") {
   await page.setViewportSize({ width, height: 900 });
@@ -30,17 +23,10 @@ async function open(page: Page, story = PIECES, width = 1440, theme = "light") {
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`media 0.12 ${theme} ${width}`, async ({ page }) => {
-      await open(page, PIECES, width, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`media-012-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
+/** The viewer is open and has the keyboard, which it gets a moment after it is seen. */
+async function showing(page: Page, name: string) {
+  await expect(page.getByRole("dialog", { name })).toBeVisible();
+  await expect(page.locator(".fui-viewer-stage")).toBeFocused();
 }
 
 // Chrome writes equal tracks as `repeat(4, minmax(0px, 1fr))`, so the count is read from there when it does.
@@ -58,6 +44,23 @@ const tracks = (page: Page, name: string) =>
     }
     return count;
   });
+
+test("the focus is seen over the picture of a tile and over its line, in two colours", async ({ page }) => {
+  for (const theme of ["light", "dark"]) {
+    await open(page, PIECES, 1440, theme);
+    const tile = page.getByRole("button", { name: /^Orchard/ }).first();
+    await tile.focus();
+    const { x, y, width, height } = (await tile.boundingBox())!;
+    const seen = await painted(page, [
+      { x: x + 1, y: y + height / 2 },
+      { x: x + 3, y: y + height / 2 },
+      { x: x + width / 2, y: y + height - 1 },
+      { x: x + width / 2, y: y + height - 3 },
+    ]);
+    const [ring, inner] = [await tokenColour(page, "--fui-focus"), await tokenColour(page, "--background")];
+    expect(seen, theme).toEqual([ring, inner, ring, inner]);
+  }
+});
 
 test("a gallery's columns follow how many tiles it has and how wide its container is", async ({ page }) => {
   await open(page, PIECES);
@@ -87,11 +90,43 @@ test("a gallery's columns follow how many tiles it has and how wide its containe
   expect(second!.width).toBeLessThan(grid!.width * 0.55);
 });
 
+test("a gallery leaves no cell empty: its tiles and the lines between them are all of it, at both widths", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await open(page, PIECES, width);
+    for (let count = 1; count <= 8; count += 1) {
+      const name = count === 1 ? "1 picture" : `${count} pictures`;
+      const free = await page.getByRole("group", { name, exact: true }).locator(".fui-media-grid").evaluate((grid) => {
+        const area = (node: Element) => node.getBoundingClientRect().width * node.getBoundingClientRect().height;
+        return 1 - [...grid.children].reduce((sum, tile) => sum + area(tile), 0) / area(grid);
+      });
+      expect(free, `${name} at ${width} px`).toBeLessThan(0.03);
+    }
+  }
+});
+
+test("the line over a tile is one line, and only where the tile has room for it", async ({ page }) => {
+  await open(page, PIECES);
+  const lines = await page.locator(".fui-media-grid-tile").evaluateAll((tiles) =>
+    tiles.flatMap((tile) => {
+      const line = tile.querySelector(".fui-media-grid-caption");
+      if (!line) return [];
+      const words = [...line.children].map((word) => word.getBoundingClientRect());
+      return [{ width: tile.getBoundingClientRect().width, height: line.getBoundingClientRect().height, shown: getComputedStyle(line).clipPath === "none", rows: new Set(words.map((word) => Math.round(word.top))).size }];
+    }),
+  );
+  expect(lines.some((line) => line.shown) && lines.some((line) => !line.shown)).toBe(true);
+  for (const line of lines) {
+    expect(line.shown, `${line.width} px wide`).toBe(line.width >= 192);
+    expect(line.rows).toBe(1);
+    expect(line.height).toBeLessThan(34);
+  }
+});
+
 test("a picture of a group opens the viewer at its own place, with its neighbours, and Escape goes back to it", async ({ page }) => {
   await open(page, PIECES);
   const second = page.getByRole("button", { name: "Open Orchard terraces on the north side" });
   await second.click();
-  await expect(page.getByRole("dialog", { name: "Photos, 2 of 3" })).toBeVisible();
+  await showing(page, "Photos, 2 of 3");
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("dialog", { name: "Photos, 3 of 3" })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -117,7 +152,7 @@ test("a tile's line comes with the keyboard and stays on a touch screen; a broke
   // The picture that fails is gone: two tiles, named of two, and the viewer's set is those two.
   await expect(page.getByText("Gone", { exact: true })).toHaveCount(0);
   await kept.click();
-  await expect(page.getByRole("dialog", { name: "Results, 1 of 2" })).toBeVisible();
+  await showing(page, "Results, 1 of 2");
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("dialog", { name: "Results, 2 of 2" })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
@@ -263,6 +298,76 @@ test("the small copy stands under the picture until the full one arrives, in the
   expect(Math.abs(after.y - before.y)).toBeLessThan(1);
 });
 
+test.describe("on a phone, for who does not swipe", () => {
+  test.use({ hasTouch: true, isMobile: true });
+  const step = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+
+  test("the two arrows stand at the two ends of the dots, which say where one is", async ({ page }) => {
+    await open(page, VIEWER, 390);
+    await showing(page, "Photos, 1 of 6");
+    await expect(page.getByRole("group", { name: "All items" })).toBeHidden();
+    const [previous, next] = [step(page, "Previous"), step(page, "Next")];
+    const box = async (piece: Locator) => (await piece.boundingBox())!;
+    const places = async () => [await box(previous), await box(page.locator(".fui-viewer-dots")), await box(next)] as const;
+    const at = await places();
+    const [before, dots, after] = at;
+    for (const key of [before, after]) expect(key).toMatchObject({ width: 44, height: 44, y: before.y });
+    expect(dots.x - (before.x + 44)).toBe(8);
+    expect(after.x - (dots.x + dots.width)).toBe(8);
+    expect(before.x + after.x + 44).toBe(390);
+    expect(before.y + 22).toBe(dots.y + dots.height / 2);
+
+    const here = () => page.locator(".fui-viewer-dot").evaluateAll((all) => all.map((dot) => (dot.hasAttribute("data-current") ? "o" : ".")).join(""));
+    await expect(previous).toBeDisabled();
+    await next.tap();
+    await expect(page.getByRole("dialog", { name: "Photos, 2 of 6" })).toBeVisible();
+    expect(await here()).toBe(".o....");
+    await previous.tap();
+    await expect(page.getByRole("dialog", { name: "Photos, 1 of 6" })).toBeVisible();
+    expect(await here()).toBe("o.....");
+    // A picture that is zoomed keeps them where they were, and the next one is fitted.
+    await page.getByRole("img", { name: "A harbour at dusk under a pale sun" }).tap();
+    await expect(page.locator(".fui-viewer")).toHaveAttribute("data-zoomed", "");
+    expect(await places()).toEqual(at);
+    for (let press = 0; press < 5; press += 1) await next.tap();
+    await expect(page.getByRole("dialog", { name: "Photos, 6 of 6" })).toBeVisible();
+    await expect(page.locator(".fui-viewer")).not.toHaveAttribute("data-zoomed", "");
+    expect(await here()).toBe(".....o");
+    await expect(next).toBeDisabled();
+  });
+
+  test("a viewer without its strip has them under the picture", async ({ page }) => {
+    await open(page, BARE, 390);
+    await showing(page, "Photos, 1 of 6");
+    await step(page, "Next").tap();
+    await expect(page.getByRole("dialog", { name: "Photos, 2 of 6" })).toBeVisible();
+    const [stage, key] = [(await page.locator(".fui-viewer-stage").boundingBox())!, (await step(page, "Next").boundingBox())!];
+    expect(key.y).toBeGreaterThan(stage.y + stage.height);
+  });
+});
+
+test("with a strip on a phone the two arrows are out of sight, and there for a screen reader and the keyboard", async ({ page }) => {
+  await open(page, DOUBLE, 390);
+  await showing(page, "Photos, 1 of 6");
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  /** Whether a finger in its middle would find it. */
+  const found = () =>
+    next.evaluate((key) => {
+      const { left, top, width, height } = key.getBoundingClientRect();
+      return key.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    });
+  expect(await found()).toBe(false);
+  await page.getByRole("button", { name: "Close" }).focus();
+  // Previous has the first Tab, with nothing before the first picture.
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(next).toBeFocused();
+  expect(await found()).toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Photos, 2 of 6" })).toBeVisible();
+  await expect(next).toBeFocused();
+});
+
 test("the neighbours are asked for once, when a picture is shown", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (request) => {
@@ -283,7 +388,7 @@ test("a download key saves the file the item names, and the credit says who made
   const credit = page.locator(".fui-viewer-credit");
   await expect(credit).toContainText("Photo: Ada Rivera");
   await expect(credit).toHaveAttribute("dir", "auto");
-  const source = page.getByRole("link", { name: "unsplash.com" });
+  const source = page.getByRole("link", { name: "example.com" });
   await expect(source).toHaveAttribute("rel", "noreferrer noopener");
   await expect(source).toHaveAttribute("target", "_blank");
   // It is the label voice, not body text.

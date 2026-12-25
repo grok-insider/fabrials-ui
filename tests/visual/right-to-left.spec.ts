@@ -58,39 +58,6 @@ test("the timeline's rail runs through its markers on the inline start", async (
   }
 });
 
-test("a file tree reads from the inline start: indent, chevron and note follow the direction", async ({ page }) => {
-  for (const dir of ["ltr", "rtl"] as const) {
-    await open(page, "tests-docs-pieces--gallery", dir);
-    const tree = page.locator(".fui-files").first();
-    const closed = tree.locator('.fui-files-row[aria-expanded="false"]').first();
-    const opened = tree.locator('.fui-files-row[aria-expanded="true"]').first();
-    await expect(closed).toBeVisible();
-    expect(await closed.evaluate((node) => getComputedStyle(node).textAlign)).toBe("start");
-    expect(await closed.locator(".fui-files-chevron").evaluate((node) => getComputedStyle(node).transform)).toBe(dir === "ltr" ? "none" : "matrix(-1, 0, 0, 1, 0, 0)");
-    // Open, the chevron points down in both.
-    expect(await opened.locator(".fui-files-chevron").evaluate((node) => getComputedStyle(node).transform)).toBe("matrix(0, 1, -1, 0, 0, 0)");
-    // The nested row is indented from the inline start, and a file's note sits at the inline end of its row.
-    const padding = await closed.evaluate((node) => [parseFloat(getComputedStyle(node).paddingLeft), parseFloat(getComputedStyle(node).paddingRight)]);
-    if (dir === "ltr") expect(padding[0]).toBeGreaterThan(padding[1]!);
-    else expect(padding[1]).toBeGreaterThan(padding[0]!);
-    const row = tree.locator(".fui-files-row").filter({ has: page.locator(".fui-files-note") }).first();
-    const [rowBox, name, note] = await row.evaluate((node) => {
-      const of = (element: Element) => {
-        const box = element.getBoundingClientRect();
-        return { left: box.left, right: box.right };
-      };
-      return [of(node), of(node.querySelector(".fui-files-name")!), of(node.querySelector(".fui-files-note")!)];
-    });
-    if (dir === "ltr") {
-      expect(note!.left).toBeGreaterThan(name!.right);
-      expect(rowBox!.right - note!.right).toBeLessThanOrEqual(8.5);
-    } else {
-      expect(note!.right).toBeLessThan(name!.left);
-      expect(note!.left - rowBox!.left).toBeLessThanOrEqual(8.5);
-    }
-  }
-});
-
 test("pagination chevrons turn, a command still reads left to right with its copy key at the right", async ({ page }) => {
   for (const dir of ["ltr", "rtl"] as const) {
     await open(page, "tests-components-gallery--gallery", dir);
@@ -108,7 +75,7 @@ test("pagination chevrons turn, a command still reads left to right with its cop
       };
       const range = document.createRange();
       range.selectNodeContents(node.querySelector(".fui-snippet-line")!);
-      return [of(node), of(range as unknown as Element), of(node.querySelector(".fui-snippet-copy")!)];
+      return [of(node), of(range as unknown as Element), of(node.querySelector(".fui-copy-key > button")!)];
     });
     // The text starts at the left and the key is at the right, clear of it.
     expect(line!.left - box!.left, dir).toBeLessThan(40);

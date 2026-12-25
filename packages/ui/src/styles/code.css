@@ -1,24 +1,29 @@
-/* CodePanel, CodeTabs, PackageInstall, Snippet, Files, RepoInfo, FileSize, LanguageIcon, MarkedText, AnnotationList and
+/* CodePanel, CodeTabs, PackageInstall, Snippet, FileSize, LanguageIcon, MarkedText, AnnotationList and
    TextDiff. */
 @layer components {
   .fui-code {
     padding: 0.0625rem 0.3125rem;
-    border: 0;
     border-radius: var(--fui-radius-xs);
-    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    background: var(--fui-fill);
     font-family: var(--fui-font-mono);
     font-size: var(--fui-text-control);
   }
-  /* Code panels, package install tabs, file trees and repository links */
-  .fui-code-panel {
+  /* A sample of code: one flat plate with its head, a title or a row of tabs, over the code. All of it starts `--fui-code-inset` in. */
+  .fui-code-panel,
+  .fui-snippet {
+    --fui-code-inset: var(--fui-space-5);
     position: relative;
     min-width: 0;
     margin: 0;
-    overflow: hidden;
-    border: 0;
     border-radius: var(--fui-radius-plate);
     background: var(--fui-code);
-    color: var(--foreground);
+  }
+  /* Code has the tone of a plate, so on one it takes the next. */
+  .fui-card,
+  .fui-side-panel,
+  .fui-state-panel:not([data-variant="inline"]),
+  .fui-auth-card {
+    --fui-code: var(--fui-surface-inset);
   }
   .fui-code-panel-bar {
     display: flex;
@@ -26,176 +31,260 @@
     justify-content: space-between;
     gap: var(--fui-space-2);
     min-height: 2.5rem;
-    padding: var(--fui-space-1) var(--fui-space-1-5) var(--fui-space-1) var(--fui-space-3);
-    border-bottom: 1px solid var(--fui-separator);
-    background: var(--card);
+    padding-inline: var(--fui-code-inset) var(--fui-space-1);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-label);
+    line-height: var(--fui-leading-label);
   }
   .fui-code-panel-title {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: var(--fui-space-2);
     min-width: 0;
-    color: var(--muted-foreground);
-    font-family: var(--fui-font-mono);
-    font-size: var(--fui-text-xs);
   }
   .fui-code-panel-title > span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .fui-code-panel-file {
+    font-family: var(--fui-font-mono);
+  }
+  .fui-code-panel-bar .fui-language-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .fui-code-panel-keys {
+    display: flex;
+    align-items: center;
+  }
   /* Code reads left to right in any page, its numbers on the left. */
   .fui-code-panel-body {
     direction: ltr;
     margin: 0;
-    padding: var(--fui-space-3) 0;
+    padding-block: var(--fui-space-3);
     overflow: auto;
+    border-radius: inherit;
     font-family: var(--fui-font-mono);
     font-size: var(--fui-text-control);
-    line-height: 1.7;
+    line-height: 1.25rem;
     tab-size: 2;
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
-  .fui-code-panel-body code {
+  .fui-code-panel-bar ~ .fui-code-panel-body {
+    padding-block-start: var(--fui-space-1);
+  }
+  .fui-code-panel-body:focus-visible {
+    outline-offset: -2px;
+  }
+  .fui-code-lines,
+  .fui-code-panel-body > code {
     display: grid;
     min-width: max-content;
+    color: var(--fui-syntax-variable);
     font: inherit;
-    counter-reset: fui-code-line;
   }
-  .fui-code-line {
+  /* A line, ours or another highlighter's. Its number and its sign stand before it and take no room in it, so a line that wraps folds
+     under its own start. */
+  .fui-code-line,
+  .fui-code-panel-body > code > :where(span) {
     display: block;
-    padding-inline: var(--fui-space-4);
-    border-left: 2px solid transparent;
+    min-height: 1lh;
+    padding-inline: calc(var(--fui-code-inset, var(--fui-space-4)) + var(--fui-code-numbers, 0px) + var(--fui-code-signs, 0px))
+      var(--fui-code-inset, var(--fui-space-4));
     white-space: pre;
   }
-  [data-line-numbers] .fui-code-line::before {
+  .fui-code-panel-body[data-line-numbers] > code {
+    --fui-code-numbers: calc(var(--fui-code-digits, 2) * 1ch + var(--fui-space-4));
+    counter-reset: fui-code-line;
+  }
+  .fui-code-panel-body[data-line-numbers] > code > *::before {
     content: counter(fui-code-line);
     counter-increment: fui-code-line;
     display: inline-block;
-    width: 1.75rem;
-    margin-right: var(--fui-space-4);
-    color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
-    text-align: right;
+    width: calc(var(--fui-code-digits, 2) * 1ch);
+    margin-inline: calc(-1 * var(--fui-code-numbers) - var(--fui-code-signs, 0px)) calc(var(--fui-space-4) + var(--fui-code-signs, 0px));
+    color: var(--muted-foreground);
+    text-align: end;
     user-select: none;
   }
   .fui-code-line[data-highlighted] {
-    border-left-color: var(--muted-foreground);
-    background: color-mix(in oklab, var(--foreground) 7%, transparent);
+    background: var(--fui-fill);
   }
-  /* Diffs: a tinted line with a + or − in its own gutter; no strike-through over the indent. */
+  /* A change: a tint for the eye and a sign for everybody, never a line through the code. */
+  .fui-code-lines[data-diff-gutter] {
+    --fui-code-signs: 2ch;
+  }
   .fui-code-line[data-diff] {
+    --fui-code-tone: var(--success);
+    --fui-code-ink: var(--fui-success-ink);
+    position: relative;
+    background: color-mix(in oklab, var(--fui-code-tone) var(--fui-tint-strength), transparent);
     text-decoration: none;
   }
-  [data-diff-gutter] .fui-code-line {
-    position: relative;
-    padding-left: calc(var(--fui-space-4) + 2ch);
-  }
-  [data-diff-gutter] .fui-code-line[data-diff]::after {
-    position: absolute;
-    top: 0;
-    left: var(--fui-space-4);
-    user-select: none;
-  }
-  [data-line-numbers] [data-diff-gutter] .fui-code-line {
-    padding-left: var(--fui-space-4);
-  }
-  [data-line-numbers] [data-diff-gutter] .fui-code-line::before {
-    margin-right: calc(var(--fui-space-2) + 2ch);
-  }
-  [data-line-numbers] [data-diff-gutter] .fui-code-line[data-diff]::after {
-    left: calc(var(--fui-space-4) + 1.75rem + var(--fui-space-2));
-  }
-  .fui-code-line[data-diff="added"] {
-    border-left-color: var(--fui-success-ink);
-    background: color-mix(in oklab, var(--fui-success-ink) 12%, transparent);
-  }
-  .fui-code-line[data-diff="added"]::after {
-    content: "+";
-    color: var(--fui-success-ink);
-  }
   .fui-code-line[data-diff="removed"] {
-    border-left-color: var(--fui-danger-ink);
-    background: color-mix(in oklab, var(--fui-danger-ink) 12%, transparent);
+    --fui-code-tone: var(--destructive);
+    --fui-code-ink: var(--fui-danger-ink);
+  }
+  .fui-code-line[data-diff]::after {
+    content: "+";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--fui-code-inset, var(--fui-space-4)) + var(--fui-code-numbers, 0px));
+    color: var(--fui-code-ink);
+    user-select: none;
   }
   .fui-code-line[data-diff="removed"]::after {
     content: "−";
-    color: var(--fui-danger-ink);
   }
+  /* A marked name keeps the columns: its fill reaches past it and takes no room. */
   .fui-code-word {
-    padding: 0 2px;
-    border: 1px solid color-mix(in oklab, var(--foreground) 35%, transparent);
+    margin-inline: -1px;
+    padding-inline: 1px;
     border-radius: var(--fui-radius-xs);
-    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+    background: var(--fui-fill-hover);
     color: inherit;
   }
-  .fui-code-panel[data-bare] .fui-code-panel-body {
-    padding-right: 2.75rem;
+  .fui-code-panel-body[data-wrap] > code {
+    min-width: 0;
   }
-  .fui-code-panel-status {
-    display: block;
-    padding: var(--fui-space-1-5) var(--fui-space-3);
-    border-top: 1px solid var(--border);
-    color: var(--fui-danger-ink);
-    font-size: var(--fui-text-xs);
+  .fui-code-panel-body[data-wrap] > code > * {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
   }
-  .fui-code-panel-float {
+  /* The key that copies, at the end of the head. The words of a failure fold before the title is cut. */
+  .fui-copy-key {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+  }
+  .fui-code-panel-bar > :is(.fui-code-panel-keys, .fui-copy-key) {
+    flex-shrink: 999;
+  }
+  .fui-copy-key-failure {
+    color: var(--foreground);
+    font-size: var(--fui-text-label);
+    line-height: var(--fui-leading-label);
+    text-align: end;
+    text-wrap: balance;
+  }
+  /* A key is as quiet as the title until it is wanted. */
+  .fui-code-panel-keys .fui-button,
+  .fui-copy-key > .fui-button {
+    --fui-button-fg: var(--muted-foreground);
+  }
+  @media (hover: hover) {
+    .fui-code-panel-keys .fui-button:hover,
+    .fui-copy-key > .fui-button:hover {
+      --fui-button-fg: var(--foreground);
+    }
+  }
+  /* With no head the key stands at the right of the first line, where lines end in any page, over a strip as tall as the line: what scrolls
+     passes under it. The words of a failure ask to select the code, so they go below it and cover nothing. */
+  .fui-code-panel[data-bare] > .fui-copy-key > .fui-button,
+  .fui-snippet > .fui-copy-key > .fui-button {
     position: absolute;
-    top: 0.375rem;
-    right: 0.375rem;
+    z-index: 1;
+    top: calc(var(--fui-space-3) + 0.625rem - var(--fui-size) / 2);
+    right: var(--fui-space-1);
   }
-  .fui-code-panel .fui-token-keyword {
+  .fui-code-panel[data-bare] > .fui-copy-key > .fui-copy-key-failure,
+  .fui-snippet > .fui-copy-key > .fui-copy-key-failure {
+    padding: 0 var(--fui-code-inset) var(--fui-space-3);
+    text-align: start;
+  }
+  .fui-code-panel[data-bare]::after {
+    content: "";
+    position: absolute;
+    top: var(--fui-space-3);
+    right: 0;
+    width: 3rem;
+    height: 1.25rem;
+    background: var(--fui-code);
+  }
+  .fui-code-panel[data-bare] .fui-code-panel-body > code > * {
+    padding-inline-end: 3rem;
+  }
+  @media (forced-colors: active) {
+    .fui-code-line[data-highlighted] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+    .fui-code-word {
+      background: Mark;
+      color: MarkText;
+    }
+  }
+  /* Paper cannot scroll: every line folds, and the keys stay on the screen. */
+  @media print {
+    .fui-code-panel-keys,
+    .fui-copy-key {
+      display: none;
+    }
+    .fui-code-panel-body {
+      overflow: visible;
+    }
+    .fui-code-panel-body > code {
+      min-width: 0;
+    }
+    .fui-code-panel-body > code > * {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+  }
+  /* The inks of highlighted code, on the token itself: code has them wherever it stands, in a panel, an answer, a tool call or a `pre` of the
+     host's own. */
+  .fui-token-keyword {
     color: var(--fui-syntax-keyword);
   }
-  .fui-code-panel .fui-token-string {
+  .fui-token-string {
     color: var(--fui-syntax-string);
   }
-  .fui-code-panel .fui-token-number {
+  .fui-token-number {
     color: var(--fui-syntax-number);
   }
-  .fui-code-panel .fui-token-function {
+  .fui-token-function,
+  .fui-token-attribute,
+  .fui-token-property {
     color: var(--fui-syntax-function);
   }
-  .fui-code-panel .fui-token-type {
+  .fui-token-type {
     color: var(--fui-syntax-type);
   }
-  .fui-code-panel .fui-token-tag {
+  .fui-token-tag {
     color: var(--fui-syntax-tag);
   }
-  .fui-code-panel .fui-token-attribute,
-  .fui-code-panel .fui-token-property {
-    color: var(--fui-syntax-function);
-  }
-  .fui-code-panel .fui-token-variable {
-    color: var(--fui-syntax-variable);
-  }
-  .fui-code-panel .fui-token-punctuation {
+  .fui-token-punctuation {
     color: var(--fui-syntax-punctuation);
   }
-  .fui-code-panel .fui-token-comment {
+  .fui-token-comment {
     color: var(--fui-syntax-comment);
-    font-style: italic;
   }
-  .fui-code-panel .fui-token-inserted {
+  .fui-token-inserted {
     color: var(--fui-syntax-inserted);
   }
-  .fui-code-panel .fui-token-deleted {
+  .fui-token-deleted {
     color: var(--fui-syntax-deleted);
-  }
-  :is(.fui-code-panel-title, .fui-code-tab) > .fui-language-icon {
-    width: 0.875rem;
-    height: 0.875rem;
   }
   .fui-code-tabs-list {
     display: flex;
     align-items: center;
+    align-self: stretch;
     gap: var(--fui-space-1);
     min-width: 0;
     margin-inline-end: auto;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+  /* The words of the first tab stand where the code starts. */
+  .fui-code-tabs-list:first-child {
+    margin-inline-start: calc(-1 * var(--fui-space-2));
   }
   .fui-code-tab {
+    position: relative;
     display: inline-flex;
+    flex: none;
     align-items: center;
     gap: var(--fui-space-1-5);
     height: 1.75rem;
@@ -203,38 +292,48 @@
     border: 0;
     border-radius: var(--fui-radius-sm);
     background: none;
-    color: var(--muted-foreground);
-    font: var(--fui-weight-medium) var(--fui-text-xs) / 1 var(--fui-font-sans);
+    color: inherit;
+    font: var(--fui-weight-medium) var(--fui-text-label) / 1 var(--fui-font-sans);
     cursor: pointer;
   }
-  .fui-code-tab:hover {
-    color: var(--foreground);
-  }
-  .fui-code-tab[data-selected],
-  .fui-code-tab[aria-selected="true"] {
-    background: var(--accent);
+  .fui-code-tab[data-active] {
+    background: var(--fui-fill);
     color: var(--foreground);
   }
   .fui-code-tab:focus-visible {
-    outline: 2px solid var(--fui-focus);
-    outline-offset: 1px;
-  }
-  .fui-code-tabs-panel:focus-visible {
-    outline: 2px solid var(--fui-focus);
     outline-offset: -2px;
   }
-  .fui-snippet {
-    position: relative;
-    min-width: 0;
-    border: 0;
-    border-radius: var(--fui-radius-lg);
-    background: var(--fui-code);
+  @media (hover: hover) {
+    .fui-code-tab:hover {
+      color: var(--foreground);
+    }
   }
-  /* A command reads left to right in any page, as code does; its copy key stays at the right, where its lines end. */
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-code-panel-bar {
+      min-height: 2.75rem;
+    }
+    /* The target of a tab is as tall as the head. */
+    .fui-code-tab::after {
+      content: "";
+      position: absolute;
+      inset-block: -0.5rem;
+      inset-inline: 0;
+    }
+  }
+  @media (forced-colors: active) {
+    .fui-code-tab[data-active] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+  /* As tall as its commands, also in a row that a neighbour makes taller. */
+  .fui-snippet {
+    height: fit-content;
+  }
+  /* A command folds under its own start and never scrolls. */
   .fui-snippet-code {
     margin: 0;
-    padding: var(--fui-space-3) 3rem var(--fui-space-3) var(--fui-space-4);
-    border-radius: inherit;
+    padding: var(--fui-space-3) 3rem var(--fui-space-3) var(--fui-code-inset);
     color: var(--foreground);
     font-family: var(--fui-font-mono);
     font-size: var(--fui-text-control);
@@ -245,14 +344,13 @@
   .fui-snippet-code code {
     font: inherit;
   }
-  /* Long commands wrap (0.7) instead of scrolling; a prompt line hangs its continuation. */
   .fui-snippet-line {
     display: block;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
   .fui-snippet-line[data-prompt] {
-    padding-left: 2ch;
+    padding-inline-start: 2ch;
     text-indent: -2ch;
   }
   .fui-snippet-line[data-prompt]::before {
@@ -263,126 +361,8 @@
   .fui-snippet-line[data-comment] {
     color: var(--muted-foreground);
   }
-  .fui-snippet-copy {
-    position: absolute;
-    top: 0.375rem;
-    right: 0.375rem;
-    color: var(--muted-foreground);
-  }
-  .fui-files {
-    min-width: 0;
-    padding: var(--fui-space-2);
-    border: 0;
-    border-radius: var(--fui-radius-lg);
-    background: var(--card);
-    font-size: var(--fui-text-sm);
-  }
-  .fui-files ul {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .fui-files-row {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-1-5);
-    width: 100%;
-    min-height: 1.875rem;
-    padding: 0.125rem var(--fui-space-2);
-    padding-inline-start: calc(var(--fui-space-2) + var(--fui-files-depth, 0) * 1.125rem);
-    border: 0;
-    border-radius: var(--fui-radius-sm);
-    background: none;
-    color: var(--foreground);
-    font: inherit;
-    text-align: start;
-  }
-  button.fui-files-row {
-    cursor: pointer;
-  }
-  button.fui-files-row:hover {
-    background: var(--accent);
-  }
-  .fui-files-row[data-highlighted] {
-    background: color-mix(in oklab, var(--foreground) 7%, transparent);
-    font-weight: var(--fui-weight-medium);
-  }
-  .fui-files-chevron {
-    flex: none;
-    width: 14px;
-    color: var(--muted-foreground);
-    transition: transform var(--fui-duration-fast) var(--fui-ease);
-  }
-  .fui-files-row[aria-expanded="true"] .fui-files-chevron {
-    transform: rotate(90deg);
-  }
-  .fui-files-icon {
-    flex: none;
-    color: var(--muted-foreground);
-  }
-  .fui-files-name {
-    font-family: var(--fui-font-mono);
-    font-size: var(--fui-text-control);
-  }
-  .fui-files-note {
-    margin-inline-start: auto;
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-  }
-  .fui-files-row:not([aria-expanded="true"]) .fui-files-chevron:dir(rtl) {
-    transform: scaleX(-1);
-  }
-  .fui-repo-info {
-    display: inline-grid;
-    gap: var(--fui-space-1);
-    min-width: 0;
-    padding: var(--fui-space-2) var(--fui-space-3);
-    border: 0;
-    border-radius: var(--fui-radius-md);
-    background: var(--card);
-    color: var(--foreground);
-    font-size: var(--fui-text-sm);
-    text-decoration: none;
-    transition: background var(--fui-duration-fast) var(--fui-ease);
-  }
-  .fui-repo-info:hover {
-    background: var(--accent);
-  }
-  .fui-repo-info-name {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-width: 0;
-  }
-  .fui-repo-info-name > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .fui-repo-info-name strong {
-    font-weight: var(--fui-weight-semibold);
-  }
-  .fui-repo-info-description {
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-  }
-  .fui-repo-info-stats {
-    display: flex;
-    gap: var(--fui-space-3);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    font-variant-numeric: tabular-nums;
-  }
-  .fui-repo-info-stats > span {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--fui-space-1);
-  }
   @media (forced-colors: active) {
     .fui-code-panel,
-    .fui-files,
-    .fui-repo-info,
     .fui-snippet {
       border: 1px solid CanvasText;
     }
@@ -391,55 +371,60 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .fui-mark {
+  /* A marked passage has a tint and a line under it, and its note the same two under its number. The style of the line is how serious it is:
+     solid for a mistake, dashed for a warning, dotted for a note. */
+  .fui-mark,
+  .fui-annotation {
     --fui-marked-tone: var(--destructive);
     --fui-marked-ink: var(--fui-danger-ink);
-    padding-inline: 1px;
-    border-radius: var(--fui-radius-xs);
-    background: color-mix(in oklab, var(--fui-marked-tone) var(--fui-tint-strong), transparent);
-    color: inherit;
-    text-decoration: underline solid var(--fui-marked-ink) 2px;
-    text-underline-offset: 0.25em;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
+    --fui-marked-line: solid;
+    --fui-marked-fill: color-mix(in oklab, var(--fui-marked-tone) var(--fui-tint-strong), transparent);
+    --fui-marked-fill-hover: color-mix(in oklab, var(--fui-marked-tone) var(--fui-tint-edge), transparent);
   }
-  .fui-mark[data-severity="warning"] {
+  .fui-mark[data-severity="warning"],
+  .fui-annotation[data-severity="warning"] {
     --fui-marked-tone: var(--warning);
     --fui-marked-ink: var(--fui-warning-ink);
-    text-decoration-style: dashed;
+    --fui-marked-line: dashed;
   }
-  .fui-mark[data-severity="note"] {
-    --fui-marked-tone: var(--brand);
-    --fui-marked-ink: var(--brand-ink);
-    text-decoration-style: dotted;
+  .fui-mark[data-severity="note"],
+  .fui-annotation[data-severity="note"] {
+    --fui-marked-ink: var(--muted-foreground);
+    --fui-marked-line: dotted;
+    --fui-marked-fill: var(--fui-fill);
+    --fui-marked-fill-hover: var(--fui-fill-hover);
   }
-  /* The number stays inline, so it never wraps away from the last word of its passage. */
-  .fui-mark-number {
-    margin-inline-start: 1px;
-    color: var(--fui-marked-ink);
-    font-family: var(--fui-font-label);
-    font-size: 0.625rem;
-    font-weight: var(--fui-weight-medium);
-    line-height: 1;
-    vertical-align: super;
-    user-select: none;
-  }
-  @media (forced-colors: active) {
-    .fui-mark {
-      background: Mark;
-      color: MarkText;
-      text-decoration-color: MarkText;
-    }
-  }
-  /* MarkedText: a tint and a line under each marked passage, and its number. The line's style is the severity: solid for a
-     mistake, dashed for a warning, dotted for a note. */
   .fui-marked-text {
     margin: 0;
     line-height: 1.9;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
-  /* AnnotationList: the notes under the text, each with its mark's number in a tag edged like the mark's line. */
+  .fui-mark {
+    padding-inline: 1px;
+    border-radius: var(--fui-radius-xs);
+    background: var(--fui-marked-fill);
+    color: inherit;
+    text-decoration: underline var(--fui-marked-line) 2px var(--fui-marked-ink);
+    text-underline-offset: 0.25em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .fui-mark > mark {
+    background: none;
+    color: inherit;
+  }
+  /* The number stays inline, so it never wraps away from the last word of its passage, and without a margin, which would cut the line.
+     It keeps its place too: the reset of a page with Tailwind lifts every `sup`, and this one would leave the tint. */
+  .fui-mark-number {
+    position: static;
+    color: var(--fui-marked-ink);
+    font-size: 0.625rem;
+    font-weight: var(--fui-weight-medium);
+    line-height: 1;
+    vertical-align: super;
+    user-select: none;
+  }
   .fui-annotation-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -449,45 +434,38 @@
     list-style: none;
   }
   .fui-annotation {
-    --fui-marked-tone: var(--destructive);
-    --fui-marked-ink: var(--fui-danger-ink);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
     gap: var(--fui-space-3);
+    border-radius: var(--fui-radius-xs);
     scroll-margin-block: var(--fui-space-4);
     font-size: var(--fui-text-sm);
     line-height: var(--fui-leading-sm);
   }
-  .fui-annotation[data-severity="warning"] {
-    --fui-marked-tone: var(--warning);
-    --fui-marked-ink: var(--fui-warning-ink);
-  }
-  .fui-annotation[data-severity="note"] {
-    --fui-marked-tone: var(--brand);
-    --fui-marked-ink: var(--brand-ink);
-  }
   .fui-annotation-number {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     min-inline-size: 1.25rem;
-    block-size: 1.25rem;
     padding-inline: 0.25rem;
-    border: 1px solid color-mix(in oklab, var(--fui-marked-ink) 55%, transparent);
+    border-block-end: 2px var(--fui-marked-line) var(--fui-marked-ink);
     border-radius: var(--fui-radius-xs);
-    background: color-mix(in oklab, var(--fui-marked-tone) var(--fui-tint-strong), var(--card));
-    color: var(--fui-marked-ink);
-    font-family: var(--fui-font-label);
+    background: var(--fui-marked-fill);
+    color: inherit;
     font-size: var(--fui-text-label);
     font-weight: var(--fui-weight-medium);
-    line-height: 1;
+    line-height: 1.125rem;
+    text-align: center;
+    text-decoration: none;
   }
-  .fui-annotation[data-severity="warning"] .fui-annotation-number {
-    border-style: dashed;
+  /* The note a mark led to is the one with the focus, however the mark was pressed. */
+  .fui-annotation:focus {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: var(--fui-space-1);
   }
-  .fui-annotation[data-severity="note"] .fui-annotation-number {
-    border-style: dotted;
+  @media (hover: hover) {
+    .fui-mark[href]:hover,
+    .fui-annotation-number[href]:hover {
+      background: var(--fui-marked-fill-hover);
+    }
   }
   .fui-annotation-body {
     position: relative;
@@ -508,17 +486,16 @@
     gap: var(--fui-space-1) var(--fui-space-2);
     margin: 0;
   }
-  /* What was written is struck through, what is suggested is underlined: the pair reads without colour. */
   .fui-annotation-fragment {
     font-weight: var(--fui-weight-medium);
   }
+  /* What was written is struck through, what is suggested is underlined: the pair reads without colour. */
   .fui-annotation-fragment[data-kind="before"] {
     color: var(--muted-foreground);
     text-decoration: line-through;
   }
   .fui-annotation-fragment[data-kind="after"] {
-    color: var(--fui-success-ink);
-    text-decoration: underline;
+    text-decoration: underline 2px var(--fui-success-ink);
     text-underline-offset: 0.2em;
   }
   .fui-annotation-arrow {
@@ -534,12 +511,6 @@
   .fui-annotation-note {
     color: var(--muted-foreground);
   }
-  @media (forced-colors: active) {
-    .fui-annotation-number {
-      border-color: CanvasText;
-    }
-  }
-  /* TextDiff: a removal struck through on a danger tint, an addition underlined on a success tint. */
   .fui-text-diff {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -552,35 +523,55 @@
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
-  .fui-text-diff :is(del, ins) {
+  /* A removal is struck through and an addition underlined, so the two differ without colour: the tint and the line have it, the words
+     stay in the inks of text. */
+  .fui-text-diff del,
+  .fui-text-diff ins {
     padding-inline: 1px;
     border-radius: var(--fui-radius-xs);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
-  /* A word and its replacement touch in the source: a hair of space keeps the two lines apart. */
-  .fui-text-diff del + ins {
-    margin-inline-start: 2px;
-  }
   .fui-text-diff del {
     background: color-mix(in oklab, var(--destructive) var(--fui-tint-strong), transparent);
-    color: var(--fui-danger-ink);
-    text-decoration: line-through;
+    color: var(--muted-foreground);
+    text-decoration: line-through var(--fui-danger-ink);
   }
   .fui-text-diff ins {
     background: color-mix(in oklab, var(--success) var(--fui-tint-strong), transparent);
-    color: var(--fui-success-ink);
-    text-decoration: underline 2px;
+    color: inherit;
+    text-decoration: underline 2px var(--fui-success-ink);
     text-underline-offset: 0.2em;
+  }
+  /* A word and its replacement touch in the source: a hair of space keeps the two lines apart. */
+  .fui-text-diff del + ins {
+    margin-inline-start: 2px;
   }
   .fui-text-diff-legend {
     display: flex;
     flex-wrap: wrap;
     gap: var(--fui-space-1) var(--fui-space-3);
     margin: 0;
-    font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
     line-height: 1.6;
+  }
+  @media (forced-colors: active) {
+    /* The line stands on the edge of the fill: it is in the colour that shows on the page. */
+    .fui-mark {
+      background: Mark;
+      color: MarkText;
+      text-decoration-color: CanvasText;
+    }
+    .fui-mark-number {
+      color: MarkText;
+    }
+    .fui-annotation-number {
+      border-color: currentColor;
+    }
+    .fui-text-diff del,
+    .fui-text-diff ins {
+      text-decoration-color: currentColor;
+    }
   }
   /* A language's logo in its own colour, as an editor's tab shows it. A third-party mark: it says which language and never
      decorates. One too dark for the dark theme takes the text's ink there; forced colours take the system's text colour. */
@@ -588,11 +579,6 @@
     flex: none;
     width: 1em;
     height: 1em;
-  }
-  .fui-code-tabs-language {
-    width: 0.875rem;
-    height: 0.875rem;
-    margin-inline-start: var(--fui-space-1);
   }
   .fui-language-icon[data-language] {
     color: var(--fui-language-color);

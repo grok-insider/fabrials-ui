@@ -1,43 +1,50 @@
 "use client";
+/*! Adapted from the message of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
-import { useLayoutEffect, useRef, type ComponentProps, type HTMLAttributes, type ReactNode } from "react";
-import { Button, CopyStatus, LocalTime, Tooltip, TooltipContent, TooltipTrigger, useCopy } from "@fabrials/ui";
-import { CheckIcon, CopyIcon } from "./chat-icons";
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { CopyStatus, IconButton, LocalTime, Tooltip, TooltipContent, TooltipTrigger, useCopy, useLabels, type IconButtonProps } from "@fabrials/ui";
+import { CheckIcon, CopyIcon, OctagonXIcon } from "./chat-icons";
 import { classes } from "./shared";
 
 export type ChatRole = "user" | "assistant" | "system";
 
-export type ChatMessageProps = HTMLAttributes<HTMLDivElement> & {
+export type ChatMessageProps = ComponentProps<"div"> & {
   from: ChatRole;
+  /** The keys under the message: a `MessageActions`. */
   actions?: ReactNode;
+  /**
+   * Keeps the actions in view, for the last answer. Without it they come with a pointer over the message or the focus on one of them;
+   * a touch screen always shows them.
+   */
   pinActions?: boolean;
   bodyClassName?: string;
-  /**
-   * The answer is still arriving: a block caret of the working light sits at the end of its text, solid while the text
-   * flows and blinking when it pauses, and the message is `aria-busy`. Turn it off when the stream ends.
-   */
+  /** The answer is still arriving: the message is `aria-busy` and a caret stands after its last word. Turn it off when the stream ends. */
   streaming?: boolean;
+  /**
+   * The caret of an answer that arrives: solid while words come, blinking when none has for a while. `false` leaves it out, for a
+   * renderer that fades each new word in: the caret would stand after words that cannot be seen yet.
+   */
+  caret?: boolean;
+  /** What went wrong with the message, in a sentence: it was not sent, or its answer stopped. */
+  error?: ReactNode;
 };
 
-/** Where the caret goes: just after the last character of the last text in `body`, in its line; at the start without text. */
+/** Where the caret goes: just after the last word of `body`, in its line; at the start while there is none. */
 function caretPlace(body: HTMLElement, caret: HTMLElement): { x: number; y: number; height: number } {
   const frame = body.getBoundingClientRect();
-  const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
-    acceptNode: (node) =>
-      !node.textContent?.trim() || caret.contains(node) || node.parentElement?.closest("[aria-hidden='true'], .fui-sr-only")
-        ? NodeFilter.FILTER_REJECT
-        : NodeFilter.FILTER_ACCEPT,
-  });
-  let last: Text | null = null;
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) last = node as Text;
+  // From the end, so the length of the answer costs nothing.
+  const last = document
+    .createTreeWalker(body, NodeFilter.SHOW_TEXT, (node) =>
+      !node.textContent?.trim() || node.parentElement?.closest("[aria-hidden='true'], .fui-sr-only") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    )
+    .lastChild() as Text | null;
   const style = getComputedStyle(body);
-  const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.5 || 20;
-  if (!last) return { x: style.direction === "rtl" ? frame.width - caret.offsetWidth : 0, y: 0, height: line };
-  const text = last.textContent ?? "";
-  const end = text.trimEnd().length;
+  const letters = (Number.parseFloat(style.fontSize) || 14) * 1.3;
   const range = document.createRange();
-  // A document without layout (a test's DOM) cannot measure text: the caret stays at the start.
-  if (typeof range.getClientRects !== "function") return { x: 0, y: 0, height: line };
+  // Nothing to stand after, or a document without layout (a test's DOM), which cannot measure text: it waits in the first line.
+  if (!last || typeof range.getClientRects !== "function")
+    return { x: style.direction === "rtl" ? frame.width - caret.offsetWidth : 0, y: ((Number.parseFloat(style.lineHeight) || letters) - letters) / 2, height: letters };
+  const end = last.data.trimEnd().length;
   range.setStart(last, Math.max(0, end - 1));
   range.setEnd(last, end);
   const rects = range.getClientRects();
@@ -46,21 +53,18 @@ function caretPlace(body: HTMLElement, caret: HTMLElement): { x: number; y: numb
   return {
     x: (rtl ? box.left - caret.offsetWidth - 2 : box.right + 2) - frame.left,
     y: box.top - frame.top,
-    height: box.height || line,
+    height: box.height || letters,
   };
 }
 
-/**
- * Keeps the streaming caret at the end of the text as it grows (on every change of the body and of its size) and marks it
- * stalled when nothing has arrived for 700 ms, so it blinks only while the stream waits.
- */
-function useStreamCaret(streaming: boolean) {
+/** Keeps the caret after the last word as the body grows, and marks it stalled when nothing has arrived for 700 ms: it blinks only then. */
+function useStreamCaret(shown: boolean) {
   const body = useRef<HTMLDivElement | null>(null);
   const caret = useRef<HTMLSpanElement | null>(null);
   useLayoutEffect(() => {
     const node = body.current;
     const mark = caret.current;
-    if (!streaming || !node || !mark) return;
+    if (!shown || !node || !mark) return;
     let frame = 0;
     let stall = 0;
     const place = () => {
@@ -81,13 +85,16 @@ function useStreamCaret(streaming: boolean) {
     mutations.observe(node, { childList: true, subtree: true, characterData: true });
     const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
     sizes?.observe(node);
+    // A font that arrives after the words moves the last of them, and nothing else says so.
+    document.fonts?.addEventListener("loadingdone", update);
     return () => {
       mutations.disconnect();
       sizes?.disconnect();
+      document.fonts?.removeEventListener("loadingdone", update);
       cancelAnimationFrame(frame);
       window.clearTimeout(stall);
     };
-  }, [streaming]);
+  }, [shown]);
   return { body, caret };
 }
 
@@ -96,12 +103,15 @@ export function ChatMessage({
   actions,
   pinActions = false,
   streaming = false,
+  caret = true,
+  error,
   className,
   bodyClassName,
   children,
   ...props
 }: ChatMessageProps) {
-  const { body, caret } = useStreamCaret(streaming);
+  const hasCaret = streaming && caret;
+  const stream = useStreamCaret(hasCaret);
   return (
     <div
       aria-busy={streaming || undefined}
@@ -111,12 +121,23 @@ export function ChatMessage({
       data-streaming={streaming || undefined}
       {...props}
     >
-      <div className={classes("fui-chat-message-body", bodyClassName)} ref={body}>
+      <div className={classes("fui-chat-message-body", bodyClassName)} ref={stream.body}>
         {children}
-        {streaming ? <span aria-hidden="true" className="fui-stream-caret" ref={caret} /> : null}
+        {hasCaret ? <span aria-hidden="true" className="fui-stream-caret" data-skeleton="hide" ref={stream.caret} /> : null}
       </div>
+      {error ? <MessageFailure>{error}</MessageFailure> : null}
       {actions}
     </div>
+  );
+}
+
+/** What went wrong with one thing of a conversation: its words in ink beside a mark, read out when they appear. Internal. */
+export function MessageFailure({ className, children, ...props }: ComponentProps<"p">) {
+  return (
+    <p className={classes("fui-message-failure", className)} role="alert" {...props}>
+      <OctagonXIcon />
+      <span>{children}</span>
+    </p>
   );
 }
 
@@ -124,42 +145,37 @@ export function MessageActions({ className, ...props }: ComponentProps<"div">) {
   return <div className={classes("fui-message-actions", className)} {...props} />;
 }
 
-export type MessageActionProps = Omit<ComponentProps<typeof Button>, "children"> & {
-  label: string;
+export type MessageActionProps = Omit<IconButtonProps, "tooltip"> & {
+  /** What a pointer or the focus reads over the key. Default: its name. */
   tooltip?: ReactNode;
-  children: ReactNode;
 };
 
-export function MessageAction({ label, tooltip, children, className, ...props }: MessageActionProps) {
-  const button = (
-    <Button
-      aria-label={label}
-      className={classes("fui-message-action", className)}
-      size="icon-sm"
-      type="button"
-      variant="ghost"
-      {...props}
-    >
-      {children}
-    </Button>
-  );
-  return (
-    <Tooltip>
-      <TooltipTrigger render={button} />
-      <TooltipContent>{tooltip ?? label}</TooltipContent>
-    </Tooltip>
-  );
+/** A key of a message: a mark with a name. 28 px under a pointer, 44 under a finger. */
+export function MessageAction({ tooltip, className, ...props }: MessageActionProps) {
+  return <IconButton className={classes("fui-message-action", className)} size="icon-xs" tooltip={tooltip ?? true} {...props} />;
 }
 
+/** The names of the keys the library draws itself, as a `LabelsProvider` sets them (scope `messageActions`). A key's own props win. */
+export type MessageActionsLabels = {
+  copy: string;
+  copied: string;
+  /** What is said when the text could not be copied. */
+  copyFailed: string;
+  /** The name of `EditMessageAction`. */
+  edit: string;
+};
+
+export const MESSAGE_ACTIONS_LABELS: MessageActionsLabels = { copy: "Copy", copied: "Copied", copyFailed: "Could not copy", edit: "Edit" };
+
 /**
- * Copies the message. The key keeps its name ("Copy") while its icon shows the copy that just happened, and the words in
- * `copiedLabel` are announced in a live region beside it: a key that renames itself is not read out by every screen reader.
+ * Copies the message. The key keeps its name while its mark shows the copy that just happened, and a live region beside it says it: a
+ * key that renames itself is not read out by every screen reader.
  */
 export function CopyMessageAction({
   text,
   onCopy,
-  label = "Copy",
-  copiedLabel = "Copied",
+  label,
+  copiedLabel,
   tooltip,
   ...props
 }: Omit<MessageActionProps, "label" | "children" | "onClick" | "onCopy"> & {
@@ -169,26 +185,26 @@ export function CopyMessageAction({
   label?: string;
   copiedLabel?: string;
 }) {
+  const labels = useLabels("messageActions", MESSAGE_ACTIONS_LABELS, { copy: label, copied: copiedLabel });
   const { status, copy } = useCopy({ resetAfter: 2000 });
-  const copied = status === "copied";
   return (
     <>
       <MessageAction
         {...props}
-        data-copied={copied || undefined}
-        label={label}
-        tooltip={tooltip ?? (copied ? copiedLabel : label)}
-        onClick={() => void copy(typeof text === "function" ? text() : text, onCopy)}
+        data-copied={status === "copied" || undefined}
+        label={labels.copy}
+        onClick={() => void copy(text, onCopy)}
+        tooltip={tooltip ?? { idle: labels.copy, copied: labels.copied, failed: labels.copyFailed }[status]}
       >
-        {copied ? <CheckIcon /> : <CopyIcon />}
+        {status === "copied" ? <CheckIcon /> : <CopyIcon />}
       </MessageAction>
-      <CopyStatus labels={{ copied: copiedLabel }} status={status} />
+      <CopyStatus labels={{ copied: labels.copied, failed: labels.copyFailed }} status={status} />
     </>
   );
 }
 
-export type MessageTimestampProps = {
-  /** The instant as text ("2026-09-27T09:31:00Z"). Kept for a host that already formatted its own label. */
+export type MessageTimestampProps = Omit<ComponentProps<"time">, "children" | "dateTime" | "prefix" | "title"> & {
+  /** The instant as text ("2026-09-27T09:31:00Z"), for a host that formats its own `label`. */
   dateTime?: string;
   /** The words of a ready-made label. */
   label?: string;
@@ -205,25 +221,23 @@ export type MessageTimestampProps = {
   timeZone?: string;
   /** What `date` shows: "09:31" today and "Sep 26, 09:31" another day (the default), the time, or the whole date and time. */
   format?: "message" | "time" | "dateTime";
-  className?: string;
 };
 
-export function MessageTimestamp({ dateTime, label, detail, date, locale, timeZone, format = "message", className }: MessageTimestampProps) {
-  if (date !== undefined && date !== null) {
-    return <LocalTime className={classes("fui-message-time", className)} format={format} locale={locale} timeZone={timeZone} titleFormat="dateTime" value={date} />;
-  }
+/** When a message was sent. */
+export function MessageTimestamp({ dateTime, label, detail, date, locale, timeZone, format = "message", className, ...props }: MessageTimestampProps) {
+  const own = classes("fui-message-time", className);
+  if (date !== undefined && date !== null)
+    return <LocalTime {...props} className={own} format={format} locale={locale} timeZone={timeZone} titleFormat="dateTime" value={date} />;
   if (dateTime === undefined || label === undefined) return null;
-  const time = <time className={classes("fui-message-time", className)} dateTime={dateTime} />;
-  if (!detail) {
-    return (
-      <time className={classes("fui-message-time", className)} dateTime={dateTime}>
-        {label}
-      </time>
-    );
-  }
+  const time = (
+    <time {...props} className={own} dateTime={dateTime}>
+      {label}
+    </time>
+  );
+  if (!detail) return time;
   return (
     <Tooltip>
-      <TooltipTrigger render={time}>{label}</TooltipTrigger>
+      <TooltipTrigger render={time} />
       <TooltipContent>{detail}</TooltipContent>
     </Tooltip>
   );

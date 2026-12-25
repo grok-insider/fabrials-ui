@@ -58,7 +58,7 @@ const examples: ExampleSet = {
       id: "static",
       title: "In a page that scrolls",
       description:
-        "`interactive={false}` makes it an ordinary box: the wheel scrolls the page, nothing takes a key. Use it for a drawing inside an answer and make it interactive in the full-screen view.",
+        "`interactive={false}` makes it an ordinary box with all of the drawing in it: the wheel scrolls the page, nothing takes a key. Use it for a drawing inside an answer and make it interactive in the full-screen view.",
       code: `<ZoomPan interactive={false}>
   <ThePlan />
 </ZoomPan>`,
@@ -88,7 +88,6 @@ const meta = {
     interactive: true,
     wheel: "ctrl",
     controls: true,
-    minScale: 1,
     maxScale: 4,
     label: "Floor plan, zoomable",
   },

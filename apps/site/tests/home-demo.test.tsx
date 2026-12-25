@@ -12,30 +12,33 @@ it("opens on the narrated tour with chapters and subtitles", () => {
   expect(screen.getByRole("heading", { name: "A better morning" })).toBeTruthy();
   const chapters = screen.getByRole("list", { name: "Chapters" });
   expect(within(chapters).getAllByRole("button")).toHaveLength(5);
-  expect(screen.getByLabelText("Subtitles").textContent).toMatch(/Press play/);
+  expect(screen.getByRole("group", { name: "Subtitles" }).textContent).toMatch(/Press play/);
   expect(screen.getByRole("button", { name: /Play the tour/ })).toBeTruthy();
 });
 
-it("jumps to a chapter and syncs the store and the agent", async () => {
+it("goes to a chapter, with the shop and the agent as they are by then", async () => {
   const user = userEvent.setup();
   render(<HomeDemo />);
-  await user.click(screen.getByRole("button", { name: /Chapter 5: Review the choice/ }));
-  expect(screen.getByRole("heading", { name: "Review the choice" })).toBeTruthy();
-  expect(screen.getByText("Chapter 5 of 5")).toBeTruthy();
-  expect(screen.getAllByText("Selected").length).toBeGreaterThan(0);
+  const last = screen.getByRole("button", { name: "Chapter 5: Review it" });
+  last.focus();
+  await user.keyboard("{Enter}");
+  expect(last.getAttribute("aria-current")).toBe("step");
+  expect(screen.getByRole("heading", { name: "Review it" })).toBeTruthy();
+  expect(screen.getByText("Chosen")).toBeTruthy();
+  expect(within(screen.getByRole("region", { name: "Your selection" })).getByText("€1,314")).toBeTruthy();
+  expect(within(screen.getByRole("region", { name: "Inside the agent" })).getAllByRole("listitem")).toHaveLength(3);
 });
 
-it("lets a visitor call the store's tools themselves in free mode", async () => {
+it("leaves the shop to the visitor, with its tools", async () => {
   const user = userEvent.setup();
   render(<HomeDemo />);
   await user.click(screen.getByRole("button", { name: "Try it yourself" }));
-  const console = screen.getByRole("complementary", { name: "Your agent" });
-  expect(within(console).getByText(/This page registers 2 tools/)).toBeTruthy();
-  // No built-in agent any more: the visitor or their own agent acts.
-  expect(screen.queryByText(/Built-in agent/)).toBeNull();
-  await user.click(within(console).getByRole("button", { name: "Call the tool" }));
-  expect(await within(console).findByText("You, as the agent")).toBeTruthy();
-  await user.click(screen.getAllByRole("button", { name: "Choose" })[0]!);
-  expect(await within(console).findByText(/This page registers 4 tools/)).toBeTruthy();
-  expect(within(console).getAllByText("You, on the page").length).toBeGreaterThan(0);
+  const agent = within(screen.getByRole("region", { name: "Ask an agent" }));
+  await user.click(agent.getByText("Call a tool yourself"));
+  expect(agent.getAllByRole("option", { name: /coffee/ })).toHaveLength(2);
+  await user.click(agent.getByRole("button", { name: "Run tool" }));
+  expect(screen.getByText("Studio Dual fits your setup.")).toBeTruthy();
+  // Choosing a machine brings the two tools for what is in the cart.
+  await user.click(screen.getByRole("button", { name: "Choose Studio Dual" }));
+  expect(agent.getAllByRole("option", { name: /coffee/ })).toHaveLength(4);
 });

@@ -151,9 +151,10 @@ const PICTURE = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300"><rect width="480" height="300" fill="#7d8ea6"/><circle cx="352" cy="128" r="40" fill="#f2e6c8"/><path d="M0 300 L134 176 L264 300 Z" fill="#22303c"/><path d="M192 300 L374 202 L480 300 Z" fill="#141d26"/></svg>',
 )}`;
 
+// A picture's ramp goes from dark to light in both themes.
 const RAMP = {
   dark: ["background", "#11141a", "#1b2029", "#3a4351", "#6f7d92", "#9cc4ff"],
-  light: ["background", "#e2e5e8", "#b9c0c8", "#8e98a5", "#5f6a79", "#2a63c4"],
+  light: ["#2b323d", "#5f6a79", "#8e98a5", "#b9c0c8", "#e2e5e8", "background"],
 };
 
 // A synthetic picture, drawn in the page: a horizon, two hills and a low sun. No photograph, nothing from the network.
@@ -224,7 +225,7 @@ export const ditherCanvasExamples: ExampleSet = {
       id: "paint",
       title: "A picture drawn in code",
       description:
-        '`paint` draws a scene with Canvas 2D and it is read back onto the same ramp, so a product\'s own backdrop sits on the brand material. `fit` and `tone` map a picture into a luminance range that keeps the text over it readable; `mode="channels"` keeps the colours.',
+        '`paint` draws a scene with Canvas 2D and its brightness is read back onto the ramp, which for a picture goes from dark to light in both themes. `tone` maps it into a range that keeps the text over it readable.',
       code: `<div style={{ position: "relative", isolation: "isolate", blockSize: "16rem" }}>
   <DitherCanvas ramp={ramp} paint={sketch} cell={3} tone={{ contrast: 1.15 }} />
 </div>`,
@@ -234,6 +235,7 @@ export const ditherCanvasExamples: ExampleSet = {
             position: "relative",
             isolation: "isolate",
             blockSize: "16rem",
+            inlineSize: "min(100%, 34rem)",
             overflow: "hidden",
             borderRadius: "var(--fui-radius-lg)",
           }}
@@ -248,7 +250,7 @@ export const ditherCanvasExamples: ExampleSet = {
       title: "A picture, and one that cannot be read",
       description:
         "`source` takes a picture or its address, drawn at once when it is already decoded and waited for while it loads; a canvas with a source stays invisible until it arrives. `fit` fills or fits it, `tone` keeps the text over it readable, and a picture from another origin without CORS leaves the plain surface and calls `onError` once instead of throwing.",
-      code: `<DitherCanvas ramp={ramp} source={photo} fit="cover" mode="channels" levels={5} onError={(reason) => say(reason)} />`,
+      code: `<DitherCanvas ramp={ramp} source={photo} fit="contain" mode="channels" onError={(reason) => say(reason)} />`,
       render: () => <SourceCanvas />,
       align: "start",
     },
@@ -258,6 +260,7 @@ export const ditherCanvasExamples: ExampleSet = {
 /* ---------------------------------------------------------------- a viewport that zooms */
 
 const DAYS = [18, 26, 21, 34, 29, 12, 31, 24, 38, 27, 19, 33];
+const frame = { padding: "var(--fui-space-3)", background: "var(--card)", borderRadius: "var(--fui-radius-plate)" } as const;
 
 function Plan() {
   return (
@@ -276,51 +279,29 @@ export const zoomPanExamples: ExampleSet = {
       id: "diagram",
       title: "A drawing, read closer",
       description:
-        '`ZoomPan` holds anything: a diagram, a canvas, a wide table. In a page that scrolls it stays a plain box (`interactive={false}`) and becomes interactive in the full-screen view; `wheel="zoom"` gives it the wheel for a view that owns the screen.',
-      code: `<div style={{ blockSize: "18rem", overflow: "hidden" }}>
-  <ZoomPan label="Sessions per day">
-    <Plan />
-  </ZoomPan>
-</div>`,
+        '`ZoomPan` holds anything: a diagram, a canvas, a wide table. It opens with all of it in view and lets the wheel scroll the page; with Ctrl or ⌘, or two fingers, the wheel zooms. In a view that has the screen to itself, `wheel="zoom"` gives it the wheel.',
+      code: `<ZoomPan label="Sessions per day">
+  <Plan />
+</ZoomPan>`,
       render: () => (
-        <div
-          style={{
-            blockSize: "18rem",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--fui-radius-lg)",
-            inlineSize: "min(100%, 40rem)",
-            overflow: "hidden",
-          }}
-        >
-          <ZoomPan label="Sessions per day">
-            <Plan />
-          </ZoomPan>
-        </div>
+        <ZoomPan label="Sessions per day" style={{ ...frame, inlineSize: "min(100%, 34rem)" }}>
+          <Plan />
+        </ZoomPan>
       ),
       align: "start",
     },
     {
       id: "still",
-      title: "A box that does not take the page's gestures",
+      title: "A still one, inside a page",
       description:
-        "`interactive={false}` draws the content as it is: no key, no wheel, no touch and no controls. Use it for a drawing inside a page that scrolls, and make it interactive in the full-screen view of a frame.",
-      code: `<ZoomPan interactive={false} controls={false} label="Sessions per day">
+        "`interactive={false}` shows the content fitted to its frame and takes nothing from the page: no key, no wheel, no touch, no controls. Use it for a drawing in a page that scrolls, and the interactive one in its full-screen view.",
+      code: `<ZoomPan interactive={false}>
   <Plan />
 </ZoomPan>`,
       render: () => (
-        <div
-          style={{
-            blockSize: "12rem",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--fui-radius-lg)",
-            inlineSize: "min(100%, 30rem)",
-            overflow: "hidden",
-          }}
-        >
-          <ZoomPan controls={false} interactive={false} label="Sessions per day, still">
-            <Plan />
-          </ZoomPan>
-        </div>
+        <ZoomPan interactive={false} style={{ ...frame, inlineSize: "min(100%, 24rem)" }}>
+          <Plan />
+        </ZoomPan>
       ),
       align: "start",
     },

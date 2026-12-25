@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
-import { useLocale } from "./labels";
-import { classes } from "./shared";
-import { clampStep, lastStep, stepDelay, stepPlayerReducer, type StepPlayerAction, type StepPlayerState } from "./step-player";
-import { Toolbar, ToolbarButton, ToolbarGroup, type ToolbarProps } from "./toolbar";
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SkipBack } from "lucide-react";
 import { numberFormat } from "./intl";
+import { useLabels, useLocale } from "./labels";
+import { classes } from "./shared";
+import { SpeedGroup } from "./speed-group";
+import { clampStep, lastStep, stepDelay, stepPlayerReducer, type StepPlayerAction, type StepPlayerState } from "./step-player";
+import { Toolbar, ToolbarButton, type ToolbarProps } from "./toolbar";
 
 export type UseStepPlayerOptions = {
   /** How many steps there are. */
@@ -181,12 +182,13 @@ export type StepControlsProps = Omit<ToolbarProps, "aria-label" | "aria-labelled
     speeds?: readonly number[];
     /** Turns every key off; they stay in the tab order, so focus is not thrown out of the toolbar. */
     disabled?: boolean;
-    /** The digits of the counter and the speeds. Default `"en"`. */
+    /** The digits of the counter and the speeds. Default: the locale of `LabelsProvider`, else `"en"`. */
     locale?: Intl.LocalesArgument;
+    /** A `LabelsProvider` sets them for every one (scope `stepControls`). */
     labels?: Partial<StepControlsLabels>;
     "aria-label"?: string;
     "aria-labelledby"?: string;
-    /** Placed after the counter, inside the toolbar: one more `ToolbarButton`. */
+    /** At the end, before the speeds: one more `ToolbarButton`. */
     children?: ReactNode;
   };
 
@@ -202,7 +204,7 @@ export function StepControls({
   index,
   count,
   playing = false,
-  speed,
+  speed = 1,
   atStart,
   atEnd,
   next,
@@ -223,14 +225,15 @@ export function StepControls({
   "aria-labelledby": ariaLabelledBy,
   ...props
 }: StepControlsProps) {
-  const labels = { ...LABELS, ...ownLabels };
+  const labels = useLabels("stepControls", LABELS, ownLabels);
   const total = Math.max(0, Math.floor(count));
   const at = clampStep(index, total);
   const first = atStart ?? at <= 0;
   const final = atEnd ?? at >= total - 1;
   const locale = useLocale(ownLocale);
   const number = useMemo(() => numberFormat(locale), [locale]);
-  const where = labels.step(number.format(total === 0 ? 0 : at + 1), number.format(total));
+  const place = (step: number) => labels.step(number.format(step), number.format(total));
+  const where = place(total === 0 ? 0 : at + 1);
   const playable = toggle != null || (play != null && pause != null);
   const press = playing ? (pause ?? toggle) : (play ?? toggle);
 
@@ -247,53 +250,46 @@ export function StepControls({
   const named = ariaLabelledBy != null ? { "aria-labelledby": ariaLabelledBy } : { "aria-label": ariaLabel ?? labels.controls };
   return (
     <Toolbar {...named} {...props} data-slot="step-controls" data-playing={playing ? "" : undefined} className={classes("fui-step-controls", className)}>
+      {reset ? (
+        <ToolbarButton className="fui-step-controls-reset" disabled={disabled || restart == null || (first && !playing)} label={labels.reset} onClick={() => restart?.()}>
+          <SkipBack aria-hidden="true" className="fui-step-controls-chevron" />
+        </ToolbarButton>
+      ) : null}
       <ToolbarButton className="fui-step-controls-previous" disabled={disabled || first || previous == null} label={labels.previous} onClick={() => previous?.()}>
         <ChevronLeft aria-hidden="true" className="fui-step-controls-chevron" />
       </ToolbarButton>
       {playable ? (
-        <ToolbarButton
-          className="fui-step-controls-play"
+        <BaseToolbar.Button
+          className="fui-button fui-step-controls-play"
+          data-room={[labels.play, labels.pause, labels.replay].join("\n")}
+          data-slot="button"
           data-state={playing ? "playing" : final ? "ended" : "paused"}
+          data-variant="secondary"
           disabled={disabled || total < 2}
-          label={playing ? labels.pause : final ? labels.replay : labels.play}
+          focusableWhenDisabled
           onClick={() => press?.()}
-          tooltip={false}
-          variant="outline"
         >
           {playing ? <Pause aria-hidden="true" /> : final ? <RotateCcw aria-hidden="true" /> : <Play aria-hidden="true" />}
-        </ToolbarButton>
+          <span>{playing ? labels.pause : final ? labels.replay : labels.play}</span>
+        </BaseToolbar.Button>
       ) : null}
       <ToolbarButton className="fui-step-controls-next" disabled={disabled || final || next == null} label={labels.next} onClick={() => next?.()}>
         <ChevronRight aria-hidden="true" className="fui-step-controls-chevron" />
       </ToolbarButton>
-      {reset ? (
-        <ToolbarButton className="fui-step-controls-reset" disabled={disabled || restart == null || (first && !playing)} label={labels.reset} onClick={() => restart?.()}>
-          <RotateCcw aria-hidden="true" />
-        </ToolbarButton>
-      ) : null}
-      <span className="fui-step-controls-count">{where}</span>
+      <span className="fui-step-controls-count" data-room={place(total)}>
+        {where}
+      </span>
       {children}
       {speeds && speeds.length > 0 ? (
-        <ToolbarGroup aria-label={labels.speed} className="fui-step-controls-speeds">
-          <span aria-hidden="true" className="fui-step-controls-speed-label">
-            {labels.speed}
-          </span>
-          {speeds.map((option) => (
-            <BaseToolbar.Button
-              aria-pressed={option === speed}
-              className="fui-button fui-step-controls-speed"
-              data-size="sm"
-              data-slot="button"
-              data-variant="ghost"
-              disabled={disabled || setSpeed == null}
-              focusableWhenDisabled
-              key={option}
-              onClick={() => setSpeed?.(option)}
-            >
-              {labels.speedValue(number.format(option))}
-            </BaseToolbar.Button>
-          ))}
-        </ToolbarGroup>
+        <SpeedGroup
+          aria-label={labels.speed}
+          disabled={disabled || setSpeed == null}
+          name={(option) => labels.speedValue(number.format(option))}
+          onValueChange={(option) => setSpeed?.(option)}
+          size="sm"
+          speeds={speeds}
+          value={speed}
+        />
       ) : null}
       <span aria-live="polite" className="fui-sr-only" role="status">
         {spoken}

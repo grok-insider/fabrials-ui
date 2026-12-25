@@ -49,13 +49,14 @@
       "name": "comparison",
       "type": "registry:component",
       "title": "Comparison",
-      "description": "Show choices side by side and highlight the evidence behind a recommendation.",
+      "description": "Options side by side, with the one to choose and the rows that decide it marked.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
       ],
       "registryDependencies": [
-        "https://ui.fabrials.com/r/styles.json"
+        "https://ui.fabrials.com/r/styles.json",
+        "utils"
       ],
       "meta": {
         "source": "fabrials",
@@ -74,7 +75,7 @@
       "name": "webmcp-provider",
       "type": "registry:component",
       "title": "WebMCP provider",
-      "description": "Give your interface a shared home for tools, state and agent activity.",
+      "description": "Lets an agent in the browser change the same state as the controls of your page.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "ajv-formats@^3.0.1",
@@ -113,10 +114,14 @@
       "name": "webmcp-form",
       "type": "registry:component",
       "title": "Agent-ready form",
-      "description": "Semantic forms that people and browser agents can fill together.",
+      "description": "An HTML form that a person sends, and that an agent in the browser can fill in.",
       "author": "Fabrials <admin@grokinsider.net>",
-      "dependencies": [],
-      "registryDependencies": [],
+      "dependencies": [
+        "@fabrials/ui@^0.13.0"
+      ],
+      "registryDependencies": [
+        "https://ui.fabrials.com/r/styles.json"
+      ],
       "meta": {
         "source": "fabrials",
         "license": "MIT",
@@ -139,7 +144,7 @@
       "name": "support-badge",
       "type": "registry:component",
       "title": "Browser support",
-      "description": "Show native support, legacy compatibility or manual mode.",
+      "description": "Says whether an agent in this browser can reach the tools of the page.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -169,11 +174,10 @@
       "name": "action-button",
       "type": "registry:component",
       "title": "Action button",
-      "description": "A single action with pending, error and duplicate-click handling.",
+      "description": "Runs one thing at a time, shows that it is working and says what went wrong.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.13.0",
-        "lucide-react@^1.95.0"
+        "@fabrials/ui@^0.13.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -200,7 +204,7 @@
       "name": "arguments-form",
       "type": "registry:component",
       "title": "Arguments form",
-      "description": "Turn a tool schema into a usable form, with a JSON escape hatch.",
+      "description": "Fields made from the schema of a tool, or a place for JSON where fields would not do.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
@@ -237,14 +241,15 @@
       "name": "data-explorer",
       "type": "registry:component",
       "title": "Data explorer",
-      "description": "Search, filter, sort and select records with one shared state.",
+      "description": "A table to search, sort and pick from, for records that are already in the browser.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
         "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
-        "https://ui.fabrials.com/r/styles.json"
+        "https://ui.fabrials.com/r/styles.json",
+        "utils"
       ],
       "meta": {
         "source": "fabrials",
@@ -263,14 +268,13 @@
       "name": "date-range",
       "type": "registry:component",
       "title": "Date range",
-      "description": "Native date fields and an accessible calendar, working in tandem.",
+      "description": "Two dates to type, and one calendar to choose them both.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
         "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
-        "https://ui.fabrials.com/r/calendar.json",
         "https://ui.fabrials.com/r/styles.json"
       ],
       "meta": {
@@ -290,11 +294,10 @@
       "name": "wizard",
       "type": "registry:component",
       "title": "Multi-step flow",
-      "description": "Guide a shared human-agent workflow through review and completion.",
+      "description": "A form in steps that a tool can fill in and a person finishes.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.13.0",
-        "lucide-react@^1.95.0"
+        "@fabrials/ui@^0.13.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -321,7 +324,7 @@
       "name": "confirmation-dialog",
       "type": "registry:component",
       "title": "Confirmation",
-      "description": "Give an action a clear review point before it runs.",
+      "description": "Asks before an action runs, and shows what it is about to do.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -336,11 +339,6 @@
       },
       "files": [
         {
-          "path": "registry/mcp/types.ts",
-          "type": "registry:lib",
-          "target": "lib/mcp/types.ts"
-        },
-        {
           "path": "registry/components/confirmation-dialog.tsx",
           "type": "registry:component",
           "target": "components/webmcp/confirmation-dialog.tsx"
@@ -351,7 +349,7 @@
       "name": "mcp-client",
       "type": "registry:lib",
       "title": "MCP client",
-      "description": "Connect to the current protocol, with isolated legacy compatibility.",
+      "description": "Connects a React app to an MCP server, of the current protocol or an older one.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@modelcontextprotocol/client@2.6.0"
@@ -389,12 +387,11 @@
       "name": "connection-panel",
       "type": "registry:component",
       "title": "Connection panel",
-      "description": "An endpoint, an auth method, and a clear connection state.",
+      "description": "The address of a server and how to sign in to it.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
-        "@modelcontextprotocol/client@2.6.0",
-        "lucide-react@^1.95.0"
+        "@modelcontextprotocol/client@2.6.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -416,6 +413,11 @@
           "target": "lib/mcp/client.ts"
         },
         {
+          "path": "registry/mcp/types.ts",
+          "type": "registry:lib",
+          "target": "lib/mcp/types.ts"
+        },
+        {
           "path": "registry/components/connection-panel.tsx",
           "type": "registry:component",
           "target": "components/webmcp/connection-panel.tsx"
@@ -426,13 +428,12 @@
       "name": "tool-catalog",
       "type": "registry:component",
       "title": "Tool catalog",
-      "description": "Make tool discovery readable, searchable and keyboard accessible.",
+      "description": "The tools of a server, to search and to go through with the arrow keys.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
         "ajv-formats@^3.0.1",
-        "ajv@^8.20.0",
-        "lucide-react@^1.95.0"
+        "ajv@^8.20.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",
@@ -470,13 +471,12 @@
       "name": "tool-detail",
       "type": "registry:component",
       "title": "Tool detail",
-      "description": "A tool description, its arguments, and the action in one place.",
+      "description": "What one tool does, and a form to run it.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
         "ajv-formats@^3.0.1",
-        "ajv@^8.20.0",
-        "lucide-react@^1.95.0"
+        "ajv@^8.20.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",
@@ -514,7 +514,7 @@
       "name": "result-view",
       "type": "registry:component",
       "title": "Result viewer",
-      "description": "Readable text, structured content and media, with raw data one click away.",
+      "description": "What a tool, a resource or a prompt gave back: text, pictures, sound or JSON.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -540,11 +540,10 @@
       "name": "execution-log",
       "type": "registry:component",
       "title": "Execution history",
-      "description": "Follow progress, inspect results, and cancel outstanding requests.",
+      "description": "The calls of a session: who made each one, how it goes and what came back.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.13.0",
-        "lucide-react@^1.95.0"
+        "@fabrials/ui@^0.13.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",
@@ -577,7 +576,7 @@
       "name": "elicitation-dialog",
       "type": "registry:component",
       "title": "Elicitation",
-      "description": "Answer the server when a tool needs another piece of information.",
+      "description": "What a server asks a person in the middle of a call.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
@@ -635,8 +634,8 @@
     {
       "name": "resource-explorer",
       "type": "registry:component",
-      "title": "Resources & prompts",
-      "description": "Read resources, resolve templates, and fill reusable prompts.",
+      "title": "Resources and prompts",
+      "description": "What a server lets you read, and the prompts it has ready.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
@@ -685,14 +684,13 @@
       "name": "mcp-dashboard",
       "type": "registry:block",
       "title": "MCP dashboard",
-      "description": "A complete working console, composed from the registry.",
+      "description": "A console for any MCP server, with the pieces of this section already together.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0",
         "@modelcontextprotocol/client@2.6.0",
         "ajv-formats@^3.0.1",
-        "ajv@^8.20.0",
-        "lucide-react@^1.95.0"
+        "ajv@^8.20.0"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",
@@ -705,14 +703,14 @@
       },
       "files": [
         {
-          "path": "registry/mcp/types.ts",
-          "type": "registry:lib",
-          "target": "lib/mcp/types.ts"
-        },
-        {
           "path": "registry/mcp/client.ts",
           "type": "registry:lib",
           "target": "lib/mcp/client.ts"
+        },
+        {
+          "path": "registry/mcp/types.ts",
+          "type": "registry:lib",
+          "target": "lib/mcp/types.ts"
         },
         {
           "path": "registry/mcp/provider.tsx",
@@ -775,7 +773,7 @@
       "name": "server-connector",
       "type": "registry:lib",
       "title": "Server connector",
-      "description": "An optional Node bridge for private credentials and endpoints without CORS.",
+      "description": "Takes MCP calls through your own server, for private credentials or a server without CORS.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "ipaddr.js@^2.5.0",

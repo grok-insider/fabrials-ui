@@ -6,6 +6,7 @@ import {
   ChoiceFeedback,
   ChoiceGroup,
   ChoiceOption,
+  LabelsProvider,
   MarkedText,
   RatingBar,
   RevealCard,
@@ -26,7 +27,7 @@ import {
   type KeyLike,
 } from "../../packages/ui/src/choice-keys";
 import { clampStep, lastStep, stepDelay, stepPlayerReducer, type StepPlayerAction, type StepPlayerState } from "../../packages/ui/src/step-player";
-import { graphemeBoundaries, placeRanges, wordTokens, type DiffPart } from "../../packages/ui/src/text-ranges";
+import { characterAt, placeRanges, wordTokens, type DiffPart } from "../../packages/ui/src/text-ranges";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
@@ -78,15 +79,15 @@ test("a hotkey is allowed only without Ctrl, Alt or Meta, outside an IME, a fiel
 });
 
 test("markers: A to Z, then none; numbers in the reader's digits; nothing for none or a place that is not one", () => {
-  assert.deepEqual([0, 1, 2, 25].map((index) => choiceMarker(index, "letters")), ["A", "B", "C", "Z"]);
-  assert.equal(choiceMarker(26, "letters"), "");
-  assert.deepEqual([0, 1, 8, 9, 41].map((index) => choiceMarker(index, "numbers")), ["1", "2", "9", "10", "42"]);
+  assert.deepEqual([0, 1, 2, 25].map((index) => choiceMarker(index, "letters", "en")), ["A", "B", "C", "Z"]);
+  assert.equal(choiceMarker(26, "letters", "en"), "");
+  assert.deepEqual([0, 1, 8, 9, 41].map((index) => choiceMarker(index, "numbers", "en")), ["1", "2", "9", "10", "42"]);
   assert.deepEqual([0, 1, 11].map((index) => choiceMarker(index, "numbers", "ar-EG")), ["١", "٢", "١٢"]);
-  assert.equal(choiceMarker(1233, "numbers", "en"), "1234", "no grouping in a keycap");
-  for (const index of [0, 5]) assert.equal(choiceMarker(index, "none"), "");
+  assert.equal(choiceMarker(1233, "numbers", "en"), "1234", "a place is not grouped in thousands");
+  for (const index of [0, 5]) assert.equal(choiceMarker(index, "none", "en"), "");
   for (const bad of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
-    assert.equal(choiceMarker(bad, "letters"), "");
-    assert.equal(choiceMarker(bad, "numbers"), "");
+    assert.equal(choiceMarker(bad, "letters", "en"), "");
+    assert.equal(choiceMarker(bad, "numbers", "en"), "");
     assert.equal(choiceKey(bad, "letters"), undefined);
     assert.equal(choiceKey(bad, "numbers"), undefined);
   }
@@ -99,7 +100,7 @@ test("keys: a to z beside letters, 1 to 9 otherwise, none past them; a press mat
   assert.equal(matchesChoiceKey("B", "b"), true);
   assert.equal(matchesChoiceKey("c", "b"), false);
   assert.equal(matchesChoiceKey("2", "2", "٢"), true);
-  assert.equal(matchesChoiceKey("٢", "2", "٢"), true, "the digit as printed on the keycap");
+  assert.equal(matchesChoiceKey("٢", "2", "٢"), true, "the digit as printed");
   assert.equal(matchesChoiceKey("٣", "2", "٢"), false);
   assert.equal(matchesChoiceKey("b", undefined, "B"), false, "an option without a key has none");
   assert.equal(matchesChoiceKey("", "b"), false);
@@ -158,7 +159,7 @@ test("the reducer, over every state, count, loop and action: the step exists, th
             const label = `${JSON.stringify(state)} ${JSON.stringify(action)} count=${count} loop=${loop}`;
             assert.ok(Number.isInteger(next.index) && next.index >= 0 && next.index <= lastStep(count), `index in range: ${label}`);
             assert.ok(next.speed > 0 && Number.isFinite(next.speed), `speed positive: ${label}`);
-            if (count < 2) assert.equal(next.playing && action.type !== "setSpeed" && action.type !== "pause" ? state.playing && action.type === "setSpeed" : false, false, `one step never starts playing: ${label}`);
+            if (count < 2 && !state.playing) assert.equal(next.playing, false, `one step never starts playing: ${label}`);
             if (next.index === state.index && next.playing === state.playing && next.speed === state.speed) assert.equal(next, state, `the same state is the same object: ${label}`);
             // A step by hand pauses.
             if (action.type === "next" || action.type === "previous" || action.type === "goTo" || action.type === "restart" || action.type === "pause")
@@ -241,14 +242,26 @@ test("setSpeed takes a positive number and nothing else", () => {
 const FAMILY = "👨‍👩‍👧"; // one grapheme: three people joined by zero-width joiners (8 code units)
 const ACCENT = "e\u0301"; // one grapheme: e and a combining acute
 
-test("grapheme boundaries never fall inside a surrogate pair, a joined emoji or a letter and its accent", () => {
-  assert.deepEqual(graphemeBoundaries(""), [0]);
-  assert.deepEqual(graphemeBoundaries("ab"), [0, 1, 2]);
-  assert.deepEqual(graphemeBoundaries("a😀b"), [0, 1, 3, 4]);
-  assert.deepEqual(graphemeBoundaries(`a${ACCENT}b`), [0, 1, 3, 4]);
-  assert.deepEqual(graphemeBoundaries(`x${FAMILY}y`), [0, 1, 1 + FAMILY.length, 2 + FAMILY.length]);
-  // Arabic letters with their vowel marks: a mark stays with its letter.
-  assert.deepEqual(graphemeBoundaries("بَتَ"), [0, 2, 4]);
+/** Where a text may be cut: the edges of its characters. */
+const edges = (text: string) => new Set([0, ...Array.from({ length: text.length }, (_, offset) => characterAt(text, offset).end)]);
+
+test("a character is whole: a surrogate pair, a joined emoji, a letter and its marks, in an engine without Intl.Segmenter too", () => {
+  const { Segmenter } = Intl;
+  for (const engine of [Segmenter, undefined]) {
+    Object.assign(Intl, { Segmenter: engine });
+    try {
+      assert.deepEqual([...edges("")], [0]);
+      assert.deepEqual([...edges("a\nb")], [0, 1, 2, 3]);
+      assert.deepEqual([...edges("a😀b")], [0, 1, 3, 4]);
+      assert.deepEqual([...edges(`a${ACCENT}b`)], [0, 1, 3, 4]);
+      assert.deepEqual([...edges(`x${FAMILY}y`)], [0, 1, 1 + FAMILY.length, 2 + FAMILY.length]);
+      // Arabic letters with their vowel marks: a mark stays with its letter.
+      assert.deepEqual([...edges("بَتَ")], [0, 2, 4]);
+      assert.deepEqual(characterAt("a😀b", 2), { start: 1, end: 3 });
+    } finally {
+      Object.assign(Intl, { Segmenter });
+    }
+  }
 });
 
 test("placeRanges: clamped, in reading order, widened to whole characters, never overlapping; the rest dropped with indexes kept", () => {
@@ -298,7 +311,7 @@ test("a range that would cut a character is widened to hold it whole", () => {
 
 test("segmentText: the pieces join back into the text, for every pair of offsets, and no piece cuts a character", () => {
   const text = `I go 😀 to caf${ACCENT} ${FAMILY}!`;
-  const boundaries = new Set(graphemeBoundaries(text));
+  const boundaries = edges(text);
   for (let start = -1; start <= text.length + 1; start += 1) {
     for (let end = -1; end <= text.length + 1; end += 1) {
       const segments = segmentText(text, [{ start, end }]);
@@ -423,7 +436,7 @@ test("diffWords: two long texts with nothing in common still rebuild both (no ta
 
 // ------------------------------------------------------------------------------------------------------------ markup
 
-test("ChoiceGroup, one answer: a radiogroup of tiles whose names are their content, each with a hidden keycap", () => {
+test("ChoiceGroup, one answer: a radiogroup whose options are named by their content, each after a letter nobody is read", () => {
   const html = renderToStaticMarkup(
     <ChoiceGroup aria-label="Evening" defaultValue="b">
       <ChoiceOption value="a">
@@ -445,16 +458,16 @@ test("ChoiceGroup, one answer: a radiogroup of tiles whose names are their conte
     assert.doesNotMatch(option, /aria-label=|aria-keyshortcuts|data-choice-key/, "no aria-label over the answer, no key without shortcuts");
   }
   assert.deepEqual(tags(html, /<span aria-hidden="true" class="fui-choice-marker">[^<]*<\/span>/g).map((tag) => tag.replace(/<[^>]+>/g, "")), ["A", "B"]);
-  assert.match(html, /<span class="fui-choice-label" id="[^"]+"><span lang="fr">Bonjour<\/span><\/span>/);
+  assert.match(html, /<span class="fui-choice-label" id="[^"]+"><bdi><span lang="fr">Bonjour<\/span><\/bdi><\/span>/, "in the direction it is written in");
   // A second line describes the option and stays out of its name.
-  const label = html.match(/<span class="fui-choice-label" id="([^"]+)">Bonsoir/)![1]!;
-  const description = html.match(/<span class="fui-choice-description" id="([^"]+)">From six\.<\/span>/)![1]!;
+  const label = html.match(/<span class="fui-choice-label" id="([^"]+)"><bdi>Bonsoir/)![1]!;
+  const description = html.match(/<span class="fui-choice-description" id="([^"]+)"><bdi>From six\.<\/bdi><\/span>/)![1]!;
   assert.match(options[1]!, new RegExp(`aria-labelledby="${label}"`));
   assert.match(options[1]!, new RegExp(`aria-describedby="${description}"`));
   assert.doesNotMatch(options[0]!, /aria-labelledby|aria-describedby/);
-  // The pick shows a tick; the other tile keeps the room for one.
-  assert.equal(tags(html, /class="lucide lucide-check"/g).length, 1);
-  assert.equal(tags(html, /class="fui-choice-state"/g).length, 2);
+  // The pick has no glyph until it is judged; every option keeps the room for one.
+  assert.doesNotMatch(html, /<svg/);
+  assert.equal(tags(html, /<span class="fui-choice-state"><\/span>/g).length, 2);
   assert.doesNotMatch(html, /data-readonly|aria-readonly/);
 });
 
@@ -607,7 +620,7 @@ test("ChoiceFeedback: always a polite status, an icon and the verdict in words",
   const correct = renderToStaticMarkup(<ChoiceFeedback tone="correct">Said in the evening.</ChoiceFeedback>);
   assert.match(correct, /^<div role="status" data-slot="choice-feedback" data-variant="success" data-tone="correct" class="fui-alert fui-choice-feedback">/);
   assert.match(correct, /<svg[^>]*lucide-circle-check[^>]*aria-hidden="true"/);
-  assert.match(correct, /<div class="fui-alert-title">Correct<\/div><div class="fui-choice-feedback-body">Said in the evening\.<\/div>/);
+  assert.match(correct, /<div class="fui-alert-title">Correct<\/div><div class="fui-description fui-alert-description">Said in the evening\.<\/div>/);
   const wrong = renderToStaticMarkup(<ChoiceFeedback tone="incorrect" />);
   assert.equal(attribute(wrong, "role"), "status", "a wrong answer is not an alert");
   assert.equal(attribute(wrong, "data-variant"), "destructive");
@@ -621,16 +634,34 @@ test("ChoiceFeedback: always a polite status, an icon and the verdict in words",
   assert.match(renderToStaticMarkup(<ChoiceFeedback icon={<i>!</i>} tone="correct" />), /<i>!<\/i>/);
 });
 
+test("the answers take their words and digits from the provider, and a word of their own wins", () => {
+  const html = renderToStaticMarkup(
+    <LabelsProvider labels={{ choiceFeedback: { incorrect: "ليس تمامًا" }, choiceGroup: { incorrect: "إجابتك، خطأ", missed: "الإجابة الصحيحة" } }} locale="ar-EG">
+      <ChoiceGroup aria-label="Q" labels={{ missed: "Correct answer" }} markers="numbers" result="incorrect" value="a">
+        <ChoiceOption value="a">أ</ChoiceOption>
+        <ChoiceOption result="missed" value="b">
+          ب
+        </ChoiceOption>
+      </ChoiceGroup>
+      <ChoiceFeedback tone="incorrect" />
+      <ChoiceFeedback title="Look again" tone="incorrect" />
+    </LabelsProvider>,
+  );
+  assert.deepEqual(tags(html, /class="fui-choice-marker">[^<]*/g).map((tag) => tag.split(">")[1]), ["١", "٢"]);
+  assert.deepEqual(tags(html, /class="fui-sr-only" id="[^"]+">[^<]*/g).map((tag) => tag.split(">")[1]), [", إجابتك، خطأ", ", Correct answer"]);
+  assert.deepEqual(tags(html, /class="fui-alert-title">[^<]*/g).map((tag) => tag.split(">")[1]), ["ليس تمامًا", "Look again"]);
+});
+
 test("RevealCard: the answer's live region is there before the answer, and the card is a labelled focus target", () => {
   const hidden = renderToStaticMarkup(
     <RevealCard back={<b>the answer</b>} front="the question" label="Card 3 of 20">
       <i>ratings</i>
     </RevealCard>,
   );
-  assert.match(hidden, /^<article aria-label="Card 3 of 20" tabindex="-1" data-slot="reveal-card" class="fui-reveal-card">/);
+  assert.match(hidden, /^<article aria-label="Card 3 of 20" tabindex="-1" data-slot="reveal-card" class="fui-card fui-reveal-card">/);
   assert.match(hidden, /<div class="fui-reveal-card-front">the question<\/div><div aria-live="polite" class="fui-reveal-card-back"><\/div>/);
   assert.doesNotMatch(hidden, /the answer|ratings|data-revealed/);
-  assert.match(hidden, /<button aria-keyshortcuts="Space" class="fui-button fui-reveal-card-show" data-slot="button" data-variant="outline" type="button"><span>Show answer<\/span><kbd class="fui-kbd fui-reveal-card-key" aria-hidden="true">Space<\/kbd><\/button>/);
+  assert.match(hidden, /<button [^>]*data-variant="secondary" data-size="lg" aria-keyshortcuts="Space" class="fui-button fui-reveal-card-show"><span>Show answer<\/span><kbd class="fui-kbd fui-reveal-card-key" aria-hidden="true">Space<\/kbd><\/button>/);
 
   const shown = renderToStaticMarkup(
     <RevealCard back={<b>the answer</b>} defaultRevealed front="the question">
@@ -638,17 +669,25 @@ test("RevealCard: the answer's live region is there before the answer, and the c
     </RevealCard>,
   );
   assert.match(shown, /data-revealed=""/);
-  assert.match(shown, /<div aria-live="polite" class="fui-reveal-card-back"><div class="fui-reveal-card-answer fui-rise"><b>the answer<\/b><\/div><\/div><div class="fui-reveal-card-after"><i>ratings<\/i><\/div>/);
+  // Nobody pressed anything: an answer that is there from the start does not come in.
+  assert.match(shown, /<div aria-live="polite" class="fui-reveal-card-back"><div class="fui-reveal-card-answer"><b>the answer<\/b><\/div><\/div><div class="fui-reveal-card-after"><i>ratings<\/i><\/div>/);
   assert.doesNotMatch(shown, /<button/);
   // Controlled wins over the default; without shortcuts there is no key to print or announce.
   assert.doesNotMatch(renderToStaticMarkup(<RevealCard back="b" defaultRevealed front="f" revealed={false} />), /data-revealed/);
   const quiet = renderToStaticMarkup(<RevealCard back="b" front="f" revealKeyLabel="Leertaste" revealLabel="Antwort zeigen" shortcuts={false} />);
   assert.match(quiet, /<span>Antwort zeigen<\/span><\/button>/);
   assert.doesNotMatch(quiet, /aria-keyshortcuts|<kbd/);
-  assert.match(renderToStaticMarkup(<RevealCard back="b" front="f" revealKeyLabel="Leertaste" />), />Leertaste<\/kbd>/);
+  // A product says them once; a card's own words win.
+  const provided = renderToStaticMarkup(
+    <LabelsProvider labels={{ revealCard: { reveal: "Antwort zeigen", key: "Leertaste" } }}>
+      <RevealCard back="b" front="f" />
+      <RevealCard back="b" front="f" revealLabel="Lösung" />
+    </LabelsProvider>,
+  );
+  assert.deepEqual(tags(provided, /<span>[^<]*<\/span><kbd [^>]*>[^<]*/g).map((tag) => tag.replace(/<[^>]+>/g, " ").trim()), ["Antwort zeigen  Leertaste", "Lösung  Leertaste"]);
 });
 
-test("RatingBar: a named group of buttons, each with its key, its word and what it means", () => {
+test("RatingBar: a named group of buttons, each with its word, its key and what it means", () => {
   const html = renderToStaticMarkup(
     <RatingBar
       label="How well did you know it?"
@@ -665,22 +704,31 @@ test("RatingBar: a named group of buttons, each with its key, its word and what 
   assert.match(html, new RegExp(`^<div aria-labelledby="${id}" role="group" data-slot="rating-bar" class="fui-rating-bar">`));
   const buttons = tags(html, /<button [^>]*>/g);
   assert.equal(buttons.length, 4);
-  assert.match(buttons[0]!, /aria-keyshortcuts="1" class="fui-rating" data-tone="danger" type="button"/);
-  assert.doesNotMatch(buttons[1]!, /data-tone/);
-  assert.match(buttons[2]!, /aria-keyshortcuts="E"/);
-  assert.doesNotMatch(buttons[3]!, /aria-keyshortcuts/);
-  assert.match(html, /<kbd class="fui-kbd fui-rating-key" aria-hidden="true">1<\/kbd><span class="fui-rating-label">Again<\/span><span class="fui-rating-hint">In 1 minute<\/span>/);
-  assert.equal(tags(html, /<kbd /g).length, 3);
+  for (const button of buttons) assert.match(button, /data-variant="secondary" data-size="lg".* class="fui-button fui-rating"/);
+  assert.deepEqual(buttons.map((button) => attribute(button, "aria-keyshortcuts")), ["1", "2", "E", undefined]);
+  // The tone is the square of a state, and only where there is one.
+  assert.deepEqual(tags(html, /<span class="fui-rating-label">.*?<\/span>(?=<span aria-hidden="true" class="fui-rating-key"|<\/button>)/g).map((tag) => [attribute(tag, "data-tone"), tag.replace(/<[^>]+>/g, "")]), [
+    ["danger", "Again"],
+    [undefined, "Good"],
+    [undefined, "Easy"],
+    [undefined, "Skip"],
+  ]);
+  assert.match(html, /<span aria-hidden="true" class="fui-rating-key">1<\/span><span class="fui-rating-hint">In 1 minute<\/span><\/button>/);
+  assert.equal(tags(html, /class="fui-rating-key"/g).length, 3);
   assert.equal(tags(html, /fui-rating-hint/g).length, 1);
-  // Blocked buttons stay focusable: aria-disabled, never the disabled attribute.
-  for (const blocked of [<RatingBar aria-label="Rate" disabled onRate={() => {}} options={[{ value: "a", label: "A" }]} />, <RatingBar aria-label="Rate" onRate={() => {}} options={[{ value: "a", label: "A" }]} pending />]) {
-    const markup = renderToStaticMarkup(blocked);
-    assert.match(markup, /<button aria-disabled="true"/);
+  assert.doesNotMatch(renderToStaticMarkup(<RatingBar aria-label="Rate" onRate={() => {}} options={[{ value: "a", label: "A" }]} shortcuts={false} />), /fui-rating-key|aria-keyshortcuts/);
+});
+
+test("RatingBar: ratings that are off or being saved stay focusable; only the first look off", () => {
+  const draw = (state: { disabled?: boolean; pending?: boolean }) => renderToStaticMarkup(<RatingBar aria-label="Rate" onRate={() => {}} options={[{ value: "a", label: "A" }]} {...state} />);
+  for (const markup of [draw({ disabled: true }), draw({ pending: true })]) {
+    assert.match(markup, /<button [^>]*data-disabled="" tabindex="0" aria-disabled="true"/);
     assert.doesNotMatch(markup, / disabled=""/);
-    assert.match(markup, /^<div role="group" aria-label="Rate"/);
+    assert.equal(attribute(markup, "aria-label"), "Rate");
   }
-  assert.match(renderToStaticMarkup(<RatingBar aria-label="Rate" onRate={() => {}} options={[{ value: "a", label: "A" }]} pending />), /data-pending=""/);
-  assert.doesNotMatch(renderToStaticMarkup(<RatingBar aria-label="Rate" onRate={() => {}} options={[{ value: "a", label: "A" }]} shortcuts={false} />), /<kbd|aria-keyshortcuts/);
+  // A key that is busy keeps its look, as a Button does while it loads.
+  assert.match(draw({ pending: true }), /^<div aria-busy="true" [^>]*data-pending="".*<button [^>]*data-loading="true"/);
+  assert.doesNotMatch(draw({ disabled: true }), /aria-busy|data-pending|data-loading/);
 });
 
 const noop = () => {};
@@ -691,31 +739,34 @@ test("StepControls: a named toolbar; previous and next go off at the ends and st
   assert.equal(attribute(start, "aria-label"), "Steps");
   assert.equal(attribute(start, "class"), "fui-toolbar fui-step-controls");
   const button = (html: string, key: string) => html.match(new RegExp(`<button [^>]*fui-step-controls-${key}"[^>]*>`))![0]!;
+  const says = (html: string) => html.match(/fui-step-controls-play".*?<\/svg><span>([^<]*)<\/span><\/button>/)![1];
   assert.match(button(start, "previous"), /aria-disabled="true"/);
   assert.match(button(start, "previous"), /data-focusable=""/);
   assert.doesNotMatch(button(start, "previous"), / disabled=""/);
   assert.match(button(start, "next"), /aria-disabled="false"/);
   assert.match(button(start, "play"), /data-state="paused"/);
-  assert.match(start, /class="fui-toolbar-label">Play<\/span>/);
-  assert.match(start, /<span class="fui-step-controls-count">Step 1 of 12<\/span>/);
+  assert.equal(says(start), "Play");
+  assert.match(start, />Step 1 of 12<\/span>/);
   assert.match(start, /<span aria-live="polite" class="fui-sr-only" role="status"><\/span><\/div>$/, "the live region starts empty: nothing is announced on first paint");
-  assert.doesNotMatch(start, /fui-step-controls-reset|fui-step-controls-speeds/);
+  assert.doesNotMatch(start, /fui-step-controls-reset|fui-toggle-group/);
   for (const name of ["Previous step", "Next step"]) assert.match(start, new RegExp(`class="fui-toolbar-label">${name}</span>`));
 
   const playing = renderToStaticMarkup(<StepControls count={12} index={5} next={noop} playing previous={noop} toggle={noop} />);
   assert.match(button(playing, "play"), /data-state="playing"/);
-  assert.match(playing, /class="fui-toolbar-label">Pause<\/span>/);
+  assert.equal(says(playing), "Pause");
   assert.equal(attribute(playing, "data-playing"), "");
   assert.match(button(playing, "previous"), /aria-disabled="false"/);
 
   const end = renderToStaticMarkup(<StepControls count={12} index={11} next={noop} previous={noop} toggle={noop} />);
   assert.match(button(end, "next"), /aria-disabled="true"/);
   assert.match(button(end, "play"), /data-state="ended"/);
-  assert.match(end, /class="fui-toolbar-label">Replay<\/span>/);
+  assert.equal(says(end), "Replay");
   assert.match(end, /Step 12 of 12/);
+  // Play and the counter keep the room of the longest thing they can say, in every state.
+  for (const html of [start, playing, end]) assert.deepEqual(tags(html, /data-room="[^"]*"/g), ['data-room="Play\nPause\nReplay"', 'data-room="Step 12 of 12"']);
 });
 
-test("StepControls: a pager without a play key, reset and speeds on request, words and digits from props", () => {
+test("StepControls: a pager without a play key, reset and speeds on request, words and digits from props or the provider", () => {
   const pager = renderToStaticMarkup(<StepControls aria-label="Questions" count={8} index={2} next={noop} previous={noop} />);
   assert.equal(attribute(pager, "aria-label"), "Questions");
   assert.doesNotMatch(pager, /fui-step-controls-play/);
@@ -723,16 +774,28 @@ test("StepControls: a pager without a play key, reset and speeds on request, wor
   // A key with nothing to call is off.
   assert.match(renderToStaticMarkup(<StepControls count={8} index={2} />).match(/<button [^>]*fui-step-controls-next"[^>]*>/)![0]!, /aria-disabled="true"/);
 
-  const full = renderToStaticMarkup(<StepControls count={4} index={1} next={noop} previous={noop} reset restart={noop} setSpeed={noop} speed={2} speeds={[0.5, 1, 2]} toggle={noop} />);
+  const full = renderToStaticMarkup(<StepControls count={4} index={1} next={noop} playing previous={noop} reset restart={noop} setSpeed={noop} speed={2} speeds={[0.5, 1, 2]} toggle={noop} />);
+  // The key back to the start stands first, and its glyph is not the one of a replay.
+  assert.match(full, /^<div [^>]*><button [^>]*fui-step-controls-reset"[^>]*><svg [^>]*lucide-skip-back/);
   assert.match(full, /class="fui-toolbar-label">Back to the start<\/span>/);
-  assert.match(full, /<div [^>]*role="group"[^>]*aria-label="Speed"[^>]*class="fui-toolbar-group fui-step-controls-speeds">/);
-  assert.deepEqual(tags(full, /aria-pressed="(true|false)"[^>]*>[^<]*/g).map((tag) => `${tag.match(/aria-pressed="(\w+)"/)![1]} ${tag.split(">")[1]}`), ["false 0.5×", "false 1×", "true 2×"]);
+  assert.match(renderToStaticMarkup(<StepControls count={4} index={3} toggle={noop} />), /fui-step-controls-play"[^>]*><svg [^>]*lucide-rotate-ccw/);
+  assert.match(full, /<div [^>]*role="group"[^>]*aria-label="Speed"[^>]*class="fui-toggle-group"/);
+  assert.deepEqual(tags(full, /<button [^>]*class="fui-toggle"[^>]*>[^<]*/g).map((tag) => `${attribute(tag, "aria-pressed")} ${tag.split(">")[1]}`), ["false 0.5×", "false 1×", "true 2×"]);
+  // Without a speed it runs at its own pace.
+  assert.match(renderToStaticMarkup(<StepControls count={4} index={1} setSpeed={noop} speeds={[1, 2]} />), /aria-pressed="true"[^>]*>1×</);
 
-  const arabic = renderToStaticMarkup(
-    <StepControls count={12} index={4} labels={{ step: (current, total) => `الخطوة ${current} من ${total}`, controls: "الخطوات" }} locale="ar-EG" next={noop} previous={noop} />,
-  );
-  assert.match(arabic, /الخطوة ٥ من ١٢/);
-  assert.equal(attribute(arabic, "aria-label"), "الخطوات");
+  const arabic = { step: (current: string, total: string) => `الخطوة ${current} من ${total}`, controls: "الخطوات" };
+  for (const html of [
+    renderToStaticMarkup(<StepControls count={12} index={4} labels={arabic} locale="ar-EG" next={noop} previous={noop} />),
+    renderToStaticMarkup(
+      <LabelsProvider labels={{ stepControls: arabic }} locale="ar-EG">
+        <StepControls count={12} index={4} next={noop} previous={noop} />
+      </LabelsProvider>,
+    ),
+  ]) {
+    assert.match(html, /الخطوة ٥ من ١٢/);
+    assert.equal(attribute(html, "aria-label"), "الخطوات");
+  }
   const off = renderToStaticMarkup(<StepControls count={4} disabled index={1} next={noop} previous={noop} toggle={noop} />);
   assert.equal(tags(off, /aria-disabled="true"/g).length, 3);
   // The count never shows a step that does not exist.
@@ -741,7 +804,7 @@ test("StepControls: a pager without a play key, reset and speeds on request, wor
   assert.match(renderToStaticMarkup(<StepControls aria-labelledby="title" count={3} index={0} />), /aria-labelledby="title"/);
 });
 
-test("MarkedText: each range is a mark with a spoken prefix, a hidden number and the id of its note", () => {
+test("MarkedText: each range is a mark with a spoken prefix and a hidden number; one with a note is a link to it", () => {
   const text = "Yesterday I go home";
   const html = renderToStaticMarkup(
     <MarkedText
@@ -757,9 +820,9 @@ test("MarkedText: each range is a mark with a spoken prefix, a hidden number and
   );
   assert.match(html, /^<p data-slot="marked-text" class="fui-marked-text" dir="ltr" lang="en">/);
   assert.equal(html.replace(/<span class="fui-sr-only">[^<]*<\/span>|<sup[^>]*>[^<]*<\/sup>|<[^>]+>/g, ""), text, "without the hidden words and the numbers it is the text");
-  assert.deepEqual(tags(html, /<mark [^>]*>.*?<\/mark>/g), [
+  assert.deepEqual(tags(html, /<a [^>]*>.*?<\/a>|<mark .*?<\/mark>/g), [
     '<mark class="fui-mark" data-severity="warning"><span class="fui-sr-only">Style: </span>Yesterday<sup aria-hidden="true" class="fui-mark-number">3</sup></mark>',
-    '<mark aria-describedby="note-1" class="fui-mark" data-severity="error"><span class="fui-sr-only">Mistake 1: </span>go<sup aria-hidden="true" class="fui-mark-number">1</sup></mark>',
+    '<a aria-describedby="note-1" class="fui-mark" data-severity="error" id="note-1-mark" role="doc-noteref" href="#note-1"><mark><span class="fui-sr-only">Mistake 1: </span>go<sup aria-hidden="true" class="fui-mark-number">1</sup></mark></a>',
     '<mark class="fui-mark" data-severity="note"><span class="fui-sr-only">Note 2: </span>home<sup aria-hidden="true" class="fui-mark-number">2</sup></mark>',
   ]);
   const arabic = renderToStaticMarkup(
@@ -769,7 +832,7 @@ test("MarkedText: each range is a mark with a spoken prefix, a hidden number and
   assert.match(renderToStaticMarkup(<MarkedText className="mine" ranges={[]} text="plain" />), /^<p data-slot="marked-text" class="fui-marked-text mine"><span>plain<\/span><\/p>$/);
 });
 
-test("AnnotationList: numbered notes with ids, what was written and what is suggested, each said in words", () => {
+test("AnnotationList: numbered notes, one with an id linked back to its mark; what was written and what is suggested, each said in words", () => {
   const html = renderToStaticMarkup(
     <AnnotationList
       aria-label="Notes"
@@ -785,14 +848,18 @@ test("AnnotationList: numbered notes with ids, what was written and what is sugg
   assert.match(html, /^<ol data-slot="annotation-list" class="fui-annotation-list" aria-label="Notes">/);
   const items = tags(html, /<li [^>]*>/g);
   assert.deepEqual(items, ['<li class="fui-annotation" data-severity="error" id="note-1">', '<li class="fui-annotation" data-severity="warning">', '<li class="fui-annotation" data-severity="note">']);
-  assert.deepEqual(tags(html, /<span aria-hidden="true" class="fui-annotation-number">[^<]*/g).map((tag) => tag.split(">")[1]), ["1", "2", "7"]);
-  assert.deepEqual(tags(html, /<div class="fui-annotation-body"><span class="fui-sr-only">[^<]*/g).map((tag) => tag.split(">").pop()), ["Mistake 1. ", "Warning 2. ", "Note 7. "]);
+  assert.deepEqual(tags(html, /<(?:a|span) [^>]*class="fui-annotation-number"[^>]*>[^<]*/g), [
+    '<a aria-label="Mistake 1" class="fui-annotation-number" data-hit="44" role="doc-backlink" href="#note-1-mark">1',
+    '<span aria-hidden="true" class="fui-annotation-number">2',
+    '<span aria-hidden="true" class="fui-annotation-number">7',
+  ]);
+  assert.deepEqual(tags(html, /<div class="fui-annotation-body"><span class="fui-sr-only">[^<]*/g).map((tag) => tag.split(">").pop()), ["Warning 2. ", "Note 7. "], "the link says the name of the first");
   assert.match(
     html,
     /<p class="fui-annotation-title">Tense<\/p><p class="fui-annotation-change"><span class="fui-sr-only">Written: <\/span><bdi class="fui-annotation-fragment" data-kind="before" dir="ltr" lang="en">go<\/bdi><svg[^>]*fui-annotation-arrow[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span class="fui-sr-only">Suggested: <\/span><bdi class="fui-annotation-fragment" data-kind="after" dir="ltr" lang="en">went<\/bdi><\/p><div class="fui-annotation-note">Yesterday asks for the past\.<\/div>/,
   );
-  // A passage with no suggestion is flagged, with no arrow.
-  assert.match(html, /<bdi class="fui-annotation-fragment" data-kind="flag" dir="ltr" lang="en">at home<\/bdi><\/p>/);
+  // A passage with no suggestion is only quoted: no arrow, and nothing struck through.
+  assert.match(html, /<bdi class="fui-annotation-fragment" dir="ltr" lang="en">at home<\/bdi><\/p>/);
   assert.equal(tags(html, /fui-annotation-arrow/g).length, 1);
   const translated = renderToStaticMarkup(<AnnotationList items={[{ before: "a", after: "b" }]} labels={{ error: (number) => `Fehler ${number}`, before: "Geschrieben", after: "Besser" }} locale="ar-EG" />);
   assert.match(translated, /Fehler ١\. /);
@@ -823,6 +890,23 @@ test("TextDiff: del and ins with spoken prefixes, from two texts or from parts, 
   assert.equal(renderToStaticMarkup(<TextDiff />), '<div data-slot="text-diff" class="fui-text-diff"><p class="fui-text-diff-text"></p></div>');
 });
 
+test("marks, notes and differences take their words and digits from the provider, and a word of their own wins", () => {
+  const html = renderToStaticMarkup(
+    <LabelsProvider
+      labels={{ markedText: { error: (number) => `خطأ ${number}`, before: "المكتوب", after: "المقترح" }, textDiff: { removed: "محذوف", added: "مضاف" } }}
+      locale="ar-EG"
+    >
+      <MarkedText ranges={[{ start: 0, end: 2, id: "n1" }]} text="ab cd" />
+      <AnnotationList items={[{ id: "n1", before: "ab", after: "ba" }]} />
+      <TextDiff after="b" before="a" labels={{ added: "Added" }} />
+    </LabelsProvider>,
+  );
+  assert.match(html, /<span class="fui-sr-only">خطأ ١: <\/span>ab<sup [^>]*>١<\/sup>/);
+  assert.match(html, /<a aria-label="خطأ ١" [^>]*>١<\/a>/);
+  assert.match(html, /المكتوب: .*المقترح: /);
+  assert.match(html, /<del><span class="fui-sr-only">محذوف: <\/span>a<\/del><ins><span class="fui-sr-only">Added: <\/span>b<\/ins>/);
+});
+
 // ----------------------------------------------------------------------------------------------------------- stylesheet
 
 /** The rules that name a class of these components, in whichever family they stand. */
@@ -847,82 +931,80 @@ test("the rules of answers and steps are in logical properties and tokens, and e
     }
 });
 
-test("choice tiles: a pick, a verdict and a ruled-out option each have a form that does not rest on colour", () => {
+test("an answer: a fill without an edge, one sign for the pick, and only the glyph of a verdict has a colour", () => {
   const option = declared(styles, ".fui-choice-option");
-  assert.equal(option["min-block-size"], "2.75rem");
-  assert.equal(option.border, "1px solid var(--fui-choice-edge)");
+  assert.equal(option.background, "var(--fui-fill)");
+  assert.equal(option.border, "2px solid transparent");
   assert.equal(option["border-radius"], "var(--fui-radius-md)");
-  assert.equal(declared(styles, ".fui-choice-option[data-checked]")["--fui-choice-surface"], "color-mix(in oklab, var(--brand) var(--fui-tint-strength), var(--card))");
-  assert.equal(declared(styles, ".fui-choice-option[data-checked] .fui-choice-marker").background, "var(--brand)");
-  for (const [result, tone, ink] of [["correct", "--success", "--fui-success-ink"], ["incorrect", "--destructive", "--fui-danger-ink"]]) {
-    const verdict = declared(styles, `.fui-choice-option[data-result="${result}"]`);
-    assert.equal(verdict["--fui-choice-surface"], `color-mix(in oklab, var(${tone}) var(--fui-tint-strength), var(--card))`);
-    assert.equal(verdict["--fui-choice-ink"], `var(${ink})`);
-  }
-  assert.equal(declared(styles, '.fui-choice-option[data-result="missed"]')["border-style"], "dashed");
-  assert.equal(declared(styles, ".fui-choice-option[data-ruled-out] .fui-choice-label")["text-decoration"], "line-through");
+  // One line and its room make the size of the group, which a coarse pointer grows by itself.
+  assert.equal(option.padding, "calc((var(--fui-choice-size) - 1.5rem) / 2 - 2px) calc(var(--fui-space-3) - 2px)");
+  const size = (name: string) => declared(styles, `.fui-choice-group${name}`)["--fui-choice-size"];
+  assert.deepEqual([size('[data-size="sm"]'), size(""), size('[data-size="lg"]')], ["var(--fui-control-height-sm)", "var(--fui-control-height-lg)", "3.5rem"]);
+  assert.deepEqual(declared(styles, ".fui-choice-option[data-checked]"), { "border-color": "var(--brand)" });
+  assert.equal(declared(styles, ".fui-choice-group[data-readonly] .fui-choice-option[data-checked]")["border-color"], "var(--fui-control-border-strong)");
   const marker = declared(styles, ".fui-choice-marker");
-  assert.equal(marker["border-radius"], "var(--fui-radius-xs)");
-  assert.equal(marker["font-family"], "var(--fui-font-label)");
-  assert.equal(declared(styles, ".fui-choice-state")["inline-size"], "1.125rem", "the tick's room is kept, so a pick moves nothing");
+  assert.equal(marker.color, "var(--fui-quiet, var(--muted-foreground))");
+  for (const boxed of ["background", "border", "font-family"]) assert.equal(marker[boxed], undefined, boxed);
+  // The verdict: no rule about a result but the ink of its glyph.
+  const results = own.filter(({ selectors }) => /\.fui-choice-option\[data-result/.test(String(selectors)));
+  assert.deepEqual(results.map(({ selectors, declarations }) => [String(selectors), ...declarations]), [[".fui-choice-option[data-result=\"incorrect\"] .fui-choice-state", ["color", "var(--fui-danger-ink)"]]]);
+  assert.equal(declared(styles, ".fui-choice-state").color, "var(--fui-success-ink)");
+  assert.equal(declared(styles, ".fui-choice-state")["inline-size"], "1rem", "the glyph's room is kept, so a verdict moves nothing");
+  assert.equal(declared(styles, ".fui-choice-option[data-ruled-out] .fui-choice-label")["text-decoration"], "line-through");
   // Columns: as many as fit, never more than asked for.
   const columns = declared(styles, ".fui-choice-group[data-columns]")["grid-template-columns"];
   assert.match(columns, /^repeat\(auto-fit, /);
   assert.match(columns, /var\(--fui-choice-columns\)/);
   // Hover only where there is a pointer that hovers, and not on a group that can no longer change.
-  const hovered = ".fui-choice-group:not([data-readonly]) .fui-choice-option:not([data-disabled], [data-checked]):hover";
-  assert.equal(declared(styles, hovered, "(hover: hover)")["--fui-choice-surface"], "var(--fui-surface-hover)");
-  assert.equal(declared(styles, '.fui-choice-group[data-size="sm"] .fui-choice-option', "(pointer: coarse)")["min-block-size"], "2.75rem");
-  assert.equal(forced(".fui-choice-option[data-checked]").border, "2px solid Highlight");
-  assert.deepEqual(forced(".fui-choice-option[data-checked] .fui-choice-marker"), { "forced-color-adjust": "none", "border-color": "Highlight", background: "Highlight", color: "HighlightText" });
-  assert.equal(forced('.fui-choice-option[data-result="correct"]').border, "2px solid CanvasText");
-  assert.equal(forced('.fui-choice-option[data-result="incorrect"]').border, "3px double CanvasText");
-  assert.equal(forced('.fui-choice-option[data-result="missed"]').border, "2px dashed CanvasText");
+  assert.equal(declared(styles, ".fui-choice-group:not([data-readonly]) .fui-choice-option:not([data-disabled]):hover", "(hover: hover)").background, "var(--fui-fill-hover)");
+  // Where the fills are gone the pick has the bar of a chosen row; what is off is in the grey of the system.
+  assert.equal(forced(".fui-choice-option[data-checked]::before").background, "Highlight");
+  assert.deepEqual(forced(".fui-choice-option[data-disabled]"), { "border-color": "GrayText", color: "GrayText" });
   for (const { selectors, at, declarations } of own)
     if (at.includes("@media (forced-colors: active)")) assert.doesNotMatch(String(declarations), /var\(--/, `only system colours in forced colors: ${selectors}`);
 });
 
-test("the card and its ratings: the empty live region takes no gap, keys go where nothing hovers, targets reach 44 px", () => {
-  assert.equal(declared(styles, ".fui-reveal-card")["border-radius"], "var(--fui-radius-plate)");
-  const empty = declared(styles, ".fui-reveal-card-back:empty");
-  assert.equal(empty["margin-block-end"], "calc(-1 * var(--fui-reveal-gap))");
-  assert.equal(empty.display, undefined, "a live region that is not rendered announces nothing");
-  assert.equal(declared(styles, ".fui-reveal-card-show")["min-block-size"], "var(--fui-control-height-lg)");
-  assert.equal(declared(styles, ".fui-rating")["min-block-size"], "var(--fui-control-height-lg)");
+test("the card and its ratings: the line belongs to the answer, and the names of the keys go where nothing hovers", () => {
+  // The live region is there while it is empty, so it has no rule: what parts the answer from the question stands on the answer.
+  assert.deepEqual(own.filter(({ selectors }) => String(selectors).includes(".fui-reveal-card-back")), []);
+  assert.equal(declared(styles, ".fui-reveal-card-answer")["border-block-start"], "1px solid var(--fui-separator)");
   assert.equal(declared(styles, ".fui-rating-bar").container, "fui-rating-bar / inline-size");
   assert.equal(declared(styles, ".fui-rating-hint", "fui-rating-bar (max-width: 22rem)").display, "none");
   for (const key of [".fui-rating-key", ".fui-reveal-card-key"]) assert.equal(declared(styles, key, "(hover: none)").display, "none", key);
-  assert.equal(declared(styles, ".fui-rating", "(pointer: coarse)")["min-block-size"], "2.75rem");
-  assert.equal(declared(styles, '.fui-rating[aria-disabled="true"]').cursor, "not-allowed");
+  assert.equal(declared(styles, ".fui-rating")["text-align"], undefined, "without a number the words stand in the middle, as in any button");
+  assert.equal(declared(styles, ".fui-rating:has(.fui-rating-key)", "(hover: hover)")["text-align"], "start");
+  assert.equal(declared(styles, ".fui-rating .fui-status").color, "inherit", "the word of a rating that is off steps back with the rest");
+  assert.equal(declared(styles, ".fui-rating[data-disabled]:not([data-loading]) .fui-status")["--fui-status-color"], "currentColor", "and so does its mark");
 });
 
-test("step controls: the play key shows its word and the chevrons turn with the page", () => {
-  const word = declared(styles, ".fui-step-controls-play .fui-toolbar-label");
-  assert.equal(word.position, "static");
-  assert.equal(word["clip-path"], "none");
-  assert.equal(declared(styles, ".fui-step-controls .fui-button.fui-step-controls-play")["aspect-ratio"], "auto");
+test("step controls: what changes its words keeps the room of the longest, unseen and unread, and the chevrons turn with the page", () => {
+  const room = declared(styles, ".fui-step-controls [data-room]::after");
+  assert.equal(room.content, 'attr(data-room) / ""');
+  assert.equal(room.visibility, "hidden");
+  assert.equal(room["block-size"], "0");
   assert.equal(declared(styles, ".fui-step-controls-chevron:dir(rtl)").transform, "scaleX(-1)");
   const count = declared(styles, ".fui-step-controls-count");
   assert.equal(count["font-family"], undefined, "a count is not something to copy: it is in the sans of the surface");
   assert.equal(count["font-size"], "var(--fui-text-control)");
   assert.equal(count["font-variant-numeric"], "tabular-nums");
-  assert.equal(declared(styles, ".fui-step-controls-speeds")["margin-inline-start"], "auto");
+  // The speeds are at the end of the row; on a narrow page they wrap to the start of the next one.
+  assert.equal(count["margin-inline"], "var(--fui-space-2) auto");
 });
 
 test("marks, notes and diffs: the line's style is the severity, and a removal and an addition differ by their line", () => {
-  assert.equal(declared(styles, ".fui-mark")["text-decoration"], "underline solid var(--fui-marked-ink) 2px");
-  for (const [severity, line] of [["warning", "dashed"], ["note", "dotted"]]) {
-    assert.equal(declared(styles, `.fui-mark[data-severity="${severity}"]`)["text-decoration-style"], line);
-    assert.equal(declared(styles, `.fui-annotation[data-severity="${severity}"] .fui-annotation-number`)["border-style"], line);
-  }
+  assert.equal(declared(styles, ".fui-mark")["text-decoration"], "underline var(--fui-marked-line) 2px var(--fui-marked-ink)");
+  assert.equal(declared(styles, ".fui-annotation-number")["border-block-end"], "2px var(--fui-marked-line) var(--fui-marked-ink)");
+  for (const piece of [".fui-mark", ".fui-annotation"])
+    for (const [severity, line] of [["", "solid"], ['[data-severity="warning"]', "dashed"], ['[data-severity="note"]', "dotted"]])
+      assert.equal(declared(styles, `${piece}${severity}`)["--fui-marked-line"], line, `${piece}${severity}`);
   const number = declared(styles, ".fui-mark-number");
   assert.ok(number["vertical-align"]);
   assert.equal(number.display, undefined, "an inline number cannot wrap away from its word");
   assert.equal(declared(styles, '.fui-annotation-fragment[data-kind="before"]')["text-decoration"], "line-through");
-  assert.equal(declared(styles, '.fui-annotation-fragment[data-kind="after"]')["text-decoration"], "underline");
+  assert.equal(declared(styles, '.fui-annotation-fragment[data-kind="after"]')["text-decoration"], "underline 2px var(--fui-success-ink)");
   assert.equal(declared(styles, ".fui-annotation-arrow:dir(rtl)").transform, "scaleX(-1)");
-  assert.equal(declared(styles, ".fui-text-diff del")["text-decoration"], "line-through");
-  assert.equal(declared(styles, ".fui-text-diff ins")["text-decoration"], "underline 2px");
+  assert.equal(declared(styles, ".fui-text-diff del")["text-decoration"], "line-through var(--fui-danger-ink)");
+  assert.equal(declared(styles, ".fui-text-diff ins")["text-decoration"], "underline 2px var(--fui-success-ink)");
   assert.equal(forced(".fui-mark").background, "Mark");
   assert.equal(forced(".fui-mark").color, "MarkText");
 });

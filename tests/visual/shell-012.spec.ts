@@ -48,7 +48,7 @@ const PICTURE_LIGHT = ["f4e6d2", "e7c9a4", "d59a70", "a9684f", "6b3d41", "3a2437
 const bytes = (hex: string) => [0, 2, 4].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)).join(",");
 const set = (ramp: string[]) => ramp.map((hex) => `${bytes(hex)},255`);
 
-/** Every colour the canvas holds, and the surface it would fall back to (its ramp's first stop, resolved). */
+/** Every colour the canvas holds, and the surface it would fall back to (the ramp's stop named "background", resolved). */
 async function canvasColours(page: Page, testId: string) {
   return page.evaluate((id) => {
     const canvas = document.querySelector<HTMLCanvasElement>(`[data-testid="${id}"] canvas`);
@@ -110,6 +110,12 @@ test("a scene the host paints and a picture both arrive as ramp colours, never a
     const allowed = new Set([...set(PICTURE_LIGHT), canvas.background]);
     for (const colour of canvas.colours) expect(allowed.has(colour), `${id}: ${colour}`).toBe(true);
   }
+  // Beside a contained picture nothing is painted: that is the surface, dot by dot.
+  const bare = await page.locator('[data-testid="dither-source-contain"] canvas').evaluate((node: HTMLCanvasElement) => {
+    const column = node.getContext("2d")!.getImageData(0, 0, 1, node.height).data;
+    return [...new Set(Array.from({ length: node.height }, (_, y) => column.slice(y * 4, y * 4 + 4).join()))];
+  });
+  expect(bare).toEqual([(await canvasColours(page, "dither-source-contain")).background]);
   // Channels keep more than one step per channel: the hues survive.
   const channels = await canvasColours(page, "dither-source-channels");
   expect(channels.colours.length).toBeGreaterThan(6);
@@ -408,11 +414,8 @@ test("the keyboard is one tab stop, and the arrows take the focus by what is on 
       .filter(({ box }) => box.top + box.height / 2 - centreY > current.height / 2);
     const nearest = Math.min(...others.map(({ box }) => box.top + box.height / 2 - centreY));
     const row = others.filter(({ box }) => box.top + box.height / 2 - centreY - nearest < current.height / 2);
-    row.sort(
-      (a, b) =>
-        Math.abs(a.box.left + a.box.width / 2 - centreX) - Math.abs(b.box.left + b.box.width / 2 - centreX),
-    );
-    return row[0]!.at;
+    const away = ({ box }: (typeof row)[number]) => Math.round(Math.abs(box.left + box.width / 2 - centreX));
+    return row.sort((a, b) => away(a) - away(b))[0]!.at;
   }, 2);
   await page.keyboard.press("ArrowDown");
   expect(await keys.evaluateAll((nodes) => nodes.findIndex((node) => node === document.activeElement))).toBe(expected);
@@ -513,6 +516,42 @@ test("a right-to-left keyboard puts its first key at the right", async ({ page }
   await keyboard.getByRole("button", { name: "ض", exact: true }).click();
   await expect(input).toHaveValue("ض");
   await expect(input).toBeFocused();
+});
+
+test("the letters of four scripts are whole, the keys of a keyboard are of one size, and no row is wider than a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  for (const layout of ["latin", "arabic", "devanagari", "thai"]) {
+    const keyboard = page.getByTestId(`keyboard-${layout}`);
+    const read = await keyboard.locator(".fui-keyboard").evaluate((node) => {
+      const outer = node.getBoundingClientRect();
+      const keys = [...node.querySelectorAll<HTMLElement>(".fui-keyboard-key")];
+      const letters = keys.filter((key) => key.dataset.kind === "char").map((key) => key.getBoundingClientRect());
+      return {
+        fits: keys.every((key) => key.getBoundingClientRect().left >= outer.left - 0.5 && key.getBoundingClientRect().right <= outer.right + 0.5) && outer.right <= innerWidth,
+        widths: [...new Set(letters.map((box) => Math.round(box.width * 2) / 2))],
+        cut: [...node.querySelectorAll(".fui-keyboard-row, .fui-keyboard-key, .fui-keyboard-key-glyph")].filter((part) => getComputedStyle(part).overflow !== "visible").length,
+        // The line of the letter, which has room for its marks, stands inside its key.
+        lines: keys.every((key) => key.firstElementChild!.getBoundingClientRect().height <= key.getBoundingClientRect().height),
+      };
+    });
+    expect({ layout, fits: read.fits, cut: read.cut, lines: read.lines }).toEqual({ layout, fits: true, cut: 0, lines: true });
+    expect(Math.max(...read.widths) - Math.min(...read.widths), `${layout}: ${read.widths}`).toBeLessThanOrEqual(0.5);
+  }
+});
+
+test("a press between two keys types one of them, beside it or below it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  const keyboard = page.getByTestId("keyboard-latin");
+  await keyboard.scrollIntoViewIfNeeded();
+  const [q, w, a] = [await box(key(keyboard, "q")), await box(key(keyboard, "w")), await box(key(keyboard, "a"))];
+  const [aside, below] = [w.x - q.right, a.y - q.bottom];
+  expect(Math.min(aside, below)).toBeGreaterThan(2);
+  await page.mouse.click(q.right + aside / 2, q.cy);
+  await expect(page.getByTestId("keyboard-field-latin")).toHaveValue(/^[qw]$/);
+  await page.mouse.click(a.x + 4, q.bottom + below / 2);
+  await expect(page.getByTestId("keyboard-field-latin")).toHaveValue(/^[qw][qa]$/);
 });
 
 // --- system colours ---------------------------------------------------------------------------------------------------

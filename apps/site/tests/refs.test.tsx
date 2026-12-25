@@ -2,7 +2,23 @@
 import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, expect, test } from "vitest";
-import { Input, ListBox, NavTabs, SidebarInsetContent, SuggestionGrid, Textarea, VirtualList } from "@fabrials/ui";
+import {
+  AudioPlayer,
+  ChoiceGroup,
+  Image,
+  Input,
+  ListBox,
+  NavTabs,
+  OnScreenKeyboard,
+  RatingBar,
+  RevealCard,
+  SidebarInsetContent,
+  StepControls,
+  SuggestionGrid,
+  Textarea,
+  VideoPlayer,
+  VirtualList,
+} from "@fabrials/ui";
 import {
   ActivityDisclosure,
   AgentMark,
@@ -13,10 +29,13 @@ import {
   ConversationCheckpoint,
   ConversationContent,
   ConversationFooter,
+  EditableMessage,
+  EditMessageAction,
   GenerationFrame,
   ReasoningDisclosure,
   SearchStepList,
   SearchStepsDisclosure,
+  Sources,
   TaskList,
   ToolCall,
 } from "@fabrials/ai-ui";
@@ -28,6 +47,14 @@ type Attach = (node: HTMLElement | null) => () => void;
 const pieces: [string, (ref: Attach) => ReactElement][] = [
   ["Input", (ref) => <Input aria-label="Name" ref={ref} />],
   ["Textarea", (ref) => <Textarea aria-label="Notes" ref={ref} />],
+  ["ChoiceGroup", (ref) => <ChoiceGroup aria-label="Capital" ref={ref} />],
+  ["RevealCard", (ref) => <RevealCard back="the harbour" front="le port" label="Card 1 of 3" ref={ref} />],
+  ["RatingBar", (ref) => <RatingBar onRate={() => undefined} options={[{ value: "good", label: "Good" }]} ref={ref} />],
+  ["StepControls", (ref) => <StepControls count={3} index={0} next={() => undefined} previous={() => undefined} ref={ref} />],
+  ["OnScreenKeyboard", (ref) => <OnScreenKeyboard label="Letters" ref={ref} rows={[[{ value: "a" }]]} />],
+  ["Image", (ref) => <Image alt="The harbour" src="/harbour.jpg" ref={ref} />],
+  ["VideoPlayer", (ref) => <VideoPlayer label="The harbour" src="/harbour.webm" ref={ref} />],
+  ["AudioPlayer", (ref) => <AudioPlayer label="A voice note" src="/note.webm" ref={ref} />],
   ["ListBox", (ref) => <ListBox aria-label="People" getKey={String} items={["Ana"]} ref={ref} renderItem={String} />],
   ["VirtualList", (ref) => <VirtualList aria-label="Log" estimateSize={20} getKey={String} items={["Synced"]} ref={ref} renderItem={String} />],
   ["SuggestionGrid", (ref) => <SuggestionGrid ref={ref} />],
@@ -38,6 +65,9 @@ const pieces: [string, (ref: Attach) => ReactElement][] = [
   ["ConversationContent", (ref) => <Conversation><ConversationContent ref={ref} /></Conversation>],
   ["ConversationCheckpoint", (ref) => <Conversation><ConversationContent><ConversationCheckpoint ref={ref}>One</ConversationCheckpoint></ConversationContent></Conversation>],
   ["ConversationFooter", (ref) => <Conversation><ConversationFooter ref={ref} /></Conversation>],
+  ["EditableMessage", (ref) => <EditableMessage onCancel={() => undefined} onSubmit={() => undefined} ref={ref} value="Tides" />],
+  ["EditMessageAction", (ref) => <EditMessageAction ref={ref} />],
+  ["Sources", (ref) => <Sources ref={ref} sources={[{ url: "https://notes.example/1" }]} />],
   ["ActivityDisclosure", (ref) => <ActivityDisclosure icon={null} label="Read four files" live={false} ref={ref} />],
   ["ReasoningDisclosure", (ref) => <ReasoningDisclosure ref={ref} />],
   ["SearchStepsDisclosure", (ref) => <SearchStepsDisclosure phase="done" ref={ref} />],

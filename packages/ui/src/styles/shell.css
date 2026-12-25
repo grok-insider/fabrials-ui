@@ -188,6 +188,7 @@
     font-weight: var(--fui-weight-semibold);
     line-height: var(--fui-leading-md);
     letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
   }
   /* A tag beside the section title. Only rendered with `aside`; a flex-wrap row, so it drops under the title by the
      header's own width (no container query, no containment: the header's intrinsic size is unchanged for everyone else). */
@@ -214,7 +215,6 @@
   }
   .fui-section-heading-row > .fui-section-title {
     min-width: 0;
-    overflow-wrap: anywhere;
   }
   .fui-section-aside {
     display: inline-flex;
@@ -410,10 +410,9 @@
   .fui-lockup {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--fui-space-2-5);
     min-width: 0;
     color: var(--foreground);
-    text-decoration: none;
   }
   .fui-lockup-mark {
     display: inline-flex;
@@ -422,23 +421,25 @@
   .fui-lockup-text {
     display: grid;
     min-width: 0;
-    line-height: 1.2;
+  }
+  /* A name and its tagline are as high together as a small key. Lines this tight are cut along the line only, or they lose their accents. */
+  .fui-lockup-product,
+  .fui-lockup-tagline {
+    min-width: 0;
+    overflow-x: clip;
+    line-height: calc(1em + 2px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .fui-lockup-product {
-    overflow: hidden;
     font-family: var(--fui-font-display);
-    font-size: 0.9375rem;
+    font-size: var(--fui-text-md);
     font-weight: var(--fui-weight-semibold);
-    letter-spacing: -0.01em;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    letter-spacing: var(--fui-tracking-tight);
   }
   .fui-lockup-tagline {
-    overflow: hidden;
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .fui-lockup[data-size="sm"] {
     gap: var(--fui-space-2);
@@ -451,12 +452,6 @@
   }
   .fui-lockup[data-size="lg"] .fui-lockup-product {
     font-size: var(--fui-text-lg);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .fui-lockup:is(a):hover .fui-lockup-product {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
   }
   .fui-grid-guides {
     position: absolute;
@@ -471,60 +466,50 @@
   .fui-grid-guides > span {
     border-inline: 1px dashed var(--fui-guide);
   }
-  @media (max-width: 767px) {
+  @media (max-width: 767px), print, (forced-colors: active) {
     .fui-grid-guides {
       display: none;
     }
   }
-  @media print {
-    .fui-grid-guides {
-      display: none;
-    }
-  }
-  @media (forced-colors: active) {
-    .fui-grid-guides {
-      display: none;
-    }
-  }
+  /* The two lines of a mark cross on the outermost pixel of the plate, where its border is when it has one. */
   .fui-corner-marks {
+    --fui-mark-outset: calc((1px - var(--fui-mark-size)) / 2);
     position: relative;
     min-width: 0;
   }
   .fui-corner-mark {
     position: absolute;
-    width: var(--fui-mark-size);
-    height: var(--fui-mark-size);
+    display: grid;
+    place-items: center;
+    inline-size: var(--fui-mark-size);
+    block-size: var(--fui-mark-size);
     pointer-events: none;
   }
   .fui-corner-mark::before,
   .fui-corner-mark::after {
     content: "";
-    position: absolute;
+    grid-area: 1 / 1;
     background: var(--fui-mark);
   }
   .fui-corner-mark::before {
-    inset-inline-start: calc(var(--fui-mark-size) / 2 - 0.5px);
-    top: 0;
-    width: 1px;
-    height: 100%;
+    inline-size: 1px;
+    block-size: 100%;
   }
   .fui-corner-mark::after {
-    top: calc(var(--fui-mark-size) / 2 - 0.5px);
-    inset-inline-start: 0;
-    width: 100%;
-    height: 1px;
+    inline-size: 100%;
+    block-size: 1px;
   }
   .fui-corner-mark[data-corner^="top"] {
-    top: calc(var(--fui-mark-size) / -2);
+    inset-block-start: var(--fui-mark-outset);
   }
   .fui-corner-mark[data-corner^="bottom"] {
-    bottom: calc(var(--fui-mark-size) / -2);
+    inset-block-end: var(--fui-mark-outset);
   }
   .fui-corner-mark[data-corner$="start"] {
-    inset-inline-start: calc(var(--fui-mark-size) / -2);
+    inset-inline-start: var(--fui-mark-outset);
   }
   .fui-corner-mark[data-corner$="end"] {
-    inset-inline-end: calc(var(--fui-mark-size) / -2);
+    inset-inline-end: var(--fui-mark-outset);
   }
   @media (forced-colors: active) {
     .fui-corner-mark::before,

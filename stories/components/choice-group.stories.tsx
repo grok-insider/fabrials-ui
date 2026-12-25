@@ -5,7 +5,7 @@ import { Showcase } from "../showcase";
 import { choiceGroupExamples as examples } from "../../apps/site/components/examples/answers";
 
 const description =
-  "The answers to a question as tiles: one answer is a radio group and several are checkboxes, each with a letter or a number, its own key, and the verdict once the question is answered.";
+  "The answers to a question: one answer is a radio group and several are checkboxes, each with a letter or a number, its own key, and the verdict once the question is answered.";
 
 /** The playground shows one answer per question; several are in the overview and the tests bench. */
 type ChoiceGroupSingleProps = Extract<ChoiceGroupProps, { multiple?: false }>;

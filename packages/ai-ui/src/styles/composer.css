@@ -1,90 +1,50 @@
-/* ChatComposer, ComposerSelect, ComposerMenu, VoiceInputButton and SuggestionChips. */
+/* ChatComposer and its keys, EditableMessage, SuggestionChips and VoiceInputButton. */
 @layer components {
-  .fui-voice-button,
-  .fui-composer-pill {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    gap: var(--fui-space-1-5);
-    min-width: 2rem;
-    height: 2rem;
-    padding: 0 var(--fui-space-2-5);
-    border: 1px solid transparent;
-    border-radius: var(--fui-radius-md);
-    background: transparent;
-    color: var(--muted-foreground);
-    font: inherit;
-    font-size: var(--fui-text-xs);
-    font-weight: var(--fui-weight-medium);
-    white-space: nowrap;
-    cursor: pointer;
-    user-select: none;
-    transition:
-      color var(--fui-duration) var(--fui-ease),
-      background-color var(--fui-duration) var(--fui-ease),
-      border-color var(--fui-duration) var(--fui-ease);
-  }
-  .fui-voice-button svg,
-  .fui-composer-pill svg {
-    flex-shrink: 0;
-    width: 1rem;
-    height: 1rem;
-  }
-  .fui-composer-pill[data-icon-only] {
-    padding: 0;
-    width: 2rem;
-  }
-  .fui-composer-pill:hover {
-    background: var(--muted);
-    color: var(--foreground);
-  }
-  .fui-composer-pill[data-state="on"] {
-    border-color: color-mix(in oklab, var(--brand) 30%, transparent);
-    background: color-mix(in oklab, var(--brand) 10%, transparent);
-    color: var(--brand-ink);
-  }
-  .fui-composer-pill[data-state="on"]:hover {
-    background: color-mix(in oklab, var(--brand) 15%, transparent);
-  }
-  .fui-composer-pill:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  /* The composer pill that picks, its list, and the key that reads an answer aloud */
-  /* A composer is a container, so a pill folds to its mark when the composer is narrow, whatever the window is. */
-  .fui-composer {
+  /* Where a message is written, for the first time or again: one plate and one edge. It is the largest field on a screen and has the
+     focus nearly all the time, so only its edge answers, and nothing shines round it. */
+  .fui-composer,
+  .fui-editable-message {
     display: flex;
-    width: 100%;
-    min-width: 0;
     flex-direction: column;
-    border: 1px solid var(--input, var(--border));
-    background: var(--card);
-    transition:
-      border-color var(--fui-duration) var(--fui-ease),
-      box-shadow var(--fui-duration) var(--fui-ease);
-    position: relative;
-    border-radius: var(--fui-radius-xl);
-    container: fui-composer / inline-size;
-    border-color: color-mix(in oklab, var(--input, var(--border)) 88%, var(--foreground));
+    min-inline-size: 0;
+    border: 1px solid var(--fui-control-border);
+    border-radius: var(--fui-radius-2xl);
+    background: var(--fui-field);
+    transition: border-color var(--fui-duration) var(--fui-ease);
   }
-  .fui-composer:has(.fui-composer-input:focus-visible) {
+  @media (hover: hover) and (pointer: fine) {
+    .fui-composer:hover,
+    .fui-editable-message:hover {
+      border-color: var(--fui-control-border-strong);
+    }
+  }
+  .fui-composer:has(> .fui-composer-input:focus-visible),
+  .fui-editable-message:has(> .fui-composer-input:focus-visible) {
     border-color: var(--fui-focus);
-    box-shadow: var(--fui-focus-halo);
+  }
+  /* A container: what is in it folds by its width, whatever the window's is. */
+  .fui-composer {
+    container: fui-composer / inline-size;
+    position: relative;
+    inline-size: 100%;
   }
   .fui-composer[data-disabled] {
-    opacity: 0.6;
+    --fui-quiet: currentColor;
+    border-color: transparent;
+    background: var(--fui-fill);
   }
+  /* What is written and the mark of the first key start 16 px in. A plate, of a file or of the send key, stands 8 px from the edge. */
   .fui-composer-attachments {
     padding: var(--fui-space-2) var(--fui-space-2) 0;
   }
   .fui-composer-input {
     display: block;
-    width: 100%;
-    min-height: 3rem;
+    inline-size: 100%;
+    min-block-size: 3rem;
     margin: 0;
     padding: var(--fui-space-3) var(--fui-space-4) var(--fui-space-1);
     overflow-y: auto;
+    outline: none;
     border: 0;
     background: transparent;
     color: var(--foreground);
@@ -95,29 +55,27 @@
     field-sizing: content;
   }
   .fui-composer-input::placeholder {
-    color: var(--muted-foreground);
-  }
-  .fui-composer-input:focus,
-  .fui-composer-input:focus-visible {
-    outline: none;
+    color: var(--fui-quiet, var(--muted-foreground));
+    opacity: 1;
   }
   .fui-composer-input:disabled {
+    color: color-mix(in oklab, var(--foreground) 45%, var(--background));
     cursor: not-allowed;
   }
   .fui-composer-toolbar {
     display: flex;
-    min-width: 0;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: var(--fui-space-2);
+    min-inline-size: 0;
     padding: 0 var(--fui-space-2) var(--fui-space-2);
   }
   .fui-composer-tools {
     display: flex;
-    min-width: 0;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--fui-space-1);
+    min-inline-size: 0;
   }
   .fui-composer-actions {
     display: flex;
@@ -125,86 +83,56 @@
     align-items: center;
     gap: var(--fui-space-1);
   }
-  .fui-composer-stop svg {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
   .fui-composer-footer {
-    padding: 0 var(--fui-space-3) var(--fui-space-2);
+    padding: 0 var(--fui-space-4) var(--fui-space-2);
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
   }
-  @media (max-width: 767px), (pointer: coarse) {
-    .fui-composer-input {
-      font-size: 16px;
-    }
-    .fui-composer-actions:has(.fui-composer-stop) .fui-composer-send {
-      display: none;
-    }
-  }
-  @media (forced-colors: active) {
-    .fui-composer:has(.fui-composer-input:focus-visible) {
-      outline: 2px solid Highlight;
-      outline-offset: 2px;
-    }
-  }
-  /* The trigger of a select, wearing the pill of a toggle: the same height, radius, padding and type, and none of the
-     field's well, border or full width. Three compounds beat the field rule wherever the two sheets are loaded in any order. */
-  .fui-composer-select.fui-select-trigger:not(.fui-button) {
-    inline-size: auto;
-    min-inline-size: 2rem;
-    block-size: 2rem;
-    min-block-size: 0;
-    gap: var(--fui-space-1-5);
-    padding: 0 var(--fui-space-2-5);
-    justify-content: flex-start;
-    border: 1px solid transparent;
-    border-radius: var(--fui-radius-md);
-    background: transparent;
+  /* A key is quiet until it is wanted, and its mark stands as far from its side as from its top. One that is on has the fill of a
+     pressed key. Two classes, to beat a button wherever the two sheets are loaded. */
+  .fui-button.fui-composer-pill {
+    --fui-size-pad: calc((var(--fui-size) - var(--fui-size-icon)) / 2 - 1px);
     color: var(--muted-foreground);
-    box-shadow: none;
-    font-size: var(--fui-text-xs);
-    font-weight: var(--fui-weight-medium);
     white-space: nowrap;
-    cursor: pointer;
   }
-  .fui-composer-select.fui-select-trigger:not(.fui-button) svg {
-    inline-size: 1rem;
-    block-size: 1rem;
-    color: currentColor;
+  .fui-button.fui-composer-pill[data-state="on"] {
+    --fui-button-bg: var(--fui-fill-press);
+    --fui-button-hover: var(--fui-fill-press);
   }
-  .fui-composer-select.fui-select-trigger:not(.fui-button) > span:last-child {
-    display: inline-flex;
-    opacity: 0.6;
+  .fui-button.fui-composer-pill:is([data-state="on"], :active):not(:disabled, [data-disabled]) {
+    color: var(--foreground);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fui-button.fui-composer-pill:not(:disabled, [data-disabled]):hover {
+      color: var(--foreground);
+    }
+  }
+  /* ComposerSelect: the key and its chevron, with the value between them. The list that opens is the answer, so an open one is not
+     marked. */
+  .fui-composer-pill.fui-composer-select {
+    justify-content: center;
+    gap: var(--fui-size-gap);
+  }
+  .fui-composer-pill.fui-composer-select svg {
+    color: inherit;
+  }
+  .fui-composer-pill.fui-composer-select[data-popup-open] {
+    border-color: transparent;
+    box-shadow: none;
   }
   .fui-composer-select-value {
-    display: inline-block;
     max-inline-size: 16ch;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* Away from its usual value the pill carries the tint of a pressed toggle, which the reset above would otherwise paint
-     over. The same compounds, so it wins wherever the two sheets are loaded in any order. */
-  .fui-composer-select.fui-select-trigger[data-state="on"]:not(.fui-button) {
-    border-color: color-mix(in oklab, var(--brand) 30%, transparent);
-    background: color-mix(in oklab, var(--brand) 10%, transparent);
-    color: var(--brand-ink);
-  }
-  @media (hover: hover) {
-    .fui-composer-select.fui-select-trigger[data-state="on"]:not(.fui-button):hover {
-      background: color-mix(in oklab, var(--brand) 15%, transparent);
+  /* In a narrow composer a key with a mark drops the words. Its name still says what is picked. */
+  @container fui-composer (max-width: 22rem) {
+    .fui-composer-select-value:not(:first-child),
+    .fui-composer-select-value:not(:first-child) ~ .fui-select-icon {
+      display: none;
     }
   }
-  .fui-composer-select.fui-select-trigger:not(.fui-button):focus-visible,
-  .fui-composer-select.fui-select-trigger[data-popup-open] {
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    border-color: var(--fui-focus);
-    box-shadow:
-      0 0 0 1px var(--fui-focus),
-      0 0 0 4px color-mix(in oklab, var(--fui-focus) 18%, transparent);
-  }
-  /* The options read on two lines, with the mark of what they choose and a check for the one in use. */
   .fui-composer-select-menu {
     min-inline-size: 15rem;
     max-inline-size: min(22rem, calc(100vw - 2rem));
@@ -234,42 +162,26 @@
     font-size: var(--fui-text-xs);
     line-height: var(--fui-leading-xs);
   }
-  @container fui-composer (max-width: 22rem) {
-    /* A narrow composer keeps the mark and drops the words; the pill's name still says what is chosen. */
-    .fui-composer-select.fui-select-trigger:not(.fui-button) {
-      inline-size: 2rem;
-      padding-inline: 0;
-      gap: 0;
-      justify-content: center;
-    }
-    .fui-composer-select.fui-select-trigger:not(.fui-button) > span:last-child,
-    .fui-composer-select-value {
-      display: none;
-    }
-  }
   @media (max-width: 767px), (pointer: coarse) {
-    .fui-composer-select.fui-select-trigger:not(.fui-button) {
-      min-inline-size: 2.75rem;
-      block-size: 2.75rem;
-      padding-inline: var(--fui-space-3);
+    /* iOS zooms the page into a field whose text is under 16 px. */
+    .fui-composer-input {
+      font-size: 1rem;
     }
-    @container fui-composer (max-width: 22rem) {
-      .fui-composer-select.fui-select-trigger:not(.fui-button) {
-        inline-size: 2.75rem;
-        padding-inline: 0;
-      }
+    /* The keys are 44 px, and their marks stay under the first letter. */
+    .fui-composer-toolbar {
+      padding-inline-start: 0.125rem;
     }
   }
   @media (forced-colors: active) {
-    /* Forced colors: the tint of a pill that is away from its usual value cannot be seen, so it carries a Highlight ring
-       and a bar under its label, as a pressed toggle does. A button's border colour is the system's to choose here, so the
-       ring is an outline. */
-    .fui-composer-select.fui-select-trigger[data-state="on"] {
-      position: relative;
+    .fui-composer:has(> .fui-composer-input:focus-visible),
+    .fui-editable-message:has(> .fui-composer-input:focus-visible) {
       outline: 2px solid Highlight;
-      outline-offset: -2px;
+      outline-offset: 2px;
     }
-    .fui-composer-select.fui-select-trigger[data-state="on"]::after {
+    .fui-composer[data-disabled] {
+      border-color: GrayText;
+    }
+    .fui-composer-pill[data-state="on"]::after {
       content: "";
       position: absolute;
       inset-inline: 0.25rem;
@@ -277,46 +189,76 @@
       block-size: 3px;
       background: Highlight;
     }
-    .fui-composer-select.fui-select-trigger:focus-visible {
-      outline: 2px solid Highlight;
-      outline-offset: 2px;
+  }
+  /* EditableMessage stands where the bubble stood, and its first word where the first word was. */
+  .fui-editable-message {
+    inline-size: min(100%, 36rem);
+    margin-inline-start: auto;
+  }
+  .fui-editable-message > .fui-composer-input {
+    min-block-size: 0;
+    max-block-size: min(40vh, 16rem);
+    padding: calc(var(--fui-space-2) - 1px) calc(var(--fui-space-4) - 1px) var(--fui-space-2);
+  }
+  .fui-editable-message > .fui-message-failure {
+    margin: 0;
+    padding: 0 calc(var(--fui-space-4) - 1px) var(--fui-space-2);
+  }
+  /* The two keys go to a line of their own together. */
+  .fui-editable-message-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-1);
+    padding: 0 var(--fui-space-2) var(--fui-space-2);
+  }
+  .fui-editable-message-keys {
+    display: flex;
+    gap: var(--fui-space-1);
+    margin-inline-start: auto;
+  }
+  .fui-editable-message-hint {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding-inline: calc(var(--fui-space-2) - 1px);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
+    text-wrap: pretty;
+  }
+  @media print {
+    .fui-editable-message-bar {
+      display: none;
     }
   }
-  @media (hover: hover) and (pointer: fine) {
-    .fui-composer:not([data-disabled]):not(:has(.fui-composer-input:focus-visible)):hover {
-      border-color: var(--fui-control-border-strong);
-    }
-  }
+  /* It holds what it hides for a screen reader. */
   .fui-suggestion-chips {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: var(--fui-space-2);
-    min-inline-size: 0;
-    max-inline-size: 100%;
   }
-  /* A tag that is a button: 6 px corners, a tint of the muted ink, the ink itself, and a deeper tint under the pointer. */
+  /* The plate of every chip of the system, and a key: as tall as a small button, or as its two lines and their air. */
   .fui-suggestion-chip {
     display: inline-flex;
     align-items: center;
     gap: var(--fui-space-1-5);
     max-inline-size: 100%;
-    min-block-size: 1.75rem;
-    padding-inline: var(--fui-space-3);
-    border: 0;
+    min-block-size: var(--fui-control-height-sm);
+    padding: var(--fui-space-1-5) var(--fui-space-3);
+    border: 1px solid transparent;
     border-radius: var(--fui-radius-sm);
-    background: color-mix(in oklab, var(--muted-foreground) var(--fui-tint-strong), var(--card));
-    color: color-mix(in oklab, var(--foreground) 80%, var(--muted-foreground));
-    font-family: inherit;
+    background: var(--fui-fill);
+    color: var(--foreground);
+    font: inherit;
     font-size: var(--fui-text-xs);
     font-weight: var(--fui-weight-medium);
-    line-height: 1.25;
+    line-height: var(--fui-leading-xs);
+    overflow-wrap: anywhere;
     text-align: start;
     cursor: pointer;
     transition: background-color var(--fui-duration) var(--fui-ease);
-  }
-  .fui-suggestion-chip-label {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
   }
   .fui-suggestion-chip > svg {
     flex: none;
@@ -324,26 +266,40 @@
     block-size: 0.875rem;
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-suggestion-chip:hover:not(:disabled) {
-      background: color-mix(in oklab, var(--muted-foreground) var(--fui-tint-edge), var(--card));
+    .fui-suggestion-chip:not(:disabled):hover {
+      background: var(--fui-fill-hover);
     }
   }
-  /* A disabled chip is not a press waiting to happen: its tint goes, its edge says it is a control that is off. */
+  .fui-suggestion-chip:not(:disabled):active {
+    background: var(--fui-fill-press);
+    transition-duration: 0s;
+  }
   .fui-suggestion-chip:disabled {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--fui-separator);
-    color: var(--muted-foreground);
+    color: color-mix(in oklab, var(--foreground) 45%, var(--background));
     cursor: not-allowed;
   }
-  @media (max-width: 767px), (pointer: coarse) {
-    .fui-suggestion-chip {
-      min-block-size: 2.75rem;
-    }
+  .fui-voice-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: var(--fui-radius-md);
+    background: transparent;
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: var(--fui-text-xs);
+    font-weight: var(--fui-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color var(--fui-duration) var(--fui-ease),
+      background-color var(--fui-duration) var(--fui-ease);
   }
-  @media (forced-colors: active) {
-    .fui-suggestion-chip {
-      border: 1px solid ButtonText;
-    }
+  .fui-voice-button svg {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
   }
   /* The voice key and, beside it, what went wrong. */
   .fui-voice {
@@ -406,7 +362,7 @@
   }
   @media (hover: hover) {
     .fui-voice-button:not([aria-disabled]):hover {
-      background: var(--muted);
+      background: var(--fui-fill);
       color: var(--foreground);
     }
     .fui-voice-button[data-status="recording"]:hover {
@@ -440,31 +396,8 @@
     text-overflow: ellipsis;
   }
   @media (max-width: 767px), (pointer: coarse) {
-    .fui-composer-pill {
-      min-width: 2.75rem;
-      height: 2.75rem;
-      padding: 0 var(--fui-space-3);
-    }
-    .fui-composer-pill[data-icon-only] {
-      width: 2.75rem;
-      padding: 0;
-    }
     .fui-voice {
       --fui-voice-key: 2.75rem;
-    }
-  }
-  @media (forced-colors: active) {
-    .fui-composer-pill[data-state="on"] {
-      position: relative;
-      border-color: Highlight;
-    }
-    .fui-composer-pill[data-state="on"]::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0.25rem;
-      inset-block-end: 2px;
-      block-size: 3px;
-      background: Highlight;
     }
   }
 }

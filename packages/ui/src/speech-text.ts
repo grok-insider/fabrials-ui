@@ -1,6 +1,8 @@
 // The pure part of reading aloud: what of an answer is said, where a long text is cut, and which of the browser's voices
 // speaks a language. No React and no browser.
 
+import { segmenter } from "./intl";
+
 /** Plain words for speech: no code blocks, maths, pictures, citation marks or markdown symbols. A link keeps its words. */
 export function speakableText(markdown: string): string {
   return markdown
@@ -56,24 +58,18 @@ function sentencesOf(text: string): string[] {
   return out;
 }
 
-type Segmenter = { segment: (text: string) => Iterable<{ index: number; segment: string }> };
-// English boundaries whatever the runtime's locale: the chunks a page reads aloud are then the same on a server and in a
-// browser (and the same in a test on any machine).
-const segmenter = (granularity: "word" | "grapheme"): Segmenter | null => {
-  const Maker = (Intl as unknown as { Segmenter?: new (locale: "en", options: { granularity: string }) => Segmenter }).Segmenter;
-  return Maker ? new Maker("en", { granularity }) : null;
-};
-
-/** The last boundary of `kind` at or before `max`, never 0: a cut that keeps words (or at least written characters) whole. */
+/**
+ * The last boundary of `kind` at or before `max`, never 0: a cut that keeps words (or at least written characters) whole. English
+ * boundaries whatever the runtime's locale, so a page is cut the same on a server and in a browser.
+ */
 function boundary(text: string, max: number, kind: "word" | "grapheme"): number {
-  const cutter = segmenter(kind);
-  if (!cutter) {
+  if (!("Segmenter" in Intl)) {
     // No segmenter: at least never between the two halves of a surrogate pair.
     const code = text.charCodeAt(max - 1);
     return code >= 0xd800 && code <= 0xdbff ? max - 1 : max;
   }
   let last = 0;
-  for (const part of cutter.segment(text)) {
+  for (const part of segmenter("en", kind).segment(text)) {
     const end = part.index + part.segment.length;
     if (end > max) return last > 0 ? last : kind === "grapheme" ? end : 0;
     last = end;

@@ -8,6 +8,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { PanelLeftIcon, XIcon } from "lucide-react";
 import { Button } from "./button";
 import { canonicalSize } from "./canonical-size";
+import { useIsMobile } from "./device";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./dialog";
 import { useDirection } from "./direction";
 import { IconButton, type IconButtonProps } from "./icon-button";
@@ -19,7 +20,6 @@ import { classes as cn } from "./shared";
 import { Skeleton } from "./skeleton";
 import { TooltipContent } from "./tooltip";
 import { useHotkeys } from "./use-hotkeys";
-import { useIsMobile } from "./use-media-query";
 
 /** `"left"` and `"right"` are physical edges; `"start"` and `"end"` follow the writing direction. */
 export type SidebarSide = "left" | "right" | "start" | "end";

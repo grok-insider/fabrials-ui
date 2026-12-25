@@ -1,6 +1,6 @@
 "use client";
-// Origin: Fabrials, 0.12, from Radiant's composer files: an upload starts when the file is added, a few at a time, with
-// abort, retry and a wait before sending. The library never uploads: the host passes the function and says what it did.
+// An upload starts when the file is added, a few at a time, with abort, retry and a wait before sending. The library never uploads: the
+// host passes the function and says what it did.
 
 import {
   useCallback,

@@ -5,6 +5,7 @@ import { Component, createRef, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "./button";
 import { useLabels } from "./labels";
 import type { HeadingLevel } from "./page-header";
+import { focusStart } from "./shared";
 import { StatePanel, type StatePanelProps } from "./state-panel";
 
 export type ErrorBoundaryLabels = {
@@ -65,15 +66,6 @@ export type ErrorBoundaryProps = {
 };
 
 type State = { failed: boolean; error: unknown; resetKey: unknown };
-
-/** Where the restored content starts: the element itself, focusable for this one visit. */
-function focusStart(element: HTMLElement) {
-  if (!element.hasAttribute("tabindex")) {
-    element.setAttribute("tabindex", "-1");
-    element.addEventListener("blur", () => element.removeAttribute("tabindex"), { once: true });
-  }
-  element.focus();
-}
 
 /**
  * Keeps one broken part from taking the page down: what throws while rendering below it is replaced by a fallback, and

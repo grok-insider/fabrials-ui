@@ -1,6 +1,7 @@
 export { ProviderIcon, providerBrand } from "./provider-icon";
 export {
   ProviderCard,
+  ProviderReadings,
   BalanceCard,
   ResetInventory,
   ObservationStatus,
@@ -133,6 +134,8 @@ export {
   type ChatMessageProps,
   type ChatRole,
   type MessageActionProps,
+  type MessageActionsLabels,
+  type MessageTimestampProps,
 } from "./chat-message";
 export {
   AgentMark,
@@ -156,6 +159,8 @@ export {
   type ChatComposerLabels,
   type ChatComposerProps,
   type ChatComposerStatus,
+  type ComposerButtonProps,
+  type ComposerToggleProps,
 } from "./composer";
 export type {
   AgentLabels,
@@ -203,12 +208,11 @@ export {
   type ConversationScrollOptions,
 } from "./conversation";
 export {
-  CHECKPOINT_LABELS,
   END_THRESHOLD,
-  SCROLL_BUTTON_LABELS,
   scrollButtonName,
   type ConversationAnchor,
   type ConversationCheckpointsLabels,
+  type ConversationLabels,
   type ConversationMetrics,
   type ConversationScrollButtonLabels,
 } from "./conversation-logic";
@@ -273,4 +277,3 @@ export { ReadAloudAction, type ReadAloudActionProps, type ReadAloudLabels } from
 export { MarkdownCallout, type MarkdownCalloutLabels, type MarkdownCalloutProps } from "./callout";
 export { CALLOUT_KINDS, calloutKind, calloutOf, normalizeMath, textDirection, type CalloutKind, type CalloutParse } from "./markdown";
 export { EditableMessage, EditMessageAction, type EditableMessageLabels, type EditableMessageProps, type EditMessageActionProps } from "./editable-message";
-export type { MessageTimestampProps } from "./chat-message";

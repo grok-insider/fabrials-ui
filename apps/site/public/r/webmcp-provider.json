@@ -3,7 +3,7 @@
   "name": "webmcp-provider",
   "type": "registry:component",
   "title": "WebMCP provider",
-  "description": "Give your interface a shared home for tools, state and agent activity.",
+  "description": "Lets an agent in the browser change the same state as the controls of your page.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
     "ajv-formats@^3.0.1",

@@ -1,7 +1,6 @@
-// Origin: Fabrials, 0.12. The behaviour of Radiant's conversation (stay at the end while an answer arrives, let go the moment
-// the reader scrolls away), written as plain functions with no dependency. No directive: nothing here touches the DOM.
+// What a conversation decides, as plain functions: nothing here touches the DOM.
 
-import { pluralRules } from "@fabrials/ui";
+import { plural } from "@fabrials/ui";
 
 /** What a scroll container says about itself: where it is, how tall its content is and how much of it shows. */
 export type ConversationMetrics = { scrollTop: number; scrollHeight: number; clientHeight: number };
@@ -53,9 +52,12 @@ export type LockState = {
   hasNew: boolean;
 };
 
+/** What came in above the turn the reader is on: how many items, and how far down they pushed it. */
+export type Above = { items: number; height: number };
+
 export type LockEvent =
-  /** The content changed size (a token, a message, a picture that loaded). */
-  | { type: "grow"; metrics: ConversationMetrics; items: number }
+  /** The content changed size (a token, a message, a picture that loaded, earlier turns). */
+  | { type: "grow"; metrics: ConversationMetrics; items: number; above?: Above }
   /** The viewport changed size (the window, an on-screen keyboard, a composer that grew). */
   | { type: "resize"; metrics: ConversationMetrics }
   /** A scroll event, ours or the reader's. */
@@ -64,8 +66,8 @@ export type LockEvent =
   | { type: "intent"; metrics: ConversationMetrics }
   /** A selection inside the conversation begins or ends. */
   | { type: "select"; active: boolean; metrics: ConversationMetrics }
-  /** The host or the reader asks for the end: a message sent, the jump key. */
-  | { type: "stick" }
+  /** The host or the reader asks for the end: a message sent, the jump key. It is followed from there unless `anchor` is `start`. */
+  | { type: "stick"; anchor: ConversationAnchor }
   /** A jump to a message begins: the end is no longer followed. */
   | { type: "leave" }
   /** Our own scroll put the view at `top`; `changed` is false when it was there already (no scroll event will come). */
@@ -74,8 +76,8 @@ export type LockEvent =
 
 export type LockStep = {
   state: LockState;
-  /** What the caller must do now: put the view at the end. */
-  scroll: "end" | null;
+  /** What the caller must do now: put the view at the end, or move it by this many px. */
+  scroll: "end" | number | null;
   /** The event was the reader's own movement (it cancels a scroll of ours that is under way). */
   user: boolean;
 };
@@ -125,14 +127,18 @@ const mayLock = (state: LockState) => state.anchor === "end" && !state.selecting
 export function conversationStep(state: LockState, event: LockEvent): LockStep {
   switch (event.type) {
     case "grow": {
-      const distance = distanceToEnd(event.metrics);
-      const grew = event.metrics.scrollHeight > state.height + 0.5;
-      const next = { ...state, height: event.metrics.scrollHeight, items: event.items };
-      if (state.locked) return { state: count({ ...next, atEnd: true }), scroll: distance > 0.5 ? "end" : null, user: false };
+      const { metrics, items, above = { items: 0, height: 0 } } = event;
+      const next = { ...state, height: metrics.scrollHeight, items, seen: state.seen + above.items };
+      if (state.locked) return { state: count({ ...next, atEnd: true }), scroll: distanceToEnd(metrics) > 0.5 ? "end" : null, user: false };
+      // Browsers keep the reader's place by themselves, but not at the very top, where earlier turns are loaded.
+      const moved = metrics.scrollTop - state.top;
+      const lost = above.items !== 0 && Math.abs(moved - above.height) > Math.abs(moved);
+      const distance = distanceToEnd(metrics) - (lost ? above.height : 0);
       const locked = mayLock(state) && distance <= EXACT;
+      const grew = metrics.scrollHeight - above.height > state.height + 0.5;
       return {
         state: count({ ...next, locked, atEnd: locked || distance <= state.threshold, hasNew: state.hasNew || grew }),
-        scroll: null,
+        scroll: lost ? above.height : null,
         user: false,
       };
     }
@@ -153,7 +159,8 @@ export function conversationStep(state: LockState, event: LockEvent): LockStep {
       // again on the browser's scroll event is not a return to the end by the reader.
       if (distance === 0 || (distance <= EXACT && delta !== 0)) {
         const locked = state.locked || mayLock(state);
-        return { state: count({ ...next, locked, atEnd: true }), scroll: null, user: !own && delta !== 0 };
+        // Up, and at the end: it is the end that came up to the view, because the content shrank or the view grew.
+        return { state: count({ ...next, locked, atEnd: true }), scroll: null, user: !own && delta > 0 };
       }
       if (own) return { state: count({ ...next, atEnd: state.locked || within }), scroll: null, user: false };
       // A pixel of rounding in the layout is not a hand on the wheel.
@@ -182,7 +189,7 @@ export function conversationStep(state: LockState, event: LockEvent): LockStep {
       return { state: count({ ...state, selecting: false, locked, atEnd: locked || distance <= state.threshold }), scroll: null, user: false };
     }
     case "stick":
-      return { state: count({ ...state, locked: state.anchor === "end", atEnd: true }), scroll: "end", user: false };
+      return { state: count({ ...state, anchor: event.anchor, locked: event.anchor === "end", atEnd: true }), scroll: "end", user: false };
     case "leave":
       return { state: count({ ...state, locked: false, expected: null }), scroll: null, user: false };
     case "moved":
@@ -303,7 +310,15 @@ export function checkpointLabel(text: string, max = 140): string {
   return `${characters.slice(0, max - 1).join("").trimEnd()}…`;
 }
 
-const plural = pluralRules("en");
+/** The words of the log and of an empty conversation, as a `LabelsProvider` sets them (scope `conversation`). The parts' props win. */
+export type ConversationLabels = {
+  /** The log's name. */
+  log: string;
+  /** What an empty conversation says. */
+  empty: string;
+};
+
+export const CONVERSATION_LABELS: ConversationLabels = { log: "Conversation", empty: "No messages yet" };
 
 export type ConversationScrollButtonLabels = {
   /** The key's name. */
@@ -316,7 +331,7 @@ export type ConversationScrollButtonLabels = {
 
 export const SCROLL_BUTTON_LABELS: ConversationScrollButtonLabels = {
   jump: "Jump to latest",
-  unread: (count) => `Jump to latest, ${count} new ${plural.select(count) === "one" ? "message" : "messages"}`,
+  unread: (count) => plural(count, { one: "Jump to latest, {count} new message", other: "Jump to latest, {count} new messages" }),
   fresh: "Jump to latest, new content",
 };
 
