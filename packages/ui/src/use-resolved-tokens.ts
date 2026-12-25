@@ -1,9 +1,8 @@
 "use client";
-// Origin: Fabrials, 0.12 (from Radiant's renderer theme).
 
 import { useCallback, useRef, useSyncExternalStore, type RefObject } from "react";
 import { resolveColor } from "./resolve-color";
-import { subscribeDocumentTheme, themeOf, type DocumentTheme } from "./theme";
+import { themeOf, type DocumentTheme } from "./theme";
 
 /** The six series colours, in order. */
 export const CHART_TOKENS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"] as const;
@@ -19,15 +18,17 @@ export type ResolvedTokens<Name extends string = string> = {
 
 const SERVER: ResolvedTokens<never> = { theme: "light", colors: {}, fontSans: "", fontMono: "" };
 
-const MEDIA = ["(forced-colors: active)", "(prefers-contrast: more)"];
+// What a token changes with: the attributes and the queries of tokens.css, and a style written on an element above.
+const ATTRIBUTES = ["class", "style", "data-theme", "data-density"];
+const QUERIES = ["(prefers-color-scheme: dark)", "(prefers-contrast: more)", "(forced-colors: active)"];
 
 type Cache<Name extends string> = { key: string; element: Element; signature: string; value: ResolvedTokens<Name> };
 
 /**
  * Tokens as plain values, for what cannot read a custom property: a canvas, a chart library, a diagram renderer. `names`
  * are custom properties ("--chart-1") or any CSS colour. They are resolved for `ref`'s element (default: the page's root),
- * so a part of the page with its own theme gets its own colours, and again when the theme, the system scheme or a style
- * above the element changes. The object keeps its identity until a value really changes.
+ * so a part of the page with its own theme gets its own colours, and again, once for a frame, when the theme, the system scheme or a
+ * style above the element changes. The object keeps its identity until a value really changes.
  */
 export function useResolvedTokens<Name extends string>(names: readonly Name[], ref?: RefObject<Element | null>): ResolvedTokens<Name> {
   const cache = useRef<Cache<Name> | null>(null);
@@ -36,20 +37,23 @@ export function useResolvedTokens<Name extends string>(names: readonly Name[], r
 
   const subscribe = useCallback(
     (onChange: () => void) => {
+      let frame = 0;
       const changed = () => {
         stale.current = true;
-        onChange();
+        frame ||= requestAnimationFrame(() => {
+          frame = 0;
+          onChange();
+        });
       };
       // What changed between the render and now is read again once React re-checks the snapshot.
       stale.current = true;
-      const stopTheme = subscribeDocumentTheme(changed);
-      // A token can be set on any element above this one, by a class, an attribute or an inline style.
       const observer = new MutationObserver(changed);
-      for (let node: Element | null = ref?.current ?? document.documentElement; node; node = node.parentElement) observer.observe(node, { attributes: true });
-      const queries = typeof matchMedia === "function" ? MEDIA.map((query) => matchMedia(query)) : [];
+      for (let node: Element | null = ref?.current ?? document.documentElement; node; node = node.parentElement)
+        observer.observe(node, { attributeFilter: ATTRIBUTES });
+      const queries = typeof matchMedia === "function" ? QUERIES.map((query) => matchMedia(query)) : [];
       for (const query of queries) query.addEventListener("change", changed);
       return () => {
-        stopTheme();
+        cancelAnimationFrame(frame);
         observer.disconnect();
         for (const query of queries) query.removeEventListener("change", changed);
       };

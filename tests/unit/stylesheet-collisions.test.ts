@@ -95,12 +95,12 @@ test("no class is defined on its own in both stylesheets", () => {
 });
 
 test("an ai-ui rule that names a class of @fabrials/ui carries a class of its own", () => {
-  // The classes both sheets mention (the code line, the syntax tokens, the button, the table scroller, the loading content, the
+  // The classes both sheets mention (the code line, the boxed word, the button, the table scroller, the loading content, the
   // language icon) are @fabrials/ui's. ai-ui may style them only inside one of its own pieces.
   const uiNames = mentioned(ui);
   const own = (name: string) => /^(?:fui|fb)-/.test(name) && !uiNames.has(name);
   const shared = [...mentioned(ai)].filter((name) => uiNames.has(name));
-  assert.ok(shared.includes("fui-code-line") && shared.includes("fui-button") && shared.includes("fui-token-keyword"), "the shared names were read");
+  assert.ok(shared.includes("fui-code-line") && shared.includes("fui-button") && shared.includes("fui-code-word"), "the shared names were read");
   const loose = selectorsOf(ai).filter((selector) =>
     alternatives(selector).some((alternative) => {
       const names = classesIn(alternative);

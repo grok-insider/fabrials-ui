@@ -61,11 +61,12 @@ test("Tab skips a code panel that fits and stops on one that overflows, where th
 
 test("every scroll region follows the same rule: the table, the code block and the snippet", async ({ page }) => {
   await open(page);
-  const blocks = page.locator(".fui-code-block-body");
+  // A box is a region with a name only while it scrolls: a region with nothing to scroll is one more landmark to walk past.
+  const blocks = page.locator(".fui-code-block pre");
   await expect(blocks.nth(1)).toHaveAttribute("tabindex", "0");
   await expect(blocks.nth(0)).not.toHaveAttribute("tabindex");
-  // The code block keeps its role and its name either way; a table has its own name, and its plate is a region only to scroll it.
-  await expect(page.getByRole("region", { name: "fits.ts code" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "overflows.ts code" })).toHaveCount(2);
+  await expect(page.getByRole("region", { name: "fits.ts code" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Parcels that overflow table" })).toHaveAttribute("tabindex", "0");
   await expect(page.getByRole("region", { name: "Parcels that fit table" })).toHaveCount(0);
   await expect(page.getByRole("table", { name: "Parcels that fit" })).toBeVisible();

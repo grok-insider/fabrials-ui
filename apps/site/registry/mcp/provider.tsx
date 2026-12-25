@@ -18,7 +18,7 @@ import type {
   ElicitRequestParams,
   ElicitResult,
 } from "@modelcontextprotocol/client";
-import { createMCPClient, type ConnectionOptions } from "@/registry/mcp/client";
+import type { ConnectionOptions } from "@/registry/mcp/client";
 import { errorMessage, type Execution } from "@/registry/mcp/types";
 export interface Elicitation {
   id: string;
@@ -86,6 +86,9 @@ function useConnection() {
       setStatus("connecting");
       const belongs = () => generation.current === current;
       try {
+        // The MCP SDK is most of what a console weighs, and nobody needs it before they connect.
+        const { createMCPClient } = await import("./client");
+        if (!belongs()) return;
         const { client, transport } = createMCPClient(options, {
           listChanged: {
             tools: {

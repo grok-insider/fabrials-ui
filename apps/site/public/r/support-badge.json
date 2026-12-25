@@ -3,7 +3,7 @@
   "name": "support-badge",
   "type": "registry:component",
   "title": "Browser support",
-  "description": "Show native support, legacy compatibility or manual mode.",
+  "description": "Says whether an agent in this browser can reach the tools of the page.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
     "@fabrials/ui@^0.13.0"
@@ -22,7 +22,7 @@
       "path": "registry/components/support-badge.tsx",
       "type": "registry:component",
       "target": "components/webmcp/support-badge.tsx",
-      "content": "import { Badge } from \"@fabrials/ui\";\nimport type { Support } from \"@/lib/mcp/types\";\nexport function SupportBadge({\n  support,\n  error,\n}: {\n  support: Support;\n  error?: string;\n}) {\n  const labels: Record<Support, string> = {\n    checking: \"Checking browser…\",\n    native: \"WebMCP available\",\n    legacy: \"WebMCP · legacy API\",\n    unsupported: \"Native WebMCP unavailable\",\n  };\n  const tone =\n    support === \"native\" || support === \"legacy\"\n      ? \"success\"\n      : support === \"unsupported\"\n        ? \"warning\"\n        : \"neutral\";\n  return (\n    <div className=\"space-y-2\">\n      <Badge variant=\"outline\" tone={tone} dot role=\"status\">\n        {labels[support]}\n      </Badge>\n      {error && (\n        <p role=\"alert\" className=\"text-xs text-destructive\">\n          {error}\n        </p>\n      )}\n    </div>\n  );\n}\n"
+      "content": "import type { ComponentProps } from \"react\";\nimport { Alert, AlertDescription, StatusDot } from \"@fabrials/ui\";\nimport type { Support } from \"@/lib/mcp/types\";\n\nconst STATES: Record<Support, ComponentProps<typeof StatusDot>> = {\n  checking: { label: \"Checking the browser\", hollow: true },\n  native: { label: \"WebMCP available\", tone: \"success\" },\n  legacy: { label: \"WebMCP available, through its older API\", tone: \"success\" },\n  unsupported: { label: \"No WebMCP in this browser\", hollow: true },\n};\n\n/** Whether an agent in this browser can reach the tools of the page. Without it a person does everything by hand, so it is no warning. */\nexport function SupportBadge({ support, error }: { support: Support; error?: string }) {\n  return (\n    <div className=\"grid justify-items-start gap-2\">\n      <StatusDot role=\"status\" className=\"text-xs\" {...STATES[support]} />\n      {error && (\n        <Alert tone=\"danger\">\n          <AlertDescription>{error}</AlertDescription>\n        </Alert>\n      )}\n    </div>\n  );\n}\n"
     }
   ],
   "meta": {

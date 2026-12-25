@@ -3,7 +3,7 @@
   "name": "server-connector",
   "type": "registry:lib",
   "title": "Server connector",
-  "description": "An optional Node bridge for private credentials and endpoints without CORS.",
+  "description": "Takes MCP calls through your own server, for private credentials or a server without CORS.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
     "ipaddr.js@^2.5.0",

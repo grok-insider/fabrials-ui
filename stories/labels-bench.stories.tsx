@@ -7,7 +7,6 @@ import {
   FilterChip,
   LabelsProvider,
   MultiSelect,
-  RepoInfo,
   SeriesChart,
   Snippet,
   Table,
@@ -147,10 +146,6 @@ export const SPANISH: FabrialsLabels = {
   copyButton: { copy: "Copiar", copied: "Copiado" },
   snippet: { copy: "Copiar el comando" },
   multiSelect: { placeholder: "Cualquiera", more: (count) => `y ${count} más`, clear: (label) => `Quitar el filtro ${label}` },
-  repoInfo: {
-    stars: (count) => `${count} ${count === 1 ? "estrella" : "estrellas"}`,
-    forks: (count) => `${count} ${count === 1 ? "bifurcación" : "bifurcaciones"}`,
-  },
   filterChip: { clear: (label, value) => `Quitar el filtro ${label}: ${value}` },
   table: { region: (name) => (name ? `Tabla de ${name}` : "Tabla desplazable") },
   themeSwitcher: { system: "Sistema", light: "Claro", dark: "Oscuro" },
@@ -202,10 +197,6 @@ export const ARABIC: FabrialsLabels = {
   copyButton: { copy: "نسخ", copied: "نُسخ" },
   snippet: { copy: "نسخ الأمر" },
   multiSelect: { placeholder: "أيًّا كان", more: (count) => `و${count} غيرها`, clear: (label) => `إزالة تصفية ${label}` },
-  repoInfo: {
-    stars: (count) => (count === 1 ? "نجمة واحدة" : count === 2 ? "نجمتان" : `${count} نجوم`),
-    forks: (count) => (count === 1 ? "تفرّع واحد" : count === 2 ? "تفرّعان" : `${count} تفرّعات`),
-  },
   filterChip: { clear: (label, value) => `إزالة تصفية ${label}: ${value}` },
   table: { region: (name) => (name ? `جدول ${name}` : "جدول قابل للتمرير") },
   themeSwitcher: { system: "النظام", light: "فاتح", dark: "داكن" },
@@ -260,8 +251,6 @@ export const LABEL_DEFAULTS = [
   "Code examples",
   "Copy command",
   "and 2 more",
-  "12,480 stars",
-  "281 forks",
   "System",
   "Light",
   "Dark",
@@ -312,7 +301,6 @@ function Sheet({ probe, words }: { probe?: boolean; words: Words }) {
       <Snippet>bun add @fabrials/ui</Snippet>
       <div style={{ display: "grid", gap: "var(--fui-space-2)", maxWidth: "20rem" }}>
         <MultiSelect id="labels-status" label={words.status} onValueChange={setPicked} options={words.options} value={picked} />
-        <RepoInfo forks={281} owner="grok-insider" repo="fabrials-ui" stars={12_480} />
         <ThemeSwitcher label={words.theme} onValueChange={setTheme} value={theme} />
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-2)" }}>

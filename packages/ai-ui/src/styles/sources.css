@@ -1,52 +1,78 @@
 /* CitationChip, Sources, SourceCard and LinkPreviewCard. */
 @layer components {
+  /* A number in a sentence stands off the word before it and touches the full stop after it. The edge is only drawn in forced colours. */
   .fui-citation-chip {
     position: relative;
-    top: -0.1em;
+    inset-block-start: -0.1em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 1.35em;
-    height: 1.35em;
-    margin-inline: 0.125rem;
-    padding: 0 0.25rem;
+    min-inline-size: 1.35em;
+    block-size: 1.35em;
+    margin-inline-start: 0.125rem;
+    padding-inline: 0.1875rem;
+    border: 1px solid transparent;
     border-radius: var(--fui-radius-xs);
-    background: var(--muted);
+    background: var(--fui-fill);
     color: var(--muted-foreground);
-    font-size: 0.72em;
+    font-size: max(0.6875rem, 0.72em);
     font-weight: var(--fui-weight-medium);
     font-variant-numeric: tabular-nums;
     line-height: 1;
     text-decoration: none;
-    vertical-align: baseline;
     transition:
-      background-color var(--fui-duration) var(--fui-ease),
-      color var(--fui-duration) var(--fui-ease);
+      background-color var(--fui-duration-fast) var(--fui-ease),
+      color var(--fui-duration-fast) var(--fui-ease);
   }
-  .fui-citation-chip:is(:hover, [data-active]) {
-    background: color-mix(in oklab, var(--brand) 15%, transparent);
-    color: var(--brand-ink);
+  .fui-citation-chip[data-active] {
+    background: var(--fui-fill-press);
+    color: var(--foreground);
+  }
+  /* A finger has the height of the line. */
+  @media (pointer: coarse) {
+    .fui-citation-chip::before {
+      content: "";
+      position: absolute;
+      inset: -0.375rem -0.125rem;
+    }
   }
   .fui-citation-card {
-    width: 20rem;
-    max-width: calc(100vw - 2rem);
+    inline-size: 20rem;
+    max-inline-size: calc(100vw - 2rem);
     padding: 0;
     overflow: hidden;
   }
   .fui-citation-card-link {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
+    display: block;
     color: inherit;
     text-decoration: none;
   }
-  .fui-citation-card-text,
-  .fui-source-text {
+  .fui-link-preview-image {
+    display: block;
+    inline-size: 100%;
+    block-size: 8.5rem;
+    background: var(--fui-fill);
+    object-fit: cover;
+  }
+  .fui-link-preview-body {
     display: flex;
-    min-width: 0;
-    flex: 1;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: var(--fui-space-1);
+    padding: var(--fui-space-3);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
+  }
+  .fui-link-preview-site {
+    display: flex;
+    align-items: center;
+    gap: var(--fui-space-2);
+  }
+  .fui-link-preview-host {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .fui-citation-card-title {
     display: -webkit-box;
@@ -54,241 +80,162 @@
     color: var(--foreground);
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
   }
-  .fui-citation-card-meta,
-  .fui-source-meta {
-    overflow: hidden;
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  @media (forced-colors: active) {
-    .fui-citation-chip[data-active]::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      inset-block-end: 0;
-      block-size: 2px;
-      background: Highlight;
-    }
-  }
-  .fui-link-preview-image {
-    display: block;
-    width: 100%;
-    height: 8.5rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--muted);
-    object-fit: cover;
-  }
-  .fui-link-preview-body {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: var(--fui-space-1);
-    padding: var(--fui-space-3);
-  }
-  .fui-link-preview-site {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: var(--fui-space-1-5);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-  }
-  .fui-link-preview-site > span:last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   .fui-link-preview-description {
     display: -webkit-box;
     overflow: hidden;
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    line-height: 1.125rem;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     line-clamp: 3;
   }
   .fui-link-preview-skeleton {
-    display: block;
-    width: 80%;
-    height: 0.75rem;
-    margin-top: var(--fui-space-1);
+    inline-size: 80%;
+    block-size: 0.75rem;
+    margin-block-start: var(--fui-space-1);
     border-radius: var(--fui-radius-xs);
-    background: var(--muted);
+    background: var(--fui-skeleton);
   }
+  /* A site is a square of 16 px: its icon, or its first letter. */
   .fui-source-favicon {
     display: inline-flex;
-    flex-shrink: 0;
+    flex: none;
     align-items: center;
     justify-content: center;
-    width: 1rem;
-    height: 1rem;
-    border-radius: 3px;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: var(--fui-radius-xs);
     object-fit: contain;
   }
   .fui-source-favicon-letter {
-    box-shadow: inset 0 0 0 1px var(--border);
-    background: var(--card);
+    background: var(--fui-fill);
     color: var(--muted-foreground);
     font-size: 0.625rem;
     font-weight: var(--fui-weight-semibold);
     line-height: 1;
   }
   .fui-source-card {
+    position: relative;
     display: flex;
-    min-width: 0;
     align-items: center;
     gap: var(--fui-space-2);
-    height: 1.875rem;
-    padding: 0 var(--fui-space-2-5);
+    min-inline-size: 0;
+    min-block-size: var(--fui-control-height-sm);
+    padding-inline: var(--fui-space-3);
     color: inherit;
     font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
     text-decoration: none;
-    transition: background-color var(--fui-duration) var(--fui-ease);
+    transition: background-color var(--fui-duration-fast) var(--fui-ease);
   }
-  .fui-source-card:is(:hover, :focus-visible) {
-    background: color-mix(in oklab, var(--muted) 60%, var(--card));
-  }
+  /* The row of the number that is pointed at in the text has the fill of a row under the pointer. */
   .fui-source-card[data-active] {
-    background: color-mix(in oklab, var(--brand) 10%, var(--card));
+    background: var(--fui-fill);
+  }
+  @media (hover: hover) {
+    .fui-citation-chip:hover {
+      background: var(--fui-fill-press);
+      color: var(--foreground);
+    }
+    .fui-source-card:hover {
+      background: var(--fui-fill);
+    }
+  }
+  .fui-source-card:active {
+    background: var(--fui-fill-press);
+    transition-duration: 0s;
+  }
+  .fui-source-card:focus-visible {
+    outline-offset: -2px;
   }
   .fui-source-number {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.125rem;
-    height: 1.125rem;
-    padding: 0 0.25rem;
-    border-radius: var(--fui-radius-xs);
-    background: var(--muted);
+    flex: none;
+    min-inline-size: 2ch;
     color: var(--muted-foreground);
-    font-size: 0.6875rem;
-    font-weight: var(--fui-weight-medium);
     font-variant-numeric: tabular-nums;
+    text-align: end;
   }
-  .fui-source-card[data-active] .fui-source-number {
-    background: color-mix(in oklab, var(--brand) 15%, transparent);
-    color: var(--brand-ink);
-  }
-  .fui-source-title {
-    min-width: 0;
-    flex: 0 1 auto;
-    overflow: hidden;
+  .fui-source-card[data-active] > .fui-source-number {
     color: var(--foreground);
-    font-weight: var(--fui-weight-medium);
+  }
+  .fui-source-title,
+  .fui-source-meta {
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .fui-source-card .fui-source-meta {
-    min-width: 3rem;
-    flex: 1 1 0;
+  .fui-source-title {
+    color: var(--foreground);
+    font-weight: var(--fui-weight-medium);
   }
-  /* A host and a path are parts of an address: they read left to right in any page, the host before the path, and stay
-     beside what they belong to. */
-  :is(.fui-source-card .fui-source-meta, .fui-search-result-host, .fui-search-result-path):dir(rtl) {
+  /* A long title gives way before the site it is on, which has a third of the row, or all that the title leaves. */
+  .fui-source-meta {
+    flex: 1 0 33%;
+    max-inline-size: max-content;
+    color: var(--muted-foreground);
+  }
+  /* A host and a path are parts of an address: they read left to right in any page, and stay beside the title. */
+  .fui-source-meta:dir(rtl) {
     direction: ltr;
     text-align: end;
   }
+  /* Where fills are not drawn, a bar of the system's highlight says which one is pointed at: under a number and beside a row. Not an
+     outline, which is the shape of the focus. */
   @media (forced-colors: active) {
-    /* Forced colors repaint every fill in Canvas and drop every shadow, so the chat pieces whose shape or state was a tint get
-       a form in system colours: an edge where there was a fill, a Highlight bar under what is pressed or active (never a fill
-       behind its label, never an outline, which is the focus ring's shape), a dashed edge for what failed. */
-    .fui-citation-chip,
-    .fui-source-number {
-      outline: 1px solid LinkText;
-      outline-offset: -1px;
-    }
-    .fui-source-card[data-active] {
-      position: relative;
-    }
+    .fui-citation-chip[data-active]::after,
     .fui-source-card[data-active]::before {
       content: "";
       position: absolute;
+      background: Highlight;
+    }
+    .fui-citation-chip[data-active]::after {
+      inset-block-end: 0;
+      inset-inline: 0;
+      block-size: 2px;
+    }
+    .fui-source-card[data-active]::before {
       inset-block: 0.25rem;
       inset-inline-start: 0;
       inline-size: 3px;
-      background: Highlight;
     }
   }
+  /* A list of long titles is as wide as its column, and never wider. */
   .fui-sources {
-    font-size: var(--fui-text-xs);
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
-  .fui-sources-trigger {
-    display: flex;
-    align-items: center;
+  /* Its first icon stands under the first letter of the answer. */
+  .fui-sources-trigger.fui-button {
     gap: var(--fui-space-2);
-    width: fit-content;
-    height: 2rem;
-    padding: 0 var(--fui-space-2);
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-md);
-    background: transparent;
+    margin-inline-start: calc(-1px - var(--fui-size-pad));
     color: var(--muted-foreground);
-    font: inherit;
-    font-size: var(--fui-text-xs);
-    font-weight: var(--fui-weight-medium);
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    transition:
-      background-color var(--fui-duration) var(--fui-ease),
-      color var(--fui-duration) var(--fui-ease);
   }
-  .fui-sources-trigger:is(:hover, [data-panel-open]) {
-    background: var(--muted);
-    color: var(--foreground);
+  @media (hover: hover) {
+    .fui-sources-trigger.fui-button:hover {
+      color: var(--foreground);
+    }
   }
   .fui-sources-preview {
     display: flex;
+    gap: var(--fui-space-1);
   }
-  .fui-sources-preview-item {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    border-radius: var(--fui-radius-full);
-    background: var(--card);
-    box-shadow: 0 0 0 2px var(--background);
+  .fui-sources-trigger > .fui-activity-chevron {
+    color: inherit;
   }
-  .fui-sources-preview-item + .fui-sources-preview-item {
-    margin-inline-start: -0.25rem;
-  }
-  .fui-sources-preview-item .fui-source-favicon {
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 2px;
-    font-size: 0.5rem;
-  }
-  :is(.fui-sources-trigger, .fui-activity-trigger):hover > .fui-activity-chevron {
-    opacity: 1;
-  }
-  :is(.fui-sources-trigger, .fui-activity-trigger)[data-panel-open] > .fui-activity-chevron {
+  .fui-sources-trigger[data-panel-open] > .fui-activity-chevron {
     rotate: 180deg;
   }
   .fui-sources-grid {
-    display: flex;
-    max-height: 15rem;
-    flex-direction: column;
-    margin: var(--fui-space-1-5) 0 0;
+    max-block-size: 15rem;
+    margin: var(--fui-space-1) 0 0;
     padding: var(--fui-space-1) 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-md);
+    border-radius: var(--fui-radius-plate);
     background: var(--card);
     list-style: none;
-  }
-  @media (max-width: 767px), (pointer: coarse) {
-    .fui-sources-trigger {
-      height: 2.75rem;
-      padding: 0 var(--fui-space-3);
-    }
   }
 }

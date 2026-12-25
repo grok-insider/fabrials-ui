@@ -26,7 +26,7 @@ export function Showcase({
       {set.preview ? (
         <section aria-label="In context" className="sb-preview">
           <div className="sb-preview-stage">{set.preview()}</div>
-          {set.previewCode ? <CodePanel code={set.previewCode} language="tsx" title="Code" /> : null}
+          {set.previewCode ? <CodePanel bare code={set.previewCode} language="tsx" /> : null}
         </section>
       ) : null}
       {children}
@@ -53,7 +53,7 @@ export function ExampleBlock({ example }: { example: Example }) {
         <div className="sb-example-stage" data-align={example.align ?? "center"}>
           {example.render()}
         </div>
-        <CodePanel code={example.code} language="tsx" title="Example" />
+        <CodePanel bare code={example.code} language="tsx" />
       </div>
     </section>
   );

@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { scriptDirection } from "@fabrials/ui";
 import { CALLOUT_KINDS, calloutKind, calloutOf, normalizeMath, textDirection } from "@fabrials/ai-ui/markdown";
 
-// The three pure functions a host wires into its own markdown renderer, ported from Radiant's lib/markdown tests and
-// widened: `textDirection` reads one paragraph, `calloutOf` the first line of a quote, `normalizeMath` a whole document.
+// The three pure functions a host wires into its own markdown renderer: `textDirection` reads one paragraph, `calloutOf` the first
+// line of a quote, `normalizeMath` a whole document.
 
 // --- calloutOf -------------------------------------------------------------------------------------------------------
 

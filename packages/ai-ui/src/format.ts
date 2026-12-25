@@ -44,7 +44,7 @@ const EXTENSIONS: Record<string, string> = {
 
 export function codeFilename(language: string | undefined, base = "snippet"): string {
   const key = (language ?? "").trim().toLowerCase();
-  return `${base}.${EXTENSIONS[key] ?? "txt"}`;
+  return `${base}.${Object.hasOwn(EXTENSIONS, key) ? EXTENSIONS[key] : "txt"}`;
 }
 
 export function hostnameFromUrl(value: string): string {

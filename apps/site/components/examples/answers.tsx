@@ -1,19 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { ChoiceFeedback, ChoiceGroup, ChoiceOption, RatingBar, RevealCard, StepControls, useStepPlayer } from "@fabrials/ui";
+import { Card, ChoiceFeedback, ChoiceGroup, ChoiceOption, RatingBar, RevealCard, StepControls, useStepPlayer } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 
 const stack = { display: "grid", gap: "var(--fui-space-3)", minWidth: 0 } as const;
+const column = { ...stack, inlineSize: "min(100%, 32rem)" } as const;
 const question = { margin: 0, fontWeight: 600 } as const;
 const muted = { margin: 0, color: "var(--muted-foreground)", fontSize: "var(--fui-text-xs)" } as const;
-const plate = { display: "grid", gap: "var(--fui-space-2)", padding: "var(--fui-space-4)", border: "1px solid var(--border)", borderRadius: "var(--fui-radius-lg)", background: "var(--card)" } as const;
 
 function OneAnswer() {
   const [value, setValue] = useState<string | null>(null);
   const checked = value != null;
   return (
-    <div style={stack}>
+    <div style={column}>
       <p id="choice-question" style={question}>
         Which of these do you say in the evening?
       </p>
@@ -58,7 +58,7 @@ function OneAnswer() {
 
 function SeveralAnswers() {
   return (
-    <div style={stack}>
+    <div style={column}>
       <p id="choice-primes" style={question}>
         Which of these are prime?
       </p>
@@ -80,7 +80,7 @@ function SeveralAnswers() {
 
 function Answered() {
   return (
-    <div style={stack}>
+    <div style={column}>
       <ChoiceGroup aria-label="Evening, answered" result="incorrect" value="bonjour">
         <ChoiceOption value="bonjour">
           <span lang="fr">Bonjour</span>
@@ -155,7 +155,7 @@ export function Evening() {
       id: "answered",
       title: "Answered",
       description:
-        "A `result` on the group turns it read-only and marks the pick as right or wrong; `missed` marks the right answer that was not picked. Each mark is an icon and a word, and `ChoiceFeedback` says what became of the answer.",
+        "A `result` on the group turns it read-only and marks the pick as right or wrong; `missed` marks the right answer that was not picked. Each mark is a glyph and a word a screen reader hears, and `ChoiceFeedback` says what became of the answer.",
       code: `<ChoiceGroup result="incorrect" value="bonjour" aria-label="Evening, answered">
   <ChoiceOption value="bonjour">Bonjour</ChoiceOption>
   <ChoiceOption value="bonsoir" result="missed">Bonsoir</ChoiceOption>
@@ -187,7 +187,7 @@ function Session() {
   const card = CARDS[index]!;
   const done = index >= CARDS.length;
   return (
-    <div style={stack}>
+    <div style={column}>
       {done ? (
         <p style={{ margin: 0 }}>That is the session: {rated} cards reviewed.</p>
       ) : (
@@ -267,15 +267,11 @@ export function ReviewSession({
   <RatingBar label="How well did you know it?" options={RATINGS} onRate={rate} shortcuts={false} />
 </RevealCard>`,
       render: () => (
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "start", gap: "var(--fui-space-4)" }}>
-          <div style={{ inlineSize: "100%", maxInlineSize: "20rem", minWidth: 0 }}>
-            <RevealCard back={<span>the harbour</span>} front={<strong style={{ fontSize: "var(--fui-text-xl)" }}>le port</strong>} label="Card 2 of 20" shortcuts={false} />
-          </div>
-          <div style={{ inlineSize: "100%", maxInlineSize: "20rem", minWidth: 0 }}>
-            <RevealCard back={<span>the harbour</span>} defaultRevealed front={<strong style={{ fontSize: "var(--fui-text-xl)" }}>le port</strong>} label="Card 2 of 20" shortcuts={false}>
-              <RatingBar label="How well did you know it?" onRate={() => {}} options={RATINGS} shortcuts={false} />
-            </RevealCard>
-          </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))", alignItems: "start", gap: "var(--fui-space-4)", inlineSize: "min(100%, 42rem)" }}>
+          <RevealCard back={<span>the harbour</span>} front={<strong style={{ fontSize: "var(--fui-text-xl)" }}>le port</strong>} label="Card 2 of 20" shortcuts={false} />
+          <RevealCard back={<span>the harbour</span>} defaultRevealed front={<strong style={{ fontSize: "var(--fui-text-xl)" }}>le port</strong>} label="Card 2 of 20" shortcuts={false}>
+            <RatingBar label="How well did you know it?" onRate={() => {}} options={RATINGS} shortcuts={false} />
+          </RevealCard>
         </div>
       ),
       align: "start",
@@ -285,21 +281,38 @@ export function ReviewSession({
 
 const FRAMES = [
   "Compare 4 and 7: they are in order.",
-  "Swap them: 7, 4.",
-  "Compare 7 and 2: swap.",
-  "Now 4, 2: compare again.",
-  "Nothing left to swap: the list is sorted.",
+  "Compare 7 and 2: swap them.",
+  "Compare 4 and 2: swap them.",
+  "Compare 2 and 4: they are in order.",
+  "Nothing left to swap: 2, 4, 7.",
 ];
+
+const ARABIC_FRAMES = ["قارن 4 و7: مرتّبان.", "قارن 7 و2: بدّل بينهما.", "قارن 4 و2: بدّل بينهما.", "لم يبق ما يُبدَّل: 2، 4، 7."];
+const ARABIC = {
+  previous: "الخطوة السابقة",
+  next: "الخطوة التالية",
+  play: "تشغيل",
+  pause: "إيقاف",
+  replay: "إعادة",
+  step: (current: string, total: string) => `الخطوة ${current} من ${total}`,
+};
 
 function Frames() {
   const player = useStepPlayer({ count: FRAMES.length, interval: 1400 });
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-3)", justifyItems: "start" }}>
-      <div style={{ ...plate, inlineSize: "min(100%, 26rem)" }}>
-        <p style={muted}>Frame {player.index + 1}</p>
-        <p style={{ margin: 0 }}>{FRAMES[player.index]}</p>
-      </div>
+    <div style={column}>
+      <Card>{FRAMES[player.index]}</Card>
       <StepControls {...player} aria-label="Frames of the sort" reset speeds={[0.5, 1, 2]} />
+    </div>
+  );
+}
+
+function ArabicFrames() {
+  const player = useStepPlayer({ count: ARABIC_FRAMES.length, interval: 1400 });
+  return (
+    <div dir="rtl" lang="ar" style={column}>
+      <Card>{ARABIC_FRAMES[player.index]}</Card>
+      <StepControls {...player} aria-label="خطوات الترتيب" labels={ARABIC} />
     </div>
   );
 }
@@ -320,9 +333,9 @@ export const stepControlsExamples: ExampleSet = {
 
 const frames = [
   "Compare 4 and 7: they are in order.",
-  "Swap them: 7, 4.",
-  "Compare 7 and 2: swap.",
-  "Nothing left to swap: the list is sorted.",
+  "Compare 7 and 2: swap them.",
+  "Compare 4 and 2: swap them.",
+  "Nothing left to swap: 2, 4, 7.",
 ];
 
 export function SortFrames() {
@@ -358,15 +371,22 @@ export function SortFrames() {
       id: "direction",
       title: "In a right-to-left page",
       description:
-        "The chevrons and the order follow the direction: `dir=\"rtl\"` on the page or the panel is enough, and the arrow keys keep their meaning for the reader.",
+        "The order and the glyphs follow the direction: `dir=\"rtl\"` on the page or the panel is enough, and the arrow keys follow what is on screen. The words come from `labels`, or once from a `LabelsProvider`.",
       code: `<div dir="rtl" lang="ar">
-  <StepControls {...player} aria-label="إطارات الترتيب" />
+  <StepControls
+    {...player}
+    aria-label="خطوات الترتيب"
+    labels={{
+      previous: "الخطوة السابقة",
+      next: "الخطوة التالية",
+      play: "تشغيل",
+      pause: "إيقاف",
+      replay: "إعادة",
+      step: (current, total) => \`الخطوة \${current} من \${total}\`,
+    }}
+  />
 </div>`,
-      render: () => (
-        <div dir="rtl" lang="ar">
-          <Frames />
-        </div>
-      ),
+      render: () => <ArabicFrames />,
       align: "start",
     },
   ],

@@ -11,6 +11,7 @@ import {
   PrivateHistoryView,
   ProviderCard,
   ProviderIcon,
+  ProviderReadings,
   ResetInventory,
   RoutingExplanation,
   RoutingPolicyForm,
@@ -20,7 +21,7 @@ import {
   type MigrationAuthorization,
   type MigrationSessionView,
 } from "@fabrials/ai-ui";
-import { Button, Card, CardContent, DirectionProvider, LabelsProvider } from "@fabrials/ui";
+import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, DirectionProvider, LabelsProvider } from "@fabrials/ui";
 import { Block, Page } from "./story-frame";
 import { es } from "./accounts-es";
 import {
@@ -238,9 +239,23 @@ function AccountsPage() {
           <SynchronizedAccounts accounts={LONG_ACCOUNT} headingLevel={3} providerHeadingLevel={4} />
         </div>
       </Block>
-      <Block title="A host's own headings and classes" description="The provider inside a level-three outline, with the host's class name on its root.">
-        <div style={{ maxWidth: "26rem" }}>
+      <Block title="In a host's own card" description="The provider inside a level-three outline, with the host's class name on its root. Then its readings alone, in a card with the name and the actions of the host.">
+        <div style={CARDS}>
           <ProviderCard className="host-card" headingLevel={3} provider={GROK_PROVIDER} />
+          <Card>
+            <CardHeader>
+              <CardTitle as="h3">Work</CardTitle>
+              <CardDescription>ada@example.com</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ProviderReadings provider={{ ...GROK_PROVIDER, resetInventory: RESET_CREDITS }} />
+            </CardContent>
+            <CardFooter>
+              <Button size="sm" variant="outline">
+                Sign in again
+              </Button>
+            </CardFooter>
+          </Card>
         </div>
       </Block>
     </Page>

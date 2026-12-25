@@ -1,33 +1,43 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { useLabels } from "./labels";
 import { LanguageIcon } from "./language-icon";
-import { CopyStatus } from "./copy-status";
-import { CopyButton } from "./snippet";
+import { CopyKey } from "./copy-key";
 import { classes } from "./shared";
-import { highlightCode, packageCommand, PACKAGE_MANAGERS, type PackageManager } from "./syntax";
-import { useCopy } from "./use-copy";
+import { highlightCode, packageCommand, PACKAGE_MANAGERS, type PackageManager, type SyntaxToken } from "./syntax";
 import { useOverflowTabStop } from "./use-overflow";
 
-/** The scrolling body of a code sample: a tab stop only while a line or the sample is longer than the box. */
-function CodeBody({ children }: { children: ReactNode }) {
+/** The code itself, which scrolls: a region with a name and a tab stop while it holds more than it shows, and neither while all of it is in sight. */
+function CodeBody({ name, numbered, children }: { name: string; numbered: boolean; children: ReactNode }) {
   const body = useRef<HTMLPreElement | null>(null);
+  const scrolls = useOverflowTabStop(body) === 0;
   return (
-    <pre ref={body} className="fui-code-panel-body" tabIndex={useOverflowTabStop(body)}>
+    <pre
+      ref={body}
+      className="fui-code-panel-body"
+      data-line-numbers={numbered || undefined}
+      {...(scrolls && { role: "region", tabIndex: 0, "aria-label": name })}
+    >
       {children}
     </pre>
   );
 }
+
+/** The code as a change leaves it: what a copy takes. */
+const withoutLines = (code: string, removed?: number[]) =>
+  removed?.length ? code.split("\n").filter((_, index) => !removed.includes(index + 1)).join("\n") : code;
 
 export type CodePanelLabels = {
   /** The name of the copy key. */
   copy: string;
   /** Spoken when the code is on the clipboard. */
   copied: string;
-  /** Shown and spoken when the clipboard refuses: how to copy by hand. */
+  /** Shown beside the key, and spoken, when the clipboard refuses: how to copy by hand. */
   copyFailed: string;
+  /** The name of the code while it scrolls, given the title or the language. */
+  region: (name: string) => string;
   /** The bar's title when there is neither a title nor a language. */
   code: string;
   /** The name of the tab list of `CodeTabs`. */
@@ -40,6 +50,7 @@ const CODE_LABELS: CodePanelLabels = {
   copy: "Copy code",
   copied: "Copied to clipboard",
   copyFailed: "Couldn't copy. Select the code and copy it.",
+  region: (name) => `${name} code`,
   code: "Code",
   examples: "Code examples",
   packageManager: "Package manager",
@@ -49,7 +60,7 @@ export type CodePanelProps = Omit<ComponentProps<"figure">, "title" | "children"
   code: string;
   /** ts, tsx, js, json, bash, css, html, py, rs, go, sql, yaml, toml, diff… Other languages render as plain text. */
   language?: string;
-  /** Usually the file name. Without it the bar shows the language. */
+  /** The file's name, or a few words: what has a dot or a slash and no space is set in mono, as a path. Without it the bar says the language. */
   title?: ReactNode;
   /** Replaces the language's logo at the start of the bar (LanguageIcon). */
   icon?: ReactNode;
@@ -59,81 +70,94 @@ export type CodePanelProps = Omit<ComponentProps<"figure">, "title" | "children"
   /** 1-based lines shown as added or removed, for diffs. */
   addedLines?: number[];
   removedLines?: number[];
-  /** Names boxed wherever they stand on their own (never inside a longer word), to point at them. */
+  /** Names to point at, marked wherever they stand on their own and never inside a longer word. */
   highlightWords?: string[];
   /** What Copy puts on the clipboard, when it differs from the code (e.g. without removed lines). */
   copyValue?: string;
   /** Pre-highlighted code (from Shiki, for instance) replaces the built-in highlighter. */
   children?: ReactNode;
-  /** Hide the bar for inline snippets; the copy button floats instead. */
+  /** No bar, for a line or two that need no title: the copy key stands at the end of the first line. */
   bare?: boolean;
   /** The words of the copy key and its result. A `LabelsProvider` sets them for every panel (scope `codePanel`). */
   labels?: Partial<CodePanelLabels>;
 };
 
-// A name is boxed where it stands on its own: never the c inside const, nor a name inside a longer one.
-function Words({ text, words, type }: { text: string; words?: string[]; type?: string }) {
-  if (!words?.length) return <span className={type ? `fui-token-${type}` : undefined}>{text}</span>;
-  const names = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-  const pattern = new RegExp(`(?<![\\w$])(${names})(?![\\w$])`, "g");
-  return (
-    <span className={type ? `fui-token-${type}` : undefined}>
-      {text.split(pattern).map((part, index) =>
-        // split puts each match at an odd index, between the text around it.
-        index % 2 === 1 ? (
-          <mark key={index} className="fui-code-word">
-            {part}
-          </mark>
-        ) : (
-          part
-        ),
-      )}
-    </span>
+type CodeLineProps = { tokens: SyntaxToken[]; change?: "added" | "removed"; highlighted: boolean; names?: RegExp };
+
+const sameLine = (before: CodeLineProps, after: CodeLineProps) =>
+  before.change === after.change &&
+  before.highlighted === after.highlighted &&
+  before.names === after.names &&
+  before.tokens.length === after.tokens.length &&
+  before.tokens.every(({ text, type }, index) => text === after.tokens[index]!.text && type === after.tokens[index]!.type);
+
+/** The text with the names marked in it: `split` puts each at an odd place, between what stands around it. */
+const mark = (text: string, names: RegExp) =>
+  text.split(names).map((part, index) =>
+    index % 2 ? (
+      <mark key={index} className="fui-code-word">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
   );
-}
+
+// While an answer is written, all its code is read again with every piece that arrives, and only the lines that came out different are drawn.
+const CodeLine = memo(function CodeLine({ tokens, change, highlighted, names }: CodeLineProps) {
+  // Changed lines are <ins> and <del>, so assistive technology hears the change, not just a colour.
+  const Line = change === "added" ? "ins" : change === "removed" ? "del" : "span";
+  return (
+    <Line className="fui-code-line" data-highlighted={highlighted || undefined} data-diff={change}>
+      {tokens.length
+        ? tokens.map(({ text, type }, index) => {
+            const words = names ? mark(text, names) : text;
+            return type ? (
+              <span key={index} className={`fui-token-${type}`}>
+                {words}
+              </span>
+            ) : (
+              words
+            );
+          })
+        : // A plain space keeps an empty line's height; a zero-width space would paste into code as an invalid character.
+          " "}
+    </Line>
+  );
+}, sameLine);
 
 export type CodeLinesProps = Pick<CodePanelProps, "code" | "language" | "highlightLines" | "addedLines" | "removedLines" | "highlightWords">;
 
 /**
- * The highlighted lines of a code sample, as `CodePanel` draws them: a `code` element of line spans with classified tokens
- * (`fui-token-*`), marked lines, diff lines as `ins` and `del`, and boxed words. Put it in your own `pre` (CodeBlock in
- * `@fabrials/ai-ui` does) to share the highlighter and the inks.
+ * The lines of a `CodePanel` without its plate: a `code` with one element for each line, highlighted, with its marked lines and names, and a
+ * change's lines as `ins` and `del`. Put it in a `pre` of your own; one of the class `fui-code-panel-body` scrolls it as the panel does.
  */
 export function CodeLines({ code, language, highlightLines, addedLines, removedLines, highlightWords }: CodeLinesProps) {
-  const lines = highlightCode(code.replace(/\n$/, ""), language);
-  const diff = Boolean(addedLines?.length || removedLines?.length);
+  const lines = useMemo(() => highlightCode(code.replace(/\n$/, ""), language), [code, language]);
+  const list = highlightWords?.filter(Boolean).join("\n");
+  // A name is marked where it stands on its own: never the c inside const, nor a name inside a longer one.
+  const names = useMemo(() => (list ? new RegExp(`(?<![\\w$])(${list.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll("\n", "|")})(?![\\w$])`) : undefined), [list]);
   return (
-    <code data-diff-gutter={diff || undefined}>
+    <code
+      className="fui-code-lines"
+      data-diff-gutter={Boolean(addedLines?.length || removedLines?.length) || undefined}
+      style={lines.length > 99 ? ({ "--fui-code-digits": String(lines.length).length } as CSSProperties) : undefined}
+    >
       {lines.map((tokens, index) => {
-        const n = index + 1;
-        const mark = addedLines?.includes(n) ? "added" : removedLines?.includes(n) ? "removed" : undefined;
-        // Changed lines are <ins> and <del>, so assistive technology hears the change, not just a colour.
-        const Line = mark === "added" ? "ins" : mark === "removed" ? "del" : "span";
-        return (
-          <Line
-            key={index}
-            className="fui-code-line"
-            data-highlighted={highlightLines?.includes(n) || undefined}
-            data-diff={mark}
-          >
-            {tokens.length ? (
-              tokens.map((token, t) => <Words key={t} text={token.text} words={highlightWords} type={token.type} />)
-            ) : (
-              // A plain space keeps an empty line's height; a zero-width space would paste into code as an invalid character.
-              " "
-            )}
-          </Line>
-        );
+        const line = index + 1;
+        const change = addedLines?.includes(line) ? "added" : removedLines?.includes(line) ? "removed" : undefined;
+        return <CodeLine key={index} tokens={tokens} change={change} highlighted={Boolean(highlightLines?.includes(line))} names={names} />;
       })}
     </code>
   );
 }
 
+const PATH = /^\S*[./]\S*$/;
+
 /**
- * A code sample with its file name, a copy button and optional line numbers,
- * highlighted lines, boxed words and diff marks. Highlights TypeScript, JSON,
- * shell, CSS, HTML, Python, Rust, Go, SQL, YAML, TOML and diffs itself; pass
- * Shiki output as children to use it.
+ * A code sample with its file name, a copy key and, when asked, line numbers, marked lines, marked names and a change's lines. It
+ * highlights TypeScript, JSON, shell, CSS, HTML, Python, Rust, Go, SQL, YAML, TOML and diffs itself; another highlighter's lines go in
+ * as children, in a `code` with one element for each line.
  */
 export function CodePanel({
   code,
@@ -153,13 +177,11 @@ export function CodePanel({
   ...props
 }: CodePanelProps) {
   const labels = useLabels("codePanel", CODE_LABELS, ownLabels);
-  const copy = copyValue ?? (removedLines?.length ? code.split("\n").filter((_, i) => !removedLines.includes(i + 1)).join("\n") : code);
-  const copied = useCopy();
+  const key = <CopyKey labels={labels} text={copyValue ?? withoutLines(code, removedLines)} />;
   return (
     <figure
       data-slot="code-panel"
       data-bare={bare || undefined}
-      data-line-numbers={lineNumbers || undefined}
       className={classes("fui-code-panel", className)}
       {...props}
     >
@@ -167,12 +189,12 @@ export function CodePanel({
         <figcaption className="fui-code-panel-bar">
           <span className="fui-code-panel-title">
             {icon ?? <LanguageIcon language={language} />}
-            <span>{title ?? language ?? labels.code}</span>
+            <span className={typeof title === "string" && PATH.test(title) ? "fui-code-panel-file" : undefined}>{title ?? language ?? labels.code}</span>
           </span>
-          <CopyButton value={copy} label={labels.copy} onCopy={() => copied.report("copied")} onCopyError={() => copied.report("failed")} />
+          {key}
         </figcaption>
       )}
-      <CodeBody>
+      <CodeBody name={labels.region(typeof title === "string" ? title : (language ?? labels.code))} numbered={lineNumbers}>
         {children ?? (
           <CodeLines
             code={code}
@@ -184,10 +206,7 @@ export function CodePanel({
           />
         )}
       </CodeBody>
-      {bare ? (
-        <CopyButton value={copy} label={labels.copy} className="fui-code-panel-float" onCopy={() => copied.report("copied")} onCopyError={() => copied.report("failed")} />
-      ) : null}
-      <CopyStatus failedClassName="fui-code-panel-status" labels={{ copied: labels.copied, failed: labels.copyFailed }} status={copied.status} />
+      {bare ? key : null}
     </figure>
   );
 }
@@ -215,7 +234,6 @@ export function CodeTabs({
 }) {
   const labels = useLabels("codePanel", CODE_LABELS, ownLabels);
   const [internal, setInternal] = useState(defaultValue ?? items[0]?.value);
-  const copied = useCopy();
   const current = value ?? internal;
   const active = items.find((item) => item.value === current) ?? items[0];
   // Samples in different languages (or with an icon of their own) carry their logo on their tab; samples in one language
@@ -234,7 +252,7 @@ export function CodeTabs({
       className={classes("fui-code-panel", "fui-code-tabs", className)}
     >
       <div className="fui-code-panel-bar">
-        {shared ? <LanguageIcon className="fui-code-tabs-language" language={shared} /> : null}
+        {shared ? <LanguageIcon language={shared} /> : null}
         <BaseTabs.List aria-label={label ?? labels.examples} className="fui-code-tabs-list">
           {items.map((item) => (
             <BaseTabs.Tab key={item.value} value={item.value} className="fui-code-tab">
@@ -243,35 +261,23 @@ export function CodeTabs({
             </BaseTabs.Tab>
           ))}
         </BaseTabs.List>
-        {active && (
-          <CopyButton
-            value={
-              active.copyValue ??
-              (active.removedLines?.length ? active.code.split("\n").filter((_, i) => !active.removedLines!.includes(i + 1)).join("\n") : active.code)
-            }
-            label={labels.copy}
-            onCopy={() => copied.report("copied")}
-            onCopyError={() => copied.report("failed")}
-          />
-        )}
+        {active && <CopyKey labels={labels} text={active.copyValue ?? withoutLines(active.code, active.removedLines)} />}
       </div>
-      {items.map(({ value: tab, label: _label, code, language, lineNumbers, highlightLines, addedLines, removedLines, highlightWords, children }) => (
-        <BaseTabs.Panel key={tab} value={tab} className="fui-code-tabs-panel" data-line-numbers={lineNumbers || undefined}>
-          <CodeBody>
-            {children ?? (
-              <CodeLines
-                code={code}
-                language={language}
-                highlightLines={highlightLines}
-                addedLines={addedLines}
-                removedLines={removedLines}
-                highlightWords={highlightWords}
-              />
-            )}
-          </CodeBody>
+      {items.map(({ value: tab, code, language, lineNumbers, highlightLines, addedLines, removedLines, highlightWords, children }) => (
+        // The tab panel is the box that scrolls: it has its tab's name and is a tab stop already.
+        <BaseTabs.Panel key={tab} value={tab} render={<pre />} className="fui-code-panel-body" data-line-numbers={lineNumbers || undefined}>
+          {children ?? (
+            <CodeLines
+              code={code}
+              language={language}
+              highlightLines={highlightLines}
+              addedLines={addedLines}
+              removedLines={removedLines}
+              highlightWords={highlightWords}
+            />
+          )}
         </BaseTabs.Panel>
       ))}
-      <CopyStatus failedClassName="fui-code-panel-status" labels={{ copied: labels.copied, failed: labels.copyFailed }} status={copied.status} />
     </BaseTabs.Root>
   );
 }

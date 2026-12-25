@@ -1,7 +1,6 @@
 "use client";
-// Origin: Fabrials, 0.12 (from Radiant's LightboxProvider). The link between `ImageViewerProvider` and what opens its
-// viewer (`ZoomableImage`, `MediaGrid openWith="viewer"`, a host through `useImageViewer`), in a module of its own so the
-// image and the viewer modules do not import each other.
+// The link between `ImageViewerProvider` and what opens its viewer (`ZoomableImage`, `MediaGrid openWith="viewer"`, a host through
+// `useImageViewer`), apart from the viewer, which none of them has to load to be on the page.
 
 import { createContext, useContext, useMemo } from "react";
 import type { ViewerItem } from "./image-viewer";
@@ -23,11 +22,16 @@ export type ImageViewerMember = { node: () => HTMLElement | null; item: () => Vi
 export type ImageViewerControl = Pick<ImageViewerApi, "open" | "close"> & {
   /** The name of a control that opens the viewer on a picture, from the provider's labels. */
   openLabel: (alt: string) => string;
+  /** Fetches the viewer: a pointer or the focus on a picture says that it may be opened. */
+  prepare: () => void;
   /** A picture joins a group; the function it gets back takes it out again. */
   join: (group: string, member: ImageViewerMember) => () => void;
   /** The pictures of a group, in the order of the document. */
   members: (group: string) => ImageViewerMember[];
 };
+
+/** The name of a picture that opens the viewer, unless the labels say another. */
+export const openPicture = (alt: string) => (alt ? `Open ${alt}` : "Open image");
 
 export const ImageViewerControlContext = createContext<ImageViewerControl | null>(null);
 export const ImageViewerOpenContext = createContext(false);

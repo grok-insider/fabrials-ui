@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   DitherCanvas,
   EditableText,
+  LabelsProvider,
   OnScreenKeyboard,
   SidebarAccount,
   SidebarInset,
@@ -11,7 +12,7 @@ import {
   SidebarInsetHeader,
   SidebarProvider,
 } from "../../packages/ui/src/index";
-import { backspaceAtCaret, backspaceAtCaretWithoutSegmenter, insertAtCaret } from "../../packages/ui/src/caret";
+import { backspaceAtCaret, insertAtCaret } from "../../packages/ui/src/caret";
 import { commitDecision } from "../../packages/ui/src/editable-text-logic";
 import { neighbourKey, type KeyBox } from "../../packages/ui/src/key-nav";
 import {
@@ -19,7 +20,6 @@ import {
   coverFit,
   desaturate,
   ditherLumaToRamp,
-  ditherToRamp,
   luma,
   toneLuma,
   type Rgb,
@@ -44,36 +44,28 @@ test("a key goes in at the caret, replacing what was selected", () => {
   assert.deepEqual(insertAtCaret("كِتَاب", 0, 0, "و"), { value: "وكِتَاب", caret: 1 });
 });
 
-test("backspace takes the selection, or a whole cluster: a letter keeps its marks", () => {
-  assert.deepEqual(backspaceAtCaret("hola", 4, 4), { value: "hol", caret: 3 });
-  assert.deepEqual(backspaceAtCaret("hello", 1, 4), { value: "ho", caret: 1 });
-  assert.deepEqual(backspaceAtCaret("abc", 0, 0), { value: "abc", caret: 0 });
-  assert.deepEqual(backspaceAtCaret("", 0, 0), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaret("abc", null, null), { value: "ab", caret: 2 });
-  // A letter with a vowel mark is one cluster: both go.
-  assert.deepEqual(backspaceAtCaret("بَ", 2, 2), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaret("كِتَاب", 6, 6), { value: "كِتَا", caret: 5 });
-  // A caret inside a cluster deletes that cluster.
-  assert.deepEqual(backspaceAtCaret("بَ", 1, 1), { value: "", caret: 0 });
-  // A joined emoji, a surrogate pair and a variation selector each stay whole.
-  assert.deepEqual(backspaceAtCaret("👨‍👩‍👧", 8, 8), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaret("a😀", 3, 3), { value: "a", caret: 1 });
-  assert.deepEqual(backspaceAtCaret("❤️", 2, 2), { value: "", caret: 0 });
-});
-
-test("backspace without Intl.Segmenter walks back over marks, joiners and surrogate pairs", () => {
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("hola", 4, 4), { value: "hol", caret: 3 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("hello", 1, 4), { value: "ho", caret: 1 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("abc", 0, 0), { value: "abc", caret: 0 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("بَ", 2, 2), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("بَ", 1, 1), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("كِتَاب", 6, 6), { value: "كِتَا", caret: 5 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("👨‍👩‍👧", 8, 8), { value: "", caret: 0 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("a😀", 3, 3), { value: "a", caret: 1 });
-  assert.deepEqual(backspaceAtCaretWithoutSegmenter("❤️", 2, 2), { value: "", caret: 0 });
-  // Both roads agree wherever a cluster is made of marks.
-  for (const [value, caret] of [["بَ", 2], ["كِتَاب", 6], ["a😀", 3], ["👨‍👩‍👧", 8], ["", 0]] as const)
-    assert.deepEqual(backspaceAtCaretWithoutSegmenter(value, caret, caret), backspaceAtCaret(value, caret, caret), value);
+test("backspace takes the selection, or a whole character with its marks, in an engine without Intl.Segmenter too", () => {
+  const { Segmenter } = Intl;
+  for (const engine of [Segmenter, undefined]) {
+    Object.assign(Intl, { Segmenter: engine });
+    try {
+      assert.deepEqual(backspaceAtCaret("hola", 4, 4), { value: "hol", caret: 3 });
+      assert.deepEqual(backspaceAtCaret("hello", 1, 4), { value: "ho", caret: 1 });
+      assert.deepEqual(backspaceAtCaret("abc", 0, 0), { value: "abc", caret: 0 });
+      assert.deepEqual(backspaceAtCaret("", 0, 0), { value: "", caret: 0 });
+      assert.deepEqual(backspaceAtCaret("abc", null, null), { value: "ab", caret: 2 });
+      // A letter goes with its vowel mark, and a caret between the two takes both.
+      assert.deepEqual(backspaceAtCaret("بَ", 2, 2), { value: "", caret: 0 });
+      assert.deepEqual(backspaceAtCaret("بَ", 1, 1), { value: "", caret: 0 });
+      assert.deepEqual(backspaceAtCaret("كِتَاب", 6, 6), { value: "كِتَا", caret: 5 });
+      // An emoji made of several, a surrogate pair and a variation selector each stay whole, and so does what stands after them.
+      assert.deepEqual(backspaceAtCaret("👨‍👩‍👧", 8, 8), { value: "", caret: 0 });
+      assert.deepEqual(backspaceAtCaret("a😀", 3, 3), { value: "a", caret: 1 });
+      assert.deepEqual(backspaceAtCaret("❤️\nb", 2, 2), { value: "\nb", caret: 0 });
+    } finally {
+      Object.assign(Intl, { Segmenter });
+    }
+  }
 });
 
 // -------------------------------------------------------------------------------------------------------- the picture
@@ -150,10 +142,6 @@ test("a picture dithered onto a ramp by position uses the ramp's colours and not
   assert.deepEqual([...new Set(pixelsOf(mid).map((pixel) => pixel.join(",")))].sort(), ["0,0,0", "255,255,255"]);
   // And two colours are the least it takes: one is a mistake, not a picture.
   assert.throws(() => ditherLumaToRamp(grey([0]), 1, [[0, 0, 0]]), /at least two/);
-  // The brightness path keeps the same promise: ramp colours only.
-  const bright = grey([90, 140, 200, 250]);
-  ditherToRamp(bright, 4, ramp);
-  for (const [r] of pixelsOf(bright)) assert.ok(r === 0 || r === 255, String(r));
 });
 
 // ------------------------------------------------------------------------------------------------ the keyboard's geometry
@@ -196,6 +184,12 @@ test("the key below is the one nearest the middle, not the next in the markup", 
   assert.equal(neighbourKey(rows, 1, "down"), 3);
   assert.equal(neighbourKey(rows, 3, "up"), 1);
   assert.equal(neighbourKey(rows, 2, "next"), 3);
+  // A row half a key aside: two keys are equally far, and the first of them is taken, whichever way a browser rounds.
+  for (const noise of [-0.01, 0, 0.01]) {
+    const aside: KeyBox[] = [0, 40, 80].map((x) => ({ x, y: 0, width: 32, height: 32 })).concat([20 + noise, 60].map((x) => ({ x, y: 40, width: 32, height: 32 })));
+    assert.equal(neighbourKey(aside, 1, "down"), 3);
+    assert.equal(neighbourKey(aside, 3, "up"), 0);
+  }
 });
 
 // -------------------------------------------------------------------------------------------------- the commit decision
@@ -372,6 +366,32 @@ test("the keyboard is one toolbar with one tab stop and a name for every key", (
   // The one tab stop is the first key, and the glyph is not read twice.
   assert.match(html, /data-key-index="0"[^>]*tabindex="0"/);
   assert.match(html, /<span aria-hidden="true" class="fui-keyboard-key-glyph" dir="rtl">ض<\/span>/);
+  // The widest row says how wide a key is.
+  assert.match(html, /style="--fui-keyboard-columns:5"/);
+});
+
+test("a key that is not a character has a glyph and a name of its own, which the provider says and the host can replace", () => {
+  const rows = [[{ value: "", kind: "shift" as const }, { value: "", kind: "backspace" as const }, { value: "", kind: "enter" as const, name: "Send" }, { value: "x", kind: "custom" as const, label: "123" }]];
+  const names = (html: string) => [...html.matchAll(/<button [^>]*aria-label="([^"]*)"/g)].map((match) => match[1]);
+  const html = renderToStaticMarkup(<OnScreenKeyboard label="Keys" rows={rows} />);
+  assert.deepEqual(names(html), ["Shift", "Backspace", "Send", "123"]);
+  assert.deepEqual([...html.matchAll(/class="lucide lucide-([a-z-]+)/g)].map((match) => match[1]), ["arrow-big-up", "delete", "corner-down-left"]);
+  const spanish = renderToStaticMarkup(
+    <LabelsProvider labels={{ onScreenKeyboard: { shift: "Mayúsculas", backspace: "Borrar", usage: "" } }}>
+      <OnScreenKeyboard label="Teclas" labels={{ backspace: "Retroceso" }} rows={rows} />
+    </LabelsProvider>,
+  );
+  assert.deepEqual(names(spanish), ["Mayúsculas", "Retroceso", "Send", "123"]);
+  assert.doesNotMatch(spanish, /aria-describedby|fui-sr-only/, "no line to hear when it is empty");
+});
+
+test("a letter is said in its own language, and a name in that of the page", () => {
+  const html = renderToStaticMarkup(<OnScreenKeyboard label="Keys" rows={[[{ value: "ض", lang: "ar" }, { value: "،", name: "Arabic comma", lang: "ar" }]]} />);
+  const [letter, comma] = [...html.matchAll(/<button [^>]*>/g)].map((match) => match[0]);
+  assert.match(letter!, /aria-label="ض" lang="ar"/);
+  assert.match(comma!, /aria-label="Arabic comma"/);
+  assert.doesNotMatch(comma!, / lang=/);
+  assert.equal(html.match(/<span aria-hidden="true" class="fui-keyboard-key-glyph" dir="ltr" lang="ar">/g)?.length, 2);
 });
 
 test("a dither canvas is an empty, hidden canvas until it paints", () => {
@@ -386,7 +406,7 @@ test("a dither canvas is an empty, hidden canvas until it paints", () => {
 // ------------------------------------------------------------------------------------------------------- the styles
 
 test("the stylesheet carries the shell pieces, each once", () => {
-  for (const piece of [".fui-dither-canvas[data-failed]", ".fui-sidebar-account-menu", ".fui-sidebar-inset-header", ".fui-editable-text", ".fui-keyboard"])
+  for (const piece of [".fui-dither-canvas[data-painted]", ".fui-sidebar-account-menu", ".fui-sidebar-inset-header", ".fui-editable-text", ".fui-keyboard"])
     assert.equal(styleRules(styles).filter((rule) => rule.at.length === 0 && rule.selectors.includes(piece)).length, 1, piece);
   assert.ok(styles.trimEnd().endsWith("}"), "the sheet is closed");
 });
@@ -417,15 +437,21 @@ test("the inset's header is 56 px and its line with the safe area above it, and 
   assert.equal(content["overscroll-behavior"], "contain");
 });
 
-test("the keyboard's keys never shrink past their floor, and give way to the gaps first", () => {
+test("a key of the keyboard is a share of the widest row and as tall as a control, and nothing cuts its letter", () => {
   const key = declared(styles, ".fui-keyboard-key");
-  assert.equal(key["min-inline-size"], "2rem");
-  assert.equal(key["min-block-size"], "2rem");
-  assert.equal(declared(styles, ".fui-keyboard-row").gap, "min(1cqi, var(--fui-space-1))");
   assert.equal(declared(styles, ".fui-keyboard")["container-type"], "inline-size");
-  assert.equal(declared(styles, ".fui-keyboard-key", "(pointer: coarse)")["min-block-size"], "2.75rem");
-  assert.equal(declared(styles, ".fui-keyboard-key:focus-visible").outline, "2px solid var(--fui-focus)");
-  assert.equal(declared(styles, ".fui-keyboard-key:focus-visible", "(forced-colors: active)")["outline-color"], "Highlight");
+  assert.match(key.flex, /^0 1 calc\(\(100cqi \+ .*var\(--fui-keyboard-columns\)/);
+  assert.equal(key["min-inline-size"], "0", "a row never grows past the screen");
+  // The height of a control is 44 px under a finger by itself.
+  assert.equal(key["min-block-size"], "var(--fui-control-height)");
+  const glyph = declared(styles, ".fui-keyboard-key-glyph");
+  assert.deepEqual([glyph["font-size"], glyph["line-height"]], ["1.25rem", "1.6"]);
+  for (const { selectors, declarations } of styleRules(styles))
+    if (/\.fui-keyboard/.test(String(selectors))) for (const [property] of declarations) assert.doesNotMatch(property, /^(overflow|clip|contain$)/, String(selectors));
+  // Flat: a neutral fill, one step more under a pointer and one more while it is pressed.
+  assert.equal(key.background, "var(--fui-fill)");
+  assert.equal(declared(styles, ".fui-keyboard-key:not(:disabled):hover", "(hover: hover)").background, "var(--fui-fill-hover)");
+  assert.equal(declared(styles, ".fui-keyboard-key:not(:disabled):active").background, "var(--fui-fill-press)");
 });
 
 test("the title renamed in place is one of the library's fields, in the title's own type and on its own line", () => {

@@ -58,7 +58,7 @@ test("markdown turns: markers and the quote's bar on the right, the table's head
     const quote = node.querySelector("blockquote")!;
     const head = node.querySelector("th")!;
     const code = node.querySelector(".fui-code-block")!;
-    const body = code.querySelector(".fui-code-block-body")!;
+    const body = code.querySelector("pre")!;
     const line = body.querySelector(".fui-code-line")!;
     const listStyle = getComputedStyle(list);
     const quoteStyle = getComputedStyle(quote);
@@ -74,8 +74,8 @@ test("markdown turns: markers and the quote's bar on the right, the table's head
       codeTextLeft: textBox(line).left - box(body).left,
       // The header follows the page: the file's name starts at the right, the copy key sits at the left.
       headerDirection: getComputedStyle(code.querySelector(".fui-code-block-header")!).direction,
-      copyLeft: box(code.querySelector(".fui-code-block-actions")!).left - box(code).left,
-      nameRight: box(code).right - box(code.querySelector(".fui-code-block-filename")!).right,
+      copyLeft: box(code.querySelector(".fui-code-panel-keys")!).left - box(code).left,
+      nameRight: box(code).right - box(code.querySelector(".fui-code-panel-file")!).right,
       inlineCode: getComputedStyle(node.querySelector("p > code")!).direction,
     };
   });
@@ -86,8 +86,9 @@ test("markdown turns: markers and the quote's bar on the right, the table's head
   expect(layout.quoteBorder).toEqual(["0px", "2px"]);
   expect(layout.quotePadding).toEqual(["0px", "16px"]);
   expect(layout.headAlign).toBe("start");
-  expect(layout.headInset[1]).toBeLessThan(14);
-  expect(layout.headInset[0]).toBeGreaterThan(layout.headInset[1]!);
+  // The first column starts where the text of a fence does.
+  expect(layout.headInset[1]).toBe(16);
+  expect(layout.headInset[0]).toBeGreaterThan(16);
   expect(layout.codeDirection).toBe("ltr");
   expect(layout.codeTextLeft).toBeLessThan(80);
   expect(layout.headerDirection).toBe("rtl");
@@ -106,20 +107,20 @@ test("a message turns: the question sits at the left, the answer's actions start
     return {
       bubbleLeft: box(user.querySelector(".fui-chat-message-body")!).left - box(user).left,
       bubbleRight: box(user).right - box(user.querySelector(".fui-chat-message-body")!).right,
-      // The first action (copy) is the rightmost one, its hit area hanging 8 px past the text's edge.
+      // The first action (copy) is the rightmost one: its mark is at the edge of the words, so the key round it hangs 7 px out.
       copyRight: box(actions.querySelector("button")!).right - box(assistant).right,
       actionsMargin: [getComputedStyle(actions).marginLeft, getComputedStyle(actions).marginRight],
       timeLeftOfCopy: box(actions.querySelector("time")!).right < box(actions.querySelector("button")!).left,
-      // Under the question the row runs the other way: the copy key is at the bubble's side, the left.
+      // Under the question the row ends at the bubble's side, the left: the time, then the copy key with its mark at the edge.
       userCopyLeft: box(userActions.querySelector("button")!).left - box(user).left,
     };
   });
   expect(layout.bubbleLeft).toBe(0);
   expect(layout.bubbleRight).toBeGreaterThan(40);
-  expect(layout.copyRight).toBe(8);
-  expect(layout.actionsMargin).toEqual(["0px", "-8px"]);
+  expect(layout.copyRight).toBe(7);
+  expect(layout.actionsMargin).toEqual(["0px", "-7px"]);
   expect(layout.timeLeftOfCopy).toBe(true);
-  expect(layout.userCopyLeft).toBe(0);
+  expect(layout.userCopyLeft).toBe(-7);
 });
 
 test("activity turns: the sign is at the right with the words beside it, the count and the chevron at the left, and a body under the words", async ({ page }) => {
@@ -132,7 +133,7 @@ test("activity turns: the sign is at the right with the words beside it, the cou
     const chevron = trigger.querySelector(".fui-activity-chevron")!;
     const step = document.querySelector(".fui-search-step")!;
     const sources = document.querySelector(".fui-sources-trigger")!;
-    const previews = [...sources.querySelectorAll(".fui-sources-preview-item")].map((item) => box(item).left);
+    const previews = [...sources.querySelectorAll(".fui-sources-preview > *")].map((item) => box(item).left);
     return {
       sign: right(trigger.querySelector(".fui-activity-icon")!),
       label: right(trigger.querySelector(".fui-activity-label")!),
@@ -140,7 +141,8 @@ test("activity turns: the sign is at the right with the words beside it, the cou
       chevron: [box(chevron).left - box(reasoning).left, box(chevron).width, box(chevron).height],
       triggerAlign: getComputedStyle(trigger).textAlign,
       countLeftOfText: box(step.querySelector(".fui-activity-meta")!).right < box(step.querySelector(".fui-activity-label")!).left,
-      // The stacked marks of a sources trigger overlap towards the reading direction: each next one further left.
+      // The marks of a sources trigger follow the reading direction: each next one further left.
+      previews: previews.length,
       previewsRunLeft: previews.every((left, index) => index === 0 || left < previews[index - 1]!),
       sourcesChevronLeft: box(sources.querySelector(".fui-activity-chevron")!).left - box(sources).left,
       // The arrow of a link that leaves the page points up and to the left.
@@ -161,6 +163,7 @@ test("activity turns: the sign is at the right with the words beside it, the cou
   expect(layout.chevron).toEqual([8, 14, 14]);
   expect(layout.triggerAlign).toBe("start");
   expect(layout.countLeftOfText).toBe(true);
+  expect(layout.previews).toBe(3);
   expect(layout.previewsRunLeft).toBe(true);
   expect(layout.sourcesChevronLeft).toBeLessThan(12);
   expect(layout.openArrow).toBe("-1 1");
@@ -185,54 +188,48 @@ test("the pages a search found keep each address in order: its mark at the right
   expect(layout).toEqual({ mark: 8, host: 8, path: [8, "ltr", "/docs/css/cascade-layers"] });
 });
 
-test("attachments turn: the remove key is at the left of a tile and of a chip, the percentage at the left too", async ({ page }) => {
+test("attachments turn: the remove key is at the left of a tile and of a chip, what a tile says at its right", async ({ page }) => {
   await open(page);
   const layout = await page.evaluate(() => {
-    const box = (element: Element) => element.getBoundingClientRect();
+    /** How far `part` is from the left and the right edge of `whole`. */
+    const inset = (whole: Element, part: string) => {
+      const out = whole.getBoundingClientRect();
+      const box = whole.querySelector(part)!.getBoundingClientRect();
+      return [box.left - out.left, out.right - box.right];
+    };
     const tile = document.querySelector('.fui-attachments:not([data-size]) .fui-attachment[data-variant="grid"][data-status="uploading"]')!;
     const small = document.querySelector('.fui-attachments[data-size="sm"] .fui-attachment[data-variant="grid"]')!;
-    const chip = document.querySelector('.fui-attachment[data-variant="inline"]')!;
-    const chipStyle = getComputedStyle(chip);
+    const chip = document.querySelector('.fui-attachments[data-variant="inline"] .fui-attachment[data-picture]')!;
     return {
-      tileKey: [box(tile.querySelector(".fui-attachment-remove")!).left - box(tile).left, box(tile).right - box(tile.querySelector(".fui-attachment-remove")!).right],
-      smallKey: [box(small.querySelector(".fui-attachment-remove")!).left - box(small).left, box(small).right - box(small.querySelector(".fui-attachment-remove")!).right],
-      percentLeft: box(tile.querySelector(".fui-attachment-percent")!).left - box(tile).left,
-      chipKeyLeft: box(chip.querySelector(".fui-attachment-remove")!).left - box(chip).left,
-      chipPadding: [chipStyle.paddingLeft, chipStyle.paddingRight],
-      chipPreviewRight: box(chip).right - box(chip.querySelector(".fui-attachment-preview")!).right,
+      tileKey: inset(tile, ".fui-attachment-remove"),
+      smallKey: inset(small, ".fui-attachment-remove"),
+      tag: inset(tile, ".fui-attachment-tag")[1],
+      mark: inset(tile, ".fui-attachment-preview")[1],
+      chipKey: inset(chip, ".fui-attachment-remove")[0],
+      chipPicture: inset(chip, ".fui-attachment-preview")[1],
     };
   });
-  // 6 px from the tile's inline end (its border is 1 px), which is the left.
-  expect(layout.tileKey[0]).toBe(7);
-  expect(layout.tileKey[1]).toBeGreaterThan(60);
-  expect(layout.smallKey[0]).toBe(5);
-  expect(layout.smallKey[1]).toBeGreaterThan(25);
-  expect(layout.percentLeft).toBe(5);
-  expect(layout.chipKeyLeft).toBe(5);
-  expect(layout.chipPadding).toEqual(["4px", "6px"]);
-  expect(layout.chipPreviewRight).toBe(7);
+  // The key is 24 px at 4 px of the corner of a tile of 96 or 56 px; the mark and the percentage share an edge.
+  expect(layout).toEqual({ tileKey: [4, 68], smallKey: [4, 28], tag: 8, mark: 8, chipKey: 6, chipPicture: 6 });
 });
 
-test("the composer turns: tools at the right, send at the left, and beside it the bars of a recording with its clock on their right", async ({ page }) => {
+test("the composer turns: tools at the right, send at the left, and a recording last of the tools with its clock left of the bars", async ({ page }) => {
   await open(page);
   const layout = await page.evaluate(() => {
     const box = (element: Element) => element.getBoundingClientRect();
     const composer = document.querySelector(".fui-composer")!;
-    const voice = composer.querySelector('.fui-voice-button[data-status="recording"]')!;
+    const voice = composer.querySelector('.fui-composer-tools > .fui-voice > .fui-voice-button[data-status="recording"]')!;
+    const send = box(composer.querySelector(".fui-composer-send")!);
+    const clock = box(voice.querySelector(".fui-voice-text")!);
     return {
       toolsRight: box(composer).right - box(composer.querySelector(".fui-composer-tools")!).right,
-      sendLeft: box(composer.querySelector(".fui-composer-send")!).left - box(composer).left,
+      sendLeft: send.left - box(composer).left,
       inputDirection: getComputedStyle(composer.querySelector("textarea")!).direction,
-      // The key opens away from the send key, so its bars stay where the microphone was.
-      sendThenBarsThenClock:
-        box(composer.querySelector(".fui-composer-send")!).right < box(voice.querySelector(".fui-signal-meter")!).left &&
-        box(voice.querySelector(".fui-signal-meter")!).right < box(voice.querySelector(".fui-voice-text")!).left,
+      // The key opens towards the send key, so its bars stay where the microphone was.
+      sendThenClockThenBars: send.right < clock.left && clock.right < box(voice.querySelector(".fui-signal-meter")!).left,
     };
   });
-  expect(layout.toolsRight).toBeLessThan(12);
-  expect(layout.sendLeft).toBeLessThan(12);
-  expect(layout.inputDirection).toBe("rtl");
-  expect(layout.sendThenBarsThenClock).toBe(true);
+  expect(layout).toEqual({ toolsRight: 9, sendLeft: 9, inputDirection: "rtl", sendThenClockThenBars: true });
 });
 
 test("marks that draw a direction are mirrored; a tick is not", async ({ page }) => {
@@ -265,21 +262,20 @@ test("an answer arriving ends in a caret at the left of its last letter", async 
     .toBe(true);
 });
 
-test("forced colors: a chip and the question have an edge, a pressed key a Highlight bar, a voice Highlight bars, a failed file a dashed edge", async ({ page }) => {
+test("forced colors: a chip, a file and the question have an edge, a pressed key and what is pointed at a Highlight bar, a voice Highlight bars", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await open(page);
   const system = await palette(page);
   expect(new Set(Object.values(system)).size).toBeGreaterThan(3);
 
   // A citation chip was a fill: now an edge in the link's ink; while its source is pointed at, a Highlight bar under it.
-  expect(await style(page, ".fui-citation-chip", ["outlineStyle", "outlineWidth", "outlineColor"])).toEqual({ outlineStyle: "solid", outlineWidth: "1px", outlineColor: system.LinkText });
+  expect(await style(page, ".fui-citation-chip", ["borderTopStyle", "borderTopWidth", "borderTopColor"])).toEqual({ borderTopStyle: "solid", borderTopWidth: "1px", borderTopColor: system.LinkText });
   expect((await style(page, ".fui-citation-chip", ["content"], "::after")).content).toBe("none");
   await page.locator(".fui-citation-chip").first().hover();
   await expect(page.locator(".fui-citation-chip").first()).toHaveAttribute("data-active", "true");
   expect(await style(page, ".fui-citation-chip[data-active]", ["backgroundColor", "height", "position"], "::after")).toEqual({ backgroundColor: system.Highlight, height: "2px", position: "absolute" });
   // The card of the same source, in the list below, carries a bar at its start.
   expect(await style(page, ".fui-source-card[data-active]", ["backgroundColor", "width"], "::before")).toEqual({ backgroundColor: system.Highlight, width: "3px" });
-  expect(await style(page, ".fui-source-number", ["outlineStyle", "outlineColor"])).toEqual({ outlineStyle: "solid", outlineColor: system.LinkText });
   await page.mouse.move(0, 0);
 
   // The question's bubble.
@@ -289,38 +285,37 @@ test("forced colors: a chip and the question have an edge, a pressed key a Highl
     outlineColor: system.CanvasText,
   });
 
-  // A pressed toggle: a Highlight edge and a bar under its label, on a pseudo-element. An unpressed one has neither.
+  // A pressed toggle: a bar under its label, on a pseudo-element. An unpressed one has the edge of a button and nothing else.
   const pressed = '.fui-composer-pill[data-state="on"]';
-  expect(await style(page, pressed, ["borderTopColor", "borderTopWidth", "borderTopStyle"])).toEqual({ borderTopColor: system.Highlight, borderTopWidth: "1px", borderTopStyle: "solid" });
   expect(await style(page, pressed, ["backgroundColor", "height", "position", "bottom"], "::after")).toEqual({ backgroundColor: system.Highlight, height: "3px", position: "absolute", bottom: "2px" });
   const off = '.fui-composer-pill[data-state="off"]';
   expect((await style(page, off, ["content"], "::after")).content).toBe("none");
-  expect((await style(page, off, ["borderTopColor"])).borderTopColor).not.toBe(system.Highlight);
+  for (const pill of [pressed, off]) expect(await style(page, pill, ["borderTopColor", "borderTopWidth", "borderTopStyle"])).toEqual({ borderTopColor: system.ButtonText, borderTopWidth: "1px", borderTopStyle: "solid" });
   // The bar is inside the pill and under its label.
   const bar = await page.locator(pressed).evaluate((node) => {
     const pill = node.getBoundingClientRect();
-    const label = node.querySelector("span")!.getBoundingClientRect();
-    const after = getComputedStyle(node, "::after");
-    return { width: Number.parseFloat(after.width), pill: pill.width, underLabel: pill.bottom - 2 - 3 >= label.bottom - 6 };
+    const words = document.createRange();
+    words.selectNodeContents(node);
+    return { width: Number.parseFloat(getComputedStyle(node, "::after").width), pill: pill.width, air: pill.bottom - 2 - 3 - words.getBoundingClientRect().bottom };
   });
   expect(bar.width).toBeGreaterThan(bar.pill - 12);
-  expect(bar.underLabel).toBe(true);
+  expect(bar.air).toBeGreaterThanOrEqual(0);
 
   // Recording: the bars that follow the voice in Highlight. Of a dictation that failed, the line that is cut in the colour of text.
   const bars = (status: string) => style(page, `.fui-voice-button[data-status="${status}"] .fui-signal-meter > i`, ["backgroundColor"]);
   expect(await bars("recording")).toEqual({ backgroundColor: system.Highlight });
   expect(await bars("error")).toEqual({ backgroundColor: system.CanvasText });
-  // What failed has a dashed edge.
-  expect((await style(page, '.fui-attachment[data-variant="grid"][data-status="error"]', ["borderTopStyle"])).borderTopStyle).toBe("dashed");
-  expect((await style(page, '.fui-attachment[data-variant="grid"][data-status="ready"]', ["borderTopStyle"])).borderTopStyle).toBe("solid");
-  // A tile's remove key is a disc over the picture: it gets an edge, and the focus ring when it has focus.
+  // A file was a fill: now an edge, the same for one that failed, which says so with its mark and in words.
+  for (const status of ["ready", "error"])
+    expect(await style(page, `.fui-attachment[data-status="${status}"]`, ["outlineStyle", "outlineWidth", "outlineColor"])).toEqual({ outlineStyle: "solid", outlineWidth: "1px", outlineColor: system.CanvasText });
+  // The remove key of a tile has the edge of a button, and the focus ring when it has focus.
   const remove = '.fui-attachment[data-variant="grid"] .fui-attachment-remove';
-  expect(await style(page, remove, ["outlineStyle", "outlineWidth", "outlineColor"])).toEqual({ outlineStyle: "solid", outlineWidth: "1px", outlineColor: system.ButtonText });
+  expect(await style(page, remove, ["borderTopStyle", "borderTopWidth", "borderTopColor"])).toEqual({ borderTopStyle: "solid", borderTopWidth: "1px", borderTopColor: system.ButtonText });
   await page.locator(remove).first().focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
   await expect(page.locator(remove).first()).toBeFocused();
-  expect((await style(page, remove, ["outlineWidth"])).outlineWidth).not.toBe("1px");
+  expect(await style(page, remove, ["outlineStyle", "outlineWidth"])).toEqual({ outlineStyle: "solid", outlineWidth: "2px" });
 
   // A search at work: the light that goes round its mark has the colour of text, and the still cells are a quarter of it.
   const mark = '.fui-search-activity[data-status="running"] .fui-agent-mark';
@@ -328,7 +323,7 @@ test("forced colors: a chip and the question have an edge, a pressed key a Highl
   expect(await page.locator(mark).first().evaluate((node) => getComputedStyle(node).getPropertyValue("--fui-light-1").trim())).toBe("CanvasText");
 
   // The composer's focus was a border colour and a shadow: now a ring.
-  await page.locator(".fui-composer-input").focus();
+  await page.locator(".fui-composer-input").first().focus();
   await page.keyboard.press("End");
   expect(await style(page, ".fui-composer", ["outlineStyle", "outlineWidth", "outlineColor"])).toEqual({ outlineStyle: "solid", outlineWidth: "2px", outlineColor: system.Highlight });
 });
@@ -339,24 +334,20 @@ test("on paper: no actions, no bubble, a message keeps to its page and code wrap
   await page.emulateMedia({ media: "print" });
   expect((await style(page, ".fui-message-actions", ["display"])).display).toBe("none");
   expect((await style(page, ".fui-chat-message", ["breakInside"])).breakInside).toBe("avoid");
-  expect(await style(page, '.fui-chat-message[data-role="user"] > .fui-chat-message-body', ["backgroundColor", "paddingLeft", "borderTopLeftRadius"])).toEqual({
-    backgroundColor: "rgba(0, 0, 0, 0)",
-    paddingLeft: "0px",
-    borderTopLeftRadius: "0px",
-  });
+  expect(await style(page, '.fui-chat-message[data-role="user"] > .fui-chat-message-body', ["backgroundColor", "paddingLeft"])).toEqual({ backgroundColor: "rgba(0, 0, 0, 0)", paddingLeft: "0px" });
   expect((await style(page, ".fui-code-block .fui-code-line", ["whiteSpace"])).whiteSpace).toBe("pre-wrap");
-  expect((await style(page, ".fui-code-block-body", ["overflowX"])).overflowX).toBe("visible");
-  expect((await style(page, ".fui-code-block-actions", ["display"])).display).toBe("none");
+  expect((await style(page, ".fui-code-block pre", ["overflowX"])).overflowX).toBe("visible");
+  expect((await style(page, ".fui-code-panel-keys", ["display"])).display).toBe("none");
   // A long line folds instead of running off the sheet.
   await page.goto("/iframe.html?id=tests-ai-chat--markdown-and-code&viewMode=story&globals=theme:light");
   await expect(page.locator(".fui-code-block").first()).toBeVisible();
-  const widest = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".fui-code-block-body, .fui-markdown > pre")].map((node) => node.scrollWidth - node.clientWidth)));
+  const widest = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".fui-code-block pre, .fui-markdown > pre")].map((node) => node.scrollWidth - node.clientWidth)));
   expect(widest).toBeLessThanOrEqual(1);
 });
 
 test("the chevron of @fabrials/ui's Disclosure keeps its own size beside the chat styles", async ({ page }) => {
   await open(page, "light", "/iframe.html?id=tests-controls--disclosures&viewMode=story");
-  // Both sheets are on the page: the chat one used to shrink this chevron to 14 px and fade it.
+  // Both sheets are on the page, and the one of the chat has a chevron of its own, smaller and muted.
   const sheets = await page.evaluate(() => {
     const text = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).map((rule) => rule.cssText).join("\n");
     return { ui: text.includes(".fui-disclosure-summary"), ai: text.includes(".fui-activity-chevron") };

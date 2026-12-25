@@ -1,22 +1,27 @@
 "use client";
-import { useId } from "react";
 import { CalendarDays } from "lucide-react";
 import {
-  Button,
+  Calendar,
+  Field,
+  FieldError,
+  IconButton,
   Input,
-  Label,
   Popover,
   PopoverContent,
   PopoverTrigger,
+  parseISODate,
+  toISODate,
 } from "@fabrials/ui";
-import { Calendar } from "@/components/ui/calendar";
+
 export interface DateRangeValue {
   from: string;
   to: string;
 }
-function day(value: Date) {
-  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
-}
+
+// One key opens the calendar of both: the browser's own icon in each field would be a second and a third.
+const PLAIN = "[&::-webkit-calendar-picker-indicator]:hidden";
+
+/** Two dates to type, and a calendar to choose both at once. A day is `yyyy-mm-dd`, with no hour and no time zone in it. */
 export function DateRangePicker({
   value,
   onChange,
@@ -28,78 +33,50 @@ export function DateRangePicker({
   min?: string;
   required?: boolean;
 }) {
-  const id = useId();
+  const reversed = value.to !== "" && value.from > value.to;
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-40 flex-1 space-y-1.5">
-          <Label htmlFor={`${id}-from`}>Start date</Label>
-          <Input
-            id={`${id}-from`}
-            name="from"
-            type="date"
-            value={value.from}
-            min={min}
-            required={required}
-            onChange={(e) =>
-              onChange({
-                from: e.target.value,
-                to: value.to && value.to < e.target.value ? "" : value.to,
-              })
+    <div className="flex flex-wrap items-end gap-3">
+      <Field label="Start date" required={required} className="min-w-40 flex-1">
+        <Input
+          name="from"
+          type="date"
+          className={PLAIN}
+          value={value.from}
+          min={min}
+          onChange={({ target }) => onChange({ from: target.value, to: value.to < target.value ? "" : value.to })}
+        />
+      </Field>
+      <Field label="End date" required={required} className="min-w-40 flex-1">
+        <Input
+          name="to"
+          type="date"
+          className={PLAIN}
+          value={value.to}
+          min={value.from || min}
+          aria-invalid={reversed || undefined}
+          onChange={({ target }) => onChange({ ...value, to: target.value })}
+        />
+      </Field>
+      <Popover>
+        <PopoverTrigger
+          render={
+            <IconButton label="Open calendar" variant="outline">
+              <CalendarDays aria-hidden />
+            </IconButton>
+          }
+        />
+        <PopoverContent className="w-auto p-0" align="end" aria-label="Calendar">
+          <Calendar
+            mode="range"
+            selected={{ from: parseISODate(value.from), to: parseISODate(value.to) }}
+            onSelect={(range) =>
+              onChange({ from: range?.from ? toISODate(range.from) : "", to: range?.to ? toISODate(range.to) : "" })
             }
+            disabled={min ? { before: parseISODate(min)! } : undefined}
           />
-        </div>
-        <div className="min-w-40 flex-1 space-y-1.5">
-          <Label htmlFor={`${id}-to`}>End date</Label>
-          <Input
-            id={`${id}-to`}
-            name="to"
-            type="date"
-            value={value.to}
-            min={value.from || min}
-            required={required}
-            onChange={(e) => onChange({ ...value, to: e.target.value })}
-          />
-        </div>
-        <Popover>
-          <PopoverTrigger
-            render={
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Open calendar"
-              />
-            }
-          >
-            <CalendarDays className="size-4" />
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="end">
-            <Calendar
-              mode="range"
-              selected={{
-                from: value.from
-                  ? new Date(`${value.from}T12:00:00`)
-                  : undefined,
-                to: value.to ? new Date(`${value.to}T12:00:00`) : undefined,
-              }}
-              onSelect={(range) =>
-                onChange({
-                  from: range?.from ? day(range.from) : "",
-                  to: range?.to ? day(range.to) : "",
-                })
-              }
-              disabled={
-                min ? { before: new Date(`${min}T00:00:00`) } : undefined
-              }
-            />
-          </PopoverContent>
-        </Popover>
-      </div>
-      {value.to && value.from > value.to && (
-        <p role="alert" className="text-sm text-destructive">
-          End date must follow start date.
-        </p>
-      )}
+        </PopoverContent>
+      </Popover>
+      {reversed && <FieldError className="basis-full">The end date has to come after the start date.</FieldError>}
     </div>
   );
 }

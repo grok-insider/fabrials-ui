@@ -23,13 +23,13 @@ import {
   type DateMatcher,
   type DateRange,
 } from "./dates";
+import { useIsMobile } from "./device";
 import { useFieldControl } from "./field-context";
 import { IconKey } from "./icon-key";
 import { dateFormat, numberFormat } from "./intl";
 import { useLabels, useLocale } from "./labels";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { assignRef, classes } from "./shared";
-import { useIsMobile } from "./use-media-query";
 
 export { firstDayOfWeek, isSameDay, matchesDate, parseISODate, toISODate, type DateMatcher, type DateRange } from "./dates";
 

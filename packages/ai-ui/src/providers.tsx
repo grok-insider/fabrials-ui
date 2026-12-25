@@ -42,17 +42,7 @@ import { ProviderIcon } from "./provider-icon";
 import { resetExpirySummary, soonestExpiry, validTimestamp } from "./reset-expiry";
 import { classes } from "./shared";
 
-/** One provider: how much is left of each limit and when it comes back, the facts it gives, and the reset credits. */
-export function ProviderCard({
-  provider,
-  labels,
-  locale: ownLocale,
-  timeZone,
-  now: ownNow,
-  headingLevel = 2,
-  children,
-  ...props
-}: ComponentProps<"section"> & {
+type ProviderReadingsProps = Omit<ComponentProps<"div">, "children"> & {
   provider: ProviderOutput;
   labels?: SomeOf<ProviderCardLabels>;
   /** The language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English. */
@@ -61,12 +51,23 @@ export function ProviderCard({
   timeZone?: string;
   /** The moment the resets are counted from. By default the shared clock, which the server cannot read. */
   now?: number | null;
-  /** The level of the provider's name. Every level looks the same. */
-  headingLevel?: AccountsHeadingLevel;
-}) {
-  const locale = useLocale(ownLocale);
-  const now = useNow(ownNow);
-  const text = useWords("providerCard", providerCardLabels, labels);
+};
+
+/** One provider: how much is left of each limit and when it comes back, the facts it gives, and the reset credits. */
+export function ProviderCard({
+  provider,
+  labels,
+  locale,
+  timeZone,
+  now,
+  headingLevel = 2,
+  children,
+  ...props
+}: ComponentProps<"section"> &
+  Pick<ProviderReadingsProps, "provider" | "labels" | "locale" | "timeZone" | "now"> & {
+    /** The level of the provider's name. Every level looks the same. */
+    headingLevel?: AccountsHeadingLevel;
+  }) {
   return (
     <Card {...props}>
       <CardHeader>
@@ -77,7 +78,7 @@ export function ProviderCard({
         </CardAction>
       </CardHeader>
       <CardContent>
-        <ProviderReadings locale={locale} now={now} provider={provider} text={text} timeZone={timeZone} />
+        <ProviderReadings labels={labels} locale={locale} now={now} provider={provider} timeZone={timeZone} />
       </CardContent>
       {children}
     </Card>
@@ -92,8 +93,18 @@ const remark = (line: Remark) => (line.type === "text" ? line.value : line.text)
 /** The provider's text lines for reset credits, which have no kind of their own: the inventory says the same, and better. */
 const isResetCredit = (line: MetricLine) => line.label.startsWith("Reset") || line.label === "Limit reset credits";
 
-/** The content of a `ProviderCard`, for a place that is a plate already. */
-export function ProviderReadings({ provider, text, ...reader }: Reader & { provider: ProviderOutput; text: ProviderCardLabels }) {
+/** What a `ProviderCard` has under its name, without the plate: for a card of yours, or a row that opens. */
+export function ProviderReadings({
+  provider,
+  labels,
+  locale: ownLocale,
+  timeZone,
+  now: ownNow,
+  className,
+  ...props
+}: ProviderReadingsProps) {
+  const reader = { now: useNow(ownNow), locale: useLocale(ownLocale), timeZone };
+  const text = useWords("providerCard", providerCardLabels, labels);
   const failures: Remark[] = [];
   const limits: Progress[] = [];
   const facts: Remark[] = [];
@@ -103,7 +114,7 @@ export function ProviderReadings({ provider, text, ...reader }: Reader & { provi
     else (line.kind === "error" ? failures : facts).push(line);
   }
   return (
-    <div className="fb-readings">
+    <div {...props} className={classes("fb-readings", className)}>
       {failures.map((line, index) => (
         <Notice key={index} role="status">
           {remark(line)}

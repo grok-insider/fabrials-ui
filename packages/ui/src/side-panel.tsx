@@ -3,11 +3,11 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type RefObject } from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
+import { useMediaQuery } from "./device";
 import { Dialog, DialogOverlay, DialogPortal } from "./dialog";
 import { IconKey, type IconKeyProps } from "./icon-key";
 import { useLabels } from "./labels";
 import { classes, type StyledProps } from "./shared";
-import { useMediaQuery } from "./use-media-query";
 
 export type SidePanelLabels = {
   /** What a screen reader says for the edge that drags. */

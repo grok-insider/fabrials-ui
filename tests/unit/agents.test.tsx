@@ -200,27 +200,27 @@ test("a picture being made says what it does and how far it got, a failure says 
   assert.doesNotMatch(offers, /tooltip/);
 });
 
-test("an upload with a progress is a progressbar with a ring; a finished one fades its count", () => {
+test("an upload with a progress is a progressbar with a ring, and a finished one says what it is", () => {
   const uploading = renderToStaticMarkup(
     <AttachmentChip item={{ id: "a", name: "q3.xlsx", mediaType: "application/vnd.ms-excel", status: "uploading", progress: 0.64 }} variant="grid" />,
   );
   assert.match(uploading, /role="progressbar"/);
   assert.match(uploading, /aria-valuenow="64"/);
-  assert.match(uploading, /fui-attachment-ring/);
+  assert.match(uploading, /class="fui-attachment-ring" data-skeleton="hide"/);
   assert.match(uploading, /stroke-dashoffset:36/);
   const done = renderToStaticMarkup(<AttachmentChip item={{ id: "a", name: "q3.xlsx", mediaType: "application/pdf", status: "ready", progress: 1 }} variant="grid" />);
-  assert.match(done, /<span aria-hidden="true" class="fui-attachment-percent" data-done="true">100%<\/span>/);
-  assert.doesNotMatch(done, /fui-attachment-ring/);
+  assert.match(done, /<span aria-hidden="true" class="fui-attachment-tag">XLSX<\/span>/);
+  assert.doesNotMatch(done, /fui-attachment-ring|100%/);
   const chip = renderToStaticMarkup(<AttachmentChip item={{ id: "a", name: "q3.xlsx", mediaType: "application/pdf", status: "uploading", progress: 0.5 }} />);
   assert.match(chip, /Uploading 50%/);
   assert.match(renderToStaticMarkup(<Attachments items={[{ id: "a", name: "a.pdf", mediaType: "application/pdf" }]} size="sm" variant="grid" />), /data-size="sm"/);
 });
 
-test("the composer carries the working light while busy, unless told not to", () => {
-  const busy = renderToStaticMarkup(<ChatComposer onSubmit={() => {}} status="streaming" />);
+test("the composer carries the working light while it sends, unless told not to", () => {
+  const busy = renderToStaticMarkup(<ChatComposer onSubmit={() => {}} status="submitting" />);
   assert.match(busy, /data-working="true"/);
   assert.match(busy, /fui-working-light/);
-  assert.doesNotMatch(renderToStaticMarkup(<ChatComposer onSubmit={() => {}} status="streaming" working={false} />), /fui-working-light/);
+  assert.doesNotMatch(renderToStaticMarkup(<ChatComposer onSubmit={() => {}} status="submitting" working={false} />), /fui-working-light/);
   assert.doesNotMatch(renderToStaticMarkup(<ChatComposer onSubmit={() => {}} />), /fui-working-light/);
 });
 

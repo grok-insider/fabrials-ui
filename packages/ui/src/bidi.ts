@@ -1,6 +1,5 @@
-// Origin: Fabrials, 0.12 (from Radiant's lib/lang/foreign and exercise/lang-text). No directive, no React: a Server
-// Component, a formatter or a test can call it. The tables are fixed, not read from `Intl`, so the server and the browser
-// always agree.
+// No directive and no React: a Server Component, a formatter or a test can call it. The tables are fixed, not read from `Intl`,
+// so the server and the browser always agree.
 
 type Direction = "ltr" | "rtl";
 
