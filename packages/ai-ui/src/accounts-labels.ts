@@ -307,7 +307,6 @@ export type PrivateHistoryLabels = {
   /** Before the first letters of an installation's identifier. */
   machine: string;
   kinds: { quota: string; history: string; request: string };
-  quotaPercent: (label: string, percent: string) => string;
   /** A limit and what it reads: "Weekly limit: 42%". */
   quotaLine: (label: string, value: string) => string;
   quotaOf: (used: string, limit: string) => string;
@@ -315,7 +314,6 @@ export type PrivateHistoryLabels = {
   historyLine: (label: string, amount: string, resets: string | null) => string;
   requestLine: (model: string, input: string, output: string) => string;
   unknownModel: string;
-  zero: string;
 };
 export const privateHistoryLabels: PrivateHistoryLabels = {
   title: "Private history",
@@ -328,14 +326,12 @@ export const privateHistoryLabels: PrivateHistoryLabels = {
   loadingOlder: "Loading older observations…",
   machine: "Installation",
   kinds: { quota: "Quota reading", history: "Limit sample", request: "Request" },
-  quotaPercent: (label, percent) => `${label}: ${percent}%`,
   quotaLine: (label, value) => `${label}: ${value}`,
   quotaOf: (used, limit) => `${used} of ${limit}`,
   quotaNotReported: "Quota not reported",
   historyLine: (label, amount, resets) => `${label}: ${amount}${resets ? `, resets ${resets}` : ""}`,
   requestLine: (model, input, output) => `${model}: ${input} tokens in, ${output} out`,
   unknownModel: "Unknown model",
-  zero: "0",
 };
 
 export type ApiKeyFormLabels = {
