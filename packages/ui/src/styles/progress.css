@@ -435,6 +435,14 @@
       animation-delay: 0.1s;
     }
   }
+  @media (forced-colors: active) {
+    /* Its cells are gradients, which a forced palette drops. */
+    .fui-spinner::before,
+    .fui-spinner::after {
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
   /* Words that name what is happening now: the ink breathes between full and muted. */
   .fui-shimmer-text {
     display: inline-block;
