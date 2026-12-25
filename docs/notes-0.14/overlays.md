@@ -280,3 +280,5 @@ Elsewhere:
 - **The glyph of an error.** Notices, toasts and questions say it with the octagon of `tone-glyphs.tsx`; `StatePanel` says it with a circle (`AlertCircle`). One of the two should go.
 - **A bar that is dragged.** The edge of a `SidePanel` is neutral under the pointer and Stormlight only with the focus. `ResizableHandle` (`card.css`) turns Stormlight under the pointer too.
 - **`"mod"` in a shortcut.** The example "With its shortcut" of `IconButton` (`examples/actions.tsx`) writes `["⌘", "K"]`, which a PC prints as well. It is `["mod", "K"]` now.
+- **The settings dialog.** `SettingsDialogPage` (`stories/overlays.stories.tsx`) holds vertical `Tabs`, which have no rail and no inset of their own since *controls*. In a wide window their words stand 12 px to the left of the title, and the first tab touches the line of the header. That `TabsList` wants a padding of `calc(var(--fui-dialog-pad) - 0.75rem)`, as it has on a phone.
+- **Counting icons.** An `Alert` whose host passes its own icon keeps the glyph of its tone in the page, hidden by CSS. A browser test counts what is seen (`svg:visible`), as `answers-012.spec.ts` does.
