@@ -147,7 +147,7 @@ Motion answers a person, data or work in progress. It shows what changed and get
 | An amount changes | The fill moves to the new amount; the ink of a ruler and its mark move together | `Progress`, `Meter` |
 | A voice is heard | Five bars follow the level, up in 45 ms and down in 160 | `SignalMeter`, `VoiceInputButton`, `RecorderPanel`, `LivePill` |
 | A recording or a video plays | The line of time goes with the sound | `AudioPlayer`, `VideoPlayer` |
-| Words arrive while someone speaks | The new words fade in one after another while the room opens; a word already there keeps its place in the line | `LiveText` |
+| Words arrive while someone speaks | The new words fade in one after another while the room opens; a word already there keeps its place in the line. One that can still be corrected is muted, and takes its ink in 150 ms once it is settled | `LiveText`, `LivePill` |
 | An answer is written | A caret in the filament stands after the last word and blinks only while the stream waits; where the host fades each new word in, in 130 ms, the words say it and there is no caret | `ChatMessage streaming`, `caret={false}` |
 | Something is live | Its marker breathes | `StatusDot pulse` |
 | A number changes | Its digits roll | `NumberTicker` |

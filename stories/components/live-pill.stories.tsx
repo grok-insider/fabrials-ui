@@ -12,10 +12,11 @@ const meta = {
   component: LivePill,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { state: "listening", label: "Listening", text: "Move the review to Thursday", level: 0.6 },
+  args: { state: "listening", label: "Listening", text: "Move the review to Thursday", settled: 15, level: 0.6 },
   argTypes: {
     state: { control: "inline-radio", options: ["listening", "working", "done", "failed"] },
     level: { control: { type: "range", min: 0, max: 1, step: 0.05 } },
+    settled: { control: { type: "range", min: 0, max: 27, step: 1 } },
     action: { control: false },
   },
 } satisfies Meta<typeof LivePill>;

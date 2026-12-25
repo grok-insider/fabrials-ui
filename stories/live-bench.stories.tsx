@@ -52,6 +52,9 @@ function Rtl({ lang, children }: { lang: string; children: ReactNode }) {
 
 const SAID = "Move the review to Thursday at ten and ask Marta for the two invoices";
 const SAID_ARABIC = "انقل المراجعة إلى الخميس الساعة العاشرة واطلب من مرتا الفاتورتين";
+/** How much of each is settled: the words after it can still be corrected. */
+const SETTLED = "Move the review to Thursday at ten".length;
+const SETTLED_ARABIC = "انقل المراجعة إلى الخميس الساعة العاشرة".length;
 const stopKey = (label: string) => (
   <IconButton label={label} size="icon-sm" variant="secondary">
     <Square aria-hidden fill="currentColor" strokeWidth={0} />
@@ -152,6 +155,11 @@ function Bench() {
               <LiveText text={`${SAID}.`} />
             </p>
           </Case>
+          <Case title="Its end can still be corrected" width={288}>
+            <p style={{ margin: 0 }}>
+              <LiveText settled={SETTLED} text={`${SAID}.`} />
+            </p>
+          </Case>
           <Case title="Arabic, with a number" width={288}>
             <p dir="rtl" lang="ar" style={{ margin: 0 }}>
               <LiveText text={`${SAID_ARABIC} رقم 1042.`} />
@@ -175,6 +183,9 @@ function Bench() {
           </Case>
           <Case title="Listening, older words leave">
             <LivePill label="Listening" level={0.9} state="listening" text={SAID} />
+          </Case>
+          <Case title="Listening, the last words can still be corrected">
+            <LivePill label="Listening" level={1} settled={SETTLED} state="listening" text={SAID} />
           </Case>
           <Case title="Listening, words that run against the page">
             <LivePill label="Listening" level={0.9} state="listening" text={SAID_ARABIC} />
@@ -272,7 +283,7 @@ function Bench() {
       <Block title="Right to left" description="The mask, the light, the row and the key turn with the page; a clock keeps reading minutes then seconds.">
         <Rtl lang="ar">
           <div style={row}>
-            <LivePill label="يستمع" level={0.9} state="listening" text={SAID_ARABIC} />
+            <LivePill label="يستمع" level={0.9} settled={SETTLED_ARABIC} state="listening" text={SAID_ARABIC} />
             <LivePill action={stopKey("إيقاف")} label="يستمع" level={0.6} state="listening" text="انقل المراجعة" />
             <LivePill label="جارٍ التفريغ" state="working" text={SAID_ARABIC} />
             <LivePill label="الميكروفون محجوب" state="failed" />
@@ -299,7 +310,7 @@ type LiveBench = {
   level: (loud: number) => void;
   /** A number in place of the signal. */
   steady: (loud: number) => void;
-  text: (soFar: string, done?: boolean) => void;
+  text: (soFar: string, done?: boolean, settled?: number) => void;
   state: (next: LivePillProps["state"] | null, label?: string) => void;
   renders: number;
 };
@@ -313,13 +324,13 @@ function Driven() {
   const [level] = useState(() => createSignal());
   const [steady, setSteady] = useState<number>();
   const [pill, setPill] = useState<{ state: LivePillProps["state"]; label: string } | null>({ state: "listening", label: "Listening" });
-  const [{ text, done }, setText] = useState({ text: "", done: false });
+  const [{ text, done, settled }, setText] = useState<{ text: string; done: boolean; settled?: number }>({ text: "", done: false });
   useEffect(() => {
     window.__live = {
       renders: window.__live?.renders ?? 0,
       level: level.set,
       steady: setSteady,
-      text: (soFar, last = false) => setText({ text: soFar, done: last }),
+      text: (soFar, last = false, settled) => setText({ text: soFar, done: last, settled }),
       state: (state, label = "") => setPill(state && { state, label }),
     };
   }, [level]);
@@ -329,11 +340,11 @@ function Driven() {
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-5)" }}>
       <div data-slot="driven-pill" style={{ display: "flex", justifyContent: "center", minBlockSize: "2.375rem" }}>
-        {pill ? <LivePill action={<IconButton label="Stop"><Square aria-hidden /></IconButton>} label={pill.label} level={steady ?? level} state={pill.state} text={text} /> : null}
+        {pill ? <LivePill action={<IconButton label="Stop"><Square aria-hidden /></IconButton>} label={pill.label} level={steady ?? level} settled={settled} state={pill.state} text={text} /> : null}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 20rem))", gap: "var(--fui-space-5)" }}>
         <p data-slot="driven-text" style={{ margin: 0 }}>
-          <LiveText done={done} text={text} />
+          <LiveText done={done} settled={settled} text={text} />
         </p>
         <p data-slot="plain-text" style={{ margin: 0 }}>
           {text}
