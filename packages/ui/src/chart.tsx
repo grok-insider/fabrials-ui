@@ -46,7 +46,7 @@ export type SeriesChartLabels = {
   show?: (series: string) => string;
   /** @deprecated 0.14: as `hide`. */
   showOnly?: (series: string) => string;
-  /** @deprecated 0.14: the key of a series leaves it alone on the chart, so there is no "Only" beside it. */
+  /** @deprecated 0.14: the key of a series shows it by itself, so there is no "Only" beside it. */
   only?: string;
   /** @deprecated 0.14: a second press on that key brings them all back. */
   showAll?: string;
@@ -89,8 +89,8 @@ export type SeriesChartProps = Omit<ComponentProps<"div">, "children"> & {
 type Drawn = { key: string; label: string; pattern: SwatchPattern; style: CSSProperties; values: (number | null)[] };
 
 /**
- * Bars or lines over one scale. The legend leaves one series alone, the pointer and the arrow keys read a point, and a table with
- * every value is there for a screen reader.
+ * Bars or lines over one scale. The legend shows one series by itself, the pointer and the arrow keys read a point, and a table
+ * with every value is there for a screen reader.
  */
 export function SeriesChart({
   data,
@@ -136,7 +136,7 @@ export function SeriesChart({
   return (
     <div {...props} className={classes("fui-chart", className)}>
       {all.length > 1 ? (
-        <ChartLegend>
+        <ChartLegend aria-label={caption}>
           {all.map((item) => (
             <LegendItem
               hidden={!shown.includes(item)}
@@ -181,24 +181,27 @@ const frameSize = (element: HTMLElement) => ({ width: element.clientWidth, heigh
 /** What measures a text. It is `null` where there is no canvas, as in the page a product's own tests draw in, which is asked once. */
 let pen: CanvasRenderingContext2D | null | undefined;
 
-/** How wide a text is in the font of an element, every digit as wide as a 0. It is a new function when the page has loaded a font. */
-function useTextWidth(ref: RefObject<HTMLElement | null>) {
-  const [textWidth, setTextWidth] = useState<((text: string) => number) | null>(null);
+/** The size of an element's font and how wide a text is in it, every digit as wide as a 0. It is read again when the page has loaded a font. */
+function useFont(ref: RefObject<HTMLElement | null>) {
+  const [font, setFont] = useState<Pick<PlotOptions, "textSize" | "textWidth"> | null>(null);
   useEffect(() => {
     const read = () => {
       const { fontFamily, fontSize, fontWeight } = getComputedStyle(ref.current!);
-      setTextWidth(() => (text: string) => {
-        if (pen === undefined) pen = document.createElement("canvas").getContext("2d");
-        if (!pen) return 7 * text.length;
-        pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
-        return pen.measureText(text.replace(/\d/g, "0")).width;
+      setFont({
+        textSize: parseFloat(fontSize) || 12,
+        textWidth: (text) => {
+          if (pen === undefined) pen = document.createElement("canvas").getContext("2d");
+          if (!pen) return 7 * text.length;
+          pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+          return pen.measureText(text.replace(/\d/g, "0")).width;
+        },
       });
     };
     read();
     document.fonts?.addEventListener("loadingdone", read);
     return () => document.fonts?.removeEventListener("loadingdone", read);
   }, [ref]);
-  return textWidth;
+  return font;
 }
 
 type PlotProps = Pick<PlotOptions, "height" | "kind" | "lineType" | "stacked" | "write"> & {
@@ -212,13 +215,10 @@ type PlotProps = Pick<PlotOptions, "height" | "kind" | "lineType" | "stacked" | 
 /** The scale and the series, and a crosshair on the point that the pointer or the arrow keys are at, with a tip of what they are there. */
 function Plot({ caption, height, kind, labels, lineType, names, series, stacked, titles, write }: PlotProps) {
   const { ref, width } = useElementSize<HTMLDivElement>(undefined, { measure: frameSize });
-  const textWidth = useTextWidth(ref);
+  const font = useFont(ref);
   const plot = useMemo(
-    () =>
-      width && textWidth
-        ? layOut({ height, kind, lineType, names, series: series.map(({ values }) => values), stacked, textWidth, width, write })
-        : null,
-    [height, kind, lineType, names, series, stacked, textWidth, width, write],
+    () => (width && font ? layOut({ ...font, height, kind, lineType, names, series: series.map(({ values }) => values), stacked, width, write }) : null),
+    [font, height, kind, lineType, names, series, stacked, width, write],
   );
   const drawing = useMemo(
     () =>
@@ -238,13 +238,13 @@ function Plot({ caption, height, kind, labels, lineType, names, series, stacked,
             </text>
           ))}
           {plot.names.map(({ index, text, x }) => (
-            <text key={index} textAnchor="middle" x={x} y={height - 6}>
+            <text key={index} textAnchor="middle" x={x} y={plot.base}>
               {text}
             </text>
           ))}
         </>
       ),
-    [height, plot, series, width],
+    [plot, series, width],
   );
 
   const [point, setPoint] = useState<number | null>(null);
@@ -408,7 +408,7 @@ export type LegendItemProps = Omit<ComponentProps<"span">, "children" | "color" 
   hidden?: boolean;
   /** Puts the series on the chart or takes it off. With it, or with `onOnly`, the item is a button that says in `aria-pressed` whether it is on. */
   onToggle?: (shown: boolean) => void;
-  /** What a press does then: it leaves the series alone on the chart, or brings the others back. `onToggle` is left for a press with a modifier key. */
+  /** What a press does then: it shows the series by itself, or brings the others back. `onToggle` is left for a press with a modifier key. */
   onOnly?: () => void;
   /** @deprecated 0.14: a key has no words but the name of its series. */
   labels?: Partial<SeriesChartLabels>;
@@ -423,7 +423,8 @@ export function LegendItem({ label, color, pattern = "solid", hidden = false, on
     </>
   );
   const press = (event: MouseEvent) => {
-    if (onOnly && !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)) onOnly();
+    const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+    if (onOnly && !(modified && onToggle)) onOnly();
     else onToggle?.(hidden);
   };
   return (
@@ -479,7 +480,7 @@ export type ColorRampProps = Omit<ComponentProps<"div">, "children"> & {
 
 /**
  * The colours of a map or a heat map, read from one end to the other: the lowest value, a bar painted in steps sampled from
- * `stops`, the highest, and any ticks between. The bar itself is decoration to a screen reader, which hears "from 0 to 100".
+ * `stops`, the highest, and any ticks between. In their place a screen reader hears "from 0 to 100".
  */
 export function ColorRamp({ min, max, stops, steps = 10, marks, label, format, labels: ownLabels, locale: ownLocale, className, ...props }: ColorRampProps) {
   const labels = useLabels("colorRamp", COLOR_RAMP_LABELS, ownLabels);
@@ -490,16 +491,16 @@ export function ColorRamp({ min, max, stops, steps = 10, marks, label, format, l
   return (
     <div className={classes("fui-color-ramp", className)} data-slot="color-ramp" {...props}>
       {label ? <span className="fui-color-ramp-label">{label}</span> : null}
-      <div className="fui-color-ramp-scale">
+      <div aria-hidden="true" className="fui-color-ramp-scale">
         <span className="fui-color-ramp-end">{write(min)}</span>
-        <span aria-hidden="true" className="fui-color-ramp-bar" data-cells={cells.length}>
+        <span className="fui-color-ramp-bar" data-cells={cells.length}>
           {cells.map((paint, index) => (
             <span key={index} style={{ background: paint }} />
           ))}
         </span>
         <span className="fui-color-ramp-end">{write(max)}</span>
         {marks?.length ? (
-          <span aria-hidden="true" className="fui-color-ramp-marks">
+          <span className="fui-color-ramp-marks">
             {marks.map((mark) => (
               <span
                 className="fui-color-ramp-mark"

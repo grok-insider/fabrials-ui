@@ -1,6 +1,6 @@
 # Migrating to 0.12
 
-0.12 is additive: nothing is removed and nothing is renamed. A product on 0.11 can take it without changing a line, except a product that relied on the browser's language for dates and numbers, which sets `LabelsProvider locale` once (see [Words and locale](#words-and-locale)). One default changed on purpose: `NumberTicker` no longer counts up from zero when it is first seen, and the lengths of a few movements did ([What moves and when](#what-moves-and-when)). This note says what is new, what a product can now delete, and the few places where something looks or behaves differently. Each section below was written with the change it describes; the plan they follow is `docs/plan-0.12.md`.
+0.12 is additive: nothing is removed and nothing is renamed. A product on 0.11 can take it without changing a line, except a product that relied on the browser's language for dates and numbers, which sets `LabelsProvider locale` once (see [Words and locale](#words-and-locale)). One default changed on purpose: `NumberTicker` no longer counts up from zero when it is first seen, and the lengths of a few movements did ([What moves and when](#what-moves-and-when)). This note says what is new, what a product can now delete, and the few places where something looks or behaves differently. Each section below was written with the change it describes.
 
 
 ## The chat pieces: right to left, forced colors, print

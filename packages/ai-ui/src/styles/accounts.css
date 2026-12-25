@@ -169,18 +169,6 @@
   }
   .fb-consumption {
     --fui-item-inset: 0px;
-    container: fb-consumption / inline-size;
-  }
-  /* Three figures in two columns: the last one takes the row that it would leave half empty, and stays as large as the two over it.
-     Stat measures a figure against its cell, and the cell of this one is as wide as both of theirs. */
-  @container fb-consumption (min-width: 19rem) and (max-width: 28.49rem) {
-    .fb-consumption > .fui-stat-group > :last-child {
-      grid-column: 1 / -1;
-    }
-    .fb-consumption > .fui-stat-group > :last-child > .fui-stat-value {
-      min-block-size: 0;
-      font-size: min(var(--fui-text-figure), (50cqi - var(--fui-space-5)) / (8 * 0.56));
-    }
   }
   /* What a title has at its end is 8 px over what is under it, at both of its sizes. */
   .fb-consumption .fui-section-header,

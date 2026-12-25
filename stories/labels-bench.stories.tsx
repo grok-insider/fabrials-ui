@@ -136,7 +136,7 @@ export function App() {
 }`;
 
 /** The Spanish a product would set once, in its own client provider. */
-export const SPANISH: FabrialsLabels = {
+const SPANISH: FabrialsLabels = {
   chart: {
     label: "Etiqueta",
     noValue: "Sin valor",
@@ -187,7 +187,7 @@ export const SPANISH: FabrialsLabels = {
 };
 
 /** The Arabic a right-to-left product would set. */
-export const ARABIC: FabrialsLabels = {
+const ARABIC: FabrialsLabels = {
   chart: {
     label: "البيان",
     noValue: "لا قيمة",
@@ -403,6 +403,7 @@ function Bench({ probe = false }: { probe?: boolean }) {
 
 const meta = {
   title: "Tests/Labels",
+  excludeStories: ["LABEL_DEFAULTS"],
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 

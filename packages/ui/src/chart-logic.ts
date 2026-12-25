@@ -114,7 +114,8 @@ export const dotPath = (points: readonly (Point | null)[]) =>
 
 /**
  * The bars of a series as one path: an upright stroke for each, as wide as the path's stroke. What stands on another bar starts
- * `apart` pixels late, so that the plate shows between them. A value too small for a pixel gets one: it is not nothing.
+ * `apart` pixels late, so that the plate shows between them. A value too small for a pixel gets one, because it is not nothing:
+ * on another bar it is the last one of that bar, and the stack ends where it should.
  */
 export function barPath(spans: readonly Span[], x: (index: number) => number, y: (value: number) => number, apart = 1): string {
   let path = "";
@@ -122,9 +123,10 @@ export function barPath(spans: readonly Span[], x: (index: number) => number, y:
     if (!span || span[0] === span[1]) return;
     const [from, to] = span;
     const way = to > from ? -1 : 1;
-    const start = Math.round(y(from)) + (from === 0 ? 0 : way * apart);
-    const length = Math.max((Math.round(y(to)) - start) * way, from === 0 ? 1 : 0);
-    if (length > 0) path += `M${x(index)},${start}v${way * length}`;
+    const start = Math.round(y(from));
+    const room = (Math.round(y(to)) - start) * way;
+    const late = from === 0 ? 0 : Math.min(apart, room - 1);
+    path += `M${x(index)},${start + way * late}v${way * Math.max(room - late, 1)}`;
   });
   return path;
 }
@@ -193,9 +195,7 @@ export function fitNames(count: number, x: (index: number) => number, width: (in
 
 /* The plot */
 
-/** Over the plot, room for half of the highest number; under it, for the names; beside a line, for the dot on its last point. */
-const HEAD = 8;
-const FOOT = 24;
+/** Beside a line, room for the dot on its last point. */
 const INSET = 6;
 /** Between a number of the axis and the plot. */
 const APART = 8;
@@ -209,22 +209,27 @@ export type PlotOptions = {
   /** The values of each series, one for each point. */
   series: readonly (readonly (number | null)[])[];
   stacked: boolean;
+  /** The size of the font of the numbers and the names, in pixels, and how wide a text is in it. */
+  textSize: number;
   textWidth: (text: string) => number;
   width: number;
   write: (value: number) => string;
 };
 
 /** Everything a plot draws, in pixels of its frame, or nothing when the frame has no room for it. */
-export function layOut({ height, kind, lineType, names, series, stacked, textWidth, width, write }: PlotOptions) {
-  const foot = height - FOOT;
+export function layOut({ height, kind, lineType, names, series, stacked, textSize, textWidth, width, write }: PlotOptions) {
+  // Over the plot, room for half of the highest number; under it, for the names. A number has as much room as two and a half of them.
+  const head = Math.round((textSize * 2) / 3);
+  const foot = height - Math.round(textSize * 2);
+  const steps = Math.floor((foot - head) / ((textSize * 8) / 3));
   const spans = spansOf(series, stacked);
-  const marks = ticks(spans.flat().flatMap((span) => span ?? []), Math.max(1, Math.min(4, Math.floor((foot - HEAD) / 32))));
+  const marks = ticks(spans.flat().flatMap((span) => span ?? []), Math.max(1, Math.min(4, steps)));
   const numbers = marks.map((value) => ({ value, text: write(value) }));
   const left = Math.ceil(Math.max(...numbers.map(({ text }) => textWidth(text)))) + APART;
-  if (width <= left + 2 * INSET || foot <= HEAD) return null;
+  if (width <= left + 2 * INSET || foot <= head) return null;
   const low = marks[0]!;
   const high = marks.at(-1)!;
-  const y = (value: number) => HEAD + ((high - value) / (high - low)) * (foot - HEAD);
+  const y = (value: number) => head + ((high - value) / (high - low)) * (foot - head);
   const stepped = kind === "line" && lineType === "step";
   const { nearest, step, x } = placePoints(names.length, left, width, kind === "bar" || stepped ? undefined : INSET);
   const bars = placeBars(step, stacked ? 1 : series.length);
@@ -233,6 +238,8 @@ export function layOut({ height, kind, lineType, names, series, stacked, textWid
     zero: Math.round(y(0)),
     nearest,
     scale: numbers.map(({ value, text }) => ({ value, text, y: Math.round(y(value)) })),
+    /** The line that the names stand on, and those that show. */
+    base: height - Math.round(textSize / 2),
     names: fitNames(names.length, x, (point) => textWidth(names[point]!), width).map(({ index, x }) => ({ index, x, text: names[index]! })),
     /** The path of each series and how wide its stroke is; for a line, also its points with a gap on both sides. */
     series: series.map((values, index) => {
@@ -248,7 +255,7 @@ export function layOut({ height, kind, lineType, names, series, stacked, textWid
       return {
         path: `M${middle},0V${foot}`,
         band,
-        dots: kind === "bar" ? [] : series.map((values) => (values[point] == null ? "" : `M${middle},${round(y(values[point]))}h0`)),
+        dots: kind === "bar" ? [] : series.map((values) => (values[point] == null ? "" : `M${middle},${(stepped ? Math.round : round)(y(values[point]))}h0`)),
         edge: middle > width / 2 ? ("right" as const) : ("left" as const),
         beside: Math.min(middle, width - middle) + (kind === "bar" ? bars.group / 2 : 4),
       };
@@ -261,8 +268,8 @@ export function layOut({ height, kind, lineType, names, series, stacked, textWid
 const NONE: ReadonlySet<string> = new Set();
 
 /**
- * The series that are off the chart after a press on `key` in its legend. A press leaves that series alone, and brings them all
- * back when it was alone. With `one` it takes just that series off or puts it back. A chart is never left with nothing on it.
+ * The series that are off the chart after a press on `key` in its legend. A press shows that series by itself, and brings them
+ * all back when it already was. With `one` it takes just that series off or puts it back. A chart is never left with nothing on it.
  */
 export function pressSeries(hidden: ReadonlySet<string>, keys: readonly string[], key: string, one: boolean): ReadonlySet<string> {
   // Of what the host shows now all may have been off, and then none is.

@@ -133,8 +133,9 @@ export function ErrorState({
 }: ErrorStateProps) {
   const text = useLabels("errorState", ERROR_LABELS, labels);
   const id = reference ?? digestOf(error);
-  // Only the id is there to be copied exactly, so only the id is in the mono face.
-  const [before, after] = id ? text.reference(id).split(id) : [];
+  // Only the id is there to be copied exactly, so only the id is in the mono face. A host's words may shorten it.
+  const words = id ? text.reference(id) : "";
+  const at = id ? words.lastIndexOf(id) : -1;
   return (
     <StatePanel
       {...props}
@@ -164,9 +165,15 @@ export function ErrorState({
         <>
           <span className="fui-error-state-reference">
             <span>
-              {before}
-              <code>{id}</code>
-              {after}
+              {at < 0 ? (
+                words
+              ) : (
+                <>
+                  {words.slice(0, at)}
+                  <code>{id}</code>
+                  {words.slice(at + id.length)}
+                </>
+              )}
             </span>
             <CopyButton copiedLabel={text.copied} label={text.copyReference} size="icon-xs" value={id} />
           </span>

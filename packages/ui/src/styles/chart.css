@@ -9,6 +9,7 @@
   .fui-chart-frame {
     position: relative;
     min-width: 0;
+    border-radius: var(--fui-radius-plate);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
     touch-action: pan-y pinch-zoom;
@@ -44,15 +45,25 @@
     flex-wrap: wrap;
     column-gap: var(--fui-space-1);
     margin-inline-start: calc(-1 * var(--fui-space-1-5));
+    overflow-wrap: anywhere;
   }
   .fui-chart-legend-item {
     display: inline-flex;
   }
+  /* A name without room for it goes on in another line, and its key stays on the first one. */
+  .fui-chart-legend-static,
+  .fui-chart-legend-toggle,
+  .fui-chart-tip-name {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--fui-space-1-5);
+  }
+  :is(.fui-chart-legend-item, .fui-chart-tip) .fui-chart-swatch {
+    margin-block-start: calc((1lh - 0.625rem) / 2);
+  }
   .fui-chart-legend-static,
   .fui-chart-legend-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--fui-space-1-5);
+    align-content: center;
     min-block-size: 2rem;
     padding: 0 var(--fui-space-1-5);
     border: 0;
@@ -89,7 +100,7 @@
     stroke-linecap: round;
   }
   /* The tip stands beside the crosshair, on the side with more room. Where that is not enough what is before it gives way, so the
-     tip never leaves the plot. */
+     tip never leaves the plot by a side. */
   .fui-chart-tips {
     position: absolute;
     inset: 0;
@@ -107,6 +118,7 @@
   }
   .fui-chart-tip {
     display: grid;
+    flex: none;
     gap: var(--fui-space-2);
     min-width: 8rem;
     max-width: 100%;
@@ -120,6 +132,7 @@
     font-family: var(--fui-font-sans);
     font-size: var(--fui-text-xs);
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
   .fui-chart-tip p {
     margin: 0;
@@ -134,34 +147,21 @@
     padding: 0;
     list-style: none;
   }
-  .fui-chart-tip-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--fui-space-4);
-  }
-  .fui-chart-tip-name {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-1-5);
-    min-width: 0;
+  /* The number has the room it asks for and the name what is left. */
+  .fui-chart-tip-row,
+  .fui-chart-tip-total {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--fui-space-4);
   }
   .fui-chart-tip-name,
   .fui-chart-tip-none {
     color: var(--muted-foreground);
   }
-  .fui-chart-tip-name > span:last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   .fui-chart-tip-value {
     font-weight: var(--fui-weight-medium);
   }
   .fui-chart-tip-total {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--fui-space-4);
     padding-top: var(--fui-space-2);
     border-top: 1px solid var(--border);
     font-weight: var(--fui-weight-semibold);
@@ -293,11 +293,17 @@
     height: 2rem;
   }
   .fui-stat-group {
+    container: fui-stat-group / inline-size;
+    contain-intrinsic-inline-size: 9.5rem;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
     overflow: hidden;
     border-radius: var(--fui-radius-plate);
     background: var(--card);
+  }
+  /* Four figures are four in a row or two and two, never three and one: under four of the narrowest cells each asks for half. */
+  .fui-stat-group:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 9.5rem), min(50%, (38rem - 100%) * 999)), 1fr));
   }
   /* One plate: the figures share it and a soft line, short of the plate's edges, stands between them. Each figure draws the line
      on its start side and above it; the plate clips the ones of the first column and the first row. A cell has a width of its
@@ -327,18 +333,29 @@
     top: -1px;
     border-block-start-width: 1px;
   }
-  /* A figure is as large as its cell allows, down to 1.25rem, and never breaks in two. Stat counts how many digits wide it is, and
+  /* A figure is as large as its cell allows, down to the size of the text, and does not break in two. Stat counts how many digits wide it is, and
      a digit of the display face, a little over half an em, sets the size. Every figure counts as eight at least: that covers most
      of them, so the figures of a row are of one size. A longer one stands on their baseline: its line is as tall as theirs, and an
      eighth of a line is under the baseline. The line is counted from the size the figure has, so one that a host makes smaller gets
      no gap over it. */
   @container fui-stat (min-width: 0) {
     .fui-stat-value {
-      --fui-figure-line: min(1em * max(var(--fui-figure-digits), 8) / 8, clamp(1.25rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure)));
+      --fui-figure-line: min(1em * max(var(--fui-figure-digits), 8) / 8, clamp(1rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure)));
       align-content: end;
       min-block-size: var(--fui-figure-line);
       padding-block-end: calc((var(--fui-figure-line) - 1em) / 8);
-      font-size: clamp(1.25rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure));
+      font-size: clamp(1rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure));
+    }
+  }
+  /* Three figures in two columns: the last one takes the row it would leave half empty, as large as the two over it, though its
+     cell is as wide as both of theirs. */
+  @container fui-stat-group (min-width: 19rem) and (max-width: 28.49rem) {
+    .fui-stat-group > :last-child:nth-child(2n + 3) {
+      grid-column: 1 / -1;
+    }
+    .fui-stat-group > :last-child:nth-child(2n + 3) > .fui-stat-value {
+      min-block-size: 0;
+      font-size: min(var(--fui-text-figure), (50cqi - var(--fui-space-5)) / (8 * 0.56));
     }
   }
   @media (forced-colors: active) {

@@ -1,6 +1,7 @@
 // Geometry and behaviour of the structure pieces in a real browser: what jsdom cannot see (layout, hit testing,
 // the library's own event order). Engine-agnostic on purpose: the assertions read computed geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
+import { box as boxOf } from "./geometry";
 
 const open = async (page: Page, id: string, width = 1440) => {
   await page.setViewportSize({ width, height: 1000 });
@@ -183,6 +184,14 @@ test("the resizable handle moves with the arrows, Home and End, and a disabled h
   await expect(page.getByRole("separator", { name: "Resize the reader", exact: true })).toHaveAttribute("data-separator", "disabled");
 });
 
+test("the grip of a handle is on the middle of its line from right to left, and forced colours keep the line", async ({ page }) => {
+  await open(page, "tests-structure--navigation");
+  const handle = page.getByRole("separator", { name: "غيّر عرض القائمة" });
+  expect((await boxOf(handle.locator(".fui-resizable-grip"))).cx).toBeCloseTo((await boxOf(handle)).cx, 0);
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await handle.evaluate((node) => getComputedStyle(node).backgroundColor === getComputedStyle(document.body).color)).toBe(true);
+});
+
 test("the recipe of a switcher: it opens on the current link, Tab goes through the links, Escape returns focus to its trigger", async ({ page }) => {
   await open(page, "tests-structure--navigation");
   const trigger = page.getByRole("button", { name: "Switch mailbox: ana@example.test" });
@@ -303,17 +312,19 @@ test.describe("a toolbar on a phone keeps its targets at 44 px", () => {
       const touch = bars.find((bar) => bar.label === "Message actions, touch")!;
       expect(touch.height).toBe(44);
       expect(touch.boxes.filter(([width]) => width === 44).length).toBe(3);
-      // Outside a toolbar a button's 44 px grow with the text.
-      const outside = await page.evaluate(() => {
-        const button = document.createElement("button");
-        button.className = "fui-button";
-        button.dataset.size = "icon";
-        document.body.append(button);
-        const box = button.getBoundingClientRect();
-        button.remove();
-        return [Math.round(box.width), Math.round(box.height)];
-      });
-      expect(outside).toEqual([44 * (scale / 100), 44 * (scale / 100)]);
+      expect(bars.find((bar) => bar.label === "Tools")!.boxes, "a vertical bar").toEqual([[44, 44], [44, 44]]);
+      // Outside a toolbar a button's 44 px grow with the text, and a parent that stretches its items leaves the square as it is.
+      const outside = await page.evaluate(() =>
+        ["", "display: grid; inline-size: 300px", "display: flex; block-size: 200px"].map((parent) => {
+          const box = document.body.appendChild(document.createElement("div"));
+          box.style.cssText = parent;
+          box.innerHTML = '<button class="fui-button" data-size="icon"></button>';
+          const { width, height } = box.firstElementChild!.getBoundingClientRect();
+          box.remove();
+          return [Math.round(width), Math.round(height)];
+        }),
+      );
+      expect(outside).toEqual(Array(3).fill([44 * (scale / 100), 44 * (scale / 100)]));
     });
   }
 });
