@@ -13,12 +13,18 @@ const attrs = (value: Record<string, string | boolean | undefined>) => value as 
 const InsideGroup = createContext(false);
 
 /**
- * A list of records: a `ul` with no bullets and no padding. It is the size container the rows answer to
- * (`@container fui-item-group`), so a row in a narrow pane and a row in a wide one use the same markup.
- * `bordered` adds a hairline above the first row; every row carries its own hairline below, so the list is
- * closed at the bottom without doubling.
+ * A list of records: a `ul` with no bullets and no padding, and a hairline between its rows. It is the size container
+ * the rows answer to (`@container fui-item-group`), so a row in a narrow pane and a row in a wide one use the same
+ * markup. Straight inside a `CardContent` its rows run from edge to edge of the card, with their text on the card's line.
  */
-export function ItemGroup({ className, bordered = false, ...props }: ComponentProps<"ul"> & { bordered?: boolean }) {
+export function ItemGroup({
+  className,
+  bordered = false,
+  ...props
+}: ComponentProps<"ul"> & {
+  /** A hairline above the first row and below the last, for a list that stands on the page rather than in a plate. */
+  bordered?: boolean;
+}) {
   return (
     <InsideGroup.Provider value>
       <ul data-slot="item-group" data-bordered={bordered ? "" : undefined} className={classes("fui-item-group", className)} {...props} />
@@ -27,24 +33,24 @@ export function ItemGroup({ className, bordered = false, ...props }: ComponentPr
 }
 
 export type ItemProps = useRender.ComponentProps<"li"> & {
-  /** `default` is a row of a list. `outline` and `muted` are standalone items (a boxed row, a quiet well). */
+  /** `default` is a row of a list. `outline` and `muted` stand alone: a boxed row, a quiet well. */
   variant?: "default" | "outline" | "muted";
-  /** `default` is the middle size; `md` names it too. */
+  /** `default` has the padding of a plate; `md` names it too. `sm` is a denser row, still 44 px tall at least. */
   size?: "default" | "md" | "sm";
-  /** The record that is open in the detail pane: a soft Stormlight fill and a 2 px bar on the inline-start edge. The link inside says the same with `aria-current`. */
+  /** The record that is open in the detail pane: the row is filled. The link inside says the same with `aria-current`. */
   current?: boolean;
-  /** Picked for a bulk action: the same fill, no bar. A checked native checkbox inside an `ItemCheck` does it without this prop. */
+  /** Picked for a bulk action: the row is tinted. A checked box inside an `ItemCheck` does it without this prop. */
   selected?: boolean;
   /** Not yet read: the title takes weight 600 (add `ItemUnread` and a screen-reader word inside the link). */
   unread?: boolean;
-  /** The whole row is the target of the link or button in its title (`ItemLink` or `ItemTitle` with a link): it stretches over the row, and hover paints the row. */
+  /** The whole row is the target of the link or button in its title (`ItemLink`, or a link in `ItemTitle`), and answers to the pointer. */
   stretch?: boolean;
 };
 
 /**
  * One record. Inside an `ItemGroup` it is a `li`; alone it is a `div`. The root carries only the row: a 44 px minimum,
- * a hairline below, hover, current and selected fills. With `ItemMedia`, `ItemContent` and `ItemActions` as children
- * it also lays them out in a row; without them (a host that draws its own grid inside) it adds nothing.
+ * its hairline and its states. With `ItemMedia`, `ItemContent` and `ItemActions` as children it also lays them out in a
+ * row; without them (a host that draws its own grid inside) it adds nothing.
  */
 export function Item({ className, variant = "default", size = "default", current, selected, unread, stretch, render, ...props }: ItemProps) {
   const inGroup = useContext(InsideGroup);
@@ -90,7 +96,7 @@ export function ItemLink({ current, render, className, ...props }: ItemLinkProps
   });
 }
 
-/** Leading visual: an icon in a small box (`variant="icon"`), an image or avatar (`variant="image"`), or bare. */
+/** Leading visual: an icon on a small tile (`variant="icon"`), a picture in a square (`variant="image"`), or anything as it is (an avatar). */
 export function ItemMedia({ variant = "default", className, render, ...props }: useRender.ComponentProps<"div"> & { variant?: "default" | "icon" | "image" }) {
   return useRender({
     defaultTagName: "div",
@@ -111,7 +117,10 @@ export function ItemTitle({ className, render, ...props }: useRender.ComponentPr
 export function ItemDescription({ className, render, ...props }: useRender.ComponentProps<"p">) {
   return useRender({ defaultTagName: "p", render, props: mergeProps<"p">(attrs({ className: classes("fui-item-description", className), "data-slot": "item-description" }), props) });
 }
-/** Controls of the row (a star, a menu): they sit above the stretched target, so they stay separate targets. */
+/**
+ * The end of the row: readings and controls (a time, a star, a menu), above the stretched target, so they stay targets of
+ * their own. In a list narrower than 24rem a lone one keeps its place, and several go under the text.
+ */
 export function ItemActions({ className, render, ...props }: useRender.ComponentProps<"div">) {
   return useRender({ defaultTagName: "div", render, props: mergeProps<"div">(attrs({ className: classes("fui-item-actions", className), "data-slot": "item-actions" }), props) });
 }
@@ -119,21 +128,21 @@ export function ItemActions({ className, render, ...props }: useRender.Component
 export function ItemControl({ className, render, ...props }: useRender.ComponentProps<"span">) {
   return useRender({ defaultTagName: "span", render, props: mergeProps<"span">(attrs({ className: classes("fui-item-control", className), "data-slot": "item-control" }), props) });
 }
-/** A full-width line above the content (shadcn name). */
+/** A full-width line of 12 px above the content: a title on one side, a time on the other (shadcn name). */
 export function ItemHeader({ className, render, ...props }: useRender.ComponentProps<"div">) {
   return useRender({ defaultTagName: "div", render, props: mergeProps<"div">(attrs({ className: classes("fui-item-header", className), "data-slot": "item-header" }), props) });
 }
-/** A full-width line below the content (shadcn name). */
+/** A full-width line of 12 px below the content (shadcn name). */
 export function ItemFooter({ className, render, ...props }: useRender.ComponentProps<"div">) {
   return useRender({ defaultTagName: "div", render, props: mergeProps<"div">(attrs({ className: classes("fui-item-footer", className), "data-slot": "item-footer" }), props) });
 }
-/** The 44 by 44 label of a row's checkbox: the whole square is the target and the native box stays 16 px. Above the stretched target. */
+/** The label of a row's check box, above the stretched target. The target is 44 by 44 px; the row gives the box no more room than the box needs, beside the title. */
 export function ItemCheck({ className, render, ...props }: useRender.ComponentProps<"label">) {
   return useRender({ defaultTagName: "label", render, props: mergeProps<"label">(attrs({ className: classes("fui-item-check", className), "data-slot": "item-check" }), props) });
 }
-/** The unread marker: a 6 px square in ink (never Stormlight). Decorative: say "unread" in the link's text for screen readers. */
+/** The unread mark: the square of a `StatusDot`, in ink. Inside an `ItemTitle` it hangs in the margin of the row. Decorative: say "unread" in the link's text for screen readers. */
 export function ItemUnread({ className, render, ...props }: useRender.ComponentProps<"span">) {
-  return useRender({ defaultTagName: "span", render, props: mergeProps<"span">(attrs({ className: classes("fui-item-unread", className), "data-slot": "item-unread", "aria-hidden": true }), props) });
+  return useRender({ defaultTagName: "span", render, props: mergeProps<"span">(attrs({ className: classes("fui-status-dot fui-item-unread", className), "data-slot": "item-unread", "aria-hidden": true }), props) });
 }
 
 /**

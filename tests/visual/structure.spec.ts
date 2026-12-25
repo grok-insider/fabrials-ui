@@ -31,13 +31,73 @@ test("a stretched item: the row is the target, controls above it are their own, 
   expect(ring).toEqual({ outline: "solid", offset: "-2px", position: "absolute", own: "none" });
 });
 
-test("the current row has a 2 px Stormlight bar and the soft fill; a checked row has the fill and no bar", async ({ page }) => {
+test("the open row is a fill and a ticked one a tint; in forced colors a bar marks the open row and the tick the other", async ({ page }) => {
   await open(page, "tests-structure--items");
   const rows = page.locator("ul[aria-label='Messages'] > li");
-  const bar = await rows.nth(2).evaluate((element) => ({ width: getComputedStyle(element, "::before").width, content: getComputedStyle(element, "::before").content }));
-  expect(bar.width).toBe("2px");
-  const checked = await rows.nth(1).evaluate((element) => getComputedStyle(element, "::before").content);
-  expect(checked).toBe("none");
+  const look = (index: number) => rows.nth(index).evaluate((row) => ({ fill: getComputedStyle(row).backgroundColor, weight: getComputedStyle(row.querySelector("h3")!).fontWeight, bar: getComputedStyle(row, "::before").content }));
+  const [ticked, current] = [await look(1), await look(2)];
+  expect(ticked.fill).not.toBe(current.fill);
+  expect([ticked.bar, current.bar]).toEqual(["none", "none"]);
+  expect(current.weight).toBe(ticked.weight);
+  await page.emulateMedia({ forcedColors: "active" });
+  expect([(await look(1)).bar, (await look(2)).bar]).toEqual(["none", '""']);
+  expect(await rows.nth(1).getByRole("checkbox").isChecked()).toBe(true);
+});
+
+test("titles start on one line whether read or not, the box stands beside the title, and a star adds nothing to a row", async ({ page }) => {
+  await open(page, "tests-structure--items");
+  const rows = page.locator("ul[aria-label='Messages'] > li");
+  const lines = await rows.evaluateAll((items) =>
+    items.map((row) => {
+      const box = (selector: string) => row.querySelector(selector)?.getBoundingClientRect();
+      const link = box("h3 a")!;
+      const check = box("input")!;
+      const first = (row.querySelector("h3 a") as HTMLElement).getClientRects()[0]!;
+      const pad = parseFloat(getComputedStyle(row).paddingTop) + parseFloat(getComputedStyle(row).borderTopWidth) + parseFloat(getComputedStyle(row).paddingBottom);
+      return { title: link.left, off: check.top + check.height / 2 - (first.top + first.height / 2), slack: row.getBoundingClientRect().height - pad - box(".fui-item-content")!.height };
+    }),
+  );
+  expect(new Set(lines.map(({ title }) => title)).size).toBe(1);
+  for (const { off, slack } of lines) {
+    expect(Math.abs(off)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(slack)).toBeLessThanOrEqual(0.5);
+  }
+  // The mark of an unread row hangs in the margin, on the middle of the title's line.
+  const mark = await rows.first().evaluate((row) => {
+    const [dot, title] = [row.querySelector(".fui-item-unread")!, row.querySelector("h3")!].map((node) => node.getBoundingClientRect());
+    return { start: dot!.left - row.getBoundingClientRect().left, off: dot!.top + dot!.height / 2 - (title!.top + title!.height / 2) };
+  });
+  expect(mark).toEqual({ start: 7, off: 0 });
+});
+
+test("in a narrow list several actions go under the text, on its line, and a lone switch keeps the end of its row", async ({ page }) => {
+  await open(page, "tests-structure--items", 390);
+  for (const [name, side] of [["Messages", "left"], ["رسائل", "right"]] as const) {
+    const rows = await page.locator(`ul[aria-label='${name}'] > li`).evaluateAll(
+      (items, edge) =>
+        items.map((row) => {
+          const [text, actions] = [".fui-item-content", ".fui-item-actions"].map((selector) => row.querySelector(selector)!.getBoundingClientRect());
+          return { off: actions![edge] - text![edge], below: actions!.top - text!.bottom };
+        }),
+      side,
+    );
+    expect(rows.length).toBeGreaterThan(1);
+    for (const { off, below } of rows) {
+      expect(Math.abs(off)).toBeLessThanOrEqual(0.5);
+      expect(below).toBeGreaterThanOrEqual(0);
+    }
+  }
+  const settings = await page.locator("ul[aria-label='Settings, narrow'] > li").evaluateAll((items) =>
+    items.map((row) => {
+      const [text, control] = [".fui-item-content", "[role='switch']"].map((selector) => row.querySelector(selector)!.getBoundingClientRect());
+      return { end: row.getBoundingClientRect().right - control!.right, beside: control!.left >= text!.right, off: Math.abs(control!.top + control!.height / 2 - (text!.top + text!.height / 2)) };
+    }),
+  );
+  for (const { end, beside, off } of settings) {
+    expect(end).toBe(12);
+    expect(beside).toBe(true);
+    expect(off).toBeLessThanOrEqual(0.5);
+  }
 });
 
 test("the header keeps its command slot at a definite width in every mode and never overflows", async ({ page }) => {

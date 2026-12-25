@@ -35,6 +35,7 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
+  ItemUnread,
   StatusDot,
   Tabs,
   TabsContent,
@@ -374,7 +375,7 @@ export const itemExamples: ExampleSet = {
     {
       id: "states",
       title: "Current, selected and unread",
-      description: "`current` marks the open record with a soft fill and the Stormlight bar, `selected` tints a chosen one, and `unread` weighs its title.",
+      description: "`current` fills the record that is open, `selected` tints one chosen for a bulk action, and `unread` weighs its title. `ItemUnread` hangs in the margin, so every title starts on the same line.",
       code: `<Item current>…</Item>
 <Item selected>…</Item>
 <Item unread>…</Item>`,
@@ -394,7 +395,10 @@ export const itemExamples: ExampleSet = {
           </Item>
           <Item unread>
             <ItemContent>
-              <ItemTitle>Invitation: design review</ItemTitle>
+              <ItemTitle>
+                <ItemUnread />
+                Invitation: design review
+              </ItemTitle>
               <ItemDescription>Unread: the title weighs more.</ItemDescription>
             </ItemContent>
           </Item>

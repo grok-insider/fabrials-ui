@@ -5,7 +5,6 @@ import {
   Avatar,
   AvatarFallback,
   avatarInitials,
-  Badge,
   Button,
   ContextMenu,
   ContextMenuContent,
@@ -19,6 +18,7 @@ import {
   DescriptionTerm,
   Dropzone,
   formatBytes,
+  ItemActions,
   ItemContent,
   ItemDescription,
   ItemMedia,
@@ -66,7 +66,7 @@ function SenderRow({ sender }: { sender: Sender }) {
         <ItemTitle>{sender.name}</ItemTitle>
         <ItemDescription>{sender.address}</ItemDescription>
       </ItemContent>
-      <Badge variant="outline">{sender.count}</Badge>
+      <ItemActions>{sender.count}</ItemActions>
     </>
   );
 }
@@ -135,7 +135,7 @@ function ListsPage() {
             getTextValue={(line) => line.text}
             virtual={{ estimateSize: 44 }}
             height={288}
-            renderItem={(line) => <span className="fui-listbox-mono">{line.text}</span>}
+            renderItem={(line) => line.text}
           />
         </Frame>
       </Block>

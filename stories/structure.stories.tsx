@@ -62,6 +62,7 @@ import {
   SidebarMenuSubItem,
   StatusDot,
   StatePanel,
+  Switch,
   Tabs,
   TabsContent,
   TabsList,
@@ -145,7 +146,7 @@ function MessageRow({ message, current, selected, checked, onCheck }: { message:
         <NativeCheckbox aria-label={`Select: ${message.subject}`} checked={checked} onChange={(event) => onCheck?.(event.target.checked)} readOnly={onCheck === undefined} />
       </ItemCheck>
       <ItemContent>
-        <ItemTitle render={<h3 />} style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-1-5)" }}>
+        <ItemTitle render={<h3 />}>
           {message.unread ? <ItemUnread /> : null}
           <ItemLink href="#message" current={current} dir="auto">
             {message.unread ? <span className="fui-sr-only">Unread · </span> : null}
@@ -157,7 +158,7 @@ function MessageRow({ message, current, selected, checked, onCheck }: { message:
         </ItemDescription>
       </ItemContent>
       <ItemActions>
-        <time style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-xs)", whiteSpace: "nowrap" }}>{message.time}</time>
+        <time style={{ whiteSpace: "nowrap" }}>{message.time}</time>
         <IconButton label={`Star: ${message.subject}`}>
           <Star aria-hidden />
         </IconButton>
@@ -169,7 +170,7 @@ function MessageRow({ message, current, selected, checked, onCheck }: { message:
 function ItemsPage() {
   const [checked, setChecked] = useState<Record<string, boolean>>({ m2: true });
   return (
-    <Page title="Items" description="A record row for master-detail panes: one stretched target, controls above it, current and selected fills, unread weight, and a focus ring inside the row.">
+    <Page title="Items" description="A record row for master-detail panes: one stretched target, controls above it, a fill for the open row and a tint for a ticked one, unread weight, and a focus ring inside the row.">
       <Block title="Message rows" description="Row 1 is unread, row 2 is checked, row 3 is the open message with a long subject, row 4 is unread. Tab to a row: the ring is drawn inside it.">
         <Frame flush>
           <ItemGroup bordered aria-label="Messages">
@@ -180,11 +181,26 @@ function ItemsPage() {
           </ItemGroup>
         </Frame>
       </Block>
-      <Block title="Narrow pane, 358 px" description="Below 24rem of its own width the actions wrap under the text instead of squeezing it.">
+      <Block title="Narrow pane, 358 px" description="Below 24rem of its own width several actions go under the text, on its line; one alone keeps the end of its row.">
         <Frame width={358} flush>
           <ItemGroup bordered aria-label="Messages, narrow">
             <MessageRow message={messages[0]!} />
             <MessageRow message={messages[2]!} current />
+          </ItemGroup>
+        </Frame>
+        <Frame width={358} flush>
+          <ItemGroup bordered aria-label="Settings, narrow">
+            {["Send read receipts", "Keep a copy of every message on this device"].map((name, index) => (
+              <Item key={name} size="sm">
+                <ItemContent>
+                  <ItemTitle id={`setting-${index}`}>{name}</ItemTitle>
+                  {index === 1 ? <ItemDescription>2.1 GB, only while the device is locked.</ItemDescription> : null}
+                </ItemContent>
+                <ItemActions>
+                  <Switch aria-labelledby={`setting-${index}`} defaultChecked={index === 1} />
+                </ItemActions>
+              </Item>
+            ))}
           </ItemGroup>
         </Frame>
       </Block>

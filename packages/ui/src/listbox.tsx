@@ -345,7 +345,7 @@ export function ListBox<T>({
         data-key={key}
         data-index={index}
         data-active={state.active ? "" : undefined}
-        data-selected={state.selected ? "" : undefined}
+        data-selected={state.selected && multiple ? "" : undefined}
         data-current={state.selected && !multiple ? "" : undefined}
         data-disabled={state.disabled ? "" : undefined}
         className="fui-item fui-listbox-option"

@@ -547,7 +547,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
   ),
   item: () => (
     <Frame width="wide">
-      <ItemGroup bordered aria-label="Messages" className="rounded-md border-x">
+      <ItemGroup bordered aria-label="Messages">
         {[
           { id: "a", from: "Ana Ruiz", subject: "Quarterly planning notes", preview: "Attached are the notes from Tuesday.", unread: true },
           { id: "b", from: "Build server", subject: "Nightly build 4182 passed", preview: "All 1,204 checks passed.", current: true },

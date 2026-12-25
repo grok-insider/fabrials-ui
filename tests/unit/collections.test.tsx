@@ -31,12 +31,15 @@ test("listbox: one tab stop, options with their selection, Item geometry, disabl
   );
   assert.match(html, /<div aria-label="Rows" role="listbox" tabindex="0"/);
   assert.equal(html.match(/role="option"/g)?.length, 5);
-  assert.match(html, /aria-selected="true"[^>]*data-key="r1"[^>]*data-selected=""[^>]*data-current=""/);
+  assert.match(html, /aria-selected="true"[^>]*data-key="r1"[^>]*data-current=""/);
+  assert.doesNotMatch(html, /data-selected/);
   assert.match(html, /aria-disabled="true"[^>]*data-key="r3"/);
   assert.match(html, /class="fui-item fui-listbox-option"/);
   assert.doesNotMatch(html, /aria-multiselectable/);
-  const many = renderToStaticMarkup(<ListBox aria-label="Rows" selectionMode="multiple" items={rows} getKey={(row) => row.id} renderItem={(row) => row.name} />);
+  // One choice is the open row; several are chosen ones: two states of Item, never both.
+  const many = renderToStaticMarkup(<ListBox aria-label="Rows" selectionMode="multiple" defaultSelected={["r1"]} items={rows} getKey={(row) => row.id} renderItem={(row) => row.name} />);
   assert.match(many, /aria-multiselectable="true"/);
+  assert.match(many, /aria-selected="true"[^>]*data-key="r1"[^>]*data-selected=""/);
   assert.doesNotMatch(many, /data-current/);
 });
 

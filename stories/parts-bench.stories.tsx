@@ -194,7 +194,7 @@ export const TableAndItem: Story = {
             <Item>
               <ItemHeader>
                 <ItemTitle>Northwind Weekly</ItemTitle>
-                <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>09:12</span>
+                <span>09:12</span>
               </ItemHeader>
               <ItemContent>
                 <ItemDescription>Your October summary is ready. Two invoices are still open.</ItemDescription>
@@ -208,13 +208,13 @@ export const TableAndItem: Story = {
                 <Badge tone="warning">Unread</Badge>
               </ItemControl>
               <ItemFooter>
-                <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>Invoices · Finance</span>
+                <span>Invoices · Finance</span>
               </ItemFooter>
             </Item>
             <Item>
               <ItemHeader>
                 <ItemTitle>Contoso Deals</ItemTitle>
-                <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>Yesterday</span>
+                <span>Yesterday</span>
               </ItemHeader>
               <ItemContent>
                 <ItemDescription>Your quote was accepted.</ItemDescription>
@@ -232,7 +232,7 @@ export const TableAndItem: Story = {
             <Item>
               <ItemHeader>
                 <ItemTitle>نورث ويند الأسبوعية</ItemTitle>
-                <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>٠٩:١٢</span>
+                <span>٠٩:١٢</span>
               </ItemHeader>
               <ItemContent>
                 <ItemDescription>ملخص أكتوبر جاهز. فاتورتان ما زالتا مفتوحتين.</ItemDescription>
@@ -241,7 +241,7 @@ export const TableAndItem: Story = {
                 <Badge tone="warning">غير مقروء</Badge>
               </ItemControl>
               <ItemFooter>
-                <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>الفواتير · المالية</span>
+                <span>الفواتير · المالية</span>
               </ItemFooter>
             </Item>
           </ItemGroup>

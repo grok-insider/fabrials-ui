@@ -37,8 +37,10 @@ test("a menu's row has no transition, and the rows a pointer browses keep theirs
   const rows = styleRules(styles).filter(({ selectors }) => String(selectors).includes(".fui-menu-item"));
   assert.ok(rows.length > 0, ".fui-menu-item is gone");
   assert.deepEqual(rows.filter(({ declarations }) => declarations.some(([property]) => property.startsWith("transition"))), []);
-  for (const row of [".fui-item", ".fui-sidebar-menu-button"])
-    assert.equal(declared(styles, row).transition, "background-color var(--fui-duration-fast) var(--fui-ease), color var(--fui-duration-fast) var(--fui-ease)", row);
+  assert.equal(declared(styles, ".fui-sidebar-menu-button").transition, "background-color var(--fui-duration-fast) var(--fui-ease), color var(--fui-duration-fast) var(--fui-ease)");
+  assert.equal(declared(styles, ".fui-item").transition, "background-color var(--fui-duration-fast) var(--fui-ease)");
+  // An option of a list box is an Item the arrow keys move through.
+  assert.equal(declared(styles, ".fui-listbox-option").transition, "none");
 });
 
 test("the command palette only fades, in 100 ms, and its veil with it", () => {
