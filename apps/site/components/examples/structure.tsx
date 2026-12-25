@@ -33,6 +33,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -343,17 +344,19 @@ function SenderMenu() {
         <MoreHorizontal aria-hidden /> Sender actions
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuLabel>Northwind Weekly</DropdownMenuLabel>
-        <DropdownMenuItem>
-          <Mail aria-hidden /> Open messages
-          <DropdownMenuShortcut>O</DropdownMenuShortcut>
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          <Copy aria-hidden /> Copy address
-        </DropdownMenuItem>
-        <DropdownMenuCheckboxItem checked={starred} onCheckedChange={setStarred}>
-          Starred
-        </DropdownMenuCheckboxItem>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Northwind Weekly</DropdownMenuLabel>
+          <DropdownMenuItem>
+            <Mail aria-hidden /> Open messages
+            <DropdownMenuShortcut>O</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <Copy aria-hidden /> Copy address
+          </DropdownMenuItem>
+          <DropdownMenuCheckboxItem checked={starred} onCheckedChange={setStarred}>
+            Starred
+          </DropdownMenuCheckboxItem>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem>
           <Archive aria-hidden /> Archive all
@@ -372,20 +375,22 @@ export const dropdownMenuExamples: ExampleSet = {
       id: "actions",
       title: "Actions on one thing",
       description:
-        "A menu of actions on what it belongs to. `DropdownMenuLabel` names the subject, `DropdownMenuShortcut` shows a key, `DropdownMenuCheckboxItem` keeps a state, `DropdownMenuSeparator` groups, and `variant=\"destructive\"` marks the action that removes.",
+        "A menu of actions on what it belongs to. `DropdownMenuLabel` is the name of the `DropdownMenuGroup` it is in, `DropdownMenuShortcut` shows a key, `DropdownMenuCheckboxItem` keeps a state, `DropdownMenuSeparator` parts one group from the next, and `variant=\"destructive\"` marks the action that removes.",
       code: `<DropdownMenu>
   <DropdownMenuTrigger render={<Button variant="outline" />}>
     <MoreHorizontal aria-hidden /> Sender actions
   </DropdownMenuTrigger>
   <DropdownMenuContent>
-    <DropdownMenuLabel>Northwind Weekly</DropdownMenuLabel>
-    <DropdownMenuItem>
-      <Mail aria-hidden /> Open messages
-      <DropdownMenuShortcut>O</DropdownMenuShortcut>
-    </DropdownMenuItem>
-    <DropdownMenuCheckboxItem checked={starred} onCheckedChange={setStarred}>
-      Starred
-    </DropdownMenuCheckboxItem>
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>Northwind Weekly</DropdownMenuLabel>
+      <DropdownMenuItem>
+        <Mail aria-hidden /> Open messages
+        <DropdownMenuShortcut>O</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuCheckboxItem checked={starred} onCheckedChange={setStarred}>
+        Starred
+      </DropdownMenuCheckboxItem>
+    </DropdownMenuGroup>
     <DropdownMenuSeparator />
     <DropdownMenuItem variant="destructive">
       <Trash2 aria-hidden /> Delete all
