@@ -17,7 +17,7 @@
     "storybook": "storybook dev --host 127.0.0.1 -p 6041 --no-open --disable-telemetry",
     "test:visual:container": "node scripts/visual.mjs",
     "test:loading:container": "node scripts/loading.mjs",
-    "vendor": "node scripts/vendor.mjs",
+    "vendor": "bun run build && node scripts/vendor.mjs",
     "check:site": "bun run --cwd apps/site check && bun run --cwd apps/site test",
     "dev:site": "bun run --cwd apps/site dev",
     "build:site": "bun run build && bun run --cwd apps/site build",
