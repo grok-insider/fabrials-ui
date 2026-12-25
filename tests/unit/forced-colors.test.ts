@@ -24,9 +24,12 @@ const selectors = [
   '.fui-activity-cell[data-level]:not([data-level="0"])',
   ".fui-checkbox[data-checked]",
   ".fui-checkbox[data-indeterminate]",
+  ".fui-checkbox[data-disabled]",
+  '.fui-checkbox[aria-invalid="true"]',
   ".fui-meter-indicator",
   ".fui-meter-track",
   ".fui-menu-item[data-highlighted]",
+  ".fui-menu-item[data-selected] > .fui-checkbox",
   ".fui-progress-indicator",
   ".fui-progress-ring-fill",
   ".fui-progress-ring-track",
@@ -36,12 +39,21 @@ const selectors = [
   ".fui-radio-indicator",
   ".fui-scrollbar-thumb",
   ".fui-radio[data-checked]",
+  ".fui-radio[data-disabled]",
+  ".fui-radio[data-disabled] .fui-radio-indicator",
+  '.fui-radio[aria-invalid="true"]',
+  '.fui-radio-group[aria-invalid="true"] .fui-radio',
   ".fui-switch-thumb",
   ".fui-switch[data-checked]",
   ".fui-switch[data-checked] .fui-switch-thumb",
+  ".fui-switch[data-disabled]",
+  ".fui-switch[data-disabled] .fui-switch-thumb",
+  '.fui-switch[aria-invalid="true"]',
   ".fui-tabs-list .fui-tabs-indicator.fui-tabs-indicator",
   '.fui-tabs-list:not([data-variant="segmented"]):not(:has(.fui-tabs-indicator)) .fui-tab[data-active]',
   '.fui-tabs-list:not([data-variant="segmented"]):not(:has(.fui-tabs-indicator)) .fui-tab[data-active]::after',
+  ".fui-input-group:has(:where(.fui-input-group-control):disabled)",
+  '.fui-input-group:has([aria-invalid="true"])',
   // 3. hairlines and pressed
   ".fui-avatar",
   ".fui-badge",
@@ -54,7 +66,11 @@ const selectors = [
   '.fui-tabs-list[data-variant="segmented"] .fui-tab[data-active]::after',
   ".fui-timeline-marker",
   ".fui-toggle-group",
+  ".fui-toggle-group[data-disabled]",
+  ".fui-toggle-group[data-invalid]",
   ".fui-toggle[data-pressed]::after",
+  ".fui-toggle[data-disabled]",
+  ".fui-toggle[data-disabled][data-pressed]::after",
   // 4. focus
   ".fui-command-input-wrapper:focus-within",
   ".fui-input-group:has(.fui-input-group-control:focus-visible)",
@@ -120,7 +136,12 @@ test("pressed and active are never a Highlight fill behind a label, and never an
 
 test("HighlightText only where text or a glyph sits on a Highlight fill that is not a label", () => {
   const withText = selectors.filter((selector) => Object.values(forced(selector)).some((value) => value.includes("HighlightText")));
-  assert.deepEqual(withText, [".fui-checkbox[data-checked]", ".fui-checkbox[data-indeterminate]", ".fui-switch[data-checked] .fui-switch-thumb"]);
+  assert.deepEqual(withText, [
+    ".fui-checkbox[data-checked]",
+    ".fui-checkbox[data-indeterminate]",
+    ".fui-menu-item[data-selected] > .fui-checkbox",
+    ".fui-switch[data-checked] .fui-switch-thumb",
+  ]);
 });
 
 test("the tabs' bar outranks the vertical list's own rule, which has three classes", () => {

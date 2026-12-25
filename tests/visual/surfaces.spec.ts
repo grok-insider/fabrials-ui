@@ -2,21 +2,9 @@
 // stops, what a popover does in a short window, how tall a touch button is under a fine pointer, and what every floating
 // surface computes when a host sets the overlay tokens. Assertions read state and geometry, never pixels.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const STORY = "/iframe.html?id=tests-surfaces--pieces&viewMode=story";
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
 
 async function open(page: Page, { theme = "light", width = 1440, height = 960 } = {}) {
   await page.setViewportSize({ width, height });
@@ -47,20 +35,11 @@ const computed = (page: Page, declarations: Record<string, string>) =>
     return result;
   }, declarations);
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`surfaces ${theme} ${width}`, async ({ page }) => {
-      await open(page, { theme, width });
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      // The overflowing regions have been measured.
-      await expect(page.locator("pre.fui-code-panel-body").nth(1)).toHaveAttribute("tabindex", "0");
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`surfaces-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("surfaces", "tests-surfaces--pieces", {
+  ready: "#storybook-root h1",
+  // The overflowing regions have been measured.
+  look: (page) => expect(page.locator("pre.fui-code-panel-body").nth(1)).toHaveAttribute("tabindex", "0"),
+});
 
 // ------------------------------------------------------------ scroll regions
 
@@ -196,13 +175,8 @@ test("touch buttons are 44 px under a fine pointer and in compact density; the d
   const icons = page.getByTestId("icon-buttons");
   expect(await box(icons.getByRole("button", { name: "Play", exact: true }))).toMatchObject({ width: 40, height: 40 });
   expect(await box(icons.getByRole("button", { name: "Play, touch" }))).toMatchObject({ width: 44, height: 44 });
-  // The padding and the type are the default size's.
-  const face = (name: string) =>
-    buttons.getByRole("button", { name, exact: true }).evaluate((node) => {
-      const style = getComputedStyle(node);
-      return `${style.paddingInlineStart} ${style.fontSize} ${style.borderRadius}`;
-    });
-  expect(await face("Touch")).toBe(await face("Default"));
+  // touch is another name for lg.
+  await expect(buttons.getByRole("button", { name: "Touch", exact: true })).toHaveAttribute("data-size", "lg");
   await page.evaluate(() => document.documentElement.setAttribute("data-density", "compact"));
   expect(await height("Default")).toBe(32);
   expect(await height("Touch")).toBe(44);
@@ -217,6 +191,10 @@ test("a loading button says its loading label, which is its name, and cannot be 
   await expect(saving).toHaveText("Saving");
   // Not loading, the label is not shown.
   await expect(page.getByRole("button", { name: "Save", exact: true }).first()).toHaveText("Save");
+  // The mark takes the place of the icon, so a button with one is as wide while it is busy.
+  const [still, busy] = await page.getByRole("button", { name: "Listen again" }).all();
+  await expect(busy!).toHaveAttribute("aria-busy", "true");
+  expect((await busy!.boundingBox())!.width).toBeCloseTo((await still!.boundingBox())!.width, 1);
 });
 
 // ------------------------------------------------------------ overlay tokens

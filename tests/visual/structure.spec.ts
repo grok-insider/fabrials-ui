@@ -244,9 +244,9 @@ test("a switcher with contain={false} follows the pane named nav-switcher; the d
   }
 });
 
-// Request 6: a toolbar's targets are pinned in px and beat the package's own touch-and-narrow rule (min 2.75rem), which
-// jsdom cannot see (cascade order and media queries). A coarse pointer on a 390 px screen, at 100 % and 200 % root text, set
-// before the first paint (Firefox does not re-evaluate rem container queries on a live change).
+// A toolbar's heights are in px, so a larger text does not wrap the bar, and a finger gets 44 of them. A coarse pointer on a
+// 390 px screen, at 100 % and 200 % root text, set before the first paint (Firefox does not re-evaluate rem container queries on
+// a live change).
 test.describe("a toolbar on a phone keeps its targets at 44 px", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   for (const scale of [100, 200]) {
@@ -286,7 +286,7 @@ test.describe("a toolbar on a phone keeps its targets at 44 px", () => {
       const touch = bars.find((bar) => bar.label === "Message actions, touch")!;
       expect(touch.height).toBe(44);
       expect(touch.boxes.filter(([width]) => width === 44).length).toBe(3);
-      // Outside a toolbar the touch rule is untouched: a Button asks for 2.75rem.
+      // Outside a toolbar a button's 44 px grow with the text.
       const outside = await page.evaluate(() => {
         const button = document.createElement("button");
         button.className = "fui-button";

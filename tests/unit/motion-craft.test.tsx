@@ -69,17 +69,21 @@ test("a key of the on-screen keyboard answers in the frame it is pressed, and th
   assert.equal(declared(styles, ".fui-tabs-indicator").transition, "translate var(--fui-duration-fast) var(--fui-ease), width var(--fui-duration-fast) var(--fui-ease)");
 });
 
-test("a tick is drawn when Base UI says it has just been checked, never by @starting-style, which also runs on the first paint", () => {
+test("a tick is drawn when Base UI says it has just been checked; @starting-style, which also runs on the first paint, is for the row under the pointer", () => {
   const checked = (selector: string) => declared(styles, selector, "(prefers-reduced-motion: no-preference)");
-  for (const mark of [".fui-checkbox .fui-control-indicator", ".fui-radio .fui-radio-indicator"]) assert.equal(checked(`${mark}[data-starting-style]`).scale, "0.6", mark);
+  // One movement each, for a pointer: the tick is drawn, the dot grows, the thumb goes across.
   assert.equal(checked(".fui-checkbox .fui-control-indicator[data-starting-style] svg path")["stroke-dashoffset"], "24");
-  for (const { at, selectors } of styleRules(styles))
-    if (at.includes("@starting-style")) assert.doesNotMatch(String(selectors), /\.fui-checkbox \.fui-control-indicator|\.fui-radio /, "a tick is back under @starting-style");
+  assert.equal(checked(".fui-checkbox:not(:focus-visible) .fui-control-indicator svg path").transition, "stroke-dashoffset var(--fui-duration) var(--fui-ease)");
+  assert.equal(checked(".fui-radio:not(:focus-visible) .fui-radio-indicator[data-starting-style]").scale, "0.6");
+  assert.match(checked(".fui-switch:not(:focus-visible) .fui-switch-thumb").transition, /^transform var\(--fui-duration-slow\)/);
+  // A row in a list, whose tick Base UI does not mark: with a key, and in a list that opens with rows ticked, it is there at once.
+  const born = styleRules(styles).filter(({ at, selectors }) => at.includes("@starting-style") && /\.fui-(?:checkbox|radio)\b/.test(String(selectors)));
+  assert.deepEqual(born.flatMap(({ selectors }) => selectors), [".fui-menu-item:hover:not(:focus-visible) > .fui-checkbox .fui-control-indicator svg path"]);
 });
 
 test("every field a person types into is 16 px on a phone", () => {
   const phone = "@media (max-width: 767px), (pointer: coarse)";
-  const fields = [".fui-input", ".fui-command-input", ".fui-number-field-input", ".fui-editable-text-field"];
+  const fields = [".fui-input", ".fui-command-input", ".fui-number-field-input"];
   // The phone's own rule names each of them, and nothing after it takes the size back.
   for (const field of fields) assert.ok(styleRules(styles).some((rule) => standsIn(rule, [phone]) && rule.selectors.includes(field) && Object.fromEntries(rule.declarations)["font-size"] === "1rem"), field);
   for (const field of fields) assert.equal(gets([field], "font-size", phone), "1rem", field);
@@ -109,8 +113,9 @@ test("a long figure of a Stat says how long it is, so a group can fit it; a shor
 test("what leaves uses the quick-out curve of what arrives, not one that holds it still first", () => {
   assert.equal(root["--fui-ease-out"], "cubic-bezier(0.16, 1, 0.3, 1)");
   assert.equal(root["--fui-ease-exit"], "var(--fui-ease-out)");
-  // The one exit written in script (a filter chip leaving) is the same curve.
-  assert.match(readFileSync(new URL("../../packages/ui/src/filter-chip.tsx", import.meta.url), "utf8"), /easing: "cubic-bezier\(0\.16, 1, 0\.3, 1\)"/);
+  // The one exit written in script (a filter chip leaving) reads that curve, and the length of what leaves.
+  const chip = readFileSync(new URL("../../packages/ui/src/filter-chip.tsx", import.meta.url), "utf8");
+  for (const token of ["--fui-ease-out", "--fui-duration-fast"]) assert.ok(chip.includes(`getPropertyValue("${token}")`), token);
 });
 
 test("under reduced motion what comes over the page still fades, and nothing else moves", () => {

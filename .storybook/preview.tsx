@@ -44,7 +44,9 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { theme: "light", density: "standard" },
+  // The accessibility panel audits every story it opens, which costs more than drawing it. Outside Storybook's own window (the visual
+  // suite) nobody reads that answer, and the suite asks for its own.
+  initialGlobals: { theme: "light", density: "standard", a11y: { manual: window.parent === window } },
   parameters: {
     layout: "fullscreen",
     a11y: { test: "error" },
