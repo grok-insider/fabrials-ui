@@ -490,44 +490,56 @@
       color: CanvasText;
     }
   }
+  /* The number is text, and at rest there is nothing else. Its digits stand in columns, which a kerned pair would break. */
   .fui-ticker {
-    display: inline-flex;
-    align-items: center;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-kerning: none;
     font-variant-numeric: tabular-nums;
+    white-space: pre;
   }
+  /* The columns that turn: nothing on paper, without scripts, in forced colours or for a reader who asked for less motion. */
   .fui-ticker-row {
-    display: inline-flex;
-    align-items: center;
+    display: none;
   }
-  .fui-ticker-char {
-    display: inline-block;
-  }
-  .fui-ticker-digit {
-    position: relative;
-    display: inline-block;
-    overflow: hidden;
-    height: 1.1em;
-    width: 1ch;
-  }
-  .fui-ticker-column {
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    /* The roll: the column of 0-9 slides to its digit, and a change of value retargets it from where it is. */
-    .fui-ticker-column {
-      transition: transform var(--fui-ticker-duration, var(--fui-duration-slow)) var(--fui-ease-out) var(--fui-ticker-delay, 0ms);
+  @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (scripting: enabled) {
+    /* Drawn over the number in a box of the same size, line and spacing, so that nothing moves when they come or go. */
+    .fui-ticker[data-rolling] {
+      position: relative;
+      display: inline-block;
+      -webkit-text-fill-color: transparent;
     }
-  }
-  .fui-ticker-glyph {
-    display: flex;
-    height: 1.1em;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
+    .fui-ticker-row {
+      position: absolute;
+      inset: 0;
+      display: block;
+      -webkit-text-fill-color: currentcolor;
+    }
+    .fui-ticker-digit {
+      position: relative;
+      display: inline-block;
+      clip-path: inset(0 -1ch);
+      -webkit-text-fill-color: transparent;
+    }
+    .fui-ticker-column {
+      position: absolute;
+      inset: 0 0 auto;
+      translate: 0 calc(var(--fui-ticker-to) * -10%);
+      transition:
+        translate var(--fui-ticker-duration, var(--fui-duration-slow)) var(--fui-ease-out) var(--fui-ticker-delay, 0ms),
+        filter var(--fui-ticker-duration, var(--fui-duration-slow)) var(--fui-ease-out) var(--fui-ticker-delay, 0ms);
+      -webkit-text-fill-color: currentcolor;
+    }
+    .fui-ticker-column::before {
+      content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+    }
+    @starting-style {
+      .fui-ticker-column {
+        translate: 0 calc(var(--fui-ticker-from) * -10%);
+      }
+      .fui-ticker[data-blur] .fui-ticker-column {
+        filter: blur(10px);
+      }
+    }
   }
 }

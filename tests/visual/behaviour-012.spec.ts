@@ -334,53 +334,31 @@ test.describe("Pagination and Breadcrumb", () => {
 
 test.describe("NumberTicker", () => {
   const id = "tests-behaviour--number-ticker";
-  const readable = (page: Page, index: number) =>
-    page.locator(".fui-ticker").nth(index).locator(".fui-sr-only").textContent();
 
-  test("the text a screen reader gets is the final value, never the rolling digits", async ({ page }) => {
+  test("what a screen reader gets is the number, never the digits that turn", async ({ page }) => {
     await open(page, id);
-    await expect(page.locator(".fui-ticker")).toHaveCount(4);
-    expect(await readable(page, 0)).toBe("128");
-    expect(await readable(page, 1)).toBe("48,210");
-    expect(await readable(page, 2)).toBe("$00042.00");
-    expect(await readable(page, 3)).toBe("1200");
-    // The visible row is decoration: every glyph column is hidden from assistive technology.
-    await expect(page.locator(".fui-ticker-row").first()).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator(".fui-ticker")).toHaveText(["128", "48,210", "$00042.00", "1200"]);
+    await expect(page.locator(".fui-ticker-row")).toHaveCount(0);
   });
 
-  test("under reduced motion nothing rolls: the digits are already their value", async ({ page }) => {
+  test("a new value is in the page at once, and the digits drawn over it while they turn are decoration", async ({ page, browser }) => {
     await open(page, id);
-    await expect(page.locator(".fui-ticker-column")).toHaveCount(0);
-    const digits = await page.locator(".fui-ticker").first().locator(".fui-ticker-digit").allTextContents();
-    expect(digits).toEqual(["1", "2", "8"]);
-  });
-
-  test("a new value is announced at once, and without reduced motion the roll settles on it", async ({ page, browser }) => {
-    await open(page, id);
-    const ticker = page.locator(".fui-ticker").nth(3);
     await page.getByRole("button", { name: "Add a thousand" }).click();
-    await expect(ticker.locator(".fui-sr-only")).toHaveText("2200");
-    expect(await ticker.locator(".fui-ticker-digit").allTextContents()).toEqual(["2", "2", "0", "0"]);
+    await expect(page.locator(".fui-ticker").nth(3)).toHaveText("2200");
 
     const context = await browser.newContext({ reducedMotion: "no-preference" });
     const moving = await context.newPage();
     await moving.goto(`http://127.0.0.1:${port}${story(id)}`);
     await expect(moving.locator("#storybook-root h1").first()).toBeVisible();
-    await moving.evaluate(() => document.fonts.ready);
-    const rolled = (index: number) =>
-      moving.locator(".fui-ticker").nth(index).locator(".fui-ticker-column").evaluateAll((columns) =>
-        columns.map((column) => {
-          const style = getComputedStyle(column);
-          const transform = style.transform;
-          const matrix = transform.match(/^matrix\(([^)]+)\)$/);
-          const translate = transform.match(/translateY?\((-?[\d.]+)(px|em)?\)/);
-          const dy = transform === "none" ? 0 : matrix ? Number(matrix[1].split(",")[5]) : translate ? Number(translate[1]) * (translate[2] === "em" ? parseFloat(style.fontSize) : 1) : Number.NaN;
-          return Math.round(-dy / (1.1 * parseFloat(style.fontSize)));
-        }),
-      );
-    await expect.poll(() => rolled(0)).toEqual([1, 2, 8]);
-    expect(await moving.locator(".fui-ticker").first().locator(".fui-ticker-column").count()).toBe(3);
-    expect(await moving.locator(".fui-ticker").first().locator(".fui-sr-only").textContent()).toBe("128");
+    const during = await moving.evaluate(async () => {
+      const ticker = document.querySelectorAll(".fui-ticker")[3]!;
+      [...document.querySelectorAll("button")].find((button) => button.textContent === "Add a thousand")!.click();
+      await new Promise((done) => requestAnimationFrame(done));
+      const row = ticker.querySelector(".fui-ticker-row");
+      return { text: ticker.firstChild!.textContent, hidden: row?.getAttribute("aria-hidden"), columns: row?.querySelectorAll(".fui-ticker-column").length };
+    });
+    expect(during).toEqual({ text: "2200", hidden: "true", columns: 1 });
+    await expect(moving.locator(".fui-ticker").nth(3).locator(".fui-ticker-row")).toHaveCount(0);
     await context.close();
   });
 });

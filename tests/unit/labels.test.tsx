@@ -545,7 +545,7 @@ test("DatePicker and DateRangePicker: placeholder, clear key and the written dat
 });
 
 test("NumberTicker: plain digits unless a locale is chosen; false keeps them plain inside a provider", () => {
-  const read = (node: ReactElement) => render(node).match(/<span class="fui-sr-only">([^<]*)</)?.[1];
+  const read = (node: ReactElement) => render(node).match(/<span class="fui-ticker">([^<]*)</)?.[1];
   assert.equal(read(<NumberTicker value={12480} />), "12480");
   assert.equal(read(<NumberTicker locale="en" value={12480} />), "12,480");
   assert.equal(read(<NumberTicker locale="de" value={12480} />), "12.480");

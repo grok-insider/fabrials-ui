@@ -1,9 +1,10 @@
-// The number ticker: its pictures at rest, and the roll itself — the digits turning, the number spoken staying still, a change
-// from wherever the columns are, and nothing moving at all under reduced motion.
+// The number ticker: its pictures at rest, and the roll itself. The number in the page is the new one from the first frame, only
+// the digits that changed turn, a change starts from wherever the columns are, and nothing moves under reduced motion.
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const STORY = "/iframe.html?id=tests-number-ticker--pieces&viewMode=story";
+const ON_VIEW = "/iframe.html?id=tests-number-ticker--on-view&viewMode=story";
 
 async function audit(page: Page) {
   for (let attempt = 0; ; attempt += 1) {
@@ -16,8 +17,8 @@ async function audit(page: Page) {
   }
 }
 
-async function open(page: Page, theme = "light") {
-  await page.goto(`${STORY}&globals=theme:${theme}`);
+async function open(page: Page, { story = STORY, theme = "light" } = {}) {
+  await page.goto(`${story}&globals=theme:${theme}`);
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -26,7 +27,7 @@ for (const theme of ["light", "dark"]) {
   for (const width of [390, 768, 1440]) {
     test(`number ticker ${theme} ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
+      await open(page, { theme });
       await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const result = await audit(page);
@@ -37,180 +38,175 @@ for (const theme of ["light", "dark"]) {
 }
 
 /**
- * The number a person sees: each rolling column is a stack of 0-9 moved by its transform, so its digit is how far it has moved
- * divided by the height of one glyph. A column at rest, a non-digit and a locale with its own digits are read as text.
+ * What a person reads from left to right: each character by the place it is drawn in, and for a digit that turns the one its
+ * column shows. `places` are those of the characters, so that what is drawn can be compared with the text under it.
  */
-const visibleNumber = (selector: string) =>
-  [...document.querySelector(selector)!.querySelector<HTMLElement>(".fui-ticker-row")!.children]
-    .map((child) => {
-      const column = child.querySelector<HTMLElement>(".fui-ticker-column");
-      const glyph = column?.querySelector<HTMLElement>(".fui-ticker-glyph");
-      if (!column || !glyph) return child.textContent ?? "";
-      const height = glyph.getBoundingClientRect().height;
-      const transform = getComputedStyle(column).transform;
-      const moved = transform === "none" ? 0 : new DOMMatrix(transform).f;
-      return String(Math.round(-moved / height));
-    })
-    .join("");
+const drawn = (selector: string) => {
+  const ticker = document.querySelector(`${selector} .fui-ticker`)!;
+  const row = ticker.querySelector(".fui-ticker-row");
+  const range = document.createRange();
+  const characters = (root: Node) => {
+    const found: { x: number; character: string }[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+      const column = node.nextElementSibling?.matches(".fui-ticker-column") ? getComputedStyle(node.nextElementSibling).translate : undefined;
+      for (let index = 0; index < node.data.length; index += 1) {
+        range.setStart(node, index);
+        range.setEnd(node, index + 1);
+        const character = column === undefined ? node.data[index]! : String(Math.round(parseFloat(column.split(" ")[1] ?? "0") / -10));
+        found.push({ x: range.getBoundingClientRect().left, character });
+      }
+    }
+    return found.sort((one, other) => one.x - other.x);
+  };
+  const text = characters(ticker.firstChild!);
+  const over = row && getComputedStyle(row).display !== "none" ? characters(row) : text;
+  return { read: over.map(({ character }) => character).join(""), places: over.map(({ x }) => x), text: text.map(({ x }) => x), columns: ticker.querySelectorAll(".fui-ticker-column").length };
+};
+const seen = async (page: Page, selector: string) => (await page.evaluate(drawn, selector)).read;
 
-const read = (page: Page, selector: string) => page.evaluate(visibleNumber, selector);
-
-// Sample the actual CSS transitions at a known time. A round trip to the runner
-// can otherwise take longer than the entire roll on a busy machine.
-async function pauseRoll(page: Page, button: string, milliseconds: number) {
-  const ticker = page.locator("#ticker-live .fui-ticker");
+/** Holds the roll at a time of its own: a round trip to the runner can take longer than all of it on a busy machine. */
+async function pauseRoll(page: Page, selector: string, button: string, milliseconds: number) {
+  const ticker = page.locator(`${selector} .fui-ticker`);
   await ticker.evaluate((node, at) => {
-    node.addEventListener("transitionrun", function sample(event) {
-      if (!(event instanceof TransitionEvent) || event.propertyName !== "transform") return;
-      node.removeEventListener("transitionrun", sample);
-      for (const column of node.querySelectorAll(".fui-ticker-column")) {
-        for (const animation of column.getAnimations()) {
-          if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "transform") continue;
-          animation.pause();
-          animation.currentTime = at;
-        }
+    node.addEventListener("transitionrun", function hold(event) {
+      if ((event as TransitionEvent).propertyName !== "translate") return;
+      node.removeEventListener("transitionrun", hold);
+      for (const animation of node.getAnimations({ subtree: true })) {
+        animation.pause();
+        animation.currentTime = at;
       }
     });
   }, milliseconds);
-  await page.getByRole("button", { name: button }).click();
-  await expect.poll(() => ticker.evaluate((node) =>
-    node.getAnimations({ subtree: true }).some((animation) => animation.playState === "paused" && animation instanceof CSSTransition),
-  )).toBe(true);
+  await page.locator(selector).getByRole("button", { name: button }).click();
+  await expect.poll(() => ticker.evaluate((node) => node.getAnimations({ subtree: true }).some((animation) => animation.playState === "paused"))).toBe(true);
 }
 
-async function resumeRoll(page: Page) {
-  await page.locator("#ticker-live .fui-ticker").evaluate((node) => {
-    for (const animation of node.getAnimations({ subtree: true })) if (animation.playState === "paused") animation.play();
-  });
-}
+const resumeRoll = (page: Page, selector: string) =>
+  page.locator(`${selector} .fui-ticker`).evaluate((node) => node.getAnimations({ subtree: true }).forEach((animation) => animation.play()));
 
 test.describe("the roll", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
-  test("the number spoken is the last one from the first frame, while the digits are still turning", async ({ page }) => {
+  for (const [direction, live] of [["left to right", "#ticker-live"], ["right to left", "#ticker-live-rtl"]] as const) {
+    test(`${direction}: the number is the new one from the first frame, the digits turn over it and leave it alone`, async ({ page }) => {
+      await open(page);
+      const ticker = page.locator(`${live} .fui-ticker`);
+      expect(await seen(page, live)).toBe("48,210");
+      const width = (await ticker.boundingBox())!.width;
+
+      await pauseRoll(page, live, "Set 12,840", 100);
+      await expect(ticker).toHaveText(/^12,840/);
+      const half = await page.evaluate(drawn, live);
+      expect(half.read, `the columns are on their way: ${half.read}`).toMatch(/^\d\d,\d\d0$/);
+      expect(half.read).not.toBe("48,210");
+      expect(half.read).not.toBe("12,840");
+      // The last 0 did not change, so it has no column. What turns stands exactly where the text does.
+      expect(half.columns).toBe(4);
+      for (const [index, x] of half.places.entries()) expect(Math.abs(x - half.text[index]!)).toBeLessThan(0.1);
+      expect((await ticker.boundingBox())!.width).toBeCloseTo(width, 1);
+
+      await resumeRoll(page, live);
+      await expect(ticker.locator(".fui-ticker-row")).toHaveCount(0);
+      expect(await ticker.innerHTML()).toBe("12,840");
+      expect(await seen(page, live)).toBe("12,840");
+      expect((await ticker.boundingBox())!.width).toBeCloseTo(width, 1);
+    });
+  }
+
+  test("only the digit that changed turns", async ({ page }) => {
     await open(page);
-    const spoken = page.locator("#ticker-live .fui-sr-only");
-    expect(await spoken.textContent()).toBe("48,210");
-    await expect.poll(() => read(page, "#ticker-live")).toBe("48,210");
-
-    await pauseRoll(page, "Set 12,840", 0);
-    // In the same beat the value is announced whole, and what moves has not got there.
-    expect(await spoken.textContent()).toBe("12,840");
-    const moving = await read(page, "#ticker-live");
-    expect(moving, `the columns are mid-roll: ${moving}`).toMatch(/^\d{2},\d{3}$/);
-    expect(moving).not.toBe("12,840");
-
-    // It arrives and stops: the transition ends, leaves nothing running and no further frame changes it.
-    await resumeRoll(page);
-    await expect.poll(() => read(page, "#ticker-live"), { timeout: 5000 }).toBe("12,840");
-    const running = () =>
-      page.evaluate(() => [...document.querySelectorAll("#ticker-live .fui-ticker-column")].reduce((total, node) => total + node.getAnimations().length, 0));
-    await expect.poll(running, { timeout: 5000 }).toBe(0);
-    await page.waitForTimeout(400);
-    expect(await read(page, "#ticker-live")).toBe("12,840");
-    expect(await running()).toBe(0);
-  });
-
-  test("a column keeps its width while it turns, so the number does not jitter", async ({ page }) => {
-    await open(page);
-    await expect.poll(() => read(page, "#ticker-live")).toBe("48,210");
-    const widths = await page.evaluate(
-      () =>
-        new Promise<number[]>((resolve) => {
-          const seen: number[] = [];
-          const ticker = document.querySelector("#ticker-live .fui-ticker")!;
-          const start = performance.now();
-          (document.querySelectorAll("#ticker-live button")[0] as HTMLElement).click();
-          const tick = () => {
-            seen.push(ticker.getBoundingClientRect().width);
-            if (performance.now() - start < 1200) requestAnimationFrame(tick);
-            else resolve(seen);
-          };
-          requestAnimationFrame(tick);
-        }),
-    );
-    expect(widths.length).toBeGreaterThan(20);
-    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(0.5);
-    expect(await page.locator("#ticker-live .fui-ticker").evaluate((node) => getComputedStyle(node).fontVariantNumeric)).toBe("tabular-nums");
+    await pauseRoll(page, "#ticker-live", "Set 48,910", 100);
+    const half = await page.evaluate(drawn, "#ticker-live");
+    expect(half.columns).toBe(1);
+    expect(half.read).toMatch(/^48,\d10$/);
   });
 
   test("a change in the middle of a roll starts from where the digits are, and ends on the last value", async ({ page }) => {
     await open(page);
-    await expect.poll(() => read(page, "#ticker-live")).toBe("48,210");
-    // A third of the way through a roll of 240 ms.
-    await pauseRoll(page, "Set 12,840", 80);
-    const before = await read(page, "#ticker-live");
+    await pauseRoll(page, "#ticker-live", "Set 12,840", 80);
+    const before = await seen(page, "#ticker-live");
     expect(before).not.toBe("48,210");
     expect(before).not.toBe("12,840");
-    await pauseRoll(page, "Set 48,210", 0);
-    const after = await read(page, "#ticker-live");
-    for (const [index, digit] of [...after].entries()) {
-      if (digit === ",") continue;
-      const from = Number(before[index]);
-      expect(Math.abs(Number(digit) - from), `${digit} did not jump back from ${before} to ${after}`).toBeLessThanOrEqual(1);
-    }
-    await resumeRoll(page);
-    await expect.poll(() => read(page, "#ticker-live"), { timeout: 5000 }).toBe("48,210");
+    await pauseRoll(page, "#ticker-live", "Set 48,210", 0);
+    expect(await seen(page, "#ticker-live"), "nothing jumped").toBe(before);
+    await resumeRoll(page, "#ticker-live");
+    await expect(page.locator("#ticker-live .fui-ticker-row")).toHaveCount(0);
+    expect(await seen(page, "#ticker-live")).toBe("48,210");
   });
 
   test("a change to a shorter number leaves the last value", async ({ page }) => {
     await open(page);
-    await page.getByRole("button", { name: "Set 960" }).click();
-    await expect.poll(() => read(page, "#ticker-live"), { timeout: 5000 }).toBe("960");
+    await page.locator("#ticker-live").getByRole("button", { name: "Set 960" }).click();
+    await expect(page.locator("#ticker-live .fui-ticker-row")).toHaveCount(0);
+    expect(await seen(page, "#ticker-live")).toBe("960");
   });
 
-  test("asked to count up, a number that is below the fold does it when it is seen, not before", async ({ page }) => {
-    await page.goto(`/iframe.html?id=tests-number-ticker--on-view&viewMode=story`);
-    await expect(page.locator("#ticker-on-view")).toBeAttached();
-    await page.evaluate(() => document.fonts.ready);
-    expect(await read(page, "#ticker-on-view")).toBe("00,000");
-    await page.locator("#ticker-on-view").scrollIntoViewIfNeeded();
-    await expect.poll(() => read(page, "#ticker-on-view"), { timeout: 5000 }).toBe("48,210");
-    // It rolled there instead of appearing: the columns carried the transition.
-    const columns = await page.evaluate(() => document.querySelectorAll("#ticker-on-view .fui-ticker-column").length);
-    expect(columns).toBe(5);
+  test("asked to count up, a number below the fold does it when it is seen, and is found in the page before", async ({ page }) => {
+    await open(page, { story: ON_VIEW });
+    const ticker = page.locator("#ticker-on-view .fui-ticker");
+    expect(await seen(page, "#ticker-on-view")).toBe("00,000");
+    await expect(ticker).toHaveText("48,210");
+    // On paper, where nothing turns, it is the number.
+    await page.emulateMedia({ media: "print" });
+    expect(await seen(page, "#ticker-on-view")).toBe("48,210");
+    await page.emulateMedia({ media: "screen" });
+    await page.evaluate(() => {
+      const rolled: string[] = [];
+      (window as unknown as { rolled: string[] }).rolled = rolled;
+      document.addEventListener("transitionrun", (event) => rolled.push(event.propertyName));
+    });
+    await ticker.scrollIntoViewIfNeeded();
+    await expect(ticker.locator(".fui-ticker-row")).toHaveCount(0);
+    expect(await seen(page, "#ticker-on-view")).toBe("48,210");
+    expect(await page.evaluate(() => (window as unknown as { rolled: string[] }).rolled.filter((property) => property === "translate"))).toHaveLength(4);
   });
 
   test("a number that is there at first paint is at rest: it does not count up to itself", async ({ page }) => {
+    await page.addInitScript(() => {
+      const rows: number[] = [];
+      (window as unknown as { rows: number[] }).rows = rows;
+      const look = () => {
+        rows.push(document.querySelectorAll("#ticker-plain .fui-ticker-row").length);
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
     await open(page);
-    // Read as soon as the story is there: already the number, with nothing on its way.
-    expect(await read(page, "#ticker-plain")).toBe("12480");
-    const running = () =>
-      page.evaluate(() => [...document.querySelectorAll("#ticker-plain .fui-ticker-column")].reduce((total, node) => total + node.getAnimations().length, 0));
-    expect(await running()).toBe(0);
-    await page.waitForTimeout(400);
-    expect(await read(page, "#ticker-plain")).toBe("12480");
-    expect(await running()).toBe(0);
+    expect(await page.locator("#ticker-plain .fui-ticker").innerHTML()).toBe("12480");
+    expect(await page.evaluate(() => Math.max(...(window as unknown as { rows: number[] }).rows))).toBe(0);
   });
 });
 
-test("under reduced motion the value is there at once and nothing is left running", async ({ page }) => {
+test("under reduced motion the value is there at once, also the one that was asked to count up", async ({ page }) => {
   await open(page);
-  // The columns are not built at all: a value at rest, no keyframes and no transition to run.
-  await expect(page.locator("#ticker-plain .fui-ticker-column")).toHaveCount(0);
-  expect(await read(page, "#ticker-plain")).toBe("12480");
-  expect(await page.locator("#ticker-plain .fui-ticker").evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
-  await page.getByRole("button", { name: "Set 12,840" }).click();
-  expect(await read(page, "#ticker-live")).toBe("12,840");
-  expect(await page.locator("#ticker-live .fui-ticker").evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
-  await page.waitForTimeout(300);
-  expect(await read(page, "#ticker-live")).toBe("12,840");
+  await page.locator("#ticker-live").getByRole("button", { name: "Set 12,840" }).click();
+  expect(await seen(page, "#ticker-live")).toBe("12,840");
+  await expect(page.locator("#ticker-live .fui-ticker-row")).toHaveCount(0);
+  await open(page, { story: ON_VIEW });
+  expect(await seen(page, "#ticker-on-view")).toBe("48,210");
 });
 
-test("a value is one number for assistive technology and a hidden row of glyphs for the eye", async ({ page }) => {
+test("at rest it is a text like any other: read, selected and found", async ({ page }) => {
   await open(page);
   const ticker = page.locator("#ticker-affixes .fui-ticker");
-  await expect(ticker.locator(".fui-sr-only")).toHaveText("$7 kg");
-  await expect(ticker.locator(".fui-ticker-row")).toHaveAttribute("aria-hidden", "true");
-  expect(await ticker.ariaSnapshot()).toContain("$7 kg");
+  expect(await ticker.ariaSnapshot()).toBe("- text: $7 kg");
+  expect(await ticker.evaluate((node) => {
+    getSelection()!.selectAllChildren(node);
+    const selected = getSelection()!.toString();
+    getSelection()!.removeAllRanges();
+    return selected;
+  })).toBe("$7 kg");
+  const found = await page.evaluate(() => {
+    const at = (window as unknown as { find(text: string): boolean }).find("1,284,050");
+    return at && Boolean(getSelection()!.anchorNode?.parentElement?.closest("#ticker-large"));
+  });
+  expect(found).toBe(true);
 });
 
-test("a locale with its own digits writes them, and they do not roll", async ({ page }) => {
+test("on a right-to-left page a number keeps its order, its sign before it and its unit after", async ({ page }) => {
   await open(page);
-  await expect(page.locator("#ticker-arabic .fui-sr-only")).toHaveText("١٢٬٤٨٠");
-  await expect(page.locator("#ticker-arabic .fui-ticker-column")).toHaveCount(0);
-  await expect(page.locator("#ticker-arabic .fui-ticker-char")).toHaveText(["١", "٢", "٬", "٤", "٨", "٠"]);
-  // The same in a right-to-left frame: it is one inline run, in the order of the number.
-  await expect(page.locator("#ticker-rtl .fui-ticker-char")).toHaveCount(6);
-  await expect(page.locator("#ticker-rtl .fui-sr-only")).toHaveText("٤٨٬٢١٠");
+  expect(await seen(page, "#ticker-rtl-affixes")).toBe("$7 kg");
+  expect(await seen(page, "#ticker-rtl-negative")).toBe("-3");
+  expect(await seen(page, "#ticker-rtl")).toBe("٤٨٬٢١٠");
 });

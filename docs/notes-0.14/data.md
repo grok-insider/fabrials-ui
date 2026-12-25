@@ -23,6 +23,8 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `Table`: the first column starts, and the last one ends, 20 px from the edge of the plate, on the line of the text in a `Card` or a `Stat` above it (it was 16). The name of a row, `<TableHead scope="row">` or `<th scope="row">` in the body or the foot, reads as the cell beside it; it had the small muted voice of a column head, and did not wrap. `numeric` keeps a number on one line: a `whitespace-nowrap` of yours on those cells can go. One hairline separates two rows, the head and the foot included.
 - `Table` is a named region with a tab stop only while it overflows; one that fits adds no landmark to the page. So that its name is not lost, `regionLabel` also names the table when it has no `aria-label`. A test that finds a table by its region finds it by `getByRole("table", { name })`.
 - A page with an `ActivityStrip` or a `SeriesChart` ends where its content does: the table behind them took the height of all its rows.
+- `NumberTicker` puts the number in the page as text: `<span class="fui-ticker">48,210</span>` at rest, with no columns and no second, hidden copy (before, 63 elements for five digits). It is selected, copied and found by the browser's search, and a test reads it with `textContent`. While the value changes, only the digits that are different turn, in an `aria-hidden` row over the text that goes when the last one arrives. The classes `fui-ticker-char` and `fui-ticker-glyph` are gone, and there is no `.fui-sr-only` inside it.
+- `NumberTicker` reads left to right on every page. In a right-to-left one it drew 48,210 as 012,84. The space of ` kg` in `suffix` is kept, and the foot of the digits is no longer cut where the line is taller than 1.1. A count-up (`rollIn`) that waits to be seen shows the number, and not zeros, with reduced motion, in forced colours, on paper and without scripts.
 
 ## Design
 
@@ -42,8 +44,11 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `references/components.md`, "A status": "`StatusDot` (a mark and a word); `Badge` for a fact". The row of `Badge` starts "A short fact as a 2 px tag" and says of `dot`: "`dot` (`"hollow"` for something archived) on an outline or solid tag, a link or a button; a state on its own is a `StatusDot`"; `--fui-badge-solid` colours the dot and the tint of a tag that takes the pointer. The row of `StatusDot`: "A state as a mark and a word; `hollow` when nothing happens, `size="sm"` at the end of a dense row or in a card's corner, `pulse` only while something is live, `--fui-status-color` for a colour that is data". The example `<Badge tone="success" dot>Synced</Badge>` is `<StatusDot size="sm" tone="success" label="Synced" />`.
 - `references/components.md`, the row of `Progress`, its last two sentences ("`segments` is the bar of a plan…" and "One bar uses one ladder…") go; what is left ends at "pass `locale` with the page's language", with "`steps` for a task of known steps (its plan: `hint` names the current one)". The row of `SourceTally` says "`Progress` without a value under a search field while results load".
 - `references/components.md`, the row of `Table`: "`aria-label` names the table; `<TableHead scope="row">` names a row and reads as a cell; `numeric` lines figures up on the end edge and keeps each on one line; the plate is a region with a tab stop only while it overflows".
+- `references/components.md`, the row of `NumberTicker`: "A total that is there at first paint, as text, and whose changed digits roll in 240 ms (`rollIn` counts it up once from zero, for a page's one moment); jumps under reduced motion".
 
 ## Third party
+
+- `packages/ui/src/number-ticker.tsx` is written anew: its props and the idea still come from the number ticker of Spectrum UI (Apache-2.0), and the notice stays at its head. The row in `THIRD_PARTY.md` stays true.
 
 ## Requests
 

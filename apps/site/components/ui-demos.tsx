@@ -618,7 +618,7 @@ const demos: Record<string, () => ReactNode> = {
   "number-ticker": () => (
     <Frame width="fit">
       <p className="text-3xl font-medium tabular-nums">
-        <NumberTicker value={12840} startOnView={false} format={(n) => grouped.format(Math.round(n))} />
+        <NumberTicker value={12840} format={(n) => grouped.format(Math.round(n))} />
       </p>
       <p className="text-sm text-muted-foreground">Requests this week</p>
     </Frame>
