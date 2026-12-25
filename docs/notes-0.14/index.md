@@ -61,6 +61,7 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `reduceAttachments`, `EMPTY_ATTACHMENTS`, `toAttachmentItems`, `isUploading`, `clampProgress`, `hasPreview`, `createLimiter`, `uploadErrorText`, `failureMessage`, `DEFAULT_ATTACHMENT_LABELS`, `AttachmentAction`, `AttachmentState`, `Limiter` | `useAttachments`: its `entries`, `items` and `uploading`, and its options `accept`, `maxSize`, `concurrency` and `labels`. `AttachmentsError` stays |
 | `attachmentCategory`, `AttachmentCategory`, `attachmentDetail`, `formatPercent` | `Attachments` and `AttachmentChip` write the type, the size and the percentage. For text of your own, `fileTypeLabel` and `formatBytes` of `@fabrials/ui` |
 | `END_THRESHOLD`, `scrollButtonName`, `ConversationMetrics` | `threshold` on `Conversation`, 48 px by default; `ConversationScrollButton` with `labels`. A key of your own reads `atEnd`, `unread` and `hasNew` from `useConversation()` |
+| The types `Capabilities`, `ProviderDescriptor`, `MigrationSelection` | nothing: no piece takes one. The other types of the relay stay, and `contracts.ts` still has the three |
 
 `useCitation` and `useArrivals` stay although no product writes them. They are hooks and nothing replaces them: the first joins a chip of your own to its source, the second says which rows of a list are new, for `.fui-rise`.
 
