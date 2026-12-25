@@ -13,6 +13,7 @@ Seen on upgrading, without touching code.
 - **Code tabs that do not fit** fade towards the ones that wait, as every strip of tabs does.
 - **The copy key keeps its name.** Its glyph turns into a green tick, or into the red octagon of a failure when the clipboard refuses, and then words beside it say how to copy by hand. `CodeBlock` and `Snippet` said nothing when a copy failed.
 - **A copy works on a page without HTTPS.** `useCopy` writes with `copyText` of `@fabrials/ui/export`, so every copy key does.
+- **Code that is selected and copied by hand is the code.** A blank line came out with a space in it, and an editor that reads only the text of what is pasted got every line glued to the next.
 - **Code has its inks wherever it stands**: in a panel, an answer, a tool call or a `pre` of your own around `CodeLines`. None of them is Stormlight. A plain name is in the ink of the code.
 - **TSX is read right.** `<` opens a tag only where a value can start, so `useState<string | null>(null)` is no longer a tag; what stands between two tags is text; a template inside a template, a regular expression and a word after a dot are what they are.
 - **A long answer costs less while it is written.** A line that did not change is not drawn again, and a block has less than half the elements it had.
@@ -36,6 +37,7 @@ Seen on upgrading, without touching code.
 - **A `CodeBlock` outside `.fui-markdown` has no margin of its own.** In an answer every kind of code keeps 16 px over and under it, 8 in a list, and none after the last piece.
 - **The code is a region with a name and a tab stop only while it holds more than it shows.** `CodePanel` names it as `CodeBlock` did (`labels.region`). In `CodeTabs` the panel of the tab is the box that scrolls, so there is one stop and not two.
 - `CodeLines` gives a `code` of the class `fui-code-lines`. In a `pre` of the class `fui-code-panel-body` it scrolls as in the panel, and `data-wrap` or `data-line-numbers` on that `pre` fold its lines or number them.
+- Every line but the last ends in its break, in the markup too, and a blank one holds nothing else (it was a space). The text of a panel is its code: read it with `textContent`, since `innerText` adds a break for the end of each block. Lines of another highlighter keep their blank ones in a selection when each ends in its break.
 - New words: `labels.copyFailed` in `CodeBlock`, `labels.region` in `CodePanel`, and `labels` in `Snippet` (`copy`, `copied`, `copyFailed`; the scopes are the same).
 - `languageMark` answers for the same 27 languages; `path` is optional, and missing in the 16 whose logo is fetched.
 

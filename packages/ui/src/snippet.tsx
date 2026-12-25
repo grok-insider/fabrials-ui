@@ -122,7 +122,8 @@ export function Snippet({
                 data-comment={comment || undefined}
                 data-prompt={!comment && line.trim() && prompt ? prompt : undefined}
               >
-                {line || " "}
+                {line}
+                {index < lines.length - 1 && "\n"}
               </span>
             );
           })}

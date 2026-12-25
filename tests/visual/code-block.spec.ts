@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { chromium, expect, firefox, test, webkit, type Locator, type Page } from "@playwright/test";
 import { references } from "./references";
 
 // Code in an answer: the bench of rendered markdown with code blocks of every kind, and the logos and tabs of the docs pieces.
@@ -72,6 +72,48 @@ test("a copy that the clipboard refuses is said beside the key, which keeps its 
   expect(await refused(page.locator("figure.fui-code-panel").first(), "Copy code", words)).toEqual(glyph);
   expect(await refused(page.getByRole("group", { name: "Install and check" }), "Copy command", "Couldn't copy. Select the command and copy it.")).toEqual(glyph);
 });
+
+for (const [name, engine] of Object.entries({ chromium, firefox, webkit }))
+  test(`${name}: what is selected and copied by hand is the code, with its blank lines and without its numbers`, async () => {
+    const code = "const total = 3;\n\nif (total > 2) {\n  send(total);\n}";
+    const browser = await engine.launch();
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    if (name === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const page = await context.newPage();
+    await page.goto(`http://127.0.0.1:${process.env.STORYBOOK_PORT ?? "6041"}/iframe.html?id=tests-code--by-hand&viewMode=story&globals=theme:light`);
+    const field = page.getByRole("textbox", { name: "Paste here" });
+    await expect(field).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const pieces = page.locator("main pre");
+    await expect(pieces).toHaveCount(9);
+    for (const piece of await pieces.all()) {
+      await piece.scrollIntoViewIfNeeded();
+      // From the left of the first letter to the right of the last one.
+      const [from, to] = await piece.evaluate((node) => {
+        const words = (line: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(line);
+          return range.getBoundingClientRect();
+        };
+        const lines = node.querySelectorAll("code > *");
+        const [first, last] = [words(lines[0]!), words(lines[lines.length - 1]!)];
+        return [
+          [first.left + 1, first.top + first.height / 2],
+          [last.right + 4, last.top + last.height / 2],
+        ] as const;
+      });
+      await page.mouse.move(...from);
+      await page.mouse.down();
+      await page.mouse.move(...to, { steps: 4 });
+      await page.mouse.up();
+      await page.keyboard.press("ControlOrMeta+c");
+      await field.fill("");
+      await field.focus();
+      await page.keyboard.press("ControlOrMeta+v");
+      await expect(field).toHaveValue(code);
+    }
+    await browser.close();
+  });
 
 test("a long line scrolls from the keyboard; wrapped, it folds under its own start, past the number", async ({ page }) => {
   await open(page);

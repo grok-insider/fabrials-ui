@@ -82,9 +82,9 @@ function CommandLines({ text }: { text: string }) {
       {text
         .replace(/\n$/, "")
         .split("\n")
-        .map((line, index) => (
+        .map((line, index, lines) => (
           <span className="fui-code-line" key={index}>
-            {(line || " ").split(/((?<!\S)[^\s-]*-\S*)/).map((words, place) =>
+            {line.split(/((?<!\S)[^\s-]*-\S*)/).map((words, place) =>
               place % 2 ? (
                 <span className="fui-tool-call-word" key={place}>
                   {words}
@@ -93,6 +93,7 @@ function CommandLines({ text }: { text: string }) {
                 words
               ),
             )}
+            {index < lines.length - 1 && "\n"}
           </span>
         ))}
     </code>

@@ -30,8 +30,9 @@ const lines = ["const total = 3;", "// a note", "send(total);"];
 test("while code is written, only the lines that changed are drawn again", () => {
   const { rerender } = render(<CodeLines code={lines.join("\n")} highlightWords={["total"]} language="ts" />);
   expect(drawn.last).toBe(3);
+  // A new line, and the one before it, which is no longer the last and gets its break.
   rerender(<CodeLines code={[...lines, "do"].join("\n")} highlightWords={["total"]} language="ts" />);
-  expect(drawn.last).toBe(1);
+  expect(drawn.last).toBe(2);
   rerender(<CodeLines code={[...lines, "done();"].join("\n")} highlightWords={["total"]} language="ts" />);
   expect(drawn.last).toBe(1);
   // The same words in a new array are the same words.
