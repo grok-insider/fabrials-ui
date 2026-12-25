@@ -84,19 +84,20 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 
 ### New: the pieces of a voice
 
-- **`LivePill`** says what a voice is doing over the page it was called from: `state` (`"listening"`, `"working"`, `"done"`, `"failed"`), `label` (the state in words), `text` (all of it so far, each time it changes), `level` (a number or a `Signal`) and `action`, one key at its end. It keeps one height, opens as the words come and draws no frame at rest. The words read their own way, so Arabic in an English page still shows its newest end; a `label` that does not fit shows its start. Where it sits, the key that opens it, Escape and the focus are yours:
+- **`LivePill`** says what a voice is doing over the page it was called from: `state` (`"listening"`, `"working"`, `"done"`, `"failed"`), `label` (the state in words), `text` (all of it so far, each time it changes), `settled` (how many of its first characters will not change any more), `level` (a number or a `Signal`) and `action`, one key at its end. It keeps one height, opens as the words come and draws no frame at rest. While it listens it keeps the room of a word that is corrected, so the words that are settled do not go to and fro with it. The words read their own way, so Arabic in an English page still shows its newest end; a `label` that does not fit shows its start. Where it sits, the key that opens it, Escape and the focus are yours:
 
   ```tsx
   <LivePill
     state="listening"
     label="Listening"
     level={recorder.level}
-    text={soFar}
+    text={committed + preview}
+    settled={committed.length}
     style={{ position: "fixed", insetInline: "1.5rem", insetBlockEnd: "1.5rem", marginInline: "auto", inlineSize: "fit-content" }}
   />
   ```
 
-- **`LiveText`** is only the words: `text`, whole, each time it changes, and `done`. A word on screen keeps its place and never fades again; what is new comes in, word by word, or character by character where words have no spaces. It wraps, orders and copies as plain text. It is not a live region, or a screen reader would hear every correction: announce the final text where it lands (`useAnnounce`).
+- **`LiveText`** is only the words: `text`, whole, each time it changes, `settled` and `done`. A word that can still be corrected is muted, and takes its ink where it stands once all of it is settled; a host that does not pass `settled` has every word in ink. A word on screen keeps its place and never fades again; what is new comes in, word by word, or character by character where words have no spaces. It wraps, orders and copies as plain text. It is not a live region, or a screen reader would hear every correction: announce the final text where it lands (`useAnnounce`).
 - **`SignalMeter`** is only the bars: `state` (`"idle"`, `"listening"`, `"working"`, `"failed"`) and `level`. It is decorative: the words beside it say the state.
 - The types are `Signal`, `LivePillProps`, `LiveTextProps` and `SignalMeterProps`.
 
@@ -132,7 +133,7 @@ Rows of `skills/fabrials-design-system/references/components.md`, whole. The fir
 
 ```md
 | `useRecorder({ maxDurationMs, minDurationMs, getStream, ... })`, `RecorderPanel` | A spoken answer in one row that keeps its height: record, stop, listen back, then use the take or record again. The take stays on the device until the host sends it, and it stops itself at the limit. Blocked, no microphone, unsupported, in use and too short each say what happened and what to do; `fallback` is the other way to answer, a link or a `Button variant="link"`. The focus goes with the key of each step. `level` is a signal: hand it to a `SignalMeter`, never copy it into state. A story or a test passes a recorder it made up |
-| `LivePill`, `LiveText`, `SignalMeter`, `createSignal` | What a voice is doing, over the page it was called from. `LivePill` is one round line with the bars, the words and one key: the host places it (bottom centre), opens and closes it with a key, owns Escape and the focus, and announces the final text where it lands. `LiveText` alone is a transcript: pass all the text so far each time, and a word on screen never moves. `SignalMeter` alone stands beside words that say the state. `createSignal` is a level of the host's own, set many times a second without a render |
+| `LivePill`, `LiveText`, `SignalMeter`, `createSignal` | What a voice is doing, over the page it was called from. `LivePill` is one round line with the bars, the words and one key: the host places it (bottom centre), opens and closes it with a key, owns Escape and the focus, and announces the final text where it lands. `LiveText` alone is a transcript: pass all the text so far each time, and a word on screen never moves. `settled` is how many characters of it are sure (`committed.length`): the words after them are muted until they are. `SignalMeter` alone stands beside words that say the state. `createSignal` is a level of the host's own, set many times a second without a render |
 | `VoiceInputButton`, `insertDictation` | Dictation in one key: press to record, press again and the words come back. The microphone is asked for only after a press. Put it last in the composer's `tools`: it opens into the room its row has left. A failure is said beside the key, and pressing it tries again. `recorder` takes a `useRecorder` of the host's; `unsupportedFallback` is what a browser that cannot record shows instead of nothing |
 ```
 

@@ -13,8 +13,7 @@
      over its own or back to the one below, takes the other curve: between them the page keeps one tone. */
   .fui-backdrop:has(~ [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style])),
   .fui-backdrop:is([data-base-ui-portal]:has(~ [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style])) *),
-  .fui-side-panel-slot .fui-backdrop:is(body:has(> [data-base-ui-portal] > .fui-backdrop[data-open]:not([data-starting-style])) *),
-  .fui-backdrop[data-ending-style]:is(.fui-backdrop ~ [data-base-ui-portal] > *, [data-base-ui-portal]:has(> .fui-backdrop) ~ [data-base-ui-portal] > *) {
+  .fui-backdrop[data-ending-style]:is(.fui-backdrop ~ [data-base-ui-portal] > *, [data-base-ui-portal]:has(.fui-backdrop) ~ [data-base-ui-portal] > *) {
     opacity: 0;
     transition-timing-function: var(--fui-ease);
   }
@@ -130,12 +129,13 @@
   }
 
   /* A sheet: a whole edge of the window. Its place is four public custom properties, all optional: the block offsets, the level and
-     the width. `left` and `right` are the same edge in every writing direction, `start` and `end` follow it. */
+     the width. `left` and `right` are the same edge in every writing direction, `start` and `end` follow it. One that fills the
+     window is a pixel wider, so its hairline is outside. */
   .fui-dialog[data-side] {
     --fui-sheet-safe-block-start: max(0px, calc(env(safe-area-inset-top, 0px) - var(--fui-sheet-inset-block-start, 0px)));
     --fui-sheet-safe-block-end: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--fui-sheet-inset-block-end, 0px)));
     top: var(--fui-sheet-inset-block-start, 0px);
-    width: min(var(--fui-sheet-width, 26rem), 100vw);
+    width: min(var(--fui-sheet-width, 26rem), 100vw + 1px);
     height: calc(100dvh - var(--fui-sheet-inset-block-start, 0px) - var(--fui-sheet-inset-block-end, 0px));
     max-height: none;
     border-block: 0;
@@ -189,13 +189,18 @@
     }
   }
   /* The actions of both are on the bottom edge, under short content and over long. With no DialogBody the sheet itself scrolls and
-     they stay in place, drawn from edge to edge. */
+     they stay in place, drawn from edge to edge. A field that takes the focus stops above them: 8.5rem is two rows of keys and some
+     air. A key, a link or a badge straight in the column is as wide as its words. */
   .fui-dialog:is([data-side], .fui-drawer):has(> .fui-dialog-footer):not(:has(> .fui-dialog-body)) {
     display: flex;
     flex-direction: column;
+    scroll-padding-block-end: min(8.5rem, 60dvh);
   }
   .fui-dialog:is([data-side], .fui-drawer):has(> .fui-dialog-footer):not(:has(> .fui-dialog-body)) > * {
     flex: none;
+  }
+  .fui-dialog:is([data-side], .fui-drawer):has(> .fui-dialog-footer):not(:has(> .fui-dialog-body)) > :is(.fui-button, .fui-link, .fui-badge) {
+    align-self: flex-start;
   }
   .fui-dialog:is([data-side], .fui-drawer):not(:has(> .fui-dialog-body)) > .fui-dialog-footer {
     position: sticky;
@@ -293,6 +298,7 @@
     }
     /* A key of 44 px reaches the edge, which would cut a ring drawn round it. */
     .fui-dialog-close,
+    .fui-popover-close,
     .fui-side-panel-close {
       outline-offset: -3px;
     }
@@ -300,21 +306,23 @@
   @media (max-width: 30rem) {
     /* Two answers share the row, each with the room its words need. With three or more the main one, last as in the tab order, has the
        bottom row, under the thumb. */
-    .fui-dialog-footer > .fui-button {
+    .fui-dialog-footer > .fui-button,
+    .fui-side-panel-footer > .fui-button {
       flex: 1 1 auto;
     }
-    .fui-dialog-footer > .fui-button[data-variant="default"]:nth-child(n + 3) {
+    .fui-dialog-footer > .fui-button[data-variant="default"]:nth-child(n + 3),
+    .fui-side-panel-footer > .fui-button[data-variant="default"]:nth-child(n + 3) {
       flex-basis: 100%;
     }
   }
   @media (max-height: 30rem) {
     /* A short window (a phone on its side): header and body scroll together and only the footer stays, so the text under the title is
-       never squeezed to a few lines. A field that takes the focus stops above the footer: 8.5rem is two rows of keys and some air. */
+       never squeezed to a few lines. */
     .fui-dialog:has(> .fui-dialog-body) {
       overflow-y: auto;
     }
     .fui-dialog:has(> .fui-dialog-body):has(> .fui-dialog-footer) {
-      scroll-padding-block-end: 8.5rem;
+      scroll-padding-block-end: min(8.5rem, 60dvh);
     }
     .fui-dialog:has(> .fui-dialog-body) > .fui-dialog-body {
       flex-shrink: 0;
@@ -394,18 +402,17 @@
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
-  /* The slot of a side panel, and the portal in it, draw no box: the panel is the item of the row. Until there is one, which is the first
-     paint of a page made on a server, the slot keeps its room. */
+  /* The slot of a side panel, and the portals in it, have no box: the panel is the item of the row, and a menu opened in it is none.
+     Until there is a panel, which is the first paint of a page made on a server, the slot keeps its room, in a window that is not too
+     narrow for a docked one. */
   .fui-side-panel-slot,
-  .fui-side-panel-slot > [data-base-ui-portal] {
+  .fui-side-panel-slot [data-base-ui-portal] {
     display: contents;
   }
-  @media (min-width: 48rem) {
-    .fui-side-panel-slot[data-open]:empty {
-      display: block;
-      flex: none;
-      width: var(--fui-side-panel-width);
-    }
+  .fui-side-panel-slot[data-open]:empty {
+    display: block;
+    flex: none;
+    width: clamp(0px, (100vw - var(--fui-side-panel-below) + 1px) * 9999, var(--fui-side-panel-width));
   }
   .fui-side-panel {
     position: relative;

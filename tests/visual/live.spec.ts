@@ -17,7 +17,7 @@ async function open(page: Page, url: string, motion: "reduce" | "no-preference" 
 const takesAreRead = (page: Page) =>
   expect.poll(() => page.evaluate(() => [...document.querySelectorAll("audio")].every((audio) => audio.readyState >= 1 && Number.isFinite(audio.duration)))).toBe(true);
 const block = (page: Page, title: string) => page.locator("section", { has: page.getByRole("heading", { name: title, exact: true }) });
-const say = (page: Page, text: string, done = false) => page.evaluate(([soFar, last]) => window.__live!.text(soFar as string, last as boolean), [text, done]);
+const say = (page: Page, text: string, done = false, settled?: number) => page.evaluate(([soFar, last, sure]) => window.__live!.text(soFar, last, sure), [text, done, settled] as const);
 const drivenPill = (page: Page) => page.locator('[data-slot="driven-pill"] .fui-live-pill');
 /** What a piece still moves. A light that works, and a wave, never stop. */
 const moving = (piece: Locator) => piece.evaluate((node) => node.getAnimations({ subtree: true }).filter((animation) => animation.playState === "running").length);
@@ -244,7 +244,80 @@ test("the words wrap, order and copy as plain text does, however many pieces the
   }
 });
 
+test("a word that can still be corrected is quieter, and settles in its place in 150 ms", async ({ page }) => {
+  await open(page, LIVE, "no-preference");
+  const text = "Move the review to Thursday at ten";
+  await say(page, text, false, "Move the review".length);
+  const inks = () =>
+    page.locator('[data-slot="driven-text"] span span').evaluateAll((words) => {
+      const colour = (token: string) => {
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.color = `var(${token})`;
+        const seen = getComputedStyle(probe).color;
+        probe.remove();
+        return seen;
+      };
+      const [ink, quiet] = [colour("--foreground"), colour("--muted-foreground")];
+      return words.map((word) => ({ [ink]: "ink", [quiet]: "quiet" })[getComputedStyle(word).color] ?? "between");
+    });
+  expect(await inks()).toEqual(["ink", "ink", "ink", "quiet", "quiet", "quiet", "quiet"]);
+  await page.waitForTimeout(500);
+  const settling = await page.evaluate(async (soFar) => {
+    const words = [...document.querySelectorAll<HTMLElement>('[data-slot="driven-text"] span span')];
+    const places = () => words.map((word) => word.getBoundingClientRect().x);
+    const before = places();
+    window.__live!.text(soFar, false, "Move the review to Thursday".length);
+    while (!words[3]!.classList.contains("fui-live-settled")) await new Promise((resolve) => setTimeout(resolve));
+    const moves = words.map((word) => word.getAnimations().map((motion) => [(motion as CSSTransition).transitionProperty, motion.effect!.getComputedTiming().duration]));
+    return { moves, still: places().every((x, at) => x === before[at]), same: words.every((word) => word.isConnected) };
+  }, text);
+  expect(settling).toEqual({ moves: [[], [], [], [["color", 150]], [["color", 150]], [], []], still: true, same: true });
+  await expect.poll(inks).toEqual(["ink", "ink", "ink", "ink", "ink", "quiet", "quiet"]);
+  // The last version settles all of it.
+  await say(page, text, true, 0);
+  await expect.poll(async () => new Set(await inks())).toEqual(new Set(["ink"]));
+});
+
 // ---------------------------------------------------------------- the pill
+
+test("while it listens the pill keeps the room of a word that is corrected, and what is settled does not move", async ({ page }) => {
+  await open(page, LIVE);
+  const pill = drivenPill(page);
+  const seen = () =>
+    pill.evaluate(async (node) => {
+      // The room follows the words when the browser next draws.
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+      const [room, line] = [node.querySelector(".fui-live-pill-words")!, node.querySelector(".fui-live-pill-line")!].map((part) => part.getBoundingClientRect());
+      const { width } = node.getBoundingClientRect();
+      return { width, start: line!.left, hidden: Math.round(room!.left - line!.left), spare: Math.round(room!.right - line!.right), cut: node.querySelector("[data-overflowing]") !== null };
+    });
+  const settled = "Move the review".length;
+  const hear = async (text: string) => {
+    await say(page, text, false, settled);
+    return seen();
+  };
+  const first = await hear("Move the review to Thursday");
+  expect(first.spare).toBe(0);
+  const less = await hear("Move the review to Thu");
+  expect(less).toEqual({ ...first, spare: less.spare });
+  expect(less.spare).toBeGreaterThan(10);
+  expect(await hear("Move the review to Tuesday")).toMatchObject({ width: first.width, start: first.start });
+  // More than a word or two is another sentence, and the plate closes on it.
+  expect((await hear("Move")).spare).toBe(0);
+  // Once nothing more is said, it takes the room its words need.
+  await hear("Move the review to Thursday");
+  expect((await hear("Move the review to Thu")).spare).toBe(less.spare);
+  await page.evaluate(() => window.__live!.state("working", "Transcribing"));
+  const closed = await seen();
+  expect(closed.spare).toBe(0);
+  expect(closed.width).toBeCloseTo(first.width - less.spare, 0);
+  // Words that fit are not cut to keep a room that is not there.
+  await page.evaluate(() => window.__live!.state("listening", "Listening"));
+  expect((await hear("Move the review to Thursday at ten and ask Ma")).cut).toBe(true);
+  const fits = await hear("Move the review to Thursday at ten and as");
+  expect(fits).toMatchObject({ cut: false, hidden: 0 });
+  expect(fits.spare).toBeGreaterThan(0);
+});
 
 test("the pill opens as the words come without passing its width, keeps its height, and is still at rest", async ({ page }) => {
   await open(page, LIVE, "no-preference");
@@ -588,7 +661,7 @@ test.describe("under a finger", () => {
   });
 });
 
-test("forced colors: the bars that listen are Highlight, the others the colour of text, and the plates have an edge", async ({ page }) => {
+test("forced colors: the bars that listen are Highlight, the others the colour of text, the plates have an edge and a draft a line under it", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page, PIECES);
@@ -612,9 +685,11 @@ test("forced colors: the bars that listen are Highlight, the others the colour o
       rest: ["idle", "working", "failed"].map((state) => bar(state) === CanvasText),
       edges: [".fui-recorder-row", ".fui-live-pill"].map(edge),
       lights: [".fui-live-pill-light", ".fui-working-light"].map((light) => getComputedStyle(document.querySelector(light)!).display),
+      drafts: [...document.querySelectorAll('[data-slot="live-text"] > span')].map((word) => word.classList.contains("fui-live-draft") === (getComputedStyle(word).textDecorationLine === "underline")),
     };
   });
-  expect(seen).toEqual({ listening: true, rest: [true, true, true], edges: [true, true], lights: ["none", "none"] });
+  expect(new Set(seen.drafts)).toEqual(new Set([true]));
+  expect({ ...seen, drafts: seen.drafts.length > 3 }).toEqual({ listening: true, rest: [true, true, true], edges: [true, true], lights: ["none", "none"], drafts: true });
 });
 
 test("the light lies on the edge of its plate, so a plate that clips does not cut it", async ({ page }) => {

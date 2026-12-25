@@ -88,7 +88,7 @@
     font: inherit;
   }
   .fui-accordion-trigger[data-disabled] {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
   }
   .fui-accordion-content {

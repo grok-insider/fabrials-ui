@@ -375,7 +375,7 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
     </div>
   ),
 
-  "live-pill": () => <LivePill label="Listening" level={0.7} state="listening" text="Move the review" />,
+  "live-pill": () => <LivePill label="Listening" level={0.7} settled={8} state="listening" text="Move the review" />,
 
   speech: () => (
     <div className="grid w-full max-w-[13.5rem] justify-items-start gap-2 text-xs text-foreground">

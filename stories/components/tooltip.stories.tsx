@@ -5,7 +5,7 @@ import { Showcase } from "../showcase";
 import { tooltipExamples } from "../../apps/site/components/examples/structure";
 
 const description =
-  "A short line that repeats what a control is for, on hover and on keyboard focus; never the only place a name lives.";
+  "A few words about a control, on hover and on keyboard focus: what it does not say, or the name of an icon.";
 
 const meta = {
   title: "Components/Tooltip",
@@ -28,8 +28,8 @@ export const Playground: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
     <Tooltip {...args}>
-      <TooltipTrigger render={<Button variant="outline" />}>Refresh</TooltipTrigger>
-      <TooltipContent>Refresh the records</TooltipContent>
+      <TooltipTrigger render={<Button variant="outline" />}>Sync now</TooltipTrigger>
+      <TooltipContent>Reads the new messages only</TooltipContent>
     </Tooltip>
   ),
 };

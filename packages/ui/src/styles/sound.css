@@ -308,7 +308,15 @@
       inset: -0.4375rem;
     }
   }
+  /* A word that can still be corrected. Its ink is all that changes when it settles. */
+  .fui-live-draft {
+    color: var(--muted-foreground);
+  }
   @media (forced-colors: active) {
+    .fui-live-draft {
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+    }
     .fui-recorder-row,
     .fui-live-pill {
       outline: 1px solid CanvasText;
@@ -368,6 +376,10 @@
     }
     .fui-live-word {
       animation: fui-live-word 130ms linear backwards;
+    }
+    .fui-live-draft,
+    .fui-live-settled {
+      transition: color var(--fui-duration) var(--fui-ease);
     }
   }
 }

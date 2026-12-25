@@ -160,8 +160,8 @@ function SidePanelDemo() {
   return (
     <div className="flex min-h-72 w-full border">
       <div className="min-w-0 flex-1 p-4">
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)} disabled={open}>
-          Open details
+        <Button variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+          Details
         </Button>
       </div>
       <SidePanel open={open} onOpenChange={setOpen} defaultWidth={300} minWidth={240} maxWidth={420} sheetBelow={560}>

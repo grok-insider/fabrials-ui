@@ -99,7 +99,7 @@ function LauncherPage() {
     <Page title="Command launcher" description="An outline button as wide as its place, with the words of the search and its keys. In a container named command that is under 12rem it is its icon alone.">
       <Block title="Beside its neighbours" description="Small, default and large: the height, the edge and the corners of the buttons and the fields of its row.">
         <Frame width={640}>
-          <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--fui-space-3)" }}>
             {(["sm", "default", "lg"] as const).map((size) => (
               <div key={size} style={{ display: "flex", gap: "var(--fui-space-2)" }}>
                 <CommandTrigger size={size} label="Search or run a command" keys={["mod", "K"]} />
