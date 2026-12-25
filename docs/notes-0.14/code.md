@@ -10,7 +10,7 @@ Seen on upgrading, without touching code.
 - **All of it starts 20 px in, 16 in an answer:** the title, the tabs, the numbers and the code. A line to look at has a neutral fill from edge to edge, and a line of a change its tint and its sign, without the bar both had at the left.
 - **The head says one thing:** the file, or the language when there is no file. `CodeBlock` no longer adds the language beside a file's name. A path is in mono; the name of a language, or a title in words, is in the sans.
 - **Code tabs that do not fit** fade towards the ones that wait, as every strip of tabs does.
-- **The copy key keeps its name.** Its glyph turns into a green tick, or into a red mark when the clipboard refuses, and then words beside it say how to copy by hand. `CodeBlock` and `Snippet` said nothing when a copy failed.
+- **The copy key keeps its name.** Its glyph turns into a green tick, or into the red octagon of a failure when the clipboard refuses, and then words beside it say how to copy by hand. `CodeBlock` and `Snippet` said nothing when a copy failed.
 - **A copy works on a page without HTTPS.** `useCopy` writes with `copyText` of `@fabrials/ui/export`, so every copy key does.
 - **Code has its inks wherever it stands**: in a panel, an answer, a tool call or a `pre` of your own around `CodeLines`. None of them is Stormlight. A plain name is in the ink of the code.
 - **TSX is read right.** `<` opens a tag only where a value can start, so `useState<string | null>(null)` is no longer a tag; what stands between two tags is text; a template inside a template, a regular expression and a word after a dot are what they are.
@@ -143,7 +143,7 @@ None to add and none to remove.
 
 ## After the merge
 
-- **With *chat*.** Git stops at `packages/ai-ui/src/styles/markdown.css` and `tests/unit/ai-rtl.test.ts`. In the sheet, three places: *chat*'s three rules for a bare `pre` with mine after them; mine; and my rule for `.token.deleted` with *chat*'s comment over the table. In its rule for forced colours, `pre:not(.fui-code-block pre, …)` becomes `pre:not(.fui-code-panel pre, .fui-snippet pre, …)`, or a panel in an answer has two edges: `code-block.spec.ts` says so. Its bare `pre` has lines of 22 px and a panel of 20: `1.25rem`. In the test, *chat*'s line for the message of the user, and mine for the code.
+- **With *chat*.** Git stops at `packages/ai-ui/src/styles/markdown.css`, `packages/ai-ui/src/chat-icons.tsx` and `tests/unit/ai-rtl.test.ts`. The icons are *chat*'s: they have the octagon, the one that mine adds. In the sheet, three places: *chat*'s three rules for a bare `pre` with mine after them; mine; and my rule for `.token.deleted` with *chat*'s comment over the table. In its rule for forced colours, `pre:not(.fui-code-block pre, …)` becomes `pre:not(.fui-code-panel pre, .fui-snippet pre, …)`, or a panel in an answer has two edges: `code-block.spec.ts` says so. Its bare `pre` has lines of 22 px and a panel of 20: `1.25rem`. In the test, *chat*'s line for the message of the user, and mine for the code.
 - **With *media*.** In `code.css` both sides of the one place go. `labels.tsx` and `refs.test.tsx` keep both, without `repoInfo`. The imports of `docs-pieces.stories.tsx` and `code.test.tsx` are mine without `File`, `Files`, `Folder` and `RepoInfo`. `speed-group.tsx` is the same file in both.
 - **With *controls*.** `learning.css` and `answers-012.test.tsx` are mine: the one rule it took out is not there any more.
 - **Of *work*'s list**, "The inks of JSON" and "Lines that wrap" are done.

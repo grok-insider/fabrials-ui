@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, CircleAlert, Copy } from "lucide-react";
+import { Check, Copy, OctagonX } from "lucide-react";
 import { CopyStatus } from "./copy-status";
 import { IconKey } from "./icon-key";
 import { useCopy } from "./use-copy";
 
-const GLYPHS = { idle: Copy, copied: Check, failed: CircleAlert };
+const GLYPHS = { idle: Copy, copied: Check, failed: OctagonX };
 
 export type CopyKeyProps = { text: string; labels: { copy: string; copied: string; copyFailed: string } };
 

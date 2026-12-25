@@ -4,7 +4,7 @@
 import { useRef, type HTMLAttributes, type ReactNode } from "react";
 import { Button, CodeLines, CopyStatus, LanguageIcon, useCopy, useLabels, useOverflowTabStop } from "@fabrials/ui";
 import { downloadFile } from "@fabrials/ui/export";
-import { AlertIcon, CheckIcon, CopyIcon, DownloadIcon } from "./chat-icons";
+import { CheckIcon, CopyIcon, DownloadIcon, OctagonXIcon } from "./chat-icons";
 import { codeFilename } from "./format";
 import { classes } from "./shared";
 
@@ -31,7 +31,7 @@ const CODE_BLOCK_LABELS: CodeBlockLabels = {
   region: (name) => `${name} code`,
 };
 
-const COPY_GLYPHS = { idle: CopyIcon, copied: CheckIcon, failed: AlertIcon };
+const COPY_GLYPHS = { idle: CopyIcon, copied: CheckIcon, failed: OctagonXIcon };
 
 /**
  * "Copied" for a key of your own, for `resetMs` (2000 by default). Its `copy(text, write)` takes a `write` that REPLACES the

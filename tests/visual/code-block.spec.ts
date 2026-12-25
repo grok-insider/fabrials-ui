@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { references } from "./references";
 
 // Code in an answer: the bench of rendered markdown with code blocks of every kind, and the logos and tabs of the docs pieces.
@@ -50,6 +50,27 @@ test("copy and download take the code as it ends up: without its removed lines, 
   let text = "";
   for await (const chunk of stream) text += chunk;
   expect(text).toBe(copied);
+});
+
+test("a copy that the clipboard refuses is said beside the key, which keeps its name, in a block, a panel and a snippet alike", async ({ page }) => {
+  const refused = async (piece: Locator, name: string, words: string) => {
+    await page.evaluate(() => {
+      Object.defineProperty(navigator.clipboard, "writeText", { configurable: true, value: () => Promise.reject(new Error("denied")) });
+      document.execCommand = () => false;
+    });
+    const key = piece.getByRole("button", { name });
+    await key.click();
+    await expect(piece.getByRole("status")).toHaveText(words);
+    // To be read, and not only heard.
+    await expect(piece.getByRole("status")).not.toHaveClass(/fui-sr-only/);
+    return key.locator("path").evaluateAll((paths) => paths.map((path) => path.getAttribute("d")));
+  };
+  const words = "Couldn't copy. Select the code and copy it.";
+  await open(page);
+  const glyph = await refused(block(page, "sync.ts"), "Copy code", words);
+  await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
+  expect(await refused(page.locator("figure.fui-code-panel").first(), "Copy code", words)).toEqual(glyph);
+  expect(await refused(page.getByRole("group", { name: "Install and check" }), "Copy command", "Couldn't copy. Select the command and copy it.")).toEqual(glyph);
 });
 
 test("a long line scrolls from the keyboard; wrapped, it folds under its own start, past the number", async ({ page }) => {
