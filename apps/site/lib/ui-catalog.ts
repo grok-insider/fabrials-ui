@@ -1213,7 +1213,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["KbdGroup separator", "ReactNode", "The word between keys of a sequence (default then). It is copy: translate it."],
       ["useModifierKey()", "() => Ctrl | ⌘", "The same value for a label you build yourself. The shortcut itself should test ctrlKey or metaKey."],
     ],
-    "The keycap is a tint of the ink it stands in, on a page and on a solid button. Show the modifier with mod or useModifierKey so the markup never mismatches on hydration.",
+    "On a solid button a key takes the ink of the label. Show the modifier with mod or useModifierKey so the markup never mismatches on hydration.",
   ),
   ui(
     "button-group",
