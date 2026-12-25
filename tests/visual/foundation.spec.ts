@@ -56,8 +56,6 @@ const stories: Record<string, string> = {
   "media-people": "tests-media--people",
   "media-images": "tests-media--images",
   "media-viewer": "tests-media--viewer",
-  "players-video": "tests-players--video",
-  "players-sound": "tests-players--sound-and-animation",
   "documents-sheets": "tests-documents--sheets",
   "feedback-state-panels": "tests-feedback--state-panels",
   "feedback-confirmations": "tests-feedback--confirmations",

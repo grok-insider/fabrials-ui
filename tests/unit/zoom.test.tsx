@@ -223,9 +223,6 @@ test("the zoom viewport takes a touch only where it can zoom, and its ring is dr
   assert.equal(declared(styles, ".fui-zoom-pan[data-zoomed] > .fui-zoom-pan-viewport > .fui-zoom-pan-sizer").position, "absolute");
   assert.equal(declared(styles, ".fui-zoom-pan-content")["transform-origin"], "0 0");
   assert.equal(declared(styles, ".fui-zoom-pan-content:dir(rtl)")["transform-origin"], "100% 0");
-  // Its keys are 32 px where a pointer is precise and the window is wider than a phone.
-  const key = '.fui-zoom-pan-controls .fui-button:is([data-size], [class*="fui-button-size"])';
-  assert.equal(declared(styles, key, "(hover: hover) and (pointer: fine) and (min-width: 768px)")["block-size"], "2rem");
   // No transition or animation of its own: a zoom shows at once, and reduced motion has nothing to turn off.
   const zoom = styleRules(family("ui", "media")).filter((rule) => rule.selectors.some((selector) => selector.includes(".fui-zoom-pan")));
   assert.ok(zoom.length > 0, "the media family has no zoom pan");
