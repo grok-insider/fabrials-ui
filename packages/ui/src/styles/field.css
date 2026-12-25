@@ -399,6 +399,9 @@
   .fui-password-input-toggle {
     position: absolute;
     inset-inline-end: calc(var(--fui-size-key-end) + 1px);
+  }
+  .fui-search-input-clear,
+  .fui-password-input-toggle[aria-pressed="false"] {
     color: var(--muted-foreground);
   }
   @media (hover: hover) and (pointer: fine) {
