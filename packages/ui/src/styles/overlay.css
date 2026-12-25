@@ -132,16 +132,20 @@
   .fui-popover:has(> .fui-popover-close) > .fui-popover-header {
     padding-inline-end: calc(var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2));
   }
-  /* Flat keys inside a tooltip take the tooltip's own ink. */
+  /* The keys of a tooltip are words at the end of its line, a step back in its own ink: no cap, and no taller plate. */
   .fui-tooltip .fui-icon-button-keys {
-    margin-inline-start: var(--fui-space-2);
-    vertical-align: middle;
+    align-items: baseline;
+    margin-inline-start: var(--fui-space-3);
+    color: color-mix(in oklab, var(--fui-tooltip-foreground) 72%, var(--fui-tooltip));
+    font: inherit;
   }
   .fui-tooltip .fui-kbd {
-    border-color: color-mix(in oklab, var(--fui-tooltip-foreground) 35%, transparent);
-    background: transparent;
-    box-shadow: none;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    background: none;
     color: inherit;
+    font: inherit;
   }
   .fui-tooltip .fui-kbd-separator {
     color: inherit;

@@ -231,13 +231,14 @@ test.describe("Collapsible", () => {
 test.describe("Tooltip", () => {
   const id = "tests-behaviour--tooltip";
 
-  test("keyboard focus shows it, it never takes focus, and it leaves the trigger's own name alone", async ({ page }) => {
+  test("keyboard focus shows it at once, it never takes focus, and it leaves the trigger's own name alone", async ({ page }) => {
     await open(page, id);
     const key = page.getByRole("button", { name: "Copy the reference" });
     await page.keyboard.press("Tab");
     await expect(key).toBeFocused();
     const tooltip = page.locator(".fui-tooltip").filter({ hasText: "Copy the reference" });
     await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveAttribute("data-instant", "focus");
     // The popup is not a tab stop and focus did not move into it.
     await expect(key).toBeFocused();
     expect(await tooltip.evaluate((node) => node.tabIndex)).toBe(-1);
@@ -298,6 +299,29 @@ test.describe("Tooltip", () => {
     expect(await key.getAttribute("aria-describedby")).toBeNull();
     await expect(tooltip).toHaveAttribute("role", "tooltip");
     expect(await tooltip.getAttribute("id")).not.toBeNull();
+  });
+
+  test("the keys of a shortcut are words at the end of its line, and make it no taller", async ({ page }) => {
+    await open(page, id);
+    await page.keyboard.press("Tab");
+    const keyed = page.locator(".fui-tooltip").filter({ hasText: "Copy the reference" });
+    await expect(keyed.locator(".fui-kbd")).toHaveText(["Ctrl", "C"]);
+    const [label, ctrl, c] = await keyed.evaluate((node) =>
+      [node.firstChild!, ...node.querySelectorAll(".fui-kbd")].map((part) => {
+        const range = document.createRange();
+        range.selectNodeContents(part);
+        const { left, right, bottom } = range.getBoundingClientRect();
+        return { left, right, bottom };
+      }),
+    );
+    expect(ctrl!.bottom).toBeCloseTo(label!.bottom, 1);
+    expect(ctrl!.left - label!.right).toBeCloseTo(12, 0);
+    expect(c!.left - ctrl!.right).toBeCloseTo(4, 0);
+    const height = (await keyed.boundingBox())!.height;
+    await page.keyboard.press("Tab");
+    const plain = page.locator(".fui-tooltip").filter({ hasText: "Fetch new headers only" });
+    await expect(plain).toBeVisible();
+    expect(height).toBe((await plain.boundingBox())!.height);
   });
 });
 

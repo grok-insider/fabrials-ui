@@ -116,7 +116,7 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 ### Menus, and the rows of every list that floats
 
 - **One row** in a menu, a context menu, a select, a combobox and a palette: 32 px, 44 under a finger (a palette's was 36). The row the keys or the pointer are on is a neutral fill and nothing else: no bar, no red plate under a destructive row, no accent tint.
-- **What ends a row ends on one line**: its keys, the arrow of a submenu, the tick. Only a row that can be on keeps room for the tick, so in a menu without them the keys go to the edge.
+- **What ends a row ends on one line**: its keys, the arrow of a submenu, the tick. Only a row that can be on keeps room for the tick, so in a menu without them the keys go to the edge. The keys stand on the baseline of the words.
 - A radio row is marked with a tick, as a check row is; it was a ring. A row that is on is no bolder than the others.
 - `DropdownMenuItem variant="destructive"` is the one way to say it. `destructive` still works and is deprecated.
 - A row that is a link (`render={<a href="…" />}`) needs no rule for its colour or its underline.
@@ -170,3 +170,9 @@ A status that takes a sentence is a `Popover` behind a ghost button named with i
 - Remove `sonner` and `cmdk` from `packages/ui/package.json`. Nothing in `packages/` or `apps/site` imports them.
 - A row for `THIRD_PARTY.md`: cmdk 1.1.1 (the list with virtual focus) and command-score (its scores), MIT, Paco Coursey and Conrad Irwin, adapted in `packages/ui/src/command-core.ts`, which carries the notice.
 - `docs/provenance.md` still names both packages (lines 27 and 34 to 39).
+## Tokens
+
+- **`--fui-scrim`, light: 28 % instead of 40.** `light-dark(oklch(0.12 0 0 / 28%), oklch(0 0 0 / 72%))`. Looked at over a settings page and under a sheet: at 40 % the page turns `#989898`, darker than anything the light theme draws, and at 28 it is `#b7b7b7`, still paper, while a white dialog stands out from it as well as before. Dark stays.
+- `--fui-shadow-overlay` has no reader left: the palette casts the shadow of the other floating surfaces, `--fui-overlay-shadow`. It can go.
+- `--fui-ease-exit` has no reader left in the packages either. It is an alias of `--fui-ease-out`.
+- Not declared, and read with a default: `--fui-dialog-pad` (the inset of a dialog), `--fui-overlay-from` (where a popup comes from), `--fui-toaster-gutter`.

@@ -94,7 +94,7 @@ test("the popups that share a class still do", () => {
 test("the command palette is the overlay surface on its own and lays no second one inside a dialog or a popover", () => {
   assert.equal(declared(styles, ".fui-command").background, "var(--fui-overlay-surface)");
   assert.equal(declared(styles, ":is(.fui-dialog, .fui-popover) .fui-command").background, "transparent");
-  assert.equal(declared(styles, ".fui-dialog.fui-command-dialog")["box-shadow"], "var(--fui-dialog-shadow, var(--fui-shadow-overlay))");
+  assert.equal(declared(styles, ".fui-dialog.fui-command-dialog")["box-shadow"], "var(--fui-dialog-shadow, var(--fui-overlay-shadow))");
 });
 
 test("a dialog's fixed footer is see-through, and takes the dialog's surface only where it sticks over the scroller", () => {

@@ -438,6 +438,27 @@ const rowsOf = (page: Page, selector: string, rtl = false) =>
     rtl,
   );
 
+/** How far the keys of each row are from the baseline of its words. A mark with no height stands on the baseline of the text it follows. */
+const offBaseline = (page: Page) =>
+  page.locator(".fui-menu-item:has(.fui-menu-shortcut)").evaluateAll((rows) =>
+    rows.map((row) => {
+      const words = [...row.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim())!;
+      const line = document.createElement("span");
+      words.replaceWith(line);
+      line.append(words);
+      const [label, keys] = [line, row.querySelector(".fui-menu-shortcut")!].map((host) => {
+        const mark = document.createElement("span");
+        mark.style.cssText = "display: inline-block; width: 0; height: 0";
+        host.append(mark);
+        const { bottom } = mark.getBoundingClientRect();
+        mark.remove();
+        return bottom;
+      });
+      line.replaceWith(words);
+      return keys! - label!;
+    }),
+  );
+
 test("one row in a menu and in a palette: 32 px, 44 under a finger, the icon on the first line, and what ends a row on one line", async ({ page }) => {
   for (const [width, height] of [[1440, 32], [390, 44]]) {
     const [one, two] = [{ height }, { height: height + 20 }];
@@ -456,6 +477,7 @@ test("one row in a menu and in a palette: 32 px, 44 under a finger, the icon on 
     };
     await open(page, "tests-behaviour--menu-rows", width);
     expect(await rowsOf(page, ".fui-menu-item")).toEqual(menu);
+    expect(await offBaseline(page)).toEqual([0, 0, 0, 0]);
     await open(page, "tests-behaviour--menu-rows-rtl", width);
     expect(await rowsOf(page, ".fui-menu-item", true)).toEqual(menu);
     // The keys keep the order they are pressed in.

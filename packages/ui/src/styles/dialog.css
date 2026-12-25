@@ -349,7 +349,7 @@
     padding: 0;
     overflow: hidden;
     border-radius: var(--fui-radius-lg);
-    box-shadow: var(--fui-dialog-shadow, var(--fui-shadow-overlay));
+    box-shadow: var(--fui-dialog-shadow, var(--fui-overlay-shadow));
   }
   .fui-dialog.fui-command-dialog[data-placement="center"] {
     --fui-dialog-place: translateX(-50%);

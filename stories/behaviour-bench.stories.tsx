@@ -63,6 +63,7 @@ import {
   HoverCard as HoverCardPart,
   HoverCardContent,
   HoverCardTrigger,
+  IconButton,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -98,7 +99,7 @@ import {
   TooltipTrigger,
 } from "@fabrials/ui";
 import { ChatComposer } from "@fabrials/ai-ui";
-import { Folder, Printer, Reply, Star, Trash2 } from "lucide-react";
+import { Copy, Folder, Printer, Reply, Star, Trash2 } from "lucide-react";
 import { Block, Frame, Page } from "./story-frame";
 
 // One bench per component, so a keyboard test opens only what it needs. Every name, value and date is synthetic.
@@ -284,18 +285,11 @@ export const Tooltip: Story = {
   render: () => (
     <Page description="A label on an icon key, a tooltip on a named button, and one inside a dialog." title="Tooltip">
       <TooltipProvider>
-        <Block title="On a key" description="Focusing the key shows its label, which is also its name.">
+        <Block title="On an icon" description="Focusing the key shows its label, which is also its name, and the keys that do the same.">
           <Frame width={420}>
-            <TooltipPart>
-              <TooltipTrigger
-                render={
-                  <Button aria-label="Copy the reference" size="icon" variant="outline">
-                    <span aria-hidden>⧉</span>
-                  </Button>
-                }
-              />
-              <TooltipContent>Copy the reference</TooltipContent>
-            </TooltipPart>
+            <IconButton label="Copy the reference" shortcut={["mod", "C"]} size="icon" variant="outline">
+              <Copy aria-hidden />
+            </IconButton>
           </Frame>
         </Block>
         <Block title="On a named button" description="The trigger keeps its own name; the tooltip describes it.">

@@ -108,14 +108,17 @@
   .fui-menu-submenu-icon:dir(rtl) {
     transform: scaleX(-1);
   }
-  /* The words of a row give way; its keys stay whole, and in the order they are pressed in a line that runs the other way. */
+  /* The words of a row give way; its keys stay whole, on the baseline of the words, and in the order they are pressed in a line that
+     runs the other way. */
   .fui-menu-shortcut,
   .fui-command-shortcut {
     flex: none;
+    margin-block-start: 0.125rem;
     margin-inline-start: auto;
     padding-inline-start: var(--fui-space-4);
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
+    line-height: var(--fui-leading-xs);
     unicode-bidi: plaintext;
     white-space: nowrap;
   }
