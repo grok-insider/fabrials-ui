@@ -27,7 +27,7 @@
     text-align: start;
     text-decoration: none;
   }
-  /* What is over steps back. What works, waits or failed is in ink, and only the sign of a failure has its colour. */
+  /* What is over steps back. What works, waits, asks or failed is in ink, and only the sign of a failure has its colour. */
   .fui-activity:not([data-status="done"]) > .fui-activity-row,
   .fui-search-step[data-live] > .fui-activity-row {
     color: var(--foreground);
@@ -112,9 +112,18 @@
       padding-block: var(--fui-space-3);
     }
   }
-  .fui-activity-body {
+  .fui-activity-body,
+  .fui-activity-actions {
     padding-block: var(--fui-space-1) var(--fui-space-2-5);
     padding-inline-start: var(--fui-space-6);
+  }
+  .fui-activity-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fui-space-2);
+  }
+  .fui-collapsible-panel + .fui-activity-actions {
+    padding-block-start: 0;
   }
   /* A word that is new to a label fades in. */
   @media (prefers-reduced-motion: no-preference) {
@@ -181,22 +190,27 @@
     color: var(--foreground);
     overflow-wrap: anywhere;
   }
+  /* A call is shown on a page, on a card and in a side panel: its well is one step from any of them. */
   .fui-tool-call-code {
     max-block-size: 14rem;
     border-radius: var(--fui-radius-plate);
-    background: var(--fui-code);
+    background: var(--fui-fill);
     color: var(--foreground);
   }
   .fui-tool-call-code:focus-visible {
     outline-offset: -2px;
   }
-  /* What was asked is read whole: its lines wrap instead of hiding their end. */
+  /* What would run is read whole before it is allowed: its lines wrap instead of hiding their end, and never inside a flag. */
   .fui-tool-call-part[data-part="input"] code {
     min-inline-size: 0;
   }
   .fui-tool-call-part[data-part="input"] .fui-code-line {
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+  }
+  .fui-tool-call-word {
+    display: inline-block;
+    max-inline-size: 100%;
   }
   @media (forced-colors: active) {
     .fui-tool-call-code {

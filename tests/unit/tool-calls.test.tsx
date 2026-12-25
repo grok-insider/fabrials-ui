@@ -58,6 +58,7 @@ test("fit shows the whole content up to its natural width, and 1 when nothing wa
 
 test("a tool call says its state in words, and its payload as JSON only when it is JSON", () => {
   assert.equal(toolCallLabel("pending", "search_docs"), "Waiting to run search_docs");
+  assert.equal(toolCallLabel("approval", "run_command"), "Allow run_command to run?");
   assert.equal(toolCallLabel("running", "search_docs"), "Running search_docs");
   assert.equal(toolCallLabel("done", "search_docs", 1_240), "Ran search_docs in 1.2s");
   assert.equal(toolCallLabel("done", "search_docs"), "Ran search_docs");
@@ -102,11 +103,11 @@ test("the viewport is a named tab stop only while it is interactive", () => {
   assert.match(live, />Fit</);
 });
 
-test("a tool call opens by itself when it fails or is not allowed, and says each state in words", () => {
+test("a tool call opens by itself when it asks, fails or is not allowed, and says each state in words", () => {
   const call = (props: object) => renderToStaticMarkup(<ToolCall input={{ path: "a.md" }} name="read_file" state="done" {...props} />);
   const opens = (props: object) => /aria-expanded="true"/.test(call(props));
-  const states = ["pending", "running", "done", "error", "denied"] as const;
-  assert.deepEqual(states.filter((state) => opens({ state })), ["error", "denied"]);
+  const states = ["pending", "running", "done", "approval", "error", "denied"] as const;
+  assert.deepEqual(states.filter((state) => opens({ state })), ["approval", "error", "denied"]);
   // The host's word comes before the row's own.
   assert.deepEqual([opens({ defaultOpen: true }), opens({ defaultOpen: false, state: "error" }), opens({ open: true }), opens({ open: false, state: "error" })], [true, false, true, false]);
   const failed = call({ error: "The file was not found.", state: "error" });
@@ -130,11 +131,25 @@ test("the sign of a call is the kind of tool once it has answered, and a shape f
     /<span class="fui-activity-icon">(.*?)<\/span><span class="fui-activity-label">/.exec(renderToStaticMarkup(<ToolCall icon={<i>kind</i>} name="x" state={state} />))![1]!;
   assert.equal(sign("done"), "<i>kind</i>");
   assert.match(sign("running"), /^<span aria-hidden="true" class="fui-agent-mark" data-tone="light" data-variant="orbit">/);
-  const still = (["pending", "error", "denied"] as const).map(sign);
+  const still = (["pending", "approval", "error", "denied"] as const).map(sign);
   for (const mark of still) assert.match(mark, /^<svg aria-hidden="true"/);
-  // Waiting and stopped are two shapes; not allowed is stopped, without the colour of a failure.
-  assert.equal(new Set(still).size, 2);
-  assert.equal(still[1], still[2]);
+  // Waiting, asking and stopped are three shapes; not allowed is stopped, without the colour of a failure.
+  assert.equal(new Set(still).size, 3);
+  assert.equal(still[2], still[3]);
+});
+
+test("a call that asks shows what would run, with its answers outside its key, whether it is open or not", () => {
+  const asks = (open?: boolean) =>
+    renderToStaticMarkup(<ToolCall actions={<button type="button">Allow once</button>} input="bun run migrate --table invoices" name="run_command" open={open} state="approval" />);
+  // A string is shown as it is, never as a quoted JSON value: it is what will run. A flag is one piece, which no line cuts in two.
+  assert.match(asks(), /<code><span class="fui-code-line">bun run migrate <span class="fui-tool-call-word">--table<\/span> invoices<\/span><\/code>/);
+  assert.match(asks(), /aria-label="Allow run_command to run\? Hide details"/);
+  assert.doesNotMatch(asks(false), /bun run migrate/);
+  for (const html of [asks(), asks(false)]) {
+    assert.match(html, /<div class="fui-activity-actions"><button type="button">Allow once<\/button><\/div><\/div>$/);
+    assert.doesNotMatch(html, /<button(?:(?!<\/button>).)*fui-activity-actions/, "the answers are not inside the key of the row");
+    assert.doesNotMatch(html, /fui-agent-mark/, "it waits for a person: nothing moves");
+  }
 });
 
 test("a closed call does not write out what it carries", () => {
@@ -216,6 +231,9 @@ test("what a call carries stops at 14rem and scrolls inside, and a command is re
   assert.equal(well("(forced-colors: active)").outline, "1px solid CanvasText");
   assert.deepEqual([well("@media print")["max-block-size"], well("@media print").overflow], ["none", "visible"]);
   assert.equal(declared(ai, '.fui-tool-call-part[data-part="input"] .fui-code-line')["white-space"], "pre-wrap");
+  assert.deepEqual(declared(ai, ".fui-tool-call-word"), { display: "inline-block", "max-inline-size": "100%" });
+  // A neutral fill separates from the page and from a card; the ground of a code panel is a card's own.
+  assert.equal(well().background, "var(--fui-fill)");
   // A failure is plain words: no plate and no edge of its own.
   assert.deepEqual(Object.keys(declared(ai, ".fui-tool-call-error")), ["margin", "color", "overflow-wrap"]);
 });

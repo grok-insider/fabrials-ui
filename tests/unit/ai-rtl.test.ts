@@ -126,6 +126,7 @@ test("what follows the reading direction is written from the inline start", () =
     ['.fui-markdown :is(th, [data-streamdown="table-header-cell"])', { "text-align": "start" }],
     [".fui-activity-row", { "margin-inline-start": "calc(-1 * var(--fui-space-2))", "text-align": "start" }],
     [".fui-activity-body", { "padding-inline-start": "var(--fui-space-6)" }],
+    [".fui-activity-actions", { "padding-inline-start": "var(--fui-space-6)" }],
     ['.fui-chat-message:not([data-role="user"]) > .fui-message-actions', { "margin-inline-start": "calc(-1 * var(--fui-space-2))" }],
     ['.fui-attachment[data-variant="grid"] .fui-attachment-remove', { "inset-inline-end": "var(--fui-space-1-5)" }],
     [".fui-sources-preview-item + .fui-sources-preview-item", { "margin-inline-start": "-0.25rem" }],

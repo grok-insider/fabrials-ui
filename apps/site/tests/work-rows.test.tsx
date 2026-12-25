@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { ComponentProps, ReactElement } from "react";
+import { useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Announcer } from "@fabrials/ui";
 import { AgentThinking, ReasoningDisclosure, SearchStepsDisclosure, TaskList, ToolCall } from "@fabrials/ai-ui";
@@ -167,6 +167,64 @@ test("an answer that was over before it was shown says nothing", async () => {
   await wait(100);
   stop();
   expect(heard).toEqual([]);
+});
+
+/* -------------------------------------------------------------------------------------------------- a call that asks */
+
+function Asking({ after, input = "bun run migrate" }: { after: ReactNode; input?: string }) {
+  const [answered, setAnswered] = useState(false);
+  return answered ? (
+    after
+  ) : (
+    <ToolCall actions={<button onClick={() => setAnswered(true)}>Allow once</button>} input={input} name="run_command" state="approval" />
+  );
+}
+
+test("asking is said once and does not take the focus", async () => {
+  const { heard, stop } = listen();
+  const call = (state: "pending" | "approval") => (
+    <Announcer>
+      <input aria-label="Message" />
+      <ToolCall actions={state === "approval" ? <button>Allow once</button> : null} input="bun run migrate" name="run_command" state={state} />
+    </Announcer>
+  );
+  const { rerender } = render(call("pending"));
+  screen.getByLabelText("Message").focus();
+  rerender(call("approval"));
+  rerender(call("approval"));
+  await wait(100);
+  stop();
+  expect(heard).toEqual(["Allow run_command to run?"]);
+  expect(document.activeElement).toBe(screen.getByLabelText("Message"));
+});
+
+test("the answer that disappears leaves the focus on the row it answered", async () => {
+  render(<Asking after={<ToolCall input="bun run migrate" name="run_command" state="running" />} />);
+  const key = screen.getByRole("button", { name: "Allow once" });
+  key.focus();
+  fireEvent.click(key);
+  await wait(50);
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Running run_command/ }));
+});
+
+test("a row without a body takes the focus itself, and an answer that moved the focus keeps it there", async () => {
+  render(<Asking after={<ToolCall data-testid="row" name="run_command" state="running" />} input="" />);
+  screen.getByRole("button", { name: "Allow once" }).focus();
+  press("Allow once");
+  await wait(50);
+  expect(document.activeElement).toBe(screen.getByTestId("row"));
+  cleanup();
+  const sends = (
+    <>
+      <input aria-label="Message" ref={(node) => node?.focus()} />
+      <ToolCall input="x" name="run_command" state="running" />
+    </>
+  );
+  render(<Asking after={sends} />);
+  screen.getByRole("button", { name: "Allow once" }).focus();
+  press("Allow once");
+  await wait(50);
+  expect(document.activeElement).toBe(screen.getByLabelText("Message"));
 });
 
 /* ---------------------------------------------------------------------------------------------- the clock and the words */

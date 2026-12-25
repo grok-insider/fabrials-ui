@@ -72,7 +72,7 @@ test("no row that can hold a body is a live region: a screen reader is told its 
       <p>One thought</p>
     </ReasoningDisclosure>,
     <SearchStepsDisclosure defaultOpen key="b" phase="searching" steps={[{ type: "search", query: "fabrials design" }]} />,
-    <ToolCall input="bun test" key="c" name="run" state="running" />,
+    <ToolCall input="bun test" key="c" name="run" state="approval" />,
     <ActivityDisclosure key="d" icon={<svg />} label="Running the tests" live />,
   ];
   for (const row of rows) assert.doesNotMatch(renderToStaticMarkup(row), /aria-live|role="(status|alert|log)"/);

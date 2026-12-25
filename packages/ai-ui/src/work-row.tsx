@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@fabrials/ui";
 import { AgentMark, type AgentMarkVariant, type AgentTone } from "./agent-mark";
-import { CheckIcon, ChevronDownIcon, CircleIcon, MinusIcon, XIcon } from "./chat-icons";
+import { CheckIcon, ChevronDownIcon, CircleHelpIcon, CircleIcon, MinusIcon, XIcon } from "./chat-icons";
 import { classes } from "./shared";
 import { WorkTime, type WorkTimeProps } from "./work-time";
 import { useWorkVoice } from "./work-voice";
 
 /** What a row is doing, whatever word its piece has for it. */
-export type WorkStatus = "pending" | "running" | "done" | "failed" | "denied" | "skipped";
+export type WorkStatus = "pending" | "running" | "approval" | "done" | "failed" | "denied" | "skipped";
 
 type WorkMarkProps = {
   status: WorkStatus;
@@ -23,6 +23,7 @@ type WorkMarkProps = {
 export function WorkMark({ status, icon, mark, tone }: WorkMarkProps) {
   if (status === "running") return <AgentMark tone={tone} variant={mark} />;
   if (status === "pending") return <CircleIcon />;
+  if (status === "approval") return <CircleHelpIcon />;
   if (status === "failed" || status === "denied") return <XIcon />;
   if (status === "skipped") return <MinusIcon />;
   return icon ?? <CheckIcon />;
@@ -58,6 +59,8 @@ export type WorkRowProps = Omit<ComponentProps<"div">, "children"> &
     timer?: boolean;
     /** What the row holds. Without it the row is a line, not a key. */
     children?: ReactNode;
+    /** The answers a row that asks can be given. They stand outside its key, so they are there while it is closed. */
+    actions?: ReactNode;
     open?: boolean;
     /** What the row does by itself, until the reader opens or closes it. */
     opens?: boolean;
@@ -76,6 +79,7 @@ export function WorkRow({
   startedAt,
   endedAt,
   children,
+  actions,
   open: given,
   opens = false,
   onOpenChange,
@@ -94,7 +98,20 @@ export function WorkRow({
   if (running !== (began !== undefined)) setBegan(running ? Date.now() : undefined);
 
   // A status is read by itself. Any other row is heard through its label alone: what grows in its body waits for the reader.
-  useWorkVoice(role === "status" ? undefined : label, running);
+  const said = useWorkVoice(role === "status" ? undefined : label, running || status === "approval");
+
+  // An answer takes its key away and the focus with it: it goes to the row that was answered, which then says itself.
+  const held = useRef<{ key: Element; row: HTMLElement } | null>(null);
+  useLayoutEffect(() => {
+    if (!held.current || held.current.key.isConnected) return;
+    const { row } = held.current;
+    held.current = null;
+    if (row.ownerDocument.activeElement !== row.ownerDocument.body) return;
+    const trigger = row.querySelector<HTMLElement>(".fui-activity-trigger");
+    if (trigger) said.current = label;
+    else row.tabIndex = -1;
+    (trigger ?? row).focus();
+  });
 
   const line = (
     <>
@@ -131,6 +148,19 @@ export function WorkRow({
           <CollapsibleContent className="fui-activity-body">{children}</CollapsibleContent>
         </>
       )}
+      {actions ? (
+        <div
+          className="fui-activity-actions"
+          onBlur={() => {
+            held.current = null;
+          }}
+          onFocus={(event) => {
+            held.current = { key: event.target, row: event.currentTarget.parentElement! };
+          }}
+        >
+          {actions}
+        </div>
+      ) : null}
     </Collapsible>
   );
 }
