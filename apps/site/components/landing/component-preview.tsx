@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { Bot, ChartColumn, Check, Download, Gauge, Images, MessageSquare, RotateCcw } from "lucide-react";
 import {
   AudioPlayer,
@@ -47,6 +46,7 @@ import {
   ToolCall,
 } from "@fabrials/ai-ui";
 import { PORTRAITS } from "@/components/examples/fixtures";
+import { useOpenSearch } from "@/components/site-providers";
 import { inks, landscape, lights, type Light } from "./landscape";
 import { PosterStudio } from "./poster-studio";
 
@@ -398,11 +398,11 @@ function ModelSessions() {
 }
 
 function GalleryDocs() {
-  const { enabled, setOpenSearch } = useSearchContext();
+  const openSearch = useOpenSearch();
   return (
     <section className="landing-pad">
       <h2>Build this gallery</h2>
-      {enabled && <CommandTrigger label="Search docs" keys={["mod", "K"]} onClick={() => setOpenSearch(true)} />}
+      <CommandTrigger label="Search docs" keys={["mod", "K"]} onClick={openSearch} />
       <nav className="landing-docs" aria-label="Featured components">
         <Link href="/docs/media-grid">
           <Images aria-hidden />

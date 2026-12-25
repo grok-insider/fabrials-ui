@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "fumadocs-ui/css/neutral.css";
-@import "fumadocs-ui/css/preset.css";
 @import "@fabrials/ui/tokens.css";
 @import "@fabrials/ui/fonts.css";
 @import "@fabrials/ui/styles.css";
@@ -8,27 +6,15 @@
 @import "@fabrials/ui/tailwind.css";
 @custom-variant dark (&:is(.dark *));
 
-:root {
-  --color-fd-background: var(--background);
-  --color-fd-foreground: var(--foreground);
-  --color-fd-muted: var(--muted);
-  --color-fd-muted-foreground: var(--muted-foreground);
-  --color-fd-popover: var(--popover);
-  --color-fd-popover-foreground: var(--popover-foreground);
-  --color-fd-card: var(--card);
-  --color-fd-card-foreground: var(--card-foreground);
-  --color-fd-border: var(--border);
-  --color-fd-primary: var(--primary);
-  --color-fd-primary-foreground: var(--primary-foreground);
-  --color-fd-secondary: var(--secondary);
-  --color-fd-secondary-foreground: var(--secondary-foreground);
-  --color-fd-accent: var(--accent);
-  --color-fd-accent-foreground: var(--accent-foreground);
-  --color-fd-ring: var(--ring);
-}
 @layer base {
+  :root {
+    --site-gutter: clamp(1.25rem, 2.5vw, 3rem);
+  }
   * {
     @apply border-border;
+  }
+  html {
+    scroll-padding-block-start: 6.25rem;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
@@ -47,110 +33,6 @@
     color: var(--foreground);
   }
 }
-.doc-prose {
-  font-size: 0.9375rem;
-  line-height: 1.85;
-  color: var(--muted-foreground);
-}
-.doc-prose h2 {
-  margin: 2.5rem 0 1rem;
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: var(--foreground);
-  letter-spacing: -0.025em;
-}
-.doc-prose h3 {
-  margin: 1.5rem 0 0.6rem;
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--foreground);
-}
-.doc-prose p {
-  margin: 1rem 0;
-}
-.doc-prose a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  color: var(--brand-ink);
-}
-.doc-prose ul,
-.doc-prose ol {
-  padding-left: 1.3rem;
-  list-style: disc;
-  margin: 1rem 0;
-}
-.doc-prose li {
-  margin: 0.4rem 0;
-}
-.doc-prose pre {
-  overflow: auto;
-  padding: 1.25rem;
-  background: var(--muted);
-  border: 0;
-  border-radius: var(--fui-radius-lg);
-  font-size: 0.75rem;
-  line-height: 1.75;
-  color: var(--foreground);
-}
-.doc-prose :not(pre) > code {
-  font-size: 0.8em;
-  background: var(--muted);
-  padding: 0.15rem 0.35rem;
-  border-radius: 4px;
-  color: var(--foreground);
-}
-.doc-prose table {
-  width: 100%;
-  font-size: 0.8rem;
-  border-collapse: collapse;
-}
-.doc-prose td,
-.doc-prose th {
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-  padding: 0.7rem;
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-@media (pointer: coarse) {
-  [data-slot="button"],
-  [data-slot="input"],
-  select {
-    min-height: 44px;
-  }
-  header nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-}
-
-html {
-  scroll-padding-top: 100px;
-}
-
-.tour-type-caret {
-  border-left: 2px solid currentColor;
-  margin-left: 1px;
-  animation: tour-caret 0.8s step-end infinite;
-}
-@keyframes tour-caret {
-  50% {
-    border-color: transparent;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tour-type-caret {
-    animation: none;
-  }
-}
 
 /* In the components layer, so a preview's own width utilities (max-w-sm, w-fit) win. */
 @layer components {
@@ -160,6 +42,88 @@ html {
   }
 }
 
+.site-skip:not(:focus) {
+  @apply sr-only;
+}
+.site-skip:focus {
+  position: fixed;
+  z-index: var(--fui-z-toast);
+  inset-block-start: var(--fui-space-2);
+  inset-inline-start: var(--fui-space-2);
+  padding: var(--fui-space-3);
+  border-radius: var(--fui-radius-md);
+  background: var(--popover);
+}
+.site-header .fui-site-header-inner {
+  padding-inline: var(--site-gutter);
+}
+.site-brand {
+  color: inherit;
+  text-decoration: none;
+}
+.site-menu {
+  display: grid;
+  padding: 0 var(--fui-space-4) var(--fui-space-6);
+}
+.site-menu a {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--fui-space-2);
+  border-radius: var(--fui-radius-md);
+  text-decoration: none;
+}
+.site-menu a[aria-current] {
+  background: var(--fui-fill);
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fui-space-8) clamp(3rem, 8vw, 10rem);
+  padding: var(--fui-space-10) var(--site-gutter) var(--fui-space-12);
+  border-block-start: 1px solid var(--fui-separator);
+  color: var(--muted-foreground);
+  font-size: var(--fui-text-sm);
+}
+.site-footer-brand {
+  flex: 1 1 18rem;
+  color: var(--foreground);
+}
+.site-footer p {
+  margin: var(--fui-space-2) 0 0;
+  color: var(--muted-foreground);
+}
+.site-footer nav {
+  display: grid;
+  align-content: start;
+  gap: var(--fui-space-2);
+}
+.site-footer nav a {
+  color: inherit;
+  text-decoration: none;
+}
+.site-footer a:hover {
+  color: var(--foreground);
+}
+
+/* The typing of the guided tour. */
+.tour-type-caret {
+  margin-inline-start: 1px;
+  border-inline-start: 2px solid currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-type-caret {
+    animation: tour-caret 0.8s step-end infinite;
+  }
+}
+@keyframes tour-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Room for the arrows that stand outside a carousel. */
 .fui-carousel-frame {
   max-width: 100%;
   overflow: hidden;

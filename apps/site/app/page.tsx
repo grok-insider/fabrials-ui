@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { buttonVariants } from "@fabrials/ui/button-variants";
 import { ComponentPreview } from "@/components/landing/component-preview";
+import "@/components/landing/landing.css";
 
 export default function Home() {
   return (

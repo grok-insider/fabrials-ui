@@ -32,11 +32,7 @@ function stubBrowserAPIs() {
 
 describe("ComponentSpecimen", () => {
   const allItems = componentSections.flatMap((section) =>
-    section.items.map((item) => ({
-      slug: item.slug,
-      title: item.title,
-      category: section.name,
-    })),
+    section.items.map((item) => ({ slug: item.slug, title: item.title })),
   );
 
   it("defines a dedicated specimen for every single catalog slug", () => {
@@ -51,9 +47,7 @@ describe("ComponentSpecimen", () => {
     const byHtml = new Map<string, string[]>();
 
     for (const item of allItems) {
-      const { container, unmount } = render(
-        <ComponentSpecimen slug={item.slug} category={item.category} title={item.title} />,
-      );
+      const { container, unmount } = render(<ComponentSpecimen slug={item.slug} title={item.title} />);
       const html = container.innerHTML.trim();
       expect(html.length, `Empty specimen for "${item.slug}"`).toBeGreaterThan(0);
 

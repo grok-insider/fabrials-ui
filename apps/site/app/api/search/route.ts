@@ -1,6 +1,7 @@
 import { createSearchAPI } from "fumadocs-core/search/server";
 import { readFile } from "node:fs/promises";
-import { catalog, guides } from "@/lib/catalog";
+import { catalog } from "@/lib/catalog";
+import { guides } from "@/lib/guides";
 import { uiCatalog } from "@/lib/ui-catalog";
 export const { GET } = createSearchAPI("simple", {
   indexes: async () => {

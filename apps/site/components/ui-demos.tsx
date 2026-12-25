@@ -1233,6 +1233,11 @@ const previewWidths: Record<string, FrameWidth> = {
   "sidebar-account": "wide",
 };
 
+const allDemos = { ...demos, ...moreDemos, ...instrumentDemos, ...demos012, ...demos012b, ...demos012c };
+
+/** Whether a page has its demo here: every component of the packages does, the agent blocks do not. */
+export const hasUiDemo = (slug: string) => Boolean(exampleSets[slug]?.preview) || slug in allDemos;
+
 export function UiDemo({ slug }: { slug: string }) {
   const Preview = exampleSets[slug]?.preview;
   if (Preview)
@@ -1241,7 +1246,6 @@ export function UiDemo({ slug }: { slug: string }) {
         <Preview />
       </Frame>
     );
-  const Demo = demos[slug] ?? moreDemos[slug] ?? instrumentDemos[slug] ?? demos012[slug] ?? demos012b[slug] ?? demos012c[slug];
-  if (!Demo) return <p className="text-sm">This preview is not available.</p>;
+  const Demo = allDemos[slug]!;
   return <Demo />;
 }

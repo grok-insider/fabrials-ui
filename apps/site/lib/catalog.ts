@@ -395,15 +395,3 @@ export const catalog: CatalogItem[] = [
     "Node-only. DNS answers are checked and pinned; redirects and private addresses are rejected. OAuth token acquisition/storage belongs to the host, which injects access tokens. No arbitrary URL proxy is exposed.",
   ),
 ];
-export const guides = [
-  { slug: "introduction", title: "Introduction" },
-  { slug: "installation", title: "Installation" },
-  { slug: "design", title: "Design principles" },
-  { slug: "shims", title: "Shims" },
-  { slug: "loading-states", title: "Loading states" },
-  { slug: "webmcp", title: "WebMCP integration" },
-  { slug: "interactive-demo", title: "Interactive demo" },
-  { slug: "authentication", title: "OAuth & connections" },
-  { slug: "server", title: "Server connector" },
-  { slug: "compatibility", title: "Compatibility" },
-];

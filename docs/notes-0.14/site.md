@@ -1,0 +1,25 @@
+# Notes for 0.14: ui.fabrials.com
+
+Nothing here changes a package, but links into the playground did move.
+
+## Migration
+
+- `/playground` is one page per scenario: `/playground/agent-workbench`, `/instrument-lab`, `/comparison`, `/explorer`, `/reservation`, `/console`, `/travel`, `/support`, `/onboarding`. The old `/playground#travel` still finds its page.
+- `/api/github` is gone. The site used it for its own star count.
+- The site no longer uses `fumadocs-ui` or `next-themes`. The theme is `ThemeProvider` and `themeInitScript` from `@fabrials/ui`, under the same storage key, so nobody loses their choice; the search dialog is `CommandDialog`. `fumadocs-core` stays for the search index and the headings of a page.
+
+## What it costs now
+
+JavaScript named in the HTML of a page, gzip, before and after (0.13 with today's dependencies, then this):
+
+| Page | Before | After |
+| --- | ---: | ---: |
+| any page, at least | 355 KB | 243 KB |
+| `/` | 624 | 518 |
+| `/components` | 494 | 365 |
+| `/docs/button` | 1,005 | 886 |
+| a scenario of the playground | 1,149 | 317 to 479 |
+
+The stylesheet went from 88 to 75 KB. A link of the list is fetched when somebody is about to follow it, not when it scrolls into view. A page at rest asks for no frame.
+
+The documentation pages still load every demo of every component; that is the next step.

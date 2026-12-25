@@ -3,7 +3,6 @@ import { afterEach, beforeAll, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ComponentPreview } from "@/components/landing/component-preview";
-import { PlaygroundGallery } from "@/components/playground-gallery";
 import { InstrumentLabDemo } from "@/components/playground/showcase-demos";
 
 beforeAll(() => {
@@ -20,17 +19,9 @@ beforeAll(() => {
 
 afterEach(cleanup);
 
-it("opens display settings and keeps the selected quota through a loading cycle", async () => {
+it("keeps the selected quota through a loading cycle", async () => {
   const user = userEvent.setup();
-  render(
-    <PlaygroundGallery>
-      <section id="agent-workbench" />
-      <section id="instrument-lab">
-        <InstrumentLabDemo />
-      </section>
-    </PlaygroundGallery>,
-  );
-  await user.click(screen.getByRole("link", { name: /Display settings/ }));
+  render(<InstrumentLabDemo />);
   const quota = screen.getByRole("slider", { name: "Monthly quota used" });
   quota.focus();
   await user.keyboard("{End}");

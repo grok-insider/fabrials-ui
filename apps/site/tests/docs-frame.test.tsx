@@ -1,128 +1,207 @@
 // @vitest-environment jsdom
-import { afterEach, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useRef } from "react";
+import Link from "next/link";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
-let path = "/components";
-vi.mock("next/navigation", () => ({ usePathname: () => path }));
-vi.mock("fumadocs-ui/contexts/search", () => ({ useSearchContext: () => ({ enabled: false, setOpenSearch: () => {} }) }));
+let path = "/";
+const router = { push: vi.fn(), replace: vi.fn() };
+vi.mock("next/navigation", () => ({ usePathname: () => path, useRouter: () => router }));
 
-const { DocsFrame, DocsShell } = await import("@/components/docs/docs-shell");
+const { DocsFrame } = await import("@/components/docs/docs-frame");
+const { DocsNavPreview } = await import("@/components/docs/docs-nav-preview");
+const { DocsSearchDialog } = await import("@/components/docs/docs-search-dialog");
 const { ComponentIndex } = await import("@/components/component-index");
+const { ComponentPreview } = await import("@/components/component-preview");
+const { Scenario } = await import("@/components/playground/scenario");
+const { SiteHeader } = await import("@/components/site-header");
+const { SiteProviders } = await import("@/components/site-providers");
+const { componentSections, docsNeighbours, docsRoots, playgroundRoots } = await import("@/lib/docs-nav");
+const { scenarios } = await import("@/lib/scenarios");
 
+// jsdom has no layout to observe.
+class Observer {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+beforeEach(() => {
+  vi.stubGlobal("ResizeObserver", Observer);
+  vi.stubGlobal("matchMedia", (media: string) => ({ matches: false, media, addEventListener() {}, removeEventListener() {} }));
+});
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  window.location.hash = "";
 });
 
-// Each route is its own page component, as in Next: only the layout (DocsFrame) is shared.
-function ComponentsPage() {
-  return (
-    <DocsShell header={<h1>Components</h1>}>
-      <p>Every component.</p>
-    </DocsShell>
-  );
-}
-function CheckboxPage() {
-  return (
-    <DocsShell header={<h1>Checkbox</h1>}>
-      <p>A binary choice.</p>
-    </DocsShell>
-  );
-}
-
-// The same element means the same scroll position and open groups; jsdom has no layout to measure them.
-it("keeps the sidebar mounted when the page changes", () => {
+// The same element means the same scroll position, and the same focus.
+it("keeps the list of pages mounted, and shows the list that holds the page", () => {
   path = "/components";
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ stars: null, forks: null })));
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
+  const page = (title: string) => (
+    <DocsFrame roots={docsRoots}>
+      <h1>{title}</h1>
+    </DocsFrame>
   );
-  const { rerender } = render(
-    <DocsFrame>
-      <ComponentsPage />
-    </DocsFrame>,
-  );
+  const { rerender } = render(page("Components"));
   const sidebar = screen.getByRole("complementary", { name: "Documentation sidebar" });
+  expect(within(sidebar).getByRole("link", { current: "page" }).textContent).toBe("All components");
+
   path = "/docs/checkbox";
-  rerender(
-    <DocsFrame>
-      <CheckboxPage />
-    </DocsFrame>,
-  );
-  expect(screen.getByRole("heading", { name: "Checkbox" })).toBeTruthy();
+  rerender(page("Checkbox"));
   expect(screen.getByRole("complementary", { name: "Documentation sidebar" })).toBe(sidebar);
-  expect(screen.getByRole("link", { name: "Checkbox", current: "page" })).toBeTruthy();
+  expect(within(sidebar).getByRole("link", { current: "page" }).textContent).toBe("Checkbox");
+  expect(within(sidebar).getByRole("navigation", { name: "Components" })).toBeTruthy();
+
+  path = "/docs/webmcp";
+  rerender(page("WebMCP integration"));
+  const guides = within(sidebar).getByRole("navigation", { name: "Guides" });
+  expect(within(guides).getAllByRole("link")).toHaveLength(docsRoots[0]!.groups[0]!.pages.length);
+  expect(within(sidebar).queryByRole("link", { name: "Checkbox" })).toBeNull();
 });
 
-it("shows a live hover preview beside the sidebar on desktop and dismisses on Escape", () => {
-  path = "/components";
-  vi.useFakeTimers();
-  Object.defineProperty(window, "innerWidth", { value: 1440, configurable: true });
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ stars: null, forks: null })));
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
+it("says which part of the site a page belongs to, once", () => {
+  const parts = { "/docs/introduction": "Documentation", "/docs/webmcp": "Documentation", "/docs/design": "Design", "/components": "Components", "/docs/checkbox": "Components", "/docs/webmcp-provider": "Components", "/playground/console": "Playground" };
+  const header = (
+    <SiteProviders>
+      <SiteHeader />
+    </SiteProviders>
   );
+  for (const [address, part] of Object.entries(parts)) {
+    path = address;
+    render(header);
+    const navigation = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(within(navigation).getAllByRole("link", { current: "page" }).map((link) => link.textContent), address).toEqual([part]);
+    cleanup();
+  }
+  path = "/";
+  render(header);
+  expect(screen.queryByRole("link", { current: "page" })).toBeNull();
+  expect(screen.getByRole("link", { name: "GitHub" }).getAttribute("href")).toBe("https://github.com/grok-insider/fabrials-ui");
+});
+
+it("Ctrl K opens the search from anywhere, a field included", async () => {
+  const user = userEvent.setup();
+  Element.prototype.scrollIntoView ??= () => {};
   render(
-    <DocsFrame>
-      <ComponentsPage />
-    </DocsFrame>,
+    <SiteProviders>
+      <input aria-label="Name" />
+    </SiteProviders>,
   );
-
-  const buttonLink = screen.getByRole("link", { name: "Button" });
-  fireEvent.pointerEnter(buttonLink);
-  expect(screen.queryByTestId("docs-hover-preview")).toBeNull();
-
-  act(() => {
-    vi.advanceTimersByTime(100);
-  });
-  const preview = screen.getByTestId("docs-hover-preview");
-  expect(preview.textContent).toContain("Button");
-  expect(preview.textContent).toContain("Controls");
-
-  fireEvent.keyDown(window, { key: "Escape" });
-  expect(screen.queryByTestId("docs-hover-preview")).toBeNull();
+  await user.click(screen.getByRole("textbox", { name: "Name" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  await user.keyboard("{Control>}k{/Control}");
+  expect(await screen.findByRole("dialog", { name: "Search documentation" })).toBeTruthy();
 });
 
-it("filters the visual component gallery by category and search query", () => {
-  vi.stubGlobal("matchMedia", () => ({
-    matches: false,
-    media: "",
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => false,
-  }));
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
+it("every page has one place, and its neighbours are the ones beside it in the list", () => {
+  const pages = docsRoots.flatMap((root) => root.groups.flatMap((group) => group.pages));
+  expect(new Set(pages.map((page) => page.href)).size).toBe(pages.length);
+  expect(docsNeighbours("/docs/introduction").previous).toBeUndefined();
+  expect(docsNeighbours("/docs/introduction").next?.title).toBe("Installation");
+  // A list ends where it ends: the last guide does not lead into the components.
+  expect(docsNeighbours(docsRoots[0]!.groups[0]!.pages.at(-1)!.href).next).toBeUndefined();
+  expect(playgroundRoots[0]!.groups.flatMap((group) => group.pages)).toHaveLength(scenarios.length);
+});
+
+function PreviewedList() {
+  const list = useRef<HTMLDivElement>(null);
+  return (
+    <>
+      <div ref={list}>
+        <Link href="/docs/button">Button</Link>
+        <Link href="/docs/webmcp">WebMCP integration</Link>
+      </div>
+      <DocsNavPreview list={list} />
+    </>
   );
-  render(<ComponentIndex />);
+}
 
-  const brandChip = screen.getByRole("button", { name: /Brand/ });
-  fireEvent.click(brandChip);
-  expect(brandChip.getAttribute("aria-pressed")).toBe("true");
-  expect(screen.getByRole("link", { name: "Product lockup" })).toBeTruthy();
-  expect(screen.queryByRole("link", { name: "Button" })).toBeNull();
+it("a mouse that rests on a component sees it, and nobody else is told", () => {
+  vi.useFakeTimers();
+  render(<PreviewedList />);
+  const shown = () => document.querySelector(".docs-nav-preview");
+  const rest = (name: string, pointerType: string, time = 120) => {
+    fireEvent(screen.getByRole("link", { name }), Object.assign(new MouseEvent("pointerover", { bubbles: true }), { pointerType }));
+    act(() => vi.advanceTimersByTime(time));
+  };
+  rest("Button", "touch");
+  expect(shown()).toBeNull();
+  rest("Button", "mouse", 60);
+  expect(shown()).toBeNull();
+  rest("Button", "mouse");
+  expect(shown()?.querySelector("button")).toBeTruthy();
+  expect(shown()?.getAttribute("aria-hidden")).toBe("true");
+  expect(shown()?.hasAttribute("inert")).toBe(true);
+  // A guide has no miniature.
+  rest("WebMCP integration", "mouse");
+  expect(shown()).toBeNull();
+  rest("Button", "mouse");
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(shown()).toBeNull();
+});
 
+it("a preview is shown as its skeleton from a switch that says so", async () => {
+  const user = userEvent.setup();
+  const { container } = render(<ComponentPreview slug="stat" code="<Stat />" codeTitle="stat.tsx" />);
+  const stage = container.querySelector(".docs-preview-stage > .fui-loading")!;
+  expect(stage.hasAttribute("data-fui-loading")).toBe(false);
+  await user.click(screen.getByRole("switch", { name: "Loading state" }));
+  expect(stage.hasAttribute("data-fui-loading")).toBe(true);
+  await user.click(screen.getByRole("tab", { name: "Code" }));
+  expect(screen.getByRole("tabpanel").textContent).toContain("Stat");
+});
+
+it("a search narrows the index, says how many are left, and can be cleared", async () => {
+  const user = userEvent.setup();
+  render(<ComponentIndex sections={componentSections} />);
+  const every = componentSections.flatMap((section) => section.items).length;
+  expect(screen.getByRole("status").textContent).toBe(`${every} components`);
   const search = screen.getByRole("searchbox", { name: "Search components" });
-  fireEvent.change(search, { target: { value: "corner" } });
+  await user.type(search, "corner marks");
   expect(screen.getByRole("status").textContent).toBe("1 component");
-  expect(screen.getByRole("link", { name: "Corner marks" })).toBeTruthy();
+  expect(screen.getByRole("link").textContent).toBe("Corner marks");
+  await user.clear(search);
+  await user.type(search, "nothing is called this");
+  await user.click(screen.getByRole("button", { name: "Clear the search" }));
+  expect(screen.getByRole("status").textContent).toBe(`${every} components`);
+});
+
+it("the search offers the guides, then what the server finds, and Enter goes there", async () => {
+  const user = userEvent.setup();
+  const fetched = vi.fn().mockResolvedValue(Response.json([{ id: "1", url: "/docs/button", type: "page", content: "<mark>Butt</mark>on" }]));
+  vi.stubGlobal("fetch", fetched);
+  Element.prototype.scrollIntoView ??= () => {};
+  const close = vi.fn();
+  render(<DocsSearchDialog open onOpenChange={close} />);
+  expect(await screen.findByRole("option", { name: "Installation" })).toBeTruthy();
+  await user.type(screen.getByRole("combobox", { name: "Search documentation" }), "butt");
+  const found = await screen.findByRole("option", { name: "Button" });
+  expect(found.querySelector("mark")?.textContent).toBe("Butt");
+  expect(fetched).toHaveBeenLastCalledWith("/api/search?query=butt", expect.anything());
+  await user.keyboard("{Enter}");
+  expect(router.push).toHaveBeenCalledWith("/docs/button");
+  expect(close).toHaveBeenCalledWith(false);
+});
+
+it("a scenario starts again from nothing, and an address of before 0.14 finds its page", async () => {
+  const user = userEvent.setup();
+  render(<Scenario slug="instrument-lab" title="Display settings" description="Sizes." />);
+  const quota = await screen.findByRole("slider", { name: "Monthly quota used" });
+  const before = quota.getAttribute("aria-valuenow") ?? (quota as HTMLInputElement).value;
+  quota.focus();
+  await user.keyboard("{End}");
+  await user.click(screen.getByRole("button", { name: "Start over" }));
+  const again = await screen.findByRole("slider", { name: "Monthly quota used" });
+  expect(again.getAttribute("aria-valuenow") ?? (again as HTMLInputElement).value).toBe(before);
+  expect(router.replace).not.toHaveBeenCalled();
+  cleanup();
+
+  window.location.hash = "#travel";
+  render(<Scenario slug="agent-workbench" title="An agent at work" description="One question." />);
+  expect(router.replace).toHaveBeenCalledWith("/playground/travel");
 });

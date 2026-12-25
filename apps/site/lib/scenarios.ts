@@ -1,0 +1,66 @@
+/** What the playground offers. Each scenario is a page of its own, so opening one loads that one. */
+export const scenarios = [
+  {
+    slug: "agent-workbench",
+    group: "Components",
+    title: "An agent at work",
+    description: "One question, the tools it calls, the plan it follows and what it has read so far.",
+    pieces: ["agent-thinking", "task-list", "tool-call", "context-meter", "generation-frame"],
+  },
+  {
+    slug: "instrument-lab",
+    group: "Components",
+    title: "Display settings",
+    description: "Compare the sizes of the controls, and see a loading state take the place of its result.",
+    pieces: ["loading", "stat", "progress"],
+  },
+  {
+    slug: "comparison",
+    group: "With an agent",
+    title: "Shopping assistant",
+    description: "Compare machines, change the selection and review it. The products and the cart belong to the example.",
+    pieces: ["comparison", "webmcp-provider", "confirmation-dialog"],
+  },
+  {
+    slug: "explorer",
+    group: "With an agent",
+    title: "Project explorer",
+    description: "People and tools change the same filters and the same selection.",
+    pieces: ["data-explorer", "webmcp-provider"],
+  },
+  {
+    slug: "reservation",
+    group: "With an agent",
+    title: "Reservation",
+    description: "Choose the dates and go through the steps. The application checks them.",
+    pieces: ["wizard", "date-range"],
+  },
+  {
+    slug: "console",
+    group: "With an agent",
+    title: "MCP workspace",
+    description: "Connect to the demo server, or to one of yours that allows this origin.",
+    pieces: ["mcp-dashboard", "connection-panel", "tool-catalog"],
+  },
+  {
+    slug: "travel",
+    group: "With an agent",
+    title: "Travel planner",
+    description: "Compare stays by budget. An agent can mark what fits and build the same shortlist.",
+    pieces: ["comparison", "webmcp-provider"],
+  },
+  {
+    slug: "support",
+    group: "With an agent",
+    title: "Support inbox",
+    description: "Filter the queue, open a ticket and review its resolution before it is applied.",
+    pieces: ["confirmation-dialog", "webmcp-provider"],
+  },
+  {
+    slug: "onboarding",
+    group: "With an agent",
+    title: "Workspace setup",
+    description: "A form in steps that an agent can prepare and a person finishes.",
+    pieces: ["wizard", "webmcp-provider"],
+  },
+];

@@ -2,7 +2,7 @@
 
 // Previews for the controls added to the catalogue in 0.7: brand, data, navigation and chrome.
 // Synthetic data only.
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Archive, AtSign, Bell, CircleAlert, ContactRound, Ellipsis, Eye, FileText, Forward, Inbox, Layers, MailOpen, Plus, Reply, Search, Settings, Star, Trash2, UserPlus } from "lucide-react";
 import { ProviderIcon } from "@fabrials/ai-ui";
 import {
@@ -274,25 +274,10 @@ export default function RootLayout({ children }) {
   );
 }`;
 
-/** Live counts through the site's cached GitHub route; nulls until they arrive, and if GitHub fails. */
-function useRepoCounts(repository: string) {
-  const [counts, setCounts] = useState<{ stars: number | null; forks: number | null }>({ stars: null, forks: null });
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch(`/api/github?repo=${repository}`, { signal: controller.signal })
-      .then((response) => response.json())
-      .then((data: { stars?: number | null; forks?: number | null }) => setCounts({ stars: data.stars ?? null, forks: data.forks ?? null }))
-      .catch(() => {});
-    return () => controller.abort();
-  }, [repository]);
-  return counts;
-}
-
 function RepoInfoDemo() {
-  const fabrials = useRepoCounts("grok-insider/fabrials-ui");
   return (
     <Frame width="form">
-      <RepoInfo owner="grok-insider" repo="fabrials-ui" stars={fabrials.stars} forks={fabrials.forks} description="The Fabrials design system" />
+      <RepoInfo owner="grok-insider" repo="fabrials-ui" description="The Fabrials design system" />
       <RepoInfo owner="example" repo="instrument-kit" stars={1840} forks={96} description="Counts given by the host" />
       <RepoInfo owner="example" repo="field-notes" description="Counts not given: the link stays, the numbers are left out" />
     </Frame>

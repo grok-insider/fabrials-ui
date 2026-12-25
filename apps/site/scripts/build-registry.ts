@@ -9,7 +9,8 @@
  */
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { catalog, guides } from "../lib/catalog";
+import { catalog } from "../lib/catalog";
+import { guides } from "../lib/guides";
 import { uiCatalog } from "../lib/ui-catalog";
 import { readTokens } from "../../../scripts/tokens.mjs";
 
