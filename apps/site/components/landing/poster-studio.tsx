@@ -71,6 +71,7 @@ export function PosterStudio() {
           label="Poster title"
           sendLabel="Apply title"
           placeholder="Give the posters a title"
+          submitOnEnter
           textareaProps={{ maxLength: 18 }}
           onSubmit={(value) => {
             const line = value.trim().replace(/\s+/g, " ");
