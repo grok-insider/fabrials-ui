@@ -328,10 +328,10 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await style(page, ".fui-menu-item[data-highlighted]", ["outlineStyle", "outlineWidth", "outlineColor", "outlineOffset"])).toEqual(ring);
       await page.keyboard.press("Escape");
       await expect(page.getByRole("menu")).toHaveCount(0);
-      // The context menu is the same row. It opens a frame after the press, so the arrow waits for it.
+      // The context menu is the same row. It has the focus a moment after it is there, so the arrow waits for that.
       const box = (await page.getByText("Invoice 2025-0412").boundingBox())!;
       await page.mouse.click(box.x + 24, box.y + 12, { button: "right" });
-      await expect(page.getByRole("menu")).toBeVisible();
+      await expect(page.getByRole("menu")).toBeFocused();
       await page.keyboard.press("ArrowDown");
       await expect(highlighted).toBeVisible();
       expect(await style(page, ".fui-menu-item[data-highlighted]", ["outlineColor"])).toEqual({ outlineColor: system.Highlight });
