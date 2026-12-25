@@ -1,7 +1,7 @@
 "use client";
 
-// The controls 0.12 added or extended: a counter under a field, a field written part by part, one pressed key, a title
-// renamed in place, a keyboard for another script, and the keys of a carousel. Packages only and fixed data.
+// A counter under a field, a field written part by part, one pressed key, a title renamed in place, a keyboard for another
+// script, and the keys of a carousel. Packages only and fixed data.
 import { useRef, useState } from "react";
 import {
   Button,
@@ -16,10 +16,10 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-  FieldOptionalMark,
   FieldSeparator,
   FieldTitle,
   Input,
+  NativeSelect,
   OnScreenKeyboard,
   Textarea,
   Toggle,
@@ -47,10 +47,34 @@ const muted = { margin: 0, color: "var(--muted-foreground)" } as const;
 export const inputExamples: ExampleSet = {
   examples: [
     {
+      id: "sizes",
+      title: "Three sizes, one row",
+      description:
+        "`size` is `sm` (32 px), `default` (40 px) or `lg` (44 px), and every field, trigger and button takes the same words, so a row of them is equally tall and its words share a baseline. A number is still the browser's own `size`, how many characters wide the field is.",
+      code: `<Input size="sm" placeholder="Name" aria-label="Name" />
+<NativeSelect size="sm" aria-label="Region">…</NativeSelect>
+<Button size="sm">Add</Button>`,
+      render: () => (
+        <div style={{ display: "grid", gap: "var(--fui-space-3)", inlineSize: "min(100%, 28rem)" }}>
+          {(["sm", "default", "lg"] as const).map((size) => (
+            <div key={size} style={{ display: "flex", gap: "var(--fui-space-2)" }}>
+              <Input aria-label={`Name, ${size}`} placeholder="Name" size={size} />
+              <NativeSelect aria-label={`Region, ${size}`} size={size}>
+                <option>Frankfurt</option>
+                <option>Helsinki</option>
+              </NativeSelect>
+              <Button size={size}>Add</Button>
+            </div>
+          ))}
+        </div>
+      ),
+      align: "start",
+    },
+    {
       id: "count",
       title: "How much is left, without cutting it",
       description:
-        "`count={{ max }}` puts a counter under the field in the label voice, and the field names it with `aria-describedby`. A soft limit (the default) never truncates: past it the counter turns to the danger ink and says how far, and a polite region reads the crossing once.",
+        "`count={{ max }}` puts a counter under the field, and the field names it with `aria-describedby`. A soft limit (the default) never truncates: past it the counter turns to the danger ink and says how far, and a polite region reads the crossing once.",
       code: `<Input aria-label="Display name" count={{ max: 12 }} defaultValue="Ada Rivera" />
 <Input aria-label="Room code" count={{ max: 6, soft: false }} placeholder="ABC123" />`,
       render: () => (
@@ -109,9 +133,13 @@ export const textareaExamples: ExampleSet = {
 
 /* ---------------------------------------------------------------- a field, piece by piece */
 
-function Scope() {
+function OwnControl() {
   const field = useField();
-  return <Input aria-describedby={field.describedBy} aria-invalid={field.invalid} defaultValue="chat, models" id={field.id} />;
+  return (
+    <output aria-describedby={field.describedBy} aria-labelledby={field.labelId} style={muted}>
+      chat, models
+    </output>
+  );
 }
 
 export const fieldPartsExamples: ExampleSet = {
@@ -120,24 +148,28 @@ export const fieldPartsExamples: ExampleSet = {
       id: "parts",
       title: "The parts, around other things",
       description:
-        "`Field` takes rendered parts instead of a function child: `FieldLabel`, `FieldContent`, `FieldDescription` and `FieldError` draw the same plate one piece at a time, and `useField()` gives a control of the host's own the ids it needs.",
-      code: `<Field>
-  <FieldLabel required htmlFor="key-name">Key name</FieldLabel>
+        "When something has to stand between them, `FieldLabel`, `FieldContent`, `FieldDescription` and `FieldError` are the same field one piece at a time. They find each other: the control is named by the label and described by the parts that are there, with no id written by hand.",
+      code: `<Field required>
+  <FieldLabel>Key name</FieldLabel>
+  <FieldDescription>Shown in the panel.</FieldDescription>
   <FieldContent>
-    <Input id="key-name" aria-describedby="key-name-note" />
+    <Input />
+    <Button size="sm" variant="outline">Suggest one</Button>
   </FieldContent>
-  <FieldDescription id="key-name-note">Shown in the panel.</FieldDescription>
 </Field>`,
       render: () => (
         <div style={column}>
-          <Field>
-            <FieldLabel htmlFor="key-name" required>
-              Key name
-            </FieldLabel>
+          <Field required>
+            <FieldLabel>Key name</FieldLabel>
+            <FieldDescription>Shown in the panel and in every request&apos;s usage.</FieldDescription>
             <FieldContent>
-              <Input aria-describedby="key-name-note" defaultValue="Harbour" id="key-name" />
+              <Input defaultValue="Harbour" />
+              <div>
+                <Button size="sm" variant="outline">
+                  Suggest one
+                </Button>
+              </div>
             </FieldContent>
-            <FieldDescription id="key-name-note">Shown in the panel and in every request&apos;s usage.</FieldDescription>
           </Field>
         </div>
       ),
@@ -147,26 +179,20 @@ export const fieldPartsExamples: ExampleSet = {
       id: "titles",
       title: "A title, a rule, an optional field",
       description:
-        "`FieldTitle` names a group whose fields have their own labels, `FieldSeparator` is a rule that can hold a word, and `FieldOptionalMark` is the word optional on its own when a host writes the label itself.",
+        "`FieldTitle` names a group whose fields have their own labels, and `FieldSeparator` is a rule that can hold a word. `optional` writes the word after the label.",
       code: `<FieldTitle>Delivery</FieldTitle>
-<Field label="Street" required>{(props) => <Input {...props} />}</Field>
-<FieldSeparator>Or keep it private</FieldSeparator>
-<Field label={<>Scope <FieldOptionalMark /></>}><Scope /></Field>`,
+<Field label="Street" required><Input /></Field>
+<FieldSeparator>or</FieldSeparator>
+<Field label="Collection point" optional><Input /></Field>`,
       render: () => (
         <div style={column}>
           <FieldTitle>Delivery</FieldTitle>
           <Field label="Street" required>
-            {(props) => <Input {...props} defaultValue="12 North Quay" />}
+            <Input defaultValue="12 North Quay" />
           </Field>
-          <FieldSeparator>Or keep it private</FieldSeparator>
-          <Field
-            label={
-              <>
-                Scope <FieldOptionalMark />
-              </>
-            }
-          >
-            <Scope />
+          <FieldSeparator>or</FieldSeparator>
+          <Field label="Collection point" optional>
+            <Input />
           </Field>
         </div>
       ),
@@ -175,21 +201,36 @@ export const fieldPartsExamples: ExampleSet = {
     {
       id: "error",
       title: "An error is read at once",
-      description:
-        '`FieldError` is a `role="alert"` of its own, and it marks the control invalid through `useField()`. A control is described by the parts that are really rendered, never by ids that point at nothing.',
+      description: '`FieldError` is a `role="alert"` of its own: it is read when it appears, and while it is there the control in the field is invalid and described by it.',
       code: `<Field>
-  <FieldLabel htmlFor="alias">Alias</FieldLabel>
-  <FieldContent><Input id="alias" aria-invalid /></FieldContent>
-  <FieldError>A key with this name already exists.</FieldError>
+  <FieldLabel>Alias</FieldLabel>
+  <Input />
+  {taken ? <FieldError>A key with this name already exists.</FieldError> : null}
 </Field>`,
       render: () => (
         <div style={column}>
           <Field>
-            <FieldLabel htmlFor="alias">Alias</FieldLabel>
-            <FieldContent>
-              <Input aria-invalid defaultValue="harbour" id="alias" />
-            </FieldContent>
+            <FieldLabel>Alias</FieldLabel>
+            <Input defaultValue="harbour" />
             <FieldError>A key with this name already exists.</FieldError>
+          </Field>
+        </div>
+      ),
+      align: "start",
+    },
+    {
+      id: "own",
+      title: "What the field says, for a piece of your own",
+      description:
+        "`useField()` returns the ids of the parts, `describedBy` for those that are there, and whether the field is `invalid`, `required` or `disabled`. The library's controls read it by themselves.",
+      code: `function Scopes() {
+  const field = useField();
+  return <output aria-labelledby={field.labelId} aria-describedby={field.describedBy}>chat, models</output>;
+}`,
+      render: () => (
+        <div style={column}>
+          <Field description="Set by the plan of the account." label="Scopes">
+            <OwnControl />
           </Field>
         </div>
       ),
@@ -204,7 +245,7 @@ function BookmarkToggle() {
   const [saved, setSaved] = useState(false);
   return (
     <div style={row}>
-      <Toggle aria-label="Bookmark this key" onPressedChange={setSaved} pressed={saved}>
+      <Toggle onPressedChange={setSaved} pressed={saved}>
         Bookmark
       </Toggle>
       <span style={muted}>{saved ? "Bookmarked." : "Not bookmarked."}</span>
@@ -221,7 +262,7 @@ export const toggleExamples: ExampleSet = {
         "`Toggle` is one key that stays on. `pressed` and `onPressedChange` hold it when the host does; Base UI adds `data-pressed` beside `aria-pressed`, so a host can style the state either way.",
       code: `const [saved, setSaved] = useState(false);
 
-<Toggle aria-label="Bookmark this key" pressed={saved} onPressedChange={setSaved}>
+<Toggle pressed={saved} onPressedChange={setSaved}>
   Bookmark
 </Toggle>`,
       render: () => <BookmarkToggle />,
@@ -231,7 +272,7 @@ export const toggleExamples: ExampleSet = {
       id: "looks",
       title: "Three looks and three sizes",
       description:
-        "`variant` is `default` (a control on the page), `outline` (only its hairline) or `plain` (no look of its own, for a mode inside something else). `size` is `sm` at 26 px, `default` at 34 and `lg` at 44 px on every pointer. A pressed key takes the raised segment's fill, which reads on the page in the `default` look.",
+        "`variant` is `default` (a neutral fill), `outline` (only its hairline) or `plain` (no look of its own, for a mode inside something else). `size` is `sm` (32 px), `default` (40 px) or `lg` (44 px), as tall as the button beside it. Pressed is one look for both: the strongest fill, in full ink.",
       code: `<Toggle pressed size="sm">Small</Toggle>
 <Toggle pressed>Default</Toggle>
 <Toggle pressed size="lg">Large</Toggle>
@@ -316,7 +357,7 @@ export const editableTextExamples: ExampleSet = {
       id: "keys",
       title: "Opened by the text itself",
       description:
-        '`startOn="doubleClick"` (or `click`) opens the field from the text, which also answers Enter and F2 while it has focus. Enter saves, Escape cancels and stops there, so a sheet around it stays open, and leaving the field saves.',
+        '`startOn="doubleClick"` (or `click`) opens the field from the text. With no pencil beside it the text is a tab stop too, and Enter, Space or F2 opens it. Enter saves, Escape cancels and stops there, so a sheet around it stays open; leaving the field saves.',
       code: `<EditableText value={title} onCommit={save} startOn="doubleClick" />`,
       render: () => <DoubleClickTitle />,
       align: "start",

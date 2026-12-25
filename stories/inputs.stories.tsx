@@ -40,6 +40,7 @@ function TextFieldsPage() {
           <SearchInput aria-label="Search files" value={query} onValueChange={setQuery} placeholder="Search files" />
           <SearchInput aria-label="Search accounts" defaultValue="north" loading placeholder="Search accounts" />
           <SearchInput aria-label="Search, small" size="sm" placeholder="Filter" />
+          <SearchInput aria-label="Search, large" size="lg" placeholder="Search everything" />
           <SearchInput aria-label="Search, disabled" disabled defaultValue="archived" />
         </div>
       </Block>
@@ -124,7 +125,7 @@ function NumbersPage() {
   return (
     <Page
       title="Numbers and ranges"
-      description="A number with steppers and a slider with fader caps. Arrows step, Shift steps large, Home and End go to the ends; the values are tabular so the digits never jump."
+      description="A number with steppers and a slider. Arrows step, Shift steps large, Home and End go to the ends; the values are tabular so the digits never jump."
     >
       <Block title="Number field">
         <div style={grid}>
@@ -160,7 +161,7 @@ function NumbersPage() {
           </Field>
         </div>
       </Block>
-      <Block title="Slider" description="A sunken track, a Stormlight fill and a raised cap. Ruler marks are labelled in the label voice.">
+      <Block title="Slider" description="A flat track, a Stormlight fill and a solid cap. The ruler is under the track, and the track starts and ends on the edges of its column.">
         <div style={{ ...grid, rowGap: "var(--fui-space-6)" }}>
           <div className="catalogue-stack">
             <Label>Volume</Label>

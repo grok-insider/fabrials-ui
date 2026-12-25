@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Archive,
@@ -31,6 +31,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Field,
   FieldGroup,
   FieldLegend,
   FieldSet,
@@ -44,8 +45,6 @@ import {
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
-  PageHeader,
-  SectionHeader,
   TabsList,
   TabsTrigger,
   Tabs,
@@ -58,6 +57,7 @@ import {
   ToolbarSeparator,
   type ThemePreference,
 } from "@fabrials/ui";
+import { Block, Frame, Page } from "./story-frame";
 
 const meta = {
   title: "Tests/Controls",
@@ -66,60 +66,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Page({ title, description, wide = false, children }: { title: string; description: string; wide?: boolean; children: ReactNode }) {
-  return (
-    <main className="catalogue" style={wide ? { maxWidth: "none" } : undefined}>
-      <PageHeader title={title} description={description} />
-      {children}
-    </main>
-  );
-}
-
-/** A width the component is asked to live in: `358` is a phone pane, and the frame never grows past the window. */
-function Frame({ width, dir, children }: { width?: number; dir?: "rtl"; children: ReactNode }) {
-  return (
-    <div
-      dir={dir}
-      style={{
-        width: "100%",
-        boxSizing: "border-box",
-        maxWidth: width ? `${width}px` : undefined,
-        minWidth: 0,
-        border: "1px solid var(--border)",
-        borderRadius: "var(--fui-radius-lg)",
-        background: "var(--card)",
-        padding: "var(--fui-space-3)",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function Block({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
-  return (
-    <section>
-      <SectionHeader title={title} description={description} />
-      <div className="catalogue-stack" style={{ marginTop: "var(--fui-space-3)", gridTemplateColumns: "minmax(0, 1fr)" }}>
-        {children}
-      </div>
-    </section>
-  );
-}
-
 // ------------------------------------------------------------------ IconButton
 
 function IconButtonsPage() {
   return (
     <Page
       title="Icon buttons"
-      description="An icon that always has a name: 44 px, a tooltip on hover and on keyboard focus, and a shortcut when there is one."
+      description="An icon that always has a name, with a tooltip on hover and on keyboard focus, and a shortcut when there is one."
     >
-      <Block title="Sizes and variants" description="Ghost at 44 px is the default. Every size is 44 px on touch.">
+      <Block title="Sizes and variants" description="Ghost at 40 px is the default, as tall as the field beside it. On touch the three sizes are 44 px.">
         <div className="catalogue-row">
           <IconButton label="Search"><Search aria-hidden /></IconButton>
-          <IconButton label="Search, small" size="icon-sm"><Search aria-hidden /></IconButton>
-          <IconButton label="Search, extra small" size="icon-xs"><Search aria-hidden /></IconButton>
+          <IconButton label="Search, large" size="lg"><Search aria-hidden /></IconButton>
+          <IconButton label="Search, small" size="sm"><Search aria-hidden /></IconButton>
+          <IconButton label="Search, for a key inside a field" size="xs"><Search aria-hidden /></IconButton>
           <IconButton label="Search, outline" variant="outline"><Search aria-hidden /></IconButton>
           <IconButton label="Search, secondary" variant="secondary"><Search aria-hidden /></IconButton>
           <IconButton label="Delete" variant="destructive"><Trash2 aria-hidden /></IconButton>
@@ -280,7 +240,7 @@ function ToolbarsPage() {
       </Block>
       <Block
         title="Touch and a larger text size"
-        description="Every target in a toolbar is pinned at 44 px, an icon button, a named ToolbarButton and a Button you put in it (a back link). On a phone (767 px or narrower, or a coarse pointer) the package's touch rule asks for 2.75rem; inside a toolbar the pin wins, so the row keeps its height at a 200 % root font size instead of doubling and wrapping."
+        description="In a toolbar the three sizes are px: 40 for a ToolbarButton and for a Button you put in it, 44 for all of them under a finger. The row keeps its height at a 200 % root font size instead of doubling and wrapping."
       >
         <Frame width={358}>
           <Toolbar aria-label="Message actions, touch">
@@ -451,19 +411,27 @@ function FieldSetsPage() {
             <FieldSet>
               <FieldLegend>Name</FieldLegend>
               <FieldGroup layout="columns">
-                <div className="catalogue-stack"><Label htmlFor="fs-given">Given name</Label><Input id="fs-given" defaultValue="Ana" /></div>
-                <div className="catalogue-stack"><Label htmlFor="fs-family">Family name</Label><Input id="fs-family" defaultValue="Lopez" /></div>
+                <Field label="Given name">
+                  <Input defaultValue="Ana" />
+                </Field>
+                <Field label="Family name">
+                  <Input defaultValue="Lopez" />
+                </Field>
               </FieldGroup>
             </FieldSet>
             <FieldSet>
               <FieldLegend>Email addresses</FieldLegend>
               <FieldSet>
                 <FieldLegend variant="label">Email 1</FieldLegend>
-                <div className="catalogue-stack"><Label htmlFor="fs-mail-1">Address</Label><Input id="fs-mail-1" defaultValue="ana@example.com" /></div>
+                <Field label="Address">
+                  <Input defaultValue="ana@example.com" />
+                </Field>
               </FieldSet>
               <FieldSet>
                 <FieldLegend variant="label">Email 2</FieldLegend>
-                <div className="catalogue-stack"><Label htmlFor="fs-mail-2">Address</Label><Input id="fs-mail-2" /></div>
+                <Field label="Address">
+                  <Input />
+                </Field>
               </FieldSet>
             </FieldSet>
           </form>
@@ -473,7 +441,9 @@ function FieldSetsPage() {
         <Frame width={640}>
           <FieldSet disabled>
             <FieldLegend divider={false}>Saving</FieldLegend>
-            <div className="catalogue-stack"><Label htmlFor="fs-d-name">Name</Label><Input id="fs-d-name" defaultValue="Ana" /></div>
+            <Field label="Name">
+              <Input defaultValue="Ana" />
+            </Field>
             <NativeCheckbox label="Send a copy to me" defaultChecked />
           </FieldSet>
         </Frame>
@@ -496,13 +466,11 @@ function FieldSetsPage() {
       </Block>
       <Block title="Native checkboxes" description="Unchecked, checked, mixed (select all with some rows ticked), disabled, and in a whole-row label.">
         <Frame width={358}>
-          <div className="catalogue-stack">
-            <NativeCheckbox label="Unchecked" />
-            <NativeCheckbox label="Checked" defaultChecked />
-            <NativeCheckbox label="Mixed: some selected" indeterminate checked={false} onChange={() => undefined} />
-            <NativeCheckbox label="Disabled" disabled />
-            <NativeCheckbox label="Disabled and checked" disabled defaultChecked />
-          </div>
+          <NativeCheckbox label="Unchecked" />
+          <NativeCheckbox label="Checked" defaultChecked />
+          <NativeCheckbox label="Mixed: some selected" indeterminate checked={false} onChange={() => undefined} />
+          <NativeCheckbox label="Disabled" disabled />
+          <NativeCheckbox label="Disabled and checked" disabled defaultChecked />
         </Frame>
       </Block>
       <Block title="Right to left">
@@ -536,9 +504,9 @@ function TogglesPage() {
   return (
     <Page
       title="Toggles and segments"
-      description="Segmented controls keep their look on touch and narrow screens and get a 44 px hit area; size lg paints the whole height."
+      description="A track of keys is as tall as the button and the field beside it, and each key answers over the whole of that height."
     >
-      <Block title="Sizes" description="sm 26 px, default 34 px, lg 44 px painted on every pointer (the group's own 3 px padding stays around it, so an lg group is 50 px tall); on touch the others get a 44 px hit area.">
+      <Block title="Sizes" description="The size is the group's: 32, 40 and 44 px over all, and 44 on touch.">
         <div className="catalogue-row">
           {(["sm", "default", "lg"] as const).map((size) => (
             <ToggleGroup key={size} aria-label={`Range, ${size}`} size={size} defaultValue={["7d"]}>
@@ -549,7 +517,7 @@ function TogglesPage() {
           ))}
         </div>
       </Block>
-      <Block title="Theme switcher" description="size defaults to sm, as before; lg paints 44 px on every pointer, for a settings row of primary 44 px targets.">
+      <Block title="Theme switcher" description="Small by default, for a header; the three sizes are those of a toggle group.">
         <div className="catalogue-row">
           <ThemeSwitcher value={theme} onValueChange={setTheme} label="Theme, small" />
           <ThemeSwitcher value={theme} onValueChange={setTheme} label="Theme, default" size="default" />
@@ -606,6 +574,7 @@ function FiltersPage() {
   const [chosen, setChosen] = useState<string[]>(["grok", "codex"]);
   const [none, setNone] = useState<string[]>([]);
   const [one, setOne] = useState<string[]>(["claude"]);
+  const [gone, setGone] = useState<string[]>(["claude", "retired-provider"]);
   return (
     <Page
       title="Filters"
@@ -639,12 +608,14 @@ function FiltersPage() {
           <FilterChip disabled label="Mailbox" value="Archive" onRemove={() => undefined} />
         </div>
       </Block>
-      <Block title="Multi-select" description="The trigger is as wide as its summary, from 10rem to 20rem: the placeholder, one name, or the first name and how many more. The popup is at least as wide.">
+      <Block title="Multi-select" description="The trigger is as wide as its summary, from 10rem to 20rem: the placeholder, one name, or the first name and how many more. A chosen value that is no longer offered still shows, and with nothing to offer the field is off.">
         <div className="catalogue-row" style={{ alignItems: "end" }}>
           <MultiSelect id="story-providers-none" label="Providers" options={providers} value={none} onValueChange={setNone} />
           <MultiSelect id="story-providers-one" label="Providers, one" options={providers} value={one} onValueChange={setOne} />
           <MultiSelect id="story-providers" label="Providers, several" options={providers} value={chosen} onValueChange={setChosen} />
+          <MultiSelect id="story-providers-gone" label="Providers, one gone" options={providers} value={gone} onValueChange={setGone} />
           <MultiSelect id="story-providers-off" label="Providers, disabled" options={providers} value={["grok"]} onValueChange={() => undefined} disabled />
+          <MultiSelect id="story-providers-empty" label="Providers, none to offer" options={[]} value={[]} onValueChange={() => undefined} />
         </div>
       </Block>
       <Block title="In a 358 px pane">
@@ -694,7 +665,7 @@ const arabicColours = [
 ] as const;
 
 function Swatch({ tone }: { tone: string }) {
-  return <span aria-hidden="true" data-tone={tone} style={{ display: "inline-block", inlineSize: "0.875rem", blockSize: "0.875rem", flex: "none", borderRadius: "var(--fui-radius-xs)", background: "var(--brand)" }} />;
+  return <span aria-hidden="true" data-tone={tone} style={{ inlineSize: "0.875rem", blockSize: "0.875rem", flex: "none", marginBlockStart: "0.1875rem", borderRadius: "var(--fui-radius-xs)", background: "var(--brand)" }} />;
 }
 
 function RadioGridPage() {
@@ -708,7 +679,7 @@ function RadioGridPage() {
           value={tone}
           checked={value === tone}
           onChange={() => setValue(tone)}
-          label={<span style={{ display: "inline-flex", alignItems: "center", gap: "var(--fui-space-2)" }}><Swatch tone={tone} />{name}</span>}
+          label={<span style={{ display: "inline-flex", gap: "var(--fui-space-2)" }}><Swatch tone={tone} />{name}</span>}
         />
       ))}
     </NativeRadioGroup>

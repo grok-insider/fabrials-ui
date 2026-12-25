@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   Button,
   Combobox,
+  ComboboxChip,
   ComboboxChips,
   ComboboxChipsInput,
   ComboboxCollection,
@@ -181,11 +182,11 @@ export const comboboxExamples: ExampleSet = {
   examples: [
     {
       id: "single",
-      title: "One value, written with the flat parts",
+      title: "One value",
       description:
-        "`Combobox` is the root and `ComboboxInput`, `ComboboxContent` and `ComboboxList` are the field, the portal and the options. `ComboboxEmpty` is the sentence for no matches, and it stays mounted so it is read when it appears.",
+        "`Combobox` is the root and `ComboboxInput`, `ComboboxContent` and `ComboboxList` are the field, the portal and the options. `ComboboxEmpty` is the sentence for no matches, and it stays mounted so it is read when it appears. Inside a `Field` the input is named by its label.",
       code: `<Combobox items={WORKSPACES}>
-  <ComboboxInput id="workspace" placeholder="Choose a workspace" showClear />
+  <ComboboxInput aria-label="Workspace" placeholder="Choose a workspace" showClear />
   <ComboboxContent>
     <ComboboxEmpty>No workspace matches.</ComboboxEmpty>
     <ComboboxList>
@@ -200,7 +201,7 @@ export const comboboxExamples: ExampleSet = {
       render: () => (
         <div style={{ width: "min(100%, 20rem)" }}>
           <Combobox items={WORKSPACES}>
-            <ComboboxInput id="workspace-single" placeholder="Choose a workspace" showClear />
+            <ComboboxInput aria-label="Workspace" placeholder="Choose a workspace" showClear />
             <ComboboxContent>
               <ComboboxEmpty>No workspace matches.</ComboboxEmpty>
               <ComboboxList>
@@ -220,10 +221,16 @@ export const comboboxExamples: ExampleSet = {
       id: "multiple",
       title: "Several values, as chips",
       description:
-        "With `multiple`, choosing a row ticks it and keeps the list open. `ComboboxChips` is both the field and the anchor of the list, `ComboboxChip` carries its own remove key (named after the value), and `ComboboxValue` is the same values as text.",
+        "With `multiple`, choosing a row ticks it and keeps the list open. `ComboboxChips` is both the field and the anchor of the list, with the key that opens it at the end of its first line (`showTrigger={false}` leaves it out). `ComboboxValue` takes a function of the values, which draws a `ComboboxChip` for each: a chip carries the key that removes it, and `removeLabel` names it.",
       code: `<Combobox items={TAGS} multiple defaultValue={["Reading"]}>
   <ComboboxChips>
-    <ComboboxValue />
+    <ComboboxValue>
+      {(skills: string[]) =>
+        skills.map((skill) => (
+          <ComboboxChip key={skill} removeLabel={\`Remove \${skill}\`}>{skill}</ComboboxChip>
+        ))
+      }
+    </ComboboxValue>
     <ComboboxChipsInput placeholder="Add a skill" aria-label="Skills" />
   </ComboboxChips>
   <ComboboxContent>
@@ -240,7 +247,15 @@ export const comboboxExamples: ExampleSet = {
         <div style={{ width: "min(100%, 22rem)" }}>
           <Combobox defaultValue={["Reading"]} items={TAGS} multiple>
             <ComboboxChips>
-              <ComboboxValue />
+              <ComboboxValue>
+                {(skills: string[]) =>
+                  skills.map((skill) => (
+                    <ComboboxChip key={skill} removeLabel={`Remove ${skill}`}>
+                      {skill}
+                    </ComboboxChip>
+                  ))
+                }
+              </ComboboxValue>
               <ComboboxChipsInput aria-label="Skills" placeholder="Add a skill" />
             </ComboboxChips>
             <ComboboxContent>
@@ -263,7 +278,7 @@ export const comboboxExamples: ExampleSet = {
       description:
         "With grouped items, `ComboboxGroup` holds a `ComboboxLabel` and a `ComboboxCollection` of rows. The empty sentence is a polite region that is there before the first keystroke, so type something that matches nothing to hear it read.",
       code: `<Combobox items={OWNERS}>
-  <ComboboxInput placeholder="Find a person" />
+  <ComboboxInput aria-label="Person" placeholder="Find a person" />
   <ComboboxContent>
     <ComboboxEmpty>No one matches.</ComboboxEmpty>
     <ComboboxList>
@@ -285,7 +300,7 @@ export const comboboxExamples: ExampleSet = {
       render: () => (
         <div style={{ width: "min(100%, 20rem)" }}>
           <Combobox items={OWNERS}>
-            <ComboboxInput id="person" placeholder="Find a person" />
+            <ComboboxInput aria-label="Person" placeholder="Find a person" />
             <ComboboxContent>
               <ComboboxEmpty>No one matches.</ComboboxEmpty>
               <ComboboxList>
