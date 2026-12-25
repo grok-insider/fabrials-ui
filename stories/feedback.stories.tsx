@@ -13,6 +13,7 @@ import {
   Command,
   CommandItem,
   CommandList,
+  CommandShortcut,
   ConfirmActionButton,
   ConfirmDialog,
   ConfirmProvider,
@@ -401,13 +402,13 @@ function KeysPage() {
         </Frame>
       </Block>
       <Block title="In the row a palette is on">
-        <Frame width={358}>
+        <Frame bare width={358}>
           <Command label="Go to">
             <CommandList>
               {[["Inbox", "i"], ["Contacts", "c"]].map(([label, key]) => (
                 <CommandItem key={key} value={label}>
                   {label}
-                  <KbdGroup sequence style={{ marginInlineStart: "auto" }}><Kbd>g</Kbd><Kbd>{key}</Kbd></KbdGroup>
+                  <CommandShortcut><KbdGroup sequence><Kbd>g</Kbd><Kbd>{key}</Kbd></KbdGroup></CommandShortcut>
                 </CommandItem>
               ))}
             </CommandList>
