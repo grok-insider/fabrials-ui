@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type RefObject } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type RefObject } from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import { Dialog, DialogOverlay, DialogPortal } from "./dialog";
@@ -77,12 +77,13 @@ export function SidePanel({
   // Where the focus came in from: the row of the list a person is on now, not the one that opened the panel ten rows ago.
   const origin = useRef<HTMLElement | null>(null);
   const home = () => finalFocus?.current ?? origin.current;
-  const focused = useRef<HTMLElement | null>(null);
+  // Read before the page changes: for a moment the panel has the look of the row out of the row, where nothing in it scrolls.
+  const scrolled = useMemo(() => (open && place ? scrolledIn(place) : []), [open, floating, place]);
   useLayoutEffect(() => {
     if (!open || !place || !slot) return;
     place.dir = floating ? getComputedStyle(slot).direction : "";
-    focused.current = moveTo(floating ? document.body : slot, place);
-  }, [open, floating, slot, place]);
+    moveTo(floating ? document.body : slot, place, scrolled);
+  }, [open, floating, slot, place, scrolled]);
   useLayoutEffect(
     () => () => {
       const held = place?.contains(document.activeElement);
@@ -130,7 +131,7 @@ export function SidePanel({
             {floating && <DialogOverlay />}
             <BaseDialog.Popup
               // A window that narrows or widens under the person who writes in it leaves the focus where it is.
-              initialFocus={() => !place?.contains(document.activeElement) && (focused.current ?? true)}
+              initialFocus={() => !place?.contains(document.activeElement)}
               finalFocus={() => !open && (home() ?? true)}
               {...props}
               {...(!floating && { hidden: false, role: "complementary" })}
@@ -199,14 +200,22 @@ function createPlace() {
   return place;
 }
 
-/** Moves it whole, with the focus and the scroll positions, and answers with what has the focus in it. A browser with no `moveBefore`
- *  loses the focus on the way, and here gets it back. */
-function moveTo(parent: HTMLElement, place: HTMLElement) {
+/** What has been scrolled in it, for a browser that forgets it on the way: Safari has no `moveBefore`. */
+function scrolledIn(place: HTMLElement) {
+  if ("moveBefore" in Element.prototype) return [];
+  return [...place.querySelectorAll("*")].flatMap((node) => (node.scrollTop || node.scrollLeft ? { node, top: node.scrollTop, left: node.scrollLeft } : []));
+}
+
+/** Moves it whole, with the focus and the scroll positions. */
+function moveTo(parent: HTMLElement, place: HTMLElement, scrolled: ReturnType<typeof scrolledIn>) {
   const focused = place.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
   if (place.isConnected && "moveBefore" in parent) parent.moveBefore(place, null);
   else parent.append(place);
-  if (focused !== document.activeElement) focused?.focus({ preventScroll: true });
-  return focused;
+  // When the dialog has opened or closed, which hides the panel for a moment and, in Safari, takes the focus from a field.
+  queueMicrotask(() => {
+    for (const { node, top, left } of scrolled) node.scrollTo({ top, left, behavior: "instant" });
+    focused?.focus({ preventScroll: true });
+  });
 }
 
 export function SidePanelHeader({ className, ...props }: ComponentProps<"div">) {

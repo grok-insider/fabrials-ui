@@ -809,13 +809,24 @@ test("a drawer under a header: Tab goes from the trigger into the drawer; Escape
 
 const panel = (page: Page) => page.locator('[data-slot="side-panel"]');
 
-for (const whole of [true, false]) test(`side panel: one panel at every width, so a draft, its selection, the focus and the host's attributes outlive the sheet${whole ? "" : ", also where the browser has no moveBefore"}`, async ({ page }) => {
-  if (!whole) await page.addInitScript(() => delete (Element.prototype as { moveBefore?: unknown }).moveBefore);
+for (const safari of [false, true]) test(`side panel: one panel at every width, so a draft, its selection, the focus, the scroll and the host's attributes outlive the sheet${safari ? ", in Safari too" : ""}`, async ({ page }) => {
+  // Safari has no moveBefore. Base UI, which knows it by this question, takes the focus there from a field in a dialog that closes.
+  if (safari) await page.addInitScript(() => {
+    delete (Element.prototype as { moveBefore?: unknown }).moveBefore;
+    const { supports } = CSS;
+    CSS.supports = (...asked: [string]) => asked[0] === "-webkit-backdrop-filter:none" || supports.apply(CSS, asked);
+  });
   await open(page, "tests-overlays--side-panels", 1100, 900);
   await expect(panel(page)).toHaveAttribute("role", "complementary");
   const note = panel(page).getByLabel("Note");
   await note.fill("Half a note");
   await note.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(2, 5));
+  const body = panel(page).locator(".fui-side-panel-body");
+  await body.evaluate((node) => {
+    node.closest(".fui-side-panel-slot")!.parentElement!.style.blockSize = "30rem";
+    node.insertAdjacentHTML("beforeend", '<div style="block-size: 100rem"></div>');
+    node.scrollTop = 24;
+  });
   for (const [width, role] of [[700, "dialog"], [390, "dialog"], [1100, "complementary"]] as const) {
     await page.setViewportSize({ width, height: 900 });
     await expect(panel(page)).toHaveAttribute("role", role);
@@ -825,6 +836,7 @@ for (const whole of [true, false]) test(`side panel: one panel at every width, s
     await expect(note).toHaveValue("Half a note");
     await expect(note).toBeFocused();
     expect(await note.evaluate((field: HTMLTextAreaElement) => [field.selectionStart, field.selectionEnd])).toEqual([2, 5]);
+    expect(await body.evaluate((node) => node.scrollTop)).toBe(24);
     // Beside the page the page stays in use; over it, it does not.
     await expect(page.locator(".fui-backdrop")).toHaveCount(role === "dialog" ? 1 : 0);
   }
