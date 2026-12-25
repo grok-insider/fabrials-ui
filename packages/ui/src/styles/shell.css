@@ -582,6 +582,7 @@
     color: var(--muted-foreground);
     font-size: var(--fui-text-sm);
     line-height: var(--fui-leading-sm);
+    overflow-wrap: anywhere;
     text-wrap: pretty;
   }
   .fui-settings-section-body {
@@ -610,8 +611,8 @@
     /* Half of what the first control has over that line goes above it. Its own baseline would not do: with an icon first, it is the
        icon's edge. */
     .fui-settings-section-body:has(
-      > :is(.fui-button, .fui-input, .fui-toggle-group):first-child,
-      > :first-child > :is(.fui-button, .fui-input, .fui-toggle-group):first-child
+      > :is(.fui-button, .fui-input, .fui-toggle-group, .fui-search-input, .fui-password-input, .fui-number-field, .fui-input-group):first-child,
+      > :first-child > :is(.fui-button, .fui-input, .fui-toggle-group, .fui-search-input, .fui-password-input, .fui-number-field, .fui-input-group):first-child
     ) {
       --fui-settings-control: var(--fui-control-height);
       align-self: start;
@@ -623,8 +624,16 @@
     ) {
       --fui-settings-control: var(--fui-control-height-sm);
     }
-    .fui-settings-section-body:has(> :is(.fui-button, .fui-input, .fui-toggle-group):only-child) {
+    /* And half goes below it, when it is all there is: a select and a number have a hidden input of the form after them. */
+    .fui-settings-section-body:has(> :is(.fui-button, .fui-input, .fui-toggle-group, .fui-search-input, .fui-password-input, .fui-number-field, .fui-input-group):first-child:nth-last-child(1 of :not([aria-hidden="true"]))) {
       margin-block-end: calc((var(--fui-leading-md) - var(--fui-settings-control)) / 2);
+    }
+    /* The words of a choice are on the name's line until a finger needs room around them. */
+    @media (pointer: coarse) {
+      .fui-settings-section-body:has(> .fui-choice:first-child) {
+        align-self: start;
+        margin-block: calc((var(--fui-leading-md) - var(--fui-control-height)) / 2);
+      }
     }
   }
 }

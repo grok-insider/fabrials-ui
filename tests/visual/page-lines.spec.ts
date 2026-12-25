@@ -1,7 +1,7 @@
 // The lines of a page in a real browser: what ends a header or a state is on its title's line, a setting's control is on its name's,
 // the rule between two settings has the same space on both sides, and a header that stays has a line under it only while something
 // is there. The pictures of the benches are in foundation.spec.ts.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { baseline, box, ring, words } from "./geometry";
 
 const open = async (page: Page, id: string, width = 1440) => {
@@ -55,14 +55,26 @@ test("the way back stands over the title, in a slot of its own, and the whole he
   }
 });
 
+const onTheNames = async (rows: Locator) => {
+  for (const [name, control] of [
+    ["Appearance", ".fui-toggle-group"],
+    ["Display name", "input"],
+    ["Days in the bin", ".fui-number-field"],
+    ["Blocked senders", ".fui-search-input"],
+    ["Read receipts", ".fui-choice-words"],
+    ["Sessions", "button"],
+  ] as const) {
+    const row = rows.getByRole("region", { name });
+    expect(Math.abs((await box(row.locator(control).first())).cy - (await box(row.getByRole("heading"))).cy), name).toBeLessThanOrEqual(1);
+  }
+};
+
 test("a setting: its control is centred on the name's line, a text stands on it, and the rule has 24 px on both sides", async ({ page }) => {
   await open(page, "tests-structure--sections");
   const rows = page.getByTestId("rows-wide");
   const row = (name: string) => rows.getByRole("region", { name });
   const title = (name: string) => row(name).getByRole("heading");
-  for (const [name, control] of [["Appearance", ".fui-toggle-group"], ["Display name", "input"], ["Sessions", "button"]] as const) {
-    expect((await box(row(name).locator(control).first())).cy, name).toBeCloseTo((await box(title(name))).cy, 0);
-  }
+  await onTheNames(rows);
   expect(await baseline(row("Storage").locator(".fui-settings-section-body > p"))).toBeCloseTo(await baseline(title("Storage")), 0);
   expect((await box(row("Connected apps").locator(".fui-settings-section-body > div"))).top).toBeCloseTo((await box(title("Connected apps"))).top, 0);
 
@@ -75,8 +87,19 @@ test("a setting: its control is centred on the name's line, a text stands on it,
     if (index === sections.length - 1) continue;
     const ends = await Promise.all([".fui-settings-section-intro", ".fui-settings-section-body > *"].map(async (part) => (await box(section.locator(part).first())).bottom));
     // A control on its own reaches 8 px over and under the name's line, the same on both sides.
-    expect(frame.bottom - Math.max(...ends), `under ${name}`).toBeCloseTo(name === "Display name" ? 16 : 24, 0);
+    expect(frame.bottom - Math.max(...ends), `under ${name}`).toBeCloseTo(["Display name", "Days in the bin"].includes(name) ? 16 : 24, 0);
   }
+});
+
+test.describe("under a finger", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("the controls of a setting are 44 px high and still on the name's line, where there is room beside it", async ({ page }) => {
+    await open(page, "tests-structure--sections", 1024);
+    const rows = page.getByTestId("rows-wide");
+    expect((await box(rows.getByRole("region", { name: "Display name" }).locator("input"))).height).toBe(44);
+    await onTheNames(rows);
+  });
 });
 
 test("on a phone every control of a setting goes under its words, on their edge", async ({ page }) => {

@@ -12,6 +12,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
   Button,
+  Checkbox,
   CommandTrigger,
   IconButton,
   DescriptionDetails,
@@ -44,6 +45,7 @@ import {
   NativeCheckbox,
   NavTab,
   NavTabs,
+  NumberField,
   PageHeader,
   Popover,
   PopoverContent,
@@ -52,6 +54,7 @@ import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
+  SearchInput,
   SectionHeader,
   SettingsSection,
   SidebarGroup,
@@ -568,7 +571,7 @@ function SectionRows() {
   );
 }
 
-/** One of each thing a row holds: a control, a control with no words of its own, several, a text, a field, and what is taller than a line. */
+/** One of each thing a row holds: a control, a control with no words of its own, one with them, several, a text, a field, and what is taller than a line. */
 function RowKinds() {
   const id = useId();
   return (
@@ -578,6 +581,15 @@ function RowKinds() {
       </SettingsSection>
       <SettingsSection title="Display name" headingLevel={3} headingProps={{ id: `${id}-name` }}>
         <Input aria-labelledby={`${id}-name`} autoComplete="off" defaultValue="Ana Ruiz" name="display-name" />
+      </SettingsSection>
+      <SettingsSection title="Days in the bin" headingLevel={3} headingProps={{ id: `${id}-days` }}>
+        <NumberField aria-labelledby={`${id}-days`} defaultValue={30} name="days" />
+      </SettingsSection>
+      <SettingsSection title="Blocked senders" description="Their messages go to the bin." headingLevel={3}>
+        <SearchInput aria-label="Search blocked senders" name="blocked" placeholder="Search" />
+      </SettingsSection>
+      <SettingsSection title="Read receipts" headingLevel={3}>
+        <Checkbox defaultChecked label="Tell people that I read their mail" name="receipts" />
       </SettingsSection>
       <SettingsSection title="Weekly summary" description="Every Monday morning, in your time zone." headingLevel={3} headingProps={{ id: `${id}-weekly` }}>
         <Switch aria-labelledby={`${id}-weekly`} defaultChecked />
