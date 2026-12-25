@@ -510,10 +510,7 @@ export type ConversationContentProps = Omit<ComponentProps<"div">, "aria-live"> 
    * answer from the host instead. `polite` hands every addition to the screen reader.
    */
   live?: "off" | "polite";
-  /**
-   * The reading measure: an answer is as wide as its text up to `--fui-chat-measure` (52rem) and takes the whole column
-   * for a table, code, a figure or display maths; the reader's bubble is at most 80% of it.
-   */
+  /** What is read keeps to `--fui-chat-measure` (52rem), and a table, code, a figure or display maths takes the whole column. */
   measure?: boolean;
   /** With `measure`: `start` (default) keeps the column at the start edge; `center` is for a product that centres its chat. */
   align?: "start" | "center";
