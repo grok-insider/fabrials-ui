@@ -25,11 +25,11 @@ jobs:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       # Packages: types, lint, unit tests, build. Site: types, lint, tests (including the
-      # registry --check and the offline license gate).
+      # registry --check). The job `image` builds the site.
       - run: bun run check
+      - run: cargo test --manifest-path crates/fabrials-theme/Cargo.toml
       # Builds Storybook and opens it in the pinned Playwright image.
       - run: bun run test:visual:container
-      - run: bun run --cwd apps/site build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
