@@ -101,7 +101,8 @@
     transition: text-decoration-color var(--fui-duration) var(--fui-ease);
   }
   @media (hover: hover) and (pointer: fine) {
-    :is(.fui-link, .fui-card-action a:not([class])):hover {
+    .fui-link:hover,
+    .fui-card-action a:not([class]):hover {
       text-decoration-color: currentColor;
     }
   }

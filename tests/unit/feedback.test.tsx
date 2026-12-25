@@ -147,8 +147,8 @@ test("kbd: mod prints the server default and a sequence puts a translatable word
   assert.match(sequence, /data-sequence="true"/);
   assert.match(sequence, /<kbd class="fui-kbd">g<\/kbd><span class="fui-kbd-separator">then<\/span><kbd class="fui-kbd">i<\/kbd>/);
   // On a solid button the page's fill and its muted ink cannot be seen: the letters are the label's, and the cap keeps them readable.
-  const solid = ':is(.fui-button:is([data-variant="default"], [data-variant="accent"], [data-variant="destructive"]), .fui-button-default, .fui-button-accent, .fui-button-destructive)';
-  const colour = ':is(.fui-button:is([data-variant="accent"], [data-variant="destructive"]), .fui-button-accent, .fui-button-destructive):not(:disabled, [data-disabled])';
+  const solid = '.fui-button:is([data-variant="default"], [data-variant="accent"], [data-variant="destructive"], .fui-button-default, .fui-button-accent, .fui-button-destructive)';
+  const colour = '.fui-button:is([data-variant="accent"], [data-variant="destructive"], .fui-button-accent, .fui-button-destructive):not(:disabled, [data-disabled])';
   assert.equal(declared(styles, `${solid} :is(.fui-kbd, .fui-kbd-separator)`).color, "inherit");
   assert.equal(declared(styles, `${solid} .fui-kbd`).background, "color-mix(in oklab, currentColor 13%, transparent)");
   assert.equal(declared(styles, `${colour} .fui-kbd`).background, "color-mix(in oklab, var(--fui-shade) 16%, transparent)");
@@ -258,7 +258,7 @@ test("badge styles: a 12 px icon, sizes, the count shape, a dot that breathes on
   const inside = '[data-fui-loading] > .fui-loading-content > * *:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))';
   for (const part of ["", "::before", "::after"]) assert.equal(declared(styles, inside + part).animation, "none !important", part);
   // A tag that takes the pointer deepens under it only on a fine pointer.
-  const hover = ':is(a, button).fui-badge:not([data-variant="solid"], .fui-badge-solid):hover';
+  const hover = '.fui-badge:is(a, button):not([data-variant="solid"], .fui-badge-solid):hover';
   assert.equal(declared(styles, hover, "(hover: hover) and (pointer: fine)").background, "color-mix(in oklab, var(--fui-badge-solid) var(--fui-tint-edge), var(--card))");
   assert.deepEqual(declared(styles, hover), {});
 });

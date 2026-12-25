@@ -144,8 +144,9 @@ test("under reduced motion what comes over the page still fades, and nothing els
   assert.equal(gets([`${surfaces}[data-ending-style]`, instant], "transition-duration", reduce), "0ms");
 });
 
-test("a term of a description list keeps the cell it always had", () => {
-  const term = declared(styles, ':is(.fui-description-list:not([data-layout]), .fui-description-list[data-layout="grid"]) .fui-description-term');
+test("a term of a description list has a cell of 8rem at least, and wraps at two fifths of the list", () => {
+  assert.equal(declared(styles, ".fui-description-list")["grid-template-columns"], "fit-content(40%) minmax(0, 1fr)");
+  const term = declared(styles, ".fui-description-term");
   assert.equal(term["min-inline-size"], "calc(8rem - var(--fui-space-3))");
   assert.equal(term["overflow-wrap"], "anywhere");
 });

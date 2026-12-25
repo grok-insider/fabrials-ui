@@ -195,16 +195,17 @@
         fui-timeline-fresh 2.4s var(--fui-ease);
     }
   }
+  /* The terms are one column. A long one takes two fifths of the list at most and wraps there, so that a term from data leaves
+     its details a column. */
   .fui-description-list {
     display: grid;
-    grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
     margin: 0;
   }
   .fui-description-list[data-layout="stacked"] {
     grid-template-columns: minmax(0, 1fr);
   }
   .fui-description-list[data-layout="stacked"] .fui-description-item {
-    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-0-5);
   }
   /* layout="auto" follows the list's own width. The list is the container and the items are what it lays out, so the term
@@ -213,9 +214,8 @@
     display: block;
     container: fui-description-list / inline-size;
   }
-  /* The column gap is stated here, where it applies whatever the query says: with one column it has nothing to separate, and from
-     30rem it is the space between the term and its details. A host reported (Firefox) that a column-gap declared only inside the
-     query stayed at the 2 px row gap; the query now changes the tracks and nothing else. */
+  /* The column gap is said here, though it separates nothing until there are two columns: said only inside the query, Firefox has
+     kept the gap of the rows. */
   .fui-description-list[data-layout="auto"] .fui-description-item {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-0-5) var(--fui-space-4);
@@ -224,16 +224,6 @@
     .fui-description-list[data-layout="auto"] .fui-description-item {
       grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr);
     }
-  }
-  /* A long term takes two fifths of the list at most and wraps there, so that a term from data leaves its details a column. */
-  .fui-description-list:not([data-layout]),
-  .fui-description-list[data-layout="grid"] {
-    grid-template-columns: fit-content(40%) minmax(0, 1fr);
-  }
-  :is(.fui-description-list:not([data-layout]), .fui-description-list[data-layout="grid"]) .fui-description-term {
-    /* The 8rem a term always had, less the half of the gap between the columns that an item's own gap takes from its cell. */
-    min-inline-size: calc(8rem - var(--fui-space-3));
-    overflow-wrap: anywhere;
   }
   .fui-description-item {
     display: grid;
@@ -252,7 +242,10 @@
   .fui-description-item:last-child {
     padding-bottom: 0;
   }
+  /* 8rem at least, less the half of the gap between the columns that the gap of an item takes from its cell. */
   .fui-description-term {
+    min-inline-size: calc(8rem - var(--fui-space-3));
+    overflow-wrap: anywhere;
     color: var(--muted-foreground);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);

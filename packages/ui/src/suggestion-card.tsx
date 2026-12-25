@@ -63,7 +63,7 @@ export function SuggestionGrid({
     <ul
       className={classes("fui-suggestion-grid", className)}
       style={{ "--fui-suggestion-columns": columns, ...style } as CSSProperties}
-      aria-label={props["aria-label"] ?? label}
+      aria-label={label}
       ref={row}
       tabIndex={useOverflowTabStop(row)}
       {...props}
