@@ -104,6 +104,11 @@ test("a row is quiet when it is over and in ink while it works, waits, asks or h
   assert.equal(declared(styles, '.fui-activity:is([data-status="pending"], [data-status="denied"]) > .fui-activity-row > .fui-activity-icon').color, "var(--muted-foreground)");
   assert.equal(declared(styles, '.fui-task:is([data-status="running"], [data-status="pending"], [data-status="failed"])').color, "var(--foreground)");
   assert.equal(declared(styles, '.fui-task[data-status="failed"] > .fui-task-mark').color, "var(--fui-danger-ink)");
+  // Under the pointer it is in ink, and stays so while it is pressed: the fill alone goes one step further.
+  const key = ".fui-activity-row:is(a, button)";
+  const [hover, press] = [declared(styles, `${key}:hover:not(:active)`, "(hover: hover)"), declared(styles, `${key}:active`)];
+  assert.deepEqual([hover.color, hover.background], ["var(--foreground)", "var(--fui-fill)"]);
+  assert.deepEqual([press.color, press.background], ["var(--foreground)", "var(--fui-fill-hover)"]);
   // One box for a line, a key and a link: 32 px, 44 where a finger presses it.
   assert.equal(declared(styles, ".fui-activity-row")["min-block-size"], "2rem");
   assert.equal(declared(styles, ".fui-activity-row", "(max-width: 767px), (pointer: coarse)")["min-block-size"], "2.75rem");

@@ -102,7 +102,8 @@
       color var(--fui-duration-fast) var(--fui-ease);
   }
   .fui-activity-row:is(a, button):active {
-    background: var(--fui-fill-press);
+    background: var(--fui-fill-hover);
+    color: var(--foreground);
     transition-duration: 0s;
   }
   @media (hover: hover) {
