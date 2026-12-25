@@ -456,13 +456,13 @@ export type ColorRampProps = Omit<ComponentProps<"div">, "children"> & {
   max: number;
   /** The colours across the ramp, in order: token colours (`var(--brand)`, `var(--chart-1)`) or any CSS colour. */
   stops: string[];
-  /** How many cells the bar is painted with, 8 to 12 (10 unless given): a stepped ramp, which is data, not a gradient. */
+  /** How many cells the bar is painted with, from 2 to 12: a ramp that encodes a value is stepped, not a gradient. */
   steps?: number;
   /** Ticks under the bar: a value between `min` and `max`, and the word under it. */
   marks?: ColorRampMark[];
   /** What the colour means ("Requests per minute"). */
   label?: ReactNode;
-  /** How the ends and the ticks are written; the reader's digits unless given. */
+  /** How the ends are written. Without it, as numbers of the locale. */
   format?: (value: number) => string;
   /** The bar's text alternative. A `LabelsProvider` sets it (scope `colorRamp`). */
   labels?: Partial<ColorRampLabels>;
