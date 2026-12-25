@@ -243,25 +243,26 @@ for (const width of [390, 1280]) {
 }
 
 async function check(page: Page) {
-  // A total of thirteen characters is one line, inside its cell, and no larger than the figure's own size.
-  const figure = page.locator("#craft-stats .fui-stat-value").first();
-  const fit = await figure.evaluate((node) => {
-    const text = node.firstChild as Text;
-    const range = document.createRange();
-    range.selectNodeContents(text);
-    const cell = (node.closest(".fui-stat") as HTMLElement).getBoundingClientRect();
-    const rects = [...range.getClientRects()];
-    return { lines: new Set(rects.map((rect) => Math.round(rect.top))).size, right: Math.max(...rects.map((rect) => rect.right)), cell: cell.right, size: parseFloat(getComputedStyle(node).fontSize) };
-  });
-  expect(fit.lines).toBe(1);
-  expect(fit.right).toBeLessThanOrEqual(fit.cell);
-  expect(fit.size).toBeGreaterThanOrEqual(20);
-  expect(fit.size).toBeLessThanOrEqual(40);
-  // A short figure beside it keeps the full size: only the long one gives way.
-  expect(await page.locator("#craft-stats .fui-stat-value").nth(1).evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBe(40);
-  // And is not measured against its cell at all: a figure of six characters fits any cell of a group.
-  await expect(page.locator("#craft-stats .fui-stat-value").nth(2)).not.toHaveAttribute("data-fit");
-  await expect(figure).toHaveAttribute("data-fit", "");
+  // A total of ten digits is one line inside its cell. The short figures beside it are of one size, and it stands on their foot.
+  const figures = await page.locator("#craft-stats .fui-stat-value").evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node.firstChild!);
+      const lines = [...range.getClientRects()];
+      return {
+        lines: new Set(lines.map((line) => Math.round(line.top))).size,
+        past: Math.max(...lines.map((line) => line.right)) - node.getBoundingClientRect().right,
+        size: parseFloat(getComputedStyle(node).fontSize),
+      };
+    }),
+  );
+  for (const figure of figures) {
+    expect(figure.lines).toBe(1);
+    expect(figure.past).toBeLessThanOrEqual(0.5);
+    expect(figure.size).toBeLessThanOrEqual(40);
+  }
+  expect(figures[0]!.size).toBeGreaterThanOrEqual(20);
+  expect(figures[0]!.size).toBeLessThanOrEqual(figures[1]!.size);
 
   // "+1,280" is read whole: the count is wider than a face and as tall.
   const count = page.locator("#craft-faces .fui-avatar-group-count");

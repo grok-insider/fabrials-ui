@@ -9,6 +9,8 @@ import {
   NavTab,
   NavTabs,
   RelativeTime,
+  Sparkline,
+  Stat,
   Timeline,
   TimelineItem,
 } from "../../packages/ui/src/index";
@@ -183,4 +185,22 @@ test("the built dither entry keeps every export of its source", async () => {
     return; // not built yet; `bun run check` builds after testing
   }
   for (const name of names) assert.match(built, new RegExp(`\\b${name}\\b[,\\n]`), `dist/dither.js lost ${name}`);
+});
+
+test("a sparkline is a line of the readings there are: none is made up, and what does not change runs along the middle", () => {
+  const paths = (data: number[]) => [...renderToStaticMarkup(<Sparkline data={data} />).matchAll(/ d="([^"]+)"/g)].map(([, path]) => path);
+  assert.deepEqual(paths([1, 3, 2]), ["M0.00 30.00L60.00 2.00L120.00 16.00V32H0.00Z", "M0.00 30.00L60.00 2.00L120.00 16.00"]);
+  assert.deepEqual(paths([3, 3]), ["M0.00 16.00L120.00 16.00V32H0.00Z", "M0.00 16.00L120.00 16.00"]);
+  // A reading that is missing leaves its place empty: the next one stays where it was, and the area begins under the first.
+  assert.deepEqual(paths([Number.NaN, 1, 3, Number.POSITIVE_INFINITY, 1])[1], "M30.00 30.00L60.00 2.00L120.00 30.00");
+  assert.match(paths([Number.NaN, 1, 3])[0]!, /V32H60\.00Z$/);
+  for (const none of [[], [5], [Number.NaN, 5]]) assert.equal(renderToStaticMarkup(<Sparkline data={none} label="Requests" />), "");
+});
+
+test("a figure that rose or fell says so in a word; one that did not leaves it to its own text", () => {
+  const said = (trend?: "up" | "down" | "flat") => renderToStaticMarkup(<Stat delta="4%" label="Requests" trend={trend} value="48,210" />).match(/data-tone="(\w+)">(?:<svg[^]*?<\/svg>)?([^]*?)4%/)!.slice(1);
+  assert.deepEqual(said("up"), ["positive", '<span class="fui-sr-only">Up </span>']);
+  assert.deepEqual(said("down"), ["negative", '<span class="fui-sr-only">Down </span>']);
+  assert.deepEqual(said("flat"), ["neutral", ""]);
+  assert.deepEqual(said(), ["neutral", ""]);
 });

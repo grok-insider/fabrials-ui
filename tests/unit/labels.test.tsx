@@ -20,6 +20,7 @@ import {
   RepoInfo,
   SeriesChart,
   Snippet,
+  Stat,
   Spreadsheet,
   Table,
   ThemeSwitcher,
@@ -1009,5 +1010,20 @@ test("the jump key, reading aloud, follow-ups and dictation say the provider's w
     english: ["Dictate"],
     translated: ["Dictar"],
     draw: (labels) => <VoiceInputButtonView labels={labels} status="idle" />,
+  });
+});
+
+test("a figure says which way it went in the product's words", () => {
+  translates({
+    scope: "stat",
+    labels: { up: "Sube", down: "Baja" },
+    english: ["Up", "Down"],
+    translated: ["Sube", "Baja"],
+    draw: (labels) => (
+      <>
+        <Stat delta="+4 %" label="Peticiones" labels={labels} trend="up" value="48.210" />
+        <Stat delta="−2 %" label="Coste" labels={labels} trend="down" value="1.284" />
+      </>
+    ),
   });
 });

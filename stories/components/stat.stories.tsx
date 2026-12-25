@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { statExamples } from "../../apps/site/components/examples/data";
 
 const description =
-  "A figure with its label in the label voice, its change with a sign and an arrow, a hint, and optionally a ruler or a sparkline.";
+  "A figure with its label, its change with a sign and an arrow, a note, and optionally a ruler or a small line.";
 
 const meta = {
   title: "Components/Stat",

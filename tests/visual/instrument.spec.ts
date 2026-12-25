@@ -21,8 +21,9 @@ test("a ruler meter is a meter with its value and name, and draws its mark at th
   await page.goto("/iframe.html?id=patterns-instrument--pieces-page&viewMode=story&globals=theme:light");
   const meter = page.getByRole("meter", { name: "Disk" });
   await expect(meter).toHaveAttribute("aria-valuenow", "82");
-  const ticks = meter.locator(".fui-meter-tick-on");
-  expect(await ticks.count()).toBe(34);
+  // On the tick nearest to the value: 33 of 40.
+  const [ruler, mark] = [(await meter.locator(".fui-meter-ruler").boundingBox())!, (await meter.locator(".fui-meter-mark").boundingBox())!];
+  expect(Math.abs(mark.x + mark.width - (ruler.x + ((ruler.width - 1) * 33) / 40 + 1))).toBeLessThan(0.1);
   const quota = page.getByRole("meter", { name: "Quota", exact: true });
   await expect(quota).toHaveAttribute("data-tone", "neutral");
   await expect(page.getByRole("meter", { name: "Monthly budget" })).toHaveAttribute("data-tone", "danger");

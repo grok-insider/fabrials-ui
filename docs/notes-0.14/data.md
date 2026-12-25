@@ -25,6 +25,11 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - A page with an `ActivityStrip` or a `SeriesChart` ends where its content does: the table behind them took the height of all its rows.
 - `NumberTicker` puts the number in the page as text: `<span class="fui-ticker">48,210</span>` at rest, with no columns and no second, hidden copy (before, 63 elements for five digits). It is selected, copied and found by the browser's search, and a test reads it with `textContent`. While the value changes, only the digits that are different turn, in an `aria-hidden` row over the text that goes when the last one arrives. The classes `fui-ticker-char` and `fui-ticker-glyph` are gone, and there is no `.fui-sr-only` inside it.
 - `NumberTicker` reads left to right on every page. In a right-to-left one it drew 48,210 as 012,84. The space of ` kg` in `suffix` is kept, and the foot of the digits is no longer cut where the line is taller than 1.1. A count-up (`rollIn`) that waits to be seen shows the number, and not zeros, with reduced motion, in forced colours, on paper and without scripts.
+- `StatGroup` shows two figures in a row on a phone: a cell is 9.5rem at least, and it was 12. In a group a figure is as large as its cell allows, from 40 px down to 20, the figures of a row are of one size, and none breaks in two; one given as an element (a `NumberTicker`) counts as eight digits. `unit` has the face and the ink of the figure at half its size. The small lines and the rulers of a row stand on one line, whatever the length of the notes over them. A grid of your own that only made two columns can go.
+- `Stat` says the direction of its `trend` to a screen reader, "Up" or "Down" before the change; the arrow alone said nothing. The words are `labels`, or the scope `stat` of a `LabelsProvider` (new type `StatLabels`). A test that reads the text of a change finds "Up +3.1%". A flat trend adds no word: its own text says it ("No change", "0%").
+- `Meter` cuts its track at a threshold only when you give that threshold, so each cut is a limit of yours; the tones still begin at 75 and 90. The empty track is `--fui-fill` and the fill ends round, as in `Progress`.
+- `Meter variant="ruler"` (and `Stat meter`) is two paths instead of a rectangle for each tick: every tick is one pixel wide at any width, the ink and the mark move together, and right to left it fills from the right. `.fui-meter-tick` and `.fui-meter-tick-on` are now the scale and its inked copy, `.fui-meter-mark` the box whose end is the mark, and their colour is `stroke` and `border-color`, not `fill`. Its label is 13 px, as a bar's.
+- `Sparkline` draws the readings there are: one that is not a number is left out (it was drawn as a zero), values that do not change run along the middle (they lay on the floor, which reads as nothing), and with fewer than two there is no picture.
 
 ## Design
 
@@ -32,6 +37,9 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - Components › Data: drop `Readout` from the list.
 - Components › Collections: `Badge` is a fact; Components › Data: `StatusDot` (`hollow`, `size="sm"`, `pulse`) is a state.
 - Layout, "Tables scroll inside their labelled region": add "which is a region, and a tab stop, only while they overflow". Text in plates that stand one under the other starts on one line, 20 px in: card, stat, table.
+- Figures and technical drawings, the row of the ruler: "Forty ticks, or as many as `ticks` says, taller every 5 and 10; inked up to the value, one Stormlight mark at the value. Leave it out where it would always be full: a total is not a share".
+- Motion, "An amount changes": "The fill moves to the new amount; the ink of a ruler and its mark move together".
+- Components › Data: "Sparkline (a line over a flat area)", "Meter (`variant="ruler"`; a cut where the host says that a limit begins)"; `StatGroup`: two in a row on a phone, figures of one size.
 
 ## Catalogue
 
@@ -45,6 +53,7 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `references/components.md`, the row of `Progress`, its last two sentences ("`segments` is the bar of a plan…" and "One bar uses one ladder…") go; what is left ends at "pass `locale` with the page's language", with "`steps` for a task of known steps (its plan: `hint` names the current one)". The row of `SourceTally` says "`Progress` without a value under a search field while results load".
 - `references/components.md`, the row of `Table`: "`aria-label` names the table; `<TableHead scope="row">` names a row and reads as a cell; `numeric` lines figures up on the end edge and keeps each on one line; the plate is a region with a tab stop only while it overflows".
 - `references/components.md`, the row of `NumberTicker`: "A total that is there at first paint, as text, and whose changed digits roll in 240 ms (`rollIn` counts it up once from zero, for a page's one moment); jumps under reduced motion".
+- `references/components.md`, the row of `Stat`, `StatGroup`: "A figure (40 px condensed, smaller in a narrow group) with `unit`, `delta`, `trend` (an arrow, and a word for a screen reader), …, `meter={{ value, max, label }}` (a ruler under a figure that is a share or a level, never under a total)"; it says "label in mono" today. The row of `Meter`: "turns to warning at 75 % and to danger at 90 %; `warnAt` and `dangerAt` move them and cut the track there".
 
 ## Third party
 

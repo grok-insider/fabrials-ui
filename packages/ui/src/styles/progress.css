@@ -274,6 +274,7 @@
     gap: var(--fui-space-1-5);
     min-width: 0;
   }
+  /* The mark of a ruler is small and stands for the value: it takes the colour of what is live. */
   .fui-meter[data-variant="ruler"] {
     --fui-meter-fill: var(--brand);
   }
@@ -314,44 +315,57 @@
     height: 0.375rem;
     overflow: hidden;
     border-radius: var(--fui-radius-full);
-    background: var(--muted);
-  }
-  /* Where the warning and danger inks begin: a 1 px notch across the track, so the threshold is visible before it is crossed. */
-  .fui-meter-notch {
-    position: absolute;
-    z-index: 1;
-    inset-block: 0;
-    width: 1px;
-    background: var(--background);
+    background: var(--fui-fill);
   }
   .fui-meter-indicator {
     display: block;
     height: 100%;
+    border-radius: inherit;
     background: var(--fui-meter-fill);
     transition: width var(--fui-duration-slow) var(--fui-ease);
   }
+  /* Where the host says that the warning or the danger begins: a cut across the track, seen before it is crossed. */
+  .fui-meter-notch {
+    position: absolute;
+    inset-block: 0;
+    width: 1px;
+    background: var(--background);
+  }
+  /* The scale, and over it the same scale in ink, open up to the value and closed by the mark. Each tick takes one whole pixel at
+     any width: the line is a hair wider than one, or some widths draw it as a grey hairline, and stands a hair short of half a
+     pixel aside, so its edges never fall on the middle of a pixel. */
   .fui-meter-ruler {
-    display: block;
+    position: relative;
     height: 10px;
+    container-type: inline-size;
   }
   .fui-meter-ruler svg {
-    display: block;
-    width: 100%;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(100cqi - 1px);
     height: 100%;
+    overflow: visible;
     shape-rendering: crispEdges;
+    stroke-width: 1.001px;
+    translate: 0.49px;
+  }
+  .fui-meter-ruler:dir(rtl) svg {
+    scale: -1 1;
+    translate: -0.49px;
   }
   .fui-meter-tick {
-    fill: var(--border);
+    stroke: var(--border);
   }
   .fui-meter-tick-on {
-    fill: var(--foreground);
+    stroke: var(--foreground);
   }
   .fui-meter-mark {
-    fill: var(--fui-meter-fill);
-  }
-  .fui-meter[data-variant="ruler"] .fui-meter-header {
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
+    position: absolute;
+    inset-block: 0;
+    overflow: hidden;
+    border-inline-end: 2px solid var(--fui-meter-fill);
+    transition: width var(--fui-duration-slow) var(--fui-ease);
   }
   .fui-meter-hint {
     margin: 0;
@@ -370,23 +384,17 @@
     .fui-progress-segment::before {
       background: Highlight;
     }
+    .fui-meter-notch {
+      background: CanvasText;
+    }
     .fui-meter-tick {
-      fill: GrayText;
+      stroke: GrayText;
     }
     .fui-meter-tick-on {
-      fill: CanvasText;
+      stroke: CanvasText;
     }
     .fui-meter-mark {
-      fill: Highlight;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    /* A ruler inks its ticks in order and its mark travels to the new value. */
-    .fui-meter-ruler rect:is(.fui-meter-tick, .fui-meter-tick-on) {
-      transition: fill var(--fui-duration-fast) var(--fui-ease) calc(var(--i, 0) * 6ms);
-    }
-    .fui-meter-mark {
-      transition: transform var(--fui-duration-slow) var(--fui-ease);
+      border-color: Highlight;
     }
   }
   /* The busy mark: eight square cells in a ring and a light that goes round them. The corners and the edges are two still

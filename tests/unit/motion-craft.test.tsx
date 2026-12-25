@@ -85,25 +85,31 @@ test("every field a person types into is 16 px on a phone", () => {
   for (const field of fields) assert.equal(gets([field], "font-size", phone), "1rem", field);
 });
 
-test("a long figure of a Stat says how long it is, so a group can fit it; a short one and an element do not", () => {
+test("a Stat says how many digits wide its figure is, so a group can fit it to its cell", () => {
   const html = renderToStaticMarkup(
     <StatGroup>
       <Stat label="Energy" unit="kWh" value="12,345,678.90" />
       <Stat label="Members" value={1284} />
+      <Stat label="Price" value="$1,284.40" />
       <Stat label="Custom" value={<b>12,345,678.90</b>} />
-      <Stat label="Count" value={1234567890} />
     </StatGroup>,
   );
-  const figures = html.match(/<p class="fui-stat-value"[^>]*>/g) ?? [];
-  assert.deepEqual(figures, [
-    '<p class="fui-stat-value" data-fit="" style="--fui-figure-ch:13">',
-    '<p class="fui-stat-value">',
-    '<p class="fui-stat-value">',
-    '<p class="fui-stat-value" data-fit="" style="--fui-figure-ch:10">',
-  ]);
-  // Only inside a group, whose cells have a width of their own.
-  assert.equal(declared(styles, ".fui-stat-group > .fui-stat:has(> .fui-stat-value[data-fit])").container, "fui-stat / inline-size");
+  // A point, a comma or a space is half a digit; a unit is half as large, after a space; an element does not say.
+  assert.deepEqual([...html.matchAll(/--fui-figure-digits:([\d.]+)/g)].map(([, digits]) => Number(digits)), [13.5, 4, 8, 0]);
+  // Only inside a group, whose cells have a width of their own, and never larger there than eight digits would be.
+  assert.equal(declared(styles, ".fui-stat-group > .fui-stat").container, "fui-stat / inline-size");
   assert.doesNotMatch(properties(".fui-stat"), /container/);
+  const fitted = declared(styles, ".fui-stat-value", "fui-stat (min-width: 0)");
+  assert.equal(fitted["font-size"], "clamp(1.25rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure))");
+  assert.equal(fitted["min-block-size"], "clamp(1.25rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure))");
+  assert.equal(declared(styles, ".fui-stat-group")["grid-template-columns"], "repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr))");
+});
+
+test("a tile has one face for the figure and its unit, and three sizes", () => {
+  assert.deepEqual(declared(styles, ".fui-stat-unit"), { "font-size": "0.5em" });
+  assert.equal(declared(styles, ".fui-stat-label")["font-size"], "var(--fui-text-label)");
+  assert.equal(declared(styles, ".fui-stat-meta")["font-size"], "var(--fui-text-xs)");
+  assert.equal(root["--fui-text-label"], root["--fui-text-xs"]);
 });
 
 test("what leaves uses the quick-out curve of what arrives, not one that holds it still first", () => {

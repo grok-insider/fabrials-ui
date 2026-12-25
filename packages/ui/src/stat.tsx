@@ -2,6 +2,7 @@ import type { CSSProperties, ComponentProps, ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { Meter } from "./meter";
 import { classes } from "./shared";
+import { StatTrend, type StatLabels } from "./stat-trend";
 
 export type Trend = "up" | "down" | "flat";
 
@@ -19,20 +20,17 @@ export type StatProps = Omit<ComponentProps<"div">, "children"> & {
   /** A ruler under the value: where it sits in its range (a share of a total, a quota). `label` names it for assistive technology. */
   meter?: { value: number; max?: number; label: string };
   loading?: boolean;
+  /** The words that say the trend to a screen reader. */
+  labels?: Partial<StatLabels>;
 };
 
-/** From this many characters on, a figure no longer fits the narrowest cell of a group at its full size. */
-const LONG_FIGURE = 10;
+const TREND_ICON = { up: ArrowUpRight, down: ArrowDownRight, flat: Minus };
+const TREND_TONE = { up: "positive", down: "negative", flat: "neutral" } as const;
 
-/**
- * For a figure given as text or a number and long enough to need it: its length, so that inside a `StatGroup` the
- * styles can set it as large as its cell allows instead of breaking the number in two. A figure that is an element is
- * left as it is: its length is not known here.
- */
-function figureFit(value: ReactNode): { "data-fit"?: ""; style?: CSSProperties } {
-  if (typeof value !== "string" && typeof value !== "number") return {};
-  const length = Array.from(String(value)).length;
-  return length < LONG_FIGURE ? {} : { "data-fit": "", style: { "--fui-figure-ch": length } as CSSProperties };
+/** How many digits wide a text is: a point, a comma, a colon or a space is half of one. An element says nothing about its width. */
+function digits(text: ReactNode): number {
+  if (typeof text !== "string" && typeof text !== "number") return 0;
+  return Array.from(String(text)).reduce((sum, char) => sum + (/[\s.,:]/.test(char) ? 0.5 : 1), 0);
 }
 
 export function Stat({
@@ -46,14 +44,13 @@ export function Stat({
   sparkline,
   meter,
   loading = false,
+  labels,
   className,
   ...props
 }: StatProps) {
-  const TrendIcon =
-    trend === "up" ? ArrowUpRight : trend === "down" ? ArrowDownRight : Minus;
-  const tone =
-    deltaTone ??
-    (trend === "up" ? "positive" : trend === "down" ? "negative" : "neutral");
+  const TrendIcon = trend && TREND_ICON[trend];
+  // The unit is half as large as the figure, and stands apart by a space.
+  const width = digits(value) + (unit ? 0.5 + digits(unit) / 2 : 0);
   return (
     <div
       data-slot="stat"
@@ -62,19 +59,16 @@ export function Stat({
       {...props}
     >
       <p className="fui-stat-label">{label}</p>
-      {loading ? (
-        <span aria-hidden className="fui-skeleton fui-stat-skeleton" />
-      ) : (
-        <p className="fui-stat-value" {...figureFit(value)}>
-          {value}
-          {unit ? <span className="fui-stat-unit">{unit}</span> : null}
-        </p>
-      )}
+      <p className="fui-stat-value" style={{ "--fui-figure-digits": width } as CSSProperties}>
+        {loading ? <span aria-hidden className="fui-skeleton fui-stat-skeleton" /> : value}
+        {unit && !loading ? <span className="fui-stat-unit">{unit}</span> : null}
+      </p>
       {delta || hint ? (
         <p className="fui-stat-meta">
           {delta ? (
-            <span className="fui-stat-delta" data-tone={tone}>
-              {trend ? <TrendIcon aria-hidden size={14} /> : null}
+            <span className="fui-stat-delta" data-tone={deltaTone ?? TREND_TONE[trend ?? "flat"]}>
+              {TrendIcon ? <TrendIcon aria-hidden size={14} /> : null}
+              {trend === "up" || trend === "down" ? <StatTrend labels={labels} trend={trend} /> : null}
               {delta}
             </span>
           ) : null}
@@ -87,15 +81,12 @@ export function Stat({
           value={meter.value}
           max={meter.max ?? 100}
           showValue={false}
-          warnAt={101}
-          dangerAt={101}
+          tone="neutral"
           aria-label={meter.label}
           className="fui-stat-meter"
         />
       ) : null}
-      {sparkline && sparkline.length > 1 && !loading ? (
-        <Sparkline data={sparkline} className="fui-stat-sparkline" />
-      ) : null}
+      {sparkline && !loading ? <Sparkline data={sparkline} className="fui-stat-sparkline" /> : null}
     </div>
   );
 }
@@ -114,18 +105,16 @@ export function Sparkline({
 }) {
   const width = 120;
   const height = 32;
-  const finite = data.map((value) => (Number.isFinite(value) ? value : 0));
-  const min = Math.min(...finite);
-  const max = Math.max(...finite);
-  const span = max - min || 1;
-  const step = finite.length > 1 ? width / (finite.length - 1) : width;
-  const points = finite.map(
-    (value, index) =>
-      [index * step, height - 2 - ((value - min) / span) * (height - 4)] as const,
-  );
-  const line = points
-    .map(([x, y], index) => `${index ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`)
-    .join(" ");
+  // A reading that is missing is left out, not drawn as a zero; and one reading is not a line.
+  const readings = data.flatMap((value, index) => (Number.isFinite(value) ? [{ value, x: (index / (data.length - 1)) * width }] : []));
+  if (readings.length < 2) return null;
+  const values = readings.map(({ value }) => value);
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min;
+  // What does not change runs along the middle: on the floor it would read as nothing.
+  const line = readings
+    .map(({ value, x }) => `${x.toFixed(2)} ${(height - 2 - (span ? (value - min) / span : 0.5) * (height - 4)).toFixed(2)}`)
+    .join("L");
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -138,8 +127,8 @@ export function Sparkline({
       style={{ color }}
       {...props}
     >
-      <path className="fui-sparkline-area" d={`${line} L${width} ${height} L0 ${height} Z`} />
-      <path className="fui-sparkline-line" d={line} vectorEffect="non-scaling-stroke" />
+      <path className="fui-sparkline-area" d={`M${line}V${height}H${readings[0]!.x.toFixed(2)}Z`} />
+      <path className="fui-sparkline-line" d={`M${line}`} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

@@ -30,7 +30,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 type Words = {
-  stats: [label: string, value: string][];
+  figures: { label: string; value: string; note: string; rose?: string; share?: number }[];
   card: [title: string, description: string, text: string];
   heads: [string, string, string, string];
   rows: { name: string; state: string; tone: Tone; tokens: string; cost: string; chosen?: boolean }[];
@@ -38,7 +38,10 @@ type Words = {
 };
 
 const ENGLISH: Words = {
-  stats: [["Requests", "12,840"], ["Spend", "$1,328"]],
+  figures: [
+    { label: "Requests", value: "12,840", note: "vs September", rose: "Up" },
+    { label: "Spend", value: "$1,328.00", note: "66% of the budget", share: 66 },
+  ],
   card: ["October", "What each model cost, before tax.", "The bill is paid on the first of the month."],
   heads: ["Model", "State", "Tokens", "Cost"],
   rows: [
@@ -50,7 +53,10 @@ const ENGLISH: Words = {
 };
 
 const ARABIC: Words = {
-  stats: [["الطلبات", "12,840"], ["الإنفاق", "$1,328"]],
+  figures: [
+    { label: "الطلبات", value: "12,840", note: "مقارنة بسبتمبر", rose: "ارتفع" },
+    { label: "الإنفاق", value: "$1,328.00", note: "66% من الميزانية", share: 66 },
+  ],
   card: ["أكتوبر", "تكلفة كل نموذج قبل الضريبة.", "تُدفع الفاتورة في أول الشهر."],
   heads: ["النموذج", "الحالة", "الرموز", "التكلفة"],
   rows: [
@@ -65,7 +71,18 @@ function Plates({ words }: { words: Words }) {
   return (
     <>
       <StatGroup>
-        {words.stats.map(([label, value]) => <Stat key={label} label={label} value={value} />)}
+        {words.figures.map(({ label, value, note, rose, share }) => (
+          <Stat
+            delta={rose && "+3.1%"}
+            hint={note}
+            key={label}
+            label={label}
+            labels={{ up: rose }}
+            meter={share ? { value: share, label: note } : undefined}
+            trend={rose ? "up" : undefined}
+            value={value}
+          />
+        ))}
       </StatGroup>
       <Card>
         <CardHeader>

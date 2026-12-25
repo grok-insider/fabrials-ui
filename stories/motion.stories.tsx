@@ -136,7 +136,7 @@ const moments = [
   },
   {
     title: "A level changes",
-    cause: "A ruler inks its ticks in order and its mark travels to the new value.",
+    cause: "The ink of a ruler and its mark travel to the new value together.",
     demo: () => <Level />,
   },
   {

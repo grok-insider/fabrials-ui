@@ -45,6 +45,56 @@ for (const theme of ["light", "dark"]) {
   }
 }
 
+// ---------------------------------------------------------------- figures
+
+test("the figures of a row are of one size and on one foot, two in a row on a phone, and none breaks", async ({ page }) => {
+  for (const width of [390, 768, 1440]) {
+    await open(page, { width });
+    const group = page.locator(".fui-stat-group").first();
+    const figures = await edges(group.locator(".fui-stat-value"));
+    expect(figures.map((figure) => figure.lines)).toEqual([1, 1]);
+    const tiles = await group.locator(".fui-stat").evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const value = node.querySelector(".fui-stat-value")!;
+        return { top: node.getBoundingClientRect().top, end: node.getBoundingClientRect().right - 20, size: getComputedStyle(value).fontSize, note: node.querySelector(".fui-stat-meta")!.getBoundingClientRect().top };
+      }),
+    );
+    expect(tiles[1]).toMatchObject({ top: tiles[0]!.top, size: tiles[0]!.size, note: tiles[0]!.note });
+    figures.forEach((figure, index) => expect(figure.right).toBeLessThanOrEqual(tiles[index]!.end));
+  }
+});
+
+test("a rise is read before the change, and its arrow starts where the label does", async ({ page }) => {
+  await open(page);
+  const tile = page.locator(".fui-stat").first();
+  await expect(tile.locator(".fui-stat-delta")).toHaveText("Up +3.1%");
+  const arrow = await tile.locator(".fui-stat-delta path").evaluateAll((nodes) => Math.min(...nodes.map((node) => node.getBoundingClientRect().left)));
+  expect(Math.abs(arrow - (await edges(tile.locator(".fui-stat-label")))[0]!.left)).toBeLessThan(2);
+});
+
+test("every tick of a ruler is one pixel wide at any width, in both directions, and the mark closes the ink", async ({ page }) => {
+  await open(page);
+  for (const [index, ruler] of (await page.locator(".fui-stat-group .fui-meter-ruler").all()).entries()) {
+    for (const width of [131, 200, 277, 299, 300, 512]) {
+      await ruler.evaluate((node, width) => (node.style.inlineSize = `${width}px`), width);
+      const shot = (await ruler.screenshot({ animations: "disabled" })).toString("base64");
+      const runs = await page.evaluate(async (shot) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${shot}`;
+        await image.decode();
+        const canvas = new OffscreenCanvas(image.width, 1).getContext("2d")!;
+        canvas.drawImage(image, 0, 2 - image.height);
+        const row = [...new Uint32Array(canvas.getImageData(0, 0, image.width, 1).data.buffer)];
+        // The first tick is the first pixel, so the second one is the plate.
+        return row.map((pixel) => (pixel === row[1] ? " " : "|")).join("").split(/ +/).map((run) => run.length);
+      }, shot);
+      const wide = runs.findIndex((run) => run === 2);
+      // 66 % is the 26th of forty parts: twenty-six ticks before the mark, fourteen after it.
+      expect([index, width, runs.length, runs.filter((run) => run !== 1).length, index ? 40 - wide : wide]).toEqual([index, width, 41, 1, 26]);
+    }
+  }
+});
+
 // ---------------------------------------------------------------- tables
 
 for (const [direction, start, end] of [["ltr", "left", "right"], ["rtl", "right", "left"]] as const) {
@@ -52,7 +102,7 @@ for (const [direction, start, end] of [["ltr", "left", "right"], ["rtl", "right"
     await open(page);
     const side = page.locator(direction === "rtl" ? '[dir="rtl"]' : "section:not(:has([dir='rtl']))").first();
     const line = (await edges(side.locator(".fui-card-title")))[0]![start];
-    for (const part of [".fui-stat:first-child .fui-stat-label", "thead th:first-child", "tbody th", "tfoot th"]) {
+    for (const part of [".fui-stat:first-child :is(.fui-stat-label, .fui-stat-value)", "thead th:first-child", "tbody th", "tfoot th"]) {
       for (const text of await edges(side.locator(part))) expect(Math.abs(text[start] - line), part).toBeLessThan(1.5);
     }
     const plate = (await side.locator(".fui-card").boundingBox())!;
