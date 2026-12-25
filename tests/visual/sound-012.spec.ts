@@ -227,6 +227,27 @@ test("recording by keyboard: each step is said once and gives its key the focus,
   await expect(page.locator('[data-slot="handed"]').first()).toHaveText(/^Handed over audio\/(webm|mp4|ogg), not empty\.$/);
 });
 
+test("while the host works on a take the panel holds the focus and says when it is slow; the key comes back to it", async ({ page }) => {
+  await open(page, LIVE);
+  await page.evaluate(() => (window.__soundBench!.holdUpload = true));
+  const panel = recorder(page);
+  await panel.getByRole("button", { name: "Record", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(said(panel)).toHaveText("Recording");
+  await page.waitForTimeout(900);
+  await page.keyboard.press("Enter");
+  await expect(panel.getByRole("button", { name: "Use recording" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(said(panel)).toHaveText("Transcribing");
+  await expect(panel).toBeFocused();
+  await expect(panel.getByRole("button")).toHaveCount(0);
+  await expect(said(panel)).toHaveText("Still working.");
+  await expect(panel.locator(".fui-recorder-note")).toHaveText("Still working. Type instead");
+  await expect(panel).toBeFocused();
+  await page.evaluate(() => window.__soundBench!.release("upload"));
+  await expect(panel.getByRole("button", { name: "Use recording" })).toBeFocused();
+});
+
 test("Record again drops the take and puts the focus on Record; a slip of the finger goes back to the start and says so", async ({ page }) => {
   await open(page, LIVE);
   const panel = recorder(page);
@@ -413,6 +434,7 @@ test("a microphone that takes its time is said after a moment, and waiting for i
   await panel.getByRole("button", { name: "Record", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(said(panel)).toHaveText("Waiting for the microphone");
+  await expect(panel.getByRole("button", { name: "Type instead" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Cancel" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(panel).toHaveAttribute("data-status", "idle");
