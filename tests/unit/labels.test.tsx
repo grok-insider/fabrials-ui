@@ -931,8 +931,8 @@ test("Attachments: uploads, failures, the remove key and the list's name are tra
     translates({
       scope: "attachments",
       labels: ATTACHMENTS_ES,
-      english: ["Attachments", "Uploading 36%", "Uploading…", "Uploading clip.mov", "Upload failed", "Remove report.pdf"],
-      translated: ["Adjuntos", "Subiendo, 36%", "Subiendo…", "Subiendo clip.mov", "No se pudo subir", "Quitar report.pdf"],
+      english: ["Attachments", "Uploading 36%", "Uploading…", "Upload failed", "Remove report.pdf"],
+      translated: ["Adjuntos", "Subiendo, 36%", "Subiendo…", "No se pudo subir", "Quitar report.pdf"],
       draw: (labels) => <Attachments items={FILES} labels={labels} onRemove={() => {}} variant={variant} />,
     });
   }
@@ -940,7 +940,7 @@ test("Attachments: uploads, failures, the remove key and the list's name are tra
     scope: "attachments",
     labels: ATTACHMENTS_ES,
     english: ["Attachments", "Uploading sheet.xlsx", "Uploading clip.mov", "Upload failed", "Remove scan.tiff"],
-    translated: ["Adjuntos", "Subiendo sheet.xlsx", "Subiendo clip.mov", "scan.tiff: No se pudo subir", "Quitar scan.tiff"],
+    translated: ["Adjuntos", "Subiendo sheet.xlsx", "Subiendo clip.mov", "No se pudo subir", "Quitar scan.tiff"],
     draw: (labels) => <Attachments items={FILES} labels={labels} onRemove={() => {}} variant="grid" />,
   });
   assert.match(render(<Attachments items={FILES} label="Mine" labels={ATTACHMENTS_ES} />), /aria-label="Mine"/, "the label prop wins");
@@ -952,9 +952,9 @@ test("Attachments: uploads, failures, the remove key and the list's name are tra
 });
 
 test("an attachment's size and percentage: as always without a locale, the locale's with one", () => {
-  assert.equal(attachmentDetail(FILES[0]!), "PDF · 1.5 MB");
-  assert.equal(attachmentDetail(FILES[0]!, "es"), "PDF · 1,5 MB");
-  assert.match(render(<AttachmentChip item={FILES[0]!} />), />PDF · 1\.5 MB</);
+  assert.equal(attachmentDetail(FILES[0]!), "PDF 1.5 MB");
+  assert.equal(attachmentDetail(FILES[0]!, "es"), "PDF 1,5 MB");
+  assert.match(render(<AttachmentChip item={FILES[0]!} />), />PDF <bdi>1\.5 MB</);
   assert.match(render(<AttachmentChip item={FILES[1]!} />), />Uploading 36%</);
   assert.match(render(<AttachmentChip item={FILES[1]!} variant="grid" />), /role="progressbar">36%</);
   const french = render(
@@ -963,7 +963,7 @@ test("an attachment's size and percentage: as always without a locale, the local
       <AttachmentChip item={FILES[1]!} variant="grid" />
     </LabelsProvider>,
   );
-  assert.match(french, />PDF · 1,5\sMo</);
+  assert.match(french, />PDF <bdi>1,5\sMo</);
   assert.match(french, /role="progressbar">36\s%</);
   assert.equal(formatPercent(36), "36%");
   // Arabic's ratio sign carries an invisible mark after it.

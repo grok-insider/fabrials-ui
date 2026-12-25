@@ -148,7 +148,7 @@ test("a picture being made is a status while it works, an alert when it fails, a
   assert.match(failed, /role="alert"/);
 });
 
-test("an upload with a progress is a progressbar with a ring; a finished one fades its count", () => {
+test("an upload with a progress is a progressbar with a ring, and a finished one says what it is", () => {
   const uploading = renderToStaticMarkup(
     <AttachmentChip item={{ id: "a", name: "q3.xlsx", mediaType: "application/vnd.ms-excel", status: "uploading", progress: 0.64 }} variant="grid" />,
   );
@@ -157,8 +157,8 @@ test("an upload with a progress is a progressbar with a ring; a finished one fad
   assert.match(uploading, /fui-attachment-ring/);
   assert.match(uploading, /stroke-dashoffset:36/);
   const done = renderToStaticMarkup(<AttachmentChip item={{ id: "a", name: "q3.xlsx", mediaType: "application/pdf", status: "ready", progress: 1 }} variant="grid" />);
-  assert.match(done, /<span aria-hidden="true" class="fui-attachment-percent" data-done="true">100%<\/span>/);
-  assert.doesNotMatch(done, /fui-attachment-ring/);
+  assert.match(done, /<span aria-hidden="true" class="fui-attachment-tag">XLSX<\/span>/);
+  assert.doesNotMatch(done, /fui-attachment-ring|100%/);
   const chip = renderToStaticMarkup(<AttachmentChip item={{ id: "a", name: "q3.xlsx", mediaType: "application/pdf", status: "uploading", progress: 0.5 }} />);
   assert.match(chip, /Uploading 50%/);
   assert.match(renderToStaticMarkup(<Attachments items={[{ id: "a", name: "a.pdf", mediaType: "application/pdf" }]} size="sm" variant="grid" />), /data-size="sm"/);

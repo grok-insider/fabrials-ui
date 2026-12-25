@@ -1,50 +1,34 @@
 "use client";
 /*! Adapted from the attachments of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
-import type { CSSProperties, ReactNode } from "react";
-import { Spinner, canonicalSize, formatBytes, useLabels, useLocale } from "@fabrials/ui";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import { IconButton, Spinner, fileTypeLabel, formatBytes, useLabels, useLocale } from "@fabrials/ui";
 import { useArrivals } from "./agent";
 import { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
-import {
-  AlertIcon,
-  FileTextIcon,
-  ImageIcon,
-  MusicIcon,
-  PaperclipIcon,
-  VideoIcon,
-  XIcon,
-} from "./chat-icons";
+import { FileTextIcon, ImageIcon, MusicIcon, OctagonXIcon, PaperclipIcon, VideoIcon, XIcon } from "./chat-icons";
 import { classes } from "./shared";
+
+export { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
 
 export type AttachmentItem = {
   id: string;
   name: string;
   mediaType: string;
+  /** Where its picture is, for an image or a video. Any other file is the mark of its kind. */
   url?: string;
   size?: number;
   status?: "ready" | "uploading" | "error";
-  /** Upload progress, 0 to 1, while `status` is "uploading". With it the tile draws a ring that closes as the file goes up and
-   * counts the percentage; without it a spinner says it is busy. */
+  /** How much of it is up, from 0 to 1, while `status` is `uploading`. Without it a spinner says that it goes up. */
   progress?: number;
+  /** Why it did not go up, in a sentence. */
   error?: string;
 };
 
-function percentOf(progress: number | undefined) {
-  return progress === undefined ? undefined : Math.round(Math.min(1, Math.max(0, progress)) * 100);
-}
-
 export type AttachmentVariant = "grid" | "inline" | "list";
 
-export { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
-
-function typeLabel(mediaType: string) {
-  const subtype = mediaType.split(";")[0]?.split("/")[1] ?? "";
-  return subtype ? subtype.replace(/^x-/, "").replace(/^vnd\..*\./, "").toUpperCase() : "";
-}
-
-/** The type and size of a file: "PDF · 1.5 kB". */
+/** The type of a file, from its extension or else its media type, and its size: "PDF 1.5 kB". */
 export function attachmentDetail(item: AttachmentItem, locale?: Intl.LocalesArgument): string {
-  return [typeLabel(item.mediaType), formatBytes(item.size, { locale })].filter(Boolean).join(" · ");
+  return [fileTypeLabel(item.name, item.mediaType), formatBytes(item.size, { locale })].filter(Boolean).join(" ");
 }
 
 export type AttachmentsLabels = {
@@ -52,7 +36,7 @@ export type AttachmentsLabels = {
   label: string;
   /** An upload with no known progress. */
   uploading: string;
-  /** The name of an upload's spinner and progress, given the file's name. */
+  /** What a tile says of an upload, given the file's name. */
   uploadingName: (name: string) => string;
   /** An upload with its progress, given the percentage as it is written ("36%"). */
   uploadingPercent: (percent: string) => string;
@@ -79,153 +63,153 @@ const ICONS = {
   video: VideoIcon,
 } satisfies Record<AttachmentCategory, unknown>;
 
-function Preview({ item, variant, labels }: { item: AttachmentItem; variant: AttachmentVariant; labels: AttachmentsLabels }) {
-  const category = attachmentCategory(item.mediaType);
-  const Icon = item.status === "error" ? AlertIcon : ICONS[category];
-  let content: ReactNode = <Icon />;
-  if (item.status !== "error" && item.url && category === "image") {
-    content = <img alt={variant === "grid" ? item.name : ""} decoding="async" loading="lazy" src={item.url} />;
-  } else if (item.status !== "error" && item.url && category === "video") {
-    content = <video aria-hidden muted playsInline preload="metadata" src={item.url} />;
-  }
-  const percent = percentOf(item.progress);
-  return (
-    <span className="fui-attachment-preview" data-category={category}>
-      {content}
-      {item.status === "uploading" && percent === undefined ? (
-        <span className="fui-attachment-busy">
-          <Spinner label={labels.uploadingName(item.name)} />
-        </span>
-      ) : null}
-    </span>
-  );
-}
-
-/** The ring an upload draws round its tile: it closes clockwise as the file goes up. */
+/** The light an upload draws along the edge of its tile: it closes clockwise as the file goes up. */
 function UploadRing({ percent }: { percent: number }) {
   return (
-    <svg aria-hidden="true" className="fui-attachment-ring" focusable="false">
-      <rect className="fui-attachment-ring-track" height="100%" pathLength={100} rx={9} width="100%" />
-      <rect className="fui-attachment-ring-fill" height="100%" pathLength={100} rx={9} style={{ strokeDashoffset: 100 - percent }} width="100%" />
+    <svg aria-hidden="true" className="fui-attachment-ring">
+      <rect height="100%" pathLength={100} rx={3} style={{ strokeDashoffset: 100 - percent }} width="100%" />
     </svg>
   );
 }
 
-export type AttachmentChipProps = {
+export type AttachmentChipProps = Omit<ComponentProps<"div">, "children" | "title"> & {
   item: AttachmentItem;
+  /** `inline` is a chip, `list` a row as wide as its place, `grid` a tile. A tile whose file failed is a chip, to say why. */
   variant?: AttachmentVariant;
   onRemove?: (id: string) => void;
+  /** The remove key's name, given the file. */
   removeLabel?: (item: AttachmentItem) => string;
   /** The words of an upload, a failure and the remove key. A `LabelsProvider` sets them for every file (scope `attachments`). */
   labels?: Partial<AttachmentsLabels>;
   /** The language of the percentage and the size. */
   locale?: Intl.LocalesArgument;
-  className?: string;
 };
 
-export function AttachmentChip({
-  item,
-  variant = "inline",
-  onRemove,
-  removeLabel: ownRemoveLabel,
-  labels: ownLabels,
-  locale: ownLocale,
-  className,
-}: AttachmentChipProps) {
+/**
+ * A file: its picture or the mark of its kind, its name, and what it is or what happens to it. The spinner stands in the place of the
+ * mark while it goes up, and the mark of a failure when it did not.
+ */
+export function AttachmentChip({ item, variant = "inline", onRemove, removeLabel, labels: ownLabels, locale: ownLocale, className, ...props }: AttachmentChipProps) {
   const labels = useLabels("attachments", ATTACHMENTS_LABELS, ownLabels);
   const locale = useLocale(ownLocale);
-  const removeLabel = ownRemoveLabel ?? ((value: AttachmentItem) => labels.remove(value.name));
-  const percent = percentOf(item.progress);
-  const uploading = item.status === "uploading";
-  const detail =
-    item.status === "error"
-      ? item.error || labels.failed
-      : uploading
-        ? percent === undefined
-          ? labels.uploading
-          : labels.uploadingPercent(formatPercent(percent, locale))
-        : attachmentDetail(item, locale);
+  const { id, name, status = "ready", progress } = item;
+  const failed = status === "error";
+  const uploading = status === "uploading";
+  const tile = variant === "grid" && !failed;
+  const category = attachmentCategory(item.mediaType);
+  const picture = !failed && Boolean(item.url) && (category === "image" || category === "video") && (tile || !uploading);
+  const percent = uploading && progress !== undefined ? Math.round(Math.min(1, Math.max(0, progress)) * 100) : undefined;
+  const amount = percent === undefined ? undefined : formatPercent(percent, locale);
+  const Icon = failed ? OctagonXIcon : ICONS[category];
+  // In a tile a picture has its name for its text. Anything else says it to a screen reader, and shows under its mark, or in the corner
+  // of its picture, how far it is or what it is.
+  const alt = tile && !uploading && category === "image" ? name : "";
+  const type = fileTypeLabel(name, item.mediaType);
+  const tag = picture ? uploading && <Spinner aria-hidden /> : type;
   return (
     <div
+      {...props}
       aria-busy={uploading || undefined}
       className={classes("fui-attachment", className)}
-      data-status={item.status ?? "ready"}
-      data-variant={variant}
-      title={variant === "grid" ? `${item.name}${detail ? ` · ${detail}` : ""}` : undefined}
+      data-picture={picture || undefined}
+      data-status={status}
+      data-variant={variant === "grid" && failed ? "inline" : variant}
+      title={tile ? `${name}\n${attachmentDetail(item, locale)}` : undefined}
     >
-      <Preview item={item} labels={labels} variant={variant} />
-      {percent !== undefined && variant === "grid" ? (
+      <span className="fui-attachment-preview">
+        {picture && category === "image" ? (
+          <img alt={alt} decoding="async" loading="lazy" src={item.url} />
+        ) : picture ? (
+          <video aria-hidden muted playsInline preload="metadata" src={item.url} />
+        ) : uploading && !(tile && amount) ? (
+          <Spinner aria-hidden />
+        ) : (
+          <Icon />
+        )}
+      </span>
+      {tile && percent !== undefined ? (
         <>
-          {uploading ? <UploadRing percent={percent} /> : null}
-          {uploading ? (
-            <span
-              aria-label={labels.uploadingName(item.name)}
-              aria-valuemax={100}
-              aria-valuemin={0}
-              aria-valuenow={percent}
-              className="fui-attachment-percent"
-              role="progressbar"
-            >
-              {formatPercent(percent, locale)}
-            </span>
-          ) : (
-            <span aria-hidden="true" className="fui-attachment-percent" data-done>
-              {formatPercent(100, locale)}
-            </span>
-          )}
+          <UploadRing percent={percent} />
+          <span
+            aria-label={labels.uploadingName(name)}
+            aria-valuemax={100}
+            aria-valuemin={0}
+            aria-valuenow={percent}
+            className="fui-attachment-tag"
+            role="progressbar"
+          >
+            {amount}
+          </span>
         </>
-      ) : null}
-      {variant === "grid" ? (
-        item.status === "error" ? <span className="fui-sr-only">{`${item.name}: ${detail}`}</span> : null
-      ) : (
-        <span className="fui-attachment-info">
-          <span className="fui-attachment-name">{item.name}</span>
-          {detail ? (
-            <span className="fui-attachment-detail" role={item.status === "error" ? "alert" : undefined}>
-              {detail}
+      ) : tile ? (
+        <>
+          {tag ? (
+            <span aria-hidden="true" className="fui-attachment-tag">
+              {tag}
             </span>
           ) : null}
+          {picture && alt ? null : <span className="fui-sr-only">{uploading ? labels.uploadingName(name) : name}</span>}
+        </>
+      ) : (
+        <span className="fui-attachment-info">
+          <span className="fui-attachment-name">{name}</span>
+          <span className="fui-attachment-detail" role={failed ? "alert" : undefined}>
+            {failed ? (
+              item.error || labels.failed
+            ) : amount ? (
+              labels.uploadingPercent(amount)
+            ) : uploading ? (
+              labels.uploading
+            ) : (
+              // Apart, so that in a right-to-left page a unit stays beside its number.
+              <>
+                {type} <bdi>{formatBytes(item.size, { locale })}</bdi>
+              </>
+            )}
+          </span>
         </span>
       )}
       {onRemove ? (
-        <button
-          aria-label={removeLabel(item)}
+        <IconButton
           className="fui-attachment-remove"
+          label={removeLabel ? removeLabel(item) : labels.remove(name)}
           onClick={(event) => {
             event.stopPropagation();
-            onRemove(item.id);
+            onRemove(id);
           }}
-          title={removeLabel(item)}
-          type="button"
+          size="icon-xs"
+          tooltip={false}
         >
           <XIcon />
-        </button>
+        </IconButton>
       ) : null}
     </div>
   );
 }
 
-export type AttachmentsProps = {
+export type AttachmentsProps = Omit<ComponentProps<"ul">, "children"> & {
   items: readonly AttachmentItem[];
   variant?: AttachmentVariant;
-  /** The size of `grid` tiles: `md` (96 px, the default, named `default` too) or `sm` (56 px, for a composer). */
+  /** The size of the tiles of `grid`: 96 px, or 56 (`sm`) for a composer. */
   size?: "sm" | "md" | "default";
   onRemove?: (id: string) => void;
+  /** The remove key's name, given the file. */
   removeLabel?: (item: AttachmentItem) => string;
+  /** What stands in the place of the list while there are no files. Nothing by default. */
   empty?: ReactNode;
   /** The list's name; `labels.label` ("Attachments") by default. */
   label?: string;
   /** The words of the list and its files. A `LabelsProvider` sets them for every list (scope `attachments`). */
   labels?: Partial<AttachmentsLabels>;
-  /** The locale of percentages and, when given here or by a `LabelsProvider`, of sizes. */
+  /** The language of percentages and sizes. */
   locale?: Intl.LocalesArgument;
-  className?: string;
 };
 
+/** The files of a message or of a composer. One that is added later rises into place. */
 export function Attachments({
   items,
   variant = "inline",
-  size = "md",
+  size,
   onRemove,
   removeLabel,
   empty = null,
@@ -233,28 +217,27 @@ export function Attachments({
   labels: ownLabels,
   locale,
   className,
+  ...props
 }: AttachmentsProps) {
   const labels = useLabels("attachments", ATTACHMENTS_LABELS, ownLabels);
-  const stagger = useArrivals(items.map((item) => item.id));
-  if (items.length === 0) {
-    return empty ? <div className="fui-attachments-empty">{empty}</div> : null;
-  }
+  const arrivals = useArrivals(items.map((item) => item.id));
+  if (items.length === 0) return empty ? <div className="fui-attachments-empty">{empty}</div> : null;
   return (
     <ul
+      {...props}
       aria-label={label ?? labels.label}
       className={classes("fui-attachments", className)}
-      data-size={variant === "grid" && (canonicalSize(size, "md") ?? "md") === "sm" ? "sm" : undefined}
+      data-size={variant === "grid" && size === "sm" ? "sm" : undefined}
       data-variant={variant}
     >
-      {items.map((item) => (
-        <li
-          className={stagger.has(item.id) ? "fui-rise" : undefined}
-          key={item.id}
-          style={stagger.has(item.id) ? ({ "--fui-stagger": stagger.get(item.id) } as CSSProperties) : undefined}
-        >
-          <AttachmentChip item={item} labels={ownLabels} locale={locale} onRemove={onRemove} removeLabel={removeLabel} variant={variant} />
-        </li>
-      ))}
+      {items.map((item) => {
+        const arrival = arrivals.get(item.id);
+        return (
+          <li className={arrival === undefined ? undefined : "fui-rise"} key={item.id} style={arrival === undefined ? undefined : ({ "--fui-stagger": arrival } as CSSProperties)}>
+            <AttachmentChip item={item} labels={ownLabels} locale={locale} onRemove={onRemove} removeLabel={removeLabel} variant={variant} />
+          </li>
+        );
+      })}
     </ul>
   );
 }

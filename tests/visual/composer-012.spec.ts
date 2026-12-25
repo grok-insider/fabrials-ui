@@ -159,11 +159,13 @@ test("files chosen through the hidden input go up one after another, three at a 
   expect(state.held.sort()).toEqual(["harbour.png", "notes.txt", "scan.png"]);
   // A queued file is busy without a number; the first one to report draws a ring and counts.
   const busy = live.locator(".fui-attachment").first();
-  await expect(busy.locator(".fui-attachment-busy")).toHaveCount(1);
+  await expect(busy).toHaveAttribute("aria-busy", "true");
+  await expect(busy.locator(".fui-spinner")).toHaveCount(1);
   await page.evaluate(() => window.__composerBench!.progress("harbour.png", 0.36));
   const ring = live.getByRole("progressbar", { name: "Uploading harbour.png" });
   await expect(ring).toHaveAttribute("aria-valuenow", "36");
   await expect(ring).toHaveText("36%");
+  await expect(busy.locator(".fui-spinner")).toHaveCount(0);
   await page.evaluate(() => window.__composerBench!.progress("harbour.png", 0.9));
   await expect(live.getByRole("progressbar", { name: "Uploading harbour.png" })).toHaveAttribute("aria-valuenow", "90");
   // Letting one go starts the fourth: the count stays at three.
@@ -198,9 +200,12 @@ test("a failed upload says why, and its retry asks the uploader again", async ({
   await page.evaluate(() => window.__composerBench!.fail("scan.png", "The token expired."));
   await expect(live.locator('[data-slot="failed"]')).toHaveText("scan.png: The token expired.");
   await expect(live.locator('[data-slot="failed"]')).toHaveAttribute("role", "alert");
-  const tile = live.locator('.fui-attachment[data-status="error"]');
-  await expect(tile).toHaveCount(1);
-  await expect(tile).toContainText("scan.png: The token expired.");
+  // A tile has no room for a reason: the one that failed is a chip, with its name and why.
+  const chip = live.locator('.fui-attachment[data-status="error"]');
+  await expect(chip).toHaveCount(1);
+  await expect(chip).toHaveAttribute("data-variant", "inline");
+  await expect(chip.locator(".fui-attachment-name")).toHaveText("scan.png");
+  await expect(chip.getByRole("alert")).toHaveText("The token expired.");
   const retry = live.getByRole("button", { name: "Retry scan.png" });
   await expect(retry).toBeVisible();
   await retry.click();
@@ -385,8 +390,9 @@ test("the key that picks opens with the keyboard, moves with the arrows, tells i
 
   // Typing the first letters of an option moves to it, as a select does.
   await page.keyboard.press("ArrowDown");
-  await expect(page.getByRole("listbox")).toBeVisible();
+  await expect(page.locator('[role="option"][data-highlighted]')).toContainText("Medium");
   await page.keyboard.press("h");
+  await expect(page.locator('[role="option"][data-highlighted]')).toContainText("High");
   await page.keyboard.press("Enter");
   await expect(pill).toHaveAttribute("aria-label", "Reasoning effort: High");
 
@@ -421,21 +427,21 @@ test("a key reads an answer with the host's voices, and a second key stops the f
   await expect(first).toHaveAttribute("aria-label", "Read aloud");
   await expect(page.locator(".fui-message-action[data-reading]")).toHaveCount(2);
   await first.click();
-  await expect(first).toHaveAttribute("aria-pressed", "true");
+  // Its name is what a press does now. A pressed state beside a name that changes would say the opposite.
   await expect(first).toHaveAttribute("aria-label", "Stop reading");
+  await expect(first).not.toHaveAttribute("aria-pressed", /.*/);
   await expect(first).toBeFocused();
   // A second answer, read from its own key, stops the first: one reader at a time on a page.
   await second.click();
-  await expect(second).toHaveAttribute("aria-pressed", "true");
-  await expect(first).toHaveAttribute("aria-pressed", "false");
+  await expect(second).toHaveAttribute("aria-label", "Stop reading");
   await expect(first).toHaveAttribute("aria-label", "Read aloud");
   // The same key stops it.
   await second.click();
-  await expect(second).toHaveAttribute("aria-pressed", "false");
+  await expect(second).toHaveAttribute("aria-label", "Read aloud");
   expect(voices).toEqual([]);
 });
 
-test("forced colors: a key that is on, the drop panel and the key that reads keep a form", async ({ page }) => {
+test("forced colors: a key that is on and the drop panel keep a form", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page);
@@ -451,20 +457,17 @@ test("forced colors: a key that is on, the drop panel and the key that reads kee
     probe.remove();
     const picked = document.querySelector<HTMLElement>("#mode-pill")!;
     const panel = document.querySelector<HTMLElement>(".fui-drop-overlay-panel[data-refused]")!;
-    const reading = document.querySelector<HTMLElement>(".fui-message-action[data-reading]")!;
     return {
       colours,
       bar: [getComputedStyle(picked, "::after").content, getComputedStyle(picked, "::after").backgroundColor],
       panelEdge: getComputedStyle(panel).borderTopColor,
       panelSurface: getComputedStyle(panel).backgroundColor,
-      readingOutline: [getComputedStyle(reading).outlineStyle, getComputedStyle(reading).outlineColor],
     };
   });
   const { Highlight, Canvas, CanvasText } = result.colours;
   expect(result.bar).toEqual(['""', Highlight]);
   expect(result.panelEdge).toBe(CanvasText);
   expect(result.panelSurface).toBe(Canvas);
-  expect(result.readingOutline).toEqual(["solid", Highlight]);
 });
 
 test("under reduced motion the drop panel does not move", async ({ page }) => {

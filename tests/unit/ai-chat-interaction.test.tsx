@@ -138,7 +138,7 @@ test("attachment helpers", () => {
   assert.equal(attachmentCategory("image/png"), "image");
   assert.equal(attachmentCategory("application/pdf"), "document");
   assert.equal(attachmentCategory(""), "unknown");
-  assert.equal(attachmentDetail({ id: "a", name: "r.pdf", mediaType: "application/pdf", size: 2048 }), "PDF · 2 kB");
+  assert.equal(attachmentDetail({ id: "a", name: "r.pdf", mediaType: "application/pdf", size: 2048 }), "PDF 2 kB");
 });
 
 test("attachments render variants, states and named remove buttons", () => {
@@ -155,7 +155,7 @@ test("attachments render variants, states and named remove buttons", () => {
   assert.match(html, /<ul aria-label="Attachments" class="fui-attachments" data-variant="inline"/);
   assert.match(html, /aria-label="Remove photo.png"/);
   assert.match(html, /aria-busy="true"/);
-  assert.match(html, /aria-label="Uploading notes.txt"/);
+  assert.match(html, />Uploading…</);
   assert.match(html, /data-status="error"/);
   assert.match(html, /role="alert">Too large</);
   assert.equal(renderToStaticMarkup(<Attachments items={[]} />), "");
