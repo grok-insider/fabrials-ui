@@ -45,6 +45,7 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `keyboardInset` | `useViewportInsets` writes the height of the keyboard in `--fui-keyboard-inset` |
 | `COUNTDOWN_MARKS`, `COUNTDOWN_THRESHOLDS`, `crossedMark`, `deadlineTime`, `remainingMs()`, `toneOf`, `wholeSeconds` | `useCountdown(deadline, { offset, marks, thresholds })` returns `remainingMs`, `seconds`, `tone` and `crossed` |
 | `columnName`, `cellAddress`, `parseAddress`, `asCell`, `cellText`, `cellKind` | `Spreadsheet` names and draws its cells. The five types of a workbook stay |
+| `useResizablePanelRef`, `ResizablePanelHandle`, `ResizableGroupHandle` | `useResizableGroupRef()` sets the layout of every pane. For one pane, `usePanelRef` of `react-resizable-panels`, which the app installs now |
 | `formatClock(seconds)` | `formatDuration(seconds * 1000)`. The note of the formatters gave it until 0.15 |
 
 ### What left the index of `@fabrials/ai-ui`
