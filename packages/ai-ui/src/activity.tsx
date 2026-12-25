@@ -7,17 +7,8 @@ import { classes } from "@fabrials/ui/internal";
 import { BrainIcon, ChevronDownIcon, ExternalLinkIcon, FileTextIcon, GlobeIcon, SearchIcon } from "./chat-icons";
 import { SourceFavicon, type FaviconResolver } from "./citations";
 import { hostnameFromUrl, sourcePath } from "./format";
-import { WorkMark, WorkRow, type WorkRowProps } from "./work-row";
+import { WorkRow, type WorkRowProps } from "./work-row";
 import { arrival, useArrivals } from "./work-time";
-
-/** The sign at the head of a row: the kind of work, and the agent's mark in its place while it is `live`. */
-export function ActivityIcon({ icon, live, className }: { icon: ReactNode; live: boolean; className?: string }) {
-  return (
-    <span className={classes("fui-activity-icon", className)}>
-      <WorkMark icon={icon} mark="orbit" status={live ? "running" : "done"} />
-    </span>
-  );
-}
 
 export type ActivityDisclosureProps = Omit<WorkRowProps, "status" | "icon" | "mark" | "opens" | "actions"> & {
   /** The kind of work. While it is `live` the agent's mark stands in its place. */

@@ -48,12 +48,12 @@ import {
   useLocale,
   type FabrialsLabels,
   type PluralForms,
+  type RecencyOptions,
 } from "../../packages/ui/src/index";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@fabrials/ui/carousel";
 import { localeTag } from "../../packages/ui/src/format";
 import { useProvidedLocale } from "../../packages/ui/src/labels";
 import { firstDayOfWeek } from "../../packages/ui/src/dates";
-import { recencyGroupFor } from "../../packages/ui/src/recency";
 import {
   AgentThinking,
   AttachmentChip,
@@ -745,10 +745,11 @@ test("a selection and a drag of files say the provider's words, and the count ta
 test("recency groups name a month in the locale asked for, en-US by default", () => {
   const now = new Date(2026, 10, 10);
   const march = new Date(2026, 2, 3);
-  assert.equal(recencyGroupFor(march, now).label, "March");
-  assert.equal(recencyGroupFor(march, now, { locale: "es" }).label, "marzo");
-  assert.equal(recencyGroupFor(march, now, { locale: new Intl.Locale("fr") }).label, "mars");
-  assert.equal(recencyGroupFor(new Date(2025, 2, 3), now, { locale: ["de", "en"] }).label, "März 2025");
+  const named = (date: Date, options?: RecencyOptions) => groupByRecency([date], (one) => one, now, options)[0]!.label;
+  assert.equal(named(march), "March");
+  assert.equal(named(march, { locale: "es" }), "marzo");
+  assert.equal(named(march, { locale: new Intl.Locale("fr") }), "mars");
+  assert.equal(named(new Date(2025, 2, 3), { locale: ["de", "en"] }), "März 2025");
   assert.deepEqual(
     groupByRecency([{ at: march }, { at: now }], (item) => item.at, now, { locale: "es", labels: { today: "Hoy" } }).map((group) => group.label),
     ["Hoy", "marzo"],

@@ -2,7 +2,7 @@ import { dateFormat } from "./intl";
 
 export type RecencyBucket = "today" | "yesterday" | "week" | "month" | "older";
 
-export const RECENCY_LABELS: Readonly<Record<RecencyBucket, string>> = {
+const RECENCY_LABELS: Readonly<Record<RecencyBucket, string>> = {
   today: "Today",
   yesterday: "Yesterday",
   week: "Previous 7 days",
@@ -41,6 +41,7 @@ function calendarDay(date: Date, timeZone?: string): CalendarDay {
   return { year, month, number: Math.round(Date.UTC(year, month, day) / DAY) };
 }
 
+/** The group one date belongs to: today, yesterday, the last 7 or 30 days, or its month. */
 function groupOf(date: Date, today: CalendarDay, { timeZone, locale, labels }: RecencyOptions): Omit<RecencyGroup<never>, "items"> {
   const named = (bucket: RecencyBucket) => ({ key: bucket, bucket, label: labels?.[bucket] ?? RECENCY_LABELS[bucket] });
   if (Number.isNaN(date.getTime())) return named("older");
@@ -57,11 +58,6 @@ function groupOf(date: Date, today: CalendarDay, { timeZone, locale, labels }: R
       Date.UTC(day.year, day.month, 15),
     ),
   };
-}
-
-/** The group one date belongs to: today, yesterday, the last 7 or 30 days, or its month. */
-export function recencyGroupFor(value: RecencyDate, now: Date = new Date(), options: RecencyOptions = {}) {
-  return groupOf(new Date(value), calendarDay(now, options.timeZone), options);
 }
 
 /** A history in groups, newest first: Today, Yesterday, Previous 7 days, Previous 30 days, then one for each month. */

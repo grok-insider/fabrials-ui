@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { claimSound, holdsSound } from "../../packages/ui/src/sound-bus";
+import { claimSound, silenceAll } from "../../packages/ui/src/sound-bus";
 import { createSoundSource } from "../../packages/ui/src/sound-source";
 
 /** The one element of a source, played by hand. */
@@ -145,10 +145,11 @@ test("a source holds the sound of the page until it stops, or until something el
   claimSound({}, () => {});
   assert.equal(stopped, 0);
   source.claim(() => (stopped += 1));
-  const other = {};
-  claimSound(other, () => {});
+  let other = 0;
+  claimSound({}, () => (other += 1));
   assert.equal(stopped, 1);
   // Its stop does not take the sound from who has it now.
   source.stop();
-  assert.equal(holdsSound(other), true);
+  silenceAll();
+  assert.equal(other, 1);
 });

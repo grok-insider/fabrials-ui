@@ -19,7 +19,7 @@ import {
   plural,
 } from "../../packages/ui/src/format";
 import * as ui from "../../packages/ui/src/index";
-import { groupByRecency, recencyGroupFor } from "../../packages/ui/src/recency";
+import { groupByRecency } from "../../packages/ui/src/recency";
 import { speakableText, speechChunks } from "../../packages/ui/src/speech-text";
 import { cellText } from "../../packages/ui/src/spreadsheet-data";
 import { formatNumber } from "../../packages/ui/src/spreadsheet-read";
@@ -277,7 +277,6 @@ function helperCalls(): Array<[string, () => unknown]> {
     ["countWords", () => countWords("four words in here")],
     ["countGraphemes", () => countGraphemes("élan")],
     ["countReading", () => countReading(1240, 1940)],
-    ["recencyGroupFor", () => recencyGroupFor(new Date(Date.UTC(2026, 7, 1)), new Date(DATE))],
     ["groupByRecency", () => groupByRecency([{ at: DATE }], (item: { at: Date }) => item.at, DATE)],
     ["avatarInitials", () => ui.avatarInitials("istanbul ada")],
     ["formatCountdown", () => formatCountdown(299_000)],

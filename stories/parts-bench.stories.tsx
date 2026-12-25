@@ -83,8 +83,6 @@ import {
   SourceFavicon,
   type SearchStep,
 } from "@fabrials/ai-ui";
-import { ActivityIcon } from "../packages/ai-ui/src/activity";
-import { Search } from "lucide-react";
 import { Block, Frame, Page } from "./story-frame";
 
 // The exported parts that no story rendered on their own, each in its own story so the reference suite photographs
@@ -604,26 +602,12 @@ const steps: SearchStep[] = [
 ];
 
 export const SearchParts: Story = {
-  name: "Search step list and activity icon",
+  name: "Search step list",
   render: () => (
-    <Page description="A list of search steps with the pages each one opened, and the icon that marks work in progress." title="Search parts">
+    <Page description="A list of search steps with the pages each one opened." title="Search parts">
       <Block title="Search steps" description="Two searches and an opened page, over and settled.">
         <Frame width={520}>
           <SearchStepList faviconUrl={() => null} steps={steps} />
-        </Frame>
-      </Block>
-      <Block title="Activity icon" description="Live and settled, beside the label it accompanies.">
-        <Frame width={520}>
-          <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)" }}>
-              <ActivityIcon icon={<Search aria-hidden />} live />
-              Searching the web
-            </span>
-            <span style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)" }}>
-              <ActivityIcon icon={<Search aria-hidden />} live={false} />
-              Searched 4 sources
-            </span>
-          </div>
         </Frame>
       </Block>
     </Page>
