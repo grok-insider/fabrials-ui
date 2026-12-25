@@ -976,7 +976,7 @@ test("a sheet with no options keeps its geometry: full height, 26rem, at the ove
 
 test("a close variant: the footer Close takes the variant of the content, the footer's own wins, the default is an outline, as Cancel is", async ({ page }) => {
   await open(page, "tests-overlays--close-variant", 1440, 900);
-  const dialog = page.getByRole("dialog", { name: "Discard your changes?" });
+  const dialog = page.getByRole("dialog", { name: "Save your changes?" });
   await expect(dialog).toBeVisible();
   const variant = (name: string) => dialog.getByRole("button", { name, exact: true }).getAttribute("data-variant");
   expect(await variant("Close")).toBe("outline");

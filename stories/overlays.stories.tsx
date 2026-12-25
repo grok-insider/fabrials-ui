@@ -553,15 +553,15 @@ function CloseVariantPage() {
     <Page title="Close in the footer" description="It is an outline, like the other secondary action beside it. closeVariant on the content changes it once, and closeVariant on a footer wins.">
       <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-3)" }}>
       <Dialog defaultOpen>
-        <DialogTrigger render={<Button variant="secondary">Discard changes</Button>} />
+        <DialogTrigger render={<Button variant="secondary">Leave the page</Button>} />
         <DialogContent close="footer">
           <DialogHeader>
-            <DialogTitle>Discard your changes?</DialogTitle>
+            <DialogTitle>Save your changes?</DialogTitle>
             <DialogDescription>Close and Keep editing are both outlines; the primary action is the ink one.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline">Keep editing</Button>
-            <DialogClose render={<Button>Discard</Button>} />
+            <DialogClose render={<Button>Save changes</Button>} />
           </DialogFooter>
         </DialogContent>
       </Dialog>

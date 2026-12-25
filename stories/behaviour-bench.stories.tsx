@@ -119,7 +119,7 @@ export const HoverCard: Story = {
           <p style={{ margin: 0 }}>
             The notes for{" "}
             <HoverCardPart>
-              <HoverCardTrigger delay={0} href="#release">
+              <HoverCardTrigger className="fui-link" delay={0} href="#release">
                 Release notes 2.4
               </HoverCardTrigger>
               <HoverCardContent aria-label="Preview of the release note">
@@ -136,7 +136,7 @@ export const HoverCard: Story = {
           <p style={{ margin: 0 }}>
             Read the note on{" "}
             <HoverCardPart>
-              <HoverCardTrigger delay={0} href="#cascade">
+              <HoverCardTrigger className="fui-link" delay={0} href="#cascade">
                 Cascade layers in practice
               </HoverCardTrigger>
               <HoverCardContent aria-label="Preview of the article">
@@ -157,7 +157,7 @@ export const HoverCard: Story = {
           <p style={{ margin: 0 }}>
             Our{" "}
             <HoverCardPart describe={false}>
-              <HoverCardTrigger delay={0} href="#guide">
+              <HoverCardTrigger className="fui-link" delay={0} href="#guide">
                 Writing guide
               </HoverCardTrigger>
               <HoverCardContent aria-label="Preview of the guide">
