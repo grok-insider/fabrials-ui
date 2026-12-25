@@ -2,39 +2,48 @@
 
 import type { ReactNode } from "react";
 import {
-  ArrowDown,
   ArrowRight,
   Calendar as CalendarIcon,
   Check,
-  ChevronDown,
   ChevronRight,
   Copy,
-  FileText,
-  Image as ImageIcon,
+  Globe,
   KeyRound,
   Lock,
-  Mic,
   Paperclip,
-  Pause,
   RotateCcw,
   Search,
   Send,
   ShieldCheck,
   Terminal,
   Volume2,
-  X,
 } from "lucide-react";
 import { Badge, Button, Kbd, SignalMeter, StatusDot, WorkingLight } from "@fabrials/ui";
 import {
   AgentThinking,
+  Attachments,
+  ChatComposer,
   ChatMessage,
+  CitationChip,
+  CitationProvider,
+  ComposerButton,
+  ComposerSelect,
+  ComposerToggle,
   ContextMeter,
+  CopyMessageAction,
+  EditableMessage,
   MarkdownCallout,
+  MessageAction,
+  MessageActions,
+  MessageTimestamp,
   ProviderIcon,
+  ReadAloudAction,
   SourceTally,
+  Sources,
   SuggestionChips,
   TaskList,
   ToolCall,
+  type AttachmentItem,
 } from "@fabrials/ai-ui";
 
 const NOOP = () => {};
@@ -54,6 +63,16 @@ const DEMO_CHIPS = [
   { id: "c1", label: "Compare latency" },
   { id: "c2", label: "Show diff" },
 ] as const;
+
+const DEMO_CITATIONS = [
+  { url: "https://docs.example.org/releases/2026-09", title: "Release notes" },
+  { url: "https://status.example.net/incidents/184", title: "Incident 184" },
+] as const;
+
+const DEMO_FILES: AttachmentItem[] = [
+  { id: "sheet", name: "invoices.xlsx", mediaType: "", size: 1_240_000 },
+  { id: "notes", name: "notes.pdf", mediaType: "application/pdf", size: 96_000 },
+];
 
 const DEMO_CONTEXT_PARTS = [
   { label: "System", value: 12_400 },
@@ -203,69 +222,65 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
 
   /* ------------------------------------------------------------------- AI */
   "chat-message": () => (
-    <div className="grid w-full max-w-[14rem] gap-1 text-left">
-      <ChatMessage from="assistant" className="!text-xs">
-        Tokens calibrated across surfaces.
+    <div className="w-full max-w-[14rem] text-left">
+      <ChatMessage
+        actions={
+          <MessageActions>
+            <CopyMessageAction text="" />
+            <MessageAction label="Try again">
+              <RotateCcw />
+            </MessageAction>
+            <MessageTimestamp dateTime="2026-09-26T14:32:00Z" label="14:32" />
+          </MessageActions>
+        }
+        from="assistant"
+        pinActions
+      >
+        The token expired, so the worker answered 401.
       </ChatMessage>
-      <div className="flex items-center gap-2 px-1 text-muted-foreground">
-        <Copy size={10} />
-        <RotateCcw size={10} />
-        <span className="font-mono text-[9px]">14:32</span>
-      </div>
     </div>
   ),
 
   conversation: () => (
-    <div className="relative grid w-full max-w-[14rem] gap-1 text-left text-[10px]">
-      <div className="ml-auto rounded-lg bg-primary px-2 py-1 text-primary-foreground">Check EU latency</div>
-      <div className="mr-4 rounded-lg bg-card px-2 py-1 text-foreground">p95 is 32 ms across 3 nodes.</div>
-      <span className="mx-auto inline-flex items-center gap-1 rounded-full border border-border bg-popover px-2 py-0.5 font-mono text-[9px] text-muted-foreground shadow-xs">
-        <ArrowDown size={9} /> Latest
-      </span>
+    <div className="grid w-full max-w-[14rem] gap-3 text-left">
+      <ChatMessage from="user">Is Frankfurt slow?</ChatMessage>
+      <ChatMessage from="assistant">No: 32 ms at the 95th percentile, as yesterday.</ChatMessage>
     </div>
   ),
 
   "editable-message": () => (
-    <div className="grid w-full max-w-[14rem] gap-1.5 rounded-lg bg-card p-2 text-left ring-1 ring-brand-ink/50">
-      <div className="text-[11px] text-foreground">Compare p95 latency for eu-west</div>
-      <div className="flex justify-end gap-1">
-        <Button size="xs" variant="ghost">
-          Cancel
-        </Button>
-        <Button size="xs">Save</Button>
-      </div>
+    <div className="w-full max-w-[14rem] text-left">
+      <EditableMessage autoFocus={false} onCancel={NOOP} onSubmit={NOOP} value="Compare Frankfurt with Oregon" />
     </div>
   ),
 
   "chat-composer": () => (
-    <div className="grid w-full max-w-[14rem] gap-1.5 rounded-lg bg-card p-2 text-left text-xs">
-      <span className="text-[11px] text-muted-foreground">Ask anything…</span>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-muted-foreground">
-          <Paperclip size={11} />
-          <Mic size={11} />
-          <span className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-[9px] text-foreground">Opus</span>
-        </div>
-        <span className="inline-flex size-5 items-center justify-center rounded-sm bg-primary text-primary-foreground">
-          <Send size={10} />
-        </span>
-      </div>
+    <div className="w-full max-w-[14rem] text-left">
+      <ChatComposer
+        onSubmit={NOOP}
+        placeholder="Ask anything"
+        tools={
+          <>
+            <ComposerButton icon={<Paperclip />} label="Attach files" />
+            <ComposerToggle icon={<Globe />} label="Search the web" onPressedChange={NOOP} pressed>
+              Web
+            </ComposerToggle>
+          </>
+        }
+      />
     </div>
   ),
 
   "composer-select": () => (
-    <div className="grid w-full max-w-[13rem] gap-1 text-left">
-      <div className="inline-flex w-fit items-center gap-1 rounded-full bg-card px-2.5 py-1 text-[10px] font-medium text-foreground">
-        <span>Opus · High</span>
-        <ChevronDown size={10} className="text-muted-foreground" />
-      </div>
-      <div className="grid gap-0.5 rounded-md border border-border bg-popover p-1 text-[10px] shadow-xs">
-        <div className="flex items-center justify-between rounded-xs bg-accent px-1.5 py-0.5 text-foreground">
-          <span>High effort</span>
-          <Check size={10} className="text-brand-ink" />
-        </div>
-        <div className="px-1.5 py-0.5 text-muted-foreground">Balanced</div>
-      </div>
+    <div className="flex items-center gap-1">
+      <ComposerSelect label="Model" onValueChange={NOOP} options={[{ value: "large", label: "Large" }]} value="large" />
+      <ComposerSelect
+        defaultValue="medium"
+        label="Reasoning effort"
+        onValueChange={NOOP}
+        options={[{ value: "high", label: "High" }]}
+        value="high"
+      />
     </div>
   ),
 
@@ -352,10 +367,8 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
   ),
 
   "markdown-callout": () => (
-    <div className="w-full max-w-[14rem] scale-95">
-      <MarkdownCallout kind="tip" title="Tip">
-        Use semantic OKLCH tokens.
-      </MarkdownCallout>
+    <div className="w-full max-w-[14rem] text-left text-sm">
+      <MarkdownCallout kind="tip">Keep the old key until the new one is live.</MarkdownCallout>
     </div>
   ),
 
@@ -376,14 +389,16 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
   ),
 
   citations: () => (
-    <div className="grid w-full max-w-[14rem] gap-1 text-left">
-      <div className="text-[11px] text-foreground">
-        Tokens resolve per surface
-        <sup className="ml-0.5 rounded-xs bg-brand-soft px-1 font-mono text-[9px] text-brand-ink">1</sup>
-        <sup className="ml-0.5 rounded-xs bg-muted px-1 font-mono text-[9px] text-muted-foreground">2</sup>.
+    <CitationProvider sources={DEMO_CITATIONS}>
+      <div className="grid w-full max-w-[14rem] gap-2 text-left">
+        <p className="m-0 text-sm">
+          The change went out on Tuesday
+          <CitationChip href={DEMO_CITATIONS[0].url} number={1} /> and doubled the retries
+          <CitationChip active href={DEMO_CITATIONS[1].url} number={2} />.
+        </p>
+        <Sources sources={DEMO_CITATIONS} />
       </div>
-      <div className="font-mono text-[9px] text-muted-foreground">[1] DESIGN.md · [2] tokens.css</div>
-    </div>
+    </CitationProvider>
   ),
 
   "code-block": () => (
@@ -399,52 +414,35 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
   ),
 
   "markdown-helpers": () => (
-    <div className="grid w-full max-w-[14rem] gap-1 rounded-lg bg-card p-2 text-left text-[10px]">
-      <div className="font-semibold text-foreground">Markdown AST</div>
-      <div className="text-muted-foreground">
-        • Pure <code className="rounded-xs bg-muted px-1 font-mono text-[9px] text-foreground">parseCallout</code>
-      </div>
-      <div className="font-mono text-[9px] text-brand-ink">zero React · zero deps</div>
+    <div className="grid gap-1 text-left font-mono text-xs">
+      <span className="text-foreground">&gt; [!TIP] Keep the old key</span>
+      <span className="text-muted-foreground">{'{ kind: "tip", title: "Keep…" }'}</span>
     </div>
   ),
 
   attachments: () => (
-    <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px]">
-      <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-1 text-foreground">
-        <ImageIcon size={11} className="text-brand-ink" />
-        <span>chart.png</span>
-        <X size={9} className="text-muted-foreground" />
-      </span>
-      <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-1 text-foreground">
-        <FileText size={11} className="text-muted-foreground" />
-        <span>spec.pdf</span>
-        <X size={9} className="text-muted-foreground" />
-      </span>
+    <div className="w-full max-w-[14rem] text-left">
+      <Attachments items={DEMO_FILES} onRemove={NOOP} variant="list" />
     </div>
   ),
 
   "use-attachments": () => (
-    <div className="grid w-full max-w-[13.5rem] gap-1.5 rounded-lg bg-card p-2 text-left font-mono text-[10px]">
-      <div className="flex items-center justify-between">
-        <span className="text-foreground">useAttachments()</span>
-        <Badge tone="info" size="sm">
-          2 queued
-        </Badge>
-      </div>
-      <div className="h-1 overflow-hidden rounded-full bg-muted">
-        <div className="h-full w-3/4 bg-brand" />
-      </div>
-    </div>
+    <Attachments items={DEMO_FILES.map((file, index) => ({ ...file, status: "uploading", progress: index ? 0.24 : 0.68 }))} variant="grid" />
   ),
 
   "read-aloud": () => (
-    <div className="flex w-full max-w-[14rem] items-center gap-2 rounded-lg bg-card px-2.5 py-2 text-left text-[11px]">
-      <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
-        <Pause size={10} />
-      </span>
-      <span className="leading-snug text-muted-foreground">
-        Tokens <span className="rounded-xs bg-brand-soft px-0.5 font-medium text-brand-ink">adapt automatically</span>.
-      </span>
+    <div className="w-full max-w-[14rem] text-left">
+      <ChatMessage
+        actions={
+          <MessageActions>
+            <ReadAloudAction loadClip={async () => ""} text="" />
+          </MessageActions>
+        }
+        from="assistant"
+        pinActions
+      >
+        The harbour opens at nine. Bring the list and the two keys.
+      </ChatMessage>
     </div>
   ),
 

@@ -567,7 +567,7 @@ export const SourceParts: Story = {
               <SourceFavicon url="https://docs.example.org/guides/cascade-layers" />
               <span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>Favicon, with no resolver to draw from</span>
             </div>
-            <LinkPreviewCard label="Cascade layers in practice" meta="Source 1 · docs.example.org" url="https://docs.example.org/guides/cascade-layers" />
+            <LinkPreviewCard label="Cascade layers in practice" meta="Source 1" url="https://docs.example.org/guides/cascade-layers" />
             <p style={{ margin: 0 }}>
               The guide is at{" "}
               <LinkWithPreview faviconUrl={() => null} href="https://docs.example.org/guides/cascade-layers">
@@ -583,7 +583,7 @@ export const SourceParts: Story = {
           <DirectionProvider direction="rtl">
             <div style={{ display: "grid", gap: "var(--fui-space-1)" }}>
               <SourceCard faviconUrl={() => null} number={1} title="طبقات التتالي عمليًا" url="https://docs.example.org/guides/cascade-layers" />
-              <LinkPreviewCard label="طبقات التتالي عمليًا" meta="المصدر ١ · docs.example.org" url="https://docs.example.org/guides/cascade-layers" />
+              <LinkPreviewCard label="طبقات التتالي عمليًا" meta="المصدر ١" url="https://docs.example.org/guides/cascade-layers" />
             </div>
           </DirectionProvider>
         </Frame>

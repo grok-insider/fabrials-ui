@@ -2166,7 +2166,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["speech", "Speech", "One reader for several answers, each with an id of its own. By default each key has its own reader."],
       ["id", "string", "What is being read, as the reader's currentId says it. Default \"read-aloud\"."],
     ],
-    "A spinner stands in the key while the first piece loads. One reader sounds at a time on the page: a second key, a clip or the microphone stops it, and it stops when it leaves the screen. In a browser that cannot speak and with no loader nothing is drawn, so there is never a key that does nothing.",
+    "A spinner stands in the key while the first piece loads. One reader sounds at a time on the page: a second key, a clip or the microphone stops it, and so does taking the key off the page. In a browser that cannot speak and with no loader nothing is drawn, so there is never a key that does nothing.",
   ),
   ui(
     "generation-frame",
