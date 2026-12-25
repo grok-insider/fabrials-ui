@@ -149,10 +149,33 @@ export const Tabs: Story = {
         <Column id="strip-narrow">
           <TabsDemo names={sections} start="Keyboard" label="Sections on a phone" list={{ scrollable: "narrow" }} />
         </Column>
+        <Column id="strip-links" width={358}>
+          <LinksDemo start="Keyboard" />
+        </Column>
       </Block>
     </Page>
   ),
 };
+
+function LinksDemo({ start }: { start: string }) {
+  const [current, setCurrent] = useState(start);
+  return (
+    <div className="catalogue-stack">
+      <NavTabs label="Pages of a strip">
+        {sections.map((name) => (
+          <NavTab current={name === current} href={`#${name.toLowerCase()}`} key={name}>
+            {name}
+          </NavTab>
+        ))}
+      </NavTabs>
+      <div>
+        <Button onClick={() => setCurrent("Mailboxes")} size="sm" variant="outline">
+          Go to Mailboxes
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 // ------------------------------------------------------------------------ Bars, trails and pages
 

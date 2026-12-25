@@ -367,7 +367,9 @@ function Motion() {
           <Checkbox defaultChecked /> Synchronize history
         </label>
         <Spinner label="Reading INBOX" />
-        <Button loading>Saving</Button>
+        <Button loading loadingLabel="Saving">
+          Save
+        </Button>
       </div>
     </section>
   );

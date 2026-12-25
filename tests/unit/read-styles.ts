@@ -27,7 +27,7 @@ export const family = (packageName: "ui" | "ai-ui", name: string) =>
 export type StyleRule = {
   /** The selectors of the rule's list, whitespace collapsed. A nested rule carries its parent's selector in front. */
   selectors: string[];
-  /** The at-rules around it, outermost first; `@layer` is left out, since everything but the toaster is in one. */
+  /** The at-rules around it, outermost first; `@layer` is left out, since everything is in one. */
   at: string[];
   declarations: [property: string, value: string][];
 };

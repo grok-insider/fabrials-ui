@@ -71,6 +71,7 @@ Namespace: add "registries": { "@fabrials": "https://ui.fabrials.com/r/{name}.js
 - context-menu: npx shadcn@latest add https://ui.fabrials.com/r/context-menu.json
 - dialog: npx shadcn@latest add https://ui.fabrials.com/r/dialog.json
 - direction: npx shadcn@latest add https://ui.fabrials.com/r/direction.json
+- drawer: npx shadcn@latest add https://ui.fabrials.com/r/drawer.json
 - dropdown-menu: npx shadcn@latest add https://ui.fabrials.com/r/dropdown-menu.json
 - field: npx shadcn@latest add https://ui.fabrials.com/r/field.json
 - hover-card: npx shadcn@latest add https://ui.fabrials.com/r/hover-card.json

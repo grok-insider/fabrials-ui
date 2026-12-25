@@ -824,7 +824,7 @@
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
-      "description": "shadcn's alert, backed by @fabrials/ui. A status that stays on the page.",
+      "description": "shadcn's alert, backed by @fabrials/ui. A notice that stays on the page.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1174,7 +1174,7 @@
       "name": "command",
       "type": "registry:ui",
       "title": "Command",
-      "description": "shadcn's command, backed by @fabrials/ui. The command palette. Search a short list of real destinations.",
+      "description": "shadcn's command, backed by @fabrials/ui. A list to search and run with the keyboard, in the page or as the palette over it.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1271,10 +1271,35 @@
       ]
     },
     {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "shadcn's drawer, backed by @fabrials/ui. A sheet from the bottom edge of a phone that a finger pulls down.",
+      "author": "Fabrials <admin@grokinsider.net>",
+      "dependencies": [
+        "@fabrials/ui@^0.13.0"
+      ],
+      "registryDependencies": [
+        "https://ui.fabrials.com/r/styles.json"
+      ],
+      "meta": {
+        "source": "shim",
+        "license": "MIT",
+        "category": "Shims",
+        "shadcn": "drawer"
+      },
+      "files": [
+        {
+          "path": "registry/shims/drawer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown menu",
-      "description": "shadcn's dropdown-menu, backed by @fabrials/ui. A small list of actions for one record.",
+      "description": "shadcn's dropdown-menu, backed by @fabrials/ui. The actions and settings of one thing, behind a button.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1324,7 +1349,7 @@
       "name": "hover-card",
       "type": "registry:ui",
       "title": "Hover card",
-      "description": "shadcn's hover-card, backed by @fabrials/ui. A preview of a person, file or citation.",
+      "description": "shadcn's hover-card, backed by @fabrials/ui. A preview of what is behind a link, on hover and on keyboard focus.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -1574,7 +1599,7 @@
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
-      "description": "shadcn's popover, backed by @fabrials/ui. A small anchored panel for one extra choice.",
+      "description": "shadcn's popover, backed by @fabrials/ui. A small panel beside its button: a few choices, or one thing to read.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"
@@ -2049,7 +2074,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "shadcn's tooltip, backed by @fabrials/ui. A short name for an icon button.",
+      "description": "shadcn's tooltip, backed by @fabrials/ui. A few words about a control, on hover and on keyboard focus.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
         "@fabrials/ui@^0.13.0"

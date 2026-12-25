@@ -131,18 +131,24 @@ function Note() {
   );
 }
 
-/** The versions one after another, then again: a transcript that is always being said. */
+/** All of it is there, and a key says it again, one version after another. */
 function Transcript() {
-  const [heard, setHeard] = useState(HEARD.length - 1);
+  const [version, setVersion] = useState(HEARD.length - 1);
+  const done = version === HEARD.length - 1;
   useEffect(() => {
-    const timer = window.setInterval(() => setHeard((last) => (last + 1) % (HEARD.length + 4)), 600);
-    return () => window.clearInterval(timer);
-  }, []);
-  const last = Math.min(heard, HEARD.length - 1);
+    if (done) return;
+    const timer = window.setTimeout(() => setVersion(version + 1), 520);
+    return () => window.clearTimeout(timer);
+  }, [done, version]);
   return (
-    <p style={{ margin: 0, minBlockSize: "4.5rem", inlineSize: "100%", maxInlineSize: "22rem" }}>
-      <LiveText done={heard >= HEARD.length - 1} text={HEARD[last]!} />
-    </p>
+    <div style={{ ...column, inlineSize: "100%" }}>
+      <p style={{ margin: 0, minBlockSize: "2lh", inlineSize: "100%", maxInlineSize: "22rem" }}>
+        <LiveText done={done} text={HEARD[version]!} />
+      </p>
+      <Button onClick={() => setVersion(0)} size="sm" variant="outline">
+        Say it again
+      </Button>
+    </div>
   );
 }
 
@@ -191,10 +197,13 @@ export function Note({
       return;
     }
     setState("working");
-    const said = await voice.current!.finish();
-    setNote((before) => \`\${before} \${said}\`.trim());
-    announce(said);
-    setState(null);
+    try {
+      const said = await voice.current!.finish();
+      setNote((before) => \`\${before} \${said}\`.trim());
+      announce(said);
+    } finally {
+      setState(null);
+    }
   };
   useHotkeys({
     "alt+d": { handler: press, whenTyping: true },

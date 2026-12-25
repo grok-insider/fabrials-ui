@@ -19,18 +19,69 @@ const gets = (matched: string[], property: string, ...context: string[]) => {
   return rules.flatMap((rule) => rule.declarations).filter(([name]) => name.startsWith(property) || property.startsWith(name)).at(-1)?.[1];
 };
 
-test("a toast held by a finger has no transition on its transform, with enough attributes to win over the rule that sets one", () => {
-  const toast = ".fui-toaster[data-sonner-toaster] [data-sonner-toast]";
-  assert.match(declared(styles, toast).transition, /transform var\(--fui-duration\)/);
-  assert.equal(declared(styles, `${toast}[data-swiping="true"]`)["transition-property"], "opacity, height, box-shadow");
+const MOTION = "(prefers-reduced-motion: no-preference)";
+
+test("a toast arrives in 150 ms and leaves in 100; pushed away, it leaves from where the finger let it go, with motion or without", () => {
+  const fade = "opacity var(--fui-duration-fade) var(--fui-ease-out)";
+  assert.equal(declared(styles, ".fui-toast").transition, fade);
+  assert.equal(declared(styles, ".fui-toast[data-ending-style]")["transition-duration"], "var(--fui-duration-fade-exit)");
+  // Its place in the list is `translate` and what a finger does to it is `transform`, so one never cuts the other short.
+  assert.equal(declared(styles, ".fui-toast", MOTION).transition, `${fade}, transform var(--fui-duration) var(--fui-ease-out), translate var(--fui-duration-slow) var(--fui-ease)`);
+  const pushed = ".fui-toast[data-ending-style][data-swipe-direction]";
+  for (const context of [[], [MOTION]]) assert.match(declared(styles, pushed, ...context).transform, /--toast-swipe-movement-x.*--toast-swipe-movement-y/);
 });
 
-test("overlays take 150 ms, a tooltip 100, and the ones Base UI marks as instant take none", () => {
-  for (const overlay of [".fui-menu", ".fui-popover"]) assert.equal(gets([overlay], "transition-duration"), "var(--fui-duration)", overlay);
-  assert.equal(gets([".fui-tooltip"], "transition-duration"), "var(--fui-duration-fast)");
-  const [leaving, instant] = ["ending-style", "instant"].map((state) => `:is(.fui-menu, .fui-popover, .fui-tooltip)[data-${state}]`);
-  assert.equal(gets([leaving], "transition-duration"), "var(--fui-duration-fast)");
-  assert.equal(gets([leaving, instant], "transition-duration"), "0ms", "instant also wins over the exit");
+const FLOATS = [".fui-menu", ".fui-popover", ".fui-tooltip"];
+const COMES_OVER = [...FLOATS, ".fui-dialog", ".fui-backdrop"];
+const AWAY = ":is([data-starting-style], [data-ending-style])";
+
+test("what comes over the page takes 150 ms and leaves in 100, a tooltip and a veil 100 both ways, and what Base UI marks as instant none", () => {
+  for (const piece of COMES_OVER) {
+    const quick = piece === ".fui-tooltip" || piece === ".fui-backdrop";
+    assert.equal(gets([piece], "transition").replace(/^opacity | var\(--fui-ease-out\)$/g, ""), quick ? "var(--fui-duration-fade-exit)" : "var(--fui-duration-fade)", piece);
+    assert.equal(gets([piece, `${piece}[data-ending-style]`], "transition-duration"), "var(--fui-duration-fade-exit)", piece);
+    assert.equal(declared(styles, `${piece}${AWAY}`).opacity, "0", piece);
+  }
+  for (const piece of FLOATS) assert.equal(gets([piece, `${piece}[data-ending-style]`, `${piece}[data-instant]`], "transition-duration"), "0ms", `${piece}: instant wins over the exit`);
+  // One rule for all of them: no family sets the lengths of its own surface. What a finger holds or has just let go is the finger's.
+  const surface = /^\.fui-(menu|popover|tooltip|dialog|backdrop)(\[(?!data-swip)[^\]]*\])*$/;
+  const own = styleRules(styles).filter(({ selectors, declarations }) => selectors.filter((selector) => surface.test(selector)).length === 1 && declarations.some(([property]) => property.startsWith("transition")));
+  assert.deepEqual(own, []);
+});
+
+test("a drawer and its veil go with the finger; let go, the drawer settles in 240 ms or leaves in 100 to 240, and without motion it is gone", () => {
+  // Base UI writes the transform of the drawer while it is held, and the progress that the veil reads.
+  assert.equal(declared(styles, ".fui-backdrop").opacity, "calc(1 - var(--drawer-swipe-progress, 0))");
+  assert.equal(declared(styles, ".fui-backdrop[data-swiping]").transition, "none");
+  assert.deepEqual(declared(styles, ".fui-backdrop[data-swipe-dismiss]"), { opacity: "0" });
+  const settles = declared(styles, ".fui-drawer", MOTION);
+  assert.equal(settles["transition-duration"].split(", ")[1], "var(--fui-duration-slow)", "the second is transform, as in the shared list");
+  const LET_GO = ".fui-drawer[data-swipe-dismiss][data-ending-style]";
+  // Never shorter than the veil's, which goes when the drawer has gone.
+  assert.equal(declared(styles, LET_GO, MOTION)["transition-duration"], "max(var(--fui-duration-fade-exit), calc(var(--drawer-swipe-strength, 1) * var(--fui-duration-slow)))");
+  // Outside every query, so under reduced motion it does not go back to its place to fade there.
+  assert.deepEqual(declared(styles, LET_GO), { opacity: "1", transform: "translateY(100%)" });
+});
+
+test("no rule writes transform beside translate, scale or rotate: Lightning CSS, which builds the products, folds them into one", () => {
+  const both = styleRules(styles).filter(({ declarations }) => {
+    const names = declarations.map(([property]) => property);
+    return names.includes("transform") && names.some((name) => ["translate", "scale", "rotate"].includes(name));
+  });
+  assert.deepEqual(both.map(({ selectors }) => String(selectors)), []);
+});
+
+test("the movement is 4 px from the side it comes from, or a dialog from 98 %, and only where motion is wanted", () => {
+  const from: Array<[string, string]> = [
+    ['[data-side="bottom"]', "0 -4px"],
+    ['[data-side="top"]', "0 4px"],
+    [':is([data-side="right"], [data-side="inline-end"]:dir(ltr), [data-side="inline-start"]:dir(rtl))', "-4px 0"],
+    [':is([data-side="left"], [data-side="inline-start"]:dir(ltr), [data-side="inline-end"]:dir(rtl))', "4px 0"],
+  ];
+  for (const [side, offset] of from) assert.deepEqual(declared(styles, `.fui-positioner${side}`, MOTION), { "--fui-overlay-from": offset }, side);
+  // A list laid over its trigger (`data-side="none"`) has no side to come from.
+  for (const piece of FLOATS) assert.deepEqual(declared(styles, `${piece}${AWAY}`, MOTION), { translate: "var(--fui-overlay-from, none)" }, piece);
+  assert.equal(declared(styles, `.fui-dialog[data-placement="center"]:not(.fui-command-dialog)${AWAY}`, MOTION).transform, "var(--fui-dialog-place) scale(0.98)");
 });
 
 test("a menu's row has no transition, and the rows a pointer browses keep theirs", () => {
@@ -43,15 +94,10 @@ test("a menu's row has no transition, and the rows a pointer browses keep theirs
   assert.equal(declared(styles, ".fui-listbox-option").transition, "none");
 });
 
-test("the command palette only fades, in 100 ms, and its veil with it", () => {
-  const palette = ".fui-dialog.fui-command-dialog";
-  assert.deepEqual(declared(styles, `${palette}[data-placement="center"]:is([data-starting-style], [data-ending-style])`), { transform: "translateX(-50%)" });
-  // Coming and going: the exit is named too, or the dialog's own exit of 150 ms would outrank it.
-  const veil = ".fui-backdrop:has(~ .fui-command-dialog)";
-  for (const selector of [palette, `${palette}[data-ending-style]`, veil]) assert.equal(gets([selector], "transition-duration"), "var(--fui-duration-fast)", selector);
-  // Every other veil leaves with its panel.
-  assert.equal(gets([".fui-backdrop[data-ending-style]"], "transition-duration"), "var(--fui-duration)");
-  assert.equal(gets([".fui-backdrop[data-ending-style]", veil], "transition-duration"), "var(--fui-duration-fast)", "the palette's veil leaves with the palette");
+test("the command palette only fades, in 100 ms, as its veil does", () => {
+  assert.equal(gets([".fui-dialog", ".fui-dialog.fui-command-dialog"], "transition-duration"), "var(--fui-duration-fade-exit)");
+  // Its place is the one transform it has: the rule that makes a dialog grow leaves it out.
+  assert.equal(declared(styles, ".fui-dialog.fui-command-dialog")["--fui-dialog-place"], "translateX(-50%)");
 });
 
 test("the sidebar folds at once: neither the frame nor the labels it loses have a transition", () => {
@@ -119,7 +165,6 @@ test("a tile has one face for the figure and its unit, and three sizes", () => {
 
 test("what leaves uses the quick-out curve of what arrives, not one that holds it still first", () => {
   assert.equal(root["--fui-ease-out"], "cubic-bezier(0.16, 1, 0.3, 1)");
-  assert.equal(root["--fui-ease-exit"], "var(--fui-ease-out)");
   // The one exit written in script (a filter chip leaving) reads that curve, and the length of what leaves.
   const chip = readFileSync(new URL("../../packages/ui/src/filter-chip.tsx", import.meta.url), "utf8");
   for (const token of ["--fui-ease-out", "--fui-duration-fast"]) assert.ok(chip.includes(`getPropertyValue("${token}")`), token);
@@ -131,21 +176,13 @@ test("under reduced motion what comes over the page still fades, and nothing els
   const reduced = styleRules(tokens).filter(({ at }) => String(at).includes(reduce));
   assert.deepEqual(reduced, [{ selectors: [":root", ":host"], at: [`@media ${reduce}`], declarations: [["--fui-duration-fast", "0ms"], ["--fui-duration", "0ms"], ["--fui-duration-slow", "0ms"], ["--fui-duration-spring", "0ms"]] }]);
   assert.deepEqual([root["--fui-duration-fade"], root["--fui-duration-fade-exit"]], ["150ms", "100ms"]);
-  // The palette and its veil have a length of their own, which weighs the same and is 0 here: the fade has the last word on them too.
-  const surfaces = ":root :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop)";
-  const [palette, veil] = [".fui-dialog.fui-command-dialog", ".fui-backdrop:has(~ .fui-command-dialog)"];
-  const instant = ":root :is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant]";
-  // Arriving: opacity only, so the place it comes from is taken in the frame it is still transparent.
-  const arrives = "opacity var(--fui-duration-fade) var(--fui-ease-out)";
-  // Leaving: it holds its place until the fade ends.
-  const leaves = ["opacity var(--fui-duration-fade-exit) var(--fui-ease-out)", ...["transform", "translate", "scale"].map((name) => `${name} var(--fui-duration-fade-exit) step-end`)].join(", ");
-  // Said inside the query: anyone else keeps the motion.
-  assert.deepEqual([surfaces, `${surfaces}[data-ending-style]`, instant].map((selector) => declared(styles, selector, reduce)), [{ transition: arrives }, { transition: leaves }, { "transition-duration": "0ms" }]);
-  for (const own of [surfaces, palette, veil]) assert.equal(gets([surfaces, own], "transition", reduce), arrives, own);
-  for (const own of [surfaces, palette]) assert.equal(gets([`${surfaces}[data-ending-style]`, `${own}[data-ending-style]`], "transition", reduce), leaves, own);
-  // A sheet has no fade of its own to keep; and what Base UI marks as instant is still instant, also when it leaves.
-  assert.equal(declared(styles, ":root .fui-dialog:is([data-starting-style], [data-ending-style])", reduce).opacity, "0");
-  assert.equal(gets([`${surfaces}[data-ending-style]`, instant], "transition-duration", reduce), "0ms");
+  // Opacity is what everybody gets. The place it comes from is said only where motion is wanted, so it needs no rule to undo it.
+  for (const piece of [...FLOATS, ".fui-dialog"]) assert.equal(gets([piece], "transition-property", MOTION), "opacity, transform, translate", piece);
+  const surface = /\.fui-(menu|popover|tooltip|dialog|backdrop)\b/;
+  for (const { at, selectors, declarations } of styleRules(styles)) {
+    if (!surface.test(String(selectors)) || !/(starting|ending)-style/.test(String(selectors)) || at.includes(`@media ${MOTION}`)) continue;
+    assert.deepEqual(declarations.filter(([property]) => /^(transform|translate|scale)$/.test(property)), [], String(selectors));
+  }
 });
 
 test("a term of a description list has a cell of 8rem at least, and wraps at two fifths of the list", () => {

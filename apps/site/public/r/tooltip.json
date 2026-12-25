@@ -3,7 +3,7 @@
   "name": "tooltip",
   "type": "registry:ui",
   "title": "Tooltip",
-  "description": "shadcn's tooltip, backed by @fabrials/ui. A short name for an icon button.",
+  "description": "shadcn's tooltip, backed by @fabrials/ui. A few words about a control, on hover and on keyboard focus.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
     "@fabrials/ui@^0.13.0"

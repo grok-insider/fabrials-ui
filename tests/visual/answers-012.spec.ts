@@ -133,7 +133,7 @@ test("after an answer the group can be read and focused but not changed, and eac
   const panel = page.locator('[data-slot="choice-feedback"][data-tone="incorrect"]');
   await expect(panel).toHaveAttribute("role", "status");
   await expect(panel).toContainText("Not quite");
-  await expect(panel.locator("svg")).toHaveCount(1);
+  await expect(panel.locator("svg:visible")).toHaveCount(1);
 });
 
 test("forced colors: a right and a wrong answer differ by icon and by the style of their edge, in one system colour", async ({ page }) => {

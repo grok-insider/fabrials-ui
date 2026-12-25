@@ -3,7 +3,7 @@
   "name": "command",
   "type": "registry:ui",
   "title": "Command",
-  "description": "shadcn's command, backed by @fabrials/ui. The command palette. Search a short list of real destinations.",
+  "description": "shadcn's command, backed by @fabrials/ui. A list to search and run with the keyboard, in the page or as the palette over it.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
     "@fabrials/ui@^0.13.0"
