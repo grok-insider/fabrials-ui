@@ -316,6 +316,22 @@ test("the right-to-left frame mirrors the rows and the labels", async ({ page })
   expect(fill!).toBeCloseTo(track!, 0);
 });
 
+test("on a phone whose text is twice as large, what a card says stays inside its margins", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await open(page, "accounts");
+  await page.evaluate(() => void (document.documentElement.style.fontSize = "200%"));
+  const over = await page.locator(".fui-card-content").evaluateAll((contents) =>
+    contents.flatMap((content) => {
+      const { left, right } = content.getBoundingClientRect();
+      const margin = parseFloat(getComputedStyle(content).paddingInlineStart) - 1;
+      const parts = [...content.querySelectorAll("p, span, strong, time, dt, dd, summary")].filter((part) => !part.closest(".fui-table-scroll"));
+      const boxes = parts.map((part) => ({ words: part.textContent, box: part.getBoundingClientRect() }));
+      return boxes.filter(({ box }) => box.width > 1 && (box.left < left + margin || box.right > right - margin)).map(({ words }) => words);
+    }),
+  );
+  expect(over).toEqual([]);
+});
+
 test("forced colors: a limit and a warning keep their marks, and what is in a plate has no edge of its own", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await open(page, "accounts");

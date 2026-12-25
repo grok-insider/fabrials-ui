@@ -150,7 +150,7 @@ function Limit({ line, text, ...reader }: Reader & { line: Progress; text: Provi
       )}
       {(resets || detail) && (
         <p className="fb-row fb-limit-foot">
-          <span>{resets}</span>
+          {resets}
           <span>{detail}</span>
         </p>
       )}
@@ -215,11 +215,8 @@ export function ResetInventory({
             <dl className="fb-facts">
               {inventory.credits.map(({ expiresAtMs }, index) => (
                 <Fact key={index} term={text.credit(index + 1)}>
-                  {validTimestamp(expiresAtMs) ? (
-                    <Moment {...reader} prefix={now !== null && expiresAtMs <= now && `${text.expiry.expired} `} value={expiresAtMs} />
-                  ) : (
-                    text.expiry.unavailable
-                  )}
+                  {now !== null && validTimestamp(expiresAtMs) && expiresAtMs <= now && `${text.expiry.expired} `}
+                  {validTimestamp(expiresAtMs) ? <Moment {...reader} value={expiresAtMs} /> : text.expiry.unavailable}
                 </Fact>
               ))}
             </dl>

@@ -172,8 +172,8 @@ test("a locale the host gives is the one every number and date is written in", (
   assert.match(html(<ConsumptionView locale="es" report={REPORT} />), /2,56\sUS\$/);
   assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked />), />293,260<.*>\$2\.31<.*>Mar 10, 2026</);
   assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked locale="es" />), />293\.260<.*>2,31\sUS\$<.*>10 mar 2026</);
-  assert.match(html(<ProviderCard provider={GROK_PROVIDER} {...UTC} />), />Resets Saturday at 9:00 AM</);
-  assert.match(html(<ProviderCard locale="es" provider={GROK_PROVIDER} {...UTC} />), /sábado at 09:00</);
+  assert.match(html(<ProviderCard provider={GROK_PROVIDER} {...UTC} />), />Resets Saturday at <time[^>]*>9:00 AM</);
+  assert.match(html(<ProviderCard locale="es" provider={GROK_PROVIDER} {...UTC} />), /sábado at <time[^>]*>09:00</);
   assert.match(html(<ProviderCard locale="es" provider={GROK_PROVIDER} {...UTC} />), />42\s%</);
 });
 
@@ -201,16 +201,20 @@ test("a limit says how much of it is used, of how much, and when it comes back",
 });
 
 test("a reset goes by the hour today, by its day in the week ahead, and by its date beyond it or once it has passed", () => {
+  // Only the hour is in the element that never breaks: the words of the sentence go over as many lines as they need.
   const resets = (after: number, timeZone = "UTC", now: number | null = NOW) =>
-    />(Resets [^<]*)</.exec(
-      renderToStaticMarkup(
-        <ProviderCard
-          now={now}
-          provider={{ ...GROK_PROVIDER, lines: [{ ...GROK_PROVIDER.lines[0]!, resetsAt: new Date(NOW + after).toISOString() } as MetricLine] }}
-          timeZone={timeZone}
-        />,
-      ),
-    )?.[1];
+    />(Resets [^<]*)<time[^>]*>([^<]*)</
+      .exec(
+        renderToStaticMarkup(
+          <ProviderCard
+            now={now}
+            provider={{ ...GROK_PROVIDER, lines: [{ ...GROK_PROVIDER.lines[0]!, resetsAt: new Date(NOW + after).toISOString() } as MetricLine] }}
+            timeZone={timeZone}
+          />,
+        ),
+      )
+      ?.slice(1)
+      .join("");
   const HOUR = 3_600_000;
   // NOW is a Thursday, at 9:00 in UTC and at 18:00 in Tokyo.
   assert.equal(resets(5 * HOUR), "Resets at 2:00 PM");
@@ -218,7 +222,7 @@ test("a reset goes by the hour today, by its day in the week ahead, and by its d
   assert.equal(resets(7 * HOUR), "Resets at 4:00 PM");
   assert.equal(resets(7 * HOUR, "Asia/Tokyo"), "Resets Friday at 1:00 AM");
   assert.equal(resets(6 * 24 * HOUR - 1), "Resets Wednesday at 8:59 AM");
-  assert.equal(resets(7 * 24 * HOUR), "Resets Mar 19 at 9:00 AM");
+  assert.equal(resets(6 * 24 * HOUR), "Resets Mar 18 at 9:00 AM");
   assert.equal(resets(365 * 24 * HOUR), "Resets Mar 12, 2027 at 9:00 AM");
   assert.equal(resets(-HOUR), "Resets Mar 12 at 8:00 AM");
   assert.equal(resets(5 * HOUR, "UTC", null), "Resets Mar 12 at 2:00 PM");
@@ -293,7 +297,7 @@ test("a clock the host gives replaces the one a server cannot read", () => {
   assert.doesNotMatch(without, /expires within/);
   const later = renderToStaticMarkup(<ResetInventory now={NOW + 4 * 3_600_000} observation={{ ...RESET_CREDITS, observedAtMs: NOW + 4 * 3_600_000 }} timeZone="UTC" />);
   assert.match(later, /A credit has expired since this reading/);
-  assert.match(later, /Reset 1<\/dt><dd><time[^>]*>Expired 12:00 PM</);
+  assert.match(later, /Reset 1<\/dt><dd>Expired <time[^>]*>12:00 PM</);
   assert.match(later, /Next expiry<\/dt><dd><time[^>]*>Mar 13, 3:00 PM</);
   const two = renderToStaticMarkup(
     <ResetInventory
