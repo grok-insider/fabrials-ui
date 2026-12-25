@@ -464,7 +464,9 @@ export const Words: Story = {
 // ------------------------------------------------------------------ words longer than their control
 
 const NAME = "Benachrichtigungseinstellungen für Vertragsverlängerungen";
-const ADDRESS = "https://harbour.example/contracts/2026/northern-quay/renewals-and-notices.pdf";
+/** Two words with no place to break them. */
+const ADDRESS = "renewals_and_notices_of_the_northern_quay@contracts.harbour.example";
+const FILE = "renewals_and_notices_of_the_northern_quay_countersigned.pdf";
 
 export const Long: Story = {
   render: () => (
@@ -504,15 +506,15 @@ export const Long: Story = {
             </ButtonGroup>
           </Piece>
           <Piece name="FileInput">
-            <FileInput description={ADDRESS} fileName={ADDRESS} label={`${NAME} auswählen`} onClear={nothing} />
+            <FileInput description={ADDRESS} fileName={FILE} label={`${NAME} auswählen`} onClear={nothing} />
           </Piece>
           <Piece name="Dropzone">
-            <Dropzone description={ADDRESS} label={NAME} />
+            <Dropzone description={NAME} error={`Nobody answers at ${ADDRESS}`} label={ADDRESS} />
           </Piece>
           <Piece name="FieldSet">
             <FieldSet>
               <FieldLegend>{ADDRESS}</FieldLegend>
-              <Checkbox description={ADDRESS} label={NAME} />
+              <Checkbox description={NAME} label={ADDRESS} />
             </FieldSet>
           </Piece>
         </div>

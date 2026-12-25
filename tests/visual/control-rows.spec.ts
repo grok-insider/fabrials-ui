@@ -366,7 +366,7 @@ test("a field that is off turns its control off: one ink, one cursor, no stop fo
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => document.activeElement === document.body || !document.activeElement?.closest(".fui-field"))).toBe(true);
 
-  const { ink, quiet, pieces } = await page.evaluate(() => {
+  const { ink, quiet, line, drop, pieces } = await page.evaluate(() => {
     const probe = document.body.appendChild(document.createElement("i"));
     const resolved = (value: string) => {
       probe.style.color = value;
@@ -377,6 +377,8 @@ test("a field that is off turns its control off: one ink, one cursor, no stop fo
     return {
       ink: resolved("color-mix(in oklab, var(--foreground) 45%, var(--background))"),
       quiet: resolved("var(--muted-foreground)"),
+      line: resolved("var(--fui-separator)"),
+      drop: getComputedStyle(document.querySelector(".fui-dropzone")!).border,
       pieces: [...document.querySelectorAll<HTMLElement>(".fui-field")].flatMap((field) =>
         [...field.querySelectorAll<HTMLElement>(parts)].map((part) => {
           const style = getComputedStyle(part);
@@ -389,6 +391,8 @@ test("a field that is off turns its control off: one ink, one cursor, no stop fo
   expect(pieces.filter((piece) => piece.color !== ink || piece.opacity !== "1")).toEqual([]);
   // What a press would land on says that it cannot be.
   expect(pieces.filter((piece) => piece.cursor !== "not-allowed" && !/-icon|addon|chip$|lucide/.test(piece.of))).toEqual([]);
+  // Nothing invites a drop.
+  expect(drop).toBe(`1px solid ${line}`);
   for (const words of await page.locator(".fui-field > .fui-description").all()) expect(await words.evaluate((node) => getComputedStyle(node).color)).toBe(quiet);
 });
 
@@ -483,7 +487,7 @@ test("forced colors: what is off is grey in every piece, and what is wrong has a
   });
   const inks = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>(".fui-field")].flatMap((field) =>
-      [...field.querySelectorAll<HTMLElement>(".fui-input, .fui-input-otp-slot, .fui-number-field-step, .fui-button, .fui-toggle, .fui-combobox-chip-remove, .fui-select-icon svg, .fui-dropzone-icon")].map((part) => ({
+      [...field.querySelectorAll<HTMLElement>(".fui-input, .fui-input-otp-slot, .fui-number-field-step, .fui-button, .fui-toggle, .fui-combobox-chip-remove, .fui-select-icon svg, .fui-search-input-icon, .fui-dropzone-icon")].map((part) => ({
         of: `${field.querySelector(".fui-label")!.textContent}: ${part.getAttribute("class")}`,
         color: getComputedStyle(part).color,
       })),
