@@ -131,7 +131,8 @@
     min-inline-size: var(--fui-size);
     min-height: var(--fui-size);
     max-width: 100%;
-    padding: 0 var(--fui-size-pad);
+    /* The room over and under it is for a label of two lines: on one it is within the height. */
+    padding: min(0.25rem, (var(--fui-size) - var(--fui-leading-sm)) / 2 - 1px) var(--fui-size-pad);
     border: 1px solid var(--fui-button-border);
     border-radius: var(--fui-radius-md);
     background: var(--fui-button-bg);

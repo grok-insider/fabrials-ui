@@ -151,7 +151,7 @@ test("a group of sliders is one grid of rows", () => {
   assert.match(auto, /<div class="fui-slider-group" data-columns="auto">/);
   const group = declared(styles, ".fui-slider-group");
   assert.equal(group.display, "grid");
-  assert.equal(group["grid-template-columns"], "auto minmax(0, 1fr) auto");
+  assert.equal(group["grid-template-columns"], "fit-content(50%) minmax(0, 1fr) auto");
   assert.equal(declared(styles, ".fui-slider-group > .fui-slider", "@supports (grid-template-columns: subgrid)")["grid-template-columns"], "subgrid");
   assert.equal(declared(styles, ".fui-slider-group", "@container fui-slider-group (max-width: 28rem)")["grid-template-columns"], "minmax(0, 1fr)");
   assert.equal(declared(styles, '.fui-slider-group[data-columns="auto"]')["grid-template-columns"], "repeat(auto-fit, minmax(14rem, 1fr))");

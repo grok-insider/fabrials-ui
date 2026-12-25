@@ -125,7 +125,6 @@
   .fui-combobox-input,
   .fui-combobox-chips-input {
     min-inline-size: 0;
-    text-overflow: ellipsis;
   }
   /* The key that empties the field, then the one that opens the list. */
   .fui-combobox-key {

@@ -27,6 +27,7 @@
   .fui-input,
   .fui-number-field-input {
     padding: 0 var(--fui-size-pad, var(--fui-space-3));
+    text-overflow: ellipsis;
     font: inherit;
     font-size: var(--fui-size-text, var(--fui-text-sm));
     font-weight: var(--fui-weight-regular);
@@ -454,17 +455,16 @@
   /* A file picker is a label styled as a button over a hidden input: the label draws the input's focus. */
   .fui-file-input {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-1-5);
     min-inline-size: 0;
+    overflow-wrap: break-word;
   }
   .fui-file-input-row {
     display: flex;
     align-items: center;
     gap: var(--fui-space-2);
     min-inline-size: 0;
-  }
-  .fui-file-input-button {
-    flex: none;
   }
   .fui-file-input-button:has(input:focus-visible) {
     outline: 2px solid var(--fui-focus);
@@ -473,9 +473,10 @@
   .fui-file-input[data-invalid] .fui-file-input-button {
     border-color: var(--fui-danger-ink);
   }
+  /* The name gives way to the button, down to a hint of itself; then the button wraps. */
   .fui-file-input-name {
-    flex: 0 1 auto;
-    min-inline-size: 0;
+    flex: 0 1000 auto;
+    min-inline-size: 2rem;
     overflow: hidden;
     color: var(--muted-foreground);
     font-size: var(--fui-text-sm);
@@ -567,12 +568,15 @@
     font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-sm);
   }
-  /* Its rows keep their height when a taller neighbour stretches the field. */
+  /* Its rows keep their height when a taller neighbour stretches the field, and its column its width when a word (an address in an
+     error) is longer. */
   .fui-field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--fui-space-1-5);
     min-width: 0;
+    overflow-wrap: break-word;
   }
   /* What stands under a control or under the name of one: a line about it, or what went wrong. */
   .fui-field .fui-description,
@@ -593,6 +597,7 @@
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-sm);
+    overflow-wrap: anywhere;
   }
   .fui-field-legend[data-variant="title"] {
     font-size: var(--fui-text-md);

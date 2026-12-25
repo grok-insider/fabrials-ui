@@ -24,6 +24,7 @@ import {
   FieldSet,
   FieldLegend,
   FileInput,
+  FilterChip,
   IconButton,
   Input,
   InputGroup,
@@ -454,6 +455,60 @@ export const Words: Story = {
           </div>
         </Frame>
       </Block>
+    </Page>
+  ),
+};
+
+// ------------------------------------------------------------------ words longer than their control
+
+const NAME = "Benachrichtigungseinstellungen für Vertragsverlängerungen";
+const ADDRESS = "https://harbour.example/contracts/2026/northern-quay/renewals-and-notices.pdf";
+
+export const Long: Story = {
+  render: () => (
+    <Page title="Long words" description="In the column of a phone, words that do not fit wrap or are cut. Nothing leaves the column.">
+      <section>
+        <div style={{ display: "grid", gap: "var(--fui-space-5)", gridTemplateColumns: "minmax(0, 1fr)", maxInlineSize: "20rem" }}>
+          <Piece name="Field">
+            <Field error={`Nobody answers at ${ADDRESS}`} label={NAME} required>
+              <Input defaultValue={ADDRESS} />
+            </Field>
+          </Piece>
+          <Piece name="NativeSelect">
+            <NativeSelect aria-label="Notice">
+              <option>{NAME}</option>
+            </NativeSelect>
+          </Piece>
+          <Piece name="FilterChip">
+            <FilterChip label={NAME} onRemove={nothing} value={ADDRESS} />
+          </Piece>
+          <Piece name="ToggleGroup">
+            <ToggleGroup aria-label="Notice" defaultValue={["all"]}>
+              <ToggleGroupItem value="all">Benachrichtigungen</ToggleGroupItem>
+              <ToggleGroupItem value="some">Vertragsverlängerungen</ToggleGroupItem>
+              <ToggleGroupItem value="address">{ADDRESS}</ToggleGroupItem>
+            </ToggleGroup>
+          </Piece>
+          <Piece name="Slider">
+            <Slider defaultValue={40} label={NAME} unit="Verträge" />
+          </Piece>
+          <Piece name="Button">
+            <Button>{NAME}</Button>
+          </Piece>
+          <Piece name="FileInput">
+            <FileInput description={ADDRESS} fileName={ADDRESS} label={`${NAME} auswählen`} onClear={nothing} />
+          </Piece>
+          <Piece name="Dropzone">
+            <Dropzone description={ADDRESS} label={NAME} />
+          </Piece>
+          <Piece name="FieldSet">
+            <FieldSet>
+              <FieldLegend>{ADDRESS}</FieldLegend>
+              <Checkbox description={ADDRESS} label={NAME} />
+            </FieldSet>
+          </Piece>
+        </div>
+      </section>
     </Page>
   ),
 };

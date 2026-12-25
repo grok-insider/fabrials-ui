@@ -154,8 +154,9 @@
       background: GrayText;
     }
   }
+  /* A long name wraps at half of the row, so there is a track to drag. */
   .fui-slider[data-label] {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr) auto;
   }
   .fui-slider-label {
     min-inline-size: 0;
@@ -173,7 +174,7 @@
   }
   .fui-slider-group {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr) auto;
     align-items: center;
     column-gap: var(--fui-space-3);
     row-gap: var(--fui-space-3);
@@ -182,7 +183,7 @@
   .fui-slider-group > .fui-slider {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr) auto;
     align-items: center;
   }
   @supports (grid-template-columns: subgrid) {

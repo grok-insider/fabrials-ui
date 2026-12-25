@@ -317,7 +317,7 @@
     justify-content: center;
     gap: var(--fui-space-1-5);
     min-height: calc(var(--fui-size, var(--fui-control-height)) - 6px);
-    padding: 0 var(--fui-size-pad, var(--fui-space-3));
+    padding: min(0.25rem, (var(--fui-size, var(--fui-control-height)) - 6px - var(--fui-leading-sm)) / 2) var(--fui-size-pad, var(--fui-space-3));
     border: 0;
     border-radius: calc(var(--fui-radius-md) - 2px);
     background: transparent;
@@ -326,6 +326,7 @@
     font-size: var(--fui-size-text, var(--fui-text-sm));
     font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-sm);
+    overflow-wrap: anywhere;
     cursor: pointer;
     transition:
       background-color var(--fui-duration) var(--fui-ease),
@@ -482,22 +483,17 @@
     pointer-events: none;
   }
   .fui-filter-chip-text {
-    display: flex;
-    gap: var(--fui-space-1);
-    min-inline-size: 0;
-  }
-  .fui-filter-chip-label {
-    flex: none;
-    color: var(--muted-foreground);
-    font-weight: var(--fui-weight-regular);
-  }
-  .fui-filter-chip-value {
     min-inline-size: 0;
     /* The ear of a last "g" leans out of its box by half a pixel. */
     padding-inline-end: 1px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .fui-filter-chip-label {
+    margin-inline-end: var(--fui-space-1);
+    color: var(--muted-foreground);
+    font-weight: var(--fui-weight-regular);
   }
   .fui-filter-chip-remove,
   .fui-combobox-chip-remove {

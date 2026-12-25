@@ -12,7 +12,7 @@ async function open(page: Page, name: string, theme = "light", width = 1440) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const name of ["sizes", "off", "wrong", "read-only", "words"]) references(`control-rows-${name}`, `tests-control-rows--${name}`, { ready: "#storybook-root h1" });
+for (const name of ["sizes", "off", "wrong", "read-only", "words", "long"]) references(`control-rows-${name}`, `tests-control-rows--${name}`, { ready: "#storybook-root h1" });
 
 for (const [theme, width] of [["light", 390], ["dark", 1440]] as const) {
   test(`the open list of several, ${theme} ${width}`, async ({ page }) => {
@@ -146,6 +146,22 @@ test("after the chips the input stays on their line until what is typed needs on
   expect(await input.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await input.fill("");
   expect(await height()).toBe(40);
+});
+
+test("words longer than their control stay in its column, a file keeps a hint of its name and a slider a track to drag", async ({ page }) => {
+  await open(page, "long");
+  const columns = await page.locator("[data-piece]").evaluateAll((pieces) => pieces.map((piece) => [(piece as HTMLElement).dataset.piece, piece.clientWidth, piece.scrollWidth]));
+  expect(columns.filter(([, column, words]) => column !== 320 || words !== 320)).toEqual([]);
+  const width = (selector: string) => page.locator(selector).evaluate((node) => node.getBoundingClientRect().width);
+  expect(await width(".fui-slider-track")).toBeGreaterThan(48);
+  expect(await width(".fui-file-input-name")).toBeGreaterThanOrEqual(32);
+  // A label of several lines stands off the edges of its button.
+  const label = await page.locator('[data-piece="Button"] .fui-button').evaluate((node) => {
+    const words = document.createRange();
+    words.selectNodeContents(node);
+    return words.getBoundingClientRect().top - node.getBoundingClientRect().top;
+  });
+  expect(label).toBeGreaterThanOrEqual(5);
 });
 
 test("nothing moves when a control takes the focus", async ({ page }) => {
