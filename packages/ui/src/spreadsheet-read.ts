@@ -3,7 +3,8 @@
  * is read by hand and inflated with DecompressionStream, and the SpreadsheetML is read by a small XML reader. What it reads:
  * values, shared and inline strings, formula results (not formulas' recalculation), dates in both date systems, the common
  * number formats, several sheets (hidden ones are left out), column widths, merged cells and frozen panes. What it does
- * not: the old binary .xls, .ods, password-protected workbooks, charts, pictures, styles and conditional formats.
+ * not: the old binary .xls, .ods, password-protected workbooks, charts, pictures, styles, conditional formats, and that a
+ * row is hidden, so it is shown.
  * Import it from "@fabrials/ui/spreadsheet".
  */
 

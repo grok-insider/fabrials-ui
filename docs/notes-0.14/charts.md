@@ -129,6 +129,7 @@ Written again, a row for each prop: `series-chart`, `chart-legend`, `calendar`, 
 - "Move `recharts`, `embla-carousel-react`, `cmdk` and `react-resizable-panels` to optional peers or subpaths": `recharts` is gone.
 - "`DatePicker` and `DateRangePicker` have no `size`" (`controls.md`): closed.
 - New: a date picker that is read only. A `Select` and a `Combobox` can be, since *controls*, and a picker cannot.
+- New: a row that a workbook hides is shown, because all the rows of a sheet are of one height. It always was; a hidden column and a hidden sheet are left out.
 - "More chart kinds": open. A new kind is a function that places its values (`chart-logic.ts`) and one path.
 - For who asks whether a native scroller could replace Embla: not without losing props. `opts`, `plugins`, `setApi` and what `useCarousel().api` returns are Embla's own types, so `loop`, `dragFree`, `duration`, the plugins and dragging with a mouse would go. It would save about 7 of the 13 KB in gzip.
 
