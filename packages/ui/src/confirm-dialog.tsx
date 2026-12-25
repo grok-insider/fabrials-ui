@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { Button, type ButtonProps } from "./controls";
+import { Button, type ButtonProps } from "./button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,7 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "./dialog";
-import { Alert, AlertDescription } from "./display";
+import { Alert, AlertDescription } from "./alert";
 import { classes } from "./shared";
 
 export type ConfirmResult = { ok: true } | { ok: false; error: string };

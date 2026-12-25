@@ -4,7 +4,7 @@
 import * as React from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { X } from "lucide-react";
-import { Button } from "./controls";
+import { Button } from "./button";
 import { classes as cn } from "./shared";
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {

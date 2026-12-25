@@ -6,8 +6,8 @@ import useEmblaCarousel, {
   type UseEmblaCarouselType,
 } from "embla-carousel-react"
 
-import { classes as cn } from "./shared";
-import { Button } from "./controls"
+import { assignRef, classes as cn } from "./shared";
+import { Button } from "./button"
 import { carouselKeyMove, carouselNameProblem, carouselOffKey, carouselOwnsKey } from "./carousel-logic"
 import { useDirection, type TextDirection } from "./direction"
 import { useReducedMotion } from "./reduced-motion"
@@ -237,8 +237,7 @@ function CarouselItem({ className, ref, ...props }: React.ComponentProps<"div">)
     <div
       ref={(node) => {
         own.current = node
-        if (typeof ref === "function") return ref(node)
-        if (ref) ref.current = node
+        return assignRef(ref, node)
       }}
       role="group"
       aria-roledescription="slide"

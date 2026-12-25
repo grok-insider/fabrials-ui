@@ -2,7 +2,7 @@
 
 import { useRef, type ComponentProps } from "react";
 import { Check, Copy } from "lucide-react";
-import { Button } from "./controls";
+import { Button } from "./button";
 import { CopyStatus } from "./copy-status";
 import { useLabels } from "./labels";
 import { classes } from "./shared";

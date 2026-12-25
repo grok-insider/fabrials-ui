@@ -17,7 +17,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { Mic, Square } from "lucide-react";
-import { Button } from "./controls";
+import { Button } from "./button";
 import { AudioPlayer } from "./media-player";
 import {
   canRecord,
@@ -39,7 +39,7 @@ import {
   type RecorderTake,
 } from "./recorder-logic";
 import { useLocale } from "./labels";
-import { classes } from "./shared";
+import { assignRef, classes } from "./shared";
 import { claimSound, releaseSound } from "./sound-bus";
 
 /** Why the microphone gave nothing: which status it led to, whether it happened on the way in or mid-take, and what the browser threw. */
@@ -678,8 +678,7 @@ export function RecorderPanel({ recorder, onSubmit, onAgain, action, pending = f
       recordRef={recordRef}
       ref={(element) => {
         panel.current = element;
-        if (typeof ref === "function") ref(element);
-        else if (ref) ref.current = element;
+        return assignRef(ref, element);
       }}
       slow={slow}
       status={status}

@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { canonicalSize } from "./canonical-size";
-import type { Tone } from "./display";
+import type { Tone } from "./variants";
 import { classes } from "./shared";
 
 export type ActivityCell = {

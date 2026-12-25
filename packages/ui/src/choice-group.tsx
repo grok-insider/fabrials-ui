@@ -20,7 +20,7 @@ import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Check, CircleCheck, CircleHelp, CircleX, Info } from "lucide-react";
 import { choiceKey, choiceMarker, hotkeyAllowed, matchesChoiceKey, outsideDialog, type ChoiceMarkers } from "./choice-keys";
-import { Alert, AlertTitle } from "./display";
+import { Alert, AlertTitle } from "./alert";
 import { classes } from "./shared";
 
 export type ChoiceResult = "correct" | "incorrect" | "missed";

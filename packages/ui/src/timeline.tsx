@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import type { Tone } from "./display";
+import type { Tone } from "./variants";
 import { classes } from "./shared";
 
 export function Timeline({ className, ...props }: ComponentProps<"ol">) {

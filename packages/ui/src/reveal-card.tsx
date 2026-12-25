@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { hotkeyAllowed, outsideDialog, ratingKey } from "./choice-keys";
 import { Kbd } from "./kbd";
-import { classes } from "./shared";
+import { assignRef, classes } from "./shared";
 
 export type RevealCardProps = Omit<ComponentProps<"article">, "children"> & {
   /** The question side: always shown. */
@@ -113,8 +113,7 @@ export function RevealCard({
       className={classes("fui-reveal-card", className)}
       ref={(node) => {
         card.current = node;
-        if (typeof ref === "function") return ref(node);
-        if (ref) ref.current = node;
+        return assignRef(ref, node);
       }}
     >
       <div className="fui-reveal-card-front">{front}</div>

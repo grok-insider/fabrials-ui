@@ -6,8 +6,8 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import type { ButtonStyleProps } from "./button-variants";
-import { Button } from "./controls";
-import { StatePanel, type StatePanelProps } from "./patterns";
+import { Button } from "./button";
+import { StatePanel, type StatePanelProps } from "./state-panel";
 import { classes } from "./shared";
 import { CopyButton } from "./snippet";
 

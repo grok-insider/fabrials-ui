@@ -5,7 +5,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { ChevronDown } from "lucide-react";
-import { Button } from "./controls";
+import { Button } from "./button";
 import { classes } from "./shared";
 
 /** Data attributes and class as one loosely typed bag: Base UI's prop types do not list `data-*`. */

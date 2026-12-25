@@ -1,0 +1,112 @@
+import type { ComponentProps, ReactNode, Ref } from "react";
+import { classes } from "./shared";
+
+export type HeadingLevel = 1 | 2 | 3 | 4;
+/** What a caller may set on the heading element itself: `tabIndex={-1}` so code can focus it, an `id`, a `data-*`. */
+export type HeadingProps = Omit<ComponentProps<"h1">, "children" | "className" | "ref">;
+
+export function PageHeader({
+  title,
+  description,
+  actions,
+  eyebrow,
+  headingLevel = 1,
+  headingRef,
+  headingProps,
+  className,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  /** Context above the title, e.g. a Breadcrumb. Sentence case, not a tracked label. */
+  eyebrow?: ReactNode;
+  /** The heading element (default 1). The look is the page title's at every level. */
+  headingLevel?: HeadingLevel;
+  /** The heading element, for code that moves focus to it (give it `headingProps={{ tabIndex: -1 }}`). */
+  headingRef?: Ref<HTMLHeadingElement>;
+  headingProps?: HeadingProps;
+  className?: string;
+}) {
+  const Heading = `h${headingLevel}` as "h1";
+  return (
+    <header className={classes("fui-page-header", className)}>
+      <div className="fui-page-heading">
+        {eyebrow && <div className="fui-eyebrow">{eyebrow}</div>}
+        <Heading {...headingProps} ref={headingRef} className="fui-page-title">
+          {title}
+        </Heading>
+        {description && <p className="fui-description">{description}</p>}
+      </div>
+      {actions && <div className="fui-actions">{actions}</div>}
+    </header>
+  );
+}
+
+export function SectionHeader({
+  title,
+  description,
+  actions,
+  aside,
+  headingLevel = 2,
+  headingRef,
+  headingProps,
+  className,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  /**
+   * A tag beside the title (a count, a status: "Connected mailboxes" `3 of 10`), outside the heading element so the
+   * heading's accessible name stays the title. It sits on the title's line and wraps below it when the header is
+   * narrow. Nothing changes without it (`false`, `null` and `""` mean no aside; a count of `0` is a tag).
+   */
+  aside?: ReactNode;
+  /** The heading element (default 2). The look is the section title's at every level. */
+  headingLevel?: HeadingLevel;
+  /** The heading element, for code that moves focus to it (give it `headingProps={{ tabIndex: -1 }}`). */
+  headingRef?: Ref<HTMLHeadingElement>;
+  headingProps?: HeadingProps;
+  className?: string;
+}) {
+  const Heading = `h${headingLevel}` as "h2";
+  return (
+    <header className={classes("fui-section-header", className)}>
+      <div className="fui-section-heading">
+        {aside || aside === 0 ? (
+          <div className="fui-section-heading-row">
+            <Heading {...headingProps} ref={headingRef} className="fui-section-title">
+              {title}
+            </Heading>
+            <span className="fui-section-aside">{aside}</span>
+          </div>
+        ) : (
+          <Heading {...headingProps} ref={headingRef} className="fui-section-title">
+            {title}
+          </Heading>
+        )}
+        {description && <p className="fui-description">{description}</p>}
+      </div>
+      {actions && <div className="fui-actions">{actions}</div>}
+    </header>
+  );
+}
+
+export function CollectionToolbar({
+  search,
+  filters,
+  actions,
+  label = "Collection controls",
+}: {
+  search?: ReactNode;
+  filters?: ReactNode;
+  actions?: ReactNode;
+  label?: string;
+}) {
+  return (
+    <div className="fui-collection-toolbar" role="group" aria-label={label}>
+      {search && <div className="fui-search">{search}</div>}
+      {filters && <div className="fui-filters">{filters}</div>}
+      {actions && <div className="fui-actions">{actions}</div>}
+    </div>
+  );
+}

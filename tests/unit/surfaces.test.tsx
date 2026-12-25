@@ -133,7 +133,7 @@ test("overflows: more than a pixel on either axis", () => {
 });
 
 test("every scroll region asks the same hook", () => {
-  for (const file of ["packages/ui/src/display.tsx", "packages/ui/src/code-panel.tsx", "packages/ui/src/snippet.tsx", "packages/ai-ui/src/code-block.tsx"]) {
+  for (const file of ["packages/ui/src/table.tsx", "packages/ui/src/code-panel.tsx", "packages/ui/src/snippet.tsx", "packages/ai-ui/src/code-block.tsx"]) {
     const text = read(file);
     assert.match(text, /useOverflowTabStop\(/, file);
     assert.doesNotMatch(text, /tabIndex=\{0\}/, file);

@@ -14,8 +14,9 @@ import {
 } from "react";
 import { CircleAlert } from "lucide-react";
 import type { ConfirmResult } from "./confirm-dialog";
-import { Button, NativeCheckbox } from "./controls";
-import { classes } from "./shared";
+import { Button } from "./button";
+import { NativeCheckbox } from "./native-checkbox";
+import { assignRef, classes } from "./shared";
 
 export type InlineConfirmAcknowledgement = {
   /** The sentence beside the box: what the person agrees to. */
@@ -216,8 +217,7 @@ function InlineConfirmBlock({
       }}
       ref={(node) => {
         root.current = node;
-        if (typeof ref === "function") return ref(node);
-        if (ref) ref.current = node;
+        return assignRef(ref, node);
       }}
     >
       <div className="fui-inline-confirm-text">

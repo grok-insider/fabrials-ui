@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { Fragment, type ComponentProps, type ReactNode } from "react";
-import { Button } from "./controls";
+import { Button } from "./button";
 import { Kbd, KbdGroup } from "./kbd";
 import { classes } from "./shared";
 

@@ -4,7 +4,7 @@
 // must reach the inner Button. Rendered on the server, the clone would be of the tooltip root, which drops them.
 
 import type { ReactNode } from "react";
-import { Button, type ButtonProps } from "./controls";
+import { Button, type ButtonProps } from "./button";
 import { keyShortcutsValue, type ControlShortcut } from "./shortcut";
 import { IconTooltipContent, Tooltip, TooltipTrigger } from "./tooltip";
 

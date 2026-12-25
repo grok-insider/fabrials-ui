@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { AlertLabels } from "./alert";
-import { Button } from "./controls";
+import { Button } from "./button";
 import { useLabels } from "./labels";
 import { prefersReducedMotion } from "./reduced-motion";
 

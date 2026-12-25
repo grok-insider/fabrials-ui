@@ -5,7 +5,7 @@ import { useId, useRef, useState, type ComponentProps, type ReactNode } from "re
 import { X } from "lucide-react";
 import { buttonVariants, type ButtonStyleProps } from "./button-variants";
 import { IconButton } from "./icon-button";
-import { classes } from "./shared";
+import { assignRef, classes } from "./shared";
 import { TruncatedText } from "./truncated-text";
 
 export type FileInputProps = Omit<
@@ -89,8 +89,7 @@ export function FileInput({
             aria-invalid={error ? true : input["aria-invalid"]}
             ref={(node) => {
               own.current = node;
-              if (typeof ref === "function") return ref(node);
-              if (ref) ref.current = node;
+              return assignRef(ref, node);
             }}
             onChange={(event) => {
               onChange?.(event);

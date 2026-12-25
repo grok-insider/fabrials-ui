@@ -2,9 +2,9 @@
 // Origin: Fabrials, 0.12 (from Radiant's feature error boundary).
 
 import { Component, createRef, type ErrorInfo, type ReactNode } from "react";
-import { Button } from "./controls";
+import { Button } from "./button";
 import { useLabels } from "./labels";
-import { StatePanel, type StatePanelProps } from "./patterns";
+import { StatePanel, type StatePanelProps } from "./state-panel";
 
 export type ErrorBoundaryLabels = {
   title: string;

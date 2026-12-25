@@ -6,7 +6,7 @@ import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { canonicalSize } from "./canonical-size";
 import { useLabels } from "./labels";
-import { classes, type StyledProps } from "./shared";
+import { assignRef, classes, type StyledProps } from "./shared";
 import { toggleVariants, type ToggleSize, type ToggleVariant } from "./variants";
 
 export { toggleVariants, type ToggleSize, type ToggleVariant } from "./variants";
@@ -23,8 +23,7 @@ function useSlidingIndicator(ref?: Ref<HTMLDivElement>) {
   const setNode = useCallback(
     (element: HTMLDivElement | null) => {
       node.current = element;
-      if (typeof ref === "function") ref(element);
-      else if (ref) ref.current = element;
+      return assignRef(ref, element);
     },
     [ref],
   );

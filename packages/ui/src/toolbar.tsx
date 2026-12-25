@@ -6,8 +6,8 @@ import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
 import type { IconButtonSize } from "./icon-button";
 import { keyShortcutsValue, type ControlShortcut } from "./shortcut";
 import { IconTooltipContent, Tooltip, TooltipTrigger } from "./tooltip";
-import { classes, type StyledProps } from "./shared";
-import type { ButtonProps } from "./controls";
+import { assignRef, classes, type StyledProps } from "./shared";
+import type { ButtonProps } from "./button";
 
 type Named = { "aria-label": string; "aria-labelledby"?: never } | { "aria-labelledby": string; "aria-label"?: never };
 
@@ -178,8 +178,7 @@ export function ToolbarButton({
       focusableWhenDisabled={hidden ? false : focusableWhenDisabled}
       ref={(node: HTMLButtonElement | null) => {
         own.current = node;
-        if (typeof ref === "function") return ref(node);
-        if (ref) ref.current = node;
+        return assignRef(ref, node);
       }}
     >
       {children}

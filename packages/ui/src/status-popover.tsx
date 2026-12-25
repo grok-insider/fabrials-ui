@@ -1,7 +1,7 @@
 // Origin: Fabrials, 0.8 (promoted from Open Email's ui/status-details.tsx and its rules in app/styles/navigation.css).
 
 import type { ComponentProps, ReactNode } from "react";
-import { Button } from "./controls";
+import { Button } from "./button";
 import {
   Popover,
   PopoverContent,

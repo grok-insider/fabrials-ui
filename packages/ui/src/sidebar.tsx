@@ -7,8 +7,10 @@ import { useRender } from "@base-ui/react/use-render";
 import { PanelLeftIcon, XIcon } from "lucide-react";
 import { canonicalSize } from "./canonical-size";
 import { classes as cn } from "./shared";
-import { Button, Input } from "./controls";
-import { Separator, Skeleton } from "./display";
+import { Button } from "./button";
+import { Input } from "./input";
+import { Separator } from "./separator";
+import { Skeleton } from "./skeleton";
 import {
   Sheet,
   SheetClose,
@@ -19,7 +21,7 @@ import {
 } from "./dialog";
 import { useDirection } from "./direction";
 import { IconButton, type IconButtonProps } from "./icon-button";
-import { SearchInput, type SearchInputProps } from "./inputs";
+import { SearchInput, type SearchInputProps } from "./search-input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { sidebarTooltipSide, type SidebarSide } from "./sidebar-side";
 import { SidebarInsetContext } from "./sidebar-inset-context";

@@ -2,7 +2,7 @@
 
 import { useId, type ComponentProps, type ReactNode, type Ref } from "react";
 import { classes } from "./shared";
-import type { HeadingLevel, HeadingProps } from "./patterns";
+import type { HeadingLevel, HeadingProps } from "./page-header";
 
 export type SettingsSectionProps = Omit<ComponentProps<"section">, "title"> & {
   title: ReactNode;

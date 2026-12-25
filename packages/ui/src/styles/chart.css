@@ -174,9 +174,9 @@
     display: block;
     overflow: visible;
   }
-  /* The area under the line is drawn as horizontal scanlines (1 px every 3), which stay crisp however wide the line is. */
-  .fui-sparkline-hatched {
-    opacity: 0.5;
+  .fui-sparkline-area {
+    fill: currentColor;
+    fill-opacity: 0.14;
   }
   .fui-sparkline-line {
     fill: none;

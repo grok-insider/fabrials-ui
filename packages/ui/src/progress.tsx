@@ -5,7 +5,7 @@ import { Progress as BaseProgress } from "@base-ui/react/progress";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
 import { canonicalSize } from "./canonical-size";
 import { useLocale } from "./labels";
-import type { Tone } from "./display";
+import type { Tone } from "./variants";
 import { classes, type StyledProps } from "./shared";
 import { numberFormat } from "./intl";
 

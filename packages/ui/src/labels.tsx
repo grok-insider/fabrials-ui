@@ -6,7 +6,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { CalendarLabels, DatePickerLabels } from "./calendar";
 import type { SeriesChartLabels } from "./chart";
 import type { CodePanelLabels } from "./code-panel";
-import type { TableLabels } from "./display";
+import type { TableLabels } from "./table";
 import type { ErrorBoundaryLabels } from "./error-boundary";
 import type { RepoInfoLabels } from "./files";
 import type { FilterChipLabels } from "./filter-chip";

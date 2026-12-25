@@ -4,7 +4,8 @@
 import { canonicalSize } from "./canonical-size";
 import { classes } from "./shared";
 
-export type BadgeTone = "neutral" | "info" | "success" | "warning" | "danger" | "accent";
+export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
+export type BadgeTone = Tone | "accent";
 export type BadgeVariant = "soft" | "outline" | "solid";
 export type BadgeSize = "sm" | "default" | "md" | "lg";
 

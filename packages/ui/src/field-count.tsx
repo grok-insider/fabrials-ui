@@ -2,7 +2,7 @@
 // The counter under a field (0.12). The count itself is `count.ts`; this is the row a person reads and the region a screen
 // reader hears, with the limit crossing said once.
 
-import { useEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import {
   COUNT_LABELS,
   countLevel,
@@ -109,4 +109,12 @@ export function countId(id: string | undefined, generated: string) {
 /** The described-by a field ends up with: its own, then the counter's. */
 export function mergeDescribedBy(own: string | undefined, added: string | undefined) {
   return [own, added].filter(Boolean).join(" ") || undefined;
+}
+
+/** What a field holds, whether the host holds it or the field does, and the value the counter reads a frame later. */
+export function useCountedValue(value: string | number | readonly string[] | undefined, defaultValue: string | number | readonly string[] | undefined) {
+  const [typed, setTyped] = useState(() => (defaultValue == null ? "" : String(defaultValue)));
+  const text = value === undefined ? typed : String(value ?? "");
+  const shown = useDeferredValue(text);
+  return { shown, track: (next: string) => setTyped(next) };
 }

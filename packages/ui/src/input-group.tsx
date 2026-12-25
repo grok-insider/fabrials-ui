@@ -3,7 +3,9 @@
 
 import type * as React from "react";
 import { classes as cn } from "./shared";
-import { Button, Input, Textarea } from "./controls";
+import { Button } from "./button";
+import { Input } from "./input";
+import { Textarea } from "./textarea";
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (

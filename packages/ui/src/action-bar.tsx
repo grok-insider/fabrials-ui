@@ -2,7 +2,7 @@
 // Origin: Radiant's session bar and conversation dock (the behaviour only). 0.12.
 
 import { useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode, type RefObject } from "react";
-import { classes } from "./shared";
+import { assignRef, classes } from "./shared";
 
 export type ActionBarProps = ComponentProps<"div"> & {
   /** Secondary actions and status, at the start. */
@@ -46,8 +46,7 @@ export function ActionBar({ start, end, containerRef, className, children, ref, 
       className={classes("fui-action-bar", className)}
       ref={(node) => {
         bar.current = node;
-        if (typeof ref === "function") return ref(node);
-        if (ref) ref.current = node;
+        return assignRef(ref, node);
       }}
     >
       {start ? <div className="fui-action-bar-start">{start}</div> : null}

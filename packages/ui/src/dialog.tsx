@@ -10,23 +10,16 @@ import {
   useState,
   type ComponentProps,
   type ReactNode,
-  type Ref,
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 import { X } from "lucide-react";
-import { Button } from "./controls";
-import { classes, type StyledProps } from "./shared";
+import { Button } from "./button";
+import { assignRef, classes, type StyledProps } from "./shared";
 
 type ButtonVariant = ComponentProps<typeof Button>["variant"];
-
-/** Hands one element to several refs (a callback ref or a ref object each). */
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) (ref as RefObject<T | null>).current = value;
-}
 
 type OpenChangeDetails = { reason: string; event: Event; cancel(): void };
 

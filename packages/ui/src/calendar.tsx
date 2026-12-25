@@ -22,7 +22,7 @@ import {
   type DateMatcher,
   type DateRange,
 } from "./dates";
-import { classes } from "./shared";
+import { assignRef, classes } from "./shared";
 import { dateFormat } from "./intl";
 
 export { firstDayOfWeek, isSameDay, matchesDate, parseISODate, toISODate, type DateMatcher, type DateRange } from "./dates";
@@ -234,8 +234,7 @@ export function Calendar(props: CalendarProps) {
       {...rest}
       ref={(node) => {
         root.current = node;
-        if (typeof ref === "function") ref(node);
-        else if (ref) ref.current = node;
+        return assignRef(ref, node);
       }}
       data-slot="calendar"
       data-mode={mode}
@@ -405,8 +404,7 @@ function PickerShell({
               ref={(node) => {
                 triggerRef.current = node;
                 const ref = trigger.ref;
-                if (typeof ref === "function") ref(node);
-                else if (ref) ref.current = node;
+                return assignRef(ref, node);
               }}
               type="button"
               id={id}

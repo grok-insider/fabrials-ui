@@ -49,6 +49,13 @@ test("the modules of the pure helpers and the hook-free components carry no dire
     "timeline.tsx",
     "activity-strip.tsx",
     "file-size.tsx",
+    "badge.tsx",
+    "table-parts.tsx",
+    "native-controls.tsx",
+    "stat.tsx",
+    "page-header.tsx",
+    "state-panel.tsx",
+    "layouts.tsx",
     "index.ts",
   ])
     plain("ui", file);
@@ -194,15 +201,6 @@ test("each helper is still exported from the module it used to live in and from 
   assert.equal(loading.placeholderList, placeholderList);
   for (const [name, helper] of Object.entries({ formatBytes, formatRelativeTime, formatAbsoluteTime, fileTypeLabel, avatarInitials, avatarTint, toISODate, parseISODate, isSameDay, matchesDate, firstDayOfWeek, acceptsFile, sortFiles, placeholderText, placeholderList, groupByRecency, activityLevel }))
     assert.equal((ui as Record<string, unknown>)[name], helper, `index lost ${name}`);
-  const display = await import("../../packages/ui/src/display");
-  const data = await import("../../packages/ui/src/data");
-  assert.equal(display.Card, Card);
-  assert.equal(display.Alert, Alert);
-  assert.equal(display.Separator, Separator);
-  assert.equal(display.Skeleton, Skeleton);
-  assert.equal(data.StatusDot, StatusDot);
-  assert.equal(data.StatGroup, StatGroup);
-  assert.equal(data.DescriptionList, DescriptionList);
   assert.equal(ui.Card, Card);
   assert.equal(ui.StatusDot, StatusDot);
 });

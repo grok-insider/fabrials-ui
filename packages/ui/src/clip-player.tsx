@@ -19,9 +19,9 @@ import {
   type ClipSpeed,
   type ClipState,
 } from "./clip-logic";
-import { Button, type ButtonProps } from "./controls";
+import { Button, type ButtonProps } from "./button";
 import { Spinner } from "./spinner";
-import { classes } from "./shared";
+import { assignRef, classes } from "./shared";
 import { claimSound, releaseSound } from "./sound-bus";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
 
@@ -373,8 +373,7 @@ export function ClipButton({
       }}
       ref={(element) => {
         node.current = element;
-        if (typeof ref === "function") ref(element);
-        else if (ref) ref.current = element;
+        return assignRef(ref, element);
       }}
       size={iconOnly ? ICON_SIZES[size] : size}
       variant={variant}

@@ -6,7 +6,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { SidebarMenuButton } from "./sidebar";
-import { classes } from "./shared";
+import { assignRef, classes } from "./shared";
 
 type Layout = "block" | "inline";
 type Setup = { layout: Layout; contain: boolean };
@@ -106,8 +106,7 @@ export function NavSwitcherContent({ label, listLabel, children, footer, classNa
   const popup = useRef<HTMLDivElement | null>(null);
   const setRef = (node: HTMLDivElement | null) => {
     popup.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) (ref as { current: HTMLDivElement | null }).current = node;
+    return assignRef(ref, node);
   };
   return (
     <PopoverContent

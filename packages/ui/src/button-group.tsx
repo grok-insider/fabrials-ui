@@ -4,7 +4,7 @@ import type * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { classes as cn } from "./shared";
-import { Separator } from "./display";
+import { Separator } from "./separator";
 
 type ButtonGroupOrientation = "horizontal" | "vertical";
 

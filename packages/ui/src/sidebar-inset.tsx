@@ -5,7 +5,7 @@ import { useContext, useRef, type ComponentProps, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { SidebarInsetContext } from "./sidebar-inset-context";
 import { SidebarTrigger } from "./sidebar";
-import { classes } from "./shared";
+import { assignRef, classes } from "./shared";
 import { useOverflowTabStop } from "./use-overflow";
 
 export type SidebarInsetHeaderProps = Omit<ComponentProps<"header">, "title"> & {
@@ -87,8 +87,7 @@ export function SidebarInsetContent({ id, className, ref, ...props }: ComponentP
     <div
       ref={(node: HTMLDivElement | null) => {
         own.current = node;
-        if (typeof ref === "function") ref(node);
-        else if (ref) ref.current = node;
+        return assignRef(ref, node);
       }}
       data-slot="sidebar-inset-content"
       id={id ?? inset?.contentId}
