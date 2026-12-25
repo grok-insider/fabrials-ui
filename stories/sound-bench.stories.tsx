@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   AudioPlayer,
@@ -137,7 +137,17 @@ function Bench() {
 }
 
 // What the behaviour tests steer: every load is written down, and a load named "held" waits until the test lets it go.
-type SoundBench = { calls: string[]; speech: string[]; held: Map<string, () => void>; holdSpeech: boolean; release: (name: string) => void };
+type SoundBench = {
+  calls: string[];
+  speech: string[];
+  held: Map<string, () => void>;
+  holdSpeech: boolean;
+  /** Set by a test: the host of a recorder works on a take until "upload" is let go. */
+  holdUpload: boolean;
+  release: (name: string) => void;
+  /** How often the host of a recorder has rendered. */
+  renders: number;
+};
 declare global {
   interface Window {
     __soundBench?: SoundBench;
@@ -153,10 +163,12 @@ function bench(): SoundBench {
       speech: [],
       held,
       holdSpeech: false,
+      holdUpload: false,
       release: (name) => {
         held.get(name)?.();
         held.delete(name);
       },
+      renders: 0,
     };
   }
   return window.__soundBench;
@@ -209,6 +221,10 @@ function LiveRecorder({ limit, name }: { limit: number; name: string }) {
   const recorder = useRecorder(stubbed ? { maxDurationMs: limit } : { maxDurationMs: limit, getStream: fakeMicrophone });
   const [sent, setSent] = useState("");
   const [typing, setTyping] = useState(false);
+  const [working, setWorking] = useState(false);
+  useEffect(() => {
+    bench().renders += 1;
+  });
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
       <RecorderPanel
@@ -218,8 +234,16 @@ function LiveRecorder({ limit, name }: { limit: number; name: string }) {
             Type instead
           </Button>
         }
-        onSubmit={(blob) => setSent(`Handed over ${blob.type.split(";")[0]}, ${blob.size > 0 ? "not empty" : "empty"}.`)}
+        onSubmit={async (blob) => {
+          setSent(`Handed over ${blob.type.split(";")[0]}, ${blob.size > 0 ? "not empty" : "empty"}.`);
+          if (!bench().holdUpload) return;
+          setWorking(true);
+          await new Promise<void>((resolve) => bench().held.set("upload", resolve));
+          setWorking(false);
+        }}
+        pending={working}
         recorder={recorder}
+        slowAfterMs={2_000}
       />
       <p data-slot="handed" style={{ margin: 0, fontSize: "var(--fui-text-xs)", color: "var(--muted-foreground)" }}>
         {typing ? "Typing instead." : sent || "Nothing has left the recorder."}
