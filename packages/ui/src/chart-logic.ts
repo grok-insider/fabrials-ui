@@ -151,14 +151,15 @@ const WIDEST = 28;
 
 /**
  * The bars of one point in its band: about two thirds of it, up to 2 px apart. They stand on whole pixels, which keep them sharp, but
- * in bands under 8 px, where the room between them would be seen to vary. Under 4 px there is none, and the plot reads as one shape.
+ * in bands under 8 px, where the room between them would be seen to vary. Under 4 px there is none, and the plot reads as one shape:
+ * its strokes run into each other, because a stroke of a pixel or less is drawn paler than its colour.
  */
 export function placeBars(band: number, count: number) {
   const whole = band >= 8;
   const dense = band < 4;
   const gap = Math.min(2, Math.floor(band / 8));
   const wide = Math.min(WIDEST, ((dense ? band : band * 0.64) - gap * (count - 1)) / count);
-  const width = whole ? Math.max(1, Math.floor(wide)) : wide;
+  const width = whole ? Math.max(1, Math.floor(wide)) : count === 1 ? Math.max(1.5, wide) : wide;
   const group = count * width + (count - 1) * gap;
   return {
     dense,

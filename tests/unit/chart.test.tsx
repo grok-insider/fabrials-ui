@@ -101,7 +101,9 @@ test("the bars of a point are in the middle of its band, 28 px wide at most and 
   assert.deepEqual([pair.middle(100, 0), pair.middle(100, 1)], [92, 108]);
   for (const band of [8, 11, 23.7, 90]) for (const count of [1, 2, 5]) assert.equal(placeBars(band, count).width % 1, 0, `${count} in ${band}`);
   // Too narrow for a room between them: they fill the band.
-  assert.deepEqual([placeBars(1.5, 1).dense, placeBars(1.5, 1).width], [true, 1.5]);
+  assert.deepEqual([placeBars(3, 1).dense, placeBars(3, 1).width], [true, 3]);
+  // A browser draws a stroke of a pixel or less in a paler colour than its key's.
+  assert.equal(placeBars(0.8, 1).width, 1.5);
   assert.equal(placeBars(5, 1).dense, false);
 });
 
