@@ -248,7 +248,7 @@ describe("Sidebar", () => {
   it("Ctrl+B toggles it, but leaves the keystroke to a field or an editor (Ctrl+B is Bold there)", async () => {
     mount();
     expect(expanded()).toBe("expanded");
-    fireEvent.keyDown(window, { key: "b", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "b", ctrlKey: true });
     await waitFor(() => expect(expanded()).toBe("collapsed"));
     const input = screen.getByRole("textbox", { name: "Field" });
     const blocked = fireEvent.keyDown(input, { key: "b", ctrlKey: true });
@@ -258,19 +258,19 @@ describe("Sidebar", () => {
     Object.defineProperty(editor, "isContentEditable", { value: true });
     expect(fireEvent.keyDown(editor, { key: "b", metaKey: true })).toBe(true);
     expect(expanded()).toBe("collapsed");
-    fireEvent.keyDown(window, { key: "B", metaKey: true });
+    fireEvent.keyDown(document.body, { key: "B", metaKey: true });
     await waitFor(() => expect(expanded()).toBe("expanded"));
   });
 
   it("keyboardShortcut picks another key or turns the shortcut off", async () => {
     const view = mount({ keyboardShortcut: "\\" });
-    fireEvent.keyDown(window, { key: "b", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "b", ctrlKey: true });
     expect(expanded()).toBe("expanded");
-    fireEvent.keyDown(window, { key: "\\", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "\\", ctrlKey: true });
     await waitFor(() => expect(expanded()).toBe("collapsed"));
     view.unmount();
     mount({ keyboardShortcut: false });
-    fireEvent.keyDown(window, { key: "b", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "b", ctrlKey: true });
     expect(expanded()).toBe("expanded");
   });
 

@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode, Ref } from "react";
 import { classes } from "./shared";
 
-export type HeadingLevel = 1 | 2 | 3 | 4;
+/** Where a heading stands in the page's outline. The look of a piece is the same at every level. */
+export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 /** What a caller may set on the heading element itself: `tabIndex={-1}` so code can focus it, an `id`, a `data-*`. */
 export type HeadingProps = Omit<ComponentProps<"h1">, "children" | "className" | "ref">;
 

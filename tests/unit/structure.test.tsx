@@ -213,12 +213,12 @@ test("sidebar menu: rows render without a provider (expanded), the count is a sp
   assert.equal(touch["min-block-size"], "var(--fui-control-height-lg)");
   assert.equal(touch["border-width"], "var(--fui-sidebar-inset) 0");
   assert.equal(touch["background-clip"], "padding-box");
-  // The active bar is the 2 px Stormlight ink bar everywhere, inline-start (RTL-correct).
+  // The bar of the current row, for a host that colours it and for forced colours, is at the start of the line in both directions.
   const bar = declared(styles, ".fui-sidebar-menu-button[data-active]::before");
   assert.equal(bar["inset-inline-start"], "0");
   assert.equal(bar.width, "var(--fui-bar)");
-  // The name ellipsizes, not the count that follows it, and the rule costs no specificity (a consumer's bare class wins).
-  assert.equal(declared(styles, ':where(.fui-sidebar-menu-button > span:has(+ :is(.fui-sidebar-menu-badge, .fui-badge, [data-slot="badge"])))').flex, "1 1 auto");
+  // The count keeps its width at the end of the row, and the name is what gives way.
+  assert.deepEqual(declared(styles, '.fui-sidebar-menu-button > :is(.fui-sidebar-menu-badge, [data-slot="badge"])'), { flex: "none", "margin-inline-start": "auto" });
 });
 
 // ------------------------------------------------------------------------------ Resizable

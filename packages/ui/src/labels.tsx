@@ -14,6 +14,8 @@ import type { RepoInfoLabels } from "./files";
 import type { FilterChipLabels } from "./filter-chip";
 import type { ViewerLabels } from "./image-viewer";
 import type { MultiSelectLabels } from "./multi-select";
+import type { SidebarLabels } from "./sidebar";
+import type { SidebarAccountLabels } from "./sidebar-account";
 import type { CopyButtonLabels, SnippetLabels } from "./snippet";
 import type { SpreadsheetLabels } from "./spreadsheet";
 import type { TableLabels } from "./table";
@@ -38,6 +40,8 @@ export interface FabrialsLabels {
   imageViewer?: Partial<ViewerLabels>;
   multiSelect?: Partial<MultiSelectLabels>;
   repoInfo?: Partial<RepoInfoLabels>;
+  sidebar?: Partial<SidebarLabels>;
+  sidebarAccount?: SidebarAccountLabels;
   snippet?: Partial<SnippetLabels>;
   spreadsheet?: Partial<SpreadsheetLabels>;
   table?: Partial<TableLabels>;

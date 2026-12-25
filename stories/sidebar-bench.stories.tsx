@@ -1,12 +1,14 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BarChart3, FolderKanban, LayoutGrid, MoreHorizontal, Plus, Receipt, Settings, Users } from "lucide-react";
+import { Anchor, BarChart3, FolderKanban, LayoutGrid, MoreHorizontal, Plus, Receipt, Settings, Users } from "lucide-react";
 import {
   DirectionProvider,
   Input,
   PageHeader,
+  ProductLockup,
   SectionHeader,
   Sidebar,
+  SidebarAccount,
   SidebarClose,
   SidebarContent,
   SidebarFooter,
@@ -20,6 +22,7 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
@@ -117,7 +120,7 @@ function Rows({ words, route, onRoute, size, tooltips = false }: { words: Words;
           <SidebarMenuSub>
             {words.projects.map((name, index) => (
               <SidebarMenuSubItem key={name}>
-                <SidebarMenuSubButton href="#" isActive={index === 0 && route === "projects"} onClick={(event) => event.preventDefault()}>
+                <SidebarMenuSubButton href="#" isActive={index === 0 && route === "lighthouse"} onClick={(event) => event.preventDefault()}>
                   <span>{name}</span>
                 </SidebarMenuSubButton>
               </SidebarMenuSubItem>
@@ -221,6 +224,72 @@ function Shell({
   );
 }
 
+/** One shape of the frame: the brand with a mark, two groups, accounts with a mark of their own, and the account at the foot. */
+function Shape({ title, side = "left", variant, collapsible, folded = false, route = "overview" }: { title: string; side?: "left" | "right"; variant?: "sidebar" | "floating" | "inset"; collapsible?: "offcanvas" | "icon"; folded?: boolean; route?: string }) {
+  const id = title.toLowerCase().replaceAll(" ", "-");
+  const sidebar = (
+    <Sidebar aria-label={title} className="harbour-sidebar" collapsible={collapsible} id={id} side={side} style={fill} variant={variant}>
+      <SidebarHeader>
+        <ProductLockup mark={<Anchor aria-hidden size={16} />} product="Harbour" />
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <Rows onRoute={() => undefined} route={route} tooltips words={english} />
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Accounts</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {english.projects.map((name) => (
+                <SidebarMenuItem key={name}>
+                  <SidebarMenuButton tooltip={name}>
+                    <span style={{ flex: "none", inlineSize: "1rem", blockSize: "1rem", borderRadius: "var(--fui-radius-xs)", background: "var(--fui-fill-press)", fontSize: "var(--fui-text-xs)", lineHeight: "1rem", textAlign: "center" }}>
+                      {name[0]}
+                    </span>
+                    <span>{name}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter>
+        <SidebarAccount email="ada@harbour.test" name="Ada Lovelace" />
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
+  const page = (
+    <div className="fui-sidebar-inset" style={{ padding: "var(--fui-space-3)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)" }}>
+        <SidebarTrigger />
+        {title}
+      </div>
+    </div>
+  );
+  return (
+    <div data-testid={`shape-${id}`} style={{ ...stage, blockSize: "33rem" }}>
+      <SidebarProvider defaultOpen={!folded} keyboardShortcut={false} persist={false} style={fill}>
+        {side === "right" ? (
+          <>
+            {page}
+            {sidebar}
+          </>
+        ) : (
+          <>
+            {sidebar}
+            {page}
+          </>
+        )}
+      </SidebarProvider>
+    </div>
+  );
+}
+
 /** A sidebar that is always in the page (no sheet), so its rows are in every reference, the phone's too. */
 function Still({ title, size, dir, words = english, route = "projects", style }: { title: string; size?: "default" | "sm" | "lg" | "touch"; dir?: "rtl"; words?: Words; route?: string; style?: CSSProperties }) {
   const body = (
@@ -307,3 +376,48 @@ function Bench() {
 }
 
 export const Pieces: Story = { render: () => <Bench /> };
+
+function ShapesBench() {
+  return (
+    <main className="catalogue">
+      <PageHeader description="Each way the frame can stand: beside the page, floating, around it, on the other edge, folded away and folded to icons." title="Sidebar shapes" />
+      <div style={{ display: "grid", gap: "var(--fui-space-4)", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 32rem), 1fr))" }}>
+        <Shape title="Beside the page" />
+        <Shape side="right" title="On the right" />
+        <Shape title="Floating" variant="floating" />
+        <Shape title="Around the page" variant="inset" />
+        <Shape collapsible="icon" folded route="lighthouse" title="Icons around the page" variant="inset" />
+        <Shape route="lighthouse" side="right" title="Around the page on the right" variant="inset" />
+        <Shape collapsible="icon" folded title="Folded to icons" />
+        <Shape collapsible="icon" folded title="Floating icons" variant="floating" />
+        <Shape folded title="Folded away" />
+        <Shape folded side="right" title="Folded away on the right" />
+      </div>
+      <Section title="Rows on their way" description="A skeleton is as tall as the row it stands for.">
+        <div data-testid="loading-rows" style={wrap}>
+          <SidebarProvider keyboardShortcut={false} persist={false} style={{ minHeight: 0, inlineSize: "auto" }}>
+            <Sidebar collapsible="none" style={{ blockSize: "auto" }}>
+              <SidebarGroup>
+                <SidebarMenu>
+                  {["a", "b", "c"].map((key) => (
+                    <SidebarMenuItem key={key}>
+                      <SidebarMenuSkeleton showIcon />
+                    </SidebarMenuItem>
+                  ))}
+                  <SidebarMenuItem>
+                    <SidebarMenuButton>
+                      <LayoutGrid aria-hidden />
+                      <span>Overview</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroup>
+            </Sidebar>
+          </SidebarProvider>
+        </div>
+      </Section>
+    </main>
+  );
+}
+
+export const Shapes: Story = { render: () => <ShapesBench /> };
