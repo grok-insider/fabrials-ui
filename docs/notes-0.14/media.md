@@ -34,7 +34,7 @@ Pictures and their viewer, the players, clips and the voice that reads, `ZoomPan
 - The words of `MediaGrid` come from `LabelsProvider` too, under `mediaGrid` (`open`, `more`, `video`, `gif`; the type is `MediaGridLabels`). `openLabel`, `moreLabel` and `kindLabel` still win.
 - `Image` passes its `ref` to the `<img>`: it was dropped.
 - **`ImageViewerProvider` fetches the viewer when a picture is about to be opened** (a pointer over it, the focus on it) or is. A page that has the provider loads 3.5 KB of it, and the 131 of the viewer come with the first picture. The dialog arrives a moment after the first press, so a test that opened it and asked at once waits: `await screen.findByRole("dialog")`.
-- Of the viewer: a picture always opens fitted. The zoom key says what it does next and is no longer a pressed key too (`aria-pressed`). Previous, Next and the zoom key keep the focus at the end of the set, where they used to lose it. A zoomed picture moves the way the arrow points in a right-to-left page as well; fitted, the arrows follow the reading. The strip keeps the current picture in its middle. The bars keep clear of the edges of the glass on the side the edge is on. A pinch in Safari, and ⌘ with a sideways wheel, no longer zoom the page under it.
+- Of the viewer: a picture always opens fitted. The zoom key says what it does next and is no longer a pressed key too (`aria-pressed`). Previous, Next and the zoom key keep the focus at the end of the set, where they used to lose it. A zoomed picture moves the way the arrow points in a right-to-left page as well; fitted, the arrows follow the reading. The strip keeps the current picture in its middle. On a phone Previous and Next are out of sight but still there, for a screen reader and for the keyboard, which sees the one it is on: they used to leave the page under 768 px. The bars keep clear of the edges of the glass on the side the edge is on. A pinch in Safari, and ⌘ with a sideways wheel, no longer zoom the page under it.
 
 ### ZoomPan
 
@@ -146,6 +146,7 @@ And in it: the row of `ui/moon-phase.tsx` becomes `ui/moon-math.ts` (`lunarPhase
 
 - "A `MediaGrid` tile whose picture fails before hydration is not reported to `onItemError`": done.
 - "The loading stand-in of `ImageViewer` carries a 6 px blur": still the owner's. It is a still picture under another, not a motion.
+- New, and the owner's to decide, because it changes how `compact` looks: on a phone, with dots in place of the strip, who cannot swipe and has no screen reader has nothing to press for the next picture (WCAG 2.5.1). The two arrows could stand at the two ends of the row of dots. No product passes `compact` yet.
 - "`Attachments` draws its own upload ring and file preview instead of … `FileThumb`": not touched here.
 
 ## Tokens

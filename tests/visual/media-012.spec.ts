@@ -297,6 +297,28 @@ test("the small copy stands under the picture until the full one arrives, in the
   expect(Math.abs(after.y - before.y)).toBeLessThan(1);
 });
 
+test("on a phone the two arrows are out of sight, and there for a screen reader and the keyboard", async ({ page }) => {
+  await open(page, VIEWER, 390);
+  await showing(page, "Photos, 1 of 6");
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  /** Whether a finger in its middle would find it. */
+  const found = () =>
+    next.evaluate((key) => {
+      const { left, top, width, height } = key.getBoundingClientRect();
+      return key.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    });
+  expect(await found()).toBe(false);
+  await page.getByRole("button", { name: "Close" }).focus();
+  // Previous has the first Tab, with nothing before the first picture.
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(next).toBeFocused();
+  expect(await found()).toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Photos, 2 of 6" })).toBeVisible();
+  await expect(next).toBeFocused();
+});
+
 test("the neighbours are asked for once, when a picture is shown", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (request) => {

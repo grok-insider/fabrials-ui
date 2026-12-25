@@ -534,14 +534,19 @@
     .fui-viewer-canvas {
       padding: 0;
     }
-    .fui-viewer-previous,
-    .fui-viewer-next,
     .fui-viewer[data-compact] .fui-viewer-zoom,
     .fui-viewer-strip[data-dots] {
       display: none;
     }
     .fui-viewer-dots {
       display: flex;
+    }
+    /* A finger swipes. The two keys are there for a screen reader, and for the keyboard, which sees the one it is on over the picture. */
+    .fui-viewer :is(.fui-viewer-previous, .fui-viewer-next) {
+      --fui-button-bg: var(--fui-media-scrim-strong);
+    }
+    .fui-viewer :is(.fui-viewer-previous, .fui-viewer-next):not(:focus-visible) {
+      clip-path: inset(50%);
     }
   }
   @media (prefers-reduced-motion: no-preference) {
