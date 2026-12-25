@@ -15,6 +15,7 @@ test("a mosaic tile opens the viewer on its item; arrows move, Home and End go t
   const viewer = page.getByRole("dialog", { name: "Photos, 2 of 4" });
   await expect(viewer).toBeVisible();
   await expect(viewer.getByRole("img", { name: "Orchard terraces on the north side" })).toBeVisible();
+  await expect(page.locator(".fui-viewer-stage")).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("dialog", { name: "Photos, 3 of 4" })).toBeVisible();
   await page.keyboard.press("End");

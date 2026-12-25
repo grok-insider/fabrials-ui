@@ -22,6 +22,12 @@ async function open(page: Page, story = PIECES, width = 1440, theme = "light") {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** The viewer is open and has the keyboard, which it gets a moment after it is seen. */
+async function showing(page: Page, name: string) {
+  await expect(page.getByRole("dialog", { name })).toBeVisible();
+  await expect(page.locator(".fui-viewer-stage")).toBeFocused();
+}
+
 // Chrome writes equal tracks as `repeat(4, minmax(0px, 1fr))`, so the count is read from there when it does.
 const tracks = (page: Page, name: string) =>
   page.getByRole("group", { name }).locator(".fui-media-grid").evaluate((node) => {
@@ -119,7 +125,7 @@ test("a picture of a group opens the viewer at its own place, with its neighbour
   await open(page, PIECES);
   const second = page.getByRole("button", { name: "Open Orchard terraces on the north side" });
   await second.click();
-  await expect(page.getByRole("dialog", { name: "Photos, 2 of 3" })).toBeVisible();
+  await showing(page, "Photos, 2 of 3");
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("dialog", { name: "Photos, 3 of 3" })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -145,7 +151,7 @@ test("a tile's line comes with the keyboard and stays on a touch screen; a broke
   // The picture that fails is gone: two tiles, named of two, and the viewer's set is those two.
   await expect(page.getByText("Gone", { exact: true })).toHaveCount(0);
   await kept.click();
-  await expect(page.getByRole("dialog", { name: "Results, 1 of 2" })).toBeVisible();
+  await showing(page, "Results, 1 of 2");
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("dialog", { name: "Results, 2 of 2" })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
