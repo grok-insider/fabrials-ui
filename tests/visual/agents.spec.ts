@@ -75,6 +75,20 @@ test("the steps of an answer are one list, and what each holds stands under its 
   expect(layout).toEqual({ gaps: [0, 0, 0], after: 12, steps: [24, 24, 24, 24], reason: 24, labels: 24 });
 });
 
+test("forced colours: a glyph is in the ink of its words, under the pointer too, in a page whose theme is not the system's", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  await open(page, "dark");
+  const own = () =>
+    page.locator(":is(.fui-activity, .fui-task-list, .fui-generation-status) svg:visible").evaluateAll((glyphs) =>
+      glyphs.map((glyph) => getComputedStyle(glyph).color === getComputedStyle(glyph.parentElement!).color),
+    );
+  const still = await own();
+  expect(still.length).toBeGreaterThan(20);
+  expect(still).not.toContain(false);
+  await page.locator(".fui-activity-trigger").first().hover();
+  expect(await own()).not.toContain(false);
+});
+
 test("thinking is a status: the label is read, the ticking time is not", async ({ page }) => {
   await open(page);
   const line = page.locator(".fui-agent-thinking").first();

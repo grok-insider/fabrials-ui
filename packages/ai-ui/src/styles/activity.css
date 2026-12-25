@@ -103,7 +103,13 @@
       color: var(--foreground);
     }
     .fui-activity-row:is(a, button):hover > .fui-activity-chevron {
-      color: var(--foreground);
+      color: inherit;
+    }
+  }
+  @media (forced-colors: active) {
+    /* An svg with a colour of its own is not repainted: the chevron takes that of the words beside it. */
+    .fui-activity-chevron {
+      color: inherit;
     }
   }
   @media (max-width: 767px), (pointer: coarse) {
