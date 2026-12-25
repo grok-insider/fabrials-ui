@@ -590,10 +590,12 @@ h3.docs-heading {
   }
   .docs-props tr {
     padding-block: var(--fui-space-3);
-    border-block-end: 1px solid var(--fui-separator);
+  }
+  .docs-props tr + tr {
+    border-block-start: 1px solid var(--fui-separator);
   }
   .docs-props td {
-    padding: 2px 0;
+    padding: 2px var(--fui-space-5);
     border: 0;
   }
   .docs-props td:empty {
