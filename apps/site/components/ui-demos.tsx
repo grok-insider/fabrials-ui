@@ -84,6 +84,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandShortcut,
   Dialog,
   DialogBody,
   DialogClose,
@@ -583,19 +584,28 @@ const demos: Record<string, () => ReactNode> = {
   ),
   command: () => (
     <Frame width="field">
-      <Command className="max-w-sm rounded-lg border" label="Command palette">
-        <CommandInput aria-label="Search destinations" placeholder="Search destinations" />
+      <Command className="max-w-md border" label="Search or run a command">
+        <CommandInput placeholder="Search or run a command" />
         <CommandList>
-          <CommandEmpty>No matching destination.</CommandEmpty>
-          <CommandGroup heading="Navigate">
-            <CommandItem>Overview</CommandItem>
-            <CommandItem>Accounts</CommandItem>
+          <CommandEmpty>Nothing has these letters.</CommandEmpty>
+          <CommandGroup heading="Go to">
+            <CommandItem>
+              <LayoutGrid aria-hidden="true" /> Overview <CommandShortcut>G O</CommandShortcut>
+            </CommandItem>
+            <CommandItem>
+              <Users aria-hidden="true" /> Accounts <CommandShortcut>G A</CommandShortcut>
+            </CommandItem>
+          </CommandGroup>
+          <CommandGroup heading="Do">
+            <CommandItem>
+              <KeyRound aria-hidden="true" /> Create a key <CommandShortcut>C</CommandShortcut>
+            </CommandItem>
+            <CommandItem disabled>
+              <Paperclip aria-hidden="true" /> Attach a file
+            </CommandItem>
           </CommandGroup>
         </CommandList>
       </Command>
-      <p className="text-sm text-muted-foreground">
-        Shortcut <Kbd>Ctrl</Kbd> <Kbd>K</Kbd>
-      </p>
     </Frame>
   ),
   kbd: () => (

@@ -43,6 +43,7 @@ export const exampleSlugs = [
   "accordion",
   "dialog",
   "drawer",
+  "command",
   "dropdown-menu",
   "tooltip",
   "item",

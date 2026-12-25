@@ -189,6 +189,14 @@ Sentences of `DESIGN.md` that change, with what to write instead.
 - **Components**, Patterns: "SidePanel (a docked detail pane, a sheet on a phone)" is "SidePanel (the detail of a row: docked, or a sheet on a phone, and one element at both)". "InlineConfirm (a question in place, for "End the session early?")" stays.
 - **Components**, after the lists: "Rows are one thing in every list that floats: 32 px, a neutral fill under the pointer or the keys, a tick on what is on, and one line where everything that ends a row ends."
 
+## Catalogue
+
+- New: `drawer`, with a demo, three examples, a drawing and a page in Storybook. Its shim is `drawer`.
+- `command` has three examples and a page in Storybook: over the page from a button and a key, results found elsewhere, and a row that says why it is not available.
+- Gone: `status-popover` and its page. The recipe is the first example of `popover`.
+- Written again, a row for each prop: `dialog`, `alert-dialog`, `confirm-dialog`, `sheet`, `side-panel`, `inline-confirm`, `toaster`, `command`, `command-trigger`, `dropdown-menu`, `context-menu`, `alert`, `tooltip`, `hover-card` and `popover`.
+- The shims of `alert`, `command`, `dropdown-menu`, `popover`, `hover-card` and `tooltip` are generated again.
+
 ## Third party
 
 - Remove `sonner` and `cmdk` from `packages/ui/package.json`. Nothing in `packages/` or `apps/site` imports them.
