@@ -38,7 +38,7 @@ export function Comparison({
   note?: ReactNode;
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <div role="status" className={cn("text-sm", note ? "mb-3" : undefined)}>
         {note}
       </div>

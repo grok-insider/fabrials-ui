@@ -18,6 +18,9 @@ export interface DateRangeValue {
   to: string;
 }
 
+// One key opens the calendar of both: the browser's own icon in each field would be a second and a third.
+const PLAIN = "[&::-webkit-calendar-picker-indicator]:hidden";
+
 /** Two dates to type, and a calendar to choose both at once. A day is `yyyy-mm-dd`, with no hour and no time zone in it. */
 export function DateRangePicker({
   value,
@@ -37,6 +40,7 @@ export function DateRangePicker({
         <Input
           name="from"
           type="date"
+          className={PLAIN}
           value={value.from}
           min={min}
           onChange={({ target }) => onChange({ from: target.value, to: value.to < target.value ? "" : value.to })}
@@ -46,6 +50,7 @@ export function DateRangePicker({
         <Input
           name="to"
           type="date"
+          className={PLAIN}
           value={value.to}
           min={value.from || min}
           aria-invalid={reversed || undefined}

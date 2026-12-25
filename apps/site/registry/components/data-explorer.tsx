@@ -120,7 +120,8 @@ export function DataTable<T extends { id: string }>({
                   <Button
                     variant="ghost"
                     size="xs"
-                    className={cn("-my-1.5 text-inherit", column.numeric ? "-me-2 flex-row-reverse" : "-ms-2")}
+                    // Its words stand on the line of the column, and its padding and its edge outside of it.
+                    className={cn("-mx-[9px] -my-1.5 max-w-none align-middle text-inherit", column.numeric && "flex-row-reverse")}
                     onClick={() => {
                       setSort({ key: column.key, direction: direction === 1 ? -1 : 1 });
                       setPage(0);
