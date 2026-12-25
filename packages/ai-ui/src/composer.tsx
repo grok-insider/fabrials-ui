@@ -1,4 +1,5 @@
 "use client";
+/*! Adapted from the prompt input of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import {
   useCallback,

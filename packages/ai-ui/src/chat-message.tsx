@@ -1,4 +1,5 @@
 "use client";
+/*! Adapted from the message of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import { useLayoutEffect, useRef, type ComponentProps, type HTMLAttributes, type ReactNode } from "react";
 import { Button, CopyStatus, LocalTime, Tooltip, TooltipContent, TooltipTrigger, useCopy } from "@fabrials/ui";

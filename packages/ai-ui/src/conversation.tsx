@@ -22,6 +22,7 @@ import {
   type RefCallback,
 } from "react";
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, prefersReducedMotion, useLabels } from "@fabrials/ui";
+import { ArrowDownIcon } from "./chat-icons";
 import {
   CHECKPOINT_LABELS,
   END_THRESHOLD,
@@ -504,14 +505,6 @@ export function useConversation(): ConversationActions & {
   return useMemo(
     () => ({ atEnd, locked, unread, hasNew, scrollToEnd: engine.scrollToEnd, scrollToMessage: engine.scrollToMessage }),
     [engine, atEnd, locked, unread, hasNew],
-  );
-}
-
-function ArrowDownIcon() {
-  return (
-    <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
-      <path d="M12 5v14M6 13l6 6 6-6" />
-    </svg>
   );
 }
 

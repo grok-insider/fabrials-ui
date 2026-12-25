@@ -1,4 +1,5 @@
 "use client";
+/*! Adapted from the attachments of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import type { CSSProperties, ReactNode } from "react";
 import { Spinner, canonicalSize, formatBytes, useLabels, useLocale } from "@fabrials/ui";

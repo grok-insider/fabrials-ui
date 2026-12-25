@@ -1,17 +1,13 @@
-// Origin: Lucide icons (ISC, lucide.dev) path data, copied 2026-09-26. Not imported from lucide-react because ai-ui declares
-// no icon dependency of its own (its peers are @fabrials/ui and React, and a package must not reach into a dependency of a
-// dependency), and because these draw at 16 px with `aria-hidden` on the root: lucide-react's defaults are a 24 px box with
-// its own class names, so importing it would change every icon in the chat on screen.
+/*! Icon paths: Lucide (lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors; those Lucide took from Feather, MIT License, Copyright (c) 2013-present Cole Bemis. */
+// The paths are here, and not imported, because @fabrials/ai-ui has no icon dependency of its own.
 import type { ReactNode, SVGProps } from "react";
 
-type IconProps = Omit<SVGProps<SVGSVGElement>, "children">;
-
+/* @__NO_SIDE_EFFECTS__ */
 function icon(paths: ReactNode) {
-  return function Icon({ className, ...props }: IconProps) {
+  return function Icon(props: Omit<SVGProps<SVGSVGElement>, "children">) {
     return (
       <svg
         aria-hidden="true"
-        className={className}
         fill="none"
         height="16"
         stroke="currentColor"
@@ -55,6 +51,12 @@ export const MicIcon = icon(
     <path d="M12 19v3" />
     <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
     <rect height="13" rx="3" width="6" x="9" y="2" />
+  </>,
+);
+export const ArrowDownIcon = icon(
+  <>
+    <path d="M12 5v14" />
+    <path d="m19 12-7 7-7-7" />
   </>,
 );
 export const ArrowUpIcon = icon(
@@ -128,21 +130,6 @@ export const PencilIcon = icon(
     <path d="m15 5 4 4" />
   </>,
 );
-export const RefreshIcon = icon(
-  <>
-    <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-    <path d="M21 3v5h-5" />
-    <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-    <path d="M8 16H3v5" />
-  </>,
-);
-export const TerminalIcon = icon(
-  <>
-    <path d="m7 11 2-2-2-2" />
-    <path d="M11 13h4" />
-    <rect height="18" rx="2" ry="2" width="18" x="3" y="3" />
-  </>,
-);
 export const AlertIcon = icon(
   <>
     <circle cx="12" cy="12" r="10" />
@@ -155,5 +142,69 @@ export const ExternalLinkIcon = icon(
     <path d="M15 3h6v6" />
     <path d="M10 14 21 3" />
     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+  </>,
+);
+export const VolumeIcon = icon(
+  <>
+    <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+    <path d="M16 9a5 5 0 0 1 0 6" />
+    <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+  </>,
+);
+export const InfoIcon = icon(
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 16v-4" />
+    <path d="M12 8h.01" />
+  </>,
+);
+export const LightbulbIcon = icon(
+  <>
+    <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+    <path d="M9 18h6" />
+    <path d="M10 22h4" />
+  </>,
+);
+export const TriangleAlertIcon = icon(
+  <>
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+    <path d="M12 9v4" />
+    <path d="M12 17h.01" />
+  </>,
+);
+export const OctagonAlertIcon = icon(
+  <>
+    <path d="M12 16h.01" />
+    <path d="M12 8v4" />
+    <path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z" />
+  </>,
+);
+export const PencilRulerIcon = icon(
+  <>
+    <path d="M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13" />
+    <path d="m8 6 2-2" />
+    <path d="m18 16 2-2" />
+    <path d="m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17" />
+    <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+    <path d="m15 5 4 4" />
+  </>,
+);
+export const BookOpenIcon = icon(
+  <>
+    <path d="M12 5v16" />
+    <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />
+  </>,
+);
+export const KeyRoundIcon = icon(
+  <>
+    <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+    <circle cx="16.5" cy="7.5" fill="currentColor" r=".5" />
+  </>,
+);
+export const CircleHelpIcon = icon(
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+    <path d="M12 17h.01" />
   </>,
 );
