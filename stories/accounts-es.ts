@@ -197,11 +197,9 @@ export const es = {
     verified: "Identidad verificada",
     synchronized: "Uso sincronizado",
     installation: (device) => `Instalación ${device}`,
-    stale: "Última lectura conocida · ",
     localHistory: "Historial del registro local",
     localHistoryDescription:
       "Estos registros pueden tener varias cuentas y solaparse con las peticiones del relay, así que no se suman a su tráfico. Los costes se estiman a precio de lista de la API.",
-    estimate: (tokens, usd) => `${tokens} tokens · ~${usd} $ a precio de lista`,
     partial: "Parcial",
     dailyUsage: "Uso diario",
     date: "Fecha",

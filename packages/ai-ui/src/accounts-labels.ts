@@ -158,10 +158,8 @@ export type SynchronizedAccountsLabels = {
   /** The account is only known from that machine. */
   synchronized: string;
   installation: (device: string) => string;
-  stale: string;
   localHistory: string;
   localHistoryDescription: string;
-  estimate: (tokens: string, usd: string) => string;
   /** Beside the title of a log that could not be read whole. */
   partial: string;
   dailyUsage: string;
@@ -179,11 +177,9 @@ export const synchronizedAccountsLabels: SynchronizedAccountsLabels = {
   verified: "Verified identity match",
   synchronized: "Usage synchronized",
   installation: (device) => `Installation ${device}`,
-  stale: "Last known reading · ",
   localHistory: "Local log history",
   localHistoryDescription:
     "These logs can contain several accounts and overlap relay requests, so they are not added to relay traffic. Costs are estimated from API list prices.",
-  estimate: (tokens, usd) => `${tokens} tokens · ~$${usd} API list-price estimate`,
   partial: "Partial",
   dailyUsage: "Daily usage",
   date: "Date",
