@@ -20,7 +20,7 @@ export function partAt(offsets: readonly number[], point: number): number {
 /**
  * What a component draws of a content that is longer than its scroller: `parts` turns a view into the first and the last row
  * (and column), and the component renders again when one of those numbers changes, not at every step of the scroll. `first` is
- * the view before there is a scroller to read, on the server too.
+ * the view before there is a scroller to read, on the server too; `enabled` is false for as long as there is none.
  */
 export function useScrollWindow<Parts extends readonly number[]>(
   scroller: RefObject<HTMLElement | null>,

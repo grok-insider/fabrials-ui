@@ -190,7 +190,8 @@ export function ListBox<T>({
   const activeIndex = current !== null && indexOf.has(current) ? indexOf.get(current)! : -1;
   const anchor = useRef<number>(-1);
   const typed = useRef({ text: "", at: 0 });
-  const rows = useRows(keys, virtual, scroller);
+  // There is no scroller while there are no rows, so the window opens with the first one.
+  const rows = useRows(keys, keys.length > 0 ? virtual : undefined, scroller);
   const multiple = selectionMode === "multiple";
   const off = (index: number) => !!isDisabled && isDisabled(items[index]!);
 

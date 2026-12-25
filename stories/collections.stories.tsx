@@ -71,6 +71,13 @@ function SenderRow({ sender }: { sender: Sender }) {
   );
 }
 
+const BLOCKED: Sender[] = Array.from({ length: 500 }, (_, index) => ({
+  id: `blocked-${index + 1}`,
+  name: `Bulk sender ${index + 1}`,
+  address: `offers-${index + 1}@bulk.example`,
+  count: (index * 37) % 90,
+}));
+
 const LOG = Array.from({ length: 10000 }, (_, index) => ({
   id: `line-${index + 1}`,
   text: `#${String(index + 1).padStart(5, "0")}  sync ${["mailbox", "contacts", "calendar", "files"][index % 4]} · ${(index * 37) % 900} ms`,
@@ -86,6 +93,7 @@ function ListsPage() {
   const [picked, setPicked] = useState<string[]>(["harbour"]);
   const [opened, setOpened] = useState("Nothing opened yet.");
   const [many, setMany] = useState<string[]>(["north", "field"]);
+  const [blocked, setBlocked] = useState<Sender[]>([]);
   return (
     <Page
       title="Lists"
@@ -156,14 +164,29 @@ function ListsPage() {
           />
         </Frame>
       </Block>
-      <Block title="Empty">
+      <Block title="Empty" description="What to do next stands in the place of the rows. Import a list and 500 arrive at once.">
         <Frame width={480}>
           <ListBox
             aria-label="Blocked senders"
-            items={[] as Sender[]}
+            items={blocked}
             getKey={(sender) => sender.id}
+            virtual={{ estimateSize: 63 }}
+            height={288}
             renderItem={(sender) => <SenderRow sender={sender} />}
-            empty={<StatePanel size="sm" state="empty" variant="inline" title="No blocked senders" description="Senders you block appear here." />}
+            empty={
+              <StatePanel
+                size="sm"
+                state="empty"
+                variant="inline"
+                title="No blocked senders"
+                description="Senders you block appear here."
+                actions={
+                  <Button size="sm" variant="outline" onClick={() => setBlocked(BLOCKED)}>
+                    Import a list
+                  </Button>
+                }
+              />
+            }
           />
         </Frame>
       </Block>

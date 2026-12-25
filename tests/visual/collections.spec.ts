@@ -1,5 +1,5 @@
 // Lists, the side panel, the context menu and the dropzone in a real browser: keyboard, pointer, windowing and files.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const open = async (page: Page, id: string, width = 1440) => {
   await page.setViewportSize({ width, height: 1000 });
@@ -84,6 +84,20 @@ test("a virtual listbox draws only what is on screen and reaches the last of 10 
   const box = await list.boundingBox();
   const row = await last.boundingBox();
   expect(row!.y + row!.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
+});
+
+test("a virtual listbox that began empty has its message on the line of the rows, and draws the ones it is scrolled to", async ({ page }) => {
+  await open(page, "tests-collections--lists");
+  const start = (part: Locator) => part.evaluate((node) => node.getBoundingClientRect().left);
+  const message = await start(page.locator(".fui-listbox-empty .fui-state-icon"));
+  await page.getByRole("button", { name: "Import a list" }).click();
+  const list = page.getByRole("listbox", { name: "Blocked senders" });
+  expect(await start(list.locator(".fui-avatar").first())).toBe(message);
+  await list.focus();
+  await page.keyboard.press("End");
+  await expect(list.getByRole("option", { name: /Bulk sender 500/ })).toBeVisible();
+  await list.evaluate((node) => (node.scrollTop = 250 * 63));
+  await expect(list.getByRole("option", { name: /Bulk sender 252/ })).toBeVisible();
 });
 
 test("a virtual listbox and a spreadsheet render when their rows change, not at every step of the scroll", async ({ page }) => {

@@ -342,6 +342,10 @@
   .fui-listbox-empty {
     padding: var(--fui-space-6) var(--fui-space-5);
   }
+  /* What stands there starts on the line of the rows, so a StatePanel adds no space of its own. */
+  .fui-listbox[data-empty] .fui-state-panel[data-variant="inline"] {
+    padding: 0;
+  }
   .fui-virtual-list:focus-visible {
     outline: 2px solid var(--fui-focus);
     outline-offset: 2px;
