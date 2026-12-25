@@ -580,7 +580,7 @@ test("the recorder hook renders on the server as idle, not as a browser that can
 test("dictation is the house recorder with one key, and each way it can fail has its own sentence", () => {
   const source = read("ai-ui/src/voice-input.tsx");
   assert.match(source, /useRecorder\(\{/);
-  assert.doesNotMatch(source, /new MediaRecorder|getUserMedia\(/);
+  assert.doesNotMatch(source, /MediaRecorder|getUserMedia|audio\/(?:webm|mp4)/);
   const failed = (status: "denied" | "no-microphone" | "busy" | "error", during: "start" | "recording" = "start", cause: unknown = null, labels = {}) =>
     heardIn(renderToStaticMarkup(<VoiceInputButton labels={labels} onRecorded={async () => ""} onTranscript={() => {}} recorder={stillRecorder(status, { failure: { status, during, cause } })} />));
   assert.equal(failed("denied"), "The microphone is blocked. Allow it in the browser settings.");

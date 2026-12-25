@@ -17,48 +17,6 @@ import {
 import { MicIcon } from "./chat-icons";
 import { classes } from "./shared";
 
-export const DEFAULT_MAX_RECORDING_MS = 120_000;
-
-export const RECORDER_MIME_CANDIDATES = [
-  "audio/webm;codecs=opus",
-  "audio/webm",
-  "audio/mp4",
-  "audio/ogg;codecs=opus",
-];
-
-export function pickRecorderMimeType(isTypeSupported: ((type: string) => boolean) | undefined): string | undefined {
-  if (!isTypeSupported) return undefined;
-  return RECORDER_MIME_CANDIDATES.find((type) => {
-    try {
-      return isTypeSupported(type);
-    } catch {
-      return false;
-    }
-  });
-}
-
-export function describeMicError(error: unknown, labels: VoiceInputLabels = {}): string {
-  const text = { ...DEFAULT_LABELS, ...labels };
-  const name = error instanceof Error || (typeof error === "object" && error && "name" in error) ? String((error as { name: unknown }).name) : "";
-  switch (name) {
-    case "NotAllowedError":
-    case "PermissionDeniedError":
-    case "SecurityError":
-      return text.denied;
-    case "NotFoundError":
-    case "DevicesNotFoundError":
-    case "OverconstrainedError":
-      return text.noMicrophone;
-    case "NotReadableError":
-    case "TrackStartError":
-      return text.busy;
-    case "AbortError":
-      return text.interrupted;
-    default:
-      return text.micFailed;
-  }
-}
-
 export function insertDictation(
   value: string,
   selectionStart: number,
@@ -75,15 +33,6 @@ export function insertDictation(
   const trail = after && !/^\s/.test(after) ? " " : "";
   const insert = `${lead}${trimmed}`;
   return { value: `${before}${insert}${trail}${after}`, caret: before.length + insert.length };
-}
-
-export function isVoiceInputSupported(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof MediaRecorder !== "undefined" &&
-    typeof navigator !== "undefined" &&
-    typeof navigator.mediaDevices?.getUserMedia === "function"
-  );
 }
 
 export type VoiceInputLabels = {

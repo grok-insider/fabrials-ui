@@ -71,6 +71,14 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 - The key has no `aria-pressed`: its name already changes, from "Dictate" to "Stop recording". A test that looked for it uses the name.
 - It asks for the microphone as `useRecorder` does, with echo cancellation and noise suppression. To ask for something else, give it your own `recorder`.
 - Labels: `remaining` is new, `(time) => "0:46 left"`, which was fixed in English. The other keys stay, with shorter sentences.
+- **The microphone helpers of `@fabrials/ai-ui` are gone.** The recorder of `@fabrials/ui` answers the same questions:
+
+  | It was | Write |
+  | --- | --- |
+  | `isVoiceInputSupported()` | `useRecorder().supported` |
+  | `DEFAULT_MAX_RECORDING_MS` | `recorder.maxDurationMs`, or your own `maxDurationMs` |
+  | `pickRecorderMimeType()` and its list | nothing: the recorder picks. `useRecorder({ mimeTypes })` for a list of your own |
+  | `describeMicError(error, labels)` | `recorder.failure?.status` (`"denied"`, `"no-microphone"`, `"busy"`, `"error"`) and your words |
 
 ### New: the pieces of a voice
 

@@ -121,10 +121,6 @@ export {
 } from "./attachments";
 export {
   VoiceInputButton,
-  DEFAULT_MAX_RECORDING_MS,
-  describeMicError,
-  isVoiceInputSupported,
-  pickRecorderMimeType,
   insertDictation,
   VoiceInputButtonView,
   type VoiceInputButtonProps,

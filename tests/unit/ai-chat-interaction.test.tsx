@@ -18,9 +18,7 @@ import {
   attachmentCategory,
   attachmentDetail,
   countSearches,
-  describeMicError,
   insertDictation,
-  pickRecorderMimeType,
   reasoningLabel,
   searchDoneLabel,
   searchLabel,
@@ -172,14 +170,6 @@ test("attachments render variants, states and named remove buttons", () => {
 test("dictated words go where the caret is, with the spaces they need", () => {
   assert.deepEqual(insertDictation("hello", 5, 5, "world"), { value: "hello world", caret: 11 });
   assert.deepEqual(insertDictation("ab", 1, 1, " x "), { value: "a x b", caret: 3 });
-});
-
-test("the microphone helpers: a container the browser records, and a sentence for each way it can fail", () => {
-  assert.equal(pickRecorderMimeType((type) => type === "audio/mp4"), "audio/mp4");
-  assert.equal(pickRecorderMimeType(undefined), undefined);
-  assert.equal(describeMicError({ name: "NotAllowedError" }), "The microphone is blocked. Allow it in the browser settings.");
-  assert.equal(describeMicError(new Error("x")), "The microphone did not start.");
-  assert.equal(describeMicError({ name: "NotFoundError" }, { noMicrophone: "Sin micrófono." }), "Sin micrófono.");
 });
 
 test("voice input: nothing on the server, and in each step one key with a name, the bars and what they need beside them", () => {
