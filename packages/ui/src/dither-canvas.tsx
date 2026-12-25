@@ -8,13 +8,9 @@ import {
   desaturate,
   ditherChannels,
   ditherLumaToRamp,
-  ditherToRamp,
   hexToRgb,
   luma,
-  paintField,
   paintRampField,
-  seeded,
-  sortByLuma,
   toneLuma,
   type BrightnessField,
   type DitherSize,
@@ -43,24 +39,13 @@ export type DitherFit = "cover" | "contain";
 /** Why a picture could not be dithered: it did not load, or it came from another origin without CORS. */
 export type DitherSourceError = "load" | "tainted";
 
-export type DitherStars = {
-  /** Stars per 1,000 dots. */
-  density: number;
-  colors?: string[];
-  /** Fraction of the height stars may reach from the top (0–1). */
-  reach?: number;
-  seed?: number;
-};
-
 export type DitherCanvasProps = {
   /**
-   * Colours, one ramp or one per theme. With `order="brightness"` (default)
-   * any order, sorted dark → light. With `order="ramp"` the order is kept:
-   * brightness 0 is the first colour, 255 the last. A stop named "background"
-   * is the surface behind the canvas (`--fui-dither-bg`, else `--background`).
+   * Colours in order, one ramp or one per theme: a brightness of 0 is the first, of 1 the last. For a field the first is the
+   * surface and the last the light on it; for a picture they go from dark to light. A stop named "background" is the surface
+   * behind the canvas (`--fui-dither-bg`, else `--background`).
    */
   ramp: string[] | { light: string[]; dark: string[] };
-  order?: "brightness" | "ramp";
   /** Milliseconds for a one-time reveal (the field gets progress 0 → 1). Skipped under reduced motion. Fields only. */
   reveal?: number;
   /** A brightness field: the brand scenes. */
@@ -68,9 +53,8 @@ export type DitherCanvasProps = {
   /**
    * A scene the host draws itself (gradients, shapes): whatever it paints is
    * read back, and its luminance is dithered onto the ramp as a field's would
-   * be. The canvas starts filled with the surface behind it, so anything left
-   * unpainted is the background. Keep the function stable (memoise it) or
-   * every render repaints.
+   * be. The canvas starts empty, and what is left unpainted is the background.
+   * Keep the function stable (memoise it) or every render repaints.
    */
   paint?: DitherPaint;
   /**
@@ -87,16 +71,12 @@ export type DitherCanvasProps = {
   mode?: "ramp" | "channels";
   /** Steps per channel in `mode="channels"` (5 by default). */
   levels?: number;
-  /** Drawn after the dithering, for crisp single-pixel details that the dots would swallow. */
+  /** Drawn after the dithering, for crisp single-pixel details that the dots would swallow: stars. */
   after?: DitherPaint;
   /** A picture that could not be dithered. Called once per source. */
   onError?: (reason: DitherSourceError) => void;
   /** CSS pixels per dither dot. */
   cell?: number;
-  /** Crisp single-dot stars on top, only where the theme is dark. */
-  stars?: DitherStars;
-  /** Pin to the viewport instead of the nearest positioned ancestor. */
-  fixed?: boolean;
   /** Changing it repaints (use for data-driven fields). */
   paintKey?: string | number;
   className?: string;
@@ -129,7 +109,7 @@ function pictureSize(source: CanvasImageSource): DitherSize {
  * ancestor decides; `data-theme="system"` follows the operating system).
  * Painted once, and again only when its size, the theme or its data change.
  * There is no animation loop. The parent must be positioned and isolated
- * (`position: relative; isolation: isolate`) unless `fixed` is set.
+ * (`position: relative; isolation: isolate`).
  */
 export function DitherCanvas({
   ramp,
@@ -143,10 +123,7 @@ export function DitherCanvas({
   after,
   onError,
   cell = 2,
-  order = "brightness",
   reveal,
-  stars,
-  fixed = false,
   paintKey,
   className,
   style,
@@ -155,7 +132,6 @@ export function DitherCanvas({
   const fieldRef = useRef(field);
   const theme = useSyncExternalStore(subscribeDocumentTheme, documentTheme, () => "dark" as DitherTheme);
   const rampKey = JSON.stringify(ramp);
-  const starsKey = JSON.stringify(stars ?? null);
   const toneKey = JSON.stringify(tone ?? null);
 
   useEffect(() => {
@@ -166,8 +142,11 @@ export function DitherCanvas({
     const canvas = ref.current;
     if (!canvas) return;
     const current = themeOf(canvas);
-    const colors = resolveRamp(canvas, Array.isArray(ramp) ? ramp : ramp[current]);
+    const stops = Array.isArray(ramp) ? ramp : ramp[current];
+    const colors = resolveRamp(canvas, stops);
     const surface = resolveSurface(canvas);
+    /** Where the surface is on the ramp, as a brightness: what a picture leaves bare. */
+    const bare = (Math.max(0, stops.indexOf(DITHER_BACKGROUND)) / (stops.length - 1)) * 255;
     let picture: CanvasImageSource | null = null;
     let failed = false;
     let reported = false;
@@ -186,10 +165,10 @@ export function DitherCanvas({
     };
 
     /** Reads the pixels back and rewrites them as ramp colours (or as channel steps). */
-    const ditherPicture = (ctx: CanvasRenderingContext2D, size: DitherSize, mono: boolean) => {
+    const ditherPicture = (ctx: CanvasRenderingContext2D, size: DitherSize, inChannels: boolean) => {
       const pixels = ctx.getImageData(0, 0, size.width, size.height);
       const data = pixels.data;
-      if (mode === "channels" && !mono) {
+      if (inChannels) {
         const amount = tone?.desaturate ?? 0.4;
         const contrast = tone?.contrast ?? 1;
         for (let i = 0; i < data.length; i += 4) {
@@ -197,7 +176,6 @@ export function DitherCanvas({
           data[i] = toneLuma(r, { contrast });
           data[i + 1] = toneLuma(g, { contrast });
           data[i + 2] = toneLuma(b, { contrast });
-          data[i + 3] = 255;
         }
         const lo = tone?.min ?? (current === "dark" ? 6 : 182);
         const hi = tone?.max ?? (current === "dark" ? 80 : 250);
@@ -205,17 +183,16 @@ export function DitherCanvas({
       } else {
         for (let i = 0; i < data.length; i += 4) {
           const value = toneLuma(luma([data[i]!, data[i + 1]!, data[i + 2]!]), tone);
-          data[i] = data[i + 1] = data[i + 2] = value;
-          data[i + 3] = 255;
+          data[i] = bare + (value - bare) * (data[i + 3]! / 255);
         }
-        if (order === "ramp") ditherLumaToRamp(data, size.width, colors);
-        else ditherToRamp(data, size.width, sortByLuma(colors));
+        ditherLumaToRamp(data, size.width, colors);
       }
       ctx.putImageData(pixels, 0, 0);
     };
 
     const paintPicture = (ctx: CanvasRenderingContext2D, size: DitherSize, image: CanvasImageSource) => {
       const natural = pictureSize(image);
+      if (mode === "channels") fill(ctx, size);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       if (fit === "contain") {
@@ -225,7 +202,7 @@ export function DitherCanvas({
         const rect = coverFit(natural, size);
         ctx.drawImage(image, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, size.width, size.height);
       }
-      ditherPicture(ctx, size, false);
+      ditherPicture(ctx, size, mode === "channels");
     };
 
     const paint = (progress = 1) => {
@@ -256,34 +233,18 @@ export function DitherCanvas({
           return;
         } else if (scene) {
           delete canvas.dataset.failed;
-          fill(ctx, size);
           ctx.save();
           scene(ctx, size, current);
           ctx.restore();
-          ditherPicture(ctx, size, true);
+          ditherPicture(ctx, size, false);
         } else if (fieldRef.current) {
           delete canvas.dataset.failed;
           const image = ctx.createImageData(size.width, size.height);
-          const brightness = fieldRef.current(current, size, progress);
-          if (order === "ramp") paintRampField(image.data, size.width, size.height, brightness, colors);
-          else paintField(image.data, size.width, size.height, brightness, colors);
+          paintRampField(image.data, size.width, size.height, fieldRef.current(current, size, progress), colors);
           ctx.putImageData(image, 0, 0);
         } else {
           fill(ctx, size);
           delete canvas.dataset.failed;
-        }
-        if (stars && current === "dark") {
-          const random = seeded(stars.seed ?? 11);
-          const palette = stars.colors?.length ? stars.colors : ["#f4f7ff"];
-          const count = Math.round((size.width * size.height * stars.density) / 1000);
-          for (let s = 0; s < count; s++) {
-            const x = Math.floor(random() * size.width);
-            const y = Math.floor(Math.pow(random(), 1.4) * size.height * (stars.reach ?? 1));
-            ctx.globalAlpha = 0.25 + random() * 0.6;
-            ctx.fillStyle = palette[Math.floor(random() * palette.length)]!;
-            ctx.fillRect(x, y, 1, 1);
-          }
-          ctx.globalAlpha = 1;
         }
         after?.(ctx, size, current);
         canvas.dataset.painted = "";
@@ -358,17 +319,8 @@ export function DitherCanvas({
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
     };
-    // ramp, stars and tone are compared by value through their keys; paint, source and after by identity.
-  }, [theme, cell, order, reveal, rampKey, starsKey, paintKey, scene, source, fit, toneKey, mode, levels, after, onError]);
+    // ramp and tone are compared by value through their keys; paint, source and after by identity.
+  }, [theme, cell, reveal, rampKey, paintKey, scene, source, fit, toneKey, mode, levels, after, onError]);
 
-  return (
-    <canvas
-      ref={ref}
-      aria-hidden
-      data-slot="dither-canvas"
-      data-fixed={fixed || undefined}
-      className={classes("fui-dither-canvas", className)}
-      style={style}
-    />
-  );
+  return <canvas ref={ref} aria-hidden data-slot="dither-canvas" className={classes("fui-dither-canvas", className)} style={style} />;
 }

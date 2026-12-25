@@ -11,9 +11,6 @@
     image-rendering: pixelated;
     opacity: 0;
   }
-  .fui-dither-canvas[data-fixed] {
-    position: fixed;
-  }
   .fui-dither-canvas[data-painted] {
     opacity: 1;
   }

@@ -97,8 +97,9 @@ function paintStar(context: CanvasRenderingContext2D, size: { width: number; hei
   context.fillRect(Math.round(size.width * 0.86), Math.round(size.height * 0.62), 1, 1);
 }
 
+// From dark to light in both themes, as every picture's ramp.
 const SKY_RAMP = ["background", "#1b2029", "#43474e", "#6f7d92", "#a9c3e8", "#dbe8ff"];
-const SKY_RAMP_LIGHT = ["background", "#c9ced4", "#a3abb5", "#7b8593", "#56606e", "#3a434f"];
+const SKY_RAMP_LIGHT = ["#3a434f", "#56606e", "#7b8593", "#a3abb5", "#c9ced4", "background"];
 
 // --- the dither canvas: a picture ---------------------------------------------------------------------------------------
 
@@ -108,7 +109,7 @@ const PICTURE = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 const PICTURE_RAMP = ["background", "#241a2e", "#3d2740", "#7a3b45", "#c4693f", "#f2b364", "#fff0c9"];
-const PICTURE_RAMP_LIGHT = ["background", "#f4e6d2", "#e7c9a4", "#d59a70", "#a9684f", "#6b3d41", "#3a2437"];
+const PICTURE_RAMP_LIGHT = ["#3a2437", "#6b3d41", "#a9684f", "#d59a70", "#e7c9a4", "#f4e6d2", "background"];
 
 function Picture({
   title,
@@ -457,7 +458,7 @@ function Bench() {
             <div style={{ ...surface, background: "var(--card)", ["--fui-dither-bg" as string]: "var(--card)" }}>
               <DitherCanvas cell={3} paint={paintSky} ramp={{ dark: SKY_RAMP, light: SKY_RAMP_LIGHT }} />
             </div>
-            <figcaption style={note}>On a card: the first stop of the ramp is the card's surface.</figcaption>
+            <figcaption style={note}>On a card: the stop named "background" is the card's surface.</figcaption>
           </figure>
         </div>
       </Block>

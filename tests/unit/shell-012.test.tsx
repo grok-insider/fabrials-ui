@@ -19,7 +19,6 @@ import {
   coverFit,
   desaturate,
   ditherLumaToRamp,
-  ditherToRamp,
   luma,
   toneLuma,
   type Rgb,
@@ -150,10 +149,6 @@ test("a picture dithered onto a ramp by position uses the ramp's colours and not
   assert.deepEqual([...new Set(pixelsOf(mid).map((pixel) => pixel.join(",")))].sort(), ["0,0,0", "255,255,255"]);
   // And two colours are the least it takes: one is a mistake, not a picture.
   assert.throws(() => ditherLumaToRamp(grey([0]), 1, [[0, 0, 0]]), /at least two/);
-  // The brightness path keeps the same promise: ramp colours only.
-  const bright = grey([90, 140, 200, 250]);
-  ditherToRamp(bright, 4, ramp);
-  for (const [r] of pixelsOf(bright)) assert.ok(r === 0 || r === 255, String(r));
 });
 
 // ------------------------------------------------------------------------------------------------ the keyboard's geometry

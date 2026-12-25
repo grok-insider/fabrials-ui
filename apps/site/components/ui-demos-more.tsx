@@ -423,7 +423,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
     <div className="relative isolate h-56 w-full overflow-hidden rounded-(--fui-radius-lg) border bg-background">
       <DitherCanvas
         ramp={TELEMETRY_RAMP}
-        order="ramp"
         cell={3}
         field={(_theme, { width, height }) =>
           (u, v) => {

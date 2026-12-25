@@ -1,7 +1,7 @@
 /**
  * Optional storm front and cloud band for DitherScene and DitherBand.
  * Ramps run from the surface behind the canvas ("background", resolved by
- * DitherCanvas) to the brightest light, for `order="ramp"`.
+ * DitherCanvas) to the brightest light.
  */
 import type { BrightnessField } from "./dither";
 

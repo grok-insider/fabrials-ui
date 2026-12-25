@@ -151,9 +151,10 @@ const PICTURE = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300"><rect width="480" height="300" fill="#7d8ea6"/><circle cx="352" cy="128" r="40" fill="#f2e6c8"/><path d="M0 300 L134 176 L264 300 Z" fill="#22303c"/><path d="M192 300 L374 202 L480 300 Z" fill="#141d26"/></svg>',
 )}`;
 
+// A picture's ramp goes from dark to light in both themes.
 const RAMP = {
   dark: ["background", "#11141a", "#1b2029", "#3a4351", "#6f7d92", "#9cc4ff"],
-  light: ["background", "#e2e5e8", "#b9c0c8", "#8e98a5", "#5f6a79", "#2a63c4"],
+  light: ["#2b323d", "#5f6a79", "#8e98a5", "#b9c0c8", "#e2e5e8", "background"],
 };
 
 // A synthetic picture, drawn in the page: a horizon, two hills and a low sun. No photograph, nothing from the network.
@@ -224,7 +225,7 @@ export const ditherCanvasExamples: ExampleSet = {
       id: "paint",
       title: "A picture drawn in code",
       description:
-        '`paint` draws a scene with Canvas 2D and it is read back onto the same ramp, so a product\'s own backdrop sits on the brand material. `fit` and `tone` map a picture into a luminance range that keeps the text over it readable; `mode="channels"` keeps the colours.',
+        '`paint` draws a scene with Canvas 2D and its brightness is read back onto the ramp, which for a picture goes from dark to light in both themes. `tone` maps it into a range that keeps the text over it readable.',
       code: `<div style={{ position: "relative", isolation: "isolate", blockSize: "16rem" }}>
   <DitherCanvas ramp={ramp} paint={sketch} cell={3} tone={{ contrast: 1.15 }} />
 </div>`,

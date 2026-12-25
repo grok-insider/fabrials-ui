@@ -48,7 +48,7 @@ const PICTURE_LIGHT = ["f4e6d2", "e7c9a4", "d59a70", "a9684f", "6b3d41", "3a2437
 const bytes = (hex: string) => [0, 2, 4].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)).join(",");
 const set = (ramp: string[]) => ramp.map((hex) => `${bytes(hex)},255`);
 
-/** Every colour the canvas holds, and the surface it would fall back to (its ramp's first stop, resolved). */
+/** Every colour the canvas holds, and the surface it would fall back to (the ramp's stop named "background", resolved). */
 async function canvasColours(page: Page, testId: string) {
   return page.evaluate((id) => {
     const canvas = document.querySelector<HTMLCanvasElement>(`[data-testid="${id}"] canvas`);
@@ -110,6 +110,12 @@ test("a scene the host paints and a picture both arrive as ramp colours, never a
     const allowed = new Set([...set(PICTURE_LIGHT), canvas.background]);
     for (const colour of canvas.colours) expect(allowed.has(colour), `${id}: ${colour}`).toBe(true);
   }
+  // Beside a contained picture nothing is painted: that is the surface, dot by dot.
+  const bare = await page.locator('[data-testid="dither-source-contain"] canvas').evaluate((node: HTMLCanvasElement) => {
+    const column = node.getContext("2d")!.getImageData(0, 0, 1, node.height).data;
+    return [...new Set(Array.from({ length: node.height }, (_, y) => column.slice(y * 4, y * 4 + 4).join()))];
+  });
+  expect(bare).toEqual([(await canvasColours(page, "dither-source-contain")).background]);
   // Channels keep more than one step per channel: the hues survive.
   const channels = await canvasColours(page, "dither-source-channels");
   expect(channels.colours.length).toBeGreaterThan(6);

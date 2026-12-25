@@ -50,7 +50,7 @@ export function DitherScene({ variant = "hero", seed = STORMS[variant].seed, rev
   const field = useMemo(() => storm(STORMS[variant].front, seed), [variant, seed]);
   return (
     <div aria-hidden data-slot="dither-scene" data-variant={variant} className={classes("fui-dither-scene", className)} {...props}>
-      <DitherCanvas ramp={STORM_RAMP} order="ramp" field={field} cell={cell} reveal={reveal || undefined} paintKey={`${variant}:${seed}`} />
+      <DitherCanvas ramp={STORM_RAMP} field={field} cell={cell} reveal={reveal || undefined} paintKey={`${variant}:${seed}`} />
     </div>
   );
 }
@@ -65,7 +65,7 @@ export function DitherBand({ seed = 33, cell = 3, className, ...props }: DitherB
   const field: DitherFieldFactory = (_theme, { width, height }) => stormBandField(width / height, seed);
   return (
     <div aria-hidden data-slot="dither-band" className={classes("fui-dither-band", className)} {...props}>
-      <DitherCanvas ramp={STORM_RAMP} order="ramp" field={field} cell={cell} paintKey={seed} />
+      <DitherCanvas ramp={STORM_RAMP} field={field} cell={cell} paintKey={seed} />
     </div>
   );
 }
