@@ -229,6 +229,12 @@ test("a panel and a snippet are drawn in an answer as anywhere else, whatever an
   expect(alone.length).toBeGreaterThan(5);
   await page.locator("#storybook-root").evaluate((root) => root.classList.add("fui-markdown"));
   expect(await drawn()).toEqual(alone);
+  // In forced colours the plate has the edge, and the code in it has none of its own.
+  await page.emulateMedia({ forcedColors: "active" });
+  const edges = await page.locator(".fui-code-panel, .fui-snippet").evaluateAll((plates) => [
+    ...new Set(plates.map((plate) => `${getComputedStyle(plate).borderTopStyle} ${getComputedStyle(plate.querySelector("pre")!).outlineStyle}`)),
+  ]);
+  expect(edges).toEqual(["solid none"]);
 });
 
 test("a task list has no bullets and named, read-only boxes", async ({ page }) => {
