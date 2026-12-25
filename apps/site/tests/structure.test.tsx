@@ -4,7 +4,7 @@
 // Markup and CSS contracts are asserted in tests/unit/structure.test.tsx (bun); this file needs a DOM, so it lives with
 // the site's jsdom suite and runs against the built package (bun run build first).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRef, useState } from "react";
+import { createRef, useState, type ReactElement } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -16,6 +16,7 @@ import {
   ItemGroup,
   ItemLink,
   ItemTitle,
+  LabelsProvider,
   NativeCheckbox,
   PageHeader,
   ResizableHandle,
@@ -31,6 +32,7 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
+  Table,
   Tabs,
   TabsContent,
   TabsList,
@@ -218,6 +220,24 @@ describe("Sidebar", () => {
     const rail = document.querySelector<HTMLButtonElement>("[data-slot='sidebar-rail']")!;
     expect(rail.getAttribute("aria-label")).toBe("Alternar navegación");
     expect(rail.getAttribute("title")).toBe("Alternar navegación");
+  });
+});
+
+describe("Table", () => {
+  it("names the region it scrolls in by regionLabel, then by the product's words round its own name, then in English", () => {
+    vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(900);
+    const region = (table: ReactElement) => {
+      const { unmount } = render(table);
+      const name = screen.getByRole("region").getAttribute("aria-label");
+      unmount();
+      return name;
+    };
+    expect(region(<Table />)).toBe("Scrollable table");
+    expect(region(<Table aria-label="Invoices" />)).toBe("Invoices table");
+    expect(region(<Table aria-label="Invoices" regionLabel="Invoices, scrollable" />)).toBe("Invoices, scrollable");
+    const labels = { table: { region: (name?: string) => (name ? `Tabla ${name}` : "Tabla desplazable") } };
+    expect(region(<LabelsProvider labels={labels}><Table /></LabelsProvider>)).toBe("Tabla desplazable");
+    expect(region(<LabelsProvider labels={labels}><Table aria-label="Facturas" /></LabelsProvider>)).toBe("Tabla Facturas");
   });
 });
 
