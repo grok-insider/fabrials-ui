@@ -51,7 +51,7 @@
     align-self: flex-start;
     inline-size: 1rem;
     block-size: 1rem;
-    margin-block-start: 2px;
+    margin-block-start: 0.125rem;
   }
   .fui-activity-icon > svg,
   .fui-task-mark > svg {
@@ -86,7 +86,7 @@
   }
   .fui-activity-row > .fui-activity-chevron {
     align-self: flex-start;
-    margin-block-start: 3px;
+    margin-block-start: 0.1875rem;
   }
   .fui-activity-row[data-panel-open] > .fui-activity-chevron {
     rotate: 180deg;

@@ -104,6 +104,16 @@ test("in a larger text the signs grow with their words, and what a frame and a m
     .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
   expect(signs.length).toBeGreaterThan(30);
   expect([...new Set(signs)]).toEqual([32]);
+  const off = await page.locator(".fui-activity > .fui-activity-row").evaluateAll((rows) =>
+    rows.flatMap((row) => {
+      const line = row.querySelector(":scope > .fui-activity-label")!.getBoundingClientRect().top + 20;
+      return [...row.querySelectorAll(":scope > .fui-activity-icon, :scope > .fui-activity-chevron")].map((glyph) => {
+        const box = glyph.getBoundingClientRect();
+        return Math.abs(box.top + box.height / 2 - line);
+      });
+    }),
+  );
+  expect(Math.max(...off), "from the middle of a glyph to that of its first line").toBeLessThan(1);
   expect(await page.locator(".fui-generation-frame, .fui-context-meter").evaluateAll((nodes) => nodes.map((node) => node.scrollWidth - node.clientWidth))).toEqual(Array(8).fill(0));
 });
 
