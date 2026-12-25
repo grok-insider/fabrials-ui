@@ -9,6 +9,7 @@
   .fui-chart-frame {
     position: relative;
     min-width: 0;
+    border-radius: var(--fui-radius-plate);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
     touch-action: pan-y pinch-zoom;
