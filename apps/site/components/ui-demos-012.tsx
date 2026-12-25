@@ -128,7 +128,7 @@ function HotkeysDemo() {
         <p style={{ margin: 0, color: "var(--muted-foreground)" }} role="status">
           {last}
         </p>
-        <KbdGroup>
+        <p style={{ ...rows, columnGap: "var(--fui-space-4)", margin: 0 }}>
           <span>
             <Kbd>1</Kbd> first answer
           </span>
@@ -136,10 +136,13 @@ function HotkeysDemo() {
             <Kbd>2</Kbd> second answer
           </span>
           <span>
-            <Kbd>Ctrl</Kbd>
-            <Kbd>K</Kbd> search
+            <KbdGroup>
+              <Kbd>Ctrl</Kbd>
+              <Kbd>K</Kbd>
+            </KbdGroup>{" "}
+            search
           </span>
-        </KbdGroup>
+        </p>
       </div>
       <div style={rows}>
         <Button aria-keyshortcuts={ariaKeyshortcuts("mod+k")} size="sm" variant="secondary">

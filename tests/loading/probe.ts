@@ -90,8 +90,6 @@ export function installProbe() {
     ".fui-switch",
     ".fui-checkbox",
     ".fui-radio",
-    ".fui-nav-tab-count",
-    ".fui-sidebar-menu-badge",
     '[data-skeleton="fill"]',
   ].join(",");
   // Pictures and drawings: one block of the bone colour.
@@ -114,8 +112,6 @@ export function installProbe() {
     ".fui-avatar",
     ".fui-kbd",
     ".fui-status-dot",
-    ".fui-nav-tab-count",
-    ".fui-sidebar-menu-badge",
     "[data-skeleton]",
   ].join(",");
 

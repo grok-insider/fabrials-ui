@@ -174,7 +174,7 @@ test("sheets, sticky headers and the toaster keep clear of the safe areas, and n
   assert.equal(dialog["--fui-dialog-pad-bottom"], "max(var(--fui-dialog-pad), var(--fui-sheet-safe-block-end))");
   assert.equal(declared(styles, ".fui-side-panel-sheet").padding, "var(--fui-sheet-safe-block-start) var(--fui-sheet-safe-right) var(--fui-sheet-safe-block-end) var(--fui-sheet-safe-left)");
   assert.equal(declared(styles, ".fui-site-header[data-sticky]")["padding-block-start"], "env(safe-area-inset-top, 0px)");
-  assert.equal(declared(styles, ".fui-workspace-header")["padding-block-start"], "max(var(--fui-space-2), env(safe-area-inset-top, 0px))");
+  assert.equal(declared(styles, ".fui-workspace-header")["padding-block-start"], "max(var(--fui-space-1-5), env(safe-area-inset-top, 0px))");
   const notices = declared(styles, ".fui-toaster");
   assert.equal(notices["inset-block-end"], "max(var(--fui-toaster-gutter), env(safe-area-inset-bottom, 0px))");
   assert.equal(notices["inset-inline"], "max(var(--fui-toaster-gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))");

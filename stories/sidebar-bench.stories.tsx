@@ -121,7 +121,7 @@ function Rows({ words, route, onRoute, size, tooltips = false }: { words: Words;
           <SidebarMenuSub>
             {words.projects.map((name, index) => (
               <SidebarMenuSubItem key={name}>
-                <SidebarMenuSubButton href="#" isActive={index === 0 && route === "lighthouse"} onClick={(event) => event.preventDefault()}>
+                <SidebarMenuSubButton href="#" isActive={index === 0 && route === "lighthouse"} onClick={(event) => event.preventDefault()} size={size === "sm" ? "sm" : "md"}>
                   <span>{name}</span>
                 </SidebarMenuSubButton>
               </SidebarMenuSubItem>
@@ -327,7 +327,7 @@ function Section({ title, description, children }: { title: string; description:
   );
 }
 
-// A host that retints the current row sets four tokens and overrides no rule.
+// A host that retints the current row sets three tokens and overrides no rule.
 const retint = {
   "--fui-sidebar-active": "color-mix(in oklab, var(--brand-ink) 13%, transparent)",
   "--fui-sidebar-active-ink": "var(--sidebar-foreground)",

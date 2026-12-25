@@ -11,6 +11,7 @@
 - The box of a floating `SidebarMenuBadge` ends 8 px from the edge of the row, where a badge inside a row ends.
 - A `StatusDot` at the end of a row keeps its width and ends there too. It was cut like a second name.
 - `variant="inset"` also works on the end side and folded to icons.
+- The corner and the focus ring of a `size="touch"` row are those of the 40 px it paints, as in the other sizes. They were those of its 44 px target.
 - In forced colours the icon of a row has the ink of its words. The current one was invisible when the theme and the system disagreed.
 - The shortcut goes through `useHotkeys`: Ctrl+B alone folds the sidebar (Ctrl+Shift+B did as well), and it does nothing behind an open dialog or menu.
 
@@ -19,7 +20,9 @@
 - **Line tabs have no side padding.** The first word starts where the panel starts and the line under a word is as wide as the word. A product that gave the list a negative margin to line them up deletes it. In a box without padding, pad the list: `<TabsList style={{ padding: "0 var(--fui-space-5)" }}>`.
 - `TabsList scrollable` wraps the list in `div.fui-tabs-strip`, and that is the element that scrolls. `data-scrollable` is gone. A product that set `overflow-x: auto` on `.fui-tabs-list` itself uses `scrollable`: the ring of the first tab is no longer cut and the chosen tab stays in view.
 - A tab chosen with a key has its line, or its plate, at once. For a pointer the plate of segmented tabs takes 150 ms, as the plate of a `ToggleGroup` does (it was 240).
-- `NavTabs` renders the same `fui-tabs-strip`. A count is plain muted text beside the word.
+- The panel of a tab is a stop of Tab, and it shows the focus ring when it has the focus. It showed nothing. The ring needs a place, so 6 of the 20 px between the tabs and the panel are now margin: a rule that sets the `padding-top` of `.fui-tab-panel` sets its `margin-top` too.
+- `Tabs` in a `DialogBody scroll={false}` need no height and no `overflow` of their own: the tabs stay, and the panel has the rest and scrolls. On a phone the end of a long panel was out of reach.
+- `NavTabs` renders the same `fui-tabs-strip`; the class `fui-nav-tabs` is gone. A count is plain muted text beside the word.
 - **Vertical tabs** are rows with a fill: no bar, no plate, no edge. Below 48rem they stand above the panel. In a dialog without padding, pad the list.
 - **`NavigationMenu` shows where you are.** `active` on a `NavigationMenuLink`, or a plain `aria-current="page"`, fills it. A trigger whose panel holds the current page takes `aria-current="true"`. The chevron no longer turns.
 - A menu opened, changed or closed with a key does it at once. From one trigger to the next the panel is one plate that takes the place and the size of the next one.
@@ -50,6 +53,8 @@
 ### Page chrome
 
 - **No glass.** The headers of `SiteHeader` and `WorkspaceShell` are solid, in the tone of the page. Their hairline is there while something is under them; a browser without `scroll-state` queries always draws it. `SiteHeader sticky={false}` has none. A product that made one of those lines transparent deletes the rule.
+- **A bar is 56 px (`--fui-header-height`) and its line, at every width.** `SiteHeader`, the header of `WorkspaceShell` and `SidebarInsetHeader` were 61 px on a phone or with a `CommandTrigger`. What sticks under one starts at `calc(var(--fui-header-height) + 1px)`, and what stands in one is level with the product at the top of the sidebar.
+- A link inside `WorkspaceShell` that is a piece of ours, such as a row of the `Sidebar`, keeps the focus ring of that piece. It had the ring of a plain link, outside it and over the rows beside it.
 - A `SidebarTrigger` that comes first in the header of `WorkspaceShell`, and the bar of `SidebarInsetHeader`, put the glyph on the edge of the page, over the title.
 - **`PageHeader` has a slot for the way back.** A `Breadcrumb` goes in `breadcrumb`, on a line of its own over the title. `eyebrow` is deprecated and still drawn: a fact such as a date or a count goes in `description`, and the name of a section that the navigation already shows goes away. `rg 'eyebrow=' -g '*.tsx'` finds them.
 - What is at the end of a `PageHeader` or a `SectionHeader` is centred on the title's line, a button or a word, and adds no height: a header of one line is 36 px, and 24 for a section, with it or without it. The description of a page starts 8 px under the title (it was 4).
@@ -75,7 +80,7 @@
 
   ```css
   .app-launcher { container: command / inline-size; inline-size: 14rem; margin-inline-start: auto; }
-  .app-pages { flex: 1 0 100%; margin-block: calc(var(--fui-space-2) * -1) calc(var(--fui-space-2) * -1 - 1px); }
+  .app-pages { flex: 1 0 100%; margin-block: calc(var(--fui-space-2) * -1) calc(var(--fui-space-1-5) * -1 - 1px); }
   .app-pages > .fui-tabs-list { border-color: transparent; } /* the hairline is the bar's */
   @media (max-width: 47.99rem) { .app-launcher { inline-size: var(--fui-control-height-lg); } }
   ```
@@ -173,7 +178,7 @@
 - `Tabs`: "Peer panels on one page; not steps. A line tab has no side padding: its word starts where the panel does. `orientation="vertical"` is a column of rows beside the panel (above it below 48rem), the chosen one a fill. `TabsList scrollable` (`true`, or `"narrow"` below 48rem) is one line that scrolls and keeps the chosen tab in view."
 - `Disclosure`: "A native `details`: a 44 px row as wide as its column, the count in its name, the panel always mounted. It opens by itself for a field that is not valid. `size="sm"` is a quiet line as wide as its words."
 - `Accordion`, `Collapsible`: "`Accordion` is for questions and answers between hairlines. `Collapsible` is a panel for a button of your own: the trigger draws nothing, and `className` goes on what is inside the panel."
-- `ScrollArea`: "a slim thumb" instead of "a slim round thumb".
+- `ScrollArea`: "a slim thumb" instead of "a slim round thumb", and at the end "Buttons or links at its edges need 4 px of room, or it cuts their ring".
 - `AppHeader` and `NavSwitcher`: the rows go.
 - `NavigationMenu`: "Grouped top-level links on public sites. `active` on a link, or `aria-current="page"`, marks it and the trigger that holds it."
 - `Sidebar` family: add "Folded away, its rows leave the Tab order; `SidebarRail`, or a `SidebarTrigger` outside it, brings it back. On a phone the props of `Sidebar` are the sheet's."
@@ -188,7 +193,7 @@
 `references/layout.md`:
 
 - Site header: "(sticky, on the tone of the page, with a hairline while something is under it)", and "mark the current one with `aria-current="page"`: it is a quiet fill. Do not add an underline or blue."
-- Workspace, the recipe for mail: "The top bar is the `header` of `WorkspaceShell` (56 px): `ProductLockup`, the `CommandTrigger` in a box that is `container: command / inline-size`, the account menu, and `NavTabs` in a row of their own." And: "which mailbox or project you are in is a `Popover` with a `nav` of the same rows. A settings dialog with many sections is `Tabs orientation="vertical"`."
+- Workspace, the recipe for mail: "The top bar is the `header` of `WorkspaceShell` (56 px): `ProductLockup`, the `CommandTrigger` in a box that is `container: command / inline-size`, the account menu, and `NavTabs` in a row of their own." And: "which mailbox or project you are in is a `Popover` with a `nav` of the same rows. A settings dialog with many sections is `Tabs orientation="vertical"` in a `DialogBody scroll={false} padding="none"`."
 - Workspace, the example: its `<header className="flex min-h-14 …">` is `<header className="fui-workspace-header">`, and the theme goes in the menu of `SidebarAccount`.
 - Page header: "Avoid repeating a breadcrumb in an eyebrow" becomes "The way back goes in `breadcrumb`".
 - Settings: "stacked below 768 px" becomes "stacked where the section itself is narrower than 36rem". The example loses `gap-6`: a section brings its own space.
@@ -207,13 +212,12 @@ Nothing to add or remove.
 
 - `docs/requests.md`, "A `DropOverlay` over an area with no content has no height": answered in its page. The area is as high as its content, so an empty one needs a height of its own.
 - `docs/requests.md`, the list of what is better than what Radiant carries: `PageHeader eyebrow` is `PageHeader breadcrumb`.
-- New: `NavTabs` does not bring a current link that is out of view into it on a phone. x-tracker built `TabScroll` for that. `TabsList scrollable` does it, with the hook `useRevealSelectedTab` of `tabs.tsx`; `NavTabs` could share it, reading `aria-current`. CSS alone is not enough: `scroll-initial-target` works in Chromium only (measured in 161, not in Firefox 162 or WebKit 27.2), and there it does not follow a change of page.
-- New: folded to icons, a sidebar shows no mark when the current page is a row of a sub menu, because those rows are not there. A host can pass `isActive` to the parent row while it is folded.
+- Two pieces asked here are in `ui/craft-base` since: `NavTabs` keeps the current link in view on a phone (`6806452b`), and a sidebar folded to icons marks the row that holds the current one (`e80df16c`). They need no entry in `docs/requests.md`.
 - To decide: `BulkActions` exists twice, as one piece and as three parts, and no product uses either.
 
 ## Tokens
 
-Two lines, together:
+Two lines, together. `ui/craft-base` has them since `2645ea46`; "today" below is the base this branch started from.
 
 - `--fui-sidebar-active: var(--fui-fill-hover)`. Today it is `--fui-fill`, which is the grey of a row under the pointer (31 against 32 of 255 in dark, 230 against 232 in light), so only the ink of the icon tells the current row from the hovered one.
 - `--sidebar-accent: var(--fui-fill)`. Today it is `--accent`, an opaque tone made for the ground of a sidebar. In the popover of a switcher it is wrong: in light, the row under the pointer (232) is darker than the current one (241).

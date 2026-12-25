@@ -236,6 +236,7 @@ h3.docs-heading {
   gap: var(--fui-space-4);
 }
 .docs-preview > [role="tabpanel"] {
+  margin: 0;
   padding: 0;
 }
 .docs-preview > [role="tablist"] {
