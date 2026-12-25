@@ -104,6 +104,16 @@ test("a click chooses the row under the pointer, also in a list that was scrolle
   await expect(list.getByRole("option", { selected: true })).toHaveAttribute("data-index", String(+under + 1));
 });
 
+test("a list that the page gives the focus, after a click elsewhere, goes to its chosen row", async ({ page }) => {
+  await open(page, "tests-collections--lists");
+  const list = page.getByRole("listbox", { name: "Senders", exact: true });
+  await list.evaluate((node) => (node.style.blockSize = "60px"));
+  await page.getByRole("listbox", { name: "Senders to clean up" }).getByRole("option").first().click();
+  await list.evaluate((node) => node.focus());
+  await expect(list.locator("[data-active]")).toHaveText(/Harbour lab/);
+  await expect(list.locator("[data-active]")).toBeInViewport({ ratio: 0.9 });
+});
+
 test("a virtual listbox that began empty has its message on the line of the rows, and draws the ones it is scrolled to", async ({ page }) => {
   await open(page, "tests-collections--lists");
   const start = (part: Locator) => part.evaluate((node) => node.getBoundingClientRect().left);

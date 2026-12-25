@@ -369,8 +369,8 @@ export function ListBox<T>({
       onKeyDown={keydown}
       onFocus={(event) => {
         onFocus?.(event);
-        // Not for a pointer: its click says which row, and showing another one first would move that row away from under it.
-        if (event.target === event.currentTarget && activeIndex < 0 && event.currentTarget.matches(":focus-visible")) {
+        // Not for a pointer on the list: its click says which row, and showing another one first would move that row from under it.
+        if (event.target === event.currentTarget && activeIndex < 0 && !event.currentTarget.matches(":hover:not(:focus-visible)")) {
           const first = chosen.size ? keys.findIndex((key) => chosen.has(key)) : enabledFrom(0, 1);
           if (first >= 0) activate(first);
         }
