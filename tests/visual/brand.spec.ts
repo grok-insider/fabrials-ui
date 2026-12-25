@@ -38,8 +38,8 @@ test("a storm that rolls in ends in the same dots as one that was there", async 
       return `${canvas.width} by ${canvas.height}: ${sum}`;
     });
   await open(page);
-  const still = await dots("hero");
-  await expect.poll(() => dots("hero-reveal")).toBe(still);
+  const still = await dots("still");
+  await expect.poll(() => dots("reveal")).toBe(still);
 });
 
 test("the guides are drawn from 768 px up, and nothing decorative is announced or takes the focus", async ({ page }) => {

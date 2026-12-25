@@ -41,10 +41,8 @@ function storm(front: readonly [number, number], seed: number): DitherFieldFacto
 }
 
 /**
- * An optional static storm illustration. It fills
- * its box (position the box, the scene is absolute) and fades into the
- * surface behind it. Keep text off the dense part: put it on the calm side or
- * on a solid surface.
+ * A storm for the back of a wide box. It fills the box (position it: the scene is absolute) and fades into the surface behind. Text
+ * goes on the calm side, or on a surface of its own.
  */
 export function DitherScene({ variant = "hero", seed = STORMS[variant].seed, reveal = 0, cell = 3, className, ...props }: DitherSceneProps) {
   const field = useMemo(() => storm(STORMS[variant].front, seed), [variant, seed]);
@@ -60,7 +58,7 @@ export type DitherBandProps = Omit<ComponentProps<"div">, "children"> & {
   cell?: number;
 };
 
-/** Optional narrow storm illustration. Keep text outside the band. */
+/** The same storm as a strip, over a card or between two parts of a page. Text goes outside it. */
 export function DitherBand({ seed = 33, cell = 3, className, ...props }: DitherBandProps) {
   const field: DitherFieldFactory = (_theme, { width, height }) => stormBandField(width / height, seed);
   return (

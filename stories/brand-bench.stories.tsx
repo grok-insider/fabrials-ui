@@ -42,26 +42,33 @@ function Shown({ says, children }: { says: string; children: ReactNode }) {
 
 function Scenes() {
   return (
-    <div style={columns}>
-      <Shown says="From the end side of the page, with the text on the calm side.">
+    <>
+      <Shown says="It comes from the end side. The text has the calm one.">
         <div style={box} data-testid="hero">
           <DitherScene />
-          <p style={{ position: "relative", margin: 0, maxInlineSize: "11rem", paddingBlockStart: "var(--fui-space-6)", fontSize: "var(--fui-text-lg)" }}>
+          <p style={{ position: "relative", margin: 0, maxInlineSize: "30%", paddingBlockStart: "var(--fui-space-6)", fontSize: "var(--fui-text-lg)" }}>
             Reports from the northern harbour
           </p>
         </div>
       </Shown>
-      <Shown says="The same storm rolling in once.">
-        <div style={box} data-testid="hero-reveal">
-          <DitherScene reveal={600} />
-        </div>
-      </Shown>
-      <Shown says="Over nearly all of a card, which it fades into.">
-        <div style={{ ...box, ...onCard }} data-testid="full">
-          <DitherScene variant="full" />
-        </div>
-      </Shown>
-    </div>
+      <div style={columns}>
+        <Shown says="In less room.">
+          <div style={box} data-testid="still">
+            <DitherScene />
+          </div>
+        </Shown>
+        <Shown says="The same, which rolls in once.">
+          <div style={box} data-testid="reveal">
+            <DitherScene reveal={600} />
+          </div>
+        </Shown>
+        <Shown says="Over nearly all of a card.">
+          <div style={{ ...box, ...onCard }} data-testid="full">
+            <DitherScene variant="full" />
+          </div>
+        </Shown>
+      </div>
+    </>
   );
 }
 
@@ -71,7 +78,7 @@ function Bands() {
       <Shown says="On the page.">
         <DitherBand />
       </Shown>
-      <Shown says="Heading a card, which it fades into.">
+      <Shown says="At the head of a card, from the card's own colour.">
         <div style={{ ...onCard, borderRadius: "var(--fui-radius-plate)", overflow: "hidden" }}>
           <DitherBand seed={17} style={{ "--fui-band-height": "3.25rem" } as CSSProperties} />
           <p style={{ margin: 0, padding: "var(--fui-space-4) var(--fui-space-5)", fontSize: "var(--fui-text-sm)" }}>Usage this week</p>
@@ -140,7 +147,7 @@ function Bench() {
           <p style={{ position: "relative", margin: 0, padding: "var(--fui-space-6)", fontSize: "var(--fui-text-lg)" }}>Twelve columns</p>
         </div>
       </Block>
-      <Block title="Product lockup" description="Three sizes, alone, with a line under the name and with a logo; the last ones have no room.">
+      <Block title="Product lockup" description="Three sizes, alone, with a line under the name and with a logo; the last one has no room.">
         <div style={row}>{LOCKUPS}</div>
         <div style={{ inlineSize: "9rem" }} data-testid="lockup-narrow">
           <ProductLockup mark={<Anchor aria-hidden size={24} />} product="The northern harbour office" tagline="Reports by the tide, twice a day" />

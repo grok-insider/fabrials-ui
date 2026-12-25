@@ -31,7 +31,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .fui-dither-canvas {
-      transition: opacity 600ms var(--fui-ease);
+      transition: opacity var(--fui-duration-fast) var(--fui-ease);
     }
   }
 }
