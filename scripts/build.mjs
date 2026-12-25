@@ -88,7 +88,7 @@ export async function bundle(name, outDir) {
               },
         formats: ["es"],
       },
-      rollupOptions: {
+      rolldownOptions: {
         external: (id) => !id.startsWith(".") && !id.startsWith("/"),
         onwarn(warning, warn) {
           if (warning.code !== "MODULE_LEVEL_DIRECTIVE") warn(warning);
@@ -106,7 +106,6 @@ export async function bundle(name, outDir) {
         },
       },
     },
-    esbuild: { jsx: "automatic" },
   });
 }
 
