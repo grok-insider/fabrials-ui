@@ -234,6 +234,15 @@ test("the list of a multiple combobox opens under the whole box of chips, and th
   // What is in the box stays in it: only the reach of a key goes past its edge.
   const edge = await group.evaluate((node) => node.getBoundingClientRect().right);
   for (const part of await group.locator(".fui-combobox-chip, input, button").all()) expect(await part.evaluate((node) => node.getBoundingClientRect().right)).toBeLessThanOrEqual(edge);
+  // A chip of two lines has room over and under them, and its key is as tall as it.
+  const long = await group.locator(".fui-combobox-chip").last().evaluate((node) => {
+    const words = document.createRange();
+    words.selectNode(node.firstChild!);
+    const [chip, text, key] = [node, words, node.lastElementChild!].map((part) => part.getBoundingClientRect());
+    return { lines: words.getClientRects().length, over: text!.top - chip!.top, under: chip!.bottom - text!.bottom, key: key!.height - chip!.height };
+  });
+  expect(long).toMatchObject({ lines: 2, key: 0 });
+  expect(Math.min(long.over, long.under)).toBeGreaterThanOrEqual(3);
   await input.click();
   await expect(page.getByRole("listbox")).toBeVisible();
   const anchor = await box(group);

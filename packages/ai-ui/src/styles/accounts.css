@@ -3,11 +3,13 @@
   /* What a provider says, 16 px from one thing to the next: what failed, the limits, the facts and the reset credits. */
   .fb-readings {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-4);
     min-inline-size: 0;
   }
   .fb-observation {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-2);
     min-inline-size: 0;
   }
@@ -113,6 +115,7 @@
     margin: 0;
     font-size: var(--fui-text-control);
     line-height: var(--fui-leading-sm);
+    overflow-wrap: break-word;
   }
   .fb-muted {
     color: var(--muted-foreground);
@@ -120,10 +123,12 @@
   .fb-error {
     color: var(--fui-danger-ink);
   }
-  /* What is compared or copied letter by letter. Beside words it is a little smaller, so that it looks as large as they do. */
+  /* What is compared or copied letter by letter, in the order it is written in any page. Beside words it is a little smaller, so that
+     it looks as large as they do. */
   .fb-mono {
     font-family: var(--fui-font-mono);
     overflow-wrap: anywhere;
+    unicode-bidi: plaintext;
   }
   code.fb-mono {
     font-size: 0.92em;
@@ -139,9 +144,14 @@
   .fb-form > .fui-section-header {
     margin-block-end: 0;
   }
-  /* A check box answers 12 px over and under its words. That is room for a finger, not air between two fields. */
+  /* A check box answers 2 px over and under its words, and 12 on touch. That is room for a hand, not air between two fields. */
   .fb-form > .fui-native-choice {
-    margin-block: calc(-1 * var(--fui-space-3));
+    margin-block: -0.125rem;
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fb-form > .fui-native-choice {
+      margin-block: calc(-1 * var(--fui-space-3));
+    }
   }
   /* A value to copy, and its key beside it. */
   .fb-copied {
@@ -177,9 +187,16 @@
   .fb-sessions > .fui-section-header {
     margin-block-end: calc(var(--fui-header-lift) + var(--fui-space-2));
   }
-  /* A choice of what to look at: its name beside it, as quiet as a line about it, and a list as wide as its words. */
+  /* What went wrong with a source and what a session is called are read whole. */
+  :is(.fb-consumption, .fb-sessions) .fui-item-description {
+    -webkit-line-clamp: none;
+    line-clamp: none;
+  }
+  /* A choice of what to look at: its name beside it, as quiet as a line about it, and a list as wide as its words. Where less than 8rem
+     is left for the list, it goes under its name. */
   .fb-picker {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-self: start;
     gap: var(--fui-space-2);
@@ -190,18 +207,20 @@
     white-space: nowrap;
   }
   .fb-picker > .fui-input {
-    flex: 0 1 auto;
+    flex: 1 1 8rem;
     inline-size: auto;
-    min-inline-size: 0;
+    max-inline-size: max-content;
   }
   /* A name with no place to break breaks anywhere, and keeps room for a date: past that, the table scrolls. */
   .fb-row-name {
     min-inline-size: 6rem;
     overflow-wrap: anywhere;
   }
+  /* It keeps its side of the figure when its script reads the other way. */
   .fb-partial {
     margin-inline-end: var(--fui-space-2);
     color: var(--muted-foreground);
+    unicode-bidi: isolate;
   }
   .fb-table-note {
     margin-block-start: var(--fui-space-3);
@@ -247,6 +266,7 @@
   }
   .fb-local-history {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-3);
     padding-block-start: 0;
   }
