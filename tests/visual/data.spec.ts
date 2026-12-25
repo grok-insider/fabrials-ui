@@ -485,6 +485,15 @@ test("while it loads a field shows one bar and a face is a plain disc, whatever 
   }
 });
 
+test("while it loads a bar of unknown length is one plain shape, and one that is kept shows its line", async ({ page }) => {
+  await open(page, { story: "tests-feedback--progress-bars" });
+  const bar = page.locator("[data-fui-loading] .fui-progress").nth(1);
+  const colours = async () => new Set((await painted(bar.locator(".fui-progress-track")))[3]!.slice(4, -4)).size;
+  expect(await colours()).toBe(1);
+  await bar.evaluate((node) => node.setAttribute("data-skeleton", "keep"));
+  expect(await colours()).toBeGreaterThan(1);
+});
+
 test("a field keeps its size while it loads, also one that is as wide as its words", async ({ page }) => {
   await open(page, { story: "tests-loading--gallery" });
   const changed = await page.evaluate(() => {

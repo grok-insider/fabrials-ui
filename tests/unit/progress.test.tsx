@@ -154,10 +154,11 @@ test("progress styles: one track tone, sizes and tones from tokens, a value that
   assert.equal(declared(styles, '.fui-progress:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"])')["--fui-progress-light-1"], "var(--fui-progress-fill)");
 });
 
-test("in a skeleton the track is one neutral shape and the segments' fills are not drawn", () => {
+test("in a skeleton the track is one neutral shape: no fill of a segment and no line of an unknown total, but in a part that is kept", () => {
   const list = styles.slice(styles.indexOf("Controls that carry their own fill become one solid"), styles.indexOf("A native checkbox or radio has no CSS box"));
   assert.equal((list.match(/\.fui-progress-track,/g) ?? []).length, 2);
-  assert.match(styles, /\[data-fui-loading\] > \.fui-loading-content \.fui-progress-segment::before \{\s*background: transparent !important;/);
+  const drawn = '[data-fui-loading] > .fui-loading-content :is(.fui-progress-segment, .fui-progress-indicator):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))::before';
+  assert.equal(declared(styles, drawn).background, "transparent !important");
 });
 
 test("forced colors: the light holds still as a dashed line in Highlight; a ring is a thin circle and a thick part", () => {

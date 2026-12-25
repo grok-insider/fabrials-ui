@@ -53,8 +53,11 @@
   [data-fui-loading] > .fui-loading-content .fui-scroll-area[data-fade] > .fui-scroll-area-viewport {
     mask-image: none !important;
   }
-  /* A progress track is one neutral shape (listed below); its segments' fills are pseudo-elements, out of reach of the list. */
-  [data-fui-loading] > .fui-loading-content .fui-progress-segment::before {
+  /* A progress track is one neutral shape (listed below); the fill of a segment and the line of an unknown total are pseudo-elements,
+     out of reach of the list. */
+  [data-fui-loading]
+    > .fui-loading-content
+    :is(.fui-progress-segment, .fui-progress-indicator):not(:where([data-skeleton="keep"], [data-skeleton="keep"] *))::before {
     background: transparent !important;
   }
   /* Colour goes by blending each top-level part's luminosity onto the neutral
