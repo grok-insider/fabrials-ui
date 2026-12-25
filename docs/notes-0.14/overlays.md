@@ -191,7 +191,7 @@ A status that takes a sentence is a `Popover` behind a ghost button named with i
 
 ## Design
 
-`DESIGN.md` has what this area asked for, but for one sentence at the end of **Forced colors**: "An `svg` with a colour of its own is not repainted, so its family lets it inherit there."
+`DESIGN.md` has what this area asked for.
 
 ## Catalogue
 
