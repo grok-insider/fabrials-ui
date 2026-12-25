@@ -97,8 +97,7 @@
     .fui-input-group:has([aria-invalid="true"]),
     .fui-input-otp[data-invalid] .fui-input-otp-slot,
     .fui-number-field-group[data-invalid],
-    .fui-file-input[data-invalid] .fui-file-input-button,
-    .fui-date-picker[data-invalid] .fui-date-picker-trigger {
+    .fui-file-input[data-invalid] .fui-file-input-button {
       border-style: dashed;
     }
     .fui-input:is(:disabled, [data-disabled]),

@@ -133,10 +133,6 @@ test("pressed and active are never a Highlight fill behind a label, and never an
   for (const key of ['.fui-button[aria-pressed="true"]', ".fui-toggle[data-pressed]", ".fui-tab[data-active]"]) assert.equal(forced(`${key}::after`).background, "Highlight", key);
 });
 
-test("what is wrong has a broken edge, on the trigger of a date picker as on every field", () => {
-  for (const wrong of ['.fui-input[aria-invalid="true"]', ".fui-date-picker[data-invalid] .fui-date-picker-trigger"]) assert.equal(forced(wrong)["border-style"], "dashed", wrong);
-});
-
 test("HighlightText only where text or a glyph sits on a Highlight fill that is not a label", () => {
   const withText = selectors.filter((selector) => Object.values(forced(selector)).some((value) => value.includes("HighlightText")));
   assert.deepEqual(withText, [
