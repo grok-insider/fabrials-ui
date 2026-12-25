@@ -83,6 +83,7 @@ No product wrote any of these.
 | `NumberTicker` `prefix`, `suffix`, `pad` | `format` writes all of it: ``format={(value) => `$${value}`}``, or with `formatMoney` and `formatBytes` of the package. `prefix` is an attribute of HTML too, so TypeScript does not point at one that is left behind |
 | `NumberTicker` `digitClassName` | `className` on the ticker: the digits take the size, the weight and the ink of what surrounds them |
 | `Meter` `ticks` | nothing: a ruler has forty parts, whose tallest ticks are the quarters |
+| `ItemControl` | `ItemActions`, which stands above the stretched target too and lays out what it holds. In a grid of your own, `position: relative; z-index: 1` on the control is all `ItemControl` was |
 
 ### What stands on a library you install
 

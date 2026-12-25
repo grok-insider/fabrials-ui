@@ -295,10 +295,6 @@
     line-height: var(--fui-leading-xs);
     overflow-wrap: anywhere;
   }
-  .fui-item-control {
-    position: relative;
-    z-index: 1;
-  }
   /* The end column: readings and controls. A control reaches into the row's padding instead of making the row taller. */
   .fui-item-actions {
     position: relative;

@@ -31,8 +31,8 @@ import {
   CopyButton,
   DirectionProvider,
   Item,
+  ItemActions,
   ItemContent,
-  ItemControl,
   ItemDescription,
   ItemFooter,
   ItemGroup,
@@ -205,9 +205,9 @@ export const TableAndItem: Story = {
                   <AvatarFallback>NW</AvatarFallback>
                 </Avatar>
               </ItemMedia>
-              <ItemControl>
+              <ItemActions>
                 <Badge tone="warning">Unread</Badge>
-              </ItemControl>
+              </ItemActions>
               <ItemFooter>
                 <span>Invoices · Finance</span>
               </ItemFooter>
@@ -220,9 +220,9 @@ export const TableAndItem: Story = {
               <ItemContent>
                 <ItemDescription>Your quote was accepted.</ItemDescription>
               </ItemContent>
-              <ItemControl>
+              <ItemActions>
                 <Badge>Read</Badge>
-              </ItemControl>
+              </ItemActions>
             </Item>
           </ItemGroup>
         </Frame>
@@ -238,9 +238,9 @@ export const TableAndItem: Story = {
               <ItemContent>
                 <ItemDescription>ملخص أكتوبر جاهز. فاتورتان ما زالتا مفتوحتين.</ItemDescription>
               </ItemContent>
-              <ItemControl>
+              <ItemActions>
                 <Badge tone="warning">غير مقروء</Badge>
-              </ItemControl>
+              </ItemActions>
               <ItemFooter>
                 <span>الفواتير · المالية</span>
               </ItemFooter>
