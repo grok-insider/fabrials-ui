@@ -4,14 +4,7 @@ import { useEffect, useState } from "react";
 import { Pause, Play, RefreshCw, SkipForward, Sparkles } from "lucide-react";
 import {
   Button,
-  Label,
-  Loading,
-  NumberTicker,
-  Progress,
-  Slider,
-  Stat,
   StatusDot,
-  Switch,
   ToggleGroup,
   ToggleGroupItem,
   WorkingLight,
@@ -428,49 +421,6 @@ export function AgentWorkbenchDemo() {
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-export function InstrumentLabDemo() {
-  const [loading, setLoading] = useState(false);
-  const [compact, setCompact] = useState(false);
-  const [quota, setQuota] = useState(68);
-  const nearLimit = quota > 85;
-
-  return (
-    <div className="pg-split pg-display-settings" data-density={compact ? "compact" : undefined}>
-      <div className="pg-column">
-        <Label className="fui-choice">
-          <Switch checked={loading} onCheckedChange={setLoading} />
-          <span>Show loading state</span>
-        </Label>
-        <Label className="fui-choice">
-          <Switch checked={compact} onCheckedChange={setCompact} />
-          <span>Compact controls</span>
-        </Label>
-        <Slider
-          label="Monthly quota used"
-          unit="%"
-          min={0}
-          max={100}
-          value={quota}
-          onValueChange={(value) => {
-            if (typeof value === "number") setQuota(value);
-          }}
-          showValue
-        />
-      </div>
-      <Loading when={loading} label="Loading quota">
-        <div className="pg-well">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <StatusDot tone={nearLimit ? "warning" : "success"} label={quota === 100 ? "Limit reached" : nearLimit ? "Approaching limit" : "Within limits"} />
-            <span className="text-xs text-muted-foreground tabular-nums">{100 - quota}% left</span>
-          </div>
-          <Stat label="Requests used" value={<NumberTicker value={quota * 1000} locale="en" />} hint="of 100,000 this month" />
-          <Progress label="Quota used" value={quota} tone={nearLimit ? "warning" : "info"} showValue />
-        </div>
-      </Loading>
     </div>
   );
 }

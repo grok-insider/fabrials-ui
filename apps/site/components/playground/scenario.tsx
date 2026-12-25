@@ -12,7 +12,7 @@ const MCPDashboard = dynamic(() => import("@/registry/components/mcp-dashboard")
 // Each scenario loads its own code: the MCP client and the shopping demo are of no use to somebody who tries the settings.
 const demos: Record<string, ComponentType<{ playground: true }>> = {
   "agent-workbench": dynamic(() => import("./showcase-demos").then((module) => module.AgentWorkbenchDemo)),
-  "instrument-lab": dynamic(() => import("./showcase-demos").then((module) => module.InstrumentLabDemo)),
+  settings: dynamic(() => import("./settings").then((module) => module.SettingsDemo)),
   comparison: dynamic(() => import("@/components/coffee-demo").then((module) => module.CoffeeDemo)),
   explorer: dynamic(() => import("./explorer").then((module) => module.ExplorerDemo)),
   reservation: dynamic(() => import("./reservation").then((module) => module.BookingDemo)),
@@ -28,9 +28,9 @@ export function Scenario({ slug, title, description }: { slug: string; title: st
   const router = useRouter();
   const Demo = demos[slug]!;
 
-  // Until 0.14 the scenarios shared one address, each after its own #.
+  // Until 0.14 the scenarios shared one address, each after its own #, and the settings were the instrument lab.
   useEffect(() => {
-    const asked = window.location.hash.slice(1);
+    const asked = window.location.hash.slice(1).replace("instrument-lab", "settings");
     if (asked !== slug && Object.hasOwn(demos, asked)) router.replace(`/playground/${asked}`);
   }, [router, slug]);
 
