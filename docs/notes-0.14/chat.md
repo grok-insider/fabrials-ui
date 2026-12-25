@@ -42,7 +42,7 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
 
 - `maxBacklogMs` exists since Streamdown 2.6.0, where its default is 320. Before it the words fall behind a fast answer, so upgrade first. No version stops the fade under reduced motion, which is why the recipe does.
 - **`caret={false}` is new**, for a renderer that fades: the caret would stand after words that cannot be seen yet. It is on by default, because without the fade it is the only thing that says that the answer goes on.
-- The caret finds its place from the end of the answer. It used to walk all of it: each word of an answer with 5,600 pieces of text cost 2.7 ms of script, and costs 0.16.
+- The caret finds its place from the end of the answer. It used to walk all of it: each word of an answer with 5,600 pieces of text cost between 2.4 and 4 ms of script, and costs between 0.1 and 0.16.
 
 ### The conversation
 
@@ -195,4 +195,3 @@ On a phone Enter writes a line in both from now on, and the arrow sends. `submit
   These stay: `AttachmentsError`, `hostnameFromUrl`, `sourceLabel`, `SourceFavicon`, `useLinkPreview`, `insertDictation`, `searchPhase` and every type of labels.
 - **`Toggle variant="plain"`** has no user left in the library: `ComposerToggle` was the one. An example (`apps/site/components/examples/controls-012.tsx`) and a line of `tests/unit/controls-012.test.tsx` draw it.
 - **`CodeBlock` still has its edge**, beside tables and callouts that have none. It is *code*'s.
-- A test of *live*, "words that run against the page still show their newest end" (`tests/visual/live.spec.ts`), fails about once in twenty runs, on `ui/craft-base` too: it reads the mask before the observer has written it.
