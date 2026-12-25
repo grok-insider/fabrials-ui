@@ -101,16 +101,31 @@
     padding: var(--fui-page-padding);
     outline: none;
   }
+  /* --fui-header-lift is what a control has over the title's line, above and below. What is at the end of a header takes it back, so a
+     button and a word are both centred on that line and add nothing to it; the gap gives it back when they go under the words. */
   .fui-page-header,
   .fui-section-header {
+    --fui-header-lift: calc((var(--fui-header-control) - var(--fui-header-line)) / 2);
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--fui-space-4);
+    gap: calc(var(--fui-space-4) + var(--fui-header-lift)) var(--fui-space-4);
   }
   .fui-page-header {
+    --fui-header-line: var(--fui-leading-page);
+    --fui-header-control: var(--fui-control-height);
     margin-bottom: var(--fui-space-6);
+  }
+  .fui-page-header > .fui-actions,
+  .fui-section-header > .fui-actions {
+    min-block-size: var(--fui-header-control);
+    margin-block: calc(-1 * var(--fui-header-lift));
+  }
+  .fui-page-breadcrumb {
+    flex: 1 0 100%;
+    min-inline-size: 0;
+    margin-block-end: calc(var(--fui-space-1) - var(--fui-space-4) - var(--fui-header-lift));
   }
   .fui-page-heading {
     flex: 1 1 16rem;
@@ -128,14 +143,62 @@
     text-wrap: balance;
   }
   /* A heading a host focuses from code (tabIndex -1) shows where focus went. */
-  :is(.fui-page-title, .fui-section-title, .fui-settings-section-title):focus-visible {
+  .fui-page-title:focus-visible,
+  .fui-section-title:focus-visible,
+  .fui-settings-section-title:focus-visible {
     outline: 2px solid var(--fui-focus);
     outline-offset: 2px;
     border-radius: var(--fui-radius-sm);
   }
-  .fui-page-heading .fui-description,
-  .fui-section-header .fui-description {
+  .fui-page-heading .fui-description {
+    margin-top: var(--fui-space-2);
+  }
+  .fui-section-header {
+    --fui-header-line: var(--fui-leading-md);
+    --fui-header-control: var(--fui-control-height-sm);
+    margin-bottom: var(--fui-space-3);
+  }
+  .fui-section-header h2,
+  .fui-section-title {
+    margin: 0;
+    font-size: var(--fui-text-md);
+    font-weight: var(--fui-weight-semibold);
+    line-height: var(--fui-leading-md);
+    letter-spacing: -0.01em;
+  }
+  /* A tag beside the section title. Only rendered with `aside`; a flex-wrap row, so it drops under the title by the
+     header's own width (no container query, no containment: the header's intrinsic size is unchanged for everyone else). */
+  .fui-section-heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-1) var(--fui-space-2);
+    min-width: 0;
+  }
+  /* The heading block takes the free width, and leaves room on a phone for one small action beside it; a title on its own is as wide as
+     its text, so a focus ring hugs it. */
+  .fui-section-heading {
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+  .fui-section-heading > .fui-section-title {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+  .fui-section-heading > .fui-description {
     margin-top: var(--fui-space-1);
+    line-height: var(--fui-leading-sm);
+  }
+  .fui-section-heading-row > .fui-section-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .fui-section-aside {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    max-width: 100%;
+    min-width: 0;
   }
   .fui-eyebrow {
     margin: 0 0 var(--fui-space-1-5);
@@ -516,48 +579,5 @@
       grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
       gap: var(--fui-space-8);
     }
-  }
-  .fui-section-header {
-    margin-bottom: var(--fui-space-3);
-  }
-  .fui-section-header h2,
-  .fui-section-title {
-    margin: 0;
-    font-size: var(--fui-text-md);
-    font-weight: var(--fui-weight-semibold);
-    line-height: var(--fui-leading-md);
-    letter-spacing: -0.01em;
-  }
-  /* A tag beside the section title. Only rendered with `aside`; a flex-wrap row, so it drops under the title by the
-     header's own width (no container query, no containment: the header's intrinsic size is unchanged for everyone else). */
-  .fui-section-heading-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--fui-space-1) var(--fui-space-2);
-    min-width: 0;
-  }
-  /* The heading block takes the free width; a title on its own is as wide as its text, so a focus ring hugs it (Open Email). */
-  .fui-section-heading {
-    flex: 1 1 16rem;
-    min-width: 0;
-  }
-  .fui-section-heading > .fui-section-title {
-    inline-size: fit-content;
-    max-inline-size: 100%;
-  }
-  .fui-section-heading > .fui-description {
-    line-height: var(--fui-leading-sm);
-  }
-  .fui-section-heading-row > .fui-section-title {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .fui-section-aside {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    max-width: 100%;
-    min-width: 0;
   }
 }

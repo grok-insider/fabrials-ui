@@ -202,11 +202,36 @@ test("headings: a level, a ref target and attributes on PageHeader and SectionHe
   assert.equal(declared(styles, ".fui-section-title")["font-size"], "var(--fui-text-md)");
   assert.deepEqual(declared(styles, ".fui-section-title"), declared(styles, ".fui-section-header h2"));
   // A heading a host focuses from code shows a ring (the global rule only covers elements it can select by class prefix at zero specificity).
-  assert.equal(declared(styles, ":is(.fui-page-title, .fui-section-title, .fui-settings-section-title):focus-visible").outline, "2px solid var(--fui-focus)");
+  for (const title of ["page", "section", "settings-section"]) assert.equal(declared(styles, `.fui-${title}-title:focus-visible`).outline, "2px solid var(--fui-focus)", title);
 });
 
-test("SectionHeader aside: beside the title, outside the heading; without it the markup is the 0.8.0 markup (plus the 0.10 heading class)", () => {
-  // Captured from 0.8.0 before the change.
+test("PageHeader: the way back is a slot of its own over the title, and a header without one is what it was", () => {
+  assert.equal(
+    renderToStaticMarkup(<PageHeader breadcrumb={<nav>Machines</nav>} title="studio-01" description="d" actions={<i>a</i>} />),
+    '<header class="fui-page-header"><div class="fui-page-breadcrumb"><nav>Machines</nav></div><div class="fui-page-heading"><h1 class="fui-page-title">studio-01</h1><p class="fui-description">d</p></div><div class="fui-actions"><i>a</i></div></header>',
+  );
+  // eyebrow is on its way out, and until then it draws what it drew.
+  assert.equal(
+    renderToStaticMarkup(<PageHeader eyebrow="September" title="Usage" />),
+    '<header class="fui-page-header"><div class="fui-page-heading"><div class="fui-eyebrow">September</div><h1 class="fui-page-title">Usage</h1></div></header>',
+  );
+});
+
+test("page chrome is flat: the headers are the page's own tone and the sign-in card is a plate", () => {
+  for (const [header, stays] of [[".fui-site-header", ".fui-site-header[data-sticky]"], [".fui-workspace-header", ".fui-workspace-header"]] as const) {
+    assert.equal(declared(styles, header).background, "var(--background)", `${header} hides what passes under it`);
+    assert.equal(declared(styles, header)["backdrop-filter"], undefined);
+    assert.equal(declared(styles, stays)["border-bottom"], "1px solid var(--fui-separator)");
+  }
+  // A header that goes with the page never has anything under it.
+  assert.equal(declared(styles, ".fui-site-header")["border-bottom"], undefined);
+  const card = declared(styles, ".fui-auth-card");
+  assert.equal(card.background, "var(--card)");
+  assert.equal(card["border-radius"], "var(--fui-radius-plate)");
+  for (const sign of ["border", "box-shadow"]) assert.equal(card[sign], undefined, `the card has no ${sign}: its tone is what sets it apart`);
+});
+
+test("SectionHeader aside: beside the title, outside the heading; without it there is no row around the title", () => {
   assert.equal(
     renderToStaticMarkup(<SectionHeader title="Runs" description="d" actions={<i>a</i>} />),
     '<header class="fui-section-header"><div class="fui-section-heading"><h2 class="fui-section-title">Runs</h2><p class="fui-description">d</p></div><div class="fui-actions"><i>a</i></div></header>',

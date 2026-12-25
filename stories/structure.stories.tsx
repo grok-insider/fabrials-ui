@@ -5,6 +5,12 @@ import {
   Avatar,
   AvatarFallback,
   Badge,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
   Button,
   CommandTrigger,
   IconButton,
@@ -86,8 +92,8 @@ function Page({ title, description, children }: { title: string; description: st
   );
 }
 
-/** A width the piece is asked to live in: `358` is a phone pane. `flush` has no padding (a header spans its frame). */
-function Frame({ width, dir, height, flush, surface, children }: { width?: number | string; dir?: "rtl"; height?: number; flush?: boolean; surface?: "sidebar"; children: ReactNode }) {
+/** A width the piece is asked to live in: `358` is a phone pane. `flush` has no padding (a header spans its frame), `roomy` has a page's. */
+function Frame({ width, dir, height, flush, roomy, surface, children }: { width?: number | string; dir?: "rtl"; height?: number; flush?: boolean; roomy?: boolean; surface?: "sidebar"; children: ReactNode }) {
   return (
     <div
       dir={dir}
@@ -101,7 +107,7 @@ function Frame({ width, dir, height, flush, surface, children }: { width?: numbe
         borderRadius: "var(--fui-radius-lg)",
         background: surface === "sidebar" ? "var(--sidebar)" : "var(--card)",
         color: surface === "sidebar" ? "var(--sidebar-foreground)" : undefined,
-        padding: flush ? 0 : "var(--fui-space-3)",
+        padding: flush ? 0 : roomy ? "var(--fui-page-padding)" : "var(--fui-space-3)",
         overflow: flush ? "clip" : undefined,
       }}
     >
@@ -588,6 +594,92 @@ function SectionsPage() {
   );
 }
 
+function Trail() {
+  return (
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="#machines">Machines</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>studio-01</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}
+
+function PageHeaders() {
+  return (
+    <>
+      <PageHeader
+        breadcrumb={<Trail />}
+        title="studio-01"
+        description="Read 4 minutes ago. Reports are kept for 90 days."
+        actions={
+          <>
+            <Button variant="outline">Rename</Button>
+            <Button>Send report</Button>
+          </>
+        }
+        headingLevel={3}
+      />
+      <PageHeader title="Machines" actions={<Button size="sm" variant="outline">Add machine</Button>} headingLevel={3} />
+      <PageHeader title="Monthly report for the whole procurement group" description="Every account that spent something this month, with what each model cost." headingLevel={3} />
+      <PageHeader title="Usage" actions={<span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>Updated at 09:41</span>} headingLevel={3} />
+    </>
+  );
+}
+
+function HeadersPage() {
+  return (
+    <Page title="Headers" description="The name of a page and of a section, with and without something at the end of the line.">
+      <Block title="Page header" description="What is at the end is centred on the title's line, a button or a word, and goes under the words where there is no room.">
+        {[992, 358].map((width) => (
+          <Frame key={width} roomy width={width}>
+            <div data-testid={`page-${width}`}>
+              <PageHeaders />
+            </div>
+          </Frame>
+        ))}
+        <Frame dir="rtl" roomy width={992}>
+          <PageHeader
+            breadcrumb={
+              <Breadcrumb>
+                <BreadcrumbList>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink href="#rtl">الأجهزة</BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbPage>الاستوديو</BreadcrumbPage>
+                  </BreadcrumbItem>
+                </BreadcrumbList>
+              </Breadcrumb>
+            }
+            title="الاستوديو"
+            description="آخر قراءة قبل 4 دقائق."
+            actions={<Button variant="outline">إعادة التسمية</Button>}
+            headingLevel={3}
+          />
+        </Frame>
+      </Block>
+      <Block title="Section header" description="The same, on a smaller line.">
+        {[992, 358].map((width) => (
+          <Frame key={width} roomy width={width}>
+            <div data-testid={`section-${width}`}>
+              <SectionHeader title="Recent reports" description="The last three, newest first." actions={<Button size="sm" variant="outline">See all</Button>} headingLevel={3} />
+              <SectionHeader title="Devices" actions={<a className="fui-link" href="#devices">Manage</a>} headingLevel={3} />
+              <SectionHeader title="Notes" actions={<IconButton label="Add a note" size="icon-sm"><Plus aria-hidden /></IconButton>} headingLevel={3} />
+            </div>
+          </Frame>
+        ))}
+      </Block>
+    </Page>
+  );
+}
+
 function SectionAsidePage() {
   return (
     <Page title="Section header tag" description="aside puts a count or a status on the title's line, outside the heading, so the heading's name is still the title. It wraps below the title when the header is narrow.">
@@ -713,6 +805,7 @@ function DescriptionAutoPage() {
 export const Items: Story = { render: () => <ItemsPage /> };
 export const ApplicationBar: Story = { render: () => <ApplicationBarPage /> };
 export const Navigation: Story = { render: () => <NavigationPage /> };
+export const Headers: Story = { render: () => <HeadersPage /> };
 export const Sections: Story = { render: () => <SectionsPage /> };
 export const SectionAside: Story = { render: () => <SectionAsidePage /> };
 export const HitAreas: Story = { render: () => <HitAreasPage /> };

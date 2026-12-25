@@ -1,5 +1,6 @@
 // The frames of a page: an application, a public site, a sign-in.
 import type { ComponentProps, ReactNode } from "react";
+import type { HeadingLevel } from "./page-header";
 import { classes } from "./shared";
 
 export function WorkspaceShell({
@@ -101,7 +102,7 @@ export function AuthLayout({
    * `start` anchors it at every width, `center` centres it even beside an aside.
    */
   align?: "auto" | "start" | "center";
-  headingLevel?: 1 | 2;
+  headingLevel?: HeadingLevel;
   /**
    * The element of the page's column. A sign-in page is a `<main>` landmark, so that is the default, and the aside sits outside it
    * (a complementary landmark must be top level). Pass `"div"` where the host already renders its own `<main>` around the layout:
@@ -111,7 +112,7 @@ export function AuthLayout({
   /** The class of the layout's root, not of the landmark. */
   className?: string;
 }) {
-  const Heading = `h${headingLevel}` as "h1" | "h2";
+  const Heading = `h${headingLevel}` as "h1";
   return (
     <div
       data-slot="auth-layout"
