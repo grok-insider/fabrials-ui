@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ButtonStyleProps } from "./button-variants";
 import { buttonSize } from "./canonical-size";
@@ -14,6 +14,16 @@ export type ButtonProps = StyledProps<BaseButton.Props> &
     /** What the button says while `loading` ("Saving"), in place of its children. The width follows the text. */
     loadingLabel?: ReactNode;
   };
+
+/** Whether `render` is an element with an address. `Children` sees through the wrapper that a Server Component may send it in. */
+function isLink(render: BaseButton.Props["render"]) {
+  let link = false;
+  if (render && typeof render !== "function")
+    Children.forEach(render, (child) => {
+      link = isValidElement<{ href?: unknown }>(child) && child.props.href != null;
+    });
+  return link;
+}
 
 export function Button({
   className,
@@ -36,6 +46,8 @@ export function Button({
       aria-busy={loading || undefined}
       disabled={disabled || loading}
       focusableWhenDisabled={focusableWhenDisabled ?? loading}
+      // Base UI calls everything that is not a `<button>` one: a link keeps its own role.
+      {...(isLink(props.render) ? { nativeButton: false, role: undefined } : undefined)}
       {...props}
     >
       {loading ? (

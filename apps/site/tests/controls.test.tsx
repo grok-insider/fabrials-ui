@@ -7,6 +7,7 @@ import { Profiler, useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
+  Button,
   Checkbox,
   Disclosure,
   DisclosurePanel,
@@ -42,6 +43,24 @@ const icon = <svg aria-hidden="true" width="16" height="16" />;
 // Base UI's tooltip popup has no role; it is the only .fui-tooltip in the document.
 const tooltip = () => document.querySelector<HTMLElement>(".fui-tooltip");
 const openTooltip = () => waitFor(() => expect(tooltip()).not.toBeNull()).then(() => tooltip()!);
+
+describe("Button", () => {
+  it("is still a link when it draws one, and a button when it draws anything else", () => {
+    const sent = { $$typeof: Symbol.for("react.lazy"), _payload: <a href="/sent" />, _init: (element: unknown) => element };
+    render(
+      <>
+        <Button render={<a href="/install" />}>Install</Button>
+        <Button render={sent as never}>Sent by a Server Component</Button>
+        <IconButton label="Docs" render={<a href="/docs" />}>{icon}</IconButton>
+        <Button nativeButton={false} render={<span />}>Open</Button>
+        <Button render={<a href="/tab" />} role="tab">Tab</Button>
+      </>,
+    );
+    for (const name of ["Install", "Sent by a Server Component", "Docs"]) expect(screen.getByRole("link", { name }).hasAttribute("type")).toBe(false);
+    expect(screen.getByRole("button").textContent).toBe("Open");
+    expect(screen.getByRole("tab").textContent).toBe("Tab");
+  });
+});
 
 describe("Textarea", () => {
   it("draws once for each value, unless it counts them", () => {
