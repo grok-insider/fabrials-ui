@@ -185,7 +185,16 @@ export function paintRampField(data: Uint8ClampedArray, width: number, height: n
   }
 }
 
-export * from "./dither-presets";
+export {
+  DITHER_BACKGROUND,
+  STORM_RAMP,
+  fbm,
+  stormBandField,
+  stormField,
+  valueNoise,
+  type StormOptions,
+  type ThemeRamp,
+} from "./dither-presets";
 
 /* 0.12: a picture, or a scene the host paints, dithered onto the ramp. */
 

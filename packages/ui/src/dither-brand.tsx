@@ -1,8 +1,9 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import { useMemo, type ComponentProps } from "react";
+import type { BrightnessField } from "./dither";
 import { DitherCanvas, type DitherFieldFactory } from "./dither-canvas";
-import { STORM_RAMP, stormBandField, stormField } from "./dither-presets";
+import { STORM_RAMP, stormBandField, stormClouds, stormFront } from "./dither-presets";
 import { classes } from "./shared";
 
 export type DitherSceneProps = Omit<ComponentProps<"div">, "children"> & {
@@ -15,7 +16,29 @@ export type DitherSceneProps = Omit<ComponentProps<"div">, "children"> & {
   cell?: number;
 };
 
-const FRONTS = { hero: [0.12, 0.62], full: [-0.05, 0.7] } as const;
+const STORMS = { hero: { front: [0.12, 0.62], seed: 7 }, full: { front: [-0.05, 0.7], seed: 21 } } as const;
+
+/** A field that is worked out once for each dot of a canvas, when the dot is first asked for. */
+function keep(field: BrightnessField, width: number, height: number): BrightnessField {
+  const known = new Float64Array(width * height).fill(Number.NaN);
+  return (u, v) => {
+    const at = Math.round(v * (height - 1)) * width + Math.round(u * (width - 1));
+    if (Number.isNaN(known[at])) known[at] = field(u, v);
+    return known[at]!;
+  };
+}
+
+/** While the front rolls in the clouds are kept, so that a frame works out only those it uncovers. */
+function storm(front: readonly [number, number], seed: number): DitherFieldFactory {
+  let kept: { size: string; clouds: BrightnessField } | undefined;
+  return (_theme, { width, height }, progress) => {
+    const size = `${width} ${height}`;
+    let clouds = kept?.size === size ? kept.clouds : stormClouds(width / height, { seed });
+    if (progress === 1) kept = undefined;
+    else if (kept?.size !== size) kept = { size, clouds: (clouds = keep(clouds, width, height)) };
+    return stormFront(clouds, progress, front);
+  };
+}
 
 /**
  * An optional static storm illustration. It fills
@@ -23,13 +46,11 @@ const FRONTS = { hero: [0.12, 0.62], full: [-0.05, 0.7] } as const;
  * surface behind it. Keep text off the dense part: put it on the calm side or
  * on a solid surface.
  */
-export function DitherScene({ variant = "hero", seed, reveal = 0, cell = 3, className, ...props }: DitherSceneProps) {
-  const front = FRONTS[variant];
-  const field: DitherFieldFactory = (_theme, { width, height }, progress) =>
-    stormField(width / height, progress, { front: [front[0], front[1]], seed: seed ?? (variant === "hero" ? 7 : 21) });
+export function DitherScene({ variant = "hero", seed = STORMS[variant].seed, reveal = 0, cell = 3, className, ...props }: DitherSceneProps) {
+  const field = useMemo(() => storm(STORMS[variant].front, seed), [variant, seed]);
   return (
     <div aria-hidden data-slot="dither-scene" data-variant={variant} className={classes("fui-dither-scene", className)} {...props}>
-      <DitherCanvas ramp={STORM_RAMP} order="ramp" field={field} cell={cell} reveal={reveal || undefined} paintKey={`${variant}:${seed ?? ""}`} />
+      <DitherCanvas ramp={STORM_RAMP} order="ramp" field={field} cell={cell} reveal={reveal || undefined} paintKey={`${variant}:${seed}`} />
     </div>
   );
 }

@@ -64,23 +64,33 @@ export type StormOptions = {
   fadeEdges?: boolean;
 };
 
-/**
- * A storm front rolling in from the right. `progress` (0–1) slides the front
- * in for a one-time reveal; 1 is the resting picture. `aspect` is width/height.
- */
-export function stormField(aspect: number, progress = 1, { front = [0.12, 0.62], seed = 7, fadeEdges = true }: StormOptions = {}): BrightnessField {
-  const shift = (1 - progress) * 0.75;
+/** What stays still in a storm: the clouds, the light in them and the soft top and bottom edges. */
+export function stormClouds(aspect: number, { seed = 7, fadeEdges = true }: StormOptions = {}): BrightnessField {
   return (u, v) => {
-    let f = smooth(front[0] + shift, front[1] + shift, u + (0.5 - v) * 0.3);
-    if (fadeEdges) f *= smooth(0, 0.14, v) * smooth(1, 0.84, v);
-    if (f <= 0) return 0;
     // Cloud size follows the height, capped so a very wide hero does not turn into speckle.
     const billow = Math.pow(smooth(0.2, 0.85, fbm(u * 2.6 * Math.min(aspect, 2.4), v * 2.6, seed)), 1.25);
     const lit = 0.55 + 0.9 * (1 - v) * u;
     const shaft = Math.exp(-Math.pow((u - 0.72 - v * 0.14) / 0.04, 2)) * (1 - v) * 0.3;
-    // Capped below 1: the core dithers Stormlight into the palest stop instead of flat white.
-    return Math.min(0.9, f * (billow * lit * 1.35 + shaft));
+    return (billow * lit * 1.35 + shaft) * (fadeEdges ? smooth(0, 0.14, v) * smooth(1, 0.84, v) : 1);
   };
+}
+
+/** The front that uncovers them from the right. Where it has not come, nobody asks for a cloud. */
+export function stormFront(clouds: BrightnessField, progress: number, [start, full]: readonly [number, number] = [0.12, 0.62]): BrightnessField {
+  const shift = (1 - progress) * 0.75;
+  return (u, v) => {
+    const cover = smooth(start + shift, full + shift, u + (0.5 - v) * 0.3);
+    // Capped below 1: the core dithers Stormlight into the palest stop instead of flat white.
+    return cover && Math.min(0.9, cover * clouds(u, v));
+  };
+}
+
+/**
+ * A storm front rolling in from the right. `progress` (0–1) slides the front
+ * in for a one-time reveal; 1 is the resting picture. `aspect` is width/height.
+ */
+export function stormField(aspect: number, progress = 1, options: StormOptions = {}): BrightnessField {
+  return stormFront(stormClouds(aspect, options), progress, options.front);
 }
 
 /** A low cloud band that brightens to the right, for section headers. */
