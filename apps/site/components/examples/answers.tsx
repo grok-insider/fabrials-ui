@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ChoiceFeedback, ChoiceGroup, ChoiceOption, RatingBar, RevealCard, StepControls, useStepPlayer } from "@fabrials/ui";
+import { Card, ChoiceFeedback, ChoiceGroup, ChoiceOption, RatingBar, RevealCard, StepControls, useStepPlayer } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 
 const stack = { display: "grid", gap: "var(--fui-space-3)", minWidth: 0 } as const;
 const question = { margin: 0, fontWeight: 600 } as const;
 const muted = { margin: 0, color: "var(--muted-foreground)", fontSize: "var(--fui-text-xs)" } as const;
-const plate = { display: "grid", gap: "var(--fui-space-2)", padding: "var(--fui-space-4)", border: "1px solid var(--border)", borderRadius: "var(--fui-radius-lg)", background: "var(--card)" } as const;
 
 function OneAnswer() {
   const [value, setValue] = useState<string | null>(null);
@@ -285,21 +284,38 @@ export function ReviewSession({
 
 const FRAMES = [
   "Compare 4 and 7: they are in order.",
-  "Swap them: 7, 4.",
-  "Compare 7 and 2: swap.",
-  "Now 4, 2: compare again.",
-  "Nothing left to swap: the list is sorted.",
+  "Compare 7 and 2: swap them.",
+  "Compare 4 and 2: swap them.",
+  "Compare 2 and 4: they are in order.",
+  "Nothing left to swap: 2, 4, 7.",
 ];
+
+const ARABIC_FRAMES = ["قارن 4 و7: مرتّبان.", "قارن 7 و2: بدّل بينهما.", "قارن 4 و2: بدّل بينهما.", "لم يبق ما يُبدَّل: 2، 4، 7."];
+const ARABIC = {
+  previous: "الخطوة السابقة",
+  next: "الخطوة التالية",
+  play: "تشغيل",
+  pause: "إيقاف",
+  replay: "إعادة",
+  step: (current: string, total: string) => `الخطوة ${current} من ${total}`,
+};
 
 function Frames() {
   const player = useStepPlayer({ count: FRAMES.length, interval: 1400 });
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-3)", justifyItems: "start" }}>
-      <div style={{ ...plate, inlineSize: "min(100%, 26rem)" }}>
-        <p style={muted}>Frame {player.index + 1}</p>
-        <p style={{ margin: 0 }}>{FRAMES[player.index]}</p>
-      </div>
+    <div style={{ ...stack, inlineSize: "min(100%, 30rem)" }}>
+      <Card>{FRAMES[player.index]}</Card>
       <StepControls {...player} aria-label="Frames of the sort" reset speeds={[0.5, 1, 2]} />
+    </div>
+  );
+}
+
+function ArabicFrames() {
+  const player = useStepPlayer({ count: ARABIC_FRAMES.length, interval: 1400 });
+  return (
+    <div dir="rtl" lang="ar" style={{ ...stack, inlineSize: "min(100%, 30rem)" }}>
+      <Card>{ARABIC_FRAMES[player.index]}</Card>
+      <StepControls {...player} aria-label="خطوات الترتيب" labels={ARABIC} />
     </div>
   );
 }
@@ -320,9 +336,9 @@ export const stepControlsExamples: ExampleSet = {
 
 const frames = [
   "Compare 4 and 7: they are in order.",
-  "Swap them: 7, 4.",
-  "Compare 7 and 2: swap.",
-  "Nothing left to swap: the list is sorted.",
+  "Compare 7 and 2: swap them.",
+  "Compare 4 and 2: swap them.",
+  "Nothing left to swap: 2, 4, 7.",
 ];
 
 export function SortFrames() {
@@ -358,15 +374,22 @@ export function SortFrames() {
       id: "direction",
       title: "In a right-to-left page",
       description:
-        "The chevrons and the order follow the direction: `dir=\"rtl\"` on the page or the panel is enough, and the arrow keys keep their meaning for the reader.",
+        "The order and the glyphs follow the direction: `dir=\"rtl\"` on the page or the panel is enough, and the arrow keys follow what is on screen. The words come from `labels`, or once from a `LabelsProvider`.",
       code: `<div dir="rtl" lang="ar">
-  <StepControls {...player} aria-label="إطارات الترتيب" />
+  <StepControls
+    {...player}
+    aria-label="خطوات الترتيب"
+    labels={{
+      previous: "الخطوة السابقة",
+      next: "الخطوة التالية",
+      play: "تشغيل",
+      pause: "إيقاف",
+      replay: "إعادة",
+      step: (current, total) => \`الخطوة \${current} من \${total}\`,
+    }}
+  />
 </div>`,
-      render: () => (
-        <div dir="rtl" lang="ar">
-          <Frames />
-        </div>
-      ),
+      render: () => <ArabicFrames />,
       align: "start",
     },
   ],

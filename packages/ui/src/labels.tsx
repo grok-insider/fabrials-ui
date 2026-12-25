@@ -29,6 +29,7 @@ import type { CopyButtonLabels, SnippetLabels } from "./snippet";
 import type { SpreadsheetLabels } from "./spreadsheet";
 import type { StatLabels } from "./stat-trend";
 import type { BackButtonLabels, ErrorStateLabels } from "./state-page";
+import type { StepControlsLabels } from "./step-controls";
 import type { TableLabels } from "./table";
 import type { ThemePreference } from "./toggle-group";
 
@@ -76,6 +77,7 @@ export interface FabrialsLabels {
   snippet?: Partial<SnippetLabels>;
   spreadsheet?: Partial<SpreadsheetLabels>;
   stat?: Partial<StatLabels>;
+  stepControls?: Partial<StepControlsLabels>;
   table?: Partial<TableLabels>;
   textDiff?: Partial<TextDiffLabels>;
   themeSwitcher?: Partial<Record<ThemePreference, ReactNode>> & { label?: string };

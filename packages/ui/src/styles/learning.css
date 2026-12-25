@@ -220,53 +220,43 @@
       text-align: center;
     }
   }
-  /* StepControls: a toolbar whose play key shows its word, a counter in the label voice, and chevrons that follow the page. */
-  .fui-step-controls {
-    gap: var(--fui-space-1);
+  /* The keys of something shown in steps. The play key and the counter take the room of the longest thing they can say
+     (`data-room`), so no key moves while it plays. */
+  .fui-step-controls [data-room]::after {
+    content: attr(data-room) / "";
+    grid-column: 1 / -1;
+    block-size: 0;
+    visibility: hidden;
+    white-space: pre;
   }
-  .fui-step-controls .fui-button.fui-step-controls-play {
-    aspect-ratio: auto;
-    min-inline-size: 5.75rem;
-    padding-inline: var(--fui-space-3);
+  /* The room is shared out at both sides of the glyph and its word, which stay in the middle. */
+  .fui-step-controls .fui-step-controls-play {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    row-gap: 0;
+    margin-inline: var(--fui-space-1);
   }
-  .fui-step-controls-play .fui-toolbar-label {
-    position: static;
-    inline-size: auto;
-    block-size: auto;
-    margin: 0;
-    overflow: visible;
-    clip-path: none;
+  .fui-step-controls-play::after {
+    padding-inline-start: calc(var(--fui-size-icon) + var(--fui-size-gap));
+  }
+  .fui-step-controls-play > svg {
+    justify-self: end;
+  }
+  .fui-step-controls-play > span {
+    justify-self: start;
   }
   .fui-step-controls-chevron:dir(rtl) {
     transform: scaleX(-1);
   }
+  /* What comes after it goes to the end of the row, and starts the next one where there is no room. */
   .fui-step-controls-count {
-    margin-inline: var(--fui-space-2);
+    display: inline-grid;
+    margin-inline: var(--fui-space-2) auto;
     color: var(--muted-foreground);
     font-size: var(--fui-text-control);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-  .fui-step-controls-speeds {
-    margin-inline-start: auto;
-  }
-  .fui-step-controls-speed-label {
-    margin-inline-end: var(--fui-space-1);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-control);
-  }
-  .fui-step-controls-speed {
-    font-variant-numeric: tabular-nums;
-  }
-  @media (forced-colors: active) {
-    .fui-step-controls-speed[aria-pressed="true"]::after {
-      content: "";
-      position: absolute;
-      inset-inline: 25%;
-      inset-block-end: 0.375rem;
-      block-size: 2px;
-      background: Highlight;
-    }
   }
   /* ---- a keyboard for a script the device's own keyboard lacks ---- */
   .fui-keyboard {

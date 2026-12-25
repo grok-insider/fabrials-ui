@@ -159,7 +159,7 @@ test("the reducer, over every state, count, loop and action: the step exists, th
             const label = `${JSON.stringify(state)} ${JSON.stringify(action)} count=${count} loop=${loop}`;
             assert.ok(Number.isInteger(next.index) && next.index >= 0 && next.index <= lastStep(count), `index in range: ${label}`);
             assert.ok(next.speed > 0 && Number.isFinite(next.speed), `speed positive: ${label}`);
-            if (count < 2) assert.equal(next.playing && action.type !== "setSpeed" && action.type !== "pause" ? state.playing && action.type === "setSpeed" : false, false, `one step never starts playing: ${label}`);
+            if (count < 2 && !state.playing) assert.equal(next.playing, false, `one step never starts playing: ${label}`);
             if (next.index === state.index && next.playing === state.playing && next.speed === state.speed) assert.equal(next, state, `the same state is the same object: ${label}`);
             // A step by hand pauses.
             if (action.type === "next" || action.type === "previous" || action.type === "goTo" || action.type === "restart" || action.type === "pause")
@@ -739,31 +739,34 @@ test("StepControls: a named toolbar; previous and next go off at the ends and st
   assert.equal(attribute(start, "aria-label"), "Steps");
   assert.equal(attribute(start, "class"), "fui-toolbar fui-step-controls");
   const button = (html: string, key: string) => html.match(new RegExp(`<button [^>]*fui-step-controls-${key}"[^>]*>`))![0]!;
+  const says = (html: string) => html.match(/fui-step-controls-play".*?<\/svg><span>([^<]*)<\/span><\/button>/)![1];
   assert.match(button(start, "previous"), /aria-disabled="true"/);
   assert.match(button(start, "previous"), /data-focusable=""/);
   assert.doesNotMatch(button(start, "previous"), / disabled=""/);
   assert.match(button(start, "next"), /aria-disabled="false"/);
   assert.match(button(start, "play"), /data-state="paused"/);
-  assert.match(start, /class="fui-toolbar-label">Play<\/span>/);
-  assert.match(start, /<span class="fui-step-controls-count">Step 1 of 12<\/span>/);
+  assert.equal(says(start), "Play");
+  assert.match(start, />Step 1 of 12<\/span>/);
   assert.match(start, /<span aria-live="polite" class="fui-sr-only" role="status"><\/span><\/div>$/, "the live region starts empty: nothing is announced on first paint");
-  assert.doesNotMatch(start, /fui-step-controls-reset|fui-step-controls-speeds/);
+  assert.doesNotMatch(start, /fui-step-controls-reset|fui-toggle-group/);
   for (const name of ["Previous step", "Next step"]) assert.match(start, new RegExp(`class="fui-toolbar-label">${name}</span>`));
 
   const playing = renderToStaticMarkup(<StepControls count={12} index={5} next={noop} playing previous={noop} toggle={noop} />);
   assert.match(button(playing, "play"), /data-state="playing"/);
-  assert.match(playing, /class="fui-toolbar-label">Pause<\/span>/);
+  assert.equal(says(playing), "Pause");
   assert.equal(attribute(playing, "data-playing"), "");
   assert.match(button(playing, "previous"), /aria-disabled="false"/);
 
   const end = renderToStaticMarkup(<StepControls count={12} index={11} next={noop} previous={noop} toggle={noop} />);
   assert.match(button(end, "next"), /aria-disabled="true"/);
   assert.match(button(end, "play"), /data-state="ended"/);
-  assert.match(end, /class="fui-toolbar-label">Replay<\/span>/);
+  assert.equal(says(end), "Replay");
   assert.match(end, /Step 12 of 12/);
+  // Play and the counter keep the room of the longest thing they can say, in every state.
+  for (const html of [start, playing, end]) assert.deepEqual(tags(html, /data-room="[^"]*"/g), ['data-room="Play\nPause\nReplay"', 'data-room="Step 12 of 12"']);
 });
 
-test("StepControls: a pager without a play key, reset and speeds on request, words and digits from props", () => {
+test("StepControls: a pager without a play key, reset and speeds on request, words and digits from props or the provider", () => {
   const pager = renderToStaticMarkup(<StepControls aria-label="Questions" count={8} index={2} next={noop} previous={noop} />);
   assert.equal(attribute(pager, "aria-label"), "Questions");
   assert.doesNotMatch(pager, /fui-step-controls-play/);
@@ -771,16 +774,28 @@ test("StepControls: a pager without a play key, reset and speeds on request, wor
   // A key with nothing to call is off.
   assert.match(renderToStaticMarkup(<StepControls count={8} index={2} />).match(/<button [^>]*fui-step-controls-next"[^>]*>/)![0]!, /aria-disabled="true"/);
 
-  const full = renderToStaticMarkup(<StepControls count={4} index={1} next={noop} previous={noop} reset restart={noop} setSpeed={noop} speed={2} speeds={[0.5, 1, 2]} toggle={noop} />);
+  const full = renderToStaticMarkup(<StepControls count={4} index={1} next={noop} playing previous={noop} reset restart={noop} setSpeed={noop} speed={2} speeds={[0.5, 1, 2]} toggle={noop} />);
+  // The key back to the start stands first, and its glyph is not the one of a replay.
+  assert.match(full, /^<div [^>]*><button [^>]*fui-step-controls-reset"[^>]*><svg [^>]*lucide-skip-back/);
   assert.match(full, /class="fui-toolbar-label">Back to the start<\/span>/);
-  assert.match(full, /<div [^>]*role="group"[^>]*aria-label="Speed"[^>]*class="fui-toolbar-group fui-step-controls-speeds">/);
-  assert.deepEqual(tags(full, /aria-pressed="(true|false)"[^>]*>[^<]*/g).map((tag) => `${tag.match(/aria-pressed="(\w+)"/)![1]} ${tag.split(">")[1]}`), ["false 0.5×", "false 1×", "true 2×"]);
+  assert.match(renderToStaticMarkup(<StepControls count={4} index={3} toggle={noop} />), /fui-step-controls-play"[^>]*><svg [^>]*lucide-rotate-ccw/);
+  assert.match(full, /<div [^>]*role="group"[^>]*aria-label="Speed"[^>]*class="fui-toggle-group"/);
+  assert.deepEqual(tags(full, /<button [^>]*class="fui-toggle"[^>]*>[^<]*/g).map((tag) => `${attribute(tag, "aria-pressed")} ${tag.split(">")[1]}`), ["false 0.5×", "false 1×", "true 2×"]);
+  // Without a speed it runs at its own pace.
+  assert.match(renderToStaticMarkup(<StepControls count={4} index={1} setSpeed={noop} speeds={[1, 2]} />), /aria-pressed="true"[^>]*>1×</);
 
-  const arabic = renderToStaticMarkup(
-    <StepControls count={12} index={4} labels={{ step: (current, total) => `الخطوة ${current} من ${total}`, controls: "الخطوات" }} locale="ar-EG" next={noop} previous={noop} />,
-  );
-  assert.match(arabic, /الخطوة ٥ من ١٢/);
-  assert.equal(attribute(arabic, "aria-label"), "الخطوات");
+  const arabic = { step: (current: string, total: string) => `الخطوة ${current} من ${total}`, controls: "الخطوات" };
+  for (const html of [
+    renderToStaticMarkup(<StepControls count={12} index={4} labels={arabic} locale="ar-EG" next={noop} previous={noop} />),
+    renderToStaticMarkup(
+      <LabelsProvider labels={{ stepControls: arabic }} locale="ar-EG">
+        <StepControls count={12} index={4} next={noop} previous={noop} />
+      </LabelsProvider>,
+    ),
+  ]) {
+    assert.match(html, /الخطوة ٥ من ١٢/);
+    assert.equal(attribute(html, "aria-label"), "الخطوات");
+  }
   const off = renderToStaticMarkup(<StepControls count={4} disabled index={1} next={noop} previous={noop} toggle={noop} />);
   assert.equal(tags(off, /aria-disabled="true"/g).length, 3);
   // The count never shows a step that does not exist.
@@ -959,18 +974,18 @@ test("the card and its ratings: the line belongs to the answer, and the names of
   assert.equal(declared(styles, ".fui-rating .fui-status").color, "inherit", "the word of a rating that is off steps back with the rest");
 });
 
-test("step controls: the play key shows its word, the chevrons turn with the page, a pressed speed has a bar in forced colors", () => {
-  const word = declared(styles, ".fui-step-controls-play .fui-toolbar-label");
-  assert.equal(word.position, "static");
-  assert.equal(word["clip-path"], "none");
-  assert.equal(declared(styles, ".fui-step-controls .fui-button.fui-step-controls-play")["aspect-ratio"], "auto");
+test("step controls: what changes its words keeps the room of the longest, unseen and unread, and the chevrons turn with the page", () => {
+  const room = declared(styles, ".fui-step-controls [data-room]::after");
+  assert.equal(room.content, 'attr(data-room) / ""');
+  assert.equal(room.visibility, "hidden");
+  assert.equal(room["block-size"], "0");
   assert.equal(declared(styles, ".fui-step-controls-chevron:dir(rtl)").transform, "scaleX(-1)");
   const count = declared(styles, ".fui-step-controls-count");
   assert.equal(count["font-family"], undefined, "a count is not something to copy: it is in the sans of the surface");
   assert.equal(count["font-size"], "var(--fui-text-control)");
   assert.equal(count["font-variant-numeric"], "tabular-nums");
-  assert.equal(declared(styles, ".fui-step-controls-speeds")["margin-inline-start"], "auto");
-  assert.equal(forced('.fui-step-controls-speed[aria-pressed="true"]::after').background, "Highlight");
+  // The speeds are at the end of the row; on a narrow page they wrap to the start of the next one.
+  assert.equal(count["margin-inline"], "var(--fui-space-2) auto");
 });
 
 test("marks, notes and diffs: the line's style is the severity, and a removal and an addition differ by their line", () => {

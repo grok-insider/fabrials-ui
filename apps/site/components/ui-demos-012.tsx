@@ -607,14 +607,7 @@ function RevealCardDemo() {
   return (
     <Frame width="form">
       <RevealCard
-        back={
-          <>
-            <span lang="ar" dir="rtl" style={{ fontSize: "var(--fui-text-xl)" }}>
-              مَرْفَأ
-            </span>
-            <p style={{ margin: 0 }}>harbour: a place where ships shelter from weather.</p>
-          </>
-        }
+        back="harbour: a place where ships shelter from weather."
         front={
           <p style={{ margin: 0, fontSize: "var(--fui-text-xl)" }} lang="ar" dir="rtl">
             مَرْفَأ
@@ -635,20 +628,17 @@ function RevealCardDemo() {
 
 const FRAMES = [
   "Compare 4 and 7: they are in order.",
-  "Swap them: 7, 4.",
-  "Compare 7 and 2: swap.",
-  "Now 4, 2: compare again.",
-  "Nothing left to swap: the list is sorted.",
+  "Compare 7 and 2: swap them.",
+  "Compare 4 and 2: swap them.",
+  "Compare 2 and 4: they are in order.",
+  "Nothing left to swap: 2, 4, 7.",
 ];
 
 function StepControlsDemo() {
   const player = useStepPlayer({ count: FRAMES.length, defaultIndex: 0, interval: 1400 });
   return (
     <Frame width="form">
-      <div style={plate}>
-        <p style={mono}>Frame {player.index + 1}</p>
-        <p style={{ margin: 0 }}>{FRAMES[player.index]}</p>
-      </div>
+      <p style={{ margin: 0 }}>{FRAMES[player.index]}</p>
       <StepControls {...player} aria-label="Frames of the sort" reset speeds={[0.5, 1, 2]} />
       <p style={note}>Play runs from a press; a step taken by hand pauses it.</p>
     </Frame>
@@ -806,7 +796,7 @@ export const demos012: Record<string, () => ReactNode> = {
   "action-bar": () => <ActionBarDemo />,
   "choice-group": () => <ChoiceGroupDemo />,
   "reveal-card": () => <RevealCardDemo />,
-  "step-controls": () => <StepControlsDemo />  ,
+  "step-controls": () => <StepControlsDemo />,
   "marked-text": () => <MarkedTextDemo />,
   "clip-button": () => <ClipButtonDemo />,
   speech: () => <SpeechDemo />,

@@ -330,12 +330,37 @@ test("step controls are one tab stop, the arrows move between the keys, and the 
   await bar.getByRole("button", { name: "Back to the start" }).click();
   await expect(page.getByTestId("frame")).toHaveText("Compare 4 and 7");
   await expect(status).toHaveText("Step 1 of 4");
-  // A speed is a pressed key in a named group.
+  // A speed is a pressed key in a named group, one of them always on, and on the way of the arrows.
   const speeds = bar.getByRole("group", { name: "Speed" });
-  await expect(speeds.getByRole("button", { name: "1×", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await speeds.getByRole("button", { name: "2×" }).click();
-  await expect(speeds.getByRole("button", { name: "2×" })).toHaveAttribute("aria-pressed", "true");
-  await expect(speeds.getByRole("button", { name: "1×", exact: true })).toHaveAttribute("aria-pressed", "false");
+  const speed = (name: string) => speeds.getByRole("button", { name, exact: true });
+  await expect(speed("1×")).toHaveAttribute("aria-pressed", "true");
+  await speed("2×").click();
+  await expect(speed("2×")).toHaveAttribute("aria-pressed", "true");
+  await expect(speed("1×")).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Enter");
+  await expect(speed("2×")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect(speed("1×")).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(speed("1×")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Home");
+  await expect(bar.getByRole("button", { name: "Back to the start" })).toBeFocused();
+});
+
+test("no key moves while the steps play, whatever the play key and the counter say", async ({ page }) => {
+  await page.clock.install();
+  await open(page);
+  const bar = sort(page);
+  const play = bar.locator(".fui-step-controls-play");
+  const places = () => bar.locator("button, .fui-step-controls-count").evaluateAll((nodes) => nodes.map((node) => [Math.round(node.getBoundingClientRect().x * 10), Math.round(node.getBoundingClientRect().width * 10)]));
+  await expect(play).toHaveAccessibleName("Play");
+  const before = await places();
+  await play.click();
+  await expect(play).toHaveAccessibleName("Pause");
+  expect(await places()).toEqual(before);
+  await page.clock.runFor(3000);
+  await expect(play).toHaveAccessibleName("Replay");
+  expect(await places()).toEqual(before);
 });
 
 test("play advances on the clock, speaks only when it stops, and ends on Replay", async ({ page }) => {
