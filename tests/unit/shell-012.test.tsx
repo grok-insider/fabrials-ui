@@ -390,6 +390,15 @@ test("a key that is not a character has a glyph and a name of its own, which the
   assert.doesNotMatch(spanish, /aria-describedby|fui-sr-only/, "no line to hear when it is empty");
 });
 
+test("a letter is said in its own language, and a name in that of the page", () => {
+  const html = renderToStaticMarkup(<OnScreenKeyboard label="Keys" rows={[[{ value: "ض", lang: "ar" }, { value: "،", name: "Arabic comma", lang: "ar" }]]} />);
+  const [letter, comma] = [...html.matchAll(/<button [^>]*>/g)].map((match) => match[0]);
+  assert.match(letter!, /aria-label="ض" lang="ar"/);
+  assert.match(comma!, /aria-label="Arabic comma"/);
+  assert.doesNotMatch(comma!, / lang=/);
+  assert.equal(html.match(/<span aria-hidden="true" class="fui-keyboard-key-glyph" dir="ltr" lang="ar">/g)?.length, 2);
+});
+
 test("a dither canvas is an empty, hidden canvas until it paints", () => {
   const html = renderToStaticMarkup(<DitherCanvas ramp={["background", "#111827"]} paint={() => undefined} />);
   assert.match(html, /aria-hidden="true"/);

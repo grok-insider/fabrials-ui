@@ -40,7 +40,7 @@ export type OnScreenKey = {
   /** How many key widths it takes. Default 1. A space bar also takes what is left of its row. */
   width?: number;
   kind?: OnScreenKeyKind;
-  /** The language of the glyph, for a screen reader's voice. */
+  /** The language of its character, for the font and for a screen reader's voice. A `name` is in the language of the page. */
   lang?: string;
   /** A stable identity, for a layout that changes. */
   id?: string;
@@ -252,7 +252,7 @@ export function OnScreenKeyboard({
         <div className="fui-keyboard-row" key={rowIndex}>
           {row.map(({ key, column, index }) => {
             const kind = key.kind ?? "char";
-            const word = kind === "char" || kind === "custom" ? undefined : words[kind];
+            const name = key.name ?? (kind === "char" || kind === "custom" ? undefined : words[kind]);
             return (
               <button
                 key={key.id ?? `${rowIndex}:${column}`}
@@ -260,7 +260,8 @@ export function OnScreenKeyboard({
                 data-key-index={index}
                 data-kind={kind}
                 data-slot="on-screen-key"
-                aria-label={key.name ?? word ?? (typeof key.label === "string" ? key.label : key.value)}
+                aria-label={name ?? (typeof key.label === "string" ? key.label : key.value)}
+                lang={name === undefined ? key.lang : undefined}
                 disabled={disabled}
                 tabIndex={index === current ? 0 : -1}
                 className="fui-keyboard-key"
