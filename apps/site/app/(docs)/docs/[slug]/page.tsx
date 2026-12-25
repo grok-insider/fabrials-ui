@@ -2,11 +2,6 @@ import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import Link from "next/link";
 import { readFile } from "node:fs/promises";
 import { notFound } from "next/navigation";
-import { MDXRemote } from "next-mdx-remote/rsc";
-import rehypeSlug from "rehype-slug";
-import remarkGfm from "remark-gfm";
-import { remarkCodeTitle } from "@/lib/remark-code-title";
-import { getTableOfContents } from "fumadocs-core/content/toc";
 import { Info } from "lucide-react";
 import {
   Alert,
@@ -25,6 +20,7 @@ import { WebMCPSetup } from "@/components/webmcp-setup";
 import { HomeDemo } from "@/components/demo/home-demo";
 import { catalog } from "@/lib/catalog";
 import { guides } from "@/lib/guides";
+import { guideText } from "@/lib/guide-text";
 import { uiCatalog, uiCatalogItem } from "@/lib/ui-catalog";
 import { DocsPage } from "@/components/docs/docs-page";
 import { ComponentPreview } from "@/components/component-preview";
@@ -233,10 +229,7 @@ export default async function Docs({ params }: { params: Promise<{ slug: string 
   const page = item ?? guide;
   if (!page) notFound();
 
-  const designDoc = slug === "design";
-  const mdx = designDoc
-    ? (await readFile("../../DESIGN.md", "utf8")).replace(/^# .*\n+/, "")
-    : await readFile(`content/${slug}.mdx`, "utf8").catch(() => "");
+  const text = await guideText(slug, mdxComponents);
   const code = registryItem ? await readFile(registryItem.files[0], "utf8") : (demoCode[slug] ?? uiItem?.usage ?? "");
   const entry = (title: string, id: string) => ({ title, url: `#${id}`, depth: 2 });
   const toc = [
@@ -249,7 +242,7 @@ export default async function Docs({ params }: { params: Promise<{ slug: string 
           entry("Behavior", "behavior"),
         ]
       : []),
-    ...getTableOfContents(mdx).map(({ title, url, depth }) => ({ title, url, depth })),
+    ...(text?.sections ?? []).filter(({ id }) => id).map(({ id, title, depth }) => ({ title, url: `#${id}`, depth })),
   ];
 
   return (
@@ -289,15 +282,7 @@ export default async function Docs({ params }: { params: Promise<{ slug: string 
         </>
       )}
       {slug === "interactive-demo" && <HomeDemo />}
-      {mdx && (
-        <div className="docs-prose">
-          <MDXRemote
-            source={mdx}
-            options={{ mdxOptions: { remarkPlugins: [remarkGfm, remarkCodeTitle], rehypePlugins: [rehypeSlug], format: designDoc ? "md" : "mdx" } }}
-            components={mdxComponents}
-          />
-        </div>
-      )}
+      {text && <div className="docs-prose">{text.content}</div>}
     </DocsPage>
   );
 }

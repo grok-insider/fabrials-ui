@@ -474,20 +474,32 @@ h3.docs-heading {
   padding-block-end: var(--fui-space-3);
 }
 
-/* The search: a page in full ink, a place inside one under it. */
+/* The search: what a page is called and where it is, and under it the words that matched when its name does not say them. */
 .docs-search-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--fui-space-4);
+  align-items: baseline;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding-block: var(--fui-space-1);
+}
+.docs-search-result > * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.docs-search-result:not([data-type="page"]) {
-  padding-inline-start: var(--fui-space-4);
+.docs-search-place,
+.docs-search-quote {
   color: var(--muted-foreground);
+  font-size: var(--fui-text-sm);
 }
-.docs-search-result mark {
+.docs-search-quote {
+  grid-column: 1 / -1;
+}
+.docs-search-quote mark {
   background: none;
   color: var(--foreground);
-  font-weight: var(--fui-weight-semibold);
 }
 
 .docs-bar {

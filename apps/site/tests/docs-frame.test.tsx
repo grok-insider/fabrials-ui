@@ -171,21 +171,31 @@ it("a search narrows the index, says how many are left, and can be cleared", asy
   expect(screen.getByRole("status").textContent).toBe(`${every} components`);
 });
 
-it("the search offers the guides, then what the server finds, and Enter goes there", async () => {
+it("the search offers the guides, asks for the pages once, and Enter goes to the one that is found", async () => {
   const user = userEvent.setup();
-  const fetched = vi.fn().mockResolvedValue(Response.json([{ id: "1", url: "/docs/button", type: "page", content: "<mark>Butt</mark>on" }]));
+  const button = { title: "Button", href: "/docs/button", place: "Controls", names: ["buttonVariants"], text: "A native button." };
+  const fetched = vi.fn().mockRejectedValueOnce(new Error("offline")).mockImplementation(async () => Response.json([button]));
   vi.stubGlobal("fetch", fetched);
   Element.prototype.scrollIntoView ??= () => {};
   const close = vi.fn();
-  render(<DocsSearchDialog open onOpenChange={close} />);
-  expect(await screen.findByRole("option", { name: "Installation" })).toBeTruthy();
-  await user.type(screen.getByRole("combobox", { name: "Search documentation" }), "butt");
-  const found = await screen.findByRole("option", { name: "Button" });
-  expect(found.querySelector("mark")?.textContent).toBe("Butt");
-  expect(fetched).toHaveBeenLastCalledWith("/api/search?query=butt", expect.anything());
+  const field = () => screen.getByRole("combobox", { name: "Search documentation" });
+
+  const { rerender } = render(<DocsSearchDialog open onOpenChange={close} />);
+  expect(await screen.findByRole("option", { name: /^Installation/ })).toBeTruthy();
+  await user.type(field(), "variants");
+  expect(await screen.findByText(/did not load/)).toBeTruthy();
+
+  rerender(<DocsSearchDialog open={false} onOpenChange={close} />);
+  rerender(<DocsSearchDialog open onOpenChange={close} />);
+  const found = await screen.findByRole("option", { name: /^Button/ });
+  expect(found.querySelector("mark")?.textContent).toBe("Variants");
+  await user.type(field(), "x");
+  expect(await screen.findByText("No page has these words.")).toBeTruthy();
+  await user.keyboard("{Backspace}");
   await user.keyboard("{Enter}");
   expect(router.push).toHaveBeenCalledWith("/docs/button");
   expect(close).toHaveBeenCalledWith(false);
+  expect(fetched.mock.calls).toEqual([["/search.json"], ["/search.json"]]);
 });
 
 it("a scenario starts again from nothing, and an address of before 0.14 finds its page", async () => {
