@@ -194,6 +194,21 @@ describe("SynchronizedConsumption", () => {
     expect(document.activeElement).toBe(key);
   });
 
+  it("shows the skeleton only for the first answer: a try after a failure is seen in its key, and nothing else moves", async () => {
+    const { load, answer, fail } = request<{ snapshots: ConsumptionSnapshot[] }>();
+    render(<SynchronizedConsumption load={load} />);
+    const skeleton = () => screen.queryByText("Loading consumption…");
+    expect(skeleton()).toBeTruthy();
+    await fail("The relay did not answer.");
+    expect(skeleton()).toBeNull();
+    const key = screen.getByRole("button", { name: "Refresh consumption" });
+    fireEvent.click(key);
+    expect(key.getAttribute("aria-busy")).toBe("true");
+    expect(skeleton()).toBeNull();
+    await answer({ snapshots: [desk] });
+    expect(screen.getByRole("table")).toBeTruthy();
+  });
+
   it("does not ask twice when the window takes the focus right after an answer", async () => {
     const { load, answer } = request<{ snapshots: ConsumptionSnapshot[] }>();
     render(<SynchronizedConsumption load={load} />);
