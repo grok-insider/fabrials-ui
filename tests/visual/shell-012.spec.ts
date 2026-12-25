@@ -216,7 +216,7 @@ test("a sidebar folded to icons keeps only the picture, and its menu still opens
   expect(picture.bottom).toBeLessThanOrEqual(folded.bottom);
   expect((await box(trigger.locator(".fui-sidebar-account-text"))).y).toBeGreaterThanOrEqual(folded.bottom);
   expect((await box(trigger.locator("svg"))).y).toBeGreaterThanOrEqual(folded.bottom);
-  await expect(trigger).toHaveCSS("overflow", "hidden");
+  await expect(trigger).toHaveCSS("overflow", "clip");
 
   await trigger.click();
   await expect(page.getByRole("menu")).toBeVisible();

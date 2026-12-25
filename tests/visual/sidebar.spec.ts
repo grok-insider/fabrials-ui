@@ -111,6 +111,8 @@ test("folded to icons, everything stands on one line and every icon is a target 
   await open(page, SHAPES);
   for (const id of ["shape-folded-to-icons", "shape-floating-icons", "shape-icons-around-the-page"]) {
     const shape = page.getByTestId(id);
+    // A browser that looks for a name, or a host that shows a row, takes nothing out of its place.
+    await shape.locator(".fui-sidebar-menu-button > span:last-child").evaluateAll((names) => names.forEach((name) => name.scrollIntoView({ inline: "center" })));
     await shape.scrollIntoViewIfNeeded();
     const inner = await box(shape.locator(".fui-sidebar-inner"));
     const pictures = shape.locator(".fui-sidebar :is(.fui-lockup-mark svg, .fui-sidebar-menu-button > :first-child)");

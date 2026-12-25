@@ -171,7 +171,7 @@
     width: 100%;
     min-width: 0;
     padding: 0 var(--fui-space-2);
-    overflow: hidden;
+    overflow: clip;
     border: 0;
     border-radius: var(--fui-radius-md);
     background: transparent;
