@@ -119,8 +119,7 @@ import { Frame } from "@/components/demo-frame";
  * their own width, so a lone trigger or group is not stretched across the stage.
  */
 
-const NOW = Date.UTC(2026, 8, 27, 12, 0, 0);
-const ago = (minutes: number) => new Date(NOW - minutes * 60_000);
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 
 let seed = 11;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
