@@ -90,16 +90,11 @@
     color: var(--fui-quiet, var(--muted-foreground));
     font-variant-numeric: tabular-nums;
   }
-  /* An answer in another script reads in its own direction and starts where the others do. */
   .fui-choice-body {
     display: grid;
     flex: 1 1 0;
     min-inline-size: 0;
     overflow-wrap: anywhere;
-  }
-  .fui-choice-label,
-  .fui-choice-description {
-    text-align: match-parent;
   }
   .fui-choice-description {
     color: var(--fui-quiet, var(--muted-foreground));

@@ -272,13 +272,14 @@ export function ChoiceOption({ className, value, description, ruledOut = false, 
           {marker}
         </span>
       ) : null}
+      {/* An answer in another script reads in its own direction, and stands beside its letter as the others do. */}
       <span className="fui-choice-body">
-        <span className="fui-choice-label" dir="auto" id={`${id}-label`}>
-          {children}
+        <span className="fui-choice-label" id={`${id}-label`}>
+          <bdi>{children}</bdi>
         </span>
         {description != null ? (
-          <span className="fui-choice-description" dir="auto" id={`${id}-description`}>
-            {description}
+          <span className="fui-choice-description" id={`${id}-description`}>
+            <bdi>{description}</bdi>
           </span>
         ) : null}
       </span>

@@ -458,10 +458,10 @@ test("ChoiceGroup, one answer: a radiogroup whose options are named by their con
     assert.doesNotMatch(option, /aria-label=|aria-keyshortcuts|data-choice-key/, "no aria-label over the answer, no key without shortcuts");
   }
   assert.deepEqual(tags(html, /<span aria-hidden="true" class="fui-choice-marker">[^<]*<\/span>/g).map((tag) => tag.replace(/<[^>]+>/g, "")), ["A", "B"]);
-  assert.match(html, /<span class="fui-choice-label" dir="auto" id="[^"]+"><span lang="fr">Bonjour<\/span><\/span>/, "in the direction it is written in");
+  assert.match(html, /<span class="fui-choice-label" id="[^"]+"><bdi><span lang="fr">Bonjour<\/span><\/bdi><\/span>/, "in the direction it is written in");
   // A second line describes the option and stays out of its name.
-  const label = html.match(/<span class="fui-choice-label" dir="auto" id="([^"]+)">Bonsoir/)![1]!;
-  const description = html.match(/<span class="fui-choice-description" dir="auto" id="([^"]+)">From six\.<\/span>/)![1]!;
+  const label = html.match(/<span class="fui-choice-label" id="([^"]+)"><bdi>Bonsoir/)![1]!;
+  const description = html.match(/<span class="fui-choice-description" id="([^"]+)"><bdi>From six\.<\/bdi><\/span>/)![1]!;
   assert.match(options[1]!, new RegExp(`aria-labelledby="${label}"`));
   assert.match(options[1]!, new RegExp(`aria-describedby="${description}"`));
   assert.doesNotMatch(options[0]!, /aria-labelledby|aria-describedby/);

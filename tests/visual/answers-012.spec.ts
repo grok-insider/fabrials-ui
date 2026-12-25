@@ -150,10 +150,8 @@ test("the verdict takes the room that was kept for it, and an answer in Arabic o
   const written = page.getByRole("radiogroup", { name: "Which of these is a question?" }).getByRole("radio");
   const starts = await written.evaluateAll((options) =>
     options.map((option) => {
-      const label = option.querySelector(".fui-choice-label")!;
-      const range = document.createRange();
-      range.selectNodeContents(label);
-      return { direction: getComputedStyle(label).direction, x: Math.round(range.getBoundingClientRect().x) };
+      const words = option.querySelector(".fui-choice-label > bdi")!;
+      return { direction: getComputedStyle(words).direction, x: Math.round(words.getBoundingClientRect().x) };
     }),
   );
   expect(starts.map(({ direction }) => direction)).toEqual(["rtl", "rtl", "ltr"]);
