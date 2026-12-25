@@ -99,7 +99,7 @@ const GENERATION_LABELS: GenerationLabels = {
 export function GenerationFrame({
   status,
   kind = "image",
-  progress,
+  progress: givenProgress,
   startedAt,
   src,
   poster,
@@ -125,6 +125,8 @@ export function GenerationFrame({
   const generating = status === "generating";
   const failed = status === "failed";
   const working = generating || status === "queued";
+  // Nothing done of nothing known (0 / 0) is no progress to draw.
+  const progress = Number.isFinite(givenProgress) ? givenProgress : undefined;
   const words =
     status === "done"
       ? (doneLabel ?? labels[`${kind}Ready`])
@@ -208,12 +210,12 @@ export function GenerationFrame({
                 {prompt}
               </p>
             ) : null}
-            {generating && Number.isFinite(progress) ? (
+            {generating && progress !== undefined ? (
               <Progress
                 className="fui-generation-status"
                 label={words}
                 locale={locale}
-                value={Math.round(Math.min(1, Math.max(0, progress!)) * 100)}
+                value={Math.round(Math.min(1, Math.max(0, progress)) * 100)}
               />
             ) : (
               <div className="fui-generation-status" role={failed ? "alert" : undefined}>
