@@ -22,7 +22,7 @@
 - A tab chosen with a key has its line, or its plate, at once. For a pointer the plate of segmented tabs takes 150 ms, as the plate of a `ToggleGroup` does (it was 240).
 - The panel of a tab is a stop of Tab, and it shows the focus ring when it has the focus. It showed nothing. The ring needs a place, so 6 of the 20 px between the tabs and the panel are now margin: a rule that sets the `padding-top` of `.fui-tab-panel` sets its `margin-top` too.
 - `Tabs` in a `DialogBody scroll={false}` need no height and no `overflow` of their own: the tabs stay, and the panel has the rest and scrolls. On a phone the end of a long panel was out of reach.
-- `NavTabs` renders the same `fui-tabs-strip`. A count is plain muted text beside the word.
+- `NavTabs` renders the same `fui-tabs-strip`; the class `fui-nav-tabs` is gone. A count is plain muted text beside the word.
 - **Vertical tabs** are rows with a fill: no bar, no plate, no edge. Below 48rem they stand above the panel. In a dialog without padding, pad the list.
 - **`NavigationMenu` shows where you are.** `active` on a `NavigationMenuLink`, or a plain `aria-current="page"`, fills it. A trigger whose panel holds the current page takes `aria-current="true"`. The chevron no longer turns.
 - A menu opened, changed or closed with a key does it at once. From one trigger to the next the panel is one plate that takes the place and the size of the next one.
@@ -54,8 +54,8 @@
 
 - **No glass.** The headers of `SiteHeader` and `WorkspaceShell` are solid, in the tone of the page. Their hairline is there while something is under them; a browser without `scroll-state` queries always draws it. `SiteHeader sticky={false}` has none. A product that made one of those lines transparent deletes the rule.
 - **A bar is 56 px (`--fui-header-height`) and its line, at every width.** `SiteHeader`, the header of `WorkspaceShell` and `SidebarInsetHeader` were 61 px on a phone or with a `CommandTrigger`. What sticks under one starts at `calc(var(--fui-header-height) + 1px)`, and what stands in one is level with the product at the top of the sidebar.
-- A `SidebarTrigger` that comes first in the header of `WorkspaceShell`, and the bar of `SidebarInsetHeader`, put the glyph on the edge of the page, over the title.
 - A link inside `WorkspaceShell` that is a piece of ours, such as a row of the `Sidebar`, keeps the focus ring of that piece. It had the ring of a plain link, outside it and over the rows beside it.
+- A `SidebarTrigger` that comes first in the header of `WorkspaceShell`, and the bar of `SidebarInsetHeader`, put the glyph on the edge of the page, over the title.
 - **`PageHeader` has a slot for the way back.** A `Breadcrumb` goes in `breadcrumb`, on a line of its own over the title. `eyebrow` is deprecated and still drawn: a fact such as a date or a count goes in `description`, and the name of a section that the navigation already shows goes away. `rg 'eyebrow=' -g '*.tsx'` finds them.
 - What is at the end of a `PageHeader` or a `SectionHeader` is centred on the title's line, a button or a word, and adds no height: a header of one line is 36 px, and 24 for a section, with it or without it. The description of a page starts 8 px under the title (it was 4).
 - The card of `AuthLayout` is a plate: no edge, no shadow, and 24 px on every side.

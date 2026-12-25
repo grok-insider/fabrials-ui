@@ -12,8 +12,9 @@ export type NavTabsProps = ComponentProps<"nav"> & {
 
 /** Tabs that navigate: each one is a link to its own URL, so the host's router owns state and history. Drawn as line tabs. */
 export function NavTabs({ label, className, children, ...props }: NavTabsProps) {
+  // Firefox stops Tab at whatever scrolls. Here the links are the stops, and the strip follows them.
   return (
-    <nav aria-label={label} data-slot="nav-tabs" className={classes("fui-tabs-strip", className)} {...props}>
+    <nav aria-label={label} data-slot="nav-tabs" className={classes("fui-tabs-strip", className)} tabIndex={-1} {...props}>
       <div className="fui-tabs-list" data-variant="underline">
         {children}
       </div>
