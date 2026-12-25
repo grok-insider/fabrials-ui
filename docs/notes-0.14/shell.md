@@ -154,6 +154,7 @@
 
 - `/docs/components/app-header` and `/docs/components/nav-switcher` are gone, with their examples and specimens.
 - In the entries of these components every prop has its own row and its own sentence.
+- `components/examples/shell-012.tsx`, "The current row, painted by tokens": it still sets `--fui-sidebar-active-bar: transparent`, in its code and in its style. That is the default now, so both can go once the branches are together (the base changes the lines beside them).
 
 ## Skill
 
