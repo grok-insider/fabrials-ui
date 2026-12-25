@@ -312,7 +312,9 @@ export function serialToDate(serial: number, date1904 = false): Date {
   return new Date(Math.round((days - 25569) * 86_400_000));
 }
 
-function formatDate(date: Date, code: string, locale: string = "en"): string {
+/** A date as the format code shows it, or nothing for a value that is past every calendar, which a workbook may well have. */
+function dateCell(date: Date, code: string, locale: string): SheetCell | undefined {
+  if (Number.isNaN(date.getTime())) return undefined;
   const bare = code.replace(/"[^"]*"/g, "").replace(/\[[^\]]*\]/g, "");
   const hasDate = /[dy]/i.test(bare) || /m{3,}/i.test(bare) || (/m/i.test(bare) && !/[hs]/i.test(bare));
   const hasTime = /[hs]/i.test(bare);
@@ -321,7 +323,7 @@ function formatDate(date: Date, code: string, locale: string = "en"): string {
   if (hasDate) options.dateStyle = "medium";
   if (hasTime) options.timeStyle = seconds ? "medium" : "short";
   if (!hasDate && !hasTime) options.dateStyle = "medium";
-  return dateFormat(locale, options).format(date);
+  return { value: date, text: dateFormat(locale, options).format(date) };
 }
 
 // ------------------------------------------------------------------ XLSX
@@ -399,13 +401,11 @@ export async function readXlsx(data: ArrayBuffer | Uint8Array, { locale = "en", 
         else if (type === "e") value = { value: null, error: raw ?? "#ERROR!" };
         else if (type === "d" && raw) {
           const date = new Date(raw.endsWith("Z") || /[+-]\d\d:\d\d$/.test(raw) ? raw : `${raw}Z`);
-          value = { value: date, text: formatDate(date, format, locale) };
+          value = dateCell(date, format, locale) ?? { value: raw };
         } else if (raw !== undefined && raw !== "") {
           const number = Number(raw);
-          if (isDateFormat(format)) {
-            const date = serialToDate(number, date1904);
-            value = { value: date, text: formatDate(date, format, locale) };
-          } else value = { value: number, text: formatNumber(number, format, locale) };
+          value = isDateFormat(format) ? dateCell(serialToDate(number, date1904), format, locale) : undefined;
+          value ??= { value: number, text: formatNumber(number, format, locale) };
         }
         if (!value && formula) value = { value: null };
         if (!value) continue;

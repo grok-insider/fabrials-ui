@@ -151,6 +151,14 @@ test("XLSX by hand: shared and rich strings, styles, a formula's cached result, 
   }
 });
 
+test("a cell with the format of a date and a value past every calendar keeps its value, and the workbook opens", async () => {
+  const cells = '<c r="A1" s="2"><v>34600123456</v></c><c r="B1" s="2" t="d"><v>soon</v></c><c r="C1" s="2" t="d"><v>2026-01-05</v></c>';
+  const { sheets } = await readXlsx(zip(workbookFiles(`<worksheet><sheetData><row r="1">${cells}</row></sheetData></worksheet>`)), { locale: "en-GB" });
+  assert.deepEqual(sheets[0]!.rows, [[{ value: 34600123456, text: "34600123456" }, { value: "soon" }, { value: new Date(Date.UTC(2026, 0, 5)), text: "5 Jan 2026" }]]);
+  // A sheet the host makes may have a date that is not one.
+  assert.equal(cellText(new Date("")), "");
+});
+
 test("a workbook made by another program (openpyxl) reads: visible sheets only, formats, dates, merges, frozen panes", async () => {
   const book = await readXlsx(readFileSync(new URL("../fixtures/workbook.xlsx", import.meta.url)), { locale: "en-GB" });
   assert.deepEqual(book.sheets.map((sheet) => sheet.name), ["Usage", "Notes"]);
