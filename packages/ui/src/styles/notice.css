@@ -538,5 +538,9 @@
     .fui-toast-glyph > svg {
       color: inherit;
     }
+    /* The key that closes a notice shows its edge: the second line keeps clear of it. */
+    .fui-toast-description {
+      margin-block-start: 0;
+    }
   }
 }

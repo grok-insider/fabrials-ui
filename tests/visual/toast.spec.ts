@@ -54,6 +54,15 @@ test("keys that do not fit beside the title go under it, where the words start, 
   }
 });
 
+test("in forced colors the key that closes a notice shows its edge, and the second line keeps clear of it", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await open(page, "notices");
+  const said = notice(page, "Could not save");
+  const [key, words] = await Promise.all([box(said.locator(".fui-toast-close")), box(said.locator(".fui-toast-description"))]);
+  expect(words.right).toBeGreaterThan(key.left);
+  expect(words.top).toBeGreaterThanOrEqual(key.bottom);
+});
+
 test("in a right-to-left page they stand at the other side, with the key at the end of the line", async ({ page }) => {
   await open(page, "notices-rtl");
   const plate = await box(notice(page, "Reset used"));
