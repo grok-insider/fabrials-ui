@@ -190,9 +190,11 @@ export function GenerationFrame({
                         >
                           <DownloadIcon />
                         </IconButton>
-                      ) : kind === "video" ? null : (
+                      ) : action !== "copy" ? (
+                        action
+                      ) : kind === "image" ? (
                         <CopyPicture key="copy" labels={labels} src={src} />
-                      ),
+                      ) : null,
                     )
                   : actions}
               </div>
@@ -205,12 +207,12 @@ export function GenerationFrame({
                 {prompt}
               </p>
             ) : null}
-            {generating && progress !== undefined ? (
+            {generating && Number.isFinite(progress) ? (
               <Progress
                 className="fui-generation-status"
                 label={words}
                 locale={locale}
-                value={Math.round(Math.min(1, Math.max(0, progress)) * 100)}
+                value={Math.round(Math.min(1, Math.max(0, progress!)) * 100)}
               />
             ) : (
               <div className="fui-generation-status" role={failed ? "alert" : undefined}>

@@ -172,6 +172,8 @@ test("a picture being made says what it does and how far it got, a failure says 
   // Without a progress it counts its time, which is not read.
   assert.match(frame({}), /<span class="fui-activity-label">Making the image<\/span><span aria-hidden="true" class="fui-activity-time"><\/span>/);
   assert.doesNotMatch(frame({}), /progressbar/);
+  // Zero of zero tiles is not a progress: it counts its time, as a frame without one.
+  assert.equal(frame({ progress: 0 / 0 }), frame({}));
   // What waits is not at work: no light, and no clock.
   assert.match(frame({ status: "queued" }), /Waiting to start/);
   assert.doesNotMatch(frame({ status: "queued" }), /fui-working-light|fui-activity-time/);
@@ -183,6 +185,8 @@ test("a picture being made says what it does and how far it got, a failure says 
   // The server's markup never hides the image: only the client marks one still on its way.
   assert.match(done, /<img alt="Harbour" class="fui-generation-picture" decoding="async" src="\/harbour\.png"\/>/);
   assert.doesNotMatch(done, /fui-working-light|fui-generation-status/);
+  const offers = frame({ actions: ["download", <button key="edit">Edit</button>, <button key="share">Share</button>], src: "/harbour.png", status: "done" });
+  assert.match(offers, /download=""[^>]*href="\/harbour\.png"[\s\S]*<button>Edit<\/button><button>Share<\/button><\/div>/);
 });
 
 test("an upload with a progress is a progressbar with a ring; a finished one fades its count", () => {
