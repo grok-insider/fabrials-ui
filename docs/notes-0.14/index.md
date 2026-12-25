@@ -72,6 +72,14 @@ An index publishes what a product writes in its own code: components, hooks, the
 | --- | --- |
 | `parseXml`, `XmlNode`, `unzip`, `isDateFormat`, `formatNumber`, `serialToDate`, `detectDelimiter`, `csvNumber`, `parseCsv`, of `@fabrials/ui/spreadsheet` | `readSpreadsheet`, `readXlsx` and `csvToSheet`, which stay there with `SpreadsheetError` and the types |
 
+### Props and pieces that went
+
+No product, story or page wrote any of these, unless a line says so.
+
+| Was | Now |
+| --- | --- |
+| `Toggle variant="plain"`, `toggleVariants({ variant: "plain" })` | `ComposerToggle` was its one user and is a `ComposerButton` now. For a pressed key with a look of your own, `Toggle` from `@base-ui/react/toggle` |
+
 ### What stands on a library you install
 
 What stands on a library that few apps need has an address of its own, and the app that uses it installs the library: it is an optional peer, so nothing asks for it until something imports the address.

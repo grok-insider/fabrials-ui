@@ -42,23 +42,19 @@ export function tabsListVariants({ variant = "underline", className }: TabsListV
   return classes("fui-tabs-list", variant === "segmented" ? "fui-tabs-list-segmented" : undefined, className);
 }
 
-export type ToggleVariant = "default" | "outline" | "plain";
+export type ToggleVariant = "default" | "outline";
 export type ToggleSize = SizeWord;
 
 export type ToggleVariantProps = {
-  /** `default` sits on the page as a control; `outline` draws only its hairline; `plain` has no look of its own. */
+  /** `default` sits on the page as a control; `outline` draws only its hairline. */
   variant?: ToggleVariant;
   /** `sm` 32 px, `default` 40, `lg` 44. */
   size?: ToggleSize;
   className?: string;
 };
 
-/**
- * What a `Toggle` looks like, as classes, for a pressed key a host draws itself. `plain` keeps none of them, for a key that
- * is a mode inside something else: the host's `className` is then its whole look.
- */
+/** What a `Toggle` looks like, as classes, for a pressed key a host draws itself. */
 export function toggleVariants({ variant = "default", size = "default", className }: ToggleVariantProps = {}) {
   const scale = canonicalSize(size, "default");
-  if (variant === "plain") return classes(className);
   return classes("fui-toggle", `fui-toggle-${variant}`, scale === "default" ? undefined : `fui-toggle-size-${scale}`, className);
 }

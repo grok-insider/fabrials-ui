@@ -3696,7 +3696,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["defaultPressed", "boolean", "Whether it starts on, when the key holds it."],
       ["onPressedChange", "(pressed: boolean, details) => void", "Called when the person turns it on or off."],
       ["size", "sm | default | lg", "32, 40 or 44 px, the height of a Button of the same size; on touch all three are 44. Inside a ToggleGroup the group decides."],
-      ["variant", "default | outline | plain", "default sits on the page as a control, outline draws only its hairline, plain has no look of its own (a mode inside something else)."],
+      ["variant", "default | outline", "default sits on the page as a control, outline draws only its hairline."],
       ["disabled", "boolean", "Takes the key out of use."],
       ["toggleVariants({ variant, size, className })", "(props) => string", "The classes of a Toggle, for a pressed key a host draws itself (a link, a cell). Pure, so a Server Component can call it."],
     ],

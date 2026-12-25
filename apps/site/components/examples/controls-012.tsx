@@ -268,14 +268,13 @@ export const toggleExamples: ExampleSet = {
     },
     {
       id: "looks",
-      title: "Three looks and three sizes",
+      title: "Two looks and three sizes",
       description:
-        "`variant` is `default` (a neutral fill), `outline` (only its hairline) or `plain` (no look of its own, for a mode inside something else). `size` is `sm` (32 px), `default` (40 px) or `lg` (44 px), as tall as the button beside it. Pressed is one look for both: the strongest fill, in full ink.",
+        "`variant` is `default` (a neutral fill) or `outline` (only its hairline). `size` is `sm` (32 px), `default` (40 px) or `lg` (44 px), as tall as the button beside it. Pressed is one look for both: the strongest fill, in full ink.",
       code: `<Toggle pressed size="sm">Small</Toggle>
 <Toggle pressed>Default</Toggle>
 <Toggle pressed size="lg">Large</Toggle>
-<Toggle size="sm" variant="outline">Off</Toggle>
-<Toggle pressed variant="plain" className="…">Plain</Toggle>`,
+<Toggle size="sm" variant="outline">Off</Toggle>`,
       render: () => (
         <div style={row}>
           <Toggle pressed size="sm">
@@ -287,16 +286,6 @@ export const toggleExamples: ExampleSet = {
           </Toggle>
           <Toggle size="sm" variant="outline">
             Off
-          </Toggle>
-          <Toggle pressed variant="plain">
-            <span
-              style={{
-                fontFamily: "var(--fui-font-label)",
-                fontSize: "var(--fui-text-label)",
-              }}
-            >
-              Plain
-            </span>
           </Toggle>
         </div>
       ),
