@@ -64,6 +64,7 @@ function LivePlan() {
 }
 
 export const taskListExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <LivePlan />,
   previewCode: `import { TaskList, type TaskItem } from "@fabrials/ai-ui";
 

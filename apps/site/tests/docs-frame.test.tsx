@@ -148,7 +148,7 @@ it("a mouse that rests on a component sees it, and nobody else is told", () => {
 
 it("a preview is shown as its skeleton from a switch that says so", async () => {
   const user = userEvent.setup();
-  const { container } = render(<ComponentPreview slug="stat" code="<Stat />" codeTitle="stat.tsx" />);
+  const { container } = render(<ComponentPreview slug="stat" source="Numbers and charts" code="<Stat />" />);
   const stage = container.querySelector(".docs-preview-stage > .fui-loading")!;
   expect(stage.hasAttribute("data-fui-loading")).toBe(false);
   await user.click(screen.getByRole("switch", { name: "Loading state" }));

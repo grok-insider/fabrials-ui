@@ -100,6 +100,7 @@ function Failures() {
 }
 
 export const clipButtonExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <WordList />,
   previewCode: `import {
   ClipButton,
@@ -258,6 +259,7 @@ function SlowTake() {
 }
 
 export const recorderPanelExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <SpokenAnswer />,
   previewCode: `import { useState } from "react";
 import { Button, RecorderPanel, useRecorder } from "@fabrials/ui";

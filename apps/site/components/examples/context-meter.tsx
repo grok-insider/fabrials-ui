@@ -12,6 +12,7 @@ const PARTS = [
 ];
 
 export const contextMeterExamples: ExampleSet = {
+  previewWidth: "field",
   preview: () => (
     <Card style={{ width: "min(100%, 24rem)" }}>
       <CardHeader>
@@ -132,6 +133,7 @@ export function Session() {
 };
 
 export const workingLightExamples: ExampleSet = {
+  previewWidth: "field",
   preview: () => (
     <Card style={{ position: "relative", width: "min(100%, 24rem)" }}>
       <CardHeader>

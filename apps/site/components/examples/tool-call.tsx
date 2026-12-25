@@ -62,6 +62,7 @@ const STATES: { state: ToolCallState; name: string; duration?: number; actions?:
 ];
 
 export const toolCallExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <Asking />,
   previewCode: `import { ToolCall, type ToolCallState } from "@fabrials/ai-ui";
 import { Button } from "@fabrials/ui";

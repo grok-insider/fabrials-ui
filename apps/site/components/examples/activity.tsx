@@ -44,6 +44,7 @@ function LiveResearch() {
 }
 
 export const activityExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <LiveResearch />,
   previewCode: `import {
   SearchStepsDisclosure,

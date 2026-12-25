@@ -1,36 +1,36 @@
 /**
- * Writes lib/demo-code.generated.ts: for every preview on a component's docs page (the demos in components/ui-demos*.tsx), the
- * code that makes it, as the page shows it under Code. The code is the demo's own source: the imports it uses, the helpers it
- * calls (data, state, small components) and the preview itself. The docs stage's layout wrapper (Frame, components/demo-frame)
- * becomes the layout it stands for: a single child stands alone unless the frame sets its width, several children sit in a
- * plain grid or row (frameLayout). Prettier formats the result.
+ * Writes lib/demo-code.generated.ts: for every preview on a component's docs page, the code that makes it, as the page shows it
+ * under Code. A set of examples (components/examples) writes the code of its own preview. A demo (components/demos) is its own
+ * source: the imports it uses, the helpers it calls (data, state, small components) and the preview itself. The docs stage's
+ * layout wrapper (Frame, components/demo-frame) becomes the layout it stands for: a single child stands alone unless the frame
+ * sets its width, several children sit in a plain grid or row (frameLayout). Prettier formats the result.
  *
  *   bun scripts/generate-demo-code.ts           write the file
  *   bun scripts/generate-demo-code.ts --check   fail if it is stale
  */
 import { execFileSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import * as prettier from "prettier";
 import ts from "typescript";
 import { frameLayout, type FrameWidth } from "../components/demo-frame";
+import { readExampleSets } from "./example-sets";
 
 const check = process.argv.includes("--check");
 const OUT = "lib/demo-code.generated.ts";
-const SOURCES = [
-  ["components/ui-demos.tsx", "demos"],
-  ["components/ui-demos-more.tsx", "moreDemos"],
-  ["components/ui-demos-instrument.tsx", "instrumentDemos"],
-  ["components/ui-demos-012.tsx", "demos012"],
-  ["components/ui-demos-012b.tsx", "demos012b"],
-  ["components/ui-demos-012c.tsx", "demos012c"],
-] as const;
+const SOURCES = readdirSync("components/demos")
+  .map((name) => `components/demos/${name}`)
+  .filter((file) => readFileSync(file, "utf8").includes("export const demos:"));
 const FRAME = "Frame";
-const MODULE_ORDER = ["react", "lucide-react", "@fabrials/ui", "@fabrials/ui/dither", "@fabrials/ai-ui"];
+const MODULE_ORDER = ["react", "lucide-react", "@fabrials/ui", "@fabrials/ai-ui"];
 
-const program = ts.createProgram(
-  SOURCES.map(([file]) => file),
-  { noResolve: true, noLib: true, types: [], jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.Latest },
-);
+const program = ts.createProgram(SOURCES, {
+  noResolve: true,
+  noLib: true,
+  types: [],
+  jsx: ts.JsxEmit.Preserve,
+  target: ts.ScriptTarget.Latest,
+});
 const checker = program.getTypeChecker();
 
 type Import = { from: string; imported: string; typeOnly: boolean; order: number };
@@ -39,7 +39,7 @@ function pascal(slug: string) {
   return slug.replace(/(^|-)([a-z0-9])/g, (_, __: string, c: string) => c.toUpperCase());
 }
 
-async function demosOf(file: string, mapName: string) {
+async function demosOf(file: string) {
   const sf = program.getSourceFile(file);
   if (!sf) throw new Error(`Cannot read ${file}`);
   const imports = new Map<string, Import>();
@@ -62,12 +62,12 @@ async function demosOf(file: string, mapName: string) {
     }
     if (ts.isVariableStatement(statement))
       for (const declaration of statement.declarationList.declarations)
-        if (ts.isIdentifier(declaration.name) && declaration.name.text === mapName && declaration.initializer && ts.isObjectLiteralExpression(declaration.initializer)) {
+        if (ts.isIdentifier(declaration.name) && declaration.name.text === "demos" && declaration.initializer && ts.isObjectLiteralExpression(declaration.initializer)) {
           map = declaration.initializer;
           mapStatement = statement;
         }
   }
-  if (!map || !mapStatement) throw new Error(`No ${mapName} in ${file}`);
+  if (!map || !mapStatement) throw new Error(`No demos in ${file}`);
 
   const topStatement = (node: ts.Node): ts.Statement | undefined => {
     let current: ts.Node = node;
@@ -181,7 +181,11 @@ async function demosOf(file: string, mapName: string) {
       byModule.set(from, [...(byModule.get(from) ?? []), specifier]);
     }
     const modules = [...byModule.keys()].sort((a, b) => {
-      const rank = (from: string) => (MODULE_ORDER.includes(from) ? MODULE_ORDER.indexOf(from) : MODULE_ORDER.length);
+      // A subpath stands with its package.
+      const rank = (from: string) => {
+        const place = MODULE_ORDER.findIndex((name) => from === name || from.startsWith(`${name}/`));
+        return place < 0 ? MODULE_ORDER.length : place;
+      };
       return rank(a) - rank(b) || a.localeCompare(b);
     });
     const lines = modules.map((from) => `import { ${byModule.get(from)!.join(", ")} } from "${from}";`);
@@ -205,31 +209,30 @@ async function demosOf(file: string, mapName: string) {
 }
 
 const all = new Map<string, string>();
-for (const [file, mapName] of SOURCES)
-  for (const [slug, code] of await demosOf(file, mapName)) {
-    if (!all.has(slug)) all.set(slug, code);
-  }
-
-// Every snippet under Code must compile on its own, as a reader would paste it: the demos' code above and the code the example
-// sets give their own previews. Each is type-checked as a module of this app (inside node_modules, so the app's own checks
-// never see the files, and the packages resolve as they do for the site).
-const { exampleSets } = (await import("../components/examples/index")) as typeof import("../components/examples/index");
-const snippets = new Map([...all].map(([slug, code]) => [slug, code]));
-for (const [slug, set] of Object.entries(exampleSets)) {
-  if (!set.previewCode) continue;
-  // Written by hand, so held to the same format as the demos' code.
-  if ((await prettier.format(set.previewCode, { parser: "typescript", printWidth: 80 })).trimEnd() !== set.previewCode) {
+const add = (slug: string, code: string) => {
+  if (all.has(slug)) throw new Error(`${slug} has two previews`);
+  all.set(slug, code);
+};
+for (const file of SOURCES) for (const [slug, code] of await demosOf(file)) add(slug, code);
+const demos = all.size;
+for (const [slug, { previewCode }] of Object.entries(await readExampleSets())) {
+  if (!previewCode) continue;
+  // Written by hand, so held to the same format as the code of the demos.
+  if ((await prettier.format(previewCode, { parser: "typescript", printWidth: 80 })).trimEnd() !== previewCode) {
     console.error(`The preview code of ${slug} is not formatted (Prettier, print width 80).`);
     process.exit(1);
   }
-  snippets.set(`preview-${slug}`, set.previewCode);
+  add(slug, previewCode);
 }
+
+// Every snippet under Code must compile on its own, as a reader would paste it. Each is type-checked as a module of this app
+// (inside node_modules, so the app's own checks never see the files, and the packages resolve as they do for the site).
 const scratch = "node_modules/.cache/demo-code-check";
 await rm(scratch, { recursive: true, force: true });
 await mkdir(scratch, { recursive: true });
 let failure = "";
 try {
-  for (const [name, code] of snippets) await writeFile(`${scratch}/${name}.tsx`, `"use client";\n${code}\n`);
+  for (const [name, code] of all) await writeFile(`${scratch}/${name}.tsx`, `"use client";\n${code}\n`);
   await writeFile(
     `${scratch}/tsconfig.json`,
     JSON.stringify({
@@ -250,14 +253,14 @@ if (failure) {
   process.exit(1);
 }
 
-const content = `// Generated by scripts/generate-demo-code.ts from components/ui-demos*.tsx (bun run registry:demo-code). Do not edit.
+const content = `// Generated by scripts/generate-demo-code.ts from components/demos and components/examples (bun run registry:demo-code). Do not edit.
 // The code under the Code tab of each component preview at ui.fabrials.com.
 export const demoCode: Record<string, string> = {
 ${[...all.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([slug, code]) => `  ${JSON.stringify(slug)}: ${JSON.stringify(code)},`).join("\n")}
 };
 `;
 const current = await readFile(OUT, "utf8").catch(() => "");
-const counted = `the code of ${all.size} demos and ${snippets.size - all.size} example previews, each compiling on its own`;
+const counted = `the code of ${demos} demos and ${all.size - demos} example previews, each compiling on its own`;
 if (current === content) console.log(`${check ? "Checked" : "Unchanged"}: ${counted}.`);
 else if (check) {
   console.error(`${OUT} is out of date (run bun run registry:demo-code).`);

@@ -9,7 +9,7 @@ export function WebMCPSetup() {
       <ol>
         <li>
           <p>Copy this address and open it in Chrome.</p>
-          <CodeBlock code="chrome://flags/#enable-webmcp-testing" label="Chrome flag" variant="command" language="text" />
+          <CodeBlock code="chrome://flags/#enable-webmcp-testing" language="text" />
         </li>
         <li>
           <p>

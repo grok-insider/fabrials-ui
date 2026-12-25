@@ -39,6 +39,7 @@ function LiveGeneration() {
 }
 
 export const generationExamples: ExampleSet = {
+  previewWidth: "field",
   preview: () => <LiveGeneration />,
   previewCode: `import { GenerationFrame, type GenerationStatus } from "@fabrials/ai-ui";
 

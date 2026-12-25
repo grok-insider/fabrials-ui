@@ -2,6 +2,7 @@ import { ShimmerText } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 
 export const shimmerTextExamples: ExampleSet = {
+  previewWidth: "field",
   preview: () => (
     <ShimmerText as="span" tone="light">
       Summarising 14 messages

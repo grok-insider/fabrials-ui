@@ -224,6 +224,7 @@ export function AskAboutInvoices({
 };
 
 export const attachmentsExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => (
     <Attachments
       items={[photo(1, "ready"), sheet(0.64), notes(1, "ready"), { ...notes(0, "error"), id: "broken", name: "scan-0042.tiff", mediaType: "image/tiff", error: "Too large: the limit is 20 MB" }]}

@@ -13,7 +13,7 @@ it("copies the original command and announces success", async () => {
   const user = userEvent.setup();
   const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   const command = "bun install --frozen-lockfile";
-  render(<CodeBlock code={command} variant="command" />);
+  render(<CodeBlock code={command} language="bash" />);
   await user.click(screen.getByRole("button", { name: "Copy code" }));
   expect(write).toHaveBeenCalledWith(command);
   expect(screen.getByRole("status").textContent).toBe("Copied to clipboard");
@@ -24,7 +24,7 @@ it("shows clipboard failures and permits retry", async () => {
     .spyOn(navigator.clipboard, "writeText")
     .mockRejectedValueOnce(new Error())
     .mockResolvedValue();
-  render(<CodeBlock code="bun install" variant="command" />);
+  render(<CodeBlock code="bun install" language="bash" />);
   await user.click(screen.getByRole("button", { name: "Copy code" }));
   expect(screen.getByRole("status").textContent).toContain("Select");
   await user.click(screen.getByRole("button", { name: "Copy code" }));
@@ -34,7 +34,7 @@ it("shows clipboard failures and permits retry", async () => {
 it("turns an npx command into package manager tabs", async () => {
   const user = userEvent.setup();
   const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-  render(<CodeBlock code="npx shadcn@latest add @fabrials/button" variant="command" />);
+  render(<CodeBlock code="npx shadcn@latest add @fabrials/button" />);
   await user.click(screen.getByRole("tab", { name: "pnpm" }));
   await user.click(screen.getByRole("button", { name: "Copy code" }));
   expect(write).toHaveBeenCalledWith("pnpm dlx shadcn@latest add @fabrials/button");

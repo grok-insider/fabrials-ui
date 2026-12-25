@@ -93,6 +93,7 @@ function LabelFilter() {
 }
 
 export const badgeExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <ConnectedAccounts />,
   previewCode: `import type { ReactNode } from "react";
 import {
@@ -396,6 +397,7 @@ function SuggestionChips() {
 }
 
 export const alertExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => (
     <div style={stack}>
       <Alert tone="warning">

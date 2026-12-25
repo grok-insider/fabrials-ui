@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
-import { afterEach, expect, it } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render, waitFor } from "@testing-library/react";
+import { ComponentDemo } from "@/components/demos";
 import { exampleSets } from "@/components/examples";
-import { exampleSlugs } from "@/lib/example-slugs";
-import { uiCatalog } from "@/lib/ui-catalog";
+import { catalog } from "@/lib/catalog";
 import { demoCode } from "@/lib/demo-code.generated";
+import { exampleSlugs, hasExamplePreview } from "@/lib/example-slugs";
+import { uiCatalog, uiGroups } from "@/lib/ui-catalog";
+import { readExampleSets } from "@/scripts/example-sets";
 
 afterEach(cleanup);
 
@@ -25,13 +28,22 @@ globalThis.IntersectionObserver ??= class {
   }
 } as unknown as typeof IntersectionObserver;
 
-it("the server's list of pages with examples is the examples' own", () => {
-  expect([...exampleSlugs].sort()).toEqual(Object.keys(exampleSets).sort());
+const sets = await readExampleSets();
+const previewOf = async (slug: string, source: string) => {
+  const { container } = render(<ComponentDemo slug={slug} source={source} />);
+  await waitFor(() => expect(container.innerHTML, slug).not.toBe(""));
+};
+
+it("the server, the browser and the scripts know the same examples", () => {
+  const slugs = Object.keys(sets).sort();
+  expect(Object.keys(exampleSets).sort()).toEqual(slugs);
+  expect([...exampleSlugs].sort()).toEqual(slugs);
+  for (const [slug, { preview }] of Object.entries(sets)) expect(hasExamplePreview(slug), slug).toBe(Boolean(preview));
 });
 
 it("every example belongs to a catalogue page and says what it shows", () => {
   const slugs = new Set(uiCatalog.map((item) => item.slug));
-  for (const [slug, set] of Object.entries(exampleSets)) {
+  for (const [slug, set] of Object.entries(sets)) {
     expect(slugs.has(slug), slug).toBe(true);
     expect(set.examples.length, slug).toBeGreaterThan(0);
     const ids = new Set<string>();
@@ -44,30 +56,29 @@ it("every example belongs to a catalogue page and says what it shows", () => {
       // Backticks mark code in a description; an odd count would leave the rest of it as code.
       expect((example.description.match(/`/g) ?? []).length % 2, `${slug}/${example.id}`).toBe(0);
     }
-    // A preview shows its code under it, like every other preview (scripts/generate-demo-code.ts checks that it compiles).
-    if (set.preview) expect(set.previewCode?.trim(), `${slug} preview code`).toMatch(/^import [\s\S]+export function /);
   }
 });
 
 // A test for each page, so a failure names it and a busy machine has the time of one page to give, not of all.
-it.each(Object.entries(exampleSets))("%s: every example and the preview render", (slug, set) => {
-  for (const example of set.examples) {
+it.each(Object.entries(sets))("%s: every example renders", (slug, { examples }) => {
+  for (const example of examples) {
     const { container, unmount } = render(<>{example.render()}</>);
     expect(container.innerHTML.length, `${slug}/${example.id}`).toBeGreaterThan(0);
     unmount();
   }
-  if (set.preview) {
-    const { container } = render(<>{set.preview()}</>);
-    expect(container.innerHTML.length, `${slug} preview`).toBeGreaterThan(0);
-  }
 });
 
-it("every component preview has the code that makes it under Code", () => {
-  for (const item of uiCatalog) {
-    const set = exampleSets[item.slug];
-    const code = set?.preview ? set.previewCode : demoCode[item.slug];
-    expect(code, item.slug).toBeTruthy();
-  }
-  // And no demo code is left over from a page that has gone.
-  for (const slug of Object.keys(demoCode)) expect(uiCatalog.some((item) => item.slug === slug), slug).toBe(true);
+describe("the preview of a page", () => {
+  it.each(uiGroups.map(({ name }) => name))("%s: every component has one", async (group) => {
+    for (const { slug } of uiCatalog.filter((item) => item.group === group))
+      await previewOf(slug, hasExamplePreview(slug) ? "Examples" : group);
+  });
+
+  it("every agent block has one", async () => {
+    for (const { slug } of catalog) if (slug !== "server-connector") await previewOf(slug, "Blocks");
+  });
+
+  it("has the code that makes it, and no code outlives its page", () => {
+    expect(Object.keys(demoCode).sort()).toEqual(uiCatalog.map((item) => item.slug).sort());
+  });
 });

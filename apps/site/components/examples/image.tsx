@@ -41,6 +41,7 @@ function LateArrival() {
 const pair = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))", gap: "var(--fui-space-4)", width: "min(100%, 26rem)" } as const;
 
 export const imageExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <Post />,
   previewCode: `import {
   Card,

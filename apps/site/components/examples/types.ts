@@ -19,6 +19,8 @@ export interface Example {
 export interface ExampleSet {
   /** The component in context, the first thing on its page. */
   preview?: () => ReactNode;
+  /** How wide the docs show it: a control, a field, a form, or a pane of 42rem by default. */
+  previewWidth?: "fit" | "field" | "form" | "wide";
   /** The code of the preview, shown under it: what a reader would write to get it (a replayed demo shows its end state). */
   previewCode?: string;
   examples: Example[];

@@ -100,6 +100,7 @@ const stack = { display: "grid", gap: "var(--fui-space-4)", justifyItems: "start
 const initials = ["AL", "KN", "PS", "RK", "LF", "TA", "OH"];
 
 export const avatarGroupExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <Members />,
   previewCode: `import {
   Avatar,

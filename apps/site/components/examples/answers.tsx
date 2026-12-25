@@ -100,6 +100,7 @@ function Answered() {
 }
 
 export const choiceGroupExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <OneAnswer />,
   previewCode: `import { useState } from "react";
 import { ChoiceFeedback, ChoiceGroup, ChoiceOption } from "@fabrials/ui";
@@ -220,6 +221,7 @@ function Session() {
 }
 
 export const revealCardExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <Session />,
   previewCode: `import { useState } from "react";
 import { RatingBar, RevealCard } from "@fabrials/ui";
@@ -328,6 +330,7 @@ function Pager() {
 }
 
 export const stepControlsExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <Frames />,
   previewCode: `import { StepControls, useStepPlayer } from "@fabrials/ui";
 

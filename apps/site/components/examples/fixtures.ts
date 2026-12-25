@@ -1,6 +1,15 @@
+import type { MediaGridItem } from "@fabrials/ui";
+
 // Synthetic pictures for the examples: SVG scenes as data URIs, deterministic, tiny and without network.
 
-type Scene = { width: number; height: number; sky: [string, string]; ground: string; sun: string; /** Makes a new picture of the same scene: a browser has not cached it. */ copy?: number };
+type Scene = {
+  width: number;
+  height: number;
+  sky: [string, string];
+  ground: string;
+  sun: string;
+  /** Makes a new picture of the same scene: a browser has not cached it. */ copy?: number;
+};
 
 const encode = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 
@@ -24,6 +33,29 @@ export const QUARRY = scene({ width: 768, height: 1024, sky: ["#2a1b26", "#9c6f8
 
 /** A small picture attachment. */
 export const PHOTO = scene({ width: 320, height: 240, sky: ["#121826", "#5a6b8a"], ground: "#0b0f17", sun: "#dfe6f2" });
+
+const view = (sky: [string, string], ground: string, sun: string) => scene({ width: 1200, height: 900, sky, ground, sun });
+
+/** A gallery: some have a caption, a credit and a link to where they come from. */
+export const GALLERY: MediaGridItem[] = [
+  {
+    src: view(["#0d1b2e", "#3d6e9c"], "#0a1320", "#e9d8a6"),
+    alt: "The harbour at dawn",
+    credit: "Ada Rivera",
+    sourceUrl: "https://example.com/harbour",
+  },
+  {
+    src: view(["#1b2a22", "#6f9a7c"], "#0f1a14", "#f1e6c8"),
+    alt: "The orchard",
+    caption: "The orchard above the north quay",
+    credit: "Ada Rivera",
+    sourceUrl: "https://example.com/harbour",
+  },
+  { src: view(["#2a1b26", "#9c6f86"], "#170e14", "#f4d8c4"), alt: "The quarry at dusk" },
+  { src: view(["#1e1a12", "#a08a5a"], "#141009", "#f6ecd2"), alt: "The breakwater", caption: "The breakwater, 06:10" },
+  { src: view(["#121826", "#5a6b8a"], "#0b0f17", "#dfe6f2"), alt: "Fog over the bay" },
+  { src: view(["#26140f", "#a8674a"], "#170b08", "#f7dcc0"), alt: "The market street in the evening" },
+];
 
 type Sitter = { background: string; skin: string; hair: string; shirt: string };
 

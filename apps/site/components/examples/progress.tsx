@@ -132,6 +132,7 @@ function StepsDemo() {
 }
 
 export const progressExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <Imports />,
   previewCode: `import {
   Card,

@@ -101,6 +101,7 @@ function KeepRecording() {
 }
 
 export const inlineConfirmExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <EndSession />,
   previewCode: `import { useState } from "react";
 import { Button, InlineConfirm } from "@fabrials/ui";
@@ -227,6 +228,7 @@ function Sections() {
 }
 
 export const countdownExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <Sections />,
   previewCode: `import { Countdown } from "@fabrials/ui";
 

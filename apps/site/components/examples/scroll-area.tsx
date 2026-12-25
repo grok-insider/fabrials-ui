@@ -104,6 +104,7 @@ const LOG = [
 const mono = { fontFamily: "var(--fui-font-mono)", fontSize: "var(--fui-text-xs)" } as const;
 
 export const scrollAreaExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <Activity />,
   previewCode: `import {
   Card,

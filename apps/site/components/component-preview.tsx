@@ -2,17 +2,12 @@
 
 import { useState } from "react";
 import { ErrorBoundary, Loading, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@fabrials/ui";
-import { ComponentDemo } from "@/components/demos";
 import { CodeBlock } from "@/components/code-block";
-import { exampleSets } from "@/components/examples";
+import { ComponentDemo } from "@/components/demos";
 
-/**
- * A component's preview and, under its second tab, the code that makes it: the preview of an example set brings its own code,
- * every other preview the code the server read from its demo (lib/demo-code.generated.ts).
- */
-export function ComponentPreview({ slug, code, codeTitle }: { slug: string; code: string; codeTitle: string }) {
+/** A component's preview and, under its second tab, the code that makes it. */
+export function ComponentPreview({ slug, source, code, file }: { slug: string; source: string; code: string; file?: string }) {
   const [loading, setLoading] = useState(false);
-  const set = exampleSets[slug];
   return (
     <Tabs defaultValue="preview" className="docs-preview">
       <TabsList variant="segmented" aria-label="Example view">
@@ -28,14 +23,14 @@ export function ComponentPreview({ slug, code, codeTitle }: { slug: string; code
           <Loading when={loading} label="Loading the example">
             <div className="fui-preview">
               <ErrorBoundary resetKey={slug}>
-                <ComponentDemo slug={slug} />
+                <ComponentDemo slug={slug} source={source} />
               </ErrorBoundary>
             </div>
           </Loading>
         </div>
       </TabsContent>
       <TabsContent value="code" className="docs-preview-code">
-        <CodeBlock code={set?.preview && set.previewCode ? set.previewCode : code} label={codeTitle} language="tsx" />
+        <CodeBlock code={code} title={file} />
       </TabsContent>
     </Tabs>
   );

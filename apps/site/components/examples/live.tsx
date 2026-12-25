@@ -156,6 +156,7 @@ const column = { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "v
 const meterRow = { display: "flex", alignItems: "center", gap: "var(--fui-space-2)" } as const;
 
 export const livePillExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <Note />,
   previewCode: `import { useRef, useState } from "react";
 import { Square } from "lucide-react";
@@ -371,6 +372,7 @@ function OwnRecorder() {
 }
 
 export const voiceInputExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => <DictatedMessage />,
   previewCode: `import { useState } from "react";
 import {

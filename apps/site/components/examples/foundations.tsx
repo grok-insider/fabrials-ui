@@ -10,6 +10,7 @@ const list = { display: "grid", gridTemplateColumns: "auto auto", gap: "var(--fu
 const term = { color: "var(--muted-foreground)" } as const;
 
 export const localTimeExamples: ExampleSet = {
+  previewWidth: "form",
   preview: () => (
     <dl style={list}>
       {(["time", "message", "dateTime", "date", "shortDate"] as const).map((format) => (

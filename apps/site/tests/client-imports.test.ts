@@ -30,6 +30,13 @@ function brings(file: string): string[] {
   });
 }
 
+/** Everything a module brings, however far, and which module asked for it. */
+function all(file: string) {
+  const broughtBy = new Map([[file, ""]]);
+  for (const [next] of broughtBy) for (const other of brings(next)) if (!broughtBy.has(other)) broughtBy.set(other, next);
+  return broughtBy;
+}
+
 // The words of 180 pages weigh more than the page somebody asked for: the server reads them and sends what that page shows.
 it("nothing that runs in the browser brings the whole catalogue with it", () => {
   const whole = ["ui-catalog", "catalog", "docs-nav", "demo-code.generated", "shims-index.generated"].map((name) => join(root, "lib", `${name}.ts`));
@@ -39,9 +46,20 @@ it("nothing that runs in the browser brings the whole catalogue with it", () => 
   expect(clients.length).toBeGreaterThan(20);
 
   const found = clients.flatMap((client) => {
-    const broughtBy = new Map([[client, ""]]);
-    for (const [file] of broughtBy) for (const next of brings(file)) if (!broughtBy.has(next)) broughtBy.set(next, file);
-    return whole.filter((file) => broughtBy.has(file)).map((file) => `${relative(root, client)} brings ${relative(root, file)}, asked for by ${relative(root, broughtBy.get(file)!)}`);
+    const broughtBy = all(client);
+    return whole
+      .filter((file) => broughtBy.has(file))
+      .map((file) => `${relative(root, client)} brings ${relative(root, file)}, asked for by ${relative(root, broughtBy.get(file)!)}`);
   });
   expect(found).toEqual([]);
+});
+
+it("a page of the documentation brings no demo and no example: it asks for its own", () => {
+  const brought = [...all(join(root, "app/(docs)/docs/[slug]/page.tsx")).keys()].map((file) => relative(root, file));
+  expect(brought.filter((file) => /^components\/(demo|demos|examples|playground)\//.test(file)).sort()).toEqual([
+    "components/demos/home-demo.tsx",
+    "components/demos/index.tsx",
+    "components/examples/index.tsx",
+    "components/examples/prose.tsx",
+  ]);
 });

@@ -1,6 +1,7 @@
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import { IntentLink as Link } from "@/components/intent-link";
 import { readFile } from "node:fs/promises";
+import { basename } from "node:path";
 import { notFound } from "next/navigation";
 import { Info } from "lucide-react";
 import {
@@ -14,7 +15,7 @@ import {
   TableRow,
 } from "@fabrials/ui";
 import { WebMCPSetup } from "@/components/webmcp-setup";
-import { HomeDemo } from "@/components/demo/home-demo";
+import { HomeDemo } from "@/components/demos/home-demo";
 import { catalog } from "@/lib/catalog";
 import { guides } from "@/lib/guides";
 import { guideText } from "@/lib/guide-text";
@@ -24,7 +25,7 @@ import { File, Files, Folder } from "@/components/docs/file-tree";
 import { ComponentPreview } from "@/components/component-preview";
 import { ComponentExamples } from "@/components/component-examples";
 import { Prose } from "@/components/examples/prose";
-import { hasExamples } from "@/lib/example-slugs";
+import { hasExamplePreview, hasExamples } from "@/lib/example-slugs";
 import { demoCode } from "@/lib/demo-code.generated";
 import { CodeBlock } from "@/components/code-block";
 import { shimIndex } from "@/lib/shims-index.generated";
@@ -137,15 +138,7 @@ const mdxComponents = {
     ) {
       const language = children.props.className?.replace("language-", "");
       const code = children.props.children.trimEnd();
-      return (
-        <CodeBlock
-          code={code}
-          language={language}
-          variant={language && /^(bash|sh|shell)$/.test(language) ? "command" : "code"}
-          label={children.props["data-title"] ?? language?.toUpperCase() ?? "Code"}
-          title={children.props["data-title"]}
-        />
-      );
+      return <CodeBlock code={code} language={language} title={children.props["data-title"]} />;
     }
     return <pre tabIndex={0}>{children}</pre>;
   },
@@ -154,7 +147,7 @@ const mdxComponents = {
 /** How to have the component in an app: from the packages, under shadcn's name, or copied from the registry. */
 function Installation({ slug }: { slug: string }) {
   const item = uiCatalogItem(slug);
-  const add = <CodeBlock variant="command" code={`npx shadcn@latest add @fabrials/${slug}`} label="Terminal" />;
+  const add = <CodeBlock code={`npx shadcn@latest add @fabrials/${slug}`} />;
   if (!item)
     return (
       <>
@@ -170,7 +163,7 @@ function Installation({ slug }: { slug: string }) {
       {item.package === "@fabrials/ai-ui" && (
         <>
           <p>Chat, agents and accounts are a package of their own, which needs the other one.</p>
-          <CodeBlock variant="command" code="npm install @fabrials/ui @fabrials/ai-ui" label="Terminal" />
+          <CodeBlock code="npm install @fabrials/ui @fabrials/ai-ui" language="bash" />
         </>
       )}
       <p>
@@ -185,7 +178,7 @@ function Installation({ slug }: { slug: string }) {
           </>
         )}
       </p>
-      <CodeBlock code={item.usage} label={item.exports.length > 0 ? "TypeScript" : "CSS"} />
+      <CodeBlock code={item.usage} language={item.exports.length > 0 ? "tsx" : "css"} />
       {shimNames.has(slug) && (
         <>
           <p>
@@ -238,7 +231,7 @@ export default async function Docs({ params }: { params: Promise<{ slug: string 
   if (!page) notFound();
 
   const text = await guideText(slug, mdxComponents);
-  const code = registryItem ? await readFile(registryItem.files[0], "utf8") : (demoCode[slug] ?? uiItem?.usage ?? "");
+  const code = registryItem ? await readFile(registryItem.files[0]!, "utf8") : (demoCode[slug] ?? "");
   const entry = (title: string, id: string) => ({ title, url: `#${id}`, depth: 2 });
   const toc = [
     ...(item
@@ -267,7 +260,12 @@ export default async function Docs({ params }: { params: Promise<{ slug: string 
               <h2 id="preview-title" className="fui-sr-only">
                 Preview
               </h2>
-              <ComponentPreview slug={slug} code={code} codeTitle={registryItem ? "Source" : `${slug}-example.tsx`} />
+              <ComponentPreview
+                slug={slug}
+                source={hasExamplePreview(slug) ? "Examples" : (uiItem?.group ?? "Blocks")}
+                code={code}
+                file={registryItem && basename(registryItem.files[0]!)}
+              />
             </section>
           )}
           {slug === "comparison" && (
@@ -288,7 +286,9 @@ export default async function Docs({ params }: { params: Promise<{ slug: string 
             <ApiTable title={item.title} props={item.props} />
           </Section>
           <Section id="behavior" title="Behavior">
-            <p>{item.note}</p>
+            <p>
+              <Prose text={item.note} />
+            </p>
           </Section>
         </>
       )}
