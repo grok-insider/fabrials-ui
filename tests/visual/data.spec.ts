@@ -349,6 +349,20 @@ test("the cells of a strip are apart where there is room, and one strip where th
   expect(await drawn()).toEqual([{ gaps: [0], ends: [0, 0] }, apart, apart]);
 });
 
+test("a strip in a row that centres what is in it takes the width there is", async ({ page }) => {
+  await open(page, { story: "tests-monitoring--gallery" });
+  const strip = page.locator(".fui-activity-strip").first();
+  const wide = await strip.evaluate((node) => {
+    const row = document.createElement("div");
+    row.style.cssText = "display: flex; justify-content: center; inline-size: 20rem";
+    node.before(row);
+    row.append(node);
+    return [node.getBoundingClientRect().width, node.querySelector(".fui-activity-cell")!.getBoundingClientRect().width];
+  });
+  expect(wide[0]).toBe(320);
+  expect(wide[1]).toBeGreaterThan(3);
+});
+
 // ---------------------------------------------------------------- hidden tables
 
 for (const { name, story, table } of [

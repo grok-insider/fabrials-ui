@@ -311,9 +311,11 @@
       border: 1px solid CanvasText;
     }
   }
+  /* The cells have no width of their own: a row that asked for the strip's would be given none. */
   .fui-activity-strip {
     display: grid;
     gap: var(--fui-space-1-5);
+    width: 100%;
     margin: 0;
     min-width: 0;
     --fui-cell: var(--chart-1);
