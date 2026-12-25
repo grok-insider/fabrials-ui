@@ -211,7 +211,7 @@ function ItemsPage() {
           <ItemGroup bordered aria-label="Contacts">
             {["Ana Ruiz", "Bo Lindqvist", "Ministerio de la Presidencia y Administraciones Territoriales"].map((name, index) => (
               <Item key={name} stretch current={index === 1}>
-                <ItemMedia variant="image">
+                <ItemMedia>
                   <Avatar size="md">
                     <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
                   </Avatar>
