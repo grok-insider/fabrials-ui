@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+  ariaKeyshortcuts,
   Alert,
   AlertAction,
   AlertDescription,
@@ -24,6 +25,7 @@ import {
   type ConfirmFunction,
 } from "../../packages/ui/src/index";
 import { keyShortcutsValue } from "../../packages/ui/src/shortcut";
+import { ShortcutKeys } from "../../packages/ui/src/shortcut-keys";
 import * as ui from "../../packages/ui/src/index";
 import { isApplePlatform } from "../../packages/ui/src/use-modifier-key";
 import { declared, uiStyles } from "./read-styles";
@@ -273,6 +275,16 @@ test("a shortcut can be a sequence: no aria-keyshortcuts (it cannot express step
   assert.equal(keyShortcutsValue({ keys: ["Ctrl", "K"] }), "Control+K");
   assert.equal(keyShortcutsValue(["Ctrl", "K"]), "Control+K");
   assert.equal(keyShortcutsValue([]), undefined);
+  // The main modifier is both chords, and a cap, a hotkey and a launcher say one key with one word.
+  assert.equal(keyShortcutsValue(["mod", "⇧", "p"]), "Control+Shift+P Meta+Shift+P");
+  assert.equal(keyShortcutsValue(["mod", "⇧", "p"]), ariaKeyshortcuts("mod+shift+p"));
+  // The caps, in a tooltip as in a launcher: "mod" is the key of this device, and a sequence says its order.
+  assert.equal(
+    renderToStaticMarkup(<ShortcutKeys shortcut={["mod", "K"]} />),
+    '<kbd class="fui-kbd-group"><kbd class="fui-kbd">Ctrl</kbd><kbd class="fui-kbd">K</kbd></kbd>',
+  );
+  assert.match(renderToStaticMarkup(<ShortcutKeys shortcut={{ keys: ["g", "i"], sequence: true }} />), /g<\/kbd><span class="fui-kbd-separator">then<\/span><kbd/);
+  for (const none of [undefined, []]) assert.equal(renderToStaticMarkup(<ShortcutKeys shortcut={none} />), "");
   const together = renderToStaticMarkup(<IconButton label="Search" tooltip={false} shortcut={["Ctrl", "K"]}><svg /></IconButton>);
   assert.match(together, /aria-keyshortcuts="Control\+K"/);
   const sequence = renderToStaticMarkup(<IconButton label="Go to inbox" tooltip={false} shortcut={{ keys: ["g", "i"], sequence: true }}><svg /></IconButton>);

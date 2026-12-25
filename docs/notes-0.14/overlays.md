@@ -112,6 +112,10 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - `value` without `onValueChange` says where the keys start; with it, the host moves them. Two rows with one `value` are one row to the keys, as before.
 - Not kept, because no product uses them: `asChild` (it is `render`) and the custom property `--cmdk-list-height`.
 
+### The keys of a shortcut
+
+- `"mod"` in the `shortcut` of `IconButton` and `ToolbarButton` is the main modifier, as in the `keys` of `CommandTrigger`: the tooltip prints Ctrl, or ⌘ on an Apple computer, and `aria-keyshortcuts` says both chords. The arrows and the page keys can be written as a hotkey writes them (`"arrowleft"`).
+
 ### How overlays arrive and leave
 
 - Everything that comes over the page fades and comes 4 px from the side it belongs to in 150 ms, and leaves in 100. A sheet no longer slides across its own width and a menu no longer grows. Reduced motion keeps the fade.

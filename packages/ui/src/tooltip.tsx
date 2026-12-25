@@ -3,9 +3,9 @@
 import { Children, createContext, isValidElement, useContext, useId, useState, type ReactNode } from "react";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { controlName, describesControl, panelOf, type Panel } from "./description";
-import { Kbd, KbdGroup } from "./kbd";
 import { classes, type StyledProps } from "./shared";
-import { shortcutParts, type ControlShortcut } from "./shortcut";
+import type { ControlShortcut } from "./shortcut";
+import { ShortcutKeys } from "./shortcut-keys";
 
 export const TooltipProvider = BaseTooltip.Provider;
 
@@ -100,20 +100,12 @@ export function TooltipContent({
   );
 }
 
-/** The tooltip body of an icon control: its name and, when it has one, the shortcut as flat keys. */
+/** The tooltip of an icon control: its name and, when it has one, the keys of its shortcut. */
 export function IconTooltipContent({ label, shortcut }: { label: ReactNode; shortcut?: ControlShortcut }) {
-  const parts = shortcutParts(shortcut);
-  const keys = parts?.keys;
   return (
     <TooltipContent>
       {label}
-      {keys?.length ? (
-        <KbdGroup className="fui-icon-button-keys" sequence={parts?.sequence} separator={parts?.separator ?? "then"}>
-          {keys.map((key, index) => (
-            <Kbd key={`${key}-${index}`}>{key}</Kbd>
-          ))}
-        </KbdGroup>
-      ) : null}
+      <ShortcutKeys className="fui-icon-button-keys" shortcut={shortcut} />
     </TooltipContent>
   );
 }
