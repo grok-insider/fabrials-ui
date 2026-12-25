@@ -85,7 +85,7 @@ test("the arrows move the highlight, Enter chooses and closes, and the field sho
   await expect(input).toBeFocused();
 });
 
-test("Escape closes the list and keeps the value, a second Escape empties the field; Tab leaves it", async ({ page }) => {
+test("Escape closes the list and never empties the field; Tab leaves it", async ({ page }) => {
   await open(page);
   const input = field(page, "Workspace, chosen");
   await input.focus();
@@ -104,9 +104,25 @@ test("Escape closes the list and keeps the value, a second Escape empties the fi
   await expect(field(page, "Tags")).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(input).toBeFocused();
-  // With the list closed, Escape is Base UI's clear.
+  // With the list closed the key belongs to what is around the field, a dialog for one: it goes on, and the value stays.
+  await page.evaluate(() => {
+    const state = window as unknown as { heard: number };
+    state.heard = 0;
+    document.body.addEventListener("keydown", (event) => (state.heard += event.key === "Escape" ? 1 : 0));
+  });
   await page.keyboard.press("Escape");
-  await expect(input).toHaveValue("");
+  await expect(input).toHaveValue("Harbour");
+  const several = field(page, "Tags, two chosen");
+  await several.focus();
+  await page.keyboard.type("arch");
+  await expect(page.getByRole("option")).toHaveText(["archive"]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  const chips = page.locator(".fui-combobox-chips").filter({ has: several }).locator(".fui-combobox-chip");
+  await expect(chips).toHaveText(["billing", "invoices"]);
+  await expect(several).toBeFocused();
+  expect(await page.evaluate(() => (window as unknown as { heard: number }).heard)).toBe(2);
 });
 
 test("the clear key is there only with a value, empties the field and hands focus to the input", async ({ page }) => {

@@ -21,6 +21,7 @@ import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Check, CircleCheck, CircleHelp, CircleX, Info } from "lucide-react";
 import { choiceKey, choiceMarker, hotkeyAllowed, matchesChoiceKey, outsideDialog, type ChoiceMarkers } from "./choice-keys";
 import { Alert, AlertTitle } from "./alert";
+import { useAroundOff } from "./field-context";
 import { classes } from "./shared";
 
 export type ChoiceResult = "correct" | "incorrect" | "missed";
@@ -141,7 +142,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
     size = "default",
     result,
     readOnly: readOnlyProp = false,
-    disabled = false,
+    disabled: ownDisabled = false,
     required,
     name,
     locale,
@@ -149,6 +150,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
     style,
     ...rest
   } = props;
+  const disabled = useAroundOff() || ownDisabled;
   const root = useRef<HTMLDivElement | null>(null);
   const [inner, setInner] = useState<readonly string[]>(() => (defaultValue == null ? [] : typeof defaultValue === "string" ? [defaultValue] : defaultValue));
   const selected = useMemo<readonly string[]>(
@@ -310,10 +312,10 @@ export function ChoiceOption({ className, value, description, ruledOut = false, 
 export type ChoiceFeedbackTone = "correct" | "incorrect" | "partial" | "neutral";
 
 const FEEDBACK = {
-  correct: { variant: "success", icon: CircleCheck, title: "Correct" },
-  incorrect: { variant: "destructive", icon: CircleX, title: "Not quite" },
-  partial: { variant: "warning", icon: CircleHelp, title: "Partly right" },
-  neutral: { variant: "default", icon: Info, title: undefined },
+  correct: { notice: "success", icon: CircleCheck, title: "Correct" },
+  incorrect: { notice: "danger", icon: CircleX, title: "Not quite" },
+  partial: { notice: "warning", icon: CircleHelp, title: "Partly right" },
+  neutral: { notice: "neutral", icon: Info, title: undefined },
 } as const;
 
 export type ChoiceFeedbackProps = Omit<ComponentProps<"div">, "title"> & {
@@ -330,10 +332,10 @@ export type ChoiceFeedbackProps = Omit<ComponentProps<"div">, "title"> & {
  * always a polite status, never an alert: a wrong answer is not an emergency. Mount it when the answer is checked.
  */
 export function ChoiceFeedback({ className, tone = "neutral", title, icon, children, ...props }: ChoiceFeedbackProps) {
-  const { variant, icon: Icon, title: word } = FEEDBACK[tone];
+  const { notice, icon: Icon, title: word } = FEEDBACK[tone];
   const heading = title === undefined ? word : title;
   return (
-    <Alert role="status" variant={variant} {...props} data-slot="choice-feedback" data-tone={tone} className={classes("fui-choice-feedback", className)}>
+    <Alert role="status" tone={notice} {...props} data-slot="choice-feedback" data-tone={tone} className={classes("fui-choice-feedback", className)}>
       {icon ?? <Icon aria-hidden="true" focusable="false" />}
       {heading != null ? <AlertTitle>{heading}</AlertTitle> : null}
       {children != null ? <div className="fui-choice-feedback-body">{children}</div> : null}

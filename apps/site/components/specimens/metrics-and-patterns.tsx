@@ -319,11 +319,11 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
     <div className="flex w-full max-w-[14rem] items-center justify-between gap-2 rounded-lg bg-card px-2.5 py-2 text-[11px]">
       <span className="font-medium text-foreground">Delete key?</span>
       <div className="flex items-center gap-1">
-        <Button size="xs" variant="ghost">
-          No
+        <Button size="xs" variant="outline">
+          Keep
         </Button>
         <Button size="xs" variant="destructive">
-          Yes
+          Delete
         </Button>
       </div>
     </div>

@@ -9,8 +9,13 @@ declare global {
   }
 }
 
-/** WCAG 2.1 A and AA over the page as it stands. In the page itself: a story has no frames, and the usual way opens a second page to gather their results. */
-export const audit = (page: Page) => new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).setLegacyMode().analyze();
+/**
+ * WCAG 2.1 A and AA over the page as it stands. In the page itself: a story has no frames, and the usual way opens a second page to
+ * gather their results. The stops that Base UI puts round an open menu hand the focus on at once, and axe takes them for controls
+ * that are hidden.
+ */
+export const audit = (page: Page) =>
+  new AxeBuilder({ page }).exclude("[data-base-ui-focus-guard]").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).setLegacyMode().analyze();
 
 /**
  * Storybook's own switch, so a story that reads the theme is told as well. The system asks for the other theme all the while: a piece

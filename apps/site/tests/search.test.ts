@@ -31,8 +31,7 @@ it("has the scenarios of the playground, and no two pages with one name", () => 
 });
 
 it("puts the page that has the name first, then the pages whose name begins with it", () => {
-  expect(titles("button")[0]).toBe("Button");
-  expect(titles("button").indexOf("Button group")).toBeLessThan(titles("button").indexOf("Confirm dialog"));
+  expect(titles("button").slice(0, 2)).toEqual(["Button", "Button group"]);
   expect(titles("select")[0]).toBe("Select");
   expect(titles("chat comp")[0]).toBe("Chat composer");
 });

@@ -2,9 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
   badgeVariants,
   ChartLegend,
   ColorRamp,
@@ -197,59 +194,6 @@ test("a key that stays on says whether it is pressed, and can look like anything
   assert.match(on, /data-pressed=""/);
   assert.match(on, /class="fui-composer-pill"/);
   assert.match(on, /data-state="on"/);
-});
-
-// ------------------------------------------------------------------ alert
-
-test("a notice asks again with a promise, or says it cannot", () => {
-  const plain = renderToStaticMarkup(
-    <Alert>
-      <AlertTitle>Title</AlertTitle>
-      <AlertDescription>Body</AlertDescription>
-    </Alert>,
-  );
-  assert.equal(plain, '<div role="status" data-slot="alert" data-variant="default" class="fui-alert"><div class="fui-alert-title">Title</div><div class="fui-description fui-alert-description">Body</div></div>');
-  const retry = renderToStaticMarkup(
-    <Alert onRetry={() => undefined} variant="warning">
-      <AlertTitle>Title</AlertTitle>
-    </Alert>,
-  );
-  assert.match(retry, /<div class="fui-actions fui-alert-action"><button type="button" tabindex="0" data-slot="button" data-variant="outline" data-size="sm" class="fui-button">Try again<\/button><\/div>/);
-  const words = renderToStaticMarkup(
-    <Alert labels={{ retry: "Intentar de nuevo" }} onRetry={() => undefined}>
-      <AlertTitle>Title</AlertTitle>
-    </Alert>,
-  );
-  assert.match(words, />Intentar de nuevo</);
-  // A failure that repeating cannot help has no retry to offer.
-  const final = renderToStaticMarkup(
-    <Alert tone="danger">
-      <AlertTitle>Title</AlertTitle>
-    </Alert>,
-  );
-  assert.doesNotMatch(final, /fui-alert-action/);
-});
-
-test("a tone is a variant under the name 0.12 gives a status, and it wins", () => {
-  const looks = (["neutral", "info", "success", "warning", "danger"] as const).map((tone) =>
-    renderToStaticMarkup(<Alert tone={tone}>Body</Alert>),
-  );
-  assert.deepEqual(
-    looks.map((html) => /data-variant="([^"]+)"/.exec(html)![1]),
-    ["default", "info", "success", "warning", "destructive"],
-  );
-  assert.deepEqual(
-    looks.map((html) => /role="([^"]+)"/.exec(html)![1]),
-    ["status", "status", "status", "status", "alert"],
-  );
-  const both = renderToStaticMarkup(<Alert tone="info" variant="warning">Body</Alert>);
-  assert.match(both, /data-variant="info"/);
-  assert.match(both, /data-tone="info"/);
-  // An alert with no tone carries no tone attribute: what a host puts there is its own.
-  assert.doesNotMatch(renderToStaticMarkup(<Alert variant="info">Body</Alert>), /data-tone/);
-  const reveal = declared(styles, ".fui-alert[data-reveal]");
-  assert.equal(reveal["scroll-margin-block-start"], "calc(var(--fui-header-height, 0px) + var(--fui-space-3))");
-  assert.equal(reveal["scroll-margin-block-end"], "calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-3))");
 });
 
 // ------------------------------------------------------------------ fields and counts

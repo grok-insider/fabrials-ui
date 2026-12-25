@@ -240,12 +240,12 @@ test("the hook-free components render from modules without the directive", () =>
   assert.match(card, /^<section data-slot="card" data-interactive="true" class="fui-card" aria-label="Usage">/);
   assert.match(card, /<h3 data-slot="card-title" class="fui-card-title">Usage<\/h3>/);
   const alert = renderToStaticMarkup(
-    <Alert variant="destructive">
+    <Alert tone="danger">
       <AlertTitle>Sync failed</AlertTitle>
       <AlertDescription>Try again.</AlertDescription>
     </Alert>,
   );
-  assert.match(alert, /^<div role="alert" data-slot="alert" data-variant="destructive" class="fui-alert">/);
+  assert.match(alert, /^<div role="alert" data-slot="alert" data-variant="destructive" data-tone="danger" class="fui-alert">/);
   assert.match(renderToStaticMarkup(<Alert>Saved</Alert>), /role="status"/);
   assert.equal(renderToStaticMarkup(<Separator orientation="vertical" />), '<hr data-orientation="vertical" aria-orientation="vertical" class="fui-separator"/>');
   assert.equal(renderToStaticMarkup(<Skeleton className="w" />), '<div aria-hidden="true" class="fui-skeleton w"></div>');

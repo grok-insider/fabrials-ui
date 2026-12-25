@@ -9,7 +9,7 @@ import { Spinner } from "./spinner";
 
 export type ButtonProps = StyledProps<BaseButton.Props> &
   ButtonStyleProps & {
-    /** Keeps the label, puts a spinner where the icon is and blocks repeated activation. */
+    /** Puts a spinner where the icon is, or over the words when there is none, and blocks repeated activation. The width stays. */
     loading?: boolean;
     /** What the button says while `loading` ("Saving"), in place of its children. The width follows the text. */
     loadingLabel?: ReactNode;
@@ -39,7 +39,7 @@ export function Button({
       {...props}
     >
       {loading ? (
-        <Spinner aria-hidden className="fui-button-spinner" />
+        <Spinner aria-hidden className="fui-button-spinner" data-over={loadingLabel == null || undefined} />
       ) : null}
       {loading && loadingLabel != null ? loadingLabel : children}
     </BaseButton>

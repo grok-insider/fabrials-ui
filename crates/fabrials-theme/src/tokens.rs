@@ -123,7 +123,7 @@ pub const PAPER: ThemePalette = ThemePalette {
     warning: oklch(0.48, 0.1, 70.0),
     danger: oklch(0.49, 0.15, 24.0),
     light_ink: oklch(0.5, 0.13, 50.0),
-    scrim: oklcha(0.12, 0.0, 0.0, 0.4),
+    scrim: oklcha(0.12, 0.0, 0.0, 0.28),
     light: [
         oklch(0.6, 0.13, 58.0),
         oklch(0.5, 0.13, 50.0),

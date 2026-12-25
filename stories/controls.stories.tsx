@@ -28,6 +28,7 @@ import {
   AccordionTrigger,
   Badge,
   Button,
+  Checkbox,
   SectionHeader,
   buttonVariants,
   Collapsible,
@@ -54,6 +55,9 @@ import {
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
+  Radio,
+  RadioGroup,
+  Switch,
   TabsList,
   TabsTrigger,
   Tabs,
@@ -493,12 +497,35 @@ function DisclosuresPage() {
 
 const colours = ["Red", "Amber", "Green", "Blue", "Violet", "Grey"];
 
+function Reminders() {
+  const [on, setOn] = useState(false);
+  return (
+    <FieldSet data-testid="reminders" disabled={!on}>
+      <FieldLegend divider={false} variant="label">
+        <Switch checked={on} label="Reminders" onCheckedChange={setOn} />
+      </FieldLegend>
+      <Field label="Send them to">
+        <Input defaultValue="ana@example.com" />
+      </Field>
+      <Checkbox defaultChecked label="Send a copy to me" />
+      <NativeCheckbox label="On weekends too" />
+      <RadioGroup aria-label="When" defaultValue="morning">
+        <Radio label="In the morning" value="morning" />
+        <Radio label="In the evening" value="evening" />
+      </RadioGroup>
+      <div>
+        <Button variant="outline">Send one now</Button>
+      </div>
+    </FieldSet>
+  );
+}
+
 function FieldSetsPage() {
   const [colour, setColour] = useState("Blue");
   return (
     <Page
       title="Field sets and native choices"
-      description="Grouped form fields on real fieldsets, and native radios and checkboxes that a disabled fieldset disables."
+      description="Grouped form fields on real fieldsets, and native radios and checkboxes."
     >
       <Block title="A form with subsections" description="The hairline above a legend is drawn only between consecutive fieldsets; the first has none.">
         <Frame width={640}>
@@ -532,15 +559,9 @@ function FieldSetsPage() {
           </form>
         </Frame>
       </Block>
-      <Block title="A disabled field set" description="Native controls inside are disabled. A Base UI checkbox or switch is not native: disable those yourself.">
+      <Block title="A field set that is off" description="Every control inside is off with it, except what stands in its legend: the switch that turns the rest on.">
         <Frame width={640}>
-          <FieldSet disabled>
-            <FieldLegend divider={false}>Saving</FieldLegend>
-            <Field label="Name">
-              <Input defaultValue="Ana" />
-            </Field>
-            <NativeCheckbox label="Send a copy to me" defaultChecked />
-          </FieldSet>
+          <Reminders />
         </Frame>
       </Block>
       <Block title="Native radio groups" description="Stack or grid. The arrow keys move within the group natively.">
