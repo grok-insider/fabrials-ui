@@ -258,7 +258,7 @@ const SERVER_SAFE = {
     "SiteHeader",
     "AuthLayout",
   ],
-  "ai-ui": ["hostnameFromUrl", "formatTokens", "attachmentCategory", "providerBrand"],
+  "ai-ui": ["hostnameFromUrl", "formatTokens", "providerBrand"],
 } as const;
 
 test("the helpers and the hook-free components reach the index from modules without the directive", () => {

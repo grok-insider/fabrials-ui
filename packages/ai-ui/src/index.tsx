@@ -96,7 +96,6 @@ export {
 export {
   AttachmentChip,
   Attachments,
-  attachmentDetail,
   type AttachmentChipProps,
   type AttachmentItem,
   type AttachmentVariant,
@@ -133,7 +132,7 @@ export { TaskList, type TaskItem, type TaskListLabels, type TaskListProps, type 
 export { ContextMeter, type ContextMeterProps, type ContextPart } from "./context-meter";
 export { GenerationFrame, type GenerationFrameProps, type GenerationStatus } from "./generation-frame";
 export { useArrivals } from "./work-time";
-export { attachmentCategory, formatPercent, formatTokens, hostnameFromUrl, type AttachmentCategory } from "./format";
+export { formatTokens, hostnameFromUrl } from "./format";
 export {
   ChatComposer,
   ComposerButton,
@@ -222,22 +221,9 @@ export {
 } from "./use-attachments";
 export {
   AttachmentsError,
-  DEFAULT_ATTACHMENT_LABELS,
-  EMPTY_ATTACHMENTS,
-  clampProgress,
-  createLimiter,
-  failureMessage,
-  hasPreview,
-  isUploading,
-  reduceAttachments,
-  toAttachmentItems,
-  uploadErrorText,
-  type AttachmentAction,
   type AttachmentEntry,
   type AttachmentLabels,
-  type AttachmentState,
   type AttachmentStatus,
-  type Limiter,
 } from "./attachments-logic";
 export {
   ComposerMenu,

@@ -15,12 +15,12 @@ import {
   SearchStepsDisclosure,
   ToolCall,
   VoiceInputButton,
-  attachmentCategory,
-  attachmentDetail,
   insertDictation,
   searchPhase,
   SearchStepList,
 } from "../../packages/ai-ui/src/index";
+import { attachmentCategory } from "../../packages/ai-ui/src/format";
+import { attachmentDetail } from "../../packages/ai-ui/src/attachments";
 import { reasoningLabel, searchDoneLabel, searchLabel, searchStepLabel } from "../../packages/ai-ui/src/activity";
 import { stillRecorder } from "../../stories/sound-fixtures";
 import { aiStyles, declared, styleRules } from "./read-styles";

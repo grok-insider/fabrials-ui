@@ -1984,9 +1984,8 @@ export const uiCatalog: UiCatalogItem[] = [
       ["inputProps", "object", "For a hidden <input type=\"file\">. The same file can be picked twice in a row."],
       ["dropProps", "{ onDragOver, onDrop }", "For the area that takes a drop. A dragged link or a selection of text is left alone."],
       ["paste", "{ onPaste }", "For a field that takes a pasted screenshot."],
-      ["EMPTY_ATTACHMENTS, DEFAULT_ATTACHMENT_LABELS", "constants", "The state of a composer with no file and the English words of a failure, for a host that keeps its own state."],
     ],
-    "The pure half can be called from a worker or a test: reduceAttachments, createLimiter, toAttachmentItems, clampProgress, uploadErrorText. Give the overlay's onDrop or the hook's pageDrop, not both, or a drop is added twice. The uploader and its route stay the product's.",
+    "Give the overlay's onDrop or the hook's pageDrop, not both, or a drop is added twice. The uploader and its route stay the product's.",
   ),
   ui(
     "agent-thinking",

@@ -88,10 +88,10 @@ import {
   TaskList,
   ToolCall,
   VoiceInputButton,
-  attachmentDetail,
   type AttachmentItem,
   type SearchStep,
 } from "../../packages/ai-ui/src/index";
+import { attachmentDetail } from "../../packages/ai-ui/src/attachments";
 import { searchDoneLabel, searchLabel, searchStepLabel } from "../../packages/ai-ui/src/activity";
 import { formatPercent } from "../../packages/ai-ui/src/format";
 import { stillRecorder } from "../../stories/sound-fixtures";

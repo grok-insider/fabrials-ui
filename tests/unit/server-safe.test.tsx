@@ -18,8 +18,8 @@ import { Skeleton } from "../../packages/ui/src/skeleton";
 import { StatGroup } from "../../packages/ui/src/stat-group";
 import { StatusDot } from "../../packages/ui/src/status-dot";
 import { Timeline, TimelineItem } from "../../packages/ui/src/timeline";
+import { attachmentDetail } from "../../packages/ai-ui/src/attachments";
 import * as chat from "../../packages/ai-ui/src/format";
-import * as ai from "../../packages/ai-ui/src/index";
 
 // Each module here is imported by its own path, the way a Server Component reaches it through the built index: none may
 // carry the directive (tests/unit/client-boundaries.test.ts proves the build keeps them that way).
@@ -210,7 +210,7 @@ test("the chat helpers are plain functions", () => {
 });
 
 test("an attachment writes its size as every other file does, and its type before it", () => {
-  assert.equal(ai.attachmentDetail({ id: "a", name: "report.pdf", mediaType: "application/pdf", size: 15_872 }), `PDF ${formatBytes(15_872)}`);
+  assert.equal(attachmentDetail({ id: "a", name: "report.pdf", mediaType: "application/pdf", size: 15_872 }), `PDF ${formatBytes(15_872)}`);
   assert.equal(formatBytes(15_872), "15.5 kB");
 });
 
