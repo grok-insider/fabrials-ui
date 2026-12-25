@@ -82,9 +82,9 @@ export const buttonExamples: ExampleSet = {
       title: "Sizes",
       description:
         "`size` is `sm` (32 px), `default` (40 px) or `lg` (44 px), the same three as every field, so a button lines up with the input beside it. All are 44 px on touch screens: pick by the density of the surface, not by the importance of the action. `xs` (28 px) is for a key inside another control.",
-      code: `<Button size="sm">Small</Button>
-<Button>Default</Button>
-<Button size="lg">Large</Button>`,
+      code: `<Button size="sm" variant="outline">Small</Button>
+<Button variant="outline">Default</Button>
+<Button size="lg" variant="outline">Large</Button>`,
       render: () => (
         <div style={row}>
           <Button size="sm" variant="outline">
@@ -130,7 +130,7 @@ export const buttonExamples: ExampleSet = {
       code: `<Button loading={saving} loadingLabel="Saving" onClick={save}>
   Save changes
 </Button>
-<Button disabled>Publish</Button>`,
+<Button disabled variant="outline">Publish</Button>`,
       render: () => (
         <div style={row}>
           <SavingButton />
