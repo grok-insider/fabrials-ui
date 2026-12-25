@@ -21,34 +21,41 @@ export interface NavRoot {
   groups: NavGroup[];
 }
 
-const page = (item: { slug: string; title: string }): NavPage => ({ title: item.title, href: `/docs/${item.slug}` });
-const byTitle = (a: { title: string }, b: { title: string }) => a.title.localeCompare(b.title);
+export type ComponentSection = {
+  id: string;
+  name: string;
+  description: string;
+  items: { slug: string; title: string; description: string }[];
+};
 
-const agentGroups = [
-  { name: "Interaction", description: "Forms, choices and actions for a shared interface." },
-  { name: "WebMCP", description: "Expose your interface to agents in the browser." },
-  { name: "MCP", description: "Discover tools, connect to servers and display results." },
-  { name: "Foundation", description: "Clients and adapters that connect everything." },
-];
+const page = (item: { slug: string; title: string }): NavPage => ({ title: item.title, href: `/docs/${item.slug}` });
+const pagesOf = ({ name, items }: ComponentSection): NavGroup => ({ name, pages: items.map(page) });
+const section = ({ name, description }: { name: string; description: string }, items: ComponentSection["items"]): ComponentSection => ({
+  id: name.toLowerCase().replace(/\s+/g, "-"),
+  name,
+  description,
+  items: items.map(({ slug, title, description }) => ({ slug, title, description })).sort((a, b) => a.title.localeCompare(b.title)),
+});
+
+const pieces = uiGroups.map((group) => section(group, uiCatalog.filter((item) => item.group === group.name)));
+const blocks = [
+  { name: "Interaction", description: "Forms, choices and actions that a person and an agent can share." },
+  { name: "WebMCP", description: "The tools of your page, for an agent in the browser." },
+  { name: "MCP", description: "Connect to a server, find its tools and read what they answer." },
+  { name: "Clients", description: "What the blocks talk through: a client for the browser, and a connector for your server." },
+].map((group) => section(group, catalog.filter((item) => item.category === group.name)));
+
+/** The index of components: the groups of the packages, then the blocks for agents. In a group the names are in alphabetical order. */
+export const componentSections = [...pieces, ...blocks];
 
 export const docsRoots: NavRoot[] = [
   { title: "Guides", href: "/docs/introduction", groups: [{ name: "", pages: guides.map(page) }] },
   {
     title: "Components",
     href: "/components",
-    groups: [
-      { name: "", pages: [{ title: "All components", href: "/components" }] },
-      ...uiGroups.map(({ name }) => ({ name, pages: uiCatalog.filter((item) => item.group === name).map(page) })),
-    ],
+    groups: [{ name: "", pages: [{ title: "All components", href: "/components" }] }, ...pieces.map(pagesOf)],
   },
-  {
-    title: "Agent blocks",
-    href: "/docs/webmcp-provider",
-    groups: agentGroups.map(({ name }) => ({
-      name,
-      pages: catalog.filter((item) => item.category === name).sort(byTitle).map(page),
-    })),
-  },
+  { title: "Agent blocks", href: "/docs/webmcp-provider", groups: blocks.map(pagesOf) },
 ];
 
 export const playgroundRoots: NavRoot[] = [
@@ -73,22 +80,3 @@ export function docsNeighbours(href: string) {
   }
   return {};
 }
-
-export type ComponentSection = {
-  id: string;
-  name: string;
-  description: string;
-  items: { slug: string; title: string; description: string }[];
-};
-
-const section = (group: { name: string; description: string }, items: ComponentSection["items"]): ComponentSection => ({
-  id: group.name.toLowerCase().replace(/\s+/g, "-"),
-  ...group,
-  items: items.map(({ slug, title, description }) => ({ slug, title, description })).sort(byTitle),
-});
-
-/** The index of components: every group of the packages, then the agent blocks. */
-export const componentSections: ComponentSection[] = [
-  ...uiGroups.map((group) => section(group, uiCatalog.filter((item) => item.group === group.name))),
-  ...agentGroups.map((group) => section(group, catalog.filter((item) => item.category === group.name))),
-];

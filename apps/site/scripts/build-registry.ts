@@ -168,7 +168,7 @@ for (const entry of catalog) {
   items.push({
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: entry.slug,
-    type: entry.slug === "mcp-dashboard" ? "registry:block" : entry.category === "Foundation" ? "registry:lib" : "registry:component",
+    type: entry.slug === "mcp-dashboard" ? "registry:block" : entry.category === "Clients" ? "registry:lib" : "registry:component",
     title: entry.title,
     description: entry.description,
     author: "Fabrials <admin@grokinsider.net>",

@@ -1,7 +1,7 @@
 export interface CatalogItem {
   slug: string;
   title: string;
-  category: "WebMCP" | "Interaction" | "MCP" | "Foundation";
+  category: "WebMCP" | "Interaction" | "MCP" | "Clients";
   description: string;
   files: string[];
   exports: string[];
@@ -170,7 +170,7 @@ export const catalog: CatalogItem[] = [
   {
     slug: "mcp-client",
     title: "MCP client",
-    category: "Foundation",
+    category: "Clients",
     description: "Connects a React app to an MCP server, of the current protocol or an older one.",
     files: ["registry/mcp/provider.tsx", "registry/mcp/oauth.ts"],
     exports: ["MCPProvider", "useMCPClient", "BrowserOAuthProvider"],
@@ -296,7 +296,7 @@ export const catalog: CatalogItem[] = [
   {
     slug: "server-connector",
     title: "Server connector",
-    category: "Foundation",
+    category: "Clients",
     description: "Takes MCP calls through your own server, for private credentials or a server without CORS.",
     files: ["registry/server/connector.ts"],
     exports: ["createConnector"],

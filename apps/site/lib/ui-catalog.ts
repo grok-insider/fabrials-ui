@@ -1,15 +1,22 @@
-export type UiGroup =
-  | "Brand"
-  | "Controls"
-  | "Overlays"
-  | "Collections"
-  | "Navigation"
-  | "Composition"
-  | "Metrics"
-  | "Patterns"
-  | "Foundations"
-  | "Documentation"
-  | "AI";
+export const uiGroups = [
+  { name: "Controls", description: "Buttons and switches: a press does something at once." },
+  { name: "Forms", description: "What a person fills in or chooses, with its name, its help and its error." },
+  { name: "Overlays", description: "What opens over the page: questions, menus and small panels." },
+  { name: "Navigation", description: "Ways to another page, another view or a command." },
+  { name: "Lists and tables", description: "Records to scan, to choose from and to act on." },
+  { name: "Numbers and charts", description: "Figures, dates and series, written for the reader's language." },
+  { name: "Status", description: "What is going on, how far it has got and what went wrong." },
+  { name: "Layout", description: "The frame of a page and the parts it is divided into." },
+  { name: "Media", description: "Pictures, video and sound, from an avatar to a gallery." },
+  { name: "Text and code", description: "Words that need care inside a line, and code to read or to copy." },
+  { name: "Chat", description: "The conversation with an assistant: its messages, its answers and the composer." },
+  { name: "Agents", description: "An agent at work: its plan, its tools and what it makes." },
+  { name: "Providers and accounts", description: "The accounts of AI providers, their limits and what was used." },
+  { name: "Artwork", description: "Drawings for a cover, a print or an empty page." },
+  { name: "Helpers", description: "The hooks, the providers and the tokens that the other pieces stand on." },
+] as const;
+
+export type UiGroup = (typeof uiGroups)[number]["name"];
 
 export type UiPackage = "@fabrials/ui" | "@fabrials/ai-ui";
 
@@ -24,55 +31,6 @@ export interface UiCatalogItem {
   usage: string;
   package: UiPackage;
 }
-
-export const uiGroups: { name: UiGroup; description: string }[] = [
-  {
-    name: "Brand",
-    description: "Product names, optional artwork and drawing tools.",
-  },
-  {
-    name: "Controls",
-    description: "Buttons, fields and choices used across Fabrials products.",
-  },
-  {
-    name: "Overlays",
-    description: "Dialogs, menus and previews that keep keyboard focus.",
-  },
-  {
-    name: "Collections",
-    description: "Tables, tabs and other ways to scan a set of records.",
-  },
-  {
-    name: "Navigation",
-    description: "Shells, menus and the command palette.",
-  },
-  {
-    name: "Composition",
-    description: "Groups, loading and motion used inside a task.",
-  },
-  {
-    name: "Metrics",
-    description: "Totals and series drawn from real usage data.",
-  },
-  {
-    name: "Patterns",
-    description: "Page structure shared by operational screens.",
-  },
-  {
-    name: "Foundations",
-    description:
-      "The helpers, hooks and providers a page is built on: time, keys, text in another language, colours for a canvas, and the words of the whole screen.",
-  },
-  {
-    name: "Documentation",
-    description: "Code samples and install commands for docs and READMEs.",
-  },
-  {
-    name: "AI",
-    description:
-      "The conversation and the agent at work, from @fabrials/ai-ui: messages and the composer, what an agent is doing while it works, the answer it gives and the providers' marks. The host supplies the data; the pieces at work carry the working light, and only while they work.",
-  },
-];
 
 function ui(
   slug: string,
@@ -106,19 +64,20 @@ function ui(
 function aiUi(
   slug: string,
   title: string,
+  group: UiGroup,
   description: string,
   exports: string[],
   props: UiCatalogItem["props"],
   note: string,
 ): UiCatalogItem {
-  return ui(slug, title, "AI", description, exports, props, note, "@fabrials/ai-ui");
+  return ui(slug, title, group, description, exports, props, note, "@fabrials/ai-ui");
 }
 
 export const uiCatalog: UiCatalogItem[] = [
   ui(
     "list-box",
     "List box",
-    "Collections",
+    "Lists and tables",
     "A list people choose from with the keyboard: senders, accounts, files.",
     ["ListBox"],
     [
@@ -144,7 +103,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "virtual-list",
     "Virtual list",
-    "Collections",
+    "Lists and tables",
     "A long list of anything that draws only the rows on screen.",
     ["VirtualList"],
     [
@@ -161,7 +120,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "avatar-group",
     "Avatar group",
-    "Composition",
+    "Media",
     "People as overlapping avatars, each initials on a colour of their own, a count for the rest, and presence badges.",
     ["AvatarGroup", "AvatarGroupCount", "AvatarBadge", "avatarTint"],
     [
@@ -216,7 +175,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "file-input",
     "File input",
-    "Controls",
+    "Forms",
     "A file picker that is a button, with the chosen name, a clear action, a description and an error.",
     ["FileInput"],
     [
@@ -244,7 +203,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "input",
     "Input",
-    "Controls",
+    "Forms",
     "A single-line text field for names, identifiers and short values.",
     ["Input"],
     [
@@ -261,7 +220,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "textarea",
     "Textarea",
-    "Controls",
+    "Forms",
     "A multi-line field for notes, prompts and messages.",
     ["Textarea"],
     [
@@ -277,7 +236,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "search-input",
     "Search input",
-    "Controls",
+    "Forms",
     "A search field with a magnifier, a clear button and an optional key hint.",
     ["SearchInput"],
     [
@@ -297,7 +256,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "password-input",
     "Password input",
-    "Controls",
+    "Forms",
     "A password field with a reveal toggle and a Caps Lock warning.",
     ["PasswordInput"],
     [
@@ -313,7 +272,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "number-field",
     "Number field",
-    "Controls",
+    "Forms",
     "A number with steppers, units and locale formatting.",
     ["NumberField"],
     [
@@ -338,7 +297,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "slider",
     "Slider",
-    "Controls",
+    "Forms",
     "A value or a range on a track, with ruler marks.",
     ["Slider", "SliderGroup"],
     [
@@ -381,7 +340,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "side-panel",
     "Side panel",
-    "Navigation",
+    "Layout",
     "A detail pane beside a list: docked and resizable, a sheet on a phone.",
     ["SidePanel", "SidePanelHeader", "SidePanelTitle", "SidePanelDescription", "SidePanelClose", "SidePanelBody", "SidePanelFooter"],
     [
@@ -404,7 +363,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "image",
     "Image",
-    "Composition",
+    "Media",
     "An image that keeps its space while it loads and says what it was when it fails.",
     ["Image", "AspectRatio"],
     [
@@ -423,7 +382,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "media-grid",
     "Media grid",
-    "Composition",
+    "Media",
     "One to four pictures in the shape a post shows them, or a gallery of up to eight.",
     ["MediaGrid"],
     [
@@ -448,7 +407,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "image-viewer",
     "Image viewer",
-    "Overlays",
+    "Media",
     "Pictures one at a time on a dark stage: zoom, look around, go to the next.",
     ["ImageViewer", "ImageViewerProvider", "ImageViewerGroup", "useImageViewer", "ZoomableImage"],
     [
@@ -491,7 +450,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "video-player",
     "Video player",
-    "Composition",
+    "Media",
     "A video with our controls over the browser's element: the keys people know, captions, speed and full screen.",
     ["VideoPlayer"],
     [
@@ -509,7 +468,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "audio-player",
     "Audio player",
-    "Composition",
+    "Media",
     "A recording in one row: play, the line of time, the clock, volume and speed.",
     ["AudioPlayer"],
     [
@@ -523,7 +482,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "animated-image",
     "Animated image",
-    "Composition",
+    "Media",
     "A GIF or a silent loop that moves only on screen, with a pause button that always works.",
     ["AnimatedImage"],
     [
@@ -542,7 +501,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "spreadsheet",
     "Spreadsheet",
-    "Collections",
+    "Lists and tables",
     "A read-only workbook: letters and row numbers that stay in view, frozen panes, merged cells, sheet tabs.",
     ["Spreadsheet", "cellText", "cellAddress", "columnName"],
     [
@@ -562,7 +521,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "calendar",
     "Calendar",
-    "Controls",
+    "Forms",
     "A month grid for a date or a range.",
     ["Calendar", "CalendarDayButton"],
     [
@@ -592,7 +551,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "date-picker",
     "Date picker",
-    "Controls",
+    "Forms",
     "A date or a range in a field that opens a calendar.",
     ["DatePicker", "DateRangePicker", "toISODate", "parseISODate"],
     [
@@ -623,7 +582,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "dropzone",
     "Dropzone",
-    "Controls",
+    "Forms",
     "Where files are dropped or chosen, with the reasons a file is refused.",
     ["Dropzone", "acceptsFile", "sortFiles"],
     [
@@ -647,7 +606,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "direction",
     "Direction",
-    "Composition",
+    "Helpers",
     "Tells Base UI the reading direction, for right-to-left interfaces.",
     ["DirectionProvider", "useDirection"],
     [
@@ -659,7 +618,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "input-otp",
     "One-time code",
-    "Controls",
+    "Forms",
     "A verification code in separate slots.",
     ["InputOTP", "InputOTPGroup", "InputOTPSlot", "InputOTPSeparator"],
     [
@@ -678,7 +637,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "label",
     "Label",
-    "Controls",
+    "Forms",
     "The visible name of a control.",
     ["Label"],
     [
@@ -689,7 +648,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "field",
     "Field",
-    "Controls",
+    "Forms",
     "The name of a control, a line about it and what went wrong, tied to the control inside.",
     [
       "Field",
@@ -721,7 +680,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "checkbox",
     "Checkbox",
-    "Controls",
+    "Forms",
     "A binary choice that can sit in a form or a selection list.",
     ["Checkbox"],
     [
@@ -740,7 +699,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "switch",
     "Switch",
-    "Controls",
+    "Forms",
     "An immediate on or off setting.",
     ["Switch"],
     [
@@ -758,7 +717,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "select",
     "Select",
-    "Controls",
+    "Forms",
     "A closed list of options, for one of them or for several.",
     [
       "Select",
@@ -992,7 +951,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "table",
     "Table",
-    "Collections",
+    "Lists and tables",
     "Records as rows: a caption, column heads, row names and numbers that line up.",
     ["Table", "TableHeader", "TableBody", "TableRow", "TableHead", "TableCell", "TableCaption", "TableFooter"],
     [
@@ -1010,7 +969,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "tabs",
     "Tabs",
-    "Collections",
+    "Navigation",
     "Switch between peer views of the same subject.",
     ["Tabs", "TabsList", "TabsTrigger", "TabsContent", "tabsListVariants"],
     [
@@ -1027,7 +986,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "badge",
     "Badge",
-    "Collections",
+    "Status",
     "A short fact as a tag tinted by its tone, with an icon or a count. A state on its own is a StatusDot.",
     ["Badge", "badgeVariants"],
     [
@@ -1048,7 +1007,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "card",
     "Card",
-    "Collections",
+    "Layout",
     "A bounded summary of one subject.",
     ["Card", "CardHeader", "CardTitle", "CardDescription", "CardContent", "CardFooter", "CardCaption", "CardAction"],
     [
@@ -1064,7 +1023,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "alert",
     "Alert",
-    "Collections",
+    "Status",
     "A notice that stays on the page.",
     ["Alert", "AlertTitle", "AlertDescription", "AlertAction"],
     [
@@ -1083,7 +1042,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "separator",
     "Separator",
-    "Collections",
+    "Layout",
     "A hairline between two groups.",
     ["Separator"],
     [
@@ -1094,7 +1053,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "skeleton",
     "Skeleton",
-    "Collections",
+    "Status",
     "A grey block where something will be, during the first load.",
     ["Skeleton"],
     [
@@ -1105,7 +1064,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "progress",
     "Progress",
-    "Collections",
+    "Status",
     "How far a task has gone: a bar or a ring, with its label, value and hint; steps; and the working light while the total is not known yet.",
     ["Progress", "ProgressLabel", "ProgressValue", "ProgressTrack", "ProgressIndicator"],
     [
@@ -1129,7 +1088,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "combobox",
     "Combobox",
-    "Collections",
+    "Forms",
     "A text field that filters a list of known values.",
     ["Combobox", "ComboboxRoot", "ComboboxInput", "ComboboxContent", "ComboboxList", "ComboboxItem", "ComboboxEmpty", "ComboboxGroup", "ComboboxLabel", "ComboboxCollection", "ComboboxSeparator", "ComboboxChips", "ComboboxChip", "ComboboxChipsInput", "ComboboxValue", "ComboboxTrigger", "ComboboxClear", "useComboboxAnchor"],
     [
@@ -1173,7 +1132,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "collapsible",
     "Collapsible",
-    "Collections",
+    "Layout",
     "A panel opened from somewhere else: a row that shows its work, a button of a toolbar.",
     ["Collapsible", "CollapsibleTrigger", "CollapsibleContent"],
     [
@@ -1188,7 +1147,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "scroll-area",
     "Scroll area",
-    "Collections",
+    "Layout",
     "A region that scrolls without moving the page: a slim thumb that is quiet until it scrolls, its own focus ring, and edges that fade where there is more.",
     ["ScrollArea", "ScrollBar"],
     [
@@ -1356,7 +1315,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "kbd",
     "Kbd",
-    "Navigation",
+    "Text and code",
     "A key as a small flat keycap, for the hint of a shortcut.",
     ["Kbd", "KbdGroup", "useModifierKey"],
     [
@@ -1371,7 +1330,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "button-group",
     "Button group",
-    "Composition",
+    "Controls",
     "Related actions that belong to one choice.",
     ["ButtonGroup", "ButtonGroupText", "ButtonGroupSeparator", "Button"],
     [
@@ -1385,7 +1344,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "input-group",
     "Input group",
-    "Composition",
+    "Forms",
     "A field with an addon or an action attached to it.",
     ["InputGroup", "InputGroupAddon", "InputGroupInput", "InputGroupButton", "InputGroupText", "InputGroupTextarea"],
     [
@@ -1401,7 +1360,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "carousel",
     "Carousel",
-    "Composition",
+    "Media",
     "A sideways list of peer items, such as citations.",
     ["Carousel", "CarouselContent", "CarouselItem", "CarouselPrevious", "CarouselNext"],
     [
@@ -1421,7 +1380,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "spinner",
     "Spinner",
-    "Composition",
+    "Status",
     "The one busy mark: a light that goes round a ring of eight cells.",
     ["Spinner"],
     [
@@ -1434,7 +1393,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "toaster",
     "Toaster",
-    "Composition",
+    "Status",
     "A short notice that does not move the page: what was done, what can be undone, what failed.",
     ["Toaster", "toast"],
     [
@@ -1460,7 +1419,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "number-ticker",
     "Number ticker",
-    "Metrics",
+    "Numbers and charts",
     "A total that rolls to its new value when it changes.",
     ["NumberTicker"],
     [
@@ -1482,7 +1441,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "series-chart",
     "Series chart",
-    "Metrics",
+    "Numbers and charts",
     "Bars or lines over one scale, with a legend, a tip for each point and a table for a screen reader.",
     ["SeriesChart"],
     [
@@ -1505,7 +1464,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "workspace-shell",
     "Workspace shell",
-    "Patterns",
+    "Layout",
     "Navigation, a header slot and the main task.",
     ["WorkspaceShell"],
     [
@@ -1520,7 +1479,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "page-header",
     "Page header",
-    "Patterns",
+    "Layout",
     "The name of the page, a one-line description and the primary action.",
     ["PageHeader"],
     [
@@ -1538,7 +1497,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "section-header",
     "Section header",
-    "Patterns",
+    "Layout",
     "The name of a section inside a page.",
     ["SectionHeader"],
     [
@@ -1555,7 +1514,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "collection-toolbar",
     "Collection toolbar",
-    "Patterns",
+    "Lists and tables",
     "Search, filters and actions for one collection.",
     ["CollectionToolbar"],
     [
@@ -1569,7 +1528,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "bulk-actions",
     "Bulk actions",
-    "Patterns",
+    "Lists and tables",
     "Actions that appear after the person selects rows.",
     ["BulkActions", "BulkActionsRoot", "BulkActionsStatus", "BulkActionsContent"],
     [
@@ -1589,7 +1548,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "state-panel",
     "State panel",
-    "Patterns",
+    "Status",
     "Loading, empty, error, stale and offline states.",
     ["StatePanel"],
     [
@@ -1661,7 +1620,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "truncated-text",
     "Truncated text",
-    "Composition",
+    "Text and code",
     "One line of text that ends where its box does, with the whole of it in a tooltip while it is cut.",
     ["TruncatedText"],
     [
@@ -1675,7 +1634,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "shimmer-text",
     "Shimmer text",
-    "Composition",
+    "Status",
     "Words that name what is happening now, and breathe while it happens.",
     ["ShimmerText"],
     [
@@ -1688,7 +1647,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "file-thumb",
     "File thumbnail",
-    "Collections",
+    "Media",
     "An image preview or a file-type tile for file lists.",
     ["FileThumb", "fileTypeLabel"],
     [
@@ -1704,7 +1663,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "recency-groups",
     "Recency groups",
-    "Collections",
+    "Lists and tables",
     "Groups a history by Today, Yesterday, Previous 7 days, Previous 30 days, then month.",
     ["groupByRecency", "RECENCY_LABELS", "TruncatedText"],
     [
@@ -1718,7 +1677,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "settings-section",
     "Settings section",
-    "Patterns",
+    "Layout",
     "A settings row with the title, description and status on the left and the controls on the right.",
     ["SettingsSection"],
     [
@@ -1736,7 +1695,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "suggestion-card",
     "Suggestion card",
-    "Patterns",
+    "Chat",
     "Empty-state prompts in a grid on wide screens and a scroll row on narrow ones.",
     ["SuggestionCard", "SuggestionGrid"],
     [
@@ -1752,6 +1711,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "conversation",
     "Conversation",
+    "Chat",
     "The log a chat fills: it opens at the latest message, follows an answer while it arrives, lets go when the reader scrolls away, and keeps a rail of their own messages.",
     [
       "Conversation",
@@ -1800,6 +1760,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "chat-message",
     "Chat message",
+    "Chat",
     "A turn of a conversation: what the reader asked in a bubble, the answer in ink on the page, and the keys under each.",
     ["ChatMessage", "MessageActions", "MessageAction", "CopyMessageAction", "MessageTimestamp"],
     [
@@ -1829,6 +1790,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "editable-message",
     "Editable message",
+    "Chat",
     "A sent message edited where it stands, in the composer's own field.",
     ["EditableMessage", "EditMessageAction"],
     [
@@ -1852,6 +1814,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "chat-composer",
     "Chat composer",
+    "Chat",
     "Where a message is written: a field that grows, the files over it, the tools under it, and one key that sends and stops.",
     ["ChatComposer", "ComposerToggle", "ComposerButton"],
     [
@@ -1889,6 +1852,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "composer-select",
     "Composer select and menu",
+    "Chat",
     "Two keys of a composer: one picks a value (a model, an effort, a mode) and one opens a menu, in the look of the toggles beside them.",
     ["ComposerSelect", "ComposerMenu"],
     [
@@ -1916,6 +1880,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "voice-input",
     "Voice input",
+    "Chat",
     "Dictation in one key: press to record, press again to stop, and the words come back.",
     ["VoiceInputButton", "insertDictation"],
     [
@@ -1937,6 +1902,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "attachments",
     "Attachments",
+    "Chat",
     "The files of a message or of a composer: as chips, as tiles or as a list.",
     ["Attachments", "AttachmentChip"],
     [
@@ -1959,6 +1925,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "use-attachments",
     "Attachments in a composer",
+    "Chat",
     "The files a composer holds and their way up: the library keeps their state and draws it, and the host supplies the uploader.",
     ["useAttachments", "AttachmentsError"],
     [
@@ -1992,7 +1959,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "agent-thinking",
     "Agent thinking",
-    "AI",
+    "Agents",
     "The line that says an agent is working on a reply: a mark, what it is doing and the time it has taken.",
     ["AgentThinking", "AgentMark", "agentActivities"],
     [
@@ -2014,6 +1981,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "activity-disclosure",
     "Activity disclosure",
+    "Agents",
     "Reasoning, searches and any other work inside an answer, as rows that open.",
     ["ActivityDisclosure", "ActivityIcon", "ReasoningDisclosure", "SearchStepsDisclosure", "SearchStepList"],
     [
@@ -2045,6 +2013,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "tool-call",
     "Tool call",
+    "Agents",
     "A tool call inside an answer: its name, what it was given, what it answered and how long it took. It can ask before it runs.",
     ["ToolCall", "toolCallLabel", "toolPayload"],
     [
@@ -2066,7 +2035,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "task-list",
     "Task list",
-    "AI",
+    "Agents",
     "The steps of an agent's plan as they are worked through, with the light on the one that runs.",
     ["TaskList"],
     [
@@ -2082,6 +2051,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "citations",
     "Citations and sources",
+    "Chat",
     "Numbers in an answer that show where it comes from, and the list of its sources.",
     ["CitationProvider", "CitationChip", "Sources", "SourceCard", "SourceFavicon", "LinkPreviewCard", "LinkWithPreview"],
     [
@@ -2109,6 +2079,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "code-block",
     "Code block and markdown",
+    "Chat",
     "The code in an answer, on the surface of CodePanel, and styles for the rest of the rendered markdown.",
     ["CodeBlock"],
     [
@@ -2135,6 +2106,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "markdown-callout",
     "Callouts",
+    "Chat",
     "The note, tip and warning of an answer, and the kinds a lesson adds.",
     ["MarkdownCallout"],
     [
@@ -2149,6 +2121,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "markdown-helpers",
     "Markdown helpers",
+    "Chat",
     "Three pure functions a host wires into its own markdown pipeline, and the list of callout kinds. No React and no dependency.",
     ["calloutOf", "calloutKind", "CALLOUT_KINDS", "textDirection", "normalizeMath"],
     [
@@ -2163,6 +2136,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "suggestion-chips",
     "Follow-ups",
+    "Chat",
     "What to ask next, under an answer: a wrapping row of keys.",
     ["SuggestionChips"],
     [
@@ -2178,6 +2152,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "read-aloud",
     "Read aloud",
+    "Chat",
     "A message action that reads an answer aloud, with the host's voices or the browser's.",
     ["ReadAloudAction"],
     [
@@ -2193,7 +2168,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "generation-frame",
     "Generation frame",
-    "AI",
+    "Agents",
     "A picture or a video while it is made, and then the result, in the same shape.",
     ["GenerationFrame"],
     [
@@ -2223,7 +2198,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "context-meter",
     "Context meter",
-    "AI",
+    "Agents",
     "How full an agent's context window is: a bar of what fills it, a legend and a reading.",
     ["ContextMeter"],
     [
@@ -2244,7 +2219,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "working-light",
     "Working light",
-    "AI",
+    "Agents",
     "A band of light that turns along the edge of what an agent works on, only while it works.",
     ["WorkingLight"],
     [
@@ -2256,6 +2231,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "provider-icon",
     "Provider icon",
+    "Providers and accounts",
     "The mark of an AI provider or a coding agent.",
     ["ProviderIcon", "providerBrand"],
     [
@@ -2268,6 +2244,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "provider-card",
     "Provider card",
+    "Providers and accounts",
     "How much is left of each limit of an account and when it comes back, with its balance and its reset credits.",
     ["ProviderCard", "ProviderReadings", "ResetInventory", "BalanceCard", "ObservationStatus"],
     [
@@ -2292,6 +2269,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "routing-policy",
     "Routing policy and explanation",
+    "Providers and accounts",
     "Deprecated: the form that turns autosteer on for a provider, and the sentence that explains it.",
     ["RoutingPolicyForm", "RoutingExplanation"],
     [
@@ -2308,6 +2286,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "synchronized-accounts",
     "Synchronized accounts",
+    "Providers and accounts",
     "What a person's machines report of their accounts, and what the logs of each machine add up to.",
     ["SynchronizedAccounts", "LinkedAccountUsage"],
     [
@@ -2328,6 +2307,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "consumption-view",
     "Consumption view",
+    "Providers and accounts",
     "What a person's clients used: three figures, a breakdown by one thing at a time, and the state of each source.",
     ["ConsumptionView", "SynchronizedConsumption"],
     [
@@ -2346,6 +2326,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "private-history",
     "Private history",
+    "Providers and accounts",
     "What a person's installations have shared, newest first and a page at a time.",
     ["PrivateHistoryView"],
     [
@@ -2363,6 +2344,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "api-key-form",
     "API key form",
+    "Providers and accounts",
     "What an account with a key of its own needs, for a form of yours: the provider, the name and the key.",
     ["ApiKeyFields", "ApiKeyForm"],
     [
@@ -2388,6 +2370,7 @@ export const uiCatalog: UiCatalogItem[] = [
   aiUi(
     "hosted-migration",
     "Hosted migration",
+    "Providers and accounts",
     "Moves accounts between a hosted relay and an installation: an invitation, the sessions there are, the review of what moves, and the receipt.",
     ["HostedMigration", "MigrationReviewDetails"],
     [
@@ -2408,7 +2391,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "dither-scene",
     "Dither scene",
-    "Brand",
+    "Artwork",
     "Optional decorative storm illustration.",
     ["DitherScene"],
     [
@@ -2422,7 +2405,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "dither-band",
     "Dither band",
-    "Brand",
+    "Artwork",
     "An optional narrow storm illustration.",
     ["DitherBand"],
     [
@@ -2435,7 +2418,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "corner-marks",
     "Corner marks",
-    "Brand",
+    "Artwork",
     "Registration crosses on the corners of a plate, like a technical drawing.",
     ["CornerMarks"],
     [
@@ -2446,7 +2429,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "grid-guides",
     "Grid guides",
-    "Brand",
+    "Artwork",
     "Optional dashed columns for an illustration that shows its layout grid.",
     ["GridGuides"],
     [
@@ -2459,7 +2442,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "dither-canvas",
     "Dither canvas",
-    "Brand",
+    "Artwork",
     "The engine under the brand pieces: any brightness field, painted scene or picture, dithered onto a colour ramp.",
     ["DitherCanvas"],
     [
@@ -2482,7 +2465,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "product-lockup",
     "Product lockup",
-    "Brand",
+    "Artwork",
     "A product name with optional artwork and a second line.",
     ["ProductLockup"],
     [
@@ -2496,7 +2479,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "radio-group",
     "Radio group",
-    "Controls",
+    "Forms",
     "One choice from a short list that stays visible.",
     ["RadioGroup", "RadioGroupItem", "Radio"],
     [
@@ -2550,7 +2533,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "multi-select",
     "Multi-select",
-    "Controls",
+    "Forms",
     "Several values from a list, summed up in the trigger: the placeholder, one name, or the first name and how many more.",
     ["MultiSelect"],
     [
@@ -2570,7 +2553,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "native-select",
     "Native select",
-    "Controls",
+    "Forms",
     "The browser's own select, styled, for long lists and forms that must work without JavaScript.",
     ["NativeSelect", "NativeSelectOption", "NativeSelectOptGroup", "NativeCheckbox"],
     [
@@ -2587,7 +2570,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "native-radio",
     "Native radio group",
-    "Controls",
+    "Forms",
     "The browser's own radios in a fieldset with a legend, for forms that must work without JavaScript and for swatch pickers.",
     ["NativeRadioGroup", "NativeRadio"],
     [
@@ -2606,7 +2589,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "field-set",
     "Field set",
-    "Controls",
+    "Forms",
     "Grouped form fields on a real fieldset: a titled subsection with a hairline above, and fields laid out with one gap.",
     ["FieldSet", "FieldLegend", "FieldGroup"],
     [
@@ -2642,7 +2625,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "disclosure",
     "Disclosure",
-    "Collections",
+    "Layout",
     "A title that opens what is under it. It is a native details element: it works before any script, and the browser's own search finds what it hides.",
     ["Disclosure", "DisclosureSummary", "DisclosurePanel"],
     [
@@ -2658,7 +2641,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "accordion",
     "Accordion",
-    "Collections",
+    "Layout",
     "Questions and details that open in place.",
     ["Accordion", "AccordionItem", "AccordionTrigger", "AccordionContent"],
     [
@@ -2716,7 +2699,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "description-list",
     "Description list",
-    "Collections",
+    "Lists and tables",
     "Terms and values, such as a record's properties.",
     ["DescriptionList", "DescriptionItem", "DescriptionTerm", "DescriptionDetails"],
     [
@@ -2727,7 +2710,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "avatar",
     "Avatar",
-    "Collections",
+    "Media",
     "A person or account, with initials when there is no image.",
     ["Avatar", "AvatarImage", "AvatarFallback", "avatarInitials"],
     [
@@ -2742,7 +2725,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "file-size",
     "File size",
-    "Metrics",
+    "Numbers and charts",
     "A byte count as people read it: 25 MB, 1,5 kB.",
     ["FileSize", "formatBytes"],
     [
@@ -2756,7 +2739,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "stat",
     "Stat",
-    "Metrics",
+    "Numbers and charts",
     "One number with its change and a short trend.",
     ["Stat", "StatGroup"],
     [
@@ -2777,7 +2760,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "sparkline",
     "Sparkline",
-    "Metrics",
+    "Numbers and charts",
     "A small line of recent values.",
     ["Sparkline"],
     [
@@ -2790,7 +2773,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "meter",
     "Meter",
-    "Metrics",
+    "Numbers and charts",
     "How much of a quota or budget is used.",
     ["Meter"],
     [
@@ -2813,7 +2796,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "status-dot",
     "Status dot",
-    "Metrics",
+    "Status",
     "A state as a small mark and its word, straight on the surface.",
     ["StatusDot"],
     [
@@ -2830,7 +2813,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "activity-strip",
     "Activity strip",
-    "Metrics",
+    "Numbers and charts",
     "A row of cells, one per day, hour or check: how much happened in each, or how it went.",
     ["ActivityStrip"],
     [
@@ -2847,7 +2830,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "timeline",
     "Timeline",
-    "Metrics",
+    "Lists and tables",
     "What happened and when, one event under the other on a rail.",
     ["Timeline", "TimelineItem"],
     [
@@ -2864,7 +2847,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "relative-time",
     "Relative time",
-    "Metrics",
+    "Numbers and charts",
     "\"3 minutes ago\" in any locale, with the full date on hover.",
     ["RelativeTime", "formatRelativeTime"],
     [
@@ -2882,7 +2865,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "snippet",
     "Snippet",
-    "Composition",
+    "Text and code",
     "A command or short code with a copy button.",
     ["Snippet", "CopyButton", "CopyStatus"],
     [
@@ -2901,7 +2884,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "item",
     "Item",
-    "Patterns",
+    "Lists and tables",
     "A record as a row: a picture, a title and its detail, readings and controls at the end, and the states open, ticked and unread.",
     ["ItemGroup", "Item", "ItemLink", "ItemMedia", "ItemContent", "ItemTitle", "ItemDescription", "ItemActions", "ItemControl", "ItemCheck", "ItemUnread", "ItemHeader", "ItemFooter", "ItemSeparator"],
     [
@@ -2921,7 +2904,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "resizable",
     "Resizable panes",
-    "Navigation",
+    "Layout",
     "Panes with draggable, keyboard-operable handles: navigation, list and reader.",
     ["ResizablePanelGroup", "ResizablePanel", "ResizableHandle", "useResizableGroupRef"],
     [
@@ -2939,7 +2922,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "site-header",
     "Site header",
-    "Patterns",
+    "Navigation",
     "The top bar of a public site: mark, navigation, actions and a phone menu.",
     ["SiteHeader"],
     [
@@ -2954,7 +2937,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "auth-layout",
     "Auth layout",
-    "Patterns",
+    "Layout",
     "The sign-in page: brand, a card for the form, and optional supporting content.",
     ["AuthLayout"],
     [
@@ -2978,7 +2961,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "loading",
     "Loading",
-    "Composition",
+    "Status",
     "Paints real components as their own skeleton while data loads, with no layout shift.",
     ["Loading", "placeholderText", "placeholderList", "useLoading"],
     [
@@ -2994,7 +2977,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "code-panel",
     "Code panel",
-    "Documentation",
+    "Text and code",
     "A code sample with its file name, a copy key, line numbers, highlighted lines, marked names and the lines of a change.",
     ["CodePanel", "CodeLines", "LanguageIcon", "languageMark"],
     [
@@ -3017,7 +3000,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "code-tabs",
     "Code tabs",
-    "Documentation",
+    "Text and code",
     "Several versions of one sample in one frame: languages, frameworks or files.",
     ["CodeTabs"],
     [
@@ -3033,7 +3016,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "package-install",
     "Package install",
-    "Documentation",
+    "Text and code",
     "A command in npm, pnpm, yarn and bun. Choosing one switches every command on the page.",
     ["PackageInstall"],
     [
@@ -3047,7 +3030,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "local-time",
     "Local time",
-    "Foundations",
+    "Numbers and charts",
     "A moment in the reader's own zone and language, without ever showing the server's clock.",
     ["LocalTime", "formatDate", "localTimeIso", "useHydrated"],
     [
@@ -3068,7 +3051,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "hotkeys",
     "Keyboard shortcuts",
-    "Foundations",
+    "Helpers",
     "The keys of a screen, with one set of guards so a shortcut never fires while someone is typing.",
     ["useHotkeys", "matchHotkey", "parseHotkey", "isTypingTarget", "ariaKeyshortcuts"],
     [
@@ -3090,7 +3073,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "error-boundary",
     "Error boundary",
-    "Foundations",
+    "Helpers",
     "Keeps one broken part of a screen from taking the rest of it down.",
     ["ErrorBoundary", "ErrorBoundaryFallback"],
     [
@@ -3108,7 +3091,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "export",
     "Export",
-    "Foundations",
+    "Helpers",
     "Saves or copies what a page shows: a drawing, a picture, a line of text.",
     ["downloadFile", "serializeSvg", "svgToPng", "fileStem", "copyImage", "copyText", "ExportError"],
     [
@@ -3125,7 +3108,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "resolved-tokens",
     "Resolved tokens",
-    "Foundations",
+    "Helpers",
     "Design tokens as plain colours, for a canvas, a chart library or a renderer that cannot read a custom property.",
     ["useResolvedTokens", "resolveColor", "colorToRgba", "CHART_TOKENS"],
     [
@@ -3140,7 +3123,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "foreign-text",
     "Foreign text",
-    "Foundations",
+    "Text and code",
     "A word or a sentence in another language inside running text: its own direction, its own voice, isolated from the line around it.",
     ["ForeignText", "Bdi", "dirOf", "scriptDirection", "isolate", "interpolate"],
     [
@@ -3158,7 +3141,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "announcer",
     "Announcer",
-    "Foundations",
+    "Helpers",
     "One place a screen can speak through, without moving focus or covering the page with a message.",
     ["Announcer", "useAnnounce"],
     [
@@ -3171,7 +3154,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "element-size",
     "Element size",
-    "Foundations",
+    "Helpers",
     "The size of an element, kept current, for a chart or a layout that has to know how much room it has.",
     ["useElementSize", "useMediaQuery", "useIsMobile", "canonicalSize"],
     [
@@ -3187,7 +3170,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "labels",
     "Labels and locale",
-    "Foundations",
+    "Helpers",
     "The words and the language of every component on a page, set once where the page is set up.",
     ["LabelsProvider", "useLabels", "useLocale", "useProvidedLocale", "plural", "formatCount", "formatMoney", "localeTag"],
     [
@@ -3206,7 +3189,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "theme-provider",
     "Theme provider",
-    "Foundations",
+    "Helpers",
     "The theme choice of a page: read before the first paint, kept in step across tabs, and applied to the root or to one part of it.",
     ["ThemeProvider", "useTheme", "themeInitScript"],
     [
@@ -3224,7 +3207,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "inline-confirm",
     "Inline confirm",
-    "Patterns",
+    "Controls",
     "A question asked where it stands, with the page still usable around it.",
     ["InlineConfirm", "useInlineConfirm"],
     [
@@ -3255,7 +3238,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "countdown",
     "Countdown",
-    "Patterns",
+    "Numbers and charts",
     "A clock that counts to a deadline and says so only when it matters.",
     ["Countdown", "useCountdown", "formatDuration", "clockOffset"],
     [
@@ -3281,7 +3264,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "state-page",
     "State page",
-    "Patterns",
+    "Status",
     "A whole page that is only a state: not found, gone, a root error, offline.",
     ["StatePage", "ErrorState", "BackButton"],
     [
@@ -3316,7 +3299,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "action-bar",
     "Action bar",
-    "Patterns",
+    "Layout",
     "The bar at the end of a step, a form or a player, which stays while the words above it move.",
     ["ActionBar", "useViewportInsets", "keyboardInset"],
     [
@@ -3333,7 +3316,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "choice-group",
     "Choice group",
-    "Controls",
+    "Forms",
     "The answers to a question, with the keyboard a radio group or a set of checkboxes has.",
     ["ChoiceGroup", "ChoiceOption", "ChoiceFeedback"],
     [
@@ -3368,7 +3351,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "reveal-card",
     "Reveal card",
-    "Composition",
+    "Layout",
     "A card with a question and an answer the reader asks for, and the ratings that follow it.",
     ["RevealCard", "RatingBar"],
     [
@@ -3396,7 +3379,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "step-controls",
     "Step controls",
-    "Composition",
+    "Media",
     "The keys of something shown in steps: previous, play or pause, next, and where the reader is.",
     ["StepControls", "useStepPlayer"],
     [
@@ -3426,7 +3409,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "marked-text",
     "Marked text",
-    "Composition",
+    "Text and code",
     "A text with passages marked in place, the notes that explain them, and what changed between two versions.",
     ["MarkedText", "AnnotationList", "TextDiff"],
     [
@@ -3451,7 +3434,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "clip-button",
     "Clip button",
-    "Composition",
+    "Media",
     "A button that plays a clip the host loads, and the line under it when the clip does not come.",
     ["ClipButton", "SpeedToggle", "ClipNote", "useClipPlayer", "ClipError", "clipRetryable"],
     [
@@ -3485,7 +3468,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "recorder-panel",
     "Recorder panel",
-    "Composition",
+    "Media",
     "A spoken answer in one row: record, stop, listen back, then use the take or record again.",
     ["RecorderPanel", "useRecorder", "canRecord"],
     [
@@ -3517,7 +3500,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "live-pill",
     "Live pill",
-    "Composition",
+    "Media",
     "What a voice is doing, over the page it was called from: one line that is heard, understood or lost.",
     ["LivePill", "LiveText", "SignalMeter", "createSignal"],
     [
@@ -3537,7 +3520,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "speech",
     "Speech",
-    "Composition",
+    "Helpers",
     "Reads text aloud: the host's clips a piece at a time, or the browser's own voice.",
     ["useSpeech", "speakableText", "speechChunks", "matchVoice"],
     [
@@ -3557,7 +3540,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "motion-and-time",
     "Motion and time",
-    "Foundations",
+    "Helpers",
     "Whether the reader asked for less motion, and the one interval behind everything that counts.",
     ["prefersReducedMotion", "useReducedMotion", "subscribeTick"],
     [
@@ -3570,7 +3553,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "overlay-tokens",
     "Overlay tokens",
-    "Foundations",
+    "Helpers",
     "The four tokens that paint everything that floats, and the ones that dialogs, notices and the tip of a chart can set for themselves.",
     [],
     [
@@ -3595,7 +3578,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "zoom-pan",
     "Zoom and pan",
-    "Overlays",
+    "Media",
     "A frame that zooms and moves whatever it holds: a drawing, a table, a map.",
     ["ZoomPan"],
     [
@@ -3617,7 +3600,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "drop-overlay",
     "Drop overlay",
-    "Controls",
+    "Forms",
     "A panel over an area that says files can be dropped on it, while they are being dragged.",
     ["DropOverlay", "carriesFiles", "draggedFilesRefused"],
     [
@@ -3637,7 +3620,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "editable-text",
     "Editable text",
-    "Controls",
+    "Forms",
     "A title renamed where it is read.",
     ["EditableText"],
     [
@@ -3665,7 +3648,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "on-screen-keyboard",
     "On-screen keyboard",
-    "Controls",
+    "Forms",
     "A keyboard for a script the device's own keyboard lacks, laid out as the host's data.",
     ["OnScreenKeyboard", "useOnScreenKeyboard"],
     [
@@ -3700,7 +3683,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "chart-legend",
     "Chart legend",
-    "Metrics",
+    "Numbers and charts",
     "The keys over a chart, a swatch, and a ramp of colours read from one end to the other.",
     ["ChartLegend", "LegendItem", "Swatch", "ColorRamp", "rampColors", "COLOR_RAMP_LABELS"],
     [
@@ -3728,7 +3711,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ui(
     "field-parts",
     "Field parts",
-    "Controls",
+    "Forms",
     "A field laid out around other things, one piece at a time.",
     ["FieldLabel", "FieldDescription", "FieldError", "FieldContent", "FieldTitle", "FieldSeparator", "FieldRequiredMark", "FieldOptionalMark", "useField"],
     [
