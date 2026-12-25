@@ -214,6 +214,8 @@
   }
   .fui-editable-message-keys {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: var(--fui-space-1);
     margin-inline-start: auto;
   }

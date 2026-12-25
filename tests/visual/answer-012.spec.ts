@@ -303,6 +303,20 @@ test("on a phone the two keys of the editor go under the hint together", async (
   expect(send.x).toBeCloseTo(cancel.x + cancel.width + 4, 1);
 });
 
+test("on a phone with the text at 200 %, the keys of the editor stay in it and the mark of a failure grows with its words", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await page.evaluate(() => void (document.documentElement.style.fontSize = "200%"));
+  const editor = page.getByTestId("edit-error").locator("form");
+  const { x, width } = (await editor.boundingBox())!;
+  for (const name of ["Cancel", "Save and send"]) {
+    const key = (await editor.getByRole("button", { name }).boundingBox())!;
+    expect(key.x, name).toBeGreaterThanOrEqual(x);
+    expect(key.x + key.width, name).toBeLessThanOrEqual(x + width);
+  }
+  expect((await editor.getByRole("alert").locator("svg").boundingBox())!.width).toBe(32);
+});
+
 // --- the stamp --------------------------------------------------------------------------------------------------------
 
 test("a stamp in a zone the host fixed says today, another day, and the whole date", async ({ page }) => {

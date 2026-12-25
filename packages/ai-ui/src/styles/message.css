@@ -52,6 +52,8 @@
   }
   .fui-message-failure > svg {
     flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
     margin-block-start: 0.125rem;
     color: var(--fui-danger-ink);
   }
