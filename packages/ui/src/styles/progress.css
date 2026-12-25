@@ -695,18 +695,20 @@
     pointer-events: none;
   }
   /* The working light: a warm band that turns along the edge of the surface it sits in, white at its head and an ember at its
-     tail. A cone turns under a mask, so the browser moves a picture and paints nothing; its square is the diagonal of the host,
-     the least that covers it at every angle. A host that clips what leaves it sets --fui-light-inset: 0px. */
+     tail. A cone turns under a mask, so the browser moves a picture and paints nothing. It turns in a square, just wide enough to
+     cover another at every angle, that is then stretched to the surface: along a wide one the light goes at one pace, where a cone
+     over the surface itself would crawl past the middle and whip round the ends. The ring is a border, which is a whole number of
+     device pixels on every side. A host that clips what leaves it sets --fui-light-inset: 0px. */
   .fui-working-light {
     position: absolute;
     inset: var(--fui-light-inset, -1px);
     z-index: 1;
-    padding: 1.5px;
-    overflow: hidden;
+    border: 1.5px solid transparent;
+    contain: layout;
     container-type: size;
     border-radius: inherit;
     mask:
-      linear-gradient(var(--foreground) 0 0) content-box exclude,
+      linear-gradient(var(--foreground) 0 0) padding-box exclude,
       linear-gradient(var(--foreground) 0 0);
     pointer-events: none;
   }
@@ -716,9 +718,10 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: hypot(100cqw, 100cqh);
+    width: 144cqh;
     aspect-ratio: 1;
-    margin: calc(hypot(100cqw, 100cqh) / -2) 0 0 calc(hypot(100cqw, 100cqh) / -2);
+    margin: -72cqh;
+    scale: tan(atan2(100cqw, 100cqh)) 1;
     background: color-mix(in oklab, var(--fui-light-1) 70%, transparent);
   }
   .fui-working-light[data-state="failed"] {
@@ -751,9 +754,10 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+  /* In transform, so it turns inside the scale of what it turns. */
   @keyframes fui-turn {
     to {
-      rotate: 1turn;
+      transform: rotate(1turn);
     }
   }
   @keyframes fui-spinner-turn {
