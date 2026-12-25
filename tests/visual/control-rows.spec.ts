@@ -162,6 +162,10 @@ test("words longer than their control stay in its column, a file keeps a hint of
     return words.getBoundingClientRect().top - node.getBoundingClientRect().top;
   });
   expect(label).toBeGreaterThanOrEqual(5);
+  // The name of a file gives way before the words of the button do.
+  await page.goto("/iframe.html?id=tests-controls--file-inputs&viewMode=story");
+  const button = page.locator(".fui-file-input", { hasText: "a-very-long-file-name" }).locator(".fui-file-input-button");
+  expect(await button.evaluate((node) => node.getBoundingClientRect().height)).toBe(40);
 });
 
 test("the plate stays under its key when the keys change their width and the group does not", async ({ page }) => {

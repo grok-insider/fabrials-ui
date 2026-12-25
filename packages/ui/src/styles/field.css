@@ -480,8 +480,9 @@
   }
   /* The name gives way to the button, down to a hint of itself; then the button wraps. */
   .fui-file-input-name {
-    flex: 0 1000 auto;
+    flex: 1 1 0;
     min-inline-size: 2rem;
+    max-inline-size: max-content;
     overflow: hidden;
     color: var(--muted-foreground);
     font-size: var(--fui-text-sm);
