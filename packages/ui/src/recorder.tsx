@@ -10,14 +10,16 @@ import {
   useState,
   useSyncExternalStore,
   type ComponentProps,
-  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
-  type Ref,
-  type RefObject,
   type SyntheticEvent,
 } from "react";
 import { Mic, Square } from "lucide-react";
 import { Button } from "./button";
+import { formatDuration } from "./format";
+import { IconButton } from "./icon-button";
+import { useLabels, useLocale } from "./labels";
 import { AudioPlayer } from "./media-player";
 import {
   canRecord,
@@ -38,11 +40,11 @@ import {
   type RecorderStatus,
   type RecorderTake,
 } from "./recorder-logic";
-import { formatDuration } from "./format";
-import { useLocale } from "./labels";
 import { assignRef, classes } from "./shared";
 import { createSignal, type Signal } from "./signal";
+import { SignalMeter } from "./signal-meter";
 import { claimSound, releaseSound } from "./sound-bus";
+import { WorkingLight } from "./working-light";
 
 /** Why the microphone gave nothing: which status it led to, whether it happened on the way in or mid-take, and what the browser threw. */
 export type RecorderFailure = { status: MicFailure; during: "start" | "recording"; cause: unknown };
@@ -422,94 +424,102 @@ export function useSlow(active: boolean, afterMs = 8000): boolean {
   return active && fired;
 }
 
+/** The words of a `RecorderPanel`. What gave nothing has two: a short sentence on the row, and under it what to do. */
 export type RecorderLabels = {
-  /** The name of the group. */
-  region: string;
+  /** What is asked for. The panel's name too. */
+  title: string;
   record: string;
   stop: string;
   again: string;
-  /** The button that asks for the microphone again after a failure. */
+  /** The key that asks for the microphone again after a failure. */
   retry: string;
+  /** The key that gives up waiting for the microphone. */
+  cancel: string;
   submit: string;
   /** The name of the take's player. */
   playback: string;
   requesting: string;
+  /** Said as it starts to record. On screen the clock says it. */
   recording: string;
+  /** Said once there is a take. */
   recorded: (duration: string) => string;
   autoStopped: (limit: string) => string;
-  tooShort: string;
-  /** The line shown before the first take. */
+  /** Beside the title. */
   limit: (limit: string) => string;
-  denied: string;
-  noMicrophone: string;
-  unsupported: string;
-  busy: string;
-  error: string;
+  /** Beside the clock. */
+  of: (limit: string) => string;
   pending: string;
   slow: string;
+  tooShort: string;
+  tooShortFix: string;
+  denied: string;
+  deniedFix: string;
+  noMicrophone: string;
+  noMicrophoneFix: string;
+  busy: string;
+  busyFix: string;
+  error: string;
+  errorFix: string;
+  unsupported: string;
+  unsupportedFix: string;
 };
 
 const RECORDER_LABELS: RecorderLabels = {
-  region: "Recorder",
+  title: "Spoken answer",
   record: "Record",
   stop: "Stop",
   again: "Record again",
-  retry: "Try the microphone again",
-  submit: "Use this recording",
+  retry: "Try again",
+  cancel: "Cancel",
+  submit: "Use recording",
   playback: "Your recording",
-  requesting: "Waiting for the microphone.",
-  recording: "Recording.",
+  requesting: "Waiting for the microphone",
+  recording: "Recording",
   recorded: (duration) => `Recorded ${duration}. Listen back before you use it.`,
   autoStopped: (limit) => `Stopped at the ${limit} limit.`,
-  tooShort: "That was too short to keep. Record a little longer.",
-  limit: (limit) => `Up to ${limit}.`,
-  denied: "The microphone is blocked. Allow it in your browser's site settings, then try again.",
-  noMicrophone: "No microphone was found. Connect one, then try again.",
-  unsupported: "This browser cannot record sound.",
-  busy: "The microphone is in use by another app. Close it there, then try again.",
-  error: "The recording could not start. Try again.",
-  pending: "Working on your recording.",
+  limit: (limit) => `up to ${limit}`,
+  of: (limit) => `of ${limit}`,
+  pending: "Transcribing",
   slow: "Still working.",
+  tooShort: "That was too short",
+  tooShortFix: "Record a little longer.",
+  denied: "The microphone is blocked",
+  deniedFix: "Allow it in the browser settings.",
+  noMicrophone: "No microphone was found",
+  noMicrophoneFix: "Connect one.",
+  busy: "The microphone is in use",
+  busyFix: "Close the app that uses it.",
+  error: "The recording failed",
+  errorFix: "Check the microphone.",
+  unsupported: "This browser cannot record",
+  unsupportedFix: "Use another browser.",
 };
 
-const FAILURE_LABEL = { denied: "denied", "no-microphone": "noMicrophone", unsupported: "unsupported", busy: "busy", error: "error" } as const;
+/** The sentence and the fix of each failure. */
+const FAILURES = {
+  denied: ["denied", "deniedFix"],
+  "no-microphone": ["noMicrophone", "noMicrophoneFix"],
+  busy: ["busy", "busyFix"],
+  error: ["error", "errorFix"],
+  unsupported: ["unsupported", "unsupportedFix"],
+} as const;
+const TOO_SHORT = ["tooShort", "tooShortFix"] as const;
 
-export type RecorderPanelViewProps = Omit<ComponentProps<"div">, "children" | "onSubmit" | "role"> & {
-  status: RecorderStatus;
-  elapsedMs?: number;
-  maxDurationMs?: number;
-  /** The loudness, 0 to 1. Left out, there is no meter. */
-  level?: number;
-  /** The take to listen back to, once recorded. */
-  takeUrl?: string | null;
-  durationMs?: number;
-  tooShort?: boolean;
-  autoStopped?: boolean;
-  onRecord?: () => void;
-  onStop?: () => void;
-  onAgain?: () => void;
-  /** The primary action of a take. Without it, and without `action`, a take can only be heard or dropped. */
-  onSubmit?: () => void;
-  submitLabel?: string;
-  /** In place of the primary button; `null` for none. */
-  action?: ReactNode;
-  /** The host is working on the take: the primary button is busy and the take cannot be dropped. */
-  pending?: boolean;
-  /** The work is taking long: the status says it is still going. */
-  slow?: boolean;
-  /** Another way to answer ("Type instead"). It is on screen in every status. */
-  fallback?: ReactNode;
-  /** Something else on the screen is working: the controls rest. */
-  disabled?: boolean;
-  /** The line before the first take. By default the limit; `null` for none. */
-  hint?: ReactNode;
-  locale?: Intl.LocalesArgument;
-  labels?: Partial<RecorderLabels>;
-  recordRef?: Ref<HTMLButtonElement>;
-  stopRef?: Ref<HTMLButtonElement>;
-  submitRef?: Ref<HTMLButtonElement>;
-  againRef?: Ref<HTMLButtonElement>;
-  actionRef?: Ref<HTMLSpanElement>;
+/** A microphone that is already allowed opens sooner than this, and the row does not blink on its way to record. */
+const ASKING_MS = 250;
+
+const FOCUSABLE = "button, [href], [tabindex]:not([tabindex='-1'])";
+
+/** Each step's key stands where the last one stood: the second click of a double click, or Enter held down, would press it too. */
+const onePress = {
+  onClickCapture: (event: MouseEvent) => {
+    if (event.detail < 2) return;
+    event.preventDefault();
+    event.stopPropagation();
+  },
+  onKeyDown: (event: KeyboardEvent) => {
+    if (event.repeat && event.key === "Enter") event.preventDefault();
+  },
 };
 
 // A take straight from MediaRecorder carries no length (Chromium writes none into a WebM it streams), so its player would
@@ -525,226 +535,242 @@ function measureTake(event: SyntheticEvent<HTMLAudioElement>) {
   element.currentTime = 1e101;
 }
 
+export type RecorderPanelProps = Omit<ComponentProps<"div">, "children" | "onSubmit" | "role"> & {
+  /** What `useRecorder` returns. It is a plain object: a test or a story passes one it made up. */
+  recorder: Recorder;
+  /** Takes the recording: what happens to it (an upload, a transcription) is the host's. Without it, and without `action`, a take can only be heard or dropped. */
+  onSubmit?: (blob: Blob, take: RecorderTake) => void;
+  submitLabel?: string;
+  /** In place of the primary key of a take; `null` for none. */
+  action?: ReactNode;
+  /** The host is working on the take: nothing can be done with it until it ends. */
+  pending?: boolean;
+  /** After how long `pending` is said to be slow. */
+  slowAfterMs?: number;
+  /** Another way to answer, as a link or a `Button variant="link"` ("Type instead"). It is in reach in every step. */
+  fallback?: ReactNode;
+  /** What stands beside the title before the first take. By default the limit; `null` for nothing. */
+  hint?: ReactNode;
+  /** Something else on the screen is working: no recording starts, and none is used or dropped. */
+  disabled?: boolean;
+  locale?: Intl.LocalesArgument;
+  labels?: Partial<RecorderLabels>;
+};
+
 /**
- * The recorder as it looks in each status, given everything: it owns nothing, so every state can be shown without a
- * microphone. The status line is the one live region; the clock and the meter are not read, so a screen reader hears
- * "Recording." once and not a number every second.
+ * The surface of a spoken answer, in one row that keeps its height: record, stop, listen back, then use the take or record again.
+ * The focus goes with the key of each step, and each way a microphone can fail says what happened, what to do and how else to
+ * answer. A screen reader hears each step once, never the clock.
  */
-export function RecorderPanelView({
-  status,
-  elapsedMs = 0,
-  maxDurationMs = DEFAULT_MAX_RECORDING_MS,
-  level,
-  takeUrl,
-  durationMs = 0,
-  tooShort = false,
-  autoStopped = false,
-  onRecord,
-  onStop,
-  onAgain,
+export function RecorderPanel({
+  recorder,
   onSubmit,
   submitLabel,
   action,
   pending = false,
-  slow = false,
+  slowAfterMs,
   fallback,
-  disabled = false,
   hint,
+  disabled = false,
   locale: ownLocale,
   labels,
-  recordRef,
-  stopRef,
-  submitRef,
-  againRef,
-  actionRef,
   className,
+  ref,
   ...props
-}: RecorderPanelViewProps) {
-  const text = { ...RECORDER_LABELS, ...labels };
+}: RecorderPanelProps) {
+  const text = useLabels("recorder", RECORDER_LABELS, labels);
   const locale = useLocale(ownLocale);
+  const panel = useRef<HTMLDivElement | null>(null);
+  const end = useRef<HTMLDivElement | null>(null);
+
+  const { status, blob, url, durationMs } = recorder;
+  const working = pending && status === "recorded";
+  const slow = useSlow(working, slowAfterMs);
+  const asking = useSlow(status === "requesting", ASKING_MS);
+  const failure = status in FAILURES ? FAILURES[status as keyof typeof FAILURES] : null;
+  const trouble = failure ?? (recorder.tooShort ? TOO_SHORT : null);
   const clock = (ms: number) => formatDuration(ms, { locale, hours: "never" });
-  const limit = clock(maxDurationMs);
-  const problem = status in FAILURE_LABEL ? text[FAILURE_LABEL[status as keyof typeof FAILURE_LABEL]] : null;
-  const said =
-    problem ??
-    (status === "requesting"
-      ? text.requesting
-      : status === "recording"
-        ? text.recording
-        : status === "recorded"
-          ? pending
-            ? slow
-              ? text.slow
-              : text.pending
-            : `${autoStopped ? `${text.autoStopped(limit)} ` : ""}${text.recorded(clock(durationMs))}`
-          : tooShort
-            ? text.tooShort
-            : "");
-  const before = hint === undefined ? text.limit(limit) : hint;
-  const failed = problem !== null && status !== "unsupported";
+  const limit = clock(recorder.maxDurationMs);
+
+  // What the row says, what the note adds, and what a screen reader hears of the two.
+  let words: ReactNode = (
+    <>
+      {text.title} {hint === null ? null : <small>{hint ?? text.limit(limit)}</small>}
+    </>
+  );
+  let note: string | undefined;
+  let said: string | undefined;
+  if (trouble) {
+    words = text[trouble[0]];
+    note = text[trouble[1]];
+    said = `${text[trouble[0]]}. ${note}`;
+  } else if (asking) {
+    words = said = text.requesting;
+  } else if (status === "recording") {
+    words = (
+      <>
+        {clock(recorder.elapsedMs)} <small>{text.of(limit)}</small>
+      </>
+    );
+    said = text.recording;
+  } else if (working) {
+    words = text.pending;
+    note = slow ? text.slow : undefined;
+    said = note ?? text.pending;
+  } else if (status === "recorded") {
+    note = recorder.autoStopped ? text.autoStopped(limit) : undefined;
+    said = [note, text.recorded(clock(durationMs))].filter(Boolean).join(" ");
+  }
+  const meter = failure ? "failed" : working ? "working" : status === "recording" ? "listening" : status === "requesting" ? "idle" : null;
+
+  const own = action === undefined ? onSubmit : action;
+  const step =
+    status === "recording"
+      ? "stop"
+      : status === "recorded"
+        ? working || !own
+          ? null
+          : "submit"
+        : status === "unsupported"
+          ? null
+          : failure
+            ? "retry"
+            : asking
+              ? "cancel"
+              : "record";
+  const press = {
+    record: recorder.start,
+    retry: recorder.start,
+    cancel: recorder.reset,
+    stop: recorder.stop,
+    submit: () => {
+      if (blob && url) onSubmit?.(blob, { blob, url, durationMs });
+    },
+  };
+
+  // The key that had the focus goes with its step, and the next one takes it; the panel holds it while there is none. Whoever is
+  // typing elsewhere, or listening back, keeps their place.
+  const pressed = useRef<Element | null>(null);
+  useEffect(() => {
+    const held = document.activeElement;
+    const lost = (held === null || held === document.body) && pressed.current?.isConnected === false;
+    if (lost || held === panel.current) (end.current?.querySelector<HTMLElement>(FOCUSABLE) ?? panel.current)?.focus({ preventScroll: true });
+  }, [step]);
+
   return (
     <div
       {...props}
-      aria-label={props["aria-label"] ?? (props["aria-labelledby"] ? undefined : text.region)}
+      aria-label={props["aria-label"] ?? (props["aria-labelledby"] ? undefined : text.title)}
       className={classes("fui-recorder", className)}
-      data-pending={pending || undefined}
+      data-pending={working || undefined}
       data-status={status}
-      role="group"
-    >
-      <div className="fui-recorder-line">
-        <p aria-live="polite" className="fui-recorder-status" data-tone={problem ? "problem" : undefined} role="status">
-          {said}
-        </p>
-        {!said && before !== null && before !== false ? <p className="fui-recorder-hint">{before}</p> : null}
-      </div>
-
-      {status === "recording" ? (
-        <div aria-hidden="true" className="fui-recorder-live">
-          <span className="fui-recorder-dot" />
-          <span className="fui-recorder-clock" dir="ltr">
-            {clock(elapsedMs)} / {limit}
-          </span>
-          {level === undefined ? null : (
-            <span className="fui-recorder-meter">
-              <span className="fui-recorder-meter-fill" style={{ "--fui-recorder-level": Math.max(0, Math.min(1, level)).toFixed(2) } as CSSProperties} />
-            </span>
-          )}
-        </div>
-      ) : null}
-
-      {status === "recorded" && takeUrl ? (
-        <AudioPlayer className="fui-recorder-take" label={text.playback} onLoadedMetadata={measureTake} src={takeUrl} />
-      ) : null}
-
-      <div className="fui-recorder-actions">
-        {status === "idle" || status === "requesting" ? (
-          <Button disabled={disabled} focusableWhenDisabled loading={status === "requesting"} onClick={onRecord} ref={recordRef}>
-            {status === "requesting" ? null : <Mic aria-hidden />}
-            {text.record}
-          </Button>
-        ) : null}
-        {status === "recording" ? (
-          <Button onClick={onStop} ref={stopRef}>
-            <Square aria-hidden fill="currentColor" />
-            {text.stop}
-          </Button>
-        ) : null}
-        {status === "recorded" ? (
-          <>
-            {action !== undefined ? (
-              action === null ? null : (
-                <span className="fui-recorder-action" ref={actionRef}>
-                  {action}
-                </span>
-              )
-            ) : onSubmit ? (
-              <Button disabled={disabled} focusableWhenDisabled loading={pending} onClick={onSubmit} ref={submitRef}>
-                {submitLabel ?? text.submit}
-              </Button>
-            ) : null}
-            <Button disabled={pending || disabled} focusableWhenDisabled onClick={onAgain} ref={againRef} variant="outline">
-              <Mic aria-hidden />
-              {text.again}
-            </Button>
-          </>
-        ) : null}
-        {failed ? (
-          <Button disabled={disabled} focusableWhenDisabled onClick={onRecord} ref={recordRef} variant="outline">
-            <Mic aria-hidden />
-            {text.retry}
-          </Button>
-        ) : null}
-        {fallback === undefined || fallback === null ? null : <span className="fui-recorder-fallback">{fallback}</span>}
-      </div>
-    </div>
-  );
-}
-
-export type RecorderPanelProps = Omit<
-  RecorderPanelViewProps,
-  "status" | "elapsedMs" | "maxDurationMs" | "level" | "takeUrl" | "durationMs" | "tooShort" | "autoStopped" | "onRecord" | "onStop" | "onSubmit" | "slow" | "recordRef" | "stopRef" | "submitRef" | "againRef" | "actionRef" | "ref"
-> & {
-  recorder: Recorder;
-  /** The take is handed to the host: what happens to it (an upload, a transcription) is the host's. */
-  onSubmit?: (blob: Blob, take: RecorderTake) => void;
-  /** After how long `pending` is said to be slow. */
-  slowAfterMs?: number;
-  /** Show the loudness while recording. */
-  showLevel?: boolean;
-  ref?: Ref<HTMLDivElement>;
-};
-
-function focusIn(panel: RefObject<HTMLElement | null>, target: HTMLElement | null | undefined) {
-  if (!target) return;
-  // Only when the focus is in the panel, or nowhere because the button that had it is gone: a person typing elsewhere keeps their place.
-  const active = document.activeElement;
-  if (active && active !== document.body && !panel.current?.contains(active)) return;
-  target.focus({ preventScroll: true });
-}
-
-/**
- * The surface of a spoken answer: record, stop, listen back, then use the take or record again. The focus follows the
- * flow (Stop while recording, the primary action once there is a take, Record after the take is dropped), and each way
- * the microphone can fail has its own sentence beside another way to answer.
- */
-export function RecorderPanel({ recorder, onSubmit, onAgain, action, pending = false, slowAfterMs, showLevel = true, ref, ...props }: RecorderPanelProps) {
-  const panel = useRef<HTMLDivElement | null>(null);
-  const recordRef = useRef<HTMLButtonElement | null>(null);
-  const stopRef = useRef<HTMLButtonElement | null>(null);
-  const submitRef = useRef<HTMLButtonElement | null>(null);
-  const againRef = useRef<HTMLButtonElement | null>(null);
-  const actionRef = useRef<HTMLSpanElement | null>(null);
-  const slow = useSlow(pending, slowAfterMs);
-  const { status } = recorder;
-  const level = useSyncExternalStore(recorder.level.subscribe, recorder.level.get, recorder.level.get);
-  const primary = action !== undefined ? action !== null : onSubmit !== undefined;
-  const seen = useRef({ status, primary });
-
-  useEffect(() => {
-    const before = seen.current;
-    seen.current = { status, primary };
-    const own = () => actionRef.current?.querySelector<HTMLElement>("button, [href], [tabindex]:not([tabindex='-1'])") ?? submitRef.current;
-    if (before.status !== status) {
-      if (status === "recording") focusIn(panel, stopRef.current);
-      else if (status === "recorded") focusIn(panel, own() ?? againRef.current);
-      else if (status !== "requesting") focusIn(panel, recordRef.current);
-    } else if (status === "recorded" && before.primary && !primary) {
-      // The primary action went (it had the focus, having just been pressed): the button that stays takes it.
-      focusIn(panel, againRef.current);
-    }
-  }, [primary, status]);
-
-  const { blob, url, durationMs } = recorder;
-  return (
-    <RecorderPanelView
-      {...props}
-      action={action}
-      actionRef={actionRef}
-      againRef={againRef}
-      autoStopped={recorder.autoStopped}
-      durationMs={durationMs}
-      elapsedMs={recorder.elapsedMs}
-      level={showLevel ? level : undefined}
-      maxDurationMs={recorder.maxDurationMs}
-      onAgain={() => {
-        recorder.reset();
-        onAgain?.();
-      }}
-      onRecord={() => void recorder.start()}
-      onStop={recorder.stop}
-      onSubmit={onSubmit && blob && url ? () => onSubmit(blob, { blob, url, durationMs }) : undefined}
-      pending={pending}
-      recordRef={recordRef}
       ref={(element) => {
         panel.current = element;
         return assignRef(ref, element);
       }}
-      slow={slow}
-      status={status}
-      stopRef={stopRef}
-      submitRef={submitRef}
-      takeUrl={url}
-      tooShort={recorder.tooShort}
+      role="group"
+      tabIndex={-1}
+    >
+      <div className="fui-recorder-row" onFocus={(event) => (pressed.current = event.target)}>
+        {status === "recorded" && !working ? (
+          <div className="fui-recorder-take">
+            {url ? <AudioPlayer label={text.playback} onLoadedMetadata={measureTake} src={url} /> : null}
+            <IconButton disabled={disabled} focusableWhenDisabled label={text.again} onClick={recorder.reset} size="icon-sm">
+              <Mic aria-hidden />
+            </IconButton>
+          </div>
+        ) : (
+          <>
+            <span className="fui-recorder-start">{meter ? <SignalMeter level={recorder.level} state={meter} /> : <Mic aria-hidden />}</span>
+            <span aria-hidden={said ? true : undefined} className="fui-recorder-words">
+              {words}
+            </span>
+          </>
+        )}
+        <div className="fui-recorder-end" ref={end} {...onePress}>
+          {step === "submit" && action !== undefined ? (
+            action
+          ) : step ? (
+            <Button
+              disabled={disabled && step !== "stop" && step !== "cancel"}
+              focusableWhenDisabled
+              key={step}
+              onClick={() => void press[step]()}
+              size="sm"
+              variant={step === "cancel" ? "ghost" : "default"}
+            >
+              {step === "stop" ? <Square aria-hidden fill="currentColor" strokeWidth={0} /> : null}
+              {step === "submit" ? (submitLabel ?? text.submit) : text[step]}
+            </Button>
+          ) : null}
+        </div>
+        {working ? <WorkingLight /> : null}
+      </div>
+      <div className="fui-recorder-note">
+        {note ? <span aria-hidden="true">{note} </span> : null}
+        {working && !slow ? null : fallback}
+      </div>
+      <span className="fui-sr-only" role="status">
+        {said}
+      </span>
+    </div>
+  );
+}
+
+export type RecorderPanelViewProps = Omit<RecorderPanelProps, "recorder" | "onSubmit" | "slowAfterMs"> &
+  Partial<Pick<Recorder, "elapsedMs" | "maxDurationMs" | "durationMs" | "tooShort" | "autoStopped">> & {
+    status: RecorderStatus;
+    level?: number;
+    takeUrl?: string | null;
+    onRecord?: () => void;
+    onStop?: () => void;
+    onAgain?: () => void;
+    onSubmit?: () => void;
+    slow?: boolean;
+  };
+
+const NEVER_MS = 2 ** 31 - 1;
+
+/** The panel in a state it is given, for a story or a test. It records nothing. */
+export function RecorderPanelView({
+  status,
+  elapsedMs = 0,
+  maxDurationMs = DEFAULT_MAX_RECORDING_MS,
+  durationMs = 0,
+  tooShort = false,
+  autoStopped = false,
+  level = 0,
+  takeUrl = null,
+  onRecord,
+  onStop,
+  onAgain,
+  onSubmit,
+  slow = false,
+  ...props
+}: RecorderPanelViewProps) {
+  const voice = useMemo(() => createSignal(level), [level]);
+  const [blob] = useState(() => new Blob());
+  return (
+    <RecorderPanel
+      {...props}
+      onSubmit={onSubmit && (() => onSubmit())}
+      recorder={{
+        status,
+        elapsedMs,
+        maxDurationMs,
+        durationMs,
+        tooShort,
+        autoStopped,
+        level: voice,
+        blob,
+        url: takeUrl,
+        failure: null,
+        supported: true,
+        start: async () => onRecord?.(),
+        stop: () => onStop?.(),
+        reset: () => onAgain?.(),
+      }}
+      slowAfterMs={slow ? 0 : NEVER_MS}
     />
   );
 }

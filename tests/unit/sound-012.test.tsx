@@ -29,6 +29,8 @@ import {
   type ClipFailureKind,
   type ClipPhase,
   type ClipPlayer,
+  type Recorder,
+  type RecorderPanelProps,
   type RecorderStatus,
 } from "../../packages/ui/src/index";
 import {
@@ -43,11 +45,12 @@ import {
 } from "../../packages/ui/src/clip-logic";
 import { canStartRecording, initialRecorderState, isTake, recorderReducer, soundLevel, type RecorderState, type RecorderTake } from "../../packages/ui/src/recorder-logic";
 import { VoiceInputButton, describeMicError } from "../../packages/ai-ui/src/index";
+import { stillRecorder } from "../../stories/sound-fixtures";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
 
 const read = (path: string) => readFileSync(new URL(`../../packages/${path}`, import.meta.url), "utf8");
 const styles = uiStyles();
-// The family file, comments aside: ClipButton, SpeedToggle, ClipNote and RecorderPanel, with nothing older in it.
+// The family file, comments aside.
 const sound = family("ui", "sound").replace(/\/\*[\s\S]*?\*\//g, "");
 
 // ---------------------------------------------------------------- the bus
@@ -466,101 +469,100 @@ test("recorder: the clock reads minutes and seconds in the locale's digits", () 
   assert.deepEqual([clock(7_400, "ar-EG"), clock(65_400, "fa"), clock(65_400, "hi-u-nu-deva"), clock(1_234_000, "de")], ["٠:٠٧", "۱:۰۵", "१:०५", "20:34"]);
 });
 
-const view = (status: RecorderStatus, props: Partial<Parameters<typeof RecorderPanelView>[0]> = {}) =>
-  renderToStaticMarkup(<RecorderPanelView fallback={<button type="button">Type instead</button>} maxDurationMs={40_000} onSubmit={() => {}} status={status} {...props} />);
-const statusLine = (html: string) => html.match(/<p aria-live="polite" class="fui-recorder-status"[^>]*>(.*?)<\/p>/)![1]!;
-const keys = (html: string) => [...html.matchAll(/<button[^>]*>(?:<svg[\s\S]*?<\/svg>)*([^<]*)<\/button>/g)].map((match) => match[1]);
+const panel = (status: RecorderStatus, made: Partial<Recorder> = {}, props: Partial<RecorderPanelProps> = {}) =>
+  renderToStaticMarkup(
+    <RecorderPanel
+      fallback={<button type="button">Type instead</button>}
+      onSubmit={() => {}}
+      recorder={stillRecorder(status, status === "recorded" ? { blob: take.blob, url: take.url, ...made } : made)}
+      {...props}
+    />,
+  );
+const bare = (html: string | undefined) => html?.replace(/<[^>]*>/g, "");
+const heardIn = (html: string) => html.match(/<span class="fui-sr-only" role="status">(.*?)<\/span>/)![1]!;
+const keysOf = (html: string) => [...html.matchAll(/<button[^>]*>(?:<svg[\s\S]*?<\/svg>)*([^<]*)<\/button>/g)].map((match) => match[1]!).filter(Boolean);
+/** What the row says, the note under it, the keys with words, what a screen reader hears and what the bars do. */
+const step = (html: string) => ({
+  row: bare(html.match(/class="fui-recorder-words">(.*?)<\/span><div class="fui-recorder-end">/)?.[1]),
+  note: bare(html.match(/<div class="fui-recorder-note">(.*?)<\/div>/)![1]),
+  keys: keysOf(html),
+  heard: heardIn(html),
+  meter: html.match(/class="fui-signal-meter" data-state="(\w+)"/)?.[1],
+});
 
-test("the recorder: one live region, a named group, and the keys of each step", () => {
-  const idle = view("idle");
-  assert.match(idle, /<div aria-label="Recorder" class="fui-recorder" data-status="idle" role="group">/);
-  assert.equal(idle.match(/aria-live=/g)!.length, 1);
-  assert.equal(idle.match(/role="status"/g)!.length, 1);
-  assert.doesNotMatch(idle, /role="alert"/);
-  assert.equal(statusLine(idle), "");
-  assert.match(idle, /<p class="fui-recorder-hint">Up to 0:40\.<\/p>/);
-  assert.deepEqual(keys(idle), ["Record", "Type instead"]);
+test("the recorder: each step says itself in one row, with its key, and under it what to do and the other way to answer", () => {
+  const steps: [html: string, expected: ReturnType<typeof step>][] = [
+    [panel("idle"), { row: "Spoken answer up to 0:40", note: "Type instead", keys: ["Record", "Type instead"], heard: "", meter: undefined }],
+    [panel("recording"), { row: "0:07 of 0:40", note: "Type instead", keys: ["Stop", "Type instead"], heard: "Recording", meter: "listening" }],
+    [panel("recorded"), { row: undefined, note: "Type instead", keys: ["Use recording", "Type instead"], heard: "Recorded 0:07. Listen back before you use it.", meter: undefined }],
+    [
+      panel("recorded", { autoStopped: true, durationMs: 40_000 }),
+      { row: undefined, note: "Stopped at the 0:40 limit. Type instead", keys: ["Use recording", "Type instead"], heard: "Stopped at the 0:40 limit. Recorded 0:40. Listen back before you use it.", meter: undefined },
+    ],
+    [panel("recorded", {}, { pending: true }), { row: "Transcribing", note: "", keys: [], heard: "Transcribing", meter: "working" }],
+    [
+      panel("idle", { tooShort: true }),
+      { row: "That was too short", note: "Record a little longer. Type instead", keys: ["Record", "Type instead"], heard: "That was too short. Record a little longer.", meter: undefined },
+    ],
+    ...(
+      [
+        ["denied", "The microphone is blocked", "Allow it in the browser settings."],
+        ["no-microphone", "No microphone was found", "Connect one."],
+        ["busy", "The microphone is in use", "Close the app that uses it."],
+        ["error", "The recording failed", "Check the microphone."],
+        ["unsupported", "This browser cannot record", "Use another browser."],
+      ] as const
+    ).map(([status, what, fix]): [string, ReturnType<typeof step>] => [
+      panel(status),
+      { row: what, note: `${fix} Type instead`, keys: status === "unsupported" ? ["Type instead"] : ["Try again", "Type instead"], heard: `${what}. ${fix}`, meter: "failed" },
+    ]),
+  ];
+  for (const [html, expected] of steps) {
+    assert.deepEqual(step(html), expected);
+    assert.match(html, /^<div aria-label="Spoken answer" class="fui-recorder"[^>]* role="group" tabindex="-1">/);
+    assert.equal(html.match(/role="status"|role="alert"|aria-live=/g)!.length, 1);
+    // What the region says is not read again on the row.
+    if (expected.row) assert.equal(/<span aria-hidden="true" class="fui-recorder-words">/.test(html), expected.heard !== "", expected.row);
+  }
+});
 
-  const requesting = view("requesting");
-  assert.equal(statusLine(requesting), "Waiting for the microphone.");
-  assert.match(requesting, /aria-busy="true"/);
-  assert.match(requesting, /aria-disabled="true"/);
-  assert.doesNotMatch(requesting, /fui-recorder-hint/);
-
-  const recording = view("recording", { elapsedMs: 7_400, level: 0.6 });
-  assert.equal(statusLine(recording), "Recording.");
-  // The clock and the meter are not read: the status says "Recording." once.
-  assert.match(recording, /<div aria-hidden="true" class="fui-recorder-live">/);
-  assert.match(recording, /<span class="fui-recorder-clock" dir="ltr">0:07 \/ 0:40<\/span>/);
-  assert.match(recording, /--fui-recorder-level:0\.60/);
-  assert.deepEqual(keys(recording), ["Stop", "Type instead"]);
-  assert.doesNotMatch(view("recording", { elapsedMs: 100 }), /fui-recorder-meter/);
-
-  const recorded = view("recorded", { durationMs: 7_400, takeUrl: "blob:take" });
-  assert.equal(statusLine(recorded), "Recorded 0:07. Listen back before you use it.");
+test("the recorder: a take is heard, recorded again or used, and what uses it is the host's", () => {
+  const recorded = panel("recorded");
   assert.match(recorded, /aria-label="Your recording"[^>]*aria-roledescription="audio player"/);
   assert.match(recorded, /<audio src="blob:take"/);
-  assert.deepEqual(keys(recorded).filter((key) => key !== ""), ["Use this recording", "Record again", "Type instead"]);
-  assert.equal(statusLine(view("recorded", { durationMs: 40_000, autoStopped: true, takeUrl: "blob:take" })), "Stopped at the 0:40 limit. Recorded 0:40. Listen back before you use it.");
-  assert.match(view("recorded", { takeUrl: "blob:take", submitLabel: "Transcribe" }), />Transcribe<\/button>/);
-});
-
-test("the recorder: a take the host works on, and a take with no primary action", () => {
-  const pending = view("recorded", { durationMs: 7_400, takeUrl: "blob:take", pending: true });
-  assert.equal(statusLine(pending), "Working on your recording.");
+  assert.match(recorded, /<button[^>]*aria-label="Record again"/);
+  assert.deepEqual(keysOf(panel("recorded", {}, { submitLabel: "Transcribe" })), ["Transcribe", "Type instead"]);
+  assert.deepEqual(keysOf(panel("recorded", {}, { onSubmit: undefined })), ["Type instead"]);
+  assert.deepEqual(keysOf(panel("recorded", {}, { action: null })), ["Type instead"]);
+  assert.deepEqual(keysOf(panel("recorded", {}, { action: <button type="button">Check my answer</button> })), ["Check my answer", "Type instead"]);
+  // While the host works on it nothing can be done with it, and one light says so.
+  const pending = panel("recorded", {}, { pending: true });
   assert.match(pending, /data-pending="true"/);
-  assert.match(pending, /aria-busy="true"[^>]*><span data-slot="spinner"[^>]* aria-hidden="true"><\/span>Use this recording/);
-  // The take cannot be dropped while it is being worked on, and the key stays in the tab order.
-  assert.match(pending, /aria-disabled="true"[^>]*data-variant="outline"|data-variant="outline"[^>]*aria-disabled="true"/);
-  assert.equal(statusLine(view("recorded", { takeUrl: "blob:take", pending: true, slow: true })), "Still working.");
-  assert.equal(statusLine(view("recorded", { takeUrl: "blob:take", pending: true, slow: true, labels: { slow: "Sigue en ello." } })), "Sigue en ello.");
-
-  const heard = renderToStaticMarkup(<RecorderPanelView status="recorded" takeUrl="blob:take" />);
-  assert.deepEqual(keys(heard).filter((key) => key !== ""), ["Record again"]);
-  const custom = view("recorded", { takeUrl: "blob:take", action: <button type="button">Check my answer</button> });
-  assert.match(custom, /<span class="fui-recorder-action"><button type="button">Check my answer<\/button><\/span>/);
-  assert.doesNotMatch(custom, /Use this recording/);
-  assert.doesNotMatch(view("recorded", { takeUrl: "blob:take", action: null }), /Use this recording|fui-recorder-action"/);
+  assert.equal(pending.match(/class="fui-working-light"/g)!.length, 1);
+  assert.doesNotMatch(pending, /<audio|<button/);
+  for (const status of ["idle", "recording", "recorded", "denied"] as const) assert.doesNotMatch(panel(status), /fui-working-light/, status);
 });
 
-test("the recorder: each failure has its own sentence, a way to try again, and the other way to answer", () => {
-  const sentences: Record<string, RegExp> = {
-    denied: /^The microphone is blocked\./,
-    "no-microphone": /^No microphone was found\./,
-    busy: /^The microphone is in use by another app\./,
-    error: /^The recording could not start\./,
-  };
-  for (const [status, sentence] of Object.entries(sentences)) {
-    const html = view(status as RecorderStatus);
-    assert.match(statusLine(html), sentence, status);
-    assert.match(html, /data-tone="problem"/);
-    assert.deepEqual(keys(html), ["Try the microphone again", "Type instead"], status);
-  }
-  assert.equal(new Set(Object.keys(sentences).map((status) => statusLine(view(status as RecorderStatus)))).size, 4);
-  const unsupported = view("unsupported");
-  assert.equal(statusLine(unsupported), "This browser cannot record sound.");
-  assert.deepEqual(keys(unsupported), ["Type instead"]);
-  const short = view("idle", { tooShort: true });
-  assert.equal(statusLine(short), "That was too short to keep. Record a little longer.");
-  assert.doesNotMatch(short, /data-tone/);
-  assert.deepEqual(keys(short), ["Record", "Type instead"]);
-  // The other way to answer is there in every status.
-  for (const status of ["idle", "requesting", "recording", "recorded", "denied", "no-microphone", "unsupported", "busy", "error"] as const) {
-    assert.match(view(status, { takeUrl: "blob:take" }), />Type instead<\/button><\/span>/, status);
-  }
+test("the recorder: while something else works no recording starts and none is used or dropped, but one can be stopped", () => {
+  const off = (html: string) => [...html.matchAll(/<button[^>]*aria-disabled="true"[^>]*>/g)].length;
+  assert.deepEqual([panel("idle"), panel("denied"), panel("recorded"), panel("recording")].map(off), [0, 0, 0, 0]);
+  assert.deepEqual((["idle", "denied", "recorded", "recording"] as const).map((status) => off(panel(status, {}, { disabled: true }))), [1, 1, 2, 0]);
 });
 
 test("the recorder: words, digits and the name are the host's", () => {
-  const arabic = view("recording", { elapsedMs: 65_000, locale: "ar-EG", labels: { region: "المسجّل", recording: "جارٍ التسجيل.", stop: "إيقاف" } });
-  assert.match(arabic, /aria-label="المسجّل"/);
-  assert.equal(statusLine(arabic), "جارٍ التسجيل.");
-  assert.match(arabic, /dir="ltr">١:٠٥ \/ ٠:٤٠</);
-  assert.match(view("idle", { "aria-label": "Spoken answer" }), /aria-label="Spoken answer"/);
-  assert.doesNotMatch(view("idle", { "aria-labelledby": "title" }), /aria-label=/);
-  assert.doesNotMatch(view("idle", { hint: null }), /fui-recorder-hint/);
-  assert.match(view("idle", { hint: "Say the sentence once." }), /<p class="fui-recorder-hint">Say the sentence once\.<\/p>/);
-  assert.match(view("idle", { className: "mine", id: "answer" }), /class="fui-recorder mine"[^>]*id="answer"|id="answer"[^>]*class="fui-recorder mine"/);
-  assert.match(view("idle", { disabled: true }), /aria-disabled="true"/);
+  const arabic = panel("recording", { elapsedMs: 65_000 }, { locale: "ar-EG", labels: { title: "إجابة صوتية", recording: "جارٍ التسجيل", stop: "إيقاف", of: (limit) => `من ${limit}` } });
+  assert.match(arabic, /^<div aria-label="إجابة صوتية"/);
+  assert.deepEqual([step(arabic).row, step(arabic).heard, step(arabic).keys[0]], ["١:٠٥ من ٠:٤٠", "جارٍ التسجيل", "إيقاف"]);
+  assert.match(panel("idle", {}, { "aria-label": "Answer 3" }), /^<div aria-label="Answer 3"/);
+  assert.doesNotMatch(panel("idle", {}, { "aria-labelledby": "title" }), /aria-label=/);
+  assert.equal(step(panel("idle", {}, { hint: null })).row, "Spoken answer ");
+  assert.equal(step(panel("idle", {}, { hint: "in Spanish" })).row, "Spoken answer in Spanish");
+  assert.match(panel("idle", {}, { className: "mine", id: "answer" }), /^<div [^>]*id="answer"[^>]*class="fui-recorder mine"|^<div [^>]*class="fui-recorder mine"[^>]*id="answer"/);
+});
+
+test("the recorder's view is the same row in the state it is given", () => {
+  const given = renderToStaticMarkup(<RecorderPanelView durationMs={7_400} maxDurationMs={40_000} onSubmit={() => {}} status="recorded" takeUrl="blob:take" />);
+  assert.equal(given, panel("recorded", {}, { fallback: undefined }));
 });
 
 test("the recorder hook renders on the server as idle, not as a browser that cannot record", () => {
@@ -725,53 +727,55 @@ test("the sound styles are one block of the components layer", () => {
   assert.deepEqual(named, styleRules(sound));
 });
 
-test("an empty note and an empty status leave the flow but stay in the page, so their sentence is announced when it comes", () => {
+test("an empty note leaves the flow but stays in the page, so its sentence is announced when it comes", () => {
   assert.equal(declared(styles, ".fui-clip-note:empty").position, "absolute");
-  assert.equal(declared(styles, ".fui-recorder-status:empty").position, "absolute");
   assert.doesNotMatch(sound, /:empty \{[^}]*display: none/);
   const note = declared(styles, ".fui-clip-note");
   assert.equal(note.color, "var(--muted-foreground)");
   assert.equal(note["font-size"], "var(--fui-text-xs)");
 });
 
-test("a failure is the danger ink with its words; the clock is the label voice and reads left to right", () => {
-  assert.equal(declared(styles, '.fui-recorder-status[data-tone="problem"]').color, "var(--fui-danger-ink)");
-  const clock = declared(styles, ".fui-recorder-clock");
-  assert.equal(clock["font-family"], "var(--fui-font-label)");
-  assert.equal(clock["font-size"], "var(--fui-text-label)");
-  assert.equal(clock["font-variant-numeric"], "tabular-nums");
-  assert.equal(clock["unicode-bidi"], "isolate");
+test("the recorder is one plate that keeps its height: 44 and 20 px, with 32 px keys, or 52 with keys of 44 under a finger", () => {
+  const rem = (value: string | undefined) => Number(value!.match(/^([\d.]+)rem$/)![1]) * 16;
+  const row = declared(styles, ".fui-recorder-row");
+  assert.deepEqual([row.background, row["border-radius"], row.border, row["box-shadow"]], ["var(--card)", "var(--fui-radius-md)", undefined, undefined]);
+  assert.equal(rem(declared(styles, ".fui-recorder")["--fui-recorder-pad"]) * 2 + 32, 44);
+  assert.equal(rem(declared(styles, ".fui-recorder", "(max-width: 767px), (pointer: coarse)")["--fui-recorder-pad"]) * 2 + 44, 52);
+  // The microphone, the bars and Play stand in the same square, and the note is there when it is empty.
+  const start = declared(styles, ".fui-recorder-start");
+  assert.deepEqual([start["inline-size"], start["block-size"]], ["var(--fui-control-height-sm)", "var(--fui-control-height-sm)"]);
+  assert.equal(rem(declared(styles, ".fui-recorder-note")["min-block-size"]), 20);
+  // Words that do not fit go to another line: nothing here is cut.
+  assert.equal(row["flex-wrap"], "wrap");
+  assert.doesNotMatch(sound.slice(sound.indexOf(".fui-recorder {"), sound.indexOf(".fui-signal-meter {")), /ellipsis|overflow: hidden|line-clamp/);
 });
 
-test("the level fills from the inline start by the measured loudness", () => {
-  const fill = declared(styles, ".fui-recorder-meter-fill");
-  assert.equal(fill["inline-size"], "calc(var(--fui-recorder-level, 0) * 100%)");
-  assert.equal(fill.transition, "inline-size var(--fui-duration-fast) linear");
-  const meter = declared(styles, ".fui-recorder-meter");
-  assert.equal(meter["border-radius"], "var(--fui-radius-full)");
-  assert.equal(meter.background, "var(--muted)");
-  assert.equal(declared(styles, ".fui-recorder-actions")["flex-wrap"], "wrap");
-  assert.equal(declared(styles, ".fui-recorder-action").display, "contents");
+test("the clock of the recorder is the sans in figures of one width, and a failure is plain ink beside a cut line", () => {
+  const words = declared(styles, ".fui-recorder-words");
+  assert.equal(words["font-variant-numeric"], "tabular-nums");
+  assert.equal(words["font-family"], undefined);
+  assert.doesNotMatch(sound.slice(sound.indexOf(".fui-recorder {"), sound.indexOf(".fui-signal-meter {")), /danger|destructive|font-mono|font-label/);
 });
 
-test("under a finger every key is 44 px, and the retry word gets a 44 px target without growing its line", () => {
+test("under a finger every key is 44 px, and a word in a line gets a 44 px target without growing the line", () => {
   const coarse = (selector: string) => declared(styles, selector, "@media (pointer: coarse)");
-  for (const key of [".fui-clip-button.fui-button", ".fui-speed-toggle.fui-button", ".fui-recorder-actions .fui-button"]) assert.equal(coarse(key)["min-block-size"], "2.75rem", key);
+  for (const key of [".fui-clip-button.fui-button", ".fui-speed-toggle.fui-button"]) assert.equal(coarse(key)["min-block-size"], "2.75rem", key);
   assert.equal(coarse(".fui-clip-button[data-icon-only].fui-button")["min-inline-size"], "2.75rem");
   assert.equal(coarse(".fui-clip-note-retry::after")["inset-block"], "calc((100% - 2.75rem) / 2)");
+  // The line of 20 px, 4 above it and 20 below.
+  assert.equal(coarse(".fui-recorder-note .fui-button::after").inset, "-0.25rem -0.5rem -1.25rem");
   assert.equal(declared(styles, ".fui-clip-note-retry").position, "relative");
   assert.equal(declared(styles, ".fui-clip-note-retry:focus-visible").outline, "2px solid var(--fui-focus)");
 });
 
-test("forced colors: a playing clip and the slow speed carry a Highlight bar, the dot and the level are Highlight", () => {
+test("forced colors: a playing clip and the slow speed carry a Highlight bar, and the plates an edge", () => {
   const forced = (selector: string) => declared(styles, selector, "@media (forced-colors: active)");
   for (const pressed of ['.fui-clip-button[aria-pressed="true"]', '.fui-speed-toggle.fui-button[aria-pressed="true"]']) {
     assert.equal(forced(pressed)["border-color"], "Highlight", pressed);
     assert.equal(forced(`${pressed}::after`)["block-size"], "3px", pressed);
     assert.equal(forced(`${pressed}::after`).background, "Highlight", pressed);
   }
-  for (const mark of [".fui-recorder-dot", ".fui-recorder-meter-fill"]) assert.equal(forced(mark).background, "Highlight", mark);
-  assert.equal(forced(".fui-recorder-meter").outline, "1px solid CanvasText");
+  assert.equal(forced(".fui-recorder-row").outline, "1px solid CanvasText");
 });
 
 test("the sound family is logical, tokens only, moves only where motion is wanted, and its hover is for pointers that hover", () => {

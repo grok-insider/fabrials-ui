@@ -21,6 +21,22 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 - While the tab is hidden nothing is measured and the clock waits. The recording goes on, and the limit still ends it.
 - New: `createSignal(initial)` makes a `Signal` with a `set`, for a voice that comes from elsewhere (an analyser of your own, a socket, a native bridge).
 
+### Recorder panel
+
+- **One row that keeps its height**, 68 px and 76 with 44 px keys, from the microphone to the take. What happened is on the row; what to do and the other way to answer are in a line under it. The plate is `.fui-recorder-row`: the root has no padding, edge or background. `data-status`, `data-pending` and the way the focus follows the steps stay.
+- `showLevel` is gone: the bars follow the voice. `useRecorder({ level: false })` measures nothing, and the bars stay at rest.
+- `onAgain` is gone. What has to go with a dropped take goes when `recorder.status` is no longer `"recorded"`.
+- `pending` takes the keys away until the work ends; the primary key used to stay, busy.
+- `fallback` is a line of text under the row, so give it a link or a `Button variant="link"`. It is there in every step, and while you work on a take only once the note says that it is still working.
+- **Labels.** The panel takes them from `LabelsProvider` too, under `recorder`. A translation has to add the new ones, or they fall back to English:
+
+  | It was | It is |
+  | --- | --- |
+  | `region`, the group's name | `title`, which is on the row as well before the first take |
+  | `denied`, `noMicrophone`, `busy`, `error`, `unsupported`, `tooShort`: one long sentence each | The same keys, a short sentence without its full stop, and what to do in `deniedFix`, `noMicrophoneFix`, `busyFix`, `errorFix`, `unsupportedFix`, `tooShortFix` |
+  | `limit`, "Up to 0:40." | `limit`, "up to 0:40", muted beside the title |
+  | | `of`, "of 0:40", beside the clock; `cancel`, the key that gives up waiting for the microphone |
+
 ### New: the pieces of a voice
 
 - **`LivePill`** says what a voice is doing over the page it was called from: `state` (`"listening"`, `"working"`, `"done"`, `"failed"`), `label` (the state in words), `text` (all of it so far, each time it changes), `level` (a number or a `Signal`) and `action`, one key at its end. It keeps one height, opens as the words come and draws no frame at rest. Where it sits, the key that opens it, Escape and the focus are yours:
@@ -42,3 +58,4 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 ### Styles
 
 - `WorkingLight` goes at one pace along a wide surface: it used to crawl past the middle and whip round the ends. Its ring is the same width on every side of the surface.
+- Of the recorder, `fui-recorder-action`, `-actions`, `-clock`, `-dot`, `-fallback`, `-hint`, `-level`, `-line`, `-live`, `-meter`, `-meter-fill` and `-status` match nothing now. The products listed for this release select none of them.

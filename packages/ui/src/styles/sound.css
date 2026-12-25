@@ -55,108 +55,15 @@
       inset-inline: calc(var(--fui-space-2) * -1);
     }
   }
-  /* The recorder: a status line, the live row while it listens, the take, then the keys of the step the speaker is on. */
-  .fui-recorder {
-    display: grid;
-    gap: var(--fui-space-3);
-    min-inline-size: 0;
-  }
-  .fui-recorder-line {
-    min-inline-size: 0;
-  }
-  .fui-recorder-status,
-  .fui-recorder-hint {
-    margin: 0;
-    font-size: var(--fui-text-sm);
-    line-height: var(--fui-leading-sm);
-    overflow-wrap: anywhere;
-  }
-  .fui-recorder-status:empty {
-    position: absolute;
-  }
-  .fui-recorder-hint {
-    color: var(--muted-foreground);
-  }
-  .fui-recorder-status[data-tone="problem"] {
-    color: var(--fui-danger-ink);
-  }
-  .fui-recorder-live {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-inline-size: 0;
-  }
-  .fui-recorder-dot {
-    flex: none;
-    inline-size: 0.5rem;
-    block-size: 0.5rem;
-    border-radius: var(--fui-radius-full);
-    background: var(--destructive);
-  }
-  /* A clock reads minutes then seconds in every script. */
-  .fui-recorder-clock {
-    flex: none;
-    color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    font-variant-numeric: tabular-nums;
-    unicode-bidi: isolate;
-  }
-  .fui-recorder-meter {
-    flex: 1 1 auto;
-    max-inline-size: 12rem;
-    block-size: 0.375rem;
-    overflow: hidden;
-    border-radius: var(--fui-radius-full);
-    background: var(--muted);
-  }
-  .fui-recorder-meter-fill {
-    display: block;
-    inline-size: calc(var(--fui-recorder-level, 0) * 100%);
-    block-size: 100%;
-    border-radius: inherit;
-    background: var(--foreground);
-    transition: inline-size var(--fui-duration-fast) linear;
-  }
-  .fui-recorder-take {
-    min-inline-size: 0;
-  }
-  .fui-recorder-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-inline-size: 0;
-  }
-  .fui-recorder-action {
-    display: contents;
-  }
-  .fui-recorder-fallback {
-    display: inline-flex;
-    align-items: center;
-    min-inline-size: 0;
-  }
-  @media (forced-colors: active) {
-    .fui-recorder-dot,
-    .fui-recorder-meter-fill {
-      background: Highlight;
-    }
-    .fui-recorder-meter {
-      outline: 1px solid CanvasText;
-      outline-offset: -1px;
-      background: Canvas;
-    }
-  }
   @media (pointer: coarse) {
     .fui-clip-button.fui-button,
-    .fui-speed-toggle.fui-button,
-    .fui-recorder-actions .fui-button {
+    .fui-speed-toggle.fui-button {
       min-block-size: 2.75rem;
     }
   }
   @media (forced-colors: active) {
     /* Forced colors: a clip that plays and the slow speed lose their tint, so each carries a Highlight edge and a bar under
-       its label; the recording dot and the level are Highlight on a drawn track. */
+       its label. */
     .fui-clip-button[aria-pressed="true"],
     .fui-speed-toggle.fui-button[aria-pressed="true"] {
       border-color: Highlight;
@@ -169,6 +76,149 @@
       inset-block-end: 2px;
       block-size: 3px;
       background: Highlight;
+    }
+  }
+  /* RecorderPanel: a row that keeps its height from the microphone to the take, and a line under it. Its start is as wide as a key,
+     so the microphone, the meter and Play stand on one centre and the words never begin anywhere else. */
+  .fui-recorder {
+    --fui-recorder-pad: 0.375rem;
+    display: grid;
+    gap: var(--fui-space-1);
+    min-inline-size: 0;
+  }
+  .fui-recorder:focus-visible {
+    outline: none;
+  }
+  .fui-recorder:focus-visible > .fui-recorder-row {
+    outline: 2px solid var(--fui-focus);
+    outline-offset: 2px;
+  }
+  .fui-recorder-row {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-space-1);
+    min-inline-size: 0;
+    padding: var(--fui-recorder-pad);
+    border-radius: var(--fui-radius-md);
+    background: var(--card);
+  }
+  .fui-recorder-start {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--fui-control-height-sm);
+    block-size: var(--fui-control-height-sm);
+    color: var(--muted-foreground);
+  }
+  .fui-recorder-start > svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  .fui-recorder-words {
+    flex: 1 1 8rem;
+    min-inline-size: 0;
+    font-size: var(--fui-text-sm);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--fui-weight-medium);
+    line-height: var(--fui-leading-sm);
+    overflow-wrap: anywhere;
+  }
+  /* A block, so a limit that does not fit beside the words goes under them whole. */
+  .fui-recorder-words > small {
+    display: inline-block;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-control);
+    font-weight: var(--fui-weight-regular);
+    line-height: 1;
+  }
+  .fui-recorder-end {
+    display: flex;
+    max-inline-size: 100%;
+    margin-inline-start: auto;
+  }
+  /* The player is a part of the row here: no plate of its own, and the keys a short take can do without are left out. */
+  .fui-recorder-take {
+    display: flex;
+    flex: 1 1 8rem;
+    align-items: center;
+    gap: var(--fui-space-1);
+    min-inline-size: 0;
+  }
+  .fui-recorder-take > .fui-button {
+    --fui-button-fg: var(--muted-foreground);
+  }
+  .fui-recorder-take > .fui-audio-player {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .fui-recorder-take :is(.fui-player-mute, .fui-player-volume, .fui-player-speed) {
+    display: none;
+  }
+  /* Half of the cap hangs over each end of its track: with that much beside it, it begins where the words do. */
+  .fui-recorder-take .fui-player-seek {
+    min-inline-size: 2rem;
+    margin-inline: 0.375rem;
+  }
+  .fui-recorder-take .fui-player-clock {
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-control);
+  }
+  .fui-recorder-take .fui-player-problem-inline {
+    color: inherit;
+    font-size: var(--fui-text-sm);
+  }
+  .fui-recorder-take .fui-slider-track {
+    block-size: 3px;
+  }
+  .fui-recorder-take .fui-slider-thumb {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: var(--fui-radius-full);
+  }
+  @container (min-width: 11rem) {
+    .fui-recorder-take .fui-player-clock {
+      display: inline;
+    }
+  }
+  @media (forced-colors: none) {
+    .fui-recorder-take .fui-slider-track {
+      background: color-mix(in oklab, currentColor 24%, transparent);
+    }
+    .fui-recorder-take .fui-slider-indicator {
+      background: currentColor;
+    }
+  }
+  /* What to do and how else to answer. It begins under the glyph of the row, and it is there when it is empty. */
+  .fui-recorder-note {
+    min-block-size: 1.25rem;
+    padding-inline: calc(var(--fui-recorder-pad) + (var(--fui-control-height-sm) - 1rem) / 2);
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-control);
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+  .fui-recorder-note .fui-button {
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    font: inherit;
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .fui-recorder {
+      --fui-recorder-pad: 0.25rem;
+    }
+  }
+  @media (pointer: coarse) {
+    /* A finger finds it in 44 px, most of them below: above it are the keys of the row. */
+    .fui-recorder-note .fui-button::after {
+      content: "";
+      position: absolute;
+      inset: -0.25rem -0.5rem -1.25rem;
     }
   }
   /* SignalMeter: five bars of 2.3 px, 4 px apart, in a 20 px box. A bar is laid out at its full height and only scaled, so a voice
@@ -302,6 +352,7 @@
     }
   }
   @media (forced-colors: active) {
+    .fui-recorder-row,
     .fui-live-pill {
       outline: 1px solid CanvasText;
       outline-offset: -1px;

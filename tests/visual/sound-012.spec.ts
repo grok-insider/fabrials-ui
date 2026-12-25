@@ -1,7 +1,7 @@
 // Sound in a real browser, on synthetic tones: clips a loader hands over, a recorder fed by an oscillator (never a
 // microphone), and two readers. What is asserted is state, focus and what was asked of the loaders; nothing is heard.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const PIECES = "/iframe.html?id=tests-sound--pieces&viewMode=story";
 const LIVE = "/iframe.html?id=tests-sound--live&viewMode=story";
@@ -11,18 +11,6 @@ declare global {
   interface Window {
     __plays?: string[];
     __micError?: string;
-  }
-}
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
   }
 }
 
@@ -46,23 +34,11 @@ const clip = (page: Page, name: string | RegExp) => page.getByRole("button", { n
 const calls = (page: Page, prefix: string) => page.evaluate((start) => window.__soundBench!.calls.filter((call) => call.startsWith(start)).length, prefix);
 const plays = (page: Page) => page.evaluate(() => window.__plays!.length);
 const recorder = (page: Page, name = "Spoken answer") => page.getByRole("group", { name, exact: true });
-const said = (panel: Locator) => panel.locator(".fui-recorder-status");
+/** What a screen reader hears, and what the row says on screen. */
+const said = (panel: Locator) => panel.locator(':scope > [role="status"]');
+const words = (panel: Locator) => panel.locator(".fui-recorder-words");
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`sound ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, PIECES, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      // The takes are tones in the page: their players know their length before the picture is taken.
-      await expect.poll(() => page.evaluate(() => [...document.querySelectorAll("audio")].every((audio) => audio.readyState >= 1 && Number.isFinite(audio.duration)))).toBe(true);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`sound-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("sound", "tests-sound--pieces", { ready: "#storybook-root h1" });
 
 test("a clip loads, then plays as a pressed key; once heard its words change; pressing it again stops it", async ({ page }) => {
   await open(page, LIVE);
@@ -201,39 +177,42 @@ test("one sound at a time: a player stops a clip, a clip stops a player, a reade
   await expect(long).toHaveAttribute("aria-pressed", "true");
 });
 
-test("recording: said once, the focus on Stop, then a take to hear, the focus on the primary action, and the Blob handed to the host", async ({ page }) => {
+test("recording by keyboard: each step is said once and gives its key the focus, the row keeps its height, and the Blob goes to the host", async ({ page }) => {
+  // The bars follow a voice only where motion is wanted.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, LIVE);
   const panel = recorder(page);
+  const height = () => panel.evaluate((node) => node.getBoundingClientRect().height);
   await expect(said(panel)).toBeEmpty();
-  await expect(panel.locator(".fui-recorder-hint")).toHaveText("Up to 0:20.");
+  await expect(words(panel)).toHaveText("Spoken answer up to 0:20");
   await expect(panel.getByRole("status")).toHaveCount(1);
+  expect(await height()).toBe(68);
   const record = panel.getByRole("button", { name: "Record", exact: true });
   await record.focus();
   await page.keyboard.press("Enter");
-  await expect(said(panel)).toHaveText("Recording.");
-  await expect(said(panel)).toHaveAttribute("aria-live", "polite");
+  await expect(said(panel)).toHaveText("Recording");
   await expect(panel.getByRole("button", { name: "Stop" })).toBeFocused();
-  // While it records the live region does not change: the clock ticks beside it, unread.
+  // While it records the live region does not change: the clock ticks on the row, unread.
   await page.evaluate(() => {
-    const region = document.querySelector('[aria-label="Spoken answer"] .fui-recorder-status')!;
+    const region = document.querySelector('[aria-label="Spoken answer"] > [role="status"]')!;
     const seen = { count: 0 };
     (window as unknown as { __regionChanges: typeof seen }).__regionChanges = seen;
     new MutationObserver((records) => (seen.count += records.length)).observe(region, { childList: true, characterData: true, subtree: true });
   });
-  const live = panel.locator(".fui-recorder-live");
-  await expect(live).toHaveAttribute("aria-hidden", "true");
-  await expect(live.locator(".fui-recorder-clock")).toHaveAttribute("dir", "ltr");
-  await expect(live.locator(".fui-recorder-clock")).toHaveText("0:01 / 0:20", { timeout: 5_000 });
+  await expect(words(panel)).toHaveAttribute("aria-hidden", "true");
+  await expect(words(panel)).toHaveText("0:01 of 0:20", { timeout: 5_000 });
   expect(await page.evaluate(() => (window as unknown as { __regionChanges: { count: number } }).__regionChanges.count)).toBe(0);
-  // The oscillator is heard by the meter.
-  await expect.poll(() => live.locator(".fui-recorder-meter-fill").evaluate((fill) => fill.getBoundingClientRect().width)).toBeGreaterThan(4);
+  // The oscillator is heard by the bars.
+  await expect.poll(() => panel.locator(".fui-signal-meter > i").nth(2).evaluate((bar) => Number((bar as HTMLElement).style.getPropertyValue("--fui-signal")))).toBeGreaterThan(0.1);
   await expect(panel.getByRole("button", { name: "Type instead" })).toBeVisible();
+  expect(await height()).toBe(68);
 
   await page.keyboard.press("Enter");
   await expect(said(panel)).toHaveText(/^Recorded 0:0\d\. Listen back before you use it\.$/);
-  const submit = panel.getByRole("button", { name: "Use this recording" });
+  const submit = panel.getByRole("button", { name: "Use recording" });
   await expect(submit).toBeFocused();
   await expect(page.locator('[data-slot="handed"]').first()).toHaveText("Nothing has left the recorder.");
+  expect(await height()).toBe(68);
   // The take plays in the house player, with a length it can seek in.
   const take = panel.getByRole("group", { name: "Your recording" });
   await expect.poll(() => take.locator("audio").evaluate((audio) => (audio as HTMLAudioElement).duration)).toBeGreaterThan(0.7);
@@ -242,15 +221,16 @@ test("recording: said once, the focus on Stop, then a take to hear, the focus on
   await expect(take).toHaveAttribute("data-playing", "");
   await take.getByRole("button", { name: "Pause" }).click();
 
-  await submit.click();
+  await submit.focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator('[data-slot="handed"]').first()).toHaveText(/^Handed over audio\/(webm|mp4|ogg), not empty\.$/);
 });
 
-test("Record again drops the take and puts the focus on Record; a mis-tap goes back to the start with a note", async ({ page }) => {
+test("Record again drops the take and puts the focus on Record; a slip of the finger goes back to the start and says so", async ({ page }) => {
   await open(page, LIVE);
   const panel = recorder(page);
   await panel.getByRole("button", { name: "Record", exact: true }).click();
-  await expect(said(panel)).toHaveText("Recording.");
+  await expect(said(panel)).toHaveText("Recording");
   await page.waitForTimeout(900);
   await panel.getByRole("button", { name: "Stop" }).click();
   const again = panel.getByRole("button", { name: "Record again" });
@@ -278,10 +258,26 @@ test("Record again drops the take and puts the focus on Record; a mis-tap goes b
         look();
       }),
   );
-  await expect(said(panel)).toHaveText("That was too short to keep. Record a little longer.");
+  await expect(said(panel)).toHaveText("That was too short. Record a little longer.");
+  await expect(words(panel)).toHaveText("That was too short");
   await expect(panel).toHaveAttribute("data-status", "idle");
   await expect(panel.getByRole("button", { name: "Record", exact: true })).toBeFocused();
   await expect(panel.locator("audio")).toHaveCount(0);
+});
+
+test("the second click of a double click and a held Enter do not press the key that comes next in the same place", async ({ page }) => {
+  await open(page, LIVE);
+  const panel = recorder(page);
+  await panel.getByRole("button", { name: "Record", exact: true }).dblclick();
+  await expect(said(panel)).toHaveText("Recording");
+  await page.waitForTimeout(900);
+  await expect(panel).toHaveAttribute("data-status", "recording");
+  // Playwright sends the presses after the first as repeats, as a held key does.
+  await expect(panel.getByRole("button", { name: "Stop" })).toBeFocused();
+  for (let press = 0; press < 4; press += 1) await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(panel.getByRole("button", { name: "Use recording" })).toBeFocused();
+  await expect(page.locator('[data-slot="handed"]').first()).toHaveText("Nothing has left the recorder.");
 });
 
 test("the recorder stops itself at the limit and says so; starting to record stops a clip", async ({ page }) => {
@@ -293,18 +289,19 @@ test("the recorder stops itself at the limit and says so; starting to record sto
   await panel.getByRole("button", { name: "Record", exact: true }).click();
   await expect(long).toHaveAttribute("aria-pressed", "false");
   await expect(said(panel)).toHaveText("Stopped at the 0:01 limit. Recorded 0:01. Listen back before you use it.", { timeout: 6_000 });
-  await expect(panel.getByRole("button", { name: "Use this recording" })).toBeFocused();
+  await expect(panel.locator(".fui-recorder-note")).toHaveText("Stopped at the 0:01 limit. Type instead");
+  await expect(panel.getByRole("button", { name: "Use recording" })).toBeFocused();
   // And a clip that starts while another take is being recorded ends that take.
   const other = recorder(page);
   await other.getByRole("button", { name: "Record", exact: true }).click();
-  await expect(said(other)).toHaveText("Recording.");
+  await expect(said(other)).toHaveText("Recording");
   await page.waitForTimeout(900);
   await long.click();
   await expect(said(other)).toHaveText(/^Recorded/);
   await expect(long).toHaveAttribute("aria-pressed", "true");
 });
 
-test("a refused, missing or busy microphone each has its own sentence, a key to try again that takes the focus, and the other way to answer", async ({ page }) => {
+test("a refused, missing or busy microphone says what happened and what to do, a key tries again and takes the focus, and there is another way to answer", async ({ page }) => {
   // The page's own getUserMedia is replaced, so no microphone is asked for; each press is refused the way the test says.
   await page.addInitScript(() => {
     window.__soundBenchRealMicrophone = true;
@@ -316,32 +313,44 @@ test("a refused, missing or busy microphone each has its own sentence, a key to 
   });
   await open(page, LIVE);
   const panel = recorder(page);
-  const sentences: string[] = [];
-  const expected: Array<[string, string, RegExp]> = [
-    ["NotAllowedError", "denied", /^The microphone is blocked\./],
-    ["NotFoundError", "no-microphone", /^No microphone was found\./],
-    ["NotReadableError", "busy", /^The microphone is in use by another app\./],
-    ["AbortError", "error", /^The recording could not start\./],
+  const expected: Array<[error: string, status: string, what: string, fix: string]> = [
+    ["NotAllowedError", "denied", "The microphone is blocked", "Allow it in the browser settings."],
+    ["NotFoundError", "no-microphone", "No microphone was found", "Connect one."],
+    ["NotReadableError", "busy", "The microphone is in use", "Close the app that uses it."],
+    ["AbortError", "error", "The recording failed", "Check the microphone."],
   ];
-  for (const [name, status, sentence] of expected) {
+  for (const [name, status, what, fix] of expected) {
     await page.evaluate((error) => (window.__micError = error), name);
-    const key = panel.getByRole("button", { name: /^(Record|Try the microphone again)$/ });
+    const key = panel.getByRole("button", { name: /^(Record|Try again)$/ });
     await key.focus();
     await page.keyboard.press("Enter");
     await expect(panel).toHaveAttribute("data-status", status);
-    await expect(said(panel)).toHaveText(sentence);
-    await expect(said(panel)).toHaveAttribute("data-tone", "problem");
+    await expect(said(panel)).toHaveText(`${what}. ${fix}`);
+    await expect(words(panel)).toHaveText(what);
+    await expect(panel.locator(".fui-recorder-note")).toHaveText(`${fix} Type instead`);
     await expect(panel.getByRole("alert")).toHaveCount(0);
-    await expect(panel.getByRole("button", { name: "Try the microphone again" })).toBeFocused();
-    const fallback = panel.getByRole("button", { name: "Type instead" });
-    await expect(fallback).toBeVisible();
-    await fallback.focus();
-    await expect(fallback).toBeFocused();
-    sentences.push((await said(panel).textContent())!);
+    await expect(panel.getByRole("button", { name: "Try again" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(panel.getByRole("button", { name: "Type instead" })).toBeFocused();
   }
-  expect(new Set(sentences).size).toBe(4);
-  await panel.getByRole("button", { name: "Type instead" }).click();
+  await page.keyboard.press("Enter");
   await expect(page.locator('[data-slot="handed"]').first()).toHaveText("Typing instead.");
+});
+
+test("a microphone that takes its time is said after a moment, and waiting for it can be given up", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__soundBenchRealMicrophone = true;
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", { configurable: true, value: () => new Promise(() => {}) });
+  });
+  await open(page, LIVE);
+  const panel = recorder(page);
+  await panel.getByRole("button", { name: "Record", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(said(panel)).toHaveText("Waiting for the microphone");
+  await expect(panel.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(panel).toHaveAttribute("data-status", "idle");
+  await expect(panel.getByRole("button", { name: "Record", exact: true })).toBeFocused();
 });
 
 test("a browser that cannot record says so and still offers the other way", async ({ page }) => {
@@ -351,8 +360,8 @@ test("a browser that cannot record says so and still offers the other way", asyn
   await open(page, LIVE);
   const panel = recorder(page);
   await expect(panel).toHaveAttribute("data-status", "unsupported");
-  await expect(said(panel)).toHaveText("This browser cannot record sound.");
-  await expect(panel.getByRole("button", { name: /Record|microphone/ })).toHaveCount(0);
+  await expect(said(panel)).toHaveText("This browser cannot record. Use another browser.");
+  await expect(panel.getByRole("button")).toHaveCount(1);
   await expect(panel.getByRole("button", { name: "Type instead" })).toBeVisible();
 });
 
@@ -392,7 +401,7 @@ test("readers: the second to start stops the first, and stopping mid-load plays 
   expect(await page.evaluate(() => window.__soundBench!.speech.filter((text) => text.startsWith("The harbour")).length)).toBe(1);
 });
 
-test("an icon-only clip is named by markup that keeps its language; right to left turns the row and not the clock", async ({ page }) => {
+test("an icon-only clip is named by markup that keeps its language", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page, PIECES);
   const foreign = page.getByRole("button", { name: "Listen to مرحبا" });
@@ -401,25 +410,9 @@ test("an icon-only clip is named by markup that keeps its language; right to lef
   await expect(foreign.locator('bdi[lang="ar"][dir="rtl"]')).toHaveText("مرحبا");
   const hidden = await foreign.locator(".fui-sr-only").boundingBox();
   expect(hidden!.width).toBeLessThanOrEqual(1);
-  const panel = page.getByRole("group", { name: "المسجّل" }).first();
-  await expect(panel.locator(".fui-recorder-clock")).toHaveText("٠:٠٧ / ٠:٤٠");
-  const geometry = await panel.evaluate((node) => {
-    const box = (selector: string) => node.querySelector(selector)!.getBoundingClientRect();
-    const keys = [...node.querySelectorAll(".fui-recorder-actions button")].map((key) => key.getBoundingClientRect());
-    const fill = box(".fui-recorder-meter-fill");
-    const track = box(".fui-recorder-meter");
-    return {
-      dotRightOfClock: box(".fui-recorder-dot").left > box(".fui-recorder-clock").right,
-      stopRightOfFallback: keys[0]!.left > keys[1]!.right,
-      fillFromRight: Math.abs(fill.right - track.right) < 1 && fill.left > track.left + 1,
-      clockDirection: getComputedStyle(node.querySelector(".fui-recorder-clock")!).direction,
-      inside: keys.every((key) => key.left >= node.getBoundingClientRect().left - 0.5 && key.right <= node.getBoundingClientRect().right + 0.5),
-    };
-  });
-  expect(geometry).toEqual({ dotRightOfClock: true, stopRightOfFallback: true, fillFromRight: true, clockDirection: "ltr", inside: true });
 });
 
-test("forced colors: a playing clip and the slow speed carry a Highlight bar; the dot and the level are Highlight on a drawn track", async ({ page }) => {
+test("forced colors: a playing clip and the slow speed carry a Highlight bar", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page, PIECES);
@@ -431,45 +424,38 @@ test("forced colors: a playing clip and the slow speed carry a Highlight bar; th
       probe.style.backgroundColor = name;
       return getComputedStyle(probe).backgroundColor;
     };
-    const colours = { Highlight: system("Highlight"), CanvasText: system("CanvasText") };
+    const Highlight = system("Highlight");
     probe.remove();
     const playing = document.querySelector('.fui-clip-button[aria-pressed="true"]')!;
     const idle = document.querySelector('.fui-clip-button[aria-pressed="false"]')!;
     const slow = document.querySelector('.fui-speed-toggle.fui-button[aria-pressed="true"]')!;
     const bar = (node: Element) => getComputedStyle(node, "::after");
     return {
-      colours,
+      Highlight,
       playingEdge: getComputedStyle(playing).borderTopColor,
       playingBar: [bar(playing).content, bar(playing).backgroundColor, bar(playing).height],
       idleBar: bar(idle).content,
       slowBar: [bar(slow).content, bar(slow).backgroundColor],
-      dot: getComputedStyle(document.querySelector(".fui-recorder-dot")!).backgroundColor,
-      fill: getComputedStyle(document.querySelector(".fui-recorder-meter-fill")!).backgroundColor,
-      track: getComputedStyle(document.querySelector(".fui-recorder-meter")!).outlineColor,
     };
   });
-  const { Highlight, CanvasText } = result.colours;
+  const { Highlight } = result;
   expect(result.playingEdge).toBe(Highlight);
   expect(result.playingBar).toEqual(['""', Highlight, "3px"]);
   expect(result.idleBar).toBe("none");
   expect(result.slowBar).toEqual(['""', Highlight]);
-  expect(result.dot).toBe(Highlight);
-  expect(result.fill).toBe(Highlight);
-  expect(result.track).toBe(CanvasText);
 });
 
-test("under reduced motion nothing in the bench moves, and the level steps without a transition", async ({ page }) => {
+test("under reduced motion nothing in the bench moves", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page, PIECES);
   expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
   expect(await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === "running").length)).toBe(0);
-  expect(await page.locator(".fui-recorder-meter-fill").first().evaluate((fill) => getComputedStyle(fill).transitionDuration)).toBe("0s");
 });
 
 test.describe("under a finger", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-  test("every key of a clip and of the recorder is at least 44 px, and the retry word has a 44 px target", async ({ page }) => {
+  test("every key of a clip is at least 44 px, and the retry word has a 44 px target", async ({ page }) => {
     await open(page, PIECES);
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
     const sizes = await page.evaluate(() => {
@@ -480,7 +466,6 @@ test.describe("under a finger", () => {
         clips: Math.min(...boxes(".fui-clip-button").map((box) => box.height)),
         icons: Math.min(...boxes(".fui-clip-button[data-icon-only]").map((box) => Math.min(box.width, box.height))),
         speed: Math.min(...boxes(".fui-speed-toggle.fui-button").map((box) => box.height)),
-        recorder: Math.min(...boxes(".fui-recorder-actions .fui-button").map((box) => box.height)),
         retryLine: retry.getBoundingClientRect().height,
         retryTarget: Number.parseFloat(target.height),
       };
@@ -488,7 +473,6 @@ test.describe("under a finger", () => {
     expect(sizes.clips).toBeGreaterThanOrEqual(44);
     expect(sizes.icons).toBeGreaterThanOrEqual(44);
     expect(sizes.speed).toBeGreaterThanOrEqual(44);
-    expect(sizes.recorder).toBeGreaterThanOrEqual(44);
     expect(sizes.retryLine).toBeLessThan(24);
     expect(sizes.retryTarget).toBeGreaterThanOrEqual(44);
   });
