@@ -311,6 +311,7 @@ export function BalanceCard({
   );
 }
 
+/** @deprecated 0.14: write what your routing does in your own words, in a paragraph of the page. */
 export function RoutingExplanation({
   labels,
   className,
@@ -327,6 +328,7 @@ export function RoutingExplanation({
   );
 }
 
+/** @deprecated 0.14: use a `NativeCheckbox`, and an `Input` in a `Field`, in a form of your own. */
 export function RoutingPolicyForm({
   provider,
   enabled,

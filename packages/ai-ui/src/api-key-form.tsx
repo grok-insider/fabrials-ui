@@ -102,7 +102,10 @@ export function ApiKeyFields({
   );
 }
 
-/** A form for an account with a key of its own. The key is in it until it is saved, and nowhere else. */
+/**
+ * A form for an account with a key of its own. The key is in it until it is saved, and nowhere else.
+ * @deprecated 0.14: use `ApiKeyFields` in a form of your own, with `pending` while it is sent and `error` for what came back.
+ */
 export function ApiKeyForm({
   onSave,
   accounts,
