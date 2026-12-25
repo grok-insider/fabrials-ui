@@ -95,9 +95,11 @@
     .fui-conversation-content[data-measure] .fui-chat-message[data-role="user"] > .fui-chat-message-body {
       max-inline-size: 88%;
     }
+    /* The gutter itself, so the messages, the composer under them and an empty conversation keep one edge. */
     .fui-conversation-column,
-    .fui-conversation-footer {
-      padding-inline: var(--fui-space-3);
+    .fui-conversation-footer,
+    .fui-conversation-empty {
+      --fui-conversation-gutter: var(--fui-space-3);
     }
   }
   /* The way back to the latest message: there only while the reader is away from the end. */
