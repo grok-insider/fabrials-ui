@@ -26,6 +26,8 @@ test("a count is grouped by the locale, in full or short", () => {
   assert.equal(formatCount(12_840, { compact: true }), "12.8K");
   assert.equal(spaced(formatCount(12_840, { compact: true, locale: "es" })), "12,8 mil");
   assert.equal(formatCount(12_840, {}), "12,840");
+  assert.equal(formatCount(-3), "-3");
+  assert.equal(formatCount(-0), "0");
 });
 
 test("money has its currency, and as many decimals as it is asked for", () => {
@@ -34,6 +36,8 @@ test("money has its currency, and as many decimals as it is asked for", () => {
   assert.equal(formatMoney(1284.4, { digits: 0 }), "$1,284");
   assert.equal(formatMoney(0.0042, { digits: 4 }), "$0.0042");
   assert.equal(formatMoney(500, { currency: "JPY", locale: "en" }), "¥500");
+  assert.equal(formatMoney(-12.5), "-$12.50");
+  assert.equal(formatMoney(-0.003), "$0.00");
 });
 
 test("a size steps by 1024 with the locale's digits and units", () => {
@@ -43,6 +47,9 @@ test("a size steps by 1024 with the locale's digits and units", () => {
   assert.equal(formatBytes(26_214_400), "25 MB");
   assert.equal(spaced(formatBytes(2_516_582, { locale: "es" })), "2,4 MB");
   assert.equal(spaced(formatBytes(1024 ** 5)), "1,024 TB");
+  // What rounds to a full step is the next unit.
+  assert.equal(formatBytes(1023.6), "1 kB");
+  assert.equal(formatBytes(1024 ** 2 - 1), "1 MB");
 });
 
 test("a size nobody knows is what the caller says, and never throws", () => {
@@ -85,6 +92,10 @@ test("a short length keeps two units, and tenths while they say something", () =
   assert.equal(short(3_720_000), "1h 02m");
   assert.equal(short(100 * 3_600_000), "100h 00m");
   assert.equal(short(64_000, "es"), "1min 04s");
+  const left = (ms: number) => spaced(formatDuration(ms, { style: "short", round: "up" }));
+  assert.equal(left(50), "0.1s");
+  assert.equal(left(1_100), "1.1s");
+  assert.equal(left(9_950), "10s");
 });
 
 test("a spoken length is whole words, without the units that are zero", () => {
@@ -118,10 +129,49 @@ test("a relative time reads the clock it is given, and is a date when it is far 
   assert.equal(from(-180_000, { style: "short" }), "3 min. ago");
   assert.equal(from(-86_400_000), "yesterday");
   assert.equal(from(2 * 3_600_000), "in 2 hours");
+  assert.equal(from(90_000), "in 2 minutes");
+  assert.equal(from(-90_000), "2 minutes ago");
   assert.equal(from(-40 * 86_400_000), "Oct 1, 2026");
   assert.equal(from(-3 * 86_400_000, { absoluteAfterDays: 2 }), "Nov 7, 2026");
   assert.equal(formatRelativeTime("not a date", { now }), "");
   assert.equal(formatRelativeTime(Date.now()), "now");
+});
+
+test("a rounded time that fills a unit is said in that unit", () => {
+  const ago = (seconds: number) => formatRelativeTime(now - seconds * 1000, { now, timeZone: "UTC", absoluteAfterDays: 1000 });
+  const day = 86_400;
+  assert.equal(ago(59 * 60 + 45), "1 hour ago");
+  assert.equal(ago(23 * 3600 + 40 * 60), "yesterday");
+  assert.equal(ago(6.6 * day), "1 week ago");
+  assert.equal(ago(10 * day), "1 week ago");
+  assert.equal(ago(29 * day), "4 weeks ago");
+  assert.equal(ago(354 * day), "1 year ago");
+});
+
+test("a day is one of the calendar: yesterday is never the day before it", () => {
+  // Wednesday at 10:00 in UTC, 11:00 in Madrid.
+  const wednesday = Date.UTC(2026, 11, 23, 10);
+  const said = (iso: string, options = {}) => formatRelativeTime(iso, { now: wednesday, timeZone: "UTC", ...options });
+  assert.equal(said("2026-12-22T09:00Z"), "yesterday");
+  assert.equal(said("2026-12-21T23:30Z"), "2 days ago");
+  assert.equal(said("2026-12-21T23:30Z", { timeZone: "Europe/Madrid" }), "yesterday");
+  assert.equal(said("2026-12-21T09:00Z", { locale: "es" }), "anteayer");
+  assert.equal(said("2026-12-24T13:00Z"), "tomorrow");
+  assert.equal(formatRelativeTime("2026-12-22T00:10Z", { now: Date.UTC(2026, 11, 22, 23, 50), timeZone: "UTC" }), "today");
+});
+
+test("a page that stays open while the device changes its zone writes the new hours", () => {
+  const before = process.env.TZ;
+  try {
+    process.env.TZ = "Europe/Madrid";
+    const written = () => spaced(formatDate("2026-12-25T10:00Z", { now: Date.UTC(2026, 11, 25, 12) }));
+    assert.equal(written(), "Dec 25, 2026, 11:00 AM");
+    process.env.TZ = "America/New_York";
+    assert.equal(written(), "Dec 25, 2026, 5:00 AM");
+  } finally {
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+  }
 });
 
 test("the 0.13 signatures still answer the same", () => {
