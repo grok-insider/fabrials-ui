@@ -7,12 +7,12 @@ import { readTokens } from "./tokens.mjs";
 const sheet = new URL("../packages/ui/src/tokens.css", import.meta.url);
 const target = new URL("../crates/fabrials-theme/src/tokens.rs", import.meta.url);
 
-/** Each role of `ThemePalette`, the token it takes and what it is for. */
+/** Each role of `ThemePalette`, the token it takes (or a mix of two) and what it is for. */
 const ROLES = [
   ["page", "background", "The ground of a window."],
   ["sidebar", "sidebar", "The rail beside it."],
   ["surface", "card", "A plate, one step from the page."],
-  ["raised", "fui-surface-hover", "A plate's own next step: a row under the pointer."],
+  ["raised", "color-mix(in oklab, var(--accent) 50%, var(--card))", "Half way from a plate to a chosen row: a row under the pointer."],
   ["active", "accent", "A chosen row, a quiet solid fill."],
   ["overlay", "popover", "What floats: a menu, a dialog, a dictation pill."],
   ["sunken", "fui-field", "A well: a field, an editor."],
@@ -62,7 +62,10 @@ const NUMBERS = [
 /** A Rust `f32` literal without the noise of binary fractions. */
 const float = (number) => { const text = String(Number(number.toFixed(4))); return text.includes(".") ? text : `${text}.0`; };
 /** A length in pixels, or a time in seconds, of a token or written out. */
-const measure = (value) => float(parseFloat(value) * (value.endsWith("rem") ? 16 : value.endsWith("ms") ? 0.001 : 1));
+function measure(value) {
+  if (!/^[\d.]+(px|rem|ms|s)$/.test(value)) throw new Error(`Not a measure this script can write: ${value}`);
+  return float(parseFloat(value) * (value.endsWith("rem") ? 16 : value.endsWith("ms") ? 0.001 : 1));
+}
 
 /** A colour as `[lightness, a, b, alpha]` of Oklab: `oklch()`, or `color-mix()` of one with another or with `transparent`. */
 function colour(value, tokens) {
@@ -88,7 +91,7 @@ function rust([l, a, b, alpha]) {
 export function nativeTheme(css) {
   const palette = (name, theme) => {
     const tokens = readTokens(css, theme);
-    const of = (token) => rust(colour(tokens[token], tokens));
+    const of = (token) => rust(colour(tokens[token] ?? token, tokens));
     return [
       `/// The ${theme} theme.`,
       `pub const ${name}: ThemePalette = ThemePalette {`,
@@ -111,8 +114,9 @@ export function nativeTheme(css) {
     "#[derive(Clone, Copy, Debug, PartialEq)]",
     "pub struct ThemePalette {",
     "    pub dark: bool,",
-    ...ROLES.flatMap(([role, token, note]) => [`    /// ${note} \`--${token}\``, `    pub ${role}: Oklch,`]),
-    "    /// The filament, from ember to white heat, for what is alive now and only while it is. `--fui-light-1` to `-3`",
+    ...ROLES.flatMap(([role, token, note]) => [`    /// ${note}${token.startsWith("color-mix") ? "" : ` \`--${token}\``}`, `    pub ${role}: Oklch,`]),
+    "    /// The filament, for what is alive now and only while it is: its body, its hot core and its cool tail. A light that runs",
+    "    /// goes third, first, second. `--fui-light-1` to `-3`",
     "    pub light: [Oklch; 3],",
     "}",
     "",

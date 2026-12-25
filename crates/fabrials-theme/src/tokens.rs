@@ -12,7 +12,7 @@ pub struct ThemePalette {
     pub sidebar: Oklch,
     /// A plate, one step from the page. `--card`
     pub surface: Oklch,
-    /// A plate's own next step: a row under the pointer. `--fui-surface-hover`
+    /// Half way from a plate to a chosen row: a row under the pointer.
     pub raised: Oklch,
     /// A chosen row, a quiet solid fill. `--accent`
     pub active: Oklch,
@@ -56,7 +56,8 @@ pub struct ThemePalette {
     pub light_ink: Oklch,
     /// What covers the window under a dialog. `--fui-scrim`
     pub scrim: Oklch,
-    /// The filament, from ember to white heat, for what is alive now and only while it is. `--fui-light-1` to `-3`
+    /// The filament, for what is alive now and only while it is: its body, its hot core and its cool tail. A light that runs
+    /// goes third, first, second. `--fui-light-1` to `-3`
     pub light: [Oklch; 3],
 }
 
@@ -66,7 +67,7 @@ pub const CARBON: ThemePalette = ThemePalette {
     page: oklch(0.115, 0.0, 0.0),
     sidebar: oklch(0.145, 0.0, 0.0),
     surface: oklch(0.178, 0.0, 0.0),
-    raised: oklch(0.213, 0.0, 0.0),
+    raised: oklch(0.2115, 0.0, 0.0),
     active: oklch(0.245, 0.0, 0.0),
     overlay: oklch(0.209, 0.0, 0.0),
     sunken: oklch(0.145, 0.0, 0.0),
@@ -101,7 +102,7 @@ pub const PAPER: ThemePalette = ThemePalette {
     page: oklch(0.988, 0.0, 0.0),
     sidebar: oklch(0.968, 0.0, 0.0),
     surface: oklch(0.968, 0.0, 0.0),
-    raised: oklch(0.9307, 0.0, 0.0),
+    raised: oklch(0.949, 0.0, 0.0),
     active: oklch(0.93, 0.0, 0.0),
     overlay: oklch(1.0, 0.0, 0.0),
     sunken: oklch(1.0, 0.0, 0.0),
