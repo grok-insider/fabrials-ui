@@ -66,7 +66,7 @@ Seen on upgrading, without touching code.
 
 ### Words
 
-New scopes of `LabelsProvider`: `choiceGroup`, `choiceFeedback` (`correct`, `incorrect`, `partial`), `countdown` (`label`, `left`, `done`), `markedText` (for the marks and their notes), `onScreenKeyboard`, `revealCard` (`reveal`, `key`), `stepControls` and `textDiff`. A prop on the component wins. The digits of markers, numbers, counters and speeds follow the locale of the provider.
+New scopes of `LabelsProvider`: `choiceGroup`, `choiceFeedback` (`correct`, `incorrect`, `partial`), `countdown` (`label`, `left`, `done`), `markedText` (for the marks and their notes), `onScreenKeyboard`, `revealCard` (`reveal`, `key`), `stepControls` and `textDiff`. A prop on the component wins. The digits of markers, numbers, counters and speeds follow the locale of the provider. Two types are new with them: `ChoiceFeedbackLabels` and `RevealCardLabels`.
 
 ### Exports that left
 
