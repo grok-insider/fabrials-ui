@@ -91,7 +91,9 @@ export function EditableMessage({
 }: EditableMessageProps) {
   const text = useLabels("editableMessage", LABELS, labels);
   const field = useRef<HTMLTextAreaElement | null>(null);
-  const closed = useRef<"sent" | "cancelled" | null>(null);
+  // What was sent and has no answer yet: the same words are not sent twice while the host closes the editor.
+  const sent = useRef<string | null>(null);
+  const leaving = useRef(false);
   const [draft, setDraft] = useState(value);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -99,6 +101,7 @@ export function EditableMessage({
   const working = pending || sending;
   const next = draft.trim();
   const why = working ? text.pending : !next ? text.empty : next === value.trim() ? text.unchanged : null;
+  const failed = failure ?? error;
 
   useLayoutEffect(() => {
     const node = field.current;
@@ -107,30 +110,31 @@ export function EditableMessage({
     node.setSelectionRange(node.value.length, node.value.length);
   }, [autoFocus]);
 
-  // The key that opened the editor takes the focus back, once its own ref is attached.
+  // After a send or a cancel the key that opened the editor takes the focus back, once its own ref is attached.
   const target = useRef(returnFocusRef);
   target.current = returnFocusRef;
   useEffect(
     () => () => {
-      if (closed.current) target.current?.current?.focus();
+      if (leaving.current) target.current?.current?.focus();
     },
     [],
   );
 
-  // A host that keeps the editor open after a send hands it the new message: the next draft is a new send.
+  // The host's own wait is over and the editor is still open: the same words may be sent again.
   useEffect(() => {
-    closed.current = null;
-  }, [value]);
+    if (!pending) sent.current = null;
+  }, [pending]);
 
   const send = async () => {
-    if (why || closed.current === "sent") return;
-    closed.current = "sent";
+    if (why || (sent.current === next && !failed)) return;
+    sent.current = next;
+    leaving.current = true;
     setFailure(null);
     setSending(true);
     try {
       await onSubmit(next);
     } catch (reason) {
-      closed.current = null;
+      leaving.current = false;
       setFailure(reasonOf(reason, text.failed));
     } finally {
       setSending(false);
@@ -138,7 +142,7 @@ export function EditableMessage({
   };
 
   const cancel = () => {
-    closed.current = "cancelled";
+    leaving.current = true;
     onCancel();
   };
 
@@ -155,7 +159,6 @@ export function EditableMessage({
     }
   };
 
-  const failed = failure ?? error;
   return (
     <form
       {...props}
