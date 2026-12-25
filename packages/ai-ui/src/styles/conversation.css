@@ -74,6 +74,14 @@
   .fui-conversation-column > .fui-chat-message[data-role="user"]:not(:last-child) > .fui-message-actions {
     margin-block-end: calc(-1 * var(--fui-conversation-gap));
   }
+  /* Under an answer there is room for its keys whether they are there or not: nothing moves when it ends and they come. */
+  .fui-conversation-column > .fui-chat-message[data-role="assistant"] {
+    --fui-conversation-keys: calc(var(--fui-control-height-xs) + var(--fui-space-0-5));
+    margin-block-end: var(--fui-conversation-keys);
+  }
+  .fui-conversation-column > .fui-chat-message[data-role="assistant"] > .fui-message-actions {
+    margin-block-end: calc(-1 * var(--fui-conversation-keys));
+  }
   @media (min-width: 768px) and (pointer: fine) {
     .fui-conversation {
       --fui-conversation-gap: var(--fui-space-8);

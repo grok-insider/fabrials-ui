@@ -354,6 +354,21 @@ test("a question is nearer to its answer than one turn is to the next, with a mo
   }
 });
 
+test("the keys of an answer come into room that was there, so the end of an answer moves nothing", async ({ browser }) => {
+  for (const touch of [false, true]) {
+    const context = await browser.newContext({ hasTouch: touch, isMobile: touch, viewport: { width: touch ? 390 : 1280, height: 900 } });
+    const page = await context.newPage();
+    await open(page);
+    const log = logOf(boards(page).first());
+    const place = async () => ({ height: await log.evaluate((node) => node.scrollHeight), next: (await box(page.locator("#turn-5"))).y });
+    const before = await place();
+    await log.locator('[data-role="assistant"] > .fui-message-actions').evaluateAll((rows) => rows.forEach((row) => row.remove()));
+    await nextFrame(page, boards(page).first());
+    expect(await place(), touch ? "with a finger" : "with a mouse").toEqual(before);
+    await context.close();
+  }
+});
+
 test("the composer keeps the edges of the words: with a rail, without one, centred, and in either direction", async ({ page }) => {
   await open(page);
   for (const width of [390, 1280]) {

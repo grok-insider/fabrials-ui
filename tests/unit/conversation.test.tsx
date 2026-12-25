@@ -495,6 +495,10 @@ test("a question is nearer to its answer than one turn is to the next", () => {
   assert.equal(declared(styles, row)["margin-block-end"], "calc(-1 * var(--fui-conversation-gap))");
   assert.equal(declared(styles, ".fui-conversation")["--fui-conversation-gap"], "var(--fui-space-4)");
   assert.equal(declared(styles, ".fui-conversation", "(min-width: 768px) and (pointer: fine)")["--fui-conversation-gap"], "var(--fui-space-8)");
+  // Under an answer there is room for its keys, and the keys take none of their own.
+  const answer = '.fui-conversation-column > .fui-chat-message[data-role="assistant"]';
+  assert.equal(declared(styles, answer)["margin-block-end"], "var(--fui-conversation-keys)");
+  assert.equal(declared(styles, `${answer} > .fui-message-actions`)["margin-block-end"], "calc(-1 * var(--fui-conversation-keys))");
 });
 
 test("while it overflows the log's ring is drawn on the conversation, inside, above the content", () => {

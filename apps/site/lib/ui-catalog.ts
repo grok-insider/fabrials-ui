@@ -1817,7 +1817,7 @@ export const uiCatalog: UiCatalogItem[] = [
     ["ChatMessage", "MessageActions", "MessageAction", "CopyMessageAction", "MessageTimestamp"],
     [
       ["from", "ChatRole", "user, assistant or system. A user's turn is a bubble at the end of the row."],
-      ["actions", "ReactNode", "The keys under the message: a MessageActions."],
+      ["actions", "ReactNode", "The keys under the message: a MessageActions. In a Conversation an answer has room for them from its first word, so nothing moves when they come at its end."],
       ["pinActions", "boolean", "Keeps the keys in view, for the last answer. Without it they come with a pointer over the message or the focus on one of them; a touch screen always shows them. Default false."],
       ["streaming", "boolean", "The answer is still arriving: the message is aria-busy and a caret stands after its last word. Default false."],
       ["caret", "boolean", "The caret of an answer that arrives: solid while words come, blinking when none has for a while. false leaves it out, for a renderer that fades each new word in. Default true."],
