@@ -470,6 +470,7 @@ test("the page and its playground: the pieces in their page, and a message sent 
   await page.getByRole("textbox", { name: "Message" }).fill("A follow-up from the playground");
   await page.keyboard.press("Enter");
   await expect(log.getByText("A follow-up from the playground")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue("");
   await expect.poll(() => distance(log)).toBeLessThan(1);
 });
 

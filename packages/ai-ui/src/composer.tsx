@@ -53,7 +53,7 @@ export type ChatComposerProps = Omit<ComponentProps<"form">, "children" | "defau
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  /** Sends what is written, as it is written. The field is the host's to empty. */
+  /** Sends what is written, as it is written. The field is empty then, or the host's to empty when the host holds the `value`. */
   onSubmit: (value: string) => void;
   /** With it, a stop key stands in the send key's place while the host is busy, or beside it with `queueWhileBusy`. */
   onStop?: () => void;
@@ -187,6 +187,7 @@ export function ChatComposer({
     if (blocked) return;
     handBack((event?.nativeEvent as SubmitEvent | undefined)?.submitter);
     onSubmit(value);
+    if (valueProp === undefined) setValue("");
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {

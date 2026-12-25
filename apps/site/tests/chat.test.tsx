@@ -3,7 +3,7 @@
 import { Activity, useRef, useState, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { ChatMessage, Conversation, ConversationContent, EditableMessage } from "@fabrials/ai-ui";
+import { ChatComposer, ChatMessage, Conversation, ConversationContent, EditableMessage } from "@fabrials/ai-ui";
 
 afterEach(() => {
   cleanup();
@@ -63,6 +63,24 @@ describe("EditableMessage, with a host that returns nothing from onSubmit", () =
     expect(screen.getByText("At eleven")).toBeTruthy();
     expect(document.activeElement?.textContent).toBe("Edit");
   });
+});
+
+test("a composer that keeps the text itself is empty once it is sent, and the field of a host that holds it is the host's to empty", () => {
+  const onSubmit = vi.fn();
+  const onValueChange = vi.fn();
+  render(
+    <>
+      <ChatComposer defaultValue="At ten" label="Its own" onSubmit={onSubmit} onValueChange={onValueChange} />
+      <ChatComposer label="The host's" onSubmit={onSubmit} onValueChange={onValueChange} value="At eleven" />
+    </>,
+  );
+  const sent = (name: string) => {
+    const field = screen.getByLabelText<HTMLTextAreaElement>(name);
+    fireEvent.keyDown(field, { key: "Enter" });
+    return [onSubmit.mock.lastCall, onValueChange.mock.calls, field.value];
+  };
+  expect(sent("Its own")).toEqual([["At ten"], [[""]], ""]);
+  expect(sent("The host's")).toEqual([["At eleven"], [[""]], "At eleven"]);
 });
 
 test("a conversation that was hidden and comes back has no room left over from its last turn", () => {
