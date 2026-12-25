@@ -49,7 +49,7 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
         const key = (entry.target as HTMLElement).dataset.key;
         if (key === undefined) continue;
         const size = entry.borderBoxSize?.[0]?.blockSize ?? (entry.target as HTMLElement).offsetHeight;
-        if (size > 0 && Math.abs((heights.byKey.get(key) ?? -1) - size) > 0.5) {
+        if (size > 0 && Math.abs(heights.byKey.get(key)! - size) > 0.05) {
           heights.byKey.set(key, size);
           changed = true;
         }
@@ -66,13 +66,19 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
     [],
   );
 
-  const measure = useCallback((node: HTMLElement | null) => {
-    if (!node) return;
-    const watcher = observer();
-    watcher?.observe(node);
-    return () => watcher?.unobserve(node);
-    // The observer is created once and kept in a ref.
-  }, []);
+  const measure = useCallback(
+    (node: HTMLElement | null) => {
+      if (!node) return;
+      // Until it is read a row is as tall as the estimate, and if it really is, nothing is drawn again.
+      const key = node.dataset.key!;
+      if (!heights.byKey.has(key)) heights.byKey.set(key, estimate);
+      const watcher = observer();
+      watcher?.observe(node);
+      return () => watcher?.unobserve(node);
+      // The map is one for the life of the list, and the observer is created once and kept in a ref.
+    },
+    [estimate, heights.byKey],
+  );
 
   const count = keys.length;
   const [start, end] = useScrollWindow(

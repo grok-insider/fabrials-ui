@@ -126,10 +126,11 @@ test("a virtual listbox and a spreadsheet render when their rows change, not at 
         { steps, by },
       );
     await scroll(2, row * 10);
-    // In the height of a row, the first and the last one drawn change once each, and what comes in is measured.
+    // In the height of a row the first and the last one drawn change once each. One that is as tall as the list was told is not
+    // drawn again for having been measured.
     const commits = await scroll(Math.ceil(row / 2), 2);
     expect(commits, story).toBeGreaterThan(0);
-    expect(commits, story).toBeLessThanOrEqual(4);
+    expect(commits, story).toBeLessThanOrEqual(2);
   }
 });
 
