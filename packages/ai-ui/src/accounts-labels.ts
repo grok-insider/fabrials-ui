@@ -1,10 +1,10 @@
-import { plural } from "@fabrials/ui";
+import { plural, type HeadingLevel } from "@fabrials/ui";
 import type { ImportState, MigrationDirection } from "./contracts";
 
 // Every word the accounts and usage family says: one object of English defaults for each piece. A label that interpolates or
 // counts is a function, so a language can put the parts in its own order.
 
-export type AccountsHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+export type AccountsHeadingLevel = HeadingLevel;
 
 /** Some of a piece's words, and some of a group of them (`expiry`, `kinds`, `phases`): what is left out keeps its default. */
 export type SomeOf<Labels> = {

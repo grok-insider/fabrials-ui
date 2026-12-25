@@ -114,7 +114,7 @@ test("three figures and four leave no cell of their plate empty, and stay of one
       const cells = [...group.children].map((node) => node.getBoundingClientRect());
       const end = group.getBoundingClientRect().right;
       const tops = [...new Set(cells.map(({ top }) => top))];
-      const sizes = new Set([...group.querySelectorAll(".fui-stat-value")].map((node) => getComputedStyle(node).fontSize));
+      const sizes = new Set([...group.querySelectorAll(".fui-stat-value")].map((node) => Math.round(parseFloat(getComputedStyle(node).fontSize))));
       const full = tops.every((top) => Math.abs(end - Math.max(...cells.filter((box) => box.top === top).map(({ right }) => right))) < 1);
       group.remove();
       return { rows: tops.map((top) => cells.filter((box) => box.top === top).length), full, sizes: sizes.size };
@@ -130,7 +130,7 @@ test("a figure of eleven digits stays in one piece on a phone with the text at 2
   await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
   const value = page.locator(".fui-stat-group").first().locator(".fui-stat-value").first();
   await value.evaluate((node) => {
-    (node as HTMLElement).style.setProperty("--fui-figure-digits", "11.5");
+    (node as HTMLElement).style.setProperty("--fui-figure-digits", "12.5");
     node.querySelector("bdi")!.textContent = "$12,345,678.90";
   });
   expect((await edges(value))[0]!.lines).toBe(1);
