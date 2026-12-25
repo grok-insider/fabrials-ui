@@ -165,6 +165,8 @@ export function SidePanel({
                   }}
                   onPointerDown={(event) => {
                     if (event.button !== 0) return;
+                    // The focus stays where a person writes, and Safari selects no text on the way.
+                    event.preventDefault();
                     event.currentTarget.setPointerCapture(event.pointerId);
                     drag.current = { x: event.clientX, to: size };
                   }}

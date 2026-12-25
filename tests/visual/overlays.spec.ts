@@ -930,12 +930,15 @@ for (const [story, towards] of [["side-panels", -1], ["side-panels-rtl", 1]] as 
     const width = async () => Math.round((await panel(page).boundingBox())!.width);
     const box = (await handle.boundingBox())!;
     const x = box.x + box.width / 2;
+    const note = panel(page).getByRole("textbox");
+    await note.focus();
     await page.mouse.move(x, box.y + 200);
     await page.mouse.down();
     await page.mouse.move(x + 70 * towards, box.y + 230, { steps: 5 });
     expect(await width()).toBe(430);
     expect(await page.evaluate(() => String(getSelection()))).toBe("");
     await page.mouse.up();
+    await expect(note, "who drags goes on writing").toBeFocused();
     await expect(handle).toHaveAttribute("aria-valuenow", "430");
     expect(await width()).toBe(430);
     // The button that asks for a menu does not drag.
