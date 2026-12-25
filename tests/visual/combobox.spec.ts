@@ -72,6 +72,17 @@ test("typing filters the list, and a query with no match says so in a polite sta
   await expect(status).toHaveAttribute("aria-live", "polite");
 });
 
+test("a field named by its label alone keeps that name while its list is open", async ({ page }) => {
+  await open(page);
+  const input = field(page, "Workspace");
+  await expect(input).not.toHaveAttribute("aria-label");
+  await input.click();
+  await expect(options(page)).toHaveCount(6);
+  const label = page.locator('label[for="workspace"]');
+  expect(await label.evaluate((node) => node.closest('[aria-hidden="true"]') === null)).toBe(true);
+  expect((await new AxeBuilder({ page }).withRules(["label"]).analyze()).violations).toEqual([]);
+});
+
 test("the arrows move the highlight, Enter chooses and closes, and the field shows the choice", async ({ page }) => {
   await open(page);
   const input = field(page, "Workspace");

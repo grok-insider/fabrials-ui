@@ -463,7 +463,7 @@ test("ChoiceGroup, one answer: a radiogroup of tiles whose names are their conte
       </ChoiceOption>
     </ChoiceGroup>,
   );
-  assert.match(html, /^<div role="radiogroup" data-slot="choice-group" data-orientation="vertical" aria-label="Evening" class="fui-choice-group">/);
+  assert.match(html, /^<div data-base-ui-composite-root="" role="radiogroup" data-slot="choice-group" data-orientation="vertical" aria-label="Evening" class="fui-choice-group">/);
   const options = tags(html, /<span [^>]*role="radio"[^>]*>/g);
   assert.equal(options.length, 2);
   assert.match(options[0]!, /aria-checked="false"/);
