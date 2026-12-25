@@ -133,7 +133,7 @@ The demos of countdown, choice-group, reveal-card and step-controls are gone fro
 - `docs/requests.md:29` (no timer), `:35` (no answer options), `:36` (no flashcard) and `:51` (no on-screen keyboard): answered in 0.12, and Radiant has since dropped the screens that asked (its commits `8db6bff` and `68e013a`).
 - `docs/requests.md:37` (no transport for steps) stays open, with `StepControls` as the answer: Radiant still draws one in `features/algorithm/view.tsx` and `features/simulation/view.tsx`.
 - `docs/requests.md:83` (the glyphs of `OnScreenKeyboard` are small): answered. They are 20 px on a line of 32.
-- Open, for the copy keys: `CopyButton` still renames itself "Copied" and says nothing when the clipboard refuses. The keys on code keep their name and say both. One of the two should win.
+- For the copy keys: done. `CopyButton` keeps its name as the keys on code do, its mark says what came of the copy, and a clipboard that refuses is said ("Couldn't copy", `failedLabel`).
 
 ## Tokens
 

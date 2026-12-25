@@ -5,7 +5,8 @@ import { CopyStatus } from "./copy-status";
 import { IconKey } from "./icon-key";
 import { useCopy } from "./use-copy";
 
-const GLYPHS = { idle: Copy, copied: Check, failed: OctagonX };
+/** What came of a copy, on the key that made it. */
+export const COPY_GLYPHS = { idle: Copy, copied: Check, failed: OctagonX };
 
 export type CopyKeyProps = { text: string; labels: { copy: string; copied: string; copyFailed: string } };
 
@@ -15,11 +16,18 @@ export type CopyKeyProps = { text: string; labels: { copy: string; copied: strin
  */
 export function CopyKey({ text, labels }: CopyKeyProps) {
   const { status, copy } = useCopy();
-  const Glyph = GLYPHS[status];
+  const Glyph = COPY_GLYPHS[status];
   return (
     <span className="fui-copy-key" data-state={status === "idle" ? undefined : status}>
       <CopyStatus failedClassName="fui-copy-key-failure" labels={{ copied: labels.copied, failed: labels.copyFailed }} status={status} />
-      <IconKey className="fui-copy-button" data-copied={status === "copied" || undefined} label={labels.copy} size="sm" onClick={() => void copy(text)}>
+      <IconKey
+        className="fui-copy-button"
+        data-copied={status === "copied" || undefined}
+        data-failed={status === "failed" || undefined}
+        label={labels.copy}
+        size="sm"
+        onClick={() => void copy(text)}
+      >
         <Glyph aria-hidden />
       </IconKey>
     </span>

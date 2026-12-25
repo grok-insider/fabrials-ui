@@ -585,6 +585,9 @@
   .fui-copy-button[data-copied] {
     color: var(--fui-success-ink);
   }
+  .fui-copy-button[data-failed] {
+    color: var(--fui-danger-ink);
+  }
   .fui-back-button-icon:dir(rtl) {
     scale: -1 1;
   }
