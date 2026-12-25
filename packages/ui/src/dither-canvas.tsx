@@ -97,8 +97,8 @@ function resolveRamp(canvas: HTMLCanvasElement, colors: string[]): Rgb[] {
 
 /** The pixel width and height of a picture, whichever kind it is. */
 function pictureSize(source: CanvasImageSource): DitherSize {
-  if (typeof HTMLImageElement !== "undefined" && source instanceof HTMLImageElement) return { width: source.naturalWidth, height: source.naturalHeight };
-  if (typeof HTMLVideoElement !== "undefined" && source instanceof HTMLVideoElement) return { width: source.videoWidth, height: source.videoHeight };
+  if (source instanceof HTMLImageElement) return { width: source.naturalWidth, height: source.naturalHeight };
+  if (source instanceof HTMLVideoElement) return { width: source.videoWidth, height: source.videoHeight };
   const sized = source as { width?: number; height?: number };
   return { width: sized.width ?? 0, height: sized.height ?? 0 };
 }
@@ -248,38 +248,23 @@ export function DitherCanvas({
       }
     };
 
-    if (typeof source === "string") {
-      const image = new Image();
-      image.crossOrigin = "anonymous";
-      image.decoding = "async";
-      image.onload = () => {
+    if (typeof source === "string" || (source instanceof HTMLImageElement && !(source.complete && source.naturalWidth))) {
+      const image = typeof source === "string" ? new Image() : source;
+      const settled = (event: Event) => {
         if (cancelled) return;
-        picture = image;
+        if (event.type === "load") picture = image;
+        else report("load");
         paint();
       };
-      image.onerror = () => {
-        if (cancelled) return;
-        report("load");
-        paint();
-      };
-      image.src = source;
-    } else if (source && typeof HTMLImageElement !== "undefined" && source instanceof HTMLImageElement && !(source.complete && source.naturalWidth > 0)) {
-      const settled = source;
-      const onLoad = () => {
-        if (cancelled) return;
-        picture = settled;
-        paint();
-      };
-      const onFail = () => {
-        if (cancelled) return;
-        report("load");
-        paint();
-      };
-      settled.addEventListener("load", onLoad);
-      settled.addEventListener("error", onFail);
-    } else if (source) {
-      picture = source;
-    }
+      // One that had failed before it came here does not say so again.
+      if (image.complete && image.currentSrc) report("load");
+      image.addEventListener("load", settled);
+      image.addEventListener("error", settled);
+      if (typeof source === "string") {
+        image.crossOrigin = "anonymous";
+        image.src = source;
+      }
+    } else if (source) picture = source;
 
     let frame = 0;
     const animate = Boolean(field) && Boolean(reveal) && !canvas.dataset.revealed && !prefersReducedMotion();
