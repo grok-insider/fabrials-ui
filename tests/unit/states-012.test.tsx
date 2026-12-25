@@ -657,11 +657,17 @@ test("an inline confirm is a neutral fill, destructive or not, and scrolls clear
   assert.equal(confirm.background, "var(--fui-fill)");
   assert.equal(confirm["border-radius"], "var(--fui-radius-plate)");
   assert.equal(confirm["box-shadow"], undefined);
+  // Its words start where those of a notice do, and are 14 px in a page of any text size.
+  const notice = declared(styles, ".fui-alert");
+  assert.deepEqual([confirm.border, confirm.padding], [undefined, notice.padding.split(" ").at(-1)]);
+  assert.deepEqual([confirm["font-size"], confirm["line-height"]], [notice["font-size"], notice["line-height"]]);
   // The answer is what is red. Where a fill is nothing the block keeps an edge, a heavier one when the answer destroys something.
   assert.deepEqual(declared(styles, ".fui-inline-confirm[data-destructive]"), {});
-  assert.equal(declared(styles, ".fui-inline-confirm", "(forced-colors: active)")["border-color"], "GrayText");
+  assert.equal(declared(styles, ".fui-inline-confirm", "(forced-colors: active)").border, "1px solid GrayText");
   assert.equal(declared(styles, ".fui-inline-confirm[data-destructive]", "(forced-colors: active)").border, "2px solid CanvasText");
-  assert.equal(declared(styles, ".fui-confirm-error").color, "var(--fui-danger-ink)");
+  // What went wrong is said in the ink of the question, and only its glyph is red.
+  assert.equal(declared(styles, ".fui-confirm-error").color, undefined);
+  assert.equal(declared(styles, ".fui-confirm-error > svg").color, "var(--fui-danger-ink)");
 });
 
 test("the countdown is a neutral fill, and its tone is the ink of the glyph and the figure: nothing else about it changes", () => {
@@ -703,7 +709,7 @@ test("the back arrow turns round in right to left", () => {
 test("forced colors: a fill keeps an edge, and a destructive question a heavier one", () => {
   const active = "(forced-colors: active)";
   const forced = (selector: string) => declared(styles, selector, active);
-  assert.equal(forced(".fui-inline-confirm")["border-color"], "GrayText");
+  assert.equal(forced(".fui-inline-confirm").border, "1px solid GrayText");
   assert.equal(forced(".fui-inline-confirm[data-destructive]").border, "2px solid CanvasText");
   assert.equal(forced(".fui-countdown").outline, "1px solid CanvasText");
   for (const rule of own) if (String(rule.at).includes(active)) assert.doesNotMatch(String(rule.declarations), /var\(--(?!fui-space)/, String(rule.selectors));
