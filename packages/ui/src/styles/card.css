@@ -115,8 +115,10 @@
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
+  /* Its rows answer to its width, so it takes none from them: this is the one it has where a parent asks for it. */
   .fui-item-group {
     container: fui-item-group / inline-size;
+    contain-intrinsic-inline-size: 20rem;
     margin: 0;
     padding: 0;
     list-style: none;

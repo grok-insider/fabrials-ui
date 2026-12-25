@@ -271,9 +271,11 @@
   }
   /* One plate: the figures share it and a soft line, short of the plate's edges, stands between them. Each figure draws the line
      on its start side and above it; the plate clips the ones of the first column and the first row. A cell has a width of its
-     own, so a figure can be measured against it; a Stat laid out by a host may take its width from its figure. */
+     own, so a figure can be measured against it; a Stat laid out by a host may take its width from its figure. A cell measured
+     that way has no width to offer a parent that takes its own from what it holds, so it says one: that of a narrow cell. */
   .fui-stat-group > .fui-stat {
     container: fui-stat / inline-size;
+    contain-intrinsic-inline-size: 7rem;
     border: 0;
     border-radius: 0;
     background: transparent;

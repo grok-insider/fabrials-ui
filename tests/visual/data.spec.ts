@@ -363,6 +363,20 @@ test("a strip in a row that centres what is in it takes the width there is", asy
   expect(wide[1]).toBeGreaterThan(3);
 });
 
+test("figures of a group and rows of a list have a width in a parent that is as wide as what it holds", async ({ page }) => {
+  for (const [story, part, width] of [["components-stat--overview", ".fui-stat-group", 152], ["tests-structure--items", ".fui-item-group", 320]] as const) {
+    await open(page, { story });
+    const wide = await page.locator(part).first().evaluate((node) => {
+      const box = document.createElement("div");
+      box.style.inlineSize = "fit-content";
+      node.before(box);
+      box.append(node);
+      return node.getBoundingClientRect().width;
+    });
+    expect(wide, part).toBe(width);
+  }
+});
+
 // ---------------------------------------------------------------- hidden tables
 
 for (const { name, story, table } of [
