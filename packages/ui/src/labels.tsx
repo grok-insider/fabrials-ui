@@ -7,6 +7,7 @@ import type { AlertLabels } from "./alert";
 import type { BulkActionsLabels } from "./bulk-actions";
 import type { CalendarLabels, DatePickerLabels } from "./calendar";
 import type { ColorRampLabels, SeriesChartLabels } from "./chart";
+import type { ChoiceFeedbackLabels, ChoiceGroupLabels } from "./choice-group";
 import type { CodePanelLabels } from "./code-panel";
 import type { CountLabels } from "./count";
 import type { DropOverlayLabels } from "./drop-overlay";
@@ -41,6 +42,8 @@ export interface FabrialsLabels {
   bulkActions?: Partial<BulkActionsLabels>;
   calendar?: Partial<CalendarLabels>;
   chart?: Partial<SeriesChartLabels>;
+  choiceFeedback?: Partial<ChoiceFeedbackLabels>;
+  choiceGroup?: Partial<ChoiceGroupLabels>;
   codePanel?: Partial<CodePanelLabels>;
   collectionToolbar?: Partial<CollectionToolbarLabels>;
   colorRamp?: Partial<ColorRampLabels>;

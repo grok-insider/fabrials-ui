@@ -84,7 +84,8 @@
   .fui-number-field-step[data-disabled],
   .fui-filter-chip-remove:is(:disabled, [aria-disabled="true"]),
   .fui-combobox-chip-remove[aria-disabled="true"],
-  .fui-dropzone[data-disabled] .fui-dropzone-icon {
+  .fui-dropzone[data-disabled] .fui-dropzone-icon,
+  .fui-choice-option[data-disabled] {
     --fui-quiet: currentColor;
     color: color-mix(in oklab, var(--foreground) 45%, var(--background));
     cursor: not-allowed;

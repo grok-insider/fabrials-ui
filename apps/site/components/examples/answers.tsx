@@ -155,7 +155,7 @@ export function Evening() {
       id: "answered",
       title: "Answered",
       description:
-        "A `result` on the group turns it read-only and marks the pick as right or wrong; `missed` marks the right answer that was not picked. Each mark is an icon and a word, and `ChoiceFeedback` says what became of the answer.",
+        "A `result` on the group turns it read-only and marks the pick as right or wrong; `missed` marks the right answer that was not picked. Each mark is a glyph and a word a screen reader hears, and `ChoiceFeedback` says what became of the answer.",
       code: `<ChoiceGroup result="incorrect" value="bonjour" aria-label="Evening, answered">
   <ChoiceOption value="bonjour">Bonjour</ChoiceOption>
   <ChoiceOption value="bonsoir" result="missed">Bonsoir</ChoiceOption>

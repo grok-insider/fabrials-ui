@@ -104,7 +104,7 @@ const RANGES: TextRange[] = [
 
 function Bench() {
   return (
-    <Page description="Answer tiles, a card that reveals, ratings, step controls, a segmented and a marked progress bar, a marked text and a diff, each in fixed states." title="Answers and steps">
+    <Page description="The answers to a question, a card that reveals, ratings, step controls, a marked text and a diff, each in fixed states." title="Answers and steps">
       <Block title="One answer" description="Letters, their keys (B picks the second), an option a hint ruled out, and a field beside it where the same key is only a letter.">
         <Frame width={480}>
           <Evening />
@@ -140,6 +140,31 @@ function Bench() {
               <ChoiceOption value="no">I do not</ChoiceOption>
             </ChoiceGroup>
           </div>
+        </Frame>
+      </Block>
+      <Block title="Off, and answers written right to left" description="A group that takes no answer, with one picked. Then Hebrew and Arabic answers in a left-to-right page: each reads in its own direction and starts where the others do.">
+        <Frame width={480}>
+          <ChoiceGroup aria-label="Time is up" defaultValue="bonsoir" disabled>
+            <ChoiceOption value="bonjour">
+              <span lang="fr">Bonjour</span>
+            </ChoiceOption>
+            <ChoiceOption description="From about six." value="bonsoir">
+              <span lang="fr">Bonsoir</span>
+            </ChoiceOption>
+          </ChoiceGroup>
+        </Frame>
+        <Frame width={480}>
+          <ChoiceGroup aria-label="Which of these is a question?" defaultValue="arabic">
+            <ChoiceOption value="hebrew">
+              <span lang="he">ערב טוב, נועה.</span>
+            </ChoiceOption>
+            <ChoiceOption description="أول الشهر أو آخره." value="arabic">
+              <span lang="ar">متى يبدأ الدرس 12؟</span>
+            </ChoiceOption>
+            <ChoiceOption value="french">
+              <span lang="fr">Bonsoir, Noa.</span>
+            </ChoiceOption>
+          </ChoiceGroup>
         </Frame>
       </Block>
       <Block title="Answered" description="A right pick; a wrong pick with the right answer it missed; several answers marked one by one. Each has its panel.">
@@ -199,7 +224,7 @@ function Bench() {
           </Frame>
         </div>
       </Block>
-      <Block title="Right to left" description="An Arabic question: the keycap at the right, the tick at the left, and a step bar whose chevrons turn.">
+      <Block title="Right to left" description="An Arabic question: the number at the right, the room of the verdict at the left, and a step bar whose chevrons turn.">
         <Frame dir="rtl" width={480}>
           <div lang="ar" style={stack}>
             <p id="q-ar" style={question}>

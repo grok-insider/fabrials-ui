@@ -79,15 +79,15 @@ test("a hotkey is allowed only without Ctrl, Alt or Meta, outside an IME, a fiel
 });
 
 test("markers: A to Z, then none; numbers in the reader's digits; nothing for none or a place that is not one", () => {
-  assert.deepEqual([0, 1, 2, 25].map((index) => choiceMarker(index, "letters")), ["A", "B", "C", "Z"]);
-  assert.equal(choiceMarker(26, "letters"), "");
-  assert.deepEqual([0, 1, 8, 9, 41].map((index) => choiceMarker(index, "numbers")), ["1", "2", "9", "10", "42"]);
+  assert.deepEqual([0, 1, 2, 25].map((index) => choiceMarker(index, "letters", "en")), ["A", "B", "C", "Z"]);
+  assert.equal(choiceMarker(26, "letters", "en"), "");
+  assert.deepEqual([0, 1, 8, 9, 41].map((index) => choiceMarker(index, "numbers", "en")), ["1", "2", "9", "10", "42"]);
   assert.deepEqual([0, 1, 11].map((index) => choiceMarker(index, "numbers", "ar-EG")), ["١", "٢", "١٢"]);
-  assert.equal(choiceMarker(1233, "numbers", "en"), "1234", "no grouping in a keycap");
-  for (const index of [0, 5]) assert.equal(choiceMarker(index, "none"), "");
+  assert.equal(choiceMarker(1233, "numbers", "en"), "1234", "a place is not grouped in thousands");
+  for (const index of [0, 5]) assert.equal(choiceMarker(index, "none", "en"), "");
   for (const bad of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
-    assert.equal(choiceMarker(bad, "letters"), "");
-    assert.equal(choiceMarker(bad, "numbers"), "");
+    assert.equal(choiceMarker(bad, "letters", "en"), "");
+    assert.equal(choiceMarker(bad, "numbers", "en"), "");
     assert.equal(choiceKey(bad, "letters"), undefined);
     assert.equal(choiceKey(bad, "numbers"), undefined);
   }
@@ -100,7 +100,7 @@ test("keys: a to z beside letters, 1 to 9 otherwise, none past them; a press mat
   assert.equal(matchesChoiceKey("B", "b"), true);
   assert.equal(matchesChoiceKey("c", "b"), false);
   assert.equal(matchesChoiceKey("2", "2", "٢"), true);
-  assert.equal(matchesChoiceKey("٢", "2", "٢"), true, "the digit as printed on the keycap");
+  assert.equal(matchesChoiceKey("٢", "2", "٢"), true, "the digit as printed");
   assert.equal(matchesChoiceKey("٣", "2", "٢"), false);
   assert.equal(matchesChoiceKey("b", undefined, "B"), false, "an option without a key has none");
   assert.equal(matchesChoiceKey("", "b"), false);
@@ -436,7 +436,7 @@ test("diffWords: two long texts with nothing in common still rebuild both (no ta
 
 // ------------------------------------------------------------------------------------------------------------ markup
 
-test("ChoiceGroup, one answer: a radiogroup of tiles whose names are their content, each with a hidden keycap", () => {
+test("ChoiceGroup, one answer: a radiogroup whose options are named by their content, each after a letter nobody is read", () => {
   const html = renderToStaticMarkup(
     <ChoiceGroup aria-label="Evening" defaultValue="b">
       <ChoiceOption value="a">
@@ -458,16 +458,16 @@ test("ChoiceGroup, one answer: a radiogroup of tiles whose names are their conte
     assert.doesNotMatch(option, /aria-label=|aria-keyshortcuts|data-choice-key/, "no aria-label over the answer, no key without shortcuts");
   }
   assert.deepEqual(tags(html, /<span aria-hidden="true" class="fui-choice-marker">[^<]*<\/span>/g).map((tag) => tag.replace(/<[^>]+>/g, "")), ["A", "B"]);
-  assert.match(html, /<span class="fui-choice-label" id="[^"]+"><span lang="fr">Bonjour<\/span><\/span>/);
+  assert.match(html, /<span class="fui-choice-label" dir="auto" id="[^"]+"><span lang="fr">Bonjour<\/span><\/span>/, "in the direction it is written in");
   // A second line describes the option and stays out of its name.
-  const label = html.match(/<span class="fui-choice-label" id="([^"]+)">Bonsoir/)![1]!;
-  const description = html.match(/<span class="fui-choice-description" id="([^"]+)">From six\.<\/span>/)![1]!;
+  const label = html.match(/<span class="fui-choice-label" dir="auto" id="([^"]+)">Bonsoir/)![1]!;
+  const description = html.match(/<span class="fui-choice-description" dir="auto" id="([^"]+)">From six\.<\/span>/)![1]!;
   assert.match(options[1]!, new RegExp(`aria-labelledby="${label}"`));
   assert.match(options[1]!, new RegExp(`aria-describedby="${description}"`));
   assert.doesNotMatch(options[0]!, /aria-labelledby|aria-describedby/);
-  // The pick shows a tick; the other tile keeps the room for one.
-  assert.equal(tags(html, /class="lucide lucide-check"/g).length, 1);
-  assert.equal(tags(html, /class="fui-choice-state"/g).length, 2);
+  // The pick has no glyph until it is judged; every option keeps the room for one.
+  assert.doesNotMatch(html, /<svg/);
+  assert.equal(tags(html, /<span class="fui-choice-state"><\/span>/g).length, 2);
   assert.doesNotMatch(html, /data-readonly|aria-readonly/);
 });
 
@@ -618,9 +618,9 @@ test("ChoiceGroup: layout says itself in attributes the stylesheet reads", () =>
 
 test("ChoiceFeedback: always a polite status, an icon and the verdict in words", () => {
   const correct = renderToStaticMarkup(<ChoiceFeedback tone="correct">Said in the evening.</ChoiceFeedback>);
-  assert.match(correct, /^<div role="status" data-slot="choice-feedback" data-variant="success" class="fui-alert fui-choice-feedback" data-tone="correct">/);
+  assert.match(correct, /^<div role="status" data-slot="choice-feedback" data-variant="success" data-tone="correct" class="fui-alert fui-choice-feedback">/);
   assert.match(correct, /<svg[^>]*lucide-circle-check[^>]*aria-hidden="true"/);
-  assert.match(correct, /<div class="fui-alert-title">Correct<\/div><div class="fui-choice-feedback-body">Said in the evening\.<\/div>/);
+  assert.match(correct, /<div class="fui-alert-title">Correct<\/div><div class="fui-description fui-alert-description">Said in the evening\.<\/div>/);
   const wrong = renderToStaticMarkup(<ChoiceFeedback tone="incorrect" />);
   assert.equal(attribute(wrong, "role"), "status", "a wrong answer is not an alert");
   assert.equal(attribute(wrong, "data-variant"), "destructive");
@@ -632,6 +632,24 @@ test("ChoiceFeedback: always a polite status, an icon and the verdict in words",
   assert.match(renderToStaticMarkup(<ChoiceFeedback title="Richtig" tone="correct" />), /<div class="fui-alert-title">Richtig<\/div>/);
   assert.doesNotMatch(renderToStaticMarkup(<ChoiceFeedback title={null} tone="correct" />), /fui-alert-title/);
   assert.match(renderToStaticMarkup(<ChoiceFeedback icon={<i>!</i>} tone="correct" />), /<i>!<\/i>/);
+});
+
+test("the answers take their words and digits from the provider, and a word of their own wins", () => {
+  const html = renderToStaticMarkup(
+    <LabelsProvider labels={{ choiceFeedback: { incorrect: "ليس تمامًا" }, choiceGroup: { incorrect: "إجابتك، خطأ", missed: "الإجابة الصحيحة" } }} locale="ar-EG">
+      <ChoiceGroup aria-label="Q" labels={{ missed: "Correct answer" }} markers="numbers" result="incorrect" value="a">
+        <ChoiceOption value="a">أ</ChoiceOption>
+        <ChoiceOption result="missed" value="b">
+          ب
+        </ChoiceOption>
+      </ChoiceGroup>
+      <ChoiceFeedback tone="incorrect" />
+      <ChoiceFeedback title="Look again" tone="incorrect" />
+    </LabelsProvider>,
+  );
+  assert.deepEqual(tags(html, /class="fui-choice-marker">[^<]*/g).map((tag) => tag.split(">")[1]), ["١", "٢"]);
+  assert.deepEqual(tags(html, /class="fui-sr-only" id="[^"]+">[^<]*/g).map((tag) => tag.split(">")[1]), [", إجابتك، خطأ", ", Correct answer"]);
+  assert.deepEqual(tags(html, /class="fui-alert-title">[^<]*/g).map((tag) => tag.split(">")[1]), ["ليس تمامًا", "Look again"]);
 });
 
 test("RevealCard: the answer's live region is there before the answer, and the card is a labelled focus target", () => {
@@ -881,37 +899,35 @@ test("the rules of answers and steps are in logical properties and tokens, and e
     }
 });
 
-test("choice tiles: a pick, a verdict and a ruled-out option each have a form that does not rest on colour", () => {
+test("an answer: a fill without an edge, one sign for the pick, and only the glyph of a verdict has a colour", () => {
   const option = declared(styles, ".fui-choice-option");
-  assert.equal(option["min-block-size"], "2.75rem");
-  assert.equal(option.border, "1px solid var(--fui-choice-edge)");
+  assert.equal(option.background, "var(--fui-fill)");
+  assert.equal(option.border, "2px solid transparent");
   assert.equal(option["border-radius"], "var(--fui-radius-md)");
-  assert.equal(declared(styles, ".fui-choice-option[data-checked]")["--fui-choice-surface"], "color-mix(in oklab, var(--brand) var(--fui-tint-strength), var(--card))");
-  assert.equal(declared(styles, ".fui-choice-option[data-checked] .fui-choice-marker").background, "var(--brand)");
-  for (const [result, tone, ink] of [["correct", "--success", "--fui-success-ink"], ["incorrect", "--destructive", "--fui-danger-ink"]]) {
-    const verdict = declared(styles, `.fui-choice-option[data-result="${result}"]`);
-    assert.equal(verdict["--fui-choice-surface"], `color-mix(in oklab, var(${tone}) var(--fui-tint-strength), var(--card))`);
-    assert.equal(verdict["--fui-choice-ink"], `var(${ink})`);
-  }
-  assert.equal(declared(styles, '.fui-choice-option[data-result="missed"]')["border-style"], "dashed");
-  assert.equal(declared(styles, ".fui-choice-option[data-ruled-out] .fui-choice-label")["text-decoration"], "line-through");
+  // One line and its room make the size of the group, which a coarse pointer grows by itself.
+  assert.equal(option.padding, "calc((var(--fui-choice-size) - 1.5rem) / 2 - 2px) calc(var(--fui-space-3) - 2px)");
+  const size = (name: string) => declared(styles, `.fui-choice-group${name}`)["--fui-choice-size"];
+  assert.deepEqual([size('[data-size="sm"]'), size(""), size('[data-size="lg"]')], ["var(--fui-control-height-sm)", "var(--fui-control-height-lg)", "3.5rem"]);
+  assert.deepEqual(declared(styles, ".fui-choice-option[data-checked]"), { "border-color": "var(--brand)" });
+  assert.equal(declared(styles, ".fui-choice-group[data-readonly] .fui-choice-option[data-checked]")["border-color"], "var(--fui-control-border-strong)");
   const marker = declared(styles, ".fui-choice-marker");
-  assert.equal(marker["border-radius"], "var(--fui-radius-xs)");
-  assert.equal(marker["font-family"], "var(--fui-font-label)");
-  assert.equal(declared(styles, ".fui-choice-state")["inline-size"], "1.125rem", "the tick's room is kept, so a pick moves nothing");
+  assert.equal(marker.color, "var(--fui-quiet, var(--muted-foreground))");
+  for (const boxed of ["background", "border", "font-family"]) assert.equal(marker[boxed], undefined, boxed);
+  // The verdict: no rule about a result but the ink of its glyph.
+  const results = own.filter(({ selectors }) => /\.fui-choice-option\[data-result/.test(String(selectors)));
+  assert.deepEqual(results.map(({ selectors, declarations }) => [String(selectors), ...declarations]), [[".fui-choice-option[data-result=\"incorrect\"] .fui-choice-state", ["color", "var(--fui-danger-ink)"]]]);
+  assert.equal(declared(styles, ".fui-choice-state").color, "var(--fui-success-ink)");
+  assert.equal(declared(styles, ".fui-choice-state")["inline-size"], "1rem", "the glyph's room is kept, so a verdict moves nothing");
+  assert.equal(declared(styles, ".fui-choice-option[data-ruled-out] .fui-choice-label")["text-decoration"], "line-through");
   // Columns: as many as fit, never more than asked for.
   const columns = declared(styles, ".fui-choice-group[data-columns]")["grid-template-columns"];
   assert.match(columns, /^repeat\(auto-fit, /);
   assert.match(columns, /var\(--fui-choice-columns\)/);
   // Hover only where there is a pointer that hovers, and not on a group that can no longer change.
-  const hovered = ".fui-choice-group:not([data-readonly]) .fui-choice-option:not([data-disabled], [data-checked]):hover";
-  assert.equal(declared(styles, hovered, "(hover: hover)")["--fui-choice-surface"], "var(--fui-surface-hover)");
-  assert.equal(declared(styles, '.fui-choice-group[data-size="sm"] .fui-choice-option', "(pointer: coarse)")["min-block-size"], "2.75rem");
-  assert.equal(forced(".fui-choice-option[data-checked]").border, "2px solid Highlight");
-  assert.deepEqual(forced(".fui-choice-option[data-checked] .fui-choice-marker"), { "forced-color-adjust": "none", "border-color": "Highlight", background: "Highlight", color: "HighlightText" });
-  assert.equal(forced('.fui-choice-option[data-result="correct"]').border, "2px solid CanvasText");
-  assert.equal(forced('.fui-choice-option[data-result="incorrect"]').border, "3px double CanvasText");
-  assert.equal(forced('.fui-choice-option[data-result="missed"]').border, "2px dashed CanvasText");
+  assert.equal(declared(styles, ".fui-choice-group:not([data-readonly]) .fui-choice-option:not([data-disabled]):hover", "(hover: hover)").background, "var(--fui-fill-hover)");
+  // Where the fills are gone the pick has the bar of a chosen row; what is off is in the grey of the system.
+  assert.equal(forced(".fui-choice-option[data-checked]::before").background, "Highlight");
+  assert.deepEqual(forced(".fui-choice-option[data-disabled]"), { "border-color": "GrayText", color: "GrayText" });
   for (const { selectors, at, declarations } of own)
     if (at.includes("@media (forced-colors: active)")) assert.doesNotMatch(String(declarations), /var\(--/, `only system colours in forced colors: ${selectors}`);
 });

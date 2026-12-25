@@ -104,11 +104,10 @@ test("after an answer the group can be read and focused but not changed, and eac
   await expect(mine).toHaveAccessibleName(/Bonjour\s*, Your answer, incorrect/);
   await expect(right).toHaveAccessibleName(/Bonsoir\s*, Correct answer/);
   await expect(wrong.getByRole("radio", { name: "Salut", exact: true })).toHaveCount(1);
-  await expect(mine.locator("svg")).toHaveCount(1);
-  await expect(right.locator("svg")).toHaveCount(1);
   await expect(mine).toHaveAttribute("data-result", "incorrect");
   await expect(right).toHaveAttribute("data-result", "missed");
-  expect(await right.evaluate((node) => getComputedStyle(node).borderTopStyle)).toBe("dashed");
+  await expect(mine.locator("svg")).toHaveClass(/lucide-circle-x/);
+  await expect(right.locator("svg")).toHaveClass("lucide lucide-check");
 
   await mine.focus();
   await expect(mine).toBeFocused();
@@ -133,49 +132,67 @@ test("after an answer the group can be read and focused but not changed, and eac
   const panel = page.locator('[data-slot="choice-feedback"][data-tone="incorrect"]');
   await expect(panel).toHaveAttribute("role", "status");
   await expect(panel).toContainText("Not quite");
-  await expect(panel.locator("svg")).toHaveCount(1);
+  await expect(panel.locator("svg:visible")).toHaveCount(1);
 });
 
-test("forced colors: a right and a wrong answer differ by icon and by the style of their edge, in one system colour", async ({ page }) => {
+test("the verdict takes the room that was kept for it, and an answer in Arabic or Hebrew starts where the others do", async ({ page }) => {
+  await open(page);
+  // Before and after an answer the words stand at the same place and the options have the same height.
+  const place = (group: string, name: RegExp) =>
+    page.getByRole("radiogroup", { name: group }).getByRole("radio", { name }).evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const label = node.querySelector(".fui-choice-label")!.getBoundingClientRect();
+      return { height: box.height, label: label.x - box.x, end: box.right - label.right };
+    });
+  expect(await place("Evening, answered right", /^Bonjour/)).toEqual({ height: 44, label: expect.any(Number), end: expect.any(Number) });
+  expect(await place("Evening, answered right", /^Bonsoir/)).toEqual(await place("Evening, answered right", /^Bonjour/));
+
+  const written = page.getByRole("radiogroup", { name: "Which of these is a question?" }).getByRole("radio");
+  const starts = await written.evaluateAll((options) =>
+    options.map((option) => {
+      const label = option.querySelector(".fui-choice-label")!;
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      return { direction: getComputedStyle(label).direction, x: Math.round(range.getBoundingClientRect().x) };
+    }),
+  );
+  expect(starts.map(({ direction }) => direction)).toEqual(["rtl", "rtl", "ltr"]);
+  expect(new Set(starts.map(({ x }) => x)).size).toBe(1);
+});
+
+test("forced colors: the pick has a bar, a verdict the shape of its glyph, and what is off the grey of the system", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await open(page);
-  const primes = page.getByRole("group", { name: "Primes, answered" });
+  const system = (name: string) =>
+    page.evaluate((color) => {
+      const probe = document.createElement("span");
+      probe.style.color = color;
+      document.body.append(probe);
+      const computed = getComputedStyle(probe).color;
+      probe.remove();
+      return computed;
+    }, name);
   const read = (option: Locator) =>
     option.evaluate((node) => {
       const style = getComputedStyle(node);
-      return { style: style.borderTopStyle, color: style.borderTopColor, width: style.borderTopWidth, icon: node.querySelector("svg")?.getAttribute("class") ?? "" };
+      const bar = getComputedStyle(node, "::before");
+      return { edge: `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`, bar: bar.content === "none" ? "none" : `${bar.width} ${bar.backgroundColor}`, icon: node.querySelector("svg")?.getAttribute("class") ?? "" };
     });
+  const [text, highlight, grey] = [await system("CanvasText"), await system("Highlight"), await system("GrayText")];
+  const primes = page.getByRole("group", { name: "Primes, answered" });
   const correct = await read(primes.getByRole("checkbox", { name: /^7/ }));
   const incorrect = await read(primes.getByRole("checkbox", { name: /^9/ }));
   const missed = await read(primes.getByRole("checkbox", { name: /^13/ }));
-  expect([correct.style, incorrect.style, missed.style]).toEqual(["solid", "double", "dashed"]);
-  expect(incorrect.color).toBe(correct.color);
-  expect(missed.color).toBe(correct.color);
-  expect(correct.icon).toContain("circle-check");
-  expect(incorrect.icon).toContain("circle-x");
-  expect(correct.icon).not.toBe(incorrect.icon);
-  // The edge is the system's text colour, not the theme's tone.
-  const canvasText = await page.evaluate(() => {
-    const probe = document.createElement("span");
-    probe.style.color = "CanvasText";
-    document.body.append(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
-  });
-  expect(correct.color).toBe(canvasText);
-  // A pick keeps a cue of its own: the keycap is filled in Highlight.
+  expect([correct.icon, incorrect.icon, missed.icon]).toEqual([expect.stringContaining("circle-check"), expect.stringContaining("circle-x"), "lucide lucide-check"]);
+  // Both picks have the bar, the missed one has not, and every option shows its edge where the fills are gone.
+  expect([correct.bar, incorrect.bar, missed.bar]).toEqual([`4px ${highlight}`, `4px ${highlight}`, "none"]);
   const pick = evening(page).getByRole("radio", { name: "Bonjour" });
+  expect(await read(pick)).toEqual({ edge: `2px solid ${text}`, bar: "none", icon: "" });
   await pick.click();
-  const [fill, highlight] = await pick.locator(".fui-choice-marker").evaluate((node) => {
-    const probe = document.createElement("span");
-    probe.style.color = "Highlight";
-    document.body.append(probe);
-    const system = getComputedStyle(probe).color;
-    probe.remove();
-    return [getComputedStyle(node).backgroundColor, system];
-  });
-  expect(fill).toBe(highlight);
+  expect((await read(pick)).bar).toBe(`4px ${highlight}`);
+  const off = page.getByRole("radiogroup", { name: "Time is up" });
+  expect(await read(off.getByRole("radio", { name: "Bonjour" }))).toEqual({ edge: `2px solid ${grey}`, bar: "none", icon: "" });
+  expect((await read(off.getByRole("radio", { name: "Bonsoir" }))).bar).toBe(`4px ${grey}`);
 });
 
 const card = (page: Page) => page.getByRole("article", { name: "Card 3 of 20" });
