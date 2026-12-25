@@ -48,8 +48,8 @@ const PHOTOGRAPHS = PHOTOS.map((photo, index) => ({
   ...photo,
   caption: index === 0 ? "The harbour from the east pier, synthetic." : undefined,
   credit: index === 0 ? "Photo: Ada Rivera" : undefined,
-  sourceUrl: index === 0 ? "https://unsplash.com/" : undefined,
-  sourceLabel: index === 0 ? "unsplash.com" : undefined,
+  sourceUrl: index === 0 ? "https://example.com/" : undefined,
+  sourceLabel: index === 0 ? "example.com" : undefined,
   downloadName: index === 0 ? "harbour-at-dusk.svg" : undefined,
 }));
 
@@ -76,7 +76,7 @@ function PiecesPage() {
           ))}
         </div>
       </Block>
-      <Block title="A picture that fails" description="With hideBroken the tile leaves the grid and the viewer's set: five tiles become four, and the count of the set follows.">
+      <Block title="A picture that fails" description="With hideBroken the tile leaves the grid and the viewer's set: three tiles become two, and the count of the set follows.">
         <ImageViewerProvider label="Results">
           <Frame width={720}>
             <MediaGrid

@@ -128,7 +128,7 @@ function ImagesPage() {
           {[1, 2, 3, 4].map((count) => (
             <MediaGrid key={count} items={PHOTOS.slice(0, count)} onOpen={show(PHOTOS.slice(0, count))} />
           ))}
-          <MediaGrid items={[...PHOTOS.slice(0, 3), { ...PHOTOS[3]!, kind: "gif" as const }, ...PHOTOS.slice(4)]} onOpen={show(PHOTOS)} />
+          <MediaGrid items={[PHOTOS[0]!, { ...PHOTOS[1]!, kind: "gif" }, { ...PHOTOS[2]!, kind: "video" }, ...PHOTOS.slice(3)]} onOpen={show(PHOTOS)} />
         </div>
       </Block>
       <ImageViewer items={gallery} index={open} onIndexChange={setOpen} onClose={() => setOpen(null)} label="Photos" />

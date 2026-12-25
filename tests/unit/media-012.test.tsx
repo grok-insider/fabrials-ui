@@ -87,10 +87,11 @@ test("a line over a tile goes with its picture, and a tile that is a button desc
   const film = renderToStaticMarkup(<MediaGrid items={[{ ...photo(1), kind: "video", caption: "The crossing" }]} onOpen={() => undefined} />);
   assert.match(film, /aria-describedby="([^"]+)-kind-0 \1-tile-0"/);
   assert.match(film, /id="[^"]+-kind-0" class="fui-media-grid-kind" aria-hidden="true">Video</);
-  // A "+N" tile says the count in its name and carries no line of its own.
-  const many = renderToStaticMarkup(<MediaGrid layout="gallery" max={2} items={[1, 2, 3].map((index) => ({ ...photo(index), caption: "C" }))} onOpen={() => undefined} />);
+  // A "+N" tile says the count, in its name too, and nothing else of its own.
+  const many = renderToStaticMarkup(<MediaGrid layout="gallery" max={2} items={[1, 2, 3].map((index) => ({ ...photo(index), kind: "gif", caption: "C" }))} onOpen={() => undefined} />);
   assert.match(many, /aria-label="Photo 2 \(2 of 3\), 1 more"/);
   assert.match(many, /\+1/);
+  assert.equal(many.match(/fui-media-grid-(?:kind|caption-text)/g)?.length, 2);
 });
 
 test("all of them broken: the grid says so through its empty slot", () => {

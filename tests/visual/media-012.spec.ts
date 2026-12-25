@@ -311,7 +311,7 @@ test("a download key saves the file the item names, and the credit says who made
   const credit = page.locator(".fui-viewer-credit");
   await expect(credit).toContainText("Photo: Ada Rivera");
   await expect(credit).toHaveAttribute("dir", "auto");
-  const source = page.getByRole("link", { name: "unsplash.com" });
+  const source = page.getByRole("link", { name: "example.com" });
   await expect(source).toHaveAttribute("rel", "noreferrer noopener");
   await expect(source).toHaveAttribute("target", "_blank");
   // It is the label voice, not body text.

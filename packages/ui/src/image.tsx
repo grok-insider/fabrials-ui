@@ -270,8 +270,9 @@ export function MediaGrid({
     >
       {shown.length === 0 && empty ? <div className="fui-media-grid-empty">{empty}</div> : null}
       {shown.map(({ item, index }, place) => {
+        // Of the last tile, all there is to say is how many more there are.
         const more = place === shown.length - 1 ? shape.hidden : 0;
-        const kind = item.kind && item.kind !== "image" ? text[item.kind] : null;
+        const kind = !more && item.kind && item.kind !== "image" ? text[item.kind] : null;
         const line = !more && !!(item.caption || item.credit);
         const kindId = kind ? `${base}-kind-${place}` : undefined;
         const lineId = line ? `${base}-tile-${place}` : undefined;
