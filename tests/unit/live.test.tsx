@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SignalMeter, createSignal } from "../../packages/ui/src/index";
+import { LiveText, SignalMeter, createSignal } from "../../packages/ui/src/index";
+import { LIVE_FADE_MS, LIVE_HOLD_MS, liveTokens, matchWords, sharedStart, wholeScript, writeScript, type LiveScript } from "../../packages/ui/src/live-text-logic";
 import { followLevel, soundLevel } from "../../packages/ui/src/recorder-logic";
 import { voiceBars } from "../../packages/ui/src/signal";
 import { declared, family, uiStyles } from "./read-styles";
@@ -91,6 +92,193 @@ test("the bars sway one after another, the middle one the tallest, and never lea
   assert.deepEqual(seen.map((top) => Math.round(top * 100) / 100), [0.52, 0.76, 1, 0.76, 0.52]);
   assert.deepEqual(voiceBars(-1, 0), voiceBars(0, 0));
   assert.notEqual(voiceBars(1, 0)[1], voiceBars(1, 0)[3]);
+});
+
+// ---------------------------------------------------------------- the words
+
+const says = (script: LiveScript) => script.pieces.map((piece) => piece.text).join("");
+const texts = (script: LiveScript) => script.pieces.map((piece) => piece.text);
+/** Versions one after another, each at its time. */
+const heard = (...versions: [text: string, at: number][]) => versions.reduce((script, [text, at]) => writeScript(script, text, at), wholeScript(""));
+
+test("a text at first paint is there, in one piece", () => {
+  assert.deepEqual(wholeScript("Move the review").pieces.map(({ text, delay }) => [text, delay]), [["Move the review", null]]);
+  assert.deepEqual(wholeScript("").pieces, []);
+});
+
+test("what is the same keeps its pieces, and only what is new comes in", () => {
+  const before = heard(["Move the", 0]);
+  const after = writeScript(before, "Move the review", 100);
+  assert.deepEqual(texts(after), ["Move", " the", " review"]);
+  assert.equal(after.pieces[0], before.pieces[0]);
+  assert.equal(after.pieces[1], before.pieces[1]);
+  // The same version again changes nothing, not even the object: there is nothing to render.
+  assert.equal(writeScript(after, "Move the review", 200), after);
+});
+
+test("a correction touches only its own word, and a word whose ending changes keeps its beginning", () => {
+  const before = heard(["one two three", 0]);
+  const other = writeScript(before, "one six three", 50);
+  assert.deepEqual(texts(other), ["one", " six", " three"]);
+  assert.equal(other.pieces[0], before.pieces[0]);
+  assert.equal(other.pieces[2], before.pieces[2]);
+
+  const longer = writeScript(heard(["hablan", 0]), "hablando claro", 50);
+  assert.deepEqual(texts(longer), ["hablan", "do", " claro"]);
+  assert.equal(longer.pieces[0]!.id, 1);
+
+  assert.deepEqual(texts(writeScript(heard(["reviewed", 0]), "reviewer", 60)), ["reviewe", "r"]);
+});
+
+test("a stretch cut in the middle of its fade goes on with it on both sides of the correction", () => {
+  const page = Array.from({ length: 256 }, (_, at) => `w${at}`);
+  const pasted = heard([page.join(" "), 1000]);
+  assert.equal(pasted.pieces[0]!.text, "w0 w1 w2 w3");
+  const cut = writeScript(pasted, page.with(1, "x").join(" "), 1060);
+  assert.deepEqual(cut.pieces.slice(0, 3).map(({ text, delay }) => [text, delay]), [["w0", 0], [" x", 0], [" w2 w3", -60]]);
+  assert.equal(cut.pieces[0]!.id, pasted.pieces[0]!.id);
+  assert.equal(cut.pieces[3], pasted.pieces[1]);
+});
+
+test("a word that stays is the same element through 20 versions of the text", () => {
+  const words = "Move the review to Thursday at ten and ask Marta for the two invoices that are missing from the folder of June".split(" ");
+  let script = wholeScript("");
+  let first: number | undefined;
+  for (let version = 1; version <= 20; version += 1) {
+    // Every third version corrects the word before the last one.
+    const said = words.slice(0, version + 1);
+    if (version % 3 === 0) said[version - 1] = "something";
+    script = writeScript(script, said.join(" "), version * 180);
+    first ??= script.pieces[1]!.id;
+    assert.equal(script.pieces.find((piece) => piece.text === " the")!.id, first, `version ${version}`);
+  }
+  assert.equal(script.pieces.find((piece) => piece.text === " the")!.delay, null);
+});
+
+test("new words share the time a version takes to come, the first at once and none after 220 ms", () => {
+  const all = (script: LiveScript) => script.pieces.map((piece) => piece.delay!);
+  const many = heard(["a b c d e f g h i j k l m n", 0]);
+  assert.equal(all(many)[0], 0);
+  assert.equal(Math.max(...all(many)), LIVE_HOLD_MS);
+  assert.deepEqual(all(many), [...all(many)].sort((one, other) => one - other));
+  // Versions that come every 80 ms hurry them.
+  let quick = wholeScript("");
+  let text = "";
+  for (let at = 0; at < 30; at += 1) quick = writeScript(quick, (text += `${at ? " " : ""}word word`), at * 80);
+  assert.ok(quick.pieces.at(-1)!.delay! < 60, String(quick.pieces.at(-1)!.delay));
+  // One word that arrives while others wait does not pass them.
+  const waiting = heard(["one two three four", 0]);
+  const last = waiting.pieces.at(-1)!;
+  const behind = writeScript(waiting, "one two three four five", 20).pieces.at(-1)!;
+  assert.ok(behind.born >= last.born, `${behind.born} is before ${last.born}`);
+});
+
+test("once it is in, a word has no fade to begin again; the last version leaves nothing to come in", () => {
+  const before = heard(["one two", 0]);
+  const later = writeScript(before, "one two three", LIVE_HOLD_MS + LIVE_FADE_MS);
+  assert.deepEqual(later.pieces.map((piece) => piece.delay), [null, null, 0]);
+  assert.deepEqual(later.pieces.slice(0, 2).map((piece) => piece.id), before.pieces.map((piece) => piece.id));
+  const done = writeScript(before, "one two", 10, true);
+  assert.deepEqual(done.pieces.map((piece) => piece.delay), [null, null]);
+  assert.deepEqual(done.pieces.map((piece) => piece.id), before.pieces.map((piece) => piece.id));
+  assert.equal(writeScript(done, "one two", 20, true), done);
+});
+
+test("a piece is a word with the space before it, or a written character where words have no spaces", () => {
+  const text = "Hola  mundo\n nuevo 今日はGPT-5を使う。 葛\u{E0100}城 ภาษาที่ أهلاً بكم 👩‍👩‍👧 x ";
+  assert.equal(liveTokens(text).join(""), text);
+  assert.deepEqual(liveTokens("Hola  mundo\n nuevo "), ["Hola", "  mundo", "\n nuevo", " "]);
+  assert.deepEqual(liveTokens("今日はGPT-5を使う。"), ["今", "日", "は", "GPT-5", "を", "使", "う", "。"]);
+  // A character keeps its variant and its vowel signs.
+  assert.deepEqual(liveTokens("葛\u{E0100}城"), ["葛\u{E0100}", "城"]);
+  assert.deepEqual(liveTokens("ที่นี่"), ["ที่", "นี่"]);
+  assert.deepEqual(liveTokens("أهلاً بكم"), ["أهلاً", " بكم"]);
+  assert.deepEqual(liveTokens(""), []);
+});
+
+test("in Japanese a new character is what comes in; in Arabic a new word is", () => {
+  const japanese = heard(["会議を", 0]);
+  const more = writeScript(japanese, "会議を木曜日", 100);
+  assert.deepEqual(texts(more), ["会", "議", "を", "木", "曜", "日"]);
+  assert.deepEqual(more.pieces.slice(0, 3), japanese.pieces);
+  const arabic = heard(["انقل المراجعة", 0]);
+  const next = writeScript(arabic, "انقل المراجعة إلى الخميس", 100);
+  assert.deepEqual(texts(next), ["انقل", " المراجعة", " إلى", " الخميس"]);
+  assert.deepEqual(next.pieces.slice(0, 2), arabic.pieces);
+});
+
+test("a cut never falls inside a written character", () => {
+  assert.equal(sharedStart(" casa", " coche"), 2);
+  assert.equal(sharedStart(" casa", " perro"), 0);
+  assert.equal(sharedStart("niñ", "niño"), 3);
+  assert.equal(sharedStart("👩‍👩‍👧x", "👩‍👩‍👦x"), 0);
+  assert.equal(sharedStart("e", "e\u0301"), 0);
+  assert.deepEqual(texts(writeScript(heard(["cafe", 0]), "cafe\u0301", 40)), ["caf", "e\u0301"]);
+});
+
+test("the words that stay are the most that can without changing places, and a page of changes is not compared", () => {
+  assert.deepEqual(matchWords(["a", "b", "c"], ["a", "x", "c"]), [0, -1, 2]);
+  assert.deepEqual(matchWords(["a", "b", "c", "d"], ["c", "a", "b", "d"]), [-1, 0, 1, 3]);
+  assert.deepEqual(matchWords([], ["a"]), [-1]);
+  const page = (mark: string) => ["start", ...Array.from({ length: 600 }, (_, at) => (at % 2 ? `${mark}${at}` : `same${at}`)), "end"];
+  const mates = matchWords(page("old"), page("new"));
+  assert.equal(mates[0], 0);
+  assert.equal(mates.at(-1), 601);
+  assert.equal(mates.filter((mate) => mate < 0).length, 599);
+});
+
+test("a long text does not become an element for each word", () => {
+  let text = "";
+  let script = wholeScript("");
+  let most = 0;
+  for (let word = 0; word < 5000; word += 1) {
+    text += `${word ? " " : ""}word${word % 997}`;
+    script = writeScript(script, text, word * 100);
+    most = Math.max(most, script.pieces.length);
+  }
+  assert.equal(says(script), text);
+  assert.ok(most < 256, `${most} pieces`);
+  const pasted = writeScript(wholeScript(""), text, 0);
+  assert.equal(says(pasted), text);
+  assert.equal(pasted.pieces.length, 64);
+  // A word corrected far back is found inside the stretch it belongs to.
+  const corrected = writeScript(script, text.replace("word40 ", "other "), 1e6);
+  assert.equal(says(corrected), text.replace("word40 ", "other "));
+  assert.equal(corrected.pieces.filter((piece) => piece.delay !== null).length, 1);
+});
+
+test("4,000 random edits always say the text, with every element its own", () => {
+  let seed = 7;
+  const roll = (sides: number) => (seed = (seed * 1_103_515_245 + 12_345) & 0x7fffffff) % sides;
+  const vocabulary = ["uno", "dos", "tresillo", "tres", "cuatro", "cinco", "un", "今日は", "المراجعة", "👩‍👩‍👧"];
+  let script = wholeScript("");
+  let words: string[] = [];
+  for (let edit = 0, now = 0; edit < 4000; edit += 1) {
+    now += roll(500);
+    const kind = roll(6);
+    if (kind < 3) words.push(vocabulary[roll(vocabulary.length)]!);
+    else if (kind === 3) words.splice(roll(words.length + 1), 1);
+    else if (kind === 4) words.splice(roll(words.length + 1), 1, vocabulary[roll(vocabulary.length)]!);
+    else if (words.length) words.push(words.pop()!.slice(0, 1 + roll(6)));
+    if (words.length > 30) words = words.slice(-10);
+    const text = words.join(" ");
+    const kept = new Map(script.pieces.map((piece) => [piece.id, piece]));
+    script = writeScript(script, text, now, roll(12) === 0);
+    assert.equal(says(script), text, `edit ${edit}`);
+    assert.equal(new Set(script.pieces.map((piece) => piece.id)).size, script.pieces.length, `edit ${edit}`);
+    for (const { id, delay, text: piece } of script.pieces) {
+      assert.ok(piece.length > 0 && (delay === null || delay <= LIVE_HOLD_MS), `edit ${edit}: ${piece} waits ${delay}`);
+      // An element that stays only ever loses its fade: a new one would play it again.
+      if (kept.has(id)) assert.ok(delay === null || delay === kept.get(id)!.delay, `edit ${edit}: ${piece} fades twice`);
+    }
+  }
+});
+
+test("the words are plain inline text: nothing isolates them, and the fade is the one the script counts", () => {
+  assert.equal(declared(styles, ".fui-live-word", moving).animation, `fui-live-word ${LIVE_FADE_MS}ms linear backwards`);
+  assert.deepEqual(declared(styles, ".fui-live-word"), {});
+  assert.equal(renderToStaticMarkup(<LiveText lang="en" text="Move the review" />), '<span data-slot="live-text" lang="en"><span>Move the review</span></span>');
+  assert.equal(renderToStaticMarkup(<LiveText text="" />), '<span data-slot="live-text"></span>');
 });
 
 // ---------------------------------------------------------------- the bars

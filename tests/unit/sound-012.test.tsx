@@ -707,12 +707,12 @@ test("the reader renders on the server as silent", () => {
 });
 
 test("no address is written into the sound modules: the host passes its loaders", () => {
-  for (const file of ["sound-bus.ts", "clip-logic.ts", "clip-player.tsx", "recorder-logic.ts", "recorder.tsx", "signal.ts", "speech-text.ts", "speech.ts"]) {
+  for (const file of ["sound-bus.ts", "clip-logic.ts", "clip-player.tsx", "recorder-logic.ts", "recorder.tsx", "signal.ts", "live-text-logic.ts", "speech-text.ts", "speech.ts"]) {
     const source = read(`ui/src/${file}`);
     assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|["'`]\/api\/|https?:\/\//, file);
   }
   // The pure halves carry no directive, so a server component can call them.
-  for (const file of ["sound-bus.ts", "clip-logic.ts", "recorder-logic.ts", "signal.ts", "speech-text.ts"]) assert.doesNotMatch(read(`ui/src/${file}`), /^"use client"/, file);
+  for (const file of ["sound-bus.ts", "clip-logic.ts", "recorder-logic.ts", "signal.ts", "live-text-logic.ts", "speech-text.ts"]) assert.doesNotMatch(read(`ui/src/${file}`), /^"use client"/, file);
   for (const file of ["clip-player.tsx", "recorder.tsx", "speech.ts"]) assert.match(read(`ui/src/${file}`), /^"use client";/, file);
 });
 
@@ -720,8 +720,8 @@ test("no address is written into the sound modules: the host passes its loaders"
 
 test("the sound styles are one block of the components layer", () => {
   assert.deepEqual(sound.match(/^\S.*/gm), ["@layer components {", "}"]);
-  // And no other family styles a clip, a speed switch, a recorder or the bars.
-  const named = styleRules(styles).filter(({ selectors }) => selectors.some((selector) => /\.fui-(?:clip|speed|recorder|signal)/.test(selector)));
+  // And no other family styles a clip, a speed switch, a recorder, the bars or the words.
+  const named = styleRules(styles).filter(({ selectors }) => selectors.some((selector) => /\.fui-(?:clip|speed|recorder|signal|live)/.test(selector)));
   assert.deepEqual(named, styleRules(sound));
 });
 

@@ -163,6 +163,7 @@ export {
 export * from "./recorder";
 export { createSignal, type Signal } from "./signal";
 export * from "./signal-meter";
+export * from "./live-text";
 export * from "./speech-text";
 export * from "./speech";
 export * from "./choice-group";
