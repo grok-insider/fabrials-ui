@@ -226,6 +226,18 @@
   .fui-button-spinner + svg {
     display: none;
   }
+  /* Words with no icon lend it their place, so the button keeps its width; a screen reader still has them. */
+  @media (forced-colors: none) {
+    .fui-button-spinner[data-over]:only-child {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+    }
+    .fui-button:has(> .fui-button-spinner[data-over]:only-child) {
+      text-decoration-color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+  }
   /* The launcher looks like the field it opens, and its edge answers a pointer as a field's does. Two classes, because the
      button sets its colours on [data-variant]. */
   .fui-button.fui-command-trigger {

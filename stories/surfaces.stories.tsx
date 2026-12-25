@@ -97,6 +97,9 @@ function Targets({ dir }: { dir?: "rtl" }) {
           <Button loadingLabel="Saving" variant="outline">
             Save
           </Button>
+          <Button loading variant="outline">
+            Save
+          </Button>
         </div>
       </div>
     </Frame>
