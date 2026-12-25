@@ -24,17 +24,25 @@ export interface FabrialsLabels {
   calendar?: Partial<CalendarLabels>;
   chart?: Partial<SeriesChartLabels>;
   codePanel?: Partial<CodePanelLabels>;
+  combobox?: { trigger?: string; clear?: string; remove?: string };
   copyButton?: Partial<CopyButtonLabels>;
   datePicker?: Partial<DatePickerLabels>;
+  dropzone?: { label?: ReactNode; button?: ReactNode; drop?: ReactNode };
+  editableText?: { trigger?: string; pending?: string };
   errorBoundary?: Partial<ErrorBoundaryLabels>;
+  fileInput?: { clear?: string };
   filterChip?: Partial<FilterChipLabels>;
   imageViewer?: Partial<ViewerLabels>;
+  inputOtp?: { slot?: (position: number, length: number) => string };
   multiSelect?: Partial<MultiSelectLabels>;
+  numberField?: { decrement?: string; increment?: string };
+  passwordInput?: { show?: string; capsLock?: ReactNode };
   repoInfo?: Partial<RepoInfoLabels>;
+  searchInput?: { clear?: string };
   snippet?: Partial<SnippetLabels>;
   spreadsheet?: Partial<SpreadsheetLabels>;
   table?: Partial<TableLabels>;
-  themeSwitcher?: Partial<Record<ThemePreference, ReactNode>>;
+  themeSwitcher?: Partial<Record<ThemePreference, ReactNode>> & { label?: string };
 }
 
 type Locale = NonNullable<Intl.LocalesArgument>;
