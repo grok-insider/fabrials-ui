@@ -139,6 +139,7 @@ function CommandInput({
   const { palette, id, labelled } = useCommand("CommandInput");
   const search = usePalette(palette, palette.search);
   const active = usePalette(palette, palette.active);
+  const bare = usePalette(palette, palette.bare);
   useLayoutEffect(() => {
     if (value !== undefined) palette.type(value);
   }, [palette, value]);
@@ -158,7 +159,7 @@ function CommandInput({
         type="text"
         role="combobox"
         aria-autocomplete="list"
-        aria-expanded
+        aria-expanded={!bare}
         aria-controls={`${id}list`}
         aria-activedescendant={active}
         value={value ?? search}
@@ -175,6 +176,7 @@ function CommandList({ className, label, children, ...props }: ComponentProps<"d
   const { palette, id } = useCommand("CommandList");
   const { suggestions } = useLabels("command", LABELS, { suggestions: label });
   const active = usePalette(palette, palette.active);
+  const bare = usePalette(palette, palette.bare);
   return (
     <div
       data-slot="command-list"
@@ -183,7 +185,8 @@ function CommandList({ className, label, children, ...props }: ComponentProps<"d
       {...props}
       cmdk-list=""
       id={`${id}list`}
-      role="listbox"
+      // A listbox has options. With none left, what it says instead (`CommandEmpty`) is news to a person who does not see it.
+      role={bare ? "status" : "listbox"}
       tabIndex={-1}
       aria-activedescendant={active}
     >

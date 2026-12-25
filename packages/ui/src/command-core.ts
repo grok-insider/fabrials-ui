@@ -230,7 +230,10 @@ export function createPalette({ defaultValue = "", ...first }: PaletteOptions & 
       return !matches(row) ? "out" : current && row?.value === current ? "active" : "in";
     },
     holds: (group: string) => !filtering() || some((row) => row.group === group),
+    /** No row matches. One that is always there may still stand in the list. */
     empty: () => settled && !some((row) => !row.forced),
+    /** There is no row at all. */
+    bare: () => settled && !some(() => true),
 
     type(next: string) {
       if (next === search) return;

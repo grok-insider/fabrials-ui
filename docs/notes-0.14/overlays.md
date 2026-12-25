@@ -105,6 +105,7 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - **What it finds is in order.** The groups are sorted by their best row (they kept the order of the page), and an empty input gives the order of the page back. A row with `forceMount` keeps its place and its group shows with it.
 - **Answers that arrive late.** A row that comes while something is typed is found by its text, and the keys stay on the first row until a person moves them.
 - **The keys and the focus.** The first row is named by the input from the start (`aria-activedescendant`), `onValueChange` is told without a `value` too, a page does not scroll to a list further down it when it loads, a click on a row leaves the focus in the input, Shift+Home and Shift+End select text, and Enter on a button inside a row is that button's.
+- **No row left.** The list is a `status` then, with what `CommandEmpty` says, and the input is `aria-expanded="false"`. It was a `listbox` without an option, which axe reports (`aria-required-children`) and which says nothing to a person who does not see it. A test that looks for the list by its role while it is empty looks for `status`.
 - **A letter with Ctrl is the page's.** Ctrl with N, J, P or K moved the row and kept the key, so the Ctrl K that opened a palette went up a row instead of closing it. `vimBindings` is gone, and one key opens and closes:
 
   ```tsx
@@ -282,3 +283,4 @@ Elsewhere:
 - **`"mod"` in a shortcut.** The example "With its shortcut" of `IconButton` (`examples/actions.tsx`) writes `["⌘", "K"]`, which a PC prints as well. It is `["mod", "K"]` now.
 - **The settings dialog.** `SettingsDialogPage` (`stories/overlays.stories.tsx`) holds vertical `Tabs`, which have no rail and no inset of their own since *controls*. In a wide window their words stand 12 px to the left of the title, and the first tab touches the line of the header. That `TabsList` wants a padding of `calc(var(--fui-dialog-pad) - 0.75rem)`, as it has on a phone.
 - **Counting icons.** An `Alert` whose host passes its own icon keeps the glyph of its tone in the page, hidden by CSS. A browser test counts what is seen (`svg:visible`), as `answers-012.spec.ts` does.
+- **axe and an open menu.** `menu-rows` and `menu-rows-rtl` photograph an open menu. Base UI puts a hidden stop before and after it, which axe reports (`aria-hidden-focus`): `audit` of `tests/visual/references.ts` wants `.exclude("[data-base-ui-focus-guard]")`, as `references-012.spec.ts` has here.

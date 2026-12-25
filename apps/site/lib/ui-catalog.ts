@@ -1208,7 +1208,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["CommandInput.value", "string", "What is typed, for a host that keeps it."],
       ["CommandInput.onValueChange", "(search: string) => void", "Called with every letter: where a search on a server starts."],
       ["CommandList.label", "string", "The name of the list, for a screen reader. A `LabelsProvider` sets it for every list (scope `command`). Default \"Suggestions\"."],
-      ["CommandEmpty", "component", "What the list says when no row matches."],
+      ["CommandEmpty", "component", "What the list says when no row matches. With none left the list is a `status` and not a `listbox`, so a screen reader is told too."],
       ["CommandGroup.heading", "ReactNode", "The name of a group of rows. It goes when none of them match."],
       ["CommandGroup.forceMount", "boolean", "The group stays whatever is typed, with every row in it. Default false."],
       ["CommandItem.value", "string", "What the row is found and named by. Without it, its text."],

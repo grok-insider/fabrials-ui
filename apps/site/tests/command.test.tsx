@@ -303,6 +303,26 @@ describe("the search of a Command", () => {
     expect(seen()).toEqual(on("Common rules"));
   });
 
+  it("is a listbox while it has a row, and a status that says why while it has none", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Palette>{rows}</Palette>);
+    const list = screen.getByRole("listbox", { name: "Suggestions" });
+    expect(input().getAttribute("aria-expanded")).toBe("true");
+    await user.type(input(), "zz");
+    expect(screen.getByRole("status", { name: "Suggestions" })).toBe(list);
+    expect(list.contains(screen.getByText("Nothing matches"))).toBe(true);
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+    rerender(
+      <Palette>
+        {rows}
+        <CommandItem forceMount>Search everywhere</CommandItem>
+      </Palette>,
+    );
+    expect(seen()).toEqual(["Nothing matches", "> Search everywhere"]);
+    expect(screen.getByRole("listbox")).toBe(list);
+    expect(input().getAttribute("aria-expanded")).toBe("true");
+  });
+
   it("puts the best match first, in its group and among the groups, and the keys on it", async () => {
     const user = userEvent.setup();
     render(<Palette>{rows}</Palette>);
