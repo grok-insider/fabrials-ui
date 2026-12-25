@@ -46,12 +46,12 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
 
 ### The conversation
 
-- **`Conversation` fills any parent that has a height**: a plain one, a flex one or a cell of a grid. A wrapper that was a flex column only for it can go.
+- **`Conversation` fills any parent that has a height**: a plain one, a flex one or a cell of a grid, also when it puts what it holds in its middle. A wrapper that was a flex column only for it can go.
 - **A question is nearer to its answer than two turns are to each other**: 30 and 62 px with a mouse, where both were 54, and 46 and 62 with a finger, where both were 66. The keys of a question stand in the gap under it.
 - **Under an answer there is room for its keys from its first word**, so nothing moves when they come at the end. A host that passes `actions` only then had a jump of 30 px, and 46 with a finger. The room is there for a `ChatMessage` that is a direct child of `ConversationContent`.
 - **Earlier turns that load above the reader move nothing**, at the very top of the log too, and they are not counted as new messages by the key that goes to the end.
 - **The composer is as wide as the words over it**, in the middle under a centred log, and the scrollbar stands in the gutter. The first message moves nothing of it. The gutter is 24 px with a mouse and 16 with a finger. Beside a rail of markers it is at least 48, and with `measure`, from 48rem on, it is `--fui-page-padding`.
-- `turnAnchor="start"` is new and off by default. The question that `stickKey` announces goes near the top and its answer fills the screen under it: nothing moves while it is read, and the key to the end comes when the answer goes past it.
+- `turnAnchor="start"` is new and off by default. The question that `stickKey` announces goes near the top and its answer fills the screen under it: nothing moves while it is read, and the key to the end comes when the answer goes past it. The question keeps that place when it is drawn again, under the id its server gave it or in its editor.
 - **`ConversationEmpty` goes inside `ConversationContent`**, so the composer already has the edges it will keep. Beside it, in the place of the whole log, it works as before. `children` go under the words, for `SuggestionChips`, and with children there is no "No messages yet" unless a `title` says it.
 - A host sets `--fui-conversation-gap` and `--fui-chat-measure` on the conversation, and `--fui-conversation-gutter` where there is neither a rail nor a `measure`. `--fui-conversation-scrollbar` is gone: nothing has to be kept clear of the scrollbar.
 
@@ -77,6 +77,7 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
 - **A preview that failed is asked for again** the next time. A loader that returns `null` says that the page has no preview, and that is remembered; one that could not ask has to throw. The answers are kept for each loader, the last 200, so keep the loader in a constant.
 - The number touches the full stop after it. A site is a square of 16 px with its icon or its first letter; there is no ring and no overlap. The list is never wider than its column, and an address is cut only when its title is cut too.
 - `Sources` passes the props of a `Collapsible`.
+- `meta` of a `LinkPreviewCard` stands after the site, which the card always names now. It took the place of the site, so a host that wrote both in it ("Source 2 · docs.example.org") writes "Source 2".
 
 ### The words of an answer
 
@@ -104,7 +105,7 @@ New types: `ConversationLabels` and `MessageActionsLabels`.
 | `SCROLL_BUTTON_LABELS` | The scope `conversationScrollButton`, or `labels` of `ConversationScrollButton`. Only what changes has to be given | "SCROLL_BUTTON_LABELS is not exported any more" |
 | `CHECKPOINT_LABELS` | The scope `conversationCheckpoints`, or `labels` of `ConversationCheckpoints` | "CHECKPOINT_LABELS is not exported any more" |
 
-Classes that are gone: `fui-attachment-busy`, `-percent`, `-ring-track`, `-ring-fill`; `fui-citation-card-text`, `-meta`; `fui-source-text`; `fui-sources-preview-item`; `fui-conversation-empty-icon`; `fui-editable-message-error`, `-field`; `fui-suggestion-chip-label`. Properties: `--fui-callout-edge`, `-tint` and `-tone`. No product selects any of them. `fui-composer-send`, `-stop` and `-menu` stay on their keys, with no rule of their own.
+Classes that are gone: `fui-attachment-busy`, `-percent`, `-ring-track`, `-ring-fill`; `fui-citation-card-text`, `-meta`; `fui-source-text`; `fui-sources-preview-item`; `fui-conversation-empty-icon`; `fui-editable-message-error`, `-field`; `fui-suggestion-chip-label`. Properties: `--fui-callout-edge`, `-tint` and `-tone`. Attributes: `data-icon-only` on a key of the composer (its `data-size` says it), `data-category` on the preview of a file and `data-done` on its percent. No product selects any of them. `fui-composer-send`, `-stop` and `-menu` stay on their keys, with no rule of their own.
 
 ## Design
 
