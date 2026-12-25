@@ -161,7 +161,8 @@ test("a day is one of the calendar: yesterday is never the day before it", () =>
 });
 
 test("a page that stays open while the device changes its zone writes the new hours", () => {
-  const before = process.env.TZ;
+  // `bun test` runs in UTC without saying so in the environment: taking the variable away would leave the zone of the machine.
+  const before = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   try {
     process.env.TZ = "Europe/Madrid";
     const written = () => spaced(formatDate("2026-12-25T10:00Z", { now: Date.UTC(2026, 11, 25, 12) }));
@@ -169,8 +170,7 @@ test("a page that stays open while the device changes its zone writes the new ho
     process.env.TZ = "America/New_York";
     assert.equal(written(), "Dec 25, 2026, 5:00 AM");
   } finally {
-    if (before === undefined) delete process.env.TZ;
-    else process.env.TZ = before;
+    process.env.TZ = before;
   }
 });
 
