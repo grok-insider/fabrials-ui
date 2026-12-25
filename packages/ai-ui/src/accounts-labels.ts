@@ -134,12 +134,9 @@ export const balanceCardLabels: BalanceCardLabels = {
 };
 
 export type ProviderCardLabels = {
-  connectedProvider: string;
   noQuota: string;
   /** When a limit comes back: "Resets Saturday at 9:00 AM". The day is `null` when it is today. */
   resets: (day: string | null, time: string) => string;
-  /** A percentage, in the reader's digits when the host passed a `locale`. */
-  percent: (value: number) => string;
   /** A count and the unit the provider gives it: "42 requests". Empty unit for a bare number. */
   count: (value: string, suffix: string) => string;
   /** What is used, and of how much: "460 of 500 requests". */
@@ -151,10 +148,8 @@ export type ProviderCardLabels = {
   reset: SomeOf<ResetInventoryLabels>;
 };
 export const providerCardLabels: ProviderCardLabels = {
-  connectedProvider: "Connected provider",
   noQuota: "No quota reported by this provider.",
   resets: (day, time) => (day ? `Resets ${day} at ${time}` : `Resets at ${time}`),
-  percent: (value) => `${Math.round(value)}%`,
   count: (value, suffix) => (suffix ? `${value} ${suffix}` : value),
   usedOf: (used, limit) => `${used} of ${limit}`,
   noLimit: "Limit not reported",

@@ -158,10 +158,8 @@ export const es = {
     zero: "0",
   },
   providerCard: {
-    connectedProvider: "Proveedor conectado",
     noQuota: "Este proveedor no informa de su cuota.",
     resets: (day, time) => (day ? `Se reinicia el ${day} a las ${time}` : `Se reinicia a las ${time}`),
-    percent: (value) => `${Math.round(value)} %`,
     count: (value, suffix) => (suffix ? `${value} ${suffix}` : value),
     usedOf: (used, limit) => `${used} de ${limit}`,
     noLimit: "Límite sin informar",
