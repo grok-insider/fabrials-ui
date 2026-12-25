@@ -429,6 +429,22 @@ test("the keys beside the dictation key keep their place in every state, and so 
   }
 });
 
+test("a key that records shows its clock whole, whatever the size of the text", async ({ page }) => {
+  await open(page, PIECES);
+  const key = block(page, "The dictation key").locator('.fui-composer .fui-voice-button[data-status="recording"]');
+  await page.addStyleTag({ content: ".fui-composer { inline-size: 24rem }" });
+  for (const size of ["100%", "125%", "200%"]) {
+    await page.evaluate((fontSize) => {
+      document.documentElement.style.fontSize = fontSize;
+    }, size);
+    const outside = await key.evaluate((node) => {
+      const [plate, clock] = [node, node.querySelector(".fui-voice-text")!].map((element) => element.getBoundingClientRect());
+      return [plate!.left - clock!.left, clock!.right - plate!.right, plate!.top - clock!.top, clock!.bottom - plate!.bottom];
+    });
+    expect(Math.max(...outside), size).toBeLessThanOrEqual(0);
+  }
+});
+
 test("a sentence that does not fit beside the key is cut where its column ends, and whole in its region", async ({ page }) => {
   await open(page, PIECES);
   const voice = page.getByText("Failed, in 240 px", { exact: true }).locator("xpath=..").locator(".fui-voice");

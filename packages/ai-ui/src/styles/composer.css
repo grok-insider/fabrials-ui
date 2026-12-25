@@ -377,7 +377,7 @@
   .fui-voice-button {
     flex: 0 1 auto;
     flex-wrap: wrap;
-    gap: 2px;
+    gap: 0.125rem;
     min-inline-size: var(--fui-voice-key);
     block-size: var(--fui-voice-key);
     padding-inline: calc((var(--fui-voice-key) - 1.25rem) / 2 - 1px);
@@ -386,7 +386,7 @@
   .fui-voice-button::before {
     content: "";
     block-size: 100%;
-    margin-inline: -1px;
+    margin-inline: -0.0625rem;
   }
   .fui-voice-text {
     min-inline-size: 1.625rem;
@@ -395,7 +395,7 @@
   }
   /* The plate holds the key and its clock, or the key alone where the row has less than the 2.125rem of a clock. */
   .fui-voice-button[data-status="recording"] {
-    max-inline-size: max(var(--fui-voice-key), (100% - var(--fui-voice-key) - 2.125rem + 0.1px) * 1000);
+    max-inline-size: max(var(--fui-voice-key), (100% - var(--fui-voice-key) - 2.125rem + 0.1px) * 10000);
     background: var(--fui-fill);
     color: var(--foreground);
   }
