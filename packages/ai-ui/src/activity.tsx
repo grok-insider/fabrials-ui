@@ -48,7 +48,7 @@ const REASONING_LABELS: Required<ReasoningLabels> = {
 export function reasoningLabel(streaming: boolean, seconds: number | undefined, labels: ReasoningLabels = {}, locale?: Intl.LocalesArgument): string {
   if (streaming) return labels.thinking ?? REASONING_LABELS.thinking;
   if (!seconds) return labels.brief ?? REASONING_LABELS.brief;
-  return (labels.thoughtFor ?? REASONING_LABELS.thoughtFor)(seconds, locale);
+  return (labels.thoughtFor ?? REASONING_LABELS.thoughtFor)(Math.max(1, seconds), locale);
 }
 
 const AUTO_CLOSE_MS = 1000;

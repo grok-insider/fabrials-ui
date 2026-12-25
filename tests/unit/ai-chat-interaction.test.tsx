@@ -53,6 +53,7 @@ test("reasoning labels", () => {
   assert.equal(reasoningLabel(true, undefined), "Thinking…");
   assert.equal(reasoningLabel(false, undefined), "Thought for a few seconds");
   assert.equal(reasoningLabel(false, 0), "Thought for a few seconds");
+  assert.equal(reasoningLabel(false, 0.4), "Thought for 1s");
   assert.equal(reasoningLabel(false, 4), "Thought for 4s");
   assert.equal(reasoningLabel(false, 64), "Thought for 1m 04s");
   assert.equal(reasoningLabel(false, 4, { thoughtFor: (s) => `Pensó ${s} s` }), "Pensó 4 s");
