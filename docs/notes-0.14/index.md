@@ -82,6 +82,7 @@ No product wrote any of these.
 | `NumberTicker` `rollIn`, `startOnView`, `stagger`, `duration`, `blur` | A number that is there when the page opens is there at once, and one that changes rolls in 240 ms. A figure that counts up to itself moves with no cause, which `DESIGN.md` rules out; 0.12 kept it behind `rollIn` and nobody asked for it. `--fui-ticker-duration` and `--fui-ticker-delay` do nothing now |
 | `NumberTicker` `prefix`, `suffix`, `pad` | `format` writes all of it: ``format={(value) => `$${value}`}``, or with `formatMoney` and `formatBytes` of the package. `prefix` is an attribute of HTML too, so TypeScript does not point at one that is left behind |
 | `NumberTicker` `digitClassName` | `className` on the ticker: the digits take the size, the weight and the ink of what surrounds them |
+| `Meter` `ticks` | nothing: a ruler has forty parts, whose tallest ticks are the quarters |
 
 ### What stands on a library you install
 

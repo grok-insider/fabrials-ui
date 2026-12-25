@@ -55,7 +55,7 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
 
   meter: () => (
     <div className="w-full max-w-[13.5rem]">
-      <Meter variant="ruler" label="Quota" value={68} ticks={18} showValue locale="en" />
+      <Meter variant="ruler" label="Quota" value={68} showValue locale="en" />
     </div>
   ),
 

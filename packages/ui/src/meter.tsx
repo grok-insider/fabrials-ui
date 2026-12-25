@@ -15,20 +15,21 @@ export type MeterProps = Omit<BaseMeter.Root.Props, "className" | "children"> & 
   warnAt?: number;
   dangerAt?: number;
   showValue?: boolean;
-  /** `bar` is a filled track; `ruler` is a scale of ticks, inked up to the value, with a mark at the value. */
+  /** `bar` is a filled track; `ruler` is a scale of forty parts, inked up to the value, with a mark at the value. */
   variant?: "bar" | "ruler";
-  /** Into how many parts the ruler divides the range. Every fifth tick is taller, and every tenth taller still. */
-  ticks?: number;
   /** The language the value is written in ("42%", "42 %"). Default: a `LabelsProvider`'s, else `"en"`, so the server and the browser write it alike. */
   locale?: Intl.LocalesArgument;
 };
 
+/** Into how many parts a ruler divides the range. Every fifth tick is taller, and the quarters taller still. */
+const PARTS = 40;
 /** Every tick is one line of one path, so that at any width each of them is one pixel wide. */
-function Scale({ className, ticks }: { className: string; ticks: number }) {
-  const lines = Array.from({ length: ticks + 1 }, (_, at) => `M${at} ${at % 10 === 0 ? 0 : at % 5 === 0 ? 3 : 5}V10`);
+const TICKS = Array.from({ length: PARTS + 1 }, (_, at) => `M${at} ${at % 10 === 0 ? 0 : at % 5 === 0 ? 3 : 5}V10`).join("");
+
+function Scale({ className }: { className: string }) {
   return (
-    <svg className={className} viewBox={`0 0 ${ticks} 10`} preserveAspectRatio="none" aria-hidden focusable="false">
-      <path d={lines.join("")} vectorEffect="non-scaling-stroke" />
+    <svg className={className} viewBox={`0 0 ${PARTS} 10`} preserveAspectRatio="none" aria-hidden focusable="false">
+      <path d={TICKS} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -42,7 +43,6 @@ export function Meter({
   dangerAt,
   showValue = true,
   variant = "bar",
-  ticks = 40,
   value,
   min = 0,
   max = 100,
@@ -51,7 +51,7 @@ export function Meter({
 }: MeterProps) {
   const locale = useLocale(ownLocale);
   const percent = ((value - min) / (max - min || 1)) * 100;
-  const reached = Math.round((Math.min(100, Math.max(0, percent)) / 100) * ticks) / ticks;
+  const reached = Math.round((Math.min(100, Math.max(0, percent)) / 100) * PARTS) / PARTS;
   const resolved: Tone =
     tone ?? (percent >= (dangerAt ?? 90) ? "danger" : percent >= (warnAt ?? 75) ? "warning" : "neutral");
   return (
@@ -77,9 +77,9 @@ export function Meter({
       ) : null}
       {variant === "ruler" ? (
         <BaseMeter.Track className="fui-meter-ruler">
-          <Scale className="fui-meter-tick" ticks={ticks} />
+          <Scale className="fui-meter-tick" />
           <BaseMeter.Indicator className="fui-meter-mark" style={{ width: `calc((100% - 1px) * ${reached} + 1px)` }}>
-            <Scale className="fui-meter-tick-on" ticks={ticks} />
+            <Scale className="fui-meter-tick-on" />
           </BaseMeter.Indicator>
         </BaseMeter.Track>
       ) : (

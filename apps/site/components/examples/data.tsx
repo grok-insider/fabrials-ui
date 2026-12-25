@@ -241,7 +241,7 @@ export const meterExamples: ExampleSet = {
     {
       id: "ruler",
       title: "A ruler",
-      description: "`variant=\"ruler\"` draws a scale, inked up to the value and closed by a mark. Its ticks divide the range in forty parts, or in as many as `ticks` says; the taller ones are quarters.",
+      description: "`variant=\"ruler\"` draws a scale, inked up to the value and closed by a mark. Its ticks divide the range in forty parts; the tallest are the quarters.",
       code: `<Meter variant="ruler" label="Header index" value={412} max={2048} />`,
       render: () => (
         <div style={{ width: "min(100%, 24rem)" }}>
