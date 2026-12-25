@@ -173,6 +173,8 @@ test("resizable handle: a hairline, stronger under a pointer, Stormlight only wi
   assert.equal(declared(styles, '.fui-resizable-handle[data-separator="focus"]')["box-shadow"], "0 0 0 1px var(--ring)");
   assert.equal(declared(styles, '.fui-resizable-handle[data-separator="disabled"]').background, "transparent");
   assert.equal(declared(styles, '.fui-resizable-handle[aria-orientation="horizontal"]')["block-size"], "1px");
+  // Its line is a background, which forced colours take away.
+  assert.equal(declared(styles, '.fui-resizable-handle:not([data-separator="disabled"])', "@media (forced-colors: active)").background, "CanvasText");
   assert.equal(declared(styles, '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"])', "@media (forced-colors: active)").outline, "3px solid Highlight");
   assert.equal(typeof ResizableHandle, "function");
 });

@@ -1,6 +1,7 @@
 // Geometry and behaviour of the structure pieces in a real browser: what jsdom cannot see (layout, hit testing,
 // the library's own event order). Engine-agnostic on purpose: the assertions read computed geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
+import { box as boxOf } from "./geometry";
 
 const open = async (page: Page, id: string, width = 1440) => {
   await page.setViewportSize({ width, height: 1000 });
@@ -157,6 +158,14 @@ test("the resizable handle moves with the arrows, Home and End, and a disabled h
   await page.keyboard.press("Home");
   expect(Number(await handle.getAttribute("aria-valuenow"))).toBeLessThan(end);
   await expect(page.getByRole("separator", { name: "Resize the reader", exact: true })).toHaveAttribute("data-separator", "disabled");
+});
+
+test("the grip of a handle is on the middle of its line from right to left, and forced colours keep the line", async ({ page }) => {
+  await open(page, "tests-structure--navigation");
+  const handle = page.getByRole("separator", { name: "غيّر عرض القائمة" });
+  expect((await boxOf(handle.locator(".fui-resizable-grip"))).cx).toBeCloseTo((await boxOf(handle)).cx, 0);
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await handle.evaluate((node) => getComputedStyle(node).backgroundColor === getComputedStyle(document.body).color)).toBe(true);
 });
 
 test("the recipe of a switcher: it opens on the current link, Tab goes through the links, Escape returns focus to its trigger", async ({ page }) => {

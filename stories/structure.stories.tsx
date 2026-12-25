@@ -19,6 +19,7 @@ import {
   DescriptionItem,
   DescriptionList,
   DescriptionTerm,
+  DirectionProvider,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -541,7 +542,7 @@ function NavigationPage() {
           <Switcher current="ana" />
         </Frame>
       </Block>
-      <Block title="Resizable panes" description="A 1 px hairline; a 3 px Stormlight line on hover, drag and keyboard focus. The third handle is disabled and transparent. The second group holds touch menu rows in its navigation pane: drag the line to see them at a narrow width.">
+      <Block title="Resizable panes" description="A 1 px hairline, 2 px and stronger under a pointer, and Stormlight only with the keyboard's focus. The third handle is disabled and transparent. The second group holds touch menu rows in its navigation pane: drag the line to see them at a narrow width. The last has a grip.">
         <Frame flush>
           <ResizeDemo />
         </Frame>
@@ -550,6 +551,17 @@ function NavigationPage() {
         </Frame>
         <Frame flush>
           <ResizeDemo vertical />
+        </Frame>
+        <Frame dir="rtl" flush>
+          <DirectionProvider direction="rtl">
+            <ResizablePanelGroup style={{ height: 96 }}>
+              <ResizablePanel defaultSize="40%" minSize="6rem" style={{ padding: "var(--fui-space-3)" }}>
+                القائمة
+              </ResizablePanel>
+              <ResizableHandle label="غيّر عرض القائمة" withHandle />
+              <ResizablePanel minSize="6rem" style={{ padding: "var(--fui-space-3)" }}>القارئ</ResizablePanel>
+            </ResizablePanelGroup>
+          </DirectionProvider>
         </Frame>
       </Block>
     </Page>
