@@ -1,21 +1,5 @@
 /* Select, MultiSelect, Combobox, Listbox and VirtualList. */
 @layer components {
-  .fui-select-trigger[data-popup-open] {
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    box-shadow: var(--fui-focus-halo);
-  }
-  .fui-select-trigger[data-popup-open]:where(:not([aria-invalid="true"])) {
-    border-color: var(--fui-focus);
-  }
-  :is(.fui-select-icon, .fui-multi-select-icon),
-  .fui-select-trigger > span[aria-hidden="true"]:last-child {
-    display: flex;
-    transition: rotate var(--fui-duration) var(--fui-ease);
-  }
-  .fui-select-trigger[data-popup-open] > span[aria-hidden="true"]:last-child {
-    rotate: 180deg;
-  }
   .fui-select-trigger {
     display: inline-flex;
     align-items: center;
@@ -29,20 +13,66 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .fui-select-trigger[data-placeholder] > span:first-child,
+  .fui-select-trigger svg {
+    color: var(--fui-quiet, var(--muted-foreground));
+  }
   .fui-select-trigger svg {
     flex-shrink: 0;
-    color: var(--muted-foreground);
+  }
+  @media (forced-colors: active) {
+    /* An icon with an ink of its own would keep it here: the theme's grey, on Canvas. */
+    .fui-select-trigger svg {
+      color: inherit;
+    }
+  }
+  .fui-select-icon {
+    display: flex;
+  }
+  /* The rows scroll between their two keys, and the footer stays under them. */
+  .fui-select-popup,
+  .fui-select-rows {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+  .fui-select-rows {
+    position: relative;
   }
   .fui-select-list {
-    max-block-size: calc(var(--available-height, 60vh) - 2 * var(--fui-space-1));
     overflow-y: auto;
     overscroll-behavior: contain;
     outline: none;
   }
-  .fui-select-popup .fui-menu-scroll-arrow {
+  .fui-select-rows > .fui-menu-scroll-arrow {
     inset-inline: 0;
     z-index: 1;
     background: var(--fui-overlay-surface);
+  }
+  .fui-select-footer {
+    margin: var(--fui-space-1) calc(var(--fui-space-1) * -1) 0;
+    padding: var(--fui-space-1) var(--fui-space-1) 0;
+    border-block-start: 1px solid var(--fui-separator);
+  }
+  /* A key under the rows reads as one of them: their text, their inset and their column of marks. */
+  .fui-select-footer > .fui-button {
+    --fui-size-text: var(--fui-text-sm);
+    --fui-size-pad: calc(var(--fui-space-2) - 1px);
+    --fui-size-gap: var(--fui-space-2);
+    --fui-size-icon: 1rem;
+    justify-content: flex-start;
+    inline-size: 100%;
+    font-weight: var(--fui-weight-regular);
+    text-align: start;
+  }
+  /* In a select of several a row carries the box it ticks, and keeps no room at its end for a tick. */
+  .fui-select-list[aria-multiselectable="true"] .fui-menu-item {
+    padding-inline-end: var(--fui-space-2);
+  }
+  .fui-menu-item > .fui-checkbox svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    color: inherit;
   }
   /* As wide as its summary (10rem to 20rem), never stretched by a grid or column; the popup is at least as wide as the
      trigger. The summary is the placeholder, one name, or the first name and a soft count of the others. */

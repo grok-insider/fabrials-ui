@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Select } from "@fabrials/ui";
-import { Label, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@fabrials/ui";
+import { Field, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@fabrials/ui";
 import { Showcase } from "../showcase";
 import { selectExamples } from "../../apps/site/components/examples/forms";
 
@@ -27,17 +27,18 @@ export const Overview: Story = {
 export const Playground: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
-    <div style={{ display: "grid", gap: "0.5rem", maxWidth: "14rem" }}>
-      <Label htmlFor="playground-density">Density</Label>
-      <Select {...args} items={{ standard: "Standard", compact: "Compact" }}>
-        <SelectTrigger id="playground-density">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="standard">Standard</SelectItem>
-          <SelectItem value="compact">Compact</SelectItem>
-        </SelectContent>
-      </Select>
+    <div style={{ maxWidth: "14rem" }}>
+      <Field label="Density">
+        <Select {...args} items={{ standard: "Standard", compact: "Compact" }}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="standard">Standard</SelectItem>
+            <SelectItem value="compact">Compact</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
     </div>
   ),
 };

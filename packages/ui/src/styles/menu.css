@@ -80,10 +80,6 @@
   .fui-menu-item[data-destructive][data-highlighted] {
     background: color-mix(in oklab, var(--destructive) var(--fui-tint-strength), transparent);
   }
-  .fui-menu-item[data-selected],
-  .fui-menu-item[data-checked] {
-    font-weight: var(--fui-weight-medium);
-  }
   .fui-menu-indicator {
     position: absolute;
     inset-inline-end: var(--fui-space-2);
