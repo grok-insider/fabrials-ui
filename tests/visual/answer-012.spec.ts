@@ -1,6 +1,6 @@
-// The pieces of an answer in 0.12, in a real browser: the callouts of a markdown answer, a sent message edited in place, and
-// a stamp in the reader's own zone. The clock is fixed so the stamps read the same on every run, and the pictures are the six
-// references of the bench.
+// The pieces of an answer in a real browser: its callouts and its sources, a sent message edited in place, and a stamp in the
+// reader's own zone. The clock is fixed so the stamps read the same on every run, and the pictures are the six references of the
+// bench.
 import { expect, test, type Page } from "@playwright/test";
 import { references } from "./references";
 
@@ -117,6 +117,16 @@ async function openEditor(page: Page) {
   await expect(field).toBeFocused();
   return { live, field };
 }
+
+test("in a list of sources a long title gives way before an address, and a short one leaves it whole", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/iframe.html?id=tests-ai-chat--citations-and-sources&viewMode=story");
+  await expect(page.locator(".fui-source-card").first()).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => document.fonts.ready);
+  const cut = (part: string) => page.locator(part).evaluateAll((all) => all.map((node) => node.scrollWidth > node.clientWidth));
+  expect(await cut(".fui-source-meta")).toEqual([false, false, false, false, false]);
+  expect(await cut(".fui-source-title")).toEqual([false, false, false, true, false]);
+});
 
 test("the editor takes focus with the caret at the end of the message", async ({ page }) => {
   await open(page);

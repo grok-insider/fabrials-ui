@@ -171,10 +171,10 @@
     color: var(--foreground);
     font-weight: var(--fui-weight-medium);
   }
-  /* A long title gives way before the site it is on. */
+  /* A long title gives way before the site it is on, which has a third of the row, or all that the title leaves. */
   .fui-source-meta {
-    flex: none;
-    max-inline-size: 33%;
+    flex: 1 0 33%;
+    max-inline-size: max-content;
     color: var(--muted-foreground);
   }
   .fui-source-tally {
