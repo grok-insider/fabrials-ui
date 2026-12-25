@@ -2,35 +2,49 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { references } from "./references";
 import { heard, leftInEnglish } from "../unit/accounts-words";
 
-// The accounts and usage family in fixed states. The clock is fixed so every "Updated 09:58" and every reset credit reads the
-// same on every run, and the proposals that come from a promise are awaited before the picture is taken.
-const STORY = "/iframe.html?id=tests-accounts-and-usage--pieces&viewMode=story";
+// The accounts and usage family in fixed states, on the four pages of its bench. The clock is fixed so every "Updated 8:58 AM" and
+// every reset credit reads the same on every run, and what comes from a promise is awaited before the page is read.
 const NOW = "2026-03-12T09:00:00Z";
+const failure = (page: Page) => page.getByText("The relay did not answer. Try again in a minute.");
 
-async function open(page: Page, theme = "light") {
+/** The pages, and what each one waits for. One consumption, one history and one list of sessions never answer. */
+const arrived = {
+  accounts: async () => {},
+  consumption: async (page: Page) => {
+    await expect(page.getByText("Loading consumption…")).toHaveCount(1);
+    await expect(page.getByText("No consumption synchronized yet")).toBeVisible();
+    await expect(page.getByText("No synchronized observations yet")).toBeVisible();
+    await expect(failure(page)).toHaveCount(2);
+  },
+  keys: async (page: Page) => {
+    await expect(page.getByText("migration-ada-expired")).toBeVisible();
+    await expect(failure(page)).toHaveCount(1);
+  },
+  languages: async (page: Page) => {
+    await expect(page.getByText(/^280[.,]460$/)).toHaveCount(2);
+    await expect(page.getByText("migration-ada-review")).toHaveCount(2);
+    await expect(page.getByText("grok-4.7-fast")).toHaveCount(2);
+  },
+};
+type Part = keyof typeof arrived;
+
+async function open(page: Page, part: Part) {
   await page.clock.setFixedTime(NOW);
-  await page.goto(`${STORY}&globals=theme:${theme}`);
+  await page.goto(`/iframe.html?id=tests-accounts-and-usage--${part}&viewMode=story&globals=theme:light`);
   await expect(page.locator("#storybook-root h1").first()).toBeVisible();
-  await settle(page);
-}
-
-/** Everything a promise brings: the consumption, the history and the sessions of a migration. One of each never answers. */
-async function settle(page: Page) {
-  await expect(page.getByText("Loading consumption…")).toHaveCount(1);
-  await expect(page.getByText("No consumption synchronized yet")).toBeVisible();
-  await expect(page.getByText("No synchronized observations yet")).toBeVisible();
-  await expect(page.getByText("The relay did not answer. Try again in a minute.")).toHaveCount(3);
-  await expect(page.getByText("migration-ada-expired")).toBeVisible();
+  await arrived[part](page);
   await page.evaluate(() => document.fonts.ready);
 }
 
 const block = (page: Page, name: string) =>
   page.locator("section").filter({ has: page.getByRole("heading", { name, exact: true }) }).last();
 
-references("accounts", "tests-accounts-and-usage--pieces", { now: NOW, prepare: settle });
+references("accounts", "tests-accounts-and-usage--accounts", { now: NOW });
+for (const part of ["consumption", "keys", "languages"] as const)
+  references(`accounts-${part}`, `tests-accounts-and-usage--${part}`, { now: NOW, prepare: arrived[part] });
 
 test("the key form is a keyboard form: three fields in order, Enter saves, the key is a password and is emptied", async ({ page }) => {
-  await open(page);
+  await open(page, "keys");
   const form = block(page, "An API key").locator("form").first();
   const alias = form.getByLabel("Account name");
   const key = form.getByLabel("API key", { exact: true });
@@ -63,7 +77,7 @@ test("the key form is a keyboard form: three fields in order, Enter saves, the k
 });
 
 test("a save that fails is announced under the key, keeps the key in its field, and leaves the person where they were", async ({ page }) => {
-  await open(page);
+  await open(page, "keys");
   const form = block(page, "An API key").locator("form").nth(1);
   await form.getByLabel("Account name").fill("ada-work");
   const key = form.getByLabel("API key", { exact: true });
@@ -80,7 +94,7 @@ test("a save that fails is announced under the key, keeps the key in its field, 
 });
 
 test("routing is a checkbox, a number and a button that waits for a change", async ({ page }) => {
-  await open(page);
+  await open(page, "accounts");
   const routing = block(page, "Routing").locator("form").first();
   const check = routing.getByRole("checkbox");
   const save = routing.getByRole("button", { name: "Save routing preferences" });
@@ -104,7 +118,7 @@ test("routing is a checkbox, a number and a button that waits for a change", asy
 
 test("a migration goes by keyboard from the invitation to the approval, and the focus is where there is something new to read", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await open(page);
+  await open(page, "keys");
   const migration = block(page, "A migration").locator(".fb-stack").first();
   const key = (name: string | RegExp) => migration.getByRole("button", { name });
   const press = async (...keys: string[]) => {
@@ -149,7 +163,7 @@ test("a migration goes by keyboard from the invitation to the approval, and the 
 });
 
 test("a disclosure opens from the keyboard and the table under it is reachable", async ({ page }) => {
-  await open(page);
+  await open(page, "accounts");
   const provider = block(page, "A provider");
   const expiry = provider.locator("summary", { hasText: "Expiry dates" }).first();
   await expiry.focus();
@@ -157,6 +171,7 @@ test("a disclosure opens from the keyboard and the table under it is reachable",
   await expect(expiry.locator("xpath=..")).toHaveAttribute("open", "");
   await expect(provider.getByText("Reset 1").first()).toBeVisible();
 
+  await open(page, "consumption");
   const consumption = block(page, "Consumption");
   const status = consumption.locator("summary", { hasText: "Source status" }).first();
   await status.focus();
@@ -178,7 +193,7 @@ test("a disclosure opens from the keyboard and the table under it is reachable",
 });
 
 test("the breakdown is read by one thing at a time, chosen from the keyboard, and its figures share their edge", async ({ page }) => {
-  await open(page);
+  await open(page, "consumption");
   const consumption = block(page, "Consumption").locator(".fb-consumption").first();
   const group = consumption.getByRole("combobox", { name: "Group by", exact: true });
   await expect(group).toHaveValue("daily");
@@ -198,35 +213,36 @@ test("the breakdown is read by one thing at a time, chosen from the keyboard, an
   expect(new Set(ends).size).toBe(1);
 });
 
-test("nothing has the margins of the browser, nor the size of the text round it", async ({ page }) => {
-  await open(page);
-  const found = await page.locator("#storybook-root").evaluate((root) => {
-    const name = (node: Element) => `<${node.localName} class="${node.className}">${node.textContent!.slice(0, 40)}`;
-    const found: string[] = [];
-    for (const node of root.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd")) {
-      const { style } = node;
-      const margins = () => {
-        const { marginBlockStart, marginBlockEnd, marginInlineStart } = getComputedStyle(node);
-        return [marginBlockStart, marginBlockEnd, marginInlineStart].join(" ");
-      };
-      const own = margins();
-      style.margin = "revert";
-      if (margins() === own && own !== "0px 0px 0px") found.push(name(node));
-      style.margin = "";
-    }
-    const texts = [...root.querySelectorAll("*")].filter(
-      (node) => [...node.childNodes].some((child) => child.nodeType === Node.TEXT_NODE && child.textContent!.trim()) && node.getBoundingClientRect().width > 1,
-    );
-    const size = (node: Element) => getComputedStyle(node).fontSize;
-    const before = texts.map(size);
-    for (const around of [root, ...root.querySelectorAll("section, .catalogue-stack")]) (around as HTMLElement).style.fontSize = "31px";
-    return [...found, ...texts.filter((node, index) => size(node) !== before[index]).map(name)];
+for (const part of Object.keys(arrived) as Part[])
+  test(`${part}: nothing has the margins of the browser, nor the size of the text round it`, async ({ page }) => {
+    await open(page, part);
+    const found = await page.locator("#storybook-root").evaluate((root) => {
+      const name = (node: Element) => `<${node.localName} class="${node.className}">${node.textContent!.slice(0, 40)}`;
+      const found: string[] = [];
+      for (const node of root.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd")) {
+        const { style } = node;
+        const margins = () => {
+          const { marginBlockStart, marginBlockEnd, marginInlineStart } = getComputedStyle(node);
+          return [marginBlockStart, marginBlockEnd, marginInlineStart].join(" ");
+        };
+        const own = margins();
+        style.margin = "revert";
+        if (margins() === own && own !== "0px 0px 0px") found.push(name(node));
+        style.margin = "";
+      }
+      const texts = [...root.querySelectorAll("*")].filter(
+        (node) => [...node.childNodes].some((child) => child.nodeType === Node.TEXT_NODE && child.textContent!.trim()) && node.getBoundingClientRect().width > 1,
+      );
+      const size = (node: Element) => getComputedStyle(node).fontSize;
+      const before = texts.map(size);
+      for (const around of [root, ...root.querySelectorAll("section, .catalogue-stack")]) (around as HTMLElement).style.fontSize = "31px";
+      return [...found, ...texts.filter((node, index) => size(node) !== before[index]).map(name)];
+    });
+    expect(found).toEqual([]);
   });
-  expect(found).toEqual([]);
-});
 
 test("the three figures fill their plate and are of one size at every width", async ({ page }) => {
-  await open(page);
+  await open(page, "consumption");
   const figures = block(page, "Consumption").locator(".fui-stat-group").first();
   for (const width of [1440, 768, 480, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -246,7 +262,7 @@ test("the three figures fill their plate and are of one size at every width", as
 });
 
 test("what an account's installations say opens from the keyboard, on the line of the card's text and without a plate of its own", async ({ page }) => {
-  await open(page);
+  await open(page, "accounts");
   const card = block(page, "What an account's installations say").locator(".fui-card").first();
   const line = card.locator("summary", { hasText: "Usage from 2 local sources" });
   await line.focus();
@@ -267,7 +283,7 @@ test("what an account's installations say opens from the keyboard, on the line o
 });
 
 test("a page in Spanish has no English word of ours left in it, nor when a migration is under way", async ({ page }) => {
-  await open(page);
+  await open(page, "languages");
   const frame = block(page, "En español").locator('[lang="es"]');
   expect(leftInEnglish(heard(await frame.innerHTML()))).toEqual([]);
   // The numbers follow the language too: a Spanish total writes its thousands with a dot.
@@ -281,7 +297,7 @@ test("a page in Spanish has no English word of ours left in it, nor when a migra
 });
 
 test("the right-to-left frame mirrors the rows and the labels", async ({ page }) => {
-  await open(page);
+  await open(page, "languages");
   const frame = page.locator('[dir="rtl"]').last();
   const row = frame.locator(".fb-row").first();
   const boxes = await row.evaluate((node) => {
@@ -302,7 +318,7 @@ test("the right-to-left frame mirrors the rows and the labels", async ({ page })
 
 test("forced colors: a limit and a warning keep their marks, and what is in a plate has no edge of its own", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
-  await open(page);
+  await open(page, "accounts");
   const ink = await page.locator(".fb-notice").first().evaluate((node) => [getComputedStyle(node).color, getComputedStyle(node.querySelector("svg")!).color]);
   expect(ink[0]).toBe(ink[1]);
   const fill = await page.locator(".fui-meter-indicator").nth(1).evaluate((node) => getComputedStyle(node).backgroundColor);

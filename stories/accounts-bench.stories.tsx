@@ -47,7 +47,8 @@ import {
 } from "./accounts-fixtures";
 
 // The accounts and usage family in fixed states: the clock is the one the suite fixes, so every time and count reads the same
-// on every run. The Spanish frame and the right-to-left frame carry the same pieces.
+// on every run. In four pages: on a phone the whole family is 26600 px tall, and Chromium can leave the picture of a page empty
+// from 16384 px down.
 
 /** A relay with these sessions. An approved one is approved from then on. */
 function relay(sessions: MigrationSessionView[]): HostedMigrationApi {
@@ -157,11 +158,11 @@ function Family() {
   );
 }
 
-function Bench() {
+function AccountsPage() {
   return (
     <Page
-      description="The accounts and usage pieces in fixed states: a provider with its quota, credits and balance, the routing preference, synchronized accounts, consumption, private history, an API key and a migration."
-      title="Accounts and usage"
+      description="A provider with its limits, its mark, its credits and its balance, the routing preference, and the accounts of other machines."
+      title="Accounts"
     >
       <Block title="A limit at each step" description="0, 42, 78, 92 and 100 %, a limit that the provider does not say, and a reading it does not give.">
         <div style={CARDS}>
@@ -237,6 +238,21 @@ function Bench() {
           <SynchronizedAccounts accounts={LONG_ACCOUNT} headingLevel={3} providerHeadingLevel={4} />
         </div>
       </Block>
+      <Block title="A host's own headings and classes" description="The provider inside a level-three outline, with the host's class name on its root.">
+        <div style={{ maxWidth: "26rem" }}>
+          <ProviderCard className="host-card" headingLevel={3} provider={GROK_PROVIDER} />
+        </div>
+      </Block>
+    </Page>
+  );
+}
+
+function ConsumptionPage() {
+  return (
+    <Page
+      description="What was used, by one thing at a time, and the readings of each installation: there, on their way, without any and failed."
+      title="Consumption and history"
+    >
       <Block title="Consumption" description="Three figures, the breakdown by one thing at a time and the state of each source. Then a period without anything.">
         <ConsumptionView report={REPORT} />
         <ConsumptionView report={EMPTY_REPORT} synchronized />
@@ -262,6 +278,16 @@ function Bench() {
           <PrivateHistoryView fetchPage={fails} heading={false} />
         </div>
       </Block>
+    </Page>
+  );
+}
+
+function KeysPage() {
+  return (
+    <Page
+      description="A key for an account, and accounts that move between a relay and an installation."
+      title="Keys and migrations"
+    >
       <Block title="An API key" description="The form, one that is refused, and the fields it is made of: for an account there is, with a key that was refused, and while it is saved.">
         <div style={COLUMNS}>
           <ApiKeyForm onSave={async () => {}} />
@@ -289,6 +315,16 @@ function Bench() {
       <Block title="What a migration will do" description="The review on its own, as the installation that sends the accounts shows it.">
         <MigrationReviewDetails review={MIGRATION_REVIEW} />
       </Block>
+    </Page>
+  );
+}
+
+function LanguagesPage() {
+  return (
+    <Page
+      description="Every piece of the family in Spanish, and in a page that reads from right to left."
+      title="Languages"
+    >
       <Block title="En español" description="Every piece in one LabelsProvider, which says the family's words and the language once.">
         <LabelsProvider labels={{ accounts: es }} locale="es">
           <div className="catalogue-stack" lang="es">
@@ -303,11 +339,6 @@ function Bench() {
           </div>
         </DirectionProvider>
       </Block>
-      <Block title="A host's own headings and classes" description="The provider inside a level-three outline, with the host's class name on its root.">
-        <div style={{ maxWidth: "26rem" }}>
-          <ProviderCard className="host-card" headingLevel={3} provider={GROK_PROVIDER} />
-        </div>
-      </Block>
     </Page>
   );
 }
@@ -320,4 +351,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Pieces: Story = { render: () => <Bench /> };
+export const Accounts: Story = { render: () => <AccountsPage /> };
+export const Consumption: Story = { render: () => <ConsumptionPage /> };
+export const Keys: Story = { render: () => <KeysPage /> };
+export const Languages: Story = { render: () => <LanguagesPage /> };

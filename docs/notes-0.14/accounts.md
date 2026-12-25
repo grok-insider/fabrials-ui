@@ -186,6 +186,7 @@ None needed and none freed.
 ## After the merge
 
 - **Pictures.** `accounts.spec.ts-snapshots/*` and `foundation.spec.ts-snapshots/enterprise-*` change. So does every picture with a small `StatePanel`: it starts 20 px in (it was 16), on the line of a card, a table and a `Stat`.
+- **The bench is four pages now**, `tests-accounts-and-usage--accounts`, `--consumption`, `--keys` and `--languages`; it was `--pieces`. `accounts-*.png` is of the first, and `accounts-consumption-*`, `accounts-keys-*` and `accounts-languages-*` are new. On a phone the one page was 26610 px tall, and the Chromium of the suite left its picture empty from 16384 px down, without a word.
 - **`StatePanel`** (`notice.css`). At its default size its words still start 24 px in, 4 px from the line of what stands round it. Its error has a circle, and every other failure the octagon.
 - **The failure of a question** (`.fui-confirm-error`) is red ink. The notices here, the alerts and the toasts are plain ink with a red glyph.
 - **`SectionHeader` on touch.** An action of 44 px stands 2 px over what follows. Here it is put right with one rule (`.fb-consumption .fui-section-header, .fb-sessions > .fui-section-header`), which can go when the header does it.
