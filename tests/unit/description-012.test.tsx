@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SuggestionCard, SuggestionGrid } from "../../packages/ui/src/index";
+import { Command, CommandSeparator, SuggestionCard, SuggestionGrid } from "../../packages/ui/src/index";
 import {
   DESCRIPTION_LIMIT,
   controlName,
@@ -145,8 +145,12 @@ test("a select's list is the scroller between its keys, and the keys are not row
 });
 
 test("the rule between two groups of a command list is not a child of its listbox", () => {
-  const command = source("command.tsx");
-  assert.match(command, /<CommandPrimitive\.Separator\s+aria-hidden/);
+  const markup = renderToStaticMarkup(
+    <Command>
+      <CommandSeparator />
+    </Command>,
+  );
+  assert.match(markup, /<div data-slot="command-separator" class="fui-command-separator" cmdk-separator="" aria-hidden="true"><\/div>/);
 });
 
 test("a suggestion row that scrolls sideways is a named tab stop, with its ring drawn inside", () => {

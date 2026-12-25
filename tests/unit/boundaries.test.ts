@@ -25,7 +25,6 @@ test("generic source only depends on presentation libraries and local modules", 
           "react",
           "react-dom", // a declared peer: a portal or two, and flushSync
           "lucide-react",
-          "cmdk",
           "embla-carousel-react",
           "react-resizable-panels",
           "recharts",

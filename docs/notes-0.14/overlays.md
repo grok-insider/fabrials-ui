@@ -99,10 +99,25 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - Not kept, because no product passes them. On `Toaster`: `expand`, `visibleToasts`, `duration`, `gap`, `offset`, `mobileOffset`, `hotkey`, `theme`, `icons`, `invert`, `swipeDirections`, `toastOptions`, `containerAriaLabel`, `customAriaLabel` and `id` (which is now only the attribute). On `toast`: `icon`, `closeButton`, `dismissible`, `position`, `invert`, `onDismiss`, `onAutoClose`, `testId`, the class and style options, `unstyled`, `toasterId`, a function as the words, an element as `action`, `toast.custom`, `toast.getToasts`, `toast.getHistory`, and `.unwrap()` on what `toast.promise` returns, which is the id.
 - **Selectors.** `.fui-toaster` stays. Sonner's attributes are gone: `[data-sonner-toast]` is `.fui-toast`, with `data-type` as before; `[data-title]`, `[data-description]`, `[data-close-button]` and `[data-button]` are `.fui-toast-title`, `.fui-toast-description`, `.fui-toast-close` and `.fui-toast-keys > .fui-button`. Everything is in the `components` layer, so one class is enough to restyle it. Radiant's rules for the edge of each kind (`globals.css:704-727`) match nothing now and can be deleted: the glyph says the kind. X Tracker reads the old attributes in `tests/r2-s6-css.test.ts:316-319`, `scripts/qa/toast.mjs` and `scripts/qa/surfaces.mjs`, and its `cancel: { label: "Cerrar" }` can go: the X says `labels.toaster.close`.
 
+### Command palette
+
+- **The list no longer comes from cmdk.** Exports, props, the `cmdk-*` attributes and the `data-*` states are the same, and so are the scores: a row that matched still matches, with the same number. A page with a palette loads 40 KB less (12.5 compressed).
+- **What it finds is in order.** The groups are sorted by their best row (they kept the order of the page), and an empty input gives the order of the page back. A row with `forceMount` keeps its place and its group shows with it.
+- **Answers that arrive late.** A row that comes while something is typed is found by its text, and the keys stay on the first row until a person moves them.
+- **The keys and the focus.** The first row is named by the input from the start (`aria-activedescendant`), `onValueChange` is told without a `value` too, a page does not scroll to a list further down it when it loads, a click on a row leaves the focus in the input, Shift+Home and Shift+End select text, and Enter on a button inside a row is that button's.
+- **`CommandDialog`** needs a `<Command>` inside, as before; without it, it says so in a sentence.
+- A row has a tick only when it is given `data-checked`, and says it with `aria-checked`.
+- `CommandItem` takes `render`: `<CommandItem render={<a href="/inbox" />}>` is a link, which opens in a tab of its own with the middle button.
+- The words are the scope `command` of `LabelsProvider`: `title`, `description` and `suggestions`.
+- `value` without `onValueChange` says where the keys start; with it, the host moves them. Two rows with one `value` are one row to the keys, as before.
+- Not kept, because no product uses them: `asChild` (it is `render`) and the custom property `--cmdk-list-height`.
+
 ### How overlays arrive and leave
 
 - Everything that comes over the page fades and comes 4 px from the side it belongs to in 150 ms, and leaves in 100. A sheet no longer slides across its own width and a menu no longer grows. Reduced motion keeps the fade.
 
 ## Third party
 
-- Remove `sonner` from `packages/ui/package.json`. Nothing in `packages/` or `apps/site` imports it.
+- Remove `sonner` and `cmdk` from `packages/ui/package.json`. Nothing in `packages/` or `apps/site` imports them.
+- A row for `THIRD_PARTY.md`: cmdk 1.1.1 (the list with virtual focus) and command-score (its scores), MIT, Paco Coursey and Conrad Irwin, adapted in `packages/ui/src/command-core.ts`, which carries the notice.
+- `docs/provenance.md` still names both packages (lines 27 and 34 to 39).
