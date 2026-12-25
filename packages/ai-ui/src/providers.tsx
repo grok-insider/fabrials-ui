@@ -61,7 +61,7 @@ export function ProviderCard({
   timeZone?: string;
   /** The moment the resets are counted from. By default the shared clock, which the server cannot read. */
   now?: number | null;
-  /** The card's title. Nested headings follow it; every level looks the same. */
+  /** The level of the provider's name. Every level looks the same. */
   headingLevel?: AccountsHeadingLevel;
 }) {
   const locale = useLocale(ownLocale);

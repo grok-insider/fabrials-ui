@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { Button, Item, ItemGroup, ItemTitle, Loading, StatePanel, formatCount, numberFormat, placeholderList, useLocale } from "@fabrials/ui";
+import { Button, Item, ItemGroup, ItemTitle, Loading, StatePanel, formatCount, placeholderList, useLocale } from "@fabrials/ui";
 import type { PrivateRecentPage, PrivateStoredObservation, ProviderOutput } from "./contracts";
 import { accountsReason, privateHistoryLabels, type AccountsHeadingLevel, type PrivateHistoryLabels, type SomeOf } from "./accounts-labels";
 import { Moment, Notice, PieceHeader, amountOf, levelUnder, sentence, shortId, takeFocus, useNow, useWords, type Reader } from "./accounts-parts";
+import { formatPercent } from "./format";
 import { classes } from "./shared";
 
 /** What stands in the place of the first page, under the skeleton. Its time is the start of a clock that is set to it. */
@@ -175,6 +176,6 @@ function quotaDetail({ lines }: ProviderOutput, text: PrivateHistoryLabels, loca
   if (line?.type === "badge") return text.quotaLine(line.label, line.text);
   if (line?.type !== "progress" || !Number.isFinite(line.used)) return text.quotaNotReported;
   const { format, label, limit, used } = line;
-  if (format.kind === "percent") return text.quotaLine(label, numberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(used / (limit || 100)));
+  if (format.kind === "percent") return text.quotaLine(label, formatPercent((used * 100) / (limit || 100), locale));
   return text.quotaLine(label, limit > 0 ? text.quotaOf(amountOf(used, format, locale), amountOf(limit, format, locale)) : amountOf(used, format, locale));
 }

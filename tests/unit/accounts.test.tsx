@@ -74,7 +74,7 @@ test("every piece of the family renders what its file under __baselines__ holds"
   assert.deepEqual(drifted, []);
 });
 
-test("the baselines cover the sixteen exports, with the states their props allow", () => {
+test("the baselines cover every piece that has words, with the states its props allow", () => {
   const ids = accountsCases.map((item) => item.id);
   for (const name of [
     "routing-explanation",
