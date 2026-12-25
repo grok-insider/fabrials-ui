@@ -89,6 +89,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* A name in another script runs its own way from the side of its mark, so a long one keeps its beginning. */
+  .fui-attachment-name {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
   .fui-attachment-detail,
   .fui-attachment-tag {
     color: var(--muted-foreground);

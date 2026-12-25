@@ -152,7 +152,9 @@ export function AttachmentChip({ item, variant = "inline", onRemove, removeLabel
         </>
       ) : (
         <span className="fui-attachment-info">
-          <span className="fui-attachment-name">{name}</span>
+          <span className="fui-attachment-name" dir="auto">
+            {name}
+          </span>
           <span className="fui-attachment-detail" role={failed ? "alert" : undefined}>
             {failed ? (
               item.error || labels.failed

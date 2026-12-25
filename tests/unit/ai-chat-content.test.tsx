@@ -153,7 +153,7 @@ test("source card shows number, label and secondary line; active is reflected", 
   assert.match(html, /data-active="true"/);
   // The number is for the eye; what a screen reader hears before the title is a sentence.
   assert.match(html, /class="fui-source-number"><span aria-hidden="true">2<\/span><span class="fui-sr-only">Source 2<\/span>/);
-  assert.match(html, /fui-source-title">example.com</);
+  assert.match(html, /fui-source-title" dir="auto">example.com</);
   assert.match(html, /fui-source-meta">\/docs\/start</);
 });
 

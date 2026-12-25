@@ -301,7 +301,7 @@ test("the key that picks tells its name with the value in it and is on away from
   assert.equal(attribute(usual, "aria-label"), "Reasoning effort: Low");
   assert.equal(attribute(usual, "data-state"), "off");
   assert.match(usual, /class="fui-button fui-select-trigger fui-composer-pill fui-composer-select"/, "a key beside the others, and nothing of a field");
-  assert.match(usual, /class="fui-composer-select-value">Low</);
+  assert.match(usual, /class="fui-composer-select-value" dir="auto">Low</);
   const chosen = renderToStaticMarkup(<ComposerSelect defaultValue="low" label="Reasoning effort" onValueChange={() => {}} options={options} value="high" />);
   assert.equal(attribute(chosen, "data-state"), "on");
   // The host writes the name, and the value still reaches it.
