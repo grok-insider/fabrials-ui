@@ -262,7 +262,8 @@
     aspect-ratio: 1;
     padding-inline: 0;
   }
-  .fui-command-trigger[data-compact] > :is(.fui-command-trigger-label, .fui-command-trigger-keys) {
+  .fui-command-trigger[data-compact] > .fui-command-trigger-label,
+  .fui-command-trigger[data-compact] > .fui-command-trigger-keys {
     display: none;
   }
   @container command (max-width: 11.99rem) {
@@ -273,7 +274,8 @@
       aspect-ratio: 1;
       padding-inline: 0;
     }
-    .fui-command-trigger > :is(.fui-command-trigger-label, .fui-command-trigger-keys) {
+    .fui-command-trigger-label,
+    .fui-command-trigger-keys {
       display: none;
     }
   }

@@ -3,35 +3,56 @@
   /* It fades and comes 4 px from the side it belongs to, and leaves faster than it came. A tooltip, passed over more often than
      anything, takes the short length both ways, and so does a veil. What a key opened is there at once, as is the tooltip after the
      first one of a toolbar: Base UI marks both data-instant. Under reduced motion the fade is all there is, in the same lengths. */
-  :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop) {
+  .fui-menu,
+  .fui-popover,
+  .fui-tooltip,
+  .fui-dialog,
+  .fui-backdrop {
     transition: opacity var(--fui-duration-fade) var(--fui-ease-out);
   }
   .fui-tooltip,
   .fui-backdrop,
-  :is(.fui-menu, .fui-popover, .fui-dialog)[data-ending-style] {
+  .fui-menu[data-ending-style],
+  .fui-popover[data-ending-style],
+  .fui-dialog[data-ending-style] {
     transition-duration: var(--fui-duration-fade-exit);
   }
-  :is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant] {
+  .fui-menu[data-instant],
+  .fui-popover[data-instant],
+  .fui-tooltip[data-instant] {
     transition-duration: 0ms;
   }
-  :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop, .fui-nav-menu-popup):is([data-starting-style], [data-ending-style]) {
+  .fui-menu:is([data-starting-style], [data-ending-style]),
+  .fui-popover:is([data-starting-style], [data-ending-style]),
+  .fui-tooltip:is([data-starting-style], [data-ending-style]),
+  .fui-dialog:is([data-starting-style], [data-ending-style]),
+  .fui-backdrop:is([data-starting-style], [data-ending-style]),
+  .fui-nav-menu-popup:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
-    :is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog) {
+    .fui-menu,
+    .fui-popover,
+    .fui-tooltip,
+    .fui-dialog {
       transition-property: opacity, transform, translate;
     }
-    :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="bottom"]:is([data-starting-style], [data-ending-style]) {
-      translate: 0 -4px;
+    .fui-menu:is([data-starting-style], [data-ending-style]),
+    .fui-popover:is([data-starting-style], [data-ending-style]),
+    .fui-tooltip:is([data-starting-style], [data-ending-style]) {
+      translate: var(--fui-overlay-from, none);
     }
-    :is(.fui-menu, .fui-popover, .fui-tooltip)[data-side="top"]:is([data-starting-style], [data-ending-style]) {
-      translate: 0 4px;
+    .fui-positioner[data-side="bottom"] {
+      --fui-overlay-from: 0 -4px;
     }
-    :is(.fui-menu, .fui-popover, .fui-tooltip):is([data-side="right"], [data-side="inline-end"]:dir(ltr), [data-side="inline-start"]:dir(rtl)):is([data-starting-style], [data-ending-style]) {
-      translate: -4px 0;
+    .fui-positioner[data-side="top"] {
+      --fui-overlay-from: 0 4px;
     }
-    :is(.fui-menu, .fui-popover, .fui-tooltip):is([data-side="left"], [data-side="inline-start"]:dir(ltr), [data-side="inline-end"]:dir(rtl)):is([data-starting-style], [data-ending-style]) {
-      translate: 4px 0;
+    .fui-positioner:is([data-side="right"], [data-side="inline-end"]:dir(ltr), [data-side="inline-start"]:dir(rtl)) {
+      --fui-overlay-from: -4px 0;
+    }
+    .fui-positioner:is([data-side="left"], [data-side="inline-start"]:dir(ltr), [data-side="inline-end"]:dir(rtl)) {
+      --fui-overlay-from: 4px 0;
     }
   }
   .fui-positioner {

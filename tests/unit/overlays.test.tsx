@@ -133,12 +133,13 @@ test("CommandTrigger: server markup is exact (Ctrl), the key hint is aria-hidden
 
 test("the launcher is its icon in a square, with `compact` and in a narrow container named command, and hides its keys from a finger", () => {
   const narrow = "@container command (max-width: 11.99rem)";
-  const words = ":is(.fui-command-trigger-label, .fui-command-trigger-keys)";
   const square = declared(styles, ".fui-button.fui-command-trigger", narrow);
   assert.deepEqual([square["aspect-ratio"], square["inline-size"]], ["1", "auto"]);
   assert.deepEqual(declared(styles, ".fui-button.fui-command-trigger[data-compact]"), square);
-  assert.equal(declared(styles, `.fui-command-trigger > ${words}`, narrow).display, "none");
-  assert.equal(declared(styles, `.fui-command-trigger[data-compact] > ${words}`).display, "none");
+  for (const words of [".fui-command-trigger-label", ".fui-command-trigger-keys"]) {
+    assert.equal(declared(styles, words, narrow).display, "none");
+    assert.equal(declared(styles, `.fui-command-trigger[data-compact] > ${words}`).display, "none");
+  }
   assert.equal(declared(styles, ".fui-command-trigger-keys", "(pointer: coarse)").display, "none");
   // Its fill, its edge and its height are the button's: it sets none.
   const own = styleRules(styles).filter(({ selectors }) => selectors.some((selector) => selector.includes(".fui-command-trigger"))).flatMap(({ declarations }) => declarations);

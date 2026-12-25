@@ -31,17 +31,21 @@ test("a toast arrives in 150 ms and leaves in 100; pushed away, it leaves from w
   for (const context of [[], [MOTION]]) assert.match(declared(styles, pushed, ...context).transform, /--toast-swipe-movement-x.*--toast-swipe-movement-y/);
 });
 
-const ARRIVING = ":is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog, .fui-backdrop)";
-const LEAVING = ":is(.fui-menu, .fui-popover, .fui-dialog)[data-ending-style]";
-const INSTANT = ":is(.fui-menu, .fui-popover, .fui-tooltip)[data-instant]";
+const FLOATS = [".fui-menu", ".fui-popover", ".fui-tooltip"];
+const COMES_OVER = [...FLOATS, ".fui-dialog", ".fui-backdrop"];
+const AWAY = ":is([data-starting-style], [data-ending-style])";
 
 test("what comes over the page takes 150 ms and leaves in 100, a tooltip and a veil 100 both ways, and what Base UI marks as instant none", () => {
-  assert.equal(gets([ARRIVING], "transition"), "opacity var(--fui-duration-fade) var(--fui-ease-out)");
-  for (const quick of [LEAVING, ".fui-tooltip", ".fui-backdrop"]) assert.equal(gets([ARRIVING, quick], "transition-duration"), "var(--fui-duration-fade-exit)", quick);
-  assert.equal(gets([LEAVING, INSTANT], "transition-duration"), "0ms", "instant also wins over the exit");
+  for (const piece of COMES_OVER) {
+    const quick = piece === ".fui-tooltip" || piece === ".fui-backdrop";
+    assert.equal(gets([piece], "transition").replace(/^opacity | var\(--fui-ease-out\)$/g, ""), quick ? "var(--fui-duration-fade-exit)" : "var(--fui-duration-fade)", piece);
+    assert.equal(gets([piece, `${piece}[data-ending-style]`], "transition-duration"), "var(--fui-duration-fade-exit)", piece);
+    assert.equal(declared(styles, `${piece}${AWAY}`).opacity, "0", piece);
+  }
+  for (const piece of FLOATS) assert.equal(gets([piece, `${piece}[data-ending-style]`, `${piece}[data-instant]`], "transition-duration"), "0ms", `${piece}: instant wins over the exit`);
   // One rule for all of them: no family sets the lengths of its own surface. What a finger holds or has just let go is the finger's.
-  const own = styleRules(styles).filter(({ selectors, declarations }) =>
-    selectors.some((selector) => /^\.fui-(menu|popover|tooltip|dialog|backdrop)(\[(?!data-swip)[^\]]*\])*$/.test(selector) && !/^\.fui-(tooltip|backdrop)$/.test(selector)) && declarations.some(([property]) => property.startsWith("transition")));
+  const surface = /^\.fui-(menu|popover|tooltip|dialog|backdrop)(\[(?!data-swip)[^\]]*\])*$/;
+  const own = styleRules(styles).filter(({ selectors, declarations }) => selectors.filter((selector) => surface.test(selector)).length === 1 && declarations.some(([property]) => property.startsWith("transition")));
   assert.deepEqual(own, []);
 });
 
@@ -68,16 +72,16 @@ test("no rule writes transform beside translate, scale or rotate: Lightning CSS,
 });
 
 test("the movement is 4 px from the side it comes from, or a dialog from 98 %, and only where motion is wanted", () => {
-  const away = ":is([data-starting-style], [data-ending-style])";
-  const popup = ":is(.fui-menu, .fui-popover, .fui-tooltip)";
   const from: Array<[string, string]> = [
-    [`${popup}[data-side="bottom"]${away}`, "0 -4px"],
-    [`${popup}[data-side="top"]${away}`, "0 4px"],
-    [`${popup}:is([data-side="right"], [data-side="inline-end"]:dir(ltr), [data-side="inline-start"]:dir(rtl))${away}`, "-4px 0"],
-    [`${popup}:is([data-side="left"], [data-side="inline-start"]:dir(ltr), [data-side="inline-end"]:dir(rtl))${away}`, "4px 0"],
+    ['[data-side="bottom"]', "0 -4px"],
+    ['[data-side="top"]', "0 4px"],
+    [':is([data-side="right"], [data-side="inline-end"]:dir(ltr), [data-side="inline-start"]:dir(rtl))', "-4px 0"],
+    [':is([data-side="left"], [data-side="inline-start"]:dir(ltr), [data-side="inline-end"]:dir(rtl))', "4px 0"],
   ];
-  for (const [selector, translate] of from) assert.deepEqual(declared(styles, selector, MOTION), { translate }, selector);
-  assert.equal(declared(styles, `.fui-dialog[data-placement="center"]:not(.fui-command-dialog)${away}`, MOTION).transform, "var(--fui-dialog-place) scale(0.98)");
+  for (const [side, offset] of from) assert.deepEqual(declared(styles, `.fui-positioner${side}`, MOTION), { "--fui-overlay-from": offset }, side);
+  // A list laid over its trigger (`data-side="none"`) has no side to come from.
+  for (const piece of FLOATS) assert.deepEqual(declared(styles, `${piece}${AWAY}`, MOTION), { translate: "var(--fui-overlay-from, none)" }, piece);
+  assert.equal(declared(styles, `.fui-dialog[data-placement="center"]:not(.fui-command-dialog)${AWAY}`, MOTION).transform, "var(--fui-dialog-place) scale(0.98)");
 });
 
 test("a menu's row has no transition, and the rows a pointer browses keep theirs", () => {
@@ -89,7 +93,7 @@ test("a menu's row has no transition, and the rows a pointer browses keep theirs
 });
 
 test("the command palette only fades, in 100 ms, as its veil does", () => {
-  assert.equal(gets([ARRIVING, ".fui-dialog.fui-command-dialog"], "transition-duration"), "var(--fui-duration-fade-exit)");
+  assert.equal(gets([".fui-dialog", ".fui-dialog.fui-command-dialog"], "transition-duration"), "var(--fui-duration-fade-exit)");
   // Its place is the one transform it has: the rule that makes a dialog grow leaves it out.
   assert.equal(declared(styles, '.fui-dialog.fui-command-dialog[data-placement="center"]')["--fui-dialog-place"], "translateX(-50%)");
 });
@@ -162,7 +166,7 @@ test("under reduced motion what comes over the page still fades, and nothing els
   assert.deepEqual(reduced, [{ selectors: [":root", ":host"], at: [`@media ${reduce}`], declarations: [["--fui-duration-fast", "0ms"], ["--fui-duration", "0ms"], ["--fui-duration-slow", "0ms"], ["--fui-duration-spring", "0ms"]] }]);
   assert.deepEqual([root["--fui-duration-fade"], root["--fui-duration-fade-exit"]], ["150ms", "100ms"]);
   // Opacity is what everybody gets. The place it comes from is said only where motion is wanted, so it needs no rule to undo it.
-  assert.equal(declared(styles, ":is(.fui-menu, .fui-popover, .fui-tooltip, .fui-dialog)", MOTION)["transition-property"], "opacity, transform, translate");
+  for (const piece of [...FLOATS, ".fui-dialog"]) assert.equal(gets([piece], "transition-property", MOTION), "opacity, transform, translate", piece);
   const surface = /\.fui-(menu|popover|tooltip|dialog|backdrop)\b/;
   for (const { at, selectors, declarations } of styleRules(styles)) {
     if (!surface.test(String(selectors)) || !/(starting|ending)-style/.test(String(selectors)) || at.includes(`@media ${MOTION}`)) continue;
