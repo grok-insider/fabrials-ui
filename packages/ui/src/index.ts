@@ -48,6 +48,28 @@ export * from "./listbox";
 export * from "./side-panel";
 export * from "./dropzone";
 export * from "./media-logic";
+export {
+  AXIS_SLOP,
+  clamp,
+  CLOSE_DISTANCE,
+  closesOnRelease,
+  DOUBLE_TAP_DISTANCE,
+  DOUBLE_TAP_TIME,
+  DRAG_SLOP,
+  dragAxis,
+  dragDown,
+  FLICK_DISTANCE,
+  FLICK_SPEED,
+  focusOf,
+  isDoubleTap,
+  isDrag,
+  panDelta,
+  scrollToKeep,
+  SWIPE_DISTANCE,
+  swipeStep,
+  ZOOM_STEP,
+  zoomLimit,
+} from "./zoom-logic";
 export * from "./image";
 export * from "./image-viewer";
 export * from "./image-viewer-provider";

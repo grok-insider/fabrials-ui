@@ -20,12 +20,13 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadio
 import { formatDuration } from "./format";
 import { IconKey } from "./icon-key";
 import { useLocale } from "./labels";
-import { bufferedEnd, clamp, keyAction, mayAnimate, playbackProblem, SPEEDS, stepSpeed, type PlayerAction } from "./media-logic";
+import { bufferedEnd, keyAction, mayAnimate, playbackProblem, SPEEDS, stepSpeed, type PlayerAction } from "./media-logic";
 import { Spinner } from "./spinner";
 import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "./reduced-motion";
 import { classes } from "./shared";
 import { Slider } from "./slider";
 import { claimSound, releaseSound } from "./sound-bus";
+import { clamp } from "./zoom-logic";
 
 export type PlayerLabels = {
   play: string;

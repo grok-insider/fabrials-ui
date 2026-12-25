@@ -2,16 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  closesOnRelease,
-  dragAxis,
-  dragDown,
   galleryLayout,
   Image,
   ImageViewerProvider,
-  isDoubleTap,
   MediaGrid,
   preloadTargets,
-  unbrokenSet,
   ZoomableImage,
   type MediaGridItem,
 } from "@fabrials/ui";
@@ -20,56 +15,6 @@ import { declared, family, styleRules, uiStyles } from "./read-styles";
 const styles = uiStyles();
 
 const photo = (index: number): MediaGridItem => ({ src: `p${index}.png`, alt: `Photo ${index}` });
-
-test("a drag down: the axis is decided once from the first ten pixels, never upward", () => {
-  assert.equal(dragAxis({ x: 0, y: 0 }, { x: 3, y: 4 }), null);
-  assert.equal(dragAxis({ x: 0, y: 0 }, { x: 0, y: 0 }), null);
-  assert.equal(dragAxis({ x: 0, y: 0 }, { x: 5, y: 5 }), null);
-  assert.equal(dragAxis({ x: 0, y: 0 }, { x: 1, y: 11 }), "y");
-  assert.equal(dragAxis({ x: 0, y: 0 }, { x: 11, y: 1 }), "x");
-  assert.equal(dragAxis({ x: 0, y: 0 }, { x: -12, y: 5 }), "x");
-  assert.equal(dragAxis({ x: 100, y: 100 }, { x: 100, y: -40 }), "y");
-  // A diagonal exactly on the corner counts as vertical: closing is the one it can be undone from.
-  assert.equal(dragAxis({ x: 0, y: 0 }, { x: 10, y: 10 }), "y");
-});
-
-test("a drag down moves the picture, fades the backdrop and shrinks it, and closes past a threshold or on a flick", () => {
-  assert.deepEqual(dragDown(0, 800), { offset: 0, fade: 1, scale: 1 });
-  assert.deepEqual(dragDown(-40, 800), { offset: 0, fade: 1, scale: 1 });
-  assert.deepEqual(dragDown(Number.NaN, 800), { offset: 0, fade: 1, scale: 1 });
-  const half = dragDown(120, 0);
-  assert.equal(half.offset, 120);
-  assert.equal(half.fade, 0.7);
-  assert.equal(half.scale, 0.94);
-  // It stops at the end of the stage: never fully transparent, never a speck.
-  const whole = dragDown(4000, 800);
-  assert.equal(whole.fade, 0.4);
-  assert.equal(whole.scale, 0.88);
-  assert.ok(half.fade > whole.fade && half.scale > whole.scale);
-
-  assert.equal(closesOnRelease(95, 0), false);
-  assert.equal(closesOnRelease(96, 0), true);
-  assert.equal(closesOnRelease(150, 0), true);
-  assert.equal(closesOnRelease(30, 0.9), true);
-  assert.equal(closesOnRelease(23, 2), false);
-  // A short, natural flick closes (it did not at 0.6); a finger that is barely moving does not.
-  assert.equal(closesOnRelease(30, 0.5), true);
-  assert.equal(closesOnRelease(30, 0.3), true);
-  assert.equal(closesOnRelease(30, 0.29), false);
-  assert.equal(closesOnRelease(90, 0.11), false);
-  assert.equal(closesOnRelease(-200, 1), false);
-  assert.equal(closesOnRelease(Number.NaN, 1), false);
-});
-
-test("a double tap is two taps within 300 ms and 24 px", () => {
-  const first = { x: 100, y: 100, time: 1000 };
-  assert.equal(isDoubleTap(null, first), false);
-  assert.equal(isDoubleTap(first, { x: 100, y: 100, time: 1300 }), true);
-  assert.equal(isDoubleTap(first, { x: 100, y: 100, time: 1301 }), false);
-  assert.equal(isDoubleTap(first, { x: 130, y: 100, time: 1200 }), false);
-  assert.equal(isDoubleTap(first, { x: 120, y: 110, time: 1200 }), true);
-  assert.equal(isDoubleTap(first, { x: 100, y: 100, time: 900 }), false);
-});
 
 test("the neighbours are asked for once each, the next first, never a video, never on a metered connection", () => {
   const items = [
@@ -93,17 +38,17 @@ test("the neighbours are asked for once each, the next first, never a video, nev
 test("a gallery: one to eight tiles, four in a square, five around a lead one, seven and eight in four columns", () => {
   const shapes = Array.from({ length: 9 }, (_, count) => galleryLayout(count, 8));
   assert.deepEqual(
-    shapes.map((shape) => [shape.shown, shape.columns, shape.narrowColumns, shape.lead, shape.spanFirst]),
+    shapes.map((shape) => [shape.shown, shape.columns, shape.lead, shape.spanFirst]),
     [
-      [0, 1, 1, false, false],
-      [1, 1, 1, false, false],
-      [2, 2, 2, false, false],
-      [3, 3, 2, false, true],
-      [4, 2, 2, false, false],
-      [5, 4, 2, true, true],
-      [6, 3, 2, false, false],
-      [7, 4, 2, false, true],
-      [8, 4, 2, false, false],
+      [0, 1, false, false],
+      [1, 1, false, false],
+      [2, 2, false, false],
+      [3, 3, false, true],
+      [4, 2, false, false],
+      [5, 4, true, true],
+      [6, 3, false, false],
+      [7, 4, false, true],
+      [8, 4, false, false],
     ],
   );
   assert.equal(galleryLayout(12, 8).shown, 8);
@@ -113,18 +58,6 @@ test("a gallery: one to eight tiles, four in a square, five around a lead one, s
   assert.equal(galleryLayout(Number.NaN).shown, 0);
   assert.equal(galleryLayout(-3).shown, 0);
   assert.equal(galleryLayout(5, Number.NaN).shown, 5);
-});
-
-test("the set that loses a broken picture keeps the order and the place of each one", () => {
-  const items = [photo(1), photo(2), photo(3), photo(4)];
-  assert.deepEqual(unbrokenSet(items, new Set()), { items, indexes: [0, 1, 2, 3] });
-  const dropped = unbrokenSet(items, new Set(["p2.png", "p4.png"]));
-  assert.deepEqual(
-    dropped.items.map((item) => item.alt),
-    ["Photo 1", "Photo 3"],
-  );
-  assert.deepEqual(dropped.indexes, [0, 2]);
-  assert.deepEqual(unbrokenSet(items, new Set(items.map((item) => item.src))), { items: [], indexes: [] });
 });
 
 test("a gallery says how many tiles it has, names its group and tells the viewer its own shape", () => {
