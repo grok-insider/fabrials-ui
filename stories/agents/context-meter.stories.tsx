@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { contextMeterExamples } from "../../apps/site/components/examples/context-meter";
 
 const description =
-  "How full an agent's context window is: a stacked bar of what fills it, a legend and a reading that turns to warning and danger as the window fills. One meter for assistive technology.";
+  "How full an agent's context window is: a bar of what fills it, a legend, and a reading whose share turns to the warning and the danger ink as the window fills. One meter for assistive technology.";
 
 const meta = {
   title: "Agents/Context meter",

@@ -19,11 +19,9 @@ import {
   MoreHorizontal,
   Paperclip,
   Search,
-  Terminal,
   Users,
 } from "lucide-react";
 import {
-  ActivityDisclosure,
   AttachmentChip,
   Attachments,
   ChatComposer,
@@ -31,13 +29,10 @@ import {
   CitationProvider,
   ComposerButton,
   ComposerToggle,
-  ReasoningDisclosure,
-  SearchStepsDisclosure,
   Sources,
   VoiceInputButton,
   type AttachmentItem,
   type CitationSource,
-  type SearchStep,
 } from "@fabrials/ai-ui";
 import {
   Alert,
@@ -793,23 +788,6 @@ const demos: Record<string, () => ReactNode> = {
       </CitationProvider>
     </Frame>
   ),
-  "activity-disclosure": () => (
-    <Frame>
-      <ReasoningDisclosure streaming>
-        <div className="fui-markdown">
-          <p>Comparing the two layer orders before choosing one.</p>
-        </div>
-      </ReasoningDisclosure>
-      <ReasoningDisclosure durationSeconds={4}>
-        <div className="fui-markdown">
-          <p>The host imports tokens first, then shared components, then overrides.</p>
-        </div>
-      </ReasoningDisclosure>
-      <SearchStepsDisclosure phase="reading" sourceCount={5} steps={searchSteps} />
-      <SearchStepsDisclosure defaultOpen phase="done" sourceCount={5} steps={searchSteps} />
-      <ActivityDisclosure icon={<Terminal aria-hidden="true" />} label="Ran a calculation" live={false} />
-    </Frame>
-  ),
   attachments: () => <AttachmentsDemo />,
 };
 
@@ -1085,12 +1063,6 @@ const citationSources: CitationSource[] = [
   { url: "https://archive.example.dev/posts/field-sizing" },
 ];
 
-const searchSteps: SearchStep[] = [
-  { type: "search", query: "css cascade layers component libraries" },
-  { type: "search", query: "color-mix oklab browser support 2026" },
-  { type: "open_page", url: "https://docs.example.org/guides/cascade-layers" },
-];
-
 const attachmentFiles: AttachmentItem[] = [
   {
     id: "1",
@@ -1170,6 +1142,7 @@ const previewWidths: Record<string, FrameWidth> = {
   "agent-thinking": "wide",
   "task-list": "form",
   "activity-disclosure": "form",
+  "tool-call": "form",
   "chat-composer": "wide",
   attachments: "form",
   "generation-frame": "field",

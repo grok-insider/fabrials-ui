@@ -204,7 +204,7 @@ function Bench() {
               كيف أستورد الأنماط المشتركة في تطبيقي؟
             </ChatMessage>
             <ChatMessage actions={<Actions copy="استورد الرموز ثم الأنماط مرة واحدة." latest />} from="assistant" pinActions>
-              <SearchStepsDisclosure defaultOpen label="بحث في الويب · ٣ مصادر" phase="done" sourceCount={3} steps={steps} />
+              <SearchStepsDisclosure defaultOpen phase="done" sourceCount={3} steps={steps} />
               <ReasoningDisclosure defaultOpen durationSeconds={4} labels={{ thoughtFor: (seconds) => `فكّر لمدة ${seconds} ثوانٍ` }}>
                 <div className="fui-markdown">
                   <p>أقارن ترتيبَي الطبقات قبل اختيار أحدهما.</p>
@@ -218,7 +218,7 @@ function Bench() {
       </Block>
       <Block title="Work in progress" description="A search that is still running, a generic activity, the marks that sweep and write, a plan and a page being written.">
         <Arabic width={520}>
-          <SearchStepsDisclosure defaultOpen label="يبحث في الويب…" phase="searching" steps={steps.slice(0, 1)} timer={false} />
+          <SearchStepsDisclosure defaultOpen phase="searching" steps={steps.slice(0, 1)} timer={false} />
           <ActivityDisclosure icon={<Icon d={terminal} />} label="أجرى عملية حسابية" live={false}>
             <p style={{ margin: 0 }}>المجموع ٤٨٬٢١٠ فاتورة.</p>
           </ActivityDisclosure>

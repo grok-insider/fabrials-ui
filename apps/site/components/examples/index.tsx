@@ -3,6 +3,7 @@
 import type { ExampleSet } from "./types";
 import { agentThinkingExamples } from "./agent-thinking";
 import { taskListExamples } from "./task-list";
+import { toolCallExamples } from "./tool-call";
 import { activityExamples } from "./activity";
 import { attachmentsExamples, composerExamples } from "./composer";
 import { generationExamples } from "./generation-frame";
@@ -98,6 +99,7 @@ export const exampleSets: Record<string, ExampleSet> = {
   "agent-thinking": agentThinkingExamples,
   "task-list": taskListExamples,
   "activity-disclosure": activityExamples,
+  "tool-call": toolCallExamples,
   "chat-composer": composerExamples,
   attachments: attachmentsExamples,
   "generation-frame": generationExamples,

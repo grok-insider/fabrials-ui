@@ -181,7 +181,12 @@ export const SPANISH: FabrialsLabels = {
     failed: "No se pudo subir",
     remove: (name) => `Quitar ${name}`,
   },
-  contextMeter: { label: "Ventana de contexto", unit: "tókenes", free: "Libre", of: (used, limit) => `${used} de ${limit}` },
+  contextMeter: {
+    label: "Ventana de contexto",
+    unit: "tókenes",
+    free: "Libre",
+    of: (used, limit, unit, percent) => (unit ? `${used} de ${limit} ${unit}, ${percent}` : `${used} de ${limit}`),
+  },
   generation: {
     queued: "En cola",
     image: "Creando la imagen",
@@ -244,7 +249,12 @@ export const ARABIC: FabrialsLabels = {
     failed: "فشل الرفع",
     remove: (name) => `إزالة ${name}`,
   },
-  contextMeter: { label: "نافذة السياق", unit: "رمزًا", free: "متاح", of: (used, limit) => `${used} من ${limit}` },
+  contextMeter: {
+    label: "نافذة السياق",
+    unit: "رمزًا",
+    free: "متاح",
+    of: (used, limit, unit, percent) => (unit ? `${used} من ${limit} ${unit}، ${percent}` : `${used} من ${limit}`),
+  },
   generation: {
     queued: "بانتظار البدء",
     image: "ينشئ الصورة",

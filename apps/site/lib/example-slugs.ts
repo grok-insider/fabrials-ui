@@ -4,6 +4,7 @@ export const exampleSlugs = [
   "agent-thinking",
   "task-list",
   "activity-disclosure",
+  "tool-call",
   "chat-composer",
   "attachments",
   "generation-frame",

@@ -136,7 +136,7 @@ export function MigrationPlan() {
       id: "states",
       title: "Every state",
       description:
-        "`status` is `pending`, `running`, `done`, `failed` or `skipped`. Each is said in words to assistive technology; the running step is `aria-current=\"step\"` and carries the working light, a done step draws its tick, and a polite status announces the step that starts or fails.",
+        "`status` is `pending`, `running`, `done`, `failed` or `skipped`, by its mark and, to a screen reader, in words. The running step has the light and `aria-current=\"step\"`. A polite status says the step that starts, the one that fails and the end.",
       code: `{ id: "a", title: "Lint the package", status: "done" }
 { id: "b", title: "Run the unit tests", status: "running" }
 { id: "c", title: "Upload the coverage", status: "failed" }
@@ -160,7 +160,7 @@ export function MigrationPlan() {
       id: "detail",
       title: "Details and readings",
       description:
-        "`detail` is a second line (what was found, why it failed, the file it touched) and `meta` a short reading at the end of the row, set in the label voice.",
+        "`detail` is a second line (what was found, why it failed, the file it touched) and `meta` a short reading at the end of the row.",
       code: `{
   id: "copy",
   title: "Copy 48,210 invoices",
@@ -183,9 +183,9 @@ export function MigrationPlan() {
       id: "labels",
       title: "In the reader's language",
       description:
-        "`labels` replaces the words for each state, the count and the closing summary. Without a `title`, `label` names the list.",
+        "`labels` replaces the word of each state, the sentence that is read out when a step starts or fails, the count and the closing summary. Without a `title`, `label` names the list.",
       code: `<TaskList
-  label="Pasos"
+  title="Mover las facturas"
   tasks={tasks}
   labels={{
     pending: "Pendiente",
@@ -193,19 +193,20 @@ export function MigrationPlan() {
     done: "Hecho",
     failed: "Falló",
     skipped: "Omitido",
+    announce: (title, state) => \`\${title}: \${state.toLowerCase()}\`,
     progress: (done, total) => \`\${done} de \${total}\`,
     complete: (total) => \`Los \${total} pasos terminaron\`,
   }}
 />`,
       render: () => (
         <TaskList
-          label="Pasos"
           labels={{
             pending: "Pendiente",
             running: "En curso",
             done: "Hecho",
             failed: "Falló",
             skipped: "Omitido",
+            announce: (title, state) => `${title}: ${state.toLowerCase()}`,
             progress: (settled, total) => `${settled} de ${total}`,
             complete: (total) => `Los ${total} pasos terminaron`,
           }}

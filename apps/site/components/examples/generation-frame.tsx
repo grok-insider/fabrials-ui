@@ -98,7 +98,7 @@ export function Picture({
       id: "progress",
       title: "Known progress",
       description:
-        "While `status` is `generating`, the working light turns along the edge. With `progress` (0 to 1) the status counts the percentage and fills a line; it is read out as a polite status.",
+        "While `status` is `generating` the working light turns along the edge. With `progress` (0 to 1) the frame has a line and a percentage: one progressbar, named by the words, that nobody is read at every step.",
       code: `<GenerationFrame status="generating" progress={job.progress} alt={prompt} />`,
       render: () => (
         <div style={{ width: "min(100%, 18rem)" }}>
@@ -110,7 +110,7 @@ export function Picture({
       id: "elapsed",
       title: "Unknown progress",
       description:
-        "Without `progress` the frame says how long it has been working instead. `startedAt` counts from the server's start; `label` says what it is doing in your words. `queued` waits with the same field.",
+        "Without `progress` the frame says how long it has been at work. `startedAt` counts from the server's start and `label` says what it is doing in your words. `queued` waits: no light and no time.",
       code: `<GenerationFrame status="generating" startedAt={job.startedAt} label="Painting the sky" alt={prompt} />
 <GenerationFrame status="queued" alt={prompt} />`,
       render: () => (
@@ -137,20 +137,10 @@ export function Picture({
       ),
     },
     {
-      id: "document",
-      title: "A document being written",
-      description:
-        "`kind=\"document\"` makes the frame a page whose rows are written from the top in square cells, the row being written in the light; a `progress` says how far down it is. When it is done without a `src`, `children` take the frame: the document itself or a preview of it.",
-      code: `<GenerationFrame kind="document" status={job.status} progress={job.progress} alt="Release notes for 0.11" aspectRatio="3 / 4">
-  <Markdown>{job.text}</Markdown>
-</GenerationFrame>`,
-      render: () => <Draft />,
-    },
-    {
       id: "done",
       title: "The picture arrives",
       description:
-        "With `status=\"done\"` and a `src`, the image appears once it has loaded, and \"Image ready\" is announced (`doneLabel`). `aspectRatio` keeps the frame's shape before and after; `caption` sits under it in the label voice.",
+        "With `status=\"done\"` and a `src` the picture appears once it has loaded, and a screen reader is told \"Image ready\" (`doneLabel`). `aspectRatio` is the frame's shape before and after, and `caption` stands under it.",
       code: `<GenerationFrame
   status="done"
   src={image.url}
@@ -165,9 +155,38 @@ export function Picture({
       ),
     },
     {
+      id: "document",
+      title: "A document being written",
+      description:
+        "`kind=\"document\"` makes the frame a page whose rows are written from the top in square cells, the row being written in the light; a `progress` says how far down it is. When it is done without a `src`, `children` take the frame: the document itself or a preview of it.",
+      code: `<GenerationFrame kind="document" status={job.status} progress={job.progress} alt="Release notes for 0.11" aspectRatio="3 / 4">
+  <Markdown>{job.text}</Markdown>
+</GenerationFrame>`,
+      render: () => <Draft />,
+    },
+    {
+      id: "actions",
+      title: "Keys over the picture",
+      description:
+        "`actions` stand over the finished picture while the pointer is on it or the keyboard is in it, and always on touch. `\"download\"` and `\"copy\"` are built in, and any node of yours works too. With `onOpen` the picture itself is a button that opens it.",
+      code: `<GenerationFrame
+  status="done"
+  src={image.url}
+  alt="A quarry lake at sunset"
+  aspectRatio={16 / 10}
+  actions={["download", "copy"]}
+  downloadName="quarry-lake.png"
+/>`,
+      render: () => (
+        <div style={{ width: "min(100%, 26rem)" }}>
+          <GenerationFrame actions={["download", "copy"]} alt="A quarry lake at sunset" aspectRatio={16 / 10} downloadName="quarry-lake.png" src={QUARRY} status="done" />
+        </div>
+      ),
+    },
+    {
       id: "failed",
       title: "When it fails",
-      description: "`status=\"failed\"` turns the frame into a tinted plate that is announced; `error` says what to do next, and can hold the retry.",
+      description: "`status=\"failed\"` says so on the same plate, as an alert. `error` says why and what to do about it, and can hold the key that tries again.",
       code: `<GenerationFrame
   status="failed"
   alt={prompt}
@@ -183,14 +202,13 @@ export function Picture({
           <GenerationFrame
             alt="A portrait"
             error={
-              <div style={{ display: "grid", gap: "var(--fui-space-2)", justifyItems: "center" }}>
-                <span>The prompt asks for a real person&apos;s face.</span>
+              <>
+                <p>The prompt asks for a real person&apos;s face.</p>
                 <Button size="sm" variant="outline">
                   Edit the prompt
                 </Button>
-              </div>
+              </>
             }
-            src={QUARRY}
             status="failed"
           />
         </div>
