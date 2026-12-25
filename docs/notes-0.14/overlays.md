@@ -272,7 +272,7 @@ Elsewhere:
 - **`--fui-scrim`, light: 28 % instead of 40.** `light-dark(oklch(0.12 0 0 / 28%), oklch(0 0 0 / 72%))`. Looked at over a settings page and under a sheet: at 40 % the page turns `#989898`, darker than anything the light theme draws, and at 28 it is `#b7b7b7`, still paper, while a white dialog stands out from it as well as before. Dark stays.
 - `--fui-shadow-overlay` has no reader left: the palette casts the shadow of the other floating surfaces, `--fui-overlay-shadow`. It can go.
 - `--fui-ease-exit` has no reader left in the packages either. It is an alias of `--fui-ease-out`.
-- Not declared, and read with a default: `--fui-dialog-pad` (the inset of a dialog), `--fui-overlay-from` (where a popup comes from), `--fui-toaster-gutter`.
+- Not tokens, but what a component sets on itself and a product may set again there: `--fui-dialog-pad` on `.fui-dialog` (its inset), `--fui-overlay-from` on `.fui-positioner` (where a popup comes from) and `--fui-toaster-gutter` on `.fui-toaster` (how far it is from the edge).
 
 ## After the merge
 
