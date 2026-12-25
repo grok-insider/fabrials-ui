@@ -14,7 +14,7 @@ export * from "./badge";
 export * from "./table";
 export * from "./table-parts";
 export * from "./tabs";
-export { Alert, AlertAction, AlertDescription, AlertTitle } from "./alert";
+export { Alert, AlertAction, AlertDescription, AlertTitle, type AlertLabels } from "./alert";
 export { Card, CardAction, CardCaption, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./card";
 export { Separator } from "./separator";
 export { Skeleton } from "./skeleton";
@@ -183,7 +183,6 @@ export * from "./on-screen-keyboard";
 export * from "./count";
 export { FieldCount, countId, countLimit, mergeDescribedBy, type CountProps, type FieldCountProps } from "./field-count";
 export * from "./variants";
-export * from "./labels-extra";
 export {
   FieldContent,
   FieldDescription,
