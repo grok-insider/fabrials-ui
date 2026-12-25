@@ -19,39 +19,60 @@ const animations = (page: Page) =>
       return node ? getComputedStyle(node, part).animationName : "missing";
     };
     return {
-      scan: name('.fui-agent-thinking svg[data-variant="scan"] rect'),
-      lines: name('.fui-agent-thinking svg[data-variant="lines"]'),
-      type: name('.fui-agent-thinking svg[data-variant="type"]'),
-      fill: name('.fui-agent-thinking svg[data-variant="fill"]'),
+      wave: name('.fui-agent-mark[data-variant="wave"]', "::before"),
+      orbit: name('.fui-agent-mark[data-variant="orbit"]', "::before"),
+      scan: name('.fui-agent-mark[data-variant="scan"] rect'),
+      lines: name('.fui-agent-mark[data-variant="lines"]'),
+      type: name('.fui-agent-mark[data-variant="type"]'),
+      fill: name('.fui-agent-mark[data-variant="fill"]'),
       spinner: name(".fui-spinner", "::before"),
-      sweep: name(".fui-progress-indicator[data-indeterminate]", "::before"),
-      words: name(".fui-shimmer-text"),
       refine: name(".fui-generation-refine"),
+      sweep: name(".fui-progress-indicator[data-indeterminate]", "::before"),
       page: name(".fui-generation-page:not([data-progress])"),
-      settled: name('svg.fui-agent-mark[data-outcome="done"] rect'),
+      words: name(".fui-shimmer-text"),
+      settled: name('.fui-agent-mark[data-outcome="done"]', "::before"),
     };
   });
 
 test("without reduced motion each piece at work moves, a settled mark stays still, and a known progress moves only with it", async ({ browser }) => {
   const { page, close } = await moving(browser, BENCH);
   const running = await animations(page);
+  expect(await page.locator(".fui-generation-page[data-progress]").evaluate((node) => getComputedStyle(node).animationName)).toBe("none");
   expect(running).toEqual({
+    wave: "fui-agent-wave",
+    orbit: "fui-agent-orbit",
     scan: "fui-agent-hop",
     lines: "fui-agent-lines",
     type: "fui-agent-cells",
     fill: "fui-agent-rows",
     spinner: "fui-spinner-turn",
-    sweep: "fui-progress-sweep",
-    words: "fui-breathe",
     refine: "fui-refine-pass, fui-refine-band",
+    sweep: "fui-progress-sweep",
     page: "fui-page-write",
+    words: "fui-breathe",
     settled: "none",
   });
-  expect(await page.locator(".fui-generation-page[data-progress]").evaluate((node) => getComputedStyle(node).animationName)).toBe("none");
   // The writing mark really steps: its cells light differently a moment later.
-  const lit = () => page.locator('.fui-agent-thinking svg[data-variant="type"] rect').evaluateAll((cells) => cells.map((cell) => getComputedStyle(cell).opacity).join(","));
+  const lit = () => page.locator('.fui-agent-thinking .fui-agent-mark[data-variant="type"] rect').evaluateAll((cells) => cells.map((cell) => getComputedStyle(cell).opacity).join(","));
   const before = await lit();
   await expect.poll(lit, { timeout: 3000 }).not.toBe(before);
+  await close();
+});
+
+test("in a row that works its mark moves and nothing else does, and a row that waits, asks or is over is still", async ({ browser }) => {
+  const { page, close } = await moving(browser, BENCH);
+  const rows = page.locator("section", { has: page.getByRole("heading", { name: "Every row in every state" }) }).locator(".fui-activity");
+  await expect(rows).toHaveCount(19);
+  const moves = await rows.evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      status: node.getAttribute("data-status"),
+      moving: node
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.effect!.getComputedTiming().iterations === Infinity)
+        .map((animation) => (animation.effect as KeyframeEffect).target!.closest(".fui-agent-mark")?.className),
+    })),
+  );
+  for (const { status, moving: found } of moves) expect(new Set(found), String(status)).toEqual(new Set(status === "running" ? ["fui-agent-mark"] : []));
   await close();
 });
 
@@ -70,7 +91,7 @@ test("of a new label only the new words fade in, inside the same status, and the
     () =>
       new Promise<{ first: number; kept: boolean; words: string; fading: string[]; opacity: number[] }>((resolve) => {
         const status = document.querySelector(".fui-agent-thinking")!;
-        const label = status.querySelector(".fui-agent-thinking-label")!;
+        const label = status.querySelector(".fui-activity-label")!;
         const first = label.children.length;
         const watch = new MutationObserver(() => {
           if (label.textContent !== "Searching the migration notes") return;
@@ -109,7 +130,7 @@ test("a streaming caret blinks only once the answer pauses", async ({ browser })
 // A panel open on first paint used to replay its opening (a fade from nothing) when it was closed the first time.
 for (const [name, story, trigger, panel] of [
   ["sources", "tests-ai-chat--citations-and-sources", ".fui-sources-trigger", ".fui-sources > .fui-collapsible-panel"],
-  ["search steps", "tests-agents--pieces", ".fui-search-activity .fui-activity-trigger", ".fui-search-activity > .fui-collapsible-panel"],
+  ["search steps", "tests-agents--pieces", ".fui-chat-message .fui-search-activity > .fui-activity-trigger", ".fui-chat-message .fui-search-activity > .fui-collapsible-panel"],
 ] as const) {
   test(`closing ${name} open on first paint fades it out once, like any later close`, async ({ browser }) => {
     const { page, close } = await moving(browser, `http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:dark`);

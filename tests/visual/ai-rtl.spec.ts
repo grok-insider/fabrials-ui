@@ -122,35 +122,29 @@ test("a message turns: the question sits at the left, the answer's actions start
   expect(layout.userCopyLeft).toBe(0);
 });
 
-test("activity turns: the trigger hangs at the right, the body's rule and a search's rail are on the right, the chevron keeps its size", async ({ page }) => {
+test("activity turns: the sign is at the right with the words beside it, the count and the chevron at the left, and a body under the words", async ({ page }) => {
   await open(page);
   const layout = await page.evaluate(() => {
     const box = (element: Element) => element.getBoundingClientRect();
     const reasoning = document.querySelector(".fui-reasoning")!;
     const trigger = reasoning.querySelector(".fui-activity-trigger")!;
-    const body = reasoning.querySelector(".fui-activity-body")!;
-    const bodyStyle = getComputedStyle(body);
-    const step = document.querySelector(".fui-search-step")!;
+    const right = (element: Element) => box(reasoning).right - box(element).right;
     const chevron = trigger.querySelector(".fui-activity-chevron")!;
+    const step = document.querySelector(".fui-search-step")!;
     const sources = document.querySelector(".fui-sources-trigger")!;
     const previews = [...sources.querySelectorAll(".fui-sources-preview-item")].map((item) => box(item).left);
-    const page = [...document.querySelectorAll(".fui-search-step")].find((item) => item.querySelector(".fui-search-step-open"))!;
     return {
-      triggerRight: box(trigger).right - box(reasoning).right,
+      sign: right(trigger.querySelector(".fui-activity-icon")!),
+      label: right(trigger.querySelector(".fui-activity-label")!),
+      body: right(reasoning.querySelector(".fui-activity-body > *")!),
+      chevron: [box(chevron).left - box(reasoning).left, box(chevron).width, box(chevron).height],
       triggerAlign: getComputedStyle(trigger).textAlign,
-      iconRightOfLabel: box(trigger.querySelector(".fui-activity-icon")!).left > box(trigger.querySelector(".fui-activity-label")!).right,
-      chevronLeftOfLabel: box(chevron).right < box(trigger.querySelector(".fui-activity-label")!).left,
-      chevron: [box(chevron).width, box(chevron).height, getComputedStyle(chevron).opacity],
-      bodyBorder: [bodyStyle.borderLeftWidth, bodyStyle.borderRightWidth],
-      bodyPadding: [bodyStyle.paddingLeft, bodyStyle.paddingRight],
-      bodyMargin: [bodyStyle.marginLeft, bodyStyle.marginRight],
-      railRightOfText: box(step.querySelector(".fui-search-step-rail")!).left > box(step.querySelector(".fui-search-step-text")!).right,
-      countLeftOfText: box(step.querySelector(".fui-search-step-sources, .fui-search-step-count")!).right < box(step.querySelector(".fui-search-step-query")!).right,
+      countLeftOfText: box(step.querySelector(".fui-activity-meta")!).right < box(step.querySelector(".fui-activity-label")!).left,
       // The stacked marks of a sources trigger overlap towards the reading direction: each next one further left.
       previewsRunLeft: previews.every((left, index) => index === 0 || left < previews[index - 1]!),
       sourcesChevronLeft: box(sources.querySelector(".fui-activity-chevron")!).left - box(sources).left,
       // The arrow of a link that leaves the page points up and to the left.
-      openArrow: getComputedStyle(page.querySelector(".fui-search-step-open svg")!).scale,
+      openArrow: getComputedStyle(document.querySelector(".fui-search-step-open")!).scale,
       // A path keeps its slash in front: the address reads left to right, ending beside the title.
       meta: [...document.querySelectorAll(".fui-source-card .fui-source-meta")].map((meta) => {
         const range = document.createRange();
@@ -163,22 +157,16 @@ test("activity turns: the trigger hangs at the right, the body's rule and a sear
     expect(meta.direction).toBe("ltr");
     expect(meta.gap).toBe(8);
   }
-  expect(layout.triggerRight).toBe(8);
+  expect([layout.sign, layout.label, layout.body]).toEqual([0, 24, 24]);
+  expect(layout.chevron).toEqual([8, 14, 14]);
   expect(layout.triggerAlign).toBe("start");
-  expect(layout.iconRightOfLabel).toBe(true);
-  expect(layout.chevronLeftOfLabel).toBe(true);
-  expect(layout.chevron).toEqual([14, 14, "0.6"]);
-  expect(layout.bodyBorder).toEqual(["0px", "1px"]);
-  expect(layout.bodyPadding).toEqual(["0px", "16px"]);
-  expect(layout.bodyMargin).toEqual(["0px", "8px"]);
-  expect(layout.railRightOfText).toBe(true);
   expect(layout.countLeftOfText).toBe(true);
   expect(layout.previewsRunLeft).toBe(true);
   expect(layout.sourcesChevronLeft).toBeLessThan(12);
   expect(layout.openArrow).toBe("-1 1");
 });
 
-test("the results of a search keep each address in order: its mark at the right, then the host before the path", async ({ page }) => {
+test("the pages a search found keep each address in order: its mark at the right, the host beside it, and the path from its slash", async ({ page }) => {
   await open(page);
   const head = page.locator("button.fui-search-step-head").first();
   await head.click();
@@ -187,15 +175,14 @@ test("the results of a search keep each address in order: its mark at the right,
   await expect(result).toBeVisible();
   const layout = await result.evaluate((node) => {
     const box = (element: Element) => element.getBoundingClientRect();
-    const host = box(node.querySelector(".fui-search-result-host")!);
-    const path = box(node.querySelector(".fui-search-result-path")!);
-    const mark = box(node.querySelector(".fui-source-favicon")!);
-    return { hostBeforePath: host.right <= path.left, markAfterPath: path.right <= mark.left, markRight: box(node).right - mark.right, path: node.querySelector(".fui-search-result-path")!.textContent };
+    const [mark, host, path] = [".fui-source-favicon", ".fui-activity-label", ".fui-activity-meta"].map((part) => node.querySelector(part)!);
+    return {
+      mark: box(node).right - box(mark!).right,
+      host: box(mark!).left - box(host!).right,
+      path: [box(path!).left - box(node).left, getComputedStyle(path!).direction, path!.textContent],
+    };
   });
-  expect(layout.path).toBe("/docs/css/cascade-layers");
-  expect(layout.hostBeforePath).toBe(true);
-  expect(layout.markAfterPath).toBe(true);
-  expect(layout.markRight).toBe(12);
+  expect(layout).toEqual({ mark: 8, host: 8, path: [8, "ltr", "/docs/css/cascade-layers"] });
 });
 
 test("attachments turn: the remove key is at the left of a tile and of a chip, the percentage at the left too", async ({ page }) => {
@@ -248,12 +235,18 @@ test("the composer turns: tools at the right, send at the left, and beside it th
   expect(layout.sendThenBarsThenClock).toBe(true);
 });
 
-test("marks that draw a direction are mirrored; a tick, a wave and the page's own marks are not", async ({ page }) => {
+test("marks that draw a direction are mirrored; a tick is not", async ({ page }) => {
   await open(page);
   const scale = (selector: string) => page.locator(selector).first().evaluate((node) => getComputedStyle(node).scale);
-  for (const variant of ["scan", "lines", "type"]) expect(await scale(`svg.fui-agent-mark[data-variant="${variant}"]`)).toBe("-1 1");
-  expect(await scale(".fui-task-mark-icon")).toBe("none");
-  // A page is written from the right: its rows start at the right edge and their cells are drawn from there.
+  for (const variant of ["scan", "lines", "type"]) expect(await scale(`.fui-agent-mark[data-variant="${variant}"]`)).toBe("-1 1");
+  expect(await scale('.fui-task[data-status="done"] > .fui-task-mark > svg')).toBe("none");
+  // The same marks in a left-to-right page are as they were.
+  await open(page, "light", "/iframe.html?id=tests-agents--pieces&viewMode=story");
+  for (const variant of ["scan", "lines", "type"]) expect(await scale(`.fui-agent-mark[data-variant="${variant}"]`)).toBe("none");
+});
+
+test("a page is written from the right: its rows start at the right edge and their cells are drawn from there", async ({ page }) => {
+  await open(page);
   const row = await page.locator(".fui-generation-page > span").first().evaluate((node) => {
     const frame = node.parentElement!.getBoundingClientRect();
     const box = node.getBoundingClientRect();
@@ -262,9 +255,7 @@ test("marks that draw a direction are mirrored; a tick, a wave and the page's ow
   expect(row.right).toBe(0);
   expect(row.left).toBeGreaterThan(10);
   expect(row.image).toContain("270deg");
-  // The same marks in a left-to-right page are as they were.
   await open(page, "light", "/iframe.html?id=tests-agents--pieces&viewMode=story");
-  for (const variant of ["scan", "lines", "type"]) expect(await scale(`svg.fui-agent-mark[data-variant="${variant}"]`)).toBe("none");
   expect(await page.locator(".fui-generation-page > span").first().evaluate((node) => getComputedStyle(node).backgroundImage)).toContain("90deg");
 });
 
@@ -345,15 +336,10 @@ test("forced colors: a chip and the question have an edge, a pressed key a Highl
   await expect(page.locator(remove).first()).toBeFocused();
   expect((await style(page, remove, ["outlineWidth"])).outlineWidth).not.toBe("1px");
 
-  // A search at work: the step it is on has a Highlight badge, the rail between steps is drawn, the live dot is Highlight.
-  expect(await style(page, ".fui-search-step[data-live] .fui-search-step-badge", ["borderTopColor", "outlineColor", "outlineStyle"])).toEqual({
-    borderTopColor: system.Highlight,
-    outlineColor: system.Highlight,
-    outlineStyle: "solid",
-  });
-  expect((await style(page, ".fui-search-step:not([data-live]) .fui-search-step-badge", ["outlineStyle"])).outlineStyle).toBe("none");
-  expect((await style(page, ".fui-search-step-rail", ["backgroundColor"], "::before")).backgroundColor).toBe(system.GrayText);
-  expect((await style(page, ".fui-activity-icon[data-live] .fui-activity-dot", ["backgroundColor"])).backgroundColor).toBe(system.Highlight);
+  // A search at work: the light that goes round its mark has the colour of text, and the still cells are a quarter of it.
+  const mark = '.fui-search-activity[data-status="running"] .fui-agent-mark';
+  expect((await style(page, mark, ["backgroundColor"])).backgroundColor).toMatch(/^color\(srgb .+ \/ 0\.24\)$/);
+  expect(await page.locator(mark).first().evaluate((node) => getComputedStyle(node).getPropertyValue("--fui-light-1").trim())).toBe("CanvasText");
 
   // The composer's focus was a border colour and a shadow: now a ring.
   await page.locator(".fui-composer-input").focus();
