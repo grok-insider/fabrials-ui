@@ -334,7 +334,7 @@ test("the right-to-left frame mirrors the rows and the labels", async ({ page })
   expect(await frame.locator(".fb-row-name bdi").first().evaluate(lastAfterFirst, "/home/ada/site/")).toBe(true);
 });
 
-test("on a phone whose text is twice as large, what a card says stays inside its margins", async ({ page }) => {
+test("on a phone whose text is twice as large, words stay inside their card and their line, and a choice can be read", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   const enlarge = () => page.evaluate(() => void (document.documentElement.style.fontSize = "200%"));
   await open(page, "accounts");
@@ -351,6 +351,15 @@ test("on a phone whose text is twice as large, what a card says stays inside its
     }),
   );
   expect(over).toEqual([]);
+  // A line that stands on the page breaks it too.
+  const beyond = await page.locator(".fb-muted").evaluateAll((lines) =>
+    lines.filter((line) => {
+      const words = document.createRange();
+      words.selectNodeContents(line);
+      return words.getBoundingClientRect().right > line.getBoundingClientRect().right + 1;
+    }).length,
+  );
+  expect(beyond).toBe(0);
   // A list to choose from goes under its name, and keeps its words, where there is no room beside it.
   await open(page, "consumption");
   const list = page.locator(".fb-picker > select").first();
