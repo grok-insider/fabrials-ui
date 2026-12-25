@@ -222,15 +222,8 @@
     color: var(--muted-foreground);
     transition: rotate var(--fui-duration-fast) var(--fui-ease);
   }
-  .fui-disclosure[open] > .fui-disclosure-summary[data-chevron="end"] .fui-disclosure-chevron {
+  .fui-disclosure[open] > .fui-disclosure-summary > .fui-disclosure-chevron {
     rotate: 180deg;
-  }
-  /* A chevron before the label points to the inline end while closed, and down when open. */
-  .fui-disclosure:not([open]) > .fui-disclosure-summary[data-chevron="start"] .fui-disclosure-chevron {
-    rotate: -90deg;
-  }
-  .fui-disclosure:not([open]) > .fui-disclosure-summary[data-chevron="start"] .fui-disclosure-chevron:dir(rtl) {
-    rotate: 90deg;
   }
   .fui-disclosure-summary[data-size="lg"] {
     font-size: var(--fui-text-lg);

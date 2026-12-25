@@ -92,20 +92,16 @@ test("file input shows its own label, never the browser's, and wires the descrip
 test("disclosure is a details element with a summary, chevron, count and a panel, exact on the server", () => {
   const html = renderToStaticMarkup(
     <Disclosure open>
-      <DisclosureSummary count="12" chevron="start" size="lg">Conversation</DisclosureSummary>
+      <DisclosureSummary count="12" size="lg">Conversation</DisclosureSummary>
       <DisclosurePanel>Messages</DisclosurePanel>
     </Disclosure>,
   );
   assert.match(html, /^<details data-slot="disclosure" class="fui-disclosure" open="">/);
-  assert.match(html, /<summary data-slot="disclosure-summary" data-size="lg" data-chevron="start" class="fui-disclosure-summary">/);
-  assert.match(html, /<svg[^>]*class="[^"]*fui-disclosure-chevron/);
-  assert.match(html, /<span class="fui-disclosure-label">Conversation<\/span><span class="fui-disclosure-count">12<\/span>/);
-  assert.ok(html.indexOf("fui-disclosure-chevron") < html.indexOf("Conversation"), "a start chevron comes first");
-  const end = renderToStaticMarkup(<Disclosure><DisclosureSummary>More</DisclosureSummary><p>Hidden but mounted</p></Disclosure>);
-  assert.ok(end.indexOf("More") < end.indexOf("fui-disclosure-chevron"));
-  assert.match(end, /Hidden but mounted/);
-  assert.doesNotMatch(end, /open=/);
-  assert.doesNotMatch(renderToStaticMarkup(<DisclosureSummary chevron="none">Plain</DisclosureSummary>), /<svg/);
+  assert.match(html, /<summary data-slot="disclosure-summary" data-size="lg" class="fui-disclosure-summary">/);
+  assert.match(html, /<span class="fui-disclosure-label">Conversation<\/span><span class="fui-disclosure-count">12<\/span><svg[^>]*fui-disclosure-chevron/);
+  const closed = renderToStaticMarkup(<Disclosure><DisclosureSummary>More</DisclosureSummary><p>Hidden but mounted</p></Disclosure>);
+  assert.match(closed, /Hidden but mounted/);
+  assert.doesNotMatch(closed, /open=/);
 });
 
 test("field sets are real fieldsets and legends, and radios are native inputs a disabled fieldset covers", () => {

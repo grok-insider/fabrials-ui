@@ -362,14 +362,14 @@ function DisclosuresPage() {
       title="Disclosures"
       description="A styled native details element: no JavaScript, exact on the server, and the panel stays in the page."
     >
-      <Block title="Sizes and chevrons" description="md is the 44 px default, lg is a section title, sm a quiet line whose 44 px target is invisible.">
+      <Block title="Sizes" description="md is the 44 px default, lg is a section title, sm a quiet line whose 44 px target is invisible.">
         <Frame width={640}>
           <Disclosure>
             <DisclosureSummary>Advanced options</DisclosureSummary>
             <DisclosurePanel>Options that most people never change.</DisclosurePanel>
           </Disclosure>
           <Disclosure open>
-            <DisclosureSummary size="lg" chevron="start" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
+            <DisclosureSummary size="lg" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
             <DisclosurePanel>
               <ul className="catalogue-stack" style={{ margin: 0, paddingInlineStart: "var(--fui-space-4)" }}>
                 {rows.map((name) => (<li key={name}>{name}</li>))}
@@ -388,10 +388,6 @@ function DisclosuresPage() {
             <DisclosureSummary count={<Badge variant="outline">128</Badge>}>A summary long enough that it has to wrap inside the narrow column</DisclosureSummary>
             <DisclosurePanel>The panel keeps its content mounted while it is closed.</DisclosurePanel>
           </Disclosure>
-          <Disclosure open>
-            <DisclosureSummary chevron="start">Open, chevron first</DisclosureSummary>
-            <DisclosurePanel>Content.</DisclosurePanel>
-          </Disclosure>
         </Frame>
       </Block>
       <Block title="Opens itself when a field inside is invalid" description="Press Save with the field empty: the disclosure opens so the browser can focus the field and say why.">
@@ -408,10 +404,10 @@ function DisclosuresPage() {
           </form>
         </Frame>
       </Block>
-      <Block title="Right to left" description="The chevron before the label points to the inline end, so it points left.">
+      <Block title="Right to left">
         <Frame width={358} dir="rtl">
           <Disclosure>
-            <DisclosureSummary chevron="start" count={<Badge variant="outline">3</Badge>}>المحادثة</DisclosureSummary>
+            <DisclosureSummary count={<Badge variant="outline">3</Badge>}>المحادثة</DisclosureSummary>
             <DisclosurePanel>نص الرسائل.</DisclosurePanel>
           </Disclosure>
           <Disclosure open>
@@ -424,7 +420,7 @@ function DisclosuresPage() {
         <Loading when label="Loading the conversation">
           <Frame width={640}>
             <Disclosure open>
-              <DisclosureSummary size="lg" chevron="start" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
+              <DisclosureSummary size="lg" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
               <DisclosurePanel>Three messages in this conversation.</DisclosurePanel>
             </Disclosure>
           </Frame>

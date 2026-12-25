@@ -544,7 +544,7 @@ export const moreDemos: Record<string, () => ReactNode> = {
         <DisclosurePanel>Options that most people never change.</DisclosurePanel>
       </Disclosure>
       <Disclosure open>
-        <DisclosureSummary size="lg" chevron="start" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
+        <DisclosureSummary size="lg" count={<Badge variant="outline">3</Badge>}>Conversation</DisclosureSummary>
         <DisclosurePanel>Three messages in this conversation.</DisclosurePanel>
       </Disclosure>
     </Frame>

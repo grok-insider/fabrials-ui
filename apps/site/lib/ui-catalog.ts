@@ -2391,7 +2391,6 @@ export const uiCatalog: UiCatalogItem[] = [
       ["Disclosure.name", "details props", "Form field name submitted with native form data."],
       ["Disclosure revealInvalid", "boolean", "Opens itself when a field inside fails validation so the browser can focus it. On by default."],
       ["DisclosureSummary count", "ReactNode", "After the label, inside the summary: part of its name."],
-      ["DisclosureSummary chevron", "end | start | none", "end turns from down to up; start points to the inline end when closed."],
       ["DisclosureSummary size", "sm | md | lg", "md is the 44px default, lg a section title, sm a quiet line with an invisible 44px target."],
     ],
     "Server-rendered exactly as it hydrates. Use Accordion for a set of exclusive animated sections and Collapsible for a trigger you control.",
