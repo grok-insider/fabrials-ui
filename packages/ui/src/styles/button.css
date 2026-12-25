@@ -212,6 +212,7 @@
     --fui-button-fg: var(--foreground);
     --fui-button-border: transparent;
     --fui-button-hover: var(--fui-fill-press);
+    --fui-button-press: var(--fui-fill-press);
   }
   .fui-button:is(
       [data-variant="default"],
