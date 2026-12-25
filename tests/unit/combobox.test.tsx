@@ -141,12 +141,12 @@ test("several values are chips in the same box, each with a named key that remov
   assert.match(
     renderToStaticMarkup(
       <ComboboxRoot multiple items={ITEMS} defaultValue={["North"]}>
-        <ComboboxChips>
+        <ComboboxChips triggerLabel="Ver opciones">
           <ComboboxChip>North</ComboboxChip>
         </ComboboxChips>
       </ComboboxRoot>,
     ),
-    /aria-label="Remove"/,
+    /aria-label="Remove".*aria-label="Ver opciones"/,
   );
 });
 
