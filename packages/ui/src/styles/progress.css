@@ -457,9 +457,9 @@
     .fui-shimmer-text {
       color: CanvasText;
     }
-    /* Its squares are gradients, which the mode takes away. They are drawn in the ink it is given. */
+    /* Its squares are gradients, which the mode takes away. They are drawn in the ink the mode gives to what it stands in. */
     .fui-spinner {
-      forced-color-adjust: none;
+      forced-color-adjust: preserve-parent-color;
     }
   }
   /* The working light: a warm band that turns along the edge of the surface it sits in, white at its head and an ember at its
