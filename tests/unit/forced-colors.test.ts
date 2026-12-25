@@ -34,6 +34,7 @@ const selectors = [
   ".fui-progress-track:not([data-steps]):not(.fui-progress-ring)",
   ".fui-radio-indicator",
   ".fui-scrollbar-thumb",
+  ".fui-spinner",
   ".fui-spinner::after",
   ".fui-spinner::before",
   ".fui-radio[data-checked]",
