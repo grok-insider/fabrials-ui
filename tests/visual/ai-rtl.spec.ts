@@ -58,7 +58,7 @@ test("markdown turns: markers and the quote's bar on the right, the table's head
     const quote = node.querySelector("blockquote")!;
     const head = node.querySelector("th")!;
     const code = node.querySelector(".fui-code-block")!;
-    const body = code.querySelector(".fui-code-block-body")!;
+    const body = code.querySelector("pre")!;
     const line = body.querySelector(".fui-code-line")!;
     const listStyle = getComputedStyle(list);
     const quoteStyle = getComputedStyle(quote);
@@ -74,8 +74,8 @@ test("markdown turns: markers and the quote's bar on the right, the table's head
       codeTextLeft: textBox(line).left - box(body).left,
       // The header follows the page: the file's name starts at the right, the copy key sits at the left.
       headerDirection: getComputedStyle(code.querySelector(".fui-code-block-header")!).direction,
-      copyLeft: box(code.querySelector(".fui-code-block-actions")!).left - box(code).left,
-      nameRight: box(code).right - box(code.querySelector(".fui-code-block-filename")!).right,
+      copyLeft: box(code.querySelector(".fui-code-panel-keys")!).left - box(code).left,
+      nameRight: box(code).right - box(code.querySelector(".fui-code-panel-file")!).right,
       inlineCode: getComputedStyle(node.querySelector("p > code")!).direction,
     };
   });
@@ -373,12 +373,12 @@ test("on paper: no actions, no bubble, a message keeps to its page and code wrap
     borderTopLeftRadius: "0px",
   });
   expect((await style(page, ".fui-code-block .fui-code-line", ["whiteSpace"])).whiteSpace).toBe("pre-wrap");
-  expect((await style(page, ".fui-code-block-body", ["overflowX"])).overflowX).toBe("visible");
-  expect((await style(page, ".fui-code-block-actions", ["display"])).display).toBe("none");
+  expect((await style(page, ".fui-code-block pre", ["overflowX"])).overflowX).toBe("visible");
+  expect((await style(page, ".fui-code-panel-keys", ["display"])).display).toBe("none");
   // A long line folds instead of running off the sheet.
   await page.goto("/iframe.html?id=tests-ai-chat--markdown-and-code&viewMode=story&globals=theme:light");
   await expect(page.locator(".fui-code-block").first()).toBeVisible();
-  const widest = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".fui-code-block-body, .fui-markdown > pre")].map((node) => node.scrollWidth - node.clientWidth)));
+  const widest = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".fui-code-block pre, .fui-markdown > pre")].map((node) => node.scrollWidth - node.clientWidth)));
   expect(widest).toBeLessThanOrEqual(1);
 });
 

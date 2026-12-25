@@ -265,81 +265,57 @@
     line-height: 1.7;
     overflow-wrap: normal;
   }
-  /* A code block uses the plate radius, its bar on the card. */
-  :is(.fui-code-block, .fui-markdown [data-streamdown="code-block"]) {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    min-width: 0;
-    max-width: 100%;
+  /* Code is one distance from the words above and below it, whoever draws it, and none from the edge of the answer. */
+  .fui-markdown > :where(.fui-code-panel, .fui-snippet, [data-streamdown="code-block"]) {
     margin-block: var(--fui-space-4);
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-plate);
-    background: var(--card);
-    color: var(--foreground);
-    font-size: var(--fui-text-sm);
-    line-height: 1.5;
   }
-  .fui-markdown > .fui-code-block:first-child,
-  .fui-markdown > [data-streamdown="code-block"]:first-child {
-    margin-top: 0;
+  .fui-markdown li > :where(.fui-code-panel, .fui-snippet, [data-streamdown="code-block"]) {
+    margin-block: var(--fui-space-2);
   }
-  :is(.fui-code-block-header, .fui-markdown [data-streamdown="code-block-header"]) {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    height: 2.5rem;
-    padding-block: 0;
-    padding-inline: var(--fui-space-4) var(--fui-space-1);
-    border-bottom: 1px solid var(--border);
-    background: var(--card);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
+  .fui-markdown > :is(.fui-code-panel, .fui-snippet, [data-streamdown="code-block"]):last-child {
+    margin-block-end: 0;
   }
-  .fui-markdown [data-streamdown="code-block-header"] {
-    padding-inline-end: 7rem;
+  /* In an answer the text of a plate starts 16 px in, and a panel keeps its own head, body and keys: they are no caption, no bare `pre` and
+     no button of a renderer's. */
+  .fui-markdown .fui-code-panel {
+    --fui-code-inset: var(--fui-space-4);
   }
-  .fui-code-block-header > .fui-language-icon {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-  :is(.fui-code-block-language, .fui-markdown [data-streamdown="code-block-header"] > span) {
-    flex: 1;
-    min-width: 0;
+  .fui-markdown .fui-code-panel-bar {
     margin: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-transform: lowercase;
-    white-space: nowrap;
   }
-  /* With a file name, the header reads like a tab: the name in ink, the language beside it as a quiet tag. */
-  .fui-code-block-title {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-width: 0;
-  }
-  .fui-code-block-filename {
-    min-width: 0;
-    overflow: hidden;
-    color: var(--foreground);
-    font-family: var(--fui-font-mono);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .fui-code-block-header .fui-code-block-title > .fui-code-block-language {
-    flex: none;
-    padding: 0 var(--fui-space-1-5);
-    border-radius: var(--fui-radius-sm);
-    background: var(--muted);
-    font-size: var(--fui-text-label);
+  .fui-markdown .fui-code-panel-body {
+    padding-inline: 0;
     line-height: 1.25rem;
   }
-  .fui-markdown [data-streamdown="code-block"] > div:has(> [data-streamdown="code-block-actions"]) {
+  .fui-markdown .fui-code-panel button:focus-visible {
+    border-radius: revert-layer;
+    outline-offset: revert-layer;
+  }
+  /* Streamdown writes its own block: these rules draw a code panel on its attributes. */
+  .fui-markdown [data-streamdown="code-block"] {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--fui-radius-plate);
+    background: var(--fui-code);
+  }
+  .fui-markdown [data-streamdown="code-block-header"] {
+    display: flex;
+    align-items: center;
+    height: 2.5rem;
+    padding-inline: var(--fui-space-4) 7rem;
+    color: var(--muted-foreground);
+    font-size: var(--fui-text-label);
+  }
+  .fui-markdown [data-streamdown="code-block-header"] > span {
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--fui-font-sans);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fui-markdown [data-streamdown="code-block-header"] + div {
     position: static;
     display: flex;
     align-items: center;
@@ -349,21 +325,18 @@
     padding-inline-end: var(--fui-space-1);
     pointer-events: none;
   }
-  :is(.fui-code-block-actions, .fui-markdown [data-streamdown="code-block-actions"]) {
+  .fui-markdown [data-streamdown="code-block-actions"] {
     display: flex;
     align-items: center;
-    gap: var(--fui-space-0-5);
+    gap: 0;
     padding: 0;
     border: 0;
     background: transparent;
     backdrop-filter: none;
     pointer-events: auto;
   }
-  :is(
-      .fui-code-block-action,
-      .fui-markdown [data-streamdown="code-block-actions"] button,
-      .fui-markdown [data-streamdown="table-wrapper"] > :first-child button
-    ) {
+  .fui-markdown [data-streamdown="code-block-actions"] button,
+  .fui-markdown [data-streamdown="table-wrapper"] > :first-child button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -379,87 +352,47 @@
       color var(--fui-duration) var(--fui-ease),
       background-color var(--fui-duration) var(--fui-ease);
   }
-  .fui-code-block-action svg {
-    width: 1rem;
-    height: 1rem;
-  }
-  .fui-code-block-action[data-copied] {
-    color: var(--success);
-  }
-  :is(
-      .fui-code-block-action,
-      .fui-markdown [data-streamdown="code-block-actions"] button,
-      .fui-markdown [data-streamdown="table-wrapper"] > :first-child button
-    ):hover {
-    background: var(--muted);
+  .fui-markdown [data-streamdown="code-block-actions"] button:hover,
+  .fui-markdown [data-streamdown="table-wrapper"] > :first-child button:hover {
+    background: var(--fui-fill);
     color: var(--foreground);
   }
-  :is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"]) {
+  .fui-markdown [data-streamdown="code-block-body"] {
     direction: ltr;
     min-width: 0;
-    max-width: 100%;
-    margin: 0;
-    padding: var(--fui-space-3) var(--fui-space-4);
+    padding: var(--fui-space-1) var(--fui-space-4) var(--fui-space-3);
     overflow-x: auto;
     border: 0;
-    border-radius: 0;
+    border-radius: inherit;
     background: transparent;
     font-size: var(--fui-text-control);
-    line-height: 1.7;
-    overscroll-behavior-x: contain;
+    line-height: 1.25rem;
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklch, var(--foreground) 20%, transparent) transparent;
+    scrollbar-color: var(--border) transparent;
   }
-  .fui-code-block-body:focus-visible {
-    outline: 2px solid var(--fui-focus);
-    outline-offset: -2px;
-  }
-  /* Lines drawn by CodeBlock sit in CodePanel's well (--fui-code), the background its inks are made for, and carry their own
-     inset, numbers and diff gutter (CodePanel's .fui-code-line rules), so a marked or changed line is tinted from edge to
-     edge. Lines a host highlights (Shiki, Streamdown) stay on the card, the background their themes are made for, with the
-     body's inset. */
-  .fui-code-block-body:has(> pre > code > .fui-code-line) {
-    padding-inline: 0;
-    background: var(--fui-code);
-  }
-  /* Wrapped, a long line folds under its own start, past the number and the diff mark. */
-  .fui-code-block[data-wrap] .fui-code-block-body pre {
-    width: auto;
-  }
-  .fui-code-block[data-wrap] .fui-code-line {
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-  }
-  .fui-code-block[data-wrap][data-line-numbers] .fui-code-line {
-    --fui-code-gutter: calc(1.75rem + var(--fui-space-4));
-    padding-inline-start: calc(var(--fui-space-4) + var(--fui-code-gutter));
-    text-indent: calc(-1 * var(--fui-code-gutter));
-  }
-  .fui-code-block[data-wrap][data-line-numbers] [data-diff-gutter] .fui-code-line {
-    --fui-code-gutter: calc(1.75rem + var(--fui-space-2) + 2ch);
-  }
-  :is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"]) pre {
-    width: max-content;
-    min-width: 100%;
+  .fui-markdown [data-streamdown="code-block-body"] pre {
+    min-width: max-content;
     margin: 0;
     padding: 0;
+    overflow: visible;
     border: 0;
     background: transparent !important;
+    font: inherit;
     font-family: var(--fui-font-mono);
-    font-size: inherit;
-    overflow-wrap: normal;
   }
-  :is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"]) code {
-    padding: 0;
-    background: transparent;
-    font-family: inherit;
-    font-size: inherit;
-    counter-reset: fui-code-line;
+  .fui-markdown [data-streamdown="code-block-body"] code {
+    font: inherit;
   }
-  :is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"]) code > span {
+  .fui-markdown [data-streamdown="code-block-body"] code > span {
     display: block;
     min-height: 1lh;
     white-space: pre;
+  }
+  .fui-markdown [data-streamdown="code-block-body"] code > span::before {
+    width: 2ch;
+    margin-inline-end: var(--fui-space-4);
+    color: var(--muted-foreground);
+    font-size: inherit;
   }
   .fui-markdown [data-streamdown="code-block-body"] code > span > span {
     color: var(--sdm-c, inherit);
@@ -472,21 +405,11 @@
       color: var(--shiki-dark, var(--sdm-c, inherit));
     }
   }
-  .fui-code-block[data-line-numbers] code > span:not(.fui-code-line)::before {
-    content: counter(fui-code-line);
-    counter-increment: fui-code-line;
-    display: inline-block;
-    width: 1.75rem;
-    margin-inline-end: var(--fui-space-4);
-    color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
-    text-align: end;
-    user-select: none;
-  }
-  .fui-markdown [data-streamdown="code-block-body"] code > span::before {
-    width: 1.5rem;
-    margin-inline-end: var(--fui-space-4);
-    color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
-    font-size: var(--fui-text-xs);
+  @media (forced-colors: active) {
+    .fui-markdown [data-streamdown="code-block"] {
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
   }
   /* Code that Prism or highlight.js coloured takes the inks of ours. */
   .fui-markdown .token.keyword,
@@ -666,18 +589,15 @@
     }
   }
   @media (max-width: 767px), (pointer: coarse) {
-    :is(.fui-code-block-header, .fui-markdown [data-streamdown="code-block-header"]) {
+    .fui-markdown [data-streamdown="code-block-header"] {
       height: 2.75rem;
     }
-    .fui-markdown [data-streamdown="code-block"] > div:has(> [data-streamdown="code-block-actions"]) {
+    .fui-markdown [data-streamdown="code-block-header"] + div {
       height: 2.75rem;
       margin-top: -2.75rem;
     }
-    :is(
-        .fui-code-block-action,
-        .fui-markdown [data-streamdown="code-block-actions"] button,
-        .fui-markdown [data-streamdown="table-wrapper"] > :first-child button
-      ) {
+    .fui-markdown [data-streamdown="code-block-actions"] button,
+    .fui-markdown [data-streamdown="table-wrapper"] > :first-child button {
       width: 2.75rem;
       height: 2.75rem;
     }
@@ -689,30 +609,21 @@
     unicode-bidi: isolate;
   }
   @media print {
-    /* A printed page cannot scroll sideways: code wraps, a long line folding under its own start as it does with `wrap`. */
-    :is(.fui-code-block-actions, .fui-markdown [data-streamdown="code-block-actions"]) {
+    /* A printed page cannot scroll sideways: code wraps, as a code panel does, and the keys stay on the screen. */
+    .fui-markdown [data-streamdown="code-block-actions"] {
       display: none;
     }
-    :is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"], .fui-markdown > pre) {
+    .fui-markdown [data-streamdown="code-block-body"],
+    .fui-markdown > pre {
       overflow: visible;
     }
-    :is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"]) pre {
-      width: auto;
+    .fui-markdown [data-streamdown="code-block-body"] pre {
       min-width: 0;
     }
-    :is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"]) code > span,
-    .fui-code-block .fui-code-line,
+    .fui-markdown [data-streamdown="code-block-body"] code > span,
     .fui-markdown > pre {
       overflow-wrap: anywhere;
       white-space: pre-wrap;
-    }
-    .fui-code-block[data-line-numbers] .fui-code-line {
-      --fui-code-gutter: calc(1.75rem + var(--fui-space-4));
-      padding-inline-start: calc(var(--fui-space-4) + var(--fui-code-gutter));
-      text-indent: calc(-1 * var(--fui-code-gutter));
-    }
-    .fui-code-block[data-line-numbers] [data-diff-gutter] .fui-code-line {
-      --fui-code-gutter: calc(1.75rem + var(--fui-space-2) + 2ch);
     }
   }
 }

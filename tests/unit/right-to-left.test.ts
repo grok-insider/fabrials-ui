@@ -52,5 +52,5 @@ test("what logical properties cannot say is placed again under :dir(rtl)", () =>
 
 test("a command is left to right in any page, so its physical padding and copy key are right", () => {
   assert.equal(declared(styles, ".fui-snippet-code").direction, "ltr");
-  assert.equal(declared(styles, ".fui-snippet-copy").right, "0.375rem");
+  assert.equal(declared(styles, ":is(.fui-code-panel[data-bare], .fui-snippet) > .fui-copy-key > .fui-button").right, "var(--fui-space-1)");
 });

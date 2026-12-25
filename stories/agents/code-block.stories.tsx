@@ -4,7 +4,7 @@ import { Showcase } from "../showcase";
 import { codeBlockExamples } from "../../apps/site/components/examples/code-block";
 
 const description =
-  "The code in an answer, highlighted in the same inks as CodePanel, with copy and download, line numbers, marked lines, a change's added and removed lines, boxed names and soft wrapping; and the styles for the rest of the rendered markdown.";
+  "The code in an answer, on the surface and in the inks of CodePanel, with copy and download, line numbers, marked lines and names, a change's added and removed lines and soft wrapping; and the styles for the rest of the rendered markdown.";
 
 const sample = `export async function syncMailbox(id: string) {
   return withRetry(() => fetchHeaders(id), {

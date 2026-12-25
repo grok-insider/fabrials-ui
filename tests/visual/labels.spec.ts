@@ -84,29 +84,33 @@ test("a code panel says how the copy went in the product's words; a refusal is a
 
   await page.evaluate(() => {
     Object.defineProperty(navigator.clipboard, "writeText", { configurable: true, value: () => Promise.reject(new Error("denied")) });
+    document.execCommand = () => false;
   });
-  await panel.getByRole("button", { name: "Copiar el código" }).first().click();
+  const key = panel.getByRole("button", { name: "Copiar el código" });
+  await key.click();
   await expect(status).toHaveText("No se pudo copiar. Selecciona el código y cópialo.");
   await expect(status).toHaveAttribute("data-state", "failed");
   // The refusal is drawn where a person reads it, not hidden: the styling follows the state.
   await expect(status).not.toHaveClass(/fui-sr-only/);
-  await expect(status).toHaveClass(/fui-code-panel-status/);
-  const colour = await status.evaluate((node) => getComputedStyle(node).color);
-  const ink = await page.evaluate(() => {
-    const probe = document.createElement("span");
-    probe.style.color = "var(--fui-danger-ink)";
-    document.body.append(probe);
-    const value = getComputedStyle(probe).color;
-    probe.remove();
-    return value;
-  });
-  expect(colour).toBe(ink);
+  await expect(status).toHaveClass(/fui-copy-key-failure/);
+  // The words are ink and the glyph has the colour.
+  const ink = (token: string) =>
+    page.evaluate((name) => {
+      const probe = document.createElement("span");
+      probe.style.color = `var(${name})`;
+      document.body.append(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    }, token);
+  await expect(status).toHaveCSS("color", await ink("--foreground"));
+  await expect(key).toHaveCSS("color", await ink("--fui-danger-ink"));
   await expect(page.locator('[data-labels-frame="spanish"]')).not.toContainText("Couldn't copy");
 
   await page.evaluate(() => {
     Object.defineProperty(navigator.clipboard, "writeText", { configurable: true, value: () => Promise.resolve() });
   });
-  await panel.getByRole("button", { name: "Copiar el código" }).first().click();
+  await key.click();
   await expect(status).toHaveText("Copiado al portapapeles");
   await expect(status).toHaveAttribute("data-state", "copied");
   await expect(status).toHaveClass(/fui-sr-only/);

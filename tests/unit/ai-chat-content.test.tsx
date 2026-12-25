@@ -16,21 +16,19 @@ import {
   LinkPreviewCard,
   LinkWithPreview,
 } from "../../packages/ai-ui/src/index";
-import { aiStyles as aiSheet } from "./read-styles";
+import { aiStyles as aiSheet, declared } from "./read-styles";
 
 test("code block renders language, one line per span and accessible actions", () => {
   const html = renderToStaticMarkup(
     <CodeBlock code={"const a = 1;\nconsole.log(a);\n"} download language="ts" lineNumbers />,
   );
-  assert.match(html, /class="fui-code-block"/);
-  assert.match(html, /data-language="ts"/);
-  assert.match(html, /data-line-numbers="true"/);
-  assert.match(html, /fui-code-block-language">ts</);
+  assert.match(html, /^<div class="fui-code-panel fui-code-block" data-language="ts">/);
+  assert.match(html, /<span>ts<\/span>/);
   assert.equal(html.match(/class="fui-code-line"/g)?.length, 2);
   assert.match(html, /aria-label="Copy code"/);
   assert.match(html, /aria-label="Download file"/);
-  // A tab stop only once it is measured to overflow (0.12): the server has no tab stop.
-  assert.match(html, /class="fui-code-block-body" role="region" aria-label="ts code">/);
+  // A region with a name and a tab stop only once it is measured to scroll: the server renders neither.
+  assert.match(html, /<pre class="fui-code-panel-body" data-line-numbers="true"><code class="fui-code-lines">/);
 });
 
 test("code block accepts highlighted children and hides optional actions", () => {
@@ -44,7 +42,7 @@ test("code block accepts highlighted children and hides optional actions", () =>
   assert.match(html, /fui-token-keyword/);
   assert.doesNotMatch(html, /Copy code/);
   assert.doesNotMatch(html, /Download file/);
-  assert.match(html, /fui-code-block-language">text</);
+  assert.match(html, /<span>text<\/span>/);
   assert.equal(codeFilename("TypeScript"), "snippet.ts");
   assert.equal(codeFilename(undefined, "answer"), "answer.txt");
 });
@@ -64,11 +62,9 @@ test("a code block highlights in CodePanel's tokens, heads a file with its name 
       wrap
     />,
   );
-  // The header leads with the language's logo, then the file's name and the language as a tag.
-  assert.match(html, /<div class="fui-code-block-header"><svg aria-hidden="true" class="fui-language-icon" data-language="typescript"[^>]*><path d="[^"]+"><\/path><\/svg><span class="fui-code-block-title"><span class="fui-code-block-filename">sync\.ts<\/span><span class="fui-code-block-language">ts<\/span><\/span>/);
-  assert.match(html, /class="fui-code-block-body" role="region" aria-label="sync\.ts code">/);
-  assert.match(html, /data-wrap="true"/);
-  assert.match(html, /<pre><code data-diff-gutter="true"><span class="fui-code-line" data-highlighted="true"><span class="fui-token-keyword">const<\/span>/);
+  // The head says the language once, with its logo, and the file by its name.
+  assert.match(html, /<span class="fui-code-panel-title"><svg aria-hidden="true" class="fui-language-icon" data-language="typescript"[^>]*><path d="[^"]+"><\/path><\/svg><span class="fui-code-panel-file">sync\.ts<\/span><\/span>/);
+  assert.match(html, /<pre class="fui-code-panel-body" data-wrap="true"><code class="fui-code-lines" data-diff-gutter="true"><span class="fui-code-line" data-highlighted="true"><span class="fui-token-keyword">const<\/span>/);
   // A boxed name stands on its own: the c of const is not boxed.
   assert.match(html, /<span class="fui-token-keyword">const<\/span> <mark class="fui-code-word">c<\/mark> /);
   // Changed lines are inserted and deleted text, so the change is heard as well as seen.
@@ -84,16 +80,20 @@ test("a code block highlights in CodePanel's tokens, heads a file with its name 
   assert.equal(codeFilename("diff"), "snippet.diff");
 });
 
-test("code in an answer uses CodePanel's inks and plate; lines it draws carry their own inset, a host's keep the body's", () => {
-  // No second set of syntax inks: --fui-syntax-* come from @fabrials/ui's tokens, as in CodePanel.
+test("code in an answer is a CodePanel: the sheet of the answer sets its distance and draws no frame, head or line again", () => {
   assert.doesNotMatch(aiStyles, /--fui-syntax-[a-z]+\s*:/);
-  assert.match(aiStyles, /:is\(\.fui-code-block, \.fui-markdown \[data-streamdown="code-block"\]\) \{[^}]*border-radius: var\(--fui-radius-plate\);[^}]*background: var\(--card\);/);
-  // Its own lines sit in CodePanel's well; a host's themed lines stay on the card their theme was made for.
-  assert.match(aiStyles, /\.fui-code-block-body:has\(> pre > code > \.fui-code-line\) \{\s*padding-inline: 0;\s*background: var\(--fui-code\);/);
-  assert.match(aiStyles, /\.fui-code-block\[data-line-numbers\] code > span:not\(\.fui-code-line\)::before \{\s*content: counter\(fui-code-line\);/);
-  assert.match(aiStyles, /\.fui-code-block\[data-wrap\] \.fui-code-line \{[^}]*white-space: pre-wrap;/);
+  assert.doesNotMatch(aiStyles, /fui-code-block-/);
+  const around = ':where(.fui-code-panel, .fui-snippet, [data-streamdown="code-block"])';
+  assert.deepEqual(declared(aiStyles, `.fui-markdown > ${around}`), { "margin-block": "var(--fui-space-4)" });
+  assert.deepEqual(declared(aiStyles, `.fui-markdown li > ${around}`), { "margin-block": "var(--fui-space-2)" });
+  // The answer's rules for a caption, a bare `pre` and a button of a renderer's leave the panel's own alone.
+  assert.equal(declared(aiStyles, ".fui-markdown .fui-code-panel-bar").margin, "0");
+  assert.equal(declared(aiStyles, ".fui-markdown .fui-code-panel-body")["padding-inline"], "0");
+  // Streamdown's own block has the same surface.
+  const block = declared(aiStyles, '.fui-markdown [data-streamdown="code-block"]');
+  assert.deepEqual([block.border, block["border-radius"], block.background], ["0", "var(--fui-radius-plate)", "var(--fui-code)"]);
   // Code reads left to right in a right-to-left page, in a block and inline.
-  assert.match(aiStyles, /:is\(\.fui-code-block-body, \.fui-markdown \[data-streamdown="code-block-body"\]\) \{\s*direction: ltr;/);
+  assert.equal(declared(aiStyles, '.fui-markdown [data-streamdown="code-block-body"]').direction, "ltr");
   assert.match(aiStyles, /\.fui-markdown :is\(\[data-streamdown="inline-code"\], :not\(pre\) > code\) \{\s*direction: ltr;\s*unicode-bidi: isolate;/);
 });
 

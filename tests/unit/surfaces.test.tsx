@@ -101,13 +101,15 @@ test("a scroll region has no tab stop until it is measured to overflow: the serv
   assert.match(table, /<div class="fui-table-scroll"><table aria-label="Accounts" class="fui-table">/, "nor a role or a name: it is a region only while it scrolls");
   const panel = renderToStaticMarkup(<CodePanel code="const a = 1;" language="ts" />);
   assert.match(panel, /<pre class="fui-code-panel-body">/);
+  // The panel of a tab is a stop of its own, named by its tab, so the box that scrolls is that panel and not a second stop in it.
   const tabs = renderToStaticMarkup(<CodeTabs label="Install" items={[{ value: "npm", label: "npm", code: "npm i", language: "bash" }]} />);
-  assert.match(tabs, /<pre class="fui-code-panel-body">/);
+  assert.match(tabs, /<pre [^>]*role="tabpanel" tabindex="0"[^>]*class="fui-code-panel-body">/);
+  assert.equal(tabs.match(/<(pre|div) [^>]*tabindex="0"/g)?.length, 1);
   const snippet = renderToStaticMarkup(<Snippet>bun add @fabrials/ui</Snippet>);
   assert.match(snippet, /<pre class="fui-snippet-code">/);
   const block = renderToStaticMarkup(<CodeBlock code="const a = 1;" language="ts" />);
-  assert.match(block, /<div class="fui-code-block-body" role="region" aria-label="ts code">/);
-  for (const html of [table, panel, tabs, snippet, block]) assert.doesNotMatch(html, /<(pre|div class="fui-(table-scroll|code-block-body)")[^>]*tabindex/);
+  assert.match(block, /<pre class="fui-code-panel-body">/);
+  for (const html of [table, panel, snippet, block]) assert.doesNotMatch(html, /<(pre|div class="fui-table-scroll")[^>]*tabindex/);
 });
 
 test("overflows: more than a pixel on either axis", () => {
@@ -121,7 +123,8 @@ test("overflows: more than a pixel on either axis", () => {
 });
 
 test("every scroll region asks the same hook", () => {
-  for (const file of ["packages/ui/src/table.tsx", "packages/ui/src/code-panel.tsx", "packages/ui/src/snippet.tsx", "packages/ai-ui/src/code-block.tsx"]) {
+  // Not the snippet: its commands fold, so there is nothing to scroll.
+  for (const file of ["packages/ui/src/table.tsx", "packages/ui/src/code-panel.tsx", "packages/ai-ui/src/code-block.tsx"]) {
     const text = read(file);
     assert.match(text, /useOverflowTabStop\(/, file);
     assert.doesNotMatch(text, /tabIndex=\{0\}/, file);

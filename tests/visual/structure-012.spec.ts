@@ -1,6 +1,5 @@
-// 0.12, one way to copy: every key that copies keeps the state, the words, the timing and the name it had — a copy key
-// renames itself to "Copied" as it always has, and a message's key does not (it is announced in a live region instead, so a
-// screen reader hears it). Assertions read state and text, never pixels; the references belong to the pieces' own specs.
+// One way to copy: the key of a snippet, a panel, a block and a message keeps its name, and a live region beside it says what happened,
+// so a screen reader hears it. Assertions read state and text, never pixels; the references belong to the pieces' own specs.
 import { expect, test, type Page } from "@playwright/test";
 
 const story = (id: string, theme = "light") => `/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`;
@@ -17,19 +16,18 @@ test.describe("copying", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   });
 
-  test("a snippet puts the command on the clipboard, names the key as before and announces it", async ({ page }) => {
+  test("a snippet puts the command on the clipboard, and says so beside a key that keeps its name", async ({ page }) => {
     await open(page, "tests-surfaces--pieces");
     const snippet = page.locator(".fui-snippet").first();
     const key = snippet.locator(".fui-copy-button");
     await expect(key).toHaveAccessibleName("Copy command");
-    // The key's own words: a plain live region inside the button, never a second named region in the page.
-    const region = snippet.locator("[aria-live]");
+    const region = snippet.getByRole("status");
     await expect(region).toHaveText("");
     await key.click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("bun add @fabrials/ui");
     await expect(key).toHaveAttribute("data-copied", "true");
-    await expect(key).toHaveAccessibleName("Copied");
-    await expect(region).toHaveText("Copied");
+    await expect(key).toHaveAccessibleName("Copy command");
+    await expect(region).toHaveText("Copied to clipboard");
     // And it goes quiet again on its own 1600 ms later.
     await expect(key).not.toHaveAttribute("data-copied", "true", { timeout: 4000 });
     await expect(region).toHaveText("");
@@ -38,8 +36,7 @@ test.describe("copying", () => {
   test("a code panel says how the copy went, in its own words, and goes quiet again", async ({ page }) => {
     await open(page, "tests-surfaces--pieces");
     const panel = page.locator(".fui-code-panel").first();
-    // One named region for the panel; the key inside it carries a plain live region only.
-    const status = panel.locator(":scope > [role='status']");
+    const status = panel.getByRole("status");
     await expect(status).toHaveText("");
     const key = panel.locator(".fui-copy-button");
     await expect(key).toHaveAccessibleName("Copy code");
@@ -54,14 +51,15 @@ test.describe("copying", () => {
   test("a code block copies its code and marks the key for its own 2000 ms", async ({ page }) => {
     await open(page, "tests-surfaces--pieces");
     const block = page.locator(".fui-code-block").first();
-    const key = block.locator(".fui-code-block-action").first();
+    const key = block.locator(".fui-copy-button");
     await expect(key).toHaveAccessibleName("Copy code");
     await key.click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("const total = 3;");
     await expect(key).toHaveAttribute("data-copied", "true");
-    await expect(key).toHaveAccessibleName("Copied");
+    await expect(key).toHaveAccessibleName("Copy code");
+    await expect(block.getByRole("status")).toHaveText("Copied");
     // Its neighbours are untouched: a copy is that key's news only.
-    await expect(page.locator(".fui-code-panel").first().locator(":scope > [role='status']")).toHaveText("");
+    await expect(page.locator(".fui-code-panel").first().getByRole("status")).toHaveText("");
     await expect(key).not.toHaveAttribute("data-copied", "true", { timeout: 4500 });
   });
 

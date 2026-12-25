@@ -108,7 +108,7 @@ test("pagination chevrons turn, a command still reads left to right with its cop
       };
       const range = document.createRange();
       range.selectNodeContents(node.querySelector(".fui-snippet-line")!);
-      return [of(node), of(range as unknown as Element), of(node.querySelector(".fui-snippet-copy")!)];
+      return [of(node), of(range as unknown as Element), of(node.querySelector(".fui-copy-key > button")!)];
     });
     // The text starts at the left and the key is at the right, clear of it.
     expect(line!.left - box!.left, dir).toBeLessThan(40);

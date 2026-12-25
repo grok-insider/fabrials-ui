@@ -128,9 +128,9 @@ export const Display: Story = {
           </div>
         </Frame>
       </Block>
-      <Block title="Code lines" description="The highlighter without a panel: a marked line, an added line and a boxed word.">
+      <Block title="Code lines" description="The highlighter without a panel: a marked line, an added line and a marked name.">
         <Frame width={520}>
-          <pre aria-label="A snippet of TypeScript" className="fui-code" style={{ margin: 0, overflow: "auto" }} tabIndex={0}>
+          <pre aria-label="A snippet of TypeScript" className="fui-code-panel-body" tabIndex={0}>
             <CodeLines addedLines={[2]} code={code} highlightLines={[3]} highlightWords={["seen"]} language="ts" />
           </pre>
         </Frame>

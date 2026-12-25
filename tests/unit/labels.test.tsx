@@ -1070,12 +1070,12 @@ test("GenerationFrame: each status sentence comes from labels; label and doneLab
   );
 });
 
-test("CodeBlock: the keys and the body's name come from labels under its own props", () => {
+test("CodeBlock: the names of its keys come from labels under its own props", () => {
   translates({
     scope: "codeBlock",
     labels: { copy: "Copiar código", copied: "Copiado", download: "Descargar archivo", region: (name: string) => `Código de ${name}` },
-    english: ["Copy code", "Download file", "app.ts code"],
-    translated: ["Copiar código", "Descargar archivo", "Código de app.ts"],
+    english: ["Copy code", "Download file"],
+    translated: ["Copiar código", "Descargar archivo"],
     draw: (labels) => <CodeBlock code="let a = 1;" download filename="app.ts" labels={labels} language="ts" />,
   });
   assert.match(

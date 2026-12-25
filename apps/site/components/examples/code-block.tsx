@@ -5,6 +5,7 @@ import { CodeBlock } from "@fabrials/ai-ui";
 import type { ExampleSet } from "./types";
 
 const column = { width: "min(100%, 38rem)" } as const;
+const pair = { ...column, display: "grid", gap: "var(--fui-space-4)" } as const;
 
 const RETRY = `export async function syncMailbox(id: string) {
   return withRetry(() => fetchHeaders(id), {
@@ -238,7 +239,7 @@ export function Answer() {
       code: `<CodeBlock code={python} language="py" />
 <CodeBlock code={query} language="sql" />`,
       render: () => (
-        <div style={column}>
+        <div style={pair}>
           <CodeBlock code={PYTHON} language="py" />
           <CodeBlock code={SQL} language="sql" />
         </div>
@@ -249,7 +250,7 @@ export function Answer() {
       id: "marks",
       title: "Every language's mark",
       description:
-        "The header starts with the language's logo in its own colour, as an editor's tab shows it; CodePanel and CodeTabs show the same marks. `LanguageIcon` draws one anywhere, beside a file's name; it is decorative, so the name always goes with it. SQL and JSON have no logo of their own and get a plain glyph, as do languages whose logo cannot be shared here (Ruby, PHP). In the dark theme a black logo (Rust, Markdown, Java) takes the text's ink.",
+        "The head starts with the language's logo in its own colour, as an editor's tab shows it; CodePanel and CodeTabs show the same marks. `LanguageIcon` draws one anywhere, beside a file's name; it is decorative, so the name always goes with it. SQL and JSON have no logo of their own and get a plain glyph, as do languages whose logo cannot be shared here (Ruby, PHP). In the dark theme a black logo (Rust, Markdown, Java) takes the text's ink.",
       code: `<span className="row">
   <LanguageIcon language="py" />
   Python
@@ -261,7 +262,7 @@ export function Answer() {
       id: "lines",
       title: "Point at lines and names",
       description:
-        "`lineNumbers` numbers the lines, `highlightLines` tints the ones the answer talks about and `highlightWords` boxes a name wherever it stands on its own.",
+        "`lineNumbers` numbers the lines, `highlightLines` tints the ones the answer talks about and `highlightWords` marks a name wherever it stands on its own.",
       code: `<CodeBlock
   code={config}
   language="yaml"
@@ -284,7 +285,7 @@ export function Answer() {
       code: `<CodeBlock code={change} language="ts" removedLines={[1]} addedLines={[2]} />
 <CodeBlock code={patch} language="diff" />`,
       render: () => (
-        <div style={column}>
+        <div style={pair}>
           <CodeBlock addedLines={[2]} code={CHANGE} language="ts" removedLines={[1]} />
           <CodeBlock code={PATCH} language="diff" />
         </div>
@@ -295,7 +296,7 @@ export function Answer() {
       id: "file",
       title: "A file to keep",
       description:
-        "`filename` heads the block with the file's name and the language as a quiet tag, names the code region for assistive technology and is the name `download` saves under. `actions` adds your own keys beside copy.",
+        "`filename` heads the block in place of the language, and it is the name `download` saves under. `actions` adds your own keys before the ones of the block.",
       code: `<CodeBlock code={manifest} filename="Cargo.toml" language="toml" download />`,
       render: () => (
         <div style={column}>
@@ -308,11 +309,11 @@ export function Answer() {
       id: "wrap",
       title: "Long lines",
       description:
-        "A long line scrolls sideways by default; the code is a region you can reach with Tab and scroll with the arrow keys. `wrap` folds long lines instead, each continuing under its own start, past the number.",
+        "A long line scrolls sideways by default, and then the code is a region that you reach with Tab and scroll with the arrow keys. `wrap` folds long lines instead, each continuing under its own start, past the number.",
       code: `<CodeBlock code={command} language="bash" />
 <CodeBlock code={command} language="bash" wrap lineNumbers />`,
       render: () => (
-        <div style={column}>
+        <div style={pair}>
           <CodeBlock code={CURL} language="bash" />
           <CodeBlock code={CURL} language="bash" lineNumbers wrap />
         </div>
@@ -323,7 +324,7 @@ export function Answer() {
       id: "highlighter",
       title: "Your own highlighter",
       description:
-        "Lines highlighted by Shiki, Prism or highlight.js go in as `children`, one element per line. They sit on the card, the background those themes are made for; the block keeps its frame, and copy and download still take `code`.",
+        "Lines highlighted by Shiki, Prism or highlight.js go in as `children`, one element per line. The block keeps its head, its numbers and its keys, and copy and download still take `code`.",
       code: `<CodeBlock code={code} language="ts">
   {lines.map((line, index) => (
     <span key={index} dangerouslySetInnerHTML={{ __html: line }} />

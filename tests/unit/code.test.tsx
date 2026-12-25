@@ -23,7 +23,34 @@ test("a code panel shows its file, marks lines and copies without removed lines"
   assert.match(html, /<mark class="fui-code-word">c<\/mark>/);
   // Only the name c is boxed, not the c of each const.
   assert.equal(html.match(/<mark class="fui-code-word">/g)?.length, 1);
-  assert.match(html, /data-line-numbers="true"/);
+  assert.match(html, /<pre class="fui-code-panel-body" data-line-numbers="true"><code class="fui-code-lines" data-diff-gutter="true">/);
+});
+
+test("the plate of code is flat: no edge but in forced colours, and one rule for what stands before a line", () => {
+  const panel = declared(uiStyles, ".fui-code-panel");
+  assert.deepEqual([panel.background, panel.border, panel["box-shadow"]], ["var(--fui-code)", undefined, undefined]);
+  assert.equal(declared(uiStyles, ".fui-code-panel", "(forced-colors: active)").border, "1px solid CanvasText");
+  const bar = declared(uiStyles, ".fui-code-panel-bar");
+  assert.deepEqual([bar.background, bar["border-bottom"]], [undefined, undefined]);
+  // From a hundred lines on, the column of the numbers is as wide as the last of them.
+  const lines = (count: number) => renderToStaticMarkup(<CodePanel code={Array.from({ length: count }, () => "a").join("\n")} lineNumbers />);
+  assert.match(lines(100), /<code class="fui-code-lines" style="--fui-code-digits:3">/);
+  assert.match(lines(99), /<code class="fui-code-lines"><span/);
+});
+
+test("a title is set in mono only when it is a file's name or a path", () => {
+  const title = (words: string) => renderToStaticMarkup(<CodePanel code="x" title={words} />);
+  for (const path of ["app/page.tsx", "components.json", ".env.local", "src/"]) assert.match(title(path), /<span class="fui-code-panel-file">/, path);
+  for (const words of ["Quick start", "Terminal", "JSON contract", "curl", "Node.js example"]) assert.doesNotMatch(title(words), /fui-code-panel-file/, words);
+});
+
+test("the copy key of code keeps its name, and a refusal says how to copy by hand", () => {
+  const panel = renderToStaticMarkup(<CodePanel code="x" labels={{ copy: "Copiar" }} />);
+  assert.match(panel, /<span class="fui-copy-key"><span role="status" class="fui-sr-only"><\/span><button[^>]*aria-label="Copiar"[^>]*>/);
+  // With no head the key follows the code, so the code is reached first.
+  assert.match(renderToStaticMarkup(<CodePanel bare code="x" />), /<\/pre><span class="fui-copy-key">/);
+  assert.equal(declared(uiStyles, '.fui-copy-key[data-state="failed"] > .fui-button').color, "var(--fui-danger-ink)");
+  assert.equal(declared(uiStyles, ".fui-copy-key-failure").color, "var(--foreground)");
 });
 
 test("the inks of code are written once, on the token, so code has them wherever it stands", () => {
@@ -70,7 +97,7 @@ test("a language's logo answers to its names and extensions, in its own colour, 
 
 test("the code bars carry the language's logo: a panel before its title, tabs on each tab or once before them", () => {
   const panel = renderToStaticMarkup(<CodePanel code="x = 1" language="py" title="sync.py" />);
-  assert.match(panel, /<span class="fui-code-panel-title"><svg aria-hidden="true" class="fui-language-icon" data-language="python"[^]*<span>sync\.py<\/span>/);
+  assert.match(panel, /<span class="fui-code-panel-title"><svg aria-hidden="true" class="fui-language-icon" data-language="python"[^]*<span class="fui-code-panel-file">sync\.py<\/span>/);
   const mixed = renderToStaticMarkup(
     <CodeTabs
       items={[
@@ -81,11 +108,11 @@ test("the code bars carry the language's logo: a panel before its title, tabs on
   );
   assert.equal(mixed.match(/class="fui-language-icon"/g)?.length, 2);
   assert.match(mixed, /data-language="python"[^]*>Python<\/button>[^]*data-language="rust"[^]*>Rust<\/button>/);
-  assert.doesNotMatch(mixed, /fui-code-tabs-language/);
+  assert.doesNotMatch(mixed, /<div class="fui-code-panel-bar"><svg/);
   // One language for every tab: its logo once, at the start of the bar.
   const install = renderToStaticMarkup(<PackageInstall command="shadcn@latest add @fabrials/button" persistKey={null} />);
   assert.equal(install.match(/fui-language-icon/g)?.length, 1);
-  assert.match(install, /<div class="fui-code-panel-bar"><svg aria-hidden="true" class="fui-language-icon fui-code-tabs-language" data-language="gnubash"/);
+  assert.match(install, /<div class="fui-code-panel-bar"><svg aria-hidden="true" class="fui-language-icon" data-language="gnubash"/);
 });
 
 test("package install offers every manager, file trees and repository links render", () => {
