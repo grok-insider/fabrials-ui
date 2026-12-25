@@ -77,7 +77,7 @@ for (const [pointer, heights] of [
   });
 }
 
-test("beside a field a key keeps its words on one line, before it and after it, and without the room nothing leaves the row", async ({ page }) => {
+test("beside a field or a text a key keeps its words on one line, and without the room nothing leaves the row", async ({ page }) => {
   await open(page, "sizes");
   const rows = (width: string) =>
     page.locator("[data-beside]").evaluateAll((nodes, inlineSize) => {
@@ -93,8 +93,8 @@ test("beside a field a key keeps its words on one line, before it and after it, 
         return { lines: lines.size, over: row.scrollWidth - row.clientWidth };
       });
     }, width);
-  expect(await rows("100%")).toEqual(Array(4).fill({ lines: 1, over: 0 }));
-  expect((await rows("12rem")).map((row) => row.over)).toEqual([0, 0, 0, 0]);
+  expect(await rows("100%")).toEqual(Array(5).fill({ lines: 1, over: 0 }));
+  expect((await rows("12rem")).map((row) => row.over)).toEqual([0, 0, 0, 0, 0]);
   // Every field gives way to every key, and to nothing else.
   const yields = await page.evaluate(() => {
     const row = document.body.appendChild(document.createElement("div"));

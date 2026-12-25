@@ -120,7 +120,7 @@
     }
   }
   /* A button is a flat fill, never narrower than it is tall. A pointer moves it one step of colour, holding it one more, at once:
-     colour answers, nothing moves. */
+     colour answers, nothing moves. In a row it keeps its words on one line and the text beside it gives way. */
   .fui-button {
     --fui-button-bg: var(--primary);
     --fui-button-fg: var(--primary-foreground);
@@ -129,6 +129,7 @@
     --fui-button-press: color-mix(in oklab, var(--primary) 76%, var(--background));
     position: relative;
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     gap: var(--fui-size-gap);
@@ -193,6 +194,7 @@
     --fui-button-fg: var(--brand-ink);
     --fui-button-hover: transparent;
     --fui-button-press: transparent;
+    flex-shrink: 1;
     min-inline-size: 0;
     padding-inline: 0;
     border: 0;
@@ -271,6 +273,9 @@
   .fui-button-group > .fui-input-group,
   .fui-button-group > .fui-button-group-text {
     border-radius: 0;
+  }
+  .fui-button-group > .fui-button {
+    flex-shrink: 1;
   }
   /* The one with the focus shows all of its edge, over its neighbours'. */
   .fui-button-group > .fui-button:focus-visible,

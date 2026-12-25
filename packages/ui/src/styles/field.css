@@ -489,6 +489,9 @@
     gap: var(--fui-space-2);
     min-inline-size: 0;
   }
+  .fui-file-input-button {
+    flex-shrink: 1;
+  }
   .fui-file-input-button:has(input:focus-visible) {
     outline: 2px solid var(--fui-focus);
     outline-offset: 2px;

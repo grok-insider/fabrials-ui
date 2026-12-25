@@ -266,6 +266,10 @@ function Beside() {
         <Slider aria-label="Zoom" defaultValue={40} />
         <Toggle variant="outline">Fit to width</Toggle>
       </div>
+      <div data-beside style={{ ...row, alignItems: "center" }}>
+        <span>The ledger of October holds 148 entries that nobody has reviewed yet</span>
+        <Button variant="outline">Open</Button>
+      </div>
     </div>
   );
 }
