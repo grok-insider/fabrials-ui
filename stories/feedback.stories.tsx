@@ -315,31 +315,14 @@ function ConfirmationsPage() {
 
 const NOW = Date.parse("2026-09-29T12:00:00Z");
 const at = (offsetSeconds: number) => new Date(NOW - offsetSeconds * 1000).toISOString();
-const ROW = { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" } as const;
-/** The year only when it is not the year of the clock: the rule a mail row applies, owned by the caller. */
-const rowFormat = (date: Date, now: number): Intl.DateTimeFormatOptions => ({
-  ...ROW,
-  ...(date.getUTCFullYear() === new Date(now).getUTCFullYear() ? {} : { year: "numeric" as const }),
-});
 
 function TimesPage() {
   return (
     <Page
       title="Relative time"
-      description="Deterministic mode prints an absolute date with no timer, and a fixed clock makes the relative text exact. Give it a time zone and the server and the browser print the same text."
+      description="A fixed clock makes the text exact and stops the timer. Give it a time zone and the server and the browser print the same text."
     >
-      <Block title="Absolute, in a fixed zone" description="absoluteFormat with timeZone: a list renders the same tomorrow, in a screenshot and on the server. The exact instant is in the title.">
-        <Frame width={520}>
-          <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: "var(--fui-space-2)" }}>
-            {[at(3600 * 5), at(86_400 * 40), at(86_400 * 900)].map((date) => (
-              <li key={date}>
-                <RelativeTime date={date} now={NOW} timeZone="Europe/Madrid" absoluteFormat={rowFormat} locale="en" />
-              </li>
-            ))}
-          </ul>
-        </Frame>
-      </Block>
-      <Block title="Relative, with a fixed clock" description="now as a number stops the timer.">
+      <Block title="Relative, with a fixed clock" description="now as a number stops the timer. From 30 days away it is a date, and the exact instant is in the title.">
         <Frame width={520}>
           <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: "var(--fui-space-2)" }}>
             {[10, 300, 3600 * 3, 86_400 * 2, 86_400 * 12, 86_400 * 45].map((seconds) => (
@@ -356,21 +339,21 @@ function TimesPage() {
             <li><RelativeTime date={at(3600 * 3)} now={NOW} locale="es" timeZone="UTC" /></li>
             <li><RelativeTime date={at(86_400 * 2)} now={NOW} locale="fr" style="short" timeZone="UTC" /></li>
             <li dir="rtl"><RelativeTime date={at(3600 * 3)} now={NOW} locale="ar" timeZone="UTC" /></li>
-            <li dir="rtl"><RelativeTime date={at(86_400 * 40)} now={NOW} locale="ar" timeZone="Africa/Cairo" absoluteFormat={rowFormat} /></li>
+            <li dir="rtl"><RelativeTime date={at(86_400 * 40)} now={NOW} locale="ar" timeZone="Africa/Cairo" /></li>
           </ul>
         </Frame>
       </Block>
       <Block title="Invalid dates">
         <Frame width={520}>
           <p style={{ margin: 0 }}>
-            Received: “<RelativeTime date="not a date" now={NOW} absoluteFormat={ROW} />” (nothing is printed for a date that does not parse).
+            Received: “<RelativeTime date="not a date" now={NOW} />” (nothing is printed for a date that does not parse).
           </p>
         </Frame>
       </Block>
       <Block title="Loading">
         <Loading when label="Loading dates">
           <Frame width={520}>
-            <RelativeTime date={at(3600 * 5)} now={NOW} timeZone="Europe/Madrid" absoluteFormat={rowFormat} />
+            <RelativeTime date={at(3600 * 5)} now={NOW} timeZone="Europe/Madrid" />
           </Frame>
         </Loading>
       </Block>

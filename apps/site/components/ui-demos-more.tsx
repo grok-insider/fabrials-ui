@@ -741,14 +741,6 @@ export const moreDemos: Record<string, () => ReactNode> = {
         Updated <RelativeTime date={ago(3)} />, published <RelativeTime date={ago(60 * 26)} />, in Spanish{" "}
         <RelativeTime date={ago(60 * 26)} locale="es" />.
       </p>
-      <p className="text-sm">
-        Deterministic, in a fixed zone:{" "}
-        <RelativeTime
-          date="2026-09-29T23:41:00Z"
-          timeZone="Europe/Madrid"
-          absoluteFormat={{ day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }}
-        />
-      </p>
     </Frame>
   ),
   snippet: () => (

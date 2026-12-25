@@ -64,7 +64,7 @@ function EveryPiece() {
         <Spreadsheet aria-label="Budget" height={192} workbook={BOOK} />
       </div>
       <p data-piece="relative">
-        <RelativeTime absoluteFormat={{ dateStyle: "medium", timeZone: "UTC" }} date={SENT} now={NOW} timeZone="UTC" />
+        <RelativeTime date={SENT} now={NOW} timeZone="UTC" />
         {" · "}
         <RelativeTime date={NOW - 180_000} now={NOW} timeZone="UTC" />
       </p>

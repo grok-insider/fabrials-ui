@@ -85,6 +85,7 @@ No product wrote any of these.
 | `Meter` `ticks` | nothing: a ruler has forty parts, whose tallest ticks are the quarters |
 | `ItemControl` | `ItemActions`, which stands above the stretched target too and lays out what it holds. In a grid of your own, `position: relative; z-index: 1` on the control is all `ItemControl` was |
 | `BulkActionsRoot`, `BulkActionsStatus`, `BulkActionsContent` | `BulkActions`: the count and what can be done with it, in one bar. Where the count stands in a title row and the actions in a form under it, that is a `<span role="status">` with your sentence and a `<div role="group" aria-label="…">` in your own layout. Keep the span in the page at a count of 0 (visually hidden), so that the first selection is announced, and `hidden` on the group while nothing is selected |
+| `RelativeTime` `absoluteFormat` | `LocalTime`, whose `format` takes the same `Intl` options and the names `"shortDate"` (no year when it is this one) and `"message"` (the hour today, the day before): `<LocalTime value={date} format="shortDate" timeZone="Europe/Madrid" />` |
 
 ### What stands on a library you install
 

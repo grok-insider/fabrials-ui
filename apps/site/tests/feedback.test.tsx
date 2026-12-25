@@ -493,9 +493,10 @@ describe("IconButton shortcut sequence", () => {
   });
 });
 
-describe("RelativeTime deterministic mode", () => {
+describe("RelativeTime with a fixed clock", () => {
   const date = "2026-09-29T23:41:00Z";
-  const format = { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" } as const;
+  /** Far enough from the date for it to be printed as one. */
+  const far = Date.parse("2026-12-01T00:00:00Z");
 
   /**
    * Server-render in one zone, hydrate in another, `later` ms after; returns every hydration problem React reported
@@ -534,17 +535,17 @@ describe("RelativeTime deterministic mode", () => {
 
   it("hydrates a fixed zone without a warning, even when the browser's zone differs from the server's", async () => {
     const problems = await hydrateAcrossZones(
-      (ui) => <ui.RelativeTime date={date} timeZone="Europe/Madrid" absoluteFormat={format} />,
+      (ui) => <ui.RelativeTime date={date} now={far} timeZone="Europe/Madrid" />,
       "Asia/Tokyo",
       "America/Los_Angeles",
     );
     expect(problems).toEqual([]);
-    expect(screen.getByText(/Sep\w* 30, 1:41 AM/)).toBeTruthy();
+    expect(screen.getByText("Sep 30, 2026")).toBeTruthy();
     expect(document.querySelector("time")?.getAttribute("title")).toMatch(/1:41:00 AM (GMT\+2|CEST)/);
   });
 
   it("control: without a timeZone the same hydration does differ between zones (why the prop exists)", async () => {
-    const problems = await hydrateAcrossZones((ui) => <ui.RelativeTime date={date} absoluteFormat={format} />, "Asia/Tokyo", "America/Los_Angeles");
+    const problems = await hydrateAcrossZones((ui) => <ui.RelativeTime date={date} now={far} />, "Asia/Tokyo", "America/Los_Angeles");
     expect(problems.join("\n")).toMatch(/[Hh]ydration/);
   });
 
@@ -567,15 +568,10 @@ describe("RelativeTime deterministic mode", () => {
     expect(screen.getByTestId("message").textContent).toMatch(/^Sep 29, 11:41\sPM$/);
   });
 
-  it("runs no timer when the format is absolute or the clock is a fixed number, and ticks a live one", () => {
+  it("runs no timer when the clock is a fixed number, and ticks a live one", () => {
     vi.useFakeTimers();
     const timers = vi.spyOn(window, "setInterval");
-    render(
-      <>
-        <RelativeTime date={date} timeZone="UTC" absoluteFormat={format} />
-        <RelativeTime date={date} now={Date.parse("2026-09-30T00:41:00Z")} />
-      </>,
-    );
+    render(<RelativeTime date={date} now={far} />);
     expect(timers).not.toHaveBeenCalled();
     cleanup();
     render(
