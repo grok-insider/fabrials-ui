@@ -81,8 +81,10 @@ export const toast = Object.assign(say(), {
       error: ReactNode | ((reason: unknown) => ReactNode);
     },
   ) {
+    // First the work: one that throws before it runs leaves no notice that says it does.
+    const running = typeof work === "function" ? work() : work;
     const id = show("loading", loading, options);
-    (typeof work === "function" ? work() : work).then(
+    running.then(
       (value) => show("success", typeof success === "function" ? success(value) : success, { ...options, id }),
       (reason: unknown) => show("error", typeof error === "function" ? error(reason) : error, { ...options, id }),
     );

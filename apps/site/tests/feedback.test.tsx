@@ -748,6 +748,14 @@ describe("toast", () => {
     expect(screen.getAllByRole("dialog")).toHaveLength(2);
   });
 
+  it("work that throws before it runs throws to whom starts it and leaves no notice", () => {
+    render(<Toaster />);
+    act(() => {
+      expect(() => toast.promise(() => { throw new Error("no key"); }, { loading: "Revoking", success: "Revoked", error: "Not revoked" })).toThrow("no key");
+    });
+    expect(notice("Revoking")).toBeNull();
+  });
+
   it("closes after its action unless the action prevents that, and has no X beside a key that closes it", async () => {
     const user = userEvent.setup();
     render(<Toaster />);
