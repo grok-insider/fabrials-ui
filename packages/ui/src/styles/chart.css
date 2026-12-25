@@ -300,11 +300,15 @@
   }
   /* A figure is as large as its cell allows, down to 1.25rem, and never breaks in two. Stat counts how many digits wide it is, and
      a digit of the display face, a little over half an em, sets the size. Every figure counts as eight at least: that covers most
-     of them, so the figures of a row are of one size, and a longer one stands on the same foot. */
+     of them, so the figures of a row are of one size. A longer one stands on their baseline: its line is as tall as theirs, and an
+     eighth of a line is under the baseline. The line is counted from the size the figure has, so one that a host makes smaller gets
+     no gap over it. */
   @container fui-stat (min-width: 0) {
     .fui-stat-value {
+      --fui-figure-line: min(1em * max(var(--fui-figure-digits), 8) / 8, clamp(1.25rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure)));
       align-content: end;
-      min-block-size: clamp(1.25rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure));
+      min-block-size: var(--fui-figure-line);
+      padding-block-end: calc((var(--fui-figure-line) - 1em) / 8);
       font-size: clamp(1.25rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure));
     }
   }

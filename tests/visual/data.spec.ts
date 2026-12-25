@@ -92,6 +92,22 @@ test("the figures of a row are of one size and on one foot, two in a row on a ph
   }
 });
 
+test("a long figure is smaller than the ones beside it and stands on their baseline", async ({ page }) => {
+  await open(page, { story: "tests-motion-craft--pieces" });
+  await page.locator("#craft-stats").evaluate((node) => (node.style.inlineSize = "640px"));
+  const figures = page.locator("#craft-stats .fui-stat-value");
+  const [long, short] = await figures.evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)));
+  expect(long!).toBeLessThan(short! * 0.7);
+  const lines = await feet(figures);
+  for (const line of lines) expect(Math.abs(line - lines[0]!)).toBeLessThan(1);
+});
+
+test("figures that a host makes smaller get no gap over them", async ({ page }) => {
+  await open(page);
+  await page.addStyleTag({ content: ".fui-stat-group .fui-stat-value { font-size: 1.375rem }" });
+  expect(await page.locator(".fui-stat-group").first().locator(".fui-stat-value").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))).toEqual([22, 22]);
+});
+
 test("a rise is read before the change, and its arrow starts where the label does", async ({ page }) => {
   await open(page);
   const tile = page.locator(".fui-stat").first();
