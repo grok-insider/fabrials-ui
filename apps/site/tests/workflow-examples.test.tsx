@@ -10,9 +10,9 @@ it("filters stays by budget and creates a local shortlist", async () => {
   const u = userEvent.setup();
   render(<TravelExample />);
   await u.click(screen.getByRole("button", { name: "Find quiet stays" }));
-  expect(screen.getByRole("status").textContent).toContain("1 quiet stays");
+  expect(screen.getByText(/1 quiet stays/)).toBeTruthy();
   await u.click(screen.getAllByRole("button", { name: "Shortlist" })[0]);
-  expect(screen.getByRole("status").textContent).toContain("Canal House");
+  expect(screen.getByText(/Canal House is on your shortlist/)).toBeTruthy();
 });
 it("requires confirmation to resolve a ticket", async () => {
   const u = userEvent.setup();
@@ -31,7 +31,7 @@ it("requires confirmation to resolve a ticket", async () => {
     screen.getAllByRole("button", { name: "Review resolution" })[0],
   );
   await u.click(
-    within(screen.getByRole("dialog")).getByRole("button", {
+    within(screen.getByRole("alertdialog")).getByRole("button", {
       name: "Resolve ticket",
     }),
   );

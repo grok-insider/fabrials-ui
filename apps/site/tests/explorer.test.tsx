@@ -33,12 +33,12 @@ it("manual filters use shared tools and recover from empty results", async () =>
   const user = userEvent.setup();
   render(<ExplorerDemo compact />);
   await user.type(
-    screen.getByRole("textbox", { name: "Search records…" }),
+    screen.getByRole("searchbox", { name: "Search records" }),
     "missing",
   );
   expect(screen.getByText("No matching records.")).toBeTruthy();
   expect(screen.getByText(/Manual · success/)).toBeTruthy();
-  await user.clear(screen.getByRole("textbox", { name: "Search records…" }));
+  await user.clear(screen.getByRole("searchbox", { name: "Search records" }));
   expect(screen.getByText("1–4 of 6 records")).toBeTruthy();
 });
 

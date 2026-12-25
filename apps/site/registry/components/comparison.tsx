@@ -1,6 +1,6 @@
-"use client";
 import type { ReactNode } from "react";
-import { Badge } from "@fabrials/ui";
+import { Badge, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@fabrials/ui";
+import { cn } from "@/lib/utils";
 
 export interface ComparisonColumn {
   id: string;
@@ -8,7 +8,7 @@ export interface ComparisonColumn {
   subtitle?: string;
   visual?: ReactNode;
   action?: ReactNode;
-  /** Marks the option the evidence points to; its column gets a Stormlight edge and a "Best fit" label. */
+  /** The option to choose: its column is filled and says "Best fit". */
   recommended?: boolean;
 }
 
@@ -16,13 +16,14 @@ export interface ComparisonRow {
   id: string;
   label: string;
   values: Record<string, ReactNode>;
+  /** Tints the row that decides. */
   highlighted?: boolean;
 }
 
-const RECOMMENDED_BODY =
-  "bg-[color-mix(in_oklab,var(--brand)_5%,transparent)] shadow-[inset_1px_0_0_color-mix(in_oklab,var(--brand)_34%,transparent),inset_-1px_0_0_color-mix(in_oklab,var(--brand)_34%,transparent)]";
+// The names of the rows stay in sight while a table wider than its place scrolls.
+const NAME = "sticky start-0 z-1 align-top text-muted-foreground";
 
-/** Controlled presentation: application tools decide which evidence and option to highlight. */
+/** Options side by side. The host decides which one to recommend and which rows to point at. */
 export function Comparison({
   columns,
   rows,
@@ -31,176 +32,67 @@ export function Comparison({
 }: {
   columns: ComparisonColumn[];
   rows: ComparisonRow[];
+  /** The name of the table. */
   caption: string;
+  /** Why the table points where it does: over it, and said when it changes. */
   note?: ReactNode;
 }) {
   return (
-    <div className="comparison-view">
-      {note && (
-        <div
-          className="mb-4 rounded-[var(--fui-radius-md)] border border-[color-mix(in_oklab,var(--brand)_var(--fui-tint-edge),transparent)] border-s-2 border-s-[var(--brand-ink)] bg-[color-mix(in_oklab,var(--brand)_var(--fui-tint-strength),var(--card))] px-4 py-3 text-sm leading-6 text-foreground"
-          role="status"
-        >
-          {note}
-        </div>
-      )}
-
-      <div className="comparison-mobile grid gap-3 sm:hidden">
-        {columns.map((column) => (
-          <article
-            key={column.id}
-            data-recommended={column.recommended || undefined}
-            className={`overflow-hidden rounded-[var(--fui-radius-plate)] border bg-card ${
-              column.recommended
-                ? "border-[var(--brand-ink)] shadow-[var(--fui-shadow-xs)]"
-                : "border-border"
-            }`}
-          >
-            <div className="flex items-center gap-4 bg-[var(--fui-surface-inset)] p-4">
-              {column.visual && (
-                <div className="w-24 shrink-0">{column.visual}</div>
-              )}
-              <div className="min-w-0">
-                {column.recommended && (
-                  <div className="mb-1.5">
-                    <Badge tone="info" size="sm">
-                      Best fit
-                    </Badge>
-                  </div>
-                )}
-                <h3 className="text-base font-medium tracking-tight text-foreground">
-                  {column.title}
-                </h3>
-                {column.subtitle && (
-                  <p className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground">
-                    {column.subtitle}
-                  </p>
-                )}
-              </div>
-            </div>
-            <dl className="m-0">
-              {rows.map((row) => (
-                <div
-                  key={row.id}
-                  className={`flex items-center justify-between gap-3 border-t border-[var(--fui-separator)] px-4 py-2.5 text-sm ${
-                    row.highlighted
-                      ? "bg-[color-mix(in_oklab,var(--brand)_var(--fui-tint-strength),var(--card))] text-foreground"
-                      : ""
-                  }`}
-                >
-                  <dt className="font-mono text-[11px] text-muted-foreground">
-                    {row.label}
-                  </dt>
-                  <dd className="m-0 text-right tabular-nums">
-                    {row.values[column.id] ?? "—"}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            {column.action && (
-              <div className="border-t border-[var(--fui-separator)] p-3.5">
-                {column.action}
-              </div>
-            )}
-          </article>
-        ))}
+    <div>
+      <div role="status" className={cn("text-sm", note ? "mb-3" : undefined)}>
+        {note}
       </div>
-
-      <div className="comparison-table hidden overflow-x-auto rounded-[var(--fui-radius-plate)] border bg-card sm:block">
-        <table className="w-full min-w-[570px] table-fixed border-collapse text-left text-sm">
-          <caption className="sr-only">{caption}</caption>
-          <thead>
-            <tr className="bg-[var(--fui-surface-inset)]">
-              <th className="w-[22%] px-4 py-4 align-bottom font-mono text-[11px] font-normal text-muted-foreground">
-                {caption}
-              </th>
-              {columns.map((c) => (
-                <th
-                  key={c.id}
-                  scope="col"
-                  data-recommended={c.recommended || undefined}
-                  className={`px-4 py-4 align-top font-normal ${
-                    c.recommended
-                      ? "bg-[color-mix(in_oklab,var(--brand)_7%,var(--fui-surface-inset))] shadow-[inset_1px_0_0_color-mix(in_oklab,var(--brand)_34%,transparent),inset_-1px_0_0_color-mix(in_oklab,var(--brand)_34%,transparent),inset_0_2px_0_var(--brand-ink)]"
-                      : ""
-                  }`}
-                >
-                  <div className="mb-2 min-h-[1.25rem]">
-                    {c.recommended ? (
-                      <Badge tone="info" size="sm">
-                        Best fit
-                      </Badge>
-                    ) : null}
-                  </div>
-                  {c.visual}
-                  <div className="mt-3 text-base font-medium tracking-tight text-foreground">
-                    {c.title}
-                  </div>
-                  {c.subtitle && (
-                    <div className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground">
-                      {c.subtitle}
-                    </div>
-                  )}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr
-                key={row.id}
-                data-highlighted={row.highlighted || undefined}
-                className={`border-t border-[var(--fui-separator)] transition-colors duration-200 motion-reduce:transition-none ${
-                  row.highlighted
-                    ? "bg-[color-mix(in_oklab,var(--brand)_var(--fui-tint-strength),transparent)] text-foreground"
-                    : ""
-                }`}
+      <Table aria-label={caption} className="table-fixed" style={{ minWidth: `${(columns.length + 1) * 7}rem` }}>
+        <TableHeader>
+          <TableRow>
+            <TableCell className={cn(NAME, "w-28 sm:w-40")} />
+            {columns.map((column) => (
+              <TableHead
+                key={column.id}
+                data-recommended={column.recommended || undefined}
+                className={cn("py-4 align-top whitespace-normal", column.recommended && "bg-fill")}
               >
-                <th
-                  scope="row"
-                  className="px-4 py-3.5 font-mono text-[11px] font-normal text-muted-foreground"
-                >
-                  {row.label}
-                  {row.highlighted && (
-                    <span className="sr-only"> — highlighted evidence</span>
-                  )}
-                </th>
-                {columns.map((c) => (
-                  <td
-                    key={c.id}
-                    className={`px-4 py-3.5 align-top tabular-nums ${
-                      c.recommended ? RECOMMENDED_BODY : ""
-                    }`}
-                  >
-                    {row.values[c.id] ?? "—"}
-                  </td>
-                ))}
-              </tr>
+                {column.visual}
+                <span className="block text-sm font-semibold text-foreground">{column.title}</span>
+                {column.subtitle}
+                {column.recommended && (
+                  <Badge variant="outline" className="mt-2 flex w-fit">
+                    Best fit
+                  </Badge>
+                )}
+              </TableHead>
             ))}
-          </tbody>
-          {columns.some((c) => c.action) && (
-            <tfoot>
-              <tr className="border-t border-[var(--fui-separator)] bg-[var(--fui-surface-inset)]">
-                <td className="px-4 py-3.5 font-mono text-[11px] text-muted-foreground">
-                  Your choice
-                </td>
-                {columns.map((c) => (
-                  <td
-                    key={c.id}
-                    className={`px-4 py-3.5 ${
-                      c.recommended
-                        ? "bg-[color-mix(in_oklab,var(--brand)_7%,var(--fui-surface-inset))] shadow-[inset_1px_0_0_color-mix(in_oklab,var(--brand)_34%,transparent),inset_-1px_0_0_color-mix(in_oklab,var(--brand)_34%,transparent),inset_0_-2px_0_var(--brand-ink)]"
-                        : ""
-                    }`}
-                  >
-                    {c.action}
-                  </td>
-                ))}
-              </tr>
-            </tfoot>
-          )}
-        </table>
-      </div>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.id} data-selected={row.highlighted || undefined} className="group">
+              <TableHead scope="row" className={cn(NAME, !row.highlighted && "bg-card group-hover:bg-[var(--fui-surface-hover)]")}>
+                {row.label} {row.highlighted && <span className="sr-only">(highlighted)</span>}
+              </TableHead>
+              {columns.map((column) => (
+                <TableCell key={column.id} className={cn("align-top", column.recommended && !row.highlighted && "bg-fill")}>
+                  {row.values[column.id] ?? <span className="text-muted-foreground">Not stated</span>}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+        {columns.some((column) => column.action) && (
+          <TableFooter>
+            <TableRow>
+              <TableHead scope="row" className={cn(NAME, "align-middle font-normal")}>
+                Your choice
+              </TableHead>
+              {columns.map((column) => (
+                <TableCell key={column.id} className={column.recommended ? "bg-fill" : undefined}>
+                  {column.action}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableFooter>
+        )}
+      </Table>
     </div>
   );
 }

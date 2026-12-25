@@ -1,11 +1,23 @@
 "use client";
 import { useState } from "react";
-import { Search, Braces } from "lucide-react";
-import { Badge, Button, Input } from "@fabrials/ui";
+import {
+  Badge,
+  CodePanel,
+  Disclosure,
+  DisclosurePanel,
+  DisclosureSummary,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+  ListBox,
+  SearchInput,
+} from "@fabrials/ui";
 import { ArgumentsForm } from "@/registry/components/arguments-form";
 import type { ToolDefinition } from "@/registry/mcp/types";
 import { cn } from "@/lib/utils";
 
+/** The tools of a server: search them, and go through them with the arrows. */
 export function ToolCatalog({
   tools,
   selected,
@@ -18,95 +30,43 @@ export function ToolCatalog({
   className?: string;
 }) {
   const [query, setQuery] = useState("");
-  const shown = tools.filter((t) =>
-    `${t.name} ${t.title ?? ""} ${t.description ?? ""}`
-      .toLowerCase()
-      .includes(query.toLowerCase()),
-  );
-
+  const words = query.trim().toLowerCase();
+  const shown = tools.filter((tool) => `${tool.name} ${tool.title ?? ""} ${tool.description ?? ""}`.toLowerCase().includes(words));
   return (
     <div className={cn("grid content-start gap-3", className)}>
-      <div className="relative">
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          aria-label="Search tools"
-          placeholder="Search tools…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="pl-9"
-        />
-      </div>
-
-      {shown.length > 0 ? (
-        <div className="grid divide-y divide-[var(--fui-separator)] overflow-hidden rounded-[var(--fui-radius-lg)] border bg-background">
-          {shown.map((tool) => {
-            const isSelected = selected === tool.name;
-            return (
-              <button
-                type="button"
-                key={tool.name}
-                aria-pressed={isSelected}
-                onClick={() => onSelect(tool)}
-                className={cn(
-                  "relative flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--fui-surface-hover)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--fui-focus)]",
-                  isSelected &&
-                    "bg-[color-mix(in_oklab,var(--brand)_var(--fui-tint-strength),var(--background))]",
-                )}
-              >
-                {isSelected && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-y-2 start-0 w-[2.5px] rounded-e bg-[var(--brand-ink)]"
-                  />
-                )}
-                <Braces
-                  aria-hidden="true"
-                  className={cn(
-                    "mt-0.5 size-4 shrink-0",
-                    isSelected
-                      ? "text-[var(--brand-ink)]"
-                      : "text-muted-foreground",
-                  )}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-medium text-foreground">
-                      {tool.title ?? tool.name}
-                    </span>
-                    {tool.annotations?.readOnlyHint && (
-                      <Badge size="sm" tone="neutral">
-                        Read-only
-                      </Badge>
-                    )}
-                  </span>
-                  {tool.description && (
-                    <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                      {tool.description}
-                    </span>
-                  )}
-                  <span className="mt-1.5 block font-mono text-[11px] text-muted-foreground">
-                    {tool.name}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <p
-          role="status"
-          className="rounded-[var(--fui-radius-lg)] border border-[var(--fui-separator)] bg-[var(--fui-surface-inset)] py-6 text-center text-sm text-muted-foreground"
-        >
-          No matching tools.
-        </p>
-      )}
+      <SearchInput aria-label="Search tools" placeholder="Search tools" value={query} onValueChange={setQuery} />
+      <ListBox
+        aria-label="Tools"
+        className="rounded-plate bg-card"
+        items={shown}
+        getKey={(tool) => tool.name}
+        getTextValue={(tool) => tool.title ?? tool.name}
+        selected={selected ? [selected] : []}
+        onSelectedChange={([name]) => {
+          const tool = tools.find((item) => item.name === name);
+          if (tool) onSelect(tool);
+        }}
+        empty={<p className="m-0 text-sm text-muted-foreground">No matching tools.</p>}
+        renderItem={(tool) => (
+          <>
+            <ItemContent>
+              <ItemTitle>{tool.title ?? <code className="font-mono text-[13px]">{tool.name}</code>}</ItemTitle>
+              {tool.description && <ItemDescription>{tool.description}</ItemDescription>}
+              {tool.title && <code className="font-mono text-xs text-muted-foreground">{tool.name}</code>}
+            </ItemContent>
+            {tool.annotations?.readOnlyHint && (
+              <ItemActions>
+                <Badge>Read-only</Badge>
+              </ItemActions>
+            )}
+          </>
+        )}
+      />
     </div>
   );
 }
 
+/** One tool: what it does, a form for its arguments and the schema behind it. What it says of itself is the server's word. */
 export function ToolDetail({
   tool,
   onRun,
@@ -116,52 +76,28 @@ export function ToolDetail({
   onRun: (args: Record<string, unknown>) => unknown | Promise<unknown>;
   disabled?: boolean;
 }) {
-  const [showSchema, setShowSchema] = useState(false);
   return (
-    <section className="grid gap-4">
-      <header className="grid gap-1.5 border-b border-[var(--fui-separator)] pb-3">
+    <section className="grid gap-4" aria-label={tool.title ?? tool.name}>
+      <header className="grid gap-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="m-0 text-sm font-semibold text-foreground">
-              {tool.title ?? tool.name}
-            </h3>
-            {tool.annotations?.readOnlyHint && (
-              <Badge size="sm" tone="info">
-                Read-only hint
-              </Badge>
-            )}
-          </div>
-          <code className="font-mono text-[11px] text-muted-foreground">
-            {tool.name}
-          </code>
+          <h3 className="m-0 text-base font-semibold">{tool.title ?? tool.name}</h3>
+          {tool.annotations?.readOnlyHint && <Badge>Read-only</Badge>}
         </div>
-        {tool.description && (
-          <p className="m-0 text-xs leading-relaxed text-muted-foreground">
-            {tool.description}
-          </p>
-        )}
+        {tool.title && <code className="font-mono text-xs text-muted-foreground">{tool.name}</code>}
+        {tool.description && <p className="m-0 text-sm text-muted-foreground">{tool.description}</p>}
       </header>
-      <ArgumentsForm
-        key={tool.name}
-        schema={tool.inputSchema}
-        onSubmit={onRun}
-        disabled={disabled}
-      />
-      <div className="border-t border-[var(--fui-separator)] pt-3">
-        <Button
-          variant="ghost"
-          size="xs"
-          onClick={() => setShowSchema(!showSchema)}
-          aria-expanded={showSchema}
-        >
-          {showSchema ? "Hide" : "View"} input schema
-        </Button>
-        {showSchema && (
-          <pre className="mt-2.5 max-h-64 overflow-auto rounded-[var(--fui-radius-md)] border border-[var(--fui-separator)] bg-[var(--fui-code)] p-3.5 font-mono text-[11px] leading-relaxed">
-            {JSON.stringify(tool.inputSchema, null, 2)}
-          </pre>
-        )}
-      </div>
+      <ArgumentsForm key={tool.name} schema={tool.inputSchema} onSubmit={onRun} disabled={disabled} />
+      <Disclosure>
+        <DisclosureSummary size="sm">Input schema</DisclosureSummary>
+        <DisclosurePanel>
+          <CodePanel
+            bare
+            language="json"
+            code={JSON.stringify(tool.inputSchema, null, 2)}
+            className="bg-[var(--fui-surface-inset)] [&>pre]:max-h-64"
+          />
+        </DisclosurePanel>
+      </Disclosure>
     </section>
   );
 }

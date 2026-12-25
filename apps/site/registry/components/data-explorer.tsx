@@ -1,22 +1,26 @@
 "use client";
 import { useId, useMemo, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Search } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import {
   Button,
   Checkbox,
-  Input,
   NativeSelect,
+  SearchInput,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  plural,
 } from "@fabrials/ui";
+import { cn } from "@/lib/utils";
 
 export interface DataColumn<T> {
   key: keyof T & string;
   label: string;
+  /** Digits under digits, at the end of the column. */
+  numeric?: boolean;
   render?: (row: T) => ReactNode;
 }
 
@@ -26,55 +30,48 @@ export function SearchFilter({
   options = [],
   filter = "",
   onFilterChange,
-  placeholder = "Search records…",
+  placeholder = "Search records",
 }: {
   query: string;
   onQueryChange: (query: string) => void;
   options?: { value: string; label: string }[];
   filter?: string;
   onFilterChange?: (value: string) => void;
+  /** The words in the empty field, and its name. */
   placeholder?: string;
 }) {
-  const id = useId();
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
-      <div className="relative min-w-52 flex-1">
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          aria-label={placeholder}
-          value={query}
-          placeholder={placeholder}
-          onChange={(e) => onQueryChange(e.target.value)}
-          className="pl-9"
-        />
-      </div>
+    <div className="flex flex-wrap gap-2">
+      <SearchInput
+        aria-label={placeholder}
+        placeholder={placeholder}
+        value={query}
+        onValueChange={onQueryChange}
+        className="min-w-52 flex-1"
+      />
       {options.length > 0 && (
-        <>
-          <label className="sr-only" htmlFor={id}>
-            Filter records
-          </label>
-          <NativeSelect
-            id={id}
-            className="w-auto min-w-40"
-            value={filter}
-            onChange={(e) => onFilterChange?.(e.target.value)}
-          >
-            <option value="">All categories</option>
-            {options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </NativeSelect>
-        </>
+        <NativeSelect
+          aria-label="Category"
+          value={filter}
+          onChange={(event) => onFilterChange?.(event.target.value)}
+          className="w-auto min-w-40"
+        >
+          <option value="">All categories</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </NativeSelect>
       )}
     </div>
   );
 }
 
+const compare = (a: unknown, b: unknown) =>
+  typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "").localeCompare(String(b ?? ""), "en");
+
+/** Records with a name in the first column, which sort by any of them, turn pages and can be picked. */
 export function DataTable<T extends { id: string }>({
   rows,
   columns,
@@ -88,148 +85,115 @@ export function DataTable<T extends { id: string }>({
   selected?: string[];
   onSelectionChange?: (ids: string[]) => void;
 }) {
+  const id = useId();
   const [page, setPage] = useState(0);
-  const [sort, setSort] = useState<{
-    key: keyof T & string;
-    direction: 1 | -1;
-  } | null>(null);
+  const [sort, setSort] = useState<{ key: keyof T & string; direction: 1 | -1 } | null>(null);
   const sorted = useMemo(
-    () =>
-      sort
-        ? [...rows].sort(
-            (a, b) =>
-              (typeof a[sort.key] === "number" &&
-              typeof b[sort.key] === "number"
-                ? Number(a[sort.key]) - Number(b[sort.key])
-                : String(a[sort.key]).localeCompare(String(b[sort.key]))) *
-              sort.direction,
-          )
-        : rows,
+    () => (sort ? [...rows].sort((a, b) => compare(a[sort.key], b[sort.key]) * sort.direction) : rows),
     [rows, sort],
   );
   const size = Math.max(1, pageSize);
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const current = Math.min(page, pages - 1);
+  const first = current * size;
+  const total = plural(rows.length, { one: "{count} record", other: "{count} records" });
 
   return (
-    <div className="space-y-3">
-      <div className="overflow-hidden rounded-[var(--fui-radius-plate)] border bg-card">
-        <Table>
-          <TableHeader className="bg-[var(--fui-surface-inset)]">
-            <TableRow>
-              {onSelectionChange && (
-                <TableHead className="w-10">
-                  <span className="sr-only">Select row</span>
-                </TableHead>
-              )}
-              {columns.map((column) => (
+    <div className="grid gap-2">
+      <Table aria-label="Records">
+        <TableHeader>
+          <TableRow>
+            {onSelectionChange && (
+              <TableHead className="w-10 pe-0">
+                <span className="sr-only">Select</span>
+              </TableHead>
+            )}
+            {columns.map((column) => {
+              const direction = sort?.key === column.key ? sort.direction : undefined;
+              const Arrow = direction === -1 ? ArrowDown : ArrowUp;
+              return (
                 <TableHead
                   key={column.key}
-                  aria-sort={
-                    sort?.key === column.key
-                      ? sort.direction === 1
-                        ? "ascending"
-                        : "descending"
-                      : "none"
-                  }
+                  data-numeric={column.numeric || undefined}
+                  aria-sort={direction && (direction === 1 ? "ascending" : "descending")}
                 >
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    className={cn("-my-1.5 text-inherit", column.numeric ? "-me-2 flex-row-reverse" : "-ms-2")}
                     onClick={() => {
-                      setSort({
-                        key: column.key,
-                        direction:
-                          sort?.key === column.key && sort.direction === 1
-                            ? -1
-                            : 1,
-                      });
+                      setSort({ key: column.key, direction: direction === 1 ? -1 : 1 });
                       setPage(0);
                     }}
-                    className="inline-flex items-center gap-1.5 py-2.5 font-mono text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {column.label}
-                    {sort?.key === column.key &&
-                      (sort.direction === 1 ? (
-                        <ArrowUp className="size-3 text-[var(--brand-ink)]" />
-                      ) : (
-                        <ArrowDown className="size-3 text-[var(--brand-ink)]" />
-                      ))}
-                  </button>
+                    {/* Its room is there before it is, so that sorting moves no column. */}
+                    <Arrow aria-hidden className={cn(!direction && "invisible")} />
+                  </Button>
                 </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sorted.slice(current * size, (current + 1) * size).map((row) => (
-              <TableRow
-                key={row.id}
-                data-state={selected.includes(row.id) ? "selected" : undefined}
-                className="transition-colors data-[state=selected]:bg-[color-mix(in_oklab,var(--brand)_var(--fui-tint-strength),transparent)]"
-              >
+              );
+            })}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sorted.slice(first, first + size).map((row) => {
+            const picked = selected.includes(row.id);
+            return (
+              <TableRow key={row.id} data-selected={picked || undefined}>
                 {onSelectionChange && (
-                  <TableCell>
+                  <TableCell className="pe-0">
                     <Checkbox
-                      aria-label={`Select ${row.id}`}
-                      checked={selected.includes(row.id)}
+                      aria-labelledby={`${id}-${row.id}`}
+                      checked={picked}
                       onCheckedChange={(checked) =>
-                        onSelectionChange(
-                          checked
-                            ? [...selected, row.id]
-                            : selected.filter((id) => id !== row.id),
-                        )
+                        onSelectionChange(checked ? [...selected, row.id] : selected.filter((item) => item !== row.id))
                       }
                     />
                   </TableCell>
                 )}
-                {columns.map((column) => (
-                  <TableCell key={column.key}>
-                    {column.render?.(row) ?? String(row[column.key] ?? "")}
-                  </TableCell>
-                ))}
+                {columns.map((column, index) => {
+                  const value = column.render?.(row) ?? String(row[column.key] ?? "");
+                  return index === 0 ? (
+                    <TableHead key={column.key} scope="row" id={`${id}-${row.id}`} className="font-medium">
+                      {value}
+                    </TableHead>
+                  ) : (
+                    <TableCell key={column.key} data-numeric={column.numeric || undefined}>
+                      {value}
+                    </TableCell>
+                  );
+                })}
               </TableRow>
-            ))}
-            {!rows.length && (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length + (onSelectionChange ? 1 : 0)}
-                  className="h-24 text-center text-sm text-muted-foreground"
-                >
-                  No matching records.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-muted-foreground">
-        <span role="status">
-          {rows.length === 0
-            ? "0"
-            : `${current * size + 1}–${Math.min((current + 1) * size, rows.length)}`}{" "}
-          of {rows.length} records
-          {selected.length > 0 ? ` · ${selected.length} selected` : ""}
-        </span>
-        <div className="flex items-center gap-2">
-          <Button
-            size="xs"
-            variant="outline"
-            disabled={current === 0}
-            onClick={() => setPage(current - 1)}
-          >
-            Previous
-          </Button>
-          <span className="px-1 text-foreground">
-            {current + 1} / {pages}
-          </span>
-          <Button
-            size="xs"
-            variant="outline"
-            disabled={current + 1 === pages}
-            onClick={() => setPage(current + 1)}
-          >
-            Next
-          </Button>
-        </div>
+            );
+          })}
+          {!rows.length && (
+            <TableRow>
+              <TableCell colSpan={columns.length + (onSelectionChange ? 1 : 0)} className="h-24 text-muted-foreground">
+                No matching records.
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span role="status">{pages > 1 ? `${first + 1}–${Math.min(first + size, rows.length)} of ${total}` : total}</span>
+        {pages > 1 && (
+          <div className="flex gap-2">
+            {/* Focusable when off, so that the keyboard keeps its place on the first and the last page. */}
+            <Button size="sm" variant="outline" focusableWhenDisabled disabled={current === 0} onClick={() => setPage(current - 1)}>
+              Previous
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              focusableWhenDisabled
+              disabled={current + 1 === pages}
+              onClick={() => setPage(current + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,14 +1,75 @@
 "use client";
-import { useState } from "react";
-import type {
-  Resource,
-  ResourceTemplateType,
-  Prompt,
-} from "@modelcontextprotocol/client";
-import { Badge, Button } from "@fabrials/ui";
+import { useState, type ComponentProps } from "react";
+import type { Prompt, Resource, ResourceTemplateType } from "@modelcontextprotocol/client";
+import { Alert, AlertDescription, Card, Disclosure, DisclosurePanel, DisclosureSummary, Spinner } from "@fabrials/ui";
 import { ArgumentsForm } from "@/registry/components/arguments-form";
 import { ResultView } from "@/registry/components/result-view";
-import { errorMessage } from "@/registry/mcp/types";
+import { errorMessage, type JsonSchema } from "@/registry/mcp/types";
+
+type OfferProps = Omit<ComponentProps<typeof Disclosure>, "title"> & { title: string; description?: string; address?: string };
+
+/** One thing the server offers: a row with what it is, and under it what it asks for or what it holds. */
+function Offer({ title, description, address, children, ...props }: OfferProps) {
+  return (
+    <Disclosure className="border-t border-separator first:border-t-0" {...props}>
+      <DisclosureSummary>
+        {title}
+        {description && <span className="block text-xs font-normal text-muted-foreground">{description}</span>}
+        {address && <code className="block font-mono text-xs font-normal [overflow-wrap:anywhere] text-muted-foreground">{address}</code>}
+      </DisclosureSummary>
+      <DisclosurePanel className="grid gap-4">{children}</DisclosurePanel>
+    </Disclosure>
+  );
+}
+
+/** Opening it reads it, every time: what a server holds changes. */
+function ReadOffer({ read, ...offer }: OfferProps & { read: () => Promise<unknown> }) {
+  const [answer, setAnswer] = useState<{ result?: unknown; error?: string }>();
+  const ask = async () => {
+    setAnswer(undefined);
+    try {
+      setAnswer({ result: await read() });
+    } catch (failure) {
+      setAnswer({ error: errorMessage(failure) });
+    }
+  };
+  return (
+    <Offer
+      {...offer}
+      onToggle={({ target, currentTarget }) => {
+        // React also hands over the toggles of what is inside.
+        if (target === currentTarget && currentTarget.open) void ask();
+      }}
+    >
+      {!answer ? (
+        <p role="status" className="m-0 flex items-center gap-2 text-sm">
+          <Spinner aria-hidden /> Reading
+        </p>
+      ) : answer.error !== undefined ? (
+        <Alert tone="danger" onRetry={ask}>
+          <AlertDescription>{answer.error}</AlertDescription>
+        </Alert>
+      ) : (
+        <ResultView result={answer.result} />
+      )}
+    </Offer>
+  );
+}
+
+function FormOffer({
+  schema,
+  submitLabel,
+  ask,
+  ...offer
+}: OfferProps & { schema: JsonSchema; submitLabel: string; ask: (args: Record<string, string>) => Promise<unknown> }) {
+  const [result, setResult] = useState<unknown>();
+  return (
+    <Offer {...offer}>
+      <ArgumentsForm schema={schema} submitLabel={submitLabel} onSubmit={async (args) => setResult(await ask(args as Record<string, string>))} />
+      {result !== undefined && <ResultView result={result} />}
+    </Offer>
+  );
+}
 
 export function ResourceExplorer({
   resources,
@@ -19,100 +80,30 @@ export function ResourceExplorer({
   templates?: ResourceTemplateType[];
   onRead: (uri: string) => Promise<unknown>;
 }) {
-  const [result, setResult] = useState<unknown>();
-  const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
-
-  async function read(uri: string) {
-    setError("");
-    setPending(true);
-    try {
-      setResult(await onRead(uri));
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setPending(false);
-    }
-  }
-
+  if (!resources.length && !templates.length) return <p className="m-0 text-sm text-muted-foreground">This server has no resources.</p>;
   return (
-    <section className="grid gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="m-0 text-sm font-medium text-foreground">Resources</h3>
-        <Badge size="sm" tone="neutral">
-          {resources.length}
-        </Badge>
-      </div>
-      {!resources.length && (
-        <p className="m-0 rounded-[var(--fui-radius-md)] border border-[var(--fui-separator)] bg-[var(--fui-surface-inset)] px-4 py-5 text-sm text-muted-foreground">
-          No resources advertised.
-        </p>
-      )}
-      {resources.length > 0 && (
-        <div className="grid divide-y divide-[var(--fui-separator)] overflow-hidden rounded-[var(--fui-radius-lg)] border bg-background">
-          {resources.map((resource) => (
-            <div
-              key={resource.uri}
-              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-            >
-              <div className="min-w-0">
-                <p className="m-0 text-sm font-medium text-foreground">
-                  {resource.title ?? resource.name}
-                </p>
-                <p className="m-0 mt-0.5 break-all font-mono text-[11px] text-muted-foreground">
-                  {resource.uri}
-                </p>
-              </div>
-              <Button
-                size="xs"
-                variant="outline"
-                disabled={pending}
-                onClick={() => void read(resource.uri)}
-              >
-                Read
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
-      {templates.map((template) => (
-        <details
-          key={template.uriTemplate}
-          className="rounded-[var(--fui-radius-lg)] border bg-background p-4"
-        >
-          <summary className="cursor-pointer text-sm font-medium text-foreground">
-            {template.name}{" "}
-            <span className="font-mono text-[11px] font-normal text-muted-foreground">
-              · template
-            </span>
-          </summary>
-          <p className="my-3 break-all font-mono text-xs text-muted-foreground">
-            {template.uriTemplate}
-          </p>
-          <ArgumentsForm
-            schema={{
-              type: "object",
-              properties: {
-                uri: {
-                  type: "string",
-                  description:
-                    "Enter a complete resource URI matching this template.",
-                },
-              },
-              required: ["uri"],
-            }}
-            submitLabel="Read resource"
-            onSubmit={(args) => read(String(args.uri))}
-          />
-        </details>
+    <Card className="py-1">
+      {resources.map(({ name, title = name, description, uri }) => (
+        <ReadOffer key={uri} title={title} description={description} address={uri} read={() => onRead(uri)} />
       ))}
-      {error && (
-        <p role="alert" className="m-0 text-sm text-[var(--fui-danger-ink)]">
-          {error}
-        </p>
-      )}
-      {result !== undefined && <ResultView result={result} />}
-    </section>
+      {templates.map(({ name, title = name, description, uriTemplate }) => (
+        <FormOffer
+          key={uriTemplate}
+          title={title}
+          description={description}
+          address={uriTemplate}
+          submitLabel="Read"
+          schema={{
+            type: "object",
+            properties: {
+              uri: { type: "string", title: "Address", description: "Put a value where the braces are.", default: uriTemplate },
+            },
+            required: ["uri"],
+          }}
+          ask={({ uri }) => onRead(uri!)}
+        />
+      ))}
+    </Card>
   );
 }
 
@@ -123,55 +114,23 @@ export function PromptCatalog({
   prompts: Prompt[];
   onGet: (name: string, args: Record<string, string>) => Promise<unknown>;
 }) {
-  const [result, setResult] = useState<unknown>();
+  if (!prompts.length) return <p className="m-0 text-sm text-muted-foreground">This server has no prompts.</p>;
   return (
-    <section className="grid gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="m-0 text-sm font-medium text-foreground">Prompts</h3>
-        <Badge size="sm" tone="neutral">
-          {prompts.length}
-        </Badge>
-      </div>
-      {!prompts.length && (
-        <p className="m-0 rounded-[var(--fui-radius-md)] border border-[var(--fui-separator)] bg-[var(--fui-surface-inset)] px-4 py-5 text-sm text-muted-foreground">
-          No prompts advertised.
-        </p>
-      )}
-      {prompts.length > 0 && (
-        <div className="grid divide-y divide-[var(--fui-separator)] overflow-hidden rounded-[var(--fui-radius-lg)] border bg-background">
-          {prompts.map((prompt) => (
-            <details key={prompt.name} className="p-4">
-              <summary className="cursor-pointer text-sm font-medium text-foreground">
-                {prompt.title ?? prompt.name}
-              </summary>
-              <p className="my-3 text-xs leading-relaxed text-muted-foreground">
-                {prompt.description}
-              </p>
-              <ArgumentsForm
-                schema={{
-                  type: "object",
-                  properties: Object.fromEntries(
-                    (prompt.arguments ?? []).map((arg) => [
-                      arg.name,
-                      { type: "string", description: arg.description },
-                    ]),
-                  ),
-                  required: (prompt.arguments ?? [])
-                    .filter((a) => a.required)
-                    .map((a) => a.name),
-                }}
-                submitLabel="Get prompt"
-                onSubmit={async (args) =>
-                  setResult(
-                    await onGet(prompt.name, args as Record<string, string>),
-                  )
-                }
-              />
-            </details>
-          ))}
-        </div>
-      )}
-      {result !== undefined && <ResultView result={result} />}
-    </section>
+    <Card className="py-1">
+      {prompts.map(({ name, title = name, description, arguments: fields = [] }) => (
+        <FormOffer
+          key={name}
+          title={title}
+          description={description}
+          submitLabel="Get prompt"
+          schema={{
+            type: "object",
+            properties: Object.fromEntries(fields.map((field) => [field.name, { type: "string", description: field.description }])),
+            required: fields.filter((field) => field.required).map((field) => field.name),
+          }}
+          ask={(args) => onGet(name, args)}
+        />
+      ))}
+    </Card>
   );
 }

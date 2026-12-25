@@ -13,7 +13,7 @@ it("keeps comparison, cart, manual correction and human review in the same state
     "Studio Dual fits your setup",
   );
   // Counter, accessories and milk are highlighted; the count row says who meets all three.
-  expect(document.querySelectorAll("[data-highlighted]")).toHaveLength(3);
+  expect(document.querySelectorAll("tr[data-selected]")).toHaveLength(3);
   expect(screen.getAllByText("Meets all three").length).toBeGreaterThan(0);
   const studio = coffeeProducts.findIndex((p) => p.id === "studio");
   await user.click(screen.getAllByRole("button", { name: "Choose" })[studio]!);
@@ -27,11 +27,11 @@ it("keeps comparison, cart, manual correction and human review in the same state
   await user.click(
     within(cart).getByRole("button", { name: /Review selection/ }),
   );
-  expect(screen.getByRole("dialog").textContent).toContain("€1,290");
+  expect(screen.getByRole("alertdialog").textContent).toContain("€1,290");
   await user.click(screen.getByRole("button", { name: "Save demo selection" }));
   expect(screen.getByText("Selection saved for this demo.")).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Reset coffee demo" }));
-  expect(document.querySelectorAll("[data-highlighted]")).toHaveLength(0);
+  expect(document.querySelectorAll("tr[data-selected]")).toHaveLength(0);
   expect(screen.queryByText("Selection saved for this demo.")).toBeNull();
 });
 it("recommends only a machine that meets all three requirements", () => {
