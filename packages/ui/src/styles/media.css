@@ -869,17 +869,21 @@
     border-radius: 0;
   }
   /* The ground of a picture of another shape. It ends a pixel inside: a browser rounds the height of a video down, and the ground of a
-     frame that measures a fraction more would be a line under it. */
+     frame that measures a fraction more would be a line under it. A file that failed has no picture, and the ground is the frame. */
   .fui-video-player::before,
   .fui-animated-image::before {
     content: "";
     position: absolute;
     inset: 1px;
     z-index: -1;
+    border-radius: inherit;
     background: var(--muted);
   }
   .fui-video-player::before {
     background: var(--background);
+  }
+  .fui-video-player[data-state="error"]::before {
+    inset: 0;
   }
   /* The ring has the colour of the dark theme, so it brings a dark ground to a light page. */
   .fui-video-player:focus-visible {

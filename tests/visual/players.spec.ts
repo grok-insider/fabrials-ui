@@ -1,6 +1,7 @@
 // The players in a real browser: the keys people know, a line of time that goes with the sound, one thing heard at a time, failures
 // said, animations that hold still.
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { painted } from "./pixels";
 import { references } from "./references";
 
 const VIDEO = "tests-players--video";
@@ -199,6 +200,10 @@ test("one thing is heard at a time; a file that fails says why and offers itself
   const broken = named(page, "A missing video");
   await expect(broken.getByRole("alert")).toContainText("cannot play its format");
   await expect(broken.getByRole("link", { name: "Open the file" })).toBeVisible();
+  // With no picture, the ground goes from edge to edge.
+  const { x, y, width, height } = (await broken.boundingBox())!;
+  const [start, ground, end] = await painted(page, [x, x + 12, x + width - 1].map((x) => ({ x, y: y + height / 2 })));
+  expect([start, end]).toEqual([ground, ground]);
 });
 
 test("the first key hands the keyboard over, the controls rest while it plays, and stay while the focus is in them", async ({ page }) => {
