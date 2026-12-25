@@ -92,12 +92,7 @@ export function ToolDetail({
       <Disclosure>
         <DisclosureSummary size="sm">Input schema</DisclosureSummary>
         <DisclosurePanel>
-          <CodePanel
-            bare
-            language="json"
-            code={JSON.stringify(tool.inputSchema, null, 2)}
-            className="bg-[var(--fui-surface-inset)] [&>pre]:max-h-64"
-          />
+          <CodePanel bare language="json" code={JSON.stringify(tool.inputSchema, null, 2)} className="[&>pre]:max-h-64" />
         </DisclosurePanel>
       </Disclosure>
     </section>
