@@ -3,15 +3,16 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ComponentProps,
   type ReactNode,
 } from "react";
 import {
+  Button,
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -41,37 +42,43 @@ export type LinkPreview = {
   siteName?: string;
 };
 
+/**
+ * Reads what a page says of itself. `null` is an answer, the page has no preview, and it is remembered; a rejection is not, and the
+ * page is asked again the next time. Keep the function in a constant: its answers are remembered with it, the last 200 of them.
+ */
 export type LinkPreviewLoader = (url: string) => Promise<LinkPreview | null>;
 
-const previewCache = new Map<string, Promise<LinkPreview | null>>();
+const PREVIEWS_KEPT = 200;
+const previews = new WeakMap<LinkPreviewLoader, Map<string, Promise<LinkPreview | null>>>();
 
 function loadPreview(loader: LinkPreviewLoader, url: string) {
-  let pending = previewCache.get(url);
-  if (!pending) {
-    pending = loader(url).catch(() => null);
-    previewCache.set(url, pending);
-  }
-  return pending;
+  const kept = previews.get(loader) ?? new Map<string, Promise<LinkPreview | null>>();
+  previews.set(loader, kept);
+  const known = kept.get(url);
+  if (known) return known;
+  const asked = loader(url).catch(() => {
+    kept.delete(url);
+    return null;
+  });
+  kept.set(url, asked);
+  if (kept.size > PREVIEWS_KEPT) kept.delete(kept.keys().next().value!);
+  return asked;
 }
 
 export function useLinkPreview(url: string | undefined, loader: LinkPreviewLoader | undefined, enabled = true) {
-  const [state, setState] = useState<{ url?: string; preview: LinkPreview | null; loading: boolean }>({
-    preview: null,
-    loading: false,
-  });
+  const [read, setRead] = useState<{ url: string; preview: LinkPreview | null } | null>(null);
   useEffect(() => {
     if (!url || !loader || !enabled) return;
     let alive = true;
-    setState({ url, preview: null, loading: true });
     void loadPreview(loader, url).then((preview) => {
-      if (alive) setState({ url, preview, loading: false });
+      if (alive) setRead({ url, preview });
     });
     return () => {
       alive = false;
     };
   }, [url, loader, enabled]);
-  if (state.url !== url) return { preview: null, loading: Boolean(url && loader && enabled) };
-  return state;
+  if (read && read.url === url) return { preview: read.preview, loading: false };
+  return { preview: null, loading: Boolean(url && loader && enabled) };
 }
 
 export { hostnameFromUrl, sourcePath } from "./format";
@@ -96,16 +103,46 @@ export function sourceLabel(source: { url: string; title?: string }): string {
   return title && !/^\d+$/.test(title) ? title : hostnameFromUrl(source.url);
 }
 
-type CitationState = {
-  sources: ReadonlyMap<number, CitationSource>;
-  active: number | null;
-  faviconUrl?: FaviconResolver;
-  previewLoader?: LinkPreviewLoader;
-  setActive: (n: number) => void;
-  clearActive: (n: number) => void;
+/** The number that is pointed at. It is not state of the provider, so only the chip and the source it names draw again. */
+type Pointed = {
+  is: (n: number | null | undefined) => boolean;
+  enter: (n: number) => void;
+  leave: (n: number) => void;
+  subscribe: (listener: () => void) => () => void;
 };
 
-const CitationContext = createContext<CitationState | null>(null);
+function pointedNumber(): Pointed {
+  let pointed: number | null = null;
+  const listeners = new Set<() => void>();
+  const point = (next: number | null) => {
+    pointed = next;
+    for (const listener of listeners) listener();
+  };
+  return {
+    is: (n) => n != null && n === pointed,
+    enter: point,
+    leave: (n) => {
+      if (n === pointed) point(null);
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+type CitationState = {
+  sources: ReadonlyMap<number, CitationSource>;
+  faviconUrl?: FaviconResolver;
+  previewLoader?: LinkPreviewLoader;
+  pointed: Pointed;
+};
+
+/** Without a provider a chip knows no source, and nothing answers to it. */
+const CitationContext = createContext<CitationState>({
+  sources: new Map(),
+  pointed: { is: () => false, enter: () => {}, leave: () => {}, subscribe: () => () => {} },
+});
 
 function numbered(sources: readonly CitationSource[] | ReadonlyMap<number, CitationSource> | undefined) {
   if (!sources) return new Map<number, CitationSource>();
@@ -128,16 +165,10 @@ export function CitationProvider({
   previewLoader?: LinkPreviewLoader;
   children: ReactNode;
 }) {
-  const [active, setActiveState] = useState<number | null>(null);
-  const setActive = useCallback((n: number) => setActiveState(n), []);
-  const clearActive = useCallback(
-    (n: number) => setActiveState((current) => (current === n ? null : current)),
-    [],
-  );
-  const map = useMemo(() => numbered(sources), [sources]);
+  const [pointed] = useState(pointedNumber);
   const value = useMemo(
-    () => ({ sources: map, active, faviconUrl, previewLoader, setActive, clearActive }),
-    [map, active, faviconUrl, previewLoader, setActive, clearActive],
+    () => ({ sources: numbered(sources), faviconUrl, previewLoader, pointed }),
+    [sources, faviconUrl, previewLoader, pointed],
   );
   return <CitationContext.Provider value={value}>{children}</CitationContext.Provider>;
 }
@@ -149,33 +180,47 @@ export type CitationHandlers = {
   onBlur: () => void;
 };
 
-const NOOP: CitationHandlers = {
-  onMouseEnter: () => {},
-  onMouseLeave: () => {},
-  onFocus: () => {},
-  onBlur: () => {},
-};
-
 export function useCitation(n: number | null | undefined) {
-  const ctx = useContext(CitationContext);
-  const setActive = ctx?.setActive;
-  const clearActive = ctx?.clearActive;
+  const { sources, faviconUrl, previewLoader, pointed } = useContext(CitationContext);
+  const active = useSyncExternalStore(
+    pointed.subscribe,
+    () => pointed.is(n),
+    () => false,
+  );
   useEffect(() => {
-    if (n == null || !clearActive) return;
-    return () => clearActive(n);
-  }, [n, clearActive]);
-  const handlers = useMemo<CitationHandlers>(() => {
-    if (n == null || !setActive || !clearActive) return NOOP;
-    const enter = () => setActive(n);
-    const leave = () => clearActive(n);
-    return { onMouseEnter: enter, onMouseLeave: leave, onFocus: enter, onBlur: leave };
-  }, [n, setActive, clearActive]);
+    if (n == null) return;
+    return () => pointed.leave(n);
+  }, [n, pointed]);
+  const enter = () => {
+    if (n != null) pointed.enter(n);
+  };
+  const leave = () => {
+    if (n != null) pointed.leave(n);
+  };
+  const handlers: CitationHandlers = { onMouseEnter: enter, onMouseLeave: leave, onFocus: enter, onBlur: leave };
+  return { active, handlers, source: n == null ? undefined : sources.get(n), faviconUrl, previewLoader };
+}
+
+/** What a chip and a source do under a pointer or with the focus: the provider hears it first, and then the caller. */
+function pointing(handlers: CitationHandlers, props: ComponentProps<"a">): ComponentProps<"a"> {
   return {
-    active: n != null && ctx?.active === n,
-    handlers,
-    source: n == null ? undefined : ctx?.sources.get(n),
-    faviconUrl: ctx?.faviconUrl,
-    previewLoader: ctx?.previewLoader,
+    ...props,
+    onMouseEnter: (event) => {
+      handlers.onMouseEnter();
+      props.onMouseEnter?.(event);
+    },
+    onMouseLeave: (event) => {
+      handlers.onMouseLeave();
+      props.onMouseLeave?.(event);
+    },
+    onFocus: (event) => {
+      handlers.onFocus();
+      props.onFocus?.(event);
+    },
+    onBlur: (event) => {
+      handlers.onBlur();
+      props.onBlur?.(event);
+    },
   };
 }
 
@@ -188,9 +233,8 @@ export function SourceFavicon({
   faviconUrl?: FaviconResolver;
   className?: string;
 }) {
-  const ctx = useContext(CitationContext);
-  const resolve = faviconUrl ?? ctx?.faviconUrl;
-  const src = resolve?.(url) ?? null;
+  const context = useContext(CitationContext);
+  const src = (faviconUrl ?? context.faviconUrl)?.(url);
   const [failed, setFailed] = useState<string | null>(null);
   if (!src || failed === src) {
     const letter = hostnameFromUrl(url).replace(/[^\p{L}\p{N}]/gu, "").charAt(0).toUpperCase() || "?";
@@ -236,47 +280,23 @@ export function CitationChip({
   delay = 200,
   labels: ownLabels,
   className,
-  onMouseEnter,
-  onMouseLeave,
-  onFocus,
-  onBlur,
-  ...rest
+  ...props
 }: CitationChipProps) {
   const labels = useLabels("sources", SOURCES_LABELS, ownLabels);
   const citation = useCitation(number);
-  const resolved = source ?? citation.source ?? { url: href };
-  const label = sourceLabel({ url: href, title: resolved.title });
-  const host = hostnameFromUrl(href);
-  const isActive = active ?? citation.active;
-  const icon = faviconUrl ?? citation.faviconUrl;
+  const label = sourceLabel({ url: href, title: (source ?? citation.source)?.title });
   return (
     <HoverCard>
       <HoverCardTrigger
         delay={delay}
         render={
           <a
-            {...rest}
+            {...pointing(citation.handlers, props)}
             aria-label={labels.citation(number, label)}
             className={classes("fui-citation-chip", className)}
-            data-active={isActive || undefined}
+            data-active={(active ?? citation.active) || undefined}
             data-citation={number}
             href={href}
-            onBlur={(event) => {
-              citation.handlers.onBlur();
-              onBlur?.(event);
-            }}
-            onFocus={(event) => {
-              citation.handlers.onFocus();
-              onFocus?.(event);
-            }}
-            onMouseEnter={(event) => {
-              citation.handlers.onMouseEnter();
-              onMouseEnter?.(event);
-            }}
-            onMouseLeave={(event) => {
-              citation.handlers.onMouseLeave();
-              onMouseLeave?.(event);
-            }}
             rel="noreferrer"
             target="_blank"
           />
@@ -286,9 +306,9 @@ export function CitationChip({
       </HoverCardTrigger>
       <HoverCardContent align="start" className="fui-citation-card" side="top">
         <LinkPreviewCard
-          faviconUrl={icon}
+          faviconUrl={faviconUrl}
           label={label}
-          meta={number != null ? `${labels.source(number)} · ${host}` : host}
+          meta={labels.source(number)}
           previewLoader={previewLoader ?? citation.previewLoader}
           url={href}
         />
@@ -306,6 +326,7 @@ export function LinkPreviewCard({
 }: {
   url: string;
   label?: string;
+  /** What it is here, at the end of the line that names the site: "Source 2". */
   meta?: string;
   faviconUrl?: FaviconResolver;
   previewLoader?: LinkPreviewLoader;
@@ -330,7 +351,8 @@ export function LinkPreviewCard({
       <span className="fui-link-preview-body">
         <span className="fui-link-preview-site">
           <SourceFavicon faviconUrl={faviconUrl} url={url} />
-          <span>{preview?.siteName?.trim() || meta || host}</span>
+          <span className="fui-link-preview-host">{preview?.siteName?.trim() || host}</span>
+          {meta ? <span>{meta}</span> : null}
         </span>
         <span className="fui-citation-card-title">{title}</span>
         {preview?.description ? (
@@ -338,7 +360,6 @@ export function LinkPreviewCard({
         ) : loading ? (
           <span aria-hidden className="fui-link-preview-skeleton" />
         ) : null}
-        {preview?.siteName && meta ? <span className="fui-citation-card-meta">{meta}</span> : null}
       </span>
     </a>
   );
@@ -352,9 +373,8 @@ export type LinkWithPreviewProps = ComponentProps<"a"> & {
 };
 
 export function LinkWithPreview({ href, previewLoader, faviconUrl, delay = 300, children, ...props }: LinkWithPreviewProps) {
-  const ctx = useContext(CitationContext);
-  const loader = previewLoader ?? ctx?.previewLoader;
-  const icon = faviconUrl ?? ctx?.faviconUrl;
+  const context = useContext(CitationContext);
+  const loader = previewLoader ?? context.previewLoader;
   if (!loader || !/^https?:/i.test(href)) {
     return (
       <a {...props} href={href} rel="noreferrer" target="_blank">
@@ -368,7 +388,7 @@ export function LinkWithPreview({ href, previewLoader, faviconUrl, delay = 300, 
         {children}
       </HoverCardTrigger>
       <HoverCardContent align="start" className="fui-citation-card" side="top">
-        <LinkPreviewCard faviconUrl={icon} previewLoader={loader} url={href} />
+        <LinkPreviewCard faviconUrl={faviconUrl} previewLoader={loader} url={href} />
       </HoverCardContent>
     </HoverCard>
   );
@@ -394,63 +414,40 @@ export function SourceCard({
   previewLoader,
   labels: ownLabels,
   className,
-  onMouseEnter,
-  onMouseLeave,
-  onFocus,
-  onBlur,
   ...props
 }: SourceCardProps) {
   const labels = useLabels("sources", SOURCES_LABELS, ownLabels);
   const citation = useCitation(number);
-  const isActive = active ?? citation.active;
   const host = hostnameFromUrl(url);
   const { preview } = useLinkPreview(url, previewLoader ?? citation.previewLoader);
   const label = preview?.title?.trim() || sourceLabel({ url, title });
   const secondary = label === host ? sourcePath(url) : host;
   return (
     <a
-      {...props}
+      {...pointing(citation.handlers, props)}
       className={classes("fui-source-card", className)}
-      data-active={isActive || undefined}
+      data-active={(active ?? citation.active) || undefined}
       data-citation={number}
       href={url}
-      onBlur={(event) => {
-        citation.handlers.onBlur();
-        onBlur?.(event);
-      }}
-      onFocus={(event) => {
-        citation.handlers.onFocus();
-        onFocus?.(event);
-      }}
-      onMouseEnter={(event) => {
-        citation.handlers.onMouseEnter();
-        onMouseEnter?.(event);
-      }}
-      onMouseLeave={(event) => {
-        citation.handlers.onMouseLeave();
-        onMouseLeave?.(event);
-      }}
       rel="noreferrer"
       target="_blank"
-      title={`${label} — ${url}`}
+      title={`${label}\n${url}`}
     >
-      {typeof number === "number" ? (
-        <span aria-label={labels.source(number)} className="fui-source-number">
-          {number}
+      {number != null ? (
+        <span className="fui-source-number">
+          <span aria-hidden>{number}</span>
+          <span className="fui-sr-only">{labels.source(number)}</span>
         </span>
       ) : null}
-      <SourceFavicon faviconUrl={faviconUrl ?? citation.faviconUrl} url={url} />
+      <SourceFavicon faviconUrl={faviconUrl} url={url} />
       <span className="fui-source-title">{label}</span>
       {secondary ? <span className="fui-source-meta">{secondary}</span> : null}
     </a>
   );
 }
 
-export type SourcesProps = {
+export type SourcesProps = Omit<ComponentProps<typeof Collapsible>, "children"> & {
   sources: readonly CitationSource[];
-  defaultOpen?: boolean;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
   faviconUrl?: FaviconResolver;
   /** The trigger's text for a count; `labels.count` ("3 sources") by default. */
   label?: (count: number) => ReactNode;
@@ -459,7 +456,6 @@ export type SourcesProps = {
   labels?: Partial<SourcesLabels>;
   /** The locale of the count; "en" unless a `LabelsProvider` says otherwise. */
   locale?: Intl.LocalesArgument;
-  className?: string;
 };
 
 export function sourcesLabel(count: number, labels: Partial<SourcesLabels> = {}, locale: Intl.LocalesArgument = "en"): string {
@@ -468,38 +464,24 @@ export function sourcesLabel(count: number, labels: Partial<SourcesLabels> = {},
 
 export function Sources({
   sources,
-  defaultOpen = false,
-  open: openProp,
-  onOpenChange,
   faviconUrl,
   label,
   previewCount = 4,
   labels: ownLabels,
   locale: ownLocale,
   className,
+  ...props
 }: SourcesProps) {
   const labels = useLabels("sources", SOURCES_LABELS, ownLabels);
   const locale = useLocale(ownLocale);
-  const [openState, setOpenState] = useState(defaultOpen);
-  const open = openProp ?? openState;
   if (sources.length === 0) return null;
-  const preview = sources.slice(0, previewCount);
   return (
-    <Collapsible
-      className={classes("fui-sources", className)}
-      onOpenChange={(next) => {
-        setOpenState(next);
-        onOpenChange?.(next);
-      }}
-      open={open}
-    >
-      <CollapsibleTrigger className="fui-sources-trigger">
-        {preview.length > 0 ? (
+    <Collapsible {...props} className={classes("fui-sources", className)}>
+      <CollapsibleTrigger render={<Button className="fui-sources-trigger" size="xs" variant="ghost" />}>
+        {previewCount > 0 ? (
           <span className="fui-sources-preview">
-            {preview.map((source, index) => (
-              <span className="fui-sources-preview-item" key={`${source.url}-${index}`}>
-                <SourceFavicon faviconUrl={faviconUrl} url={source.url} />
-              </span>
+            {sources.slice(0, previewCount).map((source, index) => (
+              <SourceFavicon faviconUrl={faviconUrl} key={`${source.url}-${index}`} url={source.url} />
             ))}
           </span>
         ) : null}

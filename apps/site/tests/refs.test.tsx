@@ -3,7 +3,16 @@ import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, expect, test } from "vitest";
 import { Input, Textarea } from "@fabrials/ui";
-import { ChatComposer, Conversation, ConversationCheckpoint, ConversationContent, ConversationFooter } from "@fabrials/ai-ui";
+import {
+  ChatComposer,
+  Conversation,
+  ConversationCheckpoint,
+  ConversationContent,
+  ConversationFooter,
+  EditableMessage,
+  EditMessageAction,
+  Sources,
+} from "@fabrials/ai-ui";
 
 afterEach(cleanup);
 
@@ -17,6 +26,9 @@ const pieces: [string, (ref: Attach) => ReactElement][] = [
   ["ConversationContent", (ref) => <Conversation><ConversationContent ref={ref} /></Conversation>],
   ["ConversationCheckpoint", (ref) => <Conversation><ConversationContent><ConversationCheckpoint ref={ref}>One</ConversationCheckpoint></ConversationContent></Conversation>],
   ["ConversationFooter", (ref) => <Conversation><ConversationFooter ref={ref} /></Conversation>],
+  ["EditableMessage", (ref) => <EditableMessage onCancel={() => undefined} onSubmit={() => undefined} ref={ref} value="Tides" />],
+  ["EditMessageAction", (ref) => <EditMessageAction ref={ref} />],
+  ["Sources", (ref) => <Sources ref={ref} sources={[{ url: "https://notes.example/1" }]} />],
 ];
 
 test.each(pieces)("%s: a ref that says how to clean up is cleaned up, and never called with nothing", (_, piece) => {
