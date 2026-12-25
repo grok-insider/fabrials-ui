@@ -89,8 +89,8 @@ test("bars stand on whole pixels, the parts of a stack 1 px apart, and the small
   // What stands on another part starts 1 px late, up and down.
   assert.equal(barPath([[30, 50], [-10, -30]], x, y), "M0,69v-19M20,111v19");
   assert.equal(barPath([[30, 50]], x, y, 0), "M0,70v-20");
-  // No room for it over the plate that shows: it is left out, not drawn over its neighbour.
-  assert.equal(barPath([[30, 30.4]], x, y), "");
+  // One of 1 px has no room to be late, and a smaller one takes the last pixel of what it stands on.
+  assert.equal(barPath([[30, 31.2], [30, 30.4], [-30, -30.4]], x, y), "M0,70v-1M20,71v-1M40,129v1");
 });
 
 test("the bars of a point are in the middle of its band, 28 px wide at most and 2 px apart", () => {

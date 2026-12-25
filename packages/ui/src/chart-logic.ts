@@ -114,7 +114,8 @@ export const dotPath = (points: readonly (Point | null)[]) =>
 
 /**
  * The bars of a series as one path: an upright stroke for each, as wide as the path's stroke. What stands on another bar starts
- * `apart` pixels late, so that the plate shows between them. A value too small for a pixel gets one: it is not nothing.
+ * `apart` pixels late, so that the plate shows between them. A value too small for a pixel gets one, because it is not nothing:
+ * on another bar it is the last one of that bar, and the stack ends where it should.
  */
 export function barPath(spans: readonly Span[], x: (index: number) => number, y: (value: number) => number, apart = 1): string {
   let path = "";
@@ -122,9 +123,10 @@ export function barPath(spans: readonly Span[], x: (index: number) => number, y:
     if (!span || span[0] === span[1]) return;
     const [from, to] = span;
     const way = to > from ? -1 : 1;
-    const start = Math.round(y(from)) + (from === 0 ? 0 : way * apart);
-    const length = Math.max((Math.round(y(to)) - start) * way, from === 0 ? 1 : 0);
-    if (length > 0) path += `M${x(index)},${start}v${way * length}`;
+    const start = Math.round(y(from));
+    const room = (Math.round(y(to)) - start) * way;
+    const late = from === 0 ? 0 : Math.min(apart, room - 1);
+    path += `M${x(index)},${start + way * late}v${way * Math.max(room - late, 1)}`;
   });
   return path;
 }
