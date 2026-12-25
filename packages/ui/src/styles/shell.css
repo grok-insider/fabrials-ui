@@ -123,7 +123,8 @@
     outline: none;
   }
   /* --fui-header-lift is what a control has over the title's line, above and below. What is at the end of a header takes it back, so a
-     button and a word are both centred on that line and add nothing to it; the gap gives it back when they go under the words. */
+     button and a word are both centred on that line and add nothing to it; the gap gives it back when they go under the words. Under it
+     a control takes back 4 px at most: one that a finger needs is higher, and would stand on what follows. */
   .fui-page-header,
   .fui-section-header {
     --fui-header-lift: calc((var(--fui-header-control) - var(--fui-header-line)) / 2);
@@ -141,7 +142,7 @@
   .fui-page-header > .fui-actions,
   .fui-section-header > .fui-actions {
     min-block-size: var(--fui-header-control);
-    margin-block: calc(-1 * var(--fui-header-lift));
+    margin-block: calc(-1 * var(--fui-header-lift)) calc(-1 * min(var(--fui-header-lift), var(--fui-space-1)));
   }
   .fui-page-breadcrumb,
   .fui-page-header > .fui-eyebrow {

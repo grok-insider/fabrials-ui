@@ -35,8 +35,15 @@ test("in a narrow place the actions of a page go under its words, on their edge,
     expect(first.left).toBeCloseTo(heading.left, 0);
     expect(first.top - heading.bottom).toBeGreaterThanOrEqual(16);
   }
-  for (const header of await page.getByTestId("section-358").locator(".fui-section-header").all()) {
+  const sections = await page.getByTestId("section-358").locator(".fui-section-header").all();
+  for (const header of sections) {
     expect((await box(header.locator(".fui-actions > *").first())).cy).toBeCloseTo((await box(header.getByRole("heading"))).cy, 0);
+  }
+  // On a phone a button is 44 px, and still clear of what follows the header.
+  await page.setViewportSize({ width: 390, height: 900 });
+  for (const header of sections) {
+    const follows = await header.evaluate((node) => node.getBoundingClientRect().bottom + parseFloat(getComputedStyle(node).marginBlockEnd));
+    expect(follows - (await box(header.locator(".fui-actions"))).bottom).toBeGreaterThanOrEqual(8);
   }
 });
 
