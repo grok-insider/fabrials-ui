@@ -207,21 +207,6 @@ test("an upload with a progress is a progressbar with a ring; a finished one fad
   assert.match(renderToStaticMarkup(<Attachments items={[{ id: "a", name: "a.pdf", mediaType: "application/pdf" }]} size="sm" variant="grid" />), /data-size="sm"/);
 });
 
-test("a document is written row by row, and when it is done it is in the frame", () => {
-  const page = renderToStaticMarkup(<GenerationFrame alt="Release notes" kind="document" progress={0.5} status="generating" />);
-  assert.equal((page.match(/--length:/g) ?? []).length, 17);
-  assert.match(page, /class="fui-generation-page" data-progress="true" style="--fui-page-t:8.5"/);
-  assert.match(page, /Writing the document/);
-  const done = renderToStaticMarkup(
-    <GenerationFrame alt="Release notes" kind="document" status="done">
-      <p>Release notes</p>
-    </GenerationFrame>,
-  );
-  assert.match(done, /<div class="fui-generation-content"><p>Release notes<\/p><\/div>/);
-  assert.ok(movesOnlyWithMotion("fui-page-write"));
-  assert.equal(declared(styles, ".fui-generation-page", "(forced-colors: active)").display, "none");
-});
-
 test("the composer carries the working light while busy, unless told not to", () => {
   const busy = renderToStaticMarkup(<ChatComposer onSubmit={() => {}} status="streaming" />);
   assert.match(busy, /data-working="true"/);
@@ -233,7 +218,6 @@ test("the composer carries the working light while busy, unless told not to", ()
 test("a gradient in this sheet draws a light or a mask, never a surface", () => {
   const drawings = [
     /^\.fui-agent-mark[:[]/,
-    /^\.fui-generation-page\b/,
     // The edge of the conversation, which lets the last lines fade into the dock without painting anything.
     /^\.fui-conversation:has\(> \.fui-conversation-footer\[data-fade\]\) > \.fui-conversation-content$/,
   ];

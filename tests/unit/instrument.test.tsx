@@ -157,7 +157,6 @@ const drawings = [
   /^\.fui-progress(\[data-working\] \.fui-progress)?-(indicator|ring-light)\b/,
   /^\.fui-spinner$/,
   /^\.fui-agent-mark\[/,
-  /^\.fui-generation-page\b/,
   /^\.fui-input\.fui-native-select$/,
   /^\[data-fui-loading\]/,
   /^\.fui-starfield-/,
@@ -188,7 +187,6 @@ test("the filament is what is alive now: only something at work wears it, it tur
     /^\.fui-task-list-bar > \[data-status="running"\]/,
     /^\.fui-progress$/,
     /^\.fui-stream-caret\b/,
-    /^\.fui-generation-page\b/,
     /^\.fui-agent-mark\b/,
     /^\.fui-attachment-ring-fill\b/,
   ];

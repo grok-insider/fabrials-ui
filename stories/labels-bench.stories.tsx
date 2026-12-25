@@ -190,11 +190,8 @@ export const SPANISH: FabrialsLabels = {
   generation: {
     queued: "En cola",
     image: "Creando la imagen",
-    document: "Escribiendo el documento",
     imageFailed: "No se pudo crear la imagen",
-    documentFailed: "No se pudo escribir el documento",
     imageReady: "Imagen lista",
-    documentReady: "Documento listo",
   },
   agent: { thinking: "Pensando", searching: "Buscando", reading: "Leyendo", writing: "Escribiendo", running: "Ejecutando", rendering: "Generando", uploading: "Subiendo" },
   taskList: { pending: "Por hacer", running: "En curso", done: "Hecho", failed: "Falló", skipped: "Omitido", progress: (done, total) => `${done} de ${total}`, complete: (total) => `Las ${total} tareas han terminado` },
@@ -258,11 +255,8 @@ export const ARABIC: FabrialsLabels = {
   generation: {
     queued: "بانتظار البدء",
     image: "ينشئ الصورة",
-    document: "يكتب المستند",
     imageFailed: "تعذّر إنشاء الصورة",
-    documentFailed: "تعذّر كتابة المستند",
     imageReady: "الصورة جاهزة",
-    documentReady: "المستند جاهز",
   },
   agent: { thinking: "يفكّر", searching: "يبحث", reading: "يقرأ", writing: "يكتب", running: "ينفّذ", rendering: "يولّد", uploading: "يرفع" },
   taskList: { pending: "بالانتظار", running: "قيد التنفيذ", done: "تم", failed: "فشل", skipped: "تم التخطي", progress: (done, total) => `${done} من ${total}`, complete: (total) => `انتهت ${total} مهام` },
@@ -305,7 +299,7 @@ export const LABEL_DEFAULTS = [
   "Context window",
   "Free",
   "Making the image",
-  "The document could not be written",
+  "The image could not be made",
 ];
 
 function Sheet({ probe, words }: { probe?: boolean; words: Words }) {
@@ -370,7 +364,7 @@ function Sheet({ probe, words }: { probe?: boolean; words: Words }) {
           <GenerationFrame alt="A harbour at dusk" aspectRatio="4 / 3" progress={0.42} status="generating" />
         </div>
         <div style={{ width: "18rem" }}>
-          <GenerationFrame alt="Release notes" aspectRatio="4 / 3" kind="document" progress={0.3} status="failed" />
+          <GenerationFrame alt="A harbour at dusk" aspectRatio="4 / 3" status="failed" />
         </div>
       </div>
       {probe ? <StabilityProbe /> : null}

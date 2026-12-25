@@ -245,20 +245,6 @@ test("marks that draw a direction are mirrored; a tick is not", async ({ page })
   expect(await scale('.fui-agent-mark[data-variant="wave"]')).toBe("none");
 });
 
-test("a page is written from the right: its rows start at the right edge and their cells are drawn from there", async ({ page }) => {
-  await open(page);
-  const row = await page.locator(".fui-generation-page > span").first().evaluate((node) => {
-    const frame = node.parentElement!.getBoundingClientRect();
-    const box = node.getBoundingClientRect();
-    return { right: frame.right - box.right, left: box.left - frame.left, image: getComputedStyle(node).backgroundImage };
-  });
-  expect(row.right).toBe(0);
-  expect(row.left).toBeGreaterThan(10);
-  expect(row.image).toContain("270deg");
-  await open(page, "light", "/iframe.html?id=tests-agents--pieces&viewMode=story");
-  expect(await page.locator(".fui-generation-page > span").first().evaluate((node) => getComputedStyle(node).backgroundImage)).toContain("90deg");
-});
-
 test("an answer arriving ends in a caret at the left of its last letter", async ({ page }) => {
   await open(page);
   const answer = page.locator(".fui-chat-message[data-streaming]");

@@ -15,11 +15,8 @@ export type GenerationAction = "download" | "copy";
 export type GenerationFrameProps = Omit<ComponentProps<"figure">, "children"> & {
   /** `queued` waits, `generating` has the working light on its edge, `done` shows the picture and `failed` says why there is none. */
   status: GenerationStatus;
-  /**
-   * `image` (default), `document`: a page whose rows are written from the top, the row being written in the light; or
-   * `video`: a moving picture, played in a `<video>` once it is done.
-   */
-  kind?: "image" | "document" | "video";
+  /** `image` (default), or `video`: a moving picture, played in a `<video>` once it is done. */
+  kind?: "image" | "video";
   /** Known progress, 0 to 1: a percentage and a line. Without it the frame counts how long it has been working. */
   progress?: number;
   /** When the work began, for the time shown without a known progress. */
@@ -53,8 +50,6 @@ export type GenerationFrameProps = Omit<ComponentProps<"figure">, "children"> & 
   prompt?: string;
   /** Shows `prompt` while the frame is working. */
   showPrompt?: boolean;
-  /** What shows in the frame when it is done and there is no `src`: the document itself, a preview of it. */
-  children?: ReactNode;
   /** The status sentences; `label` and `doneLabel` win over them. A `LabelsProvider` sets them (scope `generation`). */
   labels?: Partial<GenerationLabels>;
   /** The locale of the percentage; "en" unless a `LabelsProvider` says otherwise. */
@@ -71,9 +66,6 @@ export type GenerationLabels = {
   /** Said when the result is ready. */
   imageReady: string;
   videoReady: string;
-  document: string;
-  documentFailed: string;
-  documentReady: string;
   /** What pressing the finished picture does (when the frame has `onOpen`), said before its text alternative. */
   open: string;
   /** The names of the built-in download and copy keys. */
@@ -92,9 +84,6 @@ const GENERATION_LABELS: GenerationLabels = {
   videoFailed: "The video could not be made",
   imageReady: "Image ready",
   videoReady: "Video ready",
-  document: "Writing the document",
-  documentFailed: "The document could not be written",
-  documentReady: "Document ready",
   open: "Open",
   download: "Download",
   copy: "Copy the picture",
@@ -125,7 +114,6 @@ export function GenerationFrame({
   onOpen,
   prompt,
   showPrompt = false,
-  children,
   labels: ownLabels,
   locale: ownLocale,
   className,
@@ -187,7 +175,6 @@ export function GenerationFrame({
             ) : (
               picture
             )}
-            {!src && children ? <div className="fui-generation-content">{children}</div> : null}
             {src && actions ? (
               <div className="dark fui-generation-actions" data-theme="dark">
                 {Array.isArray(actions)
@@ -218,7 +205,6 @@ export function GenerationFrame({
                 {prompt}
               </p>
             ) : null}
-            {working && kind === "document" ? <GenerationPage progress={progress} /> : null}
             {generating && progress !== undefined ? (
               <Progress
                 className="fui-generation-status"
@@ -262,24 +248,5 @@ function CopyPicture({ src, labels }: { src: string; labels: GenerationLabels })
     >
       {status === "copied" ? <CheckIcon /> : status === "failed" ? <XIcon /> : <CopyIcon />}
     </IconButton>
-  );
-}
-
-/** The rows of a page being written: how far across each one reaches; 0 is the gap between paragraphs. */
-const PAGE_ROWS = [0.46, 0, 0.94, 0.9, 0.97, 0.58, 0, 0.92, 0.88, 0.95, 0.9, 0.36, 0, 0.6, 0.93, 0.86, 0.71];
-
-function GenerationPage({ progress }: { progress?: number }) {
-  const known = progress !== undefined;
-  return (
-    <span
-      aria-hidden="true"
-      className="fui-generation-page"
-      data-progress={known || undefined}
-      style={known ? ({ "--fui-page-t": Math.min(1, Math.max(0, progress)) * PAGE_ROWS.length } as CSSProperties) : undefined}
-    >
-      {PAGE_ROWS.map((length, index) => (
-        <span key={index} style={{ "--i": index, "--length": length } as CSSProperties} />
-      ))}
-    </span>
   );
 }

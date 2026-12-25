@@ -269,12 +269,6 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block title="A page being written" description="Half written at rest, and with a known progress.">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 14rem), 1fr))", gap: "var(--fui-space-6)" }}>
-          <GenerationFrame alt="Release notes" aspectRatio="3 / 4" kind="document" startedAt={started} status="generating" />
-          <GenerationFrame alt="Release notes" aspectRatio="3 / 4" kind="document" progress={0.35} status="generating" />
-        </div>
-      </Block>
       <Block title="Working light" description="On a plate and in a label; still under reduced motion.">
         <Frame width={420}>
           <div style={{ position: "relative", padding: "var(--fui-space-5)", border: "1px solid var(--border)", borderRadius: "var(--fui-radius-plate)", background: "var(--card)" }}>

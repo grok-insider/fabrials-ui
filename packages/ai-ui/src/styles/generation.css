@@ -93,69 +93,6 @@
     background: none;
     cursor: zoom-in;
   }
-  /* `kind="document"`, under the words. */
-  .fui-generation-frame {
-    isolation: isolate;
-  }
-  .fui-generation-page,
-  .fui-generation-content {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    border-radius: inherit;
-  }
-  /* A document: the rows of a page, written from the top in square cells; the row being written is in the light, the rows
-     written are ink. Still, half the page is written. */
-  .fui-generation-page {
-    inset: 10% 10% 24%;
-    display: grid;
-    grid-template-rows: repeat(17, minmax(0, 1fr));
-    align-items: center;
-    justify-items: start;
-  }
-  .fui-generation-page > span {
-    --fui-fill: clamp(0, var(--fui-page-t) - var(--i), 1);
-    --fui-active: calc(
-      clamp(0, (var(--fui-page-t) - var(--i)) * 1000, 1) - clamp(0, (var(--fui-page-t) - var(--i) - 1) * 1000, 1)
-    );
-    width: calc(var(--length) * var(--fui-fill) * 100%);
-    width: round(down, var(--length) * var(--fui-fill) * 100%, 6px);
-    height: 4px;
-    background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 6px);
-    color: color-mix(
-      in oklab,
-      var(--fui-light-1) calc(var(--fui-active) * 100%),
-      color-mix(in oklab, var(--muted-foreground) 42%, transparent)
-    );
-  }
-  .fui-generation-page > span:first-child {
-    height: 6px;
-  }
-  .fui-generation-page > span:dir(rtl) {
-    background: repeating-linear-gradient(270deg, currentColor 0 4px, transparent 4px 6px);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-generation-page:not([data-progress]) {
-      animation: fui-page-write 10.45s steps(229, jump-none) infinite;
-    }
-    .fui-generation-page[data-progress] {
-      transition: --fui-page-t var(--fui-duration-slow) var(--fui-ease-out);
-    }
-  @keyframes fui-page-write {
-    from {
-      --fui-page-t: 0;
-    }
-    to {
-      --fui-page-t: 19;
-    }
-  }
-  }
-  @media (forced-colors: active) {
-    .fui-generation-page {
-      display: none;
-    }
-  }
   /* The keys over a finished picture, there while the pointer is on it or the keyboard is in it. */
   .fui-generation-actions {
     position: absolute;
@@ -196,10 +133,4 @@
       display: none;
     }
   }
-}
-/* How far a page being written has gone, in rows. */
-@property --fui-page-t {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 9;
 }

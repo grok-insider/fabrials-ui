@@ -332,7 +332,6 @@
     > .fui-loading-content
     :is(
       .fui-attachment-ring,
-      .fui-generation-page,
       .fui-stream-caret
     ) {
     visibility: hidden !important;

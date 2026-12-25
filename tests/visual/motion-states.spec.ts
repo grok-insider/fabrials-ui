@@ -23,22 +23,19 @@ const animations = (page: Page) =>
       orbit: name('.fui-agent-mark[data-variant="orbit"]', "::before"),
       spinner: name(".fui-spinner", "::before"),
       sweep: name(".fui-progress-indicator[data-indeterminate]", "::before"),
-      page: name(".fui-generation-page:not([data-progress])"),
       words: name(".fui-shimmer-text"),
       settled: name('.fui-agent-mark[data-outcome="done"]', "::before"),
     };
   });
 
-test("without reduced motion each piece at work moves, a settled mark stays still, and a known progress moves only with it", async ({ browser }) => {
+test("without reduced motion each piece at work moves, and a settled mark stays still", async ({ browser }) => {
   const { page, close } = await moving(browser, BENCH);
   const running = await animations(page);
-  expect(await page.locator(".fui-generation-page[data-progress]").evaluate((node) => getComputedStyle(node).animationName)).toBe("none");
   expect(running).toEqual({
     wave: "fui-agent-wave",
     orbit: "fui-agent-orbit",
     spinner: "fui-spinner-turn",
     sweep: "fui-progress-sweep",
-    page: "fui-page-write",
     words: "fui-breathe",
     settled: "none",
   });

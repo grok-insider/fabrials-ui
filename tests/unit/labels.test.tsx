@@ -1049,16 +1049,16 @@ test("GenerationFrame: each status sentence comes from labels, and label still w
   const es = {
     queued: "En cola",
     image: "Creando la imagen",
-    document: "Escribiendo el documento",
+    video: "Creando el vídeo",
     imageFailed: "No se pudo crear la imagen",
-    documentFailed: "No se pudo escribir el documento",
+    videoFailed: "No se pudo crear el vídeo",
   };
   const cases: Array<[ReactElement, string, string]> = [
     [<GenerationFrame alt="" key="1" status="queued" />, "Waiting to start", es.queued],
     [<GenerationFrame alt="" key="2" status="generating" />, "Making the image", es.image],
-    [<GenerationFrame alt="" key="3" kind="document" status="generating" />, "Writing the document", es.document],
+    [<GenerationFrame alt="" key="3" kind="video" status="generating" />, "Making the video", es.video],
     [<GenerationFrame alt="" key="4" status="failed" />, "The image could not be made", es.imageFailed],
-    [<GenerationFrame alt="" key="5" kind="document" status="failed" />, "The document could not be written", es.documentFailed],
+    [<GenerationFrame alt="" key="5" kind="video" status="failed" />, "The video could not be made", es.videoFailed],
   ];
   for (const [frame, english, spanish] of cases) {
     assert.ok(words(render(frame)).includes(english), english);

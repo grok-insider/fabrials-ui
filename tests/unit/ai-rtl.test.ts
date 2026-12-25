@@ -143,7 +143,6 @@ test("code and mathematics stay left to right; marks and arrows that draw a dire
   const turned = (selector: string) => declared(styles, selector);
   assert.deepEqual(turned('.fui-agent-mark[data-variant="wave"]:dir(rtl)'), { scale: "-1 1" });
   assert.deepEqual(turned(".fui-search-step-open:dir(rtl)"), { scale: "-1 1" });
-  assert.equal(turned(".fui-generation-page > span:dir(rtl)").background, "repeating-linear-gradient(270deg, currentColor 0 4px, transparent 4px 6px)");
   // An address reads left to right, its host before its path.
   assert.deepEqual(turned(":is(.fui-source-card .fui-source-meta, .fui-search-result-host, .fui-search-result-path):dir(rtl)"), { direction: "ltr", "text-align": "end" });
 });

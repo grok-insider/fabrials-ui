@@ -219,14 +219,6 @@ test("a search has no invented percentage and its sources are counted once; an a
   expect(placement.middle).toBeLessThan(3);
 });
 
-test("a page is written, and says so", async ({ page }) => {
-  await open(page);
-  const pages = block(page, "A page being written").locator(".fui-generation", { has: page.locator(".fui-generation-page") });
-  await expect(pages).toHaveCount(2);
-  await expect(pages.first()).toContainText("Writing the document");
-  await expect(pages.nth(1).getByRole("progressbar", { name: "Writing the document" })).toHaveAttribute("aria-valuenow", "35");
-});
-
 test("reduced motion stills the light; without it, the light turns", async ({ page, browser }) => {
   await open(page);
   const edge = (target: Page) =>
