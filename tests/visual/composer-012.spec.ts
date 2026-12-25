@@ -134,6 +134,17 @@ test("with the focus only the edge of the composer answers, and nothing in it mo
   expect(await start(".fui-composer-tools svg")).toBeCloseTo(await start(".fui-composer-input", 16), 1);
 });
 
+test("on the composer's own page it takes the width of its place, in the middle", async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, "light", "/iframe.html?id=agents-composer--overview&viewMode=story");
+    const stage = (await page.locator(".sb-preview-stage").boundingBox())!;
+    const composer = (await page.locator(".sb-preview-stage .fui-composer").boundingBox())!;
+    expect(composer.width, `${width} px`).toBeGreaterThan(Math.min(560, stage.width - 64));
+    expect(composer.x + composer.width / 2, `${width} px`).toBeCloseTo(stage.x + stage.width / 2, 0);
+  }
+});
+
 test("the page that explains uploads works: a composer restored with files uploads them by itself", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (message) => {
