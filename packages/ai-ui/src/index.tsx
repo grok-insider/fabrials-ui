@@ -218,7 +218,6 @@ export {
   type ConversationScrollOptions,
 } from "./conversation";
 export {
-  CHECKPOINT_LABELS,
   END_THRESHOLD,
   scrollButtonName,
   type ConversationAnchor,
