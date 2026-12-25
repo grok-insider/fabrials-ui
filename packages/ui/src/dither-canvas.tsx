@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
+import { prefersReducedMotion } from "./device";
 import {
   containFit,
   coverFit,
@@ -21,7 +22,6 @@ import {
   type Rgb,
 } from "./dither";
 import { DITHER_BACKGROUND } from "./dither-presets";
-import { prefersReducedMotion } from "./reduced-motion";
 import { colorToRgba, resolveColor } from "./resolve-color";
 import { classes } from "./shared";
 import { documentTheme, subscribeDocumentTheme, themeOf } from "./theme";

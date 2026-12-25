@@ -2,8 +2,8 @@
 // Origin: the dictation pill of Timbre (Fabrials), opened over any window with a key.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { prefersReducedMotion, useReducedMotion } from "./device";
 import { LiveText } from "./live-text";
-import { prefersReducedMotion, useReducedMotion } from "./reduced-motion";
 import { classes } from "./shared";
 import { loudness, type Signal } from "./signal";
 import { SignalMeter } from "./signal-meter";

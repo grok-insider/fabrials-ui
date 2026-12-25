@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Check, ChevronLeft, ChevronRight, Copy, Download, ImageOff, X, ZoomIn, ZoomOut } from "lucide-react";
 import { buttonVariants } from "./button-variants";
+import { useHydrated } from "./device";
 import { copyImage } from "./export";
 import { IconButton } from "./icon-button";
 import { openPicture } from "./image-viewer-context";
@@ -13,7 +14,6 @@ import { useLabels } from "./labels";
 import { preloadTargets } from "./media-logic";
 import { Spinner } from "./spinner";
 import { IconTooltipContent, Tooltip, TooltipTrigger } from "./tooltip";
-import { useHydrated } from "./use-hydrated";
 import { useZoomGestures, type Point } from "./use-zoom-gestures";
 import { closesOnRelease, DOUBLE_TAP_TIME, dragAxis, dragDown, isDoubleTap, sameZoom, swipeStep, zoomByStep, zoomKey, zoomLimit } from "./zoom-logic";
 

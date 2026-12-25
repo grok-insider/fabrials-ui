@@ -19,12 +19,12 @@ import {
 } from "react";
 import { CircleAlert, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { buttonVariants } from "./button-variants";
+import { prefersReducedMotion } from "./device";
 import { formatDuration } from "./format";
 import { IconKey } from "./icon-key";
 import { numberFormat } from "./intl";
 import { useLabels, useLocale } from "./labels";
 import { bufferedEnd, keyAction, playbackProblem, SPEEDS, stepSpeed, type PlayerAction } from "./media-logic";
-import { prefersReducedMotion } from "./reduced-motion";
 import { assignRef, classes } from "./shared";
 import { claimSound, releaseSound } from "./sound-bus";
 import { Spinner } from "./spinner";

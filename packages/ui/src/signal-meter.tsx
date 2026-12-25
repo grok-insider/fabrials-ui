@@ -2,7 +2,7 @@
 // Origin: the dictation pill of Timbre (Fabrials).
 
 import { useEffect, useRef, type ComponentProps, type CSSProperties } from "react";
-import { useReducedMotion } from "./reduced-motion";
+import { useReducedMotion } from "./device";
 import { assignRef, classes } from "./shared";
 import { voiceBars, type Signal } from "./signal";
 

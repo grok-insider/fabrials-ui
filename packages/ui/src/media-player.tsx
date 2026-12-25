@@ -2,14 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Captions, Maximize2, Minimize2, Pause, PictureInPicture2, Play } from "lucide-react";
+import { prefersReducedMotion, useHydrated, useReducedMotion } from "./device";
 import { IconKey } from "./icon-key";
 import { useLabels } from "./labels";
 import { mayAnimate } from "./media-logic";
 import { PlayerBar, PlayerProblem, SoundFrame, usePlayer, type AudioPlayerProps, type PlayerLabels } from "./player-frame";
-import { prefersReducedMotion, useReducedMotion } from "./reduced-motion";
 import { classes } from "./shared";
 import { Spinner } from "./spinner";
-import { useHydrated } from "./use-hydrated";
 import { clamp } from "./zoom-logic";
 
 export type { AudioPlayerProps, PlayerLabels };

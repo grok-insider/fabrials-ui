@@ -131,8 +131,7 @@ export { ModifierKeyText, useModifierKey, type ModifierKey } from "./use-modifie
 export * from "./file-size";
 export * from "./item";
 export * from "./resizable";
-export * from "./use-media-query";
-export * from "./use-hydrated";
+export * from "./device";
 export * from "./format";
 export * from "./local-time";
 export * from "./hotkeys";
@@ -230,7 +229,6 @@ export {
   type FieldLabels,
 } from "./field-parts";
 export { useField } from "./field-context";
-export * from "./reduced-motion";
 export * from "./ticker";
 export { canonicalSize, type ControlSize, type SizeWord } from "./canonical-size";
 export * from "./use-copy";

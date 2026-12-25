@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { prefersReducedMotion } from "./reduced-motion";
+import { prefersReducedMotion } from "./device";
 import { classes, type StyledProps } from "./shared";
 import { tabsListVariants } from "./variants";
 

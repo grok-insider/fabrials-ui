@@ -10,7 +10,7 @@ import { assignRef, classes as cn } from "./shared";
 import { Button } from "./button"
 import { carouselKeyMove, carouselNameProblem, carouselOffKey, carouselOwnsKey } from "./carousel-logic"
 import { useDirection, type TextDirection } from "./direction"
-import { useReducedMotion } from "./reduced-motion"
+import { useReducedMotion } from "./device"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 type CarouselApi = UseEmblaCarouselType[1]

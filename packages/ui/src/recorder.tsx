@@ -8,7 +8,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
@@ -17,6 +16,7 @@ import {
 } from "react";
 import { Mic, Square } from "lucide-react";
 import { Button } from "./button";
+import { useHydrated } from "./device";
 import { formatDuration } from "./format";
 import { IconButton } from "./icon-button";
 import { useLabels, useLocale } from "./labels";
@@ -91,8 +91,6 @@ export type Recorder = {
 };
 
 const DEFAULT_CONSTRAINTS: MediaTrackConstraints = { echoCancellation: true, noiseSuppression: true };
-const noSubscription = () => () => {};
-const notKnownYet = () => null;
 
 function stopTracks(stream: MediaStream | null) {
   for (const track of stream?.getTracks() ?? []) track.stop();
@@ -171,11 +169,7 @@ export function useRecorder({
 }: UseRecorderOptions = {}): Recorder {
   const ownStream = getStream !== undefined;
   // Known only in the browser: the server and the hydrating render say neither "can" nor "cannot", so nothing flashes.
-  const support = useSyncExternalStore<boolean | null>(
-    noSubscription,
-    () => canRecord({ mediaDevices: navigator.mediaDevices, MediaRecorder: window.MediaRecorder }, ownStream),
-    notKnownYet,
-  );
+  const support = useHydrated() ? canRecord({ mediaDevices: navigator.mediaDevices, MediaRecorder: window.MediaRecorder }, ownStream) : null;
   const [state, setState] = useState<RecorderState>(initialRecorderState);
   const live = useRef(state);
   const [level] = useState(() => createSignal());

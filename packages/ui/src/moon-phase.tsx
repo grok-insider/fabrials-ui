@@ -13,7 +13,7 @@ import {
   type MoonVariant,
   type MoonVariantId,
 } from "./moon-math";
-import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "./reduced-motion";
+import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "./device";
 import { classes } from "./shared";
 
 const REVEAL_MS = 1200;

@@ -5,8 +5,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { AlertLabels } from "./alert";
 import { Button } from "./button";
+import { prefersReducedMotion } from "./device";
 import { useLabels } from "./labels";
-import { prefersReducedMotion } from "./reduced-motion";
 
 const ALERT_LABELS: AlertLabels = {
   retry: "Try again",
