@@ -16,6 +16,7 @@
   .fui-button-group[data-size="sm"] > .fui-button,
   .fui-toggle-group[data-size="sm"],
   .fui-toggle-size-sm,
+  .fui-date-picker[data-size="sm"],
   .fui-input[data-size="sm"],
   .fui-input-group[data-size="sm"],
   .fui-input-otp[data-size="sm"],
@@ -32,6 +33,7 @@
   .fui-button-group[data-size="lg"] > .fui-button,
   .fui-toggle-group[data-size="lg"],
   .fui-toggle-size-lg,
+  .fui-date-picker[data-size="lg"],
   .fui-input[data-size="lg"],
   .fui-input-group[data-size="lg"],
   .fui-input-otp[data-size="lg"],
@@ -53,12 +55,14 @@
     border-radius: var(--fui-radius-sm);
   }
   /* A key inside a field is 28 px, 24 in a small one, and its icon stands where a select has its chevron. */
+  .fui-date-picker,
   .fui-input-group,
   .fui-password-input,
   .fui-search-input {
     --fui-size-key: min(1.75rem, calc(var(--fui-size, var(--fui-control-height)) - 0.5rem));
     --fui-size-key-end: calc(var(--fui-size-pad, var(--fui-space-3)) + 0.5rem - var(--fui-size-key) / 2);
   }
+  .fui-date-picker > .fui-button,
   .fui-input-group .fui-button,
   .fui-password-input .fui-button,
   .fui-search-input .fui-button {
@@ -326,6 +330,7 @@
       font-size: var(--fui-text-sm);
     }
     /* A key inside a field keeps its square and reaches 44 px around it, up to the key before it. */
+    .fui-date-picker > .fui-button::before,
     .fui-input-group .fui-button::before,
     .fui-password-input .fui-button::before,
     .fui-search-input .fui-button::before {

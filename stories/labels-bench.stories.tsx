@@ -140,11 +140,6 @@ export function App() {
 export const SPANISH: FabrialsLabels = {
   chart: {
     label: "Etiqueta",
-    hide: (series) => `Ocultar ${series}`,
-    show: (series) => `Mostrar ${series}`,
-    showOnly: (series) => `Mostrar solo ${series}`,
-    only: "Solo",
-    showAll: "Mostrar todo",
     noValue: "Sin valor",
     total: "Suma",
   },
@@ -200,11 +195,6 @@ export const SPANISH: FabrialsLabels = {
 export const ARABIC: FabrialsLabels = {
   chart: {
     label: "البيان",
-    hide: (series) => `إخفاء ${series}`,
-    show: (series) => `إظهار ${series}`,
-    showOnly: (series) => `إظهار ${series} فقط`,
-    only: "فقط",
-    showAll: "إظهار الكل",
     noValue: "لا قيمة",
     total: "المجموع",
   },
@@ -261,14 +251,11 @@ export const ARABIC: FabrialsLabels = {
 };
 
 /**
- * Every English word the pieces below say out of the box, as the first picture shows them (a series that is hidden would
- * add "Show …", the tooltip "Total"). The spec fails if one of them survives a provider.
+ * Every English word the pieces below say out of the box, as the first picture shows them (the tip of a stacked chart would
+ * add "Total"). The spec fails if one of them survives a provider.
  */
 export const LABEL_DEFAULTS = [
   "Label",
-  "Only",
-  "Hide Prompt tokens",
-  "Show only Prompt tokens",
   "Copy code",
   "Code examples",
   "Copy command",

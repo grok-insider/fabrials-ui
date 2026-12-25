@@ -1,7 +1,8 @@
 // Local calendar days as pure functions: no directive, so a Server Component can format or parse the day a form posts.
-// The public ones are still exported from "./calendar"; the rest are the calendar's own arithmetic.
+// The public ones are exported from "./calendar"; the rest are the calendar's own arithmetic.
 
 import { localeTag } from "./format";
+import { dateFormat } from "./intl";
 
 export type DateRange = { from: Date | undefined; to?: Date | undefined };
 export type DateMatcher =
@@ -25,6 +26,9 @@ export function addMonths(date: Date, months: number) {
 export const monthIndex = (date: Date) => date.getFullYear() * 12 + date.getMonth();
 export const compareDays = (a: Date, b: Date) => startOfDay(a).getTime() - startOfDay(b).getTime();
 export const isSameDay = (a?: Date | null, b?: Date | null) => !!a && !!b && compareDays(a, b) === 0;
+/** Between two ends, both of them included. */
+export const isInRange = (date: Date, range: DateRange | undefined) =>
+  !!range?.from && !!range.to && compareDays(date, range.from) >= 0 && compareDays(date, range.to) <= 0;
 
 /** A local calendar day as `yyyy-mm-dd` (what a form posts). */
 export function toISODate(date: Date) {
@@ -46,10 +50,19 @@ export function matchesDate(date: Date, matcher: DateMatcher | DateMatcher[] | u
   if (typeof matcher === "function") return matcher(date);
   if (matcher instanceof Date) return isSameDay(date, matcher);
   if ("dayOfWeek" in matcher) return matcher.dayOfWeek.includes(date.getDay());
-  if ("from" in matcher && "to" in matcher) return compareDays(date, matcher.from) >= 0 && compareDays(date, matcher.to) <= 0;
+  if ("from" in matcher) return isInRange(date, matcher);
   if ("before" in matcher) return compareDays(date, matcher.before) < 0;
   if ("after" in matcher) return compareDays(date, matcher.after) > 0;
   return false;
+}
+
+/** The calendars that share the grid's months and count the years their own way. */
+const SAME_MONTHS = ["gregory", "buddhist", "japanese", "roc"];
+
+/** The locale the days of the grid are written in. One whose own calendar has other months (Persian, Islamic) names these in the Gregorian one. */
+export function gridLocale(locale: Intl.LocalesArgument): Intl.LocalesArgument {
+  if (SAME_MONTHS.includes(dateFormat(locale).resolvedOptions().calendar)) return locale;
+  return String(new Intl.Locale(localeTag(locale), { calendar: "gregory" }));
 }
 
 /** The first day of the week for a locale (0 is Sunday), from Intl's week data; the week of English (Sunday) when no locale

@@ -298,13 +298,16 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   ),
 
   spreadsheet: () => (
-    <div className="grid w-full max-w-[13.5rem] grid-cols-3 overflow-hidden rounded-md bg-card font-mono text-[10px] tabular-nums">
-      <span className="bg-muted/70 px-2 py-1 text-muted-foreground">A</span>
-      <span className="bg-muted/70 px-2 py-1 text-muted-foreground">B</span>
-      <span className="bg-muted/70 px-2 py-1 text-muted-foreground">C</span>
-      <span className="px-2 py-1 text-foreground">142</span>
-      <span className="bg-brand-soft px-2 py-1 text-brand-ink">284</span>
-      <span className="px-2 py-1 text-foreground">426</span>
+    <div className="grid w-full max-w-[13.5rem] grid-cols-[1.5rem_1.5fr_1fr] overflow-hidden rounded-sm bg-card text-[10px] text-foreground">
+      <span className="bg-muted/50" />
+      <span className="bg-muted/50 py-1 text-center font-mono text-muted-foreground">A</span>
+      <span className="bg-muted/50 py-1 text-center font-mono text-muted-foreground">B</span>
+      <span className="bg-muted/50 px-1.5 py-1 text-end font-mono text-muted-foreground">1</span>
+      <span className="border-e border-b border-border px-2 py-1">Harbour</span>
+      <span className="border-b border-border px-2 py-1 text-end tabular-nums">142</span>
+      <span className="bg-muted/50 px-1.5 py-1 text-end font-mono text-muted-foreground">2</span>
+      <span className="border-e border-border px-2 py-1">Orchard</span>
+      <span className="px-2 py-1 text-end tabular-nums outline-2 -outline-offset-2 outline-brand">284</span>
     </div>
   ),
 

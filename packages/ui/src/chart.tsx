@@ -1,45 +1,29 @@
 "use client";
-// Origin: shadcn/ui chart (Recharts), adapted 2026-09-22 for Fabrials metric series. Restyled with fui- classes in 0.4.
 
-import { useId, useMemo, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { useLabels, useLocale, useProvidedLocale } from "./labels";
+  memo,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { layOut, numeric, pressSeries, sum, type LineType, type PlotOptions } from "./chart-logic";
 import { formatCount } from "./format";
+import { useLabels, useLocale } from "./labels";
+import type { HeadingLevel } from "./page-header";
 import { classes } from "./shared";
+import { StatePanel } from "./state-panel";
 import { useElementSize } from "./use-element-size";
 
-/** The plot is as wide as the frame's padding box in whole pixels; its height is the `height` prop, never measured. */
-const frameSize = (element: HTMLElement) => ({ width: Math.round(element.clientWidth), height: 0 });
-
-const PALETTE = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
-  "var(--chart-6)",
-];
-
-/**
- * Optional pattern for print. Bars are 2 px ordered dither: the first series dense in Stormlight, the second and third
- * in ink at half and a quarter, so the chart reads in greyscale and print; from the fourth on, the chart hues. Lines
- * follow the same order (Stormlight, ink, dashed ink). A series with its own `color` is always solid.
- */
-const DITHER = [
-  { id: "a", color: "var(--brand)", cells: [[0, 0], [2, 0], [2, 2]] },
-  { id: "b", color: "var(--foreground)", cells: [[0, 0], [2, 2]] },
-  { id: "c", color: "var(--foreground)", cells: [[0, 0]] },
-] as const;
+const PALETTE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)"];
+/** The rhythm of the stroke that draws each series where colours are forced, which is all that tells them apart there. */
+const FORMS = ["none", "5 4", "2 2", "8 2 2 2", "2 4", "1 1"];
 
 export type ChartSeries = {
   key: string;
@@ -51,357 +35,415 @@ export type ChartSeries = {
 export type SeriesChartLabels = {
   /** The heading of the first column of the table a screen reader reads. */
   label: string;
-  hide: (series: string) => string;
-  show: (series: string) => string;
-  showOnly: (series: string) => string;
-  only: string;
-  showAll: string;
+  /** What the plot says when there are no rows. */
+  empty: string;
+  /** What the tip says of a point where no series has a value. */
   noValue: string;
   total: string;
+  /** @deprecated 0.14: a key of the legend is named by its series, and `aria-pressed` says whether it is on the chart. */
+  hide?: (series: string) => string;
+  /** @deprecated 0.14: as `hide`. */
+  show?: (series: string) => string;
+  /** @deprecated 0.14: as `hide`. */
+  showOnly?: (series: string) => string;
+  /** @deprecated 0.14: the key of a series leaves it alone on the chart, so there is no "Only" beside it. */
+  only?: string;
+  /** @deprecated 0.14: a second press on that key brings them all back. */
+  showAll?: string;
 };
 
 const CHART_LABELS: SeriesChartLabels = {
   label: "Label",
-  hide: (series) => `Hide ${series}`,
-  show: (series) => `Show ${series}`,
-  showOnly: (series) => `Show only ${series}`,
-  only: "Only",
-  showAll: "Show all",
+  empty: "No data to show.",
   noValue: "No value",
   total: "Total",
 };
 
-export type SeriesChartProps = {
+export type SeriesChartProps = Omit<ComponentProps<"div">, "children"> & {
+  /** One row for each point. A value that is `null`, missing or not a number is a gap, never a 0. */
   data: Array<Record<string, string | number | null | undefined>>;
+  /** The field with the name of a point, which is written under it. */
   xKey: string;
   series: ChartSeries[];
   kind?: "bar" | "line";
+  /** Bars one over another, with their total in the tip. */
   stacked?: boolean;
-  lineType?: "monotone" | "step";
+  /** How a line goes from one value to the next: straight, in a curve that never passes a value, or in steps, each value a level. */
+  lineType?: LineType;
   yFormat?: (value: number) => string;
+  /** The field with the whole name of a point, for the tip and the table, where the one of `xKey` is short. */
   titleKey?: string;
+  /** What the chart shows. It names the plot and the table. */
   caption: string;
+  /** The height of the plot and of the names under it, in pixels. */
   height?: number;
-  /** `solid` (default) uses chart hues. Opt into `dither` to distinguish series by pattern in greyscale. */
-  texture?: "dither" | "solid";
-  /** The words of the legend, the tooltip and the table. A `LabelsProvider` sets them for every chart (scope `chart`). */
+  /** The level of the heading that says there are no rows. */
+  headingLevel?: HeadingLevel;
+  /** The words of the tip, the table and the empty plot. A `LabelsProvider` sets them for every chart (scope `chart`). */
   labels?: Partial<SeriesChartLabels>;
-  /** The locale values are written in when there is no `yFormat`. Without one (here or from a provider) a value is plain digits. */
+  /** The locale values are written in when there is no `yFormat`. */
   locale?: Intl.LocalesArgument;
-  className?: string;
 };
 
+/** A series as it is drawn: in its colour and its form, with a value or a gap for each point. */
+type Drawn = { key: string; label: string; pattern: SwatchPattern; style: CSSProperties; values: (number | null)[] };
+
+/**
+ * Bars or lines over one scale. The legend leaves one series alone, the pointer and the arrow keys read a point, and a table with
+ * every value is there for a screen reader.
+ */
 export function SeriesChart({
   data,
   xKey,
   series,
   kind = "bar",
   stacked = false,
-  lineType = "monotone",
-  yFormat: yFormatProp,
+  lineType = "linear",
+  yFormat,
   titleKey,
   caption,
   height = 288,
-  texture = "solid",
+  headingLevel = 3,
   labels: ownLabels,
   locale: ownLocale,
   className,
+  ...props
 }: SeriesChartProps) {
   const labels = useLabels("chart", CHART_LABELS, ownLabels);
-  const locale = useProvidedLocale(ownLocale);
-  const yFormat = yFormatProp ?? ((value: number) => (locale ? formatCount(value, locale) : String(value)));
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const { ref: frameRef, width: frameWidth } = useElementSize<HTMLDivElement>(undefined, { measure: frameSize });
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
-  const painted = useMemo(
+  const locale = useLocale(ownLocale);
+  const write = useMemo(() => yFormat ?? ((value: number) => formatCount(value, locale)), [locale, yFormat]);
+  const titles = useMemo(() => data.map((row) => String((titleKey && row[titleKey]) ?? row[xKey] ?? "")), [data, titleKey, xKey]);
+  const names = useMemo(() => data.map((row) => String(row[xKey] ?? "")), [data, xKey]);
+  const all = useMemo(
     () =>
-      series.map((item, index) => {
-        const material = texture === "dither" && !item.color ? DITHER[index] : undefined;
-        return {
-          ...item,
-          label: item.label ?? item.key,
-          dashed: item.dashed ?? (texture === "dither" && !item.color && index === 2),
-          color: item.color ?? material?.color ?? PALETTE[index % PALETTE.length],
-          fill: material ? `url(#fui-dither-${uid}-${material.id})` : item.color ?? PALETTE[index % PALETTE.length],
-        };
-      }),
-    [series, texture, uid],
+      series.map(
+        ({ key, label = key, color, dashed }, index): Drawn => ({
+          key,
+          label,
+          pattern: kind === "bar" ? "solid" : dashed ? "dashed" : "line",
+          style: { "--fui-series": color ?? PALETTE[index % PALETTE.length], "--fui-chart-form": FORMS[index % FORMS.length] } as CSSProperties,
+          values: data.map((row) => numeric(row[key])),
+        }),
+      ),
+    [data, kind, series],
   );
-  const visible = painted.filter((item) => !hidden.has(item.key));
-
-  function toggle(key: string) {
-    setHidden((current) => {
-      const next = new Set(current);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      if (next.size === painted.length) return new Set();
-      return next;
-    });
-  }
-
-  const axes = (
-    <>
-      <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 3" />
-      <XAxis
-        dataKey={xKey}
-        axisLine={{ stroke: "var(--fui-mark)" }}
-        tickLine={false}
-        interval="preserveStartEnd"
-        minTickGap={16}
-        tick={{ fill: "var(--muted-foreground)", fontSize: 12, fontFamily: "var(--fui-font-label)" }}
-      />
-      <YAxis
-        axisLine={false}
-        tickLine={false}
-        width={72}
-        tick={{ fill: "var(--muted-foreground)", fontSize: 12, fontFamily: "var(--fui-font-label)" }}
-        tickFormatter={(value: number) => yFormat(value)}
-      />
-      <Tooltip
-        cursor={{ fill: "var(--muted)", opacity: 0.45 }}
-        content={(props) => (
-          <SeriesTooltip
-            active={props.active}
-            label={props.label}
-            payload={props.payload}
-            paints={new Map(painted.map((item) => [item.label, kind === "bar" ? item.fill : item.color]))}
-            titleKey={titleKey}
-            yFormat={yFormat}
-            labels={labels}
-          />
-        )}
-      />
-    </>
-  );
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  // What is hidden goes by the key, so when the host changes the series there may be nothing left to show: then all are shown.
+  const on = hidden.size ? all.filter(({ key }) => !hidden.has(key)) : all;
+  const shown = on.length ? on : all;
+  const press = (key: string, one: boolean) => setHidden((current) => pressSeries(current, all.map((item) => item.key), key, one));
 
   return (
-    <div ref={frameRef} className={classes("fui-chart", className)}>
-      <div className="fui-chart-frame" style={{ height }}>
-        {frameWidth > 0 ? (
-          <ResponsiveContainer
-            width={frameWidth}
-            height={height}
-            initialDimension={{ width: frameWidth, height }}
-          >
-            {kind === "line" ? (
-              <LineChart
-                data={data}
-                margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
-                aria-label={caption}
-              >
-                {axes}
-                {visible.map((item) => (
-                  <Line
-                    key={item.key}
-                    type={lineType === "step" ? "stepAfter" : "monotone"}
-                    dataKey={item.key}
-                    name={item.label}
-                    stroke={item.color}
-                    strokeWidth={2}
-                    strokeDasharray={item.dashed ? "5 4" : undefined}
-                    dot={false}
-                    connectNulls
-                    isAnimationActive={false}
-                  />
-                ))}
-              </LineChart>
-            ) : (
-              <BarChart
-                data={data}
-                margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
-                barCategoryGap="22%"
-                aria-label={caption}
-              >
-                {axes}
-                {texture === "dither" && <DitherPatterns uid={uid} />}
-                {visible.map((item) => (
-                  <Bar
-                    key={item.key}
-                    dataKey={item.key}
-                    name={item.label}
-                    fill={item.fill}
-                    stackId={stacked ? "series" : undefined}
-                    maxBarSize={48}
-                    isAnimationActive={false}
-                  />
-                ))}
-              </BarChart>
-            )}
-          </ResponsiveContainer>
-        ) : null}
-      </div>
-      {/* Hidden by a box round it: a table ignores a height of 1 px and would lengthen the page by all its rows. */}
-      <div className="fui-sr-only">
-        <table>
-          <caption>{caption}</caption>
-          <thead>
-            <tr>
-              <th>{labels.label}</th>
-              {painted.map((item) => (
-                <th key={item.key}>{item.label}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((row, index) => (
-              // By position: two rows can share a label (two weeks, a repeated date) and a duplicate key makes React reuse the wrong row.
-              <tr key={index}>
-                <th>{String(titleKey ? row[titleKey] ?? row[xKey] : row[xKey] ?? "")}</th>
-                {painted.map((item) => (
-                  <td key={item.key}>{yFormat(numeric(row[item.key]))}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {painted.length > 1 ? (
+    <div {...props} className={classes("fui-chart", className)}>
+      {all.length > 1 ? (
         <ChartLegend>
-          {painted.map((item) => {
-            const shown = !hidden.has(item.key);
-            const paint = kind === "bar" ? item.fill : item.color;
-            return (
-              <LegendItem
-                key={item.key}
-                color={paint}
-                hidden={!shown}
-                label={item.label}
-                labels={labels}
-                onOnly={() => setHidden(new Set(painted.filter((entry) => entry.key !== item.key).map((entry) => entry.key)))}
-                onToggle={() => toggle(item.key)}
-              />
-            );
-          })}
-          {visible.length !== painted.length ? (
-            <button
-              type="button"
-              className="fui-chart-legend-reset"
-              onClick={() => setHidden(new Set())}
-            >
-              {labels.showAll}
-            </button>
-          ) : null}
+          {all.map((item) => (
+            <LegendItem
+              hidden={!shown.includes(item)}
+              key={item.key}
+              label={item.label}
+              onOnly={() => press(item.key, false)}
+              onToggle={() => press(item.key, true)}
+              pattern={item.pattern}
+              style={item.style}
+            />
+          ))}
         </ChartLegend>
+      ) : null}
+      {data.length ? (
+        <>
+          <Plot
+            caption={caption}
+            height={height}
+            kind={kind}
+            labels={labels}
+            lineType={lineType}
+            names={names}
+            series={shown}
+            stacked={stacked && kind === "bar"}
+            titles={titles}
+            write={write}
+          />
+          <ValueTable caption={caption} heading={labels.label} series={all} titles={titles} write={write} />
+        </>
+      ) : (
+        <div className="fui-chart-frame" style={{ height }}>
+          <StatePanel align="center" fill headingLevel={headingLevel} size="sm" state="empty" title={labels.empty} variant="inline" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The plot is as wide as its frame; its height is a prop, never measured. */
+const frameSize = (element: HTMLElement) => ({ width: element.clientWidth, height: 0 });
+
+/** What measures a text. It is `null` where there is no canvas, as in the page a product's own tests draw in, which is asked once. */
+let pen: CanvasRenderingContext2D | null | undefined;
+
+/** How wide a text is in the font of an element, every digit as wide as a 0. It is a new function when the page has loaded a font. */
+function useTextWidth(ref: RefObject<HTMLElement | null>) {
+  const [textWidth, setTextWidth] = useState<((text: string) => number) | null>(null);
+  useEffect(() => {
+    const read = () => {
+      const { fontFamily, fontSize, fontWeight } = getComputedStyle(ref.current!);
+      setTextWidth(() => (text: string) => {
+        if (pen === undefined) pen = document.createElement("canvas").getContext("2d");
+        if (!pen) return 7 * text.length;
+        pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+        return pen.measureText(text.replace(/\d/g, "0")).width;
+      });
+    };
+    read();
+    document.fonts?.addEventListener("loadingdone", read);
+    return () => document.fonts?.removeEventListener("loadingdone", read);
+  }, [ref]);
+  return textWidth;
+}
+
+type PlotProps = Pick<PlotOptions, "height" | "kind" | "lineType" | "stacked" | "write"> & {
+  caption: string;
+  labels: SeriesChartLabels;
+  names: string[];
+  series: Drawn[];
+  titles: string[];
+};
+
+/** The scale and the series, and a crosshair on the point that the pointer or the arrow keys are at, with a tip of what they are there. */
+function Plot({ caption, height, kind, labels, lineType, names, series, stacked, titles, write }: PlotProps) {
+  const { ref, width } = useElementSize<HTMLDivElement>(undefined, { measure: frameSize });
+  const textWidth = useTextWidth(ref);
+  const plot = useMemo(
+    () =>
+      width && textWidth
+        ? layOut({ height, kind, lineType, names, series: series.map(({ values }) => values), stacked, textWidth, width, write })
+        : null,
+    [height, kind, lineType, names, series, stacked, textWidth, width, write],
+  );
+  const drawing = useMemo(
+    () =>
+      plot && (
+        <>
+          <path className="fui-chart-grid" d={plot.scale.map(({ y }) => `M${plot.left},${y + 0.5}H${width}`).join("")} />
+          {plot.series.map(({ dots, path, width }, index) => (
+            <g key={index} style={series[index]!.style}>
+              <path className="fui-chart-series" d={path} strokeDasharray={series[index]!.pattern === "dashed" ? "5 4" : undefined} strokeWidth={width} />
+              <path className="fui-chart-dot" d={dots} strokeWidth={6} />
+            </g>
+          ))}
+          <path className="fui-chart-zero" d={`M${plot.left},${plot.zero + 0.5}H${width}`} />
+          {plot.scale.map(({ text, value, y }) => (
+            <text dy="0.35em" key={value} textAnchor="end" x={plot.left - 8} y={y}>
+              {text}
+            </text>
+          ))}
+          {plot.names.map(({ index, text, x }) => (
+            <text key={index} textAnchor="middle" x={x} y={height - 6}>
+              {text}
+            </text>
+          ))}
+        </>
+      ),
+    [height, plot, series, width],
+  );
+
+  const [point, setPoint] = useState<number | null>(null);
+  const last = names.length - 1;
+  const at = point === null || point > last ? null : point;
+  const cross = plot && at !== null ? plot.cross(at) : null;
+
+  const followPointer = (event: PointerEvent<HTMLElement>) => {
+    if (plot) setPoint(plot.nearest(event.clientX - event.currentTarget.getBoundingClientRect().left));
+  };
+  const followKeys = (event: KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const to = {
+      ArrowLeft: at === null ? last : Math.max(0, at - 1),
+      ArrowRight: at === null ? 0 : Math.min(last, at + 1),
+      End: last,
+      Escape: at === null ? undefined : null,
+      Home: 0,
+    }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setPoint(to);
+  };
+
+  return (
+    <div
+      aria-label={caption}
+      className="fui-chart-frame"
+      onBlur={() => setPoint(null)}
+      onFocus={(event) => {
+        if (event.currentTarget.matches(":focus-visible")) setPoint(at ?? 0);
+      }}
+      onKeyDown={followKeys}
+      onPointerCancel={() => setPoint(null)}
+      onPointerLeave={(event) => {
+        // A finger leaves as soon as it is lifted: what it was on stays to be read.
+        if (event.pointerType !== "touch") setPoint(null);
+      }}
+      onPointerMove={followPointer}
+      onPointerUp={followPointer}
+      ref={ref}
+      role="application"
+      style={{ height }}
+      tabIndex={0}
+    >
+      <svg aria-hidden className="fui-chart-plot">
+        {cross ? <path className="fui-chart-cursor" d={cross.path} data-band={cross.band ? "" : undefined} strokeWidth={cross.band} /> : null}
+        {drawing}
+        {cross?.dots.map((dot, index) => <path className="fui-chart-dot" d={dot} key={index} strokeWidth={8} style={series[index]!.style} />)}
+      </svg>
+      <div aria-atomic aria-live="polite" className="fui-chart-tips" data-edge={cross?.edge} style={{ "--fui-chart-beside": `${cross?.beside ?? 0}px` } as CSSProperties}>
+        {at === null ? null : <Tip at={at} labels={labels} series={series} title={titles[at]!} total={stacked} write={write} />}
+      </div>
+    </div>
+  );
+}
+
+type TipProps = { at: number; labels: SeriesChartLabels; series: Drawn[]; title: string; total: boolean; write: (value: number) => string };
+
+/** What a point is called, the series that have a value there and, over one another, their total. */
+function Tip({ at, labels, series, title, total, write }: TipProps) {
+  const rows = series.filter(({ values }) => values[at] !== null);
+  return (
+    <div className="fui-chart-tip">
+      <p className="fui-chart-tip-title">{title}</p>
+      {rows.length ? (
+        <ul className="fui-chart-tip-list">
+          {rows.map(({ key, label, pattern, style, values }) => (
+            <li className="fui-chart-tip-row" key={key} style={style}>
+              <span className="fui-chart-tip-name">
+                <Swatch pattern={pattern} />
+                <span>{label}</span>
+              </span>
+              <span className="fui-chart-tip-value">{write(values[at]!)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="fui-chart-tip-none">{labels.noValue}</p>
+      )}
+      {total && rows.length > 1 ? (
+        <p className="fui-chart-tip-total">
+          <span>{labels.total}</span>
+          <span>{write(sum(rows.map(({ values }) => values[at]!)))}</span>
+        </p>
       ) : null}
     </div>
   );
 }
 
-function DitherPatterns({ uid }: { uid: string }) {
+type ValueTableProps = { caption: string; heading: string; series: Drawn[]; titles: string[]; write: (value: number) => string };
+
+/** Every value, for who does not see the plot. It is hidden by a box round it: a table ignores a height of 1 px and would lengthen the page. */
+const ValueTable = memo(function ValueTable({ caption, heading, series, titles, write }: ValueTableProps) {
   return (
-    <defs>
-      {DITHER.map((material) => (
-        <pattern key={material.id} id={`fui-dither-${uid}-${material.id}`} width={4} height={4} patternUnits="userSpaceOnUse">
-          {material.cells.map(([x, y]) => (
-            <rect key={`${x}-${y}`} x={x} y={y} width={2} height={2} fill={material.color} />
+    <div className="fui-sr-only">
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{heading}</th>
+            {series.map(({ key, label }) => (
+              <th key={key} scope="col">
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {titles.map((title, index) => (
+            // By position: two rows can have one name (two weeks, a repeated date).
+            <tr key={index}>
+              <th scope="row">{title}</th>
+              {series.map(({ key, values }) => (
+                <td key={key}>{values[index] === null ? "—" : write(values[index]!)}</td>
+              ))}
+            </tr>
           ))}
-        </pattern>
-      ))}
-    </defs>
+        </tbody>
+      </table>
+    </div>
   );
-}
+});
 
-/** How a key is painted: a solid square, a dashed rule (a dashed line), or the house's 2 px ordered dither. */
-export type SwatchPattern = "solid" | "dashed" | "dither";
+/** How a key is drawn: a square for a bar, a rule for a line and a dashed rule for a dashed one. */
+export type SwatchPattern = "solid" | "line" | "dashed";
 
-export type SwatchProps = {
-  /** The colour of the key: a token (`var(--chart-1)`), a hue, or a paint a chart defines (`url(#fui-dither-…)`). */
+export type SwatchProps = Omit<ComponentProps<"svg">, "children" | "color"> & {
+  /** The colour of the key: a token (`var(--chart-1)`) or any CSS colour. */
   color?: string;
-  /** `solid` (default), `dashed`, or `dither`: the same square of 2 px cells the chart's series are drawn in. */
   pattern?: SwatchPattern;
-  className?: string;
 };
 
-/** A legend's key: a small square (or dashed rule) in a series' colour, or in the dither that series is painted with. */
-export function Swatch({ color, pattern = "solid", className }: SwatchProps) {
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  if (color?.startsWith("url(")) {
-    return (
-      <svg aria-hidden focusable="false" className={classes("fui-chart-swatch", className)} viewBox="0 0 10 10" shapeRendering="crispEdges">
-        <rect width={10} height={10} fill={color} />
-      </svg>
-    );
-  }
-  if (pattern === "dither") {
-    return (
-      <svg aria-hidden focusable="false" className={classes("fui-chart-swatch", className)} viewBox="0 0 10 10" shapeRendering="crispEdges">
-        <defs>
-          <pattern id={`fui-swatch-${uid}`} width={4} height={4} patternUnits="userSpaceOnUse">
-            <rect width={2} height={2} fill={color} />
-            <rect x={2} y={2} width={2} height={2} fill={color} />
-          </pattern>
-        </defs>
-        <rect width={10} height={10} fill={`url(#fui-swatch-${uid})`} />
-      </svg>
-    );
-  }
+/** A series' colour on its way to whatever draws the series, so that what is hidden can lose it. */
+const inked = (color: string | undefined) => (color ? ({ "--fui-series": color } as CSSProperties) : undefined);
+
+/** The key of a series, drawn as the series is. */
+export function Swatch({ color, pattern = "solid", className, style, ...props }: SwatchProps) {
+  const square = pattern === "solid";
   return (
-    <span
+    <svg
       aria-hidden
+      {...props}
       className={classes("fui-chart-swatch", className)}
-      data-pattern={pattern === "dashed" ? "dashed" : undefined}
-      style={pattern === "dashed" ? { borderColor: color } : { background: color }}
-    />
+      data-pattern={pattern}
+      style={{ ...inked(color), ...style }}
+      viewBox={square ? "0 0 10 10" : "0 0 14 10"}
+    >
+      <path className="fui-chart-series" d={square ? "M5 10V0" : "M0 5H14"} strokeDasharray={pattern === "dashed" ? "5 4" : undefined} strokeWidth={square ? 10 : 2} />
+    </svg>
   );
 }
 
-export type LegendItemProps = {
-  /** The series' name. A screen reader hears it in the toggle's own name ("Hide requests"). */
+export type LegendItemProps = Omit<ComponentProps<"span">, "children" | "color" | "onToggle"> & {
+  /** The series' name, and so the name of its key. */
   label: ReactNode;
   color?: string;
   pattern?: SwatchPattern;
-  /** Shown in the legend but off the chart: struck through, its key dimmed. */
+  /** Named in the legend and off the chart: struck through, with a grey key. */
   hidden?: boolean;
-  /** Given, the item toggles its series: a button with `aria-pressed`, as the chart's own legend has. */
+  /** Puts the series on the chart or takes it off. With it, or with `onOnly`, the item is a button that says in `aria-pressed` whether it is on. */
   onToggle?: (shown: boolean) => void;
-  /** Given, an "Only" key beside the toggle, which leaves this series alone on the chart. */
+  /** What a press does then: it leaves the series alone on the chart, or brings the others back. `onToggle` is left for a press with a modifier key. */
   onOnly?: () => void;
-  /** The words of the toggle and of "Only". A `LabelsProvider` sets them (scope `chart`). */
+  /** @deprecated 0.14: a key has no words but the name of its series. */
   labels?: Partial<SeriesChartLabels>;
-  className?: string;
 };
 
-/** One row of a legend: a key and a name, static or a toggle (and an "Only" beside it) as a chart's own legend is. */
-export function LegendItem({ label, color, pattern = "solid", hidden = false, onToggle, onOnly, labels: ownLabels, className }: LegendItemProps) {
-  const labels = useLabels("chart", CHART_LABELS, ownLabels);
-  const name = typeof label === "string" ? label : undefined;
-  const words = <span data-hidden={hidden ? "" : undefined}>{label}</span>;
-  if (!onToggle) {
-    return (
-      <span className={classes("fui-chart-legend-item", className)}>
-        <span className="fui-chart-legend-static">
-          <Swatch color={color} pattern={pattern} />
-          {words}
-        </span>
-      </span>
-    );
-  }
+/** One series of a legend: its key and its name, to read or to press. */
+export function LegendItem({ label, color, pattern = "solid", hidden = false, onToggle, onOnly, labels: _, className, style, ...props }: LegendItemProps) {
+  const content = (
+    <>
+      <Swatch pattern={pattern} />
+      <span>{label}</span>
+    </>
+  );
+  const press = (event: MouseEvent) => {
+    if (onOnly && !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)) onOnly();
+    else onToggle?.(hidden);
+  };
   return (
-    <span className={classes("fui-chart-legend-item", className)}>
-      <button
-        type="button"
-        aria-pressed={!hidden}
-        aria-label={name ? (hidden ? labels.show(name) : labels.hide(name)) : undefined}
-        className="fui-chart-legend-toggle"
-        onClick={() => onToggle(hidden)}
-      >
-        <Swatch color={color} pattern={pattern} />
-        {words}
-      </button>
-      {onOnly ? (
-        <button type="button" aria-label={name ? labels.showOnly(name) : undefined} className="fui-chart-legend-only" onClick={onOnly}>
-          {labels.only}
+    <span {...props} className={classes("fui-chart-legend-item", className)} data-hidden={hidden || undefined} style={{ ...inked(color), ...style }}>
+      {onToggle || onOnly ? (
+        <button aria-pressed={!hidden} className="fui-chart-legend-toggle" onClick={press} type="button">
+          {content}
         </button>
-      ) : null}
+      ) : (
+        <span className="fui-chart-legend-static">{content}</span>
+      )}
     </span>
   );
 }
 
 export type ChartLegendProps = ComponentProps<"div">;
 
-/** The legend under a chart, or beside a visual of the host's own: `LegendItem` goes inside, `Swatch` paints its key. */
+/** The legend over a chart, or beside a visual of the host's own: `LegendItem` goes inside. */
 export function ChartLegend({ className, ...props }: ChartLegendProps) {
-  return <div className={classes("fui-chart-legend", className)} {...props} />;
+  return <div role="group" {...props} className={classes("fui-chart-legend", className)} />;
 }
 
 export type ColorRampLabels = {
@@ -422,13 +464,13 @@ export type ColorRampProps = Omit<ComponentProps<"div">, "children"> & {
   max: number;
   /** The colours across the ramp, in order: token colours (`var(--brand)`, `var(--chart-1)`) or any CSS colour. */
   stops: string[];
-  /** How many cells the bar is painted with, 8 to 12 (10 unless given): a stepped ramp, which is data, not a gradient. */
+  /** How many cells the bar is painted with, from 2 to 12: a ramp that encodes a value is stepped, not a gradient. */
   steps?: number;
   /** Ticks under the bar: a value between `min` and `max`, and the word under it. */
   marks?: ColorRampMark[];
   /** What the colour means ("Requests per minute"). */
   label?: ReactNode;
-  /** How the ends and the ticks are written; the reader's digits unless given. */
+  /** How the ends are written. Without it, as numbers of the locale. */
   format?: (value: number) => string;
   /** The bar's text alternative. A `LabelsProvider` sets it (scope `colorRamp`). */
   labels?: Partial<ColorRampLabels>;
@@ -489,66 +531,4 @@ export function rampColors(stops: string[], steps = 10): string[] {
     if (mix === 0) return stops[low]!;
     return `color-mix(in oklab, ${stops[low]} ${Math.round((1 - mix) * 100)}%, ${stops[high]})`;
   });
-}
-
-
-function SeriesTooltip({
-  active,
-  payload,
-  label,
-  paints,
-  titleKey,
-  yFormat,
-  labels,
-}: {
-  paints: ReadonlyMap<string, string>;
-  labels: SeriesChartLabels;
-  active?: boolean;
-  label?: unknown;
-  titleKey?: string;
-  yFormat: (value: number) => string;
-  payload?: ReadonlyArray<{
-    name?: unknown;
-    value?: unknown;
-    color?: string;
-    payload?: Record<string, unknown>;
-  }>;
-}) {
-  if (!active || !payload?.length) return null;
-  const row = payload[0]?.payload;
-  const title = titleKey && row ? row[titleKey] : label;
-  const rows = payload.filter((item) => numeric(item.value) !== 0);
-  const total = payload.reduce((sum, item) => sum + numeric(item.value), 0);
-  return (
-    <div className="fui-chart-tip">
-      <p className="fui-chart-tip-title">{String(title ?? "")}</p>
-      {rows.length ? (
-        <ul className="fui-chart-tip-list">
-          {rows.map((item, index) => (
-            // By position: two series may carry the same label.
-            <li className="fui-chart-tip-row" key={index}>
-              <span className="fui-chart-tip-name">
-                <Swatch color={paints.get(String(item.name ?? "")) ?? item.color} />
-                <span>{String(item.name ?? "")}</span>
-              </span>
-              <span className="fui-chart-tip-value">{yFormat(numeric(item.value))}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>{labels.noValue}</p>
-      )}
-      {payload.length > 1 ? (
-        <p className="fui-chart-tip-total">
-          <span>{labels.total}</span>
-          <span>{yFormat(total)}</span>
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-function numeric(value: unknown): number {
-  const next = typeof value === "number" ? value : Number(value ?? 0);
-  return Number.isFinite(next) ? next : 0;
 }

@@ -65,9 +65,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const series = [
-  { month: "Jun", requests: 420, cost: 18 },
-  { month: "Jul", requests: 610, cost: 24 },
-  { month: "Aug", requests: 540, cost: 21 },
+  { month: "Jun", requests: 420, errors: 18 },
+  { month: "Jul", requests: 610, errors: 24 },
+  { month: "Aug", requests: 540, errors: 21 },
 ];
 
 function CatalogueGallery() {
@@ -154,19 +154,17 @@ function CatalogueGallery() {
         <p className="catalogue-row">
           <Spinner /> Refreshing the pool
         </p>
-        <div className="fui-carousel-frame">
-          <Carousel aria-label="Citations">
-            <CarouselContent>
-              {["Usage report", "Account list"].map((item) => (
-                <CarouselItem key={item}>
-                  <div className="catalogue-slide">{item}</div>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
-          </Carousel>
-        </div>
+        <Carousel aria-label="Citations">
+          <CarouselContent>
+            {["Usage report", "Account list"].map((item) => (
+              <CarouselItem key={item}>
+                <div className="catalogue-slide">{item}</div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
         <Separator />
         <Field label="Workspace">
           <Combobox items={["North", "South"]}>
@@ -198,9 +196,9 @@ function CatalogueGallery() {
           xKey="month"
           series={[
             { key: "requests", label: "Requests" },
-            { key: "cost", label: "Cost" },
+            { key: "errors", label: "Errors" },
           ]}
-          caption="Synthetic requests and cost by month"
+          caption="Synthetic requests and errors by month"
           height={220}
         />
       </section>

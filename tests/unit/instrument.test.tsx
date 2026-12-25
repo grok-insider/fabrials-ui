@@ -108,8 +108,7 @@ test("the label voice is the sans, and mono is left to what is copied exactly", 
     .filter((selector) => selector !== ".fui-code-panel-title"); // a path, which is copied exactly
   for (const word of ["label", "title", "count", "time", "clock", "percent", "stat", "badge", "meta", "axis", "legend"])
     assert.deepEqual(mono.filter((selector) => new RegExp(`-${word}\\b`).test(selector)), [], word);
-  const chart = readFileSync(new URL("../../packages/ui/src/chart.tsx", import.meta.url), "utf8");
-  assert.equal((chart.match(/fontFamily: "var\(--fui-font-label\)"/g) ?? []).length, 2);
+  assert.equal(declared(styles, ".fui-chart-frame")["font-family"], "var(--fui-font-label)");
 });
 
 test("corner marks and the ruler keep a form in forced colors, and the guides step aside", () => {
@@ -119,19 +118,6 @@ test("corner marks and the ruler keep a form in forced colors, and the guides st
   assert.equal(forced(".fui-meter-tick-on").stroke, "CanvasText");
   assert.equal(forced(".fui-meter-mark")["border-color"], "Highlight");
   assert.equal(forced(".fui-grid-guides").display, "none");
-});
-
-test("chart series default to solid hues and use patterns only on request, preserving explicit colours", async () => {
-  const { SeriesChart } = await import("../../packages/ui/src");
-  const data = [{ day: "Mon", a: 1, b: 2, c: 3 }];
-  const series = [{ key: "a" }, { key: "b" }, { key: "c", color: "var(--chart-4)" }];
-  const html = renderToStaticMarkup(<SeriesChart data={data} xKey="day" series={series} caption="Test" texture="dither" />);
-  assert.match(html, /<svg aria-hidden="true" focusable="false" class="fui-chart-swatch"[^>]*><rect width="10" height="10" fill="url\(#fui-dither-[\w-]+-a\)"/);
-  assert.match(html, /fill="url\(#fui-dither-[\w-]+-b\)"/);
-  assert.match(html, /<span aria-hidden="true" class="fui-chart-swatch" style="background:var\(--chart-4\)"/);
-  const solid = renderToStaticMarkup(<SeriesChart data={data} xKey="day" series={series} caption="Test" />);
-  assert.doesNotMatch(solid, /fui-dither-/);
-  assert.match(solid, /background:var\(--chart-1\)/);
 });
 
 test("a theme is a scheme: every colour is written once for both, and data-theme=system follows the reader's with no script", () => {

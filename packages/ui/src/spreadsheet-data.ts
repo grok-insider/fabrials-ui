@@ -28,6 +28,8 @@ export type Worksheet = {
   merges?: SheetMerge[];
   /** Rows and columns that stay in view (the file's frozen panes). */
   frozen?: { rows?: number; columns?: number };
+  /** The reader stopped before the end of the sheet, and the viewer says so. */
+  truncated?: boolean;
 };
 
 export type Workbook = { sheets: Worksheet[] };

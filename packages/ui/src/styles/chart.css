@@ -2,73 +2,114 @@
 @layer components {
   .fui-chart {
     display: grid;
-    gap: var(--fui-space-3);
+    gap: var(--fui-space-1);
     min-width: 0;
   }
+  /* The font is that of the texts of the plot, which are measured in it. */
   .fui-chart-frame {
-    width: 100%;
+    position: relative;
     min-width: 0;
+    font-family: var(--fui-font-label);
+    font-size: var(--fui-text-label);
+    touch-action: pan-y pinch-zoom;
   }
-  /* Recharts 3 paints the plot as an svg with role="application" and tabindex="0" (its keyboard layer: the arrows move the
-     tooltip). A mouse click focuses it too, and there the ring is noise; for the keyboard it is the only sign of where focus is.
-     The ring is inset because the panels that hold a chart clip their overflow. */
-  .fui-chart-frame :is(.recharts-surface, .recharts-wrapper):focus:not(:focus-visible) {
-    outline: none;
+  /* The scale reads from left to right in every language, and a name in the direction of its own letters. */
+  .fui-chart-plot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    direction: ltr;
+    cursor: default;
+    user-select: none;
   }
-  .fui-chart-frame :is(.recharts-surface, .recharts-wrapper):focus-visible {
-    outline: 2px solid var(--fui-focus);
-    outline-offset: -2px;
+  .fui-chart-plot text {
+    fill: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: plaintext;
   }
+  .fui-chart-grid {
+    stroke: var(--fui-separator);
+  }
+  .fui-chart-zero,
+  .fui-chart-cursor {
+    stroke: var(--fui-mark);
+  }
+  .fui-chart-cursor[data-band] {
+    stroke: var(--fui-fill);
+  }
+  /* A key has room round it to be pressed, so the row starts that much earlier: the first swatch stands on the edge of the plot. */
   .fui-chart-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--fui-space-1) var(--fui-space-3);
+    column-gap: var(--fui-space-1);
+    margin-inline-start: calc(-1 * var(--fui-space-1-5));
   }
   .fui-chart-legend-item {
     display: inline-flex;
-    align-items: center;
   }
-  .fui-chart-legend-toggle,
-  .fui-chart-legend-only,
-  .fui-chart-legend-reset {
+  .fui-chart-legend-static,
+  .fui-chart-legend-toggle {
     display: inline-flex;
     align-items: center;
-    gap: var(--fui-space-2);
-    min-height: 2rem;
+    gap: var(--fui-space-1-5);
+    min-block-size: 2rem;
     padding: 0 var(--fui-space-1-5);
     border: 0;
     border-radius: var(--fui-radius-sm);
     background: transparent;
-    color: var(--foreground);
-    font: inherit;
+    color: var(--muted-foreground);
     font-family: var(--fui-font-label);
     font-size: var(--fui-text-label);
     letter-spacing: var(--fui-tracking-label);
+    text-align: start;
+  }
+  .fui-chart-legend-toggle {
     cursor: pointer;
   }
-  .fui-chart-legend-toggle [data-hidden] {
-    color: var(--muted-foreground);
+  .fui-chart-legend-item[data-hidden] {
     text-decoration: line-through;
   }
-  .fui-chart-legend-toggle[aria-pressed="false"] .fui-chart-swatch {
-    opacity: 0.35;
+  .fui-chart-legend-item[data-hidden] .fui-chart-swatch {
+    --fui-series: var(--fui-mark);
   }
-  .fui-chart-legend-only {
-    color: var(--muted-foreground);
-  }
-  .fui-chart-legend-reset {
-    font-weight: var(--fui-weight-medium);
-  }
+  /* A swatch and a series of the plot are drawn by the same stroke. */
   .fui-chart-swatch {
     display: block;
     flex-shrink: 0;
-    width: 0.625rem;
-    height: 0.625rem;
+    block-size: 0.625rem;
+  }
+  .fui-chart-series,
+  .fui-chart-dot {
+    fill: none;
+    stroke: var(--fui-series, currentColor);
+    stroke-linejoin: round;
+  }
+  .fui-chart-dot {
+    stroke-linecap: round;
+  }
+  /* The tip stands beside the crosshair, on the side with more room. Where that is not enough what is before it gives way, so the
+     tip never leaves the plot. */
+  .fui-chart-tips {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: start;
+    pointer-events: none;
+  }
+  .fui-chart-tips::before {
+    flex: 0 1 calc(var(--fui-chart-beside) + var(--fui-space-2));
+    content: "";
+  }
+  .fui-chart-tips:is([data-edge="right"]:dir(ltr), [data-edge="left"]:dir(rtl)) {
+    flex-direction: row-reverse;
   }
   .fui-chart-tip {
     display: grid;
     gap: var(--fui-space-2);
-    min-width: 12rem;
+    min-width: 8rem;
+    max-width: 100%;
     padding: var(--fui-space-2) var(--fui-space-3);
     border: 1px solid var(--fui-overlay-border);
     border-radius: var(--fui-radius-md);
@@ -80,8 +121,10 @@
     font-size: var(--fui-text-xs);
     font-variant-numeric: tabular-nums;
   }
-  .fui-chart-tip-title {
+  .fui-chart-tip p {
     margin: 0;
+  }
+  .fui-chart-tip-title {
     font-weight: var(--fui-weight-semibold);
   }
   .fui-chart-tip-list {
@@ -100,8 +143,12 @@
   .fui-chart-tip-name {
     display: flex;
     align-items: center;
-    gap: var(--fui-space-2);
+    gap: var(--fui-space-1-5);
     min-width: 0;
+  }
+  .fui-chart-tip-name,
+  .fui-chart-tip-none {
+    color: var(--muted-foreground);
   }
   .fui-chart-tip-name > span:last-child {
     overflow: hidden;
@@ -115,60 +162,42 @@
     display: flex;
     justify-content: space-between;
     gap: var(--fui-space-4);
-    margin: 0;
     padding-top: var(--fui-space-2);
     border-top: 1px solid var(--border);
     font-weight: var(--fui-weight-semibold);
   }
   @media (hover: hover) and (pointer: fine) {
-    .fui-chart-legend-only:hover {
+    .fui-chart-legend-toggle:hover {
+      background: var(--fui-fill);
       color: var(--foreground);
-    }
-    .fui-chart-legend-toggle:hover,
-    .fui-chart-legend-only:hover,
-    .fui-chart-legend-reset:hover {
-      background: var(--accent);
     }
   }
   @media (max-width: 767px), (pointer: coarse) {
-    .fui-chart-legend-toggle,
-    .fui-chart-legend-only,
-    .fui-chart-legend-reset {
-      min-height: 2.75rem;
+    .fui-chart-legend-toggle {
+      min-block-size: 2.75rem;
     }
   }
   @media (forced-colors: active) {
-    /* 1. Marks whose colour is the information: they keep it, with an edge that shows on any Canvas. */
-    .fui-chart-swatch {
-      forced-color-adjust: none;
-      outline: 1px solid CanvasText;
-      outline-offset: -1px;
+    /* A drawing is not repainted: it keeps the theme's colours, which may not show on the reader's Canvas. That of a series goes
+       halfway to their ink, and what tells it from the others is the rhythm of its stroke. */
+    .fui-chart-series,
+    .fui-chart-dot {
+      stroke: color-mix(in oklab, var(--fui-series, CanvasText), CanvasText);
     }
-    /* The plot's text is SVG paint, which is not repainted either: it keeps the theme's muted ink, unreadable on a Canvas that is
-       not the theme's (a light page under a dark high-contrast palette). Recharts writes that ink into the text's style attribute
-       (since 3.11), which only an important rule reaches. */
-    .fui-chart-frame .recharts-surface text {
-      fill: CanvasText !important;
+    .fui-chart .fui-chart-series {
+      stroke-dasharray: var(--fui-chart-form);
     }
-  }
-  /* A legend a host draws beside its own visual: the same row as the chart's, without the toggle. */
-  .fui-chart-legend-static {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-block-size: 2rem;
-    padding: 0 var(--fui-space-1-5);
-    color: var(--foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    letter-spacing: var(--fui-tracking-label);
-  }
-  /* A dashed series is a dashed rule, not a square: the colour is the one the host gave. */
-  .fui-chart-swatch[data-pattern="dashed"] {
-    align-self: center;
-    block-size: 0;
-    border-block-start: 2px dashed currentColor;
-    background: none;
+    .fui-chart-plot text {
+      fill: CanvasText;
+    }
+    .fui-chart-grid,
+    .fui-chart-cursor[data-band] {
+      stroke: color-mix(in srgb, CanvasText 25%, Canvas);
+    }
+    .fui-chart-zero,
+    .fui-chart-cursor:not([data-band]) {
+      stroke: CanvasText;
+    }
   }
   .fui-sparkline {
     display: block;
@@ -429,7 +458,6 @@
     block-size: 0.5rem;
     overflow: hidden;
     border-radius: var(--fui-radius-xs);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fui-control-border) 45%, transparent);
   }
   .fui-color-ramp-bar > span {
     flex: 1 1 0;
@@ -476,7 +504,6 @@
   @media (forced-colors: active) {
     /* The ramp's cells are the data, so they keep their colour and the bar takes a CanvasText edge. */
     .fui-color-ramp-bar {
-      box-shadow: none;
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }

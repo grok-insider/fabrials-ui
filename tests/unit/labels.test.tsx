@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -12,6 +12,11 @@ import {
   BulkActionsRoot,
   BulkActionsStatus,
   Calendar,
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
   CodePanel,
   CodeTabs,
   CollectionToolbar,
@@ -232,7 +237,7 @@ test("useLabels: the default, then the provider, then the component's own", () =
   // Another scope's words do not leak in.
   assert.equal(
     render(
-      <LabelsProvider labels={{ chart: { only: "Solo" } }}>
+      <LabelsProvider labels={{ chart: { total: "Suma" } }}>
         <Probe />
       </LabelsProvider>,
     ),
@@ -242,11 +247,13 @@ test("useLabels: the default, then the provider, then the component's own", () =
 
 test("the words of every scope have a type that a product can import", () => {
   const source = (name: string) => readFileSync(new URL(`../../packages/ui/src/${name}`, import.meta.url), "utf8");
+  const file = (module: string) => (existsSync(new URL(`../../packages/ui/src/${module}.tsx`, import.meta.url)) ? `${module}.tsx` : `${module}.ts`);
   const index = source("index.ts");
+  const published = [index, ...[...index.matchAll(/^export \* from "\.\/(.+)";$/gm)].map(([, module]) => source(file(module!)))];
   const scopes = [...source("labels.tsx").matchAll(/^import type \{ (.+) \} from "\.\/(.+)";$/gm)];
   assert.ok(scopes.length > 20, "the scopes import their types one module to a line");
   for (const [, names, module] of scopes) {
-    const missing = names!.split(", ").filter((name) => !index.includes(`export * from "./${module}"`) && !new RegExp(`\\b${name}\\b`).test(index));
+    const missing = names!.split(", ").filter((name) => !published.some((text) => new RegExp(`^export (?:type|interface) ${name}\\b|^export (?:type )?\\{[^}]*\\b${name}\\b`, "m").test(text)));
     assert.deepEqual(missing, [], module);
   }
 });
@@ -272,7 +279,7 @@ test("nested providers merge by scope and by key; the inner one wins", () => {
   assert.equal(
     render(
       <LabelsProvider labels={scope({ a: "outer a" })}>
-        <LabelsProvider labels={{ chart: { only: "Solo" } }} locale="es">
+        <LabelsProvider labels={{ chart: { total: "Suma" } }} locale="es">
           <Probe />
         </LabelsProvider>
       </LabelsProvider>,
@@ -316,26 +323,43 @@ const DATA = [
   { day: "Tue", input: 1800.5, output: 650 },
 ];
 
-test("SeriesChart: the table, the legend and its keys take their words from labels", () => {
+test("SeriesChart: the table and the empty plot take their words from labels", () => {
   translates({
     scope: "chart",
-    labels: {
-      label: "Etiqueta",
-      hide: (series: string) => `Ocultar ${series}`,
-      show: (series: string) => `Mostrar ${series}`,
-      showOnly: (series: string) => `Mostrar solo ${series}`,
-      only: "Solo",
-    },
-    english: ["Label", "Hide Input", "Hide Output", "Show only Input", "Only"],
-    translated: ["Etiqueta", "Ocultar Input", "Ocultar Output", "Mostrar solo Input", "Solo"],
-    draw: (labels) => <SeriesChart caption="Tokens" data={DATA} labels={labels} series={SERIES} xKey="day" />,
+    labels: { empty: "Sin datos.", label: "Etiqueta" },
+    english: ["No data to show.", "Label"],
+    translated: ["Sin datos.", "Etiqueta"],
+    draw: (labels) => (
+      <>
+        <SeriesChart caption="Tokens" data={DATA} labels={labels} series={SERIES} xKey="day" />
+        <SeriesChart caption="Tokens" data={[]} labels={labels} series={SERIES} xKey="day" />
+      </>
+    ),
   });
 });
 
-test("SeriesChart writes plain digits without a locale and the locale's with one; yFormat always wins", () => {
-  const plain = render(<SeriesChart caption="Tokens" data={DATA} series={SERIES} xKey="day" />);
-  assert.match(plain, /<td>1200<\/td><td>400<\/td>/);
-  assert.match(plain, /<td>1800\.5<\/td>/);
+test("Carousel: what it is, what a slide is and its two keys take their words from labels", () => {
+  translates({
+    scope: "carousel",
+    labels: { role: "carrusel", slideRole: "diapositiva", previous: "Diapositiva anterior", next: "Diapositiva siguiente" },
+    english: ["carousel", "slide", "Previous slide", "Next slide"],
+    translated: ["carrusel", "diapositiva", "Diapositiva anterior", "Diapositiva siguiente"],
+    draw: (labels) => (
+      <Carousel aria-label="Informes" labels={labels}>
+        <CarouselContent>
+          <CarouselItem>Uso</CarouselItem>
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
+      </Carousel>
+    ),
+  });
+});
+
+test("SeriesChart groups its numbers in English and in the locale it is given; yFormat always wins", () => {
+  const english = render(<SeriesChart caption="Tokens" data={DATA} series={SERIES} xKey="day" />);
+  assert.match(english, /<td>1,200<\/td><td>400<\/td>/);
+  assert.match(english, /<td>1,800\.5<\/td>/);
   const spanish = render(<SeriesChart caption="Tokens" data={DATA} locale="es" series={SERIES} xKey="day" />);
   assert.match(spanish, /<td>1200<\/td>/, "Spanish does not group four digits");
   assert.match(spanish, /<td>1800,5<\/td>/);
