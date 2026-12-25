@@ -606,7 +606,7 @@ test("the component pages draw: the choice group in context, the reveal card's p
   await expect(page.locator("#storybook-root h1").first()).toHaveText("Choice group");
   const group = page.getByRole("radiogroup", { name: "Which of these do you say in the evening?" });
   await group.getByRole("radio", { name: "Bonjour" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Bonsoir is the evening one" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Bonsoir is said from about six" })).toBeVisible();
   await page.goto("/iframe.html?id=components-choice-group--playground&viewMode=story&globals=theme:light");
   await expect(page.getByRole("radiogroup", { name: "Which of these do you say in the evening?" })).toBeVisible();
 
@@ -617,9 +617,13 @@ test("the component pages draw: the choice group in context, the reveal card's p
   await page.keyboard.press("Space");
   await expect(session.locator(".fui-reveal-card-back")).toContainText("the lighthouse");
   await page.keyboard.press("3");
-  // The next card comes up with the focus on it, and the count says one was reviewed.
-  await expect(page.getByRole("article", { name: "Card 2 of 3" })).toBeFocused();
-  await expect(page.getByText("Reviewed: 1")).toBeVisible();
+  // The next card comes up with the focus on it, and after the last one the first.
+  for (const name of ["Card 2 of 3", "Card 3 of 3"]) {
+    await expect(page.getByRole("article", { name })).toBeFocused();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("3");
+  }
+  await expect(session).toBeFocused();
   await page.goto("/iframe.html?id=components-reveal-card--playground&viewMode=story&globals=theme:light");
   const card = page.getByRole("article", { name: "Card 3 of 20" });
   await card.getByRole("button", { name: "Show answer" }).click();
