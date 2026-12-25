@@ -30,6 +30,7 @@
     display: flex;
   }
   .fui-select-icon svg,
+  .fui-date-picker-trigger svg,
   .fui-select-rows > .fui-menu-scroll-arrow svg {
     inline-size: 1rem;
     block-size: 1rem;
