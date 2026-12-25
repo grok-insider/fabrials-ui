@@ -2,7 +2,7 @@
 // What the pieces of the accounts and usage family share: their words, their clock, and the lines they are made of.
 
 import { useMemo, type ComponentProps, type ReactNode } from "react";
-import { CircleAlert, TriangleAlert } from "lucide-react";
+import { OctagonX, TriangleAlert } from "lucide-react";
 import {
   LocalTime,
   PageHeader,
@@ -127,7 +127,7 @@ export function Fact({ term, children }: { term: ReactNode; children: ReactNode 
 
 /** A failure or a warning, in one line of plain ink with a glyph in the ink of its tone. */
 export function Notice({ tone = "danger", className, children, ...props }: ComponentProps<"p"> & { tone?: "danger" | "warning" }) {
-  const Glyph = tone === "danger" ? CircleAlert : TriangleAlert;
+  const Glyph = tone === "danger" ? OctagonX : TriangleAlert;
   return (
     <p {...props} className={classes("fb-notice", className)} data-tone={tone}>
       <Glyph aria-hidden />

@@ -217,7 +217,8 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
     gap: var(--fui-space-4);
   }
-  /* The rows of an account that has its plate already: they take its text's line, and a hairline stands between two. */
+  /* The rows of an account that has its plate already: they take its text's line, and a hairline stands between two. The first one
+     starts and the last one ends where the plate's text does. */
   .fb-synchronized-list[data-linked] {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -231,6 +232,12 @@
   }
   .fb-synchronized-list[data-linked] > .fui-card > * {
     padding-inline: 0;
+  }
+  .fb-synchronized-list[data-linked] > :first-child > .fui-card-header {
+    padding-block-start: 0;
+  }
+  .fb-synchronized-list[data-linked] > :last-child > .fui-card-caption {
+    padding-block-end: 0;
   }
   .fb-local-history {
     display: grid;
