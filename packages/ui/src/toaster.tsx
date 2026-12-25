@@ -44,13 +44,13 @@ const timeoutOf = (time: number) => (Number.isFinite(time) && document.visibilit
 
 let count = 0;
 /** The last error with no id of its own: said again, it takes the place of the first instead of standing beside it. */
-let lastError: { id: string; title: ReactNode } | undefined;
+let lastError: { id: string; title: ReactNode; description: ReactNode } | undefined;
 
 function show(type: ToastType | undefined, title: ReactNode, { id: given, description, duration, action, cancel }: ToastOptions = {}) {
   const id = String(given ?? `toast-${++count}`);
   if (type === "error" && given == null) {
-    if (lastError && lastError.title === title) dismiss(lastError.id);
-    lastError = { id, title };
+    if (lastError && lastError.title === title && lastError.description === description) dismiss(lastError.id);
+    lastError = { id, title, description };
   }
   const time = duration ?? (action || type === "error" || type === "loading" ? Infinity : 6000);
   tell((manager) => manager.add({ id, type, title, description, timeout: timeoutOf(time), data: { action, cancel, time } }));

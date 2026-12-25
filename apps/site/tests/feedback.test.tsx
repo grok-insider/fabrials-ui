@@ -736,6 +736,18 @@ describe("toast", () => {
     await waitFor(() => expect(notice("Could not copy")).toBeNull());
   });
 
+  it("an error with the same title and another reason stands beside the first; said again whole it does not", async () => {
+    render(<Toaster />);
+    const say = (reason: string) => act(() => void toast.error("Could not save", { description: reason }));
+    say("Key one is locked.");
+    say("Key two has expired.");
+    expect(await screen.findByText("Key two has expired.")).toBeTruthy();
+    expect(screen.getByText("Key one is locked.")).toBeTruthy();
+    say("Key two has expired.");
+    await waitFor(() => expect(screen.getAllByText("Key two has expired.")).toHaveLength(1));
+    expect(screen.getAllByRole("dialog")).toHaveLength(2);
+  });
+
   it("closes after its action unless the action prevents that, and has no X beside a key that closes it", async () => {
     const user = userEvent.setup();
     render(<Toaster />);
