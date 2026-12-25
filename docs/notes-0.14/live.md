@@ -24,6 +24,29 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 ### Recorder panel
 
 - **One row that keeps its height**, 68 px and 76 with 44 px keys, from the microphone to the take. What happened is on the row; what to do and the other way to answer are in a line under it. The plate is `.fui-recorder-row`: the root has no padding, edge or background. `data-status`, `data-pending` and the way the focus follows the steps stay.
+- **`RecorderPanelView` is gone**, and its type `RecorderPanelViewProps`. `RecorderPanel` takes a `recorder`, which is a plain object, so a story or a test passes one it made up:
+
+  ```tsx
+  const recorder: Recorder = {
+    status: "recording",
+    elapsedMs: 7_000,
+    level: createSignal(0.6),
+    maxDurationMs: 40_000,
+    blob: null,
+    url: null,
+    durationMs: 0,
+    tooShort: false,
+    autoStopped: false,
+    failure: null,
+    supported: true,
+    start: async () => {},
+    stop: () => {},
+    reset: () => {},
+  };
+
+  <RecorderPanel recorder={recorder} />;
+  ```
+
 - `showLevel` is gone: the bars follow the voice. `useRecorder({ level: false })` measures nothing, and the bars stay at rest.
 - `onAgain` is gone. What has to go with a dropped take goes when `recorder.status` is no longer `"recorded"`.
 - `pending` takes the keys away until the work ends; the primary key used to stay, busy.

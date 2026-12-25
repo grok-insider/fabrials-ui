@@ -7,7 +7,6 @@ import {
   ClipError,
   ClipNote,
   RecorderPanel,
-  RecorderPanelView,
   SpeedToggle,
   canRecord,
   claimSound,
@@ -558,11 +557,6 @@ test("the recorder: words, digits and the name are the host's", () => {
   assert.equal(step(panel("idle", {}, { hint: null })).row, "Spoken answer ");
   assert.equal(step(panel("idle", {}, { hint: "in Spanish" })).row, "Spoken answer in Spanish");
   assert.match(panel("idle", {}, { className: "mine", id: "answer" }), /^<div [^>]*id="answer"[^>]*class="fui-recorder mine"|^<div [^>]*class="fui-recorder mine"[^>]*id="answer"/);
-});
-
-test("the recorder's view is the same row in the state it is given", () => {
-  const given = renderToStaticMarkup(<RecorderPanelView durationMs={7_400} maxDurationMs={40_000} onSubmit={() => {}} status="recorded" takeUrl="blob:take" />);
-  assert.equal(given, panel("recorded", {}, { fallback: undefined }));
 });
 
 test("the recorder hook renders on the server as idle, not as a browser that cannot record", () => {

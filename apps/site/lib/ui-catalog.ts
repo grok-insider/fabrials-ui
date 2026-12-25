@@ -3255,7 +3255,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "Recorder panel",
     "Composition",
     "A spoken answer in one row: record, stop, listen back, then use the take or record again.",
-    ["RecorderPanel", "RecorderPanelView", "useRecorder", "canRecord"],
+    ["RecorderPanel", "useRecorder", "canRecord"],
     [
       ["RecorderPanel.recorder", "Recorder", "What `useRecorder` returns. It is a plain object: a test or a story passes one it made up."],
       ["RecorderPanel.onSubmit", "((blob: Blob, take: RecorderTake) => void)", "Takes the recording. What happens to it, an upload or a transcription, is yours."],
@@ -3268,7 +3268,6 @@ export const uiCatalog: UiCatalogItem[] = [
       ["RecorderPanel.disabled", "boolean", "Something else on the screen is working: no recording starts, and none is used or dropped. Default false."],
       ["RecorderPanel.locale", "LocalesArgument", "The language of the clock's digits. By default that of `LabelsProvider`."],
       ["RecorderPanel.labels", "Partial<RecorderLabels>", "Every word of the panel. A failure has two: a short sentence for the row, and under it what to do."],
-      ["RecorderPanelView.status", "RecorderStatus", "The same row in a state you give it, for a story or a test. Its other props are what a recorder would say, and a callback for each key."],
       ["useRecorder(options)", "Recorder", "One take at a time: `status`, `elapsedMs`, `level`, `blob`, `url`, `durationMs`, `tooShort`, `autoStopped`, `failure`, `supported`, `start`, `stop` and `reset`."],
       ["useRecorder.maxDurationMs", "number", "Where it stops itself. Default 120000."],
       ["useRecorder.minDurationMs", "number", "A shorter take is a slip of the finger: it is dropped, and `tooShort` says so. Default 700."],
