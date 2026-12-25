@@ -40,7 +40,7 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-const retry = "M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5";
+const retry = "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5";
 const terminal = "m4 17 6-6-6-6M12 19h8";
 const globe = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20";
 const clip = "m21 12-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8";

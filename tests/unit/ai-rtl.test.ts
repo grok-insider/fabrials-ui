@@ -12,19 +12,18 @@ const active = "(forced-colors: active)";
 const FORCED = [
   ".fui-activity-dot",
   ".fui-activity-icon[data-live] .fui-activity-dot::after",
-  '.fui-attachment[data-status="error"]',
-  '.fui-attachment[data-variant="grid"] .fui-attachment-remove:not(:focus-visible)',
+  ".fui-attachment",
+  ".fui-attachment-ring",
   '.fui-chat-message[data-role="user"] > .fui-chat-message-body',
-  ".fui-citation-chip",
   ".fui-citation-chip[data-active]::after",
-  ".fui-composer:has(.fui-composer-input:focus-visible)",
-  '.fui-composer-pill[data-state="on"]',
+  ".fui-composer:has(> .fui-composer-input:focus-visible)",
+  ".fui-composer[data-disabled]",
   '.fui-composer-pill[data-state="on"]::after',
+  ".fui-editable-message:has(> .fui-composer-input:focus-visible)",
+  ".fui-message-failure > svg",
   ".fui-search-step-rail::before",
   ".fui-search-step[data-live] .fui-search-step-badge",
-  ".fui-source-card[data-active]",
   ".fui-source-card[data-active]::before",
-  ".fui-source-number",
 ];
 const forced = (selector: string) => declared(styles, selector, active);
 
@@ -130,9 +129,8 @@ test("what follows the reading direction is written from the inline start", () =
     ['.fui-markdown :is(th, [data-streamdown="table-header-cell"])', { "text-align": "start" }],
     [".fui-activity-trigger", { "margin-inline-start": "calc(-1 * var(--fui-space-2))", "text-align": "start" }],
     [".fui-activity-body", { "margin-inline": "var(--fui-space-2) 0", "padding-inline-start": "var(--fui-space-3)", "border-inline-start": "1px solid var(--border)" }],
-    ['.fui-chat-message:not([data-role="user"]) > .fui-message-actions', { "margin-inline-start": "calc(-1 * var(--fui-space-2))" }],
-    ['.fui-attachment[data-variant="grid"] .fui-attachment-remove', { "inset-inline-end": "var(--fui-space-1-5)" }],
-    [".fui-sources-preview-item + .fui-sources-preview-item", { "margin-inline-start": "-0.25rem" }],
+    ['.fui-chat-message:not([data-role="user"]) > .fui-message-actions', { "margin-inline-start": "calc(-1 * var(--fui-message-air))" }],
+    ['.fui-chat-message[data-role="user"] > .fui-message-actions', { "margin-inline-end": "calc(-1 * var(--fui-message-air))" }],
   ];
   for (const [selector, wanted] of logical)
     for (const [property, value] of Object.entries(wanted)) assert.equal(declared(styles, selector)[property], value, `${selector} { ${property} }`);
@@ -160,21 +158,20 @@ test("the older chat pieces have a form in forced colors", () => {
     .filter(({ at }) => String(at).includes(active))
     .flatMap((rule) => rule.selectors.map((selector) => (standsIn(rule, [active]) ? selector : `${rule.at.join(" ")} ${selector}`)))
     .filter((selector) => classes(selector).some((name) => pieces.has(name)));
-  assert.deepEqual(found.sort(), [...FORCED].sort());
-  // An edge where there was a fill.
-  assert.deepEqual(forced(".fui-citation-chip"), { outline: "1px solid LinkText", "outline-offset": "-1px" });
+  assert.deepEqual([...new Set(found)].sort(), [...FORCED].sort());
+  // An edge where there was a fill. A chip that is a link has a clear border, which is drawn there.
+  assert.deepEqual(forced(".fui-attachment"), { outline: "1px solid", "outline-offset": "-1px" });
   assert.deepEqual(forced('.fui-chat-message[data-role="user"] > .fui-chat-message-body'), { outline: "1px solid CanvasText", "outline-offset": "-1px" });
+  assert.equal(declared(styles, ".fui-citation-chip").border, "1px solid transparent");
   // Pressed and active: a Highlight bar on a pseudo-element.
   for (const selector of ['.fui-composer-pill[data-state="on"]::after', ".fui-citation-chip[data-active]::after", ".fui-source-card[data-active]::before"]) {
     const bar = forced(selector);
     assert.deepEqual([bar.content, bar.position, bar.background], ['""', "absolute", "Highlight"], selector);
   }
-  assert.deepEqual(forced('.fui-composer-pill[data-state="on"]'), { position: "relative", "border-color": "Highlight" });
   for (const dot of [".fui-activity-dot", ".fui-activity-icon[data-live] .fui-activity-dot::after"]) assert.equal(forced(dot).background, "Highlight", dot);
-  assert.equal(forced('.fui-attachment[data-status="error"]')["border-style"], "dashed");
   assert.equal(forced(".fui-search-step[data-live] .fui-search-step-badge")["border-color"], "Highlight");
-  // The composer's focus was a border colour and a shadow.
-  assert.equal(forced(".fui-composer:has(.fui-composer-input:focus-visible)").outline, "2px solid Highlight");
+  // The composer's focus is the colour of its edge, and so is the editor's.
+  for (const field of ["composer", "editable-message"]) assert.equal(forced(`.fui-${field}:has(> .fui-composer-input:focus-visible)`).outline, "2px solid Highlight", field);
 });
 
 test("in forced colors a pressed or active piece is never a Highlight fill behind its label nor an outline, and every colour is a system colour", () => {
@@ -194,17 +191,15 @@ test("on paper a conversation has no actions and no bubble, a message keeps to o
   const paper = (selector: string) => declared(styles, selector, "@media print");
   for (const keys of [".fui-message-actions", ':is(.fui-code-block-actions, .fui-markdown [data-streamdown="code-block-actions"])']) assert.deepEqual(paper(keys), { display: "none" }, keys);
   assert.equal(paper(".fui-chat-message")["break-inside"], "avoid");
-  const words = paper('.fui-chat-message[data-role="user"] > .fui-chat-message-body');
-  assert.deepEqual([words.border, words.background], ["0", "none"]);
+  assert.deepEqual(paper('.fui-chat-message[data-role="user"] > .fui-chat-message-body'), { padding: "0", background: "none" });
   assert.deepEqual(paper(".fui-code-block .fui-code-line"), { "overflow-wrap": "anywhere", "white-space": "pre-wrap" });
   assert.equal(paper(':is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"]) pre').width, "auto");
   assert.equal(paper(':is(.fui-code-block-body, .fui-markdown [data-streamdown="code-block-body"], .fui-markdown > pre)').overflow, "visible");
 });
 
 test("the message actions brighten under the pointer only where there is one", () => {
-  const hover = ".fui-message-action.fui-button:hover";
-  assert.equal(declared(styles, hover, "(hover: hover)").color, "var(--foreground)");
-  assert.equal(styleRules(styles).filter(({ selectors }) => String(selectors).includes(hover)).length, 1);
+  const hover = styleRules(styles).filter(({ selectors }) => /\.fui-message-action\.fui-button.*:hover/.test(String(selectors)));
+  assert.deepEqual(hover.map(({ at, declarations }) => [at, declarations]), [[["@media (hover: hover) and (pointer: fine)"], [["color", "var(--foreground)"]]]]);
 });
 
 test("a sources and an activity trigger draw the chevron with its own class", () => {
