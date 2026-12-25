@@ -54,8 +54,8 @@ const url = process.env.URL ?? "http://127.0.0.1:3210/";
 ```sh
 docker run --rm --network host -e URL=http://127.0.0.1:3210/ \
   -v "$PWD/shots:/out" \
-  -v "<design-system repo>/node_modules/.bun/playwright-core@1.64.1:/pw:ro" \
-  mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f \
+  -v "<design-system repo>/node_modules/.bun/playwright-core@1.66.1:/pw:ro" \
+  mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 \
   node /out/shoot.cjs
 ```
 

@@ -3,10 +3,9 @@ import { once } from "node:events";
 import { setTimeout } from "node:timers/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { playwrightImage } from "./playwright-image.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const image =
-  "mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f";
 const storybookPort = process.env.STORYBOOK_PORT ?? "6041";
 const storybookUrl = `http://127.0.0.1:${storybookPort}`;
 const ready = () =>
@@ -54,7 +53,7 @@ try {
       "/work",
       "--env",
       `STORYBOOK_PORT=${storybookPort}`,
-      image,
+      playwrightImage,
       "node",
       "node_modules/@playwright/test/cli.js",
       "test",

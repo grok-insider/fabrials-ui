@@ -28,17 +28,17 @@
     "stage:publish": "node scripts/stage-publish.mjs"
   },
   "overrides": {
-    "axe-core": "4.14.0",
+    "axe-core": "4.14.1",
     "@joshwooding/vite-plugin-react-docgen-typescript": {
       "glob": "^14.0.3"
     }
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@base-ui/react": "1.9.0",
     "@fabrials/ai-ui": "workspace:*",
     "@fabrials/ui": "workspace:*",
-    "@playwright/test": "1.64.1",
+    "@playwright/test": "1.66.1",
     "@storybook/addon-a11y": "10.6.5",
     "@storybook/addon-docs": "10.6.5",
     "@storybook/react-vite": "10.6.5",

@@ -13,11 +13,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { playwrightImage } from "./playwright-image.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = resolve(root, "apps/site");
-const image =
-  "mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f";
 const port = process.env.LOADING_PORT ?? "3211";
 const url = `http://127.0.0.1:${port}`;
 const buildId = () => {
@@ -84,7 +83,7 @@ try {
       ...Object.keys(process.env)
         .filter((key) => (key.startsWith("LOADING_") && !["LOADING_EXTERNAL", "LOADING_PORT"].includes(key)) || key === "CI")
         .flatMap((key) => ["--env", `${key}=${process.env[key]}`]),
-      image,
+      playwrightImage,
       "node",
       "node_modules/@playwright/test/cli.js",
       "test",

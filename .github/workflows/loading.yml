@@ -6,10 +6,10 @@ name: Skeleton suite
 on:
   pull_request:
     branches: [master]
-    paths: ["packages/ui/**", "apps/site/**", "tests/loading/**", "playwright.loading.config.ts", "scripts/loading.mjs"]
+    paths: ["packages/ui/**", "apps/site/**", "tests/loading/**", "playwright.loading.config.ts", "scripts/loading.mjs", "scripts/playwright-image.mjs"]
   push:
     branches: [master]
-    paths: ["packages/ui/**", "apps/site/**", "tests/loading/**", "playwright.loading.config.ts", "scripts/loading.mjs"]
+    paths: ["packages/ui/**", "apps/site/**", "tests/loading/**", "playwright.loading.config.ts", "scripts/loading.mjs", "scripts/playwright-image.mjs"]
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
