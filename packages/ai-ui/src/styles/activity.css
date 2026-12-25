@@ -343,11 +343,9 @@
   }
   [data-fui-loading]
     > .fui-loading-content
-    :is(.fui-context-meter-part, .fui-context-meter-swatch, .fui-task-list-bar > span):not(
-      :where([data-skeleton="keep"], [data-skeleton="keep"] *)
-    ) {
+    .fui-task-list-bar
+    > span:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
     background-color: var(--fui-skeleton) !important;
-    box-shadow: none !important;
     animation: none !important;
   }
   @media (prefers-reduced-motion: no-preference) {

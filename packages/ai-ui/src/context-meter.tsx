@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { formatCount, useLabels, useLocale } from "@fabrials/ui";
-import { formatPercent, formatTokens } from "./format";
+import { formatPercent } from "./format";
 import { classes } from "./shared";
 
 export type ContextPart = {
@@ -19,7 +19,7 @@ export type ContextMeterProps = Omit<ComponentProps<"div">, "children"> & {
   limit: number;
   /** Names the meter, above it and for assistive technology. */
   label?: string;
-  /** How a number reads: "42.1k" by default. */
+  /** How a number is written: "42.1K" by default. */
   format?: (value: number) => string;
   /** Unit for the accessible value ("tokens"). */
   unit?: string;
@@ -31,7 +31,7 @@ export type ContextMeterProps = Omit<ComponentProps<"div">, "children"> & {
   legend?: boolean;
   /** The meter's words; `label` and `unit` win over theirs. A `LabelsProvider` sets them for every meter (scope `contextMeter`). */
   labels?: Partial<ContextMeterLabels>;
-  /** The locale of the percentage and of the spoken counts; "en" unless a `LabelsProvider` says otherwise. */
+  /** The locale of its numbers; "en" unless a `LabelsProvider` says otherwise. */
   locale?: Intl.LocalesArgument;
 };
 
@@ -40,26 +40,29 @@ export type ContextMeterLabels = {
   unit: string;
   /** The room left, in the legend. */
   free: string;
-  /** How much of the window is used, given the two numbers as they are written: "42.1k of 200k". */
-  of: (used: string, limit: string) => string;
+  /** How much of the window is used: "42.1K of 200K". For a screen reader it also takes the unit and the share, and places them. */
+  of: (used: string, limit: string, unit?: string, percent?: string) => string;
 };
 
 const CONTEXT_METER_LABELS: ContextMeterLabels = {
   label: "Context window",
   unit: "tokens",
   free: "Free",
-  of: (used, limit) => `${used} of ${limit}`,
+  of: (used, limit, unit, percent) => (unit ? `${used} of ${limit} ${unit}, ${percent}` : `${used} of ${limit}`),
 };
 
+/** The colours of a chart, in the order it gives them. */
+const series = (index: number) => `var(--chart-${(index % 6) + 1})`;
+
 /**
- * How full an agent's context window is: a stacked bar of what fills it and a legend, with a reading ("42.1k of 200k, 21 %")
- * that turns to the warning and danger inks as the window fills. It is one `meter` for assistive technology.
+ * How full an agent's context window is: a bar of what fills it, a legend, and a reading ("42.1K of 200K", "21%") whose share
+ * turns to the warning and the danger ink as the window fills. It is one `meter` for assistive technology.
  */
 export function ContextMeter({
   parts,
   limit,
   label: ownLabel,
-  format = formatTokens,
+  format: ownFormat,
   unit: ownUnit,
   warnAt = 0.8,
   dangerAt = 0.95,
@@ -71,20 +74,19 @@ export function ContextMeter({
 }: ContextMeterProps) {
   const labels = useLabels("contextMeter", CONTEXT_METER_LABELS, ownLabels);
   const locale = useLocale(ownLocale);
+  const format = ownFormat ?? ((value: number) => formatCount(value, { compact: true, locale }));
   const label = ownLabel ?? labels.label;
-  const unit = ownUnit ?? labels.unit;
   const used = parts.reduce((sum, part) => sum + Math.max(0, part.value), 0);
   const safeLimit = Math.max(1, limit);
   const share = Math.min(1, used / safeLimit);
   const tone = share >= dangerAt ? "danger" : share >= warnAt ? "warning" : undefined;
   const percent = formatPercent(Math.round(share * 100), locale);
-  const reading = labels.of(format(used), format(limit));
   return (
     <div className={classes("fui-context-meter", className)} data-tone={tone} {...props}>
       <div className="fui-context-meter-head">
         <span className="fui-context-meter-label">{label}</span>
         <span className="fui-context-meter-reading">
-          {reading}
+          {labels.of(format(used), format(limit))}
           <span className="fui-context-meter-percent">{percent}</span>
         </span>
       </div>
@@ -93,16 +95,15 @@ export function ContextMeter({
         aria-valuemax={limit}
         aria-valuemin={0}
         aria-valuenow={Math.min(used, limit)}
-        aria-valuetext={`${labels.of(formatCount(used, locale), formatCount(limit, locale))} ${unit}, ${percent}`}
+        aria-valuetext={labels.of(formatCount(used, locale), formatCount(limit, locale), ownUnit ?? labels.unit, percent)}
         className="fui-context-meter-track"
         role="meter"
       >
         {parts.map((part, index) => (
           <span
             className="fui-context-meter-part"
-            data-series={(index % 5) + 1}
             key={part.label}
-            style={{ inlineSize: `${(Math.max(0, part.value) / safeLimit) * 100}%` }}
+            style={{ background: series(index), inlineSize: `${(Math.max(0, part.value) / safeLimit) * 100}%` }}
             title={`${part.label}: ${format(part.value)}`}
           />
         ))}
@@ -111,13 +112,13 @@ export function ContextMeter({
         <ul className="fui-context-meter-legend">
           {parts.map((part, index) => (
             <li key={part.label}>
-              <span aria-hidden="true" className="fui-context-meter-swatch" data-series={(index % 5) + 1} />
+              <span aria-hidden="true" className="fui-context-meter-swatch" style={{ background: series(index) }} />
               <span className="fui-context-meter-name">{part.label}</span>
               <span className="fui-context-meter-value">{format(part.value)}</span>
             </li>
           ))}
-          <li data-free>
-            <span aria-hidden="true" className="fui-context-meter-swatch" data-free />
+          <li>
+            <span aria-hidden="true" className="fui-context-meter-swatch" />
             <span className="fui-context-meter-name">{labels.free}</span>
             <span className="fui-context-meter-value">{format(Math.max(0, limit - used))}</span>
           </li>

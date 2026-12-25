@@ -29,7 +29,7 @@ test("work time reads short: tenths under ten seconds, then seconds, minutes and
   assert.deepEqual([0, 2_849, 12_400, 64_000, 3_720_000, -5].map(short), ["0.0s", "2.8s", "12s", "1m 04s", "1h 02m", "0.0s"]);
 });
 
-test("tokens read compact", () => {
+test("tokens read compact, by the old name until 0.15", () => {
   assert.equal(formatTokens(812), "812");
   assert.equal(formatTokens(42_100), "42.1k");
   assert.equal(formatTokens(200_000), "200k");
@@ -162,11 +162,19 @@ test("the context meter is one meter that reads in full and turns at its thresho
   const html = renderToStaticMarkup(<ContextMeter limit={200_000} parts={[{ label: "Files", value: 30_000 }, { label: "Chat", value: 12_100 }]} />);
   assert.match(html, /role="meter"/);
   assert.match(html, /aria-valuetext="42,100 of 200,000 tokens, 21%"/);
-  assert.match(html, /42\.1k of 200k/);
-  assert.match(html, /Free<\/span><span class="fui-context-meter-value">158k/);
+  assert.match(html, />42\.1K of 200K<span class="fui-context-meter-percent">21%</);
+  assert.match(html, /Free<\/span><span class="fui-context-meter-value">157\.9K/);
+  assert.match(renderToStaticMarkup(<ContextMeter format={(value) => `${value} t`} limit={100} parts={[{ label: "a", value: 9 }]} />), />9 t of 100 t</);
   assert.doesNotMatch(html, /data-tone=/);
   assert.match(renderToStaticMarkup(<ContextMeter limit={100} parts={[{ label: "a", value: 85 }]} />), /data-tone="warning"/);
   assert.match(renderToStaticMarkup(<ContextMeter limit={100} parts={[{ label: "a", value: 99 }]} />), /data-tone="danger"/);
+  // A part and its row in the legend have the colour a chart gives its series; the room left has the track's.
+  assert.equal((html.match(/background:var\(--chart-2\)/g) ?? []).length, 2);
+  // Where colours are forced the parts keep theirs, which is all that tells them apart, with an edge that shows on any page.
+  for (const part of [".fui-context-meter-part", ".fui-context-meter-swatch"]) {
+    const forced = declared(styles, part, "(forced-colors: active)");
+    assert.deepEqual([forced["forced-color-adjust"], forced.outline], ["none", "1px solid CanvasText"], part);
+  }
 });
 
 test("a picture being made says what it does and how far it got, a failure says why, and the finished one is the picture", () => {

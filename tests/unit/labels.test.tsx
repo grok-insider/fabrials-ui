@@ -1017,27 +1017,31 @@ const PARTS = [
   { label: "Archivos", value: 29_700 },
 ];
 
+/** One sentence for the reading and for a screen reader, which puts the share and the unit where the language wants them. */
+const CONTEXT_ES = (used: string, limit: string, unit?: string, percent?: string) => (unit ? `${percent} ocupado: ${used} de ${limit} ${unit}` : `${used} de ${limit}`);
+
 test("ContextMeter: the reading, the spoken value, the legend's free row and the name are translated", () => {
   const html = render(<ContextMeter limit={200_000} parts={PARTS} />);
   assert.match(html, /aria-label="Context window"/);
   assert.match(html, /aria-valuetext="42,100 of 200,000 tokens, 21%"/);
-  assert.match(html, />42\.1k of 200k<span class="fui-context-meter-percent">21%<\/span>/);
+  assert.match(html, />42\.1K of 200K<span class="fui-context-meter-percent">21%<\/span>/);
   assert.match(html, /<span class="fui-context-meter-name">Free<\/span>/);
   translates({
     scope: "contextMeter",
-    labels: { label: "Ventana de contexto", unit: "tókenes", free: "Libre", of: (used: string, limit: string) => `${used} de ${limit}` },
+    labels: { label: "Ventana de contexto", unit: "tókenes", free: "Libre", of: CONTEXT_ES },
     english: ["Context window", "Free", " of ", "tokens"],
-    translated: ["Ventana de contexto", "Libre", "42.1k de 200k", "42,100 de 200,000 tókenes, 21%"],
+    translated: ["Ventana de contexto", "Libre", "42.1K de 200K", "21% ocupado: 42,100 de 200,000 tókenes"],
     draw: (labels) => <ContextMeter labels={labels} limit={200_000} parts={PARTS} />,
   });
   const spanish = render(
-    <LabelsProvider labels={{ contextMeter: { of: (used, limit) => `${used} de ${limit}`, unit: "tókenes" } }} locale="es">
+    <LabelsProvider labels={{ contextMeter: { of: CONTEXT_ES, unit: "tókenes" } }} locale="es">
       <ContextMeter limit={200_000} parts={PARTS} />
       <ContextMeter label="Memoria" limit={200_000} parts={PARTS} unit="unidades" />
     </LabelsProvider>,
   );
-  assert.match(spanish, /aria-valuetext="42\.100 de 200\.000 tókenes, 21\s%"/);
-  assert.match(spanish, /aria-label="Memoria"[^>]*aria-valuetext="42\.100 de 200\.000 unidades/, "label and unit props win");
+  assert.match(spanish, /aria-valuetext="21\s% ocupado: 42\.100 de 200\.000 tókenes"/);
+  assert.match(spanish, /aria-label="Memoria"[^>]*aria-valuetext="21\s% ocupado: 42\.100 de 200\.000 unidades/, "label and unit props win");
+  assert.match(spanish, />42,1\smil de 200\smil</, "the numbers are written in the provider's locale");
 });
 
 test("GenerationFrame: each status sentence comes from labels, and label still wins", () => {
