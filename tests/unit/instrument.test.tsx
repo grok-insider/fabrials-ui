@@ -184,7 +184,6 @@ test("the filament is what is alive now: only something at work wears it, it tur
     /^\.fui-live-pill-light::/,
     /^\.fui-signal-meter$/,
     /^\.fui-shimmer-text\[data-tone="light"\]/,
-    /^\.fui-task-list-bar > \[data-status="running"\]/,
     /^\.fui-progress$/,
     /^\.fui-stream-caret\b/,
     /^\.fui-agent-mark\b/,

@@ -1945,7 +1945,7 @@ export const uiCatalog: UiCatalogItem[] = [
     ["TaskList"],
     [
       ["tasks", "TaskItem[]", "id, title, status (pending, running, done, failed, skipped), detail (a second line), meta (a short reading at the end) and activity (the kind of work, which picks the mark of the step that runs)."],
-      ["title", "ReactNode", "A heading; with it the header counts the settled steps and draws a bar with a segment per step."],
+      ["title", "ReactNode", "A heading; with it the header counts the steps that are over."],
       ["label", "string", "The list's name when there is no title."],
       ["labels", "Partial<TaskListLabels>", "The word of each state, what is read out when a step starts or fails, the count and the closing summary. A LabelsProvider sets them for the page (scope taskList)."],
       ["locale", "Intl.LocalesArgument", "The language of the counts. English unless a LabelsProvider says otherwise."],

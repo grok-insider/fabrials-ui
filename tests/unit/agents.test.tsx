@@ -142,12 +142,6 @@ test("a task list says each state in words, marks the running step and announces
   assert.match(failed, /role="status">Failed: Upload</);
 });
 
-test("the bar over a plan has a part for each step", () => {
-  const bar = /<span aria-hidden="true" class="fui-task-list-bar"><span data-status="done"><\/span><span data-status="running"><\/span><\/span>/;
-  assert.match(renderToStaticMarkup(<TaskList tasks={[{ id: "a", title: "Read", status: "done" }, { id: "b", title: "Copy", status: "running" }]} title="Plan" />), bar);
-  assert.ok(movesOnlyWithMotion("fui-task-running"));
-});
-
 test("the context meter is one meter that reads in full and turns at its thresholds", () => {
   const html = renderToStaticMarkup(<ContextMeter limit={200_000} parts={[{ label: "Files", value: 30_000 }, { label: "Chat", value: 12_100 }]} />);
   assert.match(html, /role="meter"/);

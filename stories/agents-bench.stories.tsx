@@ -155,7 +155,7 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block title="A plan" description="Every state, a detail and a reading, and the header's count and bar.">
+      <Block title="A plan" description="Every state, a detail and a reading, and the count in the header.">
         <Frame width={480}>
           <TaskList
             tasks={[

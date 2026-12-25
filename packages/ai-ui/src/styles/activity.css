@@ -255,31 +255,6 @@
     font-variant-numeric: tabular-nums;
     line-height: var(--fui-leading-xs);
   }
-  .fui-task-list-bar {
-    display: flex;
-    flex: 1 0 100%;
-    gap: 3px;
-    height: 4px;
-    margin-block: var(--fui-space-1);
-  }
-  .fui-task-list-bar > span {
-    flex: 1 1 0;
-    border-radius: var(--fui-radius-full);
-    background: var(--muted);
-    transition: background-color var(--fui-duration-slow) var(--fui-ease);
-  }
-  .fui-task-list-bar > [data-status="done"] {
-    background: var(--success);
-  }
-  .fui-task-list-bar > [data-status="skipped"] {
-    background: color-mix(in oklab, var(--muted-foreground) 40%, var(--muted));
-  }
-  .fui-task-list-bar > [data-status="failed"] {
-    background: var(--destructive);
-  }
-  .fui-task-list-bar > [data-status="running"] {
-    background: var(--fui-light-1);
-  }
   .fui-task-list-items {
     margin: 0;
     padding: 0;
@@ -314,20 +289,7 @@
   .fui-task-meta {
     flex: none;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-task-list-bar > [data-status="running"] {
-      animation: fui-task-running 1.6s ease-in-out infinite;
-    }
-  }
-  @media (forced-colors: active) {
-    .fui-task-list-bar > [data-status] {
-      background: GrayText;
-    }
-    .fui-task-list-bar > :is([data-status="done"], [data-status="running"]) {
-      background: Highlight;
-    }
-  }
-  /* Inside Loading the pieces are skeletons too: what only decorates goes, and the parts of a bar become one neutral bone. */
+  /* Inside Loading what only decorates goes. */
   [data-fui-loading]
     > .fui-loading-content
     :is(
@@ -335,20 +297,6 @@
       .fui-stream-caret
     ) {
     visibility: hidden !important;
-  }
-  [data-fui-loading]
-    > .fui-loading-content
-    .fui-task-list-bar
-    > span:not(:where([data-skeleton="keep"], [data-skeleton="keep"] *)) {
-    background-color: var(--fui-skeleton) !important;
-    animation: none !important;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes fui-task-running {
-      50% {
-        opacity: 0.45;
-      }
-    }
   }
 }
 /* An answer's own sheet is in this layer: what the agent thought is quieter than what it says. */

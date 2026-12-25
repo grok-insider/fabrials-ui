@@ -49,7 +49,7 @@ export type TaskListProps = Omit<ComponentProps<"section">, "title" | "children"
   /** The steps in order: an id, a title, a status (`pending`, `running`, `done`, `failed`, `skipped`), and optionally a
    * detail line and a reading. */
   tasks: readonly TaskItem[];
-  /** A heading for the plan ("Plan", "Migrating the schema"). With it, the header shows the count and a bar of the steps. */
+  /** A heading for the plan ("Plan", "Migrating the schema"). With it, the header counts the steps that are over. */
   title?: ReactNode;
   /** The list's accessible name when there is no title. */
   label?: string;
@@ -94,11 +94,6 @@ export function TaskList({ tasks, title, label = "Tasks", labels: labelOverrides
             {title}
           </span>
           <span className="fui-task-list-count">{labels.progress(settled, tasks.length, locale)}</span>
-          <span aria-hidden="true" className="fui-task-list-bar">
-            {tasks.map((task) => (
-              <span data-status={task.status} key={task.id} />
-            ))}
-          </span>
         </header>
       ) : null}
       <ol className="fui-task-list-items">

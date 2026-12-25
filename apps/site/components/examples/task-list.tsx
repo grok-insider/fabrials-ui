@@ -111,7 +111,7 @@ export function MigrationPlan() {
       id: "title",
       title: "A plan with a title",
       description:
-        "With `title`, the header counts the settled steps and draws a bar with one segment per step, so the shape of the plan reads before its words. Steps that arrive after the list is shown rise into place; the ones present at first paint do not move.",
+        "With `title`, the header counts the steps that are over. Steps that arrive after the list is shown rise into place; the ones present at first paint do not move.",
       code: `<TaskList
   title="Move invoices to the new schema"
   tasks={[
