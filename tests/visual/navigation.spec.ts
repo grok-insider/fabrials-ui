@@ -71,6 +71,15 @@ test("tabs beside their panel: the current one is a fill, the first line of the 
   expect((await words(piece.getByRole("tabpanel"))).cy).toBeCloseTo((await words(tab("Mailboxes"))).cy, 0);
   expect(await fill(tab("Identity"))).not.toBe(await fill(tab("Privacy")));
   expect(await mark(tab("Identity"))).toBeNull();
+  // Segments in a column are the same rows, with the plate of segments and no second fill over it. Their words begin where the
+  // padding ends.
+  const segments = page.getByTestId("vertical-rtl");
+  await expect(segments.locator(".fui-tabs-plate")).toBeVisible();
+  expect(await fill(segments.getByRole("tab", { selected: true }))).toBe("rgba(0, 0, 0, 0)");
+  for (const name of await segments.getByRole("tab").all()) expect((await box(name)).right - (await words(name)).right).toBeCloseTo(12, 0);
+  // The column ends at 13rem, and a longer word takes a second line.
+  await tab("Advanced").evaluate((node) => (node.firstChild!.nodeValue = "Benachrichtigungseinstellungen"));
+  expect((await words(tab("Benachrichtigungseinstellungen"))).right).toBeLessThanOrEqual((await box(tab("Benachrichtigungseinstellungen"))).right);
   await expect(piece.locator(".fui-tabs-indicator")).toBeHidden();
   await tab("Identity").focus();
   await page.keyboard.press("ArrowDown");
@@ -373,6 +382,28 @@ test("a menu opened, changed or closed with a key is there, or gone, at once", a
   expect(opening.filter((frame) => frame.opacity > 0 && frame.opacity < 1)).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(page.locator(".fui-nav-menu-popup")).toHaveCount(0, { timeout: 60 });
+});
+
+test("while the window changes size the open panel is where its trigger is: it does not follow", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page, "bars");
+  const menu = page.getByTestId("menu");
+  await menu.evaluate((node) => (node.style.marginInlineStart = "20vw"));
+  const trigger = menu.getByRole("button", { name: "Product" });
+  await trigger.click();
+  const place = page.locator(".fui-nav-menu-positioner");
+  await expect.poll(async () => (await box(place)).left).toBeCloseTo((await box(trigger)).left, 0);
+  const moves = await place.evaluateHandle((node) => {
+    const seen: string[] = [];
+    node.addEventListener("transitionrun", (event) => event.target === node && seen.push((event as TransitionEvent).propertyName));
+    return seen;
+  });
+  const before = (await box(trigger)).left;
+  // A step the pointer stays on the same trigger for.
+  await page.setViewportSize({ width: 1300, height: 1000 });
+  expect((await box(trigger)).left).toBeLessThan(before - 20);
+  await expect.poll(async () => Math.abs((await box(place)).left - (await box(trigger)).left)).toBeLessThan(1);
+  expect(await moves.jsonValue()).toEqual([]);
 });
 
 test("with reduced motion the panel only fades", async ({ page }) => {

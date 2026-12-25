@@ -2772,7 +2772,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["loading", "boolean", "A skeleton in the place of the figure, on a line as tall."],
       ["labels", "Partial<StatLabels>", "The words for up and down. A LabelsProvider sets them under stat."],
     ],
-    "StatGroup puts several on one plate: two in a row on a phone, and as many as fit from there on.",
+    "StatGroup puts several on one plate: two in a row on a phone, where a third takes the row under them, and as many as fit from there on. Four are never three and one.",
   ),
   ui(
     "sparkline",

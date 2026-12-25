@@ -293,11 +293,19 @@
     height: 2rem;
   }
   .fui-stat-group {
+    container: fui-stat-group / inline-size;
+    /* For a parent that takes its width from what it holds: one narrow cell, in px, so that a larger text does not ask for more
+       than a narrow pane has. */
+    contain-intrinsic-inline-size: 152px;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
     overflow: hidden;
     border-radius: var(--fui-radius-plate);
     background: var(--card);
+  }
+  /* Four figures are four in a row or two and two, never three and one: under four of the narrowest cells each asks for half. */
+  .fui-stat-group:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 9.5rem), min(50%, (38rem - 100%) * 999)), 1fr));
   }
   /* One plate: the figures share it and a soft line, short of the plate's edges, stands between them. Each figure draws the line
      on its start side and above it; the plate clips the ones of the first column and the first row. A cell has a width of its
@@ -327,24 +335,38 @@
     top: -1px;
     border-block-start-width: 1px;
   }
-  /* A figure is as large as its cell allows, down to 1.25rem, and never breaks in two. Stat counts how many digits wide it is, and
+  /* A figure is as large as its cell allows, down to the size of the text, and does not break in two. Stat counts how many digits wide it is, and
      a digit of the display face, a little over half an em, sets the size. Every figure counts as eight at least: that covers most
      of them, so the figures of a row are of one size. A longer one stands on their baseline: its line is as tall as theirs, and an
      eighth of a line is under the baseline. The line is counted from the size the figure has, so one that a host makes smaller gets
      no gap over it. */
   @container fui-stat (min-width: 0) {
     .fui-stat-value {
-      --fui-figure-line: min(1em * max(var(--fui-figure-digits), 8) / 8, clamp(1.25rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure)));
+      --fui-figure-line: min(1em * max(var(--fui-figure-digits), 8) / 8, clamp(1rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure)));
       align-content: end;
       min-block-size: var(--fui-figure-line);
       padding-block-end: calc((var(--fui-figure-line) - 1em) / 8);
-      font-size: clamp(1.25rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure));
+      font-size: clamp(1rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure));
+    }
+  }
+  /* Three figures in two columns: the last one takes the row it would leave half empty, as large as the two over it, though its
+     cell is as wide as both of theirs. */
+  @container fui-stat-group (min-width: 19rem) and (max-width: 28.49rem) {
+    .fui-stat-group > :last-child:nth-child(2n + 3) {
+      grid-column: 1 / -1;
+    }
+    .fui-stat-group > :last-child:nth-child(2n + 3) > .fui-stat-value {
+      min-block-size: 0;
+      font-size: min(var(--fui-text-figure), (50cqi - var(--fui-space-5)) / (8 * 0.56));
     }
   }
   @media (forced-colors: active) {
     .fui-stat,
     .fui-stat-group {
       border: 1px solid CanvasText;
+    }
+    .fui-sparkline-line {
+      stroke: color-mix(in oklab, currentColor, CanvasText);
     }
   }
   /* The cells have no width of their own: a row that asked for the strip's would be given none. */

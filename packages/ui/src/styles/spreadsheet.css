@@ -180,6 +180,9 @@
     .fui-spreadsheet {
       border: 1px solid CanvasText;
     }
+    .fui-spreadsheet-note svg {
+      color: inherit;
+    }
     .fui-spreadsheet-letter[data-active] {
       padding-block-start: 2px;
       border-block-end: 3px solid Highlight;

@@ -12,12 +12,14 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
   Button,
+  Checkbox,
   CommandTrigger,
   IconButton,
   DescriptionDetails,
   DescriptionItem,
   DescriptionList,
   DescriptionTerm,
+  DirectionProvider,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -44,6 +46,7 @@ import {
   NativeCheckbox,
   NavTab,
   NavTabs,
+  NumberField,
   PageHeader,
   Popover,
   PopoverContent,
@@ -52,6 +55,7 @@ import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
+  SearchInput,
   SectionHeader,
   SettingsSection,
   SidebarGroup,
@@ -538,7 +542,7 @@ function NavigationPage() {
           <Switcher current="ana" />
         </Frame>
       </Block>
-      <Block title="Resizable panes" description="A 1 px hairline: 2 px and stronger under the pointer and while it is dragged, Stormlight with the keyboard's focus. The third handle is disabled and transparent. The second group holds touch menu rows in its navigation pane: drag the line to see them at a narrow width.">
+      <Block title="Resizable panes" description="A 1 px hairline: 2 px and stronger under the pointer and while it is dragged, Stormlight with the keyboard's focus. The third handle is disabled and transparent. The second group holds touch menu rows in its navigation pane: drag the line to see them at a narrow width. The last has a grip.">
         <Frame flush>
           <ResizeDemo />
         </Frame>
@@ -547,6 +551,17 @@ function NavigationPage() {
         </Frame>
         <Frame flush>
           <ResizeDemo vertical />
+        </Frame>
+        <Frame dir="rtl" flush>
+          <DirectionProvider direction="rtl">
+            <ResizablePanelGroup style={{ height: 96 }}>
+              <ResizablePanel defaultSize="40%" minSize="6rem" style={{ padding: "var(--fui-space-3)" }}>
+                القائمة
+              </ResizablePanel>
+              <ResizableHandle label="غيّر عرض القائمة" withHandle />
+              <ResizablePanel minSize="6rem" style={{ padding: "var(--fui-space-3)" }}>القارئ</ResizablePanel>
+            </ResizablePanelGroup>
+          </DirectionProvider>
         </Frame>
       </Block>
     </Page>
@@ -568,7 +583,7 @@ function SectionRows() {
   );
 }
 
-/** One of each thing a row holds: a control, a control with no words of its own, several, a text, a field, and what is taller than a line. */
+/** One of each thing a row holds: a control, a control with no words of its own, one with them, several, a text, a field, and what is taller than a line. */
 function RowKinds() {
   const id = useId();
   return (
@@ -578,6 +593,15 @@ function RowKinds() {
       </SettingsSection>
       <SettingsSection title="Display name" headingLevel={3} headingProps={{ id: `${id}-name` }}>
         <Input aria-labelledby={`${id}-name`} autoComplete="off" defaultValue="Ana Ruiz" name="display-name" />
+      </SettingsSection>
+      <SettingsSection title="Days in the bin" headingLevel={3} headingProps={{ id: `${id}-days` }}>
+        <NumberField aria-labelledby={`${id}-days`} defaultValue={30} name="days" />
+      </SettingsSection>
+      <SettingsSection title="Blocked senders" description="Their messages go to the bin." headingLevel={3}>
+        <SearchInput aria-label="Search blocked senders" name="blocked" placeholder="Search" />
+      </SettingsSection>
+      <SettingsSection title="Read receipts" headingLevel={3}>
+        <Checkbox defaultChecked label="Tell people that I read their mail" name="receipts" />
       </SettingsSection>
       <SettingsSection title="Weekly summary" description="Every Monday morning, in your time zone." headingLevel={3} headingProps={{ id: `${id}-weekly` }}>
         <Switch aria-labelledby={`${id}-weekly`} defaultChecked />
@@ -696,6 +720,7 @@ function PageHeaders() {
       <PageHeader title="Machines" actions={<Button size="sm" variant="outline">Add machine</Button>} headingLevel={3} />
       <PageHeader title="Monthly report for the whole procurement group" description="Every account that spent something this month, with what each model cost." headingLevel={3} />
       <PageHeader title="Usage" actions={<span style={{ color: "var(--muted-foreground)", fontSize: "var(--fui-text-sm)" }}>Updated at 09:41</span>} headingLevel={3} />
+      <PageHeader eyebrow="Archive" title="Reports of 2025" actions={<Button size="sm" variant="outline">Download</Button>} headingLevel={3} />
     </>
   );
 }

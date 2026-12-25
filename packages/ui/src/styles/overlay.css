@@ -26,8 +26,7 @@
   .fui-popover:is([data-starting-style], [data-ending-style]),
   .fui-tooltip:is([data-starting-style], [data-ending-style]),
   .fui-dialog:is([data-starting-style], [data-ending-style]),
-  .fui-backdrop:is([data-starting-style], [data-ending-style]),
-  .fui-nav-menu-popup:is([data-starting-style], [data-ending-style]) {
+  .fui-backdrop:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
