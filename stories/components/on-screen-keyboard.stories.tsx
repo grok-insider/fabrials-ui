@@ -49,7 +49,7 @@ function Dock({ dir = "ltr", label, rows }: { dir?: "ltr" | "rtl"; label: string
           value={value}
           {...inputProps}
         />
-        <IconButton label={open ? "Hide the keyboard" : "Show the keyboard"} onClick={toggle} size="touch" variant="secondary">
+        <IconButton label={open ? "Hide the keyboard" : "Show the keyboard"} onClick={toggle} variant="secondary">
           <KeyboardIcon aria-hidden />
         </IconButton>
       </div>

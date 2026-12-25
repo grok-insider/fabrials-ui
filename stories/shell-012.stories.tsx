@@ -405,7 +405,7 @@ function Keyboard({ dir = "ltr", layout }: { dir?: "ltr" | "rtl"; layout: keyof 
           ref={field}
           style={{ flex: 1, minWidth: 0 }}
         />
-        <IconButton label={open ? "Hide the keyboard" : "Show the keyboard"} onClick={toggle} size="touch" variant="secondary">
+        <IconButton label={open ? "Hide the keyboard" : "Show the keyboard"} onClick={toggle} variant="secondary">
           <KeyboardIcon aria-hidden />
         </IconButton>
       </div>

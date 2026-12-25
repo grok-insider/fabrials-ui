@@ -972,6 +972,7 @@ test("the card and its ratings: the line belongs to the answer, and the names of
   assert.equal(declared(styles, ".fui-rating-hint", "fui-rating-bar (max-width: 22rem)").display, "none");
   for (const key of [".fui-rating-key", ".fui-reveal-card-key"]) assert.equal(declared(styles, key, "(hover: none)").display, "none", key);
   assert.equal(declared(styles, ".fui-rating .fui-status").color, "inherit", "the word of a rating that is off steps back with the rest");
+  assert.equal(declared(styles, ".fui-rating[data-disabled]:not([data-loading]) .fui-status")["--fui-status-color"], "currentColor", "and so does its mark");
 });
 
 test("step controls: what changes its words keeps the room of the longest, unseen and unread, and the chevrons turn with the page", () => {

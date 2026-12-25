@@ -156,6 +156,14 @@ test("the verdict takes the room that was kept for it, and an answer in Arabic o
   );
   expect(starts.map(({ direction }) => direction)).toEqual(["rtl", "rtl", "ltr"]);
   expect(new Set(starts.map(({ x }) => x)).size).toBe(1);
+
+  // The notice under the answers keeps their two lines: its glyph under the letters, its words under the words.
+  const [letters, words, glyph, verdict] = await page.getByRole("radiogroup", { name: "Evening, answered wrong" }).evaluate((group) =>
+    [".fui-choice-marker", ".fui-choice-label", ".fui-choice-feedback svg:not(.fui-tone-glyph)", ".fui-choice-feedback .fui-alert-title"].map((part) =>
+      Math.round(group.parentElement!.querySelector(part)!.getBoundingClientRect().x),
+    ),
+  );
+  expect([glyph, verdict]).toEqual([letters, words]);
 });
 
 test("forced colors: the pick has a bar, a verdict the shape of its glyph, and what is off the grey of the system", async ({ page }) => {
@@ -359,6 +367,15 @@ test("no key moves while the steps play, whatever the play key and the counter s
   await page.clock.runFor(3000);
   await expect(play).toHaveAccessibleName("Replay");
   expect(await places()).toEqual(before);
+});
+
+test("on a phone the speeds go to a row of their own, clear of the keys", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page);
+  const bar = sort(page);
+  const play = (await bar.locator(".fui-step-controls-play").boundingBox())!;
+  const speeds = (await bar.getByRole("group", { name: "Speed" }).boundingBox())!;
+  expect(speeds.y - play.y - play.height).toBe(8);
 });
 
 test("play advances on the clock, speaks only when it stops, and ends on Replay", async ({ page }) => {

@@ -141,6 +141,10 @@
       background: GrayText;
     }
   }
+  /* Under the answers, its glyph stands under their letters and its words under theirs. */
+  .fui-choice-feedback {
+    padding-inline: var(--fui-space-3);
+  }
   /* A card's plate with a question on it. The answer comes under it, past a line, in a live region that is empty until then. */
   .fui-reveal-card-answer {
     margin-block-start: var(--fui-space-4);
@@ -186,6 +190,10 @@
   .fui-rating .fui-status {
     color: inherit;
   }
+  /* A key that is off loses its ink, and its mark with it. */
+  .fui-rating[data-disabled]:not([data-loading]) .fui-status {
+    --fui-status-color: currentColor;
+  }
   .fui-rating-key,
   .fui-rating-hint {
     color: var(--fui-quiet, var(--muted-foreground));
@@ -215,8 +223,11 @@
       text-align: center;
     }
   }
-  /* The keys of something shown in steps. The play key and the counter take the room of the longest thing they can say
-     (`data-room`), so no key moves while it plays. */
+  /* The keys of something shown in steps, on a second row where there is no room for all of them. */
+  .fui-step-controls {
+    row-gap: var(--fui-space-2);
+  }
+  /* The play key and the counter take the room of the longest thing they can say (`data-room`), so no key moves while it plays. */
   .fui-step-controls [data-room]::after {
     content: attr(data-room) / "";
     grid-column: 1 / -1;
