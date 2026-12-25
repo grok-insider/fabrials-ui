@@ -35,10 +35,18 @@ const breath = (page: Page, selector: string) => page.locator(selector).first().
 
 test("a count sits centred in a tag at least as wide as it is tall, and an icon is 12 px, 14 px in lg", async ({ page }) => {
   await open(page);
-  for (const size of ["sm", "default", "lg"]) {
-    const selector = size === "default" ? '.fui-badge[data-count]:not([data-size]):not([data-variant="solid"]):not([data-variant="outline"])' : `.fui-badge[data-count][data-size="${size}"]`;
-    const box = (await page.locator(selector).first().boundingBox())!;
-    expect(box.width).toBeGreaterThanOrEqual(box.height - 0.5);
+  const counts = await page.locator(".fui-badge[data-count]").evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const [box, text] = [node.getBoundingClientRect(), range.getBoundingClientRect()];
+      return { size: node.getAttribute("data-size"), spare: box.width - box.height, off: Math.abs(text.left + text.right - box.left - box.right) / 2 };
+    }),
+  );
+  expect(new Set(counts.map(({ size }) => size)).size).toBe(3);
+  for (const { spare, off } of counts) {
+    expect(spare).toBeGreaterThanOrEqual(-0.5);
+    expect(off).toBeLessThan(0.5);
   }
   const icon = (selector: string) => page.locator(selector).first().boundingBox();
   expect((await icon('.fui-badge:not([data-size]) > svg'))!.width).toBeCloseTo(12, 0);

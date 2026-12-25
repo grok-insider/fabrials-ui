@@ -122,6 +122,15 @@ test.describe("the roll", () => {
     expect(await seen(page, "#ticker-live")).toBe("48,210");
   });
 
+  test("a digit that is right already when the number changes again ends its turn", async ({ page }) => {
+    await open(page);
+    await pauseRoll(page, "#ticker-live", "Set 960", 80);
+    const hundreds = (await seen(page, "#ticker-live")).at(-3);
+    expect(hundreds).not.toBe("9");
+    await pauseRoll(page, "#ticker-live", "Set 48,910", 80);
+    expect((await seen(page, "#ticker-live")).at(-3)).toBe(hundreds);
+  });
+
   test("a change to a shorter number leaves the last value", async ({ page }) => {
     await open(page);
     await page.locator("#ticker-live").getByRole("button", { name: "Set 960" }).click();
