@@ -10,6 +10,8 @@ import {
   FieldSet,
   FileInput,
   IconButton,
+  InputGroup,
+  InputGroupText,
   MultiSelect,
   NativeCheckbox,
   NativeRadio,
@@ -117,6 +119,9 @@ test("a field set that is off turns off every control in it, except what stands 
       <ChoiceGroup aria-label="answer">
         <ChoiceOption value="a">Harbour</ChoiceOption>
       </ChoiceGroup>
+      <InputGroup aria-label="address">
+        <InputGroupText>https://</InputGroupText>
+      </InputGroup>
     </>
   );
   /** The names of the controls that are off, in the order they are written. */
@@ -129,7 +134,7 @@ test("a field set that is off turns off every control in it, except what stands 
       {children}
     </FieldSet>
   );
-  assert.deepEqual(new Set(off(renderToStaticMarkup(set({ disabled: true }, "reminders", inside)))), new Set(["copy", "weekends", "when", "morning", "volume", "answer"]));
+  assert.deepEqual(new Set(off(renderToStaticMarkup(set({ disabled: true }, "reminders", inside)))), new Set(["copy", "weekends", "when", "morning", "volume", "answer", "address"]));
   assert.deepEqual(off(renderToStaticMarkup(set({}, "reminders", inside))), []);
   // A set inside: off with the outer one, its legend too; off on its own, its legend stays.
   const nested = (outer: boolean, inner: boolean) => new Set(off(renderToStaticMarkup(set({ disabled: outer }, "outer", set({ disabled: inner }, "inner", <Checkbox aria-label="copy" />)))));
