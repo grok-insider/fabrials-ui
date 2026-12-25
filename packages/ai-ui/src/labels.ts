@@ -9,7 +9,7 @@ import type { SourcesLabels } from "./citations";
 import type { CodeBlockLabels } from "./code-block";
 import type { ChatComposerLabels } from "./composer";
 import type { ComposerSelectLabels } from "./composer-select";
-import type { ConversationCheckpointsLabels, ConversationScrollButtonLabels } from "./conversation-logic";
+import type { ConversationCheckpointsLabels, ConversationLabels, ConversationScrollButtonLabels } from "./conversation-logic";
 import type { EditableMessageLabels } from "./editable-message";
 import type { ReadAloudLabels } from "./read-aloud";
 import type { SuggestionChipsLabels } from "./suggestion-chips";
@@ -24,6 +24,8 @@ declare module "@fabrials/ui" {
     composer?: Partial<ChatComposerLabels>;
     composerSelect?: Partial<ComposerSelectLabels>;
     contextMeter?: Partial<ContextMeterLabels>;
+    /** The name of the log, and what an empty conversation says. */
+    conversation?: Partial<ConversationLabels>;
     conversationCheckpoints?: Partial<ConversationCheckpointsLabels>;
     conversationScrollButton?: Partial<ConversationScrollButtonLabels>;
     editableMessage?: Partial<EditableMessageLabels>;

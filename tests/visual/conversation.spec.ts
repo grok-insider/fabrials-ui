@@ -1,25 +1,15 @@
 import assert from "node:assert/strict";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 // The conversation in a real browser: it opens at the end without animating there, follows content that keeps arriving, lets
 // go on the first wheel turn away from the end, and comes back when asked. Assertions read state and geometry; distances are
 // sampled inside requestAnimationFrame loops, never after a fixed sleep.
 const BENCH = "/iframe.html?id=tests-conversation--pieces&viewMode=story";
 const STREAM = "/iframe.html?id=tests-conversation--streaming&viewMode=story";
+const TURNS = "/iframe.html?id=tests-conversation--turns&viewMode=story";
 const PAGE = "/iframe.html?id=agents-conversation--overview&viewMode=story";
 const PLAYGROUND = "/iframe.html?id=agents-conversation--playground&viewMode=story";
-
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
 
 async function open(page: Page, theme = "light", story = BENCH) {
   await page.goto(`${story}&globals=theme:${theme}`);
@@ -34,6 +24,8 @@ const logOf = (board: Locator) => board.locator(":scope > .fui-conversation-cont
 
 const distance = (log: Locator) => log.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop);
 const top = (log: Locator) => log.evaluate((node) => node.scrollTop);
+/** The box of the first of them. */
+const box = async (place: Locator) => (await place.first().boundingBox())!;
 
 /**
  * The distance to the end at every growth of the content, read from a `ResizeObserver` registered after the conversation's
@@ -83,19 +75,7 @@ const markers = (board: Locator) => board.locator(".fui-conversation-marker");
 
 /* ------------------------------------------------------------- the references */
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`conversation ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`conversation-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("conversation", "tests-conversation--pieces");
 
 /* ----------------------------------------------------------------- behaviour */
 
@@ -155,8 +135,8 @@ test("one wheel away from the end lets go: growth stops moving it, the key appea
   await expect(key).toBeHidden();
   await page.getByTestId("stream-replay").click();
   await expect(page.getByTestId("stream-state")).toContainText("streaming");
-  const box = (await log.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const view = await box(log);
+  await page.mouse.move(view.x + view.width / 2, view.y + view.height / 2);
   await page.mouse.wheel(0, -180);
   await expect.poll(() => distance(log)).toBeGreaterThan(20);
   const held = await settledTop(log);
@@ -233,8 +213,8 @@ test("a message sent while the reader is away jumps to the end and follows there
   await open(page, "light", STREAM);
   const board = boards(page).first();
   const log = logOf(board);
-  const box = (await log.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const view = await box(log);
+  await page.mouse.move(view.x + view.width / 2, view.y + view.height / 2);
   await page.mouse.wheel(0, -400);
   await expect.poll(() => distance(log)).toBeGreaterThan(40);
   await page.getByTestId("send").click();
@@ -285,7 +265,7 @@ test("the rail follows the reading, brings a message to the top, and is one tab 
   await expect(page.locator(".fui-conversation-preview").filter({ hasText: "Message 3 of 6" })).toBeVisible();
   await page.keyboard.press("ArrowUp");
   await expect(list.nth(1)).toBeFocused();
-  // The space above the rail is reserved: no marker sits over the words.
+  // It stands in the gutter: no marker sits over the words.
   const column = board.locator(".fui-conversation-column");
   const padding = await column.evaluate((node) => Number.parseFloat(getComputedStyle(node).paddingInlineEnd));
   expect(padding).toBeGreaterThan(24);
@@ -349,30 +329,64 @@ test("right to left: the rail moves to the left edge", async ({ page }) => {
   expect(ltr.x + ltr.width - (ltrRail.x + ltrRail.width)).toBeLessThan(24);
 });
 
-test("the measure: prose keeps its measure, a table takes the column, and a bubble stops at 80%", async ({ page }) => {
+test("the measure: prose stops at it, and a table or code takes the column", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
-  const on = boards(page).nth(2);
-  const off = boards(page).nth(3);
-  const content = async (board: Locator) =>
-    board.locator(".fui-conversation-column").evaluate((node) => {
-      const style = getComputedStyle(node);
-      return node.clientWidth - Number.parseFloat(style.paddingInlineStart) - Number.parseFloat(style.paddingInlineEnd);
-    });
-  const width = await content(on);
-  const widthOff = await content(off);
-  expect(width).toBeGreaterThan(400);
-  expect(Math.abs(width - widthOff)).toBeLessThan(40);
-  const proseOn = (await on.locator('.fui-chat-message[data-role="assistant"] > .fui-chat-message-body').first().boundingBox())!.width;
-  const tableOn = (await on.locator('.fui-chat-message[data-role="assistant"] > .fui-chat-message-body').last().boundingBox())!.width;
-  const proseOff = (await off.locator('.fui-chat-message[data-role="assistant"] > .fui-chat-message-body').first().boundingBox())!.width;
-  expect(proseOn).toBeLessThan(width - 24);
-  expect(tableOn).toBeGreaterThanOrEqual(width - 2);
-  expect(Math.abs(proseOff - widthOff)).toBeLessThan(2);
-  const bubble = (await on.locator('.fui-chat-message[data-role="user"] > .fui-chat-message-body').first().boundingBox())!.width;
-  expect(bubble).toBeLessThanOrEqual(Math.min(width * 0.8, 640) + 1);
-  // A bubble too near the column's width would be the old 85% rule showing through.
-  expect(bubble).toBeLessThanOrEqual(width);
+  const width = async (board: number, block: string) => (await box(boards(page).nth(board).locator(`.fui-markdown > ${block}`))).width;
+  expect(await width(2, "p")).toBe(832);
+  expect(await width(2, "pre")).toBeGreaterThan(1000);
+  expect(await width(3, "p")).toBe(await width(3, "pre"));
+});
+
+test("a question is nearer to its answer than one turn is to the next, with a mouse and with a finger", async ({ browser }) => {
+  for (const { touch, answer, next } of [
+    { touch: false, answer: 30, next: 62 },
+    { touch: true, answer: 46, next: 62 },
+  ]) {
+    const context = await browser.newContext({ hasTouch: touch, isMobile: touch, viewport: { width: touch ? 390 : 1280, height: 900 } });
+    const page = await context.newPage();
+    await open(page);
+    const body = (turn: number) => box(page.locator(`#turn-${turn} > .fui-chat-message-body`));
+    const [asked, answered, then] = [await body(3), await body(4), await body(5)];
+    expect(answered.y - asked.y - asked.height).toBeCloseTo(answer, 0);
+    expect(then.y - answered.y - answered.height).toBeCloseTo(next, 0);
+    await context.close();
+  }
+});
+
+test("the composer keeps the edges of the words: with a rail, without one, centred, and in either direction", async ({ page }) => {
+  await open(page);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [index, name] of [[0, "with a rail"], [2, "measured"], [3, "no rail"], [6, "right to left"], [7, "centred"]] as const) {
+      const board = boards(page).nth(index);
+      const words = await board.locator(".fui-conversation-column").evaluate((node) => {
+        const { left, right } = node.getBoundingClientRect();
+        const { paddingLeft, paddingRight } = getComputedStyle(node);
+        return { left: left + Number.parseFloat(paddingLeft), right: right - Number.parseFloat(paddingRight) };
+      });
+      const composer = await box(board.locator(".fui-composer"));
+      expect(Math.abs(composer.x - words.left), `${name}, ${width} px: left`).toBeLessThan(0.5);
+      expect(Math.abs(composer.x + composer.width - words.right), `${name}, ${width} px: right`).toBeLessThan(0.5);
+    }
+  }
+});
+
+test("earlier turns that load above the reader move nothing, at the very top too", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const from of [0, 3, 600]) {
+    await open(page, "light", TURNS);
+    const board = boards(page).first();
+    const log = logOf(board);
+    const read = page.locator("#earlier-24");
+    await log.evaluate((node, place) => node.scrollTo({ top: place }), from);
+    expect(await settledTop(log)).toBe(from);
+    const before = await box(read);
+    await page.getByTestId("load-earlier").click();
+    await expect(page.locator("#earlier-0")).toHaveCount(1);
+    expect(Math.abs((await box(read)).y - before.y), `from ${from} px`).toBeLessThan(0.5);
+    await expect(jump(board), "nothing arrived under the reader").toHaveAttribute("aria-label", "Jump to latest");
+  }
 });
 
 test("the page and its playground: the pieces in their page, and a message sent that the log follows", async ({ page }) => {
@@ -384,23 +398,23 @@ test("the page and its playground: the pieces in their page, and a message sent 
   const board = page.locator(".fui-conversation");
   await expect(board).toBeVisible();
   const log = logOf(board);
-  const box = (await log.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const view = await box(log);
+  await page.mouse.move(view.x + view.width / 2, view.y + view.height / 2);
   await page.mouse.wheel(0, -400);
   await expect.poll(() => distance(log)).toBeGreaterThan(20);
   await page.getByRole("textbox", { name: "Message" }).fill("A follow-up from the playground");
   await page.keyboard.press("Enter");
-  await expect(board.getByText("A follow-up from the playground")).toBeVisible();
+  await expect(log.getByText("A follow-up from the playground")).toBeVisible();
   await expect.poll(() => distance(log)).toBeLessThan(1);
 });
 
-test("no sideways scroll at 390 px", async ({ page }) => {
+test("no sideways scroll at 390 px, not even inside the log, whose keys reach out of the words", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await open(page, "dark");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  for (const board of await boards(page).all()) {
-    expect(await board.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+  for (const box of await page.locator(".fui-conversation, .fui-conversation-content").all()) {
+    expect(await box.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
   }
 });
 

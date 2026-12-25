@@ -27,16 +27,19 @@ test("the rail stands clear of the log's scrollbar, on either side", async ({ pa
         const style = getComputedStyle(column);
         const words = column.getBoundingClientRect();
         const text = rtl ? rail.left - (words.left + Number.parseFloat(style.paddingInlineEnd)) : words.right - Number.parseFloat(style.paddingInlineEnd) - rail.left;
-        return { bar, gap, text, published: root.style.getPropertyValue("--fui-conversation-scrollbar") };
+        const composer = root.querySelector(".fui-composer")!.getBoundingClientRect();
+        const dock = rtl ? rail.left - composer.left : composer.right - rail.left;
+        return { bar, gap, text, dock, published: root.style.getPropertyValue("--fui-conversation-scrollbar") };
       });
     await expect.poll(async () => (await read()).published).not.toBe("");
-    const { bar, gap, text, published } = await read();
+    const { bar, gap, text, dock, published } = await read();
     // This browser's scrollbar takes room, the conversation says how much, and the rail starts 8 px inside it.
     expect(bar).toBeGreaterThan(0);
     expect(published).toBe(`${bar}px`);
     expect(gap).toBeGreaterThanOrEqual(7.5);
     expect(gap).toBeLessThanOrEqual(8.5);
-    // And the words still end before the rail begins.
+    // And the words still end before the rail begins, and the composer where they do.
     expect(text).toBeLessThanOrEqual(-3.5);
+    expect(dock).toBeCloseTo(text, 0);
   }
 });

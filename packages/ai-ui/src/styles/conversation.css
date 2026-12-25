@@ -1,6 +1,6 @@
 /* Conversation: its viewport, its checkpoints, the jump button and the footer. */
 @layer components {
-  /* Conversation — a log that follows the end, the rail of the reader's messages, the measure and the dock */
+  /* It fills whatever holds it, a flex or a grid parent or one that only has a height. */
   .fui-conversation {
     --fui-conversation-gutter: var(--fui-space-4);
     --fui-conversation-gap: var(--fui-space-4);
@@ -9,8 +9,9 @@
     --fui-chat-measure: 52rem;
     position: relative;
     display: flex;
+    block-size: 100%;
     min-block-size: 0;
-    flex: 1 1 auto;
+    flex: 1;
     flex-direction: column;
     container-type: inline-size;
   }
@@ -34,12 +35,9 @@
       scrollbar-color: color-mix(in oklab, var(--foreground) 42%, transparent) transparent;
     }
   }
-  /* The last lines soften out above the dock, so the log says it goes on. The column reserves that band. */
+  /* The last lines soften out above the dock, so the log says it goes on. The column ends with that band empty. */
   .fui-conversation:has(> .fui-conversation-footer[data-fade]) > .fui-conversation-content {
     mask-image: linear-gradient(to bottom, var(--foreground) calc(100% - var(--fui-conversation-fade)), transparent);
-  }
-  .fui-conversation:has(> .fui-conversation-footer[data-fade]) .fui-conversation-column {
-    padding-block-end: var(--fui-conversation-fade);
   }
   /* While it overflows the log is a tab stop. Its ring is drawn on the conversation, inside its edge and above the log's
      own content, which would paint over an outline on the scroller itself. */
@@ -65,41 +63,48 @@
     min-inline-size: 0;
     flex-direction: column;
     gap: var(--fui-conversation-gap);
-    padding-block: var(--fui-space-4) var(--fui-space-6);
+    padding-block: var(--fui-space-4) var(--fui-conversation-fade);
     padding-inline: var(--fui-conversation-gutter);
   }
-  /* The measure: an answer as wide as its text up to --fui-chat-measure, the whole column for a table, code, a figure or
-     display maths. A reader's bubble keeps to 80% of it. Only with `measure`: nothing changes without it. */
-  .fui-conversation-content[data-measure] > .fui-conversation-column {
-    padding-inline: var(--fui-page-padding);
+  /* A question is nearer to its answer than one turn is to the next: the row of its keys takes the place of the gap. The row of the
+     last thing in the log keeps its own, clear of the fade. */
+  .fui-conversation-column > .fui-chat-message[data-role="user"]:not(:last-child) > .fui-message-actions {
+    margin-block-end: calc(-1 * var(--fui-conversation-gap));
   }
-  .fui-conversation-content[data-measure][data-align="center"] > .fui-conversation-column {
-    max-inline-size: calc(var(--fui-chat-measure) + 2 * var(--fui-page-padding));
+  @media (min-width: 768px) and (pointer: fine) {
+    .fui-conversation {
+      --fui-conversation-gap: var(--fui-space-8);
+    }
+  }
+  /* The measure: what is read keeps to --fui-chat-measure, and a table, code, a figure or display maths takes the whole column. */
+  .fui-conversation-content[data-align="center"] > .fui-conversation-column {
+    max-inline-size: calc(var(--fui-chat-measure) + 2 * var(--fui-conversation-gutter));
     margin-inline: auto;
   }
-  .fui-conversation-content[data-measure] .fui-chat-message[data-role="assistant"] > .fui-chat-message-body {
-    inline-size: fit-content;
-    min-inline-size: min(100%, 18rem);
-    max-inline-size: min(100%, var(--fui-chat-measure));
+  .fui-conversation-content[data-align="center"] ~ .fui-conversation-footer > * {
+    max-inline-size: var(--fui-chat-measure);
+    margin-inline: auto;
   }
   .fui-conversation-content[data-measure]
-    .fui-chat-message[data-role="assistant"]
-    > .fui-chat-message-body:is(:has(table), :has(pre), :has(figure), :has(.katex-display), :has([data-wide]), [data-wide]) {
-    inline-size: 100%;
-    max-inline-size: 100%;
+    :is(.fui-chat-message[data-role="assistant"] > .fui-chat-message-body > :not(.fui-markdown), .fui-markdown > *):not(
+      table,
+      pre,
+      figure,
+      .fui-code-block,
+      .fui-table-scroll,
+      .katex-display,
+      [data-streamdown="code-block"],
+      [data-streamdown="table-wrapper"],
+      [data-streamdown="mermaid-block"],
+      [data-wide]
+    ) {
+    max-inline-size: var(--fui-chat-measure);
   }
-  .fui-conversation-content[data-measure] .fui-chat-message[data-role="user"] > .fui-chat-message-body {
-    max-inline-size: min(80%, 40rem);
-  }
-  @container (max-width: 29.99rem) {
-    .fui-conversation-content[data-measure] .fui-chat-message[data-role="user"] > .fui-chat-message-body {
-      max-inline-size: 88%;
-    }
-    /* The gutter itself, so the messages, the composer under them and an empty conversation keep one edge. */
-    .fui-conversation-column,
-    .fui-conversation-footer,
-    .fui-conversation-empty {
-      --fui-conversation-gutter: var(--fui-space-3);
+  /* One gutter for the messages, the composer under them and an empty conversation: they keep their edges at any width. */
+  @container (min-width: 30rem) {
+    .fui-conversation-content[data-measure],
+    .fui-conversation-content[data-measure] ~ .fui-conversation-footer {
+      --fui-conversation-gutter: var(--fui-page-padding);
     }
   }
   /* The way back to the latest message: there only while the reader is away from the end. */
@@ -230,11 +235,12 @@
   @media (pointer: fine) {
     @container (min-width: 40rem) {
       /* Where it would sit over the text, and where a finger cannot pick a 3 px tick, it stays away: the log scrolls anyway. */
-      .fui-conversation-rail {
+      .fui-conversation-rail:not([hidden]) {
         display: flex;
       }
-      .fui-conversation:has(> .fui-conversation-rail) > .fui-conversation-content > .fui-conversation-column {
-        padding-inline-end: calc(var(--fui-conversation-gutter) + var(--fui-space-6) + var(--fui-space-1));
+      /* It stands in the gutter, which has the room before the rail has a marker, so the words do not move when it comes. */
+      .fui-conversation:has(> .fui-conversation-rail) > :is(.fui-conversation-content, .fui-conversation-footer) {
+        --fui-conversation-gutter: max(var(--fui-page-padding), var(--fui-space-10));
       }
     }
   }
@@ -253,12 +259,12 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
-  /* The composer's dock: in the flow under the log, clear of the device's safe area. */
+  /* The composer's dock: in the flow under the log, clear of the device's safe area and as wide as the words over it, which a
+     scrollbar may stand beside. */
   .fui-conversation-footer {
     flex: none;
     padding-block: var(--fui-space-2) max(var(--fui-space-3), env(safe-area-inset-bottom, 0px));
-    padding-inline: var(--fui-conversation-gutter);
-    scrollbar-gutter: stable;
+    padding-inline: var(--fui-conversation-gutter) calc(var(--fui-conversation-gutter) + var(--fui-conversation-scrollbar, 0px));
   }
   .fui-conversation-empty {
     display: flex;
@@ -266,24 +272,26 @@
     flex: 1 1 auto;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
     gap: var(--fui-space-2);
     padding: var(--fui-space-8) var(--fui-conversation-gutter);
+    overflow-y: auto;
     color: var(--muted-foreground);
     text-align: center;
   }
-  .fui-conversation-empty-icon {
-    color: var(--muted-foreground);
-  }
-  .fui-conversation-empty-title {
+  .fui-conversation-empty > :is(.fui-conversation-empty-title, .fui-conversation-empty-description) {
     max-inline-size: 32rem;
+    margin: 0;
+    font-size: var(--fui-text-sm);
+  }
+  .fui-conversation-empty > .fui-conversation-empty-title {
     color: var(--foreground);
     font-size: var(--fui-text-md);
     font-weight: var(--fui-weight-medium);
   }
-  .fui-conversation-empty-description {
-    max-inline-size: 32rem;
-    font-size: var(--fui-text-sm);
+  .fui-conversation-empty > .fui-suggestion-chips {
+    justify-content: center;
+    margin-block-start: var(--fui-space-2);
   }
   @media (pointer: coarse) {
     .fui-conversation-jump.fui-button {
@@ -309,7 +317,7 @@
     }
   }
   @media print {
-    /* On paper the log is its words: no keys, no rail, no dock, and no edge to fade. */
+    /* On paper the log is its words: no keys, no rail, no dock and no edge to fade. */
     .fui-conversation-content {
       overflow: visible;
       mask-image: none;
@@ -324,16 +332,5 @@
   /* A skeleton draws its lines whole. */
   [data-fui-loading] .fui-conversation-content {
     mask-image: none;
-  }
-  @keyframes fui-ai-live-ping {
-    0% {
-      opacity: 0.6;
-      transform: scale(1);
-    }
-    70%,
-    100% {
-      opacity: 0;
-      transform: scale(2.6);
-    }
   }
 }

@@ -224,6 +224,7 @@ export {
   scrollButtonName,
   type ConversationAnchor,
   type ConversationCheckpointsLabels,
+  type ConversationLabels,
   type ConversationMetrics,
   type ConversationScrollButtonLabels,
 } from "./conversation-logic";

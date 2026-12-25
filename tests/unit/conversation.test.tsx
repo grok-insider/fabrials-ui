@@ -11,12 +11,12 @@ import {
   ConversationFooter,
   ConversationScrollButton,
   useConversation,
-  CHECKPOINT_LABELS,
   END_THRESHOLD,
-  SCROLL_BUTTON_LABELS,
   scrollButtonName,
 } from "../../packages/ai-ui/src/index";
 import {
+  CHECKPOINT_LABELS,
+  SCROLL_BUTTON_LABELS,
   activeCheckpoint,
   chaseStep,
   checkpointLabel,
@@ -154,6 +154,16 @@ test("a pixel of rounding in the layout is not the reader pulling away", () => {
   assert.equal(real.user, true);
 });
 
+test("up, and at the end: the end came up to the view, and it is not the reader", () => {
+  // The content shrank by 200 px (a thought that folds away) and the browser cut the position to the new end.
+  const shrunk = conversationStep(start(), { type: "scroll", metrics: metrics(400, 800) });
+  assert.equal(shrunk.user, false);
+  assert.equal(shrunk.state.locked, true);
+  // Down, and at the end, is.
+  const away = conversationStep(start(), { type: "intent", metrics: metrics(560) }).state;
+  assert.equal(conversationStep({ ...away, top: 560 }, { type: "scroll", metrics: metrics(600) }).user, true);
+});
+
 test("a scroll of ours that lands short while following keeps atEnd; the reader's stops following", () => {
   const own = conversationStep(conversationStep(start(), { type: "moved", top: 400, changed: true }).state, { type: "scroll", metrics: metrics(400) });
   assert.equal(own.state.atEnd, true, "following the end still counts as there");
@@ -171,10 +181,46 @@ test("a viewport that shrinks while following stays at the end", () => {
 
 test("sending a message locks and jumps, whatever the reader was doing", () => {
   const away = conversationStep(start(), { type: "intent", metrics: metrics(200) }).state;
-  const stuck = conversationStep(away, { type: "stick" });
+  const stuck = conversationStep(away, { type: "stick", anchor: "end" });
   assert.equal(stuck.scroll, "end");
   assert.equal(stuck.state.locked, true);
   assert.equal(conversationStep(stuck.state, { type: "leave" }).state.locked, false);
+});
+
+test("a turn that starts at the top is at the end and does not follow it, until the reader asks for the end", () => {
+  const turn = conversationStep(start({ items: 4 }), { type: "stick", anchor: "start" });
+  assert.equal(turn.scroll, "end");
+  assert.deepEqual([turn.state.locked, turn.state.atEnd], [false, true]);
+  // The answer arrives while the screen has room for it: it is read as it comes, so it is not a new message.
+  const answered = conversationStep(turn.state, { type: "grow", metrics: metrics(600), items: 6 });
+  assert.deepEqual([answered.scroll, answered.state.unread, answered.state.hasNew], [null, 0, false]);
+  // Then it goes past the end of the screen: nothing moves, and what is under it is new.
+  const past = conversationStep(answered.state, { type: "grow", metrics: metrics(600, 1100), items: 6 });
+  assert.deepEqual([past.scroll, past.state.atEnd, past.state.unread, past.state.hasNew], [null, false, 0, true]);
+  // Reaching the end by hand does not follow it; the key does.
+  assert.equal(conversationStep(past.state, { type: "scroll", metrics: metrics(700, 1100) }).state.locked, false);
+  assert.equal(conversationStep(past.state, { type: "stick", anchor: "end" }).state.locked, true);
+});
+
+test("turns that load above the reader do not move what they read, and are not new messages", () => {
+  const above = { items: 20, height: 1500 };
+  const top = conversationStep(initialLock({ metrics: metrics(600), items: 5 }), { type: "scroll", metrics: metrics(0) }).state;
+  // At the very top no browser keeps the place: the view goes down by what came in.
+  const loaded = conversationStep(top, { type: "grow", metrics: metrics(0, 2500), items: 25, above });
+  assert.equal(loaded.scroll, 1500);
+  assert.deepEqual([loaded.state.unread, loaded.state.hasNew, loaded.state.locked, loaded.state.atEnd], [0, false, false, false]);
+  // Anywhere else the browser has moved the view already, whether or not the reader scrolled a little in the same frame.
+  const middle = conversationStep(initialLock({ metrics: metrics(600), items: 5 }), { type: "scroll", metrics: metrics(200) }).state;
+  for (const scrollTop of [1700, 1712, 1688]) assert.equal(conversationStep(middle, { type: "grow", metrics: metrics(scrollTop, 2500), items: 25, above }).scroll, null);
+  // An answer that arrives in the same change is new, and it alone.
+  const both = conversationStep(top, { type: "grow", metrics: metrics(0, 2700), items: 26, above });
+  assert.deepEqual([both.scroll, both.state.unread, both.state.hasNew], [1500, 1, true]);
+  // A picture that loads above the reader is not something new under them.
+  const picture = conversationStep(middle, { type: "grow", metrics: metrics(500, 1300), items: 5, above: { items: 0, height: 300 } });
+  assert.deepEqual([picture.scroll, picture.state.hasNew], [null, false]);
+  // While the end is followed there is no place to keep but the end.
+  const locked = conversationStep(start({ items: 5 }), { type: "grow", metrics: metrics(600, 2500), items: 25 });
+  assert.deepEqual([locked.scroll, locked.state.unread], ["end", 0]);
 });
 
 test("a selection inside the conversation holds it: nothing locks by itself until the selection ends", () => {
@@ -215,7 +261,7 @@ test("a transcript read from the top counts nothing as unread while its end is i
   const atEnd = conversationStep(settled.state, { type: "grow", metrics: metrics(2600, 3200), items: 9 });
   assert.equal(atEnd.state.unread, 1);
   assert.equal(conversationStep(atEnd.state, { type: "scroll", metrics: metrics(2800, 3200) }).state.unread, 0);
-  assert.equal(conversationStep(reading, { type: "stick" }).state.locked, false, "`start` never follows");
+  assert.equal(conversationStep(reading, { type: "stick", anchor: "start" }).state.locked, false, "`start` never follows");
 });
 
 test("changing the anchor to the end at the end follows, and to the start stops following", () => {
@@ -362,7 +408,8 @@ test("the server's markup: a named log that is not a tab stop yet, and a key tha
   assert.doesNotMatch(jump, /data-visible/, "the key appears when the reader is away");
   assert.match(html, /data-slot="conversation-footer"/);
   assert.match(html, /data-fade="true"/);
-  assert.doesNotMatch(html, /conversation-checkpoints/, "no checkpoints on the server");
+  // The rail has nothing to list yet; that it is there keeps its gutter, so the words do not move when it comes.
+  assert.match(html, /<div [^>]*data-slot="conversation-checkpoints"[^>]*hidden=""[^>]*><\/div>/);
 });
 
 const inLog = (log: ReactNode) => renderToStaticMarkup(<Conversation>{log}</Conversation>);
@@ -400,14 +447,17 @@ test("the empty slot is a line and a description, never a heading of its own", (
   assert.match(html, /<p class="fui-conversation-empty-description">Ask anything.<\/p>/);
   assert.doesNotMatch(html, /<h[1-6]/);
   assert.match(renderToStaticMarkup(<ConversationEmpty title="Say something" />), /Say something/);
-  assert.match(renderToStaticMarkup(<ConversationEmpty title="Mine"><span>custom</span></ConversationEmpty>), /custom/);
+  // What comes under the words is the host's, and a host that draws it all has no words of ours in it.
+  const under = renderToStaticMarkup(<ConversationEmpty title="Mine"><span>chips</span></ConversationEmpty>);
+  assert.match(under, /<p class="fui-conversation-empty-title">Mine<\/p><span>chips<\/span>/);
+  assert.doesNotMatch(renderToStaticMarkup(<ConversationEmpty><span>custom</span></ConversationEmpty>), /No messages yet/);
 });
 
 test("a checkpoint wrapper and a rail with its own selector are the host's two ways in", () => {
   const html = renderToStaticMarkup(<ConversationCheckpoint id="turn-4" label="The tokens" />);
   assert.match(html, /data-slot="conversation-checkpoint"/);
   assert.match(html, /id="turn-4"/);
-  assert.equal(inLog(<ConversationCheckpoints />), '<div class="fui-conversation" data-anchor="end" data-slot="conversation"></div>', "nothing to list on the server");
+  assert.doesNotMatch(inLog(<ConversationCheckpoints />), /<button/, "nothing to list on the server");
 });
 
 test("the parts that need a conversation say so", () => {
@@ -434,6 +484,19 @@ test("the log scrolls itself, keeps its bar thin and its gutter reserved, and ne
   assert.notEqual(content["scroll-behavior"], "smooth", "an eased scroll is the engine's, not the browser's");
 });
 
+test("it fills a flex parent, a grid parent and one that only has a height", () => {
+  const { "block-size": size, "min-block-size": least, flex } = declared(styles, ".fui-conversation");
+  assert.deepEqual([size, least, flex], ["100%", "0", "1"]);
+});
+
+test("a question is nearer to its answer than one turn is to the next", () => {
+  // The row of a question's keys takes the place of the gap: 30 px to the answer and 62 to the next question under a pointer.
+  const row = '.fui-conversation-column > .fui-chat-message[data-role="user"]:not(:last-child) > .fui-message-actions';
+  assert.equal(declared(styles, row)["margin-block-end"], "calc(-1 * var(--fui-conversation-gap))");
+  assert.equal(declared(styles, ".fui-conversation")["--fui-conversation-gap"], "var(--fui-space-4)");
+  assert.equal(declared(styles, ".fui-conversation", "(min-width: 768px) and (pointer: fine)")["--fui-conversation-gap"], "var(--fui-space-8)");
+});
+
 test("while it overflows the log's ring is drawn on the conversation, inside, above the content", () => {
   const ring = declared(styles, ".fui-conversation::after");
   assert.equal(ring.position, "absolute");
@@ -443,20 +506,27 @@ test("while it overflows the log's ring is drawn on the conversation, inside, ab
   assert.equal(declared(styles, ".fui-conversation:has(> .fui-conversation-content:focus-visible)::after").opacity, "1");
 });
 
-test("the measure is opt-in, and only then do answers and bubbles change width", () => {
-  const body = (role: string) => `.fui-conversation-content[data-measure] .fui-chat-message[data-role="${role}"] > .fui-chat-message-body`;
-  const prose = declared(styles, body("assistant"));
-  assert.equal(prose["inline-size"], "fit-content");
-  assert.equal(prose["max-inline-size"], "min(100%, var(--fui-chat-measure))");
-  const wide = declared(styles, `${body("assistant")}:is(:has(table), :has(pre), :has(figure), :has(.katex-display), :has([data-wide]), [data-wide])`);
-  assert.equal(wide["inline-size"], "100%");
-  assert.equal(wide["max-inline-size"], "100%");
-  assert.equal(declared(styles, body("user"))["max-inline-size"], "min(80%, 40rem)");
-  assert.equal(declared(styles, body("user"), "@container (max-width: 29.99rem)")["max-inline-size"], "88%");
+test("the measure is opt-in: prose keeps to it, and a table, code or a figure takes the column", () => {
+  const measured = styleRules(conversation).filter(({ declarations }) => declarations.some((line) => line.join(": ") === "max-inline-size: var(--fui-chat-measure)"));
+  const prose = measured.flatMap(({ selectors }) => selectors).find((selector) => selector.includes(".fui-markdown > *"))!;
+  assert.match(prose, /^\.fui-conversation-content\[data-measure\] /);
+  assert.match(prose, /> \.fui-chat-message-body > :not\(\.fui-markdown\)/, "what stands beside the words, a list of sources, keeps to it too");
+  for (const wide of ["table", "pre", "figure", ".fui-code-block", ".fui-table-scroll", ".katex-display", "[data-wide]"]) assert.ok(prose.split(":not(").at(-1)!.includes(wide), wide);
+  assert.doesNotMatch(conversation, /:has\((?:table|pre|figure)/, "nothing is looked for in an answer while it arrives");
   assert.equal(declared(styles, ".fui-conversation")["--fui-chat-measure"], "52rem");
-  // Nothing in the sheet widens an answer without the measure.
-  const fitted = styleRules(styles).filter(({ selectors, declarations }) => String(selectors).includes(".fui-chat-message-body") && declarations.some((line) => line.join(": ") === "inline-size: fit-content"));
-  assert.deepEqual(fitted.flatMap(({ selectors }) => selectors), [body("assistant")]);
+  // A question is as wide with it as without: the editor that takes the place of its bubble has one width.
+  assert.doesNotMatch(conversation, /data-role="user"\] > \.fui-chat-message-body/);
+});
+
+test("the words, the composer under them and an empty conversation keep one gutter at any width", () => {
+  // 16 px on a phone, where the first key of a message, 44 px round its mark, reaches 14 px out of the words.
+  assert.equal(declared(styles, ".fui-conversation")["--fui-conversation-gutter"], "var(--fui-space-4)");
+  assert.equal(declared(styles, ".fui-conversation-empty").padding, "var(--fui-space-8) var(--fui-conversation-gutter)");
+  for (const part of [".fui-conversation-content[data-measure]", ".fui-conversation-content[data-measure] ~ .fui-conversation-footer"])
+    assert.equal(declared(styles, part, "@container (min-width: 30rem)")["--fui-conversation-gutter"], "var(--fui-page-padding)", part);
+  assert.equal(declared(styles, ".fui-conversation-column")["padding-inline"], "var(--fui-conversation-gutter)");
+  // A scrollbar that takes room stands beside the words, so the dock leaves it the same room.
+  assert.equal(declared(styles, ".fui-conversation-footer")["padding-inline"], "var(--fui-conversation-gutter) calc(var(--fui-conversation-gutter) + var(--fui-conversation-scrollbar, 0px))");
 });
 
 test("the way back is hidden until it is needed, and it rises rather than jumps", () => {
@@ -482,11 +552,10 @@ test("the rail keeps to the end side, to 70% of the height, and away where it wo
   assert.equal(rail.display, "none");
   assert.equal(rail.translate, "0 -50%");
   const roomy = (selector: string) => declared(styles, selector, "@media (pointer: fine)", "@container (min-width: 40rem)");
-  assert.equal(roomy(".fui-conversation-rail").display, "flex");
-  assert.equal(
-    roomy(".fui-conversation:has(> .fui-conversation-rail) > .fui-conversation-content > .fui-conversation-column")["padding-inline-end"],
-    "calc(var(--fui-conversation-gutter) + var(--fui-space-6) + var(--fui-space-1))",
-  );
+  assert.equal(roomy(".fui-conversation-rail:not([hidden])").display, "flex");
+  // It stands in the gutter, 24 px wide at 8 px from the edge, and the composer has the same one.
+  const gutter = roomy(".fui-conversation:has(> .fui-conversation-rail) > :is(.fui-conversation-content, .fui-conversation-footer)");
+  assert.equal(gutter["--fui-conversation-gutter"], "max(var(--fui-page-padding), var(--fui-space-10))");
   assert.equal(declared(styles, ".fui-conversation-marker")["block-size"], "var(--fui-conversation-slot, 22px)");
   assert.equal(declared(styles, '.fui-conversation-marker[aria-current="true"] .fui-conversation-marker-tick').background, "var(--fui-focus)");
 });
@@ -495,7 +564,7 @@ test("the dock sits under the log, clear of the safe area, and the log fades int
   assert.equal(declared(styles, ".fui-conversation-footer")["padding-block"], "var(--fui-space-2) max(var(--fui-space-3), env(safe-area-inset-bottom, 0px))");
   const fading = ".fui-conversation:has(> .fui-conversation-footer[data-fade])";
   assert.equal(declared(styles, `${fading} > .fui-conversation-content`)["mask-image"], "linear-gradient(to bottom, var(--foreground) calc(100% - var(--fui-conversation-fade)), transparent)");
-  assert.equal(declared(styles, `${fading} .fui-conversation-column`)["padding-block-end"], "var(--fui-conversation-fade)", "the last line is never under the fade");
+  assert.equal(declared(styles, ".fui-conversation-column")["padding-block"], "var(--fui-space-4) var(--fui-conversation-fade)", "the last line is never under the fade");
 });
 
 test("the states that are only a tint have a form in forced colors, and nothing scrolls on paper", () => {
