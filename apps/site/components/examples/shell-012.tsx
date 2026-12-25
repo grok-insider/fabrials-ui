@@ -200,8 +200,8 @@ export const sidebarExamples: ExampleSet = {
       id: "tokens",
       title: "The current row, painted by tokens",
       description:
-        "The current row reads `--fui-sidebar-active-ink`, `-icon` and `-bar`, with a fallback each, so a product sets them on the page, the provider or one sidebar and they follow the theme.",
-      code: `<div style={{ "--fui-sidebar-active-ink": "var(--brand-ink)", "--fui-sidebar-active-bar": "transparent" }}>
+        "The current row is filled with `--fui-sidebar-active`; `-ink` is its words and `-icon` its icon. A product sets them on the page, the provider or one sidebar and they follow the theme. `-bar` adds a line at the start of the row, for a product that wants one.",
+      code: `<div style={{ "--fui-sidebar-active-ink": "var(--brand-ink)" }}>
   <SidebarProvider>
     <Sidebar>…rows…</Sidebar>
   </SidebarProvider>
@@ -212,7 +212,6 @@ export const sidebarExamples: ExampleSet = {
             {
               ...frame,
               inlineSize: "min(100%, 16rem)",
-              "--fui-sidebar-active-bar": "transparent",
               "--fui-sidebar-active-ink": "var(--brand-ink)",
             } as CSSProperties
           }
