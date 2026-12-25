@@ -1,33 +1,23 @@
 "use client";
-// Origin: Fabrials, 0.8 (a confirm that can be awaited; Open Email keeps window.confirm for flows that cannot wait).
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import { ConfirmDialog, type ConfirmFinalFocus } from "./confirm-dialog";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { ConfirmDialog, type ConfirmDialogProps, type ConfirmResult } from "./confirm-dialog";
+import { CONFIRM_LABELS, useConfirmLabels } from "./use-confirm-action";
 
-export type ConfirmOptions = {
-  title: ReactNode;
-  description?: ReactNode;
-  /** Optional list of the affected records, above the buttons. */
-  details?: ReactNode;
+export type ConfirmOptions = Pick<
+  ConfirmDialogProps,
+  "description" | "details" | "pendingLabel" | "cancelLabel" | "destructive" | "fallbackError" | "finalFocus"
+> & {
+  /** What will happen, as a question. Without it the dialog asks "Continue?". */
+  title?: ReactNode;
   confirmLabel?: ReactNode;
-  cancelLabel?: ReactNode;
-  /** The confirm button uses the destructive variant. */
-  destructive?: boolean;
   /**
-   * Plain text for `window.confirm` (no provider, or a title that is not a string). When it is left out the string
-   * parts of `title` and `description` are joined; a node with no text falls back to "Are you sure?".
+   * The action, for a question that stays until it is done: the dialog shows its work and its failure, and the answer is `true` when it
+   * succeeded. Without it the dialog closes on the answer and the host does the rest.
    */
+  onConfirm?: () => Promise<ConfirmResult | void> | ConfirmResult | void;
+  /** The words for `window.confirm`, where there is no provider. By default the title and the description, when they are text. */
   fallbackText?: string;
-  /** Where focus lands when the dialog closes. By default: the element that was focused when `confirm` was called. */
-  finalFocus?: ConfirmFinalFocus;
 };
 
 export type ConfirmFunction = (options: ConfirmOptions) => Promise<boolean>;
@@ -37,64 +27,55 @@ type Entry = {
   options: ConfirmOptions;
   resolve: (value: boolean) => void;
   opener: HTMLElement | null;
-  confirmed: boolean;
 };
 
-function plainText(options: ConfirmOptions) {
-  if (options.fallbackText) return options.fallbackText;
-  const parts = [options.title, options.description]
-    .filter((part): part is string | number => typeof part === "string" || typeof part === "number")
-    .map(String);
-  return parts.join("\n\n") || "Are you sure?";
+function plainText({ fallbackText, title, description }: ConfirmOptions) {
+  if (fallbackText) return fallbackText;
+  return [title, description].filter((part) => typeof part === "string" || typeof part === "number").join("\n\n") || CONFIRM_LABELS.question;
 }
 
-/** Without a provider, or on the server, the browser's own confirm answers; with no window there is nobody to ask. */
-const windowConfirm: ConfirmFunction = (options) => {
-  if (typeof window === "undefined" || typeof window.confirm !== "function") return Promise.resolve(false);
-  return Promise.resolve(window.confirm(plainText(options)));
+/**
+ * Without a provider the browser's own confirm answers; on a server there is nobody to ask. It has no place for a failure, so one of
+ * `onConfirm` rejects.
+ */
+const windowConfirm: ConfirmFunction = async (options) => {
+  if (typeof window === "undefined" || !window.confirm(plainText(options))) return false;
+  const result = await options.onConfirm?.();
+  if (result && !result.ok) throw new Error(result.error);
+  return true;
 };
+
+/** Runs the action of a question. The promise of `confirm` keeps its first answer, so closing after this one says nothing. */
+async function act({ options, resolve }: Entry) {
+  const result = await options.onConfirm?.();
+  if (!result || result.ok) resolve(true);
+  return result;
+}
 
 const ConfirmContext = createContext<ConfirmFunction | null>(null);
 
 /**
- * Mount once near the root. `useConfirm()` below then opens a `ConfirmDialog` and resolves the promise: `true` when the
- * person confirms, `false` for Cancel, Escape, the backdrop or an unmounted provider. A second question asked while one
- * is open waits its turn and is shown in a fresh dialog (its own focus, starting on Cancel, and its own outcome), so a
- * stray second press cannot confirm it. Focus returns to the element that was focused when `confirm` was called (a control that is gone
- * falls back to Base UI's default).
+ * Mount once near the root. `useConfirm()` below then opens a `ConfirmDialog` and resolves the promise: `true` when the person confirms
+ * and what `onConfirm` does has succeeded, `false` for Cancel, Escape or an unmounted provider. A second question asked while one is
+ * open waits its turn and is shown in a fresh dialog, starting on Cancel, so a stray second press cannot confirm it. The focus goes back
+ * to the element that had it when `confirm` was called.
  */
 export function ConfirmProvider({ children }: { children?: ReactNode }) {
+  const labels = useConfirmLabels();
   const active = useRef<Entry | null>(null);
   const queue = useRef<Entry[]>([]);
+  const counter = useRef(0);
   const [shown, setShown] = useState<Entry | null>(null);
   const [open, setOpen] = useState(false);
 
-  const counter = useRef(0);
-
-  const settle = useCallback((from: Entry) => {
-    const entry = active.current;
-    // A dialog that is already gone (or replaced) cannot settle the question that took its place.
-    if (!entry || entry !== from) return;
-    active.current = null;
-    entry.resolve(entry.confirmed);
-    const next = queue.current.shift();
-    if (next) {
-      active.current = next;
-      setShown(next);
-    } else {
-      setOpen(false);
-    }
-  }, []);
-
   const ask = useCallback<ConfirmFunction>((options) => {
     return new Promise<boolean>((resolve) => {
-      const focused = typeof document === "undefined" ? null : document.activeElement;
+      const focused = document.activeElement;
       const entry: Entry = {
         id: (counter.current += 1),
         options,
         resolve,
         opener: focused instanceof HTMLElement && focused !== document.body ? focused : null,
-        confirmed: false,
       };
       if (active.current) {
         queue.current.push(entry);
@@ -106,48 +87,50 @@ export function ConfirmProvider({ children }: { children?: ReactNode }) {
     });
   }, []);
 
+  function close(entry: Entry) {
+    entry.resolve(false);
+    // A dialog that was replaced has nothing to say of the question that took its place.
+    if (active.current !== entry) return;
+    const next = queue.current.shift() ?? null;
+    active.current = next;
+    if (next) setShown(next);
+    else setOpen(false);
+  }
+
   useEffect(
     () => () => {
-      active.current?.resolve(false);
+      for (const entry of [active.current, ...queue.current]) entry?.resolve(false);
       active.current = null;
-      for (const entry of queue.current) entry.resolve(false);
       queue.current = [];
     },
     [],
   );
 
-  const options = shown?.options;
-  const opener = shown?.opener ?? null;
   return (
     <ConfirmContext.Provider value={ask}>
       {children}
-      {options ? (
+      {shown && (
         <ConfirmDialog
-          key={shown?.id}
+          {...shown.options}
+          key={shown.id}
           open={open}
           onOpenChange={(next) => {
-            if (!next && shown) settle(shown);
+            if (!next) close(shown);
           }}
-          title={options.title}
-          description={options.description}
-          details={options.details}
-          confirmLabel={options.confirmLabel ?? "Confirm"}
-          cancelLabel={options.cancelLabel}
-          destructive={options.destructive}
-          finalFocus={options.finalFocus ?? (() => (opener?.isConnected ? opener : null))}
-          onConfirm={() => {
-            if (shown && active.current === shown) shown.confirmed = true;
-          }}
+          title={shown.options.title ?? labels.question}
+          confirmLabel={shown.options.confirmLabel ?? labels.confirm}
+          finalFocus={shown.options.finalFocus ?? (() => (shown.opener?.isConnected ? shown.opener : null))}
+          onConfirm={() => (shown.options.onConfirm ? act(shown) : shown.resolve(true))}
         />
-      ) : null}
+      )}
     </ConfirmContext.Provider>
   );
 }
 
 /**
  * `const confirm = useConfirm(); if (await confirm({ title: "Delete draft?", destructive: true })) remove();`
- * The function keeps its identity. Without a `ConfirmProvider` it is `window.confirm` (so a library can call it
- * unconditionally). Not for synchronous guards (back, forward, unload): those cannot wait for a dialog.
+ * The function keeps its identity. Without a `ConfirmProvider` it is `window.confirm`, so a library can call it unconditionally. Not
+ * for synchronous guards (back, forward, unload): those cannot wait for a dialog.
  */
 export function useConfirm(): ConfirmFunction {
   return useContext(ConfirmContext) ?? windowConfirm;

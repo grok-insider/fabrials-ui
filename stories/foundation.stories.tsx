@@ -245,7 +245,7 @@ function OverlaysDemo() {
           </DialogContent>
         </Dialog>
         <AlertDialog>
-          <AlertDialogTrigger render={<Button variant="destructive" />}>
+          <AlertDialogTrigger render={<Button variant="outline" />}>
             Remove account
           </AlertDialogTrigger>
           <AlertDialogContent>
@@ -261,7 +261,7 @@ function OverlaysDemo() {
                 Keep account
               </AlertDialogClose>
               <AlertDialogClose render={<Button variant="destructive" />}>
-                Confirm removal
+                Remove account
               </AlertDialogClose>
             </DialogFooter>
           </AlertDialogContent>

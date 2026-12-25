@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { CircleCheck, CloudOff, Info, Lock, OctagonX, RefreshCw } from "lucide-react";
+import { CircleCheck, CloudOff, Lock, OctagonX } from "lucide-react";
 import {
   Alert,
   AlertAction,
@@ -362,11 +362,19 @@ export const statusDotExamples: ExampleSet = {
 
 function RetryAlert() {
   const [tries, setTries] = useState(0);
+  const retry = () =>
+    new Promise<void>((resolve) => {
+      window.setTimeout(() => {
+        setTries((count) => count + 1);
+        resolve();
+      }, 900);
+    });
   return (
-    <Alert onRetry={() => setTries(tries + 1)} tone={tries === 0 ? "danger" : "info"}>
-      <OctagonX aria-hidden />
-      <AlertTitle>{tries === 0 ? "The key could not be read" : "Asked the relay again"}</AlertTitle>
-      <AlertDescription>{tries === 0 ? "It answered with a 502. Trying again usually works." : `That is ${tries} attempt${tries === 1 ? "" : "s"}.`}</AlertDescription>
+    <Alert onRetry={retry} tone="danger">
+      <AlertTitle>The key could not be read</AlertTitle>
+      <AlertDescription>
+        {tries === 0 ? "The provider answered with a 502. Nothing was lost." : `Attempt ${tries + 1} got a 502 as well. Nothing was lost.`}
+      </AlertDescription>
     </Alert>
   );
 }
@@ -390,7 +398,7 @@ function SuggestionChips() {
 export const alertExamples: ExampleSet = {
   preview: () => (
     <div style={stack}>
-      <Alert variant="warning">
+      <Alert tone="warning">
         <CloudOff aria-hidden />
         <AlertTitle>Observation is 3 hours old</AlertTitle>
         <AlertDescription>The relay has not reported since 11:42. Figures below may be out of date.</AlertDescription>
@@ -402,7 +410,7 @@ import { Alert, AlertDescription, AlertTitle } from "@fabrials/ui";
 
 export function StaleObservation() {
   return (
-    <Alert variant="warning">
+    <Alert tone="warning">
       <CloudOff aria-hidden />
       <AlertTitle>Observation is 3 hours old</AlertTitle>
       <AlertDescription>
@@ -414,30 +422,34 @@ export function StaleObservation() {
 }`,
   examples: [
     {
-      id: "variants",
-      title: "Tinted by what it says",
+      id: "tones",
+      title: "What kind of news it is",
       description:
-        "`variant` is `default`, `info`, `success`, `warning` or `destructive`. The alert is a plate tinted by its tone with an edge in the same tone; an icon as the first child takes the tone's ink.",
-      code: `<Alert variant="info">
-  <Info aria-hidden />
+        "`tone` is `neutral`, `info`, `success`, `warning` or `danger`. The plate and the words stay neutral: a glyph in the ink of the tone says it, and `danger` interrupts a screen reader where the others wait for a pause. An icon as a child takes the place of the glyph.",
+      code: `<Alert tone="info">
   <AlertTitle>History sync is paused</AlertTitle>
   <AlertDescription>Resume it in Settings when this machine is linked.</AlertDescription>
 </Alert>`,
       render: () => (
         <div style={stack}>
-          <Alert variant="info">
-            <Info aria-hidden />
+          <Alert>
+            <AlertTitle>Two machines use this account</AlertTitle>
+            <AlertDescription>What you change here reaches both.</AlertDescription>
+          </Alert>
+          <Alert tone="info">
             <AlertTitle>History sync is paused</AlertTitle>
             <AlertDescription>Resume it in Settings when this machine is linked.</AlertDescription>
           </Alert>
-          <Alert variant="success">
-            <CircleCheck aria-hidden />
+          <Alert tone="success">
             <AlertTitle>Account connected</AlertTitle>
-            <AlertDescription>Quota appears after the first observation.</AlertDescription>
+            <AlertDescription>Its quota appears after the first observation.</AlertDescription>
           </Alert>
-          <Alert variant="destructive">
-            <OctagonX aria-hidden />
-            <AlertTitle>Authorization expired</AlertTitle>
+          <Alert tone="warning">
+            <AlertTitle>The budget is a soft guard</AlertTitle>
+            <AlertDescription>Requests that run in parallel can settle over it.</AlertDescription>
+          </Alert>
+          <Alert tone="danger">
+            <AlertTitle>The authorization has expired</AlertTitle>
             <AlertDescription>Sign in with the provider again to resume routing.</AlertDescription>
           </Alert>
         </div>
@@ -448,8 +460,8 @@ export function StaleObservation() {
       id: "action",
       title: "With the fix",
       description:
-        "`AlertAction` holds what to do about it. With `layout=\"inline\"` the alert lays itself out on one line once its own width reaches 48rem, and stacks below that.",
-      code: `<Alert layout="inline" variant="warning">
+        "`AlertAction` holds what can be done about it. With `layout=\"inline\"` the title, the description and the action share one line from 48rem of the notice's own width, and the plate is as tall as one with no action; narrower it stacks.",
+      code: `<Alert layout="inline" tone="warning">
   <AlertTitle>You are offline</AlertTitle>
   <AlertDescription>Changes wait for the connection.</AlertDescription>
   <AlertAction>
@@ -458,12 +470,12 @@ export function StaleObservation() {
 </Alert>`,
       render: () => (
         <div style={{ width: "100%" }}>
-          <Alert layout="inline" variant="warning">
+          <Alert layout="inline" tone="warning">
             <AlertTitle>You are offline</AlertTitle>
             <AlertDescription>Changes wait for the connection.</AlertDescription>
             <AlertAction>
               <Button size="sm" variant="outline">
-                <RefreshCw aria-hidden /> Retry now
+                Retry now
               </Button>
             </AlertAction>
           </Alert>
@@ -475,11 +487,10 @@ export function StaleObservation() {
       id: "retry",
       title: "A notice that asks again",
       description:
-        "`onRetry` draws Try again in the alert's action place; a promise keeps it busy until it settles and a second press is ignored. `tone` names the same five looks as `variant` (it wins when both are given), and `revealOnMount` scrolls an alert that arrived after the first paint into view, clear of a sticky header and an ActionBar.",
+        "`onRetry` draws Try again in the place of the action. A promise keeps it at work, with the focus on it and deaf to a second press, until it settles; what the notice says then is read out. `revealOnMount` is for a notice that arrives after the page: it scrolls itself into view, clear of a sticky header and of an ActionBar.",
       code: `<Alert tone="danger" onRetry={async () => { await reload(); }}>
-  <OctagonX aria-hidden />
   <AlertTitle>The key could not be read</AlertTitle>
-  <AlertDescription>It answered with a 502. Trying again usually works.</AlertDescription>
+  <AlertDescription>The provider answered with a 502. Nothing was lost.</AlertDescription>
 </Alert>`,
       render: () => (
         <div style={stack}>
@@ -614,33 +625,52 @@ export const toasterExamples: ExampleSet = {
       id: "types",
       title: "Say what happened",
       description:
-        "Mount one `Toaster` per app and call `toast` from anywhere. `toast.success`, `toast.error`, `toast.warning` and `toast.info` set the icon; `description` is a second line. Toasts are polite announcements and pause on hover.",
+        "Mount one `Toaster` per page and call `toast` from anywhere. The kind sets the glyph and `description` is a second line. A notice goes after 6 seconds, which stop while the pointer or the focus is on it; an error stays until it is closed.",
       code: `<Toaster />
 
 toast.success("Account saved");
 toast.error("Could not save the key", { description: "Check the connection and try again." });`,
       render: () => (
         <div style={row}>
-          <Button onClick={() => toast.success("Account saved", { toasterId: "example-types" })} variant="outline">
+          <Button onClick={() => toast.success("Account saved")} variant="outline">
             Save
           </Button>
           <Button
-            onClick={() => toast.error("Could not save the key", { description: "Check the connection and try again.", toasterId: "example-types" })}
+            onClick={() => toast.error("Could not save the key", { description: "Check the connection and try again." })}
             variant="outline"
           >
             Fail
           </Button>
-          <Button onClick={() => toast.info("History sync paused", { description: "Resume it in Settings.", toasterId: "example-types" })} variant="outline">
+          <Button onClick={() => toast.info("History sync paused", { description: "Resume it in Settings." })} variant="outline">
             Inform
           </Button>
-          <Toaster id="example-types" />
+          <Toaster />
+        </div>
+      ),
+    },
+    {
+      id: "undo",
+      title: "Something to undo",
+      description: "Do it at once and offer the way back, in place of a question before every small step. A notice with an `action` stays until it is used or closed.",
+      code: `toast("Conversation archived", {
+  action: { label: "Undo", onClick: restore },
+});`,
+      render: () => (
+        <div style={row}>
+          <Button
+            onClick={() => toast("Conversation archived", { action: { label: "Undo", onClick: () => toast("Conversation restored") } })}
+            variant="outline"
+          >
+            Archive
+          </Button>
+          <Toaster />
         </div>
       ),
     },
     {
       id: "promise",
       title: "A promise, from start to end",
-      description: "`toast.promise` shows the busy mark while the work runs and turns into the result. Keep the words the same through the flow: \"Revoking key\", then \"Key revoked\".",
+      description: "`toast.promise` shows the busy mark while the work runs and turns into the result, in the same notice. Keep the words the same through the flow: \"Revoking key\", then \"Key revoked\".",
       code: `toast.promise(revokeKey(id), {
   loading: "Revoking key",
   success: "Key revoked",
@@ -654,14 +684,13 @@ toast.error("Could not save the key", { description: "Check the connection and t
                 loading: "Revoking key",
                 success: "Key revoked",
                 error: "Could not revoke the key",
-                toasterId: "example-promise",
               })
             }
             variant="destructive"
           >
             Revoke key
           </Button>
-          <Toaster id="example-promise" />
+          <Toaster />
         </div>
       ),
     },

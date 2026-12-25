@@ -114,7 +114,7 @@ function Sample({ id }: { id: string }) {
           <Checkbox defaultChecked /> Include archived
         </Label>
       </div>
-      <Alert variant="warning">
+      <Alert tone="warning">
         <AlertTitle>Observation is 3 hours old</AlertTitle>
         <AlertDescription>Refresh the account to see its current quota.</AlertDescription>
       </Alert>

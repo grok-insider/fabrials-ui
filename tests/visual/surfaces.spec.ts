@@ -227,7 +227,7 @@ test("unset, every surface that floats draws the same plate, and a dialog the hi
   expect(await surface(page.getByRole("menu"))).toEqual(overlay);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Notify" }).click();
-  const toastSurface = page.locator("[data-sonner-toast]").first();
+  const toastSurface = page.locator(".fui-toast").first();
   await expect(toastSurface).toBeVisible();
   expect(await surface(toastSurface)).toEqual(overlay);
   await page.getByRole("button", { name: "Rename parcel" }).click();
@@ -268,7 +268,7 @@ test("set on the root, the four tokens reach the real overlays through their por
   expect(await surface(page.getByRole("menu"))).toEqual(FOLLOWS);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Notify" }).click();
-  const toastSurface = page.locator("[data-sonner-toast]").first();
+  const toastSurface = page.locator(".fui-toast").first();
   await expect(toastSurface).toBeVisible();
   expect(await surface(toastSurface)).toEqual(FOLLOWS);
   // A dialog takes the surface, the edge and the filter, and keeps its larger shadow until --fui-dialog-shadow is set.

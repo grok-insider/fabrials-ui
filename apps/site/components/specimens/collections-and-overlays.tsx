@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import {
-  AlertTriangle,
   Check,
   ChevronDown,
   ChevronRight,
@@ -26,14 +25,12 @@ import {
   Card,
   CardDescription,
   CardTitle,
-  Kbd,
   Loading,
   Progress,
   Separator,
   Skeleton,
   Spinner,
   Stat,
-  StatusDot,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -59,9 +56,9 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   ),
 
   alert: () => (
-    <Alert variant="info" className="w-full max-w-[14rem] !px-3 !py-2">
-      <AlertTitle className="!text-xs">Quota at 80%</AlertTitle>
-      <AlertDescription className="!text-[11px]">Resets in 4 days.</AlertDescription>
+    <Alert tone="warning" className="w-full max-w-[14rem]">
+      <AlertTitle>Quota at 80%</AlertTitle>
+      <AlertDescription>It resets in 4 days.</AlertDescription>
     </Alert>
   ),
 
@@ -327,8 +324,8 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   /* ------------------------------------------------------------- Overlays */
   tooltip: () => (
     <div className="flex flex-col items-center gap-1.5">
-      <span className="rounded-sm bg-foreground px-2.5 py-1 text-[11px] font-medium text-background">
-        Copy snippet · ⌘C
+      <span className="flex gap-2 rounded-sm bg-foreground px-2 py-1 text-[11px] text-background">
+        Copy snippet <span className="opacity-70">⌘ C</span>
       </span>
       <Button size="xs" variant="outline">
         Copy
@@ -337,23 +334,25 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   ),
 
   popover: () => (
-    <div className="grid w-full max-w-[13rem] gap-1 text-left">
-      <div className="flex justify-start">
-        <span className="rounded-md bg-card px-2 py-0.5 text-[10px] font-medium text-foreground">Options</span>
-      </div>
-      <div className="rounded-lg border border-border bg-popover p-2 shadow-sm">
-        <div className="flex items-center justify-between text-[11px] font-medium text-foreground">
-          <span>Display density</span>
+    <div className="grid w-full max-w-[11rem] justify-items-start gap-1 text-left">
+      <Button size="xs" variant="outline">
+        Columns
+      </Button>
+      <div className="grid w-full gap-1 rounded-lg border border-border bg-popover p-2 text-[10px] text-foreground shadow-sm">
+        <div className="flex items-center justify-between text-[11px] font-semibold">
+          <span>Columns</span>
           <X size={11} className="text-muted-foreground" />
         </div>
-        <div className="mt-1 text-[10px] text-muted-foreground">Compact rows · 36 px</div>
+        <span className="flex items-center gap-1.5">
+          <Check size={10} /> Owner
+        </span>
       </div>
     </div>
   ),
 
   "hover-card": () => (
     <div className="grid w-full max-w-[13.5rem] gap-1 text-left">
-      <span className="font-mono text-[10px] text-brand-ink underline underline-offset-2">@kaladin</span>
+      <span className="text-[11px] text-brand-ink underline underline-offset-2">Kaladin S.</span>
       <div className="flex items-center gap-2 rounded-lg border border-border bg-popover p-2 shadow-sm">
         <Avatar size="sm">
           <AvatarFallback>KS</AvatarFallback>
@@ -366,31 +365,12 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
     </div>
   ),
 
-  "status-popover": () => (
-    <div className="grid w-full max-w-[13.5rem] gap-1 text-left">
-      <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-card px-2 py-0.5 text-[10px] text-foreground">
-        <StatusDot tone="success" label="Operational" hideLabel />
-        <span>Operational</span>
-      </div>
-      <div className="grid gap-0.5 rounded-lg border border-border bg-popover px-2 py-1.5 font-mono text-[10px] shadow-sm">
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">eu-central</span>
-          <span className="text-success-ink">28 ms</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">us-east</span>
-          <span className="text-success-ink">36 ms</span>
-        </div>
-      </div>
-    </div>
-  ),
-
   dialog: () => (
     <div className="w-full max-w-[13.5rem] rounded-xl border border-border bg-popover p-2.5 text-left shadow-md">
       <div className="text-[11px] font-semibold text-foreground">Rename key</div>
       <div className="mt-1.5 rounded-sm bg-card px-2 py-1 font-mono text-[10px] text-foreground">relay-prod</div>
       <div className="mt-2 flex justify-end gap-1.5">
-        <Button size="xs" variant="ghost">
+        <Button size="xs" variant="outline">
           Cancel
         </Button>
         <Button size="xs">Save</Button>
@@ -400,13 +380,10 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
 
   "alert-dialog": () => (
     <div className="w-full max-w-[13.5rem] rounded-xl border border-border bg-popover p-2.5 text-left shadow-md">
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
-        <AlertTriangle size={12} className="text-destructive" />
-        <span>Delete workspace?</span>
-      </div>
-      <p className="m-0 mt-0.5 text-[10px] text-muted-foreground">All keys and logs will be removed.</p>
+      <div className="text-[11px] font-semibold text-foreground">Delete the workspace?</div>
+      <p className="m-0 mt-0.5 text-[10px] text-muted-foreground">Its keys and logs go with it.</p>
       <div className="mt-2 flex justify-end gap-1.5">
-        <Button size="xs" variant="ghost">
+        <Button size="xs" variant="outline">
           Cancel
         </Button>
         <Button size="xs" variant="destructive">
@@ -419,11 +396,11 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   "confirm-dialog": () => (
     <div className="w-full max-w-[13.5rem] rounded-xl border border-border bg-popover p-2.5 text-left shadow-md">
       <div className="text-[11px] font-semibold text-foreground">Rotate secret?</div>
-      <p className="m-0 mt-0.5 text-[10px] text-muted-foreground">Issuing replacement token…</p>
+      <p className="m-0 mt-0.5 text-[10px] text-muted-foreground">The old one stops working at once.</p>
       <div className="mt-2 flex items-center justify-end gap-1.5">
         <span className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2 py-1 text-[10px] font-medium text-primary-foreground">
-          <Spinner className="size-3" label="Confirming" />
-          <span>Confirming</span>
+          <Spinner aria-hidden className="size-3" />
+          <span>Rotating</span>
         </span>
       </div>
     </div>
@@ -442,18 +419,30 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
     </div>
   ),
 
-  "dropdown-menu": () => (
-    <div className="grid w-full max-w-[12.5rem] gap-1 text-left">
-      <div className="inline-flex w-fit items-center gap-1 rounded-md bg-card px-2 py-0.5 text-[10px] font-medium text-foreground">
-        <span>Actions</span>
-        <ChevronDown size={10} className="text-muted-foreground" />
+  drawer: () => (
+    <div className="relative h-20 w-full max-w-[13.5rem] overflow-hidden rounded-lg bg-muted/50">
+      <div className="absolute inset-x-8 bottom-0 grid gap-1.5 rounded-t-lg border border-b-0 border-border bg-popover p-2.5 pt-1.5 shadow-md">
+        <span className="mx-auto h-0.5 w-6 rounded-full bg-foreground/25" />
+        <div className="flex items-center justify-between">
+          <span className="h-2 w-12 rounded-xs bg-foreground/30" />
+          <X size={10} className="text-muted-foreground" />
+        </div>
+        <span className="h-1.5 w-20 rounded-xs bg-muted-foreground/35" />
       </div>
-      <div className="grid gap-0.5 rounded-lg border border-border bg-popover p-1 text-[11px] shadow-sm">
+    </div>
+  ),
+
+  "dropdown-menu": () => (
+    <div className="grid w-full max-w-[12.5rem] justify-items-start gap-1 text-left">
+      <Button size="xs" variant="outline">
+        Actions
+      </Button>
+      <div className="grid w-full gap-0.5 rounded-lg border border-border bg-popover p-1 text-[11px] shadow-sm">
         <div className="flex items-center justify-between rounded-sm bg-accent px-2 py-0.5 text-foreground">
           <span>Duplicate</span>
-          <Kbd>⌘D</Kbd>
+          <span className="text-muted-foreground">⌘D</span>
         </div>
-        <div className="px-2 py-0.5 text-muted-foreground">Archive</div>
+        <div className="px-2 py-0.5 text-foreground">Archive</div>
       </div>
     </div>
   ),
@@ -461,7 +450,7 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   "context-menu": () => (
     <div className="relative flex w-full max-w-[13.5rem] items-start gap-2 text-left">
       <div className="flex items-center gap-1 rounded-md bg-card px-2 py-1 text-[10px] text-muted-foreground">
-        <MousePointer2 size={10} className="text-brand-ink" />
+        <MousePointer2 size={10} className="text-foreground" />
         <span>Row</span>
       </div>
       <div className="grid flex-1 gap-0.5 rounded-lg border border-border bg-popover p-1 text-[10px] shadow-sm">
@@ -469,8 +458,8 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
           <span>Move to</span>
           <ChevronRight size={10} />
         </div>
-        <div className="px-1.5 py-0.5 text-muted-foreground">Copy link</div>
-        <div className="px-1.5 py-0.5 text-destructive">Delete</div>
+        <div className="px-1.5 py-0.5 text-foreground">Copy link</div>
+        <div className="px-1.5 py-0.5 text-danger-ink">Delete</div>
       </div>
     </div>
   ),

@@ -1,92 +1,70 @@
 import type { ComponentProps } from "react";
-import { AlertReveal, AlertRetry } from "./alert-live";
+import { AlertRetry, AlertReveal } from "./alert-live";
 import { classes } from "./shared";
+import { TONE_GLYPHS } from "./tone-glyphs";
 
-/** The tones a notice can be in. `danger` looks like `destructive`, `neutral` like `default`. */
 export type AlertTone = "neutral" | "info" | "success" | "warning" | "danger";
-
-/** The looks an alert has had since 0.4. A `tone` sets the same look under another name. */
 export type AlertVariant = "default" | "info" | "success" | "warning" | "destructive";
 
 export type AlertLabels = {
-  /** The action that asks again. */
+  /** The key that asks again. */
   retry: string;
-  /** Said on the action while the retry is in flight. */
+  /** What it says while it does. */
   retrying: string;
 };
 
-/** A tone is a variant under the name the rest of 0.12 uses for status. */
-const TONE_LOOK: Record<AlertTone, AlertVariant> = {
-  neutral: "default",
-  info: "info",
-  success: "success",
-  warning: "warning",
-  danger: "destructive",
-};
-
 export type AlertProps = ComponentProps<"div"> & {
-  variant?: AlertVariant;
-  /** The same looks under `neutral`…`danger`. When both are given, `tone` wins. */
+  /**
+   * What kind of news it is, said by a glyph: an icon passed as a child takes its place, and `neutral` has none. `danger`
+   * interrupts a screen reader; the others wait for a pause.
+   */
   tone?: AlertTone;
+  /** @deprecated The old names of `tone`, which wins: `destructive` is `danger` and `default` is `neutral`. */
+  variant?: AlertVariant;
   /**
-   * The action that asks again, drawn in the alert's action place. A promise from it keeps the action busy until it settles
-   * (and ignores a second press meanwhile); a retry that cannot help — a daily allowance already spent — gets no `onRetry`.
-   */
-  onRetry?: () => void | Promise<void>;
-  /** The busy state, when the host owns it (`onRetry` returning a promise shows it by itself). */
-  retrying?: boolean;
-  /**
-   * The alert appeared after the first paint (an answer came back, a step failed) and scrolls itself into view, keeping clear
-   * of a sticky header above it and of an `ActionBar` below.
-   */
-  revealOnMount?: boolean;
-  /** The words of the retry action. A `LabelsProvider` sets them for every alert (scope `alert`). */
-  labels?: Partial<AlertLabels>;
-  /**
-   * `inline` is a slim notice for the top of a page or a pane: from a width of 48rem the title and the description share
-   * one line and the action sits at the end; narrower it stacks like the default. It measures its own width, so it fills
-   * its container (give it `flex: 1` in a flex row). Not for status that refreshes periodically: a notice is a one-off.
+   * `inline` is a slim notice for the top of a page or a pane. It fills its container, and from 48rem of its own width the title,
+   * the description and the action share a line. Not for a status that changes by itself: a notice is said once.
    */
   layout?: "stacked" | "inline";
+  /** Draws the key that asks again, in the place of the action. A promise keeps it at work until it settles. */
+  onRetry?: () => void | Promise<void>;
+  /** The host is asking again. */
+  retrying?: boolean;
+  /** For a notice that arrives after the page: it scrolls itself into view, clear of a sticky header and of an `ActionBar`. */
+  revealOnMount?: boolean;
+  labels?: Partial<AlertLabels>;
 };
 
 export function Alert({
-  className,
-  variant,
-  tone,
+  tone: asked,
+  variant = "default",
   layout = "stacked",
   onRetry,
   retrying,
   revealOnMount,
   labels,
+  className,
   children,
   ...props
 }: AlertProps) {
-  const look = tone ? TONE_LOOK[tone] : (variant ?? "default");
-  const action = onRetry ? <AlertRetry labels={labels} onRetry={onRetry} retrying={retrying} /> : null;
+  const tone = asked ?? (variant === "destructive" ? "danger" : variant === "default" ? "neutral" : variant);
   return (
     <div
-      role={look === "destructive" ? "alert" : "status"}
+      role={tone === "danger" ? "alert" : "status"}
       data-slot="alert"
-      data-variant={look}
-      {...(tone ? { "data-tone": tone } : null)}
-      data-layout={layout === "inline" ? "inline" : undefined}
+      data-variant={tone === "danger" ? "destructive" : tone === "neutral" ? "default" : tone}
+      data-tone={asked}
+      data-layout={layout === "inline" ? layout : undefined}
       data-reveal={revealOnMount || undefined}
       className={classes("fui-alert", className)}
       {...props}
     >
-      {layout === "inline" ? (
-        <div className="fui-alert-body">
-          {children}
-          {action}
-        </div>
-      ) : (
-        <>
-          {children}
-          {action}
-        </>
-      )}
-      {revealOnMount ? <AlertReveal /> : null}
+      <div className="fui-alert-body">
+        {tone !== "neutral" && TONE_GLYPHS[tone]}
+        {children}
+        {onRetry && <AlertRetry labels={labels} onRetry={onRetry} retrying={retrying} />}
+      </div>
+      {revealOnMount && <AlertReveal />}
     </div>
   );
 }
@@ -95,23 +73,10 @@ export function AlertTitle({ className, ...props }: ComponentProps<"div">) {
   return <div className={classes("fui-alert-title", className)} {...props} />;
 }
 
-export function AlertDescription({
-  className,
-  ...props
-}: ComponentProps<"div">) {
-  return (
-    <div
-      className={classes("fui-description", "fui-alert-description", className)}
-      {...props}
-    />
-  );
+export function AlertDescription({ className, ...props }: ComponentProps<"div">) {
+  return <div className={classes("fui-description", "fui-alert-description", className)} {...props} />;
 }
 
 export function AlertAction({ className, ...props }: ComponentProps<"div">) {
-  return (
-    <div
-      className={classes("fui-actions", "fui-alert-action", className)}
-      {...props}
-    />
-  );
+  return <div className={classes("fui-actions", "fui-alert-action", className)} {...props} />;
 }
