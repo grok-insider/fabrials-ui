@@ -125,7 +125,6 @@
     transition: stroke-dashoffset var(--fui-duration-slow) var(--fui-ease-out);
   }
   .fui-attachment-remove.fui-button {
-    flex: none;
     margin-inline-end: -0.375rem;
     color: var(--muted-foreground);
   }

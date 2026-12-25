@@ -93,7 +93,6 @@
      pressed key. Two classes, to beat a button wherever the two sheets are loaded. */
   .fui-button.fui-composer-pill {
     --fui-size-pad: calc((var(--fui-size) - var(--fui-size-icon)) / 2 - 1px);
-    flex: none;
     color: var(--muted-foreground);
     white-space: nowrap;
   }
