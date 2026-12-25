@@ -236,7 +236,8 @@ const diffRules: Rule[] = [
   [/[^\n]+/y],
 ];
 
-const LANGUAGES: Record<string, Rule[] | Language> = {
+/** The languages with rules. Anything else renders as plain text. */
+export const LANGUAGES: Record<string, Rule[] | Language> = {
   ts: script,
   tsx: script,
   js: script,
@@ -268,9 +269,6 @@ const LANGUAGES: Record<string, Rule[] | Language> = {
   diff: diffRules,
   patch: diffRules,
 };
-
-/** Languages with rules; anything else renders as plain text. */
-export const highlightedLanguages = Object.keys(LANGUAGES);
 
 function tokenize(code: string, language: Language): SyntaxToken[] {
   const tokens: SyntaxToken[] = [];

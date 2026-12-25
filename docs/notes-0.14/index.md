@@ -22,6 +22,10 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `FieldCount`, `FieldCountProps`, `countId`, `countLimit`, `countLevel`, `CountLevel`, `countMilestone`, `CountMilestone`, `countReading`, `countWords`, `countGraphemes`, `canSegment`, `COUNT_LABELS`, `COUNT_NEAR`, `mergeDescribedBy` | `count` on `Input` and `Textarea` is the counter under a field. For another control, write `countText(value, unit, locale)` in its `description` |
 | `sliderDecimals` | `Slider` works its decimals out from `step` |
 | `canonicalSize` | every `size` takes `md` and `default` for the middle one. The types `ControlSize` and `SizeWord` stay, because the props name them |
+| `highlightCode`, `highlightedLanguages`, `SyntaxToken`, `SyntaxKind` | `CodeLines` draws highlighted code in a frame of your own, and `CodePanel` in ours |
+| `packageCommand`, `PACKAGE_MANAGERS`, `PackageManager` | `PackageInstall` writes the command of each package manager |
+| `segmentText`, `diffWords`, `TextSegment` | `MarkedText` cuts a text by its `ranges`; `TextDiff` compares `before` with `after`, or draws the `parts` it is given |
+| `insertAtCaret`, `backspaceAtCaret`, `CaretEdit`, `neighbourKey`, `KeyBox`, `KeyDirection` | `OnScreenKeyboard` with a `target` writes at the caret and moves between its keys |
 | `formatClock(seconds)` | `formatDuration(seconds * 1000)`. The note of the formatters gave it until 0.15 |
 
 ### What has one address now

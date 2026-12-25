@@ -12,8 +12,6 @@ import {
   RevealCard,
   StepControls,
   TextDiff,
-  diffWords,
-  segmentText,
 } from "../../packages/ui/src/index";
 import {
   choiceKey,
@@ -27,7 +25,7 @@ import {
   type KeyLike,
 } from "../../packages/ui/src/choice-keys";
 import { clampStep, lastStep, stepDelay, stepPlayerReducer, type StepPlayerAction, type StepPlayerState } from "../../packages/ui/src/step-player";
-import { characterAt, placeRanges, wordTokens, type DiffPart } from "../../packages/ui/src/text-ranges";
+import { characterAt, diffWords, placeRanges, segmentText, wordTokens, type DiffPart } from "../../packages/ui/src/text-ranges";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();

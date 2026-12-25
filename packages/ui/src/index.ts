@@ -96,7 +96,6 @@ export type { DitherSize, DitherTone } from "./dither";
 export * from "./dither-brand";
 export * from "./code-panel";
 export * from "./language-icon";
-export * from "./syntax";
 export * from "./activity-strip";
 export * from "./timeline";
 export * from "./relative-time";
@@ -197,7 +196,7 @@ export * from "./choice-group";
 export * from "./reveal-card";
 export * from "./step-controls";
 export * from "./marked-text";
-export { diffWords, segmentText, type DiffPart, type TextRange, type TextRangeSeverity, type TextSegment } from "./text-ranges";
+export type { DiffPart, TextRange, TextRangeSeverity } from "./text-ranges";
 export type { StepPlayerState } from "./step-player";
 export {
   ImageViewerControlContext,
@@ -215,8 +214,6 @@ export { DropOverlay, type DropOverlayLabels, type DropOverlayProps } from "./dr
 export * from "./sidebar-inset";
 export * from "./sidebar-account";
 export * from "./editable-text";
-export * from "./caret";
-export * from "./key-nav";
 export * from "./on-screen-keyboard";
 export { countText, type CountLabels, type CountUnit } from "./count";
 export type { CountProps } from "./field-count";
