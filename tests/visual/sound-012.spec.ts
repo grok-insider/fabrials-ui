@@ -11,6 +11,7 @@ declare global {
   interface Window {
     __plays?: string[];
     __micError?: string;
+    __mic?: { looks: number; frames: number; silent: boolean };
   }
 }
 
@@ -299,6 +300,66 @@ test("the recorder stops itself at the limit and says so; starting to record sto
   await long.click();
   await expect(said(other)).toHaveText(/^Recorded/);
   await expect(long).toHaveAttribute("aria-pressed", "true");
+});
+
+test("in silence the microphone is looked at ten times a second and no frame is asked for; a hidden tab measures nothing, and the take and its limit go on", async ({ page }) => {
+  // The bars ask for frames too, where motion is wanted.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const mic = { looks: 0, frames: 0, silent: false };
+    window.__mic = mic;
+    const look = AnalyserNode.prototype.getByteTimeDomainData;
+    AnalyserNode.prototype.getByteTimeDomainData = function (samples) {
+      mic.looks += 1;
+      if (mic.silent) samples.fill(128);
+      else look.call(this, samples);
+    };
+    const ask = window.requestAnimationFrame;
+    window.requestAnimationFrame = (callback) => {
+      mic.frames += 1;
+      return ask(callback);
+    };
+  });
+  await open(page, LIVE);
+  const panel = recorder(page);
+  const bar = panel.locator(".fui-signal-meter > i").nth(2);
+  const seconds = async () => Number(/^0:(\d\d)/.exec((await words(panel).textContent())!)![1]);
+  /** How often the microphone was looked at, and how many frames the page asked for, in the next `ms`. */
+  const during = (ms: number) =>
+    page.evaluate(async (time) => {
+      const { looks, frames } = window.__mic!;
+      await new Promise((resolve) => setTimeout(resolve, time));
+      return { looks: window.__mic!.looks - looks, frames: window.__mic!.frames - frames };
+    }, ms);
+  const show = (state: DocumentVisibilityState) =>
+    page.evaluate((next) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, value: next });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, state);
+
+  await panel.getByRole("button", { name: "Record", exact: true }).click();
+  await expect(bar).toHaveAttribute("style", /--fui-signal: 0\.[1-9]/);
+  await page.evaluate(() => (window.__mic!.silent = true));
+  await expect(bar).toHaveAttribute("style", /--fui-signal: 0\.000/);
+  const silence = await during(1_000);
+  expect(silence.frames).toBe(0);
+  expect(silence.looks).toBeGreaterThan(0);
+  expect(silence.looks).toBeLessThanOrEqual(10);
+
+  await show("hidden");
+  const left = await seconds();
+  expect(await during(2_100)).toEqual({ looks: 0, frames: 0 });
+  expect(await seconds()).toBe(left);
+  // Back on screen the clock says at once how long the take is: one that had only waited would need two seconds more.
+  await show("visible");
+  await expect.poll(seconds, { timeout: 900 }).toBeGreaterThanOrEqual(left + 2);
+  expect((await during(500)).looks).toBeGreaterThan(0);
+
+  // A whole take in a hidden tab ends where it has to.
+  await show("hidden");
+  const short = recorder(page, "Short answer");
+  await short.getByRole("button", { name: "Record", exact: true }).click();
+  await expect(said(short)).toHaveText("Stopped at the 0:01 limit. Recorded 0:01. Listen back before you use it.", { timeout: 6_000 });
 });
 
 test("a refused, missing or busy microphone says what happened and what to do, a key tries again and takes the focus, and there is another way to answer", async ({ page }) => {
