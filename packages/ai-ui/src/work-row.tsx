@@ -52,11 +52,34 @@ function WorkLabel({ children }: { children: string }) {
   );
 }
 
-export type WorkRowProps = Omit<ComponentProps<"div">, "children"> &
-  WorkMarkProps &
+type WorkLineProps = WorkMarkProps &
   Pick<WorkTimeProps, "startedAt" | "endedAt"> & {
     label: string;
     timer?: boolean;
+  };
+
+/** What every row reads, whether it can open or not: a sign, words and a time. */
+export function WorkLine({ status, icon, mark, tone, label, timer = false, startedAt, endedAt }: WorkLineProps) {
+  return (
+    <>
+      <span className="fui-activity-icon">
+        <WorkMark icon={icon} mark={mark} status={status} tone={tone} />
+      </span>
+      <WorkLabel>{label}</WorkLabel>
+      {timer ? <WorkTime endedAt={endedAt} running={status === "running"} startedAt={startedAt} /> : null}
+    </>
+  );
+}
+
+/** When the work that runs now began. The clock leaves with its element, as a line does when its body arrives and it becomes a key. */
+export function useBegan(running: boolean) {
+  const [began, setBegan] = useState<number>();
+  if (running !== (began !== undefined)) setBegan(running ? Date.now() : undefined);
+  return began;
+}
+
+export type WorkRowProps = Omit<ComponentProps<"div">, "children"> &
+  Omit<WorkLineProps, "tone" | "endedAt"> & {
     /** What the row holds. Without it the row is a line, not a key. */
     children?: ReactNode;
     /** The answers a row that asks can be given. They stand outside its key, so they are there while it is closed. */
@@ -68,16 +91,14 @@ export type WorkRowProps = Omit<ComponentProps<"div">, "children"> &
     toggleLabel?: (open: boolean) => string;
   };
 
-/** The one row under everything an agent does: a sign, words, a time, and what it holds under it, at the indent of the words. */
+/** The row of what an agent does: a line, and what it holds under it, at the indent of the words. */
 export function WorkRow({
   status,
   icon,
   mark,
-  tone,
   label,
-  timer = false,
+  timer,
   startedAt,
-  endedAt,
   children,
   actions,
   open: given,
@@ -85,20 +106,17 @@ export function WorkRow({
   onOpenChange,
   toggleLabel,
   className,
-  role,
   ...props
 }: WorkRowProps) {
   // The host's word, else the reader's last one, else the row's own: nothing here undoes a click.
   const [chosen, setChosen] = useState<boolean>();
   const open = given ?? chosen ?? opens;
 
-  // Kept here, because the clock leaves with its element: a line becomes a key when its body arrives.
   const running = status === "running";
-  const [began, setBegan] = useState<number>();
-  if (running !== (began !== undefined)) setBegan(running ? Date.now() : undefined);
+  const began = useBegan(running);
 
-  // A status is read by itself. Any other row is heard through its label alone: what grows in its body waits for the reader.
-  const said = useWorkVoice(role === "status" ? undefined : label, running || status === "approval");
+  // It is heard through its label alone: what grows in its body waits for the reader.
+  const said = useWorkVoice(label, running || status === "approval");
 
   // An answer takes its key away and the focus with it: it goes to the row that was answered, which then says itself.
   const held = useRef<{ key: Element; row: HTMLElement } | null>(null);
@@ -110,18 +128,10 @@ export function WorkRow({
     const trigger = row.querySelector<HTMLElement>(".fui-activity-trigger");
     if (trigger) said.current = label;
     else row.tabIndex = -1;
-    (trigger ?? row).focus();
+    (trigger ?? row).focus({ preventScroll: true });
   });
 
-  const line = (
-    <>
-      <span className="fui-activity-icon">
-        <WorkMark icon={icon} mark={mark} status={status} tone={tone} />
-      </span>
-      <WorkLabel>{label}</WorkLabel>
-      {timer ? <WorkTime endedAt={endedAt} running={running} startedAt={startedAt ?? began} /> : null}
-    </>
-  );
+  const line = <WorkLine icon={icon} label={label} mark={mark} startedAt={startedAt ?? began} status={status} timer={timer} />;
   return (
     <Collapsible
       className={classes("fui-activity", className)}
@@ -131,7 +141,6 @@ export function WorkRow({
         onOpenChange?.(next);
       }}
       open={open}
-      role={role}
       {...props}
     >
       {children == null || children === false ? (
@@ -151,8 +160,9 @@ export function WorkRow({
       {actions ? (
         <div
           className="fui-activity-actions"
-          onBlur={() => {
-            held.current = null;
+          onBlur={(event) => {
+            // A key that is turned off while the answer travels drops the focus: nobody took it anywhere.
+            if (!event.target.matches(":disabled")) held.current = null;
           }}
           onFocus={(event) => {
             held.current = { key: event.target, row: event.currentTarget.parentElement! };
