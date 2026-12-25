@@ -11,6 +11,7 @@ import {
   DropOverlay,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -108,15 +109,17 @@ function OverlaySample({ title }: { title: string }) {
             <PopoverHeader>
               <PopoverTitle>This week</PopoverTitle>
             </PopoverHeader>
-            <p style={{ ...note, marginBlockEnd: "var(--fui-space-3)" }}>Four sessions and one shared key.</p>
+            <p style={note}>Four sessions and one shared key.</p>
             <PopoverClose />
           </PopoverContent>
         </Popover>
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="outline" />}>Menu</DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuLabel>Session</DropdownMenuLabel>
-            <DropdownMenuItem>Rename</DropdownMenuItem>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Session</DropdownMenuLabel>
+              <DropdownMenuItem>Rename</DropdownMenuItem>
+            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem>End session</DropdownMenuItem>
           </DropdownMenuContent>
@@ -174,9 +177,10 @@ function OverlayTokensDemo() {
 
 const WEEK = [18, 26, 21, 34, 29, 12, 31, 24, 38, 27, 19, 33];
 
+// Wider than the frame, so that it opens smaller than it is.
 function ZoomPlan() {
   return (
-    <svg aria-hidden="true" height={180} viewBox="0 0 600 180" width={600}>
+    <svg aria-hidden="true" height={360} viewBox="0 0 600 180" width={1200}>
       <line stroke="var(--border)" x1="0" x2="600" y1="179" y2="179" />
       {WEEK.map((value, index) => (
         <rect fill="var(--brand)" height={value * 4} key={index} width={30} x={14 + index * 48} y={179 - value * 4} />
@@ -188,18 +192,12 @@ function ZoomPlan() {
 function ZoomPanDemo() {
   return (
     <Frame width="wide">
-      <div
-        style={{
-          blockSize: "18rem",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--fui-radius-lg)",
-          overflow: "hidden",
-        }}
+      <ZoomPan
+        label="Sessions per day"
+        style={{ blockSize: "18rem", padding: "var(--fui-space-3)", background: "var(--card)", borderRadius: "var(--fui-radius-plate)" }}
       >
-        <ZoomPan label="Sessions per day">
-          <ZoomPlan />
-        </ZoomPan>
-      </div>
+        <ZoomPlan />
+      </ZoomPan>
       <p style={note}>
         Ctrl with the wheel, or a pinch, zooms around the pointer; a drag moves the plan; the keys under it work from the
         keyboard, and Fit brings the whole of it back.
@@ -324,10 +322,10 @@ const ARABIC: OnScreenKey[][] = [
     { value: "ش", name: "shin" },
     { value: "ص", name: "sad" },
     { value: "ض", name: "dad" },
-    { kind: "backspace", name: "backspace", value: "" },
+    { kind: "backspace", value: "" },
   ],
   [
-    { kind: "space", width: 4, value: " ", name: "space" },
+    { kind: "space", width: 4, value: " " },
     { value: "،", name: "Arabic comma" },
   ],
 ];
@@ -362,7 +360,6 @@ function OnScreenKeyboardDemo() {
           <OnScreenKeyboard
             dir="rtl"
             label="Arabic keyboard"
-            labels={{ backspace: "Backspace", space: "Space" }}
             rows={ARABIC}
             target={field}
           />
@@ -370,7 +367,7 @@ function OnScreenKeyboardDemo() {
       </div>
       <p style={note}>
         The layout is the host&apos;s data: the package ships no language. A press never takes the focus from the field, so the
-        caret stays where the person left it, and Backspace deletes a whole letter, repeated while it is held.
+        caret stays where the person left it, and Backspace deletes a whole letter, again and again while it is held.
       </p>
     </Frame>
   );

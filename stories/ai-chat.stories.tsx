@@ -538,7 +538,7 @@ function ComposerDemo({ initialStatus = "ready" as const }: { initialStatus?: "r
         }
         value={value}
       />
-      {sent.length ? <p className="fb-muted">Sent: {sent.join(" · ")}</p> : null}
+      {sent.length ? <p className="fb-muted">Sent: {sent.join(", ")}</p> : null}
     </div>
   );
 }

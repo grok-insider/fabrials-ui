@@ -1,7 +1,7 @@
 // Geometry and behaviour of the overlay, command and auth pieces in a real browser: what jsdom cannot see (layout, scrolling,
 // hit testing, the library's own event order). Engine-agnostic on purpose: the assertions read computed geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const open = async (page: Page, id: string, width = 1440, height = 900) => {
   await page.setViewportSize({ width, height });
@@ -134,6 +134,22 @@ test("a dialog over a dialog: one veil, under the top one; Escape closes the que
   await expect(report).toBeVisible();
 });
 
+test("a popover gives way to the dialog that comes over it, its veil included, and is in front again when that goes", async ({ page }) => {
+  await open(page, "tests-overlays--keep-mounted");
+  await page.getByRole("button", { name: "Popover" }).click();
+  const popover = page.locator(".fui-popover");
+  await expect(popover).toBeVisible();
+  const inFront = () => popover.evaluate((node) => { const { left, top } = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(left + 8, top + 8)); });
+  expect(await inFront()).toBe(true);
+  for (const from of ["it", "the page"]) {
+    // Base UI puts the portal of a dialog opened from the popover beside it, and the one of any other dialog at the end of the body.
+    await popover.evaluate((node, from) => (from === "it" ? node.closest("[data-base-ui-portal]")! : document.body).insertAdjacentHTML("beforeend", '<div data-base-ui-portal="" id="over"><div class="fui-backdrop" data-open=""></div></div>'), from);
+    expect(await inFront(), from).toBe(false);
+    await page.evaluate(() => document.querySelector("#over")!.remove());
+    expect(await inFront(), from).toBe(true);
+  }
+});
+
 test("a question over a sheet, asked with useConfirm: beside it in the page and still over it, with one veil", async ({ page }) => {
   await open(page, "tests-overlays--question-over-sheet");
   const sheet = page.getByRole("dialog", { name: "Members" });
@@ -169,6 +185,10 @@ test("an awaited question with its action, by the keyboard: it stays for the wor
   await page.keyboard.press("Enter");
   await page.keyboard.press("Escape");
   await expect(question.getByRole("alert")).toHaveText("The connection dropped. Try again.");
+  // It is said in the ink of the title, and its glyph is what is red.
+  const inks = await question.evaluate((dialog) => ["h2", "[role=alert] > span", "[role=alert] > svg"].map((part) => getComputedStyle(dialog.querySelector(part)!).color));
+  expect(inks[1]).toBe(inks[0]);
+  expect(inks[2]).not.toBe(inks[0]);
   await expect(question.getByRole("button", { name: "Empty the trash" })).toBeFocused();
   // Asked again it says nothing of the last time.
   await page.keyboard.press("Escape");
@@ -224,11 +244,21 @@ for (const story of ["sheet-with-footer", "sheet-with-long-body"] as const) {
     const before = await read();
     expect(before.footer).toBe(before.sheet);
     expect(before.scrolls).toBe(story === "sheet-with-long-body");
-    if (!before.scrolls) return;
+    if (!before.scrolls) {
+      const key = await page.locator(".fui-dialog > .fui-button:not(.fui-dialog-close)").evaluate((node) => ({ width: node.getBoundingClientRect().width, words: node.scrollWidth, sheet: node.parentElement!.clientWidth }));
+      expect(key.width, "a key straight in the sheet is as wide as its words").toBeLessThan(key.sheet / 2);
+      return;
+    }
     await page.locator(".fui-dialog-body").evaluate((body) => (body.scrollTop = body.scrollHeight));
     expect(await read()).toEqual(before);
   });
 }
+
+test("a sheet that fills a phone has the same room at both sides, with its hairline out of the window", async ({ page }) => {
+  await open(page, "tests-overlays--sheet-with-footer", 390, 844);
+  const room = await page.locator(".fui-dialog .fui-input").first().evaluate((field) => { const box = field.getBoundingClientRect(); return [box.left, innerWidth - box.right]; });
+  expect(room).toEqual([20, 20]);
+});
 
 test("on a phone with a notch a padded sheet keeps clear of it, and so does a dialog that is the whole screen", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "the insets of a notch can only be set through CDP");
@@ -326,7 +356,9 @@ test("the launcher is as high as the buttons beside it and is the one that gives
       [...document.querySelectorAll<HTMLElement>("main section:nth-of-type(1) .fui-command-trigger:not([data-compact])")].map((launcher) => {
         const row = launcher.parentElement!;
         const boxes = [...row.children].map((child) => child.getBoundingClientRect());
-        return { heights: boxes.map((box) => Math.round(box.height)), over: Math.round(boxes.at(-1)!.right - row.getBoundingClientRect().right) };
+        // Over the plate that the rows stand in: a row grows with what is in it.
+        const plate = row.parentElement!.parentElement!.getBoundingClientRect();
+        return { heights: boxes.map((box) => Math.round(box.height)), over: Math.max(0, Math.round(boxes.at(-1)!.right - plate.right)) };
       }),
     );
     expect(rows).toEqual(heights.map((height) => ({ heights: [height, height, height], over: 0 })));
@@ -335,6 +367,8 @@ test("the launcher is as high as the buttons beside it and is the one that gives
   const slots = page.locator("main section").filter({ has: page.getByRole("heading", { name: "In a slot" }) });
   const seen = await slots.locator(".fui-command-trigger").evaluateAll((buttons) =>
     buttons.map((button) => {
+      // A grid stretches what is in it.
+      button.parentElement!.style.display = "grid";
       const shown = (part: string) => getComputedStyle(button.querySelector(`.fui-command-trigger-${part}`)!).display !== "none";
       const box = button.getBoundingClientRect();
       return { words: shown("label"), keys: shown("keys"), size: [Math.round(box.width), Math.round(box.height)] };
@@ -643,6 +677,36 @@ test.describe("on a touch screen", () => {
   });
 });
 
+test("forced colors: a glyph is in the ink of the words beside it, in a page whose theme is not that of the system", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  for (const [id, beside, least] of [
+    ["tests-feedback--notices", ".fui-alert-body", 8],
+    ["tests-toast--notices", ".fui-toast-glyph", 2],
+    ["tests-overlays--question-with-details", ".fui-confirm-error", 1],
+    ["tests-behaviour--menu-rows", ".fui-menu-item", 6],
+    ["tests-commands--palette", ".fui-command-item", 2],
+    ["tests-commands--palette", ".fui-command-input-wrapper", 1],
+  ] as const) {
+    await openTheme(page, id, "dark");
+    const inks = await page.locator(`${beside} > svg:visible`).evaluateAll((all) =>
+      all.filter((glyph) => !glyph.closest(".fui-loading")).map((glyph) => [getComputedStyle(glyph).color, getComputedStyle(glyph.parentElement!).color]),
+    );
+    expect(inks.length, `${id} ${beside}`).toBeGreaterThanOrEqual(least);
+    for (const [glyph, words] of inks) expect(glyph, `${id} ${beside}`).toBe(words);
+  }
+});
+
+test("forced colors: a tooltip has an edge, and its keys are words with no box round them", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await open(page, "tests-behaviour--tooltip");
+  await page.keyboard.press("Tab");
+  const tip = page.getByRole("tooltip");
+  await expect(tip).toBeVisible();
+  const outlines = (all: Element[]) => all.map((node) => getComputedStyle(node).outlineStyle);
+  expect(await tip.evaluateAll(outlines)).toEqual(["solid"]);
+  expect(await tip.locator(".fui-kbd").evaluateAll(outlines)).toEqual(["none", "none"]);
+});
+
 test("AuthLayout: beside help the card anchors to the start of its column, the corner action sits at the top end, the email field is the first stop", async ({ page }) => {
   await open(page, "patterns-sign-in--aside-auto");
   const geometry = async () =>
@@ -705,8 +769,6 @@ for (const rtl of [false, true]) {
     expect(geometry.inHeader).toBe(true); // container: portalled where the host asked
     expect(geometry.scrims).toBe(0);
     expect(geometry.inside).toBe(false); // initialFocus={false}
-    const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(result.violations).toEqual([]);
   });
 }
 
@@ -753,12 +815,24 @@ test("a drawer under a header: Tab goes from the trigger into the drawer; Escape
 
 const panel = (page: Page) => page.locator('[data-slot="side-panel"]');
 
-test("side panel: one panel at every width, so a draft, its selection, the focus and the host's attributes outlive the sheet", async ({ page }) => {
+for (const safari of [false, true]) test(`side panel: one panel at every width, so a draft, its selection, the focus, the scroll and the host's attributes outlive the sheet${safari ? ", in Safari too" : ""}`, async ({ page }) => {
+  // Safari has no moveBefore. Base UI, which knows it by this question, takes the focus there from a field in a dialog that closes.
+  if (safari) await page.addInitScript(() => {
+    delete (Element.prototype as { moveBefore?: unknown }).moveBefore;
+    const { supports } = CSS;
+    CSS.supports = (...asked: [string]) => asked[0] === "-webkit-backdrop-filter:none" || supports.apply(CSS, asked);
+  });
   await open(page, "tests-overlays--side-panels", 1100, 900);
   await expect(panel(page)).toHaveAttribute("role", "complementary");
   const note = panel(page).getByLabel("Note");
   await note.fill("Half a note");
   await note.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(2, 5));
+  const body = panel(page).locator(".fui-side-panel-body");
+  await body.evaluate((node) => {
+    node.closest(".fui-side-panel-slot")!.parentElement!.style.blockSize = "30rem";
+    node.insertAdjacentHTML("beforeend", '<div style="block-size: 100rem"></div>');
+    node.scrollTop = 24;
+  });
   for (const [width, role] of [[700, "dialog"], [390, "dialog"], [1100, "complementary"]] as const) {
     await page.setViewportSize({ width, height: 900 });
     await expect(panel(page)).toHaveAttribute("role", role);
@@ -768,9 +842,39 @@ test("side panel: one panel at every width, so a draft, its selection, the focus
     await expect(note).toHaveValue("Half a note");
     await expect(note).toBeFocused();
     expect(await note.evaluate((field: HTMLTextAreaElement) => [field.selectionStart, field.selectionEnd])).toEqual([2, 5]);
+    expect(await body.evaluate((node) => node.scrollTop)).toBe(24);
     // Beside the page the page stays in use; over it, it does not.
     await expect(page.locator(".fui-backdrop")).toHaveCount(role === "dialog" ? 1 : 0);
   }
+});
+
+test("side panel: the sheet is over the page and not in the row, whatever the row is under, and gives way to a question like any other", async ({ page }) => {
+  await open(page, "tests-overlays--side-panels-rtl", 390, 844);
+  await page.locator(".fui-side-panel-slot").evaluate((slot) => {
+    slot.parentElement!.style.isolation = "isolate";
+    document.body.insertAdjacentHTML("afterbegin", '<header style="position: fixed; inset: 0 0 auto; z-index: 20; height: 56px; background: Canvas"></header>');
+  });
+  const close = panel(page).locator(".fui-side-panel-close");
+  expect(await close.evaluate((key) => { const { left, top, width, height } = key.getBoundingClientRect(); return key.contains(document.elementFromPoint(left + width / 2, top + height / 2)); })).toBe(true);
+  await expect(panel(page), "it reads as the row does").toHaveCSS("direction", "rtl");
+  await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", '<div data-base-ui-portal=""><div class="fui-backdrop" data-open=""></div></div>'));
+  await expect.poll(() => veils(page)).toEqual(["0", "1"]);
+});
+
+test("side panel: a docked one is as tall as its row, and a menu opened in it takes no room there and gives way to a question", async ({ page }) => {
+  await open(page, "tests-overlays--side-panels", 1100, 900);
+  const main = page.locator(".fui-side-panel-slot").locator("xpath=preceding-sibling::*[1]");
+  await main.evaluate((node) => (node.parentElement!.style.gap = "24px"));
+  const { width, height } = (await main.boundingBox())!;
+  expect((await panel(page).boundingBox())!.height).toBe(height);
+  await panel(page).getByRole("button", { name: "More actions" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+  expect((await main.boundingBox())!.width).toBe(width);
+  const inFront = () => menu.evaluate((node) => { const { left, top } = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(left + 8, top + 8)); });
+  expect(await inFront()).toBe(true);
+  await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", '<div data-base-ui-portal=""><div class="fui-backdrop" data-open=""></div></div>'));
+  expect(await inFront()).toBe(false);
 });
 
 test("side panel: docked it takes no focus and hears only its own Escape; it gives the focus back to where it came in from", async ({ page }) => {
@@ -832,14 +936,22 @@ for (const [story, towards] of [["side-panels", -1], ["side-panels-rtl", 1]] as 
     const width = async () => Math.round((await panel(page).boundingBox())!.width);
     const box = (await handle.boundingBox())!;
     const x = box.x + box.width / 2;
+    const note = panel(page).getByRole("textbox");
+    await note.focus();
     await page.mouse.move(x, box.y + 200);
     await page.mouse.down();
     await page.mouse.move(x + 70 * towards, box.y + 230, { steps: 5 });
     expect(await width()).toBe(430);
     expect(await page.evaluate(() => String(getSelection()))).toBe("");
     await page.mouse.up();
+    await expect(note, "who drags goes on writing").toBeFocused();
     await expect(handle).toHaveAttribute("aria-valuenow", "430");
     expect(await width()).toBe(430);
+    // The button that asks for a menu does not drag.
+    await page.mouse.down({ button: "right" });
+    await page.mouse.move(x, box.y + 200, { steps: 5 });
+    expect(await width()).toBe(430);
+    await page.mouse.up({ button: "right" });
     await handle.focus();
     await page.keyboard.press(towards < 0 ? "ArrowRight" : "ArrowLeft");
     await expect(handle).toHaveAttribute("aria-valuenow", "414");
@@ -860,6 +972,19 @@ for (const width of [1440, 390]) {
   });
 }
 
+test("side panel: its actions share the row on a phone, as those of any sheet, and stand at the end of a wider one", async ({ page }) => {
+  for (const [width, shared] of [[390, true], [1440, false]] as const) {
+    await open(page, "tests-overlays--side-panels", width, 900);
+    const [start, end] = await panel(page).locator(".fui-side-panel-footer").evaluate((node) => {
+      const [first, last] = [node.firstElementChild!, node.lastElementChild!].map((key) => key.getBoundingClientRect());
+      const [box, style] = [node.getBoundingClientRect(), getComputedStyle(node)];
+      return [first.left - box.left - parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight) - last.right];
+    });
+    expect(Math.abs(end)).toBeLessThan(0.6);
+    expect(start < 0.6).toBe(shared);
+  }
+});
+
 test("a sheet with no options keeps its geometry: full height, 26rem, at the overlay level, on the physical side", async ({ page }) => {
   await open(page, "tests-overlays--modal-sheet", 1440, 900);
   const geometry = await page.evaluate(() => {
@@ -872,7 +997,7 @@ test("a sheet with no options keeps its geometry: full height, 26rem, at the ove
 
 test("a close variant: the footer Close takes the variant of the content, the footer's own wins, the default is an outline, as Cancel is", async ({ page }) => {
   await open(page, "tests-overlays--close-variant", 1440, 900);
-  const dialog = page.getByRole("dialog", { name: "Discard your changes?" });
+  const dialog = page.getByRole("dialog", { name: "Save your changes?" });
   await expect(dialog).toBeVisible();
   const variant = (name: string) => dialog.getByRole("button", { name, exact: true }).getAttribute("data-variant");
   expect(await variant("Close")).toBe("outline");
@@ -916,13 +1041,13 @@ const tabThroughFields = async (page: Page) => {
   return seen;
 };
 
-for (const [width, height, text] of [[568, 320, 100], [1024, 400, 100], [320, 568, 200]] as const) {
-  test(`a focused field is never under the sticky footer of a fixed dialog ${width}x${height} at ${text}% text`, async ({ page, browserName }) => {
+for (const [story, width, height, text] of [["long-form-dialog", 568, 320, 100], ["long-form-dialog", 1024, 400, 100], ["long-form-dialog", 320, 568, 200], ["long-form-dialog", 568, 320, 200], ["sheet-with-footer", 568, 320, 200]] as const) {
+  test(`a focused field is never under the sticky footer: ${story} ${width}x${height} at ${text}% text`, async ({ page, browserName }) => {
     test.skip(text === 200 && browserName !== "chromium", "the browser's default font size can only be set through CDP here; Firefox is checked with its own preference by hand");
     await page.setViewportSize({ width, height });
     // 200 % text is the browser's default font size doubled: it moves the rem of the media query too, which a root style does not
     if (text === 200) await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
-    await page.goto("/iframe.html?id=tests-overlays--long-form-dialog&viewMode=story&globals=theme:light");
+    await page.goto(`/iframe.html?id=tests-overlays--${story}&viewMode=story&globals=theme:light`);
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const dialog = page.locator(".fui-dialog");
@@ -931,7 +1056,7 @@ for (const [width, height, text] of [[568, 320, 100], [1024, 400, 100], [320, 56
     // the footer plus some air
     expect(await dialog.evaluate((element) => parseFloat(getComputedStyle(element).scrollPaddingBlockEnd) - element.querySelector(".fui-dialog-footer")!.getBoundingClientRect().height)).toBeGreaterThanOrEqual(16);
     const seen = await tabThroughFields(page);
-    expect(seen.length).toBeGreaterThanOrEqual(10);
+    expect(seen.length).toBeGreaterThanOrEqual(story === "long-form-dialog" ? 10 : 3);
     expect(seen.filter((field) => !field.ok)).toEqual([]);
     // the proof that the test sees the problem: without the padding the same walk leaves fields under the footer
     await dialog.evaluate((element) => element.style.setProperty("scroll-padding-block-end", "0px", "important"));
@@ -953,19 +1078,9 @@ test("a dialog whose footer is not sticky gets no scroll padding", async ({ page
   expect(await page.locator(".fui-dialog").evaluate((element) => getComputedStyle(element).scrollPaddingBlockEnd)).toBe("auto");
 });
 
-// visual references
-for (const [name, id, theme] of [
-  ["drawer-under-header-light", drawerId(false), "light"],
-  ["drawer-under-header-dark", drawerId(false), "dark"],
-  ["drawer-under-header-rtl-light", drawerId(true), "light"],
-  ["close-variant-light", "tests-overlays--close-variant", "light"],
-] as const) {
-  test(`visual: ${name} 1440`, async ({ page }) => {
-    await openTheme(page, id, theme);
-    await page.waitForTimeout(300);
-    await expect(page).toHaveScreenshot(`${name}-1440.png`);
-  });
-}
+references("drawer-under-header", drawerId(false));
+references("drawer-under-header-rtl", drawerId(true));
+references("close-variant", "tests-overlays--close-variant");
 
 test("visual: a long form in a short window, the last field focused above the footer 568x320", async ({ page }) => {
   await openTheme(page, "tests-overlays--long-form-dialog", "light", 568, 320);

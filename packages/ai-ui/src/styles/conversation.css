@@ -128,7 +128,7 @@
     position: absolute;
     inset-block-end: calc(var(--fui-conversation-footer-size) + var(--fui-space-3));
     z-index: 1;
-    width: fit-content;
+    inline-size: fit-content;
     border-radius: var(--fui-radius-md);
     background: var(--card);
     opacity: 0;

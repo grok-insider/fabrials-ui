@@ -104,11 +104,10 @@ test("after an answer the group can be read and focused but not changed, and eac
   await expect(mine).toHaveAccessibleName(/Bonjour\s*, Your answer, incorrect/);
   await expect(right).toHaveAccessibleName(/Bonsoir\s*, Correct answer/);
   await expect(wrong.getByRole("radio", { name: "Salut", exact: true })).toHaveCount(1);
-  await expect(mine.locator("svg")).toHaveCount(1);
-  await expect(right.locator("svg")).toHaveCount(1);
   await expect(mine).toHaveAttribute("data-result", "incorrect");
   await expect(right).toHaveAttribute("data-result", "missed");
-  expect(await right.evaluate((node) => getComputedStyle(node).borderTopStyle)).toBe("dashed");
+  await expect(mine.locator("svg")).toHaveClass(/lucide-circle-x/);
+  await expect(right.locator("svg")).toHaveClass("lucide lucide-check");
 
   await mine.focus();
   await expect(mine).toBeFocused();
@@ -136,46 +135,70 @@ test("after an answer the group can be read and focused but not changed, and eac
   await expect(panel.locator("svg:visible")).toHaveCount(1);
 });
 
-test("forced colors: a right and a wrong answer differ by icon and by the style of their edge, in one system colour", async ({ page }) => {
+test("the verdict takes the room that was kept for it, and an answer in Arabic or Hebrew starts where the others do", async ({ page }) => {
+  await open(page);
+  // Before and after an answer the words stand at the same place and the options have the same height.
+  const place = (group: string, name: RegExp) =>
+    page.getByRole("radiogroup", { name: group }).getByRole("radio", { name }).evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const label = node.querySelector(".fui-choice-label")!.getBoundingClientRect();
+      return { height: box.height, label: label.x - box.x, end: box.right - label.right };
+    });
+  expect(await place("Evening, answered right", /^Bonjour/)).toEqual({ height: 44, label: expect.any(Number), end: expect.any(Number) });
+  expect(await place("Evening, answered right", /^Bonsoir/)).toEqual(await place("Evening, answered right", /^Bonjour/));
+
+  const written = page.getByRole("radiogroup", { name: "Which of these is a question?" }).getByRole("radio");
+  const starts = await written.evaluateAll((options) =>
+    options.map((option) => {
+      const words = option.querySelector(".fui-choice-label > bdi")!;
+      return { direction: getComputedStyle(words).direction, x: Math.round(words.getBoundingClientRect().x) };
+    }),
+  );
+  expect(starts.map(({ direction }) => direction)).toEqual(["rtl", "rtl", "ltr"]);
+  expect(new Set(starts.map(({ x }) => x)).size).toBe(1);
+
+  // The notice under the answers keeps their two lines: its glyph under the letters, its words under the words.
+  const [letters, words, glyph, verdict] = await page.getByRole("radiogroup", { name: "Evening, answered wrong" }).evaluate((group) =>
+    [".fui-choice-marker", ".fui-choice-label", ".fui-choice-feedback svg:not(.fui-tone-glyph)", ".fui-choice-feedback .fui-alert-title"].map((part) =>
+      Math.round(group.parentElement!.querySelector(part)!.getBoundingClientRect().x),
+    ),
+  );
+  expect([glyph, verdict]).toEqual([letters, words]);
+});
+
+test("forced colors: the pick has a bar, a verdict the shape of its glyph, and what is off the grey of the system", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await open(page);
-  const primes = page.getByRole("group", { name: "Primes, answered" });
+  const system = (name: string) =>
+    page.evaluate((color) => {
+      const probe = document.createElement("span");
+      probe.style.color = color;
+      document.body.append(probe);
+      const computed = getComputedStyle(probe).color;
+      probe.remove();
+      return computed;
+    }, name);
   const read = (option: Locator) =>
     option.evaluate((node) => {
       const style = getComputedStyle(node);
-      return { style: style.borderTopStyle, color: style.borderTopColor, width: style.borderTopWidth, icon: node.querySelector("svg")?.getAttribute("class") ?? "" };
+      const bar = getComputedStyle(node, "::before");
+      return { edge: `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`, bar: bar.content === "none" ? "none" : `${bar.width} ${bar.backgroundColor}`, icon: node.querySelector("svg")?.getAttribute("class") ?? "" };
     });
+  const [text, highlight, grey] = [await system("CanvasText"), await system("Highlight"), await system("GrayText")];
+  const primes = page.getByRole("group", { name: "Primes, answered" });
   const correct = await read(primes.getByRole("checkbox", { name: /^7/ }));
   const incorrect = await read(primes.getByRole("checkbox", { name: /^9/ }));
   const missed = await read(primes.getByRole("checkbox", { name: /^13/ }));
-  expect([correct.style, incorrect.style, missed.style]).toEqual(["solid", "double", "dashed"]);
-  expect(incorrect.color).toBe(correct.color);
-  expect(missed.color).toBe(correct.color);
-  expect(correct.icon).toContain("circle-check");
-  expect(incorrect.icon).toContain("circle-x");
-  expect(correct.icon).not.toBe(incorrect.icon);
-  // The edge is the system's text colour, not the theme's tone.
-  const canvasText = await page.evaluate(() => {
-    const probe = document.createElement("span");
-    probe.style.color = "CanvasText";
-    document.body.append(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
-  });
-  expect(correct.color).toBe(canvasText);
-  // A pick keeps a cue of its own: the keycap is filled in Highlight.
+  expect([correct.icon, incorrect.icon, missed.icon]).toEqual([expect.stringContaining("circle-check"), expect.stringContaining("circle-x"), "lucide lucide-check"]);
+  // Both picks have the bar, the missed one has not, and every option shows its edge where the fills are gone.
+  expect([correct.bar, incorrect.bar, missed.bar]).toEqual([`4px ${highlight}`, `4px ${highlight}`, "none"]);
   const pick = evening(page).getByRole("radio", { name: "Bonjour" });
+  expect(await read(pick)).toEqual({ edge: `2px solid ${text}`, bar: "none", icon: "" });
   await pick.click();
-  const [fill, highlight] = await pick.locator(".fui-choice-marker").evaluate((node) => {
-    const probe = document.createElement("span");
-    probe.style.color = "Highlight";
-    document.body.append(probe);
-    const system = getComputedStyle(probe).color;
-    probe.remove();
-    return [getComputedStyle(node).backgroundColor, system];
-  });
-  expect(fill).toBe(highlight);
+  expect((await read(pick)).bar).toBe(`4px ${highlight}`);
+  const off = page.getByRole("radiogroup", { name: "Time is up" });
+  expect(await read(off.getByRole("radio", { name: "Bonjour" }))).toEqual({ edge: `2px solid ${grey}`, bar: "none", icon: "" });
+  expect((await read(off.getByRole("radio", { name: "Bonsoir" }))).bar).toBe(`4px ${grey}`);
 });
 
 const card = (page: Page) => page.getByRole("article", { name: "Card 3 of 20" });
@@ -215,7 +238,7 @@ test("a card reveals once on Space, announces its answer and takes the focus", a
   // What follows the answer is there now: the ratings, here without keys. One click rates; a second rates nothing more.
   const bar = hidden.getByRole("group", { name: "How well did you know it?" });
   await expect(bar.getByRole("button")).toHaveCount(3);
-  await expect(bar.locator("kbd")).toHaveCount(0);
+  await expect(bar.locator(".fui-rating-key")).toHaveCount(0);
   await bar.getByRole("button", { name: /Good/ }).click();
   await bar.getByRole("button", { name: /Hard/ }).click();
   await expect(page.getByTestId("ratings-hidden")).toHaveText("Ratings given: 1");
@@ -246,8 +269,8 @@ test("a rating's key rates once from anywhere but a field, and a second press be
   const given = page.getByTestId("ratings-shown");
   const good = bar.getByRole("button", { name: /Good/ });
   await expect(good).toHaveAttribute("aria-keyshortcuts", "3");
-  await expect(good.locator("kbd")).toHaveText("3");
-  await expect(good.locator("kbd")).toHaveAttribute("aria-hidden", "true");
+  await expect(good.locator(".fui-rating-key")).toHaveText("3");
+  await expect(good.locator(".fui-rating-key")).toHaveAttribute("aria-hidden", "true");
   await expect(good).toHaveAccessibleName("Good In 5 days");
 
   const notes = page.getByRole("textbox", { name: "Notes" });
@@ -270,6 +293,20 @@ test("a rating's key rates once from anywhere but a field, and a second press be
   await expect(given).toHaveText("Ratings given: 1");
   // The hidden card's ratings were not there to take the key.
   await expect(page.getByTestId("ratings-hidden")).toHaveText("Ratings given: 0");
+});
+
+test("a rating with its number starts with its word, and one without has its words in the middle", async ({ page }) => {
+  await open(page);
+  const room = (bar: string) =>
+    page.getByRole("group", { name: bar }).getByRole("button", { name: /Again/ }).evaluate((button) => {
+      const [key, word] = [button, button.querySelector(".fui-status")!].map((node) => node.getBoundingClientRect());
+      return { start: word!.left - key!.left, end: key!.right - word!.right };
+    });
+  const numbered = await room("How well did you know it?");
+  expect(numbered.start).toBe(13);
+  expect(numbered.end).toBeGreaterThan(30);
+  const plain = await room("Off");
+  expect(Math.abs(plain.start - plain.end)).toBeLessThan(1);
 });
 
 const sort = (page: Page) => page.getByRole("toolbar", { name: "Bubble sort" });
@@ -313,12 +350,46 @@ test("step controls are one tab stop, the arrows move between the keys, and the 
   await bar.getByRole("button", { name: "Back to the start" }).click();
   await expect(page.getByTestId("frame")).toHaveText("Compare 4 and 7");
   await expect(status).toHaveText("Step 1 of 4");
-  // A speed is a pressed key in a named group.
+  // A speed is a pressed key in a named group, one of them always on, and on the way of the arrows.
   const speeds = bar.getByRole("group", { name: "Speed" });
-  await expect(speeds.getByRole("button", { name: "1×", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await speeds.getByRole("button", { name: "2×" }).click();
-  await expect(speeds.getByRole("button", { name: "2×" })).toHaveAttribute("aria-pressed", "true");
-  await expect(speeds.getByRole("button", { name: "1×", exact: true })).toHaveAttribute("aria-pressed", "false");
+  const speed = (name: string) => speeds.getByRole("button", { name, exact: true });
+  await expect(speed("1×")).toHaveAttribute("aria-pressed", "true");
+  await speed("2×").click();
+  await expect(speed("2×")).toHaveAttribute("aria-pressed", "true");
+  await expect(speed("1×")).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Enter");
+  await expect(speed("2×")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect(speed("1×")).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(speed("1×")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Home");
+  await expect(bar.getByRole("button", { name: "Back to the start" })).toBeFocused();
+});
+
+test("no key moves while the steps play, whatever the play key and the counter say", async ({ page }) => {
+  await page.clock.install();
+  await open(page);
+  const bar = sort(page);
+  const play = bar.locator(".fui-step-controls-play");
+  const places = () => bar.locator("button, .fui-step-controls-count").evaluateAll((nodes) => nodes.map((node) => [Math.round(node.getBoundingClientRect().x * 10), Math.round(node.getBoundingClientRect().width * 10)]));
+  await expect(play).toHaveAccessibleName("Play");
+  const before = await places();
+  await play.click();
+  await expect(play).toHaveAccessibleName("Pause");
+  expect(await places()).toEqual(before);
+  await page.clock.runFor(3000);
+  await expect(play).toHaveAccessibleName("Replay");
+  expect(await places()).toEqual(before);
+});
+
+test("on a phone the speeds go to a row of their own, clear of the keys", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page);
+  const bar = sort(page);
+  const play = (await bar.locator(".fui-step-controls-play").boundingBox())!;
+  const speeds = (await bar.getByRole("group", { name: "Speed" }).boundingBox())!;
+  expect(speeds.y - play.y - play.height).toBe(8);
 });
 
 test("play advances on the clock, speaks only when it stops, and ends on Replay", async ({ page }) => {
@@ -401,19 +472,55 @@ test("a marked text: numbers match the notes, each mark has its spoken prefix, a
     expect(await mark.locator(".fui-sr-only").evaluate((node) => node.textContent)).toBe(prefixes[index]);
     expect(await mark.evaluate((node) => getComputedStyle(node).textDecorationStyle)).toBe(lines[index]);
     expect(await mark.evaluate((node) => getComputedStyle(node).textDecorationLine)).toBe("underline");
-    expect(await mark.evaluate((node) => [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent).join(""))).toBe(passages[index]);
-    // The mark is described by the note that carries its number.
+    expect(await mark.locator("mark").evaluate((node) => [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent).join(""))).toBe(passages[index]);
+    // It is a link to the note that carries its number, and is described by it.
+    await expect(mark).toHaveAttribute("role", "doc-noteref");
     const id = await mark.getAttribute("aria-describedby");
-    const note = page.locator(`[id="${id}"]`);
-    await expect(note.locator(".fui-annotation-number")).toHaveText(String(index + 1));
+    await expect(mark).toHaveAttribute("href", `#${id}`);
     await expect(notes.nth(index)).toHaveAttribute("id", id!);
+    await expect(notes.nth(index).locator('[role="doc-backlink"]')).toHaveText(String(index + 1));
+    await expect(notes.nth(index).locator('[role="doc-backlink"]')).toHaveAccessibleName(prefixes[index]!.slice(0, -2));
   }
-  await expect(notes.nth(0)).toContainText("Mistake 1. Tense");
   await expect(notes.nth(0)).toContainText("Written: go");
   await expect(notes.nth(0)).toContainText("Suggested: went");
   const fragment = (kind: string) => notes.nth(0).locator(`[data-kind="${kind}"]`).evaluate((node) => `${node.tagName} ${getComputedStyle(node).textDecorationLine}`);
   expect(await fragment("before")).toBe("BDI line-through");
   expect(await fragment("after")).toBe("BDI underline");
+});
+
+test("the reset of a page with Tailwind does not lift the number of a mark out of its tint", async ({ page }) => {
+  await open(page);
+  const numbers = page.locator(".fui-mark-number");
+  const tops = () => numbers.evaluateAll((all) => all.map((number) => number.getBoundingClientRect().top));
+  const before = await tops();
+  await page.addStyleTag({ content: "@layer base { sup { position: relative; top: -0.5em; font-size: 75%; line-height: 0; vertical-align: baseline; } }" });
+  expect(await tops()).toEqual(before);
+});
+
+test("from a mark Enter goes to its note and from the note's number back to the mark, and the address stays", async ({ page }) => {
+  await open(page);
+  const address = page.url();
+  const marks = page.locator('.fui-mark[role="doc-noteref"]');
+  const notes = page.getByRole("list", { name: "Notes" }).getByRole("listitem");
+  await marks.nth(0).focus();
+  await page.keyboard.press("Tab");
+  await expect(marks.nth(1)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(notes.nth(1)).toBeFocused();
+  await expect(notes.nth(1)).toBeInViewport({ ratio: 1 });
+  // Tab goes on from the note: its number is the first thing in it.
+  await page.keyboard.press("Tab");
+  await expect(notes.nth(1).locator('[role="doc-backlink"]')).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(marks.nth(1)).toBeFocused();
+  // A press does the same, and the note it leads to shows that it was reached.
+  await marks.nth(3).click();
+  await expect(notes.nth(3)).toBeFocused();
+  expect(await notes.nth(3).evaluate((node) => getComputedStyle(node).outlineStyle)).toBe("solid");
+  // The note was focusable for that visit only: it is no stop of its own.
+  await marks.nth(0).focus();
+  await expect(notes.nth(3)).not.toHaveAttribute("tabindex");
+  expect(page.url()).toBe(address);
 });
 
 test("a diff reads without colour: removed is struck through, added is underlined, each with a spoken prefix", async ({ page }) => {
@@ -434,14 +541,22 @@ test("a diff reads without colour: removed is struck through, added is underline
   await expect(page.locator(".fui-text-diff-legend")).toHaveAttribute("aria-hidden", "true");
 });
 
-test("nothing moves under reduced motion, and the answer rises in without it", async ({ page }) => {
+test("the answer fades in after a press, is there at once after a key, and nothing moves under reduced motion", async ({ page }) => {
+  const animation = () => card(page).locator(".fui-reveal-card-answer").evaluate((node) => getComputedStyle(node).animationName);
   await open(page);
   await card(page).getByRole("button", { name: "Show answer" }).click();
-  const answer = card(page).locator(".fui-reveal-card-answer");
-  expect(await answer.evaluate((node) => getComputedStyle(node).animationName)).toBe("none");
+  expect(await animation()).toBe("none");
   expect(await evening(page).getByRole("radio").first().evaluate((node) => getComputedStyle(node).transitionDuration)).toBe("0s");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  expect(await answer.evaluate((node) => getComputedStyle(node).animationName)).toBe("fui-rise");
+  expect(await animation()).toBe("fui-media-in");
+  // The key of the card, and Enter on its button.
+  for (const key of ["Space", "Enter"]) {
+    await open(page);
+    await card(page).getByRole("button", { name: "Show answer" }).focus();
+    await page.keyboard.press(key);
+    await expect(card(page).locator(".fui-reveal-card-back")).toHaveText("the lighthouse");
+    expect(await animation(), key).toBe("none");
+  }
 });
 
 test("the component pages draw: the choice group in context, the reveal card's playground and its session", async ({ page }) => {

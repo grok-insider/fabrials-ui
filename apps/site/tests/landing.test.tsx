@@ -5,8 +5,6 @@ import userEvent from "@testing-library/user-event";
 import { ComponentPreview } from "@/components/landing/component-preview";
 
 beforeAll(() => {
-  // jsdom has no scrolling for the viewer to reset when changing pictures.
-  HTMLElement.prototype.scrollTo ??= () => {};
   if (typeof globalThis.ResizeObserver === "undefined") {
     globalThis.ResizeObserver = class ResizeObserver {
       observe() {}

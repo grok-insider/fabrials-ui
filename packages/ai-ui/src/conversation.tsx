@@ -341,6 +341,7 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
       scrolled = false;
       turn = null;
       room = 0;
+      nextColumn.style.removeProperty("--fui-conversation-room");
       if (scroller === nextScroller) {
         scroller = null;
         column = null;

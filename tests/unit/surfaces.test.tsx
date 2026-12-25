@@ -69,18 +69,22 @@ test("the popover's close key sticks to the corner, out of the flow, on the popo
   assert.equal(host.display, "flex");
   assert.equal(host["flex-direction"], "column");
   assert.equal(host["scroll-padding-block-start"], "calc(var(--fui-popover-close-size) + var(--fui-space-2))");
+  // Half of what the key is taller than a line of the title: 6 px, and 12 on a phone.
+  assert.equal(host["--fui-popover-close-over"], "calc((var(--fui-popover-close-size) - var(--fui-leading-sm)) / 2)");
   const key = declared(styles, ".fui-popover > .fui-popover-close");
   assert.equal(key["--fui-button-bg"], "var(--fui-overlay-surface)");
-  // A sticky inset counts from the scroller's content edge: minus 6 px is 6 px inside the popover's 12 px padding.
   assert.equal(key.position, "sticky");
-  assert.equal(key["inset-block-start"], "calc(-1 * var(--fui-space-1-5))");
+  assert.equal(key["inset-block-start"], "calc(-1 * var(--fui-popover-close-over))");
   assert.equal(key.order, "-1");
   assert.equal(key["align-self"], "flex-end");
   // Its height and the gap are given back, so the content starts where it would without the key.
-  assert.equal(key["margin-block"], "calc(-1 * var(--fui-space-1-5)) calc(-1 * (var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2)))");
-  assert.equal(key["margin-inline-end"], "calc(-1 * var(--fui-space-1-5))");
+  assert.equal(
+    key["margin-block"],
+    "calc(-1 * var(--fui-popover-close-over)) calc(-1 * (var(--fui-popover-close-size) - var(--fui-popover-close-over) + var(--fui-space-2)))",
+  );
+  assert.equal(key["margin-inline-end"], "calc(-1 * var(--fui-popover-close-over))");
   const header = declared(styles, ".fui-popover:has(> .fui-popover-close) > .fui-popover-header");
-  assert.equal(header["padding-inline-end"], "calc(var(--fui-popover-close-size) - var(--fui-space-1-5) + var(--fui-space-2))");
+  assert.equal(header["padding-inline-end"], "calc(var(--fui-popover-close-size) - var(--fui-popover-close-over) + var(--fui-space-2))");
 });
 
 // ------------------------------------------------------------ scroll regions
@@ -98,13 +102,15 @@ test("a scroll region has no tab stop until it is measured to overflow: the serv
   assert.match(table, /<div class="fui-table-scroll"><table aria-label="Accounts" class="fui-table">/, "nor a role or a name: it is a region only while it scrolls");
   const panel = renderToStaticMarkup(<CodePanel code="const a = 1;" language="ts" />);
   assert.match(panel, /<pre class="fui-code-panel-body">/);
+  // The panel of a tab is a stop of its own, named by its tab, so the box that scrolls is that panel and not a second stop in it.
   const tabs = renderToStaticMarkup(<CodeTabs label="Install" items={[{ value: "npm", label: "npm", code: "npm i", language: "bash" }]} />);
-  assert.match(tabs, /<pre class="fui-code-panel-body">/);
+  assert.match(tabs, /<pre [^>]*role="tabpanel" tabindex="0"[^>]*class="fui-code-panel-body">/);
+  assert.equal(tabs.match(/<(pre|div) [^>]*tabindex="0"/g)?.length, 1);
   const snippet = renderToStaticMarkup(<Snippet>bun add @fabrials/ui</Snippet>);
   assert.match(snippet, /<pre class="fui-snippet-code">/);
   const block = renderToStaticMarkup(<CodeBlock code="const a = 1;" language="ts" />);
-  assert.match(block, /<div class="fui-code-block-body" role="region" aria-label="ts code">/);
-  for (const html of [table, panel, tabs, snippet, block]) assert.doesNotMatch(html, /<(pre|div class="fui-(table-scroll|code-block-body)")[^>]*tabindex/);
+  assert.match(block, /<pre class="fui-code-panel-body">/);
+  for (const html of [table, panel, snippet, block]) assert.doesNotMatch(html, /<(pre|div class="fui-table-scroll")[^>]*tabindex/);
 });
 
 test("overflows: more than a pixel on either axis", () => {
@@ -118,7 +124,8 @@ test("overflows: more than a pixel on either axis", () => {
 });
 
 test("every scroll region asks the same hook", () => {
-  for (const file of ["packages/ui/src/table.tsx", "packages/ui/src/code-panel.tsx", "packages/ui/src/snippet.tsx", "packages/ai-ui/src/code-block.tsx"]) {
+  // Not the snippet: its commands fold, so there is nothing to scroll.
+  for (const file of ["packages/ui/src/table.tsx", "packages/ui/src/code-panel.tsx", "packages/ai-ui/src/code-block.tsx"]) {
     const text = read(file);
     assert.match(text, /useOverflowTabStop\(/, file);
     assert.doesNotMatch(text, /tabIndex=\{0\}/, file);

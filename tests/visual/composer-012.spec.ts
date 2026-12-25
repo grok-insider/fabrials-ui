@@ -364,15 +364,22 @@ test("the key that picks opens with the keyboard, moves with the arrows, tells i
   await expect(pill).toHaveAttribute("data-state", "off");
   const idle = await pill.evaluate((node) => getComputedStyle(node).backgroundColor);
 
+  // The row a key would act on. It is lit at once and has the focus a frame later, and until then a key still goes to the one that
+  // opened the list, where Enter closes it: so each press waits for the focus, and not only for the light.
+  const at = async (name: RegExp) => {
+    const row = page.getByRole("option", { name });
+    await expect(row).toBeFocused();
+    await expect(row).toHaveAttribute("data-highlighted", "");
+  };
+
   await pill.focus();
   await page.keyboard.press("Enter");
-  const list = page.getByRole("listbox");
-  await expect(list).toBeVisible();
+  await expect(page.getByRole("listbox")).toBeVisible();
   await expect(page.getByRole("option", { name: /^High/ })).toBeVisible();
-  // The list opens on the current value; the arrow waits for that, or it would start from the top.
-  await expect(page.locator('[role="option"][data-highlighted]')).toContainText("Low");
+  // The list opens on the current value.
+  await at(/^Low/);
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator('[role="option"][data-highlighted]')).toContainText("Medium");
+  await at(/^Medium/);
   await page.keyboard.press("Enter");
   await expect(pill).toHaveAttribute("aria-label", "Reasoning effort: Medium");
   await expect(pill).toHaveAttribute("data-state", "on");
@@ -390,9 +397,9 @@ test("the key that picks opens with the keyboard, moves with the arrows, tells i
 
   // Typing the first letters of an option moves to it, as a select does.
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator('[role="option"][data-highlighted]')).toContainText("Medium");
+  await at(/^Medium/);
   await page.keyboard.press("h");
-  await expect(page.locator('[role="option"][data-highlighted]')).toContainText("High");
+  await at(/^High/);
   await page.keyboard.press("Enter");
   await expect(pill).toHaveAttribute("aria-label", "Reasoning effort: High");
 

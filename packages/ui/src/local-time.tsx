@@ -1,10 +1,10 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
+import { useHydrated } from "./device";
 import { formatDate, localTimeIso, type LocalTimeFormat, type LocalTimeValue } from "./format";
 import { useLocale } from "./labels";
 import { classes } from "./shared";
-import { useHydrated } from "./use-hydrated";
 
 const FULL: Intl.DateTimeFormatOptions = { dateStyle: "full", timeStyle: "long" };
 

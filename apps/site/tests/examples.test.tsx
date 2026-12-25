@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { exampleSets } from "@/components/examples";
+import { hasUiDemo, UiDemo } from "@/components/ui-demos";
 import { exampleSlugs } from "@/lib/example-slugs";
 import { uiCatalog } from "@/lib/ui-catalog";
 import { demoCode } from "@/lib/demo-code.generated";
@@ -60,6 +62,29 @@ it.each(Object.entries(exampleSets))("%s: every example and the preview render",
     const { container } = render(<>{set.preview()}</>);
     expect(container.innerHTML.length, `${slug} preview`).toBeGreaterThan(0);
   }
+});
+
+/** A page whose code names a dropdown menu. What is in a menu is drawn when it opens, and a part out of its place throws only then. */
+const menuPages = uiCatalog
+  .map((item) => item.slug)
+  .filter((slug) => [demoCode[slug], ...(exampleSets[slug]?.examples ?? []).map((example) => example.code)].some((code) => code?.includes("<DropdownMenuTrigger")));
+
+it.each(menuPages)("%s: its menus open", async (slug) => {
+  const user = userEvent.setup();
+  const views = (exampleSets[slug]?.examples ?? []).map((example) => example.render());
+  if (hasUiDemo(slug)) views.push(<UiDemo slug={slug} />);
+  let opened = 0;
+  for (const view of views) {
+    const { container, unmount } = render(<>{view}</>);
+    for (const trigger of container.querySelectorAll('[aria-haspopup="menu"]')) {
+      await user.click(trigger);
+      expect((await screen.findByRole("menu")).textContent).not.toBe("");
+      await user.keyboard("{Escape}");
+      opened += 1;
+    }
+    unmount();
+  }
+  expect(opened).toBeGreaterThan(0);
 });
 
 it("every component preview has the code that makes it under Code", () => {

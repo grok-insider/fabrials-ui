@@ -110,8 +110,6 @@ import {
   InputGroupInput,
   Kbd,
   Label,
-  MOON_VARIANTS,
-  MoonPhase,
   NavigationMenu,
   NavigationMenuContent,
   NavigationMenuItem,
@@ -150,7 +148,6 @@ import {
   ShimmerText,
   Skeleton,
   Spinner,
-  Starfield,
   StatePanel,
   SuggestionCard,
   SuggestionGrid,
@@ -173,8 +170,6 @@ import {
   TruncatedText,
   WorkspaceShell,
   groupByRecency,
-  lunarPhase,
-  lunarPhaseName,
   toast,
   useConfirm,
   type ConfirmResult,
@@ -313,7 +308,7 @@ const demos: Record<string, () => ReactNode> = {
             <SheetTitle>Filters</SheetTitle>
             <SheetDescription>Narrow this collection.</SheetDescription>
           </SheetHeader>
-          <Label className="flex items-center gap-2">
+          <Label className="fui-choice">
             <Checkbox /> Needs attention only
           </Label>
           <SheetFooter>
@@ -342,7 +337,7 @@ const demos: Record<string, () => ReactNode> = {
             <DrawerTitle>Filter messages</DrawerTitle>
             <DrawerDescription>On a phone a finger pulls this down to close it.</DrawerDescription>
           </DrawerHeader>
-          <Label className="flex items-center gap-2">
+          <Label className="fui-choice">
             <Checkbox /> Only unread
           </Label>
           <DrawerFooter>
@@ -389,7 +384,7 @@ const demos: Record<string, () => ReactNode> = {
         <PopoverContent>
           <PopoverTitle>Columns</PopoverTitle>
           {["Owner", "Size", "Last change"].map((column) => (
-            <Label key={column} className="flex items-center gap-2">
+            <Label key={column} className="fui-choice">
               <Checkbox defaultChecked /> {column}
             </Label>
           ))}
@@ -782,49 +777,6 @@ const demos: Record<string, () => ReactNode> = {
     </Frame>
   ),
   "suggestion-card": () => <SuggestionDemo />,
-  "moon-phase": () => (
-    <Frame>
-      <div className="dark relative grid min-h-64 place-items-center overflow-hidden rounded-xl bg-background text-foreground">
-        <Starfield />
-        <MoonPhase animate caption label="Moon cycling through its phases" size={128} variant="random" />
-      </div>
-      <ul className="flex flex-wrap gap-4">
-        {moonPhases.map((phase) => (
-          <li key={phase} className="grid justify-items-center gap-2 text-xs">
-            <MoonPhase halo={false} label={lunarPhaseName(phase)} phase={phase} size={48} />
-            {lunarPhaseName(phase)}
-          </li>
-        ))}
-      </ul>
-      <ul className="dark flex flex-wrap gap-4 rounded-xl bg-background p-4 text-foreground">
-        {MOON_VARIANTS.map((variant) => (
-          <li key={variant.id} className="grid justify-items-center gap-2 text-xs">
-            <MoonPhase
-              label={variant.label}
-              phase={variant.appearsAt === "crescent" ? 0.1 : 0.5}
-              size={56}
-              variant={variant.id}
-            />
-            {variant.label} · {variant.rarity}
-          </li>
-        ))}
-      </ul>
-      <p className="text-sm text-muted-foreground">
-        26 Sep 2026: {lunarPhaseName(examplePhase)}, {Math.round(examplePhase * 100)}% through the cycle.
-      </p>
-    </Frame>
-  ),
-  starfield: () => (
-    <Frame>
-      <div className="dark relative grid min-h-56 place-items-center overflow-hidden rounded-xl bg-background p-6 text-center text-foreground">
-        <Starfield />
-        <div className="relative grid gap-3">
-          <p className="text-lg font-medium">Welcome back</p>
-          <Button variant="outline">Continue with email</Button>
-        </div>
-      </div>
-    </Frame>
-  ),
   citations: () => (
     <Frame width="form">
       <CitationProvider sources={citationSources}>
@@ -1117,8 +1069,6 @@ function SuggestionDemo() {
   );
 }
 
-const moonPhases = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
-const examplePhase = lunarPhase(new Date("2026-09-26T12:00:00Z"));
 
 const citationSources: CitationSource[] = [
   { url: "https://docs.example.org/guides/cascade-layers", title: "Cascade layers in practice" },
@@ -1153,7 +1103,7 @@ const previewWidths: Record<string, FrameWidth> = {
   countdown: "form",
   "choice-group": "form",
   "reveal-card": "form",
-  "step-controls": "wide",
+  "step-controls": "form",
   "clip-button": "form",
   "recorder-panel": "form",
   "live-pill": "form",

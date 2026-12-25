@@ -42,7 +42,7 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
 
 - `maxBacklogMs` exists since Streamdown 2.6.0, where its default is 320. Before it the words fall behind a fast answer, so upgrade first. No version stops the fade under reduced motion, which is why the recipe does.
 - **`caret={false}` is new**, for a renderer that fades: the caret would stand after words that cannot be seen yet. It is on by default, because without the fade it is the only thing that says that the answer goes on.
-- The caret finds its place from the end of the answer. It used to walk all of it: each word of an answer with 5,600 pieces of text cost 2.7 ms of script, and costs 0.16.
+- The caret finds its place from the end of the answer. It used to walk all of it: each word of an answer with 5,600 pieces of text cost between 2.4 and 4 ms of script, and costs between 0.1 and 0.16.
 
 ### The conversation
 
@@ -61,7 +61,7 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
 - **A failure is one line**: `error` on a `ChatMessage`, in plain ink under the danger mark, read out when it appears. An editor and a file say theirs the same way: no plate and no "Error". The card of a link whose preview could not be read says nothing of it, and shows the title and the address it had.
 - The keys are 28 px with a mouse and 44 with a finger. The first mark stands under the first letter and the last one under the edge of the bubble, so the row reaches 7 px out of the words, and 14 with a finger: a log of your own needs that much gutter. Under a question the time comes first, then the keys.
 - `MessageTimestamp` passes the props of a `<time>`, and its figures are in the sans.
-- **`EditableMessage`** is the composer's own field, in the place of the bubble, with its first word where the first word was. The keys and the hint are inside. While there is nothing to send its key is off, but still a stop of the Tab key, and the hint says why. A refused send keeps the draft, and the reason appears under it.
+- **`EditableMessage`** is the composer's own field, in the place of the bubble, with its first word where the first word was. The keys and the hint are inside. While there is nothing to send its key is off, but still a stop of the Tab key, and the hint says why. A refused send keeps the draft, and the reason appears under it. A host that returns nothing from `onSubmit` and answers through `pending` or `error` can be sent the same words again: a second try did nothing.
 - **`ReadAloudAction`** has one name at a time, "Read aloud" and then "Stop reading", and no `aria-pressed`, which said it a second way. `data-reading` is on it while it reads. It takes the props of a `MessageAction`, and `text` can be a function.
 - **`SuggestionChips`** are plain buttons in the tab order: three or four of them, and nothing on the screen said that the arrows worked. A test that pressed the arrows presses Tab.
 
@@ -117,7 +117,7 @@ Classes that are gone: `fui-attachment-busy`, `-percent`, `-ring-track`, `-ring-
 
 Written again in this branch, each prop in a row of its own: `conversation`, `chat-message`, `editable-message`, `chat-composer`, `composer-select`, `attachments`, `use-attachments`, `citations`, `markdown-callout`, `suggestion-chips` and `read-aloud`. Their demos, examples and miniatures too. No route appears or disappears.
 
-Stale in this branch, and made again by `bun run registry:build`: `apps/site/lib/demo-code.generated.ts` and `apps/site/public/r/init.json`.
+Stale in this branch, and made again by `bun run registry:build`: `apps/site/lib/demo-code.generated.ts`. (`apps/site/public/r/init.json` is stale in the base already, by two colours of the charts.)
 
 The row of `CodeBlock` that names the `.fui-markdown` class is *code*'s. It should say that `--fui-markdown-ink` sets the ink of an answer.
 
@@ -192,7 +192,8 @@ On a phone Enter writes a line in both from now on, and the arrow sends. `submit
   | Sources | `useCitation`, the type `CitationHandlers` | Nobody outside `citations.tsx` |
   | Code | `codeFilename`, which is *code*'s | Unit tests (`ai-chat-content`, `server-safe`, `client-boundaries`), the catalogue |
 
+  Only the index would lose them. The package itself reads them from their own modules, `formatPercent` for the context meter and the history of an account too, and `sourcePath` for the steps of a search.
+
   These stay: `AttachmentsError`, `hostnameFromUrl`, `sourceLabel`, `SourceFavicon`, `useLinkPreview`, `insertDictation`, `searchPhase` and every type of labels.
 - **`Toggle variant="plain"`** has no user left in the library: `ComposerToggle` was the one. An example (`apps/site/components/examples/controls-012.tsx`) and a line of `tests/unit/controls-012.test.tsx` draw it.
 - **`CodeBlock` still has its edge**, beside tables and callouts that have none. It is *code*'s.
-- A test of *live*, "words that run against the page still show their newest end" (`tests/visual/live.spec.ts`), fails about once in twenty runs, on `ui/craft-base` too: it reads the mask before the observer has written it.

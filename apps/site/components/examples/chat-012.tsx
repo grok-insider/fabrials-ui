@@ -180,7 +180,7 @@ function StartExample() {
           </Fragment>
         ))}
       </ConversationContent>
-      <ConversationScrollButton />
+      <ConversationScrollButton align="end" />
     </Board>
   );
 }
@@ -302,7 +302,7 @@ export function Chat({ turns, questions, onSend }: { turns: Turn[]; questions: S
       id: "from-the-start",
       title: "A transcript read from the start",
       description:
-        "`anchor=\"start\"` makes it an ordinary scroller for something read from its first line, as a transcript or an export is. The key to the end still works.",
+        "`anchor=\"start\"` makes it an ordinary scroller for something read from its first line, as a transcript or an export is. The key to the end still works, and `align=\"end\"` keeps it off the words.",
       code: `import { ChatMessage, Conversation, ConversationContent, ConversationScrollButton } from "@fabrials/ai-ui";
 
 export function Transcript({ turns }: { turns: Turn[] }) {
@@ -315,7 +315,7 @@ export function Transcript({ turns }: { turns: Turn[] }) {
           </ChatMessage>
         ))}
       </ConversationContent>
-      <ConversationScrollButton />
+      <ConversationScrollButton align="end" />
     </Conversation>
   );
 }`,
@@ -327,7 +327,7 @@ export function Transcript({ turns }: { turns: Turn[] }) {
       title: "A rail of your own marks",
       description:
         "The rail lists the reader's messages. With `selector={null}` it lists only what registers itself: `ConversationCheckpoint` wraps a turn, and `useConversationCheckpoint` gives a ref for an element of your own.",
-      code: `import { ConversationCheckpoint, ConversationCheckpoints, ConversationContent } from "@fabrials/ai-ui";
+      code: `import { ChatMessage, ConversationCheckpoint, ConversationCheckpoints, ConversationContent } from "@fabrials/ai-ui";
 
 export function Chapters({ chapters }: { chapters: Chapter[] }) {
   return (
@@ -490,7 +490,16 @@ const KINDS = [
 ] as const;
 
 const HOST_MARKUP = `<aside class="fui-callout" data-kind="warning" role="note" aria-label="Warning">
-  <p class="fui-callout-title" dir="auto">Warning</p>
+  <p class="fui-callout-title">
+    <span class="fui-callout-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+        <path d="M12 9v4" />
+        <path d="M12 17h.01" />
+      </svg>
+    </span>
+    Warning
+  </p>
   <div class="fui-callout-body">
     <p>Check the deployment first: the migration moves data.</p>
   </div>
@@ -558,12 +567,7 @@ export function Notes() {
       title: "Written by a host's own renderer",
       description:
         "No React needed: the classes and data-kind are the whole contract, and aria-label is how that markup names itself when the title is not an id on the page.",
-      code: `<aside class="fui-callout" data-kind="warning" role="note" aria-label="Warning">
-  <p class="fui-callout-title" dir="auto">Warning</p>
-  <div class="fui-callout-body">
-    <p>Check the deployment first: the migration moves data.</p>
-  </div>
-</aside>`,
+      code: HOST_MARKUP,
       render: () => <div dangerouslySetInnerHTML={{ __html: HOST_MARKUP }} />,
       align: "start",
     },
@@ -691,7 +695,7 @@ export const editableMessageExamples: ExampleSet = {
     value={message.text}
   />
 ) : (
-  <ChatMessage from="user" actions={<MessageActions><EditMessageAction onClick={() => setEditing(true)} /></MessageActions>}>
+  <ChatMessage from="user" actions={<MessageActions><EditMessageAction onClick={() => setEditing(true)} ref={pencil} /></MessageActions>}>
     {message.text}
   </ChatMessage>
 )}`,

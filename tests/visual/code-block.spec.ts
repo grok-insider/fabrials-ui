@@ -1,41 +1,19 @@
-import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { references } from "./references";
 
-// Code and markdown in an answer: the bench of rendered markdown with code blocks of every kind.
-const STORY = "/iframe.html?id=tests-ai-chat--markdown-and-code&viewMode=story";
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
+// Code in an answer: the bench of rendered markdown with code blocks of every kind, and the logos and tabs of the docs pieces.
+const STORY = "tests-ai-chat--markdown-and-code";
 
 async function open(page: Page, theme = "light") {
-  await page.goto(`${STORY}&globals=theme:${theme}`);
+  await page.goto(`/iframe.html?id=${STORY}&viewMode=story&globals=theme:${theme}`);
   await expect(page.locator(".fui-markdown h2").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
 
-const block = (page: Page, name: string) => page.locator(".fui-code-block").filter({ has: page.getByRole("region", { name, exact: true }) });
+/** The block whose head says `name`: a file, or the language. */
+const block = (page: Page, name: string) => page.locator(".fui-code-block").filter({ has: page.locator(".fui-code-panel-title").getByText(name, { exact: true }) });
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`code and markdown ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`code-markdown-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("code-markdown", STORY, { ready: ".fui-markdown h2" });
 
 test("a code block paints in CodePanel's inks: a keyword is the keyword token", async ({ page }) => {
   await open(page);
@@ -54,11 +32,14 @@ test("a code block paints in CodePanel's inks: a keyword is the keyword token", 
 test("copy and download take the code as it ends up: without its removed lines, under the file's name", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page);
-  const sync = block(page, "sync.ts code");
+  const sync = block(page, "sync.ts");
   await expect(sync.locator("del.fui-code-line")).toHaveCount(1);
   await expect(sync.locator("ins.fui-code-line")).toHaveCount(1);
-  await sync.getByRole("button", { name: "Copy code" }).click();
-  await expect(sync.getByRole("button", { name: "Copied" })).toBeVisible();
+  const key = sync.getByRole("button", { name: "Copy code" });
+  await key.click();
+  // The key keeps its name and its place; what happened is said beside it and shown in its glyph.
+  await expect(sync.getByRole("status")).toHaveText("Copied");
+  await expect(key).toHaveAttribute("data-copied", "true");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).not.toContain("await fetch(url);");
   expect(copied).toContain("await withRetry(() => fetch(url), { attempts: 5 });");
@@ -71,16 +52,38 @@ test("copy and download take the code as it ends up: without its removed lines, 
   expect(text).toBe(copied);
 });
 
+test("a copy that the clipboard refuses is said beside the key, which keeps its name, in a block, a panel and a snippet alike", async ({ page }) => {
+  const refused = async (piece: Locator, name: string, words: string) => {
+    await page.evaluate(() => {
+      Object.defineProperty(navigator.clipboard, "writeText", { configurable: true, value: () => Promise.reject(new Error("denied")) });
+      document.execCommand = () => false;
+    });
+    const key = piece.getByRole("button", { name });
+    await key.click();
+    await expect(piece.getByRole("status")).toHaveText(words);
+    // To be read, and not only heard.
+    await expect(piece.getByRole("status")).not.toHaveClass(/fui-sr-only/);
+    return key.locator("path").evaluateAll((paths) => paths.map((path) => path.getAttribute("d")));
+  };
+  const words = "Couldn't copy. Select the code and copy it.";
+  await open(page);
+  const glyph = await refused(block(page, "sync.ts"), "Copy code", words);
+  await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
+  expect(await refused(page.locator("figure.fui-code-panel").first(), "Copy code", words)).toEqual(glyph);
+  expect(await refused(page.getByRole("group", { name: "Install and check" }), "Copy command", "Couldn't copy. Select the command and copy it.")).toEqual(glyph);
+});
+
 test("a long line scrolls from the keyboard; wrapped, it folds under its own start, past the number", async ({ page }) => {
   await open(page);
-  const regions = page.getByRole("region", { name: "js code", exact: true });
-  const scrolling = regions.first();
+  // Only what scrolls is a region: the wrapped copy of the same line is not one.
+  const scrolling = page.getByRole("region", { name: "js code", exact: true });
+  await expect(scrolling).toHaveCount(1);
   await scrolling.focus();
   await expect(scrolling).toBeFocused();
   expect(await scrolling.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => scrolling.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
-  const wrapped = regions.nth(1);
+  const wrapped = block(page, "js").nth(1).locator("pre");
   const fold = await wrapped.evaluate((node) => {
     const line = node.querySelector(".fui-code-line")!;
     const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
@@ -107,30 +110,47 @@ test("a long line scrolls from the keyboard; wrapped, it folds under its own sta
   for (const start of fold.starts.slice(1)) expect(Math.abs(start - fold.starts[0]!)).toBeLessThanOrEqual(1);
 });
 
-test("a host's own lines keep the body's inset and are numbered too", async ({ page }) => {
+test("every character stands on its column: numbers, signs, marked names and another highlighter's lines take no room", async ({ page }) => {
   await open(page);
-  const host = block(page, "ts code");
-  const lines = host.locator("code > span");
-  await expect(lines.first()).toContainText("type Theme");
-  const inset = await host.evaluate((node) => {
-    const body = node.querySelector(".fui-code-block-body")!;
-    const line = body.querySelector("code > span")!;
-    return {
-      padding: getComputedStyle(body).paddingInlineStart,
-      number: getComputedStyle(line, "::before").content,
-    };
-  });
-  expect(inset.padding).toBe("16px");
-  expect(inset.number).toContain("counter(fui-code-line)");
-  const own = await block(page, "sync.ts code").evaluate((node) => getComputedStyle(node.querySelector(".fui-code-block-body")!).paddingInlineStart);
-  expect(own).toBe("0px");
+  const columns = (name: string) =>
+    block(page, name)
+      .first()
+      .evaluate((node) => {
+        const plate = node.getBoundingClientRect();
+        const starts = new Set<number>();
+        const probe = document.createElement("span");
+        probe.textContent = "0".repeat(100);
+        node.querySelector("code > *")!.append(probe);
+        const ch = probe.getBoundingClientRect().width / 100;
+        probe.remove();
+        for (const line of node.querySelectorAll("code > *")) {
+          const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+          let column = 0;
+          for (let text = walker.nextNode() as Text | null; text; text = walker.nextNode() as Text | null)
+            for (let index = 0; index < text.length; index += 1, column += 1) {
+              if (!text.data[index]!.trim()) continue;
+              const range = document.createRange();
+              range.setStart(text, index);
+              range.setEnd(text, index + 1);
+              starts.add(Math.round(range.getBoundingClientRect().left - plate.left - column * ch));
+            }
+        }
+        return { starts: [...starts], ch, number: getComputedStyle(node.querySelector("code > *")!, "::before").content };
+      });
+  // 16 px in, then two figures and their gap, then two characters for the sign of a change.
+  const change = await columns("sync.ts");
+  expect(change.starts).toEqual([Math.round(16 + 2 * change.ch + 16 + 2 * change.ch)]);
+  const host = await columns("ts");
+  expect(host.starts).toEqual([Math.round(16 + 2 * host.ch + 16)]);
+  expect(host.number).toContain("counter(fui-code-line)");
+  expect((await columns("py")).starts).toEqual([16]);
 });
 
 test("in a right-to-left page code still reads left to right, its numbers on the left", async ({ page }) => {
   await open(page);
   await page.evaluate(() => document.querySelector(".fui-markdown")!.setAttribute("dir", "rtl"));
-  const layout = await block(page, "sync.ts code").evaluate((node) => {
-    const body = node.querySelector(".fui-code-block-body")!;
+  const layout = await block(page, "sync.ts").evaluate((node) => {
+    const body = node.querySelector("pre")!;
     const line = body.querySelector(".fui-code-line")!;
     const text = line.querySelector(".fui-token-keyword")!.getBoundingClientRect();
     const number = getComputedStyle(line, "::before");
@@ -165,6 +185,32 @@ test("a language's logo keeps its colour; a black one takes the text's ink in th
   expect(forced.icon).toBe(forced.text);
 });
 
+test("a logo that does not come with every panel takes the place of a file's glyph and moves nothing; one that cannot be fetched leaves it there", async ({ page }) => {
+  const gallery = "/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light";
+  const names = page.getByRole("region", { name: "Language marks" }).getByRole("listitem");
+  const swift = names.filter({ hasText: /^swift$/ }).locator("svg");
+  const places = () => names.evaluateAll((nodes) => nodes.flatMap((node) => [node, node.querySelector("svg")!].map((part) => JSON.stringify(part.getBoundingClientRect()))));
+  let arrive = () => {};
+  const arrived = new Promise<void>((resolve) => (arrive = resolve));
+  await page.route(/language-marks-more/, async (route) => {
+    await arrived;
+    await route.continue();
+  });
+  await page.goto(gallery);
+  await expect(swift).toHaveClass(/lucide-file-code/);
+  await page.evaluate(() => document.fonts.ready);
+  const before = await places();
+  arrive();
+  await expect(swift).toHaveAttribute("data-language", "swift");
+  expect(await places()).toEqual(before);
+  await page.unroute(/language-marks-more/);
+  await page.route(/language-marks-more/, (route) => route.abort());
+  await page.goto(gallery);
+  await expect(swift).toHaveClass(/lucide-file-code/);
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  await expect(names.filter({ hasText: /^py$/ }).locator("svg")).toHaveAttribute("data-language", "python");
+});
+
 test("code tabs show each sample's logo on its tab and copy the open one without its removed lines", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
@@ -175,6 +221,67 @@ test("code tabs show each sample's logo on its tab and copy the open one without
   await tabs.getByRole("tab", { name: "Rust" }).click();
   await tabs.getByRole("button", { name: "Copy code" }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("let headers = fetch_headers(&mailbox_id)?;");
+});
+
+test("code tabs that do not fit fade towards the ones that wait, and the copy key stays in the head", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
+  const tabs = page.locator(".fui-code-tabs").filter({ has: page.getByRole("tablist", { name: "One sample in three languages" }) });
+  const strip = tabs.getByRole("tablist");
+  const fades = () => strip.evaluate((node) => getComputedStyle(node).maskImage !== "none");
+  await expect(strip).toBeVisible();
+  expect(await fades()).toBe(false);
+  await tabs.evaluate((node) => (node.style.width = "15rem"));
+  await expect.poll(fades).toBe(true);
+  expect(await tabs.evaluate((node) => node.getBoundingClientRect().right - node.querySelector(".fui-copy-button")!.getBoundingClientRect().right)).toBe(4);
+  // A key in the strip shows its ring whole.
+  await tabs.getByRole("tab", { selected: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(fades).toBe(false);
+});
+
+test("a snippet is as tall as its commands, also in a row that a neighbour makes taller", async ({ page }) => {
+  await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
+  const room = await page.getByRole("group", { name: "Install and check" }).evaluate((node) => {
+    Object.assign(node.parentElement!.style, { display: "grid", height: "80rem" });
+    const plate = node.getBoundingClientRect();
+    const lines = [...node.querySelectorAll(".fui-snippet-line")].map((line) => line.getBoundingClientRect());
+    return { over: lines[0]!.top - plate.top, under: plate.bottom - lines.at(-1)!.bottom };
+  });
+  expect(room).toEqual({ over: 12, under: 12 });
+});
+
+test("code on a card stands out from it, in both themes", async ({ page }) => {
+  for (const theme of ["light", "dark"]) {
+    await page.goto(`/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:${theme}`);
+    const card = page.getByTestId("on-a-card");
+    const tone = (node: Element) => getComputedStyle(node).backgroundColor;
+    expect(await card.locator(".fui-snippet").evaluate(tone), theme).not.toBe(await card.evaluate(tone));
+  }
+});
+
+test("a panel and a snippet are drawn in an answer as anywhere else, whatever an answer does to a plain fence", async ({ page }) => {
+  await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
+  await expect(page.locator(".fui-snippet").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const drawn = () =>
+    page.locator(".fui-code-panel, .fui-snippet").evaluateAll((plates) =>
+      plates.map((plate) => {
+        const box = plate.getBoundingClientRect();
+        const [line, key] = [".fui-code-line, .fui-snippet-line", ".fui-copy-button"].map((part) => plate.querySelector(part)!.getBoundingClientRect());
+        return [box.height, line!.y - box.y, line!.height, key!.y - box.y, box.right - key!.right, key!.width].map(Math.round);
+      }),
+    );
+  const alone = await drawn();
+  expect(alone.length).toBeGreaterThan(5);
+  await page.locator("#storybook-root").evaluate((root) => root.classList.add("fui-markdown"));
+  expect(await drawn()).toEqual(alone);
+  // In forced colours the plate has the edge, and the code in it has none of its own.
+  await page.emulateMedia({ forcedColors: "active" });
+  const edges = await page.locator(".fui-code-panel, .fui-snippet").evaluateAll((plates) => [
+    ...new Set(plates.map((plate) => `${getComputedStyle(plate).borderTopStyle} ${getComputedStyle(plate.querySelector("pre")!).outlineStyle}`)),
+  ]);
+  expect(edges).toEqual(["solid none"]);
 });
 
 test("a task list has no bullets and named, read-only boxes", async ({ page }) => {

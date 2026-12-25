@@ -66,6 +66,9 @@ function Bench() {
       <Button onClick={() => toast("Message deleted", { action: { label: "Undo", onClick: () => toast("Message restored") } })} variant="outline">
         Delete
       </Button>
+      <Button onClick={() => toast("Conversation archived", { action: { label: "Undo and open it" }, cancel: { label: "Dismiss" } })} variant="outline">
+        Archive
+      </Button>
       <Button onClick={() => toast(`Copied ${(copies.current += 1)} times`, { id: "copies", description: "The key is in the clipboard." })} variant="outline">
         Copy
       </Button>

@@ -1,6 +1,5 @@
-// Origin: Fabrials, 0.12 (from Radiant's features/core/export and its chat's copy-image). Import it from
-// "@fabrials/ui/export". No directive, and nothing here reads the network: the functions work on what is already in the
-// page. They need a browser, and say so (`ExportError`) when called without one.
+// Saves and copies what a page shows. No directive, so that a module of the server may import it: called without a browser, the
+// functions say so with an `ExportError`.
 
 import { resolveColor } from "./resolve-color";
 

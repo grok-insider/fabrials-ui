@@ -100,6 +100,30 @@ test("in a narrow list several actions go under the text, on its line, and a lon
   }
 });
 
+test("a long reading at the end of a narrow row goes under the words before it takes their room, and stays in the row", async ({ page }) => {
+  await open(page, "tests-structure--items", 390);
+  for (const size of ["100%", "200%"]) {
+    const rows = await page.locator("ul[aria-label='Contacts'] > li").evaluateAll((items, fontSize) => {
+      document.documentElement.style.fontSize = fontSize;
+      return items.map((row) => {
+        const [text, reading] = [".fui-item-content", ".fui-item-actions"].map((selector) => row.querySelector<HTMLElement>(selector)!);
+        const measure = (words: string) => {
+          reading!.textContent = words;
+          const [box, end] = [text!, reading!].map((part) => part.getBoundingClientRect());
+          return { below: end!.top - box!.bottom, inside: end!.right <= row.getBoundingClientRect().right && end!.left >= row.getBoundingClientRect().left };
+        };
+        return { short: measure("Now").below < 0, long: measure("Reported by another installation") };
+      });
+    }, size);
+    expect(rows).toHaveLength(3);
+    for (const { short, long } of rows) {
+      if (size === "100%") expect(short).toBe(true);
+      expect(long.inside, size).toBe(true);
+      expect(long.below, size).toBeGreaterThanOrEqual(0);
+    }
+  }
+});
+
 test("a row stretched to the height of its neighbour keeps its parts together, in the middle", async ({ page }) => {
   await open(page, "tests-structure--items");
   const middles = await page.locator(".fui-item[data-variant='outline']").evaluate((row) => [row, ...row.children].map((part) => part.getBoundingClientRect()).map((box) => box.top + box.height / 2));

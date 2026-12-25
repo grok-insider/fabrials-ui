@@ -208,7 +208,7 @@ export const SheetBody = DialogBody;
  *
  * Placement is set with custom properties on the popup, from `style` or `className`, with no `!important`:
  * `--fui-sheet-inset-block-start` and `--fui-sheet-inset-block-end` (a length, default 0: a sheet under a header),
- * `--fui-sheet-z` (default: the overlay level) and `--fui-sheet-width` (default 26rem; never wider than the window). A sheet with
+ * `--fui-sheet-z` (default: the overlay level) and `--fui-sheet-width` (default 26rem; it fills a narrower window). A sheet with
  * `padding="none"` reads what a notch takes from it in `--fui-sheet-safe-block-start`, `-block-end`, `-left` and `-right`.
  */
 export function SheetContent({

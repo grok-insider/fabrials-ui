@@ -88,7 +88,9 @@
   .fui-number-field-step[data-disabled],
   .fui-filter-chip-remove:is(:disabled, [aria-disabled="true"]),
   .fui-combobox-chip-remove[aria-disabled="true"],
-  .fui-dropzone[data-disabled] .fui-dropzone-icon {
+  .fui-dropzone[data-disabled] .fui-dropzone-icon,
+  .fui-choice-option[data-disabled],
+  .fui-keyboard-key:disabled {
     --fui-quiet: currentColor;
     color: color-mix(in oklab, var(--foreground) 45%, var(--background));
     cursor: not-allowed;
@@ -220,6 +222,17 @@
     --fui-button-border: transparent;
     --fui-button-hover: var(--fui-fill-press);
     --fui-button-press: var(--fui-fill-press);
+  }
+  @media (forced-colors: active) {
+    /* Pressed is a fill, which a forced palette takes away: a bar under the words says it, as in every toggle. */
+    .fui-button[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0.25rem;
+      inset-block-end: 2px;
+      block-size: 3px;
+      background: Highlight;
+    }
   }
   .fui-button:is(
       [data-variant="default"],
@@ -571,6 +584,9 @@
   }
   .fui-copy-button[data-copied] {
     color: var(--fui-success-ink);
+  }
+  .fui-copy-button[data-failed] {
+    color: var(--fui-danger-ink);
   }
   .fui-back-button-icon:dir(rtl) {
     scale: -1 1;

@@ -48,16 +48,14 @@ export const brandAndControlsSpecimens: Record<string, () => ReactNode> = {
   /* ---------------------------------------------------------------- Brand */
   "corner-marks": () => (
     <CornerMarks className="w-36">
-      <div className="flex h-16 items-center justify-center rounded-lg bg-card px-3 font-mono text-[11px] text-muted-foreground">
-        Fig. 01 · Plate
-      </div>
+      <div className="flex h-16 items-center justify-center bg-card px-3 text-xs text-muted-foreground">Mail per day</div>
     </CornerMarks>
   ),
 
   "dither-band": () => (
     <div className="w-full max-w-[14rem] overflow-hidden rounded-lg bg-card [--fui-dither-bg:var(--card)]">
       <DitherBand seed={19} cell={3} />
-      <div className="px-3 py-2 font-mono text-[11px] text-muted-foreground">Highstorm band</div>
+      <div className="px-3 py-2 text-xs text-muted-foreground">Usage this week</div>
     </div>
   ),
 
@@ -81,9 +79,7 @@ export const brandAndControlsSpecimens: Record<string, () => ReactNode> = {
   "grid-guides": () => (
     <div className="relative h-24 w-full max-w-[14rem] overflow-hidden rounded-lg bg-card">
       <GridGuides columns={6} />
-      <div className="relative z-10 flex h-full items-end p-2.5 font-mono text-[11px] text-muted-foreground">
-        6-column canvas
-      </div>
+      <div className="relative z-10 flex h-full items-end p-2.5 text-xs text-muted-foreground">Six columns</div>
     </div>
   ),
 

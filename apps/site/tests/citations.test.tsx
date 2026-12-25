@@ -58,6 +58,11 @@ test("a preview is asked for once, a page without one too, and a failure again t
   expect(await open(loader, 1)).toEqual(["Tides"]);
   expect(loader).toHaveBeenCalledTimes(2);
 
+  const broken = vi.fn<LinkPreviewLoader>(() => {
+    throw new Error("offline");
+  });
+  expect(await open(broken, 1), "one that throws before it returns a promise fails as the others").toEqual(["none"]);
+
   const none = vi.fn<LinkPreviewLoader>(() => Promise.resolve(null));
   expect(await open(none, 1), "each loader keeps its own answers").toEqual(["none"]);
   await open(none, 1);

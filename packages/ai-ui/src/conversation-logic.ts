@@ -1,6 +1,6 @@
 // What a conversation decides, as plain functions: nothing here touches the DOM.
 
-import { pluralRules } from "@fabrials/ui";
+import { plural } from "@fabrials/ui";
 
 /** What a scroll container says about itself: where it is, how tall its content is and how much of it shows. */
 export type ConversationMetrics = { scrollTop: number; scrollHeight: number; clientHeight: number };
@@ -310,8 +310,6 @@ export function checkpointLabel(text: string, max = 140): string {
   return `${characters.slice(0, max - 1).join("").trimEnd()}…`;
 }
 
-const plural = pluralRules("en");
-
 /** The words of the log and of an empty conversation, as a `LabelsProvider` sets them (scope `conversation`). The parts' props win. */
 export type ConversationLabels = {
   /** The log's name. */
@@ -333,7 +331,7 @@ export type ConversationScrollButtonLabels = {
 
 export const SCROLL_BUTTON_LABELS: ConversationScrollButtonLabels = {
   jump: "Jump to latest",
-  unread: (count) => `Jump to latest, ${count} new ${plural.select(count) === "one" ? "message" : "messages"}`,
+  unread: (count) => plural(count, { one: "Jump to latest, {count} new message", other: "Jump to latest, {count} new messages" }),
   fresh: "Jump to latest, new content",
 };
 

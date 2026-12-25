@@ -7,15 +7,12 @@ import { declared, styleRules, uiStyles } from "./read-styles";
 const styles = uiStyles();
 const physical = /(^|[\s;{])(left|right|margin-left|margin-right|padding-left|padding-right)\s*:|text-align:\s*(left|right)/;
 
-test("timeline, suggestion card, files, the skip link and the bars use logical properties", () => {
+test("timeline, suggestion card, the skip link and the bars use logical properties", () => {
   const logical: Array<[string, Record<string, string>]> = [
     [".fui-timeline-item:not(:first-child)::before", { "inset-inline-start": "calc(var(--fui-space-2) + 0.5rem - 0.5px)", "border-inline-start": "1px solid var(--border)" }],
     [".fui-timeline-item:not(:last-child)::after", { "inset-inline-start": "calc(var(--fui-space-2) + 0.5rem - 0.5px)", "border-inline-start": "1px solid var(--border)" }],
     [".fui-timeline-actions", { "margin-inline-start": "auto" }],
     [".fui-suggestion-card", { "text-align": "start" }],
-    [".fui-files-row", { "text-align": "start" }],
-    [".fui-files-row", { "padding-inline-start": "calc(var(--fui-space-2) + var(--fui-files-depth, 0) * 1.125rem)" }],
-    [".fui-files-note", { "margin-inline-start": "auto" }],
     [".fui-skip-link", { "inset-inline-start": "var(--fui-space-2)" }],
     [".fui-bulk-actions", { padding: "var(--fui-space-2)", "padding-inline-start": "var(--fui-space-4)" }],
     [".fui-side-panel-header", { padding: "var(--fui-space-2)", "padding-inline-start": "var(--fui-space-4)" }],
@@ -35,7 +32,7 @@ test("timeline, suggestion card, files, the skip link and the bars use logical p
 });
 
 test("what logical properties cannot say is placed again under :dir(rtl)", () => {
-  for (const icon of [".fui-pagination-step svg", '.fui-files-row:not([aria-expanded="true"]) .fui-files-chevron', '.fui-carousel-control[data-orientation="horizontal"] svg'])
+  for (const icon of [".fui-pagination-step svg", '.fui-carousel-control[data-orientation="horizontal"] svg'])
     assert.equal(declared(styles, `${icon}:dir(rtl)`).transform, "scaleX(-1)", icon);
   assert.equal(declared(styles, ".fui-switch[data-checked] .fui-switch-thumb:dir(rtl)").transform, "translateX(-1rem)");
   const pressed = ".fui-switch[data-checked]:active:not([data-disabled]) .fui-switch-thumb:dir(rtl)";
@@ -52,5 +49,5 @@ test("what logical properties cannot say is placed again under :dir(rtl)", () =>
 
 test("a command is left to right in any page, so its physical padding and copy key are right", () => {
   assert.equal(declared(styles, ".fui-snippet-code").direction, "ltr");
-  assert.equal(declared(styles, ".fui-snippet-copy").right, "0.375rem");
+  assert.equal(declared(styles, ".fui-snippet > .fui-copy-key > .fui-button").right, "var(--fui-space-1)");
 });

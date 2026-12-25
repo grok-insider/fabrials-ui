@@ -570,7 +570,7 @@ function StreamingBench() {
         </Conversation>
       </Stage>
       <p data-testid="stream-state" style={{ color: "var(--muted-foreground)", font: "inherit" }}>
-        {streaming ? `streaming ${chunks} of ${STREAM_CHUNKS.length}` : "idle"} · {repeat} runs · {sent} sent · late image{" "}
+        {streaming ? `streaming ${chunks} of ${STREAM_CHUNKS.length}` : "idle"}, {repeat} runs, {sent} sent, late image{" "}
         {lateImage ? "in" : "out"}
       </p>
     </div>

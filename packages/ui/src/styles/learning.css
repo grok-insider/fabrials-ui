@@ -1,15 +1,22 @@
 /* ChoiceGroup, RevealCard, RatingBar, StepControls, OnScreenKeyboard and Countdown. */
 @layer components {
-  /* Answers and steps */
-  /* ChoiceGroup: the answers to a question as tiles. A tile is an outline like a button's; picked, it takes a Stormlight tint and
-     edge, its keycap fills and a tick shows at its end, so the pick reads without colour. */
+  /* The answers to a question: a neutral fill each, with its letter in muted ink. */
   .fui-choice-group {
     --fui-choice-min: 12rem;
-    --fui-choice-gap: var(--fui-space-2);
+    --fui-choice-size: var(--fui-control-height-lg);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--fui-choice-gap);
+    gap: var(--fui-space-2);
     min-inline-size: 0;
+    font-size: var(--fui-text-sm);
+  }
+  .fui-choice-group[data-size="sm"] {
+    --fui-choice-size: var(--fui-control-height-sm);
+    font-size: var(--fui-text-control);
+  }
+  .fui-choice-group[data-size="lg"] {
+    --fui-choice-size: 3.5rem;
+    font-size: var(--fui-text-md);
   }
   .fui-choice-group[data-orientation="horizontal"] {
     display: flex;
@@ -26,53 +33,23 @@
       minmax(
         max(
           min(var(--fui-choice-min), 100%),
-          calc((100% - (var(--fui-choice-columns) - 1) * var(--fui-choice-gap)) / var(--fui-choice-columns))
+          calc((100% - (var(--fui-choice-columns) - 1) * var(--fui-space-2)) / var(--fui-choice-columns))
         ),
         1fr
       )
     );
   }
-  .fui-choice-group[data-size="sm"] .fui-choice-option {
-    gap: var(--fui-space-2);
-    min-block-size: 2.25rem;
-    padding: calc(var(--fui-space-1-5) - 1px) var(--fui-space-2-5);
-    font-size: var(--fui-text-control);
-  }
-  .fui-choice-group[data-size="lg"] .fui-choice-option {
-    min-block-size: 3.5rem;
-    padding: calc(var(--fui-space-4) - 1px) var(--fui-space-4);
-    font-size: var(--fui-text-md);
-  }
-  @media (hover: hover) {
-    .fui-choice-group:not([data-readonly]) .fui-choice-option:not([data-disabled], [data-checked]):hover {
-      --fui-choice-surface: var(--fui-surface-hover);
-    }
-  }
-  .fui-choice-group:not([data-readonly]) .fui-choice-option:not([data-disabled], [data-checked]):active {
-    --fui-choice-surface: color-mix(in oklab, var(--foreground) 9%, var(--card));
-  }
-  @media (pointer: coarse) {
-    .fui-choice-group[data-size="sm"] .fui-choice-option {
-      min-block-size: 2.75rem;
-      padding-block: calc(var(--fui-space-2-5) - 1px);
-    }
-  }
+  /* The edge is always there and shows when it says something. An option of one line is exactly --fui-choice-size tall. */
   .fui-choice-option {
-    --fui-choice-surface: var(--card);
-    --fui-choice-edge: var(--fui-control-border);
-    --fui-choice-ink: var(--brand-ink);
     position: relative;
     display: flex;
     align-items: flex-start;
-    gap: var(--fui-space-3);
+    gap: var(--fui-space-2);
     min-inline-size: 0;
-    min-block-size: 2.75rem;
-    padding: calc(var(--fui-space-2-5) - 1px) var(--fui-space-3);
-    border: 1px solid var(--fui-choice-edge);
+    padding: calc((var(--fui-choice-size) - 1.5rem) / 2 - 2px) calc(var(--fui-space-3) - 2px);
+    border: 2px solid transparent;
     border-radius: var(--fui-radius-md);
-    background: var(--fui-choice-surface);
-    color: var(--foreground);
-    font-size: var(--fui-text-sm);
+    background: var(--fui-fill);
     line-height: 1.5rem;
     text-align: start;
     cursor: pointer;
@@ -80,140 +57,38 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
+  @media (hover: hover) {
+    .fui-choice-group:not([data-readonly]) .fui-choice-option:not([data-disabled]):hover {
+      background: var(--fui-fill-hover);
+    }
+  }
+  .fui-choice-group:not([data-readonly]) .fui-choice-option:not([data-disabled]):active {
+    background: var(--fui-fill-press);
+  }
   .fui-choice-option[data-checked] {
-    --fui-choice-surface: color-mix(in oklab, var(--brand) var(--fui-tint-strength), var(--card));
-    --fui-choice-edge: var(--brand-ink);
-  }
-  .fui-choice-option[data-checked] .fui-choice-marker {
     border-color: var(--brand);
-    background: var(--brand);
-    color: var(--brand-foreground);
   }
-  /* A verdict is a tint of its tone with the tone's ink on the edge and the icon. A right answer that was not picked has a
-     dashed edge and no tint: it was not the reader's. */
-  .fui-choice-option[data-result="correct"] {
-    --fui-choice-surface: color-mix(in oklab, var(--success) var(--fui-tint-strength), var(--card));
-    --fui-choice-edge: var(--fui-success-ink);
-    --fui-choice-ink: var(--fui-success-ink);
-    background-image: none;
+  /* Once it is answered nothing in it can be pressed, and its words can be selected. */
+  .fui-choice-group[data-readonly] .fui-choice-option {
+    cursor: default;
+    user-select: auto;
   }
-  .fui-choice-option[data-result="incorrect"] {
-    --fui-choice-surface: color-mix(in oklab, var(--destructive) var(--fui-tint-strength), var(--card));
-    --fui-choice-edge: var(--fui-danger-ink);
-    --fui-choice-ink: var(--fui-danger-ink);
-    background-image: none;
+  .fui-choice-group[data-readonly] .fui-choice-option[data-checked],
+  .fui-choice-option[data-checked][data-disabled] {
+    border-color: var(--fui-control-border-strong);
   }
-  .fui-choice-option[data-result="missed"] {
-    --fui-choice-surface: var(--card);
-    --fui-choice-edge: var(--fui-success-ink);
-    --fui-choice-ink: var(--fui-success-ink);
-    border-style: dashed;
-    box-shadow: none;
-  }
-  .fui-choice-option[data-result] .fui-choice-marker {
-    border-color: color-mix(in oklab, var(--fui-choice-ink) 45%, transparent);
-    background: color-mix(in oklab, var(--fui-choice-ink) var(--fui-tint-strong), var(--card));
-    background-image: none;
-    box-shadow: none;
-    color: var(--fui-choice-ink);
-  }
-  /* Ruled out: still readable where it was, struck through and flat. */
+  /* A hint took it out. Its words stay readable where they were. */
   .fui-choice-option[data-ruled-out] {
-    --fui-choice-surface: var(--fui-surface-inset);
-    --fui-choice-edge: var(--border);
-    background-image: none;
-    box-shadow: none;
     color: var(--muted-foreground);
-    cursor: not-allowed;
   }
   .fui-choice-option[data-ruled-out] .fui-choice-label {
     text-decoration: line-through;
   }
-  .fui-choice-option[data-ruled-out] .fui-choice-marker {
-    border-block-end-width: 1px;
-    background: transparent;
-    background-image: none;
-    box-shadow: none;
-  }
-  .fui-choice-option[data-disabled]:not([data-ruled-out]) {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  .fui-choice-group[data-readonly] .fui-choice-option {
-    cursor: default;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fui-choice-option {
-      transition:
-        background-color var(--fui-duration-fast) var(--fui-ease),
-        border-color var(--fui-duration-fast) var(--fui-ease);
-    }
-    .fui-choice-option:active {
-      transition-duration: 0s;
-    }
-  }
-  @media (forced-colors: active) {
-    /* Forced colors: a tint and a fill are gone, so each state is an edge, a line or a pattern in a system colour. A pick is a
-       Highlight edge and a Highlight keycap; a verdict is its icon and the style of its edge (solid, double, dashed). */
-    .fui-choice-option[data-checked] {
-      border: 2px solid Highlight;
-    }
-    .fui-choice-option[data-checked] .fui-choice-marker {
-      forced-color-adjust: none;
-      border-color: Highlight;
-      background: Highlight;
-      color: HighlightText;
-    }
-    .fui-choice-option[data-result="correct"] {
-      border: 2px solid CanvasText;
-    }
-    .fui-choice-option[data-result="incorrect"] {
-      border: 3px double CanvasText;
-    }
-    .fui-choice-option[data-result="missed"] {
-      border: 2px dashed CanvasText;
-    }
-    .fui-choice-option[data-ruled-out] {
-      border-style: dotted;
-      color: GrayText;
-    }
-  }
-  /* The end of a tile holds the tick of a pick or the icon of a verdict; its width is kept, so nothing moves when one shows. */
-  .fui-choice-state {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    inline-size: 1.125rem;
-    block-size: 1.5rem;
-    color: var(--fui-choice-ink);
-  }
-  .fui-choice-state svg {
-    inline-size: 1.125rem;
-    block-size: 1.125rem;
-  }
-  @media (forced-colors: active) {
-    .fui-choice-state {
-      color: CanvasText;
-    }
-  }
   .fui-choice-marker {
-    display: inline-flex;
     flex: none;
-    align-items: center;
-    justify-content: center;
-    min-inline-size: 1.5rem;
-    block-size: 1.5rem;
-    padding-inline: 0.25rem;
-    border: 1px solid var(--border);
-    border-block-end-width: 2px;
-    border-radius: var(--fui-radius-xs);
-    background: var(--card);
-    color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    font-weight: var(--fui-weight-medium);
-    line-height: 1;
+    min-inline-size: 1rem;
+    color: var(--fui-quiet, var(--muted-foreground));
+    font-variant-numeric: tabular-nums;
   }
   .fui-choice-body {
     display: grid;
@@ -222,49 +97,68 @@
     overflow-wrap: anywhere;
   }
   .fui-choice-description {
-    color: var(--muted-foreground);
+    color: var(--fui-quiet, var(--muted-foreground));
     font-size: var(--fui-text-xs);
     line-height: var(--fui-leading-xs);
   }
-  .fui-choice-feedback-body {
-    min-inline-size: 0;
-    font-size: var(--fui-text-sm);
-    line-height: var(--fui-leading-sm);
-  }
-  /* RevealCard: a plate with the question, then the answer under a soft line once it is asked for. The answer's region is
-     there from the start (it is the live region), so it must not take a gap while it is empty. */
-  .fui-reveal-card {
-    --fui-reveal-gap: var(--fui-space-4);
+  /* The glyph of the verdict has the only colour. Its room is there from the start, so nothing moves when it comes. */
+  .fui-choice-state {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--fui-reveal-gap);
-    min-inline-size: 0;
-    padding: var(--fui-space-5);
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-plate);
-    background: var(--card);
-    color: var(--card-foreground);
+    flex: none;
+    place-items: center;
+    inline-size: 1rem;
+    block-size: 1.5rem;
+    color: var(--fui-success-ink);
   }
-  .fui-reveal-card-front,
-  .fui-reveal-card-back,
-  .fui-reveal-card-after {
-    min-inline-size: 0;
+  .fui-choice-option[data-result="incorrect"] .fui-choice-state {
+    color: var(--fui-danger-ink);
   }
-  .fui-reveal-card-back:empty {
-    margin-block-end: calc(-1 * var(--fui-reveal-gap));
+  .fui-choice-state svg {
+    inline-size: 1rem;
+    block-size: 1rem;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-choice-option:not(:active) {
+      transition: background-color var(--fui-duration-fast) var(--fui-ease);
+    }
+  }
+  @media (forced-colors: active) {
+    /* The fills are gone and every option shows its edge. A bar at the start marks the chosen one, as in a list; a verdict keeps
+       its glyph, whose shape says which it is. */
+    .fui-choice-option[data-checked]::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: 4px;
+      background: Highlight;
+    }
+    .fui-choice-option[data-disabled] {
+      border-color: GrayText;
+      color: GrayText;
+    }
+    .fui-choice-option[data-disabled]::before {
+      background: GrayText;
+    }
+  }
+  /* Under the answers, its glyph stands under their letters and its words under theirs. */
+  .fui-choice-feedback {
+    padding-inline: var(--fui-space-3);
+  }
+  /* A card's plate with a question on it. The answer comes under it, past a line, in a live region that is empty until then. */
   .fui-reveal-card-answer {
-    padding-block-start: var(--fui-reveal-gap);
+    margin-block-start: var(--fui-space-4);
+    padding-block-start: var(--fui-space-4);
     border-block-start: 1px solid var(--fui-separator);
+  }
+  .fui-reveal-card-after,
+  .fui-reveal-card-show {
+    margin-block-start: var(--fui-space-5);
   }
   .fui-reveal-card-show {
     inline-size: 100%;
-    min-block-size: var(--fui-control-height-lg);
   }
-  .fui-reveal-card-key {
-    flex: none;
-  }
-  /* RatingBar: one key per rating, in a row of equal columns: its number, its word and, where there is room, what it means. */
+  /* The ratings: equal keys in a row, each with its word in the middle and, where there is room, what it means under it. */
   .fui-rating-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -275,9 +169,8 @@
   .fui-rating-bar-label {
     margin: 0;
     color: var(--muted-foreground);
-    font-family: var(--fui-font-label);
-    font-size: var(--fui-text-label);
-    line-height: var(--fui-leading-label);
+    font-size: var(--fui-text-control);
+    line-height: var(--fui-leading-sm);
   }
   .fui-rating-bar-options {
     display: grid;
@@ -286,72 +179,30 @@
     gap: var(--fui-space-2);
   }
   .fui-rating {
-    --fui-rating-ink: var(--foreground);
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "key label"
-      "key hint";
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
-    align-items: center;
-    column-gap: var(--fui-space-2);
-    min-inline-size: 0;
-    min-block-size: var(--fui-control-height-lg);
-    margin: 0;
+    gap: 0 var(--fui-space-2);
     padding: var(--fui-space-1-5) var(--fui-space-3);
-    border: 1px solid var(--fui-control-border);
-    border-radius: var(--fui-radius-md);
-    background: var(--card);
-    color: var(--foreground);
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
   }
-  .fui-rating[data-tone="success"] {
-    --fui-rating-ink: var(--fui-success-ink);
+  .fui-rating .fui-status {
+    color: inherit;
   }
-  .fui-rating[data-tone="warning"] {
-    --fui-rating-ink: var(--fui-warning-ink);
+  /* A key that is off loses its ink, and its mark with it. */
+  .fui-rating[data-disabled]:not([data-loading]) .fui-status {
+    --fui-status-color: currentColor;
   }
-  .fui-rating[data-tone="danger"] {
-    --fui-rating-ink: var(--fui-danger-ink);
-  }
-  .fui-rating-key {
-    grid-area: key;
-  }
-  .fui-rating-label {
-    grid-area: label;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-    color: var(--fui-rating-ink);
-    font-size: var(--fui-text-sm);
-    font-weight: var(--fui-weight-medium);
-    line-height: var(--fui-leading-sm);
-  }
+  .fui-rating-key,
   .fui-rating-hint {
-    grid-area: hint;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-    color: var(--muted-foreground);
+    color: var(--fui-quiet, var(--muted-foreground));
     font-size: var(--fui-text-xs);
+    font-weight: var(--fui-weight-regular);
     line-height: var(--fui-leading-xs);
   }
-  .fui-rating[aria-disabled="true"] {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  @media (hover: hover) {
-    .fui-rating:not([aria-disabled="true"]):hover {
-      background: var(--fui-surface-hover);
-    }
-  }
-  .fui-rating:not([aria-disabled="true"]):active {
-    background: color-mix(in oklab, var(--foreground) 9%, var(--card));
+  .fui-rating-hint {
+    grid-column: 1 / -1;
   }
   @container fui-rating-bar (max-width: 22rem) {
-    /* A narrow bar keeps the words of the ratings and drops what they mean; the word sits in the middle of its key. */
     .fui-rating {
       padding-inline: var(--fui-space-2);
     }
@@ -359,191 +210,179 @@
       display: none;
     }
   }
+  /* Where nothing hovers there is no keyboard to speak of, and the names of the keys go. */
   @media (hover: none) {
-    /* Where nothing hovers there is no keyboard to speak of: the key hints go. */
     .fui-rating-key,
     .fui-reveal-card-key {
       display: none;
     }
-    .fui-rating {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        "label"
-        "hint";
-      text-align: center;
+  }
+  /* A rating with its number at the end has its words at the start. */
+  @media (hover: hover) {
+    .fui-rating:has(.fui-rating-key) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      text-align: start;
     }
   }
-  @media (pointer: coarse) {
-    .fui-rating {
-      min-block-size: 2.75rem;
-    }
-  }
-  /* StepControls: a toolbar whose play key shows its word, a counter in the label voice, and chevrons that follow the page. */
+  /* The keys of something shown in steps, on a second row where there is no room for all of them. */
   .fui-step-controls {
-    gap: var(--fui-space-1);
+    row-gap: var(--fui-space-2);
   }
-  .fui-step-controls .fui-button.fui-step-controls-play {
-    aspect-ratio: auto;
-    min-inline-size: 5.75rem;
-    padding-inline: var(--fui-space-3);
+  /* The play key and the counter take the room of the longest thing they can say (`data-room`), so no key moves while it plays. */
+  .fui-step-controls [data-room]::after {
+    content: attr(data-room) / "";
+    grid-column: 1 / -1;
+    block-size: 0;
+    visibility: hidden;
+    white-space: pre;
   }
-  .fui-step-controls-play .fui-toolbar-label {
-    position: static;
-    inline-size: auto;
-    block-size: auto;
-    margin: 0;
-    overflow: visible;
-    clip-path: none;
+  /* The room is shared out at both sides of the glyph and its word, which stay in the middle. */
+  .fui-step-controls .fui-step-controls-play {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    row-gap: 0;
+    margin-inline: var(--fui-space-1);
+  }
+  .fui-step-controls-play::after {
+    padding-inline-start: calc(var(--fui-size-icon) + var(--fui-size-gap));
+  }
+  .fui-step-controls-play > svg {
+    justify-self: end;
+  }
+  .fui-step-controls-play > span {
+    justify-self: start;
   }
   .fui-step-controls-chevron:dir(rtl) {
     transform: scaleX(-1);
   }
+  /* What comes after it goes to the end of the row, and starts the next one where there is no room. */
   .fui-step-controls-count {
-    margin-inline: var(--fui-space-2);
+    display: inline-grid;
+    margin-inline: var(--fui-space-2) auto;
     color: var(--muted-foreground);
     font-size: var(--fui-text-control);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .fui-step-controls-speeds {
-    margin-inline-start: auto;
-  }
-  .fui-step-controls-speed-label {
-    margin-inline-end: var(--fui-space-1);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-control);
-  }
-  .fui-step-controls-speed {
-    font-variant-numeric: tabular-nums;
-  }
-  /* ---- a keyboard for a script the device's own keyboard lacks ---- */
+  /* A keyboard for a script the device's own lacks. A key is one share of its widest row, so the keys are of one size and the row
+     fits any screen; a shorter row stands in the middle, and a space bar takes what is left of its own. */
   .fui-keyboard {
+    --fui-keyboard-gap: min(1cqi, var(--fui-space-1));
     container-type: inline-size;
-    display: flex;
-    flex-direction: column;
-    gap: min(1cqi, var(--fui-space-1));
+    display: grid;
+    gap: var(--fui-keyboard-gap);
     inline-size: 100%;
-    padding: var(--fui-space-1);
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-lg);
-    background: var(--card);
+    user-select: none;
   }
   .fui-keyboard-row {
     display: flex;
-    gap: min(1cqi, var(--fui-space-1));
-  }
-  /* The gaps give way before the keys do (1cqi is a hundredth of the keyboard's own width). */
-  .fui-keyboard-key {
-    display: flex;
-    flex: var(--fui-key-width, 1) 1 0;
-    align-items: center;
     justify-content: center;
-    min-inline-size: 2rem;
-    min-block-size: 2rem;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-sm);
-    background: var(--background);
-    color: var(--foreground);
-    font: inherit;
-    font-size: var(--fui-text-sm);
-    cursor: pointer;
-    /* No transition: a key answers in the frame it is pressed. */
+    gap: var(--fui-keyboard-gap);
   }
-  .fui-keyboard-key:focus-visible {
-    outline: 2px solid var(--fui-focus);
-    outline-offset: 1px;
-    z-index: 1;
-  }
-  .fui-keyboard-key:active:not(:disabled) {
-    background: var(--accent);
-  }
-  .fui-keyboard-key:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-  /* Room for a descender and for the marks of Arabic and Devanagari: the glyph's line is as tall as they are, and nothing clips it. */
-  .fui-keyboard-key-glyph {
+  .fui-keyboard-key {
+    position: relative;
     display: flex;
+    flex: 0 1 calc((100cqi + var(--fui-keyboard-gap)) / var(--fui-keyboard-columns) * var(--fui-key-width) - var(--fui-keyboard-gap));
     align-items: center;
     justify-content: center;
     min-inline-size: 0;
+    min-block-size: var(--fui-control-height);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--fui-radius-sm);
+    background: var(--fui-fill);
+    color: var(--foreground);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fui-keyboard-key[data-kind="space"] {
+    flex-grow: 1;
+  }
+  /* The targets meet in the middle of the gaps: a finger that lands between two keys still types one. */
+  .fui-keyboard-key::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--fui-keyboard-gap) / -2 - 1px);
+  }
+  .fui-keyboard-key:focus-visible {
+    outline-offset: 1px;
+  }
+  @media (hover: hover) {
+    .fui-keyboard-key:not(:disabled):hover {
+      background: var(--fui-fill-hover);
+    }
+  }
+  .fui-keyboard-key:not(:disabled):active {
+    background: var(--fui-fill-press);
+  }
+  /* The line has room for the marks over and under a letter, and nothing cuts what goes past it. */
+  .fui-keyboard-key-glyph {
     font-size: 1.25rem;
     line-height: 1.6;
   }
-  @media (pointer: coarse) {
-    .fui-keyboard-key {
-      min-inline-size: 2.75rem;
-      min-block-size: 2.75rem;
-    }
+  .fui-keyboard-key-glyph > svg {
+    display: block;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+  .fui-keyboard-key-pointer:dir(rtl) {
+    transform: scaleX(-1);
   }
   @media (forced-colors: active) {
-    .fui-keyboard-key:focus-visible {
-      outline-color: Highlight;
-    }
-    .fui-keyboard-key:active:not(:disabled) {
+    .fui-keyboard-key:not(:disabled):active {
       background: Highlight;
       color: HighlightText;
     }
   }
-  /* A reading in the label voice. The tone is a tint, an edge and an icon; nothing flashes. */
+  /* The deadline: its glyph and its figure take the ink of the tone. The tone changes nothing else, so the clock never moves. */
   .fui-countdown {
-    --fui-countdown-tone: var(--foreground);
-    --fui-countdown-ink: var(--muted-foreground);
-    --fui-countdown-figure: var(--foreground);
     position: relative;
     display: inline-flex;
     align-items: center;
     max-inline-size: 100%;
     min-block-size: 1.75rem;
     padding-inline: var(--fui-space-2);
-    border: 1px solid transparent;
     border-radius: var(--fui-radius-sm);
-    background: var(--fui-surface-inset);
-    color: var(--fui-countdown-ink);
-    font-family: var(--fui-font-label);
+    background: var(--fui-fill);
     font-size: var(--fui-text-label);
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
+    line-height: 1.25rem;
     vertical-align: middle;
     white-space: nowrap;
-    transition:
-      background-color var(--fui-duration-slow) var(--fui-ease),
-      border-color var(--fui-duration-slow) var(--fui-ease),
-      color var(--fui-duration-slow) var(--fui-ease);
   }
   .fui-countdown[data-tone="low"] {
-    --fui-countdown-tone: var(--warning);
     --fui-countdown-ink: var(--fui-warning-ink);
-    --fui-countdown-figure: var(--fui-warning-ink);
   }
   .fui-countdown[data-tone="urgent"] {
-    --fui-countdown-tone: var(--destructive);
     --fui-countdown-ink: var(--fui-danger-ink);
-    --fui-countdown-figure: var(--fui-danger-ink);
-  }
-  .fui-countdown:is([data-tone="low"], [data-tone="urgent"]) {
-    border-color: color-mix(in oklab, var(--fui-countdown-tone) var(--fui-tint-edge), var(--card));
-    background: color-mix(in oklab, var(--fui-countdown-tone) var(--fui-tint-strength), var(--card));
   }
   .fui-countdown-timer {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--fui-space-1-5);
     min-inline-size: 0;
   }
   .fui-countdown-icon {
-    flex-shrink: 0;
+    flex: none;
+    align-self: center;
     inline-size: 0.875rem;
     block-size: 0.875rem;
+    color: var(--fui-countdown-ink, var(--muted-foreground));
   }
   .fui-countdown-label {
     overflow: hidden;
+    color: var(--muted-foreground);
     text-overflow: ellipsis;
   }
+  .fui-countdown[data-done] .fui-countdown-label {
+    color: var(--foreground);
+  }
   .fui-countdown-clock {
-    color: var(--fui-countdown-figure);
+    color: var(--fui-countdown-ink, var(--foreground));
     font-size: var(--fui-text-sm);
+    font-variant-numeric: tabular-nums;
     font-weight: var(--fui-weight-medium);
   }
   .fui-countdown[data-size="sm"] {
@@ -555,19 +394,12 @@
     block-size: 0.75rem;
   }
   .fui-countdown[data-size="sm"] .fui-countdown-clock {
-    font-size: var(--fui-text-label);
+    font-size: inherit;
   }
   @media (forced-colors: active) {
-    /* The tone keeps its icon; its edge says the rest: plain, dashed while time runs low, heavy when it is nearly up. */
     .fui-countdown {
-      border-color: CanvasText;
-    }
-    .fui-countdown[data-tone="low"] {
-      border-style: dashed;
-    }
-    .fui-countdown[data-tone="urgent"] {
-      border-width: 2px;
-      padding-inline: calc(var(--fui-space-2) - 1px);
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
     }
   }
 }

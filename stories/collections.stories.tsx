@@ -244,11 +244,9 @@ function PanelsPage() {
                 </ContextMenuItem>
               </ContextMenuContent>
             </ContextMenu>
-            {!open ? (
-              <Button variant="outline" size="sm" style={{ marginTop: "var(--fui-space-3)" }} onClick={() => setOpen(true)}>
-                Open details
-              </Button>
-            ) : null}
+            <Button variant="outline" size="sm" style={{ marginTop: "var(--fui-space-3)" }} onClick={() => setOpen(true)}>
+              Open details
+            </Button>
           </div>
           <SidePanel open={open} onOpenChange={setOpen} defaultWidth={340} minWidth={280} maxWidth={520} sheetBelow={640}>
             <SidePanelHeader>
