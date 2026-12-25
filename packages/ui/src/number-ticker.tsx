@@ -10,10 +10,8 @@ export type NumberTickerProps = Omit<ComponentProps<"span">, "children"> & {
   value: number;
   /**
    * The locale the number is grouped in ("12,480", "12.480"). Without one, here or from a `LabelsProvider`, the digits are
-   * plain; `false` keeps them plain inside a provider.
-   *
-   * @deprecated `true` is the device's locale, which the server cannot know and which changes the text when the page
-   * hydrates. Pass a locale, or set one in a `LabelsProvider`.
+   * plain; `false` keeps them plain inside a provider. `true`, the device's locale, is deprecated: a server cannot know it,
+   * so the text changes when the page hydrates.
    */
   locale?: Intl.LocalesArgument | boolean;
   /** Writes the number yourself, with all that goes with it: decimals, a currency, a unit, zeros in front. */
