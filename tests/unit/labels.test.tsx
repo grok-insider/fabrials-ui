@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -238,6 +239,17 @@ test("useLabels: the default, then the provider, then the component's own", () =
     ),
     "<i>default a|default b|default c</i>",
   );
+});
+
+test("the words of every scope have a type that a product can import", () => {
+  const source = (name: string) => readFileSync(new URL(`../../packages/ui/src/${name}`, import.meta.url), "utf8");
+  const index = source("index.ts");
+  const scopes = [...source("labels.tsx").matchAll(/^import type \{ (.+) \} from "\.\/(.+)";$/gm)];
+  assert.ok(scopes.length > 20, "the scopes import their types one module to a line");
+  for (const [, names, module] of scopes) {
+    const missing = names!.split(", ").filter((name) => !index.includes(`export * from "./${module}"`) && !new RegExp(`\\b${name}\\b`).test(index));
+    assert.deepEqual(missing, [], module);
+  }
 });
 
 test("useLabels returns the defaults themselves when nothing is given", () => {

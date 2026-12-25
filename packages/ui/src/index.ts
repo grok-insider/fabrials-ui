@@ -64,6 +64,7 @@ export * from "./number-ticker";
 export * from "./chart";
 export * from "./brand";
 export * from "./stat";
+export type { StatLabels } from "./stat-trend";
 export * from "./meter";
 export { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from "./description-list";
 export { StatGroup } from "./stat-group";
