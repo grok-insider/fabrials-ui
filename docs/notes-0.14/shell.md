@@ -212,13 +212,12 @@ Nothing to add or remove.
 
 - `docs/requests.md`, "A `DropOverlay` over an area with no content has no height": answered in its page. The area is as high as its content, so an empty one needs a height of its own.
 - `docs/requests.md`, the list of what is better than what Radiant carries: `PageHeader eyebrow` is `PageHeader breadcrumb`.
-- New: `NavTabs` does not bring a current link that is out of view into it on a phone. x-tracker built `TabScroll` for that. `TabsList scrollable` does it, with the hook `useRevealSelectedTab` of `tabs.tsx`; `NavTabs` could share it, reading `aria-current`. CSS alone is not enough: `scroll-initial-target` works in Chromium only (measured in 161, not in Firefox 162 or WebKit 27.2), and there it does not follow a change of page.
-- New: folded to icons, a sidebar shows no mark when the current page is a row of a sub menu, because those rows are not there. A host can pass `isActive` to the parent row while it is folded.
+- Two pieces asked here are in `ui/craft-base` since: `NavTabs` keeps the current link in view on a phone (`6806452b`), and a sidebar folded to icons marks the row that holds the current one (`e80df16c`). They need no entry in `docs/requests.md`.
 - To decide: `BulkActions` exists twice, as one piece and as three parts, and no product uses either.
 
 ## Tokens
 
-Two lines, together:
+Two lines, together. `ui/craft-base` has them since `2645ea46`; "today" below is the base this branch started from.
 
 - `--fui-sidebar-active: var(--fui-fill-hover)`. Today it is `--fui-fill`, which is the grey of a row under the pointer (31 against 32 of 255 in dark, 230 against 232 in light), so only the ink of the icon tells the current row from the hovered one.
 - `--sidebar-accent: var(--fui-fill)`. Today it is `--accent`, an opaque tone made for the ground of a sidebar. In the popover of a switcher it is wrong: in light, the row under the pointer (232) is darker than the current one (241).
