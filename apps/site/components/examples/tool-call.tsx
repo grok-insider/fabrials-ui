@@ -113,7 +113,7 @@ export function Command({
       id: "states",
       title: "Every state",
       description:
-        "`state` is a sentence and a mark: a hollow one while it waits, a question while it asks, the agent's own while it runs, a tick or your `icon` once it has answered, and a cross. Once it has a `duration`, the sentence says how long it took.",
+        "`state` is a sentence and a mark: a hollow one while it waits, a question while it asks, the agent's own while it runs, a tick or your `icon` once it has answered, and a cross when it failed or was not allowed. Once it has a `duration`, the sentence says how long it took.",
       code: `<ToolCall name="search_docs" state="pending" />
 <ToolCall name="run_command" state="approval" actions={answers} />
 <ToolCall name="search_docs" state="running" />
@@ -146,7 +146,7 @@ export function Command({
       id: "payload",
       title: "What it was given and what it answered",
       description:
-        "`input` and `output` take anything that JSON can carry. An object, or a string that is JSON, is indented and coloured; any other string is shown as it is. Nothing is written out until the row is open, so a long answer costs nothing while it is closed.",
+        "`input` and `output` take anything that JSON can carry. An object, or a string that is JSON, is indented; any other string is shown as it is. Nothing is written out until the row is open, so a long answer costs nothing while it is closed.",
       code: `<ToolCall name="search_docs" state="done" duration={1240} input={{ query: "refund policy", limit: 5 }} output={result} />`,
       render: () => (
         <div style={{ width: "min(100%, 30rem)" }}>
