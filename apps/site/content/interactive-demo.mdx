@@ -1,6 +1,6 @@
 ## Explore the coffee store
 
-Press **Play tour** to see how an agent compares machines, checks accessories and presents a selection for review. Pause or scrub the timeline to inspect each step. The tour includes narration and subtitles and works without a connected agent.
+Press **Play the tour** to see how an agent compares machines, checks accessories and presents a selection for review. Pause or scrub the timeline to inspect each step. The tour includes narration and subtitles and works without a connected agent.
 
 Choose **Try it yourself** to make your own selection. The controls and WebMCP tools share the same store.
 
@@ -8,7 +8,7 @@ Choose **Try it yourself** to make your own selection. The controls and WebMCP t
 
 Open [Playground](/playground) for hands-on flows. These use the same registry components and shared state as their WebMCP tools:
 
-- [Shopping](/playground/comparison): compare machines and review a selection.
+- [Shopping assistant](/playground/comparison): compare machines and review a selection.
 - [Project explorer](/playground/explorer): filter and select records.
 - [Reservation](/playground/reservation): choose dates and validate a booking flow.
 - [MCP workspace](/playground/console): connect to a remote server and inspect its tools.
@@ -16,12 +16,6 @@ Open [Playground](/playground) for hands-on flows. These use the same registry c
 - [Support inbox](/playground/support): filter tickets and review a resolution.
 - [Workspace setup](/playground/onboarding): prepare and complete a validated setup.
 
-Choose one of the seven scenarios from the sidebar, or the selector on mobile. Switching scenarios starts fresh; browser Back and direct links preserve scenario navigation. Each scenario also has a reset button. The local tool runner lets you select an available tool, edit its arguments and inspect the result and execution history. It calls the same handler as native WebMCP, without needing a connected agent. Conditional tools appear as the application state changes.
+Choose a scenario from the list, which is under **Browse** on a phone. Each one has its own address, starts fresh, and starts again with **Start over**. The local tool runner lets you select an available tool, edit its arguments and inspect the result and execution history. It calls the same handler as native WebMCP, without needing a connected agent. Conditional tools appear as the application state changes.
 
 Fictional examples do not place orders, create accounts or make reservations. Their ordinary controls work without WebMCP.
-
-## Media and implementation
-
-The narrated tour uses a 52.47-second soundtrack with a short fade after the human decision, before the film’s promotional outro. The complete film soundtrack remains available for posts. Both are served with byte ranges from S3.
-
-`video:render` produces the film, extracts `demo-audio.m4a` and prepares `landing-audio.m4a`. `video:landing-audio` regenerates the landing cut independently; `PUBLISH_ASSET=landing-audio.m4a` publishes only that cut. Changing the interface does not require regenerating the voice.

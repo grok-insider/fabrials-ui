@@ -4,11 +4,11 @@
 
 A continuous coffee setup story: request, comparison, visible evidence, compatible filter, manual correction and human review. React/SVG illustrations and the registry Comparison component are shared with the live demo. Frame-driven Remotion animation illustrates the guided scenario; the separate native-browser check executes the actual registered tools.
 
-All Remotion packages are pinned to **4.0.521**, the latest release verified at production. English narration uses Grok voice **eve** through **https://ai.fabrials.com/v1/tts**. The instrumental bed is an original deterministic synthesizer composition. No stock music or screenshots are used.
+English narration uses Grok voice **eve** through **https://ai.fabrials.com/v1/tts**. The instrumental bed is an original deterministic synthesizer composition. No stock music or screenshots are used.
 
 ## Reproduce
 
-Use Bun 1.4.2, Node 22+, FFmpeg and an actual Chrome executable.
+Use the Bun and Node of the repository, FFmpeg and an actual Chrome executable.
 
 ```sh
 bun install --frozen-lockfile
@@ -28,6 +28,8 @@ The composition mixes voice with a quiet instrumental bed and fades the music at
 bun run video:publish uses runtime S3_* credentials, PUTs and HEAD-verifies the public assets in bucket apps, prefix videos/fabrials-ui/v4/. PUBLISH_SOURCES=1 also preserves generated narration, character alignments and score under source/; these are not exposed by the public media route.
 
 Preserve Content-Encoding: identity and Cache-Control: no-transform so proxies retain media lengths and seeking. Bump both prefix and player version when replacing a published film.
+
+The tour on the site plays a 52.47-second cut of the soundtrack, with a short fade after the human decision and before the film's promotional outro. `video:render` extracts `demo-audio.m4a` and prepares that cut, `landing-audio.m4a`; `video:landing-audio` makes it again by itself, and `PUBLISH_ASSET=landing-audio.m4a` publishes only it. Changing the interface does not ask for a new voice.
 
 ## Brand pronunciation
 

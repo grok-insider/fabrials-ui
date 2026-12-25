@@ -3285,7 +3285,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ),
   ui(
     "speech",
-    "Read aloud",
+    "Speech",
     "Composition",
     "Reads text aloud: the host's clips a piece at a time, and the browser's own voice when there are none.",
     ["useSpeech", "speakableText", "speechChunks", "matchVoice"],

@@ -25,6 +25,7 @@ import { uiCatalog, uiCatalogItem } from "@/lib/ui-catalog";
 import { DocsPage } from "@/components/docs/docs-page";
 import { ComponentPreview } from "@/components/component-preview";
 import { ComponentExamples } from "@/components/component-examples";
+import { Prose } from "@/components/examples/prose";
 import { hasExamples } from "@/lib/example-slugs";
 import { demoCode } from "@/lib/demo-code.generated";
 import { CodeBlock } from "@/components/code-block";
@@ -34,6 +35,7 @@ const REGISTRY = "https://ui.fabrials.com/r";
 const shimNames = new Set(shimIndex.map((shim) => shim.name));
 const pages = [...catalog, ...guides, ...uiCatalog];
 
+export const dynamicParams = false;
 export function generateStaticParams() {
   return pages.map(({ slug }) => ({ slug }));
 }
@@ -167,6 +169,12 @@ function Installation({ slug }: { slug: string }) {
     );
   return (
     <>
+      {item.package === "@fabrials/ai-ui" && (
+        <>
+          <p>Chat, agents and accounts are a package of their own, which needs the other one.</p>
+          <CodeBlock variant="command" code="npm install @fabrials/ui @fabrials/ai-ui" label="Terminal" />
+        </>
+      )}
       <p>
         {item.exports.length > 0 ? (
           <>
@@ -210,7 +218,9 @@ function ApiTable({ title, props }: { title: string; props: [string, string, str
               <code>{name}</code>
             </TableCell>
             <TableCell>{type && <code>{type}</code>}</TableCell>
-            <TableCell>{description}</TableCell>
+            <TableCell>
+              <Prose text={description} />
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -255,7 +265,10 @@ export default async function Docs({ params }: { params: Promise<{ slug: string 
               <Link href="/docs/server">connector guide</Link>.
             </Note>
           ) : (
-            <section id="preview" aria-label="Preview">
+            <section id="preview" aria-labelledby="preview-title">
+              <h2 id="preview-title" className="fui-sr-only">
+                Preview
+              </h2>
               <ComponentPreview slug={slug} code={code} codeTitle={registryItem ? "Source" : `${slug}-example.tsx`} />
             </section>
           )}

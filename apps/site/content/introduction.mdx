@@ -1,13 +1,14 @@
-Fabrials UI is the design system behind the Fabrials products, published as a shadcn registry. It gives an app two kinds of component, both installed as source you own:
+Fabrials UI is the design system behind the Fabrials products, published on npm and as a shadcn registry. It gives an app three things:
 
-- **Fabrials components.** The controls Fabrials products use (from `@fabrials/ui` and `@fabrials/ai-ui`) and the WebMCP and MCP blocks for interfaces people and agents share.
+- **Components.** What the Fabrials products are made of, in two npm packages: `@fabrials/ui` for controls, overlays, data and media, and `@fabrials/ai-ui` for chat, agents and accounts.
+- **Agent blocks.** WebMCP and MCP pieces for interfaces that people and agents share. The registry installs them as source you own.
 - **Shims.** shadcn primitives such as `button`, `dialog` or `select`, backed by the Fabrials controls. Code written for shadcn keeps working and looks like the rest of the app.
 
 When a Fabrials product needs a component that another library offers, the design system adopts it: the piece is rewritten into `@fabrials/ui` in the Fabrials style, with a story, a keyboard test and a visual reference. The registry does not republish other libraries.
 
 ## Start
 
-- [Set an app up](/docs/installation): one command gives a shadcn app the Fabrials palette, IBM Plex and the component styles.
+- [Set an app up](/docs/installation): with npm, or with one command that gives a shadcn app the palette, IBM Plex and the component styles.
 - [Browse the components](/components): search them by name or purpose.
 - [Read the design principles](/docs/design): how to choose a layout and use colour, type, density and motion.
 

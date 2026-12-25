@@ -1,8 +1,11 @@
 import { beforeAll, expect, it } from "vitest";
 import { GET } from "@/app/search.json/route";
+import { catalog } from "@/lib/catalog";
 import { guides } from "@/lib/guides";
 import { guideText } from "@/lib/guide-text";
+import { scenarios } from "@/lib/scenarios";
 import { search, type SearchEntry } from "@/lib/search";
+import { uiCatalog } from "@/lib/ui-catalog";
 
 let entries: SearchEntry[] = [];
 beforeAll(async () => {
@@ -19,6 +22,12 @@ it("has every page once, and an address for every section of a guide", async () 
       expect(entries.map((entry) => entry.href)).toContain(`/docs/${guide.slug}#${id}`);
     }
   }
+});
+
+it("has the scenarios of the playground, and no two pages with one name", () => {
+  expect(titles("travel planner")[0]).toBe("Travel planner");
+  const names = [...uiCatalog, ...catalog, ...guides, ...scenarios].map((page) => page.title);
+  expect(names.filter((name, at) => names.indexOf(name) !== at)).toEqual([]);
 });
 
 it("puts the page that has the name first, then the pages whose name begins with it", () => {

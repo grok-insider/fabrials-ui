@@ -1,8 +1,25 @@
-Start with a React 19 application that uses Tailwind CSS 4 and shadcn with **Base UI**. Fabrials UI builds on Base UI's composition API, like shadcn's Nova styles.
+Fabrials UI needs React 19. There are two ways in. The npm packages work in any app. The shadcn registry sets up an app that uses Tailwind CSS 4, and brings the shims and the agent blocks.
 
-## Set the app up
+## With npm
 
-For a new app, create it with shadcn and the Fabrials style:
+```bash
+npm install @fabrials/ui @fabrials/ai-ui
+```
+
+`@fabrials/ui` has the controls, the overlays, the tables and the charts. `@fabrials/ai-ui` adds chat, agents and accounts, and an app that needs none of them leaves it out. Import the style sheets once, in this order:
+
+```css
+@import "@fabrials/ui/tokens.css";
+@import "@fabrials/ui/fonts.css";
+@import "@fabrials/ui/styles.css";
+@import "@fabrials/ai-ui/styles.css";
+```
+
+The theme is a class on the root element: `<html class="dark">` is the dark one, and without it the page is light. An app with Tailwind CSS 4 has two more imports, which are under [Styles, layers and fonts](#styles-layers-and-fonts).
+
+## With shadcn
+
+Start with shadcn on **Base UI**: Fabrials UI builds on its composition API, like shadcn's Nova styles. For a new app, create it with the Fabrials style:
 
 ```bash
 npx shadcn@latest init https://ui.fabrials.com/r/init.json
@@ -86,13 +103,16 @@ Components import `@fabrials/ui` directly as well. Use the package in new code; 
 
 ## Styles, layers and fonts
 
-`init` imports three stylesheets, in this order:
+`init` imports four style sheets, in this order:
 
 ```css
 @import "@fabrials/ui/tokens.css";
 @import "@fabrials/ui/fonts.css";
 @import "@fabrials/ui/styles.css";
+@import "@fabrials/ui/tailwind.css";
 ```
+
+The last one gives Tailwind the tokens, so a class such as `bg-card`, `text-muted-foreground` or `rounded-plate` says what a component says.
 
 With Tailwind CSS 4, import `@fabrials/ui/layers.css` first. It is one line, `@layer theme, base, components, utilities;`, and it fixes the order of the cascade layers whatever order the bundler emits the other imports in. The Fabrials styles live in `components`: above Tailwind's preflight, below its utilities.
 
@@ -100,7 +120,10 @@ With Tailwind CSS 4, import `@fabrials/ui/layers.css` first. It is one line, `@l
 @import "@fabrials/ui/layers.css";
 @import "tailwindcss";
 @import "@fabrials/ui/tokens.css";
+@import "@fabrials/ui/fonts.css";
 @import "@fabrials/ui/styles.css";
+@import "@fabrials/ai-ui/styles.css";
+@import "@fabrials/ui/tailwind.css";
 ```
 
 The fonts are IBM Plex, served as files. A script Plex does not have — Arabic, Hebrew, Chinese — takes a family of its own through `--fui-font-fallback`, a slot after the Plex faces in the sans, display, mono and label stacks. Set it on the root element, where the stacks are computed, and use the variable a `next/font` face already publishes on `<html>`:
@@ -111,7 +134,7 @@ The fonts are IBM Plex, served as files. A script Plex does not have — Arabic,
 }
 ```
 
-Unset, the slot holds the generic family that stood there, so the computed stacks are the ones of 0.11.
+Unset, the stacks end in the generic family.
 
 ## Safe areas on a phone
 
@@ -156,7 +179,7 @@ Your endpoint must accept the browser origin through CORS. The demo endpoint on 
 
 In Next.js, render interactive components under a client boundary. Helpers do not access `window`, `document` or storage during server rendering; the optional connector must remain in a Node server route.
 
-From 0.12 a module is a client module only when its source says `"use client"`, so a Server Component can call the pure ones and render the components that have no hook. These come from a module without the directive:
+A module is a client module only when its source says `"use client"`, so a Server Component can call the pure ones and render the components that have no hook. These come from a module without the directive:
 
 - Formatting and counting: `formatCount`, `formatMoney`, `formatBytes`, `formatDuration`, `formatDate`, `formatRelativeTime`, `plural`, `fileTypeLabel`, `localeTag`, `countText`, `countLevel`, `countLimit`.
 - Dates: `toISODate`, `parseISODate`, `isSameDay`, `matchesDate`, `firstDayOfWeek`.
@@ -165,10 +188,12 @@ From 0.12 a module is a client module only when its source says `"use client"`, 
 - The class hooks: `buttonVariants`, `badgeVariants`, `tabsListVariants`, `toggleVariants`, `languageMark`.
 - `@fabrials/ui/export` (a whole subpath with no directive) and `themeInitScript`.
 
-`Card`, `Alert`, `Separator`, `Skeleton`, `StatGroup`, `StatusDot`, `DescriptionList`, `Timeline`, `ActivityStrip`, `Kbd`, `Spinner` and the other pieces with no directive of their own render on the server too, with no JavaScript of their own. Anything with a handler, a hook or a context — a dialog, a menu, a field, the chat pieces — comes from a client module, which is what it always was. A provider such as `LabelsProvider` or `ThemeProvider` is a client component, and a function cannot cross from the server: render it in a client module next to the other providers.
+`Card`, `Alert`, `Separator`, `Skeleton`, `StatGroup`, `StatusDot`, `DescriptionList`, `Timeline`, `ActivityStrip`, `Kbd`, `Spinner` and the other pieces with no directive of their own render on the server too, with no JavaScript of their own. Anything with a handler, a hook or a context — a dialog, a menu, a field, the chat pieces — comes from a client module. A provider such as `LabelsProvider` or `ThemeProvider` is a client component, and a function cannot cross from the server: render it in a client module next to the other providers.
 
 In Vite, render the provider in your root React tree. Configure `@/*` in TypeScript and the Vite resolver, and ensure Tailwind scans the copied component files.
 
 ## Updates
 
-The source belongs to you. Review registry updates before overwriting customised files; several entries share helpers, so keep related files in sync. Keep the notice at the top of every shim.
+The packages update like any other: raise both together, because they pin each other, and read the [migration note](https://github.com/grok-insider/fabrials-ui/tree/master/docs) of the version.
+
+What the registry writes belongs to you. Review its updates before overwriting customised files; several entries share helpers, so keep related files in sync. Keep the notice at the top of every shim.

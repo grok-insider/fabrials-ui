@@ -1,6 +1,7 @@
 import { catalog } from "@/lib/catalog";
 import { guides } from "@/lib/guides";
 import { guideText } from "@/lib/guide-text";
+import { scenarios } from "@/lib/scenarios";
 import type { SearchEntry } from "@/lib/search";
 import { uiCatalog } from "@/lib/ui-catalog";
 
@@ -39,6 +40,12 @@ export async function GET() {
   const pages: SearchEntry[] = [
     { title: "All components", href: "/components", place: "Components", text: "Every component and agent block, by group." },
     { title: "Playground", href: "/playground", place: "Playground", text: "The components at work together." },
+    ...scenarios.map(({ slug, title, description }) => ({
+      title,
+      href: `/playground/${slug}`,
+      place: "Playground",
+      text: description,
+    })),
   ];
   return Response.json([...pages, ...components, ...texts.flat()]);
 }

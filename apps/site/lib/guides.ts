@@ -12,6 +12,6 @@ export const guides = [
     description: "Follow a narrated shopping tour or try the same WebMCP tools yourself.",
   },
   { slug: "authentication", title: "OAuth & connections", description: "Connect remote MCP servers with OAuth." },
-  { slug: "server", title: "Server connector", description: "Run the optional Node connector on your backend." },
+  { slug: "server", title: "Run the connector", description: "The optional Node connector, on your backend." },
   { slug: "compatibility", title: "Compatibility", description: "Browsers, protocol versions and fallbacks." },
 ];
