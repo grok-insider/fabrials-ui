@@ -29,11 +29,12 @@ async function open(page: Page, theme = "light") {
   await settle(page);
 }
 
-/** Everything a promise brings: the consumption, the three history states and the migration's sessions. */
+/** Everything a promise brings: the consumption, the three history states and the migration's sessions. One of each never answers. */
 async function settle(page: Page) {
-  await expect(page.getByText("Loading consumption…")).toHaveCount(0);
+  await expect(page.getByText("Loading consumption…")).toHaveCount(1);
+  await expect(page.getByText("No consumption synchronized yet")).toBeVisible();
   await expect(page.getByText("No synchronized observations yet")).toBeVisible();
-  await expect(page.getByText("The relay did not answer. Try again in a minute.")).toBeVisible();
+  await expect(page.getByText("The relay did not answer. Try again in a minute.")).toHaveCount(2);
   await expect(page.locator(".fb-log-button")).toHaveCount(2);
   await page.evaluate(() => document.fonts.ready);
 }

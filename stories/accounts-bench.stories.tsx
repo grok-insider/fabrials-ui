@@ -149,9 +149,13 @@ function Bench() {
           <ConsumptionView report={REPORT} synchronized />
         </div>
       </Block>
-      <Block title="Consumption of your installations" description="What they share, one device at a time.">
+      <Block title="Consumption of your installations" description="One device at a time.">
         <SynchronizedConsumption headingLevel={3} load={snapshots} />
+      </Block>
+      <Block title="Consumption that has not come" description="Waiting for the first answer, an answer without any, and a failure.">
+        <SynchronizedConsumption headingLevel={3} load={noAnswer} />
         <SynchronizedConsumption headingLevel={3} load={noSnapshots} />
+        <SynchronizedConsumption headingLevel={3} load={fails} />
       </Block>
       <Block title="Private history" description="A page with the three kinds of reading, an empty one, a failure, and the loading state a server shows.">
         <Frame width={640}>

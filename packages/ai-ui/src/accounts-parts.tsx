@@ -5,6 +5,8 @@ import { useMemo, type ComponentProps, type ReactNode } from "react";
 import { CircleAlert, TriangleAlert } from "lucide-react";
 import {
   LocalTime,
+  PageHeader,
+  SectionHeader,
   formatDate,
   localTimeIso,
   useClock,
@@ -30,6 +32,11 @@ export function useWords<Piece extends keyof AccountsLabels>(
 
 /** The heading level of what stands under a title. */
 export const levelUnder = (level: AccountsHeadingLevel) => Math.min(6, level + 1) as AccountsHeadingLevel;
+
+/** The title of a piece that can be a whole page: at level 1 it is the page's, and under it a section's. */
+export function PieceHeader({ headingLevel, ...props }: ComponentProps<typeof PageHeader> & { headingLevel: AccountsHeadingLevel }) {
+  return headingLevel === 1 ? <PageHeader {...props} /> : <SectionHeader {...props} headingLevel={headingLevel} />;
+}
 
 /** What decides how a moment reads: the clock, the language and the zone. */
 export type Reader = { now: number | null; locale?: Intl.LocalesArgument; timeZone?: string };

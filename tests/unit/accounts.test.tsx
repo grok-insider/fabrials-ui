@@ -125,6 +125,9 @@ test("a heading level a host asks for is the one it gets, and the headings insid
   assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked providerHeadingLevel={3} />), /<h3 [^>]*>Grok<\/h3>/);
   assert.match(html(<ConsumptionView headingLevel={3} report={REPORT} />), /<h3 [^>]*>Consumption breakdown<\/h3>/);
   assert.match(html(<ConsumptionView headingLevel={3} report={EMPTY_REPORT} />), /<h4 [^>]*>No recorded usage in this period<\/h4>/);
+  // On its own it is a page, and what it shows is a section of it.
+  assert.match(html(CASE("synchronized-consumption")), /<h1 class="fui-page-title">Local consumption<\/h1>.*<h2 class="fui-section-title">Consumption breakdown/);
+  assert.match(html(<SynchronizedConsumption headingLevel={2} load={never} />), /<h2 class="fui-section-title">Local consumption<\/h2>.*<h3 [^>]*>Consumption breakdown/);
   assert.match(html(<PrivateHistoryView description="" fetchPage={never} headingLevel={3} />), /<h3>Private history<\/h3>/);
   assert.match(html(<ApiKeyForm onSave={async () => {}} headingLevel={4} />), /<h4>Connect with an API key<\/h4>/);
   const migration = <HostedMigration api={hostedApi} authorize={() => null} headingLevel={2} origin="https://relay.example.com" />;
@@ -143,7 +146,7 @@ test("a class name and any other prop reach the root, merged with the piece's ow
     ["synchronized-accounts", "fb-synchronized-accounts"],
     ["linked-account-usage", "fb-linked-account-usage"],
     ["consumption-view", "fb-consumption"],
-    ["synchronized-consumption", "fb-consumption"],
+    ["synchronized-consumption", "fb-stack"],
     ["private-history-view", "fb-history"],
     ["api-key-form", "fui-card fb-card-layout"],
     ["api-key-fields", "fb-form"],
@@ -421,7 +424,11 @@ function labelRenders(): Array<[string, object, (labels: object) => ReactElement
     ["SynchronizedAccounts", synchronizedAccountsLabels, (labels) => <SynchronizedAccounts accounts={SYNCHRONIZED} labels={labels as never} />],
     ["LinkedAccountUsage", linkedAccountUsageLabels, (labels) => <LinkedAccountUsage accounts={SYNCHRONIZED} labels={labels as never} />],
     ["ConsumptionView", consumptionViewLabels, (labels) => <ConsumptionView labels={labels as never} report={REPORT} />],
-    ["SynchronizedConsumption", synchronizedConsumptionLabels, (labels) => <SynchronizedConsumption labels={labels as never} load={async () => ({ snapshots: [] })} />],
+    [
+      "SynchronizedConsumption",
+      synchronizedConsumptionLabels,
+      (labels) => <SynchronizedConsumption labels={labels as never} load={never} viewLabels={marked(consumptionViewLabels)} />,
+    ],
     ["PrivateHistoryView", privateHistoryLabels, (labels) => <PrivateHistoryView description="" fetchPage={never} labels={labels as never} />],
     ["ApiKeyForm", apiKeyFormLabels, (labels) => <ApiKeyForm labels={labels as never} onSave={async () => {}} />],
     ["ApiKeyFields", apiKeyFieldsLabels, (labels) => <ApiKeyFields alias="" labels={labels as never} onAliasChange={() => {}} onProviderChange={() => {}} provider="openai" />],

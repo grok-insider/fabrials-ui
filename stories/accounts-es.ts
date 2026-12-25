@@ -214,7 +214,8 @@ export const es = {
     description: "Uso privado que comparten tus instalaciones de Spanreed. Cada equipo va aparte para no contar dos veces un registro copiado.",
     refresh: "Actualizar el consumo",
     loading: "Cargando el consumo…",
-    empty: "Todavía no hay consumo sincronizado. En Spanreed, activa la sincronización privada y elige los clientes que quieres compartir.",
+    empty: "Todavía no hay consumo sincronizado",
+    emptyDescription: "En Spanreed, activa la sincronización privada y elige los clientes que quieres compartir.",
     device: "Equipo",
   },
 } satisfies AccountsLabels;

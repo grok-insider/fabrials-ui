@@ -278,6 +278,7 @@ export type SynchronizedConsumptionLabels = {
   refresh: string;
   loading: string;
   empty: string;
+  emptyDescription: string;
   device: string;
 };
 export const synchronizedConsumptionLabels: SynchronizedConsumptionLabels = {
@@ -286,8 +287,8 @@ export const synchronizedConsumptionLabels: SynchronizedConsumptionLabels = {
     "Private usage shared by your Spanreed installations. Devices are shown separately to avoid counting copied logs twice.",
   refresh: "Refresh consumption",
   loading: "Loading consumption…",
-  empty:
-    "No consumption synchronized yet. In Spanreed, enable private synchronization and select the clients you want to share.",
+  empty: "No consumption synchronized yet",
+  emptyDescription: "In Spanreed, turn on private synchronization and choose the clients you want to share.",
   device: "Device",
 };
 
