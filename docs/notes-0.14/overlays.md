@@ -218,7 +218,7 @@ A status that takes a sentence is a `Popover` behind a ghost button named with i
 - `:156`, `useConfirm`: "`const yes = await confirm({ title, description, destructive })`; with `onConfirm` the dialog stays for the work. Mount the provider once; without it the browser asks. Not for back, forward or unload guards".
 - `:157`, `Sheet`: "Filters, a quick record view, phone navigation. Its footer is on its bottom edge. `<Sheet modal={false}>` is a panel beside the page (no veil, no trap, a press outside keeps it open)…"; the rest stays.
 - New, `Drawer` (`DrawerTrigger`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`, `DrawerDescription`, `DrawerBody`, `DrawerFooter`, `DrawerClose`): "The sheet of a phone, from the bottom edge: it goes with the finger, and the X, Escape and the veil close it too. Always modal. Every part but `Drawer` and `DrawerContent` is the dialog's, so one body fits both".
-- `:158`, `DropdownMenu`: name `DropdownMenuGroup` among its parts, and "a row that destroys is `variant="destructive"`; a link is `render={<a href="…" />}`".
+- `:158`, `DropdownMenu`: name `DropdownMenuGroup` among its parts, and "a label stands in a group, and outside one the menu throws; a row that destroys is `variant="destructive"`; a link is `render={<a href="…" />}`".
 - `:159`, `Tooltip`: "What a control does not say, or the name of an icon (`IconButton` brings its own). The control is described by it, unless it only repeats the name. A touch screen shows none".
 - `:160`, `Popover`: "A few choices or one thing to read, beside its button. `PopoverClose` is the X of a dialog: put it last, so that the focus lands on the content first. It scrolls in the room it has, so what is drawn outside its box is clipped".
 - `:161`, `StatusPopover`: remove.

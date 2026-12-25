@@ -913,7 +913,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["DropdownMenuRadioGroup", "component", "The value of a set of radio rows, and what to do when it changes."],
       ["DropdownMenuRadioItem", "component", "One value of the set. The chosen one has the tick, and the menu stays open."],
       ["DropdownMenuGroup", "component", "Rows that belong together. A screen reader says the name of the group on the way in."],
-      ["DropdownMenuLabel", "component", "The name of a group. It goes inside the group."],
+      ["DropdownMenuLabel", "component", "The name of a group. It goes inside the group: outside one the menu throws when it opens."],
       ["DropdownMenuSeparator", "component", "A hairline between rows that do different things."],
       ["DropdownMenuShortcut", "component", "The keys that do the same from the page, at the end of the row. A screen reader does not hear them: give the row `aria-keyshortcuts` as well."],
       ["DropdownMenuSub", "component", "A menu that opens from a row of this one."],
