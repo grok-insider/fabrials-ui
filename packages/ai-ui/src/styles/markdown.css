@@ -277,7 +277,8 @@
   }
   /* In an answer the text of a plate starts 16 px in, and a panel keeps its own head, body and keys: they are no caption, no bare `pre` and
      no button of a renderer's. */
-  .fui-markdown .fui-code-panel {
+  .fui-markdown .fui-code-panel,
+  .fui-markdown .fui-snippet {
     --fui-code-inset: var(--fui-space-4);
   }
   .fui-markdown .fui-code-panel-bar {
