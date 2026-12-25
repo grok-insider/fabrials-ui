@@ -301,12 +301,6 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
 
   "shimmer-text": () => <ShimmerText tone="light">Synthesizing 12 sources</ShimmerText>,
 
-  "scramble-text": () => (
-    <div className="rounded-md bg-card px-3 py-1.5 font-mono text-xs text-foreground">
-      Calibrat<span className="text-brand-ink">1</span>ng r<span className="text-brand-ink">3</span>lay…
-    </div>
-  ),
-
   snippet: () => (
     <div className="flex w-full max-w-[13.5rem] items-center justify-between gap-2 rounded-md bg-card px-2.5 py-2 font-mono text-[11px] text-foreground">
       <span className="truncate">$ bun add @fabrials/ui</span>

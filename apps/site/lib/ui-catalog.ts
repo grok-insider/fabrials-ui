@@ -1474,20 +1474,6 @@ export const uiCatalog: UiCatalogItem[] = [
     "Use it for a short pending label, not for content. Screen readers read the words once, whole. Under reduced motion it is plain muted text.",
   ),
   ui(
-    "scramble-text",
-    "Scramble text",
-    "Composition",
-    "Text that scrambles into place when it changes, like a reading on an instrument.",
-    ["ScrambleText", "useScramble", "scrambleFrame"],
-    [
-      ["children", "string", "The text. A new one settles left to right in reading order, drawn from its own letters."],
-      ["as", "ElementType", "Element to render. Defaults to span."],
-      ["duration", "number", "How long a new text takes to settle, in ms. 320 by default."],
-      ["useScramble", "(text, duration?) => string | null", "The frame to draw over your own element while a new text settles, or null."],
-    ],
-    "Only on change: the first render, an unchanged text and reduced motion show it at once, and it never loops. The real text keeps its place and width, unseen, and is what assistive technology reads.",
-  ),
-  ui(
     "file-thumb",
     "File thumbnail",
     "Collections",
@@ -1777,7 +1763,7 @@ export const uiCatalog: UiCatalogItem[] = [
     ["AgentThinking", "AgentMark", "agentActivities"],
     [
       ["activity", "thinking | searching | reading | writing | running | rendering | uploading", "The kind of work: it picks the mark, each moving its own way (in place, sideways, down the lines, in reading order, round, from the top, filling up), and the words when there is no label."],
-      ["label", "string", "What the agent is doing, in plain words. Read out when it changes, and scrambled into place; the time is not read."],
+      ["label", "string", "What the agent is doing, in plain words. Read out when it changes; of a new label only the new words fade in. The time is not read."],
       ["status", "AgentOutcome | \"working\"", "`working` (default), or how it ended: `done` or `failed`. Settled, the light goes out, the mark holds a tick or a cross, the label is still and the time stops. Say it in the past tense (\"Searched 12 sources\")."],
       ["endedAt", "number | Date", "When the work ended, so the time beside a settled line reads the same after a reload."],
       ["variant", "wave | orbit | dither | scan | lines | type | raster | fill", "The mark, when it should differ from the activity's."],

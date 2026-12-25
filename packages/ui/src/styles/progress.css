@@ -1,4 +1,4 @@
-/* Progress, Meter, Spinner, ShimmerText, ScrambleText and WorkingLight.
+/* Progress, Meter, Spinner, ShimmerText and WorkingLight.
    What repeats here moves only opacity, translate or rotate: the browser's compositor does the work and the page stays idle. */
 /* Where the head of a scanning Progress is, from 0 to 1 across its strip. Registered so it can be animated in steps. */
 @property --fui-scan-p {
@@ -646,7 +646,6 @@
   }
   /* Words that name what is happening now: the ink breathes between full and muted. */
   .fui-shimmer-text {
-    position: relative;
     display: inline-block;
     color: var(--foreground);
   }
@@ -667,32 +666,6 @@
     .fui-shimmer-text {
       color: CanvasText;
     }
-  }
-  .fui-shimmer-text[data-scrambling] {
-    background-image: none;
-  }
-  .fui-shimmer-text > .fui-scramble-text-frame {
-    color: var(--muted-foreground);
-  }
-  .fui-shimmer-text[data-tone="light"] > .fui-scramble-text-frame {
-    color: var(--fui-light-1);
-  }
-  /* A text that scrambles into place (0.11): the real text keeps its place and width, unseen, and the scramble is drawn over
-     it, clipped to it. In a shimmer the light waits until the text has settled. */
-  .fui-scramble-text {
-    position: relative;
-  }
-  :is(.fui-scramble-text, .fui-shimmer-text, [data-fui-scramble])[data-scrambling] {
-    -webkit-text-fill-color: transparent;
-  }
-  .fui-scramble-text-frame {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    color: inherit;
-    -webkit-text-fill-color: currentColor;
-    white-space: nowrap;
-    pointer-events: none;
   }
   /* The working light: a warm band that turns along the edge of the surface it sits in, white at its head and an ember at its
      tail. A cone turns under a mask, so the browser moves a picture and paints nothing; its square is the diagonal of the host,

@@ -1212,7 +1212,6 @@ const previewWidths: Record<string, FrameWidth> = {
   "source-tally": "form",
   "chat-message": "wide",
   "code-block": "wide",
-  "scramble-text": "field",
   "shimmer-text": "field",
   "local-time": "form",
   "inline-confirm": "form",

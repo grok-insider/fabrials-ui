@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Progress, ScrambleText, Spinner, scrambleFrame } from "../../packages/ui/src/index";
+import { Progress, Spinner } from "../../packages/ui/src/index";
 import { ChatMessage, GenerationFrame, SourceTally } from "../../packages/ai-ui/src/index";
 import { uiStyles as uiSheet, aiStyles as aiSheet, declared, standsIn, styleRules } from "./read-styles";
 
@@ -37,22 +37,6 @@ test("a scan is a strip of cells while the total is unknown, and a bar once a va
   assert.match(known, /fui-progress-indicator/);
   assert.ok(movesOnlyWithMotion(uiStyles, "fui-progress-scan"));
   assert.equal(declared(uiStyles, ".fui-progress-scan > span::after", "(forced-colors: active)").background, "Highlight");
-});
-
-test("a scramble settles left to right in the new text's own glyphs and holds spaces and punctuation", () => {
-  const always = () => 0;
-  assert.equal(scrambleFrame("Reading the schema", 1), "Reading the schema");
-  const half = scrambleFrame("Reading the schema", 0.5, always);
-  assert.equal(Array.from(half).length, Array.from("Reading the schema").length);
-  assert.ok(half.startsWith("Reading t"), half);
-  assert.equal(half[11], " ");
-  assert.equal(scrambleFrame("a, b.", 0, always), "R, R.".replace(/R/g, "a"));
-  // Another script scrambles in its own letters.
-  const arabic = scrambleFrame("قراءة الملفات", 0, () => 0.99);
-  assert.ok(Array.from(arabic).every((char) => /[\u0600-\u06FF ]/.test(char)), arabic);
-  // The first render shows the text at once, with no frame over it.
-  assert.equal(renderToStaticMarkup(<ScrambleText>Reading the schema</ScrambleText>), '<span class="fui-scramble-text">Reading the schema</span>');
-  assert.match(uiStyles, /\.fui-scramble-text-frame \{[^}]*position: absolute;[^}]*overflow: hidden;[^}]*white-space: nowrap;/);
 });
 
 test("a streaming answer is busy and ends in a caret that is never read", () => {

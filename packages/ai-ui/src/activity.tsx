@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger, Readout, ShimmerText, formatCount, formatDuration, plural, useLabels, useLocale, useScramble } from "@fabrials/ui";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger, Readout, ShimmerText, formatCount, formatDuration, plural, useLabels, useLocale } from "@fabrials/ui";
 import {
   BrainIcon,
   ChevronDownIcon,
@@ -73,10 +73,9 @@ export function ActivityDisclosure({
   className,
 }: ActivityDisclosureProps) {
   const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
-  const frame = useScramble(label);
   const text = (
     <>
-      <WorkLabel className="fui-activity-label" frame={frame} shimmer={live}>
+      <WorkLabel className="fui-activity-label" shimmer={live}>
         {label}
       </WorkLabel>
       {live && timer ? <WorkTime startedAt={startedAt} /> : null}

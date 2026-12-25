@@ -48,12 +48,23 @@
     background: color-mix(in oklab, var(--muted) 60%, transparent);
     color: var(--foreground);
   }
-  .fui-activity-label {
-    position: relative;
+  .fui-activity-label,
+  .fui-agent-thinking-label {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* A word that is new to the label of a piece at work fades in. */
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-work-word {
+      transition: opacity var(--fui-duration) var(--fui-ease-out);
+    }
+    @starting-style {
+      .fui-work-word {
+        opacity: 0;
+      }
+    }
   }
   .fui-activity-icon {
     position: relative;
@@ -678,13 +689,6 @@
   .fui-agent-thinking > .fui-agent-mark {
     width: 0.875rem;
     height: 0.875rem;
-  }
-  .fui-agent-thinking-label {
-    position: relative;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .fui-agent-thinking[data-status="failed"] .fui-agent-thinking-label {
     color: var(--fui-danger-ink);

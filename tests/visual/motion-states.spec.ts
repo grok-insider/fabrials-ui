@@ -62,17 +62,37 @@ test("under reduced motion nothing at work moves", async ({ page }) => {
   for (const [piece, name] of Object.entries(still)) expect(name, piece).toBe("none");
 });
 
-test("a new label scrambles into place once, keeping its width, and settles on the real words", async ({ browser }) => {
-  const { page, close } = await moving(browser, `http://127.0.0.1:${port}/iframe.html?id=components-scramble-text--overview&viewMode=story&globals=theme:dark`);
-  const text = page.locator(".fui-scramble-text").first();
-  await expect(text).toBeVisible();
-  await page.waitForFunction(() => document.querySelector(".fui-scramble-text")?.hasAttribute("data-scrambling"), null, { timeout: 5000, polling: 16 });
-  const during = await text.evaluate((node) => ({ width: node.getBoundingClientRect().width, frame: node.querySelector(".fui-scramble-text-frame")?.getAttribute("aria-hidden"), words: node.firstChild?.textContent }));
-  expect(during.frame).toBe("true");
-  await expect(text).not.toHaveAttribute("data-scrambling", /.*/, { timeout: 2000 });
-  const after = await text.evaluate((node) => ({ width: node.getBoundingClientRect().width, words: node.textContent }));
-  expect(after.words).toBe(during.words);
-  expect(Math.abs(after.width - during.width)).toBeLessThan(0.5);
+test("of a new label only the new words fade in, inside the same status, and the first label is simply there", async ({ browser }) => {
+  const { page, close } = await moving(browser, `http://127.0.0.1:${port}/iframe.html?id=agents-agent-thinking--overview&viewMode=story&globals=theme:dark`);
+  await expect(page.locator(".fui-agent-thinking").first()).toBeVisible();
+  // The preview goes from one step to the next: "Reading the schema", then "Searching the migration notes".
+  const seen = await page.evaluate(
+    () =>
+      new Promise<{ first: number; kept: boolean; words: string; fading: string[]; opacity: number[] }>((resolve) => {
+        const status = document.querySelector(".fui-agent-thinking")!;
+        const label = status.querySelector(".fui-agent-thinking-label")!;
+        const first = label.children.length;
+        const watch = new MutationObserver(() => {
+          if (label.textContent !== "Searching the migration notes") return;
+          watch.disconnect();
+          const fading = [...label.children];
+          const opacity: number[] = [];
+          const frame = () => {
+            opacity.push(Number(getComputedStyle(fading[0]!).opacity));
+            if (opacity.at(-1)! < 1) requestAnimationFrame(frame);
+            else resolve({ first, kept: status.contains(label) && document.querySelector(".fui-agent-thinking") === status, words: label.textContent!, fading: fading.map((word) => word.textContent!.trim()), opacity });
+          };
+          frame();
+        });
+        watch.observe(status, { subtree: true, childList: true, characterData: true });
+      }),
+  );
+  expect(seen.first).toBe(0);
+  expect(seen.kept).toBe(true);
+  expect(seen.words).toBe("Searching the migration notes");
+  expect(seen.fading).toEqual(["Searching", "migration", "notes"]);
+  expect(seen.opacity[0]).toBeLessThan(0.5);
+  for (let index = 1; index < seen.opacity.length; index += 1) expect(seen.opacity[index]).toBeGreaterThanOrEqual(seen.opacity[index - 1]!);
   await close();
 });
 
