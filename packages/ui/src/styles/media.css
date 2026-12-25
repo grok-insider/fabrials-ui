@@ -143,9 +143,16 @@
     cursor: zoom-in;
   }
   .fui-media-grid-tile:focus-visible {
-    z-index: 1;
-    outline: 2px solid var(--fui-focus);
-    outline-offset: -2px;
+    outline: none;
+  }
+  /* The ring stands over the picture and its line. In two colours, so that one of them is seen on any picture. */
+  .fui-media-grid-tile:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--fui-focus);
+    outline: 2px solid var(--background);
+    outline-offset: -4px;
   }
   /* Out of the flow: a row is as tall as its tiles ask, never as the picture of one. */
   .fui-media-grid-img {
@@ -230,6 +237,10 @@
     }
   }
   @media (forced-colors: active) {
+    .fui-media-grid-tile:focus-visible::after {
+      border-color: Highlight;
+      outline-color: Canvas;
+    }
     .fui-media-grid-caption {
       border-block-start: 1px solid CanvasText;
       background: Canvas;
@@ -588,6 +599,7 @@
     min-block-size: 0;
     max-inline-size: 100%;
     overflow: clip;
+    isolation: isolate;
   }
   .fui-zoom-pan[data-interactive] > .fui-zoom-pan-viewport {
     overflow: auto;
@@ -610,9 +622,10 @@
     user-select: none;
   }
   /* In a frame taller than it, the content sits in the middle like a picture in a stage; taller than the frame, it starts at the top
-     and scrolls (`safe`). */
+     and scrolls (`safe`). Under the frame's own focus ring. */
   .fui-zoom-pan-sizer {
     position: relative;
+    z-index: -1;
     display: grid;
     align-content: safe center;
     min-inline-size: 100%;

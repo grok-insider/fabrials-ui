@@ -1,5 +1,6 @@
 // The frame that zooms a drawing: what it shows at rest, and what it leaves to the page. The gestures are in gestures.spec.ts.
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { painted, tokenColour } from "./pixels";
 import { references } from "./references";
 
 const STORY = "tests-zoom-and-pan--pieces";
@@ -53,6 +54,23 @@ test("the interactive one opens with all of the drawing in view, and that is its
   expect(await outside(page.getByTestId("opened"))).toBeGreaterThan(100);
   await page.getByTestId("opened").getByRole("button", { name: "Fit" }).click();
   expect(await outside(page.getByTestId("opened"))).toBeLessThanOrEqual(1);
+});
+
+test("the focus of the frame is seen over what it holds, fitted and zoomed", async ({ page }) => {
+  await open(page);
+  const view = page.getByTestId("wide").getByRole("region");
+  await view.focus();
+  const ring = await tokenColour(page, "--fui-focus");
+  for (const key of ["0", "+"]) {
+    await page.keyboard.press(key);
+    const { x, y, width, height } = (await view.boundingBox())!;
+    const edges = [
+      { x: x + 1, y: y + height / 2 },
+      { x: x + width - 1, y: y + height / 2 },
+      { x: x + width / 2, y: y + 1 },
+    ];
+    expect(await painted(page, edges), key).toEqual([ring, ring, ring]);
+  }
 });
 
 test("zoomed, the frame keeps its height and the keys stay where they were; fitted, it follows the window", async ({ page }) => {

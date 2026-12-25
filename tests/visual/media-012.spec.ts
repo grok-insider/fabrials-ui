@@ -2,6 +2,7 @@
 // its group, a broken tile dropped, a finger dragging the picture down, a double click that zooms where it landed, the small
 // copy under a picture that is loading, the neighbours asked for, and the name a download saves.
 import { expect, test, type Page } from "@playwright/test";
+import { painted, tokenColour } from "./pixels";
 import { references } from "./references";
 
 references("media-012", "tests-media-0-12--pieces");
@@ -36,6 +37,23 @@ const tracks = (page: Page, name: string) =>
     }
     return count;
   });
+
+test("the focus is seen over the picture of a tile and over its line, in two colours", async ({ page }) => {
+  for (const theme of ["light", "dark"]) {
+    await open(page, PIECES, 1440, theme);
+    const tile = page.getByRole("button", { name: /^Orchard/ }).first();
+    await tile.focus();
+    const { x, y, width, height } = (await tile.boundingBox())!;
+    const seen = await painted(page, [
+      { x: x + 1, y: y + height / 2 },
+      { x: x + 3, y: y + height / 2 },
+      { x: x + width / 2, y: y + height - 1 },
+      { x: x + width / 2, y: y + height - 3 },
+    ]);
+    const [ring, inner] = [await tokenColour(page, "--fui-focus"), await tokenColour(page, "--background")];
+    expect(seen, theme).toEqual([ring, inner, ring, inner]);
+  }
+});
 
 test("a gallery's columns follow how many tiles it has and how wide its container is", async ({ page }) => {
   await open(page, PIECES);
