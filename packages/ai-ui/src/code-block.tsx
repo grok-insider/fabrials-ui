@@ -2,11 +2,11 @@
 /*! Adapted from the code block of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import { useRef, type HTMLAttributes, type ReactNode } from "react";
-import { Button, CodeLines, CopyStatus, LanguageIcon, useCopy, useLabels, useOverflowTabStop } from "@fabrials/ui";
+import { Button, CodeLines, CopyStatus, LanguageIcon, useCopy, useLabels } from "@fabrials/ui";
 import { downloadFile } from "@fabrials/ui/export";
+import { classes, useOverflowTabStop } from "@fabrials/ui/internal";
 import { CheckIcon, CopyIcon, DownloadIcon, OctagonXIcon } from "./chat-icons";
 import { codeFilename } from "./format";
-import { classes } from "./shared";
 
 export { codeFilename } from "./format";
 

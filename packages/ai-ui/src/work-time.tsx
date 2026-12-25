@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { formatDuration, subscribeTick, useLocale } from "@fabrials/ui";
+import { formatDuration, useLocale } from "@fabrials/ui";
+import { subscribeTick } from "@fabrials/ui/internal";
 
 const toTime = (value: number | Date | undefined) => (value instanceof Date ? value.getTime() : value);
 

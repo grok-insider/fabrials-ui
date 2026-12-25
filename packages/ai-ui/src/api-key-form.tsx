@@ -2,6 +2,7 @@
 
 import { useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Field, Input, NativeSelect, PasswordInput } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import {
   accountsReason,
   apiKeyFieldsLabels,
@@ -12,7 +13,6 @@ import {
   type SomeOf,
 } from "./accounts-labels";
 import { useWords } from "./accounts-parts";
-import { classes } from "./shared";
 
 export interface ApiKeyEnrollment {
   provider: string;

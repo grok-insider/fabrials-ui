@@ -20,6 +20,7 @@ import {
   formatMoney,
   useLocale,
 } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import type { CreditBalance, MetricLine, Observation, ProviderOutput, ResetInventory as ResetCredits } from "./contracts";
 import {
   balanceCardLabels,
@@ -40,7 +41,6 @@ import {
 import { Fact, Moment, Notice, Upcoming, amountOf, sentence, useNow, useWords, type Reader } from "./accounts-parts";
 import { ProviderIcon } from "./provider-icon";
 import { resetExpirySummary, soonestExpiry, validTimestamp } from "./reset-expiry";
-import { classes } from "./shared";
 
 type ProviderReadingsProps = Omit<ComponentProps<"div">, "children"> & {
   provider: ProviderOutput;

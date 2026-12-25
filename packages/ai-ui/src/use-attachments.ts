@@ -14,7 +14,8 @@ import {
   type InputHTMLAttributes,
   type RefObject,
 } from "react";
-import { carriesFiles, sortFiles, useLabels, type FileRejection } from "@fabrials/ui";
+import { useLabels, type FileRejection } from "@fabrials/ui";
+import { carriesFiles, sortFiles } from "@fabrials/ui/internal";
 import {
   AttachmentsError,
   createLimiter,

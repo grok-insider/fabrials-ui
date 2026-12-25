@@ -65,8 +65,23 @@ test("AI package points inward without leaking its contract into generic exports
   const ai = JSON.parse(
     await readFile(resolve(root, "packages/ai-ui/package.json"), "utf8"),
   );
+  // One release: ai-ui stands on `@fabrials/ui/internal`, which promises nothing from one version to the next.
   assert.equal(ai.peerDependencies["@fabrials/ui"], ui.version);
   assert.equal(ai.version, ui.version);
   assert.equal(ui.dependencies["@fabrials/ai-ui"], undefined);
   assert.deepEqual(ui.sideEffects, ["**/*.css"]);
+});
+
+test("`@fabrials/ui/internal` holds what ai-ui takes from it, and what a host reads never does", async () => {
+  const root = resolve(import.meta.dirname, "../..");
+  const sources = async (folder: string) => {
+    const files = (await readdir(resolve(root, folder), { recursive: true })).filter((file) => /\.tsx?$/.test(file));
+    return Promise.all(files.map(async (file) => ({ file: `${folder}/${file}`, text: await readFile(resolve(root, folder, file), "utf8") })));
+  };
+  const taken = (await sources("packages/ai-ui/src")).flatMap(({ text }) =>
+    [...text.matchAll(/import \{([^}]*)\} from "@fabrials\/ui\/internal"/g)].flatMap(([, names]) => names!.split(",").map((name) => name.trim())),
+  );
+  assert.deepEqual(Object.keys(await import("../../packages/ui/src/internal")).sort(), [...new Set(taken)].sort());
+  for (const folder of ["stories", "apps/site/app", "apps/site/components", "apps/site/lib", "apps/site/registry"])
+    for (const { file, text } of await sources(folder)) assert.ok(!text.includes("@fabrials/ui/internal"), file);
 });

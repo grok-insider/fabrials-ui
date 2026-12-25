@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { Button, Loading, NativeSelect, StatePanel, placeholderList, subscribeTick } from "@fabrials/ui";
+import { Button, Loading, NativeSelect, StatePanel, placeholderList } from "@fabrials/ui";
+import { classes, subscribeTick } from "@fabrials/ui/internal";
 import { ConsumptionView, type ConsumptionReport, type ConsumptionTotal } from "./consumption";
 import type { LocalUsageSnapshotV2 } from "./contracts";
 import {
@@ -13,7 +14,6 @@ import {
   type SynchronizedConsumptionLabels,
 } from "./accounts-labels";
 import { Notice, PieceHeader, levelUnder, useWords } from "./accounts-parts";
-import { classes } from "./shared";
 
 export type ConsumptionSnapshot = LocalUsageSnapshotV2;
 

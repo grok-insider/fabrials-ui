@@ -154,6 +154,8 @@ function definingModule(pkg: string, module: Module, name: string, seen = new Se
 }
 
 const INDEX = { ui: "ui/index.ts", "ai-ui": "ai-ui/index.tsx" } as const;
+/** The module behind each import of a package: "@fabrials/ui", "@fabrials/ui/internal". */
+const published = new Map(packages.flatMap((pkg) => subpaths(pkg).map(({ specifier, source }) => [specifier, modules.get(`${pkg}/${basename(source)}`)!])));
 
 test("a directive-free module only renders what it takes from a client module, never calls it", () => {
   for (const module of modules.values()) {
@@ -168,11 +170,7 @@ test("a directive-free module only renders what it takes from a client module, n
       for (const element of bindings.elements) {
         if (element.isTypeOnly) continue;
         const imported = (element.propertyName ?? element.name).text;
-        const from = specifier.startsWith("./")
-          ? local(pkg, specifier)
-          : specifier === "@fabrials/ui"
-            ? modules.get(INDEX.ui)
-            : undefined;
+        const from = specifier.startsWith("./") ? local(pkg, specifier) : published.get(specifier);
         if (!from) continue;
         const owner = definingModule(specifier.startsWith("./") ? pkg : "ui", from, imported);
         assert.ok(owner, `${module.key}: cannot find where ${imported} is defined`);

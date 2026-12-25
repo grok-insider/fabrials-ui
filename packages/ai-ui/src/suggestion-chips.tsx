@@ -2,8 +2,8 @@
 
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { useLabels } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { useArrivals } from "./work-time";
-import { classes } from "./shared";
 
 export type SuggestionItem = {
   id: string;

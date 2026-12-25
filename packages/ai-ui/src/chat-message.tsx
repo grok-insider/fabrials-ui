@@ -3,8 +3,8 @@
 
 import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { CopyStatus, IconButton, LocalTime, Tooltip, TooltipContent, TooltipTrigger, useCopy, useLabels, type IconButtonProps } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { CheckIcon, CopyIcon, OctagonXIcon } from "./chat-icons";
-import { classes } from "./shared";
 
 export type ChatRole = "user" | "assistant" | "system";
 

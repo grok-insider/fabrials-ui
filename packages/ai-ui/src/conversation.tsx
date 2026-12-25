@@ -20,6 +20,7 @@ import {
   type RefCallback,
 } from "react";
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, prefersReducedMotion, useLabels } from "@fabrials/ui";
+import { assignRef, classes } from "@fabrials/ui/internal";
 import { ArrowDownIcon } from "./chat-icons";
 import {
   CHECKPOINT_LABELS,
@@ -50,7 +51,6 @@ import {
   type JumpAlign,
   type LockEvent,
 } from "./conversation-logic";
-import { assignRef, classes } from "./shared";
 
 /** Whether something between `target` and the conversation would take a scroll toward its start itself (a tall code block). */
 function scrollsInside(target: EventTarget | null, scroller: HTMLElement) {

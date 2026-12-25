@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Button, Item, ItemGroup, ItemTitle, Loading, StatePanel, formatCount, placeholderList, useLocale } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import type { PrivateRecentPage, PrivateStoredObservation, ProviderOutput } from "./contracts";
 import { accountsReason, privateHistoryLabels, type AccountsHeadingLevel, type PrivateHistoryLabels, type SomeOf } from "./accounts-labels";
 import { Moment, Notice, PieceHeader, amountOf, levelUnder, sentence, shortId, takeFocus, useNow, useWords, type Reader } from "./accounts-parts";
 import { formatPercent } from "./format";
-import { classes } from "./shared";
 
 /** What stands in the place of the first page, under the skeleton. Its time is the start of a clock that is set to it. */
 const STAND_IN: PrivateStoredObservation[] = placeholderList(4, (index) => ({

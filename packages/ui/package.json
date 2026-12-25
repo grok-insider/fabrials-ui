@@ -39,6 +39,10 @@
       "types": "./dist/button-variants.d.ts",
       "import": "./dist/button-variants.js"
     },
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "import": "./dist/internal.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./styles.css": "./dist/styles.css",
     "./styles.readable.css": "./dist/styles.readable.css",

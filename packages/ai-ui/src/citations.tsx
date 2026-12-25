@@ -23,9 +23,9 @@ import {
   useLabels,
   useLocale,
 } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { ChevronDownIcon } from "./chat-icons";
 import { hostnameFromUrl, sourcePath } from "./format";
-import { classes } from "./shared";
 
 export type CitationSource = {
   url: string;

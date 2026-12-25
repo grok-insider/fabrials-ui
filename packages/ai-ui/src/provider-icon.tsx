@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
+import { classes } from "@fabrials/ui/internal";
 import { providerIcons } from "./provider-icon-data";
-import { classes } from "./shared";
 
 type Brand = keyof typeof providerIcons;
 

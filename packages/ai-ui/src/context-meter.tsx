@@ -2,8 +2,8 @@
 
 import type { ComponentProps } from "react";
 import { formatCount, useLabels, useLocale } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { formatPercent } from "./format";
-import { classes } from "./shared";
 
 export type ContextPart = {
   /** What fills this part, as the legend and the tooltip name it. */

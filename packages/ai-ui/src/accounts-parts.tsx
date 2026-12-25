@@ -10,16 +10,15 @@ import {
   formatCount,
   formatDate,
   formatMoney,
-  localTimeIso,
   useClock,
   useHydrated,
   useLabels,
   type FabrialsLabels,
   type LocalTimeValue,
 } from "@fabrials/ui";
+import { classes, localTimeIso } from "@fabrials/ui/internal";
 import { withWords, type AccountsHeadingLevel, type AccountsLabels, type SomeOf } from "./accounts-labels";
 import type { ProgressFormat } from "./contracts";
-import { classes } from "./shared";
 
 const NONE: NonNullable<FabrialsLabels["accounts"]> = {};
 

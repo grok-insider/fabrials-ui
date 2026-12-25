@@ -2,8 +2,8 @@
 
 import type { ComponentProps } from "react";
 import { useLabels } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { agentActivities, type AgentActivity, type AgentMarkVariant, type AgentOutcome, type AgentTone } from "./agent-mark";
-import { classes } from "./shared";
 import { WorkLine, useBegan } from "./work-row";
 
 /** The words of each kind of work, when an `AgentThinking` is given no `label`. */

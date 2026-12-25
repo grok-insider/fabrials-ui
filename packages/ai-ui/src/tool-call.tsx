@@ -2,8 +2,8 @@
 /*! Adapted from the tool of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import { memo, useRef, type ComponentProps, type ReactNode } from "react";
-import { CodeLines, formatDuration, useLabels, useLocale, useOverflowTabStop } from "@fabrials/ui";
-import { classes } from "./shared";
+import { CodeLines, formatDuration, useLabels, useLocale } from "@fabrials/ui";
+import { classes, useOverflowTabStop } from "@fabrials/ui/internal";
 import { WorkRow, type WorkRowProps } from "./work-row";
 
 export type ToolCallState = "pending" | "approval" | "running" | "done" | "error" | "denied";

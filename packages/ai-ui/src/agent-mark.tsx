@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
+import { classes } from "@fabrials/ui/internal";
 import { CheckIcon, XIcon } from "./chat-icons";
-import { classes } from "./shared";
 
 export type AgentMarkVariant = "wave" | "orbit";
 export type AgentTone = "light" | "ink";

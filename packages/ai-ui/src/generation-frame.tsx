@@ -2,8 +2,8 @@
 
 import { useCallback, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Button, Progress, WorkingLight, copyImage, useAnnounce, useCopy, useHydrated, useLabels, useLocale } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { CheckIcon, CopyIcon, DownloadIcon, XIcon } from "./chat-icons";
-import { classes } from "./shared";
 import { WorkTime } from "./work-time";
 import { useWorkVoice } from "./work-voice";
 
