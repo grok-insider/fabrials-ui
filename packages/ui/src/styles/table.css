@@ -90,7 +90,7 @@
     list-style: none;
   }
   .fui-card-content > .fui-timeline {
-    margin-inline: calc(-1 * var(--fui-space-2));
+    margin: calc(-1 * var(--fui-space-2-5)) calc(-1 * var(--fui-space-2));
   }
   /* One event: its marker in a column of 16 px, on the line of the title. --fui-timeline-gap is where the rail stops, above and
      below the middle of the marker: it runs up to a mark, and leaves an icon or a face some air. */

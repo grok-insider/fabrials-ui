@@ -116,18 +116,32 @@ test("every tick of a ruler is one pixel wide at any width, in both directions, 
 // ---------------------------------------------------------------- tables
 
 for (const [direction, start, end] of [["ltr", "left", "right"], ["rtl", "right", "left"]] as const) {
-  test(`a table starts and ends its text on the lines of the plates above it, ${direction}`, async ({ page }) => {
+  test(`a table and a list start and end their text on the lines of the plates above them, alone or in a card, ${direction}`, async ({ page }) => {
     await open(page);
     const side = half(page, direction);
     const line = (await edges(side.locator(".fui-card-title")))[0]![start];
-    for (const part of [".fui-stat:first-child :is(.fui-stat-label, .fui-stat-value)", "thead th:first-child", "tbody th", "tfoot th"]) {
+    for (const part of [".fui-stat:first-child :is(.fui-stat-label, .fui-stat-value)", "thead th:first-child", "tbody th", "tfoot th", ".fui-item-title", ".fui-item-description"]) {
       for (const text of await edges(side.locator(part))) expect(Math.abs(text[start] - line), part).toBeLessThan(1.5);
     }
     const plate = (await side.locator(".fui-card").boundingBox())!;
     const last = direction === "rtl" ? plate.x + 20 : plate.x + plate.width - 20;
-    for (const text of await edges(side.locator("tr > :last-child"))) expect(Math.abs(text[end] - last)).toBeLessThan(1.5);
+    for (const text of await edges(side.locator("tr > :last-child, .fui-item-actions"))) expect(Math.abs(text[end] - last)).toBeLessThan(1.5);
   });
 }
+
+test("rows alone in a card run to its edges and end where it does; next to anything else a table is a plate of its own", async ({ page }) => {
+  await open(page);
+  const inset = () =>
+    page.locator(".fui-card-content > :is(.fui-table-scroll, .fui-item-group)").evaluateAll((nodes) =>
+      nodes.slice(0, 2).map((node) => {
+        const [inner, plate] = [node.getBoundingClientRect(), node.closest(".fui-card")!.getBoundingClientRect()];
+        return [inner.left - plate.left, plate.right - inner.right, plate.bottom - inner.bottom].map(Math.round);
+      }),
+    );
+  expect(await inset()).toEqual([[0, 0, 0], [0, 0, 0]]);
+  await page.locator(".fui-card-content > .fui-table-scroll").first().evaluate((node) => node.before(document.createElement("p")));
+  expect((await inset())[0]).toEqual([20, 20, 20]);
+});
 
 test("the name of a row reads as the cell beside it, and not as the head of its column", async ({ page }) => {
   await open(page);

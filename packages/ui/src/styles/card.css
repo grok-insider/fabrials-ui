@@ -123,10 +123,28 @@
   .fui-item-group[data-bordered] {
     border-block: 1px solid var(--fui-separator);
   }
-  /* In a plate the rows run from edge to edge, and their text stands on the line of the plate's own. */
+  /* In a plate the rows run from edge to edge, and their text stands on the line of the plate's own. A table does it when it has
+     the content to itself; next to anything else it is a plate of its own. */
   .fui-card-content > :is(.fui-item-group, .fui-listbox) {
     --fui-item-inset: var(--fui-space-5);
     margin-inline: calc(-1 * var(--fui-space-5));
+  }
+  .fui-card-content:has(> .fui-table-scroll:only-child) {
+    padding-inline: 0;
+  }
+  .fui-card-content > .fui-table-scroll:only-child {
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  /* The first and the last row bring the padding of the plate with them. */
+  .fui-card-content:has(> .fui-table-scroll:only-child, > :is(.fui-item-group, .fui-listbox):first-child):first-child {
+    padding-block-start: 0;
+  }
+  .fui-card-content:has(> .fui-table-scroll:only-child, > :is(.fui-item-group, .fui-listbox):last-child):last-child {
+    padding-block-end: 0;
+  }
+  .fui-card-header + .fui-card-content:has(> :is(.fui-item-group, .fui-listbox):first-child) {
+    padding-block-start: var(--fui-space-2);
   }
   .fui-item {
     position: relative;

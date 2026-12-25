@@ -19,6 +19,13 @@ import {
   DescriptionTerm,
   DirectionProvider,
   IconButton,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemLink,
+  ItemTitle,
   Separator,
   Stat,
   StatGroup,
@@ -48,6 +55,8 @@ type Story = StoryObj<typeof meta>;
 type Words = {
   figures: { label: string; value: string; note: string; rose?: string; share?: number }[];
   card: [title: string, description: string, text: string];
+  list: string;
+  table: string;
   heads: [string, string, string, string];
   rows: { name: string; state: string; tone: Tone; tokens: string; cost: string; chosen?: boolean }[];
   total: [string, string, string];
@@ -59,6 +68,8 @@ const ENGLISH: Words = {
     { label: "Spend", value: "$1,328.00", note: "66% of the budget", share: 66 },
   ],
   card: ["October", "What each model cost, before tax.", "The bill is paid on the first of the month."],
+  list: "Models in use",
+  table: "Cost of each model",
   heads: ["Model", "State", "Tokens", "Cost"],
   rows: [
     { name: "Harbour", state: "Ready", tone: "success", tokens: "41.2 M", cost: "$123.60" },
@@ -74,6 +85,8 @@ const ARABIC: Words = {
     { label: "الإنفاق", value: "$1,328.00", note: "66% من الميزانية", share: 66 },
   ],
   card: ["أكتوبر", "تكلفة كل نموذج قبل الضريبة.", "تُدفع الفاتورة في أول الشهر."],
+  list: "النماذج المستخدمة",
+  table: "تكلفة كل نموذج",
   heads: ["النموذج", "الحالة", "الرموز", "التكلفة"],
   rows: [
     { name: "ميناء", state: "جاهز", tone: "success", tokens: "41,200,000", cost: "$123.60" },
@@ -131,6 +144,47 @@ function Plates({ words }: { words: Words }) {
           </TableRow>
         </TableFooter>
       </Table>
+      <Card>
+        <CardHeader>
+          <CardTitle>{words.table}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table aria-label={words.table}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{words.heads[0]}</TableHead>
+                <TableHead numeric>{words.heads[3]}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {words.rows.map((row) => (
+                <TableRow key={row.name}>
+                  <TableHead scope="row">{row.name}</TableHead>
+                  <TableCell numeric>{row.cost}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{words.list}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ItemGroup>
+            {words.rows.map((row) => (
+              <Item current={row.chosen} key={row.name} stretch>
+                <ItemContent>
+                  <ItemTitle><ItemLink current={row.chosen} href="#model">{row.name}</ItemLink></ItemTitle>
+                  <ItemDescription>{row.state}</ItemDescription>
+                </ItemContent>
+                <ItemActions>{row.cost}</ItemActions>
+              </Item>
+            ))}
+          </ItemGroup>
+        </CardContent>
+      </Card>
     </>
   );
 }
@@ -150,7 +204,7 @@ function BothWays({ start, end }: { start: ReactNode; end: ReactNode }) {
 
 export const Lines: Story = {
   render: () => (
-    <Page description="Figures, a card and a table one under the other, as a page stacks them, and the same right to left." title="Data on one line" wide>
+    <Page description="Figures, a card, a table and a list one under the other, as a page stacks them, and the same right to left." title="Data on one line" wide>
       <BothWays start={<Plates words={ENGLISH} />} end={<Plates words={ARABIC} />} />
     </Page>
   ),

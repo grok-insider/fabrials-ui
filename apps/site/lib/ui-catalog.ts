@@ -897,7 +897,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["TableCaption", "component", "What the table counts and the period it covers, on a line above the head. A screen reader reads it before the rows."],
       ["TableFooter", "component", "The row that sums the others, in the same columns and on the band of the head."],
     ],
-    "The table scrolls inside its own plate and the page never scrolls sideways. The plate is a named region with a tab stop only while the table overflows, so a table that fits adds neither a landmark nor a stop. The server renders neither, and both follow every resize.",
+    "Alone in a CardContent its rows run from edge to edge of the card, with their text on the card's line; next to anything else, or by itself, it is a plate. The table scrolls inside that plate and the page never scrolls sideways. The plate is a named region with a tab stop only while the table overflows, so a table that fits adds neither a landmark nor a stop. The server renders neither, and both follow every resize.",
   ),
   ui(
     "tabs",
