@@ -158,6 +158,7 @@ export const cardExamples: ExampleSet = {
   <CardHeader>
     <CardTitle><a className="fui-card-link" href="/accounts/personal">Personal</a></CardTitle>
     <CardDescription>ana@proton.example · synced 2 minutes ago</CardDescription>
+    <CardAction><ArrowUpRight aria-hidden size={16} /></CardAction>
   </CardHeader>
 </Card>`,
       render: () => (
