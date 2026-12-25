@@ -3,10 +3,10 @@
 // What ConfirmDialog and InlineConfirm share: the props of a question, the run of its action, its box to tick and its two answers. Internal.
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import type { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { CircleAlert } from "lucide-react";
 import { Button } from "./button";
 import { useLabels } from "./labels";
 import { NativeCheckbox } from "./native-checkbox";
+import { TONE_GLYPHS } from "./tone-glyphs";
 
 export type ConfirmResult = { ok: true } | { ok: false; error: string };
 
@@ -173,7 +173,7 @@ export function useConfirmAction({ onConfirm, pending = false, error, fallbackEr
 function Fault({ id, children }: { id?: string; children: ReactNode }) {
   return (
     <p className="fui-confirm-error" id={id} role="alert">
-      <CircleAlert aria-hidden />
+      {TONE_GLYPHS.danger}
       <span>{children}</span>
     </p>
   );

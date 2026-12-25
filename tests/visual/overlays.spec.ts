@@ -578,6 +578,68 @@ test("the command dialog: 6 px corners, and its top and maximum height share one
   expect(parseFloat(style.max)).toBeCloseTo(700 - 98 - 24, 0);
 });
 
+/** The notices of a block of the bench, measured from the top of their plate. */
+const notices = (page: Page, block: string) =>
+  page.locator("section").filter({ has: page.getByRole("heading", { name: block }) }).locator(".fui-alert").evaluateAll((all) =>
+    all.map((notice) => {
+      const plate = notice.getBoundingClientRect();
+      const parts = [".fui-alert-body > svg", ".fui-alert-title", ".fui-alert-description", ".fui-button"].map((part) => {
+        const box = notice.querySelector(part)?.getBoundingClientRect();
+        return box && { x: box.left - plate.left, top: box.top - plate.top, middle: (box.top + box.bottom) / 2 - plate.top, bottom: box.bottom - plate.top };
+      });
+      return { height: plate.height, glyph: parts[0], title: parts[1]!, description: parts[2]!, key: parts[3] };
+    }),
+  );
+
+test("a notice on one line is as tall with an action as without one, and all of it is centred on that line", async ({ page }) => {
+  await open(page, "tests-feedback--notices");
+  const all = (await notices(page, "One line")).slice(0, 10);
+  expect(all.filter((notice) => notice.key)).toHaveLength(5);
+  expect(all.filter((notice) => notice.glyph)).toHaveLength(8);
+  for (const { height, glyph, title, description, key } of all) {
+    expect(height).toBe(44);
+    for (const part of [glyph, title, description, key]) if (part) expect(part.middle).toBe(22);
+  }
+});
+
+test("a notice that stacks: the glyph on the first line, and everything under the title at its x", async ({ page }) => {
+  await open(page, "tests-feedback--notices");
+  const all = await notices(page, "Narrow");
+  expect(all).toHaveLength(5);
+  for (const { glyph, title, description, key } of all) {
+    expect(glyph!.middle).toBe(title.top + 10);
+    expect(description.x).toBe(title.x);
+    if (key) expect(key.x).toBe(title.x);
+  }
+  // A sentence with code and a link in it is a sentence: two lines from one x, and not a row for each piece.
+  const lines = await page.getByTestId("holds").locator(".fui-alert-body").nth(2).evaluate((body) => {
+    const from = new Map<number, number>();
+    const words = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(words.currentNode);
+      for (const { left, bottom } of range.getClientRects()) {
+        const line = Math.round((bottom - body.getBoundingClientRect().top) / 20);
+        from.set(line, Math.min(from.get(line) ?? Infinity, left - body.getBoundingClientRect().left));
+      }
+    }
+    return [...from.values()];
+  });
+  expect(lines).toEqual([24, 24]);
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("a notice on one line has room for a key of 44 px, and is still one height", async ({ page }) => {
+    await open(page, "tests-feedback--notices", 1180, 820);
+    for (const { height, key } of (await notices(page, "One line")).slice(0, 10)) {
+      expect(height).toBe(52);
+      if (key) expect([key.top, key.bottom]).toEqual([4, 48]);
+    }
+  });
+});
+
 test("AuthLayout: beside help the card anchors to the start of its column, the corner action sits at the top end, the email field is the first stop", async ({ page }) => {
   await open(page, "patterns-sign-in--aside-auto");
   const geometry = async () =>

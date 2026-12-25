@@ -606,7 +606,7 @@ test("ChoiceGroup: layout says itself in attributes the stylesheet reads", () =>
 
 test("ChoiceFeedback: always a polite status, an icon and the verdict in words", () => {
   const correct = renderToStaticMarkup(<ChoiceFeedback tone="correct">Said in the evening.</ChoiceFeedback>);
-  assert.match(correct, /^<div role="status" data-slot="choice-feedback" data-variant="success" class="fui-alert fui-choice-feedback" data-tone="correct">/);
+  assert.match(correct, /^<div role="status" data-slot="choice-feedback" data-variant="success" data-tone="correct" class="fui-alert fui-choice-feedback">/);
   assert.match(correct, /<svg[^>]*lucide-circle-check[^>]*aria-hidden="true"/);
   assert.match(correct, /<div class="fui-alert-title">Correct<\/div><div class="fui-choice-feedback-body">Said in the evening\.<\/div>/);
   const wrong = renderToStaticMarkup(<ChoiceFeedback tone="incorrect" />);

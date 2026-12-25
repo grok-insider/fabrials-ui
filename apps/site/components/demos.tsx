@@ -537,7 +537,7 @@ function Booking({ playground = false }: { playground?: boolean }) {
       <div className="pg-split">
         <div className="pg-well">
           {confirmed ? (
-            <Alert variant="success">
+            <Alert tone="success">
               <AlertTitle>Example reservation confirmed</AlertTitle>
               <AlertDescription className="grid gap-3">
                 <span className="font-mono text-xs tabular-nums">

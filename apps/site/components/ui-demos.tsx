@@ -457,11 +457,11 @@ const demos: Record<string, () => ReactNode> = {
   ),
   alert: () => (
     <Frame>
-      <Alert>
-        <AlertTitle>Observation is stale</AlertTitle>
-        <AlertDescription>The last sync is 14 minutes old. Refresh before acting on it.</AlertDescription>
+      <Alert tone="danger">
+        <AlertTitle>The key could not be read</AlertTitle>
+        <AlertDescription>The provider answered with a 502. Nothing was lost.</AlertDescription>
       </Alert>
-      <Alert layout="inline" variant="warning">
+      <Alert layout="inline" tone="warning">
         <AlertTitle>You are offline</AlertTitle>
         <AlertDescription>Changes wait for the connection. From 48rem this sits on one line.</AlertDescription>
         <AlertAction>

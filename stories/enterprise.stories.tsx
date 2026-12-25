@@ -31,7 +31,7 @@ function EnterpriseDemo() {
       </Card>
       <div className="catalogue-stack">
         <Alert><AlertTitle>{saved ? "Preferences saved" : "Ready to configure"}</AlertTitle><AlertDescription>{saved || "Changes remain local to the component preview."}</AlertDescription></Alert>
-        <Alert variant="destructive"><AlertTitle>Connection unavailable</AlertTitle><AlertDescription>Your existing data has not been changed. Reconnect before trying again.</AlertDescription></Alert>
+        <Alert tone="danger"><AlertTitle>Connection unavailable</AlertTitle><AlertDescription>Your existing data has not been changed. Reconnect before trying again.</AlertDescription></Alert>
       </div>
     </section>
     <section aria-label="Connected services">

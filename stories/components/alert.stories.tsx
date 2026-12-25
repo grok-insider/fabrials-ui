@@ -1,20 +1,22 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { Alert } from "@fabrials/ui";
-import { AlertDescription, AlertTitle } from "@fabrials/ui";
+import { Alert, AlertDescription, AlertTitle } from "@fabrials/ui";
 import { Showcase } from "../showcase";
 import { alertExamples } from "../../apps/site/components/examples/status";
 
-const description =
-  "A message about the page in a tinted plate: what happened and what to do, with the icon in the tone's ink.";
+const description = "A message about the page, on a neutral plate: what happened and what to do about it. Its glyph says the tone.";
 
 const meta = {
   title: "Components/Alert",
   component: Alert,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { variant: "warning" },
-  argTypes: { variant: { control: "select", options: ["default", "info", "success", "warning", "destructive"] }, layout: { control: "inline-radio", options: ["stacked", "inline"] } },
+  args: { tone: "warning", layout: "stacked" },
+  argTypes: {
+    tone: { control: "select", options: ["neutral", "info", "success", "warning", "danger"] },
+    layout: { control: "inline-radio", options: ["stacked", "inline"] },
+    variant: { table: { disable: true } },
+  },
 } satisfies Meta<typeof Alert>;
 
 export default meta;
@@ -56,7 +58,7 @@ function RetryDemo() {
     });
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-3)", maxWidth: "34rem" }}>
-      <Alert onRetry={retry} variant="warning">
+      <Alert onRetry={retry} tone="warning">
         <AlertTitle>The relay did not answer</AlertTitle>
         <AlertDescription>
           {attempt === 0 ? "Nothing was lost. The request can be sent again." : `Attempt ${attempt + 1} did not reach the relay either.`}

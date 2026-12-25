@@ -2,11 +2,12 @@
 
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { Toast } from "@base-ui/react/toast";
-import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import { Button } from "./button";
 import { useLabels } from "./labels";
 import { classes, type StyledProps } from "./shared";
 import { Spinner } from "./spinner";
+import { TONE_GLYPHS } from "./tone-glyphs";
 
 /** A button of a notice. The notice closes once `onClick` has run, unless that prevents the default. */
 export type ToastAction = { label: ReactNode; onClick?: (event: MouseEvent<HTMLButtonElement>) => void };
@@ -208,13 +209,7 @@ function Notices({ position = "bottom-right", closeButton = false, labels: own, 
   );
 }
 
-const GLYPHS: Record<ToastType, ReactNode> = {
-  success: <CircleCheckIcon aria-hidden data-tone="success" />,
-  info: <InfoIcon aria-hidden data-tone="info" />,
-  warning: <TriangleAlertIcon aria-hidden data-tone="warning" />,
-  error: <OctagonXIcon aria-hidden data-tone="danger" />,
-  loading: <Spinner aria-hidden />,
-};
+const GLYPHS: Record<ToastType, ReactNode> = { ...TONE_GLYPHS, error: TONE_GLYPHS.danger, loading: <Spinner aria-hidden /> };
 
 /** What takes the place of something else fades in. What stays the same does not move, and what came with the notice comes with it. */
 function Swapped({ children, className }: { children: ReactNode; className?: string }) {

@@ -56,7 +56,7 @@ function RetryAlert({ retrying = false }: { retrying?: boolean }) {
       data-testid="retry-alert"
       onRetry={retry}
       retrying={retrying || busy || undefined}
-      variant="warning"
+      tone="warning"
     >
       <AlertTitle>The relay did not answer</AlertTitle>
       <AlertDescription>
@@ -141,42 +141,6 @@ function Bench() {
               <AlertTitle>The daily allowance is spent</AlertTitle>
               <AlertDescription>Nothing was sent again: it cannot help today. Your work is kept, and the allowance returns at midnight.</AlertDescription>
             </Alert>
-          </div>
-        </Frame>
-      </Block>
-      <Block title="Tone beside variant" description="The same five looks under the names 0.12 uses for status: each pair is one notice drawn twice.">
-        <Frame width={520}>
-          <div style={stack}>
-            {(["info", "success", "warning"] as const).map((look) => (
-              <div key={look} style={{ display: "grid", gap: "var(--fui-space-2)" }} data-pair={look}>
-                <div data-kind="variant">
-                  <Alert variant={look}>
-                    <AlertTitle>{look}</AlertTitle>
-                    <AlertDescription>Drawn with `variant`, as it has been since 0.4.</AlertDescription>
-                  </Alert>
-                </div>
-                <div data-kind="tone">
-                  <Alert tone={look}>
-                    <AlertTitle>{look}</AlertTitle>
-                    <AlertDescription>Drawn with `tone`, which says the same thing.</AlertDescription>
-                  </Alert>
-                </div>
-              </div>
-            ))}
-            <div data-pair="danger" style={{ display: "grid", gap: "var(--fui-space-2)" }}>
-              <div data-kind="variant">
-                <Alert variant="destructive">
-                  <AlertTitle>destructive</AlertTitle>
-                  <AlertDescription>An alert region, as a failure is.</AlertDescription>
-                </Alert>
-              </div>
-              <div data-kind="tone">
-                <Alert tone="danger">
-                  <AlertTitle>danger</AlertTitle>
-                  <AlertDescription>An alert region, as a failure is.</AlertDescription>
-                </Alert>
-              </div>
-            </div>
           </div>
         </Frame>
       </Block>
@@ -405,7 +369,7 @@ function RevealBench() {
           Send the request
         </Button>
         {sent ? (
-          <Alert data-testid="late-alert" revealOnMount variant="warning">
+          <Alert data-testid="late-alert" revealOnMount tone="warning">
             <AlertTitle>The relay did not answer</AlertTitle>
             <AlertDescription>Nothing was lost. The request can be sent again.</AlertDescription>
           </Alert>

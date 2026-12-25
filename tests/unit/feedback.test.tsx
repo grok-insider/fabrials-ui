@@ -4,7 +4,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   ariaKeyshortcuts,
   Alert,
-  AlertAction,
   AlertDescription,
   AlertTitle,
   Badge,
@@ -28,7 +27,7 @@ import { keyShortcutsValue } from "../../packages/ui/src/shortcut";
 import { ShortcutKeys } from "../../packages/ui/src/shortcut-keys";
 import * as ui from "../../packages/ui/src/index";
 import { isApplePlatform } from "../../packages/ui/src/use-modifier-key";
-import { declared, uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 
@@ -153,25 +152,70 @@ test("kbd: mod prints the server default and a sequence puts a translatable word
   assert.equal((translated.match(/luego/g) ?? []).length, 2);
 });
 
-test("alert inline wraps its children in a body that answers to the alert's own width", () => {
-  const stacked = renderToStaticMarkup(<Alert><AlertTitle>Saved</AlertTitle></Alert>);
-  assert.doesNotMatch(stacked, /fui-alert-body|data-layout/);
-  const inline = renderToStaticMarkup(
-    <Alert layout="inline" variant="warning">
-      <AlertTitle>Offline</AlertTitle>
-      <AlertDescription>Changes wait for the connection.</AlertDescription>
-      <AlertAction>Retry</AlertAction>
+test("a notice: the tone is its glyph and how it is announced, and the names it had before still work", () => {
+  const plain = renderToStaticMarkup(
+    <Alert>
+      <AlertTitle>Title</AlertTitle>
+      <AlertDescription>Body</AlertDescription>
     </Alert>,
   );
+  assert.equal(
+    plain,
+    '<div role="status" data-slot="alert" data-variant="default" class="fui-alert"><div class="fui-alert-body"><div class="fui-alert-title">Title</div><div class="fui-description fui-alert-description">Body</div></div></div>',
+  );
+  const tones = [
+    ["neutral", "default", "status"],
+    ["info", "info", "status"],
+    ["success", "success", "status"],
+    ["warning", "warning", "status"],
+    ["danger", "destructive", "alert"],
+  ] as const;
+  const glyphs = tones.map(([tone, variant, role]) => {
+    const html = renderToStaticMarkup(<Alert tone={tone}>Body</Alert>);
+    assert.ok(html.startsWith(`<div role="${role}" data-slot="alert" data-variant="${variant}" data-tone="${tone}" class="fui-alert">`), html);
+    // With the old name there is no data-tone: what a host writes there is its own.
+    assert.equal(renderToStaticMarkup(<Alert variant={variant}>Body</Alert>), html.replace(` data-tone="${tone}"`, ""));
+    return /<svg.*<\/svg>(?=Body)/.exec(html)?.[0];
+  });
+  assert.equal(glyphs[0], undefined);
+  assert.equal(new Set(glyphs).size, tones.length, "each tone has a glyph of its own");
+  assert.match(renderToStaticMarkup(<Alert tone="info" variant="destructive">Body</Alert>), /role="status".*data-variant="info"/);
+  assert.match(renderToStaticMarkup(<Alert role="status" tone="danger">Body</Alert>), /role="status"/);
+});
+
+test("a notice is neutral: one plate for every tone, and an ink that only its glyph wears", () => {
+  const setting = (property: string, value?: string) =>
+    styleRules(styles).flatMap((rule) => (rule.declarations.some(([name, set]) => name === property && (value ?? set) === set) ? rule.selectors : []));
+  assert.deepEqual(setting("background").filter((selector) => /\.fui-alert(?![\w-])/.test(selector)), [".fui-alert"]);
+  assert.equal(declared(styles, ".fui-alert").background, "var(--fui-fill)");
+  assert.deepEqual(setting("color", "var(--fui-notice-ink)"), [".fui-alert-body > svg", ".fui-toast-glyph > svg"]);
+  for (const [variant, type, ink] of [["info", "info", "info"], ["success", "success", "success"], ["warning", "warning", "warning"], ["destructive", "error", "danger"]]) {
+    for (const notice of [`.fui-alert[data-variant="${variant}"]`, `.fui-toast[data-type="${type}"]`]) {
+      assert.deepEqual(declared(styles, notice), { "--fui-notice-ink": `var(--fui-${ink}-ink)` }, notice);
+    }
+  }
+  // An icon of the host's takes the place of the tone's.
+  assert.equal(declared(styles, ".fui-alert-body > .fui-tone-glyph:has(~ svg)").display, "none");
+});
+
+test("a notice asks again with its own key, in the words of the host", () => {
+  const html = renderToStaticMarkup(<Alert onRetry={() => undefined} tone="warning">Body</Alert>);
+  assert.match(html, /Body<div class="fui-actions fui-alert-action"><button[^>]* data-variant="outline" data-size="sm" class="fui-button">Try again<\/button><\/div><\/div><\/div>$/);
+  assert.match(renderToStaticMarkup(<Alert labels={{ retry: "Intentar de nuevo" }} onRetry={() => undefined}>Body</Alert>), />Intentar de nuevo</);
+  assert.match(renderToStaticMarkup(<Alert labels={{ retrying: "Intentando" }} onRetry={() => undefined} retrying>Body</Alert>), /aria-busy="true"[^>]*>.*Intentando<\/button>/);
+  // Asking again cannot help with everything, and then there is nothing to press.
+  assert.doesNotMatch(renderToStaticMarkup(<Alert tone="danger">Body</Alert>), /fui-alert-action/);
+});
+
+test("an inline notice answers to its own width, and one that arrives late stops clear of the bars", () => {
+  const inline = renderToStaticMarkup(<Alert layout="inline">Body</Alert>);
   assert.match(inline, /data-layout="inline"/);
-  assert.match(inline, /<div class="fui-alert-body"><div class="fui-alert-title">Offline<\/div>/);
-  assert.match(inline, /role="status"/);
-  const alert = declared(styles, '.fui-alert[data-layout="inline"]');
-  assert.equal(alert.container, "fui-alert / inline-size");
-  assert.equal(alert["inline-size"], "100%");
-  const wide = "@container fui-alert (min-width: 48rem)";
-  assert.equal(declared(styles, ".fui-alert-body", wide).display, "flex");
-  assert.equal(declared(styles, ".fui-alert-body > .fui-alert-action", wide)["margin-inline-start"], "auto");
+  assert.doesNotMatch(renderToStaticMarkup(<Alert layout="stacked">Body</Alert>), /data-layout/);
+  assert.equal(declared(styles, '.fui-alert[data-layout="inline"]').container, "fui-alert / inline-size");
+  assert.equal(declared(styles, ".fui-alert-body", "@container fui-alert (min-width: 48rem)").display, "flex");
+  const late = declared(styles, ".fui-alert[data-reveal]");
+  assert.equal(late["scroll-margin-block-start"], "calc(var(--fui-header-height, 0px) + var(--fui-space-3))");
+  assert.equal(late["scroll-margin-block-end"], "calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-3))");
 });
 
 test("badge: data colour hooks, truncation and a hollow dot", () => {

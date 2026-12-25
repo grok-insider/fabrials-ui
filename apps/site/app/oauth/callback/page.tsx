@@ -47,7 +47,7 @@ function Callback() {
         description="Authorization returns to this console. Tokens remain in this tab until you disconnect or leave."
       />
       {error ? (
-        <Alert variant="destructive" role="alert">
+        <Alert tone="danger">
           <AlertTitle>Authorization failed</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>

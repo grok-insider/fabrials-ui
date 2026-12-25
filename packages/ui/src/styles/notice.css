@@ -1,116 +1,103 @@
 /* Alert, StatePage, StatePanel, ErrorState, InlineConfirm and the notices of `toast`. */
 @layer components {
-  /* An alert is a tinted plate: its tone mixed into the card, an edge in the same tone and the icon in its ink. --fui-alert-tint
-     and --fui-alert-border are what a variant sets. */
+  /* A notice is a neutral plate with its words in ink. Its glyph has the ink of its tone, in the page and in a toast. */
   .fui-alert {
-    --fui-alert-tone: var(--muted-foreground);
-    --fui-alert-ink: var(--muted-foreground);
-    --fui-alert-tint: color-mix(in oklab, var(--fui-alert-tone) var(--fui-tint-strength), var(--card));
-    --fui-alert-border: transparent;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: var(--fui-space-1) var(--fui-space-3);
+    --fui-notice-ink: var(--muted-foreground);
     padding: var(--fui-space-3) var(--fui-space-4);
-    border: 0;
     border-radius: var(--fui-radius-plate);
-    background: var(--fui-alert-tint);
+    background: var(--fui-fill);
     color: var(--foreground);
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
     overflow-wrap: anywhere;
   }
-  .fui-alert:has(> svg) {
-    grid-template-columns: auto minmax(0, 1fr);
+  .fui-alert[data-variant="info"],
+  .fui-toast[data-type="info"] {
+    --fui-notice-ink: var(--fui-info-ink);
   }
-  .fui-alert > svg {
-    grid-row: 1 / span 3;
-    width: 1.125rem;
-    height: 1.125rem;
-    margin-top: 0.0625rem;
-    color: var(--fui-alert-ink);
+  .fui-alert[data-variant="success"],
+  .fui-toast[data-type="success"] {
+    --fui-notice-ink: var(--fui-success-ink);
+  }
+  .fui-alert[data-variant="warning"],
+  .fui-toast[data-type="warning"] {
+    --fui-notice-ink: var(--fui-warning-ink);
+  }
+  .fui-alert[data-variant="destructive"],
+  .fui-toast[data-type="error"] {
+    --fui-notice-ink: var(--fui-danger-ink);
+  }
+  /* The glyph stands beside the first line and everything else starts at one x, however much there is of it. */
+  .fui-alert-body {
+    position: relative;
+  }
+  .fui-alert-body:has(> svg) {
+    padding-inline-start: calc(1rem + var(--fui-space-2));
+  }
+  .fui-alert-body > svg {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: 0.125rem;
+    color: var(--fui-notice-ink);
+  }
+  .fui-alert-body > .fui-tone-glyph:has(~ svg) {
+    display: none;
+  }
+  .fui-alert-body > :not(svg) + * {
+    margin-block-start: var(--fui-space-0-5);
   }
   .fui-alert-title {
     font-weight: var(--fui-weight-semibold);
-    line-height: var(--fui-leading-sm);
   }
-  .fui-alert .fui-description {
+  /* With no title over it, the description is what the notice says. */
+  .fui-alert-body > .fui-alert-description {
+    color: inherit;
+    line-height: inherit;
+  }
+  .fui-alert-title + .fui-alert-description {
     color: var(--muted-foreground);
   }
-  .fui-alert-action {
-    margin-top: var(--fui-space-2);
+  .fui-alert-body > .fui-alert-action {
+    margin-block-start: var(--fui-space-3);
   }
-  .fui-alert[data-variant="info"] {
-    --fui-alert-tone: var(--brand);
-    --fui-alert-ink: var(--brand-ink);
-  }
-  .fui-alert[data-variant="success"] {
-    --fui-alert-tone: var(--success);
-    --fui-alert-ink: var(--fui-success-ink);
-  }
-  .fui-alert[data-variant="warning"] {
-    --fui-alert-tone: var(--warning);
-    --fui-alert-ink: var(--fui-warning-ink);
-  }
-  .fui-alert[data-variant="destructive"] {
-    --fui-alert-tone: var(--destructive);
-    --fui-alert-ink: var(--fui-danger-ink);
-  }
-  .fui-alert[data-variant="destructive"] .fui-alert-title {
-    color: var(--fui-danger-ink);
-  }
-  /* layout="inline". A container cannot restyle itself, so the alert is the container and its body is the grid that
-     answers to it. The alert fills the width it is given (a container with inline containment has no intrinsic width). */
+  /* An element cannot answer to its own width, so the alert is the container and its body answers. A container has no width of
+     its own content, and takes what there is. */
   .fui-alert[data-layout="inline"] {
-    display: block;
-    inline-size: 100%;
     container: fui-alert / inline-size;
-  }
-  .fui-alert-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: var(--fui-space-1) var(--fui-space-3);
-    min-inline-size: 0;
-  }
-  .fui-alert-body:has(> svg) {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .fui-alert-body > svg {
-    grid-row: 1 / span 3;
-    width: 1.125rem;
-    height: 1.125rem;
-    margin-top: 0.0625rem;
-    color: var(--fui-alert-ink);
+    inline-size: 100%;
   }
   @container fui-alert (min-width: 48rem) {
     .fui-alert-body {
       display: flex;
-      align-items: baseline;
       column-gap: var(--fui-space-3);
     }
-    .fui-alert-body > svg {
-      flex: none;
-      align-self: flex-start;
+    .fui-alert-body > :not(svg) + * {
+      margin-block-start: 0;
     }
-    .fui-alert-body > .fui-alert-title {
+    .fui-alert-body > .fui-alert-title:has(+ .fui-alert-description) {
       flex: none;
+      max-inline-size: 50%;
     }
     .fui-alert-body > .fui-alert-description {
-      flex: 1 1 0;
-      min-inline-size: 0;
+      max-inline-size: none;
     }
+    /* As tall as the line: its keys stand out over and under it, and the plate is as tall as one with no action. */
     .fui-alert-body > .fui-alert-action {
       flex: none;
-      margin: 0;
+      flex-wrap: nowrap;
+      block-size: var(--fui-leading-sm);
+      margin-block-start: 0;
       margin-inline-start: auto;
-      align-self: center;
+    }
+    @media (pointer: coarse) {
+      .fui-alert-body {
+        margin-block: var(--fui-space-1);
+      }
     }
   }
-  /* What a notice, a count, a field, a slider, a legend and a single key gained (Alert retry and reveal, the count
-     under a field, the parts of a Field, a Slider's label and group, ChartLegend/LegendItem/Swatch/ColorRamp, Toggle, and the
-     class hooks badgeVariants, tabsListVariants and toggleVariants return). A piece that already drew itself keeps its rules:
-     the class hooks are guarded with `:not([data-…])` so they never reach a component that carries the attribute. */
-  /* An alert that arrived after the first paint scrolls itself into view, keeping clear of a sticky header above it and of
-     an ActionBar below. */
   .fui-alert[data-reveal] {
     scroll-margin-block-start: calc(var(--fui-header-height, 0px) + var(--fui-space-3));
     scroll-margin-block-end: calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-3));
@@ -500,18 +487,7 @@
   .fui-toast-glyph > svg {
     inline-size: 1rem;
     block-size: 1rem;
-  }
-  .fui-toast-glyph > [data-tone="success"] {
-    color: var(--fui-success-ink);
-  }
-  .fui-toast-glyph > [data-tone="warning"] {
-    color: var(--fui-warning-ink);
-  }
-  .fui-toast-glyph > [data-tone="danger"] {
-    color: var(--fui-danger-ink);
-  }
-  .fui-toast-glyph > [data-tone="info"] {
-    color: var(--brand-ink);
+    color: var(--fui-notice-ink);
   }
   .fui-toast-title,
   .fui-toast-description {

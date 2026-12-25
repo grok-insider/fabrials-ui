@@ -638,26 +638,55 @@ describe("Kbd modifier", () => {
   });
 });
 
-describe("Alert inline", () => {
-  it("keeps the source order (title, description, action) so Tab reaches the action once, and reads as a status", async () => {
+describe("Alert", () => {
+  it("keeps the order of the source (title, description, action), so Tab reaches the action once", async () => {
     const user = userEvent.setup();
     render(
       <>
         <button type="button">Before</button>
-        <Alert layout="inline" variant="warning">
-          <svg aria-hidden="true" />
+        <Alert layout="inline" tone="warning">
           <AlertTitle>Offline</AlertTitle>
           <AlertDescription>Changes wait for the connection.</AlertDescription>
           <AlertAction><Button size="sm" variant="outline">Retry now</Button></AlertAction>
         </Alert>
       </>,
     );
-    const status = screen.getByRole("status");
-    expect(status.textContent).toBe("OfflineChanges wait for the connection.Retry now");
-    expect(status.firstElementChild?.className).toBe("fui-alert-body");
+    expect(screen.getByRole("status").textContent).toBe("OfflineChanges wait for the connection.Retry now");
     screen.getByRole("button", { name: "Before" }).focus();
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Retry now" }));
+  });
+
+  it("asks again once at a time, with the focus on its key, and once more when that failed", async () => {
+    const user = userEvent.setup();
+    const answers: { resolve: () => void; reject: (reason: Error) => void }[] = [];
+    const onRetry = vi.fn(() => new Promise<void>((resolve, reject) => answers.push({ resolve, reject })));
+    render(<Alert onRetry={onRetry} tone="danger">The relay did not answer</Alert>);
+    const key = screen.getByRole("button", { name: "Try again" });
+    for (const [asked, end] of (["reject", "resolve"] as const).entries()) {
+      await user.click(key);
+      expect(key.textContent).toBe("Trying again");
+      expect(key.getAttribute("aria-busy")).toBe("true");
+      await user.click(key);
+      expect(onRetry).toHaveBeenCalledTimes(asked + 1);
+      await act(async () => answers[asked][end](new Error("502")));
+      expect(key.textContent).toBe("Try again");
+      expect(document.activeElement).toBe(key);
+    }
+  });
+
+  it("is not at work for an answer that comes at once, and is while the host says so", async () => {
+    const user = userEvent.setup();
+    const said: (string | null)[] = [];
+    const { rerender } = render(<Alert onRetry={() => undefined}>Offline</Alert>);
+    const key = screen.getByRole("button");
+    const seen = new MutationObserver(() => said.push(key.textContent));
+    seen.observe(key, { childList: true, characterData: true, subtree: true });
+    await user.click(key);
+    expect(said).toEqual([]);
+    seen.disconnect();
+    rerender(<Alert onRetry={() => undefined} retrying>Offline</Alert>);
+    expect(key.textContent).toBe("Trying again");
   });
 });
 

@@ -152,6 +152,15 @@ A status that takes a sentence is a `Popover` behind a ghost button named with i
 
 - `"mod"` in the `shortcut` of `IconButton` and `ToolbarButton` is the main modifier, as in the `keys` of `CommandTrigger`: the tooltip prints Ctrl, or ⌘ on an Apple computer, and `aria-keyshortcuts` says both chords. The arrows and the page keys can be written as a hotkey writes them (`"arrowleft"`).
 
+### Notices in the page
+
+- **`tone` is the prop of `Alert`.** `variant` still works and is deprecated (the note of 0.12 said that neither was): `destructive` is `danger` and `default` is `neutral`. `data-variant` stays as it was, and so does the role: an alert for `danger`, a status for the others.
+- **One neutral plate for every tone**, a step from whatever is under it: a page, a card or a dialog. The glyph says the tone, and `Alert` draws it: drop an icon that only repeated it. One that says something else, such as being offline, is still a child and takes its place. `neutral` has none. The title is ink in every tone. `--fui-alert-tone`, `-ink`, `-tint` and `-border` are gone.
+- **An inline notice is 44 px high with an action and without one** (it was 56 and 46), and 52 on a touch screen (68 and 46). The action is on the line of the title.
+- **Everything starts at one x.** A third child no longer falls under the icon, and a sentence with a link or some code in it is a sentence: each piece had a row to itself, as in Web's `admin/layout.tsx` and `reset-password-form.tsx`.
+- The words are 14 px on lines of 20 in a page of any text size, and a description with no title over it reads in ink.
+- The children are inside `.fui-alert-body` in both layouts, not only in the inline one: a rule written as `.fui-alert > …` goes through it. AI Relay's `login-error.tsx` lays the icon out by hand and no longer needs to.
+
 ### How overlays arrive and leave
 
 - Everything that comes over the page fades and comes 4 px from the side it belongs to in 150 ms, and leaves in 100. A sheet no longer slides across its own width and a menu no longer grows. Reduced motion keeps the fade.

@@ -62,9 +62,9 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
   ),
 
   alert: () => (
-    <Alert variant="info" className="w-full max-w-[14rem] !px-3 !py-2">
-      <AlertTitle className="!text-xs">Quota at 80%</AlertTitle>
-      <AlertDescription className="!text-[11px]">Resets in 4 days.</AlertDescription>
+    <Alert tone="warning" className="w-full max-w-[14rem]">
+      <AlertTitle>Quota at 80%</AlertTitle>
+      <AlertDescription>It resets in 4 days.</AlertDescription>
     </Alert>
   ),
 
