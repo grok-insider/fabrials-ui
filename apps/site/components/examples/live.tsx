@@ -197,10 +197,13 @@ export function Note({
       return;
     }
     setState("working");
-    const said = await voice.current!.finish();
-    setNote((before) => \`\${before} \${said}\`.trim());
-    announce(said);
-    setState(null);
+    try {
+      const said = await voice.current!.finish();
+      setNote((before) => \`\${before} \${said}\`.trim());
+      announce(said);
+    } finally {
+      setState(null);
+    }
   };
   useHotkeys({
     "alt+d": { handler: press, whenTyping: true },
