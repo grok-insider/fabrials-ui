@@ -8,9 +8,11 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 
 - `ScrambleText`, `useScramble` and `scrambleFrame` are gone: render the text itself. `AgentThinking` and `ActivityDisclosure` still answer a new label, without code of yours: the words that are new fade in over 150 ms and the ones that were already there do not move. The class `fui-scramble-text` and the attribute `data-fui-scramble` go with them.
 - `Readout` is gone: write its text where it was, with `font-variant-numeric: tabular-nums` when it is a figure. A number whose change matters is a `NumberTicker`, a time is `RelativeTime` or `LocalTime`. The count of `SourceTally` is plain text now, and the class `fui-readout` matches nothing.
+- `Progress` loses `segments`, `onSegmentSelect` and `labels`, with the types `ProgressSegment`, `ProgressSegmentState` and `ProgressLabels`. A plan of known steps is `steps` with `value`, `max` and a `hint` that names the step: `<Progress label="Session" value={2} max={5} steps={5} showValue={false} hint="Reading" />`; `getAriaValueText` can still say "Step 3 of 5, Reading". A strip of keys is `StepControls` or a `ToggleGroup`. What nothing replaces: parts of different widths, and right, wrong and skipped told apart on the bar.
 
 ## Design
 
+- Components › Collections: `Progress` has no `segments`; `steps` is the plan of a task.
 - Components › Data: drop `Readout` from the list.
 
 ## Catalogue
@@ -19,10 +21,14 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 
 ## Skill
 
+- `references/layout.md`, the recipe of a session (`<Progress segments={steps} label="Session" />` and the sentence under it): `<Progress label="Session" value={done} max={steps.length} steps={steps.length} showValue={false} hint={steps[done].label} />`, and "`Progress steps` fills one segment for each step that is done; `hint` names the current one."
 - `references/components.md`: delete the rows of `ScrambleText`, `useScramble` and of `Readout`.
 
 ## Third party
 
 ## Requests
+
+- Radiant, "`Progress` has equal steps only: no weighted segments with their own state, no mark on the track": closed, the screens that asked for it left Radiant on 2026-11-23 (8db6bff). If they come back, so does the request.
+- 0.12 audit, "A `done` and a `correct` segment of `Progress` are both a solid fill": closed, the segments are gone.
 
 ## Tokens

@@ -742,93 +742,6 @@ test("StepControls: a pager without a play key, reset and speeds on request, wor
   assert.match(renderToStaticMarkup(<StepControls aria-labelledby="title" count={3} index={0} />), /aria-labelledby="title"/);
 });
 
-const SESSION = [
-  { id: "a", label: "Warm-up", weight: 2, state: "done" },
-  { id: "b", label: "Listening", weight: 4, state: "current" },
-  { id: "c", label: "Review" },
-] as const;
-
-test("Progress segments: still a progressbar, whose value names the current segment; each part has its width, state and words", () => {
-  const html = renderToStaticMarkup(<Progress hint="12 minutes left" label="Today's session" segments={SESSION} />);
-  assert.match(html, /^<div [^>]*role="progressbar"/);
-  assert.equal(attribute(html, "aria-valuenow"), "1");
-  assert.equal(attribute(html, "aria-valuemin"), "0");
-  assert.equal(attribute(html, "aria-valuemax"), "3");
-  assert.equal(attribute(html, "aria-valuetext"), "Step 2 of 3, Listening");
-  assert.equal(attribute(html, "data-variant"), "segments");
-  assert.equal(attribute(html, "class"), "fui-progress");
-  assert.match(html, /<span [^>]*class="fui-progress-label">Today(&#x27;|')s session<\/span>/);
-  const hint = html.match(/<p class="fui-progress-hint" id="([^"]+)">12 minutes left<\/p>/)![1]!;
-  assert.equal(attribute(html, "aria-describedby"), hint);
-  assert.match(
-    html,
-    /<ol class="fui-progress-parts"><li class="fui-progress-part" data-state="done" style="flex-grow:2" title="Warm-up"><span class="fui-sr-only">Warm-up, done<\/span><\/li><li aria-current="step" class="fui-progress-part" data-state="current" style="flex-grow:4" title="Listening"><span class="fui-sr-only">Listening, current<\/span><\/li><li class="fui-progress-part" data-state="todo" style="flex-grow:1" title="Review"><span class="fui-sr-only">Review, to do<\/span><\/li><\/ol>/,
-  );
-  assert.doesNotMatch(html, /fui-progress-track|fui-progress-value|<button|role="toolbar"/);
-  assert.equal(tags(html, /aria-current="step"/g).length, 1);
-});
-
-test("Progress segments: the value text without a current segment, in the reader's words and digits, or the host's own", () => {
-  const done = renderToStaticMarkup(<Progress aria-label="Session" segments={SESSION.map((segment) => ({ ...segment, state: "done" as const }))} />);
-  assert.equal(attribute(done, "aria-valuetext"), "3 of 3 done");
-  assert.equal(attribute(done, "aria-valuenow"), "3");
-  assert.equal(attribute(done, "aria-label"), "Session");
-  const quiz = renderToStaticMarkup(
-    <Progress
-      aria-label="Quiz"
-      segments={[
-        { label: "Q1", state: "correct" },
-        { label: "Q2", state: "incorrect" },
-        { label: "Q3", state: "skipped" },
-        { label: "Q4" },
-      ]}
-    />,
-  );
-  assert.equal(attribute(quiz, "aria-valuenow"), "3", "right, wrong and skipped are all settled");
-  assert.equal(attribute(quiz, "aria-valuetext"), "3 of 4 done");
-  assert.deepEqual(tags(quiz, /data-state="\w+"/g), ['data-state="correct"', 'data-state="incorrect"', 'data-state="skipped"', 'data-state="todo"']);
-  const french = renderToStaticMarkup(
-    <Progress
-      aria-label="Séance"
-      labels={{ step: (current, total, label) => `Étape ${current} sur ${total} : ${label}`, segment: (label, state) => `${label} (${state})` }}
-      locale="ar-EG"
-      segments={SESSION}
-    />,
-  );
-  assert.equal(attribute(french, "aria-valuetext"), "Étape ٢ sur ٣ : Listening");
-  assert.match(french, /Listening \(current\)/);
-  assert.equal(attribute(renderToStaticMarkup(<Progress aria-label="S" getAriaValueText={() => "mine"} segments={SESSION} />), "aria-valuetext"), "mine");
-  assert.equal(attribute(renderToStaticMarkup(<Progress aria-label="S" segments={SESSION} value={2} />), "aria-valuenow"), "2");
-  assert.match(renderToStaticMarkup(<Progress aria-label="S" segments={SESSION} showValue />), /<span [^>]*class="fui-progress-value">Step 2 of 3, Listening<\/span>/);
-  assert.match(renderToStaticMarkup(<Progress aria-label="S" segments={SESSION} size="sm" tone="success" />), /data-tone="success" data-size="sm"/);
-  // A weight that is not positive still draws a sliver; a ring ignores segments.
-  assert.match(renderToStaticMarkup(<Progress aria-label="S" segments={[{ label: "A", weight: 0 }]} />), /flex-grow:0\.01/);
-  assert.match(renderToStaticMarkup(<Progress aria-label="S" segments={SESSION} value={40} variant="ring" />), /fui-progress-ring/);
-});
-
-test("Progress segments as buttons: a toolbar of named buttons, not a progressbar", () => {
-  const html = renderToStaticMarkup(<Progress className="mine" hint="Go back to any question." label="Questions" onSegmentSelect={noop} segments={SESSION} />);
-  assert.doesNotMatch(html, /role="progressbar"|aria-valuenow|aria-valuetext|<ol|<li/);
-  assert.match(html, /^<div data-slot="progress" data-tone="neutral" data-variant="segments" class="fui-progress mine" data-interactive="">/);
-  const label = html.match(/<span class="fui-progress-label" data-slot="progress-label" id="([^"]+)">Questions<\/span>/)![1]!;
-  const hint = html.match(/<p class="fui-progress-hint" id="([^"]+)">/)![1]!;
-  const toolbar = html.match(/<div [^>]*role="toolbar"[^>]*>/)![0]!;
-  assert.match(toolbar, new RegExp(`aria-labelledby="${label}"`));
-  assert.match(toolbar, new RegExp(`aria-describedby="${hint}"`));
-  assert.match(toolbar, /class="fui-progress-parts"/);
-  assert.doesNotMatch(toolbar, /aria-label=/);
-  const buttons = tags(html, /<button [^>]*>/g);
-  assert.equal(buttons.length, 3);
-  assert.match(buttons[1]!, /aria-current="step"/);
-  assert.match(buttons[1]!, /data-state="current"/);
-  assert.match(buttons[1]!, /style="flex-grow:4"/);
-  assert.match(html, /<span class="fui-sr-only">Listening, current<\/span><\/button>/);
-  // Without a label the group still has a name: the host's, or the default.
-  assert.match(renderToStaticMarkup(<Progress aria-label="Quiz" onSegmentSelect={noop} segments={SESSION} />).match(/<div [^>]*role="toolbar"[^>]*>/)![0]!, /aria-label="Quiz"/);
-  assert.match(renderToStaticMarkup(<Progress onSegmentSelect={noop} segments={SESSION} />).match(/<div [^>]*role="toolbar"[^>]*>/)![0]!, /aria-label="Steps"/);
-  assert.doesNotMatch(renderToStaticMarkup(<Progress aria-label="Quiz" onSegmentSelect={noop} segments={SESSION} />).slice(0, 120), /^<div[^>]*aria-label/, "the name is the toolbar's, not the wrapper's");
-});
-
 test("Progress marks: ticks at their share of the track from its start, spoken as the bar's description", () => {
   const html = renderToStaticMarkup(
     <Progress
@@ -862,9 +775,9 @@ test("Progress marks: ticks at their share of the track from its start, spoken a
   assert.doesNotMatch(renderToStaticMarkup(<Progress aria-label="x" marks={[{ value: 15, label: "mid" }]} value={12} />), /data-captions/);
 });
 
-test("Progress: a bar without segments or marks is what it was, and a ring takes no marks", () => {
+test("Progress: a bar without marks has no rail, and a ring takes no marks", () => {
   const html = renderToStaticMarkup(<Progress aria-label="Quota used" value={42} />);
-  assert.doesNotMatch(html, /fui-progress-rail|fui-progress-mark|fui-progress-parts/);
+  assert.doesNotMatch(html, /fui-progress-rail|fui-progress-mark/);
   assert.match(html, /<div data-progressing="" data-slot="progress-track" class="fui-progress-track"><div [^>]*width:42%[^>]*data-slot="progress-indicator" class="fui-progress-indicator"/);
   assert.equal(attribute(html, "aria-describedby"), undefined);
   assert.doesNotMatch(renderToStaticMarkup(<Progress aria-label="x" marks={[]} value={12} />), /fui-progress-rail/);
@@ -1041,29 +954,13 @@ test("step controls: the play key shows its word, the chevrons turn with the pag
   assert.equal(forced('.fui-step-controls-speed[aria-pressed="true"]::after').background, "Highlight");
 });
 
-test("progress parts and marks: states read apart without colour, buttons are targets, marks are placed from the start", () => {
-  const line = declared(styles, ".fui-progress-part::before");
-  assert.equal(line["inset-block"], "calc(50% - var(--fui-progress-thickness) / 2 - var(--fui-progress-part-rise))");
-  assert.equal(line.background, "var(--border)");
-  const state = (name: string) => `.fui-progress-part[data-state="${name}"]::before`;
-  assert.equal(declared(styles, state("done")).background, "var(--fui-progress-fill)");
-  assert.equal(declared(styles, state("correct")).background, "var(--success)");
-  assert.equal(declared(styles, state("incorrect")).background, "repeating-linear-gradient(90deg, var(--destructive) 0 0.375rem, transparent 0.375rem 0.5625rem)");
-  assert.equal(declared(styles, state("skipped")).background, "repeating-linear-gradient(90deg, var(--muted-foreground) 0 0.125rem, transparent 0.125rem 0.375rem)");
-  assert.equal(declared(styles, '.fui-progress-part[data-state="current"]')["--fui-progress-part-rise"], "2px");
-  assert.equal(declared(styles, state("current")).border, "1.5px solid var(--foreground)");
-  assert.equal(declared(styles, "button.fui-progress-part")["block-size"], "1.5rem");
-  assert.equal(declared(styles, "button.fui-progress-part", "(pointer: coarse)")["block-size"], "2.75rem");
+test("progress marks are placed from the start of the track", () => {
   const mark = declared(styles, ".fui-progress-mark");
   assert.equal(mark["inset-inline-start"], "var(--fui-progress-mark-at)");
   assert.equal(mark["inline-size"], "0");
   assert.equal(declared(styles, ".fui-progress-mark-tick")["block-size"], "calc(var(--fui-progress-thickness) + 0.375rem)");
   for (const align of ["start", "end"]) assert.equal(declared(styles, `.fui-progress-mark[data-align="${align}"] .fui-progress-mark-caption`)["align-self"], `flex-${align}`);
   assert.ok(declared(styles, ".fui-progress-rail[data-captions]")["padding-block-end"]);
-  assert.equal(forced('.fui-progress-part:is([data-state="done"], [data-state="correct"])::before').background, "Highlight");
-  assert.equal(forced(state("incorrect"))["forced-color-adjust"], "none");
-  assert.equal(forced(state("incorrect")).background, "repeating-linear-gradient(90deg, CanvasText 0 0.375rem, transparent 0.375rem 0.5625rem)");
-  assert.equal(forced(state("current")).border, "2px solid Highlight");
   assert.equal(forced(".fui-progress-mark-tick").background, "CanvasText");
 });
 

@@ -13,7 +13,6 @@ import {
   StepControls,
   TextDiff,
   useStepPlayer,
-  type ProgressSegment,
   type TextRange,
 } from "@fabrials/ui";
 import { Block, Frame, Page } from "./story-frame";
@@ -57,35 +56,6 @@ function Evening() {
         Picked: {value ?? "nothing yet"}
       </p>
       <Input aria-label="Notes" placeholder="Notes" />
-    </div>
-  );
-}
-
-const SESSION: ProgressSegment[] = [
-  { id: "warm", label: "Warm-up", weight: 2, state: "done" },
-  { id: "new", label: "New words", weight: 5, state: "done" },
-  { id: "listen", label: "Listening", weight: 4, state: "current" },
-  { id: "speak", label: "Speaking", weight: 3 },
-  { id: "review", label: "Review", weight: 6 },
-];
-
-const QUIZ: ProgressSegment[] = [
-  { id: "q1", label: "Question 1", state: "correct" },
-  { id: "q2", label: "Question 2", state: "incorrect" },
-  { id: "q3", label: "Question 3", state: "skipped" },
-  { id: "q4", label: "Question 4", state: "current" },
-  { id: "q5", label: "Question 5" },
-  { id: "q6", label: "Question 6" },
-];
-
-function Quiz() {
-  const [picked, setPicked] = useState<number | null>(null);
-  return (
-    <div style={stack}>
-      <Progress hint="Go back to any question." label="Questions" onSegmentSelect={setPicked} segments={QUIZ} />
-      <p data-testid="quiz-picked" style={note}>
-        Opened: {picked == null ? "none" : QUIZ[picked]!.label}
-      </p>
     </div>
   );
 }
@@ -314,13 +284,9 @@ function Bench() {
           <LivePlayer />
         </Frame>
       </Block>
-      <Block title="Progress in segments" description="The blocks of a session, each as wide as its minutes; the questions of a quiz as buttons; and a mark on an ordinary bar.">
+      <Block title="A mark on a progress bar" description="Where the shortest test ends, on an ordinary bar.">
         <Frame width={520}>
           <div style={stack}>
-            <Progress hint="About 12 minutes left" label="Today's session" segments={SESSION} />
-            <Progress aria-label="Session, small" segments={SESSION} size="sm" tone="success" />
-            <Progress aria-label="Session, done" segments={SESSION.map((segment) => ({ ...segment, state: "done" as const }))} size="lg" />
-            <Quiz />
             <Progress
               hint="The test stops when it is sure, between 10 and 25 questions."
               label="Placement test"

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Progress } from "@fabrials/ui";
 import { Showcase } from "../showcase";
@@ -49,57 +48,6 @@ export const UnknownTotal: Story = {
       <Progress {...args} />
     </div>
   ),
-};
-
-const SESSION = [
-  { id: "warm", label: "Warm-up", weight: 2, state: "done" },
-  { id: "new", label: "New words", weight: 5, state: "done" },
-  { id: "listen", label: "Listening", weight: 4, state: "current" },
-  { id: "speak", label: "Speaking", weight: 3 },
-  { id: "review", label: "Review", weight: 6 },
-] as const;
-
-/** A session in segments: a block for each part of the plan, as wide as the minutes it takes, the current one standing taller. */
-export const Segments: Story = {
-  name: "Segments",
-  parameters: { layout: "padded" },
-  render: () => (
-    <div style={{ display: "grid", gap: "var(--fui-space-6)", maxWidth: "32rem" }}>
-      <Progress hint="About 12 minutes left." label="Today's session" segments={SESSION} />
-      <Progress aria-label="A short session" segments={SESSION.slice(0, 3)} size="sm" />
-      <Progress aria-label="A finished session" segments={SESSION.map((segment) => ({ ...segment, state: "done" as const }))} size="lg" />
-    </div>
-  ),
-};
-
-/** The questions of a quiz: each one a button that opens it, with the state it ended in. Arrow keys move, Home and End reach the ends. */
-export const SegmentButtons: Story = {
-  name: "Segments that open a step",
-  parameters: { layout: "padded" },
-  render: () => {
-    function Quiz() {
-      const [picked, setPicked] = useState<string | null>(null);
-      return (
-        <div style={{ display: "grid", gap: "var(--fui-space-3)", maxWidth: "32rem" }}>
-          <Progress
-            hint="Go back to any question."
-            label="Questions"
-            onSegmentSelect={(index) => setPicked(["One", "Two", "Three", "Four", "Five", "Six"][index] ?? null)}
-            segments={[
-              { id: "q1", label: "Question 1", state: "correct" },
-              { id: "q2", label: "Question 2", state: "incorrect" },
-              { id: "q3", label: "Question 3", state: "skipped" },
-              { id: "q4", label: "Question 4", state: "current" },
-              { id: "q5", label: "Question 5" },
-              { id: "q6", label: "Question 6" },
-            ]}
-          />
-          <p style={{ margin: 0, color: "var(--muted-foreground)", fontSize: "var(--fui-text-xs)" }}>Opened: {picked ?? "none"}</p>
-        </div>
-      );
-    }
-    return <Quiz />;
-  },
 };
 
 /** Marks on the track: where a test may end, where it usually ends. The one with `caption` shows its words under the bar. */
