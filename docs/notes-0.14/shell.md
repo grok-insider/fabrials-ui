@@ -213,4 +213,18 @@ Nothing to add or remove.
 
 ## Tokens
 
-- `--fui-sidebar-active: var(--fui-fill-hover)`. Today it is `--fui-fill`, which is the grey of a row under the pointer (31 against 32 of 255 in dark, 230 against 232 in light), so only the ink of the icon tells the current row from the hovered one. With it they are 42 against 32, and 220 against 232.
+Two lines, together:
+
+- `--fui-sidebar-active: var(--fui-fill-hover)`. Today it is `--fui-fill`, which is the grey of a row under the pointer (31 against 32 of 255 in dark, 230 against 232 in light), so only the ink of the icon tells the current row from the hovered one.
+- `--sidebar-accent: var(--fui-fill)`. Today it is `--accent`, an opaque tone made for the ground of a sidebar. In the popover of a switcher it is wrong: in light, the row under the pointer (232) is darker than the current one (241).
+
+Seen with the final sheet in both themes, on a sidebar and in the popover of the switcher:
+
+| | Tone of 255: ground, under the pointer, current | Contrast of the current row's name | And of a count in it |
+| --- | --- | --- | --- |
+| Sidebar, dark | 10, 31, 42 | 12.60 | 4.98 |
+| Sidebar, light | 244, 230, 220 | 14.52 | 5.19 |
+| Popover, dark | 24, 43, 54 | 10.60 | 4.19 |
+| Popover, light | 255, 241, 230 | 15.95 | 5.70 |
+
+The one below 4.5 is a muted count in the current row of a popover, in dark: no recipe has one. A product that adds it gives the count the ink of the row. A product that sets either token keeps its own tone.
