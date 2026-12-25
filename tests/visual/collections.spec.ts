@@ -86,6 +86,24 @@ test("a virtual listbox draws only what is on screen and reaches the last of 10 
   expect(row!.y + row!.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
 });
 
+test("a click chooses the row under the pointer, also in a list that was scrolled before it ever had the focus", async ({ page }) => {
+  await open(page, "tests-collections--lists");
+  const list = page.getByRole("listbox", { name: "Sync log" });
+  await list.hover();
+  await page.mouse.wheel(0, 3000);
+  const top = () => list.evaluate((node) => node.scrollTop);
+  await expect.poll(top).toBe(3000);
+  const box = (await list.boundingBox())!;
+  const [x, y] = [box.x + 60, box.y + box.height / 2];
+  const under = await page.evaluate(([left, up]) => document.elementFromPoint(left!, up!)!.closest<HTMLElement>("[role=option]")!.dataset.index!, [x, y]);
+  await page.mouse.click(x, y);
+  await expect(list.getByRole("option", { selected: true })).toHaveAttribute("data-index", under);
+  expect(await top()).toBe(3000);
+  // The keyboard goes on from there.
+  await page.keyboard.press("ArrowDown");
+  await expect(list.getByRole("option", { selected: true })).toHaveAttribute("data-index", String(+under + 1));
+});
+
 test("a virtual listbox that began empty has its message on the line of the rows, and draws the ones it is scrolled to", async ({ page }) => {
   await open(page, "tests-collections--lists");
   const start = (part: Locator) => part.evaluate((node) => node.getBoundingClientRect().left);

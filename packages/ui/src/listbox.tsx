@@ -237,7 +237,8 @@ export function ListBox<T>({
   const keydown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || keys.length === 0) return;
-    const from = activeIndex < 0 ? -1 : activeIndex;
+    // Where no row is active yet, the keys start from the chosen one.
+    const from = activeIndex < 0 ? keys.findIndex((key) => chosen.has(key)) : activeIndex;
     const command = event.ctrlKey || event.metaKey;
     const moves: Record<string, () => number> = {
       ArrowDown: () => enabledFrom(from + 1, 1),
@@ -365,7 +366,8 @@ export function ListBox<T>({
       onKeyDown={keydown}
       onFocus={(event) => {
         onFocus?.(event);
-        if (event.target === event.currentTarget && activeIndex < 0 && keys.length > 0) {
+        // Not for a pointer: its click says which row, and showing another one first would move that row away from under it.
+        if (event.target === event.currentTarget && activeIndex < 0 && event.currentTarget.matches(":focus-visible")) {
           const first = chosen.size ? keys.findIndex((key) => chosen.has(key)) : enabledFrom(0, 1);
           if (first >= 0) activate(first);
         }
