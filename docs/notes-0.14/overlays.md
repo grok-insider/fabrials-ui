@@ -166,6 +166,7 @@ A status that takes a sentence is a `Popover` behind a ghost button named with i
 - **An inline notice is 44 px high with an action and without one** (it was 56 and 46), and 52 on a touch screen (68 and 46). The action is on the line of the title.
 - **Everything starts at one x.** A third child no longer falls under the icon, and a sentence with a link or some code in it is a sentence: each piece had a row to itself, as in Web's `admin/layout.tsx` and `reset-password-form.tsx`.
 - The words are 14 px on lines of 20 in a page of any text size, and a description with no title over it reads in ink.
+- In forced colours every glyph has the ink of the words beside it, in a notice, a toast, a question and a row, and so has an icon of yours. It kept the ink of the page's theme, which on a palette of the other kind was 1.6 to 2.9 to 1.
 - The children are inside `.fui-alert-body` in both layouts, not only in the inline one: a rule written as `.fui-alert > …` goes through it. AI Relay's `login-error.tsx` lays the icon out by hand and no longer needs to.
 
 ### How overlays arrive and leave
@@ -189,6 +190,7 @@ Sentences of `DESIGN.md` that change, with what to write instead.
 - **Components**, Overlays: "Dialog, AlertDialog, Sheet, Drawer (the sheet of a phone, which goes with the finger), DropdownMenu (with submenus), ContextMenu, ImageViewer (a dark stage in both themes), Tooltip, Popover (with `PopoverClose`), HoverCard, Command (with CommandTrigger), ConfirmDialog (and `useConfirm` for a confirm you can await), Toaster (with `toast`), ZoomPan (a viewport that zooms anything)." `StatusPopover` goes, and Drawer and Toaster come in.
 - **Components**, Patterns: "SidePanel (a docked detail pane, a sheet on a phone)" is "SidePanel (the detail of a row: docked, or a sheet on a phone, and one element at both)". "InlineConfirm (a question in place, for "End the session early?")" stays.
 - **Components**, after the lists: "Rows are one thing in every list that floats: 32 px, a neutral fill under the pointer or the keys, a tick on what is on, and one line where everything that ends a row ends."
+- **Forced colors**, at the end: "An `svg` with a colour of its own is not repainted, so its family lets it inherit there."
 
 ## Catalogue
 
@@ -282,5 +284,6 @@ Elsewhere:
 - **A bar that is dragged.** The edge of a `SidePanel` is neutral under the pointer and Stormlight only with the focus. `ResizableHandle` (`card.css`) turns Stormlight under the pointer too.
 - **`"mod"` in a shortcut.** The example "With its shortcut" of `IconButton` (`examples/actions.tsx`) writes `["⌘", "K"]`, which a PC prints as well. It is `["mod", "K"]` now.
 - **The settings dialog.** `SettingsDialogPage` (`stories/overlays.stories.tsx`) holds vertical `Tabs`, which have no rail and no inset of their own since *controls*. In a wide window their words stand 12 px to the left of the title, and the first tab touches the line of the header. That `TabsList` wants a padding of `calc(var(--fui-dialog-pad) - 0.75rem)`, as it has on a phone.
+- **Icons in forced colours.** Three more families give an `svg` a colour of its own and no form for forced colours: `sidebar.css`, `navigation.css` and `activity.css`. With the page in the dark theme and a light palette the icon of the current row of a sidebar, and the one of a live activity, are 1.1 to 1 on the page, which nobody can see, and a sidebar folded to its icons has nothing but its bar for that row. They want `color: inherit` in a forced-colors block, as `menu.css` and `notice.css` have, and `forced colors: a glyph is in the ink of the words beside it` in `overlays.spec.ts` is the test to copy.
 - **Counting icons.** An `Alert` whose host passes its own icon keeps the glyph of its tone in the page, hidden by CSS. A browser test counts what is seen (`svg:visible`), as `answers-012.spec.ts` does.
 - **axe and an open menu.** `menu-rows` and `menu-rows-rtl` photograph an open menu. Base UI puts a hidden stop before and after it, which axe reports (`aria-hidden-focus`): `audit` of `tests/visual/references.ts` wants `.exclude("[data-base-ui-focus-guard]")`, as `references-012.spec.ts` has here.

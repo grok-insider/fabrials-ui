@@ -296,5 +296,13 @@
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
+    /* An svg with a colour of its own is not repainted: these take that of the words beside them. */
+    .fui-menu-item svg,
+    .fui-menu-item[data-destructive] svg,
+    .fui-command-item svg,
+    .fui-command-item .fui-command-check,
+    .fui-command-input-icon {
+      color: inherit;
+    }
   }
 }

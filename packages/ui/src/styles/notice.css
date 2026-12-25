@@ -523,4 +523,12 @@
   .fui-toast-content[data-described] > .fui-toast-close {
     margin-block-end: calc(-1 * var(--fui-space-2));
   }
+  @media (forced-colors: active) {
+    /* An svg with a colour of its own is not repainted: the glyph of a tone takes that of the words beside it. */
+    .fui-alert-body > svg,
+    .fui-confirm-error > svg,
+    .fui-toast-glyph > svg {
+      color: inherit;
+    }
+  }
 }

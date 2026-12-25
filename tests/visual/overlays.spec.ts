@@ -669,6 +669,25 @@ test.describe("on a touch screen", () => {
   });
 });
 
+test("forced colors: a glyph is in the ink of the words beside it, in a page whose theme is not that of the system", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  for (const [id, beside, least] of [
+    ["tests-feedback--notices", ".fui-alert-body", 8],
+    ["tests-toast--notices", ".fui-toast-glyph", 2],
+    ["tests-overlays--question-with-details", ".fui-confirm-error", 1],
+    ["tests-behaviour--menu-rows", ".fui-menu-item", 6],
+    ["tests-commands--palette", ".fui-command-item", 2],
+    ["tests-commands--palette", ".fui-command-input-wrapper", 1],
+  ] as const) {
+    await openTheme(page, id, "dark");
+    const inks = await page.locator(`${beside} > svg:visible`).evaluateAll((all) =>
+      all.filter((glyph) => !glyph.closest(".fui-loading")).map((glyph) => [getComputedStyle(glyph).color, getComputedStyle(glyph.parentElement!).color]),
+    );
+    expect(inks.length, `${id} ${beside}`).toBeGreaterThanOrEqual(least);
+    for (const [glyph, words] of inks) expect(glyph, `${id} ${beside}`).toBe(words);
+  }
+});
+
 test("AuthLayout: beside help the card anchors to the start of its column, the corner action sits at the top end, the email field is the first stop", async ({ page }) => {
   await open(page, "patterns-sign-in--aside-auto");
   const geometry = async () =>
