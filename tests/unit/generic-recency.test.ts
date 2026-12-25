@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RECENCY_LABELS, groupByRecency, recencyGroupFor } from "../../packages/ui/src/index";
+import { groupByRecency } from "../../packages/ui/src/index";
+import { RECENCY_LABELS, recencyGroupFor } from "../../packages/ui/src/recency";
 
 const now = new Date(2026, 8, 26, 15, 0, 0);
 

@@ -48,18 +48,18 @@ import {
   Table,
   ThemeSwitcher,
   WorkspaceShell,
-  firstDayOfWeek,
   formatCount,
   groupByRecency,
   localeTag,
   plural,
-  recencyGroupFor,
   useLabels,
   useLocale,
   useProvidedLocale,
   type FabrialsLabels,
   type PluralForms,
 } from "../../packages/ui/src/index";
+import { firstDayOfWeek } from "../../packages/ui/src/dates";
+import { recencyGroupFor } from "../../packages/ui/src/recency";
 import {
   AgentThinking,
   AttachmentChip,

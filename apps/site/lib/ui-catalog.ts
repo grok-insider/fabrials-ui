@@ -1707,7 +1707,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "Recency groups",
     "Collections",
     "Groups a history by Today, Yesterday, Previous 7 days, Previous 30 days, then month.",
-    ["groupByRecency", "RECENCY_LABELS", "TruncatedText"],
+    ["groupByRecency"],
     [
       ["items", "readonly T[]", "Records to group, in the order to keep inside each group."],
       ["getDate", "(item) => Date", "Reads the date of one record. Strings and numbers work too."],

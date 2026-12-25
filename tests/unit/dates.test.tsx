@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Calendar, DatePicker, DateRangePicker, Field, firstDayOfWeek, matchesDate, parseISODate, toISODate } from "@fabrials/ui";
+import { Calendar, DatePicker, DateRangePicker, Field, parseISODate, toISODate } from "@fabrials/ui";
+import { firstDayOfWeek, matchesDate } from "../../packages/ui/src/dates";
 
 const TODAY = new Date(2026, 10, 5);
 const NOV_12 = new Date(2026, 10, 12);

@@ -13,6 +13,9 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `SPEEDS`, `stepSpeed`, `bufferedEnd`, `keyAction`, `mayAnimate`, `playbackProblem`, `preloadTargets`, `galleryLayout`, `GalleryLayout`, `PlayerAction` | `VideoPlayer`, `AudioPlayer`, `AnimatedImage`, `MediaGrid` and `ImageViewer` decide it inside |
 | `clamp`, `zoomLimit`, `ZOOM_STEP`, `focusOf`, `scrollToKeep`, `panDelta`, `isDrag`, `DRAG_SLOP`, `swipeStep`, `SWIPE_DISTANCE`, `dragAxis`, `AXIS_SLOP`, `dragDown`, `closesOnRelease`, `CLOSE_DISTANCE`, `FLICK_SPEED`, `FLICK_DISTANCE`, `isDoubleTap`, `DOUBLE_TAP_TIME`, `DOUBLE_TAP_DISTANCE` | `ImageViewer` and `ZoomPan` |
 | `acceptsFile`, `sortFiles`, `carriesFiles`, `draggedFilesRefused` | `accept`, `maxSize` and `maxFiles` of `Dropzone`, `DropOverlay` and `useAttachments`, which report each refused file with its reason |
+| `isSameDay(a, b)` | `toISODate(a) === toISODate(b)` |
+| `matchesDate`, `firstDayOfWeek` | `disabled` and `weekStartsOn` of `Calendar`, `DatePicker` and `DateRangePicker`. The week of a reader starts where their locale says unless `weekStartsOn` is given |
+| `recencyGroupFor`, `RECENCY_LABELS` | `groupByRecency(items, getDate)`, with your own words for some or all of its buckets in `labels` |
 | `formatClock(seconds)` | `formatDuration(seconds * 1000)`. The note of the formatters gave it until 0.15 |
 
 ### What has one address now
