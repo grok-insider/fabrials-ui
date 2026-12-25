@@ -188,17 +188,19 @@ function Bench() {
           <PrivateHistoryView fetchPage={fails} heading={false} />
         </div>
       </Block>
-      <Block title="An API key" description="The form, and the fields it is made of, locked to an identity.">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))", gap: "var(--fui-space-4)", alignItems: "start" }}>
-          <Frame>
-            <ApiKeyForm onSave={async () => {}} />
-          </Frame>
-          <Frame>
-            <ApiKeyFields alias="ada-work" lockedIdentity onAliasChange={() => {}} onProviderChange={() => {}} provider="openai" />
-          </Frame>
-          <Frame>
-            <ApiKeyForm onSave={refusesTheKey} />
-          </Frame>
+      <Block title="An API key" description="The form, one that is refused, and the fields it is made of: for an account there is, with a key that was refused, and while it is saved.">
+        <div style={COLUMNS}>
+          <ApiKeyForm onSave={async () => {}} />
+          <ApiKeyForm onSave={refusesTheKey} />
+          <ApiKeyFields
+            alias="ada-work"
+            error="The provider refused the key. Check it and try again."
+            lockedIdentity
+            onAliasChange={() => {}}
+            onProviderChange={() => {}}
+            provider="openai"
+          />
+          <ApiKeyFields alias="ada-work" onAliasChange={() => {}} onProviderChange={() => {}} onSecretChange={() => {}} pending provider="openai" secret="sk-ada-0000-1111" />
         </div>
       </Block>
       <Block title="A migration" description="The sessions to come and the ones that have been, none yet, the first ones on their way, and an answer that did not come.">

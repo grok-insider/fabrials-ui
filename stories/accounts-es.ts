@@ -7,7 +7,9 @@ export const es = {
   apiKeyFields: {
     provider: "Proveedor",
     account: "Nombre de la cuenta",
+    accountHint: "Letras, números, guiones y guiones bajos.",
     secret: "Clave de API",
+    showSecret: "Mostrar la clave de API",
   },
   apiKeyForm: {
     title: "Conectar con una clave de API",

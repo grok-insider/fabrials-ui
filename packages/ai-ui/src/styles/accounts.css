@@ -117,41 +117,6 @@
   .fb-error {
     color: var(--fui-danger-ink);
   }
-  .fb-heading {
-    margin-block-end: var(--fui-space-6);
-  }
-  .fb-heading :is(h1, h2, h3, h4, h5, h6) {
-    font-size: var(--fui-text-title);
-    font-weight: 600;
-    margin-block-end: var(--fui-space-2);
-  }
-  .fb-heading p {
-    color: var(--muted-foreground);
-    margin: 0;
-    line-height: 1.6;
-  }
-  .fb-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: var(--fui-space-4);
-  }
-  .fb-content-layout {
-    display: grid;
-    gap: var(--fui-space-4);
-  }
-  .fb-card-layout > .fui-disclosure-summary {
-    padding-inline: var(--fui-space-4);
-  }
-  .fb-card-layout > header :is(h1, h2, h3, h4, h5, h6) {
-    margin-block: 0;
-    font-size: var(--fui-text-md);
-    font-weight: 600;
-  }
-  details.fb-card-layout {
-    border: 1px solid var(--border);
-    border-radius: var(--fui-radius-lg);
-    background: var(--card);
-  }
   /* What is compared or copied letter by letter. Beside words it is a little smaller, so that it looks as large as they do. */
   .fb-mono {
     font-family: var(--fui-font-mono);
@@ -160,14 +125,13 @@
   code.fb-mono {
     font-size: 0.92em;
   }
+  /* A form in one column, and what else is read from top to bottom at its width. A product writes its own with it too. */
   .fb-form {
-    max-inline-size: 40rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-4);
+    max-inline-size: 40rem;
     min-inline-size: 0;
-  }
-  .fb-form > .fui-button {
-    justify-self: start;
   }
   .fb-form > .fui-section-header {
     margin-block-end: 0;
@@ -176,22 +140,6 @@
   .fb-copied {
     display: flex;
     gap: var(--fui-space-2);
-  }
-  .fb-form label {
-    display: grid;
-    gap: var(--fui-space-2);
-  }
-  .fb-form label:has(> input[type="checkbox"]) {
-    grid-template-columns: 1.25rem minmax(0, 1fr);
-    align-items: start;
-    min-block-size: 2.75rem;
-    padding-block: var(--fui-space-2);
-    line-height: 1.5;
-    cursor: pointer;
-  }
-  .fb-form label:has(> input[type="checkbox"]:disabled) {
-    cursor: default;
-    color: var(--muted-foreground);
   }
   /* A piece made of blocks, 24 px apart: the gap is the margin of its header too. */
   .fb-stack {
@@ -205,9 +153,6 @@
   .fb-consumption {
     --fui-item-inset: 0px;
     container: fb-consumption / inline-size;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--fui-space-6);
   }
   /* Three figures in two columns: the last one takes the row that it would leave half empty. */
   @container fb-consumption (min-width: 19rem) and (max-width: 28.49rem) {
@@ -307,7 +252,6 @@
   }
   /* The list of a history: its rows stand on the page, on the line of the title. */
   .fb-history {
-    --fui-item-inset: 0px;
     gap: var(--fui-space-4);
   }
   .fb-history > .fui-button {

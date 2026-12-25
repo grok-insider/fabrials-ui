@@ -47,35 +47,47 @@ references("accounts", "tests-accounts-and-usage--pieces", { now: NOW, prepare: 
 test("the key form is a keyboard form: three fields in order, Enter saves, the key is a password and is emptied", async ({ page }) => {
   await open(page);
   const form = block(page, "An API key").locator("form").first();
-  const provider = form.getByLabel("Provider");
   const alias = form.getByLabel("Account name");
-  const key = form.getByLabel("API key");
+  const key = form.getByLabel("API key", { exact: true });
   await expect(key).toHaveAttribute("type", "password");
-  await provider.focus();
+  await form.getByLabel("Provider").focus();
   await page.keyboard.press("Tab");
   await expect(alias).toBeFocused();
+  // The browser refuses a name that the relay would refuse, and the line under the field says what it can be.
+  const refused = () => alias.evaluate((field: HTMLInputElement) => field.validity.patternMismatch);
+  await alias.fill("ada work");
+  expect(await refused()).toBe(true);
+  await expect(alias).toHaveAccessibleDescription("Letters, numbers, hyphens and underscores.");
+  await alias.fill("ada-work_2");
+  expect(await refused()).toBe(false);
   await page.keyboard.press("Tab");
   await expect(key).toBeFocused();
   await page.keyboard.type("sk-ada-0000-1111");
-  // Never in the page's own words, and never as a text field.
+  expect(await key.evaluate((field) => getComputedStyle(field).fontFamily)).toContain("IBM Plex Mono");
+  await page.keyboard.press("Tab");
+  await expect(form.getByRole("button", { name: "Show API key" })).toBeFocused();
+  // Never in the page's own words, and as a text field only while a person asks for it.
   await expect(page.getByText("sk-ada-0000-1111")).toHaveCount(0);
-  await alias.fill("ada-work");
-  await key.fill("sk-ada-0000-1111");
+  await page.keyboard.press("Space");
+  await expect(key).toHaveAttribute("type", "text");
   await key.press("Enter");
-  await expect(form.getByRole("status")).toHaveText("Saved openai/ada-work. The key has not been verified with the provider.");
+  await expect(form.getByRole("status")).toHaveText("Saved openai/ada-work_2. The key has not been verified with the provider.");
   await expect(key).toHaveValue("");
+  await expect(key).toHaveAttribute("type", "password");
+  await expect(key).toBeFocused();
 });
 
-test("a save that fails is announced in an alert, keeps the key in its field, and leaves the person where they were", async ({ page }) => {
+test("a save that fails is announced under the key, keeps the key in its field, and leaves the person where they were", async ({ page }) => {
   await open(page);
-  const form = block(page, "An API key").locator("form").last();
+  const form = block(page, "An API key").locator("form").nth(1);
   await form.getByLabel("Account name").fill("ada-work");
-  const key = form.getByLabel("API key");
+  const key = form.getByLabel("API key", { exact: true });
   await key.fill("sk-ada-0000-1111");
   const submit = form.getByRole("button", { name: "Save API key" });
   await submit.click();
   await expect(form.getByRole("alert")).toHaveText("The provider refused the key. Check it and try again.");
-  await expect(form.getByRole("status")).toHaveCount(0);
+  await expect(key).toHaveAccessibleDescription("The provider refused the key. Check it and try again.");
+  await expect(form.getByRole("status")).toHaveText("");
   // Nothing was thrown away: the key is still there, still a password, and the button is the thing under the focus.
   await expect(key).toHaveAttribute("type", "password");
   await expect(key).toHaveValue("sk-ada-0000-1111");

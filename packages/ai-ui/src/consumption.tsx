@@ -86,7 +86,7 @@ export function ConsumptionView({
   // A day is a date of the calendar and not a moment: it is the same one in every zone.
   const nameOf = (key: string) => (group === "daily" && formatDate(key, { format: "date", locale, timeZone: "UTC" })) || key;
   return (
-    <div {...props} className={classes("fb-consumption", className)}>
+    <div {...props} className={classes("fb-stack fb-consumption", className)}>
       <StatGroup>
         <Stat hint={text.recordedBy(total.unknown_token_records > 0)} label={text.tokens} value={formatCount(total.tokens, locale)} />
         <Stat hint={text.knownCostNote(total.partial)} label={text.knownCost} value={formatMoney(total.known_usd, { locale })} />

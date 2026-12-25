@@ -368,19 +368,21 @@ export function RoutingPolicyForm({
       />
       <Field label={text.threshold}>
         <Input
-          disabled={pending}
           max="100"
           min="0.01"
           onChange={(event) => setLimit(event.target.value)}
+          readOnly={pending}
           required
           step="any"
           type="number"
           value={limit}
         />
       </Field>
-      <Button disabled={!valid || !changed} loading={pending} loadingLabel={text.saving} type="submit">
-        {text.save}
-      </Button>
+      <div className="fui-actions">
+        <Button disabled={!valid || !changed} loading={pending} loadingLabel={text.saving} type="submit">
+          {text.save}
+        </Button>
+      </div>
     </form>
   );
 }

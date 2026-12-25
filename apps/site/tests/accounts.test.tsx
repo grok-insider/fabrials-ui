@@ -5,6 +5,8 @@ import type { ComponentProps } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  ApiKeyFields,
+  ApiKeyForm,
   HostedMigration,
   PrivateHistoryView,
   SynchronizedConsumption,
@@ -290,6 +292,75 @@ describe("PrivateHistoryView", () => {
     await three.answer(page(request1(3, "right")));
     await two.answer(page(request1(4, "late")));
     expect(screen.getByRole("listitem").textContent).toContain("right");
+  });
+});
+
+describe("ApiKeyForm", () => {
+  const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name, { exact: true });
+  const write = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
+  const submit = () => act(async () => void fireEvent.submit(field("API key").form!));
+
+  it("leaves the person in the field they sent it from, with the key there to correct and what is wrong beside it", async () => {
+    const { load: save, fail, answer } = request<void>();
+    render(<ApiKeyForm onSave={save} />);
+    write("Account name", " ada-work ");
+    write("API key", "sk-ada-0000-1111");
+    field("API key").focus();
+    await submit();
+    expect(save).toHaveBeenCalledExactlyOnceWith({ provider: "openai", alias: "ada-work", key: "sk-ada-0000-1111" });
+    expect(document.activeElement).toBe(field("API key"));
+    expect(field("API key").readOnly).toBe(true);
+    await submit();
+    expect(save).toHaveBeenCalledTimes(1);
+    await fail("The provider refused the key.");
+    const first = screen.getByRole("alert");
+    expect(first.textContent).toBe("The provider refused the key.");
+    expect(field("API key").getAttribute("aria-invalid")).toBe("true");
+    expect(field("API key").getAttribute("aria-describedby")).toBe(first.id);
+    expect(field("API key").value).toBe("sk-ada-0000-1111");
+    expect(document.activeElement).toBe(field("API key"));
+    // The same answer to a second try is said again, and a letter more in the key takes it back.
+    const said = first.firstChild;
+    await submit();
+    await fail("The provider refused the key.");
+    expect(screen.getByRole("alert").firstChild).not.toBe(said);
+    write("API key", "sk-ada-0000-1112");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(field("API key").hasAttribute("aria-invalid")).toBe(false);
+    await submit();
+    await answer(undefined);
+    expect(screen.getByRole("status").textContent).toBe("Saved openai/ada-work. The key has not been verified with the provider.");
+    expect(field("API key").value).toBe("");
+    expect(document.activeElement).toBe(field("API key"));
+  });
+
+  it("does not keep the key of one provider for another, nor the line about an account that is gone", async () => {
+    const accounts = [{ provider: "nous", alias: "ada-work" }];
+    const { rerender } = render(<ApiKeyForm accounts={accounts} onSave={async () => {}} />);
+    write("API key", "sk-ada-0000-1111");
+    fireEvent.change(field("Provider"), { target: { value: "nous" } });
+    expect(field("API key").value).toBe("");
+    write("Account name", "ada-work");
+    write("API key", "sk-ada-0000-1111");
+    await submit();
+    expect(screen.getByRole("status").textContent).toMatch(/^Saved nous\/ada-work\./);
+    rerender(<ApiKeyForm accounts={[]} onSave={async () => {}} />);
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  it("gives a form of the host's a key that the host does not hold, and shows one that it holds and cannot be written", () => {
+    const rest = { provider: "openai", alias: "ada-work", onProviderChange: () => {}, onAliasChange: () => {} };
+    const { rerender } = render(<form><ApiKeyFields {...rest} lockedIdentity /></form>);
+    expect(field("API key").readOnly).toBe(false);
+    write("API key", "sk-ada-0000-1111");
+    expect(Object.fromEntries(new FormData(field("API key").form!))).toEqual({ api_key: "sk-ada-0000-1111" });
+    rerender(<form><ApiKeyFields {...rest} key="held" secret="sk-ada-0000-1111" /></form>);
+    expect(field("API key").readOnly).toBe(true);
+    const show = screen.getByRole("button", { name: "Show API key" });
+    expect(field("API key").type).toBe("password");
+    fireEvent.click(show);
+    expect(field("API key").type).toBe("text");
+    expect(show.getAttribute("aria-pressed")).toBe("true");
   });
 });
 

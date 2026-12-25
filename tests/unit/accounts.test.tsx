@@ -129,7 +129,7 @@ test("a heading level a host asks for is the one it gets, and the headings insid
   assert.match(html(CASE("synchronized-consumption")), /<h1 class="fui-page-title">Local consumption<\/h1>.*<h2 class="fui-section-title">Consumption breakdown/);
   assert.match(html(<SynchronizedConsumption headingLevel={2} load={never} />), /<h2 class="fui-section-title">Local consumption<\/h2>.*<h3 [^>]*>Consumption breakdown/);
   assert.match(html(<PrivateHistoryView description="" fetchPage={never} headingLevel={3} />), /<h3 class="fui-section-title">Private history<\/h3>/);
-  assert.match(html(<ApiKeyForm onSave={async () => {}} headingLevel={4} />), /<h4>Connect with an API key<\/h4>/);
+  assert.match(html(<ApiKeyForm onSave={async () => {}} headingLevel={4} />), /<h4 [^>]*class="fui-card-title"[^>]*>Connect with an API key<\/h4>/);
   assert.match(html(CASE("hosted-migration")), /<h1 class="fui-page-title">Account migration<\/h1>.*<h2 [^>]*>Sessions<\/h2>/);
   const migration = <HostedMigration api={hostedApi} authorize={() => null} headingLevel={2} origin="https://relay.example.com" />;
   assert.match(html(migration), /<h2 class="fui-section-title">Account migration<\/h2>.*<h3 [^>]*>Sessions<\/h3>/);
@@ -148,7 +148,7 @@ test("a class name and any other prop reach the root, merged with the piece's ow
     ["consumption-view", "fb-consumption"],
     ["synchronized-consumption", "fb-stack"],
     ["private-history-view", "fb-history"],
-    ["api-key-form", "fui-card fb-card-layout"],
+    ["api-key-form", "fui-card"],
     ["api-key-fields", "fb-form"],
     ["hosted-migration", "fb-form"],
     ["migration-review-details", "fb-form"],

@@ -238,9 +238,11 @@ export function HostedMigration({
             <option value="localToHosted">{text.directions.localToHosted}</option>
           </NativeSelect>
         </Field>
-        <Button ref={createKey} {...asks("invitation", "create", create)}>
-          {text.create}
-        </Button>
+        <div className="fui-actions">
+          <Button ref={createKey} {...asks("invitation", "create", create)}>
+            {text.create}
+          </Button>
+        </div>
         {invitation && !invitationOver && (
           <>
             <p className="fb-note">

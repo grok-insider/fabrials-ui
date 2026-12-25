@@ -354,12 +354,17 @@ export const apiKeyFormLabels: ApiKeyFormLabels = {
 export type ApiKeyFieldsLabels = {
   provider: string;
   account: string;
+  /** What a name can be made of, under its field. */
+  accountHint: string;
   secret: string;
+  showSecret: string;
 };
 export const apiKeyFieldsLabels: ApiKeyFieldsLabels = {
   provider: "Provider",
   account: "Account name",
+  accountHint: "Letters, numbers, hyphens and underscores.",
   secret: "API key",
+  showSecret: "Show API key",
 };
 
 export type HostedMigrationLabels = {
