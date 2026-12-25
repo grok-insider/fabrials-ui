@@ -330,64 +330,52 @@
       color: HighlightText;
     }
   }
-  /* A reading in the label voice. The tone is a tint, an edge and an icon; nothing flashes. */
+  /* The deadline: its glyph and its figure take the ink of the tone. The tone changes nothing else, so the clock never moves. */
   .fui-countdown {
-    --fui-countdown-tone: var(--foreground);
-    --fui-countdown-ink: var(--muted-foreground);
-    --fui-countdown-figure: var(--foreground);
     position: relative;
     display: inline-flex;
     align-items: center;
     max-inline-size: 100%;
     min-block-size: 1.75rem;
     padding-inline: var(--fui-space-2);
-    border: 1px solid transparent;
     border-radius: var(--fui-radius-sm);
-    background: var(--fui-surface-inset);
-    color: var(--fui-countdown-ink);
-    font-family: var(--fui-font-label);
+    background: var(--fui-fill);
     font-size: var(--fui-text-label);
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
+    line-height: 1.25rem;
     vertical-align: middle;
     white-space: nowrap;
-    transition:
-      background-color var(--fui-duration-slow) var(--fui-ease),
-      border-color var(--fui-duration-slow) var(--fui-ease),
-      color var(--fui-duration-slow) var(--fui-ease);
   }
   .fui-countdown[data-tone="low"] {
-    --fui-countdown-tone: var(--warning);
     --fui-countdown-ink: var(--fui-warning-ink);
-    --fui-countdown-figure: var(--fui-warning-ink);
   }
   .fui-countdown[data-tone="urgent"] {
-    --fui-countdown-tone: var(--destructive);
     --fui-countdown-ink: var(--fui-danger-ink);
-    --fui-countdown-figure: var(--fui-danger-ink);
-  }
-  .fui-countdown:is([data-tone="low"], [data-tone="urgent"]) {
-    border-color: color-mix(in oklab, var(--fui-countdown-tone) var(--fui-tint-edge), var(--card));
-    background: color-mix(in oklab, var(--fui-countdown-tone) var(--fui-tint-strength), var(--card));
   }
   .fui-countdown-timer {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--fui-space-1-5);
     min-inline-size: 0;
   }
   .fui-countdown-icon {
-    flex-shrink: 0;
+    flex: none;
+    align-self: center;
     inline-size: 0.875rem;
     block-size: 0.875rem;
+    color: var(--fui-countdown-ink, var(--muted-foreground));
   }
   .fui-countdown-label {
     overflow: hidden;
+    color: var(--muted-foreground);
     text-overflow: ellipsis;
   }
+  .fui-countdown[data-done] .fui-countdown-label {
+    color: var(--foreground);
+  }
   .fui-countdown-clock {
-    color: var(--fui-countdown-figure);
+    color: var(--fui-countdown-ink, var(--foreground));
     font-size: var(--fui-text-sm);
+    font-variant-numeric: tabular-nums;
     font-weight: var(--fui-weight-medium);
   }
   .fui-countdown[data-size="sm"] {
@@ -399,19 +387,12 @@
     block-size: 0.75rem;
   }
   .fui-countdown[data-size="sm"] .fui-countdown-clock {
-    font-size: var(--fui-text-label);
+    font-size: inherit;
   }
   @media (forced-colors: active) {
-    /* The tone keeps its icon; its edge says the rest: plain, dashed while time runs low, heavy when it is nearly up. */
     .fui-countdown {
-      border-color: CanvasText;
-    }
-    .fui-countdown[data-tone="low"] {
-      border-style: dashed;
-    }
-    .fui-countdown[data-tone="urgent"] {
-      border-width: 2px;
-      padding-inline: calc(var(--fui-space-2) - 1px);
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
     }
   }
 }

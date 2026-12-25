@@ -108,7 +108,7 @@ export function formatBytes(first: number | string | null | undefined, second?: 
 /* Durations */
 
 export type DurationOptions = {
-  /** `clock` is "1:04:59", `short` is "0.4s", "1m 04s" and "1h 02m", `spoken` is "1 minute 5 seconds". */
+  /** `clock` is "1:04:59" and has no days, `short` is "0.4s", "1m 04s", "1h 02m" and "1d 02h", `spoken` is "1 minute 5 seconds". */
   style?: "clock" | "short" | "spoken";
   locale?: Intl.LocalesArgument;
   /** Time that has passed rounds down; what is left rounds up, or a countdown would say 0:00 a second early. */
@@ -117,6 +117,8 @@ export type DurationOptions = {
   hours?: "auto" | "always" | "never";
   /** "04:59" instead of "4:59". */
   padMinutes?: boolean;
+  /** Whether `short` writes tenths under ten seconds. Off for a clock that ticks once a second: "3s". */
+  tenths?: boolean;
 };
 
 /**
@@ -125,7 +127,7 @@ export type DurationOptions = {
  */
 export function formatDuration(
   ms: number,
-  { style = "clock", locale, round = "down", hours: showHours = "auto", padMinutes = false }: DurationOptions = {},
+  { style = "clock", locale, round = "down", hours: showHours = "auto", padMinutes = false, tenths: showTenths = true }: DurationOptions = {},
 ): string {
   const length = Number.isFinite(ms) ? Math.max(0, ms) : 0;
   const whole = round === "up" ? Math.ceil : Math.floor;
@@ -142,22 +144,26 @@ export function formatDuration(
     return `${plain.format(hours)}:${padded.format(minutes)}:${padded.format(seconds)}`;
   }
 
-  const unit = (value: number, name: "hour" | "minute" | "second", options?: Intl.NumberFormatOptions) =>
+  const unit = (value: number, name: "day" | "hour" | "minute" | "second", options?: Intl.NumberFormatOptions) =>
     numberFormat(locale, { style: "unit", unit: name, unitDisplay: style === "short" ? "narrow" : "long", ...options }).format(value);
 
+  const days = Math.floor(hours / 24);
+
   if (style === "short") {
-    // Under ten seconds the tenths still say something; from an hour up the seconds no longer do.
+    // Under ten seconds the tenths still say something; from an hour up the seconds no longer do, nor the minutes from a day up.
     const tenths = whole(length / 100) / 10;
-    if (tenths < 10) return unit(tenths, "second", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    if (showTenths && tenths < 10) return unit(tenths, "second", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     if (total < 60) return unit(total, "second");
     if (hours === 0) return `${unit(minutes, "minute")} ${unit(seconds, "second", { minimumIntegerDigits: 2 })}`;
-    return `${unit(hours, "hour", { useGrouping: false })} ${unit(minutes, "minute", { minimumIntegerDigits: 2 })}`;
+    if (days === 0) return `${unit(hours, "hour")} ${unit(minutes, "minute", { minimumIntegerDigits: 2 })}`;
+    return `${unit(days, "day", { useGrouping: false })} ${unit(hours % 24, "hour", { minimumIntegerDigits: 2 })}`;
   }
 
   const parts: string[] = [];
-  if (hours) parts.push(unit(hours, "hour"));
-  if (minutes) parts.push(unit(minutes, "minute"));
-  if (seconds || parts.length === 0) parts.push(unit(seconds, "second"));
+  if (days) parts.push(unit(days, "day"));
+  if (hours % 24) parts.push(unit(hours % 24, "hour"));
+  if (minutes && !days) parts.push(unit(minutes, "minute"));
+  if ((seconds && !days) || parts.length === 0) parts.push(unit(seconds, "second"));
   return listFormat(locale, { type: "unit", style: "narrow" }).format(parts);
 }
 

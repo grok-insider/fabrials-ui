@@ -17,6 +17,7 @@ import {
   ActivityStrip,
   Badge,
   Button,
+  Countdown,
   Meter,
   MoonPhase,
   NumberTicker,
@@ -329,12 +330,7 @@ export const metricsAndPatternsSpecimens: Record<string, () => ReactNode> = {
     </div>
   ),
 
-  countdown: () => (
-    <div className="grid gap-0.5 text-center">
-      <span className="text-[10px] text-muted-foreground">Quota resets in</span>
-      <span className="font-mono text-sm font-semibold tabular-nums text-foreground">02d : 14h : 38m</span>
-    </div>
-  ),
+  countdown: () => <Countdown deadline={225_480_000} label="Quota resets in" now={0} />,
 
   "action-bar": () => (
     <div className="grid w-full max-w-[14rem] overflow-hidden rounded-lg bg-card">

@@ -10,6 +10,7 @@ import type { ColorRampLabels, SeriesChartLabels } from "./chart";
 import type { ChoiceFeedbackLabels, ChoiceGroupLabels } from "./choice-group";
 import type { CodePanelLabels } from "./code-panel";
 import type { CountLabels } from "./count";
+import type { CountdownLabels } from "./countdown";
 import type { DropOverlayLabels } from "./drop-overlay";
 import type { ErrorBoundaryLabels } from "./error-boundary";
 import type { FieldLabels } from "./field-parts";
@@ -53,6 +54,7 @@ export interface FabrialsLabels {
   combobox?: { trigger?: string; clear?: string; remove?: string };
   copyButton?: Partial<CopyButtonLabels>;
   count?: Partial<CountLabels>;
+  countdown?: Partial<CountdownLabels>;
   datePicker?: Partial<DatePickerLabels>;
   dropOverlay?: Partial<DropOverlayLabels>;
   dropzone?: { label?: ReactNode; button?: ReactNode; drop?: ReactNode };

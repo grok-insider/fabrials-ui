@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Countdown, formatDuration, InlineConfirm, useCountdown } from "@fabrials/ui";
+import { Button, Countdown, formatDuration, InlineConfirm, Progress, useCountdown } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 
 const column = { display: "grid", gap: "var(--fui-space-3)", inlineSize: "min(100%, 28rem)" } as const;
@@ -178,7 +178,7 @@ function Section() {
               setDeadline(Date.now() + seconds * 1000);
             }}
             size="sm"
-            variant="outline"
+            variant="secondary"
           >
             {formatDuration(seconds * 1000)} left
           </Button>
@@ -190,22 +190,24 @@ function Section() {
 }
 
 function Reading() {
-  const [deadline] = useState(() => Date.now() + 90_000);
+  const [deadline] = useState(() => Date.now() + 30_000);
   const { remainingMs, done } = useCountdown(deadline, { precision: 100, tick: 100 });
-  const share = remainingMs === null ? 1 : remainingMs / 90_000;
+  const left = remainingMs ?? 30_000;
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-2)", inlineSize: "min(100%, 20rem)" }}>
-      <div aria-hidden style={{ blockSize: "0.375rem", borderRadius: "var(--fui-radius-full)", background: "var(--muted)", overflow: "hidden" }}>
-        <div style={{ background: "var(--brand)", blockSize: "100%", inlineSize: `${share * 100}%` }} />
-      </div>
-      <span style={{ color: "var(--muted-foreground)", fontFamily: "var(--fui-font-label)", fontSize: "var(--fui-text-label)" }}>
-        {done ? "Time is up" : remainingMs === null ? "Starting" : `${(remainingMs / 1000).toFixed(1)} s left to answer`}
-      </span>
+    <div style={{ inlineSize: "min(100%, 20rem)" }}>
+      <Progress
+        aria-label="Time to answer"
+        hint={done ? "Time is up" : `${formatDuration(left, { style: "short", round: "up" })} left to answer`}
+        max={30_000}
+        value={left}
+      />
     </div>
   );
 }
 
 const NOW = Date.UTC(2026, 10, 10, 9, 0, 0);
+
+const short = (seconds: number, locale: Intl.LocalesArgument) => formatDuration(seconds * 1000, { style: "short", tenths: false, locale });
 
 // Three clocks read at a fixed moment, so the preview never ticks.
 function Sections() {
@@ -248,8 +250,8 @@ export function Sections({ closes }: { closes: number[] }) {
       code: `const [deadline, setDeadline] = useState(() => Date.now() + 5 * 60_000 + 8_000);
 
 <Countdown deadline={deadline} label="Section 5" onDone={closeSection} />
-<Button onClick={() => setDeadline(Date.now() + 3_000)} size="sm" variant="outline">
-  0:03 left
+<Button onClick={() => setDeadline(Date.now() + 6_000)} size="sm" variant="secondary">
+  0:06 left
 </Button>`,
       render: () => <Section />,
       align: "start",
@@ -258,7 +260,7 @@ export function Sections({ closes }: { closes: number[] }) {
       id: "tones",
       title: "Tones, sizes and digits",
       description:
-        "Calm, `low` at five minutes and `urgent` at one, as a tint, an edge and an icon (`thresholds` moves them). `size=\"sm\"` fits a table or a tab; `hideLabel` keeps the name for screen readers; `locale` writes the reader's digits.",
+        "Calm, `low` at five minutes and `urgent` at one: the glyph and its colour change, the size never does (`thresholds` moves them). `size=\"sm\"` fits a table or a tab; `hideLabel` keeps the name for screen readers; `locale` writes the reader's digits.",
       code: `<Countdown deadline={deadline} />
 <Countdown deadline={deadline} thresholds={{ low: 900, urgent: 300 }} />
 <Countdown deadline={deadline} size="sm" hideLabel label="Section 2 closes in" />
@@ -275,11 +277,39 @@ export function Sections({ closes }: { closes: number[] }) {
       ),
     },
     {
+      id: "days",
+      title: "Days away",
+      description:
+        "From a day up the time is written in days and hours, and minutes and seconds wait until they mean something. `format` writes it another way: `formatDuration` has a short form, for a board where every row counts to a moment of its own.",
+      code: `<Countdown deadline={reset} label="Quota resets in" />
+
+const short = (seconds: number, locale: Intl.LocalesArgument) =>
+  formatDuration(seconds * 1000, { style: "short", tenths: false, locale });
+
+<Countdown deadline={opens} format={short} label="Opens in" />`,
+      render: () => (
+        <div style={row}>
+          <Countdown deadline={NOW + 93_784_000} label="Quota resets in" now={NOW} />
+          <Countdown deadline={NOW + 3_725_000} format={short} label="Opens in" now={NOW} />
+          <Countdown deadline={NOW + 65_000} format={short} label="Opens in" now={NOW} />
+          <Countdown deadline={NOW + 5_000} format={short} label="Opens in" now={NOW} />
+        </div>
+      ),
+    },
+    {
       id: "hook",
       title: "The hook, for a reading of your own",
       description:
         "`useCountdown` gives the time left, the whole seconds, the tone and the mark just passed. It renders once a second; `precision` and `tick` make it finer for a bar that drains.",
-      code: `const { remainingMs, done } = useCountdown(deadline, { precision: 100, tick: 100 });`,
+      code: `const { remainingMs, done } = useCountdown(deadline, { precision: 100, tick: 100 });
+const left = remainingMs ?? 30_000;
+
+<Progress
+  aria-label="Time to answer"
+  hint={done ? "Time is up" : \`\${formatDuration(left, { style: "short", round: "up" })} left to answer\`}
+  max={30_000}
+  value={left}
+/>`,
       render: () => <Reading />,
     },
   ],

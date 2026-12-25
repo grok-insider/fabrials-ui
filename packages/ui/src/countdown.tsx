@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { AlarmClock, Clock3, Hourglass, TimerOff } from "lucide-react";
+import { canonicalSize, type SizeWord } from "./canonical-size";
 import {
   COUNTDOWN_CLOCKS,
   COUNTDOWN_MARKS,
@@ -16,8 +17,7 @@ import {
   type CountdownTone,
 } from "./countdown-logic";
 import { formatDuration } from "./format";
-import { pluralRules } from "./intl";
-import { useLocale } from "./labels";
+import { useLabels, useLocale } from "./labels";
 import { classes } from "./shared";
 import { subscribeTick } from "./ticker";
 
@@ -93,30 +93,23 @@ export function useCountdown(
 }
 
 export type CountdownLabels = {
+  /** The timer's name, shown before the clock. */
+  label: string;
   /** The time left in words: read in place of the digits, and spoken once at each mark. `left(300)` is "5 minutes left". */
   left: (seconds: number, locale: Intl.LocalesArgument) => string;
   /** Shown and spoken when the time is up. */
   done: string;
 };
 
-const englishPlural = pluralRules("en");
-const unit = (count: number, one: string, other: string) => `${count} ${englishPlural.select(count) === "one" ? one : other}`;
+const LABELS: CountdownLabels = {
+  label: "Time left",
+  left: (seconds) => `${formatDuration(seconds * 1000, { style: "spoken" })} left`,
+  done: "Time is up",
+};
 
-function leftInEnglish(total: number) {
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const seconds = total % 60;
-  const parts = [
-    hours ? unit(hours, "hour", "hours") : "",
-    minutes ? unit(minutes, "minute", "minutes") : "",
-    seconds || total === 0 ? unit(seconds, "second", "seconds") : "",
-  ].filter(Boolean);
-  return `${parts.join(" ")} left`;
-}
+const GLYPHS = { calm: Clock3, low: Hourglass, urgent: AlarmClock };
 
-const defaultLabels: CountdownLabels = { left: leftInEnglish, done: "Time is up" };
-
-const toneIcons = { calm: Clock3, low: Hourglass, urgent: AlarmClock };
+const DAY = 86_400;
 
 export type CountdownProps = Omit<ComponentProps<"div">, "children" | "role"> &
   Pick<UseCountdownOptions, "offset" | "marks" | "now"> & {
@@ -124,7 +117,7 @@ export type CountdownProps = Omit<ComponentProps<"div">, "children" | "role"> &
     /** The timer's name. Shown before the clock unless `hideLabel`. */
     label?: string;
     hideLabel?: boolean;
-    /** How the clock is written, or a function of the whole seconds left. */
+    /** How the time is written, or a function of the whole seconds left. */
     format?: CountdownFormat | ((seconds: number, locale: Intl.LocalesArgument) => string);
     /** Overrides the tone the thresholds give. */
     tone?: CountdownTone;
@@ -132,41 +125,44 @@ export type CountdownProps = Omit<ComponentProps<"div">, "children" | "role"> &
     thresholds?: CountdownThresholds;
     /** Called once per deadline when the time is up, also when it had already passed on mount. */
     onDone?: () => void;
+    /** The words, over those of a `LabelsProvider` (scope `countdown`). */
     labels?: Partial<CountdownLabels>;
-    /** The digits of the clock. English digits by default, so a server and a browser write the same. */
+    /** The language the time is written in: this prop, else a `LabelsProvider`'s, else English. */
     locale?: Intl.LocalesArgument;
-    size?: "sm" | "md";
+    /** `default` (`md`) is 28 px tall, `sm` 20 for a row or a tab. */
+    size?: Exclude<SizeWord, "lg">;
     /** Shown before the browser's clock is known and without a deadline. */
     placeholder?: string;
   };
 
 /**
  * A clock that counts to a deadline. The ticking digits are a `timer`, which is never read out as it changes; a hidden
- * polite region speaks only when a mark is passed ("5 minutes left") and when the time is up. The tone changes the tint,
- * the edge and the icon, with no flashing.
+ * polite region speaks only when a mark is passed ("5 minutes left") and when the time is up. As it runs out the glyph and
+ * its colour change, never the size, and nothing flashes.
  */
 export function Countdown({
   deadline,
   offset,
   marks,
   now,
-  label = "Time left",
+  label,
   hideLabel = false,
   format = "auto",
-  tone: toneOverride,
+  tone: ownTone,
   thresholds,
   onDone,
   labels,
   locale: ownLocale,
-  size = "md",
+  size = "default",
   placeholder = "--:--",
   className,
   ...props
 }: CountdownProps) {
   const locale = useLocale(ownLocale);
-  const text = { ...defaultLabels, ...labels };
+  const words = useLabels("countdown", LABELS, labels);
+  const name = label ?? words.label;
   const { seconds, done, tone: measured, crossed } = useCountdown(deadline, { offset, marks, now, thresholds });
-  const tone = toneOverride ?? measured;
+  const tone = ownTone ?? measured;
   const closes = deadlineTime(deadline);
 
   const latest = useRef(onDone);
@@ -180,15 +176,13 @@ export function Countdown({
     latest.current?.();
   }, [done, closes]);
 
-  const clock =
-    seconds === null
-      ? placeholder
-      : typeof format === "function"
-        ? format(seconds, locale)
-        : formatDuration(seconds * 1000, { locale, ...COUNTDOWN_CLOCKS[format] });
-  const spoken = seconds === null ? "" : done ? text.done : text.left(seconds, locale);
-  const message = crossed === null ? "" : crossed === 0 ? text.done : text.left(crossed, locale);
-  const Icon = done ? TimerOff : toneIcons[tone];
+  const write = (left: number) => {
+    if (typeof format === "function") return format(left, locale);
+    const days = format === "auto" && left >= DAY;
+    return formatDuration(left * 1000, { locale, ...(days ? { style: "short" } : COUNTDOWN_CLOCKS[format]) });
+  };
+  const speak = (left: number) => (left === 0 ? words.done : words.left(left, locale));
+  const Glyph = done ? TimerOff : GLYPHS[tone];
 
   return (
     <div
@@ -196,23 +190,24 @@ export function Countdown({
       {...props}
       className={classes("fui-countdown", className)}
       data-tone={tone}
-      data-size={size}
+      data-size={canonicalSize(size, "default")}
       data-done={done || undefined}
     >
-      <span aria-label={label} className="fui-countdown-timer" role="timer">
-        <Icon aria-hidden className="fui-countdown-icon" />
+      <span aria-label={name} className="fui-countdown-timer" role="timer">
+        <Glyph aria-hidden className="fui-countdown-icon" />
         {hideLabel ? null : (
           <span aria-hidden className="fui-countdown-label">
-            {done ? text.done : label}
+            {done ? words.done : name}
           </span>
         )}
-        <span className="fui-sr-only">{spoken}</span>
-        <span aria-hidden className="fui-countdown-clock" dir="ltr">
-          {clock}
+        <span className="fui-sr-only">{seconds === null ? "" : speak(seconds)}</span>
+        {/* A clock of digits runs left to right in every script; with words in it ("1d 02h") it runs as they do. */}
+        <span aria-hidden className="fui-countdown-clock" dir="auto">
+          {seconds === null ? placeholder : write(seconds)}
         </span>
       </span>
       <span aria-live="polite" className="fui-sr-only" role="status">
-        {message}
+        {crossed === null ? "" : speak(crossed)}
       </span>
     </div>
   );
