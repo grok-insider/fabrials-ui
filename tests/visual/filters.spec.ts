@@ -88,7 +88,7 @@ test("the multi-select is a listbox: arrows move, Enter ticks and keeps it open,
   await expect(list.getByRole("option", { name: "Grok" })).toHaveAttribute("aria-selected", "true");
   await expect(list.getByRole("option", { name: "Claude Code" })).toHaveAttribute("aria-selected", "false");
   // The popup is at least as wide as its trigger and starts at its edge.
-  const [t, l] = [await trigger.boundingBox(), await list.locator("xpath=..").boundingBox()];
+  const [t, l] = [await trigger.boundingBox(), await page.locator(".fui-select-popup[data-open]").boundingBox()];
   expect(l!.width).toBeGreaterThanOrEqual(t!.width - 0.5);
   expect(Math.abs(l!.x - t!.x)).toBeLessThan(1);
   await page.keyboard.press("End");

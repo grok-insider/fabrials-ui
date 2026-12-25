@@ -79,7 +79,7 @@ test("the popups that share a class still do", () => {
     ["context-menu.tsx", "fui-menu"],
     ["select.tsx", "fui-menu"],
     ["combobox.tsx", "fui-menu"],
-    ["multi-select.tsx", "fui-menu fui-multi-select-popup"],
+    ["multi-select.tsx", "<SelectContent"],
     ["popover.tsx", "fui-popover"],
     ["hover-card.tsx", '"fui-popover", "fui-hover-card"'],
     ["navigation-menu.tsx", "fui-nav-menu-popup"],

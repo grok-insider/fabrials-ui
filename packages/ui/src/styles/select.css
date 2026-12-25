@@ -74,8 +74,7 @@
     height: 0.75rem;
     color: inherit;
   }
-  /* As wide as its summary (10rem to 20rem), never stretched by a grid or column; the popup is at least as wide as the
-     trigger. The summary is the placeholder, one name, or the first name and a soft count of the others. */
+  /* As wide as its summary, between 10rem and 20rem, and never stretched by a grid or a column. */
   .fui-multi-select {
     display: grid;
     gap: var(--fui-space-1);
@@ -86,7 +85,7 @@
   .fui-multi-select-label {
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
-    font-weight: 500;
+    font-weight: var(--fui-weight-medium);
     line-height: 1.25;
   }
   .fui-multi-select-trigger {
@@ -105,9 +104,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .fui-multi-select-trigger[data-placeholder] .fui-multi-select-first {
-    color: var(--muted-foreground);
-  }
   .fui-multi-select-more {
     flex: none;
     padding: 0 var(--fui-space-1-5);
@@ -117,63 +113,6 @@
     font-size: var(--fui-text-xs);
     font-variant-numeric: tabular-nums;
     line-height: 1.25rem;
-  }
-  .fui-multi-select-list {
-    display: grid;
-    max-height: min(16rem, var(--available-height, 16rem));
-    padding: var(--fui-space-1);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    outline: none;
-  }
-  .fui-multi-select-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .fui-multi-select-footer {
-    padding: var(--fui-space-1);
-    border-top: 1px solid var(--fui-separator);
-  }
-  .fui-multi-select-clear {
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    inline-size: 100%;
-    min-height: 2rem;
-    padding: var(--fui-space-1-5) var(--fui-space-2);
-    border: 0;
-    border-radius: var(--fui-radius-sm);
-    background: transparent;
-    color: var(--muted-foreground);
-    font: inherit;
-    font-size: var(--fui-text-sm);
-    text-align: start;
-    cursor: pointer;
-    transition:
-      background-color var(--fui-duration) var(--fui-ease),
-      color var(--fui-duration) var(--fui-ease);
-  }
-  .fui-multi-select-clear:hover,
-  .fui-multi-select-clear:focus-visible {
-    background: var(--accent);
-    color: var(--foreground);
-  }
-  @media (max-width: 767px), (pointer: coarse) {
-    .fui-multi-select-clear {
-      min-height: 2.75rem;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    @starting-style {
-      .fui-multi-select-box .fui-control-indicator svg path {
-        stroke-dashoffset: 24;
-      }
-      .fui-multi-select-box .fui-control-indicator {
-        scale: 0.6;
-      }
-    }
   }
   /* Combobox. The field is an input group the list opens under, or a box of chips with the input at the end; the list and its rows
      are the menu's. A chip and a key stand in the middle of a line, which is as tall as a field: the room over each is worked out

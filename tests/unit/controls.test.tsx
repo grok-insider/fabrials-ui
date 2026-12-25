@@ -161,11 +161,20 @@ test("multi-select sums up its value in the trigger: the placeholder, one name, 
   assert.match(several, /<span class="fui-multi-select-first">Grok<\/span><span aria-hidden="true" class="fui-multi-select-more">\+1<\/span><span class="fui-sr-only"> and 1 more<\/span>/);
 });
 
-test("multi-select styles: as wide as its summary within 10rem and 20rem, a popup at least as wide, the checkbox's own tick", () => {
+test("a multi-select is a Select with a name over it: the same trigger and list, and none of the classes it drew its own with", () => {
   const field = declared(styles, ".fui-multi-select");
   assert.deepEqual([field["inline-size"], field["min-inline-size"], field["max-inline-size"]], ["fit-content", "10rem", "min(100%, 20rem)"]);
-  assert.equal(declared(styles, ".fui-menu.fui-multi-select-popup")["min-width"], "max(10rem, var(--anchor-width, 0px))");
-  assert.equal(declared(styles, ".fui-menu-item .fui-checkbox.fui-multi-select-box svg").color, "var(--brand-foreground)");
+  assert.match(declared(styles, ".fui-menu")["min-width"], /var\(--anchor-width/);
+  const html = renderToStaticMarkup(<MultiSelect id="p" label="Providers" options={[{ value: "a", label: "A" }]} size="sm" value={["a"]} onValueChange={() => undefined} />);
+  assert.match(html, /<button [^>]*class="fui-input fui-select-trigger fui-multi-select-trigger"/);
+  assert.match(html, /data-size="sm"/);
+  assert.match(html, /<span aria-hidden="true" class="fui-select-icon">/);
+  assert.doesNotMatch(styles, /fui-multi-select-(?:popup|list|item|box|name|icon|clear|footer)/);
+  // Its rows tick a box at their start, so none keeps room for a tick at its end.
+  assert.equal(declared(styles, '.fui-select-list[aria-multiselectable="true"] .fui-menu-item')["padding-inline-end"], "var(--fui-space-2)");
+  // A value that is no longer an option still shows, and with nothing to choose the field is off.
+  assert.match(renderToStaticMarkup(<MultiSelect id="p" label="Providers" options={[{ value: "a", label: "A" }]} value={["gone"]} onValueChange={() => undefined} />), /class="fui-multi-select-first">gone</);
+  assert.match(renderToStaticMarkup(<MultiSelect id="p" label="Providers" options={[]} value={[]} onValueChange={() => undefined} />), /<button [^>]*disabled=""/);
 });
 
 test("segmented plates are placed by their four edges and slide leading edge first, only without reduced motion", () => {

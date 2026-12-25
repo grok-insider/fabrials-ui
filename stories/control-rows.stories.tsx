@@ -30,6 +30,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
   InputOTP,
+  MultiSelect,
   NativeCheckbox,
   NativeRadio,
   NativeRadioGroup,
@@ -231,6 +232,7 @@ function Sized({ size }: { size: ControlSize }) {
           <InputOTP aria-label="Code" defaultValue="47" length={3} size={size} />
         </Piece>
       </div>
+      <MultiSelect id={`places-${size}`} label="Places" onValueChange={nothing} options={PLACES.map((label) => ({ value: label, label }))} size={size} value={["Harbour", "Market"]} />
     </>
   );
 }

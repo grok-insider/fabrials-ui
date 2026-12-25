@@ -50,6 +50,8 @@ async function expectOneLine(page: Page, heights: Record<Size, number>) {
     const spoken = pieces.filter((piece) => !ONLY_HEIGHT.includes(piece.name));
     expect(spoken.filter((piece) => piece.top !== spoken[0]!.top), `${size}: words off the baseline of ${spoken[0]!.name}`).toEqual([]);
   }
+  for (const size of ["sm", "default", "lg"] as const)
+    expect(await page.locator(`#places-${size}`).evaluate((node) => node.getBoundingClientRect().height), `MultiSelect ${size}`).toBe(heights[size]);
 }
 
 test("a date beside them stands on the same line, icon and all", async ({ page }) => {

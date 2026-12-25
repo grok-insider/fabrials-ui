@@ -1,25 +1,5 @@
 /* Menu, ContextMenu, Command and its launcher. */
 @layer components {
-  .fui-menu.fui-multi-select-popup {
-    display: grid;
-    min-width: max(10rem, var(--anchor-width, 0px));
-    padding: 0;
-    overflow: hidden;
-  }
-  .fui-menu-item.fui-multi-select-item {
-    gap: var(--fui-space-2-5);
-    padding-inline-end: var(--fui-space-3);
-    cursor: pointer;
-  }
-  .fui-menu-item.fui-multi-select-item[data-selected] {
-    font-weight: var(--fui-weight-regular);
-  }
-  /* A row's icons are muted 16 px glyphs; the tick is the checkbox's own 12 px mark in the key's ink. */
-  .fui-menu-item .fui-checkbox.fui-multi-select-box svg {
-    width: 0.75rem;
-    height: 0.75rem;
-    color: var(--brand-foreground);
-  }
   /* Overlays come from their trigger's side and settle on a quick-out curve; they leave faster than they came.
      A menu is opened tens of times a day: 150 ms. A tooltip is passed over more often still: 100 ms. */
   .fui-menu {
