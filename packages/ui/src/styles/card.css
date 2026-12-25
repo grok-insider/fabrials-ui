@@ -615,7 +615,7 @@
   .fui-resizable-handle[aria-orientation="horizontal"]:is([data-separator="hover"], [data-separator="active"]) {
     box-shadow: 0 1px 0 var(--fui-control-border-strong);
   }
-  .fui-resizable-handle:focus-visible {
+  .fui-resizable-handle[data-separator="focus"] {
     background: var(--ring);
     box-shadow: 0 0 0 1px var(--ring);
   }
@@ -638,7 +638,7 @@
     block-size: 0.75rem;
   }
   @media (forced-colors: active) {
-    .fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], :focus-visible) {
+    .fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"]) {
       outline: 3px solid Highlight;
     }
   }

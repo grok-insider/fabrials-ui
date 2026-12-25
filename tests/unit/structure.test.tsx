@@ -169,10 +169,10 @@ test("resizable handle: a hairline, stronger under a pointer, Stormlight only wi
   assert.equal(handle["inline-size"], "1px");
   assert.equal(handle.outline, "0");
   assert.equal(declared(styles, '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"])').background, "var(--fui-control-border-strong)");
-  assert.equal(declared(styles, ".fui-resizable-handle:focus-visible")["box-shadow"], "0 0 0 1px var(--ring)");
+  assert.equal(declared(styles, '.fui-resizable-handle[data-separator="focus"]')["box-shadow"], "0 0 0 1px var(--ring)");
   assert.equal(declared(styles, '.fui-resizable-handle[data-separator="disabled"]').background, "transparent");
   assert.equal(declared(styles, '.fui-resizable-handle[aria-orientation="horizontal"]')["block-size"], "1px");
-  assert.equal(declared(styles, '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], :focus-visible)', "@media (forced-colors: active)").outline, "3px solid Highlight");
+  assert.equal(declared(styles, '.fui-resizable-handle:is([data-separator="hover"], [data-separator="active"], [data-separator="focus"])', "@media (forced-colors: active)").outline, "3px solid Highlight");
   assert.equal(typeof ResizableHandle, "function");
 });
 
