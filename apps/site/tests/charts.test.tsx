@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // A chart where a product's own tests draw it: jsdom gives nothing a width, unless the test does, and has no canvas to measure a text.
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render } from "@testing-library/react";
-import { SeriesChart } from "@fabrials/ui";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { LegendItem, SeriesChart } from "@fabrials/ui";
 
 afterEach(() => {
   cleanup();
@@ -38,4 +38,15 @@ it("two rows of one name are two names under the plot", () => {
   const { container } = render(<SeriesChart caption="Requests per day" data={[...days, ...days]} series={[{ key: "requests" }]} xKey="day" />);
   expect(words(container).filter((word) => word === "Mon")).toHaveLength(2);
   expect(said).not.toHaveBeenCalled();
+});
+
+it("a press on a key with a modifier is for onToggle, and a press like any other when there is none", () => {
+  const onOnly = vi.fn();
+  const onToggle = vi.fn();
+  const { getByRole, rerender } = render(<LegendItem label="Requests" onOnly={onOnly} onToggle={onToggle} />);
+  fireEvent.click(getByRole("button"), { shiftKey: true });
+  expect([onOnly.mock.calls, onToggle.mock.calls]).toEqual([[], [[false]]]);
+  rerender(<LegendItem label="Requests" onOnly={onOnly} />);
+  fireEvent.click(getByRole("button"), { shiftKey: true });
+  expect(onOnly).toHaveBeenCalledTimes(1);
 });

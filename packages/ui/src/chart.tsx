@@ -423,7 +423,8 @@ export function LegendItem({ label, color, pattern = "solid", hidden = false, on
     </>
   );
   const press = (event: MouseEvent) => {
-    if (onOnly && !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)) onOnly();
+    const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+    if (onOnly && !(modified && onToggle)) onOnly();
     else onToggle?.(hidden);
   };
   return (
