@@ -129,14 +129,26 @@ const STARTERS = [
 ];
 
 function EmptyExample() {
-  const [draft, setDraft] = useState("");
+  const [asked, setAsked] = useState<string[]>([]);
+  const ask = (text: string) => setAsked((questions) => [...questions, text]);
   return (
-    <Board height={420}>
-      <ConversationEmpty description="Ask about the invoices of this workspace, or paste one." title="What do you want to know?">
-        <SuggestionChips items={STARTERS} label="Questions to start with" onSelect={(item) => setDraft(item.label)} />
-      </ConversationEmpty>
+    <Board height={420} stickKey={asked.length}>
+      <ConversationContent align="center" measure>
+        {asked.length ? (
+          asked.map((question, index) => (
+            <Fragment key={index}>
+              <ChatMessage from="user">{question}</ChatMessage>
+              <ChatMessage from="assistant">Q3-0148 and Q3-0150 are overdue. The rest of the quarter is paid, as it was in the last one.</ChatMessage>
+            </Fragment>
+          ))
+        ) : (
+          <ConversationEmpty description="Ask about the invoices of this workspace, or paste one." title="What do you want to know?">
+            <SuggestionChips items={STARTERS} label="Questions to start with" onSelect={(item) => ask(item.label)} />
+          </ConversationEmpty>
+        )}
+      </ConversationContent>
       <ConversationFooter>
-        <ChatComposer onSubmit={() => setDraft("")} onValueChange={setDraft} placeholder="Ask anything" value={draft} />
+        <ChatComposer onSubmit={ask} placeholder="Ask anything" />
       </ConversationFooter>
     </Board>
   );
@@ -231,18 +243,36 @@ export function Thread({ messages, onSend }: { messages: Message[]; onSend: (tex
       id: "empty",
       title: "An empty conversation",
       description:
-        "What a thread shows before its first message: a line, what can be asked here, and `SuggestionChips` as children for a first question. Nothing is announced, and there is no log to scroll.",
-      code: `import { ChatComposer, Conversation, ConversationEmpty, ConversationFooter, SuggestionChips } from "@fabrials/ai-ui";
+        "What a thread shows before its first message: a line, what can be asked here, and `SuggestionChips` as children for a first question. It stands in the log, where the messages will be, so the composer does not move when the first one comes.",
+      code: `import {
+  ChatComposer,
+  ChatMessage,
+  Conversation,
+  ConversationContent,
+  ConversationEmpty,
+  ConversationFooter,
+  SuggestionChips,
+  type SuggestionItem,
+} from "@fabrials/ai-ui";
 
-export function First({ questions, onSend }: { questions: { id: string; label: string }[]; onSend: (text: string) => void }) {
+type Turn = { id: string; from: "user" | "assistant"; text: string };
+
+export function Chat({ turns, questions, onSend }: { turns: Turn[]; questions: SuggestionItem[]; onSend: (text: string) => void }) {
   return (
-    <Conversation>
-      <ConversationEmpty
-        description="Ask about the invoices of this workspace, or paste one."
-        title="What do you want to know?"
-      >
-        <SuggestionChips items={questions} label="Questions to start with" onSelect={(item) => onSend(item.label)} />
-      </ConversationEmpty>
+    <Conversation stickKey={turns.length}>
+      <ConversationContent align="center" measure>
+        {turns.length ? (
+          turns.map((turn) => (
+            <ChatMessage from={turn.from} key={turn.id}>
+              {turn.text}
+            </ChatMessage>
+          ))
+        ) : (
+          <ConversationEmpty description="Ask about the invoices of this workspace, or paste one." title="What do you want to know?">
+            <SuggestionChips items={questions} label="Questions to start with" onSelect={(item) => onSend(item.label)} />
+          </ConversationEmpty>
+        )}
+      </ConversationContent>
       <ConversationFooter>
         <ChatComposer onSubmit={onSend} placeholder="Ask anything" />
       </ConversationFooter>

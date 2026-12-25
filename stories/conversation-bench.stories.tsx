@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   ChatComposer,
@@ -315,6 +315,43 @@ function Board({
   );
 }
 
+/** A conversation before and after its first message, typed or pressed. */
+function First() {
+  const [asked, setAsked] = useState<string[]>([]);
+  const ask = (text: string) => setAsked((questions) => [...questions, text]);
+  return (
+    <Stage height={400}>
+      <Conversation stickKey={asked.length}>
+        <ConversationContent align="center" measure>
+          {asked.length ? (
+            asked.map((question, index) => (
+              <Fragment key={index}>
+                <ChatMessage from="user">{question}</ChatMessage>
+                <ChatMessage from="assistant">Two invoices are due this week, both of North quay, and none is late.</ChatMessage>
+              </Fragment>
+            ))
+          ) : (
+            <ConversationEmpty description="It reads your invoices and changes nothing." title="Ask about November">
+              <SuggestionChips
+                items={[
+                  { id: "due", label: "What is due this week?" },
+                  { id: "late", label: "Who pays late?" },
+                  { id: "sum", label: "Sum November by account" },
+                ]}
+                label="Suggestions"
+                onSelect={(item) => ask(item.label)}
+              />
+            </ConversationEmpty>
+          )}
+        </ConversationContent>
+        <ConversationFooter>
+          <ChatComposer onSubmit={ask} placeholder="Ask anything" />
+        </ConversationFooter>
+      </Conversation>
+    </Stage>
+  );
+}
+
 /** Opens scrolled away from the end, through the public API, so the key that goes back is in the picture. */
 function ScrolledAway({ to }: { to: string }) {
   const { scrollToMessage } = useConversation();
@@ -381,25 +418,11 @@ function Bench() {
       <Block title="Centred" description="For a product that centres its chat: the column and the composer keep the same 52rem.">
         <Board align="center" height={420} idPrefix="centre-" measure turns={ENGLISH.slice(0, 4)} />
       </Block>
-      <Block title="Nothing yet, with suggestions" description="A first question to press, under the words.">
-        <Stage height={400} width={520}>
-          <Conversation>
-            <ConversationEmpty description="It reads your invoices and changes nothing." title="Ask about November">
-              <SuggestionChips
-                items={[
-                  { id: "due", label: "What is due this week?" },
-                  { id: "late", label: "Who pays late?" },
-                  { id: "sum", label: "Sum November by account" },
-                ]}
-                label="Suggestions"
-                onSelect={() => {}}
-              />
-            </ConversationEmpty>
-            <ConversationFooter>
-              <ChatComposer onSubmit={() => {}} placeholder="Ask anything" />
-            </ConversationFooter>
-          </Conversation>
-        </Stage>
+      <Block
+        title="Nothing yet, with suggestions"
+        description="A first question to press. It stands in the log, so the composer has its place before the first message."
+      >
+        <First />
       </Block>
     </Page>
   );

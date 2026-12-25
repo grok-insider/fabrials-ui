@@ -56,7 +56,10 @@
   .fui-conversation:has(> .fui-conversation-content:focus-visible)::after {
     opacity: 1;
   }
+  /* The log's scrollbar, which takes what the conversation is wider than the log, stands in the gutter: the words end where the composer
+     does. What is left of the gutter keeps room for the key of a message, which reaches out of the words. */
   .fui-conversation-column {
+    --fui-conversation-end: max(var(--fui-space-3), var(--fui-conversation-gutter) - 100cqi + 100%);
     display: flex;
     box-sizing: border-box;
     inline-size: 100%;
@@ -64,7 +67,7 @@
     flex-direction: column;
     gap: var(--fui-conversation-gap);
     padding-block: var(--fui-space-4) calc(var(--fui-conversation-fade) + var(--fui-conversation-room, 0px));
-    padding-inline: var(--fui-conversation-gutter);
+    padding-inline: var(--fui-conversation-gutter) var(--fui-conversation-end);
   }
   /* A question is nearer to its answer than one turn is to the next: the row of its keys takes the place of the gap. The row of the
      last thing in the log keeps its own, clear of the fade. */
@@ -78,7 +81,7 @@
   }
   /* The measure: what is read keeps to --fui-chat-measure, and a table, code, a figure or display maths takes the whole column. */
   .fui-conversation-content[data-align="center"] > .fui-conversation-column {
-    max-inline-size: calc(var(--fui-chat-measure) + 2 * var(--fui-conversation-gutter));
+    max-inline-size: calc(var(--fui-conversation-gutter) + var(--fui-chat-measure) + var(--fui-conversation-end));
     margin-inline: auto;
   }
   .fui-conversation-content[data-align="center"] ~ .fui-conversation-footer > * {
@@ -101,9 +104,14 @@
     max-inline-size: var(--fui-chat-measure);
   }
   /* One gutter for the messages, the composer under them and an empty conversation: they keep their edges at any width. */
-  @container (min-width: 30rem) {
+  @media (pointer: fine) {
+    .fui-conversation {
+      --fui-conversation-gutter: var(--fui-space-6);
+    }
+  }
+  @container (min-width: 48rem) {
     .fui-conversation-content[data-measure],
-    .fui-conversation-content[data-measure] ~ .fui-conversation-footer {
+    .fui-conversation-content[data-measure] ~ :is(.fui-conversation-footer, .fui-conversation-jump) {
       --fui-conversation-gutter: var(--fui-page-padding);
     }
   }
@@ -120,11 +128,11 @@
     translate: 0 4px;
   }
   .fui-conversation-jump.fui-button[data-align="center"] {
-    inset-inline: 0 var(--fui-conversation-scrollbar, 0px);
+    inset-inline: 0;
     margin-inline: auto;
   }
   .fui-conversation-jump.fui-button[data-align="end"] {
-    inset-inline-end: calc(var(--fui-conversation-scrollbar, 0px) + var(--fui-space-2));
+    inset-inline-end: var(--fui-conversation-gutter);
   }
   .fui-conversation-jump.fui-button[data-visible] {
     opacity: 1;
@@ -172,13 +180,12 @@
     border-radius: var(--fui-radius-full);
     background: var(--brand-ink);
   }
-  /* The rail of the reader's own messages, on the end side, centred on the log and never past 70% of its height. It stands
-     clear of the log's scrollbar: where a scrollbar takes room the conversation measures it (`--fui-conversation-scrollbar`),
-     so a marker and its focus ring are never drawn over the thumb. */
+  /* The rail of the reader's own messages, on the end side, centred on the log and never past 70% of its height. It stands in the
+     gutter between the words and the log's scrollbar, and touches neither. */
   .fui-conversation-rail {
     position: absolute;
     inset-block-start: calc((100% - var(--fui-conversation-footer-size)) / 2);
-    inset-inline-end: calc(var(--fui-conversation-scrollbar, 0px) + var(--fui-space-2));
+    inset-inline-end: var(--fui-space-4);
     z-index: 1;
     display: none;
     flex-direction: column;
@@ -238,9 +245,9 @@
       .fui-conversation-rail:not([hidden]) {
         display: flex;
       }
-      /* It stands in the gutter, which has the room before the rail has a marker, so the words do not move when it comes. */
-      .fui-conversation:has(> .fui-conversation-rail) > :is(.fui-conversation-content, .fui-conversation-footer) {
-        --fui-conversation-gutter: max(var(--fui-page-padding), var(--fui-space-10));
+      /* The gutter has its room before it has a marker, so the words do not move when it comes. */
+      .fui-conversation:has(> .fui-conversation-rail) > :is(.fui-conversation-content, .fui-conversation-footer, .fui-conversation-jump) {
+        --fui-conversation-gutter: max(var(--fui-page-padding), var(--fui-space-12));
       }
     }
   }
@@ -259,12 +266,11 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
-  /* The composer's dock: in the flow under the log, clear of the device's safe area and as wide as the words over it, which a
-     scrollbar may stand beside. */
+  /* The composer's dock: in the flow under the log, clear of the device's safe area and as wide as the words over it. */
   .fui-conversation-footer {
     flex: none;
     padding-block: var(--fui-space-2) max(var(--fui-space-3), env(safe-area-inset-bottom, 0px));
-    padding-inline: var(--fui-conversation-gutter) calc(var(--fui-conversation-gutter) + var(--fui-conversation-scrollbar, 0px));
+    padding-inline: var(--fui-conversation-gutter);
   }
   .fui-conversation-empty {
     display: flex;
@@ -278,6 +284,12 @@
     overflow-y: auto;
     color: var(--muted-foreground);
     text-align: center;
+  }
+  /* In the log it takes all of it. */
+  .fui-conversation-column > .fui-conversation-empty {
+    position: absolute;
+    inset: 0;
+    padding-inline-end: var(--fui-conversation-end);
   }
   .fui-conversation-empty > :is(.fui-conversation-empty-title, .fui-conversation-empty-description) {
     max-inline-size: 32rem;

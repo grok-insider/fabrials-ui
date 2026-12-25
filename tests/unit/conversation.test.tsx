@@ -519,14 +519,25 @@ test("the measure is opt-in: prose keeps to it, and a table, code or a figure ta
 });
 
 test("the words, the composer under them and an empty conversation keep one gutter at any width", () => {
-  // 16 px on a phone, where the first key of a message, 44 px round its mark, reaches 14 px out of the words.
+  // 16 px on a phone, where the first key of a message, 44 px round its mark, reaches 14 px out of the words; 24 under a pointer, whose
+  // scrollbar takes part of it.
   assert.equal(declared(styles, ".fui-conversation")["--fui-conversation-gutter"], "var(--fui-space-4)");
+  assert.equal(declared(styles, ".fui-conversation", "@media (pointer: fine)")["--fui-conversation-gutter"], "var(--fui-space-6)");
+  const dock = ":is(.fui-conversation-footer, .fui-conversation-jump)";
+  for (const part of [".fui-conversation-content[data-measure]", `.fui-conversation-content[data-measure] ~ ${dock}`])
+    assert.equal(declared(styles, part, "@container (min-width: 48rem)")["--fui-conversation-gutter"], "var(--fui-page-padding)", part);
+  // The composer has it at both ends, and so have the words: the scrollbar is inside the one at their end.
+  assert.equal(declared(styles, ".fui-conversation-footer")["padding-inline"], "var(--fui-conversation-gutter)");
+  const column = declared(styles, ".fui-conversation-column");
+  assert.equal(column["padding-inline"], "var(--fui-conversation-gutter) var(--fui-conversation-end)");
+  assert.equal(column["--fui-conversation-end"], "max(var(--fui-space-3), var(--fui-conversation-gutter) - 100cqi + 100%)");
+  // An empty conversation has the same middle, in the log or in its place.
   assert.equal(declared(styles, ".fui-conversation-empty").padding, "var(--fui-space-8) var(--fui-conversation-gutter)");
-  for (const part of [".fui-conversation-content[data-measure]", ".fui-conversation-content[data-measure] ~ .fui-conversation-footer"])
-    assert.equal(declared(styles, part, "@container (min-width: 30rem)")["--fui-conversation-gutter"], "var(--fui-page-padding)", part);
-  assert.equal(declared(styles, ".fui-conversation-column")["padding-inline"], "var(--fui-conversation-gutter)");
-  // A scrollbar that takes room stands beside the words, so the dock leaves it the same room.
-  assert.equal(declared(styles, ".fui-conversation-footer")["padding-inline"], "var(--fui-conversation-gutter) calc(var(--fui-conversation-gutter) + var(--fui-conversation-scrollbar, 0px))");
+  assert.deepEqual(declared(styles, ".fui-conversation-column > .fui-conversation-empty"), {
+    position: "absolute",
+    inset: "0",
+    "padding-inline-end": "var(--fui-conversation-end)",
+  });
 });
 
 test("the way back is hidden until it is needed, and it rises rather than jumps", () => {
@@ -537,7 +548,7 @@ test("the way back is hidden until it is needed, and it rises rather than jumps"
   assert.equal(hidden["inset-block-end"], "calc(var(--fui-conversation-footer-size) + var(--fui-space-3))");
   assert.equal(declared(styles, `${jump}[data-visible]`).visibility, "visible");
   assert.deepEqual(declared(styles, `${jump}[data-align="center"]`), { "inset-inline": "0", "margin-inline": "auto" });
-  assert.equal(declared(styles, `${jump}[data-align="end"]`)["inset-inline-end"], "calc(var(--fui-conversation-scrollbar, 0px) + var(--fui-space-2))");
+  assert.equal(declared(styles, `${jump}[data-align="end"]`)["inset-inline-end"], "var(--fui-conversation-gutter)");
   // It and the ticks of the rail are all that has a transition, and only people who allow motion read it.
   const motion = "@media (prefers-reduced-motion: no-preference)";
   const moving = styleRules(conversation).filter(({ declarations }) => declarations.some(([property]) => property.startsWith("transition")));
@@ -546,16 +557,15 @@ test("the way back is hidden until it is needed, and it rises rather than jumps"
 
 test("the rail keeps to the end side, to 70% of the height, and away where it would cover the text", () => {
   const rail = declared(styles, ".fui-conversation-rail");
-  // Clear of the log's scrollbar, which the conversation measures: 8 px inside it, or inside the edge where scrollbars take no room.
-  assert.equal(rail["inset-inline-end"], "calc(var(--fui-conversation-scrollbar, 0px) + var(--fui-space-2))");
+  assert.equal(rail["inset-inline-end"], "var(--fui-space-4)");
   assert.equal(rail["max-block-size"], "70%");
   assert.equal(rail.display, "none");
   assert.equal(rail.translate, "0 -50%");
   const roomy = (selector: string) => declared(styles, selector, "@media (pointer: fine)", "@container (min-width: 40rem)");
   assert.equal(roomy(".fui-conversation-rail:not([hidden])").display, "flex");
-  // It stands in the gutter, 24 px wide at 8 px from the edge, and the composer has the same one.
-  const gutter = roomy(".fui-conversation:has(> .fui-conversation-rail) > :is(.fui-conversation-content, .fui-conversation-footer)");
-  assert.equal(gutter["--fui-conversation-gutter"], "max(var(--fui-page-padding), var(--fui-space-10))");
+  // It stands in the gutter, 24 px wide between the words and the scrollbar, and the composer has the same one.
+  const gutter = roomy(".fui-conversation:has(> .fui-conversation-rail) > :is(.fui-conversation-content, .fui-conversation-footer, .fui-conversation-jump)");
+  assert.equal(gutter["--fui-conversation-gutter"], "max(var(--fui-page-padding), var(--fui-space-12))");
   assert.equal(declared(styles, ".fui-conversation-marker")["block-size"], "var(--fui-conversation-slot, 22px)");
   assert.equal(declared(styles, '.fui-conversation-marker[aria-current="true"] .fui-conversation-marker-tick').background, "var(--fui-focus)");
 });

@@ -372,6 +372,24 @@ test("the composer keeps the edges of the words: with a rail, without one, centr
   }
 });
 
+test("the first message moves nothing of the composer, and an empty conversation has its middle", async ({ page }) => {
+  await open(page);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const board = boards(page).nth(8);
+    await board.scrollIntoViewIfNeeded();
+    const composer = await box(board.locator(".fui-composer"));
+    const words = await box(board.locator(".fui-conversation-empty-title"));
+    expect(words.x + words.width / 2, `${width} px`).toBeCloseTo(composer.x + composer.width / 2, 0);
+    await board.getByRole("button", { name: "Who pays late?" }).click();
+    await expect(logOf(board).getByText("Who pays late?")).toBeVisible();
+    await expect(board.locator(".fui-conversation-empty")).toHaveCount(0);
+    expect(await box(board.locator(".fui-composer"))).toEqual(composer);
+    await page.reload();
+    await expect(board.locator(".fui-conversation-empty")).toBeVisible();
+  }
+});
+
 test("earlier turns that load above the reader move nothing, at the very top too", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   for (const from of [0, 3, 600]) {
@@ -384,6 +402,7 @@ test("earlier turns that load above the reader move nothing, at the very top too
     const before = await box(read);
     await page.getByTestId("load-earlier").click();
     await expect(page.locator("#earlier-0")).toHaveCount(1);
+    await nextFrame(page, board);
     expect(Math.abs((await box(read)).y - before.y), `from ${from} px`).toBeLessThan(0.5);
     await expect(jump(board), "nothing arrived under the reader").toHaveAttribute("aria-label", "Jump to latest");
   }

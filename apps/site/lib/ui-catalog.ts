@@ -1773,6 +1773,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["ConversationCheckpoints.labels", "Partial<ConversationCheckpointsLabels>", "The rail's name, the place a preview begins with, and the name of a marker. A LabelsProvider sets them for the page (scope conversationCheckpoints)."],
       ["ConversationCheckpoint", "component", "Wraps something that is not a user's message and should have a marker. id is its name for scrollToMessage, and label its preview: its own words by default."],
       ["useConversationCheckpoint({ id, label })", "hook", "The same as a ref, for an element you draw yourself."],
+      ["ConversationEmpty", "component", "What stands where the messages will be before the first one. Put it in ConversationContent, and the composer already has the edges it will keep; it can also take the place of the whole log."],
       ["ConversationEmpty.title", "ReactNode", "Default \"No messages yet\", unless there are children. A paragraph, not a heading: the page decides its outline."],
       ["ConversationEmpty.description", "ReactNode", "A line under the title: what can be asked here."],
       ["ConversationEmpty.icon", "ReactNode", "A mark over the title. None by default."],

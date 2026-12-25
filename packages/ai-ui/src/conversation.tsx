@@ -105,7 +105,6 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
   let chase: Chase | null = null;
   let touchY: number | null = null;
   let footer: number | null = null;
-  let scrollbar = 0;
   let version = 0;
   // The last item that starts on the screen while the reader is away from the end: what is loaded above it must not move it.
   let held: { item: Element; index: number; start: number } | null = null;
@@ -310,7 +309,6 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
       typeof ResizeObserver === "undefined"
         ? null
         : new ResizeObserver((entries) => {
-            applyScrollbar();
             const added = above();
             makeRoom();
             if (entries.some((entry) => entry.target === scroller)) dispatch({ type: "resize", metrics: read() });
@@ -320,7 +318,6 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
           });
     observer?.observe(nextScroller);
     observer?.observe(nextColumn);
-    applyScrollbar();
     const passive = { passive: true } as const;
     nextScroller.addEventListener("scroll", onScroll, passive);
     nextScroller.addEventListener("wheel", onWheel, passive);
@@ -353,16 +350,6 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
     };
   }
 
-  // What the log's own scrollbar takes of its width (nothing where scrollbars lie over the content): the rail stands clear of it.
-  const applyScrollbar = () => {
-    if (!root) return;
-    const size = scroller ? Math.max(0, scroller.offsetWidth - scroller.clientWidth) : 0;
-    if (size === scrollbar) return;
-    scrollbar = size;
-    if (size === 0) root.style.removeProperty("--fui-conversation-scrollbar");
-    else root.style.setProperty("--fui-conversation-scrollbar", `${size}px`);
-  };
-
   const applyFooter = () => {
     if (!root) return;
     if (footer === null) root.style.removeProperty("--fui-conversation-footer-size");
@@ -381,9 +368,7 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
     },
     setRoot(node: HTMLElement | null) {
       root = node;
-      scrollbar = 0;
       applyFooter();
-      applyScrollbar();
     },
     setFooter(size: number | null) {
       footer = size;
@@ -909,7 +894,10 @@ export type ConversationEmptyProps = Omit<ComponentProps<"div">, "title"> & {
   children?: ReactNode;
 };
 
-/** What a conversation shows before its first message, centred in it. Render it in place of `ConversationContent`. */
+/**
+ * What a conversation shows before its first message, centred in it. It takes the place of the messages: inside
+ * `ConversationContent`, where the composer already has the edges it will keep, or instead of it.
+ */
 export function ConversationEmpty({ title, description, icon, className, children, ...props }: ConversationEmptyProps) {
   const { empty } = useLabels("conversation", CONVERSATION_LABELS);
   const words = title === undefined && !children ? empty : title;
