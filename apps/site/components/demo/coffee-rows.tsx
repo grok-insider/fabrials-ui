@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Check, X } from "lucide-react";
-import { plural } from "@fabrials/ui";
 import { MachineFigure } from "@/components/demo/machine-figure";
 import { euros } from "@/components/playground/parts";
 import {
@@ -59,6 +58,7 @@ export function coffeeNote({ width, fitting }: CoffeeNeeds) {
   const machines = compareCoffee(width, fitting);
   const best = machines.find(({ met }) => met === 3);
   const close = machines.filter(({ met }) => met === 2).map(({ name }) => name);
+  const names = close.join(", ").replace(/, ([^,]+)$/, " and $1");
   return best ? (
     <>
       <strong className="font-semibold">{best.name} fits your setup.</strong> It has room on the counter, takes your accessories and makes
@@ -66,8 +66,7 @@ export function coffeeNote({ width, fitting }: CoffeeNeeds) {
     </>
   ) : (
     <>
-      No machine meets all three needs.{" "}
-      {close.length > 0 && plural(close.length, { one: `${close[0]} misses only one.`, other: `${close.join(" and ")} miss only one.` })}
+      No machine meets all three needs. {names && `${names} ${close.length > 1 ? "miss" : "misses"} only one.`}
     </>
   );
 }

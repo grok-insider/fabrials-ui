@@ -3,6 +3,7 @@ import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CoffeeDemo } from "@/components/coffee-demo";
+import { coffeeNote } from "@/components/demo/coffee-rows";
 import { coffeeMatch, compareCoffee } from "@/lib/coffee-demo";
 afterEach(cleanup);
 it("keeps one cart for the person and the agent, and leaves the last word to the person", async () => {
@@ -53,4 +54,10 @@ it("recommends only a machine that meets all three requirements", () => {
   expect(coffeeMatch(28, "58 mm")).toBeUndefined();
   expect(coffeeMatch(40, "54 mm")?.id).toBe("atelier");
   expect(coffeeMatch(46, "58 mm")?.id).toBe("studio");
+});
+it("says which machines come close when none is right", () => {
+  const note = (width: number, fitting: string) => render(<p>{coffeeNote({ width, fitting })}</p>).container.textContent;
+  expect(note(28, "58 mm")).toBe("No machine meets all three needs. Studio Solo, Studio Dual and Barista Twin miss only one.");
+  expect(note(25, "58 mm")).toBe("No machine meets all three needs. Studio Dual and Barista Twin miss only one.");
+  expect(note(20, "54 mm")).toBe("No machine meets all three needs. Atelier Pro misses only one.");
 });
