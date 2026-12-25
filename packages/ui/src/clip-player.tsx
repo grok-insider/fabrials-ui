@@ -1,16 +1,15 @@
 "use client";
-// Origin: Fabrials, 0.12, from Radiant's exercise audio (a clip asked for by name, loaded by the host, one at a time).
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Square, Turtle, Volume2 } from "lucide-react";
+import { Button, type ButtonProps } from "./button";
 import {
   ClipError,
-  clipFailure,
+  classifyClipFailure,
   clipFailureFor,
   clipKey,
   clipPhase,
   clipReducer,
-  classifyClipFailure,
   initialClipState,
   type ClipEvent,
   type ClipFailure,
@@ -19,12 +18,11 @@ import {
   type ClipSpeed,
   type ClipState,
 } from "./clip-logic";
-import { Button, type ButtonProps } from "./button";
 import { useLabels } from "./labels";
-import { Spinner } from "./spinner";
 import { assignRef, classes } from "./shared";
-import { claimSound, releaseSound } from "./sound-bus";
+import { createSoundSource } from "./sound-source";
 import { SpeedGroup } from "./speed-group";
+import { Spinner } from "./spinner";
 import { Toggle } from "./toggle-group";
 
 /** Gets a clip for the player: a `Blob`, or a URL the browser can play. It throws a `ClipError` to say why there is none. */
@@ -45,6 +43,7 @@ export type ClipPlayer = {
   played: (ref: string) => boolean;
   /** Why `ref` did not play; without a clip, why the one asked for last did not. */
   failure: (ref?: string) => ClipFailure | null;
+  /** Settles once the clip is heard, or will not be: `failure` says why. */
   play: (ref: string, speed?: ClipSpeed) => Promise<void>;
   stop: () => void;
   /** Plays the clip, or stops it when it is the one loading or playing. */
@@ -70,19 +69,12 @@ const noLoader: ClipLoader = () => Promise.reject(new ClipError("unavailable"));
  * because the allowance is spent is not asked for again.
  */
 export function useClipPlayer({ load, speeds = DEFAULT_SPEEDS, cache = true, onError }: UseClipPlayerOptions): ClipPlayer {
+  const [source] = useState(() => createSoundSource());
   const [state, setState] = useState<ClipState>(() => initialClipState(speeds[0] ?? "normal"));
   // The reducer's state, readable the moment it changes: a load that resolves must know at once whether it was overtaken.
   const live = useRef(state);
-  const [owner] = useState(() => ({}));
   const latest = useRef({ load, onError, cache });
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const kept = useRef(new Map<string, string>());
-  const made = useRef(new Set<string>());
-  const loading = useRef(new Map<string, Promise<string>>());
-  const cancel = useRef<AbortController | null>(null);
-  const passing = useRef<string | null>(null);
   const anchors = useRef(new Map<string, HTMLElement>());
-  const gone = useRef(false);
 
   useEffect(() => {
     latest.current = { load, onError, cache };
@@ -97,146 +89,58 @@ export function useClipPlayer({ load, speeds = DEFAULT_SPEEDS, cache = true, onE
     return next;
   }, []);
 
-  const revoke = useCallback((url: string) => {
-    if (made.current.delete(url)) URL.revokeObjectURL(url);
-  }, []);
-
+  // A clip that is not kept goes with its last note.
   const quiet = useCallback(() => {
-    const element = audio.current;
-    if (element) {
-      element.onended = null;
-      element.onerror = null;
-      element.pause();
-    }
-    // A clip that is not kept goes with its last note.
-    if (passing.current) revoke(passing.current);
-    passing.current = null;
-  }, [revoke]);
+    source.stop();
+    if (!latest.current.cache) source.clear();
+  }, [source]);
 
   const stop = useCallback(() => {
     quiet();
-    releaseSound(owner);
     send({ type: "stop" });
-  }, [owner, quiet, send]);
+  }, [quiet, send]);
 
-  useEffect(() => {
-    gone.current = false;
-    const urls = kept.current;
-    const objects = made.current;
-    const pending = loading.current;
-    return () => {
-      gone.current = true;
-      quiet();
-      releaseSound(owner);
-      cancel.current?.abort();
-      cancel.current = null;
-      for (const url of objects) URL.revokeObjectURL(url);
-      objects.clear();
-      urls.clear();
-      pending.clear();
-      send({ type: "stop" });
-    };
-  }, [owner, quiet, send]);
-
-  const fetchClip = useCallback((ref: string, speed: ClipSpeed): Promise<string> => {
-    const key = clipKey(ref, speed);
-    const ready = kept.current.get(key);
-    if (ready) return Promise.resolve(ready);
-    const shared = loading.current.get(key);
-    if (shared) return shared;
-    const controller = (cancel.current ??= new AbortController());
-    const keep = latest.current.cache;
-    const request = Promise.resolve()
-      .then(() => latest.current.load(ref, { speed, signal: controller.signal }))
-      .then((result) => {
-        const url = typeof result === "string" ? result : URL.createObjectURL(result);
-        if (typeof result !== "string") made.current.add(url);
-        if (controller.signal.aborted) {
-          revoke(url);
-          throw new DOMException("The player is gone.", "AbortError");
-        }
-        if (keep) kept.current.set(key, url);
-        return url;
-      });
-    if (!keep) return request;
-    const tracked = request.finally(() => {
-      if (loading.current.get(key) === tracked) loading.current.delete(key);
-    });
-    loading.current.set(key, tracked);
-    return tracked;
-  }, [revoke]);
+  useEffect(
+    () => () => {
+      stop();
+      source.clear();
+    },
+    [source, stop],
+  );
 
   const play = useCallback(
-    async (ref: string, speed?: ClipSpeed) => {
-      const at = speed ?? live.current.speed;
-      const key = clipKey(ref, at);
+    async (ref: string, speed: ClipSpeed = live.current.speed) => {
       quiet();
-      const { turn, now } = send({ type: "request", ref, speed: at });
+      const { turn, now } = send({ type: "request", ref, speed });
       // Refused for the allowance before: the note says so and nothing is asked for.
-      if (!now) {
-        releaseSound(owner);
-        return;
-      }
-      claimSound(owner, stop);
-      const current = () => !gone.current && live.current.turn === turn;
-      let settled = false;
-      const fail = (failure: ClipFailure, error: unknown) => {
-        if (settled) return;
-        settled = true;
-        const mine = current();
-        send({ type: "failed", turn, ref, speed: at, failure });
-        if (!mine) return;
+      if (!now) return;
+      source.claim(stop);
+      const current = () => live.current.turn === turn;
+      const fail = (error: unknown) => {
+        const failure = classifyClipFailure(error, navigator.onLine);
+        send({ type: "failed", turn, ref, speed, failure });
+        if (!current()) return;
         quiet();
-        releaseSound(owner);
-        latest.current.onError?.(failure, { ref, speed: at, error });
+        latest.current.onError?.(failure, { ref, speed, error });
       };
-      let url: string;
+      const key = clipKey(ref, speed);
       try {
-        url = await fetchClip(ref, at);
-      } catch (error) {
-        const failure = classifyClipFailure(error, {
-          online: typeof navigator === "undefined" ? undefined : navigator.onLine,
-          aborted: gone.current || cancel.current?.signal.aborted,
+        await source.load(key, (signal) => latest.current.load(ref, { speed, signal }));
+        // Overtaken while it loaded, it does not play. Kept, it is ready for the next press.
+        if (!current()) return;
+        await source.play(key, (error) => {
+          if (error) return fail(error);
+          quiet();
+          send({ type: "ended", turn });
         });
-        if (failure && !gone.current) fail(failure, error);
-        return;
-      }
-      // Overtaken while it loaded: it does not play. A kept clip is ready for the next press.
-      if (!current()) {
-        if (!kept.current.has(key)) revoke(url);
-        return;
-      }
-      if (!kept.current.has(key)) passing.current = url;
-      const element = (audio.current ??= new Audio());
-      element.onended = () => {
-        if (!current()) return;
-        quiet();
-        releaseSound(owner);
-        send({ type: "ended", turn });
-      };
-      const broken = (error: unknown) => {
-        if (!current()) return;
-        // The kept clip no longer plays (a URL that expired): the next request loads it again.
-        const stale = kept.current.get(key);
-        if (stale) {
-          kept.current.delete(key);
-          revoke(stale);
-        }
-        fail(clipFailure("failed"), error);
-      };
-      element.onerror = () => broken(element.error);
-      element.src = url;
-      try {
-        await element.play();
+        send({ type: "playing", turn });
       } catch (error) {
-        // A browser that refuses to start sound (the press was too long ago) lands here: the note offers the clip again,
-        // and that press starts it at once from the kept copy.
-        if (current()) fail(clipFailure("failed"), error);
-        return;
+        // A browser that refuses to start sound (the press was too long ago) lands here too: the next press starts it from the kept
+        // copy.
+        fail(error);
       }
-      if (current() && !settled) send({ type: "playing", turn });
     },
-    [fetchClip, owner, quiet, revoke, send, stop],
+    [quiet, send, source, stop],
   );
 
   const toggle = useCallback(
@@ -259,13 +163,10 @@ export function useClipPlayer({ load, speeds = DEFAULT_SPEEDS, cache = true, onE
 
   const setSpeed = useCallback(
     (speed: ClipSpeed) => {
-      if (live.current.now) {
-        quiet();
-        releaseSound(owner);
-      }
+      if (live.current.now) quiet();
       send({ type: "speed", speed });
     },
-    [owner, quiet, send],
+    [quiet, send],
   );
 
   const register = useCallback((ref: string, element: HTMLElement | null) => {
@@ -336,10 +237,20 @@ const ICON_SIZES = { sm: "icon-sm", default: "icon", lg: "icon-lg" } as const;
  * One button for one clip: a speaker, a spinner while the clip loads, a square while it plays (`aria-pressed`); pressing
  * it again stops it. The name stays what it was, so a screen reader hears one button change state.
  */
-export function ClipButton({
+export function ClipButton({ player, load = noLoader, ...props }: ClipButtonProps) {
+  return player ? <ClipKey {...props} player={player} /> : <LoneClipKey {...props} load={load} />;
+}
+
+/** With a player of its own, which only a button that was given none pays for. */
+function LoneClipKey({ load, ...props }: Omit<ClipKeyProps, "player"> & { load: ClipLoader }) {
+  return <ClipKey {...props} player={useClipPlayer({ load })} />;
+}
+
+type ClipKeyProps = Omit<ClipButtonProps, "player" | "load"> & { player: ClipPlayer };
+
+function ClipKey({
   clip,
   player,
-  load,
   speed,
   label,
   labels,
@@ -351,15 +262,13 @@ export function ClipButton({
   onClick,
   ref,
   ...props
-}: ClipButtonProps) {
-  const own = useClipPlayer({ load: load ?? noLoader });
-  const used = player ?? own;
-  const { register } = used;
+}: ClipKeyProps) {
+  const { register } = player;
   const node = useRef<HTMLElement | null>(null);
   useEffect(() => register(clip, node.current), [clip, register]);
-  const text = { ...CLIP_BUTTON_LABELS, ...labels };
-  const phase = used.state(clip);
-  const name = label ?? (used.played(clip) ? text.listenAgain : text.listen);
+  const text = useLabels("clipButton", CLIP_BUTTON_LABELS, labels);
+  const phase = player.state(clip);
+  const name = label ?? (player.played(clip) ? text.listenAgain : text.listen);
   return (
     <Button
       {...props}
@@ -367,11 +276,10 @@ export function ClipButton({
       aria-label={iconOnly && labelContent === undefined ? name : undefined}
       aria-pressed={phase === "playing"}
       className={classes("fui-clip-button", className)}
-      data-icon-only={iconOnly || undefined}
       data-state={phase}
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) used.toggle(clip, speed);
+        if (!event.defaultPrevented) player.toggle(clip, speed);
       }}
       ref={(element) => {
         node.current = element;
@@ -380,13 +288,19 @@ export function ClipButton({
       size={iconOnly ? ICON_SIZES[size] : size}
       variant={variant}
     >
-      {phase === "loading" ? <Spinner aria-hidden /> : phase === "playing" ? <Square aria-hidden fill="currentColor" /> : <Volume2 aria-hidden />}
+      {phase === "loading" ? (
+        <Spinner aria-hidden className="fui-button-spinner" />
+      ) : phase === "playing" ? (
+        <Square aria-hidden fill="currentColor" />
+      ) : (
+        <Volume2 aria-hidden />
+      )}
       {iconOnly ? (
         labelContent === undefined ? null : (
           <span className="fui-sr-only">{labelContent}</span>
         )
       ) : (
-        <span className="fui-clip-button-label">{labelContent ?? name}</span>
+        <span>{labelContent ?? name}</span>
       )}
     </Button>
   );
@@ -440,9 +354,9 @@ export type ClipNoteLabels = Record<ClipFailureKind, string> & { retry: string }
 
 const CLIP_NOTE_LABELS: ClipNoteLabels = {
   unavailable: "There is no audio for this.",
-  rateLimited: "Too many requests at once. Wait a moment, then try again.",
+  rateLimited: "Too many requests at once. Wait a moment.",
   quota: "The audio allowance is used up for now.",
-  offline: "You are offline. Reconnect, then try again.",
+  offline: "You are offline. Check the connection.",
   failed: "The audio could not be played.",
   retry: "Try again",
 };
@@ -459,7 +373,7 @@ export type ClipNoteProps = Omit<ComponentProps<"p">, "children" | "role"> & {
  * polite status, there from the start so the sentence is announced when it arrives; empty, it takes no room.
  */
 export function ClipNote({ player, clip, labels, className, ...props }: ClipNoteProps) {
-  const text = { ...CLIP_NOTE_LABELS, ...labels };
+  const text = useLabels("clipNote", CLIP_NOTE_LABELS, labels);
   const failure = player.failure(clip);
   return (
     <p {...props} className={classes("fui-clip-note", className)} data-kind={failure?.kind} role="status">

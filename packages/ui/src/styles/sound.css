@@ -1,10 +1,6 @@
 /* ClipButton, SpeedToggle, ClipNote, RecorderPanel, SignalMeter, LiveText and LivePill. */
 @layer components {
   /* Sound */
-  /* A clip's button keeps its words on one side of its glyph and never squeezes the glyph. */
-  .fui-clip-button-label {
-    min-inline-size: 0;
-  }
   /* The line under a clip that did not play. Empty, it leaves the flow (it stays in the page for the announcement to
      come), so the gap of a row or a stack does not count it. */
   .fui-clip-note {

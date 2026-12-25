@@ -523,7 +523,7 @@ test.describe("under a finger", () => {
       const target = getComputedStyle(retry, "::after");
       return {
         clips: Math.min(...boxes(".fui-clip-button").map((box) => box.height)),
-        icons: Math.min(...boxes(".fui-clip-button[data-icon-only]").map((box) => Math.min(box.width, box.height))),
+        icons: Math.min(...boxes('.fui-clip-button[data-size^="icon"]').map((box) => Math.min(box.width, box.height))),
         speed: Math.min(...boxes(".fui-toggle-outline").map((box) => box.height)),
         retryLine: retry.getBoundingClientRect().height,
         retryTarget: Number.parseFloat(target.height),

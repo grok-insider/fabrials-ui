@@ -7,7 +7,7 @@ import type { AlertLabels } from "./alert";
 import type { BulkActionsLabels } from "./bulk-actions";
 import type { CalendarLabels, DatePickerLabels } from "./calendar";
 import type { ColorRampLabels, SeriesChartLabels } from "./chart";
-import type { SpeedToggleLabels } from "./clip-player";
+import type { ClipButtonLabels, ClipNoteLabels, SpeedToggleLabels } from "./clip-player";
 import type { CodePanelLabels } from "./code-panel";
 import type { CountLabels } from "./count";
 import type { DropOverlayLabels } from "./drop-overlay";
@@ -45,6 +45,8 @@ export interface FabrialsLabels {
   bulkActions?: Partial<BulkActionsLabels>;
   calendar?: Partial<CalendarLabels>;
   chart?: Partial<SeriesChartLabels>;
+  clipButton?: Partial<ClipButtonLabels>;
+  clipNote?: Partial<ClipNoteLabels>;
   codePanel?: Partial<CodePanelLabels>;
   collectionToolbar?: Partial<CollectionToolbarLabels>;
   colorRamp?: Partial<ColorRampLabels>;
