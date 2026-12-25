@@ -379,7 +379,7 @@
     overflow-wrap: anywhere;
   }
   @media (forced-colors: active) {
-    /* 2. Fills that say a state or an amount: Highlight, on an edged track. */
+    /* Fills that say a state or an amount: Highlight, on an edged track. */
     .fui-meter-track,
     .fui-progress-track:not([data-steps]):not(.fui-progress-ring),
     .fui-progress-segment {
