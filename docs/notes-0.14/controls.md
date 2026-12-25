@@ -14,7 +14,7 @@ Seen on upgrading, without touching code.
 - **What is `readOnly` has the neutral fill and its own ink**, a `Select` and a `Combobox` included, and none of the keys that would change it: no − and +, no X.
 - **Pressed is one look.** A `Button` or an `IconButton` with `aria-pressed` keeps its fill and its words while it is held and while it is off. In forced colours it has the bar of a pressed `Toggle`. A `PasswordInput` that shows its text keeps the eye it had, and the pressed key says it; the eye with a line through it is gone.
 - **Words longer than their control stay in its column.** The label and the error of a `Field`, the words of a mark, a legend, the keys of a `ToggleGroup` and the words of a `Dropzone` wrap, and the label of a `Slider` takes half of the row at most. The text of a field, a `FilterChip` and the name of a file end in an ellipsis. A label of two lines stands off the edges of its button.
-- **At 200 % text** the tick of a mark, the chevron of a select and the keys of its list grow with the words.
+- **At 200 % text** the tick of a mark, the chevron of a select, the icon of a date picker and the keys of a list grow with the words.
 - **What a field holds is in the regular weight**, also inside a `<label>`, which used to make it medium.
 - **A chosen row of a menu, a `Select` or a `Combobox` is not heavier.** Its tick, dot or box says it.
 - **The list of a `Select` opens at the start of its trigger**, and is never narrower. It was centred under it. The chevron is centred on the line of the text and stays still: the list that opens is the answer.
@@ -48,7 +48,7 @@ Seen on upgrading, without touching code.
   </Field>
   ```
 
-  That goes for the text fields, `NumberField`, `InputOTP`, `FileInput`, `Dropzone`, `Select`, `MultiSelect`, `NativeSelect`, `Combobox`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `ToggleGroup`, `ThemeSwitcher` and `EditableText`. A prop on the control wins. A control with a name of its own (`aria-label`, or a `label`) keeps it, so the label of the field names the other one.
+  That goes for the text fields, `NumberField`, `InputOTP`, `FileInput`, `Dropzone`, `Select`, `MultiSelect`, `NativeSelect`, `Combobox`, `DatePicker`, `DateRangePicker`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `ToggleGroup`, `ThemeSwitcher` and `EditableText`. A prop on the control wins. A control with a name of its own (`aria-label`, or a `label`) keeps it, so the label of the field names the other one.
 - The function child works as it did: `{(props) => <Input {...props} />}`. It is now for a control that is not of the library.
 - **`required` reaches the control.** With an element inside, and in what a function child receives, `required` is now the attribute too, so the browser holds back an empty form and says so in its own words. A form that says them itself takes `noValidate`. `Dropzone`, `Slider` and `ToggleGroup` have no such attribute: there the field only says it.
 - **`Field disabled`** turns the control off and leaves its words readable.
@@ -133,7 +133,7 @@ Nothing new. `button-group.tsx` and `input-group.tsx` keep the line that says th
 
 - `docs/requests.md:63`, "one size vocabulary": answered for every control. `Badge`, `Avatar` and the rest of the library keep the scales they have.
 - `docs/requests.md:20`, a button of 44 px on a fine pointer: `size="lg"`.
-- `DatePicker` and `DateRangePicker` take a `size` and read the `Field` around them in `ui/craft-charts`.
+- `DatePicker` and `DateRangePicker` have the three sizes too, and read the `Field` around them (`charts.md`).
 - Stories that still write a `<label>` around a mark by hand and could take `label`: `stories/generic-patterns.stories.tsx:196`, `stories/instrument.stories.tsx:366` and `apps/site/components/examples/data.tsx:69, 319`.
 - `web` (`app/globals.css:328-366`), `ai-relay` (`frontend/src/app/globals.css:258-319`), `palanaeum` (`src/web/app.css:243-290`) and `radiant` (`src/app/globals.css:239-291`) draw the fields and the groups of keys again, to have the flat look that is the library's now. They delete those rules when they take the release.
 
