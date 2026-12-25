@@ -24,9 +24,27 @@
     width: 100%;
     min-width: 0;
   }
+  /* A field asks for the whole row, so with a key in it the field gives way first, and the key keeps its words on one line. */
+  :where(
+      .fui-input,
+      .fui-input-group,
+      .fui-search-input,
+      .fui-password-input,
+      .fui-number-field,
+      .fui-count-field,
+      .fui-date-picker,
+      .fui-slider,
+      .fui-field
+    ):is(
+      :where(.fui-button, .fui-button-group, .fui-toggle, .fui-toggle-group) ~ *,
+      :has(~ :where(.fui-button, .fui-button-group, .fui-toggle, .fui-toggle-group))
+    ) {
+    flex-shrink: 9999;
+  }
   .fui-input,
   .fui-number-field-input {
     padding: 0 var(--fui-size-pad, var(--fui-space-3));
+    text-overflow: ellipsis;
     font: inherit;
     font-size: var(--fui-size-text, var(--fui-text-sm));
     font-weight: var(--fui-weight-regular);
@@ -71,12 +89,17 @@
       0 0 0 1px var(--fui-danger-ink),
       0 0 0 4px color-mix(in oklab, var(--fui-danger-ink) 22%, transparent);
   }
-  /* To be read, not written: the fill of a control in place of the well, and all of the ink. */
+  /* To be read, not written: the fill of a control in place of the well, all of the ink, and none of the keys that write. */
   .fui-input[readonly],
+  .fui-select-trigger[data-readonly],
   .fui-input-group:has(:where(.fui-input-group-control)[readonly]),
   .fui-input-otp-slot[readonly],
   .fui-number-field[data-readonly] .fui-number-field-group {
     background-color: var(--fui-fill);
+  }
+  .fui-number-field-step[data-readonly],
+  .fui-combobox-input[readonly] ~ .fui-combobox-key[data-slot="combobox-clear"] {
+    display: none;
   }
   .fui-input:is(:disabled, [data-disabled]),
   .fui-input-group:has(:where(.fui-input-group-control):disabled),
@@ -118,8 +141,8 @@
     --fui-chevron: var(--fui-quiet, var(--muted-foreground));
     --fui-chevron-end: calc(var(--fui-size-pad, var(--fui-space-3)) + 0.1875rem);
     --fui-chevron-line:
-      transparent calc(50% - 0.55px), var(--fui-chevron) calc(50% - 0.15px), var(--fui-chevron) calc(50% + 0.85px),
-      transparent calc(50% + 1.25px);
+      transparent calc(50% - 0.0344rem), var(--fui-chevron) calc(50% - 0.0094rem), var(--fui-chevron) calc(50% + 0.0531rem),
+      transparent calc(50% + 0.0781rem);
     appearance: none;
     padding-inline-end: calc(var(--fui-size-pad, var(--fui-space-3)) + 1.5rem);
     background-image: linear-gradient(45deg, var(--fui-chevron-line)), linear-gradient(-45deg, var(--fui-chevron-line));
@@ -144,7 +167,7 @@
     color: var(--popover-foreground);
   }
   @media (forced-colors: active) {
-    /* A gradient keeps its own colours here and the chevron would be the theme's grey on Canvas: the browser draws its arrow. */
+    /* A forced palette drops a gradient or leaves it in the theme's grey: the browser draws its arrow. */
     .fui-input.fui-native-select {
       appearance: auto;
       background-image: none;
@@ -393,6 +416,9 @@
   .fui-password-input-toggle {
     position: absolute;
     inset-inline-end: calc(var(--fui-size-key-end) + 1px);
+  }
+  .fui-search-input-clear,
+  .fui-password-input-toggle[aria-pressed="false"] {
     color: var(--muted-foreground);
   }
   @media (hover: hover) and (pointer: fine) {
@@ -463,9 +489,6 @@
     gap: var(--fui-space-2);
     min-inline-size: 0;
   }
-  .fui-file-input-button {
-    flex: none;
-  }
   .fui-file-input-button:has(input:focus-visible) {
     outline: 2px solid var(--fui-focus);
     outline-offset: 2px;
@@ -473,9 +496,11 @@
   .fui-file-input[data-invalid] .fui-file-input-button {
     border-color: var(--fui-danger-ink);
   }
+  /* The name gives way to the button, down to a hint of itself; then the button wraps. */
   .fui-file-input-name {
-    flex: 0 1 auto;
-    min-inline-size: 0;
+    flex: 1 1 0;
+    min-inline-size: 2rem;
+    max-inline-size: max-content;
     overflow: hidden;
     color: var(--muted-foreground);
     font-size: var(--fui-text-sm);
@@ -567,12 +592,15 @@
     font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-sm);
   }
-  /* Its rows keep their height when a taller neighbour stretches the field. */
+  /* Its rows keep their height when a taller neighbour stretches the field, and its column its width when a word (an address in an
+     error) is longer. */
   .fui-field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--fui-space-1-5);
     min-width: 0;
+    overflow-wrap: break-word;
   }
   /* What stands under a control or under the name of one: a line about it, or what went wrong. */
   .fui-field .fui-description,
@@ -593,6 +621,7 @@
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-medium);
     line-height: var(--fui-leading-sm);
+    overflow-wrap: anywhere;
   }
   .fui-field-legend[data-variant="title"] {
     font-size: var(--fui-text-md);
@@ -634,7 +663,7 @@
     color: var(--fui-danger-ink);
   }
   .fui-field-optional {
-    margin-inline-start: var(--fui-space-1-5);
+    margin-inline-start: var(--fui-space-0-5);
     color: var(--muted-foreground);
     font-weight: var(--fui-weight-regular);
   }

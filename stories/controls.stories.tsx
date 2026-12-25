@@ -582,11 +582,13 @@ function FieldSetsPage() {
       </Block>
       <Block title="Native checkboxes" description="Unchecked, checked, mixed (select all with some rows ticked), disabled, and in a whole-row label.">
         <Frame width={358}>
-          <NativeCheckbox label="Unchecked" />
-          <NativeCheckbox label="Checked" defaultChecked />
-          <NativeCheckbox label="Mixed: some selected" indeterminate checked={false} onChange={() => undefined} />
-          <NativeCheckbox label="Disabled" disabled />
-          <NativeCheckbox label="Disabled and checked" disabled defaultChecked />
+          <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
+            <NativeCheckbox label="Unchecked" />
+            <NativeCheckbox label="Checked" defaultChecked />
+            <NativeCheckbox label="Mixed: some selected" indeterminate checked={false} onChange={() => undefined} />
+            <NativeCheckbox label="Disabled" disabled />
+            <NativeCheckbox label="Disabled and checked" disabled defaultChecked />
+          </div>
         </Frame>
       </Block>
       <Block title="Right to left">
@@ -600,12 +602,14 @@ function FieldSetsPage() {
       <Block title="Loading" description="Native boxes turn into the same neutral shapes as the Base UI ones: no tick, no dash, no dot.">
         <Loading when label="Loading the form">
           <Frame width={358}>
-            <NativeRadioGroup legend="Sort messages by">
-              <NativeRadio name="story-load" value="date" label="Date received" defaultChecked />
-              <NativeRadio name="story-load" value="sender" label="Sender" />
-            </NativeRadioGroup>
-            <NativeCheckbox label="Select all" indeterminate checked={false} onChange={() => undefined} />
-            <NativeCheckbox label="Send a copy to me" defaultChecked />
+            <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
+              <NativeRadioGroup legend="Sort messages by">
+                <NativeRadio name="story-load" value="date" label="Date received" defaultChecked />
+                <NativeRadio name="story-load" value="sender" label="Sender" />
+              </NativeRadioGroup>
+              <NativeCheckbox label="Select all" indeterminate checked={false} onChange={() => undefined} />
+              <NativeCheckbox label="Send a copy to me" defaultChecked />
+            </div>
           </Frame>
         </Loading>
       </Block>

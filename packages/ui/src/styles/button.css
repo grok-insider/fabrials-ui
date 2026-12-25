@@ -104,6 +104,20 @@
       border-color: GrayText;
       color: GrayText;
     }
+    /* Pressed is a fill, which a forced palette flattens: a bar inside the key says it. */
+    .fui-button[aria-pressed="true"]::after,
+    .fui-toggle[data-pressed]::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0.25rem;
+      inset-block-end: 2px;
+      block-size: 3px;
+      background: Highlight;
+    }
+    .fui-button[aria-pressed="true"]:is(:disabled, [data-disabled]):not([data-loading])::after,
+    .fui-toggle[data-disabled][data-pressed]::after {
+      background: GrayText;
+    }
   }
   /* A button is a flat fill, never narrower than it is tall. A pointer moves it one step of colour, holding it one more, at once:
      colour answers, nothing moves. */
@@ -121,7 +135,8 @@
     min-inline-size: var(--fui-size);
     min-height: var(--fui-size);
     max-width: 100%;
-    padding: 0 var(--fui-size-pad);
+    /* The room over and under it is for a label of two lines: on one it is within the height. */
+    padding: min(0.25rem, (var(--fui-size) - var(--fui-leading-sm)) / 2 - 1px) var(--fui-size-pad);
     border: 1px solid var(--fui-button-border);
     border-radius: var(--fui-radius-md);
     background: var(--fui-button-bg);
@@ -202,6 +217,7 @@
     --fui-button-fg: var(--foreground);
     --fui-button-border: transparent;
     --fui-button-hover: var(--fui-fill-press);
+    --fui-button-press: var(--fui-fill-press);
   }
   .fui-button:is(
       [data-variant="default"],
@@ -210,10 +226,10 @@
       .fui-button-accent,
       [data-variant="destructive"],
       .fui-button-destructive
-    ):is(:disabled, [data-disabled]):not([data-loading]) {
+    ):is(:disabled, [data-disabled]):not([data-loading], [aria-pressed="true"]) {
     --fui-button-bg: var(--fui-fill);
   }
-  .fui-button:is([data-variant="outline"], .fui-button-outline):is(:disabled, [data-disabled]):not([data-loading]) {
+  .fui-button:is([data-variant="outline"], .fui-button-outline):is(:disabled, [data-disabled]):not([data-loading], [aria-pressed="true"]) {
     --fui-button-border: var(--fui-separator);
   }
   .fui-button:not(:disabled):not([data-disabled]):not([data-loading]):active {
@@ -280,6 +296,13 @@
     + :is([data-variant="outline"], .fui-button-outline, .fui-button-group-text) {
     border-block-start-color: transparent;
   }
+  /* The words of a key stay whole: a field takes the room they leave, and a text beside them wraps first. */
+  .fui-button-group-horizontal > :is(.fui-input, .fui-input-group) {
+    flex: 1 1 0;
+  }
+  .fui-button-group-horizontal > .fui-button-group-text {
+    flex-shrink: 9999;
+  }
   .fui-button-group-horizontal > :first-child {
     border-start-start-radius: var(--fui-radius-md);
     border-end-start-radius: var(--fui-radius-md);
@@ -300,7 +323,7 @@
     display: flex;
     align-items: center;
     gap: var(--fui-size-gap, var(--fui-space-2));
-    padding: 0 var(--fui-size-pad, var(--fui-space-3));
+    padding: 0.25rem var(--fui-size-pad, var(--fui-space-3));
     border: 1px solid var(--fui-control-border);
     background: var(--fui-fill);
     font-size: var(--fui-size-text, var(--fui-text-sm));
@@ -525,6 +548,7 @@
     }
     .fui-action-bar-end > .fui-button {
       flex: 1 1 0;
+      align-self: stretch;
     }
   }
   @media (forced-colors: active) {

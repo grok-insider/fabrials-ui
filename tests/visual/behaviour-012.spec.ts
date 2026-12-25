@@ -595,7 +595,18 @@ test.describe("InputGroup and ButtonGroup", () => {
     });
     expect(ring.outline).toBe("solid");
     expect(ring.z).toBe("1");
-    expect(await range.locator(".fui-button-group-text").textContent()).toContain("Updated 2 min ago");
+    const text = range.locator(".fui-button-group-text");
+    expect(await text.textContent()).toContain("Updated 2 min ago");
+    // On a phone the text wraps before a key breaks its word.
+    const lines = (node: Element) => {
+      const words = document.createRange();
+      words.selectNodeContents(node);
+      return words.getClientRects().length;
+    };
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect.poll(() => text.evaluate(lines)).toBe(2);
+    expect(await keys.evaluateAll((all) => all.map((key) => key.clientHeight))).toEqual(Array(3).fill(await text.evaluate((node) => node.clientHeight)));
+    for (const key of await keys.all()) expect(await key.evaluate(lines)).toBe(1);
   });
 });
 
