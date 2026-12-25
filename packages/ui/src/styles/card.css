@@ -225,6 +225,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    align-content: center;
     gap: var(--fui-space-1) var(--fui-space-3);
     padding: var(--fui-item-pad) var(--fui-item-inset, var(--fui-space-5));
   }

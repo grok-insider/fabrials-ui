@@ -52,6 +52,7 @@ What changes for a product in the pieces that show data. Folded into `docs/migra
 - `Sparkline` keeps its colour when it is given a `style`; a width set there drew it in the colour of text.
 - `Stat` and `AvatarGroupCount` put the figure, the change and the count in a `<bdi>`, so that a sign stays before its number on a right-to-left page; it read "3.1%+" and "2+".
 - `DescriptionList` starts and ends with its words: the first row has no padding over it and the last none under it, so in a card the list leaves the space every other text does (it left 10 px more). Where you gave the list a small padding of your own, make it a whole one: the plate on AI Relay's connect page has `py-2` round it, which came to 18 px and is 8.
+- The count of an `AvatarGroup` is filled one step from the surface under the group, in the colour of `--fui-avatar-ring`: on a card it was almost the card.
 
 ## Design
 

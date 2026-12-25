@@ -142,11 +142,13 @@
   .fui-avatar-group > .fui-avatar + .fui-avatar {
     margin-inline-start: calc(-1 * var(--fui-avatar-overlap));
   }
-  /* "+1,280" is wider than a face: the count grows into a pill instead of being cut by its circle. */
+  /* "+1,280" is wider than a face: the count grows into a pill instead of being cut by its circle. Its fill is one step from the
+     surface under the group, the colour of its ring, and lets nothing through: it lies over the last face. */
   .fui-avatar.fui-avatar-group-count {
     inline-size: auto;
     min-inline-size: 2rem;
     padding-inline: 0.3em;
+    background: color-mix(in oklab, var(--foreground) 8%, var(--fui-avatar-ring, var(--background)));
     color: var(--foreground);
   }
   .fui-avatar.fui-avatar-group-count[data-size="xs"] {

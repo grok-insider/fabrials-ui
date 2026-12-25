@@ -100,6 +100,13 @@ test("in a narrow list several actions go under the text, on its line, and a lon
   }
 });
 
+test("a row stretched to the height of its neighbour keeps its parts together, in the middle", async ({ page }) => {
+  await open(page, "tests-structure--items");
+  const middles = await page.locator(".fui-item[data-variant='outline']").evaluate((row) => [row, ...row.children].map((part) => part.getBoundingClientRect()).map((box) => box.top + box.height / 2));
+  expect(middles).toHaveLength(4);
+  for (const middle of middles) expect(Math.abs(middle - middles[0]!)).toBeLessThanOrEqual(0.5);
+});
+
 test("the header keeps its command slot at a definite width in every mode and never overflows", async ({ page }) => {
   await open(page, "tests-structure--application-header");
   const rows = await page.evaluate(() =>
