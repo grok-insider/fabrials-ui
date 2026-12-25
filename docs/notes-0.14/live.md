@@ -104,3 +104,57 @@ The recorder, the dictation key, and the pieces that show a voice: `SignalMeter`
 - `WorkingLight` goes at one pace along a wide surface: it used to crawl past the middle and whip round the ends. Its ring is the same width on every side of the surface.
 - Of the recorder, `fui-recorder-action`, `-actions`, `-clock`, `-dot`, `-fallback`, `-hint`, `-level`, `-line`, `-live`, `-meter`, `-meter-fill` and `-status` match nothing now. The products listed for this release select none of them.
 - Of the dictation key, neither do `fui-voice-dot`, `-icon`, `-level` and `-timer`, and no product selects them either.
+
+## Design
+
+Sentences of `DESIGN.md` to change, with the replacement.
+
+- Space, density and shape, Corners. "…the tracks of progress and sliders, and the live pill" becomes "…the tracks of progress and sliders, and the live pill with the key at its end".
+- Surface and finish. "No glow, no coloured shadow, no glass, no gradient as decoration or text. The working light is the only exception, and it exists only while something works." becomes "… Two lights are the exception: the working light, while something works, and the rim of the live pill with a faint wash inside its plate, while a voice is heard. Nothing shines outside a plate."
+- Motion, The set. "A size that follows live data (the width of a transcript) uses `--fui-ease-spring` in `--fui-duration-spring`, a spring that never overshoots." becomes "A plate that takes the place and size of the next one uses `--fui-ease-spring` in `--fui-duration-spring`. A size that follows live data (the width of a transcript) goes on a critically damped spring of 200 ms that takes each new target with the speed it had (`LivePill`): no curve of a fixed length can, and none of this overshoots."
+- Motion, rule 1. "A line at work shows a mark, or words that breathe, or the light, never two." The pill and the row of the recorder show two while a voice is worked out: the wave of the five bars and the light. Add: "A voice is the one exception: the bars that listened a moment ago wave while the light turns."
+- Motion, rule 2. "What repeats moves only `opacity`, `translate`, `rotate` or `scale`": add "or `transform`, where one has to happen inside another (the working light turns inside its own stretch)".
+- Motion, The vocabulary, "Words arrive while someone speaks": "The room opens first, then the new word fades in; a word already there never moves" becomes "The new words fade in one after another while the room opens; a word already there keeps its place in the line".
+- Components, Answers and steps: after "RecorderPanel with `useRecorder`" add "LivePill with LiveText and SignalMeter (`createSignal` for a level that is not the recorder's)".
+
+## Catalogue
+
+- `recorder-panel` and `voice-input` are written again: each prop has its own row. `voice-input` has an example set.
+- New entry `live-pill`, for `LivePill`, `LiveText`, `SignalMeter` and `createSignal`, with its example set. No route disappears.
+- The demos and the specimens (the miniatures of the component gallery) of the three are new.
+- `apps/site/lib/demo-code.generated.ts` is stale after this branch and is not committed: `bun run registry:build` writes it. Nothing else that is generated changes.
+
+## Skill
+
+Rows of `skills/fabrials-design-system/references/components.md`, whole. The first replaces that of `useRecorder`, `RecorderPanel` and `RecorderPanelView`, the second is new and goes after it, and the third replaces that of `VoiceInputButton` and `VoiceInputButtonView`.
+
+```md
+| `useRecorder({ maxDurationMs, minDurationMs, getStream, ... })`, `RecorderPanel` | A spoken answer in one row that keeps its height: record, stop, listen back, then use the take or record again. The take stays on the device until the host sends it, and it stops itself at the limit. Blocked, no microphone, unsupported, in use and too short each say what happened and what to do; `fallback` is the other way to answer, a link or a `Button variant="link"`. The focus goes with the key of each step. `level` is a signal: hand it to a `SignalMeter`, never copy it into state. A story or a test passes a recorder it made up |
+| `LivePill`, `LiveText`, `SignalMeter`, `createSignal` | What a voice is doing, over the page it was called from. `LivePill` is one round line with the bars, the words and one key: the host places it (bottom centre), opens and closes it with a key, owns Escape and the focus, and announces the final text where it lands. `LiveText` alone is a transcript: pass all the text so far each time, and a word on screen never moves. `SignalMeter` alone stands beside words that say the state. `createSignal` is a level of the host's own, set many times a second without a render |
+| `VoiceInputButton`, `insertDictation` | Dictation in one key: press to record, press again and the words come back. The microphone is asked for only after a press. Put it last in the composer's `tools`: it opens into the room its row has left. A failure is said beside the key, and pressing it tries again. `recorder` takes a `useRecorder` of the host's; `unsupportedFallback` is what a browser that cannot record shows instead of nothing |
+```
+
+`useSlow` keeps its row until it leaves the index (see After the merge); a panel says that work is slow with `pending` and `slowAfterMs`.
+
+## Third party
+
+Nothing. The bars, the words and the spring are adapted from Timbre, which is the owner's own code; the modules say so in a line.
+
+## Requests
+
+- From Radiant, "`VoiceInputButton` sends what it hears at once: no listening back, no typing instead, one error sentence" (`0.12 B4`): closed. `RecorderPanel` listens back and keeps the other way to answer in reach, and both pieces have a sentence for each failure.
+
+## Tokens
+
+- None needed. The pill's spring is not a token: see Design, The set.
+- `--fui-ease-spring` and `--fui-duration-spring` have no user in this area. *shell* uses both for the panel of a `NavigationMenu`, so they stay; their comments in `tokens.css` ("a size that follows live data") should say "a plate that takes the place and size of the next one".
+
+## After the merge
+
+What gets simpler, or needs a look, once the other areas are in.
+
+- **Pictures.** `live-*` are new. `sound-*` lose the recorder, whose states are now in `Tests/Live`. `ai-chat-voice-input-*`, `ai-chat-composer-*` and `ai-rtl-*` have the new key, and every picture with a `WorkingLight` at work has its new ring.
+- **media.** `RecorderPanel` plays its take with the whole `AudioPlayer` and hides its mute, volume and speed keys under `.fui-recorder-take` in `sound.css`, where it also thins the track. A short form of the player, or its parts, takes those rules out. `measureTake` needs `onLoadedMetadata` to reach the `<audio>`, as it does today.
+- **chat.** `composer.css` lets the dictation key open into its row with two `:has(> .fui-voice)` rules, on `.fui-composer-tools` and `.fui-composer-actions`. If the foot of the composer is laid out again, the room can be given there. The composer's demo and its story (`ui-demos.tsx`, `ai-chat.stories.tsx`) put the key in `trailing`, where it opens away from the send key; last in `tools` is the better place.
+- **site.** The API table prints the backticks of a description as they are; drawn as code, the entries of these pieces read better. The rule that made every `[data-slot="button"]` 44 px tall on a coarse pointer stretched the round key of the pill and the line under the recorder; it is gone in `ui/craft-base`, and should stay gone.
+- **index** (the exports that leave at the end, internals 3). Nothing of this area needs these in the index of `@fabrials/ui`: `silenceAll`, `holdsSound`, `speechChunks`, `matchVoice`, `useSlow`, `DEFAULT_MIN_RECORDING_MS`, `RECORDER_MIME_TYPES`, `pickRecordingMimeType`, `classifyMicError`, `canRecord`. The types `MicFailure`, `RecorderStatus` and `RecorderTake` stay. `canRecord` is named by the catalogue entry `recorder-panel` and has a row there: both go with it. `RecorderPanelView` and `RecorderPanelViewProps`, which the verdict still lists, are gone already.
