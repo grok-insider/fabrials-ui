@@ -384,6 +384,28 @@ test("a menu opened, changed or closed with a key is there, or gone, at once", a
   await expect(page.locator(".fui-nav-menu-popup")).toHaveCount(0, { timeout: 60 });
 });
 
+test("while the window changes size the open panel is where its trigger is: it does not follow", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page, "bars");
+  const menu = page.getByTestId("menu");
+  await menu.evaluate((node) => (node.style.marginInlineStart = "20vw"));
+  const trigger = menu.getByRole("button", { name: "Product" });
+  await trigger.click();
+  const place = page.locator(".fui-nav-menu-positioner");
+  await expect.poll(async () => (await box(place)).left).toBeCloseTo((await box(trigger)).left, 0);
+  const moves = await place.evaluateHandle((node) => {
+    const seen: string[] = [];
+    node.addEventListener("transitionrun", (event) => event.target === node && seen.push((event as TransitionEvent).propertyName));
+    return seen;
+  });
+  const before = (await box(trigger)).left;
+  // A step the pointer stays on the same trigger for.
+  await page.setViewportSize({ width: 1300, height: 1000 });
+  expect((await box(trigger)).left).toBeLessThan(before - 20);
+  await expect.poll(async () => Math.abs((await box(place)).left - (await box(trigger)).left)).toBeLessThan(1);
+  expect(await moves.jsonValue()).toEqual([]);
+});
+
 test("with reduced motion the panel only fades", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "bars");
