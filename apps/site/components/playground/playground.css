@@ -63,13 +63,6 @@
   align-items: start;
 }
 
-.pg-split-wide {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) clamp(20rem, 24vw, 30rem);
-  gap: var(--fui-space-5);
-  align-items: start;
-}
-
 .pg-column {
   display: grid;
   gap: var(--fui-space-4);
@@ -276,8 +269,7 @@
 
 @media (max-width: 1180px) {
   .pg-split,
-  .pg-split-even,
-  .pg-split-wide {
+  .pg-split-even {
     grid-template-columns: minmax(0, 1fr);
   }
 }
