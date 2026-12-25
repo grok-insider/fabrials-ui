@@ -12,8 +12,14 @@
 - A `StatusDot` at the end of a row keeps its width and ends there too. It was cut like a second name.
 - `variant="inset"` also works on the end side and folded to icons.
 - The corner and the focus ring of a `size="touch"` row are those of the 40 px it paints, as in the other sizes. They were those of its 44 px target.
+- An action or a count of a `SidebarMenuSubItem` is on the line of that item, and a tag and a count of one row stand together at its end.
+- **What comes first in a row is cut like a name when it is a plain `span`.** A mark of your own there takes `flex: none`, or is an `Avatar`.
+- A row that is `disabled` and has a `tooltip` is off. In a sidebar that folds to icons it could still be pressed.
+- A `SidebarGroupLabel` rendered as a button has no browser face, and its icon is 16 px. Folded to icons it is not there, for the keyboard either.
 - In forced colours the icon of a row has the ink of its words. The current one was invisible when the theme and the system disagreed.
 - The shortcut goes through `useHotkeys`: Ctrl+B alone folds the sidebar (Ctrl+Shift+B did as well), and it does nothing behind an open dialog or menu.
+- `SidebarInset skipLabel` only draws the link. It also made the inset a column of the window's height, which is `frame`. No product passes it there.
+- A word of an answer that streams beside a `Sidebar` costs 0.1 ms of styles. It was 1.6 to 2.4.
 
 ### Tabs and navigation
 
@@ -23,7 +29,7 @@
 - The panel of a tab is a stop of Tab, and it shows the focus ring when it has the focus. It showed nothing. The ring needs a place, so 6 of the 20 px between the tabs and the panel are now margin: a rule that sets the `padding-top` of `.fui-tab-panel` sets its `margin-top` too.
 - `Tabs` in a `DialogBody scroll={false}` need no height and no `overflow` of their own: the tabs stay, and the panel has the rest and scrolls. On a phone the end of a long panel was out of reach.
 - `NavTabs` renders the same `fui-tabs-strip`; the class `fui-nav-tabs` is gone. A count is plain muted text beside the word.
-- **Vertical tabs** are rows with a fill: no bar, no plate, no edge. Below 48rem they stand above the panel. In a dialog without padding, pad the list.
+- **Vertical tabs** are rows with a fill: no bar, no plate, no edge. With `variant="segmented"` the plate of the segments marks the chosen one instead of the fill. Below 48rem they stand above the panel. In a dialog without padding, pad the list.
 - **`NavigationMenu` shows where you are.** `active` on a `NavigationMenuLink`, or a plain `aria-current="page"`, fills it. A trigger whose panel holds the current page takes `aria-current="true"`. The chevron no longer turns.
 - A menu opened, changed or closed with a key does it at once. From one trigger to the next the panel is one plate that takes the place and the size of the next one.
 - `SiteHeader` styles the plain `a` and `button` of its `navigation` (those with no `fui-` class): 32 px high, the current page (`aria-current="page"`) a fill instead of an underline.
@@ -52,13 +58,13 @@
 
 ### Page chrome
 
-- **No glass.** The headers of `SiteHeader` and `WorkspaceShell` are solid, in the tone of the page. Their hairline is there while something is under them; a browser without `scroll-state` queries always draws it. `SiteHeader sticky={false}` has none. A product that made one of those lines transparent deletes the rule.
+- **No glass.** The headers of `SiteHeader` and `WorkspaceShell` are solid, in the tone of the page. Their hairline is there while something is under them; a browser without `scroll-state` queries always draws it. `SiteHeader sticky={false}` has none. A product that made one of those lines transparent, or the header itself translucent (`web`, `app/globals.css:295`), deletes the rule.
 - **A bar is 56 px (`--fui-header-height`) and its line, at every width.** `SiteHeader`, the header of `WorkspaceShell` and `SidebarInsetHeader` were 61 px on a phone or with a `CommandTrigger`. What sticks under one starts at `calc(var(--fui-header-height) + 1px)`, and what stands in one is level with the product at the top of the sidebar.
 - A link inside `WorkspaceShell` that is a piece of ours, such as a row of the `Sidebar`, keeps the focus ring of that piece. It had the ring of a plain link, outside it and over the rows beside it.
 - A `SidebarTrigger` that comes first in the header of `WorkspaceShell`, and the bar of `SidebarInsetHeader`, put the glyph on the edge of the page, over the title.
 - **`PageHeader` has a slot for the way back.** A `Breadcrumb` goes in `breadcrumb`, on a line of its own over the title. `eyebrow` is deprecated and still drawn: a fact such as a date or a count goes in `description`, and the name of a section that the navigation already shows goes away. `rg 'eyebrow=' -g '*.tsx'` finds them.
-- What is at the end of a `PageHeader` or a `SectionHeader` is centred on the title's line, a button or a word, and adds no height: a header of one line is 36 px, and 24 for a section, with it or without it. The description of a page starts 8 px under the title (it was 4).
-- The card of `AuthLayout` is a plate: no edge, no shadow, and 24 px on every side.
+- What is at the end of a `PageHeader` or a `SectionHeader` is centred on the title's line, a button or a word, and adds no height: a header of one line is 36 px with it or without it, and that of a section 24, or 30 on a phone, where its button is 44. An `eyebrow` stands on a line of its own over both. The description of a page starts 8 px under the title (it was 4).
+- The card of `AuthLayout` is a plate: no edge, no shadow, and 24 px on every side. In forced colours it has an edge.
 - `HeadingLevel` goes from 1 to 6, and every `headingLevel` of these pieces takes it.
 - **`AppHeader` and its eight parts are gone** (`AppHeaderBrand`, `AppHeaderLogo`, `AppHeaderNav`, `AppHeaderLink`, `AppHeaderPlaceholder`, `AppHeaderLabel`, `AppHeaderCaret`, `AppHeaderAction`; the type `AppHeaderProps` too). An application's bar is the `header` of `WorkspaceShell`, or your own `<header>` inside `SidebarInset`; a public site's is `SiteHeader`. A box that should shrink `CommandTrigger` to its icon says so itself. Nothing replaces the navigation that shrank to icons: on a phone the pages take a row of their own and scroll in it. The whole of it:
 
@@ -116,8 +122,8 @@
 
 ### Settings
 
-- **A `SettingsSection` brings its own space**, 24 px over the line and 24 under it (it had none over it). Take the gap off what holds several of them, such as `flex flex-col gap-10`, or the space is there twice. A list that gives each section its own padding and draws the lines itself keeps working.
-- Beside the name, a control is centred on its line, a text shares its baseline, and what is taller starts where it starts. A margin that lined up a control by hand goes. The first control of a list can reach 8 px over the top of its section.
+- **A `SettingsSection` brings its own space**, 24 px over the line and 24 under it (it had none over it). Take the gap off what holds several of them, such as `flex flex-col gap-10` (Radiant, `settings-form.tsx:118`), or the space is there twice. Take the lines off too, such as `divide-y` (`x-tracker`, `alerts-section.tsx:89` and `ai-section.tsx:30`), or there are two before the last section. A padding that each section has of its own (`py-5`) keeps working.
+- Beside the name, a button, a field or a group of toggles is centred on its line, a text shares its baseline, and what is taller starts where it starts. A margin that lined up a control by hand goes. The first control of a list can reach 8 px over the top of its section.
 - On a phone every control goes under the words, on their edge.
 
 ### States
@@ -126,9 +132,10 @@
 - **`StatePage` draws its title, text and actions with the body of `StatePanel`.** Its props do not change: `code` ("404") follows the title in muted ink, and `children` come before the actions. The classes `fui-state-page-title`, `-description`, `-actions` and `-body` are gone; inside `.fui-state-page` they are `.fui-state-title`, `.fui-description`, `.fui-actions` and `.fui-state-body`.
 - `ErrorState` sets only the reference itself in the mono face, and takes its words from `LabelsProvider` (scope `errorState`). `BackButton` does the same (`backButton`).
 
-### Scrolling, and dropping files
+### Scrolling, panes and dropping files
 
 - The thumb of `ScrollArea` has two inks, both tokens: `--fui-control-border` at rest, and `--fui-control-border-strong` while it scrolls or is under the pointer. Its corners are 2 px. `--fui-scrollbar-ink` is a colour now, where it was a percentage.
+- The line of a `ResizableHandle` is neutral under the pointer and while it is dragged, and Stormlight only with the focus of the keyboard. In forced colours it is there at rest too. With `withHandle` the grip stands on the line in a page that reads from right to left too.
 - **`DropOverlay` answers only a drag that carries files.** A selection of text or a link dragged across it neither shows the panel nor hides it. The panel that refuses a kind of file is a neutral plate with a red sign.
 
 ### Words
@@ -149,17 +156,12 @@
 
 ## Design
 
-- Motion, The set: "240 ms for what changes place or size (`--fui-duration-slow`)" becomes "240 ms for what changes place or size (`--fui-duration-slow`), except a panel that opens in the page and the plate of a choice, which take 150".
-- Motion, The vocabulary: the row "A choice in a group" says "The plate slides to what a pointer chooses, in 150 ms", for `ToggleGroup`, `Tabs` and `ThemeSwitcher`. The notes of *controls* give `Tabs` a row of its own with 240 ms: it does not need one.
-- Motion, The vocabulary: the row "A panel opens in the page" says "Its height grows and its content fades in, in 150 ms".
-- Components, Collections: "Tabs (vertical rail, scrolling strip)" becomes "Tabs (a column beside the panel, a strip that scrolls)", and "Accordion (rows for a stack of tools), Disclosure" becomes "Accordion (questions and answers), Disclosure (a title over its content, one for each tool of a stack), Collapsible (a panel for a button of your own)".
-- Components, Patterns: `AppHeader` and `NavSwitcher` go.
+Nothing left. `DESIGN.md` says it since `2645ea46`: the 150 ms of a panel that opens in the page and of the plate of a choice, the two rows of the vocabulary, and the names under Collections and Patterns.
 
 ## Catalogue
 
 - `/docs/components/app-header` and `/docs/components/nav-switcher` are gone, with their examples and specimens.
 - In the entries of these components every prop has its own row and its own sentence.
-- `components/examples/shell-012.tsx`, "The current row, painted by tokens": it still sets `--fui-sidebar-active-bar: transparent`, in its code and in its style. That is the default now, so both can go once the branches are together (the base changes the lines beside them).
 
 ## Skill
 
@@ -172,6 +174,7 @@
 | Show or hide detail in place | `Disclosure` (native `details`): a row with its chevron at the end | A hand-styled `details` |
 | A stack of independent tools | One `Disclosure` for each, with its `count` | An `Accordion` |
 | A panel that a button of your own opens | `Collapsible` | A state and a conditional |
+| A settings dialog with many sections, or many tabs on a phone | `Tabs orientation="vertical"` in a `DialogBody scroll={false} padding="none"`, or `TabsList scrollable` | Wrapping tabs on two rows, a custom scroller |
 
 `references/components.md`, the rows of each piece:
 
@@ -180,6 +183,7 @@
 - `Accordion`, `Collapsible`: "`Accordion` is for questions and answers between hairlines. `Collapsible` is a panel for a button of your own: the trigger draws nothing, and `className` goes on what is inside the panel."
 - `ScrollArea`: "a slim thumb" instead of "a slim round thumb", and at the end "Buttons or links at its edges need 4 px of room, or it cuts their ring".
 - `AppHeader` and `NavSwitcher`: the rows go.
+- `ResizablePanelGroup` and its parts: "a hairline, 2 px and neutral under the pointer or while it is dragged, 3 px of Stormlight with the focus" instead of "a hairline with a 3 px Stormlight line on hover, drag and focus".
 - `NavigationMenu`: "Grouped top-level links on public sites. `active` on a link, or `aria-current="page"`, marks it and the trigger that holds it."
 - `Sidebar` family: add "Folded away, its rows leave the Tab order; `SidebarRail`, or a `SidebarTrigger` outside it, brings it back. On a phone the props of `Sidebar` are the sheet's."
 - `Breadcrumb`: "Where the page sits: the `breadcrumb` of `PageHeader`, or the start of a bar. It draws its own separators."
@@ -190,19 +194,7 @@
 - `SettingsSection`: add "It brings the line and the space around it, so nothing around it adds a gap."
 - `DropOverlay`: "the panel over the area that takes a drop of files, and of nothing else".
 
-`references/layout.md`:
-
-- Site header: "(sticky, on the tone of the page, with a hairline while something is under it)", and "mark the current one with `aria-current="page"`: it is a quiet fill. Do not add an underline or blue."
-- Workspace, the recipe for mail: "The top bar is the `header` of `WorkspaceShell` (56 px): `ProductLockup`, the `CommandTrigger` in a box that is `container: command / inline-size`, the account menu, and `NavTabs` in a row of their own." And: "which mailbox or project you are in is a `Popover` with a `nav` of the same rows. A settings dialog with many sections is `Tabs orientation="vertical"` in a `DialogBody scroll={false} padding="none"`."
-- Workspace, the example: its `<header className="flex min-h-14 …">` is `<header className="fui-workspace-header">`, and the theme goes in the menu of `SidebarAccount`.
-- Page header: "Avoid repeating a breadcrumb in an eyebrow" becomes "The way back goes in `breadcrumb`".
-- Settings: "stacked below 768 px" becomes "stacked where the section itself is narrower than 36rem". The example loses `gap-6`: a section brings its own space.
-
-`references/style-rules.md`:
-
-- "It marks focus, links, checked controls and the current navigation item (…)" becomes "It marks focus, links, checked controls and the line under the chosen tab. The current item of a navigation is a neutral fill."
-- "scrollbar thumbs" leaves the list of what is round.
-- No eyebrow: its last sentence becomes "`PageHeader` has no label over its title: `breadcrumb` is the way back, and a fact goes in `description`."
+`references/layout.md` and `references/style-rules.md` say what this area changed since `5e33736a`.
 
 ## Third party
 
@@ -217,12 +209,12 @@ Nothing to add or remove.
 
 ## Tokens
 
-Two lines, together. `ui/craft-base` has them since `2645ea46`; "today" below is the base this branch started from.
+Two lines, together, in `tokens.css` since `2645ea46`:
 
-- `--fui-sidebar-active: var(--fui-fill-hover)`. Today it is `--fui-fill`, which is the grey of a row under the pointer (31 against 32 of 255 in dark, 230 against 232 in light), so only the ink of the icon tells the current row from the hovered one.
-- `--sidebar-accent: var(--fui-fill)`. Today it is `--accent`, an opaque tone made for the ground of a sidebar. In the popover of a switcher it is wrong: in light, the row under the pointer (232) is darker than the current one (241).
+- `--fui-sidebar-active: var(--fui-fill-hover)`. At `--fui-fill` the current row had the grey of a row under the pointer (31 against 32 of 255 in dark, 230 against 232 in light), and only the ink of its icon told them apart.
+- `--sidebar-accent: var(--fui-fill)`. `--accent` is an opaque tone made for the ground of a sidebar: in the popover of a switcher, in light, the row under the pointer (232) was darker than the current one (241).
 
-Seen with the final sheet in both themes, on a sidebar and in the popover of the switcher:
+Seen in both themes with the sheet of the merged areas, on a sidebar and in the popover of the switcher:
 
 | | Tone of 255: ground, under the pointer, current | Contrast of the current row's name | And of a count in it |
 | --- | --- | --- | --- |
