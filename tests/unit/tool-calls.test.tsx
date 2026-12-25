@@ -114,7 +114,7 @@ test("a tool call opens by itself when it asks, fails or is not allowed, and say
   assert.match(failed, /data-status="failed" data-state="error"/);
   assert.match(failed, /aria-label="read_file failed\. Hide details"/);
   // One sentence in plain ink, and what the call was given under it, coloured by the library's own tokens.
-  assert.match(failed, /<p class="fui-tool-call-error">.*The file was not found\.<\/p><div class="fui-tool-call-part" data-part="input">/);
+  assert.match(failed, /<p class="fui-tool-call-error">The file was not found\.<\/p><div class="fui-tool-call-part" data-part="input">/);
   assert.match(failed, /fui-token-property">(?:&quot;|")path(?:&quot;|")</);
   assert.match(failed, /a\.md/);
   assert.doesNotMatch(failed, /text-(red|green|yellow|blue|orange)-\d/);

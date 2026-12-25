@@ -1099,7 +1099,7 @@ test("CodeBlock: the keys and the body's name come from labels under its own pro
 test("ToolCall: its sentence and the names of its parts come from labels", () => {
   translates({
     scope: "toolCall",
-    labels: { error: (name: string) => `${name} falló`, input: "Entrada", errorTitle: "Motivo", hide: "Ocultar" },
+    labels: { error: (name: string) => `${name} falló`, input: "Entrada", hide: "Ocultar" },
     english: ["search_docs failed", "Input", "Hide details"],
     translated: ["search_docs falló", "Entrada", "Ocultar"],
     draw: (labels) => <ToolCall error="No answer." input={{ query: "tokens" }} labels={labels} name="search_docs" state="error" />,

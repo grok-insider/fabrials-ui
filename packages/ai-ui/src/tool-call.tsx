@@ -20,7 +20,6 @@ export type ToolCallLabels = {
   denied: (name: string) => string;
   input: string;
   output: string;
-  errorTitle: string;
   show: string;
   hide: string;
 };
@@ -34,7 +33,6 @@ const LABELS: ToolCallLabels = {
   denied: (name) => `${name} was not allowed`,
   input: "Input",
   output: "Output",
-  errorTitle: "Error",
   show: "Show details",
   hide: "Hide details",
 };
@@ -170,12 +168,7 @@ export function ToolCall({ name, state, input, output, error, duration, icon, de
     >
       {reason || carries(input) || carries(output) ? (
         <div className="fui-tool-call-parts">
-          {reason ? (
-            <p className="fui-tool-call-error">
-              <span className="fui-sr-only">{text.errorTitle}</span>
-              {reason}
-            </p>
-          ) : null}
+          {reason ? <p className="fui-tool-call-error">{reason}</p> : null}
           {carries(input) ? <ToolPart label={text.input} part="input" value={input} /> : null}
           {carries(output) ? <ToolPart label={text.output} part="output" value={output} /> : null}
         </div>
