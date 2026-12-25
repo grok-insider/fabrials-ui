@@ -140,7 +140,8 @@ test("CommandTrigger: server markup is exact (Ctrl), the key hint is aria-hidden
 test("the launcher is its icon in a square, with `compact` and in a narrow container named command, and hides its keys from a finger", () => {
   const narrow = "@container command (max-width: 11.99rem)";
   const square = declared(styles, ".fui-button.fui-command-trigger", narrow);
-  assert.deepEqual([square["aspect-ratio"], square["inline-size"]], ["1", "auto"]);
+  // As wide as it is high, in a place that stretches what is in it and in the actions of a SiteHeader, which set it to auto.
+  assert.deepEqual([square["inline-size"], square["min-inline-size"]], ["var(--fui-size)", "var(--fui-size)"]);
   assert.deepEqual(declared(styles, ".fui-button.fui-command-trigger[data-compact]"), square);
   for (const words of [".fui-command-trigger-label", ".fui-command-trigger-keys"]) {
     assert.equal(declared(styles, words, narrow).display, "none");

@@ -359,6 +359,8 @@ test("the launcher is as high as the buttons beside it and is the one that gives
   const slots = page.locator("main section").filter({ has: page.getByRole("heading", { name: "In a slot" }) });
   const seen = await slots.locator(".fui-command-trigger").evaluateAll((buttons) =>
     buttons.map((button) => {
+      // A grid stretches what is in it.
+      button.parentElement!.style.display = "grid";
       const shown = (part: string) => getComputedStyle(button.querySelector(`.fui-command-trigger-${part}`)!).display !== "none";
       const box = button.getBoundingClientRect();
       return { words: shown("label"), keys: shown("keys"), size: [Math.round(box.width), Math.round(box.height)] };

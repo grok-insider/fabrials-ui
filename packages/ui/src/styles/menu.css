@@ -244,8 +244,8 @@
   .fui-button.fui-command-trigger[data-compact] {
     flex-shrink: 0;
     justify-content: center;
-    inline-size: auto;
-    aspect-ratio: 1;
+    inline-size: var(--fui-size);
+    min-inline-size: var(--fui-size);
     padding-inline: 0;
   }
   .fui-command-trigger[data-compact] > .fui-command-trigger-label,
@@ -256,8 +256,8 @@
     .fui-button.fui-command-trigger {
       flex-shrink: 0;
       justify-content: center;
-      inline-size: auto;
-      aspect-ratio: 1;
+      inline-size: var(--fui-size);
+      min-inline-size: var(--fui-size);
       padding-inline: 0;
     }
     .fui-command-trigger-label,
