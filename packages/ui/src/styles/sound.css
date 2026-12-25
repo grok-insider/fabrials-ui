@@ -182,9 +182,6 @@
     color: inherit;
     font-size: inherit;
   }
-  .fui-recorder-take .fui-slider-track {
-    block-size: 3px;
-  }
   .fui-recorder-take .fui-slider-thumb {
     inline-size: 0.75rem;
     block-size: 0.75rem;
