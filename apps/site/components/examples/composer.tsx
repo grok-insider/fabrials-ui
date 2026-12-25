@@ -51,7 +51,7 @@ const FRAMES: Frame<Turn>[] = [
 function LiveComposer() {
   const { state, replay, done } = useScript(FRAMES);
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-3)", width: "min(100%, 36rem)" }}>
+    <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
       <ChatComposer
         attachments={state.files.length ? <Attachments items={state.files} onRemove={() => {}} size="sm" variant="grid" /> : null}
         onStop={() => {}}

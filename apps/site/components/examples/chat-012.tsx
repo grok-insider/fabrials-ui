@@ -39,8 +39,15 @@ import type { ExampleSet } from "./types";
 const note = { margin: 0, color: "var(--muted-foreground)" } as const;
 const rows = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--fui-space-2)" } as const;
 
-const PROSE =
-  "Three, and their order is the point: base, then components, then utilities. A product adds its own sheet after them, so nothing it says is lost.";
+/** An answer in six paragraphs. The first, the second and the fourth answer a question on their own. */
+const LAYERS = [
+  "Three, and their order is the point: base, then components, then utilities. A product adds its own sheet after them, so nothing it says is lost.",
+  "The tokens live in the base layer. A theme sets them on an element, and everything under it follows.",
+  "The components read those tokens and write no colour of their own, so a product that changes one of them changes every piece at once.",
+  "What one page needs, a width or a margin, is a utility: that layer comes last, so it wins without a longer selector.",
+  "Inside a layer the usual rules hold: the more exact selector wins, and between two that are equal, the later one.",
+  "A rule outside every layer wins over all of them, so a reset of your own belongs in the base layer.",
+];
 
 function Markdown({ children }: { children: ReactNode }) {
   return <div className="fui-markdown">{children}</div>;
@@ -84,7 +91,7 @@ function MeasureExample() {
         <ChatMessage from="user">Which layers does the cascade use?</ChatMessage>
         <ChatMessage from="assistant">
           <Markdown>
-            <p>{PROSE}</p>
+            <p>{LAYERS[0]}</p>
             {TABLE}
           </Markdown>
         </ChatMessage>
@@ -104,11 +111,11 @@ function TurnExample() {
       <ConversationContent measure>
         {Array.from({ length: asked + 1 }, (_, turn) => (
           <Fragment key={turn}>
-            <ChatMessage from="user">{turn === 0 ? "Which layers does the cascade use?" : `And question ${turn + 1}?`}</ChatMessage>
+            <ChatMessage from="user">{turn === 0 ? "Which layers does the cascade use?" : "And what does each one hold?"}</ChatMessage>
             <ChatMessage from="assistant">
               <Markdown>
-                {Array.from({ length: 6 }, (_, line) => (
-                  <p key={line}>{PROSE}</p>
+                {LAYERS.map((line) => (
+                  <p key={line}>{line}</p>
                 ))}
               </Markdown>
             </ChatMessage>
@@ -117,7 +124,7 @@ function TurnExample() {
       </ConversationContent>
       <ConversationScrollButton />
       <ConversationFooter>
-        <ChatComposer defaultValue="And another question?" onSubmit={() => setAsked((count) => count + 1)} />
+        <ChatComposer defaultValue="And what does each one hold?" onSubmit={() => setAsked((count) => count + 1)} />
       </ConversationFooter>
     </Board>
   );
@@ -158,12 +165,16 @@ function StartExample() {
   return (
     <Board anchor="start">
       <ConversationContent label="Transcript">
-        {["Let us start from the beginning.", "Which layers does the cascade use?", "And where do the tokens live?"].map((question) => (
+        {[
+          ["Which layers does the cascade use?", LAYERS[0]],
+          ["And where do the tokens live?", LAYERS[1]],
+          ["And a margin that one page needs?", LAYERS[3]],
+        ].map(([question, answer]) => (
           <Fragment key={question}>
             <ChatMessage from="user">{question}</ChatMessage>
             <ChatMessage from="assistant">
               <Markdown>
-                <p>{PROSE}</p>
+                <p>{answer}</p>
               </Markdown>
             </ChatMessage>
           </Fragment>
@@ -178,12 +189,17 @@ function RailExample() {
   return (
     <Board>
       <ConversationContent>
-        {["The layers of the cascade", "Where the tokens live", "What a product adds"].map((chapter) => (
+        {[
+          ["The layers of the cascade", LAYERS[0]],
+          ["Where the tokens live", LAYERS[1]],
+          ["What the components read", LAYERS[2]],
+          ["What one page needs", LAYERS[3]],
+        ].map(([chapter, text]) => (
           <ConversationCheckpoint key={chapter} label={chapter}>
             <ChatMessage from="assistant">
               <Markdown>
                 <h3>{chapter}</h3>
-                <p>{PROSE}</p>
+                <p>{text}</p>
               </Markdown>
             </ChatMessage>
           </ConversationCheckpoint>

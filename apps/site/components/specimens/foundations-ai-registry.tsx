@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import {
   ArrowRight,
+  ArrowUp,
   Calendar as CalendarIcon,
   Check,
   ChevronRight,
@@ -13,7 +14,6 @@ import {
   Paperclip,
   RotateCcw,
   Search,
-  Send,
   ShieldCheck,
   Terminal,
   Volume2,
@@ -288,7 +288,7 @@ export const foundationsAiRegistrySpecimens: Record<string, () => ReactNode> = {
         0:07
       </span>
       <span className="ml-auto inline-flex size-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
-        <Send size={13} />
+        <ArrowUp size={14} />
       </span>
     </div>
   ),
