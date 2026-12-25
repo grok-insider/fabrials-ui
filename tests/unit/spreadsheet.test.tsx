@@ -159,6 +159,22 @@ test("a cell with the format of a date and a value past every calendar keeps its
   assert.equal(cellText(new Date("")), "");
 });
 
+test("a length of time is not a time of the day", async () => {
+  // Three of the format codes every workbook has, one of its own, and a time of the day beside them.
+  const cells: [format: number, days: number, text: string][] = [
+    [46, 1.5, "36:00:00"],
+    [45, 330 / 86_400, "5:30"],
+    [47, 90 / 1440, "90:00"],
+    [170, -0.25, "-6:00:00"],
+    [20, 0.5, "12:00"],
+  ];
+  const styles = `<styleSheet><numFmts><numFmt numFmtId="170" formatCode="[h]:mm"/></numFmts><cellXfs>${cells.map(([format]) => `<xf numFmtId="${format}"/>`).join("")}</cellXfs></styleSheet>`;
+  const row = cells.map(([, days], style) => `<c s="${style}"><v>${days}</v></c>`).join("");
+  const { sheets } = await readXlsx(zip(workbookFiles(`<worksheet><sheetData><row>${row}</row></sheetData></worksheet>`, { "xl/styles.xml": styles })), { locale: "en-GB" });
+  assert.deepEqual(sheets[0]!.rows[0]!.map((cell) => cellText(cell)), cells.map(([, , text]) => text));
+  assert.deepEqual(sheets[0]!.rows[0]![0], { value: 1.5, text: "36:00:00" });
+});
+
 test("a workbook made by another program (openpyxl) reads: visible sheets only, formats, dates, merges, frozen panes", async () => {
   const book = await readXlsx(readFileSync(new URL("../fixtures/workbook.xlsx", import.meta.url)), { locale: "en-GB" });
   assert.deepEqual(book.sheets.map((sheet) => sheet.name), ["Usage", "Notes"]);

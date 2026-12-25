@@ -8,6 +8,7 @@
  */
 
 import type { Worksheet, SheetCell, SheetMerge, Workbook } from "./spreadsheet-data";
+import { formatDuration } from "./format";
 import { parseAddress } from "./spreadsheet-data";
 import { dateFormat, numberFormat } from "./intl";
 
@@ -326,6 +327,14 @@ function dateCell(date: Date, code: string, locale: string): SheetCell | undefin
   return { value: date, text: dateFormat(locale, options).format(date) };
 }
 
+/** A length of time, and nothing for the time of a day: the format counts hours past a day (`[h]:mm`), or has none (`mm:ss`). */
+function lengthCell(days: number, code: string, locale: string): SheetCell | undefined {
+  const bare = code.replace(/"[^"]*"|\\./g, "");
+  if (!/\[[hms]+\]/i.test(bare) && !/^m+:?s/i.test(bare)) return undefined;
+  const text = formatDuration(Math.round(Math.abs(days) * 86_400) * 1000, { locale, hours: /h/i.test(bare) ? "always" : "never" });
+  return { value: days, text: days < 0 ? `-${text}` : text };
+}
+
 // ------------------------------------------------------------------ XLSX
 
 const columnWidth = (characters: number) => Math.round(characters * 7 + 5);
@@ -404,7 +413,7 @@ export async function readXlsx(data: ArrayBuffer | Uint8Array, { locale = "en", 
           value = dateCell(date, format, locale) ?? { value: raw };
         } else if (raw !== undefined && raw !== "") {
           const number = Number(raw);
-          value = isDateFormat(format) ? dateCell(serialToDate(number, date1904), format, locale) : undefined;
+          if (isDateFormat(format)) value = lengthCell(number, format, locale) ?? dateCell(serialToDate(number, date1904), format, locale);
           value ??= { value: number, text: formatNumber(number, format, locale) };
         }
         if (!value && formula) value = { value: null };
