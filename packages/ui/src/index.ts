@@ -76,7 +76,6 @@ export * from "./toggle-group";
 export * from "./accordion";
 export * from "./navigation";
 export * from "./multi-select";
-export * from "./moon-math";
 export * from "./confirm-dialog";
 export * from "./truncated-text";
 export * from "./settings-section";
