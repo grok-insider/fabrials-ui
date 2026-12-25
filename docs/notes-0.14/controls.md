@@ -82,6 +82,7 @@ Seen on upgrading, without touching code.
 ### Styles
 
 - Gone with `MultiSelect`'s own list: `.fui-multi-select-popup`, `-list`, `-item`, `-box`, `-name`, `-icon`, `-clear` and `-footer`. `.fui-multi-select`, `-label`, `-trigger`, `-summary`, `-first` and `-more` stay, and the trigger is a `.fui-select-trigger`. The list is a `.fui-select-popup`.
+- `FieldLabel` and `FieldDescription` lose `.fui-field-label` and `.fui-field-description`, which drew nothing. They are the `.fui-label` and the `.fui-description` of every field.
 - `buttonVariants({ size: "touch" })` gives `fui-button-size-lg`, and `data-size` never says `touch`: `[data-size="touch"]` and `.fui-button-size-touch` match nothing.
 - `data-size` is on every control that was given a `size`, with the three words.
 - `data-indicator` on a `ToggleGroup` no longer says `ready`: the attribute alone means there is a plate, and it slides while the group has `data-direction`.
