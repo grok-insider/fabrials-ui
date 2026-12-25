@@ -357,20 +357,22 @@ test("a voice moves the bars and the rim without a render, and a screen reader h
   await expect.poll(() => moving(pill)).toBe(0);
 });
 
-test("what moved the bars goes with it: a number takes over from a signal, and a failure finds them short however loud it was", async ({ page }) => {
+test("what moved the bars goes with it: a failure finds them short however loud the voice was, and a number takes over from a signal", async ({ page }) => {
   await open(page, LIVE, "no-preference");
   const pill = drivenPill(page);
   const bars = () => pill.locator(".fui-signal-meter > i").evaluateAll((nodes) => nodes.map((bar) => bar.getBoundingClientRect().height.toFixed(1)));
   const rest = await bars();
   await page.evaluate(() => window.__live!.level(1));
   await expect.poll(bars).not.toEqual(rest);
+  await page.evaluate(() => window.__live!.state("failed", "The microphone is blocked"));
+  await expect.poll(bars).toEqual(rest);
+  await page.evaluate(() => window.__live!.state("listening", "Listening"));
+  await expect.poll(bars).not.toEqual(rest);
   await page.evaluate(() => window.__live!.steady(0.9));
   // The voice is let go after the number is drawn.
   await page.waitForTimeout(100);
   // The middle one stands at 0.72 of its level: 4.3 px and 0.65 of the way to 20.
   expect((await bars())[2]).toBe("14.5");
-  await page.evaluate(() => window.__live!.state("failed", "The microphone is blocked"));
-  await expect.poll(bars).toEqual(rest);
 });
 
 test("over a window: one key opens it and closes it, Escape closes it, and the focus stays with the words until Tab reaches its key", async ({ page }) => {
