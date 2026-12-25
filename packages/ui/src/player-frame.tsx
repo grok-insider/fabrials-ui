@@ -5,6 +5,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -85,6 +86,10 @@ const REST = {
   waiting: false,
   /** Whole seconds, as the clock prints them. */
   time: 0,
+  /** The line of time goes with the sound by itself (useGlide). */
+  gliding: false,
+  /** Where it stands when it does not, from 0 to 1. */
+  at: 0,
   duration: 0,
   /** What has arrived, in whole percent. */
   loaded: 0,
@@ -102,14 +107,19 @@ const captionsOf = (element: HTMLMediaElement) =>
 function stateOf(element: HTMLMediaElement, was: PlayerState, held: boolean): PlayerState {
   const { currentTime, ended, volume, muted } = element;
   const playing = held || !element.paused;
+  const going = !element.paused && !ended;
+  const ready = element.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
   const duration = Number.isFinite(element.duration) ? element.duration : 0;
+  const gliding = going && ready && !element.seeking && duration > 0 && !prefersReducedMotion();
   return {
     playing,
     // From the first play until there is another file, back at the beginning too.
     started: playing || currentTime > 0 || (was.started && element.readyState > 0),
     ended,
-    waiting: playing && !held && !ended && element.readyState < HTMLMediaElement.HAVE_FUTURE_DATA,
+    waiting: going && !ready,
     time: Math.floor(currentTime),
+    gliding,
+    at: gliding ? was.at : duration && Math.min(currentTime / duration, 1),
     duration,
     loaded: duration ? Math.round((bufferedEnd(element.buffered, currentTime) / duration) * 100) : 0,
     volume,
@@ -153,8 +163,8 @@ const LINE_KEYS: Record<string, string> = { ArrowUp: "ArrowRight", ArrowDown: "A
 type Player = Omit<ReturnType<typeof usePlayer>, "attach">;
 
 /**
- * What the element says is what the controls show. React hears of it only when it would be drawn otherwise: once a second while it
- * plays, not at every event.
+ * What the element says is what the controls show. React hears of it only when it would be drawn otherwise: while it plays, once a second
+ * for the clock, because the line of time goes by itself (useGlide).
  */
 export function usePlayer<E extends HTMLMediaElement>(
   kind: "video" | "audio",
@@ -329,33 +339,35 @@ export function usePlayer<E extends HTMLMediaElement>(
 }
 
 /**
- * The thumb goes with the sound by itself: two animations as long as it is, which the browser runs without a word from React. The
- * element's events start, stop and set them, and a small difference is made up along the way instead of jumped.
+ * While the sound goes on, the line goes with it by itself: two animations as long as it is, which the browser runs without a word from
+ * React. A small difference is made up along the way instead of jumped. At rest there are none, and the line stands where its style says.
  */
-function useGlide(media: RefObject<HTMLMediaElement | null>, line: RefObject<HTMLElement | null>, duration: number) {
-  useEffect(() => {
+function useGlide(media: RefObject<HTMLMediaElement | null>, line: RefObject<HTMLElement | null>, { gliding, duration }: PlayerState) {
+  // They end in the commit that says where the line stopped: no frame is drawn between the two.
+  useLayoutEffect(() => {
     const element = media.current;
-    const parts = line.current?.querySelectorAll(".fui-player-line-run");
-    if (!element || !parts || !duration || !("animate" in Element.prototype)) return;
-    const runs = Array.from(parts, (part) => part.animate({ translate: ["-100%", "0%"] }, { duration: duration * 1000, fill: "both" }));
+    if (!gliding || !element || !line.current) return;
+    const runs = Array.from(line.current.querySelectorAll(".fui-player-line-run"), (part) => {
+      const run = part.animate({ translate: ["-100%", "0%"] }, { duration: duration * 1000, fill: "forwards" });
+      run.currentTime = element.currentTime * 1000;
+      return run;
+    });
     const follow = () => {
-      const now = element.currentTime * 1000;
-      const going = !element.paused && !element.ended && !element.seeking && element.readyState > 2 && !prefersReducedMotion();
       for (const run of runs) {
-        const behind = now - Number(run.currentTime);
-        if (!going) run.pause();
-        if (!going || Math.abs(behind) > 250) run.currentTime = now;
+        const behind = element.currentTime * 1000 - Number(run.currentTime);
+        if (Math.abs(behind) > 250) run.currentTime = element.currentTime * 1000;
         else run.updatePlaybackRate(element.playbackRate * (1 + behind / 1000));
-        if (going && run.playState !== "running") run.play();
       }
     };
     follow();
-    for (const name of EVENTS) element.addEventListener(name, follow);
+    element.addEventListener("timeupdate", follow);
+    element.addEventListener("ratechange", follow);
     return () => {
-      for (const name of EVENTS) element.removeEventListener(name, follow);
+      element.removeEventListener("timeupdate", follow);
+      element.removeEventListener("ratechange", follow);
       for (const run of runs) run.cancel();
     };
-  }, [media, line, duration]);
+  }, [media, line, gliding, duration]);
 }
 
 const THUMB = 12;
@@ -423,7 +435,7 @@ export function PlayerBar({ player, short = false, children }: { player: Player;
   const { state, text, run } = player;
   const locale = useLocale();
   const line = useRef<HTMLSpanElement | null>(null);
-  useGlide(player.media, line, state.duration);
+  useGlide(player.media, line, state);
   const clock = (seconds: number, style?: "spoken") => formatDuration(seconds * 1000, { locale, style });
   const key = state.ended ? { label: text.replay, Icon: RotateCcw } : state.playing ? { label: text.pause, Icon: Pause } : { label: text.play, Icon: Play };
   const level = state.muted ? 0 : state.volume;
@@ -443,7 +455,7 @@ export function PlayerBar({ player, short = false, children }: { player: Player;
       <Line
         className="fui-player-seek"
         line={line}
-        at={state.duration ? Math.min(state.time / state.duration, 1) : 0}
+        at={state.at}
         loaded={state.loaded}
         disabled={!state.duration}
         max={state.duration}

@@ -344,6 +344,13 @@ test.describe("with motion", () => {
     expect(walk.back).toBeGreaterThanOrEqual(-0.5);
     expect(walk.longest).toBeLessThan(6);
     expect(walk.changes).toBeLessThanOrEqual(3);
+    // At rest nothing is animated: a picture taken with the animations ended, as Playwright takes them, has the line in its place.
+    await page.keyboard.press("k");
+    await paused(player);
+    const line = player.locator(".fui-player-seek");
+    expect(await line.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
+    const share = ((await prop(player, "currentTime")) as number) / ((await prop(player, "duration")) as number);
+    expect(await thumbAt(line)).toBeCloseTo(share, 2);
   });
 });
 

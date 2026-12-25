@@ -722,7 +722,7 @@
     scale: var(--fui-player-loaded) 1;
     transform-origin: left;
   }
-  /* Where the last second left it. While something plays its own animation says it (useGlide). */
+  /* Where the sound stands. While it goes on an animation says it (useGlide). */
   .fui-player-line-run {
     translate: calc((var(--fui-player-at) - 1) * 100%);
   }
