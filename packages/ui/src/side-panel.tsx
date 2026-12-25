@@ -74,13 +74,24 @@ export function SidePanel({
   const floating = useMediaQuery(sheetBelow === false ? "not all" : `(max-width: ${sheetBelow - 0.02}px)`);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [place] = useState(createPlace);
+  // Where the focus came in from: the row of the list a person is on now, not the one that opened the panel ten rows ago.
+  const origin = useRef<HTMLElement | null>(null);
+  const home = () => finalFocus?.current ?? origin.current;
   const focused = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     if (!open || !place || !slot) return;
     place.dir = floating ? getComputedStyle(slot).direction : "";
     focused.current = moveTo(floating ? document.body : slot, place);
   }, [open, floating, slot, place]);
-  useLayoutEffect(() => () => place?.remove(), [place]);
+  useLayoutEffect(
+    () => () => {
+      const held = place?.contains(document.activeElement);
+      place?.remove();
+      // A host may draw the panel only while it is open.
+      if (held) home()?.focus();
+    },
+    [place],
+  );
   const [own, setOwn] = useState(defaultWidth);
   const clamp = (px: number) => Math.round(Math.min(maxWidth, Math.max(minWidth, px)));
   const size = clamp(width ?? own);
@@ -96,9 +107,6 @@ export function SidePanel({
   const sign = (handle: HTMLElement) => ((getComputedStyle(handle).direction === "rtl") === (side === "end") ? 1 : -1);
 
   const close = () => onOpenChange?.(false);
-  // Where the focus came in from: the row of the list a person is on now, not the one that opened the panel ten rows ago.
-  const origin = useRef<HTMLElement | null>(null);
-  const home = () => finalFocus?.current ?? origin.current;
   const docked = useRef(false);
   useEffect(() => {
     // The dialog gives the focus back when it closes; docked there is no dialog. A panel that took the focus with it left it on the body.

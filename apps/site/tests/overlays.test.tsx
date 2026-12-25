@@ -303,6 +303,30 @@ describe("Dialog", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
+  it.each([["docked", false], ["as a sheet", true]])("a side panel that its host draws only while it is open gives the focus back when it goes, %s", async (_, narrow) => {
+    const user = userEvent.setup();
+    vi.stubGlobal("matchMedia", (media: string) => ({ matches: narrow, media, addEventListener() {}, removeEventListener() {} }));
+    function Row() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>Harbour lab</Button>
+          {open && (
+            <SidePanel onOpenChange={setOpen}>
+              <Input aria-label="Note" />
+              <SidePanelClose />
+            </SidePanel>
+          )}
+        </>
+      );
+    }
+    render(<Row />);
+    await user.click(screen.getByRole("button", { name: "Harbour lab" }));
+    await user.click(await screen.findByLabelText("Note"));
+    await user.click(screen.getByRole("button", { name: "Close panel" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Harbour lab" })));
+  });
+
   it("carries size and padding as attributes", async () => {
     render(
       <Dialog defaultOpen>
