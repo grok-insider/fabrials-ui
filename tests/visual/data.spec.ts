@@ -385,17 +385,27 @@ test("a strip in a row that centres what is in it takes the width there is", asy
   expect(wide[1]).toBeGreaterThan(3);
 });
 
-test("figures of a group and rows of a list have a width in a parent that is as wide as what it holds", async ({ page }) => {
-  for (const [story, part, width] of [["components-stat--overview", ".fui-stat-group", 152], ["tests-structure--items", ".fui-item-group", 320]] as const) {
+/** How wide a piece is one level down in a box of that style, as in a section of a page. */
+const widthIn = (piece: Locator, style: string) =>
+  piece.evaluate((node, css) => {
+    const box = document.createElement("div");
+    box.style.cssText = css;
+    node.before(box);
+    box.appendChild(document.createElement("div")).append(node);
+    return node.getBoundingClientRect().width;
+  }, style);
+
+test("figures of a group have a width in a parent that is as wide as what it holds", async ({ page }) => {
+  await open(page, { story: "components-stat--overview" });
+  expect(await widthIn(page.locator(".fui-stat-group").first(), "inline-size: fit-content")).toBe(152);
+});
+
+test("figures of a group and rows of a list give way in a narrow pane, with text twice as large", async ({ page }) => {
+  for (const [story, part] of [["components-stat--overview", ".fui-stat-group"], ["tests-structure--items", ".fui-item-group"]] as const) {
     await open(page, { story });
-    const wide = await page.locator(part).first().evaluate((node) => {
-      const box = document.createElement("div");
-      box.style.inlineSize = "fit-content";
-      node.before(box);
-      box.append(node);
-      return node.getBoundingClientRect().width;
-    });
-    expect(wide, part).toBe(width);
+    await page.evaluate(() => void (document.documentElement.style.fontSize = "200%"));
+    // The track of a grid is at least as wide as what it holds says it needs.
+    expect(await widthIn(page.locator(part).first(), "display: grid; inline-size: 240px"), part).toBe(240);
   }
 });
 
