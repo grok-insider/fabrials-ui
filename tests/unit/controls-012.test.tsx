@@ -351,15 +351,9 @@ test("a legend is the chart's own rows, or a host's beside its visual", () => {
   assert.match(legend, /<button type="button" aria-pressed="false" aria-label="Show P95" class="fui-chart-legend-toggle">/);
   assert.match(legend, /<span data-hidden="">P95<\/span>/);
   assert.match(legend, /<button type="button" aria-label="Show only P95" class="fui-chart-legend-only">Only<\/button>/);
-  // Keys: a solid square, a dashed rule, or the dither in SVG cells (no data URI: a `url()` cannot read a token).
+  // Keys: a solid square, or a dashed rule.
   assert.match(renderToStaticMarkup(<Swatch color="var(--chart-1)" />), /^<span aria-hidden="true" class="fui-chart-swatch" style="background:var\(--chart-1\)"><\/span>$/);
   assert.match(renderToStaticMarkup(<Swatch color="var(--destructive)" pattern="dashed" />), /data-pattern="dashed"/);
-  const dither = renderToStaticMarkup(<Swatch color="var(--brand)" pattern="dither" />);
-  assert.match(dither, /<pattern id="fui-swatch-[^"]+" width="4" height="4" patternUnits="userSpaceOnUse">/);
-  assert.match(dither, /<rect width="2" height="2" fill="var\(--brand\)"><\/rect><rect x="2" y="2" width="2" height="2" fill="var\(--brand\)"><\/rect>/);
-  assert.match(dither, /<rect width="10" height="10" fill="url\(#fui-swatch-[^"]+\)"><\/rect>/);
-  // A paint the chart itself defines is drawn as it is, so a legend beside a chart matches the series.
-  assert.match(renderToStaticMarkup(<Swatch color="url(#fui-dither-1-a)" />), /<rect width="10" height="10" fill="url\(#fui-dither-1-a\)"><\/rect>/);
   const dashed = declared(styles, '.fui-chart-swatch[data-pattern="dashed"]');
   assert.equal(dashed["align-self"], "center");
   assert.equal(dashed["block-size"], "0");

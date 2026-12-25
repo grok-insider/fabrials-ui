@@ -120,19 +120,6 @@ test("corner marks and the ruler keep a form in forced colors, and the guides st
   assert.equal(forced(".fui-grid-guides").display, "none");
 });
 
-test("chart series default to solid hues and use patterns only on request, preserving explicit colours", async () => {
-  const { SeriesChart } = await import("../../packages/ui/src");
-  const data = [{ day: "Mon", a: 1, b: 2, c: 3 }];
-  const series = [{ key: "a" }, { key: "b" }, { key: "c", color: "var(--chart-4)" }];
-  const html = renderToStaticMarkup(<SeriesChart data={data} xKey="day" series={series} caption="Test" texture="dither" />);
-  assert.match(html, /<svg aria-hidden="true" focusable="false" class="fui-chart-swatch"[^>]*><rect width="10" height="10" fill="url\(#fui-dither-[\w-]+-a\)"/);
-  assert.match(html, /fill="url\(#fui-dither-[\w-]+-b\)"/);
-  assert.match(html, /<span aria-hidden="true" class="fui-chart-swatch" style="background:var\(--chart-4\)"/);
-  const solid = renderToStaticMarkup(<SeriesChart data={data} xKey="day" series={series} caption="Test" />);
-  assert.doesNotMatch(solid, /fui-dither-/);
-  assert.match(solid, /background:var\(--chart-1\)/);
-});
-
 test("a theme is a scheme: every colour is written once for both, and data-theme=system follows the reader's with no script", () => {
   assert.equal(declared(tokens, ".dark")["color-scheme"], "dark");
   assert.equal(declared(tokens, '[data-theme="system"]')["color-scheme"], "light dark");

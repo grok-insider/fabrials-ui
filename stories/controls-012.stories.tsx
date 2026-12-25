@@ -86,7 +86,6 @@ function ToggleableLegend() {
         hidden={!shown.p95}
         label="P95"
         onToggle={() => setShown({ ...shown, p95: !shown.p95 })}
-        pattern="dither"
       />
     </ChartLegend>
   );
@@ -242,19 +241,18 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block title="A legend of the host's own" description="The chart's own rows, static or as toggles, each key painted solid, dashed or in the dither; and a continuous ramp in cells.">
+      <Block title="A legend of the host's own" description="The chart's own rows, static or as toggles, each key painted solid or dashed; and a continuous ramp in cells.">
         <Frame width={520}>
           <div style={stack}>
             <ChartLegend data-testid="static-legend">
               <LegendItem color="var(--chart-1)" label="Requests" />
               <LegendItem color="var(--destructive)" label="Errors" pattern="dashed" />
-              <LegendItem color="var(--brand)" label="P95" pattern="dither" />
+              <LegendItem color="var(--brand)" label="P95" />
             </ChartLegend>
             <ToggleableLegend />
             <div style={row}>
               <Swatch color="var(--chart-1)" />
               <Swatch color="var(--chart-2)" pattern="dashed" />
-              <Swatch color="var(--brand)" pattern="dither" />
             </div>
             <ColorRamp
               format={(value) => `${value}`}

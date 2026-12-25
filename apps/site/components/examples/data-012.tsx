@@ -51,7 +51,7 @@ const SERIES = [
     id: "keys",
     label: "Keys",
     color: "var(--chart-3)",
-    pattern: "dither" as const,
+    pattern: "solid" as const,
   },
 ];
 
@@ -135,7 +135,6 @@ export const chartLegendExamples: ExampleSet = {
             <span style={mono}>Swatch</span>
             <Swatch color="var(--chart-1)" />
             <Swatch color="var(--chart-2)" pattern="dashed" />
-            <Swatch color="var(--chart-3)" pattern="dither" />
           </div>
         </div>
       ),
