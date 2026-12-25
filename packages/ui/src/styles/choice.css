@@ -393,7 +393,6 @@
   @media (forced-colors: none) {
     .fui-toggle-group[data-indicator] > .fui-toggle[data-pressed] {
       background: transparent;
-      box-shadow: none;
     }
   }
   @media (forced-colors: active) {
