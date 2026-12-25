@@ -178,10 +178,6 @@ export function searchLabel(
   return searchDoneLabel(sourceCount, labels, locale);
 }
 
-export function countSearches(steps: readonly SearchStep[]): number {
-  return steps.filter((step) => step.type === "search").length;
-}
-
 export function searchStepLabel(step: SearchStep, labels: Partial<SearchLabels> = {}): string {
   return step.type === "search" ? step.query : step.title?.trim() || (labels.opened ?? SEARCH_LABELS.opened)(hostnameFromUrl(step.url));
 }

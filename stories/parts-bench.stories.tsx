@@ -76,7 +76,6 @@ import {
 } from "@fabrials/ui";
 import { ModifierKeyText } from "../packages/ui/src/use-modifier-key";
 import {
-  ActivityIcon,
   LinkPreviewCard,
   LinkWithPreview,
   SearchStepList,
@@ -84,6 +83,7 @@ import {
   SourceFavicon,
   type SearchStep,
 } from "@fabrials/ai-ui";
+import { ActivityIcon } from "../packages/ai-ui/src/activity";
 import { Search } from "lucide-react";
 import { Block, Frame, Page } from "./story-frame";
 

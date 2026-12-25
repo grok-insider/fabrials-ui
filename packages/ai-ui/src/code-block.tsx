@@ -31,15 +31,6 @@ const CODE_BLOCK_LABELS: CodeBlockLabels = {
 
 const COPY_GLYPHS = { idle: CopyIcon, copied: CheckIcon, failed: OctagonXIcon };
 
-/**
- * "Copied" for a key of your own, for `resetMs` (2000 by default). Its `copy(text, write)` takes a `write` that REPLACES the
- * clipboard write; that is the one thing that differs from `useCopy` in `@fabrials/ui`, whose `onCopy` is a notification.
- */
-export function useCopyToClipboard(resetMs = 2000) {
-  const { status, copy } = useCopy({ resetAfter: resetMs });
-  return { copied: status === "copied", copy };
-}
-
 export type CodeBlockProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onCopy"> & {
   code: string;
   /**

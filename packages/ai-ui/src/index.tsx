@@ -58,11 +58,7 @@ export type {
   PrivateObservation,
   PrivateEvent,
 } from "./contracts";
-export {
-  CodeBlock,
-  useCopyToClipboard,
-  type CodeBlockProps,
-} from "./code-block";
+export { CodeBlock, type CodeBlockProps } from "./code-block";
 export {
   CitationProvider,
   CitationChip,
@@ -70,7 +66,6 @@ export {
   SourceFavicon,
   Sources,
   sourceLabel,
-  sourcesLabel,
   useCitation,
   useLinkPreview,
   LinkPreviewCard,
@@ -87,16 +82,10 @@ export {
 } from "./citations";
 export {
   ActivityDisclosure,
-  ActivityIcon,
   ReasoningDisclosure,
   SearchStepList,
   SearchStepsDisclosure,
-  countSearches,
-  reasoningLabel,
-  searchDoneLabel,
-  searchLabel,
   searchPhase,
-  searchStepLabel,
   type ActivityDisclosureProps,
   type ReasoningDisclosureProps,
   type ReasoningLabels,
@@ -133,7 +122,6 @@ export {
 } from "./chat-message";
 export {
   AgentMark,
-  agentActivities,
   type AgentActivity,
   type AgentMarkProps,
   type AgentMarkVariant,
@@ -144,8 +132,8 @@ export { AgentThinking, type AgentThinkingProps } from "./agent-thinking";
 export { TaskList, type TaskItem, type TaskListLabels, type TaskListProps, type TaskStatus } from "./task-list";
 export { ContextMeter, type ContextMeterProps, type ContextPart } from "./context-meter";
 export { GenerationFrame, type GenerationFrameProps, type GenerationStatus } from "./generation-frame";
-export { useArrivals, useWorkTime } from "./work-time";
-export { attachmentCategory, codeFilename, formatPercent, formatTokens, hostnameFromUrl, sourcePath, type AttachmentCategory } from "./format";
+export { useArrivals } from "./work-time";
+export { attachmentCategory, formatPercent, formatTokens, hostnameFromUrl, type AttachmentCategory } from "./format";
 export {
   ChatComposer,
   ComposerButton,
@@ -165,15 +153,7 @@ export type {
   SearchLabels,
   SourcesLabels,
 } from "./labels";
-export {
-  ToolCall,
-  toolCallLabel,
-  toolPayload,
-  type ToolCallLabels,
-  type ToolCallProps,
-  type ToolCallState,
-  type ToolPayload,
-} from "./tool-call";
+export { ToolCall, type ToolCallLabels, type ToolCallProps, type ToolCallState } from "./tool-call";
 export {
   SuggestionChips,
   type SuggestionChipsLabels,

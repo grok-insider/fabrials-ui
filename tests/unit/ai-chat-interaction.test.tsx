@@ -17,15 +17,11 @@ import {
   VoiceInputButton,
   attachmentCategory,
   attachmentDetail,
-  countSearches,
   insertDictation,
-  reasoningLabel,
-  searchDoneLabel,
-  searchLabel,
   searchPhase,
-  searchStepLabel,
   SearchStepList,
 } from "../../packages/ai-ui/src/index";
+import { reasoningLabel, searchDoneLabel, searchLabel, searchStepLabel } from "../../packages/ai-ui/src/activity";
 import { stillRecorder } from "../../stories/sound-fixtures";
 import { aiStyles, declared, styleRules } from "./read-styles";
 
@@ -39,13 +35,6 @@ test("search labels and phases follow the turn", () => {
   assert.equal(searchPhase({ pending: false, streaming: true, isLast: true }), "reading");
   assert.equal(searchPhase({ pending: false, streaming: true, isLast: false }), "done");
   assert.equal(searchPhase({ pending: true, streaming: false, isLast: true }), "done");
-  assert.equal(
-    countSearches([
-      { type: "search", query: "a" },
-      { type: "open_page", url: "https://x.ai" },
-    ]),
-    1,
-  );
   assert.equal(searchStepLabel({ type: "open_page", url: "https://www.x.ai/news" }), "Opened x.ai");
 });
 

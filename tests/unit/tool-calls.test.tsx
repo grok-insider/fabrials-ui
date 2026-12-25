@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { formatDuration } from "../../packages/ui/src/index";
-import { SuggestionChips, ToolCall, toolCallLabel, toolPayload, type ToolCallState } from "../../packages/ai-ui/src/index";
+import { SuggestionChips, ToolCall, type ToolCallState } from "../../packages/ai-ui/src/index";
+import { toolCallLabel, toolPayload } from "../../packages/ai-ui/src/tool-call";
 import { aiStyles, declared, styleRules, uiStyles } from "./read-styles";
 
 const ui = uiStyles();

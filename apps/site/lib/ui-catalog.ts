@@ -1993,7 +1993,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "Agent thinking",
     "AI",
     "The line that says an agent is working on a reply: a mark, what it is doing and the time it has taken.",
-    ["AgentThinking", "AgentMark", "agentActivities"],
+    ["AgentThinking", "AgentMark"],
     [
       ["activity", "thinking | searching | reading | writing | running | rendering | uploading", "The kind of work. It picks the mark and, without a label, the words. thinking by default."],
       ["label", "string", "What the agent is doing, in plain words. It is read out when it changes, and only its new words fade in."],
@@ -2014,7 +2014,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "activity-disclosure",
     "Activity disclosure",
     "Reasoning, searches and any other work inside an answer, as rows that open.",
-    ["ActivityDisclosure", "ActivityIcon", "ReasoningDisclosure", "SearchStepsDisclosure", "SearchStepList"],
+    ["ActivityDisclosure", "ReasoningDisclosure", "SearchStepsDisclosure", "SearchStepList"],
     [
       ["streaming", "boolean", "ReasoningDisclosure: the text is arriving. The row is open while it does, unless the reader closes it, and says Thinking… with the time."],
       ["durationSeconds", "number", "ReasoningDisclosure: how long it thought, when the server knows. Otherwise the row says what it counted."],
@@ -2037,7 +2037,6 @@ export const uiCatalog: UiCatalogItem[] = [
       ["labels", "Partial<SearchLabels> | ReasoningLabels", "The words of a search, or of reasoning. A LabelsProvider sets them for the page (scopes search and reasoning)."],
       ["locale", "Intl.LocalesArgument", "SearchStepsDisclosure and SearchStepList: the language of the counts. English unless a LabelsProvider says otherwise."],
       ["SearchStepList", "component", "The steps on their own, for a host that has a row of its own around them."],
-      ["ActivityIcon", "component", "The sign on its own: an icon, and the agent's mark in its place while live."],
     ],
     "The host maps its stream events to these props. Nothing in a body is read aloud as it grows: a screen reader hears the row's words when they change and once as the work ends. Steps that arrive after the list is shown rise into place. Under reduced motion the marks are still. Right to left: the rows and their chevrons mirror with dir, and code inside reasoning keeps its own direction.",
   ),
@@ -2045,7 +2044,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "tool-call",
     "Tool call",
     "A tool call inside an answer: its name, what it was given, what it answered and how long it took. It can ask before it runs.",
-    ["ToolCall", "toolCallLabel", "toolPayload"],
+    ["ToolCall"],
     [
       ["name", "string", "The tool's name, as the host knows it (search_docs)."],
       ["state", '"pending" | "approval" | "running" | "done" | "error" | "denied"', "A sentence and a mark: hollow while it waits, a question while it asks, the agent's own while it runs, a tick once it has answered, a cross when it failed or was not allowed."],
@@ -2060,7 +2059,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["onOpenChange", "(open) => void", "Called when the reader opens or closes the row, and never when it does so by itself."],
       ["labels", "Partial<ToolCallLabels>", "The sentence of each state, which places the name and the time, and the names of the parts. A LabelsProvider sets them for the page (scope toolCall)."],
     ],
-    "One row that opens with a press, Enter or Space; the reader's choice stands whatever the call does next. A screen reader hears the sentence when it changes, never what the call carries, and the focus does not move when a call asks. Nothing is written out while the row is closed. toolCallLabel and toolPayload are for a host that draws its own row.",
+    "One row that opens with a press, Enter or Space; the reader's choice stands whatever the call does next. A screen reader hears the sentence when it changes, never what the call carries, and the focus does not move when a call asks. Nothing is written out while the row is closed.",
   ),
   ui(
     "task-list",

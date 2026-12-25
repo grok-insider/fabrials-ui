@@ -2,7 +2,6 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { searchDoneLabel } from "../../packages/ai-ui/src/activity";
 import { attachmentDetail } from "../../packages/ai-ui/src/attachments";
-import { sourcesLabel } from "../../packages/ai-ui/src/citations";
 import { formatPercent, formatTokens } from "../../packages/ai-ui/src/format";
 import * as ai from "../../packages/ai-ui/src/index";
 import { countGraphemes, countReading, countText, countWords } from "../../packages/ui/src/count";
@@ -289,7 +288,6 @@ function helperCalls(): Array<[string, () => unknown]> {
     ["formatTokens", () => formatTokens(12_480)],
     ["formatPercent", () => formatPercent(0.36)],
     ["attachmentDetail", () => attachmentDetail({ id: "a", mediaType: "application/pdf", name: "brief.pdf", size: 26_214_400 })],
-    ["sourcesLabel", () => sourcesLabel(3)],
     ["searchDoneLabel", () => searchDoneLabel(2)],
   ];
 }

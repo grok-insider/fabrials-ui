@@ -47,6 +47,20 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `columnName`, `cellAddress`, `parseAddress`, `asCell`, `cellText`, `cellKind` | `Spreadsheet` names and draws its cells. The five types of a workbook stay |
 | `formatClock(seconds)` | `formatDuration(seconds * 1000)`. The note of the formatters gave it until 0.15 |
 
+### What left the index of `@fabrials/ai-ui`
+
+| Export | Instead |
+| --- | --- |
+| `ActivityIcon`, `reasoningLabel`, `searchLabel`, `searchDoneLabel`, `searchStepLabel`, `countSearches` | `ActivityDisclosure`, `ReasoningDisclosure`, `SearchStepsDisclosure` and `SearchStepList` draw the icon and write the sentence, from `icon`, `phase`, `steps` and `labels`. `searchPhase` stays: Radiant calls it |
+| `agentActivities` | the `activity` of `AgentThinking`, with your words in `labels` or `label` |
+| `useWorkTime` | `startedAt` on `AgentThinking` and on the rows of `activity`, which show the time themselves |
+| `toolCallLabel`, `toolPayload`, `ToolPayload` | `ToolCall`, with your sentences in `labels` |
+| `sourcePath`, `sourcesLabel` | `Sources`, with `label` or `labels.count`; `SourceCard` writes the second line of a source |
+| `codeFilename` | `filename` on `CodeBlock`. Without it the file takes its name from the language, as before |
+| `useCopyToClipboard()` | `useCopy({ resetAfter: 2000 })` of `@fabrials/ui`: `copied` is `status === "copied"`. `copy(text, write)` takes a `write` of your own as before |
+
+`useCitation` and `useArrivals` stay although no product writes them. They are hooks and nothing replaces them: the first joins a chip of your own to its source, the second says which rows of a list are new, for `.fui-rise`.
+
 ### What left the other addresses
 
 | Export | Instead |

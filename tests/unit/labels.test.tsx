@@ -89,13 +89,10 @@ import {
   ToolCall,
   VoiceInputButton,
   attachmentDetail,
-  searchDoneLabel,
-  searchLabel,
-  searchStepLabel,
-  sourcesLabel,
   type AttachmentItem,
   type SearchStep,
 } from "../../packages/ai-ui/src/index";
+import { searchDoneLabel, searchLabel, searchStepLabel } from "../../packages/ai-ui/src/activity";
 import { formatPercent } from "../../packages/ai-ui/src/format";
 import { stillRecorder } from "../../stories/sound-fixtures";
 
@@ -804,8 +801,6 @@ test("the search helpers keep their English and take labels and a locale", () =>
   assert.equal(searchLabel("reading", 0), "Reading results…");
   assert.equal(searchLabel("done", 3), "Searched the web, 3 sources");
   assert.equal(searchStepLabel(STEPS[1]!), "Opened example.com");
-  assert.equal(sourcesLabel(1), "1 source");
-  assert.equal(sourcesLabel(3), "3 sources");
 
   assert.equal(searchDoneLabel(0, SEARCH_ES), "Búsqueda en la web");
   assert.equal(searchDoneLabel(1, SEARCH_ES, "es"), "1 fuente en la web");
@@ -813,12 +808,6 @@ test("the search helpers keep their English and take labels and a locale", () =>
   assert.equal(searchLabel("reading", 0, { reading: "Leyendo…" }), "Leyendo…");
   assert.equal(searchLabel("done", 12480, SEARCH_ES, "es"), "12.480 fuentes en la web");
   assert.equal(searchStepLabel(STEPS[1]!, SEARCH_ES), "Abrió example.com");
-  assert.equal(sourcesLabel(2, { count: SEARCH_ES.sources }, "es"), "2 fuentes");
-  const arabic = { count: (count: number, locale: Intl.LocalesArgument) => plural(count, AR, locale) };
-  assert.deepEqual(
-    [0, 1, 2, 3, 11, 100].map((count) => sourcesLabel(count, arabic, "ar-u-nu-latn")),
-    ["لا مصادر", "مصدر واحد", "مصدران", "3 مصادر", "11 مصدرًا", "100 مصدر"],
-  );
 });
 
 test("SearchStepsDisclosure and SearchStepList: the row, its key and each step's kind are translated", () => {

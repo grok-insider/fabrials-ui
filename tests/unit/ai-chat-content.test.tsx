@@ -8,14 +8,12 @@ import {
   SourceCard,
   SourceFavicon,
   Sources,
-  codeFilename,
   hostnameFromUrl,
   sourceLabel,
-  sourcePath,
-  sourcesLabel,
   LinkPreviewCard,
   LinkWithPreview,
 } from "../../packages/ai-ui/src/index";
+import { codeFilename, sourcePath } from "../../packages/ai-ui/src/format";
 import { aiStyles as aiSheet, declared } from "./read-styles";
 
 test("code block renders language, one line per span and accessible actions", () => {
@@ -114,8 +112,6 @@ test("source helpers fall back to the host for numeric titles", () => {
   assert.equal(sourceLabel({ url: "https://example.com/x", title: "3" }), "example.com");
   assert.equal(sourceLabel({ url: "https://example.com/x", title: " Docs " }), "Docs");
   assert.equal(sourcePath("https://example.com/guide/%C3%A9t%C3%A9/"), "/guide/été");
-  assert.equal(sourcesLabel(1), "1 source");
-  assert.equal(sourcesLabel(4), "4 sources");
 });
 
 test("favicons are opt-in and fall back to a letter tile", () => {

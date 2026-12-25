@@ -457,10 +457,6 @@ export type SourcesProps = Omit<ComponentProps<typeof Collapsible>, "children"> 
   locale?: Intl.LocalesArgument;
 };
 
-export function sourcesLabel(count: number, labels: Partial<SourcesLabels> = {}, locale: Intl.LocalesArgument = "en"): string {
-  return (labels.count ?? SOURCES_LABELS.count)(count, locale);
-}
-
 export function Sources({
   sources,
   faviconUrl,
