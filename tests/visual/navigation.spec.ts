@@ -144,7 +144,7 @@ test("where you are is a fill in every bar, and only there", async ({ page }) =>
   const pages = page.getByRole("navigation", { name: "Second page" });
   for (const [current, other] of [
     [header.getByRole("link", { name: "Pricing" }), header.getByRole("link", { name: "Product" })],
-    [menu.getByRole("button", { name: "Resources" }), menu.getByRole("button", { name: "Product" })],
+    [menu.getByRole("button", { name: "Resources" }), menu.getByRole("link", { name: "Pricing" })],
     [pages.getByRole("link", { name: "2", exact: true }), pages.getByRole("link", { name: "1", exact: true })],
   ] as const) {
     expect(await fill(current)).not.toBe(plain);
