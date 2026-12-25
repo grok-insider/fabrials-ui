@@ -50,6 +50,7 @@ import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
+  InlineConfirm,
   Input,
   LabelsProvider,
   Popover,
@@ -73,6 +74,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@fabrials/ui";
+
+// jsdom draws nothing, so it has nothing to scroll into view.
+Element.prototype.scrollIntoView ??= () => undefined;
 
 // Base UI keeps page-level markers (inert, scroll lock) while a modal dialog is open; a test that leaves one open would leak them
 // into the next test, so every test closes what it opened before the tree is unmounted.
@@ -446,6 +450,28 @@ describe("Sheet", () => {
       </Sheet>,
     );
     expect((await screen.findByRole("dialog")).getAttribute("data-padding")).toBe("none");
+  });
+});
+
+describe("a host's ref", () => {
+  type Attach = (node: HTMLElement | null) => () => void;
+  it.each<[string, (ref: Attach) => ReactElement]>([
+    ["DialogContent", (ref) => <Dialog defaultOpen><DialogContent ref={ref}><DialogTitle>Rename</DialogTitle></DialogContent></Dialog>],
+    ["SheetContent", (ref) => <Sheet defaultOpen><SheetContent ref={ref}><SheetTitle>Tools</SheetTitle></SheetContent></Sheet>],
+    ["DrawerContent", (ref) => <Drawer defaultOpen><DrawerContent ref={ref}><DrawerTitle>Filter</DrawerTitle></DrawerContent></Drawer>],
+    ["SidePanel", (ref) => <SidePanel ref={ref}><SidePanelTitle>Details</SidePanelTitle></SidePanel>],
+    ["InlineConfirm", (ref) => <InlineConfirm defaultOpen onConfirm={() => undefined} ref={ref} title="End it early?" />],
+  ])("%s: one that says how to clean up is cleaned up, and never called with nothing", (_, piece) => {
+    const seen: string[] = [];
+    const { unmount } = render(
+      piece((node) => {
+        seen.push(node ? "attached" : "nothing");
+        return () => void seen.push("cleaned up");
+      }),
+    );
+    unmount();
+    expect(seen).not.toContain("nothing");
+    expect(seen.slice(-2)).toEqual(["attached", "cleaned up"]);
   });
 });
 

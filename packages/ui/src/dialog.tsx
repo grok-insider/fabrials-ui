@@ -221,7 +221,7 @@ export function SheetContent({
   const setPopup = useCallback(
     (node: HTMLDivElement | null) => {
       if (popup) popup.current = node;
-      assignRef(ref, node);
+      return assignRef(ref, node);
     },
     [popup, ref],
   );
