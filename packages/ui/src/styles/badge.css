@@ -284,9 +284,9 @@
     line-height: 1;
     white-space: nowrap;
   }
-  /* The neutral fill and the muted ink are the page's. On a solid button a key takes the ink of the label, and its cap is a tint of
-     that ink. On a colour the cap is a shade of the button: a lighter one would wash a white letter out. */
-  .fui-button:is([data-variant="default"], [data-variant="accent"], [data-variant="destructive"], .fui-button-default, .fui-button-accent, .fui-button-destructive)
+  /* The neutral fill and the muted ink are the page's. On a button with a fill a key takes the ink of the label, and on a solid one its
+     cap is a tint of that ink. On a colour the cap is a shade of the button: a lighter one would wash a white letter out. */
+  .fui-button:is([data-variant="default"], [data-variant="secondary"], [data-variant="accent"], [data-variant="destructive"], .fui-button-default, .fui-button-secondary, .fui-button-accent, .fui-button-destructive)
     :is(.fui-kbd, .fui-kbd-separator) {
     color: inherit;
   }
