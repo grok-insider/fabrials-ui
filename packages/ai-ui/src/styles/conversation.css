@@ -314,12 +314,6 @@
     justify-content: center;
     margin-block-start: var(--fui-space-2);
   }
-  @media (pointer: coarse) {
-    .fui-conversation-jump.fui-button {
-      min-inline-size: 2.75rem;
-      min-block-size: 2.75rem;
-    }
-  }
   @media (forced-colors: active) {
     .fui-conversation-marker-tick {
       background: CanvasText;
