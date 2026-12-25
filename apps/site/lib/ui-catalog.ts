@@ -186,7 +186,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "Button",
     "Controls",
     "The action control. One primary action per task, with quiet alternatives.",
-    ["Button"],
+    ["Button", "buttonVariants"],
     [
       ["variant", "default | accent | outline | secondary | ghost | destructive | link", "Visual weight of the action. default is ink, the primary; accent (Stormlight) only when one action must stand out."],
       ["size", "sm | default | lg", "32, 40 or 44 px, as tall as a field or a toggle group of the same size; on touch all three are 44. md is default and touch is lg. xs, 28 px, is for a key inside another control, and icon, icon-sm, icon-lg and icon-xs are the same heights as squares."],
@@ -194,6 +194,8 @@ export const uiCatalog: UiCatalogItem[] = [
       ["loadingLabel", "ReactNode", "What the button says while `loading` (\"Saving\"), in place of its children."],
       ["disabled", "boolean", "For an action that cannot happen yet: say why beside it. A solid button steps back to the neutral fill, so it is not the loudest thing on the page."],
       ["type", "button | submit | reset", "submit inside a form. Default button."],
+      ["render", "element", "Another element with the look and the props of a Button. One with an href is a link, and a screen reader says so."],
+      ["buttonVariants({ variant, size, className })", "(props) => string", "The classes of a Button, for a link that needs only the look: <Link className={buttonVariants({ variant: \"outline\" })} href=\"…\">. Pure, so a Server Component can call it and the link sends no script. Take render when the link also has loading, disabled or a tooltip."],
       ["data-hit", "44 | y | end", "An attribute for any element that paints smaller than 44 px (an inline link, a dense icon button). It grows the target with an invisible pseudo-element, never the layout: 44 reaches on all four sides, y block-wise only (the inline neighbours keep their own targets), end block-wise and past the end edge only (an icon-only button at the end of an input group, in either direction). Do not combine it with overflow, clip or contain on the same element."],
     ],
     "Compact density is set on a parent, not on the button: it makes sm and default smaller and leaves lg at 44 px. A button whose label is a promise of what happens next says what it is doing while it waits: loadingLabel takes the label's place, and the width follows.",

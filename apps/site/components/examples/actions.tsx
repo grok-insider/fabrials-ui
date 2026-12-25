@@ -11,6 +11,7 @@ import {
   ThemeSwitcher,
   ToggleGroup,
   ToggleGroupItem,
+  buttonVariants,
   type ThemePreference,
 } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
@@ -143,14 +144,22 @@ export const buttonExamples: ExampleSet = {
       id: "render",
       title: "A link that looks like a button",
       description:
-        "`render` swaps the element while keeping the look: a navigation to another page is an anchor, so it opens in a new tab and shows its address. `nativeButton={false}` tells Base UI it is not a button.",
-      code: `<Button render={<a href="/docs/installation" />} nativeButton={false} variant="outline">
+        "`render` swaps the element while keeping the look: a navigation to another page is an anchor, so it opens in a new tab, shows its address and is read as a link. Where only the look is needed, `buttonVariants` gives its classes to any link.",
+      code: `<Button render={<a href="/docs/installation" />} variant="outline">
   Install
-</Button>`,
+</Button>
+<a className={buttonVariants({ variant: "ghost" })} href="/changelog">
+  What changed
+</a>`,
       render: () => (
-        <Button nativeButton={false} render={<a href="#example-render" />} variant="outline">
-          Install
-        </Button>
+        <div style={row}>
+          <Button render={<a href="#example-render" />} variant="outline">
+            Install
+          </Button>
+          <a className={buttonVariants({ variant: "ghost" })} href="#example-render">
+            What changed
+          </a>
+        </div>
       ),
     },
   ],
