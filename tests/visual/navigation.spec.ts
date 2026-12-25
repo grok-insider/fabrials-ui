@@ -105,17 +105,28 @@ test("in a dialog whose body does not scroll, the panel has what its tabs leave,
   for (const [width, height] of [[1440, 900], [390, 700]] as const) {
     await page.setViewportSize({ width, height });
     await page.goto("/iframe.html?id=tests-overlays--settings-dialog&viewMode=story&globals=theme:light");
-    const panel = page.getByRole("tabpanel");
+    const [body, panel] = [page.locator(".fui-dialog-body"), page.getByRole("tabpanel")];
     await page.getByRole("tab", { selected: true }).focus();
     await page.keyboard.press("Tab");
     await expect(panel).toBeFocused();
-    expect(await panel.evaluate((node) => node.scrollHeight > node.clientHeight), `${width}`).toBe(true);
-    const [body, around] = [await box(page.locator(".fui-dialog-body")), (await ring(panel))!];
-    expect((await box(page.getByRole("tablist"))).top, `${width}`).toBeCloseTo(body.top, 0);
-    expect(around.top, `${width}`).toBeGreaterThanOrEqual(body.top);
-    expect(around.left, `${width}`).toBeGreaterThanOrEqual(body.left);
-    expect(around.right, `${width}`).toBeLessThanOrEqual(body.right);
-    expect(around.bottom, `${width}`).toBeLessThanOrEqual(body.bottom + 0.5);
+    const wholeRing = async (name: string) => {
+      const [place, around] = [await box(body), (await ring(panel))!];
+      expect(await panel.evaluate((node) => node.scrollHeight > node.clientHeight), name).toBe(true);
+      expect((await box(page.getByRole("tablist"))).top, name).toBeGreaterThanOrEqual(place.top);
+      expect(around.top, name).toBeGreaterThanOrEqual(place.top);
+      expect(around.left, name).toBeGreaterThanOrEqual(place.left);
+      expect(around.right, name).toBeLessThanOrEqual(place.right);
+      expect(around.bottom, name).toBeLessThanOrEqual(place.bottom + 0.5);
+      return around;
+    };
+    await wholeRing(`${width}`);
+    // The library alone, in a body with its own padding: the ring is clear of the words too.
+    await body.evaluate((node) => {
+      node.removeAttribute("data-padding");
+      for (const piece of node.querySelectorAll(".fui-tabs, .fui-tabs-list, .fui-tab-panel")) piece.removeAttribute("style");
+    });
+    const around = await wholeRing(`${width}, with padding`);
+    expect((await words(panel)).left - around.left, `${width}`).toBeCloseTo(4, 0);
   }
 });
 

@@ -227,7 +227,8 @@
     }
   }
   /* In a dialog whose body does not scroll, the tabs keep their height and the panel has the rest, and scrolls. The dialog cuts
-     what is outside it, so the ring of the panel is inside. */
+     what is outside it, so the ring of the panel is inside. Where the body has padding, 4 px of it are the panel's, which is the
+     room of that ring and of those in it. */
   .fui-dialog-body[data-scroll="false"] > .fui-tabs[data-orientation="horizontal"] {
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
@@ -236,6 +237,11 @@
     margin: 0;
     overflow: auto;
     outline-offset: -2px;
+  }
+  .fui-dialog-body[data-scroll="false"]:not([data-padding]) > .fui-tabs > .fui-tab-panel {
+    margin: 0 -4px -4px;
+    padding-inline: 4px;
+    padding-block-end: 4px;
   }
   /* What a bar of navigation holds: the triggers and links of NavigationMenu, and the plain links of a SiteHeader. The page you
      are on, and the trigger whose panel is open, are a fill; the pointer only brings the ink up, so they are never confused. */
