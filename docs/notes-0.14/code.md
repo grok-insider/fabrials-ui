@@ -140,3 +140,12 @@ None to add and none to remove.
 - **Radiant** draws an edge round `.fui-code-block` and `.fui-code-panel` and a line under `.fui-code-block-header` (`src/app/globals.css:174-186`), and their edge in forced colours (`:519-520`). All of it can go.
 - **`web`** (`app/globals.css:260-261`, `:375-376`), **Palanaeum** (`src/web/app.css:221-229`) and **AI Relay** (`frontend/src/app/globals.css:220`) draw an edge round `.fui-snippet` or `.fui-code-panel`: those selectors can go.
 - **OnlyClerics** can delete its `formatCountdown` (`lib/timers.ts:77`): `formatDuration(ms, { style: "short", tenths: false })` gives the same text, also for a negative or a missing number.
+
+## After the merge
+
+- **With *chat*.** Git stops at `packages/ai-ui/src/styles/markdown.css` and `tests/unit/ai-rtl.test.ts`. In the sheet, three places: *chat*'s three rules for a bare `pre` with mine after them; mine; and my rule for `.token.deleted` with *chat*'s comment over the table. In its rule for forced colours, `pre:not(.fui-code-block pre, …)` becomes `pre:not(.fui-code-panel pre, .fui-snippet pre, …)`, or a panel in an answer has two edges: `code-block.spec.ts` says so. Its bare `pre` has lines of 22 px and a panel of 20: `1.25rem`. In the test, *chat*'s line for the message of the user, and mine for the code.
+- **With *media*.** In `code.css` both sides of the one place go. `labels.tsx` and `refs.test.tsx` keep both, without `repoInfo`. The imports of `docs-pieces.stories.tsx` and `code.test.tsx` are mine without `File`, `Files`, `Folder` and `RepoInfo`. `speed-group.tsx` is the same file in both.
+- **With *controls*.** `learning.css` and `answers-012.test.tsx` are mine: the one rule it took out is not there any more.
+- **Of *work*'s list**, "The inks of JSON" and "Lines that wrap" are done.
+- **Pictures.** These references hold a piece of mine: `answers`, `code-markdown`, `docs-pieces`, `parts-display`, `tool-calls`, `surfaces`, `labels`, `ai-rtl`, `shell-012`, `states`, `ai-chat-streamdown-output`, `components`, `public-site` and `instrument`.
+- **Generated files.** `apps/site/lib/demo-code.generated.ts` is stale until `bun run registry:build`.
