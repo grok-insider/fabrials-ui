@@ -267,6 +267,25 @@ test("a separator is a hairline with no margin of its own, and is still drawn in
   expect(line).toEqual({ height: 1, margin: "0px", drawn: true, width: true });
 });
 
+// ---------------------------------------------------------------- cut text
+
+test("a line of text has a tooltip while it is cut, and is only text while it fits", async ({ page }) => {
+  await open(page, { story: "patterns-generic--truncated-rows" });
+  const lines = page.locator(".fui-truncated-text");
+  const held = () => lines.evaluateAll((nodes) => nodes.map((node) => node.hasAttribute("data-base-ui-tooltip-trigger")));
+  await expect.poll(held).toEqual([false, true, false, true]);
+  await lines.nth(0).hover();
+  // Longer than a tooltip waits before it opens.
+  await page.waitForTimeout(900);
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await lines.nth(1).hover();
+  await expect(page.getByRole("tooltip")).toHaveText(await lines.nth(1).innerText());
+  // The column grows until the text fits, and the tooltip goes with the need for it.
+  await page.getByRole("region", { name: "Truncated rows" }).evaluate((node) => (node.style.maxWidth = "none"));
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await expect.poll(held).toEqual([false, false, false, false]);
+});
+
 // ---------------------------------------------------------------- hidden tables
 
 for (const { name, story, table } of [
