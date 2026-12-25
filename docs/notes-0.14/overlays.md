@@ -85,6 +85,7 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - A failure is one line over the answers, in both: its words are ink and its glyph is red. In `ConfirmDialog` it was a coloured plate, and in `InlineConfirm` the words were red too.
 - The words of both are the scope `confirm` of `LabelsProvider`: `cancel`, `confirm`, `question`, `failed` and `acknowledge`.
 - An Escape that ends a composition is no answer to an `InlineConfirm`, as it closes no dialog.
+- The words of an `InlineConfirm` are those of a notice, 14 px on lines of 20 in a page of any text size, and 16 px in from its edge. Its description took the size of the page.
 - `.fui-confirm-dialog` and `.fui-inline-confirm` stay. `.fui-inline-confirm-error` and `-acknowledgement` are `.fui-confirm-error` and `.fui-confirm-acknowledgement`; `.fui-confirm-dialog-title` is gone, as every dialog title breaks a long name now.
 - An answer that destroys is solid red and the button that asks is an outline: `ConfirmActionButton buttonProps={{ variant: "outline" }}`.
 
@@ -182,7 +183,7 @@ A status that takes a sentence is a `Popover` behind a ghost button named with i
 ### Tooltip, hover card and popover
 
 - The keys in a tooltip are words at the end of its line, a step back, and it is as high with them as without: 28 px, where it was 32. In forced colours it has an edge.
-- `PopoverClose` says the word of every close key, `labels.dialog.close` in `LabelsProvider`. `label` still wins, and the default is still `Close`.
+- `PopoverClose` says the word of every close key, `labels.dialog.close` in `LabelsProvider`. `label` still wins, and the default is still `Close`. On a phone it is on the line of the title too; it was 5 px under it.
 
 ### New types
 
