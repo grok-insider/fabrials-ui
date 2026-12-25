@@ -197,6 +197,41 @@ Sentences of `DESIGN.md` that change, with what to write instead.
 - Written again, a row for each prop: `dialog`, `alert-dialog`, `confirm-dialog`, `sheet`, `side-panel`, `inline-confirm`, `toaster`, `command`, `command-trigger`, `dropdown-menu`, `context-menu`, `alert`, `tooltip`, `hover-card` and `popover`.
 - The shims of `alert`, `command`, `dropdown-menu`, `popover`, `hover-card` and `tooltip` are generated again.
 
+## Skill
+
+`references/components.md`, which component to use:
+
+- `:74`, a destructive confirmation: "`ConfirmDialog` (it runs the action and says its failure), `useConfirm()` to `await` one, or `AlertDialog` to compose your own".
+- `:76`, a slim notice: unchanged.
+- New: "A few settings or a short form on a phone | `Drawer`, and a `Dialog` in its place where there is room: one body serves both | A `Sheet` placed at the bottom by hand".
+- New: "A status that takes a sentence, behind an icon | A `Popover` on a ghost icon `Button` named with the status | A `Tooltip`, which no touch screen shows".
+
+`references/components.md`, the overlays:
+
+- `:153`, `Dialog`: without `DialogActions`. "A modal task with a title and explicit actions. With a `DialogBody` the header and the footer stay and the body is what scrolls. `close="footer"` puts Close first in the footer and draws no X. The submit of a form in the body is `<Button type="submit" form={id}>` in the footer. `size` is `wide`, `settings` or `full-narrow` (the whole screen on a phone); `keepMounted` keeps what was typed. A dialog over a dialog needs nothing."
+- `:154`, `AlertDialog`: add "`AlertDialogAction` does not close it: close with `open` when the work is done, or give it `closeOnClick`".
+- `:155`, `ConfirmDialog`, `ConfirmActionButton`: "A question and the action behind it: the work and its failure stay in the dialog. `details`, `acknowledgement` (a box to tick first), `pending` and `error` when the host owns the request, and `finalFocus` (its function gets `"confirmed"` or `"dismissed"`) for an action that removes its trigger".
+- `:156`, `useConfirm`: "`const yes = await confirm({ title, description, destructive })`; with `onConfirm` the dialog stays for the work. Mount the provider once; without it the browser asks. Not for back, forward or unload guards".
+- `:157`, `Sheet`: "Filters, a quick record view, phone navigation. Its footer is on its bottom edge. `<Sheet modal={false}>` is a panel beside the page (no veil, no trap, a press outside keeps it open)…"; the rest stays.
+- New, `Drawer` (`DrawerTrigger`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`, `DrawerDescription`, `DrawerBody`, `DrawerFooter`, `DrawerClose`): "The sheet of a phone, from the bottom edge: it goes with the finger, and the X, Escape and the veil close it too. Always modal. Every part but `Drawer` and `DrawerContent` is the dialog's, so one body fits both".
+- `:158`, `DropdownMenu`: name `DropdownMenuGroup` among its parts, and "a row that destroys is `variant="destructive"`; a link is `render={<a href="…" />}`".
+- `:159`, `Tooltip`: "What a control does not say, or the name of an icon (`IconButton` brings its own). The control is described by it, unless it only repeats the name. A touch screen shows none".
+- `:160`, `Popover`: "A few choices or one thing to read, beside its button. `PopoverClose` is the X of a dialog: put it last, so that the focus lands on the content first. It scrolls in the room it has, so what is drawn outside its box is clipped".
+- `:161`, `StatusPopover`: remove.
+- `:162`, `HoverCard`: "What is behind a link, on hover and on focus. The page behind the link holds the same: the card is reached with a pointer only".
+- `:163`, `Command`: "The Ctrl or ⌘ K palette over real destinations: a `Command` inside `CommandDialog`, opened by a `CommandTrigger` and by a key that closes it too, `useHotkeys({ "mod+k": { handler: toggle, whenTyping: true, inOverlays: open } })`. A row is a link with `render`. A row that has to say why it is not available has `aria-disabled` and says it in `onSelect`. `shouldFilter={false}` for a list you filter yourself".
+- `:164`, `CommandTrigger`: "The launcher of a palette: an outline button of the height of its neighbours (`size`), with `keys={["mod", "K"]}`, `fit` for the width of its words and `compact` for its icon alone. It is its icon alone by itself under 12rem when the slot is `container: command / inline-size`". `CommandOptionList` and `CommandOption` go.
+- `:176`, `SidePanel`: "The detail beside a list: docked and resizable from its edge, or a modal sheet below `sheetBelow`. A draft, the scroll and the focus outlive the change from one to the other. `onWidthChange` is told when a drag lets go".
+- `:181`, `Alert`: "A notice that stays on the page. `tone` is `neutral`, `info`, `success`, `warning` or `danger`, said by a glyph on a neutral plate; an icon of yours takes its place. `layout="inline"` is one line of 44 px from 48rem of its own width (not for a status that refreshes)…"; the sentences on `onRetry` and `revealOnMount` stay.
+- `:227`, `Toaster`, `toast`: "What just happened. Mount `Toaster` once. 6 seconds; an error and a notice with an `action` stay until they are closed. The same `id` changes a notice in place, and `toast.promise` says the work and how it ended. F6 reaches them, over a dialog too".
+- `:272`, `InlineConfirm`: add "It takes the props of `ConfirmDialog`".
+
+Elsewhere:
+
+- `references/layout.md:216`: the button that opens the question is an outline, `<Button variant="outline">Unlink machine</Button>`.
+- `references/layout.md:283`: `Alert tone="danger"`.
+- `references/style-rules.md:73`: toasts are 6 px, as a menu is. `:92`: the fade is in `overlay.css`. `:93`: "100 ms for a tooltip, a veil and the palette; 150 ms for a menu, a popover, a dialog and a sheet, which leave in 100".
+
 ## Third party
 
 - Remove `sonner` and `cmdk` from `packages/ui/package.json`. Nothing in `packages/` or `apps/site` imports them.
@@ -237,3 +272,11 @@ Sentences of `DESIGN.md` that change, with what to write instead.
 - `--fui-shadow-overlay` has no reader left: the palette casts the shadow of the other floating surfaces, `--fui-overlay-shadow`. It can go.
 - `--fui-ease-exit` has no reader left in the packages either. It is an alias of `--fui-ease-out`.
 - Not declared, and read with a default: `--fui-dialog-pad` (the inset of a dialog), `--fui-overlay-from` (where a popup comes from), `--fui-toaster-gutter`.
+
+## After the merge
+
+- **Pictures.** These go: `commands-launcher-outline-*`, `commands-options-*` and `overlays-status-popovers-*`. These are new: `overlays-dialog-over-dialog-*`, `overlays-question-*`, `overlays-drawer-*`, `overlays-drawer-rtl-*`, `overlays-side-panel-*`, `commands-palette-rows-*`, `toast-notices-rtl-*`, `toast-kinds-*`, `menu-rows-*`, `menu-rows-rtl-*` and `drawer-list-*`. Every other picture with a dialog, a sheet, an open menu or list, a notice, a toast or a launcher changes.
+- **`Sheet`** has the props it had, for the `Sidebar` of a phone. The launcher in the header of a site is a square on a phone by one line of `shell.css` (`aspect-ratio: 1`).
+- **The glyph of an error.** Notices, toasts and questions say it with the octagon of `tone-glyphs.tsx`; `StatePanel` says it with a circle (`AlertCircle`). One of the two should go.
+- **A bar that is dragged.** The edge of a `SidePanel` is neutral under the pointer and has the focus ring under the keys. `ResizableHandle` (`card.css`) turns Stormlight under the pointer too.
+- **`"mod"` in a shortcut.** The example "With its shortcut" of `IconButton` (`examples/actions.tsx`) writes `["⌘", "K"]`, which a PC prints as well. It is `["mod", "K"]` now.
