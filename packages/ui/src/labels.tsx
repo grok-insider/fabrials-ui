@@ -9,6 +9,7 @@ import type { CalendarLabels, DatePickerLabels } from "./calendar";
 import type { CarouselLabels } from "./carousel-logic";
 import type { ColorRampLabels, SeriesChartLabels } from "./chart";
 import type { ChoiceFeedbackLabels, ChoiceGroupLabels } from "./choice-group";
+import type { ClipButtonLabels, ClipNoteLabels, SpeedToggleLabels } from "./clip-player";
 import type { CodePanelLabels } from "./code-panel";
 import type { CommandLabels } from "./command";
 import type { ConfirmLabels } from "./confirm-dialog";
@@ -18,8 +19,8 @@ import type { DialogLabels } from "./dialog";
 import type { DropOverlayLabels } from "./drop-overlay";
 import type { ErrorBoundaryLabels } from "./error-boundary";
 import type { FieldLabels } from "./field-parts";
-import type { RepoInfoLabels } from "./files";
 import type { FilterChipLabels } from "./filter-chip";
+import type { MediaGridLabels } from "./image";
 import type { ViewerLabels } from "./image-viewer";
 import type { WorkspaceShellLabels } from "./layouts";
 import type { AnnotationLabels, MarkLabels, TextDiffLabels } from "./marked-text";
@@ -27,6 +28,7 @@ import type { MultiSelectLabels } from "./multi-select";
 import type { BreadcrumbLabels, PaginationLabels } from "./navigation";
 import type { OnScreenKeyboardLabels } from "./on-screen-keyboard";
 import type { CollectionToolbarLabels } from "./page-header";
+import type { PlayerLabels } from "./player-frame";
 import type { RecorderLabels } from "./recorder";
 import type { RevealCardLabels } from "./reveal-card";
 import type { SidePanelLabels } from "./side-panel";
@@ -40,6 +42,7 @@ import type { StepControlsLabels } from "./step-controls";
 import type { TableLabels } from "./table";
 import type { ToasterLabels } from "./toaster";
 import type { ThemePreference } from "./toggle-group";
+import type { ZoomPanLabels } from "./zoom-pan";
 
 /**
  * The words of each component a `LabelsProvider` can set, one optional key per scope. Another package adds its own:
@@ -47,6 +50,7 @@ import type { ThemePreference } from "./toggle-group";
  */
 export interface FabrialsLabels {
   alert?: Partial<AlertLabels>;
+  animatedImage?: { play?: string; pause?: string };
   backButton?: Partial<BackButtonLabels>;
   breadcrumb?: Partial<BreadcrumbLabels>;
   bulkActions?: Partial<BulkActionsLabels>;
@@ -55,6 +59,8 @@ export interface FabrialsLabels {
   chart?: Partial<SeriesChartLabels>;
   choiceFeedback?: Partial<ChoiceFeedbackLabels>;
   choiceGroup?: Partial<ChoiceGroupLabels>;
+  clipButton?: Partial<ClipButtonLabels>;
+  clipNote?: Partial<ClipNoteLabels>;
   codePanel?: Partial<CodePanelLabels>;
   collectionToolbar?: Partial<CollectionToolbarLabels>;
   colorRamp?: Partial<ColorRampLabels>;
@@ -77,19 +83,21 @@ export interface FabrialsLabels {
   imageViewer?: Partial<ViewerLabels>;
   inputOtp?: { slot?: (position: number, length: number) => string };
   markedText?: Partial<MarkLabels & AnnotationLabels>;
+  mediaGrid?: Partial<MediaGridLabels>;
   multiSelect?: Partial<MultiSelectLabels>;
   numberField?: { decrement?: string; increment?: string };
   onScreenKeyboard?: Partial<OnScreenKeyboardLabels>;
   pagination?: Partial<PaginationLabels>;
   passwordInput?: { show?: string; capsLock?: ReactNode };
+  player?: Partial<PlayerLabels>;
   recorder?: Partial<RecorderLabels>;
-  repoInfo?: Partial<RepoInfoLabels>;
   revealCard?: Partial<RevealCardLabels>;
   searchInput?: { clear?: string };
   sidebar?: Partial<SidebarLabels>;
   sidebarAccount?: SidebarAccountLabels;
   sidePanel?: Partial<SidePanelLabels>;
   snippet?: Partial<SnippetLabels>;
+  speedToggle?: Partial<SpeedToggleLabels> & Record<string, string>;
   spreadsheet?: Partial<SpreadsheetLabels>;
   stat?: Partial<StatLabels>;
   stepControls?: Partial<StepControlsLabels>;
@@ -98,6 +106,7 @@ export interface FabrialsLabels {
   themeSwitcher?: Partial<Record<ThemePreference, ReactNode>> & { label?: string };
   toaster?: Partial<ToasterLabels>;
   workspaceShell?: Partial<WorkspaceShellLabels>;
+  zoomPan?: Partial<ZoomPanLabels>;
 }
 
 type Locale = NonNullable<Intl.LocalesArgument>;

@@ -6,7 +6,7 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 
 ### Dialogs and sheets
 
-- **One veil.** Every veil and every dialog is on one level, `--fui-z-overlay`, and only the top one has a veil. A dialog over a dialog, a dialog over a sheet and the question of `useConfirm` need nothing: delete the `z-index` a product adds to put one over the other.
+- **One veil.** Every veil and every dialog is on one level, `--fui-z-overlay`, and only the top one has a veil. A dialog over a dialog, over a sheet, or opened from a popover or a menu, and the question of `useConfirm`, need nothing: delete the `z-index` a product adds to put one over the other. X Tracker's are `.fui-backdrop:has(~ .fui-confirm-dialog)` and `.fui-confirm-dialog` (`globals.css:108-117`), with their test, `tests/d2-u-fix-confirm-layer.test.ts`, which looks for a level that the library no longer has.
 - **`DialogActions` is gone.** Put the button in the `DialogFooter` and point it at the form of the body:
 
   ```tsx
@@ -20,7 +20,7 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 
   A button that needs the state of a child of the body takes it from the component that holds both.
 - **The X** is a 32 px key (44 under a finger) on the first line of the title, and its mark ends where the content ends. A title gives way to it and the description under it has the whole measure. A product that placed `.fui-dialog-close` by hand drops that rule.
-- **The actions of a sheet** are on its bottom edge, whether what is over them is two fields or forty.
+- **The actions of a sheet** are on its bottom edge, whether what is over them is two fields or forty, and a field that takes the focus stops above them. What stands straight in a sheet with actions is an item of a column: a button is as wide as its words, and the margins of two paragraphs add up.
 - **The footer** wraps by the window and no longer by its own width: up to 30rem two answers share the row and the main one of three has its own. Its keys are 40 px on a fine pointer; they were 44 in a dialog under 34rem. `--fui-dialog-footer-size` and the container name `fui-dialog` are gone.
 - **`closeVariant`** is `outline` by default, as the Cancel of a question is; it was `secondary`.
 - **Widths and insets.** A question and a dialog over another are 26rem wide. The inset of a dialog is 24 px with a `DialogBody` too (it was 20), and 20 on a phone. The settings size has the corners of the other dialogs.
@@ -31,13 +31,14 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 
 ### Side panel
 
-- **One panel at every width.** Crossing `sheetBelow` no longer mounts the content again: a draft, the scroll, the selection and the focus stay, and so do `id`, `style`, `data-*` and `ref`, which the sheet used to drop.
-- **Focus.** Docked, it takes none when it opens, as before. Closing it with the X or Escape gives the focus back to where it came in from; it was left on the body. `finalFocus`, a ref, says otherwise.
+- **One panel at every width.** Crossing `sheetBelow` no longer mounts the content again: a draft, the scroll, the selection and the focus stay, and so do `id`, `style`, `data-*` and `ref`, which the sheet used to drop. Safari has no `moveBefore`, so an `iframe` in the panel loads again there.
+- **Focus.** Docked, it takes none when it opens, as before. When it closes, or its host stops drawing it (`{row && <SidePanel … />}`), the focus goes back to where it came in from; docked, it was left on the body. `finalFocus`, a ref, says otherwise. Keep the button that opens it on the page and enabled: one that goes when it is pressed takes the focus with it. A drag of its edge leaves the focus where it is.
 - It is a `<div role="complementary">`, no longer an `<aside>`, so a `ref` is an `HTMLDivElement`. The classes stay: `fui-side-panel` docked, `fui-side-panel-sheet` over the page.
-- It is drawn through a portal, into its place in the row. A server draws no portal: a panel that is open from the start appears when the page hydrates, and until then its room is kept on windows of 48rem and more.
+- Docked, it is drawn in its place in the row; as a sheet it is last in the page, so nothing that the row is in covers it or cuts it. Both go through a portal, which a server does not draw: a panel that is open from the start appears when the page hydrates, and until then its room is kept on a window wide enough to dock it.
 - `onWidthChange` is called when a drag lets go and at each key, no longer at every pixel of a drag, so it can write to storage as it is.
 - An Escape for a menu or a question opened from a docked panel closes that alone, and so does one that a field has used (`event.preventDefault()`).
 - What a docked panel opens (a menu, a select, a tooltip) is drawn in its place in the row, no longer at the end of the body, so an ancestor that clips keeps it within its edges.
+- Its two actions share the row on a phone, as those of any sheet.
 - The words are `labels.sidePanel.resize` and `labels.sidePanel.close` in `LabelsProvider`; the props still win.
 
 ### Drawer, new
@@ -81,8 +82,10 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 
   Without `onConfirm` nothing changes. Without a `ConfirmProvider` the browser asks, and a failure of `onConfirm` rejects, because there is no dialog to say it in.
 - **"Are you sure?" is gone.** The title is the host's; a question without one says "Continue?".
-- A failure is one line in red ink with its glyph, over the answers, in both. In `ConfirmDialog` it was a coloured plate.
+- A failure is one line over the answers, in both: its words are ink and its glyph is red. In `ConfirmDialog` it was a coloured plate, and in `InlineConfirm` the words were red too.
 - The words of both are the scope `confirm` of `LabelsProvider`: `cancel`, `confirm`, `question`, `failed` and `acknowledge`.
+- An Escape that ends a composition is no answer to an `InlineConfirm`, as it closes no dialog.
+- The words of an `InlineConfirm` are those of a notice, 14 px on lines of 20 in a page of any text size, and 16 px in from its edge. Its description took the size of the page.
 - `.fui-confirm-dialog` and `.fui-inline-confirm` stay. `.fui-inline-confirm-error` and `-acknowledgement` are `.fui-confirm-error` and `.fui-confirm-acknowledgement`; `.fui-confirm-dialog-title` is gone, as every dialog title breaks a long name now.
 - An answer that destroys is solid red and the button that asks is an outline: `ConfirmActionButton buttonProps={{ variant: "outline" }}`.
 
@@ -90,8 +93,9 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 
 - **`toast` and `Toaster` stand on Base UI's Toast.** The calls stay: `toast(title, options)`, `.message`, `.success`, `.info`, `.warning`, `.error`, `.loading`, `.promise` and `.dismiss`, with `id`, `description`, `duration`, `action` and `cancel`; `Toaster` keeps `position` and `closeButton`. Import `toast` from `@fabrials/ui`: one imported from `sonner` no longer reaches our `Toaster`.
 - **How long.** 6 seconds, which were 4. An error, a notice with an `action` and one with `duration: Infinity` stay until they are closed, and have an X unless they have a `cancel`. The time stops under the pointer, with the focus inside, while the window is not the one in use and while the page is out of sight. A `duration` given by the caller always wins.
-- **How they look.** Neutral plates, each as wide as its words up to 28rem, in a list with 8 px between them and the newest nearest the edge; three at most, and the older ones come back when there is room. The glyph has the colour. Keys are 32 px and stand on the line of the title, or under the description when there is one.
-- **An error said again** without an `id` takes the place of the first, so pressing Save three times offline leaves one notice.
+- **How they look.** Neutral plates, each as wide as its words up to 28rem, in a list with 8 px between them and the newest nearest the edge; three at most, and the older ones come back when there is room. The glyph has the colour. Keys are 32 px and stand on the line of the title, or under the words when there is a description or no room beside them.
+- **An error said again** in the same words, title and description, takes the place of the first without an `id`, so pressing Save three times offline leaves one notice.
+- Work given to `toast.promise` as a function that throws before it returns its promise shows no notice: the error is the caller's.
 - **What is said before a `Toaster` is on the page waits for it.** With two mounted, the last one shows the notices, once.
 - **Keys.** F6 goes to the newest notice and back to where the focus was (it was Alt+T), Tab to its buttons, and Escape closes it and nothing under it. Over a modal dialog a notice is in front, is read out and can be used.
 - **For a screen reader** the list is a region named by `labels.toaster.notifications` that says things politely, and an error is said at once.
@@ -166,6 +170,7 @@ A status that takes a sentence is a `Popover` behind a ghost button named with i
 - **An inline notice is 44 px high with an action and without one** (it was 56 and 46), and 52 on a touch screen (68 and 46). The action is on the line of the title.
 - **Everything starts at one x.** A third child no longer falls under the icon, and a sentence with a link or some code in it is a sentence: each piece had a row to itself, as in Web's `admin/layout.tsx` and `reset-password-form.tsx`.
 - The words are 14 px on lines of 20 in a page of any text size, and a description with no title over it reads in ink.
+- In forced colours every glyph has the ink of the words beside it, in a notice, a toast, a question and a row, and so has an icon of yours. It kept the ink of the page's theme, which on a palette of the other kind was 1.6 to 2.9 to 1.
 - The children are inside `.fui-alert-body` in both layouts, not only in the inline one: a rule written as `.fui-alert > …` goes through it. AI Relay's `login-error.tsx` lays the icon out by hand and no longer needs to.
 
 ### How overlays arrive and leave
@@ -177,18 +182,16 @@ A status that takes a sentence is a `Popover` behind a ghost button named with i
 
 ### Tooltip, hover card and popover
 
-- The keys in a tooltip are words at the end of its line, a step back, and it is as high with them as without: 28 px, where it was 32.
-- `PopoverClose` says the word of every close key, `labels.dialog.close` in `LabelsProvider`. `label` still wins, and the default is still `Close`.
+- The keys in a tooltip are words at the end of its line, a step back, and it is as high with them as without: 28 px, where it was 32. In forced colours it has an edge.
+- `PopoverClose` says the word of every close key, `labels.dialog.close` in `LabelsProvider`. `label` still wins, and the default is still `Close`. On a phone it is on the line of the title too; it was 5 px under it.
+
+### New types
+
+`DrawerProps`, `DrawerContentProps`, `ToastOptions`, `ToastAction` and `ConfirmAcknowledgement`, and the words of each new scope of `LabelsProvider`: `CommandLabels`, `ConfirmLabels`, `DialogLabels`, `SidePanelLabels` and `ToasterLabels`.
 
 ## Design
 
-Sentences of `DESIGN.md` that change, with what to write instead.
-
-- **Surface and finish**, the table. "Menu, popover, toast, tooltip" is "Menu, popover, toast, the command palette". A row of its own: "Tooltip | Ink, the opposite of the page, and `--fui-shadow-md`". "Dialog, sheet | The same with `--fui-shadow-lg` and a veil" is "Dialog, sheet, drawer | The same with `--fui-shadow-lg` and a veil. One veil at a time: a dialog over another brings its own and the one behind goes, so the page keeps one tone". And a new row: "Notice | The neutral fill, whatever it lies on. Its glyph has the colour of the tone, and its title is ink".
-- **Motion**, the vocabulary. "It fades and comes 4 px from its trigger's side (a dialog grows from 98 %) in 150 ms, and leaves in 100" is "It fades and comes 4 px from the side it belongs to (a dialog in the middle grows from 98 %) in 150 ms, and leaves in 100. A tooltip, a veil and the command palette take 100 both ways. A drawer that a finger lets go settles in 240, or goes on down at the speed it was thrown".
-- **Components**, Overlays: "Dialog, AlertDialog, Sheet, Drawer (the sheet of a phone, which goes with the finger), DropdownMenu (with submenus), ContextMenu, ImageViewer (a dark stage in both themes), Tooltip, Popover (with `PopoverClose`), HoverCard, Command (with CommandTrigger), ConfirmDialog (and `useConfirm` for a confirm you can await), Toaster (with `toast`), ZoomPan (a viewport that zooms anything)." `StatusPopover` goes, and Drawer and Toaster come in.
-- **Components**, Patterns: "SidePanel (a docked detail pane, a sheet on a phone)" is "SidePanel (the detail of a row: docked, or a sheet on a phone, and one element at both)". "InlineConfirm (a question in place, for "End the session early?")" stays.
-- **Components**, after the lists: "Rows are one thing in every list that floats: 32 px, a neutral fill under the pointer or the keys, a tick on what is on, and one line where everything that ends a row ends."
+`DESIGN.md` has what this area asked for.
 
 ## Catalogue
 
@@ -215,7 +218,7 @@ Sentences of `DESIGN.md` that change, with what to write instead.
 - `:156`, `useConfirm`: "`const yes = await confirm({ title, description, destructive })`; with `onConfirm` the dialog stays for the work. Mount the provider once; without it the browser asks. Not for back, forward or unload guards".
 - `:157`, `Sheet`: "Filters, a quick record view, phone navigation. Its footer is on its bottom edge. `<Sheet modal={false}>` is a panel beside the page (no veil, no trap, a press outside keeps it open)…"; the rest stays.
 - New, `Drawer` (`DrawerTrigger`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`, `DrawerDescription`, `DrawerBody`, `DrawerFooter`, `DrawerClose`): "The sheet of a phone, from the bottom edge: it goes with the finger, and the X, Escape and the veil close it too. Always modal. Every part but `Drawer` and `DrawerContent` is the dialog's, so one body fits both".
-- `:158`, `DropdownMenu`: name `DropdownMenuGroup` among its parts, and "a row that destroys is `variant="destructive"`; a link is `render={<a href="…" />}`".
+- `:158`, `DropdownMenu`: name `DropdownMenuGroup` among its parts, and "a label stands in a group, and outside one the menu throws; a row that destroys is `variant="destructive"`; a link is `render={<a href="…" />}`".
 - `:159`, `Tooltip`: "What a control does not say, or the name of an icon (`IconButton` brings its own). The control is described by it, unless it only repeats the name. A touch screen shows none".
 - `:160`, `Popover`: "A few choices or one thing to read, beside its button. `PopoverClose` is the X of a dialog: put it last, so that the focus lands on the content first. It scrolls in the room it has, so what is drawn outside its box is clipped".
 - `:161`, `StatusPopover`: remove.
@@ -227,15 +230,10 @@ Sentences of `DESIGN.md` that change, with what to write instead.
 - `:227`, `Toaster`, `toast`: "What just happened. Mount `Toaster` once. 6 seconds; an error and a notice with an `action` stay until they are closed. The same `id` changes a notice in place, and `toast.promise` says the work and how it ended. F6 reaches them, over a dialog too".
 - `:272`, `InlineConfirm`: add "It takes the props of `ConfirmDialog`".
 
-Elsewhere:
-
-- `references/layout.md:216`: the button that opens the question is an outline, `<Button variant="outline">Unlink machine</Button>`.
-- `references/layout.md:283`: `Alert tone="danger"`.
-- `references/style-rules.md:73`: toasts are 6 px, as a menu is. `:92`: the fade is in `overlay.css`. `:93`: "100 ms for a tooltip, a veil and the palette; 150 ms for a menu, a popover, a dialog and a sheet, which leave in 100".
+Elsewhere, `references/style-rules.md:91`: 100 ms are for "a colour, a press, a tooltip, a veil, the palette, and anything that leaves".
 
 ## Third party
 
-- Remove `sonner` and `cmdk` from `packages/ui/package.json`. Nothing in `packages/` or `apps/site` imports them.
 - A row for `THIRD_PARTY.md`. The module starts with the notice, as `/*! … */`, which the build keeps:
 
   ```md
@@ -269,18 +267,13 @@ Elsewhere:
 
 ## Tokens
 
-- **`--fui-scrim`, light: 28 % instead of 40.** `light-dark(oklch(0.12 0 0 / 28%), oklch(0 0 0 / 72%))`. Looked at over a settings page and under a sheet: at 40 % the page turns `#989898`, darker than anything the light theme draws, and at 28 it is `#b7b7b7`, still paper, while a white dialog stands out from it as well as before. Dark stays.
-- `--fui-shadow-overlay` has no reader left: the palette casts the shadow of the other floating surfaces, `--fui-overlay-shadow`. It can go.
-- `--fui-ease-exit` has no reader left in the packages either. It is an alias of `--fui-ease-out`.
+- **`--fui-scrim`, light, is 28 % instead of 40.** At 40 % the page under a dialog turned `#989898`, darker than anything the light theme draws; at 28 it is `#b7b7b7`, still paper, and a white dialog stands out from it as well as before. Dark stays.
+- `--fui-shadow-overlay` and `--fui-ease-exit` are gone. The palette casts the shadow of the other floating surfaces, `--fui-overlay-shadow`, and what leaves takes `--fui-ease-out`.
 - Not tokens, but what a component sets on itself and a product may set again there: `--fui-dialog-pad` on `.fui-dialog` (its inset), `--fui-overlay-from` on `.fui-positioner` (where a popup comes from) and `--fui-toaster-gutter` on `.fui-toaster` (how far it is from the edge).
 
 ## After the merge
 
-- **Pictures.** These go: `commands-launcher-outline-*`, `commands-options-*` and `overlays-status-popovers-*`. These are new: `overlays-dialog-over-dialog-*`, `overlays-question-*`, `overlays-drawer-*`, `overlays-drawer-rtl-*`, `overlays-side-panel-*`, `commands-palette-rows-*`, `toast-notices-rtl-*`, `toast-kinds-*`, `menu-rows-*`, `menu-rows-rtl-*` and `drawer-list-*`. Every other picture with a dialog, a sheet, an open menu or list, a notice, a toast or a launcher changes.
+- **Pictures.** These go: `commands-launcher-outline-*`, `commands-options-*` and `overlays-status-popovers-*`. These are new: `overlays-dialog-over-dialog-*`, `overlays-question-*`, `overlays-drawer-*`, `overlays-drawer-rtl-*`, `overlays-side-panel-*`, `commands-palette-rows-*`, `toast-notices-rtl-*`, `toast-kinds-*`, `menu-rows-*`, `menu-rows-rtl-*` and `drawer-list-*`. `drawer-under-header-*`, `drawer-under-header-rtl-*` and `close-variant-*` had one or two pictures and have the six. Every other picture with a dialog, a sheet, an open menu or list, a notice, a toast or a launcher changes.
 - **`Sheet`** has the props it had, for the `Sidebar` of a phone. The launcher in the header of a site is a square on a phone by one line of `shell.css` (`aspect-ratio: 1`).
-- **The glyph of an error.** Notices, toasts and questions say it with the octagon of `tone-glyphs.tsx`; `StatePanel` says it with a circle (`AlertCircle`). One of the two should go.
-- **A bar that is dragged.** The edge of a `SidePanel` is neutral under the pointer and Stormlight only with the focus. `ResizableHandle` (`card.css`) turns Stormlight under the pointer too.
-- **`"mod"` in a shortcut.** The example "With its shortcut" of `IconButton` (`examples/actions.tsx`) writes `["⌘", "K"]`, which a PC prints as well. It is `["mod", "K"]` now.
-- **The settings dialog.** `SettingsDialogPage` (`stories/overlays.stories.tsx`) holds vertical `Tabs`, which have no rail and no inset of their own since *controls*. In a wide window their words stand 12 px to the left of the title, and the first tab touches the line of the header. That `TabsList` wants a padding of `calc(var(--fui-dialog-pad) - 0.75rem)`, as it has on a phone.
+- **Icons in forced colours.** Two rules are left that give an `svg` a colour of its own and no form for forced colours: `.fui-spreadsheet-note svg` (`spreadsheet.css`), which with the page in the dark theme and a light palette is 1.6 to 1 on the page, and `.fui-nav-menu-link svg` (`navigation.css`). They want `forced-color-adjust: auto`, as the icons of a sidebar have, or `color: inherit` in a forced-colors block, as `menu.css` and `notice.css` have. `forced colors: a glyph is in the ink of the words beside it` in `overlays.spec.ts` is the test to copy.
 - **Counting icons.** An `Alert` whose host passes its own icon keeps the glyph of its tone in the page, hidden by CSS. A browser test counts what is seen (`svg:visible`), as `answers-012.spec.ts` does.
-- **axe and an open menu.** `menu-rows` and `menu-rows-rtl` photograph an open menu. Base UI puts a hidden stop before and after it, which axe reports (`aria-hidden-focus`): `audit` of `tests/visual/references.ts` wants `.exclude("[data-base-ui-focus-guard]")`, as `references-012.spec.ts` has here.

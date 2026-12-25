@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   AlertDialog as AlertDialogPart,
@@ -119,7 +119,7 @@ export const HoverCard: Story = {
           <p style={{ margin: 0 }}>
             The notes for{" "}
             <HoverCardPart>
-              <HoverCardTrigger delay={0} href="#release">
+              <HoverCardTrigger className="fui-link" delay={0} href="#release">
                 Release notes 2.4
               </HoverCardTrigger>
               <HoverCardContent aria-label="Preview of the release note">
@@ -136,7 +136,7 @@ export const HoverCard: Story = {
           <p style={{ margin: 0 }}>
             Read the note on{" "}
             <HoverCardPart>
-              <HoverCardTrigger delay={0} href="#cascade">
+              <HoverCardTrigger className="fui-link" delay={0} href="#cascade">
                 Cascade layers in practice
               </HoverCardTrigger>
               <HoverCardContent aria-label="Preview of the article">
@@ -148,7 +148,7 @@ export const HoverCard: Story = {
             before importing anything.
           </p>
           <p style={{ margin: "0.75rem 0 0" }}>
-            <button type="button">Next control</button>
+            <Button variant="outline">Next control</Button>
           </p>
         </Frame>
       </Block>
@@ -157,7 +157,7 @@ export const HoverCard: Story = {
           <p style={{ margin: 0 }}>
             Our{" "}
             <HoverCardPart describe={false}>
-              <HoverCardTrigger delay={0} href="#guide">
+              <HoverCardTrigger className="fui-link" delay={0} href="#guide">
                 Writing guide
               </HoverCardTrigger>
               <HoverCardContent aria-label="Preview of the guide">
@@ -521,8 +521,12 @@ function MenusPage({ dir }: { dir?: "rtl" }) {
   );
 }
 
-/** One menu that stays open, for the look of its rows: `dir` turns the page and Base UI together. */
+/** One menu that stays open, for the look of its rows. It is drawn out of its frame, so the whole page turns. */
 function MenuRowsPage({ dir }: { dir?: "rtl" }) {
+  useLayoutEffect(() => {
+    document.documentElement.dir = dir ?? "";
+    return () => void (document.documentElement.dir = "");
+  }, [dir]);
   return (
     <Page description="Every kind of row in one menu. Keys, arrow and tick end on one line, and only a row that can be on keeps room for its tick." title="Menu rows">
       <Block title="Open">
@@ -530,7 +534,7 @@ function MenuRowsPage({ dir }: { dir?: "rtl" }) {
           <div style={{ minBlockSize: "31rem" }}>
             <DropdownMenu defaultOpen modal={false}>
               <DropdownMenuTrigger render={<Button variant="outline">Message</Button>} />
-              <DropdownMenuContent align="start" dir={dir} style={{ inlineSize: "18rem" }}>
+              <DropdownMenuContent align="start" style={{ inlineSize: "18rem" }}>
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>Message</DropdownMenuLabel>
                   <DropdownMenuItem>

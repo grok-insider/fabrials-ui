@@ -100,6 +100,30 @@ test("in a narrow list several actions go under the text, on its line, and a lon
   }
 });
 
+test("a long reading at the end of a narrow row goes under the words before it takes their room, and stays in the row", async ({ page }) => {
+  await open(page, "tests-structure--items", 390);
+  for (const size of ["100%", "200%"]) {
+    const rows = await page.locator("ul[aria-label='Contacts'] > li").evaluateAll((items, fontSize) => {
+      document.documentElement.style.fontSize = fontSize;
+      return items.map((row) => {
+        const [text, reading] = [".fui-item-content", ".fui-item-actions"].map((selector) => row.querySelector<HTMLElement>(selector)!);
+        const measure = (words: string) => {
+          reading!.textContent = words;
+          const [box, end] = [text!, reading!].map((part) => part.getBoundingClientRect());
+          return { below: end!.top - box!.bottom, inside: end!.right <= row.getBoundingClientRect().right && end!.left >= row.getBoundingClientRect().left };
+        };
+        return { short: measure("Now").below < 0, long: measure("Reported by another installation") };
+      });
+    }, size);
+    expect(rows).toHaveLength(3);
+    for (const { short, long } of rows) {
+      if (size === "100%") expect(short).toBe(true);
+      expect(long.inside, size).toBe(true);
+      expect(long.below, size).toBeGreaterThanOrEqual(0);
+    }
+  }
+});
+
 test("a row stretched to the height of its neighbour keeps its parts together, in the middle", async ({ page }) => {
   await open(page, "tests-structure--items");
   const middles = await page.locator(".fui-item[data-variant='outline']").evaluate((row) => [row, ...row.children].map((part) => part.getBoundingClientRect()).map((box) => box.top + box.height / 2));
@@ -279,17 +303,19 @@ test.describe("a toolbar on a phone keeps its targets at 44 px", () => {
       const touch = bars.find((bar) => bar.label === "Message actions, touch")!;
       expect(touch.height).toBe(44);
       expect(touch.boxes.filter(([width]) => width === 44).length).toBe(3);
-      // Outside a toolbar a button's 44 px grow with the text.
-      const outside = await page.evaluate(() => {
-        const button = document.createElement("button");
-        button.className = "fui-button";
-        button.dataset.size = "icon";
-        document.body.append(button);
-        const box = button.getBoundingClientRect();
-        button.remove();
-        return [Math.round(box.width), Math.round(box.height)];
-      });
-      expect(outside).toEqual([44 * (scale / 100), 44 * (scale / 100)]);
+      expect(bars.find((bar) => bar.label === "Tools")!.boxes, "a vertical bar").toEqual([[44, 44], [44, 44]]);
+      // Outside a toolbar a button's 44 px grow with the text, and a parent that stretches its items leaves the square as it is.
+      const outside = await page.evaluate(() =>
+        ["", "display: grid; inline-size: 300px", "display: flex; block-size: 200px"].map((parent) => {
+          const box = document.body.appendChild(document.createElement("div"));
+          box.style.cssText = parent;
+          box.innerHTML = '<button class="fui-button" data-size="icon"></button>';
+          const { width, height } = box.firstElementChild!.getBoundingClientRect();
+          box.remove();
+          return [Math.round(width), Math.round(height)];
+        }),
+      );
+      expect(outside).toEqual(Array(3).fill([44 * (scale / 100), 44 * (scale / 100)]));
     });
   }
 });

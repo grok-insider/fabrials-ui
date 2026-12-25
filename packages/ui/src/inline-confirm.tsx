@@ -137,7 +137,7 @@ function Question({
       data-pending={working || undefined}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
         // Escape answers this question only: a sheet or a dialog around it stays open.
         event.stopPropagation();
         cancel();

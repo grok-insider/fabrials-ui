@@ -7,7 +7,6 @@ import {
   FilterChip,
   LabelsProvider,
   MultiSelect,
-  RepoInfo,
   SeriesChart,
   Snippet,
   Table,
@@ -137,20 +136,16 @@ export function App() {
 }`;
 
 /** The Spanish a product would set once, in its own client provider. */
-export const SPANISH: FabrialsLabels = {
+const SPANISH: FabrialsLabels = {
   chart: {
     label: "Etiqueta",
     noValue: "Sin valor",
     total: "Suma",
   },
   codePanel: { copy: "Copiar el código", copied: "Copiado al portapapeles", copyFailed: "No se pudo copiar. Selecciona el código y cópialo.", code: "Código", examples: "Ejemplos de código", packageManager: "Gestor de paquetes" },
-  copyButton: { copy: "Copiar", copied: "Copiado" },
+  copyButton: { copy: "Copiar", copied: "Copiado", copyFailed: "No se pudo copiar" },
   snippet: { copy: "Copiar el comando" },
   multiSelect: { placeholder: "Cualquiera", more: (count) => `y ${count} más`, clear: (label) => `Quitar el filtro ${label}` },
-  repoInfo: {
-    stars: (count) => `${count} ${count === 1 ? "estrella" : "estrellas"}`,
-    forks: (count) => `${count} ${count === 1 ? "bifurcación" : "bifurcaciones"}`,
-  },
   filterChip: { clear: (label, value) => `Quitar el filtro ${label}: ${value}` },
   table: { region: (name) => (name ? `Tabla de ${name}` : "Tabla desplazable") },
   themeSwitcher: { system: "Sistema", light: "Claro", dark: "Oscuro" },
@@ -192,20 +187,16 @@ export const SPANISH: FabrialsLabels = {
 };
 
 /** The Arabic a right-to-left product would set. */
-export const ARABIC: FabrialsLabels = {
+const ARABIC: FabrialsLabels = {
   chart: {
     label: "البيان",
     noValue: "لا قيمة",
     total: "المجموع",
   },
   codePanel: { copy: "نسخ الشيفرة", copied: "نُسخت إلى الحافظة", copyFailed: "تعذّر النسخ. حدّد الشيفرة وانسخها.", code: "شيفرة", examples: "أمثلة الشيفرة", packageManager: "مدير الحزم" },
-  copyButton: { copy: "نسخ", copied: "نُسخ" },
+  copyButton: { copy: "نسخ", copied: "نُسخ", copyFailed: "تعذّر النسخ" },
   snippet: { copy: "نسخ الأمر" },
   multiSelect: { placeholder: "أيًّا كان", more: (count) => `و${count} غيرها`, clear: (label) => `إزالة تصفية ${label}` },
-  repoInfo: {
-    stars: (count) => (count === 1 ? "نجمة واحدة" : count === 2 ? "نجمتان" : `${count} نجوم`),
-    forks: (count) => (count === 1 ? "تفرّع واحد" : count === 2 ? "تفرّعان" : `${count} تفرّعات`),
-  },
   filterChip: { clear: (label, value) => `إزالة تصفية ${label}: ${value}` },
   table: { region: (name) => (name ? `جدول ${name}` : "جدول قابل للتمرير") },
   themeSwitcher: { system: "النظام", light: "فاتح", dark: "داكن" },
@@ -260,8 +251,6 @@ export const LABEL_DEFAULTS = [
   "Code examples",
   "Copy command",
   "and 2 more",
-  "12,480 stars",
-  "281 forks",
   "System",
   "Light",
   "Dark",
@@ -312,7 +301,6 @@ function Sheet({ probe, words }: { probe?: boolean; words: Words }) {
       <Snippet>bun add @fabrials/ui</Snippet>
       <div style={{ display: "grid", gap: "var(--fui-space-2)", maxWidth: "20rem" }}>
         <MultiSelect id="labels-status" label={words.status} onValueChange={setPicked} options={words.options} value={picked} />
-        <RepoInfo forks={281} owner="grok-insider" repo="fabrials-ui" stars={12_480} />
         <ThemeSwitcher label={words.theme} onValueChange={setTheme} value={theme} />
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-2)" }}>
@@ -415,6 +403,7 @@ function Bench({ probe = false }: { probe?: boolean }) {
 
 const meta = {
   title: "Tests/Labels",
+  excludeStories: ["LABEL_DEFAULTS"],
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 

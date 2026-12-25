@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-// What a scroll costs a sheet. It needs a DOM, so it lives with the site's jsdom suite and runs against the built package (bun run build first).
+// What a scroll costs a sheet, and where the active cell is when the host brings another. It needs a DOM, so it lives with the site's
+// jsdom suite and runs against the built package (bun run build first).
 import { Profiler } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -35,4 +36,18 @@ it("a sheet is drawn again when a row or a column comes into view, and not at ea
   scrollTo({ scrollTop: 32 });
   expect(drawn).toHaveBeenCalledTimes(1);
   expect(screen.getByText("20, 0")).toBeTruthy();
+});
+
+it("the active cell stays on show when the sheet it was in is replaced", () => {
+  const book = (row: string[], columnWidths?: number[]) => ({ sheets: [{ name: "Plan", columnWidths, rows: [row] }] });
+  const { container, rerender } = render(<Spreadsheet workbook={book(["a", "b", "c", "d"])} />);
+  const active = () => [container.querySelector(".fui-spreadsheet-address")!.textContent, container.querySelector("[aria-selected=true]")?.textContent];
+  fireEvent.keyDown(screen.getByRole("grid"), { key: "End" });
+  expect(active()).toEqual(["D1", "d"]);
+  // One with fewer columns, the last of them hidden.
+  rerender(<Spreadsheet workbook={book(["a", "b", "c"], [60, 60, 0])} />);
+  expect(active()).toEqual(["B1", "b"]);
+  // The edge of what is on show is as far as an arrow goes.
+  fireEvent.keyDown(screen.getByRole("grid"), { key: "ArrowRight" });
+  expect(active()).toEqual(["B1", "b"]);
 });

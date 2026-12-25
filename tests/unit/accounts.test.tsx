@@ -17,6 +17,7 @@ import {
   PrivateHistoryView,
   ProviderCard,
   ProviderIcon,
+  ProviderReadings,
   ResetInventory,
   RoutingExplanation,
   RoutingPolicyForm,
@@ -74,7 +75,7 @@ test("every piece of the family renders what its file under __baselines__ holds"
   assert.deepEqual(drifted, []);
 });
 
-test("the baselines cover the sixteen exports, with the states their props allow", () => {
+test("the baselines cover every piece that has words, with the states its props allow", () => {
   const ids = accountsCases.map((item) => item.id);
   for (const name of [
     "routing-explanation",
@@ -115,6 +116,17 @@ test("a count chooses its form in the language it is told, English when it is no
 // ---------------------------------------------------------------- what the pieces say
 
 const CASE = (id: string) => accountsCases.find((item) => item.id === id)!.element;
+
+test("the readings of a provider go into a card of the host as the provider's own card has them", () => {
+  // The ids that React makes up depend on the place in the tree.
+  const html = (element: ReactElement) => renderToStaticMarkup(element).replace(/_R_\w*_/g, "");
+  const given = { labels: { noLimit: "No limit given" }, provider: { ...GROK_PROVIDER, resetInventory: RESET_CREDITS }, ...UTC };
+  const alone = html(<ProviderReadings {...given} />);
+  assert.ok(html(<ProviderCard {...given} />).includes(alone));
+  assert.match(alone, /^<div class="fb-readings"><div class="fb-limit">/);
+  assert.doesNotMatch(alone, /fui-card|<h\d|Grok/);
+  assert.match(html(<ProviderReadings className="host" id="work" provider={GROK_PROVIDER} />), /^<div id="work" class="fb-readings host">/);
+});
 
 test("a heading level a host asks for is the one it gets, and the headings inside follow it", () => {
   const html = (element: ReactElement) => renderToStaticMarkup(element);
@@ -172,8 +184,8 @@ test("a locale the host gives is the one every number and date is written in", (
   assert.match(html(<ConsumptionView locale="es" report={REPORT} />), /2,56\sUS\$/);
   assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked />), />293,260<.*>\$2\.31<.*>Mar 10, 2026</);
   assert.match(html(<SynchronizedAccounts accounts={SYNCHRONIZED} includeLinked locale="es" />), />293\.260<.*>2,31\sUS\$<.*>10 mar 2026</);
-  assert.match(html(<ProviderCard provider={GROK_PROVIDER} {...UTC} />), />Resets Saturday at 9:00 AM</);
-  assert.match(html(<ProviderCard locale="es" provider={GROK_PROVIDER} {...UTC} />), /sábado at 09:00</);
+  assert.match(html(<ProviderCard provider={GROK_PROVIDER} {...UTC} />), />Resets Saturday at <time[^>]*>9:00 AM</);
+  assert.match(html(<ProviderCard locale="es" provider={GROK_PROVIDER} {...UTC} />), /sábado at <time[^>]*>09:00</);
   assert.match(html(<ProviderCard locale="es" provider={GROK_PROVIDER} {...UTC} />), />42\s%</);
 });
 
@@ -201,16 +213,20 @@ test("a limit says how much of it is used, of how much, and when it comes back",
 });
 
 test("a reset goes by the hour today, by its day in the week ahead, and by its date beyond it or once it has passed", () => {
+  // Only the hour is in the element that never breaks: the words of the sentence go over as many lines as they need.
   const resets = (after: number, timeZone = "UTC", now: number | null = NOW) =>
-    />(Resets [^<]*)</.exec(
-      renderToStaticMarkup(
-        <ProviderCard
-          now={now}
-          provider={{ ...GROK_PROVIDER, lines: [{ ...GROK_PROVIDER.lines[0]!, resetsAt: new Date(NOW + after).toISOString() } as MetricLine] }}
-          timeZone={timeZone}
-        />,
-      ),
-    )?.[1];
+    />(Resets [^<]*)<time[^>]*>([^<]*)</
+      .exec(
+        renderToStaticMarkup(
+          <ProviderCard
+            now={now}
+            provider={{ ...GROK_PROVIDER, lines: [{ ...GROK_PROVIDER.lines[0]!, resetsAt: new Date(NOW + after).toISOString() } as MetricLine] }}
+            timeZone={timeZone}
+          />,
+        ),
+      )
+      ?.slice(1)
+      .join("");
   const HOUR = 3_600_000;
   // NOW is a Thursday, at 9:00 in UTC and at 18:00 in Tokyo.
   assert.equal(resets(5 * HOUR), "Resets at 2:00 PM");
@@ -218,7 +234,7 @@ test("a reset goes by the hour today, by its day in the week ahead, and by its d
   assert.equal(resets(7 * HOUR), "Resets at 4:00 PM");
   assert.equal(resets(7 * HOUR, "Asia/Tokyo"), "Resets Friday at 1:00 AM");
   assert.equal(resets(6 * 24 * HOUR - 1), "Resets Wednesday at 8:59 AM");
-  assert.equal(resets(7 * 24 * HOUR), "Resets Mar 19 at 9:00 AM");
+  assert.equal(resets(6 * 24 * HOUR), "Resets Mar 18 at 9:00 AM");
   assert.equal(resets(365 * 24 * HOUR), "Resets Mar 12, 2027 at 9:00 AM");
   assert.equal(resets(-HOUR), "Resets Mar 12 at 8:00 AM");
   assert.equal(resets(5 * HOUR, "UTC", null), "Resets Mar 12 at 2:00 PM");
@@ -249,7 +265,7 @@ test("the days of a local log are a table with a name for each column", () => {
 test("the breakdown names its columns for what it groups by, its rows are headings, and a day is the same one in every zone", () => {
   const table = (report = REPORT) => renderToStaticMarkup(<ConsumptionView report={report} />).match(/<table.*<\/table>/)![0];
   assert.deepEqual([...table().matchAll(/<th scope="col"[^>]*>([^<]*)</g)].map((match) => match[1]), ["Day", "Tokens", "Known cost"]);
-  assert.deepEqual([...table().matchAll(/<th scope="row"[^>]*>([^<]*)</g)].map((match) => match[1]), ["Mar 10, 2026", "Mar 11, 2026"]);
+  assert.deepEqual([...table().matchAll(/<th scope="row"[^>]*><bdi>([^<]*)</g)].map((match) => match[1]), ["Mar 10, 2026", "Mar 11, 2026"]);
   assert.match(table(), /^<table[^>]*aria-label="Consumption breakdown"/);
   // A cost that lacks data says so before the figure, so that the figures share their edge.
   assert.match(table(), />partial<\/span>\$0\.78</);
@@ -293,7 +309,7 @@ test("a clock the host gives replaces the one a server cannot read", () => {
   assert.doesNotMatch(without, /expires within/);
   const later = renderToStaticMarkup(<ResetInventory now={NOW + 4 * 3_600_000} observation={{ ...RESET_CREDITS, observedAtMs: NOW + 4 * 3_600_000 }} timeZone="UTC" />);
   assert.match(later, /A credit has expired since this reading/);
-  assert.match(later, /Reset 1<\/dt><dd><time[^>]*>Expired 12:00 PM</);
+  assert.match(later, /Reset 1<\/dt><dd>Expired <time[^>]*>12:00 PM</);
   assert.match(later, /Next expiry<\/dt><dd><time[^>]*>Mar 13, 3:00 PM</);
   const two = renderToStaticMarkup(
     <ResetInventory

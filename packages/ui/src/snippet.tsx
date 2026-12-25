@@ -1,9 +1,8 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { Check, Copy } from "lucide-react";
 import { Button } from "./button";
-import { CopyKey } from "./copy-key";
+import { COPY_GLYPHS, CopyKey } from "./copy-key";
 import { CopyStatus } from "./copy-status";
 import { useLabels } from "./labels";
 import { classes } from "./shared";
@@ -14,18 +13,21 @@ export type CopyButtonProps = Omit<
   "onClick" | "children" | "value"
 > & {
   value: string;
-  /** "Copy" by default; a `LabelsProvider` sets it and `copiedLabel` for every copy button (scope `copyButton`). */
+  /** Its name, which stays while it says what came of the copy: "Copy" by default. A `LabelsProvider` sets the three (scope `copyButton`). */
   label?: string;
+  /** Said when the text is on the clipboard. */
   copiedLabel?: string;
+  /** Said, and shown under the pointer, when the clipboard refuses. */
+  failedLabel?: string;
   /** Told after the text is on the clipboard. It does not replace the copy (`useCopyToClipboard`'s `onCopy` does). */
   onCopy?: (value: string) => void;
-  /** Told what the clipboard threw; the key then shows nothing copied. */
+  /** Told what the clipboard threw. */
   onCopyError?: (error: unknown) => void;
 };
 
-export type CopyButtonLabels = { copy: string; copied: string };
+export type CopyButtonLabels = { copy: string; copied: string; copyFailed: string };
 
-const COPY_LABELS: CopyButtonLabels = { copy: "Copy", copied: "Copied" };
+const COPY_LABELS: CopyButtonLabels = { copy: "Copy", copied: "Copied", copyFailed: "Couldn't copy" };
 
 export type SnippetLabels = {
   /** The name of the copy key. */
@@ -44,8 +46,9 @@ const SNIPPET_LABELS: SnippetLabels = {
 
 export function CopyButton({
   value,
-  label: ownLabel,
-  copiedLabel: ownCopiedLabel,
+  label,
+  copiedLabel,
+  failedLabel,
   onCopy,
   onCopyError,
   className,
@@ -53,24 +56,27 @@ export function CopyButton({
   size = "icon-sm",
   ...props
 }: CopyButtonProps) {
-  const { copy: label, copied: copiedLabel } = useLabels("copyButton", COPY_LABELS, { copy: ownLabel, copied: ownCopiedLabel });
+  const labels = useLabels("copyButton", COPY_LABELS, { copy: label, copied: copiedLabel, copyFailed: failedLabel });
   const { status, copy } = useCopy({ onCopied: onCopy, onError: onCopyError });
-  const copied = status === "copied";
+  const Glyph = COPY_GLYPHS[status];
   return (
-    <Button
-      type="button"
-      variant={variant}
-      size={size}
-      aria-label={copied ? copiedLabel : label}
-      title={copied ? copiedLabel : label}
-      data-copied={copied || undefined}
-      className={classes("fui-copy-button", className)}
-      onClick={() => void copy(value)}
-      {...props}
-    >
-      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-      <CopyStatus labels={{ copied: copiedLabel }} live="polite" status={status} />
-    </Button>
+    <>
+      <Button
+        type="button"
+        variant={variant}
+        size={size}
+        aria-label={labels.copy}
+        title={status === "failed" ? labels.copyFailed : labels.copy}
+        data-copied={status === "copied" || undefined}
+        data-failed={status === "failed" || undefined}
+        className={classes("fui-copy-button", className)}
+        onClick={() => void copy(value)}
+        {...props}
+      >
+        <Glyph aria-hidden />
+      </Button>
+      <CopyStatus labels={{ copied: labels.copied, failed: labels.copyFailed }} live="polite" status={status} />
+    </>
   );
 }
 

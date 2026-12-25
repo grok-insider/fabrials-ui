@@ -240,12 +240,12 @@ function ResolvedTokensDemo() {
   return (
     <Frame width="form">
       <p style={note}>The {theme} theme, as values a canvas or a chart library can paint with.</p>
-      <ul style={{ display: "grid", gap: "var(--fui-space-2)", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", listStyle: "none", margin: 0, padding: 0 }}>
+      <ul style={{ display: "grid", gap: "var(--fui-space-4) var(--fui-space-2)", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", listStyle: "none", margin: 0, padding: 0 }}>
         {SWATCHES.map((name) => (
-          <li key={name} style={{ display: "grid", gap: "var(--fui-space-1)" }}>
-            <span aria-hidden style={{ background: `var(${name})`, blockSize: "2.5rem", borderRadius: "var(--fui-radius-sm)" }} />
-            <code style={mono}>{name}</code>
-            <code style={{ margin: 0, fontFamily: "var(--fui-font-label)", fontSize: "var(--fui-text-label)" }}>{colors[name] ?? "…"}</code>
+          <li key={name} style={{ display: "grid" }}>
+            <span aria-hidden style={{ marginBlockEnd: "var(--fui-space-1)", background: `var(${name})`, blockSize: "2.5rem", borderRadius: "var(--fui-radius-sm)" }} />
+            <code style={{ padding: 0, background: "none", color: "var(--muted-foreground)" }}>{name}</code>
+            <code style={{ padding: 0, background: "none" }}>{colors[name] ?? "…"}</code>
           </li>
         ))}
       </ul>
@@ -655,7 +655,7 @@ function SpeechDemo() {
         </Button>
         {speech.loading ? <span style={note}>Loading the first piece…</span> : null}
       </div>
-      <ol style={{ display: "grid", gap: "var(--fui-space-1)", margin: 0, paddingInlineStart: "1.2rem" }}>
+      <ol style={{ display: "grid", gap: "var(--fui-space-1)", margin: 0, paddingInlineStart: "1.2rem", listStyle: "decimal" }}>
         {pieces.map((piece) => (
           <li key={piece} style={{ fontSize: "var(--fui-text-sm)" }}>
             {piece}

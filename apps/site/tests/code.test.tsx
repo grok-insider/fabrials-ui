@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { AnnotationList, CodeLines, LanguageIcon, MarkedText } from "@fabrials/ui";
+import userEvent from "@testing-library/user-event";
+import { AnnotationList, CodeLines, CopyButton, LanguageIcon, MarkedText } from "@fabrials/ui";
 
 /** How many memoized pieces React drew in its last commit. It marks each for its developer tools, which is where this listens. */
 const drawn = vi.hoisted(() => {
@@ -63,4 +64,28 @@ test("a press on a mark goes to its note, and one with a modifier is the browser
   expect(document.activeElement).toBe(document.body);
   expect(fireEvent.click(mark)).toBe(false);
   expect(document.activeElement).toBe(container.querySelector("li"));
+});
+
+test("a key that copies keeps its name, shows what came of it, and says when the clipboard refuses", async () => {
+  const user = userEvent.setup();
+  const write = vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(new Error("denied")).mockResolvedValue();
+  const [onCopy, onCopyError] = [vi.fn(), vi.fn()];
+  const { container, getByRole } = render(<CopyButton label="Copy the reference" onCopy={onCopy} onCopyError={onCopyError} value="harbour-000412" />);
+  const key = getByRole("button", { name: "Copy the reference" });
+  const said = () => container.querySelector("[aria-live]")!.textContent;
+  expect(said()).toBe("");
+  await user.click(key);
+  expect(said()).toBe("Couldn't copy");
+  expect(key.title).toBe("Couldn't copy");
+  expect(key.querySelector(".lucide-octagon-x")).toBeTruthy();
+  expect(onCopyError).toHaveBeenCalledOnce();
+  await user.click(key);
+  expect(said()).toBe("Copied");
+  expect(key.querySelector(".lucide-check")).toBeTruthy();
+  expect(onCopy).toHaveBeenCalledWith("harbour-000412");
+  expect(write).toHaveBeenCalledTimes(2);
+  // The name is one thing and the news another: a voice that looks for the key finds it by the same words.
+  expect(getByRole("button", { name: "Copy the reference" })).toBe(key);
+  // A button hides from a reader what is inside it, so the news stands beside it.
+  expect(key.querySelector("[aria-live]")).toBeNull();
 });

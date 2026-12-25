@@ -3,11 +3,8 @@ import { afterEach, beforeAll, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ComponentPreview } from "@/components/landing/component-preview";
-import { InstrumentLabDemo } from "@/components/playground/showcase-demos";
 
 beforeAll(() => {
-  // jsdom has no scrolling for the viewer to reset when changing pictures.
-  HTMLElement.prototype.scrollTo ??= () => {};
   if (typeof globalThis.ResizeObserver === "undefined") {
     globalThis.ResizeObserver = class ResizeObserver {
       observe() {}
@@ -18,20 +15,6 @@ beforeAll(() => {
 });
 
 afterEach(cleanup);
-
-it("keeps the selected quota through a loading cycle", async () => {
-  const user = userEvent.setup();
-  render(<InstrumentLabDemo />);
-  const quota = screen.getByRole("slider", { name: "Monthly quota used" });
-  quota.focus();
-  await user.keyboard("{End}");
-  expect(screen.getByText("Limit reached")).toBeTruthy();
-  const loading = screen.getByRole("switch", { name: "Show loading state" });
-  await user.click(loading);
-  expect(screen.getByText("Loading quota")).toBeTruthy();
-  await user.click(loading);
-  expect(screen.getByText("0% left")).toBeTruthy();
-});
 
 it("keeps the landscape, download and copyable code in sync while other examples are in use", async () => {
   const user = userEvent.setup();

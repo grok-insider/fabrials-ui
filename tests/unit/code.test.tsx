@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { prerender } from "react-dom/static";
-import { CodePanel, CodeTabs, File, Files, Folder, LanguageIcon, PackageInstall, RepoInfo, Snippet, languageMark, packageCommand } from "../../packages/ui/src/index";
+import { CodePanel, CodeTabs, LanguageIcon, PackageInstall, Snippet, languageMark, packageCommand } from "../../packages/ui/src/index";
 import { languageMarks } from "../../packages/ui/src/language-marks";
 import { morePaths } from "../../packages/ui/src/language-marks-more";
 import { highlightedLanguages } from "../../packages/ui/src/syntax";
@@ -71,7 +71,7 @@ test("the copy key of code keeps its name, and a refusal says how to copy by han
   assert.match(panel, /<span class="fui-copy-key"><span role="status" class="fui-sr-only"><\/span><button[^>]*aria-label="Copiar"[^>]*>/);
   // With no head the key follows the code, so the code is reached first.
   assert.match(renderToStaticMarkup(<CodePanel bare code="x" />), /<\/pre><span class="fui-copy-key">/);
-  assert.equal(declared(uiStyles, '.fui-copy-key[data-state="failed"] > .fui-button').color, "var(--fui-danger-ink)");
+  assert.equal(declared(uiStyles, ".fui-copy-button[data-failed]").color, "var(--fui-danger-ink)");
   assert.equal(declared(uiStyles, ".fui-copy-key-failure").color, "var(--foreground)");
 });
 
@@ -153,23 +153,8 @@ test("the code bars carry the language's logo: a panel before its title, tabs on
   assert.match(install, /<div class="fui-code-panel-bar"><svg data-language="gnubash"/);
 });
 
-test("package install offers every manager, file trees and repository links render", () => {
+test("package install offers every manager", () => {
   const install = renderToStaticMarkup(<PackageInstall command="shadcn@latest add @fabrials/button" persistKey={null} />);
   for (const name of ["npm", "pnpm", "yarn", "bun"]) assert.match(install, new RegExp(`>${name}<`));
   assert.match(install, /npx/);
-  const tree = renderToStaticMarkup(
-    <Files>
-      <Folder name="components" defaultOpen>
-        <File name="button.tsx" highlighted />
-      </Folder>
-      <Folder name="lib">
-        <File name="utils.ts" />
-      </Folder>
-    </Files>,
-  );
-  assert.match(tree, /aria-expanded="true"[\s\S]*button\.tsx/);
-  assert.doesNotMatch(tree, /utils\.ts/); // closed folders render no children
-  const repo = renderToStaticMarkup(<RepoInfo owner="grok-insider" repo="fabrials-ui" stars={1234} forks={null} />);
-  assert.match(repo, /1.2K/);
-  assert.doesNotMatch(repo, /forks/);
 });

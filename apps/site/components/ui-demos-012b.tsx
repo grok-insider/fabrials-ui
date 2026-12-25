@@ -11,6 +11,7 @@ import {
   DropOverlay,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -108,15 +109,17 @@ function OverlaySample({ title }: { title: string }) {
             <PopoverHeader>
               <PopoverTitle>This week</PopoverTitle>
             </PopoverHeader>
-            <p style={{ ...note, marginBlockEnd: "var(--fui-space-3)" }}>Four sessions and one shared key.</p>
+            <p style={note}>Four sessions and one shared key.</p>
             <PopoverClose />
           </PopoverContent>
         </Popover>
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="outline" />}>Menu</DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuLabel>Session</DropdownMenuLabel>
-            <DropdownMenuItem>Rename</DropdownMenuItem>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Session</DropdownMenuLabel>
+              <DropdownMenuItem>Rename</DropdownMenuItem>
+            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem>End session</DropdownMenuItem>
           </DropdownMenuContent>
@@ -174,9 +177,10 @@ function OverlayTokensDemo() {
 
 const WEEK = [18, 26, 21, 34, 29, 12, 31, 24, 38, 27, 19, 33];
 
+// Wider than the frame, so that it opens smaller than it is.
 function ZoomPlan() {
   return (
-    <svg aria-hidden="true" height={180} viewBox="0 0 600 180" width={600}>
+    <svg aria-hidden="true" height={360} viewBox="0 0 600 180" width={1200}>
       <line stroke="var(--border)" x1="0" x2="600" y1="179" y2="179" />
       {WEEK.map((value, index) => (
         <rect fill="var(--brand)" height={value * 4} key={index} width={30} x={14 + index * 48} y={179 - value * 4} />
@@ -188,18 +192,12 @@ function ZoomPlan() {
 function ZoomPanDemo() {
   return (
     <Frame width="wide">
-      <div
-        style={{
-          blockSize: "18rem",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--fui-radius-lg)",
-          overflow: "hidden",
-        }}
+      <ZoomPan
+        label="Sessions per day"
+        style={{ blockSize: "18rem", padding: "var(--fui-space-3)", background: "var(--card)", borderRadius: "var(--fui-radius-plate)" }}
       >
-        <ZoomPan label="Sessions per day">
-          <ZoomPlan />
-        </ZoomPan>
-      </div>
+        <ZoomPlan />
+      </ZoomPan>
       <p style={note}>
         Ctrl with the wheel, or a pinch, zooms around the pointer; a drag moves the plan; the keys under it work from the
         keyboard, and Fit brings the whole of it back.
@@ -468,7 +466,7 @@ function ChartLegendDemo() {
           ]}
           max={100}
           min={0}
-          stops={["var(--muted)", "var(--chart-1)", "var(--brand-ink)"]}
+          stops={["var(--muted)", "var(--chart-1)"]}
         />
         <div style={rows}>
           <span style={mono}>One key:</span>
@@ -478,7 +476,7 @@ function ChartLegendDemo() {
         </div>
       </div>
       <p style={note}>
-        A press leaves one series alone and a second one brings the others back. With Shift, Ctrl or ⌘ it takes off just that one.
+        A press shows one series by itself and a second one brings the others back. With Shift, Ctrl, Alt or ⌘ it takes off just that one.
       </p>
     </Frame>
   );

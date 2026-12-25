@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button } from "@fabrials/ui";
+import { CodePanel, Disclosure, DisclosurePanel, DisclosureSummary } from "@fabrials/ui";
 import { cn } from "@/lib/utils";
 
 export function safeUrl(value: unknown): string | undefined {
@@ -13,123 +13,77 @@ export function safeUrl(value: unknown): string | undefined {
   }
 }
 
-function Json({ value }: { value: unknown }) {
+/** Text to copy exactly, 24rem tall at most. A very long one is not highlighted: that would be an element for every word. */
+function Code({ text, language }: { text: string; language?: string }) {
   return (
-    <pre className="m-0 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-[var(--fui-radius-md)] border border-[var(--fui-separator)] bg-[var(--fui-code)] p-3.5 font-mono text-xs leading-relaxed">
-      {JSON.stringify(value, null, 2) ?? String(value)}
-    </pre>
+    <CodePanel bare code={text} language={language} className="bg-[var(--fui-surface-inset)] [&>pre]:max-h-96">
+      {text.length > 50_000 ? (
+        <code>
+          <span className="fui-code-line">{text}</span>
+        </code>
+      ) : undefined}
+    </CodePanel>
   );
+}
+
+function Json({ value }: { value: unknown }) {
+  return <Code language="json" text={JSON.stringify(value, null, 2) ?? String(value)} />;
 }
 
 function Content({ value }: { value: unknown }) {
   if (!value || typeof value !== "object") return <Json value={value} />;
   const block = value as Record<string, unknown>;
-  if (block.type === "text" && typeof block.text === "string")
+  // A resource inside a result is what reading that resource gives: an address, a kind and no type.
+  if (block.type === "resource") return <Content value={block.resource} />;
+  if (typeof block.text === "string" && block.type === "text")
+    return <p className="m-0 text-sm [overflow-wrap:anywhere] whitespace-pre-wrap">{block.text}</p>;
+  const mimeType = String(block.mimeType);
+  if (typeof block.text === "string" && !block.type) return <Code text={block.text} language={mimeType.split("/").at(-1)} />;
+  const link = block.type === "resource_link" ? safeUrl(block.uri) : undefined;
+  if (link)
     return (
-      <p className="m-0 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
-        {block.text}
-      </p>
-    );
-  if (block.type === "resource_link" && safeUrl(block.uri))
-    return (
-      <a
-        className="text-sm text-[var(--brand-ink)] underline underline-offset-4"
-        href={safeUrl(block.uri)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <a className="w-fit text-sm text-brand-ink underline underline-offset-4" href={link} target="_blank" rel="noopener noreferrer">
         {String(block.name ?? block.uri)}
       </a>
     );
-  if (
-    block.type === "resource" &&
-    block.resource &&
-    typeof block.resource === "object"
-  ) {
-    const resource = block.resource as Record<string, unknown>;
-    return typeof resource.text === "string" ? (
-      <pre className="m-0 max-h-80 overflow-auto whitespace-pre-wrap rounded-[var(--fui-radius-md)] border border-[var(--fui-separator)] bg-[var(--fui-code)] p-3.5 font-mono text-xs">
-        {resource.text}
-      </pre>
-    ) : (
-      <Json value={resource} />
-    );
-  }
-  if (
-    typeof block.data === "string" &&
-    block.data.length <= 8_000_000 &&
-    typeof block.mimeType === "string"
-  ) {
-    const src = `data:${block.mimeType};base64,${block.data}`;
-    // Only inert raster formats are embedded; remote URLs and SVG are never executed.
-    if (
-      block.type === "image" &&
-      /^image\/(png|jpeg|webp|gif)$/.test(block.mimeType)
-    )
+  const data = block.data ?? block.blob;
+  if (typeof data === "string" && data.length <= 8_000_000) {
+    const src = `data:${mimeType};base64,${data}`;
+    // Only pictures that cannot run anything are drawn: no SVG, and nothing from an address of somebody else's.
+    if (/^image\/(png|jpeg|webp|gif)$/.test(mimeType))
       return (
         <picture>
-          <img
-            src={src}
-            alt="Tool result"
-            className="max-h-80 max-w-full rounded-[var(--fui-radius-md)] object-contain"
-          />
+          <img src={src} alt="Tool result" className="max-h-80 max-w-full rounded-plate object-contain" />
         </picture>
       );
-    if (
-      block.type === "audio" &&
-      /^audio\/(mpeg|mp3|wav|ogg|webm)$/.test(block.mimeType)
-    )
-      return <audio controls src={src} aria-label="Tool audio result" />;
+    if (/^audio\/(mpeg|mp3|wav|ogg|webm)$/.test(mimeType)) return <audio controls src={src} aria-label="Tool audio result" />;
   }
   return <Json value={value} />;
 }
 
-export function ResultView({
-  result,
-  className,
-}: {
-  result: unknown;
-  className?: string;
-}) {
-  const [raw, setRaw] = useState(false);
-  const object =
-    result && typeof result === "object"
-      ? (result as Record<string, unknown>)
-      : undefined;
-  const content = Array.isArray(object?.content)
-    ? object.content
-    : Array.isArray(object?.contents)
-      ? object.contents
-      : null;
+/** The pieces of a tool's result, of a resource that was read, or of a prompt. */
+function pieces(result: Record<string, unknown> | undefined) {
+  const list = result?.content ?? result?.contents;
+  if (Array.isArray(list)) return list as unknown[];
+  if (Array.isArray(result?.messages)) return result.messages.map((message: { content?: unknown } | null) => message?.content);
+}
 
+/** What a tool, a resource or a prompt gave back. Text is never read as HTML, and what it does not know is JSON. */
+export function ResultView({ result, className }: { result: unknown; className?: string }) {
+  const [raw, setRaw] = useState(false);
+  const object = result && typeof result === "object" ? (result as Record<string, unknown>) : undefined;
+  const content = pieces(object);
   return (
-    <div className={cn("grid gap-2.5", className)}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] text-muted-foreground">
-          Result
-        </span>
-        <Button
-          variant="ghost"
-          size="xs"
-          onClick={() => setRaw(!raw)}
-          aria-pressed={raw}
-        >
-          {raw ? "Preview" : "Raw JSON"}
-        </Button>
-      </div>
-      {raw ? (
-        <Json value={result} />
-      ) : (
-        <>
-          {content?.map((block, index) => (
-            <Content key={index} value={block} />
-          ))}
-          {object && "structuredContent" in object ? (
-            <Json value={object.structuredContent} />
-          ) : (
-            !content && <Json value={result} />
-          )}
-        </>
+    <div className={cn("grid gap-3", className)}>
+      {content?.map((piece, index) => (
+        <Content key={index} value={piece} />
+      ))}
+      {object && "structuredContent" in object ? <Json value={object.structuredContent} /> : !content && <Json value={result} />}
+      {content && (
+        <Disclosure onToggle={(event) => setRaw(event.currentTarget.open)}>
+          <DisclosureSummary size="sm">Raw JSON</DisclosureSummary>
+          <DisclosurePanel>{raw && <Json value={result} />}</DisclosurePanel>
+        </Disclosure>
       )}
     </div>
   );

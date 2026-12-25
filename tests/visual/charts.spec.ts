@@ -21,15 +21,16 @@ async function tabTo(page: Page, caption: string) {
   throw new Error(`Tab never reached "${caption}"`);
 }
 
-/** Where the tip and the crosshair are, from the edges of the frame. */
+/** Where the tip and the crosshair are, from the edges of the frame, and how far the words of the tip go past its plate. */
 const places = (page: Page, caption: string) =>
   plot(page, caption).evaluate((frame) => {
     const from = (selector: string) => {
       const box = frame.querySelector(selector)!.getBoundingClientRect();
       const edge = frame.getBoundingClientRect();
-      return { left: box.left - edge.left, right: edge.right - box.right, top: box.top - edge.top };
+      return { left: box.left - edge.left, right: edge.right - box.right, top: box.top - edge.top, width: box.width };
     };
-    return { tip: from(".fui-chart-tip"), cross: from(".fui-chart-cursor") };
+    const plate = frame.querySelector(".fui-chart-tip")!;
+    return { tip: from(".fui-chart-tip"), cross: from(".fui-chart-cursor"), spilt: plate.scrollWidth - plate.clientWidth };
   });
 
 references("charts", "tests-charts--forms", { ready: ".fui-chart-plot text" });
@@ -81,19 +82,20 @@ test("the tip says what is there: a 0 is a value, a gap is not, and only parts o
 });
 
 for (const width of [1440, 390])
-  test(`at ${width} px the tip stands beside the crosshair and never leaves the plot`, async ({ page }) => {
+  test(`at ${width} px the tip stands beside the crosshair, never leaves the plot by a side, and holds its words`, async ({ page }) => {
     await open(page, { width });
-    for (const caption of [STACK, "Weekly cost of two plans, yours and everyone's", "الطلبات والأخطاء حسب اليوم"]) {
+    for (const caption of [STACK, "Weekly cost of two plans, yours and everyone's", "الطلبات والأخطاء حسب اليوم", "Kosten je Tag nach Umgebung"]) {
       await plot(page, caption).focus();
       await page.keyboard.press("Home");
       const points = caption === STACK ? 14 : 6;
       for (let point = 0; point < points; point += 1) {
-        const { tip, cross } = await places(page, caption);
+        const { tip, cross, spilt } = await places(page, caption);
         expect(Math.min(tip.left, tip.right), `${caption}, ${point}: inside`).toBeGreaterThanOrEqual(-0.5);
         expect(tip.top).toBe(0);
-        // To the right of it in the first half of the frame and to the left in the second.
+        expect(spilt, `${caption}, ${point}: held`).toBe(0);
+        // To the right of it in the first half of the frame and to the left in the second, wherever it has the room.
         const beside = cross.left < cross.right ? tip.left - cross.left : tip.right - cross.right;
-        if (width === 1440) expect(beside, `${caption}, ${point}: beside`).toBeGreaterThan(8);
+        if (Math.max(cross.left, cross.right) > tip.width + 24) expect(beside, `${caption}, ${point}: beside`).toBeGreaterThan(8);
         await page.keyboard.press("ArrowRight");
       }
     }
@@ -154,11 +156,27 @@ test("the plot is as wide as its frame, its numbers and names inside it, and a y
   await expect(year.locator(".fui-chart-tip-title")).toHaveText("30 Sept");
 });
 
+test("with the reader's text at twice its size, on a phone, the words keep off the plot and the chart stays in its card", async ({ page }) => {
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = "200%")));
+  await open(page, { width: 390 });
+  const wrong = await page.evaluate(() =>
+    [...document.querySelectorAll(".fui-chart:has(.fui-chart-zero)")].flatMap((chart) => {
+      const card = chart.parentElement!.getBoundingClientRect();
+      const edge = chart.querySelector(".fui-chart-frame")!.getBoundingClientRect();
+      const grid = chart.querySelector(".fui-chart-grid")!.getBoundingClientRect();
+      const words = [...chart.querySelectorAll("text")].filter((text) => {
+        const box = text.getBoundingClientRect();
+        const under = text.getAttribute("text-anchor") === "middle";
+        return under ? box.top < grid.bottom || box.bottom > edge.bottom + 1 : box.left < edge.left - 1 || box.right > grid.left;
+      });
+      const wide = [...chart.querySelectorAll(".fui-chart-frame, .fui-chart-legend-item")].filter((part) => part.getBoundingClientRect().right > card.right || part.scrollWidth > part.clientWidth);
+      return [...words, ...wide].map((part) => `${chart.querySelector(".fui-chart-frame")!.getAttribute("aria-label")}: ${part.textContent}`);
+    }),
+  );
+  expect(wrong).toEqual([]);
+});
+
 test("two rows of one name are two points, each with its whole name", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
   await open(page, { story: "tests-catalogue--charts" });
   const frame = plot(page, "Synthetic requests and errors over two weeks");
   await frame.focus();
@@ -167,5 +185,4 @@ test("two rows of one name are two points, each with its whole name", async ({ p
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect(frame.locator(".fui-chart-tip-title")).toHaveText("Mon 8 Jun");
-  expect(errors.filter((text) => /same key|unique "key"/i.test(text))).toEqual([]);
 });

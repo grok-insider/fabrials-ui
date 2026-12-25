@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
-import { prefersReducedMotion } from "./reduced-motion";
+import { prefersReducedMotion } from "./device";
 
 /**
  * Keeps the chosen part of a strip that scrolls in view, the tab that is selected or the link of the current page: when a new

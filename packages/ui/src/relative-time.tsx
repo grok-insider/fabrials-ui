@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useReducer, type ComponentProps } from "react";
+import { useHydrated } from "./device";
 import { formatDate, formatRelativeTime, type AbsoluteTimeFormat, type RelativeTimeStyle } from "./format";
 import { useLocale } from "./labels";
 import { classes } from "./shared";
 import { subscribeTick } from "./ticker";
-import { useHydrated } from "./use-hydrated";
 
 /** How often the text can change: every few seconds for a recent time, minutes later. */
 function refreshMs(date: Date | string | number, now: number): number {

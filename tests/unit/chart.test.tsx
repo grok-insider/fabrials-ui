@@ -36,6 +36,7 @@ test("the marks of the axis are round, take in 0 and every value, and are whole 
   assert.deepEqual(ticks([-3, -7]), [-8, -6, -4, -2, 0]);
   assert.deepEqual(ticks([1, 2, 3]), [0, 1, 2, 3]);
   assert.deepEqual(ticks([5]), [0, 2, 4, 6]);
+  assert.deepEqual(ticks([10]), [0, 5, 10]);
   assert.deepEqual(ticks([0.0002, 0.00075]), [0, 0.0002, 0.0004, 0.0006, 0.0008]);
   assert.deepEqual(ticks([0.7]), [0, 0.2, 0.4, 0.6, 0.8]);
   assert.deepEqual(ticks([1.2e12]), [0, 5e11, 1e12, 1.5e12]);
@@ -89,8 +90,8 @@ test("bars stand on whole pixels, the parts of a stack 1 px apart, and the small
   // What stands on another part starts 1 px late, up and down.
   assert.equal(barPath([[30, 50], [-10, -30]], x, y), "M0,69v-19M20,111v19");
   assert.equal(barPath([[30, 50]], x, y, 0), "M0,70v-20");
-  // No room for it over the plate that shows: it is left out, not drawn over its neighbour.
-  assert.equal(barPath([[30, 30.4]], x, y), "");
+  // One of 1 px has no room to be late, and a smaller one takes the last pixel of what it stands on.
+  assert.equal(barPath([[30, 31.2], [30, 30.4], [-30, -30.4]], x, y), "M0,70v-1M20,71v-1M40,129v1");
 });
 
 test("the bars of a point are in the middle of its band, 28 px wide at most and 2 px apart", () => {
@@ -140,6 +141,7 @@ const plot = (options: Partial<PlotOptions> = {}) =>
     names: ["Mon", "Tue", "Wed"],
     series: [[1000, null, 2000]],
     stacked: false,
+    textSize: 12,
     textWidth: (text) => text.length * 7,
     width: 400,
     write: (value) => value.toLocaleString("en"),
@@ -154,10 +156,22 @@ test("the axis is as wide as its longest number, and a frame without room draws 
   assert.equal(plot({ height: 30 }), null);
 });
 
+test("a reader's larger text has the room it needs over and under the plot", () => {
+  const room = (textSize: number) => {
+    const { base, scale } = plot({ textSize })!;
+    return [scale.at(-1)!.y, 232 - scale[0]!.y, 232 - base];
+  };
+  assert.deepEqual(room(12), [8, 24, 6]);
+  assert.deepEqual(room(24), [16, 48, 12]);
+});
+
 test("the crosshair is a hairline with a dot on each line, or the band of the bars, and its tip starts from the nearer edge", () => {
   const line = plot({ series: [[1000, null, 2000], [500, 500, 500]] })!;
   assert.deepEqual([line.cross(1).band, line.cross(1).dots[0], line.cross(1).dots[1]], [undefined, "", "M221.5,158h0"]);
   assert.deepEqual([line.cross(0).edge, line.cross(2).edge], ["left", "right"]);
+  // A step stands on a whole pixel, and so does its dot.
+  const level = (lineType: PlotOptions["lineType"]) => plot({ lineType, series: [[1000, 1003, 2000]] })!.cross(1).dots[0];
+  assert.deepEqual([level("linear"), level("step")], ["M221.5,107.7h0", "M221.5,108h0"]);
   const bars = plot({ kind: "bar" })!;
   assert.equal(bars.cross(1).band, 119);
   assert.deepEqual(bars.cross(1).dots, []);
@@ -211,13 +225,13 @@ test("what a host gives a chart or a swatch reaches its own element", () => {
 
 // ---------------------------------------------------------------- the legend
 
-test("a press on a key leaves its series alone, a second one brings them all back, and a modifier takes off just one", () => {
+test("a press on a key shows its series by itself, a second one brings them all back, and a modifier takes off just one", () => {
   const keys = ["a", "b", "c"];
   const none = new Set<string>();
   const press = (hidden: Iterable<string>, key: string, one = false) => [...pressSeries(new Set(hidden), keys, key, one)];
   assert.deepEqual(press(none, "a"), ["b", "c"]);
   assert.deepEqual(press(["b", "c"], "a"), []);
-  // Another key while one is alone: that one is alone now.
+  // Another key while one is by itself: now that one is.
   assert.deepEqual(press(["b", "c"], "b"), ["a", "c"]);
   // With a modifier, off and on again.
   assert.deepEqual(press(none, "b", true), ["b"]);
@@ -227,7 +241,7 @@ test("a press on a key leaves its series alone, a second one brings them all bac
   assert.deepEqual(press(["b"], "a"), ["b", "c"]);
   // Taking off the last one would leave nothing to look at.
   assert.deepEqual(press(["b", "c"], "a", true), []);
-  // With two series, leaving one alone and taking off the other are the same thing.
+  // With two series, showing one by itself and taking off the other are the same thing.
   assert.deepEqual([...pressSeries(none, ["a", "b"], "a", false)], [...pressSeries(none, ["a", "b"], "b", true)]);
   // What the host has since taken away does not count.
   assert.deepEqual(press(["b", "c", "gone"], "a"), []);
@@ -257,7 +271,7 @@ test("the legend stands over the plot, one key for each series, each drawn as it
   const patterns = (html: string) => [...html.matchAll(/data-pattern="(\w+)"/g)].map((match) => match[1]);
   assert.deepEqual(patterns(drawn("bar")), ["solid", "solid"]);
   assert.deepEqual(patterns(drawn("line")), ["line", "dashed"]);
-  assert.match(drawn("bar"), /^<div class="fui-chart"><div role="group" class="fui-chart-legend">.*<\/div><div aria-label="Test" class="fui-chart-frame"/);
+  assert.match(drawn("bar"), /^<div class="fui-chart"><div role="group" aria-label="Test" class="fui-chart-legend">.*<\/div><div aria-label="Test" class="fui-chart-frame"/);
   // A series without a colour or a name takes the palette's and its key.
   assert.match(drawn("bar"), /--fui-series:var\(--chart-1\);.*<span>Requests<\/span>.*--fui-series:var\(--chart-4\);.*<span>b<\/span>/);
   // One series needs no key: the caption or the title over the chart says what it is.
@@ -289,11 +303,10 @@ test("a ramp is painted in cells sampled from its stops, not in a gradient", () 
   const ramp = renderToStaticMarkup(
     <ColorRamp label="Rate" marks={[{ label: "half", value: 50 }]} max={100} min={0} steps={4} stops={["var(--chart-1)", "var(--chart-2)"]} />,
   );
-  assert.match(ramp, /<span class="fui-color-ramp-label">Rate<\/span>/);
-  assert.match(ramp, /<span aria-hidden="true" class="fui-color-ramp-bar" data-cells="4">/);
+  assert.match(ramp, /<span class="fui-color-ramp-bar" data-cells="4">/);
   assert.match(ramp, /<span class="fui-color-ramp-mark" style="--fui-ramp-mark:50%"><span class="fui-color-ramp-mark-label">half<\/span><\/span>/);
-  // The bar is decoration; the words say what it stands for.
-  assert.match(ramp, /<span class="fui-sr-only">from 0 to 100<\/span>/);
+  // The range is said in words, once: its ends are not read as well.
+  assert.match(ramp, /<span class="fui-color-ramp-label">Rate<\/span><div aria-hidden="true" class="fui-color-ramp-scale">.*<\/div><span class="fui-sr-only">from 0 to 100<\/span><\/div>$/);
   const rtl = renderToStaticMarkup(
     <ColorRamp aria-hidden={undefined} labels={{ range: (min, max) => `من ${min} إلى ${max}` }} max={1} min={0} stops={["var(--brand)"]} />,
   );

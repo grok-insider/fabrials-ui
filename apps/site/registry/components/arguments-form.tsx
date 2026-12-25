@@ -1,186 +1,140 @@
 "use client";
-import { useId, useState } from "react";
-import {
-  Button,
-  Input,
-  Label,
-  NativeCheckbox,
-  NativeSelect,
-  Textarea,
-} from "@fabrials/ui";
+import { useState } from "react";
+import { Alert, AlertDescription, Button, Field, FieldGroup, Input, NativeCheckbox, NativeSelect, Textarea } from "@fabrials/ui";
 import { simpleFields, validateArguments } from "@/registry/mcp/schema";
 import { errorMessage, type JsonSchema } from "@/registry/mcp/types";
+
+const INPUT_TYPES: Record<string, string> = { integer: "number", number: "number", date: "date", email: "email" };
+
+/** What the fields hold, in the types the schema asks for. A field left empty is not sent unless it is required. */
+function readFields(schema: Exclude<JsonSchema, boolean>, data: FormData) {
+  const args: Record<string, unknown> = {};
+  for (const [name, field] of Object.entries(schema.properties ?? {})) {
+    if (typeof field === "boolean") continue;
+    const raw = data.get(name);
+    if (field.type === "boolean") args[name] = field.enum ? raw === "true" : raw === "on";
+    else if (raw !== "" || schema.required?.includes(name))
+      args[name] = field.type === "number" || field.type === "integer" ? Number(raw) : String(raw ?? "");
+  }
+  return args;
+}
+
+/** A form for the arguments of a tool: fields for a flat schema, JSON for one with lists, objects or alternatives. */
 export function ArgumentsForm({
   schema,
   onSubmit,
   submitLabel = "Run tool",
   disabled = false,
   initialValues = {},
+  id,
 }: {
   schema: JsonSchema;
+  /** Gets arguments the schema accepts. What it throws is said under the fields, and it is never called again by itself. */
   onSubmit: (args: Record<string, unknown>) => unknown | Promise<unknown>;
-  submitLabel?: string;
+  /** `null` draws no key: put a `<Button type="submit" form={id}>` where it belongs, such as the footer of a dialog. */
+  submitLabel?: string | null;
   disabled?: boolean;
   initialValues?: Record<string, unknown>;
+  id?: string;
 }) {
-  const id = useId();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const fields = simpleFields(schema) ? (schema.properties ?? {}) : null;
   const [json, setJson] = useState(JSON.stringify(initialValues, null, 2));
+  const flat = simpleFields(schema) ? schema : undefined;
   return (
     <form
-      className="space-y-4"
+      id={id}
+      className="grid gap-4"
       onSubmit={async (event) => {
         event.preventDefault();
         if (pending || disabled) return;
         const data = new FormData(event.currentTarget);
         setError("");
         try {
-          let args: Record<string, unknown>;
-          if (!fields) args = JSON.parse(json);
-          else {
-            args = {};
-            for (const [name, field] of Object.entries(fields)) {
-              if (typeof field === "boolean") continue;
-              const raw = data.get(name);
-              const required =
-                typeof schema !== "boolean" && schema.required?.includes(name);
-              if (field.type === "boolean") {
-                args[name] = field.enum ? raw === "true" : raw === "on";
-                continue;
-              }
-              if (raw === "" && !required) continue;
-              args[name] =
-                field.type === "number" || field.type === "integer"
-                  ? Number(raw)
-                  : String(raw ?? "");
-            }
-          }
-          if (!args || typeof args !== "object" || Array.isArray(args))
-            throw new Error("Arguments must be a JSON object.");
+          const args = flat ? readFields(flat, data) : JSON.parse(json);
+          if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("Arguments must be a JSON object.");
           const invalid = validateArguments(schema, args);
           if (invalid) throw new Error(invalid);
           setPending(true);
           await onSubmit(args);
-        } catch (e) {
-          setError(errorMessage(e));
+        } catch (failure) {
+          setError(errorMessage(failure));
         } finally {
           setPending(false);
         }
       }}
     >
-      {fields ? (
-        Object.entries(fields).map(([name, field]) => {
-          if (typeof field === "boolean") return null;
-          const required =
-            typeof schema !== "boolean" && schema.required?.includes(name);
-          const fieldId = `${id}-${name}`;
-          return (
-            <div className="space-y-1.5" key={name}>
-              <Label htmlFor={fieldId}>
-                {field.title ?? name}
-                {required && (
-                  <span aria-label="required" className="text-muted-foreground">
-                    *
-                  </span>
-                )}
-              </Label>
-              {field.enum ? (
-                <NativeSelect
-                  id={fieldId}
-                  name={name}
-                  required={required}
-                  defaultValue={String(
-                    initialValues[name] ?? field.default ?? "",
-                  )}
-                  disabled={pending || disabled}
-                >
-                  <option value="">Select…</option>
-                  {field.enum.map((value, index) => (
-                    <option key={index} value={String(value)}>
-                      {String(value)}
-                    </option>
-                  ))}
-                </NativeSelect>
-              ) : field.type === "boolean" ? (
+      {flat ? (
+        <FieldGroup>
+          {Object.entries(flat.properties ?? {}).map(([name, field]) => {
+            if (typeof field === "boolean") return null;
+            const label = field.title ?? name;
+            const value = initialValues[name] ?? field.default;
+            if (field.type === "boolean" && !field.enum)
+              return (
                 <NativeCheckbox
-                  id={fieldId}
+                  key={name}
                   name={name}
-                  defaultChecked={Boolean(initialValues[name] ?? field.default)}
-                  disabled={pending || disabled}
+                  label={label}
+                  description={field.description}
+                  defaultChecked={Boolean(value)}
+                  disabled={disabled}
                 />
-              ) : (
-                <Input
-                  id={fieldId}
-                  name={name}
-                  type={
-                    ["integer", "number"].includes(String(field.type))
-                      ? "number"
-                      : field.format === "date"
-                        ? "date"
-                        : field.format === "email"
-                          ? "email"
-                          : "text"
-                  }
-                  step={field.type === "integer" ? 1 : "any"}
-                  min={
-                    typeof field.minimum === "number"
-                      ? field.minimum
-                      : undefined
-                  }
-                  max={
-                    typeof field.maximum === "number"
-                      ? field.maximum
-                      : undefined
-                  }
-                  required={required}
-                  defaultValue={String(
-                    initialValues[name] ?? field.default ?? "",
-                  )}
-                  disabled={pending || disabled}
-                  aria-describedby={
-                    field.description ? `${fieldId}-help` : undefined
-                  }
-                />
-              )}
-              {field.description && (
-                <p
-                  id={`${fieldId}-help`}
-                  className="text-xs text-muted-foreground"
-                >
-                  {field.description}
-                </p>
-              )}
-            </div>
-          );
-        })
+              );
+            return (
+              <Field
+                key={name}
+                label={label}
+                description={field.description}
+                required={flat.required?.includes(name)}
+                disabled={disabled}
+              >
+                {field.enum ? (
+                  <NativeSelect name={name} defaultValue={String(value ?? "")}>
+                    <option value="">Select…</option>
+                    {field.enum.map((option) => (
+                      <option key={String(option)}>{String(option)}</option>
+                    ))}
+                  </NativeSelect>
+                ) : (
+                  <Input
+                    name={name}
+                    type={INPUT_TYPES[String(field.type)] ?? INPUT_TYPES[String(field.format)] ?? "text"}
+                    step={field.type === "integer" ? 1 : "any"}
+                    min={typeof field.minimum === "number" ? field.minimum : undefined}
+                    max={typeof field.maximum === "number" ? field.maximum : undefined}
+                    defaultValue={String(value ?? "")}
+                  />
+                )}
+              </Field>
+            );
+          })}
+        </FieldGroup>
       ) : (
-        <div className="space-y-2">
-          <Label htmlFor={id}>Arguments · JSON</Label>
+        <Field
+          label="Arguments (JSON)"
+          description="These arguments hold lists or objects that a form cannot show, so they are written as JSON."
+          disabled={disabled}
+        >
           <Textarea
-            id={id}
             value={json}
-            onChange={(e) => setJson(e.target.value)}
+            onChange={(event) => setJson(event.target.value)}
             rows={8}
             spellCheck={false}
-            className="font-mono text-xs"
-            disabled={pending || disabled}
+            className="font-mono text-[13px]"
           />
-          <p className="text-xs text-muted-foreground">
-            This schema uses advanced JSON Schema features. Edit its arguments
-            directly.
-          </p>
-        </div>
+        </Field>
       )}
       {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
+        <Alert tone="danger">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
-      <Button type="submit" disabled={disabled || pending} aria-busy={pending}>
-        {pending ? "Running…" : submitLabel}
-      </Button>
+      {submitLabel !== null && (
+        <Button type="submit" className="justify-self-start" loading={pending} disabled={disabled}>
+          {submitLabel}
+        </Button>
+      )}
     </form>
   );
 }

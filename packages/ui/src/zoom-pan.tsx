@@ -1,29 +1,14 @@
 "use client";
-// Origin: Fabrials, 0.12. The gestures of ImageViewer (media-logic) for any content: a diagram, a canvas, a wide table.
 
-import {
-  useEffect,
-  useId,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type CSSProperties,
-  type KeyboardEvent,
-  type MouseEvent,
-  type PointerEvent,
-  type ReactNode,
-  type Ref,
-} from "react";
-import { flushSync } from "react-dom";
+import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
 import { ZoomIn, ZoomOut } from "lucide-react";
 import { useAnnounce } from "./announcer";
-import { focusOf, isDrag, panDelta, scrollToKeep } from "./media-logic";
+import { useLabels } from "./labels";
 import { classes } from "./shared";
 import { Toolbar, ToolbarButton } from "./toolbar";
-import { clampZoom, fitZoom, sameZoom, wheelZooms, zoomByPinch, zoomByStep, zoomByWheel, zoomPercent, zoomRange } from "./zoom-pan-logic";
+import { useZoomGestures, type Point } from "./use-zoom-gestures";
+import { clampZoom, fitZoom, sameZoom, zoomByStep, zoomKey, zoomPercent, zoomRange } from "./zoom-logic";
 
 export type ZoomPanLabels = {
   zoomIn: string;
@@ -50,29 +35,29 @@ const LABELS: ZoomPanLabels = {
   hint: "Press plus or minus to zoom, 0 to fit, and the arrow keys to move around.",
 };
 
-type Point = { x: number; y: number };
-
 export type ZoomPanHandle = {
-  /** Zooms to a scale (1 is the natural layout) around a point of the screen; the middle of the viewport without one. */
+  /** Zooms to a scale (1 is the content at its own size) around a point of the screen; the middle of the frame without one. */
   zoomTo(scale: number, at?: Point): void;
-  /** The largest scale, up to 1, at which the whole content shows, from its start. */
+  /** The whole content in the frame, never above 1. */
   fit(): void;
-  /** Back to `defaultScale`, from its start. */
+  /** Back to `defaultScale`, or fitted without one, from the start of the content. */
   reset(): void;
 };
 
 export type ZoomPanProps = Omit<ComponentProps<"div">, "children" | "ref"> & {
   children?: ReactNode;
-  /** The smallest and largest scale; 1 is the content laid out as wide as the viewport. Default 1 to 4. */
+  /** The smallest scale; 1 is the content at its own size, laid out as wide as the frame. The one that shows all of it by default. */
   minScale?: number;
+  /** The largest scale, 4 by default. */
   maxScale?: number;
+  /** The scale it opens at. Without one it opens fitted: at 1, or smaller when the content is larger than the frame. */
   defaultScale?: number;
   /** Controlled scale, with `onScaleChange`. */
   scale?: number;
   onScaleChange?: (scale: number) => void;
   /**
-   * False makes it an ordinary box: nothing zooms, nothing takes a key, the wheel or a touch, and there are no controls.
-   * For a drawing inside a page that scrolls, which becomes interactive in a full-screen view.
+   * False makes it an ordinary box that shows its content fitted: nothing zooms, nothing takes a key, the wheel or a touch, and
+   * there are no controls. For a drawing inside a page that scrolls, which becomes interactive in a full-screen view.
    */
   interactive?: boolean;
   /**
@@ -83,28 +68,31 @@ export type ZoomPanProps = Omit<ComponentProps<"div">, "children" | "ref"> & {
   /** The name of the region. */
   label?: string;
   labels?: Partial<ZoomPanLabels>;
-  /** The keys under the viewport: zoom out, the level, zoom in, fit. */
+  /** The keys under the frame: zoom out, the level, zoom in, fit. */
   controls?: boolean;
   /** The handle: `zoomTo`, `fit`, `reset`. */
   ref?: Ref<ZoomPanHandle>;
 };
 
-type Base = { width: number; height: number };
-type Press = { x: number; y: number; left: number; top: number; moved: boolean; pinch: number; scale: number; touch: boolean };
+type Size = { width: number; height: number };
+/** The content at scale 1, and the frame it has then. */
+type Measured = Size & { frame: Size };
+
+const same = (a: Size, b: Size) => Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1;
 
 /**
- * A viewport that zooms and pans whatever it holds, with ImageViewer's gestures: the wheel (steps the same on every
- * device, around the pointer), a pinch, a drag once zoomed, and keys while the region has focus (+ and −, 0 to fit, the
- * arrows, Home). The content is drawn at its natural layout and enlarged by a transform inside a box of the enlarged size,
- * so the scroll bars and the keys' scrolling are the browser's own and any content works (a table does not reflow, an SVG
- * is drawn again at the new size and stays sharp). Nothing is animated.
+ * A frame that zooms and pans whatever it holds, with ImageViewer's gestures: the wheel (steps the same on every device, around the
+ * pointer), a pinch, a drag once zoomed, and keys while the region has focus (+ and −, 0 to fit, the arrows, Home). It opens with all
+ * of the content in view. The content keeps the layout it has at its own size and is drawn smaller or larger by a transform inside a
+ * box of that size, so the scroll bars and the keys' scrolling are the browser's own and any content works (a table does not reflow,
+ * an SVG is drawn again at the new size and stays sharp). Nothing is animated.
  */
 export function ZoomPan({
   children,
-  minScale = 1,
-  maxScale = 4,
+  minScale,
+  maxScale,
   defaultScale,
-  scale: scaleProp,
+  scale: controlled,
   onScaleChange,
   interactive = true,
   wheel = "ctrl",
@@ -115,303 +103,111 @@ export function ZoomPan({
   ref,
   ...props
 }: ZoomPanProps) {
-  const text = { ...LABELS, ...labels };
-  const range = zoomRange(minScale, maxScale);
-  const [own, setOwn] = useState(() => clampZoom(defaultScale ?? 1, range));
-  const [base, setBase] = useState<Base | null>(null);
-  const [pannable, setPannable] = useState(false);
-  const [dragging, setDragging] = useState(false);
+  const text = useLabels("zoomPan", LABELS, labels);
   const hintId = useId();
   const announce = useAnnounce();
-  const scale = interactive ? clampZoom(scaleProp ?? own, range) : 1;
-  // Until the content has been measured it is drawn as it is, whatever scale was asked for.
-  const zoomed = base !== null && !sameZoom(scale, 1);
-
   const viewport = useRef<HTMLDivElement | null>(null);
-  const sizer = useRef<HTMLDivElement | null>(null);
   const content = useRef<HTMLDivElement | null>(null);
-  const scaleNow = useRef(scale);
-  const zoomedNow = useRef(false);
-  // The width the content has at scale 1, and the viewport's own width then: zoomed, the content follows the viewport
-  // by the same amount, whatever scroll bars have appeared since.
-  const pin = useRef<{ viewport: number; base: number } | null>(null);
-  const anchor = useRef<{ fx: number; fy: number; x: number; y: number } | null>(null);
-  const home = useRef(false);
-  const pointers = useRef(new Map<number, Point>());
-  const press = useRef<Press | null>(null);
-  const swallowClick = useRef(false);
+  const [measured, setMeasured] = useState<Measured | null>(null);
+  // Null follows the fitted scale, whatever becomes of the frame.
+  const [own, setOwn] = useState<number | null>(defaultScale ?? null);
+  const fitted = measured ? fitZoom(measured, measured.frame, { min: 0, max: 1 }) : 1;
+  const range = zoomRange(minScale ?? fitted, maxScale);
+  const start = interactive ? clampZoom(defaultScale ?? fitted, range) : fitted;
+  const scale = interactive ? clampZoom(controlled ?? own ?? fitted, range) : fitted;
 
-  const measure = () => {
-    const node = viewport.current;
-    const inner = content.current;
-    if (!node || !inner || zoomedNow.current) return;
-    const next = { width: inner.offsetWidth, height: inner.offsetHeight };
-    if (!next.width || !next.height) return;
-    pin.current = { viewport: node.offsetWidth, base: next.width };
-    setBase((before) => (before && Math.abs(before.width - next.width) < 1 && Math.abs(before.height - next.height) < 1 ? before : next));
-  };
-
-  const zoomTo = (next: number, at?: Point, sync = false, toStart = false) => {
-    const node = viewport.current;
-    const drawn = content.current;
-    if (!interactive || !node || !drawn) return;
-    const target = clampZoom(next, range);
-    anchor.current = null;
-    home.current = false;
-    if (sameZoom(target, scaleNow.current)) {
-      if (toStart) node.scrollTo(0, 0);
-      return;
-    }
-    const frame = node.getBoundingClientRect();
-    const origin = { x: frame.left + node.clientLeft, y: frame.top + node.clientTop };
-    const point = at ?? { x: origin.x + node.clientWidth / 2, y: origin.y + node.clientHeight / 2 };
-    if (toStart) home.current = true;
-    // The fractions are of the drawing itself, not of the box around it: the box is centred in a taller viewport, and the
-    // drawing must stay under the pointer whatever the box does.
-    else anchor.current = { ...focusOf(drawn.getBoundingClientRect(), point), x: point.x - origin.x, y: point.y - origin.y };
-    const apply = () => {
-      // Leaving the natural layout: its size is read now, so the first step never waits for the observer.
-      measure();
-      if (scaleProp === undefined) setOwn(target);
-      onScaleChange?.(target);
-    };
-    scaleNow.current = target;
-    if (sync) flushSync(apply);
-    else apply();
-  };
-  const fit = () => {
-    const node = viewport.current;
-    const inner = content.current;
-    if (!node || !inner) return;
-    zoomTo(fitZoom({ width: inner.offsetWidth, height: inner.offsetHeight }, { width: node.clientWidth, height: node.clientHeight }, range), undefined, false, true);
-  };
-  const reset = () => zoomTo(defaultScale ?? 1, undefined, false, true);
+  const gestures = useZoomGestures({
+    scale,
+    range,
+    content: () => content.current,
+    onZoom: (next) => {
+      setOwn(sameZoom(next, fitted) ? null : next);
+      onScaleChange?.(next);
+    },
+    wheel,
+    finger: "scroll",
+  });
+  const say = (next: number) => announce(text.announce(zoomPercent(clampZoom(next, range))));
   const step = (direction: 1 | -1) => {
-    const next = zoomByStep(scaleNow.current, direction, range);
-    zoomTo(next);
-    announce(text.announce(zoomPercent(next)));
+    const next = zoomByStep(scale, direction, range);
+    gestures.zoomTo(next);
+    say(next);
+  };
+  const goTo = (next: number) => {
+    gestures.zoomToStart(next);
+    say(next);
   };
 
-  // The handle and the wheel listener outlive a render: they call the functions of the latest one.
-  const latest = useRef({ zoomTo, fit, reset });
+  // The handle outlives a render.
+  const latest = useRef({ fitted, start });
   useLayoutEffect(() => {
-    latest.current = { zoomTo, fit, reset };
+    latest.current = { fitted, start };
   });
   useImperativeHandle(
     ref,
     () => ({
-      zoomTo: (next, at) => latest.current.zoomTo(next, at),
-      fit: () => latest.current.fit(),
-      reset: () => latest.current.reset(),
+      zoomTo: (next, at) => gestures.zoomTo(next, at),
+      fit: () => gestures.zoomToStart(latest.current.fitted),
+      reset: () => gestures.zoomToStart(latest.current.start),
     }),
-    [],
+    [gestures],
   );
 
-  // Once the new size is laid out, the point that was zoomed around is put back under the pointer.
-  useLayoutEffect(() => {
-    scaleNow.current = scale;
-    zoomedNow.current = zoomed;
-    const node = viewport.current;
-    const drawn = content.current;
-    const at = anchor.current;
-    const toStart = home.current;
-    anchor.current = null;
-    home.current = false;
-    if (!node || !drawn) return;
-    if (toStart) node.scrollTo(0, 0);
-    else if (at) {
-      const rect = drawn.getBoundingClientRect();
-      const frame = node.getBoundingClientRect();
-      const to = scrollToKeep(at, {
-        left: rect.left - frame.left - node.clientLeft + node.scrollLeft,
-        top: rect.top - frame.top - node.clientTop + node.scrollTop,
-        width: rect.width,
-        height: rect.height,
-      });
-      node.scrollTo(to.left, to.top);
-    }
-    setPannable(interactive && (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1));
-  }, [scale, zoomed, base, interactive]);
-
+  const viewportRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      viewport.current = node;
+      return interactive ? gestures.ref(node) : undefined;
+    },
+    [gestures, interactive],
+  );
+  const measure = useCallback(() => {
+    const box = viewport.current;
+    const drawing = content.current;
+    if (!box || !drawing) return;
+    const kept = [drawing.style.inlineSize, box.style.blockSize] as const;
+    // As wide as the frame, or wider when it has a width of its own, and as tall as that makes it.
+    drawing.style.inlineSize = `${box.offsetWidth}px`;
+    const width = Math.max(box.offsetWidth, drawing.scrollWidth);
+    drawing.style.inlineSize = `${width}px`;
+    const height = drawing.offsetHeight;
+    // A frame that does not grow as tall as its content was given a height.
+    box.style.blockSize = `${height}px`;
+    const next = { width, height, frame: { width: box.offsetWidth, height: box.offsetHeight } };
+    [drawing.style.inlineSize, box.style.blockSize] = kept;
+    if (width && height) setMeasured((before) => (before && same(before, next) && same(before.frame, next.frame) ? before : next));
+  }, []);
+  useLayoutEffect(measure, [measure]);
   useEffect(() => {
-    const node = viewport.current;
-    const inner = content.current;
-    if (!interactive || !node || !inner || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.target === inner) {
-          if (!zoomedNow.current) measure();
-          else {
-            const height = inner.offsetHeight;
-            setBase((before) => (before && height && Math.abs(before.height - height) >= 1 ? { ...before, height } : before));
-          }
-        } else if (zoomedNow.current && pin.current) {
-          const width = Math.max(1, pin.current.base + node.offsetWidth - pin.current.viewport);
-          setBase((before) => (before && Math.abs(before.width - width) >= 1 ? { ...before, width } : before));
-        }
-      }
-      setPannable(node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1);
-    });
-    observer.observe(inner);
-    observer.observe(node);
-    return () => observer.disconnect();
-    // `measure` reads refs only.
-  }, [interactive]);
-
-  // The wheel must be able to call preventDefault (a zoom must not also scroll, and a trackpad pinch would zoom the page),
-  // and so must two fingers on a touch screen: both are attached by hand, not passive.
-  const wheelNow = useRef<(event: WheelEvent) => void>(() => {});
-  useLayoutEffect(() => {
-    wheelNow.current = (event) => {
-      if (!wheelZooms(event, wheel)) return;
-      if (event.ctrlKey || event.metaKey) event.preventDefault();
-      // A turn that is mostly sideways scrolls a zoomed view.
-      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-      event.preventDefault();
-      const next = zoomByWheel(event, scaleNow.current, range);
-      if (next !== null) latest.current.zoomTo(next, { x: event.clientX, y: event.clientY }, true);
-    };
-  });
-  useEffect(() => {
-    const node = viewport.current;
-    if (!interactive || !node) return;
-    const onWheel = (event: WheelEvent) => wheelNow.current(event);
-    const twoFingers = (event: TouchEvent) => {
-      if (event.touches.length > 1 && event.cancelable) event.preventDefault();
-    };
-    const gesture = (event: Event) => event.preventDefault();
-    node.addEventListener("wheel", onWheel, { passive: false });
-    node.addEventListener("touchmove", twoFingers, { passive: false });
-    // Safari's own pinch, which would zoom the page.
-    node.addEventListener("gesturestart", gesture);
-    node.addEventListener("gesturechange", gesture);
-    return () => {
-      node.removeEventListener("wheel", onWheel);
-      node.removeEventListener("touchmove", twoFingers);
-      node.removeEventListener("gesturestart", gesture);
-      node.removeEventListener("gesturechange", gesture);
-    };
-  }, [interactive]);
+    if (typeof ResizeObserver === "undefined") return;
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(viewport.current!);
+    sizes.observe(content.current!);
+    return () => sizes.disconnect();
+  }, [measure]);
 
   const keydown = (event: KeyboardEvent<HTMLDivElement>) => {
     // Only while the region itself has focus: a key pressed on a control inside the content is that control's.
     if (event.target !== event.currentTarget || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-    const node = event.currentTarget;
-    const key = event.key;
-    if (key === "+" || key === "=") step(1);
-    else if (key === "-" || key === "_") step(-1);
-    else if (key === "0") {
-      fit();
-      announce(text.announce(zoomPercent(scaleNow.current)));
-    } else if (key === "Home") {
-      // With nothing to put back, Home is the page's.
-      if (sameZoom(scaleNow.current, clampZoom(defaultScale ?? 1, range)) && node.scrollLeft === 0 && node.scrollTop === 0) return;
-      reset();
-      announce(text.announce(zoomPercent(scaleNow.current)));
-    } else {
-      const delta = panDelta(key, { width: node.clientWidth, height: node.clientHeight });
-      const across = node.scrollWidth > node.clientWidth + 1;
-      const down = node.scrollHeight > node.clientHeight + 1;
-      // An arrow moves the view where there is more that way; where there is not, it scrolls the page as it always does.
-      if (!delta || !((delta.dx !== 0 && across) || (delta.dy !== 0 && down))) return;
-      node.scrollBy({ left: delta.dx, top: delta.dy });
-    }
+    const { scrollLeft, scrollTop } = event.currentTarget;
+    const turn = zoomKey(event.key);
+    if (turn) step(turn);
+    else if (turn === 0) goTo(fitted);
+    // With nothing to put back, Home is the page's; so is an arrow with no more to see that way.
+    else if (event.key === "Home" && !(sameZoom(scale, start) && scrollLeft === 0 && scrollTop === 0)) goTo(start);
+    else if (!gestures.pan(event.key)) return;
     event.preventDefault();
   };
 
-  const pointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    // The first finger (or the mouse) starts a new gesture; a third finger changes nothing.
-    if (event.isPrimary) pointers.current.clear();
-    if (pointers.current.size >= 2) return;
-    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    const node = event.currentTarget;
-    const touch = event.pointerType === "touch";
-    if (pointers.current.size === 2) {
-      const [a, b] = [...pointers.current.values()];
-      press.current = { x: event.clientX, y: event.clientY, left: node.scrollLeft, top: node.scrollTop, moved: true, pinch: Math.hypot(a!.x - b!.x, a!.y - b!.y), scale: scaleNow.current, touch };
-      return;
-    }
-    press.current = { x: event.clientX, y: event.clientY, left: node.scrollLeft, top: node.scrollTop, moved: false, pinch: 0, scale: scaleNow.current, touch };
-  };
-  const pointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const start = press.current;
-    if (!start || !pointers.current.has(event.pointerId)) return;
-    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (start.pinch > 0 && pointers.current.size === 2) {
-      const [a, b] = [...pointers.current.values()];
-      zoomTo(zoomByPinch(start.scale, start.pinch, Math.hypot(a!.x - b!.x, a!.y - b!.y), range), { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 }, true);
-      return;
-    }
-    // One finger scrolls the view (and then the page) as the browser does it, with its own momentum.
-    if (start.touch || start.pinch !== 0) return;
-    const node = event.currentTarget;
-    if (!start.moved && isDrag(start, { x: event.clientX, y: event.clientY }) && (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1)) {
-      start.moved = true;
-      // Captured only now: captured at the press, the click would never reach a control inside the content.
-      node.setPointerCapture(event.pointerId);
-      setDragging(true);
-    }
-    if (start.moved) {
-      node.scrollLeft = start.left - (event.clientX - start.x);
-      node.scrollTop = start.top - (event.clientY - start.y);
-    }
-  };
-  const pointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    const start = press.current;
-    pointers.current.delete(event.pointerId);
-    if (!start) return;
-    if (pointers.current.size > 0) {
-      // One finger left a pinch: the other one is a single finger again, and the browser scrolls for it.
-      if (start.pinch !== 0) press.current = { ...start, pinch: -1 };
-      return;
-    }
-    press.current = null;
-    if (start.moved && start.pinch === 0) {
-      // The release of a drag is not a click on whatever was under the pointer.
-      swallowClick.current = true;
-      window.setTimeout(() => {
-        swallowClick.current = false;
-      }, 0);
-    }
-    setDragging(false);
-  };
-  const clickCapture = (event: MouseEvent<HTMLDivElement>) => {
-    if (!swallowClick.current) return;
-    swallowClick.current = false;
-    event.preventDefault();
-    event.stopPropagation();
-  };
-
-  const percent = zoomPercent(zoomed ? scale : 1);
-  const sized: { ghost: CSSProperties; sizer: CSSProperties; content: CSSProperties } | null = zoomed
-    ? {
-        // What the natural layout would take, so the viewport keeps the height it has at scale 1.
-        ghost: { blockSize: base.height * Math.min(1, scale) },
-        sizer: {
-          inlineSize: base.width * scale,
-          blockSize: base.height * scale,
-          // In the middle while it is smaller than the viewport, from the start once it is larger.
-          insetInlineStart: `max(0px, calc((100% - ${base.width * scale}px) / 2))`,
-          insetBlockStart: `max(0px, calc((100% - ${base.height * scale}px) / 2))`,
-        },
-        content: { inlineSize: base.width, transform: `scale(${scale})` },
-      }
-    : null;
+  // At its own size and no wider than the frame, the content is in the page like any other.
+  const drawn = measured && (!sameZoom(scale, 1) || measured.width > measured.frame.width) ? measured : null;
   return (
-    <div
-      {...props}
-      data-slot="zoom-pan"
-      data-interactive={interactive || undefined}
-      data-zoomed={zoomed || undefined}
-      className={classes("fui-zoom-pan", className)}
-    >
+    <div {...props} data-slot="zoom-pan" data-interactive={interactive || undefined} data-zoomed={drawn ? true : undefined} className={classes("fui-zoom-pan", className)}>
       <div
-        ref={viewport}
+        ref={viewportRef}
         data-slot="zoom-pan-viewport"
         className="fui-zoom-pan-viewport"
-        data-pannable={pannable || undefined}
-        data-dragging={dragging || undefined}
+        // Zooming does not make the frame grow.
+        style={drawn ? { blockSize: drawn.height * Math.min(1, start) } : undefined}
         {...(interactive
           ? {
               role: "region",
@@ -419,20 +215,27 @@ export function ZoomPan({
               "aria-describedby": hintId,
               tabIndex: 0,
               onKeyDown: keydown,
-              onPointerDown: pointerDown,
-              onPointerMove: pointerMove,
-              onPointerUp: pointerUp,
-              onPointerCancel: pointerUp,
-              onClickCapture: clickCapture,
-              onDragStart: (event) => {
-                if (pannable) event.preventDefault();
-              },
+              onDragStart: (event) => event.currentTarget.hasAttribute("data-pannable") && event.preventDefault(),
+              ...gestures.handlers,
             }
           : {})}
       >
-        {sized ? <div aria-hidden="true" className="fui-zoom-pan-ghost" style={sized.ghost} /> : null}
-        <div ref={sizer} className="fui-zoom-pan-sizer" style={sized?.sizer}>
-          <div ref={content} className="fui-zoom-pan-content" style={sized?.content}>
+        {drawn ? <div className="fui-zoom-pan-ghost" style={{ inlineSize: drawn.width }} /> : null}
+        <div
+          className="fui-zoom-pan-sizer"
+          style={
+            drawn
+              ? {
+                  inlineSize: drawn.width * scale,
+                  blockSize: drawn.height * scale,
+                  // In the middle while it is smaller than the frame, from the start once it is larger.
+                  insetInlineStart: `max(0px, calc((100% - ${drawn.width * scale}px) / 2))`,
+                  insetBlockStart: `max(0px, calc((100% - ${drawn.height * scale}px) / 2))`,
+                }
+              : undefined
+          }
+        >
+          <div ref={content} className="fui-zoom-pan-content" style={drawn ? { inlineSize: drawn.width, transform: `scale(${scale})` } : undefined}>
             {children}
           </div>
         </div>
@@ -448,21 +251,12 @@ export function ZoomPan({
             <ZoomOut aria-hidden="true" />
           </ToolbarButton>
           <span className="fui-zoom-pan-level" data-slot="zoom-pan-level">
-            {text.level(percent)}
+            {text.level(zoomPercent(scale))}
           </span>
           <ToolbarButton disabled={scale >= range.max - 0.001} label={text.zoomIn} onClick={() => step(1)} size="icon-sm">
             <ZoomIn aria-hidden="true" />
           </ToolbarButton>
-          <BaseToolbar.Button
-            className="fui-button fui-zoom-pan-fit"
-            data-size="sm"
-            data-slot="button"
-            data-variant="ghost"
-            onClick={() => {
-              fit();
-              announce(text.announce(zoomPercent(scaleNow.current)));
-            }}
-          >
+          <BaseToolbar.Button className="fui-button" data-size="sm" data-slot="button" data-variant="ghost" onClick={() => goTo(fitted)}>
             {text.fit}
           </BaseToolbar.Button>
         </Toolbar>

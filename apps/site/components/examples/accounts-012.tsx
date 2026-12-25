@@ -7,6 +7,7 @@ import {
   BalanceCard,
   ConsumptionView,
   ProviderCard,
+  ProviderReadings,
   ResetInventory,
   SynchronizedConsumption,
   type ConsumptionReport,
@@ -16,7 +17,7 @@ import {
   type ProviderOutput,
   type ResetCredits,
 } from "@fabrials/ai-ui";
-import { Card, CardContent, CardHeader, CardTitle, LabelsProvider, type FabrialsLabels } from "@fabrials/ui";
+import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, LabelsProvider, type FabrialsLabels } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 
 const HOUR = 3_600_000;
@@ -175,20 +176,38 @@ export const providerCardExamples: ExampleSet = {
       id: "parts",
       title: "Its parts, in a card of yours",
       description:
-        "`ResetInventory` and `BalanceCard` have no plate, so they go inside one that is yours. A reading that nobody has confirmed since says so, beside the time it was taken.",
-      code: `import { BalanceCard, ResetInventory } from "@fabrials/ai-ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@fabrials/ui";
+        "`ProviderReadings` is what the card has under its name, for one that goes by another name and has actions of its own. `BalanceCard` and `ResetInventory` have no plate either. A reading that nobody has confirmed since says so, beside the time it was taken.",
+      code: `import { ProviderReadings } from "@fabrials/ai-ui";
+import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@fabrials/ui";
 
 <Card>
   <CardHeader>
-    <CardTitle>Balance</CardTitle>
+    <CardTitle>Work</CardTitle>
+    <CardDescription>ada@example.com</CardDescription>
   </CardHeader>
   <CardContent>
-    <BalanceCard observation={balance} />
+    <ProviderReadings provider={provider} />
   </CardContent>
+  <CardFooter>
+    <Button size="sm" variant="outline">Sign in again</Button>
+  </CardFooter>
 </Card>;`,
       render: () => (
         <Cards>
+          <Card>
+            <CardHeader>
+              <CardTitle>Work</CardTitle>
+              <CardDescription>ada@example.com</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ProviderReadings {...FIXED} provider={CURSOR} />
+            </CardContent>
+            <CardFooter>
+              <Button size="sm" variant="outline">
+                Sign in again
+              </Button>
+            </CardFooter>
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle>Balance</CardTitle>

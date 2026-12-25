@@ -5,12 +5,13 @@ import type { AgentLabels } from "./agent-thinking";
 import type { AttachmentsLabels } from "./attachments";
 import type { AttachmentLabels } from "./attachments-logic";
 import type { MarkdownCalloutLabels } from "./callout";
+import type { MessageActionsLabels } from "./chat-message";
 import type { SourcesLabels } from "./citations";
 import type { CodeBlockLabels } from "./code-block";
 import type { ChatComposerLabels } from "./composer";
 import type { ComposerSelectLabels } from "./composer-select";
 import type { ContextMeterLabels } from "./context-meter";
-import type { ConversationCheckpointsLabels, ConversationScrollButtonLabels } from "./conversation-logic";
+import type { ConversationCheckpointsLabels, ConversationLabels, ConversationScrollButtonLabels } from "./conversation-logic";
 import type { EditableMessageLabels } from "./editable-message";
 import type { GenerationLabels } from "./generation-frame";
 import type { ReadAloudLabels } from "./read-aloud";
@@ -27,13 +28,17 @@ declare module "@fabrials/ui" {
     attachments?: Partial<AttachmentsLabels>;
     codeBlock?: Partial<CodeBlockLabels>;
     composer?: Partial<ChatComposerLabels>;
-    composerSelect?: ComposerSelectLabels;
+    composerSelect?: Partial<ComposerSelectLabels>;
     contextMeter?: Partial<ContextMeterLabels>;
+    /** The name of the log, and what an empty conversation says. */
+    conversation?: Partial<ConversationLabels>;
     conversationCheckpoints?: Partial<ConversationCheckpointsLabels>;
     conversationScrollButton?: Partial<ConversationScrollButtonLabels>;
     editableMessage?: Partial<EditableMessageLabels>;
     generation?: Partial<GenerationLabels>;
     markdownCallout?: Partial<MarkdownCalloutLabels>;
+    /** The names of the keys under a message. */
+    messageActions?: Partial<MessageActionsLabels>;
     readAloud?: ReadAloudLabels;
     reasoning?: ReasoningLabels;
     search?: Partial<SearchLabels>;

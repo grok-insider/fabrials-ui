@@ -211,8 +211,11 @@
     --fui-button-hover: color-mix(in oklab, var(--destructive) 90%, var(--fui-shade));
     --fui-button-press: color-mix(in oklab, var(--destructive) 80%, var(--fui-shade));
   }
+  /* A key is a square of its size: a grid or a column that stretches its items would make it as tall as they are wide. */
   .fui-button:is([data-size^="icon"], [class*="fui-button-size-icon"]) {
     aspect-ratio: 1;
+    block-size: fit-content;
+    inline-size: fit-content;
     min-inline-size: var(--fui-size);
     padding: 0;
   }
@@ -392,6 +395,7 @@
   .fui-toolbar[data-orientation="vertical"] {
     flex-direction: column;
     align-items: stretch;
+    inline-size: fit-content;
   }
   [data-density="compact"] .fui-toolbar {
     --fui-control-height-xs: 24px;
@@ -573,6 +577,9 @@
   }
   .fui-copy-button[data-copied] {
     color: var(--fui-success-ink);
+  }
+  .fui-copy-button[data-failed] {
+    color: var(--fui-danger-ink);
   }
   .fui-back-button-icon:dir(rtl) {
     scale: -1 1;

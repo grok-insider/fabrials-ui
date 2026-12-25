@@ -23,6 +23,8 @@ export type LivePiece = {
   born: number;
   /** How long its fade waits from the moment its element is made. Null once it is in. */
   delay: number | null;
+  /** `draft` while its words can still change, `settled` once they no longer do. Words that were never a draft have none. */
+  ink?: "draft" | "settled";
 };
 
 export type LiveScript = {
@@ -37,9 +39,9 @@ export type LiveScript = {
 };
 
 /** A text that is there at once: the first render, on the server too. */
-export function wholeScript(text: string): LiveScript {
+export function wholeScript(text: string, settled?: number): LiveScript {
   const pieces = text ? [{ id: 0, text, born: Number.NEGATIVE_INFINITY, delay: null }] : [];
-  return { text, pieces, folded: pieces.length, gap: GAP_MS, heard: null, next: 1 };
+  return settle({ text, pieces, folded: pieces.length, gap: GAP_MS, heard: null, next: 1 }, 0, settled);
 }
 
 const graphemes = (text: string) => segmenter(undefined, "grapheme").segment(text);
@@ -64,6 +66,57 @@ export function sharedStart(before: string, after: string): number {
   if (!before.slice(0, at).trim()) return 0;
   while (parts(before, at) || parts(after, at)) at -= 1;
   return at;
+}
+
+const INSIDE = new RegExp(String.raw`[^\s${UNSPACED}]`, "u");
+
+/** Where the last word that is settled whole ends. The space after it belongs to the next one. */
+function settledEnd(text: string, settled: number): number {
+  let end = Math.max(0, Math.min(settled, text.length));
+  if (end === text.length) return end;
+  const inWord = () => INSIDE.test(text[end - 1]!) && INSIDE.test(text[end]!);
+  while (end > 0 && (/\s/.test(text[end - 1]!) || inWord() || parts(text, end))) end -= 1;
+  return end;
+}
+
+/** Marks what is settled. A word is a draft until all of it is, so none has two inks, and a piece of many words is cut where the settled ones end. */
+function settle(script: LiveScript, now: number, settled = script.text.length): LiveScript {
+  const end = settledEnd(script.text, settled);
+  let { next, folded } = script;
+  let changed = false;
+  let at = 0;
+  const pieces: LivePiece[] = [];
+  const mark = (piece: LivePiece, draft: boolean) => {
+    const ink = draft ? "draft" : piece.ink && "settled";
+    changed ||= ink !== piece.ink;
+    pieces.push(ink === piece.ink ? piece : { ...piece, ink });
+  };
+  for (const piece of script.pieces) {
+    const room = end - at;
+    at += piece.text.length;
+    if (room <= 0 || at <= end) {
+      mark(piece, room <= 0);
+      continue;
+    }
+    // Its settled words keep the element, and what is cut from them goes on with its fade in a new one.
+    folded = Math.min(folded, pieces.length);
+    mark({ ...piece, text: piece.text.slice(0, room) }, false);
+    mark({ ...piece, id: next++, text: piece.text.slice(room), delay: piece.delay === null ? null : piece.born - now }, true);
+    changed = true;
+  }
+  return changed ? { ...script, pieces, folded, next } : script;
+}
+
+/** Old words need no elements of their own: a long text would carry thousands. Those of one ink become one. */
+function fold(script: LiveScript): LiveScript {
+  const { folded, pieces } = script;
+  if (pieces.length - folded < 2 * PIECES) return script;
+  const first = pieces[folded]!;
+  let end = folded;
+  while (end < folded + PIECES && pieces[end]!.delay === null && (pieces[end]!.ink === "draft") === (first.ink === "draft")) end += 1;
+  if (end === folded) return script;
+  const text = pieces.slice(folded, end).map((piece) => piece.text).join("");
+  return { ...script, pieces: [...pieces.slice(0, folded), { ...first, text }, ...pieces.slice(end)], folded: folded + 1 };
 }
 
 /** For each new word the place of the old one that stays as it, or -1: the most words that can stay without changing places. */
@@ -95,11 +148,12 @@ export function matchWords(before: readonly string[], after: readonly string[]):
 /**
  * The next version of a text. What is the same keeps its pieces, a word whose ending changed keeps its start, and the rest is new:
  * it comes in over the time a version usually takes to arrive, so the text flows instead of landing in blocks. With `whole`
- * nothing is left to come in.
+ * nothing is left to come in or to settle.
  */
-export function writeScript(script: LiveScript, text: string, now: number, whole = false): LiveScript {
+export function writeScript(script: LiveScript, text: string, now: number, whole = false, settled?: number): LiveScript {
   const old = script.pieces;
-  if (text === script.text && !(whole && old.some((piece) => piece.delay !== null))) return script;
+  const sure = whole ? text.length : settled;
+  if (text === script.text && !(whole && old.some((piece) => piece.delay !== null))) return settle(script, now, sure);
   let { next } = script;
 
   // Most versions only go on from the last one: the pieces the text still starts with are kept without a look inside.
@@ -174,12 +228,5 @@ export function writeScript(script: LiveScript, text: string, now: number, whole
     return piece;
   });
 
-  // Old words need no elements of their own: a long text would carry thousands.
-  let folded = Math.min(script.folded, kept);
-  const oldest = placed.slice(folded, folded + PIECES);
-  if (placed.length - folded >= 2 * PIECES && oldest.every((piece) => piece.delay === null)) {
-    placed.splice(folded, PIECES, { ...oldest[0]!, text: oldest.map((piece) => piece.text).join("") });
-    folded += 1;
-  }
-  return { text, pieces: placed, folded, gap, heard: now, next };
+  return fold(settle({ text, pieces: placed, folded: Math.min(script.folded, kept), gap, heard: now, next }, now, sure));
 }

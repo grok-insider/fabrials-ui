@@ -88,8 +88,8 @@ function CalendarDemo() {
   return (
     <Frame width="fit">
       <Calendar mode="single" selected={day} onSelect={setDay} required today={CALENDAR_TODAY} />
-      <p className="fui-description" role="status">
-        {day ? `Chosen: ${day.toDateString()}` : "No day chosen."}
+      <p className="fui-description" role="status" style={{ textAlign: "center" }}>
+        Chosen: {day?.toLocaleDateString("en", { dateStyle: "medium" })}
       </p>
     </Frame>
   );
@@ -160,8 +160,8 @@ function SidePanelDemo() {
   return (
     <div className="flex min-h-72 w-full border">
       <div className="min-w-0 flex-1 p-4">
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)} disabled={open}>
-          Open details
+        <Button variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+          Details
         </Button>
       </div>
       <SidePanel open={open} onOpenChange={setOpen} defaultWidth={300} minWidth={240} maxWidth={420} sheetBelow={560}>
@@ -266,7 +266,7 @@ export const instrumentDemos: Record<string, () => ReactNode> = {
   ),
   "audio-player": () => (
     <Frame width="form">
-      <AudioPlayer src="/media/chime.webm" label="Three-note chime" title="Three-note chime · 0:05" />
+      <AudioPlayer src="/media/chime.webm" label="Three-note chime" title="Three-note chime" />
     </Frame>
   ),
   "animated-image": () => (

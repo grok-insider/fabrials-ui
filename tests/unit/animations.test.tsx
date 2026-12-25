@@ -26,14 +26,14 @@ test("the busy mark is one element with a name, drawn by the sheet and still unl
   assert.ok(movesOnlyWithMotion(uiStyles, "fui-spinner-turn"));
 });
 
-test("a streaming answer is busy and ends in a caret that is never read", () => {
+test("a streaming answer is busy and ends in a caret that is never read, nor drawn in a skeleton", () => {
   const html = renderToStaticMarkup(
     <ChatMessage from="assistant" streaming>
       Import the tokens
     </ChatMessage>,
   );
   assert.match(html, /^<div aria-busy="true" class="fui-chat-message" data-role="assistant" data-streaming="true">/);
-  assert.match(html, /Import the tokens<span aria-hidden="true" class="fui-stream-caret"><\/span><\/div>/);
+  assert.match(html, /Import the tokens<span aria-hidden="true" class="fui-stream-caret" data-skeleton="hide"><\/span><\/div>/);
   const done = renderToStaticMarkup(<ChatMessage from="assistant">Import the tokens</ChatMessage>);
   assert.doesNotMatch(done, /aria-busy|fui-stream-caret|data-streaming/);
   assert.ok(movesOnlyWithMotion(aiStyles, "fui-caret-blink"));

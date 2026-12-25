@@ -293,10 +293,11 @@
     gap: var(--fui-space-3);
     min-inline-size: 0;
     padding: var(--fui-space-4);
-    border: 1px solid transparent;
     border-radius: var(--fui-radius-plate);
     background: var(--fui-fill);
     color: var(--foreground);
+    font-size: var(--fui-text-sm);
+    line-height: var(--fui-leading-sm);
     overflow-wrap: anywhere;
     scroll-margin-block-start: var(--fui-space-2);
     scroll-margin-block-end: calc(var(--fui-action-bar-size, 0px) + var(--fui-keyboard-inset, 0px) + var(--fui-space-2));
@@ -308,9 +309,8 @@
   }
   .fui-inline-confirm-title {
     margin: 0;
-    font-size: var(--fui-text-sm);
+    font-size: inherit;
     font-weight: var(--fui-weight-semibold);
-    line-height: var(--fui-leading-sm);
     text-wrap: balance;
   }
   .fui-inline-confirm-description {
@@ -326,26 +326,18 @@
   }
   /* The target is 24 px high, or 44 under a finger, and most of what it has over its words is in the gaps around it. */
   .fui-confirm-acknowledgement > .fui-native-choice {
-    align-items: flex-start;
-    min-block-size: 0;
     margin-block: -0.125rem;
-    padding-block: 0.125rem;
   }
   @media (max-width: 767px), (pointer: coarse) {
     .fui-confirm-acknowledgement > .fui-native-choice {
       margin-block: -0.5rem;
-      padding-block: 0.75rem;
     }
-  }
-  .fui-confirm-acknowledgement .fui-native-checkbox {
-    margin-block-start: 0.1875rem;
   }
   .fui-confirm-error {
     display: flex;
     align-items: flex-start;
     gap: var(--fui-space-2);
     margin: 0;
-    color: var(--fui-danger-ink);
     font-size: var(--fui-text-control);
     line-height: var(--fui-leading-sm);
   }
@@ -354,6 +346,7 @@
     inline-size: 1rem;
     block-size: 1rem;
     margin-block-start: 0.125rem;
+    color: var(--fui-danger-ink);
   }
   .fui-inline-confirm-actions {
     display: flex;
@@ -369,7 +362,7 @@
   @media (forced-colors: active) {
     /* A tint is repainted Canvas: the block keeps an edge, and a destructive question a heavier one. */
     .fui-inline-confirm {
-      border-color: GrayText;
+      border: 1px solid GrayText;
     }
     .fui-inline-confirm[data-destructive] {
       border: 2px solid CanvasText;
@@ -467,16 +460,24 @@
     }
   }
   /* The glyph, the title and the keys stand on one line of 32 px, on every pointer: a finger gets its 44 from data-hit, which is
-     the height of the plate. With a description the keys go under it, where the words start. */
+     the height of the plate. Keys that do not fit beside the title, and those of a notice with a description, go under the words,
+     where these start. */
   .fui-toast-content {
     display: grid;
-    grid-template: "glyph title keys close" / auto minmax(0, 1fr) auto auto;
+    grid-template: "glyph title close" "glyph words words" "glyph keys keys" / auto minmax(0, 1fr) auto;
     align-items: start;
     padding: 0.3125rem;
     padding-inline-start: var(--fui-space-3);
   }
-  .fui-toast-content[data-described] {
-    grid-template: "glyph title close" "glyph words words" "glyph keys keys" / auto minmax(0, 1fr) auto;
+  .fui-toast-line {
+    grid-area: title;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    column-gap: 0.3125rem;
+  }
+  .fui-toast-content[data-described] > .fui-toast-line {
+    display: contents;
   }
   .fui-toast-glyph {
     grid-area: glyph;
@@ -501,6 +502,7 @@
   }
   .fui-toast-title {
     grid-area: title;
+    flex: 1 1 auto;
     font-weight: var(--fui-weight-medium);
   }
   .fui-toast-description {
@@ -511,20 +513,27 @@
   .fui-toast-keys {
     grid-area: keys;
     display: flex;
-    gap: var(--fui-space-1);
-    margin-inline-start: 0.3125rem;
-  }
-  .fui-toast-content[data-described] > .fui-toast-keys {
     flex-wrap: wrap;
+    gap: var(--fui-space-1);
+  }
+  .fui-toast-content[data-described] .fui-toast-keys {
     margin-block: var(--fui-space-0-5) 0.4375rem;
-    margin-inline-start: 0;
   }
   .fui-toast-close {
     grid-area: close;
     margin-inline-start: var(--fui-space-1);
     color: var(--muted-foreground);
   }
-  .fui-toast-content[data-described] > .fui-toast-close {
-    margin-block-end: calc(-1 * var(--fui-space-2));
+  @media (forced-colors: active) {
+    /* An svg with a colour of its own is not repainted: the glyph of a tone takes that of the words beside it. */
+    .fui-alert-body > svg,
+    .fui-confirm-error > svg,
+    .fui-toast-glyph > svg {
+      color: inherit;
+    }
+    /* The key that closes a notice shows its edge: the second line keeps clear of it. */
+    .fui-toast-description {
+      margin-block-start: 0;
+    }
   }
 }

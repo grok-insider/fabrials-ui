@@ -134,7 +134,7 @@ test("arrows typed in a field inside a slide move the caret, not the slide", asy
   await expect.poll(() => current(carousel)).toBe(1);
 });
 
-test("a control in a slide that answers the arrows itself keeps them", async ({ page }) => {
+test("a key that a control in a slide has answered, or the page, is not the carousel's", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
   const carousel = page.getByRole("region", { name: "Onboarding" });
@@ -145,6 +145,12 @@ test("a control in a slide that answers the arrows itself keeps them", async ({ 
   await page.keyboard.press("ArrowRight");
   await expect(carousel.getByRole("button", { name: "Every week" })).toBeFocused();
   expect(await current(carousel)).toBe(1);
+  await carousel.focus();
+  await carousel.evaluate((node) => node.addEventListener("keydown", (event) => event.preventDefault(), { once: true }));
+  await page.keyboard.press("ArrowRight");
+  expect(await current(carousel)).toBe(1);
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => current(carousel)).toBe(2);
 });
 
 test("two at a time: the slides are half as wide, a key moves both, and the host's own line has a row under them", async ({ page }) => {

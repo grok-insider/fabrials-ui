@@ -27,18 +27,9 @@ export const clipRetryable = (kind: ClipFailureKind): boolean => kind !== "unava
 
 export const clipFailure = (kind: ClipFailureKind): ClipFailure => ({ kind, retryable: clipRetryable(kind) });
 
-const nameOf = (error: unknown): string =>
-  typeof error === "object" && error !== null && "name" in error ? String((error as { name: unknown }).name) : "";
-
-/**
- * What a rejected load means. `null` when it is nothing to tell: the player gave the load up itself (`aborted`). A
- * `ClipError` says its own kind; without a connection anything else is `offline`; the rest is `failed`.
- */
-export function classifyClipFailure(error: unknown, context: { online?: boolean; aborted?: boolean } = {}): ClipFailure | null {
-  if (error instanceof ClipError) return clipFailure(error.kind);
-  if (context.aborted && nameOf(error) === "AbortError") return null;
-  if (context.online === false) return clipFailure("offline");
-  return clipFailure("failed");
+/** What a rejected load means. A `ClipError` says its own kind; without a connection anything else is `offline`; the rest is `failed`. */
+export function classifyClipFailure(error: unknown, online = true): ClipFailure {
+  return clipFailure(error instanceof ClipError ? error.kind : online ? "failed" : "offline");
 }
 
 /** The kind an HTTP answer usually means, for a loader built on a request: 503 no voice, 429 a wait (or the allowance, when the host says so). */
