@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { IntentLink as Link } from "@/components/intent-link";
-import { Bot, ChartColumn, Check, Download, Gauge, Images, MessageSquare, RotateCcw } from "lucide-react";
+import { ChartColumn, Check, Download, Gauge, Images, MessageSquare, RotateCcw } from "lucide-react";
 import {
   AudioPlayer,
   Avatar,
@@ -33,7 +33,9 @@ import {
   TooltipContent,
   TooltipTrigger,
   type DateRange,
+  formatDate,
   useCopy,
+  useElementSize,
 } from "@fabrials/ui";
 import { buttonVariants } from "@fabrials/ui/button-variants";
 import {
@@ -156,10 +158,7 @@ function LandscapeEditor() {
             showValue
           />
           <div className="landing-row">
-            <Label className="fui-choice">
-              <Switch checked={birds} onCheckedChange={setBirds} />
-              Show birds
-            </Label>
+            <Switch label="Show birds" checked={birds} onCheckedChange={setBirds} />
             <a
               className={buttonVariants({ variant: "secondary", size: "sm" })}
               href={picture}
@@ -182,10 +181,10 @@ function LandscapeEditor() {
     unit="%"
     showValue
   />
-  <Label className="fui-choice">
-    <Switch defaultChecked={${birds}} />
-    Show birds
-  </Label>
+  <Switch
+    label="Show birds"
+    defaultChecked={${birds}}
+  />
 </>`}
       />
       <CaptionReview time={time} />
@@ -284,10 +283,7 @@ function GalleryTraffic() {
         />
       </section>
       <section className="landing-pad">
-        <h2>
-          <Bot aria-hidden size={18} />
-          Gallery assistant
-        </h2>
+        <h2>Gallery assistant</h2>
         <ChatMessage from="user">{question.label}</ChatMessage>
         <ToolCall
           name="get_gallery_views"
@@ -425,16 +421,26 @@ function GalleryDocs() {
   );
 }
 
+/** Two months side by side, with the room between them and the edge of the calendar. */
+const TWO_MONTHS = 552;
+const date = (day: Date) => formatDate(day, { format: "date" });
+
 function ExhibitionDates() {
   const [range, setRange] = useState<DateRange | undefined>({ from: new Date(2026, 5, 15), to: new Date(2026, 5, 21) });
-  const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const { ref, width } = useElementSize<HTMLElement>();
+  const months = width < TWO_MONTHS ? 1 : 2;
   return (
-    <section className="landing-calendar">
+    <section className="landing-calendar" ref={ref} style={{ "--months": months } as CSSProperties}>
       <h2>Exhibition dates</h2>
-      <Calendar mode="range" locale="en-US" today={new Date(2026, 5, 9)} selected={range} onSelect={setRange} />
-      <output>
-        {range?.from && range.to ? `${date.format(range.from)} – ${date.format(range.to)}` : "Choose an end date"}
-      </output>
+      <Calendar
+        mode="range"
+        locale="en-US"
+        today={new Date(2026, 5, 9)}
+        numberOfMonths={months}
+        selected={range}
+        onSelect={setRange}
+      />
+      <output>{range?.from && range.to ? `${date(range.from)} – ${date(range.to)}` : "Choose an end date"}</output>
     </section>
   );
 }
@@ -455,23 +461,26 @@ function Release() {
       <section className="landing-pad">
         <div className="landing-row">
           <h2>Launch checklist</h2>
-          <StatusDot label={complete ? "Complete" : `${count} of ${tasks.length}`} size="sm" tone={complete ? "success" : "warning"} />
+          {complete ? (
+            <StatusDot label="Complete" size="sm" tone="success" />
+          ) : (
+            <span className="landing-copy">{`${count} of ${tasks.length}`}</span>
+          )}
         </div>
         <Progress
           aria-label="Launch progress"
           value={count}
           max={tasks.length}
           steps={tasks.length}
-          tone={complete ? "success" : "info"}
+          tone={complete ? "success" : "neutral"}
         />
         {tasks.map((task, index) => (
-          <Label className="fui-choice" key={task}>
-            <Checkbox
-              checked={done[index]}
-              onCheckedChange={(checked) => setDone(done.map((value, i) => (index === i ? checked : value)))}
-            />
-            <span>{task}</span>
-          </Label>
+          <Checkbox
+            key={task}
+            label={task}
+            checked={done[index]}
+            onCheckedChange={(checked) => setDone(done.map((value, i) => (index === i ? checked : value)))}
+          />
         ))}
       </section>
     </div>

@@ -102,6 +102,12 @@
   border-start-end-radius: var(--fui-radius-plate);
 }
 
+/* The glyph of its key stands on the line of every other text: the key's own room is part of the inset. */
+.landing-sound .fui-audio-player {
+  --inset: calc(var(--sample-pad) - (var(--fui-control-height-sm) - 1rem) / 2);
+  padding: var(--sample-pad) var(--inset) var(--inset);
+}
+
 .landing-reading {
   display: flex;
   align-items: center;
@@ -155,7 +161,7 @@
 
 .landing-docs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--fui-space-1);
 }
 
@@ -189,11 +195,16 @@
 }
 
 .landing-calendar {
+  container-type: inline-size;
   display: grid;
   justify-items: center;
   gap: var(--fui-space-2);
   padding-block: var(--sample-pad);
-  overflow-x: auto;
+}
+
+/* As large as brings the name of the month to the line of the heading. */
+.landing-calendar .fui-calendar {
+  --fui-calendar-day: min(2.75rem, (50cqi - 0.75rem * var(--months) - var(--sample-pad)) / (3.5 * var(--months) - 0.5));
 }
 
 .landing-calendar h2 {
@@ -204,11 +215,6 @@
 .landing-calendar output {
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
-}
-
-.landing-release .fui-choice:has([data-checked]) > span:last-child {
-  text-decoration: line-through;
-  color: var(--muted-foreground);
 }
 
 @media (forced-colors: active) {
