@@ -43,8 +43,8 @@ Seen on upgrading, without touching code.
   </Field>
   ```
 
-  That goes for every control of the library: the text fields, `NumberField`, `InputOTP`, `FileInput`, `Dropzone`, `Select`, `MultiSelect`, `NativeSelect`, `Combobox`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `ToggleGroup`, `ThemeSwitcher` and `EditableText`. A prop on the control wins. A control with a name of its own (`aria-label`, or a `label`) keeps it, so the label of the field names the other one.
-- The function child works as it did: `{(props) => <Input {...props} />}`. It is now for a control that is not of the library.
+  That goes for the text fields, `NumberField`, `InputOTP`, `FileInput`, `Dropzone`, `Select`, `MultiSelect`, `NativeSelect`, `Combobox`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `ToggleGroup`, `ThemeSwitcher` and `EditableText`. A prop on the control wins. A control with a name of its own (`aria-label`, or a `label`) keeps it, so the label of the field names the other one.
+- The function child works as it did: `{(props) => <Input {...props} />}`. It is now for a control that is not of the library, and for `DatePicker` and `DateRangePicker`, which do not read the field yet.
 - **`required` reaches the control.** With an element inside, and in what a function child receives, `required` is now the attribute too, so the browser holds back an empty form and says so in its own words. A form that says them itself takes `noValidate`. `Dropzone`, `Slider` and `ToggleGroup` have no such attribute: there the field only says it.
 - **`Field disabled`** turns the control off and leaves its words readable.
 - `Field` takes every prop of a `div` (`dir`, `style`, `data-*`). The ids of its parts are `<id>-label`, `<id>-description` and `<id>-error`.
@@ -135,7 +135,7 @@ Nothing new. `button-group.tsx` and `input-group.tsx` keep the line that says th
 - `docs/requests.md:63`, "one size vocabulary": answered for every control. `Badge`, `Avatar` and the rest of the library keep the scales they have.
 - `docs/requests.md:20`, a button of 44 px on a fine pointer: `size="lg"`.
 - Open, for the owner: a `NumberField` with no language given follows the browser, against the rule that nothing does. In English it would read the "1,5" of a Spanish reader as 15.
-- Open, for calendars: `DatePicker` and `DateRangePicker` have no `size`. At the default size they line up with the rest of the row.
+- Open, for calendars: `DatePicker` and `DateRangePicker` have no `size`, and take what a `Field` says from a function child only. At the default size they line up with the rest of the row.
 - Open: `FieldSet disabled` does not reach `Checkbox`, `Switch` and `RadioGroup`, which are not native controls. The set would have to become a client component.
 - Open: the plate of segmented `Tabs` slides for the arrow keys as well.
 - Stories that still write a `<label>` around a mark by hand and could take `label`: `stories/generic-patterns.stories.tsx:196`, `stories/instrument.stories.tsx:365` and `stories/agents/conversation.stories.tsx:145`.
