@@ -51,6 +51,7 @@
 ### Page chrome
 
 - **No glass.** The headers of `SiteHeader` and `WorkspaceShell` are solid, in the tone of the page. Their hairline is there while something is under them; a browser without `scroll-state` queries always draws it. `SiteHeader sticky={false}` has none. A product that made one of those lines transparent deletes the rule.
+- **A bar is 56 px (`--fui-header-height`) and its line, at every width.** `SiteHeader`, the header of `WorkspaceShell` and `SidebarInsetHeader` were 61 px on a phone or with a `CommandTrigger`. What sticks under one starts at `calc(var(--fui-header-height) + 1px)`, and what stands in one is level with the product at the top of the sidebar.
 - A `SidebarTrigger` that comes first in the header of `WorkspaceShell`, and the bar of `SidebarInsetHeader`, put the glyph on the edge of the page, over the title.
 - **`PageHeader` has a slot for the way back.** A `Breadcrumb` goes in `breadcrumb`, on a line of its own over the title. `eyebrow` is deprecated and still drawn: a fact such as a date or a count goes in `description`, and the name of a section that the navigation already shows goes away. `rg 'eyebrow=' -g '*.tsx'` finds them.
 - What is at the end of a `PageHeader` or a `SectionHeader` is centred on the title's line, a button or a word, and adds no height: a header of one line is 36 px, and 24 for a section, with it or without it. The description of a page starts 8 px under the title (it was 4).
@@ -76,7 +77,7 @@
 
   ```css
   .app-launcher { container: command / inline-size; inline-size: 14rem; margin-inline-start: auto; }
-  .app-pages { flex: 1 0 100%; margin-block: calc(var(--fui-space-2) * -1) calc(var(--fui-space-2) * -1 - 1px); }
+  .app-pages { flex: 1 0 100%; margin-block: calc(var(--fui-space-2) * -1) calc(var(--fui-space-1-5) * -1 - 1px); }
   .app-pages > .fui-tabs-list { border-color: transparent; } /* the hairline is the bar's */
   @media (max-width: 47.99rem) { .app-launcher { inline-size: var(--fui-control-height-lg); } }
   ```

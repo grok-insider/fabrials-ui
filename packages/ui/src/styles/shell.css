@@ -11,13 +11,14 @@
     padding-block-start: env(safe-area-inset-top, 0px);
     border-bottom: 1px solid var(--fui-separator);
   }
-  /* The header spans the window and anchors left, like the page under it. */
+  /* The header spans the window and anchors left, like the page under it. A bar has the height of its token with whatever stands in it up
+     to 44 px, and its line comes after, so what sticks under it knows where it ends. */
   .fui-site-header-inner {
     display: flex;
     align-items: center;
     gap: var(--fui-space-6);
     min-height: var(--fui-header-height);
-    padding: var(--fui-space-2) var(--fui-page-padding);
+    padding: var(--fui-space-1-5) var(--fui-page-padding);
   }
   .fui-site-brand {
     display: flex;
@@ -87,9 +88,9 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--fui-space-3);
-    min-height: var(--fui-header-height);
-    padding: var(--fui-space-2) var(--fui-page-padding);
-    padding-block-start: max(var(--fui-space-2), env(safe-area-inset-top, 0px));
+    min-height: calc(var(--fui-header-height) + 1px);
+    padding: var(--fui-space-1-5) var(--fui-page-padding);
+    padding-block-start: max(var(--fui-space-1-5), env(safe-area-inset-top, 0px));
     border-bottom: 1px solid var(--fui-separator);
     background: var(--background);
   }

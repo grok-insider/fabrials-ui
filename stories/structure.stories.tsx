@@ -314,7 +314,7 @@ function ItemsPage() {
 /** What a bar needs beyond its pieces: the launcher at the end, 14rem wide and an icon on a phone, and a row for the pages on its hairline. */
 const barStyles = `
 .app-launcher { container: command / inline-size; inline-size: 14rem; margin-inline-start: auto; }
-.app-pages { flex: 1 0 100%; margin-block: calc(var(--fui-space-2) * -1) calc(var(--fui-space-2) * -1 - 1px); }
+.app-pages { flex: 1 0 100%; margin-block: calc(var(--fui-space-2) * -1) calc(var(--fui-space-1-5) * -1 - 1px); }
 .app-pages > .fui-tabs-list { border-color: transparent; }
 @media (max-width: 47.99rem) { .app-launcher { inline-size: var(--fui-control-height-lg); } }
 `;

@@ -154,6 +154,28 @@ test("a name that is edited in its row has its whole ring and its whole field", 
   }
 });
 
+test("a bar is 56 px and its line at every width, with its keys on whole pixels and level with the product in the sidebar", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    for (const [id, bar] of [
+      ["patterns-product-pages--console", ".fui-workspace-header"],
+      ["patterns-product-pages--public-site", ".fui-site-header"],
+      ["tests-shell-0-12--pieces", ".fui-sidebar-inset-header"],
+    ] as const) {
+      await open(page, id, width);
+      const { height, levels } = await page.locator(bar).locator("visible=true").first().evaluate((node) => {
+        const { top, height } = node.getBoundingClientRect();
+        const keys = [...node.querySelectorAll("button")].filter((key) => key.checkVisibility()).map((key) => key.getBoundingClientRect());
+        return { height, levels: keys.map((key) => key.top + key.height / 2 - top) };
+      });
+      expect(height, `${id} ${width}`).toBe(57);
+      expect([...new Set(levels)], `${id} ${width}`).toEqual([28]);
+    }
+  }
+  await open(page, "patterns-product-pages--console");
+  const [product, trigger] = [await box(page.locator(".fui-sidebar .fui-lockup")), await box(page.locator(".fui-workspace-header > .fui-sidebar-trigger"))];
+  expect(product.cy).toBeCloseTo(trigger.cy, 0);
+});
+
 test("a header that stays is on the page's own tone, with a line only while something is under it", async ({ page }) => {
   for (const [id, header] of [["patterns-product-pages--public-site", ".fui-site-header"], ["patterns-product-pages--console", ".fui-workspace-header"]] as const) {
     await open(page, id);

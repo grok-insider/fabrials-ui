@@ -562,7 +562,7 @@
     flex: none;
     align-items: center;
     gap: var(--fui-space-1);
-    min-block-size: calc(3.5rem + env(safe-area-inset-top, 0px));
+    min-block-size: calc(var(--fui-header-height) + 1px + env(safe-area-inset-top, 0px));
     padding-block-start: env(safe-area-inset-top, 0px);
     padding-inline: calc(var(--fui-page-padding) - (var(--fui-control-height-lg) - 1rem) / 2);
     border-block-end: 1px solid var(--fui-separator);
