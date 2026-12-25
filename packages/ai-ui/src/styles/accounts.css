@@ -211,9 +211,11 @@
     min-inline-size: 6rem;
     overflow-wrap: anywhere;
   }
+  /* It keeps its side of the figure when its script reads the other way. */
   .fb-partial {
     margin-inline-end: var(--fui-space-2);
     color: var(--muted-foreground);
+    unicode-bidi: isolate;
   }
   .fb-table-note {
     margin-block-start: var(--fui-space-3);

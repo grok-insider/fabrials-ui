@@ -203,14 +203,18 @@ test("the breakdown is read by one thing at a time, chosen from the keyboard, an
   const table = consumption.getByRole("table", { name: "Consumption breakdown", exact: true });
   await expect(table.getByRole("columnheader")).toHaveText(["Model", "Requests", "Tokens", "Known cost"]);
   await expect(table.getByRole("rowheader")).toHaveText(["grok-4.7-fast", "gpt-6-sol", "grok-4.7"]);
-  const ends = await table.locator("tbody td:last-child").evaluateAll((cells) =>
-    cells.map((cell) => {
+  const ends = (side: "left" | "right") =>
+    table.locator("tbody td:last-child").evaluateAll((cells, side) => {
       const range = document.createRange();
-      range.selectNodeContents(cell.lastChild!);
-      return Math.round(range.getBoundingClientRect().right);
-    }),
-  );
-  expect(new Set(ends).size).toBe(1);
+      return cells.map((cell) => {
+        range.selectNodeContents(cell.lastChild!);
+        return Math.round(range.getBoundingClientRect()[side]);
+      });
+    }, side);
+  expect(new Set(await ends("right")).size).toBe(1);
+  // From right to left they share the other edge, whatever the script of the word that stands before one of them.
+  await table.evaluate((node) => node.setAttribute("dir", "rtl"));
+  expect(new Set(await ends("left")).size).toBe(1);
 });
 
 for (const part of Object.keys(arrived) as Part[])
@@ -327,6 +331,7 @@ test("the right-to-left frame mirrors the rows and the labels", async ({ page })
   };
   expect(await frame.locator(".fb-notice > span").first().evaluate(lastAfterFirst, "The provider did not answer.")).toBe(true);
   expect(await frame.locator("code.fb-mono").first().evaluate(lastAfterFirst, "10.0.0.7:4096/spanreed/")).toBe(true);
+  expect(await frame.locator(".fb-row-name bdi").first().evaluate(lastAfterFirst, "/home/ada/site/")).toBe(true);
 });
 
 test("on a phone whose text is twice as large, what a card says stays inside its margins", async ({ page }) => {

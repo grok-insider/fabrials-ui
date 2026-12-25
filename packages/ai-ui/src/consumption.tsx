@@ -123,7 +123,7 @@ export function ConsumptionView({
               {rows.map((row) => (
                 <TableRow key={row.key}>
                   <TableHead className="fb-row-name" scope="row">
-                    {nameOf(row.key)}
+                    <bdi>{nameOf(row.key)}</bdi>
                   </TableHead>
                   {group === "models" && <TableCell numeric>{formatCount(row.records, locale)}</TableCell>}
                   <TableCell numeric>{formatCount(row.tokens, locale)}</TableCell>

@@ -253,7 +253,7 @@ test("the days of a local log are a table with a name for each column", () => {
 test("the breakdown names its columns for what it groups by, its rows are headings, and a day is the same one in every zone", () => {
   const table = (report = REPORT) => renderToStaticMarkup(<ConsumptionView report={report} />).match(/<table.*<\/table>/)![0];
   assert.deepEqual([...table().matchAll(/<th scope="col"[^>]*>([^<]*)</g)].map((match) => match[1]), ["Day", "Tokens", "Known cost"]);
-  assert.deepEqual([...table().matchAll(/<th scope="row"[^>]*>([^<]*)</g)].map((match) => match[1]), ["Mar 10, 2026", "Mar 11, 2026"]);
+  assert.deepEqual([...table().matchAll(/<th scope="row"[^>]*><bdi>([^<]*)</g)].map((match) => match[1]), ["Mar 10, 2026", "Mar 11, 2026"]);
   assert.match(table(), /^<table[^>]*aria-label="Consumption breakdown"/);
   // A cost that lacks data says so before the figure, so that the figures share their edge.
   assert.match(table(), />partial<\/span>\$0\.78</);
