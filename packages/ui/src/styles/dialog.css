@@ -341,22 +341,17 @@
     background: transparent;
   }
   /* The command palette: a menu-sized surface, with a menu's corners and shadow. One top for its place and its height, so they cannot
-     drift apart. */
+     drift apart. It is opened by a key, a hundred times a day: it fades in 100 ms and does not travel or grow. */
   .fui-dialog.fui-command-dialog {
     --fui-command-top: min(14dvh, 9rem);
+    --fui-dialog-place: translateX(-50%);
+    top: var(--fui-command-top);
     width: min(36rem, calc(100vw - 2rem));
     max-height: calc(100dvh - var(--fui-command-top) - 1.5rem);
     padding: 0;
     overflow: hidden;
     border-radius: var(--fui-radius-lg);
     box-shadow: var(--fui-dialog-shadow, var(--fui-overlay-shadow));
-  }
-  .fui-dialog.fui-command-dialog[data-placement="center"] {
-    --fui-dialog-place: translateX(-50%);
-    top: var(--fui-command-top);
-  }
-  /* It is opened by a key, a hundred times a day: it fades in 100 ms and does not travel or grow. */
-  .fui-dialog.fui-command-dialog {
     transition-duration: var(--fui-duration-fade-exit);
   }
   @media (prefers-reduced-motion: no-preference) {

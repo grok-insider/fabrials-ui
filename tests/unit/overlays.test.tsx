@@ -190,7 +190,7 @@ test("the command dialog follows DESIGN.md: 6 px, the overlay's shadow, one top 
   assert.equal(dialog["max-height"], "calc(100dvh - var(--fui-command-top) - 1.5rem)");
   assert.equal(dialog["border-radius"], "var(--fui-radius-lg)");
   assert.equal(dialog["box-shadow"], "var(--fui-dialog-shadow, var(--fui-overlay-shadow))");
-  assert.equal(declared(styles, '.fui-dialog.fui-command-dialog[data-placement="center"]').top, "var(--fui-command-top)");
+  assert.equal(dialog.top, "var(--fui-command-top)");
 });
 
 // ------------------------------------------------------------------- Accordion

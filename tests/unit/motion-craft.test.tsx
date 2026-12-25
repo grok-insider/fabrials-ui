@@ -95,7 +95,7 @@ test("a menu's row has no transition, and the rows a pointer browses keep theirs
 test("the command palette only fades, in 100 ms, as its veil does", () => {
   assert.equal(gets([".fui-dialog", ".fui-dialog.fui-command-dialog"], "transition-duration"), "var(--fui-duration-fade-exit)");
   // Its place is the one transform it has: the rule that makes a dialog grow leaves it out.
-  assert.equal(declared(styles, '.fui-dialog.fui-command-dialog[data-placement="center"]')["--fui-dialog-place"], "translateX(-50%)");
+  assert.equal(declared(styles, ".fui-dialog.fui-command-dialog")["--fui-dialog-place"], "translateX(-50%)");
 });
 
 test("folding the sidebar has no transition of size, and its labels fade in 100 ms", () => {
