@@ -26,7 +26,6 @@ import {
   Card,
   CardDescription,
   CardTitle,
-  Kbd,
   Loading,
   Progress,
   Separator,
@@ -469,7 +468,7 @@ export const collectionsAndOverlaysSpecimens: Record<string, () => ReactNode> = 
       <div className="grid gap-0.5 rounded-lg border border-border bg-popover p-1 text-[11px] shadow-sm">
         <div className="flex items-center justify-between rounded-sm bg-accent px-2 py-0.5 text-foreground">
           <span>Duplicate</span>
-          <Kbd>⌘D</Kbd>
+          <span className="text-muted-foreground">⌘D</span>
         </div>
         <div className="px-2 py-0.5 text-muted-foreground">Archive</div>
       </div>

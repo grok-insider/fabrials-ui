@@ -106,11 +106,27 @@ Dialogs, sheets, the side panel, the drawer, confirmations, toasts, the command 
 - **Answers that arrive late.** A row that comes while something is typed is found by its text, and the keys stay on the first row until a person moves them.
 - **The keys and the focus.** The first row is named by the input from the start (`aria-activedescendant`), `onValueChange` is told without a `value` too, a page does not scroll to a list further down it when it loads, a click on a row leaves the focus in the input, Shift+Home and Shift+End select text, and Enter on a button inside a row is that button's.
 - **`CommandDialog`** needs a `<Command>` inside, as before; without it, it says so in a sentence.
-- A row has a tick only when it is given `data-checked`, and says it with `aria-checked`.
+- A row makes room for a tick only when it is given `data-checked`, and says it with `aria-checked`.
 - `CommandItem` takes `render`: `<CommandItem render={<a href="/inbox" />}>` is a link, which opens in a tab of its own with the middle button.
 - The words are the scope `command` of `LabelsProvider`: `title`, `description` and `suggestions`.
 - `value` without `onValueChange` says where the keys start; with it, the host moves them. Two rows with one `value` are one row to the keys, as before.
 - Not kept, because no product uses them: `asChild` (it is `render`) and the custom property `--cmdk-list-height`.
+
+### Menus, and the rows of every list that floats
+
+- **One row** in a menu, a context menu, a select, a combobox and a palette: 32 px, 44 under a finger (a palette's was 36). The row the keys or the pointer are on is a neutral fill and nothing else: no bar, no red plate under a destructive row, no accent tint.
+- **What ends a row ends on one line**: its keys, the arrow of a submenu, the tick. Only a row that can be on keeps room for the tick, so in a menu without them the keys go to the edge.
+- A radio row is marked with a tick, as a check row is; it was a ring. A row that is on is no bolder than the others.
+- `DropdownMenuItem variant="destructive"` is the one way to say it. `destructive` still works and is deprecated.
+- A row that is a link (`render={<a href="…" />}`) needs no rule for its colour or its underline.
+- The classes stay. The parts of `ContextMenu`, but for its trigger and its content, are the dropdown menu's under their own names.
+
+### The launcher of a palette
+
+- **`CommandTrigger` is an outline button** of the height of the buttons and fields beside it: 40 px, or `size="sm"` and `"lg"`. It was a grey fill and always 44 px. `variant="outline"` can go: it is the default.
+- In a row it is the one that gives way.
+- For its icon alone where there is little room, name the slot: `container: command / inline-size` on the element around it, which `AppHeader` used to do. Under 12rem, and with `compact`, the launcher is a square; it was an icon in the middle of a key as wide as the slot.
+- `--command-target` is gone: the height is `size`. X Tracker reads it in `tests/r2-s6-css.test.ts:280`, and its `inline-size: auto` for the launcher is the prop `fit`. AI Relay's rules for the fill and the edge of the launcher (`globals.css:348-372`) drew this look over the grey one and can go.
 
 ### The keys of a shortcut
 

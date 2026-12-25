@@ -38,10 +38,6 @@
     z-index: var(--fui-z-popover);
     outline: none;
   }
-  .fui-positioner[hidden],
-  .fui-popover[hidden] {
-    display: none !important;
-  }
   .fui-positioner:has(> .fui-truncated-text-tooltip) {
     pointer-events: none;
   }

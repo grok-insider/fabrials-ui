@@ -97,18 +97,18 @@ export const navigationAndCompositionSpecimens: Record<string, () => ReactNode> 
       <div className="grid gap-0.5 p-1 text-[10px]">
         <div className="flex items-center justify-between rounded-xs bg-accent px-2 py-0.5 text-foreground">
           <span>Design tokens</span>
-          <Kbd>⌘T</Kbd>
+          <span className="text-muted-foreground">⌘T</span>
         </div>
         <div className="flex items-center justify-between px-2 py-0.5 text-muted-foreground">
           <span>Relay keys</span>
-          <Kbd>⌘K</Kbd>
+          <span>⌘K</span>
         </div>
       </div>
     </div>
   ),
 
   "command-trigger": () => (
-    <div className="flex w-full max-w-[13rem] items-center justify-between gap-2 rounded-lg bg-card px-3 py-2 text-xs text-muted-foreground">
+    <div className="flex w-full max-w-[13rem] items-center justify-between gap-2 rounded-md border border-input px-3 py-1.5 text-xs text-muted-foreground">
       <span className="flex items-center gap-1.5">
         <Search size={12} />
         <span>Search…</span>

@@ -1,13 +1,11 @@
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Archive, Bell, ContactRound, Ellipsis, Folder, Inbox, Mail, MailOpen, Menu, PenLine, Search, Star, Trash2, Wrench } from "lucide-react";
+import { Archive, Bell, BookOpen, ContactRound, Ellipsis, Folder, Inbox, Mail, MailOpen, Menu, PenLine, Search, Star, Trash2, Wrench } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  AppHeader,
-  AppHeaderBrand,
   Badge,
   BulkActions,
   BulkActionsContent,
@@ -23,6 +21,7 @@ import {
   CommandList,
   CommandOption,
   CommandOptionList,
+  CommandSeparator,
   CommandShortcut,
   CommandTrigger,
   Field,
@@ -42,6 +41,7 @@ import {
   ToolbarButton,
   TooltipProvider,
   placeholderText,
+  useHotkeys,
   type ThemePreference,
 } from "@fabrials/ui";
 
@@ -102,30 +102,38 @@ function Block({ title, description, children }: { title: string; description?: 
 
 // ------------------------------------------------------------------ Launcher
 
-/** A slot of a given width: a container named `command`, the way the header's command slot is. */
+/** A slot of a given width: the container named `command` that the launcher answers to. */
 function Slot({ width, children }: { width: string; children: ReactNode }) {
-  return (
-    <div style={{ containerType: "inline-size", containerName: "command", width: `min(${width}, 100%)`, minWidth: 0 }}>{children}</div>
-  );
+  return <div style={{ container: "command / inline-size", width: `min(${width}, 100%)`, minWidth: 0 }}>{children}</div>;
 }
 
 function LauncherPage() {
   return (
-    <Page title="Command launcher" description="A button that looks like the field it opens. It is icon-only when its container named command is under 12rem, and hides the key hint on touch.">
-      <Block title="Default and states" description="Labelled with keys, compact (forced), disabled, and with a plain key sequence.">
-        <Frame width={480}>
+    <Page title="Command launcher" description="An outline button as wide as its place, with the words of the search and its keys. In a container named command that is under 12rem it is its icon alone.">
+      <Block title="Beside its neighbours" description="Small, default and large: the height, the edge and the corners of the buttons and the fields of its row.">
+        <Frame width={640}>
           <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
-            <CommandTrigger label="Search or run a command" keys={["mod", "K"]} />
-            <CommandTrigger label="Search or run a command" keys={["mod", "K"]} disabled />
-            <CommandTrigger label="Search or run a command" keys={["G", "K"]} sequence />
-            <CommandTrigger label="Search or run a command" />
-            <div style={{ width: "3rem" }}>
-              <CommandTrigger label="Search or run a command" keys={["mod", "K"]} compact />
-            </div>
+            {(["sm", "default", "lg"] as const).map((size) => (
+              <div key={size} style={{ display: "flex", gap: "var(--fui-space-2)" }}>
+                <CommandTrigger size={size} label="Search or run a command" keys={["mod", "K"]} />
+                <Button size={size} variant="outline">Filter</Button>
+                <CommandTrigger size={size} compact label="Search or run a command" />
+              </div>
+            ))}
           </div>
         </Frame>
       </Block>
-      <Block title="In a command slot" description="The same markup at 22, 14, 11 and 8rem: the label and keys give way to the icon under 12rem. The name stays.">
+      <Block title="States" description="Off, with keys pressed one after the other, with no keys, and as wide as its words.">
+        <Frame width={480}>
+          <div style={{ display: "grid", gap: "var(--fui-space-3)", justifyItems: "start" }}>
+            <CommandTrigger label="Search or run a command" keys={["mod", "K"]} disabled />
+            <CommandTrigger label="Search or run a command" keys={["G", "K"]} sequence />
+            <CommandTrigger label="Search or run a command" />
+            <CommandTrigger label="Search or run a command" keys={["mod", "K"]} fit />
+          </div>
+        </Frame>
+      </Block>
+      <Block title="In a slot" description="The same markup at 22, 14, 11 and 8rem: the words and the keys give way to the icon under 12rem. The name stays.">
         <Frame width={480}>
           <div style={{ display: "grid", gap: "var(--fui-space-3)", justifyItems: "start" }}>
             {["22rem", "14rem", "11rem", "8rem"].map((width) => (
@@ -136,47 +144,12 @@ function LauncherPage() {
           </div>
         </Frame>
       </Block>
-      <Block title="Long label, right to left, 358 px">
+      <Block title="Long words and right to left" description="At the width of a phone.">
         <Frame width={358}>
           <CommandTrigger label="Search mail, contacts, folders, settings and commands from one place" keys={["mod", "K"]} />
         </Frame>
         <Frame width={358} dir="rtl">
           <CommandTrigger label="ابحث أو نفّذ أمراً" keys={["mod", "K"]} />
-        </Frame>
-      </Block>
-      <Block title="In the application header" description="The command slot of AppHeader answers to the container: the launcher needs no prop.">
-        <Frame flush>
-          <AppHeader
-            brand={<AppHeaderBrand href="#">Open Email</AppHeaderBrand>}
-            command={<CommandTrigger label="Search or run a command" keys={["mod", "K"]} />}
-          />
-        </Frame>
-      </Block>
-    </Page>
-  );
-}
-
-function LauncherVariantsPage() {
-  return (
-    <Page title="Launcher look" description="variant is the button's own: secondary (the default, a grey fill) or outline (the card fill and hairline of a field).">
-      <Block title="Secondary and outline" description="Same size, same keys, same control boundary; only the fill differs. Hover, focus with Tab and the disabled state stay the button's.">
-        <Frame width={480}>
-          <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
-            <CommandTrigger label="Search or run a command" keys={["mod", "K"]} />
-            <CommandTrigger label="Search or run a command" keys={["mod", "K"]} variant="outline" />
-            <CommandTrigger label="Search or run a command" keys={["mod", "K"]} variant="outline" disabled />
-            <div style={{ width: "3rem" }}>
-              <CommandTrigger label="Search or run a command" keys={["mod", "K"]} variant="outline" compact />
-            </div>
-          </div>
-        </Frame>
-      </Block>
-      <Block title="In the application header" description="The outline launcher in the command slot.">
-        <Frame flush>
-          <AppHeader
-            brand={<AppHeaderBrand href="#">Open Email</AppHeaderBrand>}
-            command={<CommandTrigger label="Search or run a command" keys={["mod", "K"]} variant="outline" />}
-          />
         </Frame>
       </Block>
     </Page>
@@ -217,7 +190,7 @@ function SiteHeaderPage() {
         title="Launcher in a site header"
         description="The actions of a SiteHeader are a group of automatic width, so the launcher there takes the width of its content, and is icon only under 40rem."
       >
-        <Block title="fit" description="Anywhere else a launcher fills its container; fit makes it the width of its content.">
+        <Block title="fit" description="Anywhere else a launcher fills its place, and fit makes it as wide as its words.">
           <Frame width={480}>
             <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
               <CommandTrigger label="Search or run a command" keys={["mod", "K"]} />
@@ -264,7 +237,7 @@ function OptionRows({ activeIndex = 1 }: { activeIndex?: number }) {
 
 function OptionsPage() {
   return (
-    <Page title="Command rows" description="Rows for a listbox that is not cmdk, and the shared look of cmdk's own rows: the active row has the accent fill and a 2 px Stormlight bar, a disabled one is muted but still selectable.">
+    <Page title="Command rows" description="Rows for a listbox you drive yourself: the active row is a fill, a disabled one is muted but still selectable.">
       <Block title="A listbox you drive yourself" description="aria-activedescendant on your input names the active row; the row carries data-active and aria-selected.">
         <Frame width={640}>
           <OptionRows />
@@ -281,16 +254,70 @@ function OptionsPage() {
           </Frame>
         </div>
       </Block>
-      <Block title="cmdk rows, same states" description="Selected takes the bar; a cmdk disabled row stays inert (data-disabled).">
-        <Frame width={420} flush>
-          <Command label="Destinations" value="Go to Inbox">
-            <CommandInput aria-label="Search destinations" placeholder="Search destinations" />
+    </Page>
+  );
+}
+
+// -------------------------------------------------------------- Palette rows
+
+/** Every kind of row, with the keys on the one of the given value. */
+function PaletteRows({ value }: { value: string }) {
+  return (
+    <Command label="Commands" defaultValue={value}>
+      <CommandInput placeholder="Search commands" />
+      <CommandList style={{ maxHeight: "none" }}>
+        <CommandEmpty>No matching command.</CommandEmpty>
+        <CommandGroup heading="Go to">
+          <CommandItem value="inbox"><Inbox aria-hidden />Inbox<CommandShortcut>G I</CommandShortcut></CommandItem>
+          <CommandItem value="contacts"><ContactRound aria-hidden />Contacts</CommandItem>
+          <CommandItem value="archive" disabled><Archive aria-hidden />Archive<CommandShortcut>G A</CommandShortcut></CommandItem>
+          <CommandItem value="help" render={<a href="#help" />}><BookOpen aria-hidden />Help, a link</CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading="Show">
+          <CommandItem value="unread" data-checked><Mail aria-hidden />Unread only</CommandItem>
+          <CommandItem value="flagged" data-checked={false}><Star aria-hidden />Flagged only</CommandItem>
+          <CommandItem value="preview" data-checked><MailOpen aria-hidden />Preview<CommandShortcut>V</CommandShortcut></CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading="Long words">
+          <CommandItem value="rules"><Wrench aria-hidden />Rules that move messages between folders as they arrive, with a very long name</CommandItem>
+          <CommandItem value="identifier">reallylongunbrokenidentifier-ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789</CommandItem>
+        </CommandGroup>
+      </CommandList>
+    </Command>
+  );
+}
+
+function PalettePage() {
+  return (
+    <Page title="Palette rows" description="The row the keys are on is a fill. What ends a row ends on one line: its keys and its tick. A row that is off is skipped by the arrows.">
+      <Block title="Every kind of row" description="A desktop palette, a phone, and right to left. The arrows, Home, End and Enter work from the input.">
+        <Frame width={576} flush>
+          <PaletteRows value="inbox" />
+        </Frame>
+        <Frame width={358} flush>
+          <PaletteRows value="unread" />
+        </Frame>
+        <Frame width={358} dir="rtl" flush>
+          <Command label="الأوامر">
+            <CommandInput placeholder="ابحث عن أمر" />
             <CommandList>
-              <CommandGroup heading="Navigate">
-                <CommandItem value="Go to Inbox"><Inbox aria-hidden />Go to Inbox<CommandShortcut>G I</CommandShortcut></CommandItem>
-                <CommandItem value="Open Contacts"><ContactRound aria-hidden />Open Contacts</CommandItem>
-                <CommandItem value="Open Archive" disabled><Archive aria-hidden />Open Archive</CommandItem>
+              <CommandGroup heading="انتقل إلى">
+                <CommandItem><Inbox aria-hidden />الوارد<CommandShortcut>G I</CommandShortcut></CommandItem>
+                <CommandItem data-checked><Mail aria-hidden />غير المقروء فقط</CommandItem>
               </CommandGroup>
+            </CommandList>
+          </Command>
+        </Frame>
+      </Block>
+      <Block title="Nothing found">
+        <Frame width={358} flush>
+          <Command label="Commands">
+            <CommandInput placeholder="Search commands" value="zz" />
+            <CommandList>
+              <CommandEmpty>No command has these letters.</CommandEmpty>
+              <CommandItem>Inbox</CommandItem>
             </CommandList>
           </Command>
         </Frame>
@@ -303,7 +330,7 @@ function OptionsPage() {
 
 function CommandDialogPage() {
   return (
-    <Page title="Command dialog" description="10 px corners, the overlay shadow and highlight, and a height that follows the window: the top and the maximum height share one variable.">
+    <Page title="Command dialog" description="The corners and the shadow of a menu, and a height that follows the window. It fades in and does not travel: it is opened by a key.">
       <CommandDialog defaultOpen title="Command palette" description="Search for a page or an action.">
         <Command label="Command palette">
         <CommandInput placeholder="Search commands" />
@@ -322,6 +349,61 @@ function CommandDialogPage() {
         </CommandList>
         </Command>
       </CommandDialog>
+    </Page>
+  );
+}
+
+// ------------------------------------------------- The launcher and its palette
+
+const places = ["Inbox", "Drafts", "Sent", "Archive", "Spam", "Trash", "Contacts", "Calendar"];
+const actions = ["Compose a message", "Import contacts", "Export the archive", "Mark all as read", "Empty the trash", "Create a label", "Create a rule"];
+const settings = ["Appearance", "Notifications", "Signatures", "Shortcuts", "Connected accounts", "Storage"];
+
+function EveryCommand({ onRun, defaultValue }: { onRun: (name: string) => void; defaultValue?: string }) {
+  return (
+    <Command label="Command palette" defaultValue={defaultValue}>
+      <CommandInput placeholder="Search or run a command" />
+      <CommandList>
+        <CommandEmpty>No command has these letters.</CommandEmpty>
+        {Object.entries({ "Go to": places, Do: actions, Settings: settings }).map(([heading, rows]) => (
+          <CommandGroup key={heading} heading={heading}>
+            {rows.map((name) => (
+              <CommandItem key={name} onSelect={() => onRun(name)} disabled={name === "Spam"}>
+                {name}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        ))}
+      </CommandList>
+    </Command>
+  );
+}
+
+function FromTheLauncherPage() {
+  const [open, setOpen] = useState(false);
+  const [ran, setRan] = useState("none");
+  useHotkeys({ "mod+k": () => setOpen(true) });
+  const run = (name: string) => {
+    setRan(name);
+    setOpen(false);
+  };
+  return (
+    <Page title="From the launcher" description="Press the launcher or Ctrl K, type or move with the arrows, and press Enter. Escape leaves, and the focus goes back.">
+      <Block title="Over the page">
+        <Frame width={480}>
+          <CommandTrigger label="Search or run a command" keys={["mod", "K"]} onClick={() => setOpen(true)} />
+          <p role="status">Last command: {ran}</p>
+          <CommandDialog open={open} onOpenChange={setOpen}>
+            <EveryCommand onRun={run} />
+          </CommandDialog>
+        </Frame>
+      </Block>
+      <div style={{ blockSize: "60vh" }} />
+      <Block title="In the page" description="It starts on Signatures, in the middle of its list, and the page stays where it was.">
+        <Frame width={480} flush>
+          <EveryCommand onRun={setRan} defaultValue="Signatures" />
+        </Frame>
+      </Block>
     </Page>
   );
 }
@@ -526,9 +608,10 @@ function BulkPartsPage() {
 }
 
 export const Launcher: Story = { render: () => <LauncherPage /> };
-export const LauncherOutline: Story = { render: () => <LauncherVariantsPage /> };
 export const InTheSiteHeader: Story = { render: () => <SiteHeaderPage /> };
 export const Options: Story = { render: () => <OptionsPage /> };
+export const Palette: Story = { render: () => <PalettePage /> };
+export const FromTheLauncher: Story = { render: () => <FromTheLauncherPage /> };
 export const PaletteDialog: Story = { render: () => <CommandDialogPage /> };
 export const Tools: Story = { render: () => <ToolsPage /> };
 export const Bulk: Story = { render: () => <BulkPage /> };

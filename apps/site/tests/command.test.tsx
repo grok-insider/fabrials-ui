@@ -257,7 +257,7 @@ describe("a row of a Command", () => {
     expect(followed).toHaveBeenCalledTimes(1);
   });
 
-  it("has a tick only when it can be ticked, and says it", () => {
+  it("has its tick while it is on, and says whether it is", () => {
     render(
       <Palette>
         <CommandItem data-checked>Dark</CommandItem>
@@ -267,8 +267,9 @@ describe("a row of a Command", () => {
     );
     const [dark, light, more] = screen.getAllByRole("option");
     expect([dark!, light!, more!].map((row) => row.getAttribute("aria-checked"))).toEqual(["true", "false", null]);
-    expect([dark!, light!, more!].map((row) => row.querySelectorAll("svg").length)).toEqual([1, 1, 0]);
-    expect(dark!.dataset.checked).toBe("true");
+    expect([dark!, light!, more!].map((row) => row.querySelectorAll("svg").length)).toEqual([1, 0, 0]);
+    // The room for the tick is there while the row is off, so the words of the row do not move.
+    expect([dark!, light!, more!].map((row) => row.dataset.checked)).toEqual(["true", "false", undefined]);
   });
 });
 

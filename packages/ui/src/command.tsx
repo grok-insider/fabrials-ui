@@ -278,7 +278,7 @@ function CommandItem({
   /** Shown whatever is typed, in the place you gave it. */
   forceMount?: boolean;
   onSelect?: (value: string) => void;
-  /** Gives the row a tick, which shows when this is true. */
+  /** Makes room for a tick, which shows when this is true. */
   "data-checked"?: boolean;
 }) {
   const { palette } = useCommand("CommandItem");
@@ -325,7 +325,7 @@ function CommandItem({
         children: (
           <>
             {children}
-            {checked !== undefined && <CheckIcon aria-hidden className="fui-command-check" />}
+            {checked && <CheckIcon aria-hidden className="fui-command-check" />}
           </>
         ),
       }),

@@ -345,19 +345,31 @@ test("tool rows: Tab moves between the triggers; the row is one 44 px target; ty
   expect(ring).toEqual({ after: "absolute", inset: "0px" });
 });
 
-test("the launcher is icon-only in a command container under 12rem and labelled from it", async ({ page }) => {
+test("the launcher is as high as the buttons beside it and is the one that gives way; in a command container under 12rem it is a square with its name", async ({ page }) => {
+  for (const [width, heights] of [[1440, [32, 40, 44]], [390, [44, 44, 44]]] as const) {
+    await open(page, "tests-commands--launcher", width);
+    const rows = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("main section:nth-of-type(1) .fui-command-trigger:not([data-compact])")].map((launcher) => {
+        const row = launcher.parentElement!;
+        const boxes = [...row.children].map((child) => child.getBoundingClientRect());
+        return { heights: boxes.map((box) => Math.round(box.height)), over: Math.round(boxes.at(-1)!.right - row.getBoundingClientRect().right) };
+      }),
+    );
+    expect(rows).toEqual(heights.map((height) => ({ heights: [height, height, height], over: 0 })));
+  }
   await open(page, "tests-commands--launcher");
-  const rows = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>("main section:nth-of-type(2) .fui-command-trigger")].map((button) => ({
-      label: getComputedStyle(button.querySelector(".fui-command-trigger-label")!).display,
-      keys: button.querySelector(".fui-command-trigger-keys") ? getComputedStyle(button.querySelector(".fui-command-trigger-keys")!).display : null,
-      width: Math.round(button.getBoundingClientRect().width),
-    })),
+  const slots = page.locator("main section").filter({ has: page.getByRole("heading", { name: "In a slot" }) });
+  const seen = await slots.locator(".fui-command-trigger").evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const shown = (part: string) => getComputedStyle(button.querySelector(`.fui-command-trigger-${part}`)!).display !== "none";
+      const box = button.getBoundingClientRect();
+      return { words: shown("label"), keys: shown("keys"), size: [Math.round(box.width), Math.round(box.height)] };
+    }),
   );
-  expect(rows.map((row) => row.label === "none")).toEqual([false, false, true, true]);
-  expect(rows.map((row) => row.width)).toEqual([352, 224, 176, 128]);
-  const height = await page.getByRole("button", { name: "Search or run a command" }).first().evaluate((element) => element.getBoundingClientRect().height);
-  expect(height).toBeGreaterThanOrEqual(44);
+  const whole = { words: true, keys: true };
+  const icon = { words: false, keys: false, size: [40, 40] };
+  expect(seen).toEqual([{ ...whole, size: [352, 40] }, { ...whole, size: [224, 40] }, icon, icon]);
+  await expect(slots.getByRole("button", { name: "Search or run a command" })).toHaveCount(4);
 });
 
 test("the launcher in a site header is the width of its content and the header stays one row from 390 to 2560 px; fit does it elsewhere", async ({ page }) => {
@@ -379,7 +391,7 @@ test("the launcher in a site header is the width of its content and the header s
   // A wide screen: the same markup shows its label and keys, in the width of its content, still one row.
   await open(page, "tests-commands--in-the-site-header", 2560, 1315);
   const wide = await read();
-  expect(wide.header).toBe(61);
+  expect(wide.header).toBe(57);
   expect(wide.label).not.toBe("none");
   expect(wide.width).toBeGreaterThan(120);
   expect(wide.width).toBeLessThan(260);
@@ -392,15 +404,162 @@ test("the launcher in a site header is the width of its content and the header s
   expect(widths[1]).toBeLessThan(300);
 });
 
-test("command rows: the active row has the 2 px bar and the fill, a disabled row keeps its pointer", async ({ page }) => {
+/** The rows of a list by their first words: their height, how far the icon is from the middle of the first line, and how far the ink of what ends the row is from its end. */
+const rowsOf = (page: Page, selector: string, rtl = false) =>
+  page.locator(selector).evaluateAll(
+    (rows, rtl) =>
+      Object.fromEntries(
+        rows.map((row) => {
+          const box = row.getBoundingClientRect();
+          const boxOf = (node: Node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return range.getClientRects()[0];
+          };
+          const words = [...row.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim())!;
+          const line = boxOf(words);
+          const icon = row.querySelector(":scope > svg:first-child")?.getBoundingClientRect();
+          const keys = [...row.querySelectorAll(".fui-menu-shortcut, .fui-command-shortcut")].map(boxOf);
+          // The ink of a drawn mark is its path and half of its stroke, a 24th of its box.
+          const marks = [...row.querySelectorAll(".fui-menu-submenu-icon, .fui-menu-indicator svg, .fui-command-check")].map((svg) => {
+            const [path, stroke] = [svg.querySelector("path")!.getBoundingClientRect(), svg.getBoundingClientRect().width / 24];
+            return { left: path.left - stroke, right: path.right + stroke };
+          });
+          return [
+            words.textContent!.trim(),
+            {
+              height: Math.round(box.height),
+              icon: icon && Math.round(icon.top + icon.height / 2 - (line.top + line.height / 2)),
+              ends: [...keys, ...marks].map((mark) => Math.round(rtl ? mark.left - box.left : box.right - mark.right)),
+            },
+          ];
+        }),
+      ),
+    rtl,
+  );
+
+test("one row in a menu and in a palette: 32 px, 44 under a finger, the icon on the first line, and what ends a row on one line", async ({ page }) => {
+  for (const [width, height] of [[1440, 32], [390, 44]]) {
+    const [one, two] = [{ height }, { height: height + 20 }];
+    const [plain, led] = [{ ...one, icon: undefined }, { ...one, icon: 0 }];
+    const menu = {
+      Reply: { ...led, ends: [8] },
+      "Open to print, a link": { ...led, ends: [8] },
+      "Move to": { ...led, ends: [8] },
+      Preview: { ...plain, ends: [8] },
+      // Its tick comes after its keys, and the room for it is there while it is off.
+      "Unread only": { ...plain, ends: [32] },
+      Compact: { ...plain, ends: [8] },
+      Comfortable: { ...plain, ends: [] },
+      "Restore the version of last Thursday morning": { ...two, icon: 0, ends: [] },
+      Delete: { ...led, ends: [8] },
+    };
+    await open(page, "tests-behaviour--menu-rows", width);
+    expect(await rowsOf(page, ".fui-menu-item")).toEqual(menu);
+    await open(page, "tests-behaviour--menu-rows-rtl", width);
+    expect(await rowsOf(page, ".fui-menu-item", true)).toEqual(menu);
+    // The keys keep the order they are pressed in.
+    const keys = page.locator(".fui-menu-shortcut").first();
+    await expect(keys).toHaveText("⌘R");
+    expect(
+      await keys.evaluate((element) => {
+        const at = (index: number) => {
+          const range = document.createRange();
+          range.setStart(element.firstChild!, index);
+          range.setEnd(element.firstChild!, index + 1);
+          return range.getBoundingClientRect().left;
+        };
+        return at(0) < at(1);
+      }),
+    ).toBe(true);
+    await open(page, "tests-commands--palette", width);
+    const palette = await rowsOf(page, "main section:nth-of-type(1) .fui-command-item");
+    expect(palette).toMatchObject({
+      Inbox: { ...led, ends: [8] },
+      Contacts: { ...led, ends: [] },
+      Archive: { ...led, ends: [8] },
+      "Unread only": { ...led, ends: [8] },
+      "Flagged only": { ...led, ends: [] },
+      Preview: { ...led, ends: [32, 8] },
+    });
+  }
+});
+
+test("a row the keys are on is a fill and nothing else; one that is off keeps its pointer when it can say why", async ({ page }) => {
   await open(page, "tests-commands--options");
   const active = page.locator('[role="option"][data-active]').first();
-  expect(await active.evaluate((element) => getComputedStyle(element, "::before").width)).toBe("2px");
+  expect(await active.evaluate((element) => [getComputedStyle(element, "::before").content, getComputedStyle(element, "::after").content])).toEqual(["none", "none"]);
   const disabled = page.locator('[role="option"][aria-disabled="true"]').first();
   const style = await disabled.evaluate((element) => ({ cursor: getComputedStyle(element).cursor, events: getComputedStyle(element).pointerEvents }));
   expect(style).toEqual({ cursor: "not-allowed", events: "auto" });
-  const box = (await page.locator('[role="option"]').first().boundingBox())!;
-  expect(box.height).toBeGreaterThanOrEqual(44);
+});
+
+test("a palette from its launcher, by the keyboard: ready to type in, it finds, skips what is off, keeps its row in view, runs it and gives the focus back", async ({ page }) => {
+  await open(page, "tests-commands--from-the-launcher");
+  const launcher = page.getByRole("button", { name: "Search or run a command" });
+  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const input = dialog.getByRole("combobox");
+  const list = dialog.getByRole("listbox");
+  const on = list.locator('[data-selected="true"]');
+  /** Whether the whole of a part of the list is seen. */
+  const seen = (part: string) =>
+    list.evaluate((list, part) => {
+      const [box, inside] = [list.getBoundingClientRect(), list.querySelector(part)!.getBoundingClientRect()];
+      return inside.top >= box.top && inside.bottom <= box.bottom;
+    }, part);
+
+  await page.keyboard.press("Tab");
+  await expect(launcher).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(input).toBeFocused();
+  await expect(on).toHaveText("Inbox");
+  await page.keyboard.type("arch");
+  await expect(on).toHaveText("Archive");
+  await page.keyboard.press("ArrowDown");
+  await expect(on).toHaveText("Export the archive");
+  await expect(input).toHaveAttribute("aria-activedescendant", (await on.getAttribute("id"))!);
+  await page.keyboard.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("status")).toHaveText("Last command: Export the archive");
+  await expect(launcher).toBeFocused();
+
+  await page.keyboard.press("Control+k");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  for (const name of ["Drafts", "Sent", "Archive", "Trash"]) {
+    await page.keyboard.press("ArrowDown");
+    await expect(on).toHaveText(name);
+  }
+  await page.keyboard.press("End");
+  await expect(on).toHaveText("Storage");
+  expect(await seen('[data-selected="true"]')).toBe(true);
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect(on).toHaveText("Compose a message");
+  // The first row of a group brings the name of the group with it.
+  expect(await seen('[cmdk-group][data-value="Do"] [cmdk-group-heading]')).toBe(true);
+  // The rows go by under a pointer that is still, and it takes nothing.
+  await list.getByRole("option", { name: "Compose a message" }).hover();
+  await page.keyboard.press("End");
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await expect(on).toHaveText("Storage");
+  await page.keyboard.press("Home");
+  await expect(on).toHaveText("Inbox");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(launcher).toBeFocused();
+});
+
+test("a palette in the page starts on the row it is given, in view, and the page does not move", async ({ page }) => {
+  await open(page, "tests-commands--from-the-launcher", 1440, 500);
+  const row = page.locator('[cmdk-item][data-selected="true"]');
+  await expect(row).toHaveText("Signatures");
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  expect(
+    await row.evaluate((row) => {
+      const [list, box] = [row.closest("[cmdk-list]")!.getBoundingClientRect(), row.getBoundingClientRect()];
+      return box.top >= list.top && box.bottom <= list.bottom;
+    }),
+  ).toBe(true);
 });
 
 test("the command dialog: 6 px corners, and its top and maximum height share one variable", async ({ page }) => {

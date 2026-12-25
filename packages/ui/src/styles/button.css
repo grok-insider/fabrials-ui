@@ -175,46 +175,6 @@
       aspect-ratio: 1;
     }
   }
-  /* The launcher looks like the field it opens, and its edge answers a pointer as a field's does. Two classes, because the
-     button sets its colours on [data-variant]. */
-  .fui-button.fui-command-trigger {
-    --command-target: var(--fui-control-height-lg);
-    --fui-button-bg: var(--fui-field);
-    --fui-button-hover: var(--fui-field);
-    --fui-button-press: var(--accent);
-    --fui-button-border: var(--fui-control-border);
-    justify-content: flex-start;
-    gap: var(--fui-space-2);
-    inline-size: 100%;
-    min-inline-size: var(--command-target);
-    min-block-size: var(--command-target);
-    padding-inline: var(--fui-space-3);
-    color: var(--muted-foreground);
-    font-weight: var(--fui-weight-regular);
-  }
-  @media (hover: hover) {
-    .fui-button.fui-command-trigger:hover:not(:disabled) {
-      --fui-button-border: var(--fui-control-border-strong);
-      color: var(--foreground);
-    }
-  }
-  /* fit: the width of its content. The launcher's 100% is cyclic in a group of automatic width (a flex row that sizes itself from
-     its children): the header of fabrials.com went from 57 to 105 px wide. The actions of SiteHeader are such a group, so the
-     launcher there is fit without the prop. */
-  .fui-button.fui-command-trigger[data-fit] {
-    inline-size: auto;
-  }
-  /* Icon only: forced with compact, or by the command slot of AppHeader (a container named "command") when it is under 12rem. */
-  .fui-button.fui-command-trigger[data-compact] {
-    justify-content: center;
-    padding-inline: 0;
-  }
-  @container command (max-width: 11.99rem) {
-    .fui-button.fui-command-trigger {
-      justify-content: center;
-      padding-inline: 0;
-    }
-  }
   .fui-button-group {
     display: inline-flex;
     align-items: stretch;

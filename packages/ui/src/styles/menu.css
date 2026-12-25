@@ -1,4 +1,4 @@
-/* Menu, ContextMenu, Command and its launcher. */
+/* Menu and ContextMenu, whose plate and rows the lists of Select, Combobox and MultiSelect wear, Command and its launcher. */
 @layer components {
   .fui-menu.fui-multi-select-popup {
     display: grid;
@@ -10,9 +10,6 @@
     gap: var(--fui-space-2-5);
     padding-inline-end: var(--fui-space-3);
     cursor: pointer;
-  }
-  .fui-menu-item.fui-multi-select-item[data-selected] {
-    font-weight: var(--fui-weight-regular);
   }
   /* A row's icons are muted 16 px glyphs; the tick is the checkbox's own 12 px mark in the key's ink. */
   .fui-menu-item .fui-checkbox.fui-multi-select-box svg {
@@ -35,87 +32,113 @@
     backdrop-filter: var(--fui-overlay-filter);
     outline: none;
   }
-  .fui-menu-item {
+  /* One row for every list that floats: 32 px, and 44 under a finger. */
+  .fui-menu-item,
+  .fui-command-item {
     position: relative;
     display: flex;
     align-items: center;
     gap: var(--fui-space-2);
-    min-height: 2rem;
+    min-inline-size: 0;
     padding: var(--fui-space-1-5) var(--fui-space-2);
-    padding-inline-end: 2rem;
     border-radius: var(--fui-radius-sm);
+    color: inherit;
     font: inherit;
     font-size: var(--fui-text-sm);
     line-height: var(--fui-leading-sm);
+    overflow-wrap: anywhere;
+    text-decoration: none;
     outline: none;
     cursor: default;
     user-select: none;
   }
-  .fui-menu-item svg {
+  .fui-menu-item svg,
+  .fui-command-item svg {
+    flex-shrink: 0;
     width: 1rem;
     height: 1rem;
-    flex-shrink: 0;
     color: var(--muted-foreground);
   }
-  .fui-menu-item[data-highlighted] {
-    background: var(--accent);
-    color: var(--accent-foreground);
-  }
-  .fui-menu-item[data-highlighted] svg {
-    color: currentColor;
+  /* The icon of a row stands on the first line of its words. */
+  .fui-menu-item > svg:first-child,
+  .fui-command-item > svg:first-child {
+    align-self: flex-start;
+    margin-block-start: 0.125rem;
   }
   .fui-menu-item[data-destructive],
   .fui-menu-item[data-destructive] svg {
     color: var(--fui-danger-ink);
   }
-  .fui-menu-item[data-destructive][data-highlighted] {
-    background: color-mix(in oklab, var(--destructive) var(--fui-tint-strength), transparent);
+  /* The row the keys or the pointer are on is a fill, and nothing else in it changes. */
+  .fui-menu-item[data-highlighted],
+  .fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"]) {
+    background: var(--fui-fill);
   }
-  .fui-menu-item[data-selected],
-  .fui-menu-item[data-checked] {
-    font-weight: var(--fui-weight-medium);
+  @media (forced-colors: active) {
+    .fui-menu-item[data-highlighted],
+    .fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+  /* What ends a row ends on one line: its keys, the arrow of a submenu, the tick of a row that is on. The arrow and the tick stand
+     further out by the air they have inside their own boxes. Only a row that can be on keeps room for the tick. */
+  .fui-menu-item:where([role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]),
+  .fui-command-item[data-checked] {
+    padding-inline-end: 2rem;
+  }
+  .fui-menu-indicator,
+  .fui-command-item .fui-command-check {
+    position: absolute;
+    inset-inline-end: calc(var(--fui-space-2) - 0.125rem);
+    color: var(--brand-ink);
   }
   .fui-menu-indicator {
-    position: absolute;
-    inset-inline-end: var(--fui-space-2);
     display: flex;
-    color: var(--brand-ink);
   }
   .fui-menu-indicator svg {
-    color: var(--brand-ink);
+    color: inherit;
   }
-  /* The entry's words give way; its shortcut stays whole beside them. */
-  .fui-menu-shortcut {
+  .fui-menu-item .fui-menu-submenu-icon {
+    margin-inline: auto -0.3125rem;
+  }
+  /* The submenu opens at the inline end, so in a right-to-left page its arrow points the other way. The menu is portaled out of the
+     page's `dir`, so the direction arrives as an attribute from Base UI's provider. */
+  .fui-menu-submenu-icon[data-direction="rtl"],
+  .fui-menu-submenu-icon:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  /* The words of a row give way; its keys stay whole, and in the order they are pressed in a line that runs the other way. */
+  .fui-menu-shortcut,
+  .fui-command-shortcut {
+    flex: none;
     margin-inline-start: auto;
     padding-inline-start: var(--fui-space-4);
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
-    letter-spacing: 0.04em;
-    flex: none;
-    overflow-wrap: normal;
+    unicode-bidi: plaintext;
     white-space: nowrap;
   }
-  .fui-menu-label {
-    display: block;
+  .fui-menu-label,
+  .fui-command-group [cmdk-group-heading] {
+    min-inline-size: 0;
     padding: var(--fui-space-2) var(--fui-space-2) var(--fui-space-1);
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
     font-weight: var(--fui-weight-medium);
+    overflow-wrap: anywhere;
   }
-  .fui-menu-separator,
-  .fui-menu .fui-separator {
+  .fui-menu .fui-separator,
+  .fui-command-separator {
+    height: 1px;
     margin: var(--fui-space-1) calc(var(--fui-space-1) * -1);
+    background: var(--fui-separator);
   }
-  /* Submenus, select scroll arrows, alert dialog media, key groups */
-  .fui-menu-item .fui-menu-submenu-icon {
-    margin-inline-start: auto;
-    color: var(--muted-foreground);
-  }
-  /* The submenu opens at the inline end, so in a right-to-left page its chevron points the other way. The menu is portaled
-     out of the page's `dir`, so the direction arrives as an attribute from Base UI's provider. */
-  .fui-menu-submenu-icon[data-direction="rtl"],
-  .fui-menu-submenu-icon:dir(rtl) {
-    transform: scaleX(-1);
+  /* The rows of a select scroll inside its box, between its two keys: the box stays put, and the keys are drawn over the ends of the
+     list on the surface of the menu. */
+  .fui-menu.fui-select-popup {
+    position: relative;
+    overflow: hidden;
   }
   .fui-menu-scroll-arrow {
     display: flex;
@@ -125,34 +148,11 @@
     color: var(--muted-foreground);
     cursor: default;
   }
-  /* A select's rows scroll inside its box, between its two keys: the box itself stays put, and the keys are drawn over the
-     ends of the list (Base UI positions them absolutely) on the menu's own surface.
-     0.12: before this the popup scrolled and the keys, written among the rows, never rendered. */
-  .fui-menu.fui-select-popup {
-    position: relative;
-    overflow: hidden;
-  }
   .fui-menu-scroll-arrow-up {
     top: 0;
   }
   .fui-menu-scroll-arrow-down {
     bottom: 0;
-  }
-  .fui-menu[hidden] {
-    display: none !important;
-  }
-  @media (forced-colors: active) {
-    /* A row of a menu, a context menu or a select is marked by a tint that is gone: an outline in Highlight, as a row of the
-       combobox and of a command list. */
-    .fui-menu-item[data-highlighted] {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
-    }
-  }
-  .fui-menu-item,
-  .fui-menu-label {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
   }
   .fui-context-menu-trigger {
     -webkit-touch-callout: none;
@@ -171,11 +171,10 @@
     align-items: center;
     gap: var(--fui-space-2);
     padding: 0 var(--fui-space-3);
-    border-bottom: 1px solid var(--border);
-    transition: box-shadow var(--fui-duration) var(--fui-ease);
+    border-block-end: 1px solid var(--fui-separator);
   }
   .fui-command-input-wrapper:focus-within {
-    box-shadow: inset 0 -1px 0 var(--fui-focus);
+    border-block-end-color: var(--fui-focus);
   }
   .fui-command-input-icon {
     flex-shrink: 0;
@@ -187,6 +186,7 @@
     flex: 1;
     min-width: 0;
     height: 2.75rem;
+    padding: 0;
     border: 0;
     background: transparent;
     color: inherit;
@@ -210,53 +210,6 @@
     font-size: var(--fui-text-sm);
     text-align: center;
   }
-  .fui-command-group [cmdk-group-heading] {
-    padding: var(--fui-space-2) var(--fui-space-2) var(--fui-space-1);
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    font-weight: var(--fui-weight-medium);
-  }
-  .fui-command-item {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--fui-space-2);
-    min-height: 2.25rem;
-    padding: 0 var(--fui-space-2);
-    border-radius: var(--fui-radius-sm);
-    font-size: var(--fui-text-sm);
-    cursor: default;
-    user-select: none;
-  }
-  .fui-command-item svg {
-    flex-shrink: 0;
-    width: 1rem;
-    height: 1rem;
-    color: var(--muted-foreground);
-  }
-  /* The active row: cmdk's selection, or the virtual focus of a listbox that is not cmdk (data-active, aria-selected). The fill
-     and the 2 px Stormlight bar are the house mark of the current row (0.8; before it the fill alone). */
-  .fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"]) {
-    background: var(--accent);
-    color: var(--accent-foreground);
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-  }
-  .fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"])::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    inline-size: var(--fui-bar);
-    background: var(--brand-ink);
-    pointer-events: none;
-  }
-  @media (forced-colors: active) {
-    .fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"]) {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
-    }
-  }
   .fui-command-item[data-disabled="true"] {
     opacity: 0.5;
     pointer-events: none;
@@ -269,30 +222,26 @@
   .fui-command-item[aria-disabled="true"]:not([data-disabled="true"]) .fui-command-option-label {
     color: var(--muted-foreground);
   }
-  .fui-command-check {
-    margin-inline-start: auto;
-    opacity: 0;
-  }
-  .fui-command-item[data-checked="true"] .fui-command-check {
-    opacity: 1;
-    color: var(--brand-ink);
-  }
-  .fui-command-item:has(.fui-command-shortcut) .fui-command-check {
-    display: none;
-  }
-  .fui-command-shortcut {
-    margin-inline-start: auto;
-    color: var(--muted-foreground);
-    font-size: var(--fui-text-xs);
-    letter-spacing: 0.04em;
-  }
-  .fui-command-separator {
-    height: 1px;
-    margin: var(--fui-space-1) calc(var(--fui-space-1) * -1);
-    background: var(--border);
+  /* In a palette over the page the focus is in the input from the first moment to the last: the caret says it. */
+  .fui-command-dialog .fui-command-input-wrapper {
+    border-block-end-color: var(--fui-separator);
   }
   .fui-command-dialog .fui-command {
     border-radius: 0;
+  }
+  /* The launcher of a palette: an outline button as wide as its place, with the words of the search at its start and the keys at its
+     end. In a row it is the one that gives way. In a container named `command` that is under 12rem it is its icon alone, as it is with
+     `compact`. */
+  .fui-button.fui-command-trigger {
+    flex-shrink: 9999;
+    justify-content: flex-start;
+    inline-size: 100%;
+    min-inline-size: 0;
+    color: var(--muted-foreground);
+    font-weight: var(--fui-weight-regular);
+  }
+  .fui-button.fui-command-trigger[data-fit] {
+    inline-size: auto;
   }
   .fui-command-trigger-label {
     min-inline-size: 0;
@@ -309,12 +258,25 @@
       display: none;
     }
   }
-  .fui-command-trigger[data-compact] :is(.fui-command-trigger-label, .fui-command-trigger-keys) {
+  .fui-button.fui-command-trigger[data-compact] {
+    flex-shrink: 0;
+    justify-content: center;
+    inline-size: auto;
+    aspect-ratio: 1;
+    padding-inline: 0;
+  }
+  .fui-command-trigger[data-compact] > :is(.fui-command-trigger-label, .fui-command-trigger-keys) {
     display: none;
   }
   @container command (max-width: 11.99rem) {
-    .fui-command-trigger-label,
-    .fui-command-trigger-keys {
+    .fui-button.fui-command-trigger {
+      flex-shrink: 0;
+      justify-content: center;
+      inline-size: auto;
+      aspect-ratio: 1;
+      padding-inline: 0;
+    }
+    .fui-command-trigger > :is(.fui-command-trigger-label, .fui-command-trigger-keys) {
       display: none;
     }
   }
@@ -410,7 +372,7 @@
   @media (max-width: 767px), (pointer: coarse) {
     .fui-menu-item,
     .fui-command-item {
-      min-height: 2.75rem;
+      padding-block: var(--fui-space-3);
     }
     .fui-command-input {
       font-size: 1rem;

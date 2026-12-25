@@ -99,8 +99,10 @@ test("a header that is said and not shown is the clipped pixel and nothing else"
   assert.equal(rules.at(-1)?.selectors[0], ".fui-dialog .fui-dialog-header.fui-sr-only");
 });
 
-test("a kept-mounted overlay is hidden with display none, which beats any rule that sets display", () => {
-  for (const part of ["dialog", "backdrop", "positioner", "popover", "menu"]) assert.equal(declared(styles, `.fui-${part}[hidden]`).display, "none !important", part);
+test("a kept-mounted overlay is hidden: what Base UI marks is a dialog, which beats its own display, or a positioner, which has none", () => {
+  for (const part of ["dialog", "backdrop"]) assert.equal(declared(styles, `.fui-${part}[hidden]`).display, "none !important", part);
+  for (const { selectors, declarations } of styleRules(styles))
+    if (selectors.some((selector) => selector.includes(".fui-positioner"))) assert.ok(!declarations.some(([property]) => property === "display"), String(selectors));
 });
 
 test("the X is a logical inset, and only a dialog that draws one keeps room for it", () => {
@@ -117,8 +119,8 @@ test("CommandTrigger: server markup is exact (Ctrl), the key hint is aria-hidden
   assert.match(html, /aria-label="Search or run a command"/);
   assert.match(html, /aria-keyshortcuts="Control\+K Meta\+K"/);
   assert.match(html, /<kbd class="fui-kbd-group fui-command-trigger-keys" aria-hidden="true"><kbd class="fui-kbd">Ctrl<\/kbd><kbd class="fui-kbd">K<\/kbd><\/kbd>/);
-  assert.match(html, /class="fui-button fui-command-trigger"/);
-  assert.match(html, /data-variant="secondary"/);
+  assert.match(html, /data-variant="outline" data-size="default"[^>]*class="fui-button fui-command-trigger"/);
+  assert.match(renderToStaticMarkup(<CommandTrigger label="Go" size="sm" variant="ghost" />), /data-variant="ghost" data-size="sm"/);
   assert.match(html, /<span class="fui-command-trigger-label">Search or run a command<\/span>/);
   const compact = renderToStaticMarkup(<CommandTrigger label="Search" name="Search or run a command" compact shortcut={false} keys={["mod", "K"]} />);
   assert.match(compact, /data-compact="true"/);
@@ -132,10 +134,18 @@ test("CommandTrigger: server markup is exact (Ctrl), the key hint is aria-hidden
   assert.doesNotMatch(sequence, /aria-keyshortcuts/);
 });
 
-test("the launcher goes icon-only inside a container named command, and hides the key hint on coarse pointers", () => {
-  assert.equal(declared(styles, ".fui-command-trigger-label", "@container command (max-width: 11.99rem)").display, "none");
-  assert.equal(declared(styles, ".fui-button.fui-command-trigger")["--fui-button-border"], "var(--fui-control-border)");
+test("the launcher is its icon in a square, with `compact` and in a narrow container named command, and hides its keys from a finger", () => {
+  const narrow = "@container command (max-width: 11.99rem)";
+  const words = ":is(.fui-command-trigger-label, .fui-command-trigger-keys)";
+  const square = declared(styles, ".fui-button.fui-command-trigger", narrow);
+  assert.deepEqual([square["aspect-ratio"], square["inline-size"]], ["1", "auto"]);
+  assert.deepEqual(declared(styles, ".fui-button.fui-command-trigger[data-compact]"), square);
+  assert.equal(declared(styles, `.fui-command-trigger > ${words}`, narrow).display, "none");
+  assert.equal(declared(styles, `.fui-command-trigger[data-compact] > ${words}`).display, "none");
   assert.equal(declared(styles, ".fui-command-trigger-keys", "(pointer: coarse)").display, "none");
+  // Its fill, its edge and its height are the button's: it sets none.
+  const own = styleRules(styles).filter(({ selectors }) => selectors.some((selector) => selector.includes(".fui-command-trigger"))).flatMap(({ declarations }) => declarations);
+  for (const [property] of own) assert.doesNotMatch(property, /^--fui-button|background|border|height|block-size/, property);
 });
 
 test("CommandTrigger fit: data-fit sets the width of its content, and the actions of SiteHeader do it without the prop, icon only on a phone", () => {
@@ -145,8 +155,7 @@ test("CommandTrigger fit: data-fit sets the width of its content, and the action
   const inHeader = ".fui-site-actions .fui-button.fui-command-trigger";
   for (const fit of [".fui-button.fui-command-trigger[data-fit]", inHeader]) assert.equal(declared(styles, fit)["inline-size"], "auto", fit);
   const phone = declared(styles, inHeader, "(max-width: 39.99rem)");
-  assert.equal(phone["justify-content"], "center");
-  assert.equal(phone["padding-inline"], "0");
+  assert.deepEqual([phone["justify-content"], phone["padding-inline"], phone["aspect-ratio"]], ["center", "0", "1"]);
   assert.equal(declared(styles, ".fui-site-actions .fui-command-trigger :is(.fui-command-trigger-label, .fui-command-trigger-keys)", "(max-width: 39.99rem)").display, "none");
 });
 
@@ -166,12 +175,29 @@ test("CommandOption: role, selection, disabled and the slots", () => {
   assert.match(html, /<span class="fui-command-option-keys"><kbd>G<\/kbd><\/span>/);
 });
 
-test("command rows: the active alias has the fill and the 2 px bar, a disabled row is muted but not inert, cmdk keeps its own", () => {
-  const active = '.fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"])';
-  assert.equal(declared(styles, active).background, "var(--accent)");
-  const bar = declared(styles, `${active}::before`);
-  assert.equal(bar["inline-size"], "var(--fui-bar)");
-  assert.equal(bar.background, "var(--brand-ink)");
+test("a row of a menu and a row of a palette are one row: a fill says where the keys are, and in forced colours an outline does", () => {
+  const command = '.fui-command-item:is([data-selected="true"], [data-active], [aria-selected="true"])';
+  assert.deepEqual(declared(styles, ".fui-menu-item"), declared(styles, ".fui-command-item"));
+  for (const row of [".fui-menu-item[data-highlighted]", command]) {
+    assert.deepEqual(declared(styles, row), { background: "var(--fui-fill)" }, row);
+    assert.deepEqual(declared(styles, row, "(forced-colors: active)"), { outline: "2px solid Highlight", "outline-offset": "-2px" }, row);
+  }
+  // One sign per state: no bar at the side, no weight, no colour of its own for the icon of the row.
+  for (const { selectors, declarations } of styleRules(family("ui", "menu"))) {
+    if (!selectors.some((selector) => /fui-(menu|command)-item/.test(selector))) continue;
+    assert.doesNotMatch(String(selectors), /::before|data-(highlighted|selected)[^,]* svg/);
+    assert.ok(!declarations.some(([property]) => property === "font-weight" || property === "box-shadow"), String(selectors));
+  }
+});
+
+test("only a row that can be on keeps room for the tick, and what ends a row ends on one line", () => {
+  assert.equal(declared(styles, ".fui-menu-item").padding, "var(--fui-space-1-5) var(--fui-space-2)");
+  const can = '.fui-menu-item:where([role="menuitemcheckbox"], [role="menuitemradio"], [role="option"])';
+  for (const row of [can, ".fui-command-item[data-checked]"]) assert.deepEqual(declared(styles, row), { "padding-inline-end": "2rem" }, row);
+  for (const keys of [".fui-menu-shortcut", ".fui-command-shortcut"]) assert.equal(declared(styles, keys)["margin-inline-start"], "auto", keys);
+});
+
+test("command rows that are not Command's: a disabled one is muted but not inert, and Command keeps its own", () => {
   const soft = declared(styles, '.fui-command-item[aria-disabled="true"]:not([data-disabled="true"])');
   assert.equal(soft.cursor, "not-allowed");
   assert.equal(soft["pointer-events"], undefined);

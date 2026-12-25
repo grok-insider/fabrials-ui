@@ -30,6 +30,8 @@ const stories: Story[] = [
   { id: "tests-toast--notices-rtl", slug: "toast-notices-rtl", ready: ".fui-toast" },
   { id: "tests-toast--kinds", slug: "toast-kinds", ready: ".fui-toast" },
   { id: "foundations-motion--vocabulary", slug: "motion-vocabulary" },
+  { id: "tests-behaviour--menu-rows", slug: "menu-rows", ready: ".fui-menu" },
+  { id: "tests-behaviour--menu-rows-rtl", slug: "menu-rows-rtl", ready: ".fui-menu" },
   { id: "tests-parts--display", slug: "parts-display" },
   { id: "tests-parts--table-and-item", slug: "parts-table-and-item" },
   { id: "tests-parts--commands", slug: "parts-commands" },
