@@ -187,7 +187,8 @@ function useTextWidth(ref: RefObject<HTMLElement | null>) {
     const read = () => {
       const { fontFamily, fontSize, fontWeight } = getComputedStyle(ref.current!);
       setTextWidth(() => (text: string) => {
-        pen ??= document.createElement("canvas").getContext("2d")!;
+        pen ??= document.createElement("canvas").getContext("2d");
+        if (!pen) return 7 * text.length; // there is no canvas in the page a product's own tests draw in
         pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
         return pen.measureText(text.replace(/\d/g, "0")).width;
       });

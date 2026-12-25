@@ -1,0 +1,29 @@
+// @vitest-environment jsdom
+// A chart where a product's own tests draw it: jsdom gives nothing a width, unless the test does, and has no canvas to measure a text.
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, render } from "@testing-library/react";
+import { SeriesChart } from "@fabrials/ui";
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+const days = [
+  { day: "Mon", requests: 4 },
+  { day: "Tue", requests: 9 },
+];
+const chart = <SeriesChart caption="Requests per day" data={days} series={[{ key: "requests" }]} xKey="day" />;
+const words = (container: HTMLElement) => [...container.querySelectorAll(".fui-chart-plot text")].map((text) => text.textContent);
+
+it("with no width there is no drawing yet, and the table has every value", () => {
+  const { container } = render(chart);
+  expect(words(container)).toEqual([]);
+  expect(container.querySelector("table")!.textContent).toContain("Tue9");
+});
+
+it("with a width and no canvas the scale and the names are drawn", () => {
+  vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(600);
+  const { container } = render(chart);
+  expect(words(container)).toEqual(expect.arrayContaining(["0", "10", "Mon", "Tue"]));
+});
