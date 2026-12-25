@@ -86,7 +86,7 @@ function Board({ height = 300, ...props }: ConversationProps & { height?: number
 
 function MeasureExample() {
   return (
-    <Board height={420}>
+    <Board height={460}>
       <ConversationContent measure>
         <ChatMessage from="user">Which layers does the cascade use?</ChatMessage>
         <ChatMessage from="assistant">

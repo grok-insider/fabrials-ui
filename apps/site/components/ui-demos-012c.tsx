@@ -158,11 +158,25 @@ function ConversationDemo() {
       <div style={{ blockSize: "28rem" }}>
         <Conversation stickKey={turns.length}>
           <ConversationContent measure>
-            {turns.map((turn, index) => (
-              <ChatMessage from={turn.from} key={turn.id} streaming={coming.length > 0 && index === turns.length - 1}>
-                {turn.from === "user" ? turn.body : <Answer>{turn.body}</Answer>}
-              </ChatMessage>
-            ))}
+            {turns.map((turn, index) => {
+              const last = index === turns.length - 1;
+              const arriving = last && coming.length > 0;
+              return (
+                <ChatMessage
+                  actions={
+                    <MessageActions>
+                      <CopyMessageAction text={turn.body} />
+                    </MessageActions>
+                  }
+                  from={turn.from}
+                  key={turn.id}
+                  pinActions={last && !arriving}
+                  streaming={arriving}
+                >
+                  {turn.from === "user" ? turn.body : <Answer>{turn.body}</Answer>}
+                </ChatMessage>
+              );
+            })}
           </ConversationContent>
           <ConversationCheckpoints />
           <ConversationScrollButton />
