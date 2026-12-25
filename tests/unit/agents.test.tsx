@@ -191,7 +191,7 @@ test("an upload with a progress is a progressbar with a ring, and a finished one
   );
   assert.match(uploading, /role="progressbar"/);
   assert.match(uploading, /aria-valuenow="64"/);
-  assert.match(uploading, /fui-attachment-ring/);
+  assert.match(uploading, /class="fui-attachment-ring" data-skeleton="hide"/);
   assert.match(uploading, /stroke-dashoffset:36/);
   const done = renderToStaticMarkup(<AttachmentChip item={{ id: "a", name: "q3.xlsx", mediaType: "application/pdf", status: "ready", progress: 1 }} variant="grid" />);
   assert.match(done, /<span aria-hidden="true" class="fui-attachment-tag">XLSX<\/span>/);

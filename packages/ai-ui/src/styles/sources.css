@@ -177,9 +177,8 @@
     max-inline-size: max-content;
     color: var(--muted-foreground);
   }
-  /* A host and a path are parts of an address: they read left to right in any page, the host before the path, and stay
-     beside what they belong to. */
-  :is(.fui-source-card .fui-source-meta, .fui-search-result-host, .fui-search-result-path):dir(rtl) {
+  /* A host and a path are parts of an address: they read left to right in any page, and stay beside the title. */
+  .fui-source-meta:dir(rtl) {
     direction: ltr;
     text-align: end;
   }
@@ -223,10 +222,10 @@
     display: flex;
     gap: var(--fui-space-1);
   }
-  :is(.fui-sources-trigger, .fui-activity-trigger):hover > .fui-activity-chevron {
-    opacity: 1;
+  .fui-sources-trigger > .fui-activity-chevron {
+    color: inherit;
   }
-  :is(.fui-sources-trigger, .fui-activity-trigger)[data-panel-open] > .fui-activity-chevron {
+  .fui-sources-trigger[data-panel-open] > .fui-activity-chevron {
     rotate: 180deg;
   }
   .fui-sources-grid {

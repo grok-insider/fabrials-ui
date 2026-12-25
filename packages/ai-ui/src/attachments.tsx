@@ -66,7 +66,7 @@ const ICONS = {
 /** The light an upload draws along the edge of its tile: it closes clockwise as the file goes up. */
 function UploadRing({ percent }: { percent: number }) {
   return (
-    <svg aria-hidden="true" className="fui-attachment-ring">
+    <svg aria-hidden="true" className="fui-attachment-ring" data-skeleton="hide">
       <rect height="100%" pathLength={100} rx={3} style={{ strokeDashoffset: 100 - percent }} width="100%" />
     </svg>
   );

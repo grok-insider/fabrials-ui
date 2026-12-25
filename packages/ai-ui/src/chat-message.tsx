@@ -123,7 +123,7 @@ export function ChatMessage({
     >
       <div className={classes("fui-chat-message-body", bodyClassName)} ref={stream.body}>
         {children}
-        {hasCaret ? <span aria-hidden="true" className="fui-stream-caret" ref={stream.caret} /> : null}
+        {hasCaret ? <span aria-hidden="true" className="fui-stream-caret" data-skeleton="hide" ref={stream.caret} /> : null}
       </div>
       {error ? <MessageFailure>{error}</MessageFailure> : null}
       {actions}

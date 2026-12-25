@@ -142,7 +142,7 @@ test("code and mathematics stay left to right; marks and arrows that draw a dire
   assert.deepEqual(turned('.fui-agent-mark[data-variant="wave"]:dir(rtl)'), { scale: "-1 1" });
   assert.deepEqual(turned(".fui-search-step-open:dir(rtl)"), { scale: "-1 1" });
   // An address reads left to right, its host before its path.
-  assert.deepEqual(turned(":is(.fui-source-card .fui-source-meta, .fui-search-result-host, .fui-search-result-path):dir(rtl)"), { direction: "ltr", "text-align": "end" });
+  assert.deepEqual(turned(".fui-source-meta:dir(rtl)"), { direction: "ltr", "text-align": "end" });
 });
 
 test("the older chat pieces have a form in forced colors", () => {
