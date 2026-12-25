@@ -25,7 +25,7 @@ export type ThemeConfig = {
   themeColor: ThemeColor | null;
 };
 
-export const THEME_STORAGE_KEY = "theme";
+const THEME_STORAGE_KEY = "theme";
 
 export function themeConfig({ defaultTheme = "system", storageKey = THEME_STORAGE_KEY, attribute = "class", themeColor }: ThemeOptions = {}): ThemeConfig {
   return { defaultTheme, storageKey, attribute, themeColor: themeColor ? { light: themeColor.light, dark: themeColor.dark } : null };

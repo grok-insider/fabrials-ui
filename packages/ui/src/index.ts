@@ -65,7 +65,23 @@ export * from "./spinner";
 export * from "./toaster";
 export * from "./kbd";
 export * from "./number-ticker";
-export * from "./chart";
+export {
+  ChartLegend,
+  ColorRamp,
+  LegendItem,
+  SeriesChart,
+  Swatch,
+  type ChartLegendProps,
+  type ChartSeries,
+  type ColorRampLabels,
+  type ColorRampMark,
+  type ColorRampProps,
+  type LegendItemProps,
+  type SeriesChartLabels,
+  type SeriesChartProps,
+  type SwatchPattern,
+  type SwatchProps,
+} from "./chart";
 export * from "./brand";
 export * from "./stat";
 export type { StatLabels } from "./stat-trend";
@@ -96,7 +112,7 @@ export type { DitherSize, DitherTone } from "./dither";
 export * from "./dither-brand";
 export * from "./code-panel";
 export * from "./language-icon";
-export * from "./activity-strip";
+export { ActivityStrip, type ActivityCell, type ActivityStripProps } from "./activity-strip";
 export * from "./timeline";
 export * from "./relative-time";
 export * from "./nav-tabs";
@@ -144,7 +160,7 @@ export * from "./hotkeys";
 export * from "./use-hotkeys";
 export * from "./use-element-size";
 export * from "./error-boundary";
-export * from "./resolve-color";
+export { resolveColor } from "./resolve-color";
 export * from "./use-resolved-tokens";
 export * from "./bidi";
 export * from "./foreign-text";
@@ -166,7 +182,7 @@ export {
   type CountdownTone,
 } from "./countdown-logic";
 export * from "./countdown";
-export * from "./theme-script";
+export { themeInitScript, type ResolvedTheme, type ThemeAttribute, type ThemeColor, type ThemeOptions } from "./theme-script";
 export * from "./theme-provider";
 export * from "./state-page";
 export * from "./action-bar";

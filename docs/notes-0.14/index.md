@@ -26,6 +26,11 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `packageCommand`, `PACKAGE_MANAGERS`, `PackageManager` | `PackageInstall` writes the command of each package manager |
 | `segmentText`, `diffWords`, `TextSegment` | `MarkedText` cuts a text by its `ranges`; `TextDiff` compares `before` with `after`, or draws the `parts` it is given |
 | `insertAtCaret`, `backspaceAtCaret`, `CaretEdit`, `neighbourKey`, `KeyBox`, `KeyDirection` | `OnScreenKeyboard` with a `target` writes at the caret and moves between its keys |
+| `themeConfig`, `themeRuntime`, `THEME_STORAGE_KEY`, `ThemeConfig`, `ThemeRoot`, `ThemeWindow` | `themeInitScript(options)` is the text of the script, for a `<script nonce>` of your own; the key is its `storageKey` option (`theme` by default) |
+| `colorToRgba`, `Rgba` | `resolveColor(value, element)` gives the colour as `#rrggbb` |
+| `REDUCED_MOTION_QUERY` | `prefersReducedMotion()` in a handler, `useReducedMotion()` in a component |
+| `rampColors`, `COLOR_RAMP_LABELS` | `ColorRamp`, with your words in `labels` |
+| `activityLevel` | `ActivityStrip`, from the `value` of each cell and `max` |
 | `formatClock(seconds)` | `formatDuration(seconds * 1000)`. The note of the formatters gave it until 0.15 |
 
 ### What has one address now

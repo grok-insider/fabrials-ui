@@ -226,7 +226,6 @@ const SERVER_SAFE = {
     "placeholderList",
     "groupByRecency",
     "languageMark",
-    "activityLevel",
     "buttonVariants",
     "Card",
     "CardHeader",

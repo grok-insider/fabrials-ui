@@ -451,7 +451,7 @@ export type ColorRampLabels = {
   range: (min: string, max: string) => string;
 };
 
-export const COLOR_RAMP_LABELS: ColorRampLabels = {
+const COLOR_RAMP_LABELS: ColorRampLabels = {
   range: (min, max) => `from ${min} to ${max}`,
 };
 

@@ -5,7 +5,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 // A worker, a server and some test runners have no `matchMedia`.
 const listOf = (query: string): MediaQueryList | undefined => (typeof window === "undefined" ? undefined : window.matchMedia?.(query));

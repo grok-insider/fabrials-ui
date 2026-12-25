@@ -20,18 +20,16 @@ import {
   formatCountdown,
   keyboardInset,
   remainingMs,
-  themeConfig,
   themeInitScript,
-  themeRuntime,
   toneOf,
   useCountdown,
   useInlineConfirm,
   useTheme,
   wholeSeconds,
   type ThemeOptions,
-  type ThemeWindow,
   type UseCountdownOptions,
 } from "../../packages/ui/src/index";
+import { themeConfig, themeRuntime, type ThemeWindow } from "../../packages/ui/src/theme-script";
 import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
