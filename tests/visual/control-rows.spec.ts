@@ -612,6 +612,23 @@ test("a mark and its words are one target, the words name it, and the mark stand
   expect(marks.filter((mark) => mark.markFirst === mark.start)).toEqual([]);
 });
 
+test("the browser's own marks stand as near each other as ours", async ({ page }) => {
+  await open(page, "words");
+  const { room, apart } = await page.evaluate(() => {
+    const tall = (node: Element) => node.getBoundingClientRect().height;
+    const between = (group: string) => {
+      const [first, second] = [...document.querySelectorAll(`${group} > .fui-choice`)].map((row) => row.getBoundingClientRect());
+      return second!.top - first!.bottom;
+    };
+    return {
+      room: [...document.querySelectorAll(".fui-choice")].map((row) => tall(row) - tall(row.querySelector(".fui-choice-words")!)),
+      apart: [between(".fui-radio-group"), between(".fui-native-radio-options")],
+    };
+  });
+  expect(room.filter((pixels) => pixels !== 4)).toEqual([]);
+  expect(apart).toEqual([8, 8]);
+});
+
 test("a mark moves for a pointer, and what a key does is there at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "words");

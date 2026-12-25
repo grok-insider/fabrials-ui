@@ -469,7 +469,7 @@ export const Words: Story = {
           <div style={{ display: "grid", gap: "var(--fui-space-5)" }}>
             <FieldSet>
               <FieldLegend divider={false}>Receipts</FieldLegend>
-              <div>
+              <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
                 <NativeCheckbox defaultChecked description="To the address of the account." label="Send a copy" />
                 <NativeCheckbox label={LONG} />
                 <NativeCheckbox description="Ask an owner of the workspace." disabled label="Print them" />

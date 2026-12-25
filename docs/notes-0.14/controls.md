@@ -25,7 +25,7 @@ Seen on upgrading, without touching code.
 - **What a key does is there at once.** The plate of a `ToggleGroup`, the thumb of a `Switch`, the dot of a `Radio` and the tick of a `Checkbox` move for a pointer only. The plate takes 150 ms (it was 240), the icon of a theme no longer goes past its place, and the tick is drawn without growing. A `MultiSelect` that opens with rows ticked shows them ticked; it used to draw every tick each time.
 - **A `Slider`** starts and ends on the edges of its column, and its thumb is a solid cap. Its ticks stand under the middle of the cap, and an upright one has the same track and cap. Under `Loading` it is its bare track, and the bar of a loading field starts where the words of the field do.
 - **`EditableText` opens on its own line.** The field has the type of the title and stands around it, so nothing moves. It takes the focus ring of every other field.
-- **A mark with its words is 44 px tall on touch**, the whole row.
+- **A mark with its words is 44 px tall on touch**, the whole row, and 24 with a mouse. A `NativeCheckbox` or a `NativeRadio` with a `label` was 44 with both. A `NativeRadioGroup` puts 8 px between its options; where you stack the check boxes yourself, give them a `gap`.
 - **A `Field` keeps its height** beside a taller one: its rows no longer stretch, and neither does the control in it.
 - **Room.** `touch` has the 20 px of padding of `lg` (it had 14), a small `Toggle` 10 px (8), and the words of an `InputGroup` stand 8 px from the text of the field.
 

@@ -151,7 +151,7 @@ function NativeChoicesDemo() {
         <NativeRadio name="sort-demo" value="sender" label="Sender" />
         <NativeRadio name="sort-demo" value="size" label="Size" />
       </NativeRadioGroup>
-      <div className="grid gap-1">
+      <div className="grid gap-2">
         <NativeCheckbox
           label="Select all"
           checked={ticked === rows.length}

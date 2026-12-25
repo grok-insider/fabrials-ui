@@ -27,10 +27,9 @@
     justify-content: space-between;
     gap: var(--fui-space-4);
   }
-  /* The browser's own marks belong to a form, where the whole row is the target. */
+  /* The browser's own marks belong to a form: each has a line of its own, and all of it is the target. */
   .fui-native-choice {
     display: flex;
-    padding-block: var(--fui-space-3);
   }
   @media (max-width: 767px), (pointer: coarse) {
     .fui-choice {
@@ -285,16 +284,13 @@
       background: GrayText;
     }
   }
-  .fui-radio-group {
+  .fui-radio-group,
+  .fui-native-radio-options {
     display: grid;
     align-content: start;
     gap: var(--fui-space-2);
   }
-  .fui-native-radio-group {
-    gap: var(--fui-space-1);
-  }
   .fui-native-radio-options {
-    display: grid;
     min-inline-size: 0;
   }
   /* Columns never get narrower than --fui-native-radio-min (9rem unless the group sets it), and never wider than the group:
