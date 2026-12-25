@@ -295,6 +295,20 @@ test("a rating's key rates once from anywhere but a field, and a second press be
   await expect(page.getByTestId("ratings-hidden")).toHaveText("Ratings given: 0");
 });
 
+test("a rating with its number starts with its word, and one without has its words in the middle", async ({ page }) => {
+  await open(page);
+  const room = (bar: string) =>
+    page.getByRole("group", { name: bar }).getByRole("button", { name: /Again/ }).evaluate((button) => {
+      const [key, word] = [button, button.querySelector(".fui-status")!].map((node) => node.getBoundingClientRect());
+      return { start: word!.left - key!.left, end: key!.right - word!.right };
+    });
+  const numbered = await room("How well did you know it?");
+  expect(numbered.start).toBe(13);
+  expect(numbered.end).toBeGreaterThan(30);
+  const plain = await room("Off");
+  expect(Math.abs(plain.start - plain.end)).toBeLessThan(1);
+});
+
 const sort = (page: Page) => page.getByRole("toolbar", { name: "Bubble sort" });
 
 test("step controls are one tab stop, the arrows move between the keys, and the ends disable previous and next", async ({ page }) => {

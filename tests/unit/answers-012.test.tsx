@@ -971,6 +971,8 @@ test("the card and its ratings: the line belongs to the answer, and the names of
   assert.equal(declared(styles, ".fui-rating-bar").container, "fui-rating-bar / inline-size");
   assert.equal(declared(styles, ".fui-rating-hint", "fui-rating-bar (max-width: 22rem)").display, "none");
   for (const key of [".fui-rating-key", ".fui-reveal-card-key"]) assert.equal(declared(styles, key, "(hover: none)").display, "none", key);
+  assert.equal(declared(styles, ".fui-rating")["text-align"], undefined, "without a number the words stand in the middle, as in any button");
+  assert.equal(declared(styles, ".fui-rating:has(.fui-rating-key)", "(hover: hover)")["text-align"], "start");
   assert.equal(declared(styles, ".fui-rating .fui-status").color, "inherit", "the word of a rating that is off steps back with the rest");
   assert.equal(declared(styles, ".fui-rating[data-disabled]:not([data-loading]) .fui-status")["--fui-status-color"], "currentColor", "and so does its mark");
 });

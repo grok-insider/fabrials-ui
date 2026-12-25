@@ -158,7 +158,7 @@
   .fui-reveal-card-show {
     inline-size: 100%;
   }
-  /* The ratings: equal keys in a row, each with its word, its number at the end and, where there is room, what it means. */
+  /* The ratings: equal keys in a row, each with its word in the middle and, where there is room, what it means under it. */
   .fui-rating-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -180,12 +180,10 @@
   }
   .fui-rating {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
-    column-gap: var(--fui-space-2);
-    row-gap: 0;
+    gap: 0 var(--fui-space-2);
     padding: var(--fui-space-1-5) var(--fui-space-3);
-    text-align: start;
   }
   .fui-rating .fui-status {
     color: inherit;
@@ -212,15 +210,18 @@
       display: none;
     }
   }
-  /* Where nothing hovers there is no keyboard to speak of: the names of the keys go, and the words stand in the middle. */
+  /* Where nothing hovers there is no keyboard to speak of, and the names of the keys go. */
   @media (hover: none) {
     .fui-rating-key,
     .fui-reveal-card-key {
       display: none;
     }
-    .fui-rating {
-      grid-template-columns: minmax(0, 1fr);
-      text-align: center;
+  }
+  /* A rating with its number at the end has its words at the start. */
+  @media (hover: hover) {
+    .fui-rating:has(.fui-rating-key) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      text-align: start;
     }
   }
   /* The keys of something shown in steps, on a second row where there is no room for all of them. */
