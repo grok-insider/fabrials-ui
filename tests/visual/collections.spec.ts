@@ -51,6 +51,25 @@ test("listbox, several: Shift extends, Space toggles, Ctrl+A takes every enabled
   await expect(list.getByRole("option", { selected: true })).toHaveCount(4);
 });
 
+test("Page Down and Page Up move by the rows a list shows, less one, however tall they are", async ({ page }) => {
+  await open(page, "tests-collections--lists");
+  // Rows of one line in a list that draws what is on screen, and rows of two lines in one that draws them all.
+  for (const name of ["Sync log", "Senders to clean up"]) {
+    const list = page.getByRole("listbox", { name });
+    const shown = await list.evaluate((element) => {
+      element.style.blockSize = "150px";
+      return Math.floor(element.clientHeight / element.querySelector("[role='option']")!.getBoundingClientRect().height);
+    });
+    const active = () => list.evaluate((element) => Number(document.getElementById(element.getAttribute("aria-activedescendant")!)!.dataset.index));
+    await list.focus();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("PageDown");
+    expect(await active()).toBe(shown - 1);
+    await page.keyboard.press("PageUp");
+    expect(await active()).toBe(0);
+  }
+});
+
 test("a virtual listbox draws only what is on screen and reaches the last of 10 000 rows", async ({ page }) => {
   await open(page, "tests-collections--lists");
   const list = page.getByRole("listbox", { name: "Sync log" });

@@ -31,18 +31,13 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
   const enabled = options !== undefined;
   const estimate = options?.estimateSize ?? 44;
   const overscan = options?.overscan ?? 6;
-  const sizes = useRef(new Map<string, number>());
-  const [measured, setMeasured] = useState(0);
+  // The heights read so far. Each reading puts the same map in a new object, so that the offsets are added up again.
+  const [heights, setHeights] = useState(() => ({ byKey: new Map<string, number>() }));
   const offsets = useMemo(() => {
-    const out = new Array<number>(keys.length + 1);
-    let total = 0;
-    for (let index = 0; index < keys.length; index += 1) {
-      out[index] = total;
-      total += sizes.current.get(keys[index]!) ?? estimate;
-    }
-    out[keys.length] = total;
-    return measured >= 0 ? out : out;
-  }, [keys, estimate, measured]);
+    const out = [0];
+    for (const key of keys) out.push(out[out.length - 1]! + (heights.byKey.get(key) ?? estimate));
+    return out;
+  }, [keys, estimate, heights]);
 
   // Created on the first row's ref, which runs before any effect: rows drawn on the first render are measured too.
   const rowObserver = useRef<ResizeObserver | null>(null);
@@ -54,12 +49,12 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
         const key = (entry.target as HTMLElement).dataset.key;
         if (key === undefined) continue;
         const size = entry.borderBoxSize?.[0]?.blockSize ?? (entry.target as HTMLElement).offsetHeight;
-        if (size > 0 && Math.abs((sizes.current.get(key) ?? -1) - size) > 0.5) {
-          sizes.current.set(key, size);
+        if (size > 0 && Math.abs((heights.byKey.get(key) ?? -1) - size) > 0.5) {
+          heights.byKey.set(key, size);
           changed = true;
         }
       }
-      if (changed) setMeasured((count) => count + 1);
+      if (changed) setHeights(({ byKey }) => ({ byKey }));
     });
     return rowObserver.current;
   };
@@ -95,7 +90,7 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
   const scrollTo = useCallback(
     (index: number) => {
       const node = scroller.current;
-      if (!node || index < 0 || index >= offsets.length - 1) return;
+      if (!node || index < 0 || index >= count) return;
       if (!enabled) {
         node.querySelector<HTMLElement>(`[data-index="${index}"]`)?.scrollIntoView({ block: "nearest" });
         return;
@@ -105,7 +100,7 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
       if (top < node.scrollTop) node.scrollTop = top;
       else if (bottom > node.scrollTop + node.clientHeight) node.scrollTop = bottom - node.clientHeight;
     },
-    [enabled, offsets, scroller],
+    [enabled, offsets, count, scroller],
   );
   useEffect(() => {
     if (revealed.current && Date.now() - revealed.current.at < 1000) scrollTo(revealed.current.index);
@@ -118,8 +113,11 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
     [scrollTo],
   );
 
-  /** How many rows Page Up and Page Down move: a view of them, less one that stays to keep the place. */
-  const page = () => Math.max(1, Math.floor((scroller.current?.clientHeight ?? 0) / estimate) - 1);
+  /** How many rows Page Up and Page Down move: as many as the list shows, less one that stays to keep the place. */
+  const page = () => {
+    const { clientHeight = 0, scrollHeight = 0 } = scroller.current ?? {};
+    return Math.max(1, Math.floor((count * clientHeight) / (scrollHeight || 1)) - 1);
+  };
 
   return { enabled, start, end, total: offsets[count]!, offsets, measure, reveal, page };
 }
