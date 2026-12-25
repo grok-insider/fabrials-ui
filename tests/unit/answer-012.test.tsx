@@ -20,7 +20,7 @@ test("a callout is a note, named by its title, and its body is the markdown arou
   assert.match(html, /^<aside aria-labelledby="[^"]+" class="fui-callout" data-kind="tip" role="note">/);
   const id = /aria-labelledby="([^"]+)"/.exec(html)![1]!;
   // The name is the title the reader sees, not a second copy of it.
-  assert.match(html, new RegExp(`<p class="fui-callout-title" dir="auto" id="${id}">`));
+  assert.match(html, new RegExp(`<p class="fui-callout-title" id="${id}">`));
   assert.match(html, /<span>Tip<\/span><\/p>/);
   assert.match(html, /<div class="fui-callout-body"><p>Start from the units.<\/p><\/div><\/aside>$/);
   // The icon is decoration beside a word, never the word.
@@ -90,7 +90,7 @@ test("a callout is an aside, takes the caller's role and props, and has no body 
   assert.doesNotMatch(html, /fui-callout-body/);
 });
 
-test("a title in another script decides the direction of its own row, so the mark moves with it", () => {
+test("a title of its own decides the direction of its row, so the mark moves with it", () => {
   const html = renderToStaticMarkup(
     <MarkdownCallout kind="tip" title="نصيحة">
       x

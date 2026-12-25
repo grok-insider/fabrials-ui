@@ -72,7 +72,8 @@ export function MarkdownCallout({ kind, title, icon: own, labels, className, chi
       data-kind={resolved}
       role={role}
     >
-      <p className="fui-callout-title" dir="auto" id={id}>
+      {/* The answer's own title reads its own way; the word of a kind is the page's, and reads as the page does. */}
+      <p className="fui-callout-title" dir={title ? "auto" : undefined} id={id}>
         {own === false ? null : (
           <span aria-hidden="true" className="fui-callout-icon">
             {own ?? <Icon />}

@@ -228,7 +228,7 @@ function Bench() {
           </div>
         </Frame>
       </Block>
-      <Block description="An Arabic callout mirrors: the mark sits on the right of its title, the words run from the right." title="Right to left">
+      <Block description="An Arabic callout mirrors: the mark sits on the right of its title, and of the word of a kind that has not been translated." title="Right to left">
         <Frame dir="rtl" width={560}>
           <div className="fui-markdown" dir="rtl">
             <MarkdownCallout kind="tip" title="ابدأ من الوحدات">

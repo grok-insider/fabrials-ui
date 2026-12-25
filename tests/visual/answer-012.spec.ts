@@ -81,17 +81,21 @@ test("a title of your own names it, and the words inside keep the answer's own t
   expect(indent).toBeGreaterThan(16);
 });
 
-test("an Arabic callout mirrors: its mark sits on the right of the title, beside the words", async ({ page }) => {
+test("an Arabic callout mirrors: its mark sits on the right, beside a title of its own or the untranslated word of its kind", async ({ page }) => {
   await open(page);
-  const arabic = block(page, "Right to left").locator('.fui-callout[data-kind="tip"]');
-  await expect(arabic).toHaveAccessibleName("ابدأ من الوحدات");
-  const placement = await arabic.evaluate((node) => {
-    const icon = node.querySelector(".fui-callout-icon")!.getBoundingClientRect();
-    const words = node.querySelector(".fui-callout-title > :last-child")!.getBoundingClientRect();
-    return { air: icon.left - words.right, edge: node.getBoundingClientRect().right - icon.right };
-  });
-  // The mark is the first thing in the row, and in a right-to-left row that is the right-hand side.
-  expect(placement).toEqual({ air: 8, edge: 16 });
+  for (const [kind, name] of [
+    ["tip", "ابدأ من الوحدات"],
+    ["warning", "Warning"],
+  ] as const) {
+    const callout = block(page, "Right to left").locator(`.fui-callout[data-kind="${kind}"]`);
+    await expect(callout).toHaveAccessibleName(name);
+    const placement = await callout.evaluate((node) => {
+      const icon = node.querySelector(".fui-callout-icon")!.getBoundingClientRect();
+      const words = node.querySelector(".fui-callout-title > :last-child")!.getBoundingClientRect();
+      return { air: icon.left - words.right, edge: node.getBoundingClientRect().right - icon.right };
+    });
+    expect(placement, kind).toEqual({ air: 8, edge: 16 });
+  }
 });
 
 test("forced colors give a callout an edge, and its mark the ink of the words", async ({ page }) => {
