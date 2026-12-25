@@ -94,6 +94,8 @@ export function installProbe() {
     ".fui-sidebar-menu-badge",
     '[data-skeleton="fill"]',
   ].join(",");
+  // Pictures and drawings: one block of the bone colour.
+  const SOLID = `${FILLED}, svg, img, video, [role="img"]`;
   // Things painted as one shape (or kept, or hidden) in the skeleton: their text has no bar.
   const NO_BAR = [
     "svg",
@@ -291,9 +293,9 @@ export function installProbe() {
     },
     shapes() {
       const out: Shape[] = [];
-      for (const el of content().querySelectorAll(FILLED)) {
+      for (const el of content().querySelectorAll(SOLID)) {
         // A filled shape inside another is painted over by nothing: the outer one is judged.
-        if (el.parentElement?.closest(FILLED) || el.closest('[data-skeleton]:not([data-skeleton="fill"])')) continue;
+        if (el.parentElement?.closest(SOLID) || el.closest('[data-skeleton]:not([data-skeleton="fill"])')) continue;
         if (!el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true, opacityProperty: true })) continue;
         if (effectiveOpacity(el) < 0.99) continue;
         const r = el.getBoundingClientRect();
@@ -303,7 +305,7 @@ export function installProbe() {
         if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) continue;
         const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         if (!hit || (hit !== el && !el.contains(hit))) continue;
-        out.push({ d: describe(el), x: r.left, y: r.top, w: r.width, h: r.height, surface: boneFor(el, "--fui-skeleton-surface") });
+        out.push({ d: describe(el), x: r.left, y: r.top, w: r.width, h: r.height, surface: boneFor(el, el.matches(FILLED) ? "--fui-skeleton-surface" : "--fui-skeleton") });
       }
       return out;
     },

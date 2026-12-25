@@ -15,8 +15,9 @@ import { componentSlugs, openPreview, paintProblems, paintReport, setLoading, se
  *     (--fui-skeleton) within BAR_TOLERANCE (OKLab ΔE; the thresholds and the measurement are in support.ts) and the bar must run at
  *     least BAR_MIN_THICKNESS em tall through that point: a thin line, a missing bar or a faded one fails.
  * (c) Nothing keeps ink or colour. Every filled control (button, badge, switch, checkbox…) is one solid surface: a grid of pixels over
- *     its middle all match --fui-skeleton-surface, so a thumb, an icon or a dot left inside it fails. No element with visible text (or
- *     generated text, or a list marker) keeps a colour that shows, and no pixel of the stage is more colourful than CHROMA_MAX.
+ *     its middle all match --fui-skeleton-surface, so a thumb, an icon or a dot left inside it fails. Every picture and drawing is one
+ *     block of the bone colour. No element with visible text (or generated text, or a list marker) keeps a colour that shows, and no
+ *     pixel of the stage is more colourful than CHROMA_MAX.
  * (d) It is announced and out of reach. axe finds nothing in the preview while it loads, Tab from the switch never lands inside the
  *     inert content, the status says what is loading, aria-busy is set, and all of it is undone afterwards.
  * (e) Under reduced motion (the default of this suite) nothing pulses.
@@ -61,12 +62,12 @@ async function still(page: Page, where: string) {
 async function announcedAndInert(page: Page) {
   const root = page.locator(".docs-preview-stage > .fui-loading");
   const status = root.locator(':scope > [role="status"]');
-  await expect(status).toHaveText("");
+  await expect.soft(status).toHaveText("");
 
   await setLoading(page, true);
-  await expect(status).toHaveText("Loading the example");
-  await expect(root).toHaveAttribute("aria-busy", "true");
-  await expect(root.locator(":scope > .fui-loading-content")).toHaveAttribute("inert", "");
+  await expect.soft(status).toHaveText("Loading the example");
+  await expect.soft(root).toHaveAttribute("aria-busy", "true");
+  await expect.soft(root.locator(":scope > .fui-loading-content")).toHaveAttribute("inert", "");
 
   // In the page itself: the usual way opens a second page to gather the results of frames, and there are none.
   const { violations } = await new AxeBuilder({ page }).include(".docs-preview").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).setLegacyMode().analyze();
@@ -86,11 +87,11 @@ async function announcedAndInert(page: Page) {
   expect.soft(await page.evaluate(() => window.__lqa.pulses()), "Loading pulses under reduced motion").toEqual({ running: 0, total: 0 });
 
   await setLoading(page, false);
-  await expect(status).toHaveText("");
-  await expect(root).not.toHaveAttribute("aria-busy");
-  await expect(root.locator(":scope > .fui-loading-content")).not.toHaveAttribute("inert");
+  await expect.soft(status).toHaveText("");
+  await expect.soft(root).not.toHaveAttribute("aria-busy");
+  await expect.soft(root.locator(":scope > .fui-loading-content")).not.toHaveAttribute("inert");
   // Transitions stay off for a frame after the skeleton ends, then come back.
-  await expect(root).not.toHaveAttribute("data-fui-loading-settle");
+  await expect.soft(root).not.toHaveAttribute("data-fui-loading-settle");
 }
 
 const long = "Placeholder copy that runs much longer than anyone designed the component for, ".repeat(4).trim();
@@ -98,11 +99,16 @@ const long = "Placeholder copy that runs much longer than anyone designed the co
 const texts = ["", "M", long, "Incomprehensibilities".repeat(3).slice(0, 60), "骨架屏加载中的内容保持原有布局不会移动位置", "جارٍ تحميل المحتوى، ولا شيء يتحرك", "📦 🚀 ✅ 🔒 🗞️"];
 
 async function contentNobodyPlanned(page: Page, slug: string) {
-  await page.evaluate((values) => {
-    window.__lqa.duplicateRows();
-    window.__lqa.mutateText(...values);
-    window.__lqa.positioned(true);
-  }, texts);
+  // Most previews have fewer than seven texts: each starts at its own place in the list, so that between them they meet every kind.
+  const turn = componentSlugs().indexOf(slug) % texts.length;
+  await page.evaluate(
+    (values) => {
+      window.__lqa.duplicateRows();
+      window.__lqa.mutateText(...values);
+      window.__lqa.positioned(true);
+    },
+    [...texts.slice(turn), ...texts.slice(0, turn)],
+  );
   await still(page, `${slug} with other texts, twice the rows and positioned parts`);
   await page.evaluate((value) => {
     window.__lqa.positioned(false);

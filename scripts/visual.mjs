@@ -39,8 +39,6 @@ try {
       `STORYBOOK_PORT=${port}`,
       // CI (retries, and a trace of the second try) and FRESH_PAGES reach the suite.
       ...["CI", "FRESH_PAGES"].filter((name) => process.env[name]).flatMap((name) => ["--env", name]),
-      "--env",
-      "STORYBOOK_EXTERNAL=1",
       playwrightImage,
       "node",
       "node_modules/@playwright/test/cli.js",
@@ -49,6 +47,8 @@ try {
     ],
     { stdio: "inherit" },
   );
+  // Docker hands SIGTERM to a process that ignores it; SIGINT ends the browsers, and then this script.
+  for (const signal of ["SIGTERM", "SIGHUP"]) process.once(signal, () => child.kill("SIGINT"));
   const [code] = await once(child, "exit");
   process.exitCode = code ?? 1;
 } finally {

@@ -1,5 +1,5 @@
-// Builds this checkout's Storybook and serves it as files on STORYBOOK_PORT (default 6041). The visual suite reads this copy: the
-// development server sends hundreds of modules for every page, and a test over it costs three times as much.
+// Builds this checkout's Storybook and serves it as files. The visual suite reads this copy: the development server sends hundreds of
+// modules for every page, and a test over it costs three times as much.
 //
 // STORYBOOK_SKIP_BUILD=1 serves the storybook-static that is there.
 import { spawnSync } from "node:child_process";
@@ -7,7 +7,6 @@ import { once } from "node:events";
 import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const root = resolve(import.meta.dirname, "..");
 const stories = resolve(root, "storybook-static");
@@ -64,5 +63,3 @@ export async function serveStories(port) {
   await once(server, "listening");
   return server;
 }
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) await serveStories(Number(process.env.STORYBOOK_PORT ?? 6041));

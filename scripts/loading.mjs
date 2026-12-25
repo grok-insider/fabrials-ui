@@ -50,11 +50,7 @@ try {
       run("bun", ["run", "build"]);
       run("bun", ["run", "--cwd", "apps/site", "build"]);
     }
-    server = spawn(resolve(site, "node_modules/.bin/next"), ["start", "-p", port], {
-      cwd: site,
-      stdio: "ignore",
-      detached: true,
-    });
+    server = spawn(resolve(site, "node_modules/.bin/next"), ["start", "-p", port], { cwd: site, stdio: ["ignore", "ignore", "inherit"] });
     server.on("error", (error) => console.error(error.message));
     const deadline = Date.now() + 60_000;
     while (!(await servesThisBuild())) {
@@ -79,12 +75,10 @@ try {
       "--workdir",
       "/work",
       "--env",
-      "LOADING_EXTERNAL=1",
-      "--env",
       `LOADING_PORT=${port}`,
       // LOADING_ENGINES, LOADING_WORKERS, LOADING_DEBUG and the like, and CI, reach the suite unchanged.
       ...Object.keys(process.env)
-        .filter((key) => (key.startsWith("LOADING_") && !["LOADING_EXTERNAL", "LOADING_PORT"].includes(key)) || key === "CI")
+        .filter((key) => (key.startsWith("LOADING_") && key !== "LOADING_PORT") || key === "CI")
         .flatMap((key) => ["--env", `${key}=${process.env[key]}`]),
       playwrightImage,
       "node",
@@ -96,8 +90,10 @@ try {
     ],
     { stdio: "inherit" },
   );
+  // Docker hands SIGTERM to a process that ignores it; SIGINT ends the browsers, and then this script and the site.
+  for (const signal of ["SIGTERM", "SIGHUP"]) process.once(signal, () => child.kill("SIGINT"));
   const [code] = await once(child, "exit");
   process.exitCode = code ?? 1;
 } finally {
-  if (server?.pid) process.kill(-server.pid, "SIGTERM");
+  server?.kill();
 }

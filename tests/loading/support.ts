@@ -45,8 +45,8 @@ export async function openPreview(page: Page, slug: string, { theme = "light" as
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`/docs/${slug}`, { waitUntil: "load" });
-  // A page that documents a server piece has no preview by design.
-  test.skip((await page.locator("#preview").count()) === 0, "This page has no preview");
+  // It documents a piece that runs on a server. Any other page without a preview is a fault.
+  test.skip(slug === "server-connector", "This page has no preview");
   await setTheme(page, theme);
   await expect(page.locator(".docs-preview-stage > .fui-loading")).toHaveCount(1);
   await expect(toggle(page)).toBeVisible();
@@ -210,7 +210,7 @@ export async function paintReport(page: Page) {
   const shapes = await page.evaluate(() => window.__lqa.shapes());
   const scrolled = await page.evaluate(() => scrollY);
   const { seen, ...shift } = await measureToggle(page, async () => {
-    expect(await page.evaluate(() => scrollY), "the page scrolled while turning loading on").toBe(scrolled);
+    expect.soft(await page.evaluate(() => scrollY), "the page scrolled while turning loading on").toBe(scrolled);
     const ink = await page.evaluate(() => window.__lqa.ink());
     const { png, region } = await picture(page);
     const expected = await page.evaluate(() => window.__lqa.skeleton());

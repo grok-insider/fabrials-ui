@@ -12,9 +12,12 @@ declare global {
 /** WCAG 2.1 A and AA over the page as it stands. In the page itself: a story has no frames, and the usual way opens a second page to gather their results. */
 export const audit = (page: Page) => new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).setLegacyMode().analyze();
 
-/** Storybook's own switch, so a story that reads the theme is told as well. */
+/**
+ * Storybook's own switch, so a story that reads the theme is told as well. The system asks for the other theme all the while: a piece
+ * that follows the system and not the page shows up in the picture.
+ */
 async function setTheme(page: Page, theme: Theme) {
-  await page.emulateMedia({ colorScheme: theme });
+  await page.emulateMedia({ colorScheme: theme === "dark" ? "light" : "dark" });
   await page.evaluate((name) => window.__STORYBOOK_ADDONS_CHANNEL__.emit("updateGlobals", { globals: { theme: name } }), theme);
   await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
 }

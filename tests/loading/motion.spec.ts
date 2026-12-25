@@ -4,7 +4,7 @@ import { openPreview, setLoading } from "./support";
 /*
  * (e) Motion with no reduced-motion preference: the Loading pulse runs on the
  * content while loading and stops when it ends. (The reduced-motion case runs
- * for every slug in a11y.spec.ts.) The pulse lives on Loading's own content,
+ * for every slug in previews.spec.ts.) The pulse lives on Loading's own content,
  * the same for every component, so a few previews represent it.
  */
 test.use({ contextOptions: { reducedMotion: "no-preference" } });
