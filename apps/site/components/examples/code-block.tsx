@@ -4,7 +4,7 @@ import { LanguageIcon, languageMark } from "@fabrials/ui";
 import { CodeBlock } from "@fabrials/ai-ui";
 import type { ExampleSet } from "./types";
 
-const column = { width: "min(100%, 38rem)" } as const;
+const column = { width: "min(100%, 42rem)" } as const;
 const pair = { ...column, display: "grid", gap: "var(--fui-space-4)" } as const;
 
 const RETRY = `export async function syncMailbox(id: string) {
@@ -62,10 +62,10 @@ function Marks() {
   return (
     <ul
       style={{
+        ...column,
         display: "grid",
         gridTemplateColumns: "repeat(auto-fill, minmax(10.5rem, 1fr))",
         gap: "var(--fui-space-2) var(--fui-space-4)",
-        width: "min(100%, 38rem)",
         margin: 0,
         padding: 0,
         listStyle: "none",

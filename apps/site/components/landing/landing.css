@@ -63,6 +63,10 @@
   border-radius: var(--fui-radius-plate);
 }
 
+.landing-stack > .fui-code-panel {
+  --fui-code-inset: var(--sample-pad);
+}
+
 .landing-pad {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

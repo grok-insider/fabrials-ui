@@ -5,6 +5,7 @@ import { Card, ChoiceFeedback, ChoiceGroup, ChoiceOption, RatingBar, RevealCard,
 import type { ExampleSet } from "./types";
 
 const stack = { display: "grid", gap: "var(--fui-space-3)", minWidth: 0 } as const;
+const column = { ...stack, inlineSize: "min(100%, 32rem)" } as const;
 const question = { margin: 0, fontWeight: 600 } as const;
 const muted = { margin: 0, color: "var(--muted-foreground)", fontSize: "var(--fui-text-xs)" } as const;
 
@@ -12,7 +13,7 @@ function OneAnswer() {
   const [value, setValue] = useState<string | null>(null);
   const checked = value != null;
   return (
-    <div style={stack}>
+    <div style={column}>
       <p id="choice-question" style={question}>
         Which of these do you say in the evening?
       </p>
@@ -57,7 +58,7 @@ function OneAnswer() {
 
 function SeveralAnswers() {
   return (
-    <div style={stack}>
+    <div style={column}>
       <p id="choice-primes" style={question}>
         Which of these are prime?
       </p>
@@ -79,7 +80,7 @@ function SeveralAnswers() {
 
 function Answered() {
   return (
-    <div style={stack}>
+    <div style={column}>
       <ChoiceGroup aria-label="Evening, answered" result="incorrect" value="bonjour">
         <ChoiceOption value="bonjour">
           <span lang="fr">Bonjour</span>
@@ -186,7 +187,7 @@ function Session() {
   const card = CARDS[index]!;
   const done = index >= CARDS.length;
   return (
-    <div style={stack}>
+    <div style={column}>
       {done ? (
         <p style={{ margin: 0 }}>That is the session: {rated} cards reviewed.</p>
       ) : (
@@ -266,15 +267,11 @@ export function ReviewSession({
   <RatingBar label="How well did you know it?" options={RATINGS} onRate={rate} shortcuts={false} />
 </RevealCard>`,
       render: () => (
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "start", gap: "var(--fui-space-4)" }}>
-          <div style={{ inlineSize: "100%", maxInlineSize: "20rem", minWidth: 0 }}>
-            <RevealCard back={<span>the harbour</span>} front={<strong style={{ fontSize: "var(--fui-text-xl)" }}>le port</strong>} label="Card 2 of 20" shortcuts={false} />
-          </div>
-          <div style={{ inlineSize: "100%", maxInlineSize: "20rem", minWidth: 0 }}>
-            <RevealCard back={<span>the harbour</span>} defaultRevealed front={<strong style={{ fontSize: "var(--fui-text-xl)" }}>le port</strong>} label="Card 2 of 20" shortcuts={false}>
-              <RatingBar label="How well did you know it?" onRate={() => {}} options={RATINGS} shortcuts={false} />
-            </RevealCard>
-          </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))", alignItems: "start", gap: "var(--fui-space-4)", inlineSize: "min(100%, 42rem)" }}>
+          <RevealCard back={<span>the harbour</span>} front={<strong style={{ fontSize: "var(--fui-text-xl)" }}>le port</strong>} label="Card 2 of 20" shortcuts={false} />
+          <RevealCard back={<span>the harbour</span>} defaultRevealed front={<strong style={{ fontSize: "var(--fui-text-xl)" }}>le port</strong>} label="Card 2 of 20" shortcuts={false}>
+            <RatingBar label="How well did you know it?" onRate={() => {}} options={RATINGS} shortcuts={false} />
+          </RevealCard>
         </div>
       ),
       align: "start",
@@ -303,7 +300,7 @@ const ARABIC = {
 function Frames() {
   const player = useStepPlayer({ count: FRAMES.length, interval: 1400 });
   return (
-    <div style={{ ...stack, inlineSize: "min(100%, 30rem)" }}>
+    <div style={column}>
       <Card>{FRAMES[player.index]}</Card>
       <StepControls {...player} aria-label="Frames of the sort" reset speeds={[0.5, 1, 2]} />
     </div>
@@ -313,7 +310,7 @@ function Frames() {
 function ArabicFrames() {
   const player = useStepPlayer({ count: ARABIC_FRAMES.length, interval: 1400 });
   return (
-    <div dir="rtl" lang="ar" style={{ ...stack, inlineSize: "min(100%, 30rem)" }}>
+    <div dir="rtl" lang="ar" style={column}>
       <Card>{ARABIC_FRAMES[player.index]}</Card>
       <StepControls {...player} aria-label="خطوات الترتيب" labels={ARABIC} />
     </div>

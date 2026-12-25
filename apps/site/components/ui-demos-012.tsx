@@ -272,10 +272,10 @@ function ForeignTextDemo() {
           meaning: "book",
         })}
       </p>
-      <dl style={{ display: "grid", gap: "var(--fui-space-1)", margin: 0 }}>
+      <dl style={{ display: "grid", gridTemplateColumns: "auto minmax(0, 1fr)", alignItems: "baseline", gap: "var(--fui-space-1) var(--fui-space-4)", margin: 0 }}>
         {WORD_FACTS.map(([call, answer]) => (
-          <div key={call} style={{ display: "flex", gap: "var(--fui-space-2)" }}>
-            <dt style={mono}>{call}</dt>
+          <div key={call} style={{ display: "contents" }}>
+            <dt style={{ ...mono, fontFamily: "var(--fui-font-mono)" }}>{call}</dt>
             <dd style={{ margin: 0, fontSize: "var(--fui-text-sm)" }}>{answer}</dd>
           </div>
         ))}
