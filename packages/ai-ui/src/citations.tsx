@@ -56,7 +56,8 @@ function loadPreview(loader: LinkPreviewLoader, url: string) {
   previews.set(loader, kept);
   const known = kept.get(url);
   if (known) return known;
-  const asked = loader(url).catch(() => {
+  // Asked inside a promise, so that a loader that throws before it returns one fails as any other.
+  const asked = new Promise<LinkPreview | null>((answer) => answer(loader(url))).catch(() => {
     kept.delete(url);
     return null;
   });
