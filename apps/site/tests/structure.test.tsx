@@ -239,6 +239,24 @@ describe("ListBox", () => {
     fireEvent.click(screen.getByRole("option", { name: "Ana" }), { shiftKey: true });
     expect(chosen()).toEqual(["Ana"]);
   });
+
+  it("draws the rows it stands on when the filter that left a few is cleared", () => {
+    const rows = Array.from({ length: 500 }, (_, index) => `Row ${index}`);
+    const list = (items: string[]) => <ListBox aria-label="Log" getKey={props.getKey} items={items} renderItem={props.renderItem} virtual={{ estimateSize: 40 }} />;
+    const { rerender } = render(list(rows));
+    const scroller = screen.getByRole("listbox");
+    // With three rows left the browser is back at the top, and says so; when the others return it has nothing to say.
+    const stand = (top: number) => {
+      scroller.scrollTop = top;
+      fireEvent.scroll(scroller);
+    };
+    stand(16_000);
+    expect(screen.queryByRole("option", { name: "Row 0" })).toBeNull();
+    rerender(list(rows.slice(0, 3)));
+    stand(0);
+    rerender(list(rows));
+    expect(screen.queryByRole("option", { name: "Row 0" })).not.toBeNull();
+  });
 });
 
 describe("Table", () => {
