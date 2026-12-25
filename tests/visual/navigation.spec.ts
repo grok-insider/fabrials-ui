@@ -2,6 +2,7 @@
 // a pointer reaches, where the page is said to be (forced colours included) and how the panel of a menu moves. The pictures of the
 // two benches are in foundation.spec.ts.
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { box, words } from "./geometry";
 
 const open = async (page: Page, story: "tabs" | "bars", width = 1440, id = `tests-navigation--${story}`) => {
   await page.setViewportSize({ width, height: 1000 });
@@ -10,18 +11,6 @@ const open = async (page: Page, story: "tabs" | "bars", width = 1440, id = `test
   await page.evaluate(() => document.fonts.ready);
 };
 
-/** Where the letters of an element are, whatever the box around them. */
-const words = (locator: Locator) =>
-  locator.evaluate((node) => {
-    const range = document.createRange();
-    range.selectNodeContents(node);
-    const { left, right, top, bottom } = range.getBoundingClientRect();
-    return { left, right, top, bottom, cy: (top + bottom) / 2 };
-  });
-const box = async (locator: Locator) => {
-  const { x, y, width, height } = (await locator.boundingBox())!;
-  return { left: x, right: x + width, top: y, bottom: y + height, width, height, cx: x + width / 2, cy: y + height / 2 };
-};
 /** The name of the tab or link that answers at a point. */
 const answers = (page: Page, x: number, y: number) =>
   page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest('[role="tab"], a, button')?.textContent ?? null, [x, y]);
