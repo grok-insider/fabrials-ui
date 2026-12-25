@@ -20,7 +20,6 @@ import {
   ItemUnread,
   NavTabs,
   PageHeader,
-  ResizableHandle,
   SectionHeader,
   SettingsSection,
   SidebarMenu,
@@ -31,6 +30,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "../../packages/ui/src/index";
+import { ResizableHandle } from "@fabrials/ui/resizable";
 import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();

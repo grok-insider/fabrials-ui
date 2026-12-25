@@ -15,6 +15,7 @@
       "@fabrials/ui/moon": ["./packages/ui/src/moon-math.ts"],
       "@fabrials/ui/dither": ["./packages/ui/src/dither.ts"],
       "@fabrials/ui/carousel": ["./packages/ui/src/carousel.tsx"],
+      "@fabrials/ui/resizable": ["./packages/ui/src/resizable.tsx"],
       "@fabrials/ui/spreadsheet": ["./packages/ui/src/workbook.ts"],
       "@fabrials/ui/export": ["./packages/ui/src/export.ts"],
       "@fabrials/ui/button-variants": ["./packages/ui/src/button-variants.ts"],

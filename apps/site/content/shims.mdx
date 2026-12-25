@@ -10,7 +10,7 @@ Code written for shadcn imports `@/components/ui/button` and gets the Fabrials b
 
 Only when `@fabrials/ui` exports every name shadcn's file exports, checked against a recorded copy of shadcn's Base UI style. A primitive Fabrials covers only partly stays shadcn's, so nothing that imports it breaks. When Fabrials adds the missing parts, the shim appears on the next build.
 
-The shim of `carousel` takes its parts from `@fabrials/ui/carousel`, and installs the library they are built on with it.
+The shims of `carousel` and `resizable` take their parts from `@fabrials/ui/carousel` and `@fabrials/ui/resizable`, and install the library each is built on.
 
 The props follow Fabrials. Most match shadcn's Base UI style; where they differ, TypeScript tells you.
 

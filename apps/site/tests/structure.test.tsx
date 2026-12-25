@@ -20,9 +20,6 @@ import {
   ListBox,
   NativeCheckbox,
   PageHeader,
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
   SectionHeader,
   SettingsSection,
   Sidebar,
@@ -40,6 +37,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@fabrials/ui";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@fabrials/ui/resizable";
 
 // jsdom has no layout engine and no ResizeObserver; the resizable library needs the constructor to mount.
 class NoResizeObserver {

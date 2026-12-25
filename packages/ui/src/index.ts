@@ -127,7 +127,6 @@ export * from "./use-confirm";
 export { useModifierKey, type ModifierKey } from "./use-modifier-key";
 export * from "./file-size";
 export * from "./item";
-export * from "./resizable";
 export * from "./device";
 export {
   fileTypeLabel,

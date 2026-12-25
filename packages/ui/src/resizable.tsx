@@ -1,5 +1,5 @@
 "use client";
-// Origin: Open Email's resizable panes. Built on react-resizable-panels 4.
+// `@fabrials/ui/resizable`: on react-resizable-panels 4, which a product installs with it. Origin: Open Email's panes.
 
 import type { ComponentProps } from "react";
 import { Group, Panel, Separator, useGroupRef, type Layout } from "react-resizable-panels";

@@ -49,9 +49,6 @@ import {
   PopoverContent,
   PopoverTrigger,
   ProductLockup,
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
   SectionHeader,
   SettingsSection,
   SidebarGroup,
@@ -74,6 +71,7 @@ import {
   placeholderText,
   badgeVariants,
 } from "@fabrials/ui";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@fabrials/ui/resizable";
 
 const meta = {
   title: "Tests/Structure",

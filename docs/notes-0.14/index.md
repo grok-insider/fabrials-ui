@@ -45,7 +45,7 @@ An index publishes what a product writes in its own code: components, hooks, the
 | `keyboardInset` | `useViewportInsets` writes the height of the keyboard in `--fui-keyboard-inset` |
 | `COUNTDOWN_MARKS`, `COUNTDOWN_THRESHOLDS`, `crossedMark`, `deadlineTime`, `remainingMs()`, `toneOf`, `wholeSeconds` | `useCountdown(deadline, { offset, marks, thresholds })` returns `remainingMs`, `seconds`, `tone` and `crossed` |
 | `columnName`, `cellAddress`, `parseAddress`, `asCell`, `cellText`, `cellKind` | `Spreadsheet` names and draws its cells. The five types of a workbook stay |
-| `useResizablePanelRef`, `ResizablePanelHandle`, `ResizableGroupHandle` | `useResizableGroupRef()` sets the layout of every pane. For one pane, `usePanelRef` of `react-resizable-panels`, which the app installs now |
+| `useResizablePanelRef`, `ResizablePanelHandle`, `ResizableGroupHandle` | `useResizableGroupRef()` sets the layout of every pane. For one pane, `usePanelRef` of `react-resizable-panels`, which the app installs itself now |
 | `formatClock(seconds)` | `formatDuration(seconds * 1000)`. The note of the formatters gave it until 0.15 |
 
 ### What left the index of `@fabrials/ai-ui`
@@ -79,8 +79,9 @@ What stands on a library that few apps need has an address of its own, and the a
 | Import from | What | Install with it |
 | --- | --- | --- |
 | `@fabrials/ui/carousel` | `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselPrevious`, `CarouselNext`, `useCarousel`, and the types `CarouselApi` and `CarouselLabels` | `embla-carousel-react@^8.6.0` |
+| `@fabrials/ui/resizable` | `ResizablePanelGroup`, `ResizablePanel`, `ResizableHandle`, `useResizableGroupRef`, and the types `ResizableLayout`, `ResizablePanelGroupProps` and `ResizableHandleProps` | `react-resizable-panels@^4.27.7` |
 
-The styles are in `@fabrials/ui/styles.css` as before. If you installed the shim, install it again, which brings the library too: `npx shadcn@latest add @fabrials/carousel`. The index cannot keep the old name as an alias: a bundler looks for a library before it drops what nobody uses, so every app would need it.
+The styles are in `@fabrials/ui/styles.css` as before. If you installed a shim of these, install it again, which brings the library too: `npx shadcn@latest add @fabrials/carousel @fabrials/resizable`. The index cannot keep the old names as aliases: a bundler looks for a library before it drops what nobody uses, so every app would need both.
 
 ### What has one address now
 

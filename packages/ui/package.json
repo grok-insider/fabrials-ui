@@ -31,6 +31,10 @@
       "types": "./dist/carousel.d.ts",
       "import": "./dist/carousel.js"
     },
+    "./resizable": {
+      "types": "./dist/resizable.d.ts",
+      "import": "./dist/resizable.js"
+    },
     "./spreadsheet": {
       "types": "./dist/workbook.d.ts",
       "import": "./dist/workbook.js"
@@ -63,16 +67,19 @@
   ],
   "dependencies": {
     "@base-ui/react": "^1.10.0",
-    "lucide-react": "^1.95.0",
-    "react-resizable-panels": "4.27.7"
+    "lucide-react": "^1.95.0"
   },
   "peerDependencies": {
     "embla-carousel-react": "^8.6.0",
     "react": "^19",
-    "react-dom": "^19"
+    "react-dom": "^19",
+    "react-resizable-panels": "^4.27.7"
   },
   "peerDependenciesMeta": {
     "embla-carousel-react": {
+      "optional": true
+    },
+    "react-resizable-panels": {
       "optional": true
     }
   },

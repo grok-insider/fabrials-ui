@@ -16,12 +16,14 @@ export type UiPackage =
   | "@fabrials/ui"
   | "@fabrials/ui/carousel"
   | "@fabrials/ui/export"
+  | "@fabrials/ui/resizable"
   | "@fabrials/ai-ui"
   | "@fabrials/ai-ui/markdown";
 
 /** The library an app installs beside the packages to use what is at that address: an optional peer of @fabrials/ui. */
 export const uiLibraries: Partial<Record<UiPackage, string>> = {
   "@fabrials/ui/carousel": "embla-carousel-react@^8.6.0",
+  "@fabrials/ui/resizable": "react-resizable-panels@^4.27.7",
 };
 
 export interface UiCatalogItem {
@@ -2947,7 +2949,8 @@ export const uiCatalog: UiCatalogItem[] = [
       ["ResizableHandle.label", "string", "The handle's name for assistive technology (\"Resize the list\"). Give every handle one."],
       ["ResizableHandle.disabled", "boolean", "The panes keep their sizes, and the line is not drawn."],
     ],
-    "A 1 px hairline; hover, drag and keyboard focus draw a 3 px Stormlight line. Arrow keys resize by a fixed step, Home and End jump to the limits. Built on react-resizable-panels.",
+    "A 1 px hairline: 2 px and darker under a pointer or while it is dragged, 3 px of Stormlight with the keyboard's focus. Arrow keys resize by a fixed step, Home and End jump to the limits. Built on react-resizable-panels.",
+    "@fabrials/ui/resizable",
   ),
   ui(
     "site-header",

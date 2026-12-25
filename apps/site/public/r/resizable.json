@@ -6,7 +6,8 @@
   "description": "shadcn's resizable, backed by @fabrials/ui. Panes with draggable, keyboard-operable handles: navigation, list and reader.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
-    "@fabrials/ui@^0.13.0"
+    "@fabrials/ui@^0.13.0",
+    "react-resizable-panels@^4.27.7"
   ],
   "registryDependencies": [
     "https://ui.fabrials.com/r/styles.json"
@@ -15,7 +16,7 @@
     {
       "path": "registry/shims/resizable.tsx",
       "type": "registry:ui",
-      "content": "export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from \"@fabrials/ui\";\n\n// Fabrials UI shim for shadcn's resizable: https://ui.fabrials.com/docs/shims\n// The names match shadcn; the control is @fabrials/ui's. Import from\n// \"@fabrials/ui\" directly in new code.\n"
+      "content": "export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from \"@fabrials/ui/resizable\";\n\n// Fabrials UI shim for shadcn's resizable: https://ui.fabrials.com/docs/shims\n// The names match shadcn; the control is @fabrials/ui's. Import from\n// \"@fabrials/ui/resizable\" directly in new code.\n"
     }
   ],
   "meta": {

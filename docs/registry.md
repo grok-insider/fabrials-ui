@@ -17,7 +17,7 @@ The committed `public/` output must match the build: `tests/registry.test.ts` ru
 
 ## Shims
 
-`scripts/snapshot-shadcn.ts` records the names each shadcn primitive exports in the Base UI style (`registry/shims/shadcn-exports.json`; rerun with `bun run registry:shadcn` when shadcn changes). `scripts/generate-shims.ts` writes a shim for every primitive whose names one address of `@fabrials/ui` exports in full, and the shim imports them from there. Add the missing parts to the package, with shadcn's names, and the shim appears on the next build. A piece on a library that the app installs itself has an address of its own (`@fabrials/ui/carousel`): `uiLibraries` in `lib/ui-catalog.ts` names the library, for the docs page and for the item that installs the shim. The site's own `components/ui/` is the same set of shims, so the docs run on what people install.
+`scripts/snapshot-shadcn.ts` records the names each shadcn primitive exports in the Base UI style (`registry/shims/shadcn-exports.json`; rerun with `bun run registry:shadcn` when shadcn changes). `scripts/generate-shims.ts` writes a shim for every primitive whose names one address of `@fabrials/ui` exports in full, and the shim imports them from there. Add the missing parts to the package, with shadcn's names, and the shim appears on the next build. A piece on a library that the app installs itself has an address of its own (`@fabrials/ui/carousel`, `@fabrials/ui/resizable`): `uiLibraries` in `lib/ui-catalog.ts` names the library, for the docs page and for the item that installs the shim. The site's own `components/ui/` is the same set of shims, so the docs run on what people install.
 
 ## Components from other libraries
 

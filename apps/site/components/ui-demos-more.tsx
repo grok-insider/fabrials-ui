@@ -50,9 +50,6 @@ import {
   ItemLink,
   ItemMedia,
   ItemTitle,
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
   Toolbar,
   ToolbarButton,
   ToolbarGroup,
@@ -103,6 +100,7 @@ import {
   ToggleGroupItem,
   type ThemePreference,
 } from "@fabrials/ui";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@fabrials/ui/resizable";
 import { fbm } from "@fabrials/ui/dither";
 import { Frame } from "@/components/demo-frame";
 
