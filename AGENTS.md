@@ -69,6 +69,7 @@ Bun 1.4.4 manages dependencies with the frozen `bun.lock`; Node 26 builds and se
 - Storybook reads `@fabrials/ui/fonts.css` from `packages/ui/dist`. In a fresh worktree run `bun run build` (or `bun run check`) before the visual suite, or every test fails with "Failed to load the Storybook preview file".
 - The visual suite and the skeleton suite both write `test-results`: never run them at the same time in one checkout.
 - A reference changes only on purpose: regenerate with `--update-snapshots` for the spec you changed, look at the new picture, and say in the commit why it changed.
+- The workflows name every action by its commit, with the version in a comment: raise both together. `nix shell nixpkgs#actionlint nixpkgs#shellcheck -c actionlint` checks them.
 - CI type-checks before it builds. A stale `dist` hides a missing path in `tsconfig.json`, so before a release run `bun install --frozen-lockfile && bun run check` in a clean worktree.
 - Stop a server by its PID. `pkill -f` with a pattern that appears in your own command kills your shell.
 
@@ -79,7 +80,7 @@ Only with the owner's go-ahead, and in this order:
 1. The version in `package.json`, `packages/ui/package.json` and `packages/ai-ui/package.json` (ai-ui pins `@fabrials/ui` to exactly the same version), `docs/migration-<version>.md`, `DESIGN.md`, the skill and `README.md` up to date, `bun run registry:build`.
 2. `bun run check`, the visual suite, the skeleton suite and gitleaks, on the commit to be tagged.
 3. Fast-forward `master` and push it; the checks run on GitHub.
-4. Push a signed tag `v<version>`. `publish.yml` publishes both packages to npm by trusted publishing (no token anywhere). The tag must match the package version.
+4. Push a signed tag `v<version>`. `publish.yml` publishes both packages to npm by trusted publishing (no token anywhere): one job checks, builds and packs them, and a second one, the only one that may ask for npm's trust, publishes the two tarballs. The tag must match the version of both packages.
 5. The site deploys from `master` through Coolify. Its registry entries install `@fabrials/ui@^<version>`, so the packages must be on npm before the site that names them is live: if the tag and the push go out together, check npm before telling anyone to install.
 
 Upgrading a product is that product's decision and its own change.
