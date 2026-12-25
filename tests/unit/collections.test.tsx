@@ -1,16 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-  acceptsFile,
-  ContextMenu,
-  ContextMenuTrigger,
-  Dropzone,
-  ListBox,
-  SidePanel,
-  sortFiles,
-  VirtualList,
-} from "@fabrials/ui";
+import { ContextMenu, ContextMenuTrigger, Dropzone, ListBox, SidePanel, VirtualList } from "@fabrials/ui";
+import { acceptsFile, sortFiles } from "../../packages/ui/src/file-accept";
 import { declared, uiStyles } from "./read-styles";
 import { partAt } from "../../packages/ui/src/use-scroll-window";
 import { declared, uiStyles } from "./read-styles";

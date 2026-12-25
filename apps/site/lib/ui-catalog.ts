@@ -626,7 +626,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "Dropzone",
     "Controls",
     "Where files are dropped or chosen, with the reasons a file is refused.",
-    ["Dropzone", "acceptsFile", "sortFiles"],
+    ["Dropzone"],
     [
       ["accept", "string", "The types it takes: MIME types or extensions. A dropped file of another type is refused with reason type."],
       ["multiple", "boolean", "Takes several files at once. Default true."],
@@ -643,7 +643,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["name", "string", "The name of the file input. It is emptied after each choice, so post the files yourself."],
       ["children", "ReactNode", "The host's list of chosen files, under the zone."],
     ],
-    "No dependency: the browser's file input sits in the key inside the zone, so the keyboard is the browser's. While files are dragged over, the zone lights in Stormlight. acceptsFile and sortFiles are the same rules as plain functions.",
+    "No dependency: the browser's file input sits in the key inside the zone, so the keyboard is the browser's. While files are dragged over, the zone lights in Stormlight.",
   ),
   ui(
     "direction",
@@ -3625,7 +3625,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "Drop overlay",
     "Controls",
     "A panel over an area that says files can be dropped on it, while they are being dragged.",
-    ["DropOverlay", "carriesFiles", "draggedFilesRefused"],
+    ["DropOverlay"],
     [
       ["children", "ReactNode", "What the panel covers: it shows over this area, never over the whole window. The area is as high as its content, so an empty one needs a height of its own."],
       ["label", "string", "The words in the middle of the panel. Default \"Drop files to attach\", or what LabelsProvider says (scope dropOverlay)."],

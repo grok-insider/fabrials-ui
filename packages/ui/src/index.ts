@@ -49,7 +49,7 @@ export * from "./context-menu";
 export * from "./listbox";
 export * from "./side-panel";
 export * from "./dropzone";
-export { acceptsFile, sortFiles, type FileRejection } from "./file-accept";
+export type { FileRejection } from "./file-accept";
 export * from "./image";
 export * from "./image-viewer";
 export * from "./image-viewer-provider";
@@ -189,7 +189,7 @@ export {
 export { dateFormat, numberFormat, pluralRules, relativeFormat } from "./intl";
 export * from "./labels";
 export * from "./zoom-pan";
-export * from "./drop-overlay";
+export { DropOverlay, type DropOverlayLabels, type DropOverlayProps } from "./drop-overlay";
 export * from "./sidebar-inset";
 export * from "./sidebar-account";
 export * from "./editable-text";

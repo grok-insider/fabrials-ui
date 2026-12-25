@@ -20,7 +20,8 @@ import {
   type AttachmentEntry,
   type AttachmentState,
 } from "../../packages/ai-ui/src/index";
-import { DropOverlay, DropdownMenuItem, carriesFiles, draggedFilesRefused } from "../../packages/ui/src/index";
+import { DropOverlay, DropdownMenuItem } from "../../packages/ui/src/index";
+import { carriesFiles, draggedFilesRefused } from "../../packages/ui/src/drop-overlay";
 import { aiStyles, declared, uiStyles } from "./read-styles";
 
 const ui = uiStyles();

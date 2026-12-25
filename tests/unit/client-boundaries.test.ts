@@ -225,8 +225,6 @@ const SERVER_SAFE = {
     "isSameDay",
     "matchesDate",
     "firstDayOfWeek",
-    "acceptsFile",
-    "sortFiles",
     "placeholderText",
     "placeholderList",
     "groupByRecency",
