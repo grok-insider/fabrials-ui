@@ -225,13 +225,13 @@ test("what a host gives a chart or a swatch reaches its own element", () => {
 
 // ---------------------------------------------------------------- the legend
 
-test("a press on a key leaves its series alone, a second one brings them all back, and a modifier takes off just one", () => {
+test("a press on a key shows its series by itself, a second one brings them all back, and a modifier takes off just one", () => {
   const keys = ["a", "b", "c"];
   const none = new Set<string>();
   const press = (hidden: Iterable<string>, key: string, one = false) => [...pressSeries(new Set(hidden), keys, key, one)];
   assert.deepEqual(press(none, "a"), ["b", "c"]);
   assert.deepEqual(press(["b", "c"], "a"), []);
-  // Another key while one is alone: that one is alone now.
+  // Another key while one is by itself: now that one is.
   assert.deepEqual(press(["b", "c"], "b"), ["a", "c"]);
   // With a modifier, off and on again.
   assert.deepEqual(press(none, "b", true), ["b"]);
@@ -241,7 +241,7 @@ test("a press on a key leaves its series alone, a second one brings them all bac
   assert.deepEqual(press(["b"], "a"), ["b", "c"]);
   // Taking off the last one would leave nothing to look at.
   assert.deepEqual(press(["b", "c"], "a", true), []);
-  // With two series, leaving one alone and taking off the other are the same thing.
+  // With two series, showing one by itself and taking off the other are the same thing.
   assert.deepEqual([...pressSeries(none, ["a", "b"], "a", false)], [...pressSeries(none, ["a", "b"], "b", true)]);
   // What the host has since taken away does not count.
   assert.deepEqual(press(["b", "c", "gone"], "a"), []);

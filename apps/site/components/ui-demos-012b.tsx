@@ -469,7 +469,7 @@ function ChartLegendDemo() {
           ]}
           max={100}
           min={0}
-          stops={["var(--muted)", "var(--chart-1)", "var(--brand-ink)"]}
+          stops={["var(--muted)", "var(--chart-1)"]}
         />
         <div style={rows}>
           <span style={mono}>One key:</span>
@@ -479,7 +479,7 @@ function ChartLegendDemo() {
         </div>
       </div>
       <p style={note}>
-        A press leaves one series alone and a second one brings the others back. With Shift, Ctrl or ⌘ it takes off just that one.
+        A press shows one series by itself and a second one brings the others back. With Shift, Ctrl, Alt or ⌘ it takes off just that one.
       </p>
     </Frame>
   );

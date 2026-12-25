@@ -1486,7 +1486,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["labels", "Partial<SeriesChartLabels>", "The words of the tip, the table and the empty plot. A LabelsProvider sets them for every chart (scope chart)."],
       ["locale", "Intl.LocalesArgument", "The locale values are written in when there is no yFormat: this prop, else a LabelsProvider's, else English."],
     ],
-    "The pointer reads a point at a time, and so do the arrows once the plot has focus; Home and End go to its ends and Escape lets go. A press on a key of the legend leaves its series alone, and a second one brings the others back; with Shift, Ctrl, Alt or ⌘ it takes off just that one. The scale reads from left to right on any page. Put two measures of different units in two charts: they have no scale in common. The keys are ChartLegend, LegendItem and Swatch, for a visual of your own; a line inside a figure is a Sparkline.",
+    "The pointer reads a point at a time, and so do the arrows once the plot has focus; Home and End go to its ends and Escape lets go. A press on a key of the legend shows that series by itself, and a second one brings the others back; with Shift, Ctrl, Alt or ⌘ it takes off just that one. The scale reads from left to right on any page. Put two measures of different units in two charts: they have no scale in common. The keys are ChartLegend, LegendItem and Swatch, for a visual of your own; a line inside a figure is a Sparkline.",
   ),
   ui(
     "workspace-shell",
@@ -3682,7 +3682,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["LegendItem.color", "string", "The series' colour: a token (`var(--chart-1)`) or any CSS colour."],
       ["LegendItem.pattern", "solid | line | dashed", "How its key is drawn: a square for a bar, a rule for a line, a dashed rule for a dashed one. Default \"solid\"."],
       ["LegendItem.hidden", "boolean", "Named in the legend and off the chart: struck through, with a grey key. Default false."],
-      ["LegendItem.onOnly", "(() => void)", "Called by a press: leave this series alone on the chart, or bring the others back when it is. The item is then a button with `aria-pressed`."],
+      ["LegendItem.onOnly", "(() => void)", "Called by a press: show this series by itself, or bring the others back when it already is. The item is then a button with `aria-pressed`."],
       ["LegendItem.onToggle", "((shown: boolean) => void)", "Called by a press with Shift, Ctrl, Alt or ⌘, or by any press when there is no `onOnly`: put the series on the chart or take it off."],
       ["Swatch.color", "string", "The colour of the key: a token (`var(--chart-1)`) or any CSS colour."],
       ["Swatch.pattern", "solid | line | dashed", "A square for a bar, a rule for a line, a dashed rule for a dashed one. Default \"solid\"."],

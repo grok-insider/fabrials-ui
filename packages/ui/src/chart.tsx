@@ -46,7 +46,7 @@ export type SeriesChartLabels = {
   show?: (series: string) => string;
   /** @deprecated 0.14: as `hide`. */
   showOnly?: (series: string) => string;
-  /** @deprecated 0.14: the key of a series leaves it alone on the chart, so there is no "Only" beside it. */
+  /** @deprecated 0.14: the key of a series shows it by itself, so there is no "Only" beside it. */
   only?: string;
   /** @deprecated 0.14: a second press on that key brings them all back. */
   showAll?: string;
@@ -89,8 +89,8 @@ export type SeriesChartProps = Omit<ComponentProps<"div">, "children"> & {
 type Drawn = { key: string; label: string; pattern: SwatchPattern; style: CSSProperties; values: (number | null)[] };
 
 /**
- * Bars or lines over one scale. The legend leaves one series alone, the pointer and the arrow keys read a point, and a table with
- * every value is there for a screen reader.
+ * Bars or lines over one scale. The legend shows one series by itself, the pointer and the arrow keys read a point, and a table
+ * with every value is there for a screen reader.
  */
 export function SeriesChart({
   data,
@@ -408,7 +408,7 @@ export type LegendItemProps = Omit<ComponentProps<"span">, "children" | "color" 
   hidden?: boolean;
   /** Puts the series on the chart or takes it off. With it, or with `onOnly`, the item is a button that says in `aria-pressed` whether it is on. */
   onToggle?: (shown: boolean) => void;
-  /** What a press does then: it leaves the series alone on the chart, or brings the others back. `onToggle` is left for a press with a modifier key. */
+  /** What a press does then: it shows the series by itself, or brings the others back. `onToggle` is left for a press with a modifier key. */
   onOnly?: () => void;
   /** @deprecated 0.14: a key has no words but the name of its series. */
   labels?: Partial<SeriesChartLabels>;

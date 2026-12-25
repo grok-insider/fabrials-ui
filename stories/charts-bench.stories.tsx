@@ -102,7 +102,7 @@ function FormsPage() {
     <Page
       wide
       title="Charts"
-      description="Every form of a plot with fixed data. The pointer, or the arrows once a plot has focus, moves the crosshair; Escape lets it go. A key of the legend leaves its series alone and brings the others back."
+      description="Every form of a plot with fixed data. The pointer, or the arrows once a plot has focus, moves the crosshair; Escape lets it go. A key of the legend shows its series by itself, and brings the others back."
     >
       <Block title="Bars">
         <Pair>

@@ -268,8 +268,8 @@ export function layOut({ height, kind, lineType, names, series, stacked, textSiz
 const NONE: ReadonlySet<string> = new Set();
 
 /**
- * The series that are off the chart after a press on `key` in its legend. A press leaves that series alone, and brings them all
- * back when it was alone. With `one` it takes just that series off or puts it back. A chart is never left with nothing on it.
+ * The series that are off the chart after a press on `key` in its legend. A press shows that series by itself, and brings them
+ * all back when it already was. With `one` it takes just that series off or puts it back. A chart is never left with nothing on it.
  */
 export function pressSeries(hidden: ReadonlySet<string>, keys: readonly string[], key: string, one: boolean): ReadonlySet<string> {
   // Of what the host shows now all may have been off, and then none is.
