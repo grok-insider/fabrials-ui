@@ -3,11 +3,33 @@ import { renderToString } from "react-dom/server";
 import { hydrateRoot } from "react-dom/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   Announcer,
   ariaKeyshortcuts,
   Bdi,
   Button,
   CHART_TOKENS,
+  ChoiceGroup,
+  ChoiceOption,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   ErrorBoundary,
   ErrorBoundaryFallback,
   ForeignText,
@@ -16,6 +38,16 @@ import {
   isolate,
   Kbd,
   LocalTime,
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   useAnnounce,
   useElementSize,
   useHotkeys,
@@ -504,3 +536,108 @@ export const LocalTimeHydration: Story = { render: () => <Hydration /> };
 // The same, with no locale anywhere: a reader whose language would write the hour differently sees the same shape before and
 // after hydration, in English, with the reader's zone arriving on hydration.
 export const LocalTimeDefaultHydration: Story = { render: () => <Hydration times={<DefaultReaderTimes />} /> };
+
+const SIZES = [
+  { value: "a4", label: "A4" },
+  { value: "letter", label: "Letter" },
+];
+
+/** What opens over a page takes its keys. Every shortcut that fires adds its name to the line at the top. */
+function OverlayHotkeys() {
+  const [fired, setFired] = useState<string[]>([]);
+  const [answer, setAnswer] = useState<string | null>(null);
+  const inDialog = useRef<HTMLDivElement>(null);
+  const add = (name: string) => () => setFired((names) => [...names, name]);
+  useHotkeys({
+    "1": add("page"),
+    ArrowRight: add("page"),
+    Escape: { handler: add("page"), whenTyping: true },
+    "mod+j": { handler: add("typing"), whenTyping: true },
+    "mod+k": { handler: add("anywhere"), whenTyping: true, inOverlays: true },
+  });
+  useHotkeys({ F2: add("opted out") }, { ignoreInOverlays: false });
+  useHotkeys({ "3": add("dialog") }, { scope: inDialog });
+  return (
+    <Page description="1, the right arrow and Escape are the page's; Ctrl+J works while typing; Ctrl+K and F2 work anywhere; 3 is the dialog's." title="Hotkeys behind overlays">
+      <p data-testid="overlay-hotkeys" style={{ margin: 0 }}>
+        {fired.length ? fired.join(", ") : "none"}
+      </p>
+      <div style={row}>
+        <Dialog>
+          <DialogTrigger render={<Button variant="secondary" />}>Dialog</DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Page setup</DialogTitle>
+              <DialogDescription>3 answers while focus is in the first row.</DialogDescription>
+            </DialogHeader>
+            <DialogBody style={stack}>
+              <div ref={inDialog} style={row}>
+                <Button variant="secondary">First row</Button>
+              </div>
+              <div style={row}>
+                <Input aria-label="Name" />
+                <DropdownMenu>
+                  <DropdownMenuTrigger render={<Button variant="secondary" />}>More</DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    <DropdownMenuItem>Rename</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </DialogBody>
+          </DialogContent>
+        </Dialog>
+        <AlertDialog>
+          <AlertDialogTrigger render={<Button variant="secondary" />}>Alert dialog</AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Discard the draft?</AlertDialogTitle>
+              <AlertDialogDescription>A press on the backdrop does not close this one.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep it</AlertDialogCancel>
+              <AlertDialogAction>Discard</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="secondary" />}>Menu</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>Duplicate</DropdownMenuItem>
+            <DropdownMenuItem>Rename</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Popover>
+          <PopoverTrigger render={<Button variant="secondary" />}>Popover</PopoverTrigger>
+          <PopoverContent>
+            <PopoverTitle>Filters</PopoverTitle>
+            <PopoverDescription>Focus moves in here.</PopoverDescription>
+            <Button size="sm" variant="secondary">
+              Apply
+            </Button>
+          </PopoverContent>
+        </Popover>
+        <Select defaultValue="a4" items={SIZES}>
+          <SelectTrigger aria-label="Paper">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {SIZES.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <ChoiceGroup aria-label="Which paper?" data-answer={answer ?? ""} onValueChange={setAnswer} shortcuts value={answer}>
+        {SIZES.map(({ value, label }) => (
+          <ChoiceOption key={value} value={value}>
+            {label}
+          </ChoiceOption>
+        ))}
+      </ChoiceGroup>
+    </Page>
+  );
+}
+
+export const HotkeysBehindOverlays: Story = { render: () => <OverlayHotkeys /> };

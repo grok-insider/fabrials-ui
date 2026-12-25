@@ -2848,11 +2848,12 @@ export const uiCatalog: UiCatalogItem[] = [
     "The keys of a screen, with one set of guards so a shortcut never fires while someone is typing.",
     ["useHotkeys", "matchHotkey", "parseHotkey", "isTypingTarget", "ariaKeyshortcuts"],
     [
-      ["map", "Record<string, handler | binding>", "The hotkeys (\"Enter\", \"Space\", \"1\", \"ArrowLeft\", \"mod+k\", \"shift+?\") and what each does. A binding may take repeat, whenTyping, onControls and preventDefault."],
+      ["map", "Record<string, handler | binding>", "The hotkeys (\"Enter\", \"Space\", \"1\", \"ArrowLeft\", \"mod+k\", \"shift+?\") and what each does. A binding may take repeat, whenTyping, onControls, inOverlays and preventDefault."],
       ["scope", "ref | \"document\"", "Only while focus is inside that element. Default: the whole page."],
       ["ignoreRepeat", "boolean | string", "A held key fires once; a key pressed in a field is typing; Enter and Space on a button, a link or a summary are that control's. ignoreOnControls also takes your own selector."],
       ["ignoreWhenTyping", "boolean | string", "A held key fires once; a key pressed in a field is typing; Enter and Space on a button, a link or a summary are that control's. ignoreOnControls also takes your own selector."],
       ["ignoreOnControls", "boolean | string", "A held key fires once; a key pressed in a field is typing; Enter and Space on a button, a link or a summary are that control's. ignoreOnControls also takes your own selector."],
+      ["ignoreInOverlays", "boolean", "A key pressed in an open dialog, popover, menu or select is not for the page behind it. A binding that must work there too, such as a mod+k that closes the palette it opened, says inOverlays."],
       ["preventDefault", "boolean", "Stops the browser's own action for a key that fired (Space scrolling the page), and turns the whole set off."],
       ["enabled", "boolean", "Stops the browser's own action for a key that fired (Space scrolling the page), and turns the whole set off."],
       ["matchHotkey(event, combo)", "pure functions", "Whether a key press is that hotkey, and how a hotkey is read: modifiers joined with +, the key last."],
@@ -2860,7 +2861,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["isTypingTarget(target)", "pure functions", "Whether a press is meant for a field, and the value for an aria-keyshortcuts attribute (\"Control+K Meta+K\")."],
       ["ariaKeyshortcuts(combo)", "pure functions", "Whether a press is meant for a field, and the value for an aria-keyshortcuts attribute (\"Control+K Meta+K\")."],
     ],
-    "A key is ignored while text is being composed (an IME), when another handler already took it, with a modifier the hotkey does not list, while it repeats, while a field has focus, on a control that uses Enter or Space itself, outside scope, and anywhere inside [data-hotkeys=\"off\"]. Shift is compared for letters and named keys; a digit or a symbol is the character the layout produced. Nothing is announced: a shortcut that changes something says so through Announcer, and a key that opens a panel moves focus. The host owns which keys exist and what they do.",
+    "A key is ignored while text is being composed (an IME), when another handler already took it, with a modifier the hotkey does not list, while it repeats, while a field has focus, on a control that uses Enter or Space itself, behind an open dialog, popover, menu or select, outside scope, and anywhere inside [data-hotkeys=\"off\"]. Shortcuts that live in a dialog take a scope inside it. Shift is compared for letters and named keys; a digit or a symbol is the character the layout produced. Nothing is announced: a shortcut that changes something says so through Announcer, and a key that opens a panel moves focus. The host owns which keys exist and what they do.",
   ),
   ui(
     "error-boundary",

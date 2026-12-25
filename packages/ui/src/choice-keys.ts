@@ -1,6 +1,7 @@
 // Internal to the answer pieces (ChoiceGroup, RevealCard, RatingBar); not exported from the package index.
 // One set of guards for a key that acts from anywhere on the page. They are not `useHotkeys`': there a radio is a typing
-// target (its arrows and digits are its own), and here the options are radios whose digit picks an answer.
+// target (its arrows and digits are its own), and here the options are radios whose digit picks an answer. What is the same
+// for all of them, that a page does not answer behind a dialog, is `outsideDialog`.
 
 export type ChoiceMarkers = "letters" | "numbers" | "none";
 
@@ -36,12 +37,32 @@ export function inHotkeysOff(target: unknown): boolean {
   return closest(target, '[data-hotkeys="off"]');
 }
 
-/** The key was pressed inside a dialog that does not hold `scope`: the page behind a dialog does not answer to keys. */
+/**
+ * What opens over the page and takes its keys: a dialog, a popover (it has the same role), a menu, and the lists that open on
+ * the same plate (`fui-menu`: a select, a multi-select, a combobox). A list box that is part of the page has neither.
+ */
+const OVERLAY = '[role="dialog"], [role="alertdialog"], dialog, [role="menu"], .fui-menu';
+/** What Base UI hides for as long as a modal is open. */
+const BEHIND_MODAL = '[aria-hidden="true"][data-base-ui-inert]';
+
+type Overlaid = {
+  closest?: (selector: string) => { contains?: (other: unknown) => boolean } | null;
+  querySelector?: (selector: string) => unknown;
+  localName?: string;
+};
+
+/**
+ * The key was pressed inside an open overlay that does not hold `scope`: the page behind a dialog does not answer to keys.
+ * Without a scope, any overlay is in front of what asks.
+ */
 export function outsideDialog(target: unknown, scope: unknown): boolean {
-  const node = target as { closest?: (selector: string) => { contains?: (other: unknown) => boolean } | null } | null | undefined;
+  const node = target as Overlaid | null | undefined;
   if (node == null || typeof node.closest !== "function") return false;
-  const dialog = node.closest('[role="dialog"], [role="alertdialog"], dialog');
-  return dialog != null && !(typeof dialog.contains === "function" && dialog.contains(scope));
+  const overlay = node.closest(OVERLAY);
+  if (overlay != null) return !(typeof overlay.contains === "function" && overlay.contains(scope));
+  // Nothing has focus, as after a press on the backdrop of an alert dialog: it stays open and the keys go to the body.
+  if (node.localName !== "body") return false;
+  return scope == null ? node.querySelector?.(BEHIND_MODAL) != null : closest(scope, BEHIND_MODAL);
 }
 
 /**

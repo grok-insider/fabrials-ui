@@ -2,6 +2,7 @@
 // Origin: Fabrials, 0.12 (one guard set for the key handlers Radiant's lesson screens each wrote by hand).
 
 import { useEffect, useRef, type RefObject } from "react";
+import { outsideDialog } from "./choice-keys";
 import { HOTKEY_CONTROLS, isControlTarget, isTypingTarget, matchHotkey } from "./hotkeys";
 
 export type HotkeyHandler = (event: KeyboardEvent) => void;
@@ -14,6 +15,11 @@ export type HotkeyBinding = {
   whenTyping?: boolean;
   /** Enter and Space only: fire even when a button or a link has focus. Default: the opposite of `ignoreOnControls`. */
   onControls?: boolean;
+  /**
+   * Fire while a dialog, a popover, a menu or the list of a select is open over the page: a "mod+k" that also closes the
+   * palette it opened. Default: the opposite of `ignoreInOverlays`.
+   */
+  inOverlays?: boolean;
   preventDefault?: boolean;
 };
 
@@ -33,6 +39,11 @@ export type UseHotkeysOptions = {
    * a string is your own selector of the controls to leave alone.
    */
   ignoreOnControls?: boolean | string;
+  /**
+   * A key pressed in an open dialog, popover, menu or select is not for the page behind it, whatever `whenTyping` says.
+   * Default true. An overlay that holds `scope` is no obstacle: shortcuts that live in a dialog take a `scope` inside it.
+   */
+  ignoreInOverlays?: boolean;
   /** Stop the browser's own action for a key that fired (Space scrolling the page). Default true. */
   preventDefault?: boolean;
 };
@@ -42,8 +53,8 @@ const ISLAND = '[data-hotkeys="off"]';
 /**
  * Keyboard shortcuts for a screen, with the guards every one of them needs: a key is ignored while text is composed
  * (IME), when something already handled it, with a modifier the hotkey does not list, while it repeats, while a field has
- * focus, on a control that uses Enter or Space itself, outside `scope`, and anywhere inside `[data-hotkeys="off"]`. The
- * handlers are always the latest ones, so they may close over state.
+ * focus, on a control that uses Enter or Space itself, behind an open dialog, popover, menu or select, outside `scope`, and
+ * anywhere inside `[data-hotkeys="off"]`. The handlers are always the latest ones, so they may close over state.
  */
 export function useHotkeys(map: HotkeyMap, options: UseHotkeysOptions = {}): void {
   const latest = useRef({ map, options });
@@ -58,10 +69,9 @@ export function useHotkeys(map: HotkeyMap, options: UseHotkeysOptions = {}): voi
       const { map, options } = latest.current;
       const target = event.target instanceof Element ? event.target : null;
       if (target?.closest(ISLAND)) return;
-      if (options.scope && options.scope !== "document") {
-        const root = options.scope.current;
-        if (!root || !target || !root.contains(target)) return;
-      }
+      const scope = options.scope && options.scope !== "document" ? options.scope : null;
+      const root = scope?.current ?? null;
+      if (scope && (!root || !target || !root.contains(target))) return;
       // Inside a shadow root the event is retargeted to its host; the field is the first node of the path.
       const origin = event.composedPath()[0];
       const focused = origin instanceof Element ? origin : target;
@@ -70,6 +80,7 @@ export function useHotkeys(map: HotkeyMap, options: UseHotkeysOptions = {}): voi
         if (!entry || !matchHotkey(event, combo)) continue;
         const binding = typeof entry === "function" ? { handler: entry } : entry;
         if (!(binding.whenTyping ?? options.ignoreWhenTyping === false) && isTypingTarget(focused)) return;
+        if (!(binding.inOverlays ?? options.ignoreInOverlays === false) && [target, focused].some((node) => outsideDialog(node, root))) return;
         const controls = options.ignoreOnControls ?? true;
         if ((event.key === "Enter" || event.key === " ") && !(binding.onControls ?? controls === false)) {
           if (isControlTarget(focused, typeof controls === "string" ? controls : HOTKEY_CONTROLS)) return;

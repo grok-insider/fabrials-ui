@@ -7,6 +7,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 const BENCH = "/iframe.html?id=tests-foundations-0-12--pieces&viewMode=story";
 const HYDRATION = "/iframe.html?id=tests-foundations-0-12--local-time-hydration&viewMode=story";
+const OVERLAYS = "/iframe.html?id=tests-foundations-0-12--hotkeys-behind-overlays&viewMode=story";
 
 // Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
 async function audit(page: Page) {
@@ -146,6 +147,78 @@ test("a scoped hotkey answers only while focus is inside its scope", async ({ pa
   await page.getByRole("button", { name: "Focus me" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(state).toHaveAttribute("data-scoped", "1");
+});
+
+/** Presses the keys of the overlays bench and expects the shortcuts that fired, by name and in order. */
+async function expectFired(page: Page, names: string[]) {
+  for (const key of ["1", "ArrowRight", "Control+j", "Control+k", "F2", "3"]) await page.keyboard.press(key);
+  await expect(page.getByTestId("overlay-hotkeys")).toHaveText(names.join(", ") || "none");
+}
+
+test("with nothing open the page answers its shortcuts", async ({ page }) => {
+  await open(page, "light", OVERLAYS);
+  await expectFired(page, ["page", "page", "typing", "anywhere", "opted out"]);
+});
+
+for (const [name, trigger] of [
+  ["an alert dialog", { role: "button", name: "Alert dialog" }],
+  ["a menu", { role: "button", name: "Menu" }],
+  ["a popover", { role: "button", name: "Popover" }],
+  ["the list of a select", { role: "combobox", name: "Paper" }],
+] as const) {
+  test(`behind ${name} the page does not answer: only what opted in does, and the page again once it closes`, async ({ page }) => {
+    await open(page, "light", OVERLAYS);
+    await page.getByRole(trigger.role, { name: trigger.name }).press("Enter");
+    const overlay = page.locator('[role="alertdialog"], [role="menu"], [role="dialog"], [role="listbox"]').first();
+    await expect(overlay).toBeVisible();
+    await expect.poll(() => overlay.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+    await expectFired(page, ["anywhere", "opted out"]);
+    await page.keyboard.press("Escape");
+    await expect(overlay).toBeHidden();
+    await expect(page.getByTestId("overlay-hotkeys")).toHaveText("anywhere, opted out");
+    await blur(page);
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByTestId("overlay-hotkeys")).toHaveText("anywhere, opted out, page");
+  });
+}
+
+test("a dialog's own shortcuts take a scope inside it, and a menu opened from it is in front of them", async ({ page }) => {
+  await open(page, "light", OVERLAYS);
+  await page.getByRole("button", { name: "Dialog", exact: true }).click();
+  await page.getByRole("button", { name: "First row" }).focus();
+  await expectFired(page, ["anywhere", "opted out", "dialog"]);
+  await page.getByRole("button", { name: "More" }).press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Rename" })).toBeFocused();
+  await page.keyboard.press("3");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByTestId("overlay-hotkeys")).toHaveText("anywhere, opted out, dialog");
+  await page.keyboard.press("Escape");
+  // In a field of the dialog a key is typing and in an overlay at once: a shortcut there has to ask for both.
+  await page.getByRole("textbox", { name: "Name" }).focus();
+  await expectFired(page, ["anywhere", "opted out", "dialog", "anywhere"]);
+  await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("13");
+});
+
+test("a press on the backdrop of an alert dialog takes its focus away, and the page still does not answer", async ({ page }) => {
+  await open(page, "light", OVERLAYS);
+  const second = page.getByRole("radio", { name: "Letter" });
+  await page.getByRole("button", { name: "Alert dialog" }).click();
+  const alert = page.getByRole("alertdialog");
+  await expect(alert.getByRole("button", { name: "Keep it" })).toBeFocused();
+  await page.mouse.click(4, 4);
+  await expect(alert).toBeVisible();
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await expectFired(page, ["anywhere", "opted out"]);
+  // The letters of a ChoiceGroup act from anywhere on the page too, by the same rule.
+  await page.keyboard.press("b");
+  await page.keyboard.press("Escape");
+  await expect(alert).toHaveCount(0);
+  await expect(page.getByTestId("overlay-hotkeys")).toHaveText("anywhere, opted out");
+  await expect(second).not.toBeChecked();
+  await page.keyboard.press("b");
+  await expect(second).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("overlay-hotkeys")).toHaveText("anywhere, opted out, page");
 });
 
 // --- ErrorBoundary ---------------------------------------------------------------------------------------------------
