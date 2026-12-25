@@ -132,8 +132,6 @@ export function SidePanel({
               onKeyDown={(event) => {
                 onKeyDown?.(event);
                 if (floating || !onOpenChange || event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
-                // One for a menu or a question opened from here comes through React, and is not the panel's.
-                if (!event.currentTarget.contains(event.target as Node)) return;
                 event.preventDefault();
                 event.stopPropagation();
                 close();
