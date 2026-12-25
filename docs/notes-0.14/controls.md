@@ -134,7 +134,7 @@ Nothing new. `button-group.tsx` and `input-group.tsx` keep the line that says th
 - `docs/requests.md:63`, "one size vocabulary": answered for every control. `Badge`, `Avatar` and the rest of the library keep the scales they have.
 - `docs/requests.md:20`, a button of 44 px on a fine pointer: `size="lg"`.
 - `DatePicker` and `DateRangePicker` have the three sizes too, and read the `Field` around them (`charts.md`).
-- Stories that still write a `<label>` around a mark by hand and could take `label`: `stories/generic-patterns.stories.tsx:196`, `stories/instrument.stories.tsx:366` and `apps/site/components/examples/data.tsx:69, 319`.
+- Stories that still write a `<label>` around a mark by hand and could take `label`: `stories/generic-patterns.stories.tsx:196`, `stories/instrument.stories.tsx:366` and `apps/site/components/examples/data.tsx:69, 320`.
 - `web` (`app/globals.css:328-366`), `ai-relay` (`frontend/src/app/globals.css:258-319`), `palanaeum` (`src/web/app.css:243-290`) and `radiant` (`src/app/globals.css:239-291`) draw the fields and the groups of keys again, to have the flat look that is the library's now. They delete those rules when they take the release.
 
 ## Tokens
