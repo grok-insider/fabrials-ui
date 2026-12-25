@@ -194,14 +194,15 @@
   .fb-table-note {
     margin-block-start: var(--fui-space-3);
   }
-  .fb-provider-icon svg {
+  .fb-provider-icon {
+    display: inline-flex;
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+  .fb-provider-icon > svg {
     inline-size: 100%;
     block-size: 100%;
-    fill: currentColor;
-  }
-  .fb-provider-icon svg[data-icon="fallback"] {
-    fill: none;
-    stroke: currentColor;
   }
   /* Accounts of other machines: a plate each. */
   .fb-synchronized-list {

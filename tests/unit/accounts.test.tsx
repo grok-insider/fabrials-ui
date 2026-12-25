@@ -15,6 +15,7 @@ import {
   ObservationStatus,
   PrivateHistoryView,
   ProviderCard,
+  ProviderIcon,
   ResetInventory,
   RoutingExplanation,
   RoutingPolicyForm,
@@ -377,6 +378,17 @@ test("every word is a label: a marked set of labels leaves no English behind", (
     assert.deepEqual(left, [], `${name} still says its default`);
     assert.match(html, /«/, `${name} renders nothing from the labels it was given`);
   }
+});
+
+test("a provider's mark is as large as it is asked to be, or as the host's styles say, and no rule of ours paints it", () => {
+  const icon = (props: object) => renderToStaticMarkup(<ProviderIcon provider="grok" {...props} />);
+  assert.match(icon({}), /^<span aria-hidden="true" class="fb-provider-icon"><svg [^>]*><title>Grok</);
+  assert.match(icon({ size: 16, className: "mine", id: "mark", style: { opacity: 0.5 } }), /^<span aria-hidden="true" id="mark" class="fb-provider-icon mine" style="inline-size:16px;block-size:16px;opacity:0\.5">/);
+  assert.match(icon({ provider: "mystery" }), /<svg data-icon="fallback"/);
+  const painted = styleRules(family("ai-ui", "accounts"))
+    .filter((rule) => rule.selectors.some((selector) => selector.includes(".fb-provider-icon")))
+    .flatMap((rule) => rule.declarations.map(([property]) => property));
+  assert.deepEqual([...new Set(painted)].sort(), ["block-size", "display", "flex", "inline-size"]);
 });
 
 test("the accounts rules are logical, and the dead ones are gone", () => {
