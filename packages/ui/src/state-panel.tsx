@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Clock3, Inbox, WifiOff } from "lucide-react";
+import { CircleCheck, Clock3, Inbox, OctagonX, WifiOff } from "lucide-react";
 import { canonicalSize } from "./canonical-size";
 import type { HeadingLevel } from "./page-header";
 import { classes } from "./shared";
@@ -9,10 +9,10 @@ import { StateBody } from "./state-body";
 const stateIcons = {
   loading: Spinner,
   empty: Inbox,
-  error: AlertCircle,
+  error: OctagonX,
   stale: Clock3,
   offline: WifiOff,
-  success: CheckCircle2,
+  success: CircleCheck,
 };
 
 export type StatePanelProps = Omit<ComponentProps<"div">, "title"> & {
@@ -29,7 +29,7 @@ export type StatePanelProps = Omit<ComponentProps<"div">, "title"> & {
   icon?: ReactNode;
   /** `center` is one column in the middle, for a region that has nothing else in it. */
   align?: "start" | "center";
-  /** `sm` is 16 px of padding, and 20 at the sides, for a drawer, a popover, a sidebar or a list slot; the icon and text stay the same. `default` names `md`. */
+  /** `sm` has 16 px over and under its words, for a drawer, a popover, a sidebar or a list slot; `md`, which `default` names too, has 20, as a card. */
   size?: "md" | "default" | "sm";
   /** `inline` has no surface of its own: for a popover, a palette, a card, anything that already is one. */
   variant?: "panel" | "inline";

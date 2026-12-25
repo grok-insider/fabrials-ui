@@ -1586,7 +1586,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["children", "ReactNode", "Drawn under the description and before the actions: suggestions as chips under an empty state, a short list, a field."],
       ["headingLevel", "1 | 2 | 3 | 4 | 5 | 6", "The heading element of the title (h2 by default)."],
       ["icon", "ReactNode", "In place of the icon of the state."],
-      ["size", "md | sm", "sm is 16 px of padding, for a drawer, popover, sidebar or list slot; the icon and text are the same."],
+      ["size", "md | sm", "sm has 16 px over and under its words, for a drawer, popover, sidebar or list slot; md has 20, as a card."],
       ["variant", "panel | inline", "inline has no surface of its own, for a popover, a palette or a card; the icon still carries the state."],
       ["align", "start | center", "center is one column in the middle, for a region that has nothing else in it."],
       ["fill", "boolean", "Takes the height of a region that has one and centres the content (an empty reader pane)."],
