@@ -113,6 +113,14 @@ test("pickers: a field-like trigger, the placeholder while empty, a hidden yyyy-
   assert.match(render(<DateRangePicker aria-label="Trip" defaultValue={{ from: NOV_12 }} locale="es" />), /<span>12 nov 2026 –<\/span>/);
 });
 
+test("a date that is not one, as of a field without a value, is no date", () => {
+  const none = new Date("");
+  assert.equal(render(<Calendar selected={none} today={TODAY} />), render(<Calendar selected={undefined} today={TODAY} />));
+  assert.equal(render(<Calendar mode="range" selected={{ from: NOV_12, to: none }} today={TODAY} />), render(<Calendar mode="range" selected={{ from: NOV_12 }} today={TODAY} />));
+  assert.equal(render(<DatePicker aria-label="Due" clearable name="due" value={none} />), render(<DatePicker aria-label="Due" clearable name="due" value={null} />));
+  assert.equal(render(<DateRangePicker aria-label="Trip" name="trip" value={{ from: none, to: none }} />), render(<DateRangePicker aria-label="Trip" name="trip" value={null} />));
+});
+
 test("a picker that is off posts nothing and cannot be cleared", () => {
   const off = render(<DatePicker aria-label="Due" name="due" defaultValue={NOV_12} clearable disabled />);
   assert.match(off, /<input type="hidden" disabled="" name="due" value="2026-11-12"\/>/);
