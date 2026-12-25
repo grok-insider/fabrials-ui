@@ -1,9 +1,9 @@
 "use client";
 /*! Adapted from the attachments of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { IconButton, Spinner, fileTypeLabel, formatBytes, useLabels, useLocale } from "@fabrials/ui";
-import { useArrivals } from "./work-time";
+import { arrival, useArrivals } from "./work-time";
 import { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
 import { FileTextIcon, ImageIcon, MusicIcon, OctagonXIcon, PaperclipIcon, VideoIcon, XIcon } from "./chat-icons";
 import { classes } from "./shared";
@@ -230,14 +230,11 @@ export function Attachments({
       data-size={variant === "grid" && size === "sm" ? "sm" : undefined}
       data-variant={variant}
     >
-      {items.map((item) => {
-        const arrival = arrivals.get(item.id);
-        return (
-          <li className={arrival === undefined ? undefined : "fui-rise"} key={item.id} style={arrival === undefined ? undefined : ({ "--fui-stagger": arrival } as CSSProperties)}>
-            <AttachmentChip item={item} labels={ownLabels} locale={locale} onRemove={onRemove} removeLabel={removeLabel} variant={variant} />
-          </li>
-        );
-      })}
+      {items.map((item) => (
+        <li key={item.id} {...arrival(arrivals, item.id)}>
+          <AttachmentChip item={item} labels={ownLabels} locale={locale} onRemove={onRemove} removeLabel={removeLabel} variant={variant} />
+        </li>
+      ))}
     </ul>
   );
 }
