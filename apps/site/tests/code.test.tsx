@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { AnnotationList, CodeLines, CopyButton, LanguageIcon, MarkedText, StepControls, useStepPlayer } from "@fabrials/ui";
+import { AnnotationList, CodeLines, CodeTabs, CopyButton, LanguageIcon, MarkedText, StepControls, useStepPlayer } from "@fabrials/ui";
 
 /** How many memoized pieces React drew in its last commit. It marks each for its developer tools, which is where this listens. */
 const drawn = vi.hoisted(() => {
@@ -88,6 +88,18 @@ test("a key that copies keeps its name, shows what came of it, and says when the
   expect(getByRole("button", { name: "Copy the reference" })).toBe(key);
   // A button hides from a reader what is inside it, so the news stands beside it.
   expect(key.querySelector("[aria-live]")).toBeNull();
+});
+
+test("the tick of a copy is of the sample that was copied, and goes when another tab is shown", async () => {
+  const user = userEvent.setup();
+  vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+  const samples = ["npm", "bun"].map((name) => ({ value: name, label: name, code: `${name} add dates` }));
+  const { getByRole } = render(<CodeTabs items={samples} />);
+  const glyph = () => getByRole("button", { name: "Copy code" }).querySelector("svg")!.classList;
+  await user.click(getByRole("button", { name: "Copy code" }));
+  expect(glyph()).toContain("lucide-check");
+  await user.click(getByRole("tab", { name: "bun" }));
+  expect(glyph()).toContain("lucide-copy");
 });
 
 test("a host that holds the step and refuses the next one is asked for that one again", () => {

@@ -265,7 +265,7 @@ export function CodeTabs({
             </BaseTabs.Tab>
           ))}
         </BaseTabs.List>
-        {active && <CopyKey labels={labels} text={active.copyValue ?? withoutLines(active.code, active.removedLines)} />}
+        {active && <CopyKey key={active.value} labels={labels} text={active.copyValue ?? withoutLines(active.code, active.removedLines)} />}
       </div>
       {items.map(({ value: tab, code, language, lineNumbers, highlightLines, addedLines, removedLines, highlightWords, children }) => (
         // The tab panel is the box that scrolls: it has its tab's name and is a tab stop already.
