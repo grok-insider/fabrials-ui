@@ -100,7 +100,7 @@ describe("WebMCP lifecycle and shared logic", () => {
       throw new Error("Offline");
     });
     const { validateArguments } = await import("@/registry/mcp/schema");
-    await expect(validateArguments({ type: "object" }, {})).rejects.toThrow();
+    await expect(validateArguments({ type: "object" }, {})).rejects.toThrow("nothing was run. Try again.");
     vi.doUnmock("ajv-formats");
     await expect(validateArguments({ type: "object" }, {})).resolves.toBeNull();
   });

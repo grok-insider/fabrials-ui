@@ -10,9 +10,9 @@ let loading: ReturnType<typeof loadAjv> | undefined;
 
 /** What is wrong with the arguments, or `null`. Ajv is 40 KB compressed, so it comes with the first ones there are to check. */
 export async function validateArguments(schema: JsonSchema, value: unknown): Promise<string | null> {
-  loading ??= loadAjv().catch((error) => {
+  loading ??= loadAjv().catch((cause) => {
     loading = undefined; // so that the next arguments ask for it again
-    throw error;
+    throw new Error("The validator of the arguments did not load, so nothing was run. Try again.", { cause });
   });
   const ajv = await loading;
   try {
