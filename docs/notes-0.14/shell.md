@@ -58,7 +58,7 @@
 
 ### Page chrome
 
-- **No glass.** The headers of `SiteHeader` and `WorkspaceShell` are solid, in the tone of the page. Their hairline is there while something is under them; a browser without `scroll-state` queries always draws it. `SiteHeader sticky={false}` has none. A product that made one of those lines transparent, or the header itself translucent (`web`, `app/globals.css:295`), deletes the rule.
+- **No glass.** The headers of `SiteHeader` and `WorkspaceShell` are solid, in the tone of the page. Their hairline is there while something is under them; a browser without scroll timelines always draws it. `SiteHeader sticky={false}` has none. A product that made one of those lines transparent, or the header itself translucent (`web`, `app/globals.css:295`), deletes the rule.
 - **A bar is 56 px (`--fui-header-height`) and its line, at every width.** `SiteHeader`, the header of `WorkspaceShell` and `SidebarInsetHeader` were 61 px on a phone or with a `CommandTrigger`. What sticks under one starts at `calc(var(--fui-header-height) + 1px)`, and what stands in one is level with the product at the top of the sidebar.
 - A link inside `WorkspaceShell` that is a piece of ours, such as a row of the `Sidebar`, keeps the focus ring of that piece. It had the ring of a plain link, outside it and over the rows beside it.
 - A `SidebarTrigger` that comes first in the header of `WorkspaceShell`, and the bar of `SidebarInsetHeader`, put the glyph on the edge of the page, over the title.

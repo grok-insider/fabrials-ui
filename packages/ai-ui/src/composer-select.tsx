@@ -100,7 +100,9 @@ export function ComposerSelect({
               size="sm"
             >
               {chosen?.icon ?? icon}
-              <span className="fui-composer-select-value">{said}</span>
+              <span className="fui-composer-select-value" dir="auto">
+                {said}
+              </span>
             </SelectTrigger>
           }
         />

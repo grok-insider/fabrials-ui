@@ -1,9 +1,9 @@
 "use client";
 /*! Adapted from the attachments of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { IconButton, Spinner, fileTypeLabel, formatBytes, useLabels, useLocale } from "@fabrials/ui";
-import { useArrivals } from "./work-time";
+import { arrival, useArrivals } from "./work-time";
 import { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
 import { FileTextIcon, ImageIcon, MusicIcon, OctagonXIcon, PaperclipIcon, VideoIcon, XIcon } from "./chat-icons";
 import { classes } from "./shared";
@@ -98,7 +98,7 @@ export function AttachmentChip({ item, variant = "inline", onRemove, removeLabel
   const tile = variant === "grid" && !failed;
   const category = attachmentCategory(item.mediaType);
   const picture = !failed && Boolean(item.url) && (category === "image" || category === "video") && (tile || !uploading);
-  const percent = uploading && progress !== undefined ? Math.round(Math.min(1, Math.max(0, progress)) * 100) : undefined;
+  const percent = uploading && progress !== undefined && Number.isFinite(progress) ? Math.round(Math.min(1, Math.max(0, progress)) * 100) : undefined;
   const amount = percent === undefined ? undefined : formatPercent(percent, locale);
   const Icon = failed ? OctagonXIcon : ICONS[category];
   // In a tile a picture has its name for its text. Anything else says it to a screen reader, and shows under its mark, or in the corner
@@ -152,7 +152,9 @@ export function AttachmentChip({ item, variant = "inline", onRemove, removeLabel
         </>
       ) : (
         <span className="fui-attachment-info">
-          <span className="fui-attachment-name">{name}</span>
+          <span className="fui-attachment-name" dir="auto">
+            {name}
+          </span>
           <span className="fui-attachment-detail" role={failed ? "alert" : undefined}>
             {failed ? (
               item.error || labels.failed
@@ -230,14 +232,11 @@ export function Attachments({
       data-size={variant === "grid" && size === "sm" ? "sm" : undefined}
       data-variant={variant}
     >
-      {items.map((item) => {
-        const arrival = arrivals.get(item.id);
-        return (
-          <li className={arrival === undefined ? undefined : "fui-rise"} key={item.id} style={arrival === undefined ? undefined : ({ "--fui-stagger": arrival } as CSSProperties)}>
-            <AttachmentChip item={item} labels={ownLabels} locale={locale} onRemove={onRemove} removeLabel={removeLabel} variant={variant} />
-          </li>
-        );
-      })}
+      {items.map((item) => (
+        <li key={item.id} {...arrival(arrivals, item.id)}>
+          <AttachmentChip item={item} labels={ownLabels} locale={locale} onRemove={onRemove} removeLabel={removeLabel} variant={variant} />
+        </li>
+      ))}
     </ul>
   );
 }

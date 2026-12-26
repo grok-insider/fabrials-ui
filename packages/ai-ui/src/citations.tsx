@@ -355,9 +355,13 @@ export function LinkPreviewCard({
           <span className="fui-link-preview-host">{preview?.siteName?.trim() || host}</span>
           {meta ? <span>{meta}</span> : null}
         </span>
-        <span className="fui-citation-card-title">{title}</span>
+        <span className="fui-citation-card-title" dir="auto">
+          {title}
+        </span>
         {preview?.description ? (
-          <span className="fui-link-preview-description">{preview.description}</span>
+          <span className="fui-link-preview-description" dir="auto">
+            {preview.description}
+          </span>
         ) : loading ? (
           <span aria-hidden className="fui-link-preview-skeleton" />
         ) : null}
@@ -441,7 +445,9 @@ export function SourceCard({
         </span>
       ) : null}
       <SourceFavicon faviconUrl={faviconUrl} url={url} />
-      <span className="fui-source-title">{label}</span>
+      <span className="fui-source-title" dir="auto">
+        {label}
+      </span>
       {secondary ? <span className="fui-source-meta">{secondary}</span> : null}
     </a>
   );
