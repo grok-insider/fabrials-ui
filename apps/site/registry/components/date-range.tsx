@@ -19,7 +19,7 @@ export interface DateRangeValue {
   to: string;
 }
 
-// One key opens the calendar of both: the browser's own icon in each field would be a second and a third.
+// One key opens the calendar of both: the browser's own icon in each field would be a second and a third. Firefox keeps its own.
 const PLAIN = "[&::-webkit-calendar-picker-indicator]:hidden";
 
 /** Two dates to type, and a calendar to choose both at once. A day is `yyyy-mm-dd`, with no hour and no time zone in it. */
@@ -70,7 +70,7 @@ export function DateRangePicker({
           }
         />
         <PopoverContent
-          // The calendar gives way in a window narrower than its days: in Safari a column does only when it is told.
+          // In a window narrower than its days the calendar gives way: in Safari and Firefox a column does only when it is told.
           className="w-auto grid-cols-1 p-0"
           align="end"
           aria-label="Calendar"
