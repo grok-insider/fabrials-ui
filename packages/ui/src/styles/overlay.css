@@ -94,7 +94,9 @@
     font-size: var(--fui-text-sm);
     font-weight: var(--fui-weight-semibold);
   }
+  /* The calendar gives way in a window narrower than its days: in Safari the column of a grid does only when it is told. */
   .fui-popover.fui-date-picker-popover {
+    grid-template-columns: minmax(0, 1fr);
     width: auto;
     max-width: calc(100vw - 1rem);
     padding: 0;

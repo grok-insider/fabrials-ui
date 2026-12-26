@@ -31,6 +31,8 @@ export function Disclosure({
         // The browser points at the field right after this event, so the field has to be there already.
         details.toggleAttribute("data-instant", true);
         details.open = true;
+        // Safari does not lay out what has just opened before it asks whether the field can take the focus: reading a size does.
+        void details.offsetHeight;
       }}
       {...props}
     />
