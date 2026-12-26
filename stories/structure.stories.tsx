@@ -262,7 +262,12 @@ function ItemsPage() {
               <FileText aria-hidden />
             </ItemMedia>
             <ItemContent>
-              <ItemTitle>Export ready</ItemTitle>
+              <ItemTitle>
+                Export ready
+                <Badge tone="success" dot>
+                  New
+                </Badge>
+              </ItemTitle>
               <ItemDescription>3.2 MB · expires in 24 hours</ItemDescription>
             </ItemContent>
             <ItemActions>

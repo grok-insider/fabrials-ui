@@ -5,6 +5,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
+import { SourceFavicon } from "@fabrials/ai-ui";
 import { Image, ImageViewerControlContext, ImageViewerGroup, ImageViewerProvider, MediaGrid, ZoomableImage, type ImageViewerControl } from "@fabrials/ui";
 
 afterEach(() => {
@@ -37,6 +38,13 @@ test("a picture that failed before hydration says what it was", () => {
   const tree = <Image alt={HARBOUR.alt} src={HARBOUR.src} />;
   render(tree, { container: served(tree, HARBOUR.src), hydrate: true });
   expect(screen.getByRole("img", { name: HARBOUR.alt }).tagName).toBe("SPAN");
+});
+
+test("the icon of a site that failed before hydration is its first letter", () => {
+  const tree = <SourceFavicon faviconUrl={() => "/icon.png"} url="https://tides.example.org/today" />;
+  const container = served(tree, "/icon.png");
+  render(tree, { container, hydrate: true });
+  expect(container.innerHTML).toBe('<span aria-hidden="true" class="fui-source-favicon fui-source-favicon-letter">T</span>');
 });
 
 test("a zoomable picture is plain until a provider appears above it, and a button from then on", async () => {
