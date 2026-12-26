@@ -198,7 +198,10 @@ h3.docs-heading {
 .docs-prose a:not(.docs-heading a):hover {
   text-decoration-color: currentColor;
 }
-.docs :is(p, li, td, dd, blockquote) > code:not([class]) {
+/* A name in the words of the page. In a preview, code has the look of its component. */
+:is(.docs-section, .docs-example) > p > code,
+.docs-prose :is(p, li, td, dd, blockquote, strong) > code,
+.docs-props td > code {
   padding: 0.0625rem 0.3125rem;
   border-radius: var(--fui-radius-xs);
   background: var(--fui-fill);
