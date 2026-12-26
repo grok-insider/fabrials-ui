@@ -506,7 +506,7 @@ export const Messages: Story = {
   ),
 };
 
-function ComposerDemo({ initialStatus = "ready" as const }: { initialStatus?: "ready" | "submitting" | "streaming" }) {
+function ComposerDemo({ initialStatus = "ready" as const, queueWhileBusy }: { initialStatus?: "ready" | "submitting" | "streaming"; queueWhileBusy?: boolean }) {
   const [value, setValue] = useState("");
   const [status, setStatus] = useState<"ready" | "submitting" | "streaming">(initialStatus);
   const [search, setSearch] = useState(true);
@@ -526,6 +526,7 @@ function ComposerDemo({ initialStatus = "ready" as const }: { initialStatus?: "r
         }}
         onValueChange={setValue}
         placeholder="Ask anything"
+        queueWhileBusy={queueWhileBusy}
         status={status}
         tools={
           <>
@@ -550,7 +551,7 @@ export const Composer: Story = {
         <ComposerDemo />
       </Section>
       <Section title="While an answer arrives">
-        <ComposerDemo initialStatus="streaming" />
+        <ComposerDemo initialStatus="streaming" queueWhileBusy />
         <ChatComposer label="A message that waits its turn" onStop={() => {}} onSubmit={() => {}} queueWhileBusy status="streaming" value="And the fourth quarter?" />
       </Section>
       <Section title="Being sent, and off">

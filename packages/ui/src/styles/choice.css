@@ -339,6 +339,11 @@
       background-color var(--fui-duration) var(--fui-ease),
       color var(--fui-duration) var(--fui-ease);
   }
+  /* The track of a group adds 2 px to what the edge of a button takes, and a small key gives them back as a middle one does: the
+     words at the ends of a group stand where those of a button of its size do. */
+  .fui-toggle-group[data-size="sm"] > .fui-toggle {
+    padding-inline: calc(var(--fui-size-pad) - 2px);
+  }
   /* A key is 6 px shorter than its track. Its target is the whole height of the track, 44 px on touch, and an icon-only theme
      switcher takes the 3 px at each side too. */
   .fui-toggle::before {

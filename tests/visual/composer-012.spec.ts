@@ -560,6 +560,11 @@ test.describe("under a finger", () => {
     expect([stop!.width, stop!.height, send!.width, send!.height]).toEqual([44, 44, 44, 44]);
     expect(stop!.x + stop!.width).toBeLessThanOrEqual(send!.x);
     expect(stop!.y).toBe(send!.y);
+    // With nothing written there is nothing to queue, and the key that would only push the others to a second row is not there.
+    const asking = page.locator(".fui-composer").filter({ has: page.getByRole("button", { name: "Stop" }) }).first();
+    const height = (await asking.boundingBox())!.height;
+    await expect(asking.getByRole("button", { name: "Queue message" })).toHaveCount(0);
+    expect(height).toBe((await states(page).composer.boundingBox())!.height);
     // The mark of the first key stands under the first letter here too.
     const first = states(page).composer;
     const [mark, text] = await Promise.all([".fui-composer-tools svg", ".fui-composer-input"].map((selector) => first.locator(selector).first().boundingBox()));
