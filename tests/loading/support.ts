@@ -205,10 +205,20 @@ export async function paintReport(page: Page) {
   await settle(page);
   // A live demo (a list that grows, a typing terminal) must not move between the lines and the picture.
   await freeze(page);
-  await page.evaluate(() => window.__lqa.pause());
-  const lines = await page.evaluate(() => window.__lqa.lines());
-  const shapes = await page.evaluate(() => window.__lqa.shapes());
-  const scrolled = await page.evaluate(() => scrollY);
+  const { lines, shapes, scrolled } = await page.evaluate(() => {
+    window.__lqa.pause();
+    const panel = '.docs-preview-stage .fui-drop-overlay-panel[aria-hidden="false"]';
+    const hitTest = document.querySelector(panel) && document.createElement("style");
+    if (hitTest) {
+      hitTest.textContent = `${panel} { pointer-events: auto; }`;
+      document.head.append(hitTest);
+    }
+    try {
+      return { lines: window.__lqa.lines(), shapes: window.__lqa.shapes(), scrolled: scrollY };
+    } finally {
+      hitTest?.remove();
+    }
+  });
   const { seen, ...shift } = await measureToggle(page, async () => {
     expect.soft(await page.evaluate(() => scrollY), "the page scrolled while turning loading on").toBe(scrolled);
     const ink = await page.evaluate(() => window.__lqa.ink());

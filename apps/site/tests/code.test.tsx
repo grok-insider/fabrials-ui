@@ -75,8 +75,8 @@ test("a key that copies keeps its name, shows what came of it, and says when the
   const said = () => container.querySelector("[aria-live]")!.textContent;
   expect(said()).toBe("");
   await user.click(key);
-  expect(said()).toBe("Couldn't copy");
-  expect(key.title).toBe("Couldn't copy");
+  expect(said()).toBe("Could not copy");
+  expect(key.title).toBe("Could not copy");
   expect(key.querySelector(".lucide-octagon-x")).toBeTruthy();
   expect(onCopyError).toHaveBeenCalledOnce();
   await user.click(key);

@@ -35,7 +35,7 @@ type Story = StoryObj<Args>;
 
 export const Overview: Story = {
   tags: ["!autodocs"],
-  render: () => <Showcase description={description} eyebrow="Components" set={examples} title="Recorder panel" />,
+  render: () => <Showcase description={description} set={examples} title="Recorder panel" />,
 };
 
 function StillPanel({ status, elapsedMs, maxDurationMs, durationMs, tooShort, autoStopped, ...props }: Args) {

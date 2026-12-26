@@ -30,7 +30,7 @@ type Story = StoryObj<Args>;
 
 export const Overview: Story = {
   tags: ["!autodocs"],
-  render: () => <Showcase description={description} eyebrow="Agents" set={examples} title="Voice input" />,
+  render: () => <Showcase description={description} set={examples} title="Voice input" />,
 };
 
 const FAILURES = ["denied", "no-microphone", "busy", "error"] as const;

@@ -81,7 +81,7 @@ function ComponentsGallery() {
   return (
     <main className="catalogue">
       <PageHeader
-        eyebrow={
+        breadcrumb={
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -95,7 +95,7 @@ function ComponentsGallery() {
           </Breadcrumb>
         }
         title="Components"
-        description="The 0.4 additions next to the restyled controls. Synthetic data only."
+        description="Controls, figures and records as they stand together on a page."
         actions={<ThemeSwitcher value={theme} onValueChange={setTheme} />}
       />
 

@@ -25,7 +25,8 @@
     text-align: start;
   }
   /* A cell is a cell whether it is a `td` or the name of its row, a `th` in the body. */
-  .fui-table :is(th, td) {
+  .fui-table th,
+  .fui-table td {
     padding: var(--fui-row-padding) var(--fui-space-4);
     border-block-end: 1px solid var(--fui-separator);
     font-weight: var(--fui-weight-regular);
@@ -42,7 +43,8 @@
   .fui-table :is(caption, tr > :last-child) {
     padding-inline-end: var(--fui-space-5);
   }
-  .fui-table :is(th, td)[data-numeric] {
+  .fui-table th[data-numeric],
+  .fui-table td[data-numeric] {
     text-align: end;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -51,7 +53,8 @@
   .fui-table .fui-button {
     white-space: nowrap;
   }
-  .fui-table :is(thead, tfoot) :is(th, td) {
+  .fui-table :is(thead, tfoot) th,
+  .fui-table :is(thead, tfoot) td {
     background: var(--fui-surface-inset);
     font-weight: var(--fui-weight-medium);
   }

@@ -327,12 +327,12 @@
   }
   .fui-stat-group > .fui-stat::before {
     inset-block: var(--fui-space-4);
-    inset-inline-start: -1px;
+    inset-inline-start: -2px;
     border-inline-start-width: 1px;
   }
   .fui-stat-group > .fui-stat::after {
     inset-inline: var(--fui-space-5);
-    top: -1px;
+    inset-block-start: -2px;
     border-block-start-width: 1px;
   }
   /* A figure is as large as its cell allows, down to the size of the text, and does not break in two. Stat counts how many digits wide it is, and

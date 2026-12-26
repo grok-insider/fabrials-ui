@@ -59,7 +59,8 @@ test("a key pressed in a dialog, a popover, a menu or the list of a select is no
 
 test("what is part of the page is not an overlay: a list box, a region, a menu's own button", () => {
   const { panel } = page();
-  for (const attributes of [{ role: "listbox", class: "fui-listbox" }, { role: "region" }, { role: "menubar" }, { "aria-haspopup": "menu", "aria-expanded": "true" }])
+  const parts: Record<string, string>[] = [{ role: "listbox", class: "fui-listbox" }, { role: "region" }, { role: "menubar" }, { "aria-haspopup": "menu", "aria-expanded": "true" }];
+  for (const attributes of parts)
     assert.equal(outsideDialog(new Node("button", {}, new Node("div", attributes, panel)), null), false, JSON.stringify(attributes));
   for (const nothing of [null, undefined, {}, "body"]) assert.equal(outsideDialog(nothing, null), false);
 });

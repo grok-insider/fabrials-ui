@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
 import { uiCatalog, uiLibraries } from "../../apps/site/lib/ui-catalog";
@@ -8,14 +8,10 @@ import { subpaths } from "../../scripts/subpaths.mjs";
 
 // What the packages publish is written down in four places, and each drifts the moment a piece lands without it: the migration
 // note, which a product reads before it upgrades, the table of the agent skill, the catalogue of the site and its installation
-// guide. This test holds the four to the sources. While a release is being made its parts write what these documents will say in
-// `docs/notes-0.14/<area>.md`; the folder goes when the notes are folded in.
+// guide. This test holds the four to the sources.
 
 const root = resolve(import.meta.dirname, "../..");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
-const folder = resolve(root, "docs/notes-0.14");
-const drafts = existsSync(folder) ? readdirSync(folder) : [];
-
 // `@fabrials/ui/internal` is for ai-ui and for no one else, so no document names what it holds.
 const addresses = [...subpaths("ui"), ...subpaths("ai-ui")].filter(({ module }) => module !== "internal");
 
@@ -40,7 +36,7 @@ const only = (these: typeof now, those: typeof now) =>
 
 /** The names in the first cells of the tables under the headings of the migration note that begin with `title`. */
 function listed(title: string) {
-  const note = read(drafts.includes("index.md") ? "docs/notes-0.14/index.md" : "docs/migration-0.14.md");
+  const note = read("docs/migration-0.14.md");
   const sections = note.split(/^(?=#+ )/m).filter((section) => section.startsWith(`### ${title}`));
   const cells = sections.flatMap((section) => section.match(/^\| [^|]+/gm) ?? []);
   return cells.flatMap((cell) => [...cell.matchAll(/`([\w$]+)`/g)].map(([, name]) => name!));
@@ -55,7 +51,7 @@ test("the migration note lists every export that left an address since 0.13, eve
 });
 
 test("everything a product can call or render is in the skill's table or in the catalogue of the site", async () => {
-  const documents = ["skills/fabrials-design-system/references/components.md", "apps/site/lib/ui-catalog.ts", ...drafts.map((file) => `docs/notes-0.14/${file}`)];
+  const documents = ["skills/fabrials-design-system/references/components.md", "apps/site/lib/ui-catalog.ts"];
   const words = new Set(documents.flatMap((path) => read(path).match(/[\w$]+/g) ?? []));
   const values = (await Promise.all(addresses.map(({ source }) => import(source)))).flatMap(Object.keys);
   assert.deepEqual(values.filter((name) => !words.has(name)), []);

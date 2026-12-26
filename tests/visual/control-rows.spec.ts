@@ -1,7 +1,7 @@
 // Every control beside the others in a real browser: one height and one baseline at each size, the names a field gives and the
 // path of the keyboard through them, and one look for what is off and for what is wrong. Assertions read state and geometry.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { audit, references } from "./references";
+import { references } from "./references";
 
 const story = (name: string, theme = "light") => `/iframe.html?id=tests-control-rows--${name}&viewMode=story&globals=theme:${theme}`;
 
@@ -14,13 +14,7 @@ async function open(page: Page, name: string, theme = "light", width = 1440) {
 
 for (const name of ["sizes", "off", "wrong", "read-only", "words", "long"]) references(`control-rows-${name}`, `tests-control-rows--${name}`, { ready: "#storybook-root h1" });
 
-for (const [theme, width] of [["light", 390], ["dark", 1440]] as const) {
-  test(`the open list of several, ${theme} ${width}`, async ({ page }) => {
-    await open(page, "several", theme, width);
-    expect((await audit(page)).violations).toEqual([]);
-    await expect(page).toHaveScreenshot(`control-rows-several-${theme}-${width}.png`);
-  });
-}
+references("control-rows-several", "tests-control-rows--several", { ready: '[role="listbox"]' });
 
 // --------------------------------------------------------------- one height, one baseline
 
@@ -326,8 +320,12 @@ test("Tab walks the fields in order, and each control answers its own keys", asy
     ["Notes"],
     ["Place", async () => {
       await press("Enter");
-      await expect(page.getByRole("listbox")).toBeVisible();
-      await press("ArrowDown", "Enter");
+      const list = page.getByRole("listbox");
+      await expect(list).toBeVisible();
+      await expect(list.getByRole("option", { name: "Harbour" })).toBeFocused();
+      await press("ArrowDown");
+      await expect(list.getByRole("option", { name: "Lighthouse" })).toBeFocused();
+      await press("Enter");
       await expect(named("combobox", "Place")).toHaveText("Lighthouse");
       await expect(named("combobox", "Place")).toBeFocused();
     }],

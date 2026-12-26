@@ -1,8 +1,8 @@
 "use client";
 
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
-import { ChevronDown } from "lucide-react";
 import { createElement, type CSSProperties } from "react";
+import { DisclosureChevron } from "./disclosure";
 import type { HeadingLevel } from "./page-header";
 import { classes, instantOnKey, type StyledProps } from "./shared";
 
@@ -25,7 +25,7 @@ export function AccordionTrigger({ className, children, headingLevel = 3, ...pro
     <BaseAccordion.Header className="fui-accordion-header" render={createElement(`h${headingLevel}`)}>
       <BaseAccordion.Trigger data-slot="accordion-trigger" className={classes("fui-accordion-trigger", className)} {...props}>
         {children}
-        <ChevronDown aria-hidden className="fui-disclosure-chevron" />
+        <DisclosureChevron />
       </BaseAccordion.Trigger>
     </BaseAccordion.Header>
   );

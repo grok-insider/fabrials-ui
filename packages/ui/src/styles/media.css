@@ -251,10 +251,12 @@
     inset: 0;
     transition: opacity var(--fui-duration-fade) var(--fui-ease-out);
   }
-  :is(.fui-viewer-backdrop, .fui-viewer):is([data-starting-style], [data-ending-style]) {
+  .fui-viewer-backdrop:is([data-starting-style], [data-ending-style]),
+  .fui-viewer:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
   }
-  :is(.fui-viewer-backdrop, .fui-viewer)[data-ending-style] {
+  .fui-viewer-backdrop[data-ending-style],
+  .fui-viewer[data-ending-style] {
     transition-duration: var(--fui-duration-fade-exit);
   }
   .fui-viewer-backdrop {
@@ -273,12 +275,14 @@
   }
   .fui-viewer-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--fui-space-3);
+    gap: var(--fui-space-1) var(--fui-space-3);
     min-height: var(--fui-header-height);
     padding: var(--fui-space-1) var(--fui-space-2);
-    padding-inline-start: var(--fui-space-4);
+  }
+  .fui-viewer-count {
+    padding-inline-start: var(--fui-space-2);
   }
   .fui-viewer-count,
   .fui-viewer-zoom {
@@ -287,6 +291,7 @@
     font-size: var(--fui-text-label);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--fui-tracking-label);
+    white-space: nowrap;
   }
   /* In a fixed width, so the key beside it does not move as it changes. */
   .fui-viewer-zoom {
@@ -295,8 +300,11 @@
   }
   .fui-viewer-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: end;
     gap: var(--fui-space-1);
+    margin-inline-start: auto;
   }
   .fui-viewer-stage {
     position: relative;
@@ -323,10 +331,20 @@
     min-height: 0;
     padding: 0 var(--fui-space-12);
   }
-  /* Fitted, the picture's cell is the stage. A row that sizes itself grows as tall as the picture and leaves its max-height nothing to
-     hold it to. */
-  .fui-viewer:not([data-zoomed]) .fui-viewer-canvas:not([data-media-keys]) {
+  /* Fitted, the cell of what is on show is the stage. A row that sizes itself grows as tall as a picture and leaves its max-height nothing
+     to hold it to. */
+  .fui-viewer:not([data-zoomed]) .fui-viewer-canvas {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  /* A player is as wide as its shape allows in the height of the stage, so its controls and its focus ring are never out of sight. */
+  .fui-viewer-canvas[data-media-keys] {
+    container-type: size;
+    padding-block: var(--fui-space-1);
+  }
+  .fui-viewer-canvas .fui-video-player,
+  .fui-viewer-canvas .fui-animated-image {
+    max-inline-size: min(100%, 100cqb * var(--fui-aspect-ratio, 16 / 9));
+    max-block-size: 100cqb;
   }
   .fui-viewer[data-zoomed] .fui-viewer-canvas {
     width: max-content;
@@ -464,6 +482,12 @@
     background: var(--muted);
     cursor: pointer;
   }
+  .fui-viewer-thumb svg {
+    display: block;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-inline: auto;
+  }
   .fui-viewer-thumb img {
     display: block;
     width: 100%;
@@ -503,7 +527,9 @@
     opacity: 0;
     pointer-events: none;
   }
-  .fui-viewer[data-chrome="hidden"] :is(.fui-viewer-bar, .fui-viewer-steps, .fui-viewer-strip):focus-within {
+  .fui-viewer[data-chrome="hidden"] .fui-viewer-bar:focus-within,
+  .fui-viewer[data-chrome="hidden"] .fui-viewer-steps:focus-within,
+  .fui-viewer[data-chrome="hidden"] .fui-viewer-strip:focus-within {
     opacity: 1;
     pointer-events: auto;
   }
@@ -524,6 +550,9 @@
   @media (max-width: 47.99rem) {
     .fui-viewer-canvas {
       padding: 0;
+    }
+    .fui-viewer-canvas[data-media-keys] {
+      padding-inline: var(--fui-space-1);
     }
     .fui-viewer[data-compact] .fui-viewer-zoom,
     .fui-viewer[data-steps] .fui-viewer-strip {
@@ -641,7 +670,7 @@
     min-inline-size: 0;
     min-block-size: 0;
   }
-  /* Asks for the content's own width where the frame is as wide as what it holds. */
+  /* Asks for the content's own width where the frame is as wide as what it holds, and for the height of the frame. */
   .fui-zoom-pan-ghost {
     max-inline-size: 100%;
   }
@@ -801,10 +830,11 @@
     block-size: 1rem;
     margin-block-start: 0.125rem;
     color: var(--fui-danger-ink);
+    forced-color-adjust: auto;
   }
   .fui-player-problem a {
+    display: inline-block;
     color: var(--brand-ink);
-    white-space: nowrap;
   }
   @media (pointer: coarse) {
     .fui-player-line::before {
@@ -820,6 +850,11 @@
   }
   @container (max-width: 30rem) {
     .fui-player-volume {
+      display: none;
+    }
+  }
+  @container (max-width: 11rem) {
+    .fui-player-clock {
       display: none;
     }
   }
@@ -840,10 +875,12 @@
       background: GrayText;
     }
   }
+  /* It clips and is no scroll container, so the words of a failure make it taller where they need more than its shape gives. */
   .fui-video-player {
+    display: grid;
     inline-size: 100%;
     aspect-ratio: var(--fui-aspect-ratio, 16 / 9);
-    overflow: hidden;
+    overflow: clip;
     isolation: isolate;
     border-radius: var(--fui-radius-lg);
     color: var(--foreground);
@@ -852,22 +889,23 @@
   .fui-video-player[data-fullscreen] {
     border-radius: 0;
   }
-  /* The ground of a picture of another shape. It ends a pixel inside: a browser rounds the height of a video down, and the ground of a
-     frame that measures a fraction more would be a line under it. A file that failed has no picture, and the ground is the frame. */
+  /* The ground of a picture of another shape. In whole pixels and from the left in any language, as a browser draws a video: a fraction
+     more would be a line beside it. */
   .fui-video-player::before,
   .fui-animated-image::before {
     content: "";
     position: absolute;
-    inset: 1px;
+    direction: ltr;
+    inset-block-start: 0;
+    inset-inline-start: 0;
     z-index: -1;
+    inline-size: round(down, 100%, 1px);
+    block-size: round(down, 100%, 1px);
     border-radius: inherit;
     background: var(--muted);
   }
   .fui-video-player::before {
     background: var(--background);
-  }
-  .fui-video-player[data-state="error"]::before {
-    inset: 0;
   }
   /* The ring has the colour of the dark theme, so it brings a dark ground to a light page. */
   .fui-video-player:focus-visible {
@@ -875,7 +913,8 @@
     box-shadow: 0 0 0 6px var(--background);
   }
   .fui-video-player-video {
-    display: block;
+    position: absolute;
+    inset: 0;
     inline-size: 100%;
     block-size: 100%;
     object-fit: contain;
@@ -913,8 +952,7 @@
     pointer-events: none;
   }
   .fui-video-player > .fui-player-problem {
-    position: absolute;
-    inset: 0;
+    position: relative;
     grid-template-columns: max-content fit-content(20rem);
     place-content: center;
     padding: var(--fui-space-6);
@@ -933,13 +971,18 @@
     color: var(--fui-media-ink);
   }
   .fui-video-player > .fui-player-bar > .fui-button {
+    min-inline-size: 0;
     border-radius: var(--fui-radius-xs);
   }
   /* What has the focus stays in sight, and so does what a mouse stands on. */
   .fui-video-player[data-resting] > .fui-player-bar:not(:has(:focus-visible)) {
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--fui-duration-fade) var(--fui-ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fui-video-player[data-resting] > .fui-player-bar {
+      transition: opacity var(--fui-duration-fade) var(--fui-ease);
+    }
   }
   @media (hover: hover) {
     .fui-video-player[data-resting] > .fui-player-bar:not(:has(:focus-visible)):hover {
@@ -947,9 +990,9 @@
       pointer-events: auto;
     }
   }
-  /* Captions stand over the plate while it shows, where the browser lets them be moved. */
+  /* Captions stand over the plate while it shows, as far from it as it is from the edge, where the browser lets them be moved. */
   .fui-video-player:not([data-resting], [data-state="idle"]) > .fui-video-player-video::-webkit-media-text-track-container {
-    translate: 0 -3rem;
+    translate: 0 -3.5rem;
   }
   @media (pointer: coarse) {
     /* The plate stays as low as with a mouse, and what a finger finds is 44 px: a key's goes down to the foot of the picture. */
@@ -967,11 +1010,15 @@
     }
   }
   /* A narrow video (a phone, a side panel) has the line of time and the clock over the keys, and a finger finds the line over it. A
-     full-width pseudo-element breaks the row, so the break does not depend on how wide the clock is. */
+     full-width pseudo-element breaks the row, so the break does not depend on how wide the clock is. The keys are on one row, however
+     large the text: each has its share of it, of six at the most. */
   @container (max-width: 36rem) {
     .fui-video-player > .fui-player-bar {
       flex-wrap: wrap;
       gap: 0;
+    }
+    .fui-video-player > .fui-player-bar > .fui-button {
+      max-inline-size: calc(100% / 6);
     }
     .fui-video-player > .fui-player-bar::before {
       content: "";
@@ -999,17 +1046,28 @@
       display: none;
     }
     .fui-video-player:not([data-resting], [data-state="idle"]) > .fui-video-player-video::-webkit-media-text-track-container {
-      translate: 0 -4rem;
+      translate: 0 -4.5rem;
     }
   }
   @container (max-width: 17.5rem) {
     .fui-video-player .fui-player-pip {
       display: none;
     }
+    .fui-video-player > .fui-player-bar > .fui-button {
+      max-inline-size: 20%;
+    }
   }
   @container (max-width: 15rem) {
     .fui-video-player .fui-player-speed {
       display: none;
+    }
+    .fui-video-player > .fui-player-bar > .fui-button {
+      max-inline-size: 25%;
+    }
+  }
+  @container (max-width: 11rem) {
+    .fui-video-player .fui-player-seek {
+      margin-inline-end: calc((var(--fui-player-key) - 1rem) / 2);
     }
   }
   @media (forced-colors: active) {
@@ -1038,20 +1096,18 @@
   .fui-audio-player .fui-player-clock {
     color: var(--muted-foreground);
   }
-  /* In a narrow place the line of time is what counts, and the clock after it. */
   @container (max-width: 18rem) {
     .fui-audio-player .fui-player-speed {
       display: none;
     }
   }
-  @container (max-width: 11rem) {
-    .fui-audio-player .fui-player-clock {
-      display: none;
-    }
+  .fui-animated-image,
+  .fui-animated-image-frame {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   }
   .fui-animated-image {
     position: relative;
-    display: grid;
     width: 100%;
     aspect-ratio: var(--fui-aspect-ratio, auto);
     overflow: hidden;
@@ -1059,16 +1115,19 @@
     border-radius: var(--fui-radius-md);
   }
   .fui-animated-image-frame {
-    display: grid;
     grid-area: 1 / 1;
-    min-width: 0;
-    min-height: 0;
   }
-  .fui-animated-image-frame > :is(.fui-animated-image-media, .fui-animated-image-still) {
+  .fui-animated-image-frame > .fui-animated-image-media,
+  .fui-animated-image-frame > .fui-animated-image-still {
     grid-area: 1 / 1;
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  /* In the viewer one that does not say its size is drawn whole. */
+  .fui-viewer .fui-animated-image-media,
+  .fui-viewer .fui-animated-image-still {
+    object-fit: contain;
   }
   .fui-animated-image [data-hidden] {
     visibility: hidden;

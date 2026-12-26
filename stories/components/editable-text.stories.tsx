@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EditableText, EditableTextProps, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarMenu } from "@fabrials/ui";
-import { Block, Page } from "../story-frame";
+import { Sample, SamplePage } from "../showcase";
 
 const description =
   "A title renamed where it is read: the pencil or the text opens the field with all of it selected, Enter commits, Escape cancels, and a text that did not change calls nobody.";
@@ -65,8 +65,8 @@ function Rename() {
 export const Overview: Story = {
   tags: ["!autodocs"],
   render: () => (
-    <Page description="A title in reading, with a pencil, in the field, and while a commit has not settled; then the same piece inside a sidebar row that is a link." title="Editable text">
-      <Block title="The four states" description="Nothing here is a dialog and nothing moves: the field takes the place of the text.">
+    <SamplePage description="A title in reading, with a pencil, in the field, and while a commit has not settled; then the same piece inside a sidebar row that is a link." title="Editable text">
+      <Sample title="The four states" description="Nothing here is a dialog and nothing moves: the field takes the place of the text.">
         <div style={stack}>
           <div style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-3)", fontSize: "var(--fui-text-sm)" }}>
             <span style={{ ...note, inlineSize: "5rem" }}>reading</span>
@@ -85,11 +85,11 @@ export const Overview: Story = {
             <EditableText label="Rename chat" onCommit={() => undefined} pending value="Harbour at night" />
           </div>
         </div>
-      </Block>
-      <Block title="A rename in a live session" description="Type and press Enter: the commit wakes up, and the counter says how many the host received.">
+      </Sample>
+      <Sample title="A rename in a live session" description="Type and press Enter: the commit wakes up, and the counter says how many the host received.">
         <Rename />
-      </Block>
-      <Block title="Inside a row" description="A row that is a link is still a link: a double click on the text opens the field, and from then on the row is left alone.">
+      </Sample>
+      <Sample title="Inside a row" description="A row that is a link is still a link: a double click on the text opens the field, and from then on the row is left alone.">
         <div style={{ inlineSize: "16rem", border: "1px solid var(--sidebar-border)", borderRadius: "var(--fui-radius-lg)", overflow: "hidden" }}>
           <SidebarProvider keyboardShortcut={false} persist={false} style={{ minHeight: 0, inlineSize: "auto" }}>
             <SidebarMenu>
@@ -101,8 +101,8 @@ export const Overview: Story = {
             </SidebarMenu>
           </SidebarProvider>
         </div>
-      </Block>
-    </Page>
+      </Sample>
+    </SamplePage>
   ),
 };
 

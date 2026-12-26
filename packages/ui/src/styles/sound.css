@@ -342,16 +342,14 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    /* 0.10 + 0.62 (0.5 + 0.5 sin(7.5t - 1.05n))^2, the wave of the pill, in two curves. */
+    /* 0.10 + 0.62 (0.5 + 0.5 sin(7.5t - 1.05n))^2, the wave of the pill, in twelve points. Where a bar is in it is said by its curve and
+       not by a delay: the end of a turn wakes the page, and the five end theirs together. */
     @keyframes fui-signal-wave {
-      0%,
-      100% {
+      from {
         scale: 1.15 0.294;
-        animation-timing-function: cubic-bezier(0.72, 0, 0.67, 1);
       }
-      50% {
+      to {
         scale: 1.15 0.78;
-        animation-timing-function: cubic-bezier(0.33, 0, 0.28, 1);
       }
     }
     @keyframes fui-live-word {
@@ -360,19 +358,19 @@
       }
     }
     .fui-signal-meter[data-state="working"] > i {
-      animation: fui-signal-wave 838ms -560ms infinite;
+      animation: fui-signal-wave 838ms linear(0.563, 0.25, 0.063, 0.004, 0, 0.004, 0.063, 0.25, 0.563, 0.87, 1, 0.87, 0.563) infinite;
     }
     .fui-signal-meter[data-state="working"] > :nth-child(2) {
-      animation-delay: -420ms;
+      animation-timing-function: linear(1, 0.87, 0.563, 0.25, 0.063, 0.004, 0, 0.004, 0.063, 0.25, 0.563, 0.87, 1);
     }
     .fui-signal-meter[data-state="working"] > :nth-child(3) {
-      animation-delay: -280ms;
+      animation-timing-function: linear(0.563, 0.87, 1, 0.87, 0.563, 0.25, 0.063, 0.004, 0, 0.004, 0.063, 0.25, 0.563);
     }
     .fui-signal-meter[data-state="working"] > :nth-child(4) {
-      animation-delay: -140ms;
+      animation-timing-function: linear(0.063, 0.25, 0.563, 0.87, 1, 0.87, 0.563, 0.25, 0.063, 0.004, 0, 0.004, 0.063);
     }
     .fui-signal-meter[data-state="working"] > :nth-child(5) {
-      animation-delay: 0ms;
+      animation-timing-function: linear(0, 0.004, 0.063, 0.25, 0.563, 0.87, 1, 0.87, 0.563, 0.25, 0.063, 0.004, 0);
     }
     .fui-live-word {
       animation: fui-live-word 130ms linear backwards;

@@ -3,10 +3,10 @@
   "name": "item",
   "type": "registry:ui",
   "title": "Item",
-  "description": "shadcn's item, backed by @fabrials/ui. A record as a row: a picture, a title and its detail, readings and controls at the end, and the states open, ticked and unread.",
+  "description": "shadcn's item, backed by @fabrials/ui. A record as a row: a picture, a title and its detail, and what can be done with it at the end.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
-    "@fabrials/ui@^0.13.0"
+    "@fabrials/ui@^0.14.0"
   ],
   "registryDependencies": [
     "https://ui.fabrials.com/r/styles.json"

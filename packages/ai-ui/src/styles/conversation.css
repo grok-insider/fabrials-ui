@@ -120,7 +120,8 @@
   }
   @container (min-width: 48rem) {
     .fui-conversation-content[data-measure],
-    .fui-conversation-content[data-measure] ~ :is(.fui-conversation-footer, .fui-conversation-jump) {
+    .fui-conversation-content[data-measure] ~ .fui-conversation-footer,
+    .fui-conversation-content[data-measure] ~ .fui-conversation-jump {
       --fui-conversation-gutter: var(--fui-page-padding);
     }
   }
@@ -255,7 +256,9 @@
         display: flex;
       }
       /* The gutter has its room before it has a marker, so the words do not move when it comes. */
-      .fui-conversation:has(> .fui-conversation-rail) > :is(.fui-conversation-content, .fui-conversation-footer, .fui-conversation-jump) {
+      .fui-conversation:has(> .fui-conversation-rail) > .fui-conversation-content,
+      .fui-conversation:has(> .fui-conversation-rail) > .fui-conversation-footer,
+      .fui-conversation:has(> .fui-conversation-rail) > .fui-conversation-jump {
         --fui-conversation-gutter: max(var(--fui-page-padding), var(--fui-space-12));
       }
     }
@@ -300,7 +303,8 @@
     inset: 0;
     padding-inline-end: var(--fui-conversation-end);
   }
-  .fui-conversation-empty > :is(.fui-conversation-empty-title, .fui-conversation-empty-description) {
+  .fui-conversation-empty > .fui-conversation-empty-title,
+  .fui-conversation-empty > .fui-conversation-empty-description {
     max-inline-size: 32rem;
     margin: 0;
     font-size: var(--fui-text-sm);
@@ -340,7 +344,9 @@
     .fui-conversation-column {
       padding-block-end: 0;
     }
-    :is(.fui-conversation-jump, .fui-conversation-rail, .fui-conversation-footer) {
+    .fui-conversation-jump,
+    .fui-conversation-rail,
+    .fui-conversation-footer {
       display: none;
     }
     .fui-conversation::after {

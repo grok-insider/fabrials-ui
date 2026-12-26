@@ -6,7 +6,7 @@
   "description": "shadcn's command, backed by @fabrials/ui. A list to search and run with the keyboard, in the page or as the palette over it.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
-    "@fabrials/ui@^0.13.0"
+    "@fabrials/ui@^0.14.0"
   ],
   "registryDependencies": [
     "https://ui.fabrials.com/r/styles.json"

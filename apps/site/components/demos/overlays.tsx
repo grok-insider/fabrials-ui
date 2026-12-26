@@ -255,9 +255,11 @@ export const demos: Record<string, () => ReactNode> = {
             <DrawerTitle>Snooze until</DrawerTitle>
             <DrawerDescription>The message comes back to the inbox then.</DrawerDescription>
           </DrawerHeader>
-          <DrawerClose render={<Button variant="outline" />}>This evening</DrawerClose>
-          <DrawerClose render={<Button variant="outline" />}>Tomorrow morning</DrawerClose>
-          <DrawerClose render={<Button variant="outline" />}>Next Monday</DrawerClose>
+          <div className="grid gap-2">
+            <DrawerClose render={<Button variant="outline" />}>This evening</DrawerClose>
+            <DrawerClose render={<Button variant="outline" />}>Tomorrow morning</DrawerClose>
+            <DrawerClose render={<Button variant="outline" />}>Next Monday</DrawerClose>
+          </div>
         </DrawerContent>
       </Drawer>
     </Frame>

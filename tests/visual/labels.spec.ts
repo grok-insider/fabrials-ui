@@ -99,7 +99,7 @@ test("a code panel says how the copy went in the product's words; a refusal is a
     }, token);
   await expect(status).toHaveCSS("color", await ink("--foreground"));
   await expect(key).toHaveCSS("color", await ink("--fui-danger-ink"));
-  await expect(page.locator('[data-labels-frame="spanish"]')).not.toContainText("Couldn't copy");
+  await expect(page.locator('[data-labels-frame="spanish"]')).not.toContainText("Could not copy");
 
   await page.evaluate(() => {
     Object.defineProperty(navigator.clipboard, "writeText", { configurable: true, value: () => Promise.resolve() });

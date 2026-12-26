@@ -32,7 +32,7 @@ Without a checkout: the repository is public at https://github.com/grok-insider/
 3. **Group by space, then by tone, then by one hairline.** No perimeter borders and no panel in a panel.
 4. **One sign per state.** The current row has a fill, and nothing else. A state in words is a `StatusDot`; a `Badge` is a fact.
 5. **Light has a cause.** The filament (`WorkingLight`, `ShimmerText tone="light"`) is on the one thing that works, and goes out when it ends.
-6. **Movement answers a person, data or work.** No entrances, nothing on scroll, nothing at rest. What a key does is there at once.
+6. **Movement answers a person, data or work.** No entrances, no decorative motion on scroll, nothing at rest. What a key does is there at once.
 7. **The whole width.** A page fills the viewport with the shared gutters. Prose has a measure; the page has not.
 8. **Three heights.** 32, 40 and 44 px with one `size` prop on every control: one size per row. Everything is 44 px under a finger.
 9. **Sharp corners.** Tags 2 px, plates 4, controls and menus 6, dialogs 8.

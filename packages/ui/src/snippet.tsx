@@ -27,7 +27,7 @@ export type CopyButtonProps = Omit<
 
 export type CopyButtonLabels = { copy: string; copied: string; copyFailed: string };
 
-const COPY_LABELS: CopyButtonLabels = { copy: "Copy", copied: "Copied", copyFailed: "Couldn't copy" };
+const COPY_LABELS: CopyButtonLabels = { copy: "Copy", copied: "Copied", copyFailed: "Could not copy" };
 
 export type SnippetLabels = {
   /** The name of the copy key. */
@@ -41,7 +41,7 @@ export type SnippetLabels = {
 const SNIPPET_LABELS: SnippetLabels = {
   copy: "Copy command",
   copied: "Copied to clipboard",
-  copyFailed: "Couldn't copy. Select the command and copy it.",
+  copyFailed: "Could not copy. Select the command and copy it.",
 };
 
 export function CopyButton({

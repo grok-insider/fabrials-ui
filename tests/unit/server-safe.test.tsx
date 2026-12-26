@@ -123,9 +123,10 @@ test("avatarInitials and avatarTint give the same answer on the server and in th
 });
 
 test("a segmenter is made for the first name that is cut, not when the library is loaded", async () => {
-  const { Segmenter } = Intl;
+  const intl: { Segmenter: typeof Intl.Segmenter } = Intl;
+  const { Segmenter } = intl;
   let made = 0;
-  Intl.Segmenter = new Proxy(Segmenter, {
+  intl.Segmenter = new Proxy(Segmenter, {
     construct(target, args) {
       made += 1;
       return Reflect.construct(target, args) as object;
@@ -139,7 +140,7 @@ test("a segmenter is made for the first name that is cut, not when the library i
     assert.equal(made, 0);
     assert.equal(fresh.avatarInitials("👩‍🚀 Ruiz"), "👩‍🚀R");
   } finally {
-    Intl.Segmenter = Segmenter;
+    intl.Segmenter = Segmenter;
   }
 });
 

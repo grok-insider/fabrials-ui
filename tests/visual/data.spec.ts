@@ -2,13 +2,10 @@
 // lines they share, the numbers that stay whole and the room that hidden things do not take. Assertions read geometry and state.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { references } from "./references";
+import { sharedPage, visit } from "./shared-page";
 
-async function open(page: Page, { story = "tests-data--lines", theme = "light", width = 1440 } = {}) {
-  await page.setViewportSize({ width, height: 960 });
-  await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`);
-  await expect(page.locator("#storybook-root h1").first()).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-}
+const shared = sharedPage();
+const open = (page: Page, { story = "tests-data--lines", width = 1440 } = {}) => visit(page, story, { width });
 
 /** Where the text itself starts and ends, not its box, and on how many lines it stands. */
 const edges = (locator: Locator) =>
@@ -75,7 +72,8 @@ for (const story of ["lines", "facts"]) references(`data-${story}`, `tests-data-
 
 // ---------------------------------------------------------------- figures
 
-test("the figures of a row are of one size and on one foot, two in a row on a phone, and none breaks", async ({ page }) => {
+test("the figures of a row are of one size and on one foot, two in a row on a phone, and none breaks", async () => {
+  const page = shared();
   for (const width of [390, 768, 1440]) {
     await open(page, { width });
     const group = page.locator(".fui-stat-group").first();
@@ -144,7 +142,8 @@ test("figures that a host makes smaller get no gap over them, however long they 
   expect(await values.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))).toEqual([22, 22]);
 });
 
-test("a rise is read before the change, and its arrow starts where the label does", async ({ page }) => {
+test("a rise is read before the change, and its arrow starts where the label does", async () => {
+  const page = shared();
   await open(page);
   const tile = page.locator(".fui-stat").first();
   await expect(tile.locator(".fui-stat-delta")).toHaveText("Up +3.1%");
@@ -152,7 +151,8 @@ test("a rise is read before the change, and its arrow starts where the label doe
   expect(Math.abs(arrow - (await edges(tile.locator(".fui-stat-label")))[0]!.left)).toBeLessThan(2);
 });
 
-test("a sign stays before its number on a right-to-left page", async ({ page }) => {
+test("a sign stays before its number on a right-to-left page", async () => {
+  const page = shared();
   await open(page);
   expect(await read(half(page, "rtl").locator(".fui-stat-delta bdi"))).toBe("+3.1%");
   await open(page, { story: "tests-data--facts" });
@@ -216,7 +216,8 @@ test("rows alone in a card run to its edges and end where it does; next to anyth
   expect((await inset())[0]).toEqual([20, 20, 20]);
 });
 
-test("the name of a row reads as the cell beside it, and not as the head of its column", async ({ page }) => {
+test("the name of a row reads as the cell beside it, and not as the head of its column", async () => {
+  const page = shared();
   await open(page);
   const look = (selector: string) =>
     page.locator(`#storybook-root ${selector}`).first().evaluate((node) => {
@@ -227,7 +228,8 @@ test("the name of a row reads as the cell beside it, and not as the head of its 
   expect(await look("tbody th")).not.toEqual(await look("thead th"));
 });
 
-test("one hairline between two rows, the head and the foot included, and none under the last", async ({ page }) => {
+test("one hairline between two rows, the head and the foot included, and none under the last", async () => {
+  const page = shared();
   await open(page);
   const lines = await page.locator("#storybook-root table").first().evaluate((table) =>
     [...table.querySelectorAll("tr")].map((row) => {
@@ -238,7 +240,8 @@ test("one hairline between two rows, the head and the foot included, and none un
   expect(lines).toEqual(["0px 1px", "0px 1px", "0px 1px", "0px 1px", "0px 0px"]);
 });
 
-test("a number stays on one line under its head on a phone, and the table scrolls instead", async ({ page }) => {
+test("a number stays on one line under its head on a phone, and the table scrolls instead", async () => {
+  const page = shared();
   await open(page, { width: 390 });
   const table = page.locator("#storybook-root table").first();
   for (const column of [3, 4]) {
@@ -280,7 +283,8 @@ test("a chosen row has a form of its own in forced colours, where its tint is go
 // ---------------------------------------------------------------- feeds
 
 for (const [direction, start] of [["ltr", "left"], ["rtl", "right"]] as const) {
-  test(`an event starts on the line of its card, and its mark, icon or face is on the rail and on the middle of its title, ${direction}`, async ({ page }) => {
+  test(`an event starts on the line of its card, and its mark, icon or face is on the rail and on the middle of its title, ${direction}`, async () => {
+    const page = shared();
     await open(page, { story: "tests-data--facts" });
     const side = half(page, direction);
     const line = (await edges(side.locator(".fui-card-title")))[0]![start];
@@ -302,7 +306,8 @@ for (const [direction, start] of [["ltr", "left"], ["rtl", "right"]] as const) {
   });
 }
 
-test("the link at the end of a card's title stands on its baseline and adds nothing to the header", async ({ page }) => {
+test("the link at the end of a card's title stands on its baseline and adds nothing to the header", async () => {
+  const page = shared();
   await open(page, { story: "tests-data--facts" });
   const header = page.locator(".fui-card-header").first();
   const [title, link] = await feet(header.locator(".fui-card-title, .fui-card-action a"));
@@ -313,7 +318,8 @@ test("the link at the end of a card's title stands on its baseline and adds noth
 
 // ---------------------------------------------------------------- people and properties
 
-test("the faces of a group leave two letters whole, in both directions, and the count is as tall as they are", async ({ page }) => {
+test("the faces of a group leave two letters whole, in both directions, and the count is as tall as they are", async () => {
+  const page = shared();
   await open(page, { story: "tests-data--facts" });
   for (const direction of ["ltr", "rtl"] as const) {
     const all = half(page, direction).locator(".fui-avatar-group > *");
@@ -342,7 +348,8 @@ test("a term stands on the baseline of its details, be they text, a state, a tag
   }
 });
 
-test("a list of properties starts and ends with its words, so the plate leaves the same space round it as round any text", async ({ page }) => {
+test("a list of properties starts and ends with its words, so the plate leaves the same space round it as round any text", async () => {
+  const page = shared();
   await open(page, { story: "tests-data--facts" });
   const list = half(page, "ltr").locator(".fui-description-list");
   const box = (await list.boundingBox())!;
@@ -542,7 +549,8 @@ for (const { name, story, table } of [
 
 // ---------------------------------------------------------------- loading
 
-test("while it loads a field shows one bar and a face is a plain disc, whatever the words in them", async ({ page }) => {
+test("while it loads a field shows one bar and a face is a plain disc, whatever the words in them", async () => {
+  const page = shared();
   await open(page, { story: "tests-loading--gallery" });
   const skeleton = page.locator("[data-fui-loading]");
   // The bar is 144 px long, and the value it stands for 75.

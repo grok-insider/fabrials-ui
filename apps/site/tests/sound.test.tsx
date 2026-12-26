@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-// Clips where they meet the page: one player for several buttons, and a button that goes away while its clip loads.
-import { cleanup, render, screen } from "@testing-library/react";
+// Sound where it meets the page: one player for several buttons, a button that goes away while its clip loads, and a recording
+// with no length.
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ClipButton, SpeedToggle, useClipPlayer, type ClipLoader, type UseClipPlayerOptions } from "@fabrials/ui";
+import { AudioPlayer, ClipButton, SpeedToggle, useClipPlayer, type ClipLoader, type UseClipPlayerOptions } from "@fabrials/ui";
 
 beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
@@ -75,4 +76,18 @@ test("a button that goes away gives its clip up, and nobody is told of a failure
   expect(signal?.aborted).toBe(true);
   await new Promise((resolve) => setTimeout(resolve));
   expect(onError).not.toHaveBeenCalled();
+});
+
+test("a recording whose file does not say how long it is counts its seconds, and says no length", () => {
+  const { container } = render(<AudioPlayer src="/note.webm" label="Voice note" />);
+  const clock = () => container.querySelector(".fui-player-clock")!.textContent;
+  // Before it starts the length is only late.
+  expect(clock()).toBe("0:00 / 0:00");
+  const audio = container.querySelector("audio")!;
+  Object.defineProperties(audio, { duration: { value: Number.POSITIVE_INFINITY }, currentTime: { value: 65 }, paused: { value: false } });
+  fireEvent.timeUpdate(audio);
+  expect(clock()).toBe("1:05");
+  const line = screen.getByRole("slider", { name: "Seek" });
+  expect(line).toHaveProperty("disabled", true);
+  expect(line.getAttribute("aria-valuetext")).toBe("1 minute 5 seconds");
 });

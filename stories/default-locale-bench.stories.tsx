@@ -65,7 +65,7 @@ function EveryPiece() {
       </div>
       <p data-piece="relative">
         <RelativeTime date={SENT} now={NOW} timeZone="UTC" />
-        {" · "}
+        {", "}
         <RelativeTime date={NOW - 180_000} now={NOW} timeZone="UTC" />
       </p>
       <p data-piece="stamp">
@@ -75,10 +75,10 @@ function EveryPiece() {
         <LocalTime format="dateTime" value={SENT} />
       </p>
       <p data-piece="sizes">
-        <FileSize bytes={26_214_400} /> · <FileSize bytes={1536} />
+        <FileSize bytes={26_214_400} />, <FileSize bytes={1536} />
       </p>
       <p data-piece="counts">
-        <NumberTicker value={12_480} /> · <span>{countText("four words in here", "words")}</span>
+        <NumberTicker value={12_480} />, <span>{countText("four words in here", "words")}</span>
       </p>
       <div data-piece="meters" style={{ display: "grid", gap: "var(--fui-space-2)", maxInlineSize: "22rem" }}>
         <Progress label="Indexing headers" max={1940} value={1240} />

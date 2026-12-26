@@ -92,6 +92,6 @@ mod tests {
     fn a_theme_is_chosen_by_whether_it_is_dark() {
         assert_eq!(palette(true), CARBON);
         assert_eq!(palette(false), PAPER);
-        assert!(CARBON.dark && !PAPER.dark);
+        const { assert!(CARBON.dark && !PAPER.dark) };
     }
 }

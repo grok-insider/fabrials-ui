@@ -78,7 +78,8 @@
   .fui-avatar:has(> .fui-avatar-badge) {
     overflow: visible;
   }
-  .fui-avatar:has(> .fui-avatar-badge) > :is(.fui-avatar-image, .fui-avatar-fallback) {
+  .fui-avatar:has(> .fui-avatar-badge) > .fui-avatar-image,
+  .fui-avatar:has(> .fui-avatar-badge) > .fui-avatar-fallback {
     overflow: hidden;
   }
   /* The edge of a badge, like the ring of a face in a group, is the colour of the surface under it: a card says its own. */

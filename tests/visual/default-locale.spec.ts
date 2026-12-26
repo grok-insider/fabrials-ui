@@ -45,12 +45,12 @@ test.describe("a reader whose browser is Spanish", () => {
     await expect(english.locator('[data-piece="spreadsheet"]')).toContainText("Jan 15, 2026, 9:30 AM");
 
     // Relative and absolute times in English, and the stamp of a message.
-    await expect(english.locator('[data-piece="relative"]')).toHaveText("Sep 27, 2026 · 3 minutes ago");
+    await expect(english.locator('[data-piece="relative"]')).toHaveText("Sep 27, 2026, 3 minutes ago");
     await expect(english.locator('[data-piece="stamp"]')).toHaveText("Sep 27, 9:31 AM");
     await expect(english.locator('[data-piece="local-time"]')).toHaveText("Sep 27, 2026, 9:31 AM");
 
     // Sizes, counts and percentages: a decimal point, a count with no group until a language is asked for, a bare per cent sign.
-    await expect(english.locator('[data-piece="sizes"]')).toHaveText("25 MB · 1.5 kB");
+    await expect(english.locator('[data-piece="sizes"]')).toHaveText("25 MB, 1.5 kB");
     await expect(english.locator('[data-piece="counts"]')).toContainText("12480");
     await expect(english.locator('[data-piece="meters"]')).toContainText("64%");
     await expect(english.locator('[data-piece="accounts"]')).toContainText("$2.56");
@@ -58,7 +58,7 @@ test.describe("a reader whose browser is Spanish", () => {
 
     // The provider: Spanish month, Spanish digits, a space before the per cent sign, Spanish currency.
     await expect(spanish.locator('[data-piece="calendar"]')).toContainText("noviembre de 2026");
-    await expect(spanish.locator('[data-piece="relative"]')).toHaveText("27 sept 2026 · hace 3 minutos");
+    await expect(spanish.locator('[data-piece="relative"]')).toHaveText("27 sept 2026, hace 3 minutos");
     await expect(spanish.locator('[data-piece="counts"]')).toContainText("12.480");
     await expect(spanish.locator('[data-piece="meters"]')).toContainText("64 %");
     await expect(spanish.locator('[data-piece="accounts"]')).toContainText("2,56 US$");
@@ -95,7 +95,7 @@ test.describe("a reader whose browser is Spanish", () => {
     await open(page, BENCH, "dark");
     const english = page.locator('[data-locale-frame="english"]');
     await expect(english.locator('[data-piece="calendar"]')).toContainText("November 2026");
-    await expect(english.locator('[data-piece="relative"]')).toHaveText("Sep 27, 2026 · 3 minutes ago");
+    await expect(english.locator('[data-piece="relative"]')).toHaveText("Sep 27, 2026, 3 minutes ago");
     expect(found).toEqual([]);
   });
 });

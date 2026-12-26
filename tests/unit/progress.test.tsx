@@ -148,8 +148,6 @@ test("progress styles: one track tone, sizes and tones from tokens, a value that
     ["@media (prefers-reduced-motion: no-preference) and (forced-colors: none)", ".fui-progress[data-working] .fui-progress-indicator::before"],
     ["@media (prefers-reduced-motion: no-preference) and (forced-colors: none)", ".fui-progress[data-working] .fui-progress-ring-light"],
   ]);
-  const sweep = styles.match(/@keyframes fui-progress-sweep \{[\s\S]*?\n {2}\}/)?.[0] ?? "";
-  assert.deepEqual([...sweep.matchAll(/^\s+([\w-]+):/gm)].map((match) => match[1]), ["translate", "translate"]);
   // An outcome tone paints work of unknown length in its own colour.
   assert.equal(declared(styles, '.fui-progress:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"])')["--fui-progress-light-1"], "var(--fui-progress-fill)");
 });

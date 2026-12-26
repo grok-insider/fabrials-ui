@@ -210,8 +210,10 @@
   .fui-state-page[data-align="center"] > .fui-state-body {
     justify-items: center;
   }
-  .fui-state-panel[data-align="center"] :is(.fui-state-content, .fui-actions),
-  .fui-state-page[data-align="center"] :is(.fui-state-content, .fui-actions) {
+  .fui-state-panel[data-align="center"] .fui-state-content,
+  .fui-state-panel[data-align="center"] .fui-actions,
+  .fui-state-page[data-align="center"] .fui-state-content,
+  .fui-state-page[data-align="center"] .fui-actions {
     justify-content: center;
   }
   .fui-state-panel[data-align="center"] .fui-description {

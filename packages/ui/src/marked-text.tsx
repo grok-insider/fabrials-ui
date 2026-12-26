@@ -70,6 +70,7 @@ export function MarkedText({ className, text, ranges, labels, labelLang, labelDi
   const digits = useDigits(locale);
   // By where the marks stand and not by the array: a host that writes the list in place hands over a new one each time.
   const places = ranges.map(({ start, end }) => `${start} ${end}`).join();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `places` is what it reads of `ranges`
   const segments = useMemo(() => segmentText(text, ranges), [text, places]);
   return (
     <p data-slot="marked-text" className={classes("fui-marked-text", className)} {...props}>

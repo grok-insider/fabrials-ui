@@ -7,7 +7,7 @@ import { baseline, box, ring, words } from "./geometry";
 const open = async (page: Page, id: string, width = 1440) => {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:light`);
-  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  await expect(page.locator("#storybook-root > *").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 };
 
@@ -139,6 +139,26 @@ test("a state: the icon and the action are on the title's line, and the action g
   }
 });
 
+test("in an answer: what a step holds ends where its row does, a suggestion of two lines has air round it, and a source stands against the full stop", async ({ page }) => {
+  await open(page, "tests-tool-calls--pieces");
+  const steps = await page.locator(".fui-activity:has(> .fui-collapsible-panel .fui-activity-body)").all();
+  expect(steps.length).toBeGreaterThan(4);
+  for (const step of steps) {
+    const end = (await step.evaluate((node) => getComputedStyle(node).direction)) === "rtl" ? "left" : "right";
+    expect((await box(step.locator(".fui-activity-body")))[end]).toBeCloseTo((await box(step.locator(".fui-activity-row").first()))[end], 0);
+  }
+  for (const chip of await page.locator(".fui-suggestion-chip").all()) expect((await words(chip)).top - (await box(chip)).top, await chip.innerText()).toBeGreaterThanOrEqual(7);
+  await open(page, "tests-ai-chat--messages");
+  const gaps = await page.locator(".fui-citation-chip").evaluateAll((chips) =>
+    chips.map((chip) => {
+      const after = document.createRange();
+      after.selectNode(chip.nextSibling ?? chip.parentElement!.nextSibling!);
+      return after.getBoundingClientRect().left - chip.getBoundingClientRect().right;
+    }),
+  );
+  expect(gaps).toEqual([0, 0]);
+});
+
 test("the glyph that opens the sidebar stands on the page's edge, over the title, and its ring is whole in the gutter", async ({ page }) => {
   for (const width of [1440, 390]) {
     await open(page, "patterns-product-pages--console", width);
@@ -208,6 +228,7 @@ test("a bar is 56 px and its line at every width, with its keys on whole pixels 
 
 test("a header that stays is on the page's own tone, with a line only while something is under it", async ({ page }) => {
   for (const [id, header] of [["patterns-product-pages--public-site", ".fui-site-header"], ["patterns-product-pages--console", ".fui-workspace-header"]] as const) {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await open(page, id);
     const look = () =>
       page.locator(header).evaluate((node) => {
@@ -218,5 +239,9 @@ test("a header that stays is on the page's own tone, with a line only while some
     expect(rest, header).toEqual({ tone: await page.evaluate(() => getComputedStyle(document.body).backgroundColor), glass: "none", line: "1px", covered: true, top: 0 });
     await page.evaluate(() => scrollTo(0, 200));
     await expect.poll(look, header).toEqual({ ...rest, covered: false });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(() => page.locator(header).evaluate((node) => getComputedStyle(node, "::after").animationName)).toBe("none");
+    expect((await look()).line).toBe("1px");
   }
 });

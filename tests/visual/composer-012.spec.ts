@@ -1,17 +1,16 @@
 // The composer in a real browser: what Enter does, uploads a fake uploader holds in its hand, the drop overlay, a key that picks a
 // value, and a key that reads an answer aloud with a synthetic tone. Nothing leaves the page and nothing is heard.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { audit, references } from "./references";
+import { references } from "./references";
 
 const PIECES = "/iframe.html?id=tests-composer-0-12--pieces&viewMode=story";
 const PAGE = "/iframe.html?id=agents-use-attachments--overview&viewMode=story";
-const OPEN = "/iframe.html?id=tests-composer-0-12--open&viewMode=story";
 const STATES = "/iframe.html?id=tests-ai-chat--composer&viewMode=story";
 
 // `window.__composerBench` (what the uploader was asked, and what can be done to a held upload) is declared by the story.
 
-async function open(page: Page, theme = "light", url = PIECES) {
-  await page.goto(`${url}&globals=theme:${theme}`);
+async function open(page: Page, url = PIECES) {
+  await page.goto(`${url}&globals=theme:light`);
   await expect(page.locator("#storybook-root").getByRole("heading").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -31,21 +30,10 @@ references("composer-012", "tests-composer-0-12--pieces", {
   prepare: (page) => expect.poll(() => page.evaluate(() => [...document.querySelectorAll("img")].every((image) => image.complete))).toBe(true),
 });
 
-for (const [theme, width] of [
-  ["light", 1440],
-  ["dark", 390],
-] as const) {
-  test(`composer 0.12 open list ${theme} ${width}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 960 });
-    await open(page, theme, OPEN);
-    const list = page.getByRole("listbox");
-    await expect(list).toBeVisible();
-    await expect(list.getByRole("option")).toHaveCount(3);
-    const result = await audit(page);
-    expect(result.violations).toEqual([]);
-    await expect(page).toHaveScreenshot(`composer-012-open-${theme}-${width}.png`, { fullPage: true });
-  });
-}
+references("composer-012-open", "tests-composer-0-12--open", {
+  ready: '[role="listbox"]',
+  look: (page) => expect(page.getByRole("listbox").getByRole("option")).toHaveCount(3),
+});
 
 /** What is typed in the bench's first composer, and what it says it sent. */
 const states = (page: Page) => {
@@ -56,7 +44,7 @@ const styleOf = (target: Locator, properties: string[]) =>
   target.evaluate((node, names) => Object.fromEntries(names.map((name) => [name, getComputedStyle(node).getPropertyValue(name)])), properties);
 
 test("with a mouse Enter sends and Shift+Enter writes a line, and Ctrl or Cmd with Enter sends", async ({ page }) => {
-  await open(page, "light", STATES);
+  await open(page, STATES);
   const { composer, field, sent } = states(page);
   await expect(field).toHaveAttribute("enterkeyhint", "send");
   await field.fill("One");
@@ -73,7 +61,7 @@ test("with a mouse Enter sends and Shift+Enter writes a line, and Ctrl or Cmd wi
 });
 
 test("the Enter that ends a composition stays with the input method, also where it comes after it", async ({ page }) => {
-  await open(page, "light", STATES);
+  await open(page, STATES);
   const { field } = states(page);
   await field.fill("にほん");
   await field.evaluate((node) => {
@@ -88,7 +76,7 @@ test("the Enter that ends a composition stays with the input method, also where 
 });
 
 test("a Backspace that empties the field stops there, and the next one takes the last file", async ({ page }) => {
-  await open(page, "light", STATES);
+  await open(page, STATES);
   const { composer, field } = states(page);
   await field.fill("ab");
   // Held down: the browser repeats it.
@@ -101,7 +89,7 @@ test("a Backspace that empties the field stops there, and the next one takes the
 });
 
 test("Send and Stop pressed from the keyboard give the focus back to the field", async ({ page }) => {
-  await open(page, "light", STATES);
+  await open(page, STATES);
   const { composer, field, sent } = states(page);
   await field.fill("Hello");
   await field.press("Tab");
@@ -117,7 +105,7 @@ test("Send and Stop pressed from the keyboard give the focus back to the field",
 });
 
 test("with the focus only the edge of the composer answers, and nothing in it moves", async ({ page }) => {
-  await open(page, "light", STATES);
+  await open(page, STATES);
   const { composer, field } = states(page);
   await page.mouse.move(0, 0);
   const look = ["background-color", "border-top-color", "box-shadow", "outline-style"];
@@ -136,7 +124,7 @@ test("with the focus only the edge of the composer answers, and nothing in it mo
 
 test("a word wider than a phone breaks in the composer, on a key and in its foot", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await open(page, "light", STATES);
+  await open(page, STATES);
   const wider = await page.locator(".fui-composer").evaluateAll((all) =>
     all.filter((composer) => {
       for (const part of composer.querySelectorAll('.fui-composer-pill[aria-pressed], .fui-composer-footer'))
@@ -150,9 +138,10 @@ test("a word wider than a phone breaks in the composer, on a key and in its foot
 test("on the composer's own page it takes the width of its place, in the middle", async ({ page }) => {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    await open(page, "light", "/iframe.html?id=agents-composer--overview&viewMode=story");
-    const stage = (await page.locator(".sb-preview-stage").boundingBox())!;
-    const composer = (await page.locator(".sb-preview-stage .fui-composer").boundingBox())!;
+    await open(page, "/iframe.html?id=agents-composer--overview&viewMode=story");
+    const preview = page.getByRole("region", { name: "In context" }).locator(".sb-demo");
+    const stage = (await preview.boundingBox())!;
+    const composer = (await preview.locator(".fui-composer").boundingBox())!;
     expect(composer.width, `${width} px`).toBeGreaterThan(Math.min(560, stage.width - 64));
     expect(composer.x + composer.width / 2, `${width} px`).toBeCloseTo(stage.x + stage.width / 2, 0);
   }
@@ -163,7 +152,7 @@ test("the page that explains uploads works: a composer restored with files uploa
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  await open(page, "light", PAGE);
+  await open(page, PAGE);
   await expect(page.locator('[data-slot="report"]').last()).toHaveText("2 files, all done.", { timeout: 15_000 });
   expect(errors).toEqual([]);
 });
@@ -537,7 +526,7 @@ test.describe("under a finger", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
   test("Enter writes a line, as the keyboard of a phone says, and the send key sends", async ({ page }) => {
-    await open(page, "light", STATES);
+    await open(page, STATES);
     const { composer, field, sent } = states(page);
     await expect(field).toHaveAttribute("enterkeyhint", "enter");
     await field.fill("One");
@@ -554,7 +543,7 @@ test.describe("under a finger", () => {
   });
 
   test("a message can be queued with a finger: Stop and Send stand side by side, 44 px each", async ({ page }) => {
-    await open(page, "light", STATES);
+    await open(page, STATES);
     const composer = page.locator(".fui-composer").filter({ has: page.getByRole("textbox", { name: "A message that waits its turn" }) });
     const [stop, send] = await Promise.all(["Stop", "Queue message"].map((name) => composer.getByRole("button", { name }).boundingBox()));
     expect([stop!.width, stop!.height, send!.width, send!.height]).toEqual([44, 44, 44, 44]);

@@ -3,10 +3,10 @@
   "name": "button",
   "type": "registry:ui",
   "title": "Button",
-  "description": "shadcn's button, backed by @fabrials/ui. The action control. One primary action per task, with quiet alternatives.",
+  "description": "shadcn's button, backed by @fabrials/ui. What starts an action: one primary for each task, and quieter ones beside it.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
-    "@fabrials/ui@^0.13.0"
+    "@fabrials/ui@^0.14.0"
   ],
   "registryDependencies": [
     "https://ui.fabrials.com/r/styles.json"

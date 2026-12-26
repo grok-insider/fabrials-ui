@@ -8,7 +8,7 @@ import { defineConfig, devices } from "@playwright/test";
  * Playwright image.
  *
  * LOADING_ENGINES=all asks the three engines for every preview, as the weekly
- * run does. LOADING_WORKERS (default 2) is how many pages it opens at a time.
+ * run does. LOADING_WORKERS (default 1 locally, 2 in CI) is how many pages it opens at a time.
  */
 const oneEngine = process.env.LOADING_ENGINES === "all" ? undefined : /@chromium/;
 const port = process.env.LOADING_PORT ?? "3211";
@@ -24,7 +24,7 @@ export default defineConfig({
   timeout: process.env.CI ? 360_000 : 120_000,
   expect: { timeout: process.env.CI ? 30_000 : 10_000 },
   fullyParallel: true,
-  workers: Number(process.env.LOADING_WORKERS ?? 2),
+  workers: Number(process.env.LOADING_WORKERS ?? (process.env.CI ? 2 : 1)),
   // Shared CI runners are slow and busy; one retry absorbs timing noise there.
   retries: process.env.CI ? 1 : 0,
   forbidOnly: !!process.env.CI,

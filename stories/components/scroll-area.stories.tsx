@@ -20,7 +20,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Overview: Story = {
   tags: ["!autodocs"],
-  render: () => <Showcase description={description} eyebrow="Components" set={scrollAreaExamples} title="Scroll area" />,
+  render: () => <Showcase description={description} set={scrollAreaExamples} title="Scroll area" />,
 };
 
 const rows = ["Receipts", "Travel", "Invoices", "Newsletters", "Projects", "Taxes 2026", "Reading list", "Family", "Orders", "Health", "School", "Archive 2025"];

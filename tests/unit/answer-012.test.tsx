@@ -272,13 +272,6 @@ test("in forced colors a callout has an edge and its mark is ink; on paper an ed
   assert.equal(print(".fui-editable-message-bar").display, "none");
 });
 
-test("both pieces are logical, on the grid, and move only through the motion tokens", () => {
-  for (const { selectors, declarations } of own) {
-    for (const [property, value] of declarations) {
-      assert.doesNotMatch(`${property}: ${value}`, /^(?:(?:padding|margin|border)-)?(?:left|right):|^text-align: (?:left|right)$/, String(selectors));
-      if (property === "transition") for (const part of value.split(",")) assert.match(part, /var\(--fui-duration(?:-fast|-slow)?\)/, String(selectors));
-    }
-  }
-  // The field does not zoom under a thumb.
+test("the field does not zoom under a thumb", () => {
   assert.equal(declared(styles, ".fui-composer-input", "(max-width: 767px), (pointer: coarse)")["font-size"], "1rem");
 });

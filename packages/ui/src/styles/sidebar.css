@@ -208,7 +208,8 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .fui-sidebar-menu-item:has(> .fui-sidebar-menu-action) > :is(.fui-sidebar-menu-button, .fui-sidebar-menu-sub-button) {
+  .fui-sidebar-menu-item:has(> .fui-sidebar-menu-action) > .fui-sidebar-menu-button,
+  .fui-sidebar-menu-item:has(> .fui-sidebar-menu-action) > .fui-sidebar-menu-sub-button {
     padding-inline-end: 2rem;
   }
   .fui-sidebar-menu-button[data-size="sm"] {
@@ -292,7 +293,9 @@
     pointer-events: none;
     user-select: none;
   }
-  .fui-sidebar-menu-button > :is(.fui-badge, .fui-status, [data-slot="badge"]) {
+  .fui-sidebar-menu-button > .fui-badge,
+  .fui-sidebar-menu-button > .fui-status,
+  .fui-sidebar-menu-button > [data-slot="badge"] {
     flex: none;
   }
   /* The first of them takes the free room, so they stand together at the end. */
@@ -489,7 +492,8 @@
   }
 
   /* ---- folded to icons ---- */
-  .fui-sidebar[data-collapsible="icon"] :is(.fui-sidebar-gap, .fui-sidebar-container) {
+  .fui-sidebar[data-collapsible="icon"] .fui-sidebar-gap,
+  .fui-sidebar[data-collapsible="icon"] .fui-sidebar-container {
     width: var(--sidebar-width-icon);
   }
   .fui-sidebar:is([data-variant="floating"], [data-variant="inset"])[data-collapsible="icon"] :is(.fui-sidebar-gap, .fui-sidebar-container) {
@@ -518,7 +522,8 @@
     justify-content: center;
     padding: 0;
   }
-  .fui-sidebar[data-collapsible="icon"] :is(.fui-sidebar-group-label, .fui-lockup-text) {
+  .fui-sidebar[data-collapsible="icon"] .fui-sidebar-group-label,
+  .fui-sidebar[data-collapsible="icon"] .fui-lockup-text {
     position: absolute;
     width: 1px;
     height: 1px;

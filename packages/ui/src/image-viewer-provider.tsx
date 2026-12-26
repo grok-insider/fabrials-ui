@@ -29,8 +29,8 @@ export type ImageViewerProviderProps = Pick<
 
 /**
  * One viewer for everything below it. `useImageViewer` opens it from anywhere (`open(items, index)`), and a `ZoomableImage`
- * or a `MediaGrid openWith="viewer"` opens it on its own picture, with its group as the set. The controlled `ImageViewer`
- * stays what it was; this is the wiring a page with many pictures does not want to write.
+ * or a `MediaGrid openWith="viewer"` opens it on its own picture, with its group as the set. It is the wiring of the controlled
+ * `ImageViewer` that a page with many pictures does not want to write.
  */
 export function ImageViewerProvider({ children, ...props }: ImageViewerProviderProps) {
   const [Viewer, setViewer] = useState<ComponentType<ImageViewerProps> | null>(null);

@@ -346,6 +346,23 @@ test.describe("on a phone, for who does not swipe", () => {
   });
 });
 
+test("with text at twice its size every key of the viewer's bar is in the window, and the count on one line", async ({ page }) => {
+  await open(page, VIEWER, 390);
+  await showing(page, "Photos, 1 of 6");
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  for (const key of await page.locator(".fui-viewer-bar .fui-button").all()) {
+    const { x, width } = (await key.boundingBox())!;
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x + width).toBeLessThanOrEqual(390);
+  }
+  const lines = await page.locator(".fui-viewer-count").evaluate((node) => {
+    const words = document.createRange();
+    words.selectNodeContents(node);
+    return new Set([...words.getClientRects()].map((line) => line.top)).size;
+  });
+  expect(lines).toBe(1);
+});
+
 test("with a strip on a phone the two arrows are out of sight, and there for a screen reader and the keyboard", async ({ page }) => {
   await open(page, DOUBLE, 390);
   await showing(page, "Photos, 1 of 6");

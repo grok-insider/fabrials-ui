@@ -404,13 +404,18 @@ test("the meter moves only by its scale: a voice, a wave, a line that is cut, an
   assert.equal(declared(styles, '.fui-signal-meter[data-state="idle"]').color, "var(--muted-foreground)");
   assert.equal(declared(styles, '.fui-signal-meter[data-state="failed"]').color, "var(--fui-danger-ink)");
   assert.equal(declared(styles, '.fui-signal-meter[data-state="failed"] > :nth-child(3)').visibility, "hidden");
-  // The wave goes from 0.10 to 0.72 of the way from rest to full, a bar 140 ms after the one before it.
+  // The wave goes from 0.10 to 0.72 of the way from rest to full, each bar a sixth of a turn after the one before it. Its place is in its
+  // curve and not in a delay, so that the five end a turn together: the end of a turn is what wakes the page.
   const wave = family("ui", "sound").match(/@keyframes fui-signal-wave \{[\s\S]*?\n {4}\}/)![0];
-  assert.deepEqual([...wave.matchAll(/^\s*([\w-]+):/gm)].map((match) => match[1]), ["scale", "animation-timing-function", "scale", "animation-timing-function"]);
-  const heights = [...wave.matchAll(/scale: 1\.15 ([\d.]+)/g)].map((match) => (Number(match[1]) - 0.215) / 0.785);
-  assert.deepEqual(heights.map((height) => Math.round(height * 100) / 100), [0.1, 0.72]);
-  assert.equal(declared(styles, '.fui-signal-meter[data-state="working"] > i', moving).animation, "fui-signal-wave 838ms -560ms infinite");
-  assert.deepEqual([2, 3, 4, 5].map((bar) => declared(styles, `.fui-signal-meter[data-state="working"] > :nth-child(${bar})`, moving)["animation-delay"]), ["-420ms", "-280ms", "-140ms", "0ms"]);
+  assert.deepEqual([...wave.matchAll(/^\s*([\w-]+): 1\.15 ([\d.]+)/gm)].map(([, moved, height]) => [moved, Math.round(((Number(height) - 0.215) / 0.785) * 100) / 100]), [["scale", 0.1], ["scale", 0.72]]);
+  for (const bar of [1, 2, 3, 4, 5]) {
+    const own = declared(styles, `.fui-signal-meter[data-state="working"] > ${bar === 1 ? "i" : `:nth-child(${bar})`}`, moving);
+    assert.equal(own.animation?.replace(/linear\(.*?\)/, "wave"), bar === 1 ? "fui-signal-wave 838ms wave infinite" : undefined);
+    assert.equal(own["animation-delay"], undefined);
+    const points = /linear\((.*?)\)/.exec(own.animation ?? own["animation-timing-function"]!)![1]!.split(", ").map(Number);
+    assert.equal(points.length, 13);
+    for (const [at, point] of points.entries()) assert.ok(Math.abs(point - ((1 + Math.sin((at - 3 + 2 * (5 - bar)) * (Math.PI / 6))) / 2) ** 2) < 0.001, `bar ${bar}, point ${at}`);
+  }
   assert.equal(declared(styles, '.fui-signal-meter[data-state="working"] > i')["--fui-signal"], "0.35");
   assert.equal(declared(styles, '.fui-signal-meter[data-state="listening"] > i', "(prefers-reduced-motion: reduce)")["--fui-signal"], "0.35");
   assert.equal(declared(styles, ".fui-signal-meter > i", forced).background, "CanvasText");

@@ -58,7 +58,7 @@ test("variants are weighted by rarity and appear at their phase", () => {
   assert.ok(moonFrame(0.08, earthshine).shadowOpacity < moonFrame(0.08).shadowOpacity);
   assert.ok(moonFrame(0.5, blood).tintOpacity > 0.8);
   assert.match(moonFrame(0.5, moonVariant("supermoon")).transform, /scale\(1\.14/);
-  assert.equal(moonVariantCaption(blood), "Blood moon · Rare");
+  assert.equal(moonVariantCaption(blood), "Blood moon, rare");
   assert.equal(moonVariantCaption(MOON_VARIANTS[0]), "");
   assert.ok(isMoonVariantId("blue"));
   assert.ok(!isMoonVariantId("green"));

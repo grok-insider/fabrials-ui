@@ -23,6 +23,8 @@ it("goes to a chapter, with the shop and the agent as they are by then", async (
   last.focus();
   await user.keyboard("{Enter}");
   expect(last.getAttribute("aria-current")).toBe("step");
+  // The bars read their place from here, and not from a render in every frame.
+  expect(screen.getByRole("list", { name: "Chapters" }).style.getPropertyValue("--time")).toBe("43.4");
   expect(screen.getByRole("heading", { name: "Review it" })).toBeTruthy();
   expect(screen.getByText("Chosen")).toBeTruthy();
   expect(within(screen.getByRole("region", { name: "Your selection" })).getByText("€1,314")).toBeTruthy();

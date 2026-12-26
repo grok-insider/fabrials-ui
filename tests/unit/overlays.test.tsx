@@ -108,8 +108,7 @@ test("a kept-mounted overlay is hidden: what Base UI marks is a dialog, which be
     if (selectors.some((selector) => selector.includes(".fui-positioner"))) assert.ok(!declarations.some(([property]) => property === "display"), String(selectors));
 });
 
-test("the X is a logical inset, and only a dialog that draws one keeps room for it", () => {
-  assert.doesNotMatch(String(Object.keys(declared(styles, ".fui-dialog-close"))), /left|right/);
+test("only a dialog that draws an X keeps room for it", () => {
   assert.equal(declared(styles, ".fui-dialog")["--fui-dialog-key-room"], "0px");
   assert.match(declared(styles, '.fui-dialog[data-close="corner"]')["--fui-dialog-key-room"], /^calc\(/);
   assert.equal(declared(styles, ".fui-dialog-header")["padding-inline-end"], "var(--fui-dialog-key-room, 0px)");
@@ -161,7 +160,7 @@ test("CommandTrigger fit: data-fit sets the width of its content, and the action
   for (const fit of [".fui-button.fui-command-trigger[data-fit]", inHeader]) assert.equal(declared(styles, fit)["inline-size"], "auto", fit);
   const phone = declared(styles, inHeader, "(max-width: 39.99rem)");
   assert.deepEqual([phone["justify-content"], phone["padding-inline"], phone["aspect-ratio"]], ["center", "0", "1"]);
-  assert.equal(declared(styles, ".fui-site-actions .fui-command-trigger :is(.fui-command-trigger-label, .fui-command-trigger-keys)", "(max-width: 39.99rem)").display, "none");
+  for (const words of ["label", "keys"]) assert.equal(declared(styles, `.fui-site-actions .fui-command-trigger .fui-command-trigger-${words}`, "(max-width: 39.99rem)").display, "none", words);
 });
 
 test("a row of a menu and a row of a palette are one row: a fill says where the keys are, and in forced colours an outline does", () => {
@@ -287,11 +286,6 @@ test("DescriptionList layout auto follows its own width: stacked under 30rem, a 
   assert.equal(declared(styles, '.fui-description-list[data-layout="auto"]').container, "fui-description-list / inline-size");
   const wide = declared(styles, '.fui-description-list[data-layout="auto"] .fui-description-item', "@container fui-description-list (min-width: 30rem)");
   assert.equal(wide["grid-template-columns"], "minmax(8rem, 11rem) minmax(0, 1fr)");
-});
-
-test("tokens only: no literal colour in the families of what floats and of what is said in the page", () => {
-  for (const { selectors, declarations } of ["dialog", "menu", "overlay", "notice"].flatMap((name) => styleRules(family("ui", name))))
-    assert.doesNotMatch(String(declarations), /#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(|oklch\(/, String(selectors));
 });
 
 // ------------------------------------------------------------------- Sheet

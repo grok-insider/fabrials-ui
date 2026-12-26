@@ -682,7 +682,7 @@ function TagsPage() {
         <Frame width={358} dir="rtl">
           <div className="catalogue-row">
             <Badge dot dotColor="var(--chart-1)" truncate variant="outline">إيصالات وفواتير السفر والإقامة والمشتريات الطويلة جدا</Badge>
-            <Badge variant="outline" dot="hollow" dotColor="var(--chart-2)">سفر · مؤرشف</Badge>
+            <Badge variant="outline" dot="hollow" dotColor="var(--chart-2)">سفر، مؤرشف</Badge>
             <StatusDot label="تمت المزامنة" tone="success" />
           </div>
         </Frame>
@@ -761,7 +761,7 @@ function ProgressPage() {
       <Block title="Label, value and hint" description="label names the bar and shows the value at the end of its row; hint is the line under it and describes the bar. Without a label, aria-label names it.">
         <Frame width={480}>
           <div className="catalogue-stack" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
-            <Progress label="Indexing headers" value={62} hint="1,204 of 1,940 messages · about 1 min left" />
+            <Progress label="Indexing headers" value={62} hint="1,204 of 1,940 messages, about 1 min left" />
             <Progress label="Sync progress" value={0.4} max={1} />
             <Progress aria-label="Quota used" value={42} />
           </div>
@@ -781,7 +781,7 @@ function ProgressPage() {
           <div className="catalogue-stack" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
             <Progress label="North workspace" value={48} hint="Indexing headers" />
             <Progress label="Preview build" tone="info" value={70} hint="Rendering pages" />
-            <Progress label="Archive" tone="success" value={100} hint="3,412 messages · synced 2 min ago" />
+            <Progress label="Archive" tone="success" value={100} hint="3,412 messages, synced 2 min ago" />
             <Progress label="Relay staging" tone="warning" value={33} hint="Slow: the server asked us to wait 30 s" />
             <Progress label="Harbour lab" tone="danger" value={48} hint="Stopped at 48%: the password was refused" />
           </div>
@@ -820,7 +820,7 @@ function ProgressPage() {
               <Progress aria-label="Large ring, unknown" size="lg" variant="ring" />
             </div>
             <Progress label="report-q3.pdf" size="sm" value={40} variant="ring" />
-            <Progress label="Uploading 3 files" hint="2.4 of 6 MB · about 20 s left" value={40} variant="ring" />
+            <Progress label="Uploading 3 files" hint="2.4 of 6 MB, about 20 s left" value={40} variant="ring" />
             <Progress label="Profile" size="lg" hint="Add a photo and a time zone to finish" value={60} variant="ring" />
           </div>
         </Frame>
@@ -836,7 +836,7 @@ function ProgressPage() {
       <Block title="A phone pane and right to left" description="The label wraps before the value moves; in right to left the fill, the light and the segments start at the right.">
         <Frame width={358}>
           <div className="catalogue-stack" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
-            <Progress label="A label long enough to wrap in a phone pane, beside its value" value={62} hint="1,204 of 1,940 messages · about 1 min left" />
+            <Progress label="A label long enough to wrap in a phone pane, beside its value" value={62} hint="1,204 of 1,940 messages, about 1 min left" />
             <Progress label="Ring with a long label that wraps beside it" value={30} variant="ring" hint="And a hint under it" />
           </div>
         </Frame>

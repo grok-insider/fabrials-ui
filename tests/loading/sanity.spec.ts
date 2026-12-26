@@ -49,10 +49,29 @@ test("filled shapes catch a picture left visible", async ({ page }) => {
   expect(paintProblems(await paintReport(page)).shapes.join("\n")).toContain("fui-image-img");
 });
 
+test("an opaque drop panel replaces the covered files in the paint samples", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1600 });
+  await openPreview(page, "drop-overlay", { clock: true });
+  const stage = page.locator(".docs-preview-stage");
+  const covered = await paintReport(page);
+  const words = covered.samples.map((sample) => sample.text);
+  expect(words).toContain("Drop files to attach");
+  expect(words).toContain("PNG or JPEG, up to 8 MB each.");
+  expect(words).not.toContain("harbour.png");
+  expect(words).not.toContain("orchard.png");
+  expect(covered.filled.some((shape) => shape.d.includes("fui-drop-overlay-panel > svg"))).toBe(true);
+  await expect(stage.locator(".fui-drop-overlay-panel")).toHaveCSS("pointer-events", "none");
+  await stage.getByRole("button", { name: "Nothing" }).click();
+  const uncovered = await paintReport(page);
+  expect(uncovered.samples.map((sample) => sample.text)).toEqual(expect.arrayContaining(["harbour.png", "orchard.png"]));
+  expect(paintProblems(uncovered).bars).toEqual([]);
+});
+
 test("the colour check catches colour that is not blended away", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1600 });
-  // A meter's fill keeps its colour unless the blend takes it away (a progress track is a neutral shape since 0.11).
   await openPreview(page, "meter", { clock: true });
+  await inline(page, ".fui-preview", { "background-color": "rgb(200, 0, 0)" });
+  expect(paintProblems(await paintReport(page)).colour).toEqual([]);
   await inline(page, ".fui-preview", { "mix-blend-mode": "normal" });
   expect(paintProblems(await paintReport(page)).colour.length).toBe(1);
 });

@@ -38,7 +38,7 @@ const AWAY = ":is([data-starting-style], [data-ending-style])";
 test("what comes over the page takes 150 ms and leaves in 100, a tooltip and a veil 100 both ways, and what Base UI marks as instant none", () => {
   for (const piece of COMES_OVER) {
     const quick = piece === ".fui-tooltip" || piece === ".fui-backdrop";
-    assert.equal(gets([piece], "transition").replace(/^opacity | var\(--fui-ease-out\)$/g, ""), quick ? "var(--fui-duration-fade-exit)" : "var(--fui-duration-fade)", piece);
+    assert.equal(gets([piece], "transition")!.replace(/^opacity | var\(--fui-ease-out\)$/g, ""), quick ? "var(--fui-duration-fade-exit)" : "var(--fui-duration-fade)", piece);
     assert.equal(gets([piece, `${piece}[data-ending-style]`], "transition-duration"), "var(--fui-duration-fade-exit)", piece);
     assert.equal(declared(styles, `${piece}${AWAY}`).opacity, "0", piece);
   }

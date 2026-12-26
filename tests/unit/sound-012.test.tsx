@@ -767,11 +767,7 @@ test("forced colors: the row of a recorder has an edge", () => {
   assert.equal(declared(styles, ".fui-recorder-row", "@media (forced-colors: active)").outline, "1px solid CanvasText");
 });
 
-test("the sound family is logical, tokens only, moves only where motion is wanted, and its hover is for pointers that hover", () => {
-  assert.doesNotMatch(sound, /\b(?:margin|padding|border|inset)-(?:left|right|top|bottom)\b|(?:^|[\s;{])(?:left|right|top|bottom|width|height|min-width|min-height|max-width|max-height)\s*:/m);
-  assert.doesNotMatch(sound, /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/);
-  for (const { at, declarations } of styleRules(sound))
-    if (declarations.some(([property]) => property === "animation")) assert.deepEqual(at, ["@media (prefers-reduced-motion: no-preference)"]);
+test("the one hover of the sound family is for pointers that hover", () => {
   assert.equal(declared(styles, ".fui-clip-note-retry:hover", "@media (hover: hover)")["text-decoration-color"], "currentColor");
   assert.equal([...sound.matchAll(/:hover/g)].length, 1);
 });

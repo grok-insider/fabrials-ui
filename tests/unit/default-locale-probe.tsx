@@ -182,8 +182,8 @@ function localeCases(): Array<[string, ReactElement]> {
       "AnnotationList",
       createElement(ui.AnnotationList, {
         items: [
-          { id: "a", severity: "error", text: "“Teh” is “The”." },
-          { id: "b", severity: "warning", text: "Word order." },
+          { id: "a", severity: "error", children: "“Teh” is “The”." },
+          { id: "b", severity: "warning", children: "Word order." },
         ],
       }),
     ],
@@ -280,7 +280,7 @@ function helperCalls(): Array<[string, () => unknown]> {
     ["groupByRecency", () => groupByRecency([{ at: DATE }], (item: { at: Date }) => item.at, DATE)],
     ["avatarInitials", () => ui.avatarInitials("istanbul ada")],
     ["formatCountdown", () => formatCountdown(299_000)],
-    ["segmentText", () => segmentText("élan vital", [{ end: 4, severity: "error", start: 0 }])],
+    ["segmentText", () => segmentText("élan vital", [{ end: 4, start: 0 }])],
     ["speakableText", () => speakableText("# A title\n\nSome **words**.")],
     ["speechChunks", () => speechChunks("see state-of-the-art-and-then-some-more-words now", 12)],
     ["diffWords", () => diffWords("le chat", "les chats")],

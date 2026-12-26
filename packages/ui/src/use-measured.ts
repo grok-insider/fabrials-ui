@@ -10,6 +10,7 @@ import { useEffect, useState, type RefObject } from "react";
  */
 export function useMeasured(ref: RefObject<HTMLElement | null>, measure: (node: HTMLElement) => boolean): boolean {
   const [answer, setAnswer] = useState(false);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- after every render: what is drawn changes without this hook hearing of it
   useEffect(() => {
     if (ref.current) setAnswer(measure(ref.current));
   });

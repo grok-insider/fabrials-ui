@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { Button } from "./button";
 import { hotkeyAllowed, outsideDialog, ratingKey } from "./choice-keys";
 import { Kbd } from "./kbd";
@@ -219,12 +219,12 @@ export function RatingBar<Value extends string = string>({
     rated.current = false;
   }, [resetKey]);
 
-  const rate = (value: Value) => {
+  const rate = useCallback((value: Value) => {
     const now = latest.current;
     if (now.blocked || (now.once && rated.current)) return;
     rated.current = true;
     now.onRate(value);
-  };
+  }, []);
 
   useEffect(() => {
     if (!shortcuts) return;
@@ -238,7 +238,7 @@ export function RatingBar<Value extends string = string>({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [shortcuts, root]);
+  }, [shortcuts, root, rate]);
 
   return (
     <div

@@ -154,12 +154,12 @@ function MessageRow({ message, current, selected, checked, onCheck }: { message:
         <ItemTitle render={<h3 />}>
           {message.unread ? <ItemUnread /> : null}
           <ItemLink href="#message" current={current} dir="auto">
-            {message.unread ? <span className="fui-sr-only">Unread · </span> : null}
+            {message.unread ? <span className="fui-sr-only">Unread, </span> : null}
             {message.subject}
           </ItemLink>
         </ItemTitle>
         <ItemDescription>
-          {message.from} · {message.preview}
+          {message.from}: {message.preview}
         </ItemDescription>
       </ItemContent>
       <ItemActions>
@@ -246,7 +246,7 @@ function ItemsPage() {
                       {subject}
                     </ItemLink>
                   </ItemTitle>
-                  <ItemDescription>Ana Ruiz · expires Oct 12</ItemDescription>
+                  <ItemDescription>Ana Ruiz, expires Oct 12</ItemDescription>
                 </ItemContent>
               </Item>
             ))}
@@ -266,7 +266,7 @@ function ItemsPage() {
                   New
                 </Badge>
               </ItemTitle>
-              <ItemDescription>3.2 MB · expires in 24 hours</ItemDescription>
+              <ItemDescription>3.2 MB, expires in 24 hours</ItemDescription>
             </ItemContent>
             <ItemActions>
               <Button size="sm" variant="secondary">

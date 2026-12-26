@@ -1,5 +1,6 @@
 // Builds this checkout's Storybook and serves it as files. The visual suite reads this copy: the development server sends hundreds of
-// modules for every page, and a test over it costs three times as much.
+// modules for every page, and a test over it costs three times as much. `--test` leaves out the pages of documentation, which no test
+// opens, and with them two thirds of the build.
 //
 // STORYBOOK_SKIP_BUILD=1 keeps the storybook-static that is there, and `node scripts/stories.mjs <port>` serves it.
 import { spawnSync } from "node:child_process";
@@ -55,7 +56,7 @@ export function files(directory) {
 /** Builds the stories of this checkout into storybook-static. */
 export function buildStories() {
   if (process.env.STORYBOOK_SKIP_BUILD) return;
-  const { status } = spawnSync("bun", ["x", "storybook", "build", "--disable-telemetry", "--quiet"], { cwd: root, stdio: "inherit" });
+  const { status } = spawnSync("bun", ["x", "storybook", "build", "--test", "--disable-telemetry", "--quiet"], { cwd: root, stdio: "inherit" });
   if (status !== 0) throw new Error("Storybook did not build");
 }
 

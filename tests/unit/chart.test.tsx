@@ -179,7 +179,7 @@ test("the crosshair is a hairline with a dot on each line, or the band of the ba
   assert.equal(bars.cross(0).beside, bars.cross(0).path.slice(1).split(",").map(Number)[0]! + 14);
 });
 
-test("every value is in a table for a screen reader: a dash for a gap, a 0 for a 0, and numbers in groups", () => {
+test("every value is in a table for a screen reader: words for a gap, a 0 for a 0, and numbers in groups", () => {
   const html = renderToStaticMarkup(
     <SeriesChart
       caption="Requests"
@@ -191,7 +191,7 @@ test("every value is in a table for a screen reader: a dash for a gap, a 0 for a
   );
   assert.match(html, /<div class="fui-sr-only"><table><caption>Requests<\/caption><thead><tr><th scope="col">Label<\/th><th scope="col">Requests<\/th><th scope="col">b<\/th>/);
   // The whole name of a point, or its short one.
-  assert.match(html, /<tr><th scope="row">Monday 1<\/th><td>1,204<\/td><td>—<\/td><\/tr><tr><th scope="row">Tue<\/th><td>0<\/td><td>0.00012<\/td><\/tr>/);
+  assert.match(html, /<tr><th scope="row">Monday 1<\/th><td>1,204<\/td><td>No value<\/td><\/tr><tr><th scope="row">Tue<\/th><td>0<\/td><td>0.00012<\/td><\/tr>/);
   // The plot takes focus, is named by the caption, and tells what the arrows come to.
   assert.match(html, /<div aria-label="Requests" class="fui-chart-frame" role="application" style="height:288px" tabindex="0"><svg aria-hidden="true" class="fui-chart-plot"><\/svg><div aria-atomic="true" aria-live="polite"/);
 });

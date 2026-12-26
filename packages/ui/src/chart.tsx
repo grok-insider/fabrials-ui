@@ -37,7 +37,7 @@ export type SeriesChartLabels = {
   label: string;
   /** What the plot says when there are no rows. */
   empty: string;
-  /** What the tip says of a point where no series has a value. */
+  /** What the table says where a series has no value, and the tip where none has. */
   noValue: string;
   total: string;
   /** @deprecated 0.14: a key of the legend is named by its series, and `aria-pressed` says whether it is on the chart. */
@@ -164,7 +164,7 @@ export function SeriesChart({
             titles={titles}
             write={write}
           />
-          <ValueTable caption={caption} heading={labels.label} series={all} titles={titles} write={write} />
+          <ValueTable caption={caption} labels={labels} series={all} titles={titles} write={write} />
         </>
       ) : (
         <div className="fui-chart-frame" style={{ height }}>
@@ -336,17 +336,17 @@ function Tip({ at, labels, series, title, total, write }: TipProps) {
   );
 }
 
-type ValueTableProps = { caption: string; heading: string; series: Drawn[]; titles: string[]; write: (value: number) => string };
+type ValueTableProps = { caption: string; labels: SeriesChartLabels; series: Drawn[]; titles: string[]; write: (value: number) => string };
 
 /** Every value, for who does not see the plot. It is hidden by a box round it: a table ignores a height of 1 px and would lengthen the page. */
-const ValueTable = /* @__PURE__ */ memo(function ValueTable({ caption, heading, series, titles, write }: ValueTableProps) {
+const ValueTable = /* @__PURE__ */ memo(function ValueTable({ caption, labels, series, titles, write }: ValueTableProps) {
   return (
     <div className="fui-sr-only">
       <table>
         <caption>{caption}</caption>
         <thead>
           <tr>
-            <th scope="col">{heading}</th>
+            <th scope="col">{labels.label}</th>
             {series.map(({ key, label }) => (
               <th key={key} scope="col">
                 {label}
@@ -360,7 +360,7 @@ const ValueTable = /* @__PURE__ */ memo(function ValueTable({ caption, heading, 
             <tr key={index}>
               <th scope="row">{title}</th>
               {series.map(({ key, values }) => (
-                <td key={key}>{values[index] === null ? "—" : write(values[index]!)}</td>
+                <td key={key}>{values[index] === null ? labels.noValue : write(values[index]!)}</td>
               ))}
             </tr>
           ))}

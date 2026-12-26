@@ -124,7 +124,7 @@ export function moonVariant(id: MoonVariantId): MoonVariant {
 }
 
 export function moonVariantCaption(variant: MoonVariant): string {
-  return variant.id === "regular" ? "" : `${variant.label} · ${RARITY_LABELS[variant.rarity]}`;
+  return variant.id === "regular" ? "" : `${variant.label}, ${RARITY_LABELS[variant.rarity].toLowerCase()}`;
 }
 
 export function pickMoonVariant(random: () => number = Math.random): MoonVariant {

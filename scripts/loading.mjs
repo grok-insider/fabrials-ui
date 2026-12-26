@@ -48,7 +48,8 @@ const child = spawn(
     answering ? "host" : "none",
     "--shm-size=2g",
     // Whatever else this computer is doing goes first.
-    "--cpu-shares=256",
+    "--cpu-shares=128",
+    ...(process.env.CI ? [] : ["--cpus=1.5"]),
     "--user",
     `${process.getuid()}:${process.getgid()}`,
     "--mount",

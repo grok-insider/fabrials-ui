@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Checkbox, DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from "@fabrials/ui";
 import {
   ChatComposer,
   ChatMessage,
@@ -13,7 +14,7 @@ import {
   MessageActions,
   type ConversationProps,
 } from "@fabrials/ai-ui";
-import { Block, Frame, Page } from "../story-frame";
+import { Sample, SamplePage } from "../showcase";
 
 // The conversation as a page: what the log does, the pieces around it, and a playground where a message sent makes it follow
 // the end again.
@@ -29,7 +30,7 @@ const QA: Array<[string, ReactNode]> = [
       <code>ConversationCheckpoint</code>.
     </>,
   ],
-  ["What is read out loud?", "Nothing by itself. An answer read a token at a time is noise: announce it from the host when it is finished."],
+  ["What is read out loud?", "Nothing by itself. Announce the answer from the host when it is finished: read word by word it cannot be followed."],
   ["Does the keyboard reach the log?", "While it overflows. It is one tab stop then, and Page Up, End and the arrows scroll it."],
   [
     "Where does a new question go?",
@@ -46,8 +47,7 @@ const TURNS: Array<{ from: "user" | "assistant"; body: ReactNode }> = [
     from: "assistant",
     body: (
       <p>
-        Three, and the order is the point: base, then components, then utilities. A product adds its own sheet as a fourth layer
-        above them, so nothing the system ships is overridden by accident.
+        Three: base, then components, then utilities. A product adds its own sheet as a fourth layer above them, so its rules win.
       </p>
     ),
   },
@@ -100,49 +100,43 @@ const TURNS: Array<{ from: "user" | "assistant"; body: ReactNode }> = [
 
 function PageBody() {
   return (
-    <Page description={description} title="Conversation">
-      <Block title="A thread" description="Four questions and their answers, a table and code, and a rail of the reader's own messages.">
-        <Frame width={720}>
-          <div style={{ blockSize: "380px" }}>
-            <Conversation>
-              <ConversationContent>
-                {TURNS.map((turn, index) => (
-                  <ChatMessage from={turn.from} key={index}>
-                    {turn.from === "assistant" ? <div className="fui-markdown">{turn.body}</div> : turn.body}
-                  </ChatMessage>
-                ))}
-              </ConversationContent>
-              <ConversationCheckpoints />
-              <ConversationScrollButton />
-            </Conversation>
-          </div>
-        </Frame>
-      </Block>
-      <Block title="How it is put together" description="What a host asks first.">
-        <Frame width={720}>
-          <dl style={{ display: "grid", gap: "var(--fui-space-3)", margin: 0 }}>
-            {QA.map(([question, answer]) => (
-              <div key={question} style={{ display: "grid", gap: "var(--fui-space-1)" }}>
-                <dt style={{ color: "var(--foreground)" }}>{question}</dt>
-                <dd style={{ margin: 0, color: "var(--muted-foreground)" }}>{answer}</dd>
-              </div>
-            ))}
-          </dl>
-        </Frame>
-      </Block>
-      <Block title="Nothing yet" description="Before its first message: a line about what to do, and the composer ready.">
-        <Frame width={520}>
-          <div style={{ blockSize: "240px" }}>
-            <Conversation>
-              <ConversationEmpty description="Ask about the billing schema, or paste an invoice." />
-              <ConversationFooter>
-                <ChatComposer onSubmit={() => {}} placeholder="Ask anything" />
-              </ConversationFooter>
-            </Conversation>
-          </div>
-        </Frame>
-      </Block>
-    </Page>
+    <SamplePage description={description} title="Conversation">
+      <Sample title="A thread" description="Four questions and their answers, a table and code, and a rail of the reader's own messages.">
+        <div style={{ blockSize: "380px", inlineSize: "100%" }}>
+          <Conversation>
+            <ConversationContent>
+              {TURNS.map((turn, index) => (
+                <ChatMessage from={turn.from} key={index}>
+                  {turn.from === "assistant" ? <div className="fui-markdown">{turn.body}</div> : turn.body}
+                </ChatMessage>
+              ))}
+            </ConversationContent>
+            <ConversationCheckpoints />
+            <ConversationScrollButton />
+          </Conversation>
+        </div>
+      </Sample>
+      <Sample title="How it is put together" description="What a host asks first.">
+        <DescriptionList layout="stacked">
+          {QA.map(([question, answer]) => (
+            <DescriptionItem key={question}>
+              <DescriptionTerm>{question}</DescriptionTerm>
+              <DescriptionDetails>{answer}</DescriptionDetails>
+            </DescriptionItem>
+          ))}
+        </DescriptionList>
+      </Sample>
+      <Sample title="Nothing yet" description="Before its first message: a line about what to do, and the composer ready.">
+        <div style={{ blockSize: "240px", inlineSize: "100%" }}>
+          <Conversation>
+            <ConversationEmpty description="Ask about the billing schema, or paste an invoice." />
+            <ConversationFooter>
+              <ChatComposer onSubmit={() => {}} placeholder="Ask anything" />
+            </ConversationFooter>
+          </Conversation>
+        </div>
+      </Sample>
+    </SamplePage>
   );
 }
 
@@ -179,11 +173,8 @@ function PlaygroundBody(args: ConversationProps) {
     setWords(0);
   };
   return (
-    <Frame>
-      <label style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)", padding: "var(--fui-space-2)" }}>
-        <input checked={measure} onChange={(event) => setMeasure(event.target.checked)} type="checkbox" />
-        The reading measure
-      </label>
+    <>
+      <Checkbox checked={measure} label="The reading measure" onCheckedChange={setMeasure} />
       <div style={{ blockSize: "460px" }}>
         <Conversation stickKey={turns.length} {...args}>
           <ConversationContent measure={measure}>
@@ -219,7 +210,7 @@ function PlaygroundBody(args: ConversationProps) {
           </ConversationFooter>
         </Conversation>
       </div>
-    </Frame>
+    </>
   );
 }
 

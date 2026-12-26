@@ -24,6 +24,9 @@ export const aiStyles = () => concatenate("ai-ui");
 export const family = (packageName: "ui" | "ai-ui", name: string) =>
   readFileSync(new URL(`../../packages/${packageName}/src/styles/${name}.css`, import.meta.url), "utf8");
 
+/** A colour written out, or a picture in a `url()`, which cannot read a token either. */
+export const LITERAL_COLOUR = /(?:#|%23)[\da-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|data:image/i;
+
 export type StyleRule = {
   /** The selectors of the rule's list, whitespace collapsed. A nested rule carries its parent's selector in front. */
   selectors: string[];
@@ -109,6 +112,27 @@ export function styleRules(css: string): StyleRule[] {
   }
   parsed.set(css, found);
   return found;
+}
+
+/** What each `@keyframes` of a sheet changes, by its name. */
+export function keyframes(css: string): Map<string, string[]> {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  return new Map(
+    [...text.matchAll(/@keyframes ([\w-]+) \{((?:[^{}]*\{[^{}]*\})*)/g)].map(([, name, steps]) => [name!, [...new Set([...steps!.matchAll(/([\w-]+)\s*:/g)].map(([, property]) => property!))]]),
+  );
+}
+
+/** What stands between the spaces and the combinators that are not inside brackets: the elements of a selector, of which the last is the one the rule is for, or the values of a shorthand. */
+export function partsOf(text: string): string[] {
+  const parts = [""];
+  let depth = 0;
+  for (const char of text) {
+    if (char === "(" || char === "[") depth += 1;
+    if (char === ")" || char === "]") depth -= 1;
+    if (depth === 0 && /[\s>+~]/.test(char)) parts.push("");
+    else parts[parts.length - 1] += char;
+  }
+  return parts.filter(Boolean);
 }
 
 /** Whether an at-rule is this query. The query is written in full; its at-keyword may be left out. */

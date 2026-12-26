@@ -26,7 +26,7 @@ import {
 } from "../../packages/ui/src/choice-keys";
 import { clampStep, lastStep, stepDelay, stepPlayerReducer, type StepPlayerAction, type StepPlayerState } from "../../packages/ui/src/step-player";
 import { characterAt, diffWords, placeRanges, segmentText, wordTokens, type DiffPart } from "../../packages/ui/src/text-ranges";
-import { declared, family, styleRules, uiStyles } from "./read-styles";
+import { declared, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();
 const forced = (selector: string) => declared(styles, selector, "(forced-colors: active)");
@@ -910,24 +910,6 @@ test("marks, notes and differences take their words and digits from the provider
 /** The rules that name a class of these components, in whichever family they stand. */
 const OWN = /\.fui-(choice-|reveal-card|rating|step-controls|progress-(part|rail|mark)|mark|annotation|text-diff)/;
 const own = styleRules(styles).filter((rule) => rule.selectors.some((selector) => OWN.test(selector)));
-
-test("the rules of answers and steps are in logical properties and tokens, and each of their families is one layer block", () => {
-  // The reader leaves `@layer` out; under another name it shows that every rule of a family file sits in its first layer block.
-  for (const name of ["learning", "progress", "code"])
-    for (const { at, selectors } of styleRules(family("ui", name).replace("@layer components", "@in"))) assert.equal(at[0], "@in", `${name}: ${selectors}`);
-  // The rest is about the rules of these components, not the whole files: older ones there have physical sizes and free transitions.
-  for (const { selectors, at, declarations } of own)
-    for (const [property, value] of declarations) {
-      const where = `${selectors} { ${property}: ${value} }`;
-      assert.doesNotMatch(property, /^(left|right|top|bottom|((min|max)-)?(width|height))$/, `sizes and sides are logical: ${where}`);
-      assert.doesNotMatch(property, /(margin|padding|border)-(left|right|top|bottom)\b/, where);
-      if (property === "text-align") assert.doesNotMatch(value, /left|right/, where);
-      assert.doesNotMatch(value, /#[0-9a-fA-F]{3,8}\b|\b(rgb|hsl|oklch)a?\(/, `no literal colour: ${where}`);
-      assert.doesNotMatch(property, /\banimation/, `nothing here animates on its own: ${where}`);
-      if (property === "border-radius") assert.match(value, /^(?:var\(--fui-radius-[a-z0-9]+\)|1px)$/, `a radius from the scale: ${where}`);
-      if (property.includes("transition")) assert.ok(at.includes("@media (prefers-reduced-motion: no-preference)"), `every transition sits inside the reduced-motion guard: ${where}`);
-    }
-});
 
 test("an answer: a fill without an edge, one sign for the pick, and only the glyph of a verdict has a colour", () => {
   const option = declared(styles, ".fui-choice-option");

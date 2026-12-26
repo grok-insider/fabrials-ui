@@ -298,7 +298,7 @@ export function DitherCanvas({
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
     };
-    // ramp and tone are compared by value through their keys; paint, source and after by identity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a ramp and a tone are told by their keys, and `paintKey` says when `field` draws something else
   }, [theme, cell, reveal, rampKey, paintKey, scene, source, fit, toneKey, mode, levels, after, onError]);
 
   return <canvas ref={ref} aria-hidden data-slot="dither-canvas" className={classes("fui-dither-canvas", className)} style={style} />;

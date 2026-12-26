@@ -49,7 +49,8 @@
     block-size: 1rem;
   }
   /* The hairline is for a picture as light, or as dark, as what is behind it. */
-  .fui-attachment-preview > :is(img, video) {
+  .fui-attachment-preview > img,
+  .fui-attachment-preview > video {
     inline-size: 1.75rem;
     block-size: 1.75rem;
     outline: 1px solid var(--fui-separator);
@@ -65,11 +66,13 @@
     inline-size: 2.5rem;
     block-size: 2.5rem;
   }
-  .fui-attachment:is([data-variant="list"], [data-variant="grid"]) > .fui-attachment-preview > :is(img, video) {
+  .fui-attachment:is([data-variant="list"], [data-variant="grid"]) > .fui-attachment-preview > img,
+  .fui-attachment:is([data-variant="list"], [data-variant="grid"]) > .fui-attachment-preview > video {
     inline-size: 100%;
     block-size: 100%;
   }
-  .fui-attachment[data-variant="grid"] > .fui-attachment-preview > :is(img, video) {
+  .fui-attachment[data-variant="grid"] > .fui-attachment-preview > img,
+  .fui-attachment[data-variant="grid"] > .fui-attachment-preview > video {
     position: absolute;
     inset: 0;
     border-radius: var(--fui-radius-plate);

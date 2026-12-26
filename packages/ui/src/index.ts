@@ -118,7 +118,7 @@ export * from "./nav-tabs";
 export * from "./loading";
 export { placeholderList, placeholderText } from "./placeholder";
 export * from "./field-set";
-export * from "./disclosure";
+export { Disclosure, DisclosurePanel, DisclosureSummary } from "./disclosure";
 export * from "./icon-button";
 export type { ControlShortcut } from "./shortcut";
 export * from "./file-input";

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { Alert, AlertDescription, Button, Card, IconButton, StatusDot, ToggleGroup, ToggleGroupItem } from "@fabrials/ui";
 import { CoffeeDemo } from "@/components/coffee-demo";
@@ -60,6 +60,7 @@ const TourShop = memo(function TourShop({ compared, id, filter }: ReturnType<typ
 
 function NarratedTour() {
   const media = useRef<HTMLAudioElement>(null);
+  const bars = useRef<HTMLOListElement>(null);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -74,6 +75,12 @@ function NarratedTour() {
     // Paused between two lines, the next one of the chapter, so that the place is never empty.
     (playing ? undefined : captions.find(({ start }) => start >= time && start < chapter.end));
 
+  // The bars follow the sound in every frame, and what is written ten times a second.
+  const show = useCallback((seconds: number) => {
+    bars.current?.style.setProperty("--time", `${seconds}`);
+    setTime(Math.min(Math.ceil(seconds * 10) / 10, tourDuration));
+  }, []);
+
   useEffect(() => {
     if (!playing) return;
     let frame = 0;
@@ -81,13 +88,13 @@ function NarratedTour() {
       const audio = media.current;
       if (audio) {
         if (audio.currentTime >= tourDuration) audio.pause();
-        setTime(Math.min(audio.currentTime, tourDuration));
+        show(Math.min(audio.currentTime, tourDuration));
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing]);
+  }, [playing, show]);
 
   useEffect(() => {
     const audio = media.current;
@@ -104,7 +111,7 @@ function NarratedTour() {
 
   const seek = (seconds: number) => {
     if (media.current) media.current.currentTime = seconds;
-    setTime(seconds);
+    show(seconds);
   };
   const play = async () => {
     const audio = media.current;
@@ -131,7 +138,7 @@ function NarratedTour() {
         muted={muted}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        onEnded={() => setTime(tourDuration)}
+        onEnded={() => show(tourDuration)}
         onError={() => {
           setPlaying(false);
           setError("The narration is not available now. Go through the chapters without sound.");
@@ -166,7 +173,7 @@ function NarratedTour() {
             {Math.floor(time)} of {Math.ceil(tourDuration)} s
           </span>
           {/* A chapter is as tall as a finger needs, and its words end where the plate does. */}
-          <ol aria-label="Chapters" className="m-0 -mb-2 flex w-full list-none gap-1 p-0">
+          <ol ref={bars} aria-label="Chapters" className="m-0 -mb-2 flex w-full list-none gap-1 p-0">
             {chapters.map(({ title, start, end }, place) => (
               <li key={title} className="min-w-0 basis-0" style={{ flexGrow: end - start }}>
                 <button
@@ -183,7 +190,7 @@ function NarratedTour() {
                   <span className="h-1.5 overflow-hidden rounded-xs bg-fill-press forced-colors:outline">
                     <span
                       className="block h-full origin-left bg-brand-ink forced-colors:bg-[Highlight]"
-                      style={{ transform: `scaleX(${Math.min(1, Math.max(0, (time - start) / (end - start)))})` }}
+                      style={{ transform: `scaleX(clamp(0, (var(--time, 0) - ${start}) / ${end - start}, 1))` }}
                     />
                   </span>
                   <span className="hidden truncate @2xl:block">{title}</span>

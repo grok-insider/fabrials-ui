@@ -294,11 +294,11 @@ function ThemeProviderDemo() {
   const part = useRef<HTMLDivElement>(null);
   return (
     <Frame width="field">
-      <div className="grid gap-4 rounded-plate bg-card p-5 text-foreground" ref={part}>
-        <ThemeProvider defaultTheme="light" storageKey="theme-of-one-part" target={part}>
+      <ThemeProvider defaultTheme="light" storageKey="theme-of-one-part" target={part}>
+        <div className="grid gap-4 rounded-plate bg-card p-5 text-foreground" ref={part}>
           <ScopedTheme />
-        </ThemeProvider>
-      </div>
+        </div>
+      </ThemeProvider>
     </Frame>
   );
 }

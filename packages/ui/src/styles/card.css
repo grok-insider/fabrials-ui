@@ -17,7 +17,8 @@
     overflow: hidden;
   }
   /* A card stretched by its row (two cards side by side) keeps its footer and caption on its bottom edge. */
-  .fui-card > :is(.fui-card-footer, .fui-card-caption):not(:is(.fui-card-footer, .fui-card-caption) ~ *) {
+  .fui-card > .fui-card-footer:not(:is(.fui-card-footer, .fui-card-caption) ~ *),
+  .fui-card > .fui-card-caption:not(:is(.fui-card-footer, .fui-card-caption) ~ *) {
     margin-top: auto;
   }
   .fui-card[data-interactive] {
@@ -127,7 +128,8 @@
   }
   /* In a plate the rows run from edge to edge, and their text stands on the line of the plate's own. A table does it when it has
      the content to itself; next to anything else it is a plate of its own. */
-  .fui-card-content > :is(.fui-item-group, .fui-listbox) {
+  .fui-card-content > .fui-item-group,
+  .fui-card-content > .fui-listbox {
     --fui-item-inset: var(--fui-space-5);
     margin-inline: calc(-1 * var(--fui-space-5));
   }
@@ -330,7 +332,8 @@
     cursor: pointer;
   }
   /* In a row of two lines or more the check stands beside the title, and the picture beside the title and the line under it. */
-  .fui-item:has(.fui-item-description) > :is(.fui-item-check, .fui-item-media) {
+  .fui-item:has(.fui-item-description) > .fui-item-check,
+  .fui-item:has(.fui-item-description) > .fui-item-media {
     align-self: start;
   }
   .fui-item:has(.fui-item-description) > .fui-item-media {
@@ -381,7 +384,8 @@
     .fui-item > :not(.fui-item-check, .fui-item-media) {
       grid-column: 1;
     }
-    .fui-item > :is(.fui-item-check, .fui-item-media) {
+    .fui-item > .fui-item-check,
+    .fui-item > .fui-item-media {
       grid-column: -3 / -2;
     }
     .fui-item > .fui-item-check:has(+ .fui-item-media) {
@@ -472,7 +476,7 @@
   }
   .fui-suggestion-card:disabled {
     --fui-quiet: currentColor;
-    background: var(--fui-fill);
+    background: var(--card);
     color: color-mix(in oklab, var(--foreground) 45%, var(--background));
     cursor: not-allowed;
   }

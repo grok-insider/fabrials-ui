@@ -88,6 +88,23 @@ test("zoomed, the frame keeps its height and the keys stay where they were; fitt
   await expect.poll(async () => Math.round((await wide.locator("svg").first().boundingBox())!.width)).toBe(Math.round(((await wide.boundingBox())!).width));
 });
 
+test("zoomed, the view stays where it was when the frame or the drawing changes size", async ({ page }) => {
+  await open(page);
+  const wide = page.getByTestId("wide");
+  const view = wide.getByRole("region");
+  await view.focus();
+  for (let press = 0; press < 6; press += 1) await page.keyboard.press("+");
+  await page.keyboard.press("PageDown");
+  const place = () => view.evaluate((node) => [node.scrollLeft, node.scrollTop]);
+  const [before, shown] = [await place(), (await view.boundingBox())!];
+  await wide.evaluate((node) => (node.style.inlineSize = "340px"));
+  await expect.poll(async () => (await view.boundingBox())!.height).toBeLessThan(shown.height);
+  expect(await place()).toEqual(before);
+  await wide.locator("svg[role=img]").evaluate((node) => node.setAttribute("height", "500"));
+  await expect.poll(async () => (await view.boundingBox())!.height).toBeGreaterThan(shown.height);
+  expect(await place()).toEqual(before);
+});
+
 test("a drawing that arrives later is fitted too", async ({ page }) => {
   await open(page);
   await page.getByRole("button", { name: "Bring the plan" }).click();

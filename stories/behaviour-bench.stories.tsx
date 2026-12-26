@@ -141,7 +141,7 @@ export const HoverCard: Story = {
               </HoverCardTrigger>
               <HoverCardContent aria-label="Preview of the article">
                 <strong>Cascade layers in practice</strong>
-                <p style={{ margin: "0.25rem 0 0" }}>docs.example.org · 6 min read</p>
+                <p style={{ margin: "0.25rem 0 0" }}>docs.example.org, 6 min read</p>
                 <a href="#cascade-full">Open the article</a>
               </HoverCardContent>
             </HoverCardPart>{" "}
@@ -491,7 +491,7 @@ function MenusPage({ dir }: { dir?: "rtl" }) {
                 }}
                 tabIndex={0}
               >
-                Invoice 2025-0412 · €1,240.00
+                Invoice 2025-0412, €1,240.00
               </div>
             </ContextMenuTrigger>
             <ContextMenuContent>
@@ -720,7 +720,7 @@ function ComposerExtrasDemo() {
         value={value}
       />
       <p data-testid="sent" style={{ margin: 0 }}>
-        {sent.length ? `Sent: ${sent.join(" · ")}` : "Nothing sent"}
+        {sent.length ? `Sent: ${sent.join(", ")}` : "Nothing sent"}
       </p>
     </div>
   );

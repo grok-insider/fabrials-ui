@@ -9,7 +9,7 @@ ui.fabrials.com serves a shadcn registry built from `apps/site`. This is how it 
 | `styles` | `scripts/build-registry.ts` | Installs `@fabrials/ui` and adds its CSS imports |
 | `init` | `scripts/build-registry.ts`, palette from `packages/ui/src/tokens.css` | `registry:base`: `styles`, the Highstorm palette and fonts as `cssVars`, and a `config` that sets the Base UI style (`base-nova`) and the `@fabrials` registry in `components.json` |
 | Fabrials blocks | `apps/site/registry/{components,webmcp,mcp,server}`, listed in `lib/catalog.ts` | `r/<slug>.json` |
-| Shims | Generated into `registry/shims/` and `components/ui/` | `r/<primitive>.json` |
+| Shims | Generated into `registry/shims/` | `r/<primitive>.json` |
 
 Every published item that needs Fabrials CSS depends on `styles` by URL, so installing one component never changes an app's palette. `registry.json` (also at `r/registry.json`, for namespaced search) and `llms.txt` list everything with its source and license.
 
@@ -17,7 +17,7 @@ The committed `public/` output must match the build: `tests/registry.test.ts` ru
 
 ## Shims
 
-`scripts/snapshot-shadcn.ts` records the names each shadcn primitive exports in the Base UI style (`registry/shims/shadcn-exports.json`; rerun with `bun run registry:shadcn` when shadcn changes). `scripts/generate-shims.ts` writes a shim for every primitive whose names one address of `@fabrials/ui` exports in full, and the shim imports them from there. Add the missing parts to the package, with shadcn's names, and the shim appears on the next build. A piece on a library that the app installs itself has an address of its own (`@fabrials/ui/carousel`, `@fabrials/ui/resizable`): `uiLibraries` in `lib/ui-catalog.ts` names the library, for the docs page and for the item that installs the shim. The site's own `components/ui/` is the same set of shims, so the docs run on what people install.
+`scripts/snapshot-shadcn.ts` records the names each shadcn primitive exports in the Base UI style (`registry/shims/shadcn-exports.json`; rerun with `bun run registry:shadcn` when shadcn changes). `scripts/generate-shims.ts` writes a shim for every primitive whose names one address of `@fabrials/ui` exports in full, and the shim imports them from there. Add the missing parts to the package, with shadcn's names, and the shim appears on the next build. A piece on a library that the app installs itself has an address of its own (`@fabrials/ui/carousel`, `@fabrials/ui/resizable`): `uiLibraries` in `lib/ui-catalog.ts` names the library, for the docs page and for the item that installs the shim.
 
 ## Components from other libraries
 

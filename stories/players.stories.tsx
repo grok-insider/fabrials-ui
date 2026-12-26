@@ -17,7 +17,8 @@ const CAPTIONS = new URL("./assets/harbour.en.vtt", import.meta.url).href;
 const LOOP = new URL("./assets/loop.webm", import.meta.url).href;
 const GIF = new URL("./assets/loop.gif", import.meta.url).href;
 const CHIME = new URL("./assets/chime.webm", import.meta.url).href;
-const POSTER = scene({ width: 640, height: 360, sky: ["#0d1b2e", "#3d6e9c"], ground: "#0a1320", sun: "#e9d8a6", label: "Harbour, 0:06" });
+const POSTER = scene({ width: 640, height: 360, sky: ["#0d1b2e", "#3d6e9c"], ground: "#0a1320", sun: "#e9d8a6", label: "" });
+const MOON = scene({ width: 300, height: 400, sky: ["#1b2a2a", "#6f9c8c"], ground: "#0e1716", sun: "#c4f4e0", label: "" });
 const LOOP_POSTER = scene({ width: 320, height: 180, sky: ["#2a1b26", "#9c6f86"], ground: "#170e14", sun: "#f4d8c4", label: "" });
 
 const ENGLISH = [{ src: CAPTIONS, srcLang: "en", label: "English" }];
@@ -31,7 +32,7 @@ function VideoPage() {
   const items: ViewerItem[] = [
     { ...PHOTOS[0]!, kind: "image" },
     { src: HARBOUR, alt: "Footage of the harbour at dusk", kind: "video", poster: POSTER, thumb: POSTER },
-    { ...PHOTOS[2]!, kind: "image" },
+    { src: MOON, alt: "The moon over the pier", kind: "gif" },
   ];
   return (
     <Page
@@ -72,7 +73,13 @@ function VideoPage() {
         onIndexChange={setIndex}
         onClose={() => setIndex(null)}
         label="Harbour"
-        renderMedia={(item) => <VideoPlayer key={item.src} src={item.src} poster={item.poster} label={item.alt} width={640} height={360} autoPlay className="catalogue-viewer-video" />}
+        renderMedia={(item) =>
+          item.kind === "gif" ? (
+            <AnimatedImage src={item.src} alt={item.alt} type="image" />
+          ) : (
+            <VideoPlayer key={item.src} src={item.src} poster={item.poster} label={item.alt} width={640} height={360} autoPlay />
+          )
+        }
       />
     </Page>
   );

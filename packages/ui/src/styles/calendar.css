@@ -48,7 +48,8 @@
     border-spacing: 0 2px;
     table-layout: fixed;
   }
-  .fui-calendar-grid :is(th, td) {
+  .fui-calendar-grid th,
+  .fui-calendar-grid td {
     padding: 0;
   }
   .fui-calendar-grid td {

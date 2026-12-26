@@ -11,10 +11,8 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
-  Label,
   Meter,
   NumberTicker,
-  PageHeader,
   Slider,
   Switch,
   ToggleGroup,
@@ -22,6 +20,7 @@ import {
   WorkingLight,
 } from "@fabrials/ui";
 import { AgentThinking } from "@fabrials/ai-ui";
+import { Sample, SamplePage } from "./showcase";
 
 const SENDERS = ["Northwind Weekly", "Contoso Deals", "Forum digest", "Fabrikam Updates", "Bank alerts", "Litware News", "Tailspin Toys", "Adventure Works"];
 
@@ -125,12 +124,8 @@ const moments = [
     cause: "A tick appears in place; a switch's thumb crosses its track.",
     demo: () => (
       <div style={{ display: "grid", gap: "var(--fui-space-3)" }}>
-        <Label className="fui-choice">
-          <Checkbox /> Include archived records
-        </Label>
-        <Label className="fui-choice">
-          <Switch /> Quota resets
-        </Label>
+        <Checkbox label="Include archived records" />
+        <Switch label="Quota resets" />
       </div>
     ),
   },
@@ -169,24 +164,16 @@ const moments = [
 
 function VocabularyPage() {
   return (
-    <main className="sb-showcase">
-      <PageHeader
-        description="Every movement answers what a person did, what the data did or what an agent is doing. All of it stops under reduced motion, where each state shows at once."
-        eyebrow="Foundations"
-        title="Motion"
-      />
-      <div className="sb-examples">
-        {moments.map((moment) => (
-          <section aria-label={moment.title} className="sb-example" key={moment.title}>
-            <h2 className="sb-example-title">{moment.title}</h2>
-            <p className="sb-example-description">{moment.cause}</p>
-            <div className="sb-example-plate">
-              <div className="sb-example-stage">{moment.demo()}</div>
-            </div>
-          </section>
-        ))}
-      </div>
-    </main>
+    <SamplePage
+      description="Every movement answers what a person did, what the data did or what an agent is doing. All of it stops under reduced motion, where each state shows at once."
+      title="Motion"
+    >
+      {moments.map((moment) => (
+        <Sample description={moment.cause} key={moment.title} title={moment.title}>
+          {moment.demo()}
+        </Sample>
+      ))}
+    </SamplePage>
   );
 }
 

@@ -34,7 +34,7 @@ export function useElementSize<T extends Element = HTMLElement>(
   const [size, setSize] = useState(UNMEASURED);
   const measure = useRef(options.measure);
   const watched = useRef<{ element: T; stop: () => void } | null>(null);
-  // No dependency list: the element behind a ref can change without the ref changing (a conditional render).
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the element behind a ref can change without the ref changing (a conditional render)
   useEffect(() => {
     measure.current = options.measure;
     const element = target.current;

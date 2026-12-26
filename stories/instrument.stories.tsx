@@ -2,7 +2,10 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Inbox, LayoutDashboard, ListFilter, Sparkles, Users } from "lucide-react";
 import {
-  Badge,
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
@@ -10,18 +13,17 @@ import {
   BreadcrumbSeparator,
   Button,
   Card,
-  Checkbox,
-  CardAction,
   CardCaption,
   CardContent,
   CardHeader,
   CardTitle,
+  Checkbox,
   CornerMarks,
   GridGuides,
-  Kbd,
   Meter,
   PageHeader,
   ProductLockup,
+  SectionHeader,
   SeriesChart,
   Sidebar,
   SidebarContent,
@@ -37,12 +39,8 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-  SiteHeader,
   Snippet,
   Spinner,
-  Stat,
-  StatGroup,
-  StatusDot,
   Table,
   TableBody,
   TableCell,
@@ -51,10 +49,11 @@ import {
   TableRow,
   ToggleGroup,
   ToggleGroupItem,
+  formatCount,
 } from "@fabrials/ui";
-import "./instrument.css";
-
-// 0.10 "Instrument": the reference landing and product overview, composed only from package pieces. Synthetic data.
+import { Sample, SamplePage } from "./showcase";
+import { Directory, FabrialsHeader } from "./site";
+import "./pages.css";
 
 const meta = {
   title: "Patterns/Instrument",
@@ -63,123 +62,119 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const products: { name: string; line: string; runs: string; release: string; link: string }[] = [
-  { name: "Spanreed", line: "What your AI coding subscriptions use and cost, from the terminal or the tray.", runs: "macOS, Linux, Windows", release: "0.7.2", link: "Install Spanreed" },
-  { name: "Syl", line: "Lets your agents drive and test desktop, browser and Android apps.", runs: "Linux, Windows", release: "0.1.0", link: "Read the Syl docs" },
-  { name: "ai.fabrials.com", line: "A hosted relay for Grok, Cursor and Nous, with limits per key.", runs: "Hosted", release: "Online", link: "Open the relay" },
-  { name: "Usage AI", line: "Weekly numbers from Spanreed users who choose to share them.", runs: "Open data", release: "Week 45", link: "See this week" },
+// ------------------------------------------------------------------ an installation page
+
+const tools = [
+  { name: "Spanreed", text: "What your AI coding subscriptions use and cost, from the terminal or the tray. For macOS, Linux and Windows.", link: "Install Spanreed", href: "#top" },
+  { name: "Syl", text: "Lets your agents drive and test desktop, browser and Android apps. For Linux and Windows.", link: "Read the Syl docs", href: "#products" },
+  { name: "ai.fabrials.com", text: "A hosted relay for Grok, Cursor and Nous, with a limit for each key.", link: "Open the relay", href: "#products" },
+  { name: "Usage AI", text: "What Spanreed users choose to share, added up every week.", link: "See this week", href: "#usage" },
+];
+
+const quotas = [
+  { label: "Claude Max, this week", value: 64, hint: "Starts again on Friday at 09:00" },
+  { label: "Codex Pro, this week", value: 21, hint: "Starts again on Monday at 14:00" },
+  { label: "SuperGrok, today", value: 88, hint: "Starts again at 02:00" },
 ];
 
 const week = [
-  { day: "Mon", requests: 412 },
-  { day: "Tue", requests: 538 },
-  { day: "Wed", requests: 601 },
-  { day: "Thu", requests: 577 },
-  { day: "Fri", requests: 649 },
-  { day: "Sat", requests: 318 },
-  { day: "Sun", requests: 244 },
+  { day: "Mon", requests: 412_000 },
+  { day: "Tue", requests: 538_000 },
+  { day: "Wed", requests: 601_000 },
+  { day: "Thu", requests: 577_000 },
+  { day: "Fri", requests: 649_000 },
+  { day: "Sat", requests: 318_000 },
+  { day: "Sun", requests: 244_000 },
 ];
 
-const daily = [
+function Landing() {
+  return (
+    <div className="pg-site" id="top">
+      <FabrialsHeader />
+      <main>
+        <section aria-labelledby="install-title" className="pg-hero">
+          <div className="pg-columns">
+            <div className="pg-lead">
+              <h1 id="install-title">Install Spanreed</h1>
+              <p>See how much of your coding subscriptions is left, in the terminal or in the tray.</p>
+              <Snippet>curl -fsSL https://fabrials.com/install/spanreed.sh | sh</Snippet>
+              <a className="fui-link" href="#products">
+                Browse all tools
+              </a>
+            </div>
+            <Card>
+              <CardHeader>
+                <CardTitle>In the tray</CardTitle>
+              </CardHeader>
+              <CardContent className="pg-stack">
+                {quotas.map((quota) => (
+                  <Meter key={quota.label} variant="ruler" {...quota} />
+                ))}
+              </CardContent>
+              <CardCaption>Read 2 minutes ago</CardCaption>
+            </Card>
+          </div>
+        </section>
+        <section aria-label="All tools" className="pg-section" id="products">
+          <PageHeader headingLevel={2} title="All tools" />
+          <Directory entries={tools} />
+        </section>
+        <section aria-label="Usage AI" className="pg-section" id="usage">
+          <div className="pg-columns">
+            <PageHeader
+              headingLevel={2}
+              title="3.3 million requests in week 45"
+              description="They come from 1,284 people in 9 countries who share their usage, and are 6% more than the week before. Half of them spent over $4.12 a day."
+            />
+            <Card>
+              <CardHeader>
+                <CardTitle as="h3">Requests per day</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <SeriesChart
+                  caption="Requests per day, week 45 of 2026"
+                  data={week}
+                  height={200}
+                  series={[{ key: "requests", label: "Requests" }]}
+                  xKey="day"
+                  yFormat={(value) => formatCount(value, { compact: true })}
+                />
+              </CardContent>
+              <CardCaption>
+                <span>November 2 to 8, 2026</span>
+                <span>Most on Friday, 649K</span>
+              </CardCaption>
+            </Card>
+          </div>
+        </section>
+      </main>
+      <footer className="pg-foot">
+        <span>Fabrials makes tools for coding agents.</span>
+      </footer>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ the first page of an app
+
+const nav = [
+  { label: "Overview", icon: LayoutDashboard, active: true },
+  { label: "Senders", icon: Users, badge: "1,206" },
+  { label: "Cleanup", icon: Sparkles },
+];
+
+const received = [
   ["Oct 23", 142, 38], ["Oct 24", 168, 41], ["Oct 25", 96, 22], ["Oct 26", 88, 17], ["Oct 27", 151, 44],
   ["Oct 28", 173, 52], ["Oct 29", 160, 47], ["Oct 30", 181, 39], ["Oct 31", 149, 35], ["Nov 1", 92, 19],
   ["Nov 2", 84, 15], ["Nov 3", 166, 49], ["Nov 4", 188, 56], ["Nov 5", 121, 31],
 ].map(([day, bulk, personal]) => ({ day, bulk, personal }));
 
 const senders = [
-  { name: "Northwind Weekly", address: "weekly@news.northwind.example", messages: 1874, unread: 1502, last: "3 hours ago", unsubscribe: "One-click" },
-  { name: "Contoso Deals", address: "deals@mail.contoso.example", messages: 1611, unread: 1590, last: "Yesterday", unsubscribe: "One-click" },
-  { name: "Forum digest", address: "digest@forum.example", messages: 929, unread: 412, last: "Nov 2", unsubscribe: "By email" },
-  { name: "Fabrikam Updates", address: "updates@fabrikam.example", messages: 727, unread: 18, last: "Oct 29", unsubscribe: "Link" },
-  { name: "Bank alerts", address: "alerts@bank.example", messages: 622, unread: 0, last: "Today", unsubscribe: "None" },
-];
-
-function Landing() {
-  return (
-    <div className="ins">
-      <SiteHeader
-        sticky={false}
-        brand={
-          <a className="ins-wordmark" href="#top">
-            Fabrials
-          </a>
-        }
-        navigation={
-          <nav aria-label="Main" className="ins-nav">
-            <a href="#tools">Products</a>
-            <a href="#week">Usage AI</a>
-            <a href="#top">News</a>
-            <a href="#top">Learn</a>
-          </nav>
-        }
-        actions={
-          <>
-            <Button variant="outline" size="sm">
-              Search <Kbd>Ctrl K</Kbd>
-            </Button>
-            <Button variant="ghost" size="sm">
-              Sign in
-            </Button>
-          </>
-        }
-      />
-      <section className="ins-hero" id="top" aria-labelledby="ins-title">
-        <div className="ins-hero-copy">
-          <h1 id="ins-title">Install Spanreed</h1>
-          <p>Check the cost of your coding subscriptions from the terminal or the system tray.</p>
-          <Snippet>curl -fsSL https://fabrials.com/install/spanreed.sh | sh</Snippet>
-          <div className="ins-actions">
-            <a href="#tools">Browse all tools</a>
-          </div>
-        </div>
-      </section>
-
-      <section className="ins-section" id="tools" aria-labelledby="ins-tools">
-        <PageHeader headingLevel={2} title="Everything on fabrials.com" eyebrow="4 tools, 2 run on your machine" />
-        <ul className="ins-index">
-          {products.map((p) => (
-            <li key={p.name}>
-              <h3>{p.name}</h3>
-              <p>{p.line}</p>
-              <span className="ins-label ins-runs">{p.runs}</span>
-              <span className="ins-label ins-release">{p.release}</span>
-              <a href="#tools">{p.link}</a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="ins-section ins-week" id="week" aria-labelledby="ins-week">
-        <div>
-          <PageHeader headingLevel={2} title="Usage AI, this week" eyebrow="Week 45, 2026. Updated every Monday." />
-          <StatGroup>
-            <Stat label="Shared snapshots" value="1,284" hint="from 9 countries" />
-            <Stat label="Requests priced" value="3.9" unit="M" hint="+6% on week 44" />
-            <Stat label="Median cost per day" value="$4.12" hint="per person" />
-          </StatGroup>
-        </div>
-        <Card>
-          <CardContent>
-            <SeriesChart data={week} xKey="day" series={[{ key: "requests", label: "Requests" }]} yFormat={(v) => `${v}k`} caption="Requests per day this week, in thousands" height={200} />
-          </CardContent>
-          <CardCaption>
-            <span>Requests per day, thousands.</span>
-            <span>Peak 649k on Friday</span>
-          </CardCaption>
-        </Card>
-      </section>
-
-      <footer className="ins-foot">
-        <span>Fabrials. Tools for agents and coding CLIs.</span>
-      </footer>
-    </div>
-  );
-}
-
-const nav = [
-  { label: "Overview", icon: LayoutDashboard, active: true },
-  { label: "Senders", icon: Users, badge: "1,206" },
-  { label: "Cleanup", icon: Sparkles },
+  { name: "Northwind Weekly", address: "weekly@news.northwind.example", messages: 1874, unread: 1502, last: "3 hours ago", way: "In one click" },
+  { name: "Contoso Deals", address: "deals@mail.contoso.example", messages: 1611, unread: 1590, last: "Yesterday", way: "In one click" },
+  { name: "Forum digest", address: "digest@forum.example", messages: 929, unread: 412, last: "Nov 2", way: "By email" },
+  { name: "Fabrikam Updates", address: "updates@fabrikam.example", messages: 727, unread: 18, last: "Oct 29", way: "On its site" },
+  { name: "Bank alerts", address: "alerts@bank.example", messages: 622, unread: 0, last: "Today" },
 ];
 
 function Workspace() {
@@ -228,11 +223,11 @@ function Workspace() {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
-          <Meter variant="ruler" label="Header index" value={412} max={2048} showValue={false} hint="412 MB of 2 GB" className="ins-side-meter" />
+          <Meter className="pg-side-meter" hint="412 MB of 2 GB" label="Header index" max={2048} showValue={false} value={412} variant="ruler" />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="ins-bar">
+        <header className="fui-workspace-header">
           <SidebarTrigger />
           <Breadcrumb>
             <BreadcrumbList>
@@ -243,172 +238,149 @@ function Workspace() {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <span className="ins-spacer" />
-          <StatusDot tone="success" label="Synced 2 minutes ago" className="ins-sync" />
-          <Button variant="outline" size="sm">
+          <Button className="pg-end" size="sm" variant="outline">
             Sync now
           </Button>
         </header>
-        <div className="ins-body">
-          <PageHeader eyebrow="Last 14 days, local time" title="Overview" description="What Palanaeum has indexed from your mailboxes. Only headers are read; message bodies stay on the server." />
-          <StatGroup>
-            <Stat label="Messages indexed" value="28,714" hint="3 accounts" />
-            <Stat label="Unread" value="6,102" hint="21% of indexed" meter={{ value: 21, label: "21% of indexed messages are unread" }} />
-            <Stat label="Senders" value="1,206" hint="318 send bulk mail" />
-            <Stat label="Bulk mail" value="19,930" hint="69% of indexed" meter={{ value: 69, label: "69% of indexed messages are bulk mail" }} />
-          </StatGroup>
-          <div className="ins-row">
-            <Card>
-              <CardHeader>
-                <CardTitle>Mail received per day</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <SeriesChart
-                  data={daily}
-                  xKey="day"
-                  stacked
-                  series={[
-                    { key: "bulk", label: "Bulk" },
-                    { key: "personal", label: "Personal" },
-                  ]}
-                  caption="Mail received per day, bulk and personal, last 14 days"
-                  height={240}
-                />
-              </CardContent>
-              <CardCaption>
-                <span>Last 14 days, local time.</span>
-                <span>Peak 244 on Nov 4</span>
-              </CardCaption>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Accounts</CardTitle>
-                <CardAction>
-                  <a href="#accounts">Manage</a>
-                </CardAction>
-              </CardHeader>
-              <ul className="ins-accounts">
-                <li>
-                  <StatusDot tone="success" label="Personal" />
-                  <span className="ins-label">ana@proton.example</span>
-                  <span>Synced 2 minutes ago</span>
-                </li>
-                <li>
-                  <StatusDot tone="info" label="Work" pulse />
-                  <span className="ins-label">ana@work.example</span>
-                  <span>Reading INBOX, 61%</span>
-                </li>
-                <li>
-                  <StatusDot tone="danger" label="Old" />
-                  <span className="ins-label">ana.old@mail.example</span>
-                  <span className="ins-danger">Password rejected. Update it in Accounts.</span>
-                </li>
-              </ul>
-            </Card>
-          </div>
-          <Table aria-label="Senders of the most bulk mail">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Sender</TableHead>
-                <TableHead numeric>Messages</TableHead>
-                <TableHead numeric>Unread</TableHead>
-                <TableHead>Last message</TableHead>
-                <TableHead>Unsubscribe</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {senders.map((s) => (
-                <TableRow key={s.address}>
-                  <TableCell>
-                    <strong className="ins-strong">{s.name}</strong>
-                    <span className="ins-label">{s.address}</span>
-                  </TableCell>
-                  <TableCell numeric>{s.messages.toLocaleString("en")}</TableCell>
-                  <TableCell numeric>{s.unread.toLocaleString("en")}</TableCell>
-                  <TableCell>{s.last}</TableCell>
-                  <TableCell>
-                    <Badge tone={s.unsubscribe === "None" ? "neutral" : "success"}>{s.unsubscribe}</Badge>
-                  </TableCell>
+        <div className="pg-app">
+          <PageHeader title="Overview" description={"Of your 28,714 messages, 19,930 are bulk mail. Synced 2\u00a0minutes ago."} />
+          <Alert layout="inline" tone="danger">
+            <AlertTitle>ana.old@mail.example stopped syncing on November 3</AlertTitle>
+            <AlertDescription>Its server refuses the password.</AlertDescription>
+            <AlertAction>
+              <Button size="sm" variant="outline">
+                Change the password
+              </Button>
+            </AlertAction>
+          </Alert>
+          <section>
+            <SectionHeader title="Who fills your mailbox" description="The five senders with the most messages, and how to leave each." />
+            <Table aria-label="Who fills your mailbox">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Sender</TableHead>
+                  <TableHead numeric>Messages</TableHead>
+                  <TableHead numeric>Unread</TableHead>
+                  <TableHead>Last message</TableHead>
+                  <TableHead>Unsubscribe</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {senders.map(({ name, address, messages, unread, last, way }) => (
+                  <TableRow key={address}>
+                    <TableHead scope="row">
+                      {name}
+                      <span className="pg-second">{address}</span>
+                    </TableHead>
+                    <TableCell numeric>{formatCount(messages)}</TableCell>
+                    <TableCell numeric>{formatCount(unread)}</TableCell>
+                    <TableCell>{last}</TableCell>
+                    <TableCell>
+                      {way ? (
+                        <Button aria-label={`Unsubscribe from ${name}: ${way}`} size="sm" variant="outline">
+                          {way}
+                        </Button>
+                      ) : (
+                        <span className="pg-second">Not offered</span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </section>
+          <Card>
+            <CardHeader>
+              <CardTitle>Mail received per day</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <SeriesChart
+                caption="Mail received per day, bulk and personal, last 14 days"
+                data={received}
+                height={224}
+                series={[
+                  { key: "bulk", label: "Bulk" },
+                  { key: "personal", label: "Personal" },
+                ]}
+                stacked
+                xKey="day"
+              />
+            </CardContent>
+            <CardCaption>
+              <span>Last 14 days, local time</span>
+              <span>Most on November 4, 244 messages</span>
+            </CardCaption>
+          </Card>
         </div>
       </SidebarInset>
     </SidebarProvider>
   );
 }
 
+// ------------------------------------------------------------------ the pieces of a figure
+
 const readings = ["14:32 UTC", "14:47 UTC", "15:02 UTC"];
 
-function Motion() {
+function Answers() {
   const [step, setStep] = useState(0);
-  const [range, setRange] = useState("7d");
-  const level = [21, 64, 88][step % 3]!;
   return (
-    <section aria-labelledby="ins-p0" className="ins-motion">
-      <h2 id="ins-p0">Motion that answers</h2>
-      <div className="ins-motion-row">
-        <Button variant="outline" size="sm" onClick={() => setStep((n) => n + 1)}>
+    <div className="pg-stack pg-narrow">
+      <div className="fui-actions">
+        <Button size="sm" variant="outline" onClick={() => setStep((n) => n + 1)}>
           Sync now
         </Button>
-        <span className="ins-label">
-          Last sync {readings[step % 3]}
-        </span>
+        <span className="pg-second">Last sync {readings[step % 3]}</span>
       </div>
-      <Meter variant="ruler" label="Weekly quota" value={level} />
-      <ToggleGroup aria-label="Range" value={[range]} onValueChange={(next) => next[0] && setRange(String(next[0]))}>
+      <Meter label="Weekly quota" value={[21, 64, 88][step % 3]!} variant="ruler" />
+      <ToggleGroup aria-label="Range" defaultValue={["7d"]}>
         <ToggleGroupItem value="24h">24 h</ToggleGroupItem>
         <ToggleGroupItem value="7d">7 days</ToggleGroupItem>
         <ToggleGroupItem value="30d">30 days</ToggleGroupItem>
       </ToggleGroup>
-      <div className="ins-motion-row">
-        <label className="ins-check">
-          <Checkbox defaultChecked /> Synchronize history
-        </label>
-        <Spinner label="Reading INBOX" />
+      <Checkbox defaultChecked label="Synchronize history" />
+      <div className="fui-actions">
         <Button loading loadingLabel="Saving">
           Save
         </Button>
+        <Spinner label="Reading INBOX" />
       </div>
-    </section>
+    </div>
   );
 }
 
 function Pieces() {
   return (
-    <div className="ins-pieces">
-      <h1>Instrument pieces</h1>
-      <Motion />
-      <section aria-labelledby="ins-p1">
-        <h2 id="ins-p1">CornerMarks and CardCaption</h2>
-        <CornerMarks>
+    <SamplePage title="Instrument pieces" description="Rulers, captions and drawing marks, for a figure that needs them.">
+      <Sample description="A reading moves to its new value, and a choice slides to what is pressed." title="Motion that answers">
+        <Answers />
+      </Sample>
+      <Sample description="The marks sit on the corners of a plate, like registration marks round a print. Once in a page at most." title="Corner marks and a caption">
+        <CornerMarks className="pg-narrow">
           <Card>
             <CardHeader>
-              <CardTitle>Plate</CardTitle>
+              <CardTitle as="h3">Section of the relay</CardTitle>
             </CardHeader>
-            <CardContent>The marks sit on the corners of a plate, like registration marks round a print.</CardContent>
+            <CardContent>Requests come in on the left, and each account is one line on the right.</CardContent>
             <CardCaption>
-              <span>Fig. 2. Caption strip.</span>
-              <span>Reading</span>
+              <span>Seen from above</span>
+              <span>1 to 50</span>
             </CardCaption>
           </Card>
         </CornerMarks>
-      </section>
-      <section aria-labelledby="ins-p2">
-        <h2 id="ins-p2">Meter as a ruler</h2>
-        <div className="ins-meters">
-          <Meter variant="ruler" label="Quota" value={21} />
-          <Meter variant="ruler" label="Disk" value={82} />
-          <Meter variant="ruler" label="Monthly budget" value={94} />
+      </Sample>
+      <Sample description="A share or a level: inked up to the value, with a mark at it. The mark turns amber at 75% and red at 90%." title="Meter as a ruler">
+        <div className="pg-stack pg-narrow">
+          <Meter label="Quota" value={21} variant="ruler" />
+          <Meter label="Disk" value={82} variant="ruler" />
+          <Meter label="Monthly budget" value={94} variant="ruler" />
         </div>
-      </section>
-      <section aria-labelledby="ins-p3" className="ins-guides-demo">
-        <GridGuides />
-        <h2 id="ins-p3">GridGuides</h2>
-        <p>The layout grid drawn behind a hero. Hidden under 768 px.</p>
-      </section>
-    </div>
+      </Sample>
+      <Sample description="The columns of a page, drawn behind a hero. Hidden under 768 px." title="Grid guides">
+        <div className="pg-guides">
+          <GridGuides />
+        </div>
+      </Sample>
+    </SamplePage>
   );
 }
 

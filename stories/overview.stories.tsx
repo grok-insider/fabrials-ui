@@ -1,127 +1,61 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ArrowUpRight } from "lucide-react";
-import { ShimmerText, StatusDot, WorkingLight } from "@fabrials/ui";
-import { AgentThinking, ContextMeter, TaskList } from "@fabrials/ai-ui";
-import "./overview.css";
-
-const sections = [
-  {
-    name: "Foundations",
-    line: "Shared colour, type and motion.",
-    href: "/?path=/story/foundations-motion--vocabulary",
-  },
-  {
-    name: "Components",
-    line: "Each control on its own page: in context, every way of using it with the code, and a playground of its props.",
-    href: "/?path=/docs/components-button--docs",
-  },
-  {
-    name: "Agents",
-    line: "An agent at work: thinking, its plan, its research, the files it is given, the picture it is making.",
-    href: "/?path=/story/agents-agent-thinking--overview",
-  },
-  {
-    name: "Patterns",
-    line: "Whole pages: the instrument workspace, product consoles, settings, landings and sign-in.",
-    href: "/?path=/story/patterns-instrument--workspace-page",
-  },
-  {
-    name: "Tests",
-    line: "The benches the visual suite photographs: edge cases, narrow panes, right to left, forced colors.",
-    href: "/?path=/story/tests-controls--icon-buttons",
-  },
-] as const;
-
-const principles = [
-  ["Calm surfaces, grouped by space", "What belongs together shares one plate; space and a tint separate before a line does."],
-  ["A state is a tint", "Alerts, selections and tags take their tone into the card and its ink for their words."],
-  ["Motion answers", "What you press goes down, what arrives rises into place, what you choose slides there."],
-  ["Start with the task", "Show the document, the tools or the decision first. Only include a summary if it changes what happens next."],
-] as const;
-
-function WelcomePage() {
-  return (
-    <main className="ov">
-      <section className="ov-hero" aria-labelledby="ov-title">
-        <div className="ov-copy">
-          <p className="ov-eyebrow">Fabrials UI 0.13</p>
-          <h1 id="ov-title">Component library</h1>
-          <p className="ov-lead">
-            Explore the controls, compare states and try the keyboard paths in each example.
-          </p>
-          <p className="ov-links">
-            <a href="/?path=/docs/components-button--docs" target="_top">
-              Browse the components
-            </a>
-            <a href="https://ui.fabrials.com" rel="noreferrer" target="_blank">
-              ui.fabrials.com <ArrowUpRight aria-hidden size={14} />
-            </a>
-          </p>
-        </div>
-        <div className="ov-run" aria-label="An agent at work, synthetic">
-          <div className="ov-run-head">
-            <span className="ov-run-title">Migration run</span>
-            <StatusDot label="Live" size="sm" tone="info" />
-          </div>
-          <AgentThinking activity="running" label="Copying invoices in batches" startedAt={Date.now() - 74_000} />
-          <TaskList
-            label="Plan"
-            tasks={[
-              { id: "a", title: "Read the billing schema", status: "done", meta: "0.9s" },
-              { id: "b", title: "Copy 48,210 invoices", status: "running", detail: "Batch 7 of 12" },
-              { id: "c", title: "Compare the row counts", status: "pending" },
-            ]}
-          />
-          <ContextMeter
-            legend={false}
-            limit={200_000}
-            parts={[
-              { label: "Tools", value: 11_800 },
-              { label: "Files", value: 38_400 },
-              { label: "Conversation", value: 22_700 },
-            ]}
-          />
-          <WorkingLight />
-        </div>
-      </section>
-
-      <section className="ov-section" aria-labelledby="ov-start">
-        <h2 id="ov-start">Where to start</h2>
-        <ul className="ov-index">
-          {sections.map((section) => (
-            <li key={section.name}>
-              <h3>{section.name}</h3>
-              <p>{section.line}</p>
-              <a href={section.href} target="_top">
-                Open {section.name.toLowerCase()}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="ov-section" aria-labelledby="ov-rules">
-        <h2 id="ov-rules">Four rules</h2>
-        <ol className="ov-rules">
-          {principles.map(([title, line], index) => (
-            <li key={title}>
-              <span className="ov-rule-number">{String(index + 1).padStart(2, "0")}</span>
-              <h3>{index === 3 ? <ShimmerText as="span" tone="light">{title}</ShimmerText> : title}</h3>
-              <p>{line}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-    </main>
-  );
-}
+import { Button, Card, CardContent, CardHeader, CardTitle, PageHeader } from "@fabrials/ui";
+import { TaskList, ToolCall } from "@fabrials/ai-ui";
+import { Directory } from "./site";
+import "./pages.css";
 
 const meta = {
   title: "Overview/Introduction",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
-
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const sections = [
+  { name: "Components", text: "One page each: every way of using it with its code, and a playground of its props.", href: "/?path=/docs/components-button--docs" },
+  { name: "Agents", text: "A chat with an agent: its thinking, its plan, the tools it calls and the question before it acts.", href: "/?path=/story/agents-tool-call--overview" },
+  { name: "Patterns", text: "Whole screens: a console, a workspace, settings, public pages and sign-in.", href: "/?path=/story/patterns-product-pages--console" },
+  { name: "Foundations", text: "Colours, type, corners and motion.", href: "/?path=/story/foundations-brand--tokens" },
+  { name: "Tests", text: "What the visual suite photographs: every state side by side, narrow panes, right to left.", href: "/?path=/story/tests-controls--icon-buttons" },
+];
+
+function WelcomePage() {
+  return (
+    <main className="pg-app">
+      <div className="pg-columns">
+        <PageHeader title="Fabrials UI" description="React components for apps, public pages and chats with agents. The toolbar over each page changes its theme and its density." />
+        <Card>
+          <CardHeader>
+            <CardTitle>Move the invoices</CardTitle>
+          </CardHeader>
+          <CardContent className="pg-stack">
+            <TaskList
+              label="Plan"
+              tasks={[
+                { id: "read", title: "Read the billing schema", status: "done" },
+                { id: "copy", title: "Copy 48,210 invoices", status: "done" },
+                { id: "compare", title: "Delete the old table", status: "pending" },
+              ]}
+            />
+            <ToolCall
+              actions={
+                <>
+                  <Button size="sm">Allow once</Button>
+                  <Button size="sm" variant="ghost">
+                    Don&apos;t allow
+                  </Button>
+                </>
+              }
+              input="drop table invoices_2024;"
+              name="run_sql"
+              state="approval"
+            />
+          </CardContent>
+        </Card>
+      </div>
+      <Directory entries={sections} headingLevel={2} target="_top" />
+    </main>
+  );
+}
 
 export const Welcome: Story = { render: () => <WelcomePage /> };

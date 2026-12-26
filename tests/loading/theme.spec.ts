@@ -1,5 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BAR_TOLERANCE, openPreview, picture, setLoading, toggle } from "./support";
+import { BAR_TOLERANCE, openPreview, picture, setLoading, setTheme, toggle } from "./support";
+
+test("a scoped theme stays light before, during and after loading on a dark page", async ({ page }) => {
+  await openPreview(page, "theme-provider");
+  const part = page.locator(".docs-preview-stage").getByText("This part is in the light theme", { exact: false }).locator("..");
+  await expect(part).toHaveClass(/\blight\b/);
+  await setTheme(page, "dark");
+  await expect(part).toHaveCSS("color-scheme", "light");
+  await setLoading(page, true);
+  await expect(part).toHaveCSS("color-scheme", "light");
+  await setLoading(page, false);
+  await expect(part).toHaveCSS("color-scheme", "light");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+});
 
 /*
  * (f) Switching the theme with the site's ThemeSwitcher while a preview is

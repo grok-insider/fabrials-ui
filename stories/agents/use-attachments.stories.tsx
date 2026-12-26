@@ -174,7 +174,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Overview: Story = {
-  render: () => <Showcase description={description} eyebrow="Agents" set={examples} title="Uploads" />,
+  render: () => <Showcase description={description} set={examples} title="Uploads" />,
 };
 
 export const Playground: Story = {

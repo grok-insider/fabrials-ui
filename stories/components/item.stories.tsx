@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Overview: Story = {
   tags: ["!autodocs"],
-  render: () => <Showcase description={description} eyebrow="Components" set={itemExamples} title="Item" />,
+  render: () => <Showcase description={description} set={itemExamples} title="Item" />,
 };
 
 export const Playground: Story = {
@@ -31,7 +31,7 @@ export const Playground: Story = {
       <Item {...args}>
         <ItemContent>
           <ItemTitle>Quarterly planning notes</ItemTitle>
-          <ItemDescription>Ana Ruiz · Attached are the notes from Tuesday.</ItemDescription>
+          <ItemDescription>Ana Ruiz attached the notes from Tuesday.</ItemDescription>
         </ItemContent>
       </Item>
     </ItemGroup>

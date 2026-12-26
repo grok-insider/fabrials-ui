@@ -509,7 +509,7 @@ function AccountsDemo() {
                     {account.name}
                   </span>
                   <span className="catalogue-table-meta">
-                    {account.provider} · {account.alias}
+                    {account.provider}, {account.alias}
                   </span>
                 </td>
                 <td>

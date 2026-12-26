@@ -1,19 +1,28 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Archive, BookOpen, Code2, FileAudio, Lightbulb, MoreHorizontal, Search } from "lucide-react";
 import {
-  Badge,
   Button,
   ConfirmActionButton,
   ConfirmDialog,
+  Field,
   FileThumb,
   FilterChip,
   Input,
-  Label,
-  PageHeader,
-  SectionHeader,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
   SettingsSection,
   ShimmerText,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  StatusDot,
   SuggestionCard,
   SuggestionGrid,
   Switch,
@@ -21,6 +30,8 @@ import {
   groupByRecency,
   type ConfirmResult,
 } from "@fabrials/ui";
+import { Block, Page } from "./story-frame";
+import "./pages.css";
 
 const meta = {
   title: "Patterns/Generic",
@@ -28,15 +39,6 @@ const meta = {
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-function Frame({ title, description, children }: { title: string; description: string; children: ReactNode }) {
-  return (
-    <main className="catalogue">
-      <PageHeader title={title} description={description} />
-      {children}
-    </main>
-  );
-}
 
 function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -52,9 +54,9 @@ function ConfirmDemo() {
   const [open, setOpen] = useState(false);
   const [removed, setRemoved] = useState(0);
   return (
-    <Frame
+    <Page
       title="Confirm dialog"
-      description="Async confirmation. The action shows a spinner, errors stay inline and keep the dialog open, and success closes it."
+      description="While the action runs its button shows a spinner. A failure stays in the dialog, and a success closes it."
     >
       <section className="catalogue-stack" aria-label="Confirm dialog examples">
         <div className="catalogue-row">
@@ -109,7 +111,7 @@ function ConfirmDemo() {
           description="They lose access to every shared conversation in this workspace."
           destructive
           details={
-            <ul style={{ margin: 0, paddingLeft: "1.25rem" }}>
+            <ul>
               <li>ada.lovelace.with.a.very.long.address.that.keeps.going@example.org</li>
               <li>grace@example.org</li>
               <li>edsger@example.org</li>
@@ -124,7 +126,7 @@ function ConfirmDemo() {
           title="Remove members from Averylongworkspacenamewithoutanyspacesatallthatmustwrap?"
         />
       </section>
-    </Frame>
+    </Page>
   );
 }
 
@@ -138,25 +140,13 @@ const rows = [
 function TruncatedDemo() {
   const [clicked, setClicked] = useState<string | null>(null);
   return (
-    <Frame
+    <Page
       title="Truncated text"
-      description="A tooltip appears only when the text is actually cut off. It never intercepts clicks on row actions."
+      description="The tooltip opens only over a line that is cut, and leaves the key of its row free to press."
     >
       <section className="catalogue-stack" aria-label="Truncated rows" style={{ maxWidth: "18rem" }}>
         {rows.map((row) => (
-          <div
-            key={row}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              minWidth: 0,
-              minHeight: 40,
-              padding: "0 4px 0 12px",
-              border: "1px solid var(--border)",
-              borderRadius: 8,
-            }}
-          >
+          <div className="pg-line" key={row}>
             <TruncatedText side="right" sideOffset={40}>
               {row}
             </TruncatedText>
@@ -165,51 +155,48 @@ function TruncatedDemo() {
             </Button>
           </div>
         ))}
-        <p style={{ margin: 0, color: "var(--muted-foreground)" }}>
-          Last action: {clicked ?? "none"}
-        </p>
+        <p className="fui-description">Last action: {clicked ?? "none"}</p>
       </section>
-    </Frame>
+    </Page>
   );
 }
 
 function SettingsDemo() {
   return (
-    <Frame title="Settings sections" description="Title, description and status on the left, controls on the right. Stacks on narrow screens.">
+    <Page title="Settings sections" description="What it is and how it stands at the start, its controls at the end. On a phone one goes over the other." wide>
       <div>
         <SettingsSection
           description="How other members see you in shared conversations."
           id="profile"
-          status={<Badge tone="success">Saved</Badge>}
+          status={<StatusDot label="Saved" size="sm" tone="success" />}
           title="Profile"
         >
-          <div className="catalogue-stack">
-            <Label htmlFor="display-name">Display name</Label>
-            <Input defaultValue="Ada" id="display-name" />
-          </div>
+          <Field className="pg-narrow" label="Display name">
+            <Input defaultValue="Ada" />
+          </Field>
         </SettingsSection>
         <SettingsSection
           description="Send a summary every morning. Delivery starts the next day and follows the workspace time zone, which an administrator can change from the organization page."
           id="digest"
           title="Daily digest with an unusually long section title that wraps"
         >
-          <label style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <Switch defaultChecked /> Email me a daily digest
-          </label>
+          <Switch defaultChecked label="Email me a daily digest" />
         </SettingsSection>
-        <SettingsSection id="loading" status={<Badge>Loading</Badge>} title="Connected apps">
+        <SettingsSection id="loading" title="Connected apps">
           <ShimmerText as="span">Checking connections</ShimmerText>
         </SettingsSection>
         <SettingsSection
-          description="Could not load the current retention policy."
+          description="How long deleted conversations are kept."
           id="retention"
-          status={<Badge tone="danger">Error</Badge>}
+          status={<StatusDot label="Not loaded" size="sm" tone="danger" />}
           title="Retention"
         >
-          <Button variant="outline">Try again</Button>
+          <Button size="sm" variant="outline">
+            Try again
+          </Button>
         </SettingsSection>
       </div>
-    </Frame>
+    </Page>
   );
 }
 
@@ -220,15 +207,15 @@ function FilterDemo() {
     { label: "Workspace", value: "A remarkably long workspace name that should truncate inside the chip" },
   ]);
   return (
-    <Frame title="Filter chips" description="Active filters, each with a clear key of its own: a link or a button. The key reaches 44px on touch.">
-      <section className="catalogue-stack" aria-label="Filter chips">
-        <SectionHeader title="Links" />
-        <div className="catalogue-row" style={{ gap: 8 }}>
+    <Page title="Filter chips" description="What a list is filtered by. The key of a chip takes that filter away, as a link or as a button.">
+      <Block title="Links">
+        <div className="fui-actions">
           <FilterChip href="?owner=" label="Owner" value="ada@example.org" />
           <FilterChip href="?type=" label="Type" value="application/pdf" />
         </div>
-        <SectionHeader title="Buttons" />
-        <div className="catalogue-row" style={{ gap: 8, maxWidth: "32rem", minWidth: 0 }}>
+      </Block>
+      <Block title="Buttons">
+        <div className="fui-actions pg-narrow">
           {filters.map((filter) => (
             <FilterChip
               key={filter.label}
@@ -237,10 +224,10 @@ function FilterDemo() {
               value={filter.value}
             />
           ))}
-          {filters.length === 0 ? <span style={{ color: "var(--muted-foreground)" }}>No active filters</span> : null}
+          {filters.length === 0 ? <span className="fui-description">No active filters</span> : null}
         </div>
-      </section>
-    </Frame>
+      </Block>
+    </Page>
   );
 }
 
@@ -259,8 +246,8 @@ const suggestions = [
 function SuggestionDemo() {
   const [picked, setPicked] = useState<string | null>(null);
   return (
-    <Frame title="Suggestion cards" description="A grid on wide screens and a horizontal scroll row on narrow ones.">
-      <section className="catalogue-stack" aria-label="Suggestions">
+    <Page title="Suggestion cards" description="A grid where there is room, and a row that scrolls on a phone." wide>
+      <Block title="With a description">
         <SuggestionGrid aria-label="Suggestions">
           {suggestions.map((item) => (
             <SuggestionCard
@@ -272,29 +259,30 @@ function SuggestionDemo() {
             />
           ))}
         </SuggestionGrid>
-        <p style={{ margin: 0 }}>Picked: {picked ?? "none"}</p>
-        <SectionHeader title="Disabled, three columns, no icons" />
+        <p className="fui-description">Picked: {picked ?? "none"}</p>
+      </Block>
+      <Block title="Disabled, three columns, no icons">
         <SuggestionGrid aria-label="Disabled suggestions" columns={3}>
           {suggestions.slice(0, 3).map((item) => (
             <SuggestionCard disabled key={item.title} title={item.title} />
           ))}
         </SuggestionGrid>
-      </section>
-    </Frame>
+      </Block>
+    </Page>
   );
 }
 
 function ShimmerDemo() {
   return (
-    <Frame title="Shimmer text" description="Words that name what is happening. They breathe; under reduced motion they are still.">
+    <Page title="Shimmer text" description="Words that name what is happening. They breathe, and hold still under reduced motion.">
       <section className="catalogue-stack" aria-label="Shimmer examples">
         <ShimmerText>Thinking</ShimmerText>
-        <ShimmerText as="span" style={{ fontSize: 12 }}>
+        <ShimmerText as="span" style={{ fontSize: "var(--fui-text-xs)" }}>
           Generating image
         </ShimmerText>
-        <ShimmerText style={{ fontSize: 24, fontWeight: 600 }}>Searching 14 sources for recent coverage</ShimmerText>
+        <ShimmerText style={{ fontSize: "var(--fui-text-title)", fontWeight: "var(--fui-weight-semibold)" }}>Searching 14 sources for recent coverage</ShimmerText>
       </section>
-    </Frame>
+    </Page>
   );
 }
 
@@ -311,25 +299,25 @@ const history = [
 function RecencyDemo({ items }: { items: typeof history }) {
   const groups = groupByRecency(items, (item) => item.at, reference);
   return (
-    <Frame title="Recency groups" description="groupByRecency buckets items by calendar day relative to now (26 Sep 2026 here).">
-      <nav aria-label="History" style={{ maxWidth: "16rem" }}>
-        {groups.length === 0 ? <p style={{ color: "var(--muted-foreground)" }}>No history yet</p> : null}
+    <Page title="Recency groups" description="A history by calendar day, as it is read on September 26, 2026.">
+      <nav aria-label="History" className="pg-history">
+        {groups.length === 0 ? <p className="fui-description">No history yet</p> : null}
         {groups.map((group) => (
-          <section aria-label={group.label} key={group.key} style={{ marginBottom: 12 }}>
-            <h2 style={{ margin: "0 0 4px", fontSize: 12, fontWeight: 500, color: "var(--muted-foreground)" }}>
-              {group.label}
-            </h2>
-            <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+          <SidebarGroup aria-label={group.label} key={group.key} role="group">
+            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarMenu>
               {group.items.map((item) => (
-                <li key={item.id} style={{ display: "flex", minHeight: 32, alignItems: "center" }}>
-                  <TruncatedText>{item.title}</TruncatedText>
-                </li>
+                <SidebarMenuItem key={item.id}>
+                  <SidebarMenuButton render={<a href={`#${item.id}`} />}>
+                    <span>{item.title}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               ))}
-            </ul>
-          </section>
+            </SidebarMenu>
+          </SidebarGroup>
         ))}
       </nav>
-    </Frame>
+    </Page>
   );
 }
 
@@ -344,21 +332,29 @@ function FileThumbDemo() {
     { name: "backup.tar.gz", mime: "application/gzip", icon: <Archive /> },
   ];
   return (
-    <Frame title="File thumbnails" description="Image preview from a src, or a file-type tile. Broken images fall back to the tile.">
-      <section className="catalogue-stack" aria-label="File thumbnails">
-        {files.map((file) => (
-          <div key={`${file.name}-${file.mime}`} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <FileThumb filename={file.name} icon={file.icon} mime={file.mime} src={file.src} />
-            <span>{file.name ?? "Untitled"}</span>
-            <span style={{ color: "var(--muted-foreground)", fontSize: 12 }}>{file.mime}</span>
-          </div>
-        ))}
-        <div className="catalogue-row">
+    <Page title="File thumbnails" description="The picture itself, or a tile that says the kind of file. A picture that does not load becomes the tile.">
+      <Block title="In a list">
+        <ItemGroup>
+          {files.map((file) => (
+            <Item key={file.mime}>
+              <ItemMedia>
+                <FileThumb filename={file.name} icon={file.icon} mime={file.mime} src={file.src} />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>{file.name ?? "Untitled"}</ItemTitle>
+                <ItemDescription>{file.mime}</ItemDescription>
+              </ItemContent>
+            </Item>
+          ))}
+        </ItemGroup>
+      </Block>
+      <Block title="At 72 px">
+        <div className="fui-actions">
           <FileThumb alt="Landscape preview" size={72} src={swatch} />
           <FileThumb alt="PDF document" filename="contract.pdf" size={72} />
         </div>
-      </section>
-    </Frame>
+      </Block>
+    </Page>
   );
 }
 

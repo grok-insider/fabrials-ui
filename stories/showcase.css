@@ -1,114 +1,57 @@
-/* Component pages: a reading column anchored left, the component in context on a quiet stage, then examples as plates whose
-   upper half is the live demo and whose lower half is the code. */
+/* The page of a component: samples from the gutter to the gutter, a hairline between them. From 80rem the code stands beside its words
+   and its demo. Past 28 lines it scrolls by itself, and the line that is cut in half says so. */
 .sb-showcase {
-  display: grid;
-  gap: var(--fui-space-10);
-  max-width: 60rem;
   min-width: 0;
   padding: var(--fui-space-10) var(--fui-page-padding) var(--fui-space-16);
 }
-/* The component in context: a plain stage, so nothing competes with it, over the code that makes it. */
-.sb-preview {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--fui-radius-plate);
-  background: var(--card);
-}
-.sb-preview-stage {
+.sb-sample {
   display: grid;
-  place-items: center;
-  min-height: 18rem;
-  padding: var(--fui-space-10) var(--fui-space-6);
-  background: var(--background);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fui-space-4) var(--fui-space-12);
+  padding-block: var(--fui-space-10);
+  border-block-start: 1px solid var(--fui-separator);
 }
-.sb-preview > .fui-code-panel {
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-  box-shadow: none;
+.sb-sample:last-child {
+  padding-block-end: 0;
 }
-.sb-examples {
-  display: grid;
-  gap: var(--fui-space-12);
-}
-.sb-example {
-  display: grid;
-  gap: var(--fui-space-2);
-  min-width: 0;
-}
-.sb-example-title {
-  margin: 0;
-  font-size: var(--fui-text-lg);
-  font-weight: var(--fui-weight-semibold);
-  line-height: var(--fui-leading-lg);
-  letter-spacing: -0.01em;
-}
-.sb-example-description {
-  max-width: 44rem;
-  margin: 0 0 var(--fui-space-2);
-  color: var(--muted-foreground);
-}
-.sb-example-description code {
-  padding: 0.0625rem 0.3125rem;
-  border-radius: var(--fui-radius-xs);
-  background: var(--fui-surface-inset);
-  color: var(--foreground);
-  font-family: var(--fui-font-mono);
-  font-size: 0.8125rem;
-}
-.sb-example-plate {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--fui-radius-plate);
-  background: var(--card);
-}
-.sb-example-stage {
+.sb-demo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  align-self: start;
   gap: var(--fui-space-4);
-  min-height: 9rem;
-  padding: var(--fui-space-8) var(--fui-space-6);
-  background: var(--background);
+  min-width: 0;
 }
-.sb-example-stage[data-align="start"] {
-  align-items: flex-start;
-  justify-content: flex-start;
+.sb-demo > * {
+  max-inline-size: 100%;
 }
-.sb-example-plate > .fui-code-panel {
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-  box-shadow: none;
+.sb-sample .fui-code-panel-body {
+  max-block-size: calc(var(--fui-space-3) + 28.5 * var(--fui-leading-sm));
 }
-@media (max-width: 47.99rem) {
-  .sb-showcase {
-    gap: var(--fui-space-8);
-    padding-block: var(--fui-space-6) var(--fui-space-12);
+@media (min-width: 80rem) {
+  .sb-sample {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
   }
-  .sb-preview-stage {
-    min-height: 0;
-    padding: var(--fui-space-6) var(--fui-space-4);
+  .sb-sample[data-code] > * {
+    grid-column: 1;
   }
-  .sb-example-stage {
-    padding: var(--fui-space-6) var(--fui-space-4);
+  .sb-sample > .fui-code-panel {
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
   }
 }
 .mo-list {
   display: grid;
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
   border-radius: var(--fui-radius-plate);
   background: var(--card);
   list-style: none;
 }
 .mo-list > li {
-  padding: var(--fui-space-3) var(--fui-space-4);
-  border-bottom: 1px solid var(--fui-separator);
+  padding: var(--fui-space-3) var(--fui-space-5);
 }
-.mo-list > li:last-child {
-  border-bottom: 0;
+.mo-list > li + li {
+  border-block-start: 1px solid var(--fui-separator);
 }

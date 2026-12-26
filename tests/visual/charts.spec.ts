@@ -139,12 +139,15 @@ test("the plot is as wide as its frame, its numbers and names inside it, and a y
       page.evaluate(() =>
         [...document.querySelectorAll(".fui-chart-frame:has(.fui-chart-zero)")].flatMap((frame) => {
           const edge = frame.getBoundingClientRect();
-          const zero = frame.querySelector(".fui-chart-zero")!.getBoundingClientRect();
+          const zero = frame.querySelector<SVGPathElement>(".fui-chart-zero")!;
+          const end = zero.getPointAtLength(zero.getTotalLength()).matrixTransform(zero.getScreenCTM()!);
           const out = [...frame.querySelectorAll("text")].filter((text) => {
-            const box = text.getBoundingClientRect();
-            return box.left < edge.left - 0.5 || box.right > edge.right + 0.5;
+            const matrix = text.getScreenCTM()!;
+            const first = text.getStartPositionOfChar(0).matrixTransform(matrix).x;
+            const last = text.getEndPositionOfChar(text.getNumberOfChars() - 1).matrixTransform(matrix).x;
+            return Math.min(first, last) < edge.left - 0.5 || Math.max(first, last) > edge.right + 0.5;
           });
-          return Math.abs(zero.right - edge.right) > 1 || out.length ? [`${frame.getAttribute("aria-label")}: ${out.map((text) => text.textContent)}`] : [];
+          return Math.abs(end.x - edge.right) > 1 || out.length ? [`${frame.getAttribute("aria-label")}: ${out.map((text) => text.textContent)}`] : [];
         }),
       );
     await expect.poll(wrong, { message: `${width} px` }).toEqual([]);

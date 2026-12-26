@@ -1,7 +1,6 @@
 // The flat combobox parts in a real browser: the references of the bench, then the keyboard, the keys of the field,
 // where the list opens, right to left and forced colors. Assertions read state and geometry, never pixels.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
 import { audit, references } from "./references";
 
 const story = (name: string, theme = "light") => `/iframe.html?id=tests-combobox--${name}&viewMode=story&globals=theme:${theme}`;
@@ -15,21 +14,7 @@ async function open(page: Page, name = "parts", theme = "light", width = 1440) {
 
 references("combobox", "tests-combobox--parts", { ready: "#storybook-root h1" });
 
-for (const [name, theme, width] of [
-  ["open", "light", 1440],
-  ["open", "dark", 390],
-  ["open-with-chips", "dark", 1440],
-  ["open-with-chips", "light", 390],
-] as const) {
-  test(`combobox ${name} ${theme} ${width}: the open list`, async ({ page }) => {
-    await open(page, name, theme, width);
-    await expect(page.getByRole("listbox")).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const result = await audit(page);
-    expect(result.violations).toEqual([]);
-    await expect(page).toHaveScreenshot(`combobox-${name}-${theme}-${width}.png`);
-  });
-}
+for (const name of ["open", "open-with-chips"]) references(`combobox-${name}`, `tests-combobox--${name}`, { ready: '[role="listbox"]' });
 
 const field = (page: Page, name: string) => page.getByRole("combobox", { name, exact: true });
 const box = async (locator: Locator) => (await locator.boundingBox())!;
@@ -58,7 +43,7 @@ test("a field named by its label alone keeps that name while its list is open", 
   await expect(options(page)).toHaveCount(6);
   const label = page.locator('label[for="workspace"]');
   expect(await label.evaluate((node) => node.closest('[aria-hidden="true"]') === null)).toBe(true);
-  expect((await new AxeBuilder({ page }).withRules(["label"]).analyze()).violations).toEqual([]);
+  expect((await audit(page, ["label"])).violations).toEqual([]);
 });
 
 test("the arrows move the highlight, Enter chooses and closes, and the field shows the choice", async ({ page }) => {

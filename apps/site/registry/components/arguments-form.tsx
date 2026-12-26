@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Alert, AlertDescription, Button, Field, FieldGroup, Input, NativeCheckbox, NativeSelect, Textarea } from "@fabrials/ui";
-import { simpleFields, validateArguments } from "@/registry/mcp/schema";
+import { loadValidator, simpleFields, validateArguments } from "@/registry/mcp/schema";
 import { errorMessage, type JsonSchema } from "@/registry/mcp/types";
 
 const INPUT_TYPES: Record<string, string> = { integer: "number", number: "number", date: "date", email: "email" };
@@ -45,6 +45,8 @@ export function ArgumentsForm({
     <form
       id={id}
       className="grid gap-4"
+      // It comes while somebody fills the form in, so that sending does not wait. If it fails, sending asks again and says so.
+      onFocus={() => void loadValidator().catch(() => {})}
       onSubmit={async (event) => {
         event.preventDefault();
         if (pending || disabled) return;

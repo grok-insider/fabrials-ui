@@ -88,7 +88,7 @@ The finish is flat. A surface is one tone, an edge is one line, depth is the ste
 
 | Token | For |
 | --- | --- |
-| `--fui-duration-fast` 100 ms | A colour, a press, and anything that leaves |
+| `--fui-duration-fast` 100 ms | A colour, a press, a tooltip, a veil, the palette, and anything that leaves |
 | `--fui-duration` 150 ms | What fades in: a menu, a popover, a dialog |
 | `--fui-duration-slow` 240 ms | What changes place or size |
 | `--fui-duration-loop` 1.6 s | The one beat of what repeats while something works |
@@ -97,7 +97,7 @@ The finish is flat. A surface is one tone, an edge is one line, depth is the ste
 - Motion answers a person, data or work in progress. One thing moves per cause. At rest nothing moves and the page costs nothing.
 - What repeats moves only `opacity`, `translate`, `rotate` or `scale`, and stops off screen and when the work ends.
 - What a key does is there at once. What a finger holds has no transition. What has not changed does not animate again.
-- No entrance on first paint, nothing on scroll, no blur, lift, glow or overshoot. `.fui-rise` is for content that arrives after the view; a list is done inside 300 ms.
+- No entrance on first paint, no decorative motion on scroll, no blur, lift, glow or overshoot. `.fui-rise` is for content that arrives after the view; a list is done inside 300 ms.
 - Every custom animation sits inside `@media (prefers-reduced-motion: no-preference)`. Under reduced motion only the fade of overlays is left.
 
 ## Optional pieces

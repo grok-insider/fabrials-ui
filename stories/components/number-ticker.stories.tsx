@@ -5,7 +5,7 @@ import { Showcase } from "../showcase";
 import type { ExampleSet } from "../../apps/site/components/examples/types";
 
 const description =
-  "A number that rolls to its new value like an odometer. At rest, as when the page opens, it is text: to read, to select and to find. When its value changes, the digits that are different turn over it in 240 ms, and the others stay where they are.";
+  "A number that rolls to its new value like an odometer. At rest, as when the page opens, it is text: to read, to select and to find. When its value changes, the digits that are different turn over in 240 ms, and the others stay where they are.";
 
 const figure = { fontFamily: "var(--fui-font-display)", fontSize: "2rem", fontWeight: 600, lineHeight: 1.1, margin: 0 } as const;
 const row = { display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "var(--fui-space-6)" } as const;
@@ -98,7 +98,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Overview: Story = {
   tags: ["!autodocs"],
-  render: () => <Showcase description={description} eyebrow="Components" set={examples} title="Number ticker" />,
+  render: () => <Showcase description={description} set={examples} title="Number ticker" />,
 };
 
 export const Playground: Story = {

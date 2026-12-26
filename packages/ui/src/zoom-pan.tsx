@@ -109,8 +109,8 @@ export function ZoomPan({
   const viewport = useRef<HTMLDivElement | null>(null);
   const content = useRef<HTMLDivElement | null>(null);
   const [measured, setMeasured] = useState<Measured | null>(null);
-  // Null follows the fitted scale, whatever becomes of the frame.
-  const [own, setOwn] = useState<number | null>(defaultScale ?? null);
+  // Null follows the fitted scale, whatever becomes of the frame. Every request renders, so one that the host refused is over.
+  const [{ own }, setOwn] = useState<{ own: number | null }>({ own: defaultScale ?? null });
   const fitted = measured ? fitZoom(measured, measured.frame, { min: 0, max: 1 }) : 1;
   const range = zoomRange(minScale ?? fitted, maxScale);
   const start = interactive ? clampZoom(defaultScale ?? fitted, range) : fitted;
@@ -121,7 +121,7 @@ export function ZoomPan({
     range,
     content: () => content.current,
     onZoom: (next) => {
-      setOwn(sameZoom(next, fitted) ? null : next);
+      setOwn({ own: sameZoom(next, fitted) ? null : next });
       onScaleChange?.(next);
     },
     wheel,
@@ -164,6 +164,7 @@ export function ZoomPan({
     const box = viewport.current;
     const drawing = content.current;
     if (!box || !drawing) return;
+    const { scrollLeft: left, scrollTop: top } = box;
     const kept = [drawing.style.inlineSize, box.style.blockSize] as const;
     // As wide as the frame, or wider when it has a width of its own, and as tall as that makes it.
     drawing.style.inlineSize = `${box.offsetWidth}px`;
@@ -174,6 +175,8 @@ export function ZoomPan({
     box.style.blockSize = `${height}px`;
     const next = { width, height, frame: { width: box.offsetWidth, height: box.offsetHeight } };
     [drawing.style.inlineSize, box.style.blockSize] = kept;
+    // As tall as that it had less to scroll, and the browser moved it.
+    if (left || top) box.scrollTo({ left, top, behavior: "instant" });
     if (width && height) setMeasured((before) => (before && same(before, next) && same(before.frame, next.frame) ? before : next));
   }, []);
   useLayoutEffect(measure, [measure]);
@@ -200,14 +203,20 @@ export function ZoomPan({
 
   // At its own size and no wider than the frame, the content is in the page like any other.
   const drawn = measured && (!sameZoom(scale, 1) || measured.width > measured.frame.width) ? measured : null;
+  // The frame is as tall as what it opens with, and never too short for the whole of it.
+  const tall = drawn ? Math.ceil(drawn.height * Math.max(fitted, Math.min(1, start))) : undefined;
   return (
     <div {...props} data-slot="zoom-pan" data-interactive={interactive || undefined} data-zoomed={drawn ? true : undefined} className={classes("fui-zoom-pan", className)}>
       <div
         ref={viewportRef}
         data-slot="zoom-pan-viewport"
         className="fui-zoom-pan-viewport"
-        // Zooming does not make the frame grow.
-        style={drawn ? { blockSize: drawn.height * Math.min(1, start) } : undefined}
+        style={{
+          // With all of it in view nothing scrolls: two bars that take room would each be there for the other.
+          overflow: measured && scale < fitted + 0.001 ? "clip" : undefined,
+          // Opened fitted, it does not grow with the zoom. Opened larger, it grows by the bar it opens with (the ghost has the height).
+          blockSize: start > fitted ? undefined : tall,
+        }}
         {...(interactive
           ? {
               role: "region",
@@ -220,7 +229,7 @@ export function ZoomPan({
             }
           : {})}
       >
-        {drawn ? <div className="fui-zoom-pan-ghost" style={{ inlineSize: drawn.width }} /> : null}
+        {drawn ? <div className="fui-zoom-pan-ghost" style={{ inlineSize: drawn.width, blockSize: tall }} /> : null}
         <div
           className="fui-zoom-pan-sizer"
           style={

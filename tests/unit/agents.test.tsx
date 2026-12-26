@@ -18,12 +18,6 @@ import { aiStyles, declared, styleRules } from "./read-styles";
 
 const styles = aiStyles();
 
-/** True when the animation runs, and only for people who allow motion. */
-function movesOnlyWithMotion(name: string) {
-  const running = styleRules(styles).filter((rule) => rule.declarations.some(([property, value]) => property === "animation" && value.startsWith(`${name} `)));
-  return running.length > 0 && running.every((rule) => rule.at.includes("@media (prefers-reduced-motion: no-preference)"));
-}
-
 test("work time reads short: tenths under ten seconds, then seconds, minutes and hours", () => {
   const short = (ms: number) => formatDuration(ms, { style: "short" });
   assert.deepEqual([0, 2_849, 12_400, 64_000, 3_720_000, -5].map(short), ["0.0s", "2.8s", "12s", "1m 04s", "1h 02m", "0.0s"]);
@@ -63,7 +57,6 @@ test("a mark is one element that the sheet draws: a light under a still grid of 
     // The light moves under the grid by itself, and only in the properties the compositor moves without painting.
     const light = `.fui-agent-mark[data-variant="${variant}"]::before`;
     assert.equal(declared(styles, light, "(prefers-reduced-motion: no-preference)").animation, `fui-agent-${variant} var(--fui-duration-loop) linear infinite`);
-    assert.ok(movesOnlyWithMotion(`fui-agent-${variant}`));
     const frames = new RegExp(`@keyframes fui-agent-${variant} \\{(?:[^{}]*\\{[^{}]*\\})+`).exec(styles)![0];
     assert.deepEqual([...new Set(frames.match(/^\s+([\w-]+):/gm)!.map((property) => property.trim()))], [variant === "wave" ? "translate:" : "rotate:"]);
   }

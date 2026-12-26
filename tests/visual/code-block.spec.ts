@@ -69,12 +69,12 @@ test("a copy that the clipboard refuses is said beside the keys, which keep thei
     await expect(piece.getByRole("status")).not.toHaveClass(/fui-sr-only/);
     return key.evaluate((node) => [getComputedStyle(node).color, ...[...node.querySelectorAll("path")].map((path) => path.getAttribute("d"))]);
   };
-  const words = "Couldn't copy. Select the code and copy it.";
+  const words = "Could not copy. Select the code and copy it.";
   await open(page);
   const glyph = await refused(block(page, "sync.ts"), "Copy code", words);
   await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
   expect(await refused(page.locator("figure.fui-code-panel").first(), "Copy code", words)).toEqual(glyph);
-  expect(await refused(page.getByRole("group", { name: "Install and check" }), "Copy command", "Couldn't copy. Select the command and copy it.")).toEqual(glyph);
+  expect(await refused(page.getByRole("group", { name: "Install and check" }), "Copy command", "Could not copy. Select the command and copy it.")).toEqual(glyph);
 });
 
 for (const [name, engine] of Object.entries({ chromium, firefox, webkit }))

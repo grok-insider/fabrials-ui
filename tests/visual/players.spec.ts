@@ -34,6 +34,24 @@ const heldAt = async (page: Page, name: string, time: number) => {
   }, time);
   await expect(player.getByRole("slider", { name: "Seek" })).toHaveValue(String(Math.floor(time)));
 };
+/** A finger that comes down at a point, goes across and down, and lifts. */
+const finger = async (page: Page, { x, y }: { x: number; y: number }, across: number, down: number) => {
+  const touch = await page.context().newCDPSession(page);
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", ...parts: number[]) =>
+    touch.send("Input.dispatchTouchEvent", { type, touchPoints: parts.map((part) => ({ x: x + across * part, y: y + down * part })) });
+  await send("touchStart", 0);
+  for (const part of [0.25, 0.5, 0.75, 1]) await send("touchMove", part);
+  await send("touchEnd");
+};
+/** The video of the viewer's set, open. */
+const inViewer = async (page: Page) => {
+  await page.getByRole("button", { name: /Footage of the harbour at dusk/ }).click();
+  const viewer = page.getByRole("dialog", { name: "Harbour, 2 of 3" });
+  const player = viewer.locator('[aria-roledescription="video player"]');
+  await expect(player).toBeFocused();
+  await known(player);
+  return { viewer, player };
+};
 /** How far the thumb of a line has gone, from 0 to 1. */
 const thumbAt = (line: Locator) =>
   line.evaluate((node) => {
@@ -199,11 +217,23 @@ test("one thing is heard at a time; a file that fails says why and offers itself
   await paused(first);
   const broken = named(page, "A missing video");
   await expect(broken.getByRole("alert")).toContainText("cannot play its format");
-  await expect(broken.getByRole("link", { name: "Open the file" })).toBeVisible();
-  // With no picture, the ground goes from edge to edge.
-  const { x, y, width, height } = (await broken.boundingBox())!;
-  const [start, ground, end] = await painted(page, [x, x + 12, x + width - 1].map((x) => ({ x, y: y + height / 2 })));
+  await broken.getByRole("link", { name: "Open the file" }).click({ trial: true });
+});
+
+test("the ground of a video goes to the edges of its frame, and is no line beside a picture that fills it", async ({ page }) => {
+  await open(page, VIDEO);
+  await heldAt(page, "The harbour, small", 2.5);
+  const player = named(page, "The harbour, small");
+  const at = (style: string) => player.evaluate((node, css) => void ((node as HTMLElement).style.cssText += `; position: fixed; z-index: 1; ${css}`), style);
+  // A wide picture in a tall frame has the ground over it.
+  await at("inset: 20px auto auto 20px; inline-size: 240px; --fui-aspect-ratio: 9 / 16");
+  const [start, ground, end] = await painted(page, [20, 140, 259].map((x) => ({ x, y: 60 })));
   expect([start, end]).toEqual([ground, ground]);
+  // The browser draws the picture in whole pixels and from the left, and this frame goes a fraction into the next ones.
+  for (const direction of ["ltr", "rtl"]) {
+    await at(`inset: 20.4px auto auto 20.4px; inline-size: 240.3px; --fui-aspect-ratio: 16 / 9; direction: ${direction}`);
+    expect(await painted(page, [{ x: 260, y: 60 }, { x: 100, y: 155 }]), direction).not.toContain(ground);
+  }
 });
 
 test("the first key hands the keyboard over, the controls rest while it plays, and stay while the focus is in them", async ({ page }) => {
@@ -225,18 +255,67 @@ test("the first key hands the keyboard over, the controls rest while it plays, a
 
 test("a video in the viewer takes the keys while it has focus; Escape still closes the viewer", async ({ page }) => {
   await open(page, VIDEO);
-  await page.getByRole("button", { name: /Footage of the harbour at dusk/ }).click();
-  const viewer = page.getByRole("dialog", { name: "Harbour, 2 of 3" });
+  const { viewer, player } = await inViewer(page);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
   await expect(viewer).toBeVisible();
-  const player = viewer.locator('[aria-roledescription="video player"]');
-  await expect(player).toBeFocused();
-  await expect.poll(() => prop(player, "duration")).toBeGreaterThan(5);
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("dialog", { name: "Harbour, 2 of 3" })).toBeVisible();
   await expect.poll(() => prop(player, "currentTime")).toBeGreaterThan(1.9);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("in the viewer a mouse finds the keys of a video, its line of time and its picture", async ({ page }) => {
+  await open(page, VIDEO);
+  const { player } = await inViewer(page);
+  await player.getByRole("button", { name: "Play" }).click();
+  await playing(player);
+  await player.getByRole("button", { name: "Pause" }).click();
+  await paused(player);
+  const line = player.locator(".fui-player-seek");
+  const { width, height } = (await line.boundingBox())!;
+  await line.click({ position: { x: width * 0.8, y: height / 2 } });
+  await expect.poll(() => thumbAt(line)).toBeCloseTo(0.8, 1);
+  await player.getByRole("button", { name: "Mute" }).click();
+  expect(await prop(player, "muted")).toBe(true);
+  await media(player).click({ position: { x: 40, y: 40 } });
+  await playing(player);
+});
+
+test("in a short window a video in the viewer is as large as it fits, with its controls and its ring in sight", async ({ page }) => {
+  await open(page, VIDEO);
+  const { viewer, player } = await inViewer(page);
+  for (const [width, height] of [[1440, 600], [844, 390], [390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    const stage = (await viewer.locator(".fui-viewer-stage").boundingBox())!;
+    const frame = (await player.boundingBox())!;
+    expect(frame.width / frame.height).toBeCloseTo(16 / 9, 1);
+    // The ring is 4 px from edge to edge.
+    expect(Math.min(stage.width - frame.width, stage.height - frame.height)).toBeGreaterThanOrEqual(7.5);
+    if (width > height) expect(stage.height - frame.height).toBeLessThan(9);
+  }
+});
+
+test("in a short window what a host draws itself in the viewer can hold to the stage", async ({ page }) => {
+  await open(page, VIDEO, 1000, 420);
+  const { viewer } = await inViewer(page);
+  const [drawing, stage] = await viewer.locator(".fui-viewer-canvas").evaluate((node) => {
+    const own = Object.assign(document.createElement("canvas"), { width: 1600, height: 900 });
+    own.style.cssText = "max-inline-size: 100%; max-block-size: 100%";
+    node.replaceChildren(own);
+    return [own, node.parentElement!].map((box) => box.getBoundingClientRect().height);
+  });
+  expect(drawing).toBeLessThanOrEqual(stage!);
+});
+
+test("in the viewer an animation that does not say its size is drawn whole", async ({ page }) => {
+  await open(page, VIDEO);
+  await page.getByRole("button", { name: /The moon over the pier/ }).click();
+  const viewer = page.getByRole("dialog", { name: "Harbour, 3 of 3" });
+  const picture = viewer.locator(".fui-animated-image-still");
+  await expect(picture).toBeVisible();
+  await expect(picture).toHaveCSS("object-fit", "contain");
+  const stage = (await viewer.locator(".fui-viewer-stage").boundingBox())!;
+  expect((await picture.boundingBox())!.height).toBeLessThanOrEqual(stage.height);
 });
 
 test("time runs to the right in a right-to-left page too", async ({ page }) => {
@@ -248,6 +327,24 @@ test("time runs to the right in a right-to-left page too", async ({ page }) => {
   await expect.poll(() => prop(player, "currentTime")).toBeCloseTo(1, 1);
   const length = (await prop(player, "duration")) as number;
   await expect.poll(() => thumbAt(player.locator(".fui-player-seek"))).toBeCloseTo(1 / length, 2);
+});
+
+test("with text at twice its size a narrow video keeps its keys on one row, and a failure is read whole", async ({ page }) => {
+  await open(page, VIDEO, 390, 844);
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  await heldAt(page, "The harbour at dusk", 2.5);
+  /** Which of its parts go out of a player, whose frame cuts them. */
+  const cut = (name: string, parts: string) =>
+    named(page, name).evaluate((node, selector) => {
+      const frame = node.getBoundingClientRect();
+      const boxes = [...node.querySelectorAll(selector)].map((part) => [part.className, part.getBoundingClientRect()] as const);
+      return boxes.filter(([, box]) => box.width && (box.top < frame.top || box.bottom > frame.bottom || box.left < frame.left || box.right > frame.right)).map(([part]) => part);
+    }, parts);
+  expect(await cut("The harbour at dusk", ".fui-player-bar, .fui-player-bar > *")).toEqual([]);
+  const keys = named(page, "The harbour at dusk").locator(".fui-player-bar > .fui-button:visible");
+  expect(await keys.count()).toBeGreaterThanOrEqual(4);
+  expect(new Set(await keys.evaluateAll((all) => all.map((key) => key.getBoundingClientRect().top))).size).toBe(1);
+  expect(await cut("A missing video", ".fui-player-problem, .fui-player-problem *")).toEqual([]);
 });
 
 test.describe("on a phone", () => {
@@ -281,6 +378,12 @@ test.describe("on a phone", () => {
     }
     expect(line.width).toBeGreaterThan(frame.width * 0.5);
     await expect(player.locator(".fui-player-clock")).toBeVisible();
+    // The browser moves a finger to the control it takes for the nearest: on the line, that is the line and not the key under it.
+    for (const part of [0.05, 0.3, 0.6, 0.95]) {
+      await page.touchscreen.tap(line.x + line.width * part, line.y + line.height / 2);
+      await expect.poll(() => thumbAt(player.locator(".fui-player-seek"))).toBeCloseTo((line.width * part - 6) / (line.width - 12), 2);
+    }
+    await paused(player);
   });
 
   test("the finger that wakes the controls does not stop the video, and one that scrolls the page does not seek", async ({ page }) => {
@@ -299,19 +402,29 @@ test.describe("on a phone", () => {
     // From the line up the page is the page's, and the time stays; along the line is the line's.
     const line = player.locator(".fui-player-seek");
     const { x, y, width, height } = (await line.boundingBox())!;
+    const middle = { x: x + width / 2, y: y + height / 2 };
     const before = await prop(player, "currentTime");
-    const touch = await page.context().newCDPSession(page);
-    const finger = async (across: number, down: number) => {
-      const at = (part: number) => [{ x: x + width / 2 + across * part, y: y + height / 2 + down * part }];
-      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(0) });
-      for (const part of [0.25, 0.5, 0.75, 1]) await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(part) });
-      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    };
     await expect(line).toHaveCSS("touch-action", "pan-y");
-    await finger(40, -120);
+    await finger(page, middle, 40, -120);
     expect(await prop(player, "currentTime")).toBe(before);
-    await finger(60, -20);
+    await finger(page, middle, 60, -20);
     await expect.poll(() => thumbAt(line)).toBeCloseTo((width / 2 + 60 - 6) / (width - 12), 2);
+  });
+
+  test("in the viewer a finger along the line of time moves the time; along the picture it goes to the next item", async ({ page }) => {
+    await open(page, VIDEO, 390, 844);
+    const { viewer, player } = await inViewer(page);
+    await player.getByRole("button", { name: "Play" }).tap();
+    await player.getByRole("button", { name: "Pause" }).tap();
+    await paused(player);
+    const line = player.locator(".fui-player-seek");
+    const { x, y, width, height } = (await line.boundingBox())!;
+    await finger(page, { x: x + 20, y: y + height / 2 }, 120, 0);
+    await expect.poll(() => thumbAt(line)).toBeCloseTo((140 - 6) / (width - 12), 2);
+    await expect(viewer).toBeVisible();
+    const picture = (await media(player).boundingBox())!;
+    await finger(page, { x: picture.x + 200, y: picture.y + 60 }, -120, 0);
+    await expect(page.getByRole("dialog", { name: "Harbour, 3 of 3" })).toBeVisible();
   });
 });
 

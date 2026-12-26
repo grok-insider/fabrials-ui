@@ -1,60 +1,47 @@
 import type { ReactNode } from "react";
-import { CodePanel, PageHeader } from "@fabrials/ui";
-import type { Example, ExampleSet } from "../apps/site/components/examples/types";
-import { Prose } from "../apps/site/components/examples/prose";
+import { CodePanel, PageHeader, SectionHeader } from "@fabrials/ui";
+import type { ExampleSet } from "../apps/site/components/examples/types";
+
+/** Plain text where `backticks` mark code. */
+const prose = (text: string) => text.split("`").map((part, index) => (index % 2 ? <code className="fui-code" key={index}>{part}</code> : part));
 
 /**
- * A component's page in Storybook: what it is, the component in context, then one section per way of using it, each a live
- * demo over the code that makes it. The examples are the ones ui.fabrials.com shows, from apps/site/components/examples.
+ * One sample of a component's page: its words, the live demo under them, and beside both the code that makes it. Without code the demo
+ * stands beside its words.
  */
-export function Showcase({
-  eyebrow,
-  title,
-  description,
-  set,
-  children,
-}: {
-  eyebrow: string;
-  title: string;
-  description: string;
-  set: ExampleSet;
-  children?: ReactNode;
-}) {
+export function Sample({ title, description, code, children }: { title?: string; description?: string; code?: string; children: ReactNode }) {
+  return (
+    <section aria-label={title ?? "In context"} className="sb-sample" data-code={code ? "" : undefined}>
+      {title ? <SectionHeader title={title} description={description && prose(description)} /> : null}
+      <div className="sb-demo">{children}</div>
+      {code ? <CodePanel bare code={code} language="tsx" /> : null}
+    </section>
+  );
+}
+
+/** A page of samples: what the piece is, then each sample under a hairline. */
+export function SamplePage({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
     <main className="sb-showcase">
-      <PageHeader eyebrow={eyebrow} title={title} description={description} />
-      {set.preview ? (
-        <section aria-label="In context" className="sb-preview">
-          <div className="sb-preview-stage">{set.preview()}</div>
-          {set.previewCode ? <CodePanel bare code={set.previewCode} language="tsx" /> : null}
-        </section>
-      ) : null}
+      <PageHeader title={title} description={description} />
       {children}
-      <div className="sb-examples">
-        {set.examples.map((example) => (
-          <ExampleBlock example={example} key={example.id} />
-        ))}
-      </div>
     </main>
   );
 }
 
-export function ExampleBlock({ example }: { example: Example }) {
-  const titleId = `example-${example.id}`;
+/**
+ * A component's page in Storybook: the component in context, then one sample per way of using it. The examples are the ones
+ * ui.fabrials.com shows, from apps/site/components/examples.
+ */
+export function Showcase({ title, description, set }: { title: string; description: string; set: ExampleSet }) {
   return (
-    <section aria-labelledby={titleId} className="sb-example">
-      <h2 className="sb-example-title" id={titleId}>
-        {example.title}
-      </h2>
-      <p className="sb-example-description">
-        <Prose text={example.description} />
-      </p>
-      <div className="sb-example-plate">
-        <div className="sb-example-stage" data-align={example.align ?? "center"}>
+    <SamplePage description={description} title={title}>
+      {set.preview ? <Sample code={set.previewCode}>{set.preview()}</Sample> : null}
+      {set.examples.map((example) => (
+        <Sample code={example.code} description={example.description} key={example.id} title={example.title}>
           {example.render()}
-        </div>
-        <CodePanel bare code={example.code} language="tsx" />
-      </div>
-    </section>
+        </Sample>
+      ))}
+    </SamplePage>
   );
 }

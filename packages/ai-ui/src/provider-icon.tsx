@@ -5,35 +5,34 @@ import { providerIcons } from "./provider-icon-data";
 type Brand = keyof typeof providerIcons;
 
 /** What a provider is called by the clients and the relay, and whose mark it has. */
-const BRANDS = new Map(
-  Object.entries<Brand>({
-    codex: "openai",
-    openai: "openai",
-    claude: "anthropic",
-    anthropic: "anthropic",
-    cursor: "cursor",
-    grok: "grok",
-    xai: "grok",
-    nous: "nousresearch",
-    opencode: "opencode",
-    "opencode-go": "opencode",
-    amp: "amp",
-    zai: "zai",
-    minimax: "minimax",
-    kimi: "kimi",
-    moonshot: "kimi",
-    copilot: "copilot",
-    github: "copilot",
-    devin: "devin",
-    kiro: "kiro",
-    antigravity: "antigravity",
-    perplexity: "perplexity",
-    factory: "factory",
-    synthetic: "synthetic",
-    jetbrains: "jetbrains",
-    "jetbrains-ai-assistant": "jetbrains",
-  }),
-);
+const brands: Record<string, Brand> = {
+  openai: "openai",
+  codex: "openai",
+  anthropic: "anthropic",
+  claude: "anthropic",
+  cursor: "cursor",
+  grok: "grok",
+  xai: "grok",
+  nousresearch: "nousresearch",
+  nous: "nousresearch",
+  opencode: "opencode",
+  "opencode-go": "opencode",
+  amp: "amp",
+  zai: "zai",
+  minimax: "minimax",
+  kimi: "kimi",
+  moonshot: "kimi",
+  copilot: "copilot",
+  github: "copilot",
+  devin: "devin",
+  kiro: "kiro",
+  antigravity: "antigravity",
+  perplexity: "perplexity",
+  factory: "factory",
+  synthetic: "synthetic",
+  jetbrains: "jetbrains",
+  "jetbrains-ai-assistant": "jetbrains",
+};
 
 /** In the place of a mark, for a provider that has none here. */
 const UNKNOWN =
@@ -41,7 +40,8 @@ const UNKNOWN =
 
 /** Whose mark goes with a provider, or with an account of it ("grok/ada-work"). */
 export function providerBrand(provider: string): Brand | null {
-  return BRANDS.get(provider.split("/")[0]!.toLowerCase()) ?? null;
+  const id = provider.split("/", 1)[0]!.toLowerCase();
+  return Object.hasOwn(brands, id) ? brands[id]! : null;
 }
 
 /** The mark of a provider, in the ink of the text or in its owner's own colours. It is hidden from a screen reader: the name stands beside it. */

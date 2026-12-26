@@ -35,7 +35,7 @@ export function createMCPClient(
   )
     throw new Error("Remote connections require HTTPS.");
   const client = new Client(
-    { name: "fabrials-ui", version: "0.13.0" },
+    { name: "fabrials-ui", version: "0.14.0" },
     {
       ...handlers,
       capabilities: { elicitation: { form: {}, url: {} } },

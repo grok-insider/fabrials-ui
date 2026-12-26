@@ -1,426 +1,302 @@
 # Components: which one for which job
 
-Everything below is exported by `@fabrials/ui` (`packages/ui/src/index.ts`), `@fabrials/ai-ui` (`packages/ai-ui/src/index.tsx`) or published as a block by the registry (`apps/site/lib/catalog.ts`). The catalogue with props and notes is `apps/site/lib/ui-catalog.ts`; every entry has a page at `https://ui.fabrials.com/docs/<slug>`. When you need a prop, read the component source; do not guess.
-
-## Imports
+Find the job, use the piece. Everything here is exported by `@fabrials/ui` or, where it says so, by `@fabrials/ai-ui`; each has a page with live examples at `https://ui.fabrials.com/docs/<slug>`. For a prop read the source or that page: do not guess.
 
 ```ts
-import { Button, PageHeader, Table } from "@fabrials/ui";           // components ("use client" module)
-import { buttonVariants } from "@fabrials/ui/button-variants";       // class names only, safe in server components
-import { lunarPhase } from "@fabrials/ui/moon";                       // pure moon helpers for server code
-import { downloadFile, svgToPng } from "@fabrials/ui/export";         // downloading and copying, no DOM until called
-import { ChatMessage, ChatComposer } from "@fabrials/ai-ui";         // needs @fabrials/ai-ui/styles.css
-import { textDirection, calloutOf } from "@fabrials/ai-ui/markdown"; // pure markdown helpers, no React, no dependency
+import { Button, PageHeader, Table } from "@fabrials/ui";
+import { ChatComposer, ChatMessage } from "@fabrials/ai-ui";        // with @fabrials/ai-ui/styles.css
+import { buttonVariants } from "@fabrials/ui/button-variants";      // class names, for a link that looks like a button
 ```
 
-- Named exports only. Shared components render with `fui-` classes and need no Tailwind.
-- `@fabrials/ui/layers.css` is one line (`@layer theme, base, components, utilities;`): a Tailwind host imports it first, so the layer order does not depend on the bundler.
-- A link that looks like a button: `<Link className={buttonVariants({ variant: "outline", size: "sm" })} href="…">`.
-- Shims (`@/components/ui/button` after `shadcn add @fabrials/button`) re-export these controls under shadcn's names so existing shadcn code gets them. New code imports from `@fabrials/ui`.
-- Icons are `lucide-react` (the package's own icon set), 16 px inside buttons, marked `aria-hidden` next to text.
+- Named exports, `fui-` classes, no Tailwind needed. Every string is a prop with an English default.
+- A trigger becomes another piece with `render`: `<DialogTrigger render={<Button variant="outline" />}>Rename</DialogTrigger>`. A link that looks like a button: `<Link className={buttonVariants({ variant: "outline" })} href="…">`.
+- Icons are `lucide-react`, 16 px in a control, `aria-hidden` beside words.
+- Shims (`@/components/ui/button`) give code written for shadcn these controls. New code imports from the package.
 
-## Quick picks
+## The page
 
-| You need | Use | Not |
+| Job | Use | Notes |
 | --- | --- | --- |
-| The page's title and main action | `PageHeader` | A hand-made `h1` row with a coloured eyebrow |
-| A section inside a page | `SectionHeader` | Another heading style |
-| Search, filters and actions for a list | `CollectionToolbar` | Filters in a far-away sidebar |
-| Records | `Table` (+ `BulkActions` once rows are selected) | A grid of cards |
-| A first load | `Loading` around the real components with placeholder data | Hand-drawn grey boxes, a bare spinner in the middle of the page |
-| Empty, error, stale, offline | `StatePanel` | A bare spinner in the middle of the page |
-| A status | `Badge` (tag) or `StatusDot` (dot and word) | A coloured pill, colour without text |
-| A number and its change | `Stat` in a `StatGroup` | A big number in a card with a gradient |
-| A quota or budget | `Meter` (`variant="ruler"` under a figure) | `Progress` (that is for a task that finishes) |
-| A figure or chart on a plate | `Card` with `CardCaption` as its last row | A caption in body text, a coloured border, a plate inside a plate |
-| Something an agent is doing right now | `WorkingLight` on the surface it works on, `ShimmerText tone="light"` for its label, and the `@fabrials/ai-ui` agent pieces | A spinner with no words, a glow that stays after the work ends, a gradient border at rest |
-| A settings row | `SettingsSection` | A `Card` per setting |
-| A choice that applies now | `Switch` | A checkbox that saves immediately |
-| A view or range switch next to what it changes | `ToggleGroup` | Tabs, a select |
-| Peer views of one subject on one page | `Tabs` | `NavTabs` |
-| Sections of a record, each with its URL | `NavTabs` + `NavTab` | `Tabs` |
-| An icon-only action | `IconButton` (a name, a tooltip, 44 px) | An icon `Button` with a `title` or no name |
-| Several actions in one row that people arrow through | `Toolbar` + `ToolbarButton` (one tab stop) | A row of tabbable buttons in a `div role="group"` |
-| A list of records next to a detail pane (messages, contacts, copies) | `ItemGroup` + `Item stretch` (`ItemLink`, `ItemCheck`, `ItemActions`) | A `Table` with a click handler on the row, a hand-made stretched link |
-| The top bar of an app (brand, navigation, command, session controls) | `AppHeader` with `AppHeaderBrand`, `AppHeaderNav` and `AppHeaderLink` | A `SiteHeader` (that is for a public site) or a flex row per product |
-| Navigation rows without a shell (a pane, a popover, a sheet) | `SidebarMenu` + `SidebarMenuButton size="touch"` (no provider needed) | A hand-made `nav-row` with its own current bar |
-| Which mailbox, workspace or project you are in | `NavSwitcher` | A `Select`, a menu of links |
-| Panes the person can resize | `ResizablePanelGroup` + `ResizableHandle label` | A hand-made drag handle, a library used directly |
-| A settings dialog with a section rail, or many tabs on a phone | `Tabs orientation="vertical"`, `TabsList scrollable` | Wrapping tabs on two rows, a custom scroller |
-| A file picker | `FileInput` | A bare `<input type="file">` showing the browser's own text |
-| A search box | `SearchInput` (clear button, Escape, `shortcut`, `loading`) | An `Input` with a hand-placed icon and the browser's cancel button |
-| A password | `PasswordInput` (reveal toggle, Caps Lock warning) | `type="password"` with a hand-made eye that changes its name |
-| A number people step or type | `NumberField` (`min`, `max`, `step`, `format`, `unit`) | `type="number"` and its spinners |
-| A value or range picked by feel (volume, price, quality) | `Slider` (`marks`, `showValue`; an array for a range) | `type="range"`, a `NumberField` when the exact number matters |
-| A verification code | `InputOTP` (or its shadcn parts) | Six separate `Input`s with hand-written focus moves |
-| A right-to-left interface (Arabic, Hebrew) | `dir="rtl"` on the root and `DirectionProvider direction="rtl"` around the app | Only `dir`, which leaves Base UI's sliders, menus and tabs reading left to right |
-| A reply or prompt that grows with its text | `Textarea autoResize minRows maxRows` | A script that sets the height on every key |
-| A date or a date range in a form | `DatePicker`, `DateRangePicker` (`name` posts `yyyy-mm-dd`) | `type="date"` (its popup cannot be styled or translated), a hand-made calendar |
-| A month on show, to pick from in place | `Calendar` (`mode`, `selected`, `onSelect`, `disabled`) | A grid of buttons with its own keyboard |
-| Rows people choose from (senders, accounts, files), one or several | `ListBox` (`selectionMode`, `onAction`, `getTextValue`; `virtual` for thousands) | Clickable `div`s, a `Table` with a click handler, a checkbox per row for a single choice |
-| A long feed or log that would be thousands of DOM rows | `VirtualList` (rows of any height) or `ListBox virtual` | Rendering everything, an infinite scroll that never frees rows |
-| The detail of the chosen row beside the list | `SidePanel` (resizable, a sheet below `sheetBelow`) | A `Card` in a grid column, a dialog for a detail that should stay visible |
-| The actions of a row at the pointer | `ContextMenu` + the same actions in a visible menu or toolbar | A right-click as the only way to reach an action |
-| Files dropped or chosen | `Dropzone` (`accept`, `maxSize`, `onFilesRejected`) | `react-dropzone`, a `div` that only listens to drops |
-| A picture in the page | `Image` (`ratio`, `fit`, `caption`) or `AspectRatio` for other content | A bare `img` that jumps when it loads and leaves a broken icon |
-| The pictures of a post or a message | `MediaGrid` + `ImageViewer` | A grid of identical cards, a lightbox library |
-| People on a record | `AvatarGroup max` (+N; `size` sizes its avatars), `AvatarBadge` for presence, the names beside it (then the badge is decorative) | A row of faces with no names, a coloured ring as the only status |
-| A video | `VideoPlayer` (`label`, `poster`, `tracks`; inside `ImageViewer` through `renderMedia`) | `<video controls>` (its controls cannot be styled or translated), a player library |
-| A recording | `AudioPlayer` | `<audio controls>` |
-| A GIF or a short silent loop | `AnimatedImage` (`type="video"` for MP4 or WebM, `"image"` for a GIF) | An `img` of a GIF that moves forever and cannot be paused |
-| A spreadsheet or CSV someone attached | `Spreadsheet` + `readSpreadsheet` from `@fabrials/ui/spreadsheet` | A `Table` of thousands of rows, SheetJS, a download link as the only way to look |
-| A form with subsections | `FieldSet` + `FieldLegend` + `FieldGroup` | A bordered box per subsection, a `div` with a bold label |
-| Show or hide detail in place, with no state | `Disclosure` (native `details`) | A hand-styled `details`, an `Accordion` for one block |
-| A destructive confirmation | `AlertDialog`, or `ConfirmDialog` for an async action, or `useConfirm()` to `await` one | `window.confirm` in a flow that can wait (a guard that must answer synchronously keeps it) |
-| A state inside a drawer, popover, palette or list slot | `StatePanel size="sm"` (and `variant="inline"` inside an overlay) | A page-sized empty state in a 358 px pane |
-| A slim notice at the top of a page or pane | `Alert layout="inline"` | A hand-made banner row |
-| A tag whose colour is data (a label) | `Badge` with `--fui-badge-solid` and `dotColor` | A pill with a literal colour, a per-colour class |
-| A date that must not drift (a list row) | `RelativeTime absoluteFormat timeZone` | A hand-made `Intl.DateTimeFormat` in a `time` |
-| A shortcut hint that says Ctrl or the command key | `<Kbd mod />`, `useModifierKey()`; `KbdGroup sequence` for "g then i" | `navigator.platform` read while rendering |
-| A short confirmation after an action | `toast` (mount `Toaster` once) | An alert that stays forever |
-| A question asked in place, inside a flow | `InlineConfirm` (`destructive`, `acknowledgement`), or `useInlineConfirm()` when the asking control is elsewhere | A modal for "End the session early?", a `window.confirm` |
-| A step, an exam or a form with a bar that stays | `ActionBar` (`start`, `end`) | A `position: fixed` footer of your own |
-| A countdown to a deadline | `Countdown` (`offset` corrects this device's clock; the quiet region speaks at the marks) | A `setInterval` counting down from a number |
-| A whole page that is only a state (404, gone, a root error) | `StatePage`, `ErrorState`, `BackButton` | A `StatePanel` stretched over the page |
-| A chat: the log, the way back and the composer | `Conversation` + `ConversationContent measure` + `ConversationFooter` | A hand-made scroller with a stick-to-bottom effect |
-| A time a server also renders | `LocalTime` | `toLocaleTimeString()` while rendering, or the server's own clock |
-| A word or a line in another language | `ForeignText` (a `<bdi lang dir>`), `Bdi` for text whose language nobody knows | Arabic or Hebrew loose in a sentence, `dir` on a wrapper |
-| Something that must not take the page down | `ErrorBoundary` (`resetKey`, `fallback`) | A try/catch around render, an empty box |
-| A shell command | `Snippet`, or `PackageInstall` for package managers | A `pre` with a hand-made copy button |
-| A product name | `ProductLockup`, with optional host logo | A placeholder mark |
+| The title and its actions | `PageHeader` (`title`, `description`, `actions`, `breadcrumb`) | No label over the title. A bare `h1` is enough when there is nothing else to say |
+| A section with its own hierarchy | `SectionHeader` (`aside` for a count beside the title) | |
+| A settings row | `SettingsSection` (`title`, `description`, `status`) | It brings its line and its space. Not a `Card` per setting |
+| Search, filters and actions of a list | `CollectionToolbar` (`search`, `filters`, `actions`) | Directly above the list, one `size` for the row |
+| What to do with the rows that are ticked | `BulkActions` (`count`) | Nothing until one is ticked |
+| Empty, error, stale, offline | `StatePanel` (`state`, `title`, `description`, `actions`; `size="sm"`, `variant="inline"` in an overlay, `fill`) | 20 px of padding on the plate |
+| A page that is only a state | `StatePage`, `ErrorState` (`onRetry`, `homeHref`, `reference`), `BackButton` | Outside the shell |
+| A first load | `Loading` (`when`, `label`) around the finished view, with `placeholderText` and `placeholderList` | `Skeleton` only where no component exists yet |
+| A part that may break | `ErrorBoundary` (`resetKey`, `fallback`, `onError`) | The page stays |
+| A step, an exam, a form with a bar that stays | `ActionBar` (`start`, `end`) | Not a `position: fixed` footer |
+| A question in the flow | `InlineConfirm` (`destructive`, `acknowledgement`), `useInlineConfirm()` | Not modal; `onConfirm` may be a promise |
+| Sign-in | `AuthLayout` (`brand`, `title`, `description`, `footer`, `aside`, `actions`, `align`) | It is the `<main>` |
+| A plate around one figure or chart | `Card` with its parts; `CardAction` ends the first line, `CardCaption` is a 12 px line at the foot | Not for a list of peers, never nested |
+
+## Moving around
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| A public site's bar | `SiteHeader` (`brand`, `navigation`, `actions`, `mobileMenu`), `NavigationMenu` for grouped links | |
+| An application | `SidebarProvider` with `Sidebar`, `SidebarInset` and their parts, or `WorkspaceShell` | See `layout.md`. Folded away, the rows leave the Tab order and `SidebarRail` or a `SidebarTrigger` brings them back; on a phone it is a sheet |
+| Its account and its theme | `SidebarAccount` (`theme`, `onThemeChange`) | |
+| Rows of navigation in a pane, a sheet, a popover | `SidebarMenu` with `SidebarMenuButton size="touch"` | No provider needed |
+| Which mailbox or project you are in | A `Popover` with a `nav` of those rows; for a short list a `DropdownMenu` of links | Not a `Select` |
+| Sections of a record, each at its address | `NavTabs`, `NavTab` (`current`, `count`) | |
+| Views of one subject on one page | `Tabs`, `TabsList` (`scrollable`), `TabsTrigger`, `TabsContent` | `orientation="vertical"` for a settings rail. Not for steps |
+| Where the page sits | `Breadcrumb` and its parts | It draws its own separators |
+| Numbered pages | `Pagination` | Only when the number means something |
+| The palette | `Command` in a `CommandDialog`, opened by a `CommandTrigger` (`keys={["mod", "K"]}`) and by `useHotkeys` | Real destinations; a row is a link with `render` |
+| Panes a person resizes | `ResizablePanelGroup`, `ResizablePanel`, `ResizableHandle` (`label`), from `@fabrials/ui/resizable` | The app installs `react-resizable-panels` |
+| The detail beside a list | `SidePanel` (`sheetBelow`, `minWidth`, `maxWidth`) | Docked where there is room, a sheet where there is not; a draft outlives the change |
 
 ## Controls
 
-| Component | Use for |
-| --- | --- |
-| `Button` | Actions. Variants `default` (ink, the primary), `accent` (Stormlight, one per view), `outline`, `secondary`, `ghost`, `destructive`, `link`; sizes `default` (40 px), `xs`, `sm`, `lg`, `touch` (at least 44 px on every pointer and in every density, for a screen where every action is a learner's or a phone's), `icon`, `icon-xs`, `icon-sm`, `icon-lg`, `icon-touch`; `loading` shows a spinner and blocks double presses, and `loadingLabel` is what it says meanwhile ("Saving") |
-| `Input`, `Textarea`, `Label` | Text fields and their names. A placeholder is not a name. `count` puts a counter under the field (`max`, `unit` `characters`, `words` or `graphemes`, `soft`): a soft limit never truncates, it says how far over ("12 over") and a polite region reads the crossing once. `countText`, `countLevel`, `countMilestone`, `countLimit` count the same way in your own box |
-| `Field` | Wires a label, hint and error to one control through a render prop; `required` (an asterisk, plus the word for a screen reader) and `optional`; `FieldContent`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldTitle`, `FieldSeparator` and `FieldCount` draw the same plate a piece at a time for a field laid out around other things, and `useField()` gives `{ id, describedBy, invalid }`. Validation stays in the host |
-| `Checkbox`, `Switch` | A choice saved with a form; a setting that applies now |
-| `Select` (`SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel`, `SelectSeparator`) | A closed list |
-| `NativeSelect`, `NativeSelectOption`, `NativeSelectOptGroup`, `NativeCheckbox` (`indeterminate`, `label`) | Long lists, phones (platform picker), forms that work without JavaScript |
-| `NativeRadioGroup` + `NativeRadio` (`label`; `layout="grid"` for swatches, `--fui-native-radio-min` on the group when the names are long) | Native radios in a fieldset with a legend; a disabled fieldset disables them |
-| `IconButton` (`label`, `tooltip`, `shortcut`, `textName`, `size="touch"` for a 44 px square on every pointer) | An icon-only button: 44 px, named, with a tooltip; a Base UI trigger can `render` it |
-| `Toolbar`, `ToolbarGroup`, `ToolbarSeparator`, `ToolbarButton` (`reveal`, `tier`) | One tab stop for a row of buttons; arrows, Home and End; labels appear and low-priority actions fold into a menu as the toolbar narrows |
-| `FileInput` (`label`, `onFilesChange`, `fileName`, `onClear`, `description`, `error`) | A file picker that is a button; the browser's "Choose File" is never shown |
-| `SearchInput` (`onValueChange`, `onClear`, `clearLabel`, `shortcut`, `loading`, `size`) | Search: a magnifier, a clear button with text; Escape clears first, then belongs to the page |
-| `PasswordInput` (`showLabel`, `capsLockLabel`, `autoComplete`, `size`) | Passwords: a reveal toggle with a fixed name (`aria-pressed`), a Caps Lock warning, hidden again on submit |
-| `NumberField` (`min`, `max`, `step`, `largeStep`, `format`, `locale`, `unit`) | Numbers on Base UI: steppers set into the well, tabular mono value, Home and End to the limits |
-| `Slider` (`aria-label` or `thumbLabels`, `label`, `unit`, `format`, `onValueCommitted`, `marks`, `showValue`, `locale`, `orientation`) | A value or a range: sunken track, Stormlight fill, raised fader cap, ruler marks. With `label` it is a row of name, track and value, and `unit` is written and spoken after the value; `onValueCommitted` fires once the drag or the key ends |
-| `SliderGroup` (`columns="auto"`) | Several sliders on one grid: names and values line up column by column; under 28rem of the group's own width each name goes above its track |
-| `InputOTP` (`length`, `validationType`, `onValueComplete`; `InputOTPGroup`, `InputOTPSlot`, `InputOTPSeparator`) | One-time codes on Base UI's OTP field: paste and autofill fill every slot |
-| `Textarea` (`autoResize`, `minRows`, `maxRows`) | Multi-line text; `autoResize` grows with the text, then scrolls |
-| `Dropzone` (`accept`, `multiple`, `maxSize`, `maxFiles`, `onFilesChange`, `onFilesRejected`, `error`; `acceptsFile`, `sortFiles`) | Dropped or chosen files; the file input sits in the button inside the well, refusals carry type, size or count |
-| `Calendar` (`mode` single or range, `selected`, `onSelect`, `disabled` matchers, `numberOfMonths`, `locale`, `today`) | A six-week grid with react-day-picker's prop names; arrows, Home, End and Page keys; today a Stormlight tick |
-| `DatePicker`, `DateRangePicker` (`value`, `onValueChange`, `disabledDates`, `format`, `name`, `clearable`) | A field-like trigger that opens the calendar; `toISODate` and `parseISODate` convert local days |
-| `FieldSet`, `FieldLegend`, `FieldGroup` | Grouped fields on a real fieldset; a legend styled as a subsection title with a hairline above; `layout="columns"` reflows by container |
-| `RadioGroup` + `RadioGroupItem` (or `Radio`) | One visible choice inside a form |
-| `ToggleGroup` + `ToggleGroupItem` (`size` `sm`, `default`, `lg`) | A segmented view or range next to what it changes; 44 px hit area on touch (`size="lg"` paints the whole height). A single-choice group slides one indicator to the pressed item |
-| `ThemeSwitcher` (`size`) | System, light or dark; the host stores the choice and sets the root class |
-| `MultiSelect` | Several values, for filters: a listbox with checkbox rows; the trigger sums them up (one name, or the first and a count) |
-| `Combobox` (`ComboboxRoot`, `ComboboxInput` (`showTrigger`, `showClear`, `triggerLabel`, `clearLabel`), `ComboboxContent` (`side`, `align`, `sideOffset`, `anchor`), `ComboboxList`, `ComboboxItem`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxLabel`, `ComboboxCollection`, `ComboboxSeparator`, `ComboboxChips`, `ComboboxChip` (`showRemove`, `removeLabel`), `ComboboxChipsInput`, `ComboboxValue`, `ComboboxTrigger`, `ComboboxClear`, `useComboboxAnchor`) | A text field filtering known values. The flat parts are the way in: `ComboboxContent` holds the portal, the positioner and the popup, so a page wires nothing; the same names on the `Combobox` object still work. `multiple` keeps the list open and ticks rows; the list is a portal in `<body>`, so a right-to-left page needs `dir` on the root, not on a wrapper |
-| `Toggle` (`pressed`, `defaultPressed`, `onPressedChange`, `size` `sm`, `default`, `lg`, `variant` `default`, `outline`, `plain`), `toggleVariants`, `badgeVariants`, `tabsListVariants` | One key that stays on, without a group (`ComposerToggle` is built on it). The three `*Variants` return the classes of a `Toggle`, a `Badge` and a `TabsList` for props you give, for a link, a cell or a tab you draw yourself; they live in a module without `"use client"` |
-| `FilterChip` | An active filter: name and value, and its own clear key (`href` or `onRemove`); focus moves on when one goes |
-| `InputGroup` (`InputGroupAddon`, `InputGroupInput`, `InputGroupTextarea`, `InputGroupText`, `InputGroupButton`) | A field with an attached addon or action |
-| `ButtonGroup` (`ButtonGroupText`, `ButtonGroupSeparator`) | Actions on the same subject; not a way to save space |
+All of them take `size` (`sm` 32, `default` 40, `lg` 44 px) and read the `Field` around them.
 
-```tsx
-<Toolbar aria-label="Message actions" variant="bar" sticky>
-  <ToolbarGroup aria-label="Respond">
-    <ToolbarButton label="Reply" variant="secondary" reveal="early"><Reply aria-hidden /></ToolbarButton>
-    <ToolbarButton label="Forward" reveal="middle" tier="low"><Forward aria-hidden /></ToolbarButton>
-  </ToolbarGroup>
-  <DropdownMenu>
-    <DropdownMenuTrigger render={<ToolbarButton label="More actions" tier="overflow"><Ellipsis aria-hidden /></ToolbarButton>} />
-    <DropdownMenuContent align="end">{/* the low tier, as menu items */}</DropdownMenuContent>
-  </DropdownMenu>
-</Toolbar>
-<IconButton label="Search" shortcut={["Ctrl", "K"]}><Search aria-hidden /></IconButton>
-<FileInput label="Choose a file" onFilesChange={setFiles} description="PDF, up to 5 MB." />
-```
-
-```tsx
-<Field label="Proxy key name" description="Shown in usage reports." error={error}>
-  {(props) => <Input {...props} value={name} onChange={(e) => setName(e.target.value)} />}
-</Field>
-<Button loading={saving} type="submit">Save key</Button>
-```
-
-## Overlays
-
-| Component | Use for |
-| --- | --- |
-| `Dialog` (`DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`, `DialogFooter`, `DialogActions`, `DialogClose`) | A modal task with a title and explicit actions. A `DialogBody` between header and footer gives a fixed header and footer with one scroller (a long title wraps, the primary action never scrolls away); `close="footer"` puts Close first in the footer (`closeVariant="outline"` on the content, or on one `DialogFooter`, when the product's secondary actions are outlines); in a window under 30rem tall the footer publishes its height so a focused field is never scrolled under it; `size` `wide`, `settings` or `full-narrow` (whole screen on a phone); `keepMounted` keeps typed text. Escape during an IME composition does not close it |
-| `AlertDialog` (`AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogCancel`, `AlertDialogAction`, `AlertDialogClose`) | Confirming a destructive or hard-to-undo action; the confirm button names the consequence |
-| `ConfirmDialog`, `ConfirmActionButton` | Confirm, then run an async action with a pending state and an inline error; `finalFocus` names where focus goes (its function gets `"confirmed"` or `"dismissed"`), for an action that removes its trigger |
-| `ConfirmProvider`, `useConfirm` | `const yes = await confirm({ title, description, destructive })`; mount the provider once. Without it the hook is `window.confirm`. Not for back, forward or unload guards |
-| `Sheet` (`SheetTrigger`, `SheetContent side="left", "right", "start" or "end"` (the last two follow the writing direction), `SheetHeader`, `SheetClose`, `SheetTitle`, `SheetDescription`, `SheetBody`, `SheetFooter`) | Filters, a quick record view, phone navigation. `SheetClose` is the corner key (`closeVariant` on the content, or on one footer, for an outline); `<Sheet modal={false}>` is a drawer beside the page (no scrim, no trap, an outside press keeps it open) for tools that stay open while people work; `SheetContent padding="none"`. A drawer under a header: `container` (hold the element in state), `initialFocus={false}`, `--fui-sheet-inset-block-start`, `--fui-sheet-z` and `--fui-sheet-width` on the content, and `<Sheet closeOnEscape="focus-inside">` so Escape closes it only from inside |
-| `DropdownMenu` (`DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuLabel`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`) | Actions for one record, from a button that names it |
-| `Tooltip` (`TooltipProvider`, `TooltipTrigger`, `TooltipContent`) | The name of an icon button, repeated for sighted users |
-| `Popover` (`PopoverTrigger`, `PopoverContent` (`keepMounted`), `PopoverHeader`, `PopoverTitle`, `PopoverDescription`, `PopoverClose`) | One small anchored choice. `PopoverClose` with no `render` is the corner X a dialog has (named by `label`, "Close"); put it last in the content so focus lands on the content first. A popover is never taller than the room Base UI measured: it scrolls inside, and `overflow-y: auto` now clips what a host drew outside its box |
-| `StatusPopover` | A one-sentence status in a header or toolbar (an icon, or an icon and a word, with `attention` `warning` or `danger`) that opens a popover with what to do about it; `compact` hides the word and keeps it in the name |
-| `HoverCard` (`HoverCardTrigger`, `HoverCardContent`) | A preview whose content is also reachable by keyboard |
-| `Command`, `CommandDialog` (`CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandShortcut`, `CommandSeparator`) | The Ctrl/Cmd K palette over real destinations (put a `Command` inside `CommandDialog`; 6 px corners, the selected row has the 2 px bar) |
-| `CommandTrigger` (`keys={["mod", "K"]}`, `compact`, `fit` for the width of its content in a group of automatic width (the actions of `SiteHeader` do it by themselves, icon only under 40rem), `variant`: `outline` for a launcher that looks like a field), `CommandOptionList`, `CommandOption` (`active`, `disabled`, `detail`, `group`, `reason`, `keys`) | The launcher of a palette (icon-only in the header's command slot under 12rem) and the rows of a palette you drive yourself with `aria-activedescendant`; a disabled row stays selectable so it can say why |
-
-Triggers take `render` to become a Fabrials button: `<DialogTrigger render={<Button variant="outline" />}>Rename</DialogTrigger>`.
-
-## Collections and content
-
-| Component | Use for |
-| --- | --- |
-| `Table` (`TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`) | Records. `aria-label` names the scroll region; `numeric` right-aligns figures; `stickyHeader` for long tables |
-| `ListBox` (`items`, `getKey`, `renderItem`, `selectionMode`, `selected`, `onAction`, `getTextValue`, `isDisabled`, `virtual`, `height`, `empty`) | Rows people choose from: one tab stop, arrows, Home, End, Page keys, type-ahead; rows are Item rows; `virtual` draws only what is on screen |
-| `VirtualList` (`items`, `getKey`, `renderItem`, `estimateSize`, `height`) | A plain list of thousands of rows of any height, measured as they appear |
-| `ContextMenu` (`ContextMenuTrigger`, `ContextMenuContent`, `ContextMenuItem` and the rest of shadcn's parts) | A row's actions at the pointer, the Menu key or Shift+F10; never the only way to an action |
-| `SidePanel` (`SidePanelHeader`, `SidePanelTitle`, `SidePanelClose`, `SidePanelBody`, `SidePanelFooter`; `width`, `minWidth`, `maxWidth`, `sheetBelow`) | The detail beside a list: docked, resizable from its edge, a modal sheet on a phone |
-| `Spreadsheet` (`workbook`, `sheet`, `height`, `locale`); `readSpreadsheet`, `readXlsx`, `csvToSheet`, `SpreadsheetError` from `@fabrials/ui/spreadsheet` | A read-only workbook: sticky letters and row numbers, frozen panes, merged cells, the address bar, sheet tabs, only the visible cells drawn; files read in the browser with no dependency |
-| `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`) | Peer panels on one page; not steps. `orientation="vertical"` is a rail (sidebar surface, 2 px Stormlight bar); `TabsList scrollable` (`true`, or `"narrow"` below 48rem) is one line that scrolls, snaps and keeps the selected tab in view |
-| `ItemGroup`, `Item` (`stretch`, `current`, `selected`, `unread`), `ItemLink`, `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemControl`, `ItemCheck`, `ItemUnread`, `ItemHeader`, `ItemFooter`, `ItemSeparator` | Records as rows: one stretched target, controls above it, a soft Stormlight fill and 2 px bar for the open record, the focus ring inside the row, the actions wrapping under the text in a narrow list |
-| `Badge` | A short status or fact as a 2 px tag with an optional square marker: `tone` `neutral`, `info`, `success`, `warning`, `danger`; `variant` `soft`, `outline` (facts such as a license or version), `solid`; `size` `sm`, `default`, `lg` (18, 20, 24 px); `dot` (`"hollow"` for an archived item) with `pulse` while live, `dotColor`, `truncate`; an icon child is 12 px, a number on its own a centred count; `render` for a tag that is a link or a button (`aria-pressed` for a label filter); `--fui-badge-solid` (tint, hairline, dot) and `--fui-badge-ink` (text) are public properties for a tag coloured by data, set on the badge itself (a class or `style`) |
-| `Alert` (`AlertTitle`, `AlertDescription`, `AlertAction`) | A status that stays on the page: `variant` `default`, `info`, `success`, `warning`, `destructive`, or `tone` (`neutral`, `info`, `success`, `warning`, `danger`, the name the rest of 0.12 uses, and it wins when both are given); `layout="inline"` for a one-line notice from 48rem of its own width (fills its container; not for status that refreshes). `onRetry` draws "Try again" and waits on a promise (`retrying` when the host owns it) while keeping focus where it was; `revealOnMount` scrolls an alert that appeared after the first paint into view, clear of a sticky header and an `ActionBar`. Do not pass `onRetry` when asking again cannot help |
-| `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`, `CardCaption`) | A plate: one bounded summary, a panel around a chart (4 px corners, no perimeter edge or resting shadow). `CardCaption` is the mono caption strip at its foot. Not for lists of peers, not nested |
-| `DescriptionList` (`DescriptionItem`, `DescriptionTerm`, `DescriptionDetails`) | A record's properties; `layout="auto"` stacks under 30rem of its own width |
-| `Disclosure`, `DisclosureSummary` (`count`, `chevron`, `size`), `DisclosurePanel` | A native `details`: 44 px summary, count in its name, panel always mounted, opens itself on an invalid field, no JavaScript |
-| `Accordion`, `Collapsible` | Short answers in place; reasoning, sources or long detail behind a named trigger. `Accordion variant="rows"` with `AccordionTrigger` `icon`, `aside` (tags outside the trigger), `headingLevel`, `headingRef` is a stack of independent tools whose bodies stay mounted |
-| `ScrollArea` (`fade`), `ScrollBar` | A region that scrolls without moving the page, only when that part must stay in place: a tab stop with its own ring while it overflows (name it), a slim round thumb, `fade` for edges with more behind them; `<ScrollBar orientation="horizontal" />` inside for a row |
-| `Loading`, `placeholderText`, `placeholderList`, `useLoading` | Paints the real components it wraps as their skeleton while `when` is true; placeholder copy and records; a hook for "inside a loading view" |
-| `Skeleton`, `Separator` | A block only where no component exists yet; a decorative break |
-| `Progress` (`ProgressLabel`, `ProgressValue`, `ProgressTrack`, `ProgressIndicator`) | A task that finishes: `label` names it and shows the value, `hint` gives counts and the time left, `tone` says how it ended; `size` `sm`, `default`, `lg` (4, 6, 8 px); `steps` for a task of known steps; `variant="ring"` (16, 24, 48 px) for a small place; no `value` while the total is on its way (the working light crosses it). 0 to 100 by default; pass `locale` with the page's language. `segments` is the bar of a plan or a quiz — named parts as wide as their `weight`, each `done`, `current`, `todo`, `correct`, `incorrect` or `skipped` — and `onSegmentSelect` makes each a button (the bar becomes a toolbar); `marks` puts ticks at their value with a spoken label. One bar uses one ladder: a plan or a quiz, never both |
-| `Avatar` (`AvatarImage`, `AvatarFallback`), `avatarInitials`, `avatarTint` | A person or account; `avatarInitials(name or address)` is the fallback text, on a tint of one of the five data hues picked from it (`tint={false}` for the neutral surface) |
-| `FileSize`, `formatBytes` | A byte count as people read it ("25 MB"); `FileSize` never throws while rendering |
-| `FileThumb`, `fileTypeLabel` | File previews and type tiles |
-| `TruncatedText` | One line that shows its full text in a tooltip only when cut |
-| `groupByRecency`, `RECENCY_LABELS` | Grouping a history by Today, Yesterday, Previous 7 days… |
-| `ImageViewerProvider` (`label`, `labels`, `thumbnails`, `renderMedia`, `actions`, `zoomOn`, `compact`, `dragToClose`, `onNearEnd`), `useImageViewer`, `ZoomableImage` (`src`, `full`, `group`, `ratio`, `credit`, `sourceUrl`, `downloadName`), `ImageViewerGroup` | One viewer for every picture below the provider, with nothing wired by hand: `ZoomableImage` is an `Image` that opens it (a real button named "Open {alt}"), and the pictures of one `ImageViewerGroup` open beside each other. Outside a provider it is a plain image, not a dead control, and `useImageViewer()` is `null`, so a piece can fall back |
-| `ImageViewer` (`items`, `index`, `onIndexChange`, `onClose`, `actions` `download`, `copy`, `dragToClose`, `zoomOn` `click` or `double`, `compact`, `returnFocus`) | The stage itself: a dark stage in both themes, the zoom and the swipe on the same maths as `ZoomPan`. A finger or a pen drags a fitted picture down and 96 px or a flick closes it (`actions` also copies the picture where the browser can); the thumbnail stands blurred under the full picture while it loads; `ViewerItem` takes `downloadName`, `credit` and `sourceUrl`, so a photo says where it comes from |
-| `MediaGrid` (`items`, `layout="gallery"`, `max`, `caption`, `footer`, `empty`, `hideBroken`, `onItemError`, `openWith="viewer"`), `MediaGridItem` (`caption`, `credit`, `sourceUrl`, `downloadName`, `width`, `height`) | The mosaic of four, or a gallery of up to eight with a lead tile; a broken tile leaves the grid and the viewer's set, and the caption is on the foot of the tile on hover, on focus and always on touch. A tile that is a button is described by its caption, never named by it |
-
-```tsx
-<Badge tone="success" dot>Synced</Badge>
-<Badge variant="outline">MIT</Badge>
-<StatusDot tone="warning" label="Needs a refresh" />
-```
-
-## Navigation
-
-| Component | Use for |
-| --- | --- |
-| `SiteHeader` | The top bar of a public site (see layout.md) |
-| `AppHeader` (`AppHeaderBrand`, `AppHeaderLogo`, `AppHeaderNav`, `AppHeaderLink`, `AppHeaderAction`, `AppHeaderLabel`, `AppHeaderCaret`, `AppHeaderPlaceholder`) | The top bar of an application: one 56 px row, no blur; modes follow the header's own width (48rem, 72rem, wrap at 19rem); the command slot is the container `command` with a definite width |
-| `NavSwitcher` (`NavSwitcherTrigger`, `NavSwitcherContent`, `NavSwitcherItem`, `NavSwitcherSeparator`) | "Where am I": a trigger with mark, title, description and tag, and a popover that is a `nav` list of links with `aria-current`, a status per item and a footer; `layout="block"` or `"inline"`; `contain={false}` lets its mark follow an ancestor container named `nav-switcher` (your pane) instead of its own trigger |
-| `ResizablePanelGroup`, `ResizablePanel`, `ResizableHandle` (`label`), `useResizableGroupRef` | Resizable panes: a hairline with a 3 px Stormlight line on hover, drag and focus; save in `onLayoutChanged` when `meta.isUserInteraction` (a double click reset counts) |
-| `NavigationMenu` (`NavigationMenuList`, `NavigationMenuItem`, `NavigationMenuTrigger`, `NavigationMenuContent`, `NavigationMenuLink`) | Grouped top-level links on public sites |
-| `Sidebar` family (`SidebarProvider`, `Sidebar`, `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarGroupContent`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton`, `SidebarMenuBadge`, `SidebarMenuSub`, `SidebarFooter`, `SidebarRail`, `SidebarTrigger`, `SidebarClose`, `SidebarSearch`, `SidebarAccount`, `SidebarInset`, `SidebarInsetHeader`, `SidebarInsetHeaderActions`, `SidebarInsetContent`, `SidebarMenuSkeleton`, `useSidebarSide`) | Persistent app navigation; a sheet below 768 px. The menu parts work without a provider: `size="touch"` is a 44 px row, the count goes inside the link. `SidebarProvider` takes `keyboardShortcut`, `persist` and `navigationKey` (any value that changes when the person navigates: the sheet closes on it, and the library imports no router). `Sidebar side="start"` or `"end"` follows the writing direction (`left` and `right` stay physical). `SidebarClose` is the sheet's 44 px close key (`sheetCloseButton` puts it in a row of its own), `SidebarSearch` is a `SearchInput` at the sidebar's size, and `SidebarAccount` is the account row with its menu (with `theme` and `onThemeChange` it ends with System, Light and Dark). `SidebarInsetHeader` is the 56 px bar of the inset (trigger, `title`, actions, `end`; `visibility="mobile"` by default) and `SidebarInset frame` makes the inset a column of the window with a scrolling `SidebarInsetContent` and a skip link. The current row is restyled with `--fui-sidebar-active-bar`, `-ink`, `-icon` and `-shadow`, never with a rule of your own |
-| `Breadcrumb` (`BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis`) | Where the page sits; also as `PageHeader` `eyebrow` |
-| `NavTabs`, `NavTab` | Linked sections of one record (`current`, `count`) |
-| `Pagination` (`PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis`) | Numbered pages, only when numbers mean something |
-| `Kbd` (`mod`), `KbdGroup` (`sequence`, `separator`), `useModifierKey` (a control's `shortcut` takes `{ keys, sequence: true }` for a sequence) | Flat shortcut hints; `mod` and the hook print Ctrl on the server and the command key on Apple after hydration; a sequence puts a translatable word between keys |
-
-## Composition and feedback
-
-| Component | Use for |
-| --- | --- |
-| `Spinner` (`variant` `ring`, `dots`, `bars`, `grid`, `line`) | An indeterminate wait, with text saying what is happening; square cells that light in turn, and a `line` as wide as a word for a row or a table cell |
-| `ShimmerText` (`tone`, `variant` `band`, `letters`) | A short pending label (plain text under reduced motion); `tone="light"` crosses it with the working light for an agent at work; `letters` steps the light a letter at a time, for reading and indexing |
-| `ScrambleText`, `useScramble` | Words that change in place (a step, a status, a heading): the new text scrambles into place once, never looping |
-| `Toaster`, `toast` | A completed action; mount `Toaster` once |
-| `Snippet`, `CopyButton` | Commands with copy; long lines wrap with a hanging indent |
-| `useCopy({ resetAfter, onCopied, onError })`, `CopyStatus`, `copyState` | Putting text on the clipboard and saying so, once for every key in the library: `status` is `idle`, `copied` (for `resetAfter` ms, 1600 by default) or `failed`; `copy` takes text or a function that makes it, never rejects and answers whether it worked, and its `write` replaces the clipboard write. `CopyStatus` is the live region beside the key (`role="status"`, or `live="polite"` for a key that is itself a button) and `copyState` is the machine as a pure function |
-| `EditableText` (`value`, `onCommit`, `editing`, `startOn`, `showTrigger`, `pending`, `maxLength`, `truncate`) | A title renamed where it is read: Enter commits, Escape cancels (and stops there), leaving the field commits, and an empty or unchanged text calls nobody. A promise keeps it pending and a rejection puts the old text back; the focus returns to what started it, and a row that is a link does not navigate while it is being renamed |
-| `OnScreenKeyboard` (`rows`, `target`, `onKey`, `dir`, `label`, `labels`), `useOnScreenKeyboard`, `insertAtCaret`, `backspaceAtCaret`, `neighbourKey` | A keyboard for a script the device's own lacks: one toolbar with one tab stop, the arrows moving by where the keys are on screen, and a press that never takes the focus from the field. The layout is your data (the package ships no language); `insertAtCaret` and `backspaceAtCaret` write at the caret for a React-controlled field, and `useOnScreenKeyboard` remembers whether it is up |
-| `Carousel` (`CarouselContent`, `CarouselItem`, `CarouselPrevious`, `CarouselNext`) | A sideways list of peers such as citations. It is a tab stop of its own (`tabIndex={-1}` leaves it out) and takes the arrow keys, Home and End only when focus is on it or on its two keys, never from a field inside a slide; a horizontal one follows the writing direction and a vertical one answers Up and Down. `labels` names the keys and each slide's place, and it needs `aria-label` or `aria-labelledby` (a development build warns without one) |
-
-## Metrics
-
-| Component | Use for |
-| --- | --- |
-| `Stat`, `StatGroup` | A figure (40 px condensed, label in mono) with `unit`, `delta`, `trend`, `deltaTone`, `hint`, optional `sparkline`, `meter={{ value, max, label }}` (a ruler under it), `loading` |
-| `SeriesChart` | Bar or line charts with a legend and an accessible table. `caption` names the plot. Tab to it and move the tooltip with arrows. Solid by default; opt into `texture="dither"` for greyscale. An explicit series `color` stays solid. `labels` (`chart`) and `locale` write words and numbers. Use `ChartLegend`, `LegendItem` and `Swatch` for a custom legend |
-| `ChartLegend`, `LegendItem`, `Swatch`, `ColorRamp` | The legend of a chart you draw yourself, static or working: `LegendItem` takes `label`, `color`, `pattern` and, when you want it, `onToggle` and `onOnly` (a button with `aria-pressed`). `ColorRamp` is a continuous key (`min`, `max`, `stops`, `steps`, `marks`): it is painted in cells sampled across the stops, never as a smooth gradient, because a ramp that encodes a value is data |
-| `Sparkline` | Shape only, next to its number |
-| `Meter` | A level that stays (quota, budget); warns at 75 % and 90 % by default. `variant="ruler"`: a scale of ticks inked to the value with a Stormlight mark (`ticks`, 40) |
-| `Readout` | A reading in the label voice (sync time, version, peak, id) that settles when its `value` changes; reads the final text to assistive technology |
-| `StatusDot` | A state as a dot and a word; `pulse` only while something is live or in progress |
-| `ActivityStrip`, `activityLevel` | Intensity cells (posts per day or hour) |
-| `Timeline`, `TimelineItem` | An event feed, newest first; `fresh` highlights a new item once |
-| `RelativeTime`, `formatRelativeTime`, `formatAbsoluteTime` | "3 minutes ago" with the exact date in a `time` element; `absoluteFormat` (options or a per-date function), `now` (fixed number stops the timer) and `timeZone` make it deterministic and hydration-exact |
-| `NumberTicker` | A total that is there at first paint and rolls, in 240 ms, when it changes (`rollIn` counts it up once from zero, for a page's one moment); jumps under reduced motion. The roll is a CSS transition on the column of digits, so the package installs no animation library. `locale` takes a tag or the provider's (`locale={true}` still means the device's and is deprecated); `...props` and `style` reach the root |
-
-Chart colours come from `--chart-1` to `--chart-6`; the first series reads as Stormlight.
-
-```tsx
-<StatGroup>
-  <Stat label="Requests" value="48,210" delta="+3.1%" trend="up" hint="vs previous 7 days" />
-  <Stat label="Tokens" value="92.4" unit="M" delta="−1.8%" trend="down" deltaTone="neutral" hint="vs previous 7 days" />
-</StatGroup>
-```
-
-## Page patterns
-
-| Component | Use for |
-| --- | --- |
-| `WorkspaceShell` | App shell with `navigation` and `header` slots and a skip link |
-| `PageHeader` | `title`, `description`, `actions`, `eyebrow` (sentence-case context such as a breadcrumb); `headingLevel`, `headingRef`, `headingProps` when a page above owns the h1 or code moves focus to the heading |
-| `SectionHeader` | `title`, `description`, `actions` for a section; `aside` puts a count or status tag beside the title, outside the heading; the same heading controls |
-| `CollectionToolbar` | `search`, `filters`, `actions`, with a group `label` |
-| `BulkActions` | `count` and actions; renders nothing until `count` is at least 1, or with `keepMounted` keeps the region (hidden actions, a visually hidden status that announces the first selection). When the status and the actions sit in different places (the status in a title row beside select-all, the actions in a form under it), lay them out with `BulkActionsRoot` (`count`, `keepMounted`, `regionLabel`), `BulkActionsStatus` and `BulkActionsContent` (`hidden`) |
-| `StatePanel` | `state` `loading`, `empty`, `error`, `stale`, `offline`, `success`; `title`, `description`, `actions`; `children` under the description and before the actions (suggestions as chips under an empty state); `align` `start` (default) or `center`; `size="sm"` (16 px, for embedded regions), `variant="inline"` (no border or tint, for overlays), `fill` (fills a region with a height and centres) |
-| `StatePage` | A whole page outside the shell that is only a state: `brand` (a link home), `code` ("404" in the label voice), `title`, `description`, `actions`, `children`, anchored to the gutter in the upper third. It is a `<main>` (`as="div"` where the host has one) at least the viewport tall and clear of the safe areas |
-| `ErrorState`, `BackButton` | A route or a region that failed: `onRetry` ("Try again"), `homeHref`, `actions`, and `error` or `reference` shown as "Reference abc123" with a copy key — only an error's `digest` is ever shown. `BackButton` goes back in history and to `fallbackHref` when there is none, through `onNavigate` when the host gives its router, and is a link with `render` |
-| `ActionBar` | The bar of a step, a form or a player: `start`, `children`, `end`, stuck to the block end of the scroll container over a hairline, with the safe area in its padding. It publishes `--fui-action-bar-size` on its parent, which `InlineConfirm` reads. A card around it clips with `overflow: clip`, never `hidden` |
-| `InlineConfirm`, `useInlineConfirm` | A question in place, not a modal: the safe answer takes focus, Escape is the safe answer, focus returns to the asking control, and `onConfirm` may be a promise (its spinner, the refusal shown inside the question). `acknowledgement` adds a box that must be ticked and says what is missing instead of disabling the answer. The page stays usable around it |
-| `Countdown`, `useCountdown` | A deadline, not a count: every reading is `deadline - now`, so a tab that slept shows the right time. `offset` corrects this device's clock; the digits are a `timer` that is not announced, and a polite region speaks at the marks (ten, five, two and one minute) and at the end. Tones `calm`, `low`, `urgent`; `formatCountdown`, `clockOffset` and `remainingMs` are pure |
-| `SettingsSection` | A settings row: `title`, `description`, `status`, controls as children; two columns from 36rem of its OWN width (`layout="stacked"` opts out), so it is right in a sheet, a dialog and a page; `headingLevel`, `headingRef`, `headingProps` |
-| `SuggestionCard`, `SuggestionGrid` | Prompts in an empty chat or workspace (grid on wide screens, a scroll row on narrow) |
-| `AuthLayout` | Sign-in, and the page's `<main>` (0.9): `brand`, `title`, `description`, form as children, `footer`, `aside`, `actions` (a corner control after the card in the DOM), `align` (`auto`: the card anchors to the start beside an aside, centres without one), `as="div"` where the host already has a `<main>`, other props (`id`, `aria-*`) on the landmark |
-
-```tsx
-<PageHeader
-  eyebrow={<Breadcrumb>…</Breadcrumb>}
-  title="Proxy keys"
-  description="Keys that route requests through this relay."
-  actions={<Button>Create key</Button>}
-/>
-<CollectionToolbar
-  label="Key filters"
-  search={<Input type="search" aria-label="Search keys" placeholder="Search keys…" />}
-  filters={<ToggleGroup aria-label="Status" value={[status]} onValueChange={(v) => v[0] && setStatus(v[0])}>…</ToggleGroup>}
-/>
-<BulkActions count={selected.length}><Button variant="destructive" size="sm">Revoke keys</Button></BulkActions>
-{rows.length ? <Table aria-label="Proxy keys">…</Table> : (
-  <StatePanel state="empty" title="No proxy keys yet" description="Create a key to route requests through this relay." actions={<Button>Create key</Button>} />
-)}
-```
-
-## Foundations and helpers
-
-The hooks and pure helpers a screen is built on. A hook is in a client module; every helper here is in a module without `"use client"`, so a Server Component can call it.
-
-| Component | Use for |
-| --- | --- |
-| `LocalTime` (`value`, `format` `time`, `message`, `dateTime`, `date`, `shortDate` or `Intl` options, `locale`, `timeZone`, `now`, `prefix`, `title`, `titleFormat`) | A `<time>` in the reader's zone and language. A server knows neither, so before hydration it renders a hidden stand-in of the same width: nothing moves and the server's clock is never shown. A `timeZone` makes both sides agree and removes the stand-in. `formatLocalTime` and `localTimeIso` are the pure half |
-| `useHydrated()` | False on the server and during hydration, true after. Anything that reads the device (a zone, a locale, a width) waits for it |
-| `useHotkeys(bindings, options)`, `matchHotkey`, `parseHotkey`, `isTypingTarget`, `isControlTarget`, `ariaKeyshortcuts` | One key handler with every guard a screen needs: an IME, a modifier the binding does not list, a repeat, a field with focus, Enter and Space on a control, an open dialog, popover, menu or select in front of the page, a `scope` ref, and any island marked `data-hotkeys="off"`. A binding that must work in an overlay too says `inOverlays: true`; shortcuts that live in a dialog take a `scope` inside it. A letter matches its physical key on a layout of another script; write chords as `"mod+k"`. Do not write your own `keydown` guards |
-| `useElementSize(ref?)` | The content-box size of an element, kept current by a `ResizeObserver` (0 by 0 on the server). The second argument reads another box (`clientWidth`, a scroll size) |
-| `useMediaQuery(query, serverValue = false)`, `useIsMobile(breakpoint = 768)` | A media query read through `useSyncExternalStore`, so the server and the first render agree. `useIsMobile` is the check the sidebar makes, exported |
-| `ErrorBoundary` (`fallback`, `resetKey`, `onError`, `onReset`, `labels`, `headingLevel`), `ErrorBoundaryFallback` | A part that must not take the page down. The default fallback is an inline `StatePanel state="error"` with "Try again", which puts focus at the start of the restored part; a new `resetKey` gives the children a fresh attempt. `ErrorBoundaryFallback` alone is a route's error file |
-| `useResolvedTokens(names, ref?)`, `resolveColor`, `colorToRgba`, `CHART_TOKENS` | Tokens as `#rrggbb` for what cannot read a custom property: a canvas, a chart library, a diagram renderer. Resolved for that element, and again when the theme or the system scheme changes; empty on the server |
-| `@fabrials/ui/export`: `downloadFile`, `serializeSvg`, `svgToPng`, `fileStem`, `copyImage`, `copyText`, `ExportError` | Downloading and copying what is already in the page, never the network. `serializeSvg` writes computed colours in plain sRGB so token colours survive in a file. Called with no DOM they throw an `ExportError` with a `code`, and `copyImage` must be called from the click itself |
-| `ForeignText` (`lang`, `dir`, `as`), `Bdi`, `dirOf`, `scriptDirection`, `isolate`, `interpolate` | A fragment in another language as `<bdi lang dir>`, so it keeps its own direction and does not reorder the line around it; `Bdi` for a name or a title whose language nobody knows; `dirOf("ar-EG")` for a tag; `isolate` for a place that takes only a string (an `aria-label`, a toast); `interpolate` for a translated message with markup in it. All render on the server |
-| `Announcer`, `useAnnounce()` | One polite and one assertive live region for a screen that must say something without moving focus: `announce("Draft saved")`, `announce("The connection was lost", { assertive: true })`. Mount one `Announcer` near the root; without it the hook makes its own |
-| `LabelsProvider` (`labels`, `locale`), `useLabels(scope, defaults, own)`, `useLocale`, `useProvidedLocale`, `plural`, `formatCount`, `localeTag` | A product sets the words of every component once, by scope, and the locale for everything inside; a component's own `labels` and `locale` props still win. `plural(count, forms, locale)` picks the form through `Intl.PluralRules` and writes the number in the locale's digits. A function cannot cross from a Server Component: render the provider in a client module of the product |
-| `ThemeProvider` (`defaultTheme`, `storageKey`, `attribute`, `themeColor`, `target`), `useTheme`, `themeInitScript`, `themeRuntime`, `themeConfig`, `THEME_STORAGE_KEY` | The choice and the storage the host had to write: `theme` is what was chosen, `resolvedTheme` what is painted, another tab follows through the `storage` event, and `themeInitScript(options)` in `<head>` applies it before the first paint. Never read the choice during render |
-| `useOverflowTabStop(ref)`, `overflows(node)` | A scroll region that is a tab stop only while it overflows, as `ScrollArea`, `Table` and the code pieces now are |
-| `useViewportInsets({ target, threshold })` | How much of the layout viewport the on-screen keyboard covers, published as `--fui-keyboard-inset`; `ActionBar` rises by it and `InlineConfirm` scrolls clear of it |
-| `useSlow(active, afterMs)` | True once the work has lasted long enough to be worth saying so |
-| `formatBytes`, `formatRelativeTime`, `formatAbsoluteTime`, `groupByRecency`, `avatarInitials`, `avatarTint`, `fileTypeLabel`, `acceptsFile`, `sortFiles`, `placeholderText`, `placeholderList`, `toISODate`, `parseISODate`, `activityLevel`, `languageMark`, `formatClock` | The pure helpers a Server Component can call. Importing a helper from a component module no longer drags `"use client"` into your page: 0.12 marks a module by its own directive |
-
-## Answers, steps and sound
-
-Screens that ask something, walk through it or make a sound. The host supplies the clip, the upload and the transcription; no URL is written in the packages.
-
-| Component | Use for |
-| --- | --- |
-| `ChoiceGroup` (`markers` `letters`, `numbers`, `none`; `multiple`, `shortcuts`, `orientation`, `columns`, `size`, `result`, `readOnly`, `labels`), `ChoiceOption` (`value`, `description`, `ruledOut`, `result`) | The answers to a question as tiles: Base UI radio semantics, or checkboxes with `multiple`; number or letter keys pick (announced through `aria-keyshortcuts`); a marked group is read-only and says right, wrong or missed in a word as well as a tint. An option's name is its own content, so an answer in another language keeps its `lang` |
-| `ChoiceFeedback` (`tone` `correct`, `incorrect`, `partial`, `neutral`) | What became of an answer, under its group: an `Alert` in the tone of the verdict, always `role="status"` — a wrong answer is not an emergency |
-| `RevealCard` (`front`, `back`, `revealed`, `label`, `revealLabel`, `shortcuts`, `children`), `RatingBar` (`options`, `onRate`, `label`, `shortcuts`, `once`, `resetKey`) | A card whose answer side is a live region: Space reveals, the answer rises in, and nothing flips (both sides stay in the layout). The ratings are buttons with a key, a word and what it means; `once` is on, so a rating cannot be taken twice by accident. Two `RatingBar`s on one screen answer to the same digit keys: leave the keys off the one that is not on screen |
-| `StepControls`, `useStepPlayer` | The bar of a sequence: previous, play or pause, next, reset, "Step 3 of 12" in the label voice and an optional speed, as one `Toolbar`. The player is the state machine (it waits while the page is hidden, and a step taken by hand pauses it); the counter is not a live region — the step is announced when a key changes it and when playing stops |
-| `MarkedText` (`text`, `ranges`, `severity`, `labels`, `locale`), `AnnotationList` (`items`), `TextDiff` (`before`, `after`, `parts`, `legend`) | Corrections and comparisons: numbered marks tied to a list, three line styles by severity so it reads without colour, and `<ins>`/`<del>` with spoken "Added" and "Removed". Out-of-range ranges clamp, a mark never cuts a character from its accent or an emoji, and a mark is described by its note's id. `segmentText`, `placeRanges`, `diffWords`, `wordTokens`, `graphemeBoundaries` are the pure half |
-| `useClipPlayer({ load, speeds, cache, onError })`, `ClipButton`, `SpeedToggle`, `ClipNote`, `ClipError`, `claimSound`, `releaseSound`, `silenceAll`, `holdsSound` | One sound at a time on the page, shared with `AudioPlayer`, `VideoPlayer`, the reader and the microphone: whoever starts stops the holder before. The host's `load` returns the blob and the library caches it; a clip that comes back late never plays over a newer one, and a refused clip is not asked for twice. `ClipButton`'s name never changes with its state, so a screen reader hears one button |
-| `useRecorder({ maxDurationMs, minDurationMs, getStream, ... })`, `RecorderPanel`, `RecorderPanelView` | A spoken answer: the take stays on the device with a URL to hear it, denied, no microphone, unsupported, busy and too short each say what to do, and it stops itself at the limit. `RecorderPanel` moves focus with the flow (Stop while recording, the primary action once there is a take); `RecorderPanelView` is the same surface with every state given to it, for a story or a test |
-| `useSpeech({ loadClip, lang, rate, fallback })`, `speakableText`, `speechChunks`, `matchVoice` | Reading an answer aloud: the host's clips a chunk at a time, the browser's voice when there is none, one reader at a time. Chunks split at sentence ends in Latin, Arabic, Chinese and Japanese, then commas, then spaces, never inside a word |
-
-```tsx
-<ChoiceGroup aria-labelledby="question" markers="letters" shortcuts value={picked} onValueChange={setPicked}>
-  <ChoiceOption value="a">La casa</ChoiceOption>
-  <ChoiceOption value="b" ruledOut>The house</ChoiceOption>
-</ChoiceGroup>
-<RevealCard label="Card 3 of 20" front={<ForeignText lang="ar">كتاب</ForeignText>} back="a book" onRevealedChange={setShown} />
-```
-
-## Documentation pieces
-
-| Component | Use for |
-| --- | --- |
-| `CodePanel` | A sample with `title` (file name), `language`, `lineNumbers`, `highlightLines`, `addedLines`, `removedLines`, `highlightWords`, `copyValue`; `bare` for inline; Shiki output as children replaces the built-in highlighter. `CodeLines` is its highlighted `code` element alone, for a frame of your own |
-| `CodeTabs` | Several versions of one sample (`items` with `value` and `label`) |
-| `PackageInstall` | One command for npm, pnpm, yarn and bun; the choice is shared by the page. `command` without the runner, `kind="install"` for a package |
-| `Files`, `Folder`, `File` | A file tree; `note`, `highlighted`, `defaultOpen` |
-| `highlightCode`, `packageCommand` | The pure helpers behind them (server-safe). The highlighter reads TS/JS/JSX, JSON, shell, CSS, HTML, Python, Rust, Go, SQL, YAML, TOML and diffs |
-| `LanguageIcon` (`language`), `languageMark` | A language's logo in its own colour, as CodePanel, CodeTabs and CodeBlock show it before the name; decorative, so the name or file always goes beside it. A plain glyph for SQL, JSON and languages without a shareable logo |
-
-```tsx
-<PackageInstall command="shadcn@latest add @fabrials/button" />
-<CodePanel title="app/globals.css" language="css" code={css} highlightLines={[3]} />
-<Files>
-  <Folder name="components" defaultOpen>
-    <File name="button.tsx" note="shim" highlighted />
-  </Folder>
-</Files>
-```
-
-## Brand
-
-| Component | Where | Rules |
+| Job | Use | Notes |
 | --- | --- | --- |
-| `DitherScene` | Optional illustration | Static by default. `variant="hero"` or `"full"`, `seed`, `cell`, `reveal` (ms). Position the parent |
-| `CornerMarks` | A figure explicitly styled as a technical drawing | Wraps one child; decorative crosses on its corners, never focusable |
-| `WorkingLight` | The light of work: a band that turns along the edge of the surface an agent works on, with a soft bloom outside | Render it only while something works, as the last child of a positioned surface; decorative (say the state in words too); a still edge under reduced motion, hidden in forced colors |
-| `GridGuides` | An illustration of the grid | First child of a positioned section; 12 dashed column guides on `--fui-page-padding`; hidden under 768 px, in forced colors and print |
-| `DitherBand` | Optional narrow illustration | At most one per view; height from `--fui-band-height` (4.5rem); on a card set `--fui-dither-bg: var(--card)` |
-| `ProductLockup` | Product name, text only by default | `product`, `tagline`, `size` `sm`, `md`, `lg`, optional `mark` |
-| `DitherCanvas` | The engine for a product's own field (telemetry, a night sky), a scene you draw or a picture | `ramp`, `field`, `order="ramp"`, `cell`, `reveal`, `paintKey`; also `paint` (`(context, size, theme)`: gradients and shapes at the canvas's working resolution, which must stay stable or be keyed by `paintKey`) and `source` (a picture, dithered onto the same ramp: `fit`, `tone`, `mode` `ramp` or `channels`, `levels`, `after` for crisp pixels, `onError` for a picture that cannot be read). `source` wins over `paint`, `paint` over `field`; with a picture the canvas stays invisible until it arrives. Paints once, never loops, and `reveal` animates a field only |
+| An action | `Button` (`default` ink, `outline`, `secondary`, `ghost`, `accent` once per view, `destructive`, `link`; `loading`, `loadingLabel`) | |
+| An action with only an icon | `IconButton` (`label`, `shortcut`) | It is named and brings its tooltip |
+| Several actions people arrow through | `Toolbar`, `ToolbarGroup`, `ToolbarButton` (`reveal`, `tier`), `ToolbarSeparator` | One tab stop. The low tier folds into a menu as it narrows |
+| Actions on one subject, joined | `ButtonGroup` | Not a way to save space |
+| A field with its name, hint and error | `Field` (`label`, `description`, `error`, `required`, `optional`, `disabled`) around the control | `<Field label="Email" error={error}><Input type="email" /></Field>`. A function child or `useField()` for a control of your own; `FieldLabel`, `FieldDescription`, `FieldError` one at a time |
+| A group of fields | `FieldSet`, `FieldLegend`, `FieldGroup` | Not a box per group |
+| Words | `Input`, `Textarea` (`autoResize`, `minRows`, `maxRows`, `count`) | A placeholder is not a name |
+| Words with something attached | `InputGroup`, `InputGroupAddon`, `InputGroupInput`, `InputGroupButton` | |
+| Search | `SearchInput` (`shortcut`, `loading`, `onClear`) | |
+| A password, a code | `PasswordInput`, `InputOTP` (`length`, `onValueComplete`) | |
+| A number to type or step, or picked by feel | `NumberField` (`min`, `max`, `step`, `format`, `unit`); `Slider` (`label`, `unit`, `marks`; an array for a range), `SliderGroup` | |
+| A choice from a list | `Select` (`SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`); `NativeSelect` on a phone or without JavaScript | |
+| Several values, for a filter | `MultiSelect` | |
+| A value found by typing | `Combobox` with its flat parts (`ComboboxRoot`, `ComboboxInput`, `ComboboxContent`, `ComboboxList`, `ComboboxItem`, `ComboboxEmpty`; `ComboboxChips` for several) | |
+| One visible choice | `RadioGroup` with `RadioGroupItem` (`label`, `description`); `NativeRadioGroup` | |
+| A view or a range, next to what it changes | `ToggleGroup`, `ToggleGroupItem`; `Toggle` for one key that stays on | Not `Tabs` |
+| Saved with a form; applied now | `Checkbox`; `Switch` (`label`, `description`; `labelPosition="start"` in a row of settings) | The words are part of the target: no `<label>` around it |
+| The theme | `ThemeSwitcher`, `ThemeProvider`, `useTheme`, `themeInitScript` | |
+| A day, a range | `DatePicker`, `DateRangePicker` (`name` posts `yyyy-mm-dd`), `Calendar` on show | |
+| A file | `FileInput` (a button), `Dropzone` (`accept`, `maxSize`, `onFilesRejected`), `DropOverlay` over an area that takes a drop | |
+| A filter that is on | `FilterChip` (`onRemove` or `href`) | |
+| A title renamed where it is read | `EditableText` (`value`, `onCommit`) | Enter commits, Escape cancels |
 
-Pure helpers in `@fabrials/ui/dither`: `paintRampField`, `STORM_RAMP`, `stormField`, `stormBandField`, `fbm`, `valueNoise`, `DITHER_BACKGROUND`.
+## Over the page
 
-`MoonPhase` and `Starfield` are the only sanctioned glow and continuous motion outside work, for sign-in and landing surfaces only; they stop under reduced motion. The working light is the other one, and only while something works.
+| Job | Use | Notes |
+| --- | --- | --- |
+| A task with a title and actions | `Dialog` and its parts | `DialogBody` keeps the header and the footer in place. The submit of its form is `<Button type="submit" form={id}>` in the footer. `size="full-narrow"` fills a phone |
+| A settings dialog with many sections | `Tabs orientation="vertical"` in a `DialogBody scroll={false} padding="none"` | Many tabs on a phone: `TabsList scrollable` |
+| Confirming something that is lost | `ConfirmDialog` (runs the action and says its failure), `useConfirm()` to await an answer, `AlertDialog` to compose your own | The confirm button names the consequence |
+| Filters, a quick record, a phone's navigation | `Sheet` (`modal={false}` for a panel beside the page; `side` on `SheetContent`) | |
+| A few settings or a short form on a phone | `Drawer`, and a `Dialog` where there is room | One body serves both; it goes with the finger |
+| The actions of a record | `DropdownMenu` on a button that names it; `ContextMenu` for the same ones at the pointer | A row that destroys is `variant="destructive"`; a `DropdownMenuLabel` stands in a `DropdownMenuGroup`, or the menu throws; never only a right click |
+| A few choices or one thing to read, beside its button | `Popover` (`PopoverClose` last) | Also a status that takes a sentence, behind an icon |
+| What a control does not say | `Tooltip` | A touch screen shows none, so nothing essential |
+| What is behind a link | `HoverCard` | The page behind holds the same |
+| Something that just happened | `toast`, with one `Toaster` mounted | An error and a notice with an action stay until they are closed. `toast.promise` for work |
+| A notice that stays in the page | `Alert` (`tone`, `onRetry`; `layout="inline"` for one line) | |
 
-## `@fabrials/ai-ui`
+## Records and facts
 
-Presentational only: the host supplies data, rendering, uploads, transcription and network. Import its CSS.
+| Job | Use | Notes |
+| --- | --- | --- |
+| Records to compare | `Table` (`stickyHeader`) and its parts (`numeric` on a `TableHead` or `TableCell`, `scope="row"`) | Named with `aria-label`; it scrolls inside itself |
+| Records to scan and open | `ItemGroup`, `Item` (`stretch`, `current`, `selected`, `unread`), `ItemLink`, `ItemMedia`, `ItemContent`, `ItemActions` | One stretched target with the controls above it |
+| Rows people choose from | `ListBox` (`selectionMode`, `onAction`, `getTextValue`; `virtual` for thousands) | Not a checkbox per row for one choice |
+| Thousands of rows | `VirtualList`, or `ListBox virtual` | |
+| The properties of a record | `DescriptionList` | |
+| What happened, newest first | `Timeline`, `TimelineItem` (`tone`, `icon`, `fresh`) | |
+| Detail in place | `Disclosure` (a row with its chevron; `size="sm"` on `DisclosureSummary` for a short line); `Accordion` for questions and answers; `Collapsible` for a panel a button of yours opens | |
+| A region that scrolls by itself | `ScrollArea` (`fade`) | Named, and only when that part must stay in place |
+| A state | `StatusDot` (`tone`, `label`, `hollow`, `pulse` while live) | |
+| A fact | `Badge` (`tone`, `variant`, `size`; `--fui-badge-solid` for a colour that is data) | Not a wrapper for every count |
+| A figure | `Stat` (`unit`, `delta`, `trend`, `hint`, `meter`) in a `StatGroup` | When it changes a decision |
+| A level with a real limit | `Meter` (`warnAt`, `dangerAt`; `variant="ruler"`) | It stays; `Progress` ends |
+| A task that ends | `Progress` (`label`, `hint`, `steps`, `variant="ring"`) | Without a value only until the total is known |
+| Something works | `Spinner` with words, `Button loading`, `ShimmerText` for the words themselves | One per line |
+| Activity by day or hour | `ActivityStrip` | |
+| A moment | `LocalTime` in the reader's zone, `RelativeTime` for "3 minutes ago", `Countdown` to a deadline | Never `toLocaleTimeString()` while rendering |
+| A number that changes in view | `NumberTicker` (`format` includes the currency or unit) | Only changed digits turn, and never under reduced motion |
+| Text that may not fit | `TruncatedText` | |
+| A person | `Avatar`, `AvatarGroup` (`max`) | The name beside it |
+| A key | `Kbd` (`mod`), `KbdGroup`, `useModifierKey` | |
 
-| Component | Use for |
-| --- | --- |
-| `Conversation` (`anchor` `end` or `start`, `stickKey`, `threshold`, `actionsRef`), `ConversationContent` (`measure`, `align`, `label`, `live`, `columnClassName`), `ConversationFooter`, `ConversationEmpty`, `ConversationScrollButton`, `ConversationCheckpoints`, `ConversationCheckpoint`, `useConversation`, `useConversationCheckpoint` | The log a chat fills: it opens at the latest message without animating there, follows an answer as it grows, and lets go the moment the reader scrolls or selects. `stickKey` (the message count) pulls it back when they send. `ConversationContent measure` gives an answer the width of its text up to 52rem and the whole column for a table or code; `ConversationFooter` docks the composer and publishes `--fui-conversation-footer-size`. The jump key names what arrived ("Jump to latest, 3 new messages"), and the rail is the reader's own messages. Nothing is announced by default; say the finished answer through `useAnnounce` |
-| `ChatMessage` (`from` `user`, `assistant`, `system`; `actions`; `streaming`), `MessageActions`, `MessageAction`, `CopyMessageAction`, `EditMessageAction`, `MessageTimestamp` (`date`, `locale`, `timeZone`, `format`) | A turn with its actions; while an answer arrives, `streaming` ends it in a caret of the working light and makes it `aria-busy`. `MessageTimestamp date` writes the instant in the reader's zone through `LocalTime`, with a hidden stand-in before hydration (`dateTime` and `label` stay for a host that formats its own) |
-| `EditableMessage` (`value`, `onSubmit`, `onCancel`, `label`, `hint`, `maxLength`, `returnFocusRef`, `labels`) | A sent message edited where it stands, in the bubble it replaces: Enter is a new line and Ctrl or ⌘ with Enter sends, an empty or unchanged draft cannot be sent and the hint says why, and Escape stops there so a sheet around it does not close |
-| `ChatComposer` (`onSubmit`, `status` `ready`, `submitting`, `streaming`, `onStop`, `tools`, `attachments`, `working`), `ComposerToggle`, `ComposerButton`, `ComposerSelect`, `ComposerMenu` | The message field; the working light runs along its edge while the agent answers. `ComposerSelect` picks a value in a pill (its name is "Reasoning effort: High", and the pill carries the tint when it is not the default) and `ComposerMenu` opens a menu of your items in the same pill; both are the library's `Select` and `DropdownMenu`, so the keyboard comes with them, and in a narrow composer the select keeps its mark and drops its words |
-| `useAttachments({ upload, accept, maxSize, maxFiles, concurrency, pageDrop, onReject, onError })`, `DropOverlay`, `Attachments`, `AttachmentChip` | The files of a composer and their way up: the host's `upload` receives a `signal` and an `onProgress`, three go at once, `waitForUploads()` resolves the snapshot that was there when it was called (and rejects with one `AttachmentsError` naming every file that failed), and `items` is the shape `<Attachments items>` takes (a queued file looks busy there; `entries` knows the difference). `DropOverlay` is the panel over the area that takes a drop — give its `onDrop` or the hook's `pageDrop`, never both, or a drop is added twice |
-| `CodeBlock` (`code`, `language`, `filename`, `lineNumbers`, `highlightLines`, `addedLines`, `removedLines`, `highlightWords`, `wrap`, `download`, `actions`) and the `.fui-markdown` class | The code in an answer, highlighted in CodePanel's inks on its plate, with copy and download; `.fui-markdown` styles the rest of rendered markdown (task lists, keys, marks, tables, footnotes, details). Map a renderer's fenced code to `CodeBlock`; name a task's box with a `label` |
-| `MarkdownCallout` (`kind`, `title`, `icon`, `labels`) and `.fui-callout` | A note, a tip or a warning in an answer: nine kinds, each settling on one house tone as a tint on a plate, never a coloured side bar. A host's own renderer writes the same classes with `data-kind` and an `aria-label`, with no React at all |
-| `@fabrials/ai-ui/markdown`: `calloutOf`, `calloutKind`, `CALLOUT_KINDS`, `textDirection`, `normalizeMath` | The pure half a host wires into its own pipeline (a remark plugin, a string pass, a build step): it reads `> [!TIP]` into a kind and a title, decides a paragraph's direction from its first strong letter, and normalises `\(…\)` to `$…$` without touching code or a price. Imports nothing, not even `@fabrials/ui` |
-| `ToolCall` (`name`, `state` `pending`, `running`, `done`, `error`, `denied`, `input`, `output`, `error`, `duration`, `icon`), `toolCallLabel`, `toolPayload` | A tool call in an answer, on `ActivityDisclosure`: the state in words and the library's mark (an orbit while it runs, a tick or a cross when it settles), JSON in a code well, and it opens by itself only on error, where the reason is what a reader wants |
-| `SuggestionChips` (`items`, `onSelect`, `disabled`, `label`, `icon`) | Follow-ups under an answer: a wrapping row of soft tags that are buttons, one tab stop with the arrows, Home and End, `lang` and `dir` per chip, and a chip that arrives after the first paint rises in |
-| `ZoomPan` (`minScale`, `maxScale`, `defaultScale`, `scale`, `interactive`, `wheel`, `label`, `controls`, `ref`) | A viewport that zooms and pans anything on the viewer's maths: the wheel steps around the pointer, two fingers pinch, `interactive={false}` inside a page that scrolls, and the box keeps the height of the content at scale 1 so zooming does not make the frame grow |
-| `ReadAloudAction` (`text`, `lang`, `loadClip`, `speech`, `labels`) | The message action that reads an answer aloud, the same look as copy: `aria-pressed` while it reads, one reader at a time, and nothing at all in a browser that cannot speak and with no loader |
-| `CitationProvider`, `CitationChip`, `Sources`, `SourceCard`, `SourceFavicon`, `LinkWithPreview`, `LinkPreviewCard` | Numbered citations and their sources |
-| `ActivityDisclosure`, `ReasoningDisclosure`, `SearchStepsDisclosure`, `SearchStepList`, `ActivityIcon` | Reasoning, search steps and tool activity inside an answer; while live the label carries the working light and the time counts (`timer`, `startedAt`) |
-| `AgentThinking` (`activity` `thinking`, `searching`, `reading`, `writing`, `running`, `rendering`, `uploading`; `label`, `status` `working`, `done`, `failed`, `tone`, `timer`, `startedAt`, `endedAt`), `AgentMark` (`variant`, `outcome`) | The line that says an agent is working on a reply, with a mark per kind of work so the states read apart at a glance, settling on a tick or a cross; the mark alone for a dense row |
-| `TaskList` (`tasks` with `status` `pending`, `running`, `done`, `failed`, `skipped`, `detail`, `meta`, `activity`; `title`, `labels`) | The steps of an agent's plan as they are worked through; the running step shows the mark of its kind of work |
-| `SourceTally` (`sources`, `label`, `max`, `faviconUrl`) | The sources a search has found so far, with an `AgentThinking activity="searching"` beside it; `Progress variant="scan"` under a search field while results load |
-| `GenerationFrame` (`status` `queued`, `generating`, `done`, `failed`; `effect` `ripple`, `refine`, `scan`; `kind` `image`, `document`, `video`; `progress`, `src`, `poster`, `alt`, `aspectRatio`, `error`, `actions`, `downloadName`, `onOpen`, `prompt`, `children`) | A picture, a document or a video being made, and what arrives. `actions` (`["download", "copy"]` or your own keys) shows over the finished picture; `onOpen` makes it a button that opens a viewer; `prompt` says what was asked for while it is made |
-| `ContextMeter` (`parts`, `limit`, `warnAt`, `dangerAt`, `format`, `unit`) | How full an agent's context window (or any budget) is |
-| `VoiceInputButton`, `VoiceInputButtonView` | Dictation, now built on `useRecorder`; the microphone is requested only after a press, and `unsupportedFallback` is what a browser that cannot record shows instead of nothing |
-| `ProviderIcon`, `providerBrand` | Marks of AI providers and coding agents; third-party marks keep their colours |
-| `ProviderCard`, `BalanceCard`, `ResetInventory`, `ObservationStatus`, `RoutingExplanation`, `RoutingPolicyForm` | Provider accounts, balances, resets, routing |
-| `SynchronizedAccounts`, `LinkedAccountUsage`, `ConsumptionView`, `SynchronizedConsumption`, `PrivateHistoryView` | Usage and history presentation |
-| `ApiKeyForm`, `ApiKeyFields`, `HostedMigration`, `MigrationReviewDetails` | Key enrolment and hosted migration |
+## Voice
 
-The sixteen pieces of accounts and usage (the last three rows) take `labels` (English defaults, exported as `providerCardLabels`, `synchronizedAccountsLabels` and the rest so a host can spread and translate one), `headingLevel`, `className` and rest props, and `locale` wherever a number, a date or a currency is written. `labels` and `locale` go together: a translated screen with no `locale` still writes its numbers and its dates in the machine's language, and a server and a browser rarely agree on that. `now` fixes the clock in `ResetInventory`, `SynchronizedAccounts` and `HostedMigration`.
+| Job | Use | Notes |
+| --- | --- | --- |
+| Dictate into a composer | `VoiceInputButton` (`onTranscript`, `unsupportedFallback`), `insertDictation` | One key, last in `tools`: it opens into the room its row has left |
+| A spoken answer to keep, listen to and send | `useRecorder` with `RecorderPanel` (`fallback`) | One row of one height. The take stays on the device until the host sends it |
+| A voice at work over the page it was called from | `LivePill` (`state`, `label`, `text`, `settled`, `level`) | The host places it, opens and closes it with a key, and owns Escape |
+| Words as they are heard | `LiveText` (`text`, `settled`, `done`) | Pass all the text so far; a word on screen never moves, and those after `settled` (`committed.length`) are muted because they can still be corrected |
+| A level, many times a second | `createSignal` with `SignalMeter` | Never copy a level into state |
+| A clip, a sentence read aloud | `ClipButton` (`player` from `useClipPlayer({ load })`), `useSpeech` | One sounds at a time on the page |
+
+## Words, numbers and time
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| A product in another language | `LabelsProvider` (`labels`, `locale`) once, with the object in a constant | A component's own `labels` still wins |
+| Your own piece with words | `useLabels(scope, defaults, own)`, `useLocale(own)` | |
+| A count, money, a size | `formatCount(n, locale)`, `formatMoney(n, { currency })`, `formatBytes(n)` | The value first, the options after it, English when no language is given |
+| A length of time | `formatDuration(ms, { style })`: 1:04:59, `short` 1h 04m, `spoken` | |
+| A date in text | `formatDate(value, { format, locale, timeZone })`, `formatRelativeTime(date, { now })` | On the page itself, `LocalTime` and `RelativeTime` |
+| One or many | `plural(count, { one, other }, locale)` | Never `n === 1 ? …` |
+| Another format | `Intl.NumberFormat`, `Intl.DateTimeFormat` or `Intl.RelativeTimeFormat` | Reuse an instance for a list of values |
+| Text in another language | `ForeignText` (`lang`), `Bdi` when nobody knows which; `isolate` for a string; `interpolate` for a sentence with pieces in it | |
+| A right-to-left app | `dir="rtl"` on the root and `DirectionProvider direction="rtl"` | Both |
+
+## Behaviour without a look
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| Keys of a page | `useHotkeys({ "mod+k": handler })` | It already leaves alone a field, an open dialog and a composition |
+| Copying and saying so | `useCopy` with `CopyStatus` | |
+| Saying something without moving the focus | `Announcer` once, `useAnnounce()` | |
+| Asking and waiting for the answer | `useConfirm()` over the page, `useInlineConfirm()` in it | |
+| A question to the browser | `useMediaQuery`, `useIsMobile`, `useReducedMotion`, `useHydrated`, `useElementSize` | None reads the browser while the server renders |
+| The time, kept once for the page | `useClock(everyMs)` | It stops while the page is hidden |
+| Tokens for a canvas or another library | `useResolvedTokens(names)`, `resolveColor` | |
+| A file, a picture, a drawing to the reader | `downloadFile`, `svgToPng`, `copyImage`, `copyText` from `@fabrials/ui/export` | |
+
+## Figures, dates and files
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| A trend | `SeriesChart` (`data`, `xKey`, `series`, `caption`; `kind` `bar`, `line`, `lineType`, `stacked`, `yFormat`) | `null` for what was not measured, never 0. Six colours, the last one grey: put what is left over in one series, "Other" |
+| The legend of a chart you draw yourself | `ChartLegend`, `LegendItem` (`label`, `color`, `onOnly`, `onToggle`), `Swatch`; `ColorRamp` for a heat map | |
+| A month on show | `Calendar` | In a form it is a `DatePicker` |
+| A workbook or a CSV to read | `Spreadsheet` with `readSpreadsheet` from `@fabrials/ui/spreadsheet` | Read in the browser, only the cells on screen are drawn |
+| Peers side by side, such as citations | `Carousel` and its parts, from `@fabrials/ui/carousel` | The app installs `embla-carousel-react`. Its keys are inside the region: it needs no margin of yours. Not for a page's main content |
+
+## A conversation
 
 ```tsx
-import { ChatComposer, ChatMessage, CopyMessageAction, MessageActions } from "@fabrials/ai-ui";
-
-<ChatMessage from="assistant" actions={<MessageActions><CopyMessageAction text={text} /></MessageActions>}>
-  <div className="fui-markdown">{rendered}</div>
-</ChatMessage>
-<ChatComposer status={status} onSubmit={send} onStop={stop} placeholder="Ask about this account" />
+<Conversation stickKey={sentId}>
+  <ConversationContent measure>
+    <ChatMessage from="user">…</ChatMessage>
+    <ChatMessage from="assistant" streaming={arriving} actions={<MessageActions>…</MessageActions>}>
+      <div className="fui-markdown">…</div>
+    </ChatMessage>
+  </ConversationContent>
+  <ConversationScrollButton />
+  <ConversationFooter>
+    <ChatComposer status={status} onSubmit={send} onStop={stop} placeholder="Ask about this account" />
+  </ConversationFooter>
+</Conversation>
 ```
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| The log and its composer | `Conversation` (`stickKey`, `turnAnchor`, `anchor`), `ConversationContent` (`measure`, `align`), `ConversationScrollButton`, `ConversationFooter` | It fills its parent, which has a height. Change `stickKey` when the reader sends. Never an effect of yours that scrolls to the end |
+| Before the first message | `ConversationEmpty` (`title`, `description`, `icon`) inside `ConversationContent`, with the first questions as its children | |
+| The way back to a question in a long talk | `ConversationCheckpoints`, and a `ConversationCheckpoint` round each question | |
+| A message | `ChatMessage` (`from`, `actions`, `pinActions`, `streaming`, `caret`, `error`) | `error` is one sentence: what went wrong with it. `caret={false}` only when your renderer fades each new word in; the story of `ChatMessage` has the recipe for Streamdown |
+| The keys under it | `MessageActions` with `CopyMessageAction`, `EditMessageAction`, `ReadAloudAction` or a `MessageAction` of yours; `MessageTimestamp` | |
+| A question written again | `EditableMessage` (`value`, `onSubmit`, `onCancel`, `hint`, `returnFocusRef`) | In the place of the message |
+| The field | `ChatComposer` (`onSubmit`, `status`, `onStop`, `tools`, `attachments`, `queueWhileBusy`, `submitOnEnter`) | `status` is `submitting` until the first word and `streaming` after it |
+| What stands under the field | `ComposerButton`, `ComposerToggle`, `ComposerSelect`, `ComposerMenu`, `VoiceInputButton` in `tools` | |
+| Files | `useAttachments({ upload, accept, maxSize, maxFiles })`, `Attachments` (`items`) in the composer or the message, `DropOverlay` round the conversation | The upload is yours; the queue, the progress and the retries are not |
+| Numbered sources | `CitationProvider` (`sources`, `previewLoader`) round the answer, `CitationChip` in it, `Sources` under it; `LinkWithPreview` for a link | `previewLoader` returns `null` for a page without a preview and throws when it could not ask. Keep it in a constant |
+| Follow-ups | `SuggestionChips` (`items`, `onSelect`) | Three or four |
+| A note, a tip or a warning in an answer | `MarkdownCallout` (`kind`, `title`) | |
+
+## An agent at work
+
+What an agent does is a row, and the rows of an answer stand straight inside its `ChatMessage`, one after the other, so they read as one list.
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| It works and there is nothing to read yet | `AgentThinking` (`activity` `thinking`, `searching`, `reading`, `writing`, `running`, `rendering`, `uploading`; `label`, `timer`) | One line where the answer will be. The words say what it does and the light is on the mark |
+| Its reasoning, a search, any other work | `ReasoningDisclosure`, `SearchStepsDisclosure` (`steps`, `sourceCount`), `ActivityDisclosure` | They open and close by themselves until the reader touches them |
+| A call of a tool | `ToolCall` (`name`, `state` `pending`, `approval`, `running`, `done`, `error`, `denied`; `input`, `output`, `error`, `duration`, `actions`) | Pass a command as a string |
+| A call that asks before it runs | `ToolCall state="approval"` with the answers in `actions` | It opens on what would run. Never a dialog for it |
+| The steps of its plan | `TaskList` (`tasks`, `title`) | |
+| A picture or a video being made | `GenerationFrame` (`status`, `kind`, `progress`, `aspectRatio`, `alt`, `error`, `actions`, `onOpen`) | In the shape of the result from the start. A document being written is a `ChatMessage` |
+| How full its context window is | `ContextMeter` (`parts`, `limit`, `warnAt`, `dangerAt`) | |
+| The surface it works on | `WorkingLight` as the last child of a positioned box | One light on a screen |
+| A mark in a dense row | `AgentMark` (`variant` `wave`, `orbit`; `outcome`) | Beside words that say the same |
+
+## Accounts and usage
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| How much is left of each limit, and when it comes back | `ProviderCard` (`provider`; `children` for a foot of yours) | An amount without a known limit has no bar |
+| The same in a card of yours, with its own name and actions | `ProviderReadings` (`provider`) for all of it; `ResetInventory`, `BalanceCard`, `ObservationStatus` (how old the reading is) for one fact | None has a plate |
+| What other machines report | `SynchronizedAccounts`; `LinkedAccountUsage` as rows inside the card of an account | |
+| What was used | `SynchronizedConsumption` (`load`, in a `useCallback`), or `ConsumptionView` with the data | Three figures and one breakdown |
+| The readings one by one | `PrivateHistoryView` (`fetchPage`) | |
+| A key for an account | `ApiKeyFields` in a `<form>` of yours (`pending`, `error`) | |
+| Moving accounts to another machine | `HostedMigration`, `MigrationReviewDetails` | |
+| The mark of a provider | `ProviderIcon` (`size`, or what your CSS says), `providerBrand` | Hidden from a screen reader: write the name beside it |
+
+They take `locale` where a number or a date is written, and `now` where there is a moment, for a test or a picture. The ones with a title take `headingLevel`. Their words are the scope `accounts` of `LabelsProvider`. Times are the reader's: pass `timeZone` only when the zone is part of what is said.
+
+## Code and documentation
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| A sample of code | `CodePanel` (`code`, `language`, `title`, `lineNumbers`, `highlightLines`, `addedLines`, `removedLines`, `highlightWords`, `copyValue`, `bare`) | `title` is the file. Shiki's lines go in as children, in a `code` with one element for each. `CodeLines` is the code alone, for a frame of your own |
+| The same in several languages or files | `CodeTabs` | |
+| A command for each package manager | `PackageInstall` | It remembers the one that was chosen |
+| Commands to run | `Snippet` (`prompt`, `label`) | A long one folds under its own start. A line that starts with `#` is a comment and is not copied |
+| A key that copies | `CopyButton` | Only for a frame of your own: every piece above has one |
+| Code in an answer | `CodeBlock` (`code`, `language`, `filename`, `wrap`, `download`, `actions`, and what marks lines in `CodePanel`), inside `.fui-markdown` | Map the fenced code of your renderer to it. `.fui-markdown` styles the rest: task lists, keys, tables, footnotes |
+| The logo of a language | `LanguageIcon language={…}` | Decorative: the name or the file goes beside it |
+
+## Questions, answers and steps
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| The answers to a question | `ChoiceGroup` (`markers`, `multiple`, `shortcuts`, `columns`, `size`, `result`, `readOnly`) with `ChoiceOption` (`value`, `description`, `ruledOut`, `result`) | Radios, or check boxes with `multiple`. `result` closes the group and marks the pick; give the right option it missed `result="missed"` |
+| What became of an answer | `ChoiceFeedback` (`tone` `correct`, `incorrect`, `partial`, `neutral`) | Under the group. A wrong answer is not an emergency |
+| A question, then its answer, then how it went | `RevealCard` (`front`, `back`, `label`, `onRevealedChange`), `RatingBar` (`options`, `onRate`, `resetKey`) | Space reveals and the digits rate. One rating for each card: pass its id as `resetKey` |
+| Something shown in steps | `StepControls {...player}` with `useStepPlayer({ count })` (`reset`, `speeds`) | It waits while the page is hidden, and a step taken by hand pauses it |
+| Corrections, and what changed | `MarkedText` (`text`, `ranges`) with `AnnotationList` (`items`), `TextDiff` (`before`, `after`, `legend`) | Give a range and its note the same `id`: each leads to the other |
+| A keyboard for a script the device lacks | `OnScreenKeyboard` (`rows`, `target`, `onKey`, `dir`, `label`), `useOnScreenKeyboard` | The layout is your data. It writes at the caret of `target`, which keeps the focus |
+| A deadline | `Countdown` (`deadline`, `offset`, `onDone`, `format`, `size`), `useCountdown` | Never a `setInterval` that counts down from a number. `clockOffset(serverNow, Date.now())` gives `offset`, for a device whose clock is wrong |
+
+## Pictures, video, sound and drawings
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| A picture | `Image` (`alt`, `ratio`, `fit`, `caption`, `fallback`) | It keeps its shape while it loads |
+| Pictures that open larger | `ImageViewerProvider` once, with `ZoomableImage` (`src`, `full`, `credit`, `sourceUrl`) inside an `ImageViewerGroup` | Outside a provider it is a plain picture. The viewer is fetched when one is about to be opened, so a test waits for the dialog |
+| The pictures of a post, a message, a set | `MediaGrid` (`items`; `layout="gallery"` for up to eight; `openWith="viewer"`, `hideBroken`) | A tile has room for one line of `caption`: what has to be read goes beside it |
+| The viewer on its own | `ImageViewer` (`items`, `index`, `onIndexChange`, `onClose`) | Dark in both themes |
+| A video | `VideoPlayer` (`label`, `poster`, `tracks`) | Inside the viewer through `renderMedia` |
+| A recording | `AudioPlayer` (`label`) | A row without a plate |
+| A GIF or a silent loop | `AnimatedImage` | It moves only on screen, and can always be paused |
+| A drawing larger than its place | `ZoomPan` (`interactive={false}` inside a page that scrolls) | It opens with all of its content in view |
+| A box with a fixed shape | `AspectRatio` | |
+| A file by its type | `FileThumb` (`filename`, `mime`, `src`) | Under 36 px, its icon alone |
+
+## Brand and illustration
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| The product's name | `ProductLockup` (`product`, `tagline`; `mark` only for a logo that exists) | |
+| The marks of a technical drawing | `CornerMarks`, `GridGuides` | Once on a public page, never on a product screen |
+| A drawing in dots that the brief asks for | `DitherCanvas` (`field`, `paint` or `source`; `ramp`), `DitherScene`, `DitherBand` | It paints once. The ramp is read in the order it is written |
+
+## When the default composition is not enough
+
+| Job | Use | Notes |
+| --- | --- | --- |
+| Place a floating layer in a host container | `DialogPortal` and `DialogOverlay`, `AlertDialogPortal` and `AlertDialogOverlay`, `DrawerPortal` and `DrawerOverlay`, `DropdownMenuPortal` | Use the content part alone unless you need to place the layer yourself |
+| Match a navigation link to a trigger | `navigationMenuTriggerStyle`, `NavigationMenuPositioner` | `useSidebar()` reads the sidebar inside its provider |
+| Style a custom group | `buttonGroupVariants` | Prefer `ButtonGroup` for normal buttons |
+| Share sound with a custom player | `claimSound(owner, stop)` and `releaseSound(owner)` | Map HTTP failures with `clipFailureOfStatus(status)` |
+| Read a known file format | `csvToSheet`, `readXlsx` from `@fabrials/ui/spreadsheet` | Use `readSpreadsheet` if the format is unknown |
+| Connect a custom source chip to its citation | `useCitation`, `hostnameFromUrl` from `@fabrials/ai-ui` | For a custom search row use `searchPhase({ pending, streaming, isLast })` |
+| Identify new rows in a list | `useArrivals(ids)` from `@fabrials/ai-ui` | Does not mark rows present on the first render |
+| Replace deprecated formatters | `formatDate` for `formatAbsoluteTime` and `formatLocalTime`; `formatDuration` for `formatCountdown` | For `formatTokens` in ai-ui, use `formatCount` with `compact: true` |
+
+For custom artwork, import only the maths you need:
+
+- `@fabrials/ui/dither`: `seedFrom`, `seeded` for reproducible drawings; `valueNoise`, `fbm` for fields; `BAYER_8`, `DITHER_BACKGROUND` for pattern and ground; `hexToRgb`, `rgbToHex`, `mixHex` for colours.
+- `@fabrials/ui/moon`: `lunarPhase`, `lunarPhaseName`, `moonIllumination`, `moonFrame`, `moonLitPath` and `moonShadowPath` for the geometry (`MOON_CX`, `MOON_CY`, `MOON_R`). Choose from `MOON_VARIANTS` with `pickMoonVariant`, or check an id with `isMoonVariantId` and read it with `moonVariant`, `moonVariantCaption` and `moonVariantStrength`.
 
 ## Registry blocks: WebMCP and MCP
 
-Installed as source by the shadcn CLI (`npx shadcn@latest add @fabrials/<name>`); they build on `@fabrials/ui`. Import from where the CLI writes them.
+Installed as source by the shadcn CLI (`npx shadcn@latest add @fabrials/<name>`). They are made of the pieces of `@fabrials/ui`, so change the look in the package or with its tokens, and not in the copy. Import from where the CLI writes them. For a confirmation without an agent use `ConfirmDialog`, and for two dates in a `Field` use the `DateRangePicker` of the package.
 
 | Name | Exports | Installed at |
 | --- | --- | --- |
@@ -456,5 +332,5 @@ Rules from the repository: human use works without WebMCP; one state serves the 
 
 ## Shims and other libraries
 
-- **Shims** (`button`, `dialog`, `select`, `table`, `sidebar`, …; list in `apps/site/lib/shims-index.generated.ts`) install under shadcn's paths and re-export Fabrials controls.
-- **Other libraries** are not offered through the registry. Use the Fabrials piece (`Files` for a file tree, `ActivityStrip` for a contribution graph, `Timeline` for an event list, `Dropzone` for dropped files). When a product needs something only another library has, adopt it into the package first, in the Fabrials style; never install another library's styled components into a product.
+- A shim (`button`, `dialog`, `select`, `table`, `sidebar`…) installs under shadcn's path and exports the Fabrials control under shadcn's names. `npx shadcn@latest add @fabrials/<name>` brings one; the list is `https://ui.fabrials.com/r/registry.json`.
+- Nothing of another library is offered. When a product needs a component that only another library has, it is a request for the package: `docs/requests.md`.

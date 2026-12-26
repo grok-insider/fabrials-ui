@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-// Pictures where they meet the page: one that failed before the page was hydrated, a provider that arrives after its picture, and
-// the viewer, which comes with the first picture somebody opens.
+// Pictures where they meet the page: one that failed before the page was hydrated, a provider that arrives after its picture, the
+// viewer, which comes with the first picture somebody opens, and a host that has its own mind about a zoom.
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
 import { SourceFavicon } from "@fabrials/ai-ui";
-import { Image, ImageViewerGroup, ImageViewerProvider, MediaGrid, ZoomableImage } from "@fabrials/ui";
+import { Image, ImageViewer, ImageViewerGroup, ImageViewerProvider, MediaGrid, useImageViewer, ZoomableImage, ZoomPan } from "@fabrials/ui";
 
 afterEach(() => {
   cleanup();
@@ -77,4 +77,58 @@ test("the viewer comes with the first opening, goes through the set, and gives t
   await user.keyboard("{Escape}");
   await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(document.activeElement).toBe(picture);
+});
+
+test("a key of the host's own opens the viewer at any picture, and gets the focus back", async () => {
+  const user = userEvent.setup();
+  function All() {
+    const viewer = useImageViewer();
+    return (
+      <button type="button" onClick={() => viewer!.open([HARBOUR, ORCHARD], 1)}>
+        See all
+      </button>
+    );
+  }
+  render(
+    <ImageViewerProvider label="Photos">
+      <All />
+    </ImageViewerProvider>,
+  );
+  await user.click(screen.getByRole("button", { name: "See all" }));
+  await screen.findByRole("dialog", { name: "Photos, 2 of 2" });
+  await user.keyboard("{Escape}");
+  await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "See all" })));
+});
+
+test("a finger on a control of what the host draws is that control's; beside it, a tap shows and hides the bars", async () => {
+  const user = userEvent.setup();
+  const film = { src: "/harbour.webm", alt: "Footage of the harbour", kind: "video" as const };
+  render(
+    <ImageViewer items={[film]} index={0} onIndexChange={() => undefined} onClose={() => undefined} zoomOn="double" renderMedia={() => <button type="button">Play</button>} />,
+  );
+  const viewer = await screen.findByRole("dialog");
+  const bars = () => viewer.getAttribute("data-chrome");
+  const play = within(viewer).getByRole("button", { name: "Play" });
+  await user.pointer({ keys: "[TouchA]", target: play });
+  // As long as it takes to know that no second tap follows.
+  await new Promise((done) => setTimeout(done, 350));
+  expect(bars()).toBeNull();
+  await user.pointer({ keys: "[TouchA]", target: play.parentElement! });
+  await vi.waitFor(() => expect(bars()).toBe("hidden"));
+});
+
+test("in the strip a film with no small picture has a sign, and nobody asks for the film as a picture", async () => {
+  const film = { src: "/harbour.webm", alt: "Footage of the harbour", kind: "video" as const };
+  render(<ImageViewer items={[HARBOUR, film, { ...film, poster: "/poster.jpg" }]} index={0} onIndexChange={() => undefined} onClose={() => undefined} />);
+  const strip = within(await screen.findByRole("group", { name: "All items" }));
+  const pictures = strip.getAllByRole("button").map((tile) => tile.querySelector("img")?.getAttribute("src") ?? tile.firstElementChild?.tagName);
+  expect(pictures).toEqual([HARBOUR.src, "svg", "/poster.jpg"]);
+});
+
+test("a host that refuses a zoom is asked at every press", async () => {
+  const onScaleChange = vi.fn();
+  render(<ZoomPan onScaleChange={onScaleChange} scale={1}>The plan</ZoomPan>);
+  const larger = screen.getByRole("button", { name: "Zoom in" });
+  for (let press = 0; press < 3; press += 1) await userEvent.click(larger);
+  expect(onScaleChange.mock.calls).toEqual([[1.25], [1.25], [1.25]]);
 });

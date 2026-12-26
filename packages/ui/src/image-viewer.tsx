@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { Check, ChevronLeft, ChevronRight, Copy, Download, ImageOff, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Copy, Download, ImageOff, Play, X, ZoomIn, ZoomOut } from "lucide-react";
 import { buttonVariants } from "./button-variants";
 import { useHydrated } from "./device";
 import { copyImage } from "./export";
@@ -280,14 +280,18 @@ export function ImageViewer({
     finger: "drag",
     onPress: (_, event) => {
       const target = event.target as HTMLElement;
+      const media = target.closest("[data-media-keys]");
+      // A player's controls are its own. On its picture, or beside it, a finger still swipes to the next item.
+      if (media && target !== media && !target.matches("video, img, canvas")) return false;
       pull.current = {
         onImage: !!target.closest("[data-viewer-image]"),
-        may: dragToClose && event.pointerType !== "mouse" && !zoomed && !target.closest("[data-media-keys]"),
+        may: dragToClose && event.pointerType !== "mouse" && !zoomed && !media,
         axis: null,
         y: event.clientY,
         time: event.timeStamp,
         speed: 0,
       };
+      return true;
     },
     onMove: (press, event) => {
       const now = pull.current;
@@ -567,7 +571,11 @@ export function ImageViewer({
                       aria-current={position === place ? "true" : undefined}
                       onClick={() => go(position)}
                     >
-                      <img src={item.thumb ?? item.poster ?? item.src} alt="" loading="lazy" draggable={false} />
+                      {item.kind === "video" && !item.thumb && !item.poster ? (
+                        <Play aria-hidden="true" />
+                      ) : (
+                        <img src={item.thumb ?? item.poster ?? item.src} alt="" loading="lazy" draggable={false} />
+                      )}
                     </button>
                   ))}
                 </div>

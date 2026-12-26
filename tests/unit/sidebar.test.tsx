@@ -146,7 +146,7 @@ test("the action and the floating count are centred on the row, whatever its hei
     assert.equal(declared(styles, selector, "(pointer: coarse)").inset, "calc((100% - var(--fui-control-height-lg)) / 2)", selector);
 });
 
-test("the far edge is said once for the container, its line and the rail, and nothing else is physical", () => {
+test("the far edge is said once for the container, its line and the rail", () => {
   const end = ':is([data-side="end"], [data-side="right"]:dir(ltr), [data-side="left"]:dir(rtl))';
   assert.equal(declared(styles, ".fui-sidebar-container")["inset-inline"], "0 auto");
   assert.equal(declared(styles, `.fui-sidebar${end} .fui-sidebar-container`)["inset-inline"], "auto 0");
@@ -154,8 +154,6 @@ test("the far edge is said once for the container, its line and the rail, and no
   assert.equal(declared(styles, `.fui-sidebar[data-variant="sidebar"]${end} .fui-sidebar-container`)["border-inline-width"], "1px 0");
   assert.equal(declared(styles, ".fui-sidebar-rail")["inset-inline"], "auto -0.5rem");
   assert.equal(declared(styles, `.fui-sidebar${end} .fui-sidebar-rail`)["inset-inline"], "-0.5rem auto");
-  const physical = own.filter((rule) => rule.declarations.some(([property]) => /^((margin|padding|border)-)?(left|right)(-|$)/.test(property)));
-  assert.deepEqual(physical.flatMap((rule) => rule.selectors), []);
 });
 
 test("folded away, the sidebar is not in the page for anybody; the rail that brings it back is", () => {

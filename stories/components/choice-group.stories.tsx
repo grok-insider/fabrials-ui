@@ -36,7 +36,7 @@ const stack = { display: "grid", gap: "var(--fui-space-3)", minWidth: 0 } as con
 
 export const Overview: Story = {
   tags: ["!autodocs"],
-  render: () => <Showcase description={description} eyebrow="Components" set={examples} title="Choice group" />,
+  render: () => <Showcase description={description} set={examples} title="Choice group" />,
 };
 
 export const Playground: Story = {

@@ -1,6 +1,6 @@
 {
   "name": "fabrials-design-system",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -10,10 +10,11 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests/unit",
     "lint": "eslint packages stories tests scripts .storybook --max-warnings=0",
     "test": "bun test packages/ai-ui/tests tests/unit",
-    "check": "bun run typecheck && bun run lint && bun run test && bun run build && bun run check:site",
+    "import-cost": "bun scripts/import-cost.mjs",
+    "check": "bun run typecheck && bun run lint && bun run test && bun run build && bun run import-cost && bun run check:site",
     "storybook": "storybook dev --host 127.0.0.1 -p 6041 --no-open --disable-telemetry",
     "test:visual:container": "node scripts/visual.mjs",
     "test:loading:container": "node scripts/loading.mjs",

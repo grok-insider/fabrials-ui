@@ -1,0 +1,34 @@
+{
+  "@fabrials/ui": {
+    "Button": 4,
+    "Field Input Select SelectTrigger SelectValue SelectContent SelectItem Checkbox Switch": 56.9,
+    "Dialog DialogTrigger DialogContent DialogHeader DialogTitle DialogDescription DialogFooter": 27.2,
+    "DropdownMenu DropdownMenuTrigger DropdownMenuContent DropdownMenuItem": 50.4,
+    "Toaster toast": 18.5,
+    "CommandDialog CommandInput CommandList CommandItem CommandGroup CommandEmpty": 28.6,
+    "SeriesChart": 8.4,
+    "Table TableHeader TableRow TableHead TableBody TableCell": 1.1,
+    "DatePicker": 45.9,
+    "Spinner Progress Meter": 5.7,
+    "SidebarProvider Sidebar SidebarInset SidebarMenu SidebarMenuItem SidebarMenuButton SidebarTrigger": 51.2,
+    "RecorderPanel useRecorder": 46.7,
+    "CodePanel": 20.2,
+    "*": 334.1
+  },
+  "@fabrials/ui/spreadsheet": {
+    "*": 5.8
+  },
+  "@fabrials/ui/export": {
+    "*": 3.5
+  },
+  "@fabrials/ai-ui": {
+    "Conversation ConversationContent ChatMessage ChatComposer": 41.8,
+    "ToolCall": 16.1,
+    "AgentThinking": 3.3,
+    "ProviderCard": 20,
+    "*": 160.3
+  },
+  "@fabrials/ai-ui/markdown": {
+    "*": 1.6
+  }
+}

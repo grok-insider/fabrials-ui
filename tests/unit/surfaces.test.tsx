@@ -199,9 +199,9 @@ test("a card that leads somewhere and a suggestion change tone under the pointer
   }
 });
 
-test("a suggestion that is off steps back to the neutral fill and loses its ink, like every control", () => {
+test("a suggestion that is off keeps its plate, and only its ink steps back", () => {
   const off = declared(styles, ".fui-suggestion-card:disabled");
-  assert.deepEqual([off.background, off.color, off.opacity], ["var(--fui-fill)", "color-mix(in oklab, var(--foreground) 45%, var(--background))", undefined]);
+  assert.deepEqual([off.background, off.color, off.opacity], ["var(--card)", "color-mix(in oklab, var(--foreground) 45%, var(--background))", undefined]);
   for (const part of [".fui-suggestion-card-icon", ".fui-suggestion-card-description"]) assert.equal(declared(styles, part).color, "var(--fui-quiet, var(--muted-foreground))");
 });
 
@@ -231,5 +231,5 @@ test("a state panel holds children under its description, before the actions", (
   );
   assert.doesNotMatch(renderToStaticMarkup(<StatePanel state="empty" title="No matches" />), /fui-state-content/);
   assert.equal(declared(styles, ".fui-state-content")["flex-wrap"], "wrap");
-  assert.equal(declared(styles, '.fui-state-panel[data-align="center"] :is(.fui-state-content, .fui-actions)')["justify-content"], "center");
+  assert.equal(declared(styles, '.fui-state-panel[data-align="center"] .fui-actions')["justify-content"], "center");
 });

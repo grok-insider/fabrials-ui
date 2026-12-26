@@ -448,11 +448,13 @@
     box-shadow: none;
   }
   @media (hover: hover) and (pointer: fine) {
-    :is(.fui-toggle-default, .fui-toggle-outline):not([data-pressed], [data-disabled]):hover {
+    .fui-toggle-default:not([data-pressed], [data-disabled]):hover,
+    .fui-toggle-outline:not([data-pressed], [data-disabled]):hover {
       background: var(--fui-fill-hover);
     }
   }
-  :is(.fui-toggle-default, .fui-toggle-outline):not([data-pressed], [data-disabled]):active {
+  .fui-toggle-default:not([data-pressed], [data-disabled]):active,
+  .fui-toggle-outline:not([data-pressed], [data-disabled]):active {
     background: var(--fui-fill-press);
   }
   @media (forced-colors: active) {

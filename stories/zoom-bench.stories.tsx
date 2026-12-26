@@ -17,8 +17,8 @@ function Plan({ fluid = false }: { fluid?: boolean }) {
     <svg viewBox="-1 -1 962 362" width={960} height={fluid ? undefined : 361} role="img" aria-label="A plan of five rooms" style={{ display: "block", maxWidth: fluid ? "100%" : undefined }}>
       {ROOMS.map((room) => (
         <g key={room.name}>
-          <rect x={room.x} y={room.y} width={room.width} height={room.height} fill="var(--fui-fill)" stroke="var(--muted-foreground)" strokeWidth={2} />
-          <text x={room.x + 18} y={room.y + 34} fill="var(--foreground)" fontSize={20}>
+          <rect x={room.x} y={room.y} width={room.width} height={room.height} fill="var(--fui-fill)" stroke="currentColor" strokeOpacity={0.6} strokeWidth={2} />
+          <text x={room.x + 18} y={room.y + 34} fill="currentColor" fontSize={20}>
             {room.name}
           </text>
         </g>

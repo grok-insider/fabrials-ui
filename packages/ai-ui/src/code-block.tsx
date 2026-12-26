@@ -24,7 +24,7 @@ export type CodeBlockLabels = {
 const CODE_BLOCK_LABELS: CodeBlockLabels = {
   copy: "Copy code",
   copied: "Copied",
-  copyFailed: "Couldn't copy. Select the code and copy it.",
+  copyFailed: "Could not copy. Select the code and copy it.",
   download: "Download file",
   region: (name) => `${name} code`,
 };

@@ -51,10 +51,12 @@
     outline-offset: 2px;
   }
   /* Off, it loses its colour and keeps its level, and its words are still read. */
-  .fui-slider[data-disabled] :is(.fui-slider-indicator, .fui-slider-thumb) {
+  .fui-slider[data-disabled] .fui-slider-indicator,
+  .fui-slider[data-disabled] .fui-slider-thumb {
     background: var(--fui-control-border-strong);
   }
-  .fui-slider[data-disabled] :is(.fui-slider-label, .fui-slider-value) {
+  .fui-slider[data-disabled] .fui-slider-label,
+  .fui-slider[data-disabled] .fui-slider-value {
     color: var(--muted-foreground);
   }
   /* A tick stands under the middle of the cap, which goes from one end of the track to the other. */
@@ -137,7 +139,8 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     /* A value set from elsewhere slides there. Under a finger or the arrow keys the cap is where they put it, at once. */
-    .fui-slider:not([data-dragging], :has(:focus-visible)) :is(.fui-slider-thumb, .fui-slider-indicator) {
+    .fui-slider:not([data-dragging], :has(:focus-visible)) .fui-slider-thumb,
+    .fui-slider:not([data-dragging], :has(:focus-visible)) .fui-slider-indicator {
       transition: var(--fui-duration) var(--fui-ease-out);
       transition-property: left, right, bottom, top, width, height;
     }
@@ -157,7 +160,8 @@
     .fui-slider-mark[data-labelled] {
       background: CanvasText;
     }
-    .fui-slider[data-disabled] :is(.fui-slider-indicator, .fui-slider-thumb) {
+    .fui-slider[data-disabled] .fui-slider-indicator,
+    .fui-slider[data-disabled] .fui-slider-thumb {
       background: GrayText;
     }
   }

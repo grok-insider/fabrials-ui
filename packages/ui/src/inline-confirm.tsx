@@ -115,7 +115,7 @@ function Question({
       safe.current?.focus({ preventScroll: true });
       root.current?.scrollIntoView({ block: "nearest" });
     }
-    // Only on opening: a host that flips `autoFocus` later does not move focus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on opening: a host that flips `autoFocus` later does not move the focus
   }, []);
 
   const cancel = () => {

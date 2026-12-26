@@ -207,7 +207,7 @@ export const TableAndItem: Story = {
                 <Badge tone="warning">Unread</Badge>
               </ItemActions>
               <ItemFooter>
-                <span>Invoices · Finance</span>
+                <span>Invoices, Finance</span>
               </ItemFooter>
             </Item>
             <Item>
@@ -240,7 +240,7 @@ export const TableAndItem: Story = {
                 <Badge tone="warning">غير مقروء</Badge>
               </ItemActions>
               <ItemFooter>
-                <span>الفواتير · المالية</span>
+                <span>الفواتير، المالية</span>
               </ItemFooter>
             </Item>
           </ItemGroup>

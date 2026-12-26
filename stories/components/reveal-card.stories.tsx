@@ -42,7 +42,7 @@ const RATINGS = [
 
 export const Overview: Story = {
   tags: ["!autodocs"],
-  render: () => <Showcase description={description} eyebrow="Components" set={examples} title="Reveal card" />,
+  render: () => <Showcase description={description} set={examples} title="Reveal card" />,
 };
 
 export const Playground: Story = {

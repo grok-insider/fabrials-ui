@@ -13,8 +13,8 @@ test("everything a story file exports is a story", () => {
     const left = /excludeStories: \[([^\]]*)\]/.exec(text)?.[1] ?? "";
     return ts.createSourceFile(file, text, ts.ScriptTarget.Latest).statements
       .filter((statement) => ts.canHaveModifiers(statement) && ts.getModifiers(statement)?.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword))
-      .flatMap((statement) => (ts.isVariableStatement(statement) ? [...statement.declarationList.declarations] : ts.isFunctionDeclaration(statement) ? [statement] : []))
-      .map(({ name }) => (name && ts.isIdentifier(name) ? name.text : ""))
+      .flatMap((statement) => (ts.isVariableStatement(statement) ? statement.declarationList.declarations.map(({ name }) => name) : ts.isFunctionDeclaration(statement) ? [statement.name] : []))
+      .map((name) => (name && ts.isIdentifier(name) ? name.text : ""))
       .filter((name) => !/^[A-Z].*[a-z]/.test(name) && !left.includes(`"${name}"`))
       .map((name) => `${file}: ${name}`);
   });

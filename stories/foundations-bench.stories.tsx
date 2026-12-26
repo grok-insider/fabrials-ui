@@ -236,7 +236,7 @@ function Hotkeys() {
         ))}
       </div>
       <p data-checked={checked} data-fired={fired} data-picked={picked ?? ""} data-pressed={pressed} data-scoped={scoped} data-testid="hotkeys-state" style={{ margin: 0, color: "var(--muted-foreground)" }}>
-        Picked: {picked === null ? "nothing" : OPTIONS[picked]} · keys taken: {fired} · checked with Enter: {checked} · button presses: {pressed} · scoped steps: {scoped}
+        Picked: {picked === null ? "nothing" : OPTIONS[picked]}. Keys taken: {fired}. Checked with Enter: {checked}. Button presses: {pressed}. Scoped steps: {scoped}.
       </p>
       <div style={row}>
         <Input aria-label="A note" placeholder="Typing 1 to 4 here is typing" style={{ maxWidth: "18rem" }} />
@@ -306,7 +306,7 @@ function Tokens() {
   );
 }
 
-const TITLE = "Ventas / Q3 — «مبيعات» 2026";
+const TITLE = "Ventas / Q3: «مبيعات» 2026";
 const BARS = [38, 62, 51, 84, 70];
 
 function Exports() {

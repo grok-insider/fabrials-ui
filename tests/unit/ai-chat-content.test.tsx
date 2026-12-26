@@ -14,7 +14,7 @@ import {
   LinkWithPreview,
 } from "../../packages/ai-ui/src/index";
 import { codeFilename, sourcePath } from "../../packages/ai-ui/src/format";
-import { aiStyles as aiSheet, declared } from "./read-styles";
+import { aiStyles as aiSheet, declared, styleRules } from "./read-styles";
 
 test("code block renders language, one line per span and accessible actions", () => {
   const html = renderToStaticMarkup(
@@ -87,7 +87,7 @@ test("code in an answer is a CodePanel: the sheet of the answer sets its distanc
   assert.deepEqual(declared(aiStyles, `.fui-markdown li > ${around}`), { "margin-block": "var(--fui-space-2)" });
   // The answer's rules for a caption, a bare `pre` and a button of a renderer's leave the panel's own alone.
   assert.equal(declared(aiStyles, ".fui-markdown .fui-code-panel-bar").margin, "0");
-  assert.deepEqual(declared(aiStyles, ".fui-markdown :is(.fui-code-panel-body, .fui-snippet-code)"), { all: "revert-layer" });
+  for (const code of [".fui-code-panel-body", ".fui-snippet-code"]) assert.deepEqual(declared(aiStyles, `.fui-markdown ${code}`), { all: "revert-layer" }, code);
   // Streamdown's own block has the same surface.
   const block = declared(aiStyles, '.fui-markdown [data-streamdown="code-block"]');
   assert.deepEqual([block.border, block["border-radius"], block.background], ["0", "var(--fui-radius-plate)", "var(--fui-code)"]);
@@ -99,11 +99,15 @@ test("code in an answer is a CodePanel: the sheet of the answer sets its distanc
 test("markdown styles keys, marks, task lists, footnotes and details, and leave a code block's own marks alone", () => {
   const key = declared(aiStyles, ".fui-markdown kbd");
   assert.deepEqual([key.background, key["font-family"], key.border], ["var(--fui-fill)", "var(--fui-font-label)", undefined], "a key is a fill, as Kbd is");
-  assert.match(aiStyles, /\.fui-markdown mark:not\(\.fui-code-word\) \{/);
-  assert.match(aiStyles, /\.fui-markdown :is\(del, s\):not\(\.fui-code-line\) \{/);
-  assert.match(aiStyles, /\.fui-markdown li:is\(\.task-list-item, :has\(> input\[type="checkbox"\]\), :has\(> label > input\[type="checkbox"\]\)\) \{\s*list-style: none;/);
-  assert.match(aiStyles, /\.fui-markdown \[data-footnotes\] \{[^}]*border-top: 1px solid var\(--fui-separator\);/);
-  assert.match(aiStyles, /\.fui-markdown summary:focus-visible \{\s*outline: 2px solid var\(--fui-focus\);/);
+  const task = '.fui-markdown li:is(.task-list-item, :has(> input[type="checkbox"]), :has(> label > input[type="checkbox"]))';
+  assert.equal(declared(aiStyles, task)["list-style"], "none");
+  assert.equal(declared(aiStyles, ".fui-markdown [data-footnotes]")["border-top"], "1px solid var(--fui-separator)");
+  assert.equal(declared(aiStyles, ".fui-markdown summary:focus-visible").outline, "2px solid var(--fui-focus)");
+  // The marks of a code block are the panel's: these rules say so in their selectors, and there is no other for the same tags.
+  const marks = styleRules(aiStyles).flatMap(({ selectors }) => selectors).filter((selector) => /^\.fui-markdown (mark|del|s|ins)\b/.test(selector));
+  const forced = declared(aiStyles, ".fui-markdown mark:not(.fui-code-word)", "(forced-colors: active)");
+  assert.deepEqual([forced.background, forced.color], ["Mark", "MarkText"]);
+  assert.deepEqual([...new Set(marks)], [".fui-markdown mark:not(.fui-code-word)", ".fui-markdown del:not(.fui-code-line)", ".fui-markdown s:not(.fui-code-line)"]);
   for (const plate of [".fui-markdown pre", ".fui-markdown details", ".fui-markdown summary", ".fui-callout"])
     assert.match(declared(aiStyles, plate).padding!, / var\(--fui-space-4\)$/, `the words of every plate start 16 px in: ${plate}`);
 });

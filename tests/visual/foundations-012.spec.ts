@@ -3,23 +3,11 @@
 // announcer. Assertions read state and geometry; the pictures are the six references of the bench.
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { references } from "./references";
 
 const BENCH = "/iframe.html?id=tests-foundations-0-12--pieces&viewMode=story";
 const HYDRATION = "/iframe.html?id=tests-foundations-0-12--local-time-hydration&viewMode=story";
 const OVERLAYS = "/iframe.html?id=tests-foundations-0-12--hotkeys-behind-overlays&viewMode=story";
-
-// Storybook's own accessibility panel may be running axe in the same frame: wait for it rather than fail.
-async function audit(page: Page) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    } catch (error) {
-      if (!String(error).includes("Axe is already running") || attempt === 3) throw error;
-      await page.waitForTimeout(200);
-    }
-  }
-}
 
 async function open(page: Page, theme = "light", story = BENCH) {
   await page.goto(`${story}&globals=theme:${theme}`);
@@ -29,22 +17,13 @@ async function open(page: Page, theme = "light", story = BENCH) {
 
 const block = (page: Page, title: string) => page.locator("section").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
 
-for (const theme of ["light", "dark"]) {
-  for (const width of [390, 768, 1440]) {
-    test(`foundations 0.12 ${theme} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 960 });
-      await open(page, theme);
-      await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark).*$/);
-      // The swatches are measured and resolved after the first paint.
-      await expect(page.getByTestId("tokens-The page").locator('[data-token="--chart-1"]')).toHaveAttribute("data-hex", /^#[0-9a-f]{6}$/);
-      await expect(page.getByTestId("tokens-The page").getByTestId("measured")).toHaveText("measured");
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const result = await audit(page);
-      expect(result.violations).toEqual([]);
-      await expect(page).toHaveScreenshot(`foundations-012-${theme}-${width}.png`, { fullPage: true });
-    });
-  }
-}
+references("foundations-012", "tests-foundations-0-12--pieces", {
+  // The swatches are measured and resolved after the first paint.
+  prepare: async (page) => {
+    await expect(page.getByTestId("tokens-The page").locator('[data-token="--chart-1"]')).toHaveAttribute("data-hex", /^#[0-9a-f]{6}$/);
+    await expect(page.getByTestId("tokens-The page").getByTestId("measured")).toHaveText("measured");
+  },
+});
 
 // --- Hotkeys ---------------------------------------------------------------------------------------------------------
 
@@ -491,7 +470,7 @@ test("the title and the picture go to the clipboard, and the result is said thro
   const exports = block(page, "Export");
   await exports.getByRole("button", { name: "Copy title" }).click();
   await expect(exports.getByTestId("export-status")).toContainText("Copied the title");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Ventas / Q3 — «مبيعات» 2026");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Ventas / Q3: «مبيعات» 2026");
   // No provider above this block: the hook speaks through its own regions at the end of the body.
   const shared = page.locator('body > [data-slot="announcer"]');
   await expect(shared).toHaveCount(2);

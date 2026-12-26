@@ -80,7 +80,7 @@ const BLOCKED: Sender[] = Array.from({ length: 500 }, (_, index) => ({
 
 const LOG = Array.from({ length: 10000 }, (_, index) => ({
   id: `line-${index + 1}`,
-  text: `#${String(index + 1).padStart(5, "0")}  sync ${["mailbox", "contacts", "calendar", "files"][index % 4]} · ${(index * 37) % 900} ms`,
+  text: `#${String(index + 1).padStart(5, "0")}  sync ${["mailbox", "contacts", "calendar", "files"][index % 4]} ${(index * 37) % 900} ms`,
 }));
 
 const POSTS = Array.from({ length: 400 }, (_, index) => ({

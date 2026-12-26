@@ -148,8 +148,8 @@ test("a group of sliders is one grid of rows", () => {
   assert.equal(declared(styles, '.fui-slider-group[data-columns="auto"]')["grid-template-columns"], "repeat(auto-fit, minmax(14rem, 1fr))");
   assert.equal(declared(styles, ".fui-slider-group-wrap").container, "fui-slider-group / inline-size");
   // A slider that is off loses its colour and keeps its level, solid; its words are still read, in the muted ink.
-  assert.equal(declared(styles, ".fui-slider[data-disabled] :is(.fui-slider-indicator, .fui-slider-thumb)").background, "var(--fui-control-border-strong)");
-  assert.equal(declared(styles, ".fui-slider[data-disabled] :is(.fui-slider-label, .fui-slider-value)").color, "var(--muted-foreground)");
+  assert.equal(declared(styles, ".fui-slider[data-disabled] .fui-slider-thumb").background, "var(--fui-control-border-strong)");
+  assert.equal(declared(styles, ".fui-slider[data-disabled] .fui-slider-label").color, "var(--muted-foreground)");
   assert.ok(!styleRules(styles).some(({ selectors, declarations }) => /fui-slider\[data-disabled\]/.test(String(selectors)) && declarations.some(([property]) => property === "opacity")));
 });
 

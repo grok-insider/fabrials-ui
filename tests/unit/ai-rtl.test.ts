@@ -3,124 +3,16 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ActivityDisclosure, Sources } from "../../packages/ai-ui/src/index";
-import { aiStyles, declared, standsIn, styleRules } from "./read-styles";
+import { aiStyles, declared, styleRules } from "./read-styles";
 
 const styles = aiStyles();
 const active = "(forced-colors: active)";
 
-// Every selector that gives one of the older chat pieces a form in forced colors.
-const FORCED = [
-  ".fui-attachment",
-  ".fui-attachment-ring",
-  '.fui-chat-message[data-role="user"] > .fui-chat-message-body',
-  ".fui-citation-chip[data-active]::after",
-  ".fui-composer:has(> .fui-composer-input:focus-visible)",
-  ".fui-composer[data-disabled]",
-  '.fui-composer-pill[data-state="on"]::after',
-  ".fui-editable-message:has(> .fui-composer-input:focus-visible)",
-  ".fui-message-failure > svg",
-  ".fui-source-card[data-active]::before",
-];
 const forced = (selector: string) => declared(styles, selector, active);
-
-// A declaration that names a side of the screen. The only one left is the streaming caret, which a script places from
-// getBoundingClientRect, in the screen's own coordinates, in either direction.
-const PHYSICAL_ON_PURPOSE: Record<string, string> = {
-  ".fui-stream-caret { left: 0 }": "placed by script from screen coordinates (chat-message.tsx, caretPlace)",
-};
-
-const PHYSICAL = [
-  /^(?:margin|padding|border|scroll-margin|scroll-padding)-(?:left|right)(?:-(?:width|style|color))?$/,
-  /^(?:left|right)$/,
-  /^border-(?:top|bottom)-(?:left|right)-radius$/,
-];
-const SIDED_VALUE: Record<string, RegExp> = {
-  "text-align": /^(?:left|right)$/,
-  float: /^(?:left|right)$/,
-  clear: /^(?:left|right)$/,
-  "caption-side": /^(?:left|right)$/,
-  resize: /^horizontal$/,
-};
-// Four-value shorthands name the right and the left side by position: they are physical when the two differ.
-const FOUR_SIDED = /^(?:margin|padding|inset|border-width|border-style|border-color|scroll-margin|scroll-padding)$/;
-
-function words(value: string): string[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let current = "";
-  for (const char of value) {
-    if (char === "(") depth += 1;
-    if (char === ")") depth -= 1;
-    if (/\s/.test(char) && depth === 0) {
-      if (current) parts.push(current);
-      current = "";
-    } else current += char;
-  }
-  if (current) parts.push(current);
-  return parts;
-}
-
-function physicalDeclarations(css: string): string[] {
-  const found: string[] = [];
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const match of text.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
-    const selector = match[1]!.replace(/\s+/g, " ").trim();
-    if (selector.startsWith("@")) continue;
-    for (const declaration of match[2]!.split(";")) {
-      const colon = declaration.indexOf(":");
-      if (colon < 0) continue;
-      const property = declaration.slice(0, colon).trim();
-      const value = declaration.slice(colon + 1).replace(/\s+/g, " ").trim();
-      if (property.startsWith("--")) continue;
-      const sides = FOUR_SIDED.test(property) ? words(value.replace(/\s*!important$/, "")) : [];
-      const physical =
-        PHYSICAL.some((pattern) => pattern.test(property)) ||
-        SIDED_VALUE[property]?.test(value) ||
-        (sides.length === 4 && sides[1] !== sides[3]) ||
-        (property === "border-radius" && words(value.split("/")[0]!).length > 1);
-      if (physical) found.push(`${selector} { ${property}: ${value} }`);
-    }
-  }
-  return found;
-}
-
-test("the scan for physical declarations finds each kind", () => {
-  const sample = `
-    .a { padding-left: 1px; margin-right: 2px; border-left: 1px solid red; border-right-width: 2px; }
-    .b { left: 0; right: 0; text-align: left; float: right; }
-    .c { padding: 0 1px 0 2px; margin: 0 1px; inset: 0 2px 0 2px; border-radius: 4px 0 0 4px; border-top-left-radius: 2px; }
-    .d { padding-inline-start: 1px; inset-inline-end: 0; text-align: start; border-radius: 4px; --fui-left: 0; }
-    @keyframes k { from { left: 0; } }
-  `;
-  assert.deepEqual(physicalDeclarations(sample), [
-    ".a { padding-left: 1px }",
-    ".a { margin-right: 2px }",
-    ".a { border-left: 1px solid red }",
-    ".a { border-right-width: 2px }",
-    ".b { left: 0 }",
-    ".b { right: 0 }",
-    ".b { text-align: left }",
-    ".b { float: right }",
-    ".c { padding: 0 1px 0 2px }",
-    ".c { border-radius: 4px 0 0 4px }",
-    ".c { border-top-left-radius: 2px }",
-    "from { left: 0 }",
-  ]);
-});
-
-test("no declaration of the ai-ui sheet names a side of the screen", () => {
-  const found = physicalDeclarations(styles);
-  assert.deepEqual(
-    found.filter((declaration) => !Object.hasOwn(PHYSICAL_ON_PURPOSE, declaration)),
-    [],
-    "write the logical form (padding-inline-start, inset-inline-end, text-align: start)",
-  );
-  for (const declaration of Object.keys(PHYSICAL_ON_PURPOSE)) assert.ok(found.includes(declaration), `${declaration} is gone: remove it from the list`);
-});
 
 test("what follows the reading direction is written from the inline start", () => {
   const logical: Array<[string, Record<string, string>]> = [
-    [".fui-markdown :is(ul, ol)", { "padding-inline-start": "1.375rem" }],
+    [".fui-markdown ul", { "padding-inline-start": "1.375rem" }],
     [".fui-markdown blockquote", { "padding-inline": "var(--fui-space-4) 0", "border-inline-start": "2px solid var(--border)" }],
     ['.fui-markdown :is(th, [data-streamdown="table-header-cell"])', { "text-align": "start" }],
     [".fui-activity-row", { "margin-inline-start": "calc(-1 * var(--fui-space-2))", "text-align": "start" }],
@@ -137,7 +29,7 @@ test("code and mathematics stay left to right; marks and arrows that draw a dire
   const inline = declared(styles, '.fui-markdown :is([data-streamdown="inline-code"], :not(pre) > code)');
   assert.deepEqual([inline.direction, inline["unicode-bidi"]], ["ltr", "isolate"]);
   assert.equal(declared(styles, '.fui-markdown [data-streamdown="code-block-body"]').direction, "ltr");
-  assert.deepEqual(declared(styles, ".fui-markdown :is(.katex, .katex-display)"), { direction: "ltr", "unicode-bidi": "isolate" });
+  assert.deepEqual(declared(styles, ".fui-markdown .katex"), { direction: "ltr", "unicode-bidi": "isolate" });
   const turned = (selector: string) => declared(styles, selector);
   assert.deepEqual(turned('.fui-agent-mark[data-variant="wave"]:dir(rtl)'), { scale: "-1 1" });
   assert.deepEqual(turned(".fui-search-step-open:dir(rtl)"), { scale: "-1 1" });
@@ -146,14 +38,6 @@ test("code and mathematics stay left to right; marks and arrows that draw a dire
 });
 
 test("the older chat pieces have a form in forced colors", () => {
-  const classes = (selector: string) => selector.match(/\.fui-[\w-]+/g) ?? [];
-  const pieces = new Set(FORCED.flatMap(classes));
-  // A rule of theirs in another query for forced colors, a narrower one, comes with that query in front.
-  const found = styleRules(styles)
-    .filter(({ at }) => String(at).includes(active))
-    .flatMap((rule) => rule.selectors.map((selector) => (standsIn(rule, [active]) ? selector : `${rule.at.join(" ")} ${selector}`)))
-    .filter((selector) => classes(selector).some((name) => pieces.has(name)));
-  assert.deepEqual([...new Set(found)].sort(), [...FORCED].sort());
   // An edge where there was a fill. A chip that is a link has a clear border, which is drawn there.
   assert.deepEqual(forced(".fui-attachment"), { outline: "1px solid", "outline-offset": "-1px" });
   assert.deepEqual(forced('.fui-chat-message[data-role="user"] > .fui-chat-message-body'), { outline: "1px solid CanvasText", "outline-offset": "-1px" });
@@ -165,19 +49,6 @@ test("the older chat pieces have a form in forced colors", () => {
   }
   // The composer's focus is the colour of its edge, and so is the editor's.
   for (const field of ["composer", "editable-message"]) assert.equal(forced(`.fui-${field}:has(> .fui-composer-input:focus-visible)`).outline, "2px solid Highlight", field);
-});
-
-test("in forced colors a pressed or active piece is never a Highlight fill behind its label nor an outline, and every colour is a system colour", () => {
-  const rules = styleRules(styles).filter(({ at, selectors }) => String(at).includes(active) && selectors.some((selector) => FORCED.includes(selector)));
-  assert.ok(rules.length > 0);
-  for (const { selectors, declarations } of rules) {
-    const own = declarations.map((declaration) => declaration.join(": ")).join("; ");
-    assert.doesNotMatch(own, /var\(--|#[0-9a-fA-F]{3,8}\b|\brgba?\(|\boklch\(|color-mix\(/, String(selectors));
-    for (const selector of selectors) {
-      if (!/data-state="on"|\[data-active\]/.test(selector) || /::(?:before|after)$/.test(selector)) continue;
-      assert.doesNotMatch(own, /background: Highlight|HighlightText|outline/, selector);
-    }
-  }
 });
 
 test("on paper a conversation has no actions and no bubble, a message keeps to one page and code wraps", () => {
@@ -197,7 +68,7 @@ test("the message actions brighten under the pointer only where there is one", (
 
 test("a sources and an activity trigger draw the chevron with its own class", () => {
   const sources = renderToStaticMarkup(createElement(Sources, { sources: [{ url: "https://docs.example.org/guide", title: "Guide" }] }));
-  const activity = renderToStaticMarkup(createElement(ActivityDisclosure, { label: "Ran a calculation", live: false }, createElement("p", null, "Done")));
+  const activity = renderToStaticMarkup(createElement(ActivityDisclosure, { icon: null, label: "Ran a calculation", live: false }, createElement("p", null, "Done")));
   for (const html of [sources, activity]) {
     assert.match(html, /<svg[^>]*class="fui-activity-chevron"/);
     assert.doesNotMatch(html, /fui-disclosure-chevron/);

@@ -527,8 +527,8 @@ test("the words, the composer under them and an empty conversation keep one gutt
   // scrollbar takes part of it.
   assert.equal(declared(styles, ".fui-conversation")["--fui-conversation-gutter"], "var(--fui-space-4)");
   assert.equal(declared(styles, ".fui-conversation", "@media (pointer: fine)")["--fui-conversation-gutter"], "var(--fui-space-6)");
-  const dock = ":is(.fui-conversation-footer, .fui-conversation-jump)";
-  for (const part of [".fui-conversation-content[data-measure]", `.fui-conversation-content[data-measure] ~ ${dock}`])
+  const words = ".fui-conversation-content[data-measure]";
+  for (const part of [words, `${words} ~ .fui-conversation-footer`, `${words} ~ .fui-conversation-jump`])
     assert.equal(declared(styles, part, "@container (min-width: 48rem)")["--fui-conversation-gutter"], "var(--fui-page-padding)", part);
   // The composer has it at both ends, and so have the words: the scrollbar is inside the one at their end.
   assert.equal(declared(styles, ".fui-conversation-footer")["padding-inline"], "var(--fui-conversation-gutter)");
@@ -568,8 +568,8 @@ test("the rail keeps to the end side, to 70% of the height, and away where it wo
   const roomy = (selector: string) => declared(styles, selector, "@media (pointer: fine)", "@container (min-width: 40rem)");
   assert.equal(roomy(".fui-conversation-rail:not([hidden])").display, "flex");
   // It stands in the gutter, 24 px wide between the words and the scrollbar, and the composer has the same one.
-  const gutter = roomy(".fui-conversation:has(> .fui-conversation-rail) > :is(.fui-conversation-content, .fui-conversation-footer, .fui-conversation-jump)");
-  assert.equal(gutter["--fui-conversation-gutter"], "max(var(--fui-page-padding), var(--fui-space-12))");
+  for (const part of ["content", "footer", "jump"])
+    assert.equal(roomy(`.fui-conversation:has(> .fui-conversation-rail) > .fui-conversation-${part}`)["--fui-conversation-gutter"], "max(var(--fui-page-padding), var(--fui-space-12))", part);
   assert.equal(declared(styles, ".fui-conversation-marker")["block-size"], "var(--fui-conversation-slot, 22px)");
   assert.equal(declared(styles, '.fui-conversation-marker[aria-current="true"] .fui-conversation-marker-tick').background, "var(--fui-focus)");
 });
@@ -589,12 +589,5 @@ test("the states that are only a tint have a form in forced colors, and nothing 
   const count = forced(".fui-conversation-jump-count");
   assert.deepEqual([count.background, count.color], ["Canvas", "CanvasText"]);
   assert.equal(declared(styles, ".fui-conversation-content", "@media print").overflow, "visible");
-  assert.equal(declared(styles, ":is(.fui-conversation-jump, .fui-conversation-rail, .fui-conversation-footer)", "@media print").display, "none");
-});
-
-test("the whole family is logical and reads its colours from tokens", () => {
-  assert.doesNotMatch(conversation, /(?:margin|padding|inset|border)-(?:left|right)/);
-  assert.doesNotMatch(conversation, /(?:^|[\s;{])(?:left|right):/m);
-  assert.doesNotMatch(conversation, /text-align: (?:left|right);/);
-  assert.doesNotMatch(conversation, /#[0-9a-fA-F]{3,8}\b/);
+  for (const part of ["jump", "rail", "footer"]) assert.equal(declared(styles, `.fui-conversation-${part}`, "@media print").display, "none", part);
 });

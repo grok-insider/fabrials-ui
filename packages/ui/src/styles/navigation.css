@@ -180,7 +180,8 @@
     }
   }
   /* What a key chooses has the line, or the plate, at once. */
-  .fui-tabs-list:has(> .fui-tab:focus-visible) > :is(.fui-tabs-indicator, .fui-tabs-plate) {
+  .fui-tabs-list:has(> .fui-tab:focus-visible) > .fui-tabs-indicator,
+  .fui-tabs-list:has(> .fui-tab:focus-visible) > .fui-tabs-plate {
     transition: none;
   }
   /* A column of tabs beside the panel, as rows of a navigation: the current one is a fill. */
@@ -258,7 +259,8 @@
   }
   .fui-nav-menu-trigger,
   :where(.fui-nav-menu-list > .fui-nav-menu-item) > .fui-nav-menu-link,
-  :where(.fui-site-nav) :is(a, button):not([class*="fui-"]) {
+  :where(.fui-site-nav) a:not([class*="fui-"]),
+  :where(.fui-site-nav) button:not([class*="fui-"]) {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -305,7 +307,8 @@
   @media (hover: hover) {
     .fui-nav-menu-trigger:hover,
     .fui-nav-menu-link:hover,
-    .fui-site-nav :is(a, button):not([class*="fui-"]):hover {
+    .fui-site-nav a:not([class*="fui-"]):hover,
+    .fui-site-nav button:not([class*="fui-"]):hover {
       color: var(--foreground);
     }
     .fui-nav-menu-content .fui-nav-menu-link:hover {
@@ -324,7 +327,8 @@
   }
   .fui-nav-menu-trigger:active,
   .fui-nav-menu-link:active,
-  .fui-site-nav :is(a, button):not([class*="fui-"]):active {
+  .fui-site-nav a:not([class*="fui-"]):active,
+  .fui-site-nav button:not([class*="fui-"]):active {
     background: var(--fui-fill-hover);
     transition: none;
   }
@@ -396,7 +400,8 @@
   /* Base UI marks the frames in which its place is not a movement: the first one, and while the window changes size. Opened,
      changed or closed with a key, nothing of it moves or fades. */
   .fui-nav-menu-positioner:is([data-instant], [data-keyed]),
-  .fui-nav-menu-positioner[data-keyed] :is(.fui-nav-menu-popup, .fui-nav-menu-content) {
+  .fui-nav-menu-positioner[data-keyed] .fui-nav-menu-popup,
+  .fui-nav-menu-positioner[data-keyed] .fui-nav-menu-content {
     transition: none;
   }
   .fui-nav-menu-indicator {

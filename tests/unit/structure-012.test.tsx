@@ -215,13 +215,7 @@ test("canonicalSize names the middle size one way, and leaves every other size a
   assert.equal(canonicalSize("default", "default"), "default");
   assert.equal(canonicalSize("default", "md"), "md");
   assert.equal(canonicalSize("md", "md"), "md");
-  for (const canonical of ["default", "md"] as const) {
-    assert.equal(canonicalSize("sm", canonical), "sm");
-    assert.equal(canonicalSize("lg", canonical), "lg");
-    assert.equal(canonicalSize(undefined, canonical), undefined, "not given stays not given");
-  }
-  // A component whose middle size is `md` keeps `md` as the word written on the element.
-  assert.equal(canonicalSize("default", "md"), "md");
+  for (const size of ["sm", "lg", undefined] as const) assert.deepEqual([canonicalSize(size, "default"), canonicalSize(size, "md")], [size, size], "not given stays not given");
 });
 
 const same = (alias: ReactNode, canonical: ReactNode, what: string) =>

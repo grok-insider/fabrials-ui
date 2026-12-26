@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Languages } from "lucide-react";
 import { AuthLayout, Button, Field, Input, ProductLockup } from "@fabrials/ui";
+import "./pages.css";
 
 const meta = {
   title: "Patterns/Sign in",
@@ -12,8 +13,10 @@ type Story = StoryObj<typeof meta>;
 
 function Form({ children }: { children?: ReactNode }) {
   return (
-    <form className="catalogue-stack" onSubmit={(event) => event.preventDefault()}>
-      <Field label="Email address">{(props) => <Input {...props} type="email" autoComplete="username" placeholder="you@example.com" />}</Field>
+    <form className="pg-stack" onSubmit={(event) => event.preventDefault()}>
+      <Field label="Email address">
+        <Input autoComplete="username" placeholder="you@example.com" type="email" />
+      </Field>
       <Button type="submit" size="lg">
         Send sign-in link
       </Button>
@@ -37,9 +40,9 @@ function Aside({ align }: { align?: "start" | "center" }) {
     <AuthLayout
       brand={brand}
       title="Sign in to your mailbox"
-      description="We’ll send a link to your recovery address."
+      description="We send a link to your recovery address."
       footer="The link expires in 15 minutes."
-      aside={<p style={{ padding: "var(--fui-page-padding)" }}>Lost access to your recovery address? Ask your mailbox administrator to update it.</p>}
+      aside={<p className="fui-description pg-beside">Lost access to your recovery address? Ask your mailbox administrator to update it.</p>}
       actions={corner}
       align={align}
     >
@@ -53,7 +56,7 @@ function Plain({ align }: { align?: "start" | "center" }) {
     <AuthLayout
       brand={brand}
       title="Sign in to your mailbox"
-      description="We’ll send a link to your recovery address."
+      description="We send a link to your recovery address."
       footer="The link expires in 15 minutes."
       actions={corner}
       align={align}

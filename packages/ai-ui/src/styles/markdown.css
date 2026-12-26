@@ -44,10 +44,13 @@
   .fui-markdown h3 {
     font-size: var(--fui-text-md);
   }
-  .fui-markdown :is(h4, h5, h6) {
+  .fui-markdown h4,
+  .fui-markdown h5,
+  .fui-markdown h6 {
     font-size: var(--fui-text-sm);
   }
-  .fui-markdown :is(ul, ol) {
+  .fui-markdown ul,
+  .fui-markdown ol {
     padding-inline-start: 1.375rem;
     list-style-position: outside;
     white-space: normal;
@@ -68,7 +71,8 @@
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
   }
-  .fui-markdown li > :is(ul, ol) {
+  .fui-markdown li > ul,
+  .fui-markdown li > ol {
     margin-top: var(--fui-space-1);
   }
   .fui-markdown li > p {
@@ -103,7 +107,8 @@
   .fui-markdown a:not(.fui-citation-chip):hover {
     text-decoration-color: currentColor;
   }
-  .fui-markdown :is(a, button):focus-visible {
+  .fui-markdown a:focus-visible,
+  .fui-markdown button:focus-visible {
     outline: 2px solid var(--fui-focus);
     outline-offset: 2px;
     border-radius: var(--fui-radius-xs);
@@ -153,11 +158,13 @@
     background: color-mix(in oklab, var(--warning) var(--fui-tint-edge), transparent);
     color: inherit;
   }
-  .fui-markdown :is(del, s):not(.fui-code-line) {
+  .fui-markdown del:not(.fui-code-line),
+  .fui-markdown s:not(.fui-code-line) {
     color: var(--muted-foreground);
     text-decoration-color: color-mix(in oklab, currentColor 70%, transparent);
   }
-  .fui-markdown :is(sup, sub) {
+  .fui-markdown sup,
+  .fui-markdown sub {
     line-height: 0;
   }
   /* A task list (GFM): no bullet, the box sits where the bullet was and the text lines up with the other items. The boxes
@@ -190,7 +197,8 @@
     color: var(--muted-foreground);
     font-size: var(--fui-text-xs);
   }
-  .fui-markdown [data-footnotes] > :is(h2, h3).sr-only {
+  .fui-markdown [data-footnotes] > h2.sr-only,
+  .fui-markdown [data-footnotes] > h3.sr-only {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -263,7 +271,8 @@
   .fui-markdown .fui-code-panel-bar {
     margin: 0;
   }
-  .fui-markdown :is(.fui-code-panel-body, .fui-snippet-code) {
+  .fui-markdown .fui-code-panel-body,
+  .fui-markdown .fui-snippet-code {
     all: revert-layer;
   }
   .fui-markdown .fui-code-panel button:focus-visible {
@@ -537,10 +546,12 @@
     overflow-wrap: normal;
   }
   /* The first column starts where the text of a fence and of a callout does. */
-  .fui-markdown :is(th, td):first-child {
+  .fui-markdown th:first-child,
+  .fui-markdown td:first-child {
     padding-inline-start: var(--fui-space-4);
   }
-  .fui-markdown :is(th, td):last-child {
+  .fui-markdown th:last-child,
+  .fui-markdown td:last-child {
     padding-inline-end: var(--fui-space-4);
   }
   .fui-markdown :is(tbody, [data-streamdown="table-body"]) > tr {
@@ -591,12 +602,17 @@
     }
   }
   /* Mathematics reads left to right in any page, like code. */
-  .fui-markdown :is(.katex, .katex-display) {
+  .fui-markdown .katex,
+  .fui-markdown .katex-display {
     direction: ltr;
     unicode-bidi: isolate;
   }
   /* What is a plate by its fill has an edge where fills are not drawn. */
   @media (forced-colors: active) {
+    .fui-markdown mark:not(.fui-code-word) {
+      background: Mark;
+      color: MarkText;
+    }
     .fui-markdown > table:not([data-streamdown]),
     .fui-markdown .fui-table-scroll,
     .fui-markdown [data-streamdown="table-wrapper"] > :last-child,

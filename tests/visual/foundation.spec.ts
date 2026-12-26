@@ -1,21 +1,16 @@
-import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { references } from "./references";
+import { expect, test } from "@playwright/test";
+import { audit, references } from "./references";
 
-// The WCAG tags of the references do not include landmark structure (those rules are best practices). A sign-in page is a whole page: it must
-// have exactly one main, nothing outside a landmark, and its aside at the top level.
-async function auditLandmarks(page: Page) {
-  return new AxeBuilder({ page })
-    .withRules([
-      "landmark-one-main",
-      "region",
-      "landmark-main-is-top-level",
-      "landmark-no-duplicate-main",
-      "landmark-complementary-is-top-level",
-      "landmark-unique",
-    ])
-    .analyze();
-}
+// A sign-in page is a whole page: one main, nothing outside a landmark, and its aside at the top level. These rules are best practices,
+// which the WCAG tags of the references leave out.
+const LANDMARKS = [
+  "landmark-one-main",
+  "region",
+  "landmark-main-is-top-level",
+  "landmark-no-duplicate-main",
+  "landmark-complementary-is-top-level",
+  "landmark-unique",
+];
 
 const stories: Record<string, string> = {
   controls: "tests-foundation--controls",
@@ -101,7 +96,7 @@ for (const [name, story] of Object.entries(stories))
     ready: "#storybook-root h1",
     // The logos that do not come with every code panel are fetched.
     prepare: name === "docs-pieces" ? (page) => expect(page.locator('[data-language="nixos"]')).toBeVisible() : undefined,
-    look: name.startsWith("auth-") ? async (page) => expect.soft((await auditLandmarks(page)).violations).toEqual([]) : undefined,
+    look: name.startsWith("auth-") ? async (page) => expect.soft((await audit(page, LANDMARKS)).violations).toEqual([]) : undefined,
   });
 
 test("native preference controls retain form submission semantics", async ({ page }) => {
@@ -166,8 +161,7 @@ test("confirmation, menu and sheet retain their keyboard semantics", async ({
   await page.getByRole("button", { name: "Open filters" }).click();
   // The sheet fades in, and axe reads the colours of the moment it looks.
   await expect(page.getByRole("dialog", { name: "Filters" })).toHaveCSS("opacity", "1");
-  const audit = await new AxeBuilder({ page }).analyze();
-  expect(audit.violations).toEqual([]);
+  expect((await audit(page)).violations).toEqual([]);
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Open filters" }),

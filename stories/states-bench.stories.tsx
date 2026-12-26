@@ -431,7 +431,7 @@ function Clock({ deadline }: { deadline: number }) {
         <Countdown deadline={deadline} hideLabel label="The same deadline" size="sm" />
       </div>
       <output data-testid="done">Done {done}</output>
-      <output data-testid="hook">{JSON.stringify(state)}</output>
+      <output data-testid="hook" style={{ overflowWrap: "anywhere" }}>{JSON.stringify(state)}</output>
     </main>
   );
 }

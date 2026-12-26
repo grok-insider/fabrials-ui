@@ -53,7 +53,7 @@ References: `stories/highstorm.stories.tsx` (directory), `stories/instrument.sto
 />
 ```
 
-It spans the window, stays at the top on the tone of the page, and draws a hairline only while something is under it. Links are plain anchors; `aria-current="page"` marks the current one with a quiet fill, so add no pill, underline or blue. Actions: the theme, one main action, no row of icons.
+It spans the window, stays at the top on the tone of the page, and draws a hairline when something is under it. The line stays visible with reduced motion or without scroll timelines. Links are plain anchors; `aria-current="page"` marks the current one with a quiet fill, so add no pill, underline or blue. Actions: the theme, one main action, no row of icons.
 
 ## Application
 
@@ -204,6 +204,8 @@ The docs of ui.fabrials.com are the reference (`apps/site/components/docs/`, `ap
 - **List of pages.** On `--sidebar`, with no line beside it: search, then the pages in named groups that stay open. The current page is a fill and nothing else.
 - **Article.** The title, one sentence, the content. Prose has a measure; code, tables and previews use the column. A component is shown on the page itself, between two hairlines: a plate would hide a component that is a plate.
 - **On this page.** The headings, with the one being read in full ink. Below 1280 px it folds into a line above the content; below 1024 px the list opens from a bar.
+- Give a code block a heading only when it has a name, such as a file or a terminal. Otherwise show the code and the copy key.
+- Render a long index on the server. Hand each piece to the browser as the reader comes near it (`components/when-near.tsx`).
 - The list gets titles and addresses, not the catalogue: a page sends what it shows. A long list of links prefetches on intent.
 
 ## States

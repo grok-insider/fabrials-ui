@@ -15,6 +15,8 @@ test("known providers keep their marks", () => {
   expect(providerBrand("xai")).toBe("grok");
   expect(providerBrand("codex")).toBe("openai");
   expect(providerBrand("nous")).toBe("nousresearch");
+  for (const id of Object.keys(providerIcons)) expect(providerBrand(id)).toBe(id);
+  expect(providerBrand("__proto__")).toBe(null);
   expect(providerBrand("mystery")).toBe(null);
   expect(providerBrand("constructor")).toBe(null);
   expect(providerBrand("grok/ada-work")).toBe("grok");

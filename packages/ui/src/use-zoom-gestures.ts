@@ -26,13 +26,10 @@ type ZoomOptions = {
   onZoom: (scale: number) => void;
   /** What a plain turn of the wheel does: it zooms, or it is the page's and only Ctrl, Command or a pinch on a trackpad zoom. */
   wheel: "zoom" | "ctrl";
-  /**
-   * `drag`: one finger moves the box as a mouse does, and the box takes the pointer at the press. `scroll`: a finger is the browser's,
-   * which scrolls with its own momentum, and the box takes a mouse only once it drags, so a control inside gets its clicks.
-   */
+  /** `drag`: one finger moves the box as a mouse does. `scroll`: a finger is the browser's, which scrolls with its own momentum. */
   finger: "drag" | "scroll";
-  /** What else one pointer may mean. `onMove` answers true for a move it has used. */
-  onPress?: (press: Press, event: PointerEvent<HTMLElement>) => void;
+  /** What else one pointer may mean. `onPress` answers false for a press that is a control's, and `onMove` true for a move it has used. */
+  onPress?: (press: Press, event: PointerEvent<HTMLElement>) => boolean;
   onMove?: (press: Press, event: PointerEvent<HTMLElement>) => boolean;
   onRelease?: (press: Press, event: PointerEvent<HTMLElement>) => void;
   /** The press ended in something else: the browser took the pointer, or a second finger landed (`pinch`). */
@@ -129,6 +126,15 @@ function createGestures() {
     node.toggleAttribute("data-dragging", on);
   };
 
+  /** The press ends without a release that is the box's. */
+  const lose = (event: PointerEvent<HTMLElement>) => {
+    if (!pointers.delete(event.pointerId)) return;
+    pinch = null;
+    press = null;
+    drag(event.currentTarget, false);
+    options?.onLost?.(false);
+  };
+
   /** A listener that has to stop the browser cannot be React's, which are passive. */
   const ref = (node: HTMLElement | null): (() => void) | undefined => {
     box = node;
@@ -186,12 +192,13 @@ function createGestures() {
         }
         pinch = null;
         leftover = false;
-        press = { ...place(event), left: node.scrollLeft, top: node.scrollTop, moved: false };
-        if (options.finger === "drag") take(node, event.pointerId);
-        options.onPress?.(press, event);
+        const landed = { ...place(event), left: node.scrollLeft, top: node.scrollTop, moved: false };
+        press = options.onPress?.(landed, event) === false ? null : landed;
       },
       onPointerMove(event: PointerEvent<HTMLElement>) {
         if (!options || !pointers.has(event.pointerId)) return;
+        // It left before the box had taken it, and was let go out there.
+        if (!event.buttons) return lose(event);
         const point = place(event);
         pointers.set(event.pointerId, point);
         if (pinch && pointers.size === 2) {
@@ -199,10 +206,15 @@ function createGestures() {
           return zoomTo(zoomByPinch(pinch.scale, pinch.apart, apart, options.range), middle, true, pinch.focus);
         }
         if (!press) return;
-        press.moved ||= isDrag(press, point);
+        const node = event.currentTarget;
+        // The box takes a pointer once it drags, never at the press: a control inside gets its clicks.
+        if (!press.moved && isDrag(press, point)) {
+          press.moved = true;
+          // What a finger came down on may leave the page before it does.
+          if (options.finger === "drag" && event.pointerType !== "mouse") take(node, event.pointerId);
+        }
         if (!leftover && options.onMove?.(press, event)) return;
         if (!press.moved || (options.finger === "scroll" && event.pointerType === "touch")) return;
-        const node = event.currentTarget;
         if (!dragging) {
           if (!overflows(node).any) return;
           take(node, event.pointerId);
@@ -232,13 +244,7 @@ function createGestures() {
         }
         if (released && !leftover) options?.onRelease?.(released, event);
       },
-      onPointerCancel(event: PointerEvent<HTMLElement>) {
-        if (!pointers.delete(event.pointerId)) return;
-        pinch = null;
-        press = null;
-        drag(event.currentTarget, false);
-        options?.onLost?.(false);
-      },
+      onPointerCancel: lose,
       /** The end of a drag is not a click on what was under the pointer. */
       onClickCapture(event: MouseEvent<HTMLElement>) {
         if (!swallow) return;

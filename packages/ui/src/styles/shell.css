@@ -48,7 +48,8 @@
       aspect-ratio: 1;
       padding-inline: 0;
     }
-    .fui-site-actions .fui-command-trigger :is(.fui-command-trigger-label, .fui-command-trigger-keys) {
+    .fui-site-actions .fui-command-trigger .fui-command-trigger-label,
+    .fui-site-actions .fui-command-trigger .fui-command-trigger-keys {
       display: none;
     }
   }
@@ -100,23 +101,25 @@
      page's tone lies on it, behind what stands on it (the line under a tab). The scroll takes the cover away, not the clock, so
      nothing moves; a browser without scroll timelines keeps the line. A query of the stuck state would say the same, but the bundler
      of Bun refuses a sheet that has one. */
-  @supports (animation-timeline: scroll()) {
-    .fui-site-header[data-sticky]::after,
-    .fui-workspace-header::after {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset-inline: 0;
-      inset-block-end: -1px;
-      block-size: 1px;
-      background: var(--background);
-      animation-name: fui-uncover;
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: scroll();
-      animation-range-start: 0px;
-      animation-range-end: 1px;
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .fui-site-header[data-sticky]::after,
+      .fui-workspace-header::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset-inline: 0;
+        inset-block-end: -1px;
+        block-size: 1px;
+        background: var(--background);
+        animation-name: fui-uncover;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll();
+        animation-range-start: 0px;
+        animation-range-end: 1px;
+      }
     }
   }
   @keyframes fui-uncover {

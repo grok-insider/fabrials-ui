@@ -1,23 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Activity, Blocks, CircleGauge, History, KeyRound, Route, Settings, Users } from "lucide-react";
 import {
-  Activity,
-  Blocks,
-  CircleGauge,
-  History,
-  KeyRound,
-  Menu,
-  Route,
-  Settings,
-  Users,
-} from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogClose,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-  AlertDialogTrigger,
   AuthLayout,
   Breadcrumb,
   BreadcrumbItem,
@@ -26,20 +10,30 @@ import {
   BreadcrumbSeparator,
   Button,
   Card,
+  CardAction,
+  CardCaption,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   Checkbox,
-  CollectionToolbar,
   CommandTrigger,
-  DialogFooter,
-  DialogHeader,
+  ConfirmActionButton,
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
   Field,
   Input,
-  Label,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+  Meter,
   NativeSelect,
   PageHeader,
+  PasswordInput,
   ProductLockup,
   SectionHeader,
   SeriesChart,
@@ -60,10 +54,7 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
-  SiteHeader,
   Snippet,
-  Stat,
-  StatGroup,
   StatusDot,
   Switch,
   Table,
@@ -73,8 +64,12 @@ import {
   TableHeader,
   TableRow,
   ThemeSwitcher,
+  formatCount,
+  formatMoney,
   type ThemePreference,
 } from "@fabrials/ui";
+import { Directory, FabrialsHeader } from "./site";
+import "./pages.css";
 
 const meta = {
   title: "Patterns/Product pages",
@@ -83,23 +78,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const hourly = [
-  { hour: "00", grok: 4.2, claude: 2.1, codex: 1.2 },
-  { hour: "03", grok: 2.8, claude: 1.4, codex: 0.6 },
-  { hour: "06", grok: 3.4, claude: 2.8, codex: 1.1 },
-  { hour: "09", grok: 9.6, claude: 6.2, codex: 3.4 },
-  { hour: "12", grok: 12.4, claude: 7.9, codex: 4.2 },
-  { hour: "15", grok: 10.1, claude: 8.8, codex: 5.1 },
-  { hour: "18", grok: 7.3, claude: 5.2, codex: 2.9 },
-  { hour: "21", grok: 5.5, claude: 3.1, codex: 1.8 },
-];
-
-const models = [
-  { model: "grok-4.5", requests: "18,204", tokens: "41.2 M", cost: "$612.40" },
-  { model: "claude-sonnet-5", requests: "12,880", tokens: "28.9 M", cost: "$401.15" },
-  { model: "gpt-5.6", requests: "9,412", tokens: "17.6 M", cost: "$214.80" },
-  { model: "grok-4.5-fast", requests: "7,714", tokens: "4.7 M", cost: "$56.05" },
-];
+// ------------------------------------------------------------------ an operator's console
 
 const operate = [
   { label: "Overview", icon: CircleGauge, active: true },
@@ -111,54 +90,86 @@ const operate = [
   { label: "Connectors", icon: Blocks },
 ];
 
-function ConsoleDemo() {
+// What stopped or is about to, each with the key that settles it.
+const decisions = [
+  { name: "ada@relay.example", tone: "danger", state: "Signed out 2 hours ago", effect: "Until then its 3 keys use team@relay.example.", action: "Sign in again" },
+  { name: "team@relay.example", tone: "warning", state: "94% of its week is used", effect: "It runs out tomorrow at 11:00. The week starts on Friday.", action: "Lower its share" },
+  { name: "ci-nightly", tone: "danger", state: "Over its limit of $200", effect: "Its requests are refused until January 1.", action: "Raise the limit" },
+] as const;
+
+const daily = [
+  { day: "Thu", grok: 88.1, claude: 52.4, codex: 29.6 },
+  { day: "Fri", grok: 104.35, claude: 63.15, codex: 34.25 },
+  { day: "Sat", grok: 61.2, claude: 31.9, codex: 14.1 },
+  { day: "Sun", grok: 57.85, claude: 28.75, codex: 12.45 },
+  { day: "Mon", grok: 112.4, claude: 70.2, codex: 38.9 },
+  { day: "Tue", grok: 126.95, claude: 81.35, codex: 44.7 },
+  { day: "Wed", grok: 117.6, claude: 73.4, codex: 40.8 },
+];
+
+const models = [
+  { model: "grok-4.5", requests: 18_204, tokens: 41_200_000, cost: 612.4 },
+  { model: "claude-sonnet-5", requests: 12_880, tokens: 28_900_000, cost: 401.15 },
+  { model: "gpt-5.6", requests: 9_412, tokens: 17_600_000, cost: 214.8 },
+  { model: "grok-4.5-fast", requests: 7_714, tokens: 4_700_000, cost: 56.05 },
+];
+const spent = models.reduce((sum, { cost }) => sum + cost, 0);
+const BUDGET = 1_500;
+
+function ConsoleSidebar() {
   const [theme, setTheme] = useState<ThemePreference>("system");
   return (
-    <SidebarProvider>
-      <Sidebar collapsible="icon">
-        <SidebarHeader>
-          <ProductLockup product="ai-relay" tagline="Operator console" />
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Operate</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {operate.map((item) => (
-                  <SidebarMenuItem key={item.label}>
-                    <SidebarMenuButton isActive={item.active} tooltip={item.label}>
-                      <item.icon aria-hidden />
-                      <span>{item.label}</span>
-                    </SidebarMenuButton>
-                    {item.badge ? <SidebarMenuBadge>{item.badge}</SidebarMenuBadge> : null}
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>Admin</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton tooltip="Installation">
-                    <Settings aria-hidden />
-                    <span>Installation</span>
+    <Sidebar collapsible="icon">
+      <SidebarHeader>
+        <ProductLockup product="ai-relay" tagline="Operator console" />
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Operate</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {operate.map((item) => (
+                <SidebarMenuItem key={item.label}>
+                  <SidebarMenuButton isActive={item.active} tooltip={item.label}>
+                    <item.icon aria-hidden />
+                    <span>{item.label}</span>
                   </SidebarMenuButton>
+                  {item.badge ? <SidebarMenuBadge>{item.badge}</SidebarMenuBadge> : null}
                 </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarAccount name="Fixture operator" email="operator@relay.example" theme={theme} onThemeChange={setTheme} />
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
-        <SidebarRail />
-      </Sidebar>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Admin</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Installation">
+                  <Settings aria-hidden />
+                  <span>Installation</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarAccount name="Fixture operator" email="operator@relay.example" theme={theme} onThemeChange={setTheme} />
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
+}
+
+function ConsoleDemo() {
+  return (
+    <SidebarProvider>
+      <ConsoleSidebar />
       <SidebarInset>
         <header className="fui-workspace-header">
           <SidebarTrigger />
@@ -171,82 +182,89 @@ function ConsoleDemo() {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <div className="catalogue-launcher">
+          <div className="pg-search">
             <CommandTrigger label="Search" keys={["mod", "K"]} />
           </div>
         </header>
-        <div className="catalogue-console-body">
-          <PageHeader
-            title="Overview"
-            description="List price, requests and tokens for the last 7 days. Synchronized local logs are included once."
-            actions={<StatusDot tone="success" label="Relay online" pulse />}
-          />
-          <CollectionToolbar
-            label="Overview filters"
-            filters={
-              <>
-                <NativeSelect aria-label="Range" defaultValue="7d">
-                  <option value="24h">Last 24 hours</option>
-                  <option value="7d">Last 7 days</option>
-                  <option value="30d">Last 30 days</option>
-                </NativeSelect>
-                <NativeSelect aria-label="Model" defaultValue="any">
-                  <option value="any">Any model</option>
-                  <option value="grok">grok-4.5</option>
-                </NativeSelect>
-                <NativeSelect aria-label="Proxy key" defaultValue="any">
-                  <option value="any">Any proxy key</option>
-                </NativeSelect>
-              </>
-            }
-          />
-          <StatGroup>
-            <Stat label="List price" value="$1,284.40" delta="+12.4%" trend="up" deltaTone="negative" hint="vs previous 7 days" />
-            <Stat label="Requests" value="48,210" delta="+3.1%" trend="up" hint="vs previous 7 days" />
-            <Stat label="Tokens" value="92.4" unit="M" delta="−1.8%" trend="down" deltaTone="neutral" hint="vs previous 7 days" />
-            <Stat label="Input cache rate" value="61.2%" delta="No change" trend="flat" hint="vs previous 7 days" />
-          </StatGroup>
-          <Card className="catalogue-panel">
-            <CardHeader>
-              <CardTitle>Usage by model</CardTitle>
-              <CardDescription>List price per 3 hours, UTC.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <SeriesChart
-                data={hourly}
-                xKey="hour"
-                stacked
-                series={[
-                  { key: "grok", label: "Grok" },
-                  { key: "claude", label: "Claude" },
-                  { key: "codex", label: "Codex" },
-                ]}
-                yFormat={(value) => `$${value.toFixed(0)}`}
-                caption="Synthetic list price by model and hour"
-                height={220}
-              />
-            </CardContent>
-          </Card>
-          <section className="catalogue-panel" aria-labelledby="console-models">
-            <SectionHeader title={<span id="console-models">Top models</span>} description="Ranked by list price." />
-            <Table aria-label="Top models">
+        <div className="pg-app">
+          <PageHeader title="Overview" description="Three things need you. The other 10 accounts are within their limits." />
+          <div className="pg-columns">
+            <Card>
+              <CardHeader>
+                <CardTitle>To decide</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ItemGroup>
+                  {decisions.map(({ name, tone, state, effect, action }) => (
+                    <Item key={name}>
+                      <ItemContent>
+                        <ItemTitle>{name}</ItemTitle>
+                        <StatusDot label={state} tone={tone} />
+                        <ItemDescription>{effect}</ItemDescription>
+                      </ItemContent>
+                      <ItemActions>
+                        <Button size="sm" variant="outline">
+                          {action}
+                        </Button>
+                      </ItemActions>
+                    </Item>
+                  ))}
+                </ItemGroup>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Cost at list price</CardTitle>
+                <CardAction>
+                  <NativeSelect aria-label="Period" defaultValue="7d" size="sm">
+                    <option value="24h">Last 24 hours</option>
+                    <option value="7d">Last 7 days</option>
+                    <option value="30d">Last 30 days</option>
+                  </NativeSelect>
+                </CardAction>
+              </CardHeader>
+              <CardContent className="pg-stack">
+                <Meter label={`${formatMoney(spent)} of the ${formatMoney(BUDGET, { digits: 0 })} you allow in 7 days`} max={BUDGET} value={spent} variant="ruler" />
+                <SeriesChart
+                  data={daily}
+                  xKey="day"
+                  stacked
+                  series={[
+                    { key: "grok", label: "Grok" },
+                    { key: "claude", label: "Claude" },
+                    { key: "codex", label: "Codex" },
+                  ]}
+                  yFormat={(value) => formatMoney(value, { digits: 0 })}
+                  caption="List price by day and provider, last 7 days"
+                  height={208}
+                />
+              </CardContent>
+              <CardCaption>
+                <span>Days in UTC</span>
+                <span>Most on Tuesday, $253.00</span>
+              </CardCaption>
+            </Card>
+          </div>
+          <section>
+            <SectionHeader title="Models" description="What each one cost in the same 7 days." />
+            <Table aria-label="Models">
               <TableHeader>
                 <TableRow>
                   <TableHead>Model</TableHead>
                   <TableHead numeric>Requests</TableHead>
                   <TableHead numeric>Tokens</TableHead>
                   <TableHead numeric>List price</TableHead>
+                  <TableHead numeric>Share</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {models.map((row) => (
-                  <TableRow key={row.model}>
-                    <TableCell>
-                      <code className="fui-code">{row.model}</code>
-                    </TableCell>
-                    <TableCell numeric>{row.requests}</TableCell>
-                    <TableCell numeric>{row.tokens}</TableCell>
-                    <TableCell numeric>{row.cost}</TableCell>
+                {models.map(({ model, requests, tokens, cost }) => (
+                  <TableRow key={model}>
+                    <TableHead className="pg-keep" scope="row">{model}</TableHead>
+                    <TableCell numeric>{formatCount(requests)}</TableCell>
+                    <TableCell numeric>{formatCount(tokens, { compact: true })}</TableCell>
+                    <TableCell numeric>{formatMoney(cost)}</TableCell>
+                    <TableCell numeric>{Math.round((cost / spent) * 100)}%</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -258,84 +276,51 @@ function ConsoleDemo() {
   );
 }
 
-const productCards = [
-  { product: "Spanreed", text: "Track AI coding subscription usage from the terminal, the status bar or the desktop." },
-  { product: "ai-relay", text: "A self-hosted relay that routes Grok and other providers across your accounts." },
-  { product: "Open Email", text: "A calm JMAP mail client with an assistant that only acts when you ask." },
+// ------------------------------------------------------------------ a public site
+
+const products = [
+  { name: "Spanreed", text: "Shows what your AI coding subscriptions use and cost, in the terminal, the status bar or the desktop.", link: "Install Spanreed", href: "#install" },
+  { name: "ai-relay", text: "Sends each request to the account that has room: Grok, Claude and Codex behind one address on your own server.", link: "Set up a relay", href: "#products" },
+  { name: "Open Email", text: "A mail client for JMAP servers, with an assistant that drafts a reply when you ask for one.", link: "Connect a mailbox", href: "#products" },
 ];
 
 function PublicSiteDemo() {
-  const [theme, setTheme] = useState<ThemePreference>("system");
   return (
-    <div className="catalogue-site">
-      <SiteHeader
-        brand={
-          <a href="#site-main" className="catalogue-home-link" aria-label="Fabrials home">
-            <ProductLockup product="Fabrials" />
-          </a>
-        }
-        navigation={
-          <nav aria-label="Primary" className="catalogue-site-nav">
-            <a href="#site-products" aria-current="page">
-              Products
-            </a>
-            <a href="#site-install">Usage AI</a>
-            <a href="#site-install">News</a>
-            <a href="#site-install">Learn</a>
-          </nav>
-        }
-        actions={
-          <>
-            <ThemeSwitcher value={theme} onValueChange={setTheme} />
-            <Button size="sm">Sign in</Button>
-          </>
-        }
-        mobileMenu={
-          <Button variant="ghost" size="icon" aria-label="Open menu">
-            <Menu aria-hidden />
-          </Button>
-        }
-      />
-      <main id="site-main" className="catalogue-site-main">
-        <section className="catalogue-hero" aria-labelledby="site-hero-title">
-          <h1 id="site-hero-title">Tools that sit next to your agents, not on top of them.</h1>
-          <p className="fui-description catalogue-hero-lead">
-            Spanreed and ai-relay are the products. Usage AI is the public Spanreed pool. Sign in with X for your metrics and the hosted relay.
-          </p>
-          <div className="fui-actions">
-            <Button size="lg">Install Spanreed</Button>
-            <Button size="lg" variant="outline">
-              Read the docs
-            </Button>
+    <div className="pg-site" id="top">
+      <FabrialsHeader current="Products" />
+      <main>
+        <section className="pg-hero" aria-labelledby="site-title">
+          <div className="pg-lead">
+            <h1 id="site-title">Tools for people who code with agents</h1>
+            <p>See what your subscriptions cost, share them between machines and read your mail. Everything runs on your own computer or your own server.</p>
+            <div className="fui-actions">
+              <Button size="lg">Install Spanreed</Button>
+              <Button size="lg" variant="outline">
+                Read the docs
+              </Button>
+            </div>
           </div>
         </section>
-        <section id="site-products" aria-labelledby="site-products-title" className="catalogue-stack">
-          <SectionHeader title={<span id="site-products-title">Products</span>} />
-          {/* Products are an index: name, description and link. */}
-          <ul className="catalogue-index">
-            {productCards.map((item) => (
-              <li key={item.product}>
-                <ProductLockup product={item.product} />
-                <p className="fui-description">{item.text}</p>
-                <a className="fui-link" href="#site-products">
-                  Go to {item.product}
-                </a>
-              </li>
-            ))}
-          </ul>
+        <section aria-label="Products" className="pg-section" id="products">
+          <PageHeader headingLevel={2} title="Products" />
+          <Directory entries={products} />
         </section>
-        <section id="site-install" aria-labelledby="site-install-title" className="catalogue-stack catalogue-panel">
-          <SectionHeader title={<span id="site-install-title">Install</span>} description="The canonical bootstrap is on fabrials.com, not the release page." />
-          <Snippet label="Linux and macOS">{"curl -fsSL https://fabrials.com/install/spanreed.sh | sh"}</Snippet>
+        <section aria-label="Install" className="pg-section" id="install">
+          <div className="pg-columns">
+            <PageHeader headingLevel={2} title="Install Spanreed" description="On macOS and Linux. Run it again to update." />
+            <Snippet label="macOS and Linux">curl -fsSL https://fabrials.com/install/spanreed.sh | sh</Snippet>
+          </div>
         </section>
       </main>
-      <footer className="catalogue-site-footer">
-        <ProductLockup product="Fabrials" tagline="Tools for agents and coding CLIs" size="sm" />
-        <span className="catalogue-table-meta">Spanreed and Syl are independent projects.</span>
+      <footer className="pg-foot">
+        <span>Fabrials makes tools for coding agents.</span>
+        <span>Spanreed and Syl are independent projects.</span>
       </footer>
     </div>
   );
 }
+
+// ------------------------------------------------------------------ a sign-in beside what a person may need before it
 
 function SignInDemo() {
   return (
@@ -343,24 +328,33 @@ function SignInDemo() {
       brand={<ProductLockup product="Open Email" tagline="by Fabrials" size="lg" />}
       title="Sign in to your mailbox"
       description="Use your mailbox password. Your administrator can reset it."
-      footer="Your password is used only by this server and is never shared with AI providers."
+      footer="Your password goes to your mail server and nowhere else."
       aside={
-        <>
-          <ProductLockup product="Open Email" />
-          <div className="catalogue-aside-copy">
-            <p className="catalogue-serif">Your mail. A clearer mind.</p>
-            <p className="fui-description">Read with focus, write with intention, and keep your inbox your own.</p>
-          </div>
-          <span className="catalogue-table-meta">Built by Fabrials.</span>
-        </>
+        <section aria-labelledby="before-you-sign-in" className="pg-beside">
+          <SectionHeader headingProps={{ id: "before-you-sign-in" }} title="Before you sign in" />
+          <DescriptionList layout="stacked">
+            <DescriptionItem>
+              <DescriptionTerm>Which address</DescriptionTerm>
+              <DescriptionDetails>The whole one, with the part after the @. An alias does not open a mailbox.</DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>No password yet</DescriptionTerm>
+              <DescriptionDetails>Open the invitation from your administrator. It works for 7 days.</DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>Sunday, 22:00 to 23:00 UTC</DescriptionTerm>
+              <DescriptionDetails>The server restarts. What you write in that hour is sent when it is back.</DescriptionDetails>
+            </DescriptionItem>
+          </DescriptionList>
+        </section>
       }
     >
-      <form className="catalogue-stack" onSubmit={(event) => event.preventDefault()}>
+      <form className="pg-stack" onSubmit={(event) => event.preventDefault()}>
         <Field label="Email address">
-          {(props) => <Input {...props} type="email" autoComplete="username" spellCheck={false} placeholder="you@example.com" />}
+          <Input autoComplete="username" placeholder="you@example.com" spellCheck={false} type="email" />
         </Field>
         <Field label="Password">
-          {(props) => <Input {...props} type="password" autoComplete="current-password" />}
+          <PasswordInput autoComplete="current-password" />
         </Field>
         <Button type="submit" size="lg">
           Sign in
@@ -370,55 +364,48 @@ function SignInDemo() {
   );
 }
 
+// ------------------------------------------------------------------ settings
+
 function SettingsDemo() {
-  const [theme, setTheme] = useState<ThemePreference>("dark");
-  const [notify, setNotify] = useState(true);
+  const [theme, setTheme] = useState<ThemePreference>("system");
   return (
-    <main className="catalogue catalogue-settings">
-      <PageHeader title="Workspace settings" description="Appearance, notifications and how this machine connects to Fabrials." />
-      {/* One page of sections split by hairlines, not a column of cards. */}
+    <main className="pg-app">
+      <PageHeader title="Settings" />
+      {/* One page of rows split by hairlines, not a column of cards. */}
       <div>
-        <SettingsSection title="Appearance" description="Follow the system or choose a theme for Spanreed.">
-          <ThemeSwitcher value={theme} onValueChange={setTheme} showLabels />
+        <SettingsSection title="Appearance" description="Follow the system, or choose a theme.">
+          <ThemeSwitcher label="Theme" onValueChange={setTheme} showLabels value={theme} />
         </SettingsSection>
-        <SettingsSection title="Notifications" description="Desktop notices when a quota resets or an account needs attention.">
-          <Label className="fui-choice">
-            <Switch checked={notify} onCheckedChange={setNotify} /> Tell me when a quota resets
-          </Label>
+        <SettingsSection title="Notifications" description="Notices on this desktop.">
+          <Switch defaultChecked label="Tell me when a quota resets" />
         </SettingsSection>
         <SettingsSection
           title="Sharing"
-          description="Each option is independent. A Fabrials sign-in is also required."
+          description="Each choice stands alone. Both need a Fabrials account."
           status={<StatusDot label="Saved" size="sm" tone="success" />}
         >
-          <div className="catalogue-stack">
-            <Label className="fui-choice">
-              <Checkbox /> Publish aggregate usage metrics
-            </Label>
-            <Label className="fui-choice">
-              <Checkbox defaultChecked /> Synchronize private usage history
-            </Label>
+          <form className="pg-stack" onSubmit={(event) => event.preventDefault()}>
+            <Checkbox description="Tokens, cost and model for each day. Never a prompt." label="Publish my usage" />
+            <Checkbox defaultChecked description="The same numbers on every machine you link." label="Synchronize my history" />
             <div>
-              <Button size="sm">Save sharing</Button>
+              <Button size="sm" type="submit">
+                Save sharing
+              </Button>
             </div>
-          </div>
+          </form>
         </SettingsSection>
-        <SettingsSection title="Remove this machine" description="Local history stays on disk; the link to Fabrials is revoked.">
-          <div>
-            <AlertDialog>
-              <AlertDialogTrigger render={<Button variant="outline" size="sm" />}>Unlink machine</AlertDialogTrigger>
-              <AlertDialogContent>
-                <DialogHeader>
-                  <AlertDialogTitle>Unlink this machine?</AlertDialogTitle>
-                  <AlertDialogDescription>This example changes nothing. Real unlinking revokes the device token.</AlertDialogDescription>
-                </DialogHeader>
-                <DialogFooter>
-                  <AlertDialogClose render={<Button variant="outline" />}>Keep linked</AlertDialogClose>
-                  <AlertDialogClose render={<Button variant="destructive" />}>Unlink machine</AlertDialogClose>
-                </DialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
+        <SettingsSection title="This machine" description="Unlinking revokes its token. The history stays on its disk.">
+          <ConfirmActionButton
+            buttonProps={{ size: "sm", variant: "outline" }}
+            cancelLabel="Keep it linked"
+            confirmLabel="Unlink machine"
+            description="It stops sharing and synchronizing. You can link it again with a new code."
+            destructive
+            onConfirm={() => undefined}
+            title="Unlink this machine?"
+          >
+            Unlink machine
+          </ConfirmActionButton>
         </SettingsSection>
       </div>
     </main>

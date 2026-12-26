@@ -94,7 +94,8 @@ test("a stat group is one plate: the figures are divided by soft lines short of 
   assert.equal(cell.background, "transparent");
   const line = declared(styles, ".fui-stat-group > .fui-stat::before");
   assert.equal(line["inset-block"], "var(--fui-space-4)");
-  assert.equal(line["inset-inline-start"], "-1px");
+  assert.equal(line["inset-inline-start"], "-2px");
+  assert.equal(declared(styles, ".fui-stat-group > .fui-stat::after")["inset-block-start"], "-2px");
   assert.equal(line["border-inline-start-width"], "1px");
   // Borders, so that forced colours, which take every fill away, draw them too.
   for (const side of ["before", "after"]) assert.equal(declared(styles, `.fui-stat-group > .fui-stat::${side}`).border, "0 solid var(--fui-separator)", side);

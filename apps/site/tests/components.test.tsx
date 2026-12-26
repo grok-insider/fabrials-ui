@@ -13,7 +13,9 @@ import { ResourceExplorer } from "@/registry/components/resource-explorer";
 import { ResultView } from "@/registry/components/result-view";
 import { ToolCatalog } from "@/registry/components/tool-catalog";
 import { Wizard } from "@/registry/components/wizard";
+import { loadValidator } from "@/registry/mcp/schema";
 import type { Execution } from "@/registry/mcp/types";
+vi.mock(import("@/registry/mcp/schema"), { spy: true });
 afterEach(cleanup);
 it("validates a composed schema through the JSON editor", async () => {
   const submit = vi.fn();
@@ -31,6 +33,13 @@ it("validates a composed schema through the JSON editor", async () => {
   await userEvent.paste('{"ids":[1,2]}');
   await userEvent.click(screen.getByRole("button", { name: "Run tool" }));
   expect(submit).toHaveBeenCalledWith({ ids: [1, 2] });
+});
+it("asks for the validator when somebody enters a form, and not with the page", async () => {
+  vi.mocked(loadValidator).mockClear();
+  render(<ArgumentsForm schema={{ type: "object", properties: { query: { type: "string" } } }} onSubmit={vi.fn()} />);
+  expect(loadValidator).not.toHaveBeenCalled();
+  await userEvent.tab();
+  expect(loadValidator).toHaveBeenCalled();
 });
 it("renders server HTML as text and blocks javascript links", () => {
   render(
@@ -179,8 +188,7 @@ it("opens the calendar on the first day chosen, and drops an end that comes befo
   render(<Stay />);
   await userEvent.click(screen.getByRole("button", { name: "Open calendar" }));
   await waitFor(() => expect(document.activeElement?.getAttribute("data-day")).toBe("2027-02-10"));
-  // Without a column that gives way, the days run out of a window of 320 px in Safari and Firefox.
-  expect(screen.getByRole("dialog", { name: "Calendar" }).classList.contains("grid-cols-1")).toBe(true);
+  expect(screen.getByRole("dialog", { name: "Calendar" }).contains(document.activeElement)).toBe(true);
   await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open calendar" })));
   fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2027-02-20" } });

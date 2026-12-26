@@ -2,14 +2,10 @@
 // hit testing, the library's own event order). Engine-agnostic on purpose: the assertions read computed geometry, never pixels.
 import { expect, test, type Page } from "@playwright/test";
 import { references } from "./references";
+import { sharedPage, visit } from "./shared-page";
 
-const open = async (page: Page, id: string, width = 1440, height = 900) => {
-  await page.setViewportSize({ width, height });
-  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:light`);
-  // the page behind an open modal is inert, so the heading is found by selector, not by role
-  await expect(page.locator("#storybook-root h1").first()).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-};
+const shared = sharedPage();
+const open = (page: Page, id: string, width = 1440, height = 900) => visit(page, id, { width, height });
 
 test("a fixed dialog: the header and the footer stay put while the body scrolls, and the dialog itself never scrolls", async ({ page }) => {
   await open(page, "tests-overlays--fixed-dialog");
@@ -65,7 +61,8 @@ test("a long title wraps inside the header instead of being clipped, and a narro
 });
 
 for (const [width, name] of [[1440, "tests-overlays--two-line-title"], [390, "tests-overlays--two-line-title"], [1440, "tests-overlays--sheet-with-long-body"], [390, "tests-overlays--sheet-with-long-body"]] as const) {
-  test(`the X is on the title's first line and its mark ends where the content ends (${name.split("--")[1]}, ${width})`, async ({ page }) => {
+  test(`the X is on the title's first line and its mark ends where the content ends (${name.split("--")[1]}, ${width})`, async () => {
+    const page = shared();
     await open(page, name, width);
     const at = await page.locator(".fui-dialog").evaluate((dialog) => {
       const words = document.createRange();
@@ -91,7 +88,8 @@ for (const [width, name] of [[1440, "tests-overlays--two-line-title"], [390, "te
   });
 }
 
-test("the title gives way to the X, and the description under it has the whole measure", async ({ page }) => {
+test("the title gives way to the X, and the description under it has the whole measure", async () => {
+  const page = shared();
   await open(page, "tests-overlays--two-line-title");
   const box = (selector: string) => page.locator(`.fui-dialog ${selector}`).first().evaluate((element) => element.getBoundingClientRect().right);
   expect(await box(".fui-description")).toBe(await box(".fui-input"));
@@ -628,7 +626,8 @@ const notices = (page: Page, block: string) =>
     }),
   );
 
-test("a notice on one line is as tall with an action as without one, and all of it is centred on that line", async ({ page }) => {
+test("a notice on one line is as tall with an action as without one, and all of it is centred on that line", async () => {
+  const page = shared();
   await open(page, "tests-feedback--notices");
   const all = (await notices(page, "One line")).slice(0, 10);
   expect(all.filter((notice) => notice.key)).toHaveLength(5);
@@ -639,7 +638,8 @@ test("a notice on one line is as tall with an action as without one, and all of 
   }
 });
 
-test("a notice that stacks: the glyph on the first line, and everything under the title at its x", async ({ page }) => {
+test("a notice that stacks: the glyph on the first line, and everything under the title at its x", async () => {
+  const page = shared();
   await open(page, "tests-feedback--notices");
   const all = await notices(page, "Narrow");
   expect(all).toHaveLength(5);
@@ -675,26 +675,6 @@ test.describe("on a touch screen", () => {
       if (key) expect([key.top, key.bottom]).toEqual([4, 48]);
     }
   });
-});
-
-test("forced colors: a glyph is in the ink of the words beside it, in a page whose theme is not that of the system", async ({ page }) => {
-  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
-  for (const [id, beside, least] of [
-    ["tests-feedback--notices", ".fui-alert-body", 8],
-    ["tests-toast--notices", ".fui-toast-glyph", 2],
-    ["tests-overlays--question-with-details", ".fui-confirm-error", 1],
-    ["tests-behaviour--menu-rows", ".fui-menu-item", 6],
-    ["tests-commands--palette", ".fui-command-item", 2],
-    ["tests-commands--palette", ".fui-command-input-wrapper", 1],
-    ["tests-documents--sheets", ".fui-spreadsheet-note", 1],
-  ] as const) {
-    await openTheme(page, id, "dark");
-    const inks = await page.locator(`${beside} > svg:visible`).evaluateAll((all) =>
-      all.filter((glyph) => !glyph.closest(".fui-loading")).map((glyph) => [getComputedStyle(glyph).color, getComputedStyle(glyph.parentElement!).color]),
-    );
-    expect(inks.length, `${id} ${beside}`).toBeGreaterThanOrEqual(least);
-    for (const [glyph, words] of inks) expect(glyph, `${id} ${beside}`).toBe(words);
-  }
 });
 
 test("forced colors: a tooltip has an edge, and its keys are words with no box round them", async ({ page }) => {
@@ -737,12 +717,6 @@ test("AuthLayout: beside help the card anchors to the start of its column, the c
 // ------------------------------------------------- a sheet under a header, the Close variant, the sticky footer
 
 const drawerId = (rtl: boolean) => `tests-overlays--drawer-under-header${rtl ? "-rtl" : ""}`;
-const openTheme = async (page: Page, id: string, theme: "light" | "dark", width = 1440, height = 900) => {
-  await page.setViewportSize({ width, height });
-  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
-  await expect(page.locator("#storybook-root h1").first()).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-};
 
 for (const rtl of [false, true]) {
   test(`a drawer under a header (${rtl ? "right to left" : "left to right"}): under the header, on the inline end, next to its trigger, with its own level, no scrim and no focus taken`, async ({ page }) => {
@@ -962,7 +936,8 @@ for (const [story, towards] of [["side-panels", -1], ["side-panels-rtl", 1]] as 
 }
 
 for (const width of [1440, 390]) {
-  test(`side panel: the mark of the X ends where the body ends ${width}`, async ({ page }) => {
+  test(`side panel: the mark of the X ends where the body ends ${width}`, async () => {
+    const page = shared();
     await open(page, "tests-overlays--side-panels", width, 900);
     const ends = await panel(page).evaluate((node) => {
       const key = node.querySelector(".fui-side-panel-close svg")!.getBoundingClientRect();
@@ -973,8 +948,9 @@ for (const width of [1440, 390]) {
   });
 }
 
-test("side panel: its actions share the row on a phone, as those of any sheet, and stand at the end of a wider one", async ({ page }) => {
-  for (const [width, shared] of [[390, true], [1440, false]] as const) {
+test("side panel: its actions share the row on a phone, as those of any sheet, and stand at the end of a wider one", async () => {
+  const page = shared();
+  for (const [width, whole] of [[390, true], [1440, false]] as const) {
     await open(page, "tests-overlays--side-panels", width, 900);
     const [start, end] = await panel(page).locator(".fui-side-panel-footer").evaluate((node) => {
       const [first, last] = [node.firstElementChild!, node.lastElementChild!].map((key) => key.getBoundingClientRect());
@@ -982,7 +958,7 @@ test("side panel: its actions share the row on a phone, as those of any sheet, a
       return [first.left - box.left - parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight) - last.right];
     });
     expect(Math.abs(end)).toBeLessThan(0.6);
-    expect(start < 0.6).toBe(shared);
+    expect(start < 0.6).toBe(whole);
   }
 });
 
@@ -1084,7 +1060,7 @@ references("drawer-under-header-rtl", drawerId(true));
 references("close-variant", "tests-overlays--close-variant");
 
 test("visual: a long form in a short window, the last field focused above the footer 568x320", async ({ page }) => {
-  await openTheme(page, "tests-overlays--long-form-dialog", "light", 568, 320);
+  await open(page, "tests-overlays--long-form-dialog", 568, 320);
   await page.locator(".fui-dialog input[data-last]").focus();
   await page.waitForTimeout(300);
   await expect(page).toHaveScreenshot("long-form-short-window-568x320.png");

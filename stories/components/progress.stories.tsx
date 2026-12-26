@@ -12,7 +12,7 @@ const meta = {
   component: Progress,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { label: "Indexing headers", value: 62, hint: "1,204 of 1,940 messages · about 1 min left", variant: "bar", size: "default", tone: "neutral" },
+  args: { label: "Indexing headers", value: 62, hint: "1,204 of 1,940 messages, about 1 min left", variant: "bar", size: "default", tone: "neutral" },
   argTypes: {
     value: { control: { type: "range", min: 0, max: 100 } },
     variant: { control: "inline-radio", options: ["bar", "ring"] },
@@ -28,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Overview: Story = {
   tags: ["!autodocs"],
-  render: () => <Showcase description={description} eyebrow="Components" set={progressExamples} title="Progress" />,
+  render: () => <Showcase description={description} set={progressExamples} title="Progress" />,
 };
 
 export const Playground: Story = {

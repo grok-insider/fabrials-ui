@@ -8,13 +8,18 @@ async function loadAjv() {
 }
 let loading: ReturnType<typeof loadAjv> | undefined;
 
-/** What is wrong with the arguments, or `null`. Ajv is 40 KB compressed, so it comes with the first ones there are to check. */
-export async function validateArguments(schema: JsonSchema, value: unknown): Promise<string | null> {
+/** Ajv is 40 KB compressed, so it comes when somebody enters a form or calls a tool, and not with the page. */
+export function loadValidator() {
   loading ??= loadAjv().catch((cause) => {
     loading = undefined; // so that the next arguments ask for it again
     throw new Error("The validator of the arguments did not load, so nothing was run. Try again.", { cause });
   });
-  const ajv = await loading;
+  return loading;
+}
+
+/** What is wrong with the arguments, or `null`. */
+export async function validateArguments(schema: JsonSchema, value: unknown): Promise<string | null> {
+  const ajv = await loadValidator();
   try {
     const validate = ajv.compile(schema);
     if (validate(value)) return null;

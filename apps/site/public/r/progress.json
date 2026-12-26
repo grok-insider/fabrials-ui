@@ -3,10 +3,10 @@
   "name": "progress",
   "type": "registry:ui",
   "title": "Progress",
-  "description": "shadcn's progress, backed by @fabrials/ui. How far a task has gone: a bar or a ring, with its label, value and hint; steps; and the working light while the total is not known yet.",
+  "description": "shadcn's progress, backed by @fabrials/ui. How far a task has gone: a bar, a ring or steps, and a light while the total is not known.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
-    "@fabrials/ui@^0.13.0"
+    "@fabrials/ui@^0.14.0"
   ],
   "registryDependencies": [
     "https://ui.fabrials.com/r/styles.json"

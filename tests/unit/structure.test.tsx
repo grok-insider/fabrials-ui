@@ -157,7 +157,7 @@ test("sidebar menu: rows render without a provider (expanded), the count is a sp
   assert.equal(bar.width, "var(--fui-bar)");
   // A count, a state or a tag keeps its width, and the name is what gives way.
   assert.equal(declared(styles, ".fui-sidebar-menu-badge").flex, "none");
-  assert.equal(declared(styles, '.fui-sidebar-menu-button > :is(.fui-badge, .fui-status, [data-slot="badge"])').flex, "none");
+  assert.equal(declared(styles, '.fui-sidebar-menu-button > .fui-badge').flex, "none");
 });
 
 // ------------------------------------------------------------------------------ Resizable

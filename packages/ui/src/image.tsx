@@ -204,6 +204,7 @@ function TilePicture({ onFail, ...props }: Omit<ComponentProps<"img">, "ref" | "
   };
   useEffect(() => {
     if (picture.current!.complete && picture.current!.naturalWidth === 0) fail();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once: from here on `onError` says it
   }, []);
   return <img loading="lazy" decoding="async" draggable={false} className="fui-media-grid-img" {...props} ref={picture} onError={fail} />;
 }
@@ -299,7 +300,7 @@ export function MediaGrid({
             ) : null}
             {line ? (
               <span id={lineId} className="fui-media-grid-caption" dir="auto">
-                {item.caption ? <span className="fui-media-grid-caption-text">{item.caption}</span> : null}
+                {item.caption ? <span>{item.caption}</span> : null}
                 {item.credit ? <span className="fui-media-grid-credit">{item.credit}</span> : null}
               </span>
             ) : null}

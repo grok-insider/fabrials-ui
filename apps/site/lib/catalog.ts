@@ -100,7 +100,7 @@ export const catalog: CatalogItem[] = [
       ["disabled", "boolean = false", "Turns every field off."],
       ["id", "string", "The id of the form."],
     ],
-    note: "A list, an object or a choice between schemas is written as JSON. AJV checks both ways, and an error is said under the fields.",
+    note: "A list, an object or a choice between schemas is written as JSON. Ajv checks both ways, and an error is said under the fields.",
   },
   {
     slug: "data-explorer",

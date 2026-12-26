@@ -51,7 +51,8 @@
     display: flex;
     gap: var(--fui-space-2);
     margin: 0;
-    padding: 0 var(--fui-space-3) var(--fui-space-3) calc(var(--fui-spreadsheet-gutter) + var(--fui-space-2));
+    padding: 0 var(--fui-space-3) var(--fui-space-3);
+    padding-inline-start: calc(var(--fui-spreadsheet-gutter) + var(--fui-space-2));
   }
   .fui-spreadsheet-note svg {
     flex: none;

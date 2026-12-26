@@ -1,8 +1,15 @@
 "use client";
 import type { ComponentProps, ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
 import { canonicalSize } from "./canonical-size";
 import { classes, instantOnKey } from "./shared";
+
+export function DisclosureChevron() {
+  return (
+    <svg aria-hidden="true" className="fui-disclosure-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="3,4.5 6,7.5 9,4.5" />
+    </svg>
+  );
+}
 
 /**
  * A native `details` element. It opens and closes with Enter and Space on its summary without any script, is
@@ -65,7 +72,7 @@ export function DisclosureSummary({
     >
       <span className="fui-disclosure-label">{children}</span>
       {count != null && count !== false ? <span className="fui-disclosure-count">{count}</span> : null}
-      <ChevronDown aria-hidden className="fui-disclosure-chevron" />
+      <DisclosureChevron />
     </summary>
   );
 }

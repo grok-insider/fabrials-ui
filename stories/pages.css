@@ -1,0 +1,181 @@
+/* What the reference screens write themselves, once for all of them: an app page under its bar, a public page, and a list of names.
+   Tokens only. */
+
+/* An app page: one gutter, one gap. */
+.pg-app {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fui-space-6);
+  padding: var(--fui-page-padding);
+}
+.pg-app > .fui-page-header {
+  margin-block-end: 0;
+}
+/* What to decide beside what it is decided from, where the page has room for both. */
+.pg-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fui-space-6);
+}
+@container (min-width: 60rem) {
+  .pg-columns {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .pg-hero > .pg-columns {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+  }
+}
+.pg-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fui-space-5);
+}
+/* The search at the end of a bar: its icon alone on a phone. */
+.pg-search {
+  container: command / inline-size;
+  inline-size: 14rem;
+  margin-inline-start: auto;
+}
+@media (max-width: 767px) {
+  .pg-search {
+    inline-size: var(--fui-control-height-lg);
+  }
+}
+
+/* A public page: a wider gutter, which its header shares. */
+.pg-site {
+  --fui-page-padding: clamp(1.25rem, 2.5vw, 3rem);
+  min-block-size: 100dvh;
+}
+.pg-home {
+  color: inherit;
+  text-decoration: none;
+}
+.pg-hero,
+.pg-section {
+  container-type: inline-size;
+  padding: var(--fui-space-16) var(--fui-page-padding);
+}
+.pg-lead {
+  display: grid;
+  justify-items: start;
+  gap: var(--fui-space-5);
+}
+.pg-lead h1 {
+  max-inline-size: 18ch;
+  margin: 0;
+  font: var(--fui-weight-semibold) clamp(2.75rem, 6.6vw, 6rem) / 0.96 var(--fui-font-display);
+  letter-spacing: var(--fui-tracking-tighter);
+  text-wrap: balance;
+}
+.pg-lead p {
+  max-inline-size: 56ch;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--fui-text-lg);
+  line-height: var(--fui-leading-lg);
+  text-wrap: pretty;
+}
+* + .pg-section {
+  border-block-start: 1px solid var(--fui-separator);
+}
+.pg-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--fui-space-2) var(--fui-space-6);
+  padding: var(--fui-space-6) var(--fui-page-padding);
+  border-block-start: 1px solid var(--fui-separator);
+  color: var(--muted-foreground);
+  font-size: var(--fui-text-xs);
+}
+
+/* What stands beside a sign-in: against the line between the two, as the card is on the other side. */
+.pg-beside {
+  inline-size: min(100%, 28rem);
+  margin-block: auto;
+  margin-inline-start: auto;
+}
+
+/* A list of names: what each is, and the link that does something with it. */
+.pg-directory {
+  margin: 0;
+  padding: 0;
+  border-block-end: 1px solid var(--fui-separator);
+  list-style: none;
+}
+.pg-directory > li {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+  gap: var(--fui-space-1) var(--fui-space-6);
+  align-items: baseline;
+  padding-block: var(--fui-space-4);
+  border-block-start: 1px solid var(--fui-separator);
+}
+.pg-directory :is(h2, h3) {
+  margin: 0;
+  font: var(--fui-weight-semibold) var(--fui-text-lg) / var(--fui-leading-lg) var(--fui-font-display);
+}
+.pg-directory p {
+  max-inline-size: 68ch;
+  margin: 0;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+.pg-directory > li > .fui-link {
+  justify-self: end;
+}
+@media (max-width: 767px) {
+  .pg-directory > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-directory > li > .fui-link {
+    justify-self: start;
+    padding-block: var(--fui-space-3);
+    margin-block-end: calc(-1 * var(--fui-space-3));
+  }
+}
+
+/* The second line of a cell, or a word that is less than what it stands beside. */
+.pg-second {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--fui-text-xs);
+  font-weight: var(--fui-weight-regular);
+}
+.pg-end {
+  margin-inline-start: auto;
+}
+.pg-keep {
+  white-space: nowrap;
+}
+.pg-side-meter {
+  padding: var(--fui-space-2);
+}
+.pg-narrow {
+  inline-size: 100%;
+  max-inline-size: 28rem;
+}
+.pg-guides {
+  --fui-page-padding: 0px;
+  position: relative;
+  inline-size: 100%;
+  block-size: 10rem;
+}
+/* A line of a list with a key at its end, and a history in a column of the width of a sidebar. */
+.pg-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fui-space-2);
+  min-inline-size: 0;
+  min-block-size: 2.5rem;
+  border-block-end: 1px solid var(--fui-separator);
+}
+.pg-history {
+  max-inline-size: 16rem;
+  border-radius: var(--fui-radius-plate);
+  background: var(--sidebar);
+}

@@ -18,7 +18,7 @@ import {
   type RefCallback,
   type RefObject,
 } from "react";
-import { CircleAlert, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { OctagonX, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { buttonVariants } from "./button-variants";
 import { prefersReducedMotion } from "./device";
 import { formatDuration } from "./format";
@@ -407,6 +407,8 @@ function Line({ at, loaded = 0, line, className, disabled, onHold, onLetGo, onSe
       className={classes("fui-player-line", className)}
       style={{ "--fui-player-at": at, "--fui-player-loaded": loaded / 100 } as CSSProperties}
       data-disabled={disabled ? "" : undefined}
+      // Chrome gives a finger to the nearest thing that answers a click. Without one here that is the key under the line.
+      onClick={() => {}}
       onPointerDown={(event) => {
         if (disabled || event.button !== 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -439,6 +441,8 @@ export function PlayerBar({ player, short = false, children }: { player: Player;
   const clock = (seconds: number, style?: "spoken") => formatDuration(seconds * 1000, { locale, style });
   const key = state.ended ? { label: text.replay, Icon: RotateCcw } : state.playing ? { label: text.pause, Icon: Pause } : { label: text.play, Icon: Play };
   const level = state.muted ? 0 : state.volume;
+  // A stream, or a recording whose file does not say how long it is.
+  const endless = state.started && !state.duration;
   const speed = (rate: number) => `${numberFormat(locale).format(rate)}×`;
   return (
     <div
@@ -461,13 +465,14 @@ export function PlayerBar({ player, short = false, children }: { player: Player;
         max={state.duration}
         value={state.time}
         aria-label={text.seek}
-        aria-valuetext={text.position(clock(state.time, "spoken"), clock(state.duration, "spoken"))}
+        aria-valuetext={endless ? clock(state.time, "spoken") : text.position(clock(state.time, "spoken"), clock(state.duration, "spoken"))}
         onHold={player.hold}
         onLetGo={player.letGo}
         onSet={player.seek}
       />
       <span className="fui-player-clock">
-        <span data-length={clock(state.duration)}>{clock(state.time)}</span> / {clock(state.duration)}
+        <span data-length={clock(state.duration)}>{clock(state.time)}</span>
+        {endless ? null : ` / ${clock(state.duration)}`}
       </span>
       {short ? null : (
         <>
@@ -517,7 +522,7 @@ export function PlayerBar({ player, short = false, children }: { player: Player;
 export function PlayerProblem({ player, src }: { player: Player; src?: string }) {
   return (
     <p className="fui-player-problem" role="alert">
-      <CircleAlert aria-hidden="true" />
+      <OctagonX aria-hidden="true" />
       <span>
         {player.problem}
         {src ? (

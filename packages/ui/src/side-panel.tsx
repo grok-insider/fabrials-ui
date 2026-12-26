@@ -78,6 +78,7 @@ export function SidePanel({
   const origin = useRef<HTMLElement | null>(null);
   const home = () => finalFocus?.current ?? origin.current;
   // Read before the page changes: for a moment the panel has the look of the row out of the row, where nothing in it scrolls.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `floating` is that change
   const scrolled = useMemo(() => (open && place ? scrolledIn(place) : []), [open, floating, place]);
   useLayoutEffect(() => {
     if (!open || !place || !slot) return;
@@ -91,6 +92,7 @@ export function SidePanel({
       // A host may draw the panel only while it is open.
       if (held) home()?.focus();
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on leaving the page, and what `home` reads are refs
     [place],
   );
   const [own, setOwn] = useState(defaultWidth);

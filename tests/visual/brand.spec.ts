@@ -87,6 +87,7 @@ test("a name with no room is cut on one line, and what it is cut to is inside it
 test("a file's tile says its type, and a small one is its icon", async ({ page }) => {
   await open(page);
   const thumbs = page.getByTestId("thumbs");
+  await thumbs.scrollIntoViewIfNeeded();
   await expect(thumbs.locator(".fui-file-thumb-ext")).toHaveText(["JPG", "PDF", "XLSX", "M4A", "GZ", "FILE", "PDF"]);
   for (const tile of await thumbs.locator(".fui-file-thumb-tile").all()) {
     const overflow = await tile.evaluate((node) => {

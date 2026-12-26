@@ -1,4 +1,5 @@
-import { expect, test } from "bun:test";
+import { test } from "node:test";
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { colour, readTokens } from "../../scripts/tokens.mjs";
 
@@ -59,23 +60,23 @@ for (const [theme, tokens] of themes) {
   const under = (fill: string) => grounds.map(([name, below]): [string, Light] => [`${fill} on ${name}`, over(colour(`var(--${fill})`, tokens), below)]);
 
   test(`${theme}: words are 4.5 to 1 on every surface, on a chosen row and on the fill of a quiet control`, () => {
-    expect(weak(tokens, INKS, [...grounds, ...opaque(tokens, ["accent"]), ...under("fui-fill")], 4.5)).toEqual([]);
-    expect(weak(tokens, ["foreground"], [...under("fui-fill-hover"), ...under("fui-fill-press"), ...opaque(tokens, ["fui-segment"])], 4.5)).toEqual([]);
-    for (const solid of ["primary", "brand", "destructive"]) expect(weak(tokens, [`${solid}-foreground`], opaque(tokens, [solid]), 4.5)).toEqual([]);
+    assert.deepEqual(weak(tokens, INKS, [...grounds, ...opaque(tokens, ["accent"]), ...under("fui-fill")], 4.5), []);
+    assert.deepEqual(weak(tokens, ["foreground"], [...under("fui-fill-hover"), ...under("fui-fill-press"), ...opaque(tokens, ["fui-segment"])], 4.5), []);
+    for (const solid of ["primary", "brand", "destructive"]) assert.deepEqual(weak(tokens, [`${solid}-foreground`], opaque(tokens, [solid]), 4.5), []);
   });
 
   test(`${theme}: what is seen without words is 3 to 1: the edge of a box to check, its fill, the focus ring and the series of a chart`, () => {
-    expect(weak(tokens, ["fui-control-border-strong", "brand", "ring"], grounds, 3)).toEqual([]);
-    expect(weak(tokens, SERIES, opaque(tokens, ["background", "card"]), 3)).toEqual([]);
+    assert.deepEqual(weak(tokens, ["fui-control-border-strong", "brand", "ring"], grounds, 3), []);
+    assert.deepEqual(weak(tokens, SERIES, opaque(tokens, ["background", "card"]), 3), []);
   });
 
   test(`${theme}: a series is told from the next one, also by who sees red and green alike`, () => {
     const difference = (one: Lab, other: Lab) => 100 * Math.hypot(one[0]! - other[0]!, one[1]! - other[1]!, one[2]! - other[2]!);
     const close = SERIES.slice(1).flatMap((name, index) => {
-      const pair = [SERIES[index]!, name].map((series) => colour(`var(--${series})`, tokens)) as [Lab, Lab];
-      const [seen = 0, ...alike] = [pair, ...Object.values(DICHROMACY).map((cones) => pair.map((lab) => without(cones, lab)) as [Lab, Lab])].map((both) => Number(difference(...both).toFixed(1)));
+      const pair: [Lab, Lab] = [colour(`var(--${SERIES[index]})`, tokens), colour(`var(--${name})`, tokens)];
+      const [seen = 0, ...alike] = [pair, ...Object.values(DICHROMACY).map((cones): [Lab, Lab] => [without(cones, pair[0]), without(cones, pair[1])])].map((both) => Number(difference(...both).toFixed(1)));
       return seen < 15 || Math.min(...alike) < 8 ? [`${SERIES[index]} and ${name}: ${seen}, ${alike}`] : [];
     });
-    expect(close).toEqual([]);
+    assert.deepEqual(close, []);
   });
 }

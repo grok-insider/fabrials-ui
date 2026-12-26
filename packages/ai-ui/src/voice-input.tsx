@@ -208,7 +208,7 @@ export function VoiceInputButton({
             </button>
           }
         />
-        <TooltipContent>{status === "error" ? wrong : status === "recording" ? `${labels.stopHint} · ${left}` : name}</TooltipContent>
+        <TooltipContent>{status === "error" ? wrong : status === "recording" ? `${labels.stopHint} (${left})` : name}</TooltipContent>
       </Tooltip>
       {status === "error" ? (
         <span aria-hidden="true" className="fui-voice-said">

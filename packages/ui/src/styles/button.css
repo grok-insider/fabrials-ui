@@ -84,7 +84,8 @@
   .fui-input-group:has(:where(.fui-input-group-control):disabled),
   .fui-search-input[data-disabled],
   .fui-input-otp[data-disabled] .fui-input-otp-slot,
-  .fui-number-field[data-disabled] :is(.fui-number-field-group, .fui-number-field-input),
+  .fui-number-field[data-disabled] .fui-number-field-group,
+  .fui-number-field[data-disabled] .fui-number-field-input,
   .fui-number-field-step[data-disabled],
   .fui-filter-chip-remove:is(:disabled, [aria-disabled="true"]),
   .fui-combobox-chip-remove[aria-disabled="true"],
@@ -307,7 +308,8 @@
     border-block-start-color: transparent;
   }
   /* The words of a key stay whole: a field takes the room they leave, and a text beside them wraps first. */
-  .fui-button-group-horizontal > :is(.fui-input, .fui-input-group) {
+  .fui-button-group-horizontal > .fui-input,
+  .fui-button-group-horizontal > .fui-input-group {
     flex: 1 1 0;
   }
   .fui-button-group-horizontal > .fui-button-group-text {

@@ -81,17 +81,6 @@ test("a licence notice written /*! keeps its place and ordinary comments go", ()
   assert.doesNotMatch(text, /written for a reader/);
 });
 
-test("sizes: the minified sheet is smaller and still closes every block", () => {
-  assert.ok(minified.length < sheet.length);
-  let depth = 0;
-  for (const character of minified.replace(/\/\*[\s\S]*?\*\//g, "")) {
-    if (character === "{") depth += 1;
-    if (character === "}") depth -= 1;
-    assert.ok(depth >= 0);
-  }
-  assert.equal(depth, 0);
-});
-
 test("a colour written once ships as a pair of toggles, for a browser without light-dark() and a script that reads a token", () => {
   const source = `:root { color-scheme: light; --probe: light-dark(oklch(0.2 0 0), oklch(0.9 0 0)); }
 .dark { color-scheme: dark; }

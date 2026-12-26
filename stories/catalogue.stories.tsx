@@ -71,7 +71,7 @@ function CatalogueGallery() {
     <main className="catalogue">
       <PageHeader
         title="Catalogue"
-        description="Controls added after the foundation stories. Synthetic data only."
+        description="Navigation, overlays and metrics on one page."
       />
       <section className="catalogue-stack" aria-label="Navigation">
         <SectionHeader title="Navigation" />
@@ -217,7 +217,7 @@ function ChartsGallery() {
     <main className="catalogue">
       <PageHeader
         title="Charts"
-        description="Both chart kinds take keyboard focus and say what they plot. Synthetic data only."
+        description="Bars and lines take keyboard focus and say what they plot."
       />
       <section className="catalogue-stack" aria-label="Bars">
         <SectionHeader title="Stacked bars" />

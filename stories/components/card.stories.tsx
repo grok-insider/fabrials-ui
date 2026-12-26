@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Overview: Story = {
   tags: ["!autodocs"],
-  render: () => <Showcase description={description} eyebrow="Components" set={cardExamples} title="Card" />,
+  render: () => <Showcase description={description} set={cardExamples} title="Card" />,
 };
 
 export const Playground: Story = {

@@ -12,7 +12,7 @@ export default defineConfig({
   // computer draws letters a little differently, raise the pixels, not the threshold.
   expect: { timeout: 8_000, toHaveScreenshot: { animations: "disabled", threshold: 0.02, maxDiffPixels: 20 } },
   fullyParallel: false,
-  workers: 2,
+  workers: process.env.CI ? 2 : 1,
   // On GitHub a failure runs once more to be recorded, and it still counts.
   retries: process.env.CI ? 1 : 0,
   failOnFlakyTests: !!process.env.CI,

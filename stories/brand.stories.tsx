@@ -1,9 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  PageHeader,
-  ProductLockup,
-  SectionHeader,
-} from "@fabrials/ui";
+import { ProductLockup } from "@fabrials/ui";
+import { Block, Page } from "./story-frame";
 
 const meta = {
   title: "Foundations/Brand",
@@ -13,172 +10,157 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const surfaces = [
-  ["Canvas", "--background"],
-  ["Surface", "--card"],
-  ["Overlay", "--popover"],
-  ["Sunken", "--muted"],
-  ["Hover", "--accent"],
-  ["Navigation", "--sidebar"],
-  ["Hairline", "--border"],
-  ["Control boundary", "--fui-control-border"],
+  ["Page", "--background"],
+  ["Plate", "--card"],
+  ["Menu and dialog", "--popover"],
+  ["Sidebar", "--sidebar"],
+  ["Well of a field", "--fui-field"],
+  ["Neutral fill", "--fui-fill"],
+  ["Hairline", "--fui-separator"],
+  ["Edge of a field", "--fui-control-border"],
 ] as const;
 
 const inks = [
   ["Text", "--foreground"],
-  ["Secondary text", "--muted-foreground"],
-  ["Primary action", "--primary"],
+  ["Second text", "--muted-foreground"],
+  ["Main button", "--primary"],
   ["Stormlight", "--brand"],
-  ["Stormlight text", "--brand-ink"],
+  ["Link", "--brand-ink"],
   ["Success", "--fui-success-ink"],
   ["Warning", "--fui-warning-ink"],
   ["Danger", "--fui-danger-ink"],
 ] as const;
 
-const charts = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
+const series = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
 
-const products: Array<{ product: string; tagline: string }> = [
-  { product: "Fabrials", tagline: "fabrials.com" },
-  { product: "ai-relay", tagline: "Operator console" },
-  { product: "Spanreed", tagline: "Usage on this machine" },
-  { product: "Open Email", tagline: "by Fabrials" },
-  { product: "Fabrials UI", tagline: "ui.fabrials.com" },
-];
-
-const typeScale = [
-  ["Display", "--fui-text-display", "Instruments that sit next to agents"],
-  ["Page title", "--fui-text-title", "Accounts"],
-  ["Section title", "--fui-text-xl", "Usage by model"],
-  ["Card title", "--fui-text-lg", "Proxy keys"],
-  ["Lead", "--fui-text-md", "Manage provider accounts and resolve authorization issues."],
-  ["Body", "--fui-text-sm", "Provider secrets are never returned by the dashboard."],
-  ["Metadata", "--fui-text-xs", "Updated 4 minutes ago · 12 requests"],
+const type = [
+  ["Title of a public page", "--fui-text-display", "Install Spanreed", "display"],
+  ["Figure", "--fui-text-figure", "$1,284.40", "display"],
+  ["Page title", "--fui-text-page", "Accounts", "display"],
+  ["Dialog title", "--fui-text-lg", "Unlink this machine?", "display"],
+  ["Section and card title", "--fui-text-md", "Cost at list price", "title"],
+  ["Text", "--fui-text-sm", "Its 3 proxy keys use another account until you sign in again.", "text"],
+  ["Small control", "--fui-text-control", "Sign in again", "control"],
+  ["Small text", "--fui-text-xs", "Updated 4 minutes ago", "text"],
 ] as const;
 
-function Swatch({ label, token }: { label: string; token: string }) {
+const corners = [
+  ["Key or tag", "--fui-radius-xs", "2 px"],
+  ["Plate or chip", "--fui-radius-plate", "4 px"],
+  ["Control or menu", "--fui-radius-md", "6 px"],
+  ["Dialog or sheet", "--fui-radius-2xl", "8 px"],
+] as const;
+
+function Swatches({ colours }: { colours: readonly (readonly [string, string])[] }) {
   return (
-    <figure className="catalogue-swatch">
-      <span className="catalogue-swatch-chip" style={{ background: `var(${token})` }} />
-      <figcaption>
-        <strong>{label}</strong>
-        <code>{token}</code>
-      </figcaption>
-    </figure>
+    <div className="catalogue-swatches">
+      {colours.map(([label, token]) => (
+        <figure className="catalogue-swatch" key={token}>
+          <span style={{ background: `var(${token})` }} />
+          <figcaption>
+            {label}
+            <code>{token}</code>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
   );
 }
 
 function TokensDemo() {
   return (
-    <main className="catalogue">
-      <PageHeader
-        title="Tokens"
-        description="Paper and carbon carry the screen. Blue marks interaction. Switch the toolbar theme to compare."
-      />
-      <section aria-labelledby="tokens-surfaces" className="catalogue-stack">
-        <SectionHeader title={<span id="tokens-surfaces">Surfaces</span>} />
-        <div className="catalogue-swatches">
-          {surfaces.map(([label, token]) => (
-            <Swatch key={token} label={label} token={token} />
-          ))}
-        </div>
-      </section>
-      <section aria-labelledby="tokens-inks" className="catalogue-stack">
-        <SectionHeader
-          title={<span id="tokens-inks">Ink and state</span>}
-          description="Every text color reaches 4.5:1 on every surface above, in both themes."
-        />
-        <div className="catalogue-swatches">
-          {inks.map(([label, token]) => (
-            <Swatch key={token} label={label} token={token} />
-          ))}
-        </div>
-      </section>
-      <section aria-labelledby="tokens-charts" className="catalogue-stack">
-        <SectionHeader
-          title={<span id="tokens-charts">Data series</span>}
-          description="Categorical, muted, and at least 3:1 on the card surface."
-        />
+    <Page title="Tokens" description="Each colour is one name with a light and a dark value. The toolbar over the page changes the theme." wide>
+      <Block title="Surfaces">
+        <Swatches colours={surfaces} />
+      </Block>
+      <Block title="Inks" description="Text reaches 4.5:1 on each surface above, in both themes.">
+        <Swatches colours={inks} />
+      </Block>
+      <Block title="Series of a chart" description="In this order. Each reaches 3:1 on a plate.">
         <div className="catalogue-series">
-          {charts.map((token, index) => (
-            <span key={token} className="catalogue-series-bar" style={{ background: `var(${token})`, height: `${40 + index * 9}%` }}>
+          {series.map((token, index) => (
+            <span key={token} style={{ background: `var(${token})`, height: `${40 + index * 9}%` }}>
               <span className="fui-sr-only">{token}</span>
             </span>
           ))}
         </div>
-      </section>
-      <section aria-labelledby="tokens-type" className="catalogue-stack">
-        <SectionHeader
-          title={<span id="tokens-type">Type</span>}
-          description="IBM Plex Sans for interface text, Plex Mono for code and identifiers, Plex Serif for editorial display."
-        />
-        <div className="catalogue-type">
-          {typeScale.map(([label, token, sample]) => (
-            <div key={token} className="catalogue-type-row">
-              <span className="catalogue-type-meta">
+      </Block>
+      <Block title="Type" description="IBM Plex Sans, and its condensed cut for titles and figures. Plex Mono is for what is copied character by character.">
+        <dl className="catalogue-type">
+          {type.map(([label, token, sample, face]) => (
+            <div key={token}>
+              <dt>
                 {label}
                 <code>{token}</code>
-              </span>
-              <span style={{ fontSize: `var(${token})`, lineHeight: 1.2, fontWeight: token === "--fui-text-sm" || token === "--fui-text-xs" || token === "--fui-text-md" ? 400 : 600, letterSpacing: token === "--fui-text-display" ? "var(--fui-tracking-tighter)" : undefined }}>
+              </dt>
+              <dd data-face={face} style={{ fontSize: `var(${token})` }}>
                 {sample}
-              </span>
+              </dd>
             </div>
           ))}
-          <div className="catalogue-type-row">
-            <span className="catalogue-type-meta">
-              Mono
+          <div>
+            <dt>
+              Identifier
               <code>--fui-font-mono</code>
-            </span>
-            <span style={{ fontFamily: "var(--fui-font-mono)" }}>relay_7f3a · sk-…a91c · 127.0.0.1:18736</span>
+            </dt>
+            <dd style={{ fontFamily: "var(--fui-font-mono)" }}>relay_7f3a2c</dd>
           </div>
-          <div className="catalogue-type-row">
-            <span className="catalogue-type-meta">
-              Serif
-              <code>--fui-font-serif</code>
-            </span>
-            <span style={{ fontFamily: "var(--fui-font-serif)", fontSize: "var(--fui-text-2xl)", lineHeight: 1.2 }}>
-              A quieter kind of inbox.
-            </span>
-          </div>
-        </div>
-      </section>
-      <section aria-labelledby="tokens-shape" className="catalogue-stack">
-        <SectionHeader
-          title={<span id="tokens-shape">Shape and elevation</span>}
-          description="Interactive 8 px, containers 12 px, overlays 16 px, passive labels as pills."
-        />
-        <div className="catalogue-shapes">
-          {[
-            ["Control", "--fui-radius-md", "--fui-shadow-xs"],
-            ["Card", "--fui-radius-lg", "--fui-shadow-sm"],
-            ["Menu", "--fui-radius-lg", "--fui-shadow-md"],
-            ["Dialog", "--fui-radius-xl", "--fui-shadow-lg"],
-          ].map(([label, radius, shadow]) => (
-            <div key={label} className="catalogue-shape" style={{ borderRadius: `var(${radius})`, boxShadow: `var(${shadow})` }}>
-              <strong>{label}</strong>
-              <code>{radius}</code>
-              <code>{shadow}</code>
-            </div>
+        </dl>
+      </Block>
+      <Block title="Corners">
+        <div className="catalogue-swatches">
+          {corners.map(([label, token, size]) => (
+            <figure className="catalogue-swatch" key={token}>
+              <span style={{ background: "var(--fui-fill-press)", borderRadius: `var(${token})` }} />
+              <figcaption>
+                {label}, {size}
+                <code>{token}</code>
+              </figcaption>
+            </figure>
           ))}
         </div>
-      </section>
-    </main>
+      </Block>
+      <Block title="Elevation" description="Two, for what floats. Nothing on the page casts a shadow.">
+        <div className="catalogue-swatches">
+          {[
+            ["Menu", "--fui-shadow-md"],
+            ["Dialog", "--fui-shadow-lg"],
+          ].map(([label, token]) => (
+            <figure className="catalogue-swatch" key={token}>
+              <span style={{ background: "var(--popover)", boxShadow: `var(${token})`, borderColor: "var(--border)" }} />
+              <figcaption>
+                {label}
+                <code>{token}</code>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </Block>
+    </Page>
   );
 }
 
+const products = [
+  { product: "Fabrials" },
+  { product: "Fabrials UI", tagline: "ui.fabrials.com" },
+  { product: "ai-relay", tagline: "Operator console" },
+  { product: "Spanreed", tagline: "Usage on this machine" },
+  { product: "Open Email", tagline: "by Fabrials" },
+];
+
 function LockupsDemo() {
   return (
-    <main className="catalogue">
-      <PageHeader
-        title="Product lockups"
-        description="A name is enough. Add a tagline only when it helps distinguish products."
-      />
-      <section aria-label="Lockups" className="catalogue-lockups">
-        {products.map((item) => (
-          <div key={item.product} className="catalogue-lockup">
-            <ProductLockup product={item.product} tagline={item.tagline} size="lg" />
+    <Page title="Product lockups" description="A name is enough. A second line is for a reader who has several of them open.">
+      {(["sm", "default", "lg"] as const).map((size) => (
+        <Block key={size} title={size === "sm" ? "Small" : size === "lg" ? "Large" : "Default"}>
+          <div className="catalogue-lockups">
+            {products.map((item) => (
+              <ProductLockup key={item.product} size={size} {...item} />
+            ))}
           </div>
-        ))}
-      </section>
-    </main>
+        </Block>
+      ))}
+    </Page>
   );
 }
 

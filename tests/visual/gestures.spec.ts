@@ -213,6 +213,22 @@ for (const [name, show] of surfaces) {
       // The end of a drag is not a click: it is as large as it was.
       expect((await width(content)) / fitted).toBeCloseTo(1.25 ** 5, 1);
     });
+
+    test("a mouse let go outside, before it had dragged, is not still down when it comes back", async ({ page }) => {
+      const { view } = await show(page);
+      await view.focus();
+      for (let press = 0; press < 5; press += 1) await page.keyboard.press("+");
+      const [at, box] = [await middle(view), (await view.boundingBox())!];
+      const place = () => view.evaluate((node) => [node.scrollLeft, node.scrollTop]);
+      const before = await place();
+      await page.mouse.move(at.x, box.y + 3);
+      await page.mouse.down();
+      await page.mouse.move(at.x, box.y - 24);
+      await page.mouse.up();
+      await page.mouse.move(at.x, at.y, { steps: 5 });
+      expect(await place()).toEqual(before);
+      await expect(view).not.toHaveAttribute("data-dragging", "");
+    });
   });
 }
 
@@ -303,12 +319,14 @@ test.describe("only the viewer", () => {
   });
 
   test("a swipe moves to the neighbour in reading order", async ({ page }) => {
-    const { view } = await picture(page);
-    const [at, touch] = [await middle(view), await hand(page)];
-    await touch.down(at);
-    await touch.move([{ x: at.x - 140, y: at.y + 8 }]);
-    await touch.up();
-    await expect(page.getByRole("dialog", { name: "Photos, 2 of 6" })).toBeVisible();
+    for (const [dir, across] of [[undefined, -140], ["rtl", 140]] as const) {
+      const { view } = await picture(page, undefined, dir);
+      const [at, touch] = [await middle(view), await hand(page)];
+      await touch.down(at);
+      await touch.move([{ x: at.x + across, y: at.y + 8 }]);
+      await touch.up();
+      await expect(page.getByRole("dialog", { name: "Photos, 2 of 6" })).toBeVisible();
+    }
   });
 });
 

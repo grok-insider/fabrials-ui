@@ -133,7 +133,7 @@ test("a follow-up chip is a soft tag that is a button, and a 44 px target on a c
 });
 
 test("what a call carries stops at 14rem and scrolls inside, and a command is read whole", () => {
-  const well = (context?: string) => declared(ai, ".fui-tool-call-code", context);
+  const well = (...context: string[]) => declared(ai, ".fui-tool-call-code", ...context);
   assert.equal(well()["max-block-size"], "14rem");
   assert.equal(well("(forced-colors: active)").outline, "1px solid CanvasText");
   assert.deepEqual([well("@media print")["max-block-size"], well("@media print").overflow], ["none", "visible"]);

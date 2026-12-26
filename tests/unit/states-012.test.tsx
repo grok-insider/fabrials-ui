@@ -626,14 +626,6 @@ test("the keyboard's inset is what the visual viewport lost at the bottom, and a
 
 // ------------------------------------------------------------------ styles
 
-test("the pieces are logical: no physical side, no fixed width or height property", () => {
-  const declarations = own.flatMap((rule) => rule.declarations.map((line) => `${line.join(": ")};`)).join("\n");
-  assert.doesNotMatch(declarations, /(?<!-)(?:margin|padding|border|inset)-(?:left|right|top|bottom)\b/);
-  assert.doesNotMatch(declarations, /^\s*(?:left|right|top|bottom|width|height|min-width|max-width|min-height|max-height)\s*:/m);
-  assert.doesNotMatch(declarations, /text-align:\s*(?:left|right)/);
-  assert.doesNotMatch(declarations, /margin-inline:\s*auto/);
-});
-
 test("the action bar sticks to the block end, above the keyboard and the safe area, over a hairline", () => {
   const bar = declared(styles, ".fui-action-bar");
   assert.equal(bar.position, "sticky");

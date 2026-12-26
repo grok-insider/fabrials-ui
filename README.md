@@ -1,6 +1,6 @@
 # Fabrials UI
 
-The Fabrials design system, 0.13: the interface every Fabrials product shares, and the shadcn registry at [ui.fabrials.com](https://ui.fabrials.com) that lets any React app use it.
+The Fabrials design system, 0.14: the interface every Fabrials product shares, and the shadcn registry at [ui.fabrials.com](https://ui.fabrials.com) that lets any React app use it.
 
 Read [DESIGN.md](DESIGN.md) before changing anything visible.
 
@@ -8,8 +8,8 @@ Read [DESIGN.md](DESIGN.md) before changing anything visible.
 
 | Path | What it is |
 | --- | --- |
-| `packages/ui` | `@fabrials/ui`: tokens, IBM Plex, controls, patterns, charts and optional illustration tools |
-| `packages/ai-ui` | `@fabrials/ai-ui`: provider, quota, history and chat presentation |
+| `packages/ui` | `@fabrials/ui`: tokens, IBM Plex, controls, overlays, the shell of an app, lists, tables, charts, media and voice |
+| `packages/ai-ui` | `@fabrials/ai-ui`: the chat, an agent at work, provider accounts, usage and history |
 | `apps/site` | ui.fabrials.com: the documentation, the playground and the registry |
 | `apps/site/registry` | Registry sources: Fabrials blocks and shims |
 | `stories` | Storybook stories, all with synthetic data |
@@ -54,12 +54,18 @@ bun run test:visual:container  # visual and accessibility suite; a path runs one
 bun run registry:build         # regenerate the shims and public/r
 ```
 
+Local browser tests run one worker per suite, with a limit of 1.5 CPUs per container. Run the visual suite and the loading suite separately: they share `test-results`.
+
 `bun run build:site` builds the packages and the site. The site's Docker image builds from the repository root: `docker build -f Dockerfile.site .`.
 
 ## Upgrading
 
-Upgrading a product is that product's decision. Read the migration notes from its version up: [0.9](docs/migration-0.9.md) (lists the hosts that must change a line), [0.10](docs/migration-0.10.md), [0.11](docs/migration-0.11.md), [0.12](docs/migration-0.12.md) and [0.13](docs/migration-0.13.md). **0.13 removes the placeholder identity API**; see the [design audit](docs/design-audit-0.13.md). What products have asked of the library, and what they can delete once they upgrade, is in [docs/requests.md](docs/requests.md).
+Upgrading a product is that product's decision. Read the migration notes from its version up: [0.9](docs/migration-0.9.md), [0.10](docs/migration-0.10.md), [0.11](docs/migration-0.11.md), [0.12](docs/migration-0.12.md), [0.13](docs/migration-0.13.md) and [0.14](docs/migration-0.14.md).
+
+**0.14 changes the look of both packages and removes or moves public exports.** Its note begins with what is gone and what to write instead, and ends with what each product has to touch.
+
+What products have asked of the library, and what they can delete once they upgrade, is in [docs/requests.md](docs/requests.md).
 
 ## Licenses
 
-Fabrials UI is MIT. IBM Plex is under the SIL Open Font License. Code and recipes adapted from other projects keep their notices; see [THIRD_PARTY.md](THIRD_PARTY.md) and [docs/provenance.md](docs/provenance.md).
+Fabrials UI is MIT. IBM Plex is under the SIL Open Font License. Code and recipes adapted from other projects keep their notices; see [THIRD_PARTY.md](THIRD_PARTY.md).

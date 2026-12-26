@@ -62,7 +62,7 @@ test("a gallery says how many tiles it has, names its group and tells the viewer
   assert.match(two, /data-columns="2"/);
   assert.doesNotMatch(two, /data-lead/);
   assert.match(renderToStaticMarkup(<MediaGrid layout="gallery" items={[1, 2, 3].map(photo)} />), /data-span-first=""/);
-  // The mosaic a post shows is unchanged: no wrapper, no gallery attributes.
+  // The mosaic a post shows has no wrapper and no gallery attributes.
   const grid = renderToStaticMarkup(<MediaGrid items={[photo(1), photo(2)]} />);
   assert.match(grid, /^<div data-slot="media-grid" data-count="2" class="fui-media-grid"/);
 });
@@ -71,8 +71,7 @@ test("a line over a tile goes with its picture, and a tile that is a button desc
   const items = [{ ...photo(1), caption: "Harbour at dusk", credit: "Ada Rivera" }];
   const still = renderToStaticMarkup(<MediaGrid layout="gallery" items={items} />);
   assert.match(still, /<span id="[^"]+-tile-0" class="fui-media-grid-caption" dir="auto">/);
-  assert.match(still, /class="fui-media-grid-caption-text">Harbour at dusk</);
-  assert.match(still, /class="fui-media-grid-credit">Ada Rivera</);
+  assert.match(still, /<span>Harbour at dusk<\/span><span class="fui-media-grid-credit">Ada Rivera</);
   const pressable = renderToStaticMarkup(<MediaGrid layout="gallery" items={items} onOpen={() => undefined} />);
   assert.match(pressable, /aria-describedby="[^"]+-tile-0"/);
   assert.match(pressable, /id="[^"]+-tile-0"/);
@@ -84,7 +83,7 @@ test("a line over a tile goes with its picture, and a tile that is a button desc
   const many = renderToStaticMarkup(<MediaGrid layout="gallery" max={2} items={[1, 2, 3].map((index) => ({ ...photo(index), kind: "gif", caption: "C" }))} onOpen={() => undefined} />);
   assert.match(many, /aria-label="Photo 2 \(2 of 3\), 1 more"/);
   assert.match(many, /\+1/);
-  assert.equal(many.match(/fui-media-grid-(?:kind|caption-text)/g)?.length, 2);
+  assert.equal(many.match(/fui-media-grid-(?:kind|caption)"/g)?.length, 2);
 });
 
 test("all of them broken: the grid says so through its empty slot", () => {
@@ -117,15 +116,15 @@ test("a drag down and a caption on focus are rules of the stylesheet, and motion
   // The picture follows the finger, and settles from where the finger left it.
   assert.equal(declared(styles, ".fui-viewer:is([data-dragging], [data-settling]) .fui-viewer-canvas").translate, "0 var(--fui-viewer-drag, 0px)");
   assert.equal(declared(styles, ".fui-media-grid-tile:is(:hover, :focus-visible) > .fui-media-grid-caption", "@media (hover: hover)").opacity, "1");
-  // Of the media family, every rule that names the viewer, the gallery or a picture: outside the query only the fade of what comes over the page.
+  // Of the media family, every rule that names the viewer, the gallery, a picture or a player: outside the query only the fade of what comes over the page.
   const outside: Record<string, string> = {};
   for (const { selectors, at, declarations } of styleRules(family("ui", "media"))) {
-    if (at.includes("@media (prefers-reduced-motion: no-preference)") || !/\.fui-(?:viewer|media|image|zoomable)/.test(selectors.join())) continue;
+    if (at.includes("@media (prefers-reduced-motion: no-preference)") || !/\.fui-(?:viewer|media|image|zoomable|player|video|audio|animated)/.test(selectors.join())) continue;
     for (const [property, value] of declarations) if (property.startsWith("transition")) outside[[...at, ...selectors].join(" ")] = value;
   }
   assert.deepEqual(outside, {
     ".fui-viewer-backdrop .fui-viewer": "opacity var(--fui-duration-fade) var(--fui-ease-out)",
-    ":is(.fui-viewer-backdrop, .fui-viewer)[data-ending-style]": "var(--fui-duration-fade-exit)",
+    ".fui-viewer-backdrop[data-ending-style] .fui-viewer[data-ending-style]": "var(--fui-duration-fade-exit)",
   });
   assert.equal(declared(styles, ".fui-viewer-under").filter, "blur(6px)");
   // No cell is left empty: seven tiles in four columns, and an odd count in two.

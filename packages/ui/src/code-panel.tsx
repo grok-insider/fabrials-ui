@@ -49,7 +49,7 @@ export type CodePanelLabels = {
 const CODE_LABELS: CodePanelLabels = {
   copy: "Copy code",
   copied: "Copied to clipboard",
-  copyFailed: "Couldn't copy. Select the code and copy it.",
+  copyFailed: "Could not copy. Select the code and copy it.",
   region: (name) => `${name} code`,
   code: "Code",
   examples: "Code examples",

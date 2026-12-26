@@ -73,7 +73,7 @@ const ARABIC: Workbook = {
       name: "الاستخدام",
       frozen: { rows: 1, columns: 1 },
       columnWidths: [120, 84, 84, 84, 84, 84],
-      rows: [["الحساب", "الطلبات", "التكلفة", "الحصة", "نشط", "ملاحظات"], ...Array.from({ length: 12 }, (_, index) => [`المختبر ${index + 1}`, 900 + index * 731, { value: 27 + index * 22, text: `€${27 + index * 22}.00` }, { value: 0.1, text: "10%" }, index % 2 === 0, "—"])],
+      rows: [["الحساب", "الطلبات", "التكلفة", "الحصة", "نشط", "ملاحظات"], ...Array.from({ length: 12 }, (_, index) => [`المختبر ${index + 1}`, 900 + index * 731, { value: 27 + index * 22, text: `€${27 + index * 22}.00` }, { value: 0.1, text: "10%" }, index % 2 === 0, null])],
     },
     { name: "ملاحظات", rows: [["بيانات تجريبية."]] },
   ],

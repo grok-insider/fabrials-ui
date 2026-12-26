@@ -103,7 +103,7 @@ test("fit shows the whole content up to its natural width, and 1 when nothing wa
   assert.equal(fitZoom({ width: 480, height: 800 }, { width: 480, height: 400 }, { min: 0.5, max: 4 }), 0.5);
   assert.equal(fitZoom({ width: 480, height: 800 }, { width: 480, height: 400 }, { min: 1, max: 4 }), 1, "a range that starts at 1 cannot fit below it");
   // Fit never enlarges past the natural layout, and the smallest scale catches a drawing that cannot fit.
-  assert.equal(fitZoom({ width: 480, height: 270 }, { width: 480, height: 400 }, { min: 0.75, max: 4 }), 1);
+  assert.equal(fitZoom({ width: 240, height: 180 }, { width: 480, height: 400 }, { min: 0.75, max: 4 }), 1);
   assert.equal(fitZoom({ width: 480, height: 600 }, { width: 480, height: 400 }, { min: 0.75, max: 4 }), 0.75);
   assert.equal(fitZoom({ width: 0, height: 0 }, { width: 300, height: 200 }, { min: 1, max: 4 }), 1);
 });

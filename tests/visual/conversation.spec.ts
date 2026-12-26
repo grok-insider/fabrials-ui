@@ -60,10 +60,12 @@ function nextFrame(page: Page, board: Locator) {
 /** The scroll position once the browser has stopped moving it: a wheel or a key eases for a frame or two. */
 async function settledTop(log: Locator) {
   let last = await top(log);
-  for (let attempt = 0; attempt < 20; attempt += 1) {
+  let stable = 0;
+  for (let attempt = 0; attempt < 60; attempt += 1) {
     await log.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve(null))));
     const now = await top(log);
-    if (Math.abs(now - last) < 0.5) return now;
+    stable = now === last ? stable + 1 : 0;
+    if (stable === 4) return now;
     last = now;
   }
   return last;

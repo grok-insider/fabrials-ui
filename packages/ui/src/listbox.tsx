@@ -55,7 +55,7 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
 
   // Created on the first row's ref, which runs before any effect: rows drawn on the first render are measured too.
   const rowObserver = useRef<ResizeObserver | null>(null);
-  const observer = () => {
+  const observer = useCallback(() => {
     if (rowObserver.current || typeof ResizeObserver === "undefined") return rowObserver.current;
     rowObserver.current = new ResizeObserver((entries) => {
       let changed = false;
@@ -71,7 +71,8 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
       if (changed) setHeights(({ byKey }) => ({ byKey }));
     });
     return rowObserver.current;
-  };
+    // The map is one for the life of the list.
+  }, [heights.byKey]);
   useEffect(
     () => () => {
       rowObserver.current?.disconnect();
@@ -89,9 +90,8 @@ function useRows(keys: string[], options: VirtualOptions | undefined, scroller: 
       const watcher = observer();
       watcher?.observe(node);
       return () => watcher?.unobserve(node);
-      // The map is one for the life of the list, and the observer is created once and kept in a ref.
     },
-    [estimate, heights.byKey],
+    [estimate, heights.byKey, observer],
   );
 
   const count = keys.length;
