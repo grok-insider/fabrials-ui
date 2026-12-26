@@ -84,7 +84,7 @@ test("the figures of a row are of one size and on one foot, two in a row on a ph
     const tiles = await group.locator(".fui-stat").evaluateAll((nodes) =>
       nodes.map((node) => {
         const value = node.querySelector(".fui-stat-value")!;
-        return { top: node.getBoundingClientRect().top, end: node.getBoundingClientRect().right - 20, size: getComputedStyle(value).fontSize, note: node.querySelector(".fui-stat-meta")!.getBoundingClientRect().top };
+        return { top: node.getBoundingClientRect().top, end: node.getBoundingClientRect().right - 20, size: getComputedStyle(value.querySelector("bdi")!).fontSize, note: node.querySelector(".fui-stat-meta")!.getBoundingClientRect().top };
       }),
     );
     expect(tiles[1]).toMatchObject({ top: tiles[0]!.top, size: tiles[0]!.size, note: tiles[0]!.note });
@@ -96,7 +96,7 @@ test("a long figure is smaller than the ones beside it and stands on their basel
   await open(page, { story: "tests-motion-craft--pieces" });
   await page.locator("#craft-stats").evaluate((node) => (node.style.inlineSize = "640px"));
   const figures = page.locator("#craft-stats .fui-stat-value");
-  const [long, short] = await figures.evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)));
+  const [long, short] = await figures.locator("bdi").evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)));
   expect(long!).toBeLessThan(short! * 0.7);
   const lines = await feet(figures);
   for (const line of lines) expect(Math.abs(line - lines[0]!)).toBeLessThan(1);
@@ -114,7 +114,7 @@ test("three figures and four leave no cell of their plate empty, and stay of one
       const cells = [...group.children].map((node) => node.getBoundingClientRect());
       const end = group.getBoundingClientRect().right;
       const tops = [...new Set(cells.map(({ top }) => top))];
-      const sizes = new Set([...group.querySelectorAll(".fui-stat-value")].map((node) => Math.round(parseFloat(getComputedStyle(node).fontSize))));
+      const sizes = new Set([...group.querySelectorAll(".fui-stat-value > bdi")].map((node) => Math.round(parseFloat(getComputedStyle(node).fontSize))));
       const full = tops.every((top) => Math.abs(end - Math.max(...cells.filter((box) => box.top === top).map(({ right }) => right))) < 1);
       group.remove();
       return { rows: tops.map((top) => cells.filter((box) => box.top === top).length), full, sizes: sizes.size };
@@ -136,10 +136,12 @@ test("a figure of eleven digits stays in one piece on a phone with the text at 2
   expect((await edges(value))[0]!.lines).toBe(1);
 });
 
-test("figures that a host makes smaller get no gap over them", async ({ page }) => {
+test("figures that a host makes smaller get no gap over them, however long they are", async ({ page }) => {
   await open(page);
   await page.addStyleTag({ content: ".fui-stat-group .fui-stat-value { font-size: 1.375rem }" });
-  expect(await page.locator(".fui-stat-group").first().locator(".fui-stat-value").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))).toEqual([22, 22]);
+  const values = page.locator(".fui-stat-group").first().locator(".fui-stat-value");
+  await values.last().evaluate((node) => (node as HTMLElement).style.setProperty("--fui-figure-digits", "10"));
+  expect(await values.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))).toEqual([22, 22]);
 });
 
 test("a rise is read before the change, and its arrow starts where the label does", async ({ page }) => {

@@ -260,7 +260,7 @@ test("the three figures fill their plate and are of one size at every width", as
       return [...ends.values()].filter((end) => right - end > 24);
     });
     expect(short, `a row of figures ends early at ${width}`).toEqual([]);
-    const sizes = await figures.locator(".fui-stat-value").evaluateAll((values) => [...new Set(values.map((value) => getComputedStyle(value).fontSize))]);
+    const sizes = await figures.locator(".fui-stat-value > bdi").evaluateAll((values) => [...new Set(values.map((value) => getComputedStyle(value).fontSize))]);
     expect(sizes, `the figures are not of one size at ${width}`).toHaveLength(1);
   }
 });
