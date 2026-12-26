@@ -14,6 +14,7 @@ const selectors = [
   // 2. fills
   ".fui-status-dot",
   ".fui-status-dot[data-hollow]",
+  ".fui-rating[data-disabled]:not([data-loading]) .fui-status-dot",
   ".fui-activity-cell",
   ".fui-activity-cell[data-tone]",
   '.fui-activity-cell[data-level="0"]',
