@@ -286,6 +286,17 @@ test("code tabs that do not fit fade towards the ones that wait, and the copy ke
   await expect.poll(fades).toBe(false);
 });
 
+test("forced colors: a bar says which tab of code is open, and a ring which one has the focus", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
+  const tab = page.getByRole("tablist", { name: "One sample in three languages" }).getByRole("tab", { selected: true });
+  const drawn = () => tab.evaluate((node) => [getComputedStyle(node).outlineStyle, getComputedStyle(node, "::before").height]);
+  await expect(tab).toBeVisible();
+  expect(await drawn()).toEqual(["none", "3px"]);
+  await tab.focus();
+  expect(await drawn()).toEqual(["solid", "3px"]);
+});
+
 test("a snippet is as tall as its commands, also in a row that a neighbour makes taller", async ({ page }) => {
   await page.goto("/iframe.html?id=tests-docs-pieces--gallery&viewMode=story&globals=theme:light");
   const room = await page.getByRole("group", { name: "Install and check" }).evaluate((node) => {
