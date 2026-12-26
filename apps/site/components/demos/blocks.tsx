@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState, type ComponentType } from "react";
 import { Button, Field, Input } from "@fabrials/ui";
+import { Frame, type FrameWidth } from "@/components/demo-frame";
 import { ExplorerDemo, categories, findProjects, projects } from "@/components/playground/explorer";
 import { Choice, Done, Facts, euros } from "@/components/playground/parts";
 import { ActionButton } from "@/registry/components/action-button";
@@ -368,25 +369,35 @@ function WizardDemo() {
   );
 }
 
+/** A demo at the width its block is used at. A table and the console take the whole stage. */
+const at = (width: FrameWidth, Demo: ComponentType) =>
+  function Framed() {
+    return (
+      <Frame width={width}>
+        <Demo />
+      </Frame>
+    );
+  };
+
 /** The preview on the page of each agent block, by slug. Those that are about a connection share one: the console and the demo server. */
 export const blockDemos: Record<string, ComponentType> = {
-  "action-button": ActionButtonDemo,
-  "arguments-form": ArgumentsFormDemo,
+  "action-button": at("field", ActionButtonDemo),
+  "arguments-form": at("form", ArgumentsFormDemo),
   comparison: ComparisonDemo,
-  "confirmation-dialog": ConfirmationDialogDemo,
+  "confirmation-dialog": at("field", ConfirmationDialogDemo),
   "connection-panel": DemoServer,
   "data-explorer": DataExplorerDemo,
-  "date-range": DateRangeDemo,
-  "elicitation-dialog": ElicitationDialogDemo,
-  "execution-log": ExecutionLogDemo,
+  "date-range": at("form", DateRangeDemo),
+  "elicitation-dialog": at("form", ElicitationDialogDemo),
+  "execution-log": at("wide", ExecutionLogDemo),
   "mcp-client": DemoServer,
   "mcp-dashboard": DemoServer,
-  "resource-explorer": ResourceExplorerDemo,
-  "result-view": ResultViewDemo,
-  "support-badge": SupportBadgeDemo,
-  "tool-catalog": ToolCatalogDemo,
-  "tool-detail": ToolDetailDemo,
-  "webmcp-form": WebMCPFormDemo,
+  "resource-explorer": at("form", ResourceExplorerDemo),
+  "result-view": at("wide", ResultViewDemo),
+  "support-badge": at("fit", SupportBadgeDemo),
+  "tool-catalog": at("form", ToolCatalogDemo),
+  "tool-detail": at("form", ToolDetailDemo),
+  "webmcp-form": at("field", WebMCPFormDemo),
   "webmcp-provider": ExplorerDemo,
-  wizard: WizardDemo,
+  wizard: at("form", WizardDemo),
 };
