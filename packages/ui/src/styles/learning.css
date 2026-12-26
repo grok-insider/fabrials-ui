@@ -194,6 +194,11 @@
   .fui-rating[data-disabled]:not([data-loading]) .fui-status {
     --fui-status-color: currentColor;
   }
+  @media (forced-colors: active) {
+    .fui-rating[data-disabled]:not([data-loading]) .fui-status-dot {
+      background: GrayText;
+    }
+  }
   .fui-rating-key,
   .fui-rating-hint {
     color: var(--fui-quiet, var(--muted-foreground));

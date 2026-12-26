@@ -235,6 +235,9 @@ test("forced colors: the pick has a bar, a verdict the shape of its glyph, and w
   const off = page.getByRole("radiogroup", { name: "Time is up" });
   expect(await read(off.getByRole("radio", { name: "Bonjour" }))).toEqual({ edge: `2px solid ${grey}`, bar: "none", icon: "" });
   expect((await read(off.getByRole("radio", { name: "Bonsoir" }))).bar).toBe(`4px ${grey}`);
+  // The square of a rating that is off is as grey as its word.
+  const squares = page.getByRole("group", { name: "Off", exact: true }).locator(".fui-status-dot");
+  expect(await squares.evaluateAll((all) => [...new Set(all.map((square) => getComputedStyle(square).backgroundColor))])).toEqual([grey]);
 });
 
 const card = (page: Page) => page.getByRole("article", { name: "Card 3 of 20" });
