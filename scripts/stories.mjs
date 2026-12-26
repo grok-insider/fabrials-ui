@@ -1,9 +1,8 @@
 // Builds this checkout's Storybook and serves it as files. The visual suite reads this copy: the development server sends hundreds of
 // modules for every page, and a test over it costs three times as much.
 //
-// STORYBOOK_SKIP_BUILD=1 serves the storybook-static that is there.
+// STORYBOOK_SKIP_BUILD=1 keeps the storybook-static that is there, and `node scripts/stories.mjs <port>` serves it.
 import { spawnSync } from "node:child_process";
-import { once } from "node:events";
 import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
@@ -53,13 +52,11 @@ export function files(directory) {
   });
 }
 
-/** The stories of this checkout, listening on `port`. */
-export async function serveStories(port) {
-  if (!process.env.STORYBOOK_SKIP_BUILD) {
-    const { status } = spawnSync("bun", ["x", "storybook", "build", "--disable-telemetry", "--quiet"], { cwd: root, stdio: "inherit" });
-    if (status !== 0) throw new Error("Storybook did not build");
-  }
-  const server = files(stories).listen(port, "127.0.0.1");
-  await once(server, "listening");
-  return server;
+/** Builds the stories of this checkout into storybook-static. */
+export function buildStories() {
+  if (process.env.STORYBOOK_SKIP_BUILD) return;
+  const { status } = spawnSync("bun", ["x", "storybook", "build", "--disable-telemetry", "--quiet"], { cwd: root, stdio: "inherit" });
+  if (status !== 0) throw new Error("Storybook did not build");
 }
+
+if (import.meta.main) files(stories).listen(Number(process.argv[2]), "127.0.0.1");

@@ -32,7 +32,7 @@ bun run dev:site               # http://127.0.0.1:3210
 bun run test:loading:container -g "skeleton table"   # from the root: one docs preview turned into its skeleton
 ```
 
-The skeleton suite builds the site and serves it on `LOADING_PORT` (default 3211). It shares `test-results` with the visual suite. Without `-g` it looks at all of them: once, when the work is finished. A preview that leaves the site leaves the sample of `tests/loading/slugs.ts` too; the suite says so.
+The skeleton suite builds the site and serves it inside its container, unless this build already answers on `LOADING_PORT` (default 3211). It shares `test-results` with the visual suite. Without `-g` it looks at all of them: once, when the work is finished. A preview that leaves the site leaves the sample of `tests/loading/slugs.ts` too; the suite says so.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

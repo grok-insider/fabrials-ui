@@ -16,6 +16,8 @@ const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: "./tests/loading",
+  // scripts/loading.mjs has built the site, and nothing serves it yet.
+  webServer: process.env.SITE_BUILT ? { command: `node node_modules/next/dist/bin/next start -p ${port}`, cwd: "apps/site", url: `${baseURL}/api/health` } : undefined,
   outputDir: "./test-results/loading",
   globalSetup: "./tests/loading/global-setup.ts",
   // One test does everything for a preview, and shared CI runners are several times slower.
