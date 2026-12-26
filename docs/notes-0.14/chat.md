@@ -78,6 +78,7 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
 - **A preview that failed is asked for again** the next time. A loader that returns `null` says that the page has no preview, and that is remembered; one that could not ask has to throw. The answers are kept for each loader, the last 200, so keep the loader in a constant.
 - The number touches the full stop after it. A site is a square of 16 px with its icon or its first letter; there is no ring and no overlap. The list is never wider than its column, and an address is cut only when its title is cut too.
 - `Sources` passes the props of a `Collapsible`.
+- In a right-to-left page the title of a source, the name of a file and the value on a key of the composer run their own way (`dir="auto"`), so a long one in English is cut at its end and not at its beginning.
 - `meta` of a `LinkPreviewCard` stands after the site, which the card always names now. It took the place of the site, so a host that wrote both in it ("Source 2 · docs.example.org") writes "Source 2".
 
 ### The words of an answer
@@ -119,7 +120,7 @@ Classes that are gone: `fui-attachment-busy`, `-percent`, `-ring-track`, `-ring-
 
 Written again in this branch, each prop in a row of its own: `conversation`, `chat-message`, `editable-message`, `chat-composer`, `composer-select`, `attachments`, `use-attachments`, `citations`, `markdown-callout`, `suggestion-chips` and `read-aloud`. Their demos, examples and miniatures too. No route appears or disappears.
 
-Stale in this branch, and made again by `bun run registry:build`: `apps/site/lib/demo-code.generated.ts`. (`apps/site/public/r/init.json` is stale in the base already, by two colours of the charts.)
+Stale in this branch, and made again by `bun run registry:build`: `apps/site/lib/demo-code.generated.ts`.
 
 The row of `CodeBlock` that names the `.fui-markdown` class is *code*'s. It should say that `--fui-markdown-ink` sets the ink of an answer.
 
@@ -192,10 +193,9 @@ On a phone Enter writes a line in both from now on, and the arrow sends. `submit
   | The conversation | `END_THRESHOLD`, `scrollButtonName`, the type `ConversationMetrics` | `tests/unit/conversation.test.tsx`, and the catalogue, for a jump key of a host's own |
   | Sources | `sourcePath`, `sourcesLabel` | Unit tests (`ai-chat-content`, `labels`, `server-safe`, `client-boundaries`, `default-locale-probe`), `stories/ai-rtl.stories.tsx` |
   | Sources | `useCitation`, the type `CitationHandlers` | Nobody outside `citations.tsx` |
-  | Code | `codeFilename`, which is *code*'s | Unit tests (`ai-chat-content`, `server-safe`, `client-boundaries`), the catalogue |
+  | Code | `codeFilename`, which is *code*'s | Unit tests (`ai-chat-content`, `server-safe`, `client-boundaries`) |
 
   Only the index would lose them. The package itself reads them from their own modules, `formatPercent` for the context meter and the history of an account too, and `sourcePath` for the steps of a search.
 
   These stay: `AttachmentsError`, `hostnameFromUrl`, `sourceLabel`, `SourceFavicon`, `useLinkPreview`, `insertDictation`, `searchPhase` and every type of labels.
 - **`Toggle variant="plain"`** has no user left in the library: `ComposerToggle` was the one. An example (`apps/site/components/examples/controls-012.tsx`) and a line of `tests/unit/controls-012.test.tsx` draw it.
-- **`CodeBlock` still has its edge**, beside tables and callouts that have none. It is *code*'s.
