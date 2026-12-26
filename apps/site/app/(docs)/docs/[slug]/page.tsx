@@ -56,7 +56,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 function ShimTable() {
   return (
-    <Table aria-label="Shims">
+    <Table aria-label="Shims" className="docs-props">
       <TableHeader>
         <TableRow>
           <TableHead>Primitive</TableHead>

@@ -267,7 +267,7 @@ h3.docs-heading {
 .docs-props th:nth-child(1) {
   inline-size: 20%;
 }
-.docs-props th:nth-child(2) {
+.docs-props th:nth-child(2):not(:last-child) {
   inline-size: 28%;
 }
 .docs-props td {
@@ -325,6 +325,15 @@ h3.docs-heading {
 }
 .docs-prose li::marker {
   color: var(--muted-foreground);
+}
+/* A table of a guide. A name of code stays whole in it: on a phone the table scrolls inside its place. */
+.docs-prose td {
+  text-wrap: pretty;
+  vertical-align: top;
+}
+.docs-prose td > code {
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 .docs-prose blockquote {
   padding-inline-start: var(--fui-space-4);
@@ -648,6 +657,9 @@ h3.docs-heading {
   .docs-stage {
     margin-inline: calc(-1 * var(--docs-gutter));
     padding: var(--fui-space-8) var(--docs-gutter);
+  }
+  .docs-prose :is(th, td) {
+    min-inline-size: 8rem;
   }
   .docs-props thead {
     display: none;
