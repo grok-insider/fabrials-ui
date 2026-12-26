@@ -94,6 +94,7 @@ const stories: Record<string, string> = {
 for (const [name, story] of Object.entries(stories))
   references(name, story, {
     ready: "#storybook-root h1",
+    now: name === "monitoring" ? "2026-08-02T12:00:00Z" : undefined,
     // The logos that do not come with every code panel are fetched.
     prepare: name === "docs-pieces" ? (page) => expect(page.locator('[data-language="nixos"]')).toBeVisible() : undefined,
     look: name.startsWith("auth-") ? async (page) => expect.soft((await audit(page, LANDMARKS)).violations).toEqual([]) : undefined,

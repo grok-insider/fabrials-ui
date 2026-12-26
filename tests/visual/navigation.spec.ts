@@ -86,6 +86,7 @@ test("tabs beside their panel: the current one is a fill, the first line of the 
   await expect(tab("Privacy")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(tab("Privacy")).toHaveAttribute("aria-selected", "true");
+  await expect(piece.getByRole("tabpanel")).toHaveCount(1);
   await page.setViewportSize({ width: 390, height: 900 });
   const [list, panel] = [await box(piece.getByRole("tablist")), await box(piece.getByRole("tabpanel"))];
   expect(panel.top).toBeGreaterThanOrEqual(list.bottom);

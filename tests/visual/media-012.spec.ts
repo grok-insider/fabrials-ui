@@ -215,7 +215,7 @@ test.describe("a finger on the viewer", () => {
     const middle = { x: stage.x + stage.width / 2, y: stage.y + stage.height / 2 };
     await stagePoint(page, "pointerdown", middle.x, middle.y);
     for (let step = 1; step <= 6; step += 1) {
-      await page.waitForTimeout(20);
+      await page.waitForTimeout(40);
       await stagePoint(page, "pointermove", middle.x, middle.y + (40 * step) / 6);
       if (step === 3) {
         await expect(page.locator(".fui-viewer")).toHaveAttribute("data-dragging", "");
