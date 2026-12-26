@@ -181,9 +181,9 @@ function NarratedTour() {
                     seek(start + (event.detail ? (event.clientX - left) / width : 0) * (end - start));
                   }}
                 >
-                  <span className="h-1.5 overflow-hidden rounded-xs bg-fill-press">
+                  <span className="h-1.5 overflow-hidden rounded-xs bg-fill-press forced-colors:outline">
                     <span
-                      className="block h-full origin-left bg-brand-ink"
+                      className="block h-full origin-left bg-brand-ink forced-colors:bg-[Highlight]"
                       style={{ transform: `scaleX(${Math.min(1, Math.max(0, (time - start) / (end - start)))})` }}
                     />
                   </span>
