@@ -57,8 +57,9 @@ test("loadingLabel replaces the text while loading and only then", () => {
 
 // ------------------------------------------------------------------- popover
 
-test("a popover is never taller than the room its positioner measured, and scrolls inside", () => {
+test("a popover is never taller than the room its positioner measured, scrolls inside, and a wide child gives way", () => {
   const popover = declared(styles, ".fui-popover");
+  assert.equal(popover["grid-template-columns"], "minmax(0, 1fr)");
   assert.equal(popover["max-block-size"], "var(--available-height)");
   assert.equal(popover["overflow-y"], "auto");
   assert.equal(popover["overscroll-behavior"], "contain");
