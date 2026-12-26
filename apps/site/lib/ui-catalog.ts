@@ -314,7 +314,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["thumbLabels", "string[]", "A name for each thumb of a range (\"Minimum price\", \"Maximum price\")."],
       ["showValue", "boolean", "The value at the end of the track; a range reads 20 – 80."],
       ["unit", "string", "Written and said after the value: \"%\", \"ms\", \"GB\"."],
-      ["format", "SliderFormat", "How a value is written: a function, or `Intl.NumberFormat` options. By default the digits follow `step` (0.25 → 0.25)."],
+      ["format", "SliderFormat", "How a value is written: a function, or `Intl.NumberFormat` options. By default it has as many decimals as `step`."],
       ["locale", "Intl.LocalesArgument", "The locale the value is written in. Default: a `LabelsProvider`'s, else \"en\"."],
       ["getAriaValueText", "(formatted, value, index) => string", "What a screen reader says for a value (\"3 of 5 stars\"), when the written one is not enough."],
       ["marks", "(number | { value, label? })[]", "Ticks under the track, with a word under each one that has a label."],
