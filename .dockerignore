@@ -10,3 +10,4 @@ apps/site/artifacts
 apps/site/coverage
 **/.env*
 tests
+apps/site/tests
