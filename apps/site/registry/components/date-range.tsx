@@ -70,7 +70,8 @@ export function DateRangePicker({
           }
         />
         <PopoverContent
-          className="w-auto p-0"
+          // The calendar gives way in a window narrower than its days: in Safari a column does only when it is told.
+          className="w-auto grid-cols-1 p-0"
           align="end"
           aria-label="Calendar"
           // On the first day chosen, or on today, and not on the key of the month before.
