@@ -1,17 +1,20 @@
-import Ajv2020 from "ajv/dist/2020.js";
-import addFormats from "ajv-formats";
 import type { JsonSchema } from "@/registry/mcp/types";
-const ajv = new Ajv2020({
-  allErrors: true,
-  strict: false,
-  validateFormats: true,
-  validateSchema: true,
-});
-addFormats(ajv);
-export function validateArguments(
-  schema: JsonSchema,
-  value: unknown,
-): string | null {
+
+async function loadAjv() {
+  const [{ default: Ajv2020 }, { default: addFormats }] = await Promise.all([import("ajv/dist/2020.js"), import("ajv-formats")]);
+  const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: true, validateSchema: true });
+  addFormats(ajv);
+  return ajv;
+}
+let loading: ReturnType<typeof loadAjv> | undefined;
+
+/** What is wrong with the arguments, or `null`. Ajv is 40 KB compressed, so it comes with the first ones there are to check. */
+export async function validateArguments(schema: JsonSchema, value: unknown): Promise<string | null> {
+  loading ??= loadAjv().catch((error) => {
+    loading = undefined; // so that the next arguments ask for it again
+    throw error;
+  });
+  const ajv = await loading;
   try {
     const validate = ajv.compile(schema);
     if (validate(value)) return null;
@@ -22,6 +25,8 @@ export function validateArguments(
     return "This schema cannot be validated locally. Provide a self-contained JSON Schema 2020-12 without external references.";
   }
 }
+
+/** Whether a flat form can hold the arguments. */
 export function simpleFields(
   schema: JsonSchema,
 ): schema is Exclude<JsonSchema, boolean> {

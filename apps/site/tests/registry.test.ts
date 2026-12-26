@@ -39,6 +39,17 @@ describe("published registry", () => {
     expect(existsSync("upstreams")).toBe(false);
   });
 
+  it("installs every package the code of an entry asks for, at once or later", () => {
+    const index = JSON.parse(readFileSync("public/registry.json", "utf8")) as { items: { name: string }[] };
+    for (const { name } of index.items) {
+      const { dependencies, files } = JSON.parse(readFileSync(`public/r/${name}.json`, "utf8")) as { dependencies: string[]; files: { content: string }[] };
+      const installed = ["react", ...dependencies.map((dependency) => dependency.replace(/(.)@.*/, "$1"))];
+      for (const { content } of files)
+        for (const [, asked] of content.matchAll(/(?:from |import\()"((?!\.|@\/|node:)[^"]+)"/g))
+          expect(installed, `${name} asks for ${asked}`).toContain(asked!.match(/^(?:@[^/]+\/)?[^/]+/)![0]);
+    }
+  });
+
   it("gives the setup entries the Highstorm palette from the design system tokens", () => {
     const init = JSON.parse(readFileSync("public/r/init.json", "utf8"));
     const styles = JSON.parse(readFileSync("public/r/styles.json", "utf8"));
