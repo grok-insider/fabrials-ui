@@ -37,16 +37,17 @@ export function Comparison({
   /** Why the table points where it does: over it, and said when it changes. */
   note?: ReactNode;
 }) {
+  // Each option has 7rem at least, and the names take what that leaves, between 8 and 10.
+  const options = `${columns.length * 7}rem`;
   return (
-    <div className="min-w-0">
+    <div className="@container w-full min-w-0">
       <div role="status" className={cn("text-sm", note ? "mb-3" : undefined)}>
         {note}
       </div>
-      {/* At least 7rem for each option, beside the names at their widest: a key in the last one keeps its word whole. */}
-      <Table aria-label={caption} className="table-fixed" style={{ minWidth: `${columns.length * 7 + 10}rem` }}>
+      <Table aria-label={caption} className="table-fixed" style={{ minWidth: `calc(${options} + 8rem)` }}>
         <TableHeader>
           <TableRow>
-            <TableCell className={cn(NAME, "w-32 sm:w-40")} />
+            <TableCell className={NAME} style={{ width: `clamp(8rem, 100cqi - ${options}, 10rem)` }} />
             {columns.map((column) => (
               <TableHead
                 key={column.id}
