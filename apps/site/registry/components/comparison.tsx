@@ -42,7 +42,8 @@ export function Comparison({
       <div role="status" className={cn("text-sm", note ? "mb-3" : undefined)}>
         {note}
       </div>
-      <Table aria-label={caption} className="table-fixed" style={{ minWidth: `${(columns.length + 1) * 7}rem` }}>
+      {/* At least 7rem for each option, beside the names at their widest: a key in the last one keeps its word whole. */}
+      <Table aria-label={caption} className="table-fixed" style={{ minWidth: `${columns.length * 7 + 10}rem` }}>
         <TableHeader>
           <TableRow>
             <TableCell className={cn(NAME, "w-32 sm:w-40")} />
