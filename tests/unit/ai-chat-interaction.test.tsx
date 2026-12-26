@@ -192,6 +192,15 @@ test("attachments render variants, states and named remove buttons", () => {
   assert.doesNotMatch(grid, /fui-attachment-remove/);
 });
 
+test("an upload whose progress is no number, as that of an empty file, is one that is not known", () => {
+  const item = { id: "1", name: "empty.txt", mediaType: "text/plain", status: "uploading" as const };
+  for (const variant of ["grid", "inline"] as const)
+    assert.equal(
+      renderToStaticMarkup(<AttachmentChip item={{ ...item, progress: 0 / 0 }} variant={variant} />),
+      renderToStaticMarkup(<AttachmentChip item={item} variant={variant} />),
+    );
+});
+
 test("dictated words go where the caret is, with the spaces they need", () => {
   assert.deepEqual(insertDictation("hello", 5, 5, "world"), { value: "hello world", caret: 11 });
   assert.deepEqual(insertDictation("ab", 1, 1, " x "), { value: "a x b", caret: 3 });
@@ -257,6 +266,12 @@ test("chat message separates the user bubble from the assistant column", () => {
     </ChatMessage>,
   );
   assert.match(assistant, /data-pin-actions="true" data-role="assistant"/);
+  const failed = renderToStaticMarkup(
+    <ChatMessage actions={<MessageActions />} error="Not sent: the connection was lost." from="user">
+      hi
+    </ChatMessage>,
+  );
+  assert.match(failed, /">hi<\/div><p class="fui-message-failure" role="alert"><svg .*<span>Not sent: the connection was lost\.<\/span><\/p><div class="fui-message-actions">/, "between the words and their keys");
 });
 
 test("composer shell labels the textarea and switches send to stop while busy", () => {

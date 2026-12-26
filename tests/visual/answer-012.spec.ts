@@ -132,6 +132,22 @@ test("in a list of sources a long title gives way before an address, and a short
   expect(await cut(".fui-source-title")).toEqual([false, false, false, true, false]);
 });
 
+test("the caret of an answer follows its last word while a dialog hides the page from a screen reader", async ({ page }) => {
+  await page.goto("/iframe.html?id=tests-ai-chat--messages&viewMode=story");
+  const answer = page.locator(".fui-chat-message[data-streaming]").filter({ hasText: "in that order" });
+  await expect(answer).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator("#storybook-root").evaluate((root) => root.setAttribute("aria-hidden", "true"));
+  await answer.locator("p").evaluate((node) => node.append(" again"));
+  const gap = () =>
+    answer.evaluate((node) => {
+      const words = document.createRange();
+      words.selectNodeContents(node.querySelector("p")!);
+      return node.querySelector(".fui-stream-caret")!.getBoundingClientRect().left - words.getBoundingClientRect().right;
+    });
+  await expect.poll(gap).toBeCloseTo(2, 0);
+});
+
 test("the editor takes focus with the caret at the end of the message", async ({ page }) => {
   await open(page);
   const { field } = await openEditor(page);
@@ -285,6 +301,33 @@ test("on a phone the two keys of the editor go under the hint together", async (
   expect(cancel.height).toBe(44);
   expect(cancel.y).toBeGreaterThanOrEqual(hint.y + hint.height);
   expect(send.x).toBeCloseTo(cancel.x + cancel.width + 4, 1);
+});
+
+test("on a phone with the text at 200 %, the keys of the editor stay in it and the mark of a failure grows with its words", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await page.evaluate(() => void (document.documentElement.style.fontSize = "200%"));
+  const editor = page.getByTestId("edit-error").locator("form");
+  const { x, width } = (await editor.boundingBox())!;
+  for (const name of ["Cancel", "Save and send"]) {
+    const key = (await editor.getByRole("button", { name }).boundingBox())!;
+    expect(key.x, name).toBeGreaterThanOrEqual(x);
+    expect(key.x + key.width, name).toBeLessThanOrEqual(x + width);
+  }
+  expect((await editor.getByRole("alert").locator("svg").boundingBox())!.width).toBe(32);
+});
+
+test("on a phone with the text at 200 %, the keys of an answer take a second line before they leave the page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/iframe.html?id=tests-ai-chat--messages&viewMode=story");
+  const row = page.locator('.fui-chat-message[data-role="assistant"] > .fui-message-actions').first();
+  await expect(row).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => void (document.documentElement.style.fontSize = "200%"));
+  const end = await row.evaluate((node) => {
+    for (let more = 0; more < 3; more++) node.prepend(node.firstElementChild!.cloneNode(true));
+    return Math.max(...[...node.children].map((key) => key.getBoundingClientRect().right));
+  });
+  expect(end).toBeLessThanOrEqual(390);
 });
 
 // --- the stamp --------------------------------------------------------------------------------------------------------

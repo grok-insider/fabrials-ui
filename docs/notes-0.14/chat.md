@@ -11,8 +11,10 @@ Nearly all of it arrives with the upgrade. What asks a host for something is Ent
 - **It is quieter than the conversation over it.** One plate and one edge: with the focus the edge turns to Stormlight, and there is no ring and no halo, because a composer has the focus nearly all the time. In forced colours the focus is an outline. A key that is on has the fill of a pressed key, with no edge and no blue; it keeps `data-state="on"` and its classes.
 - **Enter writes a line where the first pointer is a finger**, as the keyboard of a phone expects, and sends everywhere else. Shift with Enter always writes a line, and Ctrl or ⌘ with Enter always sends. `submitOnEnter` decides for a host. A composer that is a field of one line (a title, a search) passes it, or Enter writes a line there on a phone.
 - **The working light is on only while the message is being sent** (`status="submitting"`), and so is `aria-busy`. While an answer arrives, the stop key says so here, and the answer shows that it works. `working` turns the light on by itself, as before.
+- **A composer without a `value` is empty once it sends.** Its words stayed in the field, and nothing could take them out. With `value` the field is the host's to empty, as before.
 - Whoever presses Send or Stop from the keyboard is back in the field, because the key turns off or goes away under them.
 - Backspace in an empty field takes the last file away once; held down, it empties the field and stops there.
+- What is written runs its own way, so an English sentence has its full stop at its end in an Arabic page too, and an empty field runs as the page does, with its placeholder. A `dir` in `textareaProps` wins.
 - `ChatComposer` passes the props of a form, `ComposerButton`, `ComposerToggle` and `ComposerMenu` those of a button, `ComposerSelect` those of its trigger. New types: `ComposerButtonProps` and `ComposerToggleProps`. `ComposerSelectLabels` requires its `name` now, and the prop `labels` takes a part of it, as every other.
 - `<SelectTrigger render={<Button variant="ghost" />}>`, of `@fabrials/ui`, is drawn as that button. It was drawn as a field too.
 
@@ -46,12 +48,12 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
 
 ### The conversation
 
-- **`Conversation` fills any parent that has a height**: a plain one, a flex one or a cell of a grid. A wrapper that was a flex column only for it can go.
+- **`Conversation` fills any parent that has a height**: a plain one, a flex one or a cell of a grid, also when it puts what it holds in its middle. A wrapper that was a flex column only for it can go.
 - **A question is nearer to its answer than two turns are to each other**: 30 and 62 px with a mouse, where both were 54, and 46 and 62 with a finger, where both were 66. The keys of a question stand in the gap under it.
 - **Under an answer there is room for its keys from its first word**, so nothing moves when they come at the end. A host that passes `actions` only then had a jump of 30 px, and 46 with a finger. The room is there for a `ChatMessage` that is a direct child of `ConversationContent`.
 - **Earlier turns that load above the reader move nothing**, at the very top of the log too, and they are not counted as new messages by the key that goes to the end.
 - **The composer is as wide as the words over it**, in the middle under a centred log, and the scrollbar stands in the gutter. The first message moves nothing of it. The gutter is 24 px with a mouse and 16 with a finger. Beside a rail of markers it is at least 48, and with `measure`, from 48rem on, it is `--fui-page-padding`.
-- `turnAnchor="start"` is new and off by default. The question that `stickKey` announces goes near the top and its answer fills the screen under it: nothing moves while it is read, and the key to the end comes when the answer goes past it.
+- `turnAnchor="start"` is new and off by default. The question that `stickKey` announces goes near the top and its answer fills the screen under it: nothing moves while it is read, and the key to the end comes when the answer goes past it. The question keeps that place when it is drawn again, under the id its server gave it or in its editor.
 - **`ConversationEmpty` goes inside `ConversationContent`**, so the composer already has the edges it will keep. Beside it, in the place of the whole log, it works as before. `children` go under the words, for `SuggestionChips`, and with children there is no "No messages yet" unless a `title` says it.
 - A host sets `--fui-conversation-gap` and `--fui-chat-measure` on the conversation, and `--fui-conversation-gutter` where there is neither a rail nor a `measure`. `--fui-conversation-scrollbar` is gone: nothing has to be kept clear of the scrollbar.
 
@@ -77,6 +79,8 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
 - **A preview that failed is asked for again** the next time. A loader that returns `null` says that the page has no preview, and that is remembered; one that could not ask has to throw. The answers are kept for each loader, the last 200, so keep the loader in a constant.
 - The number touches the full stop after it. A site is a square of 16 px with its icon or its first letter; there is no ring and no overlap. The list is never wider than its column, and an address is cut only when its title is cut too.
 - `Sources` passes the props of a `Collapsible`.
+- In a right-to-left page the title of a source, the name of a file and the value on a key of the composer run their own way (`dir="auto"`), so a long one in English is cut at its end and not at its beginning.
+- `meta` of a `LinkPreviewCard` stands after the site, which the card always names now. It took the place of the site, so a host that wrote both in it ("Source 2 · docs.example.org") writes "Source 2".
 
 ### The words of an answer
 
@@ -104,7 +108,7 @@ New types: `ConversationLabels` and `MessageActionsLabels`.
 | `SCROLL_BUTTON_LABELS` | The scope `conversationScrollButton`, or `labels` of `ConversationScrollButton`. Only what changes has to be given | "SCROLL_BUTTON_LABELS is not exported any more" |
 | `CHECKPOINT_LABELS` | The scope `conversationCheckpoints`, or `labels` of `ConversationCheckpoints` | "CHECKPOINT_LABELS is not exported any more" |
 
-Classes that are gone: `fui-attachment-busy`, `-percent`, `-ring-track`, `-ring-fill`; `fui-citation-card-text`, `-meta`; `fui-source-text`; `fui-sources-preview-item`; `fui-conversation-empty-icon`; `fui-editable-message-error`, `-field`; `fui-suggestion-chip-label`. Properties: `--fui-callout-edge`, `-tint` and `-tone`. No product selects any of them. `fui-composer-send`, `-stop` and `-menu` stay on their keys, with no rule of their own.
+Classes that are gone: `fui-attachment-busy`, `-percent`, `-ring-track`, `-ring-fill`; `fui-citation-card-text`, `-meta`; `fui-source-text`; `fui-sources-preview-item`; `fui-conversation-empty-icon`; `fui-editable-message-error`, `-field`; `fui-suggestion-chip-label`. Properties: `--fui-callout-edge`, `-tint` and `-tone`. Attributes: `data-icon-only` on a key of the composer (its `data-size` says it), `data-category` on the preview of a file and `data-done` on its percent. No product selects any of them. `fui-composer-send`, `-stop` and `-menu` stay on their keys, with no rule of their own.
 
 ## Design
 
@@ -117,7 +121,7 @@ Classes that are gone: `fui-attachment-busy`, `-percent`, `-ring-track`, `-ring-
 
 Written again in this branch, each prop in a row of its own: `conversation`, `chat-message`, `editable-message`, `chat-composer`, `composer-select`, `attachments`, `use-attachments`, `citations`, `markdown-callout`, `suggestion-chips` and `read-aloud`. Their demos, examples and miniatures too. No route appears or disappears.
 
-Stale in this branch, and made again by `bun run registry:build`: `apps/site/lib/demo-code.generated.ts`. (`apps/site/public/r/init.json` is stale in the base already, by two colours of the charts.)
+Stale in this branch, and made again by `bun run registry:build`: `apps/site/lib/demo-code.generated.ts`.
 
 The row of `CodeBlock` that names the `.fui-markdown` class is *code*'s. It should say that `--fui-markdown-ink` sets the ink of an answer.
 
@@ -168,6 +172,7 @@ Two of the eleven use the chat, and neither imports what left.
 
 - `src/components/chat/citation-link.tsx:26`: `loadLinkPreview` returns `null` when the answer is not `ok`, and `null` is remembered now, as "this page has no preview". Throw there.
 - In `src/app/globals.css` these rules say what the library says, or undo it, and can go: the reader's bubble (420 to 425), the composer with its hover and its focus, which brings the halo back (451 to 469), the 14 px of its words (470 to 472; at 16 they stand over the mark of the first key), and the key that is on (476 to 483). In forced colours the composer and the bubble have an edge of their own (521 and 523).
+- `COMPOSER_TEXTAREA_PROPS` (`chat-thread.tsx:89`) can go: its `dir: "auto"` puts the placeholder of an empty field at the left of an Arabic page.
 - `.fui-sources-trigger` with an edge (224 to 236) starts 9 px before the words, because its first icon stands under the first letter: no edge, or `margin-inline-start: 0`.
 - An answer gets its `actions` when it ends (`chat-thread.tsx:662`). With `Conversation`, which `docs/fabrials-integration-plan.md:125` wants, that moves nothing any more.
 
@@ -190,10 +195,9 @@ On a phone Enter writes a line in both from now on, and the arrow sends. `submit
   | The conversation | `END_THRESHOLD`, `scrollButtonName`, the type `ConversationMetrics` | `tests/unit/conversation.test.tsx`, and the catalogue, for a jump key of a host's own |
   | Sources | `sourcePath`, `sourcesLabel` | Unit tests (`ai-chat-content`, `labels`, `server-safe`, `client-boundaries`, `default-locale-probe`), `stories/ai-rtl.stories.tsx` |
   | Sources | `useCitation`, the type `CitationHandlers` | Nobody outside `citations.tsx` |
-  | Code | `codeFilename`, which is *code*'s | Unit tests (`ai-chat-content`, `server-safe`, `client-boundaries`), the catalogue |
+  | Code | `codeFilename`, which is *code*'s | Unit tests (`ai-chat-content`, `server-safe`, `client-boundaries`) |
 
   Only the index would lose them. The package itself reads them from their own modules, `formatPercent` for the context meter and the history of an account too, and `sourcePath` for the steps of a search.
 
   These stay: `AttachmentsError`, `hostnameFromUrl`, `sourceLabel`, `SourceFavicon`, `useLinkPreview`, `insertDictation`, `searchPhase` and every type of labels.
 - **`Toggle variant="plain"`** has no user left in the library: `ComposerToggle` was the one. An example (`apps/site/components/examples/controls-012.tsx`) and a line of `tests/unit/controls-012.test.tsx` draw it.
-- **`CodeBlock` still has its edge**, beside tables and callouts that have none. It is *code*'s.
