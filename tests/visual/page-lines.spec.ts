@@ -212,7 +212,7 @@ test("a header that stays is on the page's own tone, with a line only while some
     const look = () =>
       page.locator(header).evaluate((node) => {
         const style = getComputedStyle(node);
-        return { tone: style.backgroundColor, glass: style.backdropFilter, line: style.borderBottomWidth, covered: getComputedStyle(node, "::after").content !== "none", top: node.getBoundingClientRect().top };
+        return { tone: style.backgroundColor, glass: style.backdropFilter, line: style.borderBottomWidth, covered: getComputedStyle(node, "::after").opacity === "1", top: node.getBoundingClientRect().top };
       });
     const rest = await look();
     expect(rest, header).toEqual({ tone: await page.evaluate(() => getComputedStyle(document.body).backgroundColor), glass: "none", line: "1px", covered: true, top: 0 });
