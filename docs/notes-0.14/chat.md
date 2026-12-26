@@ -14,6 +14,7 @@ Nearly all of it arrives with the upgrade. What asks a host for something is Ent
 - **A composer without a `value` is empty once it sends.** Its words stayed in the field, and nothing could take them out. With `value` the field is the host's to empty, as before.
 - Whoever presses Send or Stop from the keyboard is back in the field, because the key turns off or goes away under them.
 - Backspace in an empty field takes the last file away once; held down, it empties the field and stops there.
+- What is written runs its own way, so an English sentence has its full stop at its end in an Arabic page too, and an empty field runs as the page does, with its placeholder. A `dir` in `textareaProps` wins.
 - `ChatComposer` passes the props of a form, `ComposerButton`, `ComposerToggle` and `ComposerMenu` those of a button, `ComposerSelect` those of its trigger. New types: `ComposerButtonProps` and `ComposerToggleProps`. `ComposerSelectLabels` requires its `name` now, and the prop `labels` takes a part of it, as every other.
 - `<SelectTrigger render={<Button variant="ghost" />}>`, of `@fabrials/ui`, is drawn as that button. It was drawn as a field too.
 
@@ -171,6 +172,7 @@ Two of the eleven use the chat, and neither imports what left.
 
 - `src/components/chat/citation-link.tsx:26`: `loadLinkPreview` returns `null` when the answer is not `ok`, and `null` is remembered now, as "this page has no preview". Throw there.
 - In `src/app/globals.css` these rules say what the library says, or undo it, and can go: the reader's bubble (420 to 425), the composer with its hover and its focus, which brings the halo back (451 to 469), the 14 px of its words (470 to 472; at 16 they stand over the mark of the first key), and the key that is on (476 to 483). In forced colours the composer and the bubble have an edge of their own (521 and 523).
+- `COMPOSER_TEXTAREA_PROPS` (`chat-thread.tsx:89`) can go: its `dir: "auto"` puts the placeholder of an empty field at the left of an Arabic page.
 - `.fui-sources-trigger` with an edge (224 to 236) starts 9 px before the words, because its first icon stands under the first letter: no edge, or `margin-inline-start: 0`.
 - An answer gets its `actions` when it ends (`chat-thread.tsx:662`). With `Conversation`, which `docs/fabrials-integration-plan.md:125` wants, that moves nothing any more.
 

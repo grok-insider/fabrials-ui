@@ -365,6 +365,12 @@ test("the key of an on-screen keyboard says what Enter does", () => {
   assert.deepEqual([hint(), hint(true), hint(false)], ["send", "send", "enter"]);
 });
 
+test("what is written runs its own way, and an empty field runs as the page does", () => {
+  const direction = (value: string, dir?: string) =>
+    attribute(renderToStaticMarkup(<ChatComposer onSubmit={() => {}} textareaProps={{ dir }} value={value} />), "dir");
+  assert.deepEqual([direction(""), direction("Hi"), direction("Hi", "rtl")], [undefined, "auto", "rtl"]);
+});
+
 test("the read-aloud key is not drawn before it can read, and then says what it does now", () => {
   // The server cannot know whether the browser speaks, and a host with no loader gives no promise: nothing is drawn.
   assert.equal(renderToStaticMarkup(<ReadAloudAction text="The harbour opens at nine." />), "");
