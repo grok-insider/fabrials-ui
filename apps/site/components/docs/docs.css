@@ -209,6 +209,9 @@ h3.docs-heading {
   font-size: 0.875em;
   overflow-wrap: anywhere;
 }
+.docs-main code[data-whole] {
+  white-space: nowrap;
+}
 
 /* A stage is a piece of the page with a component on it, between two hairlines: what it shows is what an app will show. */
 .docs-stage {
