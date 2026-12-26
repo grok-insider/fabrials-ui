@@ -423,7 +423,7 @@ function GalleryDocs() {
 
 /** Two months side by side, with the room between them and the edge of the calendar. */
 const TWO_MONTHS = 552;
-const date = (day: Date) => formatDate(day, { format: "date" });
+const short = (day: Date) => formatDate(day, { format: { month: "short", day: "numeric" } });
 
 function ExhibitionDates() {
   const [range, setRange] = useState<DateRange | undefined>({ from: new Date(2026, 5, 15), to: new Date(2026, 5, 21) });
@@ -431,7 +431,12 @@ function ExhibitionDates() {
   const months = width < TWO_MONTHS ? 1 : 2;
   return (
     <section className="landing-calendar" ref={ref} style={{ "--months": months } as CSSProperties}>
-      <h2>Exhibition dates</h2>
+      <div className="landing-row">
+        <h2>Exhibition dates</h2>
+        <output className="landing-copy">
+          {range?.from && range.to ? `${short(range.from)} – ${short(range.to)}` : "Choose an end date"}
+        </output>
+      </div>
       <Calendar
         mode="range"
         locale="en-US"
@@ -440,7 +445,6 @@ function ExhibitionDates() {
         selected={range}
         onSelect={setRange}
       />
-      <output>{range?.from && range.to ? `${date(range.from)} – ${date(range.to)}` : "Choose an end date"}</output>
     </section>
   );
 }
