@@ -63,14 +63,13 @@ export function useStepPlayer({
   interval = 1200,
   loop = false,
 }: UseStepPlayerOptions): StepPlayer {
-  const [innerIndex, setInnerIndex] = useState(defaultIndex);
-  const [innerPlaying, setInnerPlaying] = useState(defaultPlaying);
-  const [innerSpeed, setInnerSpeed] = useState(defaultSpeed);
-  const index = clampStep(indexProp ?? innerIndex, count);
-  const speed = speedProp ?? innerSpeed;
+  const [inner, setInner] = useState<StepPlayerState>({ index: defaultIndex, playing: defaultPlaying, speed: defaultSpeed });
+  const index = clampStep(indexProp ?? inner.index, count);
+  const speed = speedProp ?? inner.speed;
   const last = lastStep(count);
   // Playing on the last step with nowhere to go is not playing: a host that holds `playing` need not flip it at the end.
-  const playing = (playingProp ?? innerPlaying) && last > 0 && (loop || index < last);
+  const stored = playingProp ?? inner.playing;
+  const playing = stored && last > 0 && (loop || index < last);
   const latest = useRef({ state: { index, playing, speed }, count, loop, onIndexChange, onPlayingChange, onSpeedChange });
   useEffect(() => {
     latest.current = { state: { index, playing, speed }, count, loop, onIndexChange, onPlayingChange, onSpeedChange };
@@ -78,30 +77,21 @@ export function useStepPlayer({
 
   const dispatch = useCallback((action: StepPlayerAction) => {
     const now = latest.current;
-    const next = stepPlayerReducer(now.state, action, { count: now.count, loop: now.loop });
-    if (next === now.state) return;
     const before = now.state;
-    // The next action in the same tick (two key presses before a render) starts from here.
+    const next = stepPlayerReducer(before, action, { count: now.count, loop: now.loop });
+    if (next === before) return;
+    // The next action in the same tick (two key presses before a render) starts from here; the render says what the host made of it.
     now.state = next;
-    if (next.index !== before.index) {
-      setInnerIndex(next.index);
-      now.onIndexChange?.(next.index);
-    }
-    if (next.playing !== before.playing) {
-      setInnerPlaying(next.playing);
-      now.onPlayingChange?.(next.playing);
-    }
-    if (next.speed !== before.speed) {
-      setInnerSpeed(next.speed);
-      now.onSpeedChange?.(next.speed);
-    }
+    setInner(next);
+    if (next.index !== before.index) now.onIndexChange?.(next.index);
+    if (next.playing !== before.playing) now.onPlayingChange?.(next.playing);
+    if (next.speed !== before.speed) now.onSpeedChange?.(next.speed);
   }, []);
 
   // The stored flag follows what is shown: at the end of a run the host hears that playing stopped.
-  const stored = playingProp ?? innerPlaying;
   useEffect(() => {
     if (!stored || playing) return;
-    setInnerPlaying(false);
+    setInner((state) => ({ ...state, playing: false }));
     latest.current.onPlayingChange?.(false);
   }, [stored, playing]);
 

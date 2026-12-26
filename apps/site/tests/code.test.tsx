@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { AnnotationList, CodeLines, CopyButton, LanguageIcon, MarkedText } from "@fabrials/ui";
+import { AnnotationList, CodeLines, CopyButton, LanguageIcon, MarkedText, StepControls, useStepPlayer } from "@fabrials/ui";
 
 /** How many memoized pieces React drew in its last commit. It marks each for its developer tools, which is where this listens. */
 const drawn = vi.hoisted(() => {
@@ -88,4 +88,12 @@ test("a key that copies keeps its name, shows what came of it, and says when the
   expect(getByRole("button", { name: "Copy the reference" })).toBe(key);
   // A button hides from a reader what is inside it, so the news stands beside it.
   expect(key.querySelector("[aria-live]")).toBeNull();
+});
+
+test("a host that holds the step and refuses the next one is asked for that one again", () => {
+  const asked: number[] = [];
+  const Held = () => <StepControls {...useStepPlayer({ count: 5, index: 0, onIndexChange: (index) => void asked.push(index) })} />;
+  const { getByRole } = render(<Held />);
+  for (let press = 0; press < 4; press += 1) fireEvent.click(getByRole("button", { name: "Next step" }));
+  expect(asked).toEqual([1, 1, 1, 1]);
 });
