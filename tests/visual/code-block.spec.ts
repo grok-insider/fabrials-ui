@@ -52,15 +52,19 @@ test("copy and download take the code as it ends up: without its removed lines, 
   expect(text).toBe(copied);
 });
 
-test("a copy that the clipboard refuses is said beside the key, which keeps its name, in a block, a panel and a snippet alike", async ({ page }) => {
+test("a copy that the clipboard refuses is said beside the keys, which keep their names and their places, in a block, a panel and a snippet alike", async ({ page }) => {
   const refused = async (piece: Locator, name: string, words: string) => {
     await page.evaluate(() => {
       Object.defineProperty(navigator.clipboard, "writeText", { configurable: true, value: () => Promise.reject(new Error("denied")) });
       document.execCommand = () => false;
     });
     const key = piece.getByRole("button", { name });
+    const places = () => piece.getByRole("button").evaluateAll((keys) => keys.map((node) => node.getBoundingClientRect().x));
+    await expect(key).toBeVisible();
+    const before = await places();
     await key.click();
     await expect(piece.getByRole("status")).toHaveText(words);
+    expect(await places()).toEqual(before);
     // To be read, and not only heard.
     await expect(piece.getByRole("status")).not.toHaveClass(/fui-sr-only/);
     return key.evaluate((node) => [getComputedStyle(node).color, ...[...node.querySelectorAll("path")].map((path) => path.getAttribute("d"))]);

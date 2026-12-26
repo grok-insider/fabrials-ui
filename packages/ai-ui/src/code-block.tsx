@@ -131,6 +131,9 @@ export function CodeBlock({
           <span className={filename ? "fui-code-panel-file" : undefined}>{filename ?? name}</span>
         </span>
         <span className="fui-code-panel-keys">
+          {copyable ? (
+            <CopyStatus failedClassName="fui-copy-key-failure" labels={{ copied: ownCopiedLabel ?? labels.copied, failed: labels.copyFailed }} status={status} />
+          ) : null}
           {actions}
           {download ? (
             <Button
@@ -143,20 +146,17 @@ export function CodeBlock({
             </Button>
           ) : null}
           {copyable ? (
-            <span className="fui-copy-key" data-state={status === "idle" ? undefined : status}>
-              <CopyStatus failedClassName="fui-copy-key-failure" labels={{ copied: ownCopiedLabel ?? labels.copied, failed: labels.copyFailed }} status={status} />
-              <Button
-                aria-label={ownCopyLabel ?? labels.copy}
-                className="fui-copy-button"
-                data-copied={status === "copied" || undefined}
-                data-failed={status === "failed" || undefined}
-                size="icon-sm"
-                variant="ghost"
-                onClick={() => void copy(copyValue ?? kept, onCopy)}
-              >
-                <CopyGlyph />
-              </Button>
-            </span>
+            <Button
+              aria-label={ownCopyLabel ?? labels.copy}
+              className="fui-copy-button"
+              data-copied={status === "copied" || undefined}
+              data-failed={status === "failed" || undefined}
+              size="icon-sm"
+              variant="ghost"
+              onClick={() => void copy(copyValue ?? kept, onCopy)}
+            >
+              <CopyGlyph />
+            </Button>
           ) : null}
         </span>
       </div>
