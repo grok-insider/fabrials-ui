@@ -58,7 +58,10 @@ const tools: ToolDefinition[] = [
 function ActionButtonDemo() {
   const [tries, setTries] = useState(0);
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-4">
+      <Field label="Email">
+        <Input type="email" autoComplete="off" defaultValue="ines@example.com" />
+      </Field>
       <ActionButton
         action={async () => {
           await new Promise((resolve) => setTimeout(resolve, 900));
@@ -179,7 +182,7 @@ function DateRangeDemo() {
 
 function ElicitationDialogDemo() {
   const [asks, setAsks] = useState(false);
-  const [answer, setAnswer] = useState<ReactNode>(null);
+  const [answer, setAnswer] = useState<ReactNode>("The server has a question first.");
   return (
     <div className="flex flex-wrap items-center gap-4">
       <Button variant="outline" onClick={() => setAsks(true)}>
