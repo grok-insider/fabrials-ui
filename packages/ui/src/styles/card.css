@@ -283,6 +283,10 @@
   .fui-item[data-unread] .fui-item-title {
     font-weight: var(--fui-weight-semibold);
   }
+  /* A mark written on a line of its own after the words touches them: JSX takes the space between the two away. */
+  .fui-item-title > :is(.fui-badge, .fui-status) {
+    margin-inline-start: var(--fui-space-2);
+  }
   .fui-item-description {
     display: -webkit-box;
     -webkit-box-orient: vertical;
