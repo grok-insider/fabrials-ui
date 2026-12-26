@@ -162,7 +162,7 @@ export const providerCardExamples: ExampleSet = {
       id: "limits",
       title: "How much is left, and until when",
       description:
-        "Each limit is a bar that changes its tone at 75 and at 90 %, with what is used, of how much and when it comes back in words. The day goes by its name in the week ahead, and by its date beyond it.",
+        "Each limit is a bar that changes its tone at 75% and at 90%, with what is used, of how much and when it comes back in words. The day goes by its name in the week ahead, and by its date beyond it.",
       code: `import { ProviderCard } from "@fabrials/ai-ui";
 
 <ProviderCard

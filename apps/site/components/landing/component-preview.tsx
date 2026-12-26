@@ -150,7 +150,6 @@ function LandscapeEditor() {
           </div>
           <Slider
             label="Sun height"
-            unit="%"
             value={height}
             onValueChange={(value) => {
               if (typeof value === "number") setHeight(value);
@@ -178,7 +177,6 @@ function LandscapeEditor() {
   <Slider
     label="Sun height"
     defaultValue={${height}}
-    unit="%"
     showValue
   />
   <Switch
