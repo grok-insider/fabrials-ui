@@ -1,4 +1,4 @@
-/** Original vector illustration, shared between the live demo and film. */
+/** Original vector illustration. The page draws its machines to scale: `components/demo/machine-figure.tsx`. */
 export function CoffeeMachine({
   color = "#e5e2d6",
   className = "",
