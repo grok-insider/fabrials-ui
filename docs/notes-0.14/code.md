@@ -10,7 +10,7 @@ Seen on upgrading, without touching code.
 - **Code on a plate takes the next tone.** In a `Card`, a `SidePanel`, a `StatePanel` and the plate of an `AuthLayout` it stands on `--fui-surface-inset`. On a plate of your own with the tone of a card, set `--fui-code: var(--fui-surface-inset)`.
 - **All of it starts 20 px in, 16 in an answer:** the title, the tabs, the numbers and the code. A line to look at has a neutral fill from edge to edge, and a line of a change its tint and its sign, without the bar both had at the left.
 - **The head says one thing:** the file, or the language when there is no file. `CodeBlock` no longer adds the language beside a file's name. A path is in mono; the name of a language, or a title in words, is in the sans.
-- **Code tabs that do not fit** fade towards the ones that wait, as every strip of tabs does.
+- **Code tabs that do not fit** fade towards the ones that wait, as every strip of tabs does. In forced colours a bar says which one is open; nothing did.
 - **The copy key keeps its name.** Its glyph turns into a green tick, or into the red octagon of a failure when the clipboard refuses, and then words beside it say how to copy by hand. `CodeBlock` and `Snippet` said nothing when a copy failed.
 - **A copy works on a page without HTTPS.** `useCopy` writes with `copyText` of `@fabrials/ui/export`, so every copy key does.
 - **Code that is selected and copied by hand is the code.** A blank line came out with a space in it, and an editor that reads only the text of what is pasted got every line glued to the next.
