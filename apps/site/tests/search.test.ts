@@ -1,5 +1,6 @@
 import { beforeAll, expect, it } from "vitest";
 import { GET } from "@/app/search.json/route";
+import { alsoCalled } from "@/lib/also-called";
 import { catalog } from "@/lib/catalog";
 import { guides } from "@/lib/guides";
 import { guideText } from "@/lib/guide-text";
@@ -43,6 +44,21 @@ it("finds a component by something it exports or takes, and says which", () => {
   expect(titles("DialogFooter")[0]).toBe("Dialog");
 });
 
+it("reads the words of a name, and not the letters where two of them meet", () => {
+  const page: SearchEntry = { title: "Legend", href: "/l", place: "Charts", names: ["ChartLegend", "useIsMobile", "MCPDashboard"], text: "" };
+  for (const word of ["mobile", "ismobile", "dashboard", "mcp"]) expect(search(word, [page]), word).toHaveLength(1);
+  for (const word of ["rtl", "bile", "shboard"]) expect(search(word, [page]), word).toHaveLength(0);
+});
+
+it("finds a piece by what it is called elsewhere, and only where its page does not say so itself", () => {
+  for (const [slug, words] of Object.entries(alsoCalled))
+    for (const word of words) {
+      const page = entries.find((entry) => entry.href === `/docs/${slug}`)!;
+      expect(titles(word), `${word}: ${slug}`).toContain(page.title);
+      expect(search(word, [{ ...page, names: page.names!.filter((name) => name !== word) }]), `${slug} says ${word}`).toEqual([]);
+    }
+});
+
 it("finds a guide by what it says, and quotes the sentence", () => {
   const found = search("disallowed redirect", [
     { title: "A", href: "/a", place: "Guides", text: "Nothing about it here." },
@@ -52,6 +68,16 @@ it("finds a guide by what it says, and quotes the sentence", () => {
   expect(found[0]!.quote).toBe("Disallowed redirects are refused before anything is sent.");
   const far = search("far", [{ title: "C", href: "/c", place: "Guides", text: `One sentence that goes on for a long while before it gets to what is far away, ${"and on ".repeat(40)}` }]);
   expect(far[0]!.quote).toMatch(/^… ?before it gets to what is far away,.*and…$/);
+});
+
+it("puts the words that stand together before the same letters inside other words", () => {
+  const pages: SearchEntry[] = [
+    { title: "Design principles", href: "/d", place: "Guides", text: "A sign of its own." },
+    { title: "Auth layout", href: "/a", place: "Layout", text: "A sign for each state. The sign-in page: a card for the form." },
+  ];
+  expect(search("sign in", pages).map((result) => result.title)).toEqual(["Auth layout", "Design principles"]);
+  expect(search("sign in", pages)[0]!.quote).toBe("The sign-in page: a card for the form.");
+  expect(titles("sign in")[0]).toBe("Auth layout");
 });
 
 it("asks for every word, in any case and without accents, and not for the middle of a word in a text", () => {

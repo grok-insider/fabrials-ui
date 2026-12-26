@@ -4,7 +4,7 @@ export interface SearchEntry {
   href: string;
   /** Where it is: the group of a component, or the guide a section belongs to. */
   place: string;
-  /** Exports and props. */
+  /** Exports and props, and what the piece is called elsewhere. */
   names?: string[];
   text: string;
 }
@@ -19,9 +19,16 @@ const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLo
 /** The words somebody typed. */
 export const terms = (query: string) => fold(query).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
+/** Whether a word begins here: after a space or a sign, or at a capital inside a name (the Footer of DialogFooter). */
+const begins = (text: string, at: number) =>
+  at === 0 ||
+  !/[\p{L}\p{N}]/u.test(text[at - 1]!) ||
+  /^(?:[\p{Ll}\p{N}]\p{Lu}|\p{Lu}\p{Lu}\p{Ll})/u.test(text.slice(at - 1, at + 2));
+
 /** Where a word of the text begins with the term, or -1. */
 const wordAt = (text: string, term: string) => {
-  for (let at = text.indexOf(term); at >= 0; at = text.indexOf(term, at + 1)) if (at === 0 || !/[\p{L}\p{N}]/u.test(text[at - 1]!)) return at;
+  const folded = fold(text);
+  for (let at = folded.indexOf(term); at >= 0; at = folded.indexOf(term, at + 1)) if (begins(text, at)) return at;
   return -1;
 };
 
@@ -48,31 +55,33 @@ function nearly(typed: string, known: string) {
 
 function rank(words: string[], entries: SearchEntry[]): SearchResult[] {
   const whole = words.join(" ");
+  const phrase = new RegExp(`(?<![\\p{L}\\p{N}])${words.join("[^\\p{L}\\p{N}]+")}`, "u");
   const found: { score: number; result: SearchResult }[] = [];
   for (const entry of entries) {
     const title = fold(entry.title);
-    let score = title === whole ? 100 : title.startsWith(whole) ? 40 : 0;
+    const together = words.length > 1 ? fold(entry.text).search(phrase) : -1;
+    let score = title === whole ? 100 : title.startsWith(whole) ? 40 : together >= 0 ? 15 : 0;
     let quote: string | undefined;
     const every = words.every((word) => {
       if (title.includes(word)) {
-        score += wordAt(title, word) >= 0 ? 20 : 10;
+        score += wordAt(entry.title, word) >= 0 ? 20 : 7;
         return true;
       }
-      const names = entry.names?.filter((name) => fold(name).includes(word)) ?? [];
+      const names = entry.names?.filter((name) => wordAt(name, word) >= 0) ?? [];
       const name = names.find((candidate) => fold(candidate) === word) ?? names[0];
       if (name) {
         score += fold(name) === word ? 16 : 6;
         quote ??= name;
         return true;
       }
-      if (wordAt(fold(entry.place), word) >= 0) {
+      if (wordAt(entry.place, word) >= 0) {
         score += 4;
         return true;
       }
-      const at = wordAt(fold(entry.text), word);
+      const at = wordAt(entry.text, word);
       if (at < 0) return false;
       score += 1;
-      quote ??= around(entry.text, at);
+      quote ??= around(entry.text, together >= 0 ? together : at);
       return true;
     });
     if (every) found.push({ score, result: { ...entry, quote } });
@@ -81,9 +90,9 @@ function rank(words: string[], entries: SearchEntry[]): SearchResult[] {
 }
 
 /**
- * What matches every word of the query, best first: a title that says it, then a name somebody would import or pass, then a text. The
- * beginning of a word counts for more than its middle, and in a text only the beginning counts. When nothing does, a word with one
- * wrong letter is read as the word of a title it resembles.
+ * What matches every word of the query, best first: a title that says it, then a text that has the words together, then a name somebody
+ * would import or pass, then a text. In a title the beginning of a word counts for more than its middle, and anywhere else only the
+ * beginning counts. When nothing does, a word with one wrong letter is read as the word of a title it resembles.
  */
 export function search(query: string, entries: SearchEntry[], limit = 20): SearchResult[] {
   const words = terms(query);

@@ -1,3 +1,4 @@
+import { alsoCalled } from "@/lib/also-called";
 import { catalog } from "@/lib/catalog";
 import { guides } from "@/lib/guides";
 import { guideText } from "@/lib/guide-text";
@@ -20,7 +21,7 @@ export async function GET() {
     title: item.title,
     href: `/docs/${item.slug}`,
     place: item.place,
-    names: names(item),
+    names: [...names(item), ...(alsoCalled[item.slug] ?? [])],
     text: `${item.description} ${item.note}`,
   }));
   const texts = await Promise.all(
