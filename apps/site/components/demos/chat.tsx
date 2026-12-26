@@ -42,7 +42,7 @@ import {
   SuggestionChips,
   useAttachments,
 } from "@fabrials/ai-ui";
-import { calloutOf, normalizeMath, textDirection, type CalloutKind } from "@fabrials/ai-ui/markdown";
+import { calloutOf, normalizeMath, textDirection } from "@fabrials/ai-ui/markdown";
 import { Frame } from "@/components/demo-frame";
 
 const SUGGESTIONS = [
@@ -390,35 +390,6 @@ function ReadAloudDemo() {
   );
 }
 
-const CALLOUTS: { kind: CalloutKind; body: string }[] = [
-  { kind: "note", body: "The column keeps its measure while a table inside it takes the whole width." },
-  { kind: "tip", body: "Start from the units, then the numbers." },
-  { kind: "important", body: "A message with no text cannot be sent, whatever else it carries." },
-  { kind: "warning", body: "Check the deployment first: the migration moves data." },
-  { kind: "caution", body: "This stops the running work and cannot be undone." },
-  { kind: "example", body: "An answer of three lines takes the measure, not the page." },
-  { kind: "definition", body: "The measure is the width prose is read at." },
-  { kind: "summary", body: "Three layers, one order, and nothing overrides by accident." },
-  { kind: "question", body: "Which of these applies to a transcript read from the top?" },
-];
-
-function MarkdownCalloutDemo() {
-  return (
-    <Frame width="wide">
-      <div className="grid items-start gap-4 sm:grid-cols-2">
-        {CALLOUTS.map((callout) => (
-          <MarkdownCallout className="my-0" key={callout.kind} kind={callout.kind}>
-            <p>{callout.body}</p>
-          </MarkdownCallout>
-        ))}
-      </div>
-      <MarkdownCallout className="my-0" kind="tip" title="Start from the units">
-        <p>A title of your own names the callout for a screen reader too, so nothing else is needed.</p>
-      </MarkdownCallout>
-    </Frame>
-  );
-}
-
 const CALLS: [call: string, answer: unknown][] = [
   [String.raw`calloutOf("> [!TIP]\n> Start from the units.")`, calloutOf("> [!TIP]\n> Start from the units.")],
   [`calloutOf("> Just a quote.")`, calloutOf("> Just a quote.")],
@@ -509,7 +480,14 @@ export const demos: Record<string, () => ReactNode> = {
   "composer-select": () => <ComposerSelectDemo />,
   conversation: () => <ConversationDemo />,
   "editable-message": () => <EditableMessageDemo />,
-  "markdown-callout": () => <MarkdownCalloutDemo />,
+  "markdown-callout": () => (
+    <Frame width="form">
+      <p className="text-sm">The new table is ready, with the same rows in the same order.</p>
+      <MarkdownCallout className="my-0" kind="warning" title="Before you switch">
+        <p>Wait for the last batch: a write that arrives now goes to the old table.</p>
+      </MarkdownCallout>
+    </Frame>
+  ),
   "markdown-helpers": () => <MarkdownHelpersDemo />,
   "read-aloud": () => <ReadAloudDemo />,
   "suggestion-card": () => <SuggestionDemo />,

@@ -125,9 +125,9 @@ export const demos: Record<string, () => ReactNode> = {
   ),
   spinner: () => (
     <Frame width="fit">
-      <p className="flex items-center gap-2 text-sm">
-        <Spinner aria-hidden />
-        Refreshing the pool
+      <p className="grid justify-items-center gap-3 text-sm">
+        <Spinner aria-hidden className="size-6" />
+        Reading the archive
       </p>
     </Frame>
   ),
@@ -157,13 +157,24 @@ export const demos: Record<string, () => ReactNode> = {
   ),
   "status-dot": () => (
     <Frame width="fit">
-      <div className="grid gap-2">
-        <StatusDot tone="success" label="Relay online" pulse />
-        <StatusDot tone="warning" label="Observation is 3 h old" />
-        <StatusDot tone="danger" label="Authorization expired" />
-        <StatusDot tone="info" label="Syncing history" />
-        <StatusDot label="Configured, not verified" />
-      </div>
+      <dl className="grid grid-cols-[auto_auto] gap-x-10 gap-y-2 text-sm">
+        <dt>Relay</dt>
+        <dd>
+          <StatusDot tone="success" label="Online" />
+        </dd>
+        <dt>History</dt>
+        <dd>
+          <StatusDot tone="info" label="Syncing" pulse />
+        </dd>
+        <dt>Grok</dt>
+        <dd>
+          <StatusDot tone="danger" label="Sign in again" />
+        </dd>
+        <dt>Webhook</dt>
+        <dd>
+          <StatusDot label="Not verified" />
+        </dd>
+      </dl>
     </Frame>
   ),
   toaster: () => (

@@ -62,15 +62,42 @@ function GalleryDemo({ count }: { count: number }) {
   );
 }
 
-const WEEK = [18, 26, 21, 34, 29, 12, 31, 24, 38, 27, 19, 33];
+const PIERS = ["Ferry", "Fishing", "Visitors", "Pilot", "Boatyard"];
 
 // Wider than the frame, so that it opens smaller than it is.
-function Plan() {
+/** A plan to come closer to: the numbers of its berths are small. A berth that is taken is filled. */
+function Berths() {
   return (
-    <svg aria-hidden="true" height={360} viewBox="0 0 600 180" width={1200}>
-      <line stroke="var(--border)" x1="0" x2="600" y1="179" y2="179" />
-      {WEEK.map((value, index) => (
-        <rect fill="var(--brand)" height={value * 4} key={index} width={30} x={14 + index * 48} y={179 - value * 4} />
+    <svg aria-hidden="true" height={420} textAnchor="middle" viewBox="0 0 1200 420" width={1200}>
+      <rect fill="var(--fui-fill-press)" height={56} width={1200} />
+      {PIERS.map((pier, at) => (
+        <g key={pier} transform={`translate(${at * 240 + 120} 56)`}>
+          <rect fill="var(--fui-fill-press)" height={348} width={28} x={-14} />
+          <text fill="currentColor" fontSize={20} y={-21}>
+            {pier}
+          </text>
+          {Array.from({ length: 12 }, (_, berth) => {
+            const x = berth % 2 ? 46 : -46;
+            const y = Math.floor(berth / 2) * 54 + 32;
+            const taken = (at * 5 + berth * 7) % 4 > 0;
+            return (
+              <g key={berth}>
+                <rect
+                  fill={taken ? "color-mix(in oklab, var(--chart-1) 32%, var(--card))" : "none"}
+                  height={30}
+                  rx={4}
+                  stroke="var(--chart-1)"
+                  width={56}
+                  x={x - 28}
+                  y={y}
+                />
+                <text fill="currentColor" fontSize={11} x={x} y={y + 19}>
+                  {`${at + 1}.${berth + 1}`}
+                </text>
+              </g>
+            );
+          })}
+        </g>
       ))}
     </svg>
   );
@@ -148,8 +175,8 @@ export const demos: Record<string, () => ReactNode> = {
   ),
   "zoom-pan": () => (
     <Frame width="wide">
-      <ZoomPan label="Sessions per day" className="h-72 rounded-plate bg-card p-3">
-        <Plan />
+      <ZoomPan label="Berths of the harbour" className="h-72 rounded-plate bg-card p-3">
+        <Berths />
       </ZoomPan>
     </Frame>
   ),

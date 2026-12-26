@@ -7,8 +7,16 @@ import { useMediaQuery } from "@fabrials/ui";
 import type { ExampleSet } from "./types";
 import { ReplayButton } from "./replay";
 
-const ANSWER =
-  "Import the tokens, the fonts and the styles once, in that order, at the root of the app. Tailwind hosts add the bridge last, so their utilities can read the same tokens. A component never imports styles on its own.";
+const STYLES = {
+  question: "How should a product import the shared styles?",
+  answer:
+    "Import the tokens, the fonts and the styles once, in that order, at the root of the app. Tailwind hosts add the bridge last, so their utilities can read the same tokens. A component never imports styles on its own.",
+};
+const TIDES = {
+  question: "Why does the tide turn later every day?",
+  answer:
+    "The moon moves on along its orbit while the earth turns once, so the same shore needs some fifty minutes more to come round under it again. The two high tides of a day follow it, and each comes a little later than the one before.",
+};
 
 /** Streams `text` a word or two at a time, with a pause in the middle, as a model's answer arrives. */
 function useStream(text: string, run: number) {
@@ -45,18 +53,18 @@ function FadingWords({ text }: { text: string }) {
   ));
 }
 
-function Answer({ fading = false }: { fading?: boolean }) {
+function Answer({ question, answer, fading = false }: { question: string; answer: string; fading?: boolean }) {
   const [run, setRun] = useState(0);
-  const { shown, done } = useStream(ANSWER, run);
+  const { shown, done } = useStream(answer, run);
   const still = useMediaQuery("(prefers-reduced-motion: reduce)");
   const fades = fading && !still;
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-5)", width: "min(100%, 36rem)" }}>
-      <ChatMessage from="user">How should a product import the shared styles?</ChatMessage>
+      <ChatMessage from="user">{question}</ChatMessage>
       <ChatMessage caret={!fades} from="assistant" streaming={!done}>
         <div className="fui-markdown" style={{ display: "grid" }}>
           <p aria-hidden="true" style={{ gridArea: "1 / 1", visibility: "hidden" }}>
-            {ANSWER}
+            {answer}
           </p>
           <p style={{ gridArea: "1 / 1" }}>{fades ? <FadingWords key={run} text={shown} /> : shown}</p>
         </div>
@@ -77,7 +85,7 @@ function RetryKey({ label }: { label: string }) {
 }
 
 export const chatMessageExamples: ExampleSet = {
-  preview: () => <Answer />,
+  preview: () => <Answer {...TIDES} />,
   previewCode: `import { ChatMessage } from "@fabrials/ai-ui";
 
 // \`answer\` is the text received so far; \`done\` turns true when the stream ends.
@@ -134,7 +142,7 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
     </ChatMessage>
   );
 }`,
-      render: () => <Answer fading />,
+      render: () => <Answer {...STYLES} fading />,
     },
     {
       id: "streaming",
@@ -188,7 +196,7 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
           <ChatMessage
             actions={
               <MessageActions>
-                <CopyMessageAction text="How should a product import the shared styles?" />
+                <CopyMessageAction text={STYLES.question} />
                 <MessageAction label="Edit">
                   <Pencil aria-hidden="true" />
                 </MessageAction>
@@ -196,12 +204,12 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
             }
             from="user"
           >
-            How should a product import the shared styles?
+            {STYLES.question}
           </ChatMessage>
           <ChatMessage
             actions={
               <MessageActions>
-                <CopyMessageAction text={ANSWER} />
+                <CopyMessageAction text={STYLES.answer} />
                 <MessageAction label="Retry">
                   <RotateCcw aria-hidden="true" />
                 </MessageAction>
@@ -212,7 +220,7 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
             pinActions
           >
             <div className="fui-markdown">
-              <p>{ANSWER}</p>
+              <p>{STYLES.answer}</p>
             </div>
           </ChatMessage>
         </div>

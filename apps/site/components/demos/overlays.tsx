@@ -35,7 +35,6 @@ import {
   DrawerClose,
   DrawerContent,
   DrawerDescription,
-  DrawerFooter,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
@@ -60,6 +59,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  Switch,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -249,17 +249,15 @@ export const demos: Record<string, () => ReactNode> = {
   drawer: () => (
     <Frame inline>
       <Drawer>
-        <DrawerTrigger render={<Button variant="outline" />}>Filter messages</DrawerTrigger>
+        <DrawerTrigger render={<Button variant="outline" />}>Snooze</DrawerTrigger>
         <DrawerContent>
           <DrawerHeader>
-            <DrawerTitle>Filter messages</DrawerTitle>
-            <DrawerDescription>On a phone a finger pulls this down to close it.</DrawerDescription>
+            <DrawerTitle>Snooze until</DrawerTitle>
+            <DrawerDescription>The message comes back to the inbox then.</DrawerDescription>
           </DrawerHeader>
-          <Checkbox label="Only unread" />
-          <DrawerFooter>
-            <DrawerClose render={<Button variant="outline" />}>Clear</DrawerClose>
-            <DrawerClose render={<Button />}>Show messages</DrawerClose>
-          </DrawerFooter>
+          <DrawerClose render={<Button variant="outline" />}>This evening</DrawerClose>
+          <DrawerClose render={<Button variant="outline" />}>Tomorrow morning</DrawerClose>
+          <DrawerClose render={<Button variant="outline" />}>Next Monday</DrawerClose>
         </DrawerContent>
       </Drawer>
     </Frame>
@@ -276,24 +274,27 @@ export const demos: Record<string, () => ReactNode> = {
     </Frame>
   ),
   "hover-card": () => (
-    <Frame inline>
-      <HoverCard>
-        <HoverCardTrigger className="fui-link" href="#north">
-          North workspace
-        </HoverCardTrigger>
-        <HoverCardContent className="text-sm">Three people and nine keys. Last used on 18 December.</HoverCardContent>
-      </HoverCard>
+    <Frame width="fit">
+      <p className="text-sm">
+        Ana moved this note to{" "}
+        <HoverCard>
+          <HoverCardTrigger className="fui-link" href="#harbour">
+            Harbour lab
+          </HoverCardTrigger>
+          <HoverCardContent className="text-sm">Five people and 41 notes. The last change was on 18 December.</HoverCardContent>
+        </HoverCard>
+        .
+      </p>
     </Frame>
   ),
   popover: () => (
     <Frame inline>
       <Popover>
-        <PopoverTrigger render={<Button variant="outline" />}>Columns</PopoverTrigger>
+        <PopoverTrigger render={<Button variant="outline" />}>Display</PopoverTrigger>
         <PopoverContent>
-          <PopoverTitle>Columns</PopoverTitle>
-          {["Owner", "Size", "Last change"].map((column) => (
-            <Checkbox key={column} label={column} defaultChecked />
-          ))}
+          <PopoverTitle>Display</PopoverTitle>
+          <Switch defaultChecked label="First line of the message" labelPosition="start" />
+          <Switch label="Picture of the sender" labelPosition="start" />
         </PopoverContent>
       </Popover>
     </Frame>
@@ -328,8 +329,8 @@ export const demos: Record<string, () => ReactNode> = {
   tooltip: () => (
     <Frame inline>
       <Tooltip>
-        <TooltipTrigger render={<Button variant="outline" />}>Sync now</TooltipTrigger>
-        <TooltipContent>Reads the new messages only</TooltipContent>
+        <TooltipTrigger render={<Button variant="outline" />}>Archive</TooltipTrigger>
+        <TooltipContent>Out of the inbox, and not deleted</TooltipContent>
       </Tooltip>
     </Frame>
   ),

@@ -1,7 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Archive, Bookmark, Ellipsis, Forward, MailOpen, Reply, Search, Star, Trash2, WrapText } from "lucide-react";
+import {
+  Archive,
+  Bookmark,
+  Ellipsis,
+  Forward,
+  MailOpen,
+  Reply,
+  Search,
+  Star,
+  TextAlignCenter,
+  TextAlignEnd,
+  TextAlignStart,
+  Trash2,
+  WrapText,
+} from "lucide-react";
 import {
   Button,
   ButtonGroup,
@@ -75,12 +89,18 @@ function FilterChipDemo() {
 }
 
 function ToggleGroupDemo() {
-  const [range, setRange] = useState(["7d"]);
+  const [align, setAlign] = useState(["start"]);
   return (
-    <ToggleGroup aria-label="Range" value={range} onValueChange={(next) => next.length && setRange(next)}>
-      <ToggleGroupItem value="24h">24 h</ToggleGroupItem>
-      <ToggleGroupItem value="7d">7 days</ToggleGroupItem>
-      <ToggleGroupItem value="30d">30 days</ToggleGroupItem>
+    <ToggleGroup aria-label="Alignment" value={align} onValueChange={(next) => next.length && setAlign(next)}>
+      <ToggleGroupItem aria-label="Start" value="start">
+        <TextAlignStart aria-hidden />
+      </ToggleGroupItem>
+      <ToggleGroupItem aria-label="Centre" value="center">
+        <TextAlignCenter aria-hidden />
+      </ToggleGroupItem>
+      <ToggleGroupItem aria-label="End" value="end">
+        <TextAlignEnd aria-hidden />
+      </ToggleGroupItem>
     </ToggleGroup>
   );
 }

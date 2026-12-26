@@ -10,25 +10,18 @@ const list = { display: "grid", gridTemplateColumns: "auto auto", gap: "var(--fu
 const term = { color: "var(--muted-foreground)" } as const;
 
 export const localTimeExamples: ExampleSet = {
-  previewWidth: "form",
+  previewWidth: "fit",
   preview: () => (
-    <dl style={list}>
-      {(["time", "message", "dateTime", "date", "shortDate"] as const).map((format) => (
-        <div key={format} style={{ display: "contents" }}>
-          <dt style={term}>{format}</dt>
-          <dd style={{ margin: 0 }}>
-            <LocalTime format={format} locale="en" now={NOW} value={SENT} />
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <p style={{ margin: 0 }}>
+      Last reply: <LocalTime format="message" locale="en" now={NOW} value={SENT} />
+    </p>
   ),
   previewCode: `import { LocalTime } from "@fabrials/ui";
 
-export function MessageStamp({ sentAt }: { sentAt: string }) {
+export function LastReply({ sentAt }: { sentAt: string }) {
   return (
     <p>
-      Ana replied <LocalTime value={sentAt} format="message" />
+      Last reply: <LocalTime value={sentAt} format="message" />
     </p>
   );
 }`,
