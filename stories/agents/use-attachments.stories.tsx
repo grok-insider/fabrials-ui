@@ -145,7 +145,7 @@ const send = async (text: string) => {
     example(
       "refused",
       "Saying why a file was not taken",
-      "`sortFiles` refuses by type, size and count; every refusal reaches `onReject` with its reason, and the files that were accepted still go up.",
+      "A file is refused by its type, its size or the count; every refusal reaches `onReject` with its reason, and the files that were accepted still go up.",
       `const files = useAttachments({
   accept: "image/*",
   maxSize: 2_000_000,

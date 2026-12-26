@@ -2,10 +2,10 @@
 
 import type { ComponentProps } from "react";
 import { Item, ItemGroup, ItemTitle } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import type { MigrationReview } from "./contracts";
 import { migrationReviewLabels, type MigrationReviewLabels, type SomeOf } from "./accounts-labels";
 import { Fact, useWords } from "./accounts-parts";
-import { classes } from "./shared";
 
 /** What a transfer will do, to be read before it is approved: from where to where, and what happens to each account. */
 export function MigrationReviewDetails({

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { StorybookConfig } from "@storybook/react-vite";
+import { subpaths } from "../scripts/subpaths.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -14,21 +15,11 @@ const baseUiEntries = Object.keys((JSON.parse(readFileSync(baseUi, "utf8")) as {
   .map((key) => `@base-ui/react/${key.slice(2)}`);
 
 // Stories read the packages' sources, not their builds: a change shows at once, and the props tables and controls are read
-// from the TypeScript types and their comments. The fonts stay on the build, which carries the font files. With
-// FUI_STYLES=dist the two stylesheets come from the build instead, so the visual suite photographs the minified files a
-// product gets; it is also how the parts behind `src/styles.css` (its @imports) are proven to render the same.
-const styles = process.env.FUI_STYLES === "dist" ? "dist" : "src";
+// from the TypeScript types and their comments. The fonts stay on the build, which carries the font files.
 const sources = [
-  { find: /^@fabrials\/ui$/, replacement: resolve(root, "packages/ui/src/index.ts") },
-  { find: /^@fabrials\/ui\/dither$/, replacement: resolve(root, "packages/ui/src/dither.ts") },
-  { find: /^@fabrials\/ui\/moon$/, replacement: resolve(root, "packages/ui/src/moon-math.ts") },
-  { find: /^@fabrials\/ui\/spreadsheet$/, replacement: resolve(root, "packages/ui/src/spreadsheet-read.ts") },
-  { find: /^@fabrials\/ui\/export$/, replacement: resolve(root, "packages/ui/src/export.ts") },
-  { find: /^@fabrials\/ui\/button-variants$/, replacement: resolve(root, "packages/ui/src/button-variants.ts") },
-  { find: /^@fabrials\/(ui|ai-ui)\/styles\.css$/, replacement: resolve(root, `packages/$1/${styles}/styles.css`) },
+  ...[...subpaths("ui"), ...subpaths("ai-ui")].map(({ specifier, source }) => ({ find: new RegExp(`^${specifier}$`), replacement: source })),
+  { find: /^@fabrials\/(ui|ai-ui)\/styles\.css$/, replacement: resolve(root, "packages/$1/src/styles.css") },
   { find: /^@fabrials\/ui\/(tokens|layers)\.css$/, replacement: resolve(root, "packages/ui/src/$1.css") },
-  { find: /^@fabrials\/ai-ui$/, replacement: resolve(root, "packages/ai-ui/src/index.tsx") },
-  { find: /^@fabrials\/ai-ui\/markdown$/, replacement: resolve(root, "packages/ai-ui/src/markdown.ts") },
 ];
 
 const config: StorybookConfig = {

@@ -15,8 +15,8 @@ import {
   TooltipTrigger,
   useLabels,
 } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { ComposerButton, type ComposerButtonProps } from "./composer";
-import { classes } from "./shared";
 
 export type ComposerOption = {
   value: string;

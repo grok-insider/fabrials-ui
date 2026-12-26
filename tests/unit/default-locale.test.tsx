@@ -103,6 +103,6 @@ test("each allowance is still a real, documented exception", () => {
 
 test("the switch that turns the device's locale on is the only one, and it says it is deprecated", () => {
   const source = readFileSync(resolve(root, "packages/ui/src/number-ticker.tsx"), "utf8");
-  assert.match(source, /@deprecated/);
+  assert.match(source, /`true`, the device's locale, is deprecated/);
   assert.match(source, /ownLocale === true \? rounded\.toLocaleString\(\)/);
 });

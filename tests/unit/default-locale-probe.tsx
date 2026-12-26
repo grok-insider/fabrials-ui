@@ -1,5 +1,29 @@
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { searchDoneLabel } from "../../packages/ai-ui/src/activity";
+import { attachmentDetail } from "../../packages/ai-ui/src/attachments";
+import { formatPercent, formatTokens } from "../../packages/ai-ui/src/format";
+import * as ai from "../../packages/ai-ui/src/index";
+import { countGraphemes, countReading, countText, countWords } from "../../packages/ui/src/count";
+import { formatCountdown } from "../../packages/ui/src/countdown-logic";
+import { firstDayOfWeek } from "../../packages/ui/src/dates";
+import {
+  formatAbsoluteTime,
+  formatBytes,
+  formatCount,
+  formatDate,
+  formatDuration,
+  formatLocalTime,
+  formatMoney,
+  formatRelativeTime,
+  plural,
+} from "../../packages/ui/src/format";
+import * as ui from "../../packages/ui/src/index";
+import { groupByRecency } from "../../packages/ui/src/recency";
+import { speakableText, speechChunks } from "../../packages/ui/src/speech-text";
+import { cellText } from "../../packages/ui/src/spreadsheet-data";
+import { formatNumber } from "../../packages/ui/src/spreadsheet-read";
+import { diffWords, segmentText } from "../../packages/ui/src/text-ranges";
 import { accountsCases } from "./accounts-cases";
 
 // The runtime half of tests/unit/default-locale.test.tsx, run as its own process so that no formatter cache filled by an earlier
@@ -98,12 +122,8 @@ async function withWatch<T>(body: (offences: Offence[]) => T | Promise<T>): Prom
 const NOW = Date.UTC(2026, 10, 8, 9, 30);
 const DATE = new Date(Date.UTC(2026, 8, 27, 9, 31));
 
-type UI = typeof import("../../packages/ui/src/index");
-type AI = typeof import("../../packages/ai-ui/src/index");
-type Spreadsheet = typeof import("../../packages/ui/src/spreadsheet-read");
-
 /** Every component that writes a number, a date, a time or a case-changed word, with the props a product passes and no locale. */
-function localeCases(ui: UI, ai: AI): Array<[string, ReactElement]> {
+function localeCases(): Array<[string, ReactElement]> {
   const options = [
     { value: "grok", label: "Grok" },
     { value: "nous", label: "Nous" },
@@ -129,8 +149,8 @@ function localeCases(ui: UI, ai: AI): Array<[string, ReactElement]> {
       createElement(ui.DateRangePicker, { "aria-label": "Trip", defaultValue: { from: DATE, to: DATE } }),
     ],
     ["Spreadsheet", createElement(ui.Spreadsheet, { workbook })],
-    ["RelativeTime", createElement(ui.RelativeTime, { date: DATE, now: NOW })],
-    ["RelativeTime absolute", createElement(ui.RelativeTime, { absoluteFormat: { dateStyle: "medium" }, date: DATE, now: NOW })],
+    ["RelativeTime", createElement(ui.RelativeTime, { date: NOW - 180_000, now: NOW })],
+    ["RelativeTime of a far date", createElement(ui.RelativeTime, { date: DATE, now: NOW })],
     ["LocalTime", createElement(ui.LocalTime, { format: "dateTime", value: DATE })],
     ["LocalTime message", createElement(ui.LocalTime, { format: "message", now: DATE, value: DATE })],
     ["FileSize", createElement(ui.FileSize, { bytes: 26_214_400 })],
@@ -226,63 +246,54 @@ function localeCases(ui: UI, ai: AI): Array<[string, ReactElement]> {
   ];
 }
 
-/** Every exported pure helper that formats, called the way a host calls it: with no locale. */
-function helperCalls(ui: UI, ai: AI, spreadsheet: Spreadsheet): Array<[string, () => unknown]> {
+/** Every pure helper that formats, a host's or our own, called with no locale. */
+function helperCalls(): Array<[string, () => unknown]> {
   const counts = { one: "{count} source", other: "{count} sources" };
   return [
-    ["formatBytes", () => ui.formatBytes(1536)],
-    ["formatBytes small", () => ui.formatBytes(812)],
-    ["formatMoney", () => ui.formatMoney(12.5)],
-    ["formatDuration", () => ui.formatDuration(3_725_000)],
-    ["formatDuration short", () => ui.formatDuration(3_725_000, { style: "short" })],
-    ["formatDuration spoken", () => ui.formatDuration(3_725_000, { style: "spoken" })],
-    ["formatDate", () => ui.formatDate(DATE)],
-    ["formatDate message", () => ui.formatDate(DATE, { format: "message", now: DATE })],
-    ["formatDate shortDate", () => ui.formatDate(DATE, { format: "shortDate" })],
-    ["formatRelativeTime", () => ui.formatRelativeTime(NOW - 180_000, NOW)],
-    ["formatRelativeTime absolute", () => ui.formatRelativeTime(NOW - 40 * 86_400_000, NOW)],
-    ["formatAbsoluteTime", () => ui.formatAbsoluteTime(NOW, undefined, { dateStyle: "medium" })],
-    ["formatLocalTime", () => ui.formatLocalTime(DATE)],
-    ["formatLocalTime message", () => ui.formatLocalTime(DATE, "message", { now: DATE })],
-    ["firstDayOfWeek", () => ui.firstDayOfWeek()],
-    ["cellText number", () => ui.cellText(1234.5)],
-    ["cellText date", () => ui.cellText(new Date(Date.UTC(2026, 0, 15, 9, 30)))],
-    ["cellText day", () => ui.cellText(new Date(Date.UTC(2026, 0, 15)))],
-    ["formatNumber", () => spreadsheet.formatNumber(1234.5, "#,##0.00")],
-    ["formatNumber general", () => spreadsheet.formatNumber(1234.5, "General")],
-    ["plural", () => ui.plural(3, counts)],
-    ["formatCount", () => ui.formatCount(12_480)],
-    ["formatCount compact", () => ui.formatCount(12_480, { compact: true })],
-    ["countText", () => ui.countText("four words in here")],
-    ["countWords", () => ui.countWords("four words in here")],
-    ["countGraphemes", () => ui.countGraphemes("élan")],
-    ["countReading", () => ui.countReading(1240, 1940)],
-    ["recencyGroupFor", () => ui.recencyGroupFor(new Date(Date.UTC(2026, 7, 1)), new Date(DATE))],
-    ["groupByRecency", () => ui.groupByRecency([{ at: DATE }], (item: { at: Date }) => item.at, DATE)],
+    ["formatBytes", () => formatBytes(1536)],
+    ["formatBytes small", () => formatBytes(812)],
+    ["formatMoney", () => formatMoney(12.5)],
+    ["formatDuration", () => formatDuration(3_725_000)],
+    ["formatDuration short", () => formatDuration(3_725_000, { style: "short" })],
+    ["formatDuration spoken", () => formatDuration(3_725_000, { style: "spoken" })],
+    ["formatDate", () => formatDate(DATE)],
+    ["formatDate message", () => formatDate(DATE, { format: "message", now: DATE })],
+    ["formatDate shortDate", () => formatDate(DATE, { format: "shortDate" })],
+    ["formatRelativeTime", () => formatRelativeTime(NOW - 180_000, NOW)],
+    ["formatRelativeTime absolute", () => formatRelativeTime(NOW - 40 * 86_400_000, NOW)],
+    ["formatAbsoluteTime", () => formatAbsoluteTime(NOW, undefined, { dateStyle: "medium" })],
+    ["formatLocalTime", () => formatLocalTime(DATE)],
+    ["formatLocalTime message", () => formatLocalTime(DATE, "message", { now: DATE })],
+    ["firstDayOfWeek", () => firstDayOfWeek()],
+    ["cellText number", () => cellText(1234.5)],
+    ["cellText date", () => cellText(new Date(Date.UTC(2026, 0, 15, 9, 30)))],
+    ["cellText day", () => cellText(new Date(Date.UTC(2026, 0, 15)))],
+    ["formatNumber", () => formatNumber(1234.5, "#,##0.00")],
+    ["formatNumber general", () => formatNumber(1234.5, "General")],
+    ["plural", () => plural(3, counts)],
+    ["formatCount", () => formatCount(12_480)],
+    ["formatCount compact", () => formatCount(12_480, { compact: true })],
+    ["countText", () => countText("four words in here")],
+    ["countWords", () => countWords("four words in here")],
+    ["countGraphemes", () => countGraphemes("élan")],
+    ["countReading", () => countReading(1240, 1940)],
+    ["groupByRecency", () => groupByRecency([{ at: DATE }], (item: { at: Date }) => item.at, DATE)],
     ["avatarInitials", () => ui.avatarInitials("istanbul ada")],
-    ["formatClock", () => ui.formatClock(65)],
-    ["formatCountdown", () => ui.formatCountdown(299_000)],
-    ["segmentText", () => ui.segmentText("élan vital", [{ end: 4, severity: "error", start: 0 }])],
-    ["speakableText", () => ui.speakableText("# A title\n\nSome **words**.")],
-    ["speechChunks", () => ui.speechChunks("see state-of-the-art-and-then-some-more-words now", 12)],
-    ["diffWords", () => ui.diffWords("le chat", "les chats")],
-    ["firstDayOfWeek of a bare call", () => ui.firstDayOfWeek()],
-    ["formatTokens", () => ai.formatTokens(12_480)],
-    ["formatPercent", () => ai.formatPercent(0.36)],
-    ["attachmentDetail", () => ai.attachmentDetail({ id: "a", mediaType: "application/pdf", name: "brief.pdf", size: 26_214_400 })],
-    ["sourcesLabel", () => ai.sourcesLabel(3)],
-    ["searchDoneLabel", () => ai.searchDoneLabel(2)],
+    ["formatCountdown", () => formatCountdown(299_000)],
+    ["segmentText", () => segmentText("élan vital", [{ end: 4, severity: "error", start: 0 }])],
+    ["speakableText", () => speakableText("# A title\n\nSome **words**.")],
+    ["speechChunks", () => speechChunks("see state-of-the-art-and-then-some-more-words now", 12)],
+    ["diffWords", () => diffWords("le chat", "les chats")],
+    ["formatTokens", () => formatTokens(12_480)],
+    ["formatPercent", () => formatPercent(0.36)],
+    ["attachmentDetail", () => attachmentDetail({ id: "a", mediaType: "application/pdf", name: "brief.pdf", size: 26_214_400 })],
+    ["searchDoneLabel", () => searchDoneLabel(2)],
   ];
 }
 
-
 /** The watch plus every case, as one run: the JSON this process prints. */
-const ui = await import("../../packages/ui/src/index");
-const ai = await import("../../packages/ai-ui/src/index");
-const spreadsheet = await import("../../packages/ui/src/spreadsheet-read");
-
-const cases = localeCases(ui, ai);
-const helpers = helperCalls(ui, ai, spreadsheet);
+const cases = localeCases();
+const helpers = helperCalls();
 
 const { offences } = await withWatch((recorded) => {
   for (const entry of cases) {

@@ -19,7 +19,7 @@ export type CopyButtonProps = Omit<
   copiedLabel?: string;
   /** Said, and shown under the pointer, when the clipboard refuses. */
   failedLabel?: string;
-  /** Told after the text is on the clipboard. It does not replace the copy (`useCopyToClipboard`'s `onCopy` does). */
+  /** Told after the text is on the clipboard. */
   onCopy?: (value: string) => void;
   /** Told what the clipboard threw. */
   onCopyError?: (error: unknown) => void;

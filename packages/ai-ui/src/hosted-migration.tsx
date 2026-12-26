@@ -21,16 +21,15 @@ import {
   SectionHeader,
   Spinner,
   placeholderList,
-  subscribeTick,
   useInlineConfirm,
   useLocale,
   type CopyButtonProps,
 } from "@fabrials/ui";
+import { classes, subscribeTick } from "@fabrials/ui/internal";
 import type { MigrationDirection, MigrationInvitation, MigrationSessionView } from "./contracts";
 import { accountsReason, hostedMigrationLabels, type AccountsHeadingLevel, type HostedMigrationLabels, type SomeOf } from "./accounts-labels";
 import { Fact, Moment, Notice, PieceHeader, levelUnder, sentence, takeFocus, useWords } from "./accounts-parts";
 import { MigrationReviewDetails } from "./migration-review";
-import { classes } from "./shared";
 
 export interface HostedMigrationApi {
   sessions(): Promise<{ sessions: MigrationSessionView[] }>;

@@ -12,11 +12,14 @@
     "types": ["node", "react", "react-dom", "vite/client"],
     "paths": {
       "@fabrials/ui": ["./packages/ui/src/index.ts"],
-      "@fabrials/ui/button-variants": ["./packages/ui/src/button-variants.ts"],
-      "@fabrials/ui/dither": ["./packages/ui/src/dither.ts"],
       "@fabrials/ui/moon": ["./packages/ui/src/moon-math.ts"],
-      "@fabrials/ui/spreadsheet": ["./packages/ui/src/spreadsheet-read.ts"],
+      "@fabrials/ui/dither": ["./packages/ui/src/dither.ts"],
+      "@fabrials/ui/carousel": ["./packages/ui/src/carousel.tsx"],
+      "@fabrials/ui/resizable": ["./packages/ui/src/resizable.tsx"],
+      "@fabrials/ui/spreadsheet": ["./packages/ui/src/workbook.ts"],
       "@fabrials/ui/export": ["./packages/ui/src/export.ts"],
+      "@fabrials/ui/button-variants": ["./packages/ui/src/button-variants.ts"],
+      "@fabrials/ui/internal": ["./packages/ui/src/internal.ts"],
       "@fabrials/ai-ui": ["./packages/ai-ui/src/index.tsx"],
       "@fabrials/ai-ui/markdown": ["./packages/ai-ui/src/markdown.ts"]
     }

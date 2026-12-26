@@ -8,11 +8,6 @@ import {
   AvatarFallback,
   AvatarGroup,
   AvatarGroupCount,
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
   ClipButton,
   FileThumb,
   Image,
@@ -24,6 +19,7 @@ import {
   VideoPlayer,
   ZoomPan,
 } from "@fabrials/ui";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@fabrials/ui/carousel";
 import { HARBOUR, ORCHARD, PHOTO, QUARRY } from "@/components/examples/fixtures";
 import { stillRecorder } from "@/components/examples/still-recorder";
 import { NOOP, Small } from "./parts";

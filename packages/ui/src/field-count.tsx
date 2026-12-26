@@ -9,12 +9,10 @@ import {
   countMilestone,
   countReading,
   countText,
-  type CountLabels,
   type CountLevel,
   type CountUnit,
 } from "./count";
 import { useLabels, useLocale } from "./labels";
-import { classes } from "./shared";
 
 /**
  * `count={true}` shows how much the field holds; with `max` it shows the limit too. `unit` defaults to characters, which is
@@ -30,17 +28,6 @@ export type CountProps =
       soft?: boolean;
     };
 
-export type FieldCountProps = {
-  /** The id the field points at with `aria-describedby`. */
-  id: string;
-  /** What the field holds. */
-  value: string;
-  count: CountProps;
-  labels?: Partial<CountLabels>;
-  locale?: Intl.LocalesArgument;
-  className?: string;
-};
-
 /** The limit a field is given, resolved: what it counts, whether it can be enforced, and the `maxLength` that enforces it. */
 export function countLimit(count: CountProps | undefined) {
   const settings = typeof count === "object" ? count : {};
@@ -55,11 +42,11 @@ const SAY_AFTER = 400;
 
 /**
  * The counter under a field, with the words past the limit beside it and a polite region that says a crossing once
- * ("18 of 20 used", "12 over", "Under the limit again"). The field names it with `aria-describedby`.
+ * ("18 of 20 used", "12 over", "Under the limit again"). The field names it by its `id`, with `aria-describedby`.
  */
-export function FieldCount({ id, value, count, labels: ownLabels, locale: ownLocale, className }: FieldCountProps) {
-  const labels = useLabels("count", COUNT_LABELS, ownLabels);
-  const locale = useLocale(ownLocale);
+export function FieldCount({ id, value, count }: { id: string; value: string; count: CountProps }) {
+  const labels = useLabels("count", COUNT_LABELS);
+  const locale = useLocale();
   const { unit, max } = countLimit(count);
   const n = countText(value, unit, locale);
   const level = countLevel(n, max);
@@ -90,7 +77,7 @@ export function FieldCount({ id, value, count, labels: ownLabels, locale: ownLoc
   );
   return (
     <>
-      <span className={classes("fui-count", className)} data-level={level} data-unit={unit} id={id}>
+      <span className="fui-count" data-level={level} data-unit={unit} id={id}>
         <span className="fui-count-value">{labels.counter(used, limit)}</span>
         {over > 0 ? <span className="fui-count-over">{labels.over(over, locale)}</span> : null}
       </span>
@@ -105,9 +92,6 @@ export function FieldCount({ id, value, count, labels: ownLabels, locale: ownLoc
 export function countId(id: string | undefined, generated: string) {
   return id ? `${id}-count` : generated;
 }
-
-/** The described-by a field ends up with: its own, then the counter's. */
-export { idList as mergeDescribedBy } from "./shared";
 
 /** What a field holds, whether the host holds it or the field does, and the value the counter reads a frame later. */
 export function useCountedValue(value: string | number | readonly string[] | undefined, defaultValue: string | number | readonly string[] | undefined) {

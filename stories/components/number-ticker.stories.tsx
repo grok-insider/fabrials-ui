@@ -36,35 +36,25 @@ const examples: ExampleSet = {
       id: "when-it-rolls",
       title: "When it rolls",
       description:
-        "A figure that is there when the page is shows at once, and rolls only when its value changes. `rollIn` counts it up from zero the first time six tenths of it come into view (or at once with `startOnView={false}`): for the one figure that is a page's moment, not for a dashboard. `duration` is the length in seconds and `stagger` sets the columns of a count-up apart.",
-      code: `<NumberTicker value={12840} />
-<NumberTicker value={12840} rollIn duration={0.9} stagger={0.04} />`,
+        "A figure that is there when the page is shows at once, and rolls only when its value changes: 240 ms, and only the digits that are different.",
+      code: `<NumberTicker value={48210} />`,
       render: () => (
-        <div style={row}>
-          <p style={figure}>
-            <NumberTicker locale="en" value={48_210} />
-          </p>
-          <p style={figure}>
-            <NumberTicker duration={0.9} locale="en" rollIn stagger={0.04} value={12840} />
-          </p>
-        </div>
+        <p style={figure}>
+          <NumberTicker locale="en" value={48_210} />
+        </p>
       ),
     },
     {
       id: "words-and-locale",
       title: "Words around it, and the reader's digits",
       description:
-        "`prefix` and `suffix` stand on their sides of the number in either direction of the page. `locale` groups the number the reader's way, and a locale with its own digits writes them; `format` writes the whole number itself, decimals and all. `pad` keeps a fixed width with zeros.",
-      code: `<NumberTicker prefix="$" suffix=" kg" value={7} />
-<NumberTicker locale="de" value={12480} />
+        "`locale` groups the number the reader's way, and a locale with its own digits writes them. `format` writes the whole of it: decimals, a currency, a unit, zeros in front. They stand on their sides of the number in either direction of the page.",
+      code: `<NumberTicker locale="de" value={12480} />
 <NumberTicker locale="ar-EG" value={12480} />
 <NumberTicker format={(value) => value.toFixed(2)} value={12.5} />
-<NumberTicker pad={4} value={42} />`,
+<NumberTicker format={(value) => \`$\${value} kg\`} value={7} />`,
       render: () => (
         <div style={row}>
-          <p style={figure}>
-            <NumberTicker prefix="$" suffix=" kg" value={7} />
-          </p>
           <p style={figure}>
             <NumberTicker locale="de" value={12480} />
           </p>
@@ -75,20 +65,9 @@ const examples: ExampleSet = {
             <NumberTicker format={(value) => value.toFixed(2)} value={12.5} />
           </p>
           <p style={figure}>
-            <NumberTicker pad={4} value={42} />
+            <NumberTicker format={(value) => `$${value} kg`} value={7} />
           </p>
         </div>
-      ),
-    },
-    {
-      id: "blur",
-      title: "A blur as it lands",
-      description: "`blur` softens each column as it turns and brings it into focus. With `rollIn` it is how a figure arrives.",
-      code: `<NumberTicker blur rollIn value={12840} />`,
-      render: () => (
-        <p style={figure}>
-          <NumberTicker blur locale="en" rollIn startOnView={false} value={12840} />
-        </p>
       ),
     },
     {
@@ -118,19 +97,11 @@ const meta = {
   component: NumberTicker,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
-  args: { value: 48_210, locale: "en", startOnView: false, duration: 0.9, stagger: 0.04, blur: false },
+  args: { value: 48_210, locale: "en" },
   argTypes: {
     value: { control: "number" },
     locale: { control: "text" },
-    duration: { control: { type: "number", min: 0, max: 3, step: 0.1 } },
-    stagger: { control: { type: "number", min: 0, max: 0.2, step: 0.01 } },
-    startOnView: { control: "boolean" },
-    blur: { control: "boolean" },
     format: { control: false },
-    pad: { control: "number" },
-    prefix: { control: "text" },
-    suffix: { control: "text" },
-    digitClassName: { control: false },
   },
 } satisfies Meta<typeof NumberTicker>;
 

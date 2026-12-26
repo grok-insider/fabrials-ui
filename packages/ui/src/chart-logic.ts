@@ -10,7 +10,7 @@ export function numeric(value: unknown): number | null {
 }
 
 /** From where to where a mark goes, in values. A gap in the data is `null`. */
-export type Span = readonly [from: number, to: number] | null;
+type Span = readonly [from: number, to: number] | null;
 
 /**
  * The marks of each series: from nothing to its value or, stacked, from where the one before it ended. What is over nothing and

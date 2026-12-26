@@ -2,14 +2,14 @@
 
 import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { AgentMark, type AgentMarkVariant, type AgentTone } from "./agent-mark";
 import { CheckIcon, ChevronDownIcon, CircleHelpIcon, CircleIcon, MinusIcon, XIcon } from "./chat-icons";
-import { classes } from "./shared";
 import { WorkTime, type WorkTimeProps } from "./work-time";
 import { useWorkVoice } from "./work-voice";
 
 /** What a row is doing, whatever word its piece has for it. */
-export type WorkStatus = "pending" | "running" | "approval" | "done" | "failed" | "denied" | "skipped";
+type WorkStatus = "pending" | "running" | "approval" | "done" | "failed" | "denied" | "skipped";
 
 type WorkMarkProps = {
   status: WorkStatus;

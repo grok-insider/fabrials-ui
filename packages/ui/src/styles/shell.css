@@ -262,9 +262,8 @@
     font-weight: var(--fui-weight-medium);
   }
   /* keepMounted at a count of 0: the region leaves the layout but not the accessibility tree, so its status can announce the first
-     selection. The actions are [hidden]. The root of the parts has no look, so there it is the status that goes. */
-  .fui-bulk-actions[data-empty],
-  .fui-bulk-actions-status[data-empty] {
+     selection. The actions are [hidden]. */
+  .fui-bulk-actions[data-empty] {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -277,11 +276,6 @@
   }
   .fui-bulk-actions > .fui-actions[hidden] {
     display: none;
-  }
-  /* The actions stay mounted while hidden, and the consumer lays them out with its own `display` (a grid, a flex row): a rule that
-     sets display must not win over hidden, or a form that is closed would still be reachable with Tab. */
-  .fui-bulk-actions-content[hidden] {
-    display: none !important;
   }
   @media (forced-colors: active) {
     .fui-bulk-actions:not([data-empty]),

@@ -45,11 +45,11 @@ import {
   ToggleGroupItem,
   Toolbar,
   ToolbarButton,
-  canonicalSize,
   useField,
   type FabrialsLabels,
   type SizeWord,
 } from "@fabrials/ui";
+import { canonicalSize } from "../../packages/ui/src/canonical-size";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
 
 const styles = uiStyles();

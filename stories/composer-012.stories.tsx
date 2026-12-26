@@ -11,12 +11,10 @@ import {
   ComposerToggle,
   MessageActions,
   ReadAloudAction,
-  reduceAttachments,
-  toAttachmentItems,
   useAttachments,
   type AttachmentEntry,
-  type AttachmentState,
 } from "@fabrials/ai-ui";
+import { reduceAttachments, toAttachmentItems, type AttachmentState } from "../packages/ai-ui/src/attachments-logic";
 import {
   Button,
   DropOverlay,

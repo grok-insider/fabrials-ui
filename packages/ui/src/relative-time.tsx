@@ -2,7 +2,7 @@
 
 import { useEffect, useReducer, type ComponentProps } from "react";
 import { useHydrated } from "./device";
-import { formatDate, formatRelativeTime, type AbsoluteTimeFormat, type RelativeTimeStyle } from "./format";
+import { formatDate, formatRelativeTime, type RelativeTimeStyle } from "./format";
 import { useLocale } from "./labels";
 import { classes } from "./shared";
 import { subscribeTick } from "./ticker";
@@ -23,34 +23,28 @@ export type RelativeTimeProps = Omit<ComponentProps<"time">, "children" | "dateT
   style?: RelativeTimeStyle;
   absoluteAfterDays?: number;
   /**
-   * Deterministic mode: print the date with these `Intl.DateTimeFormat` options (or a function that picks them per date)
-   * instead of "3 minutes ago". No timer runs, so a list renders the same tomorrow and in a screenshot.
-   */
-  absoluteFormat?: AbsoluteTimeFormat;
-  /**
    * The clock. A number is a fixed instant and stops the timer (tests, screenshots, a server-anchored render); a function
    * is read at every tick (a clock anchored to the server's time). Default: the device clock.
    */
   now?: number | (() => number);
   /**
-   * The zone dates are printed in, also in the `title` and in the absolute fallback of a far date. Without it the
-   * browser's zone is used, which differs from the server's: it is REQUIRED whenever a deterministic time (`absoluteFormat`
-   * or a fixed `now`) is server-rendered, or React reports a mismatch (the title is zone-dependent even when the text is not).
+   * The zone of the `title` and of the date that a far time becomes. Without it the browser's zone is used, which differs
+   * from the server's: it is REQUIRED whenever a time with a fixed `now` is server-rendered, or React reports a mismatch
+   * (the title is zone-dependent even when the text is not).
    */
   timeZone?: string;
 };
 
 /**
  * A `<time>` that reads "3 minutes ago" and keeps itself current while the page is visible. The full date is in the
- * title. With `absoluteFormat` or a fixed `now` it is deterministic and does not tick; give it a `timeZone` and the
- * server and the browser print the same text (hydration-exact, no warning suppressed).
+ * title. With a fixed `now` it does not tick; give it a `timeZone` too and the server and the browser print the same
+ * text (hydration-exact, no warning suppressed). For a moment that is always read as a date there is `LocalTime`.
  */
 export function RelativeTime({
   date,
   locale: ownLocale,
   style,
   absoluteAfterDays,
-  absoluteFormat,
   now,
   timeZone,
   className,
@@ -60,20 +54,13 @@ export function RelativeTime({
   const locale = useLocale(ownLocale);
   const hydrated = useHydrated();
   const [, draw] = useReducer((times: number) => times + 1, 0);
-  const live = absoluteFormat === undefined && typeof now !== "number";
+  const live = typeof now !== "number";
   // Read at each render and never kept: a date that has just changed is compared with the time it is.
   const current = typeof now === "function" ? now() : (now ?? Date.now());
   const period = refreshMs(date, current);
   useEffect(() => (live ? subscribeTick(period, draw) : undefined), [live, period]);
   const time = new Date(date);
   const valid = Number.isFinite(time.getTime());
-  const formatZone = typeof absoluteFormat === "function" ? (valid ? absoluteFormat(time, current).timeZone : undefined) : absoluteFormat?.timeZone;
-  const zone = timeZone ?? formatZone;
-  const exact = absoluteFormat !== undefined || zone !== undefined;
-  const text =
-    absoluteFormat !== undefined
-      ? formatDate(date, { format: absoluteFormat, now: current, locale, timeZone })
-      : formatRelativeTime(date, { now: current, locale, style, absoluteAfterDays, timeZone });
   return (
     <time
       // The server's clock and zone are not the reader's, and React keeps what a server wrote where the difference is silenced.
@@ -81,12 +68,12 @@ export function RelativeTime({
       data-slot="relative-time"
       data-mode={live ? "live" : "fixed"}
       dateTime={valid ? time.toISOString() : undefined}
-      title={title ?? (valid ? formatDate(time, { format: exact ? FULL : "dateTime", locale, timeZone: zone }) : undefined)}
+      title={title ?? (valid ? formatDate(time, { format: timeZone ? FULL : "dateTime", locale, timeZone }) : undefined)}
       className={classes("fui-relative-time", className)}
       suppressHydrationWarning={live || undefined}
       {...props}
     >
-      {text}
+      {formatRelativeTime(date, { now: current, locale, style, absoluteAfterDays, timeZone })}
     </time>
   );
 }

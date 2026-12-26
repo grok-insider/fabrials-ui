@@ -9,7 +9,7 @@ import { HomeDemo } from "@/components/demos/home-demo";
 import { catalog } from "@/lib/catalog";
 import { guides } from "@/lib/guides";
 import { guideText } from "@/lib/guide-text";
-import { uiCatalog, uiCatalogItem } from "@/lib/ui-catalog";
+import { uiCatalog, uiCatalogItem, uiLibraries } from "@/lib/ui-catalog";
 import { DocsPage } from "@/components/docs/docs-page";
 import { File, Files, Folder } from "@/components/docs/file-tree";
 import { ComponentPreview } from "@/components/component-preview";
@@ -129,9 +129,16 @@ function Installation({ slug }: { slug: string }) {
         {add}
       </>
     );
+  const library = uiLibraries[item.package];
   return (
     <>
-      {item.package === "@fabrials/ai-ui" && (
+      {library && (
+        <>
+          <p>It stands on a library that the app installs itself, so an app that does not use it has no copy.</p>
+          <CodeBlock code={`npm install "${library}"`} language="bash" />
+        </>
+      )}
+      {item.package.startsWith("@fabrials/ai-ui") && (
         <>
           <p>Chat, agents and accounts are a package of their own, which needs the other one.</p>
           <CodeBlock code="npm install @fabrials/ui @fabrials/ai-ui" language="bash" />

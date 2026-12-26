@@ -3,12 +3,10 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { IconButton, Spinner, fileTypeLabel, formatBytes, useLabels, useLocale } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { arrival, useArrivals } from "./work-time";
 import { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
 import { FileTextIcon, ImageIcon, MusicIcon, OctagonXIcon, PaperclipIcon, VideoIcon, XIcon } from "./chat-icons";
-import { classes } from "./shared";
-
-export { attachmentCategory, formatPercent, type AttachmentCategory } from "./format";
 
 export type AttachmentItem = {
   id: string;

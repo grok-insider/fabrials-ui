@@ -1,5 +1,5 @@
 "use client";
-// Origin: shadcn/ui (Base UI Navigation Menu), copied 2026-09-22.
+/*! Adapted from the navigation menu of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
 
 import { useState, type ComponentPropsWithRef } from "react";
 import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/navigation-menu";

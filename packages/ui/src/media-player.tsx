@@ -11,8 +11,6 @@ import { classes } from "./shared";
 import { Spinner } from "./spinner";
 import { clamp } from "./zoom-logic";
 
-export type { AudioPlayerProps, PlayerLabels };
-
 export type VideoTrack = { src: string; srcLang: string; label: string; kind?: "captions" | "subtitles"; default?: boolean };
 
 export type VideoPlayerProps = Omit<ComponentProps<"video">, "controls" | "children" | "className" | "style" | "onClick" | "onDoubleClick"> & {

@@ -10,6 +10,7 @@ export * from "./checkbox";
 export * from "./switch";
 export * from "./select";
 export * from "./dialog";
+export type { DialogLabels } from "./dialog-parts";
 export * from "./drawer";
 export * from "./menu";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
@@ -39,52 +40,47 @@ export * from "./input-group";
 export * from "./search-input";
 export * from "./password-input";
 export * from "./number-field";
-export * from "./slider";
+export { Slider, SliderGroup, type SliderFormat, type SliderGroupProps, type SliderMark, type SliderProps } from "./slider";
 export * from "./direction";
 export * from "./input-otp";
 export * from "./calendar";
+export { parseISODate, toISODate, type DateMatcher, type DateRange } from "./dates";
 export * from "./context-menu";
 export * from "./listbox";
 export * from "./side-panel";
 export * from "./dropzone";
-export * from "./media-logic";
-export {
-  AXIS_SLOP,
-  clamp,
-  CLOSE_DISTANCE,
-  closesOnRelease,
-  DOUBLE_TAP_DISTANCE,
-  DOUBLE_TAP_TIME,
-  DRAG_SLOP,
-  dragAxis,
-  dragDown,
-  FLICK_DISTANCE,
-  FLICK_SPEED,
-  focusOf,
-  isDoubleTap,
-  isDrag,
-  panDelta,
-  scrollToKeep,
-  SWIPE_DISTANCE,
-  swipeStep,
-  ZOOM_STEP,
-  zoomLimit,
-} from "./zoom-logic";
+export type { FileRejection } from "./file-accept";
 export * from "./image";
 export * from "./image-viewer";
 export * from "./image-viewer-provider";
 export * from "./media-player";
-export * from "./spreadsheet-data";
+export type { AudioPlayerProps, PlayerLabels } from "./player-frame";
+export type { CellValue, SheetCell, SheetMerge, Workbook, Worksheet } from "./spreadsheet-data";
 export * from "./spreadsheet";
 export * from "./command";
 export * from "./command-parts";
-export * from "./carousel";
 export * from "./sidebar";
 export * from "./spinner";
 export * from "./toaster";
 export * from "./kbd";
 export * from "./number-ticker";
-export * from "./chart";
+export {
+  ChartLegend,
+  ColorRamp,
+  LegendItem,
+  SeriesChart,
+  Swatch,
+  type ChartLegendProps,
+  type ChartSeries,
+  type ColorRampLabels,
+  type ColorRampMark,
+  type ColorRampProps,
+  type LegendItemProps,
+  type SeriesChartLabels,
+  type SeriesChartProps,
+  type SwatchPattern,
+  type SwatchProps,
+} from "./chart";
 export * from "./brand";
 export * from "./stat";
 export type { StatLabels } from "./stat-trend";
@@ -94,51 +90,74 @@ export { StatGroup } from "./stat-group";
 export { StatusDot } from "./status-dot";
 export * from "./snippet";
 export * from "./avatar";
+export { avatarInitials, avatarTint } from "./avatar-initials";
 export * from "./radio-group";
 export * from "./toggle-group";
 export * from "./accordion";
 export * from "./navigation";
 export * from "./multi-select";
-export * from "./moon-math";
 export * from "./confirm-dialog";
+export type { ConfirmAcknowledgement, ConfirmFinalFocus, ConfirmLabels, ConfirmOutcome, ConfirmResult } from "./use-confirm-action";
 export * from "./truncated-text";
 export * from "./settings-section";
 export * from "./filter-chip";
 export * from "./suggestion-card";
 export * from "./shimmer-text";
 export * from "./working-light";
-export * from "./recency";
+export { groupByRecency, type RecencyBucket, type RecencyDate, type RecencyGroup, type RecencyOptions } from "./recency";
 export * from "./file-thumb";
 export * from "./dither-canvas";
+export type { DitherSize, DitherTone } from "./dither";
 export * from "./dither-brand";
 export * from "./code-panel";
 export * from "./language-icon";
-export * from "./syntax";
-export * from "./activity-strip";
+export { ActivityStrip, type ActivityCell, type ActivityStripProps } from "./activity-strip";
 export * from "./timeline";
 export * from "./relative-time";
 export * from "./nav-tabs";
 export * from "./loading";
+export { placeholderList, placeholderText } from "./placeholder";
 export * from "./field-set";
 export * from "./disclosure";
 export * from "./icon-button";
+export type { ControlShortcut } from "./shortcut";
 export * from "./file-input";
 export * from "./toolbar";
 export * from "./use-confirm";
-// `isApplePlatform` stays inside the module (its test imports it from there): it is not part of the public API.
-export { ModifierKeyText, useModifierKey, type ModifierKey } from "./use-modifier-key";
+export { useModifierKey, type ModifierKey } from "./use-modifier-key";
 export * from "./file-size";
 export * from "./item";
-export * from "./resizable";
 export * from "./device";
-export * from "./format";
+export {
+  fileTypeLabel,
+  formatAbsoluteTime,
+  formatBytes,
+  formatCount,
+  formatDate,
+  formatDuration,
+  formatLocalTime,
+  formatMoney,
+  formatRelativeTime,
+  plural,
+  type AbsoluteTimeFormat,
+  type BytesOptions,
+  type CountOptions,
+  type DateOptions,
+  type DurationOptions,
+  type LocalTimeFormat,
+  type LocalTimeFormatName,
+  type LocalTimeOptions,
+  type LocalTimeValue,
+  type PluralForms,
+  type RelativeTimeOptions,
+  type RelativeTimeStyle,
+} from "./format";
 export * from "./local-time";
-export * from "./hotkeys";
+export { ariaKeyshortcuts } from "./hotkeys";
 export * from "./use-hotkeys";
 export * from "./use-element-size";
 export * from "./error-boundary";
-export * from "./export";
-export * from "./resolve-color";
+export { resolveColor } from "./resolve-color";
 export * from "./use-resolved-tokens";
 export * from "./bidi";
 export * from "./foreign-text";
@@ -146,74 +165,52 @@ export * from "./announcer";
 export * from "./inline-confirm";
 export {
   clockOffset,
-  COUNTDOWN_MARKS,
-  COUNTDOWN_THRESHOLDS,
-  crossedMark,
-  deadlineTime,
   formatCountdown,
-  remainingMs,
-  toneOf,
-  wholeSeconds,
   type CountdownDeadline,
   type CountdownFormat,
   type CountdownThresholds,
   type CountdownTone,
 } from "./countdown-logic";
 export * from "./countdown";
-export * from "./theme-script";
+export { themeInitScript, type ResolvedTheme, type ThemeAttribute, type ThemeColor, type ThemeOptions } from "./theme-script";
 export * from "./theme-provider";
 export * from "./state-page";
-export * from "./action-bar";
-export * from "./use-overflow";
-export * from "./sound-bus";
-// The reducers and guards of the clip player and the recorder stay inside their modules (their tests import them from there).
+export { ActionBar, useViewportInsets, type ActionBarProps, type UseViewportInsetsOptions } from "./action-bar";
+export { claimSound, releaseSound } from "./sound-bus";
 export { ClipError, clipFailureOfStatus, clipRetryable, type ClipFailure, type ClipFailureKind, type ClipPhase, type ClipSpeed } from "./clip-logic";
 export * from "./clip-player";
+export type { MicFailure, RecorderStatus, RecorderTake } from "./recorder-logic";
 export {
-  canRecord,
-  classifyMicError,
-  DEFAULT_MIN_RECORDING_MS,
-  pickRecordingMimeType,
-  RECORDER_MIME_TYPES,
-  type MicFailure,
-  type RecorderStatus,
-  type RecorderTake,
-} from "./recorder-logic";
-export * from "./recorder";
+  RecorderPanel,
+  useRecorder,
+  type Recorder,
+  type RecorderFailure,
+  type RecorderLabels,
+  type RecorderPanelProps,
+  type UseRecorderOptions,
+} from "./recorder";
 export { createSignal, type Signal } from "./signal";
 export * from "./signal-meter";
 export * from "./live-text";
 export * from "./live-pill";
-export * from "./speech-text";
+export { speakableText } from "./speech-text";
 export * from "./speech";
 export * from "./choice-group";
 export * from "./reveal-card";
 export * from "./step-controls";
 export * from "./marked-text";
-export { diffWords, segmentText, type DiffPart, type TextRange, type TextRangeSeverity, type TextSegment } from "./text-ranges";
+export type { DiffPart, TextRange, TextRangeSeverity } from "./text-ranges";
 export type { StepPlayerState } from "./step-player";
-export {
-  ImageViewerControlContext,
-  ImageViewerGroupContext,
-  ImageViewerOpenContext,
-  useImageViewer,
-  type ImageViewerApi,
-  type ImageViewerControl,
-  type ImageViewerMember,
-  type ImageViewerOpenOptions,
-} from "./image-viewer-context";
-export { dateFormat, numberFormat, pluralRules, relativeFormat } from "./intl";
-export * from "./labels";
+export { useImageViewer, type ImageViewerApi, type ImageViewerOpenOptions } from "./image-viewer-context";
+export { LabelsProvider, useLabels, useLocale, type FabrialsLabels, type LabelsProviderProps } from "./labels";
 export * from "./zoom-pan";
-export * from "./drop-overlay";
+export { DropOverlay, type DropOverlayLabels, type DropOverlayProps } from "./drop-overlay";
 export * from "./sidebar-inset";
 export * from "./sidebar-account";
 export * from "./editable-text";
-export * from "./caret";
-export * from "./key-nav";
 export * from "./on-screen-keyboard";
-export * from "./count";
-export { FieldCount, countId, countLimit, mergeDescribedBy, type CountProps, type FieldCountProps } from "./field-count";
+export { countText, type CountLabels, type CountUnit } from "./count";
+export type { CountProps } from "./field-count";
 export * from "./variants";
 export {
   FieldContent,
@@ -228,7 +225,7 @@ export {
   type FieldLabels,
 } from "./field-parts";
 export { useField } from "./field-context";
-export * from "./ticker";
-export { canonicalSize, type ControlSize, type SizeWord } from "./canonical-size";
-export * from "./use-copy";
+export { useClock } from "./ticker";
+export type { ControlSize, SizeWord } from "./canonical-size";
+export { useCopy, type CopySource, type CopyState, type CopyWriter, type UseCopyOptions, type UseCopyResult } from "./use-copy";
 export * from "./copy-status";

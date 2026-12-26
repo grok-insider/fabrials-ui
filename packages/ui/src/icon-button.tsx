@@ -8,8 +8,6 @@ import { iconButtonSize, type SizeWord } from "./canonical-size";
 import { keyShortcutsValue, type ControlShortcut } from "./shortcut";
 import { IconTooltipContent, Tooltip, TooltipTrigger } from "./tooltip";
 
-export type { ControlShortcut } from "./shortcut";
-
 export type IconButtonSize = SizeWord | "xs" | "touch" | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
 
 export type IconButtonProps = Omit<ButtonProps, "aria-label" | "title" | "size" | "variant" | "loadingLabel"> & {

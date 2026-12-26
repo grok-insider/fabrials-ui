@@ -2,8 +2,8 @@
 
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { formatCount, plural, useLabels, useLocale } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { agentActivities, type AgentActivity } from "./agent-mark";
-import { classes } from "./shared";
 import { WorkMark } from "./work-row";
 import { arrival, useArrivals } from "./work-time";
 

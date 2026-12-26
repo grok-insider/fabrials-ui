@@ -31,14 +31,13 @@ import {
   RelativeTime,
   Slider,
   speakableText,
-  speechChunks,
-  subscribeTick,
   Switch,
   ThemeProvider,
   ThemeSwitcher,
   ToggleGroup,
   ToggleGroupItem,
   useAnnounce,
+  useClock,
   useElementSize,
   useHotkeys,
   useIsMobile,
@@ -311,11 +310,7 @@ function SpeechDemo() {
   const speech = useSpeech({ lang: "en" });
   return (
     <Frame width="form">
-      <ol className="grid list-decimal gap-1 ps-5 leading-relaxed">
-        {speechChunks(speakableText(ANSWER), 70).map((piece) => (
-          <li key={piece}>{piece}</li>
-        ))}
-      </ol>
+      <p className="leading-relaxed">{ANSWER}</p>
       <Button
         className="justify-self-start"
         onClick={() => (speech.speaking ? speech.stop() : void speech.speak(speakableText(ANSWER)))}
@@ -377,19 +372,22 @@ function OverlayTokensDemo() {
   );
 }
 
+function Elapsed({ since }: { since: number }) {
+  const now = useClock(1000) ?? since;
+  return plural(Math.max(0, Math.round((now - since) / 1000)), { one: "{count} second", other: "{count} seconds" });
+}
+
 function MotionDemo() {
   const reduced = useReducedMotion();
-  const [running, setRunning] = useState(false);
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => (running ? subscribeTick(1000, () => setSeconds((now) => now + 1)) : undefined), [running]);
+  const [since, setSince] = useState<number>();
   return (
     <Frame width="fit">
       <p className="text-sm">This reader asked for {reduced ? "less motion" : "the usual motion"}.</p>
       <div className="flex items-center gap-4">
-        <Button onClick={() => setRunning(!running)} size="sm" variant="outline">
-          {running ? "Stop the clock" : "Start the clock"}
+        <Button onClick={() => setSince(since ? undefined : Date.now())} size="sm" variant="outline">
+          {since ? "Reset the clock" : "Start the clock"}
         </Button>
-        <span className="text-sm tabular-nums">{plural(seconds, { one: "{count} second", other: "{count} seconds" })}</span>
+        <span className="text-sm tabular-nums">{since ? <Elapsed since={since} /> : "0 seconds"}</span>
       </div>
     </Frame>
   );

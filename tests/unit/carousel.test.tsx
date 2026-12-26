@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "../../packages/ui/src/index";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@fabrials/ui/carousel";
 import { carouselKeyMove, carouselNameProblem, carouselOffKey, carouselOwnsKey } from "../../packages/ui/src/carousel-logic";
 
 test("a row answers Left and Right, the other way round in right to left; a column answers Up and Down; Home and End in both", () => {

@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Button, useLabels } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { MESSAGE_ACTIONS_LABELS, MessageAction, MessageFailure, type MessageActionProps } from "./chat-message";
 import { PencilIcon } from "./chat-icons";
 import { MessageField } from "./composer";
-import { classes } from "./shared";
 
 export type EditableMessageLabels = {
   /** The field's name. */

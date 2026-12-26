@@ -8,7 +8,7 @@ import { useCopy } from "./use-copy";
 /** What came of a copy, on the key that made it. */
 export const COPY_GLYPHS = { idle: Copy, copied: Check, failed: OctagonX };
 
-export type CopyKeyProps = { text: string; labels: { copy: string; copied: string; copyFailed: string } };
+type CopyKeyProps = { text: string; labels: { copy: string; copied: string; copyFailed: string } };
 
 /**
  * The key on a piece that holds something to copy. It keeps its name; its glyph shows what came of the copy, a live region says it, and

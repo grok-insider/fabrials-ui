@@ -1,6 +1,5 @@
-// Pure helpers of the chat pieces: no hooks, no browser APIs, no directive, so a Server Component can call them. Each
-// is still exported from the module of the component it belongs to.
-import { numberFormat } from "@fabrials/ui";
+// Pure helpers of the chat pieces: no hooks, no browser APIs, no directive, so a Server Component can call them.
+import { numberFormat } from "@fabrials/ui/internal";
 
 const EXTENSIONS: Record<string, string> = {
   bash: "sh",

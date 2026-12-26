@@ -3,20 +3,13 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { subpaths } from "../../scripts/subpaths.mjs";
 import {
   BackButton,
   Breadcrumb,
   BreadcrumbEllipsis,
   BulkActions,
-  BulkActionsContent,
-  BulkActionsRoot,
-  BulkActionsStatus,
   Calendar,
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
   CodePanel,
   CodeTabs,
   CollectionToolbar,
@@ -48,18 +41,19 @@ import {
   Table,
   ThemeSwitcher,
   WorkspaceShell,
-  firstDayOfWeek,
   formatCount,
   groupByRecency,
-  localeTag,
   plural,
-  recencyGroupFor,
   useLabels,
   useLocale,
-  useProvidedLocale,
   type FabrialsLabels,
   type PluralForms,
+  type RecencyOptions,
 } from "../../packages/ui/src/index";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@fabrials/ui/carousel";
+import { localeTag } from "../../packages/ui/src/format";
+import { useProvidedLocale } from "../../packages/ui/src/labels";
+import { firstDayOfWeek } from "../../packages/ui/src/dates";
 import {
   AgentThinking,
   AttachmentChip,
@@ -88,14 +82,11 @@ import {
   TaskList,
   ToolCall,
   VoiceInputButton,
-  attachmentDetail,
-  searchDoneLabel,
-  searchLabel,
-  searchStepLabel,
-  sourcesLabel,
   type AttachmentItem,
   type SearchStep,
 } from "../../packages/ai-ui/src/index";
+import { attachmentDetail } from "../../packages/ai-ui/src/attachments";
+import { searchDoneLabel, searchLabel, searchStepLabel } from "../../packages/ai-ui/src/activity";
 import { formatPercent } from "../../packages/ai-ui/src/format";
 import { stillRecorder } from "../../stories/sound-fixtures";
 
@@ -251,8 +242,8 @@ test("useLabels: the default, then the provider, then the component's own", () =
 test("the words of every scope have a type that a product can import", () => {
   const source = (name: string) => readFileSync(new URL(`../../packages/ui/src/${name}`, import.meta.url), "utf8");
   const file = (module: string) => (existsSync(new URL(`../../packages/ui/src/${module}.tsx`, import.meta.url)) ? `${module}.tsx` : `${module}.ts`);
-  const index = source("index.ts");
-  const published = [index, ...[...index.matchAll(/^export \* from "\.\/(.+)";$/gm)].map(([, module]) => source(file(module!)))];
+  const addresses = subpaths("ui").map(({ module }) => source(file(module)));
+  const published = addresses.flatMap((text) => [text, ...[...text.matchAll(/^export \* from "\.\/(.+)";$/gm)].map(([, module]) => source(file(module!)))]);
   const scopes = [...source("labels.tsx").matchAll(/^import type \{ (.+) \} from "\.\/(.+)";$/gm)];
   assert.ok(scopes.length > 20, "the scopes import their types one module to a line");
   for (const [, names, module] of scopes) {
@@ -741,18 +732,6 @@ test("a selection and a drag of files say the provider's words, and the count ta
       </BulkActions>
     ),
   });
-  translates({
-    scope: "bulkActions",
-    labels: { region: "Acciones de la selección", selected },
-    english: ["Selection actions", "1 selected"],
-    translated: ["Acciones de la selección", "1 elegido"],
-    draw: (labels) => (
-      <BulkActionsRoot count={1} regionLabel={labels?.region}>
-        <BulkActionsStatus>{labels?.selected(1, "es")}</BulkActionsStatus>
-        <BulkActionsContent>x</BulkActionsContent>
-      </BulkActionsRoot>
-    ),
-  });
   for (const refused of [false, true])
     translates({
       scope: "dropOverlay",
@@ -766,10 +745,11 @@ test("a selection and a drag of files say the provider's words, and the count ta
 test("recency groups name a month in the locale asked for, en-US by default", () => {
   const now = new Date(2026, 10, 10);
   const march = new Date(2026, 2, 3);
-  assert.equal(recencyGroupFor(march, now).label, "March");
-  assert.equal(recencyGroupFor(march, now, { locale: "es" }).label, "marzo");
-  assert.equal(recencyGroupFor(march, now, { locale: new Intl.Locale("fr") }).label, "mars");
-  assert.equal(recencyGroupFor(new Date(2025, 2, 3), now, { locale: ["de", "en"] }).label, "März 2025");
+  const named = (date: Date, options?: RecencyOptions) => groupByRecency([date], (one) => one, now, options)[0]!.label;
+  assert.equal(named(march), "March");
+  assert.equal(named(march, { locale: "es" }), "marzo");
+  assert.equal(named(march, { locale: new Intl.Locale("fr") }), "mars");
+  assert.equal(named(new Date(2025, 2, 3), { locale: ["de", "en"] }), "März 2025");
   assert.deepEqual(
     groupByRecency([{ at: march }, { at: now }], (item) => item.at, now, { locale: "es", labels: { today: "Hoy" } }).map((group) => group.label),
     ["Hoy", "marzo"],
@@ -804,8 +784,6 @@ test("the search helpers keep their English and take labels and a locale", () =>
   assert.equal(searchLabel("reading", 0), "Reading results…");
   assert.equal(searchLabel("done", 3), "Searched the web, 3 sources");
   assert.equal(searchStepLabel(STEPS[1]!), "Opened example.com");
-  assert.equal(sourcesLabel(1), "1 source");
-  assert.equal(sourcesLabel(3), "3 sources");
 
   assert.equal(searchDoneLabel(0, SEARCH_ES), "Búsqueda en la web");
   assert.equal(searchDoneLabel(1, SEARCH_ES, "es"), "1 fuente en la web");
@@ -813,12 +791,6 @@ test("the search helpers keep their English and take labels and a locale", () =>
   assert.equal(searchLabel("reading", 0, { reading: "Leyendo…" }), "Leyendo…");
   assert.equal(searchLabel("done", 12480, SEARCH_ES, "es"), "12.480 fuentes en la web");
   assert.equal(searchStepLabel(STEPS[1]!, SEARCH_ES), "Abrió example.com");
-  assert.equal(sourcesLabel(2, { count: SEARCH_ES.sources }, "es"), "2 fuentes");
-  const arabic = { count: (count: number, locale: Intl.LocalesArgument) => plural(count, AR, locale) };
-  assert.deepEqual(
-    [0, 1, 2, 3, 11, 100].map((count) => sourcesLabel(count, arabic, "ar-u-nu-latn")),
-    ["لا مصادر", "مصدر واحد", "مصدران", "3 مصادر", "11 مصدرًا", "100 مصدر"],
-  );
 });
 
 test("SearchStepsDisclosure and SearchStepList: the row, its key and each step's kind are translated", () => {

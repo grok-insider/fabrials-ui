@@ -1,5 +1,6 @@
 "use client";
-// Origin: shadcn/ui sidebar, copied 2026-09-22. Its part names are kept, so a shim covers them.
+/*! Adapted from the sidebar of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
+// Its part names are kept, so a shim covers them.
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
@@ -63,11 +64,6 @@ function useSidebar() {
   const context = React.useContext(SidebarContext);
   if (!context) throw new Error("useSidebar must be used within a SidebarProvider.");
   return context;
-}
-
-/** The edge the sidebar is on, for a part of the host's own that opens away from it. */
-function useSidebarSide(): SidebarSide {
-  return React.useContext(SidebarPlaceContext)?.side ?? "left";
 }
 
 function SidebarProvider({
@@ -514,5 +510,4 @@ export {
   SidebarSeparator,
   SidebarTrigger,
   useSidebar,
-  useSidebarSide,
 };

@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AnimatedImage, AudioPlayer, keyAction, LabelsProvider, mayAnimate, playbackProblem, VideoPlayer } from "@fabrials/ui";
+import { AnimatedImage, AudioPlayer, LabelsProvider, VideoPlayer } from "@fabrials/ui";
+import { keyAction, mayAnimate, playbackProblem } from "../../packages/ui/src/media-logic";
 import { declared, family, uiStyles } from "./read-styles";
 
 const styles = uiStyles();

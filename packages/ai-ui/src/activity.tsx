@@ -3,20 +3,12 @@
 
 import { useEffect, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger, formatDuration, plural, useLabels, useLocale } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { BrainIcon, ChevronDownIcon, ExternalLinkIcon, FileTextIcon, GlobeIcon, SearchIcon } from "./chat-icons";
-import { SourceFavicon, hostnameFromUrl, sourcePath, type FaviconResolver } from "./citations";
-import { classes } from "./shared";
-import { WorkMark, WorkRow, type WorkRowProps } from "./work-row";
+import { SourceFavicon, type FaviconResolver } from "./citations";
+import { hostnameFromUrl, sourcePath } from "./format";
+import { WorkRow, type WorkRowProps } from "./work-row";
 import { arrival, useArrivals } from "./work-time";
-
-/** The sign at the head of a row: the kind of work, and the agent's mark in its place while it is `live`. */
-export function ActivityIcon({ icon, live, className }: { icon: ReactNode; live: boolean; className?: string }) {
-  return (
-    <span className={classes("fui-activity-icon", className)}>
-      <WorkMark icon={icon} mark="orbit" status={live ? "running" : "done"} />
-    </span>
-  );
-}
 
 export type ActivityDisclosureProps = Omit<WorkRowProps, "status" | "icon" | "mark" | "opens" | "actions"> & {
   /** The kind of work. While it is `live` the agent's mark stands in its place. */
@@ -119,7 +111,7 @@ export type SearchStep =
   | { type: "search"; query: string; sources?: readonly string[] }
   | { type: "open_page"; url: string; title?: string; sources?: readonly string[] };
 
-export type SearchResultTitle = (url: string) => string | null | undefined;
+type SearchResultTitle = (url: string) => string | null | undefined;
 
 export type SearchPhase = "searching" | "reading" | "done";
 
@@ -177,10 +169,6 @@ export function searchLabel(
   return searchDoneLabel(sourceCount, labels, locale);
 }
 
-export function countSearches(steps: readonly SearchStep[]): number {
-  return steps.filter((step) => step.type === "search").length;
-}
-
 export function searchStepLabel(step: SearchStep, labels: Partial<SearchLabels> = {}): string {
   return step.type === "search" ? step.query : step.title?.trim() || (labels.opened ?? SEARCH_LABELS.opened)(hostnameFromUrl(step.url));
 }
@@ -189,7 +177,7 @@ function uniqueUrls(urls: readonly string[] | undefined) {
   return [...new Set((urls ?? []).map((url) => url.trim()).filter(Boolean))];
 }
 
-export function searchStepKindLabel(step: SearchStep, labels: Partial<SearchLabels> = {}): string {
+function searchStepKindLabel(step: SearchStep, labels: Partial<SearchLabels> = {}): string {
   return step.type === "search" ? (labels.searchedWeb ?? SEARCH_LABELS.searchedWeb) : (labels.readPage ?? SEARCH_LABELS.readPage);
 }
 
@@ -274,7 +262,7 @@ function SearchStepItem({ step, live, titleFor, faviconUrl, labels, locale, clas
   );
 }
 
-export type SearchStepListProps = Omit<ComponentProps<"ol">, "children"> & {
+type SearchStepListProps = Omit<ComponentProps<"ol">, "children"> & {
   steps: readonly SearchStep[];
   /** The last step is the one being done now. */
   live?: boolean;

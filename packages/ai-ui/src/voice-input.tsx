@@ -13,8 +13,8 @@ import {
   type Recorder,
   type RecorderFailure,
 } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { MicIcon } from "./chat-icons";
-import { classes } from "./shared";
 
 export function insertDictation(
   value: string,

@@ -1,5 +1,5 @@
 "use client";
-// Origin: shadcn/ui, copied 2026-09-22, restyled with fui- classes so it renders without Tailwind.
+/*! Adapted from the input group of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
 
 import * as React from "react";
 import { classes as cn } from "./shared";

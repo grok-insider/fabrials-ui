@@ -5,15 +5,13 @@
  * number formats, several sheets (hidden ones are left out), column widths, merged cells and frozen panes. What it does
  * not: the old binary .xls, .ods, password-protected workbooks, charts, pictures, styles, conditional formats, and that a
  * row is hidden, so it is shown.
- * Import it from "@fabrials/ui/spreadsheet".
+ * What a product takes from here is in `workbook.ts`.
  */
 
 import type { Worksheet, SheetCell, SheetMerge, Workbook } from "./spreadsheet-data";
 import { formatDuration } from "./format";
 import { parseAddress } from "./spreadsheet-data";
 import { dateFormat, numberFormat } from "./intl";
-
-export type { CellValue, Worksheet, SheetCell, SheetMerge, Workbook } from "./spreadsheet-data";
 
 export class SpreadsheetError extends Error {
   constructor(
@@ -160,7 +158,7 @@ export async function unzip(bytes: Uint8Array, wanted: (name: string) => boolean
 
 // ------------------------------------------------------------------ XML
 
-export type XmlNode = { name: string; attrs: Record<string, string>; children: XmlNode[]; text: string };
+type XmlNode = { name: string; attrs: Record<string, string>; children: XmlNode[]; text: string };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 const decodeEntities = (text: string) =>

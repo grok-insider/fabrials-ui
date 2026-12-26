@@ -9,8 +9,6 @@ import { sortFiles, type FileRejection } from "./file-accept";
 import { useLabels } from "./labels";
 import { classes, idList } from "./shared";
 
-export { acceptsFile, sortFiles, type FileRejection } from "./file-accept";
-
 const LABELS: Record<"label" | "button" | "drop", ReactNode> = { label: "Drop files here", button: "Choose files", drop: "Drop to add" };
 
 export type DropzoneProps = {

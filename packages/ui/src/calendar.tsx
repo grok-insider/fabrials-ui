@@ -33,8 +33,6 @@ import { useLabels, useLocale } from "./labels";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { assignRef, classes } from "./shared";
 
-export { firstDayOfWeek, isSameDay, matchesDate, parseISODate, toISODate, type DateMatcher, type DateRange } from "./dates";
-
 export type CalendarLabels = { previousMonth: string; nextMonth: string };
 
 const CALENDAR_LABELS: CalendarLabels = { previousMonth: "Previous month", nextMonth: "Next month" };
@@ -131,7 +129,7 @@ type DayProps = {
 };
 
 /** Drawn again only when something about it changes: a range follows the pointer over every day it crosses. */
-const Day = memo(function Day({ iso, number, name, outside, today, off, picked, chosen, inRange, stop }: DayProps) {
+const Day = /* @__PURE__ */ memo(function Day({ iso, number, name, outside, today, off, picked, chosen, inRange, stop }: DayProps) {
   return (
     <td aria-selected={chosen || undefined} data-in-range={mark(inRange)}>
       <CalendarDayButton

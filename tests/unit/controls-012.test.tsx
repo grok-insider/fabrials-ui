@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   badgeVariants,
-  countLevel,
-  countMilestone,
   countText,
   Field,
   FieldContent,
@@ -24,6 +22,7 @@ import {
   tabsListVariants,
   toggleVariants,
 } from "../../packages/ui/src/index";
+import { countLevel, countMilestone } from "../../packages/ui/src/count";
 import { GenerationFrame } from "../../packages/ai-ui/src/index";
 import { sliderDecimals } from "../../packages/ui/src/slider";
 import { countLimit } from "../../packages/ui/src/field-count";
@@ -161,8 +160,6 @@ test("the variants helpers return the classes the components render", () => {
   assert.match(toggle, new RegExp(`class="${toggleVariants({ variant: "outline", size: "sm" })}"`));
   assert.equal(toggleVariants({ variant: "outline", size: "sm" }), "fui-toggle fui-toggle-outline fui-toggle-size-sm");
   assert.equal(toggleVariants({}), "fui-toggle fui-toggle-default");
-  // `plain` keeps no look of its own: the composer's pill is one, and its classes are its own.
-  assert.equal(toggleVariants({ variant: "plain", className: "fui-composer-pill" }), "fui-composer-pill");
   const list = renderToStaticMarkup(
     <Tabs defaultValue="a">
       <TabsList variant="segmented">
@@ -181,13 +178,13 @@ test("the variants helpers return the classes the components render", () => {
   }
 });
 
-test("a key that stays on says whether it is pressed, and can look like anything", () => {
+test("a key that stays on says whether it is pressed", () => {
   const off = renderToStaticMarkup(<Toggle aria-label="Bold" variant="outline" />);
   assert.match(off, /^<button type="button" tabindex="0" aria-pressed="false" data-slot="toggle" aria-label="Bold" class="fui-toggle fui-toggle-outline"><\/button>$/);
-  const on = renderToStaticMarkup(<Toggle aria-label="Bold" defaultPressed variant="plain" className="fui-composer-pill" data-state="on" />);
+  const on = renderToStaticMarkup(<Toggle aria-label="Bold" defaultPressed className="bold" data-state="on" />);
   assert.match(on, /aria-pressed="true"/);
   assert.match(on, /data-pressed=""/);
-  assert.match(on, /class="fui-composer-pill"/);
+  assert.match(on, /class="fui-toggle fui-toggle-default bold"/);
   assert.match(on, /data-state="on"/);
 });
 

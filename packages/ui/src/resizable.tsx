@@ -1,21 +1,12 @@
 "use client";
-// Origin: Open Email's resizable panes. Built on react-resizable-panels 4.
+// `@fabrials/ui/resizable`: on react-resizable-panels 4, which a product installs with it. Origin: Open Email's panes.
 
 import type { ComponentProps } from "react";
-import {
-  Group,
-  Panel,
-  Separator,
-  useGroupRef,
-  usePanelRef,
-  type GroupImperativeHandle,
-  type Layout,
-  type PanelImperativeHandle,
-} from "react-resizable-panels";
+import { Group, Panel, Separator, useGroupRef, type Layout } from "react-resizable-panels";
 import { classes } from "./shared";
 
-export { useGroupRef as useResizableGroupRef, usePanelRef as useResizablePanelRef };
-export type { GroupImperativeHandle as ResizableGroupHandle, Layout as ResizableLayout, PanelImperativeHandle as ResizablePanelHandle };
+export { useGroupRef as useResizableGroupRef };
+export type { Layout as ResizableLayout };
 
 export type ResizablePanelGroupProps = Omit<ComponentProps<typeof Group>, "className"> & {
   className?: string;

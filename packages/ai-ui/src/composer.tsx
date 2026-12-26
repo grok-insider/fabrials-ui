@@ -26,8 +26,8 @@ import {
   useMediaQuery,
   type ButtonProps,
 } from "@fabrials/ui";
+import { assignRef, classes } from "@fabrials/ui/internal";
 import { ArrowUpIcon, SquareIcon } from "./chat-icons";
-import { assignRef, classes } from "./shared";
 
 export type ChatComposerStatus = "ready" | "submitting" | "streaming";
 

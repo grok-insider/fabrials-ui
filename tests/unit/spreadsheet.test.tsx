@@ -3,21 +3,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { renderToStaticMarkup } from "react-dom/server";
-import { cellAddress, cellText, columnName, parseAddress, Spreadsheet, type Workbook } from "@fabrials/ui";
+import { Spreadsheet, type Workbook } from "@fabrials/ui";
+import { csvToSheet, readSpreadsheet, readXlsx, SpreadsheetError } from "@fabrials/ui/spreadsheet";
+import { cellAddress, cellText, columnName, parseAddress } from "../../packages/ui/src/spreadsheet-data";
 import {
   csvNumber,
-  csvToSheet,
   detectDelimiter,
   formatNumber,
   isDateFormat,
   parseCsv,
   parseXml,
-  readSpreadsheet,
-  readXlsx,
   serialToDate,
-  SpreadsheetError,
   unzip,
-} from "@fabrials/ui/spreadsheet";
+} from "../../packages/ui/src/spreadsheet-read";
 
 /** A ZIP archive by hand: stored or deflated entries, so both of the reader's paths are exercised. */
 function zip(files: Record<string, string>, deflate = true): Uint8Array {

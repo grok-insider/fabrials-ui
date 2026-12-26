@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties } from "react";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@fabrials/ui";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@fabrials/ui/carousel";
 import type { ExampleSet } from "./types";
 
 const SLIDES = ["North quay", "Orchard road", "Quarry lane", "Market street"];

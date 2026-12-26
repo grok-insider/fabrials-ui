@@ -18,14 +18,14 @@ export type TextRange = {
   label?: string;
 };
 
-export type PlacedRange = {
+type PlacedRange = {
   /** The range's place in the list it came from: its number is `index + 1`, whatever was dropped around it. */
   index: number;
   start: number;
   end: number;
 };
 
-export type TextSegment = {
+type TextSegment = {
   text: string;
   start: number;
   end: number;

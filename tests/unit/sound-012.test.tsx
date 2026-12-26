@@ -8,22 +8,14 @@ import {
   ClipNote,
   RecorderPanel,
   SpeedToggle,
-  canRecord,
   claimSound,
-  classifyMicError,
   clipFailureOfStatus,
   clipRetryable,
   formatDuration,
-  holdsSound,
-  matchVoice,
-  pickRecordingMimeType,
   releaseSound,
-  silenceAll,
   speakableText,
-  speechChunks,
   useClipPlayer,
   useRecorder,
-  useSlow,
   useSpeech,
   type ClipFailureKind,
   type ClipPhase,
@@ -32,6 +24,9 @@ import {
   type RecorderPanelProps,
   type RecorderStatus,
 } from "../../packages/ui/src/index";
+import { silenceAll } from "../../packages/ui/src/sound-bus";
+import { matchVoice, speechChunks } from "../../packages/ui/src/speech-text";
+import { useSlow } from "../../packages/ui/src/recorder";
 import {
   classifyClipFailure,
   clipFailure,
@@ -42,7 +37,19 @@ import {
   initialClipState,
   type ClipState,
 } from "../../packages/ui/src/clip-logic";
-import { canStartRecording, initialRecorderState, isTake, recorderReducer, soundLevel, untilLimit, type RecorderState, type RecorderTake } from "../../packages/ui/src/recorder-logic";
+import {
+  canRecord,
+  canStartRecording,
+  classifyMicError,
+  initialRecorderState,
+  isTake,
+  pickRecordingMimeType,
+  recorderReducer,
+  soundLevel,
+  untilLimit,
+  type RecorderState,
+  type RecorderTake,
+} from "../../packages/ui/src/recorder-logic";
 import { VoiceInputButton } from "../../packages/ai-ui/src/index";
 import { stillRecorder } from "../../stories/sound-fixtures";
 import { declared, family, styleRules, uiStyles } from "./read-styles";
@@ -60,18 +67,17 @@ test("the bus: a claim stops whoever held the sound, and only them", () => {
   const player = {};
   const microphone = {};
   claimSound(clip, () => stopped.push("clip"));
-  assert.equal(holdsSound(clip), true);
   claimSound(player, () => stopped.push("player"));
   assert.deepEqual(stopped, ["clip"]);
-  assert.equal(holdsSound(clip), false);
-  assert.equal(holdsSound(player), true);
   // The holder claiming again is not stopped by itself.
   claimSound(player, () => stopped.push("player again"));
   assert.deepEqual(stopped, ["clip"]);
   claimSound(microphone, () => stopped.push("microphone"));
   assert.deepEqual(stopped, ["clip", "player again"]);
+  // What gave the sound back is not stopped.
   releaseSound(microphone);
-  assert.equal(holdsSound(microphone), false);
+  silenceAll();
+  assert.deepEqual(stopped, ["clip", "player again"]);
 });
 
 test("the bus: a release by someone who no longer holds it changes nothing; silenceAll spares the one named", () => {
@@ -82,13 +88,10 @@ test("the bus: a release by someone who no longer holds it changes nothing; sile
   claimSound(second, () => stopped.push("second"));
   // The first one's own "pause" lands after it was stopped: the second keeps the sound.
   releaseSound(first);
-  assert.equal(holdsSound(second), true);
   silenceAll(second);
   assert.deepEqual(stopped, ["first"]);
-  assert.equal(holdsSound(second), true);
   silenceAll();
   assert.deepEqual(stopped, ["first", "second"]);
-  assert.equal(holdsSound(second), false);
   // Nobody holds it: nothing to stop, and a stop is never called twice.
   silenceAll();
   releaseSound(second);
@@ -103,10 +106,12 @@ test("the bus: a holder that claims from inside its own stop does not loop", () 
     calls += 1;
     releaseSound(a);
   });
-  claimSound(b, () => {});
+  let stopped = 0;
+  claimSound(b, () => (stopped += 1));
   assert.equal(calls, 1);
-  assert.equal(holdsSound(b), true);
+  // The release inside that stop took nothing from who has the sound now.
   silenceAll();
+  assert.equal(stopped, 1);
 });
 
 // ---------------------------------------------------------------- clips

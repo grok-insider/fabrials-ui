@@ -1,14 +1,10 @@
 // What the players, the gallery and the viewer decide, apart from the DOM so each rule can be tested. The arithmetic of zooming is in
 // `zoom-logic.ts`.
 
-import { formatDuration } from "./format";
 import { clamp } from "./zoom-logic";
 
 /** The playback rates the player offers. */
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
-
-/** @deprecated 0.14: use `formatDuration(seconds * 1000)`. */
-export const formatClock = (seconds: number): string => formatDuration(seconds * 1000);
 
 /** The end of the buffered range that holds the playhead, so the bar shows what is loaded around the current time. */
 export function bufferedEnd(ranges: { length: number; start: (index: number) => number; end: (index: number) => number }, time: number): number {
@@ -117,7 +113,7 @@ export function preloadTargets(
   return targets;
 }
 
-export type GalleryLayout = {
+type GalleryLayout = {
   /** How many tiles are drawn. */
   shown: number;
   /** How many items are behind the "+N" of the last tile. */

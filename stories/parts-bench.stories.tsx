@@ -31,8 +31,8 @@ import {
   CopyButton,
   DirectionProvider,
   Item,
+  ItemActions,
   ItemContent,
-  ItemControl,
   ItemDescription,
   ItemFooter,
   ItemGroup,
@@ -40,7 +40,6 @@ import {
   ItemMedia,
   ItemTitle,
   Kbd,
-  ModifierKeyText,
   Popover,
   PopoverContent,
   PopoverDescription,
@@ -75,8 +74,8 @@ import {
   TableHeader,
   TableRow,
 } from "@fabrials/ui";
+import { ModifierKeyText } from "../packages/ui/src/use-modifier-key";
 import {
-  ActivityIcon,
   LinkPreviewCard,
   LinkWithPreview,
   SearchStepList,
@@ -84,7 +83,6 @@ import {
   SourceFavicon,
   type SearchStep,
 } from "@fabrials/ai-ui";
-import { Search } from "lucide-react";
 import { Block, Frame, Page } from "./story-frame";
 
 // The exported parts that no story rendered on their own, each in its own story so the reference suite photographs
@@ -205,9 +203,9 @@ export const TableAndItem: Story = {
                   <AvatarFallback>NW</AvatarFallback>
                 </Avatar>
               </ItemMedia>
-              <ItemControl>
+              <ItemActions>
                 <Badge tone="warning">Unread</Badge>
-              </ItemControl>
+              </ItemActions>
               <ItemFooter>
                 <span>Invoices · Finance</span>
               </ItemFooter>
@@ -220,9 +218,9 @@ export const TableAndItem: Story = {
               <ItemContent>
                 <ItemDescription>Your quote was accepted.</ItemDescription>
               </ItemContent>
-              <ItemControl>
+              <ItemActions>
                 <Badge>Read</Badge>
-              </ItemControl>
+              </ItemActions>
             </Item>
           </ItemGroup>
         </Frame>
@@ -238,9 +236,9 @@ export const TableAndItem: Story = {
               <ItemContent>
                 <ItemDescription>ملخص أكتوبر جاهز. فاتورتان ما زالتا مفتوحتين.</ItemDescription>
               </ItemContent>
-              <ItemControl>
+              <ItemActions>
                 <Badge tone="warning">غير مقروء</Badge>
-              </ItemControl>
+              </ItemActions>
               <ItemFooter>
                 <span>الفواتير · المالية</span>
               </ItemFooter>
@@ -604,26 +602,12 @@ const steps: SearchStep[] = [
 ];
 
 export const SearchParts: Story = {
-  name: "Search step list and activity icon",
+  name: "Search step list",
   render: () => (
-    <Page description="A list of search steps with the pages each one opened, and the icon that marks work in progress." title="Search parts">
+    <Page description="A list of search steps with the pages each one opened." title="Search parts">
       <Block title="Search steps" description="Two searches and an opened page, over and settled.">
         <Frame width={520}>
           <SearchStepList faviconUrl={() => null} steps={steps} />
-        </Frame>
-      </Block>
-      <Block title="Activity icon" description="Live and settled, beside the label it accompanies.">
-        <Frame width={520}>
-          <div style={{ display: "grid", gap: "var(--fui-space-2)" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)" }}>
-              <ActivityIcon icon={<Search aria-hidden />} live />
-              Searching the web
-            </span>
-            <span style={{ display: "flex", alignItems: "center", gap: "var(--fui-space-2)" }}>
-              <ActivityIcon icon={<Search aria-hidden />} live={false} />
-              Searched 4 sources
-            </span>
-          </div>
         </Frame>
       </Block>
     </Page>

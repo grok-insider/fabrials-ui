@@ -5,7 +5,6 @@ import { formatDuration, ShimmerText, WorkingLight } from "../../packages/ui/src
 import {
   AgentMark,
   AgentThinking,
-  agentActivities,
   AttachmentChip,
   Attachments,
   ChatComposer,
@@ -14,6 +13,7 @@ import {
   TaskList,
   formatTokens,
 } from "../../packages/ai-ui/src/index";
+import { agentActivities } from "../../packages/ai-ui/src/agent-mark";
 import { aiStyles, declared, styleRules } from "./read-styles";
 
 const styles = aiStyles();

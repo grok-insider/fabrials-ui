@@ -3,8 +3,6 @@
 import { createContext, useContext, useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { classes } from "./shared";
 
-export { placeholderList, placeholderText } from "./placeholder";
-
 const LoadingContext = createContext(false);
 
 /** True inside a `Loading` that is showing its skeleton; lets a component trim work it cannot show. */

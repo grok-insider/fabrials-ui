@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { prerender } from "react-dom/static";
-import { CodePanel, CodeTabs, LanguageIcon, PackageInstall, Snippet, languageMark, packageCommand } from "../../packages/ui/src/index";
+import { CodePanel, CodeTabs, LanguageIcon, PackageInstall, Snippet, languageMark } from "../../packages/ui/src/index";
 import { languageMarks } from "../../packages/ui/src/language-marks";
 import { morePaths } from "../../packages/ui/src/language-marks-more";
-import { highlightedLanguages } from "../../packages/ui/src/syntax";
+import { LANGUAGES, packageCommand } from "../../packages/ui/src/syntax";
 import { aiStyles, declared, styleRules, uiStyles as uiSheet } from "./read-styles";
 
 const uiStyles = uiSheet();
@@ -120,7 +120,7 @@ test("a language's logo answers to its names and extensions, in its own colour, 
 
 test("a panel brings the logos of the languages it highlights and no other; the rest are fetched", async () => {
   const withPanel = Object.entries(languageMarks).flatMap(([id, mark]) => ("path" in mark ? [id] : []));
-  const highlighted = new Set(highlightedLanguages.flatMap((language) => languageMark(language)?.id ?? []));
+  const highlighted = new Set(Object.keys(LANGUAGES).flatMap((language) => languageMark(language)?.id ?? []));
   assert.deepEqual(withPanel.sort(), [...highlighted].sort());
   assert.deepEqual([...withPanel, ...Object.keys(morePaths)].sort(), Object.keys(languageMarks).sort());
   assert.match(await settled(<LanguageIcon className="mine" language="swift" />), /<svg data-language="swift"[^>]* class="fui-language-icon mine"><path d="M7\.508 0/);

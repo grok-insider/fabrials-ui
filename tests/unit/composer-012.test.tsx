@@ -6,9 +6,12 @@ import {
   ChatComposer,
   ComposerMenu,
   ComposerSelect,
+  ReadAloudAction,
+  type AttachmentEntry,
+} from "../../packages/ai-ui/src/index";
+import {
   DEFAULT_ATTACHMENT_LABELS,
   EMPTY_ATTACHMENTS,
-  ReadAloudAction,
   clampProgress,
   createLimiter,
   failureMessage,
@@ -17,10 +20,10 @@ import {
   reduceAttachments,
   toAttachmentItems,
   uploadErrorText,
-  type AttachmentEntry,
   type AttachmentState,
-} from "../../packages/ai-ui/src/index";
-import { DropOverlay, DropdownMenuItem, carriesFiles, draggedFilesRefused } from "../../packages/ui/src/index";
+} from "../../packages/ai-ui/src/attachments-logic";
+import { DropOverlay, DropdownMenuItem } from "../../packages/ui/src/index";
+import { carriesFiles, draggedFilesRefused } from "../../packages/ui/src/drop-overlay";
 import { aiStyles, declared, uiStyles } from "./read-styles";
 
 const ui = uiStyles();

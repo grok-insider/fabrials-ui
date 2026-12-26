@@ -29,6 +29,7 @@ import {
   useLocale,
   type Tone,
 } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import type { ConsumptionReport as Report, ImportState, SourceStatus } from "./contracts";
 import {
   consumptionViewLabels,
@@ -37,9 +38,7 @@ import {
   type ConsumptionViewLabelOverrides,
 } from "./accounts-labels";
 import { levelUnder, useWords } from "./accounts-parts";
-import { classes } from "./shared";
 
-export type { ConsumptionTotal } from "./contracts";
 export type ConsumptionSource = SourceStatus;
 export type ConsumptionReport = Omit<Report, "records" | "records_truncated">;
 

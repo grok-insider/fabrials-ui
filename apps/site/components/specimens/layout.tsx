@@ -23,9 +23,6 @@ import {
   IconButton,
   PageHeader,
   ProductLockup,
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
   RevealCard,
   ScrollArea,
   SectionHeader,
@@ -39,6 +36,7 @@ import {
   Switch,
   WorkspaceShell,
 } from "@fabrials/ui";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@fabrials/ui/resizable";
 import { NOOP, Screen, Small } from "./parts";
 
 const HARBOURS = ["Almería", "Bilbao", "Cádiz", "Gijón", "Málaga", "Vigo"];

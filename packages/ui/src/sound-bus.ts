@@ -27,8 +27,3 @@ export function silenceAll(except?: object): void {
   holder = null;
   current.stop();
 }
-
-/** Whether `owner` holds the sound now. */
-export function holdsSound(owner: object): boolean {
-  return holder?.owner === owner;
-}

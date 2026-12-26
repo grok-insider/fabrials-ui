@@ -10,8 +10,6 @@ import { useLabels } from "./labels";
 import { assignRef, classes, isInvalid, type StyledProps } from "./shared";
 import { toggleVariants, type ToggleSize, type ToggleVariant } from "./variants";
 
-export { toggleVariants, type ToggleSize, type ToggleVariant } from "./variants";
-
 /** Inside a `ToggleGroup` a `Toggle` is one of its keys: the track and the size are the group's. */
 const InGroup = createContext(false);
 
@@ -116,7 +114,7 @@ export function ToggleGroupItem({
 }
 
 export type ToggleProps = StyledProps<BaseToggle.Props> & {
-  /** `default` sits on the page as a control; `outline` draws only its hairline; `plain` has no look of its own. */
+  /** `default` sits on the page as a control; `outline` draws only its hairline. */
   variant?: ToggleVariant;
   /** `sm` 32 px, `default` 40, `lg` 44. */
   size?: ToggleSize;
@@ -125,11 +123,11 @@ export type ToggleProps = StyledProps<BaseToggle.Props> & {
 /**
  * One key that stays on, for a screen that has only one mode to switch. Its state is `pressed` (or `defaultPressed` when
  * the host does not hold it) and a screen reader hears "pressed". Inside a `ToggleGroup` it is one of the group's keys, the
- * same as a `ToggleGroupItem`. `variant="plain"` keeps none of the look, for a key that is a mode inside something else.
+ * same as a `ToggleGroupItem`.
  */
 export function Toggle({ className, variant = "default", size = "default", ...props }: ToggleProps) {
-  const grouped = useContext(InGroup) && variant !== "plain";
-  return <BaseToggle data-slot="toggle" className={grouped ? classes("fui-toggle", className) : toggleVariants({ variant, size, className })} {...props} />;
+  const look = useContext(InGroup) ? classes("fui-toggle", className) : toggleVariants({ variant, size, className });
+  return <BaseToggle data-slot="toggle" className={look} {...props} />;
 }
 
 export type ThemePreference = "system" | "light" | "dark";

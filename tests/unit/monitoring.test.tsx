@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   ActivityStrip,
-  activityLevel,
   DitherCanvas,
   formatRelativeTime,
   NavTab,
@@ -14,6 +13,7 @@ import {
   Timeline,
   TimelineItem,
 } from "../../packages/ui/src/index";
+import { activityLevel } from "../../packages/ui/src/activity-strip";
 import {
   BAYER_8,
   ditherChannels,

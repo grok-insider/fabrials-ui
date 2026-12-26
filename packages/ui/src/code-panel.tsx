@@ -105,7 +105,7 @@ const mark = (text: string, names: RegExp) =>
   );
 
 // While an answer is written, all its code is read again with every piece that arrives, and only the lines that came out different are drawn.
-const CodeLine = memo(function CodeLine({ tokens, change, highlighted, names, last }: CodeLineProps) {
+const CodeLine = /* @__PURE__ */ memo(function CodeLine({ tokens, change, highlighted, names, last }: CodeLineProps) {
   // Changed lines are <ins> and <del>, so assistive technology hears the change, not just a colour.
   const Line = change === "added" ? "ins" : change === "removed" ? "del" : "span";
   return (

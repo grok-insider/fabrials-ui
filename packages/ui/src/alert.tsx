@@ -3,8 +3,8 @@ import { AlertRetry, AlertReveal } from "./alert-live";
 import { classes } from "./shared";
 import { TONE_GLYPHS } from "./tone-glyphs";
 
-export type AlertTone = "neutral" | "info" | "success" | "warning" | "danger";
-export type AlertVariant = "default" | "info" | "success" | "warning" | "destructive";
+type AlertTone = "neutral" | "info" | "success" | "warning" | "danger";
+type AlertVariant = "default" | "info" | "success" | "warning" | "destructive";
 
 export type AlertLabels = {
   /** The key that asks again. */

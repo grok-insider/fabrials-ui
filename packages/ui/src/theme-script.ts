@@ -18,21 +18,21 @@ export type ThemeOptions = {
   themeColor?: ThemeColor;
 };
 
-export type ThemeConfig = {
+type ThemeConfig = {
   defaultTheme: ThemePreference;
   storageKey: string;
   attribute: ThemeAttribute;
   themeColor: ThemeColor | null;
 };
 
-export const THEME_STORAGE_KEY = "theme";
+const THEME_STORAGE_KEY = "theme";
 
 export function themeConfig({ defaultTheme = "system", storageKey = THEME_STORAGE_KEY, attribute = "class", themeColor }: ThemeOptions = {}): ThemeConfig {
   return { defaultTheme, storageKey, attribute, themeColor: themeColor ? { light: themeColor.light, dark: themeColor.dark } : null };
 }
 
 type ThemeNode = { setAttribute(name: string, value: string): void };
-export type ThemeRoot = ThemeNode & {
+type ThemeRoot = ThemeNode & {
   classList: { add(name: string): void; remove(name: string): void };
   style: { colorScheme: string };
 };

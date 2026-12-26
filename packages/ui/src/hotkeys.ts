@@ -13,7 +13,7 @@ export type HotkeyEvent = {
   getModifierState?: (key: string) => boolean;
 };
 
-export type ParsedHotkey = {
+type ParsedHotkey = {
   /** The key in lower case: a character ("k", "1", "?", " ") or a `KeyboardEvent.key` name ("enter", "arrowleft"). */
   key: string;
   /** Ctrl or ⌘, whichever the device has. */

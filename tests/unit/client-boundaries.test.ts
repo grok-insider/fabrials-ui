@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import ts from "typescript";
 import { bundle, isClientSource } from "../../scripts/build.mjs";
+import { subpaths } from "../../scripts/subpaths.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const packages = ["ui", "ai-ui"] as const;
@@ -153,6 +154,8 @@ function definingModule(pkg: string, module: Module, name: string, seen = new Se
 }
 
 const INDEX = { ui: "ui/index.ts", "ai-ui": "ai-ui/index.tsx" } as const;
+/** The module behind each import of a package: "@fabrials/ui", "@fabrials/ui/internal". */
+const published = new Map(packages.flatMap((pkg) => subpaths(pkg).map(({ specifier, source }) => [specifier, modules.get(`${pkg}/${basename(source)}`)!])));
 
 test("a directive-free module only renders what it takes from a client module, never calls it", () => {
   for (const module of modules.values()) {
@@ -167,11 +170,7 @@ test("a directive-free module only renders what it takes from a client module, n
       for (const element of bindings.elements) {
         if (element.isTypeOnly) continue;
         const imported = (element.propertyName ?? element.name).text;
-        const from = specifier.startsWith("./")
-          ? local(pkg, specifier)
-          : specifier === "@fabrials/ui"
-            ? modules.get(INDEX.ui)
-            : undefined;
+        const from = specifier.startsWith("./") ? local(pkg, specifier) : published.get(specifier);
         if (!from) continue;
         const owner = definingModule(specifier.startsWith("./") ? pkg : "ui", from, imported);
         assert.ok(owner, `${module.key}: cannot find where ${imported} is defined`);
@@ -223,17 +222,10 @@ const SERVER_SAFE = {
     "avatarTint",
     "toISODate",
     "parseISODate",
-    "isSameDay",
-    "matchesDate",
-    "firstDayOfWeek",
-    "acceptsFile",
-    "sortFiles",
     "placeholderText",
     "placeholderList",
     "groupByRecency",
-    "recencyGroupFor",
     "languageMark",
-    "activityLevel",
     "buttonVariants",
     "Card",
     "CardHeader",
@@ -266,7 +258,7 @@ const SERVER_SAFE = {
     "SiteHeader",
     "AuthLayout",
   ],
-  "ai-ui": ["hostnameFromUrl", "sourcePath", "formatTokens", "codeFilename", "attachmentCategory", "providerBrand"],
+  "ai-ui": ["hostnameFromUrl", "formatTokens", "providerBrand"],
 } as const;
 
 test("the helpers and the hook-free components reach the index from modules without the directive", () => {
@@ -294,6 +286,9 @@ function assertBuilt(pkg: (typeof packages)[number], dist: string) {
       module.client,
       `${pkg}/dist/${file} ${module.client ? "lost" : "gained"} the directive of its source`,
     );
+    const text = readFileSync(resolve(dist, file), "utf8").replace(/\s+/g, " ");
+    for (const [notice] of readFileSync(module.path, "utf8").matchAll(/\/\*![\s\S]*?\*\//g))
+      assert.ok(text.includes(notice.replace(/\s+/g, " ")), `${pkg}/dist/${file} lost the notice of the project it is adapted from`);
   }
   const index = readFileSync(resolve(dist, "index.js"), "utf8");
   assert.doesNotMatch(index, /["']use client["']/, `${pkg}/dist/index.js must stay directive-free`);
@@ -304,12 +299,25 @@ function assertBuilt(pkg: (typeof packages)[number], dist: string) {
   }
 }
 
-test("a build writes the banner on the modules whose source has the directive, and on no other", async () => {
+/** The values a built module exports, read from its text: outside the repository it cannot load the libraries it imports. */
+function builtValues(file: string) {
+  const { statements } = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest);
+  return statements.flatMap((statement) =>
+    ts.isExportDeclaration(statement) && statement.exportClause && ts.isNamedExports(statement.exportClause)
+      ? statement.exportClause.elements.map((element) => element.name.text)
+      : [],
+  );
+}
+
+test("a build writes the banner on the modules whose source has the directive, and every published module whole", async () => {
   for (const pkg of packages) {
     const out = mkdtempSync(join(tmpdir(), `fabrials-${pkg}-boundaries-`));
     try {
       await bundle(pkg, out);
       assertBuilt(pkg, out);
+      // The declarations are written from the source, so what it exports is what they promise.
+      for (const { specifier, module, source } of subpaths(pkg))
+        assert.deepEqual(builtValues(resolve(out, `${module}.js`)).sort(), Object.keys(await import(source)).sort(), specifier);
       if (pkg !== "ui") continue;
       // The built helpers are plain modules a server can load and call.
       const format = await import(resolve(out, "format.js"));

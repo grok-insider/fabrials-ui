@@ -12,10 +12,9 @@ import type { ChoiceFeedbackLabels, ChoiceGroupLabels } from "./choice-group";
 import type { ClipButtonLabels, ClipNoteLabels, SpeedToggleLabels } from "./clip-player";
 import type { CodePanelLabels } from "./code-panel";
 import type { CommandLabels } from "./command";
-import type { ConfirmLabels } from "./confirm-dialog";
 import type { CountLabels } from "./count";
 import type { CountdownLabels } from "./countdown";
-import type { DialogLabels } from "./dialog";
+import type { DialogLabels } from "./dialog-parts";
 import type { DropOverlayLabels } from "./drop-overlay";
 import type { ErrorBoundaryLabels } from "./error-boundary";
 import type { FieldLabels } from "./field-parts";
@@ -42,6 +41,7 @@ import type { StepControlsLabels } from "./step-controls";
 import type { TableLabels } from "./table";
 import type { ToasterLabels } from "./toaster";
 import type { ThemePreference } from "./toggle-group";
+import type { ConfirmLabels } from "./use-confirm-action";
 import type { ZoomPanLabels } from "./zoom-pan";
 
 /**

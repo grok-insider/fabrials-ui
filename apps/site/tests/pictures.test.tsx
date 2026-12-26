@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
 import { SourceFavicon } from "@fabrials/ai-ui";
-import { Image, ImageViewerControlContext, ImageViewerGroup, ImageViewerProvider, MediaGrid, ZoomableImage, type ImageViewerControl } from "@fabrials/ui";
+import { Image, ImageViewerGroup, ImageViewerProvider, MediaGrid, ZoomableImage } from "@fabrials/ui";
 
 afterEach(() => {
   cleanup();
@@ -47,21 +47,14 @@ test("the icon of a site that failed before hydration is its first letter", () =
   expect(container.innerHTML).toBe('<span aria-hidden="true" class="fui-source-favicon fui-source-favicon-letter">T</span>');
 });
 
-test("a zoomable picture is plain until a provider appears above it, and a button from then on", async () => {
-  const open = vi.fn();
-  const control: ImageViewerControl = { open, close: () => undefined, openLabel: (alt) => `Open ${alt}`, prepare: () => undefined, join: () => () => undefined, members: () => [] };
-  const page = (provider: ImageViewerControl | null) => (
-    <ImageViewerControlContext.Provider value={provider}>
-      <ZoomableImage {...HARBOUR} full="/harbour-full.jpg" />
-    </ImageViewerControlContext.Provider>
-  );
-  const { rerender } = render(page(null));
+test("a zoomable picture is plain with no provider above it, and with one a button that opens the large file", async () => {
+  const picture = <ZoomableImage {...HARBOUR} full="/harbour-full.jpg" />;
+  const { rerender } = render(picture);
   expect(screen.queryByRole("button")).toBeNull();
-  rerender(page(control));
+  rerender(<ImageViewerProvider>{picture}</ImageViewerProvider>);
   await userEvent.click(screen.getByRole("button", { name: "Open The harbour at dusk" }));
-  expect(open.mock.calls[0]?.[0]).toMatchObject([{ src: "/harbour-full.jpg", thumb: HARBOUR.src, alt: HARBOUR.alt }]);
-  rerender(page(null));
-  expect(screen.queryByRole("button")).toBeNull();
+  const viewer = await screen.findByRole("dialog");
+  expect(within(viewer).getByAltText(HARBOUR.alt).getAttribute("src")).toBe("/harbour-full.jpg");
 });
 
 test("the viewer comes with the first opening, goes through the set, and gives the focus back to the picture", async () => {

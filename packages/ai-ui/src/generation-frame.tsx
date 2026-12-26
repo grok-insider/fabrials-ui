@@ -1,16 +1,17 @@
 "use client";
 
 import { useCallback, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { Button, Progress, WorkingLight, copyImage, useAnnounce, useCopy, useHydrated, useLabels, useLocale } from "@fabrials/ui";
+import { Button, Progress, WorkingLight, useAnnounce, useCopy, useHydrated, useLabels, useLocale } from "@fabrials/ui";
+import { copyImage } from "@fabrials/ui/export";
+import { classes } from "@fabrials/ui/internal";
 import { CheckIcon, CopyIcon, DownloadIcon, XIcon } from "./chat-icons";
-import { classes } from "./shared";
 import { WorkTime } from "./work-time";
 import { useWorkVoice } from "./work-voice";
 
 export type GenerationStatus = "queued" | "generating" | "done" | "failed";
 
 /** What a finished picture can do on its own: saved under a name, or copied to the clipboard. */
-export type GenerationAction = "download" | "copy";
+type GenerationAction = "download" | "copy";
 
 export type GenerationFrameProps = Omit<ComponentProps<"figure">, "children"> & {
   /** `queued` waits, `generating` has the working light on its edge, `done` shows the picture and `failed` says why there is none. */

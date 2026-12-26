@@ -4,7 +4,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
 
-export type SpeedGroupProps<Speed extends string | number> = Omit<
+type SpeedGroupProps<Speed extends string | number> = Omit<
   ComponentProps<typeof ToggleGroup>,
   "value" | "defaultValue" | "onValueChange" | "multiple" | "children"
 > & {

@@ -339,7 +339,7 @@ function Tip({ at, labels, series, title, total, write }: TipProps) {
 type ValueTableProps = { caption: string; heading: string; series: Drawn[]; titles: string[]; write: (value: number) => string };
 
 /** Every value, for who does not see the plot. It is hidden by a box round it: a table ignores a height of 1 px and would lengthen the page. */
-const ValueTable = memo(function ValueTable({ caption, heading, series, titles, write }: ValueTableProps) {
+const ValueTable = /* @__PURE__ */ memo(function ValueTable({ caption, heading, series, titles, write }: ValueTableProps) {
   return (
     <div className="fui-sr-only">
       <table>
@@ -452,7 +452,7 @@ export type ColorRampLabels = {
   range: (min: string, max: string) => string;
 };
 
-export const COLOR_RAMP_LABELS: ColorRampLabels = {
+const COLOR_RAMP_LABELS: ColorRampLabels = {
   range: (min, max) => `from ${min} to ${max}`,
 };
 

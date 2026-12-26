@@ -27,9 +27,6 @@ import {
   Input,
   PageHeader,
   ProductLockup,
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
   SectionHeader,
   Separator,
   SettingsSection,
@@ -47,6 +44,7 @@ import {
   useViewportInsets,
   WorkspaceShell,
 } from "@fabrials/ui";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@fabrials/ui/resizable";
 import { Frame } from "@/components/demo-frame";
 
 function SidePanelDemo() {

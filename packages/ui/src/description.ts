@@ -4,7 +4,7 @@
 // repeats the name would be read twice, and one that is a place of its own, with a link or a form, is not a description.
 import { Children, createContext, isValidElement, useContext, useId, useState, type ReactNode } from "react";
 
-export type Panel = {
+type Panel = {
   /** Its words, with icons, keys and `aria-hidden` parts left out. */
   text: string;
   /** Something in it answers the keyboard. */

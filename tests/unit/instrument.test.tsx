@@ -32,16 +32,16 @@ test("grid guides are hidden from assistive technology and draw one column per g
 });
 
 test("a ruler is a meter: one path for the scale, and the same in ink, open up to the tick of the value", () => {
-  const html = renderToStaticMarkup(<Meter variant="ruler" label="Quota" value={26} ticks={20} />);
+  const html = renderToStaticMarkup(<Meter variant="ruler" label="Quota" value={26} />);
   assert.match(html, /role="meter"/);
   assert.match(html, /aria-valuenow="26"/);
   assert.match(html, /data-variant="ruler"/);
   const scales = [...html.matchAll(/<path d="([^"]+)" vector-effect="non-scaling-stroke">/g)].map(([, path]) => path!);
   assert.equal(scales.length, 2);
   assert.equal(scales[0], scales[1]);
-  assert.equal(scales[0]!.match(/M/g)!.length, 21);
+  assert.equal(scales[0]!.match(/M/g)!.length, 41);
   // Taller every five, and taller still every ten.
-  assert.ok(scales[0]!.startsWith("M0 0V10M1 5V10") && scales[0]!.includes("M5 3V10") && scales[0]!.endsWith("M20 0V10"));
+  assert.ok(scales[0]!.startsWith("M0 0V10M1 5V10") && scales[0]!.includes("M5 3V10") && scales[0]!.endsWith("M40 0V10"));
   assert.match(html, /width:calc\(\(100% - 1px\) \* 0\.25 \+ 1px\)" class="fui-meter-mark"><svg class="fui-meter-tick-on"/);
   assert.doesNotMatch(html, /fui-meter-(track|indicator|notch)/);
 });

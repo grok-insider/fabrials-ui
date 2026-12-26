@@ -15,7 +15,7 @@ const PIECES = 64;
 /** The most pairs of words worth comparing (a millisecond or two). Past them, what changed comes in as new. */
 const PAIRS = 250_000;
 
-export type LivePiece = {
+type LivePiece = {
   /** The key of its element. It stays while the piece is on screen, so its fade never starts again. */
   id: number;
   text: string;

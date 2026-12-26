@@ -124,10 +124,6 @@ export function ItemDescription({ className, render, ...props }: useRender.Compo
 export function ItemActions({ className, render, ...props }: useRender.ComponentProps<"div">) {
   return useRender({ defaultTagName: "div", render, props: mergeProps<"div">(attrs({ className: classes("fui-item-actions", className), "data-slot": "item-actions" }), props) });
 }
-/** A bare control that must stay a target of its own, above the stretched one (a star inside a row that lays itself out): `position` and `z-index` and nothing else. `ItemActions` is the same with a layout. */
-export function ItemControl({ className, render, ...props }: useRender.ComponentProps<"span">) {
-  return useRender({ defaultTagName: "span", render, props: mergeProps<"span">(attrs({ className: classes("fui-item-control", className), "data-slot": "item-control" }), props) });
-}
 /** A full-width line of 12 px above the content: a title on one side, a time on the other (shadcn name). */
 export function ItemHeader({ className, render, ...props }: useRender.ComponentProps<"div">) {
   return useRender({ defaultTagName: "div", render, props: mergeProps<"div">(attrs({ className: classes("fui-item-header", className), "data-slot": "item-header" }), props) });

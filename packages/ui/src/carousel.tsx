@@ -1,6 +1,6 @@
 "use client";
-// On Embla, under shadcn's names (Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, useCarousel) so a shim
-// covers them.
+/*! Adapted from the carousel of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
+// `@fabrials/ui/carousel`: on Embla, which a product installs with it, under shadcn's names so a shim covers them.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type ComponentProps, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";

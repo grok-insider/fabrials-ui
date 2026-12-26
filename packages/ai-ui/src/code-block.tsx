@@ -2,13 +2,11 @@
 /*! Adapted from the code block of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import { useRef, type HTMLAttributes, type ReactNode } from "react";
-import { Button, CodeLines, CopyStatus, LanguageIcon, useCopy, useLabels, useOverflowTabStop } from "@fabrials/ui";
+import { Button, CodeLines, CopyStatus, LanguageIcon, useCopy, useLabels } from "@fabrials/ui";
 import { downloadFile } from "@fabrials/ui/export";
+import { classes, useOverflowTabStop } from "@fabrials/ui/internal";
 import { CheckIcon, CopyIcon, DownloadIcon, OctagonXIcon } from "./chat-icons";
 import { codeFilename } from "./format";
-import { classes } from "./shared";
-
-export { codeFilename } from "./format";
 
 export type CodeBlockLabels = {
   /** The name of the copy key. */
@@ -32,15 +30,6 @@ const CODE_BLOCK_LABELS: CodeBlockLabels = {
 };
 
 const COPY_GLYPHS = { idle: CopyIcon, copied: CheckIcon, failed: OctagonXIcon };
-
-/**
- * "Copied" for a key of your own, for `resetMs` (2000 by default). Its `copy(text, write)` takes a `write` that REPLACES the
- * clipboard write; that is the one thing that differs from `useCopy` in `@fabrials/ui`, whose `onCopy` is a notification.
- */
-export function useCopyToClipboard(resetMs = 2000) {
-  const { status, copy } = useCopy({ resetAfter: resetMs });
-  return { copied: status === "copied", copy };
-}
 
 export type CodeBlockProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onCopy"> & {
   code: string;

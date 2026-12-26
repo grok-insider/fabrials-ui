@@ -24,9 +24,9 @@ import {
   useLabels,
   useLocale,
 } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import { ChevronDownIcon } from "./chat-icons";
 import { hostnameFromUrl, sourcePath } from "./format";
-import { classes } from "./shared";
 
 export type CitationSource = {
   url: string;
@@ -82,8 +82,6 @@ export function useLinkPreview(url: string | undefined, loader: LinkPreviewLoade
   if (read && read.url === url) return { preview: read.preview, loading: false };
   return { preview: null, loading: Boolean(url && loader && enabled) };
 }
-
-export { hostnameFromUrl, sourcePath } from "./format";
 
 export type SourcesLabels = {
   /** A source by its number: "Source 3". */
@@ -473,10 +471,6 @@ export type SourcesProps = Omit<ComponentProps<typeof Collapsible>, "children"> 
   /** The locale of the count; "en" unless a `LabelsProvider` says otherwise. */
   locale?: Intl.LocalesArgument;
 };
-
-export function sourcesLabel(count: number, labels: Partial<SourcesLabels> = {}, locale: Intl.LocalesArgument = "en"): string {
-  return (labels.count ?? SOURCES_LABELS.count)(count, locale);
-}
 
 export function Sources({
   sources,

@@ -1,5 +1,5 @@
 "use client";
-// Origin: shadcn/ui (Base UI Popover), MIT.
+/*! Adapted from the popover of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
 
 import type { ComponentProps } from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";

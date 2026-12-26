@@ -7,17 +7,13 @@ import {
   Avatar,
   AvatarFallback,
   avatarInitials,
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
   FileThumb,
   ImageViewer,
   MediaGrid,
   VideoPlayer,
   ZoomPan,
 } from "@fabrials/ui";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@fabrials/ui/carousel";
 import { Frame } from "@/components/demo-frame";
 
 const swatch =

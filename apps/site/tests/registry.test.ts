@@ -1,18 +1,32 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import * as ui from "@fabrials/ui";
-import { coveredPrimitives, shadcnSnapshot, shimSource } from "@/lib/shims";
+import { coveredPrimitives, fabrialsModules, shadcnSnapshot, shimSource } from "@/lib/shims";
+import { uiLibraries } from "@/lib/ui-catalog";
+
+const read = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 
 describe("shims", () => {
-  it("ship only for primitives @fabrials/ui covers completely, and stay up to date", () => {
-    const covered = coveredPrimitives(Object.keys(ui));
+  it("ship only for primitives @fabrials/ui covers completely, and stay up to date", async () => {
+    const modules = await fabrialsModules();
+    const covered = coveredPrimitives(modules);
     expect(covered.length).toBeGreaterThanOrEqual(28);
-    for (const { name, names } of covered) {
-      expect(readFileSync(`registry/shims/${name}.tsx`, "utf8")).toBe(shimSource(name, names));
-      for (const exported of names) expect(ui, `${name} needs ${exported}`).toHaveProperty(exported);
+    for (const shim of covered) {
+      expect(readFileSync(`registry/shims/${shim.name}.tsx`, "utf8")).toBe(shimSource(shim));
+      for (const exported of shim.names) expect(modules[shim.from], `${shim.name} needs ${exported}`).toHaveProperty(exported);
     }
     expect(Object.keys(shadcnSnapshot.items).length).toBeGreaterThan(50);
+  });
+
+  it("of a piece on a library of its own come from its address, and install the library in the range the package asks for", () => {
+    const { peerDependencies, peerDependenciesMeta } = read("../../packages/ui/package.json");
+    const libraries = Object.keys(peerDependenciesMeta).map((name) => `${name}@${peerDependencies[name]}`);
+    expect(Object.values(uiLibraries).sort()).toEqual(libraries.sort());
+    for (const [address, library] of Object.entries(uiLibraries)) {
+      const item = read(`public/r/${address.split("/").at(-1)}.json`);
+      expect(item.files[0].content).toContain(`from "${address}"`);
+      expect(item.dependencies).toContain(library);
+    }
   });
 });
 

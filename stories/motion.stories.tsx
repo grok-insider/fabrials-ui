@@ -63,7 +63,7 @@ function Numbers() {
   return (
     <div style={{ display: "grid", gap: "var(--fui-space-3)", justifyItems: "start" }}>
       <span style={{ fontFamily: "var(--fui-font-display)", fontSize: "2.5rem", fontWeight: 600, lineHeight: 1 }}>
-        <NumberTicker startOnView={false} value={value} />
+        <NumberTicker value={value} />
       </span>
       <Button onClick={() => setValue((current) => current + 1137)} size="sm" variant="outline">
         New data

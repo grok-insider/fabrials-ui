@@ -1,5 +1,5 @@
 "use client";
-// Origin: shadcn/ui (Base UI Collapsible), copied 2026-09-22.
+/*! Adapted from the collapsible of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
 
 import type { CSSProperties } from "react";
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";

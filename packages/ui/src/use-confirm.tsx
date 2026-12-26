@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { ConfirmDialog, type ConfirmDialogProps, type ConfirmResult } from "./confirm-dialog";
-import { CONFIRM_LABELS, useConfirmLabels } from "./use-confirm-action";
+import { ConfirmDialog, type ConfirmDialogProps } from "./confirm-dialog";
+import { CONFIRM_LABELS, useConfirmLabels, type ConfirmResult } from "./use-confirm-action";
 
 export type ConfirmOptions = Pick<
   ConfirmDialogProps,

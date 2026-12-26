@@ -1,5 +1,5 @@
 "use client";
-// Origin: shadcn/ui (Base UI Scroll Area), copied 2026-09-22.
+/*! Adapted from the scroll area of shadcn/ui (ui.shadcn.com), MIT License, Copyright (c) 2023 shadcn. Changed for Fabrials UI. */
 
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import { classes as cn } from "./shared";

@@ -2,8 +2,8 @@
 /*! Adapted from the tool of Vercel AI Elements (ai-sdk.dev/elements), Apache License 2.0, Copyright 2023 Vercel, Inc. Changed for Fabrials UI. */
 
 import { memo, useRef, type ComponentProps, type ReactNode } from "react";
-import { CodeLines, formatDuration, useLabels, useLocale, useOverflowTabStop } from "@fabrials/ui";
-import { classes } from "./shared";
+import { CodeLines, formatDuration, useLabels, useLocale } from "@fabrials/ui";
+import { classes, useOverflowTabStop } from "@fabrials/ui/internal";
 import { WorkRow, type WorkRowProps } from "./work-row";
 
 export type ToolCallState = "pending" | "approval" | "running" | "done" | "error" | "denied";
@@ -44,7 +44,7 @@ export function toolCallLabel(state: ToolCallState, name: string, duration?: num
   return text.done(name, duration !== undefined && Number.isFinite(duration) ? formatDuration(duration, { style: "short", locale }) : undefined);
 }
 
-export type ToolPayload = { text: string; language: string };
+type ToolPayload = { text: string; language: string };
 
 /**
  * What a tool carried, as the code well shows it: an object or an array as highlighted JSON, a string that is itself a JSON
@@ -101,7 +101,7 @@ function CommandLines({ text }: { text: string }) {
 }
 
 /** What a call was given, or what it answered. Written out and coloured once for each value, and only while the row is open. */
-const ToolPart = memo(function ToolPart({ part, label, value }: { part: "input" | "output"; label: string; value: unknown }) {
+const ToolPart = /* @__PURE__ */ memo(function ToolPart({ part, label, value }: { part: "input" | "output"; label: string; value: unknown }) {
   const well = useRef<HTMLPreElement>(null);
   const tabStop = useOverflowTabStop(well);
   const payload = toolPayload(value);

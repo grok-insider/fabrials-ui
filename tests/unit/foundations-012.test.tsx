@@ -12,23 +12,18 @@ import {
   ErrorBoundaryFallback,
   ForeignText,
   formatLocalTime,
-  HOTKEY_CONTROLS,
   interpolate,
-  isControlTarget,
   isolate,
-  isTypingTarget,
   LocalTime,
-  localTimeIso,
-  matchHotkey,
-  parseHotkey,
   resolveColor,
   scriptDirection,
   useAnnounce,
   useElementSize,
   useHydrated,
   useResolvedTokens,
-  type HotkeyEvent,
 } from "../../packages/ui/src/index";
+import { HOTKEY_CONTROLS, isControlTarget, isTypingTarget, matchHotkey, parseHotkey, type HotkeyEvent } from "../../packages/ui/src/hotkeys";
+import { localTimeIso } from "../../packages/ui/src/format";
 import { copyImage, copyText, downloadFile, ExportError, fileStem, serializeSvg, svgToPng } from "@fabrials/ui/export";
 import { declared, selectorList, uiStyles } from "./read-styles";
 
@@ -563,8 +558,6 @@ test("the export module has no directive, reads no network and is a subpath of i
   assert.doesNotMatch(module, /\bfetch\(|XMLHttpRequest/);
   const manifest = JSON.parse(readFileSync(new URL("../../packages/ui/package.json", import.meta.url), "utf8")) as { exports: Record<string, unknown> };
   assert.deepEqual(manifest.exports["./export"], { types: "./dist/export.d.ts", import: "./dist/export.js" });
-  const build = readFileSync(new URL("../../scripts/build.mjs", import.meta.url), "utf8");
-  assert.match(build, /export: resolve\(directory, "src\/export\.ts"\)/);
 });
 
 test("the pure modules carry no client directive, and the ones with hooks do (the build marks a module by its source)", () => {

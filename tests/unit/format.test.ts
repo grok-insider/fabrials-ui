@@ -4,7 +4,6 @@ import {
   fileTypeLabel,
   formatAbsoluteTime,
   formatBytes,
-  formatClock,
   formatCount,
   formatCountdown,
   formatDate,
@@ -197,8 +196,6 @@ test("the 0.13 signatures still answer the same", () => {
   assert.equal(formatLocalTime(now, "date", { timeZone: "UTC" }), "Nov 10, 2026");
   assert.equal(spaced(formatLocalTime(now, undefined, { timeZone: "UTC" })), "Nov 10, 2026, 12:00 PM");
   assert.equal(formatAbsoluteTime(now, "en-GB", { day: "numeric", month: "short" }, { timeZone: "UTC" }), "10 Nov");
-  assert.equal(formatClock(3725), "1:02:05");
-  assert.equal(formatClock(Number.NaN), "0:00");
   assert.equal(formatCountdown(299_000), "4:59");
   assert.equal(formatCountdown(299_000, "en", { format: "mm:ss" }), "04:59");
   assert.equal(formatCountdown(299_000, "en", { format: "h:mm:ss" }), "0:04:59");

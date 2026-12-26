@@ -11,10 +11,10 @@ export type CountUnit = "characters" | "words" | "graphemes";
 export type CountLevel = "under" | "near" | "at" | "over";
 
 /** What a live region says when a count crosses a line. */
-export type CountMilestone = "near" | "at" | "over" | "back";
+type CountMilestone = "near" | "at" | "over" | "back";
 
 /** The share of the limit at which a count counts as near it. */
-export const COUNT_NEAR = 0.9;
+const COUNT_NEAR = 0.9;
 
 /** Whether the engine has `Intl.Segmenter` at all (Firefox before 125 does not: the plain counts take over there). */
 export function canSegment(): boolean {

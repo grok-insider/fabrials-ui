@@ -2,6 +2,7 @@
 
 import { useId, type ComponentProps, type ComponentType, type ReactNode } from "react";
 import { useLabels } from "@fabrials/ui";
+import { classes } from "@fabrials/ui/internal";
 import {
   AlertIcon,
   BookOpenIcon,
@@ -14,7 +15,6 @@ import {
   TriangleAlertIcon,
 } from "./chat-icons";
 import { calloutKind, type CalloutKind } from "./markdown";
-import { classes } from "./shared";
 
 const ICONS: Record<CalloutKind, ComponentType> = {
   note: InfoIcon,

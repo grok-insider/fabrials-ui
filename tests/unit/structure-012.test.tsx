@@ -17,7 +17,10 @@ import {
   Toggle,
   ToggleGroup,
 } from "../../packages/ui/src/index";
-import { canonicalSize, copyState, CopyStatus, prefersReducedMotion, subscribeTick, useReducedMotion } from "../../packages/ui/src/index";
+import { CopyStatus, prefersReducedMotion, useReducedMotion } from "../../packages/ui/src/index";
+import { copyState } from "../../packages/ui/src/use-copy";
+import { subscribeTick } from "../../packages/ui/src/ticker";
+import { canonicalSize } from "../../packages/ui/src/canonical-size";
 import { Attachments } from "../../packages/ai-ui/src/index";
 
 const html = (node: ReactElement) => renderToStaticMarkup(node);

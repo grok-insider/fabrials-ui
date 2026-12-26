@@ -117,23 +117,17 @@ test("useConfirm without a provider is window.confirm, and answers false where t
   assert.deepEqual(seen, ["Delete draft?\n\nIt cannot be undone.", "Plain words", "Continue?", "Continue?"]);
 });
 
-test("relative time in deterministic mode prints the same text and title on any machine", () => {
+test("a relative time with a fixed clock and a zone has the same text and title on any machine", () => {
   const date = "2026-09-29T23:41:00Z";
-  const html = renderToStaticMarkup(
-    <RelativeTime date={date} locale="en" timeZone="Europe/Madrid" absoluteFormat={{ day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }} />,
-  );
+  const fixed = (now: string) => renderToStaticMarkup(<RelativeTime date={date} now={Date.parse(now)} timeZone="Europe/Madrid" />);
+  const recent = fixed("2026-09-30T00:41:00Z");
+  assert.match(recent, />1 hour ago<\/time>/);
+  assert.match(recent, /datetime="2026-09-29T23:41:00.000Z"/i);
   // 23:41 UTC is 01:41 the next day in Madrid, whatever zone this machine is in.
-  assert.match(html, />Sep\w* 30, 1:41 AM<\/time>/);
-  assert.match(html, /datetime="2026-09-29T23:41:00.000Z"/i);
-  assert.match(html, /title="Wednesday, September 30, 2026 at 1:41:00 AM (GMT\+2|CEST)"/);
-  assert.match(html, /data-mode="fixed"/);
-
-  // A fixed clock makes the relative text exact too.
-  const fixed = renderToStaticMarkup(<RelativeTime date={date} now={Date.parse("2026-09-30T00:41:00Z")} />);
-  assert.match(fixed, />1 hour ago<\/time>/);
-  assert.match(fixed, /data-mode="fixed"/);
-  const live = renderToStaticMarkup(<RelativeTime date={date} />);
-  assert.match(live, /data-mode="live"/);
+  assert.match(recent, /title="Wednesday, September 30, 2026 at 1:41:00 AM (GMT\+2|CEST)"/);
+  assert.match(recent, /data-mode="fixed"/);
+  assert.match(fixed("2026-12-01T00:00:00Z"), />Sep 30, 2026<\/time>/);
+  assert.match(renderToStaticMarkup(<RelativeTime date={date} />), /data-mode="live"/);
 });
 
 test("absolute time formats: options, a per-date function that reads the clock, and invalid dates", () => {
