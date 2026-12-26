@@ -412,7 +412,9 @@ h3.docs-heading {
   border-block-start: 1px solid var(--fui-separator);
   overflow: clip;
 }
+/* A tile is as tall as it says before it is drawn, so the page keeps its length: the picture, the name and the longest sentence. */
 .docs-index > ul > li {
+  --sentence: calc(3 * 1.5 * var(--fui-text-control));
   position: relative;
   display: grid;
   grid-template-rows: 10rem auto 1fr;
@@ -422,7 +424,7 @@ h3.docs-heading {
   border-inline-end: 1px solid var(--fui-separator);
   border-block-end: 1px solid var(--fui-separator);
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 14rem;
+  contain-intrinsic-block-size: auto calc(11.5625rem + var(--sentence));
 }
 .docs-index-stage {
   display: grid;
@@ -465,11 +467,8 @@ h3.docs-heading {
   outline-offset: -3px;
 }
 .docs-index > ul > li > p {
-  display: -webkit-box;
   margin: var(--fui-space-1) 0 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  min-block-size: var(--sentence);
   color: var(--muted-foreground);
   font-size: var(--fui-text-control);
 }
@@ -656,6 +655,9 @@ h3.docs-heading {
   }
 }
 @media (max-width: 39.99rem) {
+  .docs-index > ul > li {
+    --sentence: calc(2 * 1.5 * var(--fui-text-control));
+  }
   /* From edge to edge of a phone: what stands on the stage keeps to the column, and a ring or a mark outside it is not cut. */
   .docs-stage {
     margin-inline: calc(-1 * var(--docs-gutter));
