@@ -3,6 +3,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -235,6 +236,13 @@ export function SourceFavicon({
   const context = useContext(CitationContext);
   const src = (faviconUrl ?? context.faviconUrl)?.(url);
   const [failed, setFailed] = useState<string | null>(null);
+  // An icon of a server's markup can have failed before onError is attached: it has finished loading and has no pixels.
+  const check = useCallback(
+    (node: HTMLImageElement | null) => {
+      if (node && src && node.complete && node.naturalWidth === 0) setFailed(src);
+    },
+    [src],
+  );
   if (!src || failed === src) {
     const letter = hostnameFromUrl(url).replace(/[^\p{L}\p{N}]/gu, "").charAt(0).toUpperCase() || "?";
     return (
@@ -251,6 +259,7 @@ export function SourceFavicon({
       height={16}
       loading="lazy"
       onError={() => setFailed(src)}
+      ref={check}
       src={src}
       width={16}
     />

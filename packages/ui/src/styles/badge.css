@@ -286,13 +286,18 @@
     line-height: 1;
     white-space: nowrap;
   }
-  /* The muted ink is for the page. On the fill of a button a key takes the ink of the label, and its cap is a tint of that ink; on a
-     colour it is a shade of the button, because a lighter cap would wash a white letter out. */
+  /* The muted ink is for the page. On the fill of a button a key takes the ink of the label, a step softer so that the label comes
+     first, and its cap is a tint of that ink. On a colour, and beside words that are muted already, it takes the ink whole; on a colour
+     its cap is a shade of the button, because a lighter one would wash a white letter out. */
   .fui-button :is(.fui-kbd, .fui-kbd-separator) {
+    color: color-mix(in oklab, currentColor 75%, transparent);
+  }
+  .fui-button:is([data-variant="accent"], [data-variant="destructive"], .fui-button-accent, .fui-button-destructive, .fui-command-trigger)
+    :is(.fui-kbd, .fui-kbd-separator) {
     color: inherit;
   }
   .fui-button .fui-kbd {
-    background: color-mix(in oklab, currentColor 13%, transparent);
+    background: color-mix(in oklab, currentColor 17%, transparent);
   }
   .fui-button:is([data-variant="accent"], [data-variant="destructive"], .fui-button-accent, .fui-button-destructive):not(:disabled, [data-disabled])
     .fui-kbd {
