@@ -80,15 +80,13 @@ function MeasureExample() {
 
 /** A question that was just sent, and the answer that fills the screen under it. */
 function TurnExample() {
-  const [asked, setAsked] = useState(0);
+  const [asked, setAsked] = useState(["Which layers does the cascade use?"]);
   return (
-    <Board height={420} stickKey={asked} turnAnchor="start">
+    <Board height={420} stickKey={asked.length} turnAnchor="start">
       <ConversationContent measure>
-        {Array.from({ length: asked + 1 }, (_, turn) => (
+        {asked.map((question, turn) => (
           <Fragment key={turn}>
-            <ChatMessage from="user">
-              {turn === 0 ? "Which layers does the cascade use?" : "And what does each one hold?"}
-            </ChatMessage>
+            <ChatMessage from="user">{question}</ChatMessage>
             <ChatMessage from="assistant">
               <Markdown>
                 {LAYERS.map((line) => (
@@ -101,7 +99,7 @@ function TurnExample() {
       </ConversationContent>
       <ConversationScrollButton />
       <ConversationFooter>
-        <ChatComposer defaultValue="And what does each one hold?" onSubmit={() => setAsked((count) => count + 1)} />
+        <ChatComposer defaultValue="And what does each one hold?" onSubmit={(question) => setAsked([...asked, question])} />
       </ConversationFooter>
     </Board>
   );

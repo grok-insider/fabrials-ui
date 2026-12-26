@@ -106,6 +106,8 @@ test("markdown styles keys, marks, task lists, footnotes and details, and leave 
   assert.match(aiStyles, /\.fui-markdown li:is\(\.task-list-item, :has\(> input\[type="checkbox"\]\), :has\(> label > input\[type="checkbox"\]\)\) \{\s*list-style: none;/);
   assert.match(aiStyles, /\.fui-markdown \[data-footnotes\] \{[^}]*border-top: 1px solid var\(--fui-separator\);/);
   assert.match(aiStyles, /\.fui-markdown summary:focus-visible \{\s*outline: 2px solid var\(--fui-focus\);/);
+  for (const plate of [".fui-markdown pre", ".fui-markdown details", ".fui-markdown summary", ".fui-callout"])
+    assert.match(declared(aiStyles, plate).padding!, / var\(--fui-space-4\)$/, `the words of every plate start 16 px in: ${plate}`);
 });
 
 test("source helpers fall back to the host for numeric titles", () => {
@@ -151,7 +153,7 @@ test("source card shows number, label and secondary line; active is reflected", 
   assert.match(html, /data-active="true"/);
   // The number is for the eye; what a screen reader hears before the title is a sentence.
   assert.match(html, /class="fui-source-number"><span aria-hidden="true">2<\/span><span class="fui-sr-only">Source 2<\/span>/);
-  assert.match(html, /fui-source-title">example.com</);
+  assert.match(html, /fui-source-title" dir="auto">example.com</);
   assert.match(html, /fui-source-meta">\/docs\/start</);
 });
 

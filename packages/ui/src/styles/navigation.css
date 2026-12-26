@@ -540,6 +540,9 @@
   /* A fill is nothing in forced colours: what is current is a bar under its words, and a row of a column has it at its start. An
      outline would be the focus ring. */
   @media (forced-colors: active) {
+    .fui-nav-menu-link svg {
+      color: inherit;
+    }
     .fui-tabs-indicator,
     .fui-tab[data-active]::after {
       background: Highlight;

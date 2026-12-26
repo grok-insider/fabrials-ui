@@ -1819,9 +1819,9 @@ export const uiCatalog: UiCatalogItem[] = [
     ["ChatComposer", "ComposerToggle", "ComposerButton"],
     [
       ["value", "string", "What is written, controlled with onValueChange."],
-      ["defaultValue", "string", "What is written at first, when the composer keeps the text itself."],
+      ["defaultValue", "string", "What is written at first, when the composer keeps the text itself. It empties the field when it sends."],
       ["onValueChange", "(value: string) => void", "Called when the text changes."],
-      ["onSubmit", "(value: string) => void", "Sends what is written, as it is written. The field is the host's to empty."],
+      ["onSubmit", "(value: string) => void", "Sends what is written, as it is written. With a value the field is the host's to empty."],
       ["submitOnEnter", "boolean", "Whether Enter sends. By default it does with a mouse or a trackpad, and writes a line on a touch screen. Shift with Enter always writes a line, and Ctrl or Command with Enter always sends."],
       ["status", "ChatComposerStatus", "ready, submitting while the message is on its way, or streaming while its answer arrives."],
       ["onStop", "() => void", "With it a stop key stands in the send key's place while the host is busy."],

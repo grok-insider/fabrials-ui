@@ -58,14 +58,16 @@ export function Badge({
 }: BadgeProps) {
   const text = typeof children === "number" ? String(children) : typeof children === "string" ? children.trim() : "";
   const scale = canonicalSize(size, "default");
+  const bare = Boolean(dot) && variant === "soft" && !render;
   const attributes = {
     "data-slot": "badge",
     className: classes("fui-badge", className),
     "data-tone": tone === "accent" ? "info" : tone,
     "data-variant": variant,
     "data-size": scale === "default" ? undefined : scale,
-    "data-bare": (dot && variant === "soft" && !render) || undefined,
-    "data-count": COUNT.test(text) || undefined,
+    "data-bare": bare || undefined,
+    // A state can be a number (an HTTP 200): without a plate there is nothing to centre it in.
+    "data-count": (!bare && COUNT.test(text)) || undefined,
     "data-truncate": truncate || undefined,
     title: title ?? (truncate && typeof children === "string" ? children : undefined),
     style: dotColor ? ({ "--fui-badge-dot": dotColor, ...style } as CSSProperties) : style,

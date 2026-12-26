@@ -451,8 +451,9 @@ test("a key types at the caret and the field keeps the focus and the value", asy
   await expect(input).toHaveValue("qw");
 
   // The caret is where it was: ArrowLeft in the field, then a key goes in the middle. The keyboard puts the caret back on
-  // the frame after it writes (the controlled value lands on React's commit), so the arrow waits for that frame.
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  // the frame after it writes (the controlled value lands on React's commit), so what moves it waits for that frame.
+  const written = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await written();
   await page.keyboard.press("ArrowLeft");
   await key(keyboard, "e").click();
   await expect(input).toHaveValue("qew");
@@ -460,6 +461,7 @@ test("a key types at the caret and the field keeps the focus and the value", asy
   await expect(input).toBeFocused();
 
   // A selection is replaced.
+  await written();
   await input.evaluate((node: HTMLInputElement) => node.setSelectionRange(1, 2));
   await key(keyboard, "z").click();
   await expect(input).toHaveValue("qzw");

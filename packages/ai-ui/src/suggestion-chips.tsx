@@ -1,8 +1,8 @@
 "use client";
 
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useLabels } from "@fabrials/ui";
-import { useArrivals } from "./work-time";
+import { arrival, useArrivals } from "./work-time";
 import { classes } from "./shared";
 
 export type SuggestionItem = {
@@ -45,17 +45,17 @@ export function SuggestionChips({ items, onSelect, disabled = false, label, labe
   return (
     <div aria-label={label ?? labels.label} role="group" {...props} className={classes("fui-suggestion-chips", className)} data-slot="suggestion-chips">
       {items.map((item) => {
-        const arrival = arrivals.get(item.id);
+        const { className: rise, style } = arrival(arrivals, item.id);
         return (
           <button
-            className={classes("fui-suggestion-chip", arrival !== undefined && "fui-rise")}
+            className={classes("fui-suggestion-chip", rise)}
             data-slot="suggestion-chip"
             dir="auto"
             disabled={disabled}
             key={item.id}
             lang={item.lang}
             onClick={() => onSelect(item)}
-            style={arrival === undefined ? undefined : ({ "--fui-stagger": arrival } as CSSProperties)}
+            style={style}
             type="button"
           >
             {icon?.(item)}

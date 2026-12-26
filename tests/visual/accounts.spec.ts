@@ -140,7 +140,7 @@ test("a migration goes by keyboard from the invitation to the approval, and the 
   await press("Tab", "Space");
   await expect(secret).toHaveAttribute("type", "text");
   await press("Tab", "Enter");
-  await expect(key("Copied")).toBeFocused();
+  await expect(key("Copy invitation secret")).toBeFocused();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("secret-ada-0000-1111");
   await key("Hide invitation").focus();
   await press("Enter");
@@ -260,7 +260,7 @@ test("the three figures fill their plate and are of one size at every width", as
       return [...ends.values()].filter((end) => right - end > 24);
     });
     expect(short, `a row of figures ends early at ${width}`).toEqual([]);
-    const sizes = await figures.locator(".fui-stat-value").evaluateAll((values) => [...new Set(values.map((value) => getComputedStyle(value).fontSize))]);
+    const sizes = await figures.locator(".fui-stat-value > bdi").evaluateAll((values) => [...new Set(values.map((value) => getComputedStyle(value).fontSize))]);
     expect(sizes, `the figures are not of one size at ${width}`).toHaveLength(1);
   }
 });

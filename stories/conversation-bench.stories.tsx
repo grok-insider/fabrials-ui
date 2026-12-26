@@ -630,7 +630,8 @@ function TurnsBench() {
               <Thread idPrefix="before-" turns={ENGLISH.slice(0, 4)} />
               {asked ? (
                 <>
-                  <ChatMessage from="user" id={`asked-${asked}`} key={`asked-${asked}`}>
+                  {/* Drawn at once, and again under the key that its server gives it. */}
+                  <ChatMessage from="user" id={`asked-${asked}`} key={lines < 6 ? "sending" : `asked-${asked}`}>
                     Question {asked}: how does a long answer read?
                   </ChatMessage>
                   <ChatMessage from="assistant" key={`answer-${asked}`} streaming={lines < REPLY.length}>
