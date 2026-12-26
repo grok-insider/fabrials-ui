@@ -135,7 +135,7 @@ function Installation({ slug }: { slug: string }) {
     <>
       {library && (
         <>
-          <p>Install the library it stands on. An app that does not use it has no copy of it.</p>
+          <p>It is built on a library that the package does not bring. Install that too.</p>
           <CodeBlock code={`npm install "${library}"`} language="bash" />
         </>
       )}

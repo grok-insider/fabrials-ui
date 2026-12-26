@@ -67,7 +67,7 @@ test("what a page of the catalogue says to import is there to import", () => {
 });
 
 test("the installation guide has a row for each address, with the library an app installs to use it", () => {
-  const rows = [...read("apps/site/content/installation.mdx").matchAll(/^\| `(@fabrials\/\S+)` \|[^|]*\| (?:`(.+)` )?\|$/gm)];
+  const rows = [...read("apps/site/content/installation.mdx").matchAll(/^\| `(@fabrials\/\S+)` \| [^|]*?(?:\. Install `(\S+)` too)? \|$/gm)];
   const library = (address: string) => uiLibraries[address as keyof typeof uiLibraries]?.replace(/@[^@]*$/, "");
   assert.deepEqual(rows.map(([, address, name]) => [address, name]), addresses.map(({ specifier }) => [specifier, library(specifier)]));
 });

@@ -67,7 +67,7 @@ nix run nixpkgs#gitleaks -- git --config .gitleaks.toml .   # before making hist
 Bun 1.4.5 manages dependencies with the frozen `bun.lock` and takes no version younger than three days (`bunfig.toml`); Node 26 builds and serves Next.js. The site deploys through Coolify from `Dockerfile.site` with the repository root as the build context; secrets live only in Coolify.
 
 - While you work, run the test file and the spec your change touches. The whole visual suite and the whole skeleton suite (the same commands without an argument, about a quarter of an hour each) run once, when the work is finished: a computer has other things to do.
-- `STORYBOOK_PORT` picks the Storybook the visual suite reuses, or builds and serves (default 6041). Two worktrees need two ports; the suite trusts whatever answers on its port. `STORYBOOK_SKIP_BUILD=1` serves the last build again.
+- The visual suite reads the Storybook that answers on `STORYBOOK_PORT` (default 6041), of whatever checkout it is. With none it builds this one's and serves it inside the container, which has no network then. `STORYBOOK_SKIP_BUILD=1` takes the last build again.
 - The six references of a bench are one test and one page: `references()` in `tests/visual/references.ts`. `FRESH_PAGES=1` opens a page for each picture and must give the same ones; do it before a release.
 - The skeleton suite looks at every preview in Chromium and at a sample in Firefox and WebKit (`tests/loading/slugs.ts`); `LOADING_ENGINES=all` asks the three for everything, as the weekly run does.
 - Neither suite records what it does unless you pass `--trace on`: recording costs half as much again.
